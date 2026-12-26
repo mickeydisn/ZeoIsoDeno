@@ -154,6 +154,7 @@ export class GameIso extends PlayController {
       return Math.max(-0.85, Math.min(0.85, (there - here) / Math.max(300, canvas.clientWidth / 2)));
     };
     sound.high = () => Math.max(0, Math.min(0.8, (1 - client.camera.view.zoom) * 1.2));
+    this.listenFlag(canvas);
     this.listenChoice(canvas);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
@@ -193,7 +194,7 @@ export class GameIso extends PlayController {
     });
     this.ready.then(() => {
       this.isoHud = hud;
-      if (hud) hud.growChoice = scene.choice, hud.growBlocks = scene.blocks;
+      if (hud) hud.growChoice = scene.choice, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;
       if (hud) hud.shell = this.shell(effects);
       // a building's window opens on the side of the screen the building is not
       if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth * 0.42 ? "left" : "right";
@@ -218,6 +219,27 @@ export class GameIso extends PlayController {
       e.preventDefault();
       choice.hover(unit);
       choice.toggle(unit);
+    }, { capture: true });
+  }
+
+  /** While a flag is in hand, the next click on the map puts it there, and Escape puts it back: nothing else hears them. */
+  private listenFlag(canvas: HTMLElement): void {
+    const scene = this.scene as SceneIso, { flag } = scene;
+    canvas.addEventListener("pointermove", (e) => {
+      if (flag.waiting !== null && e.pointerType !== "touch") flag.over = scene.tileAt(e.clientX, e.clientY);
+    }, { capture: true });
+    canvas.addEventListener("pointerdown", (e) => {
+      const at = flag.waiting !== null && e.button === 0 ? scene.tileAt(e.clientX, e.clientY) : null;
+      if (!at) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      flag.put(at);
+    }, { capture: true });
+    addEventListener("keydown", (e) => {
+      if (flag.waiting === null || e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      flag.drop();
     }, { capture: true });
   }
 

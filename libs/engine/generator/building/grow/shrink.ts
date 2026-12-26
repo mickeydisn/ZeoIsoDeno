@@ -127,6 +127,9 @@ export function unitsOfTiles(cfg: BuildingConfig, from: { names: string[]; grown
 export function shrink(cfg: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const { undo, ...plain } = ask, from = ask.from!, { units, out, same } = undo!;
   const base = { ...plain, units: [] as GrowAsk["units"] };
+  /** The level of each tile that stands (the tiles are never copied); a tile grown again takes its new one. */
+  const ups = new Map(from.grown.map((c, i) => [c, from.relief?.[i] ?? 0]));
+  const reliefOf = (grown: readonly GrowCell[]) => from.relief || ask.land ? { relief: grown.map((c) => ups.get(c) ?? 0) } : {};
   const flaws = flawsOf(cfg, { names: from.names, grown: from.grown, closed: from.closed ?? [] });
   const built = unitsOfTiles(cfg, from, units, undo!.tiles);
   const worse = (f: number[]) => f.reduce((n, v, i) => n + Math.max(0, v - Math.max(flaws[i], i === 0 || i > 3 ? 0 : 1)), 0);
@@ -146,14 +149,15 @@ export function shrink(cfg: BuildingConfig, ask: GrowAsk): GrowAnswer {
       }
       const a = grow(cfg, {
         ...base, units: [left[i]], seed: draw ? (ask.seed + draw * 7919) >>> 0 : ask.seed,
-        from: { names: state.names, grown: state.grown, closed: from.closed, done: [{ kind: "", n: i }] },
+        from: { names: state.names, grown: state.grown, closed: from.closed, done: [{ kind: "", n: i }], ...reliefOf(state.grown) },
       });
       if (!a.ok || !a.steps.length) return false;
+      a.grown.forEach((c, j) => ups.set(c, a.relief?.[j] ?? 0));
       made.set(i, a.steps.map((s) => s.cell));
       state = a;
     }
     const all = kept.map((c, i) => c ?? made.get(i)!), grown = [...start, ...all.flat()];
-    const a = grow(cfg, { ...base, from: { names: state.names, grown, closed: from.closed, done: [{ kind: "", n: left.length }] } });
+    const a = grow(cfg, { ...base, from: { names: state.names, grown, closed: from.closed, done: [{ kind: "", n: left.length }], ...reliefOf(grown) } });
     if (!a.ok) return false;
     const now = flawsOf(cfg, a), bad = worse(now);
     if (!best || bad < best.bad) best = { bad, soft: now[3] > Math.max(1, flaws[3]), answer: { ...a, steps: [], undone: { out: [...gone], tiles: all.map((c) => c.length), again } } };

@@ -46,6 +46,14 @@ export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "ear
   const dug: Ground = { level: (a, b) => s.canals?.[key(a, b)] ?? courts.get(key(a, b)) ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = court === undefined ? climbsOf(s.paths, dug, i, j, courts) : [];
   // a court is flat up to the paths that climb to it; elsewhere the ground is soft, as without it
   if (court !== undefined && !SIDES.some((d) => road(s.paths, i + d.dx, j + d.dy) && dug.level(i + d.dx, j + d.dy) === court - 1)) return soft();
+  // in a quarter on a slope, the side one stands on tells: toward a court of another level the ground is soft
+  if (court !== undefined) {
+    const beside = SIDES.map((d) => courts.get(key(i + d.dx, j + d.dy)));
+    if (beside.some((z) => z !== undefined && z !== court)) {
+      const near = SIDES.map((d) => 0.5 - (d.dx * (u - 0.5) + d.dy * (v - 0.5))), at = beside[near.indexOf(Math.min(...near))];
+      if (at !== undefined && at !== court) return soft();
+    }
+  }
   const joins = SIDES.reduce((m, d) => road(s.paths, i + d.dx, j + d.dy) ? m | d.bit : m, 0) | courtSides(courts, i, j, dug.level(i, j)).reduce((m, c) => m | SIDES[c.side].bit, 0);
   const rise = ups.map((up) => climbAt([u, v, 1 - u, 1 - v][up], climbShape(joins, ups)));
   const up = dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y);

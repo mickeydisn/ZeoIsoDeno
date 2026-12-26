@@ -47,7 +47,7 @@ Deno.test("beside a grown building, the tools start from the eased ground, not f
   const near = at(1), stale = { [k(near)]: base - 3 };
   const s = grown({ earth: stale });
   const seen = shown(s, near);
-  assertEquals(seen, base + 1);
+  assertEquals(seen, base + 2);
   assertEquals(reference(s, near), seen);
   // raise: one above what is seen, and it stays so once drawn
   const up = plan(s, "raise", [near]).change[0];
@@ -57,7 +57,7 @@ Deno.test("beside a grown building, the tools start from the eased ground, not f
   // the building holds its side: it cannot be dug under the slope it keeps
   assertEquals([down.change, down.refused], [[], [near]]);
   // further out the slope leaves room to dig
-  const far = at(2), low = plan(s, "lower", [far]).change[0], was = shown(s, far);
+  const far = at(3), low = plan(s, "lower", [far]).change[0], was = shown(s, far);
   assertEquals(shown({ ...s, earth: { ...s.earth, [k(far)]: low.to } }, far), was - 1);
 });
 

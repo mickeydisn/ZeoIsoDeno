@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
-import { type GrowGround, newGrow } from "../../../libs/engine/game/growing.ts";
+import { type GrowGround, newGrow, nextAsk } from "../../../libs/engine/game/growing.ts";
 import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
@@ -14,12 +14,13 @@ import { BLOCKED_TEXT, CHECKING } from "../web/js/ui/dialogs/growView.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
-const def = rules.builds.find((b) => b.id === "grow_timber")!, g = def.grows!, cfg = BUILDINGS[g.config];
-const start = grow(cfg, { config: g.config, seed: 7, units: [], blocked: [], reach: g.reach }) as GrowAnswer & { ok: true };
+const timber = "grow_timber", g = rules.builds.find((b) => b.id === timber)!.grows!;
 
 /** A timber house with its start (not closed: it could grow on the tiles that close it), its window, and a generator that answers when told to. */
-function setup() {
+function setup(build = timber) {
   page();
+  const def = rules.builds.find((b) => b.id === build)!, g = def.grows!, cfg = BUILDINGS[g.config];
+  const start = grow(cfg, { config: g.config, seed: 7, units: [], blocked: [], reach: g.reach }) as GrowAnswer & { ok: true };
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const cells = [...new Set(start.grown.map((c) => `${c[0]},${c[1]}`))].map((k) => ({ x: +k.split(",")[0], y: +k.split(",")[1] }));
   const p = { id: 50, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }, ...cells.filter((c) => c.x || c.y)], age: 3, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(7, 0, 1), names: start.names, grown: start.grown } } as Placed;
@@ -193,4 +194,17 @@ Deno.test("an answer that comes once the building stands is not told as a start 
   t.later(), t.d.render(t.s);
   t.answer();
   assertEquals(t.blocks.start, null);
+});
+
+Deno.test("on a slope, what is tried is what the order asks: the land, the flag, the free ways, the levels that stand", () => {
+  const t = setup("grow_home4");
+  t.land.level = (x, y) => Math.round(x / 4 + y / 6);
+  t.p.grow!.flag = { x: 30, y: 0 };
+  t.p.grow!.relief = t.p.grow!.grown.map(() => 0);
+  open(t);
+  const kind = t.buttons().find((b) => !(b as unknown as { disabled?: boolean }).disabled)!.dataset.do!.slice(4);
+  t.p.grow!.order = { units: [{ kind, n: 1 }], got: [] };
+  const order = nextAsk(t.s, rules, t.land, t.p)!, same = (a: GrowAsk) => JSON.stringify([a.units, a.land, a.flag, a.ways, a.from?.relief, [...a.blocked].sort()]);
+  assert(t.asks.some((a) => same(a) === same(order)));
+  assert(order.land && order.flag && order.ways && order.from!.relief);
 });

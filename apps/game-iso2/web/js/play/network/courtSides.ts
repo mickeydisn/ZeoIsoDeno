@@ -4,6 +4,7 @@
  */
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { courtTiles, openOf, opensOn } from "../../../../../../libs/engine/game/courts.ts";
+import { levelsOf } from "../../../../../../libs/engine/game/growing.ts";
 import { endLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { key, SIDES } from "./geo.ts";
@@ -47,7 +48,7 @@ export const spills = (courts: CourtLevels, x: number, y: number, z: number, kin
 /** The ground of the growing buildings that nothing solid stands on, with its level: courts, and tiles of a bush too. */
 export function openGround(s: Pick<GameState, "placed">): Map<string, number> {
   const out = new Map<string, number>();
-  for (const p of s.placed) if (p.grow) for (const k of openOf(p) ?? []) out.set(k, p.grow.level);
+  for (const p of s.placed) if (p.grow) for (const k of openOf(p) ?? []) out.set(k, levelsOf(p).get(k) ?? p.grow.level);
   return out;
 }
 

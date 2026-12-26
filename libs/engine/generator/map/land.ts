@@ -110,7 +110,7 @@ export class GameLand {
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
-        return { level: (x, y) => land.level(x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) };
+        return { level: (x, y) => land.level(x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
@@ -232,6 +232,12 @@ export class GameLand {
       this.lvlAt(x, y); // makes the chunk, which keeps the level of the map
       return [k, { from: Math.round(this.natural.get(k) ?? to), to }];
     }));
+  }
+
+  /** The level of a tile without the grown buildings: a village's ground, the earth moved, a town's terraces, else the map. */
+  private underAt(s: Pick<GameState, "paths" | "earth" | "canals" | "towns">, x: number, y: number): number {
+    const k = key(x, y);
+    return s.canals?.[k] ?? (s.paths[k] ? undefined : this.village.flat.get(k)) ?? s.earth?.[k] ?? this.village.earth.get(k) ?? Math.round(this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y));
   }
 
   /** The terraces of a town as it is now: worked out from its plan and the map alone, so nothing is saved. */

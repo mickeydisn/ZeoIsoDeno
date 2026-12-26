@@ -12,6 +12,7 @@
  */
 import { courtTiles, opensOn, pathLevels } from "./courts.ts";
 import { wayFrom } from "./inside.ts";
+import { levelsOf } from "./quarterGround.ts";
 import { isBelt } from "./roads.ts";
 import { AROUND, type Courts, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
 import { PATH_KINDS } from "./roads.ts";
@@ -60,7 +61,7 @@ function courtDoors(courts: Courts, p: Placed): string[] {
     for (const d of AROUND) {
       const k = tileKey(c.x + d.x, c.y + d.y), at = cells.has(k) ? undefined : courts.tiles.get(k);
       if (at === undefined) continue;
-      const level = p.grow?.level ?? courts.level?.(c.x, c.y);
+      const level = p.grow ? levelsOf(p).get(tileKey(c.x, c.y)) : courts.level?.(c.x, c.y);
       if (level === undefined || courts.opens(level, at)) out.add(k);
     }
   }

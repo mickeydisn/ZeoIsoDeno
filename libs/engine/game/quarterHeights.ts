@@ -1,0 +1,142 @@
+/**
+ * The levels of a growing quarter that follows the ground, whole levels only, counted from its start tile.
+ *
+ *   a building, and what is joined to it, stands on one level; so do the court and the walk round it
+ *   the tile before a door is at the level of the door
+ *   any other link between two tiles climbs one level at most; the two halves of a way two tiles wide stay level
+ *
+ * `quarterLand` is the ground as the generator is asked for it, `tooSteep` what of it no earthwork makes usable,
+ * `solveHeights` the ground of the tiles between what is fixed: as near as it can to the land. Pure.
+ */
+
+/** Levels a quarter may climb or go down from its start tile. */
+export const CLIMB = 6;
+/** Levels a tile may be dug or filled, at most. */
+export const CUT = 3;
+/** In `GrowAsk.land`: no dry ground there. */
+export const NO_GROUND = 999;
+
+/** The quarters laid out about a court (generator/building/grow/siteFamilies.ts) follow the ground; the others stand on one level. By config. */
+const FOLLOWS = /^grow_(home[1-9]|research[1-9]|craft[4-9]|store[5-9])$/;
+export const followsGround = (config: string): boolean => FOLLOWS.test(config);
+
+/** The side of the square of `GrowAsk.land`: one tile more than the reach, all round. */
+export const landSide = (reach: number): number => 2 * reach + 3;
+export const landIndex = (reach: number, x: number, y: number): number => (y + reach + 1) * landSide(reach) + x + reach + 1;
+
+/** The ground round a start tile, row by row, in levels from `level`. */
+export function quarterLand(reach: number, level: number, at: (dx: number, dy: number) => number | undefined): number[] {
+  const out: number[] = [];
+  for (let y = -reach - 1; y <= reach + 1; y++) {
+    for (let x = -reach - 1; x <= reach + 1; x++) {
+      const v = at(x, y);
+      out.push(v === undefined ? NO_GROUND : Math.round(v) - level);
+    }
+  }
+  return out;
+}
+
+/**
+ * The field `v` (row by row, `side` wide; NaN or infinite: nothing there) where each tile is at most (`sign` 1) or at
+ * least (-1) every other one plus its distance in steps: two sweeps are enough on a full square.
+ */
+export function spread(v: ArrayLike<number>, side: number, sign: 1 | -1): Float64Array {
+  const out = Float64Array.from(v, (n) => Number.isFinite(n) ? n * sign : Infinity), n = out.length;
+  for (let i = 0; i < n; i++) {
+    if (i % side && out[i - 1] + 1 < out[i]) out[i] = out[i - 1] + 1;
+    if (i >= side && out[i - side] + 1 < out[i]) out[i] = out[i - side] + 1;
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    if ((i + 1) % side && out[i + 1] + 1 < out[i]) out[i] = out[i + 1] + 1;
+    if (i + side < n && out[i + side] + 1 < out[i]) out[i] = out[i + side] + 1;
+  }
+  return sign === 1 ? out : out.map((x) => -x);
+}
+
+/** The land with no step above one level: halfway between digging every bank away and filling up to it. */
+export function gentle(land: ArrayLike<number>, side: number): Float64Array {
+  const dry = Float64Array.from(land, (n) => n === NO_GROUND ? NaN : n), up = spread(dry, side, 1), down = spread(dry, side, -1);
+  return up.map((a, i) => Math.floor((a + down[i]) / 2));
+}
+
+/**
+ * The tiles of `land` a quarter never uses: too far up or down, the far side of a cliff, and slopes no earthwork makes
+ * gentle. What lies at the foot of a cliff may be used.
+ */
+export function tooSteep(land: readonly number[], reach: number, climb = CLIMB): (x: number, y: number) => boolean {
+  const side = landSide(reach), dry = (i: number) => land[i] !== undefined && land[i] !== NO_GROUND;
+  const left = land.map((v, i) => {
+    if (!dry(i) || Math.abs(v) > climb) return NO_GROUND;
+    const beside = [...(i % side ? [i - 1] : []), ...((i + 1) % side ? [i + 1] : []), i - side, i + side].filter(dry);
+    return beside.some((n) => Math.abs(land[n] - v) > CUT && Math.abs(v) >= Math.abs(land[n])) ? NO_GROUND : v;
+  });
+  const soft = gentle(left, side);
+  return (x, y) => {
+    const i = landIndex(reach, x, y);
+    return dry(i) && (left[i] === NO_GROUND || Math.abs(soft[i] - left[i]) > CUT);
+  };
+}
+
+/** The tiles of a quarter to level: the land there, what is fixed, the pairs that stay level. */
+export interface HeightsAsk {
+  /** "x,y" → the level of the land. */
+  land: ReadonlyMap<string, number>;
+  /** "x,y" → a level that is not to be changed. */
+  fixed: ReadonlyMap<string, number>;
+  /** Links that stay level, two tiles each. */
+  level?: readonly (readonly [string, string])[];
+}
+
+/**
+ * A level for every tile of `land`: no link above one level, those of `level` flat, `fixed` as given. Null: what is
+ * fixed leaves no such ground. The order of the tiles does not matter.
+ */
+export function solveHeights({ land, fixed, level = [] }: HeightsAsk): Map<string, number> | null {
+  const keys = [...land.keys()], id = new Map(keys.map((k, i) => [k, i])), n = keys.length;
+  const links: { to: number; far: number }[][] = keys.map((k) => {
+    const [x, y] = k.split(",").map(Number);
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([a, b]) => {
+      const to = id.get(`${x + a},${y + b}`);
+      return to === undefined ? [] : [{ to, far: 1 }];
+    });
+  });
+  for (const [a, b] of level) {
+    const i = id.get(a), j = id.get(b);
+    if (i === undefined || j === undefined) continue;
+    links[i].push({ to: j, far: 0 }), links[j].push({ to: i, far: 0 });
+  }
+  /** Each tile at most (1) or at least (-1) every known one, plus or minus the climb there may be between them. */
+  const run = (from: ReadonlyMap<string, number>, sign: 1 | -1) => {
+    const out = Float64Array.from(keys, (k) => from.has(k) ? from.get(k)! * sign : Infinity), todo = keys.map((_, i) => i), waits = new Uint8Array(n).fill(1);
+    for (let at = 0; at < todo.length; at++) {
+      const i = todo[at];
+      waits[i] = 0;
+      for (const { to, far } of links[i]) {
+        if (out[i] + far >= out[to]) continue;
+        out[to] = out[i] + far;
+        if (!waits[to]) waits[to] = 1, todo.push(to);
+      }
+    }
+    return sign === 1 ? out : out.map((v) => -v);
+  };
+  const up = run(land, 1), down = run(land, -1), most = run(fixed, 1), least = run(fixed, -1), out = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    if (least[i] > most[i]) return null;
+    out.set(keys[i], Math.max(least[i], Math.min(most[i], Math.floor((up[i] + down[i]) / 2))) + 0);
+  }
+  return out;
+}
+
+/** The links across a way two tiles wide: its two halves, where the way goes on beside them. */
+export function halves(ways: ReadonlySet<string>): [string, string][] {
+  const out: [string, string][] = [];
+  for (const k of ways) {
+    const [x, y] = k.split(",").map(Number);
+    for (const [a, b] of [[1, 0], [0, 1]]) {
+      const has = (i: number, j: number) => ways.has(`${x + i * a + j * b},${y + i * b + j * a}`);
+      // just two across, and two more beside them along the way
+      if (has(1, 0) && !has(-1, 0) && !has(2, 0) && [1, -1].some((j) => has(0, j) && has(1, j))) out.push([k, `${x + a},${y + b}`]);
+    }
+  }
+  return out;
+}

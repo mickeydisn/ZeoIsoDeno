@@ -19,6 +19,7 @@ import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
 import type { GrowBlocks } from "../../play/growBlocks.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
+import type { GrowFlag } from "../../play/growFlag.ts";
 import { buttonClick } from "./clicks.ts";
 import { Delayed } from "./delayed.ts";
 import { filtersTab } from "./filtersTab.ts";
@@ -49,6 +50,8 @@ export class GrowDialog {
   private failed = "";
   /** What the player wants to take down; set by the page that draws the building. */
   choice: GrowChoice | null = null;
+  /** The flag toward which it grows; set by the page that draws the map. */
+  flag: GrowFlag | null = null;
   /** Which pieces the ground leaves no room for; set by the page that knows the ground. */
   blocks: GrowBlocks | null = null;
   /** The whole building, about to be taken down. */
@@ -90,7 +93,12 @@ export class GrowDialog {
     if (buttonClick(host, p, b, e)) return void (this.key = "");
     if (!what || right) return;
     const { choice } = this;
-    if (what === "minus") choice?.less(arg);
+    if (what === "flag") {
+      if (this.flag) this.flag.send = (a) => void this.on.act(a);
+      if (arg === "put") this.flag?.take(p.id);
+      else if (arg === "keep") this.flag?.drop();
+      else this.on.act({ type: "growFlag", id: p.id, at: null });
+    } else if (what === "minus") choice?.less(arg);
     else if (what === "unpick") choice?.clear();
     else if (what === "undemolish") choice?.clear(), this.on.act({ type: "growRemove", id: p.id, units: [] });
     else {
@@ -121,6 +129,7 @@ export class GrowDialog {
     }
     this.frames.close(ID);
     this.id = id;
+    this.flag?.drop();
     this.choice?.open(id);
     if (this.choice) this.choice.send = (a: Action) => void this.on.act(a);
     this.blocks?.clear();
@@ -146,6 +155,7 @@ export class GrowDialog {
     this.pop.close();
     this.blocks?.clear();
     this.choice?.close();
+    this.flag?.drop();
     this.wait.flush();
   }
 
@@ -168,7 +178,7 @@ export class GrowDialog {
     // while the player looks at what to take down, a click on the building chooses a piece
     const picking = ui.tab === "amelioration" && ui.mode === "down" && this.choice?.id === p.id;
     if (this.choice && this.choice.picking !== picking) this.choice.pick(picking);
-    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, p.grow.cut, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, ui, picturesStamp()]);
+    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, p.grow.cut, p.grow.flag, this.flag?.version, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, ui, picturesStamp()]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
     const held = busy(frame.root);
     if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
@@ -190,6 +200,8 @@ export class GrowDialog {
     const list = this.list(v);
     if (this.reveal) ui.tab = list.find((t) => t.body().some((e) => holds(e, this.picked!)))?.id ?? ui.tab;
     frame.root.classList.toggle("is-picking", picking);
+    // the map must be in sight to choose a place on it
+    frame.root.classList.toggle("is-aiming", this.flag?.waiting === p.id);
     const stuck = this.blocks?.start;
     const said = [this.failed, stuck ? `Pas encore de place pour sa cour (7 × 7 cases environ, au même niveau). ${BLOCKED_TEXT[stuck]}.` : ""];
     const failed = said.filter(Boolean).map((text) => h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, text));
@@ -236,7 +248,7 @@ export class GrowDialog {
     }
     if (!def.archive) out.push(...research);
     if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
-    out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait) });
+    out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait, this.flag) });
     return out;
   }
 }

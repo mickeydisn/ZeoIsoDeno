@@ -51,11 +51,12 @@ import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
 import { GrowBlocks } from "./growBlocks.ts";
 import { CHOICE_COLORS, GrowChoice } from "./growChoice.ts";
+import { GrowFlag } from "./growFlag.ts";
 import { Growings, growOffPage } from "./growings.ts";
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
-import { nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
+import { levelsOf, nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
 import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
@@ -178,6 +179,10 @@ export class SceneIso implements GameScene {
   /** The line in hand. */
   private route: RouteShown | null = null;
   private flats = new Map<string, TileLevel[]>();
+  /** The closed tiles of the grown buildings when their levels were given: another list, another shape. */
+  private levelled = new Map<string, unknown>();
+  /** The flags toward which the quarters grow. */
+  readonly flag = new GrowFlag();
   private net = this.newNetwork();
   /** The buildings at work now. */
   private busy = new Set<number>();
@@ -235,6 +240,8 @@ export class SceneIso implements GameScene {
     this.parts.land = land;
     this.hidden.clear();
     this.flats.clear();
+    this.levelled.clear();
+    this.flag.drop();
     this.canals = {};
     this.coats = {};
     this.coatChanges = [];
@@ -481,11 +488,19 @@ export class SceneIso implements GameScene {
       const dry = p.cells.filter((c) => canals[tileKey(c.x, c.y)] === undefined);
       // drawn already, unless it is a monument that was moved
       if (drawn && !(rules.builds.find((b) => b.id === p.build)?.movable && (drawn.length !== dry.length || drawn[0].x !== dry[0]?.x || drawn[0].y !== dry[0]?.y))) continue;
-      // a grown building stands on one level, that of its start
-      const level = p.grow?.grown.length ? p.grow.level : dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
+      const grown = p.grow?.grown.length ? p.grow : null;
+      if (grown) {
+        // a quarter follows the land: each tile its level
+        if (drawn && this.levelled.get(owner) === grown.closed) continue;
+        this.levelled.set(owner, grown.closed);
+        const levels = levelsOf(p);
+        this.setLevels(owner, dry.map(({ x, y }) => ({ x, y, level: levels.get(tileKey(x, y)) ?? grown.level })));
+        continue;
+      }
+      const level = dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
       this.setLevels(owner, dry.map(({ x, y }) => ({ x, y, level })));
     }
-    for (const owner of gone) this.setLevels(owner, []);
+    for (const owner of gone) this.setLevels(owner, []), this.levelled.delete(owner);
     this.list.set("buildings", buildingThings(s, rules, this.busy));
   }
 
@@ -499,6 +514,7 @@ export class SceneIso implements GameScene {
     else this.growings.lit(-1, null);
     const freed = this.choice.freed();
     this.list.set("freed", freed.length ? [{ kind: "mark", id: "grow-freed", shape: "tiles", tiles: freed, color: CHOICE_COLORS.gone, alpha: 0.3, edge: true, dashed: true }] : []);
+    this.list.set("growflags", this.flag.marks(s));
     const things = this.growings.things();
     if (things) this.parts.view.changeLand({ things }), this.freePlayer(s);
     this.list.set("growth", this.growings.sprites());
@@ -773,6 +789,12 @@ export class SceneIso implements GameScene {
       if (t && (up <= 8 || t.solid)) return { x: t.x, y: t.y };
     }
     return null;
+  }
+
+  /** The tile of the ground under a point of the window. */
+  tileAt(x: number, y: number): Point | null {
+    const box = this.parts.box();
+    return this.parts.view.pick(x - box.left, y - box.top).tile ?? null;
   }
 
   private pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim {

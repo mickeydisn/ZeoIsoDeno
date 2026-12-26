@@ -141,8 +141,15 @@ export interface GrowCut {
 /** `Placed.grow`: kept in the save. */
 export interface GrowState {
   seed: number;
-  /** Level of the start tile: the whole building stands on it. */
+  /** Level of the start tile: the building stands on it, but for the tiles `relief` says otherwise. */
   level: number;
+  /**
+   * How far each tile stands above or below `level`: those of `grown`, then those of `closed`, in their order. Absent:
+   * all on `level` (a building that does not follow the ground, or a save of before). See quarterHeights.ts.
+   */
+  relief?: number[];
+  /** The flag of the player, a tile of the map: what grows next goes rather that way. */
+  flag?: { x: number; y: number };
   /** The side its gate is on (0 to 3: N, E, S, W), for a building that started with its court: the way there stays free. */
   gate?: number;
   /** `Placed.cells` starts with this many cells of the building as placed. */
@@ -179,8 +186,11 @@ export interface GrowState {
 export interface GrowAsk {
   config: string;
   seed: number;
-  /** `closed`: what is shown now, only so that the growth can go past it and be seen; it is never grown from. */
-  from?: Pick<GrowState, "names" | "grown" | "done"> & Partial<Pick<GrowState, "closed">>;
+  /**
+   * `closed`: what is shown now, only so that the growth can go past it and be seen; it is never grown from. `relief`:
+   * the levels of `grown` (more numbers are not read).
+   */
+  from?: Pick<GrowState, "names" | "grown" | "done"> & Partial<Pick<GrowState, "closed" | "relief">>;
   units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number }[];
   /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
   blocked: string[];
@@ -191,6 +201,12 @@ export interface GrowAsk {
   /** Village paths in reach, from its start tile: a building that starts with a court keeps its house walls off them. */
   roads?: string[];
   reach: number;
+  /** For a quarter that follows the ground: the land about its start tile, in levels from it (quarterHeights.ts, `quarterLand`). Absent: flat. */
+  land?: number[];
+  /** The flag of the player, from the start tile. */
+  flag?: [x: number, y: number];
+  /** Way tiles the quarter may lay at its size now, and at its full size (growLimits.ts, `waysOf`). Absent: no limit. */
+  ways?: { now: number; most: number };
   /**
    * Take the units at the places `out` out of `from` (then `units` is empty): `units` are those it has, one by one,
    * `tiles` as in the state. `same`: one unit only, and another of its kind does as well.
@@ -208,6 +224,8 @@ export type GrowAnswer =
     steps: { cell: GrowCell; unit: number }[];
     unresolved: number;
     gate?: number;
+    /** As `GrowState.relief`. */
+    relief?: number[];
     /** To an `undo`: the units taken out, then the tiles of each one left, and which of those left were built again for it. */
     undone?: { out: number[]; tiles: number[]; again: number[] };
   }

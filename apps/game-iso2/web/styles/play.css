@@ -395,6 +395,9 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-grow-cost { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .i2-grow-cost > span { display: inline-flex; align-items: center; }
 .i2-dlg-foot:empty, .i2-dlg-foot.i2-grow-foot:empty { display: none; }
+/* a flag in hand: only its line is left, the map is free */
+.is-aiming { height: auto !important; min-height: 0 !important; }
+.is-aiming .i2-grow *:not(.i2-flag, .i2-flag *, :has(.i2-flag)), .is-aiming .i2-dlg-foot.i2-grow-foot { display: none !important; }
 .i2-dlg-foot.i2-grow-foot:not(:empty) { display: grid; justify-content: stretch; gap: 8px; max-height: 40%; overflow: auto; }
 .i2-grow-foot p { margin: 0; }
 .i2-grow-hint { color: var(--i2-dim); font-weight: 500; font-size: max(13px, .93em); }

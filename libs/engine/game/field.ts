@@ -62,10 +62,10 @@ export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: ty
     g.y[i] = Number(k.slice(at + 1));
     half[i] = i < laid ? Math.round(50 / kinds[kindOf(paths[k])].speed) : COURT_HALF;
   });
-  /** Do the tiles i and j join, one of them a court at least? Two courts: on the same level. */
+  /** Do the tiles i and j join, one of them a court at least? Two courts: one level apart at most. */
   const joined = (i: number, j: number) => {
     const at = (t: number) => courts!.tiles.get(keys[t])!;
-    if (i >= laid && j >= laid) return at(i) === at(j);
+    if (i >= laid && j >= laid) return Math.abs(at(i) - at(j)) <= 1;
     const [path, court] = i < laid ? [i, j] : [j, i], level = courts!.level?.(g.x[path], g.y[path]);
     return level === undefined || courts!.opens(level, at(court));
   };

@@ -16,6 +16,7 @@ import { convertFilters } from "./stacks.ts";
 import { ground, groundBack } from "./terraform.ts";
 import { growOrder, grown } from "./growing.ts";
 import { growRemove } from "./growRemove.ts";
+import { growFlag } from "./quarterWays.ts";
 import { sendAway } from "./homes.ts";
 import { convertGrown } from "./growRedo.ts";
 import { takeSkill } from "./skills.ts";
@@ -231,6 +232,8 @@ function handle(c: Ctx, a: Action) {
       return growOrder(c, a.id, a.units);
     case "grown":
       return grown(c, a.id, a.answer);
+    case "growFlag":
+      return growFlag(c, a.id, a.at);
     case "growRemove":
       return growRemove(c, a.id, a.units);
     case "sendAway":

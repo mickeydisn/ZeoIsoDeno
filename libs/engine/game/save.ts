@@ -453,6 +453,9 @@ function savedPart(raw: unknown): { part?: GrowPart } {
   return { part: { of: raw.of, kind: raw.kind, n: Math.floor(raw.n), ...more } };
 }
 
+/** The levels of the tiles, when there is one for each; else the building stands on one level. */
+const savedRelief = (v: unknown, n: number): { relief?: number[] } => Array.isArray(v) && v.length === n && v.every(Number.isInteger) ? { relief: v as number[] } : {};
+
 /** A growing building of a save: odd cells are dropped, an odd whole is forgotten (the building grows its start anew). */
 function savedGrow(v: unknown): { grow?: GrowState } {
   if (!isObject(v) || !Number.isInteger(v.seed) || !Number.isInteger(v.level) || !Array.isArray(v.names) || !v.names.every((n) => typeof n === "string")) return {};
@@ -471,6 +474,8 @@ function savedGrow(v: unknown): { grow?: GrowState } {
       names,
       grown: cells(v.grown),
       closed: cells(v.closed),
+      ...savedRelief(v.relief, cells(v.grown).length + cells(v.closed).length),
+      ...(isObject(v.flag) && Number.isInteger(v.flag.x) && Number.isInteger(v.flag.y) ? { flag: { x: v.flag.x as number, y: v.flag.y as number } } : {}),
       ...(Array.isArray(v.seats) ? { seats: v.seats.filter((k): k is [string, number, number] => Array.isArray(k) && k.length === 3 && typeof k[0] === "string" && Number.isInteger(k[1]) && Number.isInteger(k[2])) } : {}),
       ...(Array.isArray(v.grove) ? { grove: v.grove.filter((k): k is [number, number] => Array.isArray(k) && k.length === 2 && k.every(Number.isInteger)) } : {}),
       done: counts(v.done),

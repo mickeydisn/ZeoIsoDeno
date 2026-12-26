@@ -5,6 +5,7 @@
  */
 import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
 import { settledOf } from "@iso-engine/game/growing.ts";
+import { followsGround } from "@iso-engine/game/quarterHeights.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
@@ -13,6 +14,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { icon, type IconName, picture } from "../icons.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
+import type { GrowFlag } from "../../play/growFlag.ts";
 import { card, cards, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "./gains.ts";
@@ -128,7 +130,17 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
   ];
 }
 
-export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElement[] {
+/** The flag of the quarter: to plant, to move or to take away. Only those that lay out their own streets heed it. */
+function flagLine(v: GrowView, flag: GrowFlag | null): HTMLElement[] {
+  if (!flag || v.starting || !followsGround(v.g.config) || sumUnits(v.p.grow!.done) >= v.g.max) return [];
+  const button = (what: string, text: string, title: string) => h("button", { type: "button", class: "i2-go", title, dataset: { do: `flag:${what}` } }, text);
+  if (flag.waiting === v.p.id) return [h("div", { class: "i2-line i2-wait i2-flag", attrs: { role: "status" } }, h("b", {}, "Touche la carte : le quartier grandira plutôt de ce côté."), button("keep", "Annuler", "Ne rien changer"))];
+  const up = v.p.grow!.flag;
+  return [h("div", { class: "i2-line i2-wait" }, h("span", {}, up ? "Il grandit plutôt vers son drapeau." : "Il grandit où le terrain est le meilleur."),
+    button("put", up ? "Déplacer le drapeau" : "Planter un drapeau", "Choisir sur la carte de quel côté il grandit"), ...(up ? [button("off", "Retirer", "Retirer le drapeau")] : []))];
+}
+
+export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delayed, flag: GrowFlag | null = null): HTMLElement[] {
   const { p, ui } = v;
   const better = [...improvements(v, p, "", v.def.age), ...v.parts.flatMap((q) => {
     const k = v.g.kinds.find((x) => x.id === q.part!.kind);
@@ -144,6 +156,6 @@ export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delaye
   return [
     size(v),
     choices("Amélioration", [...(better.length ? [mode("level", "Améliorer")] : []), mode("build", "Construire"), mode("down", "Démolir")], "modes"),
-    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : build(v)),
+    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : [...flagLine(v, flag), ...build(v)]),
   ];
 }

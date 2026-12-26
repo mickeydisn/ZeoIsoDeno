@@ -72,7 +72,7 @@ export function convertGrown(s: GameState, rules: Rules): void {
     if (!g || !grow!.grown.length || grow!.names.includes(to.tile)) continue;
     const redo = unitsToday(rules, p, g, to.kinds);
     // its units count at once: people and goods never see a smaller building
-    p.grow = { seed: grow!.seed, level: grow!.level, ...(grow!.base ? { base: grow!.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow!.cuts ?? 0) + 1, redo };
+    p.grow = { seed: grow!.seed, level: grow!.level, ...(grow!.flag ? { flag: grow!.flag } : {}), ...(grow!.base ? { base: grow!.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow!.cuts ?? 0) + 1, redo };
     // an order on its way gives its pieces back
     for (const x of [...grow!.order?.got ?? [], ...grow!.order?.paid?.flat() ?? []]) {
       const slot = p.input.find((y) => y.id === x.id);

@@ -26,6 +26,8 @@ export type Action =
   /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
   | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
   | { type: "grown"; id: number; answer: GrowAnswer }
+  /** The flag of a growing building: the tile it rather grows toward (null: none) (quarterWays.ts). */
+  | { type: "growFlag"; id: number; at: Point | null }
   /** The units to take back together, by their places in the list of units grown (none: those not taken out yet stay). */
   | { type: "growRemove"; id: number; units: number[] }
   /** One gesture of a ground tool (terraform.ts), and its undo. */

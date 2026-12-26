@@ -9,6 +9,7 @@
  * Pure. courts_test.ts compares the names with the tiles of every building config.
  */
 import { tileKey } from "./field.ts";
+import { levelsOf } from "./quarterGround.ts";
 import type { GrowCell } from "./growTypes.ts";
 import type { GameState, Placed, WorldView } from "./types.ts";
 
@@ -70,7 +71,7 @@ export const courtOf = (p: Placed): ReadonlySet<string> => groundOf(p)?.court ??
 /** Every court tile of the game, with its level. A path of the player on it keeps the tile. */
 export function courtTiles(s: Pick<GameState, "placed" | "paths">): Map<string, number> {
   const out = new Map<string, number>();
-  for (const p of s.placed ?? []) if (p.grow) for (const k of courtOf(p)) if (!s.paths[k]) out.set(k, p.grow.level);
+  for (const p of s.placed ?? []) if (p.grow) for (const k of courtOf(p)) if (!s.paths[k]) out.set(k, levelsOf(p).get(k) ?? p.grow.level);
   return out;
 }
 

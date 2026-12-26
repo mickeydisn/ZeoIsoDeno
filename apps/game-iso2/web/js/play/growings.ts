@@ -8,7 +8,8 @@ import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTy
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import type { GameState, Placed, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
-import { growQueue } from "../../../../../libs/engine/game/growing.ts";
+import { growQueue, levelsOf } from "../../../../../libs/engine/game/growing.ts";
+import { formatSufix } from "../../../../../libs/engine/asset/sufix.ts";
 import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "../../../../../libs/engine/generator/building/growEffect/mod.ts";
 import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
 import { isSail, SAILS, sailsOver } from "../../../../../libs/engine/generator/building/grow/sails.ts";
@@ -31,11 +32,25 @@ interface Shown {
   scene?: { plan: GrowPlan; to: LayoutTile[]; t: number; mark: SceneMark; earth: boolean };
   /** What is drawn when no scene runs: the tiles of the last scene, or of the save. */
   drawn: LayoutTile[];
+  /** The tiles of its ways from which one climbs to the next ("x,y"). */
+  climbs?: ReadonlySet<string>;
   /** The tiles of the unit to come, and what they were asked for. */
   next?: { key: string; coming: LayoutTile[] };
   site?: { key: string; mark: SceneMark };
   /** What turns over it (the sails of its windmills), in the place of its still pictures. */
   turning?: SceneSprite[];
+}
+
+/** The light of a way tile that climbs: its own picture, warmer and paler. */
+const CLIMBS = formatSufix({ hue: 10, saturation: 150, contrast: 76, brightness: 100 });
+/** The way tiles beside one a level higher. */
+function climbsOf(p: Placed, tiles: readonly LayoutTile[]): ReadonlySet<string> {
+  if (!p.grow?.relief) return new Set();
+  const levels = levelsOf(p), ways = new Set(tiles.filter((t) => t.walk).map((t) => tileKey(t.x, t.y)));
+  return new Set(tiles.filter((t) => ways.has(tileKey(t.x, t.y)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => {
+    const n = tileKey(t.x + a, t.y + b);
+    return ways.has(n) && levels.get(n)! > levels.get(tileKey(t.x, t.y))!;
+  })).map((t) => tileKey(t.x, t.y)));
 }
 
 /** Seconds after which the ground of the courts is the new one: under the smoke. */
@@ -49,7 +64,7 @@ const still = (tiles: LayoutTile[]): GrowPlan => ({ seconds: 0, removal: false, 
 
 const spritesOf = (t: LayoutTile, id: string, tint: string): SceneSprite[] =>
   t.items.map((i, n) => {
-    const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key), lift = Math.round(i.up * ITEM_PX / LEVEL_PX * 100) / 100;
+    const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key.replace(/#.*$/, "")), lift = Math.round(i.up * ITEM_PX / LEVEL_PX * 100) / 100;
     return { kind: "sprite", id: `${id}:${t.x},${t.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE", x: t.x + i.ox, y: t.y + i.oy, w: 1, h: 1, fades: false, tint, ...(lift ? { lift } : {}) };
   });
 
@@ -136,6 +151,7 @@ export class Growings {
       if (key !== now.key) {
         now.tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
         now.key = key;
+        now.climbs = climbsOf(p, now.tiles);
         // seen for the first time (a game read again): as it is
         if (!was && !this.bare.has(p.id)) now.drawn = now.tiles;
         this.dirty.add(p.id);
@@ -243,7 +259,10 @@ export class Growings {
       const shown = this.shown.get(id), light = this.light?.id === id && !shown?.scene ? this.light.colors : null;
       const tiles = (shown?.scene ? shown.scene.plan.still : shown?.drawn)?.filter((t) => !light?.has(tileKey(t.x, t.y))), calm = this.calm();
       if (shown) shown.turning = calm ? [] : turningOf(tiles ?? [], id);
-      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true, ...(t.walk && !i.up && FLOOR.test(i.key) ? { floor: true } : {}) })));
+      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => {
+        const floor = t.walk && !i.up && FLOOR.test(i.key);
+        return { key: floor && !i.key.includes("#") && shown?.climbs?.has(tileKey(t.x, t.y)) ? i.key + CLIMBS : i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true, ...(floor ? { floor: true } : {}) };
+      }));
       if (things) out.push({ owner: `grow-${id}`, things });
     }
     this.dirty.clear();

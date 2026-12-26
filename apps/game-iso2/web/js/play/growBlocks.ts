@@ -7,7 +7,8 @@
  * The cause is not guessed: the piece is tried again as if one cause were not there, and is said to be stopped by it
  * when it then finds its room. Pure but for `grow`.
  */
-import { askOf, askUnits, growCauses, type GrowCause, type GrowGround, growsOf, merged, roadsOf, unitsOf } from "../../../../../libs/engine/game/growing.ts";
+import { askGround, askOf, askUnits, fromOf, growCauses, type GrowCause, type GrowGround, growsOf, merged, unitsOf } from "../../../../../libs/engine/game/growing.ts";
+import { waysOf } from "../../../../../libs/engine/game/quarterWays.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowsDef } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Ctx } from "../../../../../libs/engine/game/ctx.ts";
 import type { GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
@@ -83,14 +84,15 @@ export class GrowBlocks {
     if (this.base && stamp === this.seen.stamp && at - this.seen.at < AGAIN) return this.step();
     this.seen = { stamp, at };
     // the player will have walked away
-    const causes = new Map([...growCauses(s, rules, this.host.ground(s), p.id)].map(([k, why]) => [k, why.filter((w) => w !== "player")] as const).filter(([, why]) => why.length));
-    const ask = { config: g.config, seed: grow.seed, blocked: [...causes.keys()], ...roadsOf(s, p, g.reach), reach: g.reach };
-    const key = JSON.stringify([grow.cuts, grow.grown.length, grow.done, ask.blocked, ask.roads, [...causes.values()]]);
+    const { causes: all, ...place } = askGround(s, rules, this.host.ground(s), p);
+    const causes = new Map([...all].map(([k, why]) => [k, why.filter((w) => w !== "player")] as const).filter(([, why]) => why.length));
+    const ask = { config: g.config, seed: grow.seed, blocked: [...causes.keys()], ...place };
+    const key = JSON.stringify([grow.cuts, grow.grown.length, grow.done, ask.blocked, ask.roads, ask.land, ask.flag, [...causes.values()]]);
     if (key !== this.key) {
       this.key = key, this.tried.clear();
       // a yes of the ground of before is no yes: the reasons stay until the new ones
       if (this.fits.size) this.fits = new Set(), this.version++;
-      this.base = { g, ask, from: { names: grow.names, grown: grow.grown, closed: grow.closed, done: grow.done }, causes };
+      this.base = { g, ask, from: fromOf(grow), causes };
     }
     this.step();
   }
@@ -101,7 +103,7 @@ export class GrowBlocks {
     const at = this.now();
     if (this.asked !== null && at - this.asked < LOST) return;
     const ground = this.host.ground(s), ask = askOf({ s, rules, view: ground && { growLand: () => ground } } as unknown as Ctx, p);
-    const key = JSON.stringify([ask.blocked, ask.roads]);
+    const key = JSON.stringify([ask.blocked, ask.roads, ask.land, ask.flag]);
     if (key === this.startKey) return;
     this.startKey = key;
     const causes = growCauses(s, rules, ground, p.id, null);
@@ -109,10 +111,10 @@ export class GrowBlocks {
     const end = (why: BlockedBy | null) => {
       if (why !== this.start) this.start = why, this.version++;
     };
-    const send = (blocked: string[], roads: boolean, got: (a: GrowAnswer) => void) => {
-      const turn = ++this.turn, { roads: ways, ...rest } = ask;
+    const send = (blocked: string[], roads: boolean, got: (a: GrowAnswer) => void, slope = true) => {
+      const turn = ++this.turn, { roads: ways, land, ...rest } = ask;
       this.asked = this.now();
-      this.host.grow({ ...rest, ...(roads && ways ? { roads: ways } : {}), blocked }, (a) => {
+      this.host.grow({ ...rest, ...(roads && ways ? { roads: ways } : {}), ...(slope && land ? { land } : {}), blocked }, (a) => {
         if (turn !== this.turn) return;
         this.asked = null;
         // the window shut or shows another building since: this answer is not for it
@@ -125,7 +127,7 @@ export class GrowBlocks {
         const cause = left.shift();
         if (!cause) return end("room");
         const still = [...causes].filter(([, why]) => why.some((w) => w !== cause && w !== "player")).map(([k]) => k);
-        send(still, cause !== "path", (b) => b.ok ? end(cause) : next());
+        send(still, cause !== "path", (b) => b.ok ? end(cause) : next(), cause !== "steep");
       };
       next();
     });
@@ -162,10 +164,12 @@ export class GrowBlocks {
   private try(at: string, kind: string, from: From): void {
     const base = this.base!, units = askUnits(base.g, [kind]);
     const end = (t: Tried) => (this.tried.set(at, t), this.step());
-    const send = (blocked: string[], got: (a: GrowAnswer) => void, roads = true) => {
-      const turn = ++this.turn, { roads: ways, ...ask } = base.ask;
+    // the free ways grow with the units that come before
+    const ways = base.ask.ways && { ways: waysOf(base.g, unitsOf(from.done).length) };
+    const send = (blocked: string[], got: (a: GrowAnswer) => void, roads = true, slope = true) => {
+      const turn = ++this.turn, { roads: lanes, land, ...ask } = base.ask;
       this.asked = this.now();
-      this.host.grow({ ...ask, ...(roads && ways ? { roads: ways } : {}), blocked, from, units }, (a) => {
+      this.host.grow({ ...ask, ...ways, ...(roads && lanes ? { roads: lanes } : {}), ...(slope && land ? { land } : {}), blocked, from, units }, (a) => {
         if (turn !== this.turn) return;
         this.asked = null;
         // the ground changed meanwhile, or the window shut: on with what is asked now
@@ -175,14 +179,14 @@ export class GrowBlocks {
     };
     const fits = (a: GrowAnswer): a is GrowAnswer & { ok: true } => a.ok && a.steps.length > 0;
     send(base.ask.blocked, (a) => {
-      if (fits(a)) return end({ from: { names: a.names, grown: a.grown, closed: a.closed, done: merged([...unitsOf(from.done), kind]) } });
+      if (fits(a)) return end({ from: { names: a.names, grown: a.grown, closed: a.closed, ...(a.relief ? { relief: a.relief } : {}), done: merged([...unitsOf(from.done), kind]) } });
       if (!a.ok && a.why === "config") return end(null);
       const left = suspects(base.causes, [...from.grown, ...from.closed ?? []]);
       const next = (): void => {
         const cause = left.shift();
         if (!cause) return end({ no: "room" });
         const still = [...base.causes].filter(([, why]) => why.some((w) => w !== cause)).map(([k]) => k);
-        send(still, (b) => fits(b) ? end({ no: cause }) : next(), cause !== "path");
+        send(still, (b) => fits(b) ? end({ no: cause }) : next(), cause !== "path", cause !== "steep");
       };
       next();
     });

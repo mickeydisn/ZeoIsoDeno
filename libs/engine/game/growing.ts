@@ -23,11 +23,15 @@ import { cutDone, stepCut } from "./growRemove.ts";
 import { add } from "./inventory.ts";
 import { roomFor } from "./stacks.ts";
 import { redoDone, stepRedo } from "./growRedo.ts";
+import { followsGround, NO_GROUND, quarterLand, tooSteep } from "./quarterHeights.ts";
+import { flagAsk, waysOf } from "./quarterWays.ts";
 import { itemOf, nameOf, unlockOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
 
-/** The difference of level a building accepts between its own and the ground it spreads on. */
+export { growGround, growRange, growStamp, levelsOf } from "./quarterGround.ts";
+
+/** The difference of level a building that stands on one level accepts between its own and the ground it spreads on. */
 export const GROW_GAP = 2;
 /** The front of the start building at turn 0 to 3 (as arms.ts). */
 const FRONT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -308,6 +312,8 @@ export const newGrow = (seed: number, level: number, base: number): GrowState =>
 export interface GrowGround {
   water(x: number, y: number): boolean;
   level(x: number, y: number): number;
+  /** The level without the ground of the grown buildings: the map's, or that of the earthworks. Absent: `level`. */
+  under?(x: number, y: number): number;
   /** Ground of a town or a village. */
   kept?(x: number, y: number): boolean;
 }
@@ -315,11 +321,18 @@ export interface GrowGround {
 /** What forbids a tile to a building. `lane`: the way to its door, `player`: they stand there. */
 export type GrowCause = "building" | "path" | "canal" | "water" | "village" | "steep" | "lane" | "player";
 
+/** The land about a quarter that follows it (`GrowAsk.land`); undefined: it stands on one level, or there is no land to ask. */
+function landAsk(land: GrowGround | undefined, g: GrowsDef, p: Placed): number[] | undefined {
+  if (!land || !followsGround(g.config)) return undefined;
+  const at = land.under ?? land.level;
+  return quarterLand(g.reach, p.grow!.level, (dx, dy) => land.water(p.x + dx, p.y + dy) ? undefined : at(p.x + dx, p.y + dy));
+}
+
 /**
  * The tiles forbidden to building `id`, as "x,y" from its start tile, each with all that forbids it. Rocks and plants
  * do not: they go (`clearPlants`). `gate`: where the lane goes (absent: as the building has it; null: no lane).
  */
-export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): Map<string, GrowCause[]> {
+export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null, slope?: number[]): Map<string, GrowCause[]> {
   const out = new Map<string, GrowCause[]>(), p = placedOf(s, id), g = p && growsOf(rules, p);
   if (!p?.grow || !g) return out;
   const own = new Set(p.cells.map((c) => tileKey(c.x, c.y))), base = new Set(baseCells(p).map((c) => tileKey(c.x, c.y)));
@@ -327,6 +340,8 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
   // there is always a way to the door
   const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
+  const ground = slope ?? landAsk(land, g, p), climbs = ground && tooSteep(ground, g.reach);
+  const steep = (x: number, y: number) => climbs ? climbs(x - p.x, y - p.y) : Math.abs(land!.level(x, y) - p.grow!.level) > GROW_GAP;
   for (let dx = -g.reach; dx <= g.reach; dx++) {
     for (let dy = -g.reach; dy <= g.reach; dy++) {
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
@@ -339,7 +354,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       else if (land?.water(x, y)) why.push("water");
       if (village(x, y) || land?.kept?.(x, y)) why.push("village");
       if (k === me) why.push("player");
-      if (land && !own.has(k) && Math.abs(land.level(x, y) - p.grow.level) > GROW_GAP) why.push("steep");
+      if (land && !own.has(k) && steep(x, y)) why.push("steep");
       if (why.length) out.set(`${dx},${dy}`, why);
     }
   }
@@ -354,7 +369,7 @@ export const growBlocked = (s: GameState, rules: Rules, land: GrowGround | undef
   [...growCauses(s, rules, land, id, gate)].flatMap(([k, why]) => why.some((w) => w !== "player") ? [k] : []);
 
 /** A short print of the ground an ask was made of. */
-const groundPrint = (ask: GrowAsk): number => [...`${ask.blocked.join(";")}|${ask.roads?.join(";") ?? ""}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) | 0, -2128831035);
+const groundPrint = (ask: GrowAsk): number => [...`${ask.blocked.join(";")}|${ask.roads?.join(";") ?? ""}|${ask.land?.join() ?? ""}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) | 0, -2128831035);
 
 /** A start that found no room is asked again when the ground round it has changed; looked at every few seconds. */
 function askStart(c: Ctx, p: Placed, dt: number): void {
@@ -392,16 +407,33 @@ export function nextAsk(s: GameState, rules: Rules, land: GrowGround | undefined
 export function askOf(c: Ctx, p: Placed): GrowAsk {
   const g = growsOf(c.rules, p)!, grow = p.grow!, first = grow.order?.units[0];
   const units = first ? askUnits(g, [first.kind]) : [];
+  // a new building: the lane is told apart, for one that starts with its own gate
+  const { causes, ...ground } = askGround(c.s, c.rules, c.view?.growLand?.(c.s), p, grow.grown.length ? undefined : null);
   return {
     config: g.config,
     seed: grow.seed,
-    ...(grow.grown.length ? { from: { names: grow.names, grown: grow.grown, done: grow.done, closed: grow.closed } } : {}),
+    ...(grow.grown.length ? { from: fromOf(grow) } : {}),
     units,
-    // a new building: the lane is told apart, for one that starts with its own gate
-    blocked: growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : null),
+    blocked: [...causes].flatMap(([k, why]) => why.some((w) => w !== "player") ? [k] : []),
     ...(grow.grown.length ? {} : { lane: laneOf(p, g.reach), footprint: baseCells(p).map((c) => `${c.x - p.x},${c.y - p.y}`) }),
-    ...roadsOf(c.s, p, g.reach),
+    ...ground,
+  };
+}
+
+/** What stands, as the generator is given it. */
+export const fromOf = (grow: GrowState): NonNullable<GrowAsk["from"]> =>
+  ({ names: grow.names, grown: grow.grown, done: grow.done, closed: grow.closed, ...(grow.relief ? { relief: grow.relief } : {}) });
+
+/** All an ask says of the place of `p`, but its forbidden tiles, given with what forbids them. */
+export function askGround(s: GameState, rules: Rules, land: GrowGround | undefined, p: Placed, gate?: number | null): { causes: Map<string, GrowCause[]> } & Pick<GrowAsk, "roads" | "reach" | "land" | "flag" | "ways"> {
+  const g = growsOf(rules, p)!, slope = landAsk(land, g, p);
+  return {
+    causes: growCauses(s, rules, land, p.id, gate, slope),
+    ...roadsOf(s, p, g.reach),
     reach: g.reach,
+    ...(slope?.some((v) => v && v !== NO_GROUND) ? { land: slope } : {}),
+    ...flagAsk(p),
+    ...(followsGround(g.config) ? { ways: waysOf(g, p.grow!.done.reduce((n, d) => n + d.n, 0)) } : {}),
   };
 }
 
@@ -572,10 +604,11 @@ export function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }, free = fal
   if (!Array.isArray(a.names) || !a.names.every((n) => typeof n === "string") || !Array.isArray(a.grown) || !Array.isArray(a.closed)) return false;
   const cell = (k: GrowCell) => Array.isArray(k) && k.length === 5 && k.every(Number.isInteger) && k[2] >= 0 && k[2] < a.names.length && Math.abs(k[0]) <= g.reach && Math.abs(k[1]) <= g.reach;
   if (!a.grown.every(cell) || !a.closed.every(cell) || !a.grown.length) return false;
+  if (a.relief && (!Array.isArray(a.relief) || a.relief.length !== a.grown.length + a.closed.length || !a.relief.every((n) => Number.isInteger(n)))) return false;
   // what stood stays, as it was
   const same = (k: GrowCell, i: number) => {
     const n = a.grown[i];
-    return !!n && n[0] === k[0] && n[1] === k[1] && a.names[n[2]] === grow.names[k[2]] && n[3] === k[3] && n[4] === k[4];
+    return !!n && n[0] === k[0] && n[1] === k[1] && a.names[n[2]] === grow.names[k[2]] && n[3] === k[3] && n[4] === k[4] && (a.relief?.[i] ?? 0) === (grow.relief?.[i] ?? 0);
   };
   if ((!free && !grow.grown.every(same)) || !Array.isArray(a.steps)) return false;
   const no = new Set(growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : a.gate));
@@ -743,6 +776,8 @@ export function takeTiles(c: Ctx, p: Placed, answer: GrowAnswer & { ok: true }):
   g.names = [...answer.names];
   g.grown = answer.grown.map((k) => [...k] as GrowCell);
   g.closed = answer.closed.map((k) => [...k] as GrowCell);
+  if (answer.relief?.some((n) => n)) g.relief = [...answer.relief];
+  else delete g.relief;
   setCells(p, base);
   courtsChanged(c, p);
 }
@@ -775,45 +810,3 @@ export function growSpent(rules: Rules, p: Placed): Stack[] {
   const g = growsOf(rules, p);
   return g && p.grow ? sum([...growCost(g, p.grow.done), ...p.grow.order?.got ?? [], ...p.grow.order?.paid?.flat() ?? []]) : [];
 }
-
-/** How far the ground round a grown building is eased, tiles. */
-const EASE = 3;
-
-/**
- * The ground the grown buildings hold: flat at their level, and eased sides (GROW_GAP per tile at most).
- * `under`: the level there without them. `free`: a tile that may be eased (not built, path or water).
- */
-export function growGround(placed: readonly Placed[], under: (x: number, y: number) => number, free: (x: number, y: number) => boolean): Map<string, number> {
-  const out = new Map<string, number>(), mine = placed.filter((p) => p.grow?.grown.length);
-  for (const p of mine) for (const c of p.cells) out.set(tileKey(c.x, c.y), p.grow!.level);
-  const built = new Set(placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
-  for (const p of mine) {
-    for (const c of p.cells) {
-      for (let dx = -EASE; dx <= EASE; dx++) {
-        for (let dy = -EASE; dy <= EASE; dy++) {
-          const x = c.x + dx, y = c.y + dy, k = tileKey(x, y), far = Math.max(Math.abs(dx), Math.abs(dy));
-          if (built.has(k) || !free(x, y)) continue;
-          const now = out.get(k) ?? under(x, y), to = Math.max(p.grow!.level - GROW_GAP * far, Math.min(p.grow!.level + GROW_GAP * far, now));
-          if (to !== now) out.set(k, to);
-        }
-      }
-    }
-  }
-  return out;
-}
-
-/** The levels a tile beside a grown building may show: further from them, `growGround` brings it back. */
-export function growRange(placed: readonly Placed[], x: number, y: number): [number, number] | undefined {
-  let lo = -Infinity, hi = Infinity;
-  for (const p of placed) {
-    if (!p.grow?.grown.length) continue;
-    for (const c of p.cells) {
-      const far = Math.max(Math.abs(x - c.x), Math.abs(y - c.y));
-      if (far <= EASE) lo = Math.max(lo, p.grow.level - GROW_GAP * far), hi = Math.min(hi, p.grow.level + GROW_GAP * far);
-    }
-  }
-  return lo === -Infinity ? undefined : [lo, hi];
-}
-
-/** Changes when `growGround` may: for those who keep its result. */
-export const growStamp = (placed: readonly Placed[]): string => placed.flatMap((p) => p.grow?.grown.length ? [`${p.id}:${p.grow.cuts ?? 0}:${p.grow.grown.length}:${p.grow.closed.length}:${p.cells.length}`] : []).join(";");

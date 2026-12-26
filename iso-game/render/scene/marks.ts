@@ -32,7 +32,7 @@ export class Marks {
   over(ctx: Ctx, screen: SceneScreen, marks: Iterable<SceneMark>, now: number): void {
     this.moving = false;
     for (const m of marks) {
-      if (m.shape !== "sign" && m.shape !== "bar" && m.shape !== "text") continue;
+      if (m.shape !== "sign" && m.shape !== "bar" && m.shape !== "text" && m.shape !== "flag") continue;
       // its sheet is asked for by this look, and the scene is drawn again when it is there
       if (m.shape === "sign" && m.with && !this.sheets.cell(m.with, "NE")) continue;
       const z = this.land.level(Math.floor(m.x + m.w / 2), Math.floor(m.y + m.h / 2));
@@ -43,6 +43,7 @@ export class Marks {
       ctx.scale(k, k);
       if (m.shape === "sign") this.sign(ctx, m, now);
       else if (m.shape === "bar") bar(ctx, m);
+      else if (m.shape === "flag") flag(ctx, m.color);
       else text(ctx, m);
       ctx.restore();
     }
@@ -149,6 +150,33 @@ function bar(ctx: Ctx, m: MarkBar): void {
   ctx.fillRect(-22, -9, 44, 9);
   ctx.fillStyle = m.color;
   ctx.fillRect(-20, -7, 40 * Math.max(0, Math.min(1, m.value)), 5);
+}
+
+/** Its foot in the middle of the tile. */
+function flag(ctx: Ctx, color: string): void {
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 7, 3.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(20,20,20,.4)";
+  ctx.fill();
+  for (const [width, line] of [[5, "rgba(20,20,20,.8)"], [2.5, "#f4ead6"]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -40);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = line;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(1, -40);
+  ctx.lineTo(24, -33);
+  ctx.lineTo(1, -24);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(20,20,20,.8)";
+  ctx.stroke();
 }
 
 function text(ctx: Ctx, m: MarkText): void {

@@ -353,18 +353,21 @@ export class SpritePass {
 
   /** A building that grows, or the ground marked for it: its pictures and its smoke, each at its depth. */
   private growth(screen: SceneScreen, m: Extract<SceneMark, { shape: "growth" | "site" }>, now: number): void {
-    const z = this.land.level(m.x, m.y), shown = this.growths.pieces(m, now, (b) => screen.sees(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 40, 20));
+    // each on the level of its tile, as the land holds them once built
+    const at = (x: number, y: number) => this.land.level(Math.round(x), Math.round(y)), shown = this.growths.pieces(m, now, (b) => screen.sees(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 40, 20));
     if (!shown) return;
     if (shown.moving) this.moving = true;
     // far away the land holds its plants and walls in pictures: those before a tile that changes are drawn again
     if (this.ground.far) {
       for (const t of shown.plan?.turns ?? []) {
-        const x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, z), q = screen.zoom;
+        const x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, at(t.x, t.y)), q = screen.zoom;
         const patch = this.patches.push({ l: Math.floor(x - GROWTH_SIDE * q), t: Math.floor(y - GROWTH_UP * q), r: Math.ceil(x + GROWTH_SIDE * q), b: Math.ceil(y + GROWTH_LOW * q) }) - 1;
         this.plantsBefore(t.x, t.y, 1, 1, patch);
       }
     }
     for (const p of shown.pieces) {
+      // a cloud or a post stands in its tile, a picture at its corner
+      const z = p.kind === "picture" ? at(p.x, p.y) : this.land.level(Math.floor(p.x), Math.floor(p.y));
       const x = screen.x(p.x, p.y), y = screen.y(p.x, p.y, z);
       if (p.kind === "picture") {
         const cell = this.sheets.named(p.key);

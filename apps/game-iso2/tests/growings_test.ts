@@ -37,6 +37,19 @@ Deno.test("a step is played by the drawing: what does not change stays, the wall
   assertEquals([shown(), g.sprites()], [5, []]);
 });
 
+Deno.test("a quarter on a slope: the way tiles that climb have a lighter picture of their own, the others keep theirs", async () => {
+  const ways = { ...cfg, startTileOptions: [{ name: "a", face: [], layer: "path", variants: [{ assets: [{ key: "home4_way_NE" }] }] }] } as unknown as BuildingConfig;
+  const g = new Growings(() => "c", () => Promise.resolve(new Map([["c", ways]])));
+  const p = { id: 1, build: "g", x: 5, y: 5, cells: [0, 1, 2].map((i) => ({ x: 5 + i, y: 5 })), grow: { seed: 1, level: 2, cuts: 0, names: ["a"], grown: [0, 1, 2].map((i) => [i, 0, 0, 0, 0]), closed: [], relief: [0, 0, 1], done: [] } };
+  const s = { paths: {}, placed: [p] } as unknown as GameState;
+  g.update(s, 0);
+  await Promise.resolve();
+  await Promise.resolve();
+  g.update(s, 0.1);
+  const things = g.things()![0].things;
+  assertEquals(things.map((t) => [t.x, t.key.includes("#"), !!t.floor]), [[5, false, true], [6, true, true], [7, false, true]]);
+});
+
 Deno.test("steps that follow each other wait for the scene of now, then play as one", async () => {
   const g = await shownFirst(1);
   g.update(state(2), 0.1);

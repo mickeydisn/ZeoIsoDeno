@@ -178,10 +178,16 @@ export interface MarkText extends MarkAbove {
   color?: string;
 }
 
+/** A flag planted on a tile. */
+export interface MarkFlag extends MarkAbove {
+  shape: "flag";
+  color: string;
+}
+
 /** A building that grows or loses parts, played once from when it is received; the tiles that do not change are not drawn. */
 export interface MarkGrowth {
   shape: "growth";
-  /** The tile whose level the whole building stands on. */
+  /** Its start tile. Each picture stands on the level of its own tile. */
   x: number;
   y: number;
   from: LayoutTile[];
@@ -203,7 +209,7 @@ export interface MarkSite {
   calm?: boolean;
 }
 
-export type MarkShape = MarkGrowth | MarkSite | MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText;
+export type MarkShape = MarkGrowth | MarkSite | MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText | MarkFlag;
 
 /** What helps the player and is not in the world: drawn over the ground or over everything, never in the way. */
 export type SceneMark = { kind: "mark"; id: string } & MarkShape;
