@@ -28,6 +28,7 @@ Deno.test("stacks: room for the chosen items only, and more than there is is ref
 
 Deno.test("stacks: a carrier brings no more than allotted, lowering destroys nothing", () => {
   const h = camp();
+  at(h.s, h.id.poste).conf = {}; // no production limit: only the room of the reserves stops it
   let s = conf(h.s, h.id.near, { stacks: { fiber: 1 } }).state;
   s = pass(s, 1200, FIBRE);
   assertEquals(amountOf(at(s, h.id.near).store, "fiber"), 60);

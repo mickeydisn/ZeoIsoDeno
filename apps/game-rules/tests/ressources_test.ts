@@ -71,7 +71,7 @@ const have = (s: GameState, item: string) => s.stats.produced[item] ?? 0;
 
 // ---------- les règles ----------
 
-Deno.test("ressources : pin -> bois et résine, fleur violette -> lin, argile au sol ; la pierre et l'argile se prennent à la main", () => {
+Deno.test("ressources : pin -> bois et résine, fleurs -> lin, herbe -> fibres, argile au sol ; la pierre et l'argile se prennent à la main", () => {
   const pine = harvestRuleFor(R, "VoxTree", "vox_tree_pineTallB")!;
   assertEquals([pine.gives?.id, pine.also?.id], ["wood", "resin"]);
   // a pine is a tree like any other: same wood, gestures, tool, regrowth and seeds as the general rule
@@ -79,7 +79,8 @@ Deno.test("ressources : pin -> bois et résine, fleur violette -> lin, argile au
   assertEquals(same, harvestRuleFor(R, "VoxTree", "vox_tree_oak"));
   assertEquals(harvestRuleFor(R, "VoxTree", "vox_tree_oak")?.gives?.id, "wood");
   assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_purpleA")?.gives?.id, "flax");
-  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_yellowA")?.gives?.id, "fiber");
+  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_yellowA")?.gives?.id, "flax"); // every flower
+  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_grass")?.gives?.id, "fiber");
   for (const [ore, item] of [["stone", "stone"], ["clay", "clay"]]) {
     for (const rich of ["", "_mid", "_low"]) assertEquals(harvestRuleFor(R, "VoxRock", `vox_ore_${ore}${rich}`)?.gives?.id, item, `${ore}${rich}`);
   }
@@ -199,7 +200,7 @@ Deno.test("une partie d'avant (pin coupé, résine au sac) s'ouvre et le pin voi
 
 Deno.test("sous un arbre sur huit : des racines, en plus du bois (les réglages des fichiers sont lus)", () => {
   assertEquals(harvestRuleFor(R, "VoxTree", "vox_tree_oak")?.find, { id: "root", n: 2, every: 8 });
-  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_yellowA")?.find, { id: "root", n: 1, every: 7 });
+  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_grass")?.find, { id: "root", n: 1, every: 7 });
   let roots = 0, trees = 0;
   for (let x = 40; x < 120; x++, trees++) {
     let s = sim(give(newGame(R, { seed: 1, start: { x, y: 40 } }), {}), { type: "move", x, y: 40 }).state;

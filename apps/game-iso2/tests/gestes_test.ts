@@ -225,8 +225,11 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
   const s = game();
   s.state.done = [];
   let q = questsOf(s.state, rules);
-  // toutes les quêtes du fichier, chacune une fois, en chaînes
-  assertEquals(q.map((x) => x.id).sort(), rules.objectives.filter((o) => !o.planet).map((o) => o.id).sort()); // those of the other planets are not shown at home
+  // toutes les quêtes du fichier, chacune une fois, en chaînes ; those of the other planets are not shown at home,
+  // and a growing building's own quests only once it is there
+  const main = (id: string) => rules.objectives.find((o) => o.id === id)!.line !== "grow";
+  assertEquals(q.map((x) => x.id).filter(main).sort(), rules.objectives.filter((o) => !o.planet && o.line !== "grow").map((o) => o.id).sort());
+  assertEquals(new Set(q.map((x) => x.id)).size, q.length);
   for (const line of ["minute", "long", "phase"] as const) assertEquals(q.filter((x) => x.line === line && x.state === "now").length, 1, line);
   assertEquals(q.find((x) => x.line === "minute" && x.state === "now")!.id, chainOf(rules, "minute")[0].id);
   assert(q.filter((x) => x.line === "minute" && x.state === "later").length > 5);

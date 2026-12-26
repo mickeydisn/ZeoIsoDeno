@@ -4,6 +4,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
+import { STATE_VERSION } from "../state.ts";
 import { flowOf, give, hamlet, FIBRE, pass, perMin, put, R, sim, TREES, why } from "./hameau.ts";
 import { flows } from "../flows.ts";
 import { missingInput, outputRoom, workshopWhy } from "../workshops.ts";
@@ -183,7 +184,7 @@ Deno.test("sauvegarde : une partie de l'âge 1 (version 1) se rouvre et continue
   const r = parse(text);
   assertEquals(r.problems, []);
   assert(r.state !== null);
-  assertEquals(r.state!.version, 6);
+  assertEquals(r.state!.version, STATE_VERSION);
   assert(r.state!.citizens.length > 0 && r.state!.placed.length > 0);
   // elle continue de tourner : le poste apporte du bois, et on peut la resauver et la relire
   const before = r.state!.stats.produced.wood ?? 0;

@@ -99,7 +99,13 @@ Deno.test("move: refused with its reason, and then nothing changes", async () =>
 
 Deno.test("remove: the old totem of the day 8 game goes, the age stays, a new one is offered and gives nothing twice", async () => {
   const s = await day8(), old = totemOf(s), near = { x: old.x, y: old.y };
-  // that game's bag and reserves are full: the map tool asks first, then the player is told what is lost
+  // every reserve takes wood only, and is full of it
+  for (const p of s.placed) {
+    if (!p.built || rules.builds.find((b) => b.id === p.build)?.role !== "depot") continue;
+    p.conf = { ...p.conf, stacks: { wood: 1 } };
+    p.store = [{ id: "wood", n: 60 }];
+  }
+  // the bag and the reserves are full: the map tool asks first, then the player is told what is lost
   const far = { x: old.x + 200, y: old.y };
   const why = (more: { remote?: true; lose?: true }, at = near) => refused(reduce({ ...s, player: at }, { type: "dismantle", id: old.id, ...more }, rules).events)?.reason;
   assertEquals([why({}), why({ remote: true }, far), why({ lose: true }, far)], ["bag_full", "bag_full", "far"]);

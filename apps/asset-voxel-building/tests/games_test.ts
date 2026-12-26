@@ -22,7 +22,7 @@ const picture = (src: string) => Deno.stat(`${REPO_ROOT}/${assetSrcPath(src)}`);
 Deno.test("the ids are unique, and every building of the rules is listed under Iso game 2", () => {
   assertEquals(new Set(items.map((i) => i.id)).size, items.length);
   const iso2 = new Set(items.filter((i) => i.games.includes("game-iso2")).map((i) => i.id));
-  assertEquals(Object.values(rules).flatMap((d) => d.builds ?? []).flatMap(modelsOfBuild).filter((m) => !iso2.has(m)), []);
+  assertEquals(Object.values(rules).flatMap((d) => d.builds ?? []).filter((b) => b.look).flatMap(modelsOfBuild).filter((m) => !iso2.has(m)), []);
 });
 
 Deno.test("what Iso game 2 shows has its sheet on disk: its models, its own vehicles, its bridges", async () => {

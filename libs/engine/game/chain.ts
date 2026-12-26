@@ -273,8 +273,9 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
     }
   }
   // 2. un objet jamais produit, ou jamais utilisé
+  const given = new Set(rules.items.filter((i) => i.ground?.length).map((i) => i.id)); // les outils du terrain viennent avec leur recherche (terraform.ts)
   for (const i of c.items) {
-    if (!i.sources.length) out.push({ code: "jamais_produit", section: "items", id: i.id, text: `${i.name} n'est jamais produit : rien ne le donne.` });
+    if (!i.sources.length && !given.has(i.id)) out.push({ code: "jamais_produit", section: "items", id: i.id, text: `${i.name} n'est jamais produit : rien ne le donne.` });
     else if (!i.uses.length && !i.tool) out.push({ code: "jamais_utilise", section: "items", id: i.id, text: `${i.name} ne sert à rien : aucune recette, aucun bâtiment, aucune recherche ne l'utilise.` });
   }
   // 3. l'entrée d'un atelier ne vient que de la main

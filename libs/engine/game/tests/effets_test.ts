@@ -3,7 +3,7 @@
  *   houses (toits goudronnés), fed (le pain), la roue à eau (boost + au bord de l'eau), bridgeMax,
  *   builders (les bâtisseurs), stamp (le plan de quartier).
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { count } from "../inventory.ts";
 import type { GameState } from "../types.ts";
 import { arbreRules, harness, waterAt } from "./arbre.ts";
@@ -63,8 +63,8 @@ Deno.test("fed : un village qui mange son pain travaille 25 % plus vite, et le p
   const plain = planks((s) => s);
   const fed = planks((s) => s, "pain");
   console.log(`planches en 100 s : ${plain} sans pain, ${fed} avec`);
-  assertEquals(plain, 20); // 100 s à 5 s la planche
-  assertEquals(fed, 25); // +25 %
+  assert(plain >= 20, `${plain}`); // 100 s à 5 s la planche, un peu plus avec le métier
+  assertAlmostEquals(fed / plain, 1.25, 0.05); // +25 %
   // le pain a été mangé : un par habitant à chaque repas
   const h = hamlet([["pile", "woodpile", 14]]);
   let s = with_(h.s, "pain");
@@ -84,10 +84,10 @@ Deno.test("roue à eau : elle accélère les ateliers à 5 cases (+50 %), seulem
   const plain = planks((s) => s);
   const wheel = planks((s) => put(s, "wheel", 8, 4, water).s);
   console.log(`planches en 100 s : ${plain} sans roue, ${wheel} avec`);
-  assertEquals(wheel, 30); // +50 %
+  assertAlmostEquals(wheel / plain, 1.5, 0.05); // +50 %
   // trop loin du charpentier (x = 6) : pas de bonus
   const far = planks((s) => put(s, "wheel", 24, 4, water).s);
-  assertEquals(far, 20);
+  assertEquals(far, plain);
   // pas d'eau à côté : refusé
   const s = sim(give(hamlet([]).s, {}), { type: "move", x: 8, y: 3 }).state;
   const dry = sim(s, { type: "place", build: "wheel", x: 8, y: 2, r: 0, cells: [{ x: 8, y: 2 }] }, water);

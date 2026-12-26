@@ -9,7 +9,7 @@ import { isoRules } from "../web/js/play/isoRules.ts";
 Deno.test("a first canal at age 3, a first high bridge at age 5, and the chain goes on", async () => {
   const base = checkRules(JSON.parse(await readGameText())).rules, rules = isoRules(base), of = (id: string) => rules.objectives.find((o) => o.id === id)!;
   assertEquals(base.objectives.some((o) => o.id === "m_canal"), false);
-  for (const [before, id] of [["m_bread", "m_canal"], ["m_lighthouse", "m_high_bridge"], ["m_viaduct", "m_viaduct_train"]]) {
+  for (const [before, id] of [["m_bakery", "m_canal"], ["m_lighthouse", "m_high_bridge"], ["m_viaduct", "m_viaduct_train"]]) {
     const next = base.objectives.find((o) => o.id === before)!.next;
     assertEquals([of(before).next, of(id).next], [id, next]);
     assert(next);

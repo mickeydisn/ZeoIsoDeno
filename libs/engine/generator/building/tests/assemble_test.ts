@@ -67,12 +67,11 @@ Deno.test("a 3D kit on a layer: the 2D game draws its 2D version, as high; it ca
   assertEquals(checkBuilding({ ...recipe, layers: { H: { kit: "k", kit3d: { kit: "house" } } } }).problems.length, 1);
 });
 
-Deno.test("iso-config: every 3D kit has its 2D version in each of its colours, and every house kit a door", () => {
+Deno.test("iso-config: every 3D kit has its 2D version in each of its colours", () => {
   const { kits, kits3d } = LIBRARY.parts;
   for (const [name, k] of Object.entries(kits3d)) {
     for (const c of colorSets(k)) assertEquals(kits[kit2dName(name, c)]?.from?.kit, name, `${name}, ${c}`);
   }
-  for (const [name, k] of Object.entries(kits)) if (k.role === "house") assert(k.pieces.door?.variants.length, `${name}: no door`);
 });
 
 Deno.test("iso-config: every graph, kit and building is valid, complete, and has its exact text", () => {

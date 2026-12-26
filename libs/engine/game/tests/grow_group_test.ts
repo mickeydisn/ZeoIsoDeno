@@ -31,7 +31,7 @@ const ALL: [string, string, string[], string[]][] = [
   ["manufacture", "grow_craft3", [], []],
   ["magasins_cite", "grow_store4", ["maconnerie"], ["essieux_acier"]],
   ["ateliers_cite", "grow_craft4", ["manufacture"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
-  ["academie", "grow_research4", ["grand_scriptorium", "verrerie"], ["besace"]],
+  ["academie", "grow_research4", ["grand_scriptorium"], ["besace"]],
 ];
 /** Those made of workshops. */
 const GROUPS = ALL.filter(([id]) => ["camp_recolte", "camp_artisans", "cour_artisans", "ferme", "manufacture"].includes(id));

@@ -27,7 +27,7 @@ const after = (id: string, there: string, other: string): [string, Omit<Objectiv
 
 /** The quests of the water and of the viaduct, each after one of the game (absent from other rules: nothing is added). */
 const QUESTS: [string, Omit<ObjectiveDef, "next">][] = [
-  ["m_bread", { id: "m_canal", line: "minute", text: "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.", when: { type: "canal", n: 3 } }],
+  ["m_bakery", { id: "m_canal", line: "minute", text: "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.", when: { type: "canal", n: 3 } }],
   ["m_lighthouse", { id: "m_high_bridge", line: "minute", text: "Les bateaux doivent passer : trace un pont haut au-dessus de l'eau.", when: { type: "highBridge", n: 1 } }],
   // the age is open as soon as the viaduct is built; a player who never lays rails goes on with the next age
   ["m_viaduct", { id: "m_viaduct_train", line: "minute", text: "Fais passer un train sur le viaduc.", when: { type: "viaductTrain", age: 9, past: "m_fil_res" } }],

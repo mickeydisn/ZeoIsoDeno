@@ -259,9 +259,9 @@
         { "id": "cutstone", "n": 55 },
         { "id": "brick", "n": 40 },
         { "id": "steel", "n": 26 },
-        { "id": "glass", "n": 36 },
+        { "id": "glass", "n": 43 },
         { "id": "book", "n": 36 },
-        { "id": "paper", "n": 20 }
+        { "id": "paper", "n": 24 }
       ],
       "max": 1,
       "ageUp": 5,

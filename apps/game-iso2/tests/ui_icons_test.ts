@@ -1,4 +1,4 @@
-/** The icons of the interface: well made drawings, one for each tab, and no emoji left in the words of the screens. */
+/** The icons of the interface: well made drawings, one for each tab (no emoji in the words: ui_texts_test.ts). */
 import { assert, assertEquals } from "@std/assert";
 import { ICON_NAMES, iconSvg } from "../web/js/ui/icons.ts";
 import { TAB_DEFS } from "../web/js/ui/shell/tabs.ts";
@@ -20,15 +20,4 @@ Deno.test("each tab and each tab of the build menu has its own icon", () => {
     assertEquals(new Set(list.map((t) => t.icon)).size, list.length);
     for (const t of list) assert(ICON_NAMES.includes(t.icon), t.id);
   }
-});
-
-Deno.test("no emoji in the interface", async () => {
-  const root = new URL("../web/js/ui/", import.meta.url);
-  const walk = async (dir: URL): Promise<void> => {
-    for await (const e of Deno.readDir(dir)) {
-      if (e.isDirectory) await walk(new URL(`${e.name}/`, dir));
-      else assertEquals((await Deno.readTextFile(new URL(e.name, dir))).match(/\p{Extended_Pictographic}/gu), null, e.name);
-    }
-  };
-  await walk(root);
 });
