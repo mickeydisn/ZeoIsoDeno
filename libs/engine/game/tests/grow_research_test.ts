@@ -21,7 +21,9 @@ Deno.test("every growing building has a research; one made of workshops names th
       assertEquals(!!u, b.age > 1, b.id);
       for (const k of b.grows!.kinds) {
         const work = k.gives?.work?.build;
-        if (work) assert(builds(work).age <= b.age && !rules.unlocks.some((u) => !u.start && u.effects.builds?.includes(work)), `${b.id}: ${work}`);
+        // a piece of a later age waits for a research of that age
+        const age = Math.max(b.age, rules.unlocks.find((u) => u.id === k.unlock)?.age ?? 0);
+        if (work) assert(builds(work).age <= age && (builds(work).workshop || !rules.unlocks.some((u) => !u.start && u.effects.builds?.includes(work))), `${b.id}: ${work}`);
       }
       continue;
     }
@@ -31,7 +33,7 @@ Deno.test("every growing building has a research; one made of workshops names th
       continue;
     }
     // the stone town has no optional research of its own: its glass is asked before it
-    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")) || (b.id === "grow_store4" && u.needs!.includes("maconnerie")) || (b.age === 5 && u.needs!.includes("academie")), b.id);
+    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")) || (b.id === "grow_store4" && u.needs!.includes("maconnerie")) || (b.age >= 5 && u.needs!.includes("quartier_sciences")), b.id);
     // several single buildings: one is enough, everywhere
     if ((u.needsBuilds?.length ?? 0) > 1) assert(u.needsAny, b.id);
     // the works of the city open with none of their trades: their halls stand alone, each trade waits for its own research

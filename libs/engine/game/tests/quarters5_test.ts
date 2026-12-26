@@ -10,7 +10,8 @@ const QUARTERS = [["ateliers_vapeur", "grow_craft5"], ["quartier_brique", "grow_
 
 Deno.test("age 5 quarters: researched on the book, then offered", () => {
   assertEquals(problems, []);
-  const before = rules.unlocks.filter((u) => (u.age ?? 1) < 5).map((u) => u.id);
+  // the knowledge of the age comes first
+  const before = [...rules.unlocks.filter((u) => (u.age ?? 1) < 5).map((u) => u.id), "quartier_sciences"];
   for (const [id, b] of QUARTERS) {
     const s = Object.assign(newGame(rules), { age: 5, unlocks: before });
     assertEquals(reduce(s, { type: "research", unlock: id }, rules).state.research?.unlock, id);

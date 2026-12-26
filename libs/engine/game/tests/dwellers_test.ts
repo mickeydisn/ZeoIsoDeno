@@ -70,8 +70,8 @@ Deno.test("dwellers: one a second moves up, but nobody to a home that suits thei
 });
 
 Deno.test("dwellers: a content inhabitant is faster at the trades of the age of the home, never slower", () => {
-  assertEquals([1, 2, 3, 4, 5, 7].map((a) => agesOf(rules, a)), [[1, 1], [2, 2], [3, 3], [4, 4], [5, 6], [7, Infinity]]);
-  assertEquals([ageGap(rules, 5, 6), ageGap(rules, 4, 3), ageGap(rules, 5, 5), ageGap(rules, 5, 7), ageGap(rules, 1, 4)], [0, 1, 0, 1, 3]);
+  assertEquals([1, 2, 3, 4, 5, 6, 7].map((a) => agesOf(rules, a)), [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, Infinity]]);
+  assertEquals([ageGap(rules, 5, 6), ageGap(rules, 4, 3), ageGap(rules, 5, 5), ageGap(rules, 5, 7), ageGap(rules, 1, 4)], [1, 1, 0, 2, 3]);
   const s = town([put(1, "hut", 0), put(2, "gatherer", 5)], [man(10, 1, 2)]);
   settleBeds(s, rules);
   const z = s.citizens[0], near = (a: number, b: number) => assert(Math.abs(a - b) < 1e-9, `${a} ${b}`);

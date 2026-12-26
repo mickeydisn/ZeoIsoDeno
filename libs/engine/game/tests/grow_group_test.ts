@@ -32,11 +32,15 @@ const ALL: [string, string, string[], string[]][] = [
   ["magasins_cite", "grow_store4", ["maconnerie", "academie"], []],
   ["ateliers_cite", "grow_craft4", ["manufacture"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
   ["academie", "grow_research4", ["grand_scriptorium"], []],
-  ["ateliers_vapeur", "grow_craft5", ["ateliers_cite", "academie"], []],
-  ["quartier_brique", "grow_home5", ["cite_pierre", "academie"], []],
+  ["ateliers_vapeur", "grow_craft5", ["ateliers_cite", "quartier_sciences"], []],
+  ["quartier_brique", "grow_home5", ["cite_pierre", "quartier_sciences"], []],
+  ["quartier_sciences", "grow_research5", ["academie"], []],
+  ["grands_entrepots", "grow_store5", ["magasins_cite", "quartier_sciences"], []],
+  ["cite_electrique", "grow_craft6", ["ateliers_vapeur", "quartier_sciences"], []],
+  ["jardins_suspendus", "grow_home6", ["quartier_brique", "quartier_sciences"], []],
 ];
 /** Those with nothing optional left: what only served the whole city is in no quarter. */
-const EMPTY = ["depot", "magasins_cite", "academie", "ateliers_vapeur", "quartier_brique"];
+const EMPTY = ["depot", "magasins_cite", "academie", "ateliers_vapeur", "quartier_brique", "quartier_sciences", "grands_entrepots", "cite_electrique", "jardins_suspendus"];
 /** Those made of workshops. */
 const GROUPS = ALL.filter(([id]) => ["camp_recolte", "camp_artisans", "cour_artisans", "ferme", "manufacture"].includes(id));
 

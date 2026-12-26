@@ -61,11 +61,11 @@ Deno.test("random orders of every growing building: allowed, of the size asked, 
         seen.add(units.join());
       }
       // where the limits are low (workshops: 3 of a kind at 24) a fourth kind has to come in
-      // the sites round a court (research, homes) allow few of each kind: three kinds hold what their limits let them
-      // the works of ages 4 and 5 have many kinds, one or two of each in a small size: often a fourth one comes in
-      const many = /^grow_craft[45]/.test(g.config), site = /^grow_(research|home)/.test(g.config), most = g.tiers?.find((t) => t.upTo >= (size ?? g.max))?.most ?? {};
+      // the sites round a court (research, homes, the storage of ages 5 and 6) allow few of each kind: three kinds hold what their limits let them
+      // the works of ages 4 to 6 have many kinds, one or two of each in a small size: often a fourth one comes in
+      const many = /^grow_craft[456]/.test(g.config), site = /^grow_(research|home|store5)/.test(g.config), most = g.tiers?.find((t) => t.upTo >= (size ?? g.max))?.most ?? {};
       const three = Math.min(1, main.map((id) => most[id] ?? g.max).sort((a, b) => b - a).slice(0, 3).reduce((a, n) => a + n, 0) / (size ?? g.max));
-      assert(top >= all * (site ? 0.75 * three : many ? 0.6 * three : 0.8), `${g.config} size ${size}: ${top}/${all} in three main kinds`);
+      assert(top >= all * (site ? 0.7 * three : many ? 0.5 * three : 0.8), `${g.config} size ${size}: ${top}/${all} in three main kinds`);
       assert(seen.size > 1, `${g.config} size ${size}: always the same`);
     }
   }

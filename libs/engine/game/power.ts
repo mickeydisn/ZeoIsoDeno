@@ -3,6 +3,8 @@
  *
  *   steam     a generator and its users are linked by paths, at most `radius` (12) path steps away
  *   electric  poles that touch each other make one network; a building within the radius of a pole is on it
+ *             (by its centre); a piece of a growing quarter is on it when any of the quarter's tiles is in reach,
+ *             so all the pieces of one quarter share the same current
  *
  * The factor of a user is min(1, given / needed); 0 when it is on no grid. A generator with `fuel`
  * burns one piece of its input stock at a time (only while something of its grid needs power), a
@@ -111,8 +113,9 @@ function buildGroups(s: GameState, members: Member[]): Group[] {
   });
   members.forEach((m, i) => {
     if (m.def.power?.grid !== "electric") return;
-    const at = centerOf(m.p);
-    for (const pole of poles) if (dist(at, pole.at) <= pole.radius) union(parent, i, pole.i);
+    // a piece of a quarter is reached by any of the tiles of its quarter, a building by its centre
+    const spots = m.p.part ? m.at.cells : [centerOf(m.p)];
+    for (const pole of poles) if (spots.some((at) => dist(at, pole.at) <= pole.radius)) union(parent, i, pole.i);
   });
   const groups = new Map<number, Group>();
   members.forEach((m, i) => {

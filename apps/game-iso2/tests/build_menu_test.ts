@@ -74,9 +74,10 @@ Deno.test("a classic building goes apart only once a composed one open now holds
   for (const id of ["gatherer", "carpenter", "cabane_a", "timberhouse", "windmill"]) assert(!four.unit.includes(id) && !four.special.includes(id), id);
   for (const id of ["totem", "hall", "shipyard", "waterwheel", "campfire"]) assert(four.special.includes(id), id);
   assert(four.decor.includes("statue_bois"));
-  // the homes and depots of later ages have no composed one
+  // the homes of age 7 have no composed one; the depots of ages 5 and 6 are pieces of the great warehouses
   const late = tabs(menu(at(9)));
-  for (const id of ["tower", "sortinghouse", "coldroom"]) assert(late.special.includes(id), id);
+  for (const id of ["tower"]) assert(late.special.includes(id), id);
+  for (const id of ["sortinghouse", "coldroom"]) assert(!late.unit.includes(id) && !late.special.includes(id), id);
 });
 
 Deno.test("the special ones: transport, harvest, monuments with the village, then the rest; the reserves first one by one", () => {

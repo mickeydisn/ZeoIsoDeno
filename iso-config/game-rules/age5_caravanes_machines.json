@@ -235,7 +235,8 @@
         { "id": "crate", "n": 10 },
         { "id": "pulley", "n": 6 }
       ],
-      "capacity": 6000
+      "capacity": 6000,
+      "hidden": true
     },
     {
       "id": "port",
@@ -682,7 +683,7 @@
         "config": "grow_craft5",
         "first": "hall5",
         "max": 30,
-        "sizes": [6, 14, 30],
+        "sizes": [16, 23, 30],
         "reach": 27,
         "kinds": [
           {
@@ -2272,12 +2273,773 @@
           }
         ]
       }
+    },
+    {
+      "id": "study5",
+      "name": "Salle d’étude",
+      "building": "ecole",
+      "look": "ecole",
+      "role": "school",
+      "age": 5,
+      "seconds": 6,
+      "cost": [],
+      "places": 2,
+      "hidden": true,
+      "school": { "seconds": 1.7, "inCap": 25 }
+    },
+    {
+      "id": "grow_research5",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 5,
+      "name": "Le quartier des sciences",
+      "role": "depot",
+      "capacity": 600,
+      "storeAge": 5,
+      "archive": ["tablet", "bark", "soot", "scroll", "book", "paper", "chart", "blueprint"],
+      "seconds": 25,
+      "cost": [
+        { "id": "brick", "n": 30 },
+        { "id": "cutstone", "n": 16 },
+        { "id": "beam", "n": 8 },
+        { "id": "glass", "n": 4 }
+      ],
+      "grows": {
+        "config": "grow_research5",
+        "first": "study5",
+        "max": 30,
+        "sizes": [10, 18, 30],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "study5",
+            "name": "Salle d’étude",
+            "text": "Deux places pour chercher, un métier de l’âge 5. Deux salles voisines se rejoignent.",
+            "target": "study5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 18 }, { "id": "beam", "n": 6 }, { "id": "glass", "n": 6 }],
+            "seconds": 60,
+            "gives": { "work": { "build": "study5" } }
+          },
+          {
+            "id": "gate5",
+            "name": "Porche à l’horloge",
+            "text": "Un passage sous l’horloge : deux places pour chercher, un métier de l’âge 5.",
+            "target": "gate5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 16 },
+              { "id": "beam", "n": 6 },
+              { "id": "glass", "n": 4 },
+              { "id": "steel", "n": 2 }
+            ],
+            "seconds": 60,
+            "gives": { "work": { "build": "study5" } }
+          },
+          {
+            "id": "calc5",
+            "name": "Machine à calculer",
+            "text": "Des roues qui comptent toutes seules : deux places pour chercher, un métier de l’âge 5.",
+            "target": "calc5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "gear", "n": 10 }, { "id": "steel", "n": 6 }],
+            "seconds": 70,
+            "unlock": "piece_calc5",
+            "gives": { "work": { "build": "study5" } }
+          },
+          {
+            "id": "press5",
+            "name": "Imprimerie des cartes",
+            "text": "Des archives : 900 pièces (15 piles) de plus pour le savoir de l’âge 5.",
+            "target": "press5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 16 },
+              { "id": "beam", "n": 6 },
+              { "id": "paper", "n": 8 },
+              { "id": "steel", "n": 2 }
+            ],
+            "seconds": 45,
+            "unlock": "piece_press5",
+            "gives": { "capacity": 900, "storeAge": 5 }
+          },
+          {
+            "id": "plans5",
+            "name": "Archives des plans",
+            "text": "De grandes archives : 2400 pièces (40 piles) de plus pour le savoir de l’âge 5.",
+            "target": "plans5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 40 },
+              { "id": "steel", "n": 10 },
+              { "id": "glass", "n": 8 },
+              { "id": "paper", "n": 6 }
+            ],
+            "seconds": 100,
+            "unlock": "piece_plans5",
+            "gives": { "capacity": 2400, "storeAge": 5 }
+          },
+          {
+            "id": "light5",
+            "name": "Phare d’essai",
+            "text": "On y mesure la lumière : deux places pour chercher, un métier de l’âge 5.",
+            "target": "light5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "glass", "n": 8 }, { "id": "steel", "n": 4 }],
+            "seconds": 60,
+            "unlock": "piece_light5",
+            "gives": { "work": { "build": "study5" } }
+          },
+          {
+            "id": "basin5",
+            "name": "Bassin d’essai",
+            "text": "Des maquettes sur l’eau : on s’arrête pour les voir.",
+            "target": "basin5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 16 }, { "id": "plank", "n": 8 }, { "id": "pipe", "n": 4 }],
+            "seconds": 40,
+            "unlock": "piece_basin5",
+            "seats": { "n": 4, "does": ["sit", "chat", "rest"] }
+          },
+          {
+            "id": "palm5",
+            "name": "Palmeraie",
+            "text": "De l’ombre sous les palmes : les habitants arrivent plus tôt.",
+            "target": "palm5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 6 }, { "id": "plank", "n": 6 }, { "id": "bucket", "n": 2 }],
+            "seconds": 30,
+            "unlock": "piece_palm5",
+            "gives": { "work": { "build": "jardin" } }
+          },
+          {
+            "id": "read5",
+            "name": "Kiosque de lecture",
+            "text": "Des journaux et des bancs ronds.",
+            "target": "read5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "paper", "n": 4 }],
+            "seconds": 16,
+            "unlock": "piece_read5",
+            "seats": { "n": 4, "does": ["sit", "chat", "rest"] }
+          },
+          {
+            "id": "thing5",
+            "name": "Globe, lunette et livres",
+            "text": "De petites choses savantes au bord de la place.",
+            "target": "thing5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }],
+            "seconds": 8
+          },
+          {
+            "id": "elder",
+            "name": "Hutte des anciens",
+            "text": "Deux places pour chercher, un métier de l’âge 1.",
+            "target": "elder",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "wood", "n": 8 },
+              { "id": "fiber", "n": 4 },
+              { "id": "rope", "n": 2 },
+              { "id": "tablet", "n": 1 }
+            ],
+            "seconds": 20,
+            "gives": { "work": { "build": "study1" } }
+          },
+          {
+            "id": "long",
+            "name": "Maison longue",
+            "text": "Deux places pour chercher, un métier de l’âge 2. Deux maisons voisines se rejoignent.",
+            "target": "long",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "plank", "n": 12 },
+              { "id": "cutstone", "n": 6 },
+              { "id": "rope", "n": 2 },
+              { "id": "lamp", "n": 1 }
+            ],
+            "seconds": 30,
+            "gives": { "work": { "build": "study2" } }
+          },
+          {
+            "id": "script",
+            "name": "Salle des copistes",
+            "text": "Deux places pour chercher, un métier de l’âge 3. Deux salles voisines se rejoignent.",
+            "target": "script",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 14 },
+              { "id": "beam", "n": 4 },
+              { "id": "nail", "n": 4 },
+              { "id": "cloth", "n": 2 }
+            ],
+            "seconds": 45,
+            "gives": { "work": { "build": "study3" } }
+          },
+          {
+            "id": "alchemy",
+            "name": "Tour de l’alchimiste",
+            "text": "Deux places pour chercher, un métier de l’âge 3.",
+            "target": "alchemy",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 12 },
+              { "id": "brick", "n": 8 },
+              { "id": "copper_ingot", "n": 4 }
+            ],
+            "seconds": 45,
+            "unlock": "piece_alchemy",
+            "gives": { "work": { "build": "study3" } }
+          },
+          {
+            "id": "wing",
+            "name": "Aile des cours",
+            "text": "Deux places pour chercher, un métier de l’âge 4. Deux ailes voisines se rejoignent.",
+            "target": "wing",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 4 }, { "id": "nail", "n": 6 }],
+            "seconds": 60,
+            "gives": { "work": { "build": "study4" } }
+          },
+          {
+            "id": "niche",
+            "name": "Niches à fioles",
+            "text": "Des archives : 120 pièces (2 piles) de plus pour le savoir de l’âge 1.",
+            "target": "niche",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 12,
+            "gives": { "capacity": 120, "storeAge": 1 }
+          },
+          {
+            "id": "tablets",
+            "name": "Abri aux tablettes",
+            "text": "Des archives : 180 pièces (3 piles) de plus pour le savoir de l’âge 2.",
+            "target": "tablets",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "clay", "n": 6 }],
+            "seconds": 16,
+            "unlock": "piece_tablets",
+            "gives": { "capacity": 180, "storeAge": 2 }
+          },
+          {
+            "id": "loft",
+            "name": "Grenier à rouleaux",
+            "text": "Des archives : 300 pièces (5 piles) de plus pour le savoir de l’âge 3.",
+            "target": "loft",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "beam", "n": 4 }, { "id": "cutstone", "n": 8 }, { "id": "nail", "n": 3 }],
+            "seconds": 30,
+            "unlock": "piece_scrolls",
+            "gives": { "capacity": 300, "storeAge": 3 }
+          },
+          {
+            "id": "library",
+            "name": "Bibliothèque",
+            "text": "Des archives : 720 pièces (12 piles) de plus pour le savoir de l’âge 3.",
+            "target": "library",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 18 },
+              { "id": "beam", "n": 6 },
+              { "id": "cloth", "n": 4 },
+              { "id": "nail", "n": 6 }
+            ],
+            "seconds": 60,
+            "unlock": "piece_library",
+            "gives": { "capacity": 720, "storeAge": 3 }
+          },
+          {
+            "id": "dome",
+            "name": "Bibliothèque au dôme",
+            "text": "Des archives : 1800 pièces (30 piles) de plus pour le savoir de l’âge 4.",
+            "target": "dome",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 40 },
+              { "id": "glass", "n": 8 },
+              { "id": "steel", "n": 6 },
+              { "id": "book", "n": 4 }
+            ],
+            "seconds": 100,
+            "unlock": "piece_dome",
+            "gives": { "capacity": 1800, "storeAge": 4 }
+          },
+          {
+            "id": "scope",
+            "name": "Coupole d'observation",
+            "text": "Une coupole de cuivre et sa lunette.",
+            "unlock": "piece_scope",
+            "target": "scope",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "glass", "n": 6 }, { "id": "steel", "n": 3 }],
+            "seconds": 50,
+            "seats": { "n": 2, "does": ["rest", "chat"] }
+          },
+          {
+            "id": "theatre",
+            "name": "Amphithéâtre",
+            "text": "Des gradins de pierre : on y écoute les savants.",
+            "target": "theatre",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "paper", "n": 4 }],
+            "seconds": 50,
+            "seats": { "n": 8, "does": ["sit", "chat", "rest"] },
+            "unlock": "piece_theatre"
+          },
+          {
+            "id": "glass",
+            "name": "Serre",
+            "text": "Des plantes sous le verre : les habitants arrivent plus tôt.",
+            "target": "glass",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }, { "id": "cutstone", "n": 6 }],
+            "seconds": 40,
+            "unlock": "piece_glass",
+            "gives": { "work": { "build": "jardin" } }
+          },
+          {
+            "id": "herbs",
+            "name": "Jardin de simples",
+            "text": "Des plantes qui soignent : les habitants arrivent plus tôt.",
+            "target": "herbs",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }],
+            "seconds": 12,
+            "unlock": "piece_herbs",
+            "gives": { "work": { "build": "jardin" } }
+          },
+          {
+            "id": "gallery4",
+            "name": "Colonnade",
+            "text": "Des colonnes le long de la cour.",
+            "target": "gallery4",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 14 }, { "id": "beam", "n": 2 }],
+            "seconds": 24,
+            "seats": { "n": 2, "does": ["rest", "chat"] },
+            "unlock": "piece_gallery4"
+          },
+          {
+            "id": "thing4",
+            "name": "Statues et lampadaires",
+            "text": "Une statue, une lampe, un globe.",
+            "target": "thing4",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
+            "seconds": 8
+          }
+        ],
+        "tiers": [
+          {
+            "upTo": 4,
+            "most": {
+              "study5": 3,
+              "gate5": 0,
+              "calc5": 0,
+              "press5": 1,
+              "plans5": 0,
+              "light5": 0,
+              "basin5": 0,
+              "palm5": 0,
+              "read5": 1,
+              "thing5": 1,
+              "elder": 0,
+              "long": 0,
+              "script": 0,
+              "alchemy": 0,
+              "wing": 2,
+              "niche": 0,
+              "tablets": 1,
+              "loft": 1,
+              "library": 0,
+              "dome": 0,
+              "scope": 0,
+              "theatre": 0,
+              "glass": 0,
+              "herbs": 1,
+              "gallery4": 1,
+              "thing4": 1
+            }
+          },
+          {
+            "upTo": 6,
+            "most": {
+              "study5": 3,
+              "gate5": 1,
+              "calc5": 1,
+              "press5": 1,
+              "plans5": 1,
+              "light5": 1,
+              "basin5": 1,
+              "palm5": 1,
+              "read5": 1,
+              "thing5": 2,
+              "elder": 1,
+              "long": 1,
+              "script": 1,
+              "alchemy": 1,
+              "wing": 3,
+              "niche": 1,
+              "tablets": 1,
+              "loft": 1,
+              "library": 0,
+              "dome": 1,
+              "scope": 1,
+              "theatre": 1,
+              "glass": 1,
+              "herbs": 1,
+              "gallery4": 2,
+              "thing4": 3
+            }
+          },
+          {
+            "upTo": 14,
+            "most": {
+              "study5": 5,
+              "gate5": 1,
+              "calc5": 1,
+              "press5": 2,
+              "plans5": 1,
+              "light5": 1,
+              "basin5": 1,
+              "palm5": 1,
+              "read5": 1,
+              "thing5": 3,
+              "elder": 1,
+              "long": 1,
+              "script": 1,
+              "alchemy": 1,
+              "wing": 3,
+              "niche": 1,
+              "tablets": 1,
+              "loft": 1,
+              "library": 0,
+              "dome": 1,
+              "scope": 1,
+              "theatre": 1,
+              "glass": 1,
+              "herbs": 1,
+              "gallery4": 2,
+              "thing4": 3
+            }
+          },
+          {
+            "upTo": 30,
+            "most": {
+              "study5": 7,
+              "gate5": 2,
+              "calc5": 2,
+              "press5": 2,
+              "plans5": 2,
+              "light5": 1,
+              "basin5": 1,
+              "palm5": 2,
+              "read5": 2,
+              "thing5": 5,
+              "elder": 1,
+              "long": 1,
+              "script": 1,
+              "alchemy": 2,
+              "wing": 4,
+              "niche": 2,
+              "tablets": 3,
+              "loft": 2,
+              "library": 1,
+              "dome": 1,
+              "scope": 1,
+              "theatre": 1,
+              "glass": 2,
+              "herbs": 3,
+              "gallery4": 3,
+              "thing4": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_store5",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 5,
+      "name": "Les grands entrepôts",
+      "role": "depot",
+      "capacity": 1500,
+      "storeAge": 5,
+      "seconds": 25,
+      "cost": [{ "id": "brick", "n": 26 }, { "id": "cutstone", "n": 14 }, { "id": "beam", "n": 8 }],
+      "grows": {
+        "config": "grow_store5",
+        "first": "dock5",
+        "max": 30,
+        "sizes": [10, 18, 30],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "dock5",
+            "name": "Halle à quais",
+            "text": "Une halle de brique et ses quais : 1200 pièces (20 piles) de plus pour les choses de l’âge 5. Deux halles voisines se rejoignent.",
+            "target": "dock5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 8 }],
+            "seconds": 55,
+            "gives": { "capacity": 1200, "storeAge": 5 }
+          },
+          {
+            "id": "gate5",
+            "name": "Porche au palan",
+            "text": "Un passage et son palan : 600 pièces (10 piles) de plus pour les choses de l’âge 5.",
+            "target": "gate5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 14 }, { "id": "beam", "n": 6 }, { "id": "nail", "n": 4 }],
+            "seconds": 45,
+            "gives": { "capacity": 600, "storeAge": 5 }
+          },
+          {
+            "id": "sort5",
+            "name": "Halle de tri",
+            "text": "Tout y a sa place : 3000 pièces (50 piles) de plus, pour n’importe quelle chose.",
+            "target": "sort5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 30 },
+              { "id": "cutstone", "n": 30 },
+              { "id": "crate", "n": 10 },
+              { "id": "pulley", "n": 6 }
+            ],
+            "seconds": 90,
+            "unlock": "entrepot_tri",
+            "gives": { "capacity": 3000 }
+          },
+          {
+            "id": "cellar5",
+            "name": "Cave fraîche",
+            "text": "Une cave sous la terre : 1500 pièces (25 piles) de plus pour les choses de l’âge 5.",
+            "target": "cellar5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 12 }, { "id": "plank", "n": 6 }],
+            "seconds": 55,
+            "unlock": "piece_cellar5",
+            "gives": { "capacity": 1500, "storeAge": 5 }
+          },
+          {
+            "id": "iron5",
+            "name": "Parc à fers",
+            "text": "Des râteliers pour les rails et les tuyaux : 1800 pièces (30 piles) de plus pour les choses de l’âge 5.",
+            "target": "iron5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 8 }, { "id": "beam", "n": 6 }],
+            "seconds": 60,
+            "unlock": "piece_iron5",
+            "gives": { "capacity": 1800, "storeAge": 5 }
+          },
+          {
+            "id": "jar5",
+            "name": "Réserve de grès",
+            "text": "Des rangées de pots fermés : 1500 pièces (25 piles) de plus pour les choses de l’âge 5.",
+            "target": "jar5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 8 }, { "id": "pot", "n": 4 }],
+            "seconds": 55,
+            "unlock": "piece_jar5",
+            "gives": { "capacity": 1500, "storeAge": 5 }
+          },
+          {
+            "id": "load5",
+            "name": "Quai de chargement",
+            "text": "Un quai couvert pour les charrettes : 1800 pièces (30 piles) de plus pour les choses de l’âge 5.",
+            "target": "load5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 16 },
+              { "id": "beam", "n": 10 },
+              { "id": "crate", "n": 4 },
+              { "id": "pulley", "n": 2 }
+            ],
+            "seconds": 60,
+            "unlock": "piece_load5",
+            "gives": { "capacity": 1800, "storeAge": 5 }
+          },
+          {
+            "id": "relay5",
+            "name": "Relais des porteurs",
+            "text": "Trois porteurs de plus qui partent d’ici.",
+            "target": "relay5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 10 }, { "id": "brick", "n": 6 }, { "id": "rope", "n": 4 }],
+            "seconds": 25,
+            "gives": { "work": { "build": "relay", "porters": 3 } }
+          },
+          {
+            "id": "scale5",
+            "name": "Pont-bascule",
+            "text": "On y pèse les charrettes, on y bavarde.",
+            "target": "scale5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "iron_ingot", "n": 3 }],
+            "seconds": 14,
+            "seats": { "n": 2, "does": ["chat", "rest"] }
+          },
+          {
+            "id": "thing5",
+            "name": "Tonneaux et charrette",
+            "text": "Des tonneaux, une charrette, une lampe.",
+            "target": "thing5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 3 }],
+            "seconds": 6
+          }
+        ],
+        "tiers": [
+          {
+            "upTo": 4,
+            "most": {
+              "dock5": 3,
+              "gate5": 0,
+              "sort5": 0,
+              "cellar5": 1,
+              "iron5": 1,
+              "jar5": 1,
+              "load5": 0,
+              "relay5": 1,
+              "scale5": 1,
+              "thing5": 1
+            }
+          },
+          {
+            "upTo": 6,
+            "most": {
+              "dock5": 4,
+              "gate5": 1,
+              "sort5": 1,
+              "cellar5": 1,
+              "iron5": 1,
+              "jar5": 1,
+              "load5": 1,
+              "relay5": 1,
+              "scale5": 1,
+              "thing5": 1
+            }
+          },
+          {
+            "upTo": 14,
+            "most": {
+              "dock5": 6,
+              "gate5": 1,
+              "sort5": 1,
+              "cellar5": 2,
+              "iron5": 2,
+              "jar5": 2,
+              "load5": 1,
+              "relay5": 2,
+              "scale5": 1,
+              "thing5": 3
+            }
+          },
+          {
+            "upTo": 30,
+            "most": {
+              "dock5": 9,
+              "gate5": 2,
+              "sort5": 2,
+              "cellar5": 3,
+              "iron5": 3,
+              "jar5": 3,
+              "load5": 2,
+              "relay5": 3,
+              "scale5": 2,
+              "thing5": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "objectives": [
-    { "id": "m_obs", "next": "m_ateliers5" },
+    { "id": "m_obs", "next": "m_sciences5" },
     { "id": "p_observatory", "next": "p_lighthouse" },
     { "id": "l_city", "next": "l_chart" },
+    {
+      "id": "m_sciences5",
+      "line": "minute",
+      "text": "Le savoir passe en premier. Recherche le quartier des sciences avec tes livres, puis pose-le.",
+      "when": { "type": "built", "build": "grow_research5", "n": 1 },
+      "next": "m_ateliers5"
+    },
     {
       "id": "m_ateliers5",
       "line": "minute",
@@ -2318,34 +3080,27 @@
       "line": "minute",
       "text": "Les caravaniers veulent un toit. Recherche le quartier de fer et de brique et pose-le.",
       "when": { "type": "built", "build": "grow_home5", "n": 1 },
-      "next": "m_vergers_res"
-    },
-    {
-      "id": "m_vergers_res",
-      "line": "minute",
-      "text": "Des pommes pour la route. Recherche les vergers.",
-      "when": { "type": "unlocked", "unlock": "vergers" },
       "next": "m_orchard"
     },
     {
       "id": "m_orchard",
       "line": "minute",
-      "text": "Pose un verger près d'un four à briques de tes quartiers d'artisans.",
+      "text": "Des pommes pour la route. Recherche les vergers et pose un verger près d’un four à briques.",
       "when": { "type": "built", "build": "orchard", "n": 1 },
-      "next": "m_caisses_res"
-    },
-    {
-      "id": "m_caisses_res",
-      "line": "minute",
-      "text": "Il faut tout ranger. Recherche les caisses.",
-      "when": { "type": "unlocked", "unlock": "caisses" },
       "next": "m_crate"
     },
     {
       "id": "m_crate",
       "line": "minute",
-      "text": "Ajoute une caisserie aux ateliers et sors 10 caisses : solides, carrées, empilables.",
+      "text": "Il faut tout ranger. Recherche les caisses, ajoute une caisserie aux ateliers et sors 10 caisses.",
       "when": { "type": "produced", "item": "crate", "n": 10 },
+      "next": "m_entrepots5"
+    },
+    {
+      "id": "m_entrepots5",
+      "line": "minute",
+      "text": "Les caisses s’entassent. Recherche les grands entrepôts, puis pose-les.",
+      "when": { "type": "built", "build": "grow_store5", "n": 1 },
       "next": "m_conserves_res"
     },
     {
@@ -2870,7 +3625,7 @@
       "name": "Les ateliers de la vapeur",
       "text": "De grandes halles de brique où les métiers des machines se serrent les uns contre les autres.",
       "cost": [{ "id": "book", "n": 20 }],
-      "needs": ["ateliers_cite", "academie"],
+      "needs": ["ateliers_cite", "quartier_sciences"],
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["grow_craft5"] }
@@ -2880,7 +3635,7 @@
       "name": "Le quartier de fer et de brique",
       "text": "Des immeubles de brique en rangées, autour de cours, pour les citadins.",
       "cost": [{ "id": "book", "n": 12 }, { "id": "scroll", "n": 8 }],
-      "needs": ["cite_pierre", "academie"],
+      "needs": ["cite_pierre", "quartier_sciences"],
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["grow_home5"] }
@@ -2981,6 +3736,136 @@
       "text": "Un coin de verdure entre les immeubles.",
       "cost": [{ "id": "chart", "n": 3 }],
       "needs": ["quartier_brique"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "quartier_sciences",
+      "name": "Le quartier des sciences",
+      "text": "Le savoir passe en premier : des salles autour d’un grand planétaire, pour les âges 5 et 6.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["academie"],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["grow_research5"] }
+    },
+    {
+      "id": "grands_entrepots",
+      "name": "Les grands entrepôts",
+      "text": "De vraies halles à quais autour d’une grue, pour les choses des âges 5 et 6.",
+      "cost": [{ "id": "book", "n": 16 }],
+      "needs": ["magasins_cite", "quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["grow_store5"] }
+    },
+    {
+      "id": "piece_press5",
+      "name": "L’imprimerie des cartes",
+      "text": "Garder beaucoup de cartes.",
+      "cost": [{ "id": "chart", "n": 6 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_calc5",
+      "name": "La machine à calculer",
+      "text": "Des roues qui comptent.",
+      "cost": [{ "id": "chart", "n": 10 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_light5",
+      "name": "Le phare d’essai",
+      "text": "Mesurer la lumière.",
+      "cost": [{ "id": "chart", "n": 8 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_basin5",
+      "name": "Le bassin d’essai",
+      "text": "Des maquettes sur l’eau.",
+      "cost": [{ "id": "chart", "n": 5 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_palm5",
+      "name": "La palmeraie",
+      "text": "De l’ombre pour réfléchir.",
+      "cost": [{ "id": "chart", "n": 5 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_read5",
+      "name": "Le kiosque de lecture",
+      "text": "Lire dehors.",
+      "cost": [{ "id": "chart", "n": 4 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_plans5",
+      "name": "Les archives des plans",
+      "text": "Ranger des milliers de plans.",
+      "cost": [{ "id": "blueprint", "n": 8 }],
+      "needs": ["quartier_sciences"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_cellar5",
+      "name": "La cave fraîche",
+      "text": "Garder au frais sous la terre.",
+      "cost": [{ "id": "chart", "n": 6 }],
+      "needs": ["grands_entrepots"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_jar5",
+      "name": "La réserve de grès",
+      "text": "Des pots bien fermés, bien rangés.",
+      "cost": [{ "id": "chart", "n": 6 }],
+      "needs": ["grands_entrepots"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_load5",
+      "name": "Le quai de chargement",
+      "text": "Charger sans attendre.",
+      "cost": [{ "id": "chart", "n": 8 }],
+      "needs": ["grands_entrepots", "caisses", "poulies"],
+      "age": 5,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_iron5",
+      "name": "Le parc à fers",
+      "text": "Ranger les longues pièces de fer.",
+      "cost": [{ "id": "blueprint", "n": 5 }],
+      "needs": ["grands_entrepots"],
       "age": 5,
       "seconds": 3,
       "effects": {}

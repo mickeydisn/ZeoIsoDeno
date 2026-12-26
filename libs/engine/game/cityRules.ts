@@ -45,7 +45,7 @@ export const RANKS: Rank[] = [
   ] },
   { name: "Village", age: 2, gains: ["Ateliers 5 % plus rapides", "Les visiteurs apportent encore plus"], gives: "Un village sait travailler : tes ateliers vont plus vite", arrival: 0.2, work: 0.05, know: 0, asks: [
     { people: 8, text: "8 habitants" },
-    { builds: ["school", "study1", "study2", "study3", "study4"], text: "Un lieu de savoir où étudier" },
+    { builds: ["school", "study1", "study2", "study3", "study4", "study5", "study6"], text: "Un lieu de savoir où étudier" },
     { item: "plank", n: 20, text: "20 planches en réserve" },
   ] },
   { name: "Bourg", age: 3, gains: ["Tout de suite : une commande avec un cadeau", "La ville passe des commandes : cadeaux et savoir", "Plus de passants dans les rues", "1 leçon de recherche toutes les 2 minutes"], gives: "Un bourg commande des choses et te fait des cadeaux", arrival: 0.25, work: 0.05, know: 0.5, asks: [
