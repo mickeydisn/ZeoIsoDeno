@@ -1,6 +1,6 @@
 /** The tutorial played step by step by the engine: at each step the gesture it asks for is made, and it moves on. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { guide, STEPS } from "../../../libs/web/gameUi/tutorial.ts";
+import { guide, STEPS, WALK } from "../../../libs/web/gameUi/tutorial.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
@@ -83,4 +83,53 @@ Deno.test("tutorial: the axe made with the capsule's rope leaves the rope step a
   const after = reduce(s, { type: "tick", dt: 0.5 } as Action, rules!).state;
   assert(after.done.includes("m_rope") && after.done.includes("m_axe"), after.done.join());
   assert(!["rope", "axe"].includes(guide(after, rules!, 99, null)!.id));
+});
+
+// The steps of the guide, their texts, and the first walk (from the iso-game tutorial test, merged here).
+const fresh = (over: Partial<GameState> = {}): GameState => ({ ...newGame(rules!), ...over });
+const until = (id: string) => STEPS.slice(0, STEPS.findIndex((s) => s.id === id)).flatMap((s) => (s.quest ? [s.quest] : []));
+const bag = (items: Record<string, number>) => ({ size: 20, slots: Object.entries(items).map(([id, n]) => ({ id, n })) });
+
+Deno.test("tutorial: every step is a quest of the rules, and every text exists", () => {
+  for (const st of STEPS) {
+    if (st.quest) assert(rules!.objectives.some((o) => o.id === st.quest), st.quest);
+    for (const code of [`tuto_${st.id}`, `tuto_${st.id}_do`, ...(st.build ? [`tuto_${st.id}_where`] : [])]) assert(rules!.texts[code], code);
+  }
+  for (const code of ["tuto_gather", "tuto_make", "tuto_site", "tuto_wait", "tuto_arriving", "tuto_path_where", "tuto_end", "tuto_end_do", "tuto_leave", "tuto_ok", "tuto_click"]) assert(rules!.texts[code], code);
+});
+
+Deno.test("tutorial: walk, then wood, one step at a time", () => {
+  assertEquals(guide(fresh(), rules!, 0, null)?.id, "walk");
+  const g = guide(fresh(), rules!, WALK, null)!;
+  assertEquals([g.id, g.item, g.at, g.of], ["wood", "wood", STEPS.findIndex((s) => s.id === "wood") + 1, STEPS.length]);
+});
+
+Deno.test("tutorial: a building goes from gathering to the menu, the place, the site", () => {
+  const s = fresh({ done: until("slab") });
+  assertEquals([guide(s, rules!, 9, null)!.text, guide(s, rules!, 9, null)!.item], ["tuto_gather", "stone"]);
+  const rich = { ...s, inventory: bag({ stone: 9 }) };
+  assertEquals(guide(rich, rules!, 9, null)!.marks, ["[data-build=slab]"]);
+  assertEquals(guide(rich, rules!, 9, "slab")!.text, "tuto_slab_where");
+  const placed = [{ id: 7, build: "slab", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 0, built: false, store: [], input: [], worker: null, supply: null }];
+  assertEquals([guide({ ...s, placed }, rules!, 9, null)!.text, guide({ ...s, placed }, rules!, 9, null)!.place], ["tuto_site", 7]);
+});
+
+Deno.test("tutorial: the ropes of a post are asked by their fibres, then made", () => {
+  const s = fresh({ done: until("post"), inventory: bag({ wood: 20 }) });
+  assertEquals(guide(s, rules!, 9, null)!.item, "fiber");
+  assertEquals(guide({ ...s, inventory: bag({ wood: 20, fiber: 3 }) }, rules!, 9, null)!.text, "tuto_make");
+});
+
+Deno.test("tutorial: a building that stands is not asked again while its quest waits", () => {
+  const placed = [{ id: 7, build: "woodpile", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null }];
+  assertEquals(guide(fresh({ done: until("pile"), placed }), rules!, 9, null)!.id, "post");
+});
+
+Deno.test("tutorial: then people are sent to the post, a second site is made, and it is over", () => {
+  const post = (build: string, conf?: { crew: number }) => ({ id: build.length, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: 9, conf });
+  const done = STEPS.flatMap((x) => (x.quest ? [x.quest] : []));
+  const g = guide(fresh({ done, placed: [post("gatherer")] }), rules!, 0, null)!;
+  assertEquals([g.id, g.place], ["crew", 8]);
+  assertEquals(guide(fresh({ done, placed: [post("gatherer", { crew: 2 })] }), rules!, 0, null)!.id, "stonepost");
+  assertEquals(guide(fresh({ done, placed: [post("gatherer", { crew: 2 }), post("stonepicker")] }), rules!, 0, null), null);
 });

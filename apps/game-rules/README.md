@@ -20,7 +20,7 @@ or `sheet/label` URL-encoded for a harvest rule). `#<file>/<build id>` is the sh
 - Rule engine (pure): `libs/engine/game/` (format and checks: `rules.ts`, notes: `RULES.md`)
 - Page: `web/`; checks said in plain words: `problems.ts`
 - API: `configFiles.ts` (`/game-rules/api/...`, saves are refused when the file changed meanwhile)
-- Tests and the robot player: `tests/` (`longRobot.ts` plays the real rules, step by step)
+- Tests: `tests/`. The robot player: `tools/longRobot.ts` (plays the real rules, step by step)
 
 ## Reuse it
 One JSON file per age, each with the ages it depends on (`needs`): the engine puts

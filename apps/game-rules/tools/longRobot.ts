@@ -3,7 +3,7 @@
  * REAL rules. It prints every step that moved the game on (a building, a research, an objective, a new
  * citizen) and the dead times: more than 3 minutes of game time with none of them.
  *
- *   deno run -A apps/game-rules/tests/longRobot.ts [minutes]     (default 240 game minutes at most; the whole run takes about a minute)
+ *   deno run -A apps/game-rules/tools/longRobot.ts [minutes]     (default 240 game minutes at most; the whole run takes about a minute)
  *
  * It is a measuring stick like bot.ts: it asks only for what the rules allow, and when it has to wait
  * for the camp (planks, bricks...) it waits and says what for. The wait is what the dead times show.
@@ -12,10 +12,10 @@
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { Bot, type Plant } from "./bot.ts";
-import { reachAt } from "./reach.ts";
-import { playFirstGame } from "./game1.ts";
-import { buildWhenReady, playAge2 } from "./game2.ts";
+import { Bot, type Plant } from "../tests/bot.ts";
+import { reachAt } from "../tests/reach.ts";
+import { playFirstGame } from "../tests/game1.ts";
+import { buildWhenReady, playAge2 } from "../tests/game2.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const mins = (t: number) => (t / 60).toFixed(1);

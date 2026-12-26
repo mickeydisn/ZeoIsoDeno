@@ -5,6 +5,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { ACTION_REGISTRY } from "@iso-game/protocol/index.ts";
 import { effectName, fieldName } from "../web/js/menu/dialogs/potion/effectWords.ts";
+import { ICON_NAMES } from "../web/js/ui/icons.ts";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
 
 const ROOT = new URL("../../../", import.meta.url), WEB = new URL("../web/", import.meta.url);
@@ -140,6 +141,36 @@ Deno.test("texts: every effect of a potion and every setting has its French name
     for (const [key, name, none] of [[a.key, effectName(a.key), "Effet"], ...a.meta!.fields.map((f) => [f.key, fieldName(f.key), "Réglage"])]) {
       if (name === none) bad.push(`${key}: no name`);
       bad.push(...wrong(name, NAME).map((w) => `${key}: ${w}`));
+    }
+  }
+  assertEquals(bad, []);
+});
+
+/** The menus, the HUD and the UI, all their files: the texts test above does not reach every one of them (the trial and the create mode). */
+const MENU_DIRS = ["js/menu/", "js/hud/", "js/ui/"];
+
+function* sources(dir: URL): Generator<URL> {
+  for (const e of Deno.readDirSync(dir)) {
+    if (e.isDirectory) yield* sources(new URL(`${e.name}/`, dir));
+    else if (e.name.endsWith(".ts")) yield new URL(e.name, dir);
+  }
+}
+
+/** What a menu source says wrong without comments: an emoji (even alone), an icon font, an icon that is not drawn. */
+function drawnWrong(text: string, known: ReadonlySet<string>): string[] {
+  const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), out: string[] = [];
+  if (/\p{Emoji_Presentation}/u.test(code)) out.push("emoji");
+  if (/fa-(solid|regular)/.test(code)) out.push("icon font");
+  for (const m of code.matchAll(/svg: "([^"]+)"/g)) if (!known.has(m[1])) out.push(`no icon ${m[1]}`);
+  return out;
+}
+
+Deno.test("menus: no emoji and no icon font, only the drawn icons, in every file of the menus, HUD and UI", () => {
+  const known = new Set<string>(ICON_NAMES), bad: string[] = [];
+  for (const dir of MENU_DIRS) {
+    for (const file of sources(new URL(dir, WEB))) {
+      const name = file.pathname.slice(WEB.pathname.length);
+      bad.push(...drawnWrong(Deno.readTextFileSync(file), known).map((w) => `${name}: ${w}`));
     }
   }
   assertEquals(bad, []);
