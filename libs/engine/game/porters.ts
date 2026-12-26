@@ -380,7 +380,7 @@ function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: number)
 function go(c: Ctx, cit: Citizen, phase: Citizen["phase"], from: number, to: number): boolean {
   const r = routeBetween(c, from, to);
   if (!r) return false;
-  goTo(cit, phase, r);
+  goTo(c, cit, phase, r);
   return true;
 }
 

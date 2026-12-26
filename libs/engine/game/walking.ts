@@ -10,6 +10,7 @@ import { tableBuilds } from "./tableWork.ts";
 import { quarterOf } from "./quarters.ts";
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
+import { byCourts } from "./inside.ts";
 import { paceOf } from "./dailyLife.ts";
 import { weatherFactor } from "./weather.ts";
 import { centerOf, nearest, newGraphIndex, route, routeSpan, tileKey } from "./graph.ts";
@@ -211,10 +212,12 @@ function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
   return true;
 }
 
-export function goTo(cit: Citizen, phase: Citizen["phase"], points: Point[]) {
+/** Sends a citizen by these points, never through the walls of a growing building. Point 0 is where it should stand: it leaves from where it is. */
+export function goTo(c: Ctx, cit: Citizen, phase: Citizen["phase"], points: Point[]) {
+  const from = { x: cit.x, y: cit.y };
   cit.phase = phase;
-  cit.route = points;
-  cit.leg = 1; // point 0 is where the citizen already stands (the middle of a building)
+  cit.route = [from, ...byCourts(c, from, points.slice(1))];
+  cit.leg = 1;
   cit.timer = 0;
 }
 
@@ -285,7 +288,7 @@ export function release(c: Ctx, cit: Citizen) {
   delete cit.trip;
   const home = placedOf(c.s, cit.home);
   cit.phase = "home";
-  cit.route = home ? [centerOf(home)] : [];
+  cit.route = home ? byCourts(c, cit, [centerOf(home)]) : [];
   cit.leg = 0;
   cit.timer = 0;
 }

@@ -2,7 +2,7 @@
  * The voxel cast of Iso game 2: the Voxel Rigger's figures and presets, turned
  * into the faces of the life sheets (libs/engine/asset/isoLife): the astronaut is
  * the player, one animal a trade the citizens. Facing +x, feet on the ground,
- * P high (scale.ts). Headless: no DOM, no camera of its own.
+ * a little over P high (scale.ts, castLabels.ts). Headless: no DOM, no camera of its own.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -10,7 +10,7 @@ import { P } from "../../engine/asset/isoLife/scale.ts";
 import { PERSON_CELL, type Trade, TRADES } from "../../engine/asset/isoLife/people.ts";
 import type { Anim, Cell } from "../../engine/asset/isoLife/sheet.ts";
 import { box, type Poly, PX_TILE } from "../../engine/asset/isoLife/solid.ts";
-import { PLAYER_EDGE, VILLAGER_RIM } from "../../engine/registry/castLabels.ts";
+import { CAST_TALLER, PLAYER_EDGE, VILLAGER_RIM } from "../../engine/registry/castLabels.ts";
 import { buildCharacter } from "./buildCharacter.ts";
 import { ROLE_COLORS } from "./constants.ts";
 import { FR, loadRaw, resample } from "./pose.ts";
@@ -334,11 +334,11 @@ const lowest = (polys: Poly[]) => polys.filter((q) => !extraOf(q)).reduce((n, q)
 const highest = (polys: Poly[]) => polys.reduce((n, q) => Math.max(n, ...q.pts.map((p) => p[1])), -Infinity);
 
 let unit = 0;
-/** Sheet px for one unit of the rigger: the astronaut standing is P high (the animals have its body). */
+/** Sheet px for one unit of the rigger: the astronaut standing is P + CAST_TALLER high (the animals have its body). */
 export function unitPx(): number {
   if (!unit) {
     const stood = posed(PLAYER, { preset: "Idle" }, 0);
-    unit = P / (highest(stood) - lowest(stood));
+    unit = (P + CAST_TALLER) / (highest(stood) - lowest(stood));
   }
   return unit;
 }

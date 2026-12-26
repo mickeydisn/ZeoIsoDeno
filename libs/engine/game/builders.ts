@@ -47,7 +47,7 @@ export function findHaul(c: Ctx, cit: Citizen): boolean {
       cit.at = site.id;
       cit.why = null;
       cit.trip = { work: site.id, source: from.id, item: st.id };
-      goTo(cit, "fetch", [here, centerOf(from)]);
+      goTo(c, cit, "fetch", [here, centerOf(from)]);
       return true;
     }
   }
@@ -87,7 +87,7 @@ export function stepHauler(c: Ctx, cit: Citizen, dt: number) {
     takeFrom(depot.store, trip.item!, n);
     cit.carry = { id: trip.item!, n };
     c.events.push({ type: "hauled", id: cit.id, site: site.id, item: trip.item!, n });
-    goTo(cit, "haul", routeBetween(c, depot.id, site.id) ?? [{ x: cit.x, y: cit.y }, centerOf(site)]);
+    goTo(c, cit, "haul", routeBetween(c, depot.id, site.id) ?? [{ x: cit.x, y: cit.y }, centerOf(site)]);
     return;
   }
   const n = Math.min(want, cit.carry?.n ?? 0);

@@ -11,7 +11,7 @@ import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
 import { phaseOf } from "../../../../../libs/engine/game/clock.ts";
 import type { SceneDir, ScenePart, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
-import { WALK } from "./cast.ts";
+import { goodsAt, WALK } from "./cast.ts";
 
 /** The legs go at the pace of the ground covered. */
 
@@ -36,10 +36,10 @@ export function facing(s: GameState, z: Citizen): SceneDir | undefined {
 /** What one holds, as seen: its load, or on a break its meal (the load waits). */
 export const held = (z: Citizen): string | undefined => onBreak(z) ? z.day?.food : z.carry?.n ? z.carry.id : undefined;
 
-/** The goods seen on top of what a citizen holds (a small picture over the crate; their sheet has one view, NE). */
-export function goodsOver(z: Citizen): ScenePart[] | undefined {
-  const id = held(z);
-  return id ? [{ label: goodLabel(id), dx: 0, dy: -4, dir: "NE" }] : undefined;
+/** The goods seen on top of what a citizen holds (a small picture over the crate; their sheet has one view, NE). `seen`: the way they face on the screen. */
+export function goodsOver(z: Citizen, seen: SceneDir = "S"): ScenePart[] | undefined {
+  const id = held(z), at = goodsAt(seen);
+  return id && at ? [{ label: goodLabel(id), dx: at[0], dy: at[1], dir: "NE" }] : undefined;
 }
 
 /** In bed, at home: nobody sees it. */

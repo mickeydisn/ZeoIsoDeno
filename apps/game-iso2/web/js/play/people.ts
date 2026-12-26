@@ -5,6 +5,8 @@
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
+import { turnedDir } from "../../../../../libs/engine/iso/turn.ts";
+import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import { dirOf } from "./walk.ts";
 import { castLabel } from "./cast.ts";
 import { abed, byTheFire, facing, goodsOver, held, resting, standAt, walkFps, working } from "./folk.ts";
@@ -21,6 +23,8 @@ const OVER = 1.15;
 const TRADE_EVERY = 2;
 /** A walker stops this long after its last way ends (ms): between two ticks it does not mark time. */
 const REST = 120;
+/** One who is drawn aside (before a building, on a free cell) comes and goes at most this much faster than it walks. */
+const HURRY = 1.6;
 const FPS = { stand: 2, work: 6, sit: 1 };
 
 interface Shown {
@@ -32,6 +36,8 @@ interface Shown {
   at: number;
   ms: number;
   dir: SceneDir;
+  /** Where the rules had it at the last tick, its pace (tiles a game second), and whether they just put it elsewhere. */
+  rule: { x: number; y: number; pace: number; put: boolean };
 }
 
 const placeOf = (w: Shown, now: number) => {
@@ -41,8 +47,8 @@ const placeOf = (w: Shown, now: number) => {
 
 export class People {
   private shown = new Map<number, Shown>();
-  /** The last tick seen, and the real time between two of them: how fast the game goes. */
-  private tick = { time: -1, at: 0, beat: BEAT };
+  /** The last tick seen, and the real time between two of them: how fast the game goes (`step`: its own seconds between them). */
+  private tick = { time: -1, at: 0, beat: BEAT, step: BEAT / 1000 };
 
   clear(): void {
     this.shown.clear();
@@ -68,6 +74,7 @@ export class People {
     if (s.time !== tick.time) {
       const gap = now - tick.at;
       if (gap > 0 && gap < PAUSE) tick.beat += (gap - tick.beat) * 0.3;
+      if (tick.time >= 0 && s.time > tick.time) tick.step = Math.min(1, s.time - tick.time);
       tick.time = s.time, tick.at = now;
     }
     // the ways taken: one for each tick, or for a few when they come fast
@@ -76,14 +83,24 @@ export class People {
       alive.add(z.id);
       let w = this.shown.get(z.id);
       const goal = standAt(s, z, walkable);
-      if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S" });
+      if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S", rule: { x: z.x, y: z.y, pace: rules.settings.citizenSpeed, put: false } });
+      const { rule } = w, gone = Math.hypot(z.x - rule.x, z.y - rule.y);
+      if (gone > 0.01) rule.put = gone > JUMP, rule.pace = Math.max(1, Math.min(6, gone / tick.step)), rule.x = z.x, rule.y = z.y;
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
-      if ((goal.x !== w.to.x || goal.y !== w.to.y) && (now >= w.at + w.ms || now - w.at > span - tick.beat / 2)) this.go(w, goal, now, span);
+      if ((goal.x !== w.to.x || goal.y !== w.to.y) && (now >= w.at + w.ms || now - w.at > span - tick.beat / 2)) this.go(w, this.near(w, goal, now, span), now, span);
       if (abed(z) || inside(z)) continue;
       out.push(this.sprite(w, z, s, rules, now, deck));
     }
     for (const id of this.shown.keys()) if (!alive.has(id)) this.shown.delete(id);
     return out;
+  }
+
+  /** The goal, or as far toward it as one can walk until the next way: nobody leaps to the place it is drawn at. */
+  private near(w: Shown, goal: { x: number; y: number }, now: number, span: number): { x: number; y: number } {
+    const from = placeOf(w, now), far = Math.hypot(goal.x - from.x, goal.y - from.y), most = w.rule.pace * this.tick.step * span / this.tick.beat * HURRY;
+    // put elsewhere by the rules, it is there at once (`go`)
+    if (far <= most || w.rule.put) return goal;
+    return { x: from.x + (goal.x - from.x) * most / far, y: from.y + (goal.y - from.y) * most / far };
   }
 
   private go(w: Shown, z: { x: number; y: number }, now: number, span: number): void {
@@ -101,7 +118,7 @@ export class People {
     const dir = rest?.dir ?? fire ?? (gesture === "work" ? facing(s, { ...z, ...w.to }) : undefined) ?? w.dir;
     // the legs go at the pace of the ground covered
     const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
-    const over = goodsOver(z);
+    const over = goodsOver(z, turnedDir(mapTurn.turn, dir));
     const base = {
       kind: "sprite" as const, id: `man-${z.id}`, label: castLabel(`man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`), w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
     };

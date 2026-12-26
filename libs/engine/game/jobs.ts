@@ -139,7 +139,7 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
   delete cit.helps;
   putDown(c, cit); // what was left in the hands of a former job is not this job's
   cit.why = null;
-  goTo(cit, "toPost", routeBetween(c, cit.home, post.id)!);
+  goTo(c, cit, "toPost", routeBetween(c, cit.home, post.id)!);
   c.events.push({ type: "citizenWorks", id: cit.id, post: post.id });
 }
 

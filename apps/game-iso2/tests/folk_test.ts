@@ -3,6 +3,7 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { abed, held, resting, byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
+import { goodsAt } from "../web/js/play/cast.ts";
 import { People } from "../web/js/play/people.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -20,7 +21,8 @@ Deno.test("who works turns to its building, a porter shows what it holds, idle o
   const night = Array.from({ length: 200 }, (_, i) => i * 10).find((t) => byTheFire(state([], [build(3, fire.id, 1)], t), rules, who({})) !== undefined)!;
   assert(night !== undefined, "no night found");
   assertEquals(facing(state([], [build(3, fire.id, 2)]), who({ job: 3, phase: "work" })), "NE");
-  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } })), [{ label: "good_wood", dx: 0, dy: -4, dir: "NE" }]);
+  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } })), [{ label: "good_wood", dx: goodsAt("S")![0], dy: goodsAt("S")![1], dir: "NE" }]);
+  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } }), "N"), undefined); // behind the body
   assertEquals(byTheFire(state([], [build(3, fire.id, 1)], night), rules, who({ carry: { id: "wood", n: 1 } })), undefined);
   const people = new People(), sprites = people.things(state([who({})], [build(3, fire.id, 1)], night), rules, 0, () => false);
   assertEquals([sprites[0].label.endsWith("_sit"), sprites[0].dir], [true, "NE"]);

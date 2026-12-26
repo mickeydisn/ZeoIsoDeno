@@ -176,7 +176,7 @@ function goEat(c: Ctx, z: Citizen, d: DayRules): boolean {
   }
   leave(z);
   change(z, { at: to.id }, "seat", "food");
-  goTo(z, "toFood", onWay(z, way));
+  goTo(c, z, "toFood", onWay(z, way));
   return true;
 }
 
@@ -225,7 +225,7 @@ function goSit(c: Ctx, z: Citizen, d: DayRules, want: "eat" | "evening" | "free"
     const use = q.does.includes("eat") && want === "eat" ? "eat" : pickUse(q, z.id + turn);
     leave(z);
     change(z, { seat: { id: q.id, spot: q.key, i, use, x: q.x, y: q.y }, at: linked ? p.id : from });
-    goTo(z, "toSeat", way);
+    goTo(c, z, "toSeat", way);
     return true;
   }
   return false;
@@ -254,7 +254,7 @@ function back(c: Ctx, z: Citizen) {
   }
   const from = z.day?.at ?? z.home, way = from === z.job ? [centerOf(placedOf(c.s, z.job) ?? { cells: [z], x: z.x, y: z.y } as unknown as Placed)] : routeBetween(c, from, z.job) ?? routeBetween(c, z.home, z.job);
   if (!way || !placedOf(c.s, z.job)) return release(c, z);
-  goTo(z, "toPost", onWay(z, way));
+  goTo(c, z, "toPost", onWay(z, way));
 }
 
 /** Between two tasks: nothing in the hands that could be put down, and nobody waits for it. */
@@ -302,7 +302,7 @@ function goToBed(c: Ctx, z: Citizen, d: DayRules, now: Now) {
   const way = !home || z.homeless !== undefined || far > 2 * (rules.settings.sleepReach ?? 40) ? null : from === home.id ? [m!] : routeBetween(c, from, home.id) ?? straight(c, z, m!, far + 1);
   leave(z);
   change(z, { night: now.night, wake, at: way ? home!.id : from }, "seat", "food");
-  if (way) return goTo(z, "toBed", onWay(z, way));
+  if (way) return goTo(c, z, "toBed", onWay(z, way));
   // too far, or no home: it sleeps where it is, badly
   change(z, { bed: s.time });
   z.phase = "sleep";

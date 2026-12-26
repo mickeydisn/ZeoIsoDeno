@@ -98,7 +98,7 @@ export function moveNear(c: Ctx): void {
     if (!z) continue;
     if (z.job !== null) release(c, z);
     z.home = home.id;
-    return goTo(z, "arriving", [{ x: z.x, y: z.y }, centerOf(home)]);
+    return goTo(c, z, "arriving", [{ x: z.x, y: z.y }, centerOf(home)]);
   }
 }
 
@@ -113,5 +113,5 @@ export function stroll(c: Ctx, cit: Citizen, every: number): void {
   const way = routeBetween(c, cit.home, to.id);
   if (!way) return;
   const at = way.reduce((best, q, i) => Math.hypot(q.x - cit.x, q.y - cit.y) < Math.hypot(way[best].x - cit.x, way[best].y - cit.y) ? i : best, 0);
-  goTo(cit, "home", [{ x: cit.x, y: cit.y }, ...way.slice(at)]);
+  goTo(c, cit, "home", [{ x: cit.x, y: cit.y }, ...way.slice(at)]);
 }

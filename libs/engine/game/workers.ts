@@ -139,7 +139,7 @@ function findSite(c: Ctx, cit: Citizen) {
   if (!best) return;
   cit.at = best.p.id;
   cit.why = null;
-  goTo(cit, "toSite", best.route);
+  goTo(c, cit, "toSite", best.route);
 }
 
 // ---------- one citizen ----------
@@ -260,7 +260,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
               cit.target = { x: pick.x, y: pick.y };
               // out of a growing building by its paths
               const out = wayFrom(s, post, centerOf(post), pick, false);
-              goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, ...out?.slice(1) ?? [], { x: pick.x, y: pick.y }]);
+              goTo(c, cit, "toPlant", [{ x: cit.x, y: cit.y }, ...out?.slice(1) ?? [], { x: pick.x, y: pick.y }]);
               return;
             }
             post.empty = pick === "gone" ? goneCode(ex) : "plants_regrow";
@@ -301,7 +301,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       cit.depot = depot.id;
       cit.why = null;
-      goTo(cit, "toDepot", routeBetween(c, post.id, depot.id)!);
+      goTo(c, cit, "toDepot", routeBetween(c, post.id, depot.id)!);
       return;
     }
     case "toPlant": {
@@ -335,7 +335,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       delete cit.target;
       const into = wayFrom(s, post, centerOf(post), cit, false)?.reverse();
-      goTo(cit, "fromPlant", [{ x: cit.x, y: cit.y }, ...into ?? [centerOf(post)]]);
+      goTo(c, cit, "fromPlant", [{ x: cit.x, y: cit.y }, ...into ?? [centerOf(post)]]);
       return;
     }
     case "fromPlant": {
@@ -368,7 +368,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         if (way) {
           cit.depot = other!.id;
           cit.why = null;
-          goTo(cit, "toDepot", way);
+          goTo(c, cit, "toDepot", way);
           return;
         }
         cit.why = fullWhy(c.rules, depot, carry.id);
@@ -390,7 +390,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.why = null;
       if (cit.quit) return release(c, cit); // it put down what it carried, then leaves
       const back = cit.job === null ? null : routeBetween(c, depot.id, cit.job);
-      if (back) goTo(cit, "toPost", back);
+      if (back) goTo(c, cit, "toPost", back);
       else release(c, cit); // the path was cut: go home and look again
       return;
     }

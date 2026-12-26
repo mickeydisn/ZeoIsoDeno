@@ -79,3 +79,19 @@ Deno.test("a game starts on the green: past the snow and the water, and where he
   assert(at.x - 12 > 30 && at.x + 12 < 92, `${at.x}`);
   assertEquals(new LandIso(land(() => false)).greenSpot({ x: 0.5, y: 0.5 }), { x: 0.5, y: 0.5 });
 });
+
+Deno.test("one drawn aside, before a building, walks there: nobody leaps to its door", () => {
+  const z = { id: 2, x: -2, y: 1, home: 1, job: null, depot: null, phase: "home", carry: null, route: [], leg: 0, timer: 0, why: null };
+  const cells = [0, 1, 2, 3].flatMap((x) => [0, 1, 2, 3].map((y) => ({ x, y })));
+  const s = { citizens: [z], placed: [{ id: 5, build: "x", x: 0, y: 0, built: true, cells }], time: 0 } as unknown as GameState, rules = { settings: { citizenSpeed: 1.2 }, builds: [] } as unknown as Rules;
+  const people = new People();
+  let was: { x: number; y: number } | undefined, most = 0;
+  for (let f = 1; f <= 600; f++) {
+    if (f % 15 === 0) z.x = Math.min(1.5, z.x + 0.3), s.time += 0.25;
+    people.things(s, rules, f * 1000 / 60, () => false);
+    const at = [...people.places(f * 1000 / 60)][0];
+    if (was) most = Math.max(most, Math.hypot(at.x - was.x, at.y - was.y));
+    was = at;
+  }
+  assert(most < 1.2 * 1.7 / 60, `${most} tiles in a frame`);
+});

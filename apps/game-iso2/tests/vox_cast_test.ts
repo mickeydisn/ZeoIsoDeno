@@ -6,7 +6,7 @@ import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
 import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/cast.ts";
 import { resample } from "../../../libs/3d/character/pose.ts";
-import { PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
+import { CAST_TALLER, PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
 import type { Pose } from "../../../libs/3d/character/types.ts";
 
 const conf = async (group: string): Promise<{ images: { label: string; row: number; frames: number }[] }> =>
@@ -24,11 +24,11 @@ Deno.test("every label the game asks of the old people is in a sheet of the voxe
   for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : /_(walk|carry)$/.test(label) ? 6 : 4, label);
 });
 
-Deno.test("the astronaut and the animals stand P high, feet on the ground", () => {
+Deno.test("the player and the animals stand a little over P high, feet on the ground", () => {
   for (const [species, g] of [[PLAYER, PLAYER_GESTURES.stand], ...TRADES.map((t) => [TRADE_ANIMAL[t], tradeGestures(t).stand] as const)] as const) {
     const zs = castFaces(species, g, 0, true).flatMap((q) => q.pts.map((p) => p[2]));
     assert(Math.abs(Math.min(...zs)) < 0.01, `${species} floor ${Math.min(...zs)}`);
-    assert(Math.abs(Math.max(...zs) / P - 1) < 0.1, `${species} ${Math.max(...zs)}`);
+    assert(Math.abs(Math.max(...zs) / (P + CAST_TALLER) - 1) < 0.1, `${species} ${Math.max(...zs)}`);
   }
 });
 
@@ -87,15 +87,15 @@ Deno.test("the six frames go through the keys: the two contacts are exact", () =
   six.forEach((f, i) => assert(Math.abs(f.hip.p[1] - six[(i + 1) % 6].hip.p[1]) < 0.7));
 });
 
-Deno.test("the rims: white and wide for the voxel player, cream and thinner for the villagers, the dark line for the old one", () => {
-  assertEquals(playerRim(true), { outline: "#ffffff", outlineWidth: 2 });
+Deno.test("the rims: white and wide for the voxel player, dark, soft and thinner for the villagers, the dark line for the old one", () => {
+  assertEquals(playerRim(true), { outline: "#ffffff", outlineWidth: 1 });
   assertEquals(playerRim(false), { outline: "#22303a" });
   assert(VILLAGER_RIM.width / 2 < 2);
   assertEquals(castAnims("astronaut")[0].rim, PLAYER_EDGE);
   assertEquals(castAnims("cook")[0].rim, VILLAGER_RIM);
   assertEquals(astronautAnims()[0].rim, undefined);
   const { data } = renderCell(castAnims("cook")[0].draw(0), headingOf(3), CAST_CELL, false, VILLAGER_RIM);
-  let cream = 0;
-  for (let i = 0; i < data.length; i += 4) if (VILLAGER_RIM.color.every((c, k) => data[i + k] === c)) cream++;
-  assert(cream > 200, `${cream}`);
+  let rim = 0;
+  for (let i = 0; i < data.length; i += 4) if (VILLAGER_RIM.color.every((c, k) => data[i + k] === c) && data[i + 3] === VILLAGER_RIM.alpha) rim++;
+  assert(rim > 200, `${rim}`);
 });

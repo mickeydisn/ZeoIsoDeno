@@ -102,7 +102,7 @@ function moveIn(c: Ctx, z: Citizen, home: Placed, free: Map<number, number>) {
   // without a task it walks there now, by the paths when there are some; else it goes there when its day ends
   if (z.job === null && ["arriving", "home", "idle"].includes(z.phase)) {
     const way = placedOf(c.s, from) && Math.hypot(centerOf(placedOf(c.s, from)!).x - z.x, centerOf(placedOf(c.s, from)!).y - z.y) < 2 ? routeBetween(c, from, home.id) : null;
-    goTo(z, "arriving", [{ x: z.x, y: z.y }, ...way ?? [centerOf(home)]]);
+    goTo(c, z, "arriving", [{ x: z.x, y: z.y }, ...way ?? [centerOf(home)]]);
   }
 }
 
