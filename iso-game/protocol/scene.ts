@@ -189,7 +189,7 @@ export interface MarkGrowth {
   seed: number;
   calm?: boolean;
 }
-/** The ground marked for the tiles to come, with the pieces brought and the scaffolding (libs/web/growEffect, `GrowWait`). */
+/** The ground marked for the tiles to come, with the pieces brought and the scaffolding (libs/engine/generator/building/growEffect, `GrowWait`). */
 export interface MarkSite {
   shape: "site";
   x: number;

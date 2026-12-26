@@ -4,10 +4,10 @@
  * Each objective (age, condition, next, what it needs), the steps on a building a quarter has, the duplicates, the
  * analysis of the chains, the quarters of each age no objective speaks of, and the texts that do not name what they ask.
  */
-import { analyzeFiles } from "@iso-engine/game/rulesAnalysis/files.ts";
+import { analyzeFiles } from "../../../libs/server/rules/analysisFiles.ts";
+import { STEPS } from "../../../libs/web/gameUi/tutorial.ts";
 import { mergePhases } from "@iso-engine/game/phases.ts";
 import { conditionAge, minuteSteps, orderedObjectives, partsBeforeQuarter, partsFor, quartersOf, soloSteps, walk } from "@iso-engine/game/rulesAnalysis/quarters.ts";
-import { STEPS } from "../../../libs/web/gameUi/tutorial.ts";
 import { checkRules, unlockOf } from "@iso-engine/game/rules.ts";
 import type { ObjectiveDef, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -52,7 +52,7 @@ console.log("## duplicates:", [...same.values()].filter((l) => l.length > 1).map
 console.log("## not reached by any chain (cycle or orphan):", rules.objectives.filter((o) => !o.planet && !all.includes(o)).map((o) => o.id).join(" ") || "none");
 
 console.log("\n## analysis (goal_*)");
-const report = await analyzeFiles();
+const report = await analyzeFiles(undefined, { tutorial: STEPS });
 for (const i of report.issues.filter((i) => i.code.startsWith("goal") || i.code.startsWith("tutorial"))) console.log(`${i.severity} ${i.code}: ${i.message}`);
 
 console.log("\n## quarters of an age no objective speaks of");

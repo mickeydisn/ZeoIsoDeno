@@ -9,8 +9,8 @@ import { Application, Router } from "https://deno.land/x/oak/mod.ts";
 import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
-import { addGameRulesRoutes } from "../configFiles.ts";
-import { lostFields, plainProblem } from "../problems.ts";
+import { addGameRulesRoutes } from "../../../libs/server/rules/gameRulesRoutes.ts";
+import { lostFields, plainProblem } from "../../../libs/engine/game/rulesProblems.ts";
 
 const fixture = new URL("../../../libs/engine/game/tests/fixtures/rules.json", import.meta.url);
 const rulesText = formatRules(checkRules(JSON.parse(Deno.readTextFileSync(fixture))).rules);

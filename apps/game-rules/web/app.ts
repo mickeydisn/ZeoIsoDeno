@@ -11,7 +11,7 @@ import { byId, h } from "../../../libs/web/dom.ts";
 import { balanceIssues, chain } from "../../../libs/engine/game/chain.ts";
 import { checkPhases, entryKey, mergePhases, needsOf, phaseClosure, type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { fetchRules, fetchState, saveRules } from "./api.ts";
+import { fetchRules, fetchState, saveRules } from "../../../libs/web/gameRulesApi.ts";
 import type { Doc, Row, SectionId, ServerState } from "./types.ts";
 import type { Ctx } from "./ui/context.ts";
 import { renderChain } from "./ui/chainView.ts";

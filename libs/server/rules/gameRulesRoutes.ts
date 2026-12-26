@@ -14,20 +14,20 @@
  * pas (le magasin l'effacerait sans rien dire).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../../libs/server/webApp.ts";
-import { fail } from "../../libs/server/files.ts";
+import { pathFrom } from "../webApp.ts";
+import { fail } from "../files.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
-import { gameText } from "../../libs/server/rules/gameRules.ts";
-import { configStore } from "../../libs/server/config/index.ts";
-import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
-import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";
-import { readBuildings } from "../../libs/server/building/buildings.ts";
-import { lostFields, plainProblem } from "./problems.ts";
+import { gameText } from "./gameRules.ts";
+import { configStore } from "../config/index.ts";
+import { answerStoreError, nameParam, writerOf } from "../config/http.ts";
+import { ConfigError, type ConfigStore } from "../config/store.ts";
+import { readBuildings } from "../building/buildings.ts";
+import { lostFields, plainProblem } from "../../engine/game/rulesProblems.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
 /** Les bâtiments posables du jeu (plans et aspects), qui ne sont pas encore un domaine du magasin. */
-export const POSABLES_DIR = pathFrom(import.meta.url, "../../iso-config/batiments-posables");
+export const POSABLES_DIR = pathFrom(import.meta.url, "../../../iso-config/batiments-posables");
 
 /** Les noms (sans .json) des fichiers d'un dossier. Un dossier absent donne une liste vide. */
 export async function jsonNames(dir: string): Promise<string[]> {

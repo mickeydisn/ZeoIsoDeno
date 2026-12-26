@@ -3,10 +3,11 @@
  * The roots are listed; the issues that only follow from them are counted, and listed with --all.
  * Exits with 1 when there is an error.
  */
-import { analyzeFiles } from "./files.ts";
+import { analyzeFiles } from "../../../libs/server/rules/analysisFiles.ts";
+import { STEPS } from "../../../libs/web/gameUi/tutorial.ts";
 
 const json = Deno.args.includes("--json");
-const report = await analyzeFiles(Deno.args.find((a) => !a.startsWith("--")));
+const report = await analyzeFiles(Deno.args.find((a) => !a.startsWith("--")), { tutorial: STEPS });
 if (json) console.log(JSON.stringify(report, null, 2));
 else {
   const all = Deno.args.includes("--all");

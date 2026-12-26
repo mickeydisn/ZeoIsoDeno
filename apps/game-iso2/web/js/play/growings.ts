@@ -1,6 +1,6 @@
 /**
  * The growing buildings (libs/engine/game/growing.ts) as the page shows them: their tiles, walls and lamps, the scene
- * of each step and of each removal (libs/web/growEffect, played by the drawing), the ground marked for the next unit,
+ * of each step and of each removal (libs/engine/generator/building/growEffect, played by the drawing), the ground marked for the next unit,
  * and the tiles lit while the player chooses what to take down.
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
@@ -9,7 +9,7 @@ import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import type { GameState, Placed, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
 import { growQueue } from "../../../../../libs/engine/game/growing.ts";
-import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "../../../../../libs/web/growEffect/mod.ts";
+import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "../../../../../libs/engine/generator/building/growEffect/mod.ts";
 import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
 import { isSail, SAILS, sailsOver } from "../../../../../libs/engine/generator/building/grow/sails.ts";
 import { layoutOf } from "../../../../../libs/engine/generator/building/grow/layout.ts";

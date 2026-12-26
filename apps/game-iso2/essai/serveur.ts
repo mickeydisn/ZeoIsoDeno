@@ -14,7 +14,7 @@ const { buildingConfigRouter } = await mod("apps/building-config/serve.ts");
 const { toolsCityRouter } = await mod("apps/generator-city/serve.ts");
 const { mapGeneratorRouter } = await mod("apps/generator-map/serve.ts");
 const { voxelEnvRouter } = await mod("apps/asset-voxel-env/serve.ts");
-const { addGameRulesRoutes } = await mod("apps/game-rules/configFiles.ts");
+const { addGameRulesRoutes } = await mod("libs/server/rules/gameRulesRoutes.ts");
 const rules = new Router();
 addGameRulesRoutes(rules);
 

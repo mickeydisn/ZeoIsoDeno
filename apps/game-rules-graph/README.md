@@ -60,7 +60,7 @@ precise rule takes are named apart; an asset no biome holds is warned about. Ite
   (`biomes[].gives`, `towns.ts`): pieces a minute at level 1, times the level's `mult`. It has its own part
   on the item and harvest cards; those town biomes are not the map's biomes.
 - Animals are placed by the game, not by biomes.
-- Computation: `libs/engine/generator/map/spread.ts` and `libs/engine/game/harvestBiomes.ts`.
+- Computation: `libs/engine/generator/map/spread.ts` and `libs/engine/registry/harvestBiomes.ts`.
 
 ## Where things live
 - `web/model/`: graph, links table, derived links, the card (`card.ts`) and the asset links (`assets.ts`), the map

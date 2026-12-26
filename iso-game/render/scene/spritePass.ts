@@ -17,7 +17,7 @@ import type { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 import { Tints } from "./tints.ts";
-import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/web/growEffect/mod.ts";
+import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/engine/generator/building/growEffect/mod.ts";
 import { Growths } from "./growths.ts";
 import { inside, type Patch } from "./patches.ts";
 

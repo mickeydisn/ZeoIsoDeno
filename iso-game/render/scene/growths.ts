@@ -1,8 +1,8 @@
 /**
- * The buildings that grow or lose parts, and the grounds marked for what will come: the effect of libs/web/growEffect,
+ * The buildings that grow or lose parts, and the grounds marked for what will come: the effect of libs/engine/generator/building/growEffect,
  * played here on the clock of the drawing. The page sends the tiles before and after once, nothing at each frame.
  */
-import { type GrowPiece, growFrame, type GrowPlan, planGrowth, waitFrame } from "../../../libs/web/growEffect/mod.ts";
+import { type GrowPiece, growFrame, type GrowPlan, planGrowth, waitFrame } from "../../../libs/engine/generator/building/growEffect/mod.ts";
 import type { MarkGrowth, MarkSite, SceneMark } from "@iso-game/protocol/scene.ts";
 
 interface Playing {

@@ -1,13 +1,13 @@
 /**
  * Le site d'édition des règles du jeu : /game-rules/* -> apps/game-rules/web/*
  * (TS empaqueté à la demande, css partagé sous /game-rules/lib/ : voir libs/server/webApp.ts),
- * plus l'API de configFiles.ts.
+ * plus l'API de libs/server/rules/gameRulesRoutes.ts.
  *
  * Dans webServer.ts :  app.use(gameRulesRouter.routes());
  * Seul :                                    deno run -A apps/game-rules/serve.ts   (port 8094)
  */
 import { defineWebApp } from "../../libs/server/webApp.ts";
-import { addGameRulesRoutes } from "./configFiles.ts";
+import { addGameRulesRoutes } from "../../libs/server/rules/gameRulesRoutes.ts";
 
 export const GAME_RULES_MOUNT = "/game-rules";
 

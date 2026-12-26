@@ -10,7 +10,7 @@ import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, formatPhase, needsOf, phaseOrder } from "@iso-engine/game/phases.ts";
 import { readGameText, readRules } from "../../../libs/server/rules/gameRules.ts";
-import { addGameRulesRoutes } from "../configFiles.ts";
+import { addGameRulesRoutes } from "../../../libs/server/rules/gameRulesRoutes.ts";
 
 Deno.test("game rules file: 0 problem on the real ages, and their text is the stable one", async () => {
   const texts = await readRules();

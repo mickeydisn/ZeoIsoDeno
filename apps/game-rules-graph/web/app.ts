@@ -6,7 +6,7 @@
 import { byId, h } from "../../../libs/web/dom.ts";
 import { hasPicture, iconUrl } from "../../../libs/web/itemIcons.ts";
 import { type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
-import { fetchRules, fetchState } from "../../game-rules/web/api.ts";
+import { fetchRules, fetchState } from "../../../libs/web/gameRulesApi.ts";
 import { ASSET_CONFIG_URL } from "../../../libs/engine/config/paths.ts";
 import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderCard } from "./details.ts";

@@ -8,9 +8,9 @@ import { landConf } from "../generator/map/lands.ts";
 import type { PlantFiles } from "../generator/map/plants.ts";
 import { type MapSpread, mapSpread, type Sampling, type SpreadBiome } from "../generator/map/spread.ts";
 import type { MapConf } from "../generator/map/types.ts";
-import { HOME, rulesOn } from "./planets.ts";
-import { harvestRuleFor } from "./rules.ts";
-import type { HarvestRule, Rules } from "./types.ts";
+import { HOME, rulesOn } from "../game/planets.ts";
+import { harvestRuleFor } from "../game/rules.ts";
+import type { HarvestRule, Rules } from "../game/types.ts";
 
 /** The map of the home world (the same as `START_MAP` of registry/gameUse.ts; a test compares). */
 export const HOME_MAP = "bois-vallee";

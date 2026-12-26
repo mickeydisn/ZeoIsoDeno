@@ -1,11 +1,11 @@
 /** The ground tools on a real map: every one starts from the level the player sees. */
 import { assert, assertEquals } from "@std/assert";
-import { tileKey } from "../../../game/graph.ts";
-import type { GameState, Point } from "../../../game/types.ts";
-import { GroundHand } from "../../../../../apps/game-iso2/web/js/play/groundHand.ts";
-import { parseMapFiles } from "../conf.ts";
-import { GameLand } from "../land.ts";
-import { landConf } from "../lands.ts";
+import { tileKey } from "../../../libs/engine/game/graph.ts";
+import type { GameState, Point } from "../../../libs/engine/game/types.ts";
+import { GroundHand } from "../web/js/play/groundHand.ts";
+import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
+import { GameLand } from "../../../libs/engine/generator/map/land.ts";
+import { landConf } from "../../../libs/engine/generator/map/lands.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

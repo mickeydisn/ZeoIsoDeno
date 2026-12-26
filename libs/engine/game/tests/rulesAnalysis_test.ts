@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules, DEFAULT_SETTINGS, REQUIRED_TEXTS } from "../rules.ts";
 import { STEPS } from "../../../web/gameUi/tutorial.ts";
-import { analyzeFiles, readPhaseFiles } from "../rulesAnalysis/files.ts";
+import { analyzeFiles, readPhaseFiles } from "../../../server/rules/analysisFiles.ts";
 import { analyzePhases, analyzeRules, type Analysis, type TutorialStepDef } from "../rulesAnalysis/mod.ts";
 
 type Obj = Record<string, any>;
@@ -147,9 +147,9 @@ Deno.test("analysis: a phase may not use what a later one defines", () => {
 });
 
 Deno.test("analysis: it runs on the rules of the game", async () => {
-  const a = await analyzeFiles();
+  const a = await analyzeFiles(undefined, { tutorial: STEPS });
   assert(a.stats.items > 0 && a.stats.tutorialSteps > 0);
-  assertEquals(a, await analyzeFiles());
+  assertEquals(a, await analyzeFiles(undefined, { tutorial: STEPS }));
 });
 
 /** The sound game with a rocket and one other world, where gold lies. */

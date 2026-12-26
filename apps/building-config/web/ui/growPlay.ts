@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 /**
- * Plays the growth effect of the game (libs/web/growEffect) over the 2D picture: a list of changes (growSteps.ts), each
+ * Plays the growth effect of the game (libs/engine/generator/building/growEffect) over the 2D picture: a list of changes (growSteps.ts), each
  * with its waiting time first. The effect itself (times, dust, scaffolding) is all in the shared module.
  */
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { type AssetImages, type DrawView, drawSprites, isoPoint, itemSprites, splitKey, tileDiamond } from "../../../../libs/web/asset/assetStack.ts";
-import { drawFrame, earthTiles, type GrowContext, growFrame, type GrowPicture, type GrowPiece, type GrowPlan, materialOf, newTiles, planGrowth, waitFrame } from "../../../../libs/web/growEffect/mod.ts";
+import { drawFrame, earthTiles, type GrowContext, growFrame, type GrowPicture, type GrowPiece, type GrowPlan, materialOf, newTiles, planGrowth, waitFrame } from "../../../../libs/engine/generator/building/growEffect/mod.ts";
 import type { BuildingView2d } from "../../../../libs/web/studio/view2d.ts";
 import type { Change } from "./growSteps.ts";
 

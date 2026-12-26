@@ -1,4 +1,4 @@
-/** Buildings that grow, in the drawing of the scene: the effect of libs/web/growEffect among the sprites, on the clock of the frames. */
+/** Buildings that grow, in the drawing of the scene: the effect of libs/engine/generator/building/growEffect among the sprites, on the clock of the frames. */
 import { assert, assertEquals } from "@std/assert";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { SceneMark } from "@iso-game/protocol/scene.ts";

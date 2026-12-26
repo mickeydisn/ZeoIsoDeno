@@ -18,8 +18,8 @@ or `sheet/label` URL-encoded for a harvest rule). `#<file>/<build id>` is the sh
 ## Where things live
 - Rules (data): `iso-config/game-rules/<name>.json`
 - Rule engine (pure): `libs/engine/game/` (format and checks: `rules.ts`, notes: `RULES.md`)
-- Page: `web/`; checks said in plain words: `problems.ts`
-- API: `configFiles.ts` (`/game-rules/api/...`, saves are refused when the file changed meanwhile)
+- Page: `web/`; checks said in plain words: `libs/engine/game/rulesProblems.ts`
+- API: `libs/server/rules/gameRulesRoutes.ts` (`/game-rules/api/...`, saves are refused when the file changed meanwhile)
 - Tests: `tests/`. The robot player: `tools/longRobot.ts` (plays the real rules, step by step)
 
 ## Reuse it

@@ -1,11 +1,11 @@
 /**
  * What the biomes of the cards need: the maps and the plants read (reads only), their tiles counted in a
- * worker and the count kept in the browser, then each rule answered once (libs/engine/game/harvestBiomes.ts).
+ * worker and the count kept in the browser, then each rule answered once (libs/engine/registry/harvestBiomes.ts).
  */
 import { MAP_FILES, type MapConf } from "../../../libs/engine/generator/map/types.ts";
 import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
 import type { PlantFiles } from "../../../libs/engine/generator/map/plants.ts";
-import { harvestPlaces, type HarvestPlaces, type Samplings, sheetLabels, type World, worldsOf } from "../../../libs/engine/game/harvestBiomes.ts";
+import { harvestPlaces, type HarvestPlaces, type Samplings, sheetLabels, type World, worldsOf } from "../../../libs/engine/registry/harvestBiomes.ts";
 import { mergePhases, type PhaseFiles } from "../../../libs/engine/game/phases.ts";
 import type { HarvestRule, Rules } from "../../../libs/engine/game/types.ts";
 import type { Places } from "./model/biomes.ts";

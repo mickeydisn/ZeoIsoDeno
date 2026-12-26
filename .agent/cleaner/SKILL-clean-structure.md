@@ -121,6 +121,9 @@ What is 2D and what is 3D:
 | **R16** | 3D → 2D, never 2D → 3D (table of 2.3). Only the voxel editors may import `libs/3d/`. `libs/tests/no_3d_test.ts` follows the real imports. |
 | **R17** | `three` is imported only in the `3d/` folders, Voxel Building and the 3 voxel editors. |
 
+- **Tests of `libs/`** may import any other `libs/` module (never the 3D) and read `iso-config/`; this goes before R1, R2, R6-R8. `apps/` and `iso-game/` stay forbidden to them.
+- **Tools** (`apps/<app>/tools/`, and `vox_cast_test.ts`) may import `libs/3d/` and `iso-game/3d/`: offline picture baking, no page loads them.
+
 Rules the script cannot see, check them by hand:
 
 - **R9 one feature, one place.** A feature (map generation, city, building,

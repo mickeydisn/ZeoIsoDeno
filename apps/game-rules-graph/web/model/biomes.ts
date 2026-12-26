@@ -1,9 +1,9 @@
 /**
- * The "Biomes" part of a card, as data: what `harvestPlaces` (libs/engine/game/harvestBiomes.ts) found,
+ * The "Biomes" part of a card, as data: what `harvestPlaces` (libs/engine/registry/harvestBiomes.ts) found,
  * put into words. Pure.
  */
 import { NEAR } from "@iso-engine/generator/map/spread.ts";
-import { type BiomeShare, type HarvestPlaces, type Spread, spreadOf, type World } from "@iso-engine/game/harvestBiomes.ts";
+import { type BiomeShare, type HarvestPlaces, type Spread, spreadOf, type World } from "@iso-engine/registry/harvestBiomes.ts";
 import type { HarvestRule } from "@iso-engine/game/types.ts";
 import { HOME } from "@iso-engine/game/planets.ts";
 

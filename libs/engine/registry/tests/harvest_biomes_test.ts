@@ -1,14 +1,14 @@
 import { assert, assertEquals } from "@std/assert";
 import { itemAsset } from "../../asset/assetLabel.ts";
-import { START_MAP } from "../../registry/gameUse.ts";
+import { START_MAP } from "../gameUse.ts";
 import { defaultMapConf, parseMapFiles } from "../../generator/map/conf.ts";
 import { generateRegion } from "../../generator/map/generate.ts";
 import { landConf } from "../../generator/map/lands.ts";
 import { mapSpread } from "../../generator/map/spread.ts";
 import { MAP_FILES, type MapConf, type MapFiles } from "../../generator/map/types.ts";
 import { harvestPlaces, HOME_LANDS, HOME_MAP, sheetLabels, spreadOf, worldsOf } from "../harvestBiomes.ts";
-import { mergePhases } from "../phases.ts";
-import type { Rules } from "../types.ts";
+import { mergePhases } from "../../game/phases.ts";
+import type { Rules } from "../../game/types.ts";
 
 const root = new URL("../../../../iso-config/", import.meta.url);
 const read = (path: string) => Deno.readTextFileSync(new URL(path, root));

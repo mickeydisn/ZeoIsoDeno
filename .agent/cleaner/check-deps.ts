@@ -62,6 +62,8 @@ const threeAllowed = (a: string): boolean => is3d(a) || VOXEL_APPS.includes(a);
 /** Returns the broken rule, or null. `a`, `b` are modules; `f` the importing file. */
 function rule(a: string, b: string, f: string): string | null {
   const top = (m: string) => m.split("/")[0];
+  // The tools of an app bake pictures offline, no page loads them: they may cast the 3D (as does the test of voxCast.ts).
+  if ((/^apps\/[^/]+\/tools\//.test(f) || f === "apps/game-iso2/tests/vox_cast_test.ts") && (b === "libs/3d" || b === "iso-game/3d")) return null;
   // R16: the 2D never needs the 3D. Only the voxel editors may use libs/3d (optional preview), and webServer.ts mounts its pages.
   if (is3d(b) && !is3d(a)) {
     return (VOXEL_APPS.includes(a) && b === "libs/3d") || a === "(root)/webServer.ts" ? null : "R16 2D never imports 3D";
@@ -70,6 +72,8 @@ function rule(a: string, b: string, f: string): string | null {
   if (a === "libs/3d" && !b.startsWith("libs/engine/")) return "R16 libs/3d imports libs/engine only";
   if (a === "iso-game/3d" && b === "libs/3d") return null;
   if (APPS_3D.includes(a) && b === "iso-game/3d") return null;
+  // Tests of libs/ may import any other module of libs/ (3d excepted, above) and read iso-config.
+  if (isTest(f) && top(a) === "libs" && (top(b) === "libs" || b === "iso-config")) return null;
   // R1: libs/ never imports iso-game/, iso-config/ or apps/.
   if (top(a) === "libs" && ["iso-game", "iso-config", "apps"].includes(top(b))) return "R1 libs is generic";
   // R2: libs/engine imports nothing outside libs/engine.

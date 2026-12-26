@@ -1,10 +1,9 @@
-/** Deno only: the analysis of the rules as they are on disk, with the tutorial the game page runs. */
-import { STEPS } from "../../../web/gameUi/tutorial.ts";
-import { GAME_RULES_CONF_DIR } from "../../config/paths.ts";
-import type { PhaseFiles } from "../phases.ts";
-import { type Analysis, analyzePhases, type AnalyzeOptions } from "./mod.ts";
+/** Deno only: the analysis of the rules as they are on disk. The tutorial of the game page is given by the caller. */
+import { GAME_RULES_CONF_DIR } from "../../engine/config/paths.ts";
+import type { PhaseFiles } from "../../engine/game/phases.ts";
+import { type Analysis, analyzePhases, type AnalyzeOptions } from "../../engine/game/rulesAnalysis/mod.ts";
 
-const RULES_DIR = new URL(`../../../../${GAME_RULES_CONF_DIR}/`, import.meta.url);
+const RULES_DIR = new URL(`../../../${GAME_RULES_CONF_DIR}/`, import.meta.url);
 
 export async function readPhaseFiles(dir: string | URL = RULES_DIR): Promise<PhaseFiles> {
   const base = typeof dir === "string" ? dir.replace(/\/?$/, "/") : dir.pathname;
@@ -16,5 +15,5 @@ export async function readPhaseFiles(dir: string | URL = RULES_DIR): Promise<Pha
 }
 
 export async function analyzeFiles(dir?: string, opts: AnalyzeOptions = {}): Promise<Analysis> {
-  return analyzePhases(await readPhaseFiles(dir), { tutorial: STEPS, ...opts });
+  return analyzePhases(await readPhaseFiles(dir), opts);
 }

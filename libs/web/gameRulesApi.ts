@@ -1,8 +1,26 @@
 /// <reference lib="dom" />
-/** Le client de l'API des règles (configFiles.ts). Les écritures sont signées (configClient). */
-import { fetchJson } from "../../../libs/web/http.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
-import type { Doc, LoadedRules, ServerState } from "./types.ts";
+/** Le client de l'API des règles (libs/server/rules/gameRulesRoutes.ts). Les écritures sont signées (configClient). */
+import { fetchJson } from "./http.ts";
+import { configClient } from "./configClient.ts";
+
+// deno-lint-ignore no-explicit-any
+export type Doc = Record<string, any>;
+
+export interface ServerState {
+  /** Un fichier par âge. */
+  rules: Record<string, string>;
+  /** Les noms des bâtiments (domaine building-config). */
+  buildings: string[];
+  /** Les noms des bâtiments qui ont une vue 3D. */
+  looks: string[];
+}
+
+export interface LoadedRules {
+  name: string;
+  rev: string;
+  value: Doc;
+  problems: string[];
+}
 
 const API = "/game-rules/api";
 

@@ -263,7 +263,7 @@ for `libs/web` and `libs/server` (would rewrite 400 import lines of the apps).
 
 ## End state (all checked)
 
-- [ ] `check-deps.ts` → **0 broken links** (today: 15 broken links / 107 imports, mostly from tests), and it runs in `deno test -A`.
+- [ ] `check-deps.ts` → **0 broken links** (0 broken links since 26/12/2026), and it runs in `deno test -A`.
 - [x] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
 - [x] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
 - [x] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.

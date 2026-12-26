@@ -3,7 +3,7 @@
  * (TS bundled on request, shared css under /game-rules-graph/lib/: see libs/server/webApp.ts).
  *
  * A viewer: it has no API of its own and only reads the rules, with the reading routes of the Game Rules editor
- * (apps/game-rules/configFiles.ts, GET /game-rules/api/...), the asset configs, the maps and the plants.
+ * (libs/server/rules/gameRulesRoutes.ts, GET /game-rules/api/...), the asset configs, the maps and the plants.
  *
  * In webServer.ts:  app.use(gameRulesGraphRouter.routes());  (the main server already mounts /game-rules/api)
  * Alone:            deno run -A apps/game-rules-graph/serve.ts   (port 8100, with the reading API)
@@ -15,7 +15,7 @@ import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
 import { readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
 import { addBuildingRoutes } from "../../libs/server/building/buildings.ts";
 import { addVoxelEnvStateRoute } from "../../libs/server/voxel/voxelFiles.ts";
-import { addGameRulesRoutes, POSABLES_DIR } from "../game-rules/configFiles.ts";
+import { addGameRulesRoutes, POSABLES_DIR } from "../../libs/server/rules/gameRulesRoutes.ts";
 
 export const GAME_RULES_GRAPH_MOUNT = "/game-rules-graph";
 export const GAME_RULES_GRAPH_PORT = 8100;
