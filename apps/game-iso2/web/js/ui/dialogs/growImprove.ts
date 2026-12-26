@@ -16,7 +16,7 @@ import type { GrowChoice } from "../../play/growChoice.ts";
 import { card, cards, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "./gains.ts";
-import { closedWhy, type GrowView, kindAge, sumUnits } from "./growView.ts";
+import { CHECKING, closedWhy, type GrowView, kindAge, sumUnits } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "./improve.ts";
 import { note } from "./squares.ts";
 import { choices } from "./three.ts";
@@ -62,12 +62,13 @@ function build(v: GrowView): HTMLElement[] {
   return [
     ...bar,
     ...(open.length ? [h("h3", {}, "Disponibles"), cards(open.map((k) => {
-      const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, why = no ?? (can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
+      const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
+      const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
       const shown = { name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
       if (full) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
       return card({
         ...shown, reason: why,
-        cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no, data: { do: `add:${k.id}`, kind: k.id },
+        cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id },
       });
     }))] : []),
     ...(shut.length ? [h("h3", {}, "À rechercher"), cards(shut.map((k) => {
@@ -84,6 +85,11 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
   const kindOf = (id: string) => v.g.kinds.find((x) => x.id === id)!;
   const every = growRemovable(v.rules, v.p), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
   const { shown, bar } = byAge(v, every.map((x) => age(kindOf(x.kind)))), kinds = every.filter((x) => shown(age(kindOf(x.kind))));
+  // the generator says beforehand whether the building closes without it
+  mine?.test(kinds.flatMap(({ kind }) => {
+    const units = view?.units ?? [], next = all.findLastIndex((x, i) => x === kind && !units.includes(i));
+    return next < 0 || cutLoss(v.s, v.rules, v.p, [...units, next]).why ? [] : [[...units, next]];
+  }));
   return [
     note("Un clic sur une carte, ou sur une partie du bâtiment, la démolit."),
     ...bar,
@@ -94,6 +100,8 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
       const next = all.findLastIndex((x, i) => x === kind && !units.includes(i));
       const loss = next < 0 ? null : cutLoss(v.s, v.rules, v.p, [...units, next]);
       const no = loss ? loss.why ?? (units.length ? null : why) : null;
+      const takes = next < 0 || no || !mine ? undefined : mine.takes([...units, next]);
+      const shape = takes === false ? say(v.rules, "grow_cut_shape") : "", checking = !!mine && next >= 0 && !no && takes === undefined;
       const one = next < 0 || no ? [] : cutLoss(v.s, v.rules, v.p, [next]).back;
       // one unit: what it gave when it came, over those that stay
       const left = next < 0 ? 0 : n - chosen - 1, closes = left === 0 && kindGains(v, v.def, k, 0).some((g) => ["places", "porters", "research"].includes(g.key));
@@ -112,8 +120,8 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
       return card({
         name: k.name, picture: art(v, k), age: age(k), count: n, lines: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
         cost: no || next < 0 ? null : prices(v.rules, one, undefined, one.length ? "Rendu :" : "Rien à rendre") ?? h("span", { class: "i2-prices" }, "Rien à rendre"),
-        reason: no ? say(v.rules, no.code, no.vars) : "", cls: `down${chosen ? " going" : ""}`,
-        title: no ? say(v.rules, no.code, no.vars) : `Démolir : ${k.name}`, disabled: !!no || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
+        reason: no ? say(v.rules, no.code, no.vars) : shape || (checking ? CHECKING : ""), cls: `down${chosen ? " going" : ""}${shape ? " blocked" : ""}`,
+        title: no ? say(v.rules, no.code, no.vars) : shape || `Démolir : ${k.name}`, disabled: !!no || !!shape || checking || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
       });
     })),
     ...(v.def.removable ? [] : [cards(demolishCard(v, wait, "Tout le bâtiment"))]),

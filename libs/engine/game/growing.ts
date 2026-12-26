@@ -346,8 +346,25 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   return out;
 }
 
-/** The tiles forbidden to building `id`: what the generator may not use. */
-export const growBlocked = (s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): string[] => [...growCauses(s, rules, land, id, gate).keys()];
+/**
+ * The tiles forbidden to building `id`: what the generator may not use. Not the one the player stands on: the page
+ * moves them off what grows, and a piece tried while they were elsewhere must not fail because they walked there.
+ */
+export const growBlocked = (s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): string[] =>
+  [...growCauses(s, rules, land, id, gate)].flatMap(([k, why]) => why.some((w) => w !== "player") ? [k] : []);
+
+/** A short print of the ground an ask was made of. */
+const groundPrint = (ask: GrowAsk): number => [...`${ask.blocked.join(";")}|${ask.roads?.join(";") ?? ""}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) | 0, -2128831035);
+
+/** A start that found no room is asked again when the ground round it has changed; looked at every few seconds. */
+function askStart(c: Ctx, p: Placed, dt: number): void {
+  const o = p.grow!.order!;
+  if (o.asked && Math.floor(c.s.time / 5) === Math.floor((c.s.time - dt) / 5)) return;
+  const ask = askOf(c, p), ground = groundPrint(ask);
+  if (o.asked && o.ground === ground) return;
+  o.asked = true, o.ground = ground;
+  c.events.push({ type: "growReady", id: p.id, ask });
+}
 
 /** The village paths a building at `p` may come by. */
 export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number): { roads?: string[] } {
@@ -423,8 +440,7 @@ export function stepGrow(c: Ctx, dt: number): void {
     if (!o) continue;
     if (!o.units.length) {
       if (grow.grown.length) endOrder(c, p);
-      // a start that found no room is asked again every few seconds: the ground, a path or the player may have moved since
-      else if (!o.asked || Math.floor(c.s.time / 5) !== Math.floor((c.s.time - dt) / 5)) o.asked = true, c.events.push({ type: "growReady", id: p.id, ask: askOf(c, p) });
+      else askStart(c, p, dt);
       continue;
     }
     settlePaid(g, grow);
@@ -687,7 +703,7 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   if (!answer?.ok || !fits(c, p, answer) || (unit && !answer.steps.length)) {
     const why = answer && !answer.ok ? answer.why : "no_room";
     if (p.grow.was) return turnBack(c, p, why === "no_room");
-    // a start that fails keeps its empty order: asked again every few seconds (stepGrow), not at every step
+    // a start that fails keeps its empty order: asked again once the ground has changed (askStart), not at every step
     if (!unit) o.asked = true, o.got = [];
     // the unit leaves the order with its price, and those that needed it; the others go on
     else c.events.push({ type: "growFailed", id, why, units: dropUnits(c, p, why === "config" ? unitsOf(o.units).length : 1) });

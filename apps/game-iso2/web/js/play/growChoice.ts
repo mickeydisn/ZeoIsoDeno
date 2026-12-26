@@ -31,6 +31,8 @@ export interface ChoiceHost {
 
 /** How long a choice can still be taken back, from the last click. */
 export const CUT_WAIT = 3000;
+/** Ms after which an answer that did not come is no longer waited for. */
+const LOST = 10_000;
 
 export interface ChoiceView {
   /** The next click on the building chooses a piece. */
@@ -67,7 +69,45 @@ export class GrowChoice {
   /** The window shut while the answer was still to come: it goes as soon as it is there. */
   private leaving = false;
 
+  /** Whether the generator takes down these units ("2,5"), on the ground of `testedFor`. */
+  private tried = new Map<string, boolean>();
+  private testedFor = "";
+  private wanted: number[][] = [];
+  private testing: number | null = null;
+  private turn = 0;
+
   constructor(private host: ChoiceHost) {}
+
+  /** May these units leave together? Absent: not known yet. */
+  takes(units: number[]): boolean | undefined {
+    return this.tried.get(`${[...units].sort((a, b) => a - b)}`);
+  }
+
+  /** The choices the window offers: each is asked once for the ground as it is, one at a time, off the page. */
+  test(choices: number[][]): void {
+    const p = this.placed;
+    this.wanted = choices.map((u) => [...u].sort((a, b) => a - b));
+    if (p?.grow?.grown.length && this.wanted.length) this.testNext(p);
+  }
+
+  private testNext(p: Placed): void {
+    const s = this.host.state()!, rules = this.host.rules()!, base = cutAsk(s, rules, this.host.ground(s), p, [], false);
+    const key = JSON.stringify([p.id, p.grow!.cuts ?? 0, p.grow!.grown.length, base.blocked, base.roads]);
+    if (key !== this.testedFor) this.testedFor = key, this.tried.clear(), this.testing = null, this.turn++, this.version++;
+    if (this.testing !== null && this.now() - this.testing < LOST) return;
+    const units = this.wanted.find((u) => !this.tried.has(`${u}`));
+    if (!units) return;
+    const turn = ++this.turn, ask = { ...base, undo: { ...base.undo!, out: units, ...(units.length === 1 ? { same: true as const } : {}) } };
+    this.testing = this.now();
+    this.host.grow(ask, (a) => {
+      if (turn !== this.turn) return;
+      this.testing = null;
+      this.tried.set(`${units}`, a.ok && !!a.undone && stillFits(ask, a));
+      this.version++;
+      const now = this.placed;
+      if (now?.grow?.grown.length) this.testNext(now);
+    });
+  }
 
   private get placed(): Placed | undefined {
     return this.id === null ? undefined : this.host.state()?.placed.find((p) => p.id === this.id);
@@ -78,6 +118,7 @@ export class GrowChoice {
     this.leaving = false;
     if (id === this.id) return;
     this.id = id, this.picking = false, this.owned = null, this.stamp = "";
+    this.tried.clear(), this.testedFor = "", this.wanted = [], this.testing = null, this.turn++;
     this.set([]);
   }
 

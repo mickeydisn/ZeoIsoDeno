@@ -10,7 +10,7 @@ import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { GrowBlocks } from "../web/js/play/growBlocks.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
-import { BLOCKED_TEXT } from "../web/js/ui/dialogs/growView.ts";
+import { BLOCKED_TEXT, CHECKING } from "../web/js/ui/dialogs/growView.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
@@ -143,4 +143,54 @@ Deno.test("nothing is asked with the window shut, and an answer lost does not st
   t.tick(11_000);
   t.look();
   assert(t.asks.length > 3);
+});
+
+Deno.test("a card can be clicked only once the ground said yes, and again after each change of it", () => {
+  const t = setup();
+  t.d.open(50), t.improve();
+  const state = () => [t.buttons().filter((b) => !b.disabled).length, t.buttons().filter((b) => b.textContent.includes(CHECKING)).length];
+  const [free, waiting] = state(), n = t.buttons().length;
+  assert(n > 0);
+  assertEquals([free, waiting > 0], [0, true]);
+  t.answer(), t.d.render(t.s);
+  const open = state()[0];
+  assert(open > 0);
+  assertEquals(state()[1], 0);
+  // somebody builds beside it: no yes of before stands while it is tried again
+  t.s.placed.push(other(t.around().slice(0, 3)));
+  t.later(), t.d.render(t.s);
+  assertEquals(state()[0], 0);
+  t.answer(), t.d.render(t.s);
+  assertEquals(state()[1], 0);
+});
+
+Deno.test("a building with no room for its first pieces says why in its window", () => {
+  const t = setup();
+  Object.assign(t.p.grow!, { grown: [], names: [], order: { units: [], got: [], asked: true } });
+  t.p.cells = [{ x: 0, y: 0 }];
+  let level = 9;
+  t.land.level = (x, y) => x || y ? level : 0;
+  t.d.open(50);
+  t.answer(), t.d.render(t.s);
+  const said = () => t.root.all().filter((e) => e.classList.contains("i2-grow-failed")).map((e) => e.textContent).join(" ");
+  assert(said().includes(BLOCKED_TEXT.steep), said());
+  const n = t.asks.length;
+  t.look(), t.look();
+  assertEquals(t.asks.length, n, "not tried again while the ground is the same");
+  level = 0;
+  t.look();
+  assertEquals(said(), "");
+});
+
+Deno.test("an answer that comes once the building stands is not told as a start without room", () => {
+  const t = setup(), was = { ...t.p.grow! }, cells = t.p.cells;
+  Object.assign(t.p.grow!, { grown: [], names: [], order: { units: [], got: [], asked: true } });
+  t.p.cells = [{ x: 0, y: 0 }];
+  t.land.level = (x, y) => x || y ? 9 : 0;
+  t.d.open(50);
+  assert(t.waiting.length > 0);
+  Object.assign(t.p.grow!, was, { order: undefined }), t.p.cells = cells;
+  t.later(), t.d.render(t.s);
+  t.answer();
+  assertEquals(t.blocks.start, null);
 });

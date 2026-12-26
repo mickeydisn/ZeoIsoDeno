@@ -182,6 +182,7 @@ export class GrowDialog {
       room,
       final,
       blocked: new Map([...this.blocks?.why ?? []].map(([kind, why]) => [kind, BLOCKED_TEXT[why]])),
+      fits: this.blocks?.fits ?? null,
       picked: this.picked,
       redraw: () => this.redraw(),
       close: () => this.close(),
@@ -189,7 +190,9 @@ export class GrowDialog {
     const list = this.list(v);
     if (this.reveal) ui.tab = list.find((t) => t.body().some((e) => holds(e, this.picked!)))?.id ?? ui.tab;
     frame.root.classList.toggle("is-picking", picking);
-    const failed = this.failed ? [h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, this.failed)] : [];
+    const stuck = this.blocks?.start;
+    const said = [this.failed, stuck ? `Pas encore de place pour sa cour (7 × 7 cases environ, au même niveau). ${BLOCKED_TEXT[stuck]}.` : ""];
+    const failed = said.filter(Boolean).map((text) => h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, text));
     this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
     this.pop.update(s);
     if (this.reveal) {

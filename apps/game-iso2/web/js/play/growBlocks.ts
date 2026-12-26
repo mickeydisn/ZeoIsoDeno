@@ -1,13 +1,15 @@
 /**
  * Which pieces a growing building has no room for, and what is in the way, before the player pays. The window that is
  * open asks (`look`); the generator is asked off the page, one piece at a time, for exactly what an order would ask,
- * after the units that wait. Each answer is kept until the building, its order or the ground round it changes.
+ * after the units that wait. Each answer is kept until the building, its order or the ground round it changes. A piece
+ * may be bought only once it is in `fits`. A building that found no room to start says why (`start`).
  *
  * The cause is not guessed: the piece is tried again as if one cause were not there, and is said to be stopped by it
  * when it then finds its room. Pure but for `grow`.
  */
-import { askUnits, growCauses, type GrowCause, type GrowGround, growsOf, merged, roadsOf, unitsOf } from "../../../../../libs/engine/game/growing.ts";
+import { askOf, askUnits, growCauses, type GrowCause, type GrowGround, growsOf, merged, roadsOf, unitsOf } from "../../../../../libs/engine/game/growing.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowsDef } from "../../../../../libs/engine/game/growTypes.ts";
+import type { Ctx } from "../../../../../libs/engine/game/ctx.ts";
 import type { GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { GrowOff } from "./growings.ts";
 
@@ -37,7 +39,11 @@ type Tried = { from: From } | { no: BlockedBy } | null;
 export class GrowBlocks {
   /** The kinds without room, as last known: a verdict stays until the next one, so nothing flickers. */
   why: ReadonlyMap<string, BlockedBy> = new Map();
-  /** Grows with each change of `why`, for who draws it. */
+  /** The kinds that have room on the ground as it is now; in neither: not known yet. */
+  fits: ReadonlySet<string> = new Set();
+  /** What stops the first pieces of the building; null: nothing, or not known. */
+  start: BlockedBy | null = null;
+  /** Grows with each change of `why`, `fits` or `start`, for who draws it. */
   version = 0;
   private id: number | null = null;
   private key = "";
@@ -48,6 +54,7 @@ export class GrowBlocks {
   private tried = new Map<string, Tried>();
   private queue: string[] = [];
   private kinds: string[] = [];
+  private startKey = "";
   /** When the ask on its way left. */
   private asked: number | null = null;
   private turn = 0;
@@ -59,15 +66,17 @@ export class GrowBlocks {
 
   /** The window shut, or shows another building. */
   clear(): void {
-    this.id = this.base = null, this.key = "", this.kinds = [], this.tried.clear();
-    if (this.why.size) this.why = new Map(), this.version++;
+    this.id = this.base = null, this.key = this.startKey = "", this.kinds = [], this.tried.clear();
+    if (this.why.size || this.fits.size || this.start) this.why = new Map(), this.fits = new Set(), this.start = null, this.version++;
   }
 
   /** The window shows `p`, whose `kinds` could be ordered now. Asks only what is not known yet. */
   look(p: Placed, kinds: string[]): void {
     const s = this.host.state(), rules = this.host.rules(), g = rules && growsOf(rules, p), grow = p.grow;
-    if (!s || !g || !grow?.grown.length || grow.redo || grow.cut) return this.clear();
+    if (!s || !rules || !g || !grow || grow.redo || grow.cut) return this.clear();
     if (p.id !== this.id) this.clear();
+    if (!grow.grown.length) return this.lookStart(s, rules, g, p);
+    if (this.startKey) this.clear();
     this.id = p.id;
     this.queue = unitsOf(grow.order?.units ?? []), this.kinds = kinds;
     const stamp = JSON.stringify([grow.cuts, grow.grown.length, this.queue, kinds]), at = this.now();
@@ -79,9 +88,47 @@ export class GrowBlocks {
     const key = JSON.stringify([grow.cuts, grow.grown.length, grow.done, ask.blocked, ask.roads, [...causes.values()]]);
     if (key !== this.key) {
       this.key = key, this.tried.clear();
+      // a yes of the ground of before is no yes: the reasons stay until the new ones
+      if (this.fits.size) this.fits = new Set(), this.version++;
       this.base = { g, ask, from: { names: grow.names, grown: grow.grown, closed: grow.closed, done: grow.done }, causes };
     }
     this.step();
+  }
+
+  /** The start, tried as the rules ask it; without room, once more for each cause, until one explains it. */
+  private lookStart(s: GameState, rules: Rules, g: GrowsDef, p: Placed): void {
+    this.id = p.id;
+    const at = this.now();
+    if (this.asked !== null && at - this.asked < LOST) return;
+    const ground = this.host.ground(s), ask = askOf({ s, rules, view: ground && { growLand: () => ground } } as unknown as Ctx, p);
+    const key = JSON.stringify([ask.blocked, ask.roads]);
+    if (key === this.startKey) return;
+    this.startKey = key;
+    const causes = growCauses(s, rules, ground, p.id, null);
+    const left = [...new Set([...causes.values()].flat())].filter((w): w is Thing => w !== "lane" && w !== "player");
+    const end = (why: BlockedBy | null) => {
+      if (why !== this.start) this.start = why, this.version++;
+    };
+    const send = (blocked: string[], roads: boolean, got: (a: GrowAnswer) => void) => {
+      const turn = ++this.turn, { roads: ways, ...rest } = ask;
+      this.asked = this.now();
+      this.host.grow({ ...rest, ...(roads && ways ? { roads: ways } : {}), blocked }, (a) => {
+        if (turn !== this.turn) return;
+        this.asked = null;
+        // the window shut or shows another building since: this answer is not for it
+        if (this.startKey === key) got(a);
+      });
+    };
+    send(ask.blocked, true, (a) => {
+      if (a.ok || a.why === "config") return end(null);
+      const next = (): void => {
+        const cause = left.shift();
+        if (!cause) return end("room");
+        const still = [...causes].filter(([, why]) => why.some((w) => w !== cause && w !== "player")).map(([k]) => k);
+        send(still, cause !== "path", (b) => b.ok ? end(cause) : next());
+      };
+      next();
+    });
   }
 
   /** The next thing to ask, or the verdicts when all is known. */
@@ -95,7 +142,7 @@ export class GrowBlocks {
       if (t && "from" in t) from = t.from;
       path = at;
     }
-    const why = new Map<string, BlockedBy>();
+    const why = new Map<string, BlockedBy>(), fits = new Set<string>();
     let next: (() => void) | null = null;
     for (const kind of this.kinds) {
       const at = path ? `${path},${kind}` : kind, t = this.tried.get(at);
@@ -105,8 +152,9 @@ export class GrowBlocks {
         const old = this.why.get(kind);
         if (old) why.set(kind, old);
       } else if (t && "no" in t) why.set(kind, t.no);
+      else if (t) fits.add(kind);
     }
-    if (JSON.stringify([...why]) !== JSON.stringify([...this.why])) this.why = why, this.version++;
+    if (JSON.stringify([[...why], [...fits]]) !== JSON.stringify([[...this.why], [...this.fits]])) this.why = why, this.fits = fits, this.version++;
     next?.();
   }
 

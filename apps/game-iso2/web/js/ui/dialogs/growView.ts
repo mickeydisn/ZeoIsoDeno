@@ -24,6 +24,8 @@ export interface GrowView extends Win {
   final: Set<string>;
   /** The kinds the ground leaves no room for, and why, in words. */
   blocked: ReadonlyMap<string, string>;
+  /** The kinds the ground was tried for and takes; null: nothing tries it. */
+  fits: ReadonlySet<string> | null;
   /** The kind highlighted. */
   picked: string | null;
 }
@@ -72,6 +74,9 @@ export const BLOCKED_TEXT: Record<BlockedBy, string> = {
   steep: "Le terrain est trop en pente",
   room: "Plus de place autour",
 };
+
+/** A card that waits for the ground to be tried. */
+export const CHECKING = "Vérification du terrain…";
 
 /** Why one more of this kind cannot be ordered now; empty: it can, or the building is full (the foot says so). */
 export function closedWhy(rules: Rules, g: GrowsDef, room: GrowRoom, id: string): string {

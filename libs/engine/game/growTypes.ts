@@ -122,6 +122,8 @@ export interface GrowOrder {
   since?: number;
   /** `growReady` was sent. Not read back from a save: it is sent again. */
   asked?: true;
+  /** Of a start: the ground it was last asked for (growing.ts). Not saved. */
+  ground?: number;
 }
 
 /** Units the player takes back, all together. */

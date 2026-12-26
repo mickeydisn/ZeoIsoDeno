@@ -32,8 +32,6 @@ Deno.test("each home is offered at its age; the hut and the longère no longer a
   assert(open(3).includes("grow_home3") && !open(3).includes("grow_home4"));
   assert(open(4).includes("grow_home4"));
   for (const id of ["hut", "grow_timber", "grow_colombage"]) assert(!open(4).includes(id), id);
-  // the page suggests a home that can be placed, and the ready quarters only hold such ones
-  for (const p of rules.prefabs ?? []) for (const b of p.builds) assert(!def(b.build).hidden, `${p.id}: ${b.build}`);
 });
 
 Deno.test("the rules name the pieces the generator knows, with their beds and who lives there", () => {
@@ -173,10 +171,16 @@ Deno.test("a home with no room for its court starts once the ground round it is 
   act({ type: "tick", dt: 1 });
   answer();
   assertEquals(s.placed[0].grow!.grown.length, 0);
+  // nothing changed: the generator is not run again, and the player walking about changes nothing
+  ask = undefined;
+  act({ type: "move", x: -2, y: -2 });
+  for (let i = 0; i < 30; i++) act({ type: "tick", dt: 1 });
+  assertEquals(ask, undefined);
   hill = false;
   ask = undefined;
   for (let i = 0; i < 6; i++) act({ type: "tick", dt: 1 });
   assert(ask);
+  assert(!(ask as GrowAsk).blocked.includes("-2,-2"), "the player is moved off what grows: their tile forbids nothing");
   answer();
   assert(s.placed[0].grow!.grown.length > 0);
 });

@@ -1,16 +1,20 @@
 /** The window of a growing building, drawn over a small stand-in for the page: rows, recipes, limits, crew. */
 import { itemAge } from "@iso-engine/game/levels.ts";
 import { assert, assertEquals } from "@std/assert";
-import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { checkRules, say } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { newGrow } from "../../../libs/engine/game/growing.ts";
 import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
 import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
-import { closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
+import { CHECKING, closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { kindGains, levelLines, intoLines } from "../web/js/ui/dialogs/gains.ts";
 import { improveCards } from "../web/js/ui/dialogs/improve.ts";
+import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
+import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
+import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts";
+import { GrowChoice } from "../web/js/play/growChoice.ts";
 import { El, page } from "./stand_in_page.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
@@ -297,4 +301,39 @@ Deno.test("each piece says the age it comes from, and the buttons show the piece
   mode.onclick();
   const level = find((e) => e.dataset.change === "level")[0];
   assertEquals(level.all().find((e) => e.className === "i2-age")?.textContent, "Âge 2");
+});
+
+Deno.test("a piece is taken down only once the generator said the building closes without it", () => {
+  page();
+  const cfg = BUILDINGS.grow_house2, def = rules.builds.find((b) => b.id === "grow_timber")!;
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  const start = grow(cfg, { config: def.grows!.config, seed: 7, units: [], blocked: [], reach: def.grows!.reach }) as GrowAnswer & { ok: true };
+  const p: Placed = { id: 50, build: "grow_timber", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 3, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(7, 0, 1), names: start.names, grown: start.grown, done: [{ kind: "rooms", n: 1 }, { kind: "yard", n: 2 }] } };
+  Object.assign(s, { age: 3, placed: [p], citizens: [] });
+  const waiting: [GrowAsk, (a: GrowAnswer) => void][] = [];
+  const choice = new GrowChoice({ state: () => s, rules: () => rules, ground: () => undefined, config: () => cfg, tiles: () => [], layout: () => Promise.resolve([]), grow: (ask, done) => void waiting.push([ask, done]) });
+  const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
+  dialog.dataset.dialog = "grow";
+  root.append(dialog);
+  dialog.append(body, foot);
+  const frame = { root: dialog, body, foot };
+  const d = new GrowDialog({ root, get: () => frame, open: () => frame, close: () => {} } as never, rules, (c) => c, { act() {} } as never);
+  d.choice = choice;
+  d.render(s);
+  d.open(50);
+  const press = (test: (e: El) => boolean) => (dialog.all().find(test) as unknown as { onclick(): void }).onclick();
+  press((e) => e.dataset.tab === "amelioration");
+  press((e) => e.dataset.mode === "down");
+  const cards = () => dialog.all().filter((e) => e.dataset.do?.startsWith("minus:"));
+  const asked = () => cards().filter((b) => b.textContent.includes(CHECKING)).length;
+  assert(asked() > 0);
+  assert(cards().filter((b) => b.textContent.includes(CHECKING)).every((b) => b.disabled));
+  assertEquals(waiting.length, 1, "one at a time");
+  // the generator cannot close it: every card says so and none can be clicked
+  for (let next = waiting.shift(); next; next = waiting.shift()) next[1]({ ok: false, why: "no_room" });
+  s.time++;
+  d.render(s);
+  assertEquals(asked(), 0);
+  assert(cards().every((b) => b.disabled));
+  assert(cards().some((b) => b.textContent.includes(say(rules, "grow_cut_shape"))));
 });
