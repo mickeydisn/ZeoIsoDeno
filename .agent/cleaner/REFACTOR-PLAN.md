@@ -30,7 +30,7 @@ Order: by risk, smallest first. One step = one commit. A step marked
 | `ebServer.ts` (empty file) | delete | typo of `webServer.ts` |
 | `Dockerfile` runs `server.ts` (does not exist), port 8080 | run `webServer.ts` with the flags of `deno task start`, port `SERVER_PORT` (8081) | broken today |
 | `map_data.db` (8.5 MB), `apps/map_data.db`, `map_data.session.sql`, `world_data/simple-flat-1.db` | `git mv` into `data/` (**kept in git**, owner's choice 19/12/2026); update every path that names them (`libs/engine/world/const.ts` `WORLD_DB_DIR`, `serverDatabase.ts`, the `.session.sql`) | check first if `apps/map_data.db` is a stray copy of `map_data.db` |
-| `apps/other-tools/` (old pallet tools, `_archive/` has broken imports to `apps/iso-game/…`) | **kept** (owner's choice 19/12/2026). `check-deps.ts` skips `_archive/` folders; the live part (`pixel-studio`, `servePallet.ts`) follows the rules | rename to `tools-other`? only with the owner (R13 prefix) |
+| `apps/other-tools/` (old pallet tools) | **removed** by the owner (commit `b1c09b5e`) | none |
 
 **Done (19/12/2026).** `ebServer.ts` deleted. Dockerfile runs `webServer.ts`
 (port 8090, the real `SERVER_PORT`; 8081 is taken on the owner's PC), files
@@ -263,7 +263,7 @@ for `libs/web` and `libs/server` (would rewrite 400 import lines of the apps).
 
 ## End state (all checked)
 
-- [x] `check-deps.ts` → **0 broken links**, and it runs in `deno test -A`.
+- [ ] `check-deps.ts` → **0 broken links** (today: 15 broken links / 107 imports, mostly from tests), and it runs in `deno test -A`.
 - [x] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
 - [x] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
 - [x] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.
@@ -275,7 +275,7 @@ for `libs/web` and `libs/server` (would rewrite 400 import lines of the apps).
 
 1. game-world3d → option A (through the game's protocol and runtime).
 2. Databases → `data/`, kept in git.
-3. `apps/other-tools/` → kept.
+3. `apps/other-tools/` → removed (commit `b1c09b5e`).
 4. The 3D is isolated: `iso-3d/` (game-world3d + 3D-only tools), `libs/3d-engine/`, `libs/3d-web/`, `iso-config/3d-*`. 3D → 2D, never 2D → 3D.
 5. The voxel editors (`asset-voxel-env`, `asset-voxel-building`, `asset-voxel-rigger`) stay in `apps/`, with an optional 3D preview.
 6. `apps/game-iso/web/indexIsoThree.html` and `_ref.html` → deleted (done 20/12/2026).

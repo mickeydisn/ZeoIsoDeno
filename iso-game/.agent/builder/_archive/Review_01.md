@@ -90,7 +90,7 @@ The alias is `@iso-game/` → `./iso-game/` in `deno.json`.
 
 ### 2.1 The typed message bus is the backbone, and it is good
 
-[`etc/handlers/`](../../etc/handlers/) is the best piece of the engine.
+[`etc/handlers/`](../../../etc/handlers/) is the best piece of the engine.
 
 - A handler is a plain function, tagged with its action name:
   `gameAction<EventX>("x", (data, ctx) => …)`. The `_action` tag lives on
@@ -115,7 +115,7 @@ This is the key design idea, and it is right:
 Because actions are **data** (`{ func: "lvlUpSquare", … }`):
 
 - **Potions are free**: a potion is a stored list of action configs, replayed
-  at a click ([`potionTool.ts`](../../tools/potions/potionTool.ts)). Crafting
+  at a click ([`potionTool.ts`](../../../tools/potions/potionTool.ts)). Crafting
   = building a list of commands. Saving = JSON.
 - **Structures are free**: `drawStrucutre/` builds a volcano or a maze as a
   list of commands with `TileCommandBuilder`.
@@ -124,7 +124,7 @@ Because actions are **data** (`{ func: "lvlUpSquare", … }`):
 
 ### 2.3 `defineAction` + `ACTION_REGISTRY` + `cmd`
 
-[`builder/cmd.ts`](../../map/action/builder/cmd.ts) derives a fully typed
+[`builder/cmd.ts`](../../../map/action/builder/cmd.ts) derives a fully typed
 factory from the registry: add an action to the list, and
 `cmd.myAction({...})` exists with the right config type. The literal key `K`
 is kept through `defineAction<K, C>`, which is what makes it work.
@@ -158,7 +158,7 @@ The worker owns an `OffscreenCanvas`, so the main thread stays free.
 
 ### 2.8 The agent notes
 
-[`map/.agent/app-builder/AGENT.md`](../../map/.agent/app-builder/AGENT.md)
+[`map/.agent/app-builder/AGENT.md`](../../../map/.agent/app-builder/AGENT.md)
 is an excellent reference: invariants, pitfalls, where to look first. The
 other folders deserve the same.
 
@@ -216,14 +216,14 @@ Grouped by cause. File links point to the clearest example.
 
 Take "potion". Its code lives in:
 
-- [`tools/potions/potionTool.ts`](../../tools/potions/potionTool.ts) (the tool)
-- [`handlers/game/handler-tools/toolHandlers-potion.ts`](../../handlers/game/handler-tools/toolHandlers-potion.ts) (sync / save / delete messages)
-- [`handlers/game/handler-tools/toolHandlers-action.ts`](../../handlers/game/handler-tools/toolHandlers-action.ts) (potion persistence after a click)
-- [`handlers/game/handler/handlers-interaction.ts`](../../handlers/game/handler/handlers-interaction.ts) (potion result in `mouseClick`)
-- [`handlers/game/states/toolState.ts`](../../handlers/game/states/toolState.ts) (`ToolStatePotion`)
-- [`handlers/game/states/payerState.ts`](../../handlers/game/states/payerState.ts) (`Potion`, `inventory`, an unused `activePotionId`)
-- [`handlers/game/states/gameState.ts`](../../handlers/game/states/gameState.ts) (a second copy of `PotionActionEntry`)
-- [`handlers/screen/handler/handlerPotions.ts`](../../handlers/screen/handler/handlerPotions.ts) (UI side)
+- [`tools/potions/potionTool.ts`](../../../tools/potions/potionTool.ts) (the tool)
+- [`handlers/game/handler-tools/toolHandlers-potion.ts`](../../../handlers/game/handler-tools/toolHandlers-potion.ts) (sync / save / delete messages)
+- [`handlers/game/handler-tools/toolHandlers-action.ts`](../../../handlers/game/handler-tools/toolHandlers-action.ts) (potion persistence after a click)
+- [`handlers/game/handler/handlers-interaction.ts`](../../../handlers/game/handler/handlers-interaction.ts) (potion result in `mouseClick`)
+- [`handlers/game/states/toolState.ts`](../../../handlers/game/states/toolState.ts) (`ToolStatePotion`)
+- [`handlers/game/states/payerState.ts`](../../../handlers/game/states/payerState.ts) (`Potion`, `inventory`, an unused `activePotionId`)
+- [`handlers/game/states/gameState.ts`](../../../handlers/game/states/gameState.ts) (a second copy of `PotionActionEntry`)
+- [`handlers/screen/handler/handlerPotions.ts`](../../../handlers/screen/handler/handlerPotions.ts) (UI side)
 - `map/persistence/user/` + `mapWebDatabase.ts` (storage)
 
 Plus the three lists to edit by hand: `tools/register.ts`,
@@ -234,12 +234,12 @@ That is the main scalability problem.
 
 ### 4.2 Two tool registries for one job
 
-[`tools/toolRegistry.ts`](../../tools/toolRegistry.ts) (singleton) and
-[`ToolState`](../../handlers/game/states/toolState.ts) (in ctx) both hold an
+[`tools/toolRegistry.ts`](../../../tools/toolRegistry.ts) (singleton) and
+[`ToolState`](../../../handlers/game/states/toolState.ts) (in ctx) both hold an
 index and an `activeTool`, with the same methods.
 `setActiveTool` updates both; clicks execute through the singleton;
 `ToolRegistry.ctx` (`ToolContext`) is never used;
-[`drawHoverOverlay.ts`](../../mapIso/render/drawHoverOverlay.ts) imports it
+[`drawHoverOverlay.ts`](../../../mapIso/render/drawHoverOverlay.ts) imports it
 without using it. One of them must go.
 
 ### 4.3 Three ways to reach state
@@ -250,7 +250,7 @@ Code gets its dependencies in three ways, mixed in the same function:
 - through singletons (`FactoryMap.getInstance()`, `TilesActions.getInstance()`,
   `toolRegistry`, `mapSyncManager`)
 - through module globals (`gobalGameState`, `mapDB`, `plateauTargetLevel`
-  in [`terrainTools.ts`](../../tools/tiles/terrainTools.ts))
+  in [`terrainTools.ts`](../../../tools/tiles/terrainTools.ts))
 
 Result: hard to test, impossible to run two worlds, and the import graph
 has cycles (`contexts.ts` ↔ `gameWorker.ts` ↔ `handlers.ts` ↔ `canvasMapDrawer.ts`).
@@ -266,15 +266,15 @@ has cycles (`contexts.ts` ↔ `gameWorker.ts` ↔ `handlers.ts` ↔ `canvasMapDr
 - Tool-local state (plateau's two clicks) lives in module globals, and
   nothing resets it on tool change.
 - Every brush tool repeats the same `if (bsize <= 1) single else Square`
-  block (≈ 15 times in [`layerTools.ts`](../../tools/tiles/layerTools.ts),
+  block (≈ 15 times in [`layerTools.ts`](../../../tools/tiles/layerTools.ts),
   `terrainTools.ts`, `colorTools.ts`).
 - `defineTool` takes six positional arguments; `ToolCategory` is a closed
   union in `tools/type.ts`, so a new category edits the core type.
 
 ### 4.5 Two click pipelines
 
-`mouseClick` ([`handlers-interaction.ts`](../../handlers/game/handler/handlers-interaction.ts))
-and `toolClick` ([`toolHandlers-action.ts`](../../handlers/game/handler-tools/toolHandlers-action.ts))
+`mouseClick` ([`handlers-interaction.ts`](../../../handlers/game/handler/handlers-interaction.ts))
+and `toolClick` ([`toolHandlers-action.ts`](../../../handlers/game/handler-tools/toolHandlers-action.ts))
 both run the active tool, with different coordinate maths and different
 responses. The "mouse → world tile" computation is copied three times
 (`mouseMove`, `mouseClick`, `GameWorker.sendHoveredTileInfo`).
@@ -624,7 +624,7 @@ edit.
 Scope: only the code that crosses the `iso-game/` border, found by
 following imports in both directions. The insides of `@iso-engine/` and of
 the menu were not reviewed (the menu has its own review in
-`apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md`).
+`apps/game-iso2/web/js/menu/_archive/REVIEW-PROPOSAL.md`).
 
 ### 7.1 Who owns what (the target)
 
@@ -809,7 +809,7 @@ add an engine-level `AGENT.md` with section 5.1 and the recipe in 6.9.
 Not verified by running the game.
 
 1. **Wrong id stored as active potion.**
-   [`toolHandlers-attr.ts`](../../handlers/game/handler-tools/toolHandlers-attr.ts),
+   [`toolHandlers-attr.ts`](../../../handlers/game/handler-tools/toolHandlers-attr.ts),
    `setActiveTool`: `setActivePotionId(data.toolId)` should be
    `setActivePotionId(data.potionId)`. As written, `use_potion` looks up a
    potion whose id is `"use_potion"` and clears the selection.
@@ -819,7 +819,7 @@ Not verified by running the game.
    sends `potionDBSynced` itself, so the visible effect is only that
    `toolExecuted.potionResult` is never filled. Remove the handler-side copy.
 3. **`withShape` mutates the base action's meta.**
-   [`withShape.ts`](../../map/action/utils/withShape.ts) pushes a `size` field
+   [`withShape.ts`](../../../map/action/utils/withShape.ts) pushes a `size` field
    into `base.meta.fields` (same array). The single-tile action's form
    (`color`, `setBlocked`…) then shows a "Brush Size" field too. It also
    throws if `base.meta` is undefined. Use

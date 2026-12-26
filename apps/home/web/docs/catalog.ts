@@ -395,7 +395,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Storage and files", what: "Undo / redo of JSON state, IndexedDB key-value, File System Access, ZIP writer.", where: ["libs/web/history.ts", "libs/web/idb.ts", "libs/web/fsAccess.ts", "libs/web/zip.ts"] },
           { name: "Shared CSS", what: "Theme tokens and the base shell / controls every app uses.", where: ["libs/web/css/theme.css", "libs/web/css/base.css"] },
           { name: "Item icons", what: "One colour and picture per game item, for the game and the rules editor.", where: ["libs/web/itemIcons.ts"] },
-          { name: "Undo buttons, item pictures", what: "The undo / redo buttons of the tools; the painted item icons.", where: ["libs/web/undoButtons.ts", "libs/web/itemIconsData.ts"] },
+          { name: "Undo buttons, item pictures", what: "The undo / redo buttons of the tools; the painted item icons.", where: ["libs/web/undoButtons.ts", "libs/web/itemIconsData.json"] },
           { name: "Game selector of the asset tools", what: "The choice of the game (kept in the address), its badges, and a sheet shown as its game cuts it.", where: ["libs/web/gameFilter.ts", "libs/web/asset/groupView.ts", "libs/server/asset/gameUse.ts"] },
         ],
       },
@@ -569,7 +569,7 @@ export const DOC_GROUPS: DocGroup[] = [
         features: [
           { name: "Map drawer", what: "CanvasMapDrawers: the frame, back to front, with a sprite queue.", where: ["iso-game/render/canvasMapDrawer.ts", "iso-game/render/spriteQueue.ts"] },
           { name: "Tiles", what: "Floor, front, back and items of a tile; tile matrices.", where: ["iso-game/render/drawTile.ts", "iso-game/render/utils/drawTileUtils.ts", "iso-game/render/tilesMatrix.ts"] },
-          { name: "Overlays", what: "Grid, hover overlays.", where: ["iso-game/render/drawGridOverlay.ts", "iso-game/render/drawHoverOverlay.ts"] },
+          { name: "Overlays", what: "Hover overlays.", where: ["iso-game/render/drawHoverOverlay.ts"] },
           { name: "Assets", what: "Optimised asset loader, canvas filters, draw an asset over its tile.", where: ["iso-game/render/asset/assetLoaderOpti.ts", "iso-game/render/utils/drawAsset.ts"] },
           { name: "Sprite animation", what: "Animation state machine and smooth direction turns (player, later entities).", where: ["iso-game/render/anim/spriteAnimator.ts", "iso-game/world/entity/directionTurner.ts"] },
           { name: "Iso config", what: "Draw settings: level scale, view options.", where: ["iso-game/render/type.ts"] },

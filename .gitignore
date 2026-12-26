@@ -17,6 +17,8 @@ uploads/*
 iso-config/.pipeline/
 __pycache__/
 
+*.tmp
+
 # The saved games are part of the project (libs/server/saves): no rule above may hide one
 !iso-saves/**
 iso-saves/**/.*

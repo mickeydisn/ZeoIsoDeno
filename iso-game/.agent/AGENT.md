@@ -5,7 +5,7 @@ message handlers, the render code, the world and its entities. It has no DOM,
 no `Deno.*`, no oak and imports nothing from `apps/`. The page
 (`apps/game-iso2/web/js/`) talks to it only through `protocol/`.
 
-Reviews and reasons: [builder/Review_01.md](builder/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
+Reviews and reasons: [builder/_archive/Review_01.md](builder/_archive/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
 
 **2D and 3D.** The game is 2D. `3d/` holds what Voxel Building draws its 3D
 view with (three.js): only that app imports it (`libs/tests/no_3d_test.ts`).

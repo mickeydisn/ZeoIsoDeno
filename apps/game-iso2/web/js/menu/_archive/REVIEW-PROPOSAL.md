@@ -42,16 +42,16 @@ one per tool, remembered. Tooltips on every button (`hud/tooltip.ts`). The text 
 
 | # | Where | Problem | Effect |
 |---|-------|---------|--------|
-| B1 | [sections/flyMenu.ts](sections/flyMenu.ts) | Sub ids are duplicated: `player`×3, `ground`×3, `fly`×7, `space`×4. Click handler does `tab.sub.findIndex(s => s.id === clickedId)` ([headMenu.ts:735](headMenu.ts#L735)). | Clicking any 🧍 always selects the **first** 🧍. Only 4 of 17 zoom levels are reachable by click (arrows still work because they use indices). Sub-scoped params / `updateDisplay` also can't target them. |
-| B2 | [headMenu.ts:315](headMenu.ts#L315) | Stray `}` after `.hm-param-value { … }`. | CSS parser swallows the next rule: **`.hm-param input[type="range"] { width: 90px; accent-color… }` is dropped.** |
-| B3 | [headMenu.ts:168](headMenu.ts#L168) | `background-color: #900` missing `;`. | `background-color` *and* `cursor: default` are both invalid → disabled tools have no red tint, still show pointer cursor. |
-| B4 | [main.ts](../main.ts) `updateDisplay` | Color sub is targeted as `{ id: "random" }` but the real id is `"ColorRandom"`. Comment ("Hide terrain, disable inspect") no longer matches the code. | Silent no-op: Random-shade tool is **not** disabled. |
-| B5 | [headMenu.ts:737-740](headMenu.ts#L737-L740) | Click guard checks `tab.sub[idx].display` (the **original config**), not the current state set by `updateDisplay`. | A sub disabled in config but enabled at runtime can't be clicked. |
-| B6 | [headMenu.ts:779](headMenu.ts#L779), `updateDisplay` | Bootstrap always selects sub `0`; `updateDisplay` never re-selects when the **active** tab/sub becomes hidden/disabled. | Active tool can be a hidden/disabled one; arrows then start from an invalid position (`indexOf` → `-1`). |
-| B7 | [headMenu.ts:441](headMenu.ts#L441) | `fireVisibleParams` uses `section.querySelector('[data-param-id="…"] input')` – first match. | If two subs define a param with the same id (e.g. `brushStrength`), the hidden one's value is sent. |
-| B8 | [headMenu.ts:471](headMenu.ts#L471) | Cleanup removes radios only for the **new** config's tab ids. | Re-init with different tabs leaves orphan radios in `<body>`. |
-| B9 | [headMenu.ts:455](headMenu.ts#L455) | `console.log` on every `applyDisplay`. | Console spam (≈40 lines at boot). |
-| B10 | [sections/colorMenu.ts](sections/colorMenu.ts) | `brushStrength` has `callback_change: () => {}`. | Slider does nothing. |
+| B1 | [sections/flyMenu.ts](../sections/flyMenu.ts) | Sub ids are duplicated: `player`×3, `ground`×3, `fly`×7, `space`×4. Click handler does `tab.sub.findIndex(s => s.id === clickedId)` ([headMenu.ts:735](../headMenu.ts#L735)). | Clicking any 🧍 always selects the **first** 🧍. Only 4 of 17 zoom levels are reachable by click (arrows still work because they use indices). Sub-scoped params / `updateDisplay` also can't target them. |
+| B2 | [headMenu.ts:315](../headMenu.ts#L315) | Stray `}` after `.hm-param-value { … }`. | CSS parser swallows the next rule: **`.hm-param input[type="range"] { width: 90px; accent-color… }` is dropped.** |
+| B3 | [headMenu.ts:168](../headMenu.ts#L168) | `background-color: #900` missing `;`. | `background-color` *and* `cursor: default` are both invalid → disabled tools have no red tint, still show pointer cursor. |
+| B4 | [main.ts](../../main.ts) `updateDisplay` | Color sub is targeted as `{ id: "random" }` but the real id is `"ColorRandom"`. Comment ("Hide terrain, disable inspect") no longer matches the code. | Silent no-op: Random-shade tool is **not** disabled. |
+| B5 | [headMenu.ts:737-740](../headMenu.ts#L737-L740) | Click guard checks `tab.sub[idx].display` (the **original config**), not the current state set by `updateDisplay`. | A sub disabled in config but enabled at runtime can't be clicked. |
+| B6 | [headMenu.ts:779](../headMenu.ts#L779), `updateDisplay` | Bootstrap always selects sub `0`; `updateDisplay` never re-selects when the **active** tab/sub becomes hidden/disabled. | Active tool can be a hidden/disabled one; arrows then start from an invalid position (`indexOf` → `-1`). |
+| B7 | [headMenu.ts:441](../headMenu.ts#L441) | `fireVisibleParams` uses `section.querySelector('[data-param-id="…"] input')` – first match. | If two subs define a param with the same id (e.g. `brushStrength`), the hidden one's value is sent. |
+| B8 | [headMenu.ts:471](../headMenu.ts#L471) | Cleanup removes radios only for the **new** config's tab ids. | Re-init with different tabs leaves orphan radios in `<body>`. |
+| B9 | [headMenu.ts:455](../headMenu.ts#L455) | `console.log` on every `applyDisplay`. | Console spam (≈40 lines at boot). |
+| B10 | [sections/colorMenu.ts](../sections/colorMenu.ts) | `brushStrength` has `callback_change: () => {}`. | Slider does nothing. |
 | B11 | `indexIso.html` | `< !-- BagroundDialog -->` (space after `<`) is not a comment; static `<div id="HeadMenuIcons">` is removed at init anyway. | Literal text rendered in the page; dead markup. |
 
 **Fix suggestions**
@@ -70,7 +70,7 @@ These keep the current look (big icons, no text labels, dark bars at the top and
 ### 3.1 Touch targets
 - Keep icons big, but guarantee a **minimum hit area of ~48×48 px** for every icon and arrow, even when the icon itself is smaller (padding or `::before` hit area).
 - Params are the weak spot: range `width: 90px` and color `32×22px` are hard to use with a thumb. Use a larger range track and thumb (≥ 160px wide, ≥ 32px thumb) and a color swatch at least as large as an icon.
-- `:hover` styles ([headMenu.ts:148](headMenu.ts#L148)) never trigger on touch. Add matching `:active` feedback (quick scale-down) so a tap feels registered.
+- `:hover` styles ([headMenu.ts:148](../headMenu.ts#L148)) never trigger on touch. Add matching `:active` feedback (quick scale-down) so a tap feels registered.
 
 ### 3.2 Gestures
 - **Swipe left/right on the bottom sub-strip** = previous/next sub (Pointer Events, threshold ~30px). Same on the top bar for tabs.
@@ -78,7 +78,7 @@ These keep the current look (big icons, no text labels, dark bars at the top and
 - `touch-action: none` on the bars so a swipe doesn't scroll or zoom the page; `user-select: none` + `-webkit-tap-highlight-color: transparent`.
 
 ### 3.3 Active-state animation
-- `is-checked` animates `font-size` and `padding`, which recalculates layout on every frame (janky on mobile) and makes the strip shift sideways. Animate **`transform: scale()`** only and reserve the space; remove `will-change: font-size, padding` ([headMenu.ts:128](headMenu.ts#L128)). It looks the same, just smoother.
+- `is-checked` animates `font-size` and `padding`, which recalculates layout on every frame (janky on mobile) and makes the strip shift sideways. Animate **`transform: scale()`** only and reserve the space; remove `will-change: font-size, padding` ([headMenu.ts:128](../headMenu.ts#L128)). It looks the same, just smoother.
 - Two classes mean "disabled": `.disabled` (arrows) and `.hm-disabled` (icons). Unify on `.hm-disabled`.
 
 ### 3.4 Landscape layout
@@ -112,7 +112,7 @@ interface MenuState {
 - Fixes B5/B6/B7 by construction and makes the menu serialisable (persist last tool in `localStorage`).
 
 ### 4.2 Keep the component game-agnostic
-Today `headMenu.ts` sends `setActiveTool ""`, `setBrushSize`, and knows the `brushSize` param id ([headMenu.ts:681-713](headMenu.ts#L681-L713)). Proposal:
+Today `headMenu.ts` sends `setActiveTool ""`, `setBrushSize`, and knows the `brushSize` param id ([headMenu.ts:681-713](../headMenu.ts#L681-L713)). Proposal:
 
 ```ts
 initHeadMenu({
@@ -159,7 +159,7 @@ Developer keyboard shortcuts (tab/sub/brush size) are optional for desktop testi
 ### 4.7 Smaller things
 - `DialogManager` / `InfoCardManager` are singletons that `console.error` if the element is missing → fine, but `InfoCardManager.updateAllPos` uses `cardList.includes()` inside a loop (O(n²)) and injects its style on every `animateTitle` call check — use a `Set` and inject once in the constructor.
 - `infoCard.ts` sets 7 inline styles per card → move to `.infocard-el` CSS.
-- `param.mount` runs in `requestAnimationFrame` ([headMenu.ts:416](headMenu.ts#L416)); elements are already in the DOM after `mountTo.appendChild(panelEl)` — call `mount` synchronously after mounting to avoid a first-frame flash.
+- `param.mount` runs in `requestAnimationFrame` ([headMenu.ts:416](../headMenu.ts#L416)); elements are already in the DOM after `mountTo.appendChild(panelEl)` — call `mount` synchronously after mounting to avoid a first-frame flash.
 
 ---
 

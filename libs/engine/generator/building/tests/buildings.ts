@@ -16,7 +16,7 @@ export const FILES: BuildingFiles = {
 export const LIBRARY = readLibrary(FILES);
 export const BUILDINGS: Record<string, BuildingConfig> = LIBRARY.configs;
 
-/** An old building kept for the tests (house_a, manor_a...), else a real building, else a graph. A copy. */
+/** An old building kept for the tests (house_a, townhouse_a...), else a real building, else a graph. A copy. */
 export function building(name: string): BuildingConfig {
   try {
     return JSON.parse(Deno.readTextFileSync(new URL(`./fixtures/${name}.json`, import.meta.url)));

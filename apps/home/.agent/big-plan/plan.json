@@ -675,8 +675,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/clock.ts",
-        "libs/3d/look/daylight.ts"
+        "libs/engine/game/clock.ts"
       ],
       "tasks": [
         {
@@ -1358,8 +1357,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/clock.ts",
-        "libs/3d/look/daylight.ts"
+        "libs/engine/game/clock.ts"
       ],
       "tasks": [
         {
@@ -1989,7 +1987,7 @@
           "state": "doing",
           "effort": "S",
           "where": [
-            "apps/game-iso/web/indexIso.html"
+            "apps/game-iso2/web/index.html"
           ],
           "detail": "La mini-carte montre les lieux trouvés. Position et zoom à voir à l'écran."
         }
@@ -2033,7 +2031,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "apps/game-iso/web/js/menu/dialogs"
+            "apps/game-iso2/web/js/menu/dialogs"
           ],
           "detail": "Preuve : une seule fenêtre : potions et objets du sac ; bag_test.ts."
         },
@@ -2148,7 +2146,7 @@
       "ideas": [],
       "nextStep": "Regarder le menu au doigt à l'écran.",
       "where": [
-        "apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md"
+        "apps/game-iso2/web/js/menu/_archive/REVIEW-PROPOSAL.md"
       ],
       "tasks": [
         {
@@ -2174,7 +2172,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "apps/game-iso/web/indexIso.html"
+            "apps/game-iso2/web/index.html"
           ]
         },
         {
@@ -2293,7 +2291,7 @@
           "state": "doing",
           "effort": "S",
           "where": [
-            "apps/game-iso/web/stylesIso.css"
+            "apps/game-iso2/web/stylesIso.css"
           ],
           "detail": "CSS découpé. Aspect à voir à l'écran."
         },
@@ -2326,7 +2324,6 @@
       "ideas": [],
       "nextStep": "Décider avec le père le rôle de la page 2D.",
       "where": [
-        "apps/game-3d",
         "libs/engine/game"
       ],
       "tasks": [
@@ -2491,18 +2488,14 @@
       "state": "La 3D ne prend au jeu 2D que le « walker ».",
       "ideas": [],
       "nextStep": "Décider avec le père si le protocole peut exposer le walker.",
-      "where": [
-        "iso-game/3d/actors.ts"
-      ],
+      "where": [],
       "tasks": [
         {
           "id": "actors",
           "title": "actors.ts passe par le protocole",
           "state": "doing",
           "effort": "M",
-          "where": [
-            "iso-game/3d/actors.ts"
-          ],
+          "where": [],
           "detail": "La 3D ne prend que le « walker » (bridge_test.ts). Passer par le protocole casse les règles de structure."
         },
         {
@@ -2510,9 +2503,7 @@
           "title": "flora.ts n'importe plus iso-game",
           "state": "done",
           "effort": "S",
-          "where": [
-            "iso-game/3d/flora.ts"
-          ],
+          "where": [],
           "detail": "Preuve : bridge_test.ts ; liste KNOWN vide."
         },
         {
@@ -2545,9 +2536,7 @@
       "state": "La conversion d'un morceau de carte et la sauvegarde des personnages sont testées.",
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
-      "where": [
-        "apps/game-world3d/.agent/AGENT.md"
-      ],
+      "where": [],
       "tasks": [
         {
           "id": "chunk",
@@ -2635,9 +2624,7 @@
       "state": "Chunks découpés, lointain fusionné, brouillard corrigé.",
       "ideas": [],
       "nextStep": "Regarder l'eau à l'écran et mesurer la grande ville.",
-      "where": [
-        "iso-game/3d/chunks.ts"
-      ],
+      "where": [],
       "tasks": [
         {
           "id": "lod",
@@ -2663,9 +2650,7 @@
           "title": "Découper chunks.ts (1351 lignes)",
           "state": "done",
           "effort": "S",
-          "where": [
-            "iso-game/3d/chunks.ts"
-          ],
+          "where": [],
           "detail": "Preuve : chunks.ts découpé en couches (357 lignes), tests 3D."
         }
       ],
@@ -2976,8 +2961,7 @@
       ],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/building.ts",
-        "apps/game-3d/web/gameView.ts"
+        "libs/engine/game/building.ts"
       ],
       "tasks": [
         {
@@ -3183,7 +3167,6 @@
       ],
       "nextStep": "Voir les bouchons sur les liens à l'écran.",
       "where": [
-        "apps/game-3d/web/stuckSign.ts",
         "libs/web/gameUi/flowsPanel.ts"
       ],
       "tasks": [
@@ -3491,9 +3474,7 @@
       ],
       "nextStep": "Montrer matières et marche à Gaïlen, puis faire des visages différents.",
       "where": [
-        "libs/3d/character",
-        "iso-game/3d/actors.ts",
-        "apps/game-3d/web/folk.ts"
+        "libs/3d/character"
       ],
       "tasks": [
         {
@@ -3743,8 +3724,7 @@
       ],
       "nextStep": "Générer les planches des recherches.",
       "where": [
-        "apps/game-3d/tools/cut-icons.py",
-        "libs/web/itemIconsData.ts"
+        "libs/web/itemIconsData.json"
       ],
       "tasks": [
         {
@@ -3766,7 +3746,7 @@
           "title": "Découper et brancher les objets",
           "state": "done",
           "effort": "S",
-          "detail": "Les 138 objets ont leur image (itemIconsData.ts)."
+          "detail": "Les 138 objets ont leur image (itemIconsData.json)."
         },
         {
           "id": "recherches",
@@ -3800,8 +3780,6 @@
       ],
       "nextStep": "Remesurer le chargement sur un PC libre.",
       "where": [
-        "apps/game-3d/essai/grande-ville.ts",
-        "apps/game-3d/essai/foule.ts",
         "iso-game/3d"
       ],
       "tasks": [
@@ -3924,7 +3902,6 @@
       ],
       "nextStep": "Les regarder à l'écran avec l'essai monde.ts.",
       "where": [
-        "iso-game/3d/movers.ts",
         "libs/engine/generator/voxelBuilding/kits"
       ],
       "tasks": [
@@ -4113,8 +4090,7 @@
       "nextStep": "Les monuments et la Capitale.",
       "where": [
         "libs/engine/generator/voxelBuilding/placeable/placeables",
-        "libs/engine/generator/voxelBuilding/kits",
-        "apps/game-3d/web/pathSheet.ts"
+        "libs/engine/generator/voxelBuilding/kits"
       ],
       "tasks": [
         {
@@ -4206,9 +4182,7 @@
       "nextStep": "Voir la pêche et le port à l'écran.",
       "where": [
         "libs/engine/game/waterway.ts",
-        "libs/engine/game/sailing.ts",
-        "apps/game-3d/web/boatLinks.ts",
-        "apps/game-3d/web/sailor.ts"
+        "libs/engine/game/sailing.ts"
       ],
       "tasks": [
         {
@@ -4351,8 +4325,7 @@
       ],
       "nextStep": "Dessiner les icônes qui manquent.",
       "where": [
-        "libs/engine/game/tools.ts",
-        "apps/game-3d/web/pathLooks.ts"
+        "libs/engine/game/tools.ts"
       ],
       "tasks": [
         {

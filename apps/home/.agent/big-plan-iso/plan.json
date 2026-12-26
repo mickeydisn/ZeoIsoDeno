@@ -61,7 +61,7 @@
           "effort": "S",
           "detail": "Décidé le 23/12 : Onglets en haut, bande d'outils en bas, réglages flottants, dialogues. Le calcul vient de gameUi.",
           "where": [
-            "apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md"
+            "apps/game-iso2/web/js/menu/_archive/REVIEW-PROPOSAL.md"
           ]
         },
         {
@@ -155,9 +155,7 @@
           "state": "done",
           "effort": "S",
           "detail": "Image et messages de game-iso comparés avant et après chaque étape.",
-          "where": [
-            "apps/game-iso/tests"
-          ]
+          "where": []
         },
         {
           "id": "version-1-comme-main",
@@ -657,7 +655,7 @@
           "effort": "S",
           "detail": "202 images existent déjà.",
           "where": [
-            "libs/web/itemIconsData.ts"
+            "libs/web/itemIconsData.json"
           ]
         }
       ]
@@ -818,8 +816,7 @@
           "detail": "Vides par défaut : game-iso ne change pas. Preuve : sol, objets, aperçu, nuit ; game-iso ne reçoit rien.",
           "where": [
             "iso-game/render/canvasMapDrawer.ts",
-            "iso-game/render/scene/sceneDrawer.ts",
-            "apps/game-iso2/tests/original_untouched_test.ts"
+            "iso-game/render/scene/sceneDrawer.ts"
           ]
         },
         {
@@ -984,7 +981,7 @@
       "ideas": [],
       "nextStep": "Ajouter la molette et le glisser, puis pointer la case par calcul direct.",
       "where": [
-        "apps/game-iso/web/js/main/keyboard.ts",
+        "apps/game-iso2/web/js/main/keyboard.ts",
         "libs/engine/iso/projector.ts"
       ],
       "tasks": [
@@ -1898,8 +1895,6 @@
       "ideas": [],
       "nextStep": "Réunir ces travaux d'abord, puis brancher la page 3D sur le pilote partagé.",
       "where": [
-        "apps/game-3d/web/gameView.ts",
-        "apps/game-3d/web/works.ts",
         "iso-game/3d"
       ],
       "tasks": [
@@ -1924,9 +1919,7 @@
           "title": "Rejouer tous les essais du jeu 3D",
           "state": "doing",
           "effort": "S",
-          "where": [
-            "apps/game-3d/essai"
-          ],
+          "where": [],
           "detail": "Reste : seuls fenetres, betes et libre sont rejoués à chaque envoi ; pas tous les essais 3D."
         },
         {
@@ -1966,9 +1959,9 @@
       "ideas": [],
       "nextStep": "Copier apps/game-iso vers apps/game-iso2 avec ses propres chemins et vérifier qu'elle s'ouvre.",
       "where": [
-        "apps/game-iso/web/js/main.ts",
-        "apps/game-iso/web/indexIso.html",
-        "apps/game-iso/web/serveIso.ts"
+        "apps/game-iso2/web/js/main.ts",
+        "apps/game-iso2/web/index.html",
+        "apps/game-iso2/serve.ts"
       ],
       "tasks": [
         {
@@ -2040,7 +2033,7 @@
       "where": [
         "apps/game-iso2/web/js/menu/headMenu.ts",
         "apps/game-iso2/web/js/menu/head",
-        "apps/game-iso/web/js/menu/sections"
+        "apps/game-iso2/web/js/menu/sections"
       ],
       "tasks": [
         {
@@ -2124,7 +2117,7 @@
       "nextStep": "Afficher la quête en cours et le jour avec le style des cartes de game-iso.",
       "where": [
         "apps/game-iso2/web/js/hud",
-        "apps/game-iso/web/js/menu/infoCard.ts"
+        "apps/game-iso2/web/js/menu/infoCard.ts"
       ],
       "tasks": [
         {
@@ -2133,8 +2126,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/todo.ts",
-            "apps/game-iso2/web/js/ui/hud/questCard.ts"
+            "libs/web/gameUi/todo.ts"
           ],
           "detail": "Preuve : carte « À faire » et quête ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png)."
         },
@@ -2156,7 +2148,7 @@
           "effort": "S",
           "detail": "Preuve : cartes d'alerte avec « Voir » ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
           "where": [
-            "apps/game-iso2/web/js/ui/hud/alertCards.ts"
+            "apps/game-iso2/web/js/ui/hud/alertsBlock.ts"
           ]
         },
         {
@@ -2229,7 +2221,7 @@
       "ideas": [],
       "nextStep": "Faire le dialogue Sac et fabrication avec la forme du dialogue de game-iso.",
       "where": [
-        "apps/game-iso/web/js/menu/dialog.ts",
+        "apps/game-iso2/web/js/menu/dialog.ts",
         "libs/web/gameUi"
       ],
       "tasks": [
@@ -2240,7 +2232,7 @@
           "effort": "S",
           "detail": "Les écrans de gameUi se glissent dans le dialogue de game-iso. Preuve : dialogues iso et fenêtres gameUi dans la même forme.",
           "where": [
-            "apps/game-iso/web/js/menu/dialog.ts",
+            "apps/game-iso2/web/js/menu/dialog.ts",
             "apps/game-iso2/web/js/ui/windows/frames.ts",
             "apps/game-iso2/web/js/ui/windows/isoWindows.ts"
           ]
@@ -3117,7 +3109,6 @@
       "ideas": [],
       "nextStep": "Donner à la page iso la même prise que la 3D et relancer l'essai des sauvegardes.",
       "where": [
-        "apps/game-3d/essai",
         "apps/game-iso2/essai"
       ],
       "tasks": [

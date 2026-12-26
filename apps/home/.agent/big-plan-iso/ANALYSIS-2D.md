@@ -15,7 +15,7 @@ All paths are relative to the root of the project. Read only: nothing was run, n
 - **Buildings** are stacks of 1-tile sprites pushed into `tile.items` (`generators/building/buildingActions.ts:53`) and saved as deltas. There is no single-sprite multi-tile building.
 
 ## 2. Interface
-- **Look**: landscape touch game, big icons, little text (`js/menu/REVIEW-PROPOSAL.md:5`). Bars `#3A3A3A`, active `#000`, primary `#4a7`/border `#6c9`, disabled `#900`, inputs `#333`, dialog `rgba(58,58,58,.94)` radius 1rem, monospace, 24px pills, 48px minimum hit, spring easing, emoji icons as placeholders (`MenuIcon` also accepts `{src}`). English texts.
+- **Look**: landscape touch game, big icons, little text (`js/menu/_archive/REVIEW-PROPOSAL.md:5`). Bars `#3A3A3A`, active `#000`, primary `#4a7`/border `#6c9`, disabled `#900`, inputs `#333`, dialog `rgba(58,58,58,.94)` radius 1rem, monospace, 24px pills, 48px minimum hit, spring easing, emoji icons as placeholders (`MenuIcon` also accepts `{src}`). English texts.
 - **CSS**: 13 files ordered by `stylesIso.css`; variables in `styles/base.css:15-21` and `styles/headMenuBar.css:4-15`. z-index: hud 1400, dialog 1500, inspect 1600, menu 2000, start/error 3000, tooltip 4000.
 - **Head menu** (`menu/headMenu.ts`, `head/{types,state,render,params,dom}.ts`): top tabs, bottom strip of tools, floating params.
 - **Add a section**: `sections/x.ts` returning a `MenuTab` (`head/types.ts:38`), added to `tabs` (`main.ts:54`); `toolId` activates a worker tool (`control/toolController.ts`). **Add a dialog**: `dialogs.setPanel(title)` returns head/title/body/foot; use `.dlg-*` classes, then `dialogs.open()` (`menu/dialog.ts:58,97`; model: `dialogs/inventory/inventoryDialog.ts`). There is ONE shared non-modal `#mainDialog`.

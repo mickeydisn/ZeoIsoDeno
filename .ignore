@@ -1,0 +1,12 @@
+# Search noise for ripgrep only (not git): generated data, saves, images and archives are skipped by rg.
+iso-saves/
+img/
+documents/image/
+**/_archive/
+iso-config/asset-composer/
+libs/web/itemIcons*Data.*
+iso-game/map/tests/golden_tiles.json
+iso-game/map/tests/building_actions.json
+libs/engine/generator/city/tests/city_golden.json
+apps/home/.agent/**/*.json
+deno.lock

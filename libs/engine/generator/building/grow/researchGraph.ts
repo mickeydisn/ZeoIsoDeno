@@ -1,6 +1,6 @@
 /**
  * The sites laid out by research.ts, written once: the graph and the building of age N hold the kinds of ages 1 to N of
- * their family. The research buildings are named here, the homes in homesGraph.ts. The files of iso-config are written
+ * their family. The research buildings are named here. The files of iso-config are written
  * from here. Pure.
  */
 import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../assemble/types.ts";
