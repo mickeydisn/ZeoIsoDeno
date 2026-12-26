@@ -16,6 +16,7 @@ const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
   "@iso-engine/": "libs/engine/",
 };
+const GAME_PAGES = ["apps/game-iso2", "apps/quarter-demo"];
 const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent"];
 
 const files: string[] = [];
@@ -84,10 +85,10 @@ function rule(a: string, b: string, f: string): string | null {
   }
   // R4: an app never imports another app.
   if (top(a) === "apps" && top(b) === "apps") return "R4 no app -> app";
-  // R5: only the game pages reach iso-game, and only protocol/ + runtime/.
+  // R5: only the game pages reach iso-game, and only protocol/, runtime/ + page/.
   if (top(a) === "apps" && top(b) === "iso-game") {
-    const gameApp = a === "apps/game-iso2";
-    if (gameApp && ["iso-game/protocol", "iso-game/runtime"].includes(b)) return null;
+    const gameApp = GAME_PAGES.includes(a);
+    if (gameApp && ["iso-game/protocol", "iso-game/runtime", "iso-game/page"].includes(b)) return null;
     if (gameApp && isTest(f)) return null;
     return "R5 only the game pages reach the game: protocol/runtime (2D), 3d (3D)";
   }

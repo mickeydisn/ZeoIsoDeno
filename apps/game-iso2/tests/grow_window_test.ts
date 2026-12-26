@@ -9,7 +9,7 @@ import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { CHECKING, closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
-import { kindGains, levelLines, intoLines } from "../web/js/ui/dialogs/gains.ts";
+import { kindGains, levelLines, intoLines } from "../../../libs/web/gameUi/build/gains.ts";
 import { improveCards } from "../web/js/ui/dialogs/improve.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";

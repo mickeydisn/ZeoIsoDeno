@@ -199,8 +199,10 @@ export class SpritePass {
 
   /** Marks the tiles in front of a footprint whose plants may cover it, in its patch. */
   private plantsBefore(x: number, y: number, w: number, h: number, patch: number): void {
-    for (let i = -PLANT_REACH; i < w; i++) {
-      for (let j = -PLANT_REACH; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) mark(this.before, tileKey(x + i, y + j), patch);
+    // a tower is seen over what stands far behind it
+    const reach = PLANT_REACH + Math.ceil(this.ground.highest / (2 * SY));
+    for (let i = -reach; i < w; i++) {
+      for (let j = -reach; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) mark(this.before, tileKey(x + i, y + j), patch);
     }
   }
 
@@ -359,9 +361,10 @@ export class SpritePass {
     if (shown.moving) this.moving = true;
     // far away the land holds its plants and walls in pictures: those before a tile that changes are drawn again
     if (this.ground.far) {
+      const up = shown.pieces.reduce((most, p) => p.kind === "picture" ? Math.max(most, p.up) : most, 0) + GROWTH_UP;
       for (const t of shown.plan?.turns ?? []) {
         const x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, at(t.x, t.y)), q = screen.zoom;
-        const patch = this.patches.push({ l: Math.floor(x - GROWTH_SIDE * q), t: Math.floor(y - GROWTH_UP * q), r: Math.ceil(x + GROWTH_SIDE * q), b: Math.ceil(y + GROWTH_LOW * q) }) - 1;
+        const patch = this.patches.push({ l: Math.floor(x - GROWTH_SIDE * q), t: Math.floor(y - up * q), r: Math.ceil(x + GROWTH_SIDE * q), b: Math.ceil(y + GROWTH_LOW * q) }) - 1;
         this.plantsBefore(t.x, t.y, 1, 1, patch);
       }
     }

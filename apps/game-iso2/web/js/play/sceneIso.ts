@@ -27,7 +27,8 @@ import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { Banks } from "./banks.ts";
-import { DrawList } from "./drawList.ts";
+import { DrawList } from "../../../../../iso-game/page/drawList.ts";
+import { startGhost } from "../../../../../iso-game/page/startGhost.ts";
 import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
 import { CLIMB } from "./launch/timeline.ts";
@@ -51,8 +52,8 @@ import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
 import { GrowBlocks } from "./growBlocks.ts";
 import { CHOICE_COLORS, GrowChoice } from "./growChoice.ts";
-import { GrowFlag } from "./growFlag.ts";
-import { Growings, growOffPage } from "./growings.ts";
+import { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
+import { Growings, growOffPage } from "../../../../../iso-game/page/growings.ts";
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
@@ -123,7 +124,7 @@ export class SceneIso implements GameScene {
   private villageLights: SceneLight[] = [];
   /** The growing buildings. */
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
-  private growOff = growOffPage();
+  private growOff = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
   /** What the player wants to take down of the building whose window is open. */
   readonly choice = new GrowChoice({
     state: () => this.state(),
@@ -824,20 +825,5 @@ export class SceneIso implements GameScene {
 
 /** Px above the ground of the parts of a wall a pointer may be on, the highest first: its tile is the nearest one. */
 const UPS = [56, 48, 40, 32, 24, 16, 8, 0];
-
-/** The start house of a growing building as a ghost, from the first of its cells. */
-function startGhost(start: LayoutTile[], cells: Point[], ok: boolean): SceneThing[] {
-  if (!cells.length) return [];
-  const [{ x, y }] = cells;
-  const taken = new Map([...cells, ...start.map((t) => ({ x: x + t.x, y: y + t.y }))].map((c) => [tileKey(c.x, c.y), [c.x, c.y] as [number, number]]));
-  const items = [...start].sort((a, b) => b.x + b.y - (a.x + a.y)).flatMap((t) => t.items.map((i) => ({ t, i })));
-  return [
-    { kind: "mark", id: "ghost-tiles", shape: "tiles", tiles: [...taken.values()], color: ok ? "#7ee08a" : "#ff5a48" },
-    ...items.flatMap(({ t, i }, n): SceneThing[] => {
-      const m = /^(.*)_(NE|NW|SE|SW)(#.*)?$/.exec(i.key);
-      return m ? [{ kind: "mark", id: `ghost-${n}`, shape: "ghost", label: m[1], dir: m[2] as "NE", x: x + t.x + i.ox, y: y + t.y + i.oy, w: 1, h: 1, up: i.up * 39, ok }] : [];
-    }),
-  ];
-}
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];

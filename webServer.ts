@@ -16,6 +16,7 @@ import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
 import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
 import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
 import { buildingConfigRouter } from "./apps/building-config/serve.ts";
+import { quarterDemoRouter } from "./apps/quarter-demo/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
@@ -134,6 +135,9 @@ for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter,
   app.use(r.routes());
   app.use(r.allowedMethods());
 }
+// /quarter-demo/  (the growing quarters on a phone: a demonstrator; `deno task demo` serves it on the wifi)
+app.use(quarterDemoRouter.routes());
+app.use(quarterDemoRouter.allowedMethods());
 app.use(composerRouter.routes());
 app.use(composerRouter.allowedMethods());
 app.use(sheetEditorRouter.routes());

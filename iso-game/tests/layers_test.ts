@@ -54,6 +54,7 @@ const RULES: { from: string; only?: string[]; never?: string[] }[] = [
   },
   // Protocol exposes core data types and the action catalog from map.
   { from: "protocol", only: ["map", "core"] },
+  { from: "page", only: ["protocol"] },
   { from: "world", never: ["features", "handlers", "tools", "runtime"] },
   { from: "render", never: ["features"] },
   { from: "tools", never: ["features", "runtime"] },

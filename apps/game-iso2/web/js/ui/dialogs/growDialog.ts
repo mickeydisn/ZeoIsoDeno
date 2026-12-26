@@ -19,7 +19,7 @@ import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
 import type { GrowBlocks } from "../../play/growBlocks.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
-import type { GrowFlag } from "../../play/growFlag.ts";
+import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
 import { buttonClick } from "./clicks.ts";
 import { Delayed } from "./delayed.ts";
 import { filtersTab } from "./filtersTab.ts";

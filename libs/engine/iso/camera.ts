@@ -18,6 +18,8 @@ export class SceneCamera {
   view: IsoView = { x: 0.5, y: 0.5, z: 0, zoom: 1 };
   /** The player drags or looks elsewhere: the camera no longer follows. */
   free = false;
+  /** The farthest zoom. */
+  zoomMin = ZOOM_MIN;
   private goal: { x: number; y: number; z: number } | null = null;
   private zoomGoal = 1;
   /** The px that keeps its land point during a zoom; null: the middle. */
@@ -62,7 +64,7 @@ export class SceneCamera {
     this.zoomTo(this.zoomGoal * factor, pin);
   }
   zoomTo(zoom: number, pin: { sx: number; sy: number } | null = null): void {
-    this.zoomGoal = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
+    this.zoomGoal = Math.max(this.zoomMin, Math.min(ZOOM_MAX, zoom));
     this.pin = this.free ? pin : null;
   }
   /** Two fingers: at once, no soft move. */

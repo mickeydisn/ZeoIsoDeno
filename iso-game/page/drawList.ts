@@ -5,7 +5,7 @@
  *   list.set("zone", [mark, ...]);   // everything of one owner, replaced
  *   const change = list.flush();     // null: nothing changed since the last one
  */
-import type { SceneChange, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
+import type { SceneChange, SceneThing } from "@iso-game/protocol/scene.ts";
 
 export class DrawList {
   /** The ids each owner wants. */

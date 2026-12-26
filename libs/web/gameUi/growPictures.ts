@@ -8,6 +8,8 @@ import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { applySufixFilter, sufixFilter } from "@iso-engine/asset/sufix.ts";
 import { assetCellSize, assetImageCells, assetImageSrc, assetSrcPath, type TypeAssetGroupConfig, type TypeAssetImageConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
+import { isPhone, needsStrips, rowsOver, STRIP_ROWS } from "@iso-engine/asset/tallSheet.ts";
+import { decodePngStrips, pngHeaderSize } from "@iso-engine/raster/png.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
@@ -114,13 +116,24 @@ async function cutParts(parts: { src: string; img?: HTMLCanvasElement; sx: numbe
   for (const src of new Set(parts.map((p) => p.src))) {
     const r = await fetch(`/${assetSrcPath(src)}`);
     if (!r.ok) throw new Error(`${src}: status ${r.status}`);
-    // decoded beside the page, not during a picture
-    const sheet = await createImageBitmap(await r.blob());
-    for (const p of parts) {
-      if (p.src !== src) continue;
-      p.img = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h });
-      p.img.getContext("2d", { willReadFrequently: true })!.drawImage(sheet, p.sx, p.sy, p.w, p.h, 0, 0, p.w, p.h);
+    const file = await r.blob(), mine = parts.filter((p) => p.src === src);
+    for (const p of mine) p.img = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h });
+    const size = pngHeaderSize(new Uint8Array(await file.slice(0, 24).arrayBuffer()));
+    if (needsStrips(size, isPhone(navigator.userAgent, navigator.maxTouchPoints))) {
+      // a tall picture on a phone: each strip is cut by the parts it crosses, then closed
+      await decodePngStrips(file, STRIP_ROWS, async (top, height, rgba, width) => {
+        const strip = await createImageBitmap(new ImageData(rgba, width, height));
+        for (const p of mine) {
+          const rows = rowsOver({ top, height }, p.sy, p.h);
+          if (rows) p.img!.getContext("2d", { willReadFrequently: true })!.drawImage(strip, p.sx, rows[0] - top, p.w, rows[1] - rows[0], 0, rows[0] - p.sy, p.w, rows[1] - rows[0]);
+        }
+        strip.close();
+      });
+      continue;
     }
+    // decoded beside the page, not during a picture
+    const sheet = await createImageBitmap(file);
+    for (const p of mine) p.img!.getContext("2d", { willReadFrequently: true })!.drawImage(sheet, p.sx, p.sy, p.w, p.h, 0, 0, p.w, p.h);
     sheet.close();
   }
 }

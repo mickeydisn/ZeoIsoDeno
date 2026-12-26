@@ -16,7 +16,7 @@ import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts
 import { picture } from "../icons.ts";
 import { type Card, card, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
-import { intoLines, levelLines, wholeLoss } from "./gains.ts";
+import { intoLines, levelLines, wholeLoss } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import type { Win } from "./win.ts";
 
 /** What `q` can get now. Empty: it has nothing to get. */

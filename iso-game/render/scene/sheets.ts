@@ -12,6 +12,8 @@ import {
   assetSrcPath,
 } from "@iso-engine/asset/sheetConfig.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
+import { isPhone, needsStrips, rowsOver, STRIP_ROWS } from "@iso-engine/asset/tallSheet.ts";
+import { decodePngStrips } from "@iso-engine/raster/png.ts";
 import type { CellShape } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, outlineOf } from "@iso-engine/iso/pick.ts";
 import { log } from "@iso-engine/core/log.ts";
@@ -34,6 +36,8 @@ interface Sheet {
   file?: Blob;
   /** The whole picture, in memory only while cells are cut from it: all of them open took 1.5 GB, and the drawing stopped. */
   bitmap?: ImageBitmap;
+  /** A tall sheet, read in strips of rows (a phone, or a picture the browser does not open whole): drawn one by one. */
+  strips?: { rows: number; parts: ImageBitmap[] };
   /** How solid each STEP x STEP px of the sheet is: read once, a read for each cell would stop the drawing. */
   solid?: { w: number; alpha: Uint8Array };
   /** Megabytes once open, from its config. */
@@ -72,12 +76,14 @@ interface Kept extends Cell {
 
 const NEXT: Record<SceneDir, SceneDir> = { N: "NW", W: "SW", S: "SE", E: "NE", NE: "NE", NW: "NW", SW: "SW", SE: "SE" };
 const NAME = /^(.*?)_(NE|NW|SE|SW|N|E|S|W)(?:_(\d+))?$/;
+/** A phone has little memory: it keeps less, and opens one sheet at a time. */
+const PHONE = isPhone(navigator.userAgent, navigator.maxTouchPoints);
 /** Megabytes of sheets left open: the small ones (people, plants), asked again and again. */
-const MAX_MB = 48;
+const MAX_MB = PHONE ? 24 : 48;
 /** Megabytes of cells; above, those of the buildings not seen for two turns of the view are let go. */
-const MAX_CELLS_MB = 300;
+const MAX_CELLS_MB = PHONE ? 100 : 300;
 /** Sheets opened at the same time, and their megabytes: a whole town at once stopped the game for a second. */
-const AT_ONCE = 3, AT_ONCE_MB = 170;
+const AT_ONCE = PHONE ? 1 : 3, AT_ONCE_MB = 170;
 /** Milliseconds of cutting in a row, between two pictures. */
 const SLICE = 4;
 /** Px of a cell of people or beasts, at most: the vehicles are larger. */
@@ -253,10 +259,12 @@ export class SceneSheets {
   /** Closes the largest sheets when too many are open: what they were asked for is cut. */
   private close(): void {
     if (this.bytes <= MAX_MB * 1e6) return;
-    for (const s of [...this.sheets.values()].filter((s) => s.state === "ready" && !s.busy).sort((a, b) => weight(b.bitmap) - weight(a.bitmap))) {
-      this.bytes -= weight(s.bitmap);
-      s.bitmap!.close();
+    for (const s of [...this.sheets.values()].filter((s) => s.state === "ready" && !s.busy).sort((a, b) => heldBy(b) - heldBy(a))) {
+      this.bytes -= heldBy(s);
+      s.bitmap?.close();
       s.bitmap = undefined;
+      for (const p of s.strips?.parts ?? []) p.close();
+      s.strips = undefined;
       s.state = "known";
       if (this.bytes <= MAX_MB * 1e6) return;
     }
@@ -307,16 +315,58 @@ export class SceneSheets {
   }
 
   private async open(sheet: Sheet): Promise<void> {
-    const file = await this.fetch(sheet), size = sheet.solid ? null : await pngSize(file);
-    // before the sheet itself: never two of its size at a time
-    if (size) sheet.solid = await solidOf(file, size);
-    const bitmap = await createImageBitmap(file);
-    sheet.solid ??= await solidOf(file, bitmap);
-    sheet.bitmap = bitmap;
-    this.bytes += weight(bitmap);
+    const file = await this.fetch(sheet), size = await pngSize(file);
+    // a tall picture on a phone, or one the browser does not open whole, is read in strips
+    const whole = !needsStrips(size, PHONE) && (await this.wholeOf(sheet, file, size));
+    if (!whole) await this.stripsOf(sheet, file, size);
+    this.bytes += heldBy(sheet);
     sheet.state = "ready";
     await this.settle(sheet);
     this.on.loaded();
+  }
+
+  /** The whole picture as one bitmap; false when the browser does not open it so, or it is not the size of its header. */
+  private async wholeOf(sheet: Sheet, file: Blob, size: { width: number; height: number } | null): Promise<boolean> {
+    // before the sheet itself: never two of its size at a time
+    if (size && !sheet.solid) sheet.solid = await solidOf(file, size);
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      return false;
+    }
+    if (size && (bitmap.width !== size.width || bitmap.height !== size.height)) {
+      bitmap.close();
+      return false;
+    }
+    sheet.solid ??= await solidOf(file, bitmap);
+    sheet.bitmap = bitmap;
+    return true;
+  }
+
+  /** The picture read in strips of rows: each one a bitmap, and the solid map made from the same rows. */
+  private async stripsOf(sheet: Sheet, file: Blob, size: { width: number; height: number } | null): Promise<void> {
+    if (!size) throw new Error("not a PNG");
+    const w = Math.ceil(size.width / STEP), h = Math.ceil(size.height / STEP);
+    const sum = new Uint32Array(w * h), count = new Uint32Array(w * h), parts: ImageBitmap[] = [];
+    try {
+      await decodePngStrips(file, STRIP_ROWS, async (top, height, rgba, width) => {
+        for (let y = 0; y < height; y++) {
+          const row = Math.floor((top + y) / STEP) * w;
+          for (let x = 0; x < width; x++) {
+            const cell = row + Math.floor(x / STEP);
+            sum[cell] += rgba[(y * width + x) * 4 + 3];
+            count[cell]++;
+          }
+        }
+        parts.push(await createImageBitmap(new ImageData(rgba, width, height)));
+      });
+    } catch (e) {
+      for (const p of parts) p.close();
+      throw e;
+    }
+    sheet.solid = { w, alpha: Uint8Array.from(sum, (s, i) => Math.round(s / count[i])) };
+    sheet.strips = { rows: STRIP_ROWS, parts };
   }
 
   private async fetch(sheet: Sheet): Promise<Blob> {
@@ -329,7 +379,7 @@ export class SceneSheets {
   }
 
   private cut(l: Label, col: number, row: number, filter: string): Cell & { outline: CellOutline } {
-    const { cw, ch } = l.shape, sx = col * cw, sy = row * ch, bitmap = l.sheet.bitmap!;
+    const { cw, ch } = l.shape, sx = col * cw, sy = row * ch;
     // the outline, from a small copy of the cell
     const cols = Math.ceil(cw / STEP), rows = Math.ceil(ch / STEP);
     const alphas = new Uint8Array(cols * rows), solid = l.sheet.solid!, fromX = Math.floor(sx / STEP), fromY = Math.floor(sy / STEP);
@@ -343,7 +393,7 @@ export class SceneSheets {
     const pad = (v: number, max: number) => Math.max(0, Math.min(max, v * STEP));
     const box = x1 > x0 ? { x0: pad(x0 - 1, cw), y0: pad(y0 - 1, ch), x1: pad(x1 + 1, cw), y1: pad(y1 + 1, ch) } : { x0: 0, y0: 0, x1: 1, y1: 1 };
     const cell: Cell & { outline: CellOutline } = {
-      image: this.copy(bitmap, sx + box.x0, sy + box.y0, box.x1 - box.x0, box.y1 - box.y0),
+      image: this.copy(l.sheet, sx + box.x0, sy + box.y0, box.x1 - box.x0, box.y1 - box.y0),
       sx: -box.x0,
       sy: -box.y0,
       shape: l.shape,
@@ -352,18 +402,32 @@ export class SceneSheets {
     };
     if (filter) {
       const w = box.x1 - box.x0, h = box.y1 - box.y0, own = new OffscreenCanvas(w, h);
-      own.getContext("2d", { willReadFrequently: true })!.drawImage(bitmap, sx + box.x0, sy + box.y0, w, h, 0, 0, w, h);
+      this.drawRect(l.sheet, own.getContext("2d", { willReadFrequently: true })!, sx + box.x0, sy + box.y0, w, h);
       const changed = colorVariation(own, canvasFilterStrToValue(filter));
       if (changed) cell.image = changed;
     }
     return cell;
   }
 
-  private copy(from: ImageBitmap, x: number, y: number, w: number, h: number): ImageBitmap {
+  private copy(sheet: Sheet, x: number, y: number, w: number, h: number): ImageBitmap {
     this.bench.width = w;
     this.bench.height = h;
-    this.bench2d.drawImage(from, x, y, w, h, 0, 0, w, h);
+    this.drawRect(sheet, this.bench2d, x, y, w, h);
     return this.bench.transferToImageBitmap();
+  }
+
+  /** Draws the px (x, y, w, h) of an open sheet into `ctx` at (dx, dy): from its whole picture, or from each strip it crosses. */
+  private drawRect(sheet: Sheet, ctx: OffscreenCanvasRenderingContext2D, x: number, y: number, w: number, h: number, dx = 0, dy = 0): void {
+    if (sheet.bitmap) {
+      ctx.drawImage(sheet.bitmap, x, y, w, h, dx, dy, w, h);
+      return;
+    }
+    let top = 0;
+    for (const part of sheet.strips!.parts) {
+      const rows = rowsOver({ top, height: part.height }, y, h);
+      if (rows) ctx.drawImage(part, x, rows[0] - top, w, rows[1] - rows[0], dx, dy + rows[0] - y, w, rows[1] - rows[0]);
+      top += part.height;
+    }
   }
 }
 
@@ -379,6 +443,8 @@ async function solidOf(file: Blob, sheet: { width: number; height: number }): Pr
   return { w, alpha };
 }
 const weight = (b?: ImageBitmap): number => b ? b.width * b.height * 4 : 0;
+/** The bytes of an open sheet: its whole picture, or all its strips. */
+const heldBy = (s: Sheet): number => s.bitmap ? weight(s.bitmap) : (s.strips?.parts ?? []).reduce((n, p) => n + weight(p), 0);
 const room = ({ box }: Cell): number => (box.x1 - box.x0) * (box.y1 - box.y0) * 4;
 
 /** The size of a picture, from the first bytes of its file; null: not a PNG. */

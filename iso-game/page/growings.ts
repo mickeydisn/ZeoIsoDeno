@@ -3,20 +3,20 @@
  * of each step and of each removal (libs/engine/generator/building/growEffect, played by the drawing), the ground marked for the next unit,
  * and the tiles lit while the player chooses what to take down.
  */
-import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTypes.ts";
-import type { Solids } from "../../../../../libs/engine/game/solids.ts";
-import type { GameState, Placed, Point, Rules } from "../../../../../libs/engine/game/types.ts";
-import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
-import { growQueue, levelsOf } from "../../../../../libs/engine/game/growing.ts";
-import { formatSufix } from "../../../../../libs/engine/asset/sufix.ts";
-import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "../../../../../libs/engine/generator/building/growEffect/mod.ts";
-import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
-import { isSail, SAILS, sailsOver } from "../../../../../libs/engine/generator/building/grow/sails.ts";
-import { layoutOf } from "../../../../../libs/engine/generator/building/grow/layout.ts";
-import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
-import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
+import { tileKey } from "@iso-engine/game/graph.ts";
+import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growTypes.ts";
+import type { Solids } from "@iso-engine/game/solids.ts";
+import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import { growQueue, levelsOf } from "@iso-engine/game/growing.ts";
+import { formatSufix } from "@iso-engine/asset/sufix.ts";
+import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "@iso-engine/generator/building/growEffect/mod.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
+import { isSail, SAILS, sailsOver } from "@iso-engine/generator/building/grow/sails.ts";
+import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
@@ -85,12 +85,12 @@ export function fetchConfigs(): Promise<Map<string, BuildingConfig>> {
 /** Grows off the page; `done` is called once, or never if it failed. */
 export type GrowOff = (ask: GrowAsk, done: (answer: GrowAnswer) => void) => void;
 
-export function growOffPage(): GrowOff {
+export function growOffPage(make: () => Worker): GrowOff {
   let worker: Worker | null = null, n = 0;
   const waiting = new Map<number, (answer: GrowAnswer) => void>();
   return (ask, done) => {
     if (!worker) {
-      worker = new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" });
+      worker = make();
       worker.onmessage = ({ data }: MessageEvent<{ n: number; answer: GrowAnswer }>) => (waiting.get(data.n)?.(data.answer), waiting.delete(data.n));
     }
     waiting.set(++n, done);

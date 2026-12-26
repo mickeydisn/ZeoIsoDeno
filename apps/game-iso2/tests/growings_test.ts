@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import type { BuildingConfig } from "../../../libs/engine/generator/building/types.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
-import { Growings } from "../web/js/play/growings.ts";
+import { Growings } from "../../../iso-game/page/growings.ts";
 import type { MarkGrowth, SceneMark, SceneSprite } from "../../../iso-game/protocol/scene.ts";
 import { addUnit, dropUnit } from "../web/js/ui/dialogs/growOrder.ts";
 

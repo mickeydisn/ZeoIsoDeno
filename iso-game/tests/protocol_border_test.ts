@@ -3,8 +3,8 @@
  *
  * - iso-game/ never imports the web app (apps/).
  * - apps/game-iso2/web/js/ imports the engine only from
- *   `protocol/`; the one exception is the bundler entry `gameWorker.ts`, which
- *   loads the worker.
+ *   `protocol/` and `page/` (the page side of the growing buildings); the one
+ *   exception is the bundler entry `gameWorker.ts`, which loads the worker.
  *
  * - every message a page builds with `msgToWorker` has a handler in the worker
  *   (else a page that waits for the answer waits for ever).
@@ -59,8 +59,8 @@ Deno.test("iso-game/ imports nothing from the web app", async () => {
   assertEquals(bad, []);
 });
 
-Deno.test("web app imports the engine only from iso-game/protocol/", async () => {
-  const protocol = join(GAME, "protocol");
+Deno.test("web app imports the engine only from iso-game/protocol/ and iso-game/page/", async () => {
+  const allowed = [join(GAME, "protocol"), join(GAME, "page")];
   const bad: string[] = [];
   for (const web of PAGES) {
     const entries = ["gameWorker.ts", "sceneWorker.ts"].map((f) => join(web, f)); // the two workers a page starts
@@ -69,7 +69,7 @@ Deno.test("web app imports the engine only from iso-game/protocol/", async () =>
       for (const spec of await imports(file)) {
         // "/" on Linux, "\\" on Windows
         const t = spec.startsWith("@iso-game/") ? join(GAME, spec.slice(10)) : target(file, spec);
-        if (t.startsWith(GAME + SEPARATOR) && !t.startsWith(protocol + SEPARATOR)) {
+        if (t.startsWith(GAME + SEPARATOR) && !allowed.some((a) => t.startsWith(a + SEPARATOR))) {
           bad.push(`${relative(ROOT, file)}: ${spec}`);
         }
       }

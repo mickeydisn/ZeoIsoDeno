@@ -12,7 +12,7 @@ import { waysOf } from "../../../../../libs/engine/game/quarterWays.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowsDef } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Ctx } from "../../../../../libs/engine/game/ctx.ts";
 import type { GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
-import type { GrowOff } from "./growings.ts";
+import type { GrowOff } from "../../../../../iso-game/page/growings.ts";
 
 type Thing = Exclude<GrowCause, "lane" | "player">;
 /** `room`: no single thing is in the way. */

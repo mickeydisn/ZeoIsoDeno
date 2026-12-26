@@ -6,7 +6,7 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { GrowFlag } from "../web/js/play/growFlag.ts";
+import { GrowFlag } from "../../../iso-game/page/growFlag.ts";
 import { footLift } from "../web/js/play/network/climb.ts";
 import { levelAt } from "../web/js/play/network/geo.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";

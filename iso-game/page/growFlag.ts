@@ -2,9 +2,9 @@
  * The flag of a growing quarter (libs/engine/game/quarterWays.ts): asked for in its window, then the next click on the
  * map puts it there. All the flags that stand are drawn, and the one in hand under the pointer.
  */
-import type { SceneMark } from "../../../../../iso-game/protocol/scene.ts";
-import { flagsOf } from "../../../../../libs/engine/game/quarterWays.ts";
-import type { Action, GameState, Point } from "../../../../../libs/engine/game/types.ts";
+import type { SceneMark } from "@iso-game/protocol/scene.ts";
+import { flagsOf } from "@iso-engine/game/quarterWays.ts";
+import type { Action, GameState, Point } from "@iso-engine/game/types.ts";
 
 const COLOR = "#ff5a3c", IN_HAND = "#ffc94a";
 

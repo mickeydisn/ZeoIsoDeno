@@ -6,7 +6,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { icon } from "../icons.ts";
-import type { Line } from "./gains.ts";
+import type { Line } from "../../../../../../libs/web/gameUi/build/gains.ts";
 
 export interface Card {
   name: string;

@@ -498,6 +498,16 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
+        path: "iso-game/page",
+        title: "Page",
+        role: "What a page of the game shows of its growing buildings: the grow order, the flags and the draw list. Pure page side.",
+        imports: "Protocol (scene types); engine game, generator and iso view. Nothing else.",
+        features: [
+          { name: "Growings", what: "Growings: the buildings growing on the page and the off-page grow worker, which the page starts.", where: ["iso-game/page/growings.ts", "iso-game/page/growWorker.ts"] },
+          { name: "Flags and list", what: "GrowFlag and DrawList: the flag of a growing building and the list of changes drawn.", where: ["iso-game/page/growFlag.ts", "iso-game/page/drawList.ts"] },
+        ],
+      },
+      {
         path: "iso-game/runtime",
         title: "Runtime",
         role: "Worker entry, frame loop, services and game state.",
@@ -638,6 +648,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Generators", what: "Map, city, building graph and animation generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/", "apps/generator-animation/"] },
           { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel building (single buildings), voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-building/", "apps/asset-voxel-rigger/"] },
           { name: "Building tools", what: "2D and 3D kits and the buildings that join them.", where: ["apps/asset-building-kit/", "apps/asset-voxel-building-kit/", "apps/building-config/"] },
+          { name: "Quarter Demo", what: "A phone demonstrator of the growing quarters; its read only server for a phone of the same wifi (phone.ts).", where: ["apps/quarter-demo/serve.ts", "apps/quarter-demo/phone.ts"] },
           { name: "Home", what: "Home, docs and big plan pages.", where: ["apps/home/"] },
           { name: "Iso game 2: network, effects and cards", what: "What runs on paths, rails and water; the switch of the effects (key I); the cards at the left.", where: ["apps/game-iso2/web/js/play/network/", "libs/engine/asset/isoLife/bridgeLook.ts", "apps/game-iso2/web/js/play/niceEffects.ts", "apps/game-iso2/web/js/ui/hud/leftColumn.ts", "apps/game-iso2/web/js/menu/dialogs/potion/effectWords.ts"] },
           { name: "Iso game 2: life of the town and length of the game", what: "Optional rules: people without work help by themselves and move beside a far post (lively.ts); fewer pieces, faster workshops, a short feast (pace.ts); the button held on a workshop makes it go faster (handHelp.ts); the rocket lands on dry ground (landings.ts); goals after the beacon of a planet; all set by isoRules.ts. A far post is joined or gets its own hut (placeAdvice.ts, extend.ts, repair.ts).", where: ["libs/engine/game/lively.ts", "libs/engine/game/pace.ts", "libs/engine/game/handHelp.ts", "libs/engine/game/landings.ts", "libs/engine/game/placeAdvice.ts", "apps/game-iso2/web/js/play/isoRules.ts"] },

@@ -31,6 +31,7 @@
     "jsr:@std/path@0.217.0": "0.217.0",
     "jsr:@std/path@1": "1.0.8",
     "jsr:@std/path@^1.0.6": "1.0.8",
+    "jsr:@std/streams@1": "1.2.0",
     "npm:@anthropic-ai/sdk@*": "0.36.3",
     "npm:@elastic/elasticsearch@8": "8.17.0",
     "npm:@types/node@*": "22.5.4",
@@ -175,6 +176,9 @@
     },
     "@std/path@1.0.8": {
       "integrity": "548fa456bb6a04d3c1a1e7477986b6cffbce95102d0bb447c67c4ee70e0364be"
+    },
+    "@std/streams@1.2.0": {
+      "integrity": "256b934254778f2bf45f5713b934209ff29e9b4b7fd4ec095219966813758c5f"
     }
   },
   "npm": {

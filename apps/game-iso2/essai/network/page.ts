@@ -4,7 +4,7 @@ import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { checkRules } from "../../../../libs/engine/game/rules.ts";
 import { reduce } from "../../../../libs/engine/game/state.ts";
 import type { GameState } from "../../../../libs/engine/game/types.ts";
-import { DrawList } from "../../web/js/play/drawList.ts";
+import { DrawList } from "../../../../iso-game/page/drawList.ts";
 import { NetworkScene, TRAIN_PICTURES } from "../../web/js/play/network/network.ts";
 import { buildingThings } from "../../web/js/play/stateThings.ts";
 import { BASE, natural, water } from "./land.ts";

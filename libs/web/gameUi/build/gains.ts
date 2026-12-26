@@ -6,11 +6,10 @@ import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/le
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import type { BuildDef, Placed } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
-import { bedsText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
-import { promised } from "../../../../../../libs/web/gameUi/machine.ts";
-import type { Win } from "./win.ts";
+import { bedsText } from "../dwellerText.ts";
+import { promised } from "../machine.ts";
 
 export interface Line {
   /** Said as it is, its sign included. */
@@ -21,14 +20,14 @@ export interface Line {
 }
 
 /** A thing a building or a unit gives: how much (absent: it has it or not), in words, and the item made. */
-interface Gain {
+export interface Gain {
   key: string;
   n?: number;
   text: string;
   item?: string;
 }
 
-type Ctx = Pick<Win, "s" | "rules">;
+type Ctx = { s: GameState; rules: Rules };
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
 const s_ = (n: number) => (n > 1 ? "s" : "");
@@ -107,12 +106,12 @@ function buildingGains(v: Ctx, def: BuildDef, p: Placed): Gain[] {
   return [...out, ...presence(v, def)];
 }
 
-/** All that leaves with the whole building, its parts with it. */
-export function wholeLoss(v: Ctx, p: Placed): Line[] {
+/** What a whole building gives, as the gains the loss of it takes away. */
+export function wholeGains(v: Ctx, p: Placed): Gain[] {
   const def = v.rules.builds.find((b) => b.id === p.build)!;
   if (!def.grows) {
     const list = buildingGains(v, def, p);
-    return lossLines(list.length ? list : [{ key: "self", text: def.name }]);
+    return list.length ? list : [{ key: "self", text: def.name }];
   }
   const parts = v.s.placed.filter((q) => q.part?.of === p.id);
   const kind = (q: Placed) => def.grows!.kinds.find((k) => k.id === q.part!.kind);
@@ -130,7 +129,12 @@ export function wholeLoss(v: Ctx, p: Placed): Line[] {
   if (places(true)) out.push({ key: "research", text: `${places(true)} places de recherche` });
   if (porters) out.push({ key: "porters", text: `${porters} porteurs` });
   if (appeal) out.push({ key: "appeal", text: `${appeal} d’attrait` });
-  return lossLines(out.length ? out : [{ key: "self", text: def.name }]);
+  return out.length ? out : [{ key: "self", text: def.name }];
+}
+
+/** All that leaves with the whole building, its parts with it. */
+export function wholeLoss(v: Ctx, p: Placed): Line[] {
+  return lossLines(wholeGains(v, p));
 }
 
 /** From what it gives to what it would give: « 80 → 160 pièces rangées »; what goes is lost, what comes is won. */

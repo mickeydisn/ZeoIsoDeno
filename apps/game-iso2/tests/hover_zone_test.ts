@@ -5,7 +5,7 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { Tips } from "../../../libs/web/gameUi/play/tips.ts";
-import { DrawList } from "../web/js/play/drawList.ts";
+import { DrawList } from "../../../iso-game/page/drawList.ts";
 import { zoneThings } from "../web/js/play/marks.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

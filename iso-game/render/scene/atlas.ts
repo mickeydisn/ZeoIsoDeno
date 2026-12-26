@@ -3,11 +3,12 @@
  * a dozen sheets in turn costs two or three times more. Measured with 3000 drawImage per picture (1920 x 1080): twelve
  * sheets 30 pictures a second, one canvas of 2048 px 57, two of them 63, but one of 4096 px only 4: never make it larger.
  */
+import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import type { Cell } from "./sheets.ts";
 
 const SIDE = 2048;
-/** Canvases of one size, at most: 16 MB each. */
-const PAGES = 8;
+/** Canvases of one size, at most: 16 MB each; a phone has little memory. */
+const PAGES = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 4 : 8;
 /** A free px around each cell: smoothing reads the neighbour. */
 const GAP = 1;
 /** The sizes kept, part of the sheet's. */

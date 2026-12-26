@@ -55,6 +55,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "quarter-demo",
+    icon: "🏘️",
+    name: "Quarter Demo",
+    path: "/quarter-demo/",
+    hint: "The growing quarters on a phone: place, add pieces, see what they give",
+    section: "Game",
+  },
+  {
     id: "game-world",
     icon: "🌍",
     name: "World Save",

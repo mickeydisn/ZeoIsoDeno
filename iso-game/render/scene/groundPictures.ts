@@ -2,6 +2,7 @@
  * The ground kept as pictures, one per square of land and per scale: a frame only copies the squares on the screen.
  * A tile that changes repaints its own small part of the picture.
  */
+import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { SceneGround } from "@iso-game/protocol/scene.ts";
@@ -16,8 +17,10 @@ type Ctx = OffscreenCanvasRenderingContext2D;
  * a sprite are drawn again (spritePass.ts).
  */
 export const FAR_SCALE = 0.75;
-/** Room for a plant around its square, px at zoom 1: beside, above. */
+/** Room for a plant around its square, px at zoom 1: beside, above (what is piled up on a tile comes on top of it). */
 const PLANT_SIDE = 64, PLANT_UP = 170;
+/** The room above a square, for its highest tower. */
+const roomOf = (square: LandSquare): number => square.things.reduce((up, t) => Math.max(up, t.up), 0) + PLANT_UP;
 /** Draws a sheet picture with the front corner of its tile at (px, py); false while its sheet is not loaded. */
 export type PaintLabel = (ctx: Ctx, label: string, px: number, py: number) => boolean;
 
@@ -32,7 +35,7 @@ const AHEAD = 260;
 /** Levels a wall may go down under the lowest tile of its square. */
 const WALL = 6;
 /** Megabytes of pictures kept. */
-const MAX_MB = 220;
+const MAX_MB = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 110 : 220;
 /** More changed tiles than this: the whole picture is made again. */
 const MAX_PATCH = 40;
 
@@ -44,6 +47,8 @@ interface Picture {
   /** The picture's origin (front corner of the square, level 0) in it, px at zoom 1. */
   ox: number;
   oy: number;
+  /** Room for what stands on it, px at zoom 1; 0: painted without it. */
+  up: number;
   /** Tiles to paint again; null: everything. */
   stale: Set<number> | null;
   /** A piece waits for its sheet. */
@@ -57,6 +62,8 @@ export class GroundPictures {
   private frame = 0;
   /** The squares whose picture, as last drawn, holds their plants. */
   private held = new Set<number>();
+  /** How far the highest tower of these pictures rises over a plant, px at zoom 1. */
+  highest = 0;
   private zoom = 0;
   private zoomedAt = 0;
   /** The next frame paints all it lacks, however long it takes. */
@@ -120,6 +127,7 @@ export class GroundPictures {
     const zooming = !this.rush && start - this.zoomedAt < SETTLE;
     const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
     this.held.clear();
+    this.highest = 0;
     let more = false;
     const { from, to } = screen.squares(LAND_SIDE);
     // the far squares first
@@ -130,6 +138,8 @@ export class GroundPictures {
         const square = this.land.square(cx, cy);
         if (!square || !this.onScreen(screen, square)) continue; // being made: seen in a moment
         let p = this.pictures.get(`${cx},${cy},${scale}`);
+        // a tower rose over its picture
+        if (p?.up && p.stale?.size && roomOf(square) > p.up) p.stale = null;
         if (!p || !p.stale || p.stale.size) {
           const shown = p ?? this.other(cx, cy, scale);
           // while the zoom changes, what is there is stretched: the pictures made on the way would never be seen
@@ -142,7 +152,7 @@ export class GroundPictures {
           }
         }
         p.used = this.frame;
-        if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy));
+        if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy)), this.highest = Math.max(this.highest, p.up - PLANT_UP);
         const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
         ctx.drawImage(p.canvas, px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale);
       }
@@ -174,10 +184,10 @@ export class GroundPictures {
   }
 
   /** Does this square, with its own levels and its plants, touch the screen, or `round` px around it? */
-  private onScreen(screen: SceneScreen, { cx, cy, low, high }: LandSquare, round = 0): boolean {
-    const x = cx * LAND_SIDE, y = cy * LAND_SIDE, side = PLANT_SIDE * screen.zoom + round;
+  private onScreen(screen: SceneScreen, square: LandSquare, round = 0): boolean {
+    const { cx, cy, low, high } = square, x = cx * LAND_SIDE, y = cy * LAND_SIDE, side = PLANT_SIDE * screen.zoom + round;
     return screen.x(x + LAND_SIDE, y) + side > 0 && screen.x(x, y + LAND_SIDE) - side < screen.w &&
-      screen.y(x + LAND_SIDE, y + LAND_SIDE, high) - PLANT_UP * screen.zoom - round < screen.h && screen.y(x, y, low - WALL) + round > 0;
+      screen.y(x + LAND_SIDE, y + LAND_SIDE, high) - roomOf(square) * screen.zoom - round < screen.h && screen.y(x, y, low - WALL) + round > 0;
   }
 
   /** A square come too fast to be painted yet: its shape in one colour, for a few frames. */
@@ -226,10 +236,10 @@ export class GroundPictures {
     }
     let low = square.low;
     for (let i = 0; i < LAND_SIDE; i++) low = Math.min(low, this.land.level(x0 + i, y0 - 1), this.land.level(x0 - 1, y0 + i));
-    const ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (scale <= FAR_SCALE ? PLANT_UP : 34);
+    const up = scale <= FAR_SCALE ? roomOf(square) : 0, ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (up || 34);
     const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
     if (old) this.bytes -= old.canvas.width * old.canvas.height * 4;
-    const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, stale: new Set(), incomplete: false, used: this.frame };
+    const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, up, stale: new Set(), incomplete: false, used: this.frame };
     this.bytes += w * h * 4;
     this.paint(p, x0, y0, null);
     this.pictures.set(`${cx},${cy},${scale}`, p);
@@ -253,7 +263,7 @@ export class GroundPictures {
           // down to the foot of its walls: the step of a path is on them
           const wall = Math.max(0, z - Math.min(this.land.level(x - 1, y), this.land.level(x, y - 1))) * LEVEL_PX;
           // with the plants: a tree is wider and higher than its tile
-          const plants = p.scale <= FAR_SCALE, side = plants ? PLANT_SIDE : SX + 1, up = plants ? PLANT_UP : 2 * SY + 34;
+          const plants = p.scale <= FAR_SCALE, side = plants ? PLANT_SIDE : SX + 1, up = p.up || 2 * SY + 34;
           clips.push(whole(p, (i - j) * SX - side, py - up, 2 * side, up + 2 + wall));
         }
       }

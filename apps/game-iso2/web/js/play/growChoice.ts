@@ -11,7 +11,7 @@ import type { Action, GameState, Placed, Rules } from "../../../../../libs/engin
 import { unitsOfTiles } from "../../../../../libs/engine/generator/building/grow/shrink.ts";
 import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { GrowOff } from "./growings.ts";
+import type { GrowOff } from "../../../../../iso-game/page/growings.ts";
 
 /** Leaves; built again or closed anew because of it; pointed at; pointed at but cannot leave. */
 export const CHOICE_COLORS = { gone: "#ff3020", again: "#ff9a2e", over: "#ffe27a", held: "#6a6a78" };

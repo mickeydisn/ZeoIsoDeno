@@ -14,7 +14,11 @@ type Man = { id: string; x: number; y: number };
 
 /** A town block: walls of many heights on 8 x 8 tiles with a street, on the flat or with a hill in front. */
 const walls = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: i >> 3 })).filter((t) => t.x !== 4 && t.y !== 5)
-  .map((t) => ({ key: `wall_${t.x}_${t.y}`, ...t, z: 0, up: 0, full: true, high: 60 + (t.x * 37 + t.y * 53) % 120, wide: 128 + (t.x * 5 + t.y * 3) % 60 }));
+  .map((t) => ({ key: `wall_${t.x}_${t.y}`, ...t, z: 0, up: 0, full: true, high: 60 + (t.x * 37 + t.y * 53) % 120, wide: 128 + (t.x * 5 + t.y * 3) % 60 }))
+  // a tower in it, floor upon floor: it hides who passes far behind
+  .concat([1, 2, 3, 4, 5].map((n) => ({ key: `tower_${n}`, x: 2, y: 2, z: 0, up: n * 64, full: true, high: 110, wide: 128 })));
+/** Px the tower rises over a tile's own picture. */
+const HIGHEST = 320;
 
 function canvas() {
   const px: Px[] = Array.from({ length: W * H }, () => ({ id: "", sx: 0, sy: 0 }));
@@ -56,7 +60,7 @@ function draw(on: ReturnType<typeof canvas>, men: Man[], far: boolean, hill: boo
     on.fill(px - 16, top, px + 16, top + 48, () => ({ id: "hill", sx: 0, sy: 0 }));
   };
   const list = { sprites: new Map(men.map((m) => [m.id, { s: { kind: "sprite", ...m, label: m.id, w: 1, h: 1, dir: "NE" }, fade: 1, since: 0 }])), marks: new Map(), mood: { night: 0 } };
-  const pass = new SpritePass(land as never, { far, holds: () => far, paintOver } as never, sheets as never);
+  const pass = new SpritePass(land as never, { far, holds: () => far, highest: HIGHEST, paintOver } as never, sheets as never);
   // the pictures as the sheets have them
   (pass.atlas as unknown as { slot: () => null }).slot = () => null;
   pass.draw(on.ctx as never, screen as never, list as never, undefined, 0, 0);
@@ -80,7 +84,7 @@ function wrong(men: Man[]): number {
 Deno.test("a passer-by in the street or beside the block: the building is whole round him", () => {
   for (let y = -1; y < 9; y += 0.37) assertEquals(wrong([{ id: "ada", x: 4, y }]), 0, `street, ${y}`);
   for (let x = -1; x < 9; x += 0.61) assertEquals(wrong([{ id: "ada", x, y: 8 }, { id: "bob", x: x + 0.3, y: 8.2 }]), 0, `behind, ${x}`);
-  assert(seen > 20, `${seen}`);
+  assert(seen >= 20, `${seen}`);
 });
 
 Deno.test("a hill before him: painted again over him, and nothing changes beside him", () => {

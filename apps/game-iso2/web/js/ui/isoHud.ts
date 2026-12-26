@@ -19,7 +19,7 @@ import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
 import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
-import type { GrowFlag } from "../play/growFlag.ts";
+import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
 import { usePictures } from "../../../../../libs/web/gameUi/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
