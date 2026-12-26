@@ -331,6 +331,15 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-rise { display: flex; flex-direction: column; gap: 6px; }
 .i2-rise .i2-go { align-self: stretch; }
 .i2-win .i2-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 9px 10px; border-radius: 13px; background: var(--i2-raised); text-align: left; overflow-wrap: anywhere; }
+.i2-win .i2-pick { position: relative; }
+.i2-win .i2-pick > .i2-age { top: 8px; right: 8px; left: auto; }
+.i2-win .i2-pick.unsearched > .i2-age { background: var(--i2-raised); }
+/* the pieces of one age only */
+.i2-ages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.i2-ages span { margin-right: 4px; color: var(--i2-dim); }
+.i2-win .i2-ages button { min-width: 38px; min-height: 32px; padding: 3px 11px; border-radius: 10px; background: var(--i2-raised); }
+.i2-win .i2-ages button:hover { background: var(--i2-raised-hover); }
+.i2-win .i2-ages button.on { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
 .i2-win .i2-pick:hover:not(:disabled) { background: var(--i2-raised-hover); }
 .i2-win .i2-pick:disabled { opacity: .6; }
 .i2-win .i2-pick.blocked:disabled, .i2-win .i2-pick.down:disabled { opacity: 1; }
@@ -440,7 +449,7 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-card.big > .i2-pic, .i2-card.big > .i2-ico { width: 50px; height: 50px; flex: none; }
 .i2-card.big > b, .i2-card.tall > b, .i2-card.lone > b { flex: none; font-size: max(13px, .9em); }
 .i2-card.big .i2-card-line { font-size: max(12px, .76em); line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
-.i2-card > .i2-age { position: absolute; top: 4px; left: 5px; margin: 0; padding: 0 5px; border-radius: 6px; background: var(--i2-well); color: var(--i2-ink); font-size: 12px; font-weight: 700; line-height: 17px; }
+.i2-card > .i2-age, .i2-pick > .i2-age { position: absolute; top: 4px; left: 5px; margin: 0; padding: 0 5px; border-radius: 6px; background: var(--i2-well); color: var(--i2-ink); font-size: 12px; font-weight: 700; line-height: 17px; }
 /* the older ages and the next one, small */
 .i2-chips { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .i2-card.chip { width: 46px; min-width: 0; height: auto; padding: 2px 1px 4px; gap: 0; border-radius: 10px; justify-content: center; }

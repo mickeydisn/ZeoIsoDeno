@@ -14,26 +14,30 @@ import { levelStars, levelWhy } from "../../../../../../libs/web/gameUi/build/le
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { picture } from "../icons.ts";
-import { card, prices } from "./cards.ts";
+import { type Card, card, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
 import { intoLines, levelLines, wholeLoss } from "./gains.ts";
 import type { Win } from "./win.ts";
 
-/** What `q` can get now; `name`: said before, for a part. Empty: it has nothing to get. */
-export function improveCards(v: Win, q: Placed, name = ""): HTMLElement[] {
-  const { s, rules } = v, def = rules.builds.find((b) => b.id === q.build)!, out: HTMLElement[] = [], of = name ? `${name} : ` : "";
+/** What `q` can get now. Empty: it has nothing to get. */
+export const improveCards = (v: Win, q: Placed): HTMLElement[] => improvements(v, q).map((x) => x.card);
+
+/** The same, each with the age it belongs to. `name`: said before, for a part; `age`: that of `q`, said on its cards. */
+export function improvements(v: Win, q: Placed, name = "", age?: number): { card: HTMLElement; age?: number }[] {
+  const { s, rules } = v, def = rules.builds.find((b) => b.id === q.build)!, out: { card: HTMLElement; age?: number }[] = [], of = name ? `${name} : ` : "";
   // one improvement at a time: while one waits for its materials, it alone is shown
-  if (q.rise) return [riseCard(v, q, of)];
+  if (q.rise) return [{ card: riseCard(v, q, of, age), age }];
+  const add = (c: Card, its = age) => out.push({ card: card({ ...c, age: its }), age: its });
   const offer = q.built && !q.part ? levelOffer(s, rules, q) : null;
   const brought = (cost: Stack[]) => cost.some((c) => count(s.inventory, c.id) < c.n) ? BRING_NOTE : "";
   if (offer) {
     const others = s.placed.filter((x) => x.build === q.build && x.built && levelOffer(s, rules, x)?.why === null).length;
-    out.push(card({
+    add({
       name: `${of}Améliorer`, picture: picture(buildPicture(def, s.age)), note: def.levels ? levelStars(standingLevel(def, q), def.levels.length + 1) : "", lines: levelLines(v, q, offer.next.level),
       cost: prices(rules, offer.next.cost, s, offer.next.cost.length ? "Coût :" : ""), reason: offer.why ? levelWhy(rules, offer.why) : brought(offer.next.cost), disabled: !!offer.why, data: { change: "level" },
       press: () => v.on.act({ type: "levelUp", id: q.id }),
-    }));
-    if (others > 1) out.push(card({ name: `Tous (${others})`, picture: picture(buildPicture(def, s.age)), note: "Chacun de ceux qui le peuvent :", lines: levelLines(v, q, offer.next.level), data: { change: "level-all" }, press: () => v.on.act({ type: "levelUpAll", build: q.build }) }));
+    });
+    if (others > 1) add({ name: `Tous (${others})`, picture: picture(buildPicture(def, s.age)), note: "Chacun de ceux qui le peuvent :", lines: levelLines(v, q, offer.next.level), data: { change: "level-all" }, press: () => v.on.act({ type: "levelUpAll", build: q.build }) });
   }
   const changes = q.built ? actionsOf(s, rules, q.id).filter((a) => a.action === "upgrade" || a.action === "reconvert") : [];
   // a composed building it may become is offered once it is open
@@ -41,31 +45,31 @@ export function improveCards(v: Win, q: Placed, name = ""): HTMLElement[] {
   for (const a of changes) {
     const into = rules.builds.find((b) => b.id === a.build);
     if (!into || into.grows && !open.has(into.id)) continue;
-    out.push(card({
+    add({
       name: `${of}${a.action === "upgrade" ? "Améliorer en" : "Reconvertir en"} ${into.name}`, picture: picture(buildPicture(into, s.age)), lines: intoLines(v, q, into), cost: prices(rules, a.cost ?? [], s, a.cost?.length ? "Coût :" : ""), reason: brought(a.cost ?? []), data: { change: a.action },
       press: () => v.on.act(a.action === "upgrade" ? { type: "upgrade", id: q.id, build: into.id } : { type: "reconvert", id: q.id, into: into.id }),
-    }));
+    }, age && into.age); // what it becomes may be of a later age
   }
   const tool = postOffer(s, rules, q);
   if (tool) {
     const bill = rules.recipes.find((r) => r.out.id === tool.id)?.in ?? [];
-    out.push(card({
+    add({
       reason: brought(bill),
       name: `${of}Donner au poste : ${tool.name}`, picture: h("i", { class: "i2-pic-it", style: { "background-image": `url(${iconUrl(tool.id)})` } }),
       lines: [{ text: `+ ${10 * ((tool.use?.tier ?? 0) - (rules.items.find((i) => i.id === q.gear)?.use?.tier ?? 0))} % plus vite` }],
       cost: prices(rules, bill, s), data: { change: "equip" }, press: () => v.on.act({ type: "equip", id: q.id }),
-    }));
+    });
   }
   return out;
 }
 
 /** The improvement that waits: each material, what is brought of what is needed, and what can be done. */
-function riseCard(v: Win, q: Placed, of: string): HTMLElement {
+function riseCard(v: Win, q: Placed, of: string, age?: number): HTMLElement {
   const { s, rules } = v, said = riseSaid(s, rules, q)!, def = rules.builds.find((b) => b.id === q.build)!;
   const button = (what: string, text: string, act: () => void) => h("button", { type: "button", class: "i2-go", dataset: { change: what }, onclick: act }, text);
   return h("div", { class: "i2-rise" },
     card({
-      name: `${of}Amélioration commandée`, picture: picture(buildPicture(def, s.age)), note: said.what,
+      name: `${of}Amélioration commandée`, age, picture: picture(buildPicture(def, s.age)), note: said.what,
       lines: said.materials.map((m) => ({ text: `${m.name} : ${m.have} / ${m.need}`, item: m.id })),
       reason: said.why || "Les villageois apportent le reste.", data: { rising: "1" },
     }),

@@ -6,7 +6,7 @@ import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { newGrow } from "../../../libs/engine/game/growing.ts";
 import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
 import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
-import { closedWhy } from "../web/js/ui/dialogs/growView.ts";
+import { closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { kindGains, levelLines, intoLines } from "../web/js/ui/dialogs/gains.ts";
@@ -264,4 +264,37 @@ Deno.test("the level card can be clicked without the materials; once ordered it 
   press("rise-bring");
   press("rise-cancel");
   assertEquals(acts, [{ type: "riseBring", id: 1 }, { type: "riseCancel", id: 1 }]);
+});
+
+Deno.test("each piece says the age it comes from, and the buttons show the pieces of one age", () => {
+  const def = (id: string) => rules.builds.find((b) => b.id === id)!;
+  const age = (build: string, kind: string) => kindAge(rules, def(build), def(build).grows!.kinds.find((k) => k.id === kind)!);
+  assertEquals(["hut", "patch", "cabin2", "wing3", "town4"].map((k) => age("grow_home4", k)), [1, 1, 2, 3, 4]);
+  assertEquals([age("grow_craft2", "smelter"), age("grow_craft3", "smelter")], [2, 3]); // one id, two works
+  assertEquals([age("grow_store4", "granary"), age("grow_store4", "ware"), age("grow_craft3", "yard")], [2, 4, 3]);
+  for (const b of rules.builds.filter((x) => x.grows && !x.hidden)) {
+    for (const k of b.grows!.kinds) assert(kindAge(rules, b, k) >= 1 && (kindAge(rules, b, k) <= b.age || k.unlock), `${b.id} ${k.id}`);
+  }
+
+  const { s, d, find, tab } = setup();
+  const p = s.placed.find((x) => x.id === 100)!;
+  s.placed = [p];
+  p.build = "grow_home2", p.age = 2;
+  p.grow = { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done: [{ kind: "cabin2", n: 1 }] };
+  d.render(s);
+  tab("amelioration");
+  const names = () => find((e) => e.classList.contains("i2-pick")).map((e) => e.dataset.kind).filter(Boolean);
+  const button = (a: string) => find((e) => e.tag === "button" && e.dataset.age === a)[0] as unknown as { onclick(): void; textContent: string };
+  assertEquals(["", "1", "2"].map((a) => button(a).textContent), ["Tout", "1", "2"]);
+  const all = names();
+  button("1").onclick();
+  assertEquals(names().sort(), ["hut", "longhut", "oval", "patch", "shade", "twin"]);
+  assertEquals(new Set(find((e) => e.className === "i2-age").map((e) => e.textContent)), new Set(["Âge 1"]));
+  button("").onclick();
+  assertEquals(names(), all);
+  // its level: the card says its age too
+  const mode = find((e) => e.dataset.mode === "level")[0] as unknown as { onclick(): void };
+  mode.onclick();
+  const level = find((e) => e.dataset.change === "level")[0];
+  assertEquals(level.all().find((e) => e.className === "i2-age")?.textContent, "Âge 2");
 });

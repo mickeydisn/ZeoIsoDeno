@@ -11,6 +11,8 @@ import type { Line } from "./gains.ts";
 export interface Card {
   name: string;
   picture: HTMLElement;
+  /** The age it comes from. */
+  age?: number;
   /** How many stand. */
   count?: number;
   /** What it does. */
@@ -38,6 +40,7 @@ export function card(o: Card): HTMLElement {
   const lines = o.lines ?? [], rest = lines.slice(SHOWN).map((l) => l.text);
   return h("button", { type: "button", class: `i2-pick ${o.cls ?? ""}`.trim(), title: [o.title ?? o.name, ...rest].join("\n"), disabled: !!o.disabled, dataset: o.data ?? {}, ...(o.press ? { onclick: o.press } : {}) },
     h("span", { class: "art" }, o.locked ? icon("lock") : o.picture),
+    o.age ? h("span", { class: "i2-age" }, `Âge ${o.age}`) : null,
     h("b", {}, o.name, o.count ? h("em", {}, ` ×${o.count}`) : null),
     o.note ? h("small", {}, o.note) : null,
     lines.length ? h("span", { class: "i2-deltas" }, ...lines.slice(0, SHOWN).map(gain)) : null,

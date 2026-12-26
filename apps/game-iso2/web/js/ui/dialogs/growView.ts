@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import type { GrowRoom } from "@iso-engine/game/growing.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
+import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import type { BlockedBy } from "../../play/growBlocks.ts";
@@ -26,6 +26,22 @@ export interface GrowView extends Win {
   blocked: ReadonlyMap<string, string>;
   /** The kind highlighted. */
   picked: string | null;
+}
+
+/** The pieces every growing building has, drawn in its own look: they are of its age. */
+const COMMON = new Set(["yard", "worker"]);
+
+/**
+ * The age a kind of piece comes from: a building may also get pieces of the ages before its own.
+ * Said by the end of its id ("cabin2"), else the first building that has it, or later if what it gives came later.
+ */
+export function kindAge(rules: Rules, def: BuildDef, k: GrowKind): number {
+  if (COMMON.has(k.id)) return def.age;
+  const said = /\d$/.exec(k.id);
+  if (said) return Number(said[0]);
+  const first = Math.min(def.age, ...rules.builds.filter((b) => b.grows?.kinds.some((x) => x.id === k.id && x.name === k.name)).map((b) => b.age));
+  const g = k.gives ?? {}, work = rules.builds.find((b) => b.id === g.work?.build)?.age, study = rules.unlocks.find((u) => u.id === k.unlock)?.age;
+  return Math.max(first, work ?? 0, g.storeAge ?? 0, g.dwellerAge ?? 0, study ?? 0);
 }
 
 export const sumUnits = (list: Unit[]): number => list.reduce((n, u) => n + u.n, 0);

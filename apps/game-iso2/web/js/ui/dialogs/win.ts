@@ -10,13 +10,15 @@ export interface Ui {
   mode: "level" | "build" | "down";
   /** The age shown in an inventory; null: all. */
   age: number | null;
+  /** The age of the pieces shown in the tab of improvement; null: all. */
+  kindAge: number | null;
   /** The item picked among the filters. */
   item: string | null;
   /** The last inhabitant of the village was asked to leave once: the next click does it. */
   sure: string | null;
 }
 
-export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, item: null, sure: null });
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null });
 
 export interface Win {
   s: GameState;

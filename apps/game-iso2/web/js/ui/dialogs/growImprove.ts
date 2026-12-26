@@ -16,8 +16,8 @@ import type { GrowChoice } from "../../play/growChoice.ts";
 import { card, cards, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "./gains.ts";
-import { closedWhy, type GrowView, sumUnits } from "./growView.ts";
-import { demolishCard, improveCards, levelNotes } from "./improve.ts";
+import { closedWhy, type GrowView, kindAge, sumUnits } from "./growView.ts";
+import { demolishCard, improvements, levelNotes } from "./improve.ts";
 import { note } from "./squares.ts";
 import { choices } from "./three.ts";
 
@@ -37,19 +37,33 @@ function size(v: GrowView): HTMLElement {
     h("div", { class: "i2-grow-size" }, ...Array.from({ length: v.g.max }, (_, i) => h("i", { class: i < done ? "done" : i < done + ordered ? "ordered" : i >= cap ? "locked" : "" }))));
 }
 
+/** Which of these ages are shown, and the buttons that choose one (none when all are the same). */
+function byAge(v: GrowView, list: number[]): { shown: (age: number) => boolean; bar: HTMLElement[] } {
+  const ages = [...new Set(list)].sort((a, b) => a - b), { ui } = v;
+  const on = ages.length > 1 && ages.includes(ui.kindAge!) ? ui.kindAge : null;
+  const button = (age: number | null, text: string, title: string) =>
+    h("button", { type: "button", class: on === age ? "on" : "", title, dataset: { age: String(age ?? "") }, attrs: { "aria-pressed": String(on === age), "aria-label": title }, onclick: () => (ui.kindAge = age, v.redraw()) }, text);
+  return {
+    shown: (age) => on === null || age === on,
+    bar: ages.length > 1 ? [h("div", { class: "i2-ages", attrs: { role: "group", "aria-label": "Âge" } }, h("span", {}, "Âge"), button(null, "Tout", "Tous les âges"), ...ages.map((a) => button(a, String(a), `Âge ${a}`)))] : [],
+  };
+}
+
 const standing = (v: GrowView, kind: string) => settledOf(v.p).filter((k) => k === kind).length;
 
 function build(v: GrowView): HTMLElement[] {
-  const kinds = v.g.kinds.filter((k) => !v.final.has(k.id));
+  const all = v.g.kinds.filter((k) => !v.final.has(k.id)), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
+  const { shown: inAge, bar } = byAge(v, all.map(age)), kinds = all.filter((k) => inAge(age(k)));
   const at = (id: string) => v.room.kinds.find((x) => x.id === id)!;
   const open = kinds.filter((k) => !at(k.id).locked), shut = kinds.filter((k) => at(k.id).locked);
   if (!kinds.length) return [note("Agrandi au maximum")];
   // as many pieces as its level allows: the cards lead to the level
   const full = v.p.built && v.room.max < v.g.max && v.room.total >= v.room.max;
   return [
+    ...bar,
     ...(open.length ? [h("h3", {}, "Disponibles"), cards(open.map((k) => {
       const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, why = no ?? (can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
-      const shown = { name: k.name, picture: art(v, k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
+      const shown = { name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
       if (full) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
       return card({
         ...shown, reason: why,
@@ -58,7 +72,7 @@ function build(v: GrowView): HTMLElement[] {
     }))] : []),
     ...(shut.length ? [h("h3", {}, "À rechercher"), cards(shut.map((k) => {
       const why = closedWhy(v.rules, v.g, v.room, k.id);
-      return card({ name: k.name, picture: art(v, k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), locked: true, reason: why, cls: "unsearched", title: `${why} : voir la recherche`, data: { study: k.unlock!, kind: k.id } });
+      return card({ name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), locked: true, reason: why, cls: "unsearched", title: `${why} : voir la recherche`, data: { study: k.unlock!, kind: k.id } });
     }))] : []),
   ];
 }
@@ -67,11 +81,14 @@ function build(v: GrowView): HTMLElement[] {
 function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElement[] {
   const mine = choice?.id === v.p.id ? choice : null;
   const view = mine?.view(), all = settledOf(v.p);
-  const kinds = growRemovable(v.rules, v.p);
+  const kindOf = (id: string) => v.g.kinds.find((x) => x.id === id)!;
+  const every = growRemovable(v.rules, v.p), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
+  const { shown, bar } = byAge(v, every.map((x) => age(kindOf(x.kind)))), kinds = every.filter((x) => shown(age(kindOf(x.kind))));
   return [
     note("Un clic sur une carte, ou sur une partie du bâtiment, la démolit."),
+    ...bar,
     cards(kinds.map(({ kind, n, why }) => {
-      const k = v.g.kinds.find((x) => x.id === kind)!;
+      const k = kindOf(kind);
       const chosen = view?.loss?.kinds.find((x) => x.kind === kind)?.n ?? 0, units = view?.units ?? [];
       // one more of this kind, with what is chosen already
       const next = all.findLastIndex((x, i) => x === kind && !units.includes(i));
@@ -93,7 +110,7 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
         ...(moved ? [{ text: `${moved} pièces à ranger ailleurs`, down: true }] : []),
       ];
       return card({
-        name: k.name, picture: art(v, k), count: n, lines: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
+        name: k.name, picture: art(v, k), age: age(k), count: n, lines: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
         cost: no || next < 0 ? null : prices(v.rules, one, undefined, one.length ? "Rendu :" : "Rien à rendre") ?? h("span", { class: "i2-prices" }, "Rien à rendre"),
         reason: no ? say(v.rules, no.code, no.vars) : "", cls: `down${chosen ? " going" : ""}`,
         title: no ? say(v.rules, no.code, no.vars) : `Démolir : ${k.name}`, disabled: !!no || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
@@ -105,13 +122,20 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
 
 export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElement[] {
   const { p, ui } = v;
-  const better = [...improveCards(v, p), ...v.parts.flatMap((q) => improveCards(v, q, v.g.kinds.find((k) => k.id === q.part!.kind)?.name ?? ""))];
+  const better = [...improvements(v, p, "", v.def.age), ...v.parts.flatMap((q) => {
+    const k = v.g.kinds.find((x) => x.id === q.part!.kind);
+    return improvements(v, q, k?.name ?? "", k ? kindAge(v.rules, v.def, k) : v.def.age);
+  })];
   const more = levelNotes(v);
   if (ui.mode === "level" && !better.length) ui.mode = "build";
   const mode = (m: typeof ui.mode, label: string) => ({ label, on: ui.mode === m, data: { mode: m }, press: () => (ui.mode = m, v.redraw()) });
+  const level = () => {
+    const { shown, bar } = byAge(v, better.map((x) => x.age!));
+    return [...bar, cards(better.filter((x) => shown(x.age!)).map((x) => x.card)), ...more];
+  };
   return [
     size(v),
     choices("Amélioration", [...(better.length ? [mode("level", "Améliorer")] : []), mode("build", "Construire"), mode("down", "Démolir")], "modes"),
-    ...(ui.mode === "level" ? [cards(better), ...more] : ui.mode === "down" ? down(v, choice, wait) : build(v)),
+    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : build(v)),
   ];
 }
