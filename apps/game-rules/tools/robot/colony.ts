@@ -63,7 +63,7 @@ export function colony(rules: Rules, home: Player, brain: Brain, worldOf: (rules
   p.send({ type: "path", tiles: [{ x: at.x + 2, y: at.y }, { x: at.x + 3, y: at.y }], on: true });
   const src = p.land.source(own.ore);
   if (!src) return { ...out, result: `no ${own.ore} near the landing` };
-  const wishes = ["campfire", "grow_home1", own.post, "grow_home1", own.oven];
+  const wishes = ["campfire", own.oven, "grow_home1", own.post, "grow_home1"]; // the oven first: a home keeps room round it
   const done = () => !!p.s.flag && here.objectives.filter((o) => o.planet === planet && o.when.type !== "flags").every((o) => p.s.done.includes(o.id));
   while (!done()) {
     if (p.s.flag && !out.goals.flag) out.goals.flag = minutes(p.s.time), wishes.push("grow_home1");

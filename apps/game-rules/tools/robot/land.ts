@@ -80,7 +80,7 @@ export class Land {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
     for (const q of p.s.placed) {
       for (const c of q.cells) taken.add(key(c.x, c.y));
-      const room = q.grow ? q.grow.grown.length ? ROOM : START : -1;
+      const room = q.grow ? q.grow.grown.length || q.grow.order?.asked ? ROOM : START : -1;
       for (let a = -room; a <= room; a++) for (let b = -room; b <= room; b++) taken.add(key(q.x + a, q.y + b));
     }
     if (to) return this.polePlace(def, at, to, taken);
