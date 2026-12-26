@@ -63,7 +63,7 @@ import { deckView } from "./network/decks.ts";
 import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
-import { castLabel, PLAYER_WALK_FPS } from "./cast.ts";
+import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
 export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf">> & { player: string | undefined };
@@ -78,8 +78,6 @@ export interface SceneIsoParts {
   now?: () => number;
 }
 
-/** The dark line round the player: he is seen on the snow too. */
-const OUTLINE = "#22303a";
 /** Tiles round the player where the stumps are drawn. */
 const LEFT_REACH = 40;
 /** Seconds between two looks at the lamps, the weather and the stumps. */
@@ -309,7 +307,7 @@ export class SceneIso implements GameScene {
     const { pos, dir, moving, running, boat } = this.walk, gesture = boat !== null ? "stand" : moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
     const round = (v: number) => Math.round(v * 1000) / 1000;
     const lift = boat === null ? this.deck(pos.x - 0.5, pos.y - 0.5) : 0;
-    return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: castLabel(`man_astronaut_${gesture}`), x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.3 : 1) };
+    return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: castLabel(`man_astronaut_${gesture}`), x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, ...playerRim(), fps: FPS[gesture] * (moving && running ? 1.3 : 1) };
   }
 
   /** A beast may stand there: dry, nothing built, no trunk nor rock. */

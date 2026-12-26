@@ -47,7 +47,7 @@ export class LifeView {
     const key = `${dir} ${frame}`;
     let canvas = this.cells.get(key);
     if (!canvas) {
-      const { width, height, data } = renderCell(this.anim!.draw(frame), headingOf(dir), this.cell, this.anim!.bare);
+      const { width, height, data } = renderCell(this.anim!.draw(frame), headingOf(dir), this.cell, this.anim!.bare, this.anim!.rim);
       this.cells.set(key, canvas = h("canvas"));
       canvas.width = width, canvas.height = height;
       canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);

@@ -94,6 +94,8 @@ export interface SceneSprite {
   clear?: boolean;
   /** `#rrggbb` of a thin line round the picture (the player, on any ground). */
   outline?: string;
+  /** Its width, px at zoom 1; zoomed out it keeps the same share of its least px. Without it: a thin line. */
+  outlineWidth?: number;
 }
 
 /** A picture not placed yet: `ok` false tints it red. `cells`: the tiles it takes, painted under it. */

@@ -15,7 +15,7 @@ import { WALK } from "./cast.ts";
 
 /** The legs go at the pace of the ground covered. */
 
-export const walkFps = (tilesPerSecond: number): number => Math.max(4, Math.min(20, Math.round(WALK.frames * tilesPerSecond / WALK.stride)));
+export const walkFps = (tilesPerSecond: number): number => Math.max(4, Math.min(WALK.most, Math.round(WALK.frames * tilesPerSecond / WALK.stride)));
 
 export const working = (z: Citizen): boolean => z.phase === "build" || z.phase === "work" || ((z.phase === "gather" || z.phase === "cut") && !z.why);
 

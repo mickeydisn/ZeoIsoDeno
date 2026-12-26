@@ -24,12 +24,12 @@
     {
       "row": 8,
       "label": "vox_miner_walk",
-      "frames": 4
+      "frames": 6
     },
     {
       "row": 16,
       "label": "vox_miner_carry",
-      "frames": 4
+      "frames": 6
     },
     {
       "row": 24,

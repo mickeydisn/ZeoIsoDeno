@@ -13,7 +13,7 @@ const build = (id: number, name: string, x: number) => ({ id, build: name, built
 
 Deno.test("the legs keep pace with the ground: faster walk, faster frames", () => {
   assert(walkFps(1) < walkFps(2) && walkFps(2) <= walkFps(5));
-  assertEquals([walkFps(0), walkFps(100)], [4, 20]);
+  assertEquals([walkFps(0), walkFps(100)], [4, 24]);
 });
 
 Deno.test("who works turns to its building, a porter shows what it holds, idle ones sit by the fire at night", () => {

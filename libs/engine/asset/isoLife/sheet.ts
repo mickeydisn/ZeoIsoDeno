@@ -18,6 +18,15 @@ export interface Anim {
   under?: () => Poly[];
   /** Drawn without the dark rim (ripples, foam: light marks on water). */
   bare?: boolean;
+  /** A light rim in the place of the dark one. */
+  rim?: Rim;
+}
+
+/** A rim round a drawing: its colour, its width in sheet px, its alpha (0 to 255). */
+export interface Rim {
+  color: readonly [number, number, number];
+  width: number;
+  alpha: number;
 }
 
 /** A cell size; `cy`: where the tile's centre is from its top (h - 40 as in the game's cell). */
@@ -35,17 +44,26 @@ export const HALF_TURN = -22.5;
 /** Heading of row `r` of an image (N = up the screen): N NE E SE S SW W NW. */
 export const headingOf = (r: number): number => 45 - 45 * r;
 
-const EDGE = [38, 28, 34];
+const EDGE = [38, 28, 34] as const;
 
-/** A thin darker rim round the drawn pixels. */
-export function outline(cell: Raster): Raster {
+const DARK: Rim = { color: EDGE, width: 1, alpha: 190 };
+
+/** A thin darker rim round the drawn pixels, or `rim`. */
+export function outline(cell: Raster, rim: Rim = DARK): Raster {
+  let out = cell;
+  for (let i = 0; i < rim.width; i++) out = grow(out, rim);
+  return out;
+}
+
+/** One px more of rim. */
+function grow(cell: Raster, rim: Rim): Raster {
   const { width: w, height: h, data } = cell;
   const out = new Raster(w, h, new Uint8ClampedArray(data));
   const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] >= 128;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (solid(x, y) || !(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) continue;
-      out.data.set([EDGE[0], EDGE[1], EDGE[2], 190], (y * w + x) * 4);
+      out.data.set([rim.color[0], rim.color[1], rim.color[2], rim.alpha], (y * w + x) * 4);
     }
   }
   return out;
@@ -60,7 +78,7 @@ function calm(cell: Raster): Raster {
   return cell;
 }
 
-export function renderCell(faces: Poly[], heading: number, size: Cell, bare = false): Raster {
+export function renderCell(faces: Poly[], heading: number, size: Cell, bare = false, rim?: Rim): Raster {
   const turned = faces.map((f) => ({ ...f, pts: f.pts.map((p) => yaw(p, heading)) }));
   const drawn = renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
     w: size.w,
@@ -68,7 +86,9 @@ export function renderCell(faces: Poly[], heading: number, size: Cell, bare = fa
     dx: size.w / 2 - 96,
     dy: centreOf(size) - 184,
   });
-  return calm(bare ? drawn : outline(drawn));
+  // the rim after the calming: its colour stays the one asked
+  if (bare) return calm(drawn);
+  return rim ? outline(calm(drawn), rim) : calm(outline(drawn));
 }
 
 /** What `over` changes in `base`. */
@@ -89,7 +109,7 @@ export function lifeSheet(anims: Anim[], size: Cell, turn: (label: string) => nu
       const faces = a.draw(f);
       const under = a.under?.();
       for (let r = 0; r < 8; r++) {
-        const heading = headingOf(r) + turn(a.label), drawn = renderCell(faces, heading, size, a.bare);
+        const heading = headingOf(r) + turn(a.label), drawn = renderCell(faces, heading, size, a.bare, a.rim);
         sheet.put(under ? onlyNew(renderCell(under, heading, size), drawn) : drawn, f * size.w, (i * 8 + r) * size.h);
       }
     }

@@ -10,16 +10,28 @@ import { P } from "../../engine/asset/isoLife/scale.ts";
 import { PERSON_CELL, type Trade, TRADES } from "../../engine/asset/isoLife/people.ts";
 import type { Anim, Cell } from "../../engine/asset/isoLife/sheet.ts";
 import { box, type Poly, PX_TILE } from "../../engine/asset/isoLife/solid.ts";
+import { PLAYER_EDGE, VILLAGER_RIM } from "../../engine/registry/castLabels.ts";
 import { buildCharacter } from "./buildCharacter.ts";
 import { ROLE_COLORS } from "./constants.ts";
-import { FR, loadRaw } from "./pose.ts";
+import { FR, loadRaw, resample } from "./pose.ts";
 import { buildPresets } from "./presets.ts";
 import { createSpecies, SPECIES } from "./species.ts";
 import type { Pose } from "./types.ts";
 
 export const CAST_CELL: Cell = PERSON_CELL;
-/** The player: the rigger's default astronaut. */
-export const PLAYER = "Human";
+/** The player: the rigger's human "Worker" (its sheet and labels keep the name `vox_astronaut`, the player's). */
+export const PLAYER = "Worker";
+/** Colours of the cast only (the rigger keeps its own): three grey animals told apart. */
+const coat = (skin: string, dark: string, light: string, body: string, more: Record<string, string>): Record<string, string> =>
+  ({ skin, hair: dark, grey: body, sleeve: body, belly: body, greyL: light, pad: light, ...more });
+const CAST_COLORS: Record<string, Record<string, string>> = {
+  // brown grey, a clear mask and rings
+  Raccoon: coat("#a89480", "#3a2c24", "#cdbca6", "#86725f", { orange: "#97836e", dark: "#3a2c24", glove: "#3a2c24", padD: "#3a2c24", tail: "#a89480", tailB: "#3a2c24", muzzle: "#f2ead8" }),
+  // black and white
+  Badger: coat("#2c2c32", "#1e1e22", "#a9adb6", "#3a3a40", { muzzle: "#ffffff", orange: "#44444a", earIn: "#ffffff" }),
+  // blue grey, lighter
+  Wolf: coat("#9db4d0", "#647c9e", "#dbe6f4", "#7690b2", { orange: "#86a0c2", dark: "#46597a", glove: "#46597a", padD: "#46597a", tail: "#9db4d0", muzzle: "#eef3fa" }),
+};
 /** One animal a trade: the trade is read from the animal. */
 export const TRADE_ANIMAL: Record<Trade, string> = {
   builder: "Bear", miner: "Badger", carrier: "Deer", farmer: "Rabbit", cook: "Raccoon", smith: "Wolf", scholar: "Fox", fisher: "Otter", none: "Mouse",
@@ -37,6 +49,10 @@ export interface Gesture {
   held?: boolean;
   /** The preset keeps its bounce; else the feet are set on the ground in each frame. */
   bounce?: boolean;
+  /** The preset's keys taken as a loop and sampled this many times (pose.ts). */
+  smooth?: number;
+  /** The legs opened this much more: a longer stride. */
+  open?: number;
 }
 
 /** The rigger has no sitting preset. */
@@ -45,7 +61,7 @@ const SIT = "dy:0 hpL:-92,0,-10 knL:40 hpR:-92,0,10 knR:40 shL:-38,0,-6 elL:-30 
 // gesture -> preset, all of it here
 export const PLAYER_GESTURES: Record<string, Gesture> = {
   stand: { preset: "Idle", frames: 1 },
-  walk: { preset: "Run", bounce: true },
+  walk: { preset: "Run", bounce: true, frames: 6, smooth: 6, open: 1.25 },
   gather: { preset: "Pickup" },
   chop: { preset: "Attack horizontal", tool: "axe" },
   mine: { preset: "Mine", tool: "pick" },
@@ -56,7 +72,7 @@ const WORK: Record<Trade, Gesture> = {
   miner: { preset: "Mine", tool: "pick" },
   carrier: { preset: "Lift", crate: true },
   farmer: { preset: "Dig", tool: "hoe" },
-  cook: { preset: "Sweep floor", tool: "ladle" },
+  cook: { preset: "Poke", tool: "ladle" },
   smith: { preset: "Attack vertical", tool: "hammer" },
   scholar: { preset: "Think", tool: "scroll" },
   fisher: { preset: "Fish", tool: "rod" },
@@ -64,8 +80,8 @@ const WORK: Record<Trade, Gesture> = {
 };
 export const tradeGestures = (trade: Trade): Record<string, Gesture> => ({
   stand: { preset: "Idle", frames: 1 },
-  walk: { preset: "Walk" },
-  carry: { preset: "Walk", crate: true, held: true },
+  walk: { preset: "Walk", frames: 6, smooth: 6, open: 1.2 },
+  carry: { preset: "Walk", frames: 6, smooth: 6, open: 1.2, crate: true, held: true },
   work: WORK[trade],
   sit: { preset: "Sit", frames: 1 },
 });
@@ -75,7 +91,7 @@ interface Figure {
   names: string[];
   world: THREE.Group;
   stick: THREE.Group;
-  presets: (name: string) => Pose[];
+  presets: (name: string, smooth?: number) => Pose[];
 }
 
 const hex = (c: string | number) => typeof c === "number" ? c : parseInt(c.slice(1), 16);
@@ -88,6 +104,7 @@ function figure(species: string): Figure {
   const palette: Record<string, string> = {
     ...Object.fromEntries(Object.entries(ROLE_COLORS).map(([role, c]) => [role, `#${c.toString(16).padStart(6, "0")}`])),
     ...SPECIES[species].palette,
+    ...CAST_COLORS[species],
   };
   const voxel = createSpecies(rig, () => palette);
   voxel.apply(species);
@@ -95,11 +112,26 @@ function figure(species: string): Figure {
     const c = palette[m.userData.role];
     if (c) (m.material as THREE.MeshLambertMaterial).color.set(c);
   }
+  // the animals' grey pack is a block on their back
+  rig.joints.pack.visible = false;
+  const head = rig.joints.head, hips = rig.joints.hips;
+  rig.parts.forEach((m, i) => {
+    // a hair bigger each, so that faces in the same plane do not fight
+    m.scale.multiplyScalar(1 + (m.userData.species ? 0.02 : 0) + i * 0.0002);
+    // the badger's white stripe, wider
+    if (species === "Badger" && m.parent === head && m.userData.role === "muzzle" && (m.geometry as THREE.BoxGeometry).parameters.width === 1.2) m.scale.x *= 1.8;
+    if (m.parent === hips && ["prop", "metal"].includes(m.userData.role)) m.userData.beltTool = true;
+  });
   const all = buildPresets(rig.joints, rig.jointNames);
   const made = new Map<string, Pose[]>();
-  const presets = (name: string) => {
-    let frames = made.get(name);
-    if (!frames) made.set(name, frames = voxel.decorate(name === "Sit" ? FR(rig.joints, rig.jointNames, SIT) : all[name]()));
+  const presets = (name: string, smooth?: number) => {
+    const key = `${name}${smooth ?? ""}`;
+    let frames = made.get(key);
+    if (!frames) {
+      const keys = name === "Sit" ? FR(rig.joints, rig.jointNames, SIT) : all[name]();
+      // the tail's sway is one turn of the frames shown
+      made.set(key, frames = voxel.decorate(smooth ? resample(keys, smooth) : keys));
+    }
     return frames;
   };
   figures.set(species, found = { joints: rig.joints, names: rig.jointNames, world: rig.world, stick: rig.stick, presets });
@@ -131,9 +163,8 @@ function faces(world: THREE.Group): Poly[] {
   const out: Poly[] = [], v = new THREE.Vector3();
   world.traverseVisible((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh || m.userData.j) return; // the joint marks are not drawn
+    if (!isBox(m)) return;
     const size = (m.geometry as THREE.BoxGeometry).parameters;
-    if (size?.depth === undefined) return;
     const color = (m.material as THREE.MeshLambertMaterial).color.getHex();
     // ears, antlers, tail and tools: not the body's height, nor what it stands on
     const extra = /^(ear|tail|stick)/.test(m.parent?.name ?? "") || m.userData.role === "bone";
@@ -144,12 +175,97 @@ function faces(world: THREE.Group): Poly[] {
   return out;
 }
 
+/** A box that is drawn (not a joint's mark). */
+const isBox = (o: THREE.Object3D): o is THREE.Mesh => !!(o as THREE.Mesh).isMesh && !o.userData.j && (o as THREE.Mesh).geometry.type === "BoxGeometry";
+
+/** The boxes seen that hang on these joints. */
+function on(f: Figure, ...names: string[]): THREE.Mesh[] {
+  return names.flatMap((n) => (n === "stick" ? f.stick : f.joints[n]).children.filter((c): c is THREE.Mesh => isBox(c) && c.visible));
+}
+
+/** How much of the boxes `a` is inside the boxes `b` (units cubed, by samples). The matrices must be up to date. */
+export function overlap(a: THREE.Mesh[], b: THREE.Mesh[]): number {
+  const v = new THREE.Vector3(), inverse = b.map((m) => new THREE.Matrix4().copy(m.matrixWorld).invert());
+  const half = b.map((m) => (m.geometry as THREE.BoxGeometry).parameters);
+  let sum = 0;
+  const N = 4;
+  for (const m of a) {
+    const s = (m.geometry as THREE.BoxGeometry).parameters, cell = s.width * s.height * s.depth / N ** 3;
+    for (let i = 0; i < N ** 3; i++) {
+      const at = (k: number, size: number) => ((k + 0.5) / N - 0.5) * size;
+      v.set(at(i % N, s.width), at(Math.floor(i / N) % N, s.height), at(Math.floor(i / N / N), s.depth)).applyMatrix4(m.matrixWorld);
+      const inside = b.some((_, j) => {
+        const p = v.clone().applyMatrix4(inverse[j]);
+        return Math.abs(p.x) < half[j].width / 2 - 0.1 && Math.abs(p.y) < half[j].height / 2 - 0.1 && Math.abs(p.z) < half[j].depth / 2 - 0.1;
+      });
+      if (inside) sum += cell;
+    }
+  }
+  return sum;
+}
+
+const BODY = ["hips", "waist", "chest", "head", "hpL", "hpR", "knL", "knR"];
+/** The forearm and the hand of a side. */
+const armOf = (f: Figure, L: string) => on(f, `el${L}`, `wr${L}`);
+
+/** An arm that goes through the body, the head or a leg is moved out, or forward, as little as will do. */
+function clearArms(f: Figure): void {
+  const body = on(f, ...BODY);
+  for (const [L, s] of [["L", -1], ["R", 1]] as const) {
+    const sh = f.joints[`sh${L}`], from = sh.quaternion.clone(), turned = new THREE.Quaternion(), e = new THREE.Euler();
+    let best = Infinity;
+    const chosen = from.clone();
+    for (const out of [0, 0.1, 0.2, 0.3, 0.42]) {
+      for (const forward of [0, -0.15, -0.3]) {
+        sh.quaternion.copy(from).premultiply(turned.setFromEuler(e.set(forward, 0, s * out)));
+        f.world.updateMatrixWorld(true);
+        const score = overlap(armOf(f, L), body) + out * 1.5 - forward * 1.5;
+        if (score < best) best = score, chosen.copy(sh.quaternion);
+      }
+    }
+    sh.quaternion.copy(chosen);
+  }
+  f.world.updateMatrixWorld(true);
+}
+
+const low = (meshes: THREE.Mesh[]) => {
+  const b = new THREE.Box3();
+  for (const m of meshes) b.expandByObject(m);
+  return b.min.y;
+};
+
+/** Turns `joint` (its x) as little as will do for `what` to stay above `floor`, and out of the body. */
+function lift(f: Figure, joint: THREE.Object3D, what: () => THREE.Mesh[], floor: number, body: THREE.Mesh[]): void {
+  const from = joint.rotation.x;
+  let best = Infinity, chosen = from;
+  for (let i = 0; i <= 24; i++) {
+    const turn = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13;
+    joint.rotation.x = from + turn;
+    f.world.updateMatrixWorld(true);
+    const under = Math.max(0, floor - low(what()));
+    const score = under * 40 + (body.length ? overlap(what(), body) : 0) + Math.abs(turn) * 0.6;
+    if (score < best) best = score, chosen = joint.rotation.x;
+  }
+  joint.rotation.x = chosen;
+  f.world.updateMatrixWorld(true);
+}
+
+/** Deep bends hide the face and the tool: the trunk and the head go only so far forward. */
+function upright(f: Figure): void {
+  for (const [n, most] of [["waist", 0.16], ["chest", 0.22], ["head", 0.05]] as const) {
+    const r = f.joints[n].rotation;
+    if (r.x > most) r.x = most + (r.x - most) * 0.15;
+  }
+}
+
 const hand = (f: Figure, side: "L" | "R") => new THREE.Vector3(0, -0.85, 0).applyMatrix4(f.joints[`wr${side}`].matrixWorld);
 
 /** What is in the arms or the other hand, placed from where the hands are. */
 function props(f: Figure, g: Gesture): Poly[] {
   if (g.crate) {
     const c = hand(f, "L").add(hand(f, "R")).multiplyScalar(0.5);
+    // clear of the chest
+    c.z = Math.max(c.z, f.joints.chest.getWorldPosition(new THREE.Vector3()).z + 3.3);
     return [
       ...box([c.x, c.y + 0.6, c.z + 0.7], [5.2, 3.4, 3.6], 0xc88a45),
       ...box([c.x, c.y + 2.5, c.z + 0.7], [5.6, 0.6, 4], 0x8a5a2c),
@@ -172,17 +288,45 @@ function hold(f: Figure): void {
   }
 }
 
-/** One posed frame, in the figure's units. */
-function posed(species: string, g: Gesture, k: number): Poly[] {
+/** One posed frame, in the figure's units. `raw`: the preset as it is, nothing moved (to compare). */
+function posed(species: string, g: Gesture, k: number, raw = false): Poly[] {
   const f = figure(species);
-  loadRaw(f.joints, f.names, f.presets(g.preset)[k]);
-  if (g.held) hold(f);
+  loadRaw(f.joints, f.names, f.presets(g.preset, g.smooth)[k]);
+  if (g.open) for (const n of ["hpL", "hpR"]) f.joints[n].rotation.x *= g.open;
   f.stick.visible = !!g.tool && g.tool !== "scroll";
+  // the belt's hammer is put away when a tool is in hand
+  for (const m of f.joints.hips.children) if (m.userData.beltTool) m.visible = !g.tool;
   const head = g.tool ? toolHead(f.stick, g.tool) : [];
+  if (g.held) hold(f);
+  if (!raw) upright(f);
+  f.world.updateMatrixWorld(true);
+  if (!raw && !g.held && !g.crate) clearArms(f);
+  if (!raw) {
+    const floor = low(on(f, ...BODY, "anL", "anR", "toeL", "toeR"));
+    if (f.stick.visible) lift(f, f.stick, () => on(f, "stick"), floor, on(f, "head", "chest", "waist", "hips"));
+    const tail = on(f, "tail1", "tail2", "tail3");
+    if (tail.length && low(tail) < floor) lift(f, f.joints.tail1, () => on(f, "tail1", "tail2", "tail3"), floor, on(f, "hips", "waist", "chest", "hpL", "hpR"));
+  }
   const out = faces(f.world);
   out.push(...props(f, g));
   for (const m of head) f.stick.remove(m), m.geometry.dispose();
+  f.stick.rotation.set(0, 0, 0);
   return out;
+}
+
+/** The worst places where a figure goes through itself: what, in what, how much (units cubed). */
+export function clashes(species: string, g: Gesture, k: number, raw = false): [string, number][] {
+  posed(species, g, k, raw);
+  const f = figure(species), found: [string, number][] = [];
+  // the pose is still on the joints; the stick is shown again as it was posed
+  f.stick.visible = !!g.tool && g.tool !== "scroll";
+  f.world.updateMatrixWorld(true);
+  const pairs: [string, string[], string[]][] = [
+    ["armL-body", ["elL", "wrL"], BODY], ["armR-body", ["elR", "wrR"], BODY], ["muzzle-trunk", ["head"], ["chest", "waist"]],
+    ["tail-body", ["tail2", "tail3"], ["hips", "waist", "chest", "hpL", "hpR"]], ["tool-body", ["stick"], ["head", "chest", "waist", "hips"]],
+  ];
+  for (const [name, a, b] of pairs) found.push([name, overlap(on(f, ...a), on(f, ...b))]);
+  return found;
 }
 
 const extraOf = (q: Poly) => (q as Poly & { extra?: boolean }).extra;
@@ -209,11 +353,12 @@ export function castFaces(species: string, g: Gesture, k: number, body = false):
 }
 
 /** Tiles covered in one turn of a gait: twice the widest step between the ankles (the planted foot does not slide). */
-export function strideOf(species: string, preset: string): number {
+export function strideOf(species: string, g: Gesture): number {
   const f = figure(species), K = unitPx();
   let wide = 0;
-  for (const pose of f.presets(preset)) {
+  for (const pose of f.presets(g.preset, g.smooth)) {
     loadRaw(f.joints, f.names, pose);
+    if (g.open) for (const n of ["hpL", "hpR"]) f.joints[n].rotation.x *= g.open;
     f.world.updateMatrixWorld(true);
     const z = (n: string) => new THREE.Vector3().setFromMatrixPosition(f.joints[n].matrixWorld).z;
     wide = Math.max(wide, Math.abs(z("anL") - z("anR")));
@@ -222,7 +367,11 @@ export function strideOf(species: string, preset: string): number {
 }
 
 const anims = (who: string, species: string, gestures: Record<string, Gesture>): Anim[] =>
-  Object.entries(gestures).map(([name, g]) => ({ label: `vox_${who}_${name}`, frames: g.frames ?? 4, draw: (k) => castFaces(species, g, k) }));
+  Object.entries(gestures).map(([name, g]) => ({
+    label: `vox_${who}_${name}`, frames: g.frames ?? 4, draw: (k) => castFaces(species, g, k),
+    // the player's white rim is the page's: under it a faint dark hair
+    rim: who === "astronaut" ? PLAYER_EDGE : VILLAGER_RIM,
+  }));
 
 /** The sheets of the cast: group `life_vox_<who>`. */
 export const CAST = ["astronaut", ...TRADES] as const;

@@ -140,3 +140,30 @@ export function CY(
 ): Pose[] {
   return cycle(joints, names, Q(a), Q(b));
 }
+
+/**
+ * `n` poses at even phases of a looping cycle of key poses, on a Catmull-Rom curve through the keys (positions, and
+ * quaternions taken the short way). Phase k/n falls on key k * keys / n: a key that is met is exact.
+ */
+export function resample(keys: Pose[], n: number): Pose[] {
+  const len = keys.length;
+  const curve = (a: number, b: number, c: number, d: number, t: number) =>
+    b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  return Array.from({ length: n }, (_, k) => {
+    const at = k * len / n, i = Math.floor(at), t = at - i;
+    const four = [-1, 0, 1, 2].map((o) => keys[(i + o + len) % len]);
+    const out: Pose = {};
+    for (const joint of Object.keys(keys[0])) {
+      const p = four.map((f) => f[joint].p), q = four.map((f) => f[joint].q);
+      // the same side of the sphere as the key left
+      const near = q.map((x) => x.reduce((s, v, j) => s + v * q[1][j], 0) < 0 ? x.map((v) => -v) : x);
+      const turn = [0, 1, 2, 3].map((j) => curve(near[0][j], near[1][j], near[2][j], near[3][j], t));
+      const size = Math.hypot(...turn) || 1;
+      out[joint] = {
+        p: [0, 1, 2].map((j) => curve(p[0][j], p[1][j], p[2][j], p[3][j], t)) as Vec3,
+        q: turn.map((v) => v / size) as [number, number, number, number],
+      };
+    }
+    return out;
+  });
+}

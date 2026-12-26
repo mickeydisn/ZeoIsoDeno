@@ -34,8 +34,8 @@ const PLANT_REACH = 5;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
 const FADED = 0.4, FADE_SPEED = 5;
 
-/** Px of the line round a sprite at zoom 1, and where its shape is drawn. */
-const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+/** Px of the line round a sprite at zoom 1, and where its shape is drawn (the corners too, for a wider line). */
+const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const, ROUND = [...SIDES, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
 
 /** The things that stand still and must stay in sight. */
 function* clearOf(list: SceneList) {
@@ -222,8 +222,8 @@ export class SpritePass {
     const sx = screen.x(x, y), sy = screen.y(x, y, z);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {
-      const line = this.tints.of(cell, s.outline, 1), px = Math.max(1, OUTLINE * screen.zoom);
-      for (const [dx, dy] of SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
+      const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
+      for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
     }
     const far = s.behind ?? 0;
     if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y + far, alpha, true)) {

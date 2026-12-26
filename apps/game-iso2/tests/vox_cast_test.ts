@@ -1,10 +1,13 @@
 /** The voxel cast: every label the game asks has its picture, the figures stand P high on the ground, `?perso=ancien`. */
 import { assert, assertEquals } from "@std/assert";
-import { castFaces, castAnims, CAST, CAST_CELL, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures } from "../../../libs/3d/character/isoCast.ts";
+import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures } from "../../../libs/3d/character/isoCast.ts";
 import { astronautAnims, tradeAnims, TRADES } from "../../../libs/engine/asset/isoLife/people.ts";
 import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
-import { castLabel, isVoxel, VOXEL, WALK } from "../web/js/play/cast.ts";
+import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/cast.ts";
+import { resample } from "../../../libs/3d/character/pose.ts";
+import { PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
+import type { Pose } from "../../../libs/3d/character/types.ts";
 
 const conf = async (group: string): Promise<{ images: { label: string; row: number; frames: number }[] }> =>
   JSON.parse(await Deno.readTextFile(new URL(`../../../iso-config/asset-manager/${group}.json`, import.meta.url)));
@@ -18,7 +21,7 @@ Deno.test("every label the game asks of the old people is in a sheet of the voxe
   }
   const asked = [...astronautAnims(), ...TRADES.flatMap((t) => [true, false].flatMap((f) => tradeAnims(t, f)))];
   for (const { label } of asked) assert(found.has(castLabel(label, true)), label);
-  for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : 4, label);
+  for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : /_(walk|carry)$/.test(label) ? 6 : 4, label);
 });
 
 Deno.test("the astronaut and the animals stand P high, feet on the ground", () => {
@@ -48,11 +51,51 @@ Deno.test("no frame of the cast is cut by its cell, in any direction", () => {
 
 Deno.test("the walk's stride is the one of the figure", () => {
   assert(VOXEL);
-  for (const t of TRADES) assert(Math.abs(strideOf(TRADE_ANIMAL[t], "Walk") - WALK.stride) < 0.01, t);
+  for (const t of TRADES) assert(Math.abs(strideOf(TRADE_ANIMAL[t], tradeGestures(t).walk) - WALK.stride) < 0.01, t);
 });
 
 Deno.test("?perso=ancien gives the old people back", () => {
   assertEquals([isVoxel(""), isVoxel("?x=1"), isVoxel("?perso=ancien")], [true, true, false]);
   assertEquals(castLabel("man_cook_f_walk", false), "man_cook_f_walk");
   assertEquals([castLabel("man_cook_f_walk", true), castLabel("man_astronaut_chop", true), castLabel("beast_deer_walk", true)], ["vox_cook_walk", "vox_astronaut_chop", "beast_deer_walk"]);
+});
+
+const every = (): [string, string, Gesture][] => [
+  ...Object.entries(PLAYER_GESTURES).map(([n, g]): [string, string, Gesture] => [n, PLAYER, g]),
+  ...TRADES.flatMap((t) => Object.entries(tradeGestures(t)).map(([n, g]): [string, string, Gesture] => [`${t} ${n}`, TRADE_ANIMAL[t], g])),
+];
+
+Deno.test("nothing goes under the ground, nor much through the body", () => {
+  for (const [name, species, g] of every()) {
+    for (let k = 0; k < (g.frames ?? 4); k++) {
+      const low = Math.min(...castFaces(species, g, k).flatMap((q) => q.pts.map((p) => p[2])));
+      assert(low > -1, `${name} ${k}: ${low}`);
+      // the scholar's hand on his chin is meant
+      for (const [pair, units] of clashes(species, g, k)) assert(units < (name === "scholar work" ? 3 : 1), `${name} ${k} ${pair} ${units}`);
+    }
+  }
+});
+
+Deno.test("the six frames go through the keys: the two contacts are exact", () => {
+  const turn = (a: number) => ({ hip: { p: [0, a, 0], q: [Math.sin(a / 2), 0, 0, Math.cos(a / 2)] } }) as Pose;
+  const keys = [0.6, 0.1, -0.6, -0.1].map(turn), six = resample(keys, 6);
+  assertEquals(six.length, 6);
+  for (const [k, key] of [[0, 0], [3, 2]]) {
+    for (const [a, b] of [[six[k].hip.p, keys[key].hip.p], [six[k].hip.q, keys[key].hip.q]]) a.forEach((v, i) => assert(Math.abs(v - b[i]) < 1e-9, `${k}`));
+  }
+  // and the loop has no step: no frame jumps farther than a key does
+  six.forEach((f, i) => assert(Math.abs(f.hip.p[1] - six[(i + 1) % 6].hip.p[1]) < 0.7));
+});
+
+Deno.test("the rims: white and wide for the voxel player, cream and thinner for the villagers, the dark line for the old one", () => {
+  assertEquals(playerRim(true), { outline: "#ffffff", outlineWidth: 2 });
+  assertEquals(playerRim(false), { outline: "#22303a" });
+  assert(VILLAGER_RIM.width / 2 < 2);
+  assertEquals(castAnims("astronaut")[0].rim, PLAYER_EDGE);
+  assertEquals(castAnims("cook")[0].rim, VILLAGER_RIM);
+  assertEquals(astronautAnims()[0].rim, undefined);
+  const { data } = renderCell(castAnims("cook")[0].draw(0), headingOf(3), CAST_CELL, false, VILLAGER_RIM);
+  let cream = 0;
+  for (let i = 0; i < data.length; i += 4) if (VILLAGER_RIM.color.every((c, k) => data[i + k] === c)) cream++;
+  assert(cream > 200, `${cream}`);
 });
