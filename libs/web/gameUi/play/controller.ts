@@ -415,7 +415,7 @@ export class PlayController implements PlayContext, GameHost {
       screen.clock(k, rules);
     }
     scene.draw.frame(dt);
-    if (s && rules) screen.detail(dt, this.controls.details, s.state, rules, (p) => this.overBuilding(p));
+    if (s && rules) screen.detail(dt, this.controls.details, s.state, rules, (p) => this.overBuilding(p), scene.camera.pinned);
     scene.player.sail(s && playing ? s.state : null);
     if (s && rules && playing) this.play(dt, s, rules);
   }

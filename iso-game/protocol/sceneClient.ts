@@ -8,7 +8,7 @@ import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprit
 import { softLevel, terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
 import { turnedDir, turnPoint, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
-import { listenToScene, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
+import { listenToScene, type PictureAt, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
 import { liftAt, type Moving, placeAt } from "./sceneMotion.ts";
 
 export interface SceneClientOptions {
@@ -44,6 +44,9 @@ export class SceneClient {
   private turnWait: ReturnType<typeof setTimeout> | undefined;
   /** The view starts a turn, or is done with it: what the page lays over the world hides meanwhile. */
   onTurning: (on: boolean) => void = () => {};
+  /** The last picture on the screen: the worker draws a little after the camera moved, more so when it has much to draw. */
+  drawn: PictureAt | null = null;
+  onDrawn: () => void = () => {};
 
   constructor(o: SceneClientOptions) {
     this.levelAt = o.start?.cartoon ? (x, y) => terrace(o.levelAt(x, y)) : o.levelAt;
@@ -57,6 +60,7 @@ export class SceneClient {
       failed: (m) => (reject(new Error(m.message)), o.on?.failed?.(m)),
       // an older turn that ends while a newer one is asked for changes nothing
       turned: (m) => m.turn === this.turnSent && this.turned(),
+      drawn: (m) => (this.drawn = m, this.onDrawn()),
       outline: (m) => (this.outlines.set(`${m.label} ${m.dir}`, m.outline), o.on?.outline?.(m)),
       stats: (m) => o.on?.stats?.(m),
       effects: (m) => o.on?.effects?.(m),
@@ -117,6 +121,12 @@ export class SceneClient {
   private turned(): void {
     clearTimeout(this.turnWait);
     this.onTurning(false);
+  }
+
+  /** Where the camera has the land now (`drawn`: where the screen shows it). */
+  get place(): PictureAt {
+    const v = this.camera.view, at = toScreen(v, this.window, 0, 0, 0);
+    return { x: at.sx, y: at.sy, zoom: v.zoom, turn: v.turn ?? 0 };
   }
 
   /** Window px of a point of the land; `up`: px at zoom 1 above its ground. */

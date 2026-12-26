@@ -27,6 +27,10 @@ export class El {
     for (const c of list) if (typeof c !== "string") c.parent = this;
     this.children.push(...list);
   }
+  appendChild(c: El): El {
+    this.append(c);
+    return c;
+  }
   replaceChildren(...list: (El | string)[]) {
     this.children = [];
     this.append(...list);

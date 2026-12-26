@@ -13,7 +13,7 @@ import type { StageMode } from "../stage.ts";
 import type { Guide } from "../tutorial.ts";
 import type { TutorialView } from "../tutorialView.ts";
 import type { Said } from "./messages.ts";
-import type { GameScene } from "./scene.ts";
+import type { GameScene, Pinned } from "./scene.ts";
 
 /** The part of the hud the controller speaks to. */
 export type HudView = Pick<
@@ -76,8 +76,8 @@ export interface PlayScreen {
   setFree(free: boolean): void;
   /** The hour, on its little plate. */
   clock(clock: Clock, rules: Rules): void;
-  /** Every frame, shown or not: the pictures over the buildings while `on` (Alt held). `at`: a building in the window, or null. */
-  detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null): void;
+  /** Every frame, shown or not: the pictures over the buildings while `on` (Alt held). `at`: a building in the window, or null; `pinned`: they go with the picture of the land. */
+  detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null, pinned?: Pinned): void;
   /** The rings that say "settings pasted here". */
   blink(id: number): void;
   /** Every frame of a game played: bars, windows, cards. */

@@ -13,11 +13,14 @@ import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../icons.ts";
 import { detailMode } from "../settings.ts";
+import type { LandPlace, Pinned } from "./scene.ts";
 
 /** Where a building's picture goes on the screen, in pixels of the page; null behind the camera. `size`: side of the icon, for a page that fits it to the building. */
 export type ScreenOf = (p: Placed) => { x: number; y: number; size?: number } | null;
 
 const MAX = 80;
+/** The same where the boxes go with the land: all of them are kept, on the screen or not, so none moves another by coming in. */
+const MAX_PINNED = 400;
 /** The evolution of the buildings is worked out again after this many milliseconds. */
 const EVOLUTION_MS = 300;
 /** A bed (there is no such picture among the items). */
@@ -61,11 +64,22 @@ export class DetailView {
   private lists: HTMLElement[] = [];
   private rings: { id: number; el: HTMLElement; left: number }[] = [];
   on = false;
+  /** Where the land was when the boxes were laid (from its origin); they are shown where its picture is. */
+  private laid: LandPlace | null = null;
+  private pinned: Pinned | null = null;
   private evolution: { at: number; of: GameState; map: Map<number, Evolution> } | null = null;
 
   constructor() {
     this.root.className = "jeu-detail";
   }
+
+  /** Moves all that is laid as one piece onto the picture of the land. */
+  private stick = (): void => {
+    if (!this.laid || !this.pinned) return;
+    const at = this.pinned.picture();
+    this.root.style.transformOrigin = "0 0";
+    this.root.style.transform = `translate(${at.x}px, ${at.y}px) scale(${at.zoom / this.laid.zoom})`;
+  };
 
   blink(id: number): void {
     const el = h("div", { class: "jeu-pasted", style: { position: "absolute", width: "56px", height: "56px", margin: "-28px 0 0 -28px", border: "4px solid #ffd36b", "border-radius": "50%", "box-shadow": "0 0 14px #ffd36b" } });
@@ -78,10 +92,10 @@ export class DetailView {
   private showLists(s: GameState, rules: Rules, screen: ScreenOf): number {
     const seen: { el: HTMLElement; x: number; bottom: number }[] = [];
     for (const { p, cells, rows } of storeLists(rules, s.placed)) {
-      if (seen.length >= MAX) break;
+      if (seen.length >= this.max) break;
       // a building with parts: no picture is the whole of it, so the middle of its tiles
       const at = screen(cells === p.cells ? p : { ...p, id: -1, cells });
-      if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
+      if (!at || !this.seen(at)) continue;
       const el = this.lists[seen.length] ??= this.root.appendChild(h("div", { class: "jeu-reserve", style: { position: "absolute", display: "grid", "grid-auto-flow": "column", gap: "1px 7px", padding: "2px 4px", background: "rgba(20, 20, 20, 0.72)", "border-radius": "5px", color: "#fff", font: "bold 11px/14px sans-serif", "white-space": "nowrap", "font-variant-numeric": "tabular-nums" } }));
       el.style.display = "grid";
       fillList(el, rows);
@@ -91,16 +105,32 @@ export class DetailView {
     return seen.length;
   }
 
-  update(dt: number, s: GameState, rules: Rules, screen: ScreenOf): void {
+  private get max(): number {
+    return this.laid ? MAX_PINNED : MAX;
+  }
+  private seen(at: { x: number; y: number }): boolean {
+    return !!this.laid || at.x >= 0 && at.y >= 0 && at.x <= innerWidth && at.y <= innerHeight;
+  }
+
+  /** `pinned`: a flat view; the places are then counted from the land's origin, the same wherever the camera is. */
+  update(dt: number, s: GameState, rules: Rules, inWindow: ScreenOf, pinned?: Pinned): void {
+    if (pinned && this.pinned !== pinned) this.pinned = pinned, pinned.onPicture = this.stick;
+    const from = this.laid = pinned?.camera() ?? null;
+    // to an eighth of a px: the tiny errors of the sums would swap two boxes at the same height
+    const near = (v: number) => Math.round(v * 8 + 0.01) / 8;
+    const screen: ScreenOf = from ? (p) => {
+      const at = inWindow(p);
+      return at && { ...at, x: near(at.x - from.x), y: near(at.y - from.y) };
+    } : inWindow;
     let n = 0, b = 0, l = 0;
     if (this.on && detailMode.stays && detailMode.mode === "recipes") {
       const seen: { el: HTMLElement; x: number; bottom: number }[] = [];
       const now = performance.now();
       if (!this.evolution || this.evolution.of !== s || now - this.evolution.at >= EVOLUTION_MS) this.evolution = { at: now, of: s, map: evolutionOf(rules, s) };
       for (const box of recipeBoxes(rules, s, this.evolution.map)) {
-        if (b >= MAX) break;
+        if (b >= this.max) break;
         const at = screen(box.p);
-        if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
+        if (!at || !this.seen(at)) continue;
         const el = this.boxes[b++] ??= this.root.appendChild(h("div", { class: "jeu-recette", style: { position: "absolute", display: "grid", "grid-template-columns": "repeat(3, auto)", "align-items": "center", gap: "2px 5px", padding: "3px 5px", "font-variant-numeric": "tabular-nums", background: "#efe0bb", border: "1px solid #8a6a3a", "border-radius": "5px", color: "#3a2a14", "font-weight": "bold", "white-space": "nowrap", "line-height": "1" } }));
         el.style.display = "grid";
         fill(el, box, Math.max(14, Math.round((at.size ?? 34) * 0.6)));
@@ -116,8 +146,8 @@ export class DetailView {
         const need = !detailMode.stays && p.grow?.order ? growMissing(rules, p, p.input).slice(0, 2).map((x) => x.id) : [];
         // the other storages have their list; the sorting arm keeps its icon
         const items = need.length ? need : detailMode.stays ? (buildOf(rules, p.build)?.arm ? storeShown(rules, p) : []) : set ? [set] : [];
-        const at = items.length && n + items.length <= MAX ? screen(p) : null;
-        if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
+        const at = items.length && n + items.length <= this.max ? screen(p) : null;
+        if (!at || !this.seen(at)) continue;
         // two side by side are smaller, to stay inside the building
         const whole = at.size ?? 34, size = items.length > 1 ? Math.max(14, Math.round(whole * 0.7)) : whole;
         items.forEach((item, i) => {
@@ -140,6 +170,7 @@ export class DetailView {
       r.el.remove();
       return false;
     });
+    this.stick();
   }
 }
 

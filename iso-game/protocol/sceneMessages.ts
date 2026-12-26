@@ -95,6 +95,14 @@ export interface SceneStats {
   late?: number;
 }
 
+/** Where a picture of the land stands in the window: its origin (px), its zoom, its turn. */
+export interface PictureAt {
+  x: number;
+  y: number;
+  zoom: number;
+  turn: number;
+}
+
 /** Worker to page. */
 export interface SceneToPage {
   /** The land can be drawn. `world`: the saved world played. */
@@ -106,6 +114,8 @@ export interface SceneToPage {
   failed: { message: string };
   /** The move of a turn of the view is over (or there is none). */
   turned: { turn: number };
+  /** Where the picture just drawn has the land's origin (0, 0, level 0), in window px: said when the view moved. */
+  drawn: PictureAt;
   stats: SceneStats;
   /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */
   outline: { label: string; dir: SceneDir; outline: CellOutline };

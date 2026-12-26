@@ -200,6 +200,19 @@ export interface ScenePlayer {
 }
 
 /** The view: from the screen to the ground and back. */
+/** The land's origin in the window (px) and the zoom. */
+export interface LandPlace {
+  x: number;
+  y: number;
+  zoom: number;
+}
+/** Where the land is for the camera, and in the picture on the screen, which comes a little later. */
+export interface Pinned {
+  camera(): LandPlace;
+  picture(): LandPlace;
+  /** Told of each picture that shows the land elsewhere. */
+  onPicture: () => void;
+}
 export interface SceneCamera {
   /** Where the picture of the world is in the window. */
   box(): { left: number; top: number; width: number; height: number };
@@ -211,6 +224,8 @@ export interface SceneCamera {
   bodyOf?(p: Placed): (ScreenPoint & { size: number }) | null;
   /** Looks at a point, and stays there `seconds` or until the player walks. */
   lookAt(at: Point, seconds?: number): void;
+  /** For a flat view: what the page lays over the world goes with its picture. */
+  readonly pinned?: Pinned;
   /** Opens the leaves that hide the player, the building in hand and the wreck (null: none). */
   open(hand: Point | null, wreck: Point | null): void;
 }

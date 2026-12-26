@@ -68,6 +68,7 @@ class SceneWorker {
     sheets.learn(m.groups ? configs.filter((g) => m.groups!.includes(g.group)) : configs);
     this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false, (state) => send("effects", state));
     this.drawer.onTurned = (turn) => send("turned", { turn });
+    this.drawer.onDrawn = (at) => send("drawn", at);
     for (const e of this.early) this.play(e, this.drawer);
     this.early = [];
     send("ready", { world: world || "default" });

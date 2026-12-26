@@ -6,7 +6,7 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import { turnedName, turnPoint } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
-import type { SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
+import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
 import { GroundPictures } from "./groundPictures.ts";
@@ -59,6 +59,9 @@ export class SceneDrawer {
   private back: number | null = null;
   /** A turn is over, its picture is on the screen. */
   onTurned: (turn: number) => void = () => {};
+  /** A picture shows the land elsewhere than the one before. */
+  onDrawn: (at: PictureAt) => void = () => {};
+  private told = "";
   private ratio = 1;
   /** When the next picture is wanted (ms): 0 as soon as may be, Infinity never while nothing changes. */
   private at = 0;
@@ -230,6 +233,7 @@ export class SceneDrawer {
     lap("marks");
     this.pictures++;
     this.shown = true;
+    this.tellPlace(screen);
     if (this.turning.running && !this.bare) {
       this.turning.draw(page, now, ...screen.at(this.view.x, this.view.y, this.view.z));
       // the last one is drawn once more, with the player in it
@@ -242,6 +246,12 @@ export class SceneDrawer {
     this.followed = goes || moves;
     this.at = this.followed ? 0 : this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     return true;
+  }
+
+  private tellPlace(screen: SceneScreen): void {
+    if (this.bare) return;
+    const [x, y] = screen.at(0, 0, 0), at = { x: x / this.ratio, y: y / this.ratio, zoom: this.view.zoom, turn: this.turn }, key = `${at.x} ${at.y} ${at.zoom} ${at.turn}`;
+    if (key !== this.told) this.told = key, this.onDrawn(at);
   }
 
   /** The signs, bars and texts over everything; after a turn they come back softly. */

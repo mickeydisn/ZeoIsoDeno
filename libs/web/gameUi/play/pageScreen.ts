@@ -39,6 +39,7 @@ import { travelWindow } from "../travel/travelWindow.ts";
 import { TutorialView } from "../tutorialView.ts";
 import { type Box, clearSpot } from "./clearSpot.ts";
 import { DetailView } from "./detailView.ts";
+import type { Pinned } from "./scene.ts";
 import type { Said } from "./messages.ts";
 import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
 
@@ -167,10 +168,10 @@ export class PageScreen implements PlayScreen {
     this.hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
   }
 
-  detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null): void {
+  detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null, pinned?: Pinned): void {
     if (!this.details.root.isConnected) this.host.append(this.details.root);
     this.details.on = on;
-    this.details.update(dt, s, rules, at);
+    this.details.update(dt, s, rules, at, pinned);
     this.follow?.frame(dt, s, rules);
   }
 

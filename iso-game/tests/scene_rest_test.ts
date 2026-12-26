@@ -6,6 +6,8 @@ import { SceneDrawer } from "../render/scene/sceneDrawer.ts";
 import { SceneSheets } from "../render/scene/sheets.ts";
 import { allKnown } from "../render/scene/mood.ts";
 import { turnedName } from "@iso-engine/iso/turn.ts";
+import { toScreen } from "@iso-engine/iso/view.ts";
+import type { PictureAt } from "../protocol/sceneMessages.ts";
 import { SceneScreen } from "../render/scene/screen.ts";
 
 /** A canvas that draws nothing and counts its pictures. */
@@ -61,6 +63,22 @@ const man = (x: number, more: Partial<SceneSprite> = {}): SceneSprite => ({ kind
 Deno.test("nothing changed: no picture, for as long as it lasts", () =>
   scene((d, _at, _c, frames) => {
     assertEquals([d.next, frames(10_000)], [Infinity, 0]);
+  }));
+
+Deno.test("each picture that shows the land elsewhere says where, once drawn", () =>
+  scene((d, _at, _c, frames) => {
+    const told: PictureAt[] = [];
+    d.onDrawn = (at) => told.push(at);
+    d.size(1200, 700, 2);
+    for (const turn of [0, 1]) {
+      const view = { x: 5.3, y: -2.1, z: 1.5, zoom: 0.7, turn }, at = toScreen(view, { w: 1200, h: 700 }, 0, 0, 0);
+      told.length = 0;
+      d.look({ ...view, calm: true });
+      assertEquals(told.length, 0, "not before its picture");
+      frames(100);
+      assertEquals([told.length, told[0].zoom, told[0].turn], [1, 0.7, turn]);
+      assert(Math.abs(told[0].x - at.sx) <= 0.5 && Math.abs(told[0].y - at.sy) <= 0.5, `${told[0].x} ${told[0].y} for ${at.sx} ${at.sy}`);
+    }
   }));
 
 Deno.test("a walk on the screen is drawn until it ends; off the screen it asks for nothing", () =>

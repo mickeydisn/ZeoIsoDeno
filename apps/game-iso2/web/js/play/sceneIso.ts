@@ -22,7 +22,7 @@ import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
-import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import type { Aim, GameScene, LandPlace, Pinned, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
@@ -66,7 +66,7 @@ import { brushThings } from "./marks.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf">> & { player: string | undefined };
+export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;
@@ -195,6 +195,7 @@ export class SceneIso implements GameScene {
   private now: () => number;
 
   constructor(private parts: SceneIsoParts) {
+    parts.view.onDrawn = () => this.camera.pinned?.onPicture();
     this.now = parts.now ?? (() => performance.now());
     const { land } = parts;
     this.land = landShown(() => this.parts.land);
@@ -722,6 +723,23 @@ export class SceneIso implements GameScene {
 
   // ---------- the view ----------
 
+  private pinnedTo(): Pinned {
+    const inWindow = (p: LandPlace): LandPlace => {
+      const { left, top } = this.parts.box();
+      return { x: left + p.x, y: top + p.y, zoom: p.zoom };
+    };
+    const camera = () => this.parts.view.place ?? { x: 0, y: 0, zoom: 1, turn: 0 };
+    return {
+      camera: () => inWindow(camera()),
+      // while the view turns the two do not compare
+      picture: () => {
+        const { drawn } = this.parts.view, now = camera();
+        return inWindow(drawn?.turn === now.turn ? drawn : now);
+      },
+      onPicture: () => {},
+    };
+  }
+
   readonly camera: SceneCamera = {
     box: () => this.parts.box(),
     pick: (mouse, me, reach, walls) => this.pick(mouse, me, reach, walls),
@@ -736,6 +754,7 @@ export class SceneIso implements GameScene {
       const { w, h } = boxOf(p.cells), size = Math.round(Math.max(16, Math.min(34, (w + h) * 13 * this.parts.view.camera.view.zoom)));
       return { x: at.sx, y: at.sy, size, behind: false };
     },
+    pinned: this.pinnedTo(),
     lookAt: (at, seconds = 2) => {
       this.parts.view.camera.lookAt(at.x, at.y, this.parts.land.levelAt(Math.floor(at.x), Math.floor(at.y)));
       this.staying = seconds;
