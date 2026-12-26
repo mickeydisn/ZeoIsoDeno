@@ -1,7 +1,7 @@
-"""Cuts a sheet of icons on a magenta background and writes them into libs/web/itemIconsData.ts.
+"""Cuts a sheet of icons on a magenta background and writes them into libs/web/itemIconsData.json.
   python apps/game-iso2/tools/cut-icons.py <sheet.png> <repo folder> [columns rows id,id,...]
 Needs Pillow and numpy. The icons are painted by an image AI; this script only cuts and finishes them."""
-import sys,io,base64,re,os
+import sys,io,base64,json,os
 from PIL import Image,ImageFilter,ImageEnhance
 import numpy as np
 src,root=sys.argv[1:3]; C,R=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>5 else (5,4)
@@ -25,11 +25,11 @@ def finition(o):
     # le trait dessine du bord se fond dans une ombre
     a2=np.array(al.filter(ImageFilter.GaussianBlur(w/70))).astype(float)/255; c*=(0.55+0.45*np.clip((a2-0.5)*2.4,0,1))[...,None]
     r=Image.fromarray((np.clip(c,0,1)*255).astype('uint8')).filter(ImageFilter.UnsharpMask(w/90,110,2)); r.putalpha(al); return r
-W,H=im.size; f=root+'/libs/web/itemIconsData.ts'; old={}
-if os.path.exists(f): old=dict(re.findall(r'^  (\w+): "([^"]+)",$',open(f,encoding='utf8').read(),re.M))
+W,H=im.size; f=root+'/libs/web/itemIconsData.json'; old={}
+if os.path.exists(f): old=json.load(open(f,encoding='utf8'))  # les anciennes images restent
 for n,i in enumerate(ids):
     x,y=n%C,n//C; c=im.crop((round(W*x/C),round(H*y/R),round(W*(x+1)/C),round(H*(y+1)/R))); bb=c.split()[3].point(lambda v:255 if v>40 else 0).getbbox(); c=c.crop(bb)
     c=c.resize((c.width*2,c.height*2),Image.LANCZOS); c=finition(c); s=max(c.size)*1.01; o=Image.new('RGBA',(round(s),)*2); o.paste(c,(round((s-c.width)/2),round((s-c.height)/2))); o=o.resize((112,112),Image.LANCZOS)
     q=io.BytesIO(); o.save(q,'WEBP',quality=90); old[i]='data:image/webp;base64,'+base64.b64encode(q.getvalue()).decode()
-open(f,'w',encoding='utf8',newline='\n').write('/** The items\' pictures (painted by Gemini for this game, cut by apps/game-iso2/tools/cut-icons.py): do not edit by hand. */\nexport const ITEM_PICTURES: Record<string, string> = {\n'+''.join(f'  {k}: "{v}",\n' for k,v in old.items())+'};\n')
+open(f,'w',encoding='utf8',newline='\n').write('{\n'+',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k,v in old.items())+'\n}\n')
 print(len(old),'icones',os.path.getsize(f)//1024,'Ko')

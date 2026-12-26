@@ -1,9 +1,11 @@
 /// <reference lib="dom" />
 /**
- * The icons of the game's items, for the game and its editor: small realistic pictures (itemIconsData.ts).
+ * The icons of the game's items, for the game and its editor: small realistic pictures (itemIconsData.json).
  * One colour per resource, the same for its counter and for what a porter carries.
  */
-import { ITEM_PICTURES } from "./itemIconsData.ts";
+import pictures from "./itemIconsData.json" with { type: "json" };
+
+const ITEM_PICTURES: Record<string, string> = pictures;
 
 /** The colour of each item. An item not listed gets one made from its name (`colorOf`). */
 export const COLORS: Record<string, string> = {

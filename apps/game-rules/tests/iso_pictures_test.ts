@@ -6,10 +6,12 @@ import { PATH_KINDS } from "@iso-engine/game/roads.ts";
 import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/track.ts";
 import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/trees.ts";
 import { ICONS } from "@iso-engine/asset/isoLife/icons.ts";
-import { ISO_ITEM_PICTURES } from "../../../libs/web/itemIconsIsoData.ts";
+import isoPictures from "../../../libs/web/itemIconsIsoData.json" with { type: "json" };
 import { TRADES } from "@iso-engine/asset/isoLife/people.ts";
 import { FAUNA, FIELD_STAGES, orePicture } from "@iso-engine/asset/isoLife/nature.ts";
 import { BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
+
+const ISO_ITEM_PICTURES: Record<string, string> = isoPictures;
 
 const CONF = new URL("../../../iso-config/", import.meta.url);
 const json = async (path: string) => JSON.parse(await Deno.readTextFile(new URL(path, CONF)));

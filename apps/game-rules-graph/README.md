@@ -43,7 +43,7 @@ With nothing selected: counts of the shown ages and how to read the graph.
 | Harvest source, planet plants | Voxel Environment `#sheet/<sheet>/<label>`, Asset Manager; animals: their sheet |
 | Planet | Map Generator `#<map>` |
 
-The painted item icons of the cards (`libs/web/itemIconsData.ts`) have no editor, so they have no link.
+The painted item icons of the cards (`libs/web/itemIconsData.json`) have no editor, so they have no link.
 
 ## Biomes
 A card of a harvest source says where it is found: the biomes (colour, how often, highest first), "All biomes"

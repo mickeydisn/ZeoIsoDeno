@@ -114,12 +114,12 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
     }
     return bytes;
   },
-  // the same icons as data, in the shape of libs/web/itemIconsData.ts, for the pages
+  // the same icons as data, in the shape of libs/web/itemIconsData.json, for the pages
   iconData: async () => {
     const lines: string[] = [];
-    for (const id of Object.keys(ICONS)) lines.push(`  ${id}: "data:image/png;base64,${encodeBase64(await encodePng(iconCell(id, 64)))}",`);
-    const text = `/** The items' pictures of the iso game, baked by apps/game-iso2/tools/isoLife/bake.ts: do not edit by hand. */\nexport const ISO_ITEM_PICTURES: Record<string, string> = {\n${lines.join("\n")}\n};\n`;
-    await Deno.writeTextFile(new URL("libs/web/itemIconsIsoData.ts", root), text);
+    for (const id of Object.keys(ICONS)) lines.push(`  ${JSON.stringify(id)}: ${JSON.stringify(`data:image/png;base64,${encodeBase64(await encodePng(iconCell(id, 64)))}`)}`);
+    const text = `{\n${lines.join(",\n")}\n}\n`;
+    await Deno.writeTextFile(new URL("libs/web/itemIconsIsoData.json", root), text);
     return text.length;
   },
   ground: rows(GROUND_GROUP, GROUND_CELL, groundImages),
