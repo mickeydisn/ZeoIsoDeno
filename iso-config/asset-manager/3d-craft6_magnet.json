@@ -23,14 +23,9 @@
     {"row":12,"label":"3d-craft6_magnet_door_1_0"},
     {"row":13,"label":"3d-craft6_magnet_door_1_1"},
     {"row":14,"label":"3d-craft6_magnet_door_1_2"},
-    {"row":15,"label":"3d-craft6_magnet_door_2_0"},
-    {"row":16,"label":"3d-craft6_magnet_door_2_1"},
-    {"row":17,"label":"3d-craft6_magnet_door_2_2"},
-    {"row":18,"label":"3d-craft6_magnet_corner_0_0"},
-    {"row":19,"label":"3d-craft6_magnet_corner_0_1"},
-    {"row":20,"label":"3d-craft6_magnet_corner_1_0"},
-    {"row":21,"label":"3d-craft6_magnet_corner_1_1"},
-    {"row":22,"label":"3d-craft6_magnet_corner_2_0"},
-    {"row":23,"label":"3d-craft6_magnet_corner_2_1"}
+    {"row":15,"label":"3d-craft6_magnet_door_1_3"},
+    {"row":16,"label":"3d-craft6_magnet_door_2_0"},
+    {"row":17,"label":"3d-craft6_magnet_door_2_1"},
+    {"row":18,"label":"3d-craft6_magnet_door_2_2"}
   ]
 }

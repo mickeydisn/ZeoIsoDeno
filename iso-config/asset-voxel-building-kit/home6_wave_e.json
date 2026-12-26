@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing homes, age 6: wave6, tiles from 24",
+  "palette": {},
+  "params": {
+    "of": "home6",
+    "kind": "wave6",
+    "from": 24,
+    "count": 6
+  }
+}

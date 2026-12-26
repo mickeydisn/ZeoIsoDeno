@@ -19,6 +19,9 @@
     {"row":8,"label":"3d-craft6_signal_wall_2_2"},
     {"row":9,"label":"3d-craft6_signal_door_0_0"},
     {"row":10,"label":"3d-craft6_signal_door_0_1"},
-    {"row":11,"label":"3d-craft6_signal_door_0_2"}
+    {"row":11,"label":"3d-craft6_signal_door_0_2"},
+    {"row":12,"label":"3d-craft6_signal_door_0_3"},
+    {"row":13,"label":"3d-craft6_signal_door_0_4"},
+    {"row":14,"label":"3d-craft6_signal_door_0_5"}
   ]
 }

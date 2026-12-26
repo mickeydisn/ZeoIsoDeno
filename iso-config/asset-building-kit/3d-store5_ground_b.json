@@ -1,7 +1,7 @@
 {
   "version": 1,
   "role": "house",
-  "description": "Growing storage, ages 5 and 6: ground5, tiles from 12",
+  "description": "Growing storage, ages 5 and 6: ground5, tiles from 6",
   "pieces": {
     "wall": {
       "variants": [

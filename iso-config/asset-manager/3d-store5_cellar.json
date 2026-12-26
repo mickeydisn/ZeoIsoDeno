@@ -16,12 +16,6 @@
     {"row":5,"label":"3d-store5_cellar_door_1_0"},
     {"row":6,"label":"3d-store5_cellar_door_1_1"},
     {"row":7,"label":"3d-store5_cellar_door_2_0"},
-    {"row":8,"label":"3d-store5_cellar_door_2_1"},
-    {"row":9,"label":"3d-store5_cellar_corner_0_0"},
-    {"row":10,"label":"3d-store5_cellar_corner_0_1"},
-    {"row":11,"label":"3d-store5_cellar_corner_1_0"},
-    {"row":12,"label":"3d-store5_cellar_corner_1_1"},
-    {"row":13,"label":"3d-store5_cellar_corner_2_0"},
-    {"row":14,"label":"3d-store5_cellar_corner_2_1"}
+    {"row":8,"label":"3d-store5_cellar_door_2_1"}
   ]
 }

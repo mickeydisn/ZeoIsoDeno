@@ -2,7 +2,8 @@
  * Storage, age 5: each single building of the goods trades, its own object big and in front, rebuilt with a stone foot,
  * red brick piers, round zinc vaults, wood and cloth. Ochre enamel and green doors on every piece. Pure.
  */
-import { beam, box, crate, curve, cyl, disc, drawn, flywheel, type Model, moved, neck6, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
+import { shed } from "./store5Halls.ts";
+import { girder, beam, box, crate, curve, cyl, disc, drawn, flywheel, type Model, moved, neck6, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -39,7 +40,7 @@ const post = (x: number, y: number, h = 0.9): Primitive[] => [cyl("base5", 0.08,
 /** A house of brick under a round zinc vault along x: stone foot, piers, arched windows, green doors, glazed ends. */
 function house(x: number, y: number, w: number, d: number, wall: number, rise: number, doors: number[] = [0], glass = true): Primitive[] {
   const r: [number, number, number, number] = [-w / 2, w / 2, -d / 2, d / 2], out: Primitive[] = [slab("base5", round(r, 0, 0.04), 0, 0.1), slab("cemB", round(r, 0, 0.02), 0.1, 0.2), slab("red5", round(r, 0), 0.2, wall - 0.08), slab("cem", round(r, 0, 0.035), wall - 0.08, wall)];
-  out.push(...vault({ half: d / 2, z: wall, rise, b0: -w / 2 - 0.05, b1: w / 2 + 0.05, axis: "x", role: "zinc5C", rib: "och6", stripe: "cem", glass }));
+  out.push(...shed([-w / 2 - 0.05, w / 2 + 0.05, -d / 2, d / 2], wall, rise, "x", "zinc5C", "red5"));
   for (let s = 0; s < 4; s++) {
     const end = s % 2 === 1, long = (s % 2 ? d : w) / 2, off = (s % 2 ? w : d) / 2, at: Primitive[] = [-long + 0.05, long - 0.05].map((u) => box("red5B", 0.11, 0.07, wall - 0.28, u, -off, 0.2));
     const n = Math.max(1, Math.floor((2 * long) / 0.52)), step = (2 * long - 0.1) / n;
@@ -50,9 +51,9 @@ function house(x: number, y: number, w: number, d: number, wall: number, rise: n
     }
     // the glazed tympanum of the vault, its rays of ochre
     if (end) {
-      const f = -off - 0.06;
-      at.push(drawn("cem", curve(long - 0.08, wall, rise - 0.08, 12), "y", f - 0.01, f + 0.02), drawn("pane5", curve(long - 0.15, wall + 0.03, rise - 0.17, 12), "y", f - 0.025, f));
-      for (const [u, v] of curve(long - 0.15, wall + 0.03, rise - 0.17, 6).slice(1, -1)) at.push(beam("och6", [0, f - 0.035, wall + 0.03], [u, f - 0.035, v], 0.028));
+      // the gable end: a triangle of glass under its brick, a stone course
+      const f = -off - 0.06, g = 0.5 * long;
+      at.push(drawn("cem", [[-g - 0.05, wall], [g + 0.05, wall], [0, wall + rise - 0.1]], "y", f - 0.01, f + 0.02), drawn("pane5", [[-g, wall + 0.03], [g, wall + 0.03], [0, wall + rise - 0.16]], "y", f - 0.025, f));
       at.push(box("cem", 2 * long - 0.1, 0.07, 0.05, 0, f, wall - 0.01));
     }
     out.push(...turned(at, s * Q));
@@ -157,7 +158,8 @@ function iron(rng: Rng): Primitive[] {
   for (const u of [-0.43, 0.43]) back.push(...win(u, -1.17, 0.36, 0.34, 0.6, u < 0 ? "lit4" : "pane5"));
   out.push(...turned(back, 2 * Q));
   // the canopy of zinc on slim posts, over the back half
-  out.push(...vault({ half: 0.55, z: 1.62, rise: 0.46, b0: -1.86, b1: 1.86, axis: "x", c: 0.75, role: "zinc5C", rib: "och6", stripe: "cem", ribs: 5 }));
+  // a straight shed of iron and zinc on girders
+  out.push(...shed([-1.86, 1.86, 0.2, 1.3], 1.62, 0.4, "x", "zinc5C", "steel5", false, false), ...girder("steel5", [-1.9, 0.2, 1.6], [1.9, 0.2, 1.6], 0.14, 0.05), ...girder("steel5", [-1.9, 1.26, 1.6], [1.9, 1.26, 1.6], 0.14, 0.05));
   for (const x of [-1.82, -0.6, 0.6, 1.82]) for (const y of [0.24, 1.2]) out.push(box("base5", 0.14, 0.14, 0.1, x, y, 0), beam("steel5", [x, y, 0], [x, y, 1.66], 0.06), ball("och6", x, y - 0.04, 1.58, 0.045));
   // the rack: three layers of stock, each its kind, ends toward the front-left
   for (const x of [-1.55, -0.55, 0.3]) out.push(box("och6", 0.07, 0.09, 1.4, x, 0.9, 0), ...[0.14, 0.62, 1.1].map((z) => box("och6B", 0.07, 0.95, 0.06, x, 0.48, z)));

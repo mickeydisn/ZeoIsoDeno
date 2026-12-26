@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 6: gate6, tiles from 24",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_gate_e_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_gate_e_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_gate_e_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_gate_e_wall_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_gate_e_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_gate_e_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_gate_e_wall_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_gate_e_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_gate_e_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_gate_e_wall_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_gate_e_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_gate_e_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_gate_e_door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_gate_e_door_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-craft6_gate_e_door_0_4", "keyR": 0, "h": 4 },
+            { "key": "3d-craft6_gate_e_door_0_5", "keyR": 0, "h": 5 },
+            { "key": "3d-craft6_gate_e_door_0_6", "keyR": 0, "h": 6 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_gate_e_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_gate_e_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_gate_e_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_gate_e_door_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-craft6_gate_e_door_1_4", "keyR": 0, "h": 4 },
+            { "key": "3d-craft6_gate_e_door_1_5", "keyR": 0, "h": 5 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_gate_e_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_gate_e_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_gate_e_door_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft6_gate_e" }
+}

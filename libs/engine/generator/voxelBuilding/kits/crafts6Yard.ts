@@ -100,6 +100,8 @@ function canteen(rng: Rng): Primitive[] {
 }
 
 // ---------- the signal cabin ----------
+/** A slim control tower: an ivory shaft with rings of enamel, a glass room near its top, a lamp on the cap; `h` high. */
+const controlTower = (x: number, y: number, h: number): Primitive[] => [cyl("slab6D", 0.26, 0.08, x, y, 0, 12), cyl("shell6", 0.18, h - 0.7, x, y, 0.08, 12), ...[1.2, 2.4, 3.6].map((z) => cyl("tea6", 0.2, 0.08, x, y, z, 12)), cyl("shell6C", 0.25, 0.1, x, y, h - 0.9, 12), cyl("glass6", 0.24, 0.5, x, y, h - 0.8, 12), cyl("glow6", 0.25, 0.04, x, y, h - 0.8, 12), cyl("shell6C", 0.22, 0.1, x, y, h - 0.3, 12), rod([x, y, h - 0.2], [x, y, h + 0.15], 0.02, 0.015, "cop6", 5), rock("amb6", x, y, h + 0.17, 0.07, 0.07, 0.07, () => 0.5, 0, 1)];
 function signalCabin(rng: Rng): Primitive[] {
   const out: Primitive[] = [slab("slab6D", round([-0.97, 0.97, -0.97, 0.97], 0.4), 0, 0.012), slab("slab6", round([-0.9, 0.9, -0.9, 0.9], 0.36), 0, 0.022)];
   // the rails at the front
@@ -115,6 +117,8 @@ function signalCabin(rng: Rng): Primitive[] {
   out.push(box("nav6", 0.5, 0.16, 0.07, -0.18, -0.38, 0.02));
   for (let i = 0; i < 4; i++) { const lx = -0.36 + i * 0.12, t = i % 2 ? 0.07 : -0.07; out.push(rod([lx, -0.38, 0.08], [lx, -0.38 + t, 0.4], 0.016, 0.014, "chr6", 5), rock(["red6", "amb6", "glow6", "och6"][i], lx, -0.38 + t, 0.41, 0.035, 0.035, 0.035, rng, 0, 0)); }
   out.push(...lamp(-0.72, 0.62, 1.0, 0.2));
+  // a control tower of 5.5 behind the cabin, at the back right
+  out.push(...controlTower(0.78, 0.8, 5.5));
   // the ladder
   for (const d of [-0.09, 0.09]) out.push(rod([x - 0.66, y + d, 0], [x - 0.6, y + d, 1.42], 0.018, 0.018, "chr6", 5));
   for (let z = 0.14; z < 1.3; z += 0.16) out.push(box("chr6B", 0.03, 0.18, 0.025, x - 0.66 + z * 0.042, y, z));

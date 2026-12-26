@@ -4,24 +4,29 @@
  * court and the yard in crafts6Yard.ts. Pure.
  */
 import { CRAFTS6_APART } from "./crafts6Apart.ts";
+import { CRAFTS6_HALLS, hall6 } from "./crafts6Halls.ts";
 import { CRAFTS6_JOIN } from "./crafts6Join.ts";
+import { CRAFTS6_TOWERS } from "./crafts6Towers.ts";
 import { CRAFTS6_YARD } from "./crafts6Yard.ts";
-import { archway, box, cable, fan, type HallLook, insulator, joined, layer, type Model, moved, type Primitive, Q, ribbon, shellHall, smoothGround, turned, vault } from "./electricTools.ts";
+import { archway, box, crate, type Model, type Primitive, Q, rod, ribbon, sheet, smoothGround, turned } from "./electricTools.ts";
 
-const LOOK: HallLook = {
-  wall: 0.74, rise: 1.2, role: "shell6", rib: "cop6", stripe: "tea6", foot: "cop6B", door: "cop6",
-  body: (part) => [...layer(part, "shell6", 0.1, 0.26, 0, 0), ...layer(part, "glass6B", 0.26, 0.62, -0.05, 0), ...layer(part, "shell6C", 0.62, 0.74, 0.02, 0)],
-  front: (x0, x1, d, end) => [...ribbon(x0 + 0.06, x1 - 0.06, -1.16, 0.26, 0.36, 0.3, 0.4, d + 1), ...(end ? [-0.62, 0.62].flatMap((x) => moved(insulator(0, 0, 0, 0.8, "amb6"), x, -1.34)) : [-0.6, 0.6].map((x) => box("cop6", 0.1, 0.1, 0.74, x, -1.2, 0)))],
-  ridge: (at) => [...[-0.6, 0.6].flatMap((b) => { const [x, y, z] = at(b, 1.95); return insulator(x, y, z, 0.9, "amb6"); }), ...cable(at(-9, 2.29), at(9, 2.29), 0.06)],
-};
-const hall6 = joined((part) => shellHall(part, LOOK));
-/** The passage: the shell goes over an arch, on feet of glass. */
+/** The passage: a low arch to walk under, and over it two tubes of copper ribs, glass on the far side, open to north and west
+ * so that the crates of colours inside can be seen. Cross braces on the portals, ribbon on every window. */
 function through(): Primitive[] {
   const z = 1.2, out = [...archway(z, "shell6", "cop6"), box("cop6B", 2.46, 0.9, 0.1, 0, -1.06, 0), box("cop6B", 2.46, 0.9, 0.1, 0, 1.06, 0)];
   for (const s of [1, 3]) for (const t of [-1, 1]) out.push(...turned([box("glass6B", 0.66, 0.04, 0.72, t * 1.06, -1.2, 0.24), ...ribbon(t * 1.06 - 0.32, t * 1.06 + 0.32, -1.22, 0.25, 0.7, 0.21, 0.5, s + t), box("tea6", 0.82, 0.05, 0.07, t * 1.08, -1.21, 1.02)], s * Q));
-  out.push(...vault({ half: 1.2, z, rise: 1.15, b0: -1.5, b1: 1.5, axis: "y", stripe: "tea6" }));
-  for (const d of [0, 2]) out.push(...turned([box("shell6B", 2.4, 0.03, 0.4, 0, -1.49, 0.76), ...fan(1.2, z, 1.15, -1.5)], d * Q));
-  for (const b of [-0.75, 0.75]) out.push(...insulator(0, b, z + 1.16, 0.9, "amb6"));
-  return [...out, ...cable([0, -1.5, 2.7], [0, 1.5, 2.7], 0.06)];
+  for (const x of [-1.1, 1.1]) for (const y of [-0.75, 0.75]) out.push(box("cop6", 0.12, 0.12, 2.6, x, y, z));
+  // the two tubes: a floor of slab with crates of colours on it, ribs of copper round the near side, glass on the far side
+  for (const zt of [2.3, 3.5]) {
+    out.push(box("slab6C", 2.9, 0.62, 0.04, 0, 0, zt - 0.32));
+    for (const [i, role] of ["crate5", "cor6", "tea6", "och6"].entries()) out.push(...crate(-1.05 + i * 0.7, 0, zt - 0.28, 0.3, 0.26, 0, role));
+    // ribs on the near half (y < 0), glass on the far half (y > 0), both round the tube at radius 0.3
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * Math.PI; if (Math.cos(a) < -0.2) out.push(rod([-1.5, 0.3 * Math.cos(a), zt + 0.3 * Math.sin(a)], [1.5, 0.3 * Math.cos(a), zt + 0.3 * Math.sin(a)], 0.02, 0.02, "chr6", 4)); }
+    for (let i = 0; i < 6; i++) { const a0 = -Math.PI / 2 + (i / 6) * Math.PI, a1 = a0 + Math.PI / 6; out.push(...[sheet("glass6", [[-1.5, 0.3 * Math.cos(a0), zt + 0.3 * Math.sin(a0)], [1.5, 0.3 * Math.cos(a0), zt + 0.3 * Math.sin(a0)], [1.5, 0.3 * Math.cos(a1), zt + 0.3 * Math.sin(a1)], [-1.5, 0.3 * Math.cos(a1), zt + 0.3 * Math.sin(a1)]], 0.02)].filter((q): q is Primitive => !!q)); }
+    out.push(...ribbon(-1.4, 1.4, 0.0, zt + 0.02, 0.2, 0.3, 0.3, zt));
+  }
+  // cross braces on the two portals
+  for (const x of [-1.1, 1.1]) out.push(rod([x, -0.75, 1.6], [x, 0.75, 2.4], 0.03, 0.03, "cop6", 4), rod([x, 0.75, 1.6], [x, -0.75, 2.4], 0.03, 0.03, "cop6", 4), rod([x, -0.75, 3.2], [x, 0.75, 3.8], 0.03, 0.03, "cop6", 4), rod([x, 0.75, 3.2], [x, -0.75, 3.8], 0.03, 0.03, "cop6", 4));
+  return out;
 }
-export const CRAFTS6: Record<string, Model> = { hall6, gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, ...CRAFTS6_JOIN, ...CRAFTS6_APART, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };
+export const CRAFTS6: Record<string, Model> = { hall6, gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, ...CRAFTS6_HALLS, ...CRAFTS6_JOIN, ...CRAFTS6_APART, ...CRAFTS6_TOWERS, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };

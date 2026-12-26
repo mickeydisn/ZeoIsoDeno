@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: depot, tiles from 24",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store5_depot_e_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "store5_depot_e" }
+}

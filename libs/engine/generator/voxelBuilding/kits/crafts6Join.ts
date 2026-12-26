@@ -22,6 +22,46 @@ const rails = (a: number, b: number, c: number, axis: "x" | "y", gauge = 0.5): P
   ];
 };
 
+/** A steel lattice tower on four legs, cross bars and a platform on each step, tapering up; `w` its half width at the foot. */
+const lattice = (x: number, y: number, h: number, w: number, role = "chr6", step = 0.7): Primitive[] => {
+  const out: Primitive[] = [], at = (z: number) => w * (1 - (0.4 * z) / h);
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([x + a * w, y + b * w, 0], [x + a * w * 0.6, y + b * w * 0.6, h], 0.04, 0.03, role, 6));
+  for (let z = step; z < h - 0.2; z += step) {
+    const k = at(z);
+    out.push(box("chr6B", 2 * k + 0.08, 2 * k + 0.08, 0.04, x, y, z), beam("chr6B", [x - k, y - k, z], [x + k, y - k, z], 0.025), beam("chr6B", [x + k, y - k, z], [x + k, y + k, z], 0.025), beam("chr6B", [x + k, y + k, z], [x - k, y + k, z], 0.025), beam("chr6B", [x - k, y + k, z], [x - k, y - k, z], 0.025));
+  }
+  return out;
+};
+/** A tower of copper coil on its foot, bands of enamel, a glow on its top. */
+const coilTower = (x: number, y: number, h: number): Primitive[] => {
+  const out: Primitive[] = [cyl("nav6", 0.36, 0.1, x, y, 0, 14), cyl("cop6", 0.27, h - 0.2, x, y, 0.1, 14)];
+  for (let i = 0; 0.5 + i * 0.4 < h - 0.3; i++) out.push(cyl(i % 2 ? "och6" : "cop6C", 0.31, 0.07, x, y, 0.5 + i * 0.4, 14));
+  return [...out, cyl("chr6", 0.3, 0.1, x, y, h - 0.1, 14), ball("glow6", x, y, h + 0.04, 0.08)];
+};
+/** A block of two storeys with round corners, ribbons of glass and a flat roof with copper ducts; x, y its middle. */
+const block2 = (x: number, y: number, w: number, d: number, r: string): Primitive[] => {
+  const R: [number, number, number, number] = [x - w / 2, x + w / 2, y - d / 2, y + d / 2];
+  const out: Primitive[] = [slab("slab6D", round([R[0] - 0.04, R[1] + 0.04, R[2] - 0.04, R[3] + 0.04], 0.3), 0, 0.08), slab(r, round(R, 0.3), 0.08, 0.7), slab("shell6C", round(R, 0.3), 0.7, 0.76), slab(r, round(R, 0.3), 0.76, 1.3), slab("shell6C", round(R, 0.3), 1.3, 1.36)];
+  for (const z of [0.2, 0.9]) out.push(box("glass6", w - 0.6, 0.03, 0.4, x, R[2] - 0.01, z), box("glass6", w - 0.6, 0.03, 0.4, x, R[3] + 0.01, z), box("glass6", 0.03, d - 0.6, 0.4, R[0] - 0.01, y, z), box("glass6", 0.03, d - 0.6, 0.4, R[1] + 0.01, y, z));
+  // the ducts on the roof, a pipe between two of them
+  out.push(cyl("cop6", 0.09, 0.6, x - w * 0.3, y, 1.36, 10), cyl("chr6", 0.11, 0.06, x - w * 0.3, y, 1.96, 10), cyl("cop6", 0.08, 0.45, x + w * 0.22, y + d * 0.15, 1.36, 10), rod([x - w * 0.3, y - d * 0.2, 1.5], [x + w * 0.22, y - d * 0.2, 1.5], 0.07, 0.07, "cop6", 8));
+  return out;
+};
+/** A half cylinder lying on its side along y: its round top, its flat foot on z, a pane of glass at its front end. */
+const halfCyl = (x: number, y0: number, y1: number, z: number, r: number, role: string): Primitive[] => {
+  const arc = (rr: number): [number, number][] => Array.from({ length: 13 }, (_, i): [number, number] => [x - Math.cos((i / 12) * Math.PI) * rr, z + Math.sin((i / 12) * Math.PI) * rr]);
+  return [drawn(role, arc(r), "y", y0, y1), drawn("glass6", arc(r - 0.12), "y", y0 - 0.03, y0 + 0.02), ...[0.3, 0.6, 0.9].map((t) => drawn("chr6", arc(r + 0.03), "y", y0 + (y1 - y0) * t, y0 + (y1 - y0) * t + 0.035))];
+};
+/** A block of one storey with round corners and a roof of glass sloping up towards +y; x, y its middle. */
+const slanted = (x: number, y: number, w: number, d: number, r: string): Primitive[] => {
+  const R: [number, number, number, number] = [x - w / 2, x + w / 2, y - d / 2, y + d / 2];
+  return [slab("slab6D", round([R[0] - 0.04, R[1] + 0.04, R[2] - 0.04, R[3] + 0.04], 0.3), 0, 0.08), slab(r, round(R, 0.3), 0.08, 1.0), drawn("glass6", [[R[2], 1.0], [R[3], 1.5], [R[3], 1.58], [R[2], 1.08]], "x", R[0], R[1]), beam("chr6", [R[0], R[2], 1.04], [R[0], R[3], 1.54], 0.03), beam("chr6", [R[1], R[2], 1.04], [R[1], R[3], 1.54], 0.03), box("glass6", w - 0.6, 0.03, 0.5, x, R[2] - 0.01, 0.3), cyl("cop6", 0.08, 0.4, x + w * 0.3, y, 1.0, 10)];
+};
+/** A tall cell of teal on a foot, rings of glow, a copper cap with a lamp on it. */
+const tallCell = (x: number, y: number, h: number): Primitive[] => [cyl("nav6", 0.22, 0.1, x, y, 0, 12), cyl("tea6", 0.19, h - 0.3, x, y, 0.1, 12), ...[0.9, 1.8, 2.7].map((z) => cyl("glow6", 0.2, 0.05, x, y, z, 12)), cyl("cop6", 0.17, 0.12, x, y, h - 0.2, 12), ball("amb6", x, y, h, 0.08)];
+/** A row of giant cans stacked up a tower of `n` cans, a lamp on top. */
+const canTower = (x: number, y: number, n: number): Primitive[] => [...Array.from({ length: n }, (_, i) => [cyl("chr6", 0.34, 0.52, x, y, i * 0.6, 14), cyl("cor6", 0.35, 0.06, x, y, i * 0.6 + 0.24, 14), cyl("chr6B", 0.36, 0.03, x, y, i * 0.6 + 0.52, 14)]).flat(), ball("amb6", x, y, n * 0.6 + 0.1, 0.08)];
+
 // ---------- loco6: a streamlined locomotive half out of a tall open shell ----------
 /** A hollow shell along y: the strips of its arch, one by one, so that one sees inside. */
 function hollow(c: number, half: number, z: number, rise: number, b0: number, b1: number, role: (i: number) => string, t = 0.09): Primitive[] {
@@ -71,7 +111,8 @@ function loco(rng: Rng): Primitive[] {
   out.push(...wheel(-2.2, -0.14, 0.27, 0.22, "x"), ...wheel(-2.06, -0.14, 0.27, 0.22, "x"), ...coil(-1.35, -0.1, 0, 0.2, 0.34, "cop6", 2), ...lamp(-2.2, -1.68, 1.1), ...planter(-1.2, -1.74, 0, 0.13, rng));
   // a round office by the shed, the drum of sand
   out.push(...roundHouse(-1.66, 1.16, 0.56, 2, "red6"), ...moved(roundHouse(0, 0, 0.36, 1, "azu6", true), 2.04, 0.5), ...coil(2.05, -0.5, 0, 0.22, 0.45, "cop6", 3), ...planter(2.05, -1.25, 0, 0.2, rng));
-  return [...out, ...neck6(0, Y1 - 0.05, 4)];
+  // the gantry tower at the back, 4.2 high, and its bridge to the top of the shed
+  return [...out, ...lattice(2.0, 1.3, 4.2, 0.3), ball("amb6", 2.0, 1.3, 4.3, 0.07), beam("chr6", [2.0, 1.3, 3.6], [0.3, 1.3, 2.2], 0.05), ...neck6(0, Y1 - 0.05, 4)];
 }
 
 // ---------- wagon6: a yellow arch gantry lifting a round-ended wagon over its bogies ----------
@@ -90,7 +131,7 @@ function wagon(rng: Rng): Primitive[] {
     if (i < 6 && (i + s) % 3) out.push(box("lit6", 0.22, 0.02, 0.2, x + 0.16, Y + s * 0.374, 1.19));
   }
   // the gantry: two yellow arches across the rails, a beam along their tops, hooks and cables
-  const top = 2.34;
+  const top = 3.2;
   for (const x of [-0.92, 0.92]) {
     const k = curve(0.78, 0.8, top - 0.8, 12, Y), n = curve(0.64, 0.8, top - 0.94, 12, Y);
     for (let i = 0; i < 12; i++) out.push(drawn(i % 2 ? "och6" : "och6B", [k[i], k[i + 1], n[i + 1], n[i]], "x", x - 0.08, x + 0.08));
@@ -105,7 +146,7 @@ function wagon(rng: Rng): Primitive[] {
   out.push(slab("tea6B", round([1.78, 2.3, -0.9, -0.2], 0.14), 0, 0.14), slab("tea6", round([1.82, 2.26, -0.86, -0.24], 0.16), 0.14, 0.72), slab("shell6C", round([1.82, 2.26, -0.86, -0.24], 0.16, 0.02), 0.72, 0.8), ...coil(2.04, -0.55, 0.8, 0.15, 0.3), box("lit6", 0.26, 0.03, 0.14, 2.04, -0.875, 0.42), ...[0, 1, 2].map((i) => ball(["amb6", "glow6", "red6"][i], 1.92 + i * 0.12, -0.88, 0.28, 0.035)), rod([2.04, -0.24, 0.5], [2.04, 0.15, 0.5], 0.07, 0.07, "cop6", 8), rod([2.04, 0.15, 0], [2.04, 0.15, 0.55], 0.07, 0.07, "cop6", 8));
   // spare wheels, a lamp
   out.push(...wheel(-1.56, -1.22, 0.2, 0.19, "y"), ...wheel(-1.5, -1.12, 0.2, 0.19, "y"), ...wheel(1.52, -1.24, 0.2, 0.19, "y"), ...lamp(2.15, -1.22, 1.05, -0.24), ...planter(-2.14, 0.9, 0, 0.2, rng), ...planter(2.1, 0.9, 0, 0.2, rng));
-  out.push(...shellHouse({ y: 0.62, w: 2.9, d: 0.94, wall: 0.6, rise: 0.66, role: "och6", stripe: "shell6C", doors: [3, 1] }));
+  out.push(...block2(0, 0.62, 2.9, 0.94, "och6"));
   return [...out, ...neck6(0, 1.05, 3)];
 }
 
@@ -131,7 +172,8 @@ function dynamo(rng: Rng): Primitive[] {
     out.push(...insulator(s * 1.66, -1.46, 0.02, 1.35, "amb6"), ...cable([s * 1.66, -1.46, 0.52], [s * 1.12, Y - 0.1, 1.4], 0.2, "cop6D", 0.022, 8), ...insulator(s * 1.66, -0.1, 0.02, 1.2), ...cable([s * 1.66, -0.1, 0.46], [s * 1.66, -1.46, 0.52], 0.18));
   }
   out.push(...coil(-1.62, 0.62, 0, 0.22, 0.7, "cop6", 4), ...coil(1.62, 0.62, 0, 0.22, 0.7, "cop6", 4), ...planter(0.3, -1.72, 0, 0.14, rng), ...planter(-0.3, -1.72, 0, 0.14, rng));
-  out.push(...shellHouse({ y: 1.02, w: 2.5, d: 1.1, wall: 0.66, rise: 0.82, role: "azu6", stripe: "shell6C", doors: [3, 1] }));
+  // a half cylinder on its side behind the drum, two coil towers of 4.5 at the back
+  out.push(...halfCyl(0, 0.45, 1.5, 0.2, 0.75, "azu6"), ...coilTower(-1.4, 1.55, 4.5), ...coilTower(1.4, 1.55, 4.5));
   return [...out, ...neck6(0.5, 1.55, 4)];
 }
 
@@ -145,7 +187,8 @@ function wire(rng: Rng): Primitive[] {
   for (const d of [-0.3, 0.3]) for (const s of [-1, 1]) out.push(beam("nav6", [X + s * 0.55, Y + d, 0.03], [X, Y + d, Z], 0.09));
   out.push(box("slab6D", 1.3, 0.8, 0.07, X, Y, 0));
   // a post of pulleys, the wires from the reel over them down to the spools
-  out.push(cyl("shell6B", 0.13, 0.12, 0.12, 0.02, 0, 10), rod([0.12, 0.02, 0.1], [0.12, 0.02, 1.86], 0.05, 0.035, "chr6", 8), beam("chr6", [0.12, 0.02, 1.8], [0.12, -0.9, 1.8], 0.04), ball("amb6", 0.12, 0.02, 1.92, 0.06));
+  // a lattice wire tower of 4.5 at the back of the reel
+  out.push(cyl("shell6B", 0.13, 0.12, 0.12, 0.02, 0, 10), ...lattice(0.12, 0.02, 4.5, 0.16, "chr6", 0.6), beam("chr6", [0.12, 0.02, 1.8], [0.12, -0.9, 1.8], 0.04), ball("amb6", 0.12, 0.02, 4.6, 0.07));
   const spools = [0.14, 0.58, 1.02, 1.46], pulleys = [-0.78, -0.52, -0.26];
   for (const p of pulleys) out.push(rod([0.08, p, 1.72], [0.16, p, 1.72], 0.11, 0.11, "azu6", 10), rod([0.06, p, 1.72], [0.18, p, 1.72], 0.04, 0.04, "chr6", 8));
   pulleys.forEach((p, i) => out.push(...path("cop6C", [[X + 0.1 * i, Y - 0.15 + 0.15 * i, Z + 0.53], [0.12, p, 1.84], [spools[i + 1], -1.02, 0.62]], 0.022)));
@@ -154,7 +197,7 @@ function wire(rng: Rng): Primitive[] {
   out.push(slab("slab6D", round([-0.14, 1.74, -1.24, -0.8], 0.16), 0, 0.09));
   for (const s of spools) out.push(cyl("shell6C", 0.2, 0.06, s, -1.02, 0.09, 14), cyl("cop6", 0.14, 0.36, s, -1.02, 0.15, 14), ...[0.23, 0.33, 0.43].map((z) => cyl("cop6C", 0.148, 0.035, s, -1.02, z, 14)), cyl("shell6C", 0.2, 0.06, s, -1.02, 0.51, 14), cyl("azu6", 0.06, 0.05, s, -1.02, 0.57, 8));
   out.push(...[-1.6, -1.2, -0.8].flatMap((s) => coil(s, -1.2, 0, 0.14, 0.2, "cop6", 2)), ...lamp(1.76, -0.42, 1.0, -0.24), ...planter(-1.7, 0.75, 0, 0.19, rng));
-  out.push(...shellHouse({ x: 0.55, y: 0.62, w: 2.3, d: 0.92, wall: 0.6, rise: 0.66, role: "cop6C", rib: "chr6", stripe: "shell6C", doors: [0] }));
+  out.push(...slanted(0.55, 0.62, 2.3, 0.92, "cop6C"));
   return [...out, ...neck6(0.5, 1.05, 3)];
 }
 
@@ -185,14 +228,15 @@ function tin(rng: Rng): Primitive[] {
   for (const x of [-0.64, -0.3, 0.04, 0.38, 0.72, 1.06, 1.4]) out.push(...can(x, -1.04, 0.35, 1.15));
   // the pyramid of cans, a crate of lids
   for (let l = 0; l < 4; l++) for (let i = 0; i < 4 - l; i++) for (let j = 0; j < (l < 2 ? 2 : 1); j++) out.push(...can(-1.66 + (i + l / 2) * 0.2, -1.16 + j * 0.2 + (l < 2 ? 0 : 0.1), l * 0.2, 1.05));
-  out.push(box("slab6D", 0.4, 0.4, 0.12, 1.68, -0.5, 0), ...[0, 1, 2, 3, 4].map((i) => cyl(i % 2 ? "chr6" : "chr6B", 0.16, 0.05, 1.68, -0.5, 0.12 + i * 0.055, 12)), ...lamp(1.74, -1.2, 1.0, -0.22), ...planter(1.66, 0.7, 0, 0.19, rng));
-  out.push(...shellHouse({ x: -0.25, y: 0.67, w: 2.5, d: 0.82, wall: 0.6, rise: 0.66, role: "cor6", stripe: "shell6C", doors: [1] }));
+  out.push(box("slab6D", 0.4, 0.4, 0.12, 1.68, -0.5, 0), ...[0, 1, 2, 3, 4].map((i) => cyl(i % 2 ? "chr6" : "chr6B", 0.16, 0.05, 1.68, -0.5, 0.12 + i * 0.055, 12)), ...lamp(1.74, -1.2, 1.0, -0.22), ...planter(1.8, 0.15, 0, 0.19, rng));
+  // a round tower of two floors at the back, and a tall stack of giant cans of 3.6
+  out.push(...roundHouse(-0.2, 0.42, 0.6, 2, "cor6"), ...canTower(1.35, 0.6, 6));
   return [...out, ...neck6(-0.5, 1.05, 3)];
 }
 
 // ---------- magnet6: a huge red horseshoe upright over its round pit ----------
 function magnet(rng: Rng): Primitive[] {
-  const Y = -0.46, Z = 0.98, A = 0.82, B = 0.42, TOP = 1.55, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.55)];
+  const Y = -0.46, Z = 0.98, A = 0.82, B = 0.42, TOP = 2.2, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.55)];
   out.push(slab("slab6D", disc(0.9, 0, Y), 0, 0.14), slab("glow6", disc(0.76, 0, Y), 0.14, 0.155), slab("nav6", disc(0.68, 0, Y), 0.155, 0.17));
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; out.push(box(i % 2 ? "cop6" : "cop6B", 0.14, 0.18, 0.1, Math.cos(a) * 0.83, Y + Math.sin(a) * 0.83, 0.14, a)); }
   // the horseshoe: a half ring and two arms
@@ -209,24 +253,25 @@ function magnet(rng: Rng): Primitive[] {
   // bits of metal drawn to it
   for (let i = 0; i < 22; i++) { const x = -1.3 + rng() * 2.6, y = -1.36 + rng() * 0.26, s = 0.035 + rng() * 0.05; out.push(rock(i % 3 ? "chr6B" : i % 2 ? "cop6" : "nav6B", x, y, s, s, s, s * 0.7, rng, 0.3, 0)); }
   out.push(...coil(-1.16, -0.45, 0, 0.2, 0.5), ...coil(1.16, -0.45, 0, 0.2, 0.5), ...cable([-1.16, -0.45, 0.5], [-0.7, Y, 0.55], 0.1, "cop6D", 0.022), ...cable([1.16, -0.45, 0.5], [0.7, Y, 0.55], 0.1, "cop6D", 0.022));
-  out.push(...shellHouse({ y: 0.66, w: 2.3, d: 0.8, wall: 0.56, rise: 0.54, role: "red6", stripe: "shell6C", doors: [3, 1] }));
+  // a two-storey block at the back, and a lattice pylon of 3.2 beside it
+  out.push(...block2(0, 0.66, 2.3, 0.8, "red6"), ...lattice(-1.35, 1.25, 3.2, 0.2, "cop6", 0.7));
   return [...out, ...neck6(0, 1.04, 3)];
 }
 
 // ---------- bulb6: a round house crowned with a great lit bulb, a tray of small ones ----------
 function bulb(rng: Rng): Primitive[] {
-  const C = 0.3, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.6), ...roundHouse(0, C, 0.82, 1, "och6", true)];
+  const C = 0.3, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.6), ...roundHouse(0, C, 0.82, 3, "och6", true)];
   out.push(...moved(turned(portal(0, -0.82, 0.4, 0.56, "cop6"), 3 * Q), 0, C));
-  // the screw of copper, the glass swelling above it
-  const z = 0.8;
-  for (let i = 0; i < 4; i++) out.push(...spun([[0.34, z + i * 0.1], [0.45, z + i * 0.1 + 0.05], [0.34, z + i * 0.1 + 0.1]], 16, () => i % 2 ? "cop6" : "cop6C", 0, C));
-  const k: [number, number][] = [[0.34, z + 0.4], [0.42, z + 0.56], [0.64, z + 0.82], [0.78, z + 1.1], [0.8, z + 1.34], [0.72, z + 1.62], [0.53, z + 1.85], [0.28, z + 1.98], [0, z + 2.03]];
+  // the screw of copper, the glass swelling above it; the bulb is 1.6 times the one of before, on a tower of three floors
+  const z = 2.1, K = 1.6;
+  for (let i = 0; i < 4; i++) out.push(...spun([[0.34 * K, z + i * 0.1 * K], [0.45 * K, z + (i * 0.1 + 0.05) * K], [0.34 * K, z + (i * 0.1 + 0.1) * K]], 16, () => i % 2 ? "cop6" : "cop6C", 0, C));
+  const k: [number, number][] = [[0.34, 0.4], [0.42, 0.56], [0.64, 0.82], [0.78, 1.1], [0.8, 1.34], [0.72, 1.62], [0.53, 1.85], [0.28, 1.98], [0, 2.03]].map(([r, u]): [number, number] => [r * K, z + u * K]);
   out.push(...spun(k, 18, (s) => s % 3 ? "lit6" : "shell6C", 0, C));
   // its filament glowing through, on the face that looks out
-  const p = (d: number, r: number, up: number): Vec3 => [Math.cos(-1.5 * Q + d) * r, C + Math.sin(-1.5 * Q + d) * r, z + up];
+  const p = (d: number, r: number, up: number): Vec3 => [Math.cos(-1.5 * Q + d) * r * K, C + Math.sin(-1.5 * Q + d) * r * K, z + up * K];
   for (const s of [-1, 1]) out.push(...path("nav6", [p(s * 0.09, 0.47, 0.57), p(s * 0.17, 0.79, 1.05), p(s * 0.34, 0.83, 1.45)], 0.03));
   out.push(...path("amb6", Array.from({ length: 9 }, (_, i) => p(-0.34 + i * 0.085, 0.84, i % 2 ? 1.6 : 1.42)), 0.055));
-  out.push(ball("glow6", 0, C, z + 2.08, 0.07));
+  out.push(ball("glow6", 0, C, z + 2.03 * K + 0.1, 0.1));
   // the tray of small bulbs
   out.push(slab("chr6", round([-0.95, 0.95, -1.36, -0.76], 0.18), 0.26, 0.3), slab("nav6B", round([-0.9, 0.9, -1.31, -0.81], 0.15), 0.3, 0.315));
   for (const x of [-0.75, 0.75]) for (const y of [-1.22, -0.9]) out.push(rod([x, y, 0], [x, y, 0.28], 0.03, 0.03, "chr6B", 6));
@@ -254,7 +299,9 @@ function battery(rng: Rng): Primitive[] {
     if (i) out.push(...cable([cells[i - 1][0], cells[i - 1][1], 0.92], [x, y, 0.92], -0.14, "cop6D", 0.024));
   });
   out.push(...cable([0.62, 0.0, 0.92], [X + 0.3, Y, 0.98], -0.12, "cop6D", 0.024), ...insulator(-1.22, -1.2, 0.02, 1.1, "amb6"), ...cable([-1.22, -1.2, 0.42], [X - 0.3, Y - 0.2, 0.98], 0.05));
-  out.push(...planter(-0.2, -1.28, 0, 0.13, rng), ...planter(-1.24, 0.66, 0, 0.14, rng));
+  // two tall cells at the back-left, 3.6 high
+  out.push(...tallCell(-1.25, 0.55, 3.6), ...tallCell(-1.25, 1.2, 3.6));
+  out.push(...planter(-0.2, -1.28, 0, 0.13, rng), ...planter(-1.4, -0.9, 0, 0.14, rng));
   out.push(...shellHouse({ x: 0.1, y: 0.68, w: 2.2, d: 0.78, wall: 0.56, rise: 0.54, role: "tea6", stripe: "shell6C", doors: [1] }));
   return [...out, ...neck6(0, 1.04, 3)];
 }

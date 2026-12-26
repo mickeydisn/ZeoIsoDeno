@@ -21,12 +21,6 @@
     {"row":10,"label":"3d-store5_relay_door_1_2"},
     {"row":11,"label":"3d-store5_relay_door_2_0"},
     {"row":12,"label":"3d-store5_relay_door_2_1"},
-    {"row":13,"label":"3d-store5_relay_door_2_2"},
-    {"row":14,"label":"3d-store5_relay_corner_0_0"},
-    {"row":15,"label":"3d-store5_relay_corner_0_1"},
-    {"row":16,"label":"3d-store5_relay_corner_1_0"},
-    {"row":17,"label":"3d-store5_relay_corner_1_1"},
-    {"row":18,"label":"3d-store5_relay_corner_2_0"},
-    {"row":19,"label":"3d-store5_relay_corner_2_1"}
+    {"row":13,"label":"3d-store5_relay_door_2_2"}
   ]
 }

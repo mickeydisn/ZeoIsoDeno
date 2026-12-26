@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: freight6, tiles from 18",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_freight_d_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_freight_d_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_freight_d_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_freight_d_wall_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-store5_freight_d_wall_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_freight_d_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_freight_d_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_freight_d_wall_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_freight_d_wall_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-store5_freight_d_wall_1_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "store5_freight_d" }
+}

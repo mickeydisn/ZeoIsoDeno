@@ -14,6 +14,9 @@
     {"row":3,"label":"3d-store5_robot_wall_1_1"},
     {"row":4,"label":"3d-store5_robot_wall_2_0"},
     {"row":5,"label":"3d-store5_robot_wall_2_1"},
-    {"row":6,"label":"3d-store5_robot_door_0_0"}
+    {"row":6,"label":"3d-store5_robot_door_0_0"},
+    {"row":7,"label":"3d-store5_robot_door_0_1"},
+    {"row":8,"label":"3d-store5_robot_door_0_2"},
+    {"row":9,"label":"3d-store5_robot_door_0_3"}
   ]
 }

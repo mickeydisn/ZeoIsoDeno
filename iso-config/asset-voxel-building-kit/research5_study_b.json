@@ -2,12 +2,12 @@
   "version": 1,
   "archetype": "quarters",
   "style": "lowpoly",
-  "description": "Growing research, ages 5 and 6: study5, tiles from 12",
+  "description": "Growing research, ages 5 and 6: study5, tiles from 6",
   "palette": {},
   "params": {
     "of": "research5",
     "kind": "study5",
-    "from": 12,
-    "count": 12
+    "from": 6,
+    "count": 6
   }
 }

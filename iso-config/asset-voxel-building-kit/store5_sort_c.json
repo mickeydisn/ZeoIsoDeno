@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing storage, ages 5 and 6: sort5, tiles from 12",
+  "palette": {},
+  "params": {
+    "of": "store5",
+    "kind": "sort5",
+    "from": 12,
+    "count": 6
+  }
+}

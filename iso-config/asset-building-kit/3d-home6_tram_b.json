@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 6: tram6, tiles from 6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_tram_b_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_tram_b_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_tram_b_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_tram_b_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_tram_b_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_tram_b_wall_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home6_tram_b_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-home6_tram_b_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_tram_b_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_tram_b_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_tram_b_door_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_tram_b_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_tram_b_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_tram_b_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home6_tram_b_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-home6_tram_b_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "home6_tram_b" }
+}

@@ -38,17 +38,17 @@ function body(x0: number, x1: number, y0: number, y1: number, h: number, r: numb
 // ---------- cold6: the cold store, its great snowflake, its thick round door ----------
 function cold(rng: Rng): Primitive[] {
   const Y0 = -0.6, Y1 = 1.55, CY = (Y0 + Y1) / 2, out: Primitive[] = [...apron([-1.96, 1.96, -1.96, 1.96], 0.7)];
-  out.push(...body(-1.68, 1.68, Y0, Y1, 1.2, 0.5, "ice6"));
+  out.push(...body(-1.68, 1.68, Y0, Y1, 3, 0.5, "ice6"));
   // the curved roof in its steps, an edge of light
   const R: [number, number, number, number] = [-1.68, 1.68, Y0, Y1];
-  out.push(slab("glow6", round(R, 0.5, 0.02), 1.2, 1.23), slab("shell6", round(R, 0.5, -0.04), 1.23, 1.34), slab("ice6B", round(R, 0.55, -0.12), 1.34, 1.42), slab("shell6B", round(R, 0.6, -0.24), 1.42, 1.48));
+  out.push(slab("glow6", round(R, 0.5, 0.02), 3, 3.03), slab("shell6", round(R, 0.5, -0.04), 3.03, 3.14), slab("ice6B", round(R, 0.55, -0.12), 3.14, 3.22), slab("shell6B", round(R, 0.6, -0.24), 3.22, 3.28));
   // the great snowflake of blue
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + Q, at = (r: number, b = 0, z = 1.56): Vec3 => [Math.cos(a) * r + Math.cos(a + b) * (b ? 0.26 : 0), CY + Math.sin(a) * r + Math.sin(a + b) * (b ? 0.26 : 0), z];
-    out.push(beam("azu6", [0, CY, 1.56], at(0.96), 0.15), ball("azu6B", at(0.98)[0], at(0.98)[1], 1.57, 0.09));
-    for (const s of [-1, 1]) out.push(beam("azu6", at(0.52), at(0.52, s * 0.9), 0.1), beam("azu6", at(0.77), [Math.cos(a) * 0.77 + Math.cos(a + s * 0.9) * 0.16, CY + Math.sin(a) * 0.77 + Math.sin(a + s * 0.9) * 0.16, 1.56], 0.08), beam("ice6", at(0.18, 0, 1.64), at(0.84, 0, 1.64), 0.022));
+    const a = (i / 6) * TAU + Q, at = (r: number, b = 0, z = 3.36): Vec3 => [Math.cos(a) * r + Math.cos(a + b) * (b ? 0.26 : 0), CY + Math.sin(a) * r + Math.sin(a + b) * (b ? 0.26 : 0), z];
+    out.push(beam("azu6", [0, CY, 3.36], at(0.96), 0.15), ball("azu6B", at(0.98)[0], at(0.98)[1], 3.37, 0.09));
+    for (const s of [-1, 1]) out.push(beam("azu6", at(0.52), at(0.52, s * 0.9), 0.1), beam("azu6", at(0.77), [Math.cos(a) * 0.77 + Math.cos(a + s * 0.9) * 0.16, CY + Math.sin(a) * 0.77 + Math.sin(a + s * 0.9) * 0.16, 3.36], 0.08), beam("ice6", at(0.18, 0, 3.44), at(0.84, 0, 3.44), 0.022));
   }
-  out.push(cyl("azu6B", 0.22, 0.18, 0, CY, 1.47, 6), cyl("glow6", 0.11, 0.05, 0, CY, 1.65, 6));
+  out.push(cyl("azu6B", 0.22, 0.18, 0, CY, 3.27, 6), cyl("glow6", 0.11, 0.05, 0, CY, 3.45, 6), ...tower(-1.0, 0.6, 5.5));
   // the round door, its ring, the cold light inside
   const Z = 0.66;
   out.push(plate("shell6C", [0, Y0 - 0.03, Z], 0.66, 0.12), plate("och6", [0, Y0 - 0.075, Z], 0.57, 0.06), plate("glow6", [0, Y0 - 0.1, Z], 0.5, 0.03), plate("pane6", [0, Y0 - 0.115, Z], 0.45, 0.02));
@@ -73,6 +73,17 @@ function cold(rng: Rng): Primitive[] {
   return [...out, ...neck6(0.5, 1.5, 4, "och6")];
 }
 
+/** A tower of ice of height h at x, y: cooling rings, a glow on top, an upright snowflake on its front. */
+function tower(x: number, y: number, h: number): Primitive[] {
+  const out: Primitive[] = [cyl("ice6", 0.55, h, x, y, 0, 16), cyl("ice6B", 0.5, 0.2, x, y, h - 0.2, 16)];
+  for (const z of [3.6, 4.2, 4.8]) out.push(cyl("chr6", 0.62, 0.08, x, y, z, 16), cyl("cop6", 0.6, 0.12, x, y, z + 0.1, 16));
+  out.push(cyl("glow6", 0.2, 0.06, x, y, h, 12), ball("shell6C", x, y, h + 0.1, 0.12));
+  // the snowflake upright on the front (toward -y)
+  const fz = 4.0, fy = y - 0.56;
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; out.push(beam("azu6", [x, fy, fz], [x + Math.cos(a) * 0.5, fy, fz + Math.sin(a) * 0.5], 0.07), beam("azu6", [x + Math.cos(a) * 0.22, fy, fz + Math.sin(a) * 0.22], [x + Math.cos(a + 0.9) * 0.3, fy, fz + Math.sin(a + 0.9) * 0.3], 0.025)); }
+  return out;
+}
+
 /** A crystal: a pointed stone. */
 const crystal = (x: number, y: number, z: number, r: number, h: number, role: string): Primitive[] => spun([[r * 0.8, z], [r, z + h * 0.7], [0, z + h]], 6, () => role, x, y);
 /** A cell of battery: its band, its cap of copper. */
@@ -86,6 +97,9 @@ function safe(rng: Rng): Primitive[] {
   out.push(...spun(k, 16, (i) => i % 2 ? "shell6" : "shell6B", 0, CY), cyl("gre6", 0.34, 0.14, 0, CY, 1.6, 14), cyl("chr6", 0.2, 0.1, 0, CY, 1.74, 12, 0.1), ball("glow6", 0, CY, 1.9, 0.07));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + TAU / 16; for (let j = 0; j < 4; j++) out.push(beam("och6", [Math.cos(a) * k[j][0], CY + Math.sin(a) * k[j][0], k[j][1] + 0.015], [Math.cos(a) * k[j + 1][0], CY + Math.sin(a) * k[j + 1][0], k[j + 1][1] + 0.015], 0.055)); }
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; if (Math.sin(a) > -0.6) out.push(box(i % 3 ? "glass6B" : "lit6", 0.06, 0.24, 0.3, Math.cos(a) * (R - 0.01), CY + Math.sin(a) * (R - 0.01), 0.36, a)); }
+  // a round tower of stacked safe rings over the dome
+  for (let z = 1.5, k = 0; z < 4.5; z += 0.26, k++) out.push(cyl(k % 2 ? "och6" : "chr6", 0.56, 0.12, 0, CY, z, 16), cyl("pane6", 0.5, 0.14, 0, CY, z + 0.12, 16), box(k % 2 ? "lit6" : "gre6", 0.05, 0.18, 0.09, Math.cos(k * 2.3) * 0.5, CY + Math.sin(k * 2.3) * 0.5, z + 0.14, k * 2.3), box("glow6", 0.06, 0.04, 0.05, 0.28, CY - 0.5, z + 0.1));
+  out.push(cyl("och6B", 0.5, 0.1, 0, CY, 4.5, 16), ball("glow6", 0, CY, 4.62, 0.09));
   // the front block, round-headed, and the mouth of the safe
   const F = -0.92, Z = 0.76;
   out.push(drawn("shell6C", curve(0.78, 0.9, 0.66, 12), "y", F, -0.5), box("shell6C", 1.56, 0.42, 0.9, 0, (F - 0.5) / 2, 0), drawn("och6", curve(0.8, 0.88, 0.7, 12), "y", F + 0.1, F + 0.24));
@@ -114,7 +128,7 @@ function safe(rng: Rng): Primitive[] {
 
 // ---------- silo6: three slim silos on legs under their glass conveyor, a cart under the spout ----------
 function silo(rng: Rng): Primitive[] {
-  const Y = 0.25, R = 0.45, out: Primitive[] = [...apron([-1.96, 1.96, -1.46, 1.46], 0.55)], S: [number, number, string][] = [[-1.3, 3.05, "och6"], [0, 3.7, "shell6"], [1.3, 3.35, "gre6"]];
+  const Y = 0.25, R = 0.45, out: Primitive[] = [...apron([-1.96, 1.96, -1.46, 1.46], 0.55)], S: [number, number, string][] = [[-1.3, 6.2, "och6"], [0, 8.5, "shell6"], [1.3, 7.0, "gre6"]];
   S.forEach(([x, top, role], i) => {
     // legs, the funnel, the tall body with its rings
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) out.push(beam("chr6B", [x + sx * 0.34, Y + sy * 0.34, 0], [x + sx * 0.27, Y + sy * 0.27, 0.95], 0.07));
@@ -147,6 +161,9 @@ function freight(rng: Rng): Primitive[] {
   // the flat wagon and its containers
   out.push(box("nav6", 1.9, 0.5, 0.11, -1.1, T, 0.28), box("och6", 1.94, 0.54, 0.05, -1.1, T, 0.39), ...[-1.82, -1.45, -0.75, -0.38].flatMap((x) => (wheels(x), [])), ...container(-1.56, T, 0.44, 0.82, "gre6", 0.46, 0.44), ...container(-0.66, T, 0.44, 0.82, "cor6", 0.46, 0.44));
   out.push(rod([-0.14, T, 0.34], [0.2, T, 0.34], 0.035, 0.035, "chr6", 8));
+  // the tall portal crane at the back, its container on the hook, the stack of boxes under it
+  out.push(...[-2.1, 2.1].flatMap((x) => [1.45, 2.05].map((y) => box("och6", 0.2, 0.2, 4.2, x, y, 0))), ...[-2.1, 2.1].flatMap((x) => [beam("och6", [x, 1.45, 0.8], [x, 2.05, 2.4], 0.05), beam("och6", [x, 2.05, 0.8], [x, 1.45, 2.4], 0.05), beam("och6", [x, 1.45, 2.4], [x, 2.05, 3.9], 0.05), beam("och6", [x, 2.05, 2.4], [x, 1.45, 3.9], 0.05), beam("och6", [x, 1.45, 2.4], [x, 2.05, 2.4], 0.05)]), box("och6B", 4.4, 0.22, 0.22, 0, 1.75, 4.0), box("steel5", 0.5, 0.36, 0.2, 0.4, 1.75, 3.8), rod([0.4, 1.75, 3.7], [0.4, 1.75, 2.9], 0.02, 0.02, "steel5D", 5), ...container(0.4, 1.75, 2.5, 0.7, "azu6"));
+  out.push(...container(-1.3, 1.2, 0.4, 0.7, "gre6"), ...container(-1.3, 1.2, 0.76, 0.7, "cor6"), ...container(-1.3, 1.2, 1.12, 0.7, "azu6"), ...container(-0.55, 1.2, 0.4, 0.7, "och6"), ...container(-0.55, 1.2, 0.76, 0.7, "min6"));
   // the shunter: a round nose, a cab of glass
   const P = (x0: number, x1: number, hw: number, r: number) => round([x0, x1, T - hw, T + hw], [r, r, 0.08, 0.08]);
   wheels(0.55), wheels(1.55);
@@ -187,6 +204,10 @@ function robots(rng: Rng): Primitive[] {
   out.push(beam("red6", p[0], p[1], 0.11), beam("red6", p[1], p[2], 0.09), beam("red6B", p[2], p[3], 0.07), ...p.slice(0, 3).map((q) => ball("chr6", q[0], q[1], q[2], 0.085)), ...[-1, 1].map((s) => beam("chr6B", p[3], [p[3][0] + s * 0.11, p[3][1], 1.08], 0.035)), box("crate5", 0.2, 0.2, 0.17, 0.18, C - 0.3, 0.9), box("och6", 0.04, 0.21, 0.18, 0.18, C - 0.3, 0.9));
   // three porters, a cable to each
   for (const [x, y, load] of [[-0.58, -0.3, true], [0.05, -0.66, false], [0.57, -0.24, true]] as [number, number, boolean][]) out.push(...carrier(x, y, rng, load), rod([x * 0.5, C + (y - C) * 0.5, 0.03], [x * 0.85, y * 0.85 + 0.1, 0.04], 0.02, 0.02, "gre6B", 5));
+  // a charging tower of 3 with its niches, a porter in each
+  const TX = 0.42, TY = 0.42;
+  out.push(cyl("pane6", 0.2, 3.0, TX, TY, 0, 14), cyl("och6", 0.215, 0.06, TX, TY, 1.2, 14), cyl("och6", 0.215, 0.06, TX, TY, 2.1, 14), cyl("gre6", 0.215, 0.05, TX, TY, 2.9, 14), ...[1.05, 3.15, 5.25].map((a, i) => box(i % 2 ? "lit6" : "glow6", 0.03, 0.08, 0.16, TX + Math.cos(a) * 0.2, TY + Math.sin(a) * 0.2, 0.9 + i * 0.9, a)), cyl("och6B", 0.24, 0.1, TX, TY, 0, 14), cyl("shell6C", 0.22, 0.08, TX, TY, 3.0, 14), ball("glow6", TX, TY, 3.16, 0.08));
+  for (const [z, a] of [[0.6, 0], [1.5, 2.1], [2.4, 4.2]] as [number, number][]) { const nx = TX + Math.cos(a) * 0.19, ny = TY + Math.sin(a) * 0.19; out.push(box("nav6", 0.14, 0.14, 0.4, nx, ny, z, a), ball("shell6C", nx, ny, z + 0.3, 0.06), ball("glow6", nx, ny, z + 0.36, 0.02)); }
   // behind: a green door, ochre posts, a sign
   out.push(...turned(roller(0, -C - 0.975, 0.3, 0.44, 0.06), 2 * Q), box("och6", 0.5, 0.03, 0.09, 0, C + 0.93, 0.58), cyl("cop6", 0.05, 0.3, -0.84, -0.42, 0, 8), ball("amb6", -0.84, -0.42, 0.34, 0.07), cyl("cop6", 0.05, 0.3, 0.84, -0.42, 0, 8), ball("amb6", 0.84, -0.42, 0.34, 0.07));
   return out;

@@ -25,18 +25,6 @@
     {"row":14,"label":"3d-research5_light_door_2_1"},
     {"row":15,"label":"3d-research5_light_door_2_2"},
     {"row":16,"label":"3d-research5_light_door_2_3"},
-    {"row":17,"label":"3d-research5_light_door_2_4"},
-    {"row":18,"label":"3d-research5_light_corner_0_0"},
-    {"row":19,"label":"3d-research5_light_corner_0_3"},
-    {"row":20,"label":"3d-research5_light_corner_1_0"},
-    {"row":21,"label":"3d-research5_light_corner_1_1"},
-    {"row":22,"label":"3d-research5_light_corner_1_2"},
-    {"row":23,"label":"3d-research5_light_corner_1_3"},
-    {"row":24,"label":"3d-research5_light_corner_1_4"},
-    {"row":25,"label":"3d-research5_light_corner_2_0"},
-    {"row":26,"label":"3d-research5_light_corner_2_1"},
-    {"row":27,"label":"3d-research5_light_corner_2_2"},
-    {"row":28,"label":"3d-research5_light_corner_2_3"},
-    {"row":29,"label":"3d-research5_light_corner_2_4"}
+    {"row":17,"label":"3d-research5_light_door_2_4"}
   ]
 }

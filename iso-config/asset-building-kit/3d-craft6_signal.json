@@ -38,7 +38,10 @@
           "assets": [
             { "key": "3d-craft6_signal_door_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft6_signal_door_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft6_signal_door_0_2", "keyR": 0, "h": 2 }
+            { "key": "3d-craft6_signal_door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_signal_door_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-craft6_signal_door_0_4", "keyR": 0, "h": 4 },
+            { "key": "3d-craft6_signal_door_0_5", "keyR": 0, "h": 5 }
           ]
         }
       ]

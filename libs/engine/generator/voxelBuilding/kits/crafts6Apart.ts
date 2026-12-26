@@ -17,14 +17,14 @@ function silo(x: number, y: number, r: number, h: number): Primitive[] {
 }
 function mill(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.92, 1.92], 0.7)];
-  out.push(...silo(-1.2, 0.55, 0.48, 1.85), ...silo(-0.35, 1.32, 0.48, 2.75), ...silo(0.8, 1.15, 0.48, 2.35), ...silo(1.32, 0.12, 0.44, 1.6));
-  // the lift of glass between them, its car half way up
+  // the silos, to 7.5 at the back; the lift of glass between them, its car at 3.1
+  out.push(...silo(-1.2, 0.55, 0.48, 4.6), ...silo(-0.35, 1.32, 0.48, 7.5), ...silo(0.8, 1.15, 0.48, 6.0), ...silo(1.32, 0.12, 0.44, 3.8));
   const [lx, ly] = [0.18, 0.38];
-  out.push(cyl("shell6B", 0.36, 0.3, lx, ly, 0, 14), cyl("glass6", 0.25, 2.85, lx, ly, 0.3, 12), cyl("lit6", 0.262, 0.34, lx, ly, 1.55, 12), cyl("cop6", 0.275, 0.05, lx, ly, 1.51, 12), cyl("cop6", 0.275, 0.05, lx, ly, 1.89, 12));
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; out.push(rod([lx + Math.cos(a) * 0.27, ly + Math.sin(a) * 0.27, 0.3], [lx + Math.cos(a) * 0.27, ly + Math.sin(a) * 0.27, 3.15], 0.022, 0.022, "chr6", 5)); }
-  out.push(cyl("shell6C", 0.34, 0.12, lx, ly, 3.12, 14), ...dome(lx, ly, 3.27, 0.28, 0.22, ["glass6C", "glass6"], "cop6", 12), ...portal(lx, ly - 0.34, 0.26, 0.42));
+  out.push(cyl("shell6B", 0.36, 0.3, lx, ly, 0, 14), cyl("glass6", 0.25, 5.9, lx, ly, 0.3, 12), cyl("lit6", 0.262, 0.34, lx, ly, 3.1, 12), ...[1.2, 2.6, 4.0, 5.2].map((z) => cyl("cop6", 0.275, 0.05, lx, ly, z, 12)));
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; out.push(rod([lx + Math.cos(a) * 0.27, ly + Math.sin(a) * 0.27, 0.3], [lx + Math.cos(a) * 0.27, ly + Math.sin(a) * 0.27, 6.2], 0.022, 0.022, "chr6", 5)); }
+  out.push(cyl("shell6C", 0.34, 0.12, lx, ly, 6.2, 14), ...dome(lx, ly, 6.35, 0.28, 0.22, ["glass6C", "glass6"], "cop6", 12), ...portal(lx, ly - 0.34, 0.26, 0.42));
   // the sky pipe from the lift to each silo
-  for (const [x, y, z] of [[-1.2, 0.55, 2.28], [-0.35, 1.32, 3.18], [0.8, 1.15, 2.78], [1.32, 0.12, 2]] as const) out.push(rod([lx, ly, 3.0], [x, y, z], 0.07, 0.07, "chr6", 9), rod([(lx + x) / 2, (ly + y) / 2, (3 + z) / 2], [lx + (x - lx) * 0.6, ly + (y - ly) * 0.6, 3 + (z - 3) * 0.6], 0.095, 0.095, "cop6", 9));
+  for (const [x, y, z] of [[-1.2, 0.55, 4.2], [-0.35, 1.32, 7.0], [0.8, 1.15, 5.5], [1.32, 0.12, 3.4]] as const) out.push(rod([lx, ly, 5.0], [x, y, z], 0.07, 0.07, "chr6", 9), rod([(lx + x) / 2, (ly + y) / 2, (5 + z) / 2], [lx + (x - lx) * 0.6, ly + (y - ly) * 0.6, 5 + (z - 5) * 0.6], 0.095, 0.095, "cop6", 9));
   // the great millstone on its bed, a second one rolling on it
   const [mx, my] = [-0.82, -0.9];
   out.push(cyl("shell6B", 0.84, 0.18, mx, my, 0, 18), cyl("glow6", 0.79, 0.03, mx, my, 0.18, 18), cyl("steel5C", 0.74, 0.2, mx, my, 0.21, 16), cyl("cem", 0.66, 0.03, mx, my, 0.41, 16), rod([mx, my, 0.4], [mx, my, 1.08], 0.06, 0.05, "cop6", 8), rod([mx, my, 0.85], [mx + 0.52, my - 0.2, 0.85], 0.04, 0.04, "chr6", 7));
@@ -37,6 +37,9 @@ function mill(rng: Rng): Primitive[] {
   out.push(...moved([...roundHouse(0, 0, 0.5, 1, "cor6"), ...portal(0, -0.53, 0.3, 0.46)], 1.15, -1.15), ...lamp(-1.72, -0.15, 1.0), ...lamp(1.75, -0.5, 1.0, -0.22));
   return out;
 }
+
+/** A tower of copper cylinders on a foot, rings of chrome, a cap of enamel and a lamp; `h` high. */
+const autoTower = (x: number, y: number, h: number): Primitive[] => [cyl("nav6", 0.24, 0.14, x, y, 0, 12), cyl("cop6", 0.17, h - 0.1, x, y, 0.14, 12), ...[0.9, 1.7, 2.5, 3.3].map((z) => cyl("chr6B", 0.2, 0.06, x, y, z, 12)), cyl("cor6", 0.2, 0.25, x, y, h - 0.1, 12), rock("amb6", x, y, h + 0.2, 0.07, 0.07, 0.07, () => 0.5, 0, 1)];
 
 // ---------- cannery ----------
 /** A tin: chrome with its red label and rims. */
@@ -70,6 +73,8 @@ function cannery(rng: Rng): Primitive[] {
   for (let i = 0; i < 5; i++) out.push(...tin(-1.58 + i * 0.19, -0.75, 0.19, 0.07));
   for (const [x, z] of [[-1.5, 0], [-1.28, 0], [-1.06, 0], [-1.39, 0.2], [-1.17, 0.2], [-1.28, 0.4]] as const) out.push(...tin(x, -1.15, z + 0.02, 0.105));
   out.push(...lamp(1.7, -1.15, 0.95, -0.22), box("gre6", 0.36, 0.36, 0.25, -0.15, -1.1, 0, 0.3), ...tin(-0.15, -1.1, 0.25, 0.09));
+  // a tall autoclave tower at the back right, 4 high
+  out.push(...autoTower(1.8, 1.24, 4));
   return out;
 }
 
@@ -112,7 +117,7 @@ const crystal = (role: string, x: number, y: number, z: number, r: number, h: nu
   return [rod([x, y, z], m, r * 0.82, r, role, 6), rod(m, [x + dx, y + dy, z + h], r, 0.012, `${role}^0.25`, 6)];
 };
 function crystals(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...apron([-1.42, 1.42, -1.42, 1.42], 0.8)], R = 1.16, Z = 0.34, H = 1.6;
+  const out: Primitive[] = [...apron([-1.42, 1.42, -1.42, 1.42], 0.8)], R = 1.16, Z = 0.34, H = 4.1;
   out.push(cyl("shell6B", R + 0.1, 0.22, 0, 0, 0, 20), cyl("brass5", R + 0.13, 0.08, 0, 0, 0.2, 20), cyl("soil6", R - 0.05, 0.05, 0, 0, 0.26, 20), cyl("glow6", 0.7, 0.04, 0, 0, 0.3, 18), cyl("slab6D", 0.64, 0.07, 0, 0, 0.3, 18));
   // the great crystals
   out.push(...crystal("tea6", 0.02, 0.06, Z, 0.27, 1.42), ...crystal("azu6", 0.38, -0.1, Z, 0.19, 1.05, 0.22, -0.06), ...crystal("ind6C", -0.36, 0.08, Z, 0.18, 0.98, -0.24, 0.04), ...crystal("glass6C", -0.12, -0.34, Z, 0.15, 0.72, -0.1, -0.2), ...crystal("azu6", 0.14, 0.45, Z, 0.17, 1.12, 0.06, 0.2), ...crystal("tea6", 0.34, -0.42, Z, 0.11, 0.55, 0.16, -0.16), ...crystal("ind6C", -0.46, -0.36, Z, 0.1, 0.45, -0.16, -0.1), ...crystal("glass6C", 0.5, 0.3, Z, 0.11, 0.66, 0.2, 0.14));

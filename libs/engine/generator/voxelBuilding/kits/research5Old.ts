@@ -3,6 +3,7 @@
  * and red brick under a round vault of zinc or indigo. Brass and indigo on every piece, lamps of amber, no line of light. Pure.
  */
 import { bay } from "./crafts5Tools.ts";
+import { gable } from "./research5Halls.ts";
 import { apron, beam, box, cable, cyl, disc, dome, drawn, curve, fan, lamp, type Model, moved, one, planter, portal, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
 
 const even = () => 0.5;
@@ -14,17 +15,20 @@ const old = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => on
 const ground = (w: number, d: number, r = 0.55): Primitive[] => apron([-w / 2 + 0.04, w / 2 - 0.04, -d / 2 + 0.04, d / 2 - 0.04], r, "slab6", "brass5");
 
 interface House { x?: number; y?: number; w: number; d: number; wall?: number; rise?: number; role?: string; doors?: number[] }
-/** A house of age 5: stone foot, brick piers, wide lit windows, a round vault along x with a fan of glass at both ends. */
-function house({ x = 0, y = 0, w, d, wall = 0.72, rise = 0.66, role = "zinc5", doors = [0] }: House): Primitive[] {
+/** A house of age 5: brick walls on a stone foot with stone bands, a straight gabled roof of slate or zinc along x with
+ * skylights and a dormer, a brick chimney; square windows with small panes, a door of brass. */
+function house({ x = 0, y = 0, w, d, wall = 0.78, rise = 0.9, role = "zinc5", doors = [0] }: House): Primitive[] {
   const r: [number, number, number, number] = [-w / 2, w / 2, -d / 2, d / 2];
-  const out: Primitive[] = [slab("base5", round(r, 0, 0.04), 0, 0.12), slab("red5", round(r, 0), 0.12, wall - 0.08), slab("cem", round(r, 0, 0.035), 0.12, 0.2), slab("cem", round(r, 0, 0.05), wall - 0.08, wall)];
-  out.push(...vault({ half: d / 2, z: wall, rise, b0: -w / 2 - 0.05, b1: w / 2 + 0.05, axis: "x", role, rib: "brass5", stripe: "ind6" }));
+  const out: Primitive[] = [slab("base5", round(r, 0, 0.04), 0, 0.12), slab("red5", round(r, 0), 0.12, wall), slab("cem", round(r, 0, 0.03), 0.12, 0.2), slab("cem", round(r, 0, 0.03), wall * 0.55, wall * 0.55 + 0.07), slab("cem", round(r, 0, 0.05), wall - 0.08, wall)];
+  out.push(...gable({ rect: r, z0: wall, rise, ridge: "x", roof: role, cap: "red5", glass: true }));
+  out.push(cyl("red5B", 0.11, rise + 0.45, -w * 0.28, d * 0.2, wall), cyl("cem", 0.14, 0.06, -w * 0.28, d * 0.2, wall + rise + 0.45));
   for (let s = 0; s < 4; s++) {
     const end = s % 2 === 1, long = (s % 2 ? d : w) / 2, off = (s % 2 ? w : d) / 2, at: Primitive[] = [];
     const n = Math.max(1, Math.round((long * 2) / 0.62)), step = (long * 2) / n;
     for (let i = 0; i <= n; i++) at.push(box("red5B", 0.13, 0.09, wall - 0.08, -long + i * step, -off, 0), box("cem", 0.17, 0.13, 0.17, -long + i * step, -off, 0));
     for (let i = 0; i < n; i++) if (!(doors.includes(s) && Math.abs(-long + (i + 0.5) * step) < 0.4)) at.push(...moved(bay(-long + (i + 0.5) * step, 0.24, Math.min(0.42, step - 0.2), wall - 0.48, (i + s) % 3 ? "lit4" : "sky5"), 0, -off));
-    if (end) at.push(...fan(d / 2, wall, rise, -off - 0.07, "sky5"), box("ind6", d * 0.6, 0.05, 0.08, 0, -off - 0.03, wall - 0.16));
+    // the triangle of a gable end: a small window of glass
+    if (end) at.push(box("sky5", 0.3, 0.02, 0.26, 0, -off - 0.01, wall + 0.14));
     if (doors.includes(s)) at.push(...portal(0, -off - 0.04, 0.4, wall - 0.1, "brass5"));
     out.push(...turned(at, s * Q));
   }
