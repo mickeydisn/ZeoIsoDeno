@@ -423,7 +423,8 @@ export function stepGrow(c: Ctx, dt: number): void {
     if (!o) continue;
     if (!o.units.length) {
       if (grow.grown.length) endOrder(c, p);
-      else if (!o.asked) o.asked = true, c.events.push({ type: "growReady", id: p.id, ask: askOf(c, p) });
+      // a start that found no room is asked again every few seconds: the ground, a path or the player may have moved since
+      else if (!o.asked || Math.floor(c.s.time / 5) !== Math.floor((c.s.time - dt) / 5)) o.asked = true, c.events.push({ type: "growReady", id: p.id, ask: askOf(c, p) });
       continue;
     }
     settlePaid(g, grow);
@@ -686,7 +687,7 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   if (!answer?.ok || !fits(c, p, answer) || (unit && !answer.steps.length)) {
     const why = answer && !answer.ok ? answer.why : "no_room";
     if (p.grow.was) return turnBack(c, p, why === "no_room");
-    // a start that fails keeps its empty order: asked again when the game is read again, not at every step
+    // a start that fails keeps its empty order: asked again every few seconds (stepGrow), not at every step
     if (!unit) o.asked = true, o.got = [];
     // the unit leaves the order with its price, and those that needed it; the others go on
     else c.events.push({ type: "growFailed", id, why, units: dropUnits(c, p, why === "config" ? unitsOf(o.units).length : 1) });

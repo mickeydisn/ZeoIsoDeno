@@ -11,7 +11,9 @@ import { growRemovable } from "../growRemove.ts";
 import { progressOf } from "../objectives.ts";
 import { availableBuilds } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
-import type { GameState, Placed } from "../types.ts";
+import { reduce } from "../state.ts";
+import type { GrowAsk } from "../growTypes.ts";
+import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { bedsOf } from "../walking.ts";
 import { def, game, problems, rules } from "./growGame.ts";
 
@@ -152,6 +154,31 @@ Deno.test("a hut becomes the first home where it stands, and keeps its people", 
   const p = g.at(500);
   assertEquals([p.build, p.grow!.was, p.grow!.done, bedsOf(g.s, rules, p, true)], ["grow_home1", undefined, [{ kind: "hut", n: 1 }], 4]);
   assertEquals(g.s.citizens.filter((z) => z.home === 500).length, 2);
+});
+
+Deno.test("a home with no room for its court starts once the ground round it is cleared, without loading the game again", () => {
+  let hill = true;
+  const view: WorldView = { near: () => [], growLand: () => ({ water: () => false, level: (x, y) => hill && Math.max(Math.abs(x), Math.abs(y)) > 2 ? 9 : 0 }) };
+  let s = game(3).s, ask: GrowAsk | undefined;
+  const act = (a: Action) => {
+    const r = reduce(s, a, rules, view);
+    s = r.state;
+    for (const e of r.events) if (e.type === "growReady") ask = e.ask;
+  };
+  const answer = () => act({ type: "grown", id: s.placed[0].id, answer: grow(BUILDINGS.grow_home3, ask!) });
+  s.inventory = { size: 400, slots: rules.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n: 200 })) };
+  act({ type: "move", x: 1, y: 0 });
+  act({ type: "place", build: "grow_home3", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }] });
+  act({ type: "work", id: s.placed[0].id, dt: 1000 });
+  act({ type: "tick", dt: 1 });
+  answer();
+  assertEquals(s.placed[0].grow!.grown.length, 0);
+  hill = false;
+  ask = undefined;
+  for (let i = 0; i < 6; i++) act({ type: "tick", dt: 1 });
+  assert(ask);
+  answer();
+  assert(s.placed[0].grow!.grown.length > 0);
 });
 
 Deno.test("a new stone storey is of stone; one of before stays of oak, and can still be taken out", () => {
