@@ -385,7 +385,7 @@ export function parse(text: string): { state: GameState | null; problems: string
 /** A part of a growing building (its parent is looked for once every building is read). */
 function savedPart(raw: unknown): { part?: GrowPart } {
   if (!isObject(raw) || !isNum(raw.of) || typeof raw.kind !== "string" || !isNum(raw.n) || raw.n < 1) return {};
-  const more = Object.fromEntries((["radius", "hands"] as const).flatMap((k) => isNum(raw[k]) && (raw[k] as number) > 0 ? [[k, raw[k] as number]] : []));
+  const more = Object.fromEntries((["radius", "hands", "porters"] as const).flatMap((k) => isNum(raw[k]) && (raw[k] as number) > 0 ? [[k, raw[k] as number]] : []));
   return { part: { of: raw.of, kind: raw.kind, n: Math.floor(raw.n), ...more } };
 }
 

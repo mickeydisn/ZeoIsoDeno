@@ -708,7 +708,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [h("h4", {}, g), ...listed.filter((a) => a.group === g).map(row)]),
       ...(stage.own?.keys ?? []).map(([key, what]) => h("div", { class: "zs-key" }, h("span", {}, what), h("kbd", {}, key))),
-      h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (filtres des réserves, puis recettes et habitants, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
+      h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (contenu des réserves, puis ouvriers, lits et porteurs, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
     );
   }
 

@@ -1,9 +1,11 @@
 /// <reference lib="dom" />
 /**
  * The detail view. Alt held: over each building, the picture of what it is set to (the sorting arm, the reserve) or what it makes. Iso game 2, Alt goes
- * round three views: nothing; over the storages the list of what they keep (dark); on the others what they make, who lives there and the free beds (parchment).
+ * round three views: nothing; over the storages the list of what they keep (dark); on the others what they make and who works at it,
+ * the beds taken and the carriers (parchment).
  * It also makes a building blink (settings pasted).
  */
+import { type Crew, WORKER_STATES, type WorkerState } from "@iso-engine/game/crewShown.ts";
 import { growMissing } from "@iso-engine/game/growing.ts";
 import { type RecipeBox, recipeBoxes, shownOver, storeLists, type StoreRow, storeShown } from "@iso-engine/game/shownResources.ts";
 import { buildOf } from "@iso-engine/game/rules.ts";
@@ -16,8 +18,25 @@ import { detailMode } from "../settings.ts";
 export type ScreenOf = (p: Placed) => { x: number; y: number; size?: number } | null;
 
 const MAX = 80;
-/** A bed (there is no such picture among the items): the free places. */
+/** A bed (there is no such picture among the items). */
 const BED = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#5a3d1c" d="M2 5h2v9h18v6h-2v-2H4v2H2z"/><path fill="#8a6a3a" d="M10 8h10a2 2 0 0 1 2 2v3H10z"/><circle fill="#8a6a3a" cx="7" cy="10.5" r="2.5"/></svg>')}`;
+
+/** The dot of a worker, strong enough on the parchment; a free place is hollow. */
+const DOT: Record<WorkerState, string> = { work: "#3f8a22", walk: "#2766b8", wait: "#e08a12", stuck: "#c4261d", rest: "#8d887c", empty: "transparent" };
+/** Above this many places, one dot for each state with its number. */
+const DOTS = 8;
+
+/** Boxes about to cover one another are moved up, the lowest first; each was measured (`data-w`, `data-h`). */
+function settle(seen: { el: HTMLElement; x: number; bottom: number }[]): void {
+  const taken: { left: number; right: number; top: number; bottom: number }[] = [];
+  for (const { el, x, bottom: from } of [...seen].sort((a, b) => b.bottom - a.bottom || a.x - b.x)) {
+    const w = Number(el.dataset.w), tall = Number(el.dataset.h), left = x - w / 2, right = left + w;
+    let bottom = from;
+    for (let hit; (hit = taken.find((t) => left < t.right && right > t.left && bottom > t.top && bottom - tall < t.bottom));) bottom = hit.top - 2;
+    taken.push({ left, right, top: bottom - tall, bottom });
+    el.style.left = `${left}px`, el.style.top = `${bottom - tall}px`;
+  }
+}
 
 export class DetailView {
   readonly root = h("div", { style: { position: "fixed", inset: "0", "pointer-events": "none", "z-index": "3" } });
@@ -40,7 +59,7 @@ export class DetailView {
 
   /** The lists over the storages, moved up where they would cover one another; returns how many are shown. */
   private showLists(s: GameState, rules: Rules, screen: ScreenOf): number {
-    const seen: { el: HTMLElement; x: number; y: number }[] = [];
+    const seen: { el: HTMLElement; x: number; bottom: number }[] = [];
     for (const { p, cells, rows } of storeLists(rules, s.placed)) {
       if (seen.length >= MAX) break;
       // a building with parts: no picture is the whole of it, so the middle of its tiles
@@ -49,30 +68,27 @@ export class DetailView {
       const el = this.lists[seen.length] ??= this.root.appendChild(h("div", { class: "jeu-reserve", style: { position: "absolute", display: "grid", "grid-auto-flow": "column", gap: "1px 7px", padding: "2px 4px", background: "rgba(20, 20, 20, 0.72)", "border-radius": "5px", color: "#fff", font: "bold 11px/14px sans-serif", "white-space": "nowrap", "font-variant-numeric": "tabular-nums" } }));
       el.style.display = "grid";
       fillList(el, rows);
-      seen.push({ el, x: at.x, y: at.y });
+      seen.push({ el, x: at.x, bottom: at.y });
     }
-    const taken: { left: number; right: number; top: number; bottom: number }[] = [];
-    for (const { el, x, y } of [...seen].sort((a, b) => b.y - a.y || a.x - b.x)) {
-      const w = Number(el.dataset.w), tall = Number(el.dataset.h), left = x - w / 2, right = left + w;
-      let bottom = y;
-      for (let hit; (hit = taken.find((t) => left < t.right && right > t.left && bottom > t.top && bottom - tall < t.bottom));) bottom = hit.top - 2;
-      taken.push({ left, right, top: bottom - tall, bottom });
-      el.style.left = `${left}px`, el.style.top = `${bottom - tall}px`;
-    }
+    settle(seen);
     return seen.length;
   }
 
   update(dt: number, s: GameState, rules: Rules, screen: ScreenOf): void {
     let n = 0, b = 0, l = 0;
     if (this.on && detailMode.stays && detailMode.mode === "recipes") {
+      const seen: { el: HTMLElement; x: number; bottom: number }[] = [];
       for (const box of recipeBoxes(rules, s)) {
         if (b >= MAX) break;
         const at = screen(box.p);
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
-        const el = this.boxes[b++] ??= this.root.appendChild(h("div", { class: "jeu-recette", style: { position: "absolute", transform: "translate(-50%, -50%)", display: "flex", "flex-direction": "column", "align-items": "center", gap: "1px", padding: "2px", background: "#efe0bb", border: "1px solid #8a6a3a", "border-radius": "5px", color: "#3a2a14", "font-weight": "bold", "white-space": "nowrap", "line-height": "1" } }));
+        const el = this.boxes[b++] ??= this.root.appendChild(h("div", { class: "jeu-recette", style: { position: "absolute", display: "grid", "grid-template-columns": "repeat(3, auto)", "align-items": "center", gap: "2px 5px", padding: "3px 5px", "font-variant-numeric": "tabular-nums", background: "#efe0bb", border: "1px solid #8a6a3a", "border-radius": "5px", color: "#3a2a14", "font-weight": "bold", "white-space": "nowrap", "line-height": "1" } }));
+        el.style.display = "grid";
         fill(el, box, Math.max(14, Math.round((at.size ?? 34) * 0.6)));
-        el.style.left = `${at.x}px`, el.style.top = `${at.y}px`, el.style.display = "flex";
+        // centred on the building, unless moved up
+        seen.push({ el, x: at.x, bottom: at.y + Number(el.dataset.h) / 2 });
       }
+      settle(seen);
     } else if (this.on) {
       if (detailMode.stays) l = this.showLists(s, rules, screen);
       for (const p of s.placed) {
@@ -108,32 +124,58 @@ export class DetailView {
   }
 }
 
-/** The lines of a box: the products one under the other, the people and the free beds, then what a growth waits for. Rebuilt only when they change. */
+/** The lines of a box: the products and their workers, the carriers, the beds, then what a growth waits for. Rebuilt only when they change. */
 function fill(el: HTMLElement, box: RecipeBox, size: number): void {
-  const key = `${size}|${box.items}|${box.homes?.lived},${box.homes?.free}|${box.need}`;
+  const said = (c: Crew | null) => c && `${c.here}/${c.places}${c.off ? "-" : ""}${c.dots}`;
+  const key = `${size}|${box.lines.map((l) => `${l.items}:${said(l.crew)}`).join(";")}|${said(box.carriers)}|${box.homes?.lived},${box.homes?.beds}|${box.need}`;
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   const icon = (url: string, side = size) => h("i", { style: { display: "block", width: `${side}px`, height: `${side}px`, background: `url("${url.replaceAll('"', "%22")}") center / contain no-repeat` } });
   const small = Math.max(11, Math.round(size * 0.75));
-  const count = (url: string, n: number) => h("span", { style: { display: "flex", "align-items": "center", gap: "1px" } }, icon(url, small), String(n));
-  const lines: HTMLElement[] = box.items.map((item) => icon(iconUrl(item)));
-  if (box.homes) lines.push(h("span", { style: { display: "flex", gap: "4px", "font-size": `${small}px` } }, count(iconUrl("ui_worker"), box.homes.lived), count(BED, box.homes.free)));
+  const row = (style: Record<string, string>, ...children: (HTMLElement | string)[]) => h("span", { style: { display: "flex", "align-items": "center", gap: "2px", ...style } }, ...children);
+  const dot = (state: WorkerState) => h("i", { style: { display: "block", width: "7px", height: "7px", "border-radius": "50%", border: "1px solid #3a2a14", background: DOT[state] } });
+  // three columns, the same for every line of the box: the pictures, the number, the dots
+  const cells = (icons: HTMLElement[], text = "", dots: HTMLElement[] = [], opacity = "1", color = "inherit") => [
+    row({ gap: "1px", opacity }, ...icons),
+    h("span", { style: { "text-align": "right", "font-size": `${small}px`, opacity, color } }, text),
+    row({ gap: "1px", "font-size": `${small}px`, opacity }, ...dots),
+  ];
+  const crew = (icons: HTMLElement[], c: Crew | null) => {
+    if (!c) return cells(icons);
+    const dots = c.dots.length > DOTS
+      ? WORKER_STATES.flatMap((state) => {
+        const n = c.dots.filter((d) => d === state).length;
+        return n ? [row({ gap: "1px" }, `${n}×`, dot(state))] : [];
+      })
+      : c.dots.map(dot);
+    return cells(icons, `${c.here} / ${c.places}`, dots, c.off ? "0.45" : "1", c.here ? "inherit" : "#a8261c");
+  };
+  const lines = box.lines.flatMap((l) => crew(l.items.map((item) => icon(iconUrl(item))), l.crew));
+  if (box.carriers) lines.push(...crew([icon(iconUrl("crate"))], box.carriers));
+  if (box.homes) lines.push(...cells([icon(BED)], `${box.homes.lived} / ${box.homes.beds}`));
   if (box.need.length) {
-    lines.push(h("span", { style: { display: "flex", gap: "1px", padding: "1px", background: "#ffc37a", border: "1px dashed #a8480a", "border-radius": "3px" } }, ...box.need.map((item) => icon(iconUrl(item), small))));
+    lines.push(row({ gap: "1px", padding: "1px", background: "#ffc37a", border: "1px dashed #a8480a", "border-radius": "3px", "grid-column": "1 / -1", "justify-self": "center" }, ...box.need.map((item) => icon(iconUrl(item), small))));
   }
   el.replaceChildren(...lines);
+  el.dataset.w = String(el.offsetWidth), el.dataset.h = String(el.offsetHeight);
 }
 
-/** Icon and number, aligned; over 8 lines, two columns. Rebuilt and measured only when the lines change. */
+/** Icon and number, aligned, or the line of an age over its items; over 8 lines, two columns. Rebuilt and measured only when the lines change. */
 function fillList(el: HTMLElement, rows: StoreRow[]): void {
-  const key = rows.map((r) => `${r.item}:${r.text}:${r.dim}`).join("|");
+  const key = rows.map((r) => `${r.item}:${r.text}:${r.dim}:${r.held?.map((x) => `${x.item}=${x.n}`)}:${r.more}`).join("|");
   if (el.dataset.key === key) return;
   el.dataset.key = key;
-  el.style.gridTemplateRows = `repeat(${rows.length > 8 ? Math.ceil(rows.length / 2) : rows.length}, auto)`;
-  el.replaceChildren(...rows.map((r) =>
-    h("span", { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "4px", opacity: r.dim ? "0.5" : "1" } },
-      h("i", { style: { width: "14px", height: "14px", background: r.item === null ? "none" : `url("${iconUrl(r.item).replaceAll('"', "%22")}") center / contain no-repeat` } }),
-      r.text)
-  ));
+  // by age: one column, each item under its age
+  const ages = rows.some((r) => r.held);
+  el.style.gridTemplateRows = `repeat(${rows.length > 8 && !ages ? Math.ceil(rows.length / 2) : rows.length}, auto)`;
+  const icon = (item: string | null) => h("i", { style: { width: "14px", height: "14px", background: item === null ? "none" : `url("${iconUrl(item).replaceAll('"', "%22")}") center / contain no-repeat` } });
+  const span = (style: Record<string, string>, ...children: (HTMLElement | string)[]) => h("span", { style: { display: "flex", "align-items": "center", gap: "4px", ...style } }, ...children);
+  el.replaceChildren(...rows.map((r) => {
+    const opacity = r.dim ? "0.5" : "1";
+    if (!r.held) return span({ "justify-content": "space-between", opacity }, icon(r.item), r.text);
+    const held = r.held.map((x) => span({ "justify-content": "space-between", "padding-left": "6px" }, icon(x.item), String(x.n)));
+    if (r.more) held.push(span({ "justify-content": "flex-end" }, `+${r.more}`));
+    return h("span", { style: { display: "flex", "flex-direction": "column", gap: "1px", opacity } }, span({ "white-space": "pre" }, r.text), ...held);
+  }));
   el.dataset.w = String(el.offsetWidth), el.dataset.h = String(el.offsetHeight);
 }

@@ -204,7 +204,7 @@ export class Hud {
       ...row("Clic tenu", "Récolter, bâtir, poser"),
       ...row("Clic droit", "Retirer"),
       ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
-      ...row(detailMode.stays ? "Alt" : "Alt tenu", detailMode.stays ? "Un appui : filtres des réserves ; un autre : recettes, habitants et places libres ; un troisième : rien" : "Voir ce que trie et fabrique chaque bâtiment"),
+      ...row(detailMode.stays ? "Alt" : "Alt tenu", detailMode.stays ? "Un appui : contenu des réserves ; un autre : fabrications et ouvriers, lits occupés, porteurs ; un troisième : rien" : "Voir ce que trie et fabrique chaque bâtiment"),
       ...row("Molette", "Zoom"),
       ...row("Échap", "Fermer, pause"),
     );

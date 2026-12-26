@@ -7,6 +7,7 @@
  *   stuck : it is stopped, the player must act
  *   site  : being built
  */
+import { WAITS } from "@iso-engine/game/crewShown.ts";
 import type { BuildingFlow } from "@iso-engine/game/flows.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 
@@ -14,9 +15,6 @@ export type Mood = "work" | "wait" | "stuck" | "site";
 
 /** Dull colours, to sit in the dark worn look of the world. */
 export const MOOD_COLOR: Record<Mood, string> = { work: "#7f9c5a", wait: "#c79a45", stuck: "#b5533c", site: "#7390a6" };
-
-/** The causes that pass by themselves (wait). All the others are stuck. */
-const WAITS = new Set(["plants_regrow", "input_empty", "no_citizen", "post_taken", "research_wait", "under_construction"]);
 
 export interface Look {
   mood: Mood;

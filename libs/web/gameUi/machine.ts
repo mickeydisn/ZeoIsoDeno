@@ -139,7 +139,7 @@ export function sorterBody(s: GameState, rules: Rules, p: Placed): HTMLElement[]
 }
 
 /** How to copy these settings to another building. */
-export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : ${detailMode.stays ? "filtres, recettes, rien" : "les voir"}`);
+export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : ${detailMode.stays ? "réserves, travail, rien" : "les voir"}`);
 
 /** Why nobody came for the place asked, in five words. A free citizen who builds finishes first, then comes. */
 export function whyNobody(s: GameState, rules: Rules): string {

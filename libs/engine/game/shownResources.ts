@@ -2,10 +2,11 @@
  * Which resources a building shows as icons, the same on the iso view and on the maps (only the
  * choice is shared: each view places them its own way). Pure.
  */
+import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
 import { growMissing } from "./growing.ts";
-import { capacityOf, extractorOf, planterOf } from "./levels.ts";
+import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
 import { buildOf } from "./rules.ts";
-import { storeLines } from "./stacks.ts";
+import { holdsAge, placesByAge, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
 import { bedsOf } from "./walking.ts";
@@ -56,11 +57,21 @@ export function madeBy(rules: Rules, p: Placed): string[] {
   return item ? [item] : [];
 }
 
-/** One box of the recipes view. `homes`: null for a building with no bed. `need`: what an order of growth still waits for. */
+/** The products of one place, or of the places making the same ones. `crew`: null where nobody is taken. */
+export interface MadeLine {
+  items: string[];
+  crew: Crew | null;
+}
+
+/**
+ * One box of the recipes view. `carriers`: those who carry from it. `homes`: the beds and who lives in them, null for a
+ * building with no bed. `need`: what an order of growth still waits for.
+ */
 export interface RecipeBox {
   p: Placed;
-  items: string[];
-  homes: { lived: number; free: number } | null;
+  lines: MadeLine[];
+  carriers: Crew | null;
+  homes: { lived: number; beds: number } | null;
   need: string[];
 }
 
@@ -68,25 +79,75 @@ export interface RecipeBox {
 export function recipeBoxes(rules: Rules, s: GameState): RecipeBox[] {
   const lived = new Map<number, number>();
   for (const z of s.citizens) if (z.homeless === undefined) lived.set(z.home, (lived.get(z.home) ?? 0) + 1);
-  const boxes = new Map<number, RecipeBox>();
-  for (const p of s.placed) if (!p.part) boxes.set(p.id, { p, items: [], homes: null, need: p.grow?.order ? growMissing(rules, p, p.input).slice(0, 3).map((x) => x.id) : [] });
+  const crews = crewsByJob(s);
+  type Places = { p: Placed; def: NonNullable<ReturnType<typeof buildOf>> }[];
+  const boxes = new Map<number, { box: RecipeBox; made: Map<string, { items: string[]; places: Places }>; relays: Places }>();
   for (const p of s.placed) {
-    const box = boxes.get(p.part?.of ?? p.id);
-    if (!box) continue;
-    for (const item of madeBy(rules, p)) if (!box.items.includes(item)) box.items.push(item);
-    const beds = bedsOf(s, rules, p);
-    if (!beds) continue;
-    const here = lived.get(p.id) ?? 0, h = box.homes ??= { lived: 0, free: 0 };
-    h.lived += here, h.free += Math.max(0, beds - here);
+    if (p.part) continue;
+    const need = p.grow?.order ? growMissing(rules, p, p.input).slice(0, 3).map((x) => x.id) : [];
+    boxes.set(p.id, { box: { p, lines: [], carriers: null, homes: null, need }, made: new Map(), relays: [] });
   }
-  return [...boxes.values()].filter((b) => b.items.length || b.homes || b.need.length);
+  for (const p of s.placed) {
+    const at = boxes.get(p.part?.of ?? p.id), def = buildOf(rules, p.build);
+    if (!at || !def) continue;
+    const items = madeBy(rules, p);
+    if (items.length) {
+      const key = items.join(), line = at.made.get(key) ?? { items, places: [] };
+      line.places.push({ p, def });
+      at.made.set(key, line);
+    }
+    if (p.built && def.role === "relay") at.relays.push({ p, def });
+    const beds = bedsOf(s, rules, p), here = lived.get(p.id) ?? 0;
+    if (!beds && !(here && def.houses)) continue;
+    const h = at.box.homes ??= { lived: 0, beds: 0 };
+    h.lived += here, h.beds += beds;
+  }
+  return [...boxes.values()].flatMap(({ box, made, relays }) => {
+    box.lines = [...made.values()].map((l) => ({ items: l.items, crew: crewOfPlaces(l.places, crews) }));
+    box.carriers = crewOfPlaces(relays, crews);
+    return box.lines.length || box.carriers || box.homes || box.need.length ? [box] : [];
+  });
 }
 
-/** One line of a storage's list; `item` null: the total of a storage nothing is chosen in. `dim`: inside, no longer chosen. */
+/**
+ * One line of a storage's list; `item` null: the total of a storage nothing is chosen in, or the line of an age with what it holds
+ * (`held`, the biggest first, `more` of them not shown). `dim`: inside, no longer chosen, or with no place of its age.
+ */
 export interface StoreRow {
   item: string | null;
   text: string;
   dim: boolean;
+  held?: { item: string; n: number }[];
+  more?: number;
+}
+
+/** Items shown under the line of an age. */
+const HELD_BY_AGE = 6;
+
+/** A line for each age the places are sorted by, with what lies in them; last, what has no place of its age. */
+function ageRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
+  const ages = new Map<number, { places: number; held: number; items: Map<string, number> }>(), lost = new Map<string, number>();
+  const at = (age: number) => ages.get(age) ?? ages.set(age, { places: 0, held: 0, items: new Map() }).get(age)!;
+  const add = (to: Map<string, number>, id: string, n: number) => to.set(id, (to.get(id) ?? 0) + n);
+  for (const p of places) {
+    const sorts = placesByAge(rules, p);
+    for (const x of sorts) at(x.age).places += x.places, at(x.age).held += x.held;
+    for (const { id, n } of p.store) {
+      if (n <= 0) continue;
+      if (!holdsAge(rules, p, id)) add(lost, id, n);
+      else {
+        const age = itemAge(rules, id);
+        add(at(sorts.some((x) => x.age === age) ? age : Infinity).items, id, n);
+      }
+    }
+  }
+  const row = (text: string, items: Map<string, number>, dim: boolean): StoreRow => {
+    const held = [...items].map(([item, n]) => ({ item, n })).sort((a, b) => b.n - a.n);
+    return { item: null, text, dim, held: held.slice(0, HELD_BY_AGE), more: Math.max(0, held.length - HELD_BY_AGE) };
+  };
+  const rows = [...ages].sort((a, b) => a[0] - b[0]).map(([age, x]) => row(`${age === Infinity ? "Tous âges" : `Âge ${age}`}  ${x.held} / ${x.places}`, x.items, false));
+  if (lost.size) rows.push(row("Sans place", lost, true));
+  return rows;
 }
 
 /** Lines shown of what a storage with nothing chosen holds. */
@@ -94,6 +155,8 @@ const HELD_LINES = 5;
 
 /** The lines of a storage (`places`: its depots, several for a growing one). */
 export function storeRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
+  const chosen = places.some((p) => p.conf?.stacks);
+  if (!chosen && places.some((p) => capacityByAge(buildOf(rules, p.build), p).some((x) => x.age !== Infinity))) return ageRows(rules, places);
   const all = new Map<string, { have: number; max: number | null }>();
   for (const p of places) {
     for (const l of storeLines(rules, p)) {
@@ -103,7 +166,7 @@ export function storeRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
     }
   }
   const lines = [...all].map(([item, l]) => ({ item, ...l }));
-  if (places.some((p) => p.conf?.stacks)) {
+  if (chosen) {
     // the chosen ones in the player's order, then what waits to be taken
     return [...lines.filter((l) => l.max !== 0), ...lines.filter((l) => l.max === 0 && l.have > 0)]
       .map((l) => ({ item: l.item, text: l.max ? `${l.have} / ${l.max}` : String(l.have), dim: l.max === 0 }));
