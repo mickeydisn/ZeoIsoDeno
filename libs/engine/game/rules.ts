@@ -37,7 +37,7 @@ export { REQUIRED_TEXTS } from "./rules/context.ts";
 export const RULES_VERSION = 1;
 
 /** The fields of a rules file, in the order they are written. */
-export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "planets", "travel", "difficulties", "skills", "weather", "prefabs", "levels", "levelCosts"] as const;
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "planets", "travel", "difficulties", "skills", "weather", "levels", "levelCosts"] as const;
 
 export { DEFAULT_SETTINGS };
 

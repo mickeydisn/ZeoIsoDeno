@@ -23,6 +23,6 @@ Deno.test("what opens no workshop of the manufacture stays outside it", () => {
 
 Deno.test("each house of age 3 groups its improvements", () => {
   // what they need is outside their frame: the houses of age 2, and the beams
-  assertEquals([unlock("pan_de_bois").needs, unlock("pan_de_bois").group], [["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]]);
+  assertEquals([unlock("pan_de_bois").needs, unlock("pan_de_bois").group], [["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee"]]);
   assertEquals([unlock("maconnerie").needs, unlock("maconnerie").group], [["charpente"], ["entrepot", "charrette", "pont_pierre", "grand_sac"]]);
 });

@@ -32,7 +32,6 @@ export function checkUnlocks(ctx: RulesCtx): void {
       effects.fed = { item, bonus: r.num(f.bonus, `${w}.effects.fed.bonus`, 0.25, 0.01, 10) };
       if (f.slow !== undefined) effects.fed.slow = r.num(f.slow, `${w}.effects.fed.slow`, 0.1, 0.01, 0.9);
     }
-    if (fx.stamp !== undefined) effects.stamp = fx.stamp === true;
     if (fx.ores !== undefined) {
       effects.ores = r.list(fx.ores, `${w}.effects.ores`).filter((i): i is string => {
         const ok = typeof i === "string" && itemIds.has(i);

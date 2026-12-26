@@ -27,7 +27,7 @@ const ALL: [string, string, string[], string[]][] = [
   ["ferme", "grow_farm2", [], ["cuisson"]],
   ["greniers", "grow_store2", [], ["grenier", "brouette", "lampes", "outils_fer"]],
   ["maconnerie", "grow_stone", ["charpente"], ["entrepot", "charrette", "pont_pierre", "grand_sac"]],
-  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]],
+  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee"]],
   ["manufacture", "grow_craft3", [], []],
   ["magasins_cite", "grow_store4", ["maconnerie"], ["essieux_acier"]],
   ["ateliers_cite", "grow_craft4", ["manufacture"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],

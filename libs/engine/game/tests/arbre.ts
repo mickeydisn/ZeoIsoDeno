@@ -25,7 +25,6 @@ export function arbreRaw(change: (raw: Record<string, any>) => void = () => {}):
     { id: "cabane_c", name: "Cabane", building: "cabane_a", look: "cabane_a", role: "house", age: 1, seconds: 1, cost: [], houses: 3 },
   );
   raw.texts.ore_unknown = "Tu ne sais pas travailler ça. Pas encore.";
-  raw.texts.need_plan = "Il faut le plan de quartier.";
   raw.texts.need_water = "Au bord de l'eau seulement.";
   raw.settings.mealSeconds = 60;
   change(raw);

@@ -3,7 +3,7 @@
 import type { GroundTool } from "../terraform.ts";
 import type { GrowsDef } from "../growTypes.ts";
 import type { BuildLevel } from "../levels.ts";
-// life systems (difficulty, weather, night, needs, ghosts, prefabs)
+// life systems (difficulty, weather, night, needs, ghosts)
 import type { Seats } from "../lifeTypes.ts";
 import type { WorldBuildDef } from "../worldTypes.ts";
 import type { Stack } from "./shared.ts";

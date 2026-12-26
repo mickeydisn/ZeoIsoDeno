@@ -207,8 +207,6 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
       const m = "build" in e ? material(e.build) : null;
       return `build${m ?? "Wood"}`;
     }
-    case "stamped":
-      return "place";
     case "rite":
       return "bell";
     default:

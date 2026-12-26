@@ -350,7 +350,6 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
         add("Builders", typeof f.builders === "number" && `${num(f.builders)}× faster`);
         add("Fed village", obj(f.fed) && `one ${name("item", String(obj(f.fed)!.item))} a meal: ${percent(obj(f.fed)!.bonus)} faster`);
         add("Towns", f.towns === true && "second towns may be founded");
-        add("Quarter plan", f.stamp === true && "copy buildings and their paths");
       }
       break;
     case "objective":

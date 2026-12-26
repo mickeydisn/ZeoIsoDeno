@@ -1,6 +1,5 @@
 /** What the player asks from the screen: its buttons, its windows, and the places it sends the camera to. */
 import { monumentModel } from "@iso-engine/game/totem.ts";
-import type { Suggestion } from "@iso-engine/game/assistant.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { tileOf } from "@iso-engine/game/roads.ts";
 import type { Point } from "@iso-engine/game/types.ts";
@@ -13,6 +12,13 @@ import { tilesAround } from "./tiles.ts";
 
 /** Seconds the camera stays on a place asked from a window ("Y aller"), unless the player walks. */
 const STAY = 600;
+
+/** A building site to lay: the building, its tile. */
+interface Site {
+  build: string;
+  x: number;
+  y: number;
+}
 
 export class Asks {
   constructor(private play: PlayController) {}
@@ -52,7 +58,6 @@ export class Asks {
       },
       visited: (n) => void this.play.act({ type: "visit", n }),
       windowHost: () => this.windowHost(),
-      plan: (s) => this.plan(s),
     };
   }
 
@@ -68,7 +73,7 @@ export class Asks {
         this.play.route.pick(tileOf(kind));
         this.play.hand.set({ kind: "path" });
       },
-      ghost: (build, x, y) => void this.plan({ why: "suggest_beds", build, x, y }),
+      ghost: (build, x, y) => void this.plan({ build, x, y }),
       act: (a) => {
         const no = this.play.act(a).find((e) => e.type === "refused"), text = no?.type === "refused" ? no.text : "";
         screen.windowSays(text);
@@ -86,13 +91,12 @@ export class Asks {
     };
   }
 
-  /** Lays the assistant's advice as a plan: a site, or a whole prefab. The text of the refusal, or "". */
-  private plan(a: Suggestion): string {
+  /** Lays a building site (a ghost, its pieces brought by the builders). The text of the refusal, or "". */
+  private plan(a: Site): string {
     const host = this.windowHost(), { models } = this.play.scene;
-    if (a.prefab) return host.act({ type: "prefab", id: a.prefab, x: a.x, y: a.y });
     const def = host.rules.builds.find((b) => b.id === a.build), model = def && models.modelOf(def, 0, host.state.age);
     if (!model) return "";
-    return host.act({ type: "place", build: a.build!, x: a.x, y: a.y, r: 0, cells: tilesAround(models, model, { x: a.x + 0.5, y: a.y + 0.5 }), plan: true });
+    return host.act({ type: "place", build: a.build, x: a.x, y: a.y, r: 0, cells: tilesAround(models, model, { x: a.x + 0.5, y: a.y + 0.5 }), plan: true });
   }
 
   /** The bag is sorted (piles joined, order of the rules): only the order of its slots changes. */

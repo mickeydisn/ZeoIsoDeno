@@ -85,6 +85,6 @@ export function panelOf(rules: Rules, u: UnlockDef): PanelId {
   const road = Object.values(rules.settings.pathKinds ?? {}).some((p) => p.needs === u.id);
   if (road || e.carry !== undefined || e.bag !== undefined || e.walk !== undefined || e.bridge !== undefined || e.bridgeMax !== undefined) return "store";
   if (e.posts !== undefined || e.builders !== undefined) return "work";
-  if (e.houses !== undefined || e.brush !== undefined || e.tools !== undefined || e.stamp !== undefined) return "home";
+  if (e.houses !== undefined || e.brush !== undefined || e.tools !== undefined) return "home";
   return "town";
 }

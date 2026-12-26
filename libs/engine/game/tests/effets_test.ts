@@ -1,7 +1,7 @@
 /**
  * Les effets de l'âge 3 que le moteur ne savait pas faire : un test par effet.
  *   houses (toits goudronnés), fed (le pain), la roue à eau (boost + au bord de l'eau), bridgeMax,
- *   builders (les bâtisseurs), stamp (le plan de quartier).
+ *   builders (les bâtisseurs).
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { count } from "../inventory.ts";
@@ -14,7 +14,6 @@ const R = arbreRules((raw) => {
   u("toits", { houses: 1 });
   u("pain", { fed: { item: "bread", bonus: 0.25 } });
   u("pont_pierre", { bridgeMax: 40 });
-  u("plan", { stamp: true });
   u("batisseurs", { builders: 2 });
   // a very long building site (200 s of a pair of hands): to measure how fast the citizens build
   raw.builds.push({ id: "long", name: "Long", building: "long", look: "long", role: "other", age: 1, seconds: 200, cost: [] });
@@ -132,40 +131,3 @@ Deno.test("builders : les bâtisseurs construisent deux fois plus vite et vienne
   assert(progress(far1) > 0, "avec la recherche, ils viennent de loin");
 });
 
-Deno.test("stamp : le plan de quartier copie bâtiments et chemins ailleurs, en chantiers payés, tout ou rien", () => {
-  const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6]]);
-  const base = give(h.s, { wood: 60, stone: 30, fiber: 40, rope: 10 });
-  const ids = [h.id.pile, h.id.cordier];
-  const move = (s: GameState) => sim(s, { type: "move", x: 10, y: 12 }).state;
-  // pas de recherche : refusé
-  const no = sim(move(base), { type: "stamp", ids, dx: 0, dy: 10 });
-  assertEquals((no.events[0] as { reason: string }).reason, "need_plan");
-  // avec le plan
-  const s = move(with_(base, "plan"));
-  const r = sim(s, { type: "stamp", ids, dx: 0, dy: 10 });
-  assert(r.events.some((e) => e.type === "stamped"), JSON.stringify(r.events));
-  assertEquals(r.state.placed.length, s.placed.length + 2);
-  const copies = r.state.placed.slice(-2);
-  assertEquals(copies.map((p) => p.build), ["woodpile", "ropewalk"]);
-  assertEquals(copies.map((p) => [p.x, p.y]), ids.map((id) => [s.placed.find((p) => p.id === id)!.x, s.placed.find((p) => p.id === id)!.y + 10]));
-  assertEquals(copies.every((p) => !p.built), true);
-  // les chemins du quartier sont copiés : la rue y = 0 devient la rue y = 10 (autour des bâtiments)
-  assert(Object.keys(r.state.paths).length > Object.keys(s.paths).length);
-  assert(r.state.paths["8,10"] === "earth" && r.state.paths["8,0"] === "earth"); // copied as the same kind
-  // le coût est payé (réserve : 4 bois)
-  assertEquals(count(r.state.inventory, "wood"), count(s.inventory, "wood") - 4);
-  // pas assez de bois : les copies attendent ce qui manque, que les villageois apportent
-  const poor = { ...s, inventory: { ...s.inventory, slots: s.inventory.slots.filter((x) => x.id !== "wood") } };
-  const owed = sim(poor, { type: "stamp", ids, dx: 0, dy: 10 });
-  assert(owed.state.placed.slice(-2).some((p) => p.due?.some((d) => d.id === "wood")));
-  // sur un autre bâtiment : refusé
-  const clash = sim(s, { type: "stamp", ids, dx: 0, dy: 0 });
-  assertEquals(clash.events[0].type, "refused");
-  // les copies, une fois bâties, tournent comme les autres
-  let t = r.state;
-  for (const p of copies) {
-    t = sim(t, { type: "move", x: p.x + 1, y: p.y }).state;
-    t = sim(t, { type: "work", id: p.id, dt: 100 }).state;
-  }
-  assertEquals(t.placed.slice(-2).every((p) => p.built), true);
-});

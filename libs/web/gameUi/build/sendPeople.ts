@@ -38,7 +38,7 @@ export function feteRows({ state, rules }: WindowHost): HTMLElement[] {
     const def = rules.builds.find((b) => b.shop === shop)!;
     const mine = state.placed.filter((p) => p.build === def.id);
     const no = mine.map((p) => shopClosed(state, p));
-    const todo = !mine.length ? "À poser (menu Plans)." : no.includes(null) ? "✔ ouverte" : no[0]!;
+    const todo = !mine.length ? "À poser." : no.includes(null) ? "✔ ouverte" : no[0]!;
     return row(h("img", { attrs: { src: buildIconUrl(def), alt: def.name, width: "28", height: "28" } }), h("b", {}, ` ${def.name}`), h("span", { class: "grow" }, ""), h("span", {}, todo));
   });
   return [

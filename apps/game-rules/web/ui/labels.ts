@@ -32,7 +32,6 @@ export const SECTIONS: SectionInfo[] = [
   s("biomes", "Biomes", "🗺️", "list", "The lands and what they give."),
   s("parts", "Capsule parts", "🧩", "list", "The parts of the capsule to find and repair."),
   s("relics", "Relics", "🏺", "list", "Places to discover."),
-  s("prefabs", "Prefabs", "🏘️", "list", "Ready-made groups of buildings."),
   s("skills", "Skills", "🎓", "list", "The starting skills."),
   s("difficulties", "Difficulties", "🔥", "list", "The difficulty levels."),
   s("townLevels", "Town levels", "🏙️", "list", "What second towns ask at each level."),

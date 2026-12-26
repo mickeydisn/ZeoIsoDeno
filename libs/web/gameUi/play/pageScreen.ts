@@ -8,9 +8,7 @@ import { type Clock, clockText, sunText } from "@iso-engine/game/clock.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { bookWindow } from "../book/bookWindow.ts";
-import { AdviceCard } from "../build/adviceCard.ts";
 import { cityWindow } from "../build/cityWindow.ts";
-import { plansWindow } from "../build/plansWindow.ts";
 import { trainsWindow } from "../build/trainsWindow.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { showChoice } from "../choiceCard.ts";
@@ -50,8 +48,8 @@ type Face<T> = Pick<T, keyof T>;
 /** What a hud of its own also tells: the boxes of its cards, that no mark may cover. */
 type CardsFace = {
   cards?(): Box[];
-  /** A hud that draws "À faire", the visitor, the advice and the help itself takes them: their own cards stay off the page. */
-  takeCards?(from: { tutorial: TutorialView; advice?: AdviceCard; help?: HelpCard }): void;
+  /** A hud that draws "À faire", the visitor and the help itself takes them: their own cards stay off the page. */
+  takeCards?(from: { tutorial: TutorialView; help?: HelpCard }): void;
 };
 /** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
 export interface ScreenLook {
@@ -61,7 +59,7 @@ export interface ScreenLook {
 }
 export type MakeLook = (host: HTMLElement, rules: Rules, words: Say, on: HudHandlers, windows: WindowDef[]) => ScreenLook;
 
-const WINDOWS = [plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow];
+const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow];
 
 export class PageScreen implements PlayScreen {
   hud!: Face<Hud>;
@@ -72,7 +70,6 @@ export class PageScreen implements PlayScreen {
   private asks!: ScreenAsks;
   private panel: ReturnType<typeof freePanel> | null = null;
   private trips!: OutingView;
-  private advice!: AdviceCard;
   private details = new DetailView();
   readonly ending = new EndScreen(() => this.windows.toggle("travel"));
   private cards = new HelpCard();
@@ -103,11 +100,10 @@ export class PageScreen implements PlayScreen {
     this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
     this.trips = new OutingView(() => asks.goToOuting(), () =>
       [...this.host.querySelectorAll(".jeu-tuto, .i2-left > *, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
-    this.advice = new AdviceCard((s) => asks.plan(s));
     if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
     const taken = own?.hud.takeCards ? own.hud : null;
-    taken?.takeCards!({ tutorial: this.tutorial, advice: this.advice, help: this.cards });
-    this.hud.root.append(this.trips.root, ...(taken ? [this.tutorial.arrow] : [this.tutorial.root, this.tutorial.arrow]), ...(own ? (taken ? [] : [this.tutorial.apart()]) : [this.day.root]), this.windows.root, ...(taken ? [] : [this.advice.root]), (this.follow ?? this.mini).root, this.ending.root, ...(taken ? [] : [this.cards.root]));
+    taken?.takeCards!({ tutorial: this.tutorial, help: this.cards });
+    this.hud.root.append(this.trips.root, ...(taken ? [this.tutorial.arrow] : [this.tutorial.root, this.tutorial.arrow]), ...(own ? (taken ? [] : [this.tutorial.apart()]) : [this.day.root]), this.windows.root, (this.follow ?? this.mini).root, this.ending.root, ...(taken ? [] : [this.cards.root]));
     this.rules = rules;
     window.addEventListener("zeoiso-town", () => this.windows.toggle("city"));
     window.addEventListener("keydown", (e) => {
@@ -186,7 +182,6 @@ export class PageScreen implements PlayScreen {
     const later = { ...this.asks.windowHost(), ...(this.follow ? { land: this.asks.scene.land } : {}) };
     this.later = later;
     this.windows.update(later);
-    this.advice.update(later, dt, (code) => say(rules, code));
     if (!this.follow) this.mini.update(later, dt);
     this.ending.update(state, rules);
     this.cards.update(state, rules, dt, !free && !state.planet && !!this.tutorial?.on);

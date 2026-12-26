@@ -2,7 +2,6 @@
  * The screen of the game (texts, windows, bars) as the play controller sees it. pageScreen.ts shows it in a page;
  * the tests give one that only writes down what it is told.
  */
-import type { Suggestion } from "@iso-engine/game/assistant.ts";
 import type { Outing } from "@iso-engine/game/outings.ts";
 import type { Clock } from "@iso-engine/game/clock.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
@@ -44,8 +43,6 @@ export interface ScreenAsks {
   visited(n: number): void;
   /** What the windows of the later systems see and may ask. */
   windowHost(): WindowHost;
-  /** Lays the assistant's advice as a plan; the text of the refusal, or "". */
-  plan(s: Suggestion): string;
 }
 
 /** One frame of a game played. */
@@ -53,7 +50,7 @@ export interface ScreenFrame {
   dt: number;
   state: GameState;
   rules: Rules;
-  /** Everything unlocked: no advice for beginners. */
+  /** Everything unlocked: the cards of a beginner stay off. */
   free: boolean;
 }
 

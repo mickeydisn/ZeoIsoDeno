@@ -25,7 +25,7 @@ export class Controls {
   details = false;
   /** Alt is down and nothing else happened: letting it go passes to the next view. */
   private altAlone = false;
-  /** What the next click on the ground places (a prefab, a saved plan). */
+  /** What the next click on the ground places (a site a window asked for). */
   armed: ((x: number, y: number) => void) | null = null;
 
   constructor(private play: PlayController) {

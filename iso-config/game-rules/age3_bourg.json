@@ -1880,15 +1880,6 @@
       "effects": { "builders": 2 }
     },
     {
-      "id": "plan_quartier",
-      "name": "Le plan de quartier",
-      "text": "Copie un quartier et pose-le ailleurs.",
-      "cost": [{ "id": "scroll", "n": 60 }, { "id": "bark", "n": 60 }],
-      "needs": ["batisseurs"],
-      "seconds": 3,
-      "effects": { "stamp": true }
-    },
-    {
       "id": "maconnerie",
       "name": "La maçonnerie",
       "text": "Un entrepôt de pierre à agrandir. Les grands magasins s’y ajoutent avec leurs recherches.",
@@ -1914,7 +1905,7 @@
       "text": "Des maisons de poutres autour d’une cour. Les maisons à colombages s’y ajoutent avec leur recherche.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 10 }],
       "needs": ["charpente", "poutres"],
-      "group": ["colombages", "batisseurs", "route_pavee", "plan_quartier"],
+      "group": ["colombages", "batisseurs", "route_pavee"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_home3"] }
@@ -1967,7 +1958,7 @@
       "item": "beam",
       "perMin": 12,
       "seconds": 120,
-      "plans": ["charrette", "outils_cuivre", "plan_quartier"]
+      "plans": ["charrette", "outils_cuivre"]
     }
   ],
   "texts": {

@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 /** The left column of the play screen: the performance line, "À faire", the visitor's offer, the alerts, the help. */
-import type { AdviceCard } from "../../../../../../libs/web/gameUi/build/adviceCard.ts";
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
@@ -23,7 +22,6 @@ export interface ColumnAsks {
 /** The shared views of the page whose content this column draws. */
 export interface ColumnSources {
   tutorial: TutorialView;
-  advice?: AdviceCard;
   help?: HelpCard;
 }
 
@@ -51,8 +49,8 @@ export class LeftColumn {
     return this.todo.foot;
   }
 
-  take({ tutorial, advice, help }: ColumnSources): void {
-    this.todo.take(tutorial, advice);
+  take({ tutorial, help }: ColumnSources): void {
+    this.todo.take(tutorial);
     this.offer.take(tutorial);
     this.help.take(help);
   }

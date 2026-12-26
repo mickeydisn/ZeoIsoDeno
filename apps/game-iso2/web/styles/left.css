@@ -31,10 +31,6 @@
 .i2-col kbd { margin-right: 3px; padding: 0 6px; border-radius: 6px; background: #000; font: 700 12px/20px var(--i2-font); display: inline-block; }
 .i2-col-link { min-height: 30px; padding: 0 2px; border: 0; background: transparent; text-align: left; font-size: max(12px, .84em) !important; color: var(--i2-dim) !important; }
 .i2-col-link:hover { text-decoration: underline; color: var(--i2-ink) !important; }
-.i2-col-idea { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 0; border: 0; background: transparent; text-align: left; color: var(--i2-gold) !important; }
-.i2-col-idea + p { margin-top: 4px; }
-.i2-col-acts { justify-content: flex-start; gap: 12px; }
-.i2-col-acts > .i2-btn { flex: none; }
 .i2-col-goals { margin: 0; padding: 0; list-style: none; }
 .i2-col-goals li { margin-top: 4px; font-size: max(12px, .9em); }
 .i2-col-goals li.ok { color: var(--i2-green-light); }

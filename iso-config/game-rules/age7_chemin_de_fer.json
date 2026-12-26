@@ -572,26 +572,5 @@
       "cap": 500
     }
   ],
-  "prefabs": [
-    {
-      "id": "station_quarter",
-      "name": "Quartier de la gare",
-      "age": 7,
-      "needs": "gare",
-      "builds": [{ "build": "station", "dx": 0, "dy": 0 }, { "build": "warehouse", "dx": 6, "dy": 0 }],
-      "paths": [
-        { "x": 0, "y": 5 },
-        { "x": 1, "y": 5 },
-        { "x": 2, "y": 5 },
-        { "x": 3, "y": 5 },
-        { "x": 4, "y": 5 },
-        { "x": 5, "y": 5 },
-        { "x": 6, "y": 5 },
-        { "x": 7, "y": 5 },
-        { "x": 8, "y": 5 },
-        { "x": 9, "y": 5 }
-      ]
-    }
-  ],
   "levelCosts": [{ "id": "7", "cost": [{ "id": "steel", "n": 8 }, { "id": "gear", "n": 4 }] }]
 }

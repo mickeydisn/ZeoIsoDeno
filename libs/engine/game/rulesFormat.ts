@@ -130,7 +130,6 @@ export function formatRules(rules: Rules): string {
     levels: rules.levels,
     levelCosts: rules.levelCosts,
     weather: rules.weather,
-    prefabs: rules.prefabs,
   };
   return pretty(body) + "\n";
 }

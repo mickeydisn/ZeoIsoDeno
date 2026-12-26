@@ -385,7 +385,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
-    ...savedLife(r), // difficulty, needs, quarter plans
+    ...savedLife(r), // difficulty, needs
   };
   Object.assign(state, cleanWorld(r, bad)); // World systems
   if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;

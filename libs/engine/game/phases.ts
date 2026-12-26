@@ -20,7 +20,7 @@ type Obj = Record<string, unknown>;
 export type PhaseFiles = Record<string, unknown>;
 
 /** The lists of a rules file whose entries have a key. */
-export const PHASE_LISTS = ["ages", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "difficulties", "skills", "prefabs", "planets", "levelCosts"] as const;
+export const PHASE_LISTS = ["ages", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "difficulties", "skills", "planets", "levelCosts"] as const;
 /** The objects of a rules file, completed field by field. */
 const PHASE_OBJECTS = ["settings", "texts", "start", "launch", "weather", "travel", "levels"] as const;
 const FILE_KEYS: readonly string[] = ["version", "description", "needs", ...RULES_KEYS.filter((k) => k !== "version" && k !== "description")];

@@ -61,7 +61,7 @@ Deno.test("conditions: every type used has its fields, and changing type keeps w
 });
 
 Deno.test("a new row has the fields every row of its list has", () => {
-  for (const key of ["harvest", "objectives", "ages", "neighbours", "prefabs", "links", "orders", "relics", "parts"]) {
+  for (const key of ["harvest", "objectives", "ages", "neighbours", "links", "orders", "relics", "parts"]) {
     const row = blankFor(game, [key, "[]"]) as Obj;
     for (const f of fieldsAt(game, [key, "[]"])) assertEquals(f.key in row, f.count === f.total, `${key}.${f.key}`);
   }

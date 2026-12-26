@@ -3,8 +3,8 @@
 import type { DayRules } from "../dailyLife.ts";
 import type { LevelCost, LevelRules } from "../levels.ts";
 import type { PATH_KINDS } from "../roads.ts";
-// life systems (difficulty, weather, night, needs, ghosts, prefabs)
-import type { DifficultyDef, LifeSettings, PrefabDef, SkillDef, WeatherRules } from "../lifeTypes.ts";
+// life systems (difficulty, weather, night, needs, ghosts)
+import type { DifficultyDef, LifeSettings, SkillDef, WeatherRules } from "../lifeTypes.ts";
 import type { WorldRules, WorldSettings } from "../worldTypes.ts";
 import type { BuildDef, HarvestRule, ItemDef, Recipe } from "./rules.ts";
 import type { Stack } from "./shared.ts";
@@ -89,8 +89,6 @@ export interface UnlockDef {
     bridgeMax?: number;
     /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
     builders?: number;
-    /** The quarter plan: the action `stamp` copies buildings and their paths elsewhere. */
-    stamp?: boolean;
   };
   /** Researches that must be done first. */
   needs?: string[];
@@ -232,7 +230,6 @@ export interface Rules extends WorldRules {
   levels?: LevelRules;
   levelCosts?: LevelCost[];
   weather?: WeatherRules;
-  prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */
   orders?: OrderDef[];
   version: number;

@@ -6,9 +6,8 @@ import { takes } from "../stacks.ts";
 import { addTo, dismiss } from "../walking.ts";
 import { intakeOf } from "../tableWork.ts";
 import { giveBack, keepGrade } from "../grade.ts";
-import { baseCells, newGrow, shareHands } from "../growing.ts";
+import { newGrow, shareHands } from "../growing.ts";
 import { shoreTiles } from "../quarters.ts";
-import { kindOf } from "../roads.ts";
 import { skillOf } from "../skills.ts";
 import { payFromBag } from "../builders.ts";
 import { orderRise } from "../rise.ts";
@@ -145,55 +144,6 @@ export function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: b
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
   return p;
-}
-
-/**
- * The quarter plan: copies the buildings `ids` and the path tiles around them `dx`, `dy` tiles away.
- * The copies are building sites (the cost is paid now, from the bag). Everything or nothing.
- */
-export function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
-  const { s, rules } = c;
-  if (!Array.isArray(ids) || !ids.length || ids.length > 60 || !finite(dx, dy)) throw new Refusal("unknown");
-  if (!s.unlocks.some((id) => unlockOf(rules, id)?.effects.stamp)) throw new Refusal("need_plan");
-  dx = Math.round(dx);
-  dy = Math.round(dy);
-  if (dx === 0 && dy === 0) throw new Refusal("unknown");
-  // the parts of a growing building are not copied on their own
-  const from = [...new Set(ids)].map((id) => placedOf(s, id)).filter((p) => !p?.part);
-  if (!from.length || from.some((p) => !p || !p.built)) throw new Refusal("unknown");
-  const src = from as Placed[];
-  // the player stands near the new quarter
-  let mx = 0, my = 0;
-  for (const p of src) {
-    const m = centerOf(p);
-    mx += m.x;
-    my += m.y;
-  }
-  const mid = { x: mx / src.length + dx, y: my / src.length + dy };
-  if (s.player && dist(s.player, mid) > rules.settings.placeReach * 2) throw new Refusal("far", { n: rules.settings.placeReach * 2 });
-  // the path tiles of the quarter: those inside the frame of the buildings, with 2 tiles around
-  const xs = src.flatMap((p) => p.cells.map((k) => k.x)), ys = src.flatMap((p) => p.cells.map((k) => k.y));
-  // a grown building is copied as it was placed
-  const [x0, x1, y0, y1] = [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...ys) - 2, Math.max(...ys) + 2];
-  const tiles: Point[] = [];
-  for (const k of Object.keys(s.paths)) {
-    const [x, y] = k.split(",").map(Number);
-    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) tiles.push({ x: x + dx, y: y + dy });
-  }
-  const made: number[] = [];
-  for (const p of src) {
-    const site = placeOne(c, { type: "place", build: p.build, x: p.x + dx, y: p.y + dy, r: p.r, cells: baseCells(p).map((k) => ({ x: k.x + dx, y: k.y + dy })) }, false);
-    made.push(site.id);
-  }
-  const taken = new Set<string>();
-  for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
-  const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
-  // each kind is copied as it is (and paid)
-  for (const kind of ["earth", "planks", "gravel", "stone", "flagstone", "asphalt", "rail", "erail"] as const) { // a belt is drawn again by hand
-    const same = fresh.filter((f) => kindOf(s.paths[tileKey(f.x - dx, f.y - dy)]) === kind);
-    if (same.length) paths(c, same, true, kind);
-  }
-  c.events.push({ type: "stamped", ids: made });
 }
 
 /** The player holds E on a building site: `dt` seconds of work. */

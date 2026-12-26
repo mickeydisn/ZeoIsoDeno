@@ -3,7 +3,7 @@
 import type { GroundBack, GroundTool } from "../terraform.ts";
 import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
 import type { RailOp } from "../trainTypes.ts";
-// life systems (difficulty, weather, night, needs, ghosts, prefabs)
+// life systems (difficulty, weather, night, needs, ghosts)
 import type { LifeAction, LifeEvent } from "../lifeTypes.ts";
 import type { WorldAction, WorldEvent } from "../worldTypes.ts";
 import type { PathKind, Point, Stack } from "./shared.ts";
@@ -60,8 +60,6 @@ export type Action =
   | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
   | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges
-  /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
-  | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }
   /** Puts a research in the line of the next ones (at most 5). */
   | { type: "study"; unlock: string }
@@ -155,8 +153,6 @@ export type GameEvent =
   | { type: "rite"; id: number; build: string }
   /** An order is fulfilled; `plans`: the choice now waiting (empty: there was no plan left to give). */
   | { type: "orderDone"; order: string; plans: string[] }
-  /** A quarter was copied: the ids of the new building sites. */
-  | { type: "stamped"; ids: number[] }
   /** The village ate: `n` of `item`. */
   | { type: "ate"; item: string; n: number }
   /** The settings of a building changed. */

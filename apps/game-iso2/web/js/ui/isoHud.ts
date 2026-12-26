@@ -167,7 +167,7 @@ export class IsoHud implements HudFace {
     return defs.map((d) => (d.id === "city" ? this.town.def : d));
   }
 
-  /** What else the town opens: plans, trains, travel, launch, and the orders of the capsule. */
+  /** What else the town opens: trains, travel, launch, and the orders of the capsule. */
   private townOthers(): { id: string; label: string; go(): void }[] {
     const s = this.state, rules = this.rules;
     const windows = (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))

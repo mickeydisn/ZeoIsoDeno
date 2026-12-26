@@ -2678,16 +2678,6 @@
           "where": [
             "libs/web/gameUi/flowsPanel.ts"
           ]
-        },
-        {
-          "id": "plans",
-          "title": "Plans enregistrés et collés",
-          "state": "doing",
-          "effort": "S",
-          "detail": "Reste : fenêtre branchée ; jamais un plan enregistré puis collé dans le jeu 2D.",
-          "where": [
-            "libs/web/gameUi/build/plansWindow.ts"
-          ]
         }
       ]
     },

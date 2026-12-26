@@ -8,7 +8,7 @@ import type { Grade, GradeOptions } from "../grade.ts";
 import type { Plot } from "../plot.ts";
 import type { Rail } from "../trainTypes.ts";
 import type { Sailing } from "../sailing.ts";
-// life systems (difficulty, weather, night, needs, ghosts, prefabs)
+// life systems (difficulty, weather, night, needs, ghosts)
 import type { CitizenDay, LifePlaced, LifeState } from "../lifeTypes.ts";
 import type { WorldState } from "../worldTypes.ts";
 import type { Belt } from "./rulesGoals.ts";

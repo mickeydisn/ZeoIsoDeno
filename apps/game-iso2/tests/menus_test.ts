@@ -301,7 +301,7 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals([inside("depot"), inside("greniers")], [["hotte", "pont"], ["brouette", "grenier", "lampes", "outils_fer"]]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
   // the two houses of age 3, each with its improvements; a research stands in one frame only
-  assertEquals(inside("pan_de_bois"), ["batisseurs", "colombages", "plan_quartier", "route_pavee"]);
+  assertEquals(inside("pan_de_bois"), ["batisseurs", "colombages", "route_pavee"]);
   assertEquals(inside("maconnerie"), ["charrette", "entrepot", "grand_sac", "pont_pierre"]);
   for (const id of ["charrette", "pont_pierre"]) assert(lay.links.some((l) => l.from === "route_pavee" && l.to === id), id);
   const loom = box("cour_artisans").parts[4];

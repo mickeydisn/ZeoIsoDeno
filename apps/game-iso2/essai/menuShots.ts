@@ -152,7 +152,6 @@ const SCENES: Record<string, Scene> = {
     await clickText(p, "Tout voir");
   } },
   production: { size: [1280, 720], query: "state=ville", run: (p) => p.evaluate(() => (globalThis as unknown as Trial).trial.hud.toggleFlows()) },
-  plans: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "plans") },
   bourg: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "city") },
   livre: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "book") },
   relais: { size: [1280, 720], query: "", run: (p) => openPlaced(p, "relay") },

@@ -1,8 +1,8 @@
 /**
- * The types of the "life" systems: difficulty, weather, night, needs, ghosts and haulers,
- * prefabs and saved quarter plans. `types.ts` adds them to Rules, GameState, Action and GameEvent.
+ * The types of the "life" systems: difficulty, weather, night, needs, ghosts and haulers.
+ * `types.ts` adds them to Rules, GameState, Action and GameEvent.
  */
-import type { PathKind, Point, Stack, Rise } from "./types.ts";
+import type { Stack, Rise } from "./types.ts";
 
 export type DifficultyId = "easy" | "normal" | "hard" | "expert";
 
@@ -100,40 +100,9 @@ export interface Needs {
   leaveAt?: number;
 }
 
-export interface PathPoint extends Point {
-  kind?: PathKind;
-}
-/** One building of a prefab, relative to the point chosen. `w`, `h`: its footprint (1 by default). */
-export interface PrefabBuild {
-  build: string;
-  dx: number;
-  dy: number;
-  r?: number;
-  w?: number;
-  h?: number;
-}
-export interface PrefabDef {
-  id: string;
-  name: string;
-  /** The age the prefab is offered from, and a research it may need. */
-  age?: number;
-  needs?: string;
-  builds: PrefabBuild[];
-  paths: PathPoint[];
-}
-export interface QuarterPlan {
-  name: string;
-  builds: { build: string; r: number; dx: number; dy: number; cells: Point[] }[];
-  paths: PathPoint[];
-}
-
 export type LifeAction =
   | { type: "difficulty"; id: string }
-  | { type: "skill"; id: string }
-  | { type: "prefab"; id: string; x: number; y: number }
-  | { type: "savePlan"; name: string; ids: number[] }
-  | { type: "deletePlan"; name: string }
-  | { type: "usePlan"; name: string; x: number; y: number };
+  | { type: "skill"; id: string };
 
 export type LifeEvent =
   /** A citizen left the village: `why` is a text code. */
@@ -181,8 +150,6 @@ export interface LifeState {
   needs?: Needs;
   /** The living city (city.ts); absent: still a camp. */
   city?: CityState;
-  /** Saved quarter plans. */
-  plans?: QuarterPlan[];
 }
 /** Fields a building gets: the pieces still to bring to a ghost site, the cost factor paid. */
 export interface LifePlaced {

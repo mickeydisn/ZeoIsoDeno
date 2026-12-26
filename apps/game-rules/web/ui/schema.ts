@@ -1,7 +1,7 @@
 /**
  * What the page knows about the shape of the rules, without any DOM (so it is tested alone).
  *
- * The rules have many small sections (neighbours, prefabs, levels...). Rather than one hand-written form
+ * The rules have many small sections (neighbours, links, levels...). Rather than one hand-written form
  * per field, the generic editor (valueEditor.ts) reads the shape from the data itself: the values found
  * at the same place in every age (`examplesAt`) say which fields exist, of what kind, and which ones
  * every entry has. On top of that, a few names are known: a field called `item` points to an item,
@@ -245,13 +245,13 @@ const LABELS: Record<string, string> = {
   more: "More", reach: "Reach", color: "Colour", stack: "Stack size", effects: "Effects", auto: "Given automatically when",
   carry: "Carrier load", bag: "Bag slots", walk: "Walk faster (share)", posts: "Posts faster (share)",
   bridge: "Bridge (wood per water tile)", ores: "Ores opened", fed: "Fed village", slow: "Slow", bridgeMax: "Bridge max (tiles)",
-  builders: "Builders faster (×)", stamp: "Quarter plan", towns: "Second towns", foods: "Foods", names: "Citizen names",
+  builders: "Builders faster (×)", towns: "Second towns", foods: "Foods", names: "Citizen names",
   pathKinds: "Path kinds", monthNames: "Month names", seasonNames: "Season names", vein: "Vein (label prefix)",
   fewCode: "Refusal text code", regrowPerMin: "Regrows per minute", restPerMin: "Rest per minute", grow: "Grows in (s)",
   winterStop: "Stops in winter", in: "Inputs", out: "Outputs", deep: "Per deeper level", rain: "Rain", fog: "Fog",
   snow: "Snow", field: "Fields", chance: "Chance", noRain: "No rain", coldNights: "Cold nights", travel: "Travel",
   cargo: "Cargo", flightFuel: "Fuel per flight", flightCargo: "Cargo per flight", launch: "Launch", levels: "Building levels",
-  beds: "Beds", relics: "Relics", parts: "Parts", neighbours: "Neighbours", links: "Links", prefabs: "Prefabs",
+  beds: "Beds", relics: "Relics", parts: "Parts", neighbours: "Neighbours", links: "Links",
   townLevels: "Town levels", levelCosts: "Level costs", difficulties: "Difficulties", skills: "Skills", weather: "Weather",
   biomes: "Biomes", planets: "Planets", orders: "Orders", settings: "Settings", texts: "Texts", type: "Type",
 };

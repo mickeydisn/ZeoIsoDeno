@@ -20,7 +20,6 @@ import { sendAway } from "./homes.ts";
 import { convertGrown } from "./growRedo.ts";
 import { takeSkill } from "./skills.ts";
 // life systems
-import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
 import { bringSite, firstSite } from "./siteStatus.ts";
 import { bringRise, cancelRise } from "./rise.ts";
 import { rulesOn } from "./planets.ts";
@@ -54,7 +53,7 @@ import { fogOn } from "./fog.ts";
 import type { Action, GameEvent, GameState, HarvestRule, Point, Rules, WorldView } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-import { assign, configure, dismantle, equip, free, place, placeOne, stamp, work } from "./state/build.ts";
+import { assign, configure, dismantle, equip, free, place, work } from "./state/build.ts";
 import { hitsNeeded, oreLocked } from "./state/common.ts";
 import { cancel, craft } from "./state/craft.ts";
 import { deposit, take } from "./state/depot.ts";
@@ -133,7 +132,7 @@ export { hitsNeeded } from "./state/common.ts";
  * Routes between buildings are kept from one tick to the next, because a tick changes neither the
  * paths nor the buildings. The memory belongs to a state: it is found again from the `paths` of the
  * state that comes back from `reduce`, and only if its `placed` list is the same one. A tick and the
- * actions of KEEPS_ROUTES hand the memory on; a build, a path, a stamp... start again from nothing. It only saves time: it never changes a result.
+ * actions of KEEPS_ROUTES hand the memory on; a build, a path... start again from nothing. It only saves time: it never changes a result.
  */
 const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]>; graph?: Ctx["graph"] }>();
 
@@ -251,8 +250,6 @@ function handle(c: Ctx, a: Action) {
       return restudy(c, a.from, a.to);
     case "stopResearch":
       return stopResearch(c);
-    case "stamp":
-      return stamp(c, a.ids, a.dx, a.dy);
     case "configure":
       return configure(c, a.id, a.set);
     case "assign":
@@ -314,14 +311,6 @@ function handle(c: Ctx, a: Action) {
       if (no) throw new Refusal(no.code, no.vars);
       return;
     }
-    case "prefab":
-      return usePrefab(c, a.id, a.x, a.y, layHooks(c));
-    case "savePlan":
-      return savePlan(c, a.name, a.ids, layHooks(c));
-    case "deletePlan":
-      return deletePlan(c, a.name, layHooks(c));
-    case "usePlan":
-      return usePlan(c, a.name, a.x, a.y, layHooks(c));
     default: {
       const no = worldAction(c, a); // World systems
       if (no === undefined) throw new Refusal("unknown");
@@ -329,17 +318,5 @@ function handle(c: Ctx, a: Action) {
     }
   }
 }
-
-/** What blueprint.ts borrows: ghost sites, path tiles, refusals. */
-function layHooks(c: Ctx): LayHooks {
-  return {
-    place: (build, x, y, r, cells) => placeOne(c, { type: "place", build, x, y, r, cells, plan: true }, false).id,
-    paths: (tiles, kind) => paths(c, tiles, true, kind),
-    refuse: (code, vars) => {
-      throw new Refusal(code, vars);
-    },
-  };
-}
-
 
 export { MAX_TICK } from "./state/time.ts";

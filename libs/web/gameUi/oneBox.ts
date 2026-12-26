@@ -5,7 +5,7 @@
  */
 
 /** From the most important to the least: what runs out first comes first, help can wait. */
-export const BOXES = ["rank", "outing", "visit", "alerts", "order", "help", "advice"] as const;
+export const BOXES = ["rank", "outing", "visit", "alerts", "order", "help"] as const;
 export type Box = typeof BOXES[number];
 
 const SELECTOR: Record<Box, string> = {
@@ -15,7 +15,6 @@ const SELECTOR: Record<Box, string> = {
   alerts: ".jeu-alerts",
   order: ".zo-mini",
   help: ".hp-card",
-  advice: ".jeu-advice",
 };
 
 /** The one box to show among those that have something to say. During the first steps only a rank may speak. */

@@ -129,7 +129,7 @@ Deno.test("every building and every research has a panel told by what it is, nev
   assertEquals(of(["ferme", "cuisson", "semailles", "cloture", "ecurie"]), ["food", "food", "food", "food", "food"]);
   assertEquals(of(["tissage", "outils_fer", "batisseurs", "vapeur", "poteaux", "moulin_vent"]), ["work", "work", "work", "work", "work", "work"]);
   assertEquals(of(["grenier", "hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis", "rail_electrique"]), Array(9).fill("store"));
-  assertEquals(of(["charpente", "jardins", "toits_goudron", "plan_quartier", "lampes", "kiosque", "affiches", "terrasse"]), Array(8).fill("home"));
+  assertEquals(of(["charpente", "jardins", "toits_goudron", "lampes", "kiosque", "affiches", "terrasse"]), Array(7).fill("home"));
   assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), Array(8).fill("town"));
 });
 

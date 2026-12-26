@@ -34,7 +34,7 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
     open: () => {},
     move: (id) => calls.push(["move", id]),
     remove: (id) => calls.push(["remove", id]),
-    others: () => [{ id: "plans", label: "Plans", go: () => calls.push("plans") }],
+    others: () => [{ id: "orders", label: "Commandes", go: () => calls.push("orders") }],
     close: () => calls.push("close"),
   }, extra);
   const host = { rules, state: s, act: () => "", arm() {}, tool() {}, ghost() {}, look: (x: number) => calls.push(["look", x]) };
