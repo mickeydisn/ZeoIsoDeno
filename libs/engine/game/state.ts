@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { startLimit } from "./limits.ts";
 import { clearGround, siteRefused } from "./clearing.ts";
 import { ageWhy, convertFilters, roomFor as storeRoom, takes } from "./stacks.ts";
 import { addTo, dismiss } from "./walking.ts";
@@ -689,6 +690,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (over) p.over = over;
   if (plot) keepGrade(s, plot);
   if (def.grows) p.grow = newGrow((s.seed + p.id * 7919) >>> 0, plot?.level ?? c.view?.growLand?.(s).level(p.x, p.y) ?? 0, cells.length);
+  startLimit(rules, p);
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
   return p;

@@ -10,7 +10,7 @@ import { grow } from "../../generator/building/grow/grow.ts";
 import { layoutOf } from "../../generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growMissing } from "../growing.ts";
-import { limitSet, productLimits } from "../limits.ts";
+import { limitSet, productLimits, startLimit } from "../limits.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { availableBuilds, checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -199,10 +199,27 @@ Deno.test("grow_craft1: each product of a table part has its limit; the one at i
   const all = (item: string) => amount(part().store, item) + amount(v.placed(v.pile).store, item);
   assertEquals(all("tablet"), 1);
   assert(all("peg") > 0 && !part().enough, JSON.stringify(part()));
-  assertEquals(productLimits(v.s(), rules, part()).map((x) => [x.item, x.limit, x.enough]), [["tablet", 1, true], ["peg", null, false]]);
+  assertEquals(productLimits(v.s(), rules, part()).map((x) => [x.item, x.limit, x.enough]), [["tablet", 1, true], ["peg", 60, false]]);
   v.act({ type: "configure", id: part().id, set: limitSet(rules, part(), "peg", 1) });
   v.act({ type: "tick", dt: 0.25 });
   assert(part().enough);
+});
+
+Deno.test("a new building that makes something stops at one stack: a part of a growing one, one placed alone, every recipe ticked later; the player may lift it", () => {
+  const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "slab", n: 1 }]);
+  const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.part.kind === "slab")!, limits = () => productLimits(v.s(), rules, part()).map((x) => x.limit);
+  assertEquals(limits(), [60]);
+  v.act({ type: "configure", id: part().id, set: { recipes: ["tablet", "peg"] } });
+  assertEquals(limits(), [60, 60]);
+  v.act({ type: "configure", id: part().id, set: limitSet(rules, part(), "peg", null) });
+  assertEquals(limits(), [60, null]);
+  const alone = (build: string) => {
+    const p = { build } as Placed;
+    startLimit(rules, p);
+    return p.conf;
+  };
+  assertEquals(rules.builds.filter((b) => b.workshop || b.extractor).filter((b) => alone(b.id)?.stopAt !== 60).map((b) => b.id), []);
+  assertEquals(rules.builds.filter((b) => b.role === "depot" || b.houses).filter((b) => alone(b.id)).map((b) => b.id), []);
 });
 
 Deno.test("a harvest post stops at its limit, counting what it holds when no reserve is linked", () => {

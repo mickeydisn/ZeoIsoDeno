@@ -4,6 +4,7 @@
  * off a building keeps off them. The flat ground under them is worked out from the state (`growGround`), never
  * written in `earth`. Pure.
  */
+import { startLimit } from "./limits.ts";
 import { placedOf, Refusal } from "./common.ts";
 import { keptOf, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
@@ -643,6 +644,7 @@ function openPart(c: Ctx, p: Placed, kind: string, tiles: GrowCell[]): void {
       q.cells = [...q.cells, ...cells];
     } else {
       q = { id: c.s.nextId++, build: partBuild(c.rules, p.build, kind, work.build), part: { of: p.id, kind, n: 1 }, x: cells[0].x, y: cells[0].y, r: p.r, cells, age: c.s.age, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...(defOf(c.rules, work.build)?.herd ? { heads: 0 } : {}) }; // a pen starts empty, as one placed alone
+      startLimit(c.rules, q);
       c.s.placed.push(q);
     }
     c.events.push(q.part!.n === 1 ? { type: "partOpened", id: q.id, of: p.id, kind } : { type: "partGrown", id: q.id, of: p.id, kind, n: q.part!.n });

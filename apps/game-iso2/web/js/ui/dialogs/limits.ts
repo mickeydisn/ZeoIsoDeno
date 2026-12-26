@@ -2,6 +2,7 @@
 /** How much is enough of each product of a workshop or post: set where its work is shown. */
 import { limitSet, productLimits } from "@iso-engine/game/limits.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
@@ -9,14 +10,14 @@ import { limitText } from "./growOrder.ts";
 import type { Win } from "./win.ts";
 
 /** The numbers − and + go through; past the last: no limit. */
-const STEPS = [10, 20, 50, 100, 200, 500];
+const STEPS = [10, 20, STORE_STACK, 100, 200, 500];
 export const lessLimit = (now: number | null): number | null => now === null ? 100 : STEPS.filter((n) => n < now).pop() ?? null;
 export const moreLimit = (now: number | null): number | null => STEPS.find((n) => n > (now ?? Infinity)) ?? null;
 
-/** What it makes, and what it no longer makes but has a limit: the other recipes have nothing to set. */
+/** What it makes, and what it no longer makes but was given a limit of its own (not the one it starts with): the other recipes have nothing to set. */
 function shownLimits(v: Win, q: Placed) {
   const made = new Set(productLimits(v.s, v.rules, q).map((l) => l.item));
-  return productLimits(v.s, v.rules, q, undefined, true).filter((l) => made.has(l.item) || l.limit !== null);
+  return productLimits(v.s, v.rules, q, undefined, true).filter((l) => made.has(l.item) || (l.limit !== null && l.limit !== STORE_STACK));
 }
 
 const SAID = "S'arrêter quand il y en a assez";

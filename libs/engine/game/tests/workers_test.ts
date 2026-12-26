@@ -119,6 +119,7 @@ Deno.test("work: a path cut stops the production and says why; mending it starts
 Deno.test("work: a full pile stops the worker and says so; taking wood restarts him", () => {
   const c = camp();
   let s = structuredClone(c.state);
+  for (const p of s.placed) delete p.conf; // no limit: the pile alone stops him
   s.placed.find((p) => p.id === c.pile)!.store = [{ id: "wood", n: 60 }];
   s = pass(s, 200).state;
   assertEquals(s.citizens[0].why?.code, "reserve_full");

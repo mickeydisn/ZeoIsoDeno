@@ -45,7 +45,7 @@ Deno.test("off : l'atelier s'arrête, son habitant est libéré, les porteurs ne
   const off = conf(s, h.id.charpentier, { off: true });
   assertEquals(off.events.map((e) => e.type), ["configured"]);
   s = off.state;
-  assertEquals(at(s, h.id.charpentier).conf, { off: true });
+  assertEquals(at(s, h.id.charpentier).conf, { off: true, stopAt: 60 });
   assertEquals(at(s, h.id.charpentier).worker, null);
   assertEquals(s.citizens.find((z) => z.id === worker)!.job === h.id.charpentier, false);
   // plus rien n'est fait, rien n'est apporté ; la cause est écrite
@@ -60,7 +60,7 @@ Deno.test("off : l'atelier s'arrête, son habitant est libéré, les porteurs ne
   assertEquals([f.status, f.why?.code], ["blocked", "switched_off"]);
   // rallumé : un habitant revient, et ça produit
   const on = pass(conf(later, h.id.charpentier, { off: false }).state, 90);
-  assertEquals(at(on, h.id.charpentier).conf, undefined);
+  assertEquals(at(on, h.id.charpentier).conf, { stopAt: 60 });
   assert(planksOf(on) > before, `${planksOf(on)} contre ${before}`);
 });
 

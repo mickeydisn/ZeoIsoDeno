@@ -5,6 +5,7 @@
  */
 import { route } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
+import { STORE_STACK } from "./stacks.ts";
 import { tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { amountOf, why } from "./walking.ts";
 import type { BuildConfSet, GameState, Placed, Rules, Why } from "./types.ts";
@@ -24,6 +25,11 @@ export function productsOf(rules: Rules, p: Placed): string[] {
   if (def?.tableOf) return tickedBuilds(rules, p).map((b) => b.workshop!.out[0].id);
   const item = def?.workshop?.out[0]?.id ?? def?.extractor?.item;
   return item ? [item] : [];
+}
+
+/** A new building that makes something stops at one stack of each product, until the player says otherwise. */
+export function startLimit(rules: Rules, p: Placed): void {
+  if (productsOf(rules, p).length && !p.conf?.stopAt && !p.conf?.stopAts) p.conf = { ...p.conf, stopAt: STORE_STACK };
 }
 
 export const limitOf = (p: Placed, item: string): number | null => p.conf?.stopAts?.[item] ?? p.conf?.stopAt ?? null;

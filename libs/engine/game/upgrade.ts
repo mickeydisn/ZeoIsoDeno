@@ -2,6 +2,7 @@
  * The actions on a building that stands: `upgrade` (extend, improve) and `reconvert` (a mine whose
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
+import { startLimit } from "./limits.ts";
 import { clearGround, siteRefused } from "./clearing.ts";
 import { lodgedAt } from "./homes.ts";
 import { keepGrade } from "./grade.ts";
@@ -114,7 +115,7 @@ export function changeApply(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | 
     p.x = cells[0].x;
     p.y = cells[0].y;
   }
-  if (into.role !== old.role) delete p.conf;
+  if (into.role !== old.role) delete p.conf, startLimit(c.rules, p);
   // the crew stays, as far as the new building has places
   const crew = s.citizens.filter((z) => z.job === p.id);
   const keep = into.role === old.role && !isOff(p) ? placesOf(into) : 0;

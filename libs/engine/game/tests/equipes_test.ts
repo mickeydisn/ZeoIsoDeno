@@ -44,7 +44,7 @@ Deno.test("crew : plus de monde appelle tout de suite le plus proche relié, un 
   // l'appel est immédiat : pas besoin d'un tick
   const r = conf(s, h.id.poste, { crew: 3 });
   assertEquals(crew(r.state, h.id.poste).length, 3);
-  assertEquals(at(r.state, h.id.poste).conf, { crew: 3 });
+  assertEquals(at(r.state, h.id.poste).conf, { stopAt: 60, crew: 3 });
   // trop de places demandées : refusé, avec le nombre de places
   const big = conf(s, h.id.poste, { crew: 4 });
   assertEquals(reason(big.events), "crew_too_big");
@@ -101,7 +101,7 @@ Deno.test("crew : avec moins de monde, le dernier arrivé part, après avoir pos
   assertEquals(later.citizens.find((z) => z.id === last.id)!.job, null);
   assertEquals(later.citizens.find((z) => z.id === last.id)!.quit, undefined);
   assert((at(later, h.id.pile).store.find((x) => x.id === "wood")?.n ?? 0) >= before + carried, "what it carried was put down in the reserve");
-  assertEquals(at(later, h.id.poste).conf, undefined); // 1 is the normal: no setting kept
+  assertEquals(at(later, h.id.poste).conf, { stopAt: 60 }); // 1 is the normal: no setting kept
 });
 
 Deno.test("crew : sans habitant libre l'appel attend, et le premier libéré vient ; tous pris : crew_short", () => {
@@ -159,7 +159,7 @@ Deno.test("assign et free : le joueur envoie une personne précise, elle garde c
   s = r.state;
   const A = s.citizens.find((z) => z.id === a.id)!;
   assertEquals([A.job, A.pinned], [h.id.poste, true]);
-  assertEquals(at(s, h.id.poste).conf, { crew: 2 });
+  assertEquals(at(s, h.id.poste).conf, { stopAt: 60, crew: 2 });
   assertEquals(crew(s, h.id.poste).length, 2);
   // le troisième : complet à 3 places, le quatrième refusé
   s = sim(s, { type: "assign", citizen: b.id, post: h.id.poste }, FOREST).state;
@@ -199,7 +199,7 @@ Deno.test("sauvegarde : l'équipe voulue, les personnes épinglées et celles qu
   assertEquals(back.state, s);
   assert(back.state!.citizens.some((z) => z.pinned) && back.state!.citizens.every((z) => z.job === null || z.since !== undefined));
   assertEquals(crew(back.state!, h.id.poste).length, 3);
-  assertEquals(at(back.state!, h.id.poste).conf, { crew: 3 });
+  assertEquals(at(back.state!, h.id.poste).conf, { stopAt: 60, crew: 3 });
   assert(one);
   // a save from before the crews (a citizen with a job, `worker` set, nothing else) still works the same
   const raw = JSON.parse(serialize(s));
