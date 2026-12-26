@@ -295,13 +295,17 @@ Deno.test("reduce: the old state is never changed, the same actions give the sam
 });
 
 Deno.test("reduce: no clock, no random, no Deno, no DOM in the rules code", () => {
-  const dir = new URL("../", import.meta.url);
-  for (const e of Deno.readDirSync(dir)) {
-    if (!e.isFile || !e.name.endsWith(".ts")) continue;
+  const root = new URL("../", import.meta.url);
+  // every sub-folder too, but the tests and rulesAnalysis (a command line tool)
+  const files = (dir: URL): URL[] =>
+    [...Deno.readDirSync(dir)].flatMap((e) =>
+      e.isDirectory ? (["tests", "rulesAnalysis"].includes(e.name) ? [] : files(new URL(`${e.name}/`, dir))) : e.name.endsWith(".ts") ? [new URL(e.name, dir)] : []
+    );
+  for (const file of files(root)) {
     // the code without its comments
-    const code = Deno.readTextFileSync(new URL(e.name, dir)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
+    const code = Deno.readTextFileSync(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
     for (const bad of [/Date\.now/, /new Date/, /Math\.random/, /\bDeno\./, /\bdocument\./, /\bwindow\./, /\bfetch\(/, /\blocalStorage/]) {
-      assert(!bad.test(code), `${e.name} uses ${bad}`);
+      assert(!bad.test(code), `${file.pathname.slice(root.pathname.length)} uses ${bad}`);
     }
   }
 });
