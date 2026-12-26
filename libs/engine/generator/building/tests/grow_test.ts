@@ -1,4 +1,5 @@
 /** Growing buildings (grow/): what was grown stays, the close is thrown away, the same ask gives the same building. */
+import { isGardenTile } from "../../../game/courts.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
 import { blocksOf } from "../grow/blocks.ts";
@@ -279,8 +280,8 @@ Deno.test("grow: court and paths are walkable, the parts are not", () => {
     const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed), walk = walkableOf(layout);
     for (const [x, y, name] of a.grown) {
       const l = layer.get(a.names[name])!;
-      // the court is walked on, and so is a gallery (it covers the way round the court)
-      if (l === "FP" || l === "path" || RESEARCH_KINDS[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
+      // the court is walked on, and so are a garden and a gallery (it covers the way round the court)
+      if (l === "FP" || isGardenTile(a.names[name]) || l === "path" || RESEARCH_KINDS[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
       else if (l !== "F") assert(!walk.has(`${x},${y}`), `${id}: ${l} at ${x},${y}`);
     }
   }

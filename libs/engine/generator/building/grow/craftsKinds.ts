@@ -33,7 +33,13 @@ export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
 };
 /** The shared ground each one starts with, five tiles by five. */
 export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
-export const CRAFTS: Family = { kinds: CRAFT_KINDS, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 6, trails: true } };
+/**
+ * In the quarter of age 4 the steelworks and the glass cone lean on the halls too, with the paper mill, the bindery and
+ * the saltworks: their backs stand against the wall. The sand washer and the windmill stand apart, for water and wind.
+ * The later quarters keep them apart.
+ */
+const LEANING: Readonly<Record<string, CraftKind>> = { ...CRAFT_KINDS, cone4: { ...CRAFT_KINDS.cone4, how: "lean", joint: -1.35 }, steel4: { ...CRAFT_KINDS.steel4, how: "lean", joint: -0.1 } };
+export const CRAFTS: Family = { kinds: LEANING, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 14, along: true, beside: true, trails: true } };
 
 /** The four tiles of an older trade in reading order: the piece of its kit and its turn; the signed corner stands behind. */
 export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

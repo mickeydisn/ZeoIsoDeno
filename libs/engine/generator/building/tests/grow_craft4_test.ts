@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/courts.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { craftGraph, craftRecipe } from "../grow/craftsGraph.ts";
-import { CRAFT_KINDS } from "../grow/craftsKinds.ts";
+import { CRAFT_KINDS, CRAFTS } from "../grow/craftsKinds.ts";
 import { grow } from "../grow/grow.ts";
 import { isSail, SAILS, sailsOver } from "../grow/sails.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";
@@ -57,6 +57,20 @@ Deno.test("works of age 4: wings with real corners, some with a fork, and one ne
   }
   assert(forks >= 2, `${forks} forks`);
   assert(alone <= 14, `${alone} halls alone`);
+});
+
+Deno.test("works of age 4: most of the trades that can lean touch a hall", () => {
+  const leans = Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].how === "lean");
+  assertEquals(leans, ["paper4", "book4", "salt4", "cone4", "steel4"]);
+  let touch = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const cells = [...works(seed)], halls = new Set(cells.filter(([, n]) => /^Hall4/.test(n)).map(([k]) => k));
+    touch += leans.filter((k) => cells.some(([c, n]) => {
+      const [x, y] = c.split(",").map(Number);
+      return n.toLowerCase().startsWith(`${k}lone`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => halls.has(`${x + i},${y + j}`));
+    })).length;
+  }
+  assert(touch >= 0.7 * 8 * leans.length, `${touch} of ${8 * leans.length}`);
 });
 
 Deno.test("sails: each position names the pictures that were baked, all of them", () => {

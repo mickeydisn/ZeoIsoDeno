@@ -15,6 +15,7 @@ import { COLUMNS, panelOf, panelOfBuild, PANELS } from "../research/panels.ts";
 import { CARD_GAP, type Box, type Cards, quarterBuild, SIZES, treeCards, treePlan } from "../research/treeLayout.ts";
 import { boxOf, directParents, piecesOf, unlockedBy } from "../researchTree.ts";
 import { frameAge } from "../treeView.ts";
+import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 knowConfigs(Object.values((await readBuildings()).configs) as never);
 const groups = researchGroups(rules), plan = treePlan(rules);
@@ -167,7 +168,7 @@ Deno.test("a research is a building or an improvement, and apart from that part 
   assertEquals(of("cuisson"), ["building", true]);
   assertEquals([kindOf(rules, unlock("piece_grove")), homeOf(rules, "piece_grove")?.quarter.id], ["building", "camp_recolte"]);
   // the sign says whether one walks on it, as the game does: a gallery yes, a garden or a lamp no
-  assertEquals(["piece_gallery2", "piece_garden2", "lampes"].map((id) => kindOf(rules, unlock(id))), ["path", "building", "building"]);
+  assertEquals(["piece_gallery2", "piece_garden2", "lampes"].map((id) => kindOf(rules, unlock(id))), ["path", "path", "building"]);
   // ways laid: bridges, the belts a path kind waits for; else an effect alone, walking faster too
   for (const id of ["pont", "pont_pierre", "tapis", "rail_electrique"]) assertEquals(kindOf(rules, unlock(id)), "path", id);
   for (const id of ["hotte", "sentier_dame", "route_pavee", "boussole"]) assertEquals(kindOf(rules, unlock(id)), "better", id);
@@ -298,9 +299,9 @@ Deno.test("every quarter shows its court, walked on, and its ornaments; a resear
   assertEquals([field.kind.name, nursery.kind.name], ["Champ de blé", "Pépinière"]);
 });
 
-Deno.test("the sign tells what the game lets cross: a court yes, a garden no", async () => {
+Deno.test("the sign tells what the game lets cross: a court and a garden yes, a field no", async () => {
   const configs = (await readBuildings()).configs;
-  for (const [quarter, target, open] of [["grow_farm2", "FP", true], ["grow_farm2", "garden", false]] as const) {
+  for (const [quarter, target, open] of [["grow_farm2", "FP", true], ["grow_farm2", "garden", true], ["grow_farm2", "field", false]] as const) {
     const def = rules.builds.find((b) => b.id === quarter)!, cfg = normalizeConfig(structuredClone(configs[def.grows!.config]));
     const unit = { target, bias: "radial" as const, targetFirst: true, steps: 3 };
     const a = grow(cfg, { config: def.grows!.config, seed: 1, units: [unit], blocked: [], reach: 10 });
@@ -309,7 +310,7 @@ Deno.test("the sign tells what the game lets cross: a court yes, a garden no", a
     const p = { id: 1, build: quarter, x: 0, y: 0, r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { seed: 1, level: 0, names: a.names, grown: a.grown, closed: a.closed, done: [] } } as Placed;
     // the last tile laid at each cell, of this kind
     const top = new Map(all.map(([x, y, n]) => [`${x},${y}`, a.names[n]]));
-    const mine = [...top].filter(([, name]) => name.startsWith(target === "FP" ? "YardIn" : "Garden")).map(([key]) => key);
+    const mine = [...top].filter(([, name]) => name.startsWith(target === "FP" ? "YardIn" : cap(target))).map(([key]) => key);
     assert(mine.length > 0, target);
     const people = openOf(p)!;
     for (const key of mine) assertEquals(people.has(key), open, `${target} ${key}`);

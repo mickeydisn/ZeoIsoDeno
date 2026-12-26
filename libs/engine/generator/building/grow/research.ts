@@ -147,8 +147,18 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     return from.has(door) ? { ...p, door } : null;
   }
 
-  /** Some works fork one of their rows: a T. */
-  const forks = !!manners.bends && hash(ask.seed, 23) < 0.9;
+  /** Does the passage of this trade go into a hall whose middle is `m`: the wall is flat there, a side of the row or its gable, the passage well inside it. */
+  const joins = (o: Stamp, m: Spot): boolean => {
+    const k = KINDS[o.kind], [bx, by] = SIDES[(o.turn + 2) % 4], [jx, jy] = turned((k.joint ?? 0) + (k.w - 1) / 2, k.d, o.turn), at = { x: o.x + jx, y: o.y + jy };
+    return Math.abs((at.x - m.x) * by) <= 0.8 && Math.abs((at.y - m.y) * bx) <= 0.8 && Math.abs((at.x - m.x) * bx + (at.y - m.y) * by + 1) < 0.1;
+  };
+  /** Does a hall in the middle `c` lie wholly along the back of this trade. */
+  const behind = (o: Stamp, c: Spot): boolean => {
+    const [bx, by] = SIDES[(o.turn + 2) % 4];
+    return cellsOf(o).every((p) => (c.x - p.x) * bx + (c.y - p.y) * by >= 2);
+  };
+  /** Some works fork one of their rows: a T. The hall it forks at has no side left for a trade: seldom where trades lean. */
+  const forks = !!manners.bends && hash(ask.seed, 23) < (manners.beside ? 0.4 : 0.9);
   /** The sides of the first hall where the row may still go on, to become a fork. */
   const wingsLeft = (): Spot[] => {
     const h = stamps.find(isHall), on = h ? joined(h) : [], c = h && middle(h);
@@ -183,6 +193,16 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
             // one tile free all round, but for the halls it joins or leans on
             const rim = new Map<string, Stamp | undefined>(), own = new Set(cells.map((p) => key(p.x, p.y)));
             for (const p of cells) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const r = key(p.x + i, p.y + j); if (!own.has(r) && full.has(r) && !things.has(r)) rim.set(r, halls.get(r)); }
+            // a row goes on along the back of the trades that lean on it, and a hall comes to a trade that still stands alone
+            if (manners.beside && k.how === "hall" && rim.size) {
+              for (const o of stamps) {
+                if (KINDS[o.kind]?.how !== "lean" || !behind(o, c)) continue;
+                const on = stamps.some((h) => isHall(h) && joins(o, middle(h)));
+                if (!on && !joins(o, c)) continue;
+                if (!on) cost -= 6;
+                for (const p of cellsOf(o)) rim.delete(key(p.x, p.y));
+              }
+            }
             const touched = [...new Set(rim.values())];
             if (rim.size) {
               if (touched.includes(undefined)) continue;
@@ -203,7 +223,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
                   // rather a wing than a hall alone; the row turns, and here and there it forks
                   const by = touched.find((o) => links.some((d) => middle(o!).x === c.x + 3 * SIDES[d][0] && middle(o!).y === c.y + 3 * SIDES[d][1]))!, on = joined(by), fork = on.length === 2 && forks && by === stamps.find(isHall);
                   cost -= 3;
-                  if (on.length) cost += fork ? -9 : links.length === 1 && on.includes(links[0]) ? 5 : -2.5;
+                  if (on.length) cost += fork ? -9 : links.length === 1 && on.includes(links[0]) ? (manners.beside ? 1 : 5) : -2.5;
                 }
                 const wing = groupSize(touched[0]!), most = manners.row + Math.floor(3 * hash(ask.seed, 21, same.length));
                 if (wing >= most) cost += 6;
@@ -212,14 +232,12 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
                 if (o.length === 1 && o[0] !== links[0]) cost -= 0.9;
               } else if (k.how === "lean") {
                 if (manners.lean) {
-                  const [bx, by] = SIDES[(turn + 2) % 4], [jx, jy] = turned((k.joint ?? 0) + (k.w - 1) / 2, k.d, turn), at = { x: x + jx, y: y + jy };
-                  // the wall is flat there: a side of the row or its gable, the passage well inside it
-                  const host = touched.find((o) => { const m = middle(o!); return Math.abs((at.x - m.x) * by) <= 0.8 && Math.abs((at.y - m.y) * bx) <= 0.8 && Math.abs((at.x - m.x) * bx + (at.y - m.y) * by + 1) < 0.1; });
+                  const [bx, by] = SIDES[(turn + 2) % 4], host = touched.find((o) => joins(s, middle(o!)));
                   // a wide one may lie along several halls of one row
                   if (!host || touched.some((o) => o !== host && !(manners.along && (middle(o!).x - middle(host).x) * bx + (middle(o!).y - middle(host).y) * by === 0))) continue;
                   // one trade at a hall leaves it sides to grow a wing from
                   const taken = stamps.filter((o) => KINDS[o.kind]?.how === "lean" && cellsOf(o).some((p) => around(key(p.x, p.y)).some((b) => halls.get(b) === host))).length;
-                  cost += taken * 4 + [7, 0, forks ? 7 : 0, 7][Math.min(3, joined(host).length)] - manners.lean;
+                  cost += (manners.beside ? taken * 2.5 : taken * 4 + [7, 0, forks ? 7 : 0, 7][Math.min(3, joined(host).length)]) - manners.lean;
                 } else if (touched.length > 1 || [...rim.keys()].some((r) => doorsOf(s).includes(r))) continue;
                 // flat against it, not by a corner
                 if ([...rim.keys()].filter((r) => around(r).some((b) => own.has(b))).length < 2) continue;
@@ -230,7 +248,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
             cost += ((w[2] - w[0] + 1) * (w[3] - w[1] + 1) - area) * 0.02 + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
             if (k.how !== "hall") cost += (facing <= 0 ? 1.4 : aside > facing * 1.2 ? 0.8 : 0) + (turn === 1 || turn === 2 ? 1.6 : 0);
             // a place is kept at the corner of a wing, for the row to fork
-            if (forks && k.how !== "hall" && wings.some((p) => cells.some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) <= 2))) cost += 14;
+            if (forks && k.how !== "hall" && wings.some((p) => !(manners.beside && k.how === "lean" && !joins(s, middle(stamps.find(isHall)!)) && behind(s, p)) && cells.some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) <= 2))) cost += 14;
             // low toward the camera, tall behind
             cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
             // alike apart

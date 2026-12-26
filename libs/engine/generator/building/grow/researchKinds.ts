@@ -49,6 +49,8 @@ export interface Family {
     everyDoor?: boolean;
     /** A trade that leans on a hall may be wider than it, along the halls next to it in the row. */
     along?: boolean;
+    /** A row of halls goes on beside a trade that leans on it. */
+    beside?: true;
   };
 }
 

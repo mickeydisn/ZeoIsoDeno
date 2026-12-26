@@ -1,4 +1,5 @@
 /** A growing building as tiles to draw, x and y from its start tile (as `villageLayout`, not centred). Pure. */
+import { isGardenTile } from "../../../game/courts.ts";
 import type { GrowCell } from "../../../game/growTypes.ts";
 import { tileLayer } from "../config/model.ts";
 import { layerTintOf, rotated, tintedAssets } from "../place.ts";
@@ -11,7 +12,7 @@ const COURT = "YardIn";
 const OPEN_GROUND = ["FP", "path", "0"];
 
 /**
- * The tiles of a `layoutOf` a person can walk on: court and paths. Every other tile of the layout is solid (the
+ * The tiles of a `layoutOf` a person can walk on: court, paths and gardens (courts.ts). Every other tile of the layout is solid (the
  * building, a worker's lodge, a fence but not its gates); a place the layout does not name is plain ground.
  */
 export const walkableOf = (layout: readonly LayoutTile[]): Set<string> => new Set(layout.filter((t) => t.walk).map((t) => `${t.x},${t.y}`));
@@ -86,7 +87,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     else if (items.length) {
       const layer = tileLayer(def), solid = solidOf(items);
       // a gate (a fence layer that draws nothing solid) lets through
-      const walk = OPEN_GROUND.includes(layer) || layer.startsWith("gallery") || (layer === "F" && !solid);
+      const walk = OPEN_GROUND.includes(layer) || layer.startsWith("gallery") || (layer === "F" && !solid) || isGardenTile(def.name!);
       // a fence drawn over the court (the front of a start court): the ground stays walked
       if (layer === "F" && court0.has(`${x},${y}`)) out.push({ x, y, items, solid: null, walk: true });
       else out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });

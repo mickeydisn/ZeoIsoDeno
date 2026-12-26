@@ -41,7 +41,7 @@ const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> =
 const SITES: SiteNames = { family: RESEARCH, kit: "research", id: "grow_research", ages: NAMES, hues: { place: "#4a3fa0", archive: "#d9b05a", garden: "#6fae5a", study: "#8a7fd0", link: "#a59478", thing: "#8a6a50" } };
 /** Tiles in one kit (voxelBuilding/kits/research.ts), and its pieces in order. */
 const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
-const SHEETS = ["", "_b", "_c", "_d"], albumOf = (of: SiteNames, age: number) => (typeof of.album === "function" ? of.album(age) : of.album) ?? ALBUM;
+const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number) => (typeof of.album === "function" ? of.album(age) : of.album) ?? ALBUM;
 const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of, age))]}`;
 
 const phases = (target: string): Phase[] => [{ kind: "grow", count: 0, target, bias: "reach", targetFirst: true }, { kind: "close", maxSteps: 750, select: "nearestToNull", margin: 3, repairs: 50, repairRadius: 4 }];

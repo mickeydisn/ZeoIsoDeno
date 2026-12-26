@@ -33,23 +33,32 @@ const pictures = new Map<string, string | null>();
 
 const configList = () => configs ??= json<BuildingConfig[]>("/building-config/api/buildings");
 
+/** Kinds shown as several of their tile, two by two, each with its look: their one tile alone is that of another kind. */
+const HEAPS: Record<string, number[]> = { stock: [2, 0, 0, 1] };
+
 /**
- * One whole unit of a kind, from its tiles in the config: `<Kind>Lone0…` (or look `A`) laid out on its width, else the
+ * One whole unit of a kind, from its tiles in the config: `<Kind>Lone0…` (or look `A`, or `Line` for a passage) laid out on its width, else the
  * one tile of `<Kind>Single`. Empty: the config has no tile of it. Pure.
  */
 export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
   const tiles = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => t.name));
-  const look = ["Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));
-  const names: string[] = [];
+  // a passage house alone is a house of its row: it is shown between two others, open
+  const kind = familyOf(cfg)?.family.kinds[target], look = [...(kind?.between ? ["Line"] : []), "Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));
+  const names: string[] = [], looks: number[] = [];
   const court = target === "FP";
-  // the court has no unit of its own: a square of its open tile
-  if (court) names.push(...Array<string>(4).fill("YardIn").filter((n) => tiles.has(n)));
+  // the court has no unit of its own: a square of its open tile, one of each look, with the ornament of its workers in
+  // front, which tells one quarter from another
+  if (court && !tiles.has("YardIn")) return [];
+  if (court) names.push(tiles.has("WorkerSingle") ? "WorkerSingle" : "YardIn", "YardIn", "YardIn", "YardIn"), looks.push(0, 1, 2, 0);
   else if (look) {
     for (let i = 0; tiles.has(`${cap(target)}${look}${i}`); i++) names.push(`${cap(target)}${look}${i}`);
     if (!names.length) names.push(`${cap(target)}${look}`);
-  } else if (tiles.has(`${cap(target)}Single`)) names.push(`${cap(target)}Single`);
-  const width = court ? 2 : familyOf(cfg)?.family.kinds[target]?.w ?? 1;
-  return layoutOf(cfg, names, names.map((_, i): GrowCell => [i % width, Math.floor(i / width), i, 0, 0]));
+  } else if (tiles.has(`${cap(target)}Single`)) {
+    looks.push(...HEAPS[target] ?? [0]);
+    names.push(...looks.map(() => `${cap(target)}Single`));
+  }
+  const width = court || HEAPS[target] ? 2 : kind?.w ?? 1;
+  return layoutOf(cfg, names, names.map((_, i): GrowCell => [i % width, Math.floor(i / width), i, 0, looks[i] ?? 0]));
 }
 
 const walks = new Map<string, boolean | null>();
@@ -61,10 +70,10 @@ export function knowConfigs(all: readonly BuildingConfig[]): void {
   walks.clear();
 }
 
-/** Can one walk on every tile of a kind's unit (`t.walk` of the layout: the ground the game lets people cross)? */
+/** Can one walk on a kind's unit, but for one thing that stands in it (`t.walk` of the layout: the ground the game lets people cross)? */
 const openUnit = (cfg: BuildingConfig | undefined, target: string): boolean | null => {
   const tiles = cfg ? kindLayout(normalizeConfig(structuredClone(cfg)), target) : [];
-  return tiles.length ? tiles.every((t) => t.walk) : null;
+  return tiles.length ? tiles.filter((t) => t.walk).length * 2 > tiles.length : null;
 };
 
 /** The same for a config of the game; null while it is read (`arrived` is told once), or with no tile of the kind. */
@@ -202,6 +211,21 @@ export function kindPicture(config: string, target: string, arrived: () => void)
       pictures.set(key, url);
       if (url) arrived();
     }, (e) => console.warn("Piece picture not made:", e));
+  }
+  return pictures.get(key) ?? null;
+}
+
+/** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */
+export function labelsPicture(tiles: readonly { label: string; x: number; y: number }[], arrived: () => void): string | null {
+  const key = `labels:${JSON.stringify(tiles)}`;
+  if (!pictures.has(key)) {
+    pictures.set(key, null);
+    const made = last.catch(() => {}).then(() => draw(tiles.map(({ label, x, y }) => ({ x, y, items: [{ key: label, up: 0, ox: 0, oy: 0 }], solid: null }))));
+    last = made;
+    made.then((url) => {
+      pictures.set(key, url);
+      if (url) arrived();
+    }, (e) => console.warn("Picture not made:", e));
   }
   return pictures.get(key) ?? null;
 }

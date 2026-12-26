@@ -1,7 +1,7 @@
 /** The pictures of a research and of a building, as the window, the building tab and the tech tree app show them. */
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "../buildIcons.ts";
-import { buildPicture, growKindPicture } from "../buildPictures.ts";
+import { buildPicture, growKindPicture, worldPicture } from "../buildPictures.ts";
 import { hasPicture, iconUrl } from "../../itemIcons.ts";
 import type { PanelId } from "./panels.ts";
 import { type Piece, researchPiece } from "./pieces.ts";
@@ -32,9 +32,24 @@ const PANEL_SIGNS: Record<PanelId, string> = {
 /** The sign of a panel of the tree. */
 export const panelPicture = (panel: PanelId): string => sign(PANEL_SIGNS[panel]);
 
+/** What a research that opens no building is about, already painted for an item or a tool. */
+export const ABOUT: Readonly<Record<string, string>> = {
+  grands_gestes: "ui_hand", jardins: "rake", paysagistes: "shovel", grand_sac: "ui_bag", besace: "leather", gros_porteurs: "cloth",
+  outils_cuivre: "bronze_hammer", batisseurs: "hammer", essieux_acier: "wheel", boussole: "compass", seconde_ville: "chart",
+  engrenages: "gear", telegraphe: "dispatch",
+};
+const row = (...labels: string[]) => labels.map((label, x) => ({ label, x, y: 0 }));
+/** The same, drawn as it is in the world: the labels of its sheets. */
+export const IN_WORLD: Readonly<Record<string, readonly { label: string; x: number; y: number }[]>> = {
+  route_pavee: row("path_stone_5", "path_stone_5", "path_stone_5"), pont_pierre: row("bridge_stone_end", "bridge_stone_deck", "bridge_stone_end"),
+  charrette: row("veh_charrette"), rail_electrique: row("path_erail_5", "path_erail_5", "path_erail_5"), tapis: row("belt_straight_0", "belt_straight_0", "belt_straight_0"),
+};
+
 function emblem(u: UnlockDef): string {
-  const e = u.effects as Record<string, unknown>;
-  if (e.fed) return iconUrl("cooked_meat");
+  const e = u.effects as Record<string, unknown>, item = ABOUT[u.id] ?? (e.fed as { item?: string } | undefined)?.item;
+  if (item && hasPicture(item)) return iconUrl(item);
+  const seen = IN_WORLD[u.id] && worldPicture(IN_WORLD[u.id]);
+  if (seen) return seen;
   return sign(SIGNS[e.bag ? "bag" : e.carry ? "carry" : e.walk ? "walk" : e.brush || e.tools ? "brush" : "other"]);
 }
 

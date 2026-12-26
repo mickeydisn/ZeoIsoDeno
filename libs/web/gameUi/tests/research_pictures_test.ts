@@ -9,8 +9,8 @@ import { readBuildings } from "../../../server/building/buildings.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { kindLayout } from "../growPictures.ts";
 import { hasPicture } from "../../itemIcons.ts";
-import { homeOf, isYard, pieceOf, quarterPieces, sameKind } from "../research/pieces.ts";
-import { pieceBuild } from "../research/pictures.ts";
+import { homeOf, isYard, pieceOf, quarterPieces, researchPiece, sameKind } from "../research/pieces.ts";
+import { ABOUT, IN_WORLD, pieceBuild } from "../research/pictures.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 
@@ -34,6 +34,16 @@ Deno.test("every piece shown has a picture: of the building it works as, else of
     if (!found.some((src) => src) || !(await Promise.all(found.filter((src) => src !== undefined).map(there))).every(Boolean)) bare.push(`${p.id} ${p.kind.name}`);
   }
   assertEquals(bare, []);
+});
+
+Deno.test("a research that opens no building shows what it is about, never a bare sign", async () => {
+  const labels = new Set((await readAssetConfFiles()).flatMap((f) => f.config.images.map((im) => im.label)));
+  for (const u of rules.unlocks) {
+    if (researchPiece(rules, u.id) || u.effects.builds?.length || u.effects.ores?.length || hasPicture(u.id)) continue;
+    const item = ABOUT[u.id] ?? u.effects.fed?.item;
+    if (item) assert(hasPicture(item), `${u.id}: ${item}`);
+    else assert(IN_WORLD[u.id]?.every((t) => labels.has(t.label)), u.id);
+  }
 });
 
 Deno.test("two pieces are one when name and work are the same, whatever they are grown on", () => {
