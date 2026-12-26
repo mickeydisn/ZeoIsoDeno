@@ -62,7 +62,7 @@ export function changeCheck(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | 
   return plot;
 }
 
-const tooFar = (c: Ctx, p: Placed) => !!c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.placeReach;
+export const tooFar = (c: Ctx, p: Placed) => !!c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.placeReach;
 
 /** Puts `into` in the place of `p` at once, paid from the bag (a town that grows, growth.ts). */
 export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {

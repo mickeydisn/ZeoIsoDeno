@@ -5,12 +5,13 @@
  * It pays the usual upgrade bill, and only from a bag that holds it twice. Pure.
  */
 import type { Ctx } from "./ctx.ts";
+import { Refusal } from "./common.ts";
 import { footprintOf } from "./footprints.ts";
 import { tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { buildOf } from "./rules.ts";
 import type { BuildDef, Placed, Point } from "./types.ts";
-import { change, upgradeBill } from "./upgrade.ts";
+import { change, changeCheck, tooFar, upgradeBill } from "./upgrade.ts";
 
 /** Seconds between two houses, seconds the scaffold stays, reach of the fountain a Paris block asks for. */
 export const GROW_EVERY = 45, SCAFFOLD = 40, FOUNTAIN_REACH = 14;
@@ -38,6 +39,16 @@ function room(c: Ctx, p: Placed, into: BuildDef): Point[] | null {
 /** A path runs along one side of the house. */
 const onStreet = (c: Ctx, p: Placed) => p.cells.some((k) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dx, dy]) => !!c.s.paths[tileKey(k.x + dx, k.y + dy)]));
 
+const refused = (check: () => unknown): boolean => {
+  try {
+    check();
+    return false;
+  } catch (e) {
+    if (e instanceof Refusal) return true;
+    throw e;
+  }
+};
+
 /** Grows the first house that is ready (oldest first). */
 export function growOne(c: Ctx, available: (id: string) => boolean): boolean {
   const { s, rules } = c;
@@ -49,7 +60,8 @@ export function growOne(c: Ctx, available: (id: string) => boolean): boolean {
     if (next.id === PARIS && !s.placed.some((q) => q.built && q.build === FOUNTAIN && Math.hypot(q.x - p.x, q.y - p.y) <= FOUNTAIN_REACH)) continue;
     if (!upgradeBill(rules, def, next).pay.every((x) => count(s.inventory, x.id) >= x.n * 2)) continue;
     const cells = room(c, p, next);
-    if (!cells) continue;
+    // nobody asked for this change: a house that cannot take it now is passed over (a refusal here would undo the whole tick)
+    if (!cells || tooFar(c, p) || refused(() => changeCheck(c, p, next, cells))) continue;
     change(c, p, next, cells);
     c.events.push({ type: "upgraded", id: p.id, build: next.id });
     p.scaffoldUntil = s.time + SCAFFOLD;
