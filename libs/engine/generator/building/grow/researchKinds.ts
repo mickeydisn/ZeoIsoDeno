@@ -45,6 +45,10 @@ export interface Family {
     lean?: number;
     /** Only the ways that lead to a door, wider here and there; none round the court, none out of the gate without a road. */
     trails?: true;
+    /** A way is laid to every door however far, to both ends of a passage and to the covered links. */
+    everyDoor?: boolean;
+    /** A trade that leans on a hall may be wider than it, along the halls next to it in the row. */
+    along?: boolean;
   };
 }
 

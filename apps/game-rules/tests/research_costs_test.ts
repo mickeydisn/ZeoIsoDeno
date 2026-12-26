@@ -24,11 +24,13 @@ function reachedWith(rules: Rules, age: number): Set<string> {
 
 /**
  * The researches of the composed buildings of the ages so far: a workshop is had only inside one of them, so they
- * come before what its goods pay for, with no `needs` to say it.
+ * come before what its goods pay for, with no `needs` to say it. So does the piece of a workshop with no other research.
  */
 function quarters(rules: Rules, age: number, but: string): string[] {
   return rules.unlocks.filter((u) => u.id !== but && ageOf(rules, u) <= age && u.effects.builds?.some((id) => rules.builds.find((b) => b.id === id)?.grows))
-    .flatMap((u) => [u.id, ...ancestorsOf(rules, u)]).filter((id) => id !== but);
+    .flatMap((u) => [u.id, ...ancestorsOf(rules, u)])
+    .concat(rules.builds.filter((b) => b.age <= age).flatMap((b) => b.grows?.kinds ?? []).flatMap((k) => k.gives?.work && k.unlock?.startsWith("piece_") ? [k.unlock] : []))
+    .filter((id) => id !== but);
 }
 
 function lacking(u: UnlockDef): string[] {

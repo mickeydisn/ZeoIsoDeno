@@ -4,7 +4,9 @@ import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts"
 import { blocksOf } from "../grow/blocks.ts";
 import { grow } from "../grow/grow.ts";
 import { STORE_KINDS } from "../grow/storeKinds.ts";
+import { CRAFTS5_KINDS } from "../grow/crafts5Kinds.ts";
 import { CRAFT_KINDS } from "../grow/craftsKinds.ts";
+import { HOMES5_KINDS } from "../grow/homes5Kinds.ts";
 import { HOME_KINDS } from "../grow/homesKinds.ts";
 import { RESEARCH_KINDS } from "../grow/researchKinds.ts";
 import { layoutOf, walkableOf } from "../grow/layout.ts";
@@ -102,8 +104,8 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
 
 /** The layers a building can be asked to grow: all but the court and what only closes it. */
 /** May the player order this layer? The storages, the research buildings and the homes about a court also have layers for their looks, their grounds and what lies about. */
-const research = (id: string) => /^grow_(research|home|craft4)/.test(id);
-const ordered = (id: string, l: string) => research(id) ? l in (id.startsWith("grow_home") ? HOME_KINDS : id === "grow_craft4" ? CRAFT_KINDS : RESEARCH_KINDS) : !id.startsWith("grow_store") || l in STORE_KINDS || ["FP", "relay", "bench", "lamp", "well"].includes(l);
+const research = (id: string) => /^grow_(research|home|craft[45])/.test(id);
+const ordered = (id: string, l: string) => research(id) ? l in (id === "grow_home5" ? HOMES5_KINDS : id === "grow_craft5" ? CRAFTS5_KINDS : id.startsWith("grow_home") ? HOME_KINDS : id === "grow_craft4" ? CRAFT_KINDS : RESEARCH_KINDS) : !id.startsWith("grow_store") || l in STORE_KINDS || ["FP", "relay", "bench", "lamp", "well"].includes(l);
 /** A research building has no free part (FP): it starts with its court alone, and an order of no kind of its own is "no_room". */
 const opening = (id: string, units: GrowAsk["units"]) => research(id) ? [] : units;
 /** A research building holds more kinds: its reach is that of the rules (game-rules/, 12 to 21), and so is that of a home. */

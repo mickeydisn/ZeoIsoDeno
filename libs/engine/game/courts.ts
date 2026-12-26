@@ -13,7 +13,7 @@ import type { GrowCell } from "./growTypes.ts";
 import type { GameState, Placed, WorldView } from "./types.ts";
 
 /** Tiles that are ground laid to be walked on. */
-const WAY = /^(Yard(In|Wall|Corner|CornerInner)|Path(In|\d)|Way\d\w+|Ground\d\w+|Gallery\d\w+|Gate\dLine[345]|WorksLone([0-59]|1[0459]|2[0-4])|Entry|FenceGate)$/;
+const WAY = /^(Yard(In|Wall|Corner|CornerInner)|Path(In|\d)|Way\d\w+|Ground\d\w+|Gallery\d\w+|Gate\dLine[345]|(Works|Turntable|Plaza)Lone([0-59]|1[0459]|2[0-4])|Entry|FenceGate)$/;
 /** Tiles that hold nothing solid, but are no way: a bush, and the marks of the generator that draw nothing. */
 const FREE = /^(Prop|Grass|X\d(opp)?)$/;
 /** A fence drawn over the court of the start: its ground is still walked by those inside. */

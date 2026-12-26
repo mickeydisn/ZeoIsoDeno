@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 5: turntable, tiles from 24",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft5_turntable_c_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft5_turntable_c_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft5_turntable_c_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft5_turntable_c" }
+}

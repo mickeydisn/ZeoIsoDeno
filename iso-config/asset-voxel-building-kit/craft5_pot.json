@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: pot5",
+  "palette": {},
+  "params": {
+    "kind": "pot5",
+    "from": 0,
+    "count": 12
+  }
+}

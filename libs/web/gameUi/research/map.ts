@@ -65,7 +65,7 @@ export class SavoirMap {
   /** The one under the pointer: lit as long as it stays there. */
   private hover = "";
   /** The light waits a little: crossing the tree lights nothing, and from a tile to the next it does not go out between. */
-  private hoverWait = 0;
+  private hoverWait: ReturnType<typeof setTimeout> | undefined;
   private scale = 1;
   private seen = "";
   /** A drag or a pinch just moved the view: its click chooses nothing. */

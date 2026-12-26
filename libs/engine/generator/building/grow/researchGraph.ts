@@ -21,8 +21,8 @@ export interface SiteNames {
   hues: Readonly<Record<string, string>>;
   /** Covered ways laid between halls of an age, when they are no kind of the family. */
   links?: number[];
-  /** Tiles in one kit, when its sheets would be too high with all an album holds. */
-  album?: number;
+  /** Tiles in one kit, when its sheets would be too high with all an album holds; or that number for the kits of an age. */
+  album?: number | ((age: number) => number);
   /** The tiles of the court that are walked. */
   paved?: readonly number[];
   /** The age whose paving and plants are laid whatever the age of what stands there. */
@@ -41,8 +41,8 @@ const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> =
 const SITES: SiteNames = { family: RESEARCH, kit: "research", id: "grow_research", ages: NAMES, hues: { place: "#4a3fa0", archive: "#d9b05a", garden: "#6fae5a", study: "#8a7fd0", link: "#a59478", thing: "#8a6a50" } };
 /** Tiles in one kit (voxelBuilding/kits/research.ts), and its pieces in order. */
 const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
-const SHEETS = ["", "_b", "_c", "_d"], albumOf = (of: SiteNames) => of.album ?? ALBUM;
-const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of))]}`;
+const SHEETS = ["", "_b", "_c", "_d"], albumOf = (of: SiteNames, age: number) => (typeof of.album === "function" ? of.album(age) : of.album) ?? ALBUM;
+const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of, age))]}`;
 
 const phases = (target: string): Phase[] => [{ kind: "grow", count: 0, target, bias: "reach", targetFirst: true }, { kind: "close", maxSteps: 750, select: "nearestToNull", margin: 3, repairs: 50, repairRadius: 4 }];
 const tile = (name: string, layer: string, face: Face, weight = 0): GraphTile => ({ name, layer, face, weight, allowMove: true, isFrise: true, functions: [{ func: "lvlAvgSquare", size: 5 }, { func: "lvlAvgSquare", size: 7 }] });
@@ -60,7 +60,7 @@ function models(site: SiteNames, age: number): One[] {
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
     parts.forEach((part, p) => {
-      for (let i = 0; i < w * d; i++) out.push({ name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site) });
+      for (let i = 0; i < w * d; i++) out.push({ name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
@@ -100,7 +100,7 @@ export function siteGraph(site: SiteNames, age: number): BuildingGraph {
 export function siteRecipe(site: SiteNames, age: number, levels: (kit: string, tile: string) => number[] = () => [0]): BuildingRecipe {
   const { name, text, does } = site.ages[age], layers: Record<string, BuildingLayer> = {}, tiles: Record<string, BuildingTile> = {};
   const draw = (kit: string, pieces: string[]) => ({ variants: pieces.map((p) => ({ weight: 1, assets: levels(kit, p).map((h) => ({ key: `3d-${kit}_${p}_${h}`, keyR: 0, h })) })) });
-  const one = (kit: string, at: number): BuildingTile => ({ draw: draw(kit, [`${PIECES[Math.floor(at / 3)]}_${at % 3}`]), look3d: { kit, overrides: { cell: at + albumOf(site) * Math.max(0, SHEETS.indexOf(kit.slice(-2))) } } });
+  const one = (kit: string, at: number): BuildingTile => ({ draw: draw(kit, [`${PIECES[Math.floor(at / 3)]}_${at % 3}`]), look3d: { kit, overrides: { cell: at + albumOf(site, Number(/\d/.exec(kit)?.[0])) * Math.max(0, SHEETS.indexOf(kit.slice(-2))) } } });
   for (const o of models(site, age)) {
     layers[o.layer] ??= { kit3d: { kit: o.kit } };
     if (!o.old) tiles[o.name] = one(o.kit, o.at);

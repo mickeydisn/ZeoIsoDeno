@@ -57,7 +57,10 @@ export interface SoloStep {
 export function soloSteps(rules: Rules, taught: ReadonlySet<string> = new Set()): SoloStep[] {
   return minuteSteps(rules).flatMap(({ o, age }) => {
     if (o.when.type !== "built") return [];
-    const build = o.when.build, parts = partsFor(rules, build).filter((p) => p.quarter.age <= age);
+    const build = o.when.build, b = rules.builds.find((x) => x.id === build);
+    // a generator or an arm is put where the power or the goods are needed, on its own
+    const onMap = !b?.hidden && (b?.arm || b?.power?.gives);
+    const parts = onMap ? [] : partsFor(rules, build).filter((p) => p.quarter.age <= age);
     return parts.length ? [{ id: o.id, build, age, parts, taught: age === 1 && taught.has(o.id) }] : [];
   });
 }

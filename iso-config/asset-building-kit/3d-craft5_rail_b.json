@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 5: rail5, tiles from 12",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft5_rail_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_rail_b_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft5_rail_b_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_rail_b_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft5_rail_b_wall_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft5_rail_b_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft5_rail_b_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft5_rail_b_wall_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft5_rail_b" }
+}

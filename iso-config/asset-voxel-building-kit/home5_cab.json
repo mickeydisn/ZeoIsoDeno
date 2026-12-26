@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 5: cab5",
+  "palette": {},
+  "params": {
+    "kind": "cab5",
+    "from": 0,
+    "count": 12
+  }
+}

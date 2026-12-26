@@ -22,6 +22,8 @@ export const STEAM_RADIUS = 12;
 
 type Grid = "steam" | "electric";
 interface Member {
+  /** What the steam reaches it by: itself, or the growing building it is a piece of. */
+  at: Placed;
   p: Placed;
   def: BuildDef;
 }
@@ -68,12 +70,20 @@ function buildGroups(s: GameState, members: Member[]): Group[] {
   const touching = new Map<string, number[]>();
   members.forEach((m, i) => {
     if (m.def.power?.grid !== "steam") return;
-    for (const k of around(m.p)) if (walkable(s, k)) (touching.get(k) ?? touching.set(k, []).get(k)!).push(i);
+    for (const k of around(m.at)) if (walkable(s, k)) (touching.get(k) ?? touching.set(k, []).get(k)!).push(i);
+  });
+  // the steam goes about inside one growing building
+  const inside = new Map<number, number>();
+  members.forEach((m, i) => {
+    if (m.def.power?.grid !== "steam" || !m.p.part) return;
+    const first = inside.get(m.at.id);
+    if (first === undefined) inside.set(m.at.id, i);
+    else union(parent, i, first);
   });
   members.forEach((m, i) => {
     const pw = m.def.power;
     if (pw?.grid !== "steam" || !pw.gives) return;
-    let front = around(m.p).filter((k) => walkable(s, k));
+    let front = around(m.at).filter((k) => walkable(s, k));
     const seen = new Set(front);
     for (let step = 1; front.length && step <= (pw.radius ?? STEAM_RADIUS); step++) {
       const next: string[] = [];
@@ -145,8 +155,10 @@ function groupsOf(s: GameState, rules: Rules): Group[] {
     if (!p.built) continue;
     const def = buildOf(rules, p.build);
     if (!def || (!def.power && !def.pole)) continue;
-    members.push({ p, def });
-    sig += `${p.id}:${p.build}:${p.x}:${p.y};`;
+    // a piece of a growing building is reached by all that building touches
+    const whole = p.part ? s.placed.find((q) => q.id === p.part!.of) : undefined;
+    members.push({ p, def, at: whole ?? p });
+    sig += `${p.id}:${p.build}:${p.x}:${p.y}:${whole?.cells.length ?? p.cells.length};`;
   }
   let cached = TOPOLOGY.get(s.paths);
   if (!cached || cached.sig !== sig) TOPOLOGY.set(s.paths, cached = { sig, groups: buildGroups(s, members) });

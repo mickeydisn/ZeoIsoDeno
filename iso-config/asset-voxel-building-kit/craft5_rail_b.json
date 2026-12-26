@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: rail5, tiles from 12",
+  "palette": {},
+  "params": {
+    "kind": "rail5",
+    "from": 12,
+    "count": 12
+  }
+}

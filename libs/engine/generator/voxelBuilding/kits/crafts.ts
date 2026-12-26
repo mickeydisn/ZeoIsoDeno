@@ -1,20 +1,21 @@
 /**
- * The "crafts" kit: the growing works of age 4 (building/grow/craftsKinds.ts): halls under copper and glass, the
+ * The "crafts" kit: the growing works of age 5 (building/grow/crafts5Kinds.ts, crafts5.ts) and of age 4 (craftsKinds.ts): halls under copper and glass, the
  * trades, the windmill, the court of the clock tower. An album of tiles as the "research" kit. Pure.
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { SAILS } from "../../building/grow/sails.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { lookOf } from "./craft.ts";
-import { CRAFTS4, CRAFTS4_PALETTE, millSails } from "./crafts4.ts";
+import { CRAFTS4, millSails } from "./crafts4.ts";
 import { CRAFTS4_YARD } from "./crafts4Yard.ts";
+import { CRAFTS5, CRAFTS5_PALETTE } from "./crafts5.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { fromAlbum } from "./research.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 
 /** The sails turned a little more in each part: the whole mill's tiles, of which only the front row holds something. */
 const sails: Model = { w: 3, d: 3, parts: Object.fromEntries(Array.from({ length: SAILS.frames }, (_, f) => [`F${f}`, () => millSails((f * Math.PI) / 2 / SAILS.frames)])) };
-export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails };
+export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails, ...CRAFTS5 };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model; of the sails: tile `i` of their front rows, one position after another. */
@@ -30,11 +31,11 @@ export function craftTile(kind: string, i: number): Primitive[] {
 const WOOD = /^(bark|cut|wood|oak|timber)/, STONE = /^(stone|foot|sett|honey|cream|basalt|way)/;
 export const crafts: BuildingArchetype = {
   id: "crafts",
-  label: "Growing works, age 4 (kind)",
+  label: "Growing works, ages 4 and 5 (kind)",
   // `count`: the tiles its sheet holds, from `from` on; `also`: in 3D, the still sails over this tile
   defaults: { kind: "hall4", from: 0, count: 24, cell: -1, also: -1, shade: { faceJitter: 0, heightAO: 0 } },
-  palette: CRAFTS4_PALETTE,
-  materials: Object.fromEntries(Object.keys(CRAFTS4_PALETTE).filter((r) => WOOD.test(r) || STONE.test(r)).map((r) => [r, WOOD.test(r) ? "wood" : "rock"])),
+  palette: CRAFTS5_PALETTE,
+  materials: Object.fromEntries(Object.keys(CRAFTS5_PALETTE).filter((r) => WOOD.test(r) || STONE.test(r)).map((r) => [r, WOOD.test(r) ? "wood" : "rock"])),
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const kind = String(params.kind), v = lookOf(ctx.seed), cell = Number(params.cell ?? -1), also = Number(params.also ?? -1);
     if (cell >= 0) return [...craftTile(kind, cell), ...(also >= 0 ? craftTile("sails4", also) : [])];

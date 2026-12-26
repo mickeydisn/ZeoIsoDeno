@@ -214,10 +214,12 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
                 if (manners.lean) {
                   const [bx, by] = SIDES[(turn + 2) % 4], [jx, jy] = turned((k.joint ?? 0) + (k.w - 1) / 2, k.d, turn), at = { x: x + jx, y: y + jy };
                   // the wall is flat there: a side of the row or its gable, the passage well inside it
-                  if (touched.length !== 1 || !touched.every((o) => { const m = middle(o!); return Math.abs((at.x - m.x) * by) <= 0.8 && Math.abs((at.y - m.y) * bx) <= 0.8 && Math.abs((at.x - m.x) * bx + (at.y - m.y) * by + 1) < 0.1; })) continue;
+                  const host = touched.find((o) => { const m = middle(o!); return Math.abs((at.x - m.x) * by) <= 0.8 && Math.abs((at.y - m.y) * bx) <= 0.8 && Math.abs((at.x - m.x) * bx + (at.y - m.y) * by + 1) < 0.1; });
+                  // a wide one may lie along several halls of one row
+                  if (!host || touched.some((o) => o !== host && !(manners.along && (middle(o!).x - middle(host).x) * bx + (middle(o!).y - middle(host).y) * by === 0))) continue;
                   // one trade at a hall leaves it sides to grow a wing from
-                  const taken = stamps.filter((o) => KINDS[o.kind]?.how === "lean" && cellsOf(o).some((p) => around(key(p.x, p.y)).some((b) => halls.get(b) === touched[0]))).length;
-                  cost += taken * 4 + [7, 0, forks ? 7 : 0, 7][Math.min(3, joined(touched[0]!).length)] - manners.lean;
+                  const taken = stamps.filter((o) => KINDS[o.kind]?.how === "lean" && cellsOf(o).some((p) => around(key(p.x, p.y)).some((b) => halls.get(b) === host))).length;
+                  cost += taken * 4 + [7, 0, forks ? 7 : 0, 7][Math.min(3, joined(host).length)] - manners.lean;
                 } else if (touched.length > 1 || [...rim.keys()].some((r) => doorsOf(s).includes(r))) continue;
                 // flat against it, not by a corner
                 if ([...rim.keys()].filter((r) => around(r).some((b) => own.has(b))).length < 2) continue;
@@ -291,13 +293,13 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     }
     const path: string[] = [];
     for (let k = goal; back.has(k); k = back.get(k)!) path.push(k);
-    if (path.length <= (manners.trails ? 18 : FAR)) for (const k of path) if (!linked.has(k)) way.set(k, g.age);
+    if (manners.everyDoor || path.length <= (manners.trails ? 18 : FAR)) for (const k of path) if (!linked.has(k)) way.set(k, g.age);
   }
   /** Ways that lead nowhere go: an end that is no door, no thing and not the way in. */
-  function prune(way: Map<string, number>, goals: readonly { doors: string[] }[]): void {
+  function prune(way: Map<string, number>, goals: readonly { doors: string[] }[], linked: ReadonlySet<string>): void {
     const keep = new Set([...goals.flatMap((g) => g.doors), ...lane, ...(manners.trails ? [] : ring.keys()), ...(manners.trails ? [] : stamps.filter(isThing).flatMap((s) => around(key(s.x, s.y))))]), square = new Set(manners.trails ? stamps.filter((s) => s.kind === courtKind).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))) : []);
     for (const k of way.keys()) for (let e = k; e && !keep.has(e) && way.has(e) && (manners.trails || !ring.has(e));) {
-      const on = around(e).filter((n) => way.has(n) || square.has(n) || (manners.trails && linked.has(n)));
+      const on = around(e).filter((n) => way.has(n) || square.has(n) || ((manners.trails || manners.everyDoor) && linked.has(n)));
       if (on.length > 1) break;
       way.delete(e), e = on[0] ?? "";
     }
@@ -354,10 +356,15 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     if (k.how !== "hall") { goals.push({ doors: doorsOf(s).slice(0, 2).filter((d) => from.has(d)).slice(0, 1), age: k.age }); continue; }
     const p = doorHall(s, stamps, from, walk) ?? { ...hallPart(joined(s), () => 0), door: "" };
     if (p.door) goals.push({ doors: [p.door], age: k.age });
+    if (manners.everyDoor && k.between && p.part === "Line") {
+      const m = middle(s), d = SIDES[(HALL_DOORS.Line + p.turn + 2) % 4], far = key(m.x + 2 * d[0], m.y + 2 * d[1]);
+      if (from.has(far)) goals.push({ doors: [far], age: k.age });
+    }
     if (p.part === "Lone" && !p.turn) continue;
     const c = middle(s), [a, b] = turned(-1, -1, p.turn);
     closed.push(...cellsOf({ ...s, x: c.x + a, y: c.y + b, turn: p.turn }).map((q, i) => ({ ...q, name: `${cap(s.kind)}${p.part}${i}`, turn: p.turn })));
   }
+  if (manners.everyDoor) for (const l of linked) if (!around(l).some((n) => goals.some((g) => g.doors[0] === n && linked.has(n)))) goals.push({ doors: [l], age });
   // the ways, the near doors first, each from the nearest way there is
   goals.sort((a, b) => Math.hypot(spot(a.doors[0] ?? "0,0")[0] - court.x, spot(a.doors[0] ?? "0,0")[1] - court.y) - Math.hypot(spot(b.doors[0] ?? "0,0")[0] - court.x, spot(b.doors[0] ?? "0,0")[1] - court.y));
   for (const g of goals) {
@@ -370,7 +377,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     for (const k of back.keys()) { if (g.doors.includes(k)) break; for (const n of around(k)) if (!back.has(n) && from.has(n)) back.set(n, k); }
     for (let k = g.doors[0]; k && !way.has(k) && !roofs.has(k); k = back.get(k) ?? "") if (!linked.has(k)) way.set(k, g.age);
   }
-  if (manners.winding) prune(way, goals);
+  if (manners.winding) prune(way, goals, linked);
   // a way widens here and there, by the doors and near the court
   if (manners.trails) {
     const doors = new Set(goals.flatMap((g) => g.doors)), laid = [...way.keys()].filter((k) => !lane.has(k));

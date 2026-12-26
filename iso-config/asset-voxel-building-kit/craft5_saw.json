@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: saw5",
+  "palette": {},
+  "params": {
+    "kind": "saw5",
+    "from": 0,
+    "count": 12
+  }
+}

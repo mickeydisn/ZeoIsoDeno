@@ -1,0 +1,62 @@
+/** Les quartiers de l'âge 5 (grow_craft5, grow_home5) : recherche, pose, pleine taille, chaque morceau à son métier. */
+import { assert, assertEquals } from "@std/assert";
+import { growRoom } from "../growing.ts";
+import { powerFactor } from "../power.ts";
+import { availableBuilds } from "../rules.ts";
+import { newGame, reduce } from "../state.ts";
+import { def, game, problems, rules } from "./growGame.ts";
+
+const QUARTERS = [["ateliers_vapeur", "grow_craft5"], ["quartier_brique", "grow_home5"]];
+
+Deno.test("age 5 quarters: researched on the book, then offered", () => {
+  assertEquals(problems, []);
+  const before = rules.unlocks.filter((u) => (u.age ?? 1) < 5).map((u) => u.id);
+  for (const [id, b] of QUARTERS) {
+    const s = Object.assign(newGame(rules), { age: 5, unlocks: before });
+    assertEquals(reduce(s, { type: "research", unlock: id }, rules).state.research?.unlock, id);
+    s.unlocks = [...before, id];
+    assert(availableBuilds(s, rules).some((x) => x.id === b), b);
+  }
+});
+
+/** A grown quarter: every kind once, as soon as its size allows it, then whatever may still come. */
+function full(b: string) {
+  const t = game(5), id = t.put(b, 0, 0), g = def(b).grows!;
+  t.finish(id);
+  t.at(id).level = 3;
+  const failed = new Set<string>();
+  for (let i = 0; i < 80; i++) {
+    const done = t.at(id).grow!.done, next = growRoom(g, done, [], t.s.unlocks).next.filter((k) => !failed.has(k));
+    if (!next.length) break;
+    const kind = next.find((k) => !done.some((d) => d.kind === k) && def(b).grows!.kinds.find((x) => x.id === k)!.id.endsWith("5")) ?? next[i % next.length];
+    const n = () => t.at(id).grow!.done.reduce((a, d) => a + d.n, 0), had = n();
+    t.order(id, kind);
+    if (n() === had) failed.add(kind);
+  }
+  return { t, id, size: t.at(id).grow!.done.reduce((a, d) => a + d.n, 0), done: new Set(t.at(id).grow!.done.map((d) => d.kind)) };
+}
+
+Deno.test("age 5 quarters: grown to full size, each piece at the work of its building", () => {
+  for (const [, b] of QUARTERS) {
+    const g = def(b).grows!, { t, id, size, done } = full(b);
+    assertEquals(size, g.max, b);
+    const mine = g.kinds.filter((k) => k.id.endsWith("5"));
+    assertEquals(mine.filter((k) => !done.has(k.id)).map((k) => k.id), [], b);
+    for (const k of mine.filter((k) => k.gives?.work)) {
+      const part = t.s.placed.find((p) => p.part?.of === id && p.part.kind === k.id);
+      assertEquals(part?.build, k.gives!.work!.build, k.id);
+    }
+  }
+});
+
+Deno.test("age 5 works: the engine of the quarter feeds its own workshops", () => {
+  const t = game(5), id = t.put("grow_craft5", 0, 0);
+  t.finish(id);
+  t.at(id).level = 3;
+  for (const k of ["gear5", "pipe5", "crate5", "tool5", "engine5"]) t.order(id, k);
+  const part = (build: string) => t.s.placed.find((p) => p.build === build)!;
+  assertEquals(powerFactor(t.s, rules, part("toolroom")), 0);
+  part("steamengine").input = [{ id: "coal", n: 10 }];
+  t.s.time += 1;
+  assertEquals(powerFactor(t.s, rules, part("toolroom")), 1);
+});
