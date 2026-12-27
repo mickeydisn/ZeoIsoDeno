@@ -1,88 +1,179 @@
-/* The windows of the game (its dark panels, gold titles, square cards) for a phone held upright. */
+/* The demonstrator on a phone: the home panel of the game (dark, gold titles), and over the map the menus of the one quarter: a drawer of its pieces at the left, a title pill, a bottom bar, and a full screen with one small button. */
 :root {
-  --panel: rgba(58, 58, 58, .96); --well: #2a2a2c; --raised: #4b4b4e; --edge: #232325; --ink: #fff; --dim: #c9c9cd;
-  --gold: #ffc94a; --green: #4a9e5c; --green-light: #8fe08a; --red: #ff9d88;
-  --side: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --panel: rgba(58, 58, 58, .96); --solid: #3a3a3a; --well: #2a2a2c; --raised: #4b4b4e; --ink: #fff; --dim: #c9c9cd;
+  --gold: #ffc94a; --green: #4a9e5c; --green-light: #8fe08a; --red: #ff9d88; --danger: #a8432f;
+  --top: max(8px, env(safe-area-inset-top));
+  --bottom: max(8px, env(safe-area-inset-bottom));
+  --left: max(8px, env(safe-area-inset-left));
+  --right: max(8px, env(safe-area-inset-right));
+  /* the drawer, and the bottom bar with its safe area (caption 14 + gap 4 + buttons 44 + padding 8) */
+  --drawer: clamp(152px, 40vw, 220px);
+  --bar-h: calc(var(--bottom) + 70px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: #5e7040; color: var(--ink); font: 600 15px/1.3 "Segoe UI Variable Display", "Segoe UI", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-#ui { position: fixed; inset: 0; pointer-events: none; }
-#ui button, #ui footer { pointer-events: auto; touch-action: manipulation; }
-h2, p, ul { margin: 0; padding: 0; }
-h2 { color: var(--gold); font-size: 18px; line-height: 1.2; }
+/* the menus lie over the map and let its touches through, except on what they draw */
+#ui { position: fixed; inset: 0; pointer-events: none; --at: calc(var(--drawer) + 8px); --tab-x: var(--drawer); }
+/* the drawer shut: the menus start at the left edge, and the tab stays there */
+#ui.shut { --at: var(--left); --tab-x: var(--left); }
+/* the dock is as wide as the screen and lies over the foot of the drawer: only its parts take touches */
+#ui button, #ui .side, #ui .extra, #ui .strip, #ui .bar, .cut, .home { pointer-events: auto; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { color: var(--gold); font-size: 24px; line-height: 1.2; text-align: center; }
+h2 { color: var(--gold); font-size: 15px; line-height: 1.2; }
+p { font-size: 13px; color: var(--dim); }
 
-button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; }
+button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; }
+button span { white-space: nowrap; }
 button:active { background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); }
 button:disabled { opacity: .45; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 button.main { background: var(--green); font-weight: 700; }
-button.sure { background: #a8432f; }
+button.danger { background: var(--danger); font-weight: 700; }
+button.on { box-shadow: inset 0 0 0 2px var(--gold); }
+button.stop { background: var(--gold); color: #1d1d1f; }
+.glyph { flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+.glyph.undo { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 14L4 9l5-5v3.5h5.5a5.5 5.5 0 0 1 0 11H11v-2h3.5a3.5 3.5 0 0 0 0-7H9z'/%3E%3C/svg%3E"); }
+.glyph.flag { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h2v20H5zM8 3h12l-3.5 5 3.5 5H8z'/%3E%3C/svg%3E"); }
+.glyph.dice { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
+.glyph.bin { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 2h6l1 2h5v3H3V4h5zM5 9h14l-1 13H6zm4 3v7h2v-7zm4 0v7h2v-7z'/%3E%3C/svg%3E"); }
+.glyph.back { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z'/%3E%3C/svg%3E"); }
+.glyph.full { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h7v2H5v5H3zM21 3h-7v2h5v5h2zM3 21h7v-2H5v-5H3zM21 21h-7v-2h5v-5h2z'/%3E%3C/svg%3E"); }
+.glyph.less { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h6V3h2v8H3zM21 9h-6V3h-2v8h8zM3 15h6v6h2v-8H3zM21 15h-6v6h-2v-8h8z'/%3E%3C/svg%3E"); }
+.glyph.chevron { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.4 4.6L8 12l7.4 7.4 1.4-1.4L10.8 12l6-6z'/%3E%3C/svg%3E"); }
 
-header { position: absolute; top: max(8px, env(safe-area-inset-top)); left: var(--side); right: var(--side); display: flex; gap: 6px; }
-header button { font-size: 14px; white-space: nowrap; }
-header > button { background: var(--panel); padding: 0 9px; }
-header > button:disabled { opacity: 1; color: #8d8d92; }
-.grounds { display: flex; flex: 1; background: var(--panel); border-radius: 12px; }
-.grounds button { flex: 1 1 auto; padding: 0 7px; background: none; }
-.grounds button.on { background: #000; box-shadow: inset 0 0 0 2px var(--gold); }
+.art { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--well) center / contain no-repeat; }
+.art.wait { opacity: .6; }
 
-.toast { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: var(--side); right: var(--side); padding: 10px 14px; border-radius: 12px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); opacity: 0; transition: opacity .2s; }
+/* ---------- the home panel: the whole window, a centred column ---------- */
+.home { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; background: #3a3a3a; padding: calc(var(--top) + 8px) var(--right) calc(var(--bottom) + 8px) var(--left); }
+.home::-webkit-scrollbar { display: none; }
+.col { width: 100%; max-width: 420px; margin: auto; display: flex; flex-direction: column; gap: 8px; }
+.col h1 { margin-bottom: 4px; }
+.col h2 { margin-top: 8px; }
+.faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.face { flex-direction: column; gap: 4px; padding: 4px; }
+.face .art { height: auto; aspect-ratio: 1; }
+.face b { font-size: 13px; }
+.face.on { box-shadow: inset 0 0 0 2px var(--gold); }
+.ages.big { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.ages.big button { min-height: 48px; padding: 0; font-size: 20px; font-weight: 700; }
+.ages.big button.on { background: var(--gold); color: #1d1d1f; box-shadow: none; }
+.grounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.grounds button { min-height: 44px; padding: 0 8px; }
+.grounds button.on { background: #000; }
+.go { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.go .big { min-height: 56px; font-size: 18px; }
+
+/* ---------- the menus of the quarter ---------- */
+.world { position: absolute; inset: 0; pointer-events: none; }
+/* the title: the name, then the count (and the age, when the quarter has one only) */
+.pill { position: absolute; top: var(--top); left: var(--at); right: var(--right); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 14px; border-radius: 20px; background: var(--panel); text-align: center; transition: left .22s; }
+.pill .name { color: var(--gold); font-size: 15px; line-height: 1.2; }
+.pill .sub { color: var(--dim); font-size: 13px; line-height: 1.2; }
+.pill b { color: var(--dim); }
+
+/* the drawer: from the top of the screen to the top of the bottom bar, slid out at the left */
+.side { position: absolute; top: 0; left: 0; bottom: var(--bar-h); width: var(--drawer); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 8px var(--left); background: var(--solid); box-shadow: 2px 0 10px rgba(0, 0, 0, .45); transition: transform .22s, visibility 0s; }
+#ui.shut .side { transform: translateX(-100%); visibility: hidden; transition: transform .22s, visibility 0s .22s; }
+/* the tab: stays at the drawer's right edge, or at the screen's left edge when it is shut */
+.tab { position: absolute; top: calc(var(--top) + 56px); left: var(--tab-x); width: 44px; min-width: 44px; min-height: 72px; flex-direction: column; gap: 8px; padding: 8px 0; border-radius: 0 12px 12px 0; background: var(--solid); transition: left .22s; }
+.tab span { writing-mode: vertical-rl; font-size: 14px; letter-spacing: 1px; }
+.tab .glyph { width: 16px; height: 16px; transition: transform .22s; }
+#ui.shut .tab .glyph { transform: rotate(180deg); }
+.head { flex: none; display: flex; align-items: center; gap: 6px; }
+.head [data-act="undo"] { flex: 1; min-width: 0; gap: 4px; padding: 0 6px; font-size: 14px; }
+.head [data-act="undo"] .glyph { width: 18px; height: 18px; }
+/* the stepper of the ages, when the quarter has several: an arrow, the age, an arrow (one row, 152 px drawer) */
+.steps { flex: none; display: flex; align-items: center; gap: 4px; }
+.steps .sq { flex: none; }
+.steps .sq.flip .glyph { transform: rotate(180deg); }
+.steps .lbl { flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* the list of the pieces: it scrolls, with a thin bar and a fade at its end */
+.list { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 2px 4px 24px 0; scrollbar-width: thin; scrollbar-color: #7a7a7e transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: #7a7a7e; border-radius: 2px; }
+
+/* a card of a piece: its picture, its name, its count */
+/* a card keeps its size (no shrink): the list scrolls; its content starts at the top, an opaque card */
+.piece { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; width: 100%; min-width: 0; min-height: 0; padding: 6px; background: var(--raised); text-align: center; }
+.piece .art { flex: none; height: 76px; aspect-ratio: auto; }
+.piece b { display: block; font-size: 13px; line-height: 1.2; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.piece .count { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: 7px; background: rgba(0, 0, 0, .75); color: var(--gold); font-size: 11px; font-style: normal; line-height: 1.5; }
+.piece .count:empty { display: none; }
+.piece .note { display: none; position: absolute; top: 30%; left: 4px; right: 4px; padding: 2px; border-radius: 6px; background: rgba(0, 0, 0, .75); color: var(--red); font-size: 10px; font-style: normal; line-height: 1.2; }
+.piece.none .art { opacity: .35; }
+.piece.none b { opacity: .6; }
+.piece.none .note { display: block; }
+/* a card that cannot take one more: its picture and its name dim, the card stays opaque */
+.piece:disabled { opacity: 1; }
+.piece:disabled .art, .piece:disabled b { opacity: .45; }
+
+/* the title's line: the flag, the trades row and the bottom bar stack at the bottom, the bar's pieces are right of the drawer */
+.dock { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+.bar { display: flex; flex-direction: column; gap: 6px; margin: 0 var(--right) 0 var(--at); padding: 8px; border-radius: 12px; background: var(--solid); transition: margin-left .22s; }
+.bar .row { display: flex; gap: 6px; }
+.bar .row button { flex: 1; }
+/* the trades and bonuses: a row sideways, starting right of the drawer */
+.extra { flex: none; display: flex; gap: 6px; margin: 0 var(--right) 0 var(--at); padding: 2px 2px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; transition: margin-left .22s; }
+.extra::-webkit-scrollbar { display: none; }
+.extra .piece { flex: none; width: min-content; min-width: 92px; }
+.extra .piece .art { height: 60px; }
+.extra .piece b { font-size: 12px; }
+/* the bottom bar: full width, the safe area below */
+.strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: 8px var(--right) var(--bottom) var(--left); background: var(--solid); }
+.pick { justify-self: start; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cap { display: flex; align-items: center; gap: 4px; height: 14px; color: var(--dim); font-size: 11px; line-height: 14px; }
+.cap .glyph { width: 14px; height: 14px; }
+.pick .row { display: flex; gap: 6px; }
+.strip [data-act="home"] { justify-self: end; }
+.sq { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; background: var(--raised); }
+.sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px; justify-self: center; }
+.sq.big .glyph { width: 26px; height: 26px; }
+.sq.on { box-shadow: inset 0 0 0 2px var(--gold); }
+
+/* the small button of the full screen: the menus back, and the stop */
+.mini { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); display: none; gap: 8px; white-space: nowrap; }
+.mini button { background: var(--panel); }
+.mini button.stop { background: var(--gold); color: #1d1d1f; }
+#ui.quiet .mini { display: flex; }
+
+/* the card of a piece to take down: placed over the piece by main */
+.cut { position: absolute; left: 0; top: 0; width: min(200px, calc(100% - 16px)); padding: 10px 12px; border-radius: 14px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); touch-action: manipulation; }
+.cut h2 { font-size: 16px; }
+.cut p { margin-top: 4px; }
+.cut p.bad { color: var(--red); }
+.cut p.note { color: var(--dim); font-size: 12px; }
+.cut .danger { width: 100%; min-height: 44px; height: 44px; margin-top: 8px; }
+
+.toast { position: absolute; top: calc(var(--top) + 60px); left: calc(var(--tab-x) + 52px); right: var(--right); padding: 8px 12px; border-radius: 12px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, left .22s; }
 .toast.on { opacity: 1; }
 .toast.bad { box-shadow: inset 0 0 0 2px var(--red); }
+#ui.home-on .toast { top: calc(var(--top) + 8px); left: var(--left); }
 
-footer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px var(--side) max(10px, env(safe-area-inset-bottom)); background: var(--panel); border-radius: 16px 16px 0 0; }
-.row { display: flex; gap: 8px; }
-.row button { flex: 1; }
-.head p { min-height: 20px; color: var(--dim); }
-.head p.bad { color: var(--red); }
-.head p.good { color: var(--green-light); }
-
-.art { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--well) center / 92% no-repeat; }
-.art.wait { opacity: .6; }
-.families { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.family { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.card { padding: 4px 4px 6px; background: var(--raised); }
-.card b { display: block; margin-top: 4px; font-size: 14px; }
-.level { padding: 0; background: none; color: var(--dim); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-.levels { display: flex; gap: 6px; }
-.levels button { flex: 1; font-size: 17px; }
-.levels button.on { background: #000; box-shadow: inset 0 0 0 2px var(--gold); }
-
-.title { display: flex; align-items: center; gap: 6px; }
-.title > div { flex: 1; min-width: 0; }
-.title p { color: var(--dim); font-size: 13px; }
-.title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.small { padding: 0 10px; font-size: 13px; }
-.effects { flex: none; display: flex; gap: 6px; overflow-x: auto; list-style: none; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
-.effects li { flex: none; display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 10px; border-radius: 9px; background: var(--well); font-size: 13px; white-space: nowrap; }
-.effects li.bad { color: var(--red); }
-.effects i { width: 24px; height: 24px; background: center / contain no-repeat; }
-.pieces { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-x; }
-.piece { position: relative; flex: none; display: flex; flex-direction: column; width: 108px; padding: 4px 4px 6px; text-align: center; }
-#ui .piece { touch-action: pan-x; }
-.piece b { margin-top: 4px; font-size: 13px; line-height: 1.15; }
-.piece small { margin-top: 2px; color: var(--green-light); font-size: 12px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.piece .age, .piece .count { position: absolute; top: 6px; padding: 1px 6px; border-radius: 7px; background: rgba(0, 0, 0, .7); font: 700 11px/1.4 inherit; font-size: 11px; font-style: normal; }
-.piece .age { left: 6px; color: var(--dim); }
-.piece .count { right: 6px; color: var(--gold); }
-.piece .count:empty { display: none; }
-.piece:disabled { opacity: .75; }
-.piece.none .art { opacity: .4; }
-.piece.none .count { top: auto; right: auto; left: 6px; bottom: 60%; color: var(--red); }
-.tools { gap: 6px; }
-.tools button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; }
-footer.tall { max-height: 86%; }
-footer.tall .pieces { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: max-content; align-content: start; overflow: hidden auto; min-height: 0; touch-action: pan-y; }
-#ui footer.tall .piece { width: auto; touch-action: pan-y; }
+/* full screen: the map alone; only the small button at the bottom (see .mini) */
+#ui.quiet .pill, #ui.quiet .side, #ui.quiet .tab, #ui.quiet .dock, #ui.quiet .cut, #ui.quiet .toast { display: none; }
 
 .loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #3a3a3a; color: var(--gold); font-size: 18px; text-align: center; transition: opacity .3s; }
 .loading.gone { opacity: 0; pointer-events: none; }
 
-/* a wide window: the menus stay the size of a hand */
-@media (min-width: 720px) {
-  header { right: auto; width: 440px; }
-  .toast { right: auto; width: 440px; }
-  footer { left: 50%; right: auto; width: 460px; margin-left: -230px; bottom: 10px; border-radius: 16px; }
-  footer.sheet { left: 8px; margin-left: 0; }
+/* a wide window: the drawer is 280 px and its list has two columns, where the names still fit */
+@media (min-width: 700px) {
+  :root { --drawer: 280px; }
+  .list { grid-template-columns: 1fr 1fr; }
+}
+/* a phone on its side: smaller cards, and the home panel and the drawer scroll */
+@media (max-height: 480px) {
+  .home { padding-top: calc(var(--top) + 4px); }
+  .col { gap: 6px; }
+  .piece { min-height: 44px; padding: 4px; }
+  .piece .art { height: 44px; }
+  .extra .piece { min-width: 80px; min-height: 44px; }
+  .extra .piece .art { height: 44px; }
+}
+/* no motion for those who ask for less */
+@media (prefers-reduced-motion: reduce) {
+  #ui, #ui * { transition: none !important; }
 }

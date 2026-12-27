@@ -4,8 +4,8 @@
  */
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 
-export type Ground = "flat" | "slope" | "rocks";
-export const GROUNDS: { id: Ground; name: string }[] = [{ id: "flat", name: "Plat" }, { id: "slope", name: "Pente" }, { id: "rocks", name: "Rochers" }];
+export type Ground = "flat" | "slope";
+export const GROUNDS: { id: Ground; name: string }[] = [{ id: "flat", name: "Plat" }, { id: "slope", name: "Pente" }];
 
 /** The meadow of the map of the game. */
 const MEADOW = "1";
@@ -18,8 +18,6 @@ const MIDDLE = 144;
 const RELIEF: Record<Ground, [number, number][]> = {
   flat: [[0, 0], [255, 0]],
   slope: [[0, -10], [255, 10]],
-  // terraces, with a cliff of several levels between two of them
-  rocks: [[0, -8], [78, -6], [81, -2], [136, 0], [139, 4], [196, 6], [199, 10], [255, 12]],
 };
 
 export function groundConf(base: MapConf, kind: Ground): MapConf {
@@ -33,7 +31,7 @@ export function groundConf(base: MapConf, kind: Ground): MapConf {
   relief.types[type] = RELIEF[kind].map(([byte, up]) => ({ byte, lvl: MIDDLE + up, pin: false }));
   // one wide wave: hills to climb, not lumps
   noise.layers.lvl = { fold: "none", big: null, octaves: [{ a: 1, f: 1, t: 0 }] };
-  world.waterLvl = 0, world.mountLvl = 255, world.frequencyScale = 1, world.noiseBase = 1 / 110, world.smoothPasses = kind === "rocks" ? 0 : 2;
+  world.waterLvl = 0, world.mountLvl = 255, world.frequencyScale = 1, world.noiseBase = 1 / 110, world.smoothPasses = 2;
   delete world.shape;
   delete items.deposits;
   delete items.banks;

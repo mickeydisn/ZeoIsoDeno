@@ -1,7 +1,7 @@
 /** The demonstrator without its page: the real rules, the real land and the real generator. */
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growTypes.ts";
-import { levelsOf } from "@iso-engine/game/growing.ts";
+import { levelsOf, unitsOf } from "@iso-engine/game/growing.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
@@ -10,7 +10,7 @@ import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { Demo, demoRules, FAMILIES, levelsOfFamily } from "../web/js/demo.ts";
+import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOfFamily } from "../web/js/demo.ts";
 import { effectsOf } from "../web/js/effects.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
 
@@ -27,24 +27,22 @@ class Memory {
 const answer = (ask: GrowAsk): GrowAnswer => grow(normalizeConfig(structuredClone(BUILDINGS[ask.config])), ask);
 const dice = (seed = 5) => () => (seed = Math.imul(seed, 1103515245) + 12345 >>> 0) / 2 ** 32;
 
-function start(ground: Ground = "flat", store = new Memory(), reply: (ask: GrowAsk) => GrowAnswer = answer) {
+function start(ground: Ground = "flat", store = new Memory(), reply: (ask: GrowAsk) => GrowAnswer = answer, pause?: (go: () => void) => void) {
   const land = landOf(ground), said: string[] = [];
-  const demo = new Demo({ rules, view: land.view, world: ground, store, grow: (ask, done) => done(reply(ask)), random: dice() });
+  const demo = new Demo({ rules, view: land.view, world: ground, store, grow: (ask, done) => done(reply(ask)), random: dice(), pause });
   demo.say = (s) => said.push(s.text);
   demo.onChange = () => land.sync(demo.state);
   /** The asks are answered after the action, one after the other. */
   const rest = async () => {
     for (let i = 0; i < 400; i++) await Promise.resolve();
   };
-  const put = async (build: string, x: number, y: number) => {
-    demo.choose(build);
-    demo.aim({ x, y });
-    const { ok } = demo.place!;
-    if (!demo.build()) return null;
+  /** A new world with a quarter of this build; its id, or null when there is no room. */
+  const make = async (build: string, opts?: { age?: number; fill?: boolean }) => {
+    demo.create(build, opts);
     await rest();
-    return ok ? demo.open : null;
+    return demo.open;
   };
-  return { demo, land, store, said, rest, put };
+  return { demo, land, store, said, rest, make };
 }
 
 Deno.test("demo: nothing costs, waits nor is locked, and the four families have their levels", () => {
@@ -56,24 +54,18 @@ Deno.test("demo: nothing costs, waits nor is locked, and the four families have 
   }
 });
 
-Deno.test("demo: a place is seen, then each family is built, none on another", async () => {
-  const { demo, put, said } = start();
-  const [craft, home, research, store] = FAMILIES.map((f) => levelsOfFamily(demo.rules, f.id)[0].def.id);
-  assert(await put(craft, 0, 0));
-  assert(await put(home, 50, 0));
-  assert(await put(research, 0, 50));
-  assert(await put(store, 50, 50));
-  assertEquals(demo.quarters().length, 4);
-  for (const p of demo.quarters()) assert(p.grow!.grown.length > 0);
-  demo.choose(home);
-  demo.aim({ x: demo.quarters()[0].x, y: demo.quarters()[0].y });
-  assertEquals([demo.place!.ok, demo.place!.why], [false, "Il y a déjà un quartier ici."]);
-  assertEquals(demo.build(), false);
-  assertEquals(said, []);
+Deno.test("demo: a new world replaces the old one, in the same save", async () => {
+  const store = new Memory(), { demo, make, said } = start("flat", store);
+  const [craft, home] = FAMILIES.map((f) => levelsOfFamily(demo.rules, f.id)[0].def.id);
+  assert(await make(craft));
+  assert(await make(home));
+  assertEquals(demo.quarters().map((p) => p.build), [home]);
+  assert(demo.quarter(demo.open)!.grow!.grown.length > 0);
+  assertEquals([start("flat", store).demo.quarters().map((p) => p.build), said], [[home], []]);
 });
 
 Deno.test("demo: pieces are added, by hand and at random, and the last one taken back", async () => {
-  const { demo, put, rest } = start(), id = (await put("grow_home6", 0, 0))!, p = () => demo.quarter(id)!;
+  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
   assert(demo.add(id, "ring6"));
   assert(demo.add(id, "wave6"), "a second one waits for the first");
   await rest();
@@ -90,10 +82,109 @@ Deno.test("demo: pieces are added, by hand and at random, and the last one taken
   assertEquals([demo.undo(id), demo.size(p()).done], [false, 0]);
 });
 
+Deno.test("demo: a piece in the middle is taken down, the others stay, and undo gives it back", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
+  demo.random(id, 9);
+  await rest();
+  const before = unitsOf(p().grow!.done), tiles = p().grow!.grown.length;
+  assert(before.length >= 8, `${before.length} pieces`);
+  const planOf = (unit: number): CutPlan => {
+    let out!: CutPlan;
+    demo.cutPlan(id, unit, (plan) => (out = plan));
+    return out;
+  };
+  const mid = Math.floor(before.length / 2);
+  let plan = planOf(mid);
+  for (let u = mid + 1; !plan.ok && u < before.length; u++) plan = planOf(u);
+  assert(plan.ok, plan.why);
+  assert(demo.demolish(id, plan.units));
+  await rest();
+  const after = unitsOf(p().grow!.done);
+  assertEquals([after.length, p().grow!.cut, p().grow!.grown.length < tiles], [before.length - plan.units.length, undefined, true]);
+  assertEquals(after.slice().sort(), before.filter((_, i) => !plan.units.includes(i)).sort());
+  // the quarter still takes a piece where the other was
+  assert(demo.add(id, before[plan.units[0]]));
+  await rest();
+  assertEquals(unitsOf(p().grow!.done).length, after.length + 1);
+  // the piece added goes, then the one taken down comes back
+  assert(demo.undo(id)), await rest();
+  assert(demo.undo(id)), await rest();
+  assertEquals([unitsOf(p().grow!.done).sort(), p().grow!.grown.length], [before.slice().sort(), tiles]);
+});
+
+Deno.test("ages: each piece has the age it came with", () => {
+  const ages = kindAges(demoRules(rules)), of = (build: string, kind: string) => ages.get(build)!.get(kind);
+  assertEquals([of("grow_research5", "elder"), of("grow_research5", "long"), of("grow_research5", "library"), of("grow_research5", "dome"), of("grow_research5", "study5"), of("grow_research5", "lab6")], [1, 2, 3, 4, 5, 6]);
+  assertEquals([of("grow_craft2", "smelter"), of("grow_craft3", "smelter"), of("grow_craft3", "yard"), of("grow_home6", "hut")], [2, 3, 3, 1]);
+});
+
+Deno.test("ages: a family leads to the quarter of the age, or to the one that covers it", () => {
+  const { demo } = start(), at = (f: "craft" | "home" | "research" | "store") => AGES.map((a) => demo.quarterOf(f, a)?.id.slice(-1) ?? "-").join("");
+  assertEquals([at("craft"), at("home"), at("research"), at("store")], ["123456", "123456", "123455", "12-455"]);
+  assertEquals(demo.agesIn("grow_store5"), [6, 5]);
+  const store = demo.def("grow_store5");
+  assertEquals([demo.firstOf(store, 5).id, demo.firstOf(store, 6).id], ["dock5", "rack6"]);
+});
+
+for (const age of AGES) {
+  Deno.test(`ages: every quarter fills itself with pieces of age ${age} only`, async () => {
+    for (const f of FAMILIES) {
+      const { demo, rest, said } = start(), def = demo.quarterOf(f.id, age);
+      if (!def) continue;
+      demo.create(def.id, { age, fill: true });
+      const id = demo.open;
+      assert(id !== null, def.id);
+      assert(demo.lucky(id) > 0);
+      for (let i = 0; i < 8; i++) await rest();
+      const p = demo.quarter(id)!, { done, coming } = demo.size(p);
+      for (const { kind } of p.grow!.done) assertEquals(demo.ageOf(p.build, kind), age, `${def.id} ${kind}`);
+      assertEquals([done, coming], [Math.min(FILL, def.grows!.max), 0], `${def.id} ${said}`);
+    }
+  });
+}
+
+Deno.test("ages: an open quarter takes pieces at random of the age asked", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
+  demo.random(id, 5, 3);
+  await rest();
+  assertEquals(demo.size(p()).done, 6);
+  assertEquals(p().grow!.done.flatMap((d) => Array(d.n).fill(demo.ageOf("grow_home6", d.kind))).sort(), [3, 3, 3, 3, 3, 6]);
+});
+
+Deno.test("demo: a quarter that fills itself waits between two pieces, stops when told, and dies with its world", async () => {
+  const waits: (() => void)[] = [], { demo, rest } = start("flat", new Memory(), answer, (go) => waits.push(go));
+  demo.create("grow_home6", { age: 6, fill: true });
+  const id = demo.open!, done = () => demo.size(demo.quarter(id)!).done;
+  await rest();
+  const before = done();
+  waits.shift()!(), await rest();
+  assertEquals(done(), before + 1);
+  demo.stop(id);
+  for (const go of waits.splice(0)) go();
+  await rest();
+  assertEquals([done(), demo.lucky(id), demo.size(demo.quarter(id)!).coming], [before + 1, 0, 0]);
+  assert(demo.undo(id)), await rest();
+  assertEquals(done(), before);
+  demo.random(id, 3, 6), await rest();
+  demo.close();
+  for (const go of waits.splice(0)) go();
+  await rest();
+  assertEquals(done(), before + 1);
+});
+
+Deno.test("demo: a world restarted while its quarter fills itself is empty, and its save too", async () => {
+  const store = new Memory(), { demo, rest } = start("flat", store);
+  demo.create("grow_craft6", { age: 6, fill: true });
+  demo.restart();
+  await rest();
+  assertEquals([demo.quarters().length, demo.open], [0, null]);
+  assertEquals(start("flat", store).demo.quarters().length, 0);
+});
+
 Deno.test("demo: a full quarter and a piece with no room are said", async () => {
   let block = false;
-  const { demo, put, rest, said } = start("flat", new Memory(), (ask) => block && ask.units.length ? { ok: false, why: "no_room" } : answer(ask));
-  const id = (await put("grow_craft1", 0, 0))!;
+  const { demo, make, rest, said } = start("flat", new Memory(), (ask) => block && ask.units.length ? { ok: false, why: "no_room" } : answer(ask));
+  const id = (await make("grow_craft1"))!;
   block = true;
   demo.add(id, "slab");
   await rest();
@@ -114,8 +205,8 @@ Deno.test("demo: a full quarter and a piece with no room are said", async () => 
 });
 
 Deno.test("demo: the flag is put, asked for, and taken away", async () => {
-  const asks: GrowAsk[] = [], { demo, put, rest } = start("flat", new Memory(), (ask) => (asks.push(ask), answer(ask)));
-  const id = (await put("grow_home5", 0, 0))!, p = demo.quarter(id)!;
+  const asks: GrowAsk[] = [], { demo, make, rest } = start("flat", new Memory(), (ask) => (asks.push(ask), answer(ask)));
+  const id = (await make("grow_home5"))!, p = demo.quarter(id)!;
   demo.flag(id, { x: p.x + 20.4, y: p.y });
   demo.add(id, "brick5");
   await rest();
@@ -125,7 +216,7 @@ Deno.test("demo: the flag is put, asked for, and taken away", async () => {
 });
 
 Deno.test("demo: the save is read again, one for each ground; the restart empties it", async () => {
-  const store = new Memory(), first = start("flat", store), id = (await first.put("grow_store5", 0, 0))!;
+  const store = new Memory(), first = start("flat", store), id = (await first.make("grow_store5"))!;
   first.demo.random(id, 3);
   await first.rest();
   const again = start("flat", store).demo;
@@ -136,22 +227,14 @@ Deno.test("demo: the save is read again, one for each ground; the restart emptie
   assertEquals(start("flat", store).demo.quarters().length, 0);
 });
 
-Deno.test("demo: a quarter removed frees its ground", async () => {
-  const { demo, put } = start(), id = (await put("grow_craft6", 0, 0))!;
-  assert(demo.remove(id));
-  assertEquals([demo.quarters().length, demo.open], [0, null]);
-  assert(await put("grow_craft6", 0, 0));
-});
-
 for (const { id: ground } of GROUNDS) {
   Deno.test(`demo: on "${ground}" the quarters of the last level grow and follow the ground`, async () => {
-    const { demo, put, rest } = start(ground), sizes: string[] = [];
-    let climbs = 0, at = 0;
+    const sizes: string[] = [];
+    let climbs = 0;
     for (const f of FAMILIES) {
-      const { def } = levelsOfFamily(demo.rules, f.id)[0];
-      let id: number | null = null;
-      for (let tries = 0; !id && tries < 12; tries++) id = await put(def.id, at++ * 45 % 180 - 90, Math.floor(at / 4) * 45 - 60);
-      assert(id, `${def.id}: no place in twelve`);
+      const { demo, make, rest } = start(ground), { def } = levelsOfFamily(demo.rules, f.id)[0];
+      const id = (await make(def.id))!;
+      assert(id !== null, `${def.id}: no place`);
       demo.random(id, 14);
       await rest();
       const { done } = demo.size(demo.quarter(id)!), levels = [...levelsOf(demo.quarter(id)!).values()];
@@ -164,15 +247,15 @@ for (const { id: ground } of GROUNDS) {
 }
 
 Deno.test("effects: they grow with the pieces and go away with them", async () => {
-  const { demo, put, rest } = start();
-  const of = (id: number) => effectsOf(demo.state, demo.rules, demo.quarter(id)!);
-  const home = (await put(levelsOfFamily(demo.rules, "home")[0].def.id, 0, 0))!, craft = (await put(levelsOfFamily(demo.rules, "craft")[0].def.id, 60, 0))!;
-  const before = JSON.stringify(of(home).gains);
-  demo.random(home, 5), await rest();
-  assert(JSON.stringify(of(home).gains) !== before);
-  for (let i = 0; i < 5; i++) demo.undo(home), await rest();
-  assertEquals(JSON.stringify(of(home).gains), before);
-  demo.random(craft, 20), await rest();
-  const { trades } = of(craft);
+  const home = start(), craft = start();
+  const hid = (await home.make(levelsOfFamily(home.demo.rules, "home")[0].def.id))!, cid = (await craft.make(levelsOfFamily(craft.demo.rules, "craft")[0].def.id))!;
+  const of = (demo: Demo, id: number) => effectsOf(demo.state, demo.rules, demo.quarter(id)!);
+  const before = JSON.stringify(of(home.demo, hid).gains);
+  home.demo.random(hid, 5), await home.rest();
+  assert(JSON.stringify(of(home.demo, hid).gains) !== before);
+  for (let i = 0; i < 5; i++) home.demo.undo(hid), await home.rest();
+  assertEquals(JSON.stringify(of(home.demo, hid).gains), before);
+  craft.demo.random(cid, 20), await craft.rest();
+  const { trades } = of(craft.demo, cid);
   assert(trades.length > 0 && trades.every((t) => t.name && t.makes.length && t.n > 0));
 });

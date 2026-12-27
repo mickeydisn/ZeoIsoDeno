@@ -1,7 +1,7 @@
 /**
  * The scene of the demonstrator: the drawing of the game (`SceneClient` and its worker) with the pieces the game's own
  * page uses for its growing buildings (iso-game/page). What is asked here is only what the demonstrator shows: the
- * ground, the quarters and their animation, the place in hand, the flags.
+ * ground, the quarter and its animation, the unit in hand, the flag.
  */
 import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { LandChange, SceneMark } from "@iso-game/protocol/scene.ts";
@@ -9,7 +9,6 @@ import type { SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { DrawList } from "@iso-game/page/drawList.ts";
 import { GrowFlag } from "@iso-game/page/growFlag.ts";
 import { Growings, type GrowOff, growOffPage } from "@iso-game/page/growings.ts";
-import { startGhost } from "@iso-game/page/startGhost.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { levelsOf } from "@iso-engine/game/growing.ts";
 import { COATS } from "@iso-engine/game/terraform.ts";
@@ -24,7 +23,7 @@ import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
 const ITEM_PX = 39;
-const EARTH = COATS.find((c) => c.name === "Terre")!.id, GOLD = "#ffc94a", GREEN = "#7ee08a", RED = "#ff5a48";
+const EARTH = COATS.find((c) => c.name === "Terre")!.id, GREEN = "#7ee08a", LIGHT = "#ff6a4a";
 /** Pictures a second while something moves, and when nothing does; ms a movement is still felt. */
 const SWIFT = 60, CALM = 12, FELT = 1200;
 /** Px drawn for one of the page, at most: three, as many phones have, cost twice as much and are not seen. */
@@ -33,18 +32,24 @@ const SHARP = 2;
 const FAR = 0.12;
 /** Ms of a glide of the view. */
 const GLIDE = 450;
+/** The narrowest free width a view is framed in, px. */
+const NARROW = 120;
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
 
-/** The part of the window the menus leave free, px. */
+/** The part of the window the menus leave free, px, from each side. */
 export interface Free {
   top: number;
   bottom: number;
+  left: number;
+  right: number;
 }
 
 export class DemoScene {
   readonly client: SceneClient;
   readonly grow: GrowOff;
   readonly flag = new GrowFlag();
+  /** Called at the end of each picture (the card of a unit follows its piece). */
+  onFrame: () => void = () => {};
   land: GameLand;
   private growings: Growings;
   private list = new DrawList();
@@ -54,13 +59,12 @@ export class DemoScene {
   private bare = new Set<string>();
   private yards = new Set<string>();
   private coat: [number, number, number][] = [];
-  private ghost: { ask: unknown; tiles: LayoutTile[] } | null = null;
   private was = 0;
   private movedAt = 0;
   private lastView: unknown = null;
   /** The view goes softly from one place to another; ms since it left. */
   private glide: { from: IsoView; to: IsoView; at: number } | null = null;
-  /** The quarters framed, until somebody moves the map: they are framed again when they grow out of sight. */
+  /** The quarter framed, until somebody moves the map: it is framed again when it grows out of sight. */
   private framed: { ids: number[]; free: () => Free; closest: number } | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }) {
@@ -95,7 +99,7 @@ export class DemoScene {
     this.growings.clear();
     this.list.clear();
     this.levels.clear(), this.bare.clear(), this.yards.clear();
-    this.coat = [], this.ghost = null;
+    this.coat = [];
     this.client.send("newLand", { game: { conf, files: this.files, town: null } });
   }
 
@@ -129,7 +133,6 @@ export class DemoScene {
       list.set("growth", growings.sprites());
       this.drawYards();
       list.set("flags", this.flag.marks(demo.state));
-      list.set("place", this.placeMarks(demo));
       list.set("open", this.openMarks(demo));
     }
     const change = list.flush();
@@ -141,6 +144,7 @@ export class DemoScene {
     if (view !== this.lastView || growings.sprites().some((s) => s.kind === "mark")) this.touched();
     this.lastView = view;
     this.client.pace(now - this.movedAt < FELT ? SWIFT : CALM, false);
+    this.onFrame();
     requestAnimationFrame(this.frame);
   };
 
@@ -161,25 +165,10 @@ export class DemoScene {
     this.yards = now;
   }
 
-  /** The place looked at: its tiles, and the first house as it will stand. */
-  private placeMarks(demo: Demo) {
-    const { place } = demo;
-    if (!place) return this.ghost = null, [];
-    const { ask, answer, cells, ok } = place;
-    if (!ask || !answer?.ok) {
-      const color = place.why ? RED : GOLD;
-      return [{ kind: "mark", id: "ghost-tiles", shape: "tiles", tiles: cells.map((c): [number, number] => [c.x, c.y]), color, edge: true } as SceneMark];
-    }
-    if (this.ghost?.ask !== ask) {
-      const ghost = this.ghost = { ask, tiles: [] as LayoutTile[] };
-      void this.growings.layout(ask.config, answer).then((tiles) => (ghost.tiles = tiles));
-    }
-    return startGhost(this.ghost.tiles, cells, ok);
-  }
-
+  /** The quarter's outline is green while its flag is in hand: none otherwise. */
   private openMarks(demo: Demo): SceneMark[] {
     const p = demo.quarter(demo.open);
-    return p ? [{ kind: "mark", id: "open", shape: "tiles", tiles: p.cells.map((c) => [c.x, c.y]), color: demo.open === this.flag.waiting ? GREEN : GOLD, alpha: 0.06, edge: true }] : [];
+    return p && demo.open === this.flag.waiting ? [{ kind: "mark", id: "open", shape: "tiles", tiles: p.cells.map((c) => [c.x, c.y]), color: GREEN, alpha: 0.06, edge: true }] : [];
   }
 
   // ---------- the ground ----------
@@ -210,21 +199,59 @@ export class DemoScene {
     return this.client.pick(x, y).tile;
   }
 
-  /** The quarter whose picture is under a px: the tile in front that is high enough to be seen there. */
-  quarterAt(x: number, y: number): number | null {
-    const { zoom } = this.client.camera.view, tall = new Map<string, { id: number; up: number }>();
+  /**
+   * The piece whose picture is under a px. A picture stands over its tile and up to its height (`topOf`), so the ground
+   * is read at each step up from the px: the first one met is the front one, and a tall tower is hit over its whole height.
+   * A tile that only closes a unit (a wall) belongs to its neighbour's unit (`unitOfTile`).
+   */
+  pieceAt(x: number, y: number): { id: number; unit: number | "heart" } | null {
+    const { demo } = this;
+    if (!demo) return null;
+    const { zoom } = this.client.camera.view, tall = new Map<string, { p: Placed; up: number }>();
     let most = 0;
-    for (const p of this.demo?.quarters() ?? []) {
+    for (const p of demo.quarters()) {
       for (const t of this.growings.tiles(p.id)) {
         const up = t.walk ? 8 : topOf(t);
-        tall.set(tileKey(t.x, t.y), { id: p.id, up }), most = Math.max(most, up);
+        tall.set(tileKey(t.x, t.y), { p, up }), most = Math.max(most, up);
       }
     }
     for (let up = most; up >= 0; up -= 8) {
-      const tile = this.client.pick(x, y + up * zoom).tile, here = tile && tall.get(tileKey(tile.x, tile.y));
-      if (here && here.up >= up) return here.id;
+      const tile = this.client.pick(x, y + up * zoom).tile;
+      const here = tile && tall.get(tileKey(tile.x, tile.y));
+      if (!tile || !here || here.up < up) continue;
+      const cfg = this.growings.config(here.p.build), unit = cfg && demo.unitOfTile(here.p, tile.x, tile.y, cfg);
+      if (typeof unit === "number" || unit === "heart") return { id: here.p.id, unit };
     }
     return null;
+  }
+
+  /** The tiles of these units of a quarter are tinted; null: none. */
+  light(id: number, units: number[] | null): void {
+    const { demo } = this, p = demo?.quarter(id), cfg = p && this.growings.config(p.build);
+    const colors = new Map<string, string>();
+    if (demo && p && cfg && units?.length) {
+      for (const t of this.growings.tiles(id)) {
+        const unit = demo.unitOfTile(p, t.x, t.y, cfg);
+        if (typeof unit === "number" && units.includes(unit)) colors.set(tileKey(t.x, t.y), LIGHT);
+      }
+    }
+    this.growings.lit(id, colors.size ? colors : null);
+  }
+
+  /** The box of a unit of a quarter on the window, px: its middle, its top, bottom and sides, for the card that sits beside it. Asked each frame, it follows the camera. */
+  spotOf(id: number, unit: number | "heart"): { x: number; y: number; top: number; bottom: number; left: number; right: number } | null {
+    const { demo, client } = this, p = demo?.quarter(id), cfg = p && this.growings.config(p.build);
+    if (!demo || !p || !cfg) return null;
+    let x0 = Infinity, x1 = -Infinity, top = Infinity, bottom = -Infinity;
+    for (const t of this.growings.tiles(id)) {
+      if (demo.unitOfTile(p, t.x, t.y, cfg) !== unit) continue;
+      const at = toScreen(client.camera.view, client.window, t.x + 0.5, t.y + 0.5, this.levelAt(t.x, t.y));
+      x0 = Math.min(x0, at.sx), x1 = Math.max(x1, at.sx), top = Math.min(top, at.sy - topOf(t) * client.camera.view.zoom), bottom = Math.max(bottom, at.sy);
+    }
+    if (top === Infinity) return null;
+    // a tile is wider than its middle: the box takes half a tile more each side
+    const half = 24 * client.camera.view.zoom;
+    return { x: (x0 + x1) / 2, y: (top + bottom) / 2, top, bottom: bottom + half / 2, left: x0 - half, right: x1 + half };
   }
 
   // ---------- the camera ----------
@@ -241,7 +268,7 @@ export class DemoScene {
     const { framed, client } = this, box = framed && this.boxOf(this.demo!.quarters().filter((p) => framed.ids.includes(p.id)));
     if (!box) return;
     const now = this.glide?.to ?? client.camera.view, free = framed.free(), to = this.viewOf(box, free, framed.closest);
-    const at = toScreen(now, client.window, box.x, box.y, box.z), seen = at.sx + box.x0 * now.zoom >= 0 && at.sx + box.x1 * now.zoom <= client.window.w && at.sy + box.y0 * now.zoom >= free.top && at.sy + box.y1 * now.zoom <= client.window.h - free.bottom;
+    const at = toScreen(now, client.window, box.x, box.y, box.z), seen = at.sx + box.x0 * now.zoom >= free.left && at.sx + box.x1 * now.zoom <= client.window.w - free.right && at.sy + box.y0 * now.zoom >= free.top && at.sy + box.y1 * now.zoom <= client.window.h - free.bottom;
     if (!seen) this.go(client.camera.view, to);
   }
 
@@ -250,28 +277,40 @@ export class DemoScene {
     this.touched();
   }
 
-  /** What these quarters take of the picture, px at zoom 1 from a point of the land. */
+  /** Re-centres the framed quarters in what is free now: a glide only when they are off by more than about 2 px. */
+  refit(): void {
+    const { framed, client, demo } = this, box = framed && demo && this.boxOf(demo.quarters().filter((p) => framed.ids.includes(p.id)));
+    if (!framed || !box) return;
+    const now = this.glide?.to ?? client.camera.view, to = this.viewOf(box, framed.free(), framed.closest);
+    const a = toScreen(now, client.window, box.x, box.y, box.z), b = toScreen(to, client.window, box.x, box.y, box.z);
+    if (Math.abs(a.sx - b.sx) < 2 && Math.abs(a.sy - b.sy) < 2 && Math.abs(now.zoom - to.zoom) * (box.x1 - box.x0) < 2) return;
+    this.go(client.camera.view, to);
+  }
+
+  /** What the drawn pieces of these quarters take of the picture, px at zoom 1 from a point of the land: each tile that draws something, at its real height; a quarter with none yet, its cells. */
   private boxOf(list: Placed[]): Box | null {
     const [first] = list;
     if (!first) return null;
-    const z = this.levelAt(first.x, first.y), box: Box = { x: first.x, y: first.y, z, x0: 0, x1: 0, y0: 0, y1: 0 };
+    const z = this.levelAt(first.x, first.y), box: Box = { x: first.x, y: first.y, z, x0: 0, x1: 0, y0: 0, y1: 0 }, origin = { x: first.x, y: first.y, z, zoom: 1 };
+    const add = (x: number, y: number, up: number) => {
+      const at = toScreen(origin, { w: 0, h: 0 }, x + 0.5, y + 0.5, this.levelAt(x, y));
+      box.x0 = Math.min(box.x0, at.sx - 40), box.x1 = Math.max(box.x1, at.sx + 40);
+      box.y0 = Math.min(box.y0, at.sy - up), box.y1 = Math.max(box.y1, at.sy + 24);
+    };
     for (const p of list) {
-      const high = new Map(this.growings.tiles(p.id).map((t) => [tileKey(t.x, t.y), topOf(t)]));
-      for (const c of p.cells) {
-        const at = toScreen({ x: first.x, y: first.y, z, zoom: 1 }, { w: 0, h: 0 }, c.x + 0.5, c.y + 0.5, this.levelAt(c.x, c.y));
-        box.x0 = Math.min(box.x0, at.sx - 40), box.x1 = Math.max(box.x1, at.sx + 40);
-        box.y0 = Math.min(box.y0, at.sy - (high.get(tileKey(c.x, c.y)) ?? 24)), box.y1 = Math.max(box.y1, at.sy + 24);
-      }
+      const drawn = this.growings.tiles(p.id).filter((t) => t.items.length);
+      if (drawn.length) for (const t of drawn) add(t.x, t.y, topOf(t));
+      else for (const c of p.cells) add(c.x, c.y, 24);
     }
     return box;
   }
 
   /** The view that shows a box whole in the middle of what is free. */
   private viewOf(b: Box, free: Free, closest: number): IsoView {
-    const win = this.client.window, height = Math.max(120, win.h - free.top - free.bottom);
-    const zoom = Math.max(FAR, Math.min(ZOOM_MAX, closest, (win.w - 16) / (b.x1 - b.x0), (height - 16) / (b.y1 - b.y0)));
-    // the px of the window's middle, from the point of the box
-    const at = toLand({ x: b.x, y: b.y, z: b.z, zoom }, { w: 0, h: 0 }, (b.x0 + b.x1) / 2 * zoom, (b.y0 + b.y1) / 2 * zoom - (free.top - free.bottom) / 2, b.z);
+    const win = this.client.window, width = Math.max(NARROW, win.w - free.left - free.right), height = Math.max(NARROW, win.h - free.top - free.bottom);
+    const zoom = Math.max(FAR, Math.min(ZOOM_MAX, closest, (width - 16) / (b.x1 - b.x0), (height - 16) / (b.y1 - b.y0)));
+    // the px of the middle of what is free, from the point of the box
+    const at = toLand({ x: b.x, y: b.y, z: b.z, zoom }, { w: 0, h: 0 }, (b.x0 + b.x1) / 2 * zoom - (free.left - free.right) / 2, (b.y0 + b.y1) / 2 * zoom - (free.top - free.bottom) / 2, b.z);
     return { x: at.x, y: at.y, z: b.z, zoom };
   }
 }
@@ -285,5 +324,5 @@ interface Box {
   y0: number;
   y1: number;
 }
-/** How high what stands on a tile goes, px at zoom 1. */
+/** How high what stands on a tile goes, px at zoom 1: one level above its tallest item (a level is ITEM_PX; the pictures are not measured). */
 const topOf = (t: LayoutTile): number => Math.max(0, ...t.items.map((i) => i.up)) * ITEM_PX + ITEM_PX;
