@@ -6,7 +6,7 @@ import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { kindPicture } from "../../../../libs/web/gameUi/growPictures.ts";
 import { iconUrl } from "../../../../libs/web/itemIcons.ts";
-import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "./definition.ts";
+import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page/definition.ts";
 import { type Addition, AGES, type CutPlan, type Demo, FAMILIES, type Family, type Removal, type Say } from "./demo.ts";
 import { type Ground, GROUNDS } from "./ground.ts";
 import { givesOf } from "./gives.ts";

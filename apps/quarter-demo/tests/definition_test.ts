@@ -6,7 +6,7 @@ import { reduceCell } from "@iso-game/render/scene/pixelCells.ts";
 import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
-import { DEFINITIONS, definitionOf, isSeen } from "../web/js/definition.ts";
+import { DEFINITIONS, definitionOf, isSeen } from "@iso-game/page/definition.ts";
 
 Deno.test("definition: five modes; on a screen of one px per point only the fine one adds nothing", () => {
   assertEquals(DEFINITIONS.map((d) => [d.id, d.ratio, d.scale, d.palette]), [["mini", 1 / 3, 1 / 6, true], ["extra", 0.5, 0.25, true], ["light", 0.5, 0.5, false], ["middle", 1, 1, false], ["fine", 2, 1, false]]);

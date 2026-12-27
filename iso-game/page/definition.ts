@@ -1,4 +1,4 @@
-/** How fine the pictures of the map are drawn: px drawn for one of the page. Chosen in the configuration of the home panel. Pure. */
+/** How fine the pictures of the map are drawn: px drawn for one of the page. Chosen in the settings of the game and in the configuration of the demonstrator. Pure. */
 export type DefinitionId = "mini" | "extra" | "light" | "middle" | "fine";
 
 export interface Definition {
@@ -35,3 +35,9 @@ export const isSeen = (d: Definition, screen: number): boolean => !DEFINITIONS.s
 
 /** Is it pixel art: drawn small, one px of a cell for one, then enlarged? */
 export const isArt = (d: Definition): boolean => d.scale <= 0.25;
+
+/** Px of the page's canvas for one of the page: pixel art keeps the screen's whatever the zoom, the worker enlarges it. */
+export const canvasRatio = (d: Definition, screen: number): number => isArt(d) ? screen || 1 : drawnRatio(d, screen);
+
+/** The canvas is stretched to the window: are its px to stay square? Pixel art enlarges them itself. */
+export const isSquare = (d: Definition): boolean => d.scale < 1 && !isArt(d);

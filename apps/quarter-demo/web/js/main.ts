@@ -7,7 +7,7 @@ import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { readRules } from "../../../../libs/web/gameUi/play/loadPlay.ts";
 import type { Store } from "../../../../libs/web/gameUi/session.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
-import { type Definition, definitionOf } from "./definition.ts";
+import { type Definition, definitionOf } from "@iso-game/page/definition.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
 import { type Ground, groundConf, GROUNDS } from "./ground.ts";
 import { DemoScene } from "./scene.ts";

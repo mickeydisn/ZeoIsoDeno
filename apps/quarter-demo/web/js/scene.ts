@@ -19,7 +19,7 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { type Definition, drawnRatio, isArt } from "./definition.ts";
+import { canvasRatio, type Definition, isSquare } from "@iso-game/page/definition.ts";
 import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
@@ -77,7 +77,7 @@ export class DemoScene {
     });
     this.client.camera.zoomMin = FAR;
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
-    if (definition.scale < 1 && !isArt(definition)) canvas.style.imageRendering = "pixelated";
+    if (isSquare(definition)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,7 +89,7 @@ export class DemoScene {
   private levelAt = (x: number, y: number): number => terrace(this.levels.get(tileKey(x, y)) ?? this.land.lvlAt(x, y));
   private size(): void {
     // pixel art: the canvas keeps the screen's px whatever the zoom
-    this.client.resize(innerWidth, innerHeight, isArt(this.definition) ? devicePixelRatio || 1 : drawnRatio(this.definition, devicePixelRatio));
+    this.client.resize(innerWidth, innerHeight, canvasRatio(this.definition, devicePixelRatio));
     this.touched();
   }
 

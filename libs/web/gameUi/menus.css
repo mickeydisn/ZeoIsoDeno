@@ -93,7 +93,7 @@
 .zs-row output { color: var(--zm-gold); }
 .zs-row .zs-note { grid-column: 2 / -1; margin: 0; }
 .zs-row input[type=range] { width: 100%; accent-color: var(--zm-gold); height: 24px; }
-.zs-seg { display: flex; gap: 8px; }
+.zs-seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .zs-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
 .zs-key { display: grid; grid-template-columns: 1fr 150px; gap: 0 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid #2d2923; }
 .zs-key .key { min-width: 0; padding: 4px 6px; }

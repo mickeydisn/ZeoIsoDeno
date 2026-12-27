@@ -27,11 +27,14 @@ import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { icon } from "../ui/icons.ts";
 import { GameIso } from "./gameIso.ts";
+import { canvasRatio, isSquare } from "../../../../../iso-game/page/definition.ts";
+import { FineChoice } from "./fineChoice.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
 import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
 import { TRAIN_PICTURES } from "./network/network.ts";
 import { PerfMeter } from "./perfMeter.ts";
+import { leaveNote } from "./saveMenu/note.ts";
 import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
 import { SceneIso } from "./sceneIso.ts";
 import { StageIso } from "./stageIso.ts";
@@ -84,17 +87,25 @@ async function start(): Promise<void> {
   const makeLand = (conf: MapConf, town: CityConf | null) => new LandIso(new GameLand(conf, files, { town, mountains: MOUNTAINS, earthworks: true }));
   let land = makeLand(conf, camp);
   const box = () => canvas.getBoundingClientRect();
+  /** The definition is read by the worker once, at its start: the game is saved, and the page opens again on it. */
+  const fine = new FineChoice(store, (d) => {
+    if (jeu.session && !jeu.session.save()) return false;
+    if (jeu.session) leaveNote({ free: jeu.free, message: `Définition des images : ${d.name}.` });
+    location.reload();
+    return true;
+  });
+  if (isSquare(fine.now)) canvas.style.imageRendering = "pixelated";
   const client = new SceneClient({
     worker: new Worker(new URL("../../sceneWorker.ts", import.meta.url), { type: "module" }),
     canvas,
     levelAt: (x, y) => land.levelAt(x, y),
-    start: { cartoon: true, game: { conf, files, town: camp } },
+    start: { cartoon: true, game: { conf, files, town: camp }, pictures: { scale: fine.now.scale, palette: fine.now.palette } },
     on: { landed: () => stage.landed(), sheets: (m) => curtain.left(m.left), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m), stats: (m) => meter.hear(m) },
   });
   const missing = new Set<string>();
   const curtain = new Curtain(host);
   const effects = new NiceEffects(store, (wanted) => client.send("effects", wanted));
-  const size = () => client.resize(innerWidth, innerHeight, devicePixelRatio);
+  const size = () => client.resize(innerWidth, innerHeight, canvasRatio(fine.now, devicePixelRatio));
   addEventListener("resize", size);
   size();
 
@@ -103,7 +114,7 @@ async function start(): Promise<void> {
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
-  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => effects.rows(), reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
+  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...fine.rows()], reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
 
   /** Another land under the game, in the page and in the worker. */
   const show = (next: MapConf, town: CityConf | null): void => {
