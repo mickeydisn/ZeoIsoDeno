@@ -344,6 +344,27 @@ export async function encodePng(image: Raster): Promise<Uint8Array> {
   return out;
 }
 
+/** The chunk of a reduced sheet that holds the alpha map of the full one (quarter-demo/reduce.ts). */
+export const SOLID_CHUNK = "soLd";
+
+/** The PNG with one more chunk, before its end. */
+export function addPngChunk(png: Uint8Array, type: string, data: Uint8Array): Uint8Array {
+  const end = png.length - 12, added = chunk(type, data), out = new Uint8Array(png.length + added.length);
+  out.set(png.subarray(0, end));
+  out.set(added, end);
+  out.set(png.subarray(end), end + added.length);
+  return out;
+}
+
+/** The data of the first chunk of this type, or null. */
+export function readPngChunk(png: Uint8Array, type: string): Uint8Array | null {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  for (let p = PNG_SIGNATURE.length; p + 12 <= png.length; p += 12 + view.getUint32(p)) {
+    if (String.fromCharCode(...png.subarray(p + 4, p + 8)) === type) return png.subarray(p + 8, p + 8 + view.getUint32(p));
+  }
+  return null;
+}
+
 /**
  * Encodes a raster of 256 colours at most (RGBA, alpha included) as a palette PNG: a third to a fifth of the
  * RGBA weight for flat drawings. Throws above 256 colours. Deterministic.

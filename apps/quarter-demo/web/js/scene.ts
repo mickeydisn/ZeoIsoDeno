@@ -12,6 +12,7 @@ import { Growings, type GrowOff, growOffPage } from "@iso-game/page/growings.ts"
 import { growConfigs } from "../../../../libs/web/growConfigs.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { levelsOf } from "@iso-engine/game/growing.ts";
+import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { COATS } from "@iso-engine/game/terraform.ts";
 import type { GameState, Placed, Point } from "@iso-engine/game/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
@@ -26,8 +27,8 @@ import type { Demo } from "./demo.ts";
 /** Px at zoom 1 of one level of an item. */
 const ITEM_PX = 39;
 const EARTH = COATS.find((c) => c.name === "Terre")!.id, GREEN = "#7ee08a", LIGHT = "#ff6a4a";
-/** Pictures a second while something moves, and when nothing does; ms a movement is still felt. */
-const SWIFT = 60, CALM = 12, FELT = 1200;
+/** Pictures a second while something moves (half on a phone), and when nothing does; ms a movement is still felt. */
+const SWIFT = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 30 : 60, CALM = 12, FELT = 1200;
 /** The farthest zoom: four quarters whole on a phone. */
 const FAR = 0.12;
 /** Ms of a glide of the view. */

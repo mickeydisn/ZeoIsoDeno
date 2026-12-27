@@ -4,7 +4,7 @@
  * hundreds of them. What stays is each cell drawn, cut to what it holds.
  */
 import { cellAnchor } from "@iso-engine/iso/cell.ts";
-import { reduceCell } from "./pixelCells.ts";
+import { cutBox, reduceCell, reducedCell, shapeOf, type Solid, STEP } from "@iso-engine/asset/pixelCells.ts";
 import {
   type TypeAssetGroupConfig,
   type TypeAssetImageConfig,
@@ -12,27 +12,25 @@ import {
   assetImageCells,
   assetImageSrc,
   assetSrcPath,
+  reducedSrcPath,
 } from "@iso-engine/asset/sheetConfig.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { isPhone, needsStrips, rowsOver, STRIP_ROWS } from "@iso-engine/asset/tallSheet.ts";
-import { decodePngStrips } from "@iso-engine/raster/png.ts";
+import { decodePngStrips, readPngChunk, SOLID_CHUNK } from "@iso-engine/raster/png.ts";
 import type { CellShape } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, outlineOf } from "@iso-engine/iso/pick.ts";
 import { log } from "@iso-engine/core/log.ts";
 import type { SceneDir } from "@iso-game/protocol/scene.ts";
 import { colorVariation } from "../asset/assetUtils.ts";
 
-/**
- * Where the ground is in a cell, as the sheet tools write it: an IMAGE's anchor is the middle of its whole footprint
- * (singleSheet.ts); a GROUP's is the front corner of one tile, whose middle is half a tile higher (isoLife/sheet.ts).
- */
 type GroupConfig = TypeAssetGroupConfig & { anchor?: [number, number] };
 type ImageConfig = TypeAssetImageConfig & { anchor?: [number, number] };
-const centreOf = (g: GroupConfig, image: ImageConfig): [number, number] | undefined =>
-  image.anchor ?? (g.anchor && [g.anchor[0], g.anchor[1] - 32]);
 
 interface Sheet {
   url: string;
+  /** `url` is the sheet made this many times smaller; `full` is then the sheet itself. */
+  reduced?: number;
+  full: string;
   state: "known" | "waiting" | "loading" | "ready" | "failed";
   /** The file, kept: the picture is opened again from it. */
   file?: Blob;
@@ -41,7 +39,7 @@ interface Sheet {
   /** A tall sheet, read in strips of rows (a phone, or a picture the browser does not open whole): drawn one by one. */
   strips?: { rows: number; parts: ImageBitmap[] };
   /** How solid each STEP x STEP px of the sheet is: read once, a read for each cell would stop the drawing. */
-  solid?: { w: number; alpha: Uint8Array };
+  solid?: Solid;
   /** Megabytes once open, from its config. */
   mb: number;
   /** Whole names to cut as soon as it opens: asked and not there; standing somewhere in the town (else it would be opened again for each). */
@@ -92,8 +90,6 @@ const AT_ONCE = PHONE ? 1 : 3, AT_ONCE_MB = 170;
 const SLICE = 4;
 /** Px of a cell of people or beasts, at most: the vehicles are larger. */
 const PERSON = 32_000;
-/** Side of a square of the outline, sheet px. */
-const STEP = 8;
 
 export class SceneSheets {
   private labels = new Map<string, Label>();
@@ -109,6 +105,8 @@ export class SceneSheets {
   private bench2d = this.bench.getContext("2d", { willReadFrequently: true })!;
   /** Where a cell is made smaller, when `scale` is under 1. */
   private small: OffscreenCanvas | null = null;
+  /** Some sheets are read made smaller: they weigh little, so they stay open rather than be read again. */
+  private lean = false;
 
   constructor(
     private origin: string,
@@ -158,19 +156,22 @@ export class SceneSheets {
     for (const g of groups) {
       const { w, h } = assetCellSize(g);
       (g.images ?? []).forEach((image: ImageConfig, i) => {
-        const src = assetImageSrc(g, image);
+        const src = assetImageSrc(g, image), unit = Math.round(1 / this.scale);
         let sheet = this.sheets.get(src);
-        if (!sheet) this.sheets.set(src, sheet = { url: `${this.origin}/${assetSrcPath(src)}`, state: "known", mb: 0, wanted: new Set(), ahead: new Set() });
+        if (!sheet) {
+          const reduced = this.art && image.reduced?.includes(unit) ? unit : undefined, full = `${this.origin}/${assetSrcPath(src)}`;
+          this.sheets.set(src, sheet = { url: reduced ? `${this.origin}/${reducedSrcPath(src, reduced)}` : full, full, reduced, state: "known", mb: 0, wanted: new Set(), ahead: new Set() });
+          if (reduced) this.lean = true;
+        }
         const cells = new Map<string, { col: number; row: number }>();
         let frames = 1;
         for (const c of assetImageCells(g.imgType, image, i)) {
           cells.set(c.frame === undefined ? c.dir : `${c.dir}_${c.frame}`, c);
           if (!c.frame) cells.set(c.dir, c);
           frames = Math.max(frames, (c.frame ?? 0) + 1);
-          sheet.mb = Math.max(sheet.mb, (c.col + 1) * w * (c.row + 1) * h * 4 / 1e6);
+          sheet.mb = Math.max(sheet.mb, (c.col + 1) * w * (c.row + 1) * h * 4 / 1e6 / (sheet.reduced ?? 1) ** 2);
         }
-        const centre = centreOf(g, image);
-        this.labels.set(image.label, { sheet, shape: centre ? { cw: w, ch: h, centre } : { cw: w, ch: h }, cells, frames, anim: image.anim, whole: image.whole });
+        this.labels.set(image.label, { sheet, shape: shapeOf(g, image), cells, frames, anim: image.anim, whole: image.whole });
       });
     }
   }
@@ -298,7 +299,7 @@ export class SceneSheets {
   /** Closes the largest sheets when too many are open: what they were asked for is cut. */
   private close(): void {
     // lighter pictures: what stays open weighs as much less, or the full sheets would be most of the memory
-    const most = MAX_MB * 1e6 * Math.max(0.25, this.scale);
+    const most = MAX_MB * 1e6 * (this.lean ? 2 : Math.max(0.25, this.scale));
     // the bench keeps the size of the last cell cut
     if (this.scale < 1) this.bench.width = this.bench.height = 1;
     if (this.bytes <= most) return;
@@ -343,29 +344,47 @@ export class SceneSheets {
   private openNext(): void {
     while (this.waiting.length && (!this.opening || (this.opening < AT_ONCE && this.openingMB + this.waiting[0].mb <= AT_ONCE_MB))) {
       const sheet = this.waiting.shift()!;
+      const { mb } = sheet;
       this.opening++;
-      this.openingMB += sheet.mb;
+      this.openingMB += mb;
       sheet.state = "loading";
       this.open(sheet).catch((e) => {
         sheet.state = "failed";
         log.error(`Sheet not loaded: ${sheet.url}`, e);
       }).finally(() => {
         this.opening--;
-        this.openingMB -= sheet.mb;
+        this.openingMB -= mb;
         this.openNext();
       });
     }
   }
 
   private async open(sheet: Sheet): Promise<void> {
-    const file = await this.fetch(sheet), size = await pngSize(file);
-    // a tall picture on a phone, or one the browser does not open whole, is read in strips
-    const whole = !needsStrips(size, PHONE) && (await this.wholeOf(sheet, file, size));
-    if (!whole) await this.stripsOf(sheet, file, size);
+    if (!(sheet.reduced && await this.reducedOf(sheet))) {
+      const file = await this.fetch(sheet), size = await pngSize(file);
+      // a tall picture on a phone, or one the browser does not open whole, is read in strips
+      const whole = !needsStrips(size, PHONE) && (await this.wholeOf(sheet, file, size));
+      if (!whole) await this.stripsOf(sheet, file, size);
+    }
     this.bytes += heldBy(sheet);
     sheet.state = "ready";
     await this.settle(sheet);
     this.on.loaded();
+  }
+
+  /** The sheet made smaller, with the alpha map of the full one in its file; false: not there, the full one from now on. */
+  private async reducedOf(sheet: Sheet): Promise<boolean> {
+    try {
+      const file = await this.fetch(sheet), solid = await solidIn(file);
+      sheet.bitmap = await createImageBitmap(file);
+      sheet.solid = solid;
+      return true;
+    } catch (e) {
+      log.error(`Reduced sheet not loaded: ${sheet.url}`, e);
+      sheet.mb *= sheet.reduced! ** 2;
+      sheet.url = sheet.full, sheet.reduced = sheet.file = undefined;
+      return false;
+    }
   }
 
   /** The whole picture as one bitmap; false when the browser does not open it so, or it is not the size of its header. */
@@ -422,28 +441,19 @@ export class SceneSheets {
   }
 
   private cut(l: Label, col: number, row: number, filter: string): Cell & { outline: CellOutline } {
-    const { cw, ch } = l.shape, sx = col * cw, sy = row * ch;
-    // the outline, from a small copy of the cell
-    const cols = Math.ceil(cw / STEP), rows = Math.ceil(ch / STEP);
-    const alphas = new Uint8Array(cols * rows), solid = l.sheet.solid!, fromX = Math.floor(sx / STEP), fromY = Math.floor(sy / STEP);
-    let x0 = cols, y0 = rows, x1 = 0, y1 = 0;
-    for (let i = 0; i < alphas.length; i++) {
-      alphas[i] = solid.alpha[(fromY + Math.floor(i / cols)) * solid.w + fromX + i % cols] ?? 0;
-      if (!alphas[i]) continue;
-      const x = i % cols, y = (i - x) / cols;
-      x0 = Math.min(x0, x), x1 = Math.max(x1, x + 1), y0 = Math.min(y0, y), y1 = Math.max(y1, y + 1);
+    const { cw, ch } = l.shape, sx = col * cw, sy = row * ch, n = l.sheet.reduced;
+    const unit = this.scale < 1 ? Math.round(1 / this.scale) : 1;
+    const { alphas, cols, held, iw, ih, dx, dy, w, h, box } = cutBox(l.shape, l.sheet.solid!, col, row, unit, this.art);
+    // a reduced sheet holds the cell ready: its px are taken as they are
+    let taken: OffscreenCanvas | null = null;
+    if (n) {
+      const at = reducedCell(l.shape, n);
+      taken = filter ? new OffscreenCanvas(w / n, h / n) : this.small ??= new OffscreenCanvas(1, 1);
+      taken.width = w / n, taken.height = h / n;
+      taken.getContext("2d", { willReadFrequently: !!filter })!.drawImage(l.sheet.bitmap!, col * at.w + Math.ceil(box.x0 / n), row * at.h + Math.ceil(box.y0 / n), w / n, h / n, 0, 0, w / n, h / n);
     }
-    const pad = (v: number, max: number) => Math.max(0, Math.min(max, v * STEP));
-    const held = x1 > x0 ? { x0: pad(x0 - 1, cw), y0: pad(y0 - 1, ch), x1: pad(x1 + 1, cw), y1: pad(y1 + 1, ch) } : { x0: 0, y0: 0, x1: 1, y1: 1 };
-    // made smaller: a whole number of px of the copy, outwards (the px added are empty)
-    const iw = held.x1 - held.x0, ih = held.y1 - held.y0, unit = this.scale < 1 ? Math.round(1 / this.scale) : 1;
-    // pixel art: the blocks start from the anchor, so the pieces of one building meet exactly
-    const [ax, ay] = cellAnchor(l.shape, 1, 1), before = (v: number, a: number) => this.art ? (((v - a) % unit) + unit) % unit : 0;
-    const dx = before(held.x0, ax), dy = before(held.y0, ay);
-    const w = Math.ceil((iw + dx) / unit) * unit, h = Math.ceil((ih + dy) / unit) * unit;
-    const box = { x0: held.x0 - dx, y0: held.y0 - dy, x1: held.x0 - dx + w, y1: held.y0 - dy + h };
     const cell: Cell & { outline: CellOutline } = {
-      image: this.copy(l.sheet, sx + held.x0, sy + held.y0, iw, ih, w, h, dx, dy),
+      image: taken ? (filter ? taken : taken.transferToImageBitmap()) : this.copy(l.sheet, sx + held.x0, sy + held.y0, iw, ih, w, h, dx, dy),
       sx: -box.x0,
       sy: -box.y0,
       shape: l.shape,
@@ -451,7 +461,10 @@ export class SceneSheets {
       outline: outlineOf(l.shape, STEP, cols, alphas),
     };
     if (this.scale < 1) cell.scale = this.scale;
-    if (filter) {
+    if (filter && taken) {
+      // the tint on the small cell itself: a few hundred px
+      cell.image = colorVariation(taken, canvasFilterStrToValue(filter)) ?? taken;
+    } else if (filter) {
       const own = new OffscreenCanvas(w, h);
       this.drawRect(l.sheet, own.getContext("2d", { willReadFrequently: true })!, sx + held.x0, sy + held.y0, iw, ih, dx, dy);
       const changed = colorVariation(own, canvasFilterStrToValue(filter));
@@ -510,6 +523,14 @@ async function solidOf(file: Blob, sheet: { width: number; height: number }): Pr
   tiny.close();
   const rgba = ctx.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
   for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+  return { w, alpha };
+}
+/** The alpha map of the full sheet, kept in the file of a reduced one. */
+async function solidIn(file: Blob): Promise<Solid> {
+  const chunk = readPngChunk(new Uint8Array(await file.arrayBuffer()), SOLID_CHUNK);
+  if (!chunk) throw new Error("no alpha map");
+  const w = new DataView(chunk.buffer, chunk.byteOffset).getUint32(0);
+  const alpha = new Uint8Array(await new Response(new Blob([chunk.slice(4)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
   return { w, alpha };
 }
 const weight = (b?: ImageBitmap): number => b ? b.width * b.height * 4 : 0;

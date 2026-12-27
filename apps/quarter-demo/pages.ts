@@ -7,6 +7,7 @@
  *   quarter-demo/              its page, its styles, and its three scripts in one file each
  *   data/*.json                what the server answers, asked once here of the read-only server (phone.ts)
  *   img/asset-opti/            the sheets the quarters and their ground may draw, no other
+ *   img/asset-reduced/4, 6/    the same made smaller for pixel art (reduce.ts); data/api_asset-config.json says which
  *
  * The scripts ask for "/api/..." and "/img/...": `SHIM`, put before each of them, leads these to the files, wherever
  * the site is ("/ZeoIsoDeno/" on GitHub). .github/workflows/pages.yml runs this at each push.
@@ -18,6 +19,7 @@ import type { BuildDef } from "@iso-engine/game/types.ts";
 import { SAILS } from "@iso-engine/generator/building/grow/sails.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { servePhone } from "./phone.ts";
+import { type Reduced, reduceSheets } from "./reduce.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const SCRIPTS = ["main", "sceneWorker", "growWorker"];
@@ -87,10 +89,9 @@ async function answers(): Promise<{ files: Map<string, unknown>; groups: TypeAss
   }
 }
 
-export async function writePages(out: string): Promise<{ sheets: number; mb: number }> {
+export async function writePages(out: string): Promise<{ sheets: number; mb: number; reduced: Reduced }> {
   for (const d of ["quarter-demo/js", "quarter-demo/styles", "data"]) await Deno.mkdir(`${out}/${d}`, { recursive: true });
   const [{ files, groups }] = await Promise.all([answers(), ...SCRIPTS.map((s) => bundle(s, out))]);
-  for (const [path, value] of files) await Deno.writeTextFile(`${out}/${dataFile(path)}`, JSON.stringify(value));
   const web = `${ROOT}apps/quarter-demo/web`, page = await Deno.readTextFile(`${web}/index.html`);
   await Deno.writeTextFile(`${out}/quarter-demo/index.html`, page.replace("./js/main.ts", "./js/main.js"));
   await Deno.copyFile(`${web}/styles/demo.css`, `${out}/quarter-demo/styles/demo.css`);
@@ -103,7 +104,10 @@ export async function writePages(out: string): Promise<{ sheets: number; mb: num
     await Deno.copyFile(`${ROOT}${src}`, `${out}/${src}`);
     bytes += (await Deno.stat(`${out}/${src}`)).size;
   }
-  return { sheets: sheets.size, mb: Math.round(bytes / 1e6) };
+  // the groups of `files` are these: what is made smaller is said in them
+  const reduced = await reduceSheets(ROOT, out, groups);
+  for (const [path, value] of files) await Deno.writeTextFile(`${out}/${dataFile(path)}`, JSON.stringify(value));
+  return { sheets: sheets.size, mb: Math.round(bytes / 1e6), reduced };
 }
 
 if (import.meta.main) {
@@ -115,6 +119,7 @@ if (import.meta.main) {
     if (!(e instanceof Deno.errors.NotFound)) throw e;
   }
   const done = await writePages(out);
-  console.log(`${done.sheets} sheets, ${done.mb} MB in ${out}`);
+  const { count, mb, seconds } = done.reduced;
+  console.log(`${done.sheets} sheets, ${done.mb} MB in ${out}; ${count} made smaller in ${seconds} s: ${Object.entries(mb).map(([n, v]) => `1/${n} ${v} MB`).join(", ")}`);
   Deno.exit(0);
 }

@@ -62,6 +62,8 @@ export type TypeAssetImageConfig = {
   anim?: { base: string; part: string; frames: number; speed: number };
   /** An overlay stored as a whole picture: draw it in place of the building, not over it. */
   whole?: boolean;
+  /** Its sheet also exists made smaller for pixel art, at one px for these (reducedSrcPath): written by the site (quarter-demo/pages.ts). */
+  reduced?: number[];
 };
 
 export type TypeAssetGroupConfig = {
@@ -152,3 +154,6 @@ export const assetCellSize = (g: TypeAssetGroupConfig) => ({
 /** URL path of a sheet, from the web root (no leading slash). */
 export const assetSrcPath = (src: string): string =>
   `${ASSET_DIRECTORY_PATH}/${src.replace(/^\.?\//, "")}`;
+
+/** URL path of the sheet made `n` times smaller. */
+export const reducedSrcPath = (src: string, n: number): string => `img/asset-reduced/${n}/${src.replace(/^\.?\//, "")}`;

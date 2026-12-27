@@ -6,8 +6,9 @@
  */
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { applySufixFilter, sufixFilter } from "@iso-engine/asset/sufix.ts";
-import { assetCellSize, assetImageCells, assetImageSrc, assetSrcPath, type TypeAssetGroupConfig, type TypeAssetImageConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { assetCellSize, assetImageCells, assetImageSrc, assetSrcPath, reducedSrcPath, type TypeAssetGroupConfig, type TypeAssetImageConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
+import { reducedCell, shapeOf } from "@iso-engine/asset/pixelCells.ts";
 import { isPhone, needsStrips, rowsOver, STRIP_ROWS } from "@iso-engine/asset/tallSheet.ts";
 import { decodePngStrips, pngHeaderSize } from "@iso-engine/raster/png.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
@@ -111,13 +112,48 @@ export function startLayout(def: BuildDef): LayoutTile[] | null {
   return known.get(g.config) ?? null;
 }
 
+/** In pixel art, px of a sheet for one of its reduced copy; 0: the full sheets. Set once, before the first picture. */
+let unit = 0;
+export function usePictures(scale: number): void {
+  unit = scale <= 0.25 ? Math.round(1 / scale) : 0;
+}
+
+interface Part {
+  src: string;
+  img?: HTMLCanvasElement;
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  /** Where the cell stands in the reduced sheet, when there is one. */
+  small?: { n: number; x: number; y: number; w: number; h: number; px: number; py: number };
+}
+
+/** The reduced sheet of these parts drawn back to their size, hard edges; false: there is none. */
+async function cutReduced(src: string, mine: Part[]): Promise<boolean> {
+  const n = mine[0].small?.n;
+  if (!n) return false;
+  const r = await fetch(`/${reducedSrcPath(src, n)}`);
+  if (!r.ok) return false;
+  const sheet = await createImageBitmap(await r.blob());
+  for (const p of mine) {
+    const s = p.small!, ctx = p.img!.getContext("2d", { willReadFrequently: true })!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, s.x, s.y, s.w, s.h, -s.px, -s.py, s.w * n, s.h * n);
+  }
+  sheet.close();
+  return true;
+}
+
 /** Cuts the cell of each part, one sheet after the other: open together, those of one house take hundreds of megabytes. */
-async function cutParts(parts: { src: string; img?: HTMLCanvasElement; sx: number; sy: number; w: number; h: number }[]): Promise<void> {
+async function cutParts(parts: Part[]): Promise<void> {
   for (const src of new Set(parts.map((p) => p.src))) {
+    const mine = parts.filter((p) => p.src === src);
+    for (const p of mine) p.img = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h });
+    if (await cutReduced(src, mine)) continue;
     const r = await fetch(`/${assetSrcPath(src)}`);
     if (!r.ok) throw new Error(`${src}: status ${r.status}`);
-    const file = await r.blob(), mine = parts.filter((p) => p.src === src);
-    for (const p of mine) p.img = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h });
+    const file = await r.blob();
     const size = pngHeaderSize(new Uint8Array(await file.slice(0, 24).arrayBuffer()));
     if (needsStrips(size, isPhone(navigator.userAgent, navigator.maxTouchPoints))) {
       // a tall picture on a phone: each strip is cut by the parts it crosses, then closed
@@ -142,7 +178,7 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
   const all = await (groups ??= json<Group[]>(ASSET_CONFIG_URL));
   const labels = new Map<string, { g: Group; image: Image_; i: number }>();
   for (const g of all) (g.images ?? []).forEach((image: Image_, i) => labels.set(image.label, { g, image, i }));
-  const parts: { src: string; img?: HTMLCanvasElement; sx: number; sy: number; w: number; h: number; x: number; y: number; filter: string }[] = [];
+  const parts: (Part & { x: number; y: number; filter: string })[] = [];
   // the far tiles first, and each pile from the ground up
   for (const t of [...tiles].sort((a, b) => b.x + b.y - (a.x + a.y))) {
     for (const item of t.items) {
@@ -151,11 +187,11 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
       if (!found) continue;
       const { g, image, i } = found, { w, h } = assetCellSize(g), cells = assetImageCells(g.imgType, image, i);
       const at = cells.find((c) => c.dir === (m?.[2] ?? "NE")) ?? cells[0];
-      const centre = image.anchor ?? (g.anchor ? [g.anchor[0], g.anchor[1] - 32] as [number, number] : undefined);
-      const [ax, ay] = cellAnchor(centre ? { cw: w, ch: h, centre } : { cw: w, ch: h }, 1, 1);
-      const x = t.x + item.ox, y = t.y + item.oy;
+      const shape = shapeOf(g, image), [ax, ay] = cellAnchor(shape, 1, 1);
+      const x = t.x + item.ox, y = t.y + item.oy, small = image.reduced?.includes(unit) ? reducedCell(shape, unit) : null;
       parts.push({
         src: assetImageSrc(g, image), sx: at.col * w, sy: at.row * h, w, h, filter,
+        small: small ? { ...small, n: unit, x: at.col * small.w, y: at.row * small.h } : undefined,
         x: (x - y) * SX * SHEET_SCALE - ax, y: (-(x + y) * SY - item.up * UP) * SHEET_SCALE - ay,
       });
     }

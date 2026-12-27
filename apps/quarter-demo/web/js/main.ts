@@ -8,6 +8,7 @@ import { readRules } from "../../../../libs/web/gameUi/play/loadPlay.ts";
 import type { Store } from "../../../../libs/web/gameUi/session.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { type Definition, definitionOf } from "@iso-game/page/definition.ts";
+import { usePictures } from "../../../../libs/web/gameUi/growPictures.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
 import { type Ground, groundConf, GROUNDS } from "./ground.ts";
 import { DemoScene } from "./scene.ts";
@@ -56,6 +57,7 @@ async function start(): Promise<void> {
   let demo!: Demo; // set by enter(), before any panel reads it
 
   const definition = definitionOf(readLocal(CONFIG).definition);
+  usePictures(definition.scale);
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {
     landed: () => loading.classList.add("gone"),
     sheets: () => {},
