@@ -6,6 +6,7 @@
  *   demo.create("grow_home6", { age: 6, fill: true });   // a new world: its quarter is placed and built by itself
  *   demo.add(id, "ring6"); demo.random(id, 5, 6); demo.stop(id); demo.flag(id, at);
  *   demo.cutPlan(id, unit, (plan) => demo.demolish(id, plan.units));
+ *   demo.resize(total, 6);                                 // what a size button asks: empty, go on, or anew
  *   demo.removals(id); demo.demolishKind(id, "ring6");   // one building of a kind, when the game lets it leave
  *   demo.additions(id, 6);                                 // the pieces the list may add now, and why not
  */
@@ -76,6 +77,12 @@ export function kindAges(rules: Rules): Map<string, Map<string, number>> {
     }
   }
   return all;
+}
+
+/** What a size button asks of a quarter of `have` pieces that was last asked for `wish`, `total` being its own count (0: empty): take everything down, go on growing from what stands, or make it anew. */
+export function sizeRule(total: number, have: number, wish: number | null): "empty" | "grow" | "anew" {
+  if (!total) return "empty";
+  return total > have && total !== wish ? "grow" : "anew";
 }
 
 /** Grows off the page; `done` is called once. */
@@ -158,9 +165,13 @@ export class Demo {
   private dice: () => number;
   /** Bumped by each new world: a spot found for an older one is dropped. */
   private aims = 0;
-  /** Pieces « au hasard » still to order, by quarter, the tries left, the only age they come from, and the pieces wanted first (see again). */
-  private luck = new Map<number, { left: number; tries: number; age?: number; same?: string[] }>();
-  /** The world to give back when its quarter finds no place again (see again). */
+  /** Pieces « au hasard » still to order, by quarter, the tries left and the only age they come from. */
+  private luck = new Map<number, { left: number; tries: number; age?: number }>();
+  /** The count of the size asked last, until the pieces are changed by hand. */
+  wished: number | null = null;
+  /** The build of the quarter that looks for its place: the world has none meanwhile. */
+  making: string | null = null;
+  /** The world to give back when its quarter finds no place again. */
   private kept: { state: GameState; open: number | null } | null = null;
   /** The quarters whose next piece « au hasard » waits a moment. */
   private resting = new Set<number>();
@@ -270,44 +281,48 @@ export class Demo {
 
   // ---------- a new world ----------
 
-  /** A new world: the old one goes, and a quarter of this build is placed by itself, at the first spot the rules and the generator take. `fill`: it fills itself with the pieces of its age. */
-  create(build: string, { age, fill = false }: { age?: number; fill?: boolean } = {}): void {
+  /** A new world: the old one goes, and a quarter of this build is placed by itself, at the first spot the rules and the generator take. `fill`: it fills itself with the pieces of its age, up to this count (true: FILL). */
+  create(build: string, { age, fill = false }: { age?: number; fill?: boolean | number } = {}): void {
+    this.remake(build, age, fill, null);
+  }
+
+  private remake(build: string, age: number | undefined, fill: boolean | number, kept: Demo["kept"]): void {
     this.empty();
+    this.kept = kept, this.making = build;
+    this.wished = typeof fill === "number" ? fill : null;
     const def = this.def(build);
     // the rules build its first piece by themselves
     if (this.usual.get(build)?.first) def.grows!.first = this.firstOf(def, age).id;
     this.seek(this.aims, build, age, fill, [...SPOTS]);
-    this.settle();
+    // a quarter made again stays in sight until the new one stands
+    if (!kept) this.settle();
   }
 
-  /** The same quarter once more: the same pieces in the same order, in a new world whose seed places them another way. */
-  again(id: number): void {
-    const p = this.quarter(id);
-    if (!p || this.busy(id) || this.lucky(id)) return;
-    const units = unitsOf(p.grow!.done), ages = [...new Set(units.map((k) => this.ageOf(p.build, k)))], { build } = p;
-    const kept = { state: structuredClone(this.state), open: this.open };
-    this.empty();
-    this.kept = kept;
-    const def = this.def(build), begins = !!this.usual.get(build)?.first && units.length > 0;
-    if (begins) def.grows!.first = units[0];
-    this.seek(this.aims, build, ages.length === 1 ? ages[0] : undefined, begins ? units.slice(1) : units, [...SPOTS]);
-    this.settle();
-  }
-
-  /** Everything comes down: the same quarter as when it was begun, its heart and its first piece. */
-  clear(id: number): void {
-    const p = this.quarter(id);
-    if (!p || this.busy(id) || this.lucky(id)) return;
-    const ages = [...new Set(unitsOf(p.grow!.done).map((k) => this.ageOf(p.build, k)))];
-    this.create(p.build, { age: ages.length === 1 ? ages[0] : undefined });
+  /** What a size button asks of the quarter (see sizeRule): `total` pieces (0: its heart and its first piece), those to come of `age`. A newer ask replaces the older one. */
+  resize(total: number, age?: number): void {
+    const p = this.town, build = p?.build ?? this.making;
+    if (!build) return;
+    if (p) {
+      // the piece in hand is finished, the others to come are asked anew
+      const have = counted(growsOf(this.rules, p)!, [...p.grow!.done, ...p.grow!.order?.units ?? []]);
+      if (sizeRule(total, have, this.wished) === "grow") {
+        this.luck.delete(p.id);
+        this.wished = total;
+        return this.random(p.id, total - have, age);
+      }
+    }
+    this.remake(build, age, total, p ? { state: structuredClone(this.state), open: this.open } : this.kept);
+    this.wished = total;
+    this.onChange();
   }
 
   /** Looks at the spots one after the other: the first that the rules and the generator take is built. */
-  private seek(n: number, build: string, age: number | undefined, fill: boolean | string[], spots: Point[]): void {
+  private seek(n: number, build: string, age: number | undefined, fill: boolean | number, spots: Point[]): void {
     if (n !== this.aims) return;
     const at = spots.shift();
     if (!at) {
       if (this.kept) Object.assign(this.session.state, this.kept.state), this.open = this.kept.open, this.kept = null, this.settle();
+      this.making = this.wished = null;
       return void this.say({ text: NO_ROOM, bad: true });
     }
     const { state, rules } = this, { view } = this.parts;
@@ -316,22 +331,23 @@ export class Demo {
     const ask = refused ? null : startAsk(state, rules, view.growLand?.(state), build, 0, cells);
     if (!ask) return this.seek(n, build, age, fill, spots);
     this.grow(ask, (answer) => {
+      // a newer world took its place meanwhile
+      if (n !== this.aims) return;
       if (answer.ok) this.build(build, cells, age, fill);
       else this.seek(n, build, age, fill, spots);
     });
   }
 
   /** Places the quarter at the spot the rules and the generator took; it is its sheet that opens. */
-  private build(build: string, cells: Point[], age: number | undefined, fill: boolean | string[]): void {
+  private build(build: string, cells: Point[], age: number | undefined, fill: boolean | number): void {
     const [{ x, y }] = cells, id = this.state.nextId;
+    this.making = null;
     if (!this.act({ type: "place", build, x, y, r: 0, cells })) return;
     this.act({ type: "work", id, dt: 1 });
     this.open = id, this.kept = null;
-    if (Array.isArray(fill)) {
-      if (fill.length) this.luck.set(id, { left: fill.length, tries: fill.length * TRIES, age, same: [...fill] });
-    } else if (fill) {
-      const g = this.def(build).grows!, left = Math.min(FILL, g.max) - (g.first ? 1 : 0);
-      this.luck.set(id, { left, tries: left * TRIES, age });
+    if (fill !== false) {
+      const g = this.def(build).grows!, left = Math.min(fill === true ? FILL : fill, g.max) - (g.first ? 1 : 0);
+      if (left > 0) this.luck.set(id, { left, tries: left * TRIES, age });
     }
     this.settle();
   }
@@ -345,6 +361,7 @@ export class Demo {
     if (done + coming >= max && !isWayKind(growsOf(this.rules, p), kind)) return this.say({ text: `Ce quartier est complet : ${max} morceaux.`, bad: true }), false;
     const no = this.additions(id, this.ageOf(p.build, kind)).find((a) => a.kind === kind);
     if (no?.state === "held") return this.say({ text: no.why!, bad: true }), false;
+    this.wished = null;
     const ok = this.act({ type: "growOrder", id, units: merged([...unitsOf(p.grow!.order?.units ?? []), kind]) });
     this.settle();
     return ok;
@@ -360,20 +377,13 @@ export class Demo {
     this.luck.set(id, { left: (was?.left ?? 0) + left, tries: (was?.tries ?? 0) + left * TRIES, age });
     this.settle();
   }
-  /** Pieces at random until the quarter counts `total`, those still to come included; nothing when it is there already. */
-  fillTo(id: number, total: number, age?: number): void {
-    const p = this.quarter(id);
-    if (!p) return;
-    const { done, coming } = this.size(p);
-    if (done + coming < total) this.random(id, total - done - coming, age);
-  }
   /** Pieces « au hasard » still to come. */
   lucky(id: number): number {
     return this.luck.get(id)?.left ?? 0;
   }
   /** No more pieces « au hasard »: the one that grows now is finished. */
   stop(id: number): void {
-    if (this.luck.delete(id)) this.onChange();
+    if (this.luck.delete(id)) this.wished = null, this.onChange();
   }
 
   /** The kinds a quarter may take next, of `age` when some are allowed: another age comes only when the chosen one has nothing left the game allows (some tiers need older pieces). */
@@ -390,13 +400,6 @@ export class Demo {
     const weight = ids.map((id) => 3 ** (this.ageOf(p.build, id) - 6));
     let at = this.dice() * weight.reduce((a, w) => a + w, 0);
     return ids.find((_, i) => (at -= weight[i]) < 0) ?? ids.at(-1);
-  }
-
-  /** The next piece « au hasard »: the first of those wanted first that the game lets come now and has room, else a drawn one. */
-  private nextLucky(p: Placed, luck: { age?: number; same?: string[] }): string | undefined {
-    const { next } = growRoom(growsOf(this.rules, p)!, p.grow!.done, p.grow!.order?.units ?? []);
-    const at = luck.same?.findIndex((k) => next.includes(k) && !this.noRoom(p.id, k)) ?? -1;
-    return at >= 0 ? luck.same!.splice(at, 1)[0] : this.draw(p, luck.age);
   }
 
   /** Something grows or leaves now: an order or a cut in hand. */
@@ -485,6 +488,7 @@ export class Demo {
     const p = this.quarter(id);
     this.luck.delete(id);
     if (!p?.grow || this.busy(id)) return false;
+    this.wished = null;
     const ok = this.act({ type: "growRemove", id, units });
     this.full.delete(id);
     if (this.room?.id === id) this.room = null;
@@ -651,9 +655,11 @@ export class Demo {
 
   // ---------- the world ----------
 
-  /** Everything goes: no quarter, no luck, no answer kept. */
+  /** Everything goes: no quarter, no luck, no answer nor wait kept. */
   private empty(): void {
     this.luck.clear(), this.full.clear(), this.removable = null, this.room = null, this.aims++, this.kept = null;
+    this.resting.clear();
+    this.wished = this.making = null;
     this.open = null;
     this.session.restart({ seed: 1 + Math.floor(this.dice() * 1e6) });
     this.unlock();
@@ -678,7 +684,7 @@ export class Demo {
       if (this.parts.hold?.()) break;
       const p = this.quarter(id);
       if (!p?.grow!.grown.length || p.grow!.order || p.grow!.cut || this.resting.has(id)) continue;
-      const kind = luck.left > 0 && luck.tries > 0 ? this.nextLucky(p, luck) : undefined;
+      const kind = luck.left > 0 && luck.tries > 0 ? this.draw(p, luck.age) : undefined;
       if (kind) this.act({ type: "growOrder", id, units: [{ kind, n: 1 }] });
       else if (luck.left > 0) this.say({ text: "Plus de place pour d’autres morceaux.", bad: true });
       // the last one asked for stays until it stands: with no room, another is tried
@@ -710,9 +716,10 @@ export class Demo {
     // while it fills itself nothing is asked again: an old "no" would shut a piece for good. A piece gone leaves room.
     if ((e.type === "growCut" || e.type === "grown" && this.luck.has(e.id)) && this.room?.id === e.id) this.room = null;
     if (e.type === "grown" && this.parts.pause && this.luck.has(e.id)) {
-      const { id } = e;
+      const { id } = e, world = this.aims;
       this.resting.add(id);
-      this.parts.pause(() => (this.resting.delete(id), this.settle()));
+      // a wait of an older world ends nothing
+      this.parts.pause(() => world === this.aims && (this.resting.delete(id), this.settle()));
     }
     if (e.type === "growCutFailed") this.say({ text: "Ce morceau ne peut pas partir : un autre tient à lui.", bad: true });
     if (e.type === "growFailed") {

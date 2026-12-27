@@ -11,7 +11,7 @@ import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { Growings, growingNames } from "@iso-game/page/growings.ts";
-import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOfFamily } from "../web/js/demo.ts";
+import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOfFamily, sizeRule } from "../web/js/demo.ts";
 import { effectsOf } from "../web/js/effects.ts";
 import { sheetOf } from "../web/js/sheet.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
@@ -186,18 +186,48 @@ Deno.test("ages: an open quarter takes pieces at random of the age asked", async
   assertEquals(demo.ageOf("grow_home6", kinds[0]), 6);
 });
 
-Deno.test("demo: a quarter fills to its first level, then its second, and a reached level does nothing", async () => {
-  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
-  const [small, medium] = demo.levels(p());
+Deno.test("sizes: empty, go on up to a larger one, else anew", () => {
+  // the count of the size, the pieces that stand, the size asked last
+  const rule = (total: number, have: number, wish: number | null) => sizeRule(total, have, wish);
+  assertEquals([rule(0, 9, 9), rule(0, 1, 0), rule(8, 1, 0), rule(16, 8, 8), rule(24, 5, 16)], ["empty", "empty", "grow", "grow", "grow"]);
+  // the size it is at or grows to, or a smaller one
+  assertEquals([rule(8, 8, 8), rule(24, 5, 24), rule(8, 16, 16), rule(8, 10, null), rule(24, 20, 24)], ["anew", "anew", "anew", "anew", "anew"]);
+});
+
+Deno.test("demo: a larger size goes on from what stands, the same or a smaller one makes it anew, 0 empties it", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.town!;
+  const [small, medium] = demo.levels(p()), seed = () => demo.state.seed, stands = () => [demo.size(p()).done, demo.lucky(p().id), demo.wished];
   assert(small < medium && medium < demo.size(p()).max, "the sizes of the game are kept");
-  for (const total of [small, medium]) {
-    demo.fillTo(id, total, 6);
-    await rest();
-    assertEquals(demo.size(p()).done, total);
-  }
-  demo.fillTo(id, small, 6);
-  await rest();
-  assertEquals([demo.size(p()).done, demo.lucky(id)], [medium, 0]);
+  demo.resize(small, 6), await rest();
+  const first = seed(), pieces = unitsOf(p().grow!.done);
+  assertEquals(stands(), [small, 0, small]);
+  demo.resize(medium, 6), await rest();
+  assertEquals([stands(), seed(), unitsOf(p().grow!.done).slice(0, small)], [[medium, 0, medium], first, pieces]);
+  demo.resize(medium, 6), await rest();
+  const other = seed();
+  assertEquals([stands(), other !== first, id], [[medium, 0, medium], true, p().id]);
+  demo.resize(small, 6), await rest();
+  assertEquals([stands(), seed() !== other], [[small, 0, small], true]);
+  demo.resize(0, 6), await rest();
+  assertEquals(stands(), [1, 0, 0]);
+});
+
+Deno.test("demo: sizes touched one after the other leave only the last, also while the quarter looks for its place", async () => {
+  const asks: (() => void)[] = [], waits: (() => void)[] = [], land = landOf("flat");
+  const demo = new Demo({ rules, view: land.view, world: "flat", store: new Memory(), grow: (ask, done) => asks.push(() => done(answer(ask))), random: dice(), pause: (go) => waits.push(go) });
+  demo.onChange = () => land.sync(demo.state);
+  const run = async () => {
+    for (let i = 0; i < 4000 && (asks.length || waits.length || i < 50); i++) asks.shift()?.() ?? waits.shift()?.(), await Promise.resolve();
+  };
+  demo.create("grow_home6", { age: 6 }), await run();
+  const [small, , large] = demo.levels(demo.town!);
+  // asked, and taken back before any answer
+  demo.resize(small, 6), demo.resize(large, 6), demo.resize(0, 6), demo.resize(small, 6), demo.resize(small, 6);
+  assertEquals([demo.making, demo.wished, demo.town], ["grow_home6", small, undefined]);
+  await run();
+  assertEquals([demo.quarters().length, demo.size(demo.town!).done, demo.lucky(demo.town!.id), demo.making], [1, small, 0, null]);
+  demo.resize(large, 6), demo.resize(0, 6), await run();
+  assertEquals([demo.size(demo.town!).done, demo.size(demo.town!).coming], [1, 0]);
 });
 
 Deno.test("demo: a quarter that fills itself waits between two pieces, stops when told, and dies with its world", async () => {
@@ -218,18 +248,6 @@ Deno.test("demo: a quarter that fills itself waits between two pieces, stops whe
   for (const go of waits.splice(0)) go();
   await rest();
   assertEquals(done(), at);
-});
-
-Deno.test("demo: the same quarter once more has the same pieces, placed another way", async () => {
-  const { demo, make, rest } = start(), id = (await make("grow_craft6", { age: 6 }))!;
-  demo.random(id, 5, 6);
-  await rest();
-  const pieces = () => unitsOf(demo.town!.grow!.done).sort(), place = () => JSON.stringify(demo.town!.grow!.grown), was = pieces(), at = place();
-  assertEquals(was.length, 6);
-  demo.again(id);
-  await rest();
-  assertEquals(pieces(), was);
-  assert(place() !== at, "another layout");
 });
 
 Deno.test("sheet: what each family gives is said, summed over its pieces", async () => {
