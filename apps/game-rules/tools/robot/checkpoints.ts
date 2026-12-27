@@ -3,6 +3,7 @@
  * `deno run -A apps/game-rules/tools/age_run.ts <age> 1500 keep`, one age after the other. The test starts from them, so it does not replay hours.
  */
 import { gunzipSync, gzipSync } from "node:zlib";
+import { RENAMED } from "../../../../libs/engine/game/save.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
 import type { Checkpoint } from "../playthrough.ts";
 
@@ -34,7 +35,7 @@ export function keptGames(folder = FOLDER): string[] {
 export function recall(rules: Rules, name: string): Checkpoint {
   const kept: Kept = JSON.parse(new TextDecoder().decode(gunzipSync(Deno.readFileSync(new URL(`${name}.json.gz`, FOLDER)))));
   const now = names(rules);
-  const gone = (["builds", "unlocks", "items"] as const).flatMap((k) => kept.names[k].filter((id) => !now[k].includes(id)));
+  const gone = (["builds", "unlocks", "items"] as const).flatMap((k) => kept.names[k].filter((id) => !now[k].includes(k === "unlocks" ? RENAMED[id] ?? id : id)));
   if (gone.length) throw new Error(`The rules no longer have ${gone.join(", ")}: run the tool again (apps/game-rules/tools/age_run.ts, with 'keep').`);
   return { save: kept.save, pos: kept.pos };
 }

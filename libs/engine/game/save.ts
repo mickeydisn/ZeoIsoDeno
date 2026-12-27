@@ -133,6 +133,29 @@ function ownPieces(raw: Obj): Obj {
   return { ...raw, unlocks: [...new Set([...known, ...known.flatMap((id) => PIECES_11[id] ?? [])])] };
 }
 
+/** Researches that became another one: a save naming the old one gets the new one, on every load. */
+export const RENAMED: Record<string, string> = { wagons: "locomotive" };
+
+/** The old name is replaced in unlocks, studies and the running research; the amounts kept for both are added. */
+function renamed(raw: Obj): Obj {
+  const ren = (id: unknown) => typeof id === "string" && RENAMED[id] ? RENAMED[id] : id;
+  const names = (v: unknown) => Array.isArray(v) ? [...new Set(v.map(ren))] : v;
+  const kept: Obj = isObject(raw.kept) ? { ...raw.kept } : {};
+  for (const [old, now] of Object.entries(RENAMED)) {
+    if (!isObject(kept[old])) continue;
+    const sum: Obj = isObject(kept[now]) ? { ...kept[now] } : {};
+    for (const [id, n] of Object.entries(kept[old])) {
+      if (!isNum(n)) continue;
+      const prev = sum[id];
+      sum[id] = (isNum(prev) ? prev : 0) + n;
+    }
+    delete kept[old];
+    kept[now] = sum;
+  }
+  const research = isObject(raw.research) ? { ...raw.research, unlock: ren(raw.research.unlock) } : raw.research;
+  return { ...raw, unlocks: names(raw.unlocks), studies: names(raw.studies), research, ...(Object.keys(kept).length ? { kept } : {}) };
+}
+
 /** Seven ages instead of nine: 5 and 6 are one, 7 and 8 are one, 9 is the seventh. Ages 1 to 4 stay. The worlds apart carry their own version. */
 function sevenAges(raw: Obj): Obj {
   const to = (a: unknown) => !isNum(a) || a <= 4 ? a : a <= 6 ? 5 : a <= 8 ? 6 : a <= 10 ? a - 2 : a;
@@ -195,7 +218,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     version++;
     raw.version = version;
   }
-  const r = raw;
+  const r = renamed(raw);
   const bad = (what: string) => problems.push(what);
 
   const num = (v: unknown, what: string, def: number) => {

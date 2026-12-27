@@ -8,6 +8,8 @@ const REACH = 3;
 
 export interface Cab {
   state: GameState;
+  /** Trains and links are on (townTransport.ts): off, no one gets in a train. */
+  on: boolean;
   act(a: Action): void;
   /** Where the locomotives are, as points of the ground. */
   heads: ReadonlyMap<number, Point>;
@@ -17,6 +19,7 @@ export interface Cab {
 
 /** The boat's key: gets in or off a train. False when there is no train to deal with. */
 export function boardTrain(c: Cab): boolean {
+  if (!c.on) return false;
   const trains = c.state.rail?.trains ?? [];
   if (trains.some((t) => t.id === cab.driving)) {
     c.act({ type: "rail", op: "drive", id: cab.driving!, gas: null });

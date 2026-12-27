@@ -367,7 +367,8 @@
       "name": "Aéroport",
       "building": "aeroport",
       "look": "aeroport",
-      "role": "other",
+      "role": "depot",
+      "capacity": 6000,
       "age": 7,
       "seconds": 25,
       "cost": [
@@ -682,7 +683,7 @@
     {
       "id": "avion",
       "name": "L'avion",
-      "text": "Les villes à portée d'ailes, en un instant.",
+      "text": "Un aéroport et ses hangars : une grande réserve de plus.",
       "cost": [{ "id": "chip", "n": 15 }],
       "age": 7,
       "seconds": 3,

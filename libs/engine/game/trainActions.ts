@@ -1,5 +1,6 @@
 /** The action `rail`: stations, trains, schedules, driving. And what a save keeps of them. */
 import type { Ctx } from "./ctx.ts";
+import { townTransport } from "./townTransport.ts";
 import { tileKey } from "./graph.ts";
 import { connected, type Net, railNet, xyOf } from "./railNet.ts";
 import { nameOf, unlockOf } from "./rules.ts";
@@ -70,6 +71,7 @@ function refund(c: Ctx, goods: Stack[]): Why | null {
 
 /** Why trains are not open yet, or null. */
 export function railClosed(s: GameState, rules: Rules): Why | null {
+  if (!townTransport(rules)) return { code: "unknown" };
   if (s.age < TRAIN_AGE) return { code: "age_low", vars: { build: "Train" } };
   const needs = rules.settings.pathKinds.rail?.needs;
   return needs && !s.unlocks.includes(needs) ? { code: "needs_first", vars: { name: "Train", need: unlockOf(rules, needs)?.name ?? needs } } : null;
@@ -79,6 +81,7 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
   const { s, rules } = c, rail: Rail = structuredClone(s.rail ?? { stations: [], trains: [] });
   const closed = a.op === "station" || a.op === "train" ? railClosed(s, rules) : null;
   if (closed) return closed;
+  if (!townTransport(rules) && (a.op === "schedule" || a.op === "drive")) return { code: "unknown" };
   const net = railNet(s.paths), unknown = { code: "unknown" };
   const nextId = 1 + Math.max(0, ...rail.stations.map((x) => x.id), ...rail.trains.map((x) => x.id));
   const train = "id" in a ? rail.trains.find((t) => t.id === a.id) : undefined;

@@ -35,12 +35,20 @@ const QUESTS: [string, Omit<ObjectiveDef, "next">][] = [
   ...after("oceane", "sur Océane", "de la Lune rousse"),
 ];
 
+/** The quests that only the town transport needs: absent when `settings.townTransport` is off. */
+const TRANSPORT_QUESTS = ["m_high_bridge", "m_viaduct_train"];
+
 /** `quest` put in the chain just after `after`. */
 function insert(objectives: ObjectiveDef[], [after, quest]: (typeof QUESTS)[number]): ObjectiveDef[] {
   return objectives.flatMap((o) => o.id !== after ? [o] : [{ ...o, next: quest.id }, { ...quest, ...(o.next ? { next: o.next } : {}) }]);
 }
 
-const land = (rules: Rules): Rules => ({ ...shorterGame(withHandHelp(livelyRules(rules))), objectives: QUESTS.reduce(insert, rules.objectives), planets: withLandings(rules).planets, settings: { ...withHandHelp(livelyRules(rules)).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });
+const land = (rules: Rules): Rules => {
+  const transport = rules.settings.townTransport === true;
+  const base = shorterGame(withHandHelp(livelyRules(rules)));
+  const quests = transport ? QUESTS : QUESTS.filter(([, q]) => !TRANSPORT_QUESTS.includes(q.id));
+  return { ...base, objectives: quests.reduce(insert, rules.objectives), unlocks: transport ? base.unlocks : base.unlocks.filter((u) => !u.effects.towns), planets: withLandings(rules).planets, settings: { ...withHandHelp(livelyRules(rules)).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } };
+};
 
 /** The words that differ on this screen: the path is chosen in its bar. */
 export const isoRules = (rules: Rules): Rules => {

@@ -13,6 +13,7 @@ import { hovered } from "./context.ts";
 import { buildingAt } from "@iso-engine/game/growing.ts";
 import type { PlayController } from "./controller.ts";
 import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 
 /** A key pressed, as the browser tells it. */
 export type PlayKey = KeyPress & { shiftKey?: boolean; altKey?: boolean; repeat?: boolean };
@@ -144,6 +145,7 @@ export class Controls {
   private cab(s: GameSession): Cab {
     return {
       state: s.state,
+      on: !!this.play.rules && townTransport(this.play.rules),
       act: (a) => void s.dispatch(a),
       heads: this.play.scene.draw.trainHeads(),
       player: this.play.scene.player,

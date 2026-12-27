@@ -9,6 +9,7 @@ import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-en
 import { count } from "@iso-engine/game/inventory.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../../itemIcons.ts";
@@ -85,7 +86,7 @@ export const cityWindow: WindowDef = {
       rest.push(row(h("span", { class: "dk-muted" }, `Contents, ils travaillent plus vite aux métiers de l'âge de leur logement (+${HOME_SPEED[0] * 100} %).`)));
     }
     // every place of the land, one click to go and see it
-    if (state.towns?.length) {
+    if (state.towns?.length && townTransport(rules)) {
       const home = homeOf(state);
       out.push(row(h("b", {}, "Les villes")));
       out.push(row(h("span", { class: "grow" }, `Le camp : ${rankOf(state).name}, ${state.citizens.length} habitants`), button("Y aller", () => host.look(home.x, home.y))));

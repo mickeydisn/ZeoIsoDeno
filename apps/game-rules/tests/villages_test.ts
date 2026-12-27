@@ -9,7 +9,8 @@ import { recall } from "../tools/robot/checkpoints.ts";
 import { Player } from "../tools/robot/player.ts";
 import { realWorld } from "../tools/robot/world.ts";
 
-const rules = await playRules();
+const real = await playRules();
+const rules = { ...real, settings: { ...real.settings, townTransport: true } };
 const world = realWorld(rules, undefined, undefined, LAND);
 
 /** A game of age 5 where the villages have been found, with people without work and food. */

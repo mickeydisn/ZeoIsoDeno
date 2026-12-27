@@ -9,6 +9,7 @@ import { placeOf } from "./parts.ts";
 import { inReserve } from "./cityNeeds.ts";
 import { spend, toReserves } from "./stock.ts";
 import { release } from "./walking.ts";
+import { townTransport } from "./townTransport.ts";
 import { TOWN_RANKS, townPeople, townRank } from "./townLife.ts";
 import type { Citizen, GameState, Point, Rules, Stack, Why } from "./types.ts";
 import type { Choice, NeighbourDef } from "./worldTypes.ts";
@@ -60,7 +61,7 @@ export const TOWN_STEPS = TOWN_RANKS.slice(1).map(([, n]) => n);
 export const townKey = (id: number) => `town:${id}`;
 
 export function destination(s: GameState, rules: Rules, id: string): Destination | null {
-  const town = s.towns?.find((t) => townKey(t.id) === id);
+  const town = townTransport(rules) ? s.towns?.find((t) => townKey(t.id) === id) : undefined;
   if (town) return { id, name: town.name, people: townPeople(town), steps: TOWN_STEPS, at: town, sentAt: town.sentAt };
   const def = rules.neighbours?.find((v) => v.id === id);
   if (!def || def.age > s.age) return null;
@@ -113,7 +114,7 @@ export function sendPeople(c: Ctx, id: string): Why | null {
 /** The first village or town of the player that rose and has no speciality yet, or null. */
 export function toChoose(s: GameState, rules: Rules): { id: string; name: string } | null {
   if (s.planet) return null;
-  const town = s.towns?.find((t) => !t.choice && townRank(t) > 0);
+  const town = townTransport(rules) ? s.towns?.find((t) => !t.choice && townRank(t) > 0) : undefined;
   if (town) return { id: townKey(town.id), name: town.name };
   const def = (rules.neighbours ?? []).find((v) => !s.neighbours?.[v.id]?.choice && villageRank(villagePeople(s, v.id)) > 0);
   return def ? { id: def.id, name: def.name } : null;

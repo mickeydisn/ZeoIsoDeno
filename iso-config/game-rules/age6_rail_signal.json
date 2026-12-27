@@ -293,7 +293,8 @@
       "name": "Gare",
       "building": "gare",
       "look": "gare",
-      "role": "other",
+      "role": "depot",
+      "capacity": 6000,
       "age": 6,
       "seconds": 20,
       "cost": [
@@ -749,7 +750,7 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 20 }],
             "seconds": 50,
-            "unlock": "wagons",
+            "unlock": "locomotive",
             "gives": { "work": { "build": "wagonworks" } }
           },
           {
@@ -904,7 +905,7 @@
           {
             "id": "signal6",
             "name": "Poste d’aiguillage",
-            "text": "Il veille sur la boucle de rails : on s’y repose entre deux trains.",
+            "text": "Il veille sur la boucle de rails : on s’y repose entre deux tournées.",
             "target": "signal6",
             "bias": "radial",
             "targetFirst": true,
@@ -3318,19 +3319,12 @@
       "line": "minute",
       "text": "Une ville qui monte. Recherche les jardins suspendus et pose-les : des tours pour les citadins.",
       "when": { "type": "built", "build": "grow_home6", "n": 1 },
-      "next": "m_trav_res"
-    },
-    {
-      "id": "m_trav_res",
-      "line": "minute",
-      "text": "La voie a besoin d'un lit de bois. Recherche les traverses.",
-      "when": { "type": "unlocked", "unlock": "traverses" },
       "next": "m_sleeper"
     },
     {
       "id": "m_sleeper",
       "line": "minute",
-      "text": "Ajoute le chantier des traverses à la cité électrique et taille 20 traverses.",
+      "text": "Recherche « Les traverses », puis ajoute leur chantier à la cité électrique et taille 20 traverses.",
       "when": { "type": "produced", "item": "sleeper", "n": 20 },
       "next": "m_can"
     },
@@ -3339,19 +3333,12 @@
       "line": "minute",
       "text": "Des boîtes qui gardent tout. Recherche la ferblanterie, ajoute-la à la cité avec de la vapeur et sors 15 boîtes de fer.",
       "when": { "type": "produced", "item": "can", "n": 15 },
-      "next": "m_wagon_res"
-    },
-    {
-      "id": "m_wagon_res",
-      "line": "minute",
-      "text": "La charge veut des roues. Recherche les wagons.",
-      "when": { "type": "unlocked", "unlock": "wagons" },
       "next": "m_wagon"
     },
     {
       "id": "m_wagon",
       "line": "minute",
-      "text": "Ajoute la wagonnerie à la cité et monte ton premier wagon.",
+      "text": "Recherche « La locomotive », puis ajoute la wagonnerie à la cité et monte ton premier wagon.",
       "when": { "type": "produced", "item": "wagon", "n": 1 },
       "next": "m_food_res"
     },
@@ -3367,13 +3354,6 @@
       "line": "minute",
       "text": "Ajoute la conserverie à la cité, donne-lui de la vapeur et ferme 10 conserves.",
       "when": { "type": "produced", "item": "canned_food", "n": 10 },
-      "next": "m_loco_res"
-    },
-    {
-      "id": "m_loco_res",
-      "line": "minute",
-      "text": "Un cheval de fer. Recherche la locomotive.",
-      "when": { "type": "unlocked", "unlock": "locomotive" },
       "next": "m_loco"
     },
     {
@@ -3386,15 +3366,8 @@
     {
       "id": "m_station",
       "line": "minute",
-      "text": "Recherche « La gare », puis pose-la : le train a son quai.",
+      "text": "Recherche « La gare », puis pose-la : ses halles gardent beaucoup de choses.",
       "when": { "type": "built", "build": "station", "n": 1 },
-      "next": "m_viaduc_res"
-    },
-    {
-      "id": "m_viaduc_res",
-      "line": "minute",
-      "text": "La vallée coupe la route. Recherche le viaduc.",
-      "when": { "type": "unlocked", "unlock": "viaduc" },
       "next": "m_viaduct_piles"
     },
     {
@@ -3407,7 +3380,7 @@
     {
       "id": "m_viaduct_piles",
       "line": "minute",
-      "text": "Viaduc : dresse les piles dans la vallée.",
+      "text": "Recherche « Le viaduc », puis dresse ses piles dans la vallée.",
       "when": { "type": "stage", "build": "viaduct", "n": 1 },
       "next": "m_viaduct_arches"
     },
@@ -3421,14 +3394,14 @@
     {
       "id": "l_sleeper",
       "line": "long",
-      "text": "La voie s'allonge : 10 traverses par minute.",
+      "text": "Du bois pour le viaduc : 10 traverses par minute.",
       "when": { "type": "rate", "item": "sleeper", "perMin": 10 },
       "next": "l_canned"
     },
     {
       "id": "l_canned",
       "line": "long",
-      "text": "Des conserves pour toutes les villes : 4 par minute.",
+      "text": "Des conserves pour toute la ville : 4 par minute.",
       "when": { "type": "rate", "item": "canned_food", "perMin": 4 },
       "next": "l_computer"
     },
@@ -3618,16 +3591,6 @@
       "effects": { "builds": ["canworks"] }
     },
     {
-      "id": "wagons",
-      "name": "Les wagons",
-      "text": "Quatre roues et une grande caisse sur les rails.",
-      "cost": [{ "id": "dispatch", "n": 20 }],
-      "age": 6,
-      "seconds": 3,
-      "effects": { "builds": ["wagonworks"] },
-      "needs": ["traverses"]
-    },
-    {
       "id": "moulin_vapeur",
       "name": "Le moulin à vapeur",
       "text": "La vapeur moud le blé et cuit le pain.",
@@ -3659,17 +3622,17 @@
     {
       "id": "locomotive",
       "name": "La locomotive",
-      "text": "La vapeur sur roues : une machine qui roule seule.",
-      "cost": [{ "id": "dispatch", "n": 15 }],
+      "text": "Des wagons, puis une machine à vapeur pour les tirer : deux métiers pour la cité électrique.",
+      "cost": [{ "id": "dispatch", "n": 25 }],
       "age": 6,
       "seconds": 3,
-      "effects": { "builds": ["locoworks"] },
-      "needs": ["wagons"]
+      "effects": { "builds": ["wagonworks", "locoworks"] },
+      "needs": ["traverses"]
     },
     {
       "id": "gare",
       "name": "La gare",
-      "text": "Le train a son quai entre les villes.",
+      "text": "Un quai couvert et de grandes halles : une très grande réserve.",
       "cost": [{ "id": "dispatch", "n": 15 }],
       "needs": ["locomotive"],
       "age": 6,
@@ -3807,7 +3770,7 @@
     {
       "id": "rail_electrique",
       "name": "Le rail électrique",
-      "text": "Le train sans fumée, plus rapide que le vent.",
+      "text": "Des rails électriques : les porteurs y vont encore plus vite.",
       "cost": [{ "id": "tape", "n": 20 }],
       "age": 6,
       "seconds": 3,

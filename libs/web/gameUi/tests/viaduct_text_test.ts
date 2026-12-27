@@ -6,7 +6,7 @@ import { viaductPlace, viaductTurn } from "../build/viaductText.ts";
 
 const cells: Point[] = Array.from({ length: 25 }, (_, i) => ({ x: i % 5, y: Math.floor(i / 5) }));
 const p = { id: 1, build: "viaduct", x: 0, y: 0, r: 0, cells, built: true } as Placed;
-const rules = { builds: [{ id: "viaduct", aura: { radius: 24, bonus: 0.25 } }], settings: { viaduct: { build: "viaduct", deck: 6, trains: 0.25 } } } as unknown as Rules;
+const rules = { builds: [{ id: "viaduct", aura: { radius: 24, bonus: 0.25 } }], settings: { townTransport: true, viaduct: { build: "viaduct", deck: 6, trains: 0.25 } } } as unknown as Rules;
 const deck = Object.fromEntries([0, 1, 2, 3, 4].map((x) => [`${x},2`, 6]));
 const state = (rails: string[]) => ({ placed: [p], paths: Object.fromEntries([...Object.keys(deck), ...rails].map((k) => [k, "rail"])), bridges: {}, decks: deck }) as unknown as GameState;
 

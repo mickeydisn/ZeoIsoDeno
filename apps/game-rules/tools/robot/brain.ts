@@ -33,8 +33,8 @@ const STUDIES = [2, 3, 4, 5, 6, 7, 7, 7, 7];
 const LIGHT = 24;
 /** Quests looked at ahead of the one in hand. */
 const AHEAD = 4;
-/** Transport researches the robot takes on top of the quests, in this order. */
-const TRANSPORT = ["gros_porteurs", "rail_electrique", "port"];
+/** Transport researches the robot takes on top of the quests, in this order (the port is a store now, not a transport). */
+const TRANSPORT = ["gros_porteurs", "rail_electrique"];
 
 /** One wish: what it is for, and what to do for it. */
 interface Wish {

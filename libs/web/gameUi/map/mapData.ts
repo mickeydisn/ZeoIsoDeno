@@ -3,6 +3,7 @@ import { linkBlocked } from "./linkState.ts";
 import { areaSize, fogOn, homeOf, revealed } from "@iso-engine/game/fog.ts";
 import { type Mark, partsAt } from "@iso-engine/game/parts.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 
 export interface MapData {
   home: Point;
@@ -43,9 +44,10 @@ export function mapData(s: GameState, rules: Rules): MapData {
   }
   const at = (id: number) => id === 0 ? home : towns.find((t) => t.id === id) ?? home;
   // where each train is, and whether it waits for the track
-  const trains = (s.rail?.trains ?? []).map((t) => {
+  const on = townTransport(rules);
+  const trains = (on ? s.rail?.trains ?? [] : []).map((t) => {
     const [x, y] = t.tiles[Math.round(t.at)].split(",").map(Number);
     return { id: t.id, x, y, waits: t.why === "blocked" };
   });
-  return { home, half, area, seen, marks, hint, towns, trains, links: (s.links ?? []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
+  return { home, half, area, seen, marks, hint, towns, trains, links: (on ? s.links ?? [] : []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
 }

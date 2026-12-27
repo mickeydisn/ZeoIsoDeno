@@ -12,7 +12,8 @@ import type { TownTabDef } from "../web/js/ui/town/tabs.ts";
 import { IsoHud } from "../web/js/ui/isoHud.ts";
 import { El, page } from "./stand_in_page.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules;
+const real = checkRules(JSON.parse(await readGameText())).rules;
+const rules = { ...real, settings: { ...real.settings, townTransport: true } };
 const say = (code: string) => code;
 
 /** A camp with its fire, two huts, a gatherer's post without worker and a reserve. */

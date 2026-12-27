@@ -14,7 +14,8 @@ import { recall } from "../tools/robot/checkpoints.ts";
 import { realWorld } from "../tools/robot/world.ts";
 import { LAND, playRules } from "../tools/robot/playRules.ts";
 
-const rules = await playRules();
+const real = await playRules();
+const rules = { ...real, settings: { ...real.settings, townTransport: true } };
 const world = realWorld(rules, undefined, undefined, LAND);
 
 /** Plays on for `seconds`, in steps of half a second. */

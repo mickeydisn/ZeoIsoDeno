@@ -139,6 +139,8 @@ export interface AgeDef {
 export interface Settings extends WorldSettings, LifeSettings {
   /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
   carTiles?: number;
+  /** Second towns, links between towns and trains (off when absent: the state of old saves is kept frozen, see townTransport.ts). */
+  townTransport?: boolean;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
   lively?: { sites: number; reach: number; walk: number; day?: DayRules };
   /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */

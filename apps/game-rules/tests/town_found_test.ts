@@ -8,7 +8,8 @@ import { SETTLERS, STAY } from "@iso-engine/game/townLife.ts";
 import type { GameState, WorldView } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
+const { rules: real } = checkRules(JSON.parse(await readGameText()));
+const rules = { ...real, settings: { ...real.settings, townTransport: true } };
 
 /** A game of age 5 with the research, the goods of a town in the bag and `people` at the camp. */
 function ready(seed: number, people: number): GameState {

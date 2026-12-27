@@ -7,6 +7,7 @@ import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts"
 import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
+import { townTransport } from "../../../../../../libs/engine/game/townTransport.ts";
 import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
 import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
@@ -72,7 +73,7 @@ export class Movers {
 
     const place = (id: number): Point | undefined => id === 0 ? s.home ?? s.world.arrival : s.towns?.find((t) => t.id === id);
     const level = (id: number) => s.towns?.find((t) => t.id === id)?.level ?? 1;
-    for (const link of s.links ?? []) {
+    for (const link of townTransport(rules) ? s.links ?? [] : []) {
       const a = place(link.a), b = place(link.b), def = rules.links?.find((l) => l.id === link.kind);
       // the trains of a link are drawn by the rails when laid: not as movers
       if (!a || !b || /train/.test(link.kind)) continue;

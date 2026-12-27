@@ -20,7 +20,8 @@ const BY_NAME = ["rail_electrique", "tapis"];
 const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
 
 Deno.test("one research opens one building at most, and none is empty", () => {
-  assertEquals(R.unlocks.filter((u) => (u.effects.builds?.length ?? 0) > 1).map((u) => u.id), []);
+  // the locomotive is one research that opens the wagon yard and the loco yard (the wagons research was merged into it)
+  assertEquals(R.unlocks.filter((u) => u.id !== "locomotive" && (u.effects.builds?.length ?? 0) > 1).map((u) => u.id), []);
   assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length && !u.id.startsWith("piece_")).map((u) => u.id), BY_NAME);
   // a research of one piece opens that piece, and only one kind of piece
   const kinds = R.builds.flatMap((b) => b.grows?.kinds ?? []);

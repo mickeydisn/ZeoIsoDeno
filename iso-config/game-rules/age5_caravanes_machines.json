@@ -23,6 +23,7 @@
       "cooked_fish",
       "smoked_fish"
     ],
+    "townTransport": false,
     "pathKinds": {
       "rail": {
         "speed": 3,
@@ -243,7 +244,8 @@
       "name": "Port",
       "building": "port",
       "look": "port",
-      "role": "other",
+      "role": "depot",
+      "capacity": 3000,
       "age": 5,
       "seconds": 15,
       "cost": [
@@ -3078,7 +3080,7 @@
     {
       "id": "m_brique",
       "line": "minute",
-      "text": "Les caravaniers veulent un toit. Recherche le quartier de fer et de brique et pose-le.",
+      "text": "Des murs solides pour tous. Recherche le quartier de fer et de brique et pose-le.",
       "when": { "type": "built", "build": "grow_home5", "n": 1 },
       "next": "m_orchard"
     },
@@ -3115,19 +3117,12 @@
       "line": "minute",
       "text": "Ajoute une conserverie en grès aux ateliers et remplis 6 conserves.",
       "when": { "type": "produced", "item": "preserves", "n": 6 },
-      "next": "m_caravane_res"
-    },
-    {
-      "id": "m_caravane_res",
-      "line": "minute",
-      "text": "Les voisins ont des choses rares. Recherche la caravane.",
-      "when": { "type": "unlocked", "unlock": "caravane" },
       "next": "m_caravanserai"
     },
     {
       "id": "m_caravanserai",
       "line": "minute",
-      "text": "Pose un caravansérail pour accueillir les marchands.",
+      "text": "Recherche « La caravane », puis pose un caravansérail : les marchands viennent à toi.",
       "when": { "type": "built", "build": "caravanserai", "n": 1 },
       "next": "m_guet_res"
     },
@@ -3143,19 +3138,12 @@
       "line": "minute",
       "text": "Pose une tour de guet et regarde au loin.",
       "when": { "type": "built", "build": "watchtower", "n": 1 },
-      "next": "m_phare_res"
-    },
-    {
-      "id": "m_phare_res",
-      "line": "minute",
-      "text": "Les bateaux doivent nous trouver. Recherche le phare.",
-      "when": { "type": "unlocked", "unlock": "phare" },
       "next": "m_lighthouse"
     },
     {
       "id": "m_lighthouse",
       "line": "minute",
-      "text": "Bâtis le phare, pierre après pierre.",
+      "text": "Recherche « Le phare », puis bâtis-le, pierre après pierre.",
       "when": { "type": "built", "build": "lighthouse", "n": 1 },
       "next": "m_gearworks"
     },
@@ -3176,14 +3164,14 @@
     {
       "id": "l_town",
       "line": "long",
-      "text": "Fonde une seconde ville, avec 45 habitants au camp.",
+      "text": "Un grand bourg : 45 habitants.",
       "when": { "type": "population", "n": 45 },
       "next": "l_gear"
     },
     {
       "id": "p_lighthouse",
       "line": "phase",
-      "text": "Une lumière pour le large : bâtis le phare.",
+      "text": "Une grande lumière sur la ville : bâtis le phare.",
       "when": { "type": "built", "build": "lighthouse", "n": 1 },
       "next": "p_greatforge"
     },
@@ -3283,19 +3271,12 @@
       "line": "minute",
       "text": "Fabrique 6 pièces de machine.",
       "when": { "type": "produced", "item": "machine_part", "n": 6 },
-      "next": "m_rail_res"
-    },
-    {
-      "id": "m_rail_res",
-      "line": "minute",
-      "text": "Du fer en longues lignes. Recherche le rail de mine.",
-      "when": { "type": "unlocked", "unlock": "rail_mine" },
       "next": "m_rail"
     },
     {
       "id": "m_rail",
       "line": "minute",
-      "text": "Lamine 20 rails et pose ta première voie.",
+      "text": "Recherche « Le rail de mine », puis lamine 20 rails : posés comme un chemin, ils font courir les porteurs.",
       "when": { "type": "produced", "item": "rail", "n": 20 },
       "next": "m_forge_res"
     },
@@ -3400,7 +3381,7 @@
     {
       "id": "caravane",
       "name": "La caravane",
-      "text": "Un caravansérail : les voisins deviennent proches.",
+      "text": "Un caravansérail : les marchands viennent à toi, tu échanges avec les villages sans marcher.",
       "cost": [{ "id": "chart", "n": 13 }],
       "age": 5,
       "seconds": 3,
@@ -3410,7 +3391,7 @@
     {
       "id": "port",
       "name": "Le port",
-      "text": "Les bateaux des voisins accostent chez toi.",
+      "text": "Un quai et ses hangars : une grande réserve au bord de l'eau.",
       "cost": [{ "id": "chart", "n": 12 }],
       "needs": ["caisses", "poulies"],
       "age": 5,
@@ -3448,7 +3429,7 @@
     {
       "id": "fromages",
       "name": "La table des caravanes",
-      "text": "Le fromage dans les sacs : le village travaille mieux.",
+      "text": "Du fromage à chaque repas : le village travaille mieux.",
       "cost": [{ "id": "chart", "n": 30 }],
       "age": 5,
       "seconds": 3,
@@ -3458,7 +3439,7 @@
     {
       "id": "phare",
       "name": "Le phare",
-      "text": "Une grande lumière pour ceux qui viennent de la mer.",
+      "text": "Une grande lumière : autour d'elle, les ateliers vont plus vite.",
       "cost": [{ "id": "chart", "n": 40 }],
       "age": 5,
       "seconds": 3,
@@ -3603,7 +3584,7 @@
     {
       "id": "rail_mine",
       "name": "Le rail de mine",
-      "text": "Deux lignes de fer : les charges roulent sans effort.",
+      "text": "Deux lignes de fer : sur les rails, les porteurs vont bien plus vite.",
       "cost": [{ "id": "blueprint", "n": 20 }],
       "age": 5,
       "seconds": 3,

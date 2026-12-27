@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The window "Trains", all by the mouse: lay rails, place a named station, add a train, give it a line, drive. */
 import { ofThing } from "@iso-engine/game/french.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 import { openKinds } from "./pathKinds.ts";
 import { ORDERS, orderStop } from "./trainOrders.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -24,7 +25,7 @@ export const trainsWindow: WindowDef = {
   id: "trains",
   label: "Trains",
   icon: "╫",
-  visible: (host) => hasRail(host) || openKinds(host.rules, host.state.age, host.state.unlocks).includes("rail"),
+  visible: (host) => townTransport(host.rules) && (hasRail(host) || openKinds(host.rules, host.state.age, host.state.unlocks).includes("rail")),
   stamp: ({ state }) => [state.age, state.rail?.stations, cab.driving, state.rail?.trains.map((t) => [t.id, t.stops, t.stop, t.why, t.waiting, loaded(t)])],
   body(host, again) {
     const { state } = host, stations = state.rail?.stations ?? [], trains = state.rail?.trains ?? [];

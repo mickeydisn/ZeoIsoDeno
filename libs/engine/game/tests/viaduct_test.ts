@@ -20,7 +20,7 @@ const ground = { level: (_x: number, y: number) => wet(y) ? 1 : 2, water: (_x: n
 const landOf = (s: Pick<GameState, "paths" | "placed">): CanalLand => ({ ...gradeLandOf(s, ground), town: () => false, rock: () => false });
 const rules: Rules = {
   ...R,
-  settings: { ...R.settings, bridgeMax: 40, pathKinds: { ...R.settings.pathKinds, rail: { ...R.settings.pathKinds.rail!, item: undefined } }, viaduct: { build: "viaduct", deck: 6 }, highBridge: { cost: [{ id: "stone", n: 1 }] }, canal: { age: 3, wideAge: 6, cost: [{ id: "stone", n: 1 }], deep: [] } },
+  settings: { ...R.settings, townTransport: true, bridgeMax: 40, pathKinds: { ...R.settings.pathKinds, rail: { ...R.settings.pathKinds.rail!, item: undefined } }, viaduct: { build: "viaduct", deck: 6 }, highBridge: { cost: [{ id: "stone", n: 1 }] }, canal: { age: 3, wideAge: 6, cost: [{ id: "stone", n: 1 }], deep: [] } },
 };
 function pageOf(shown: () => GameState): WorldView {
   const water = (tiles: Point[]) => tiles.filter((t) => wet(t.y) || shown().canals?.[`${t.x},${t.y}`] !== undefined);

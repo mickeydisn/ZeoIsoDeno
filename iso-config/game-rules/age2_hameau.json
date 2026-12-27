@@ -2518,7 +2518,7 @@
     {
       "id": "m_cour_yard",
       "line": "minute",
-      "text": "Ajoute 2 cours à ta Cour des artisans : il faut de la place pour d’autres métiers.",
+      "text": "Ajoute 2 cours à ta Cour des artisans : il faut de la place pour d’autres métiers. Tu peux aussi créer plusieurs quartiers du même type : une deuxième Cour des artisans aide beaucoup.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 2, "kind": "yard" },
       "next": "m_grinder"
     }

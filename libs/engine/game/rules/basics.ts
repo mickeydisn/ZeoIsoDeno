@@ -16,7 +16,10 @@ export function checkSettings(ctx: RulesCtx): void {
   if (isObject(src.settings)) {
     const s = src.settings;
     const d = DEFAULT_SETTINGS;
+    if (s.townTransport !== undefined && typeof s.townTransport !== "boolean") r.bad("settings.townTransport", "expected true or false");
     rules.settings = {
+      // off when absent: only an explicit true or false is kept
+      ...(typeof s.townTransport === "boolean" ? { townTransport: s.townTransport } : {}),
       // life: night, weather, needs, far crowds (the items are not read yet: kept by name)
       ...lifeSettings(r, s, () => new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : ""))),
       pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,

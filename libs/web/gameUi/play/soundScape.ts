@@ -5,6 +5,7 @@
 import { clockOf } from "@iso-engine/game/clock.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { bestTool } from "@iso-engine/game/tools.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 import { alertsOf } from "../alerts.ts";
 import { flowsNow } from "../flowsNow.ts";
 import { GESTURE_TOOLS, type ToolTiers } from "../sound/toolHeads.ts";
@@ -47,7 +48,7 @@ export class SoundScape {
     this.sound.setAge(state.age);
     const place = { ...this.around(state, feet.x, feet.y, me), height: Math.max(height, this.sound.high()) };
     this.sound.setPlace(place);
-    this.sound.setLife(this.life(state, place, me, k.season));
+    this.sound.setLife(this.life(state, rules, place, me, k.season));
     this.sound.setTools(this.tools(state, rules));
   }
 
@@ -85,19 +86,19 @@ export class SoundScape {
     for (const belt of state.belts ?? []) for (const t of belt.tiles) add("belt", tile(t));
     // the trains run where the rails are
     for (const [key, kind] of Object.entries(state.paths)) {
-      if ((kind === "rail" || kind === "erail") && state.links?.length) add("train", tile(key));
+      if ((kind === "rail" || kind === "erail") && townTransport(rules) && state.links?.length) add("train", tile(key));
     }
     this.sound.setMachines(Object.fromEntries(Object.entries(places).map(([kind, at]) => [kind, workshopLoudness(me, at)])));
   }
 
   /** People and beasts around, and the boats on the water (the player's, and those of the links). */
-  private life(state: GameState, place: { forest: number; water: number; height: number }, me: { x: number; y: number }, season: number): Life {
+  private life(state: GameState, rules: Rules, place: { forest: number; water: number; height: number }, me: { x: number; y: number }, season: number): Life {
     const near = state.citizens.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) < 16).length;
     const aboard = state.sail?.aboard;
     const beasts = state.placed.filter((p) => p.built && /pasture|stable|barn|coop|sheepfold|farm/.test(p.build));
     const boats = { hull: aboard ? 1 : 0, sail: aboard === "voilier" ? 0.8 : 0, paddle: 0, engine: 0 };
     // the cargo boats of the links pass when there is water around: sails, then paddle wheels, then engines
-    if (place.water > 0 && state.links?.length) {
+    if (place.water > 0 && townTransport(rules) && state.links?.length) {
       const loud = 0.6 * place.water;
       if (state.age >= 6) boats.engine = loud;
       else if (state.age >= 5) boats.paddle = loud;

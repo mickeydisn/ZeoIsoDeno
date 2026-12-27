@@ -5,7 +5,8 @@ import type { Town } from "../../../libs/engine/game/worldTypes.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { Towns } from "../web/js/play/townThings.ts";
 
-const rules = JSON.parse(await readGameText()) as Rules;
+const real = JSON.parse(await readGameText()) as Rules;
+const rules = { ...real, settings: { ...real.settings, townTransport: true } } as Rules;
 const town = (people: number, homes: number): Town => ({ id: 1, name: "Essai", biome: "forest", x: 0, y: 0, level: 1, stock: [], grows: [], acc: 0, people, homes });
 const state = (t: Town) => ({ towns: [t], paths: {}, placed: [], time: 200, age: 5 }) as unknown as GameState;
 const flat = { wet: (_x: number, y: number) => y > 20, level: () => 0, dropped: () => [] };

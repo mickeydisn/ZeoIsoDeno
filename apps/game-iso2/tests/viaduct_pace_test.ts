@@ -10,7 +10,8 @@ import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
 
-const rules = isoRules(checkRules(JSON.parse(await readGameText())).rules);
+const real = isoRules(checkRules(JSON.parse(await readGameText())).rules);
+const rules: Rules = { ...real, settings: { ...real.settings, townTransport: true } };
 const still: Rules = { ...rules, settings: { ...rules.settings, viaduct: { ...rules.settings.viaduct!, trains: 0 } } };
 
 async function kept(age: number): Promise<GameState> {

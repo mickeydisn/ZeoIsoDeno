@@ -15,11 +15,12 @@ import { nameOf } from "./rules.ts";
 import { amount, fromReserves, lacking, pile, spend, toReserves } from "./stock.ts";
 import type { Action, GameState, Point, Rules, Why } from "./types.ts";
 import type { Link, Town } from "./worldTypes.ts";
+import { townTransport } from "./townTransport.ts";
 
 export const levelOf = (rules: Rules, level: number) => rules.townLevels?.find((l) => l.id === level);
 
 /** The researches allow towns (the effect `towns`). */
-export const townsOpen = (s: GameState, rules: Rules): boolean => rules.unlocks.some((u) => u.effects.towns && s.unlocks.includes(u.id));
+export const townsOpen = (s: GameState, rules: Rules): boolean => townTransport(rules) && rules.unlocks.some((u) => u.effects.towns && s.unlocks.includes(u.id));
 
 const townAt = (s: GameState, id: number): Point | undefined => id === 0 ? homeOf(s) : s.towns?.find((t) => t.id === id);
 
@@ -96,6 +97,7 @@ function canSail(c: Ctx, a: Point, b: Point): boolean {
 
 export function makeLink(c: Ctx, a: Extract<Action, { type: "link" }>): Why | null {
   const { s, rules } = c;
+  if (!townTransport(rules)) return { code: "no_towns" };
   const def = rules.links?.find((l) => l.id === a.kind);
   const from = townAt(s, a.a), to = townAt(s, a.b);
   const item = (id: string) => rules.items.some((i) => i.id === id && !i.tool);
@@ -168,6 +170,7 @@ function carry(c: Ctx, from: number, to: number, item: string, n: number): numbe
 
 export function stepTowns(c: Ctx, dt: number): void {
   const { s, rules } = c;
+  if (!townTransport(rules)) return;
   for (const t of s.towns ?? []) {
     const level = levelOf(rules, t.level), biome = rules.biomes?.find((b) => b.id === t.biome);
     if (!level || !biome) continue;

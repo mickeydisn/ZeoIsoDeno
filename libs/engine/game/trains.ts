@@ -6,6 +6,7 @@
 import { crosses } from "./viaduct.ts";
 import { give } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
+import { townTransport } from "./townTransport.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
 import { findRoute, junction, type Net, railNet } from "./railNet.ts";
@@ -212,7 +213,7 @@ function fit(c: Ctx, net: Net, trains: Train[], t: Train, dt: number): void {
 
 export function stepTrains(c: Ctx, dt: number): void {
   const rail = c.s.rail;
-  if (!rail?.trains.length) return;
+  if (!townTransport(c.rules) || !rail?.trains.length) return;
   const net = railNet(c.s.paths);
   // replaced, never changed in place: a tick shares the old trains (see clone.ts); their slot is the rules'
   const slot = c.rules.settings.carTiles ?? CAR;

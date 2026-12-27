@@ -4,6 +4,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { linkOffer } from "../map/linkState.ts";
 
 const rules = {
+  settings: { townTransport: true },
   biomes: [{ id: "forest", gives: [{ id: "wood", n: 8 }] }],
   townLevels: [{ id: 1, wants: [] }, { id: 2, wants: [{ id: "wood", n: 5 }, { id: "plank", n: 30 }, { id: "bread", n: 20 }] }],
 } as unknown as Rules;

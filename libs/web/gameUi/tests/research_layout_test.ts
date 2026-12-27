@@ -157,7 +157,8 @@ Deno.test("every building and every research has a panel told by what it is, nev
   assertEquals(of(["tissage", "outils_fer", "batisseurs", "vapeur", "poteaux", "moulin_vent"]), ["work", "work", "work", "work", "work", "work"]);
   assertEquals(of(["grenier", "hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis", "rail_electrique"]), Array(9).fill("store"));
   assertEquals(of(["charpente", "jardins", "toits_goudron", "lampes", "kiosque", "affiches", "terrasse"]), Array(7).fill("home"));
-  assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), Array(8).fill("town"));
+  // the port, the station and the airport are now stores (role "depot"): their panel is a store's
+  assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), ["town", "town", "store", "store", "store", "town", "town", "town"]);
 });
 
 Deno.test("a research is a building or an improvement, and apart from that part of a quarter or not", () => {

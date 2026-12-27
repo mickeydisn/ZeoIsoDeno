@@ -7,7 +7,7 @@ import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
 
 Deno.test("a first canal at age 3, a first high bridge after the lighthouse, and the chain goes on", async () => {
-  const base = checkRules(JSON.parse(await readGameText())).rules, rules = isoRules(base), of = (id: string) => rules.objectives.find((o) => o.id === id)!;
+  const game = checkRules(JSON.parse(await readGameText())).rules, base = { ...game, settings: { ...game.settings, townTransport: true } }, rules = isoRules(base), of = (id: string) => rules.objectives.find((o) => o.id === id)!;
   assertEquals(base.objectives.some((o) => o.id === "m_canal"), false);
   for (const [before, id] of [["m_bakery", "m_canal"], ["m_lighthouse", "m_high_bridge"], ["m_viaduct", "m_viaduct_train"]]) {
     const next = base.objectives.find((o) => o.id === before)!.next;
@@ -28,4 +28,12 @@ Deno.test("a first canal at age 3, a first high bridge after the lighthouse, and
   assertEquals(rules.ages, base.ages);
   const train = of("m_viaduct_train").when, at = (more: object) => progressOf(train, { age: 6, done: [], placed: [], ...more } as unknown as GameState, rules).have;
   assertEquals([at({}), at({ age: 7 }), at({ done: ["m_fil_res"] })], [0, 1, 1]);
+});
+
+Deno.test("without the town transport, no high bridge nor viaduct train, and no second town", async () => {
+  const base = checkRules(JSON.parse(await readGameText())).rules, rules = isoRules(base);
+  const ids = rules.objectives.map((o) => o.id);
+  assertEquals(ids.filter((id) => id === "m_high_bridge" || id === "m_viaduct_train"), []);
+  assertEquals(rules.objectives.find((o) => o.id === "m_lighthouse")!.next, base.objectives.find((o) => o.id === "m_lighthouse")!.next);
+  assertEquals(rules.unlocks.some((u) => u.id === "seconde_ville"), false);
 });

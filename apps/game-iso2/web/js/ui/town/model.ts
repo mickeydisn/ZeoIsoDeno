@@ -22,6 +22,7 @@ import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { bedFree, type Fix, type Repair, repairOf, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
 import { lookOf } from "../../../../../../libs/web/gameUi/status.ts";
 import { todoOf } from "../../../../../../libs/web/gameUi/todo.ts";
+import { townTransport } from "../../../../../../libs/engine/game/townTransport.ts";
 
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -241,7 +242,7 @@ export function rankView(s: GameState, rules: Rules) {
 /** The other places; `shown`: is there anything to say of them. */
 export function townsView(s: GameState, rules: Rules) {
   const home = homeOf(s);
-  const towns = (s.towns ?? []).map((t) => ({ id: t.id, name: t.name, rank: TOWN_RANKS[townRank(t)][0], people: townPeople(t), speciality: SPECIALITY[t.biome]?.name ?? "", lacks: townLacks(t), x: t.x, y: t.y }));
+  const towns = !townTransport(rules) ? [] : (s.towns ?? []).map((t) => ({ id: t.id, name: t.name, rank: TOWN_RANKS[townRank(t)][0], people: townPeople(t), speciality: SPECIALITY[t.biome]?.name ?? "", lacks: townLacks(t), x: t.x, y: t.y }));
   const send = s.planet ? [] : destinations(s, rules).filter((d) => cannotSend(s, rules, d.id)?.code !== "in_fog");
   return { camp: { name: rankOf(s).name, people: s.citizens.length, x: home.x, y: home.y }, towns, shown: towns.length > 0 || send.length > 0 };
 }

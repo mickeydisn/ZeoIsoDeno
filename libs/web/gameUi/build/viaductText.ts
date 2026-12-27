@@ -1,6 +1,7 @@
 /** What the player reads of the great viaduct (game/viaduct.ts): what it gives, what is missing, and where it goes best. Pure. */
 import type { GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { channelEnds, crosses, deckAlongX, deckEnds, viaductState } from "@iso-engine/game/viaduct.ts";
+import { townTransport } from "@iso-engine/game/townTransport.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)} %`;
 export const isViaduct = (rules: Rules, build: string): boolean => rules.settings.viaduct?.build === build;
@@ -9,7 +10,7 @@ export const isViaduct = (rules: Rules, build: string): boolean => rules.setting
 export function viaductGives(rules: Rules): string[] {
   const def = rules.builds.find((b) => b.id === rules.settings.viaduct?.build), { trains } = rules.settings.viaduct ?? {};
   return [
-    ...(trains ? [`Les trains qui passent dessus roulent ${percent(trains)} plus vite.`] : []),
+    ...(trains && townTransport(rules) ? [`Les trains qui passent dessus roulent ${percent(trains)} plus vite.`] : []),
     ...(def?.aura ? [`Autour, à ${def.aura.radius} cases, on travaille ${percent(def.aura.bonus)} plus vite.`] : []),
   ];
 }
@@ -18,6 +19,7 @@ export function viaductGives(rules: Rules): string[] {
 export function viaductLines(s: GameState, rules: Rules, p: Placed): string[] {
   if (!isViaduct(rules, p.build)) return [];
   if (!p.built) return viaductGives(rules);
+  if (!townTransport(rules)) return [...viaductGives(rules), ...(viaductState(s, p).water ? ["L'eau passe sous l'arche du milieu, les bateaux aussi."] : ["Un canal peut passer sous l'arche du milieu."])];
   const { joined, low, water } = viaductState(s, p), ends = joined.filter(Boolean).length, out = viaductGives(rules);
   if (low.some(Boolean)) out.push("Des rails touchent un bout sans monter : efface-les, puis retrace-les vers le viaduc.");
   else if (ends === 0) out.push("À faire : relie des rails aux deux bouts. Ils montent tout seuls.");
@@ -44,5 +46,5 @@ export function viaductPlace(s: GameState, rules: Rules, view: WorldView, cells:
   const plot = view.plot?.(cells, s, r).level, far = (t: Point) => view.plot?.([t], s).level ?? 0;
   const hollow = plot !== undefined && [ends[6], ends[7]].every((t) => far(t) >= plot + 2);
   const place = wet === 2 ? "Bonne place : l'eau passera dessous." : wet === 1 ? "L'eau touche un côté : creuse un canal de l'autre côté." : hollow ? "Bonne place : il passe au-dessus du creux." : "Mieux au-dessus d'une rivière ou d'un creux.";
-  return { ends, text: `${place} Les rails arrivent sur les cases en or.` };
+  return townTransport(rules) ? { ends, text: `${place} Les rails arrivent sur les cases en or.` } : { ends: [], text: place };
 }

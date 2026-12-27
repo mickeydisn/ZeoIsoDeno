@@ -203,7 +203,7 @@ const settlers = (n: number): GameState["citizens"] =>
   Array.from({ length: n }, (_, i) => ({ id: 900 + i, name: `c${i}`, home: 0, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0 }) as unknown as GameState["citizens"][number]);
 
 Deno.test("ages: a second town is founded in age 5", () => {
-  const r = upTo(5);
+  const r0 = upTo(5), r = { ...r0, settings: { ...r0.settings, townTransport: true } };
   const s = newGame(r, { start: { x: 0, y: 0 } });
   s.age = 5;
   const found = (state: typeof s) => reduce(state, { type: "foundTown", x: 120, y: 0, biome: "coast", name: "Port-Neuf" }, r);

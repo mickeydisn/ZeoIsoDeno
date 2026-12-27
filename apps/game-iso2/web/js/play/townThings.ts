@@ -13,6 +13,7 @@ import { townPeople, townRank } from "../../../../../libs/engine/game/townLife.t
 import { planCover, type PlanThing, type TownPlan, townPlan } from "../../../../../libs/engine/game/townPlan.ts";
 import type { Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
+import { townTransport } from "../../../../../libs/engine/game/townTransport.ts";
 import type { Town } from "../../../../../libs/engine/game/worldTypes.ts";
 import type { SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { townSizes } from "./earthThings.ts";
@@ -161,7 +162,7 @@ export class Towns {
   private carts(s: GameState, rules: Rules, t: Town, now: number): SceneSprite[] {
     const def = rules.builds.find((b) => b.id === "carriage"), model = def && modelOf(def, 1, Math.max(s.age, def.age));
     if (!model) return [];
-    return (s.links ?? []).flatMap((l): SceneSprite[] => {
+    return (townTransport(rules) ? s.links ?? [] : []).flatMap((l): SceneSprite[] => {
       // boats are drawn apart
       if (l.cut || (l.a !== t.id && l.b !== t.id) || rules.links?.find((d) => d.id === l.kind)?.water) return [];
       const other = s.towns?.find((o) => o.id === (l.a === t.id ? l.b : l.a)), side = (other?.x ?? t.x - 1) > t.x ? 1 : -1, c = cartAt(now, l.id);
