@@ -194,6 +194,8 @@ export interface MarkGrowth {
   to: LayoutTile[];
   seed: number;
   calm?: boolean;
+  /** Played whole however slow the pictures come; its end is told (`grown`). */
+  whole?: true;
 }
 /** The ground marked for the tiles to come, with the pieces brought and the scaffolding (libs/engine/generator/building/growEffect, `GrowWait`). */
 export interface MarkSite {

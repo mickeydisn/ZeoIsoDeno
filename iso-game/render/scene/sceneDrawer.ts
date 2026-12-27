@@ -37,6 +37,8 @@ const LONG = 0.1, SHORT = 1 / 30;
  */
 const MOST = 1, SLACK = 1.25, HARD = 1.5, STILL = 200;
 
+const NO_TIME = { all: 0, ground: 0, sprites: 0, items: 0, marks: 0, night: 0, end: 0 };
+
 type Layer = "ground" | "sprites" | "items" | "marks" | "night";
 
 export class SceneDrawer {
@@ -84,6 +86,10 @@ export class SceneDrawer {
   private back: number | null = null;
   /** A turn is over, its picture is on the screen. */
   onTurned: (turn: number) => void = () => {};
+  /** A growth played whole is over. */
+  set onGrown(told: (id: string) => void) {
+    this.sprites.growths.onOver = told;
+  }
   /** A picture shows the land elsewhere than the one before. */
   onDrawn: (at: PictureAt) => void = () => {};
   private told = "";
@@ -102,6 +108,8 @@ export class SceneDrawer {
   private whole = 0;
   private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
   private pictures = 0;
+  /** The slowest picture since the last `stats`. */
+  private slow: NonNullable<SceneStats["slow"]> = { ...NO_TIME };
 
   constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}, palette = false) {
     this.page = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
@@ -260,7 +268,8 @@ export class SceneDrawer {
     this.screen = screen;
     // said at each picture: a canvas resized forgets it
     if (this.pixel) page.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
-    let t = performance.now();
+    const start = performance.now(), before = { ...spent };
+    let t = start;
     const lap = (layer: Layer) => {
       const end = performance.now();
       spent[layer] += end - t;
@@ -296,7 +305,13 @@ export class SceneDrawer {
       more = true;
       if (!this.turning.running) this.back = now, this.onTurned(this.turn);
     }
+    t = performance.now();
     this.present();
+    const end = performance.now();
+    if (end - start > this.slow.all) {
+      const of = (l: Layer) => Math.round(spent[l] - before[l]);
+      this.slow = { all: Math.round(end - start), ground: of("ground"), sprites: of("sprites"), items: of("items"), marks: of("marks"), night: of("night"), end: Math.round(end - t) };
+    }
     // in a pause a step begun is still ended
     const goes = more || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
@@ -408,7 +423,9 @@ export class SceneDrawer {
       followed: this.waits.n,
       wait: this.waits.n ? Math.round(this.waits.sum / this.waits.n) : 0,
       late: Math.round(this.waits.max),
+      slow: this.slow,
     };
+    this.slow = { ...NO_TIME };
     if (this.effects) this.effects.spent = this.effects.pictures = 0;
     this.pictures = this.ground.baked = this.whole = 0;
     this.waits = { n: 0, sum: 0, max: 0 };

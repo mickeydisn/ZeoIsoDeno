@@ -252,3 +252,5 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 @media (prefers-reduced-motion: reduce) {
   #ui, #ui * { transition: none !important; }
 }
+/* the stops of the drawing, with ?stats in the address */
+.meter { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; padding: 4px 6px; background: rgba(0, 0, 0, .75); color: #fff; font: 10px/1.35 ui-monospace, monospace; white-space: pre-wrap; pointer-events: none; }

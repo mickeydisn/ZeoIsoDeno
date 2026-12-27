@@ -8,6 +8,8 @@ import type { MarkGrowth, MarkSite, SceneMark } from "@iso-game/protocol/scene.t
 interface Playing {
   mark: SceneMark;
   since: number;
+  /** Milliseconds of the last picture of it. */
+  last: number;
   plan?: GrowPlan;
   /** The marked ground does not move: made once. */
   site?: GrowPiece[];
@@ -19,7 +21,12 @@ const boxOf = (tiles: readonly { x: number; y: number }[]): Playing["box"] => {
   return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 };
 };
 
+/** Ms a growth that is played whole goes on between two pictures, at most: a drawing that stops does not skip it. */
+const STEP = 60;
+
 export class Growths {
+  /** One played whole is over. */
+  onOver: (id: string) => void = () => {};
   private playing = new Map<string, Playing>();
   /** Milliseconds of the last frame that asked: what was not asked since is forgotten. */
   private frame = 0;
@@ -37,10 +44,14 @@ export class Growths {
     let p = this.playing.get(m.id);
     if (p?.mark !== m) {
       // the view turned: the same scene, from where it was
-      p = { mark: m, since: p?.since ?? now, box: boxOf(m.shape === "growth" ? [...m.from, ...m.to] : m.coming) };
+      p = { mark: m, since: p?.since ?? now, last: p?.last ?? now, box: boxOf(m.shape === "growth" ? [...m.from, ...m.to] : m.coming) };
       if (m.shape === "growth") p.plan = planGrowth(m);
       this.playing.set(m.id, p);
     }
+    if (m.shape === "growth" && m.whole) p.since += Math.max(0, now - p.last - STEP);
+    const over = p.plan && (p.last - p.since) / 1000 >= p.plan.seconds;
+    p.last = now;
+    if (p.plan && !over && (now - p.since) / 1000 >= p.plan.seconds && m.shape === "growth" && m.whole) this.onOver(m.id);
     const t = (now - p.since) / 1000, moving = !!p.plan && t < p.plan.seconds;
     // off the screen it asks for no frame
     if (!sees(p.box)) return null;

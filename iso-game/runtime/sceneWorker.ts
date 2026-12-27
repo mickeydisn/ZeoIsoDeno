@@ -44,11 +44,15 @@ class SceneWorker {
   private gameLand: GameLandAsk | null = null;
   private second = { start: 0, pictures: 0, last: 0, worst: 0 };
   private tidied = 0;
+  /** The longest message heard since the last stats, ms. */
+  private heard = 0;
 
   receive(m: MsgOf<SceneToWorker>): void {
     if (m.action === "start") return void this.start(m).catch(failed);
     if (!this.drawer) return void this.early.push(m);
+    const start = performance.now();
     this.play(m, this.drawer);
+    this.heard = Math.max(this.heard, performance.now() - start);
     this.loop.wake();
   }
 
@@ -68,6 +72,7 @@ class SceneWorker {
     sheets.learn(m.groups ? configs.filter((g) => m.groups!.includes(g.group)) : configs);
     this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false, (state) => send("effects", state), m.pictures?.palette);
     this.drawer.onTurned = (turn) => send("turned", { turn });
+    this.drawer.onGrown = (id) => send("grown", { id });
     this.drawer.onDrawn = (at) => send("drawn", at);
     for (const e of this.early) this.play(e, this.drawer);
     this.early = [];
@@ -126,7 +131,8 @@ class SceneWorker {
 
   private tell(drawer: SceneDrawer): void {
     const now = performance.now(), s = this.second;
-    send("stats", { fps: Math.round(s.pictures * 1000 / (now - s.start)), worst: Math.round(s.worst), ...drawer.stats() });
+    send("stats", { fps: Math.round(s.pictures * 1000 / (now - s.start)), worst: Math.round(s.worst), ...drawer.stats(), heard: Math.round(this.heard) });
+    this.heard = 0;
     this.second = { start: now, pictures: 0, last: s.last, worst: 0 };
   }
 }

@@ -109,7 +109,7 @@ export class SpritePass {
   private rise = HILL;
   private tints = new Tints();
   private veil = new Veil();
-  private growths = new Growths();
+  readonly growths = new Growths();
   readonly atlas = new Atlas(undefined, true);
   /** Pixel art seen from far: the kept cells are made this many times smaller again. */
   private half = 1;

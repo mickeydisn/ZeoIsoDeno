@@ -28,7 +28,7 @@ interface Shown {
   /** As the state has it: what is walked into, lit, and drawn when no scene runs. */
   tiles: LayoutTile[];
   /** The step or the removal that plays. Another one that comes meanwhile waits for its end. */
-  scene?: { plan: GrowPlan; to: LayoutTile[]; t: number; mark: SceneMark; earth: boolean };
+  scene?: { plan: GrowPlan; to: LayoutTile[]; t: number; mark: SceneMark; earth: boolean; over?: boolean };
   /** What is drawn when no scene runs: the tiles of the last scene, or of the save. */
   drawn: LayoutTile[];
   /** The tiles of its ways from which one climbs to the next ("x,y"). */
@@ -54,6 +54,8 @@ function climbsOf(p: Placed, tiles: readonly LayoutTile[]): ReadonlySet<string> 
 
 /** Seconds after which the ground of the courts is the new one: under the smoke. */
 const EARTH = 0.2;
+/** Seconds a scene played whole may last more than its time: its drawing may be off the screen, and say nothing. */
+const LATE = 2;
 
 /** A pile looks like what it is made of. */
 const pileOf = (item: string): GrowMaterial => /brick|tile|clay/.test(item) ? "brick" : /stone|rock|flint|cement|glass|iron|ore/.test(item) ? "stone" : /plank|beam/.test(item) ? "timber" : "wood";
@@ -121,6 +123,8 @@ export class Growings {
   calm: () => boolean = () => false;
   /** A scene starts: when its beats fall, for the sounds. */
   onScene: (p: Point, beats: { at: number; big: boolean }[]) => void = () => {};
+  /** Each scene is played whole however slow the pictures come: it ends when the drawing says so (`played`), or LATE seconds after its time. */
+  whole = false;
   private scenes = 0;
   private earth: Set<string> | null = null;
 
@@ -167,7 +171,7 @@ export class Growings {
       if (now.scene) {
         now.scene.t += dt;
         if (now.scene.t >= EARTH && !now.scene.earth) now.scene.earth = true, this.earth = null;
-        if (now.scene.t >= now.scene.plan.seconds) now.drawn = now.scene.to, delete now.scene, this.dirty.add(p.id);
+        if (now.scene.over || now.scene.t >= now.scene.plan.seconds + (this.whole ? LATE : 0)) now.drawn = now.scene.to, delete now.scene, this.dirty.add(p.id);
       }
       if (!now.scene && now.drawn !== now.tiles) this.play(p, now, g.seed);
       this.bare.delete(p.id);
@@ -181,12 +185,17 @@ export class Growings {
     }
   }
 
+  /** The scene of this mark is over on the screen. */
+  played(mark: string): void {
+    for (const { scene } of this.shown.values()) if (scene?.mark.id === mark) scene.over = true;
+  }
+
   /** The scene from what is drawn to what is there. */
   private play(p: Placed, now: Shown, seed: number): void {
     const from = now.drawn, to = now.tiles, calm = this.calm(), plan = planGrowth({ from, to, seed: seed + this.scenes, calm });
     this.dirty.add(p.id);
     if (!plan.seconds) return void (now.drawn = to);
-    now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}) } };
+    now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}), ...(this.whole ? { whole: true as const } : {}) } };
     this.onScene({ x: p.x, y: p.y }, growBeats(plan));
   }
 

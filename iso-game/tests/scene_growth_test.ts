@@ -61,3 +61,14 @@ Deno.test("the sprite pass draws the pictures of a growth in slices, its clouds 
   p.draw(ctx, near, again, undefined, 10500, 0.016);
   assertEquals(p.moving, false, "over: no more frames");
 });
+
+Deno.test("a growth played whole goes on from where it was after a drawing that stopped, and says its end once", () => {
+  const g = new Growths(), m = { ...growth("a"), whole: true } as never, over: string[] = [];
+  g.onOver = (id) => over.push(id);
+  const at = (now: number) => (g.begin(), g.pieces(m, now, () => true)!);
+  at(1000);
+  assert(at(9000).moving, "eight seconds without a picture do not skip it");
+  let now = 9000;
+  for (let i = 0; i < 60; i++) at(now += 33);
+  assertEquals([at(now += 33).moving, over], [false, ["a"]]);
+});

@@ -59,6 +59,7 @@ export class SceneClient {
       landed: (m) => o.on?.landed?.(m),
       sheets: (m) => o.on?.sheets?.(m),
       preloaded: (m) => o.on?.preloaded?.(m),
+      grown: (m) => o.on?.grown?.(m),
       failed: (m) => (reject(new Error(m.message)), o.on?.failed?.(m)),
       // an older turn that ends while a newer one is asked for changes nothing
       turned: (m) => m.turn === this.turnSent && this.turned(),

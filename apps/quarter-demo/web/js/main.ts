@@ -11,6 +11,7 @@ import { type Definition, definitionOf } from "@iso-game/page/definition.ts";
 import { usePictures } from "../../../../libs/web/gameUi/growPictures.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
 import { type Ground, groundConf, GROUNDS } from "./ground.ts";
+import { Meter } from "./meter.ts";
 import { Preload } from "./preload.ts";
 import { DemoScene } from "./scene.ts";
 import { Touch } from "./touch.ts";
@@ -60,12 +61,13 @@ async function start(): Promise<void> {
   // until one is chosen: the lightest, smooth on a phone
   const definition = definitionOf(readLocal(CONFIG).definition ?? "mini");
   usePictures(definition.scale);
+  const meter = new URLSearchParams(location.search).has("stats") ? new Meter(document.body) : null;
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {
     landed: () => loading.classList.add("gone"),
     sheets: () => {},
     preloaded: (m) => preload.told(m),
     failed: (m) => failed(m),
-    stats: (m) => (globalThis as unknown as { demoStats: unknown }).demoStats = m,
+    stats: (m) => meter?.hear(m),
   }, definition);
   const preload: Preload = new Preload(document.body, scene.client, () => demo.settle(), (config) => ui.faces.get(config) ?? new Set());
   /** The pictures of the quarter that stands are all brought ahead. */
@@ -155,7 +157,7 @@ async function start(): Promise<void> {
   // Safari zooms the page on its own gesture
   document.addEventListener("gesturestart", (e) => e.preventDefault());
 
-  if (new URLSearchParams(location.search).has("stats")) scene.client.send("stats", { on: true });
+  if (meter) scene.client.send("stats", { on: true });
   requestAnimationFrame(scene.frame);
 }
 

@@ -80,13 +80,14 @@ export class DemoScene {
       canvas,
       levelAt: this.levelAt,
       start: { cartoon: true, game: { conf, files, town: null }, pictures: { scale: definition.scale, palette: definition.palette } },
-      on: { landed: on.landed, sheets: (m) => on.sheets(m.left), preloaded: on.preloaded, failed: (m) => on.failed(m.message), stats: on.stats },
+      on: { landed: on.landed, sheets: (m) => on.sheets(m.left), preloaded: on.preloaded, grown: (m) => this.growings.played(m.id), failed: (m) => on.failed(m.message), stats: on.stats },
     });
     this.client.camera.zoomMin = FAR;
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
     if (this.exact ? Number.isInteger(devicePixelRatio) : isSquare(definition, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config, growConfigs);
+    this.growings.whole = true;
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.size();
     addEventListener("resize", () => this.size());

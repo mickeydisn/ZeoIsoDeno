@@ -104,6 +104,9 @@ export interface SceneStats {
   followed?: number;
   wait?: number;
   late?: number;
+  /** The slowest picture of the second and what it was made of (`end`: its last pass), and the longest message heard, ms. */
+  slow?: { all: number; ground: number; sprites: number; items: number; marks: number; night: number; end: number };
+  heard?: number;
 }
 
 /** Where a picture of the land stands in the window: its origin (px), its zoom, its turn. */
@@ -125,6 +128,8 @@ export interface SceneToPage {
   /** How far the `preload` of names numbered `n` is. */
   preloaded: { n: number; done: number; total: number };
   failed: { message: string };
+  /** A growth that is played whole (`MarkGrowth.whole`) is over. */
+  grown: { id: string };
   /** The move of a turn of the view is over (or there is none). */
   turned: { turn: number };
   /** Where the picture just drawn has the land's origin (0, 0, level 0), in window px: said when the view moved. */
