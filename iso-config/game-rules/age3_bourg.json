@@ -1735,7 +1735,7 @@
     {
       "id": "chantier_naval",
       "name": "Le chantier naval",
-      "text": "Des bateaux à moitié prix, et un de plus sur chaque liaison.",
+      "text": "Les bateaux coûtent moitié prix.",
       "cost": [{ "id": "tablet", "n": 4 }],
       "needs": ["fumoir_poisson", "grand_scriptorium"],
       "age": 3,

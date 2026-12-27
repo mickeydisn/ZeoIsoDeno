@@ -4,7 +4,7 @@ import { buildIconUrl } from "../buildIcons.ts";
 import { buildPicture, growKindPicture, worldPicture } from "../buildPictures.ts";
 import { hasPicture, iconUrl } from "../../itemIcons.ts";
 import type { PanelId } from "./panels.ts";
-import { type Piece, researchPiece } from "./pieces.ts";
+import { isYard, type Piece, researchPiece } from "./pieces.ts";
 
 export const buildUrl = (b: BuildDef): string => b.grows ? buildPicture(b) : buildIconUrl(b);
 
@@ -62,6 +62,12 @@ export function unlockPicture(rules: Rules, u: UnlockDef): string {
   if (b || ore || hasPicture(u.id)) return b ? buildUrl(b) : ore ? iconUrl(ore) : iconUrl(u.id);
   return emblem(u);
 }
+
+/** The pictures of a quarter's first three pieces that give something (not its court): what it is grown from, told in the tree. */
+export const quarterPictures = (b: BuildDef): string[] => {
+  const urls = b.grows!.kinds.filter((k) => !isYard(k) && k.gives).slice(0, 3).map((k) => growKindPicture(b, k.target));
+  return [...new Set(urls.filter((u): u is string => !!u))];
+};
 
 const HOUSE = sign(PANEL_SIGNS.home);
 

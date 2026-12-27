@@ -15,6 +15,7 @@ import { COLUMNS, panelOf, panelOfBuild, PANELS } from "../research/panels.ts";
 import { CARD_GAP, type Box, type Cards, quarterBuild, SIZES, treeCards, treePlan } from "../research/treeLayout.ts";
 import { boxOf, directParents, piecesOf, unlockedBy } from "../researchTree.ts";
 import { frameAge } from "../treeView.ts";
+import { shortName } from "../research/map.ts";
 import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 knowConfigs(Object.values((await readBuildings()).configs) as never);
@@ -317,5 +318,14 @@ Deno.test("the sign tells what the game lets cross: a court and a garden yes, a 
     for (const key of mine) assertEquals(people.has(key), open, `${target} ${key}`);
     const kind = def.grows!.kinds.find((k) => k.target === target)!;
     assertEquals(kindOfPiece(def, kind), open ? "path" : "building", target);
+  }
+});
+
+Deno.test("the names on the tiles of every age fit: no word over 16 characters, no name over 26", () => {
+  // the wide quarter tiles (their building's name) are left out: the narrow ones show the piece's or the research's name
+  const shown = [...rules.unlocks.filter((u) => !quarterBuild(rules, u)).map((u) => researchPiece(rules, u.id)?.kind.name ?? shortName(u.name)), ...quarterPieces(rules).map((p) => p.kind.name)];
+  for (const name of shown) {
+    assert(name.length <= 26, name);
+    for (const word of name.split(/[\s-]+/)) assert(word.length <= 16, `${word} in ${name}`);
   }
 });

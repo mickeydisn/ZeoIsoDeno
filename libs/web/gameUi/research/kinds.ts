@@ -59,12 +59,17 @@ function ofBuild(rules: Rules, b: BuildDef): Gives | undefined {
   return b.role === "fire" ? undefined : "global";
 }
 
+/** A passage of a quarter, a porch: its target is a gate. */
+export const isGate = (k: GrowKind): boolean => /^gate\d*$/.test(k.target);
+
 /** What a piece grown in a quarter does. */
 export function givesOfKind(rules: Rules, k: GrowKind): Gives | undefined {
   // gives nothing at all: seats at most
   if (!k.gives) return "decor";
   const g = k.gives, work = rules.builds.find((b) => b.id === g.work?.build);
   if (g.beds) return "home";
+  // a porch that houses nothing is an improvement of the quarter, not a workshop
+  if (isGate(k) && !g.capacity) return "quarter";
   const does = work && ofBuild(rules, work);
   if (work ? does === "work" : g.hands || g.grove) return "work";
   if (g.capacity) return "store";

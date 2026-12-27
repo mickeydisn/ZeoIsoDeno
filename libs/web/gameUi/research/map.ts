@@ -14,9 +14,9 @@ import { GIVES, givesName, givesOf, givesOfKind, kindOf, kindOfPiece, type Mark,
 import { badge, givesSign, pic, sign } from "./parts.ts";
 import { PANEL_NAME } from "./panels.ts";
 import { homeOf, type Piece, pieceOf, quarterPieces, researchPiece } from "./pieces.ts";
-import { buildUrl, panelPicture, piecePicture, unlockPicture } from "./pictures.ts";
+import { buildUrl, panelPicture, piecePicture, quarterPictures, unlockPicture } from "./pictures.ts";
 import { KIND_NAME, researchAge, statusOf } from "./status.ts";
-import { type Box, CARD_GAP, type Cards, curve, quarterBuild, treeCards } from "./treeLayout.ts";
+import { type Box, CARD_GAP, type Cards, curve, quarterBuild, SIZES, treeCards } from "./treeLayout.ts";
 
 export interface MapDeps {
   rules(): Rules | null;
@@ -29,6 +29,12 @@ const NS = "http://www.w3.org/2000/svg";
 
 /** The name on a tile: without its article. */
 export const shortName = (name: string): string => name.replace(/^(Le |La |Les |Une |Un |L'|L’)/, "").replace(/^./, (c) => c.toUpperCase());
+
+/** A word too long for a narrow tile: the longest run without space or hyphen has 14 characters or more. */
+export const longWord = (name: string): boolean => name.split(/[\s-]+/).some((w) => w.length >= 14);
+
+/** The name's class: a long word on a narrow tile is set smaller. */
+const nameCls = (name: string, p: Box): string => `sv-name${p.w < SIZES.phoneTileW && !p.quarter && longWord(name) ? " sv-long" : ""}`;
 
 function path(d: string, data: Record<string, string>): Element {
   const el = document.createElementNS(NS, "path");
@@ -134,7 +140,7 @@ export class SavoirMap {
     const gives = givesOfKind(rules, piece.kind), brings = kindOfPiece(piece.build, piece.kind);
     const label = `${piece.kind.name}${brings ? ` · ${markName(brings)}` : ""}${gives ? ` · ${givesName(gives)}` : ""} · ${open ? piece.build.name : `s’ouvre avec ${piece.build.name}`}`;
     return this.tile(piece.id, `sv-k-${open ? "known" : "blocked"} sv-piece`, label, p,
-      pic(piecePicture(rules, piece)), h("b", { class: "sv-name", lang: "fr" }, piece.kind.name), brings ? sign(brings, true) : null, gives ? givesSign(gives) : null);
+      pic(piecePicture(rules, piece)), h("b", { class: nameCls(piece.kind.name, p), lang: "fr" }, piece.kind.name), brings ? sign(brings, true) : null, gives ? givesSign(gives) : null);
   }
 
   /** A research: a tile (picture over name) or, a composed building, one as wide as its panel; a mark in the corner. */
@@ -147,8 +153,11 @@ export class SavoirMap {
     const grown = homeOf(rules, id), made = researchPiece(rules, id)?.kind.name, of = grown?.build ?? (group && group.id !== id ? group.build : undefined);
     const part = of ? ` · ${of.name}` : "";
     const label = `${home ? `${home.name} · ` : ""}${made && made !== shortName(u.name) ? `${made} · Recherche : ` : ""}${u.name}${brings ? ` · ${markName(brings)}` : ""}${gives ? ` · ${givesName(gives)}` : ""}${part} · ${KIND_NAME[st.kind]}`;
+    // a quarter shows what it grows: its first pieces, else its picture
+    const shown = home ? quarterPictures(home) : [], name = home?.name ?? made ?? shortName(u.name);
+    const picture = shown.length ? h("span", { class: "sv-group" }, ...shown.map((url) => pic(url))) : pic(home ? buildUrl(home) : unlockPicture(rules, u));
     return this.tile(id, `sv-k-${st.kind}${p.quarter ? " sv-quarter" : ""}`, label, p,
-      pic(home ? buildUrl(home) : unlockPicture(rules, u)), h("b", { class: "sv-name", lang: "fr" }, home?.name ?? made ?? shortName(u.name)), brings ? sign(brings, !!group || !!grown || !!quarterBuild(rules, u)) : null, gives ? givesSign(gives) : null, place, run);
+      picture, h("b", { class: nameCls(name, p), lang: "fr" }, name), brings ? sign(brings, !!group || !!grown || !!quarterBuild(rules, u)) : null, gives ? givesSign(gives) : null, place, run);
   }
 
   /** Makes the tree again, where it was looked at. */

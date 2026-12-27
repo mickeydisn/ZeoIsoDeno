@@ -1956,7 +1956,7 @@
           },
           {
             "id": "hive6",
-            "name": "Colline de maisons-cubes",
+            "name": "Maisons-cubes",
             "text": "Cinq niveaux de maisons empilées, un jardin sur chaque toit : 27 lits de citadins.",
             "target": "hive6",
             "bias": "radial",
@@ -3057,7 +3057,7 @@
           },
           {
             "id": "gadget6",
-            "name": "Anneau, parabole et écran",
+            "name": "Anneau et parabole",
             "text": "Des appareils au bord de la place.",
             "target": "gadget6",
             "bias": "radial",
@@ -3188,7 +3188,7 @@
           {
             "id": "freight6",
             "name": "Quai de fret",
-            "text": "Les wagons entrent dans la halle : 3000 pièces (50 piles) de plus pour les choses de l’âge 6.",
+            "text": "Les marchandises entrent droit dans la halle : 3000 pièces (50 piles) de plus pour les choses de l’âge 6.",
             "target": "freight6",
             "bias": "radial",
             "targetFirst": true,
@@ -3205,7 +3205,7 @@
           },
           {
             "id": "robot6",
-            "name": "Garage des robots porteurs",
+            "name": "Garage des robots",
             "text": "Quatre porteurs de fer de plus qui partent d’ici.",
             "target": "robot6",
             "bias": "radial",
@@ -3720,7 +3720,7 @@
     {
       "id": "eclairage",
       "name": "L'éclairage",
-      "text": "Des ampoules : la nuit recule.",
+      "text": "Des ampoules pour les lampadaires électriques : la nuit recule.",
       "cost": [{ "id": "dispatch", "n": 20 }],
       "age": 6,
       "seconds": 3,
@@ -4090,7 +4090,7 @@
     {
       "id": "piece_freight6",
       "name": "Le quai de fret",
-      "text": "Les wagons entrent dans la halle.",
+      "text": "Les marchandises entrent droit dans la halle.",
       "cost": [{ "id": "dispatch", "n": 12 }],
       "needs": ["grands_entrepots", "traverses"],
       "age": 6,

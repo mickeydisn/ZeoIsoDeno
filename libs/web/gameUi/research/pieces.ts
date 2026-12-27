@@ -92,6 +92,9 @@ export const homeOf = (rules: Rules, id: string): Home | undefined => grown(rule
 export function researchPiece(rules: Rules, id: string): { build: BuildDef; kind: GrowKind } | undefined {
   const home = homeOf(rules, id);
   if (!home) return undefined;
+  // a pole placed alone is the research's own thing, shown by its name and picture, not a piece of the quarter
+  const opened = rules.unlocks.find((x) => x.id === id)?.effects.builds ?? [];
+  if (rules.builds.some((b) => opened.includes(b.id) && b.pole && !b.hidden)) return undefined;
   const own = home.build.grows!.kinds.filter((k) => k.unlock === id);
   const kinds = own.length || !home.alone ? own : home.build.grows!.kinds.filter((k) => isThing(k, home.alone!));
   return new Set(kinds.map((k) => k.name)).size === 1 ? { build: home.build, kind: kinds[0] } : undefined;
