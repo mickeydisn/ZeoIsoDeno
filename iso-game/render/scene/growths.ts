@@ -25,6 +25,8 @@ const boxOf = (tiles: readonly { x: number; y: number }[]): Playing["box"] => {
 const STEP = 60;
 
 export class Growths {
+  /** How much faster than planned every growth plays. */
+  static speed = 1;
   /** One played whole is over. */
   onOver: (id: string) => void = () => {};
   private playing = new Map<string, Playing>();
@@ -41,6 +43,7 @@ export class Growths {
   /** What to draw of a mark now; `sees`: is a footprint on the screen. Null: nothing. */
   pieces(m: Extract<SceneMark, MarkGrowth | MarkSite>, now: number, sees: (b: Playing["box"]) => boolean): { pieces: GrowPiece[]; moving: boolean; plan?: GrowPlan } | null {
     this.asked.set(m.id, this.frame);
+    now *= Growths.speed;
     let p = this.playing.get(m.id);
     if (p?.mark !== m) {
       // the view turned: the same scene, from where it was

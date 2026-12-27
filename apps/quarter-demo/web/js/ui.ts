@@ -1,15 +1,16 @@
 /// <reference lib="dom" />
-/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (a drawer of its pieces with the way back to the menu, the title, the full screen) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
+/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (at the top its title, « Compléter » and « Refaire autrement »; the panel of its pieces and the button that opens and closes it; the zooms and the way back home) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
+import { growConfigs } from "../../../../libs/web/growConfigs.ts";
 import { kindPicture } from "../../../../libs/web/gameUi/growPictures.ts";
 import { iconUrl } from "../../../../libs/web/itemIcons.ts";
 import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page/definition.ts";
 import { type Addition, AGES, type CutPlan, type Demo, FAMILIES, type Family, type Removal, type Say } from "./demo.ts";
 import { type Ground, GROUNDS } from "./ground.ts";
-import { givesOf } from "./gives.ts";
+import { givesOf, PIECE_SORTS, type PieceSort, type Says, sortOf } from "./gives.ts";
 import type { DemoScene, Free } from "./scene.ts";
 import { type SheetIcon, sheetOf, type SheetPart, type SheetRow } from "./sheet.ts";
 
@@ -27,7 +28,7 @@ export interface UiActions {
   define(definition: Definition): void;
   /** The player went back to the menu. */
   left?(): void;
-  /** The full screen or the home panel changed: the map is framed again. */
+  /** The panel or the home panel changed: the map is framed again. */
   reframe(): void;
 }
 
@@ -39,7 +40,7 @@ interface Cut {
   plan: CutPlan | null;
 }
 type Press = (e: Event) => void;
-type Glyph = "close" | "dice" | "bin" | "back" | "full" | "less" | "lock" | "help" | "gear" | "hammer" | SheetIcon;
+type Glyph = "close" | "dice" | "bin" | "back" | "house" | "burger" | "lock" | "help" | "gear" | "hammer" | SheetIcon | Says["icon"] | `is-${PieceSort | "building" | "decor"}`;
 /** What a card of the list shows besides its piece: free to go (red), locked, asking, not built. */
 const WRECK = ["red", "held", "asking", "off"] as const;
 
@@ -47,9 +48,37 @@ const WRECK = ["red", "held", "asking", "off"] as const;
 const MESSAGE = 4200, CLICK = 80;
 /** The three levels of a quarter, as « Compléter » offers them. */
 const LEVELS = ["Petit", "Moyen", "Grand"];
+/** The two sorts of pieces: the panel shows one at a time. */
+type Sort = "building" | "decor";
+const SORTS: { id: Sort; name: string; none: string }[] = [{ id: "building", name: "Bâtiments", none: "Aucun bâtiment ici." }, { id: "decor", name: "Déco", none: "Aucune déco ici." }];
+const RAZE = "Tout démolir";
+const MODES = ["Construction", "Déconstruction"];
+/** The pictures of the pieces of way, which have no tile of their own: the ways on the ground, seen as the map is. */
+const WAY_ART: Record<"plaza" | "wide", string> = {
+  plaza: '<path fill="#8cbf5a" d="M32 8l30 24-30 24L2 32z"/><path fill="#e8d8b4" d="M32 13l23 19-23 19L9 32z"/><path fill="#8cbf5a" d="M32 23l11 9-11 9-11-9z"/><circle cx="32" cy="29" r="6" fill="#3f7a33"/>',
+  wide: '<path fill="#8cbf5a" d="M32 8l30 24-30 24L2 32z"/><path fill="#e8d8b4" d="M42 16l12 9.600-32 25.600-12-9.600z"/><path fill="none" stroke="#a98d5f" stroke-width="1.500" stroke-dasharray="4 3" d="M48 20.800L16 46.400"/>',
+};
+const wayArt = (how: "plaza" | "wide") => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${WAY_ART[how]}</svg>`)}")`;
+/** A small picture that says something: its name for a finger held or a reader. */
+const badge = (glyph: Glyph, name: string) => h("i", { class: `glyph ${glyph}`, attrs: { role: "img", "aria-label": name, title: name } });
+
+/** A tile of each ground, for the home panel: its top and its two sides, seen as the map is. */
+const SIDES = '<path fill="#8a6a45" d="M2 11l18 9v6L2 17z"/><path fill="#6b5036" d="M38 11l-18 9v6l18-9z"/>';
+const TILES: Record<Ground, string> = {
+  flat: `${SIDES}<path fill="#8cbf5a" d="M20 2l18 9-18 9-18-9z"/>`,
+  slope: '<path fill="#8a6a45" d="M2 17l18 4v5L2 22z"/><path fill="#6b5036" d="M38 7l-18 14v5l18-14z"/><path fill="#a4d06c" d="M20 3l18 4-18 14-18-4z"/>',
+  void: '<path fill="#fff" fill-opacity=".45" d="M11 6.5l9 4.500-9 4.500-9-4.500zM29 6.500l9 4.500-9 4.500-9-4.500z"/><path fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2" d="M20 2l18 9-18 9-18-9zM2 11v6l18 9 18-9v-6M20 20v6"/>',
+};
+const tileIcon = (g: Ground) => {
+  const i = h("i", { class: "tileicon", attrs: { "aria-hidden": "true" } });
+  i.innerHTML = `<svg viewBox="0 0 40 28">${TILES[g]}</svg>`;
+  return i;
+};
 
 const button = (act: string, cls: string, press: Press, text: string, glyph?: Glyph, disabled = false) =>
   h("button", { type: "button", class: cls, disabled, dataset: { act }, onclick: press }, glyph ? h("i", { class: `glyph ${glyph}` }) : null, h("span", {}, text));
+/** A button that says what is on, and changes it at a touch. */
+const flip = (act: string, press: Press) => h("button", { type: "button", dataset: { act }, onclick: press }, h("span", {}), h("i", { class: "glyph swap" }));
 /** A square button with only its glyph, centred. */
 const square = (act: string, label: string, press: Press, glyph: Glyph, cls = "sq") =>
   h("button", { type: "button", class: cls, dataset: { act }, attrs: { "aria-label": label }, onclick: press }, h("i", { class: `glyph ${glyph}` }));
@@ -69,32 +98,33 @@ export class Ui {
   private pillName = h("span", { class: "name" });
   private pillSub = h("span", { class: "sub" });
   private pillCount = h("b", {});
-  /** The same sheet, from the full screen. */
-  private helpBtn = square("help", "Ce que donne le quartier", () => this.showSheet(!!this.sheet.hidden), "help", "sq big help");
-  private side = h("aside", { class: "side" });
-  private head = h("div", { class: "head" });
-  private homeBtn = button("home", "plain", () => this.leave(), "Menu", "back");
-  /** The switch between building and demolition, named after the mode it is in, and its hint. */
-  private wreckName = h("span", {});
-  private wreckIcon = h("i", {});
-  private wreckBtn = h("button", { type: "button", class: "wreck", dataset: { act: "wreck" }, onclick: () => this.toggleWreck() }, this.wreckIcon, this.wreckName, h("i", { class: "switch" }));
-  private hint = h("p", { class: "hint" }, "Touche un bâtiment rouge pour en démolir un.");
-  private list = h("div", { class: "list" });
-  private dock = h("div", { class: "dock" });
-  /** The titles of the two parts of the list. */
-  private titles = { building: h("h3", {}, "Bâtiments"), decor: h("h3", {}, "Déco") };
+  /** The same sheet, from its round button. */
+  private helpBtn = square("help", "Ce que donne le quartier", () => this.showSheet(!!this.sheet.hidden), "help", "sq help");
   private fills = LEVELS.map((name, i) => h("button", { type: "button", dataset: { act: "fill", level: String(i + 1) }, onclick: () => this.random(i) }, h("span", {}, name), h("small", {})));
   private stopBtn = button("stop", "stop", () => this.stop(), "Stop");
-  /** Under the title, centred: « Compléter » to one of the three levels, and its « Stop ». */
-  private under = h("div", { class: "under", attrs: { role: "group", "aria-label": "Compléter" } }, ...this.fills, this.stopBtn);
-  private fullBtn = square("hide", "Plein écran", () => this.setQuiet(true), "full", "sq big");
-  private mini = h("div", { class: "mini" });
-  private showBtn = button("show", "plain", () => this.setQuiet(false), "Menus", "less");
   private againBtn = button("again", "plain again", () => this.again(), "Refaire autrement", "dice");
-  private stopMini = button("stop", "stop", () => this.stop(), "Stop");
+  /** Always at the top, the panel open or not: the title, « Compléter » to one of the three levels (or its « Stop »), and the same quarter once more. */
+  private top = h("div", { class: "top" }, this.pill, h("div", { class: "fills", attrs: { role: "group", "aria-label": "Compléter" } }, ...this.fills, this.stopBtn), this.againBtn);
+  /** Opens and closes the panel of the pieces. */
+  private menuBtn = button("menu", "menu", () => this.setOpen(this.closed), "Menu", "burger");
+  private side = h("aside", { class: "side", attrs: { "aria-label": "Les morceaux" } });
+  /** Building or taking down, then the sort of pieces shown. */
+  private modeBtn = flip("mode", () => this.flipMode());
+  private modeIcon = h("i", {});
+  /** Under the demolition mode: everything comes down, at the second touch. */
+  private razeBtn = button("raze", "danger", () => this.raze(), RAZE, "bin");
+  private razing: ReturnType<typeof setTimeout> | undefined;
+  private sortIcon = h("i", {});
+  private sortBtn = flip("sort", () => this.flipSort());
+  private hint = h("p", { class: "hint" }, "Touche un bâtiment rouge pour en démolir un.");
+  private head = h("div", { class: "head" }, h("div", { class: "flips" }, this.modeBtn, this.razeBtn, this.sortBtn), this.hint);
+  private list = h("div", { class: "list" });
+  private none = h("p", { class: "none" });
   private cutEl = h("div", { class: "cut", attrs: { role: "alertdialog", "aria-label": "Démolir" } });
   /** The zooms of a phone, far to near. */
   private zooms = h("div", { class: "zooms", attrs: { role: "group", "aria-label": "Zoom" } });
+  /** The zooms, and under them the only way back to the home panel. */
+  private nav = h("div", { class: "nav" }, this.zooms, square("home", "Accueil", () => this.leave(), "house"));
   private toast = h("p", { class: "toast", attrs: { role: "status" } });
 
   demo: Demo | null = null;
@@ -104,8 +134,12 @@ export class Ui {
   private configuring = false;
   /** Demolition mode: the cards of the built pieces take one down. */
   private wrecking = false;
-  /** Full screen: the map alone, with the small button. */
-  private quiet = false;
+  /** The sort of pieces the panel shows. */
+  private sort: Sort = "building";
+  /** The panel of the pieces is closed: the map takes its room. */
+  private closed = false;
+  /** « Compléter » closed the panel, to be watched: its « Stop » opens it again. */
+  private tucked = false;
   /** The quarter whose cards are built, and its cards by kind. */
   private cardsOf = -1;
   private cards = new Map<string, HTMLElement>();
@@ -122,17 +156,17 @@ export class Ui {
 
   constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf" | "steps" | "zoomStep" | "zoomTo">, private act: UiActions, pick: Choice, private definition: Definition) {
     this.pick = pick;
-    this.pill.append(h("span", { class: "words" }, this.pillName, this.pillSub), h("i", { class: "glyph help" }));
-    this.head.append(this.homeBtn, this.wreckBtn, this.hint);
+    this.pill.append(this.pillName, this.pillSub);
+    this.pillSub.append(this.pillCount);
     this.side.append(this.head, this.list);
     this.sheet.append(
       h("header", {}, h("div", { class: "words" }, this.sheetName, this.sheetCount), this.closeBtn, h("div", { class: "bar" }, this.sheetBar)),
       this.sheetBody, button("done", "shut", () => this.showSheet(false), "Fermer"));
     this.sheet.hidden = true;
-    this.dock.append(this.fullBtn);
-    this.mini.append(this.showBtn, this.stopMini);
-    this.world.append(this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.zooms, this.cutEl, this.sheet);
+    this.world.append(this.top, this.helpBtn, this.menuBtn, this.side, this.nav, this.cutEl, this.sheet);
     for (const i of scene.steps?.keys() ?? []) this.zooms.append(h("button", { type: "button", class: "sq", attrs: { "aria-label": `Zoom ${i + 1}` }, onclick: () => scene.zoomTo(i) }, String(i + 1)));
+    this.modeBtn.prepend(this.modeIcon);
+    this.sortBtn.prepend(this.sortIcon);
     this.world.hidden = true;
     host.append(this.homeEl, this.world, this.toast);
     host.classList.add("home-on");
@@ -152,7 +186,7 @@ export class Ui {
     this.closeCut();
     this.demo = demo;
     this.cardsOf = -1;
-    this.quiet = false;
+    this.closed = this.tucked = false;
     this.wrecking = false;
     this.sync();
     this.seen?.disconnect();
@@ -163,13 +197,13 @@ export class Ui {
     this.act.reframe();
   }
 
-  /** Shows the home panel, or the menus of the quarter. Leaving home stops the pieces that come by themselves and leaves full screen. */
+  /** Shows the home panel, or the menus of the quarter. Leaving home stops the pieces that come by themselves and opens the panel again. */
   home(on: boolean): void {
     this.homeOn = on;
     this.configuring = false;
     this.closeCut();
     this.shutSheet();
-    this.quiet = false;
+    this.closed = this.tucked = false;
     this.wrecking = false;
     if (on) {
       const town = this.demo?.town;
@@ -181,7 +215,7 @@ export class Ui {
     this.act.reframe();
   }
 
-  /** Back to the menu by its button: the cards of the quarter and their pictures go. */
+  /** Back home by its button: the cards of the quarter and their pictures go. */
   private leave(): void {
     this.home(true);
     this.seen?.disconnect();
@@ -195,14 +229,17 @@ export class Ui {
   /** What the menus cover of the map, px each side: read from the final layout, never from a box that slides. */
   free(): Free {
     if (this.homeOn) return { top: 8, bottom: 8, left: 8, right: 8 };
-    return this.quiet
-      ? { top: this.againBtn.offsetTop + this.againBtn.offsetHeight + 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 }
-      : { top: this.under.offsetTop + this.under.offsetHeight, bottom: this.dock.offsetHeight, left: this.side.offsetWidth, right: 8 };
+    const top = this.top.offsetTop + this.top.offsetHeight + 8;
+    if (this.closed) return { top, bottom: 8, left: 8, right: 8 };
+    // a phone held upright has the panel at the bottom, over the whole width
+    const under = this.side.offsetWidth >= innerWidth;
+    return { top, bottom: under ? this.side.offsetHeight : 8, left: under ? 8 : this.side.offsetWidth, right: 8 };
   }
 
   say(s: Say): void {
     this.toast.textContent = s.text;
     this.toast.className = `toast on${s.bad ? " bad" : ""}`;
+    this.toast.style.top = this.homeOn ? "" : `${this.free().top}px`;
     clearTimeout(this.wait);
     this.wait = setTimeout(() => (this.toast.className = "toast"), MESSAGE);
   }
@@ -210,7 +247,7 @@ export class Ui {
   /** A tap on the map: the piece under it (its card opens) or nothing (the card closes). */
   tap(hit: { id: number; unit: Unit } | null): void {
     if (this.homeOn || !this.demo) return;
-    if (this.quiet) return;
+    if (this.closed) return;
     if (!hit) return this.closeCut();
     const same = this.cut && this.cut.id === hit.id && this.cut.unit === hit.unit;
     if (same) return;
@@ -237,12 +274,12 @@ export class Ui {
   /** Each frame: the card sits beside its piece, never over it: above, else below, else at a side; inside the free area. */
   placeCut(): void {
     const { cut } = this;
-    if (!cut || this.homeOn || this.quiet) return;
+    if (!cut || this.homeOn || this.closed) return;
     const s = this.scene.spotOf(cut.id, cut.unit);
     this.cutEl.hidden = !s;
     if (!s) return;
     const f = this.free(), w = this.cutEl.offsetWidth, hh = this.cutEl.offsetHeight, gap = 8;
-    const minX = f.left + gap, maxX = innerWidth - f.right - gap - w, minY = f.top + gap, maxY = innerHeight - f.bottom - gap - hh;
+    const minX = f.left + gap, maxX = innerWidth - Math.max(f.right, innerWidth - this.nav.offsetLeft) - gap - w, minY = f.top + gap, maxY = innerHeight - f.bottom - gap - hh;
     const cx = clamp(s.x - w / 2, minX, maxX), cy = clamp(s.y - hh / 2, minY, maxY);
     const spots: [number, number][] = [
       [cx, s.top - gap - hh],
@@ -284,7 +321,7 @@ export class Ui {
     }));
     const grounds = h("div", { class: "grounds", attrs: { role: "group", "aria-label": "Terrain" } }, ...GROUNDS.map((g) => h("button", {
       type: "button", class: g.id === ground ? "on" : "", dataset: { ground: g.id }, attrs: { "aria-pressed": String(g.id === ground) }, onclick: () => this.set({ ground: g.id }),
-    }, g.name)));
+    }, h("span", {}, g.name), tileIcon(g.id))));
     return h("div", { class: "col" },
       h("div", { class: "brand" }, h("h1", {}, "ZeoIso"), h("p", {}, "Les quartiers")),
       h("h2", {}, "Quel terrain ?"), grounds,
@@ -357,26 +394,31 @@ export class Ui {
     // the title: the name, then the age and the count
     this.pillName.textContent = def.name;
     this.pillSub.replaceChildren(`Âge ${view} · `, this.pillCount);
-    this.pillCount.textContent = `${done} / ${max}`;
-    this.wreckName.textContent = this.wrecking ? "Démolition" : "Construction";
-    this.wreckIcon.className = `glyph ${this.wrecking ? "bin" : "hammer"}`;
-    this.wreckBtn.classList.toggle("on", this.wrecking);
-    this.wreckBtn.setAttribute("aria-pressed", String(this.wrecking));
+    this.pillCount.textContent = `${done} / ${max} cases`;
+    const show = (b: HTMLElement, now: string, next: string) => (b.querySelector("span")!.textContent = now, b.setAttribute("aria-label", `${now}. Toucher pour passer à : ${next}`));
+    const [now, other] = this.sort === "building" ? SORTS : [SORTS[1], SORTS[0]];
+    show(this.modeBtn, MODES[+this.wrecking], MODES[+!this.wrecking]);
+    this.modeIcon.className = `glyph ${this.wrecking ? "bin" : "hammer"}`;
+    show(this.sortBtn, now.name, other.name);
+    this.razeBtn.hidden = !this.wrecking;
+    this.razeBtn.toggleAttribute("disabled", done <= 1 || lucky > 0 || demo.busy(p.id));
+    this.sortIcon.className = `glyph is-${this.sort}`;
     this.hint.hidden = !this.wrecking;
-    // the random pieces, or the stop while they come (also in full screen)
+    this.side.classList.toggle("wrecking", this.wrecking);
+    // the random pieces, or the stop while they come
     demo.levels(p).forEach((n, i) => {
       const b = this.fills[i];
       b.querySelector("small")!.textContent = String(n);
       b.toggleAttribute("disabled", done + coming >= n);
       b.hidden = lucky > 0;
     });
-    this.stopBtn.hidden = this.stopMini.hidden = lucky <= 0;
+    this.stopBtn.hidden = lucky <= 0;
     // the same quarter once more: when nothing comes any more (its place stays, for the town not to move)
     this.againBtn.toggleAttribute("disabled", lucky > 0 || demo.busy(p.id));
     // the pieces: in building mode, what can be added now (a held one is locked); in demolition mode, the built ones (of any age) and their state
     const wreck = this.wrecking ? new Map<string, Removal>(demo.removals(p.id).map((r) => [r.kind, r])) : null;
-    // in full screen the list is not seen: nothing is asked for, the cards stay as they are
-    const adds = !wreck && !this.quiet ? new Map<string, Addition>(demo.additions(p.id, view).map((a) => [a.kind, a])) : null;
+    // the panel closed, the list is not seen: nothing is asked for, the cards stay as they are
+    const adds = !wreck && !this.closed ? new Map<string, Addition>(demo.additions(p.id, view).map((a) => [a.kind, a])) : null;
     for (const k of demo.kinds(p)) {
       const card = this.cards.get(k.id);
       if (!card) continue;
@@ -387,16 +429,24 @@ export class Ui {
       card.querySelector(".count")!.textContent = n ? `×${n}` : "";
       for (const c of WRECK) card.classList.toggle(c, c === state);
       if (wreck || adds) {
-        card.hidden = wreck ? !r && !age : !a;
+        card.hidden = demo.groupOf(k) !== this.sort || (wreck ? !r && !age : !a);
         (card as HTMLButtonElement).disabled = wreck ? state !== "red" : held;
         card.querySelector(".why")!.textContent = held ? (r ?? a)?.why ?? "" : "";
       }
       card.setAttribute("aria-disabled", String((card as HTMLButtonElement).disabled));
     }
-    for (const part of ["decor", "building"] as const) {
-      this.titles[part].hidden = !demo.kinds(p).some((k) => demo.groupOf(k) === part && !this.cards.get(k.id)?.hidden);
-    }
+    if (!this.closed) this.arrange();
     if (!this.sheet.hidden) this.drawSheet();
+  }
+
+  /** The pieces that can be placed, or taken down, first, the locked ones next; to take down, the ones not built last. */
+  private arrange(): void {
+    const rank = (c: HTMLElement) => c.classList.contains("off") ? 2 : c.classList.contains("held") ? 1 : 0;
+    const cards = [...this.cards.values()], sorted = [...cards].sort((a, b) => rank(a) - rank(b));
+    // moved only when the order changes: the list keeps its place
+    if (sorted.some((c, i) => this.list.children[i + 1] !== c)) this.list.append(...sorted);
+    this.none.textContent = SORTS.find((s) => s.id === this.sort)!.none;
+    this.none.hidden = cards.some((c) => !c.hidden);
   }
 
   /** The age chosen for the quarter: its pieces are of this age only. */
@@ -410,7 +460,7 @@ export class Ui {
     this.sheet.hidden = !on;
     this.pill.setAttribute("aria-expanded", String(on));
     this.helpBtn.setAttribute("aria-expanded", String(on));
-    for (const el of [this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.zooms]) el.toggleAttribute("inert", on);
+    for (const el of [this.top, this.helpBtn, this.menuBtn, this.side, this.nav]) el.toggleAttribute("inert", on);
     if (!on) return;
     this.drawSheet();
     this.sheetBody.scrollTop = 0;
@@ -446,13 +496,13 @@ export class Ui {
     this.sheetBody.scrollTop = at;
   }
 
-  /** The cards of the pieces: the decorations first, then the buildings, in one list. */
+  /** The cards of the pieces, both sorts in one list: one sort is shown at a time. */
   private build(demo: Demo, p: Placed, def: BuildDef): void {
     this.cardsOf = p.id;
     this.seen?.disconnect();
     this.blank.clear();
     this.cards.clear();
-    this.list.replaceChildren(this.titles.decor, this.titles.building);
+    this.list.replaceChildren(this.none);
     // a picture is made when its card comes into sight
     const seen: IntersectionObserver = this.seen = new IntersectionObserver((all) => {
       for (const e of all) {
@@ -463,17 +513,36 @@ export class Ui {
       }
       this.arrived();
     }, { rootMargin: "120px" });
+    const unsorted: { kind: GrowKind; marks: HTMLElement }[] = [];
     for (const k of demo.kinds(p)) {
-      const g = givesOf(demo.state, demo.rules, def, k);
+      const g = givesOf(demo.state, demo.rules, def, k), group = demo.groupOf(k);
+      const marks = h("span", { class: "marks" }, badge(`is-${group}`, group === "decor" ? "Déco" : "Bâtiment"));
+      unsorted.push({ kind: k, marks });
       const card = h("button", { type: "button", class: "piece", dataset: { kind: k.id }, onclick: () => (this.wrecking ? this.wreck(k.id) : this.add(k.id)) },
-        this.art(null), h("em", { class: "count" }), h("i", { class: "glyph lock" }),
-        h("span", { class: "info" }, h("b", {}, k.name, k.way ? " · gratuit" : k.group ? ` « × ${k.group} »` : ""), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
-          ...g.texts.map((t) => h("p", { class: "says" }, t)), h("p", { class: "why" }))) as HTMLElement;
+        h("span", { class: "pic" }, k.way ? h("i", { class: "art", style: { "background-image": wayArt(k.way) } }) : this.art(null), marks), h("em", { class: "count" }), h("i", { class: "glyph lock" }),
+        h("span", { class: "info" }, h("b", {}, k.name, k.way ? " · gratuit" : k.group ? ` «\u00a0×\u00a0${k.group}\u00a0»` : ""), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
+          h("span", { class: "gains" }, ...g.says.map((x) => this.gain(x))), h("p", { class: "why" }))) as HTMLElement;
       this.cards.set(k.id, card);
-      if (demo.groupOf(k) === "decor") this.titles.building.before(card);
-      else this.list.append(card);
-      seen.observe(card);
+      card.hidden = demo.groupOf(k) !== this.sort;
+      this.list.append(card);
+      if (!k.way) seen.observe(card);
     }
+    // the sort of each piece, told by the config of the quarter
+    const id = def.grows!.config;
+    void growConfigs(id).then((all) => {
+      const cfg = all.get(id);
+      if (!cfg) return;
+      for (const { kind, marks } of unsorted) {
+        const sort = sortOf(cfg, kind);
+        marks.append(badge(`is-${sort}`, PIECE_SORTS[sort]));
+      }
+    }, (e) => console.warn("Building configs not read:", e));
+  }
+
+  /** What a piece gives: an icon and its number, the word where there is room; said whole to a reader. */
+  private gain(x: Says): HTMLElement {
+    return h("span", { class: "gain", attrs: { role: "img", "aria-label": x.text, title: x.text } }, h("i", { class: `glyph ${x.icon}` }),
+      x.value ? h("b", {}, x.value) : null, h("span", {}, x.value ? x.word ?? "" : x.text));
   }
 
   private add(kind: string): void {
@@ -484,10 +553,39 @@ export class Ui {
     this.draw();
   }
 
-  /** Demolition mode on or off: the cards of the list change, the map keeps its own menus. */
-  private toggleWreck(): void {
-    this.wrecking = !this.wrecking;
+  /** The first touch asks, the second one within a moment takes everything down. */
+  private raze(): void {
+    const p = this.demo?.town;
+    if (!p) return;
+    if (!this.razing) {
+      this.razeBtn.querySelector("span")!.textContent = "Sûr ? Touche encore";
+      this.razing = setTimeout(() => this.calm(), MESSAGE);
+      return;
+    }
+    this.calm();
     this.closeCut();
+    this.demo!.clear(p.id);
+    this.draw();
+  }
+  private calm(): void {
+    clearTimeout(this.razing);
+    this.razing = undefined;
+    this.razeBtn.querySelector("span")!.textContent = RAZE;
+  }
+
+  /** From building to taking down, or back: the cards of the list change. */
+  private flipMode(): void {
+    this.wrecking = !this.wrecking;
+    this.calm();
+    this.list.scrollTop = 0;
+    this.closeCut();
+    this.draw();
+  }
+
+  /** The other sort of pieces is shown; kept from one mode to the other. */
+  private flipSort(): void {
+    this.sort = this.sort === "building" ? "decor" : "building";
+    this.list.scrollTop = 0;
     this.draw();
   }
 
@@ -509,7 +607,7 @@ export class Ui {
       ...side(r.in), h("span", { class: "arrow" }, "→"), ...side(r.out));
   }
 
-  /** « Petit », « Moyen », « Grand »: the pieces come by themselves up to that level; full screen when there is room left. */
+  /** « Petit », « Moyen », « Grand »: the pieces come by themselves up to that level; the panel closes to show them when there is room left. */
   private random(level: number): void {
     const { demo } = this;
     const p = demo?.town;
@@ -518,7 +616,11 @@ export class Ui {
     this.wrecking = false;
     const { done, coming } = demo.size(p), total = demo.levels(p)[level];
     demo.fillTo(p.id, total, this.age(demo.agesIn(p.build)));
-    if (done + coming < total) return this.setQuiet(true);
+    if (done + coming < total && !this.closed) {
+      this.setOpen(false);
+      this.tucked = true;
+      return;
+    }
     this.draw();
   }
 
@@ -526,20 +628,21 @@ export class Ui {
     const p = this.demo?.town;
     if (!p) return;
     this.demo!.stop(p.id);
-    // stopping gives the menus back
-    if (this.quiet) return this.setQuiet(false);
+    // stopping gives back the panel « Compléter » closed
+    if (this.tucked) return this.setOpen(true);
     this.draw();
   }
 
-  /** The same pieces, placed another way; the full screen stays. */
+  /** The same pieces, placed another way; the panel stays as it is. */
   private again(): void {
     const p = this.demo?.town;
     if (p) this.demo!.again(p.id);
   }
 
-  /** Full screen (on) or the menus back: the map is framed again. */
-  private setQuiet(on: boolean): void {
-    this.quiet = on;
+  /** The panel opened or closed: the map is framed again. */
+  private setOpen(open: boolean): void {
+    this.closed = !open;
+    this.tucked = false;
     this.closeCut();
     this.shutSheet();
     this.sync();
@@ -551,9 +654,10 @@ export class Ui {
     this.showSheet(false);
   }
 
-  /** The class the layout reads: the full screen. */
+  /** What the layout reads: is the panel closed. */
   private sync(): void {
-    this.host.classList.toggle("quiet", this.quiet);
+    this.host.classList.toggle("closed", this.closed);
+    this.menuBtn.setAttribute("aria-expanded", String(!this.closed));
   }
 
   // ---------- the card of a piece to take down ----------

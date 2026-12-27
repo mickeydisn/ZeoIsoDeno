@@ -174,30 +174,49 @@ async function cutParts(parts: Part[]): Promise<void> {
   }
 }
 
-async function draw(tiles: LayoutTile[]): Promise<string | null> {
+/** One picture of `layoutPictures`: its tiles, and a colour laid over some of them. */
+export interface Shot {
+  tiles: LayoutTile[];
+  tint?: (tile: LayoutTile) => string | undefined;
+}
+/** Zoom of a picture (absent: fitted in 192 px) and whether it is made square. */
+export interface ShotSize {
+  scale?: number;
+  square?: boolean;
+}
+
+/** The pictures of several layouts: each sheet is opened once for all of them. */
+export async function layoutPictures(shots: readonly Shot[], size: ShotSize = {}): Promise<(string | null)[]> {
   const all = await (groups ??= json<Group[]>(ASSET_CONFIG_URL));
   const labels = new Map<string, { g: Group; image: Image_; i: number }>();
   for (const g of all) (g.images ?? []).forEach((image: Image_, i) => labels.set(image.label, { g, image, i }));
-  const parts: (Part & { x: number; y: number; filter: string })[] = [];
-  // the far tiles first, and each pile from the ground up
-  for (const t of [...tiles].sort((a, b) => b.x + b.y - (a.x + a.y))) {
-    for (const item of t.items) {
-      const [key, filter = ""] = item.key.split("#"), m = /^(.*)_(NE|NW|SE|SW)$/.exec(key);
-      const found = labels.get(key) ?? (m ? labels.get(m[1]) : undefined);
-      if (!found) continue;
-      const { g, image, i } = found, { w, h } = assetCellSize(g), cells = assetImageCells(g.imgType, image, i);
-      const at = cells.find((c) => c.dir === (m?.[2] ?? "NE")) ?? cells[0];
-      const shape = shapeOf(g, image), [ax, ay] = cellAnchor(shape, 1, 1);
-      const x = t.x + item.ox, y = t.y + item.oy, small = image.reduced?.includes(unit) ? reducedCell(shape, unit) : null;
-      parts.push({
-        src: assetImageSrc(g, image), sx: at.col * w, sy: at.row * h, w, h, filter,
-        small: small ? { ...small, n: unit, x: at.col * small.w, y: at.row * small.h } : undefined,
-        x: (x - y) * SX * SHEET_SCALE - ax, y: (-(x + y) * SY - item.up * UP) * SHEET_SCALE - ay,
-      });
+  const lists = shots.map((shot) => {
+    const parts: (Part & { x: number; y: number; filter: string; tint?: string })[] = [];
+    // the far tiles first, and each pile from the ground up
+    for (const t of [...shot.tiles].sort((a, b) => b.x + b.y - (a.x + a.y))) {
+      for (const item of t.items) {
+        const [key, filter = ""] = item.key.split("#"), m = /^(.*)_(NE|NW|SE|SW)$/.exec(key);
+        const found = labels.get(key) ?? (m ? labels.get(m[1]) : undefined);
+        if (!found) continue;
+        const { g, image, i } = found, { w, h } = assetCellSize(g), cells = assetImageCells(g.imgType, image, i);
+        const at = cells.find((c) => c.dir === (m?.[2] ?? "NE")) ?? cells[0];
+        const shape = shapeOf(g, image), [ax, ay] = cellAnchor(shape, 1, 1);
+        const x = t.x + item.ox, y = t.y + item.oy, small = image.reduced?.includes(unit) ? reducedCell(shape, unit) : null;
+        parts.push({
+          tint: shot.tint?.(t), src: assetImageSrc(g, image), sx: at.col * w, sy: at.row * h, w, h, filter,
+          small: small ? { ...small, n: unit, x: at.col * small.w, y: at.row * small.h } : undefined,
+          x: (x - y) * SX * SHEET_SCALE - ax, y: (-(x + y) * SY - item.up * UP) * SHEET_SCALE - ay,
+        });
+      }
     }
-  }
+    return parts;
+  });
+  await cutParts(lists.flat());
+  return lists.map((parts) => compose(parts, size));
+}
+
+function compose(parts: (Part & { x: number; y: number; filter: string; tint?: string })[], { scale, square = true }: ShotSize): string | null {
   if (!parts.length) return null;
-  await cutParts(parts);
   const x0 = Math.min(...parts.map((p) => p.x)), y0 = Math.min(...parts.map((p) => p.y));
   const whole = document.createElement("canvas");
   whole.width = Math.ceil(Math.max(...parts.map((p) => p.x + p.w)) - x0), whole.height = Math.ceil(Math.max(...parts.map((p) => p.y + p.h)) - y0);
@@ -207,6 +226,11 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
     if (p.filter) {
       const o = p.img!.getContext("2d", { willReadFrequently: true })!, px = o.getImageData(0, 0, p.w, p.h);
       if (applySufixFilter(px.data, sufixFilter(p.filter))) o.putImageData(px, 0, 0);
+    }
+    if (p.tint) {
+      const o = p.img!.getContext("2d")!;
+      o.globalCompositeOperation = "source-atop", o.fillStyle = p.tint, o.fillRect(0, 0, p.w, p.h);
+      o.globalCompositeOperation = "source-over";
     }
     g.drawImage(p.img!, p.x - x0, p.y - y0);
   }
@@ -220,12 +244,14 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
     }
   }
   if (r < 0) return null;
-  const w = r - l + 1, h = b - t + 1, side = Math.max(w, h), k = Math.min(1, 192 / side);
+  const w = r - l + 1, h = b - t + 1, side = Math.max(w, h), k = scale ?? Math.min(1, 192 / side);
   const out = document.createElement("canvas");
-  out.width = out.height = Math.round(side * k);
-  out.getContext("2d")!.drawImage(whole, l, t, w, h, (side - w) / 2 * k, (side - h) * k, w * k, h * k);
+  out.width = Math.round((square ? side : w) * k), out.height = Math.round((square ? side : h) * k);
+  out.getContext("2d")!.drawImage(whole, l, t, w, h, square ? (side - w) / 2 * k : 0, square ? (side - h) * k : 0, w * k, h * k);
   return out.toDataURL();
 }
+
+const draw = async (tiles: LayoutTile[]): Promise<string | null> => (await layoutPictures([{ tiles }]))[0];
 
 let last: Promise<unknown> = Promise.resolve();
 /** The picture of a growing build, or null while it is made; `arrived` is told once. */

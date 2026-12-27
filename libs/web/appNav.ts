@@ -152,6 +152,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Asset Creator",
   },
   {
+    id: "quarter-inventory",
+    icon: "🧩",
+    name: "Inventaire des quartiers",
+    path: "/quarter-inventory/",
+    hint: "Every block of the growing quarters, and how the cut shapes are made",
+    section: "Building",
+  },
+  {
     id: "building-config",
     icon: "🏠",
     name: "Building Config",

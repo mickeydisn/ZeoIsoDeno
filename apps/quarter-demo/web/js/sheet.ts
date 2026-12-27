@@ -5,7 +5,7 @@ import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.
 import { type Gain, kindGains } from "../../../../libs/web/gameUi/build/gains.ts";
 import { GRID_NAME } from "../../../../libs/web/gameUi/build/extrasInfo.ts";
 
-export type SheetIcon = "bed" | "worker" | "box" | "book" | "bolt" | "lamp" | "star";
+export type SheetIcon = "bed" | "worker" | "box" | "book" | "bolt" | "lamp" | "star" | "seat";
 export interface SheetRow {
   name: string;
   /** What it gives, in words; empty when its workers say it all. */
@@ -69,7 +69,7 @@ export function sheetOf(s: GameState, rules: Rules, p: Placed): SheetPart[] {
   if (hands) bonus.push({ icon: "worker", name: "Bras en plus", value: `${many(hands, "place")} pour les ateliers` });
   if (porters) bonus.push({ icon: "worker", name: "Porteurs", value: fmt(porters) });
   if (appeal) bonus.push({ icon: "star", name: "Attrait", value: `+${fmt(appeal)}` });
-  if (seats) bonus.push({ icon: "star", name: "Repos", value: many(seats, "place assise").replace("place assises", "places assises") });
+  if (seats) bonus.push({ icon: "seat", name: "Repos", value: many(seats, "place assise").replace("place assises", "places assises") });
   const byAge = (of: Map<number, number>): SheetRow[] => [...of].sort((a, b) => b[0] - a[0]).map(([age, n]) => ({ name: age ? `Âge ${age}` : "Tous les âges", value: fmt(n) }));
   const total = (of: Map<number, number>, unit: string) => {
     const n = [...of.values()].reduce((a, x) => a + x, 0);

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** The demonstrator of the growing quarters: reads the rules and the map of the game, then puts together the scene, the menus and the fingers. The saved choice is the ground, family and age; the quarter itself is in the store. */
+import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
@@ -20,7 +21,7 @@ import { type Choice, Ui } from "./ui.ts";
 /** The map of the game: its meadow is the ground here. The one world of the demonstrator. */
 const MAP = "bois-vallee", KEY = "quarter-demo:ground", CONFIG = "quarter-demo:config", WORLD = "one";
 /** Ms between two pieces of a quarter that fills itself: each is seen, and there is time to stop it. */
-const EACH = 550;
+const EACH = 280;
 
 /** The browser's store under a prefix of its own: the games of the game are never seen nor written. */
 const store: Store = {
@@ -58,8 +59,8 @@ async function start(): Promise<void> {
   let ground: Ground = first.ground;
   let demo!: Demo; // set by enter(), before any panel reads it
 
-  // until one is chosen: the lightest, smooth on a phone
-  const definition = definitionOf(readLocal(CONFIG).definition ?? "mini");
+  // until one is chosen: the lightest on a phone, smooth there; a middle one on a computer
+  const definition = definitionOf(readLocal(CONFIG).definition ?? (isPhone(navigator.userAgent, navigator.maxTouchPoints) ? "mini" : "middle"));
   usePictures(definition.scale);
   const meter = new URLSearchParams(location.search).has("stats") ? new Meter(document.body) : null;
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {

@@ -294,6 +294,14 @@ export class Demo {
     this.settle();
   }
 
+  /** Everything comes down: the same quarter as when it was begun, its heart and its first piece. */
+  clear(id: number): void {
+    const p = this.quarter(id);
+    if (!p || this.busy(id) || this.lucky(id)) return;
+    const ages = [...new Set(unitsOf(p.grow!.done).map((k) => this.ageOf(p.build, k)))];
+    this.create(p.build, { age: ages.length === 1 ? ages[0] : undefined });
+  }
+
   /** Looks at the spots one after the other: the first that the rules and the generator take is built. */
   private seek(n: number, build: string, age: number | undefined, fill: boolean | string[], spots: Point[]): void {
     if (n !== this.aims) return;

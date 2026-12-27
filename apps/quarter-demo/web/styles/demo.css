@@ -1,4 +1,4 @@
-/* The demonstrator on a phone: the home panel of the game (dark, gold titles), and over the map the menus of the one quarter: a drawer of its pieces at the left, a title pill, a bottom bar, and a full screen with one small button. */
+/* The demonstrator on a phone: the home panel of the game (dark, gold titles), and over the map the menus of the one quarter: title and actions at the top, a panel of its pieces (at the left; at the bottom of a phone held upright), and at the right the zooms and the way home. */
 :root {
   --panel: rgba(58, 58, 58, .96); --solid: #3a3a3a; --well: #2a2a2c; --raised: #4b4b4e; --ink: #fff; --dim: #c9c9cd;
   --gold: #ffc94a; --green: #4a9e5c; --green-light: #8fe08a; --red: #ff9d88; --danger: #a8432f;
@@ -6,14 +6,17 @@
   --bottom: max(8px, env(safe-area-inset-bottom));
   --left: max(8px, env(safe-area-inset-left));
   --right: max(8px, env(safe-area-inset-right));
-  --drawer: clamp(152px, 40vw, 220px);
+  --drawer: 248px;
+  --sheet-h: 45%;
+  /* what the panel covers at the left, its gap included */
+  --beside: calc(var(--drawer) + env(safe-area-inset-left) + 8px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: #5e7040; color: var(--ink); font: 600 15px/1.3 "Segoe UI Variable Display", "Segoe UI", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
 /* the menus lie over the map and let its touches through, except on what they draw */
-#ui { position: fixed; inset: 0; pointer-events: none; --at: calc(var(--drawer) + 8px); }
+#ui { position: fixed; inset: 0; pointer-events: none; }
 /* the menus only take touches on their parts */
 #ui button, #ui .side, .cut, .home { pointer-events: auto; }
 h1, h2, p, ul { margin: 0; padding: 0; }
@@ -36,8 +39,9 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .glyph.dice { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
 .glyph.bin { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 2h6l1 2h5v3H3V4h5zM5 9h14l-1 13H6zm4 3v7h2v-7zm4 0v7h2v-7z'/%3E%3C/svg%3E"); }
 .glyph.back { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z'/%3E%3C/svg%3E"); }
-.glyph.full { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h7v2H5v5H3zM21 3h-7v2h5v5h2zM3 21h7v-2H5v-5H3zM21 21h-7v-2h5v-5h2z'/%3E%3C/svg%3E"); }
-.glyph.less { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h6V3h2v8H3zM21 9h-6V3h-2v8h8zM3 15h6v6h2v-8H3zM21 15h-6v6h-2v-8h8z'/%3E%3C/svg%3E"); }
+.glyph.house { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z'/%3E%3C/svg%3E"); }
+.glyph.burger { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z'/%3E%3C/svg%3E"); }
+.glyph.swap { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 3l6 5-6 5v-3H3V6h13zM8 11v3h13v4H8v3l-6-5z'/%3E%3C/svg%3E"); }
 .glyph.help { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10' stroke-width='2'/%3E%3Cpath d='M9 9.300a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1-1.400 2' stroke-width='2.200'/%3E%3Cpath d='M12 17.400v.1' stroke-width='2.800'/%3E%3C/svg%3E"); }
 .glyph.gear { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10 2h4l.6 2.7 1.7.7 2.3-1.5 2.8 2.8-1.5 2.3.7 1.7 2.7.6v4l-2.7.6-.7 1.7 1.5 2.3-2.8 2.8-2.3-1.5-1.7.7L14 22h-4l-.6-2.7-1.7-.7-2.3 1.5-2.8-2.8 1.5-2.3-.7-1.7L.7 14v-4l2.7-.6.7-1.7-1.5-2.3 2.8-2.8 2.3 1.5 1.7-.7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'/%3E%3C/svg%3E"); }
 .glyph.hammer { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 4h10l5 4v3h-4l-1-2h-2v12H8V9H4z'/%3E%3C/svg%3E"); }
@@ -48,6 +52,24 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .glyph.bolt { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M13 2L4 14h6l-1 8 10-13h-7z'/%3E%3C/svg%3E"); }
 .glyph.lamp { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a7 7 0 0 1 4 12.700V17H8v-2.300A7 7 0 0 1 12 2zM8.500 18.500h7V20h-7zM10 21h4v1.500h-4z'/%3E%3C/svg%3E"); }
 .glyph.star { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2l3 6.600 7 .8-5.200 4.800 1.500 7L12 17.700 5.700 21.200l1.500-7L2 9.400l7-.8z'/%3E%3C/svg%3E"); }
+.glyph.seat { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h3v11h11v3h-1v6h-3v-6H9v6H6v-6H5z'/%3E%3C/svg%3E"); }
+.glyph.reach { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/%3E%3C/svg%3E"); }
+.glyph.leaf { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 3C9 3 4 8 4 14c0 2 .5 3 1 4l-2 3 1.5 1 2-3c1 .7 2.5 1 4 1 7 0 10.5-7 10.5-17z'/%3E%3C/svg%3E"); }
+.glyph.is-building { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2l10 9h-3v11H5V11H2zm-2 13v7h4v-7z'/%3E%3C/svg%3E"); }
+.glyph.is-decor { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a4 4 0 0 1 3.5 5.8A4 4 0 1 1 16 15a4 4 0 1 1-8 0 4 4 0 1 1 .5-7.2A4 4 0 0 1 12 2zm0 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'/%3E%3C/svg%3E"); }
+.glyph.is-body { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 2h6v6H2zm0 7h6v6H2zm0 7h6v6H2zm7 0h6v6H9zm7 0h6v6h-6z'/%3E%3C/svg%3E"); }
+.glyph.is-module { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 2h6v6H2zm7 0h6v6H9zm7 0h6v6h-6zM2 9h6v6H2zm7 0h6v6H9zm7 0h6v6h-6zM2 16h6v6H2zm7 0h6v6H9zm7 0h6v6h-6z'/%3E%3C/svg%3E"); }
+.glyph.is-passage { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 22V11a10 10 0 0 1 20 0v11h-6V11a4 4 0 0 0-8 0v11z'/%3E%3C/svg%3E"); }
+.glyph.is-lean { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 2h6v20H2zm8 8l12 5v7H10z'/%3E%3C/svg%3E"); }
+.glyph.is-alone { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l9 5-9 5-9-5zM2 9l9 5v9l-9-5zm20 0v9l-9 5v-9z'/%3E%3C/svg%3E"); }
+.glyph.is-side { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 8l11-6 11 6v2H1zm2 4h3v10H3zm7.5 0h3v10h-3zM18 12h3v10h-3z'/%3E%3C/svg%3E"); }
+.glyph.is-thing { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l7 9h-3l5 7h-7v6h-4v-6H3l5-7H5z'/%3E%3C/svg%3E"); }
+.glyph.is-court { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M2 2h20v20H2zm3 3v14h14V5zm4 4h6v6H9z'/%3E%3C/svg%3E"); }
+.glyph.is-plaza { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 4l11 8-11 8-11-8zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'/%3E%3C/svg%3E"); }
+.glyph.is-way { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h3L7 22H2zm7 0h3l5 20h-5zm-3 2h2v4h-2zm0 7h2v4h-2zm0 7h2v4h-2z'/%3E%3C/svg%3E"); }
+.glyph.is-hall { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1 11l6-7h11l5 7h-2v9H3v-9zm8 2v7h3v-7zm6 0v3h3v-3z'/%3E%3C/svg%3E"); }
+.glyph.is-ground { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l5 3.5-5 3.5-5-3.5zM6 8.5l5 3.5-5 3.5L1 12zm12 0l5 3.5-5 3.5-5-3.5zM12 15l5 3.5-5 3.5-5-3.5z'/%3E%3C/svg%3E"); }
+.glyph.is-single { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6l10 6-10 6-10-6z'/%3E%3C/svg%3E"); }
 
 .art { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--well) center / contain no-repeat; }
 .art.wait { opacity: .6; }
@@ -70,7 +92,9 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .ages.big button { min-height: 48px; padding: 0; font-size: 20px; font-weight: 700; }
 .ages.big button.on { background: var(--gold); color: #1d1d1f; box-shadow: none; }
 .grounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.grounds button { min-height: 44px; padding: 0 8px; }
+.grounds button { flex-direction: column; gap: 4px; padding: 8px; }
+.tileicon { display: block; width: 44px; height: 31px; }
+.tileicon svg { display: block; width: 100%; height: 100%; }
 .grounds button.on { background: #000; }
 .go { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .go .big { min-height: 56px; font-size: 18px; }
@@ -86,10 +110,12 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 
 /* ---------- the menus of the quarter ---------- */
 .world { position: absolute; inset: 0; pointer-events: none; }
-/* the title: the name, then the count (and the age, when the quarter has one only) */
-.pill { position: absolute; top: var(--top); left: var(--at); right: var(--right); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: var(--panel); text-align: center; }
-.pill .words { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: normal; }
-.pill .glyph { color: var(--gold); }
+/* at the top, beside the panel and left of the round buttons: the title, « Compléter », « Refaire autrement »; wide, they share a line */
+.top { position: absolute; top: var(--top); left: var(--beside); right: calc(var(--right) + 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+#ui.closed .top { left: calc(var(--right) + 56px); }
+/* the title: the name, then the age and the count */
+.pill { flex-direction: column; gap: 0; max-width: 100%; padding: 4px 16px; border-radius: 20px; background: var(--panel); text-align: center; }
+.pill span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 /* the sheet of the quarter: over the whole window and everything in it; the map is guessed behind, what it says stands on solid blocks */
 .sheet { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: var(--top) var(--right) var(--bottom) var(--left); background: rgba(16, 16, 18, .75); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: auto; }
 .sheet > * { width: 100%; max-width: 720px; }
@@ -128,37 +154,54 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .pill .name { color: var(--gold); font-size: 15px; line-height: 1.2; }
 .pill .sub { color: var(--dim); font-size: 13px; line-height: 1.2; }
 .pill b { color: var(--dim); }
-/* « Compléter » (one button for each level) and « Stop », under the title and centred on it: only the buttons take touches */
-.under { position: absolute; top: calc(var(--top) + 54px); left: var(--at); right: var(--right); display: flex; justify-content: center; gap: 4px; pointer-events: none; }
-.under [data-level] { flex: 1 1 0; max-width: 96px; min-width: 0; min-height: 48px; flex-direction: column; gap: 0; padding: 2px; font-size: 14px; line-height: 1.2; }
-.under small { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* « Compléter » (one button for each level) or « Stop » */
+.fills { display: flex; justify-content: center; gap: 4px; }
+.fills button { width: 72px; min-width: 0; min-height: 48px; flex-direction: column; gap: 0; padding: 2px; background: var(--panel); font-size: 14px; line-height: 1.2; }
+.fills button.stop { width: 224px; flex-direction: row; gap: 8px; background: var(--gold); }
+.fills small { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.again { background: var(--panel); }
 
-/* the drawer: the whole height, at the left, always there */
-.side { position: absolute; top: 0; left: 0; bottom: 0; width: var(--drawer); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 8px var(--left); background: var(--solid); box-shadow: 2px 0 10px rgba(0, 0, 0, .45); }
-/* the head of the drawer: the way back to the menu, the switch between building and demolition (each as large as a card of the list), and its hint */
-.head { flex: none; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
-.head button { flex: none; width: 100%; height: 108px; flex-direction: column; gap: 6px; padding: 6px; font-size: 16px; font-weight: 700; }
-.head button .glyph { width: 52px; height: 52px; }
-.wreck { position: relative; background: var(--green); }
-.wreck .switch { position: absolute; top: 6px; right: 6px; width: 28px; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .35); transition: background .22s; }
-.wreck .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .22s; }
-.wreck.on { background: var(--danger); box-shadow: inset 0 0 0 2px var(--red); }
-.wreck.on .switch { background: var(--red); }
-.wreck.on .switch::after { transform: translateX(8px); }
-.head .hint { font-size: 12px; line-height: 1.25; }
+/* at the right: what the quarter gives, under it the button of the panel */
+.help.sq { position: absolute; top: var(--top); right: var(--right); border-radius: 50%; background: var(--panel); color: var(--gold); }
+.menu { position: absolute; top: calc(var(--top) + 50px); right: var(--right); width: 48px; height: 52px; flex-direction: column; gap: 2px; padding: 0; background: var(--panel); font-size: 11px; line-height: 1.2; }
+.menu[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--gold); }
+
+/* the panel of the pieces: the whole height, at the left */
+.side { position: absolute; top: 0; left: 0; bottom: 0; width: calc(var(--drawer) + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 0 var(--left); background: var(--solid); box-shadow: 0 0 10px rgba(0, 0, 0, .45); }
+#ui.closed .side { display: none; }
+/* its head, which stays: building or taking down, the sort shown, and the hint */
+.head { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.flips { display: flex; flex-direction: column; gap: 6px; }
+.flips button { justify-content: flex-start; gap: 8px; min-width: 0; padding: 4px 12px; font-weight: 700; }
+.flips span { flex: 1; text-align: left; white-space: nowrap; }
+.flips .glyph { width: 18px; height: 18px; }
+.flips .swap { width: 14px; height: 14px; opacity: .7; }
+[data-act="mode"] { background: var(--green); }
+.wrecking [data-act="mode"] { background: var(--danger); }
+[data-act="sort"] { background: var(--gold); color: #1d1d1f; }
+.head .hint { font-size: 12px; line-height: 1.25; text-align: center; }
 /* the list of the pieces: it scrolls, with a thin bar and a fade at its end */
 .list { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 4px calc(var(--bottom) + 24px) 0; scrollbar-width: thin; scrollbar-color: #7a7a7e transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .list::-webkit-scrollbar { width: 4px; }
 .list::-webkit-scrollbar-thumb { background: #7a7a7e; border-radius: 2px; }
 
-/* the two parts of the list: their title stays in sight */
-.list h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 2px 4px; background: var(--solid); color: var(--gold); font-size: 13px; line-height: 1.2; }
+.none { grid-column: 1 / -1; padding: 16px 4px; text-align: center; }
 
 /* a card of a piece: its picture, its name, its count */
 /* a card keeps its size (no shrink): the list scrolls; its content starts at the top, an opaque card */
 .piece { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; width: 100%; min-width: 0; min-height: 0; padding: 6px; background: var(--raised); text-align: center; }
-.piece .art { flex: none; height: 76px; aspect-ratio: auto; }
-.piece b { display: block; font-size: 13px; line-height: 1.2; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.piece .pic { position: relative; flex: none; display: block; }
+.piece .art { height: 76px; aspect-ratio: auto; }
+/* what the piece is, in the corner of its picture */
+.piece .marks { position: absolute; left: 2px; bottom: 2px; display: flex; gap: 3px; padding: 2px 3px; border-radius: 6px; background: rgba(0, 0, 0, .75); color: var(--ink); }
+.piece .marks .glyph { width: 16px; height: 16px; }
+/* what it gives: an icon, its number, its word */
+.piece .gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; }
+.piece .gain { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; font-size: 12px; line-height: 1.25; color: var(--dim); }
+.piece .gain span { white-space: normal; }
+.piece .gain .glyph { flex: none; width: 16px; height: 16px; color: var(--gold); }
+.piece .gain b { display: inline; font-size: 13px; color: var(--ink); }
+.piece .info > b { display: block; font-size: 13px; line-height: 1.2; overflow-wrap: normal; word-break: normal; hyphens: none; }
 /* what the card holds below its name: the recipe, then the texts (never cut) */
 .piece .info { display: flex; flex-direction: column; gap: 4px; min-width: 0; white-space: normal; }
 .piece .recipe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 4px; font-size: 12px; line-height: 1.2; }
@@ -166,50 +209,35 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .piece .recipe img { width: 20px; height: 20px; object-fit: contain; }
 .piece .recipe .n { font-weight: 700; color: var(--gold); }
 .piece .recipe .plus, .piece .recipe .arrow { color: var(--dim); }
-.piece .says { font-size: 12px; line-height: 1.25; color: var(--dim); overflow-wrap: anywhere; }
 .piece .why { display: none; font-size: 12px; line-height: 1.25; color: var(--red); overflow-wrap: anywhere; }
 .piece .lock { display: none; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; }
 .piece .count { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: 7px; background: rgba(0, 0, 0, .75); color: var(--gold); font-size: 11px; font-style: normal; line-height: 1.5; }
 .piece .count:empty { display: none; }
 /* a disabled card (a locked one in building mode, or a demolition card not red): its picture and its name dim, the card stays opaque. */
 .piece:disabled { opacity: 1; }
-.piece:disabled .art, .piece:disabled b { opacity: .45; }
+.piece:disabled .art, .piece:disabled .info > b, .piece:disabled .gain { opacity: .45; }
 /* a locked piece looks the same in both modes: padlock, reason. In demolition mode a built piece is red (it can come down) or asking, an unbuilt one is grey. After the dimming above. */
 .piece.red { background: var(--danger); color: #fff; }
-.piece.red .says, .piece.asking .says { color: #fff; }
+.piece.red .gain, .piece.asking .gain, .piece.red .gain .glyph, .piece.asking .gain .glyph { color: #fff; }
 .piece.held { background: #5a332c; }
 .piece.held .lock { display: block; }
 .piece.held .why { display: block; }
-.piece.held .art, .piece.held b { opacity: 1; }
+.piece.held .art, .piece.held .info > b, .piece.held .gain { opacity: 1; }
 .piece.asking { background: var(--danger); color: #fff; }
-.piece.asking .art, .piece.asking b, .piece.asking .says { opacity: .6; }
+.piece.asking .art, .piece.asking .info > b, .piece.asking .gain { opacity: .6; }
 .piece.off { background: #3d3d40; }
+.side.wrecking .piece.off { opacity: .7; }
 .piece.off .art { filter: grayscale(1); }
-.piece.off b, .piece.off .says { opacity: .45; }
+.piece.off .info > b, .piece.off .gain { opacity: .45; }
 
-/* the foot of the map: the full screen, in the middle of the map */
-.dock { position: absolute; left: var(--drawer); right: 0; bottom: 0; height: calc(var(--bottom) + 60px); }
-.dock [data-act="hide"] { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); background: var(--panel); }
 .sq { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; background: var(--raised); }
-.sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px;}
-.sq.big .glyph { width: 26px; height: 26px; }
 .sq.on { box-shadow: inset 0 0 0 2px var(--gold); }
-/* the zooms of a phone, at the right above the bottom bar, in full screen too */
-.zooms { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 68px); display: flex; flex-direction: column-reverse; gap: 6px; }
-.zooms .sq { background: var(--panel); font-size: 17px; font-weight: 700; }
+/* at the foot, at the right: the zooms of a phone, and under them the way home */
+.nav { position: absolute; right: var(--right); bottom: var(--bottom); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.zooms { display: flex; flex-direction: column-reverse; gap: 6px; }
+.zooms:empty { display: none; }
+.nav .sq { background: var(--panel); font-size: 17px; font-weight: 700; }
 .zooms .sq.on { background: var(--gold); color: #1d1d1f; }
-
-/* the small button of the full screen: the menus back, and the stop */
-.mini { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); display: none; gap: 8px; white-space: nowrap; }
-.mini button { background: var(--panel); }
-/* full screen: the same quarter placed another way, at the top */
-.again { position: absolute; top: var(--top); left: 50%; transform: translateX(-50%); display: none; background: var(--panel); }
-#ui.quiet .again { display: flex; }
-/* full screen: what the quarter gives */
-.help.sq { position: absolute; top: calc(var(--top) - 4px); right: var(--right); display: none; border-radius: 50%; background: var(--panel); color: var(--gold); }
-#ui.quiet .help.sq { display: flex; }
-.mini button.stop { background: var(--gold); color: #1d1d1f; }
-#ui.quiet .mini { display: flex; }
 
 /* the card of a piece to take down: placed over the piece by main */
 .cut { position: absolute; left: 0; top: 0; width: min(200px, calc(100% - 16px)); padding: 10px 12px; border-radius: 14px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); touch-action: manipulation; }
@@ -219,34 +247,44 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .cut p.note { color: var(--dim); font-size: 12px; }
 .cut .danger { width: 100%; min-height: 44px; height: 44px; margin-top: 8px; }
 
-.toast { position: absolute; top: calc(var(--top) + 106px); left: var(--at); right: var(--right); padding: 8px 12px; border-radius: 12px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+/* under the menus of the top: its place is set when it speaks */
+.toast { position: absolute; left: var(--beside); right: calc(var(--right) + 56px); padding: 8px 12px; border-radius: 12px; background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--gold); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#ui.closed .toast { left: var(--left); }
 .toast.on { opacity: 1; }
 .toast.bad { box-shadow: inset 0 0 0 2px var(--red); }
 #ui.home-on .toast { top: calc(var(--top) + 8px); left: var(--left); }
-
-/* full screen: the map alone, with its small buttons */
-#ui.quiet .pill, #ui.quiet .under, #ui.quiet .side, #ui.quiet .dock, #ui.quiet .cut, #ui.quiet .toast { display: none; }
 
 .loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #3a3a3a; color: var(--gold); font-size: 18px; text-align: center; transition: opacity .3s; }
 .loading.gone { opacity: 0; pointer-events: none; }
 .preload { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 90px); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: #3a3a3a; color: var(--gold); font-size: 14px; white-space: nowrap; pointer-events: none; z-index: 5; }
 .preload[hidden] { display: none; }
 
-/* a phone on its side: smaller cards, and the home panel and the drawer scroll */
+/* a phone on its side: smaller cards, a wider panel, and the home panel scrolls */
 @media (max-height: 480px) {
   .home { padding-top: calc(var(--top) + 4px); }
-  :root { --drawer: 220px; }
+  :root { --drawer: clamp(240px, 34vw, 264px); }
   .col { gap: 6px; }
   /* the hint is left out, for the list to keep its height */
   .hint { display: none; }
-  .head button { height: 64px; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px; }
-  .head button .glyph { width: 40px; height: 40px; }
-  .wreck .switch { top: 4px; right: 4px; }
+  .top { left: var(--beside); }
+  .fills button { width: 56px; }
+  .fills button.stop { width: 176px; }
+  .pill { padding: 4px 10px; }
   /* a card is a row: its picture at the left, its name and what it gives at the right */
   .piece { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 4px; text-align: left; }
-  .piece .art { flex: none; width: 56px; height: 56px; }
+  .piece .art { width: 64px; height: 64px; }
   .piece .info { flex: 1; }
-  .piece .recipe { justify-content: flex-start; }
+  .piece .recipe, .piece .gains { justify-content: flex-start; }
+}
+/* a phone held upright: the panel is at the bottom, the map above it */
+@media (orientation: portrait) and (max-width: 600px) {
+  .top, #ui.closed .top { left: var(--left); }
+  .side { top: auto; right: 0; width: auto; height: var(--sheet-h); padding: 8px var(--right) 0 var(--left); border-radius: 16px 16px 0 0; }
+  .list { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .hint { display: none; }
+  .toast, #ui.closed .toast { left: var(--left); }
+  #ui:not(.closed) .nav { bottom: calc(var(--sheet-h) + 8px); }
+  body:has(#ui:not(.closed, .home-on)) .preload { bottom: calc(var(--sheet-h) + 8px); }
 }
 /* no motion for those who ask for less */
 @media (prefers-reduced-motion: reduce) {

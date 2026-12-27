@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventaire des quartiers</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Inventaire des quartiers</h1>
+        <p>Calculé à chaque ouverture depuis le code et la config du jeu.</p>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params">
+        <label class="field inline">Quartier <select id="type"></select></label>
+        <label class="field inline">Âge <select id="age"></select></label>
+        <label class="field inline">Sorte <select id="sort"></select></label>
+        <input type="search" id="search" placeholder="Chercher un nom">
+        <label class="check"><input type="checkbox" id="roles">Colorer les rôles</label>
+      </div>
+      <div class="status" id="status" role="status">Chargement…</div>
+    </div>
+  </header>
+  <main>
+    <section id="numbers"></section>
+    <section id="cut"></section>
+    <section id="blocks"></section>
+  </main>
+</body>
+</html>

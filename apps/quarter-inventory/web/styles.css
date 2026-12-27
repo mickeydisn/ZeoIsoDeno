@@ -1,0 +1,39 @@
+body { overflow: auto; height: auto; }
+.top { position: static; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+h2 { margin: 0 0 10px; font-size: 16px; }
+h3 { margin: 16px 0 8px; font-size: 14px; }
+.note { color: var(--muted); font-size: 12px; }
+
+.numbers { display: flex; flex-wrap: wrap; gap: 8px; }
+.number { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; }
+.number b { display: block; font-size: 20px; }
+.number span { color: var(--muted); font-size: 12px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 32px; }
+.chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; max-width: 100%; min-width: 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { font-size: 12px; text-align: center; margin-top: 4px; }
+figcaption span { display: block; color: var(--muted); }
+.tile { width: 128px; }
+.tile img { width: 96px; min-height: 112px; object-fit: contain; }
+.wait { display: block; margin: 0 auto; background: var(--surface-2); border-radius: var(--radius-sm); }
+.tile .wait { width: 96px; height: 112px; }
+.shape .wait { width: 260px; max-width: 100%; height: 200px; }
+.card .wait, .card img { width: 160px; height: 160px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.card { display: flex; flex-direction: column; gap: 6px; }
+.card h3 { margin: 0; overflow-wrap: anywhere; }
+.card code { color: var(--muted); font-size: 12px; }
+.card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 0; font-size: 12px; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; overflow-wrap: anywhere; }
+.card .old { color: var(--info); }
+.card button { margin-top: auto; }
