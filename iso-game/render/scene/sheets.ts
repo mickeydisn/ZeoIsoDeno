@@ -88,6 +88,8 @@ const MAX_CELLS_MB = PHONE ? 100 : 300;
 const AT_ONCE = PHONE ? 1 : 3, AT_ONCE_MB = 170;
 /** Milliseconds of cutting in a row, between two pictures. */
 const SLICE = 4;
+/** Cells cut ahead at most from reduced sheets: a late quarter may draw 20 000, few of which it will; more are only opened. */
+const AHEAD = 2000;
 /** Px of a cell of people or beasts, at most: the vehicles are larger. */
 const PERSON = 32_000;
 
@@ -207,10 +209,11 @@ export class SceneSheets {
 
   /**
    * Fetches the files of these whole names, then cuts them all, one sheet after the other: opened in their turn, cut
-   * between pictures, and no further than the cells may weigh. `tell`: how far; a sheet that fails counts as done.
+   * between pictures, and no further than the cells may weigh. Too many of reduced sheets (AHEAD): these are only opened,
+   * a cell of theirs is cut in no time. `tell`: how far; a sheet that fails counts as done.
    */
   async bringAll(names: readonly string[], tell: (done: number, total: number) => void): Promise<void> {
-    const era = this.era, mine = new Map<Sheet, string[]>();
+    const era = this.era, mine = new Map<Sheet, string[]>(), cuts = !this.lean || names.length <= AHEAD;
     for (const name of names) {
       const sheet = this.read(name).l?.sheet;
       if (!sheet) continue;
@@ -230,7 +233,7 @@ export class SceneSheets {
     for (const [sheet, list] of mine) {
       if (era !== this.era) return;
       if (this.cellBytes < MAX_CELLS_MB * 1e6) {
-        for (const name of list) if (!this.cells.has(name)) sheet.ahead.add(name);
+        if (cuts || !sheet.reduced) for (const name of list) if (!this.cells.has(name)) sheet.ahead.add(name);
         sheet.state === "ready" ? void this.settle(sheet) : this.load(sheet);
         while (sheet.state === "waiting" || sheet.state === "loading" || sheet.busy) await new Promise((r) => setTimeout(r, SLICE));
         // released meanwhile: not left open

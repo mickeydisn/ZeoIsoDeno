@@ -3,7 +3,7 @@
  * plants), with no water nor mountain, and a relief of their own; or nothing but one grey, to look at the quarters alone. The page and the drawing make the same land from it. Pure.
  */
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
-import { VOID_BIOME } from "@iso-game/render/scene/landKinds.ts";
+import { VOID_BIOME } from "@iso-engine/asset/isoLife/ground.ts";
 
 export type Ground = "flat" | "slope" | "void";
 export const GROUNDS: { id: Ground; name: string }[] = [{ id: "flat", name: "Plat" }, { id: "slope", name: "Pente" }, { id: "void", name: "Transparent" }];

@@ -172,6 +172,11 @@ Deno.test("definition: a cell taken from a reduced sheet is the one made from th
             let outline: unknown;
             const sheets = new SceneSheets("", { loaded: () => {}, missing: () => {}, outline: (_l, _d, o) => outline = o }, 1 / n);
             sheets.learn([{ ...group, images: group.images.map((i) => ({ ...i, reduced })) }]);
+            if (reduced && there) {
+              // too many to cut ahead: the sheet is only opened, and the cell is there at once when it is drawn
+              await sheets.bringAll([`${label}_NE`, ...Array.from({ length: 2000 }, (_, i) => `none${i}_NE`)], () => {});
+              assertEquals([sheets.cellBytes, sheets.count, !!sheets.cell(label, "NE")], [0, 1, true]);
+            }
             sheets.cell(label, "NE");
             for (let i = 0; i < 500 && !sheets.cell(label, "NE"); i++) await new Promise((r) => setTimeout(r, 10));
             const { image, sx, sy, box, shape, scale } = sheets.cell(label, "NE")!;

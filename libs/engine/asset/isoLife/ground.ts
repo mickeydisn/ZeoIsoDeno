@@ -13,6 +13,8 @@ import { subRng } from "../voxelEnv/params.ts";
 
 export const GROUND_CELL = { w: 144, h: 80 };
 export const GROUND_GROUP = "life_ground";
+/** The biome of this name is drawn as no land: one grey, nothing on it (the demonstrator of the quarters). */
+export const VOID_BIOME = "Vide";
 export const LANDS = ["stone", "dirt", "sand", "grass", "snow"] as const;
 export type Land = typeof LANDS[number];
 export const GROUND_DIRS = ["NE", "NW", "SW", "SE", "N", "W", "S", "E"] as const;

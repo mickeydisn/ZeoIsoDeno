@@ -1,11 +1,11 @@
 /** Which of the drawn lands a biome of the map is (names of iso-config/generator-map, `biomes.json`). */
-import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { LANDS, VOID_BIOME } from "@iso-engine/asset/isoLife/ground.ts";
 import { treePicture } from "@iso-engine/asset/isoLife/trees.ts";
 
 /** The kind after the five of LANDS. */
 export const WATER = LANDS.length;
-/** One grey and nothing on it, as if there were no land: the biome of this name (the demonstrator of the quarters). */
-export const VOID = WATER + 1, VOID_BIOME = "Vide";
+/** No land: one grey and nothing on it. */
+export const VOID = WATER + 1;
 
 const [STONE, DIRT, SAND, GRASS, SNOW] = LANDS.map((_, i) => i);
 const KINDS: Record<string, number> = {
