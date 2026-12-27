@@ -63,7 +63,6 @@ async function start(): Promise<void> {
 
   const ui = new Ui(byId("ui"), scene, {
     create: (pick) => create(pick),
-    flag: (on) => (on && demo.open !== null ? scene.flag.take(demo.open) : scene.flag.drop()),
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
   }, first);
@@ -106,7 +105,6 @@ async function start(): Promise<void> {
   function create(pick: Choice): void {
     writeLocal(KEY, { ground: pick.ground, family: pick.family, age: pick.age });
     if (pick.ground !== ground) ground = pick.ground, scene.newGround(groundConf(base, ground));
-    scene.flag.drop();
     enter();
     const def = demo.quarterOf(pick.family, pick.age);
     opening = true;
@@ -120,15 +118,7 @@ async function start(): Promise<void> {
   ui.home(!demo.town);
   scene.frameOn(demo.quarters(), () => ui.free());
 
-  const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => {
-    // a flag waits for its place: the tap puts it
-    if (scene.flag.waiting !== null) {
-      const tile = scene.tileAt(x, y);
-      if (tile) scene.flag.put(tile), ui.flagged(false);
-      return;
-    }
-    ui.tap(scene.pieceAt(x, y));
-  });
+  const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => ui.tap(scene.pieceAt(x, y)));
   canvas.addEventListener("pointerdown", (e) => (canvas.setPointerCapture(e.pointerId), scene.touched(), touch.down(e.pointerId, e.clientX, e.clientY, e.timeStamp)));
   canvas.addEventListener("pointermove", (e) => (touch.move(e.pointerId, e.clientX, e.clientY)));
   canvas.addEventListener("pointerup", (e) => touch.up(e.pointerId, e.timeStamp));

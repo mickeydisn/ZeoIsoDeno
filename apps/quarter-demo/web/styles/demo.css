@@ -6,9 +6,7 @@
   --bottom: max(8px, env(safe-area-inset-bottom));
   --left: max(8px, env(safe-area-inset-left));
   --right: max(8px, env(safe-area-inset-right));
-  /* the drawer, and the bottom bar with its safe area (caption 14 + gap 4 + buttons 44 + padding 8) */
   --drawer: clamp(152px, 40vw, 220px);
-  --bar-h: calc(var(--bottom) + 70px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -18,8 +16,8 @@ html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-
 #ui { position: fixed; inset: 0; pointer-events: none; --at: calc(var(--drawer) + 8px); --tab-x: var(--drawer); }
 /* the drawer shut: the menus start at the left edge, and the tab stays there */
 #ui.shut { --at: var(--left); --tab-x: var(--left); }
-/* the dock is as wide as the screen and lies over the foot of the drawer: only its parts take touches */
-#ui button, #ui .side, #ui .extra, #ui .strip, #ui .bar, .cut, .home { pointer-events: auto; }
+/* the menus only take touches on their parts */
+#ui button, #ui .side, .cut, .home { pointer-events: auto; }
 h1, h2, p, ul { margin: 0; padding: 0; }
 h1 { color: var(--gold); font-size: 24px; line-height: 1.2; text-align: center; }
 h2 { color: var(--gold); font-size: 15px; line-height: 1.2; }
@@ -36,7 +34,6 @@ button.on { box-shadow: inset 0 0 0 2px var(--gold); }
 button.stop { background: var(--gold); color: #1d1d1f; }
 .glyph { flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
 .glyph.undo { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 14L4 9l5-5v3.5h5.5a5.5 5.5 0 0 1 0 11H11v-2h3.5a3.5 3.5 0 0 0 0-7H9z'/%3E%3C/svg%3E"); }
-.glyph.flag { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h2v20H5zM8 3h12l-3.5 5 3.5 5H8z'/%3E%3C/svg%3E"); }
 .glyph.dice { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
 .glyph.bin { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 2h6l1 2h5v3H3V4h5zM5 9h14l-1 13H6zm4 3v7h2v-7zm4 0v7h2v-7z'/%3E%3C/svg%3E"); }
 .glyph.back { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z'/%3E%3C/svg%3E"); }
@@ -75,26 +72,29 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .pill .sub { color: var(--dim); font-size: 13px; line-height: 1.2; }
 .pill b { color: var(--dim); }
 
-/* the drawer: from the top of the screen to the top of the bottom bar, slid out at the left */
-.side { position: absolute; top: 0; left: 0; bottom: var(--bar-h); width: var(--drawer); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 8px var(--left); background: var(--solid); box-shadow: 2px 0 10px rgba(0, 0, 0, .45); transition: transform .22s, visibility 0s; }
+/* the drawer: the whole height, slid out at the left */
+.side { position: absolute; top: 0; left: 0; bottom: 0; width: var(--drawer); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 8px var(--left); background: var(--solid); box-shadow: 2px 0 10px rgba(0, 0, 0, .45); transition: transform .22s, visibility 0s; }
 #ui.shut .side { transform: translateX(-100%); visibility: hidden; transition: transform .22s, visibility 0s .22s; }
 /* the tab: stays at the drawer's right edge, or at the screen's left edge when it is shut */
 .tab { position: absolute; top: calc(var(--top) + 56px); left: var(--tab-x); width: 44px; min-width: 44px; min-height: 72px; flex-direction: column; gap: 8px; padding: 8px 0; border-radius: 0 12px 12px 0; background: var(--solid); transition: left .22s; }
 .tab span { writing-mode: vertical-rl; font-size: 14px; letter-spacing: 1px; }
 .tab .glyph { width: 16px; height: 16px; transition: transform .22s; }
 #ui.shut .tab .glyph { transform: rotate(180deg); }
-.head { flex: none; display: flex; align-items: center; gap: 6px; }
-.head [data-act="undo"] { flex: 1; min-width: 0; gap: 4px; padding: 0 6px; font-size: 14px; }
+.head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.head [data-act="undo"] { flex: 1 0 100%; min-width: 0; gap: 4px; padding: 0 6px; font-size: 14px; }
 .head [data-act="undo"] .glyph { width: 18px; height: 18px; }
 /* the stepper of the ages, when the quarter has several: an arrow, the age, an arrow (one row, 152 px drawer) */
-.steps { flex: none; display: flex; align-items: center; gap: 4px; }
+.steps { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
 .steps .sq { flex: none; }
 .steps .sq.flip .glyph { transform: rotate(180deg); }
 .steps .lbl { flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 700; white-space: nowrap; }
 /* the list of the pieces: it scrolls, with a thin bar and a fade at its end */
-.list { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 2px 4px 24px 0; scrollbar-width: thin; scrollbar-color: #7a7a7e transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+.list { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 4px calc(var(--bottom) + 24px) 0; scrollbar-width: thin; scrollbar-color: #7a7a7e transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .list::-webkit-scrollbar { width: 4px; }
 .list::-webkit-scrollbar-thumb { background: #7a7a7e; border-radius: 2px; }
+
+/* the two parts of the list: their title stays in sight */
+.list h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 2px 4px; background: var(--solid); color: var(--gold); font-size: 13px; line-height: 1.2; }
 
 /* a card of a piece: its picture, its name, its count */
 /* a card keeps its size (no shrink): the list scrolls; its content starts at the top, an opaque card */
@@ -111,32 +111,27 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .piece:disabled { opacity: 1; }
 .piece:disabled .art, .piece:disabled b { opacity: .45; }
 
-/* the title's line: the flag, the trades row and the bottom bar stack at the bottom, the bar's pieces are right of the drawer */
-.dock { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; }
-.bar { display: flex; flex-direction: column; gap: 6px; margin: 0 var(--right) 0 var(--at); padding: 8px; border-radius: 12px; background: var(--solid); transition: margin-left .22s; }
-.bar .row { display: flex; gap: 6px; }
-.bar .row button { flex: 1; }
-/* the trades and bonuses: a row sideways, starting right of the drawer */
-.extra { flex: none; display: flex; gap: 6px; margin: 0 var(--right) 0 var(--at); padding: 2px 2px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; transition: margin-left .22s; }
-.extra::-webkit-scrollbar { display: none; }
-.extra .piece { flex: none; width: min-content; min-width: 92px; }
-.extra .piece .art { height: 60px; }
-.extra .piece b { font-size: 12px; }
-/* the bottom bar: full width, the safe area below */
-.strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: 8px var(--right) var(--bottom) var(--left); background: var(--solid); }
-.pick { justify-self: start; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* the foot of the map: the full screen in the middle of the window, the way back at the right */
+.dock { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bottom) + 60px); }
+.dock [data-act="hide"] { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); background: var(--panel); }
+.dock [data-act="home"] { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 4px); background: var(--panel); }
+/* « au hasard », at the top of the drawer */
+.pick { flex: none; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cap { display: flex; align-items: center; gap: 4px; height: 14px; color: var(--dim); font-size: 11px; line-height: 14px; }
 .cap .glyph { width: 14px; height: 14px; }
 .pick .row { display: flex; gap: 6px; }
-.strip [data-act="home"] { justify-self: end; }
+.pick .row button { flex: 1 1 auto; padding: 0 6px; }
 .sq { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; background: var(--raised); }
-.sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px; justify-self: center; }
+.sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px;}
 .sq.big .glyph { width: 26px; height: 26px; }
 .sq.on { box-shadow: inset 0 0 0 2px var(--gold); }
 
 /* the small button of the full screen: the menus back, and the stop */
 .mini { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); display: none; gap: 8px; white-space: nowrap; }
 .mini button { background: var(--panel); }
+/* full screen: the same quarter placed another way, at the top */
+.again { position: absolute; top: var(--top); left: 50%; transform: translateX(-50%); display: none; background: var(--panel); }
+#ui.quiet .again { display: flex; }
 .mini button.stop { background: var(--gold); color: #1d1d1f; }
 #ui.quiet .mini { display: flex; }
 
@@ -159,19 +154,16 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #3a3a3a; color: var(--gold); font-size: 18px; text-align: center; transition: opacity .3s; }
 .loading.gone { opacity: 0; pointer-events: none; }
 
-/* a wide window: the drawer is 280 px and its list has two columns, where the names still fit */
-@media (min-width: 700px) {
-  :root { --drawer: 280px; }
-  .list { grid-template-columns: 1fr 1fr; }
-}
 /* a phone on its side: smaller cards, and the home panel and the drawer scroll */
 @media (max-height: 480px) {
   .home { padding-top: calc(var(--top) + 4px); }
   .col { gap: 6px; }
   .piece { min-height: 44px; padding: 4px; }
   .piece .art { height: 44px; }
-  .extra .piece { min-width: 80px; min-height: 44px; }
-  .extra .piece .art { height: 44px; }
+  /* undo and the ages share a line, for the list to keep its height */
+  .cap, .head [data-act="undo"] span { display: none; }
+  .head { flex-wrap: nowrap; }
+  .head [data-act="undo"] { flex: 0 0 44px; padding: 0; }
 }
 /* no motion for those who ask for less */
 @media (prefers-reduced-motion: reduce) {

@@ -54,6 +54,10 @@ export const AGES = [1, 2, 3, 4, 5, 6];
 /** The kinds that are the ground of a quarter (its court, its decorations): they are of the age of the quarter. */
 const GROUND_OF = ["FP", "worker"];
 
+/** What a piece may work as and still be a decoration, and the pieces that give nothing and are buildings all the same. */
+const DECOR_WORK = ["jardin", "banc", "street_lamp", "village_well", "pole"];
+const TALL = ["cool6", "signal6", "canteen4", "canteen5", "scope", "theatre", "glass", "sky6", "basin5"];
+
 /** The age of each piece, by build: the last figure of its name, or else the first quarter of the family that has it. */
 export function kindAges(rules: Rules): Map<string, Map<string, number>> {
   const all = new Map<string, Map<string, number>>();
@@ -133,8 +137,10 @@ export class Demo {
   private dice: () => number;
   /** Bumped by each new world: a spot found for an older one is dropped. */
   private aims = 0;
-  /** Pieces « au hasard » still to order, by quarter, the tries left, and the only age they come from. */
-  private luck = new Map<number, { left: number; tries: number; age?: number }>();
+  /** Pieces « au hasard » still to order, by quarter, the tries left, the only age they come from, and the pieces wanted first (see again). */
+  private luck = new Map<number, { left: number; tries: number; age?: number; same?: string[] }>();
+  /** The world to give back when its quarter finds no place again (see again). */
+  private kept: { state: GameState; open: number | null } | null = null;
   /** The quarters whose next piece « au hasard » waits a moment. */
   private resting = new Set<number>();
   private ages: Map<string, Map<string, number>>;
@@ -221,11 +227,11 @@ export class Demo {
   noRoom(id: number, kind: string): boolean {
     return !!this.full.get(id)?.has(kind);
   }
-  /** The main pieces of a family (the work of a craft, the beds of a house, the goods of a store, the knowledge of a research) or the extras. */
-  groupOf(p: Placed, k: GrowKind): "main" | "extra" {
-    const family = /^grow_([a-z]+)\d$/.exec(p.build)?.[1], gives = k.gives;
-    const extra = family === "craft" ? !!gives?.work : family === "home" ? !gives?.beds : family === "store" ? !gives?.capacity : family === "research" ? !(gives?.work || gives?.capacity) : false;
-    return extra ? "extra" : "main";
+  /** A building (it houses, stores, works or stands tall) or a decoration (a garden, lamps, a bench...). */
+  groupOf(k: GrowKind): "building" | "decor" {
+    const { work, beds, capacity, hands } = k.gives ?? {};
+    const useful = !!(beds || capacity || hands || (work && !DECOR_WORK.includes(work.build)));
+    return useful || TALL.includes(k.id) ? "building" : "decor";
   }
 
   // ---------- a new world ----------
@@ -240,11 +246,28 @@ export class Demo {
     this.settle();
   }
 
+  /** The same quarter once more: the same pieces in the same order, in a new world whose seed places them another way. */
+  again(id: number): void {
+    const p = this.quarter(id);
+    if (!p || this.busy(id) || this.lucky(id)) return;
+    const units = unitsOf(p.grow!.done), ages = [...new Set(units.map((k) => this.ageOf(p.build, k)))], { build } = p;
+    const kept = { state: structuredClone(this.state), open: this.open };
+    this.empty();
+    this.kept = kept;
+    const def = this.def(build), begins = !!this.usual.get(build)?.first && units.length > 0;
+    if (begins) def.grows!.first = units[0];
+    this.seek(this.aims, build, ages.length === 1 ? ages[0] : undefined, begins ? units.slice(1) : units, [...SPOTS]);
+    this.settle();
+  }
+
   /** Looks at the spots one after the other: the first that the rules and the generator take is built. */
-  private seek(n: number, build: string, age: number | undefined, fill: boolean, spots: Point[]): void {
+  private seek(n: number, build: string, age: number | undefined, fill: boolean | string[], spots: Point[]): void {
     if (n !== this.aims) return;
     const at = spots.shift();
-    if (!at) return void this.say({ text: NO_ROOM, bad: true });
+    if (!at) {
+      if (this.kept) Object.assign(this.session.state, this.kept.state), this.open = this.kept.open, this.kept = null, this.settle();
+      return void this.say({ text: NO_ROOM, bad: true });
+    }
     const { state, rules } = this, { view } = this.parts;
     const cells = tilesAround({ size: footprintSize, modelOf }, modelOf(this.def(build), state.nextId, state.age)!, { x: at.x + 0.5, y: at.y + 0.5 }), [{ x, y }] = cells;
     const refused = reduce(state, { type: "place", build, x, y, r: 0, cells }, rules, view).events.some((e) => e.type === "refused");
@@ -257,12 +280,14 @@ export class Demo {
   }
 
   /** Places the quarter at the spot the rules and the generator took; it is its sheet that opens. */
-  private build(build: string, cells: Point[], age: number | undefined, fill: boolean): void {
+  private build(build: string, cells: Point[], age: number | undefined, fill: boolean | string[]): void {
     const [{ x, y }] = cells, id = this.state.nextId;
     if (!this.act({ type: "place", build, x, y, r: 0, cells })) return;
     this.act({ type: "work", id, dt: 1 });
-    this.open = id;
-    if (fill) {
+    this.open = id, this.kept = null;
+    if (Array.isArray(fill)) {
+      if (fill.length) this.luck.set(id, { left: fill.length, tries: fill.length * TRIES, age, same: [...fill] });
+    } else if (fill) {
       const g = this.def(build).grows!, left = Math.min(FILL, g.max) - (g.first ? 1 : 0);
       this.luck.set(id, { left, tries: left * TRIES, age });
     }
@@ -471,7 +496,7 @@ export class Demo {
 
   /** Everything goes: no quarter, no luck, no history. */
   private empty(): void {
-    this.luck.clear(), this.full.clear(), this.history = [], this.aims++;
+    this.luck.clear(), this.full.clear(), this.history = [], this.aims++, this.kept = null;
     this.open = null;
     this.session.restart({ seed: 1 + Math.floor(this.dice() * 1e6) });
     this.unlock();
@@ -495,7 +520,7 @@ export class Demo {
     for (const [id, luck] of this.luck) {
       const p = this.quarter(id);
       if (!p?.grow!.grown.length || p.grow!.order || p.grow!.cut || this.resting.has(id)) continue;
-      const kind = luck.left > 0 && luck.tries > 0 ? this.draw(p, luck.age) : undefined;
+      const kind = luck.left > 0 && luck.tries > 0 ? luck.same?.shift() ?? this.draw(p, luck.age) : undefined;
       if (kind) this.act({ type: "growOrder", id, units: [{ kind, n: 1 }] });
       else if (luck.left > 0) this.say({ text: `Plus de place pour d’autres morceaux${luck.age ? ` de l’âge ${luck.age}` : ""}.`, bad: true });
       // the last one asked for stays until it stands: with no room, another is tried
@@ -527,7 +552,7 @@ export class Demo {
     if (e.type === "grown" || e.type === "growCut") this.full.delete(e.id);
     if (e.type === "growCut" && last?.id === e.id && last.after === null) last.after = this.signature(this.quarter(e.id));
     if (e.type === "growCutFailed" && last?.id === e.id && last.after === null) this.history.pop();
-    if (e.type === "grown" && this.parts.pause && this.luck.has(e.id)) {
+    if (e.type === "grown" && this.parts.pause && this.luck.has(e.id) && !this.luck.get(e.id)!.same) {
       const { id } = e;
       this.resting.add(id);
       this.parts.pause(() => (this.resting.delete(id), this.settle()));
@@ -539,7 +564,7 @@ export class Demo {
       this.full.set(e.id, tried);
       // « au hasard » tries another one
       if (luck && --luck.tries > 0) luck.left += kinds.length;
-      else this.say({ text: `Plus de place pour « ${name(e.id, kinds[0]) ?? kinds[0]} ». Essaie un autre morceau, ou plante le drapeau ailleurs.`, bad: true });
+      else this.say({ text: `Plus de place pour « ${name(e.id, kinds[0]) ?? kinds[0]} ». Essaie un autre morceau.`, bad: true });
     }
   }
 }

@@ -172,6 +172,18 @@ Deno.test("demo: a quarter that fills itself waits between two pieces, stops whe
   assertEquals(done(), before + 1);
 });
 
+Deno.test("demo: the same quarter once more has the same pieces, placed another way", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_craft6", { age: 6 }))!;
+  demo.random(id, 5, 6);
+  await rest();
+  const pieces = () => unitsOf(demo.town!.grow!.done).sort(), place = () => JSON.stringify(demo.town!.grow!.grown), was = pieces(), at = place();
+  assertEquals(was.length, 6);
+  demo.again(id);
+  await rest();
+  assertEquals(pieces(), was);
+  assert(place() !== at, "another layout");
+});
+
 Deno.test("demo: a world restarted while its quarter fills itself is empty, and its save too", async () => {
   const store = new Memory(), { demo, rest } = start("flat", store);
   demo.create("grow_craft6", { age: 6, fill: true });

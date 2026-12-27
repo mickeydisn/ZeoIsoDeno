@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (a drawer of its pieces, the title, the bottom bar, the full screen) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
+/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (a drawer of its pieces, the title, the full screen and the way back) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Placed } from "@iso-engine/game/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
@@ -18,8 +18,6 @@ export interface Choice {
 export interface UiActions {
   /** A new quarter replaces the one open. */
   create(pick: Choice): void;
-  /** The flag of the open quarter is taken in hand (true) or put back (false). */
-  flag(on: boolean): void;
   /** The drawer or the full screen changed, or the home panel: the map is framed again. */
   reframe(): void;
 }
@@ -32,7 +30,7 @@ interface Cut {
   plan: CutPlan | null;
 }
 type Press = (e: Event) => void;
-type Glyph = "undo" | "flag" | "dice" | "bin" | "back" | "full" | "less" | "chevron";
+type Glyph = "undo" | "dice" | "bin" | "back" | "full" | "less" | "chevron";
 
 /** Ms a message stays; ms after a finger leaves, for its click to come; pieces of one touch of « +5 ». */
 const MESSAGE = 4200, CLICK = 80, SOME = 5;
@@ -53,15 +51,13 @@ export class Ui {
   private side = h("aside", { class: "side" });
   private head = h("div", { class: "head" });
   private undoBtn = button("undo", "plain", () => this.undo(), "Annuler", "undo");
-  private flagBtn = square("flag", "Drapeau", () => this.flagToggle(), "flag");
   /** The stepper of the ages of the quarter: one row, an arrow each side of the age shown. */
   private steps = h("div", { class: "steps", attrs: { role: "group", "aria-label": "Âge" } });
   private list = h("div", { class: "list" });
   private tab = button("drawer", "tab", () => this.toggleDrawer(), "Bâtir", "chevron");
   private dock = h("div", { class: "dock" });
-  private bar = h("div", { class: "bar" });
-  private row = h("div", { class: "extra" });
-  private strip = h("div", { class: "strip" });
+  /** The titles of the two parts of the list. */
+  private titles = { building: h("h3", {}, "Bâtiments"), decor: h("h3", {}, "Déco") };
   private plus = button("random", "plain", () => this.random(false), `+${SOME}`);
   private fill = button("fill", "plain", () => this.random(true), "Complet");
   private stopBtn = button("stop", "stop", () => this.stop(), "Stop");
@@ -69,6 +65,7 @@ export class Ui {
   private homeBtn = button("home", "plain", () => this.home(true), "Retour", "back");
   private mini = h("div", { class: "mini" });
   private showBtn = button("show", "plain", () => this.setQuiet(false), "Menus", "less");
+  private againBtn = button("again", "plain again", () => this.again(), "Refaire autrement", "dice");
   private stopMini = button("stop", "stop", () => this.stop(), "Stop");
   private cutEl = h("div", { class: "cut", attrs: { role: "alertdialog", "aria-label": "Démolir" } });
   private toast = h("p", { class: "toast", attrs: { role: "status" } });
@@ -82,7 +79,6 @@ export class Ui {
   private open = true;
   /** Full screen: the map alone, with the small button. */
   private quiet = false;
-  private flagging = false;
   /** The quarter whose cards are built, and its cards by kind. */
   private cardsOf = -1;
   private cards = new Map<string, HTMLElement>();
@@ -98,14 +94,13 @@ export class Ui {
   constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf">, private act: UiActions, pick: Choice) {
     this.pick = pick;
     this.pill.append(this.pillName, this.pillSub);
-    this.head.append(this.undoBtn, this.flagBtn);
-    this.side.append(this.head, this.steps, this.list);
-    this.strip.append(
+    this.head.append(this.undoBtn, this.steps);
+    this.side.append(
       h("div", { class: "pick" }, h("span", { class: "cap" }, h("i", { class: "glyph dice" }), "Au hasard"), h("div", { class: "row" }, this.plus, this.fill, this.stopBtn)),
-      this.fullBtn, this.homeBtn);
-    this.dock.append(this.bar, this.row, this.strip);
+      this.head, this.list);
+    this.dock.append(this.fullBtn, this.homeBtn);
     this.mini.append(this.showBtn, this.stopMini);
-    this.world.append(this.pill, this.side, this.tab, this.dock, this.mini, this.cutEl);
+    this.world.append(this.pill, this.side, this.tab, this.dock, this.againBtn, this.mini, this.cutEl);
     this.world.hidden = true;
     host.append(this.homeEl, this.world, this.toast);
     host.classList.add("home-on");
@@ -126,7 +121,6 @@ export class Ui {
     this.demo = demo;
     this.view = null;
     this.cardsOf = -1;
-    this.flagging = false;
     this.quiet = false;
     this.open = true;
     this.sync();
@@ -144,8 +138,6 @@ export class Ui {
     this.closeCut();
     this.quiet = false;
     if (on) {
-      if (this.flagging) this.act.flag(false);
-      this.flagging = false;
       const town = this.demo?.town;
       if (town) this.demo!.stop(town.id);
     }
@@ -158,7 +150,7 @@ export class Ui {
   /** What the menus cover of the map, px each side: read from the final layout, never from a box that slides. */
   free(): Free {
     if (this.homeOn) return { top: 8, bottom: 8, left: 8, right: 8 };
-    if (this.quiet) return { top: 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 };
+    if (this.quiet) return { top: this.againBtn.offsetTop + this.againBtn.offsetHeight + 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 };
     return {
       top: this.pill.offsetTop + this.pill.offsetHeight,
       bottom: this.dock.offsetHeight,
@@ -172,12 +164,6 @@ export class Ui {
     this.toast.className = `toast on${s.bad ? " bad" : ""}`;
     clearTimeout(this.wait);
     this.wait = setTimeout(() => (this.toast.className = "toast"), MESSAGE);
-  }
-
-  /** Put back (or taken, once the flag is in hand) by main. */
-  flagged(on: boolean): void {
-    this.flagging = on;
-    this.draw();
   }
 
   /** A tap on the map: the piece under it (its card opens) or nothing (the card closes). */
@@ -306,19 +292,13 @@ export class Ui {
     older.disabled = at >= built.length - 1;
     newer.disabled = at <= 0;
     this.steps.replaceChildren(older, h("span", { class: "lbl" }, `Âge ${view}`), newer);
-    // the flag: a line, and its buttons
-    this.flagBtn.classList.toggle("on", this.flagging);
-    this.bar.hidden = !this.flagging;
-    this.bar.replaceChildren(
-      h("p", {}, "Touche la carte : le quartier poussera de ce côté."),
-      h("div", { class: "row" },
-        button("cancel", "plain", () => this.setFlag(false), "Annuler"),
-        p.grow!.flag ? button("unflag", "plain", () => (demo.flag(p.id, null), this.setFlag(false)), "Enlever") : null));
-    // the bottom bar: the random pieces, or the stop while they come (also in full screen)
+    // the random pieces, or the stop while they come (also in full screen)
     this.plus.toggleAttribute("disabled", full);
     this.fill.toggleAttribute("disabled", full);
     this.plus.hidden = this.fill.hidden = lucky > 0;
     this.stopBtn.hidden = this.stopMini.hidden = lucky <= 0;
+    // the same quarter once more: when nothing comes any more (its place stays, for the town not to move)
+    this.againBtn.toggleAttribute("disabled", lucky > 0 || demo.busy(p.id));
     // the pieces: shown by age, dimmed when there is no room
     for (const k of demo.kinds(p)) {
       const card = this.cards.get(k.id);
@@ -329,17 +309,18 @@ export class Ui {
       (card as HTMLButtonElement).disabled = full;
       card.hidden = view !== null && demo.ageOf(p.build, k.id) !== view;
     }
-    this.row.hidden = ![...this.row.children].some((c) => !(c as HTMLElement).hidden);
+    for (const part of ["building", "decor"] as const) {
+      this.titles[part].hidden = !demo.kinds(p).some((k) => demo.groupOf(k) === part && !this.cards.get(k.id)?.hidden);
+    }
   }
 
-  /** The cards of the pieces: main ones in the drawer's list, extra ones in the trades row. */
+  /** The cards of the pieces: the buildings first, then the decorations, in one list. */
   private build(demo: Demo, p: Placed, def: BuildDef): void {
     this.cardsOf = p.id;
     this.seen?.disconnect();
     this.blank.clear();
     this.cards.clear();
-    this.list.replaceChildren();
-    this.row.replaceChildren();
+    this.list.replaceChildren(this.titles.building, this.titles.decor);
     // a picture is made when its card comes into sight
     const seen: IntersectionObserver = this.seen = new IntersectionObserver((all) => {
       for (const e of all) {
@@ -354,7 +335,8 @@ export class Ui {
       const card = h("button", { type: "button", class: "piece", dataset: { kind: k.id }, onclick: () => this.add(k.id) },
         this.art(null), h("em", { class: "count" }), h("em", { class: "note" }, "Pas de place"), h("b", {}, k.name)) as HTMLElement;
       this.cards.set(k.id, card);
-      (demo.groupOf(p, k) === "main" ? this.list : this.row).append(card);
+      if (demo.groupOf(k) === "building") this.titles.decor.before(card);
+      else this.list.append(card);
       seen.observe(card);
     }
   }
@@ -392,23 +374,20 @@ export class Ui {
     const p = this.demo?.town;
     if (!p) return;
     this.demo!.stop(p.id);
+    // stopping gives the menus back
+    if (this.quiet) return this.setQuiet(false);
     this.draw();
+  }
+
+  /** The same pieces, placed another way; the full screen stays. */
+  private again(): void {
+    const p = this.demo?.town;
+    if (p) this.demo!.again(p.id);
   }
 
   private pickAge(age: number): void {
     this.view = age;
     this.closeCut();
-    this.draw();
-  }
-
-  private flagToggle(): void {
-    this.closeCut();
-    this.setFlag(!this.flagging);
-  }
-
-  private setFlag(on: boolean): void {
-    this.flagging = on;
-    this.act.flag(on);
     this.draw();
   }
 
@@ -424,7 +403,6 @@ export class Ui {
   private setQuiet(on: boolean): void {
     this.quiet = on;
     this.closeCut();
-    if (on && this.flagging) this.setFlag(false);
     this.sync();
     this.draw();
     this.act.reframe();
