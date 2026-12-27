@@ -34,7 +34,14 @@ jobs:
         with:
           deno-version: v2.x
       - name: Write the site
-        run: deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site"
+        run: |
+          export NO_COLOR=1
+          deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1 || {
+            cat site.log
+            echo "::error::$(tail -c 1500 site.log | tr '\n' ' ')"
+            exit 1
+          }
+          cat site.log
       # one commit, made again each time: the branch never grows
       - name: Put it on gh-pages
         run: |
