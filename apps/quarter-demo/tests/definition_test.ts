@@ -196,9 +196,9 @@ Deno.test("definition: a cell taken from a reduced sheet is the one made from th
   }
 });
 
-Deno.test("definition: at the zooms of a phone, a px of the pictures or of their halves takes whole px of the page", () => {
+Deno.test("definition: at the zooms of a phone, the pictures keep one size, enlarged 1, 2 or 3 times", () => {
   for (const d of DEFINITIONS.filter(isArt)) {
-    // px of the page for one of the art: half pictures at the farthest, then the pictures themselves
-    assertEquals(zoomSteps(d).map((zoom, i) => Math.round(zoom / (d.scale * 2 / (i ? 1 : 2)) * 1e6) / 1e6), [1, 1, 2], d.id);
+    // px of the page for one of the art
+    assertEquals(zoomSteps(d).map((zoom) => Math.round(zoom / (d.scale * 2) * 1e6) / 1e6), [1, 2, 3], d.id);
   }
 });
