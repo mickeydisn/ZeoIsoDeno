@@ -5,6 +5,7 @@
  */
 import { createRng } from "../core/rng.ts";
 import { growRoom } from "../game/growing.ts";
+import { isCourtTarget } from "../game/growTypes.ts";
 import type { GrowKind, GrowsDef } from "../game/growTypes.ts";
 import type { GameState, Placed, Rules } from "../game/types.ts";
 import type { NeighbourDef, VillageBuilding } from "../game/worldTypes.ts";
@@ -111,7 +112,7 @@ export const orderSizes = (grows: GrowsDef): number[] => grows.sizes ?? grows.ti
 export function randomOrder(grows: GrowsDef, seed: number, size?: number, decor: readonly string[] = []): string[] {
   const rng = createRng(seed), int = (n: number) => Math.floor(rng() * n);
   const least = Math.min(3, grows.max), target = Math.min(size ?? least + int(grows.max - least + 1), grows.max);
-  const isYard = (k: GrowKind) => k.target === "FP", /* the decoration a size asks for, and a relay's carriers */ isHand = (k: GrowKind) => k.target === "worker" || !!k.gives?.work?.porters;
+  const isYard = (k: GrowKind) => isCourtTarget(k.target), /* the decoration a size asks for, and a relay's carriers */ isHand = (k: GrowKind) => k.target === "worker" || !!k.gives?.work?.porters;
   const isDecor = (k: GrowKind) => decor.includes(k.id);
   const rest = grows.kinds.filter((k) => !isYard(k) && !isHand(k) && !isDecor(k));
   const chosen: GrowKind[] = [], r = rng();

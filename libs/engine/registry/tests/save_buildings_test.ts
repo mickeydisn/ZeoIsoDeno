@@ -5,6 +5,7 @@ import type { GrowsDef } from "../../game/growTypes.ts";
 import { checkRules } from "../../game/rules.ts";
 import type { Rules } from "../../game/types.ts";
 import { buildingUses, exampleOrder, orderSizes, randomOrder, savedBuildings } from "../saveBuildings.ts";
+import { isCourtTarget } from "../../game/growTypes.ts";
 
 const grows: GrowsDef = {
   config: "grow_x", max: 6, reach: 4,
@@ -46,7 +47,7 @@ Deno.test("random orders of every growing building: allowed, of the size asked, 
   for (const use of [...buildingUses(rules!).values()].flat()) {
     if (use.by !== "build") continue;
     const g = use.grows, unlocks = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
-    const main = g.kinds.filter((k) => k.target !== "FP" && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
+    const main = g.kinds.filter((k) => !isCourtTarget(k.target) && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
     for (const size of [...orderSizes(g), undefined]) {
       const seen = new Set<string>();
       let top = 0, all = 0;

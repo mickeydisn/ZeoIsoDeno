@@ -7,6 +7,7 @@ import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
 import { settledOf } from "@iso-engine/game/growing.ts";
 import { followsGround } from "@iso-engine/game/quarterHeights.ts";
+import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
@@ -29,7 +30,7 @@ function art(v: GrowView, k: GrowKind): HTMLElement {
   const work = v.rules.builds.find((b) => b.id === k.gives?.work?.build);
   if (work) return picture(buildPicture(work, v.s.age));
   const g = k.gives ?? {};
-  const name: IconName = g.beds ? "town" : g.capacity ? "bag" : g.hands ? "people" : k.target === "FP" ? "terrain" : "build";
+  const name: IconName = g.beds ? "town" : g.capacity ? "bag" : g.hands ? "people" : isCourtTarget(k.target) ? "terrain" : "build";
   return icon(name);
 }
 

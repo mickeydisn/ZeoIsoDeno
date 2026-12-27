@@ -53,6 +53,10 @@ export interface Family {
     trails?: true;
     /** A way is laid to every door however far. */
     everyDoor?: boolean;
+    /** What it costs a building to stand one tile from another, or right in line with one: no rows, gaps that differ. */
+    apart?: number;
+    /** What it costs a trade to turn the open corner of its machine (the last tile of its block) away from the camera. */
+    open?: number;
   };
 }
 

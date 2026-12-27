@@ -30,6 +30,11 @@ export interface SiteNames {
   old?: (kind: string) => readonly { kit: string; piece: string; turn: number }[] | null;
   /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
   over?: Readonly<Record<string, readonly [string, number]>>;
+  /**
+   * Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: `at`, the place in it
+   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell.
+   */
+  borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true }>>;
 }
 const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> = {
   1: { name: "Le cercle des anciens", text: "Age 1: standing stones about a fire, the elder's hut, painted hides and drying herbs.", does: "elder" },
@@ -51,7 +56,7 @@ const all = (label: string): Face => [label, label, label, label];
 const PAVED = /^ground/;
 /** The way through a passage house: the middle row of its tiles, when it stands in a row. */
 const PASSAGE = [3, 4, 5];
-interface One { name: string; layer: string; kit: string; at: number; old?: { piece: string; turn: number }; face?: Face }
+interface One { name: string; layer: string; kit: string; at: number; flat?: true; old?: { piece: string; turn: number }; face?: Face }
 /**
  * The faces of the tile `i` of a module of a hall laid tile by tile (bodies.ts), at turn 0. `out`: the edge of the house.
  * `in`: between two tiles of one cross-section. Where the house goes on, the place of the tile across it as seen looking
@@ -78,9 +83,10 @@ function models(site: SiteNames, age: number): One[] {
     const older = site.old?.(kind);
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
-    const body = site.family.bodies[kind];
+    const body = site.family.bodies[kind], lent = site.borrow?.[kind];
+    const drawn = (kind: string, of: number, n: number) => lent ? { kit: lent.kit, at: lent.at?.[n] ?? n, ...(lent.flat ? { flat: true as const } : {}) } : { kit: kitOf(site, of, kind, n), at: n % albumOf(site, of) };
     parts.forEach((part, p) => {
-      for (let i = 0; i < w * d; i++) if (!body || laid(body, part, i)) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i), d) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
+      for (let i = 0; i < w * d; i++) if (!body || laid(body, part, i)) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i), d) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, ...drawn(kind, of, p * w * d + i) });
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
@@ -124,15 +130,16 @@ export function siteRecipe(site: SiteNames, age: number, levels: (kit: string, t
   const one = (kit: string, at: number): BuildingTile => ({ draw: draw(kit, [`${PIECES[Math.floor(at / 3)]}_${at % 3}`]), look3d: { kit, overrides: { cell: at + albumOf(site, Number(/\d/.exec(kit)?.[0])) * Math.max(0, SHEETS.indexOf(kit.slice(-2))) } } });
   for (const o of models(site, age)) {
     layers[o.layer] ??= { kit3d: { kit: o.kit } };
-    if (!o.old) tiles[o.name] = one(o.kit, o.at);
+    if (!o.old) tiles[o.name] = o.flat ? { draw: one(o.kit, o.at).draw } : one(o.kit, o.at);
   }
   for (const [name, [kit, at]] of Object.entries(site.over ?? {})) {
     const t = tiles[name], more = one(kit, at).draw!.variants[0].assets;
     if (t) t.draw!.variants[0].assets.push(...more), t.look3d!.overrides!.also = at;
   }
   LOOKS.forEach((l, i) => tiles[`Grove${l}`] = one("research1_trees", i));
-  tiles.HouseStart = one(`${site.kit}${age}_sign`, 0);
-  layers.path = { kit3d: { kit: `${site.kit}${age}_ground` } }, layers.H = { kit3d: { kit: `${site.kit}${age}_sign` } };
+  const sign = site.borrow?.sign, signKit = sign?.kit ?? `${site.kit}${age}_sign`, start = one(signKit, sign?.at?.[0] ?? 0);
+  tiles.HouseStart = sign?.flat ? { draw: start.draw } : start;
+  layers.path = { kit3d: { kit: site.borrow?.[`ground${age}`]?.kit ?? `${site.kit}${age}_ground` } }, layers.H = { kit3d: { kit: signKit } };
   layers.grove = { kit3d: { kit: "research1_trees" } };
   return { version: ASSEMBLE_VERSION, name, description: text, graph: `${site.id}${age}`, layers, tiles, growth: { phases: phases(does), sizes: [{ name: "small", grow: 1 }] }, seed3d: 1 };
 }

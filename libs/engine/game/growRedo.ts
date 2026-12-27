@@ -10,6 +10,7 @@
  * Pure.
  */
 import type { Ctx } from "./ctx.ts";
+import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowCell, GrowsDef } from "./growTypes.ts";
 import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
 import { growSequence } from "./growRemove.ts";
@@ -36,7 +37,7 @@ function unitsToday(rules: Rules, p: Placed, g: GrowsDef, kinds: Record<string, 
   while (capacityOf(def, at()) < stockTotal(p)) {
     const places = (age: number) => (def?.storeAge === age ? def.capacity ?? 0 : 0) + units.reduce((n, k) => n + (kindOf(g, k)?.gives?.storeAge === age ? kindOf(g, k)!.gives!.capacity ?? 0 : 0), 0);
     const lack = (age = 0) => p.store.reduce((n, x) => n + (itemAge(rules, x.id) === age ? x.n : 0), 0) - places(age);
-    const court = g.kinds.find((k) => k.target === "FP");
+    const court = g.kinds.find((k) => isCourtTarget(k.target));
     const yards = court ? count(court.id) : 0, held = g.kinds.filter((k) => k.perYard).reduce((n, k) => n + count(k.id), 0);
     const best = g.kinds.filter((k) => k.gives?.capacity && open(k.id)).sort((a, b) => lack(b.gives!.storeAge) - lack(a.gives!.storeAge) || b.gives!.capacity! - a.gives!.capacity!)[0];
     if (!best) break;

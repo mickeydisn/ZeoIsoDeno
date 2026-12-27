@@ -64,7 +64,7 @@ Deno.test("the farm: plantations grow twice as big, and 32 orders find room", ()
 });
 
 Deno.test("free yards: nothing is left empty inside", () => {
-  const parts: Record<string, string[]> = { grow_farm2: ["field", "kitchen", "garden", "goat", "stable"], grow_craft2: ["carpenter", "loom", "kiln", "tarpit"], grow_craft3: ["smelter", "forge", "framer", "bakery"] };
+  const parts: Record<string, string[]> = { grow_farm2: ["field", "kitchen", "garden", "goat", "stable"] };
   for (const [id, kinds] of Object.entries(parts)) {
     for (let seed = 1; seed <= 4; seed++) {
       const units = Array.from({ length: 12 }, (_, i) => i % 4 === 3 ? unit("FP", 2) : unit(kinds[(seed + i) % kinds.length], 1));

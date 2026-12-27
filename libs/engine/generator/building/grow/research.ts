@@ -470,6 +470,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
             cost += (facing <= 0 ? 1.4 : aside > facing * 1.2 ? 0.8 : 0) + (door === 1 || door === 2 ? 1.6 : 0);
             // low toward the camera, tall behind
             cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
+            if (manners.apart) cost += manners.apart * crowded(s);
+            if (manners.open && turn === 0 && k.gives === "work") cost += manners.open;
             // alike apart
             if (manners.loose && k.age === 1 && k.gives === "beds") cost += near(s, stamps.filter((o) => KINDS[o.kind]?.gives === "beds")) * 2.2 + (facing <= 0 ? 2 : 0);
             cost += near(s, same) * 1.2;
@@ -626,6 +628,15 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       const added = new Set(s.cells!.map((p) => key(p.x, p.y))), over = spread([...added].flatMap(around).filter((b) => !added.has(b) && !full.has(b)));
       return over === null ? null : best.cost + over;
     });
+  }
+  /** Of the buildings that stand: 1 for each only one tile away, 0.6 for each near one right in line with this one. */
+  function crowded(s: Stamp): number {
+    const box = (o: Stamp) => { const c = cellsOf(o), xs = c.map((p) => p.x), ys = c.map((p) => p.y); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
+    const [a0, a1, b0, b1] = box(s);
+    return stamps.filter((o) => o !== side && !isThing(o)).reduce((n, o) => {
+      const [x0, x1, y0, y1] = box(o), gap = Math.max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) - 1;
+      return n + (gap < 2 ? 1 : 0) + (gap < 4 && (x0 === a0 || y0 === b0) ? 0.6 : 0);
+    }, 0);
   }
   /** 1: beside one of these, 0: far from all. */
   function near(s: Stamp, all: readonly Stamp[]): number {

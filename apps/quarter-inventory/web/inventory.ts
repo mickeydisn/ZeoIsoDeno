@@ -12,6 +12,7 @@ import { HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/bui
 import { cap, key, spot } from "@iso-engine/generator/building/grow/researchTiles.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
 import { STORE_KINDS } from "@iso-engine/generator/building/grow/storeKinds.ts";
+import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowCell, GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
@@ -195,7 +196,7 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
       const tiles = familyTiles(cfg, target);
       if (!tiles.length) continue;
       const body = family.bodies?.[target];
-      const sort = BY_HAND[`${q.type}.${target}`] ?? sortOfKind(k, body, courts.has(target));
+      const sort = BY_HAND[`${q.type}.${target}`] ?? sortOfKind(k, body, courts.has(target) || isCourtTarget(target));
       out.push({
         target,
         name: cap(nameOf(target) ?? target),

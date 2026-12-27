@@ -31,7 +31,7 @@ const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
  */
 export const PAVINGS: Record<string, number> = {
   home1_ground: 0xa9885b, home2_ground: 0x95774d, home3_ground: 0x9b8869, home4_ground: 0x958a74, home5_ground: 0x908c84, home6_ground: 0xd2c4b3,
-  craft1_yard: 0x8f7551, craft2_path: 0x95815a, craft3_path: 0x75716a, craft4_ground: 0x79655b, craft5_ground: 0x666369, craft6_ground: 0xc7beac,
+  craft1_yard: 0x8f7551, craft4_ground: 0x79655b, craft5_ground: 0x666369, craft6_ground: 0xc7beac,
   research1_ground: 0x836648, research2_ground: 0x92846c, research3_ground: 0xb7aa8c, research4_ground: 0xbfb5a0, research5_ground: 0xc7bdab,
   store1_path: 0x89775b, store1_way: 0x8e7c5d, store2_path: 0x95815a, store2_way: 0x927e58,
   warehouse3_path: 0x777165, warehouse3_way: 0x726d61, warehouse4_path: 0x958c7a, warehouse4_way: 0x8e8674, store5_ground: 0xbeb4a0,

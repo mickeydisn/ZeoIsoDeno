@@ -10,6 +10,7 @@
  */
 import { placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
+import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowAsk, GrowsDef } from "./growTypes.ts";
 import { isWayKind } from "./growFree.ts";
 import { giveBack, askOf, askUnits, clearPlants, defOf, fits, growCost, type GrowGround, growRoom, growsOf, heldOf, kindOf, merged, settledOf, stowStacks, takeTiles, tuneParts, unitsOf, where } from "./growing.ts";
@@ -27,9 +28,6 @@ export interface CutWhy {
   vars: Record<string, string | number>;
 }
 
-/** The courts of a graph: every other kind may lean on them. */
-const COURT = "FP";
-
 /**
  * Units put in an order the rules allow, from nothing: the courts first, then any (a limit only ever opens with the
  * size, so one good choice never shuts another). `left`: those that can never come.
@@ -39,7 +37,7 @@ export function growSequence(g: GrowsDef, kinds: readonly string[]): { order: st
   const open = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
   while (left.length) {
     const next = growRoom(g, merged(order), [], open).next;
-    const court = left.findIndex((k) => next.includes(k) && kindOf(g, k)!.target === COURT);
+    const court = left.findIndex((k) => next.includes(k) && isCourtTarget(kindOf(g, k)!.target));
     const at = court >= 0 ? court : left.findIndex((k) => next.includes(k));
     if (at < 0) break;
     order.push(...left.splice(at, 1));
@@ -58,7 +56,7 @@ export function restWhy(g: GrowsDef, all: readonly string[], rest: readonly stri
   if (!left.length || left.length < growSequence(g, all).left.length) return null;
   const count = (id: string) => rest.filter((k) => k === id).length, named = (ids: string[]) => ids.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ");
   const stuck = [...new Set(left)], room = growRoom(g, merged(order), [], []);
-  const shared = stuck.filter((id) => kindOf(g, id)!.perYard), yards = rest.filter((k) => kindOf(g, k)?.target === COURT).length;
+  const shared = stuck.filter((id) => kindOf(g, id)!.perYard), yards = rest.filter((k) => isCourtTarget(kindOf(g, k)?.target ?? "")).length;
   const held = g.kinds.filter((k) => k.perYard && count(k.id));
   if (shared.length && held.reduce((n, k) => n + count(k.id), 0) > Math.max(...held.map((k) => k.perYard!)) * (1 + yards)) {
     return { code: "grow_cut_yards", vars: { n: held.reduce((n, k) => n + count(k.id), 0), ...held.length > 4 ? { kinds: "bâtiments", first: "l’un d’eux" } : { kinds: held.map((k) => `« ${k.name} »`).join(" et "), first: named(held.map((k) => k.id)) } } };

@@ -197,7 +197,7 @@ Deno.test("the last unit of a trade closes its part: its people are free, what i
 });
 
 // adding and taking back at random, up to the full size and back to one unit
-for (const [id, seeds] of [["grow_timber", 2], ["grow_colombage", 1], ["grow_craft1", 4], ["grow_craft2", 1], ["grow_craft3", 1], ["grow_store1", 2], ["grow_store2", 1]] as const) {
+for (const [id, seeds] of [["grow_timber", 2], ["grow_colombage", 1], ["grow_craft1", 4], ["grow_farm2", 1], ["grow_harvest1", 1], ["grow_store1", 2], ["grow_store2", 1]] as const) {
   Deno.test(`${id}: any order of adding and taking back leaves a sound building the player could have ordered`, () => {
     for (let seed = 1; seed <= seeds; seed++) {
       let h = seed * 7919;

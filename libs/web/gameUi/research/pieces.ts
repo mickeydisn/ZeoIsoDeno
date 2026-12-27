@@ -3,6 +3,7 @@
  * piece is (the build it works as), stands under that quarter in the piece's place; a piece no research tells has its
  * own small tile there. All of it is read from the kinds of the composed buildings (`grows.kinds`), nothing by id. Pure.
  */
+import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { ageOf } from "@iso-engine/game/research.ts";
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
@@ -36,7 +37,7 @@ export interface Home {
 export const sameKind = (k: GrowKind): string => `${k.gives?.work?.build ?? ""}:${k.name.toLowerCase()}`;
 
 /** The plain court and the ornaments of the workers: every quarter has its own, from its own kit. */
-export const isYard = (k: GrowKind): boolean => !k.gives && (k.target === "FP" || k.target === "worker");
+export const isYard = (k: GrowKind): boolean => !k.gives && (isCourtTarget(k.target) || k.target === "worker");
 
 /** Is a build the very thing a piece is: what it works as, or, for a store, the store of the same name. */
 export const isThing = (k: GrowKind, b: BuildDef): boolean =>

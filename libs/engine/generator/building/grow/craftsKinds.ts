@@ -14,7 +14,7 @@ export interface CraftKind extends SiteKind {
   sign?: string;
   gives: "work" | "boost" | "hall" | "seats" | "thing";
 }
-const old = (age: number, work: string, name: string, sign = true): CraftKind => ({ age, w: 2, d: 2, tall: age === 3 ? 3 : 2, gives: "work", work, kit: `craft${age}_${name}`, ...(sign ? { sign: `craft${age}_${name}_sign` } : {}) });
+export const oldTrade = (age: number, work: string, name: string, sign = true): CraftKind => ({ age, w: 2, d: 2, tall: age === 3 ? 3 : 2, gives: "work", work, kit: `craft${age}_${name}`, ...(sign ? { sign: `craft${age}_${name}_sign` } : {}) });
 
 export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
   hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "hall" },
@@ -28,9 +28,9 @@ export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
   canteen4: { age: 4, w: 2, d: 2, tall: 1, gives: "seats" },
   crane4: { age: 4, w: 2, d: 2, tall: 1.5, gives: "thing" },
   thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  smelter3: old(3, "smelter_copper", "smelter"), alchemist3: old(3, "scriptorium", "alchemist"), forge3: old(3, "forge", "forge"), framer3: old(3, "framer", "framer"), bakery3: old(3, "bakery", "bakery"),
-  carpenter2: old(2, "carpenter", "carpenter"), ropewalk2: old(2, "ropewalk", "ropewalk"), stonecutter2: old(2, "stonecutter", "stonecutter"), engraver2: old(2, "engraver", "engraver"), loom2: old(2, "loom", "loom"), kiln2: old(2, "kiln", "kiln"), grinder2: old(2, "grinder", "grinder"), tarpit2: old(2, "tarpit", "tarpit"), smelter2: old(2, "smelter_iron", "smelter"),
-  slab1: old(1, "slab", "slab", false), hearth1: old(1, "hearth", "hearth", false),
+  smelter3: oldTrade(3, "smelter_copper", "smelter"), alchemist3: oldTrade(3, "scriptorium", "alchemist"), forge3: oldTrade(3, "forge", "forge"), framer3: oldTrade(3, "framer", "framer"), bakery3: oldTrade(3, "bakery", "bakery"),
+  carpenter2: oldTrade(2, "carpenter", "carpenter"), ropewalk2: oldTrade(2, "ropewalk", "ropewalk"), stonecutter2: oldTrade(2, "stonecutter", "stonecutter"), engraver2: oldTrade(2, "engraver", "engraver"), loom2: oldTrade(2, "loom", "loom"), kiln2: oldTrade(2, "kiln", "kiln"), grinder2: oldTrade(2, "grinder", "grinder"), tarpit2: oldTrade(2, "tarpit", "tarpit"), smelter2: oldTrade(2, "smelter_iron", "smelter"),
+  slab1: oldTrade(1, "slab", "slab", false), hearth1: oldTrade(1, "hearth", "hearth", false),
 };
 /** The shared ground each one starts with, five tiles by five. */
 export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };

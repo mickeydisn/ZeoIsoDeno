@@ -5,6 +5,7 @@ import { dwellerOf } from "@iso-engine/game/dwellers.ts";
 import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/levels.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { STORE_STACK } from "@iso-engine/game/stacks.ts";
+import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
@@ -50,7 +51,7 @@ function presence(v: Ctx, def: BuildDef): Gain[] {
 /** What one unit of the kind `k` gives to the growing building `def` that already has `has` of them. */
 export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain[] {
   const g = k.gives ?? {}, w = g.work, work = v.rules.builds.find((b) => b.id === w?.build), out: Gain[] = [];
-  if (k.target === "FP") {
+  if (isCourtTarget(k.target)) {
     const more = Math.max(0, ...def.grows!.kinds.map((x) => x.perYard ?? 0));
     if (more) out.push({ key: "yard", n: more, text: `${more} morceaux de rangement permis` });
   }

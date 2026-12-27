@@ -1327,7 +1327,7 @@
             "id": "yard",
             "name": "Cour",
             "text": "Une cour pavée, aérée.",
-            "target": "FP",
+            "target": "patio3",
             "bias": "radial",
             "targetFirst": true,
             "steps": 2,

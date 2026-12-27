@@ -242,3 +242,6 @@ export type GrowAnswer =
     undone?: { out: number[]; tiles: number[]; again: number[] };
   }
   | { ok: false; why: "no_room" | "config" };
+
+/** Is this the target of the yard of a building: "FP", or the square a quarter laid by research.ts takes as its yard. */
+export const isCourtTarget = (target: string): boolean => target === "FP" || /^patio\d$/.test(target);

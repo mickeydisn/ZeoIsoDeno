@@ -1475,7 +1475,7 @@
             "id": "yard",
             "name": "Cour",
             "text": "Une cour aérée, avec ses arbres.",
-            "target": "FP",
+            "target": "patio2",
             "bias": "radial",
             "targetFirst": true,
             "steps": 2,

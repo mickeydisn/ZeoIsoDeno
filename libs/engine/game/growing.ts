@@ -17,6 +17,7 @@ import { zoneAt } from "./zones.ts";
 import { partBuild } from "./tableWork.ts";
 import { grownSeats } from "./seats.ts";
 import { supplyAround } from "./supply.ts";
+import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowOrder, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
 import { orderFirst, turnBack, turned } from "./growFrom.ts";
 import { cutDone, stepCut } from "./growRemove.ts";
@@ -105,7 +106,7 @@ const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =
   if (!k.perYard) return Infinity;
   const sum = (is: (q: GrowKind) => boolean) => g.kinds.reduce((n, q) => n + (is(q) ? count.get(q.id) ?? 0 : 0), 0);
   // the yards are shared by every kind they limit
-  return k.perYard * (1 + sum((q) => q.target === "FP")) - sum((q) => !!q.perYard && q.id !== k.id);
+  return k.perYard * (1 + sum((q) => isCourtTarget(q.target))) - sum((q) => !!q.perYard && q.id !== k.id);
 };
 
 /**
