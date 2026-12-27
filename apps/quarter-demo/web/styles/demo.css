@@ -34,6 +34,7 @@ button.on { box-shadow: inset 0 0 0 2px var(--gold); }
 button.stop { background: var(--gold); color: #1d1d1f; }
 .glyph { flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
 .glyph.undo { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 14L4 9l5-5v3.5h5.5a5.5 5.5 0 0 1 0 11H11v-2h3.5a3.5 3.5 0 0 0 0-7H9z'/%3E%3C/svg%3E"); }
+.glyph.close { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z'/%3E%3C/svg%3E"); }
 .glyph.dice { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
 .glyph.bin { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 2h6l1 2h5v3H3V4h5zM5 9h14l-1 13H6zm4 3v7h2v-7zm4 0v7h2v-7z'/%3E%3C/svg%3E"); }
 .glyph.back { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z'/%3E%3C/svg%3E"); }
@@ -68,6 +69,17 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .world { position: absolute; inset: 0; pointer-events: none; }
 /* the title: the name, then the count (and the age, when the quarter has one only) */
 .pill { position: absolute; top: var(--top); left: var(--at); right: var(--right); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 14px; border-radius: 20px; background: var(--panel); text-align: center; transition: left .22s; }
+.pill::after { content: ""; position: absolute; right: 14px; top: 50%; width: 9px; height: 9px; margin-top: -8px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* the sheet of the quarter: over the map and the drawer, it scrolls */
+.sheet { position: absolute; z-index: 3; top: calc(var(--top) + 60px); left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 16px)); max-height: calc(100% - var(--top) - var(--bottom) - 130px); display: flex; flex-direction: column; border-radius: 16px; background: #2f2f31; box-shadow: 0 6px 24px rgba(0, 0, 0, .5), inset 0 0 0 2px var(--gold); pointer-events: auto; overflow: hidden; }
+.sheet header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 4px 16px; }
+.sheet h1 { font-size: 18px; text-align: left; }
+.sheet .body { min-height: 0; padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.sheet section { margin-top: 14px; }
+.sheet dl { margin: 4px 0 0; }
+.sheet dl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 14px; }
+.sheet dt { flex: 1; min-width: 0; }
+.sheet dd { margin: 0; max-width: 60%; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
 .pill .name { color: var(--gold); font-size: 15px; line-height: 1.2; }
 .pill .sub { color: var(--dim); font-size: 13px; line-height: 1.2; }
 .pill b { color: var(--dim); }
@@ -80,14 +92,10 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .tab span { writing-mode: vertical-rl; font-size: 14px; letter-spacing: 1px; }
 .tab .glyph { width: 16px; height: 16px; transition: transform .22s; }
 #ui.shut .tab .glyph { transform: rotate(180deg); }
-.head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.head [data-act="undo"] { flex: 1 0 100%; min-width: 0; gap: 4px; padding: 0 6px; font-size: 14px; }
-.head [data-act="undo"] .glyph { width: 18px; height: 18px; }
-/* the stepper of the ages, when the quarter has several: an arrow, the age, an arrow (one row, 152 px drawer) */
-.steps { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
-.steps .sq { flex: none; }
-.steps .sq.flip .glyph { transform: rotate(180deg); }
-.steps .lbl { flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* « Compléter », then « Annuler » under it */
+.head { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.head button { gap: 6px; padding: 0 6px; font-size: 14px; }
+.head .glyph { width: 18px; height: 18px; }
 /* the list of the pieces: it scrolls, with a thin bar and a fade at its end */
 .list { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 4px calc(var(--bottom) + 24px) 0; scrollbar-width: thin; scrollbar-color: #7a7a7e transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .list::-webkit-scrollbar { width: 4px; }
@@ -115,12 +123,6 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bottom) + 60px); }
 .dock [data-act="hide"] { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); background: var(--panel); }
 .dock [data-act="home"] { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 4px); background: var(--panel); }
-/* « au hasard », at the top of the drawer */
-.pick { flex: none; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.cap { display: flex; align-items: center; gap: 4px; height: 14px; color: var(--dim); font-size: 11px; line-height: 14px; }
-.cap .glyph { width: 14px; height: 14px; }
-.pick .row { display: flex; gap: 6px; }
-.pick .row button { flex: 1 1 auto; padding: 0 6px; }
 .sq { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; background: var(--raised); }
 .sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px;}
 .sq.big .glyph { width: 26px; height: 26px; }
@@ -158,11 +160,13 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 @media (max-height: 480px) {
   .home { padding-top: calc(var(--top) + 4px); }
   .col { gap: 6px; }
+  .sheet { top: var(--top); max-height: calc(100% - var(--top) - var(--bottom)); }
   .piece { min-height: 44px; padding: 4px; }
   .piece .art { height: 44px; }
-  /* undo and the ages share a line, for the list to keep its height */
-  .cap, .head [data-act="undo"] span { display: none; }
-  .head { flex-wrap: nowrap; }
+  /* both buttons share a line, for the list to keep its height */
+  .head [data-act="undo"] span { display: none; }
+  .head { flex-direction: row; }
+  .head button { flex: 1; }
   .head [data-act="undo"] { flex: 0 0 44px; padding: 0; }
 }
 /* no motion for those who ask for less */

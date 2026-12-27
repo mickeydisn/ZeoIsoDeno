@@ -552,7 +552,7 @@ export class Demo {
     if (e.type === "grown" || e.type === "growCut") this.full.delete(e.id);
     if (e.type === "growCut" && last?.id === e.id && last.after === null) last.after = this.signature(this.quarter(e.id));
     if (e.type === "growCutFailed" && last?.id === e.id && last.after === null) this.history.pop();
-    if (e.type === "grown" && this.parts.pause && this.luck.has(e.id) && !this.luck.get(e.id)!.same) {
+    if (e.type === "grown" && this.parts.pause && this.luck.has(e.id)) {
       const { id } = e;
       this.resting.add(id);
       this.parts.pause(() => (this.resting.delete(id), this.settle()));

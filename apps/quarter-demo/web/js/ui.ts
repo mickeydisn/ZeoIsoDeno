@@ -7,6 +7,7 @@ import { kindPicture } from "../../../../libs/web/gameUi/growPictures.ts";
 import { AGES, type CutPlan, type Demo, FAMILIES, type Family, type Say } from "./demo.ts";
 import { type Ground, GROUNDS } from "./ground.ts";
 import type { DemoScene, Free } from "./scene.ts";
+import { sheetOf } from "./sheet.ts";
 
 /** What the home panel chose. */
 export interface Choice {
@@ -30,10 +31,10 @@ interface Cut {
   plan: CutPlan | null;
 }
 type Press = (e: Event) => void;
-type Glyph = "undo" | "dice" | "bin" | "back" | "full" | "less" | "chevron";
+type Glyph = "close" | "undo" | "dice" | "bin" | "back" | "full" | "less" | "chevron";
 
-/** Ms a message stays; ms after a finger leaves, for its click to come; pieces of one touch of « +5 ». */
-const MESSAGE = 4200, CLICK = 80, SOME = 5;
+/** Ms a message stays; ms after a finger leaves, for its click to come. */
+const MESSAGE = 4200, CLICK = 80;
 
 const button = (act: string, cls: string, press: Press, text: string, glyph?: Glyph, disabled = false) =>
   h("button", { type: "button", class: cls, disabled, dataset: { act }, onclick: press }, glyph ? h("i", { class: `glyph ${glyph}` }) : null, h("span", {}, text));
@@ -44,22 +45,21 @@ const square = (act: string, label: string, press: Press, glyph: Glyph, cls = "s
 export class Ui {
   private homeEl = h("section", { class: "home" });
   private world = h("div", { class: "world" });
-  private pill = h("div", { class: "pill" });
+  private sheet = h("div", { class: "sheet", attrs: { role: "dialog", "aria-label": "Ce que donne le quartier" } });
+  /** The title: a touch opens the sheet of the quarter. */
+  private pill = h("button", { type: "button", class: "pill", dataset: { act: "sheet" }, attrs: { "aria-expanded": "false" }, onclick: () => this.showSheet(!!this.sheet.hidden) });
   private pillName = h("span", { class: "name" });
   private pillSub = h("span", { class: "sub" });
   private pillCount = h("b", {});
   private side = h("aside", { class: "side" });
   private head = h("div", { class: "head" });
   private undoBtn = button("undo", "plain", () => this.undo(), "Annuler", "undo");
-  /** The stepper of the ages of the quarter: one row, an arrow each side of the age shown. */
-  private steps = h("div", { class: "steps", attrs: { role: "group", "aria-label": "Âge" } });
   private list = h("div", { class: "list" });
   private tab = button("drawer", "tab", () => this.toggleDrawer(), "Bâtir", "chevron");
   private dock = h("div", { class: "dock" });
   /** The titles of the two parts of the list. */
   private titles = { building: h("h3", {}, "Bâtiments"), decor: h("h3", {}, "Déco") };
-  private plus = button("random", "plain", () => this.random(false), `+${SOME}`);
-  private fill = button("fill", "plain", () => this.random(true), "Complet");
+  private fill = button("fill", "plain", () => this.random(), "Compléter", "dice");
   private stopBtn = button("stop", "stop", () => this.stop(), "Stop");
   private fullBtn = square("hide", "Plein écran", () => this.setQuiet(true), "full", "sq big");
   private homeBtn = button("home", "plain", () => this.home(true), "Retour", "back");
@@ -72,8 +72,6 @@ export class Ui {
 
   demo: Demo | null = null;
   pick: Choice;
-  /** The age shown in the menus of the quarter. */
-  private view: number | null = null;
   private homeOn = true;
   /** The drawer is out (true) or shut (false). */
   private open = true;
@@ -94,20 +92,19 @@ export class Ui {
   constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf">, private act: UiActions, pick: Choice) {
     this.pick = pick;
     this.pill.append(this.pillName, this.pillSub);
-    this.head.append(this.undoBtn, this.steps);
-    this.side.append(
-      h("div", { class: "pick" }, h("span", { class: "cap" }, h("i", { class: "glyph dice" }), "Au hasard"), h("div", { class: "row" }, this.plus, this.fill, this.stopBtn)),
-      this.head, this.list);
+    this.head.append(this.fill, this.stopBtn, this.undoBtn);
+    this.side.append(this.head, this.list);
+    this.sheet.hidden = true;
     this.dock.append(this.fullBtn, this.homeBtn);
     this.mini.append(this.showBtn, this.stopMini);
-    this.world.append(this.pill, this.side, this.tab, this.dock, this.againBtn, this.mini, this.cutEl);
+    this.world.append(this.pill, this.side, this.tab, this.dock, this.againBtn, this.mini, this.cutEl, this.sheet);
     this.world.hidden = true;
     host.append(this.homeEl, this.world, this.toast);
     host.classList.add("home-on");
     host.addEventListener("pointerdown", () => (this.held = true), true);
     host.addEventListener("click", () => this.release(), true);
     for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => this.held && setTimeout(() => this.release(), CLICK));
-    addEventListener("keydown", (e) => e.key === "Escape" && this.closeCut());
+    addEventListener("keydown", (e) => e.key === "Escape" && (this.closeCut(), this.showSheet(false)));
   }
 
   private release(): void {
@@ -119,7 +116,6 @@ export class Ui {
   use(demo: Demo): void {
     this.closeCut();
     this.demo = demo;
-    this.view = null;
     this.cardsOf = -1;
     this.quiet = false;
     this.open = true;
@@ -136,6 +132,7 @@ export class Ui {
   home(on: boolean): void {
     this.homeOn = on;
     this.closeCut();
+    this.sheet.hidden = true;
     this.quiet = false;
     if (on) {
       const town = this.demo?.town;
@@ -169,6 +166,7 @@ export class Ui {
   /** A tap on the map: the piece under it (its card opens) or nothing (the card closes). */
   tap(hit: { id: number; unit: Unit } | null): void {
     if (this.quiet || this.homeOn || !this.demo) return;
+    if (!this.sheet.hidden) return this.showSheet(false);
     if (!hit) return this.closeCut();
     const same = this.cut && this.cut.id === hit.id && this.cut.unit === hit.unit;
     if (same) return;
@@ -275,27 +273,17 @@ export class Ui {
     if (!p) return;
     const built = demo.agesIn(p.build), def = demo.def(p.build), { done, coming, max } = demo.size(p);
     const full = done + coming >= max, lucky = demo.lucky(p.id);
-    if (this.view === null || !built.includes(this.view)) this.view = built.includes(this.pick.age) ? this.pick.age : built[0];
-    const { view } = this;
+    const view = this.age(built);
     if (this.cardsOf !== p.id) this.build(demo, p, def);
-    // the title: the name, then the count, with the age only when there is one
+    // the title: the name, then the age and the count
     this.pillName.textContent = def.name;
-    this.pillSub.replaceChildren(...(built.length === 1 ? [`Âge ${built[0]} · `] : []), this.pillCount);
+    this.pillSub.replaceChildren(`Âge ${view} · `, this.pillCount);
     this.pillCount.textContent = `${done} / ${max}`;
     this.tab.setAttribute("aria-expanded", String(this.open));
     (this.undoBtn as HTMLButtonElement).disabled = !demo.canUndo(p.id);
-    // the ages of the quarter (newest first), as a stepper, when there are several: older on the left, newer on the right
-    const at = built.indexOf(view);
-    this.steps.hidden = built.length < 2;
-    const older = square("older", "Âge plus ancien", () => this.pickAge(built[at + 1]), "chevron");
-    const newer = square("newer", "Âge plus récent", () => this.pickAge(built[at - 1]), "chevron", "sq flip");
-    older.disabled = at >= built.length - 1;
-    newer.disabled = at <= 0;
-    this.steps.replaceChildren(older, h("span", { class: "lbl" }, `Âge ${view}`), newer);
     // the random pieces, or the stop while they come (also in full screen)
-    this.plus.toggleAttribute("disabled", full);
     this.fill.toggleAttribute("disabled", full);
-    this.plus.hidden = this.fill.hidden = lucky > 0;
+    this.fill.hidden = lucky > 0;
     this.stopBtn.hidden = this.stopMini.hidden = lucky <= 0;
     // the same quarter once more: when nothing comes any more (its place stays, for the town not to move)
     this.againBtn.toggleAttribute("disabled", lucky > 0 || demo.busy(p.id));
@@ -307,11 +295,37 @@ export class Ui {
       card.querySelector(".count")!.textContent = n ? `×${n}` : "";
       card.classList.toggle("none", none);
       (card as HTMLButtonElement).disabled = full;
-      card.hidden = view !== null && demo.ageOf(p.build, k.id) !== view;
+      card.hidden = demo.ageOf(p.build, k.id) !== view;
     }
     for (const part of ["building", "decor"] as const) {
       this.titles[part].hidden = !demo.kinds(p).some((k) => demo.groupOf(k) === part && !this.cards.get(k.id)?.hidden);
     }
+    if (!this.sheet.hidden) this.drawSheet();
+  }
+
+  /** The age chosen for the quarter: its pieces are of this age only. */
+  private age(built: number[]): number {
+    return built.includes(this.pick.age) ? this.pick.age : built[0];
+  }
+
+  /** The sheet of the quarter: what all its pieces give together. */
+  private showSheet(on: boolean): void {
+    this.closeCut();
+    this.sheet.hidden = !on;
+    this.pill.setAttribute("aria-expanded", String(on));
+    if (on) this.drawSheet();
+  }
+
+  private drawSheet(): void {
+    const { demo } = this, p = demo?.town;
+    if (!demo || !p) return;
+    const { done, max } = demo.size(p), parts = sheetOf(demo.state, demo.rules, p), left = max - done, at = this.sheet.querySelector(".body")?.scrollTop ?? 0;
+    const body = h("div", { class: "body" },
+      h("p", {}, left ? `${done} morceaux bâtis, il reste ${left} place${left > 1 ? "s" : ""} sur ${max}.` : `Complet : ${max} morceaux bâtis.`),
+      ...parts.map((part) => h("section", {}, h("h2", {}, part.title), h("dl", {}, ...part.rows.map((r) => h("div", {}, h("dt", {}, r.name), h("dd", {}, r.value)))))),
+      parts.length ? null : h("p", {}, "Ce quartier ne donne encore rien : ajoute des morceaux."));
+    this.sheet.replaceChildren(h("header", {}, h("h1", {}, demo.def(p.build).name), square("close", "Fermer", () => this.showSheet(false), "close")), body);
+    body.scrollTop = at;
   }
 
   /** The cards of the pieces: the buildings first, then the decorations, in one list. */
@@ -357,15 +371,15 @@ export class Ui {
     this.draw();
   }
 
-  /** « +5 » or « Complet »: the pieces come by themselves; full screen when there is room left. */
-  private random(all: boolean): void {
+  /** « Compléter »: the pieces come by themselves; full screen when there is room left. */
+  private random(): void {
     const { demo } = this;
     const p = demo?.town;
     if (!demo || !p) return;
     this.closeCut();
     const { done, coming, max } = demo.size(p);
     const room = done + coming < max;
-    demo.random(p.id, all ? max - done - coming : SOME, this.view ?? undefined);
+    demo.random(p.id, max - done - coming, this.age(demo.agesIn(p.build)));
     if (room) return this.setQuiet(true);
     this.draw();
   }
@@ -385,12 +399,6 @@ export class Ui {
     if (p) this.demo!.again(p.id);
   }
 
-  private pickAge(age: number): void {
-    this.view = age;
-    this.closeCut();
-    this.draw();
-  }
-
   /** The drawer slides shut or out; the map is framed again. */
   private toggleDrawer(): void {
     this.open = !this.open;
@@ -403,6 +411,7 @@ export class Ui {
   private setQuiet(on: boolean): void {
     this.quiet = on;
     this.closeCut();
+    this.sheet.hidden = true;
     this.sync();
     this.draw();
     this.act.reframe();

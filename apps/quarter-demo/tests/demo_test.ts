@@ -12,6 +12,7 @@ import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOfFamily } from "../web/js/demo.ts";
 import { effectsOf } from "../web/js/effects.ts";
+import { sheetOf } from "../web/js/sheet.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -182,6 +183,17 @@ Deno.test("demo: the same quarter once more has the same pieces, placed another 
   await rest();
   assertEquals(pieces(), was);
   assert(place() !== at, "another layout");
+});
+
+Deno.test("sheet: what each family gives is said, summed over its pieces", async () => {
+  for (const [build, title] of [["grow_home6", "Résidence"], ["grow_craft6", "Artisanat"], ["grow_store5", "Stockage"], ["grow_research5", "Recherche"]]) {
+    const { demo, make, rest } = start(), id = (await make(build, { age: 6 }))!;
+    demo.random(id, 12, 6);
+    await rest();
+    const parts = sheetOf(demo.state, demo.rules, demo.town!);
+    assert(parts.some((x) => x.title === title), build);
+    for (const { rows } of parts) for (const r of rows) assert(r.name && r.value && !/undefined|NaN/.test(r.name + r.value), `${build}: ${r.name} ${r.value}`);
+  }
 });
 
 Deno.test("demo: a world restarted while its quarter fills itself is empty, and its save too", async () => {
