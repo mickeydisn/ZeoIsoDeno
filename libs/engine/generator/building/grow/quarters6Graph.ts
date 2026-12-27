@@ -3,6 +3,7 @@
  * homes of age 6, the research and the storage that open at age 5. Pure.
  */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import { OPEN_TRADES } from "./crafts1Graph.ts";
 import { CRAFTS5_KINDS } from "./crafts5Kinds.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { CRAFTS6, HOMES6, LORE5, STORES5 } from "./quarters6Kinds.ts";
@@ -15,7 +16,7 @@ const HUES = { work: "#cf7a42", hall: "#6cc3cc", boost: "#d9b05a", beds: "#ea725
 
 export const QUARTERS: Readonly<Record<string, { age: number; site: SiteNames }>> = {
   grow_craft6: { age: 6, site: {
-    family: CRAFTS6, kit: "craft", id: "grow_craft", album: (age) => age > 5 ? 6 : 12, ground: 6, paved, hues: HUES,
+    family: CRAFTS6, kit: "craft", id: "grow_craft", borrow: OPEN_TRADES, album: (age) => age > 5 ? 6 : 12, ground: 6, paved, hues: HUES,
     ages: { 6: { name: "La cité électrique", text: "Age 6: halls under shells of ivory enamel ribbed with copper about a railcar on its loop, the makers of locomotives, wagons, dynamos, wire, magnets, bulbs and batteries against them, the mill, the cannery, the crystals and the ink apart.", does: "hall6" } },
     old: (kind) => { const k = CRAFTS5_KINDS[kind]; return k?.kit ? OLD_TILES.map((t) => ({ kit: t.sign && k.sign ? k.sign : k.kit!, piece: t.piece, turn: t.turn })) : null; },
     over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Lone${x}`, [SAILS.kits[0], x] as const])),

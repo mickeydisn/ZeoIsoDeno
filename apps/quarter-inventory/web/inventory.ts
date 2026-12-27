@@ -79,6 +79,7 @@ const BY_HAND: Readonly<Record<string, Sort>> = {
   "craft.hearth1": "yard", // the age 1 trades as a 2 × 2 block: still open air, no roof
   "craft.slab1": "yard",
   "research.stars": "yard", // a ring of stones under the sky
+  "store.relay": "yard", // the porters' halt: open ground, one shelter
 };
 
 /** The blocks no order of the rules asks for, so the rules have no name for them. */
@@ -252,6 +253,9 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
   return out;
 }
 
+/** A block shown as an older quarter has it: the relay laid tile by tile has no one picture, that of age 2 is one scene. */
+const SHOWN_FROM: Readonly<Record<string, string>> = { "store.relay": "grow_store2" };
+
 /** A block once, whatever the number of configs that hold it: as the newest of them has it. */
 export interface Entry extends Block {
   /** "<type>.<target>": its own address. */
@@ -290,7 +294,7 @@ export function catalog(quarters: readonly Quarter[], configs: Configs): Entry[]
       signs.set(key, [...signs.get(key) ?? [], e]);
     }
     for (const [key, same] of signs) {
-      const last = same[same.length - 1];
+      const last = same.find((e) => e.quarter.config === SHOWN_FROM[id]) ?? same[same.length - 1];
       byType.push({ ...last.block, age: Math.min(...same.map((e) => e.block.age)), id: key ? `${id}.${last.quarter.age}` : id, quarter: last.quarter, used: same.map((e) => e.quarter), targets: [last.block.target] });
     }
   }

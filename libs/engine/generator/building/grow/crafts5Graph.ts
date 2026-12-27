@@ -1,5 +1,6 @@
 /** The growing works of age 5 (crafts5Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import { OPEN_TRADES } from "./crafts1Graph.ts";
 import { CRAFTS5, CRAFTS5_KINDS } from "./crafts5Kinds.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
@@ -15,6 +16,7 @@ const SITES: SiteNames = {
     const k = CRAFTS5_KINDS[kind];
     return k?.kit ? OLD_TILES.map((t) => ({ kit: t.sign && k.sign ? k.sign : k.kit!, piece: t.piece, turn: t.turn })) : null;
   },
+  borrow: OPEN_TRADES,
   over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Lone${x}`, [SAILS.kits[0], x] as const])),
 };
 export const craft5Graph = (): BuildingGraph => siteGraph(SITES, 5);

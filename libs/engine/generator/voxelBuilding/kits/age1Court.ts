@@ -1,6 +1,6 @@
 /**
  * The open-air pieces of age 1, redrawn: the fire of a quarter's centre (core1), its court (patio1, 3 by 3), a small court
- * (court1, 2 by 2), the hearth (hearth1) and the flat stones (slab1), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
+ * (court1, 2 by 2), the hearth (hearth1), the flat stone (slab1) and the porters' relay of age 2 (relay), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
  * as the small houses of harvestHouses.ts. Every piece is open ground: the things stand near the edges, the ways stay free.
  * The "age1court" kit, an album of tiles as the "homes" kit; its own id, as its role names are those of the homes too. Pure.
  */
@@ -19,6 +19,8 @@ export const AGE1_COURT_PALETTE: Record<string, string> = {
   stone: "#b4b1a8", stoneDark: "#8f8c84", stoneTop: "#d0cdc2", flint: "#6f7b88", soot: "#39363a", ash: "#776a5e",
   ember: "#d2491f", flame: "#f7982c", flameB: "#ffd65a", clay: "#b9653a", clayB: "#98502f", flour: "#f2e3b8", grain: "#e0b647",
   hide: "#d9b98c", hideB: "#b5835a", meat: "#a64a38", reed: "#c6a45c", reedB: "#a68743", berry: "#7d4a63", stew: "#8a6a3a",
+  cloth: "#c8432f", linen: "#dccb9c", linenB: "#c3ab78", iron: "#4a4744",
+  slate: "#838a96", slateDark: "#686f7d", slateTop: "#a3a9ae",
 };
 
 const even = () => 0.5;
@@ -90,15 +92,6 @@ const quern = (x: number, y: number, a: number, rng: Rng): Primitive[] => moved(
   rod([-0.01, -0.09, 0.155], [0.01, 0.09, 0.155], 0.042, 0.042, "stone", 8), flat("flour", 0.085, 0.127, 0.008, 9, 0.07, 0), flat("flour", 0.06, 0.02, 0.01, 8, 0.24, 0.02),
 ], a), x, y);
 
-/** A low anvil stone with its flints, the hammer, flakes round it. */
-function knapping(x: number, y: number, rng: Rng): Primitive[] {
-  const out: Primitive[] = [rock("stoneDark", x, y, 0.09, 0.22, 0.17, 0.12, rng, 0.14, 1), box("stone", 0.28, 0.2, 0.03, x, y, 0.18),
-    rock("flint", x - 0.07, y, 0.24, 0.07, 0.05, 0.035, rng, 0.3, 0), rock("flint", x + 0.02, y + 0.05, 0.23, 0.04, 0.035, 0.025, rng, 0.3, 0),
-    rod([x + 0.02, y - 0.05, 0.23], [x + 0.28, y - 0.13, 0.22], 0.018, 0.022, "cut", 6), box("stoneTop", 0.07, 0.11, 0.07, x + 0.04, y - 0.055, 0.21, 0.3)];
-  for (let i = 0; i < 9; i++) { const [u, v] = polar(0.24 + rng() * 0.14, rng() * TAU); out.push(rock("flint", x + u, y + v, 0.025, 0.028, 0.02, 0.014, rng, 0.3, 0)); }
-  return out;
-}
-
 /** A stack of round wood, turned by `a`, pale ends out. */
 function woodpile(x: number, y: number, a: number, n = 4, len = 0.34): Primitive[] {
   const out: Primitive[] = [], r = 0.062;
@@ -140,9 +133,6 @@ function leanTo(x: number, y: number, w: number, rng: Rng): Primitive[] {
   return moved(out, x, y);
 }
 
-/** Raw blocks waiting to be worked. */
-const blocks = (x: number, y: number, rng: Rng): Primitive[] => [rock("stone", x, y, 0.07, 0.15, 0.12, 0.11, rng, 0.22, 0), rock("stoneDark", x + 0.2, y - 0.05, 0.04, 0.09, 0.08, 0.07, rng, 0.22, 0), rock("flint", x + 0.05, y + 0.17, 0.04, 0.08, 0.07, 0.06, rng, 0.25, 0)];
-
 // ---------- the pieces: what is tall stands at the back, so it hides little ----------
 
 /** core1, 1 by 1: the fire of the quarter, its pot, two trunks to sit on. */
@@ -182,20 +172,80 @@ function hearth1(rng: Rng): Primitive[] {
     ...tufts([[-0.82, 0.42], [0.12, -0.82], [0.83, 0.42], [-0.82, -0.34]], rng)];
 }
 
-/** slab1, 2 by 2: the flat stones where flint is knapped and grain ground, a small roof of thatch over the stores. */
+/** The flat stone of the clan (`slab` of age1Rest.ts), larger: one thick slab on four standing stones, its flints, its hammer. */
+function table(rng: Rng): Primitive[] {
+  const Z = 0.5, out: Primitive[] = [];
+  for (const [x, y] of [[-0.5, -0.24], [0.5, -0.24], [-0.42, 0.3], [0.42, 0.3]]) out.push(rock("slateDark", x, y, 0.24, 0.15, 0.14, 0.31, rng, 0.14, 1));
+  out.push(box("slate", 1.32, 0.74, 0.15, 0, 0, Z), rock("slate", -0.58, 0, Z + 0.075, 0.16, 0.34, 0.085, rng, 0.12, 1), rock("slate", 0.58, 0.02, Z + 0.075, 0.16, 0.33, 0.085, rng, 0.12, 1),
+    box("slateTop", 1.2, 0.62, 0.012, 0, 0, Z + 0.15));
+  const T = Z + 0.16;
+  out.push(rock("flint", -0.36, -0.06, T + 0.04, 0.15, 0.09, 0.055, rng, 0.25, 0), rock("flint", -0.1, 0.13, T + 0.03, 0.1, 0.07, 0.045, rng, 0.3, 0), rock("flint", -0.12, -0.16, T + 0.02, 0.06, 0.05, 0.03, rng, 0.3, 0),
+    rod([0.16, 0.14, T + 0.05], [0.5, -0.18, T + 0.04], 0.026, 0.03, "cut", 7), box("slateDark", 0.2, 0.14, 0.13, 0.18, 0.12, T));
+  return out;
+}
+
+/** slab1, 2 by 2: one flat stone in the middle, the flakes at its foot, a stump to sit on. */
 function slab1(rng: Rng): Primitive[] {
+  const out: Primitive[] = [...ground(2, 2, rng), ...table(rng), ...stump(-0.3, -0.66, 0.12, 0.2), ...basket(0.66, -0.56, 1, "flint")];
+  for (let i = 0; i < 16; i++) { const [u, v] = polar(0.1 + rng() * 0.3, rng() * TAU); out.push(rock("flint", 0.2 + u, -0.62 + v * 0.6, 0.03, 0.045, 0.034, 0.022, rng, 0.3, 0)); }
+  return [...out, ...tufts([[-0.8, 0.5], [0.82, 0.2], [-0.8, -0.5], [0.1, 0.82]], rng)];
+}
+
+/** A loaded hand cart, its shafts resting toward +x, turned by `a`. */
+function cart(x: number, y: number, a: number, rng: Rng): Primitive[] {
+  const R = 0.21, bed = 0.27, out: Primitive[] = [box("logA", 0.72, 0.44, 0.05, 0, 0, bed), box("logB", 0.035, 0.44, 0.13, -0.34, 0, bed + 0.05)];
+  for (const s of [-1, 1]) {
+    out.push(box("logB", 0.72, 0.035, 0.13, 0, s * 0.22, bed + 0.05));
+    const rim = (i: number): [number, number, number] => [Math.cos(i * Math.PI / 7) * R, s * 0.29, R + 0.02 + Math.sin(i * Math.PI / 7) * R];
+    for (let i = 0; i < 14; i++) out.push(rod(rim(i), rim(i + 1), 0.028, 0.028, "bark", 6), ...(i % 2 ? [] : [rod([0, s * 0.29, R + 0.02], rim(i), 0.014, 0.014, "cut", 5)]));
+    out.push(rod([0, s * 0.255, R + 0.02], [0, s * 0.325, R + 0.02], 0.05, 0.05, "iron", 9), rod([0.3, s * 0.15, bed + 0.02], [0.8, s * 0.15, 0.06], 0.026, 0.022, "logA", 6));
+  }
+  out.push(rod([0.78, -0.19, 0.075], [0.78, 0.19, 0.075], 0.02, 0.02, "logB", 5),
+    ...sack(-0.16, -0.1, bed + 0.05, "linen", rng), ...sack(-0.16, 0.11, bed + 0.05, "linenB", rng), ...sack(0.14, -0.1, bed + 0.05, "linenB", rng), ...sack(0.14, 0.11, bed + 0.05, "linen", rng), ...sack(-0.02, 0, bed + 0.19, "linen", rng));
+  return moved(turned(out, a), x, y);
+}
+
+/** A tied sack standing on `z`. */
+const sack = (x: number, y: number, z: number, role: string, rng: Rng, k = 1): Primitive[] => [
+  rock(role, x, y, z + 0.085 * k, 0.14 * k, 0.12 * k, 0.11 * k, rng, 0.08, 1), cyl(role, 0.045 * k, 0.07 * k, x, y, z + 0.17 * k, 7, 0.06 * k), cyl("rope", 0.052 * k, 0.018, x, y, z + 0.18 * k, 8),
+];
+
+/** A carrier's back basket, flaring up, its load over the rim and its two straps. */
+const hotte = (x: number, y: number, full: string, rng: Rng): Primitive[] => [
+  cyl("reed", 0.075, 0.25, x, y, 0, 9, 0.125), cyl("reedB", 0.132, 0.028, x, y, 0.24, 9), cyl("reedB", 0.1, 0.02, x, y, 0.1, 9),
+  rock(full, x, y, 0.28, 0.095, 0.095, 0.07, rng, 0.2, 0), ...[-0.06, 0.06].map((d) => box("hideB", 0.025, 0.02, 0.24, x + d, y - 0.115, 0.01)),
+];
+
+/** A coil of rope flat on the ground. */
+const coil = (x: number, y: number): Primitive[] => [0.14, 0.11, 0.08].map((r, i) => cyl(i % 2 ? "bark" : "rope", r, 0.02 + i * 0.022, x, y, 0, 12)).concat(rod([x + 0.13, y, 0.02], [x + 0.25, y - 0.1, 0.018], 0.018, 0.018, "rope", 5));
+
+/** The carriers' rack: two forked posts, a bar, the carrying yokes leaning on it. */
+const carriers = (x: number, y: number): Primitive[] => moved([
+  ...[-0.33, 0.33].flatMap((u) => [rod([u, 0, 0], [u, 0, 0.66], 0.032, 0.024, "logB", 6), rod([u, 0, 0.6], [u * 1.14, 0, 0.74], 0.018, 0.012, "bark", 5)]),
+  rod([-0.4, 0, 0.64], [0.4, 0, 0.64], 0.022, 0.022, "logA", 6),
+  ...[-0.2, -0.02, 0.17].map((u) => rod([u, -0.2, 0], [u + 0.05, 0.01, 0.82], 0.018, 0.016, "cut", 6)),
+], x, y);
+
+/** The porters' flag: a red cloth with a swallow tail. */
+function redFlag(x: number, y: number): Primitive[] {
+  const cloth = sheet("cloth", [[0, 0, 1.36], [0.38, -0.02, 1.33], [0.26, -0.02, 1.22], [0.38, -0.02, 1.11], [0, 0, 1.08]], 0.025);
+  return [rod([x, y, 0], [x, y, 1.42], 0.03, 0.022, "logB", 7), cyl("cut", 0.035, 0.04, x, y, 1.42, 7), ...(cloth ? moved([cloth], x, y) : [])];
+}
+
+/** relay, 2 by 2: the porters' halt. One loaded cart, one thatched shelter over the goods, their rack and baskets. */
+function relay(rng: Rng): Primitive[] {
   return [...ground(2, 2, rng),
-    ...leanTo(0.38, 0.62, 0.78, rng), ...basket(0.12, 0.62, 1, "grain"), ...jar(0.6, 0.66, 1),
-    ...knapping(-0.34, -0.22, rng), ...stump(-0.7, 0.04, 0.1, 0.15),
-    ...quern(0.46, -0.34, 1.2, rng), ...quern(0.62, -0.7, 0.2, rng), ...basket(0.24, -0.66, 0.9, "flour"),
-    ...hide(-0.52, 0.66, 0), ...blocks(-0.7, -0.68, rng),
-    ...tufts([[-0.82, 0.38], [0.82, 0.1], [-0.1, -0.82], [-0.82, -0.32], [-0.1, 0.82]], rng)];
+    ...leanTo(0.4, 0.62, 0.78, rng), ...sack(0.26, 0.64, 0, "linen", rng), ...sack(0.56, 0.6, 0, "linenB", rng),
+    ...redFlag(-0.82, 0.78), ...carriers(-0.44, 0.64), ...hotte(-0.74, 0.14, "grain", rng), ...hotte(-0.46, 0.24, "stone", rng),
+    ...cart(-0.42, -0.52, -0.1, rng),
+    ...sack(0.72, -0.2, 0, "linenB", rng, 1.1), ...coil(0.6, -0.66),
+    ...tufts([[-0.82, -0.14], [0.82, 0.22], [0.1, -0.84], [-0.84, -0.8]], rng)];
 }
 
 const one = (draw: (rng: Rng) => Primitive[], n: number): Model => ({ w: n, d: n, parts: { Lone: draw } });
 /** The pieces by their name, footprint in tiles. */
-export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1", Model> = {
-  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2),
+export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1" | "relay", Model> = {
+  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2), relay: one(relay, 2),
 };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
@@ -207,7 +257,7 @@ function courtTile(kind: string, i: number): Primitive[] {
   return cellPrims(drawn.get(kind)!, m.w, m.d, i % m.w, Math.floor(i / m.w));
 }
 
-const WOOD = /^(bark|cut|log|ring)/, STONE = /^(stone|flint)/;
+const WOOD = /^(bark|cut|log|ring)/, STONE = /^(stone|flint|slate)/;
 export const age1court: BuildingArchetype = {
   id: "age1court",
   label: "Open-air pieces of age 1 (kind)",

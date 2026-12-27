@@ -12,8 +12,7 @@
     "granarySign": { "kit3d": { "kit": "store2_granary_sign" } },
     "loft": { "kit3d": { "kit": "store2_loft" } },
     "loftSign": { "kit3d": { "kit": "store2_loft_sign" } },
-    "relay": { "kit3d": { "kit": "store2_relay" } },
-    "relaySign": { "kit3d": { "kit": "store2_relay_sign" } },
+    "relay": { "kit3d": { "kit": "age1court_relay" } },
     "patio2": { "kit3d": { "kit": "store2_yard" } },
     "stock": { "kit3d": { "kit": "store1_reserve" } },
     "bench": { "kit3d": { "kit": "store2_bench" } },
@@ -60,6 +59,36 @@
           }
         ]
       }
+    },
+    "RelayLone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_relay_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "age1court_relay", "overrides": { "cell": 0 } }
+    },
+    "RelayLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_relay_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "age1court_relay", "overrides": { "cell": 1 } }
+    },
+    "RelayLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-age1court_relay_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-age1court_relay_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "age1court_relay", "overrides": { "cell": 2 } }
+    },
+    "RelayLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-age1court_relay_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-age1court_relay_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "age1court_relay", "overrides": { "cell": 3 } }
     },
     "Patio2Lone0": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store2_yard_inside_0_0", "keyR": 0, "h": 0 }] }] } },
     "Patio2Lone1": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store2_yard_inside_2_0", "keyR": 0, "h": 0 }] }] } },

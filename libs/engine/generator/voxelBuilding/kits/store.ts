@@ -334,10 +334,14 @@ const stop = (): Primitive[] => [
   box("wSawn", 0.6, 0.18, 0.05, 0, 0.26, 0.24), ...[-0.24, 0.24].map((x) => box("wTimber", 0.05, 0.14, 0.24, x, 0.26, 0)),
 ];
 
+/**
+ * A tile of the porters' relay laid tile by tile, its marker apart: the shelter and the flag stand on the marker only, the
+ * cart on one look only, so that a block of them never reads as a row of carts.
+ */
 const RELAY2: ((rng: Rng) => Primitive[])[] = [
-  (r) => [...handcart(-0.05, -0.05, r), sack("linen", -0.28, 0.3, 0, 0.16, r), sack("linen", -0.08, 0.32, 0, 0.14, r)],
-  (r) => [...barrow(-0.08, -0.22, r), ...barrow(0.06, 0.2, r), ...barrel(0.34, -0.06, 0.26, 0.1)],
-  (r) => [...stop(), sack("fibre", -0.2, -0.28, 0, 0.17, r), sack("linen", 0.02, -0.3, 0, 0.15, r), ...crate(0.26, -0.28, 0, 0.17)],
+  (r) => [sack("linen", -0.2, 0.1, 0, 0.18, r), sack("fibre", 0.04, 0.18, 0, 0.16, r), sack("linen", -0.08, 0.12, 0.15, 0.13, r), ...coil(0.2, -0.22, 0.016)],
+  (r) => handcart(-0.05, 0, r),
+  (r) => [...hotte(0.2, 0.18, 0.016, "fibre", r), rock("stone", -0.26, -0.2, 0.03, 0.08, 0.07, 0.05, r)],
 ];
 
 const bench2 = (x: number, y: number): Primitive[] => [
@@ -365,7 +369,7 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
     case "loft":
       return loft(sign, shape, ctx, v, rng, params);
     case "relay":
-      return [...paved(), ...(sign ? [...stop(), ...handcart(-0.06, -0.24, rng), box("wTimber", 0.07, 0.07, 1.4, -0.4, -0.4, 0), box("wSawn", 0.34, 0.05, 0.14, -0.27, -0.4, 1.18), box("wSawn", 0.05, 0.3, 0.12, -0.4, -0.27, 1.02), box("clothRed", 0.1, 0.1, 0.1, -0.4, -0.4, 1.4)] : RELAY2[v](rng))];
+      return [...paved(), ...(sign ? [...stop(), ...hotteRack(0, -0.2, rng), ...coil(0.3, -0.38, 0.016), box("wTimber", 0.07, 0.07, 1.4, -0.4, -0.4, 0), box("wSawn", 0.34, 0.05, 0.14, -0.27, -0.4, 1.18), box("wSawn", 0.05, 0.3, 0.12, -0.4, -0.27, 1.02), box("clothRed", 0.1, 0.1, 0.1, -0.4, -0.4, 1.4)] : RELAY2[v](rng))];
     case "base":
       // the storekeeper's booth: a small shingled stall, his counter, the scales
       return [...paved(), ...moved(stop(), 0, -0.06), box("wSawn", 0.6, 0.16, 0.34, 0, -0.14, 0), box("plankB", 0.66, 0.2, 0.04, 0, -0.14, 0.34),

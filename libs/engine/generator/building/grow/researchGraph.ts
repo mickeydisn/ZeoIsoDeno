@@ -82,7 +82,8 @@ const laid = (body: Body, part: string, i: number) => body.passage ? part === "L
 /** Every tile of the models of an age and before: its name, and which tile of which kit draws it. */
 function models(site: SiteNames, age: number): One[] {
   const { kinds, courts } = site.family, out: One[] = [], add = (kind: string, of: number, w: number, d: number, parts: string[]) => {
-    const older = site.old?.(kind);
+    // a lent picture stands for the whole model: the older tiles are not asked for
+    const older = site.borrow?.[kind] ? null : site.old?.(kind);
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
     const body = site.family.bodies[kind], lent = site.borrow?.[kind];

@@ -1,5 +1,6 @@
 /** The growing storages of ages 1 and 2 (stores12Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import { trade } from "./crafts1Graph.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 import { type StoreBlock, STORES1, STORES1_KINDS, STORES2, STORES2_KINDS } from "./stores12Kinds.ts";
@@ -38,6 +39,8 @@ const SITES: Record<1 | 2, SiteNames> = {
     borrow: {
       // the ground and the plants of age 1 too: every age before is in the graph
       ground1: { kit: "home2_ground" }, plants1: { kit: "home2_plants" }, ...own(2),
+      // one scene over the two tiles by two (voxelBuilding/kits/age1Court.ts)
+      relay: { kit: "age1court_relay", faces: trade("relay") },
       // the roof on posts, whatever the look
       stock: thing("store1_reserve", [15, 15, 15]), bench: thing("store2_bench"), lamp: thing("store2_lamp"), well: thing("store2_well"),
     },
