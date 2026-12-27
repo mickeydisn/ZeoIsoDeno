@@ -42,5 +42,14 @@ const PER_ART = 3;
 /** Px of the page's canvas for one of the page: a few times those of pixel art, whatever the zoom; the worker enlarges it. */
 export const canvasRatio = (d: Definition, screen: number): number => Math.min(isArt(d) ? d.ratio * PER_ART : d.ratio, screen || 1);
 
+/**
+ * The three zooms of a phone, the farthest first: a px of the pictures (or of their halves) takes one, one, then two
+ * px of the page, so nothing is ever stretched between two sizes. In pixel art the page's canvas is then drawn at one px for one.
+ */
+export const zoomSteps = (d: Definition): [number, number, number] => {
+  const own = isArt(d) ? d.ratio : 0.5;
+  return [own / 2, own, own * 2];
+};
+
 /** The canvas is stretched to the window: are its px to stay square? In pixel art, only when each takes whole px of the screen. */
 export const isSquare = (d: Definition, screen: number): boolean => d.scale < 1 && (!isArt(d) || Number.isInteger((screen || 1) / canvasRatio(d, screen)));

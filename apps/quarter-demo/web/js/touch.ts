@@ -1,6 +1,6 @@
 /**
  * The fingers on the map: one moves it, two zoom round the point between them (and move it), a short touch that does
- * not move chooses. The mouse does the same with its button, and its wheel zooms. Pure: the page gives the pointers.
+ * not move chooses. The mouse does the same with its button, and its wheel zooms. `fixed`: only the buttons change the zoom (a phone). Pure: the page gives the pointers.
  */
 import type { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { ZOOM_NOTCH } from "@iso-engine/iso/camera.ts";
@@ -18,7 +18,7 @@ export class Touch {
   private fingers = new Map<number, Finger>();
   /** The touch that may still choose: where and when it began. */
   private tap: (Finger & { at: number }) | null = null;
-  constructor(private camera: Pick<SceneCamera, "drag" | "pinch" | "zoomBy">, private win: () => Window2D, private held: () => void, private chosen: (x: number, y: number) => void) {}
+  constructor(private camera: Pick<SceneCamera, "drag" | "pinch" | "zoomBy">, private win: () => Window2D, private held: () => void, private chosen: (x: number, y: number) => void, private fixed = false) {}
 
   down(id: number, x: number, y: number, now: number): void {
     this.fingers.set(id, { x, y });
@@ -38,7 +38,7 @@ export class Touch {
     const after = this.span();
     if (!before || !after) return this.camera.drag(x - was.x, y - was.y);
     this.camera.drag(after.x - before.x, after.y - before.y);
-    if (before.size > 0) this.camera.pinch(after.size / before.size, { sx: after.x, sy: after.y }, this.win());
+    if (before.size > 0 && !this.fixed) this.camera.pinch(after.size / before.size, { sx: after.x, sy: after.y }, this.win());
   }
 
   up(id: number, now: number): void {
@@ -55,6 +55,7 @@ export class Touch {
   }
 
   wheel(notches: number, x: number, y: number): void {
+    if (this.fixed) return;
     this.held();
     this.camera.zoomBy(ZOOM_NOTCH ** Math.max(-3, Math.min(3, notches)), { sx: x, sy: y });
   }

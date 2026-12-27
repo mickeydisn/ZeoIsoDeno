@@ -93,6 +93,8 @@ export class Ui {
   private againBtn = button("again", "plain again", () => this.again(), "Refaire autrement", "dice");
   private stopMini = button("stop", "stop", () => this.stop(), "Stop");
   private cutEl = h("div", { class: "cut", attrs: { role: "alertdialog", "aria-label": "Démolir" } });
+  /** The zooms of a phone, far to near. */
+  private zooms = h("div", { class: "zooms", attrs: { role: "group", "aria-label": "Zoom" } });
   private toast = h("p", { class: "toast", attrs: { role: "status" } });
 
   demo: Demo | null = null;
@@ -118,7 +120,7 @@ export class Ui {
   private held = false;
   private late = false;
 
-  constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf">, private act: UiActions, pick: Choice, private definition: Definition) {
+  constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf" | "steps" | "zoomStep" | "zoomTo">, private act: UiActions, pick: Choice, private definition: Definition) {
     this.pick = pick;
     this.pill.append(h("span", { class: "words" }, this.pillName, this.pillSub), h("i", { class: "glyph help" }));
     this.head.append(this.homeBtn, this.wreckBtn, this.hint);
@@ -129,7 +131,8 @@ export class Ui {
     this.sheet.hidden = true;
     this.dock.append(this.fullBtn);
     this.mini.append(this.showBtn, this.stopMini);
-    this.world.append(this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.cutEl, this.sheet);
+    this.world.append(this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.zooms, this.cutEl, this.sheet);
+    for (const i of scene.steps?.keys() ?? []) this.zooms.append(h("button", { type: "button", class: "sq", attrs: { "aria-label": `Zoom ${i + 1}` }, onclick: () => scene.zoomTo(i) }, String(i + 1)));
     this.world.hidden = true;
     host.append(this.homeEl, this.world, this.toast);
     host.classList.add("home-on");
@@ -223,6 +226,12 @@ export class Ui {
       this.drawCut();
     });
     this.drawCut();
+  }
+
+  /** Each frame: the button of the zoom one is at. */
+  markZoom(): void {
+    const { zoomStep: step } = this.scene;
+    [...this.zooms.children].forEach((b, i) => b.classList.contains("on") !== (i === step) && (b.classList.toggle("on", i === step), b.setAttribute("aria-pressed", String(i === step))));
   }
 
   /** Each frame: the card sits beside its piece, never over it: above, else below, else at a side; inside the free area. */
@@ -401,7 +410,7 @@ export class Ui {
     this.sheet.hidden = !on;
     this.pill.setAttribute("aria-expanded", String(on));
     this.helpBtn.setAttribute("aria-expanded", String(on));
-    for (const el of [this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini]) el.toggleAttribute("inert", on);
+    for (const el of [this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.zooms]) el.toggleAttribute("inert", on);
     if (!on) return;
     this.drawSheet();
     this.sheetBody.scrollTop = 0;

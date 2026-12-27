@@ -194,6 +194,10 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .sq.big { width: 52px; height: 52px; min-width: 52px; min-height: 52px;}
 .sq.big .glyph { width: 26px; height: 26px; }
 .sq.on { box-shadow: inset 0 0 0 2px var(--gold); }
+/* the zooms of a phone, at the right above the bottom bar, in full screen too */
+.zooms { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 68px); display: flex; flex-direction: column-reverse; gap: 6px; }
+.zooms .sq { background: var(--panel); font-size: 17px; font-weight: 700; }
+.zooms .sq.on { background: var(--gold); color: #1d1d1f; }
 
 /* the small button of the full screen: the menus back, and the stop */
 .mini { position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); display: none; gap: 8px; white-space: nowrap; }

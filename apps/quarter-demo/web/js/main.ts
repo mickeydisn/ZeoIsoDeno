@@ -82,7 +82,7 @@ async function start(): Promise<void> {
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
   }, first, definition);
-  scene.onFrame = () => ui.placeCut();
+  scene.onFrame = () => (ui.placeCut(), ui.markZoom());
   addEventListener("resize", () => setTimeout(() => scene.refit(), 60));
   // the trial script (?trial only): the parts are read from the page
   if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).trial = { scene, ui, get demo() { return demo; } };
@@ -142,7 +142,7 @@ async function start(): Promise<void> {
   scene.frameOn(demo.quarters(), () => ui.free());
   fresh = !demo.town;
 
-  const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => ui.tap(scene.pieceAt(x, y)));
+  const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => ui.tap(scene.pieceAt(x, y)), !!scene.steps);
   canvas.addEventListener("pointerdown", (e) => (canvas.setPointerCapture(e.pointerId), scene.touched(), touch.down(e.pointerId, e.clientX, e.clientY, e.timeStamp)));
   canvas.addEventListener("pointermove", (e) => (touch.move(e.pointerId, e.clientX, e.clientY)));
   canvas.addEventListener("pointerup", (e) => touch.up(e.pointerId, e.timeStamp));

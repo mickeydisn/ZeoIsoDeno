@@ -21,14 +21,14 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { canvasRatio, type Definition, isSquare } from "@iso-game/page/definition.ts";
+import { canvasRatio, type Definition, isArt, isSquare, zoomSteps } from "@iso-game/page/definition.ts";
 import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
 const ITEM_PX = 39;
 const EARTH = COATS.find((c) => c.name === "Terre")!.id, GREEN = "#7ee08a", LIGHT = "#ff6a4a";
 /** Pictures a second while something moves (half on a phone), and when nothing does; ms a movement is still felt. */
-const SWIFT = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 30 : 60, CALM = 12, FELT = 1200;
+const PHONE = isPhone(navigator.userAgent, navigator.maxTouchPoints), SWIFT = PHONE ? 30 : 60, CALM = 12, FELT = 1200;
 /** The farthest zoom: four quarters whole on a phone. */
 const FAR = 0.12;
 /** Ms of a glide of the view. */
@@ -51,6 +51,8 @@ export class DemoScene {
   readonly client: SceneClient;
   readonly grow: GrowOff;
   readonly flag = new GrowFlag();
+  /** The only zooms of a phone, the farthest first; null: any zoom. */
+  readonly steps: readonly number[] | null;
   /** Called at the end of each picture (the card of a unit follows its piece). */
   onFrame: () => void = () => {};
   land: GameLand;
@@ -71,6 +73,7 @@ export class DemoScene {
   private framed: { ids: number[]; free: () => Free } | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; preloaded(m: SceneToPage["preloaded"]): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }, private definition: Definition) {
+    this.steps = PHONE ? zoomSteps(definition) : null;
     this.land = this.makeLand(conf);
     this.client = new SceneClient({
       worker: new Worker(new URL("./sceneWorker.ts", import.meta.url), { type: "module" }),
@@ -81,7 +84,7 @@ export class DemoScene {
     });
     this.client.camera.zoomMin = FAR;
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
-    if (isSquare(definition, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
+    if (this.exact ? Number.isInteger(devicePixelRatio) : isSquare(definition, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config, growConfigs);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -91,8 +94,12 @@ export class DemoScene {
 
   private makeLand = (conf: MapConf) => new GameLand(conf, this.files, { mountains: 5, earthworks: true });
   private levelAt = (x: number, y: number): number => terrace(this.levels.get(tileKey(x, y)) ?? this.land.lvlAt(x, y));
+  /** Pixel art at the zooms of a phone: one px of the canvas for one of the page. */
+  private get exact(): boolean {
+    return !!this.steps && isArt(this.definition);
+  }
   private size(): void {
-    this.client.resize(innerWidth, innerHeight, canvasRatio(this.definition, devicePixelRatio));
+    this.client.resize(innerWidth, innerHeight, this.exact ? 1 : canvasRatio(this.definition, devicePixelRatio));
     this.touched();
   }
 
@@ -273,8 +280,26 @@ export class DemoScene {
       return this.refit();
     }
     this.framed = list.length ? { ids: list.map((p) => p.id), free } : null;
-    const zoom = box && this.zoomOf(box, free(), closest);
-    this.go(from, box ? this.viewOf(box, free(), how === "new" ? Math.max(NEAR, Math.min(zoom!, this.zoomOf(box, free(), Infinity) / ROOM)) : zoom!) : this.viewOf({ x: 0.5, y: 0.5, z: this.levelAt(0, 0), x0: -200, x1: 200, y0: -200, y1: 200 }, free(), 1), true);
+    const whole = box && this.zoomOf(box, free(), closest);
+    const zoom = whole && this.stepOf(how === "new" ? Math.max(NEAR, Math.min(whole, this.zoomOf(box, free(), Infinity) / ROOM)) : whole);
+    this.go(from, box ? this.viewOf(box, free(), zoom!) : this.viewOf({ x: 0.5, y: 0.5, z: this.levelAt(0, 0), x0: -200, x1: 200, y0: -200, y1: 200 }, free(), this.stepOf(1)), true);
+  }
+
+  /** The nearest of the zooms of a phone that is no closer than this one. */
+  private stepOf(zoom: number): number {
+    return this.steps ? this.steps.findLast((s) => s <= zoom * 1.001) ?? this.steps[0] : zoom;
+  }
+  /** Which of `steps` the view is at. */
+  get zoomStep(): number {
+    const { zoom } = this.glide?.to ?? this.client.camera.view;
+    return (this.steps ?? []).findIndex((s) => Math.abs(s - zoom) < 0.001);
+  }
+  /** Goes to this one of `steps` at once: round the quarter framed, else round the middle of the window. */
+  zoomTo(step: number): void {
+    const { client, framed, demo } = this, zoom = this.steps?.[step], from = client.camera.view;
+    if (!zoom) return;
+    const box = framed && demo && this.boxOf(demo.quarters().filter((p) => framed.ids.includes(p.id)));
+    this.go(from, box ? this.viewOf(box, framed.free(), zoom) : { ...from, zoom }, true);
   }
 
   /** A quarter framed grew out of sight: its middle comes back to the middle. */

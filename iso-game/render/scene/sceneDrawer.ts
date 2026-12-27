@@ -314,7 +314,8 @@ export class SceneDrawer {
     if (this.halved < 0) { for (this.halved = 0; per(this.halved) > MOST;) this.halved++; }
     let n = this.halved;
     while (per(n) > MOST * SLACK) n++;
-    while (n > 0 && per(n - 1) < MOST / SLACK) n--;
+    // the size that falls px for px is taken as soon as it does
+    while (n > 0 && per(n - 1) < MOST * 1.001) n--;
     if (n !== this.halved) {
       if (per(this.halved) > HARD) this.halved = n;
       else if (now - this.zoomedAt < STILL) this.due = this.zoomedAt + STILL;
@@ -322,6 +323,9 @@ export class SceneDrawer {
       else this.due = 0;
     }
     this.window = window(this.halved);
+    // each px takes a whole number of the canvas's: it falls on them, not between two, or a move would blur it
+    const { from, span } = this.window, times = this.page.canvas.width / span[0], whole = Math.round(times);
+    if (whole && Math.abs(times - whole) < 0.01) this.window.from = [Math.round(from[0] * whole) / whole, Math.round(from[1] * whole) / whole];
     const { screen } = this.window, { canvas } = this.ctx;
     if (canvas.width !== screen.w || canvas.height !== screen.h) canvas.width = screen.w, canvas.height = screen.h;
     return screen;

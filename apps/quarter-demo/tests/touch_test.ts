@@ -39,3 +39,13 @@ Deno.test("touch: two fingers zoom round the point between them, and choose noth
   touch.up(1, 50), touch.up(2, 60);
   assertEquals(chosen, []);
 });
+
+Deno.test("touch: on a phone two fingers move the land and never zoom it", () => {
+  const camera = new SceneCamera();
+  camera.lookAt(0, 0, 0);
+  const touch = new Touch(camera, () => win, () => {}, () => {}, true), { zoom, x } = camera.view;
+  touch.down(1, 100, 400, 0), touch.down(2, 200, 400, 0);
+  touch.move(1, 60, 400), touch.move(2, 300, 420), touch.wheel(2, 100, 100);
+  assertEquals(camera.view.zoom, zoom);
+  assert(camera.view.x !== x);
+});

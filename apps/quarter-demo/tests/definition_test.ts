@@ -6,7 +6,7 @@ import { reduceCell } from "@iso-engine/asset/pixelCells.ts";
 import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
-import { canvasRatio, DEFINITIONS, definitionOf, isSeen } from "@iso-game/page/definition.ts";
+import { canvasRatio, DEFINITIONS, definitionOf, isArt, isSeen, zoomSteps } from "@iso-game/page/definition.ts";
 import { assetSrcPath, reducedSrcPath, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { cellsOf, reducedFile, solidMap } from "../reduce.ts";
@@ -193,5 +193,12 @@ Deno.test("definition: a cell taken from a reduced sheet is the one made from th
       assertEquals(lost.cell, before.cell);
       assertEquals([before.asked.length, after.asked, lost.asked.length], [1, [`/${reducedSrcPath(group.src, n)}`], 2]);
     }
+  }
+});
+
+Deno.test("definition: at the zooms of a phone, a px of the pictures or of their halves takes whole px of the page", () => {
+  for (const d of DEFINITIONS.filter(isArt)) {
+    // px of the page for one of the art: half pictures at the farthest, then the pictures themselves
+    assertEquals(zoomSteps(d).map((zoom, i) => Math.round(zoom / (d.scale * 2 / (i ? 1 : 2)) * 1e6) / 1e6), [1, 1, 2], d.id);
   }
 });
