@@ -47,7 +47,7 @@ function stage() {
   };
   const scene = { mode: "player", lively: false, walk: { pos: { x: 0, y: 0 }, release() {} }, step: (): void => void steps++ };
   const client = { camera, pace: (fps: number, rest: boolean) => void sent.push(`${fps} ${rest}`), send: (what: string, m: unknown) => void sent.push(`${what} ${JSON.stringify(m)}`) };
-  const s = new StageIso(scene as never, client as never, () => ({ prepare: () => false }) as never, () => {}, undefined, clock);
+  const s = new StageIso(scene as never, client as never, () => ({ prepare: () => false, land: { trim: () => {} } }) as never, () => {}, undefined, clock);
   s.apply({ fps: 30, textScale: 1 } as never);
   return { s, run, sent, camera, scene };
 }

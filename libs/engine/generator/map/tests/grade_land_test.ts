@@ -84,3 +84,48 @@ Deno.test("a land in blocks asks for a bridge only over the tiles drawn as water
   assert(shore > 0, "the shores of these maps show the difference");
   console.log(`${shore} tiles of 24000 were called water and drawn as land`);
 });
+
+Deno.test("a land that dropped chunks answers as before: ground, plants, moved ground, undo, works", () => {
+  const conf = landConf(base, "vallee495"), land = new GameLand(conf, plants, { earthworks: true });
+  // across the border of four chunks
+  const earth = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`${i - 6},${i % 2 - 1}`, 7]));
+  const read = () => {
+    const out: unknown[] = [];
+    for (let y = -8; y < 8; y++) for (let x = -8; x < 8; x++) out.push([land.lvlAt(x, y), land.naturalAt(x, y), Math.fround(land.corner(x, y).y), land.plantAt(x, y)?.label, land.oreAt(x, y)]);
+    return [out, [...land.works()]];
+  };
+  land.sync({ earth });
+  const before = read(), held = land.chunk(0, 0);
+  land.trim(0, 0);
+  assert(!land.keep(0, 0) && !land.keep(-1, -1));
+  assertEquals(read(), before);
+  assert(land.chunk(0, 0) !== held);
+  // undone while the chunks are gone
+  land.trim(0, 0);
+  land.sync({ earth: {} });
+  const undone = read(), fresh = new GameLand(conf, plants, { earthworks: true });
+  for (let x = -6; x < 6; x++) assertEquals([land.lvlAt(x, 0), Math.fround(land.corner(x, 0).y)], [fresh.lvlAt(x, 0), Math.fround(fresh.corner(x, 0).y)]);
+  land.trim(0, 0);
+  assertEquals(read(), undone);
+});
+
+Deno.test("a chunk read every round stays, the ones no longer read go", () => {
+  const land = new GameLand(landConf(base, "vallee495"), plants);
+  const read = land.chunk(0, 0), left = land.chunk(1, 0);
+  for (let round = 0; round < 6; round++) {
+    land.lvlAt(0, 0);
+    land.trim(1);
+  }
+  assert(land.chunk(0, 0) === read);
+  assert(land.chunk(1, 0) !== left);
+});
+
+Deno.test("more chunks in use than the most kept are all kept", () => {
+  const land = new GameLand(landConf(base, "vallee495"), plants);
+  const all = [0, 1, 2, 3].map((cx) => land.chunk(cx, 0));
+  for (let round = 0; round < 6; round++) {
+    for (let cx = 0; cx < 4; cx++) land.chunk(cx, 0);
+    land.trim(2);
+  }
+  for (let cx = 0; cx < 4; cx++) assert(land.chunk(cx, 0) === all[cx]);
+});

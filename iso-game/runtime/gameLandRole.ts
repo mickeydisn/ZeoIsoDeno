@@ -45,6 +45,9 @@ export function packGameSquare(land: GameLand, cx: number, cy: number): LandSqua
   return s;
 }
 
+/** Chunks this worker keeps, the latest read: its land is only read to make squares. */
+const KEPT = 64;
+
 /** Runs in the second worker (`&role=land&game`): one square at a time, so another land is heard at once. */
 export function gameLandRole(): void {
   const scope = self as unknown as { postMessage(m: Answer, transfer?: Transferable[]): void };
@@ -55,6 +58,7 @@ export function gameLandRole(): void {
     try {
       const square = packGameSquare(land, at[0], at[1]);
       scope.postMessage({ turn, square }, [square.levels.buffer, square.colors.buffer, square.kinds.buffer]);
+      land.trim(KEPT, 0);
     } catch (e) {
       scope.postMessage({ failed: String(e) });
     }

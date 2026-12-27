@@ -26,7 +26,6 @@ const seen = (p: LandPlant): PlantSeen => ({ ...p, height: plantHeight(p) });
 
 export class LandIso implements SceneLand {
   private flat = new Map<string, number>();
-  private ready = new Set<string>();
 
   constructor(readonly land: GameLand) {}
 
@@ -79,10 +78,8 @@ export class LandIso implements SceneLand {
     for (let r = 0; r <= reach; r++) {
       for (let dx = -r; dx <= r; dx++) {
         for (let dy = -r; dy <= r; dy++) {
-          const k = key(cx + dx, cy + dy);
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || this.ready.has(k)) continue;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || this.land.keep(cx + dx, cy + dy)) continue;
           this.land.chunk(cx + dx, cy + dy);
-          this.ready.add(k);
           return true;
         }
       }

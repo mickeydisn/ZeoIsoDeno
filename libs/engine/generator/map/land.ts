@@ -57,6 +57,8 @@ const chunkKey = (cx: number, cy: number) => (cx + 32768) * 65536 + cy + 32768;
 interface Held {
   region: MapRegion;
   corners: Float32Array;
+  /** The round (see `trim`) it was last read in. */
+  seen: number;
 }
 
 export class GameLand {
@@ -65,6 +67,7 @@ export class GameLand {
   private kinds: (PlantKind | null)[];
   private patch: Map<string, PatchedTile>;
   private chunks = new Map<number, Held>();
+  private round = 0;
   private ores = new Map<string, number>();
   private taken = new Set<string>();
   /** The levels moved (the state's `earth`) and, by moved tile, the level of the map. */
@@ -137,9 +140,37 @@ export class GameLand {
     return this.held(cx, cy).region;
   }
 
+  /** Is chunk (cx, cy) there? It counts as read. */
+  keep(cx: number, cy: number): boolean {
+    const held = this.chunks.get(chunkKey(cx, cy));
+    if (held) held.seen = this.round;
+    return !!held;
+  }
+
+  /**
+   * Starts a new round. Over `max` chunks, those not read in the last `spare` rounds are dropped, the oldest first: a
+   * chunk is only the map (and the earth moved, laid again when it is made again). Never call it while reading.
+   */
+  trim(max: number, spare = 3): void {
+    this.round++;
+    const over = this.chunks.size - max;
+    if (over <= 0) return;
+    const old = [...this.chunks].filter(([, c]) => this.round - c.seen > spare).sort((a, b) => a[1].seen - b[1].seen).slice(0, over);
+    if (!old.length) return;
+    for (const [k] of old) this.chunks.delete(k);
+    for (const k of this.ores.keys()) {
+      const [x, y] = k.split(",").map(Number);
+      if (!this.chunks.has(chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(y / CHUNK_SIZE)))) this.ores.delete(k);
+    }
+  }
+
   private held(cx: number, cy: number): Held {
     let held = this.chunks.get(chunkKey(cx, cy));
-    if (held) return held;
+    if (held) {
+      // written only when it changes: a plain write here slows every read of the land
+      if (held.seen !== this.round) held.seen = this.round;
+      return held;
+    }
     const x = cx * CHUNK_SIZE, y = cy * CHUNK_SIZE;
     const region = generateRegion(this.conf, { x, y, size: CHUNK_SIZE, step: 1 }, undefined, this.cm);
     if (this.patch.size) {
@@ -151,7 +182,7 @@ export class GameLand {
         region.item[i] = -1;
       }
     }
-    this.chunks.set(chunkKey(cx, cy), held = { region, corners: new Float32Array(CHUNK_SIZE * CHUNK_SIZE).fill(NaN) });
+    this.chunks.set(chunkKey(cx, cy), held = { region, corners: new Float32Array(CHUNK_SIZE * CHUNK_SIZE).fill(NaN), seen: this.round });
     for (const [tx, ty, to] of this.earthOf(cx, cy)) this.level(tx, ty, to);
     return held;
   }
