@@ -56,7 +56,8 @@ async function start(): Promise<void> {
   let ground: Ground = first.ground;
   let demo!: Demo; // set by enter(), before any panel reads it
 
-  const definition = definitionOf(readLocal(CONFIG).definition);
+  // until one is chosen: the lightest, smooth on a phone
+  const definition = definitionOf(readLocal(CONFIG).definition ?? "mini");
   usePictures(definition.scale);
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {
     landed: () => loading.classList.add("gone"),
