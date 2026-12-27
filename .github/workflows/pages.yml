@@ -1,0 +1,45 @@
+name: pages
+
+# The demonstrator of the quarters as plain files, on the branch gh-pages:
+# https://mickeydisn.github.io/ZeoIsoDeno/quarter-demo/
+# Once, in the settings of the repository: Pages, "Deploy from a branch", gh-pages, / (root).
+on:
+  push:
+    branches: [noel-2026]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  quarter-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            apps
+            iso-config
+            iso-game
+            libs
+            img/asset-opti
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Write the site
+        run: deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site"
+      # one commit, made again each time: the branch never grows
+      - name: Put it on gh-pages
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Site of $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
