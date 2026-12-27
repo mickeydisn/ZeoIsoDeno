@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "age1court",
+  "style": "lowpoly",
+  "description": "Open-air pieces of age 1: patio1",
+  "palette": {},
+  "params": {
+    "kind": "patio1"
+  }
+}

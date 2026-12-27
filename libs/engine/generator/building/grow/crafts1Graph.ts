@@ -1,10 +1,12 @@
 /** The growing craft camp of age 1 (crafts1Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
-import { MIDDLE } from "./crafts2Graph.ts";
+import type { Face } from "../types.ts";
 import { CRAFTS1, CRAFTS1_KINDS } from "./crafts1Kinds.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 
+/** A trade of two by two keeps the sides its tiles had: the door (outD) keeps the way to it free (layout.ts). */
+const trade = (l: string): Face[] => [["out", "l", "l", "out"], ["outD", "out", "l", "l"], ["l", "l", "out", "out"], ["l", "out", "out", "l"]].map((f) => f.map((s) => `${l}_${s}`) as Face);
 const SITES: SiteNames = {
   family: CRAFTS1, kit: "craft", id: "grow_craft",
   ages: { 1: { name: "Growing Craft Camp", text: "Age 1: the flat stones, the fire and the school, each a small open shop, yards of logs and winding paths.", does: "slab1" } },
@@ -17,9 +19,10 @@ const SITES: SiteNames = {
   borrow: {
     ground1: { kit: "home1_ground" }, plants1: { kit: "home1_plants" },
     core1: { kit: "craft1_base", at: [3], flat: true }, sign: { kit: "craft1_base", at: [0], flat: true },
-    // its logs and stumps, not its fire: a yard is not to be taken for the hearth a worker cooks at
-    patio1: { kit: "home1_hearth", at: MIDDLE.map((i) => i === 12 ? 14 : i) },
-    workyard1: { kit: "home1_hearth", at: Array.from({ length: 25 }, (_, i) => i % 24) },
+    // the open-air pieces of the age (voxelBuilding/kits/age1Court.ts)
+    patio1: { kit: "age1court_patio" },
+    hearth1: { kit: "age1court_hearth", faces: trade("hearth1") }, slab1: { kit: "age1court_slab", faces: trade("slab1") },
+    workyard1: { kit: "home1_hearth", more: "home1_hearth_b" },
   },
 };
 export const craft1Graph = (): BuildingGraph => siteGraph(SITES, 1);

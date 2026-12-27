@@ -57,7 +57,9 @@ Deno.test("the nursery plants on the plantations only; the trees are cut, saved 
   for (let i = 0; i < 100; i++) step();
   camp().level = 3;
   for (const kind of ["yard", "worker", "wood", "nursery", "grove"]) order(kind);
-  assertEquals(groveOf(camp()).length, 8);
+  // one order: three or four pieces of two tiles by two
+  const one = groveOf(camp()).length;
+  assert(one === 12 || one === 16, `${one}`);
   const n = s.nextId++;
   s.citizens.push({ id: n, name: "a", home: hut, job: null, depot: null, phase: "idle", x: 0, y: -1, carry: null, route: [], leg: 0, timer: 0, why: null });
   s.placed.find((p) => p.id === pile)!.store = [{ id: "seed_tree", n: 40 }];
@@ -72,10 +74,10 @@ Deno.test("the nursery plants on the plantations only; the trees are cut, saved 
   assert(supplyAround(s, rules, withFarm(view, s)!, ex, at)! > 0);
   // a save keeps the plantation and its trees, and a growth does too
   s = parse(serialize(s)).state!;
-  assertEquals(groveOf(camp()).length, 8);
+  assertEquals(groveOf(camp()).length, one);
   const before = Object.keys(s.planted!);
   order("grove");
-  assert(groveOf(camp()).length > 8);
+  assert(groveOf(camp()).length >= one + 12);
   assertEquals(before.filter((k) => !(k in s.planted!)), []);
 });
 

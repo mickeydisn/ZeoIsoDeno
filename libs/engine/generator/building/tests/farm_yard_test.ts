@@ -1,21 +1,20 @@
-/** The free yards: what grows twice as big, and no cell left empty between the workshops and the ways. */
+/** The farm of small pieces placed whole: what each order places, and nothing on top of anything. */
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk } from "../../../game/growTypes.ts";
-import { tileLayer } from "../config/model.ts";
 import { grow } from "../grow/grow.ts";
+import { FARM2 } from "../grow/farm2Kinds.ts";
 import { BUILDINGS } from "./buildings.ts";
+import { faultsOf } from "./quarterChecks.ts";
 
 type Ok = GrowAnswer & { ok: true };
 const unit = (target: string, steps: number) => ({ target, bias: "radial" as const, targetFirst: true, steps });
-const layers = (id: string) => new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name!, tileLayer(t)]));
-
 /** A building grown order after order, at the reach of the rules. */
-function grown(config: string, seed: number, units: GrowAsk["units"], each: (a: Ok, i: number) => void = () => {}): Ok {
+function grown(config: string, seed: number, units: GrowAsk["units"], each: (a: Ok, i: number) => void = () => {}, blocked: string[] = []): Ok {
   let a!: Ok;
   const done = (n: number) => n ? [{ kind: "x", n }] : [];
   [null, ...units].forEach((u, n) => {
     const from = a && { from: { names: a.names, grown: a.grown, closed: a.closed, done: done(n - 1) } };
-    const next = grow(BUILDINGS[config], { config, seed, units: u ? [u] : [], blocked: [], reach: 16, footprint: ["0,0"], ...from });
+    const next = grow(BUILDINGS[config], { config, seed, units: u ? [u] : [], blocked, reach: 16, footprint: ["0,0"], ...from });
     assert(next.ok, `${config} ${seed}: unit ${n}`);
     a = next;
     if (u) each(a, n - 1);
@@ -23,52 +22,47 @@ function grown(config: string, seed: number, units: GrowAsk["units"], each: (a: 
   return a;
 }
 
-/** The empty cells no way out reaches, and those with three sides taken. */
-function holes(config: string, a: Ok): string[] {
-  const layer = layers(config);
-  const taken = new Set([...a.grown, ...a.closed].filter((c) => !["X", "0"].includes(layer.get(a.names[c[2]])!) && a.names[c[2]] !== "Prop").map((c) => `${c[0]},${c[1]}`)).add("0,0");
-  const around = (k: string) => {
-    const [x, y] = k.split(",").map(Number);
-    return [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`];
-  };
-  const inside = (k: string) => k.split(",").every((v) => Math.abs(Number(v)) <= 18);
-  const out = new Set(["-18,-18"]);
-  for (const c of out) for (const n of around(c)) if (inside(n) && !taken.has(n)) out.add(n);
-  const bad: string[] = [];
-  for (let x = -16; x <= 16; x++) {
-    for (let y = -16; y <= 16; y++) {
-      const k = `${x},${y}`;
-      if (!taken.has(k) && (!out.has(k) || around(k).filter((n) => taken.has(n)).length >= 3)) bad.push(k);
-    }
-  }
-  return bad;
-}
+/** The tiles one order placed whose name starts so. */
+const of = (a: Ok, prefix: string) => a.steps.filter((s) => a.names[s.cell[2]].startsWith(prefix)).length;
 
-Deno.test("the farm: plantations grow twice as big, and 32 orders find room", () => {
-  const twice = ["field", "goat", "sheep", "henhouse", "garden", "reaper"], once = ["kitchen", "stable"];
-  const all = [...twice, ...once];
+Deno.test("the farm: blocks two by two, a field in several pieces with the sower's house, and 32 orders find room", () => {
+  const all = ["field", "goat", "sheep", "henhouse", "garden", "reaper", "kitchen", "stable", "smokehouse"];
   for (let seed = 1; seed <= 4; seed++) {
     const units = Array.from({ length: 32 }, (_, i) => {
       const kind = i % 4 === 3 ? "FP" : all[(seed + i - Math.floor(i / 4)) % all.length];
-      return unit(kind, kind === "FP" || twice.includes(kind) ? 2 : 1);
+      return unit(kind, 1);
     });
-    const count = new Map<string, number[]>();
-    grown("grow_farm2", seed, units, (a, i) => count.set(units[i].target, [...count.get(units[i].target) ?? [], a.steps.length]));
-    for (const k of ["garden", "reaper"]) assertEquals(new Set(count.get(k)), new Set([2]), `${seed} ${k}`);
-    for (const k of ["field", "goat", "sheep", "henhouse"]) {
-      assertEquals(count.get(k)![0], 8, `${seed} ${k}`);
-      assert(count.get(k)!.every((n) => n === 4 || n === 8), `${seed} ${k}: ${count.get(k)}`);
-    }
-    assertEquals(count.get("kitchen")![0], 4);
+    let placed = 0;
+    grown("grow_farm2", seed, units, (a, i) => {
+      const kind = units[i].target;
+      placed++;
+      if (kind === "field") {
+        assert([12, 16].includes(of(a, "Field")), `${seed} ${of(a, "Field")}`);
+        assertEquals([of(a, "Sower"), a.steps.length], [4, of(a, "Field") + 4], `${seed}`);
+      } else assertEquals(a.steps.length, kind === "garden" ? 3 : 4, `${seed} ${kind}`);
+      const cells = a.grown.map((c) => `${c[0]},${c[1]}`);
+      assertEquals(new Set(cells).size, cells.length, `${seed} after ${i}: on top of each other`);
+    });
+    assertEquals(placed, 32);
   }
 });
 
-Deno.test("free yards: nothing is left empty inside", () => {
-  const parts: Record<string, string[]> = { grow_farm2: ["field", "kitchen", "garden", "goat", "stable"] };
-  for (const [id, kinds] of Object.entries(parts)) {
-    for (let seed = 1; seed <= 4; seed++) {
-      const units = Array.from({ length: 12 }, (_, i) => i % 4 === 3 ? unit("FP", 2) : unit(kinds[(seed + i) % kinds.length], 1));
-      grown(id, seed, units, (a, i) => assertEquals(holes(id, a), [], `${id} ${seed} after ${i}`));
+Deno.test("the farm: what stood stays, every door is reached, and it goes round what is in its way", () => {
+  const units = ["FP", "kitchen", "reaper", "field", "stable", "garden", "worker", "field", "goat", "smokehouse"].map((k) => unit(k, 1));
+  // water across the way in
+  const water = Array.from({ length: 7 }, (_, i) => `${i - 1},6`), seen = new Set<string>();
+  for (let seed = 1; seed <= 4; seed++) {
+    for (const blocked of [[], water]) {
+      let before: Ok["grown"] = [];
+      const a = grown("grow_farm2", seed, units, (a) => {
+        assertEquals(a.grown.slice(0, before.length), before, `${seed}`);
+        before = a.grown;
+      }, blocked);
+      assert([...a.grown, ...a.closed].every(([x, y]) => !blocked.includes(`${x},${y}`)), `${seed}: built on water`);
+      const { doors, steep, split } = faultsOf(a, FARM2);
+      assertEquals([doors, steep, split], [[], [], []], `${seed}`);
+      seen.add(a.grown.map((c) => `${c[0]},${c[1]}`).join(" "));
     }
   }
+  assert(seen.size >= 4, "every seed builds the same farm");
 });

@@ -32,7 +32,7 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
   for (const [x, y, n, turn] of a.grown) {
     const m = a.names[n].match(/^([A-Z][a-z]+\d?)(Lone|[ABC])(\d*)$/), kind = m && kinds.get(m[1]);
     if (kind && family.kinds[kind].how !== "side") solid.add(key(x, y));
-    if (kind && !+(m[3] || 0) && !["hall", "side", "thing"].includes(family.kinds[kind].how ?? "")) stamps.push({ kind, x, y, turn });
+    if (kind && !+(m[3] || 0) && !["hall", "side", "thing", "field"].includes(family.kinds[kind].how ?? "")) stamps.push({ kind, x, y, turn });
   }
   // the houses laid tile by tile: the tiles of their halls that hang together, open where a way goes through
   const hall = (k: string) => {

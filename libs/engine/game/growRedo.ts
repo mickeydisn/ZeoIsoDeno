@@ -15,18 +15,18 @@
 import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowCell, GrowsDef, GrowState } from "./growTypes.ts";
-import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
+import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf, sown } from "./growing.ts";
 import { growSequence } from "./growRemove.ts";
 import { capacityOf, itemAge } from "./levels.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
-import { stockTotal } from "./walking.ts";
+import { release, stockTotal } from "./walking.ts";
 
 /** The grounds of what was laid tile by tile: the quarters made of small buildings have none of them. */
 const OLD_GROUND = ["PathIn", "YardIn", "Prop", "Entry", "HouseStartOn", "Goods1"];
 /** By build: what tells a building of the graph of before, and what its kinds became. */
 const REMADE: Record<string, { old: (names: readonly string[]) => boolean; kinds: Record<string, string> }> = {
   grow_stone: { old: (names) => !names.includes("PathIn"), kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
-  ...Object.fromEntries(["grow_craft1", "grow_craft2", "grow_craft3", "grow_store1", "grow_store2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n)), kinds: {} }])),
+  ...Object.fromEntries(["grow_harvest1", "grow_farm2", "grow_craft1", "grow_craft2", "grow_craft3", "grow_store1", "grow_store2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n)), kinds: {} }])),
 };
 
 /** The units of before as units of today: no kind above its limit, and places enough for what lies inside. */
@@ -134,18 +134,45 @@ export function stepRedo(c: Ctx, p: Placed): void {
   c.events.push({ type: "growReady", id: p.id, ask: { ...askOf(c, p), units: askUnits(g, grow.redo!) } });
 }
 
+/** Its parts stand where their units now are; one whose units all found no room closes. */
+function reseat(c: Ctx, p: Placed, kept: { kind: string; cells: GrowCell[] }[]): void {
+  const closed = new Set<Placed>();
+  for (const q of c.s.placed.filter((q) => q.part?.of === p.id)) {
+    const own = kept.filter((k) => k.kind === q.part!.kind), cells = own.flatMap((k) => k.cells).map((t) => ({ x: p.x + t[0], y: p.y + t[1] }));
+    if (!own.length) {
+      closed.add(q);
+      continue;
+    }
+    q.part!.n = own.length;
+    q.cells = cells, q.x = cells[0].x, q.y = cells[0].y;
+  }
+  if (!closed.size) return;
+  c.s.placed = c.s.placed.filter((q) => !closed.has(q));
+  for (const z of c.s.citizens) if ([...closed].some((q) => q.id === z.job)) release(c, z);
+}
+
 /** The generator's answer: the building as it stands from now on. A unit that found no room gives its price back. */
 export function redoDone(c: Ctx, p: Placed, answer: GrowAnswer): void {
   const grow = p.grow!, g = growsOf(c.rules, p)!, redo = grow.redo!;
   // nothing can stand there: it stays as it is, asked again when the game is read again
-  if (!answer?.ok || !fits(c, p, answer)) return;
+  if (!answer?.ok) return;
+  if (!fits(c, p, answer)) {
+    // a neighbour grown again at the same time took the ground first: asked again with that neighbour in place
+    grow.tries = (grow.tries ?? 0) + 1;
+    if (grow.tries < 6) delete grow.asked;
+    return;
+  }
   const cells = redo.map((_, i): GrowCell[] => answer.steps.flatMap((t) => t.unit === i ? [t.cell] : []));
   const kept = redo.flatMap((kind, i) => cells[i].length ? [{ kind, cells: cells[i] }] : []);
   const lost = redo.filter((_, i) => !cells[i].length);
   delete grow.redo;
   delete grow.asked;
+  delete grow.tries;
   if (answer.gate !== undefined && answer.gate >= 0 && answer.gate < 4) grow.gate = answer.gate;
   takeTiles(c, p, answer);
+  const plots = kept.flatMap((k) => kindOf(g, k.kind)?.gives?.grove ? k.cells : []).map((t): [number, number] => [t[0], t[1]]);
+  if (plots.length) grow.grove = sown(grow, plots);
+  reseat(c, p, kept);
   grow.done = merged(kept.map((k) => k.kind));
   grow.tiles = kept.map((k) => k.cells.length);
   grow.cuts = (grow.cuts ?? 0) + 1;

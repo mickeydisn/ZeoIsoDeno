@@ -8,7 +8,7 @@ import { drawBlocks, shapesOf, SIGN } from "@iso-engine/generator/building/grow/
 import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/generator/building/grow/bodies.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
-import { HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/researchKinds.ts";
+import { CORE_SIZES, coreOf, HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/researchKinds.ts";
 import { cap, key, spot } from "@iso-engine/generator/building/grow/researchTiles.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
 import { STORE_KINDS } from "@iso-engine/generator/building/grow/storeKinds.ts";
@@ -46,21 +46,22 @@ export function quartersOf(rules: Rules): Quarter[] {
  * the groups is the order of the page. A sort with no block is not shown.
  */
 export const SORTS = {
+  trade: { name: "Métier de récolte", about: "Bâtiment à toit d’un métier de cueillette, de chasse ou de ferme" },
   body: { name: "Forme découpée", about: "Bâtiment de 3 de large : droit, en L, en T, en U" },
   grow: { name: "Case par case", about: "Bâtiment qui s’agrandit morceau par morceau" },
   passage: { name: "Passage", about: "On passe dessous : porche ou galerie couverte" },
   lean: { name: "Bloc adossé", about: "Posé contre le mur d’un bâtiment" },
   head: { name: "Bout d’aile", about: "Termine l’aile d’un bâtiment" },
   alone: { name: "Bloc isolé", about: "Bâtiment seul, d’une taille fixe" },
-  thing: { name: "Décor", about: "Petit objet ou abri que l’on pose dehors" },
-  garden: { name: "Jardin et champ", about: "Plantes, arbres et cultures" },
-  yard: { name: "Terrain de travail", about: "Travail à ciel ouvert : enclos, récolte, chantier" },
+  thing: { name: "Décor", about: "Jardin, petit objet ou abri que l’on pose dehors" },
+  garden: { name: "Champ et plantation", about: "Ce qui pousse : blé et arbres" },
+  yard: { name: "Travail en plein air", about: "Sans toit : foyer, pierres, relais" },
   court: { name: "Place et cour", about: "Le sol aménagé au cœur du quartier" },
 } as const;
 export type Sort = keyof typeof SORTS;
 
 export const GROUPS: readonly { id: string; name: string; sorts: readonly Sort[] }[] = [
-  { id: "batiments", name: "Bâtiments", sorts: ["body", "grow", "passage", "lean", "head", "alone"] },
+  { id: "batiments", name: "Bâtiments", sorts: ["trade", "body", "grow", "passage", "lean", "head", "alone"] },
   { id: "dehors", name: "Dehors", sorts: ["thing", "garden", "yard", "court"] },
 ];
 
@@ -75,30 +76,34 @@ export const OLD_SORTS: Readonly<Record<string, readonly Sort[]>> = {
 /** "<type>.<target>": the few blocks whose data does not tell what one sees. */
 const BY_HAND: Readonly<Record<string, Sort>> = {
   "home.play6": "thing", // a playground: tall, but open air
-  "farm.reaper": "garden", // one tile of wheat with its reaper
   "craft.hearth1": "yard", // the age 1 trades as a 2 × 2 block: still open air, no roof
   "craft.slab1": "yard",
   "research.stars": "yard", // a ring of stones under the sky
 };
 
+/** The blocks no order of the rules asks for, so the rules have no name for them. */
+const UNORDERED: Readonly<Record<string, string>> = { "farm.sower": "semeur", "farm.posy": "massif de fleurs" };
+
 /** A kind of a family, from how it is laid; a fixed block with no bed nor trade that is an object, or low, is not a building. */
-function sortOfKind(k: SiteKind & { beds?: number; work?: string }, body: { passage?: unknown } | undefined, court: boolean): Sort {
+function sortOfKind(k: SiteKind & { beds?: number; work?: string }, body: { passage?: unknown } | undefined, court: boolean, lands: boolean): Sort {
   if (court) return "court";
+  if (k.how === "field") return "garden";
   if (k.head) return "head";
   if (body?.passage || k.between || k.how === "side") return "passage";
   if (body) return "body";
   if (k.how === "lean" || k.how === "thing") return k.how;
+  // `lands`: a quarter of gathering or farm, whose trades have no bench of the crafts
+  if (lands && k.gives === "work") return "trade";
   if (!k.beds && !k.work) {
     const low = k.tall <= 1.5;
-    if (low && k.gives === "garden") return "garden";
-    if (k.gives === "thing" || low && k.gives === "seats") return "thing";
+    if (k.gives === "thing" || low && (k.gives === "seats" || k.gives === "garden")) return "thing";
   }
   return "alone";
 }
 
 /** A target laid tile by tile: its rooms and floors and the stores are buildings, a tile or two is a thing. */
 function sortOfLaid(target: string, name: string, tiles: number, height: number, gives: readonly Gift[]): Sort {
-  if (/^jardin/i.test(name)) return "garden";
+  if (/^jardin/i.test(name)) return "thing";
   if (target === "FP") return "court";
   if (/^H\d?$/.test(target) || STORE_KINDS[target]) return "grow";
   if (tiles <= 2) return "thing";
@@ -132,6 +137,7 @@ const WORDS: Record<string, [Gift["what"], string]> = {
   garden: ["garden", "jardin"],
   thing: ["decor", "décor"],
   place: ["work", "place de travail"],
+  work: ["work", "travail"],
   archive: ["room", "archives"],
   study: ["study", "étude"],
   link: ["link", "passage couvert"],
@@ -185,7 +191,8 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
   const cfg = configs.get(q.config);
   if (!cfg) return [];
   const site = familyOf(cfg);
-  const kindsBy = new Map(q.def.grows!.kinds.filter((k) => !k.way).map((k) => [k.target, k]));
+  // a target of the rules that is no tile name stands for the kind it asks for
+  const kindsBy = new Map(q.def.grows!.kinds.filter((k) => !k.way).map((k) => [site?.family.alias?.[k.target] ?? k.target, k]));
   // the name of a kind the quarter does not order: from its own type first, the latest age first
   const others = [...quarters].sort((a, b) => Number(b.type === q.type) - Number(a.type === q.type) || b.age - a.age);
   const nameOf = (target: string) => (kindsBy.get(target) ?? others.flatMap((o) => o.def.grows!.kinds).find((k) => k.target === target && !k.way))?.name;
@@ -193,13 +200,15 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
   if (site) {
     const { family } = site, courts = new Set(Object.values(family.courts));
     for (const [target, k] of Object.entries(family.kinds)) {
+      // the place that only names the family: no order asks for it, so no player ever sees it
+      if (courts.has(target) && !kindsBy.has(target)) continue;
       const tiles = familyTiles(cfg, target);
       if (!tiles.length) continue;
       const body = family.bodies?.[target];
-      const sort = BY_HAND[`${q.type}.${target}`] ?? sortOfKind(k, body, courts.has(target) || isCourtTarget(target));
+      const sort = BY_HAND[`${q.type}.${target}`] ?? sortOfKind(k, body, courts.has(target) || isCourtTarget(target), q.type === "harvest" || q.type === "farm");
       out.push({
         target,
-        name: cap(nameOf(target) ?? (courts.has(target) ? "cœur du quartier (départ)" : target)),
+        name: cap(nameOf(target) ?? UNORDERED[`${q.type}.${target}`] ?? target),
         sort,
         size: body && !k.head ? `${k.w} de large, longueur libre` : `${k.w} × ${k.d}`,
         height: k.tall,
@@ -208,6 +217,9 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
         tiles,
       });
     }
+    // what stands in the middle of the start, as the game lays it
+    const core = coreOf(site.age), { w, d } = CORE_SIZES[site.age], tiles = familyTiles(cfg, core);
+    if (tiles.length) out.push({ target: core, name: "Cœur du quartier (départ)", sort: "court", size: `${w} × ${d}`, height: 1, age: site.age, gives: [], tiles });
     return out;
   }
   const earlier = quarters.filter((o) => o.type === q.type && o.age < q.age);

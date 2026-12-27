@@ -17,7 +17,8 @@ const { rules } = checkRules(JSON.parse(await readGameText()));
 const camp = rules.builds.find((b) => b.id === "grow_harvest1")!;
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 // flax grows all round, a few tiles away; no wild tree at all
-const flax = [-4, -3, -2, 2, 3, 4].flatMap((dx) => [-6, -5, -4, 3, 4, 5].map((y) => ({ x: 20 + dx, y, sheet: "VoxFlower", label: "vox_flower_blue" })));
+// the camp is wide: some of it past its walls
+const flax = [-9, -8, -7, -4, -3, -2, 2, 3, 4, 7, 8, 9].flatMap((dx) => [-6, -5, -4, 3, 4, 5].map((y) => ({ x: 20 + dx, y, sheet: "VoxFlower", label: "vox_flower_blue" })));
 const view: WorldView = { near: (x, y, r) => flax.filter((p) => Math.hypot(p.x - x, p.y - y) <= r) };
 
 Deno.test("flax and nursery: locked before their research, then the flax is picked and the camp's woodcutters cut what it planted", () => {

@@ -93,11 +93,11 @@ Deno.test("no seat within reach: they eat beside the food, and it is kept for th
 });
 
 Deno.test("they eat at the decoration of a composed building, on a tile one can walk on", () => {
-  // a yard of 3 x 3 grown before the seats were written: "WorkerSingle" is solid, the rest is open
+  // a yard of 3 x 3 grown before the seats were written: "WorkerA" is solid, the rest is open
   const cells = Array.from({ length: 9 }, (_, i): [number, number] => [i % 3, Math.floor(i / 3)]);
   const yard = building(5, "grow_farm2", 5, 1, {
     cells: cells.map(([x, y]) => ({ x: 5 + x, y: 1 + y })),
-    grow: { seed: 1, level: 0, names: ["HouseStart", "WorkerSingle", "YardIn"], grown: cells.map(([x, y], i) => [x, y, i === 0 ? 0 : i === 4 ? 1 : 2, 0, 0]), closed: [], done: [{ kind: "worker", n: 1 }], base: 1 },
+    grow: { seed: 1, level: 0, names: ["HouseStart", "WorkerA", "Ground2InA"], grown: cells.map(([x, y], i) => [x, y, i === 0 ? 0 : i === 4 ? 1 : 2, 0, 0]), closed: [], done: [{ kind: "worker", n: 1 }], base: 1 },
   });
   const walk = new Set(cells.filter((_, i) => i !== 0 && i !== 4).map(([x, y]) => `${5 + x},${1 + y}`));
   assertEquals(grownSeats(rules, yard), [["worker", 1, 1]]);

@@ -16,7 +16,13 @@ export interface SiteKind {
   /** Levels it stands, about: what is tall goes behind, seen by the camera. */
   tall: number;
   /** hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. lean: may stand against a hall. side: one side of the walk round the court. thing: one tile, about the ways. */
-  how?: "hall" | "lean" | "side" | "thing";
+  how?: "hall" | "lean" | "side" | "thing" | "field";
+  /** Of a field: one unit is so many pieces of w by d, the fewest and the most. Its tiles are drawn by their neighbours. */
+  patch?: readonly [number, number];
+  /** Of a field: the kind it is grown for, whose cells it goes on against as against itself. */
+  beside?: string;
+  /** A kind that comes with each unit of this one, in the same order; with a field, against one of its pieces. */
+  with?: string;
   /** The row of a hall with the least on it, which fills what is left over of a length. Absent: the first. */
   plain?: 1 | 2;
   /** The kind of hall it goes on with: that a way through (`between`) or a head (`head`) is part of. */
@@ -59,7 +65,11 @@ export interface Family {
     open?: number;
     /** It stands on both sides of its gate, an avenue kept free to it: for a short reach and many units. */
     around?: true;
+    /** The buildings and the fields may stand side by side, and in an L. */
+    sticks?: true;
   };
+  /** The targets of the rules that are no tile name: the kind each one asks for. */
+  alias?: Readonly<Record<string, string>>;
 }
 
 export interface ResearchKind extends SiteKind {

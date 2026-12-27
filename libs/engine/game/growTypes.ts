@@ -176,6 +176,8 @@ export interface GrowState {
   redo?: string[];
   /** `growReady` was sent for `redo`. Not read back from a save. */
   asked?: true;
+  /** Times the answer for `redo` met a neighbour that had just grown. Not read back from a save. */
+  tries?: number;
   /** The tiles of the plantations (`gives.grove`), x and y from its start tile. */
   grove?: [number, number][];
   /** The tiles where people sit (a kind with `seats`): the kind, x and y from its start tile, one for each unit. Absent: grown before there were any. */

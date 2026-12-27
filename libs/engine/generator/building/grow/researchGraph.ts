@@ -8,6 +8,7 @@ import type { Face, Phase } from "../types.ts";
 import type { Body } from "./bodies.ts";
 import { pieceFace } from "../assemble/pieces.ts";
 import { turnSides } from "../../voxelBuilding/edges.ts";
+import { FIELD_SHAPES } from "../../voxelBuilding/kits/blockCells.ts";
 import { cap, GROUND_SHAPES, SIDES } from "./researchTiles.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge } from "./researchKinds.ts";
 
@@ -32,9 +33,10 @@ export interface SiteNames {
   over?: Readonly<Record<string, readonly [string, number]>>;
   /**
    * Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: `at`, the place in it
-   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell.
+   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell. `more`: the
+   * kit of its tiles from the 25th on, a kit holding 24.
    */
-  borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true }>>;
+  borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true; faces?: readonly Face[]; more?: string }>>;
 }
 const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> = {
   1: { name: "Le cercle des anciens", text: "Age 1: standing stones about a fire, the elder's hut, painted hides and drying herbs.", does: "elder" },
@@ -84,9 +86,9 @@ function models(site: SiteNames, age: number): One[] {
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
     const body = site.family.bodies[kind], lent = site.borrow?.[kind];
-    const drawn = (kind: string, of: number, n: number) => lent ? { kit: lent.kit, at: lent.at?.[n] ?? n, ...(lent.flat ? { flat: true as const } : {}) } : { kit: kitOf(site, of, kind, n), at: n % albumOf(site, of) };
+    const drawn = (kind: string, of: number, n: number) => lent ? { kit: lent.more && n >= 24 ? lent.more : lent.kit, at: lent.more && n >= 24 ? n - 24 : lent.at?.[n] ?? n, ...(lent.flat ? { flat: true as const } : {}) } : { kit: kitOf(site, of, kind, n), at: n % albumOf(site, of) };
     parts.forEach((part, p) => {
-      for (let i = 0; i < w * d; i++) if (!body || laid(body, part, i)) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i), d) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, ...drawn(kind, of, p * w * d + i) });
+      for (let i = 0; i < w * d; i++) if (!body || laid(body, part, i)) out.push({ ...(lent?.faces ? { face: lent.faces[i] } : {}), ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i), d) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, ...drawn(kind, of, p * w * d + i) });
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
@@ -94,6 +96,8 @@ function models(site: SiteNames, age: number): One[] {
   for (const [kind, k] of Object.entries(kinds)) {
     if (k.age > age || Object.values(courts).includes(kind)) continue;
     add(kind, k.age, k.w, k.d, k.head ? ["Head"] : k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
+    // the tiles of a field by their neighbours, one of each shape in its kit
+    if (k.how === "field") FIELD_SHAPES.forEach((_, i) => out.push({ name: `${cap(kind)}Plot${i}`, layer: kind, kit: site.borrow?.[kind]?.kit ?? kitOf(site, k.age, kind, i), at: i }));
   }
   for (let a = 1; a <= age; a++) add(`plants${a}`, a, 1, 1, LOOKS), add(`ground${a}`, a, 1, 1, Object.keys(GROUND_SHAPES).flatMap((s) => LOOKS.map((l) => `${s}${l}`)));
   return out;

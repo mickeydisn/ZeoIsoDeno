@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "archetype": "homes",
+  "archetype": "age1court",
   "style": "lowpoly",
-  "description": "Growing homes, age 1: core1",
+  "description": "Growing homes, age 1: the fire",
   "palette": {},
   "params": {
     "kind": "core1"

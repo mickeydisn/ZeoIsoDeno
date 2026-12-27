@@ -4,7 +4,7 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing, growRoom } from "../growing.ts";
+import { groveOf, growMissing, growRoom } from "../growing.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { haulOf } from "../herds.ts";
 import { parse, serialize } from "../save.ts";
@@ -135,10 +135,13 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   assertEquals([...planted].sort(), ["vox_crops_wheatStageB"]);
 
   // the wheat grows on the field's own tiles, and nowhere else
-  const field = () => part("field"), tiles = () => new Set(field().cells.map((c) => `${c.x},${c.y}`));
+  // not on the sower's house, which came with the field
+  const field = () => part("field"), tiles = () => new Set(groveOf(placed(id)).map((c) => `${c.x},${c.y}`));
+  const own = new Set(field().cells.map((c) => `${c.x},${c.y}`));
+  assert([...tiles()].every((k) => own.has(k)) && [16, 20].includes(own.size) && tiles().size === own.size - 4, `${own.size} ${tiles().size}`);
   const sown = () => Object.keys(s.planted ?? {});
   assert(sown().length > 0 && sown().every((k) => tiles().has(k)), `sown ${sown()} on ${[...tiles()]}`);
-  assertEquals(zoneAt(s, rules, field())!.tiles!.length, field().cells.length);
+  assertEquals(zoneAt(s, rules, field())!.tiles!.length, tiles().size);
   // it is cut where it stands, once ripe, then there again
   part("reaper").store = [];
   wheat.length = 0;
@@ -153,9 +156,9 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   assertEquals(back.planted, s.planted);
   delete placed(id).grow!.grove;
   step();
-  assertEquals(placed(id).grow!.grove!.length, field().cells.length);
+  assertEquals(placed(id).grow!.grove!.length, field().cells.length - 4);
   // grown again: the plants stay, and there is more to sow on
-  const had = sown(), before = field().cells.length;
+  const had = sown(), before = tiles().size;
   order("field");
-  assert(field().cells.length > before && had.every((k) => k in s.planted!), "growth keeps the wheat");
+  assert(tiles().size >= before + 12 && had.every((k) => k in s.planted!), "growth keeps the wheat");
 });

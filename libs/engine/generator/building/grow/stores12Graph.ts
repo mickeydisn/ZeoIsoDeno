@@ -29,7 +29,7 @@ const SITES: Record<1 | 2, SiteNames> = {
     family: STORES1, kit: "store", id: "grow_store",
     ages: { 1: { name: "Growing Depot", text: "Age 1: a depot the player grows: stilt huts and heaps, each under its sign, yards, benches, a flowered well and winding paths.", does: "reserve" } },
     hues, old: old(STORES1_KINDS),
-    borrow: { ...own(1), bench: thing("store1_bench"), well: thing("store1_well") },
+    borrow: { ...own(1), patio1: { kit: "age1court_court" }, bench: thing("store1_bench"), well: thing("store1_well") },
   },
   2: {
     family: STORES2, kit: "store", id: "grow_store",

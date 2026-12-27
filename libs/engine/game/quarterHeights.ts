@@ -18,7 +18,7 @@ export const NO_GROUND = 999;
 
 /** The quarters laid out about a court (generator/building/grow/siteFamilies.ts) follow the ground; the others stand on one level,
  * and the first two storages too: the ways of so many small stores pass the allowance of a quarter. By config. */
-const FOLLOWS = /^grow_(home[1-9]|research[1-9]|craft[1-9]|store[5-9])$/;
+const FOLLOWS = /^grow_(harvest1|farm2|home[1-9]|research[1-9]|craft[1-9]|store[5-9])$/;
 export const followsGround = (config: string): boolean => FOLLOWS.test(config);
 
 /** The side of the square of `GrowAsk.land`: one tile more than the reach, all round. */

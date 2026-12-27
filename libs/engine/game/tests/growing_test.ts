@@ -1,5 +1,7 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
+import { FARM2 } from "../../generator/building/grow/farm2Kinds.ts";
+import { HARVEST1 } from "../../generator/building/grow/harvest1Kinds.ts";
 import { buildingAt, partReach, growBlocked, growGround, growMissing, growQueue, growRoom, startAsk } from "../growing.ts";
 import { placesOf, wantedOf } from "../conf.ts";
 import { orderWhy } from "../workshops.ts";
@@ -366,7 +368,9 @@ Deno.test("every kind of the real rules grows on a layer its config has", async 
   for (const b of real.builds) {
     if (!b.grows) continue;
     const config = JSON.parse(await Deno.readTextFile(new URL(`../../../../iso-config/building-config/${b.grows.config}.json`, import.meta.url)));
-    for (const k of b.grows.kinds) assert(k.target in config.layers, `${b.id} ${k.id}: no layer "${k.target}" in ${b.grows.config}`);
+    // some targets of the rules stand for a kind of the family (`Family.alias`)
+    const alias: Readonly<Record<string, string>> = { grow_harvest1: HARVEST1.alias, grow_farm2: FARM2.alias }[b.grows.config] ?? {};
+    for (const k of b.grows.kinds) assert((alias[k.target] ?? k.target) in config.layers, `${b.id} ${k.id}: no layer "${k.target}" in ${b.grows.config}`);
   }
 });
 

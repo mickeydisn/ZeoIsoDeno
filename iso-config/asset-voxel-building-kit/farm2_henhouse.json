@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "archetype": "farm2",
+  "archetype": "farmHouses",
   "style": "lowpoly",
   "description": "Age 2 growing farm: henhouse",
   "palette": {},
   "params": {
-    "kind": "henhouse"
+    "kind": "henhouse",
+    "album": true
   }
 }

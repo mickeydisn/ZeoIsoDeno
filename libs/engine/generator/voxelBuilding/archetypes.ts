@@ -9,6 +9,9 @@ import { charpente } from "./kits/charpente.ts";
 import { crafts } from "./kits/crafts.ts";
 import { quarters } from "./kits/quarters.ts";
 import { homes } from "./kits/homes.ts";
+import { age1court } from "./kits/age1Court.ts";
+import { farmHouses } from "./kits/farmHouses.ts";
+import { harvestHouses } from "./kits/harvestHouses.ts";
 import { house4 } from "./kits/house4.ts";
 import { research } from "./kits/research.ts";
 import { totemKit } from "./kits/totem.ts";
@@ -41,7 +44,7 @@ import { yard } from "./kits/yard.ts";
 
 export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
 
-const LIST: BuildingArchetype[] = [age1, house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town, craft1, craft2, harvest, farm2, craft3, storeAge1, storeAge2, charpente, house3, store3, warehouse3, warehouse4, warehouseLine, storeWay, research, homes, crafts, quarters, house4, totemKit];
+const LIST: BuildingArchetype[] = [age1, house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town, craft1, craft2, harvest, farm2, craft3, storeAge1, storeAge2, charpente, house3, store3, warehouse3, warehouse4, warehouseLine, storeWay, research, homes, age1court, crafts, quarters, house4, totemKit, harvestHouses, farmHouses];
 
 export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
 export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

@@ -55,14 +55,6 @@ const seat = (wood: string, iron: string, x: number, y: number, z: number, w: nu
 
 // ---------- homes ----------
 
-/** Age 1: the hearth, a pot on its tripod, a trunk to sit on. */
-function fire(rng: Rng): Primitive[] {
-  const out: Primitive[] = [flat("soot", 0.24, 0, 0.012, 11), ...stones(["stone1", "stone1B", "stone1C"], 0.25, 9, 0.075, 0.04, rng)];
-  out.push(cyl("ember", 0.14, 0.07, 0, 0, 0.01, 8, 0.08), cyl("flame", 0.12, 0.34, 0, 0, 0.05, 7, 0), cyl("flameB", 0.07, 0.22, 0.04, -0.04, 0.05, 6, 0));
-  for (let i = 0; i < 3; i++) { const [x, y] = at(0.34, i * 2.09 + 0.5); out.push(rod([x, y, 0], [-x * 0.1, -y * 0.1, 0.92], 0.028, 0.022, "bark", 5)); }
-  out.push(rod([0, 0, 0.85], [0, 0, 0.58], 0.01, 0.01, "rope", 4), ...spun([[0.07, 0.36], [0.14, 0.43], [0.15, 0.54], [0.11, 0.6]], 9, () => "soot"));
-  return [...out, rod([-0.28, 0.36, 0.07], [0.28, 0.38, 0.07], 0.07, 0.07, "bark", 8), rod([0.28, 0.38, 0.07], [0.3, 0.38, 0.07], 0.055, 0.055, "cut", 8)];
-}
 /** Age 2: the sweep well of the green. */
 function sweep(rng: Rng): Primitive[] {
   const out: Primitive[] = [...spun([[0.22, 0], [0.22, 0.28]], 10, (i) => i % 2 ? "stone1" : "stone1B", -0.1, -0.06), cyl("water", 0.2, 0.01, -0.1, -0.06, 0.2, 10), ...moved(stones(["stone1C", "stone1"], 0.22, 10, 0.07, 0.28, rng), -0.1, -0.06)];
@@ -314,7 +306,7 @@ function crane(): Primitive[] {
   return [...out, cyl("steel5D", 0.05, 0.09, sx - 0.23, sy, 0.485, 8), cyl("steel5D", 0.035, 0.06, sx + 0.23, sy, 0.485, 8)];
 }
 const one = (draw: (rng: Rng) => Primitive[], w = 1, d = w): Model => ({ w, d, parts: { Lone: draw } });
-export const CORES_HOMES: Record<string, Model> = { core1: one(fire), core2: one(sweep), core3: one(roofed), core4: one(fountain, 2, 1), core5: one(lampBench, 2) };
+export const CORES_HOMES: Record<string, Model> = { core2: one(sweep), core3: one(roofed), core4: one(fountain, 2, 1), core5: one(lampBench, 2) };
 export const CORES_RESEARCH: Record<string, Model> = { core1: one(sunStone), core2: one(sundial), core3: one(lectern), core4: one(armillary, 2, 1) };
 export const CORES_CRAFTS: Record<string, Model> = { core4: one(clock, 2, 1), core5: one(engine, 2) };
 export const CORES_QUARTERS: Record<"craft6" | "home6" | "research5" | "store5", Record<string, Model>> = { craft6: { core6: one(signal, 2) }, home6: { core6: one(loops, 2) }, research5: { core5: one(orrery, 2) }, store5: { core5: one(crane, 2) } };

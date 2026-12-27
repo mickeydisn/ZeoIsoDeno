@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "archetype": "farm2",
+  "archetype": "farmHouses",
   "style": "lowpoly",
   "description": "Age 2 growing farm: kitchen",
   "palette": {},
   "params": {
-    "kind": "kitchen"
+    "kind": "kitchen",
+    "album": true
   }
 }

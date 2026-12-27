@@ -1,6 +1,6 @@
 /**
  * The graphs of the growing quarters laid out by grow/research.ts, written from the code that says their kinds:
- * iso-config/generator-building-graph/grow_{home1-6,craft1-6,research1-5,store1,store2,store5}.json.
+ * iso-config/generator-building-graph/grow_{farm2,harvest,home1-6,craft1-6,research1-5,store1,store2,store5}.json.
  *
  *   deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/quarters.ts          what differs (exit code 1)
  *   deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/quarters.ts --write  writes them
@@ -13,6 +13,8 @@ import { craft2Graph } from "@iso-engine/generator/building/grow/crafts2Graph.ts
 import { craft3Graph } from "@iso-engine/generator/building/grow/crafts3Graph.ts";
 import { craft5Graph } from "@iso-engine/generator/building/grow/crafts5Graph.ts";
 import { craftGraph } from "@iso-engine/generator/building/grow/craftsGraph.ts";
+import { farm2Graph } from "@iso-engine/generator/building/grow/farm2Graph.ts";
+import { harvest1Graph } from "@iso-engine/generator/building/grow/harvest1Graph.ts";
 import { home5Graph } from "@iso-engine/generator/building/grow/homes5Graph.ts";
 import { HOME_AGES, homeGraph } from "@iso-engine/generator/building/grow/homesGraph.ts";
 import { quarterGraph, QUARTERS } from "@iso-engine/generator/building/grow/quarters6Graph.ts";
@@ -24,6 +26,8 @@ const graphs: Record<string, BuildingGraph> = {
   ...Object.fromEntries(HOME_AGES.map((age) => [`grow_home${age}`, homeGraph(age)])),
   ...Object.fromEntries(([1, 2, 3, 4] as const).map((age) => [`grow_research${age}`, researchGraph(age)])),
   grow_home5: home5Graph(),
+  grow_harvest: harvest1Graph(),
+  grow_farm2: farm2Graph(),
   grow_craft1: craft1Graph(),
   grow_store1: store12Graph(1),
   grow_store2: store12Graph(2),

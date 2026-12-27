@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "harvestHouses",
+  "style": "lowpoly",
+  "description": "Harvest camp, age 1: hunter",
+  "palette": {},
+  "params": {
+    "kind": "hunter",
+    "album": true
+  }
+}

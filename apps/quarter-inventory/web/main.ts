@@ -42,6 +42,7 @@ const ICONS: Record<string, string> = {
   harvest: "M5 21L19 7M14 4c5 0 7 3 6 8-2-3-4-4-7-4z",
   farm: "M12 21V8M12 8c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 7c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z",
   house: "M4 20V10l8-6 8 6v10zM12 11v6M9 14h6",
+  trade: "M3 11l9-7 9 7M5 10v10h14V10M9 17l6-6",
   body: "M4 4h7v9h9v7H4z",
   passage: "M3 20V5h18v15h-6v-6a3 3 0 0 0-6 0v6z",
   lean: "M4 20V4h7v16zM11 20v-9h9v9z",

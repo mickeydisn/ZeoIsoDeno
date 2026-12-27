@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "archetype": "farm2",
+  "archetype": "farmHouses",
   "style": "lowpoly",
-  "description": "Age 2 growing farm: the vegetable and flower garden",
+  "description": "Age 2 growing farm: flower gardens",
   "palette": {},
   "params": {
-    "kind": "garden"
+    "kind": "garden",
+    "album": true
   }
 }
