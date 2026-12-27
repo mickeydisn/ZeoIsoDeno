@@ -97,6 +97,12 @@ export class Atlas {
   /** Size the cells are kept at (`SceneSheets.scale`): a larger copy would show nothing more. */
   scale = 1;
 
+  /** Its canvases are let go: the cells are put again as they are drawn. */
+  clear(): void {
+    this.shelves.clear();
+    this.shelf = new Shelf(1);
+  }
+
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
   begin(q: number, now: number): void {
     // with cells kept smaller: their own size (copied 1:1) and its halves

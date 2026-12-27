@@ -38,6 +38,25 @@ function furniture(x: number, y: number, edge: boolean, garden: boolean): string
   return from[hash(x, y, 4) % from.length];
 }
 
+const houseOf = (court: readonly string[]) => court.some((k) => /yard_(crates|colombage)/.test(k));
+
+/** Every picture `layoutOf` may put on a tile of this config: each tile in each of its variants and turns, and what the court of a house is furnished with. */
+export function layoutKeys(cfg: BuildingConfig): Set<string> {
+  const out = new Set<string>(), court: string[] = [];
+  const turned = (a: Parameters<typeof rotated>[0]) => {
+    for (let turn = 0; turn < 4; turn++) out.add(rotated(a, turn).key ?? "");
+  };
+  for (const def of [...cfg.startTileOptions, ...cfg.listFaceKey]) {
+    for (const v of def.variants ?? []) {
+      if (def.name === COURT) court.push(...v.assets.map((a) => a.key ?? ""));
+      for (const a of tintedAssets(v.assets, layerTintOf(cfg, def))) turned(a);
+    }
+  }
+  if (houseOf(court)) for (const key of [...TREES, ...PLANTS, ...CRATES]) turned({ key });
+  out.delete("");
+  return out;
+}
+
 /** `closed` is drawn over `grown` (it only adds tiles). `cfg`: the one `grow` was given. */
 export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: readonly GrowCell[], closed: readonly GrowCell[] = []): LayoutTile[] {
   const defs = new Map([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => [t.name, t]));
@@ -56,7 +75,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     });
   }
   const own = defs.get(COURT)?.variants?.flatMap((v) => v.assets.map((a) => a.key ?? "")) ?? [];
-  const house = own.some((k) => /yard_(crates|colombage)/.test(k)), garden = own.some((k) => k.includes("colombage"));
+  const house = houseOf(own), garden = own.some((k) => k.includes("colombage"));
   /** The court of a house is furnished here; another kit shows all its own things. */
   const court = (x: number, y: number, items: VillageItem[]): VillageItem[] => {
     if (passage.has(`${x},${y}`)) return [];

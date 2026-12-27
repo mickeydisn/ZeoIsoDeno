@@ -129,6 +129,8 @@ export interface DemoParts {
   random?: () => number;
   /** Waits a moment between two pieces « au hasard », for each to be seen; absent: none. */
   pause?: (go: () => void) => void;
+  /** While true, no piece « au hasard » is ordered: `settle` is called once it is not. */
+  hold?: () => boolean;
 }
 
 const NO_ROOM = "Pas la place ici : essaie un peu plus loin.";
@@ -665,6 +667,7 @@ export class Demo {
   settle(): void {
     if (this.closed) return;
     for (const [id, luck] of this.luck) {
+      if (this.parts.hold?.()) break;
       const p = this.quarter(id);
       if (!p?.grow!.grown.length || p.grow!.order || p.grow!.cut || this.resting.has(id)) continue;
       const kind = luck.left > 0 && luck.tries > 0 ? this.nextLucky(p, luck) : undefined;

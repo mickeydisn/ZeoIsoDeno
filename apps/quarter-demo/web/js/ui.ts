@@ -25,6 +25,8 @@ export interface UiActions {
   create(pick: Choice): void;
   /** The map is drawn as fine as this from now on, and it is kept. */
   define(definition: Definition): void;
+  /** The player went back to the menu. */
+  left?(): void;
   /** The full screen or the home panel changed: the map is framed again. */
   reframe(): void;
 }
@@ -71,7 +73,7 @@ export class Ui {
   private helpBtn = square("help", "Ce que donne le quartier", () => this.showSheet(!!this.sheet.hidden), "help", "sq big help");
   private side = h("aside", { class: "side" });
   private head = h("div", { class: "head" });
-  private homeBtn = button("home", "plain", () => this.home(true), "Menu", "back");
+  private homeBtn = button("home", "plain", () => this.leave(), "Menu", "back");
   /** The switch between building and demolition, named after the mode it is in, and its hint. */
   private wreckName = h("span", {});
   private wreckIcon = h("i", {});
@@ -105,6 +107,8 @@ export class Ui {
   /** The quarter whose cards are built, and its cards by kind. */
   private cardsOf = -1;
   private cards = new Map<string, HTMLElement>();
+  /** The pieces whose pictures the home panel shows, by config. */
+  readonly faces = new Map<string, Set<string>>();
   private seen: IntersectionObserver | null = null;
   /** Cards whose picture is being made: whoever waited for it takes it. */
   private blank = new Map<HTMLElement, () => string | null>();
@@ -174,6 +178,17 @@ export class Ui {
     this.act.reframe();
   }
 
+  /** Back to the menu by its button: the cards of the quarter and their pictures go. */
+  private leave(): void {
+    this.home(true);
+    this.seen?.disconnect();
+    this.blank.clear();
+    this.cards.clear();
+    this.list.replaceChildren();
+    this.cardsOf = -1;
+    this.act.left?.();
+  }
+
   /** What the menus cover of the map, px each side: read from the final layout, never from a box that slides. */
   free(): Free {
     if (this.homeOn) return { top: 8, bottom: 8, left: 8, right: 8 };
@@ -239,6 +254,7 @@ export class Ui {
     this.late = false;
     this.homeEl.hidden = !this.homeOn;
     this.world.hidden = this.homeOn;
+    this.faces.clear();
     if (this.homeOn) return void this.homeEl.replaceChildren(this.configuring ? this.configView() : this.homeView(demo));
     this.drawWorld(demo);
   }
@@ -310,7 +326,10 @@ export class Ui {
   private face(demo: Demo, family: Family): string | null {
     for (let { age } = this.pick; age > 0; age--) {
       const def = demo.quarterOf(family, age);
-      if (def) return kindPicture(def.grows!.config, demo.firstOf(def, age).target, () => this.arrived());
+      if (!def) continue;
+      const { config } = def.grows!, { target } = demo.firstOf(def, age);
+      this.faces.set(config, (this.faces.get(config) ?? new Set()).add(target));
+      return kindPicture(config, target, () => this.arrived());
     }
     return null;
   }
