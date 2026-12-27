@@ -67,6 +67,9 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         ...(v.seats !== undefined ? { seats: seatsDef(r, v.seats, `${kw}.seats`) } : {}),
         ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
         ...(v.perYard !== undefined ? { perYard: Math.floor(r.num(v.perYard, `${kw}.perYard`, 2, 1, 20)) } : {}),
+        ...(v.group !== undefined ? { group: Math.floor(r.num(v.group, `${kw}.group`, 1, 1, 12)) } : {}),
+        ...(v.way === "courts" || v.way === "wide" ? { way: v.way } : {}),
+        ...(v.most !== undefined ? { most: Math.floor(r.num(v.most, `${kw}.most`, 8, 1, 50)) } : {}),
         ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
         ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.hands !== undefined ? { hands: Math.floor(r.num(gives.hands, `${kw}.gives.hands`, 1, 1, 20)) } : {}), ...dwellerDef(r, gives, `${kw}.gives`), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
       }];
@@ -100,7 +103,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
       }
       const room = Math.min(...given.map((done) => {
-        const open = (working: boolean) => kinds.reduce((sum, q) => sum + ((q.unlock && !done.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
+        const open = (working: boolean) => kinds.reduce((sum, q) => sum + (q.way || (q.unlock && !done.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
         return open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
       }));
       if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);

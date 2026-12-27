@@ -2,6 +2,7 @@
  * The actions on a building that stands: `upgrade` (extend, improve) and `reconvert` (a mine whose
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
+import { counted } from "./growFree.ts";
 import { startLimit } from "./limits.ts";
 import { clearGround, siteRefused } from "./clearing.ts";
 import { lodgedAt } from "./homes.ts";
@@ -169,7 +170,7 @@ export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: Build
   const rise = nextLevel(def, p);
   if (!rise || !p.built || p.part) return null; // a part of a growing building has no level of its own
   // a growing building pays for its size: once more for every 6 units grown
-  const size = def?.grows ? Math.max(1, Math.ceil((p.grow?.done ?? []).reduce((n, u) => n + u.n, 0) / 6)) : 1;
+  const size = def?.grows ? Math.max(1, Math.ceil(counted(def.grows, p.grow?.done ?? []) / 6)) : 1;
   const next = size > 1 ? { ...rise, cost: rise.cost.map((st) => ({ id: st.id, n: st.n * size })) } : rise;
   // lacking materials is no reason: they are brought (rise.ts)
   if (p.rise) return { next, why: { code: "rise_busy" } };

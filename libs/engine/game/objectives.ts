@@ -8,6 +8,7 @@
  * A condition is read from the state (what was made, built, researched), never from
  * a past event: a loaded game finds the same objectives as the one that was saved.
  */
+import { counted } from "./growFree.ts";
 import { crosses } from "./viaduct.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
@@ -48,7 +49,7 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: built(cond.build), need: cond.n };
     case "grown": {
       if (first) return { have: s.placed.reduce((n, p) => n + (school(p) ? p.part?.n ?? 1 : 0), 0), need: cond.n };
-      const units = s.placed.filter((p) => standsAs(rules, p.build, cond.build)).map((p) => (p.grow?.done ?? []).reduce((n, d) => n + (!cond.kind || d.kind === cond.kind ? d.n : 0), 0));
+      const units = s.placed.filter((p) => standsAs(rules, p.build, cond.build)).map((p) => cond.kind ? (p.grow?.done ?? []).reduce((n, d) => n + (d.kind === cond.kind ? d.n : 0), 0) : counted(rules.builds.find((b) => b.id === p.build)?.grows, p.grow?.done ?? []));
       return { have: Math.max(0, ...units), need: cond.n };
     }
     case "stage": {

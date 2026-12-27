@@ -125,13 +125,15 @@ export function unitsOfTiles(cfg: BuildingConfig, from: { names: string[]; grown
 }
 
 export function shrink(cfg: BuildingConfig, ask: GrowAsk): GrowAnswer {
-  const { undo, ...plain } = ask, from = ask.from!, { units, out, same } = undo!;
+  const { undo, ...plain } = ask, from = ask.from!, { units: asked, out, same } = undo!;
   const base = { ...plain, units: [] as GrowAsk["units"] };
   /** The level of each tile that stands (the tiles are never copied); a tile grown again takes its new one. */
   const ups = new Map(from.grown.map((c, i) => [c, from.relief?.[i] ?? 0]));
   const reliefOf = (grown: readonly GrowCell[]) => from.relief || ask.land ? { relief: grown.map((c) => ups.get(c) ?? 0) } : {};
   const flaws = flawsOf(cfg, { names: from.names, grown: from.grown, closed: from.closed ?? [] });
-  const built = unitsOfTiles(cfg, from, units, undo!.tiles);
+  const built = unitsOfTiles(cfg, from, asked, undo!.tiles);
+  // a unit built again takes no more tiles than it had: a decoration of before stays one piece
+  const units = asked.map((u, i) => u.group && built?.units[i]?.length ? { ...u, group: Math.min(u.group, built.units[i].length) } : u);
   const worse = (f: number[]) => f.reduce((n, v, i) => n + Math.max(0, v - Math.max(flaws[i], i === 0 || i > 3 ? 0 : 1)), 0);
   const without = <T>(list: readonly T[], gone: readonly number[]) => list.filter((_, i) => !gone.includes(i));
   let best: { answer: Grown; bad: number; soft: boolean } | null = null;
