@@ -182,7 +182,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     return { x: court.x + dx * f, y: court.y + dy * f };
   })();
   /** The quarter lies behind its gate, but where a flag calls it before the gate, or once called it: then on both sides of an avenue (`AVENUE`) kept free to the gate. */
-  const before = (!!flag && local(flag).v < 0) || stamps.some((s) => cellsOf(s).some((p) => local(p).v < 0)), first = before ? -Infinity : 0;
+  const before = !!manners.around && !!ask.from || (!!flag && local(flag).v < 0) || stamps.some((s) => cellsOf(s).some((p) => local(p).v < 0)), first = before ? -Infinity : 0;
   /** The way in is two wide with these (streets.ts), on the side away from the sign. */
   const gateSide = [0, 1].map((v) => at(LANE_U - 1, v)).map((p) => key(p.x, p.y));
   const lane = new Set<string>([0, 1].map((v) => at(LANE_U, v)).map((p) => key(p.x, p.y))), ring = new Map<string, number>();

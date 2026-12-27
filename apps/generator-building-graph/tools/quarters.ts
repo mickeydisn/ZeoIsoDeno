@@ -1,6 +1,6 @@
 /**
  * The graphs of the growing quarters laid out by grow/research.ts, written from the code that says their kinds:
- * iso-config/generator-building-graph/grow_{home1-6,craft2-6,research1-5,store5}.json.
+ * iso-config/generator-building-graph/grow_{home1-6,craft1-6,research1-5,store1,store2,store5}.json.
  *
  *   deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/quarters.ts          what differs (exit code 1)
  *   deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/quarters.ts --write  writes them
@@ -8,6 +8,7 @@
 import { BUILDING_GRAPH_DIR } from "@iso-engine/config/paths.ts";
 import { checkGraph, formatGraph } from "@iso-engine/generator/building/assemble/conf.ts";
 import type { BuildingGraph } from "@iso-engine/generator/building/assemble/types.ts";
+import { craft1Graph } from "@iso-engine/generator/building/grow/crafts1Graph.ts";
 import { craft2Graph } from "@iso-engine/generator/building/grow/crafts2Graph.ts";
 import { craft3Graph } from "@iso-engine/generator/building/grow/crafts3Graph.ts";
 import { craft5Graph } from "@iso-engine/generator/building/grow/crafts5Graph.ts";
@@ -16,12 +17,16 @@ import { home5Graph } from "@iso-engine/generator/building/grow/homes5Graph.ts";
 import { HOME_AGES, homeGraph } from "@iso-engine/generator/building/grow/homesGraph.ts";
 import { quarterGraph, QUARTERS } from "@iso-engine/generator/building/grow/quarters6Graph.ts";
 import { researchGraph } from "@iso-engine/generator/building/grow/researchGraph.ts";
+import { store12Graph } from "@iso-engine/generator/building/grow/stores12Graph.ts";
 
 const ROOT = new URL("../../../", import.meta.url), write = Deno.args.includes("--write");
 const graphs: Record<string, BuildingGraph> = {
   ...Object.fromEntries(HOME_AGES.map((age) => [`grow_home${age}`, homeGraph(age)])),
   ...Object.fromEntries(([1, 2, 3, 4] as const).map((age) => [`grow_research${age}`, researchGraph(age)])),
   grow_home5: home5Graph(),
+  grow_craft1: craft1Graph(),
+  grow_store1: store12Graph(1),
+  grow_store2: store12Graph(2),
   grow_craft2: craft2Graph(),
   grow_craft3: craft3Graph(),
   grow_craft4: craftGraph(),

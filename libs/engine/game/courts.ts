@@ -21,7 +21,7 @@ const FREE = /^(Prop|Grass|X\d(opp)?)$/;
  * Gardens, orchards, beds of plants and the playground: strolled in by who is inside, as the bushes, but no short cut for
  * the carriers. Not here: the crops (Field), the glasshouses, and the rocket of the playground (its third tile).
  */
-const GARDEN = /^((Patch|Garden[2456]|Orchard[23]|Herbs)Lone\d|Patio[23]Lone[0-35-8]|Play6Lone[013]|GardenSingle)$/;
+const GARDEN = /^((Patch|Garden[2456]|Orchard[23]|Herbs)Lone\d|Patio[123]Lone[0-35-8]|Play6Lone[013]|GardenSingle)$/;
 /** A fence drawn over the court of the start: its ground is still walked by those inside. */
 const FENCE = /^Fence/, COURT = "YardIn";
 

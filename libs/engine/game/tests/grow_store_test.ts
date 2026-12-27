@@ -3,11 +3,11 @@ import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { STORE_KINDS, unitTiles } from "../../generator/building/grow/storeKinds.ts";
+import { STORES1_KINDS, STORES2_KINDS } from "../../generator/building/grow/stores12Kinds.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
 import { growMissing, growRoom } from "../growing.ts";
-import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../growTypes.ts";
 import { capacityByAge, capacityOf } from "../levels.ts";
 import { isLit } from "../light.ts";
 import { checkRules } from "../rules.ts";
@@ -156,20 +156,6 @@ Deno.test("a relay of the first depot, in a save of before, stands with nobody",
 });
 
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-
-/** An answer read back as cells: what is walked (yard, lanes, gates), the halls, the things. */
-function read(res: Extract<GrowAnswer, { ok: true }>) {
-  const named = new Map<string, string[]>();
-  for (const t of [...res.grown, ...res.closed]) {
-    const k = `${t[0]},${t[1]}`;
-    named.set(k, [...named.get(k) ?? [], res.names[t[2]]]);
-  }
-  const cells = (re: RegExp) => new Set([...named].filter(([, n]) => n.some((x) => re.test(x))).map(([k]) => k));
-  const body = cells(/^(Stock|Reserve|Granary|Loft)/), gates = cells(/^Entry$/);
-  const open = new Set([...named].filter(([, n]) => n.every((x) => /^(Yard|Path|Prop|Entry|Way)/.test(x))).map(([k]) => k));
-  return { body, gates, open, things: cells(/^(Bench|Well|Lamp|Relay)/), relay: cells(/^Relay/), inside: cells(/^(?!Prop)/) };
-}
-
 const around = (k: string) => {
   const [x, y] = k.split(",").map(Number);
   return SIDES.map(([dx, dy]) => `${x + dx},${y + dy}`);
@@ -182,61 +168,55 @@ function joined(all: ReadonlySet<string>, start: string): Set<string> {
   return out;
 }
 
-Deno.test("a storage is a district of halls: ways between them, things among them, nothing shut in", () => {
+type Answer = Extract<GrowAnswer, { ok: true }>;
+const TILES: Record<string, Readonly<Record<string, { w: number; d: number }>>> = { grow_store1: STORES1_KINDS, grow_store2: STORES2_KINDS };
+
+/** Every unit stands whole, nothing on another, and each is walked to from the gate. */
+function sound(id: string, res: Answer, list: readonly string[], what: string) {
+  const g = def(id).grows!, name = (c: GrowCell) => res.names[c[2]], cell = (c: GrowCell) => `${c[0]},${c[1]}`;
+  const stands = res.grown.filter((c) => name(c) !== "HouseStart");
+  assertEquals(new Set(res.grown.map(cell)).size, res.grown.length, `${what}: no overlap`);
+  assert(res.grown.every(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) <= g.reach), `${what}: inside the reach`);
+  // each unit is its own block: so many tiles of its name, and as many blocks as units
+  for (const k of new Set(list)) {
+    const kind = TILES[id][g.kinds.find((q) => q.id === k)!.target], target = g.kinds.find((q) => q.id === k)!.target;
+    const own = stands.filter((c) => new RegExp(`^${target}(Lone\\d|[ABC])`, "i").test(name(c))), units = list.filter((u) => u === k).length;
+    const per = g.kinds.find((q) => q.id === k)!.group ?? 1;
+    if (per > 1) assert(own.length >= units && own.length <= units * per, `${what}: ${own.length} ${k} for ${units} units`);
+    else assertEquals(own.length, units * kind.w * kind.d, `${what}: no ${k} lost`);
+  }
+  const solid = new Set(stands.filter((c) => !/^(Patio|Ground|Core)/.test(name(c))).map(cell));
+  const open = new Set([...res.grown, ...res.closed].map(cell).filter((k) => !solid.has(k)));
+  const walked = joined(open, "0,0");
+  // every block, by its first tile: somebody comes to one of its tiles
+  for (const c of stands.filter((c) => /(Lone0|[ABC])$/.test(name(c)) && !/^(Patio|Core)/.test(name(c)))) {
+    const [a, b] = [name(c).replace(/0$/, ""), /Lone0$/.test(name(c)) ? 4 : 1];
+    const block = b === 1 ? [cell(c)] : [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => {
+      for (let q = 0; q < c[3]; q++) [x, y] = [-y, x];
+      return `${c[0] + x},${c[1] + y}`;
+    });
+    assert(block.some((k) => around(k).some((n) => walked.has(n))), `${what}: ${a} at ${cell(c)} is shut in`);
+  }
+}
+
+Deno.test("a storage is a set of small stores apart: each whole, walked to, and what stands never moves", () => {
   for (const [id, kinds] of [["grow_store1", ["reserve"]], ["grow_store2", ["granary", "reserve"]]] as const) {
     const g = def(id).grows!, config = normalizeConfig(structuredClone(BUILDINGS[g.config]));
     for (const seed of [1, 7, 23]) {
       // 14 orders, a yard for five storages; in age 2 a relay too
-      const units = Array.from({ length: 14 }, (_, i) => i % 5 === 0 ? "yard" : i === 9 ? "bench" : i === 11 ? "well" : i === 3 && id === "grow_store2" ? "relay" : kinds[i % kinds.length])
-        .map((kind) => g.kinds.find((k) => k.id === kind)!)
-        .map((k) => ({ target: k.target, bias: "radial" as const, targetFirst: true, steps: k.steps }));
+      const list = Array.from({ length: 14 }, (_, i) => i % 5 === 0 ? "yard" : i === 9 ? "bench" : i === 11 ? "well" : i === 3 && id === "grow_store2" ? "relay" : kinds[i % kinds.length]);
+      const units = list.map((kind) => g.kinds.find((k) => k.id === kind)!).map((k) => ({ target: k.target, bias: "radial" as const, targetFirst: true, steps: k.steps, group: k.group }));
       const ask = { config: g.config, seed, blocked: [], reach: g.reach };
-      const whole = grow(config, { ...ask, units });
-      let one = grow(config, { ...ask, units: units.slice(0, 1) });
-      for (const unit of units.slice(1)) {
+      let one = grow(config, { ...ask, units: [] });
+      for (const unit of units) {
         assert(one.ok);
-        const before: Extract<GrowAnswer, { ok: true }> = one;
+        const before: Answer = one;
         one = grow(config, { ...ask, units: [unit], from: { names: before.names, grown: before.grown, closed: before.closed, done: [] } });
         assert(one.ok);
         assertEquals(one.grown.slice(0, before.grown.length), before.grown, "what stands never moves");
       }
-      for (const [how, res] of [["at once", whole], ["one by one", one]] as const) {
-        const what = `${id} ${seed} ${how}`;
-        assert(res.ok);
-        const { body, gates, open, things, relay, inside } = read(res);
-        assert(gates.size === 1, `${what}: ${gates.size} gates`);
-        assertEquals(joined(open, [...gates][0]).size, open.size, `${what}: all the open ground is walked to`);
-        const halls: Set<string>[] = [], left = new Set(body);
-        for (const k of left) {
-          const hall = joined(left, k);
-          for (const c of hall) left.delete(c);
-          halls.push(hall);
-        }
-        assert(halls.length >= 2, `${what}: ${halls.length} halls`);
-        for (const hall of halls) {
-          // halls turn and lean on others, two tiles deep all along: each tile is part of a square
-          for (const k of hall) {
-            const [x, y] = k.split(",").map(Number);
-            assert([[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => [`${x + a},${y}`, `${x},${y + b}`, `${x + a},${y + b}`].every((c) => hall.has(c))), `${what}: ${k} is one tile deep`);
-          }
-          assert([...hall].some((k) => around(k).some((n) => open.has(n))), `${what}: a hall on a way`);
-        }
-        // the relay, two tiles of one thing, is reached by either
-        const left2 = new Set(things);
-        for (const k of left2) {
-          const thing = relay.has(k) ? relay : new Set([k]);
-          for (const c of thing) left2.delete(c);
-          assert([...thing].some((c) => around(c).some((n) => open.has(n))), `${what}: a thing is reached`);
-        }
-        // a thing among the halls or on the main alley (two wide) beside them, not before them
-        const among = (k: string) => [0, 1].every((i) => {
-          const v = +k.split(",")[i], all = [...body].map((c) => +c.split(",")[i]);
-          return v >= Math.min(...all) - 2 && v <= Math.max(...all) + 2;
-        });
-        assert([...things].some(among), `${what}: a thing between the halls`);
-        const share = 100 * body.size / inside.size;
-        assert(share >= 30 && share <= 65, `${what}: storage covers ${share.toFixed(0)} %`);
-      }
+      assert(one.ok);
+      sound(id, one, list, `${id} ${seed}`);
     }
   }
 });
@@ -257,13 +237,15 @@ function orders(id: string, n: number): string[] {
 /** Grows the orders one at a time. */
 function raise(id: string, list: string[], seed: number, each: (res: Extract<GrowAnswer, { ok: true }>, i: number) => void) {
   const g = def(id).grows!, config = normalizeConfig(structuredClone(BUILDINGS[g.config]));
-  let res: Extract<GrowAnswer, { ok: true }> | undefined;
+  const start = grow(config, { config: g.config, seed, blocked: [], reach: g.reach, units: [] });
+  assert(start.ok);
+  let res: Extract<GrowAnswer, { ok: true }> = start;
   list.forEach((kind, i) => {
     const k = g.kinds.find((k) => k.id === kind)!;
     const next = grow(config, {
       config: g.config, seed, blocked: [], reach: g.reach,
-      units: [{ target: k.target, bias: "radial", targetFirst: true, steps: k.steps }],
-      ...(res ? { from: { names: res.names, grown: res.grown, closed: res.closed, done: [] } } : {}),
+      units: [{ target: k.target, bias: "radial", targetFirst: true, steps: k.steps, group: k.group }],
+      from: { names: res.names, grown: res.grown, closed: res.closed, done: [] },
     });
     assert(next.ok, `${id} ${seed}: order ${i} (${kind})`);
     res = next;
@@ -292,36 +274,9 @@ Deno.test("a tall granary holds 480 more, for the goods of age 2", () => {
   assertEquals(after[0], before[0]);
 });
 
-Deno.test("a storage hugs what stands, has one wide alley, and stays sound up to its full size", () => {
+Deno.test("a storage stays sound up to its full size, every order finding room", () => {
   for (const id of ["grow_store1", "grow_store2"]) {
     const g = def(id).grows!, list = orders(id, g.max);
-    for (const seed of [1, 7, 23]) {
-      raise(id, list, seed, (res, i) => {
-        const what = `${id} ${seed} order ${i}`;
-        const { body, gates, open, things, relay, inside } = read(res);
-        assertEquals(joined(open, [...gates][0]).size, open.size, `${what}: all the open ground is walked to`);
-        assertEquals(body.size, list.slice(0, i + 1).reduce((n, k) => n + (k in STORE_KINDS ? unitTiles(k) : 0), 0), `${what}: no unit lost`);
-        assert(res.grown.every(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) <= g.reach), `${what}: inside the reach`);
-        assertEquals(new Set(res.grown.map(([x, y]) => `${x},${y}`)).size, res.grown.length, `${what}: no overlap`);
-        for (const k of things) assert((relay.has(k) ? [...relay] : [k]).some((c) => around(c).some((n) => open.has(n))), `${what}: a thing is reached`);
-        const share = 100 * body.size / inside.size;
-        if (i === 3) assert(share >= 38, `${what}: a small storage covers ${share.toFixed(0)} %`);
-        if (i === 13 || i === g.max - 1) assert(share >= 45 && share <= 70, `${what}: storage covers ${share.toFixed(0)} %`);
-        if (i !== g.max - 1) return;
-        // two tiles wide, at least one of them walked, over a length
-        const way = (x: number, y: number) => open.has(`${x},${y}`) || things.has(`${x},${y}`);
-        const long = [0, 1].some((axis) => {
-          for (let across = -g.reach; across < g.reach; across++) {
-            for (let along = -g.reach, run = 0; along <= g.reach; along++) {
-              const [a, b] = [across, across + 1].map((c) => axis ? [along, c] : [c, along]);
-              run = way(a[0], a[1]) && way(b[0], b[1]) && (open.has(`${a}`) || open.has(`${b}`)) ? run + 1 : 0;
-              if (run >= 4) return true;
-            }
-          }
-          return false;
-        });
-        assert(long, `${what}: a main alley`);
-      });
-    }
+    for (const seed of [1, 7, 23]) raise(id, list, seed, (res, i) => sound(id, res, list.slice(0, i + 1), `${id} ${seed} order ${i}`));
   }
 });

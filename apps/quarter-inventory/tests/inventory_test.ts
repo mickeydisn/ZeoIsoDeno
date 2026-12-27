@@ -16,7 +16,7 @@ Deno.test("inventory: each block of the growing buildings once, with its picture
   for (const q of quarters) {
     const blocks = blocksOfQuarter(q, quarters, configs);
     assert(blocks.length > 0, q.config);
-    for (const b of blocks) assertEquals(all.filter((e) => e.target === b.target && e.used.includes(q)).length, 1, `${q.config}:${b.target}`);
+    for (const b of blocks) assertEquals(all.filter((e) => e.targets.includes(b.target) && e.used.includes(q)).length, 1, `${q.config}:${b.target}`);
   }
   // no kind of a family is forgotten: every one that has a place in the rules is a block
   for (const q of quarters) {

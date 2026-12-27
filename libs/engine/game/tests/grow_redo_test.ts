@@ -79,7 +79,7 @@ Deno.test("while it waits for the page nothing is lost, and it is asked again af
 
 Deno.test("a storage that still has its fence loses it when the save is read: its tiles are free, the rest stays", () => {
   const names = ["HouseStart", "ReserveSingle", "PathIn", "FenceWall", "FenceGate", "Grass", "ReserveCorner"];
-  for (const build of ["grow_store1", "grow_store2", "grow_stone", "grow_store4"]) {
+  for (const build of ["grow_stone", "grow_store4"]) {
     const s = older([{ kind: rules.builds.find((b) => b.id === build)!.grows!.kinds.find((k) => k.gives?.capacity)!.id, n: 1 }], [{ id: "wood", n: 40 }]);
     const p = s.placed[0], grown = [[0, 0, 0, 0, 0], ...[[1, 1], [2, 1], [1, 2], [2, 2]].map(([x, y]) => [x, y, 1, 0, 0])] as [number, number, number, number, number][];
     const closed = [[0, -1, 2, 0, 0], [0, -2, 4, 2, 0], [1, -2, 3, 0, 0], [1, 0, 5, 0, 0], ...[[1, 1], [2, 1], [1, 2], [2, 2]].map(([x, y]) => [x, y, 6, 0, 0])] as typeof grown;
@@ -92,4 +92,13 @@ Deno.test("a storage that still has its fence loses it when the save is read: it
     assertEquals(q.cells.map((c) => `${c.x},${c.y}`).sort(), ["0,-1", "0,-2", "0,0", "1,1", "1,2", "2,1", "2,2"]);
     assertEquals(tick(after.state).state.placed[0].grow, g, "once");
   }
+});
+
+Deno.test("the workshops and stores once laid tile by tile are grown again as small buildings, those of today are left alone", () => {
+  const s = older([{ kind: "reserve", n: 2 }], [{ id: "wood", n: 200 }]), was = s.placed[0];
+  Object.assign(was, { build: "grow_store1" }), delete was.grow!.redo;
+  Object.assign(was.grow!, { names: ["HouseStart", "PathIn", "ReserveSingle"], grown: [[0, 0, 0, 0, 0], [1, 0, 2, 0, 0]], closed: [[0, 1, 1, 0, 0]], done: [{ kind: "reserve", n: 2 }] });
+  const back = parse(serialize(s)).state!, { s: after } = redo(back), p = after.placed[0];
+  assertEquals([p.store, units(p), p.grow!.redo], [[{ id: "wood", n: 200 }], { reserve: 2 }, undefined]);
+  assertEquals(tick(parse(serialize(after)).state!).events.filter((e) => e.type === "growReady").length, 0);
 });

@@ -18,9 +18,12 @@ import { capacityOf, itemAge } from "./levels.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
 import { stockTotal } from "./walking.ts";
 
-/** By build: a tile every building of the new graph names, and what the kinds of before became. */
-const REMADE: Record<string, { tile: string; kinds: Record<string, string> }> = {
-  grow_stone: { tile: "PathIn", kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
+/** The grounds of what was laid tile by tile: the quarters made of small buildings have none of them. */
+const OLD_GROUND = ["PathIn", "YardIn", "Prop", "Entry", "HouseStartOn", "Goods1"];
+/** By build: what tells a building of the graph of before, and what its kinds became. */
+const REMADE: Record<string, { old: (names: readonly string[]) => boolean; kinds: Record<string, string> }> = {
+  grow_stone: { old: (names) => !names.includes("PathIn"), kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
+  ...Object.fromEntries(["grow_craft1", "grow_craft2", "grow_craft3", "grow_store1", "grow_store2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n)), kinds: {} }])),
 };
 
 /** The units of before as units of today: no kind above its limit, and places enough for what lies inside. */
@@ -49,14 +52,14 @@ function unitsToday(rules: Rules, p: Placed, g: GrowsDef, kinds: Record<string, 
   return [...order, ...left];
 }
 
-/** The storages, whose fence is no more. */
-const UNFENCED = ["grow_store1", "grow_store2", "grow_stone", "grow_store4"];
+/** The storages still laid tile by tile, whose fence is no more. */
+const UNFENCED = ["grow_stone", "grow_store4"];
 
 /** The fence goes, and the grass and the trees only it held: their tiles are free. Its first gate stays as the start of the way in. */
 function dropFence(p: Placed): void {
   const g = p.grow!, name = (c: GrowCell) => g.names[c[2]];
   // the storages of today name the start of their way in
-  if (g.names.includes("Entry")) return;
+  if (g.names.includes("Entry") || !g.names.some((n) => /^Fence/.test(n))) return;
   const gate = g.closed.find((c) => name(c) === "FenceGate"), left = g.closed.filter((c) => c === gate || !/^(Fence|Grass$)/.test(name(c)));
   const entry = g.names.push("Entry") - 1;
   const about = new Set([...g.grown, ...left.filter((c) => name(c) !== "Tree")].map((c) => `${c[0]},${c[1]}`));
@@ -70,7 +73,7 @@ function dropFence(p: Placed): void {
 export function convertGrown(s: GameState, rules: Rules): void {
   for (const p of s.placed) {
     const to = REMADE[p.build], grow = p.grow, g = to && grow && growsOf(rules, p);
-    if (!g || !grow!.grown.length || grow!.names.includes(to.tile)) continue;
+    if (!g || !grow!.grown.length || !to.old(grow!.names)) continue;
     const redo = unitsToday(rules, p, g, to.kinds);
     // its units count at once: people and goods never see a smaller building
     p.grow = { seed: grow!.seed, level: grow!.level, ...(grow!.flag ? { flag: grow!.flag } : {}), ...(grow!.base ? { base: grow!.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow!.cuts ?? 0) + 1, redo };

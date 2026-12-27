@@ -2045,7 +2045,7 @@
             "id": "yard",
             "name": "Cour",
             "text": "Une cour pavée : il en faut pour ranger davantage.",
-            "target": "FP",
+            "target": "patio2",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
@@ -2437,12 +2437,19 @@
       "line": "minute",
       "text": "Ajoute un charpentier à ta Cour des artisans : il fait des planches avec le bois.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "carpenter" },
+      "next": "m_first_relay"
+    },
+    {
+      "id": "m_first_relay",
+      "line": "minute",
+      "text": "Pose un relais de porteurs, puis relie par un sentier le relais, ta réserve et ta Cour des artisans. Deux habitants y porteront le bois au charpentier et rangeront ses planches : sans eux, tu dois tout apporter à la main.",
+      "when": { "type": "built", "build": "relay", "n": 1 },
       "next": "m_stonecutter"
     },
     {
       "id": "m_relay",
       "line": "minute",
-      "text": "Ajoute un relais de porteurs à tes Greniers : ils nourrissent les ateliers.",
+      "text": "Ajoute un relais de porteurs à tes Greniers : avec deux porteurs de plus, tes nouveaux ateliers ne manquent de rien.",
       "when": { "type": "grown", "build": "grow_store2", "n": 1, "kind": "relay" },
       "next": "m_ropemaker"
     },

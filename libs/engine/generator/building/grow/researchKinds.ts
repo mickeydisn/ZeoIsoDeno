@@ -57,6 +57,8 @@ export interface Family {
     apart?: number;
     /** What it costs a trade to turn the open corner of its machine (the last tile of its block) away from the camera. */
     open?: number;
+    /** It stands on both sides of its gate, an avenue kept free to it: for a short reach and many units. */
+    around?: true;
   };
 }
 

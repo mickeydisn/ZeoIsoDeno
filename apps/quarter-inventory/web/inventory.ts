@@ -199,7 +199,7 @@ export function blocksOfQuarter(q: Quarter, quarters: readonly Quarter[], config
       const sort = BY_HAND[`${q.type}.${target}`] ?? sortOfKind(k, body, courts.has(target) || isCourtTarget(target));
       out.push({
         target,
-        name: cap(nameOf(target) ?? target),
+        name: cap(nameOf(target) ?? (courts.has(target) ? "cœur du quartier (départ)" : target)),
         sort,
         size: body && !k.head ? `${k.w} de large, longueur libre` : `${k.w} × ${k.d}`,
         height: k.tall,
@@ -248,6 +248,8 @@ export interface Entry extends Block {
   quarter: Quarter;
   /** Every quarter that holds it, the youngest first. */
   used: Quarter[];
+  /** Every target it goes by in those quarters. */
+  targets: string[];
   /** When another block shows the same name, age and type: what tells them apart. */
   twin?: string;
 }
@@ -256,8 +258,8 @@ const layoutSign = (tiles: readonly LayoutTile[]) => JSON.stringify(tiles.map((t
 
 /**
  * Every block of every quarter, each once. Within a type, one target is one block, unless a later quarter gave it both
- * another name and another picture (the iron furnace, then the copper one). Two types share a block only when it has the
- * same name, sort and picture.
+ * another name and another picture (the iron furnace, then the copper one). Two targets, of one type or two, are one block
+ * when they have the same name, sort and picture.
  */
 export function catalog(quarters: readonly Quarter[], configs: Configs): Entry[] {
   const found = new Map<string, { block: Block; quarter: Quarter }[]>();
@@ -277,12 +279,12 @@ export function catalog(quarters: readonly Quarter[], configs: Configs): Entry[]
     }
     for (const [key, same] of signs) {
       const last = same[same.length - 1];
-      byType.push({ ...last.block, age: Math.min(...same.map((e) => e.block.age)), id: key ? `${id}.${last.quarter.age}` : id, quarter: last.quarter, used: same.map((e) => e.quarter) });
+      byType.push({ ...last.block, age: Math.min(...same.map((e) => e.block.age)), id: key ? `${id}.${last.quarter.age}` : id, quarter: last.quarter, used: same.map((e) => e.quarter), targets: [last.block.target] });
     }
   }
   const same = new Map<string, Entry[]>();
   for (const e of byType) {
-    const k = `${e.target}|${e.name}|${e.sort}`;
+    const k = `${e.name}|${e.sort}`;
     same.set(k, [...same.get(k) ?? [], e]);
   }
   const out: Entry[] = [];
@@ -298,7 +300,7 @@ export function catalog(quarters: readonly Quarter[], configs: Configs): Entry[]
     }
     for (const twins of bySign.values()) {
       const newest = twins.reduce((a, b) => b.quarter.age > a.quarter.age ? b : a);
-      out.push({ ...newest, id: twins[0].id, age: Math.min(...twins.map((e) => e.age)), used: twins.flatMap((e) => e.used).sort((a, b) => a.age - b.age) });
+      out.push({ ...newest, id: twins[0].id, age: Math.min(...twins.map((e) => e.age)), used: twins.flatMap((e) => e.used).sort((a, b) => a.age - b.age), targets: [...new Set(twins.flatMap((e) => e.targets))] });
     }
   }
   const shown = new Map<string, Entry[]>();

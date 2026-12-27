@@ -2,9 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer } from "../../../game/growTypes.ts";
 import { graphConfig } from "../assemble/assemble.ts";
-import { formatBuilding, formatGraph } from "../assemble/conf.ts";
+import { checkBuilding, formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
 import { storeGraph, storeRecipe } from "../grow/storeGraph.ts";
+import { store12Graph, store12Recipe } from "../grow/stores12Graph.ts";
 import { kindsUpTo, STORE_KINDS, type StoreAge, unitTiles } from "../grow/storeKinds.ts";
 
 type Grown = Extract<GrowAnswer, { ok: true }>;
@@ -69,9 +70,23 @@ Deno.test("each storage graph holds the whole of the one before", () => {
 
 Deno.test("the config files of the storages are what storeGraph.ts makes", async () => {
   const root = new URL("../../../../../iso-config/", import.meta.url);
-  for (const n of [1, 2, 3, 4] as const) {
+  // those of ages 1 and 2 are written from stores12Graph.ts now, laid out about a court
+  for (const n of [3, 4] as const) {
     assertEquals(await Deno.readTextFile(new URL(`generator-building-graph/grow_store${n}.json`, root)), formatGraph(storeGraph(n)));
     assertEquals(await Deno.readTextFile(new URL(`building-config/grow_store${n}.json`, root)), formatBuilding(storeRecipe(n)));
+  }
+});
+
+Deno.test("the config files of the first two storages are what stores12Graph.ts makes", async () => {
+  const root = new URL("../../../../../iso-config/", import.meta.url);
+  type Pieces = Record<string, { variants: { assets: { key: string; h: number }[] }[] }>;
+  const levels = (kit: string, tile: string) => {
+    const { pieces } = JSON.parse(Deno.readTextFileSync(new URL(`asset-building-kit/3d-${kit}.json`, root))) as { pieces: Pieces };
+    return Object.values(pieces).flatMap((p) => p.variants).flatMap((v) => v.assets).filter((a) => a.key.startsWith(`3d-${kit}_${tile}_`)).map((a) => a.h);
+  };
+  for (const n of [1, 2] as const) {
+    assertEquals(await Deno.readTextFile(new URL(`generator-building-graph/grow_store${n}.json`, root)), formatGraph(store12Graph(n)));
+    assertEquals(await Deno.readTextFile(new URL(`building-config/grow_store${n}.json`, root)), formatBuilding(checkBuilding(store12Recipe(n, levels)).conf));
   }
 });
 

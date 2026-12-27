@@ -59,7 +59,7 @@ Deno.test("flag: asked for in the window, put by the next click on the map, move
 
 Deno.test("flag: only the quarters that heed it speak of it", () => {
   assertEquals(window("grow_timber").buttons(), rules.builds.find((b) => b.id === "grow_timber")!.grows!.config === "grow_home3" ? ["flag:put"] : []);
-  assertEquals(window("grow_craft1").buttons(), []);
+  assertEquals(window("grow_store1").buttons(), []);
 });
 
 Deno.test("flag: drawn where it stands, and under the pointer while it is moved", () => {

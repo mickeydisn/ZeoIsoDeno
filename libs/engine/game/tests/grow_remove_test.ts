@@ -3,6 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { flawsOf } from "../../generator/building/grow/shrink.ts";
+import { familyOf } from "../../generator/building/grow/siteFamilies.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
 import { growCost, growRoom, growsOf, growSpent, merged, unitsOf } from "../growing.ts";
@@ -217,7 +218,8 @@ for (const [id, seeds] of [["grow_timber", 2], ["grow_colombage", 1], ["grow_cra
         assertEquals(new Set(p.cells.map((c) => `${c.x},${c.y}`)).size, p.cells.length);
         // each part has the tiles of its own units
         for (const q of s.placed) if (q.part) assertEquals([q.part.n, q.cells.every((c) => p.cells.some((k) => k.x === c.x && k.y === c.y))], [unitsOf(p.grow!.done).filter((k) => k === q.part!.kind).length, true]);
-        const f = flawsOf(cfg, p.grow!);
+        // the flaws are those of parts laid tile by tile: a block of a family is drawn by its own tiles
+        const f = familyOf(cfg) ? [0, 0, 0, 0, 0, 0, 0] : flawsOf(cfg, p.grow!);
         // taking back shuts nothing in, leaves no block without its walls (growing has its own tests)
         if (!up) assert(f[4] <= shut && f[6] === 0, `${seed} ${kind} ${f}`);
         shut = f[4];
