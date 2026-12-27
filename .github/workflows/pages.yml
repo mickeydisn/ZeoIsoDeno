@@ -36,7 +36,9 @@ jobs:
       - name: Write the site
         run: |
           export NO_COLOR=1
-          deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1 || {
+          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
+          # it failed once on its first run, then never again: one more try
+          write || { cat site.log; write; } || {
             cat site.log
             echo "::error::$(tail -c 1500 site.log | tr '\n' ' ')"
             exit 1
