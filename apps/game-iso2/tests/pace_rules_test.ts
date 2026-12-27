@@ -23,3 +23,14 @@ Deno.test("pace: lighter from age 2 on, never a thing less, and the shared rules
   assert(lighter > 100, `${lighter}`);
   assertEquals(checkRules(JSON.parse(text)).rules.builds, base.builds);
 });
+
+Deno.test("pace: the pieces of the quarters are lighter from age 5 on, those of the ages before keep their price", () => {
+  base.builds.filter((b) => b.grows).forEach((was) => {
+    const now = rules.builds.find((b) => b.id === was.id)!;
+    now.grows!.kinds.forEach((k, i) => {
+      const then = was.grows!.kinds[i];
+      if (was.age < PACE.pieces) return assertEquals(k.cost, then.cost, `${was.id} ${k.id}`);
+      assertEquals(k.cost, then.cost.map((c) => c.n < PACE.least ? c : { ...c, n: Math.ceil(c.n * PACE.share) }), `${was.id} ${k.id}`);
+    });
+  });
+});

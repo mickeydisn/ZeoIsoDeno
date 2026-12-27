@@ -2,21 +2,17 @@
  * One age played by the robot from its kept game (tests/checkpoints/) to the next age, in pieces of about a
  * minute of the PC, so that the ages can be proved at the same time: each one starts from its own game.
  *
- *   deno run -A --no-lock apps/game-rules/tools/age_run.ts <age 1 to 9> [seconds of one piece] [keep] [iso]
+ *   deno run -A --no-lock apps/game-rules/tools/age_run.ts <age 1 to 9> [seconds of one piece] [keep]
  *
  * Run it again until it says "reached", "launched" or "stuck" (exit code 3: a piece is left; 1: stuck, its game is kept beside the pieces). `keep` writes the
- * game of the next age in tests/checkpoints/. `iso` plays with the life of the town and the lighter costs of Iso game 2 (lively.ts, pace.ts). It also prints the moments over 2 minutes without an action of the hands
+ * game of the next age in tests/checkpoints/. The rules and the land are those of playRules.ts. It also prints the moments over 2 minutes without an action of the hands
  * ("idle": the player only waits) and without anything new ("dull"), with what was waited for.
  */
-import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { withHandHelp } from "../../../libs/engine/game/handHelp.ts";
-import { livelyRules } from "../../../libs/engine/game/lively.ts";
-import { shorterGame } from "../../../libs/engine/game/pace.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "./playthrough.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { freeShare, longest, watch, type Watched, watching } from "./robot/watch.ts";
+import { LAND, playRules } from "./robot/playRules.ts";
 import { realWorld } from "./robot/world.ts";
 
 interface Piece {
@@ -25,25 +21,28 @@ interface Piece {
 }
 
 const [age, seconds, kept] = [Number(Deno.args[0] ?? 1), Number(Deno.args[1] ?? 60), Deno.args.includes("keep")];
-const { rules: plain } = checkRules(JSON.parse(await readGameText())), rules = Deno.args.includes("iso") ? shorterGame(withHandHelp(livelyRules(plain))) : plain;
+const rules = await playRules();
 const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
 const file = `${dir}/piece-age${age}.json`;
 Deno.mkdirSync(dir, { recursive: true });
 
-let piece: Piece | undefined;
-try {
-  piece = JSON.parse(Deno.readTextFileSync(file));
-} catch (e) {
-  if (!(e instanceof Deno.errors.NotFound)) throw e;
-}
-const from = piece?.at ?? (age === 1 ? undefined : recall(rules, `age${age}`));
+const read = <T>(path: string): T | undefined => {
+  try {
+    return JSON.parse(Deno.readTextFileSync(path));
+  } catch (e) {
+    if (!(e instanceof Deno.errors.NotFound)) throw e;
+  }
+};
+const piece = read<Piece>(file);
+// the piece left, else the start of the age as the last run here reached it, else the kept game
+const from = piece?.at ?? (age === 1 ? undefined : read<Checkpoint>(`${dir}/age${age}.json`) ?? recall(rules, `age${age}`));
 const begin = from ? parse(from.save).state!.time : 0;
 const seen = piece?.seen ?? watching(begin), look = watch(seen);
 let lack = "";
 
 const t0 = performance.now();
 let next: Checkpoint | undefined, row: AgeRow | undefined;
-const run = playthrough(rules, realWorld(rules), {
+const run = playthrough(rules, realWorld(rules, undefined, undefined, LAND), {
   from,
   lastAge: age,
   stop: () => performance.now() - t0 > seconds * 1000,
@@ -62,6 +61,7 @@ console.log(`  people with nothing to do: ${freeShare(seen, age)} %`);
 console.log(`  idle over 2 min: ${seen.idle.length} ${longest(seen.idle)}`);
 console.log(`  dull over 2 min: ${seen.dull.length} ${longest(seen.dull)}`);
 console.log(`  refused: ${[...run.player.refusals].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} x${n}`).join(", ")}`);
+if (next) Deno.writeTextFileSync(`${dir}/age${age + 1}.json`, JSON.stringify(next));
 if (next && kept) keep(rules, `age${age + 1}`, next);
 if (!next && run.result !== "launched") {
   // the game as it stands, to look at what it waits for

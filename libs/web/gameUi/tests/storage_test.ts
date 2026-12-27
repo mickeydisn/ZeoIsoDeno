@@ -1,6 +1,6 @@
 // The saves in the browser: packed, never lost when the browser is full, cut, or open in two tabs.
 import { assert, assertEquals } from "@std/assert";
-import { serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/save.ts";
 import { MARK, pack, unpack } from "../pack.ts";
 import { type KeyedStore, packedStore, packOld } from "../packedStore.ts";
 import { GameSession, saveKey, type SaveTrouble } from "../session.ts";
@@ -99,4 +99,23 @@ Deno.test("two tabs on one game: the older one does not write over, unless the p
   assertEquals([told, store.getItem(saveKey("w"))], [["tabs"], serialize(one.state)]);
   assert(two.takeOver());
   assertEquals(store.getItem(saveKey("w")), serialize(two.state));
+});
+
+Deno.test("a save packed by the version before still loads, nothing lost", async () => {
+  const gz = await Deno.readFile(new URL("./oldPacked.json.gz", import.meta.url));
+  const old: { packed: string; sha256: string } = JSON.parse(new TextDecoder().decode(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+  const raw = browser();
+  raw.data.set(saveKey("w"), old.packed);
+  const text = packedStore(raw).getItem(saveKey("w"))!;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  assertEquals([...digest].map((b) => b.toString(16).padStart(2, "0")).join(""), old.sha256);
+  const read = parse(text);
+  assert(read.state !== null);
+  assertEquals(read.problems, []);
+  packOld(raw);
+  assertEquals(raw.data.get(saveKey("w")), old.packed);
+  packedStore(raw).setItem(saveKey("w"), text);
+  const stored = raw.data.get(saveKey("w"))!;
+  assert(stored.startsWith(MARK) && stored.length < old.packed.length, `${old.packed.length} -> ${stored.length}`);
+  assertEquals(packedStore(raw).getItem(saveKey("w")), text);
 });

@@ -1,6 +1,6 @@
 /**
- * The trains' bonus on the great viaduct does not change how long ages 7 and 8 last: the games kept by the robot at
- * those ages have no rail nor train, and nothing they are asked waits for a train.
+ * The trains' bonus on the great viaduct does not change how long age 7 lasts: the games kept by the robot at
+ * that age have no rail nor train, and nothing they are asked waits for a train.
  */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
@@ -23,10 +23,8 @@ const minute = (s: GameState, of: Rules): string => {
   return serialize(s);
 };
 
-Deno.test("ages 7 and 8 go at the same pace with and without the trains' bonus", async () => {
-  for (const age of [7, 8]) {
-    const s = await kept(age);
-    assert(!s.rail?.trains.length && !Object.values(s.paths).includes("rail"));
-    assertEquals(minute(structuredClone(s), rules), minute(structuredClone(s), still));
-  }
+Deno.test("age 7 goes at the same pace with and without the trains' bonus", async () => {
+  const s = await kept(7);
+  assert(!s.rail?.trains.length && !Object.values(s.paths).includes("rail"));
+  assertEquals(minute(structuredClone(s), rules), minute(structuredClone(s), still));
 });

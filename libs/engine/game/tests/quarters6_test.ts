@@ -4,6 +4,7 @@ import { centerOf } from "../graph.ts";
 import { growGives, growRoom } from "../growing.ts";
 import { powerFactor } from "../power.ts";
 import { availableBuilds } from "../rules.ts";
+import { roomFor } from "../stacks.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 import { def, game, problems, rules } from "./growGame.ts";
@@ -133,4 +134,21 @@ Deno.test("quarters 5 and 6: at level 1, at its own age, a quarter of works has 
       left = left.filter((k) => k !== kind);
     }
   }
+});
+
+Deno.test("quarters 6: the great hangar lends two places, the silos hold any thing, the twin towers are the largest homes", () => {
+  const t = game(6), id = t.put("grow_craft6", 0, 0);
+  t.finish(id);
+  t.at(id).level = 3;
+  for (const k of ["hall6", "bulb6", "crystal6", "hangar6", "silos6"]) t.order(id, k);
+  const lent = t.s.placed.filter((p) => p.part?.of === id).map((p) => p.part!.hands ?? 0);
+  const halls = t.at(id).grow!.done.reduce((n, u) => n + (u.kind === "hall6" ? u.n : 0), 0);
+  assertEquals(Math.max(...lent), halls + 2, "a place for each hall, two for the hangar");
+  const silos = t.s.placed.find((p) => p.part?.of === id && p.part.kind === "silos6")!;
+  assertEquals(silos?.build, "silos");
+  for (const item of ["grain", "coal", "bulb"]) assert(roomFor(rules, silos, item) > 1000, item);
+  const beds = def("grow_home6").grows!.kinds.map((k) => ({ id: k.id, n: k.gives?.beds ?? 0 })).sort((a, b) => b.n - a.n);
+  assertEquals(beds[0].id, "twin6");
+  const n = (kind: string) => beds.find((b) => b.id === kind)!.n;
+  assert(n("wave6") < n("hive6") && n("hive6") < n("ring6"));
 });

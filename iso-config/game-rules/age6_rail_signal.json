@@ -544,6 +544,18 @@
       "hidden": true
     },
     {
+      "id": "silos",
+      "name": "Batterie de silos",
+      "building": "moulin_vapeur",
+      "look": "moulin_vapeur",
+      "role": "depot",
+      "age": 6,
+      "seconds": 12,
+      "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 12 }, { "id": "pipe", "n": 6 }],
+      "capacity": 2400,
+      "hidden": true
+    },
+    {
       "id": "coldroom",
       "name": "Chambre froide",
       "building": "chambre_froide",
@@ -633,6 +645,49 @@
             "cost": [{ "id": "brick", "n": 16 }, { "id": "steel", "n": 6 }, { "id": "glass", "n": 6 }],
             "seconds": 45,
             "gives": { "hands": 1 }
+          },
+          {
+            "id": "hangar6",
+            "name": "Grand hangar d’assemblage",
+            "text": "Un hangar très haut avec son pont roulant : deux places de plus pour les ateliers de ton choix. Il se relie aux halles.",
+            "target": "hangar6",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 28 },
+              { "id": "steel", "n": 14 },
+              { "id": "glass", "n": 8 },
+              { "id": "beam", "n": 6 }
+            ],
+            "seconds": 70,
+            "unlock": "piece_hangar6",
+            "gives": { "hands": 2 }
+          },
+          {
+            "id": "silos6",
+            "name": "Batterie de silos",
+            "text": "De grands cylindres côte à côte : 2400 pièces (40 piles) à portée des ateliers, pour n’importe quelle chose.",
+            "target": "silos6",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 12 }, { "id": "pipe", "n": 6 }],
+            "seconds": 70,
+            "unlock": "piece_silos6",
+            "gives": { "work": { "build": "silos" } }
+          },
+          {
+            "id": "cool6",
+            "name": "Tour de refroidissement",
+            "text": "La grande tour qui fume au-dessus des ateliers. Elle décore la cité.",
+            "target": "cool6",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 10 }, { "id": "cutstone", "n": 6 }],
+            "seconds": 25,
+            "unlock": "piece_cool6"
           },
           {
             "id": "gate6",
@@ -1531,6 +1586,9 @@
             "upTo": 4,
             "most": {
               "hall6": 3,
+              "hangar6": 0,
+              "silos6": 0,
+              "cool6": 0,
               "gate6": 0,
               "ink6": 1,
               "sleeper6": 1,
@@ -1602,6 +1660,9 @@
             "upTo": 6,
             "most": {
               "hall6": 4,
+              "hangar6": 1,
+              "silos6": 1,
+              "cool6": 1,
               "gate6": 1,
               "ink6": 1,
               "sleeper6": 1,
@@ -1673,6 +1734,9 @@
             "upTo": 14,
             "most": {
               "hall6": 6,
+              "hangar6": 2,
+              "silos6": 1,
+              "cool6": 1,
               "gate6": 1,
               "ink6": 2,
               "sleeper6": 2,
@@ -1744,6 +1808,9 @@
             "upTo": 30,
             "most": {
               "hall6": 10,
+              "hangar6": 4,
+              "silos6": 1,
+              "cool6": 2,
               "gate6": 2,
               "ink6": 4,
               "sleeper6": 4,
@@ -1870,7 +1937,7 @@
           {
             "id": "prow6",
             "name": "Tour à la piscine",
-            "text": "La plus haute du quartier, une piscine tout en haut : 40 lits de citadins.",
+            "text": "Une très haute tour, une piscine tout en haut : 40 lits de citadins.",
             "target": "prow6",
             "bias": "radial",
             "targetFirst": true,
@@ -1885,6 +1952,43 @@
             "seconds": 200,
             "unlock": "piece_prow6",
             "gives": { "beds": 40, "dweller": "townsman", "dwellerAge": 6 }
+          },
+          {
+            "id": "hive6",
+            "name": "Colline de maisons-cubes",
+            "text": "Cinq niveaux de maisons empilées, un jardin sur chaque toit : 27 lits de citadins.",
+            "target": "hive6",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 38 },
+              { "id": "steel", "n": 14 },
+              { "id": "glass", "n": 17 },
+              { "id": "beam", "n": 6 }
+            ],
+            "seconds": 140,
+            "unlock": "piece_hive6",
+            "gives": { "beds": 27, "dweller": "townsman", "dwellerAge": 6 }
+          },
+          {
+            "id": "twin6",
+            "name": "Tours jumelles",
+            "text": "Deux tours reliées par une passerelle, les plus hautes du quartier : 55 lits de citadins.",
+            "target": "twin6",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 68 },
+              { "id": "steel", "n": 36 },
+              { "id": "glass", "n": 38 },
+              { "id": "pipe", "n": 14 },
+              { "id": "wire", "n": 12 }
+            ],
+            "seconds": 260,
+            "unlock": "piece_twin6",
+            "gives": { "beds": 55, "dweller": "townsman", "dwellerAge": 6 }
           },
           {
             "id": "gate6",
@@ -2577,6 +2681,8 @@
               "ring6": 2,
               "wave6": 2,
               "prow6": 0,
+              "twin6": 0,
+              "hive6": 1,
               "gate6": 0,
               "lift6": 0,
               "winter6": 0,
@@ -2636,6 +2742,8 @@
               "ring6": 2,
               "wave6": 3,
               "prow6": 1,
+              "twin6": 1,
+              "hive6": 1,
               "gate6": 1,
               "lift6": 1,
               "winter6": 1,
@@ -2695,6 +2803,8 @@
               "ring6": 3,
               "wave6": 4,
               "prow6": 2,
+              "twin6": 1,
+              "hive6": 2,
               "gate6": 1,
               "lift6": 1,
               "winter6": 1,
@@ -2754,6 +2864,8 @@
               "ring6": 5,
               "wave6": 6,
               "prow6": 3,
+              "twin6": 2,
+              "hive6": 4,
               "gate6": 2,
               "lift6": 2,
               "winter6": 1,
@@ -3423,6 +3535,13 @@
       "line": "minute",
       "text": "Recherche « Le studio », ajoute-le au quartier des sciences, puis enregistre 10 bandes magnétiques.",
       "when": { "type": "produced", "item": "tape", "n": 10 },
+      "next": "m_battery"
+    },
+    {
+      "id": "m_battery",
+      "line": "minute",
+      "text": "L'antenne aura besoin de réserves de courant. Recherche « Les batteries », ajoute l'atelier à la cité, puis fabrique 5 batteries.",
+      "when": { "type": "produced", "item": "battery", "n": 5 },
       "next": "m_antenne_res"
     },
     {
@@ -3831,6 +3950,56 @@
       "text": "Vivre dans une bulle.",
       "cost": [{ "id": "dispatch", "n": 8 }],
       "needs": ["jardins_suspendus"],
+      "age": 6,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_hangar6",
+      "name": "Le grand hangar",
+      "text": "Un toit assez haut pour monter une locomotive debout.",
+      "cost": [{ "id": "dispatch", "n": 8 }],
+      "needs": ["cite_electrique"],
+      "age": 6,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_silos6",
+      "name": "Les silos de la cité",
+      "text": "Garder le grain et le charbon à côté des ateliers.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "needs": ["cite_electrique"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["silos"] }
+    },
+    {
+      "id": "piece_cool6",
+      "name": "La tour de refroidissement",
+      "text": "L’eau chaude des machines s’en va en nuage.",
+      "cost": [{ "id": "dispatch", "n": 3 }],
+      "needs": ["cite_electrique"],
+      "age": 6,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_hive6",
+      "name": "La colline de maisons",
+      "text": "Empiler les maisons comme des cubes.",
+      "cost": [{ "id": "dispatch", "n": 6 }],
+      "needs": ["jardins_suspendus"],
+      "age": 6,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_twin6",
+      "name": "Les tours jumelles",
+      "text": "Deux tours et une passerelle entre les deux.",
+      "cost": [{ "id": "dispatch", "n": 18 }],
+      "needs": ["piece_prow6"],
       "age": 6,
       "seconds": 3,
       "effects": {}

@@ -42,9 +42,7 @@
           "assets": [
             { "key": "3d-craft6_cannery_b_door_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft6_cannery_b_door_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft6_cannery_b_door_2_2", "keyR": 0, "h": 2 },
-            { "key": "3d-craft6_cannery_b_door_2_3", "keyR": 0, "h": 3 },
-            { "key": "3d-craft6_cannery_b_door_2_4", "keyR": 0, "h": 4 }
+            { "key": "3d-craft6_cannery_b_door_2_2", "keyR": 0, "h": 2 }
           ]
         }
       ]

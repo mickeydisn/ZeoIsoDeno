@@ -1,13 +1,13 @@
 /**
  * Browser trial of undoing the canals with the real mouse and keyboard: dug, filled with the right button, Ctrl Z,
  * Ctrl Y. Same start as canal.ts.
- *   deno run -A --no-lock --no-check canalUndo.ts <port> <shots folder> <kept age8 .json.gz>
+ *   deno run -A --no-lock --no-check canalUndo.ts <port> <shots folder> <kept age7 .json.gz>
  */
 import { findSite } from "./canalSite.ts";
 import { type At, openGame, wait } from "./player.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 
-const [port = "8126", shots = ".", kept = "apps/game-rules/tests/checkpoints/age8.json.gz"] = Deno.args;
+const [port = "8126", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
 const site = findSite({} as GameState)!, p = await openGame(port, shots);

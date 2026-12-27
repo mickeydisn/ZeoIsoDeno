@@ -116,40 +116,44 @@ function rackBox(cx: number, cy: number, W: number, D: number, TOP: number, r: n
   for (let d = 0; d < 4; d++) { const odd = d % 2 === 1; out.push(...turned(rackFace(odd ? D : W, odd ? hw : hd, TOP, rng, free.includes(d), Math.min(LIFT_H[d], TOP - 0.9)), d * Q)); }
   return moved(out, cx, cy);
 }
+/** A roof fan at x, y on a roof at TOP: a drum, a ring of blades, a hub. */
+const fanOn = (x: number, y: number, TOP: number): Primitive[] => [cyl("shell6C", 0.3, 0.12, x, y, TOP + 0.04, 14), cyl("nav6", 0.24, 0.02, x, y, TOP + 0.16, 14), ...[0, 1, 2].map((i) => box("chr6", 0.44, 0.06, 0.03, x, y, TOP + 0.17, (i * Math.PI) / 3)), cyl("och6", 0.06, 0.06, x, y, TOP + 0.17, 8)];
 /** The roof of the lone rack: two fans and a yellow half vault. */
 function roofKit(TOP: number): Primitive[] {
   const out: Primitive[] = [];
-  for (const [x, y] of [[-0.55, -0.5], [0.35, -0.5]]) out.push(cyl("shell6C", 0.3, 0.12, x, y, TOP + 0.04, 14), cyl("nav6", 0.24, 0.02, x, y, TOP + 0.16, 14), ...[0, 1, 2].map((i) => box("chr6", 0.44, 0.06, 0.03, x, y, TOP + 0.17, (i * Math.PI) / 3)), cyl("och6", 0.06, 0.06, x, y, TOP + 0.17, 8));
+  for (const [x, y] of [[-0.55, -0.5], [0.35, -0.5]]) out.push(...fanOn(x, y, TOP));
   return [...out, ...vault({ half: 0.4, z: TOP + 0.04, rise: 0.4, b0: -0.95, b1: 0.95, axis: "x", c: 0.45, role: "och6", rib: "chr6", ribs: 4 })];
 }
-/** A round tower of goods on a podium: a crate on each shelf all round, rings of enamel, a spiral ramp, a wide crown. */
+/** A round tower of goods on a podium, radius 1.15: a crate on each shelf all round, rings of enamel, a spiral ramp, a wide crown. */
 function towerRound(TOP: number, rng: Rng): Primitive[] {
-  const out: Primitive[] = [...layer("Turn", "shell6", 0, 1.6, 0, 0.2), ...layer("Turn", "och6", 1.6, 1.68, 0.02, 0.2)];
+  const R = 1.15, out: Primitive[] = [...layer("Turn", "shell6", 0, 1.6, 0, 0.2), ...layer("Turn", "och6", 1.6, 1.68, 0.02, 0.2)];
   // its podium: green gates, a ribbon of windows over them, on the joints too
   for (let d = 0; d < 4; d++) { const y = JOINS.Turn[d] ? -1.5 : -1.2; out.push(...turned([...[-0.7, 0, 0.7].flatMap((x) => roller(x, y, 0.46, 0.6, 0.1, "och6")), box("pane6", 2, 0.03, 0.4, 0, y, 1.0), ...ribbon(-1, 1, y - 0.02, 1.0, 0.4, 0.33, 0.5, d + 3)], d * Q)); }
-  out.push(cyl("pane6", 0.98, TOP - 2, 0, 0, 1.68, 24), cyl("shell6C", 1, 0.3, 0, 0, TOP - 0.3, 24), cyl("och6", 1.03, 0.07, 0, 0, TOP - 0.36, 24));
+  out.push(cyl("pane6", R - 0.02, TOP - 2, 0, 0, 1.68, 24), cyl("shell6C", R, 0.3, 0, 0, TOP - 0.3, 24), cyl("och6", R + 0.03, 0.07, 0, 0, TOP - 0.36, 24));
   for (let k = 0; 1.9 + k * SHELF < TOP - 0.6; k++) {
     const zs = 1.9 + k * SHELF, hmax = (k + 1) % 3 === 0 ? 0.32 : 0.38;
-    out.push(cyl("chr6", 1.07, 0.03, 0, 0, zs - 0.03, 24));
-    for (let j = 0; j < 12; j++) { if (rng() > 0.85) continue; const a = (j / 12) * TAU, h = 0.26 + rng() * (hmax - 0.26); out.push(box(GOODS6[Math.floor(rng() * GOODS6.length)], 0.1, 0.2, h, Math.cos(a) * 1.06, Math.sin(a) * 1.06, zs + 0.015, a)); }
-    if (k > 0 && k % 3 === 0) out.push(cyl("shell6C", 1.1, 0.05, 0, 0, zs - 0.1, 24), cyl("och6", 1.11, 0.04, 0, 0, zs - 0.14, 24));
+    out.push(cyl("chr6", R + 0.07, 0.03, 0, 0, zs - 0.03, 24));
+    for (let j = 0; j < 12; j++) { if (rng() > 0.85) continue; const a = (j / 12) * TAU, h = 0.26 + rng() * (hmax - 0.26); out.push(box(GOODS6[Math.floor(rng() * GOODS6.length)], 0.1, 0.2, h, Math.cos(a) * (R + 0.06), Math.sin(a) * (R + 0.06), zs + 0.015, a)); }
+    if (k > 0 && k % 3 === 0) out.push(cyl("shell6C", R + 0.1, 0.05, 0, 0, zs - 0.1, 24), cyl("och6", R + 0.11, 0.04, 0, 0, zs - 0.14, 24));
   }
-  for (let t = 0; t < 72; t++) { const a = (t / 72) * 3 * TAU, z = 1.9 + (t / 72) * 6.1, c = Math.cos(a), s = Math.sin(a); out.push(box("shell6C", 0.08, 0.3, 0.06, c * 1.16, s * 1.16, z, a), box("glow6", 0.02, 0.3, 0.02, c * 1.19, s * 1.19, z + 0.04, a)); }
-  out.push(cyl("och6", 1.2, 0.18, 0, 0, TOP, 24), cyl("shell6C", 1.05, 0.25, 0, 0, TOP + 0.18, 24), cyl("glass6", 0.85, 0.2, 0, 0, TOP + 0.43, 24), cyl("glow6", 0.12, 0.2, 0, 0, TOP + 0.63, 8));
+  for (let t = 0; t < 72; t++) { const a = (t / 72) * 3 * TAU, z = 1.9 + (t / 72) * (TOP - 2.5), c = Math.cos(a), s = Math.sin(a); out.push(box("shell6C", 0.08, 0.3, 0.06, c * (R + 0.16), s * (R + 0.16), z, a), box("glow6", 0.02, 0.3, 0.02, c * (R + 0.19), s * (R + 0.19), z + 0.04, a)); }
+  out.push(cyl("och6", R + 0.2, 0.18, 0, 0, TOP, 24), cyl("shell6C", R - 0.1, 0.25, 0, 0, TOP + 0.18, 24), cyl("glass6", 0.95, 0.2, 0, 0, TOP + 0.43, 24), cyl("glow6", 0.12, 0.2, 0, 0, TOP + 0.63, 8));
   return out;
 }
 
 /** The rack of one part: Lone 6.5 round corners with a half vault; End 5 with a drone disc; Line 7.5 high-bay with a glass vault and a crane; Turn a round tower of 9; Fork two blocks, 6 and 4.5, with two glass tubes. */
 export function rackTall(part: string, rng: Rng): Primitive[] {
-  if (part === "Lone") return [...rackBox(0, 0, 2.4, 2.4, 6.5, 0.45, rng, [0, 1, 2, 3]), ...roofKit(6.5)];
+  if (part === "Lone") return [...rackBox(0, 0, 2.4, 2.4, 4.72, 0.45, rng, [0, 1, 2, 3]), ...roofKit(4.72)];
   if (part === "End") {
-    return [...rackBox(0, 0, 2.4, 2.4, 5, 0.3, rng, [0, 1, 2, 3]), cyl("nav6", 0.9, 0.04, 0, 0, 5, 24), ...ringOf([0, 0, 5.1], 0.9, [0, 0, 1], "och6", 0.05), box("shell6C", 1.6, 0.08, 0.05, 0, 0, 5.1), box("shell6C", 0.08, 1.6, 0.05, 0, 0, 5.1), cyl("glow6", 0.05, 0.25, 0, 0, 5.04, 8), box("chr6", 0.42, 0.42, 0.1, 0, 0, 5.3), ...[[-0.2, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2]].map(([x, y]) => cyl("shell6C", 0.1, 0.03, x, y, 5.4, 8))];
+    return [...rackBox(0, 0, 2.4, 2.4, 3.95, 0.3, rng, [0, 1, 2, 3]), cyl("nav6", 0.9, 0.04, 0, 0, 3.95, 24), ...ringOf([0, 0, 4.05], 0.9, [0, 0, 1], "och6", 0.05), box("shell6C", 1.6, 0.08, 0.05, 0, 0, 4.05), box("shell6C", 0.08, 1.6, 0.05, 0, 0, 4.05), cyl("glow6", 0.05, 0.25, 0, 0, 3.99, 8), box("chr6", 0.42, 0.42, 0.1, 0, 0, 4.25), ...[[-0.2, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2]].map(([x, y]) => cyl("shell6C", 0.1, 0.03, x, y, 4.35, 8))];
   }
-  if (part === "Line") return [...rackBox(0, 0, 2.4, 3, 7.5, 0.08, rng, [1, 3]), ...gantry(0, -1.1, 1.1, 8.1, 0.5, 0.7, "och6"), ...gantry(0.9, -1.1, 1.1, 8.1, 0.5, 0.7, "chr6"), ...vault({ half: 0.7, z: 7.54, rise: 0.5, b0: -1.35, b1: 1.35, axis: "y", role: "glass6", rib: "och6", ribs: 4, glass: false })];
-  if (part === "Turn") return towerRound(9, rng);
+  if (part === "Line") return [...rackBox(0, 0, 2.4, 3, 5.2, 0.08, rng, [1, 3]), ...gantry(0, -1.1, 1.1, 5.7, 0.5, 0.7, "och6"), ...gantry(0.9, -1.1, 1.1, 5.7, 0.5, 0.7, "chr6"), ...vault({ half: 0.7, z: 5.24, rise: 0.5, b0: -1.35, b1: 1.35, axis: "y", role: "glass6", rib: "och6", ribs: 4, glass: false })];
+  if (part === "Turn") return towerRound(5.75, rng);
   // Fork: two blocks of racks with two glass tubes between them
-  const out = [...rackBox(-0.75, 0, 0.8, 2.3, 6, 0.2, rng, [0, 2, 3]), ...rackBox(0.875, 0, 1.05, 2.3, 4.5, 0.2, rng, [0, 1, 2])];
-  for (const z of [3.2, 2.0]) { out.push(rod([-0.36, 0, z], [0.36, 0, z], 0.2, 0.2, "glass6C", 12)); for (const x of [-0.25, 0, 0.25]) out.push(...ringOf([x, 0, z], 0.21, [1, 0, 0], "och6", 0.03)); }
+  const out = [...rackBox(-0.75, 0, 0.8, 2.3, 4.8, 0.2, rng, [0, 2, 3]), ...rackBox(0.875, 0, 1.05, 2.3, 3.8, 0.2, rng, [0, 1, 2])];
+  // the roof of the tall block: a glass vault like the lone rack; the low block: two fans
+  out.push(...moved(vault({ half: 0.3, z: 4.84, rise: 0.4, b0: -1.0, b1: 1.0, axis: "y", role: "och6", rib: "chr6", ribs: 4 }), -0.75, 0), ...moved([...fanOn(0, -0.6, 3.8), ...fanOn(0, 0.6, 3.8)], 0.875, 0));
+  for (const z of [2.9, 1.9]) { out.push(rod([-0.36, 0, z], [0.36, 0, z], 0.2, 0.2, "glass6C", 12)); for (const x of [-0.25, 0, 0.25]) out.push(...ringOf([x, 0, z], 0.21, [1, 0, 0], "och6", 0.03)); }
   return out;
 }
 

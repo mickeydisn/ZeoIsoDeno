@@ -1,29 +1,61 @@
 /**
- * Where the robot builds: lots of 3 x 3 tiles between streets, every 4 tiles, so that every building
- * (with its real footprint) has a path beside it. A big one takes a block of lots.
+ * Where the robot builds. The quarters take most of the ground: each one keeps a box of land for all it may grow,
+ * on ground flat enough for it, and the boxes do not overlap. The single buildings go between them, the monuments on
+ * a square kept beside the fire. Everything is joined by paths to the paths of the fire.
  */
 import { grow } from "../../../../libs/engine/generator/building/grow/grow.ts";
 import { normalizeConfig } from "../../../../libs/engine/generator/building/config/normalize.ts";
 import { BUILDINGS } from "../../../../libs/engine/generator/building/tests/buildings.ts";
+import { newGraphIndex, routeSpan } from "../../../../libs/engine/game/graph.ts";
+import { courtOf, courtTiles, opensOn } from "../../../../libs/engine/game/courts.ts";
+import { growStamp, levelsOf } from "../../../../libs/engine/game/quarterGround.ts";
 import { startAsk } from "../../../../libs/engine/game/growing.ts";
 import type { GrowAsk } from "../../../../libs/engine/game/growTypes.ts";
 import { withFarm } from "../../../../libs/engine/game/nourriture.ts";
 import { givesItem, harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import { footprintOf } from "../../../../libs/engine/game/footprints.ts";
 import { revealed } from "../../../../libs/engine/game/fog.ts";
-import type { BuildDef, Point } from "../../../../libs/engine/game/types.ts";
+import type { BuildDef, Placed, Point } from "../../../../libs/engine/game/types.ts";
 import type { Player } from "./player.ts";
 
 const key = (x: number, y: number) => `${x},${y}`;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-const PITCH = 4;
-/** Tiles kept free round the start tile of a growing building: more while its start is not there. */
-const ROOM = 4, START = 6;
-/** The strip of land kept for the monuments. */
-const strip = (x: number, y: number) => x >= -56 && x < 4 && y >= -12 && y < -4;
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+/** Farther than this from the fire it is an outpost, not the city. */
+export const CITY = 88;
+/** Quarters start at this distance of the fire at most. */
+const QUARTERS = 80;
+/** The square of the monuments and the small things round the fire, from the camp: no quarter there. */
+const PLAZA = { x0: -13, x1: 7, y0: -13, y1: 7 };
+/** The part of it only the monuments may take. */
+const MONUMENTS = { x0: -13, x1: -2, y0: -13, y1: -2 };
 
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const box = (x0: number, x1: number, y0: number, y1: number): Box => ({ x0, x1, y0, y1 });
+/** The land a quarter takes from its start tile at its second size, measured with the generator (door to the north). */
+const BOXES: Record<string, Box> = {
+  grow_home1: box(-9, 11, -2, 14), grow_research1: box(-8, 7, -2, 11), grow_harvest1: box(-6, 6, -8, 3), grow_craft1: box(-5, 3, -6, 2), grow_store1: box(-7, 3, -2, 7),
+  grow_home2: box(-9, 10, -2, 15), grow_craft2: box(-10, 10, -8, 10), grow_farm2: box(-11, 13, -12, 13), grow_store2: box(-6, 11, -3, 9), grow_research2: box(-9, 10, -2, 14),
+  grow_stone: box(-17, 3, -3, 11), grow_home3: box(-9, 10, -2, 17), grow_craft3: box(-10, 9, -9, 8), grow_research3: box(-10, 11, -2, 16),
+  grow_home4: box(-11, 13, -2, 19), grow_store4: box(-13, 16, -8, 20), grow_research4: box(-10, 15, -2, 20), grow_craft4: box(-11, 13, -2, 19),
+};
+const BIG = box(-12, 15, -2, 20);
+/** An outpost needs beds for its miners only. */
+const HAMLET = box(-7, 7, -2, 11);
+const boxOf = (id: string, at: Point, out = false): Box => {
+  const b = out ? HAMLET : BOXES[id] ?? BIG;
+  return box(at.x + b.x0, at.x + b.x1, at.y + b.y0, at.y + b.y1);
+};
+const within = (b: Box, x: number, y: number) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
+const cross = (a: Box, b: Box) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+
+const configs = new Map<string, ReturnType<typeof normalizeConfig>>();
 /** What the page's generator answers to a growing building. */
-export const generate = (def: BuildDef, ask: GrowAsk) => grow(normalizeConfig(structuredClone(BUILDINGS[def.grows!.config])), ask);
+export const generate = (def: BuildDef, ask: GrowAsk) => {
+  const id = def.grows!.config;
+  if (!configs.has(id)) configs.set(id, normalizeConfig(structuredClone(BUILDINGS[id])));
+  return grow(configs.get(id)!, ask);
+};
 
 export interface Spot extends Point {
   cells: Point[];
@@ -31,7 +63,7 @@ export interface Spot extends Point {
 }
 
 export class Land {
-  /** Two tiles from the middle of the first street; a planet may have its own landing (colony.ts). */
+  /** The middle of the city: where the first fire burns; a planet may have its own landing (colony.ts). */
   camp: Point = { x: 2, y: 2 };
   /** Places the rules refused. */
   readonly bad = new Set<string>();
@@ -41,10 +73,13 @@ export class Land {
 
   constructor(private p: Player) {}
 
+  /** Far from the city? A piece stands where its quarter starts, however far that one has grown. */
+  isOutpost = (q: Point & { part?: Placed["part"] }): boolean => dist((q.part && this.p.s.placed.find((x) => x.id === q.part!.of)) ?? q, this.camp) > CITY;
+
   size(def: BuildDef) {
     let s = this.sizes.get(def.id);
     if (!s) {
-      s = footprintOf(def.building) ?? { w: 3, h: 3 }; // a look without a model of its own (the hut)
+      s = footprintOf(def.building) ?? { w: 3, h: 3 }; // a look without a model of its own
       this.sizes.set(def.id, s);
     }
     return s;
@@ -58,246 +93,270 @@ export class Land {
     if (at !== undefined) return at;
     at = null;
     let best = -Infinity;
+    const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
     for (const q of p.world.of(item)) {
       const d = dist(q, this.camp);
       if (d > 280 || (q.x + q.y) % 2) continue;
-      const left = p.world.around(q.x, q.y, 5).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
+      const left = p.world.around(q.x, q.y, 5).filter((z) => (z.item === item || z.also === item) && p.s.harvested[key(z.x, z.y)] !== null && !built.has(key(z.x, z.y))).length;
       const worth = Math.min(30, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
     }
     this.far.set(item, at);
     return at;
   }
-
-  /** The nearest free place for `def` around `at`, with the streets it needs. `to`: see `polePlace`. */
   /** The plants giving `item` around, those the fields have grown included (as the rules count them). */
-  private standing(mid: Point, radius: number, item: string): number {
+  standing(mid: Point, radius: number, item: string): number {
     const { p } = this, view = withFarm(p.world.view, p.s)!;
     return view.near!(mid.x, mid.y, radius).filter((q) => givesItem(harvestRuleFor(p.rules, q.sheet, q.label), item) && p.s.harvested[key(q.x, q.y)] !== null).length;
   }
 
-  spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {
-    const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
-    for (const q of p.s.placed) {
-      for (const c of q.cells) taken.add(key(c.x, c.y));
-      const room = q.grow ? q.grow.grown.length || q.grow.order?.asked ? ROOM : START : -1;
-      for (let a = -room; a <= room; a++) for (let b = -room; b <= room; b++) taken.add(key(q.x + a, q.y + b));
+  private plaza = (b: Box): Box => box(this.camp.x + b.x0, this.camp.x + b.x1, this.camp.y + b.y0, this.camp.y + b.y1);
+
+  /** The tiles under the buildings, and the boxes the quarters keep. */
+  private held(): { cells: Set<string>; boxes: Box[] } {
+    const cells = new Set<string>(), boxes: Box[] = [];
+    for (const q of this.p.s.placed) {
+      for (const c of q.cells) cells.add(key(c.x, c.y));
+      if (q.grow) boxes.push(boxOf(q.build, q, this.isOutpost(q)));
     }
-    if (to) return this.polePlace(def, at, to, taken);
-    if (def.grows) return this.growSpot(def, at, taken);
-    const across = (n: number) => Math.ceil((n + 1) / PITCH), nx = across(w), ny = across(h);
-    const near = def.near && p.all(def.near.of).find((q) => q.built);
-    const from = near ? { x: near.x, y: near.y } : at;
-    const ex = def.extractor, small = w === 1 && h === 1;
-    const reach = near ? def.near!.radius : ex ? (dist(at, this.camp) < 1 ? 26 : 9) : 60;
-    const same = ex ? p.all(def.id) : [];
-    const monument = def.ageUp !== undefined || def.role === "launchpad";
-    let best: Spot | null = null, worth = -Infinity;
-    const ci = Math.floor(from.x / PITCH), cj = Math.floor(from.y / PITCH), R = Math.ceil(reach / PITCH) + 1;
-    for (let i = ci - R; i <= ci + R; i++) {
-      for (let j = cj - R; j <= cj + R; j++) {
-        const x0 = i * PITCH, y0 = j * PITCH;
-        if (monument !== (x0 >= -56 && x0 < 4 && y0 >= -12 && y0 < -4)) continue; // a strip of land is kept for the monuments
-        // four small ones share a lot, one at each corner
-        for (const [dx, dy] of small ? [[1, 1], [3, 1], [1, 3], [3, 3]] : [[1, 1]]) {
-          const x = x0 + dx, y = y0 + dy, mid = { x: x + (w - 1) / 2, y: y + (h - 1) / 2 };
-          const d = dist(mid, from);
-          if (d > reach || this.bad.has(`${def.id} ${x},${y}`)) continue;
-          // near the resource, the richest; else the nearest to the camp's middle (or to its power)
-          let value = -d;
-          if (ex) {
-            if (same.some((q) => dist(q, mid) < Math.min(7, ex.radius * 1.4))) continue;
-            const n = ex.item === "meat" || ex.item === "hide" ? 6 : this.standing(mid, ex.radius, ex.item);
-            if (n < ex.need) continue;
-            value = Math.min(n, 24) * 1.5 - d;
-          }
-          if (value <= worth) continue;
-          const cells: Point[] = [];
-          for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) cells.push({ x: x + a, y: y + b });
-          if (cells.some((c) => taken.has(key(c.x, c.y)) || p.s.paths[key(c.x, c.y)] || !revealed(p.s, p.rules, c.x, c.y)) || p.world.view.blocked!(cells)) continue;
-          if (!small && this.shared(x0, y0, nx, ny, taken)) continue;
-          const ring = this.ring(x0, y0, nx, ny);
-          const dry = ring.filter((t) => !p.world.water(t.x, t.y));
-          if (def.needWater ? dry.length === ring.length && !cells.some((c) => p.world.water(c.x - 1, c.y) || p.world.water(c.x + 1, c.y) || p.world.water(c.x, c.y - 1) || p.world.water(c.x, c.y + 1)) : dry.length < ring.length) continue;
-          const road = this.join(dry, taken, !outpost && Object.keys(p.s.paths).length > 0);
-          if (!road) continue;
-          [best, worth] = [{ x, y, cells, road }, value];
+    return { cells, boxes };
+  }
+
+  /** The best place for a building, with the path that joins it. `to`: see `polePlace`. */
+  spot(def: BuildDef, at: Point, outpost = false, to?: Point, item?: string): Spot | null {
+    const { p } = this, held = this.held();
+    if (to) return this.polePlace(def, at, to, held.cells);
+    if (def.grows) return this.growSpot(def, at, held, outpost, item);
+    const { w, h } = this.size(def), near = def.near && p.all(def.near.of).find((q) => q.built), ex = def.extractor;
+    const from = near ? { x: near.x, y: near.y } : at, reach = near ? def.near!.radius : ex ? 14 : 40;
+    const monument = def.ageUp !== undefined || def.role === "launchpad", kept = this.plaza(MONUMENTS);
+    const mine = ex ? p.all(def.id) : [];
+    const list: { x: number; y: number; value: number }[] = [];
+    for (let x = Math.floor(from.x - reach); x <= from.x + reach; x++) {
+      for (let y = Math.floor(from.y - reach); y <= from.y + reach; y++) {
+        const mid = { x: x + (w - 1) / 2, y: y + (h - 1) / 2 }, d = dist(mid, from);
+        if (d > reach || this.bad.has(`${def.id} ${x},${y}`)) continue;
+        const own = box(x, x + w - 1, y, y + h - 1);
+        // the monuments prefer their square, the others leave it free
+        let value = -d - (cross(own, kept) !== monument ? monument ? 20 : 60 : 0);
+        for (const b of held.boxes) if (cross(own, b)) value -= monument ? 200 : 30;
+        if (ex) {
+          if (mine.some((q) => dist(q, mid) < Math.min(6, ex.radius * 1.4))) continue;
+          const n = ex.item === "meat" || ex.item === "hide" ? 6 : this.standing(mid, ex.radius, ex.item);
+          if (n < ex.need) continue;
+          value += Math.min(n, 24) * 1.5;
         }
+        list.push({ x, y, value });
       }
     }
-    // water or rocks may fill the strip and the lots of this land: the monument then goes wherever it fits
-    return best ?? (monument ? this.anyPlace(def, from, reach, taken, outpost) : null);
-  }
-
-  /** A growing building: the nearest tile where the generator finds room for its start, as the ghost of the page shows. */
-  private growSpot(def: BuildDef, from: Point, taken: Set<string>): Spot | null {
-    const { p } = this, land = p.world.view.growLand!(p.s), found: Point[] = [];
-    for (let x = Math.floor(from.x) - 45; x <= from.x + 45; x++) for (let y = Math.floor(from.y) - 45; y <= from.y + 45; y++) found.push({ x, y });
-    const free = (x: number, y: number) => !taken.has(key(x, y)) && !p.s.paths[key(x, y)] && !strip(x, y) && !p.world.water(x, y) && revealed(p.s, p.rules, x, y);
-    for (const t of found.sort((a, b) => dist(a, from) - dist(b, from))) {
-      if (this.bad.has(`${def.id} ${t.x},${t.y}`) || p.world.view.blocked!([t])) continue;
-      if (![-1, 0, 1].every((a) => [-1, 0, 1].every((b) => free(t.x + a, t.y + b)))) continue;
-      const answer = generate(def, startAsk(p.s, p.rules, land, def.id, 0, [t])!);
-      if (answer.ok && [...answer.grown, ...answer.closed].every((c) => !strip(t.x + c[0], t.y + c[1]))) return { ...t, cells: [t], road: [] };
-      this.bad.add(`${def.id} ${t.x},${t.y}`);
-    }
-    return null;
-  }
-
-  /** The nearest free ground, tile by tile, as a player finds it: no lot, a street joined to one side. */
-  private anyPlace(def: BuildDef, from: Point, reach: number, taken: Set<string>, outpost: boolean): Spot | null {
-    const { p } = this, { w, h } = this.size(def), found: { x: number; y: number; d: number }[] = [];
-    for (let x = Math.floor(from.x - reach - w); x <= from.x + reach; x++) {
-      for (let y = Math.floor(from.y - reach - h); y <= from.y + reach; y++) {
-        const d = dist({ x: x + (w - 1) / 2, y: y + (h - 1) / 2 }, from);
-        if (d <= reach && !this.bad.has(`${def.id} ${x},${y}`)) found.push({ x, y, d });
-      }
-    }
-    for (const { x, y } of found.sort((a, b) => a.d - b.d)) {
-      const cells: Point[] = [], around: Point[] = [];
+    let tries = 0;
+    for (const { x, y } of list.sort((a, b) => b.value - a.value)) {
+      const cells: Point[] = [], ring: Point[] = [];
       for (let a = -1; a <= w; a++) {
         for (let b = -1; b <= h; b++) {
-          const inside = a >= 0 && b >= 0 && a < w && b < h, side = (a >= 0 && a < w) !== (b >= 0 && b < h);
-          if (inside) cells.push({ x: x + a, y: y + b });
-          else if (side && !p.world.water(x + a, y + b)) around.push({ x: x + a, y: y + b });
+          const t = { x: x + a, y: y + b }, inside = a >= 0 && b >= 0 && a < w && b < h;
+          if (inside) cells.push(t);
+          else if ((a >= 0 && a < w) || (b >= 0 && b < h)) ring.push(t);
         }
       }
-      if (cells.some((c) => taken.has(key(c.x, c.y)) || p.s.paths[key(c.x, c.y)] || !revealed(p.s, p.rules, c.x, c.y)) || p.world.view.blocked!(cells)) continue;
-      const road = this.join(around, taken, !outpost && Object.keys(p.s.paths).length > 0);
+      if (cells.some((c) => held.cells.has(key(c.x, c.y)) || p.s.paths[key(c.x, c.y)] || !revealed(p.s, p.rules, c.x, c.y)) || p.world.view.blocked!(cells)) continue;
+      // a way round it, so that nothing is shut in
+      if (ring.some((t) => held.cells.has(key(t.x, t.y)))) continue;
+      const dry = ring.filter((t) => !p.world.water(t.x, t.y));
+      if (def.needWater ? dry.length === ring.length : dry.length < ring.length / 2) continue;
+      const road = this.road(dry, new Set([...held.cells, ...cells.map((c) => key(c.x, c.y))]), held.boxes, outpost);
       if (road) return { x, y, cells, road };
+      if (++tries > 25) return null;
     }
     return null;
   }
 
-  /** A pole needs no street: any free tile, in reach of the pole at `at` and the nearest to `to`. */
+  /** A quarter: flat and free ground for all its box, near the fire; the camp of the pickers beside its trees and rocks. */
+  private growSpot(def: BuildDef, from: Point, held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, asked?: string): Spot | null {
+    const { p } = this, land = p.world.view.growLand!(p.s), picks = def.id.startsWith("grow_harvest"), plaza = this.plaza(PLAZA);
+    const reach = outpost ? 20 : picks ? 58 : QUARTERS, step = outpost ? 1 : 2, list: { x: number; y: number; value: number }[] = [];
+    for (let x = Math.floor(from.x) - reach; x <= from.x + reach; x += step) {
+      for (let y = Math.floor(from.y) - reach; y <= from.y + reach; y += step) {
+        const d = dist({ x, y }, from), own = boxOf(def.id, { x, y }, outpost);
+        if (d > reach || this.bad.has(`${def.id} ${x},${y}`) || (!outpost && cross(own, plaza)) || held.boxes.some((b) => cross(own, b))) continue;
+        const level = land.level(x, y);
+        let good = 0, all = 0;
+        for (let a = own.x0; a <= own.x1; a += 2) {
+          for (let b = own.y0; b <= own.y1; b += 2) {
+            const k = key(a, b);
+            all++;
+            if (!land.water(a, b) && Math.abs(land.level(a, b) - level) <= 4 && !held.cells.has(k) && !p.s.paths[k]) good++;
+          }
+        }
+        const share = good / all;
+        if (share < (outpost ? 0.4 : 0.6)) continue;
+        // the middle of the box is what must be near, not the door
+        let value = -dist({ x: (own.x0 + own.x1) / 2, y: (own.y0 + own.y1) / 2 }, from) - 70 * (1 - share);
+        if (picks) {
+          for (const [item, want, worth] of [["wood", 16, 2], ["stone", 9, 2.5], ["fiber", 10, 0.7], ["meat", 4, 1.5], ["hide", 3, 1]] as const) {
+            const n = Math.min(want, this.standing({ x, y: y - 2 }, item === "meat" || item === "hide" ? 9 : 5, item));
+            // the thing this camp is put up for comes before all the others
+            value += worth * n * (!asked ? 1 : item === asked ? 6 : 0.3);
+          }
+          if (asked) {
+            const n = this.standing({ x, y: y - 2 }, asked === "meat" || asked === "hide" ? 9 : 5, asked);
+            if (n < 3) continue;
+            value += 10 * Math.min(12, n);
+          }
+        }
+        list.push({ x, y, value });
+      }
+    }
+    let tries = 0;
+    for (const t of list.sort((a, b) => b.value - a.value)) {
+      if (held.cells.has(key(t.x, t.y)) || p.world.view.blocked!([t]) || !revealed(p.s, p.rules, t.x, t.y)) continue;
+      const answer = generate(def, startAsk(p.s, p.rules, land, def.id, 0, [t])!);
+      if (answer.ok) {
+        const mine = new Set([...held.cells, ...[...answer.grown, ...answer.closed].map((c) => key(t.x + c[0], t.y + c[1]))]);
+        // the path comes once the start stands (`connect`); here only: is there a way?
+        const ring = [...mine].length ? this.around([...answer.grown, ...answer.closed].map((c) => ({ x: t.x + c[0], y: t.y + c[1] })), mine) : [];
+        if (outpost || this.road(ring, mine, held.boxes, outpost)) return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };
+      }
+      this.bad.add(`${def.id} ${t.x},${t.y}`);
+      if (++tries > 30) return null;
+    }
+    return null;
+  }
+
+  /** Is this tile on the land kept for a quarter? */
+  kept = (t: Point) => this.held().boxes.some((b) => within(b, t.x, t.y));
+
+  /** The free dry tiles that touch these cells. */
+  private around(cells: Point[], taken: Set<string>): Point[] {
+    const out = new Map<string, Point>();
+    for (const c of cells) {
+      for (const [dx, dy] of SIDES) {
+        const t = { x: c.x + dx, y: c.y + dy }, k = key(t.x, t.y);
+        if (!taken.has(k) && !this.p.world.water(t.x, t.y)) out.set(k, t);
+      }
+    }
+    return [...out.values()];
+  }
+
+  /** The tiles from which a path enters: beside a quarter, those at a level its courts open on. */
+  private gates(q: Placed, taken: Set<string>): Point[] {
+    const list = this.around(q.cells, taken);
+    if (!q.grow?.grown.length || !courtOf(q).size) return list;
+    const court = courtOf(q), levels = levelsOf(q), at = this.p.world.view.growLand!(this.p.s).level;
+    const good = list.filter((t) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => {
+      const k = key(t.x + dx, t.y + dy);
+      return court.has(k) && opensOn(at(t.x, t.y), levels.get(k)!);
+    })));
+    return good.length ? good : list;
+  }
+
+  /** A pole needs no path: any free tile, in reach of the pole at `at` and the nearest to `to`. */
   private polePlace(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
     const { p } = this, reach = def.pole!.radius * 2 - 1.5;
     let best: Spot | null = null, left = dist(at, to) - 1;
     for (let x = Math.ceil(at.x - reach); x <= at.x + reach; x++) {
       for (let y = Math.ceil(at.y - reach); y <= at.y + reach; y++) {
         const cells = [{ x, y }], d = dist({ x, y }, to);
-        if (d >= left || dist({ x, y }, at) > reach || x % PITCH === 0 || y % PITCH === 0 || taken.has(key(x, y)) || p.s.paths[key(x, y)] || this.bad.has(`${def.id} ${x},${y}`) || !revealed(p.s, p.rules, x, y) || p.world.view.blocked!(cells)) continue;
+        if (d >= left || dist({ x, y }, at) > reach || taken.has(key(x, y)) || p.s.paths[key(x, y)] || this.bad.has(`${def.id} ${x},${y}`) || !revealed(p.s, p.rules, x, y) || p.world.view.blocked!(cells)) continue;
         [best, left] = [{ x, y, cells, road: [] }, d];
       }
     }
     return best;
   }
 
-  private net = new WeakMap<object, Set<string>>();
-  private shore = { count: -1, tiles: new Set<string>() };
-
-  /** The tiles of streets the camp can reach without a bridge (kept while the paths are the same). */
-  private reach(taken: Set<string>): Set<string> {
-    const { p } = this, count = Object.keys(p.s.paths).length;
-    if (this.shore.count === count) return this.shore.tiles;
-    const line = Object.keys(p.s.paths).map((k) => k.split(",").map(Number)).filter(([x, y]) => this.linked({ cells: [{ x, y }] }));
-    const tiles = new Set(line.map(([x, y]) => key(x, y)));
-    for (let i = 0; i < line.length; i++) {
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const x = line[i][0] + dx, y = line[i][1] + dy, k = key(x, y);
-        if ((x % PITCH && y % PITCH) || tiles.has(k) || taken.has(k) || p.world.water(x, y) || dist({ x, y }, this.camp) > 75) continue;
-        tiles.add(k);
-        line.push([x, y]);
-      }
-    }
-    this.shore = { count, tiles };
-    return tiles;
+  /** What the paths of the city are joined to: the first homes, before them the fire (a fire may touch two paths that do not meet). */
+  private heart(): Placed | undefined {
+    const near = this.p.s.placed.filter((b) => !b.part && dist(b, this.camp) < 40 && !this.p.def(b.build).salvage);
+    const home = near.find((b) => b.build === "grow_home1" && b.grow?.grown.length);
+    // the first path starts at the fire
+    return home?.cells.some((c) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => this.p.s.paths[key(c.x + dx, c.y + dy)]))) ? home : near.find((b) => !b.grow && dist(b, this.camp) < 20);
   }
 
-  /** Is this building on the streets of the camp (the ones its first building opens on)? */
-  linked(q: { cells: Point[] }): boolean {
-    const { paths, placed } = this.p.s;
-    let net = this.net.get(paths);
-    if (!net) {
-      const first = placed.find((b) => dist(b, this.camp) < 20 && !this.p.def(b.build).salvage), line: string[] = [];
-      this.net.set(paths, net = new Set());
-      const grow = (x: number, y: number) => {
-        for (let dx = -1; dx <= 1; dx++) {
-          for (let dy = -1; dy <= 1; dy++) {
-            const k = key(x + dx, y + dy);
-            if (paths[k] && !net!.has(k)) net!.add(k), line.push(k);
-          }
+  private net = { stamp: "", paths: {} as object, tiles: new Set<string>() };
+
+  /** The tiles of path joined to the first home, by paths and by the courts of the quarters (as graph.ts joins them). */
+  streets(): Set<string> {
+    const { s, world } = this.p, { paths, placed } = s, stamp = `${placed.length} ${growStamp(placed)}`;
+    if (this.net.paths === paths && this.net.stamp === stamp) return this.net.tiles;
+    const first = this.heart(), line: Point[] = [];
+    const courts = courtTiles(s), built = new Set(placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y)))), at = world.view.growLand!(s).level, seen = new Set<string>();
+    const wall = (x: number, y: number) => !paths[key(x, y)] && !courts.has(key(x, y)) && (built.has(key(x, y)) || world.water(x, y));
+    const grow = (x: number, y: number, door: boolean) => {
+      const from = courts.get(key(x, y));
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const k = key(x + dx, y + dy), court = courts.get(k);
+          if (seen.has(k) || (!paths[k] && court === undefined)) continue;
+          // never through the corner between two buildings
+          if (!door && dx && dy && wall(x + dx, y) && wall(x, y + dy)) continue;
+          if (from !== undefined && court !== undefined ? Math.abs(from - court) > 1 : from !== undefined ? !opensOn(at(x + dx, y + dy), from) : court !== undefined && !opensOn(at(x, y), court)) continue;
+          seen.add(k), line.push({ x: x + dx, y: y + dy });
         }
-      };
-      for (const c of first?.cells ?? []) grow(c.x, c.y);
-      for (let i = 0; i < line.length; i++) grow(...line[i].split(",").map(Number) as [number, number]);
-    }
-    return q.cells.some((c) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => net!.has(key(c.x + dx, c.y + dy)))));
+      }
+    };
+    for (const c of first?.cells ?? []) grow(c.x, c.y, true);
+    for (let i = 0; i < line.length; i++) grow(line[i].x, line[i].y, false);
+    this.net = { stamp, paths, tiles: new Set([...seen].filter((k) => paths[k])) };
+    return this.net.tiles;
   }
 
-  /** Is something already in the lots of the block? */
-  private shared(x0: number, y0: number, nx: number, ny: number, taken: Set<string>) {
-    for (let x = x0 + 1; x < x0 + nx * PITCH; x++) for (let y = y0 + 1; y < y0 + ny * PITCH; y++) if (taken.has(key(x, y))) return true;
-    return false;
-  }
+  private routes = { stamp: "", paths: {} as object, index: newGraphIndex(), known: new Map<number, boolean>() };
 
-  private ring(x0: number, y0: number, nx: number, ny: number): Point[] {
-    const out: Point[] = [], x1 = x0 + nx * PITCH, y1 = y0 + ny * PITCH;
-    for (let x = x0; x <= x1; x++) out.push({ x, y: y0 }, { x, y: y1 });
-    for (let y = y0 + 1; y < y1; y++) out.push({ x: x0, y }, { x: x1, y });
-    return out;
+  /** Is this building joined to the first home by the paths of the city, for the people of the game? A piece of a quarter is reached by its quarter. */
+  linked(q: Placed): boolean {
+    const { s, rules, world } = this.p, id = q.part?.of ?? q.id, r = this.routes, stamp = `${s.placed.length} ${growStamp(s.placed)}`;
+    if (r.stamp !== stamp || r.paths !== s.paths) this.routes = { stamp, paths: s.paths, index: newGraphIndex(), known: new Map() };
+    const { known, index } = this.routes, was = known.get(id);
+    if (was !== undefined) return was;
+    const heart = this.heart();
+    const yes = !!heart && (heart.id === id ? this.streets().size > 0 : routeSpan(s, heart.id, id, rules, world.view, index) !== null);
+    known.set(id, yes);
+    return yes;
   }
 
   /**
-   * The road from an outpost to the camp along the streets, with bridges where the river is in the way
-   * (null: linked already, or no way). `wet`: tiles of water, each costs wood.
+   * The tiles to lay from one of `starts` to the nearest path of the city (of the outpost). A first building gets a
+   * path round it. Null: no way on dry land. `wet`: tiles of water a bridge may cross.
    */
-  link(at: Point): { tiles: Point[]; wet: number } | null {
-    const { p } = this, paths = Object.keys(p.s.paths).map((k) => k.split(",").map(Number));
-    const start = paths.filter(([x, y]) => dist({ x, y }, at) < 14).map(([x, y]) => ({ x, y }));
-    if (!start.length) return null;
-    const taken = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
-    const cost = new Map(start.map((t) => [key(t.x, t.y), 0])), from = new Map<string, Point>();
-    // by growing cost: a tile of water is worth 6 of land
-    const rows: Point[][] = [start];
-    for (let c = 0; c < rows.length && c < 600; c++) {
+  private road(starts: Point[], taken: Set<string>, boxes: Box[], outpost: boolean, wet = 0): Point[] | null {
+    const { p } = this, free = starts.filter((t) => !taken.has(key(t.x, t.y)));
+    const goal = outpost ? new Set(Object.keys(p.s.paths).filter((k) => {
+      const [x, y] = k.split(",").map(Number);
+      return dist({ x, y }, starts[0] ?? this.camp) < 30;
+    })) : this.streets();
+    if (!goal.size) return free;
+    if (free.some((t) => goal.has(key(t.x, t.y)))) return [];
+    const cost = new Map<string, number>(), from = new Map<string, Point>(), rows: Point[][] = [free];
+    for (const t of free) cost.set(key(t.x, t.y), 0);
+    for (let c = 0; c < rows.length && c < 700; c++) {
       for (const t of rows[c] ?? []) {
         const k = key(t.x, t.y);
         if (cost.get(k) !== c) continue;
-        if (p.s.paths[k] && dist(t, this.camp) < 20) {
-          const tiles: Point[] = [];
-          for (let q: Point | undefined = t; q; q = from.get(key(q.x, q.y))) if (!p.s.paths[key(q.x, q.y)]) tiles.push(q);
-          return tiles.length ? { tiles, wet: tiles.filter((q) => p.world.water(q.x, q.y)).length } : null;
+        if (goal.has(k)) {
+          const way: Point[] = [];
+          for (let q: Point | undefined = t; q; q = from.get(key(q.x, q.y))) if (!p.s.paths[key(q.x, q.y)]) way.push(q);
+          return way;
         }
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const q = { x: t.x + dx, y: t.y + dy }, kq = key(q.x, q.y);
-          if ((q.x % PITCH && q.y % PITCH) || taken.has(kq) || !revealed(p.s, p.rules, q.x, q.y)) continue;
-          const next = c + (p.s.paths[kq] ? 0 : p.world.water(q.x, q.y) ? 6 : 1);
+        for (const [dx, dy] of SIDES) {
+          const q = { x: t.x + dx, y: t.y + dy }, kq = key(q.x, q.y), water = p.world.water(q.x, q.y);
+          if (taken.has(kq) || (water && !wet) || dist(q, this.camp) > 260 || !revealed(p.s, p.rules, q.x, q.y)) continue;
+          // a path across the land of a quarter would stop its growth
+          const next = c + (p.s.paths[kq] ? 1 : (water ? 7 : 2) + (boxes.some((b) => within(b, q.x, q.y)) ? 8 : 0));
           if (next >= (cost.get(kq) ?? Infinity)) continue;
           cost.set(kq, next);
-          if (p.s.paths[kq] && next === c) rows[c].push(q);
-          else (rows[next] ??= []).push(q);
+          (rows[next] ??= []).push(q);
           from.set(kq, t);
         }
       }
+      delete rows[c];
     }
     return null;
   }
 
-  /** The tiles to lay: the streets round the lot, and the way along the streets to the nearest path. */
-  private join(ring: Point[], taken: Set<string>, camp: boolean): Point[] | null {
-    const { p } = this, laid = (t: Point) => !!p.s.paths[key(t.x, t.y)] && (!camp || this.linked({ cells: [t] }));
-    const free = ring.filter((t) => !taken.has(key(t.x, t.y)));
-    if (!free.length || (camp && !free.some((t) => this.reach(taken).has(key(t.x, t.y))))) return null;
-    if (free.some(laid)) return free.filter((t) => !laid(t));
-    const limit = 70;
-    const from = new Map<string, Point | null>(free.map((t) => [key(t.x, t.y), null])), line = [...free];
-    for (let k = 0; k < line.length && k < 9000; k++) {
-      const t = line[k];
-      if (laid(t)) {
-        const way: Point[] = [];
-        for (let q: Point | null = t; q; q = from.get(key(q.x, q.y)) ?? null) if (!laid(q)) way.push(q);
-        return [...new Map([...free, ...way].map((q) => [key(q.x, q.y), q])).values()];
-      }
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const q = { x: t.x + dx, y: t.y + dy }, k2 = key(q.x, q.y);
-        if ((q.x % PITCH && q.y % PITCH) || from.has(k2) || taken.has(k2) || p.world.water(q.x, q.y) || dist(q, ring[0]) > limit || !revealed(p.s, p.rules, q.x, q.y)) continue;
-        from.set(k2, t);
-        line.push(q);
-      }
-      if (line.length > 6000) break;
-    }
-    // no path near: the first building of the camp or of an outpost
-    return camp ? null : free;
+  /** The path that joins a building to the city, with a bridge when it must be (`wet` tiles of water); null: joined already, or no way. */
+  link(q: Placed, bridge = false): { tiles: Point[]; wet: number } | null {
+    if (this.linked(q)) return null;
+    const held = this.held(), tiles = this.road(this.gates(q, held.cells), held.cells, held.boxes, false, bridge ? 1 : 0);
+    return tiles?.length ? { tiles, wet: tiles.filter((t) => this.p.world.water(t.x, t.y)).length } : null;
   }
 }

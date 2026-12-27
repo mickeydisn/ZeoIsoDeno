@@ -2,12 +2,12 @@
  * Browser trial of the great viaduct with the real mouse. SET BY SCRIPT: a kept game of age 8 without its viaduct, a full bag,
  * two villages that trade by boat on the river, the end of the building site, the stations and the train (asked of the rules).
  * Done by the hand of a player: the viaduct in hand over dry land then over the river, its window, the rails up to both ends.
- *   deno run -A --no-lock --no-check viaduct.ts <port> <shots folder> <kept age8 .json.gz>
+ *   deno run -A --no-lock --no-check viaduct.ts <port> <shots folder> <kept age7 .json.gz>
  */
 import { type At, openGame, wait } from "./player.ts";
 import { findViaductSite } from "./viaductSite.ts";
 
-const [port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age8.json.gz"] = Deno.args;
+const [port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
 const site = findViaductSite()!, { at, west, east, ports } = site, p = await openGame(port, shots);

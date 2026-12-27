@@ -4,7 +4,7 @@
  * Pure.
  */
 import { lantern, bay } from "./crafts5Tools.ts";
-import { archway, beam, box, cyl, disc, dome, JOINS, layer, moved, planter, portal, Q, type Primitive, type Rect, ribbon, rock, rod, round, runs, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { archway, beam, box, bush, cyl, disc, dome, H, JOINS, layer, M, moved, planter, portal, Q, type Primitive, type Rect, ribbon, rock, rod, round, runs, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 
 export type Ax = "x" | "y";
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
@@ -108,38 +108,53 @@ export function ringOf(c: Vec3, R: number, n: Vec3, role: string, w = 0.02): Pri
   return Array.from({ length: 16 }, (_, i) => beam(role, p((i / 16) * TAU), p(((i + 1) / 16) * TAU), w));
 }
 
-/** The tower of the age 6 laboratory, standing on its podium at z0, by part of the module. */
+/** The terrace of the podium at z: low planters and small bushes along its rim, on each free side and round corner; none at the joints. */
+export function terrace(part: string, rng: Rng, z: number): Primitive[] {
+  const J = JOINS[part], F = H - 0.16, out: Primitive[] = [];
+  for (let d = 0; d < 4; d++) {
+    if (J[d]) continue;
+    // the rim runs from the corner before it to the one after; a joint end stops short of its joint
+    const a = J[(d + 3) % 4] ? M - 0.3 : 0.7, b = J[(d + 1) % 4] ? M - 0.3 : 0.7, line: Primitive[] = [];
+    for (let k = 0, t = -a + 0.12; t <= b - 0.12; k++, t += 0.5) line.push(...(k % 2 ? bush(t, -F, z, 0.09, rng) : planter(t, -F, z, 0.06, rng)));
+    out.push(...turned(line, d * Q));
+    // a round corner between this side and the next one
+    if (!J[(d + 1) % 4]) out.push(...turned(planter(0.95, -0.95, z, 0.06, rng), d * Q));
+  }
+  return out;
+}
+/** The tower of the age 6 laboratory, standing on its podium at z0, by part of the module. Wide floors, few steps. */
 export function labTower(part: string, rng: Rng, z0: number): Primitive[] {
-  const F = 0.62, out: Primitive[] = [];
+  const F = 0.58, out: Primitive[] = [...terrace(part, rng, z0)];
   if (part === "Lone") {
-    // a round tower of 8 floors, its terrace at the fifth, an observatory dome of indigo with its slit
-    for (let f = 0; f < 8; f++) out.push(...floorRound(0, 0, f < 4 ? 0.95 : 0.8, z0 + f * F, F, f % 3 === 2 ? "ind6" : "shell6", f));
+    // a round tower of four wide floors, a terrace with two planters, an indigo dome with its light
+    for (let f = 0; f < 4; f++) out.push(...floorRound(0, 0, f < 3 ? 0.95 : 0.9, z0 + f * F, F, f % 3 === 2 ? "ind6" : "shell6", f));
     const zt = z0 + 4 * F;
     out.push(slab("slab6C", disc(0.95), zt, zt + 0.06), ...planter(0.55, -0.6, zt + 0.06, 0.12, rng), ...planter(-0.6, 0.45, zt + 0.06, 0.12, rng));
-    const top = z0 + 8 * F;
-    out.push(...dome(0, 0, top, 0.72, 0.6, ["ind6", "ind6C"], "brass5"), box("nav6", 0.12, 0.04, 0.42, 0, -0.62, top + 0.08));
+    out.push(...dome(0, 0, zt + 0.06, 0.72, 0.46, ["ind6", "ind6C"], "brass5"));
   } else if (part === "End") {
-    // six floors, each one set back from the one under it, a big dish on the crown
-    for (let f = 0; f < 6; f++) { const h = 1.0 - 0.08 * f; out.push(...floorRect([-h, h, -h, h], 0.12, z0 + f * F, F, f % 2 ? "shell6" : "shell6B", f)); }
-    const zt = z0 + 6 * F;
-    out.push(...spun([[0.04, zt + 0.2], [0.42, zt + 0.34], [0.7, zt + 0.5], [0.74, zt + 0.56]], 16, (i) => (i % 2 ? "shell6C" : "shell6B"), 0, 0), rod([0, 0, zt], [0, 0, zt + 0.24], 0.05, 0.04, "chr6", 8), ball("amb6", 0, 0, zt + 0.62, 0.06));
+    // three square floors, each 1.8 wide or more, a small dish on the crown
+    [1.0, 0.95, 0.9].forEach((h, f) => out.push(...floorRect([-h, h, -h, h], 0.12, z0 + f * F, F, f % 2 ? "shell6" : "shell6B", f)));
+    const zt = z0 + 3 * F;
+    out.push(...spun([[0.04, zt + 0.18], [0.36, zt + 0.3], [0.58, zt + 0.42], [0.62, zt + 0.48]], 16, (i) => (i % 2 ? "shell6C" : "shell6B"), 0, 0), rod([0, 0, zt], [0, 0, zt + 0.3], 0.05, 0.04, "chr6", 8), ball("amb6", 0, 0, zt + 0.6, 0.06));
   } else if (part === "Line") {
-    // a thin slab of nine floors with indigo fins on its ends, three aerials on top
-    const rect: Rect = [-0.42, 0.42, -0.95, 0.95], n = 9;
+    // a slab of five floors, 1.8 wide, indigo fins on its ends, three aerials on top
+    const rect: Rect = [-0.9, 0.9, -0.95, 0.95], n = 5;
     for (let f = 0; f < n; f++) out.push(...floorRect(rect, 0.1, z0 + f * F, F, "shell6", f));
-    for (const x of [-0.3, 0.3]) for (const y of [-0.99, 0.99]) out.push(box("ind6", 0.05, 0.06, n * F, x, y, z0));
+    for (const x of [-0.5, 0.5]) for (const y of [-0.99, 0.99]) out.push(box("ind6", 0.05, 0.06, n * F, x, y, z0));
     const zt = z0 + n * F;
-    for (const [x, y, h] of [[-0.2, -0.5, 1.3], [0, 0.2, 1.7], [0.2, 0.55, 1.1]] as const) out.push(rod([x, y, zt], [x, y, zt + h], 0.025, 0.012, "chr6", 5), ball("glow6", x, y, zt + h + 0.05, 0.05));
+    for (const [x, y, h] of [[-0.3, -0.5, 0.45], [0, 0.2, 0.6], [0.3, 0.55, 0.3]] as const) out.push(rod([x, y, zt], [x, y, zt + h], 0.025, 0.012, "chr6", 5), ball("glow6", x, y, zt + h + 0.05, 0.05));
+    // a row of sun panels on the flat top, clear of the aerials
+    for (const x of [-0.62, 0.62]) for (const y of [-0.42, 0.42]) out.push(box("ind6", 0.26, 0.34, 0.03, x, y, zt));
   } else if (part === "Turn") {
-    // a corner tower of eleven floors, a glowing atom on top
-    for (let f = 0; f < 11; f++) out.push(...floorRect([-0.5, 0.5, -0.5, 0.5], 0.2, z0 + f * F, F, f % 4 === 3 ? "ind6" : "shell6", f));
-    const zt = z0 + 11 * F, c: Vec3 = [0, 0, zt + 0.8];
-    out.push(rod([0, 0, zt], [0, 0, zt + 0.3], 0.05, 0.05, "chr6", 8), ball("glow6", ...c, 0.12), ...ringOf(c, 0.42, [0, 1, 0], "glow6"), ...ringOf(c, 0.42, [0.707, 0, 0.707], "amb6"), ...ringOf(c, 0.42, [-0.707, 0, 0.707], "glow6"));
-  } else {
-    // a drum of seven floors, a glass dome garden on top with its plants
-    for (let f = 0; f < 7; f++) out.push(...floorRound(0, 0, 0.9, z0 + f * F, F, f % 3 === 2 ? "ind6" : "shell6", f));
+    // the one real tower: seven floors 1.8 wide, an indigo dome on the crown, a ring of light under it
+    for (let f = 0; f < 7; f++) out.push(...floorRect([-0.9, 0.9, -0.9, 0.9], 0.2, z0 + f * F, F, f % 4 === 3 ? "ind6" : "shell6", f));
     const zt = z0 + 7 * F;
-    out.push(...dome(0, 0, zt, 0.85, 0.6, ["glass6", "glass6C"], "chr6"), ...planter(-0.3, 0.1, zt, 0.12, rng), ...planter(0.35, -0.2, zt, 0.1, rng));
+    out.push(...ringOf([0, 0, zt + 0.02], 0.86, [0, 0, 1], "glow6", 0.03), ...dome(0, 0, zt, 0.8, 0.38, ["ind6", "ind6C"], "brass5"));
+  } else {
+    // a drum of three floors, a tall glass dome garden on top with its plants
+    for (let f = 0; f < 3; f++) out.push(...floorRound(0, 0, 0.9, z0 + f * F, F, f % 3 === 2 ? "ind6" : "shell6", f));
+    const zt = z0 + 3 * F;
+    out.push(...dome(0, 0, zt, 0.85, 0.9, ["glass6", "glass6C"], "chr6"), ...planter(-0.3, 0.1, zt, 0.12, rng), ...planter(0.35, -0.2, zt, 0.1, rng));
   }
   return out;
 }

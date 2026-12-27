@@ -32,7 +32,8 @@
           "assets": [
             { "key": "3d-craft6_hall_f_wall_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft6_hall_f_wall_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft6_hall_f_wall_2_2", "keyR": 0, "h": 2 }
+            { "key": "3d-craft6_hall_f_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_hall_f_wall_2_3", "keyR": 0, "h": 3 }
           ]
         }
       ]
@@ -52,7 +53,8 @@
           "assets": [
             { "key": "3d-craft6_hall_f_door_1_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft6_hall_f_door_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft6_hall_f_door_1_2", "keyR": 0, "h": 2 }
+            { "key": "3d-craft6_hall_f_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_hall_f_door_1_3", "keyR": 0, "h": 3 }
           ]
         },
         {
@@ -60,7 +62,8 @@
           "assets": [
             { "key": "3d-craft6_hall_f_door_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft6_hall_f_door_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft6_hall_f_door_2_2", "keyR": 0, "h": 2 }
+            { "key": "3d-craft6_hall_f_door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft6_hall_f_door_2_3", "keyR": 0, "h": 3 }
           ]
         }
       ]

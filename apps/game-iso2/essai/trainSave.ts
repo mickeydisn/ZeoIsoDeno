@@ -1,7 +1,7 @@
 /**
  * A save for the browser trial of the trains: the robot's age 8 with a line laid beside the player, a station at
  * each end, a valley crossed by a stone viaduct and a train of four wagons shuttling.
- *   deno run -A --no-lock --no-check trainSave.ts <kept age8 .json.gz> <out .json.gz>
+ *   deno run -A --no-lock --no-check trainSave.ts <kept age7 .json.gz> <out .json.gz>
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
@@ -19,7 +19,7 @@ const [from, to] = Deno.args;
 const kept = await new Response((await Deno.open(from)).readable.pipeThrough(new DecompressionStream("gzip"))).json();
 let s: GameState = parse(typeof kept.save === "string" ? kept.save : JSON.stringify(kept.save)).state!;
 
-const px = Math.floor(s.player.x), py = Math.floor(s.player.y), Y = py - 4, X0 = px - 24, X1 = px + 24;
+const player = s.player!, px = Math.floor(player.x), py = Math.floor(player.y), Y = py - 4, X0 = px - 24, X1 = px + 24;
 const folder = (dir: string) => Object.fromEntries([...Deno.readDirSync(dir)].filter((f) => f.name.endsWith(".json"))
   .map((f) => [f.name.slice(0, -5), Deno.readTextFileSync(`${dir}/${f.name}`)]));
 const plants = { models: folder("iso-config/asset-voxel-env/models"), sheets: folder("iso-config/asset-voxel-env/sheets") };

@@ -1,6 +1,6 @@
 /**
  * Towers of the residence, age 6: the joining houses. Each part is another building on the podium of its kind: round
- * shafts stepped back (tower), blocks of floors on a rectangle (stack), gardens on stairs and hills, a dome over a
+ * bodies stepped back (tower), wide blocks of floors (stack, stepped), gardens on stairs and hills, a dome over a
  * winter park. Pure.
  */
 import { archway, band, beam, box, cyl, disc, dome, drawn, hedge, JOINS, joined, layer, type Model, moved, planter, portal, type Primitive, Q, type Rect, ribbon, rock, rod, round, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
@@ -73,110 +73,111 @@ export function stack(z0: number, R: Rect, r: number, floors: number, F: number,
     const zf = z;
     out.push(slab(f % 2 ? "glass6" : "glass6B", round(R, rr, -0.12), zf, zf + F - 0.12), slab("shell6", round(R, rr, 0.03), zf + F - 0.12, zf + F), slab(f % 2 ? "shell6C" : role, round(R, rr, 0.05), zf, zf + 0.13));
     // ribbons of glass on the four sides, each side drawn as the front and turned into place
-    for (let d = 0; d < 4; d++) { const odd = d % 2 === 1, L = (odd ? hy : hx) - 0.3, D = odd ? hx : hy; out.push(...moved(turned(ribbon(-L, L, -D + 0.11, zf + 0.14, F - 0.27, 0.3, 0.4, seed + f * 4 + d), d * Q), cx, cy)); }
+    if (rr > hx - 0.1) for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU, q = rr - 0.1; out.push(box((i * 7 + f * 5) % 10 < 4 ? "lit6" : "chr6", 0.03, (i * 7 + f * 5) % 10 < 4 ? 0.22 : 0.04, F - 0.27, cx + Math.cos(a) * q, cy + Math.sin(a) * q, zf + 0.14, a)); }
+    else for (let d = 0; d < 4; d++) { const odd = d % 2 === 1, L = (odd ? hy : hx) - Math.max(0.3, rr * 0.7), D = odd ? hx : hy; out.push(...moved(turned(ribbon(-L, L, -D + 0.11, zf + 0.14, F - 0.27, 0.3, 0.4, seed + f * 4 + d), d * Q), cx, cy)); }
     if (balc && f > 0) {
-      const n = Math.round((2 * hx - 0.4) / 0.34) + 1;
-      for (let i = 0; i < n; i++) { const x = cx - hx + 0.2 + (i * (2 * hx - 0.4)) / (n - 1); out.push(box((i + f) % 2 ? balc[0] : balc[1], 0.3, 0.12, 0.04, x, cy - hy - 0.06, zf + 0.2), box("chr6", 0.3, 0.02, 0.12, x, cy - hy - 0.12, zf + 0.24)); }
+      const wb = hx - rr * 0.8 - 0.15, n = Math.round((2 * wb) / 0.34) + 1;
+      for (let i = 0; i < n; i++) { const x = n > 1 ? cx - wb + (i * 2 * wb) / (n - 1) : cx; out.push(box((i + f) % 2 ? balc[0] : balc[1], 0.3, 0.12, 0.04, x, cy - hy - 0.06, zf + 0.2), box("chr6", 0.3, 0.02, 0.12, x, cy - hy - 0.12, zf + 0.24)); }
     }
     z = zf + F;
   }
   out.push(slab("shell6C", round(R, rr, 0.06), z, z + 0.06));
   return { body: out, top: z };
 }
-/** A sky restaurant: a round disc of two lit floors, a rim of copper, a cap of enamel, lit windows all round. */
-export function restaurant(x: number, y: number, z: number): Primitive[] {
-  const out: Primitive[] = [slab("shell6C", disc(1.0, x, y, 24), z, z + 0.05), cyl("glass6", 0.97, 0.5, x, y, z + 0.05, 24), cyl("glass6B", 0.97, 0.55, x, y, z + 0.55, 24), cyl("cor6", 1.0, 0.06, x, y, z + 1.1, 24), cyl("shell6C", 1.02, 0.07, x, y, z + 1.16, 24)];
-  for (const zl of [z + 0.12, z + 0.62]) for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; out.push(box("lit6", 0.12, 0.03, 0.4, x + Math.cos(a) * 0.985, y + Math.sin(a) * 0.985, zl, a + Q)); }
-  return out;
+/** One storey block of a stepped building: its plan, its corners, its floors, its colour; `lawn`: a garden on its roof. */
+export interface Step { at: Rect; r?: number; floors: number; role?: string; lawn?: boolean; pool?: boolean; balc?: [string, string] }
+/** A building of wide blocks, each on the one before it (or beside it with `from`), gardens and pools on the free roofs. */
+export function stepped(z0: number, steps: Step[], role: string, rng: Rng, seed: number, F = 0.62): { body: Primitive[]; top: number } {
+  const body: Primitive[] = [];
+  let z = z0;
+  steps.forEach((k, i) => {
+    const b = stack(z, k.at, k.r ?? 0.2, k.floors, F, k.role ?? role, seed + i * 5, k.balc), next = steps[i + 1]?.at;
+    body.push(...b.body);
+    z = b.top + 0.06;
+    if (k.pool || k.lawn) body.push(slab(k.pool ? "wood6" : "leafB", round(k.at, k.r ?? 0.2, -0.1), z, z + 0.03));
+    // what stands on the free part of the roof: bushes along the rim, where the next block is not
+    const [x0, x1, y0, y1] = k.at, free = (x: number, y: number) => !next || x < next[0] - 0.08 || x > next[1] + 0.08 || y < next[2] - 0.08 || y > next[3] + 0.08;
+    // a bush is kept only inside the rounded corner: its centre at least its radius (0.12) inside the arc
+    const cr = k.r ?? 0.2, inArc = (x: number, y: number) => Math.hypot(x - Math.min(Math.max(x, x0 + cr), x1 - cr), y - Math.min(Math.max(y, y0 + cr), y1 - cr)) <= cr - 0.12;
+    if (k.lawn) for (let x = x0 + 0.2; x < x1 - 0.1; x += 0.26) for (const y of [y0 + 0.16, y1 - 0.16]) if (free(x, y)) { const bush = rock((x * 10 | 0) % 2 ? "leaf" : "leafC", x, y, z + 0.08, 0.12, 0.1, 0.09, rng, 0.2, 0); if (inArc(x, y)) body.push(bush); }
+  });
+  return { body, top: z };
 }
-/** The crown of a needle: a cap of blue, a planter, a tall mast with two rings of light. */
-function needle(zt: number, rng: Rng): Primitive[] {
-  const mast = Math.min(zt + 1.5, 11.9), out: Primitive[] = [cyl("shell6C", 0.16, 0.05, -0.3, -0.25, zt, 16), cyl("azu6", 0.13, 0.06, -0.3, -0.25, zt + 0.05, 16), drawn("shell6", [[0.02, zt + 0.14], [0.5, zt + 0.1], [0.52, zt + 0.14], [0.06, zt + 0.2]], "x", -0.5, 0.5)];
-  out.push(...planter(0.35, -0.35, zt, 0.07, rng), rod([0, -0.2, zt], [0, -0.2, mast], 0.03, 0.02, "chr6", 6));
-  for (const zr of [mast - 0.4, mast - 0.15]) for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU, b = a + TAU / 10; out.push(beam("glow6", [Math.cos(a) * 0.09, -0.2 + Math.sin(a) * 0.09, zr], [Math.cos(b) * 0.09, -0.2 + Math.sin(b) * 0.09, zr], 0.02)); }
-  return out;
-}
-/** A bridge of glass between two points at the height z, its rail of chrome on top. */
-const bridge = (a: [number, number], b: [number, number], z: number): Primitive[] => [rod([a[0], a[1], z], [b[0], b[1], z], 0.09, 0.09, "glass6", 8), rod([a[0], a[1], z + 0.1], [b[0], b[1], z + 0.1], 0.1, 0.1, "chr6", 4)];
-
+/** A pool on a roof: its rim, its water, two deck chairs and a parasol. */
+const pool = (x: number, y: number, z: number, w: number, d: number): Primitive[] => [slab("shell6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.14, 0.06), z, z + 0.07), slab("azu6", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.14), z + 0.06, z + 0.085), slab("glow6", round([x - w / 2 + 0.08, x + w / 2 - 0.08, y - d / 2 + 0.06, y + d / 2 - 0.06], 0.08), z + 0.085, z + 0.09)];
+/** A low lift house on a roof, with its canopy. */
+const attic = (x: number, y: number, z: number, w: number, d: number, role: string): Primitive[] => [slab("glass6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08), z, z + 0.4), slab("shell6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08, 0.1), z + 0.4, z + 0.47), slab(role, round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08, 0.04), z + 0.47, z + 0.52)];
 // ---------- the residence kinds ----------
-const RING_LONE: Body[] = [{ floors: 3, in: 0 }, { floors: 2, in: 0.22, lobby: true }, { floors: 1, in: 0.42 }];
-/** Coral: round towers on a garden podium of four floors. */
+/** Coral: full round and stepped blocks on a garden podium. */
 const ring6: Model = joined((part, rng) => {
-  const { body, top } = terraces(part, rng, 4, "cor6"), z = top + 0.13;
+  const { body, top } = terraces(part, rng, 3, "cor6"), z = top + 0.13, C: [string, string] = ["cor6", "shell6C"];
   body.push(...lawn(part, top));
   if (part === "Lone") {
-    // today's round house: a tower of three bodies, a glass dome on a ring of plants
-    const t = tower(z, [-0.95, 0.95, -0.95, 0.95], 0.5, RING_LONE, "cor6", rng, 1), zt = t.top;
-    body.push(...t.body, cyl("shell6B", 0.36, 0.06, 0, 0, zt, 16), ...dome(0, 0, zt + 0.04, 0.3, 0.28));
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; body.push(rock(i % 3 ? "leaf" : "leafC", Math.cos(a) * 0.42, Math.sin(a) * 0.42, zt + 0.06, 0.09, 0.09, 0.08, rng, 0.2, 0)); }
+    // the round house: a full drum of three floors, a smaller one with a glass dome on its garden
+    const t = stepped(z, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.8, floors: 3, lawn: true }, { at: [-0.68, 0.68, -0.6, 0.76], r: 0.6, floors: 1 }], "cor6", rng, 1);
+    body.push(...t.body, ...dome(0, 0.08, t.top, 0.5, 0.42));
   } else if (part === "End") {
-    // two round shafts, eleven and eight floors, a glass sky bridge near the top of the lower one
-    const A = tower(z, [-1.06, -0.04, -0.51, 0.51], 0.51, [{ floors: 7, in: 0 }, { floors: 4, in: 0.12, lobby: true }], "cor6", rng, 4), B = tower(z, [0.0, 0.96, -0.48, 0.48], 0.48, [{ floors: 5, in: 0 }, { floors: 3, in: 0.12, lobby: true }], "cor6", rng, 5);
-    body.push(...A.body, ...B.body);
-    // the bridge: glass tube with a frame at each end
-    const zb = z + 4.9;
-    body.push(box("glass6", 0.56, 0.2, 0.5, -0.015, 0, zb), box("chr6", 0.6, 0.24, 0.04, -0.015, 0, zb), box("chr6", 0.6, 0.24, 0.04, -0.015, 0, zb + 0.5), box("lit6", 0.5, 0.02, 0.2, -0.015, -0.11, zb + 0.15));
-    body.push(...planter(-0.55, 0, A.top, 0.14, rng), ...planter(0.5, 0, B.top, 0.13, rng, "cor6"), rock("glow6", 0.5, 0, B.top + 0.3, 0.06, 0.06, 0.06, rng, 0, 0));
+    // stairs of three wide blocks, each set back over the garden of the one below
+    const t = stepped(z, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.35, floors: 2, lawn: true, balc: C }, { at: [-1.0, 0.6, -0.6, 1.05], r: 0.35, floors: 2, lawn: true, role: "ros6" }, { at: [-0.95, 0.15, -0.15, 1.0], r: 0.35, floors: 2, lawn: true }], "cor6", rng, 4);
+    body.push(...t.body, ...attic(-0.4, 0.45, t.top + 0.03, 0.6, 0.6, "cor6"));
   } else if (part === "Line") {
-    // a tall slab, ten floors, balconies in a checkerboard of coral and ivory, a long pergola on the roof
-    const s = stack(z, [-1, 1, -0.45, 0.45], 0.12, 10, 0.68, "cor6", 6, ["cor6", "shell6C"]), zt = s.top + 0.8;
-    body.push(...s.body);
-    for (const x of [-0.9, -0.45, 0, 0.45, 0.9]) for (const y of [-0.3, 0.3]) body.push(cyl("chr6", 0.03, 0.8, x, y, s.top, 6));
-    for (const y of [-0.3, 0.3]) body.push(box("cor6", 2.0, 0.06, 0.06, 0, y, zt));
-    for (let i = 0; i < 7; i++) { const x = -0.9 + i * 0.3; body.push(box("wood6", 0.06, 0.7, 0.04, x, 0, zt + 0.02), rock("leaf", x, 0, zt + 0.1, 0.1, 0.2, 0.08, rng, 0.2, 0)); }
+    // a long slab, balconies in a checkerboard of coral and ivory, a pergola on the roof
+    const t = stack(z, [-1, 1, -0.75, 0.75], 0.2, 5, 0.64, "cor6", 6, C), zt = t.top + 0.62;
+    body.push(...t.body, slab("leafB", round([-0.9, 0.9, -0.65, 0.65], 0.15), t.top + 0.06, t.top + 0.09));
+    for (const x of [-0.8, 0, 0.8]) for (const y of [-0.4, 0.4]) body.push(cyl("chr6", 0.03, 0.62, x, y, t.top, 6));
+    for (const y of [-0.4, 0.4]) body.push(box("cor6", 1.9, 0.06, 0.06, 0, y, zt));
+    for (let i = 0; i < 7; i++) { const x = -0.84 + i * 0.28; body.push(box("wood6", 0.06, 0.95, 0.04, x, 0, zt + 0.02), rock("leaf", x, (i % 3 - 1) * 0.25, zt + 0.1, 0.13, 0.2, 0.08, rng, 0.2, 0)); }
   } else if (part === "Turn") {
-    // an L of blocks along the free sides, a corner tower of twelve floors with a glass lantern
-    body.push(...stack(z, [-0.95, 0.95, -0.95, -0.3], 0.12, 5, 0.66, "cor6", 7, ["cor6", "shell6C"]).body, ...stack(z, [-0.95, -0.3, -0.3, 0.95], 0.12, 5, 0.66, "cor6", 8).body);
-    const t = tower(z, [-1.2, -0.2, -1.2, -0.2], 0.5, [{ floors: 8, in: 0 }, { floors: 4, in: 0.08 }], "cor6", rng, 9, 0.66), cx = -0.7, cy = -0.7;
-    body.push(...t.body, cyl("shell6C", 0.3, 0.05, cx, cy, t.top, 14), cyl("glass6C", 0.22, 0.45, cx, cy, t.top + 0.05, 12), cyl("chr6", 0.24, 0.05, cx, cy, t.top + 0.5, 12), cyl("lit6", 0.12, 0.06, cx, cy, t.top + 0.55, 12), rock("glow6", cx, cy, t.top + 0.66, 0.07, 0.07, 0.07, rng, 0, 1));
+    // an L of blocks round the corner, its corner two floors higher, round, with a lounge of glass
+    const c = stack(z, [-1.1, 0.25, -1.1, 0.25], 0.6, 5, 0.64, "cor6", 9, C);
+    body.push(...stack(z, [0.1, 1.05, -1.02, 0.0], 0.15, 3, 0.64, "cor6", 7, C).body, ...stack(z, [-1.02, 0.0, 0.1, 1.05], 0.15, 3, 0.64, "cor6", 8).body, ...c.body);
+    for (const [x, y] of [[0.65, -0.5], [-0.5, 0.65]]) body.push(...planter(x, y, z + 2.1, 0.17, rng));
+    body.push(slab("glass6C", round([-0.85, 0.0, -0.85, 0.0], 0.36), c.top + 0.06, c.top + 0.5), slab("shell6C", round([-0.85, 0.0, -0.85, 0.0], 0.36, 0.16), c.top + 0.5, c.top + 0.58), slab("cor6", round([-0.85, 0.0, -0.85, 0.0], 0.36, 0.08), c.top + 0.58, c.top + 0.62));
   } else {
-    // a wide drum of nine floors, a green court on its roof under a ring canopy on posts
-    const d = stack(z, [-0.95, 0.95, -0.95, 0.95], 0.95, 9, 0.68, "cor6", 10), zt = d.top;
-    body.push(...d.body, slab("leafB", disc(0.62, 0, 0, 20), zt, zt + 0.05), rock("leaf", -0.25, 0.1, zt + 0.05, 0.22, 0.22, 0.2, rng, 0.2, 0), rock("leafC", 0.3, -0.2, zt + 0.05, 0.18, 0.18, 0.16, rng, 0.2, 0), rock("leaf", 0.05, 0.3, zt + 0.05, 0.15, 0.15, 0.14, rng, 0.2, 0));
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; body.push(cyl("chr6", 0.03, 1.0, Math.cos(a) * 0.8, Math.sin(a) * 0.8, zt, 6)); }
-    body.push(...spun([[0.7, zt + 1.0], [0.96, zt + 1.05], [0.96, zt + 1.12], [0.7, zt + 1.14]], 24, () => "shell6C", 0, 0));
+    // a wide drum, a green court on its roof under a ring canopy on posts
+    const d = stack(z, [-1.05, 1.05, -1.05, 1.05], 1.03, 5, 0.64, "cor6", 10), zt = d.top + 0.06;
+    body.push(...d.body, slab("leafB", disc(0.72, 0, 0, 20), zt, zt + 0.05), rock("leaf", -0.25, 0.1, zt + 0.2, 0.24, 0.24, 0.2, rng, 0.2, 0), rock("leafC", 0.3, -0.2, zt + 0.17, 0.18, 0.18, 0.16, rng, 0.2, 0), rock("leaf", 0.05, 0.36, zt + 0.17, 0.18, 0.18, 0.16, rng, 0.2, 0));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; body.push(cyl("chr6", 0.03, 0.55, Math.cos(a) * 0.9, Math.sin(a) * 0.9, zt, 6)); }
+    body.push(...spun([[0.74, zt + 0.55], [1.08, zt + 0.6], [1.08, zt + 0.67], [0.74, zt + 0.69]], 24, () => "shell6C", 0, 0));
   }
   return body;
 });
 
-/** Blue: needles, blades and shafts with sky bridges, on a podium with a tower of lift. */
+/** Blue: wide blocks of glass with pools and sky lounges, the highest of the joining houses. */
 const prow6: Model = joined((part, rng) => {
-  const { body, top } = terraces(part, rng, 3, "azu6", 1.05), z = top + 0.12;
+  const { body, top } = terraces(part, rng, 3, "azu6", 1.05), z = top + 0.12, B: [string, string] = ["azu6", "shell6C"];
   body.push(...layer(part, "shell6C", top, z, 0.05, 1.05), ...layer(part, "wood6", z - 0.02, z + 0.015, -0.08, 1.05));
-  // the lift house posts on the front of the podium
-  const s = sides(part).find((o) => o.door)!;
-  body.push(...turned([-0.42, 0.42].flatMap((x) => [box("shell6C", 0.09, 0.2, top - 0.6, x, -1.24, 0.78), box("glow6", 0.03, 0.03, top - 0.7, x, -1.35, 0.84)]), s.d * Q));
   const base = z + 0.015;
   if (part === "Lone") {
-    // today's needle: three bodies of floors, a mast with rings of light
-    const t = tower(base, [-0.85, 0.85, -0.85, 0.85], 0.8, [{ floors: 4, in: 0 }, { floors: 4, in: 0.14, lobby: true }, { floors: 3, in: 0.28 }], "azu6", rng, 3);
-    body.push(...t.body, ...needle(t.top, rng));
+    // the pool house: a wide block, over it a second one pulled back, the pool and its deck on the terrace between them
+    const t = stepped(base, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.4, floors: 3, pool: true, balc: B }, { at: [-1.0, 1.0, 0.0, 1.0], r: 0.35, floors: 3, role: "azu6B" }], "azu6", rng, 3), zp = base + 3 * 0.62 + 0.19;
+    body.push(...t.body, ...pool(-0.1, -0.52, zp, 1.3, 0.5), cyl("chr6", 0.02, 0.36, 0.78, -0.5, zp, 6), cyl("cor6", 0.24, 0.08, 0.78, -0.5, zp + 0.34, 10, 0.03), ...attic(0.35, 0.5, t.top, 0.9, 0.55, "azu6"));
   } else if (part === "End") {
-    // a tower of fifteen floors with a sky restaurant, a lit disc of two floors, at three quarters of its height
-    const t = tower(base, [-0.85, 0.85, -0.85, 0.85], 0.8, [{ floors: 11, in: 0, gap: 1.23, after: (zd) => restaurant(0, 0, zd) }, { floors: 2, in: 0.16 }], "azu6", rng, 4, 0.6);
-    body.push(...t.body, ...needle(t.top, rng));
+    // the one true tower of the row: a full rounded body, a sky lounge that juts out, a last block over it
+    const t = stack(base, [-0.95, 0.95, -0.95, 0.95], 0.5, 7, 0.6, "azu6", 4), zl = t.top + 0.06, R: Rect = [-1.0, 1.0, -1.0, 1.0];
+    body.push(...t.body, slab("lit6", round(R, 0.55, -0.12), zl, zl + 0.5), slab("glow6", round(R, 0.55, 0.08), zl, zl + 0.05), slab("cor6", round(R, 0.55, 0.12), zl + 0.5, zl + 0.58));
+    for (let d = 0; d < 4; d++) body.push(...turned(ribbon(-0.55, 0.55, -0.9, zl + 0.03, 0.47, 0.22, 0.2, d), d * Q));
+    const u = stack(zl + 0.58, [-0.7, 0.7, -0.55, 0.85], 0.4, 2, 0.6, "azu6B", 6);
+    body.push(...u.body, ...planter(-0.3, 0.1, u.top + 0.06, 0.18, rng), ...planter(0.3, 0.4, u.top + 0.06, 0.16, rng, "cor6"));
   } else if (part === "Line") {
-    // a blade: a thin slab of thirteen floors, its top cut in a sail, blue fins on both long sides
-    const bl = stack(base, [-0.4, 0.4, -1.0, 1.0], 0.1, 13, 0.6, "azu6", 50), zt = bl.top;
-    body.push(...bl.body);
-    const arc: [number, number][] = Array.from({ length: 9 }, (_, i): [number, number] => { const u = i / 8; return [1 - 2 * u, zt + 0.6 * Math.sin(Math.PI * u)]; });
-    body.push(drawn("glass6", [[-1, zt - 0.3], [1, zt - 0.3], ...arc], "x", -0.4, 0.4));
-    for (const y of [-0.8, -0.4, 0, 0.4, 0.8]) for (const x of [-0.43, 0.43]) body.push(box("azu6", 0.05, 0.05, zt - base - 0.3, x, y, base));
+    // a wide sail: a deep slab whose roof runs down in a curve, fins of blue on its long sides
+    const bl = stack(base, [-0.75, 0.75, -1.0, 1.0], 0.12, 5, 0.6, "azu6", 50), zt = bl.top + 0.06, N = 10;
+    const arc: [number, number][] = Array.from({ length: N + 1 }, (_, i): [number, number] => { const u = i / N; return [-1 + 2 * u, zt + 0.12 + 1.25 * Math.sin(u * Q)]; }).reverse();
+    body.push(...bl.body, drawn("glass6B", [[-0.96, zt], [0.96, zt], ...arc], "x", -0.62, 0.62));
+    for (const x of [-0.66, 0, 0.66]) for (let i = 0; i < N; i++) body.push(beam("shell6C", [x, arc[i][0], arc[i][1]], [x, arc[i + 1][0], arc[i + 1][1]], 0.09));
+    for (const y of [-0.8, -0.4, 0, 0.4, 0.8]) for (const x of [-0.78, 0.78]) body.push(box("azu6", 0.06, 0.07, bl.top - base, x, y, base));
   } else if (part === "Turn") {
-    // two slim shafts of fifteen and nine floors, joined by two sky bridges
-    const A = tower(base, [-1.0, 0.0, -0.5, 0.5], 0.5, [{ floors: 10, in: 0 }, { floors: 5, in: 0.1 }], "azu6", rng, 5, 0.58), B = tower(base, [0.13, 0.97, -0.42, 0.42], 0.42, [{ floors: 6, in: 0 }, { floors: 3, in: 0.1 }], "cor6", rng, 6, 0.58);
-    // the two shafts stand side by side along x, one behind the other from the camera; two bridges join them
-    body.push(...A.body, ...B.body, ...bridge([-0.5, 0], [0.55, 0], base + 2.0), ...bridge([-0.5, 0], [0.55, 0], base + 4.2));
-    body.push(cyl("azu6", 0.2, 0.06, -0.5, 0, A.top, 14), rock("glow6", -0.5, 0, A.top + 0.2, 0.06, 0.06, 0.06, rng, 0, 0), ...planter(0.55, 0, B.top, 0.13, rng));
+    // two wide blocks on the corner, five and seven floors, a bridge of glass two floors high between them
+    const a = stack(base, [-1.05, 0.0, -1.05, 1.0], 0.3, 6, 0.6, "azu6", 5, B), b = stack(base, [0.3, 1.05, -1.05, -0.1], 0.25, 4, 0.6, "cor6", 6, ["cor6", "shell6C"]), zb = base + 1.35;
+    body.push(...a.body, ...b.body, box("glass6C", 0.5, 0.6, 0.9, 0.15, -0.5, zb), box("shell6C", 0.5, 0.68, 0.07, 0.15, -0.5, zb - 0.07), box("shell6C", 0.5, 0.68, 0.07, 0.15, -0.5, zb + 0.9), box("chr6", 0.5, 0.64, 0.04, 0.15, -0.5, zb + 0.43));
+    body.push(...pool(-0.52, -0.45, a.top + 0.06, 0.6, 0.75), ...attic(-0.52, 0.5, a.top + 0.06, 0.65, 0.65, "azu6"), slab("leafB", round([0.38, 0.97, -0.97, -0.18], 0.2), b.top + 0.06, b.top + 0.09), ...planter(0.68, -0.55, b.top + 0.08, 0.2, rng));
   } else {
-    // three merged shafts of fourteen, twelve and ten floors; a pool terrace on the lowest
-    const S: [number, number, Body[], string][] = [[-0.45, -0.25, [{ floors: 9, in: 0 }, { floors: 5, in: 0.1 }], "azu6"], [0.45, -0.25, [{ floors: 8, in: 0 }, { floors: 4, in: 0.1 }], "cor6"], [0, 0.5, [{ floors: 6, in: 0 }, { floors: 4, in: 0.1 }], "min6"]];
-    S.forEach(([cx, cy, bodies, role], i) => {
-      const t = tower(base, [cx - 0.5, cx + 0.5, cy - 0.5, cy + 0.5], 0.5, bodies, role, rng, 7 + i, 0.58);
-      body.push(...t.body);
-      if (i === 2) body.push(slab("shell6C", disc(0.32, cx, cy, 16), t.top, t.top + 0.08), slab("azu6", disc(0.24, cx, cy, 16), t.top + 0.08, t.top + 0.12));
-      else body.push(cyl("glow6", 0.05, 0.25, cx, cy, t.top, 8));
+    // three blocks round the crossing, five to seven floors, each its colour, gardens and a pool on the roofs
+    const S: [Rect, number, string][] = [[[-1.05, 0.0, -1.05, 0.1], 7, "azu6"], [[0.08, 1.05, -0.95, 0.35], 5, "cor6"], [[-0.75, 0.5, 0.18, 1.05], 4, "min6"]];
+    S.forEach(([R, n, role], i) => {
+      const k = stack(base, R, 0.25, n, 0.58, role, 7 + i, i < 2 ? [role, "shell6C"] : undefined), cx = (R[0] + R[1]) / 2, cy = (R[2] + R[3]) / 2, zt = k.top + 0.06;
+      body.push(...k.body, slab(i === 1 ? "wood6" : "leafB", round(R, 0.25, -0.1), zt, zt + 0.03));
+      body.push(...(i === 1 ? pool(cx, cy, zt + 0.02, 0.5, 0.8) : i ? [...planter(cx - 0.25, cy, zt, 0.17, rng), ...planter(cx + 0.25, cy, zt, 0.15, rng, "cor6")] : attic(cx, cy, zt, 0.65, 0.65, "azu6")));
     });
   }
   return body;
@@ -196,15 +197,15 @@ const wave6: Model = joined((part, rng) => {
   } else if (part === "End") {
     // garden stairs: each floor set back toward the back, a hedge on each terrace in front, up to seven floors
     let zs = z;
-    for (let k = 0; k < 7; k++) {
-      const y0 = -0.88 + k * 0.15, s = stack(zs, [-0.8, 0.8, y0, 0.88], 0.15, 1, 0.6, "min6", 20 + k);
+    for (let k = 0; k < 6; k++) {
+      const y0 = -0.95 + k * 0.2, s = stack(zs, [-1.0, 1.0, y0, 0.98], 0.15, 1, 0.6, "min6", 20 + k);
       body.push(...s.body);
-      if (k < 6) body.push(...hedge(-0.6, 0.6, y0 + 0.075, s.top + 0.06, rng, 0.12));
+      if (k < 5) body.push(...hedge(-0.85, 0.85, y0 + 0.1, s.top + 0.06, rng, 0.12));
       zs = s.top;
     }
   } else if (part === "Line") {
-    // two hills with a valley of gardens between them
-    const hills: [Rect, Body[], number][] = [[[-0.9, -0.1, -0.85, 0.85], [{ floors: 3, in: 0 }, { floors: 2, in: 0.12 }], 31], [[0.1, 0.9, -0.85, 0.85], [{ floors: 2, in: 0 }, { floors: 3, in: 0.12 }], 32]];
+    // two low hills with a valley of gardens between them
+    const hills: [Rect, Body[], number][] = [[[-1.05, -0.08, -1.0, 1.0], [{ floors: 2, in: 0 }, { floors: 1, in: 0.14 }], 31], [[0.08, 1.05, -1.0, 1.0], [{ floors: 1, in: 0 }, { floors: 1, in: 0.14 }], 32]];
     for (const [R, bodies, seed] of hills) {
       const t = tower(z, R, 0.3, bodies, "min6", rng, seed), cx = (R[0] + R[1]) / 2;
       body.push(...t.body, ...planter(cx, -0.4, t.top, 0.13, rng), ...planter(cx, 0.4, t.top, 0.12, rng, "cor6"));
@@ -214,7 +215,7 @@ const wave6: Model = joined((part, rng) => {
   } else if (part === "Turn") {
     // a spiral of four quarter blocks, each one floor higher than the one before
     [[-0.45, -0.45, 3], [0.45, -0.45, 4], [0.45, 0.45, 5], [-0.45, 0.45, 6]].forEach(([cx, cy, n], i) => {
-      const s = stack(z, [cx - 0.42, cx + 0.42, cy - 0.42, cy + 0.42], 0.12, n, 0.68, "min6", 40 + i);
+      const s = stack(z, [cx - 0.52, cx + 0.52, cy - 0.52, cy + 0.52], 0.15, n - 1, 0.68, "min6", 40 + i);
       body.push(...s.body, rock("leaf", cx + 0.15, cy + 0.15, s.top + 0.06, 0.12, 0.12, 0.1, rng, 0.2, 0), rock("leafC", cx - 0.2, cy - 0.1, s.top + 0.06, 0.1, 0.1, 0.09, rng, 0.2, 0));
     });
   } else {

@@ -5,19 +5,17 @@
  *   deno task game:play [difficulty] [last age] [first age] [keep]
  *
  * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
- * Without a save there, the game kept in tests/checkpoints/ is taken; `now` goes on from the last ten minutes, or
- * from `resume`, where the long run was left (age 9).
+ * Without a save there, the game kept in tests/checkpoints/ is taken; `now` is the last ten minutes played.
  * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
  */
-import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
 import { colony } from "./robot/colony.ts";
 import { idlePeople } from "./robot/street.ts";
 import { Player } from "./robot/player.ts";
+import { LAND, playRules } from "./robot/playRules.ts";
 import { realWorld, type RobotWorld } from "./robot/world.ts";
 
 export interface AgeRow {
@@ -92,7 +90,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       o.onStep?.(p, brain);
-      idlePeople(p, o.alone);
+      idlePeople(p, o.alone || !brain.crowded());
       if (o.stop?.()) {
         result = "paused";
         break;
@@ -141,23 +139,23 @@ function log(p: Player, b: Brain) {
 }
 
 if (import.meta.main) {
-  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const rules = await playRules();
   const [difficulty = "normal", last = "9", first = "1", kept = ""] = Deno.args, t0 = performance.now();
   const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
-  // the save of an earlier run on this PC, else the game kept in tests/checkpoints (`resume`: where the long run stands)
+  // the save of an earlier run on this PC, else the game kept in tests/checkpoints
   const saved = (name: string): Checkpoint => {
     try {
       return JSON.parse(Deno.readTextFileSync(file(name)));
     } catch (e) {
       if (!(e instanceof Deno.errors.NotFound)) throw e;
-      return recall(rules, name === "now" || name === "resume" ? "resume" : `age${name}`);
+      return recall(rules, `age${name}`);
     }
   };
   const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
   let newest = from;
-  const run = playthrough(rules, realWorld(rules, undefined, undefined, Deno.env.get("ROBOT_CODE") ?? ""), {
+  const run = playthrough(rules, realWorld(rules, undefined, undefined, LAND), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
     from,

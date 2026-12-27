@@ -9,15 +9,19 @@ import { centerOf } from "../../../../libs/engine/game/graph.ts";
 import { count, room } from "../../../../libs/engine/game/inventory.ts";
 import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
+import { capacityOf } from "../../../../libs/engine/game/levels.ts";
+import { roomFor } from "../../../../libs/engine/game/stacks.ts";
+import { depotRoom } from "../../../../libs/engine/game/walking.ts";
 import { generate, Land } from "./land.ts";
-import type { RobotWorld } from "./world.ts";
+import { Quarters } from "./quarters.ts";
+import { headsOf, PAIR } from "../../../../libs/engine/game/herds.ts";
+import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../../../libs/engine/game/nourriture.ts";
+import type { Plant, RobotWorld } from "./world.ts";
 
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. The robot runs on the long ways only, a little slower than the best. */
 const WALK = 4.2;
 const RUN = 6;
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-/** A reserve nearer than this belongs to the camp; the others are the outposts. */
-export const CAMP = 30;
 
 export class Player {
   s: GameState;
@@ -29,14 +33,14 @@ export class Player {
   readonly spent: Record<string, number> = {};
   private doing = "other";
   launched = false;
-  /** Growing buildings that could not take a unit. */
-  readonly full = new Set<number>();
+  readonly quarters: Quarters;
   /** Every action sent, when asked for: played again from a new game, they must give the same game (no gift). */
   log?: Action[];
 
   constructor(readonly rules: Rules, readonly world: RobotWorld, difficulty: GameState["difficulty"] = "normal") {
     this.s = newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 10 }, world: "robot", wreck: true, difficulty });
     this.land = new Land(this);
+    this.quarters = new Quarters(this);
   }
 
   // ---------- time and actions ----------
@@ -51,7 +55,7 @@ export class Player {
     }
     // a growing building asks for its next unit: the generator answers, as the page does (and `grown` is in the log)
     for (const e of r.events) {
-      if (e.type === "growFailed") this.full.add(e.id);
+      if (e.type === "growFailed") this.quarters.fail(e.id, e.units);
       if (e.type !== "growReady") continue;
       this.send({ type: "grown", id: e.id, answer: generate(this.def(this.s.placed.find((q) => q.id === e.id)!.build), e.ask) });
     }
@@ -87,11 +91,15 @@ export class Player {
 
   // ---------- what there is ----------
 
-  def = (id: string): BuildDef => this.rules.builds.find((b) => b.id === id)!;
+  private defs = new Map<string, BuildDef>();
+  def = (id: string): BuildDef => {
+    if (!this.defs.size) for (const b of this.rules.builds) this.defs.set(b.id, b);
+    return this.defs.get(id)!;
+  };
   all = (id: string) => this.s.placed.filter((p) => p.build === id);
   role = (role: string) => this.s.placed.filter((p) => p.built && this.def(p.build).role === role);
-  /** The reserves within `r` tiles of a place (the camp by default). */
-  depots = (at: Point = this.land.camp, r = CAMP) => this.role("depot").filter((p) => at === this.land.camp ? dist(p, at) <= r + 15 && this.land.linked(p) : dist(p, at) <= r); // (the camp grows: a reserve on its streets counts a little farther)
+  /** The reserves of the city, or those within `r` tiles of a place. */
+  depots = (at?: Point, r = 30) => this.role("depot").filter((p) => at ? dist(p, at) <= r : !this.land.isOutpost(p) && this.land.linked(p));
   held = (item: string) => count(this.s.inventory, item);
   static in = (list: Stack[], item: string) => list.find((x) => x.id === item)?.n ?? 0;
   stored = (item: string, from = this.depots()) => from.reduce((n, p) => n + Player.in(p.store, item), 0);
@@ -100,8 +108,11 @@ export class Player {
   /** On the heaps of the by-products (only the carriers take from them). */
   heaped = (item: string) => this.s.placed.reduce((n, p) => n + Player.in(p.by ?? [], item), 0);
   made = (item: string) => this.s.placed.filter((p) => p.built && this.def(p.build).workshop && Player.in(p.store, item) > 0);
-  space = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity! - p.store.reduce((k, x) => k + x.n, 0), 0);
-  capacity = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity!, 0);
+  /** Free places, all ages together; `roomOf` says what one item finds. */
+  space = (from = this.depots()) => from.reduce((n, p) => n + Math.max(0, depotRoom(p, this.def(p.build))), 0);
+  capacity = (from = this.depots()) => from.reduce((n, p) => n + capacityOf(this.def(p.build), p), 0);
+  /** Places for this item: a storage of an age holds the things of that age only. */
+  roomOf = (item: string, from = this.depots()) => from.reduce((n, p) => n + roomFor(this.rules, p, item), 0);
   bagRoom = (item: string) => room(this.s.inventory, this.rules.items, item);
   cost = (def: BuildDef): Stack[] => {
     const f = difficultyOf(this.s, this.rules).cost;
@@ -115,11 +126,11 @@ export class Player {
     for (const id of new Set(this.s.inventory.slots.map((x) => x.id))) {
       for (let guard = 0; guard < 40; guard++) {
         const extra = this.held(id) - Player.in(keep, id);
-        const to = this.depots().filter((p) => this.space([p]) > 0).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
+        const to = this.depots().filter((p) => this.roomOf(id, [p]) > 0).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
         if (extra <= 0 || !to) break;
         this.walkTo(to, 2);
         const before = this.held(id);
-        this.send({ type: "deposit", id: to.id, item: id, n: Math.min(extra, this.space([to])) });
+        this.send({ type: "deposit", id: to.id, item: id, n: Math.min(extra, this.roomOf(id, [to])) });
         if (this.held(id) === before) break;
       }
     }
@@ -183,6 +194,31 @@ export class Player {
     return this.held(item) >= n;
   }
 
+  /** Makes a recipe by hand, `n` times (a tool too). */
+  craft(id: string, n = 1): boolean {
+    const r = this.rules.recipes.find((x) => x.id === id)!, table = r.at === "hand" ? null : this.all(r.at).find((q) => q.built);
+    if (table === undefined || this.lacks(r.in.map((c) => ({ id: c.id, n: c.n * n })))) return false;
+    this.empty(r.in);
+    for (const c of r.in) if (!this.fetch(c.id, c.n * n)) return false;
+    if (table) this.walkTo(table, 2);
+    const ok = !this.send({ type: "craft", recipe: id, n }).some((e) => e.type === "refused");
+    this.as("craft", () => {
+      for (let t = 0; t < 300 && this.s.queue.length; t++) this.wait(1);
+    });
+    return ok;
+  }
+
+  /** Brings what the next level of a building still waits for. */
+  bringRise(q: Placed): boolean {
+    const due = q.rise?.due ?? [];
+    if (!due.length || this.lacks(due.map((d) => ({ id: d.id, n: 1 })))) return false;
+    for (const d of due) this.fetch(d.id, Math.min(d.n, 200, this.have(d.id) + this.held(d.id)));
+    if (!due.some((d) => this.held(d.id))) return false;
+    this.walkTo(q, 2);
+    this.send({ type: "riseBring", id: q.id });
+    return true;
+  }
+
   // ---------- plants and ores ----------
 
   /** Picks `n` more of `item` on the plants and ores, the nearest first. Gives what was picked. */
@@ -194,12 +230,13 @@ export class Player {
         const t = this.s.harvested[`${p.x},${p.y}`];
         return t === undefined || (t !== null && t <= this.s.time);
       };
-      const bad = new Set<object>();
+      const bad = new Set<string>();
       for (let guard = 0; guard < 200 && this.held(item) < goal; guard++) {
-        let best = null, far = Infinity;
-        for (const p of this.world.of(item)) {
+        let best: Plant | null = null, far = Infinity;
+        const list = item === "meat" || item === "hide" ? animalsNear(this.s.seed, this.pos.x, this.pos.y, 60).filter((a) => a.label === (item === "meat" ? GAME_MEAT : GAME_HIDE)) : this.world.of(item);
+        for (const p of list) {
           const d = dist(p, this.pos);
-          if (d < far && alive(p) && !bad.has(p)) [best, far] = [p, d];
+          if (d < far && alive(p) && !bad.has(`${p.x},${p.y}`)) [best, far] = [p, d];
         }
         if (!best || far > 260) break;
         this.walkTo(best, 2);
@@ -207,7 +244,7 @@ export class Player {
           const no = this.send({ type: "harvest", x: best.x, y: best.y, sheet: best.sheet, label: best.label }).find((e) => e.type === "refused");
           if (no?.type === "refused" && no.reason !== "gesture_busy") {
             if (no.reason === "bag_full" || no.reason === "ore_unknown") return this.held(item) - start;
-            bad.add(best);
+            bad.add(`${best.x},${best.y}`);
             break;
           }
           this.wait(this.rules.settings.gestureSeconds);
@@ -220,14 +257,14 @@ export class Player {
   // ---------- buildings ----------
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
-  raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point): boolean {
-    const def = this.def(id), find = () => this.land.spot(def, at, outpost, to);
+  raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point, item?: string): boolean {
+    const def = this.def(id), find = () => this.land.spot(def, at, outpost, to, item);
     let spot = find();
     if (!spot) return false;
-    if (dist(at, this.land.camp) <= CAMP) this.empty(this.cost(def));
+    if (!outpost) this.empty(this.cost(def));
     for (const s of this.cost(def)) this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.s.inventory.size - 3)));
-    // the start of a growing building depends on the number it will get: looked at again, now
-    if (def.grows && !(spot = find())) return false;
+    // the start of a quarter depends on the number it will get, and time went by: looked at again, now
+    if (!(spot = find())) return false;
     const placed = this.send({ type: "place", build: id, x: spot.x, y: spot.y, r: 0, cells: spot.cells, plan: true }).find((e) => e.type === "placed");
     if (placed?.type !== "placed") {
       this.land.bad.add(`${id} ${spot.x},${spot.y}`);
@@ -235,22 +272,28 @@ export class Player {
     }
     if (spot.road.length) this.send({ type: "path", tiles: spot.road, on: true });
     this.work(placed.id);
-    // a pen is empty until it has its pair
-    if (def.herd) {
-      for (const c of def.herd.buy) this.fetch(c.id, c.n);
-      this.send({ type: "stock", id: placed.id, how: "buy" });
-    }
     return true;
   }
 
   /** Brings to a growing building what its order still lacks. */
-  supplyGrow(q: Placed) {
-    for (const m of growMissing(this.rules, q, q.input)) {
+  supplyGrow(q: Placed, list = growMissing(this.rules, q, q.input)) {
+    for (const m of list) {
       this.fetch(m.id, Math.min(m.n, 240));
       if (!this.held(m.id)) continue;
       this.walkTo(q, 2);
       this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
     }
+  }
+
+  /** Puts beasts in a pen that has no pair yet: caught around it, else paid. */
+  herd(q: Placed): boolean {
+    const herd = this.def(q.build).herd;
+    if (!herd || !q.built || headsOf(q, herd) >= PAIR) return false;
+    if (this.send({ type: "stock", id: q.id, how: "catch" }).some((e) => e.type === "beastsIn")) return true;
+    if (this.lacks(herd.buy)) return false;
+    this.empty(herd.buy);
+    for (const c of herd.buy) this.fetch(c.id, c.n);
+    return this.send({ type: "stock", id: q.id, how: "buy" }).some((e) => e.type === "beastsIn");
   }
 
   /** The hands at a workshop for `seconds`, in a game that has it (handHelp.ts). False: it cannot be helped now. */
@@ -274,7 +317,7 @@ export class Player {
         const p = site();
         if (!p || p.built) return;
         const due = p.due?.filter((d) => this.held(d.id) < d.n && (this.have(d.id) > this.held(d.id) || !!this.recipe(d.id)));
-        if (due?.length && dist(p, this.land.camp) <= CAMP + 10) for (const d of due) this.fetch(d.id, Math.min(d.n, 240));
+        if (due?.length && !this.land.isOutpost(p)) for (const d of due) this.fetch(d.id, Math.min(d.n, 240));
         // the generator takes no tile where somebody stands: the player waits on the way to the door, which is kept free
         if (this.def(p.build).grows) this.walkTo({ x: p.x + 2.5, y: p.y + 0.5 }, 0);
         else this.walkTo(p, 2);

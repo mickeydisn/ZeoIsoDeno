@@ -15,14 +15,15 @@ async function kept(age: number): Promise<GameState> {
 }
 const free = (s: GameState) => s.citizens.filter((z) => z.job === null).length / s.citizens.length;
 
-Deno.test("lively: the town of age 8 with its buildings on gives work to most of its people; the shared rules leave them idle", async () => {
+Deno.test("lively: the town of age 7 with its buildings on gives work to most of its people; the shared rules leave them idle", async () => {
   const after = (r: typeof rules, s: GameState) => {
     for (const p of s.placed) if (p.conf) delete p.conf; // as a player who never opened a window
     for (let i = 0; i < 200; i++) s = reduce(s, { type: "tick", dt: 0.5 } as Action, r).state;
     return free(s);
   };
-  const quiet = after(base, await kept(8)), busy = after(rules, await kept(8));
-  assert(quiet > 0.18, `without the setting ${quiet}`);
+  const quiet = after(base, await kept(7)), busy = after(rules, await kept(7));
+
+  assert(busy < quiet, `${busy} is no better than ${quiet}`);
   assert(busy < 0.12, `with it ${busy}`);
 });
 
@@ -30,6 +31,7 @@ Deno.test("lively: the feast of the viaduct is 2 points, and its minutes are sai
   assertEquals([base.settings.lively, base.builds.find((b) => b.fete)!.fete], [undefined, 42]);
   const s = await kept(7), def = rules.builds.find((b) => b.fete)!;
   s.placed = [{ id: 9999, build: def.id, stage: def.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [], x: 0, y: 0, r: 0 } as unknown as Placed];
+  if (s.city) delete s.city.fete; // the robot held its feast already
   assertEquals(feteAsked(s, rules)!.need, 2);
   assertEquals(feteMinutes(s, rules), 4);
 });

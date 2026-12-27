@@ -4,7 +4,7 @@ import { gunzipSync } from "node:zlib";
 import { type KeyedStore, packedStore } from "../../../libs/web/gameUi/packedStore.ts";
 
 Deno.test("ten of the biggest kept games and their autosaves fit in the browser", () => {
-  const file = new URL("checkpoints/resume.json.gz", import.meta.url);
+  const file = new URL("checkpoints/age7.json.gz", import.meta.url);
   const save: string = JSON.parse(new TextDecoder().decode(gunzipSync(Deno.readFileSync(file)))).save;
   const data = new Map<string, string>();
   const raw: KeyedStore = {

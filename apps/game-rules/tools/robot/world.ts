@@ -8,8 +8,10 @@ import { parseMapFiles } from "../../../../libs/engine/generator/map/conf.ts";
 import { compileMap, generateRegion, oreAmountAt } from "../../../../libs/engine/generator/map/generate.ts";
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
 import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
+import { tileKey } from "../../../../libs/engine/game/field.ts";
+import { growGround, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
 import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
-import type { Point, Rules, WorldView } from "../../../../libs/engine/game/types.ts";
+import type { GameState, Point, Rules, WorldView } from "../../../../libs/engine/game/types.ts";
 
 export interface Plant extends Point {
   sheet: string;
@@ -88,9 +90,17 @@ export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code 
     }
     return list;
   };
+  // the ground the quarters hold, their sides eased, as the land of the page does (generator/map/land.ts); a path lies on it
+  const natural = (x: number, y: number) => Math.round(land.fields.lvl[at(x, y)] ?? 0);
+  let stamp = "", eased = new Map<string, number>();
+  const level = (s: GameState) => {
+    const now = growStamp(s.placed);
+    if (now !== stamp) [stamp, eased] = [now, growGround(s.placed, natural, (x, y) => !water(x, y))];
+    return (x: number, y: number) => eased.get(tileKey(x, y)) ?? natural(x, y);
+  };
   return {
     view: {
-      growLand: () => ({ water, level: (x, y) => Math.round(land.fields.lvl[at(x, y)] ?? 0) }),
+      growLand: (s) => ({ water, under: natural, level: level(s) }),
       near,
       amount: ore,
       blocked: (cells) => cells.some((c) => water(c.x, c.y)) ? "water_here" : cells.some((c) => { const p = plants.get(at(c.x, c.y)); return p && inTheWay(p); }) ? "plant_in_way" : null,

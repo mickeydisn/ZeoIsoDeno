@@ -1,23 +1,22 @@
 /**
  * The whole game, a slice of each age: from the games the robot kept at the start of the ages
- * (tests/checkpoints/), it plays on with the player's actions only, on the real map and the real rules.
- * The complete run is by hand: tools/whole_game.ts.
+ * (tests/checkpoints/), it plays on with the player's actions only, on a land of the game and with the rules of the game.
+ * The complete run is by hand, age by age: tools/age_run.ts.
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
 import { destinations } from "../../../libs/engine/game/settlers.ts";
 import { assert, assertEquals } from "@std/assert";
-import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import type { Action } from "@iso-engine/game/types.ts";
 import { playthrough } from "../tools/playthrough.ts";
 import { replay } from "../tools/robot/proof.ts";
 import { keptGames, recall } from "../tools/robot/checkpoints.ts";
 import { realWorld } from "../tools/robot/world.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { LAND, playRules } from "../tools/robot/playRules.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
-const world = realWorld(rules);
+const rules = await playRules();
+const world = realWorld(rules, undefined, undefined, LAND);
 /** Minutes of game played in each age. */
 const SLICE = 3;
 
@@ -31,7 +30,7 @@ Deno.test("full game: from the wreck through age 1 and into age 2, nothing given
 
 Deno.test("full game: the kept games are there (without them, no age after the first is tested)", () => {
   assertEquals(keptGames(new URL("./no_such_folder/", import.meta.url)), []);
-  assert(keptGames().length > 0, "NO KEPT GAME in apps/game-rules/tests/checkpoints/: run `deno task game:play normal 9 1 keep` and commit them.");
+  assert(keptGames().length > 0, "NO KEPT GAME in apps/game-rules/tests/checkpoints/: run `deno run -A apps/game-rules/tools/age_run.ts <age> 1500 keep` and commit them.");
 });
 
 for (const name of keptGames().filter((n) => n.startsWith("age"))) {

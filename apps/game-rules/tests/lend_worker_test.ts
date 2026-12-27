@@ -13,7 +13,7 @@ Deno.test("lend: the worker taken from a building goes to the workshop that had 
   let s: GameState = parse(JSON.parse(bytes).save ?? bytes).state!;
   const staffed = (id: number) => s.citizens.some((z) => z.job === id);
   const at = (build: string) => s.placed.find((p) => p.built && p.build === build && staffed(p.id))!;
-  const to = at("carpenter"), from = at("school");
+  const to = at("carpenter"), from = at("study1") ?? at("study2");
   assert(to && from);
   // nobody at the first workshop, and nobody free anywhere
   s.citizens = s.citizens.filter((z) => z.job !== null && z.job !== to.id);

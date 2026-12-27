@@ -5,7 +5,6 @@
  *   deno test -A apps/game-rules/tests/reload_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import { weatherAt } from "@iso-engine/game/weather.ts";
@@ -13,10 +12,10 @@ import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { playthrough } from "../tools/playthrough.ts";
 import { recall } from "../tools/robot/checkpoints.ts";
 import { realWorld } from "../tools/robot/world.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { LAND, playRules } from "../tools/robot/playRules.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
-const world = realWorld(rules);
+const rules = await playRules();
+const world = realWorld(rules, undefined, undefined, LAND);
 
 /** Plays on for `seconds`, in steps of half a second. */
 function playOn(s: GameState, rules: Rules, view: WorldView, seconds: number): GameState {
@@ -50,7 +49,7 @@ Deno.test("reload: saves made all along the robot's games give the same game", (
   assert(moments.length > 10, `${moments.length} moments`);
   for (const [i, s] of moments.entries()) same(s, rules, world.view, `moment ${i}, ${s.time.toFixed(0)} s`);
   // and the later ages, from the kept games
-  for (const name of ["age4", "age7", "age9"]) same(kept(name), rules, world.view, name);
+  for (const name of ["age4", "age6", "age7"]) same(kept(name), rules, world.view, name);
 });
 
 Deno.test("reload: in bad weather, with a second town founded", () => {

@@ -25,8 +25,8 @@ async function saved(age: number) {
   return back.state;
 }
 
-Deno.test("to do: the kept games of ages 2 to 9 always have one line to act on", async () => {
-  for (let age = 2; age <= 9; age++) {
+Deno.test("to do: the kept games of ages 2 to 7 always have one line to act on", async () => {
+  for (let age = 2; age <= 7; age++) {
     const s = await saved(age);
     const t = todoOf(s, rules!, tell);
     console.log(age, t.line, t.have ?? "", t.need ?? "", "");

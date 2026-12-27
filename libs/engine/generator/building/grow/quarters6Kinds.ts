@@ -18,57 +18,57 @@ type Kinds = Readonly<Record<string, QuarterKind>>;
 const hall = (age: number, opens: 5 | 6, tall: number, join: string, gives: string, from?: string): QuarterKind => ({ age, opens, w: 3, d: 3, tall, how: "hall", join, gives, from });
 const lean = (age: number, opens: 5 | 6, w: number, d: number, tall: number, joint: number, gives: string, from?: string): QuarterKind => ({ age, opens, w, d, tall, how: "lean", joint, gives, from });
 const apart = (age: number, opens: 5 | 6, w: number, d: number, tall: number, gives: string, from?: string): QuarterKind => ({ age, opens, w, d, tall, gives, from });
-const thing = (age: number, opens: 5 | 6): QuarterKind => ({ age, opens, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" });
+const thing = (age: number, opens: 5 | 6, tall = 1): QuarterKind => ({ age, opens, w: 1, d: 1, tall, how: "thing", gives: "thing" });
 
 export const CRAFT6_KINDS: Kinds = {
-  hall6: hall(6, 6, 4, "works6", "hall"),
+  hall6: hall(6, 6, 5.5, "works6", "hall"),
   // the assembly hangar: two to three times as high as the hall
-  hangar6: hall(6, 6, 6, "works6", "hall", "locoworks, wagonworks"),
-  gate6: { ...hall(6, 6, 4, "works6", "hall"), between: true },
+  hangar6: hall(6, 6, 6.5, "works6", "hall", "locoworks, wagonworks"),
+  gate6: { ...hall(6, 6, 5.5, "works6", "hall"), between: true },
   // metal, rails and current: they take from the halls
-  loco6: lean(6, 6, 5, 4, 4, 0, "work", "locoworks"),
+  loco6: lean(6, 6, 5, 4, 2.5, 0, "work", "locoworks"),
   wagon6: lean(6, 6, 5, 3, 3, 0, "work", "wagonworks"),
-  dynamo6: lean(6, 6, 4, 4, 4, 0.5, "work", "dynamoworks"),
-  wire6: lean(6, 6, 4, 3, 4, 0.5, "work", "wiremill"),
-  can6: lean(6, 6, 4, 3, 2, -0.5, "work", "canworks"),
-  magnet6: lean(6, 6, 3, 3, 2, 0, "work", "magnetworks"),
-  bulb6: lean(6, 6, 3, 3, 5, 0, "work", "bulbworks"),
-  battery6: lean(6, 6, 3, 3, 2, 0, "work", "batteryworks"),
+  dynamo6: lean(6, 6, 4, 4, 2.5, 0.5, "work", "dynamoworks"),
+  wire6: lean(6, 6, 4, 3, 2.5, 0.5, "work", "wiremill"),
+  can6: lean(6, 6, 4, 3, 2.5, -0.5, "work", "canworks"),
+  magnet6: lean(6, 6, 3, 3, 3, 0, "work", "magnetworks"),
+  bulb6: lean(6, 6, 3, 3, 3.5, 0, "work", "bulbworks"),
+  battery6: lean(6, 6, 3, 3, 3, 0, "work", "batteryworks"),
   // food, acids, tar, ink and crystals: away from the halls
-  mill6: apart(6, 6, 4, 4, 7, "work", "steammill"),
-  cannery6: apart(6, 6, 4, 3, 2.5, "work", "cannery"),
-  sleeper6: apart(6, 6, 4, 3, 2, "work", "sleeperyard"),
-  crystal6: apart(6, 6, 3, 3, 4, "work", "crystalgrower"),
+  mill6: apart(6, 6, 4, 4, 4, "work", "steammill"),
+  cannery6: apart(6, 6, 4, 3, 3, "work", "cannery"),
+  sleeper6: apart(6, 6, 4, 3, 2.5, "work", "sleeperyard"),
+  crystal6: apart(6, 6, 3, 3, 3, "work", "crystalgrower"),
   ink6: apart(6, 6, 3, 3, 3, "work", "inkmaker"),
-  silos6: apart(6, 6, 4, 3, 8, "work", "steammill"),
-  cool6: apart(6, 6, 4, 4, 8, "work", "powerplant"),
+  silos6: apart(6, 6, 4, 3, 4.5, "work", "steammill"),
+  cool6: apart(6, 6, 4, 4, 5.5, "work", "powerplant"),
   // the yard
   power6: apart(6, 6, 2, 2, 2, "thing", "powerplant, pole"),
-  canteen6: apart(6, 6, 2, 2, 1, "seats"),
-  signal6: apart(6, 6, 2, 2, 5, "thing", "station"),
-  thing6: thing(6, 6),
+  canteen6: apart(6, 6, 2, 2, 2, "seats"),
+  signal6: apart(6, 6, 2, 2, 3, "thing", "station"),
+  thing6: thing(6, 6, 1.5),
 };
 export const HOME6_KINDS: Kinds = {
-  ring6: hall(6, 6, 8, "homes6", "beds"),
-  wave6: hall(6, 6, 4.5, "homes6", "beds"),
-  prow6: hall(6, 6, 11, "homes6", "beds"),
-  gate6: { ...hall(6, 6, 5, "homes6", "beds"), between: true },
+  ring6: hall(6, 6, 7, "homes6", "beds"),
+  wave6: hall(6, 6, 6.5, "homes6", "beds"),
+  prow6: hall(6, 6, 9, "homes6", "beds"),
+  gate6: { ...hall(6, 6, 7, "homes6", "beds"), between: true },
   // against a house, by its passage
   lift6: lean(6, 6, 2, 2, 6, 0, "link"),
   winter6: lean(6, 6, 3, 3, 2, 0, "garden", "crystalgrower"),
-  bistro6: lean(6, 6, 3, 2, 1.5, 0, "seats"),
+  bistro6: lean(6, 6, 3, 2, 2.5, 0, "seats"),
   // apart
-  pods6: apart(6, 6, 4, 4, 9, "beds", "antenna"),
-  spire6: apart(6, 6, 3, 3, 10, "beds", "bulbworks"),
-  twin6: apart(6, 6, 4, 3, 11, "beds"),
+  pods6: apart(6, 6, 4, 4, 6.5, "beds", "antenna"),
+  spire6: apart(6, 6, 3, 3, 8, "beds", "bulbworks"),
+  twin6: apart(6, 6, 4, 3, 8, "beds"),
   hive6: apart(6, 6, 4, 4, 4, "beds"),
-  bubble6: apart(6, 6, 3, 3, 2, "beds"),
-  tram6: apart(6, 6, 4, 3, 2, "link", "station"),
+  bubble6: apart(6, 6, 3, 3, 1.5, "beds"),
+  tram6: apart(6, 6, 4, 3, 3, "link", "station"),
   // the gardens
-  garden6: apart(6, 6, 2, 2, 1, "garden"),
-  play6: apart(6, 6, 2, 2, 1.5, "garden"),
-  cinema6: apart(6, 6, 2, 2, 2, "seats"),
-  thing6: thing(6, 6),
+  garden6: apart(6, 6, 2, 2, 1.5, "garden"),
+  play6: apart(6, 6, 2, 2, 2, "garden"),
+  cinema6: apart(6, 6, 2, 2, 1.5, "seats"),
+  thing6: thing(6, 6, 1.5),
 };
 export const RESEARCH5_KINDS: Kinds = {
   // age 5: machines, maps and light
@@ -83,13 +83,13 @@ export const RESEARCH5_KINDS: Kinds = {
   read5: apart(5, 5, 2, 2, 1, "garden", "kiosk"),
   thing5: thing(5, 5),
   // age 6: signals and thinking machines
-  lab6: hall(5, 6, 6, "lore5", "place", "radiolab"),
-  wire6: lean(5, 6, 4, 3, 5, 0.5, "place", "telegraph"),
-  tape6: lean(5, 6, 3, 3, 5, 0, "archive", "tapeworks"),
-  brain6: lean(5, 6, 4, 3, 5, -0.5, "archive", "flight computer"),
-  radio6: apart(5, 6, 4, 4, 9, "place", "radiolab, antenna"),
-  volt6: apart(5, 6, 3, 3, 8, "study", "dynamoworks, powerplant"),
-  sky6: apart(5, 6, 4, 4, 5, "study", "crystalgrower"),
+  lab6: hall(5, 6, 7, "lore5", "place", "radiolab"),
+  wire6: lean(5, 6, 4, 3, 3, 0.5, "place", "telegraph"),
+  tape6: lean(5, 6, 3, 3, 3.5, 0, "archive", "tapeworks"),
+  brain6: lean(5, 6, 4, 3, 3, -0.5, "archive", "flight computer"),
+  radio6: apart(5, 6, 4, 4, 4.5, "place", "radiolab, antenna"),
+  volt6: apart(5, 6, 3, 3, 4, "study", "dynamoworks, powerplant"),
+  sky6: apart(5, 6, 4, 4, 5.5, "study", "crystalgrower"),
   gadget6: thing(5, 6),
 };
 export const STORE5_KINDS: Kinds = {
@@ -105,10 +105,10 @@ export const STORE5_KINDS: Kinds = {
   scale5: apart(5, 5, 2, 2, 1.5, "thing"),
   thing5: thing(5, 5),
   // age 6: cans, cold, current, rail
-  rack6: hall(5, 6, 7, "store5", "room", "canworks"),
-  cold6: lean(5, 6, 4, 4, 5, 0.5, "room", "coldroom"),
-  vault6: lean(5, 6, 3, 3, 4, 0, "room", "batteryworks, crystalgrower"),
-  silo6: lean(5, 6, 4, 3, 9, 0.5, "room", "steammill"),
+  rack6: hall(5, 6, 6.5, "store5", "room", "canworks"),
+  cold6: lean(5, 6, 4, 4, 4, 0.5, "room", "coldroom"),
+  vault6: lean(5, 6, 3, 3, 3.5, 0, "room", "batteryworks, crystalgrower"),
+  silo6: lean(5, 6, 4, 3, 4.5, 0.5, "room", "steammill"),
   freight6: lean(5, 6, 5, 4, 3.5, 0, "room", "station, wagonworks"),
   robot6: apart(5, 6, 2, 2, 2, "porters", "beltarm"),
   gadget6: thing(5, 6),

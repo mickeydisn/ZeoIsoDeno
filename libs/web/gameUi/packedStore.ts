@@ -3,7 +3,7 @@
  * and plain values of older versions are read as they are. A value is only replaced by its packed form
  * after that form has been read back and compared; a write that fails leaves the old value.
  */
-import { MARK, pack, unpack } from "./pack.ts";
+import { isPacked, pack, unpack } from "./pack.ts";
 import type { Store } from "./session.ts";
 
 /** Shorter values are kept as they are (settings, lists, dates). */
@@ -12,7 +12,7 @@ export const PACK_FROM = 4000;
 export type KeyedStore = Store & { readonly length: number; key(index: number): string | null };
 
 function packed(value: string): string {
-  if (value.length < PACK_FROM && !value.startsWith(MARK)) return value;
+  if (value.length < PACK_FROM && !isPacked(value)) return value;
   const small = pack(value);
   return unpack(small) === value ? small : value;
 }
@@ -27,7 +27,7 @@ export function packedStore(raw: KeyedStore): KeyedStore {
     key: (i) => raw.key(i),
     getItem(key) {
       const stored = raw.getItem(key);
-      if (!stored?.startsWith(MARK)) return stored;
+      if (!stored || !isPacked(stored)) return stored;
       const seen = last.get(key);
       if (seen?.stored === stored) return seen.value;
       const value = unpack(stored);
@@ -74,7 +74,7 @@ export function packOld(raw: KeyedStore): void {
   const keys = Array.from({ length: raw.length }, (_, i) => raw.key(i));
   for (const key of keys) {
     const value = key && ownSave(key) ? raw.getItem(key) : null;
-    if (!key || !value || value.startsWith(MARK) || value.length < PACK_FROM) continue;
+    if (!key || !value || isPacked(value) || value.length < PACK_FROM) continue;
     try {
       raw.setItem(key, packed(value));
     } catch (e) {

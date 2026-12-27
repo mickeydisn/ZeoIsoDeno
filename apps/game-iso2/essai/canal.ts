@@ -2,13 +2,13 @@
  * Browser trial of the canals and the high bridges with the real mouse. The start is SET BY SCRIPT (age 8, a full bag, two
  * villages that trade by boat on the river, no other building); every line is then drawn by the hand of a player: a path,
  * a canal across it, the rails on a high bridge over the river. The station and the train are asked of the rules.
- *   deno run -A --no-lock --no-check canal.ts <port> <shots folder> <kept age8 .json.gz>
+ *   deno run -A --no-lock --no-check canal.ts <port> <shots folder> <kept age7 .json.gz>
  */
 import { findSite } from "./canalSite.ts";
 import { type At, openGame, wait } from "./player.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 
-const [port = "8126", shots = ".", kept = "apps/game-rules/tests/checkpoints/age8.json.gz"] = Deno.args;
+const [port = "8126", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
 const site = findSite({} as GameState)!, p = await openGame(port, shots);

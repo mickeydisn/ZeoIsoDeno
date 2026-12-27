@@ -1,17 +1,16 @@
 /** "Envoyer du monde" with the real rules: who leaves, what it costs, what comes back, and old saves. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import { cannotSend, jobless, stepVillages, villagePeople, villageRank } from "../../../libs/engine/game/settlers.ts";
 import type { Ctx } from "../../../libs/engine/game/ctx.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { LAND, playRules } from "../tools/robot/playRules.ts";
 import { recall } from "../tools/robot/checkpoints.ts";
 import { Player } from "../tools/robot/player.ts";
 import { realWorld } from "../tools/robot/world.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
-const world = realWorld(rules);
+const rules = await playRules();
+const world = realWorld(rules, undefined, undefined, LAND);
 
 /** A game of age 5 where the villages have been found, with people without work and food. */
 function game() {

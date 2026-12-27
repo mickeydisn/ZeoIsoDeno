@@ -9,7 +9,7 @@ import { findSite } from "./canalSite.ts";
 import { type At, openGame, wait } from "./player.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 
-const [part = "canal", port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age8.json.gz"] = Deno.args;
+const [part = "canal", port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
 const site = findSite({} as GameState)!, p = await openGame(port, shots);

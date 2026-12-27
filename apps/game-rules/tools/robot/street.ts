@@ -8,9 +8,8 @@ import { shopClosed } from "../../../../libs/engine/game/street.ts";
 import { paved } from "../../../../libs/engine/game/cityNeeds.ts";
 import type { Player } from "./player.ts";
 
-/** The shops it wants, from the age of the great work that asks a feast. */
+/** The shops it wants, once a great work asks a feast. */
 export const SHOP_BUILDS = ["cafetables", "kiosk", "postercolumn"];
-export const SHOP_AGE = 7;
 
 /** Seconds of game between two looks. */
 const EVERY = 10;
