@@ -14,6 +14,8 @@ import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOf
 import { effectsOf } from "../web/js/effects.ts";
 import { sheetOf } from "../web/js/sheet.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
+import { packGameSquare } from "@iso-game/runtime/gameLandRole.ts";
+import { VOID } from "@iso-game/render/scene/landKinds.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const base = parseMapFiles((await readMapConfigs())["bois-vallee"]).conf;
@@ -307,6 +309,11 @@ Deno.test("demo: the save is read again, one for each ground; the restart emptie
   assertEquals(start("flat", store).demo.quarters().length, 0);
 });
 
+Deno.test("demo: the transparent ground is one grey, with nothing on it", () => {
+  const { kinds, things, low, high } = packGameSquare(landOf("void"), 0, 0);
+  assertEquals([new Set(kinds), things.length, low === high], [new Set([VOID]), 0, true]);
+});
+
 for (const { id: ground } of GROUNDS) {
   Deno.test(`demo: on "${ground}" the quarters of the last level grow and follow the ground`, async () => {
     const sizes: string[] = [];
@@ -322,7 +329,7 @@ for (const { id: ground } of GROUNDS) {
       if (Math.max(...levels) > Math.min(...levels)) climbs++;
       assert(done >= 10, `${sizes}: too few pieces`);
     }
-    assertEquals(climbs > 0, ground !== "flat");
+    assertEquals(climbs > 0, ground === "slope");
   });
 }
 

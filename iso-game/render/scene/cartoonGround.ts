@@ -7,13 +7,14 @@ import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/pl
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { PaintLabel } from "./groundPictures.ts";
 import type { SceneLand } from "./land.ts";
-import { WATER } from "./landKinds.ts";
+import { VOID, WATER } from "./landKinds.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
 const css = ([r, g, b]: Rgb, light: number): string => `rgb(${r * light | 0},${g * light | 0},${b * light | 0})`;
 /** Colours of a kind: its top; its sides for a step of one level (a soft edge), of two or three, and for a cliff. */
-const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0]].map((c) => ({
+const GREY: Rgb = [122, 124, 128];
+const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map((c) => ({
   top: css(c, 1),
   step: [css(c, 0.96), css(c, 0.92)],
   slope: [css(c, 0.92), css(c, 0.86)],
@@ -108,7 +109,7 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   ctx.fill();
   ctx.stroke();
   if (!detail) return coatMarks(ctx, coat, x, y, px, py, false), true;
-  if (own && coat !== 4) return true;
+  if ((own && coat !== 4) || kind === VOID) return true;
 
   const n = pick(x, y);
   let whole = true;

@@ -1,11 +1,12 @@
 /**
- * The three grounds of the demonstrator, made from the map of the game: its meadow everywhere (same colours, same
- * plants), with no water nor mountain, and a relief of their own. The page and the drawing make the same land from it. Pure.
+ * The grounds of the demonstrator, made from the map of the game: its meadow everywhere (same colours, same
+ * plants), with no water nor mountain, and a relief of their own; or nothing but one grey, to look at the quarters alone. The page and the drawing make the same land from it. Pure.
  */
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
+import { VOID_BIOME } from "@iso-game/render/scene/landKinds.ts";
 
-export type Ground = "flat" | "slope";
-export const GROUNDS: { id: Ground; name: string }[] = [{ id: "flat", name: "Plat" }, { id: "slope", name: "Pente" }];
+export type Ground = "flat" | "slope" | "void";
+export const GROUNDS: { id: Ground; name: string }[] = [{ id: "flat", name: "Plat" }, { id: "slope", name: "Pente" }, { id: "void", name: "Transparent" }];
 
 /** The meadow of the map of the game. */
 const MEADOW = "1";
@@ -18,6 +19,7 @@ const MIDDLE = 144;
 const RELIEF: Record<Ground, [number, number][]> = {
   flat: [[0, 0], [255, 0]],
   slope: [[0, -10], [255, 10]],
+  void: [[0, 0], [255, 0]],
 };
 
 export function groundConf(base: MapConf, kind: Ground): MapConf {
@@ -36,5 +38,6 @@ export function groundConf(base: MapConf, kind: Ground): MapConf {
   delete items.deposits;
   delete items.banks;
   items.items = items.items.filter((i) => i.b.includes(MEADOW) && !/ore/.test(i.key)).map((i) => ({ ...i, b: [MEADOW], flore: { ...i.flore, max: PLANTS } }));
+  if (kind === "void") items.items = [], Object.assign(biomes.biomes.find((b) => b.id === MEADOW)!, { name: VOID_BIOME, rgb: ["122", "124", "128"] });
   return conf;
 }

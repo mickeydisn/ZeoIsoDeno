@@ -261,6 +261,7 @@ export class Ui {
       type: "button", class: g.id === ground ? "on" : "", dataset: { ground: g.id }, attrs: { "aria-pressed": String(g.id === ground) }, onclick: () => this.set({ ground: g.id }),
     }, g.name)));
     return h("div", { class: "col" },
+      h("div", { class: "brand" }, h("h1", {}, "ZeoIso"), h("p", {}, "Les quartiers")),
       h("h2", {}, "Quel terrain ?"), grounds,
       h("h2", {}, "Quel quartier ?"), faces,
       h("h2", {}, "Quel âge ?"), ages,

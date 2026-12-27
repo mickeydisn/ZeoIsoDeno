@@ -57,6 +57,10 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .home::-webkit-scrollbar { display: none; }
 .col { width: 100%; max-width: 420px; margin: auto; display: flex; flex-direction: column; gap: 8px; }
 .col h2 { margin-top: 8px; }
+/* the title of the game (game-iso2/web/styles/title.css), and the name of this app */
+.brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
+.brand h1 { font-size: clamp(44px, 9vh, 64px); line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 10px #2b2b2e; paint-order: stroke fill; filter: drop-shadow(0 5px 0 #2b2b2e); }
+.brand p { margin-top: 10px; padding: 4px 16px; border-radius: 16px; background: rgba(43, 43, 46, .85); color: #fff; font-size: 15px; }
 .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .face { flex-direction: column; gap: 4px; padding: 4px; }
 .face .art { height: auto; aspect-ratio: 1; }
@@ -65,7 +69,7 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .ages.big { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .ages.big button { min-height: 48px; padding: 0; font-size: 20px; font-weight: 700; }
 .ages.big button.on { background: var(--gold); color: #1d1d1f; box-shadow: none; }
-.grounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.grounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .grounds button { min-height: 44px; padding: 0 8px; }
 .grounds button.on { background: #000; }
 .go { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }

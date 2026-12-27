@@ -4,6 +4,8 @@ import { treePicture } from "@iso-engine/asset/isoLife/trees.ts";
 
 /** The kind after the five of LANDS. */
 export const WATER = LANDS.length;
+/** One grey and nothing on it, as if there were no land: the biome of this name (the demonstrator of the quarters). */
+export const VOID = WATER + 1, VOID_BIOME = "Vide";
 
 const [STONE, DIRT, SAND, GRASS, SNOW] = LANDS.map((_, i) => i);
 const KINDS: Record<string, number> = {
@@ -33,6 +35,7 @@ const KINDS: Record<string, number> = {
   // out of the water: a ford one walks through
   Rivière: SAND,
   Océan: SAND,
+  [VOID_BIOME]: VOID,
 };
 /** The forests, meadows and steppes, and any biome made later: grass. `mild`: no snow there. */
 export function landKind(biome: string, water: boolean, mild = false): number {
