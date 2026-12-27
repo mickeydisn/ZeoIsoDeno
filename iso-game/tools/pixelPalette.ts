@@ -1,6 +1,6 @@
 /**
  * Computes the pixel-art palette of the demonstrator from the game itself and writes it in
- * iso-game/render/scene/effects/palette.ts:  deno run -A apps/quarter-demo/palette.ts
+ * iso-game/render/scene/effects/palette.ts:  deno run -A iso-game/tools/pixelPalette.ts
  *
  * By family, so that large surfaces do not take everything: the ground and plants (the exact colours of the ground and
  * their ramps), their night versions (the multiply of mood.ts), then the buildings and people. K-means in OKLab, fixed

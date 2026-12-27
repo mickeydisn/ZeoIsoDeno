@@ -49,7 +49,7 @@ interface Grown {
 
 const made = new WeakMap<Rules, Grown>();
 
-/** Quarter by quarter, the lowest age first; a later quarter tells only what is new in it. */
+/** Quarter by quarter, the lowest age first; a later quarter tells only what is new in it. The free widenings of ways are no pieces to find. */
 function grown(rules: Rules): Grown {
   let out = made.get(rules);
   if (out) return out;
@@ -58,7 +58,7 @@ function grown(rules: Rules): Grown {
   // a quarter stays where it is, a monument with the monuments
   const can = (u: UnlockDef) => !quarterBuild(rules, u) && !isMonument(rules, u);
   for (const quarter of quarters) {
-    const build = quarterBuild(rules, quarter)!, kinds = build.grows!.kinds.filter((k) => !isYard(k));
+    const build = quarterBuild(rules, quarter)!, kinds = build.grows!.kinds.filter((k) => !isYard(k) && !k.way);
     // the court and the ornaments first, right after the quarter's own tile
     for (const kind of build.grows!.kinds.filter((k) => isYard(k) && !k.unlock)) pieces.push({ id: `${quarter.id}+${kind.id}`, quarter, build, kind });
     for (const kind of kinds) {

@@ -1,12 +1,12 @@
 /**
  * The last pass of a picture: each pixel takes the nearest colour (in OKLab) of one pixel-art palette, computed from the
- * sheets and the ground of the game by apps/quarter-demo/palette.ts. The nearest colour of each of 64 x 64 x 64 colours is
+ * sheets and the ground of the game by iso-game/tools/pixelPalette.ts. The nearest colour of each of 64 x 64 x 64 colours is
  * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
  */
 import { Program, texture, type Uniform } from "./glKit.ts";
 import { isSoftware } from "./pass.ts";
 
-// palette: written by apps/quarter-demo/palette.ts
+// palette: written by iso-game/tools/pixelPalette.ts
 export const PALETTE: readonly number[] = [
   0x141319, 0x231f21, 0x1c243c, 0x312926, 0x2b3138, 0x412d1f, 0x3b3129, 0x2a364c, 0x512a28, 0x25442b, 0x353d46, 0x433b31,
   0x2b317f, 0x632c20, 0x513c31, 0x36445e, 0x5b3f29, 0x48494e, 0x255650, 0x1b536f, 0x463c9b, 0x604931, 0x35592f, 0x783a34,

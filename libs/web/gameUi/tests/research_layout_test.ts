@@ -201,6 +201,11 @@ Deno.test("every piece of every quarter is told once: its own tile, or the resea
   for (const u of rules.unlocks.filter((x) => quarterBuild(rules, x))) {
     for (const k of quarterBuild(rules, u)!.grows!.kinds) {
       const own = pieces.filter((p) => p.quarter === u && p.kind === k);
+      // a free widening of a way is nothing to find
+      if (k.way) {
+        assertEquals(own, [], `${u.id}: ${k.id}`);
+        continue;
+      }
       // a court and its ornaments: a tile in every quarter that has them
       if (isYard(k) && !k.unlock) {
         assertEquals(own.length, 1, `${u.id}: ${k.id}`);
