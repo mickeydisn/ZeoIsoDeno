@@ -94,6 +94,8 @@ export interface SceneStats {
   sheets: number;
   sheetMB: number;
   groundMB: number;
+  /** Megabytes of the picture itself: the canvas of the page and what its last passes keep. */
+  screenMB: number;
   /** The effects, milliseconds per picture (0: off). */
   effects: number;
   /** Pictures that followed each other in the second, their mean and longest wait (ms): a resting scene has none. */

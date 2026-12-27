@@ -6,7 +6,7 @@ export interface Definition {
   name: string;
   /**
    * Px drawn for one of the page, each way: the game never draws more than 2. In pixel art (`scale` 1/4 and under) it is
-   * the px of the art for one of the page at zoom 1: the page's canvas keeps the screen's, the worker enlarges.
+   * the px of the art for one of the page at zoom 1: the worker enlarges them on the page's canvas (`canvasRatio`).
    */
   ratio: number;
   /** Size the pictures are kept at, part of their sheet's: under 1 they are drawn pixel by pixel. */
@@ -36,8 +36,11 @@ export const isSeen = (d: Definition, screen: number): boolean => !DEFINITIONS.s
 /** Is it pixel art: drawn small, one px of a cell for one, then enlarged? */
 export const isArt = (d: Definition): boolean => d.scale <= 0.25;
 
-/** Px of the page's canvas for one of the page: pixel art keeps the screen's whatever the zoom, the worker enlarges it. */
-export const canvasRatio = (d: Definition, screen: number): number => isArt(d) ? screen || 1 : drawnRatio(d, screen);
+/** Px of the page's canvas for one side of a px of pixel art at zoom 1: enough for clean edges, the browser stretches the rest. */
+const PER_ART = 3;
 
-/** The canvas is stretched to the window: are its px to stay square? Pixel art enlarges them itself. */
-export const isSquare = (d: Definition): boolean => d.scale < 1 && !isArt(d);
+/** Px of the page's canvas for one of the page: a few times those of pixel art, whatever the zoom; the worker enlarges it. */
+export const canvasRatio = (d: Definition, screen: number): number => Math.min(isArt(d) ? d.ratio * PER_ART : d.ratio, screen || 1);
+
+/** The canvas is stretched to the window: are its px to stay square? In pixel art, only when each takes whole px of the screen. */
+export const isSquare = (d: Definition, screen: number): boolean => d.scale < 1 && (!isArt(d) || Number.isInteger((screen || 1) / canvasRatio(d, screen)));

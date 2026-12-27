@@ -32,10 +32,10 @@ const LOOK_AWAY = 100;
 const LONG = 0.1, SHORT = 1 / 30;
 
 /**
- * Pixel art seen from far: px of the buffer for one of the page before the cells are halved, the margin kept round it so
- * it does not go back and forth, the most ever let, and the ms the zoom must be still first.
+ * Pixel art seen from far: px of the buffer for one of the page's canvas before the cells are halved, the margin kept
+ * round it so it does not go back and forth, the most ever let, and the ms the zoom must be still first.
  */
-const MOST = 1.5, SLACK = 1.25, HARD = 2.2, STILL = 200;
+const MOST = 1, SLACK = 1.25, HARD = 1.5, STILL = 200;
 
 type Layer = "ground" | "sprites" | "items" | "marks" | "night";
 
@@ -125,6 +125,7 @@ export class SceneDrawer {
     this.list = new SceneList(this.ground);
     this.pixel = sheets.scale < 1;
     this.pieces.scale = this.sprites.atlas.scale = sheets.scale;
+    if (this.pixel) this.ground.keepLess(sheets.scale);
     this.still.pixel = this.pixel;
     if (sheets.art) this.sprites.art = this.marks.art = true, this.sprites.atlas.holds = false, this.ground.pixelArt(sheets.scale * SHEET_SCALE);
     if (palette) this.palette = new PalettePass();
@@ -297,7 +298,7 @@ export class SceneDrawer {
   /** The screen of a picture of pixel art, in its buffer: the px halve when the view goes far, once the zoom is still. */
   private artScreen(now: number): SceneScreen {
     const { view } = this, { w, h } = this.css, full = this.sheets.scale * SHEET_SCALE;
-    const window = (n: number) => artWindow(view, w, h, full / 2 ** n), per = (n: number) => full / 2 ** n / view.zoom;
+    const window = (n: number) => artWindow(view, w, h, full / 2 ** n), per = (n: number) => full / 2 ** n / view.zoom / this.ratio;
     if (view.zoom !== this.zoom) this.zoom = view.zoom, this.zoomedAt = now;
     this.due = Infinity;
     if (this.halved < 0) { for (this.halved = 0; per(this.halved) > MOST;) this.halved++; }
@@ -387,6 +388,7 @@ export class SceneDrawer {
       sheets: this.sheets.count,
       sheetMB: Math.round((this.sheets.bytes + this.sheets.cellBytes + this.sprites.atlas.bytes + this.pieces.bytes) / 1e6),
       effects: this.effects?.pictures ? Math.round(this.effects.spent / this.effects.pictures * 100) / 100 : 0,
+      screenMB: Math.round(this.screenBytes / 1e6),
       groundMB: Math.round((this.ground.bytes + this.still.bytes) / 1e6),
       spent: Math.round(this.whole * 100) / 100,
       followed: this.waits.n,
@@ -398,6 +400,12 @@ export class SceneDrawer {
     this.waits = { n: 0, sum: 0, max: 0 };
     for (const l of Object.keys(this.spent) as Layer[]) this.spent[l] = 0;
     return s;
+  }
+
+  /** What the picture itself takes: the page's canvas, the buffer of pixel art, what the last passes keep. */
+  private get screenBytes(): number {
+    const of = (c: { width: number; height: number }) => c.width * c.height * 4, { page, ctx } = this;
+    return of(page.canvas) + (ctx === page ? 0 : of(ctx.canvas)) + (this.palette?.bytes ?? 0) + (this.effects?.bytes ?? 0);
   }
 
   private paintLabel(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {

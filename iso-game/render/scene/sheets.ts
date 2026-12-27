@@ -297,7 +297,11 @@ export class SceneSheets {
 
   /** Closes the largest sheets when too many are open: what they were asked for is cut. */
   private close(): void {
-    if (this.bytes <= MAX_MB * 1e6) return;
+    // lighter pictures: what stays open weighs as much less, or the full sheets would be most of the memory
+    const most = MAX_MB * 1e6 * Math.max(0.25, this.scale);
+    // the bench keeps the size of the last cell cut
+    if (this.scale < 1) this.bench.width = this.bench.height = 1;
+    if (this.bytes <= most) return;
     for (const s of [...this.sheets.values()].filter((s) => s.state === "ready" && !s.busy).sort((a, b) => heldBy(b) - heldBy(a))) {
       this.bytes -= heldBy(s);
       s.bitmap?.close();
@@ -305,7 +309,7 @@ export class SceneSheets {
       for (const p of s.strips?.parts ?? []) p.close();
       s.strips = undefined;
       s.state = "known";
-      if (this.bytes <= MAX_MB * 1e6) return;
+      if (this.bytes <= most) return;
     }
   }
 

@@ -60,7 +60,8 @@
 
 /* the performance line: thin, first in the column */
 .i2-col-perf .i2-line { min-height: 30px; padding-block: 2px; font-size: max(12px, .84em); font-variant-numeric: tabular-nums; }
-.i2-col-perf .i2-col-count { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* two memories to say: it goes to a second line rather than being cut */
+.i2-col-perf .i2-col-count { min-width: 0; line-height: 1.25; }
 .i2-col-perf .i2-line > b { flex: none; }
 .i2-col-perf p { margin: 0 0 4px; font-size: max(12px, .8em); line-height: 1.25; color: var(--i2-dim); }
 .i2-line.ok { --tone: var(--i2-dim); }

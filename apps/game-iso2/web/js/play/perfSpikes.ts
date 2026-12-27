@@ -10,7 +10,7 @@ export interface PerfSample {
   late: number;
   /** The longest step of the page, ms. */
   page: number;
-  /** MB of the page's memory (null: the browser does not say) and of the pictures of the drawing worker. */
+  /** MB of the page's memory (null: the browser does not say) and of the pictures of the drawing worker, its canvases included. */
   heap: number | null;
   drawing: number;
   /** What was going on. */
@@ -52,7 +52,7 @@ export function lineOf(s: PerfSample, spikes: Spike[]): { tone: "ok" | "warn" | 
   const worst = Math.round(Math.max(s.late, s.page));
   // a scene that does not move is not drawn: 0 pictures is no fault
   const pictures = s.followed || s.fps >= 5 ? `${s.fps} img/s` : "au repos";
-  const memory = s.heap === null ? "" : ` · ${Math.round(s.heap)} Mo`;
+  const memory = `${s.heap === null ? "" : ` · jeu ${Math.round(s.heap)} Mo`} · images ${Math.round(s.drawing)} Mo`;
   return {
     tone: has("slow") ? "bad" : recent.length ? "warn" : "ok",
     word: has("slow") ? "! lent" : has("drop") ? "! saccades" : has("memory") ? "! mémoire" : "ok",

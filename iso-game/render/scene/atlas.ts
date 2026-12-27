@@ -7,6 +7,8 @@ import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import type { Cell } from "./sheets.ts";
 
 const SIDE = 2048;
+/** Of a canvas of pixel art, whose cells are 16 to 36 times smaller: 4 MB. */
+const ART_SIDE = 1024;
 /** Canvases of one size, at most: 16 MB each; a phone has little memory. */
 const PAGES = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 4 : 8;
 /** A free px around each cell: smoothing reads the neighbour. */
@@ -31,13 +33,15 @@ export interface Slot {
 }
 
 class Page {
-  readonly canvas = new OffscreenCanvas(SIDE, SIDE);
-  readonly ctx = this.canvas.getContext("2d")!;
+  readonly canvas: OffscreenCanvas;
+  readonly ctx: OffscreenCanvasRenderingContext2D;
   private x = 0;
   private y = 0;
   private row = 0;
 
-  constructor(readonly level: number, pixel = false) {
+  constructor(readonly level: number, pixel = false, private side = SIDE) {
+    this.canvas = new OffscreenCanvas(side, side);
+    this.ctx = this.canvas.getContext("2d")!;
     this.ctx.imageSmoothingQuality = "medium";
     if (pixel) this.ctx.imageSmoothingEnabled = false;
   }
@@ -45,8 +49,8 @@ class Page {
   /** Cells come in rows as high as their highest. Null: no room left. */
   add(cell: Cell): Slot | null {
     const { x0, y0, x1, y1 } = cell.box, w = Math.ceil((x1 - x0) * this.level) + 2 * GAP, h = Math.ceil((y1 - y0) * this.level) + 2 * GAP;
-    if (this.x + w > SIDE) this.x = 0, this.y += this.row, this.row = 0;
-    if (w > SIDE || this.y + h > SIDE) return null;
+    if (this.x + w > this.side) this.x = 0, this.y += this.row, this.row = 0;
+    if (w > this.side || this.y + h > this.side) return null;
     const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP, level: this.level };
     const s = cell.scale ?? 1;
     this.ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, (x1 - x0) * s, (y1 - y0) * s, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
@@ -63,12 +67,12 @@ class Shelf {
   pages: Page[] = [];
   used = 0;
   full = false;
-  constructor(readonly level: number, readonly made = 0, private pixel = false) {}
+  constructor(readonly level: number, readonly made = 0, private pixel = false, readonly side = SIDE) {}
 
   add(cell: Cell): Slot | null {
     let slot = this.pages.at(-1)?.add(cell) ?? null;
     if (!slot && this.pages.length < PAGES) {
-      const page = new Page(this.level, this.pixel);
+      const page = new Page(this.level, this.pixel, this.side);
       this.pages.push(page);
       slot = page.add(cell);
     }
@@ -108,7 +112,7 @@ export class Atlas {
     }
     let shelf = this.shelves.get(level);
     // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
-    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale));
+    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale, this.scale <= 0.25 ? ART_SIDE : SIDE));
     shelf.used = now;
     for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
     this.shelf = shelf;
@@ -119,7 +123,7 @@ export class Atlas {
     return this.shelf.level;
   }
   get bytes(): number {
-    return [...this.shelves.values()].reduce((sum, s) => sum + s.pages.length * SIDE * SIDE * 4, 0);
+    return [...this.shelves.values()].reduce((sum, s) => sum + s.pages.length * s.side * s.side * 4, 0);
   }
 
   /** Where the box of the cell is, at this size or another; null: nowhere, draw it from its sheet. */

@@ -29,7 +29,7 @@ export class PerfBlock extends Block {
   report(): string {
     const s = this.last;
     if (!s) return "";
-    return [lineOf(s, this.spikes).text + ` · dessin ${s.drawing} Mo`, "Pics (2 dernières minutes) :", ...this.said(s), ...this.detail].join("\n");
+    return [lineOf(s, this.spikes).text, "Pics (2 dernières minutes) :", ...this.said(s), ...this.detail].join("\n");
   }
 
   private said(s: PerfSample): string[] {

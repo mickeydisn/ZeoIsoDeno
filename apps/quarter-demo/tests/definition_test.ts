@@ -6,13 +6,15 @@ import { reduceCell } from "@iso-game/render/scene/pixelCells.ts";
 import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
-import { DEFINITIONS, definitionOf, isSeen } from "@iso-game/page/definition.ts";
+import { canvasRatio, DEFINITIONS, definitionOf, isSeen } from "@iso-game/page/definition.ts";
 
 Deno.test("definition: five modes; on a screen of one px per point only the fine one adds nothing", () => {
   assertEquals(DEFINITIONS.map((d) => [d.id, d.ratio, d.scale, d.palette]), [["mini", 1 / 3, 1 / 6, true], ["extra", 0.5, 0.25, true], ["light", 0.5, 0.5, false], ["middle", 1, 1, false], ["fine", 2, 1, false]]);
   assertEquals(definitionOf(null).id, "fine");
   assertEquals(DEFINITIONS.filter((d) => isSeen(d, 1)).map((d) => d.id), ["mini", "extra", "light", "middle"]);
   assert(DEFINITIONS.every((d) => isSeen(d, 3)));
+  // pixel art: the canvas of the page is small too, on a fine screen as on another
+  assertEquals([1, 2, 3].map((screen) => DEFINITIONS.map((d) => canvasRatio(d, screen))), [[1, 1, 0.5, 1, 1], [1, 1.5, 0.5, 1, 2], [1, 1.5, 0.5, 1, 2]]);
 });
 
 /** A sheet of one cell of 190 x 224 px, all solid, without a browser. */

@@ -36,6 +36,8 @@ const AHEAD = 260;
 const WALL = 6;
 /** Megabytes of pictures kept. */
 const MAX_MB = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 110 : 220;
+/** The smallest part of these two that lighter pictures keep. */
+const LEAST = 0.25;
 /** More changed tiles than this: the whole picture is made again. */
 const MAX_PATCH = 40;
 
@@ -68,6 +70,9 @@ export class GroundPictures {
   private scales = SCALES;
   /** Pixel art: everything on whole px. */
   private art = false;
+  /** Bytes of pictures kept, and px painted ahead around the screen. */
+  private mostBytes = MAX_MB * 1e6;
+  private ahead = AHEAD;
   private zoom = 0;
   private zoomedAt = 0;
   /** The scale on the screen: after a zoom it stays until all squares seen have their picture at the new one. */
@@ -88,6 +93,12 @@ export class GroundPictures {
   pixelArt(q: number): void {
     this.art = true;
     this.scales = [...new Set([q / 4, q / 2, q, ...SCALES])].sort((a, b) => a - b);
+  }
+
+  /** Lighter pictures (`scale`: of the sheets' own size): fewer megabytes kept, and the same land painted ahead. */
+  keepLess(scale: number): void {
+    this.mostBytes = MAX_MB * 1e6 * Math.max(LEAST, scale);
+    this.ahead = Math.ceil(AHEAD * Math.max(LEAST, scale));
   }
 
   /** Another land: every picture goes, what the page laid on the ground stays. */
@@ -194,7 +205,7 @@ export class GroundPictures {
     const zooming = !this.rush && start - this.zoomedAt < SETTLE;
     const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
     // another scale comes all at once; too much memory to hold both: square by square
-    if (!this.scale || rush || this.bytes > MAX_MB * 1e6 || (this.scale !== scale && this.ready(screen, scale, () => !zooming && inTime()))) this.scale = scale;
+    if (!this.scale || rush || this.bytes > this.mostBytes || (this.scale !== scale && this.ready(screen, scale, () => !zooming && inTime()))) this.scale = scale;
     const held = this.scale;
     this.held.clear();
     this.highest = 0;
@@ -231,14 +242,14 @@ export class GroundPictures {
     for (let cx = from.cx - 1; cx <= to.cx + 1; cx++) {
       for (let cy = Math.max(from.cy - 1, from.sum - 1 - cx); cy <= Math.min(to.cy + 1, to.sum + 1 - cx); cy++) {
         const square = this.land.square(cx, cy);
-        if (more || zooming || !square || !this.onScreen(screen, square, AHEAD)) continue;
+        if (more || zooming || !square || !this.onScreen(screen, square, this.ahead)) continue;
         const p = this.pictures.get(`${cx},${cy},${scale}`);
         if (p && p.stale && !p.stale.size) p.used = this.frame;
-        else if (this.bytes > MAX_MB * 1e6) continue;
+        else if (this.bytes > this.mostBytes) continue;
         else this.make(cx, cy, scale, p).used = this.frame, more = true;
       }
     }
-    if (this.bytes > MAX_MB * 1e6) this.forgetOld();
+    if (this.bytes > this.mostBytes) this.forgetOld();
     if (this.pictures.size) this.rush = false;
     // the land around waits for the zoom to settle: it is still to be painted
     return more || zooming;
@@ -382,7 +393,7 @@ export class GroundPictures {
   private forgetOld(): void {
     const old = [...this.pictures].filter(([, p]) => p.used < this.frame - 1).sort((a, b) => a[1].used - b[1].used);
     for (const [key, p] of old) {
-      if (this.bytes < MAX_MB * 0.7e6) return;
+      if (this.bytes < this.mostBytes * 0.7) return;
       this.free(p);
       this.pictures.delete(key);
     }

@@ -94,7 +94,7 @@ async function start(): Promise<void> {
     location.reload();
     return true;
   });
-  if (isSquare(fine.now)) canvas.style.imageRendering = "pixelated";
+  if (isSquare(fine.now, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
   const client = new SceneClient({
     worker: new Worker(new URL("../../sceneWorker.ts", import.meta.url), { type: "module" }),
     canvas,

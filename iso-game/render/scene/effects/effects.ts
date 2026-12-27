@@ -50,6 +50,11 @@ export class SceneEffects {
     return this.pass !== null;
   }
 
+  /** Of its canvases (what the card keeps of its own is not known). */
+  get bytes(): number {
+    return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
+  }
+
   set(wanted: Wanted): void {
     const again = wanted.on && !this.pass;
     this.wanted = wanted;

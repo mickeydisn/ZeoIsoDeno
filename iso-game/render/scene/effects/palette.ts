@@ -130,6 +130,11 @@ export class PalettePass {
     }
   }
 
+  /** Of its canvas and of the picture given to the card. */
+  get bytes(): number {
+    return this.card ? this.card.canvas.width * this.card.canvas.height * 4 * 2 : 0;
+  }
+
   /** Changes the colours of the whole picture on `ctx`. */
   apply(ctx: OffscreenCanvasRenderingContext2D): void {
     const { width: w, height: h } = ctx.canvas, card = this.card;

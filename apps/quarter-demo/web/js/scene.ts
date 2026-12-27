@@ -77,7 +77,7 @@ export class DemoScene {
     });
     this.client.camera.zoomMin = FAR;
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
-    if (isSquare(definition)) canvas.style.imageRendering = "pixelated";
+    if (isSquare(definition, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,7 +88,6 @@ export class DemoScene {
   private makeLand = (conf: MapConf) => new GameLand(conf, this.files, { mountains: 5, earthworks: true });
   private levelAt = (x: number, y: number): number => terrace(this.levels.get(tileKey(x, y)) ?? this.land.lvlAt(x, y));
   private size(): void {
-    // pixel art: the canvas keeps the screen's px whatever the zoom
     this.client.resize(innerWidth, innerHeight, canvasRatio(this.definition, devicePixelRatio));
     this.touched();
   }

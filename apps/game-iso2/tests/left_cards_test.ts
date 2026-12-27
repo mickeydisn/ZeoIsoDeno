@@ -197,7 +197,7 @@ Deno.test("performance: the first line, always there, folded; opened, the spikes
   const c = column(), now = { at: 1000, fps: 30, followed: 30, wait: 17, late: 20, page: 5, heap: 400, drawing: 200, context: "hors bâtiment" };
   c.col.perf.hear(now, ["détail"]);
   const head = () => find(c.perf, "fold");
-  assert(!c.perf.hidden && c.perf.textContent.includes("30 img/s · 20 ms · 400 Mo"));
+  assert(!c.perf.hidden && c.perf.textContent.includes("30 img/s · 20 ms · jeu 400 Mo · images 200 Mo"));
   assertEquals([head().attrs["aria-expanded"], c.perf.textContent.includes("ok")], ["false", true]);
   c.col.perf.hear({ ...now, at: 2000, page: 180, context: "souris sur un bâtiment" }, ["détail"]);
   assert(c.perf.textContent.includes("! lent"));

@@ -38,7 +38,7 @@ export function perfLines(p: PageCost, s: SceneStats | null, a: SoundCost, scree
       ? [
         `Dessin : ${s.fps} images/s, ${each(s.spent, s.fps)} par image, ${core(s.spent)} d'un cœur, pire attente ${s.worst} ms`,
         `  sol ${s.ground}, objets ${s.sprites}, tapis ${s.items}, marques ${s.marks}, ciel ${s.night}, effets ${s.effects} ms`,
-        `  ${s.drawn} dessins par image, ${s.baked} sols refaits, ${s.sheets} planches (${s.sheetMB} Mo), sol ${s.groundMB} Mo`,
+        `  ${s.drawn} dessins par image, ${s.baked} sols refaits, ${s.sheets} planches (${s.sheetMB} Mo), sol ${s.groundMB} Mo, écran ${s.screenMB} Mo`,
       ]
       : ["Dessin : en attente"]),
     `Son : ${a.workers ? "calcul en cours" : a.done ? "au repos" : "pas encore demandé"}, ${a.sounds} sons dont ${a.kept} gardés, ${Math.round(a.total)} ms calculées`,
@@ -104,6 +104,6 @@ export class PerfMeter {
       ...(jeu.controls.details ? ["vue Alt"] : []),
       ...(jeu.isoHud?.frames.isOpen ? ["fenêtre ouverte"] : []),
     ].join(", ");
-    return { at: performance.now(), fps: s.fps, followed: s.followed ?? 0, wait: s.wait ?? 0, late: s.late ?? 0, page: this.parts.stage.spent.worst, heap: memory ? memory.usedJSHeapSize / 1e6 : null, drawing: s.sheetMB + s.groundMB, context };
+    return { at: performance.now(), fps: s.fps, followed: s.followed ?? 0, wait: s.wait ?? 0, late: s.late ?? 0, page: this.parts.stage.spent.worst, heap: memory ? memory.usedJSHeapSize / 1e6 : null, drawing: s.sheetMB + s.groundMB + s.screenMB, context };
   }
 }
