@@ -56,7 +56,7 @@ export function demoRules(base: Rules): Rules {
 export const AGES = [1, 2, 3, 4, 5, 6];
 
 /** The kinds that are the ground of a quarter (its court, its decorations): they are of the age of the quarter. */
-const GROUND_OF = ["FP", "worker"];
+const GROUND_OF = ["FP", "patio2", "patio3", "worker"];
 
 /** What a piece may work as and still be a decoration, and the pieces that give nothing and are buildings all the same. */
 const DECOR_WORK = ["jardin", "banc", "street_lamp", "village_well", "pole"];
