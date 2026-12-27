@@ -2,11 +2,14 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
 import { PALETTE, paletteIndex, paletteTable, toOklab } from "@iso-game/render/scene/effects/palette.ts";
-import { reduceCell } from "@iso-game/render/scene/pixelCells.ts";
+import { reduceCell } from "@iso-engine/asset/pixelCells.ts";
 import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { canvasRatio, DEFINITIONS, definitionOf, isSeen } from "@iso-game/page/definition.ts";
+import { assetSrcPath, reducedSrcPath, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { decodePng } from "@iso-engine/raster/png.ts";
+import { cellsOf, reducedFile, solidMap } from "../reduce.ts";
 
 Deno.test("definition: five modes; on a screen of one px per point only the fine one adds nothing", () => {
   assertEquals(DEFINITIONS.map((d) => [d.id, d.ratio, d.scale, d.palette]), [["mini", 1 / 3, 1 / 6, true], ["extra", 0.5, 0.25, true], ["light", 0.5, 0.5, false], ["middle", 1, 1, false], ["fine", 2, 1, false]]);
@@ -93,6 +96,97 @@ Deno.test("definition: each ground colour stays close to its palette colour", ()
     for (const [r, g, b] of [...tones, ...sides]) {
       const at = paletteIndex(r, g, b) * 4, a = toOklab(r, g, b), p = toOklab(table[at], table[at + 1], table[at + 2]);
       assert(Math.hypot(a[0] - p[0], a[1] - p[1], a[2] - p[2]) < 0.03, `${r} ${g} ${b}`);
+    }
+  }
+});
+
+/** A canvas and a picture decoder that really move px (whole px, no scaling), enough for `SceneSheets`. */
+async function pictured<T>(run: () => Promise<T>): Promise<T> {
+  class Picture {
+    constructor(public width: number, public height: number, public data = new Uint8ClampedArray(width * height * 4)) {}
+    close() {}
+  }
+  class Canvas {
+    private held = new Picture(0, 0);
+    constructor(public width: number, public height: number) {}
+    private now(): Picture {
+      if (this.held.width !== this.width || this.held.height !== this.height) this.held = new Picture(this.width, this.height);
+      return this.held;
+    }
+    getContext = () => ({
+      // drawImage(from, dx, dy) or (from, sx, sy, w, h, dx, dy, w, h)
+      drawImage: (from: Picture | Canvas, ...at: number[]) => {
+        const [sx, sy, w, h, dx, dy] = at.length === 2 ? [0, 0, from.width, from.height, ...at] : at;
+        const src = from instanceof Canvas ? from.now() : from, to = this.now();
+        for (let y = 0; y < Math.min(h, src.height - sy); y++) {
+          const at = ((sy + y) * src.width + sx) * 4;
+          to.data.set(src.data.subarray(at, at + Math.max(0, Math.min(w, src.width - sx)) * 4), ((dy + y) * to.width + dx) * 4);
+        }
+      },
+      // a new canvas, or one just sized, is empty: `copy` sizes its bench before each cell
+      getImageData: () => ({ data: this.now().data }),
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: (p: { data: Uint8ClampedArray }) => this.now().data.set(p.data),
+    });
+    transferToImageBitmap = () => {
+      const made = this.now();
+      this.held = new Picture(0, 0);
+      return made;
+    };
+  }
+  const g = globalThis as unknown as Record<string, unknown>, kept = [g.OffscreenCanvas, g.createImageBitmap];
+  g.OffscreenCanvas = Canvas;
+  g.createImageBitmap = async (file: Blob, how?: { resizeWidth: number }) => {
+    const full = await decodePng(new Uint8Array(await file.arrayBuffer()));
+    // the small copy `solidOf` asks for: the mean alpha of each square, as the reduced sheet was made from
+    if (!how) return new Picture(full.width, full.height, full.data);
+    const { w, alpha } = solidMap(full), tiny = new Picture(w, alpha.length / w);
+    alpha.forEach((a, i) => tiny.data[i * 4 + 3] = a);
+    return tiny;
+  };
+  try {
+    return await run();
+  } finally {
+    [g.OffscreenCanvas, g.createImageBitmap] = kept;
+  }
+}
+
+const ROOT = new URL("../../../", import.meta.url).pathname;
+
+Deno.test("definition: a cell taken from a reduced sheet is the one made from the full sheet; without it, the full one", async () => {
+  // a cell of a quarter, and a tall one standing on its own anchor
+  for (const [name, label] of [["3d-craft1_base", "3d-craft1_base_wall_0_0"], ["Single_immeuble_coin", "bld_immeuble_coin"]]) {
+    const group = JSON.parse(await Deno.readTextFile(`${ROOT}iso-config/asset-manager/${name}.json`)) as TypeAssetGroupConfig;
+    const full = await Deno.readFile(`${ROOT}${assetSrcPath(group.src)}`), cells = cellsOf([group]).get(group.src)!;
+    for (const n of [4, 6]) {
+      const small = await reducedFile(await decodePng(full), cells, n);
+      const cut = async (reduced: number[] | undefined, there: boolean) => {
+        const asked: string[] = [], fetched = globalThis.fetch;
+        globalThis.fetch = (url) => {
+          asked.push(String(url));
+          const file = String(url).includes("asset-reduced") ? (there ? small : null) : full;
+          return Promise.resolve(file ? new Response(file as Uint8Array<ArrayBuffer>) : new Response("", { status: 404 }));
+        };
+        try {
+          return await pictured(async () => {
+            let outline: unknown;
+            const sheets = new SceneSheets("", { loaded: () => {}, missing: () => {}, outline: (_l, _d, o) => outline = o }, 1 / n);
+            sheets.learn([{ ...group, images: group.images.map((i) => ({ ...i, reduced })) }]);
+            sheets.cell(label, "NE");
+            for (let i = 0; i < 500 && !sheets.cell(label, "NE"); i++) await new Promise((r) => setTimeout(r, 10));
+            const { image, sx, sy, box, shape, scale } = sheets.cell(label, "NE")!;
+            const { width, height, data } = image as unknown as ImageData;
+            return { cell: { width, height, data, sx, sy, box, shape, scale, outline }, asked };
+          });
+        } finally {
+          globalThis.fetch = fetched;
+        }
+      };
+      const before = await cut(undefined, false), after = await cut([4, 6], true), lost = await cut([4, 6], false);
+      assert(before.cell.data.some((v) => v), label);
+      assertEquals(after.cell, before.cell);
+      assertEquals(lost.cell, before.cell);
+      assertEquals([before.asked.length, after.asked, lost.asked.length], [1, [`/${reducedSrcPath(group.src, n)}`], 2]);
     }
   }
 });

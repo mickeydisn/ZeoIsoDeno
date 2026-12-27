@@ -1,6 +1,7 @@
 /** The demonstrator as plain files (pages.ts): its requests find their files wherever the site is, and its sheets are there. */
 import { assertEquals } from "@std/assert";
 import { dataFile, sheetsOf, SHIM } from "../pages.ts";
+import { reduceSheets } from "../reduce.ts";
 
 /** What a script of a site at this address really asks for, once the shim has run before it. */
 function askedFrom(site: string, urls: string[]): string[] {
@@ -23,4 +24,19 @@ Deno.test("the sheets kept: those a quarter names, turned or tinted, and the lan
   const group = (src: string, label: string) => ({ group: label, src, images: [{ label }] }) as never;
   const kept = sheetsOf([group("voxel-kit/a.png", "3d-a_wall_0"), group("voxel-kit/b.png", "3d-b_wall_0"), group("life/ground.png", "ground_grass_0"), group("banana3/x.png", "x")], [{ tiles: ["3d-a_wall_0_NE#hue(10)"] }] as never);
   assertEquals(kept.map((g) => g.src), ["voxel-kit/a.png", "life/ground.png"]);
+});
+
+Deno.test("the site says which sheets it made smaller, and holds them", async () => {
+  const out = await Deno.makeTempDir(), root = new URL("../../../", import.meta.url).pathname;
+  const groups = [
+    JSON.parse(await Deno.readTextFile(`${root}iso-config/asset-manager/Single_fusee.json`)),
+    { group: "gone", mgroup: "m", src: "no/such.png", images: [{ label: "gone" }] },
+  ];
+  try {
+    const done = await reduceSheets(root, out, groups);
+    assertEquals([done.count, groups[0].images[0].reduced, groups[1].images[0].reduced], [1, [4, 6], undefined]);
+    for (const n of [4, 6]) await Deno.stat(`${out}/img/asset-reduced/${n}/${groups[0].src}`);
+  } finally {
+    await Deno.remove(out, { recursive: true });
+  }
 });
