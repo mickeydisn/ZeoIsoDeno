@@ -6,7 +6,7 @@ export interface Definition {
   name: string;
   /**
    * Px drawn for one of the page, each way: the game never draws more than 2. In pixel art (`scale` 1/4 and under) it is
-   * that of zoom 1, and it follows the zoom (`followRatio`).
+   * the px of the art for one of the page at zoom 1: the page's canvas keeps the screen's, the worker enlarges.
    */
   ratio: number;
   /** Size the pictures are kept at, part of their sheet's: under 1 they are drawn pixel by pixel. */
@@ -33,20 +33,5 @@ export const drawnRatio = (d: Definition, screen: number): number => Math.min(d.
 /** Would it draw more than a coarser one with the same pictures, on this screen? If not, it is not offered. */
 export const isSeen = (d: Definition, screen: number): boolean => !DEFINITIONS.some((o) => o.scale === d.scale && o.ratio < d.ratio && o.ratio >= (screen || 1));
 
-/** Is it pixel art: one px of a cell for one of the canvas? */
+/** Is it pixel art: drawn small, one px of a cell for one, then enlarged? */
 export const isArt = (d: Definition): boolean => d.scale <= 0.25;
-
-/** Room around a change of step, so it does not go back and forth. */
-const MARGIN = 0.07;
-
-/**
- * The ratio of pixel art at a zoom: `ratio x zoom` stays that of the mode, so one px of a cell is one of the canvas;
- * zoomed out, that product is halved as often as needed for the ratio not to go above one and a half times the mode's.
- * `step`: the number of halvings, given back for the next call.
- */
-export function followRatio(d: Definition, zoom: number, step = 0): { ratio: number; step: number } {
-  const most = d.ratio * 1.5, at = (n: number) => d.ratio / 2 ** n / zoom;
-  while (at(step) > most * (1 + MARGIN)) step++;
-  while (step > 0 && at(step - 1) < most * (1 - MARGIN)) step--;
-  return { ratio: at(step), step };
-}

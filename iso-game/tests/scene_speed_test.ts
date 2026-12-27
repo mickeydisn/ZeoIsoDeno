@@ -1,5 +1,6 @@
 /** What keeps the scene of game-iso2 fast (render/scene): ground pictures repaired and not remade, sheets closed. deno test -A iso-game/tests */
 import { assert, assertEquals, assertStrictEquals } from "@std/assert";
+import { Atlas } from "../render/scene/atlas.ts";
 import { GroundPictures } from "../render/scene/groundPictures.ts";
 import { LAND_SIDE, SceneLand, type LandSquare } from "../render/scene/land.ts";
 import { SceneScreen } from "../render/scene/screen.ts";
@@ -80,6 +81,39 @@ Deno.test("while the zoom changes nothing is made for squares that have a pictur
     assert(ground.holds(0, 0), "the far picture, stretched, holds its plants");
     settle(1.4, pass);
     assertEquals([ground.holds(0, 0), pictures.has("0,0,2")], [false, true]);
+  }));
+
+Deno.test("after a zoom the ground changes scale in one picture, not square by square", () =>
+  pretend((pass) => {
+    const { ground, settle, pictures } = flatGround();
+    settle(0.5, pass);
+    const make = (ground as unknown as { make: (...a: unknown[]) => unknown }).make.bind(ground);
+    // each picture takes more than the budget of a frame
+    Object.assign(ground, { make: (...a: unknown[]) => (pass(20), make(...a)) });
+    const scales = () => {
+      const drawn: unknown[] = [], ctx = new FakeCanvas(1, 1);
+      ctx.ctx.drawImage = (canvas: unknown) => drawn.push(canvas);
+      ground.draw(ctx.ctx as never, new SceneScreen({ x: 0, y: 0, z: 0, zoom: 0.75 }, 1200, 700, 1));
+      pass(200);
+      return new Set(drawn.map((c) => [...pictures].find(([, p]) => p.canvas === c)![0].split(",")[2]));
+    };
+    const seen: string[] = [];
+    for (let i = 0; i < 100 && seen.at(-1) !== "0.75"; i++) {
+      const now = [...scales()];
+      assertEquals(now.length, 1);
+      seen.push(now[0]);
+    }
+    assert(seen.length > 2 && seen[0] === "0.5" && seen.at(-1) === "0.75", `${seen}`);
+  }));
+
+Deno.test("a cell the new size has no room for yet is taken from another one, and asked again", () =>
+  pretend(() => {
+    const atlas = new Atlas(1), cell = () => ({ image: {}, sx: 0, sy: 0, shape: { cw: 64, ch: 64 }, box: { x0: 0, y0: 0, x1: 64, y1: 64 } }) as never;
+    const a = cell(), b = cell();
+    atlas.begin(1, 0), atlas.slot(a);
+    atlas.begin(1, 1), atlas.slot(b);
+    atlas.begin(0.5, 1000);
+    assertEquals([atlas.slot(a)!.level, atlas.slot(b)!.level, atlas.due], [0.5, 1, 0]);
   }));
 
 interface Fake { width: number; height: number; close(): void }

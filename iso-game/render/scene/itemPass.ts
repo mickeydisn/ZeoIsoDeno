@@ -48,7 +48,7 @@ export class ItemPass {
     this.drawn = 0;
     this.moving = this.away = false;
     const { at, labels } = list.items;
-    if (!at.length || screen.zoom < MIN_ZOOM) return;
+    if (!at.length || screen.sight < MIN_ZOOM) return;
     this.make(labels, screen.zoom);
     const t = (now - list.itemsSince) / 1000, { w, h } = screen, { land, smalls, atlas } = this;
     const soft = ctx.imageSmoothingEnabled;

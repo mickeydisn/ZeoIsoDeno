@@ -9,7 +9,7 @@ import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sce
 import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "../land.ts";
 import { darkOf } from "../mood.ts";
-import { SceneScreen } from "../screen.ts";
+import type { SceneScreen } from "../screen.ts";
 import { type Detail, Governor } from "./governor.ts";
 import { type Look, lookAt } from "./look.ts";
 import { EffectsPass, KEEP, type PassInput, THINGS } from "./pass.ts";
@@ -82,7 +82,7 @@ export class SceneEffects {
     if (!this.keeps) return;
     const w = Math.ceil(screen.w / KEEP), h = Math.ceil(screen.h / KEEP), kept = this.kept = sized(this.kept, w, h, true);
     kept.clearRect(0, 0, w, h);
-    draw(kept, new SceneScreen(screen.view, screen.w / KEEP, screen.h / KEEP, ratio / KEEP));
+    draw(kept, screen.smaller(KEEP, ratio));
   }
 
   /** Where to draw what stands on the ground, alone. */

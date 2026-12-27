@@ -127,6 +127,32 @@ export class SceneSheets {
     return this.scale <= 0.25;
   }
 
+  private halves = new WeakMap<Cell, Map<number, Cell>>();
+
+  /** Pixel art seen from far: a kept cell `n` times smaller again, hard edges, its blocks counted from the anchor. */
+  halved(cell: Cell, n: number): Cell {
+    if (n <= 1) return cell;
+    let known = this.halves.get(cell);
+    if (!known) this.halves.set(cell, known = new Map());
+    let small = known.get(n);
+    if (small) return small;
+    const s = cell.scale ?? 1, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
+    const w = Math.round((box.x1 - box.x0) * s), h = Math.round((box.y1 - box.y0) * s);
+    const before = (v: number) => ((-Math.round(v * s) % n) + n) % n, dx = before(ax - box.x0), dy = before(ay - box.y0);
+    const W = Math.ceil((w + dx) / n) * n, H = Math.ceil((h + dy) / n) * n;
+    const from = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true })!;
+    from.drawImage(cell.image, (cell.sx + box.x0) * s, (cell.sy + box.y0) * s, w, h, dx, dy, w, h);
+    const reduced = reduceCell(from.getImageData(0, 0, W, H).data, W, H, n, false);
+    const out = new OffscreenCanvas(reduced.width, reduced.height), ctx = out.getContext("2d")!;
+    const picture = ctx.createImageData(reduced.width, reduced.height);
+    picture.data.set(reduced.data);
+    ctx.putImageData(picture, 0, 0);
+    const x0 = box.x0 - Math.round(dx / s), y0 = box.y0 - Math.round(dy / s);
+    small = { image: out.transferToImageBitmap(), sx: -x0, sy: -y0, shape: cell.shape, box: { x0, y0, x1: x0 + Math.round(W / s), y1: y0 + Math.round(H / s) }, scale: s / n };
+    known.set(n, small);
+    return small;
+  }
+
   /** Learns the labels of these groups; loads nothing. */
   learn(groups: GroupConfig[]): void {
     for (const g of groups) {

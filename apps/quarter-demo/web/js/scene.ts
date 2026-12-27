@@ -19,7 +19,7 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { type Definition, drawnRatio, followRatio, isArt } from "./definition.ts";
+import { type Definition, drawnRatio, isArt } from "./definition.ts";
 import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
@@ -59,9 +59,6 @@ export class DemoScene {
   private yards = new Set<string>();
   private coat: [number, number, number][] = [];
   private was = 0;
-  /** Pixel art: the ratio given to the drawing, and how many times it was halved (see followRatio). */
-  private ratio = 0;
-  private halved = 0;
   private movedAt = 0;
   private lastView: unknown = null;
   /** The view goes softly from one place to another; ms since it left. */
@@ -79,12 +76,11 @@ export class DemoScene {
       on: { landed: on.landed, sheets: (m) => on.sheets(m.left), failed: (m) => on.failed(m.message), stats: on.stats },
     });
     this.client.camera.zoomMin = FAR;
-    // the canvas is stretched to the window: its pixels stay square
-    if (definition.scale < 1) canvas.style.imageRendering = "pixelated";
+    // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
+    if (definition.scale < 1 && !isArt(definition)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isArt(definition)) this.client.beforeView = (view) => this.followZoom(view.zoom);
     this.size();
     addEventListener("resize", () => this.size());
   }
@@ -92,16 +88,9 @@ export class DemoScene {
   private makeLand = (conf: MapConf) => new GameLand(conf, this.files, { mountains: 5, earthworks: true });
   private levelAt = (x: number, y: number): number => terrace(this.levels.get(tileKey(x, y)) ?? this.land.lvlAt(x, y));
   private size(): void {
-    if (isArt(this.definition)) this.followZoom(this.client.camera.view.zoom, true);
-    else this.client.resize(innerWidth, innerHeight, drawnRatio(this.definition, devicePixelRatio));
+    // pixel art: the canvas keeps the screen's px whatever the zoom
+    this.client.resize(innerWidth, innerHeight, isArt(this.definition) ? devicePixelRatio || 1 : drawnRatio(this.definition, devicePixelRatio));
     this.touched();
-  }
-  private followZoom(zoom: number, always = false): void {
-    const { ratio, step } = followRatio(this.definition, zoom, this.halved);
-    this.halved = step;
-    if (!always && Math.abs(ratio - this.ratio) < 1e-9) return;
-    this.ratio = ratio;
-    this.client.resize(innerWidth, innerHeight, ratio);
   }
 
   /** Another ground, before its game is read. */

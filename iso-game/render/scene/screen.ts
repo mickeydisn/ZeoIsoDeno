@@ -1,24 +1,40 @@
 /** The window of one picture, in device px: from the land to the canvas, and what is on the screen. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
-import { type IsoView, LEVEL_PX, toLand, toScreen } from "@iso-engine/iso/view.ts";
+import { type IsoView, LEVEL_PX, toScreen } from "@iso-engine/iso/view.ts";
 
 /** Levels above and below the view's where the land is still looked for. */
 const LEVELS = 25;
 
 export class SceneScreen {
-  /** Device px per px at zoom 1. */
+  /** Canvas px per px at zoom 1. */
   readonly zoom: number;
-  private ox: number;
-  private oy: number;
+  /** The land's origin (0, 0, level 0), whole canvas px. */
+  readonly ox: number;
+  readonly oy: number;
+  private placed: boolean;
 
-  /** `snap`: a zoom a hair off a 24th is that 24th (the steps of pixel art: 1/2, 1/3, 1/4, 1/6...). */
-  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number, snap = false) {
-    const zoom = view.zoom * ratio, even = Math.round(zoom * 24) / 24;
-    this.zoom = snap && Math.abs(zoom - even) < 1e-6 ? even : zoom;
+  /** `at`: pixel art, the scale and the origin are given: they do not follow the zoom of the view (`artWindow`). */
+  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number, at?: { zoom: number; ox: number; oy: number }) {
+    this.placed = !!at;
+    if (at) {
+      this.zoom = at.zoom, this.ox = at.ox, this.oy = at.oy;
+      return;
+    }
+    this.zoom = view.zoom * ratio;
     // the land's origin falls on a whole px: nothing trembles while the camera slides
     const o = toScreen({ ...view, zoom: this.zoom }, { w, h }, 0, 0, 0);
     this.ox = Math.round(o.sx);
     this.oy = Math.round(o.sy);
+  }
+
+  /** The zoom as the eye sees it, for what is left out when small: in pixel art, the view's. */
+  get sight(): number {
+    return this.placed ? this.view.zoom : this.zoom;
+  }
+
+  /** The same picture `n` times smaller. */
+  smaller(n: number, ratio: number): SceneScreen {
+    return new SceneScreen(this.view, this.w / n, this.h / n, ratio / n, this.placed ? { zoom: this.zoom / n, ox: this.ox / n, oy: this.oy / n } : undefined);
   }
 
   /** Canvas px of a point of the land. */
@@ -42,12 +58,12 @@ export class SceneScreen {
 
   /** The squares of `side` tiles that may be on the screen. */
   squares(side: number): { from: { cx: number; cy: number; sum: number }; to: { cx: number; cy: number; sum: number } } {
-    const v = { ...this.view, zoom: this.zoom }, win = { w: this.w, h: this.h };
     const xs: number[] = [], ys: number[] = [], sums: number[] = [];
     for (const sx of [0, this.w]) {
-      for (const [sy, z] of [[0, v.z - LEVELS], [this.h, v.z + LEVELS]]) {
-        const p = toLand(v, win, sx, sy, z);
-        xs.push(p.x), ys.push(p.y), sums.push(p.x + p.y);
+      for (const [sy, z] of [[0, this.view.z - LEVELS], [this.h, this.view.z + LEVELS]]) {
+        const across = (sx - this.ox) / (SX * this.zoom), up = ((this.oy - sy) / this.zoom - z * LEVEL_PX) / SY;
+        const x = (up + across) / 2, y = (up - across) / 2;
+        xs.push(x), ys.push(y), sums.push(x + y);
       }
     }
     const f = (n: number) => Math.floor(n / side);
@@ -56,4 +72,26 @@ export class SceneScreen {
       to: { cx: f(Math.max(...xs)), cy: f(Math.max(...ys)), sum: f(Math.max(...sums)) + 1 },
     };
   }
+}
+
+/** Px of the buffer are given by tens of these, so it is not made again at each step of a zoom. */
+const ROUND = 32;
+
+/** Where the window lies in the buffer of pixel art. */
+export interface ArtWindow {
+  screen: SceneScreen;
+  /** Its top left corner and its size, px of the buffer, not whole. */
+  from: [number, number];
+  span: [number, number];
+}
+
+/**
+ * The buffer of pixel art, `zoom` px for one at zoom 1 whatever the zoom of the view: the land's origin is at a whole px
+ * of it, so all pieces stand at the same places from one another; what is left of a px is given to the enlargement to
+ * the window of `w` x `h` px of the page.
+ */
+export function artWindow(view: IsoView, w: number, h: number, zoom: number): ArtWindow {
+  const per = zoom / view.zoom, o = toScreen(view, { w, h }, 0, 0, 0), x = o.sx * per, y = o.sy * per, ox = Math.ceil(x) + 1, oy = Math.ceil(y) + 1;
+  const span: [number, number] = [w * per, h * per], size = (v: number) => Math.ceil((v + 3) / ROUND) * ROUND;
+  return { screen: new SceneScreen(view, size(span[0]), size(span[1]), 1, { zoom, ox, oy }), from: [ox - x, oy - y], span };
 }

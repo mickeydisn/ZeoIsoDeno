@@ -12,18 +12,22 @@ const PAGES = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 4 : 8;
 /** A free px around each cell: smoothing reads the neighbour. */
 const GAP = 1;
 /** The sizes kept, part of the sheet's. */
-const LEVELS = [0.25, 0.5, 1];
+const LEVELS = [0.125, 0.25, 0.5, 1];
 /** Seconds after which the canvas of a size no longer used is let go. */
 const IDLE = 15;
 /** Milliseconds before a full set may be made again. */
 const RENEW = 4000;
 /** New cells per picture: the others are drawn from their sheet meanwhile, or a change of zoom would stop the game. */
 const NEW = 40;
+/** Milliseconds without a change of zoom before the cells are taken at the new size. */
+const SETTLE = 120;
 
 export interface Slot {
   canvas: OffscreenCanvas;
   x: number;
   y: number;
+  /** Size of the copy, part of the sheet's. */
+  level: number;
 }
 
 class Page {
@@ -43,7 +47,7 @@ class Page {
     const { x0, y0, x1, y1 } = cell.box, w = Math.ceil((x1 - x0) * this.level) + 2 * GAP, h = Math.ceil((y1 - y0) * this.level) + 2 * GAP;
     if (this.x + w > SIDE) this.x = 0, this.y += this.row, this.row = 0;
     if (w > SIDE || this.y + h > SIDE) return null;
-    const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP };
+    const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP, level: this.level };
     const s = cell.scale ?? 1;
     this.ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, (x1 - x0) * s, (y1 - y0) * s, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
     this.x += w;
@@ -78,9 +82,13 @@ export class Atlas {
   private shelves = new Map<number, Shelf>();
   private shelf = new Shelf(1);
   private added = 0;
+  private q = 0;
+  private zoomedAt = -Infinity;
+  /** When the picture should be drawn again for its cells: 0 at once, Infinity: they are all as they should be. */
+  due = Infinity;
 
-  /** `most`: new cells per picture. */
-  constructor(private most = NEW) {}
+  /** `most`: new cells per picture. `holds`: the size is kept while the zoom moves. */
+  constructor(private most = NEW, public holds = false) {}
 
   /** Size the cells are kept at (`SceneSheets.scale`): a larger copy would show nothing more. */
   scale = 1;
@@ -89,7 +97,15 @@ export class Atlas {
   begin(q: number, now: number): void {
     // with cells kept smaller: their own size (copied 1:1) and its halves
     const s = this.scale, levels = s < 1 ? [s / 4, s / 2, s, ...LEVELS.filter((l) => l > s)] : LEVELS;
-    const level = Math.min(levels.find((l) => l >= q * 0.95) ?? 1, s);
+    let level = Math.min(levels.find((l) => l >= q * 0.95) ?? 1, s);
+    if (this.q && q !== this.q) this.zoomedAt = now;
+    this.q = q;
+    this.due = Infinity;
+    // while the zoom moves, the size of before stays, unless it gets more than twice too small
+    if (this.holds && now - this.zoomedAt < SETTLE && level !== this.shelf.level && this.shelves.get(this.shelf.level) === this.shelf && this.shelf.level * 2 >= q) {
+      level = this.shelf.level;
+      this.due = this.zoomedAt + SETTLE;
+    }
     let shelf = this.shelves.get(level);
     // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
     if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale));
@@ -106,8 +122,27 @@ export class Atlas {
     return [...this.shelves.values()].reduce((sum, s) => sum + s.pages.length * SIDE * SIDE * 4, 0);
   }
 
-  /** Where the box of the cell is; null: no room, draw it from its sheet. */
+  /** Where the box of the cell is, at this size or another; null: nowhere, draw it from its sheet. */
   slot(cell: Cell): Slot | null {
-    return this.shelf.slots.get(cell) ?? (this.shelf.full || ++this.added > this.most ? null : this.shelf.add(cell));
+    const here = this.shelf.slots.get(cell);
+    if (here) return here;
+    if (!this.shelf.full) {
+      if (++this.added <= this.most) {
+        const slot = this.shelf.add(cell);
+        if (slot) return slot;
+      } else this.due = 0;
+    }
+    return this.elsewhere(cell);
+  }
+
+  /** The copy of the nearest size that has it, the finer ones first. */
+  private elsewhere(cell: Cell): Slot | null {
+    const own = this.shelf.level, far = (l: number) => l > own ? l - own : 1 + own - l;
+    let found: Slot | null = null;
+    for (const shelf of this.shelves.values()) {
+      const slot = shelf.slots.get(cell);
+      if (slot && (!found || far(slot.level) < far(found.level))) found = slot, shelf.used = Math.max(shelf.used, this.shelf.used);
+    }
+    return found;
   }
 }

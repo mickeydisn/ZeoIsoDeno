@@ -27,7 +27,7 @@ export function seenThrough(rgba: Uint8Array | Uint8ClampedArray): boolean {
 }
 
 /** `width` and `height` are whole numbers of blocks. */
-export function reduceCell(rgba: Uint8Array | Uint8ClampedArray, width: number, height: number, n: number): { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number } {
+export function reduceCell(rgba: Uint8Array | Uint8ClampedArray, width: number, height: number, n: number, toned = true): { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number } {
   const w = width / n, h = height / n, data = new Uint8ClampedArray(w * h * 4), soft = seenThrough(rgba), least = cover(n);
   const at: number[] = [], lumas: number[] = [];
   for (let y = 0; y < h; y++) {
@@ -61,7 +61,8 @@ export function reduceCell(rgba: Uint8Array | Uint8ClampedArray, width: number, 
       }
       r /= sum, g /= sum, b /= sum;
       const grey = luma(r, g, b), o = (y * w + x) * 4;
-      const tone = (v: number) => (grey + (v - grey) * SATURATION - 128) * CONTRAST + 128;
+      // a cell made smaller a second time has its tones already
+      const tone = (v: number) => toned ? (grey + (v - grey) * SATURATION - 128) * CONTRAST + 128 : v;
       data[o] = tone(r), data[o + 1] = tone(g), data[o + 2] = tone(b);
       data[o + 3] = soft ? part * 255 : 255;
     }

@@ -1,10 +1,12 @@
 /** The display modes of the demonstrator: what each offers, the lighter cells, the pixel-art colours. */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
 import { PALETTE, paletteIndex, paletteTable, toOklab } from "@iso-game/render/scene/effects/palette.ts";
 import { reduceCell } from "@iso-game/render/scene/pixelCells.ts";
+import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
+import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
-import { DEFINITIONS, definitionOf, followRatio, isSeen } from "../web/js/definition.ts";
+import { DEFINITIONS, definitionOf, isSeen } from "../web/js/definition.ts";
 
 Deno.test("definition: five modes; on a screen of one px per point only the fine one adds nothing", () => {
   assertEquals(DEFINITIONS.map((d) => [d.id, d.ratio, d.scale, d.palette]), [["mini", 1 / 3, 1 / 6, true], ["extra", 0.5, 0.25, true], ["light", 0.5, 0.5, false], ["middle", 1, 1, false], ["fine", 2, 1, false]]);
@@ -61,13 +63,23 @@ Deno.test("definition: pixel art has hard edges, a glow stays seen through", () 
   assertEquals(alphaOf([80, 80, 80, 80]), 80);
 });
 
-Deno.test("definition: the ratio of pixel art follows the zoom, without going back and forth", () => {
-  const extra = definitionOf("extra"), mini = definitionOf("mini");
-  for (const [d, zoom] of [[extra, 1], [extra, 2.5], [mini, 1]] as const) assertEquals(followRatio(d, zoom).ratio * zoom, d.ratio);
-  const far = followRatio(extra, 0.3);
-  assertEquals([far.step, far.ratio <= 0.8], [2, true]);
-  // about the limit of a step, the step it was on is kept
-  assertEquals([followRatio(extra, 0.65, 0).step, followRatio(extra, 0.65, 1).step], [0, 1]);
+Deno.test("definition: pixel art keeps its pieces at the same px from one another at every zoom and camera place", () => {
+  const seen = new Set<string>(), at = (s: SceneScreen) => {
+    const [a, b] = [s.at(3, 7, 1), s.at(-11, 2, 0)];
+    return `${Math.round(a[0]) - Math.round(b[0])} ${Math.round(a[1]) - Math.round(b[1])}`;
+  };
+  for (let i = 0; i < 200; i++) seen.add(at(artWindow({ x: i * 0.137, y: -i * 0.071, z: i % 7 / 3, zoom: 0.4 + i * 0.013 }, 390, 844, 1 / 3).screen));
+  assertEquals(seen.size, 1);
+});
+
+Deno.test("definition: the point under a finger is the one drawn there, in px of the page", () => {
+  for (const zoom of [0.3, 0.77, 1, 2.3]) {
+    const view = { x: 4.3, y: -1.7, z: 0.5, zoom }, win = { w: 390, h: 844 }, { screen, from, span } = artWindow(view, win.w, win.h, 0.5);
+    const [x, y] = screen.at(6.5, 0.5, 0), page = [(x - from[0]) * win.w / span[0], (y - from[1]) * win.h / span[1]], wanted = toScreen(view, win, 6.5, 0.5, 0);
+    assertAlmostEquals(page[0], wanted.sx, 1e-6), assertAlmostEquals(page[1], wanted.sy, 1e-6);
+    // the window is inside the buffer
+    assert(from[0] >= 0 && from[1] >= 0 && from[0] + span[0] < screen.w && from[1] + span[1] < screen.h);
+  }
 });
 
 Deno.test("definition: each ground colour stays close to its palette colour", () => {

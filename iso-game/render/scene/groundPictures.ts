@@ -70,6 +70,8 @@ export class GroundPictures {
   private art = false;
   private zoom = 0;
   private zoomedAt = 0;
+  /** The scale on the screen: after a zoom it stays until all squares seen have their picture at the new one. */
+  private scale = 0;
   /** The next frame paints all it lacks, however long it takes. */
   rush = false;
   /** Pictures made or repaired since the last look (stats). */
@@ -92,6 +94,7 @@ export class GroundPictures {
   reset(): void {
     for (const p of this.pictures.values()) this.free(p);
     this.pictures.clear();
+    this.scale = 0;
     this.version++;
   }
 
@@ -135,27 +138,76 @@ export class GroundPictures {
 
   // ---------- the frame ----------
 
-  /** Draws the squares on the screen. True when some pictures are still to be made. */
-  draw(ctx: Ctx, screen: SceneScreen): boolean {
-    this.frame++;
-    const start = performance.now(), q = screen.zoom, scale = this.scales.find((s) => s >= q * 0.9) ?? this.scales[this.scales.length - 1];
-    if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
-    const zooming = !this.rush && start - this.zoomedAt < SETTLE;
-    const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
-    this.held.clear();
-    this.highest = 0;
-    let more = false;
+  private scaleFor(q: number): number {
+    return this.scales.find((s) => s >= q * 0.9) ?? this.scales[this.scales.length - 1];
+  }
+
+  /** The squares seen on this screen, the far ones first. */
+  private *seen(screen: SceneScreen): Generator<LandSquare> {
     const { from, to } = screen.squares(LAND_SIDE);
-    // the far squares first
     for (let sum = to.sum; sum >= from.sum; sum--) {
       for (let cx = Math.max(from.cx, sum - to.cy); cx <= Math.min(to.cx, sum - from.cy); cx++) {
         const cy = sum - cx;
         if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
         const square = this.land.square(cx, cy);
-        if (!square || !this.onScreen(screen, square)) continue; // being made: seen in a moment
-        let p = this.pictures.get(`${cx},${cy},${scale}`);
-        // a tower rose over its picture
-        if (p?.up && p.stale?.size && roomOf(square) > p.up) p.stale = null;
+        if (square && this.onScreen(screen, square)) yield square; // else being made: seen in a moment
+      }
+    }
+  }
+
+  private picture(cx: number, cy: number, scale: number, square: LandSquare): Picture | undefined {
+    const p = this.pictures.get(`${cx},${cy},${scale}`);
+    // a tower rose over its picture
+    if (p?.up && p.stale?.size && roomOf(square) > p.up) p.stale = null;
+    return p;
+  }
+
+  /** Makes the pictures the squares seen lack at this scale, while `may` says so. True when they are all there. */
+  private ready(screen: SceneScreen, scale: number, may: () => boolean): boolean {
+    let all = true;
+    for (const square of this.seen(screen)) {
+      const { cx, cy } = square;
+      let p = this.picture(cx, cy, scale, square);
+      if (!p || !p.stale || p.stale.size) {
+        if (!may()) {
+          all = false;
+          continue;
+        }
+        p = this.make(cx, cy, scale, p);
+      }
+      p.used = this.frame;
+    }
+    return all;
+  }
+
+  /** Paints ahead what a screen of another scale will show (pixel art about to halve). True when it is all there. */
+  prepare(screen: SceneScreen): boolean {
+    const start = performance.now();
+    return this.ready(screen, this.scaleFor(screen.zoom), () => performance.now() - start < BUDGET);
+  }
+
+  /** Draws the squares on the screen. True when some pictures are still to be made. */
+  draw(ctx: Ctx, screen: SceneScreen): boolean {
+    this.frame++;
+    const start = performance.now(), q = screen.zoom, scale = this.scaleFor(q);
+    if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
+    const zooming = !this.rush && start - this.zoomedAt < SETTLE;
+    const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
+    // another scale comes all at once; too much memory to hold both: square by square
+    if (!this.scale || rush || this.bytes > MAX_MB * 1e6 || (this.scale !== scale && this.ready(screen, scale, () => !zooming && inTime()))) this.scale = scale;
+    const held = this.scale;
+    this.held.clear();
+    this.highest = 0;
+    let more = held !== scale;
+    const { from, to } = screen.squares(LAND_SIDE);
+    for (const square of this.seen(screen)) {
+      const { cx, cy } = square;
+      let p = held !== scale ? this.picture(cx, cy, held, square) : undefined;
+      if (p?.stale) {
+        // the picture of before, its changed tiles repaired
+        if (p.stale.size && inTime()) p = this.make(cx, cy, held, p);
+      } else {
+        p = this.picture(cx, cy, scale, square);
         if (!p || !p.stale || p.stale.size) {
           const shown = p ?? this.other(cx, cy, scale);
           // while the zoom changes, what is there is stretched: the pictures made on the way would never be seen
@@ -167,13 +219,13 @@ export class GroundPictures {
             continue;
           }
         }
-        p.used = this.frame;
-        if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy)), this.highest = Math.max(this.highest, p.up - PLANT_UP);
-        const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
-        let dx = px - p.ox * q, dy = py - p.oy * q, dw = p.canvas.width * q / p.scale, dh = p.canvas.height * q / p.scale;
-        if (this.art) dx = Math.round(dx), dy = Math.round(dy), dw = Math.round(dw), dh = Math.round(dh);
-        ctx.drawImage(p.canvas, dx, dy, dw, dh);
       }
+      p.used = this.frame;
+      if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy)), this.highest = Math.max(this.highest, p.up - PLANT_UP);
+      const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
+      let dx = px - p.ox * q, dy = py - p.oy * q, dw = p.canvas.width * q / p.scale, dh = p.canvas.height * q / p.scale;
+      if (this.art) dx = Math.round(dx), dy = Math.round(dy), dw = Math.round(dw), dh = Math.round(dh);
+      ctx.drawImage(p.canvas, dx, dy, dw, dh);
     }
     // the land around, asked and painted before it comes on the screen
     for (let cx = from.cx - 1; cx <= to.cx + 1; cx++) {

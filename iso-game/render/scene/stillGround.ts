@@ -20,7 +20,7 @@ export class StillGround {
 
   /** Draws the ground over the whole canvas. True when some pictures are still to be made. */
   draw(to: Ctx, screen: SceneScreen): boolean {
-    const { x, y, z } = screen.view, { w, h } = screen, key = () => `${x} ${y} ${z} ${screen.zoom} ${w} ${h} ${this.ground.version}`;
+    const { w, h } = screen, key = () => `${screen.ox} ${screen.oy} ${screen.zoom} ${w} ${h} ${this.ground.version}`;
     if (this.ctx && this.of === key()) {
       to.drawImage(this.ctx.canvas, 0, 0);
       return false;

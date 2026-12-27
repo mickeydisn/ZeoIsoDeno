@@ -107,7 +107,9 @@ export class SpritePass {
   private tints = new Tints();
   private veil = new Veil();
   private growths = new Growths();
-  readonly atlas = new Atlas();
+  readonly atlas = new Atlas(undefined, true);
+  /** Pixel art seen from far: the kept cells are made this many times smaller again. */
+  private half = 1;
   /** Far away: the tiles whose plants and walls are drawn again, being in front of a sprite, and in which patches. */
   private before = new Map<number, Set<number>>();
   /** Far away: the rectangle of each sprite drawn. */
@@ -136,7 +138,8 @@ export class SpritePass {
     this.before.clear();
     this.patches.length = 0;
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
-    const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * screen.zoom) * 4) / 4);
+    this.half = this.art ? Math.max(1, Math.round(this.sheets.scale * SHEET_SCALE / screen.zoom)) : 1;
+    const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * this.sight(screen)) * 4) / 4);
     if (rise !== this.rise) this.rise = rise, this.hills.clear();
     const who = player ? list.sprites.get(player) : undefined;
     const spot = who && { ...placeAt(who, now) };
@@ -246,7 +249,7 @@ export class SpritePass {
       return;
     }
     // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole
-    const behind = q >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
+    const behind = this.sight(screen) >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
     this.picture(screen, cell, x, y, 1, 1, t.x + t.y, Math.min(behind, this.veil.alpha(tx, ty)), false);
   }
 
@@ -255,6 +258,7 @@ export class SpritePass {
    * of depth more); what stands on it (a tree, crates) stays at its place.
    */
   private floor(screen: SceneScreen, cell: Cell, x: number, y: number, depth: number, alpha: number, again: boolean): void {
+    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
     const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
     const left = x + (box.x0 - ax) * q, right = x + (box.x1 - ax) * q, top = y + (box.y0 - ay) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return;
@@ -378,7 +382,7 @@ export class SpritePass {
         continue;
       }
       // too small to be seen
-      if (p.look === "chip" && screen.zoom < 0.4) continue;
+      if (p.look === "chip" && this.sight(screen) < 0.4) continue;
       const j = this.next(depthOf(p), 1);
       j.shape = p, j.dx = x, j.dy = y;
     }
@@ -386,6 +390,7 @@ export class SpritePass {
 
   /** A picture of a growth: a slice of it, squashed about the middle of its foot (as `drawFrame` of the effect). */
   private part(screen: SceneScreen, cell: Cell, x: number, y: number, p: GrowPicture): void {
+    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
     const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
     const tall = p.tall ?? 1, wide = tall === 1 ? 1 : 1 / Math.sqrt(Math.max(0.55, tall)), foot = y - SY * screen.zoom, high = box.y1 - box.y0;
     const a = box.y1 - high * (p.to ?? 1), b = box.y1 - high * (p.from ?? 0), row = (r: number) => foot + (y + (r - ay) * q - foot) * tall;
@@ -427,8 +432,14 @@ export class SpritePass {
   /** Pixel art: every picture on whole px. */
   art = false;
 
+  /** The zoom as the eye sees it, for what is left out when small: in pixel art the buffer's does not tell. */
+  private sight(screen: SceneScreen): number {
+    return this.art ? screen.view.zoom : screen.zoom;
+  }
+
   /** Queues a picture, in strips when `cut` and its footprint is larger than a tile. False when off the screen. */
   private picture(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, depth: number, alpha: number, cut: boolean): boolean {
+    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
     const [ax, ay] = cellAnchor(cell.shape, w, h);
     if (this.art) {
@@ -456,7 +467,7 @@ export class SpritePass {
   }
 
   private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number, rank = 1): void {
-    const j = this.next(depth, rank), slot = this.atlas.slot(cell), s = cell.scale ?? 1, k = slot ? this.atlas.level : s;
+    const j = this.next(depth, rank), slot = this.atlas.slot(cell), s = cell.scale ?? 1, k = slot ? slot.level : s;
     j.image = slot ? slot.canvas : cell.image;
     j.sx = slot ? slot.x + (a - cell.box.x0) * k : (cell.sx + a) * s;
     j.sy = slot ? slot.y : (cell.sy + cell.box.y0) * s;
@@ -475,8 +486,7 @@ export class SpritePass {
 
   /** The hills in front of a thing standing on tile (x, y) at level z. */
   private hillsBefore(screen: SceneScreen, x: number, y: number, z: number, patch: number): void {
-    // pixel art draws few px at any zoom: what counts is the zoom of the view
-    if ((this.art ? screen.view.zoom : screen.zoom) < HILL_ZOOM) return;
+    if (this.sight(screen) < HILL_ZOOM) return;
     for (const key of this.hillsOf(x, y, z) ?? []) {
       // what stands on it is in the picture of the land: it comes back over it
       if (this.ground.far) mark(this.before, key, patch);

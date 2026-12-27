@@ -3,7 +3,7 @@
  * sheets and the ground of the game by apps/quarter-demo/palette.ts. The nearest colour of each of 64 x 64 x 64 colours is
  * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
  */
-import { Program, texture } from "./glKit.ts";
+import { Program, texture, type Uniform } from "./glKit.ts";
 import { isSoftware } from "./pass.ts";
 
 // palette: written by apps/quarter-demo/palette.ts
@@ -90,10 +90,30 @@ void main() {
   color = texelFetch(table, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0);
 }`;
 
+/**
+ * Pixel art enlarged: each art px takes its palette colour, flat; only the device px lying across two of them mixes them.
+ * `corner`, `span`: the window in the picture, art px; `grow`: device px per art px.
+ */
+const ENLARGE = `
+uniform sampler2D scene, table;
+uniform vec2 corner, span, grow;
+in vec2 uv;
+out vec4 color;
+vec3 art(ivec2 p) {
+  ivec3 c = ivec3(texelFetch(scene, clamp(p, ivec2(0), textureSize(scene, 0) - 1), 0).rgb * ${N - 1}. + .5);
+  return texelFetch(table, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).rgb;
+}
+void main() {
+  vec2 p = corner + uv * span - .5, base = floor(p), w = clamp((p - base - .5) * grow + .5, 0., 1.);
+  ivec2 i = ivec2(base);
+  color = vec4(mix(mix(art(i), art(i + ivec2(1, 0)), w.x), mix(art(i + ivec2(0, 1)), art(i + 1), w.x), w.y), 1.);
+}`;
+
 interface Card {
   canvas: OffscreenCanvas;
   gl: WebGL2RenderingContext;
   program: Program;
+  enlarge: Program;
   scene: WebGLTexture;
   table: WebGLTexture;
 }
@@ -114,13 +134,29 @@ export class PalettePass {
   apply(ctx: OffscreenCanvasRenderingContext2D): void {
     const { width: w, height: h } = ctx.canvas, card = this.card;
     if (!card || card.gl.isContextLost()) return this.byHand(ctx, w, h);
-    const { canvas, gl, program, scene, table } = card;
+    this.run(card, card.program, ctx.canvas, w, h, {});
+    ctx.drawImage(card.canvas, 0, 0);
+  }
+
+  /** Puts the window of the pixel art of `from` (`corner`, `span`, its px) over the whole of `to`, in these colours. */
+  enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, corner: [number, number], span: [number, number]): void {
+    const { width: w, height: h } = to.canvas, card = this.card;
+    if (!card || card.gl.isContextLost()) {
+      this.byHand(from, from.canvas.width, from.canvas.height);
+      to.imageSmoothingEnabled = false;
+      to.drawImage(from.canvas, corner[0], corner[1], span[0], span[1], 0, 0, w, h);
+      return;
+    }
+    this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])] });
+    to.drawImage(card.canvas, 0, 0);
+  }
+
+  private run({ canvas, gl, scene, table }: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>): void {
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, scene);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
-    program.draw(null, { w, h }, { scene, table }, {});
-    ctx.drawImage(canvas, 0, 0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+    program.draw(null, { w, h }, { scene, table }, values);
   }
 
   private onCard(): Card {
@@ -130,7 +166,9 @@ export class PalettePass {
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     if (info && isSoftware(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error("drawn without a card");
     const program = new Program(gl, FRAGMENT);
+    const enlarge = new Program(gl, ENLARGE);
     program.check();
+    enlarge.check();
     const scene = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), table = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
     // the table as read: 8 tiles of blue across
     const laid = new Uint8Array(this.table.length);
@@ -139,7 +177,7 @@ export class PalettePass {
       laid.set(this.table.subarray(i * 4, i * 4 + 4), ((g + (b >> 3) * N) * SIDE + r + (b & 7) * N) * 4);
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SIDE, SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, laid);
-    return { canvas, gl, program, scene, table };
+    return { canvas, gl, program, enlarge, scene, table };
   }
 
   private byHand(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number): void {
