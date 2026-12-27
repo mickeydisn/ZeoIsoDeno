@@ -1,16 +1,17 @@
 /// <reference lib="dom" />
-/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (a drawer of its pieces, the title, the full screen and the way back) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
+/** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (a drawer of its pieces with the way back to the menu, the title, the full screen) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { kindPicture } from "../../../../libs/web/gameUi/growPictures.ts";
 import { iconUrl } from "../../../../libs/web/itemIcons.ts";
-import { AGES, type CutPlan, type Demo, FAMILIES, type Family, type Removal, type Say } from "./demo.ts";
+import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "./definition.ts";
+import { type Addition, AGES, type CutPlan, type Demo, FAMILIES, type Family, type Removal, type Say } from "./demo.ts";
 import { type Ground, GROUNDS } from "./ground.ts";
 import { givesOf } from "./gives.ts";
 import type { DemoScene, Free } from "./scene.ts";
-import { sheetOf } from "./sheet.ts";
+import { type SheetIcon, sheetOf, type SheetPart, type SheetRow } from "./sheet.ts";
 
 /** What the home panel chose. */
 export interface Choice {
@@ -22,7 +23,9 @@ export interface Choice {
 export interface UiActions {
   /** A new quarter replaces the one open. */
   create(pick: Choice): void;
-  /** The drawer or the full screen changed, or the home panel: the map is framed again. */
+  /** The map is drawn as fine as this from now on, and it is kept. */
+  define(definition: Definition): void;
+  /** The full screen, the sheet or the home panel changed: the map is framed again. */
   reframe(): void;
 }
 
@@ -34,8 +37,8 @@ interface Cut {
   plan: CutPlan | null;
 }
 type Press = (e: Event) => void;
-type Glyph = "close" | "dice" | "bin" | "back" | "full" | "less" | "chevron" | "lock";
-/** The cards of the list in demolition mode, by what they show. */
+type Glyph = "close" | "dice" | "bin" | "back" | "full" | "less" | "lock" | "help" | "gear" | "hammer" | SheetIcon;
+/** What a card of the list shows besides its piece: free to go (red), locked, asking, not built. */
 const WRECK = ["red", "held", "asking", "off"] as const;
 
 /** Ms a message stays; ms after a finger leaves, for its click to come. */
@@ -56,13 +59,17 @@ export class Ui {
   private pillName = h("span", { class: "name" });
   private pillSub = h("span", { class: "sub" });
   private pillCount = h("b", {});
+  /** The same sheet, from the full screen. */
+  private helpBtn = square("help", "Ce que donne le quartier", () => this.showSheet(!!this.sheet.hidden), "help", "sq big help");
   private side = h("aside", { class: "side" });
   private head = h("div", { class: "head" });
-  /** The switch of the demolition mode, and its hint. */
-  private wreckBtn = button("wreck", "wreck", () => this.toggleWreck(), "Démolition");
+  private homeBtn = button("home", "plain", () => this.home(true), "Menu", "back");
+  /** The switch between building and demolition, named after the mode it is in, and its hint. */
+  private wreckName = h("span", {});
+  private wreckIcon = h("i", {});
+  private wreckBtn = h("button", { type: "button", class: "wreck", dataset: { act: "wreck" }, onclick: () => this.toggleWreck() }, this.wreckIcon, this.wreckName, h("i", { class: "switch" }));
   private hint = h("p", { class: "hint" }, "Touche un bâtiment rouge pour en démolir un.");
   private list = h("div", { class: "list" });
-  private tab = button("drawer", "tab", () => this.toggleDrawer(), "Bâtir", "chevron");
   private dock = h("div", { class: "dock" });
   /** The titles of the two parts of the list. */
   private titles = { building: h("h3", {}, "Bâtiments"), decor: h("h3", {}, "Déco") };
@@ -71,7 +78,6 @@ export class Ui {
   /** Under the title, centred: « Compléter » and its « Stop ». */
   private under = h("div", { class: "under" }, this.fill, this.stopBtn);
   private fullBtn = square("hide", "Plein écran", () => this.setQuiet(true), "full", "sq big");
-  private homeBtn = button("home", "plain", () => this.home(true), "Retour", "back");
   private mini = h("div", { class: "mini" });
   private showBtn = button("show", "plain", () => this.setQuiet(false), "Menus", "less");
   private againBtn = button("again", "plain again", () => this.again(), "Refaire autrement", "dice");
@@ -82,8 +88,8 @@ export class Ui {
   demo: Demo | null = null;
   pick: Choice;
   private homeOn = true;
-  /** The drawer is out (true) or shut (false). */
-  private open = true;
+  /** The home panel shows its configuration. */
+  private configuring = false;
   /** Demolition mode: the cards of the built pieces take one down. */
   private wrecking = false;
   /** Full screen: the map alone, with the small button. */
@@ -100,16 +106,15 @@ export class Ui {
   private held = false;
   private late = false;
 
-  constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf">, private act: UiActions, pick: Choice) {
+  constructor(private host: HTMLElement, private scene: Pick<DemoScene, "light" | "spotOf">, private act: UiActions, pick: Choice, private definition: Definition) {
     this.pick = pick;
-    this.pill.append(this.pillName, this.pillSub);
-    this.wreckBtn.append(h("i", { class: "switch" }));
-    this.head.append(this.wreckBtn, this.hint);
+    this.pill.append(h("span", { class: "words" }, this.pillName, this.pillSub), h("i", { class: "glyph help" }));
+    this.head.append(this.homeBtn, this.wreckBtn, this.hint);
     this.side.append(this.head, this.list);
     this.sheet.hidden = true;
-    this.dock.append(this.fullBtn, this.homeBtn);
+    this.dock.append(this.fullBtn);
     this.mini.append(this.showBtn, this.stopMini);
-    this.world.append(this.pill, this.under, this.side, this.tab, this.dock, this.againBtn, this.mini, this.cutEl, this.sheet);
+    this.world.append(this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini, this.cutEl, this.sheet);
     this.world.hidden = true;
     host.append(this.homeEl, this.world, this.toast);
     host.classList.add("home-on");
@@ -124,13 +129,12 @@ export class Ui {
     if (this.late) this.draw();
   }
 
-  /** The quarter of the demo is the one shown; a new demo starts with its own menus, drawer out. */
+  /** The quarter of the demo is the one shown; a new demo starts with its own menus. */
   use(demo: Demo): void {
     this.closeCut();
     this.demo = demo;
     this.cardsOf = -1;
     this.quiet = false;
-    this.open = true;
     this.wrecking = false;
     this.sync();
     this.seen?.disconnect();
@@ -144,8 +148,9 @@ export class Ui {
   /** Shows the home panel, or the menus of the quarter. Leaving home stops the pieces that come by themselves and leaves full screen. */
   home(on: boolean): void {
     this.homeOn = on;
+    this.configuring = false;
     this.closeCut();
-    this.sheet.hidden = true;
+    this.shutSheet();
     this.quiet = false;
     this.wrecking = false;
     if (on) {
@@ -161,13 +166,13 @@ export class Ui {
   /** What the menus cover of the map, px each side: read from the final layout, never from a box that slides. */
   free(): Free {
     if (this.homeOn) return { top: 8, bottom: 8, left: 8, right: 8 };
-    if (this.quiet) return { top: this.againBtn.offsetTop + this.againBtn.offsetHeight + 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 };
-    return {
-      top: this.under.offsetTop + this.under.offsetHeight,
-      bottom: this.dock.offsetHeight,
-      left: this.open ? this.side.offsetWidth : 8,
-      right: 8,
-    };
+    const f: Free = this.quiet
+      ? { top: this.againBtn.offsetTop + this.againBtn.offsetHeight + 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 }
+      : { top: this.under.offsetTop + this.under.offsetHeight, bottom: this.dock.offsetHeight, left: this.side.offsetWidth, right: 8 };
+    if (this.sheet.hidden) return f;
+    // the sheet lies at the foot of the window, or at its right when the window is wide
+    const { offsetLeft: x, offsetTop: y } = this.sheet;
+    return innerWidth > innerHeight ? { ...f, right: innerWidth - x + 8 } : { ...f, bottom: innerHeight - y + 8 };
   }
 
   say(s: Say): void {
@@ -179,8 +184,9 @@ export class Ui {
 
   /** A tap on the map: the piece under it (its card opens) or nothing (the card closes). */
   tap(hit: { id: number; unit: Unit } | null): void {
-    if (this.quiet || this.homeOn || !this.demo) return;
+    if (this.homeOn || !this.demo) return;
     if (!this.sheet.hidden) return this.showSheet(false);
+    if (this.quiet) return;
     if (!hit) return this.closeCut();
     const same = this.cut && this.cut.id === hit.id && this.cut.unit === hit.unit;
     if (same) return;
@@ -227,7 +233,7 @@ export class Ui {
     this.late = false;
     this.homeEl.hidden = !this.homeOn;
     this.world.hidden = this.homeOn;
-    if (this.homeOn) return void this.homeEl.replaceChildren(this.homeView(demo));
+    if (this.homeOn) return void this.homeEl.replaceChildren(this.configuring ? this.configView() : this.homeView(demo));
     this.drawWorld(demo);
   }
 
@@ -252,7 +258,31 @@ export class Ui {
       h("h2", {}, "Quel terrain ?"), grounds,
       h("h2", {}, "Quel quartier ?"), faces,
       h("h2", {}, "Quel âge ?"), ages,
-      h("div", { class: "go" }, button("create", "main big", () => this.act.create({ ...this.pick }), "Créer le quartier")));
+      h("div", { class: "go" }, button("create", "main big", () => this.act.create({ ...this.pick }), "Créer le quartier"),
+        button("config", "plain", () => this.configure(true), "Configuration", "gear")));
+  }
+
+  private configure(on: boolean): void {
+    this.configuring = on;
+    this.draw();
+  }
+
+  /** The configuration: how fine the map is drawn. It is applied and kept at once. */
+  private configView(): HTMLElement {
+    const px = (d: Definition) => [innerWidth, innerHeight].map((n) => Math.round(n * drawnRatio(d, devicePixelRatio))).join(" × ");
+    const levels = h("div", { class: "levels", attrs: { role: "group", "aria-label": "Définition des images" } }, ...DEFINITIONS.map((d) => {
+      const seen = isSeen(d, devicePixelRatio), on = d.id === this.definition.id;
+      return h("button", { type: "button", class: on ? "on" : "", disabled: !seen, dataset: { definition: d.id }, attrs: { "aria-pressed": String(on) }, onclick: () => this.define(d) },
+        h("b", {}, d.name), h("span", {}, seen ? d.says : "Ton écran ne montrerait pas la différence."), seen ? h("small", {}, `${px(d)} points`) : null);
+    }));
+    return h("div", { class: "col" }, h("h1", {}, "Configuration"), h("h2", {}, "Définition des images"), levels,
+      h("div", { class: "go" }, button("back", "main big", () => this.configure(false), "Retour au menu", "back")));
+  }
+
+  private define(d: Definition): void {
+    this.definition = d;
+    this.act.define(d);
+    this.draw();
   }
 
   private set(patch: Partial<Choice>): void {
@@ -292,8 +322,8 @@ export class Ui {
     this.pillName.textContent = def.name;
     this.pillSub.replaceChildren(`Âge ${view} · `, this.pillCount);
     this.pillCount.textContent = `${done} / ${max}`;
-    this.tab.setAttribute("aria-expanded", String(this.open));
-    this.tab.querySelector("span")!.textContent = this.wrecking ? "Démolir" : "Bâtir";
+    this.wreckName.textContent = this.wrecking ? "Démolition" : "Construction";
+    this.wreckIcon.className = `glyph ${this.wrecking ? "bin" : "hammer"}`;
     this.wreckBtn.classList.toggle("on", this.wrecking);
     this.wreckBtn.setAttribute("aria-pressed", String(this.wrecking));
     this.hint.hidden = !this.wrecking;
@@ -303,21 +333,25 @@ export class Ui {
     this.stopBtn.hidden = this.stopMini.hidden = lucky <= 0;
     // the same quarter once more: when nothing comes any more (its place stays, for the town not to move)
     this.againBtn.toggleAttribute("disabled", lucky > 0 || demo.busy(p.id));
-    // the pieces: shown by age, dimmed when there is no room; in demolition mode, the built ones (of any age) and their state
+    // the pieces: in building mode, what can be added now (a held one is locked); in demolition mode, the built ones (of any age) and their state
     const wreck = this.wrecking ? new Map<string, Removal>(demo.removals(p.id).map((r) => [r.kind, r])) : null;
+    // in full screen the list is not seen: nothing is asked for, the cards stay as they are
+    const adds = !wreck && !this.quiet ? new Map<string, Addition>(demo.additions(p.id, view).map((a) => [a.kind, a])) : null;
     for (const k of demo.kinds(p)) {
       const card = this.cards.get(k.id);
       if (!card) continue;
-      const n = demo.count(p, k.id), none = demo.noRoom(p.id, k.id), r = wreck?.get(k.id), age = demo.ageOf(p.build, k.id) === view;
-      // a built piece is red (it can come down), locked, or asking; an unbuilt one is grey
-      const state = !wreck ? "" : !r ? "off" : r.state === "ok" ? "red" : r.state;
+      const n = demo.count(p, k.id), r = wreck?.get(k.id), age = demo.ageOf(p.build, k.id) === view;
+      // to take down: a built piece is red (it can come down), locked, or asking; an unbuilt one is grey. To build: locked, or as it is
+      const a = adds?.get(k.id), held = (wreck ? r : a)?.state === "held";
+      const state = held ? "held" : !wreck ? "" : !r ? "off" : r.state === "ok" ? "red" : r.state;
       card.querySelector(".count")!.textContent = n ? `×${n}` : "";
-      card.classList.toggle("none", none && !wreck);
       for (const c of WRECK) card.classList.toggle(c, c === state);
-      (card as HTMLButtonElement).disabled = wreck ? state !== "red" : full;
+      if (wreck || adds) {
+        card.hidden = wreck ? !r && !age : !a;
+        (card as HTMLButtonElement).disabled = wreck ? state !== "red" : held;
+        card.querySelector(".why")!.textContent = held ? (r ?? a)?.why ?? "" : "";
+      }
       card.setAttribute("aria-disabled", String((card as HTMLButtonElement).disabled));
-      card.querySelector(".why")!.textContent = r?.state === "held" ? r.why ?? "" : "";
-      card.hidden = wreck ? !r && !age : !age;
     }
     for (const part of ["building", "decor"] as const) {
       this.titles[part].hidden = !demo.kinds(p).some((k) => demo.groupOf(k) === part && !this.cards.get(k.id)?.hidden);
@@ -335,18 +369,33 @@ export class Ui {
     this.closeCut();
     this.sheet.hidden = !on;
     this.pill.setAttribute("aria-expanded", String(on));
+    this.helpBtn.setAttribute("aria-expanded", String(on));
     if (on) this.drawSheet();
+    this.act.reframe();
   }
 
   private drawSheet(): void {
     const { demo } = this, p = demo?.town;
     if (!demo || !p) return;
     const { done, max } = demo.size(p), parts = sheetOf(demo.state, demo.rules, p), left = max - done, at = this.sheet.querySelector(".body")?.scrollTop ?? 0;
+    const glyph = (name: Glyph) => h("i", { class: `glyph ${name}` });
+    // a sum: its icon, its number, and its ages when it has several
+    const tile = (x: SheetPart) => h("div", { class: `tile ${x.icon}` }, glyph(x.icon),
+      h("b", {}, x.total!.n), h("span", {}, x.total!.unit), h("small", {}, x.rows.length > 1 ? x.rows.map((r) => `${r.name} : ${r.value}`).join(" · ") : x.icon === "worker" ? `${x.rows[0].value} ${x.rows[0].value === "1" ? "métier" : "métiers"}` : x.rows[0].name));
+    const line = (r: SheetRow) => h("li", {},
+      r.item ? h("img", { attrs: { src: iconUrl(r.item), alt: "" } }) : h("span", { class: "round" }, glyph(r.icon ?? "star")),
+      h("div", { class: "what" }, h("b", {}, r.name, (r.times ?? 1) > 1 ? h("em", { class: "times" }, `× ${r.times}`) : null), r.value ? h("span", {}, r.value) : null),
+      r.workers ? h("span", { class: "hands", attrs: { role: "img", "aria-label": `${r.workers} travailleur${r.workers > 1 ? "s" : ""}` } }, glyph("worker"), h("b", {}, String(r.workers))) : null);
+    const sums = parts.filter((x) => x.total), lists = parts.filter((x) => !x.total);
     const body = h("div", { class: "body" },
-      h("p", {}, left ? `${done} morceaux bâtis, il reste ${left} place${left > 1 ? "s" : ""} sur ${max}.` : `Complet : ${max} morceaux bâtis.`),
-      ...parts.map((part) => h("section", {}, h("h2", {}, part.title), h("dl", {}, ...part.rows.map((r) => h("div", {}, h("dt", {}, r.name), h("dd", {}, r.value)))))),
+      sums.length ? h("div", { class: "tiles" }, ...sums.map(tile)) : null,
+      ...lists.map((x) => h("section", {}, h("h2", {}, glyph(x.icon), x.title), h("ul", {}, ...x.rows.map(line)))),
       parts.length ? null : h("p", {}, "Ce quartier ne donne encore rien : ajoute des morceaux."));
-    this.sheet.replaceChildren(h("header", {}, h("h1", {}, demo.def(p.build).name), square("close", "Fermer", () => this.showSheet(false), "close")), body);
+    const bar = h("div", { class: "bar" }, h("i", { style: { width: `${Math.round(100 * done / max)}%` } }));
+    this.sheet.replaceChildren(
+      h("header", {}, h("div", {}, h("h1", {}, demo.def(p.build).name), h("p", {}, left ? `${done} morceaux sur ${max}` : `Complet : ${max} morceaux`)),
+        square("close", "Fermer", () => this.showSheet(false), "close", "sq shutter")),
+      bar, body);
     body.scrollTop = at;
   }
 
@@ -370,7 +419,7 @@ export class Ui {
     for (const k of demo.kinds(p)) {
       const g = givesOf(demo.state, demo.rules, def, k);
       const card = h("button", { type: "button", class: "piece", dataset: { kind: k.id }, onclick: () => (this.wrecking ? this.wreck(k.id) : this.add(k.id)) },
-        this.art(null), h("em", { class: "count" }), h("em", { class: "note" }, "Pas de place"), h("i", { class: "glyph lock" }),
+        this.art(null), h("em", { class: "count" }), h("i", { class: "glyph lock" }),
         h("span", { class: "info" }, h("b", {}, k.name), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
           ...g.texts.map((t) => h("p", { class: "says" }, t)), h("p", { class: "why" }))) as HTMLElement;
       this.cards.set(k.id, card);
@@ -442,27 +491,22 @@ export class Ui {
     if (p) this.demo!.again(p.id);
   }
 
-  /** The drawer slides shut or out; the map is framed again. */
-  private toggleDrawer(): void {
-    this.open = !this.open;
-    this.sync();
-    this.draw();
-    this.act.reframe();
-  }
-
   /** Full screen (on) or the menus back: the map is framed again. */
   private setQuiet(on: boolean): void {
     this.quiet = on;
     this.closeCut();
-    this.sheet.hidden = true;
+    this.shutSheet();
     this.sync();
     this.draw();
     this.act.reframe();
   }
 
-  /** The classes the layout reads: the drawer shut or out, the full screen. */
+  private shutSheet(): void {
+    this.sheet.hidden = true;
+  }
+
+  /** The class the layout reads: the full screen. */
   private sync(): void {
-    this.host.classList.toggle("shut", !this.open);
     this.host.classList.toggle("quiet", this.quiet);
   }
 

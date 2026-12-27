@@ -19,7 +19,7 @@ export function givesOf(s: GameState, rules: Rules, def: BuildDef, k: GrowKind):
     ? { in: work.workshop.in, out: work.workshop.out }
     : work?.extractor ? { in: [], out: [{ id: work.extractor.item, n: 1 }] } : undefined;
   const gains = kindGains({ s, rules }, def, k, 0);
-  const said = [...gains.filter((g) => g.key !== "decor" && !(recipe && IN_RECIPE.has(g.key))).map((g) => g.text), ...(work ? netGains(work, 1) : [])];
+  const said = [...gains.filter((g) => g.key !== "decor" && !(recipe && IN_RECIPE.has(g.key))).map((g) => g.text), ...(work ? netGains(work, 1).map((g) => g.text) : [])];
   // « Décor » only when the piece says nothing else
   return { recipe, texts: said.length ? said : gains.filter((g) => g.key === "decor").map((g) => g.text) };
 }

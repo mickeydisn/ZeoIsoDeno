@@ -7,6 +7,7 @@ import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { readRules } from "../../../../libs/web/gameUi/play/loadPlay.ts";
 import type { Store } from "../../../../libs/web/gameUi/session.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
+import { type Definition, definitionOf } from "./definition.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
 import { type Ground, groundConf, GROUNDS } from "./ground.ts";
 import { DemoScene } from "./scene.ts";
@@ -14,7 +15,7 @@ import { Touch } from "./touch.ts";
 import { type Choice, Ui } from "./ui.ts";
 
 /** The map of the game: its meadow is the ground here. The one world of the demonstrator. */
-const MAP = "bois-vallee", KEY = "quarter-demo:ground", WORLD = "one";
+const MAP = "bois-vallee", KEY = "quarter-demo:ground", CONFIG = "quarter-demo:config", WORLD = "one";
 /** Ms between two pieces of a quarter that fills itself: each is seen, and there is time to stop it. */
 const EACH = 550;
 
@@ -61,11 +62,14 @@ async function start(): Promise<void> {
     stats: (m) => (globalThis as unknown as { demoStats: unknown }).demoStats = m,
   });
 
+  const definition = definitionOf(readLocal(CONFIG).definition);
+  scene.define(definition);
   const ui = new Ui(byId("ui"), scene, {
     create: (pick) => create(pick),
+    define: (d: Definition) => (writeLocal(CONFIG, { definition: d.id }), scene.define(d)),
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
-  }, first);
+  }, first, definition);
   scene.onFrame = () => ui.placeCut();
   addEventListener("resize", () => setTimeout(() => scene.refit(), 60));
   // the trial script (?trial only): the parts are read from the page

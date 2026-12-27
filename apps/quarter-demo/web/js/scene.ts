@@ -19,6 +19,7 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
+import { type Definition, definitionOf, drawnRatio } from "./definition.ts";
 import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
@@ -26,8 +27,6 @@ const ITEM_PX = 39;
 const EARTH = COATS.find((c) => c.name === "Terre")!.id, GREEN = "#7ee08a", LIGHT = "#ff6a4a";
 /** Pictures a second while something moves, and when nothing does; ms a movement is still felt. */
 const SWIFT = 60, CALM = 12, FELT = 1200;
-/** Px drawn for one of the page, at most: three, as many phones have, cost twice as much and are not seen. */
-const SHARP = 2;
 /** The farthest zoom: four quarters whole on a phone. */
 const FAR = 0.12;
 /** Ms of a glide of the view. */
@@ -51,6 +50,7 @@ export class DemoScene {
   /** Called at the end of each picture (the card of a unit follows its piece). */
   onFrame: () => void = () => {};
   land: GameLand;
+  private definition = definitionOf(null);
   private growings: Growings;
   private list = new DrawList();
   private demo: Demo | null = null;
@@ -87,8 +87,14 @@ export class DemoScene {
   private makeLand = (conf: MapConf) => new GameLand(conf, this.files, { mountains: 5, earthworks: true });
   private levelAt = (x: number, y: number): number => terrace(this.levels.get(tileKey(x, y)) ?? this.land.lvlAt(x, y));
   private size(): void {
-    this.client.resize(innerWidth, innerHeight, Math.min(SHARP, devicePixelRatio));
+    this.client.resize(innerWidth, innerHeight, drawnRatio(this.definition, devicePixelRatio));
     this.touched();
+  }
+
+  /** How fine the map is drawn from now on. */
+  define(definition: Definition): void {
+    this.definition = definition;
+    this.size();
   }
 
   /** Another ground, before its game is read. */

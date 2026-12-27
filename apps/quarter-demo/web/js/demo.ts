@@ -7,8 +7,10 @@
  *   demo.add(id, "ring6"); demo.random(id, 5, 6); demo.stop(id); demo.flag(id, at);
  *   demo.cutPlan(id, unit, (plan) => demo.demolish(id, plan.units));
  *   demo.removals(id); demo.demolishKind(id, "ring6");   // one building of a kind, when the game lets it leave
+ *   demo.additions(id, 6);                                 // the pieces the list may add now, and why not
  */
-import { askUnits, growRoom, growsOf, merged, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { askUnits, growRoom, growsOf, merged, nextAsk, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { cutAsk, cutLoss, growRemovable, stillFits } from "@iso-engine/game/growRemove.ts";
 import { say as rulesSay } from "@iso-engine/game/rules.ts";
 import type { GrowAnswer, GrowAsk, GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
@@ -34,17 +36,16 @@ export function levelsOfFamily(rules: Rules, family: Family): { level: number; d
   }).sort((a, b) => b.level - a.level);
 }
 
-/** The rules of the demonstrator: those of the "Tout débloqué" mode, and the pieces of the quarters free, at once and all open. */
+/** The rules of the demonstrator: those of the "Tout débloqué" mode, the pieces of the quarters free, at once and open. Adding and demolishing both keep the shape limits of the game (tiers, yards). */
 export function demoRules(base: Rules): Rules {
   const rules = freeRules(base);
   for (const b of rules.builds) {
     const g = b.grows;
     if (!g) continue;
-    delete g.tiers;
     if (g.sizes) g.sizes = g.sizes.map(() => g.max);
     for (const k of g.kinds) {
       k.cost = [], k.seconds = 0;
-      delete k.unlock, delete k.dearer, delete k.perYard;
+      delete k.unlock, delete k.dearer;
     }
   }
   return rules;
@@ -105,6 +106,16 @@ export interface Removal {
   why?: string;
 }
 
+/** One kind of piece the list offers: may one be added now? "held": not now, `why` says it. */
+export interface Addition {
+  kind: string;
+  state: "ok" | "held";
+  why?: string;
+}
+
+/** The generator's answers on the room of a quarter, for the key it was asked in (see additions). */
+type RoomMemo = { id: number; key: string; answers: Map<string, boolean>; wanted: string[]; asking: boolean; carried: Set<string>; base?: GrowAsk };
+
 export interface DemoParts {
   /** The rules as the server gives them. */
   rules: Rules;
@@ -138,10 +149,8 @@ export class Demo {
   onChange: () => void = () => {};
   say: (s: Say) => void = () => {};
 
-  /** The same builds with the limits of the game: « au hasard » follows them, for a quarter with a bit of everything. */
+  /** The same builds as the game gives them: their first piece. */
   private usual = new Map<string, GrowsDef>();
-  /** The rules of the game as they are, the size of the quarters apart: they say what may be taken down. */
-  private limits: Rules;
   private grow: GrowOff;
   private dice: () => number;
   /** Bumped by each new world: a spot found for an older one is dropped. */
@@ -158,13 +167,14 @@ export class Demo {
   private full = new Map<number, Set<string>>();
   /** The generator's answers on which kind may leave, for the quarter as it is (see removals). */
   private removable: { key: string; answers: Map<string, number[] | null>; asking: string | null } | null = null;
+  /** The generator's answers on the room for each kind of the quarter, as it is (see additions). */
+  private room: RoomMemo | null = null;
   /** The tiles of each unit of a quarter, by the building's config. */
   private owned: { key: string; of: Map<string, number | "heart"> } | null = null;
 
   constructor(private parts: DemoParts) {
     this.rules = demoRules(parts.rules);
     for (const b of parts.rules.builds) if (b.grows) this.usual.set(b.id, b.grows);
-    this.limits = { ...parts.rules, builds: parts.rules.builds.map((b) => b.grows?.sizes ? { ...b, grows: { ...b.grows, sizes: b.grows.sizes.map(() => b.grows!.max) } } : b) };
     this.ages = kindAges(this.rules);
     this.grow = parts.grow;
     this.dice = parts.random ?? Math.random;
@@ -233,9 +243,13 @@ export class Demo {
   count(p: Placed, kind: string): number {
     return unitsOf(p.grow!.done).filter((k) => k === kind).length;
   }
-  /** This kind found no room there, and nothing changed since. */
+  /** This kind has no room there: it was ordered in vain, or the generator says so of the quarter as it is, else (not asked yet) as it was. */
   noRoom(id: number, kind: string): boolean {
-    return !!this.full.get(id)?.has(kind);
+    if (this.full.get(id)?.has(kind)) return true;
+    const p = this.quarter(id), memo = this.room?.id === id ? this.room : null;
+    const answer = memo && p && memo.key === this.roomKey(p) ? memo.answers.get(kind) : undefined;
+    if (answer !== undefined) return !answer;
+    return !!memo?.carried.has(kind);
   }
   /** A building (it houses, stores, works or stands tall) or a decoration (a garden, lamps, a bench...). */
   groupOf(k: GrowKind): "building" | "decor" {
@@ -311,6 +325,8 @@ export class Demo {
     if (!p) return false;
     const { done, coming, max } = this.size(p);
     if (done + coming >= max) return this.say({ text: `Ce quartier est complet : ${max} morceaux.`, bad: true }), false;
+    const no = this.additions(id, this.ageOf(p.build, kind)).find((a) => a.kind === kind);
+    if (no?.state === "held") return this.say({ text: no.why!, bad: true }), false;
     const ok = this.act({ type: "growOrder", id, units: merged([...unitsOf(p.grow!.order?.units ?? []), kind]) });
     this.settle();
     return ok;
@@ -335,14 +351,27 @@ export class Demo {
     if (this.luck.delete(id)) this.onChange();
   }
 
-  /** The next piece « au hasard »: one the game would allow at this size, the newest ones more often, or of one age only. */
+  /** The kinds a quarter may take next, of `age` when some are allowed: another age comes only when the chosen one has nothing left the game allows (some tiers need older pieces). */
+  private offers(p: Placed, age?: number): string[] {
+    const { next } = growRoom(growsOf(this.rules, p)!, p.grow!.done, p.grow!.order?.units ?? []);
+    const open = next.filter((k) => !this.noRoom(p.id, k)), of = open.filter((k) => age === undefined || this.ageOf(p.build, k) === age);
+    return of.length ? of : open;
+  }
+
+  /** The next piece « au hasard » when drawn: one the game lets come now, the newest ones more often, or of one age only. */
   private draw(p: Placed, age?: number): string | undefined {
-    const g = growsOf(this.rules, p)!, usual = this.usual.get(p.build)!, tried = this.full.get(p.id);
-    const open = usual.kinds.flatMap((k) => k.unlock ? [k.unlock] : []), free = (ids: string[]) => ids.filter((k) => !tried?.has(k) && (age === undefined || this.ageOf(p.build, k) === age));
-    const next = free(growRoom({ ...usual, max: g.max }, p.grow!.done, [], open).next), ids = next.length ? next : free(g.kinds.map((k) => k.id));
+    const ids = this.offers(p, age);
+    if (!ids.length) return undefined;
     const weight = ids.map((id) => 3 ** (this.ageOf(p.build, id) - 6));
     let at = this.dice() * weight.reduce((a, w) => a + w, 0);
     return ids.find((_, i) => (at -= weight[i]) < 0) ?? ids.at(-1);
+  }
+
+  /** The next piece « au hasard »: the first of those wanted first that the game lets come now and has room, else a drawn one. */
+  private nextLucky(p: Placed, luck: { age?: number; same?: string[] }): string | undefined {
+    const { next } = growRoom(growsOf(this.rules, p)!, p.grow!.done, p.grow!.order?.units ?? []);
+    const at = luck.same?.findIndex((k) => next.includes(k) && !this.noRoom(p.id, k)) ?? -1;
+    return at >= 0 ? luck.same!.splice(at, 1)[0] : this.draw(p, luck.age);
   }
 
   /** Something grows or leaves now: an order or a cut in hand. */
@@ -354,6 +383,7 @@ export class Demo {
   flag(id: number, at: Point | null): void {
     // a kind with no room toward the last flag may find some toward this one
     if (this.act({ type: "growFlag", id, at: at && { x: Math.floor(at.x), y: Math.floor(at.y) } })) this.full.delete(id);
+    this.room = null;
     this.settle();
   }
 
@@ -395,7 +425,7 @@ export class Demo {
     const finish = (out: CutPlan) => done(this.shape(this.quarter(id)) === was ? out : plan(false, [unit], { why: "Le quartier a changé : essaie encore." }));
     // the reason of the game, as the window of the game says it
     const refused = (units: number[]): string | null => {
-      const no = cutLoss(state, this.limits, p, units).why;
+      const no = cutLoss(state, this.rules, p, units).why;
       return no ? rulesSay(rules, no.code, no.vars) : null;
     };
     const ask = (units: number[], then: (undone: { out: number[]; tiles: number[]; again: number[] } | null) => void) => {
@@ -432,6 +462,7 @@ export class Demo {
     if (!p?.grow || this.busy(id)) return false;
     const ok = this.act({ type: "growRemove", id, units });
     this.full.delete(id);
+    if (this.room?.id === id) this.room = null;
     this.settle();
     return ok;
   }
@@ -444,13 +475,13 @@ export class Demo {
   removals(id: number): Removal[] {
     const p = this.quarter(id);
     if (!p?.grow) return [];
-    const every = growRemovable(this.limits, p);
+    const every = growRemovable(this.rules, p);
     if (this.busy(id) || this.lucky(id) > 0) return every.map(({ kind, n }): Removal => ({ kind, n, state: "asking" }));
     const memo = this.answersOf(p), all = settledOf(p);
     // the answers are asked after this run, never in its middle
     queueMicrotask(() => this.askNext(id));
     return every.map(({ kind, n, why }): Removal => {
-      const no = cutLoss(this.state, this.limits, p, [all.findLastIndex((x) => x === kind)]).why ?? why;
+      const no = cutLoss(this.state, this.rules, p, [all.findLastIndex((x) => x === kind)]).why ?? why;
       if (no) return { kind, n, state: "held", why: rulesSay(this.rules, no.code, no.vars) };
       if (!memo.answers.has(kind)) return { kind, n, state: "asking" };
       return memo.answers.get(kind) ? { kind, n, state: "ok" } : { kind, n, state: "held", why: rulesSay(this.rules, "grow_cut_shape") };
@@ -485,7 +516,7 @@ export class Demo {
     const p = this.quarter(id), memo = this.removable;
     if (!p?.grow || !memo || memo.asking !== null || this.closed || this.busy(id) || this.lucky(id) > 0 || memo.key !== this.keyOf(p)) return;
     const all = settledOf(p), unitOf = (kind: string) => all.findLastIndex((x) => x === kind);
-    const next = growRemovable(this.limits, p).find(({ kind, why }) => !memo.answers.has(kind) && !(cutLoss(this.state, this.limits, p, [unitOf(kind)]).why ?? why));
+    const next = growRemovable(this.rules, p).find(({ kind, why }) => !memo.answers.has(kind) && !(cutLoss(this.state, this.rules, p, [unitOf(kind)]).why ?? why));
     if (!next) return;
     const ask = cutAsk(this.state, this.rules, this.parts.view.growLand?.(this.state), p, [unitOf(next.kind)], true);
     memo.asking = next.kind;
@@ -499,6 +530,74 @@ export class Demo {
       memo.answers.set(next.kind, out);
       this.onChange();
       this.askNext(id);
+    });
+  }
+
+  /** The room asked for a quarter as it is: its pieces, cuts, tiles and flag. */
+  private roomKey(p: Placed): string {
+    return this.keyOf(p) + JSON.stringify(p.grow?.flag ?? null);
+  }
+
+  /** The room memo of a quarter as it is asked: a new key starts it anew, its former "no" answers are carried over until answered. */
+  private roomOf(p: Placed): RoomMemo {
+    const key = this.roomKey(p), old = this.room?.id === p.id ? this.room : null;
+    if (old?.key === key) return old;
+    const carried = new Set(old?.carried);
+    for (const [k, ok] of old?.answers ?? []) ok ? carried.delete(k) : carried.add(k);
+    return (this.room = { id: p.id, key, answers: new Map(), wanted: [], asking: false, carried });
+  }
+
+  /**
+   * The pieces a quarter's list offers for an age, one by one: may one be added now, and if not, why. The game judges
+   * first (the quarter, its maximum, its tiers, the pieces that must come before); then the generator is asked, one
+   * kind at a time, whether there is room on the ground for it, as an order would ask.
+   */
+  additions(id: number, age: number): Addition[] {
+    const p = this.quarter(id);
+    if (!p?.grow) return [];
+    const g = growsOf(this.rules, p)!, units = p.grow.order?.units ?? [], done = p.grow.done;
+    // the memo first: the offers read its answers
+    const memo = this.roomOf(p), room = growRoom(g, done, units), final = growFinal(g, done, units), offered = new Set(this.offers(p, age));
+    const named = (kind: string) => g.kinds.find((k) => k.id === kind)?.name ?? kind;
+    const byRules = (k: GrowKind): string | undefined => {
+      const r = room.kinds.find((x) => x.id === k.id)!;
+      if (room.total >= room.max) return `Quartier complet : ${room.max} morceaux.`;
+      if (final.has(k.id)) return "C’est le maximum pour ce morceau.";
+      if (r.can) return undefined;
+      if (r.limit === 0 && r.opens) return `À partir de ${r.opens} morceaux.`;
+      if (room.next.length && room.next.length <= 2) return `Ajoute d’abord ${room.next.map((x) => `« ${named(x)} »`).join(" ou ")}.`;
+      return "Ajoute d’abord d’autres morceaux.";
+    };
+    const listed = g.kinds.filter((k) => this.ageOf(p.build, k.id) === age || offered.has(k.id));
+    memo.wanted = listed.filter((k) => !byRules(k)).map((k) => k.id);
+    queueMicrotask(() => this.askRoom(id));
+    return listed.map((k): Addition => {
+      const why = byRules(k);
+      if (why) return { kind: k.id, state: "held", why };
+      if (this.noRoom(id, k.id)) return { kind: k.id, state: "held", why: "Plus de place autour." };
+      return { kind: k.id, state: "ok" };
+    });
+  }
+
+  /** Asks the generator about the next wanted kind without an answer: one at a time, the next once an answer came. */
+  private askRoom(id: number): void {
+    const p = this.quarter(id), memo = this.room;
+    if (!p?.grow || !memo || memo.id !== id || memo.asking || this.closed || this.busy(id) || this.lucky(id) > 0 || memo.key !== this.roomKey(p)) return;
+    const next = memo.wanted.find((k) => !memo.answers.has(k));
+    if (!next) return;
+    const g = growsOf(this.rules, p)!;
+    // the ground is asked once per quarter as it is: the others only change their unit
+    const ask = memo.base ? { ...memo.base, units: askUnits(g, [next]) } : nextAsk(this.state, this.rules, this.parts.view.growLand?.(this.state), { ...p, grow: { ...p.grow, order: { units: [{ kind: next, n: 1 }], got: [] } } });
+    if (!ask) return;
+    memo.base ??= ask;
+    memo.asking = true;
+    this.grow(ask, (answer) => {
+      memo.asking = false;
+      const now = this.quarter(id);
+      if (this.closed || this.room !== memo || !now || memo.key !== this.roomKey(now)) return;
+      memo.answers.set(next, answer.ok && answer.steps.length > 0);
+      this.onChange();
+      this.askRoom(id);
     });
   }
 
@@ -529,7 +628,7 @@ export class Demo {
 
   /** Everything goes: no quarter, no luck, no answer kept. */
   private empty(): void {
-    this.luck.clear(), this.full.clear(), this.removable = null, this.aims++, this.kept = null;
+    this.luck.clear(), this.full.clear(), this.removable = null, this.room = null, this.aims++, this.kept = null;
     this.open = null;
     this.session.restart({ seed: 1 + Math.floor(this.dice() * 1e6) });
     this.unlock();
@@ -553,9 +652,9 @@ export class Demo {
     for (const [id, luck] of this.luck) {
       const p = this.quarter(id);
       if (!p?.grow!.grown.length || p.grow!.order || p.grow!.cut || this.resting.has(id)) continue;
-      const kind = luck.left > 0 && luck.tries > 0 ? luck.same?.shift() ?? this.draw(p, luck.age) : undefined;
+      const kind = luck.left > 0 && luck.tries > 0 ? this.nextLucky(p, luck) : undefined;
       if (kind) this.act({ type: "growOrder", id, units: [{ kind, n: 1 }] });
-      else if (luck.left > 0) this.say({ text: `Plus de place pour d’autres morceaux${luck.age ? ` de l’âge ${luck.age}` : ""}.`, bad: true });
+      else if (luck.left > 0) this.say({ text: "Plus de place pour d’autres morceaux.", bad: true });
       // the last one asked for stays until it stands: with no room, another is tried
       if (kind) luck.left--;
       else this.luck.delete(id);
@@ -582,6 +681,8 @@ export class Demo {
       }));
     }
     if (e.type === "grown" || e.type === "growCut") this.full.delete(e.id);
+    // while it fills itself nothing is asked again: an old "no" would shut a piece for good. A piece gone leaves room.
+    if ((e.type === "growCut" || e.type === "grown" && this.luck.has(e.id)) && this.room?.id === e.id) this.room = null;
     if (e.type === "grown" && this.parts.pause && this.luck.has(e.id)) {
       const { id } = e;
       this.resting.add(id);

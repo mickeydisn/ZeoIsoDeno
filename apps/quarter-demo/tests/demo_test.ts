@@ -52,6 +52,11 @@ Deno.test("demo: nothing costs, waits nor is locked, and the four families have 
     const levels = levelsOfFamily(free, id);
     assert(levels.length >= 4, id);
     for (const { def } of levels) for (const k of def.grows!.kinds) assert(!k.cost.length && !k.seconds && !k.unlock, k.id);
+    // the tiers of the game stay: they say how many of each kind a quarter may hold
+    for (const { def } of levels) {
+      const orig = levelsOfFamily(rules, id).find((l) => l.def.id === def.id)!.def.grows!;
+      if (orig.tiers) assertEquals(def.grows!.tiers, orig.tiers, def.id);
+    }
   }
 });
 
@@ -150,8 +155,11 @@ Deno.test("ages: a family leads to the quarter of the age, or to the one that co
   assertEquals([demo.firstOf(store, 5).id, demo.firstOf(store, 6).id], ["dock5", "rack6"]);
 });
 
+/** Quarters the rules may not fill with one age alone: other ages complete them, only the first piece is sure to be of the age asked. */
+const FIRST_ONLY = ["grow_research4", "grow_research5", "grow_store5"];
+
 for (const age of AGES) {
-  Deno.test(`ages: every quarter fills itself with pieces of age ${age} only`, async () => {
+  Deno.test(`ages: every quarter fills itself with pieces of age ${age}, completed by others where the rules ask for them`, async () => {
     for (const f of FAMILIES) {
       const { demo, rest, said } = start(), def = demo.quarterOf(f.id, age);
       if (!def) continue;
@@ -160,9 +168,10 @@ for (const age of AGES) {
       assert(id !== null, def.id);
       assert(demo.lucky(id) > 0);
       for (let i = 0; i < 8; i++) await rest();
-      const p = demo.quarter(id)!, { done, coming } = demo.size(p);
-      for (const { kind } of p.grow!.done) assertEquals(demo.ageOf(p.build, kind), age, `${def.id} ${kind}`);
+      const p = demo.quarter(id)!, { done, coming } = demo.size(p), kinds = unitsOf(p.grow!.done);
       assertEquals([done, coming], [Math.min(FILL, def.grows!.max), 0], `${def.id} ${said}`);
+      if (FIRST_ONLY.includes(def.id)) assertEquals(demo.ageOf(p.build, kinds[0]), age, def.id);
+      else for (const kind of kinds) assertEquals(demo.ageOf(p.build, kind), age, `${def.id} ${kind}`);
     }
   });
 }
@@ -171,8 +180,10 @@ Deno.test("ages: an open quarter takes pieces at random of the age asked", async
   const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
   demo.random(id, 5, 3);
   await rest();
+  const kinds = unitsOf(p().grow!.done);
   assertEquals(demo.size(p()).done, 6);
-  assertEquals(p().grow!.done.flatMap((d) => Array(d.n).fill(demo.ageOf("grow_home6", d.kind))).sort(), [3, 3, 3, 3, 3, 6]);
+  assert(kinds.some((k) => demo.ageOf("grow_home6", k) === 3), kinds.join());
+  assertEquals(demo.ageOf("grow_home6", kinds[0]), 6);
 });
 
 Deno.test("demo: a quarter that fills itself waits between two pieces, stops when told, and dies with its world", async () => {
@@ -214,7 +225,7 @@ Deno.test("sheet: what each family gives is said, summed over its pieces", async
     await rest();
     const parts = sheetOf(demo.state, demo.rules, demo.town!);
     assert(parts.some((x) => x.title === title), build);
-    for (const { rows } of parts) for (const r of rows) assert(r.name && r.value && !/undefined|NaN/.test(r.name + r.value), `${build}: ${r.name} ${r.value}`);
+    for (const { rows } of parts) for (const r of rows) assert(r.name && (r.value || r.workers) && !/undefined|NaN/.test(r.name + r.value), `${build}: ${r.name} ${r.value}`);
   }
 });
 
@@ -225,6 +236,18 @@ Deno.test("demo: a world restarted while its quarter fills itself is empty, and 
   await rest();
   assertEquals([demo.quarters().length, demo.open], [0, null]);
   assertEquals(start("flat", store).demo.quarters().length, 0);
+});
+
+Deno.test("demo: a piece that cannot be added is locked with its reason, and adding it is refused", async () => {
+  const { demo, make, rest, said } = start(), id = (await make("grow_home6"))!;
+  const all = demo.additions(id, 6), held = all.find((a) => a.state === "held" && a.why), ok = all.find((a) => a.state === "ok");
+  assert(held && ok);
+  const before = unitsOf(demo.quarter(id)!.grow!.done);
+  assertEquals(demo.add(id, held.kind), false);
+  assert(said.at(-1)!.includes(held.why!), said.join());
+  await rest();
+  assertEquals(unitsOf(demo.quarter(id)!.grow!.done), before);
+  assert(demo.add(id, ok.kind));
 });
 
 Deno.test("demo: a full quarter and a piece with no room are said", async () => {
