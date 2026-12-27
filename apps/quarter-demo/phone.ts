@@ -93,5 +93,7 @@ export async function servePhone(port: number, options: { hostname?: string; sig
     console.log("Open one of these addresses (a phone must be on the same wifi):");
     for (const url of addresses(port)) console.log(`  ${url}`);
   });
-  await app.listen({ hostname, port, signal: options.signal });
+  // oak's listen() does not always settle once aborted: the abort ends the wait too
+  const stopped = new Promise<void>((done) => options.signal?.addEventListener("abort", () => done(), { once: true }));
+  await Promise.race([app.listen({ hostname, port, signal: options.signal }), stopped]);
 }

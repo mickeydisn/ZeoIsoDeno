@@ -107,7 +107,10 @@ class TrialGame {
       hand: () => this.handButtons(),
       drop: () => this.take(null),
       pathKind: () => (this.hand === "path" ? this.kind : null),
-      pickPath: (kind) => (this.kind = kind, this.take("path", true)),
+      pickPath: (kind) => {
+        if (kind !== "canal") this.kind = kind; // the trial digs none
+        this.take("path", true);
+      },
       look: (x, y) => (this.land.eye = { x, y }),
       zoom: (step) => (this.land.scale = Math.max(0.5, Math.min(2, this.land.scale * (step > 0 ? 1.25 : 0.8)))),
       menu: () => dispatchEvent(new Event("zeoiso-pause")),

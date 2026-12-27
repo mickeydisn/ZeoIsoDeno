@@ -1,7 +1,7 @@
 /**
  * iso-game/ runs in the game's web worker: no `Deno.*` and no oak.
  * The server side lives in libs/server/ (asset/, world/...).
- * Test files are skipped (they run under `deno test`); comments are
+ * Test files and tools/ (run by hand with Deno) are skipped; comments are
  * skipped too, only code lines are checked.
  *
  *   deno test -A iso-game/tests
@@ -17,7 +17,7 @@ async function* tsFiles(dir: string): AsyncGenerator<string> {
   for await (const e of Deno.readDir(dir)) {
     const p = join(dir, e.name);
     if (e.isDirectory) {
-      if (e.name !== "tests" && !e.name.startsWith(".")) yield* tsFiles(p);
+      if (e.name !== "tests" && e.name !== "tools" && !e.name.startsWith(".")) yield* tsFiles(p);
     } else if (e.name.endsWith(".ts") && !e.name.endsWith("_test.ts")) yield p;
   }
 }

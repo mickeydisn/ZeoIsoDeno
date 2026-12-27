@@ -5,6 +5,8 @@
   "use strict";
   const EMPREINTE = "bf778b36c5d6be7e"; // celle du bloc d'origine (bloc-sons.js)
   const A = Atelier, SR = 44100;
+  // kept here: the game's engine, loaded after by the tab Musique, deletes the global (atelier/close.js)
+  const SONS_DEPART = globalThis.SONS_DEPART;
   const $ = (id) => document.getElementById(id);
   const h = (balise, props, ...enfants) => {
     const e = document.createElement(balise);

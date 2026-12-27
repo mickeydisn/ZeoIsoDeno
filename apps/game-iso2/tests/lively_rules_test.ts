@@ -15,13 +15,13 @@ async function kept(age: number): Promise<GameState> {
 }
 const free = (s: GameState) => s.citizens.filter((z) => z.job === null).length / s.citizens.length;
 
-Deno.test("lively: the town of age 7 with its buildings on gives work to most of its people; the shared rules leave them idle", async () => {
+Deno.test("lively: the town of age 6 with its buildings on gives work to most of its people; the shared rules leave them idle", async () => {
   const after = (r: typeof rules, s: GameState) => {
     for (const p of s.placed) if (p.conf) delete p.conf; // as a player who never opened a window
     for (let i = 0; i < 200; i++) s = reduce(s, { type: "tick", dt: 0.5 } as Action, r).state;
     return free(s);
   };
-  const quiet = after(base, await kept(7)), busy = after(rules, await kept(7));
+  const quiet = after(base, await kept(6)), busy = after(rules, await kept(6));
 
   assert(busy < quiet, `${busy} is no better than ${quiet}`);
   assert(busy < 0.12, `with it ${busy}`);

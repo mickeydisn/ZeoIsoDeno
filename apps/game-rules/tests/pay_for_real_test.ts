@@ -35,8 +35,10 @@ function bill(rules: Rules): Stack[] {
 }
 
 Deno.test("real purchases: a camp pays research, rails, stations, loco, wagon, straps and arms from its store", async () => {
-  const { rules, problems } = checkRules(JSON.parse(await readGameText()));
+  const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
+  // trains belong to the transport between towns, set aside by a setting
+  const rules = { ...real, settings: { ...real.settings, townTransport: true } };
   const shopping = bill(rules), reach = reachAt(rules, TRAIN_AGE);
   for (const x of shopping) assert(reach.items.has(x.id), `${x.id} cannot be had at age ${TRAIN_AGE}`);
   for (const id of RESEARCH) assert(reach.unlocks.has(id), `research ${id} is out of reach`);

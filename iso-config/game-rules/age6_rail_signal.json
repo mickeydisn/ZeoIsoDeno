@@ -2753,7 +2753,12 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 40 }, { "id": "steel", "n": 10 }, { "id": "glass", "n": 10 }, { "id": "wire", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 40 },
+              { "id": "steel", "n": 10 },
+              { "id": "glass", "n": 10 },
+              { "id": "wire", "n": 4 }
+            ],
             "seconds": 100,
             "seats": { "n": 12, "does": ["chat", "rest", "eat"] }
           }

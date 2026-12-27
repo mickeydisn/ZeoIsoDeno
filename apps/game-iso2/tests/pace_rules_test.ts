@@ -9,7 +9,7 @@ const text = await readGameText(), base = checkRules(JSON.parse(text)).rules, ru
 
 Deno.test("pace: lighter from age 2 on, never a thing less, and the shared rules are as they were", () => {
   assertEquals(rules.builds.map((b) => b.id), base.builds.map((b) => b.id));
-  assertEquals(rules.unlocks.map((u) => u.id), base.unlocks.map((u) => u.id));
+  assertEquals(rules.unlocks.map((u) => u.id), base.unlocks.filter((u) => base.settings.townTransport || !u.effects.towns).map((u) => u.id));
   let lighter = 0;
   rules.builds.forEach((b, i) => {
     const was = base.builds[i], costs = [[b.cost, was.cost], ...(b.stages ?? []).map((x, k) => [x.cost, was.stages![k].cost])];

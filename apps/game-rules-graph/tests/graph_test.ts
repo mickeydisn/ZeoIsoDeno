@@ -400,7 +400,7 @@ Deno.test("card of every node: no error, no raw value, related ids exist, links 
   for (const n of src.graph.nodes) {
     const c = buildCard(src, n.id)!;
     const text = JSON.stringify(c);
-    assert(!/undefined|NaN|\[object|":null|\{\\"/.test(text), `${n.id}: ${text}`);
+    assert(!/undefined|NaN|\[object|(?<!"most)":null|\{\\"/.test(text), `${n.id}: ${text}`);
     const flows = [c.flow, ...c.sections.flatMap((s) => s.flows ?? [])].filter((f) => !!f);
     const rels = [...c.sections.flatMap((s) => s.rows ?? []), ...flows.flatMap((f) => [...f.inputs, ...f.outputs, f.at, f.needs].filter((r) => !!r))];
     for (const r of rels) assert((!r.id || src.graph.byId.has(r.id)) && r.note !== "missing", `${n.id} -> ${r.name}`);

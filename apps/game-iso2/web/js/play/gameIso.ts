@@ -236,7 +236,7 @@ export class GameIso extends PlayController {
       flag.put(at);
     }, { capture: true });
     addEventListener("keydown", (e) => {
-      if (flag.waiting === null || e.key !== "Escape") return;
+      if (flag.waiting === null || (e as KeyboardEvent).key !== "Escape") return;
       e.stopImmediatePropagation();
       e.preventDefault();
       flag.drop();

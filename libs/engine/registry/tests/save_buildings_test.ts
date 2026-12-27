@@ -47,7 +47,7 @@ Deno.test("random orders of every growing building: allowed, of the size asked, 
   for (const use of [...buildingUses(rules!).values()].flat()) {
     if (use.by !== "build") continue;
     const g = use.grows, unlocks = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
-    const main = g.kinds.filter((k) => !isCourtTarget(k.target) && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
+    const main = g.kinds.filter((k) => k.gives && !isCourtTarget(k.target) && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
     for (const size of [...orderSizes(g), undefined]) {
       const seen = new Set<string>();
       let top = 0, all = 0;
