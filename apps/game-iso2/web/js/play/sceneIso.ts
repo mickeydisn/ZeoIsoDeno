@@ -55,6 +55,7 @@ import { CHOICE_COLORS, GrowChoice } from "./growChoice.ts";
 import { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
 import { Growings, growOffPage } from "../../../../../iso-game/page/growings.ts";
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
+import { growConfigs } from "../../../../../libs/web/growConfigs.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
 import { levelsOf, nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
@@ -123,7 +124,7 @@ export class SceneIso implements GameScene {
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
   private villageLights: SceneLight[] = [];
   /** The growing buildings. */
-  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
+  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, growConfigs);
   private growOff = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
   /** What the player wants to take down of the building whose window is open. */
   readonly choice = new GrowChoice({

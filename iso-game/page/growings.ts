@@ -11,7 +11,6 @@ import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { growQueue, levelsOf } from "@iso-engine/game/growing.ts";
 import { formatSufix } from "@iso-engine/asset/sufix.ts";
 import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "@iso-engine/generator/building/growEffect/mod.ts";
-import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { isSail, SAILS, sailsOver } from "@iso-engine/generator/building/grow/sails.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
@@ -75,13 +74,6 @@ const turningOf = (tiles: readonly LayoutTile[], id: number): SceneSprite[] =>
     return over?.levels.map(({ up, labels }): SceneSprite => ({ kind: "sprite", id: `sails-${id}:${t.x},${t.y}:${up}`, label: labels.find(Boolean)!, cycle: labels, fps: SAILS.fps, dir: over.dir, x: t.x, y: t.y, w: 1, h: 1, fades: false, lift: Math.round(up * ITEM_PX / LEVEL_PX * 100) / 100 })) ?? [];
   });
 
-/** The tiles of a config, asked once of the server. */
-export function fetchConfigs(): Promise<Map<string, BuildingConfig>> {
-  return fetch("/building-config/api/buildings", { cache: "no-store" })
-    .then((r) => r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`)))
-    .then((list: BuildingConfig[]) => new Map(list.map((c) => [c.id, normalizeConfig(c)])));
-}
-
 /** Grows off the page; `done` is called once, or never if it failed. */
 export type GrowOff = (ask: GrowAsk, done: (answer: GrowAnswer) => void) => void;
 
@@ -99,8 +91,8 @@ export function growOffPage(make: () => Worker): GrowOff {
 }
 
 export class Growings {
-  private configs = new Map<string, BuildingConfig>();
-  private asked = false;
+  private configs: ReadonlyMap<string, BuildingConfig> = new Map();
+  private asked = new Set<string>();
   private shown = new Map<number, Shown>();
   private dirty = new Set<number>();
   private gone: number[] = [];
@@ -116,8 +108,8 @@ export class Growings {
   private scenes = 0;
   private earth: Set<string> | null = null;
 
-  /** `configOf`: the building config of a build (`BuildDef.grows.config`). */
-  constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs) {}
+  /** `configOf`: the building config of a build (`BuildDef.grows.config`); `load`: the normalized configs, those asked among them. */
+  constructor(private configOf: (build: string) => string | undefined, private load: (...ids: string[]) => Promise<ReadonlyMap<string, BuildingConfig>>) {}
 
   /** Forgets the game: the change to send takes the pictures away. */
   clear(): LandChange["things"] {
@@ -142,7 +134,7 @@ export class Growings {
       }
       const cfg = this.configs.get(config);
       if (!cfg) {
-        this.fetch();
+        this.fetch(config);
         continue;
       }
       alive.add(p.id);
@@ -240,14 +232,14 @@ export class Growings {
 
   /** The tiles of an answer, from the start tile; once the configs are read. */
   async layout(config: string, a: GrowAnswer & { ok: true }): Promise<LayoutTile[]> {
-    const cfg = this.configs.get(config) ?? (await this.load()).get(config);
+    const cfg = this.configs.get(config) ?? (await this.load(config)).get(config);
     return cfg ? layoutOf(cfg, a.names, a.grown, a.closed) : [];
   }
 
-  private fetch(): void {
-    if (this.asked) return;
-    this.asked = true;
-    this.load().then((c) => (this.configs = c), (e) => console.warn("Building configs not read:", e));
+  private fetch(config: string): void {
+    if (this.asked.has(config)) return;
+    this.asked.add(config);
+    this.load(config).then((c) => (this.configs = c), (e) => console.warn("Building configs not read:", e));
   }
 
   /** The pictures that changed since the last call. */

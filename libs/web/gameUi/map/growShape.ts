@@ -7,10 +7,11 @@ import { layoutOf, walkableOf } from "@iso-engine/generator/building/grow/layout
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
 import { madeBy, storeShown } from "@iso-engine/game/shownResources.ts";
+import { growConfigs } from "../../growConfigs.ts";
 import type { Placed, Point, Rules } from "@iso-engine/game/types.ts";
 
 const configs = new Map<string, BuildingConfig>();
-let asked = false;
+const asked = new Set<string>();
 /** Moves when configs arrive: what was drawn without them is drawn again. */
 export let shapeVersion = 0;
 
@@ -19,13 +20,15 @@ export function useGrowConfigs(list: readonly BuildingConfig[]): void {
   shapeVersion++;
 }
 
-/** Asked once, in a page. */
-function load(): void {
-  if (asked || typeof document === "undefined") return;
-  asked = true;
-  fetch("/building-config/api/buildings", { cache: "no-store" })
-    .then((r) => r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`)))
-    .then(useGrowConfigs)
+/** Each asked once, in a page. */
+function load(id: string): void {
+  if (asked.has(id) || typeof document === "undefined") return;
+  asked.add(id);
+  growConfigs(id)
+    .then((all) => {
+      const cfg = all.get(id);
+      if (cfg) configs.set(id, cfg), shapeVersion++;
+    })
     .catch((e) => console.warn("Shapes of the growing buildings not read:", e));
 }
 
@@ -43,7 +46,7 @@ export function openTiles(p: Placed, rules: Rules): ReadonlySet<string> {
   const was = kept.get(g.closed);
   if (was && was.x === p.x && was.y === p.y) return was.open;
   const cfg = configs.get(id);
-  if (!cfg) return load(), NONE;
+  if (!cfg) return load(id), NONE;
   const open = walkableOf(layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y })));
   kept.set(g.closed, { x: p.x, y: p.y, open });
   return open;
