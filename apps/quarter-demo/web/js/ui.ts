@@ -438,7 +438,7 @@ export class Ui {
       const g = givesOf(demo.state, demo.rules, def, k);
       const card = h("button", { type: "button", class: "piece", dataset: { kind: k.id }, onclick: () => (this.wrecking ? this.wreck(k.id) : this.add(k.id)) },
         this.art(null), h("em", { class: "count" }), h("i", { class: "glyph lock" }),
-        h("span", { class: "info" }, h("b", {}, k.name), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
+        h("span", { class: "info" }, h("b", {}, k.name, k.way ? " · gratuit" : k.group ? ` « × ${k.group} »` : ""), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
           ...g.texts.map((t) => h("p", { class: "says" }, t)), h("p", { class: "why" }))) as HTMLElement;
       this.cards.set(k.id, card);
       if (demo.groupOf(k) === "decor") this.titles.building.before(card);

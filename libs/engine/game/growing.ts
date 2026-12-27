@@ -23,6 +23,7 @@ import { cutDone, stepCut } from "./growRemove.ts";
 import { add } from "./inventory.ts";
 import { roomFor } from "./stacks.ts";
 import { redoDone, stepRedo } from "./growRedo.ts";
+import { counted, WAY_MOST } from "./growFree.ts";
 import { followsGround, NO_GROUND, quarterLand, tooSteep } from "./quarterHeights.ts";
 import { flagAsk, waysOf } from "./quarterWays.ts";
 import { itemOf, nameOf, unlockOf } from "./rules.ts";
@@ -114,16 +115,16 @@ const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =
 export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = [], max = g.max): GrowRoom {
   const count = new Map<string, number>();
   let total = 0, at = 0, refused: GrowRoom["refused"];
-  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += n);
+  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += kindOf(g, kind)?.way ? 0 : n);
   for (const d of done) add(d.kind, d.n);
   const working = () => g.kinds.reduce((n, k) => n + (k.gives?.work ? count.get(k.id) ?? 0 : 0), 0);
   const locked = (k: GrowKind) => !!k.unlock && !unlocks.includes(k.unlock);
   for (const u of units) {
     for (let i = 0; i < u.n; i++, at++) {
       if (!refused) {
-        const k = kindOf(g, u.kind), limit = Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
+        const k = kindOf(g, u.kind), limit = k?.way ? k.most ?? WAY_MOST : Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
         const crowd = !!k?.gives?.work && working() + 1 > (tierOf(g, total + 1)?.working ?? g.max);
-        const why = !k ? "unknown" : locked(k) ? "locked" : total + 1 > max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
+        const why = !k ? "unknown" : locked(k) ? "locked" : !k.way && total + 1 > max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
         if (why) refused = { at, kind: u.kind, why };
       }
       add(u.kind, 1);
@@ -131,16 +132,16 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   }
   const tier = total < g.max ? tierOf(g, total + 1) : undefined;
   const kinds = g.kinds.map((k) => {
-    const n = count.get(k.id) ?? 0, limit = Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count));
+    const n = count.get(k.id) ?? 0, limit = k.way ? k.most ?? WAY_MOST : Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count));
     let opens: number | undefined;
     if (limit === 0) {
       const i = g.tiers!.findIndex((t) => (t.most[k.id] ?? g.max) > 0);
       if (i > 0) opens = g.tiers![i - 1].upTo + 1;
     }
     const crowd = !!k.gives?.work && working() >= (tier?.working ?? g.max);
-    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && total < max && n < limit && !crowd, ...(opens ? { opens } : {}) };
+    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && (!!k.way || total < max) && n < limit && !crowd, ...(opens ? { opens } : {}) };
   });
-  return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can).map((k) => k.id), ...(refused ? { refused } : {}) };
+  return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can && !kindOf(g, k.id)!.way).map((k) => k.id), ...(refused ? { refused } : {}) };
 }
 
 /** What is still to bring for the order (nothing without one), what its first units lack first. `waiting`: what lies at the input already. */
@@ -394,7 +395,7 @@ export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number)
 export const askUnits = (g: GrowsDef, kinds: readonly string[]): GrowAsk["units"] =>
   kinds.map((id) => {
     const k = kindOf(g, id);
-    return { target: k?.target ?? "", bias: k?.bias ?? "radial", targetFirst: !!k?.targetFirst, steps: k?.steps ?? 0 };
+    return { target: k?.target ?? "", bias: k?.bias ?? "radial", targetFirst: !!k?.targetFirst, steps: k?.steps ?? 0, ...(k?.group ? { group: k.group } : {}), ...(k?.way ? { way: k.way } : {}) };
   });
 
 /** What will be asked for the first unit of the order, before it is paid: for the page, to mark the ground. Null: nothing to come. */
@@ -433,7 +434,7 @@ export function askGround(s: GameState, rules: Rules, land: GrowGround | undefin
     reach: g.reach,
     ...(slope?.some((v) => v && v !== NO_GROUND) ? { land: slope } : {}),
     ...flagAsk(p),
-    ...(followsGround(g.config) ? { ways: waysOf(g, p.grow!.done.reduce((n, d) => n + d.n, 0)) } : {}),
+    ...(followsGround(g.config) ? { ways: waysOf(g, counted(g, p.grow!.done)) } : {}),
   };
 }
 

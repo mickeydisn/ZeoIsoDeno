@@ -1153,6 +1153,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "wood", "n": 3 }],
             "seconds": 5
           },
@@ -2030,6 +2031,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "plank", "n": 3 }],
             "seconds": 6,
             "gives": { "work": { "build": "banc" } }
@@ -2043,6 +2045,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 4,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
             "seconds": 6,
             "gives": { "work": { "build": "street_lamp" } }
@@ -2277,6 +2280,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "plank", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 6
           },

@@ -356,7 +356,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
    * The place of a thing `long` tiles long: on the second column of the main alley, on a corner of a yard, else on the
    * grass beside a way. Never where it would cut a way. `loose`: anywhere, when there is no such place.
    */
-  function place(long: number, loose = false): Spot[] | null {
+  function place(long: number, loose = false, group: readonly Spot[] = []): Spot[] | null {
     const now = walk().lost, n = things(), { all } = ground();
     const others = [...taken].filter(([, l]) => !BODY.includes(l) && !OPEN.includes(l) && l !== "H").map(([k]) => spot(k));
     const vs = [...all].map((k) => local(...spot(k)).v), low = Math.min(-2, ...vs) - (loose ? 6 : 1), high = Math.max(2, ...vs) + (loose ? 6 : 1), found: { cells: Spot[]; v: number }[] = [];
@@ -366,15 +366,18 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
           const cells = Array.from({ length: long }, (_, i) => along ? at(u, v + i) : at(u + i, v));
           if (!cells.every(room4) || cells.some((c) => local(c.x, c.y).u === LANE_U)) continue;
           const keys = cells.map((c) => key(c.x, c.y)), on = keys.some((k) => all.has(k));
+          // the others of its unit: a few tiles away, never side by side
+          const apart = Math.min(...group.flatMap((g) => cells.map((c) => Math.max(Math.abs(c.x - g.x), Math.abs(c.y - g.y)))));
+          if (apart < 3) continue;
           if (!loose && !keys.some((k) => beside(k).some((b) => all.has(b)))) continue;
           // the angle of a hall that turns is the place for a well
           const walls = new Set(keys.flatMap((k) => beside(k).flatMap((b, s) => isBody(b) ? [s % 2] : []))).size;
           const close = others.filter(([x, y]) => cells.some((c) => Math.max(Math.abs(c.x - x), Math.abs(c.y - y)) <= 2)).length;
-          found.push({ cells, v: (u === SIDE_U && v > 0 ? 6 : on ? 0 : 5) + 2 * walls - 5 * close - 0.35 * Math.abs(v - 2) - 0.25 * Math.abs(u) + 3 * hash(ask.seed, u, v, n) });
+          found.push({ cells, v: (u === SIDE_U && v > 0 ? 6 : on ? 0 : 5) + 2 * walls - 5 * close - 0.35 * Math.abs(v - 2) - 0.25 * Math.abs(u) + 3 * hash(ask.seed, u, v, n) - (group.length ? 1.5 * Math.abs(apart - 4) : 0) });
         }
       }
     }
-    return found.sort((a, b) => b.v - a.v).slice(0, loose ? undefined : 200).find((m) => walk([], m.cells).lost <= now)?.cells ?? (loose ? null : place(long, true));
+    return found.sort((a, b) => b.v - a.v).slice(0, loose ? undefined : 200).find((m) => walk([], m.cells).lost <= now)?.cells ?? (loose || group.length ? null : place(long, true));
   }
 
   /** The places of a yard: the angles between halls and ways first, side by side with what is ground. */
@@ -608,8 +611,11 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
       if (cells && sign) put(cells[0], sign.name, sign.turn), put(cells[1], block.cell);
     } else {
       const name = [...kit.defs].find(([, d]) => tileLayer(d) === unit.target)?.[0];
-      const cells = name ? place(1) : null;
-      if (cells) put(cells[0], name!, Math.floor(4 * hash(ask.seed, cells[0].x, cells[0].y)));
+      for (let j = 0; name && j < (unit.group ?? 1); j++) {
+        const cells = place(1, false, added);
+        if (!cells) break;
+        put(cells[0], name, Math.floor(4 * hash(ask.seed, cells[0].x, cells[0].y)));
+      }
     }
     for (const t of added) {
       grown.push(t);

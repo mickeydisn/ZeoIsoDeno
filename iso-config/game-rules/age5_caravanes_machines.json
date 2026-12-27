@@ -977,6 +977,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "cutstone", "n": 2 }],
             "seconds": 8
           },
@@ -1120,6 +1121,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "cutstone", "n": 2 }],
             "seconds": 8
           },
@@ -1719,6 +1721,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 4,
             "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
             "seconds": 6
           },
@@ -1853,6 +1856,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 4,
             "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
             "seconds": 6
           },
@@ -2035,6 +2039,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "wood", "n": 3 }],
             "seconds": 5
           },
@@ -2483,6 +2488,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 2,
             "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }],
             "seconds": 8
           },
@@ -2713,6 +2719,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
             "seconds": 8
           },
@@ -3010,6 +3017,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 2,
             "cost": [{ "id": "plank", "n": 3 }],
             "seconds": 6
           },

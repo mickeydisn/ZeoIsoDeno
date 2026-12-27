@@ -3,6 +3,7 @@
  * The rules give one gain for each family (`levels`) and the materials of each age (`levelCosts`); the
  * reader writes on every build what each of its levels gives, so no build is described by hand. Pure.
  */
+import { counted } from "./growFree.ts";
 import { isObject } from "../core/json.ts";
 import type { Reader } from "./rulesReader.ts";
 import type { BuildDef, Placed, Rules, Stack, ExtractorDef, PlanterDef } from "./types.ts";
@@ -95,7 +96,7 @@ export const levelOf = (p: Placed): number => p.level ?? 1;
 export function standingLevel(def: BuildDef | undefined, p: Placed): number {
   const sizes = def?.levels?.[0]?.gain === "size" ? def.grows!.sizes! : undefined;
   if (!sizes) return levelOf(p);
-  const has = [...p.grow?.done ?? [], ...p.grow?.order?.units ?? []].reduce((n, u) => n + u.n, 0);
+  const has = counted(def!.grows, [...p.grow?.done ?? [], ...p.grow?.order?.units ?? []]);
   const needs = sizes.findIndex((n) => n >= has);
   return Math.max(levelOf(p), needs < 0 ? sizes.length : needs + 1);
 }

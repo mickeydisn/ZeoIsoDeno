@@ -7,6 +7,7 @@
  * The cause is not guessed: the piece is tried again as if one cause were not there, and is said to be stopped by it
  * when it then finds its room. Pure but for `grow`.
  */
+import { counted } from "../../../../../libs/engine/game/growFree.ts";
 import { askGround, askOf, askUnits, fromOf, growCauses, type GrowCause, type GrowGround, growsOf, merged, unitsOf } from "../../../../../libs/engine/game/growing.ts";
 import { waysOf } from "../../../../../libs/engine/game/quarterWays.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowsDef } from "../../../../../libs/engine/game/growTypes.ts";
@@ -165,7 +166,7 @@ export class GrowBlocks {
     const base = this.base!, units = askUnits(base.g, [kind]);
     const end = (t: Tried) => (this.tried.set(at, t), this.step());
     // the free ways grow with the units that come before
-    const ways = base.ask.ways && { ways: waysOf(base.g, unitsOf(from.done).length) };
+    const ways = base.ask.ways && { ways: waysOf(base.g, counted(base.g, from.done)) };
     const send = (blocked: string[], got: (a: GrowAnswer) => void, roads = true, slope = true) => {
       const turn = ++this.turn, { roads: lanes, land, ...ask } = base.ask;
       this.asked = this.now();

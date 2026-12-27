@@ -72,6 +72,18 @@ export interface GrowKind {
   gives?: { beds?: number; hands?: number; dweller?: Dweller; dwellerAge?: number; capacity?: number; storeAge?: number; work?: GrowWork; grove?: true };
   /** At most this many units for each yard grown (the kind whose target is "FP"), and this many without one. */
   perYard?: number;
+  /**
+   * A decoration of one small piece on one tile: the tiles one unit places, spread along the ways. It counts for one
+   * unit, gives what one gives, and leaves as one. With `way`: how long the stretch of way is.
+   */
+  group?: number;
+  /**
+   * A free widening of a way (research.ts): `courts`, little courts on both sides of a stretch; `wide`, a stretch two
+   * tiles across. Such a unit counts in neither `max`, `sizes` nor `tiers`; `most` is its only limit.
+   */
+  way?: "courts" | "wide";
+  /** Of a `way` kind: the units a building takes at most. */
+  most?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
   dearer?: number;
 }
@@ -191,7 +203,7 @@ export interface GrowAsk {
    * the levels of `grown` (more numbers are not read).
    */
   from?: Pick<GrowState, "names" | "grown" | "done"> & Partial<Pick<GrowState, "closed" | "relief">>;
-  units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number }[];
+  units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number; group?: number; way?: GrowKind["way"] }[];
   /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
   blocked: string[];
   /** For a new building, apart from `blocked`: the way to its door, kept free unless it starts with its own gate. */

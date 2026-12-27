@@ -9,6 +9,7 @@
  *   demo.removals(id); demo.demolishKind(id, "ring6");   // one building of a kind, when the game lets it leave
  *   demo.additions(id, 6);                                 // the pieces the list may add now, and why not
  */
+import { counted, isWayKind } from "../../../../libs/engine/game/growFree.ts";
 import { askUnits, growRoom, growsOf, merged, nextAsk, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { cutAsk, cutLoss, growRemovable, stillFits } from "@iso-engine/game/growRemove.ts";
@@ -238,7 +239,8 @@ export class Demo {
   }
   /** The pieces it has, one by one, and those still to come. */
   size(p: Placed): { done: number; coming: number; max: number } {
-    return { done: unitsOf(p.grow!.done).length, coming: unitsOf(p.grow!.order?.units ?? []).length + (this.luck.get(p.id)?.left ?? 0), max: growsOf(this.rules, p)!.max };
+    const g = growsOf(this.rules, p)!;
+    return { done: counted(g, p.grow!.done), coming: counted(g, p.grow!.order?.units ?? []) + (this.luck.get(p.id)?.left ?? 0), max: g.max };
   }
   /** The counts of the three levels of a quarter (small, medium, large): those the game gives it, else one third, two thirds and all of it. */
   levels(p: Placed): number[] {
@@ -329,7 +331,7 @@ export class Demo {
     const p = this.quarter(id);
     if (!p) return false;
     const { done, coming, max } = this.size(p);
-    if (done + coming >= max) return this.say({ text: `Ce quartier est complet : ${max} morceaux.`, bad: true }), false;
+    if (done + coming >= max && !isWayKind(growsOf(this.rules, p), kind)) return this.say({ text: `Ce quartier est complet : ${max} morceaux.`, bad: true }), false;
     const no = this.additions(id, this.ageOf(p.build, kind)).find((a) => a.kind === kind);
     if (no?.state === "held") return this.say({ text: no.why!, bad: true }), false;
     const ok = this.act({ type: "growOrder", id, units: merged([...unitsOf(p.grow!.order?.units ?? []), kind]) });
@@ -573,7 +575,7 @@ export class Demo {
     const named = (kind: string) => g.kinds.find((k) => k.id === kind)?.name ?? kind;
     const byRules = (k: GrowKind): string | undefined => {
       const r = room.kinds.find((x) => x.id === k.id)!;
-      if (room.total >= room.max) return `Quartier complet : ${room.max} morceaux.`;
+      if (room.total >= room.max && !k.way) return `Quartier complet : ${room.max} morceaux.`;
       if (final.has(k.id)) return "C’est le maximum pour ce morceau.";
       if (r.can) return undefined;
       if (r.limit === 0 && r.opens) return `À partir de ${r.opens} morceaux.`;

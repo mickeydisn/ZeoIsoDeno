@@ -589,6 +589,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 2 }],
             "seconds": 5
           },
@@ -817,6 +818,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 2,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
             "seconds": 5
           },
@@ -1409,6 +1411,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
+            "group": 3,
             "cost": [{ "id": "wood", "n": 4 }],
             "seconds": 6,
             "gives": { "work": { "build": "banc" } }

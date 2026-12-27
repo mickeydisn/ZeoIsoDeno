@@ -91,6 +91,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   const nameId = (n: string) => names.indexOf(n) < 0 ? names.push(n) - 1 : names.indexOf(n);
   const encode = (t: Placed): GrowCell => [t.x, t.y, nameId(t.name), t.turn, 0]; // one picture for each tile
   const blocked = new Set(ask.blocked), roads = new Set(ask.roads ?? []);
+  /** The widened stretches of way (`GrowKind.way`): grown ground tiles, with the age of their paving. */
+  const wide = new Map(kept.flatMap(([x, y, n]) => { const m = names[n].match(/^Ground(\d)/); return m ? [[key(x, y), +m[1]] as [string, number]] : []; }));
   const free = (x: number, y: number) => Math.max(Math.abs(x), Math.abs(y)) < ask.reach && !blocked.has(key(x, y)) && !roads.has(key(x, y));
 
   // what stands already
@@ -225,7 +227,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       if (KINDS[s.kind]?.how === "side" || s === side) continue;
       if (isHall(s)) { if (!doorHall(s, all, from)) return null; } else if (!(isThing(s) ? cellsOf(s).flatMap((p) => around(key(p.x, p.y))) : doorsOf(s).slice(0, 2)).some(seen)) return null;
     }
-    if (![...ring.keys(), ...lane].every(seen)) return null;
+    if (![...ring.keys(), ...lane, ...wide.keys()].every(seen)) return null;
     return earth.flat || !more.length || hallDoors(all, from, pins(more)) ? from : null;
   }
   /** How a hall is drawn among the others, with a door that can be reached. */
@@ -254,8 +256,9 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     return !c || on.length > 2 ? [] : [0, 1, 2, 3].filter((d) => !on.includes(d)).map((d) => ({ x: c.x + 3 * SIDES[d][0], y: c.y + 3 * SIDES[d][1] })).filter((p) => { const q = local(p); return free(p.x, p.y) && Math.max(u0 - q.u, q.u - u1, v0 - q.v, q.v - v1) > 2; });
   };
   /** The best place of one more `kind`. */
-  function place(kind: string, n: number): Stamp | null {
+  function place(kind: string, n: number, group: readonly Stamp[] = []): Stamp | null {
     const k = KINDS[kind], full = solids(), thing = k.how === "thing";
+    const variant = Math.floor(3 * hash(ask.seed, n, 9));
     const things = new Set(stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))));
     const halls = new Map(stamps.filter(isHall).flatMap((s) => cellsOf(s).map((p) => [key(p.x, p.y), s] as const)));
     const doors = new Set(stamps.flatMap((s) => isHall(s) ? row(s.kind) === row(kind) || (manners.lean && k.joint !== undefined) ? [] : [0, 1, 2, 3].flatMap((d) => doorsOf(s, d).slice(0, 1)) : isThing(s) ? [] : doorsOf(s).slice(0, 2)));
@@ -263,21 +266,27 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     // the ground the fence goes round: what makes it larger costs
     const xs = [...full.keys(), ...ring.keys()].map(spot), box = [Math.min(...xs.map((c) => c[0])), Math.min(...xs.map((c) => c[1])), Math.max(...xs.map((c) => c[0])), Math.max(...xs.map((c) => c[1]))], area = (box[2] - box[0] + 1) * (box[3] - box[1] + 1);
     const room = earth.room(pins()), spread = wayRoom(), level = (s: Stamp, cells: readonly Spot[], at?: number) => room.best(cells, hasDoor(s) ? doorsOf(s).slice(0, 2).filter((k) => free(...spot(k))) : [], at);
-    const wings = forks ? wingsLeft() : [], same = stamps.filter((s) => row(s.kind) === row(kind)), look = LOOKS[Math.floor(3 * hash(ask.seed, n, 9))];
+    const wings = forks ? wingsLeft() : [], same = stamps.filter((s) => row(s.kind) === row(kind)), look = LOOKS[(variant + group.length) % 3];
     for (let x = -span; x <= span; x++) {
       for (let y = -span; y <= span; y++) {
         for (let turn = 0; turn < (k.how === "hall" ? 1 : 4); turn++) {
           const s: Stamp = { kind, x, y, turn, look: thing ? look : "Lone", up: 0 }, cells = cellsOf(s);
-          if (cells.some((p) => !free(p.x, p.y) || full.has(key(p.x, p.y)) || ring.has(key(p.x, p.y)) || lane.has(key(p.x, p.y)) || doors.has(key(p.x, p.y)) || local(p).v < (thing ? first : before ? -Infinity : 1) || (before && inAvenue(p)))) continue;
+          if (cells.some((p) => !free(p.x, p.y) || full.has(key(p.x, p.y)) || wide.has(key(p.x, p.y)) || ring.has(key(p.x, p.y)) || lane.has(key(p.x, p.y)) || doors.has(key(p.x, p.y)) || local(p).v < (thing ? first : before ? -Infinity : 1) || (before && inAvenue(p)))) continue;
           const c = middle(s), l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y));
           const [dx, dy] = SIDES[turn], facing = (court.x - c.x) * dx + (court.y - c.y) * dy, aside = Math.abs((court.x - c.x) * dy) + Math.abs((court.y - c.y) * dx);
           let cost = 0.35 * hash(ask.seed, x, y, n), joinsAt: number[] = [];
           if (flag) cost += PULL * (thing ? 0.3 : 1) * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
           if (thing) {
             // beside a way, in a gap no larger thing can use
-            const by = around(key(x, y)), ways = by.filter((b) => ring.has(b) || lane.has(b)).length, walls = by.filter((b) => full.has(b)).length;
+            const by = around(key(x, y)), ways = by.filter((b) => ring.has(b) || lane.has(b) || wide.has(b)).length, walls = by.filter((b) => full.has(b)).length;
             if (!ways && !walls) continue;
             if (by.some((b) => things.has(b))) continue;
+            // the others of its unit: a few tiles away, along the ways, never piled up
+            if (group.length) {
+              const apart = Math.min(...group.map((o) => Math.max(Math.abs(o.x - x), Math.abs(o.y - y))));
+              if (apart < 3) continue;
+              cost += 0.8 * Math.abs(apart - 4) + (ways ? 0 : 3);
+            }
             if (wings.some((p) => Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 1)) continue;
             cost += (ways ? 0 : 1.5) + (walls ? 0 : 2) + Math.abs(l.u) * 0.05 + (lane.has(by[turn]) || ring.has(by[turn]) ? 0 : 1) - (l.v < 2 && Math.abs(l.u - LANE_U) === 1 ? 2 : 0) + near(s, stamps.filter(isThing)) * 0.8;
           } else {
@@ -374,7 +383,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     const ground = reach();
     if (!ground) return null;
     const laid = (ask.from?.closed ?? []).filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1])).filter((k) => ground.has(k));
-    const used = laid.filter((k) => !ring.has(k) && !lane.has(k)).length, steps = stepsFrom([...ring.keys(), ...lane, ...laid], ground), { now, most } = ask.ways;
+    const used = laid.filter((k) => !ring.has(k) && !lane.has(k) && !wide.has(k)).length, steps = stepsFrom([...ring.keys(), ...lane, ...wide.keys(), ...laid], ground), { now, most } = ask.ways;
     return (doors) => {
       const more = Math.min(...doors.map((d) => steps.get(d) ?? Infinity));
       if (more === Infinity) return 0; // `reach` says whether somebody can come
@@ -443,7 +452,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   const trails = !!manners.trails && big;
   /** Ways that lead nowhere go: an end that is no door, no thing and not the way in. */
   function prune(way: Map<string, number>, goals: readonly { doors: string[] }[], linked: ReadonlySet<string>): void {
-    const keep = new Set([...goals.flatMap((g) => g.doors), ...lane, ...(trails ? [] : ring.keys()), ...(manners.trails ? [] : stamps.filter(isThing).flatMap((s) => around(key(s.x, s.y))))]), square = new Set(trails ? stamps.filter((s) => s === side).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))) : []);
+    const keep = new Set([...goals.flatMap((g) => g.doors), ...lane, ...wide.keys(), ...(trails ? [] : ring.keys()), ...(manners.trails ? [] : stamps.filter(isThing).flatMap((s) => around(key(s.x, s.y))))]), square = new Set(trails ? stamps.filter((s) => s === side).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))) : []);
     for (const k of way.keys()) for (let e = k; e && !keep.has(e) && way.has(e) && (trails || !ring.has(e));) {
       const on = around(e).filter((n) => way.has(n) || square.has(n) || ((manners.trails || manners.everyDoor) && linked.has(n)));
       if (on.length > 1) break;
@@ -462,15 +471,64 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     return best ? best.cells.filter((p) => !had.has(key(p.x, p.y))).map((p) => ({ kind, ...p, turn: (best.d + 1) % 2, look: "Lone", up: side!.up })) : null;
   }
 
+  /**
+   * A free widening of a way: the straight stretch of `long` tiles where the most ground can be paved beside it, on
+   * both sides (`courts`) or on one (`wide`). The stretch and its sides are kept. False: no way can be widened.
+   */
+  function widen(how: "courts" | "wide", long: number, n: number): [number, number, number][] {
+    const ground = reach();
+    if (!ground) return [];
+    const shut = ask.from?.closed ?? [], full = solids();
+    const ways = new Set([...ring.keys(), ...lane, ...shut.filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1]))].filter((k) => ground.has(k)));
+    const upOf = new Map(shut.map((c, i) => [key(c[0], c[1]), ask.from?.relief?.[(ask.from?.grown.length ?? 0) + i] ?? 0]));
+    const open = (k: string) => ground.has(k) && free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first && !full.has(k) && !ways.has(k) && !wide.has(k) && !lane.has(k);
+    let best: { cells: [number, number, number][]; worth: number } | null = null;
+    for (let size = long; size > 0 && !best; size--) {
+      for (const from of ways) {
+        const [x, y] = spot(from);
+        for (const [ax, ay] of [[1, 0], [0, 1]]) {
+          const stretch = Array.from({ length: size }, (_, i) => key(x + i * ax, y + i * ay));
+          if (!stretch.every((k) => ways.has(k) && !wide.has(k))) continue;
+          const up = upOf.get(from) ?? 0, held = pins();
+          if (!earth.flat && !stretch.every((k) => (upOf.get(k) ?? 0) === up && earth.holds(held, k, up, true) && (held.set(k, up, true), true))) continue;
+          const paving = how === "courts" ? Math.max(1, age - 2) : age;
+          // courts: the three tiles across, the way in the middle when both sides are free, else at the edge (a wall on
+          // one side). A wide way: one more lane, on either side
+          for (const band of how === "courts" ? [[-1, 1], [1, 2], [-1, -2]] : [[1], [-1]]) {
+            const across = band.flatMap((s) => stretch.map((k) => key(spot(k)[0] + s * ay, spot(k)[1] + s * ax)));
+            const fresh = across.filter((k) => open(k) && (earth.flat || earth.holds(held, k, up, true)));
+            // courts may lean on what is paved already, so long as they pave something
+            if (!fresh.length || across.some((k) => !fresh.includes(k) && (how === "wide" || !ways.has(k)))) continue;
+            const by = fresh.some((k) => around(k).some((m) => wide.has(m)));
+            const worth = fresh.length + (band[0] + band.at(-1)! === 0 ? size : 0) - (by ? 4 : 0) - 0.12 * Math.hypot(x - court.x, y - court.y) + 0.5 * hash(ask.seed, x, y, n, ax);
+            if (best && worth <= best.worth) continue;
+            best = { worth, cells: [...stretch.map((k): [number, number, number] => [...spot(k), age]), ...fresh.map((k): [number, number, number] => [...spot(k), paving])] };
+          }
+        }
+      }
+    }
+    for (const [x, y, paving] of best?.cells ?? []) wide.set(key(x, y), paving), ups.set(key(x, y), upOf.get(key(x, y)) ?? upOf.get(key(best!.cells[0][0], best!.cells[0][1])) ?? 0);
+    return best?.cells ?? [];
+  }
+
   side = stamps.find((s) => s.kind === startKind)!;
   const steps: { cell: GrowCell; unit: number }[] = [], done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
   ask.units.forEach((unit, i) => {
+    const put = (t: Placed) => { const cell = encode(t); kept.push(cell), steps.push({ cell, unit: i }); };
+    if (unit.way) {
+      for (const [x, y, paving] of widen(unit.way, unit.group ?? 1, done + i)) put({ x, y, name: `Ground${paving}SingleA`, turn: 0 });
+      return;
+    }
     const kind = KINDS[unit.target];
     if (!kind || kind.age > age) return;
-    const one = kind.how === "side" ? null : place(unit.target, done + i), added = kind.how === "side" ? coverSide(unit.target) ?? [] : one ? [one] : [];
-    for (const s of added) {
-      stamps.push(s), raise(s);
-      for (const t of tilesOf(s)) { const cell = encode(t); kept.push(cell), steps.push({ cell, unit: i }); }
+    const add = (s: Stamp) => { stamps.push(s), raise(s), tilesOf(s).forEach(put); };
+    if (kind.how === "side") return (coverSide(unit.target) ?? []).forEach(add);
+    // a small decoration comes several at a time: as many as find a place, at least one
+    const group: Stamp[] = [];
+    for (let j = 0; j < (kind.how === "thing" ? unit.group ?? 1 : 1); j++) {
+      const s = place(unit.target, done + i, group);
+      if (!s) break;
+      group.push(s), add(s);
     }
   });
   if (ask.units.length && !steps.length) return { ok: false, why: "no_room" };
@@ -526,6 +584,20 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     for (const k of back.keys()) { if (g.doors.includes(k)) break; for (const n of around(k)) if (!back.has(n) && from.has(n)) back.set(n, k); }
     for (let k = g.doors[0]; k && !way.has(k) && !roofs.has(k); k = back.get(k) ?? "") if (!linked.has(k)) way.set(k, g.age);
   }
+  // a widened stretch the ways went away from is joined to them again
+  const joinedUp = new Set<string>();
+  for (const start of wide.keys()) {
+    if (joinedUp.has(start)) continue;
+    const stretch = new Set([start]);
+    for (const k of stretch) for (const n of around(k)) if (wide.has(n)) stretch.add(n);
+    for (const k of stretch) joinedUp.add(k);
+    if ([...stretch].some((k) => way.has(k) || around(k).some((n) => way.has(n)))) continue;
+    const near = [...stretch].find((k) => from.has(k));
+    if (!near) continue;
+    if (manners.winding) wind({ doors: [near], age, far: true }, from, way, linked);
+    else for (let k = near; k && !way.has(k) && !roofs.has(k); k = from.get(k) ?? "") way.set(k, age);
+  }
+  for (const [k, paving] of wide) way.set(k, paving);
   if (manners.winding) prune(way, goals, linked);
   if (flag) spur(way, from, linked);
   // a way widens here and there, by the doors and near the court

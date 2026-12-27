@@ -61,7 +61,7 @@ Deno.test("quarters 6: grown to full size, each piece at the work of its buildin
   for (const b of ["grow_research5", "grow_store5", "grow_craft6", "grow_home6"]) {
     const g = def(b).grows!, age = b.slice(-1), { t, id, size, done } = full(b);
     assertEquals(size, g.max, b);
-    const mine = g.kinds.filter((k) => k.id.endsWith(age));
+    const mine = g.kinds.filter((k) => k.id.endsWith(age) && !k.way); // the free widenings are no piece of the size
     assertEquals(mine.filter((k) => !done.has(k.id)).map((k) => k.id), [], b);
     for (const k of mine.filter((k) => k.gives?.work)) {
       const part = t.s.placed.find((p) => p.part?.of === id && p.part.kind === k.id);
