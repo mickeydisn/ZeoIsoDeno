@@ -698,7 +698,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "plot": 0
             }
           },
           {
@@ -724,7 +725,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "plot": 1
             }
           },
           {
@@ -750,7 +752,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "plot": 1
             }
           },
           {
@@ -776,7 +779,8 @@
               "twin": 2,
               "longhut": 1,
               "patch": 2,
-              "shade": 1
+              "shade": 1,
+              "plot": 1
             }
           }
         ],
@@ -1059,6 +1063,18 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "plot",
+            "name": "Grande place",
+            "text": "Une grande place plantée, pour se retrouver.",
+            "target": "plot",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 16 }, { "id": "beam", "n": 6 }],
+            "seconds": 50,
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
           }
         ]
       }
@@ -1369,7 +1385,8 @@
               "desks": 1,
               "herbs": 1,
               "gallery3": 1,
-              "thing3": 1
+              "thing3": 1,
+              "garth": 0
             }
           },
           {
@@ -1386,7 +1403,8 @@
               "desks": 1,
               "herbs": 2,
               "gallery3": 2,
-              "thing3": 3
+              "thing3": 3,
+              "garth": 1
             }
           },
           {
@@ -1403,7 +1421,8 @@
               "desks": 2,
               "herbs": 3,
               "gallery3": 3,
-              "thing3": 6
+              "thing3": 6,
+              "garth": 1
             }
           },
           {
@@ -1420,7 +1439,8 @@
               "desks": 2,
               "herbs": 3,
               "gallery3": 3,
-              "thing3": 8
+              "thing3": 8,
+              "garth": 1
             }
           }
         ],
@@ -1593,6 +1613,18 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }],
             "seconds": 6
+          },
+          {
+            "id": "garth",
+            "name": "Cour du savoir",
+            "text": "Un grand cloître, pour marcher et discuter.",
+            "target": "garth",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 6 }],
+            "seconds": 60,
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
           }
         ]
       }

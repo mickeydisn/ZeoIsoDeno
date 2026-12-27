@@ -5,6 +5,7 @@
  */
 import { HOME_KINDS, type HomeKind } from "./homesKinds.ts";
 import type { Family } from "./researchKinds.ts";
+import { plazas } from "./researchKinds.ts";
 
 /** The houses of age 5 alone. */
 export const HOME5_KINDS: Readonly<Record<string, HomeKind>> = {
@@ -22,4 +23,4 @@ export const HOME5_KINDS: Readonly<Record<string, HomeKind>> = {
 };
 /** With those of the ages before. */
 export const HOMES5_KINDS: Readonly<Record<string, HomeKind>> = { ...HOME5_KINDS, ...HOME_KINDS };
-export const HOMES5: Family = { kinds: HOMES5_KINDS, courts: { 5: "plaza" }, manners: { row: 6, trees: 0.55, varied: true, winding: true, bends: true, everyDoor: true, lean: 26, along: true } };
+export const HOMES5: Family = { kinds: { ...HOMES5_KINDS, ...plazas({ 5: "plaza" }) }, courts: { 5: "plaza" }, manners: { row: 6, trees: 0.55, varied: true, winding: true, bends: true, everyDoor: true, lean: 26, along: true } };

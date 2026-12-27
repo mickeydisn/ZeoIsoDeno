@@ -4,6 +4,7 @@
  * The layout is that of research.ts, with this family. Pure.
  */
 import type { Family, SiteKind } from "./researchKinds.ts";
+import { plazas } from "./researchKinds.ts";
 
 export interface HomeKind extends SiteKind {
   /** Beds (the rules say the same, game-rules/). */
@@ -49,5 +50,5 @@ export const HOME_KINDS: Readonly<Record<string, HomeKind>> = {
 /** The shared ground each one starts with, five tiles by five. */
 export const HOME_COURT: Readonly<Record<number, string>> = { 1: "hearth", 2: "well", 3: "plot", 4: "square" };
 /** Houses of all heights in one row, huts apart from each other, ways that wander. */
-export const HOMES: Family = { kinds: HOME_KINDS, courts: HOME_COURT, manners: { row: 4, trees: 0.62, varied: true, loose: true, winding: true } };
+export const HOMES: Family = { kinds: { ...HOME_KINDS, ...plazas(HOME_COURT) }, courts: HOME_COURT, manners: { row: 4, trees: 0.62, varied: true, loose: true, winding: true } };
 export const homesUpTo = (age: number): string[] => Object.keys(HOME_KINDS).filter((k) => HOME_KINDS[k].age <= age);

@@ -435,7 +435,8 @@
               "racks": 1,
               "patch": 1,
               "shade": 0,
-              "thing1": 1
+              "thing1": 1,
+              "hearth": 0
             }
           },
           {
@@ -449,7 +450,8 @@
               "racks": 1,
               "patch": 2,
               "shade": 1,
-              "thing1": 3
+              "thing1": 3,
+              "hearth": 1
             }
           },
           {
@@ -463,7 +465,8 @@
               "racks": 2,
               "patch": 3,
               "shade": 2,
-              "thing1": 5
+              "thing1": 5,
+              "hearth": 1
             }
           },
           {
@@ -477,7 +480,8 @@
               "racks": 3,
               "patch": 4,
               "shade": 2,
-              "thing1": 8
+              "thing1": 8,
+              "hearth": 1
             }
           }
         ],
@@ -587,6 +591,18 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 2 }],
             "seconds": 5
+          },
+          {
+            "id": "hearth",
+            "name": "Grande place",
+            "text": "La grande place du foyer, où tout le hameau se retrouve.",
+            "target": "hearth",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 16 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 3 }],
+            "seconds": 30,
+            "seats": { "n": 6, "does": ["chat", "rest", "eat"] }
           }
         ]
       }
@@ -709,19 +725,19 @@
         "tiers": [
           {
             "upTo": 3,
-            "most": { "elder": 1, "niche": 1, "stars": 0, "rack": 1, "hides": 1, "thing1": 1 }
+            "most": { "elder": 1, "niche": 1, "stars": 0, "rack": 1, "hides": 1, "thing1": 1, "circle": 0 }
           },
           {
             "upTo": 6,
-            "most": { "elder": 2, "niche": 1, "stars": 1, "rack": 1, "hides": 1, "thing1": 2 }
+            "most": { "elder": 2, "niche": 1, "stars": 1, "rack": 1, "hides": 1, "thing1": 2, "circle": 1 }
           },
           {
             "upTo": 11,
-            "most": { "elder": 2, "niche": 2, "stars": 1, "rack": 2, "hides": 2, "thing1": 4 }
+            "most": { "elder": 2, "niche": 2, "stars": 1, "rack": 2, "hides": 2, "thing1": 4, "circle": 1 }
           },
           {
             "upTo": 16,
-            "most": { "elder": 3, "niche": 3, "stars": 1, "rack": 4, "hides": 2, "thing1": 6 }
+            "most": { "elder": 3, "niche": 3, "stars": 1, "rack": 4, "hides": 2, "thing1": 6, "circle": 1 }
           }
         ],
         "kinds": [
@@ -803,6 +819,18 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
             "seconds": 5
+          },
+          {
+            "id": "circle",
+            "name": "Cour du savoir",
+            "text": "Le grand cercle de pierres levées, pour écouter les anciens.",
+            "target": "circle",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 14 }, { "id": "rope", "n": 3 }],
+            "seconds": 30,
+            "seats": { "n": 6, "does": ["chat", "rest", "eat"] }
           }
         ]
       }

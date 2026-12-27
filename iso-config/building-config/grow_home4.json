@@ -5,6 +5,7 @@
   "graph": "grow_home4",
   "layers": {
     "square": { "kit3d": { "kit": "home4_square" } },
+    "core4": { "kit3d": { "kit": "home4_core" } },
     "hut": { "kit3d": { "kit": "home1_hut" } },
     "oval": { "kit3d": { "kit": "home1_oval" } },
     "twin": { "kit3d": { "kit": "home1_twin" } },
@@ -255,6 +256,38 @@
         ]
       },
       "look3d": { "kit": "home4_square_b", "overrides": { "cell": 24 } }
+    },
+    "Core4Lone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-home4_core_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-home4_core_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-home4_core_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-home4_core_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "home4_core", "overrides": { "cell": 0 } }
+    },
+    "Core4Lone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-home4_core_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-home4_core_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-home4_core_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-home4_core_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "home4_core", "overrides": { "cell": 1 } }
     },
     "HutLone0": {
       "draw": {

@@ -987,7 +987,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "well": 0
             }
           },
           {
@@ -1006,7 +1007,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 1,
-              "shade": 0
+              "shade": 0,
+              "well": 1
             }
           },
           {
@@ -1025,7 +1027,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "well": 1
             }
           },
           {
@@ -1044,7 +1047,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "well": 1
             }
           }
         ],
@@ -1224,6 +1228,18 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "well",
+            "name": "Grande place",
+            "text": "La grande place du puits, avec ses bancs.",
+            "target": "well",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 8 }, { "id": "rope", "n": 3 }],
+            "seconds": 45,
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
           }
         ]
       }
@@ -2091,7 +2107,8 @@
               "tower": 0,
               "hives": 1,
               "gallery2": 1,
-              "thing2": 1
+              "thing2": 1,
+              "garden": 0
             }
           },
           {
@@ -2105,7 +2122,8 @@
               "tower": 1,
               "hives": 1,
               "gallery2": 2,
-              "thing2": 2
+              "thing2": 2,
+              "garden": 1
             }
           },
           {
@@ -2119,7 +2137,8 @@
               "tower": 1,
               "hives": 2,
               "gallery2": 3,
-              "thing2": 4
+              "thing2": 4,
+              "garden": 1
             }
           },
           {
@@ -2133,7 +2152,8 @@
               "tower": 1,
               "hives": 2,
               "gallery2": 3,
-              "thing2": 6
+              "thing2": 6,
+              "garden": 1
             }
           }
         ],
@@ -2259,6 +2279,18 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 6
+          },
+          {
+            "id": "garden",
+            "name": "Cour du savoir",
+            "text": "Un grand jardin de simples où l’on vient réfléchir.",
+            "target": "garden",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 10 }],
+            "seconds": 45,
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
           }
         ]
       }

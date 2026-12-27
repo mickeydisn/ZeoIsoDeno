@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 1: core1",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home1_core_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "home1_core" }
+}

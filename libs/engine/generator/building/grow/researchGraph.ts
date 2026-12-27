@@ -8,7 +8,7 @@ import type { Face, Phase } from "../types.ts";
 import { pieceFace } from "../assemble/pieces.ts";
 import { turnSides } from "../../voxelBuilding/edges.ts";
 import { cap, GROUND_SHAPES } from "./researchTiles.ts";
-import { COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge } from "./researchKinds.ts";
+import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge } from "./researchKinds.ts";
 
 /** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
 export interface SiteNames {
@@ -64,8 +64,9 @@ function models(site: SiteNames, age: number): One[] {
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
+  add(coreOf(age), age, CORE_SIZES[age].w, CORE_SIZES[age].d, ["Lone"]);
   for (const [kind, k] of Object.entries(kinds)) {
-    if (k.age > age) continue;
+    if (k.age > age || Object.values(courts).includes(kind)) continue;
     add(kind, k.age, k.w, k.d, k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
   }
   for (const a of site.links ?? []) if (a <= age) add(`gallery${a}`, a, 1, 1, ["Lone"]);
@@ -86,7 +87,7 @@ export function siteGraph(site: SiteNames, age: number): BuildingGraph {
   const faceLinks: [string, string][] = [
     ...labels.map((l): [string, string] => ["X", l]), ["path", "path"], ["0_all", "0_all"],
   ];
-  const hue = (l: string) => ({ path: "#c8b48c", grass: "#8fb56a", grove: "#6f9a4a", H: "#d9b05a", X: "#5c6b7a" })[l] ?? site.hues[site.family.kinds[l.replace(/Sign$/, "")]?.gives] ?? "#8fb56a";
+  const courts = Object.values(site.family.courts), hue = (l: string) => ({ path: "#c8b48c", grass: "#8fb56a", grove: "#6f9a4a", H: "#d9b05a", X: "#5c6b7a" })[l] ?? site.hues[courts.includes(l) ? "" : site.family.kinds[l.replace(/Sign$/, "")]?.gives] ?? "#8fb56a";
   return {
     version: ASSEMBLE_VERSION, name, description: text,
     layerColor: Object.fromEntries([...new Set([...startTileOptions, ...listFaceKey].map((t) => t.layer!))].map((l) => [l, hue(l)])),

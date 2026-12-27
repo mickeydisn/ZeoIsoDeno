@@ -90,10 +90,18 @@ export const RESEARCH_KINDS: Readonly<Record<string, ResearchKind>> = {
   thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
 };
 
-/** The court every research building starts with, five tiles by five. */
-export const COURT: Readonly<Record<ResearchAge, string>> = { 1: "circle", 2: "garden", 3: "garth", 4: "court" };
-export const RESEARCH: Family = { kinds: RESEARCH_KINDS, courts: COURT, manners: { row: 3, trees: 0.4 } };
+/** The side of a court. */
 export const COURT_SIZE = 5;
+/** The court of a research building of before, five tiles by five. */
+export const COURT: Readonly<Record<ResearchAge, string>> = { 1: "circle", 2: "garden", 3: "garth", 4: "court" };
+/** The great court of each age as one more piece: five tiles by five, apart and low. Its tiles are those of the court. */
+export const plazas = (courts: Readonly<Record<number, string>>): Record<string, SiteKind> =>
+  Object.fromEntries(Object.entries(courts).map(([age, court]) => [court, { age: +age, w: COURT_SIZE, d: COURT_SIZE, tall: 1, gives: "seats" }]));
+export const RESEARCH: Family = { kinds: { ...RESEARCH_KINDS, ...plazas(COURT) }, courts: COURT, manners: { row: 3, trees: 0.4 } };
+/** What a new building starts with instead: a small core of its age, the walk round it. */
+export const coreOf = (age: number): string => `core${age}`;
+/** Its tiles along the front and from front to back, by age. */
+export const CORE_SIZES: Readonly<Record<number, { w: number; d: number }>> = { 1: { w: 1, d: 1 }, 2: { w: 1, d: 1 }, 3: { w: 1, d: 1 }, 4: { w: 2, d: 1 }, 5: { w: 2, d: 2 }, 6: { w: 2, d: 2 } };
 /** The shapes a hall module may have among its neighbours: where it goes on at turn 0 (N, E, S, W). */
 export const HALL_PARTS: Readonly<Record<string, number[]>> = { Lone: [], End: [2], Line: [0, 2], Turn: [1, 2], Fork: [0, 1, 2] };
 /** The side of the door of each shape. */

@@ -367,7 +367,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "square": 0
             }
           },
           {
@@ -400,7 +401,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "square": 1
             }
           },
           {
@@ -433,7 +435,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "square": 1
             }
           },
           {
@@ -466,7 +469,8 @@
               "twin": 2,
               "longhut": 1,
               "patch": 2,
-              "shade": 1
+              "shade": 1,
+              "square": 1
             }
           }
         ],
@@ -859,6 +863,18 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "square",
+            "name": "Grande place",
+            "text": "Un grand square de ville, avec ses bancs.",
+            "target": "square",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "beam", "n": 6 }, { "id": "glass", "n": 4 }],
+            "seconds": 60,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ]
       }
@@ -1215,7 +1231,8 @@
               "glass": 0,
               "herbs": 1,
               "gallery4": 1,
-              "thing4": 1
+              "thing4": 1,
+              "court": 0
             }
           },
           {
@@ -1236,7 +1253,8 @@
               "glass": 1,
               "herbs": 1,
               "gallery4": 2,
-              "thing4": 3
+              "thing4": 3,
+              "court": 1
             }
           },
           {
@@ -1257,7 +1275,8 @@
               "glass": 2,
               "herbs": 2,
               "gallery4": 3,
-              "thing4": 6
+              "thing4": 6,
+              "court": 1
             }
           },
           {
@@ -1278,7 +1297,8 @@
               "glass": 2,
               "herbs": 3,
               "gallery4": 3,
-              "thing4": 8
+              "thing4": 8,
+              "court": 1
             }
           }
         ],
@@ -1512,6 +1532,18 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
             "seconds": 8
+          },
+          {
+            "id": "court",
+            "name": "Cour du savoir",
+            "text": "La grande cour d’honneur et ses colonnades.",
+            "target": "court",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 30 }, { "id": "glass", "n": 6 }, { "id": "steel", "n": 4 }],
+            "seconds": 80,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ]
       }
@@ -1561,7 +1593,8 @@
               "tarpit2": 1,
               "smelter2": 1,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "works": 0
             }
           },
           {
@@ -1593,7 +1626,8 @@
               "tarpit2": 1,
               "smelter2": 1,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "works": 1
             }
           },
           {
@@ -1625,7 +1659,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 2,
-              "hearth1": 2
+              "hearth1": 2,
+              "works": 1
             }
           },
           {
@@ -1657,7 +1692,8 @@
               "tarpit2": 3,
               "smelter2": 3,
               "slab1": 3,
-              "hearth1": 3
+              "hearth1": 3,
+              "works": 1
             }
           }
         ],
@@ -2011,6 +2047,18 @@
             "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "hearth", "worked": 0.5 } }
+          },
+          {
+            "id": "works",
+            "name": "Place des ateliers",
+            "text": "La grande place des ateliers, pour la pause.",
+            "target": "works",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "beam", "n": 12 }, { "id": "cutstone", "n": 20 }],
+            "seconds": 60,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ]
       }

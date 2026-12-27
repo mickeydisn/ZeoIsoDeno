@@ -5,6 +5,7 @@
   "graph": "grow_research3",
   "layers": {
     "garth": { "kit3d": { "kit": "research3_garth" } },
+    "core3": { "kit3d": { "kit": "research3_core" } },
     "elder": { "kit3d": { "kit": "research1_elder" } },
     "stars": { "kit3d": { "kit": "research1_stars" } },
     "rack": { "kit3d": { "kit": "research1_rack" } },
@@ -270,6 +271,22 @@
         ]
       },
       "look3d": { "kit": "research3_garth_b", "overrides": { "cell": 24 } }
+    },
+    "Core3Lone": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_core_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_core_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_core_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_core_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_core", "overrides": { "cell": 0 } }
     },
     "ElderLone0": {
       "draw": {

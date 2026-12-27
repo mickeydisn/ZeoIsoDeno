@@ -5,6 +5,7 @@
   "graph": "grow_home2",
   "layers": {
     "well": { "kit3d": { "kit": "home2_well" } },
+    "core2": { "kit3d": { "kit": "home2_core" } },
     "hut": { "kit3d": { "kit": "home1_hut" } },
     "oval": { "kit3d": { "kit": "home1_oval" } },
     "twin": { "kit3d": { "kit": "home1_twin" } },
@@ -161,6 +162,14 @@
     "WellLone24": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home2_well_b_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "home2_well_b", "overrides": { "cell": 24 } }
+    },
+    "Core2Lone": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "3d-home2_core_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home2_core_wall_0_1", "keyR": 0, "h": 1 }] }
+        ]
+      },
+      "look3d": { "kit": "home2_core", "overrides": { "cell": 0 } }
     },
     "HutLone0": {
       "draw": {

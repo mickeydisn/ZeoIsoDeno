@@ -125,13 +125,10 @@ Deno.test("demo: a kind the game lets leave loses exactly one building, the othe
 });
 
 Deno.test("demo: a kind the game keeps is refused, with its reason, and nothing changes", async () => {
-  const { demo, make, rest, said } = start(), id = (await make("grow_home6", { age: 6 }))!, p = () => demo.quarter(id)!;
-  demo.random(id, 4, 6);
+  const { demo, make, rest, said } = start(), id = (await make("grow_research4", { age: 4 }))!, p = () => demo.quarter(id)!;
+  demo.random(id, 6, 4);
   for (let i = 0; i < 6; i++) await rest();
-  for (let i = 0; i < 8 && demo.removals(id).some((r) => r.state === "asking"); i++) {
-    demo.removals(id);
-    await rest();
-  }
+  for (let i = 0; i < 12 && demo.removals(id).some((r) => r.state === "asking"); i++) await rest();
   const held = demo.removals(id).find((r) => r.state === "held" && r.why);
   assert(held, JSON.stringify(demo.removals(id)));
   const before = unitsOf(p().grow!.done), said0 = said.length;

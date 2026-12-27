@@ -6,6 +6,7 @@
   "layers": {
     "path": { "kit3d": { "kit": "craft4_ground" } },
     "works": { "kit3d": { "kit": "craft4_works" } },
+    "core4": { "kit3d": { "kit": "craft4_core" } },
     "hall4": { "kit3d": { "kit": "craft4_hall" } },
     "paper4": { "kit3d": { "kit": "craft4_paper" } },
     "book4": { "kit3d": { "kit": "craft4_book" } },
@@ -214,6 +215,37 @@
     "WorksLone24": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_works_c_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft4_works_c", "overrides": { "cell": 24 } }
+    },
+    "Core4Lone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft4_core_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_core_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_core_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft4_core_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft4_core", "overrides": { "cell": 0 } }
+    },
+    "Core4Lone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft4_core_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_core_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_core_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft4_core", "overrides": { "cell": 1 } }
     },
     "Hall4Lone0": {
       "draw": {

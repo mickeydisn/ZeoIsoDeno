@@ -6,6 +6,7 @@
  */
 import { CRAFT_KINDS, type CraftKind } from "./craftsKinds.ts";
 import type { Family } from "./researchKinds.ts";
+import { plazas } from "./researchKinds.ts";
 
 /** The trades of age 5 alone. */
 export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
@@ -35,4 +36,4 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
 };
 /** With those of the ages before. */
 export const CRAFTS5_KINDS: Readonly<Record<string, CraftKind>> = { ...CRAFT5_KINDS, ...CRAFT_KINDS };
-export const CRAFTS5: Family = { kinds: CRAFTS5_KINDS, courts: { 5: "turntable" }, manners: { row: 6, trees: 0.5, varied: true, winding: true, bends: true, everyDoor: true, lean: 17, along: true } };
+export const CRAFTS5: Family = { kinds: { ...CRAFTS5_KINDS, ...plazas({ 5: "turntable" }) }, courts: { 5: "turntable" }, manners: { row: 6, trees: 0.5, varied: true, winding: true, bends: true, everyDoor: true, lean: 17, along: true } };

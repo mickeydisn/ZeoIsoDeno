@@ -9,7 +9,8 @@ import { formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
 import { quarterGraph, quarterRecipe, QUARTERS } from "../grow/quarters6Graph.ts";
 import { CRAFT6_KINDS, HOME6_KINDS, openedBy, type QuarterKind, RESEARCH5_KINDS, STORE5_KINDS } from "../grow/quarters6Kinds.ts";
-import type { SiteKind } from "../grow/researchKinds.ts";
+import { CORE_SIZES, type SiteKind } from "../grow/researchKinds.ts";
+import { familyOf } from "../grow/siteFamilies.ts";
 import { cap } from "../grow/researchTiles.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";
 
@@ -101,3 +102,30 @@ for (const { id, court, own, list, early } of SITES) {
 }
 /** The tiles as drawn: what closes it lies over what is grown. */
 const cellsOf = (a: ReturnType<typeof grow> & { ok: true }) => new Map([...a.grown, ...a.closed].map(([x, y, t]) => [`${x},${y}`, a.names[t]]));
+
+Deno.test("a new quarter starts with its core and takes pieces and its great place; one with its old court still grows", () => {
+  const ids = [1, 2, 3, 4, 5, 6].map((n) => `grow_home${n}`).concat([1, 2, 3, 4, 5].map((n) => `grow_research${n}`), "grow_craft4", "grow_craft5", "grow_craft6", "grow_store5");
+  for (const id of ids) {
+    const { family, age } = familyOf(BUILDINGS[id])!, court = family.courts[age], C = cap(court), size = CORE_SIZES[age];
+    const own = Object.keys(family.kinds).filter((k) => k !== court && family.kinds[k].age === age && !["side", "thing"].includes(family.kinds[k].how ?? ""));
+    const list = [...Array.from({ length: 6 }, (_, i) => own[i % own.length]), court, own[0]];
+    let from: Parameters<typeof grow>[1]["from"];
+    for (const [n, target] of list.entries()) {
+      const r = grow(BUILDINGS[id], { config: id, seed: 3, reach: 27, blocked: [], units: [{ target, bias: "radial", targetFirst: true, steps: 1 }], ...(from ? { from } : {}) });
+      assert(r.ok, `${id}: no room for ${target}, piece ${n + 1}`);
+      from = { names: r.names, grown: r.grown, closed: r.closed, done: [{ kind: "x", n: n + 1 }] };
+    }
+    const count = (start: string) => from!.grown.filter((c) => from!.names[c[2]].startsWith(start)).length;
+    assertEquals([count(`Core${age}Lone`), count(`${C}Lone`)], [size.w * size.d, 25], id);
+
+    // a save of before: the gate at the north of the court of five by five
+    const names = ["HouseStart", ...Array.from({ length: 25 }, (_, i) => `${C}Lone${i}`)];
+    const grown = names.map((_, i): [number, number, number, number, number] => i ? [-3 + (i - 1) % 5, 3 + Math.floor((i - 1) / 5), i, 0, 0] : [0, 0, 0, 0, 0]);
+    const old = grow(BUILDINGS[id], { config: id, seed: 3, reach: 27, blocked: [], units: [{ target: own[0], bias: "radial", targetFirst: true, steps: 1 }], from: { names, grown, closed: [], done: [] } });
+    assert(old.ok && old.grown.length > grown.length, `${id}: the old one does not grow`);
+    assert(!old.names.some((n) => n.startsWith("Core")), id);
+    // its walk is where it was: nothing built on it
+    const walk = (x: number, y: number) => x >= -4 && x <= 2 && y >= 2 && y <= 8 && (x === -4 || x === 2 || y === 2 || y === 8);
+    assert(!old.grown.slice(grown.length).some(([x, y]) => walk(x, y)), `${id}: built on the walk`);
+  }
+});

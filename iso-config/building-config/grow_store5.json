@@ -6,6 +6,7 @@
   "layers": {
     "path": { "kit3d": { "kit": "store5_ground" } },
     "depot": { "kit3d": { "kit": "store5_depot_b" } },
+    "core5": { "kit3d": { "kit": "store5_core" } },
     "dock5": { "kit3d": { "kit": "store5_dock" } },
     "gate5": { "kit3d": { "kit": "store5_gate" } },
     "sort5": { "kit3d": { "kit": "store5_sort" } },
@@ -180,6 +181,70 @@
     "DepotLone24": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store5_depot_e_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "store5_depot_e", "overrides": { "cell": 24 } }
+    },
+    "Core5Lone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-store5_core_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-store5_core_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-store5_core_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "store5_core", "overrides": { "cell": 0 } }
+    },
+    "Core5Lone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-store5_core_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-store5_core_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-store5_core_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-store5_core_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-store5_core_wall_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "store5_core", "overrides": { "cell": 1 } }
+    },
+    "Core5Lone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-store5_core_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-store5_core_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-store5_core_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "store5_core", "overrides": { "cell": 2 } }
+    },
+    "Core5Lone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-store5_core_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-store5_core_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-store5_core_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-store5_core_door_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-store5_core_door_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "store5_core", "overrides": { "cell": 3 } }
     },
     "Dock5Lone0": {
       "draw": {

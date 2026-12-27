@@ -338,6 +338,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-craft4_core.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-craft4_crane.png": {
       "scale": 1,
       "offset_x": 0,
@@ -489,6 +495,12 @@
       "layout": "default"
     },
     "3d-craft5_compass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-craft5_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -753,6 +765,12 @@
       "layout": "default"
     },
     "3d-craft6_cool.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-craft6_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -1406,6 +1424,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-home1_core.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-home1_ground.png": {
       "scale": 1,
       "offset_x": 0,
@@ -1502,6 +1526,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-home2_core.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-home2_gallery.png": {
       "scale": 1,
       "offset_x": 0,
@@ -1581,6 +1611,12 @@
       "layout": "default"
     },
     "3d-home2_well.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-home3_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -1689,6 +1725,12 @@
       "layout": "default"
     },
     "3d-home4_cafe.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-home4_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -1863,6 +1905,12 @@
       "layout": "default"
     },
     "3d-home5_cafe.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-home5_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -2049,6 +2097,12 @@
       "layout": "default"
     },
     "3d-home6_cinema.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-home6_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -2720,6 +2774,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-research1_core.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-research1_elder.png": {
       "scale": 1,
       "offset_x": 0,
@@ -2775,6 +2835,12 @@
       "layout": "default"
     },
     "3d-research1_trees.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-research2_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -2864,6 +2930,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-research3_core.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-research3_desks.png": {
       "scale": 1,
       "offset_x": 0,
@@ -2937,6 +3009,12 @@
       "layout": "default"
     },
     "3d-research3_thing.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-research4_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -3057,6 +3135,12 @@
       "layout": "default"
     },
     "3d-research5_calc.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-research5_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -3657,6 +3741,12 @@
       "layout": "default"
     },
     "3d-store5_cold.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store5_core.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -17821,6 +17911,46 @@
       ]
     },
     {
+      "name": "3d-craft4_core",
+      "rows": [
+        {
+          "file": "3d-craft4_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft4_core.png",
+          "index": 6,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-craft4_crane",
       "rows": [
         {
@@ -19931,6 +20061,71 @@
         {
           "file": "3d-craft5_compass.png",
           "index": 20,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-craft5_core",
+      "rows": [
+        {
+          "file": "3d-craft5_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-craft5_core.png",
+          "index": 11,
           "cells": []
         }
       ]
@@ -24861,6 +25056,106 @@
         {
           "file": "3d-craft6_cool.png",
           "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-craft6_core",
+      "rows": [
+        {
+          "file": "3d-craft6_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-craft6_core.png",
+          "index": 18,
           "cells": []
         }
       ]
@@ -38241,6 +38536,16 @@
       ]
     },
     {
+      "name": "3d-home1_core",
+      "rows": [
+        {
+          "file": "3d-home1_core.png",
+          "index": 0,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-home1_ground",
       "rows": [
         {
@@ -39796,6 +40101,21 @@
       ]
     },
     {
+      "name": "3d-home2_core",
+      "rows": [
+        {
+          "file": "3d-home2_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-home2_core.png",
+          "index": 1,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-home2_gallery",
       "rows": [
         {
@@ -41271,6 +41591,31 @@
         {
           "file": "3d-home2_well.png",
           "index": 28,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-home3_core",
+      "rows": [
+        {
+          "file": "3d-home3_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-home3_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-home3_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-home3_core.png",
+          "index": 3,
           "cells": []
         }
       ]
@@ -44596,6 +44941,51 @@
         {
           "file": "3d-home4_cafe.png",
           "index": 3,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-home4_core",
+      "rows": [
+        {
+          "file": "3d-home4_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-home4_core.png",
+          "index": 7,
           "cells": []
         }
       ]
@@ -51716,6 +52106,96 @@
       ]
     },
     {
+      "name": "3d-home5_core",
+      "rows": [
+        {
+          "file": "3d-home5_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-home5_core.png",
+          "index": 16,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-home5_corner_b",
       "rows": [
         {
@@ -56846,6 +57326,131 @@
         {
           "file": "3d-home6_cinema.png",
           "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-home6_core",
+      "rows": [
+        {
+          "file": "3d-home6_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-home6_core.png",
+          "index": 23,
           "cells": []
         }
       ]
@@ -78356,6 +78961,21 @@
       ]
     },
     {
+      "name": "3d-research1_core",
+      "rows": [
+        {
+          "file": "3d-research1_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-research1_core.png",
+          "index": 1,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-research1_elder",
       "rows": [
         {
@@ -78851,6 +79471,21 @@
         {
           "file": "3d-research1_trees.png",
           "index": 6,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-research2_core",
+      "rows": [
+        {
+          "file": "3d-research2_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-research2_core.png",
+          "index": 1,
           "cells": []
         }
       ]
@@ -80251,6 +80886,31 @@
         {
           "file": "3d-research3_alchemy.png",
           "index": 29,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-research3_core",
+      "rows": [
+        {
+          "file": "3d-research3_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-research3_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-research3_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-research3_core.png",
+          "index": 3,
           "cells": []
         }
       ]
@@ -81766,6 +82426,51 @@
         {
           "file": "3d-research3_thing.png",
           "index": 4,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-research4_core",
+      "rows": [
+        {
+          "file": "3d-research4_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-research4_core.png",
+          "index": 7,
           "cells": []
         }
       ]
@@ -84176,6 +84881,111 @@
         {
           "file": "3d-research5_calc.png",
           "index": 11,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-research5_core",
+      "rows": [
+        {
+          "file": "3d-research5_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-research5_core.png",
+          "index": 19,
           "cells": []
         }
       ]
@@ -97411,6 +98221,91 @@
         {
           "file": "3d-store5_cold.png",
           "index": 14,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store5_core",
+      "rows": [
+        {
+          "file": "3d-store5_core.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store5_core.png",
+          "index": 15,
           "cells": []
         }
       ]

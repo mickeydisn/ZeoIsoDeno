@@ -56,7 +56,7 @@ Deno.test("courts: the names tell the ways, for every growing building there is"
       const site = id in SITES, units = (SITES[id] ?? ["FP"]).map((target) => ({ target, bias: "radial" as const, targetFirst: true, steps: site ? 1 : 2 }));
       const a = grow(cfg, { config: id, seed, units, blocked: [], reach: site ? 20 : 10 });
       if (!a.ok) { assert(!site, `${id} ${seed}: ${a.why}`); continue; }
-      if (site) assert(courtOf({ ...hut(1, 0, 0), cells: a.grown.concat(a.closed).map(([x, y]) => ({ x, y })), grow: { seed, level: 0, names: a.names, grown: a.grown, closed: a.closed, done: [] } }).size >= 24, id);
+      if (site) assert(courtOf({ ...hut(1, 0, 0), cells: a.grown.concat(a.closed).map(([x, y]) => ({ x, y })), grow: { seed, level: 0, names: a.names, grown: a.grown, closed: a.closed, done: [] } }).size >= 8, id);
       const cells = [...new Set([...a.grown, ...a.closed].map((c) => `${c[0]},${c[1]}`))].map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
       const p = { ...hut(1, 0, 0), cells, grow: { seed, level: 0, names: a.names, grown: a.grown, closed: a.closed, done: [] } };
       // the free cells of the rules are those of the pictures

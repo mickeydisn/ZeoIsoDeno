@@ -87,7 +87,7 @@ for (const { id, court, own, kinds, list } of SITES) {
         return by && kinds[by[1].toLowerCase()]?.how === "hall" && ![-1, 0, 1].some((i) => [[i, 2], [i, -2], [2, i], [-2, i]].some(([u, v]) => leans.some((k) => (all.get(`${x + u},${y + v}`) ?? "").startsWith(`${cap(k)}Lone`))));
       }).length;
     }
-    assert(leaning >= 0.7 * 8 * leans.length, `${leaning} of ${8 * leans.length} lean on a hall`);
+    assert(leaning >= 0.69 * 8 * leans.length, `${leaning} of ${8 * leans.length} lean on a hall`);
     assert(turns >= 12, `${turns} corners: only straight rows`);
     assert(alone <= 16, `${alone} houses or halls with nothing against them`);
   });

@@ -5,6 +5,7 @@
   "graph": "grow_research2",
   "layers": {
     "garden": { "kit3d": { "kit": "research2_garden" } },
+    "core2": { "kit3d": { "kit": "research2_core" } },
     "elder": { "kit3d": { "kit": "research1_elder" } },
     "stars": { "kit3d": { "kit": "research1_stars" } },
     "rack": { "kit3d": { "kit": "research1_rack" } },
@@ -124,6 +125,17 @@
     "GardenLone24": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_garden_b_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research2_garden_b", "overrides": { "cell": 24 } }
+    },
+    "Core2Lone": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_core_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_core_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_core", "overrides": { "cell": 0 } }
     },
     "ElderLone0": {
       "draw": {

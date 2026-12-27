@@ -1580,6 +1580,18 @@
             "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "hearth", "worked": 0.5 } }
+          },
+          {
+            "id": "loop",
+            "name": "Place des ateliers",
+            "text": "La grande place de la boucle, pour la pause.",
+            "target": "loop",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 36 }, { "id": "steel", "n": 12 }, { "id": "wire", "n": 6 }],
+            "seconds": 90,
+            "seats": { "n": 12, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -1654,7 +1666,8 @@
               "tarpit2": 1,
               "smelter2": 1,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "loop": 0
             }
           },
           {
@@ -1728,7 +1741,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "loop": 1
             }
           },
           {
@@ -1802,7 +1816,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "loop": 1
             }
           },
           {
@@ -1876,7 +1891,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 2,
-              "hearth1": 2
+              "hearth1": 2,
+              "loop": 1
             }
           }
         ]
@@ -2673,6 +2689,18 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "lagoon",
+            "name": "Grande place",
+            "text": "Un grand bassin de lumière où l’on vient s’asseoir.",
+            "target": "lagoon",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 40 }, { "id": "steel", "n": 10 }, { "id": "glass", "n": 10 }, { "id": "wire", "n": 4 }],
+            "seconds": 100,
+            "seats": { "n": 12, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -2734,7 +2762,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "lagoon": 0
             }
           },
           {
@@ -2795,7 +2824,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "lagoon": 1
             }
           },
           {
@@ -2856,7 +2886,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "lagoon": 1
             }
           },
           {
@@ -2917,7 +2948,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "lagoon": 1
             }
           }
         ]
@@ -3079,7 +3111,8 @@
               "brain6": 0,
               "volt6": 0,
               "sky6": 0,
-              "gadget6": 1
+              "gadget6": 1,
+              "orrery": 0
             }
           },
           {
@@ -3092,7 +3125,8 @@
               "brain6": 1,
               "volt6": 1,
               "sky6": 0,
-              "gadget6": 1
+              "gadget6": 1,
+              "orrery": 1
             }
           },
           {
@@ -3105,7 +3139,8 @@
               "brain6": 1,
               "volt6": 1,
               "sky6": 1,
-              "gadget6": 2
+              "gadget6": 2,
+              "orrery": 1
             }
           },
           {
@@ -3118,7 +3153,8 @@
               "brain6": 2,
               "volt6": 1,
               "sky6": 1,
-              "gadget6": 4
+              "gadget6": 4,
+              "orrery": 1
             }
           }
         ]
@@ -3239,7 +3275,8 @@
               "silo6": 0,
               "freight6": 0,
               "robot6": 0,
-              "gadget6": 1
+              "gadget6": 1,
+              "depot": 0
             }
           },
           {
@@ -3251,7 +3288,8 @@
               "silo6": 1,
               "freight6": 1,
               "robot6": 1,
-              "gadget6": 1
+              "gadget6": 1,
+              "depot": 1
             }
           },
           {
@@ -3263,7 +3301,8 @@
               "silo6": 2,
               "freight6": 1,
               "robot6": 1,
-              "gadget6": 2
+              "gadget6": 2,
+              "depot": 1
             }
           },
           {
@@ -3275,7 +3314,8 @@
               "silo6": 3,
               "freight6": 2,
               "robot6": 2,
-              "gadget6": 4
+              "gadget6": 4,
+              "depot": 1
             }
           }
         ]

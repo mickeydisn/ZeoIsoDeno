@@ -5,6 +5,7 @@
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { SAILS } from "../../building/grow/sails.ts";
 import type { ParamTree, TileShape } from "../types.ts";
+import { CORES_CRAFTS } from "./cores.ts";
 import { lookOf } from "./craft.ts";
 import { CRAFTS4, millSails } from "./crafts4.ts";
 import { CRAFTS4_YARD } from "./crafts4Yard.ts";
@@ -15,7 +16,7 @@ import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.
 
 /** The sails turned a little more in each part: the whole mill's tiles, of which only the front row holds something. */
 const sails: Model = { w: 3, d: 3, parts: Object.fromEntries(Array.from({ length: SAILS.frames }, (_, f) => [`F${f}`, () => millSails((f * Math.PI) / 2 / SAILS.frames)])) };
-export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails, ...CRAFTS5 };
+export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails, ...CRAFTS5, ...CORES_CRAFTS };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model; of the sails: tile `i` of their front rows, one position after another. */

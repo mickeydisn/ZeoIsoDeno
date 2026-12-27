@@ -1329,6 +1329,18 @@
             "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "hearth", "worked": 0.5 } }
+          },
+          {
+            "id": "turntable",
+            "name": "Place des ateliers",
+            "text": "La grande place du pont tournant, pour la pause.",
+            "target": "turntable",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 4 }],
+            "seconds": 80,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -1381,7 +1393,8 @@
               "tarpit2": 1,
               "smelter2": 1,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "turntable": 0
             }
           },
           {
@@ -1433,7 +1446,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "turntable": 1
             }
           },
           {
@@ -1485,7 +1499,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 1,
-              "hearth1": 1
+              "hearth1": 1,
+              "turntable": 1
             }
           },
           {
@@ -1537,7 +1552,8 @@
               "tarpit2": 2,
               "smelter2": 2,
               "slab1": 2,
-              "hearth1": 2
+              "hearth1": 2,
+              "turntable": 1
             }
           }
         ]
@@ -2094,6 +2110,18 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "plaza",
+            "name": "Grande place",
+            "text": "Une grande place pavée au milieu des immeubles.",
+            "target": "plaza",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 30 }, { "id": "beam", "n": 8 }, { "id": "glass", "n": 6 }],
+            "seconds": 80,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -2138,7 +2166,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "plaza": 0
             }
           },
           {
@@ -2182,7 +2211,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 0,
-              "shade": 0
+              "shade": 0,
+              "plaza": 1
             }
           },
           {
@@ -2226,7 +2256,8 @@
               "twin": 0,
               "longhut": 0,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "plaza": 1
             }
           },
           {
@@ -2270,7 +2301,8 @@
               "twin": 1,
               "longhut": 1,
               "patch": 1,
-              "shade": 1
+              "shade": 1,
+              "plaza": 1
             }
           }
         ]
@@ -2683,6 +2715,18 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
             "seconds": 8
+          },
+          {
+            "id": "orrery",
+            "name": "Cour du savoir",
+            "text": "La grande cour du planétaire, où l’on regarde tourner les mondes.",
+            "target": "orrery",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 6 }],
+            "seconds": 80,
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -2714,7 +2758,8 @@
               "glass": 0,
               "herbs": 1,
               "gallery4": 1,
-              "thing4": 1
+              "thing4": 1,
+              "orrery": 0
             }
           },
           {
@@ -2745,7 +2790,8 @@
               "glass": 1,
               "herbs": 1,
               "gallery4": 2,
-              "thing4": 3
+              "thing4": 3,
+              "orrery": 1
             }
           },
           {
@@ -2776,7 +2822,8 @@
               "glass": 1,
               "herbs": 1,
               "gallery4": 2,
-              "thing4": 3
+              "thing4": 3,
+              "orrery": 1
             }
           },
           {
@@ -2807,7 +2854,8 @@
               "glass": 2,
               "herbs": 3,
               "gallery4": 3,
-              "thing4": 4
+              "thing4": 4,
+              "orrery": 1
             }
           }
         ]
@@ -2964,6 +3012,18 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 3 }],
             "seconds": 6
+          },
+          {
+            "id": "depot",
+            "name": "Cour des entrepôts",
+            "text": "La grande cour de la grue, où les porteurs soufflent.",
+            "target": "depot",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "beam", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "crate", "n": 6 }],
+            "seconds": 70,
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
           }
         ],
         "tiers": [
@@ -2979,7 +3039,8 @@
               "load5": 0,
               "relay5": 1,
               "scale5": 1,
-              "thing5": 1
+              "thing5": 1,
+              "depot": 0
             }
           },
           {
@@ -2994,7 +3055,8 @@
               "load5": 1,
               "relay5": 1,
               "scale5": 1,
-              "thing5": 1
+              "thing5": 1,
+              "depot": 1
             }
           },
           {
@@ -3009,7 +3071,8 @@
               "load5": 1,
               "relay5": 2,
               "scale5": 1,
-              "thing5": 3
+              "thing5": 3,
+              "depot": 1
             }
           },
           {
@@ -3024,7 +3087,8 @@
               "load5": 2,
               "relay5": 3,
               "scale5": 2,
-              "thing5": 5
+              "thing5": 5,
+              "depot": 1
             }
           }
         ]

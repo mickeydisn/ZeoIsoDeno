@@ -4,6 +4,7 @@
  * of the tiles they already have (3d-craft1_* to 3d-craft3_*): no picture more. Pure.
  */
 import type { Family, SiteKind } from "./researchKinds.ts";
+import { plazas } from "./researchKinds.ts";
 
 export interface CraftKind extends SiteKind {
   /** The single building whose work, or whose boost, it does (builds of game-rules). */
@@ -39,7 +40,7 @@ export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
  * The later quarters keep them apart.
  */
 const LEANING: Readonly<Record<string, CraftKind>> = { ...CRAFT_KINDS, cone4: { ...CRAFT_KINDS.cone4, how: "lean", joint: -1.35 }, steel4: { ...CRAFT_KINDS.steel4, how: "lean", joint: -0.1 } };
-export const CRAFTS: Family = { kinds: LEANING, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 14, along: true, beside: true, trails: true } };
+export const CRAFTS: Family = { kinds: { ...LEANING, ...plazas(CRAFT_COURT) }, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 14, along: true, beside: true, trails: true } };
 
 /** The four tiles of an older trade in reading order: the piece of its kit and its turn; the signed corner stands behind. */
 export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

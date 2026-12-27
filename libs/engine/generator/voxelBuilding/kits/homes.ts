@@ -4,6 +4,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import type { ParamTree, TileShape } from "../types.ts";
+import { CORES_HOMES } from "./cores.ts";
 import { lookOf } from "./craft.ts";
 import { HOMES1 } from "./homes1.ts";
 import { HOMES2 } from "./homes2.ts";
@@ -16,7 +17,7 @@ import { fromAlbum } from "./research.ts";
 import { TREES } from "./researchGrounds.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 
-export const HOME_MODELS: Record<string, Model> = { ...HOMES1, ...HOMES3, ...HOMES2, ...HOMES4, ...HOMES5, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, homeGround(a)])) };
+export const HOME_MODELS: Record<string, Model> = { ...HOMES1, ...HOMES3, ...HOMES2, ...HOMES4, ...HOMES5, ...CORES_HOMES, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, homeGround(a)])) };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model. */

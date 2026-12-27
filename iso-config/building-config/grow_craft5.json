@@ -6,6 +6,7 @@
   "layers": {
     "path": { "kit3d": { "kit": "craft5_ground" } },
     "turntable": { "kit3d": { "kit": "craft5_turntable" } },
+    "core5": { "kit3d": { "kit": "craft5_core" } },
     "hall5": { "kit3d": { "kit": "craft5_hall" } },
     "gate5": { "kit3d": { "kit": "craft5_gate" } },
     "foundry5": { "kit3d": { "kit": "craft5_foundry" } },
@@ -266,6 +267,63 @@
         ]
       },
       "look3d": { "kit": "craft5_turntable_c", "overrides": { "cell": 24 } }
+    },
+    "Core5Lone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-craft5_core_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_core_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft5_core", "overrides": { "cell": 0 } }
+    },
+    "Core5Lone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft5_core_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft5_core_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft5_core_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft5_core", "overrides": { "cell": 1 } }
+    },
+    "Core5Lone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft5_core_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft5_core_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft5_core_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft5_core", "overrides": { "cell": 2 } }
+    },
+    "Core5Lone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft5_core_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft5_core_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft5_core_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft5_core_door_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft5_core", "overrides": { "cell": 3 } }
     },
     "Hall5Lone0": {
       "draw": {

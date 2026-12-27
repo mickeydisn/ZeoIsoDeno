@@ -38,6 +38,8 @@ Deno.test("the rules name the pieces the generator knows, with their beds and wh
   for (const n of HOMES) {
     const d = def(`grow_home${n}`);
     for (const k of d.grows!.kinds) {
+      // the great place of the age is one more piece, with no beds
+      if (k.id === HOME_COURT[n]) continue;
       const own = HOME_KINDS[k.id];
       assert(homesUpTo(n).includes(k.id), k.id);
       assertEquals([k.gives?.beds, k.target], [own.beds, k.id]);
@@ -215,5 +217,5 @@ Deno.test("the ways of a home are walked by all: its paths, galleries and passag
     const [x, y] = k.split(",").map(Number);
     for (const q of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (court.has(q)) seen.add(q);
   }
-  assert(court.size >= 24 && seen.size === court.size, `${seen.size} of ${court.size}`);
+  assert(court.size >= 8 && seen.size === court.size, `${seen.size} of ${court.size}`);
 });

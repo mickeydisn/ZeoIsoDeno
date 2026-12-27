@@ -4,6 +4,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import type { ParamTree, TileShape } from "../types.ts";
+import { CORES_QUARTERS } from "./cores.ts";
 import { lookOf } from "./craft.ts";
 import { CRAFTS6 } from "./crafts6.ts";
 import { ELECTRIC_PALETTE } from "./electricTools.ts";
@@ -14,7 +15,10 @@ import { RESEARCH5 } from "./research5.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 import { STORE5 } from "./store5.ts";
 
-export const QUARTER_MODELS: Readonly<Record<string, Readonly<Record<string, Model>>>> = { craft6: CRAFTS6, home6: HOMES6, research5: RESEARCH5, store5: STORE5 };
+export const QUARTER_MODELS: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
+  craft6: { ...CRAFTS6, ...CORES_QUARTERS.craft6 }, home6: { ...HOMES6, ...CORES_QUARTERS.home6 },
+  research5: { ...RESEARCH5, ...CORES_QUARTERS.research5 }, store5: { ...STORE5, ...CORES_QUARTERS.store5 },
+};
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model, over all its drawings. */

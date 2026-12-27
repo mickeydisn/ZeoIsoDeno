@@ -12,6 +12,7 @@ import { turnPrim } from "../parts.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { lookOf } from "./craft.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
+import { CORES_RESEARCH } from "./cores.ts";
 import { RESEARCH1 } from "./research1.ts";
 import { RESEARCH2 } from "./research2.ts";
 import { RESEARCH3 } from "./research3.ts";
@@ -19,7 +20,7 @@ import { RESEARCH4 } from "./research4.ts";
 import { groundModel, TREES } from "./researchGrounds.ts";
 import { cellPrims, type Model, PALETTE, polysOf, type Primitive } from "./researchTools.ts";
 
-export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH4, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
+export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH4, ...CORES_RESEARCH, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
 
 /** The pieces of a house kit by their sides, in the order of the album. */
 const ORDER: [piece: string, sides: string][] = [

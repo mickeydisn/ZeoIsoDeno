@@ -6,7 +6,7 @@
  */
 import { CRAFTS5_KINDS } from "./crafts5Kinds.ts";
 import { HOMES5_KINDS } from "./homes5Kinds.ts";
-import { type Family, RESEARCH_KINDS, type SiteKind } from "./researchKinds.ts";
+import { plazas, type Family, RESEARCH_KINDS, type SiteKind } from "./researchKinds.ts";
 
 export interface QuarterKind extends SiteKind {
   /** The age it is learnt at: the quarters of research and storage hold pieces of two ages. */
@@ -118,7 +118,7 @@ export const openedBy = (kinds: Kinds, age: number): string[] => Object.keys(kin
 
 const manners: Family["manners"] = { row: 4, trees: 0.5, varied: true, winding: true, bends: true, everyDoor: true, lean: 26, along: true };
 /** With the pieces of the ages before, as at age 5: a quarter that goes on keeps what stands in it. The storages of ages 1 to 4 are laid out otherwise (dense.ts). */
-export const CRAFTS6: Family = { kinds: { ...CRAFT6_KINDS, ...CRAFTS5_KINDS }, courts: { 6: "loop" }, manners };
-export const HOMES6: Family = { kinds: { ...HOME6_KINDS, ...HOMES5_KINDS }, courts: { 6: "lagoon" }, manners: { ...manners, trees: 0.7 } };
-export const LORE5: Family = { kinds: { ...RESEARCH5_KINDS, ...RESEARCH_KINDS }, courts: { 5: "orrery" }, manners };
-export const STORES5: Family = { kinds: STORE5_KINDS, courts: { 5: "depot" }, manners: { ...manners, trees: 0.3 } };
+export const CRAFTS6: Family = { kinds: { ...CRAFT6_KINDS, ...CRAFTS5_KINDS, ...plazas({ 6: "loop" }) }, courts: { 6: "loop" }, manners };
+export const HOMES6: Family = { kinds: { ...HOME6_KINDS, ...HOMES5_KINDS, ...plazas({ 6: "lagoon" }) }, courts: { 6: "lagoon" }, manners: { ...manners, trees: 0.7 } };
+export const LORE5: Family = { kinds: { ...RESEARCH5_KINDS, ...RESEARCH_KINDS, ...plazas({ 5: "orrery" }) }, courts: { 5: "orrery" }, manners };
+export const STORES5: Family = { kinds: { ...STORE5_KINDS, ...plazas({ 5: "depot" }) }, courts: { 5: "depot" }, manners: { ...manners, trees: 0.3 } };
