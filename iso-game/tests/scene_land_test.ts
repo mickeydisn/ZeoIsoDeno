@@ -56,3 +56,20 @@ Deno.test("between two tiles the level goes softly from one to the other", () =>
   assertEquals([l.levelAt(3, 3), l.levelAt(3.5, 3), l.levelAt(3, 3.5), l.levelAt(3.5, 3.5)], [10, 11, 12, 13]);
   assertEquals(LAND_SIDE, 16);
 });
+
+Deno.test("a building sent again with one piece more: only the tiles that differ are painted again", () => {
+  const { l, changed } = land(), wall = (x: number, key = "wall_NE") => ({ key, x, y: 2, up: 0, full: true });
+  l.receive(packSquare(map, 0, 0));
+  l.apply({ things: [{ owner: "grow-1", things: [wall(1), wall(2)] }] });
+  changed.length = 0;
+  l.apply({ things: [{ owner: "grow-1", things: [wall(1), wall(2, "door_NE"), wall(3)] }] });
+  assertEquals(changed, [[2, 2, false], [3, 2, false]]);
+  assertEquals(l.square(0, 0)!.things.filter((t) => t.full).map((t) => t.key), ["wall_NE", "door_NE", "wall_NE"]);
+  changed.length = 0;
+  l.apply({ things: [{ owner: "grow-1", things: [] }] });
+  assertEquals(changed.length, 3);
+  // a tile put at the level it has already
+  changed.length = 0;
+  l.apply({ level: [{ x: 5, y: 5, level: l.level(5, 5) }] });
+  assertEquals(changed, []);
+});

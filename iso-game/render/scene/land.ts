@@ -155,9 +155,11 @@ export class SceneLand {
       this.forget(x, y, false);
     }
     for (const { x, y, level } of change.level ?? []) {
-      if (level === null) this.raised.delete(tileKey(x, y));
-      else this.raised.set(tileKey(x, y), level);
-      this.forget(x, y, true);
+      const key = tileKey(x, y), own = this.made.get(tileKey(squareOf(x), squareOf(y)))?.levels[index(x, y)], was = this.raised.get(key) ?? own, now = level ?? own;
+      if (level === null) this.raised.delete(key);
+      else this.raised.set(key, level);
+      // put at the level it has: nothing to paint again
+      if (own === undefined || was !== now) this.forget(x, y, true);
     }
     if (change.things) this.stand(change.things);
     for (const [x, y, coat] of change.coat ?? []) {
@@ -180,9 +182,19 @@ export class SceneLand {
   }
 
   private stand(changes: NonNullable<LandChange["things"]>): void {
-    const stale: Omit<LandThing, "z">[] = [];
+    // what stands on each tile, before and after: a building sent again with one piece more repaints that piece only
+    const before = new Map<number, string>(), after = new Map<number, string>();
+    const note = (into: Map<number, string>, things: Omit<LandThing, "z">[]) => {
+      for (const t of things) {
+        const key = tileKey(Math.round(t.x), Math.round(t.y));
+        into.set(key, `${into.get(key) ?? ""}|${t.key} ${t.x} ${t.y} ${t.up} ${!!t.full} ${!!t.floor}`);
+      }
+    };
+    const tiles = new Map<number, [number, number]>();
     for (const { owner, things } of changes) {
-      stale.push(...this.owned.get(owner) ?? [], ...things);
+      const was = this.owned.get(owner) ?? [];
+      note(before, was), note(after, things);
+      for (const t of [...was, ...things]) tiles.set(tileKey(Math.round(t.x), Math.round(t.y)), [Math.round(t.x), Math.round(t.y)]);
       if (things.length) this.owned.set(owner, things);
       else this.owned.delete(owner);
     }
@@ -193,11 +205,7 @@ export class SceneLand {
       if (!list) this.added.set(key, list = []);
       list.push(t);
     }
-    const done = new Set<number>();
-    for (const t of stale) {
-      const x = Math.round(t.x), y = Math.round(t.y), key = tileKey(x, y);
-      if (!done.has(key)) done.add(key), this.forget(x, y, false);
-    }
+    for (const [key, [x, y]] of tiles) if (before.get(key) !== after.get(key)) this.forget(x, y, false);
   }
 
   private forget(x: number, y: number, shape: boolean): void {
