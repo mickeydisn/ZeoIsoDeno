@@ -4,7 +4,7 @@
  * of the tiles they already have (3d-craft1_* to 3d-craft3_*): no picture more. Pure.
  */
 import type { Family, SiteKind } from "./researchKinds.ts";
-import { plazas } from "./researchKinds.ts";
+import { familyWith } from "./researchKinds.ts";
 
 export interface CraftKind extends SiteKind {
   /** The single building whose work, or whose boost, it does (builds of game-rules). */
@@ -17,7 +17,7 @@ export interface CraftKind extends SiteKind {
 const old = (age: number, work: string, name: string, sign = true): CraftKind => ({ age, w: 2, d: 2, tall: age === 3 ? 3 : 2, gives: "work", work, kit: `craft${age}_${name}`, ...(sign ? { sign: `craft${age}_${name}_sign` } : {}) });
 
 export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
-  hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", join: "works", gives: "hall" },
+  hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "hall" },
   paper4: { age: 4, w: 4, d: 3, tall: 2.5, how: "lean", joint: 0.5, gives: "work", work: "papermill" },
   book4: { age: 4, w: 3, d: 3, tall: 2.5, how: "lean", joint: -0.55, gives: "work", work: "bindery" },
   sand4: { age: 4, w: 3, d: 3, tall: 1.5, gives: "work", work: "sandwasher" },
@@ -40,7 +40,7 @@ export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
  * The later quarters keep them apart.
  */
 const LEANING: Readonly<Record<string, CraftKind>> = { ...CRAFT_KINDS, cone4: { ...CRAFT_KINDS.cone4, how: "lean", joint: -1.35 }, steel4: { ...CRAFT_KINDS.steel4, how: "lean", joint: -0.1 } };
-export const CRAFTS: Family = { kinds: { ...LEANING, ...plazas(CRAFT_COURT) }, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 14, along: true, beside: true, trails: true } };
+export const CRAFTS: Family = familyWith(LEANING, CRAFT_COURT, { trees: 0.62, winding: true, lean: 14, trails: true });
 
 /** The four tiles of an older trade in reading order: the piece of its kit and its turn; the signed corner stands behind. */
 export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

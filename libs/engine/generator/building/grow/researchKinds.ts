@@ -3,6 +3,8 @@
  * storages, the kinds have an age, not the building: the one of age N knows the kinds of every age before. The kinds are
  * the models of voxelBuilding/kits/research<age>.ts, of the same size. Pure.
  */
+import type { Body } from "./bodies.ts";
+
 export type ResearchAge = 1 | 2 | 3 | 4;
 
 /** One thing a site laid out by research.ts may grow. */
@@ -13,14 +15,16 @@ export interface SiteKind {
   d: number;
   /** Levels it stands, about: what is tall goes behind, seen by the camera. */
   tall: number;
-  /** hall: modules join end to end, turn and fork. lean: may stand against a hall. side: one side of the walk round the court. thing: one tile, about the ways. */
+  /** hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. lean: may stand against a hall. side: one side of the walk round the court. thing: one tile, about the ways. */
   how?: "hall" | "lean" | "side" | "thing";
-  /** Halls of kinds that say the same word join each other, whatever their heights. Absent: only their own kind. */
-  join?: string;
+  /** The row of a hall with the least on it, which fills what is left over of a length. Absent: the first. */
+  plain?: 1 | 2;
+  /** A way through a hall of this kind: three tiles between two pieces of it. */
+  roof?: string;
+  /** Told with `roof`: it stands between two others. */
+  between?: true;
   /** Where along its back its own passage goes into a hall, tiles from its middle: the only way it leans (`manners.lean`). */
   joint?: number;
-  /** A passage through a row: it stands between two others. */
-  between?: true;
   /** What it gives, for the colours of the graph. */
   gives: string;
 }
@@ -28,29 +32,21 @@ export interface SiteKind {
 export interface Family {
   kinds: Readonly<Record<string, SiteKind>>;
   courts: Readonly<Record<number, string>>;
+  /** How its halls are laid (bodies.ts), as their kinds say. */
+  bodies: Readonly<Record<string, Body>>;
   manners: {
-    /** Halls in one row before another one is begun, at least. */
-    row: number;
     /** Share of the places for a tree that have one. */
     trees: number;
-    /** No two alike side by side in a row. */
-    varied?: true;
     /** The small ones of age 1 stand apart, their door to the court. */
     loose?: true;
     /** The ways wander, and none goes round the back. */
     winding?: true;
-    /** Rows of halls turn rather than go straight on, and some fork. */
-    bends?: true;
     /** How much a kind with a `joint` likes its back against a hall. */
     lean?: number;
     /** Only the ways that lead to a door, wider here and there; none round the court, none out of the gate without a road. */
     trails?: true;
-    /** A way is laid to every door however far, to both ends of a passage and to the covered links. */
+    /** A way is laid to every door however far. */
     everyDoor?: boolean;
-    /** A trade that leans on a hall may be wider than it, along the halls next to it in the row. */
-    along?: boolean;
-    /** A row of halls goes on beside a trade that leans on it. */
-    beside?: true;
   };
 }
 
@@ -73,7 +69,7 @@ export const RESEARCH_KINDS: Readonly<Record<string, ResearchKind>> = {
   hives: { age: 2, w: 2, d: 2, tall: 1, gives: "garden" },
   gallery2: { age: 2, w: 1, d: 1, tall: 1, how: "side", gives: "link" },
   thing2: { age: 2, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  script: { age: 3, w: 3, d: 3, tall: 3, how: "hall", gives: "place" },
+  script: { age: 3, w: 3, d: 3, tall: 3, how: "hall", plain: 2, gives: "place" },
   library: { age: 3, w: 3, d: 4, tall: 4, gives: "archive" },
   alchemy: { age: 3, w: 3, d: 3, tall: 4, how: "lean", gives: "place" },
   loft: { age: 3, w: 2, d: 2, tall: 3, how: "lean", gives: "archive" },
@@ -81,7 +77,7 @@ export const RESEARCH_KINDS: Readonly<Record<string, ResearchKind>> = {
   herbs: { age: 3, w: 2, d: 2, tall: 1, gives: "garden" },
   gallery3: { age: 3, w: 1, d: 1, tall: 1, how: "side", gives: "link" },
   thing3: { age: 3, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  wing: { age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "place" },
+  wing: { age: 4, w: 3, d: 3, tall: 2, how: "hall", plain: 2, gives: "place" },
   dome: { age: 4, w: 5, d: 5, tall: 5, gives: "archive" },
   scope: { age: 4, w: 3, d: 3, tall: 4, gives: "study" },
   theatre: { age: 4, w: 4, d: 4, tall: 1, gives: "study" },
@@ -97,7 +93,14 @@ export const COURT: Readonly<Record<ResearchAge, string>> = { 1: "circle", 2: "g
 /** The great court of each age as one more piece: five tiles by five, apart and low. Its tiles are those of the court. */
 export const plazas = (courts: Readonly<Record<number, string>>): Record<string, SiteKind> =>
   Object.fromEntries(Object.entries(courts).map(([age, court]) => [court, { age: +age, w: COURT_SIZE, d: COURT_SIZE, tall: 1, gives: "seats" }]));
-export const RESEARCH: Family = { kinds: { ...RESEARCH_KINDS, ...plazas(COURT) }, courts: COURT, manners: { row: 3, trees: 0.4 } };
+/** A family from its kinds. */
+export const familyWith = (own: Readonly<Record<string, SiteKind>>, courts: Readonly<Record<number, string>>, manners: Family["manners"]): Family => ({
+  kinds: { ...own, ...plazas(courts) },
+  courts,
+  manners,
+  bodies: Object.fromEntries(Object.entries(own).filter(([, k]) => k.how === "hall").map(([kind, k]): [string, Body] => [kind, { roof: k.roof ?? kind, plain: k.plain ?? 0, ...(k.between ? { passage: true } : {}) }])),
+});
+export const RESEARCH: Family = familyWith(RESEARCH_KINDS, COURT, { trees: 0.4 });
 /** What a new building starts with instead: a small core of its age, the walk round it. */
 export const coreOf = (age: number): string => `core${age}`;
 /** Its tiles along the front and from front to back, by age. */

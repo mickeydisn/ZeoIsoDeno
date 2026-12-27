@@ -147,28 +147,65 @@ function niche(rng: Rng): Primitive[] {
   return [...out, box("gold", 0.06, 0.02, 0.2, -0.38, -0.76, 0.86), box("gold", 0.06, 0.02, 0.2, 0.38, -0.76, 0.88)];
 }
 
-/** What the clan knows, painted on hides: two frames, beasts in ochre, stars in indigo. */
-function hides(rng: Rng): Primitive[] {
-  const frame = (sky: boolean): Primitive[] => {
+/** One face of a painted hide, looking to -y: a great beast and its runners, the night sky, or the hands of the clan. */
+function painting(kind: "beast" | "sky" | "hands", k: number, rng: Rng): Primitive[] {
+  const y = -0.028, mark = (role: string, x: number, z: number, w: number, h: number, tilt = 0): Primitive => box(role, w * k, 0.012, h, x * k, y, z - h / 2, 0, 0, tilt);
+  if (kind === "sky") {
+    const out: Primitive[] = [rod([-0.2 * k, y + 0.004, 0.91], [-0.2 * k, y - 0.012, 0.91], 0.13 * k, 0.13 * k, "gold", 12), rod([-0.14 * k, y - 0.006, 0.95], [-0.14 * k, y - 0.018, 0.95], 0.11 * k, 0.11 * k, "indigoD", 12)];
+    for (const [x, z, r] of [[0.14, 0.98, 0.09], [0.36, 0.78, 0.06], [0.1, 0.68, 0.055], [-0.14, 0.56, 0.075], [-0.38, 0.68, 0.05], [0.3, 0.46, 0.065], [-0.34, 0.41, 0.05], [0.04, 0.4, 0.05]]) out.push(box(r > 0.06 ? "gold" : "ivory", r * k, 0.012, r, x * k, y, z - r / 2, 0, 0, Math.PI / 4));
+    return [...out, beam("ivory", [-0.14 * k, y, 0.56], [0.1 * k, y, 0.68], 0.012), beam("ivory", [0.1 * k, y, 0.68], [0.36 * k, y, 0.78], 0.012)];
+  }
+  if (kind === "hands") {
     const out: Primitive[] = [];
-    for (const s of [-1, 1]) out.push(rod([s * 0.52, 0.03, 0], [s * 0.42, 0, 1.24], 0.036, 0.028, "bark", 6), rod([s * 0.5, 0.42, 0], [s * 0.42, 0.02, 1.0], 0.026, 0.022, "barkB", 5));
-    for (const z of [0.2, 1.1]) out.push(rod([-0.58, 0, z], [0.58, 0, z], 0.03, 0.03, "barkB", 6));
-    const edge: [number, number][] = [[-0.36, 0.3], [-0.2, 0.25], [0.2, 0.25], [0.36, 0.32], [0.38, 0.62], [0.35, 0.95], [0.18, 1.02], [-0.2, 1.02], [-0.36, 0.94], [-0.39, 0.62]];
-    for (const [d, r] of [[-0.012, sky ? "indigoD" : "hideC"], [0.03, "hideB"]] as [number, string][]) {
-      const s = sheet(r, (d < 0 ? edge : [...edge].reverse()).map(([x, z]) => [x, d, z]), 0.02);
-      if (s) out.push(s);
+    for (const [x, z, c, t] of [[-0.27, 0.82, "ochre", 0.2], [0.24, 0.92, "indigo", -0.15], [0.05, 0.55, "ochre", -0.05]] as [number, number, string, number][]) {
+      out.push(mark(c, x, z, 0.15, 0.13, t), ...[-0.06, -0.02, 0.02, 0.06].map((d, i) => mark(c, x + d * 1.1, z + 0.13 - Math.abs(i - 1.5) * 0.015, 0.03, 0.12, t)), mark(c, x + 0.11, z + 0.02, 0.09, 0.035, t));
     }
-    for (const [x, z] of [[-0.36, 0.3], [0.36, 0.32], [0.35, 0.95], [-0.36, 0.94]]) out.push(beam("rope", [x, 0, z], [x * 1.3, 0, z > 0.6 ? 1.1 : 0.2], 0.018));
-    if (sky) for (let i = 0; i < 9; i++) out.push(box(i % 3 ? "ivory" : "gold", 0.045, 0.02, 0.045, -0.26 + ((i * 7) % 9) * 0.065, -0.026, 0.36 + ((i * 4) % 9) * 0.066, 0, 0, 0.78));
-    else {
-      // a bison and two small runners
-      out.push(rock("ochre", 0.02, -0.02, 0.76, 0.17, 0.02, 0.09, rng, 0.05, 1), rock("ochre", -0.15, -0.02, 0.82, 0.08, 0.02, 0.07, rng, 0.05, 1));
-      for (const x of [-0.12, -0.04, 0.08, 0.16]) out.push(box("ochre", 0.024, 0.02, 0.1, x, -0.024, 0.6));
-      for (const x of [-0.22, 0.2]) out.push(box("soot", 0.02, 0.02, 0.1, x, -0.024, 0.4), beam("soot", [x, -0.024, 0.4], [x + 0.05, -0.024, 0.32], 0.018), beam("soot", [x, -0.024, 0.4], [x - 0.05, -0.024, 0.32], 0.018));
-    }
+    for (let i = 0; i < 9; i++) out.push(mark(i % 2 ? "soot" : "ochreB", -0.36 + i * 0.09, 0.38 + (i % 2) * 0.03, 0.04, 0.04));
     return out;
-  };
-  return [...earth(0.9, rng), ...moved(turned(frame(false), 0.5), -0.36, 0.1), ...moved(turned(frame(true), -0.42), 0.42, -0.02), ...stump(-0.45, -0.62, 0.12, 0.17), ...stump(0.12, -0.72, 0.11, 0.15)];
+  }
+  const out: Primitive[] = [rock("ochre", -0.02 * k, y + 0.008, 0.76, 0.25 * k, 0.02, 0.15, rng, 0.05, 1), rock("ochre", -0.24 * k, y + 0.006, 0.84, 0.13 * k, 0.02, 0.12, rng, 0.05, 1), mark("soot", -0.33, 0.96, 0.03, 0.12, -0.5), mark("soot", -0.21, 0.98, 0.03, 0.12, 0.5), mark("ochre", 0.27, 0.86, 0.03, 0.16, 0.7)];
+  for (const x of [-0.18, -0.07, 0.09, 0.19]) out.push(mark("ochre", x, 0.64, 0.04, 0.17));
+  for (const x of [-0.28, 0.02, 0.32]) out.push(mark("soot", x, 0.45, 0.03, 0.1), mark("soot", x, 0.5, 0.045, 0.045), mark("soot", x - 0.025, 0.37, 0.022, 0.08, -0.5), mark("soot", x + 0.025, 0.37, 0.022, 0.08, 0.5), mark("soot", x + 0.02, 0.45, 0.1, 0.018, 0.5));
+  return out;
+}
+
+/** A hide laced in a stout frame, painted on both faces, stones at its feet; `w` wide, its front to -y. */
+function stretched(w: number, front: "beast" | "sky" | "hands", back: "beast" | "sky" | "hands", rng: Rng): Primitive[] {
+  const out: Primitive[] = [], h = w / 2, e = h - 0.08;
+  for (const s of [-1, 1]) out.push(cyl("bark", 0.055, 1.3, s * h, 0, 0, 7, 0.045), cyl("indigo", 0.062, 0.07, s * h, 0, 1.17, 7), cyl("cut", 0.05, 0.04, s * h, 0, 1.3, 7, 0.02));
+  for (const z of [0.2, 1.17]) out.push(rod([-h - 0.03, 0, z], [h + 0.03, 0, z], 0.04, 0.04, "barkB", 6));
+  const edge: [number, number][] = [[-e, 0.3], [-e * 0.6, 0.26], [e * 0.6, 0.26], [e, 0.31], [e + 0.02, 0.68], [e - 0.01, 1.08], [e * 0.6, 1.11], [-e * 0.6, 1.11], [-e, 1.07], [-e - 0.02, 0.68]];
+  for (const [d, kind] of [[-0.022, front], [0.022, back]] as [number, string][]) {
+    const s = sheet(kind === "sky" ? "indigoD" : kind === "beast" ? "hideC" : "hide", (d < 0 ? edge : [...edge].reverse()).map(([x, z]) => [x, d, z]), 0.022);
+    if (s) out.push(s);
+  }
+  for (const [x, z] of [[-e, 0.3], [e, 0.31], [e, 1.08], [-e, 1.07], [-e - 0.02, 0.68], [e + 0.02, 0.68]]) out.push(beam("rope", [x * 0.96, 0, z], [Math.sign(x) * h, 0, z > 0.9 ? 1.16 : z < 0.5 ? 0.21 : z], 0.022));
+  for (let i = 0; i < 5; i++) out.push(rock(["stone1", "stone1B", "stone1C"][i % 3], -h + (i * w) / 4, 0, 0.07, 0.13, 0.1, 0.09, rng, 0.18, 0));
+  return [...out, ...painting(front, w, rng), ...turned(painting(back, w, rng), Math.PI)];
+}
+
+/** What the clan knows, painted on hides: a shelter of three stretched hides about the painter's place, under a roof of hides. */
+function hides(rng: Rng): Primitive[] {
+  const out: Primitive[] = [...earth(0.94, rng), flat("earth1B", 0.62, 0.013, 0.006, 16)];
+  out.push(...moved(stretched(1.14, "sky", "beast", rng), 0, 0.62), ...moved(turned(stretched(0.8, "beast", "hands", rng), Math.PI / 2 - 0.3), -0.66, -0.02), ...moved(turned(stretched(0.8, "hands", "sky", rng), 0.3 - Math.PI / 2), 0.66, -0.02));
+  // the roof of hides over the back, on two forked posts
+  const x1 = 0.82, n = 6, ridge: [number, number] = [0.52, 1.68], eaves: [number, number][] = [[0.06, 1.34], [0.92, 1.28]];
+  for (const s of [-1, 1]) out.push(rod([s * 0.7, 0.14, 0], [s * 0.7, 0.14, 1.39], 0.05, 0.04, "bark", 7), rod([s * 0.68, 0.52, 1.14], [s * 0.68, 0.52, 1.66], 0.04, 0.032, "bark", 6));
+  for (let i = 0; i < n; i++) {
+    const a = -x1 + (2 * x1 * i) / n, b = -x1 + (2 * x1 * (i + 1)) / n, role = ["hideD", "indigo", "hide", "hideB", "indigo", "hideD"][i];
+    for (const [j, [y, z]] of eaves.entries()) {
+      const pts: [number, number, number][] = [[a, y, z], [b, y, z], [b, ridge[0], ridge[1]], [a, ridge[0], ridge[1]]];
+      const c = sheet(role, j ? pts.reverse() : pts, 0.04);
+      if (c) out.push(c);
+      out.push(box("gold", 0.05, 0.03, 0.07, (a + b) / 2, y + (j ? 0.005 : -0.005), z - 0.075));
+    }
+  }
+  out.push(rod([-x1 - 0.07, ridge[0], ridge[1] + 0.01], [x1 + 0.07, ridge[0], ridge[1] + 0.01], 0.04, 0.04, "barkB", 6));
+  for (const [y, z] of eaves) out.push(rod([-x1 - 0.02, y, z - 0.02], [x1 + 0.02, y, z - 0.02], 0.028, 0.028, "bark", 6));
+  // the painter's place: a small fire, bowls of colour, a grinding stone, a stump to sit on
+  out.push(...moved(fire(rng, 0.46), 0.06, -0.34), ...stump(0.4, -0.66, 0.12, 0.17), rock("stone1C", -0.34, -0.62, 0.05, 0.2, 0.15, 0.08, rng, 0.12, 1), rod([-0.44, -0.6, 0.14], [-0.22, -0.66, 0.15], 0.035, 0.035, "stone1B", 6));
+  for (const [x, y, c] of [[-0.6, -0.56, "ochre"], [-0.46, -0.78, "indigoB"], [-0.18, -0.8, "soot"], [0.14, -0.76, "ochreB"]] as [number, number, string][]) out.push(cyl("hideD", 0.065, 0.08, x, y, 0, 9, 0.095), cyl(c, 0.08, 0.015, x, y, 0.075, 9));
+  return out;
 }
 
 /** The sky circle: tall posts that mark where the stars rise, a rope from one to the next, a stone in the middle. */

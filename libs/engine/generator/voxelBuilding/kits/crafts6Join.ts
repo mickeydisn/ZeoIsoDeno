@@ -261,27 +261,51 @@ function tin(): Primitive[] {
   return [...out, ...neck6(-0.5, 1.05, 3)];
 }
 
-// ---------- magnet6: a huge red horseshoe upright over its round pit ----------
+// ---------- magnet6: a round works of three storeys, the huge red horseshoe upright on its coil on the roof ----------
+/** Its drum, radius r: storeys of glass and cream from a red foot, a red band over the ground floor, copper pilasters, a flat roof. */
+const magnetDrum = (r: number, rng: Rng): Primitive[] => {
+  const n = 32, ap = (r - 0.07) * Math.cos(Math.PI / n), out: Primitive[] = [slab("slab6D", disc(r + 0.08, 0, 0, n), 0, 0.06), slab("red6", disc(r + 0.02, 0, 0, n), 0.06, 0.2)];
+  for (const [z0, z1] of [[0.2, 0.74], [1.08, 1.56], [1.68, 2.14]]) {
+    out.push(slab(z0 > 1.5 ? "glass6" : "glass6B", disc(r - 0.07, 0, 0, n), z0, z1));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU, m = a + Math.PI / n;
+      out.push(box("chr6", 0.035, 0.035, z1 - z0, Math.cos(a) * (r - 0.06), Math.sin(a) * (r - 0.06), z0, a));
+      if (rng() < 0.32) out.push(box("lit6", 0.02, (TAU * r) / n - 0.08, z1 - z0 - 0.04, Math.cos(m) * (ap + 0.004), Math.sin(m) * (ap + 0.004), z0 + 0.02, m));
+    }
+  }
+  out.push(slab("shell6C", disc(r + 0.02, 0, 0, n), 0.74, 0.84), slab("red6", disc(r + 0.05, 0, 0, n), 0.84, 1.02), slab("shell6C", disc(r + 0.07, 0, 0, n), 1.02, 1.08), slab("shell6C", disc(r + 0.02, 0, 0, n), 1.56, 1.68));
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) / 8) * TAU, c = Math.cos(a), q = Math.sin(a);
+    out.push(box("cop6", 0.11, 0.15, 2.08, c * r, q * r, 0.06, a), box("cop6C", 0.15, 0.19, 0.08, c * r, q * r, 2.06, a), ball("chr6", c * (r + 0.055), q * (r + 0.055), 0.93, 0.045));
+  }
+  // the cornice, its line of light, the roof with its red kerb
+  return [...out, slab("shell6C", disc(r + 0.08, 0, 0, n), 2.14, 2.24), slab("glow6", disc(r + 0.095, 0, 0, n), 2.17, 2.2), slab("red6", disc(r + 0.06, 0, 0, n), 2.24, 2.32), slab("slab6", disc(r - 0.06, 0, 0, n), 2.32, 2.335)];
+};
 function magnet(rng: Rng): Primitive[] {
-  const Y = -0.46, Z = 0.98, A = 0.82, B = 0.42, TOP = 2.2, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.55)];
-  out.push(slab("slab6D", disc(0.9, 0, Y), 0, 0.14), slab("glow6", disc(0.76, 0, Y), 0.14, 0.155), slab("nav6", disc(0.68, 0, Y), 0.155, 0.17));
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; out.push(box(i % 2 ? "cop6" : "cop6B", 0.14, 0.18, 0.1, Math.cos(a) * 0.83, Y + Math.sin(a) * 0.83, 0.14, a)); }
-  // the horseshoe: a half ring and two arms
+  const R = 1.18, A = 0.86, B = 0.42, ROOF = 2.335, FOOT = ROOF + 0.42, Z = FOOT + A - 0.04, TOP = Z + 0.46, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.55), ...magnetDrum(R, rng)];
+  // the porch: a frame of cream, the door, a striped awning
+  out.push(box("shell6C", 0.7, 0.24, 0.84, 0, -1.1, 0), ...portal(0, -1.22, 0.42, 0.69, "cop6"));
+  for (let i = 0; i < 5; i++) out.push(drawn(i % 2 ? "shell6C" : "red6", [[-1.44, 0.84], [-1.44, 0.9], [-1.16, 1.06], [-1.16, 0.96]], "x", -0.4 + i * 0.16, -0.24 + i * 0.16));
+  // the coil ring on the roof, its collar of chrome and the saddle of the magnet; vents and insulators round it
+  out.push(cyl("nav6", 0.92, 0.05, 0, 0, ROOF, 24));
+  for (let i = 0; i < 4; i++) out.push(...spun([[0.79, ROOF + 0.05 + i * 0.08], [0.9, ROOF + 0.09 + i * 0.08], [0.79, ROOF + 0.13 + i * 0.08]], 24, () => i % 2 ? "cop6" : "cop6B"));
+  out.push(cyl("shell6C", 0.85, 0.05, 0, 0, ROOF + 0.37, 24), cyl("glow6", 0.62, 0.02, 0, 0, ROOF + 0.42, 20), cyl("chr6", 0.52, 0.025, 0, 0, ROOF + 0.43, 20));
+  for (const s of [-1, 1]) out.push(box("cop6C", 0.2, 0.5, 0.3, s * 0.44, 0, FOOT - 0.01), box("chr6", 0.22, 0.54, 0.05, s * 0.44, 0, FOOT + 0.29));
+  for (const [x, y] of [[-0.76, -0.76], [0.76, -0.76], [-0.76, 0.76], [0.76, 0.76]]) out.push(...insulator(x, y, ROOF, 1.1));
+  // the horseshoe: a half ring and two arms, its poles of chrome and gold
   const at = (r: number, a: number): [number, number] => [Math.cos(a) * r, Z + Math.sin(a) * r];
-  for (let i = 0; i < 10; i++) { const a = Math.PI * (1 + i / 10), b = Math.PI * (1 + (i + 1) / 10); out.push(drawn("red6", [at(A, a), at(A, b), at(B, b), at(B, a)], "y", Y - 0.2, Y + 0.2)); }
+  for (let i = 0; i < 12; i++) { const a = Math.PI * (1 + i / 12), b = Math.PI * (1 + (i + 1) / 12); out.push(drawn("red6", [at(A, a), at(A, b), at(B, b), at(B, a)], "y", -0.22, 0.22)); }
   for (const s of [-1, 1]) {
     const x = (s * (A + B)) / 2, w = A - B;
-    out.push(box("red6", w, 0.4, TOP - Z, x, Y, Z), box("shell6C", w + 0.04, 0.44, 0.07, x, Y, TOP), box("chr6", w, 0.4, 0.22, x, Y, TOP + 0.07), box("och6", w + 0.05, 0.45, 0.2, x, Y, TOP + 0.29), box("lit6", w - 0.12, 0.28, 0.04, x, Y, TOP + 0.49));
-    for (let i = 0; i < 5; i++) out.push(ball(i % 2 ? "chr6B" : "nav6B", x + (rng() - 0.5) * 0.36, Y - 0.22, TOP + 0.1 + rng() * 0.3, 0.05));
+    out.push(box("red6", w, 0.44, TOP - Z, x, 0, Z), box("shell6C", w + 0.05, 0.49, 0.07, x, 0, TOP), box("chr6", w, 0.44, 0.22, x, 0, TOP + 0.07), box("och6", w + 0.06, 0.5, 0.22, x, 0, TOP + 0.29), box("lit6", w - 0.12, 0.3, 0.04, x, 0, TOP + 0.51));
+    for (let i = 0; i < 6; i++) out.push(ball(i % 2 ? "chr6B" : "nav6B", x + (rng() - 0.5) * 0.3, i % 3 ? -0.25 : 0.25, TOP + 0.09 + rng() * 0.3, 0.055));
   }
-  out.push(box("cop6", 0.3, 0.5, 0.3, 0, Y, 0.14), box("chr6", 0.34, 0.54, 0.05, 0, Y, 0.3));
-  // the lines of force from pole to pole
-  for (const [rise, d] of [[0.14, 0], [0.34, -0.06], [0.56, 0.06]]) out.push(...path("glow6", Array.from({ length: 9 }, (_, i): Vec3 => { const t = i / 8; return [-0.48 + 0.96 * t, Y + d, TOP + 0.38 + Math.sin(t * Math.PI) * rise]; }), 0.035));
-  // bits of metal drawn to it
-  for (let i = 0; i < 22; i++) { const x = -1.3 + rng() * 2.6, y = -1.36 + rng() * 0.26, s = 0.035 + rng() * 0.05; out.push(rock(i % 3 ? "chr6B" : i % 2 ? "cop6" : "nav6B", x, y, s, s, s, s * 0.7, rng, 0.3, 0)); }
-  out.push(...coil(-1.16, -0.45, 0, 0.2, 0.5), ...coil(1.16, -0.45, 0, 0.2, 0.5), ...cable([-1.16, -0.45, 0.5], [-0.7, Y, 0.55], 0.1, "cop6D", 0.022), ...cable([1.16, -0.45, 0.5], [0.7, Y, 0.55], 0.1, "cop6D", 0.022));
-  // a two-storey block at the back, and a lattice pylon of 3.2 beside it
-  out.push(...block2(0, 0.66, 2.3, 0.8, "red6"), ...lattice(-1.35, 1.25, 1.6, 0.2, "cop6", 0.5));
+  // the arcs from pole to pole
+  for (const [rise, d] of [[0.04, 0], [0.18, -0.12], [0.32, 0.1]]) out.push(...path("glow6", Array.from({ length: 9 }, (_, i): Vec3 => { const t = i / 8; return [-0.45 + 0.9 * t, d, TOP + 0.44 + Math.sin(t * Math.PI) * rise + (i % 2 ? 0.05 : 0)]; }), 0.045));
+  // at the corners: two coils in front, pots behind, scrap drawn to the walls
+  out.push(...coil(-1.16, -1.16, 0, 0.19, 0.55), ...coil(1.16, -1.16, 0, 0.19, 0.55));
+  out.push(...planter(-1.16, 1.16, 0, 0.21, rng), ...planter(1.16, 1.16, 0, 0.21, rng));
+  for (const [x, y] of [[-0.68, -1.3], [0.7, -1.3], [1.3, -0.62], [-1.3, 0.62], [0.72, 1.28]]) for (let i = 0; i < 4; i++) { const s = 0.04 + rng() * 0.045; out.push(rock(i % 3 ? "chr6B" : i ? "cop6" : "nav6B", x + (rng() - 0.5) * 0.2, y + (rng() - 0.5) * 0.14, s * 0.8, s, s, s * 0.8, rng, 0.3, 0)); }
   return [...out, ...neck6(0, 1.04, 3)];
 }
 

@@ -3,7 +3,7 @@
  * from its single building: the drawing office, the compass maker, the map maker, the steam sawmill, the pulley maker,
  * the crate works, the stoneware cannery. Pure.
  */
-import { bay, beam, belt, board, box, cone, crate, cyl, drum, embers, flags, flywheel, gabled, gateDoor, type Model, moved, one, onSide, patch, pipes, type Primitive, rock, rod, type Rng, sheet, spun, stack, steam, vent } from "./crafts5Tools.ts";
+import { bay, beam, belt, board, box, cone, crate, cyl, drum, embers, flags, flywheel, gabled, gateDoor, type Model, moved, one, onSide, patch, pipes, type Primitive, rock, rod, type Rng, sheet, spun, stack, steam, turned, vent, Q } from "./crafts5Tools.ts";
 
 const TAU = Math.PI * 2;
 /** A building of the trade: walls, a foot, piers, a cornice and windows on four sides, its door on the front at x = 0. */
@@ -156,29 +156,46 @@ function pulley(rng: Rng): Primitive[] {
   return [...out, ...stack(1.0, 1.15, 1.45, 1.2, 0.1)];
 }
 
-// ---------- the crate works (caisserie): the tower of crates, the great open crate, the white blade, the belt ----------
+// ---------- the crate works (caisserie): the open shed with the white blade and a crate being built, the crates stacked by its side ----------
 function crates(rng: Rng): Primitive[] {
-  const h = 1.15, out: Primitive[] = [patch(1.38, 0.74, 0, -0.7, rng), ...flags(-1.4, 1.4, -1.45, 0, 6, rng)];
-  // the ochre house of timber and brick under its flat roof, the loading loft above
-  out.push(...house(0.22, 0.82, 2.1, 1.16, h, "och5B", "red5B"), box("crate5B", 2.2, 1.26, 0.09, 0.22, 0.82, h), box("tar5", 2.06, 1.12, 0.03, 0.22, 0.82, h + 0.09));
-  out.push(box("och5B", 1.1, 0.8, 0.66, 0.65, 0.98, h + 0.09), ...onSide(0, 0.65, 0.58, [...bay(-0.24, h + 0.27, 0.34, 0.3, "lit4"), ...bay(0.27, h + 0.27, 0.34, 0.3), ...[-0.53, 0.02, 0.53].map((u) => box("crate5D", 0.07, 0.05, 0.66, u, 0, h + 0.09))]), ...onSide(3, 0.1, 0.98, bay(0, h + 0.27, 0.36, 0.3)));
-  out.push(...gabled({ x: 0.65, y: 0.98, lx: 1.1, ly: 0.8, h: 0, z: h + 0.75, rise: 0.4, along: "x", wall: "och5B" }, "timber"), ...vent(-0.45, 1.15, h + 0.1));
-  // the tower of crates, askew
-  const x = -1.04, y = 0.02;
-  let z = 0;
-  for (const [a, turn, dx] of [[0.72, 0.05, 0], [0.62, -0.18, 0.04], [0.54, 0.22, -0.03], [0.46, -0.1, 0.03], [0.34, 0.35, 0]]) { out.push(...crate(x + dx, y - dx, z, a, a * 0.82, turn, z % 1 > 0.5 ? "crate5B" : "crate5")); z += a * 0.82; }
-  out.push(...crate(x + 0.02, 0.66, 0, 0.5, 0.45, 0.1), ...crate(x - 0.05, 0.66, 0.45, 0.4, 0.34, -0.2));
-  // the great open crate, straw in it, its lid leaning
-  const bx = -0.98, by = -0.98;
-  out.push(box("crate5D", 0.82, 0.68, 0.04, bx, by, 0), ...[-1, 1].flatMap((s) => [box("crate5", 0.82, 0.06, 0.46, bx, by + s * 0.34, 0), box("crate5B", 0.06, 0.7, 0.46, bx + s * 0.41, by, 0), box("crate5D", 0.86, 0.08, 0.05, bx, by + s * 0.34, 0.44), box("crate5D", 0.08, 0.7, 0.05, bx + s * 0.41, by, 0.44)]));
-  for (let i = 0; i < 9; i++) out.push(rock(i % 2 ? "sandY" : "sandYB", bx + (i % 3 - 1) * 0.22, by + (Math.floor(i / 3) - 1) * 0.16, 0.24, 0.15, 0.12, 0.09, rng, 0.3, 0));
-  // the saw table and its white blade, the sawn planks
-  const sx = 0.74, sy = -0.38;
-  out.push(box("steel5", 0.6, 0.6, 0.34, sx - 0.02, sy, 0), box("steel5C", 0.7, 0.7, 0.07, sx - 0.02, sy, 0.34), cyl("paper", 0.27, 0.035, sx, sy, 0.43, 18), cyl("sig5", 0.08, 0.07, sx, sy, 0.43, 10));
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, at = (b: number, q: number): [number, number, number] => [sx + Math.cos(b) * q, sy + Math.sin(b) * q, 0.45], s = sheet("paper", [at(a, 0.26), at(a + 0.1, 0.38), at(a + TAU / 12, 0.26)], 0.03); if (s) out.push(s); }
-  for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) out.push(box((i + k) % 2 ? "crate5" : "sandY", 0.82, 0.15, 0.065, 0.98 - i * 0.02, -1.3 + k * 0.17, i * 0.08));
-  // the belt that brings the crates out of the house
-  out.push(box("steel5D", 0.42, 0.05, 0.52, 1.02, 0.215, 0.2), ...belt([1.26, 0.2, 0.38], [1.26, -0.95, 0.38], 0.3), ...crate(1.26, -0.05, 0.4, 0.26, 0.22), ...crate(1.26, -0.6, 0.4, 0.26, 0.22, 0.12));
+  const h = 1.64, cx = 0.18, out: Primitive[] = [patch(1.38, 0.74, 0, -0.7, rng), ...flags(-1.4, 1.4, -1.45, 0, 6, rng), box("cem", 1.98, 1.3, 0.05, cx, -0.2, 0)];
+  // the brick back wall of the shed: a closed room, its door and windows behind, lit arched windows toward the saw
+  out.push(...moved(turned(house(0, 0, 1.84, 0.88, h - 0.04), 2 * Q), cx, 0.81));
+  // the brick piers with their stone caps, the beams and braces
+  for (const s of [-1, 1]) {
+    const x = cx + s * 0.85, y = -0.72;
+    out.push(box("base5", 0.24, 0.24, 0.2, x, y, 0), box("red5B", 0.17, 0.17, h - 0.18, x, y, 0.18), box("cem", 0.25, 0.25, 0.08, x, y, h - 0.14), box("crate5D", 0.1, 1.14, 0.1, x, -0.18, h - 0.06), beam("crate5D", [x, y, h - 0.4], [x - s * 0.3, y, h - 0.02], 0.06));
+  }
+  out.push(box("crate5D", 1.86, 0.1, 0.11, cx, -0.72, h - 0.065));
+  // the big plank roof with its glass ridge, open on its front gable
+  out.push(...gabled({ x: cx, y: 0.19, lx: 1.9, ly: 2.14, h: 0, z: h, rise: 0.68, along: "y", open: true }, "crate5"));
+  const gable = (y: number, role: string) => { const s = sheet(role, [[cx - 0.95, y, h], [cx + 0.95, y, h], [cx, y, h + 0.66]], 0.04); if (s) out.push(s); };
+  gable(1.25, "red5");
+  // the sign of the works on both gables: a crate on a cream board
+  for (const [y, s] of [[-0.88, -1], [1.29, 1]]) out.push(box("steel5", 0.52, 0.05, 0.44, cx, y, h + 0.07), box("cem", 0.45, 0.05, 0.37, cx, y + s * 0.015, h + 0.105), ...crate(cx, y + s * 0.03, h + 0.16, 0.25, 0.25));
+  for (const s of [-1, 1]) out.push(beam("crate5D", [cx + s * 0.86, -0.74, h - 0.02], [cx, -0.74, h + 0.59], 0.06));
+  out.push(...stack(0.74, 1.02, h, 0.9, 0.14), ...vent(cx, 0.3, h + 0.7));
+  // the saw table, the great white blade and its belt from the red wheel
+  const sx = 0.54, sy = -0.5, z = 0.7, r = 0.46;
+  for (const u of [-0.42, 0.42]) out.push(box("steel5", 0.1, 0.44, 0.4, sx + u, sy, 0));
+  out.push(box("steel5C", 1.02, 0.54, 0.08, sx, sy, 0.4), box("yel5", 1.04, 0.04, 0.07, sx, sy - 0.28, 0.4));
+  out.push(disc("paper", sx - 0.08, sy + 0.03, z, r, 0.06, 24), disc("steelL", sx - 0.08, sy - 0.03, z, r * 0.4, 0.012, 20), disc("sig5", sx - 0.08, sy - 0.045, z, 0.11, 0.04, 12), disc("brass5", sx - 0.08, sy - 0.085, z, 0.045, 0.03, 8));
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, at = (b: number, q: number): [number, number, number] => [sx - 0.08 + Math.cos(b) * q, sy, z + Math.sin(b) * q], s = sheet("paper", [at(a, r - 0.02), at(a + 0.05, r + 0.1), at(a + TAU / 16, r - 0.02)], 0.05); if (s && z + Math.sin(a) * r > 0.46) out.push(s); }
+  out.push(...flywheel([sx + 0.44, sy - 0.33, 0.27], 0.19, 0.06, "y", "sig5", "sig5B", 6), beam("tar5", [sx + 0.44, sy - 0.33, 0.46], [sx - 0.08, sy - 0.08, z + 0.1], 0.04), beam("tar5", [sx + 0.44, sy - 0.33, 0.09], [sx - 0.08, sy - 0.08, z - 0.12], 0.04));
+  // the crate half built at the front: its floor and posts, two sides up, pale new planks, the others begun
+  const hx = -0.08, hy = -1.04;
+  out.push(box("crate5B", 0.6, 0.52, 0.07, hx, hy, 0.02), ...[-1, 1].flatMap((s) => [-1, 1].map((t) => box("crate5D", 0.065, 0.065, 0.54, hx + s * 0.28, hy + t * 0.24, 0.06))));
+  for (let i = 0; i < 3; i++) out.push(box("sandY", 0.63, 0.055, 0.14, hx, hy + 0.28, 0.09 + i * 0.17), box("sandYB", 0.055, 0.51, 0.14, hx - 0.32, hy, 0.09 + i * 0.17));
+  out.push(box("sandY", 0.63, 0.055, 0.14, hx, hy - 0.28, 0.09), box("sandYB", 0.055, 0.51, 0.14, hx + 0.32, hy, 0.09));
+  // the finished crates in regular tiers along the left side
+  [1, 2, 2, 3].forEach((n, i) => { for (let k = 0; k < n; k++) out.push(...crate(-1.17, -0.34 + i * 0.49, k * 0.37, 0.43, 0.36, 0, (i + k) % 2 ? "sandYB" : "crate5")); });
+  // the great open crate at the front corner, straw in it
+  const bx = -1.06, by = -1.07;
+  out.push(box("crate5D", 0.66, 0.6, 0.04, bx, by, 0), ...[-1, 1].flatMap((s) => [box("crate5", 0.66, 0.06, 0.4, bx, by + s * 0.3, 0), box("crate5B", 0.06, 0.6, 0.4, bx + s * 0.33, by, 0), box("cem", 0.72, 0.075, 0.05, bx, by + s * 0.3, 0.39), box("cem", 0.075, 0.54, 0.05, bx + s * 0.33, by, 0.392)]));
+  for (let i = 0; i < 9; i++) out.push(rock(i % 2 ? "sandY" : "sandYB", bx + (i % 3 - 1) * 0.18, by + (Math.floor(i / 3) - 1) * 0.14, 0.34, 0.14, 0.11, 0.1, rng, 0.3, 0));
+  // planks along the right side, a few sawn ones in front
+  for (let i = 0; i < 4; i++) for (const u of [1.24, 1.36]) out.push(box((i + (u > 1.3 ? 1 : 0)) % 2 ? "crate5" : "sandY", 0.11, 1.3 - i * 0.06, 0.08, u, 0.2 + i * 0.02, 0.02 + i * 0.09));
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) out.push(box((i + k) % 2 ? "crate5" : "sandY", 0.76, 0.13, 0.065, 0.86 - i * 0.02, -1.3 + k * 0.15, i * 0.08));
   return out;
 }
 

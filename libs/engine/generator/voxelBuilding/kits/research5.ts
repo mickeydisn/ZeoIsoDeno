@@ -16,7 +16,7 @@ export const globe = (x: number, y: number, z: number, k = 1): Primitive[] => [r
 const study5 = joined(studyHall);
 // ---------- age 6: the laboratory on its podium, its tower by part ----------
 /** Floors of the podium by part: the middle one carries the indigo and brass band. */
-const LAB_FLOORS: Record<string, number> = { Lone: 4, End: 4, Line: 5, Turn: 6, Fork: 4 };
+const LAB_FLOORS: Record<string, number> = { Lone: 4, End: 5, Line: 5, Turn: 6, Fork: 4 };
 const SPINE = ["cor6", "och6", "ind6", "min6", "cem", "azu6", "tea6", "red6"];
 /** A row of 16 book spines standing on the floor at z, in front of the glass (y -1.195), before the turn of side d. */
 const spines = (z: number, f: number, d: number): Primitive[] => Array.from({ length: 16 }, (_, i) => box(SPINE[(i + f + d) % 8], 0.09, 0.04, 0.4 + 0.08 * (((i * 7 + f) % 5) / 4), -0.75 + i * 0.1, -1.195, z));

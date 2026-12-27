@@ -35,7 +35,11 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-home4_terrace_b_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home4_terrace_b_door_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-home4_terrace_b_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home4_terrace_b_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home4_terrace_b_door_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,
@@ -111,7 +115,11 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-home4_terrace_b_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home4_terrace_b_inside_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-home4_terrace_b_inside_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home4_terrace_b_inside_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home4_terrace_b_inside_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,

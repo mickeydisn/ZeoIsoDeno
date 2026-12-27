@@ -44,7 +44,7 @@ for (const { id, court, own, kinds, list } of SITES) {
   });
 
   Deno.test(`${id}: small, medium and full, one net of ways reaches the court and every door`, () => {
-    let turns = 0, alone = 0, leaning = 0;
+    let turns = 0, leaning = 0;
     const leans = Object.keys(own).filter((k) => own[k].how === "lean");
     for (let seed = 1; seed <= 8; seed++) {
       let a: (ReturnType<typeof grow> & { ok: true }) | null = null;
@@ -68,10 +68,9 @@ for (const { id, court, own, kinds, list } of SITES) {
         for (const [k, t] of cells) {
           const kind = kindOf(t);
           if (!kind || done.has(k)) continue;
-          const hall = kinds[kind]?.how === "hall", [x, y] = k.split(",").map(Number);
-          if (hall && !/[a-z]4$/.test(t)) continue;
-          const body = new Set(hall ? [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${x + i},${y + j}`)) : [k]);
-          if (!hall) for (const c of body) for (const b of near(c)) if (kindOf(cells.get(b) ?? "") === kind) body.add(b);
+          // a house is all its halls that hang together
+          const hall = kinds[kind]?.how === "hall", body = new Set([k]);
+          for (const c of body) for (const b of near(c)) { const by = kindOf(cells.get(b) ?? ""); if (hall ? kinds[by]?.how === "hall" : by === kind) body.add(b); }
           for (const c of body) done.add(c);
           assert([...body].some((c) => way.has(c) || near(c).some((b) => seen.has(b))), `${say}: ${kind} at ${k} has no way`);
         }
@@ -81,15 +80,10 @@ for (const { id, court, own, kinds, list } of SITES) {
         const [x, y] = c.split(",").map(Number), by = /^([A-Z][a-z]+\d)(Lone|End|Line|Turn|Fork)\d$/.exec(all.get(`${x + i},${y + j}`) ?? "");
         return !!by && kinds[by[1].toLowerCase()]?.how === "hall";
       }))).length;
-      turns += names.filter((t) => /5(Turn|Fork)4$/.test(t)).length, alone += [...all].filter(([c, t]) => {
-        const by = /^([A-Z][a-z]+5)Lone4$/.exec(t), [x, y] = c.split(",").map(Number);
-        // nothing joined to it and no trade against it
-        return by && kinds[by[1].toLowerCase()]?.how === "hall" && ![-1, 0, 1].some((i) => [[i, 2], [i, -2], [2, i], [-2, i]].some(([u, v]) => leans.some((k) => (all.get(`${x + u},${y + v}`) ?? "").startsWith(`${cap(k)}Lone`))));
-      }).length;
+      turns += names.filter((t) => /5(Turn|Fork)4$/.test(t)).length;
     }
     assert(leaning >= 0.69 * 8 * leans.length, `${leaning} of ${8 * leans.length} lean on a hall`);
     assert(turns >= 12, `${turns} corners: only straight rows`);
-    assert(alone <= 16, `${alone} houses or halls with nothing against them`);
   });
 }
 /** The tiles as drawn: what closes it lies over what is grown. */

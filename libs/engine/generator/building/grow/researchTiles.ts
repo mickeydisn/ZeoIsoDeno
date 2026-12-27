@@ -8,7 +8,13 @@ export type Placed = Spot & { name: string; turn: number };
 /** N, E, S, W. */
 export const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 export const key = (x: number, y: number) => `${x},${y}`;
-export const spot = (k: string): [number, number] => k.split(",").map(Number) as [number, number];
+const known = new Map<string, [number, number]>();
+/** The place of a key. Never write into it: each is made once (they are read hundreds of thousands of times). */
+export const spot = (k: string): [number, number] => {
+  let at = known.get(k);
+  if (!at) known.set(k, at = k.split(",").map(Number) as [number, number]);
+  return at;
+};
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const around = (k: string): string[] => {
   const [x, y] = spot(k);

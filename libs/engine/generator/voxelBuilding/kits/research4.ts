@@ -28,7 +28,7 @@ const HALL: HallStyle = {
     return out;
   },
   crown: (part) => part === "Turn" || part === "Fork" ? [...spun([[0.42, 2.1], [0.42, 2.56]], 8, (i) => i % 2 ? "marbleB" : "glassG", 0, 0, Q / 4), ...spun([[0.48, 2.54], [0.48, 2.62]], 8, () => "marble", 0, 0, Q / 4), flat("marble", 0.48, 2.61, 0.01, 8, 0, 0, Q / 4), ...spun([[0.42, 2.62], [0.36, 2.8], [0.2, 2.94], [0.02, 3.0]], 12, (i) => i % 3 ? "indigo" : "gold"), cyl("gold", 0.03, 0.2, 0, 0, 2.98, 6, 0.005)]
-    : part === "Line" ? [box("marbleB", 0.62, 1.3, 0.24, 0, 0, 2.18), box("glassG", 0.64, 1.18, 0.14, 0, 0, 2.23), ...[-0.4, -0.13, 0.13, 0.4].map((y) => box("frame", 0.66, 0.03, 0.2, 0, y, 2.2)), ...roofY({ half: 0.34, z: 2.42, rise: 0.2, eave: 0.05, tiles: ["glassH", "glassG"], line: "frame", ridge: "frame", board: "frame", courses: 2, thick: 0.04 }, -0.68, 0.68, true, true), gableWall("marbleB", 0.34, 2.42, 0.2, -0.65, 1.3)] : [],
+    : part === "Line" ? [-1, 0, 1].flatMap((y) => [box("marbleB", 0.62, 0.74, 0.24, 0, y, 2.18), box("glassG", 0.64, 0.62, 0.14, 0, y, 2.23), ...[-0.15, 0.15].map((d) => box("frame", 0.66, 0.03, 0.2, 0, y + d, 2.2)), ...roofY({ half: 0.34, z: 2.42, rise: 0.2, eave: 0.05, tiles: ["glassH", "glassG"], line: "frame", ridge: "frame", board: "frame", courses: 2, thick: 0.04 }, y - 0.4, y + 0.4, true, true), ...[-0.37, 0.37].map((d) => gableWall("marbleB", 0.34, 2.42, 0.2, y + d, 0.04))]) : [],
 };
 
 /** The court: a star of pale and dark flags, the armillary sphere on its steps in a round basin. */
@@ -189,7 +189,15 @@ const roses = (rng: Rng): Primitive[] => [flat("pave4B", 0.4, 0, 0.03, 14), ...b
 const hedgeRow = (rng: Rng): Primitive[] => [box("hedge", 0.94, 0.26, 0.28, 0, 0.1, 0), box("hedgeB", 0.9, 0.22, 0.03, 0, 0.1, 0.27), ...[-0.3, 0, 0.3].map((x, i) => rock(["lav", "yellow", "lav"][i], x, -0.16, 0.08, 0.09, 0.08, 0.08, rng, 0.1, 0))];
 const scholar = (rng: Rng): Primitive[] => [box("marbleC", 0.5, 0.5, 0.1, 0, 0, 0), box("marbleB", 0.36, 0.36, 0.46, 0, 0, 0.1), box("marble", 0.44, 0.44, 0.05, 0, 0, 0.56), box("gold", 0.24, 0.02, 0.1, 0, -0.185, 0.3), cyl("bronze", 0.15, 0.36, 0, 0, 0.61, 9, 0.1), cyl("bronze^0.4", 0.12, 0.2, 0, 0, 0.92, 9, 0.09), rock("bronze^0.4", 0, 0, 1.2, 0.08, 0.08, 0.1, rng, 0.03, 1), rod([0.1, -0.02, 1.08], [0.26, -0.14, 1.3], 0.035, 0.03, "bronze", 6), rock("gold", 0.28, -0.16, 1.38, 0.075, 0.075, 0.075, rng, 0, 1), box("ivory", 0.16, 0.04, 0.13, -0.1, -0.13, 0.86, 0, 0.3)];
 const orb = (): Primitive[] => [box("marbleC", 0.36, 0.36, 0.08, 0, 0, 0), ...column(0, 0, 0.08, 0.86, 0.085), rock("glow", 0, 0, 1.08, 0.12, 0.12, 0.12, () => 0.5, 0, 1), ...[0, Q].map((a) => box("gold", 0.3, 0.02, 0.02, 0, 0, 1.07, a)), cyl("gold", 0.03, 0.1, 0, 0, 1.19, 6, 0)];
-const planter = (rng: Rng): Primitive[] => [box("marbleB", 0.72, 0.42, 0.24, 0, 0.1, 0), box("marble", 0.78, 0.48, 0.045, 0, 0.1, 0.24), box("indigo", 0.4, 0.02, 0.07, 0, -0.115, 0.09), ...bush(-0.16, 0.1, 0.24, 0.17, rng, ["hedge", "hedgeB"]), ...[0, 1, 2, 3].map((i) => rock(["lav", "yellow", "rose", "ivory"][i], -0.26 + i * 0.17, 0.0 + (i % 2) * 0.08, 0.46, 0.05, 0.05, 0.05, rng, 0, 0))];
+/** A fluted stone urn with an indigo band and gold beads, a clipped bush and flowers spilling over. */
+const planter = (rng: Rng): Primitive[] => [box("marbleC", 0.46, 0.46, 0.07, 0, 0, 0), box("marbleB", 0.36, 0.36, 0.05, 0, 0, 0.07),
+  ...spun([[0.14, 0.12], [0.08, 0.17], [0.08, 0.21]], 12, () => "marble"), flat("gold", 0.105, 0.2, 0.03, 12),
+  ...spun([[0.11, 0.23], [0.24, 0.29], [0.28, 0.4]], 16, (i) => i % 2 ? "marble" : "marbleC"), ...spun([[0.29, 0.4], [0.3, 0.46]], 16, () => "indigo"),
+  ...spun([[0.3, 0.46], [0.33, 0.48], [0.32, 0.51], [0.25, 0.51]], 16, () => "marble"), flat("hedge", 0.27, 0.48, 0.02, 16),
+  ...Array.from({ length: 8 }, (_, i) => rock("gold", ...polar(0.3, i * TAU / 8 + 0.2), 0.43, 0.028, 0.028, 0.028, () => 0.5, 0, 0)),
+  rock("leaf", 0, 0, 0.66, 0.2, 0.2, 0.17, rng, 0.07, 1), ...Array.from({ length: 7 }, (_, i) => rock(i % 2 ? "leafC" : "hedgeB", ...polar(0.23, i * TAU / 7), 0.55, 0.11, 0.11, 0.08, rng, 0.15, 1)),
+  ...Array.from({ length: 12 }, (_, i) => { const a = i * TAU / 12 + 0.1, [x, y] = polar(i % 2 ? 0.34 : 0.27, a); return rock(i % 3 ? "rose" : "ivory", x, y, i % 2 ? 0.5 - (i % 4 === 1 ? 0.07 : 0) : 0.6, 0.05, 0.05, 0.048, rng, 0.05, 0); }),
+  ...[0, 1, 2, 3].map((i) => rock(i % 2 ? "rose" : "ivory", ...polar(0.14, i * 1.6 + 0.5), 0.78, 0.045, 0.045, 0.045, rng, 0, 0))];
 
 /** The stele that says what the next age asks for. */
 const sign = (): Primitive[] => [box("marbleC", 0.62, 0.5, 0.1, 0, 0, 0), box("marbleB", 0.5, 0.3, 0.12, 0, 0, 0.1), box("marble", 0.42, 0.18, 0.86, 0, 0, 0.22), box("indigo", 0.32, 0.02, 0.5, 0, -0.095, 0.42), ...[0.5, 0.58, 0.66].map((z) => box("gold", 0.22, 0.02, 0.018, 0, -0.103, z)), ...starN(0, -0.11, 0.8, 0.075), gableWall("marble", 0.27, 1.08, 0.14, -0.12, 0.24), rock("gold", 0, 0, 1.25, 0.05, 0.05, 0.06, () => 0.5, 0, 0)];

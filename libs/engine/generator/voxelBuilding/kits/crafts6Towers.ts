@@ -2,6 +2,7 @@
  * Works of age 6 that rise high: the silos, a block of two floors with three great silos on its roof and a stouter one as its
  * north-west corner, and a cooling works: a power hall with its hyperboloid tower standing on the roof. Pure.
  */
+import { loadingDoor, parapet, roofThings, stair, turret } from "./crafts6Apart.ts";
 import { apron, beam, box, cable, cyl, dome, insulator, moved, one, Q, ribbon, rod, type Model, type Primitive, type Rng, rock, spun, TAU, turned, type Vec3, works6 } from "./electricTools.ts";
 
 /** A tall silo of ivory: a foot, bands of enamel, small windows to the front, a cone or a dome on top; `h` high above its foot at z0. */
@@ -60,7 +61,14 @@ const sign = (x: number): Primitive[] => {
  * the north and west walls; on the roof three insulators joined by cables, and a copper pipe from the tower down the west wall. */
 function cool(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.92, 1.92], 0.6)];
-  out.push(...works6({ w: 3.4, d: 3.4, floors: [1.35, 1.25], doors: [[0, 0.9]], docks: [[3, 1.1]], blank: [[0, -1.12, -0.08, 0.5, 2.4], [3, -0.92, 0.12, 0.5, 2.4]] }));
+  out.push(...works6({ w: 3.4, d: 3.4, floors: [1.35, 1.25], doors: [[0, 0.9]], docks: [[3, 1.1]], blank: [[0, -1.12, -0.08, 0.5, 2.4], [3, -0.92, 0.12, 0.5, 2.4], [1, -0.92, 0.12, 0.5, 2.4], [2, -0.8, 0.8, 0, 1.35]] }));
+  // the backs: a third sign to the east; to the south a loading door, a copper pipe climbing the wall to the roof
+  out.push(...turned(sign(-0.4), Q), ...turned(loadingDoor(0.1, -1.7), 2 * Q));
+  out.push(rod([0.95, 1.79, 0], [0.95, 1.79, 2.98], 0.07, 0.07, "cop6", 8), rod([0.95, 1.79, 2.98], [0.95, 1.3, 2.98], 0.07, 0.07, "cop6", 8), ...[0.5, 1.5, 2.4].map((z) => cyl("cop6B", 0.085, 0.07, 0.95, 1.79, z, 8)));
+  // the roof round the tower: a parapet of azure, a stair house, turrets at two corners, pipes, vents and skylights
+  out.push(...parapet(-1.7, 1.7, -1.7, 1.7, 2.74, "azu6"), ...stair(-1.3, 1.3, 2.76, "azu6"), ...turret(1.32, -1.32, 2.76, 0.28, 0.62, "tea6"), ...turret(1.4, 1.4, 2.76, 0.2, 0.4, "tea6"));
+  out.push(rod([-0.95, 1.5, 2.96], [0.95, 1.5, 2.96], 0.09, 0.09, "cop6", 10), rod([1.5, -0.95, 2.96], [1.5, 1.0, 2.96], 0.09, 0.09, "cop6", 10));
+  out.push(...roofThings(2.76, [[-0.3, -1.36], [0.05, -1.36], [-1.38, 0.8]], [[0.6, -1.36, 0.5, 0.3], [-1.38, 0.3, 0.3, 0.5]]));
   out.push(...sign(-0.6), ...turned(sign(-0.4), 3 * Q));
   // the tower: its profile from the roof (2.6) to the mouth (5.5), copper ribs, rings, a checker band near the top
   const [tx, ty] = [0.25, 0.25], PROF: [number, number][] = [[1.38, 2.6], [1.18, 3.18], [1.02, 3.76], [0.95, 4.34], [1.0, 4.92], [1.1, 5.5]];

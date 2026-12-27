@@ -6,12 +6,12 @@
  */
 import { CRAFT_KINDS, type CraftKind } from "./craftsKinds.ts";
 import type { Family } from "./researchKinds.ts";
-import { plazas } from "./researchKinds.ts";
+import { familyWith } from "./researchKinds.ts";
 
 /** The trades of age 5 alone. */
 export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
-  hall5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", join: "works5", gives: "hall" },
-  gate5: { age: 5, w: 3, d: 3, tall: 3, how: "hall", join: "works5", between: true, gives: "hall" },
+  hall5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", gives: "hall" },
+  gate5: { age: 5, w: 3, d: 3, tall: 3, how: "hall", roof: "hall5", between: true, gives: "hall" },
   // they join the halls
   foundry5: { age: 5, w: 4, d: 4, tall: 4, how: "lean", joint: 0.5, gives: "work", work: "steamfoundry" },
   rail5: { age: 5, w: 5, d: 3, tall: 3, how: "lean", joint: 0, gives: "work", work: "railmill" },
@@ -36,4 +36,4 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
 };
 /** With those of the ages before. */
 export const CRAFTS5_KINDS: Readonly<Record<string, CraftKind>> = { ...CRAFT5_KINDS, ...CRAFT_KINDS };
-export const CRAFTS5: Family = { kinds: { ...CRAFTS5_KINDS, ...plazas({ 5: "turntable" }) }, courts: { 5: "turntable" }, manners: { row: 6, trees: 0.5, varied: true, winding: true, bends: true, everyDoor: true, lean: 17, along: true } };
+export const CRAFTS5: Family = familyWith(CRAFTS5_KINDS, { 5: "turntable" }, { trees: 0.5, winding: true, everyDoor: true, lean: 17 });

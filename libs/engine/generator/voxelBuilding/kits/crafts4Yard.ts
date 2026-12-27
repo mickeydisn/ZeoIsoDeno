@@ -5,7 +5,7 @@
 import { gallery } from "./homes3.ts";
 import { homeGround } from "./homesGrounds.ts";
 import type { Model } from "./homesTools.ts";
-import { bush, flat, polar, TAU } from "./homesTools.ts";
+import { archN, bush, flat, polar, TAU } from "./homesTools.ts";
 import { beam, box, cyl, moved, onSide, patch, type Primitive, Q, rock, rod, type Rng, spun, turned, win } from "./crafts4Tools.ts";
 
 /** An ore cart on its rails along x, `load` heaped in it. */
@@ -50,13 +50,50 @@ function canteen(rng: Rng): Primitive[] {
   return [...out, ...bush(0.78, 0.72, 0, 0.13, rng), ...bush(-0.8, 0.7, 0, 0.1, rng)];
 }
 
-/** The yard crane: a post of iron, its long arm, a crate that hangs; heaps of coal and ore in brick bins. */
+/** A bin of the loading bay, its open side to +x: brick walls with stone caps, its load heaped. */
+const bin = (x: number, y: number, load: string, lit: string, rng: Rng): Primitive[] => [
+  box("clinkerB", 0.1, 0.62, 0.4, x - 0.2, y, 0), box("ochreS", 0.13, 0.64, 0.045, x - 0.2, y, 0.4),
+  ...[-0.31, 0.31].flatMap((d) => [box("clinker", 0.42, 0.07, 0.26, x + 0.02, y + d, 0), box("ochreS", 0.44, 0.09, 0.035, x + 0.02, y + d, 0.26)]),
+  ...Array.from({ length: 12 }, (_, i) => rock(i % 3 ? load : lit, x - 0.1 + (i % 3) * 0.13, y - 0.21 + Math.floor(i / 3) * 0.14, 0.12 + (2 - (i % 3)) * 0.07, 0.11, 0.1, 0.09, rng, 0.25, 0)),
+];
+const barrel = (x: number, y: number, z: number): Primitive[] => [...spun([[0.11, z], [0.14, z + 0.15], [0.11, z + 0.31]], 10, (i) => i % 2 ? "timber" : "timberB", x, y), cyl("timberD", 0.105, 0.012, x, y, z + 0.3, 10), cyl("iron4", 0.135, 0.03, x, y, z + 0.06, 10), cyl("iron4", 0.135, 0.03, x, y, z + 0.22, 10)];
+
+/** The loading bay: a paved floor, coal and ore in brick bins, a turning crane on its brick drum with a winch cabin under copper, casks and crates. */
 function crane(rng: Rng): Primitive[] {
-  const out: Primitive[] = [patch(0.9, 0.86, 0, 0, rng), box("basalt", 0.5, 0.5, 0.12, -0.4, 0.42, 0), box("ochreS", 0.42, 0.42, 0.04, -0.4, 0.42, 0.12)], b: [number, number] = [-0.4, 0.42];
-  out.push(rod([...b, 0.1], [...b, 1.62], 0.075, 0.055, "iron4", 9), beam("iron4B", [...b, 1.5], [0.52, -0.42, 1.72], 0.075), beam("iron4B", [...b, 0.72], [0.18, -0.11, 1.58], 0.06), beam("iron4B", [...b, 1.5], [-0.7, 0.7, 1.44], 0.075), box("clinkerB", 0.26, 0.26, 0.24, -0.7, 0.7, 1.28), rod([...b, 1.62], [0.4, -0.31, 1.72], 0.012, 0.012, "rope", 4));
-  out.push(rod([0.5, -0.4, 1.7], [0.5, -0.4, 0.86], 0.012, 0.012, "rope", 4), box("timberB", 0.36, 0.36, 0.3, 0.5, -0.4, 0.5), ...[-1, 1].map((s) => box("iron4", 0.38, 0.03, 0.32, 0.5, -0.4 + s * 0.11, 0.49)), rod([-0.46, 0.34, 0.6], [-0.46, 0.2, 0.6], 0.13, 0.13, "copperN", 11));
-  for (const [x, load, m] of [[0.12, "coal", "coalB"], [0.66, "rust", "copperNB"]] as const) { out.push(box("clinkerB", 0.52, 0.06, 0.26, x, 0.8, 0), ...[-0.25, 0.25].map((d) => box("clinkerB", 0.05, 0.42, 0.2, x + d, 0.6, 0))); for (let i = 0; i < 9; i++) out.push(rock(i % 3 ? load : m, x - 0.14 + (i % 3) * 0.14, 0.5 + Math.floor(i / 3) * 0.12, 0.08 + (i % 3 === 1 ? 0.07 : 0) + Math.floor(i / 3) * 0.03, 0.1, 0.09, 0.08, rng, 0.25, 0)); }
-  return [...out, box("timber", 0.3, 0.3, 0.26, -0.46, -0.5, 0, 0.3), box("timberD", 0.32, 0.32, 0.03, -0.46, -0.5, 0.12, 0.3), box("timberB", 0.24, 0.24, 0.2, -0.12, -0.62, 0, -0.2)];
+  const out: Primitive[] = [box("wayD", 1.86, 1.86, 0.03, 0, 0, 0)];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) out.push(box(["way", "wayB", "wayC"][Math.floor(rng() * 3)], 0.19, 0.19, 0.014, -0.735 + i * 0.21, -0.735 + j * 0.21, 0.028));
+  for (let s = 0; s < 4; s++) out.push(...turned(Array.from({ length: 6 }, (_, i) => box(i % 2 ? "basaltB" : "basalt", 0.3, 0.09, 0.07, -0.755 + i * 0.302, -0.9, 0)), s * Q));
+  out.push(...bin(-0.62, -0.36, "coal", "coalB", rng), ...bin(-0.62, 0.34, "rust", "copperN", rng));
+  // the drum: brick on a basalt foot, its door, a stone walk round the top
+  const cx = 0.08, cy = 0.2;
+  out.push(...spun([[0.5, 0], [0.49, 0.14]], 8, (i) => i % 2 ? "basalt" : "basaltB", cx, cy, Q / 4), ...spun([[0.45, 0.12], [0.43, 0.56]], 8, (i) => i % 2 ? "clinker" : "clinkerC", cx, cy, Q / 4), ...spun([[0.43, 0.52], [0.5, 0.56], [0.5, 0.63]], 8, () => "ochreS", cx, cy, Q / 4), cyl("timberD", 0.46, 0.02, cx, cy, 0.62, 8));
+  for (let s = 0; s < 4; s++) out.push(...onSide(s, cx + [0, 0.405, 0, -0.405][s], cy + [-0.405, 0, 0.405, 0][s], s ? win(0, 0.22, 0.16, 0.24, "lit4") : [...archN(0, 0, 0.2, 0.03, 0.4, "ochreS", "verdD", false, 0.04)]));
+  // the turning head, its jib along +x before it is turned
+  const head: Primitive[] = [cyl("iron4", 0.3, 0.05, 0, 0, 0.64, 12), box("timber", 0.46, 0.42, 0.4, -0.06, 0, 0.68), box("timberD", 0.5, 0.46, 0.05, -0.06, 0, 1.06),
+    ...[-0.27, 0.15].flatMap((x) => [-0.21, 0.21].map((y) => box("timberD", 0.06, 0.06, 0.4, x, y, 0.68))),
+    ...[-1, 1].map((s) => box("lit4", 0.14, 0.012, 0.15, -0.06, s * 0.213, 0.82)), box("lit4", 0.012, 0.16, 0.15, -0.296, 0, 0.84),
+    ...spun([[0.45, 1.1], [0.22, 1.36], [0.02, 1.54]], 4, (i) => i % 2 ? "verd" : "verdC", -0.06, 0, Q / 2), box("verdD", 0.66, 0.54, 0.035, -0.06, 0, 1.09),
+    rod([-0.06, 0, 1.45], [-0.06, 0, 1.9], 0.035, 0.028, "iron4", 7), rock("gold", -0.06, 0, 1.91, 0.045, 0.045, 0.045, rng, 0, 0),
+    // the jib and its stay, the tie to the counterweight
+    beam("timberB", [0.14, 0, 0.74], [0.9, 0, 1.76], 0.11), beam("timber", [0.14, 0, 1.08], [0.55, 0, 1.29], 0.07), ...[0.34, 0.7].map((t) => box("iron4", 0.09, 0.15, 0.06, 0.14 + 0.76 * t, 0, 0.71 + 1.02 * t, 0, 0, -0.93)),
+    rod([-0.06, 0, 1.87], [0.9, 0, 1.78], 0.013, 0.013, "rope", 4), rod([-0.06, 0, 1.87], [-0.52, 0, 1.0], 0.016, 0.016, "iron4B", 4), rod([0.9, -0.08, 1.75], [0.9, 0.08, 1.75], 0.07, 0.07, "copperN", 10),
+    beam("timberD", [-0.28, 0, 0.8], [-0.52, 0, 0.82], 0.1), box("iron4", 0.22, 0.34, 0.3, -0.52, 0, 0.7), box("iron4B", 0.24, 0.36, 0.05, -0.52, 0, 0.82)];
+  // the treadwheel on each cheek of the cabin
+  for (const s of [-1, 1]) {
+    const y = s * 0.29, r = s < 0 ? 0.33 : 0.17, z = s < 0 ? 0.97 : 0.88, at = (i: number): [number, number, number] => [-0.06 + Math.cos(i / 12 * TAU) * r, y, z + Math.sin(i / 12 * TAU) * r];
+    for (let i = 0; i < 12; i++) head.push(beam(s < 0 ? "timberB" : "copperNB", at(i), at(i + 1), 0.065));
+    for (let i = 0; i < 6; i++) head.push(beam("timberD", [-0.06, y, z], at(i * 2), 0.032));
+    head.push(rod([-0.06, s * 0.2, z], [-0.06, s * 0.35, z], 0.06, 0.06, "copperN", 9));
+  }
+  const a = -0.92, tx = cx + Math.cos(a) * 0.9, ty = cy + Math.sin(a) * 0.9;
+  out.push(...moved(turned(head, a), cx, cy));
+  // the load on its rope
+  out.push(rod([tx, ty, 1.73], [tx, ty, 0.86], 0.013, 0.013, "rope", 4), ...[-1, 1].map((s) => rod([tx, ty, 0.9], [tx + s * 0.13, ty, 0.68], 0.012, 0.012, "rope", 4)), rock("iron4", tx, ty, 0.89, 0.045, 0.045, 0.05, rng, 0, 0));
+  out.push(box("timberB", 0.32, 0.32, 0.28, tx, ty, 0.4, 0.25), ...[0.4, 0.65].map((z) => box("timberD", 0.34, 0.34, 0.035, tx, ty, z, 0.25)));
+  // casks and crates on the other side
+  out.push(...barrel(0.72, 0.66, 0.03), ...barrel(0.44, 0.74, 0.03), ...barrel(0.73, 0.37, 0.03), ...barrel(0.64, 0.57, 0.33));
+  for (const [x, y, k, t] of [[-0.12, -0.67, 0.28, 0.1], [0.2, -0.72, 0.2, -0.25]]) out.push(box("timber", k, k, k * 0.85, x, y, 0.04, t), box("timberD", k + 0.02, k + 0.02, 0.03, x, y, 0.04 + k * 0.38, t));
+  return out;
 }
 
 const lamp = (): Primitive[] => [...spun([[0.15, 0], [0.13, 0.1], [0.06, 0.16]], 8, () => "basalt"), rod([0, 0, 0.1], [0, 0, 1.3], 0.036, 0.028, "iron4", 7), cyl("copperN", 0.055, 0.05, 0, 0, 0.5, 8), rod([-0.24, 0, 1.26], [0.24, 0, 1.26], 0.018, 0.018, "iron4", 5), ...[-0.24, 0.24].flatMap((x) => [rock("lit4", x, 0, 1.14, 0.085, 0.085, 0.1, () => 0.5, 0, 1), cyl("verdD", 0.1, 0.06, x, 0, 1.22, 8, 0.03)]), rock("copperN", 0, 0, 1.34, 0.04, 0.04, 0.05, () => 0.5, 0, 0)];

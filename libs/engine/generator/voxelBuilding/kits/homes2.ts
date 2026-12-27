@@ -79,15 +79,44 @@ function shed(rng: Rng): Primitive[] {
   for (const x of [-0.5, 0.1]) out.push(...[-1, 1].map((s) => rod([x, -0.55 - s * 0.2, 0], [x, -0.55 + s * 0.13, 0.5], 0.035, 0.03, "log", 6)));
   return [...out, rod([-0.72, -0.55, 0.42], [0.36, -0.55, 0.42], 0.09, 0.085, "bark", 8), rod([0.36, -0.55, 0.42], [0.375, -0.55, 0.42], 0.07, 0.07, "cut", 8), ...stump(0.68, -0.6, 0.14, 0.22), ...bush(-0.82, -0.75, 0, 0.12, rng)];
 }
-/** Beds of cabbages, leeks and flowers with soft edges, beans on a tent of poles, a straw man. */
+/** A fence of wattle along x from a to b at y: stakes, three woven rods. */
+const wattle = (a: number, b: number, y: number): Primitive[] => {
+  const n = Math.max(2, Math.round((b - a) / 0.19)), w = (b - a) / n;
+  return [...Array.from({ length: n + 1 }, (_, i) => rod([a + i * w, y, 0], [a + i * w, y, 0.36 + (i % 3) * 0.015], 0.032, 0.026, "logD", 6)),
+    ...[0.11, 0.25].flatMap((z, j) => Array.from({ length: n }, (_, i) => { const s = (i + j) % 2 ? 0.033 : -0.033; return rod([a + i * w, y - s, z], [a + (i + 1) * w, y + s, z], 0.042, 0.042, j ? "log" : "logB", 5); }))];
+};
+/** The kitchen garden: a wattle fence open at its gate, beds of cabbages, carrots and leeks, beans on poles, a big straw man, a water butt. */
 function garden(rng: Rng): Primitive[] {
-  const out: Primitive[] = [];
-  for (const [x, y, a, b, c] of [[-0.45, 0.46, 0.46, 0.36, 0], [0.48, 0.4, 0.4, 0.44, 1], [-0.42, -0.42, 0.44, 0.34, 2], [0.5, -0.5, 0.38, 0.3, 3]]) {
-    out.push({ shape: "frustum", r0: a, r1: a * 0.82, h: 0.08, sides: 12, role: "soil", pos: [x, y, 0], scale: [1, b / a, 1] } as Primitive);
-    for (let i = 0; i < 8; i++) { const [u, v] = i ? polar(a * 0.58, i * 0.9) : [0, 0], X = x + u, Y = y + v * (b / a); out.push(rock([["leafC", "leaf"], ["leaf", "leafB"], ["leafB", "leafC"], ["leaf", "leafC"]][c][i % 2], X, Y, 0.13, 0.085, 0.085, 0.08, rng, 0.25, 0), ...(c === 3 ? [rock(i % 2 ? "yellow" : "rose", X, Y, 0.22, 0.045, 0.045, 0.045, rng, 0.1, 0)] : c === 0 ? [rock("ochre", X + 0.06, Y, 0.1, 0.06, 0.06, 0.05, rng, 0.05, 0)] : [])); }
+  const out: Primitive[] = [...wattle(-0.87, -0.23, -0.87), ...wattle(0.23, 0.87, -0.87)];
+  for (let s = 1; s < 4; s++) out.push(...turned(wattle(-0.87, 0.87, -0.87), s * Q));
+  for (const x of [-0.23, 0.23]) out.push(rod([x, -0.87, 0], [x, -0.87, 0.56], 0.055, 0.05, "logD", 7), cyl("strawB", 0.075, 0.09, x, -0.87, 0.55, 8, 0.01));
+  out.push(...moved(turned([...[0.06, 0.16, 0.26].map((x) => box("cut", 0.06, 0.035, 0.34, x, 0, 0.04)), box("log", 0.3, 0.05, 0.045, 0.16, 0, 0.11), box("log", 0.3, 0.05, 0.045, 0.16, 0, 0.29)], Q * 0.85), -0.22, -0.84));
+  for (let i = 0; i < 6; i++) out.push(flat(i % 2 ? "sandC" : "sand", 0.11 + rng() * 0.02, 0.001 * i, 0.012, 9, (rng() - 0.5) * 0.05, -0.8 + i * 0.17));
+  // the beds, side by side
+  for (const [j, y] of [-0.6, -0.23, 0.14].entries()) for (const s of [-1, 1]) {
+    const x = s * 0.47, kind = (j + (s > 0 ? 1 : 0)) % 3;
+    out.push(box("soil", 0.66, 0.33, 0.09, x, y, 0), box("barkB", 0.64, 0.05, 0.03, x, y, 0.085));
+    for (let i = 0; i < (kind === 1 ? 5 : kind ? 2 : 3); i++) {
+      const X = x + (kind === 1 ? -0.24 + i * 0.12 : kind ? -0.14 + i * 0.29 : -0.2 + i * 0.2), Y = y + (kind === 1 ? (i % 2 ? 0.06 : -0.06) : 0);
+      if (!kind) out.push(rock("leafB", X, Y, 0.13, 0.12, 0.12, 0.06, rng, 0.25, 0), rock("leafC", X, Y, 0.18, 0.085, 0.085, 0.08, rng, 0.1, 1));
+      else if (kind === 1) out.push(rock("ochre", X, Y, 0.125, 0.052, 0.052, 0.06, rng, 0.08, 0), rock(i % 2 ? "leaf" : "leafC", X, Y, 0.21, 0.05, 0.05, 0.075, rng, 0.3, 0));
+      else out.push(rock("ochre", X, Y, 0.17, 0.12, 0.12, 0.09, rng, 0.05, 1), rod([X, Y, 0.24], [X + 0.02, Y, 0.3], 0.018, 0.012, "logD", 5), rock("leafB", X + 0.11, Y + 0.08, 0.11, 0.08, 0.07, 0.03, rng, 0.25, 0));
+    }
   }
-  for (let i = 0; i < 4; i++) { const [u, v] = polar(0.26, i * Q + 0.6); out.push(rod([0.48 + u, 0.4 + v, 0], [0.48 - u * 0.12, 0.4 - v * 0.12, 1.0], 0.022, 0.016, "barkB", 5), rock("leaf", 0.48 + u * 0.6, 0.4 + v * 0.6, 0.42, 0.11, 0.11, 0.14, rng, 0.25, 0)); }
-  out.push(rod([-0.02, 0, 0], [-0.02, 0, 0.82], 0.028, 0.028, "bark", 5), rod([-0.27, 0, 0.6], [0.23, 0, 0.6], 0.022, 0.022, "bark", 5), box("redP", 0.24, 0.1, 0.26, -0.02, 0, 0.4), rock("straw", -0.02, 0, 0.8, 0.09, 0.09, 0.1, rng, 0.05, 1), cyl("strawB", 0.17, 0.03, -0.02, 0, 0.85, 9), cyl("strawB", 0.09, 0.11, -0.02, 0, 0.87, 9, 0.05));
+  // the beans along the back: a ridge of poles leant together, leaves and pods up them
+  out.push(box("soil", 1.3, 0.36, 0.08, -0.17, 0.58, 0), rod([-0.8, 0.58, 0.86], [0.46, 0.58, 0.86], 0.022, 0.022, "bark", 5));
+  for (const [i, x] of [-0.72, -0.44, -0.16, 0.12, 0.38].entries()) for (const s of [-1, 1]) {
+    out.push(rod([x, 0.58 + s * 0.17, 0], [x, 0.58 - s * 0.05, 1.04], 0.022, 0.016, "barkB", 5));
+    for (let k = 0; k < 3; k++) { const z = 0.24 + k * 0.23, Y = 0.58 + s * (0.17 - z * 0.21); out.push(rock(["leafB", "leaf", "leafC"][(k + i) % 3], x + (k % 2 ? 0.04 : -0.04), Y, z, 0.095 - k * 0.012, 0.065, 0.095, rng, 0.3, 0)); }
+    if ((i + s) % 2) out.push(rock("red", x + 0.07, 0.58 + s * 0.14, 0.45, 0.025, 0.025, 0.07, rng, 0, 0));
+  }
+  // the straw man in the middle
+  out.push(rod([0, -0.1, 0], [0, -0.1, 0.9], 0.035, 0.035, "bark", 6), rod([-0.34, -0.1, 0.73], [0.34, -0.1, 0.73], 0.028, 0.028, "bark", 5), box("redP", 0.29, 0.17, 0.34, 0, -0.1, 0.46), box("logD", 0.31, 0.19, 0.045, 0, -0.1, 0.52), box("ochreP", 0.09, 0.012, 0.09, 0.06, -0.19, 0.62));
+  for (const s of [-1, 1]) out.push(rod([s * 0.13, -0.1, 0.73], [s * 0.28, -0.1, 0.73], 0.065, 0.05, "redP", 7), cyl("straw", 0.05, 0.09, s * 0.33, -0.1, 0.66, 7, 0.02));
+  out.push(rock("straw", 0, -0.1, 0.93, 0.12, 0.11, 0.13, rng, 0.05, 1), ...[-0.045, 0.045].map((x) => box("dark", 0.028, 0.02, 0.028, x, -0.215, 0.94)), cyl("strawB", 0.23, 0.035, 0, -0.1, 1.01, 11), cyl("strawB", 0.13, 0.15, 0, -0.1, 1.035, 10, 0.07), cyl("redP", 0.125, 0.035, 0, -0.1, 1.05, 10));
+  // the water butt and its dipper, a basket of roots
+  out.push(...spun([[0.14, 0], [0.18, 0.2], [0.15, 0.42]], 11, (i) => i % 2 ? "wood" : "cut", 0.65, 0.6), cyl("water", 0.135, 0.012, 0.65, 0.6, 0.39, 11), cyl("logD", 0.172, 0.03, 0.65, 0.6, 0.08, 11), cyl("logD", 0.172, 0.03, 0.65, 0.6, 0.31, 11), rod([0.62, 0.55, 0.4], [0.8, 0.46, 0.5], 0.018, 0.018, "logD", 5));
+  out.push(cyl("reed", 0.08, 0.14, 0.67, 0.38, 0, 9, 0.115), cyl("reedB", 0.12, 0.025, 0.67, 0.38, 0.13, 9), ...[[0, 0], [0.05, 0.03], [-0.05, -0.02], [0.02, -0.05]].map(([u, v]) => rock("ochre", 0.67 + u, 0.38 + v, 0.17, 0.042, 0.042, 0.055, rng, 0.1, 0)));
   return out;
 }
 /** Two fruit trees in flower and in fruit, a ladder, a hive of straw. */

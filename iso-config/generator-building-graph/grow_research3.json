@@ -50,6 +50,10 @@
     "hides_out": 1,
     "thing1_out": 1,
     "long_out": 1,
+    "long_in": 1,
+    "long_r": 1,
+    "long_eq": 1,
+    "long_l": 1,
     "tower_out": 1,
     "tablets_out": 1,
     "inks_out": 1,
@@ -57,6 +61,10 @@
     "path": 1,
     "thing2_out": 1,
     "script_out": 1,
+    "script_in": 1,
+    "script_r": 1,
+    "script_eq": 1,
+    "script_l": 1,
     "library_out": 1,
     "alchemy_out": 1,
     "loft_out": 1,
@@ -671,7 +679,7 @@
     {
       "name": "LongLone0",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -680,7 +688,7 @@
     {
       "name": "LongLone1",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -689,7 +697,7 @@
     {
       "name": "LongLone2",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_out", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -698,7 +706,7 @@
     {
       "name": "LongLone3",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -707,7 +715,7 @@
     {
       "name": "LongLone4",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -716,7 +724,7 @@
     {
       "name": "LongLone5",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_out", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -725,7 +733,7 @@
     {
       "name": "LongLone6",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_out", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -734,7 +742,7 @@
     {
       "name": "LongLone7",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_out", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -743,7 +751,7 @@
     {
       "name": "LongLone8",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_out", "long_out", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -752,7 +760,7 @@
     {
       "name": "LongEnd0",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -761,7 +769,7 @@
     {
       "name": "LongEnd1",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -770,7 +778,7 @@
     {
       "name": "LongEnd2",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -779,7 +787,7 @@
     {
       "name": "LongEnd3",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -788,7 +796,7 @@
     {
       "name": "LongEnd4",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -797,7 +805,7 @@
     {
       "name": "LongEnd5",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -806,7 +814,7 @@
     {
       "name": "LongEnd6",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -815,7 +823,7 @@
     {
       "name": "LongEnd7",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -824,7 +832,7 @@
     {
       "name": "LongEnd8",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -833,7 +841,7 @@
     {
       "name": "LongLine0",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -842,7 +850,7 @@
     {
       "name": "LongLine1",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -851,7 +859,7 @@
     {
       "name": "LongLine2",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -860,7 +868,7 @@
     {
       "name": "LongLine3",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -869,7 +877,7 @@
     {
       "name": "LongLine4",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -878,7 +886,7 @@
     {
       "name": "LongLine5",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -887,7 +895,7 @@
     {
       "name": "LongLine6",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -896,7 +904,7 @@
     {
       "name": "LongLine7",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -905,7 +913,7 @@
     {
       "name": "LongLine8",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_out", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -914,7 +922,7 @@
     {
       "name": "LongTurn0",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -923,7 +931,7 @@
     {
       "name": "LongTurn1",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -932,7 +940,7 @@
     {
       "name": "LongTurn2",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_out", "long_l", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -941,7 +949,7 @@
     {
       "name": "LongTurn3",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -950,7 +958,7 @@
     {
       "name": "LongTurn4",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -959,7 +967,7 @@
     {
       "name": "LongTurn5",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_eq", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -968,7 +976,7 @@
     {
       "name": "LongTurn6",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -977,7 +985,7 @@
     {
       "name": "LongTurn7",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -986,7 +994,7 @@
     {
       "name": "LongTurn8",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_r", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -995,7 +1003,7 @@
     {
       "name": "LongFork0",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_l", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1004,7 +1012,7 @@
     {
       "name": "LongFork1",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_eq", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1013,7 +1021,7 @@
     {
       "name": "LongFork2",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_r", "long_l", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1022,7 +1030,7 @@
     {
       "name": "LongFork3",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1031,7 +1039,7 @@
     {
       "name": "LongFork4",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1040,7 +1048,7 @@
     {
       "name": "LongFork5",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_eq", "long_in", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1049,7 +1057,7 @@
     {
       "name": "LongFork6",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_r", "long_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1058,7 +1066,7 @@
     {
       "name": "LongFork7",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_in", "long_eq", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1067,7 +1075,7 @@
     {
       "name": "LongFork8",
       "layer": "long",
-      "face": ["long_out", "long_out", "long_out", "long_out"],
+      "face": ["long_in", "long_r", "long_l", "long_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1265,7 +1273,7 @@
     {
       "name": "ScriptLone0",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1274,7 +1282,7 @@
     {
       "name": "ScriptLone1",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1283,7 +1291,7 @@
     {
       "name": "ScriptLone2",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_out", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1292,7 +1300,7 @@
     {
       "name": "ScriptLone3",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1301,7 +1309,7 @@
     {
       "name": "ScriptLone4",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1310,7 +1318,7 @@
     {
       "name": "ScriptLone5",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_out", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1319,7 +1327,7 @@
     {
       "name": "ScriptLone6",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_out", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1328,7 +1336,7 @@
     {
       "name": "ScriptLone7",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_out", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1337,7 +1345,7 @@
     {
       "name": "ScriptLone8",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_out", "script_out", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1346,7 +1354,7 @@
     {
       "name": "ScriptEnd0",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1355,7 +1363,7 @@
     {
       "name": "ScriptEnd1",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1364,7 +1372,7 @@
     {
       "name": "ScriptEnd2",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1373,7 +1381,7 @@
     {
       "name": "ScriptEnd3",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1382,7 +1390,7 @@
     {
       "name": "ScriptEnd4",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1391,7 +1399,7 @@
     {
       "name": "ScriptEnd5",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1400,7 +1408,7 @@
     {
       "name": "ScriptEnd6",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1409,7 +1417,7 @@
     {
       "name": "ScriptEnd7",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1418,7 +1426,7 @@
     {
       "name": "ScriptEnd8",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1427,7 +1435,7 @@
     {
       "name": "ScriptLine0",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1436,7 +1444,7 @@
     {
       "name": "ScriptLine1",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1445,7 +1453,7 @@
     {
       "name": "ScriptLine2",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1454,7 +1462,7 @@
     {
       "name": "ScriptLine3",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1463,7 +1471,7 @@
     {
       "name": "ScriptLine4",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1472,7 +1480,7 @@
     {
       "name": "ScriptLine5",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1481,7 +1489,7 @@
     {
       "name": "ScriptLine6",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1490,7 +1498,7 @@
     {
       "name": "ScriptLine7",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1499,7 +1507,7 @@
     {
       "name": "ScriptLine8",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_out", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1508,7 +1516,7 @@
     {
       "name": "ScriptTurn0",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1517,7 +1525,7 @@
     {
       "name": "ScriptTurn1",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1526,7 +1534,7 @@
     {
       "name": "ScriptTurn2",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_out", "script_l", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1535,7 +1543,7 @@
     {
       "name": "ScriptTurn3",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1544,7 +1552,7 @@
     {
       "name": "ScriptTurn4",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1553,7 +1561,7 @@
     {
       "name": "ScriptTurn5",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_eq", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1562,7 +1570,7 @@
     {
       "name": "ScriptTurn6",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1571,7 +1579,7 @@
     {
       "name": "ScriptTurn7",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1580,7 +1588,7 @@
     {
       "name": "ScriptTurn8",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_r", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1589,7 +1597,7 @@
     {
       "name": "ScriptFork0",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_l", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1598,7 +1606,7 @@
     {
       "name": "ScriptFork1",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_eq", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1607,7 +1615,7 @@
     {
       "name": "ScriptFork2",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_r", "script_l", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1616,7 +1624,7 @@
     {
       "name": "ScriptFork3",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1625,7 +1633,7 @@
     {
       "name": "ScriptFork4",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1634,7 +1642,7 @@
     {
       "name": "ScriptFork5",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_eq", "script_in", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1643,7 +1651,7 @@
     {
       "name": "ScriptFork6",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_r", "script_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1652,7 +1660,7 @@
     {
       "name": "ScriptFork7",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_in", "script_eq", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1661,7 +1669,7 @@
     {
       "name": "ScriptFork8",
       "layer": "script",
-      "face": ["script_out", "script_out", "script_out", "script_out"],
+      "face": ["script_in", "script_r", "script_l", "script_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2591,6 +2599,10 @@
     ["X", "hides_out"],
     ["X", "thing1_out"],
     ["X", "long_out"],
+    ["X", "long_in"],
+    ["X", "long_r"],
+    ["X", "long_eq"],
+    ["X", "long_l"],
     ["X", "tower_out"],
     ["X", "tablets_out"],
     ["X", "inks_out"],
@@ -2598,6 +2610,10 @@
     ["X", "path"],
     ["X", "thing2_out"],
     ["X", "script_out"],
+    ["X", "script_in"],
+    ["X", "script_r"],
+    ["X", "script_eq"],
+    ["X", "script_l"],
     ["X", "library_out"],
     ["X", "alchemy_out"],
     ["X", "loft_out"],
@@ -2608,7 +2624,13 @@
     ["X", "plants2_out"],
     ["X", "plants3_out"],
     ["path", "path"],
-    ["0_all", "0_all"]
+    ["0_all", "0_all"],
+    ["long_l", "long_r"],
+    ["long_eq", "long_eq"],
+    ["long_in", "long_in"],
+    ["script_l", "script_r"],
+    ["script_eq", "script_eq"],
+    ["script_in", "script_in"]
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,

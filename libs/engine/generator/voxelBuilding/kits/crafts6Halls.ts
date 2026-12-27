@@ -2,7 +2,7 @@
  * Halls of age 6 that join, the factory city: hall6, an ordinary factory of ivory and glass on a plinth, its top different
  * for each way it joins; hangar6, the assembly hangar under shells of ivory, its gate of blue panels. Pure.
  */
-import { box, crate, cyl, drawn, fan, H, joined, layer, M, type Model, moved, portal, type Primitive, Q, rod, ribbon, sheet, sides, turned, vault, type Vec3 } from "./electricTools.ts";
+import { box, crate, curve, cyl, drawn, fan, H, joined, layer, M, type Model, moved, portal, type Primitive, Q, rod, ribbon, sheet, sides, turned, vault, type Vec3 } from "./electricTools.ts";
 
 /** A flat piece seen from both faces. */
 const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
@@ -84,28 +84,44 @@ function lone(): Primitive[] {
   }
   return out;
 }
-/** The end of a row: two factory floors with round corners, the upper set back, a round control room on a corner, a spiral pipe. */
+/** The two roof pipes of the halls, over y0..y1 at x = ±0.55. */
+const pipes = (y0: number, y1: number): Primitive[] => [-0.55, 0.55].map((x) => rod([x, y0, 3.75], [x, y1, 3.75], 0.2, 0.2, "cop6", 10));
+/** A thin wall closing a tile across the hall at y, from the ground to `top`, with two bands: hidden where the next tile is as high. */
+const cutWall = (y: number, top: number): Primitive[] => ([["shell6", 0.1, 1.52], ["tea6", 1.52, 1.6], ["shell6", 1.6, 2.45], ["azu6", 2.45, 2.55], ["shell6", 2.55, top]] as const).map(([role, z0, z1]) => box(role, 2.36, 0.05, z1 - z0, 0, y, z0));
+/** The end of a row: two factory floors with round corners, the upper set back, a round control room on a corner; on its front
+ * tile a whole shed, and the closing frame where the pipes of the line come home. */
 function end(): Primitive[] {
   const out: Primitive[] = [...skin("End", 1.6, 2.6), ...layer("End", "shell6B", 2.66, 3.6, -0.12, 0.4), ...layer("End", "glass6", 2.95, 3.4, -0.1, 0.4), ...dressing("End", 1.6, 2.6, 1, 2), ...roof("End", 3.6)];
-  const [cx, cy] = [0.7, -0.7];
-  out.push(cyl("shell6C", 0.34, 1.0, cx, cy, 3.66, 16), cyl("glass6", 0.35, 0.45, cx, cy, 4.0, 16), cyl("cop6", 0.38, 0.06, cx, cy, 4.45, 16), cyl("glow6", 0.2, 0.08, cx, cy, 4.51, 12, 0.14));
+  const [cx, cy] = [0.7, -0.88];
+  // its foot is the rounded corner of the set-back floor: the same rims and blue band, at the same heights
+  out.push(cyl("shell6C", 0.38, 0.08, cx, cy, 2.6, 16), cyl("shell6B", 0.36, 0.92, cx, cy, 2.68, 16), cyl("glass6", 0.375, 0.45, cx, cy, 2.95, 16), cyl("shell6C", 0.38, 0.08, cx, cy, 3.6, 16), cyl("shell6C", 0.34, 0.32, cx, cy, 3.68, 16), cyl("glass6", 0.35, 0.45, cx, cy, 4.0, 16), cyl("cop6", 0.37, 0.06, cx, cy, 4.45, 16), cyl("glow6", 0.2, 0.08, cx, cy, 4.51, 12, 0.14));
   // bars of the control room, and the glass of its cabin
   for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * Math.PI; out.push(rod([cx + 0.36 * Math.cos(a), cy + 0.36 * Math.sin(a), 4.0], [cx + 0.36 * Math.cos(a), cy + 0.36 * Math.sin(a), 4.45], 0.02, 0.02, "chr6", 4)); }
-  // the roof: a sawtooth of glass to the west of the control room
-  out.push(...sheds(-1.0, 0.3, -0.95, 0.95, 3.7, 3));
+  // one shed of glass on the front tile, a second behind
+  out.push(...sheds(-1.0, 0.25, -1.1, -0.55, 3.7, 1), ...sheds(-1.0, 0.3, 0.15, 0.75, 3.7, 1));
+  // the frame that closes the upper floor where the line begins: two posts, a lintel, the heads of the pipes
+  for (const x of [-1.1, 1.1]) out.push(box("cop6", 0.1, 0.08, 1.12, x, -0.54, 2.6));
+  out.push(box("shell6C", 2.3, 0.08, 0.1, 0, -0.54, 3.62));
+  for (const x of [-0.55, 0.55]) out.push(box("shell6C", 0.46, 0.14, 0.42, x, -0.57, 3.6), box("cop6", 0.5, 0.1, 0.05, x, -0.57, 4.02));
+  out.push(...pipes(-0.5, 1.3), ...cutWall(-0.53, 2.6), box("shell6B", 2.14, 0.05, 0.92, 0, -0.53, 2.68), box("glass6", 2.14, 0.06, 0.45, 0, -0.53, 2.95));
   return out;
 }
-/** The line of halls: a flat roof 2.6 high with two big copper ducts, round vents and a row of skylights. */
+/** The line of halls: a flat roof 3.3 high with two copper pipes all along, a collar, vents or a tank, and a skylight on each tile. */
 function line(): Primitive[] {
-  const out: Primitive[] = [...skin("Line", 1.6, 3.3), ...dressing("Line", 1.6, 3.3, 1, 3)];
-  for (const x of [-0.55, 0.55]) {
-    out.push(rod([x, -1.36, 3.75], [x, 1.36, 3.75], 0.2, 0.2, "cop6", 10));
-    // collars of ivory round each duct, and one elbow down the south wall
-    for (const y of [-1.0, 0.9]) out.push(rod([x, y, 3.75], [x, y - 0.06, 3.75], 0.24, 0.24, "shell6C", 10));
+  const out: Primitive[] = [...skin("Line", 1.6, 3.3), ...dressing("Line", 1.6, 3.3, 1, 3), ...pipes(-M, M)];
+  for (const y of [-1, 0, 1]) {
+    for (const x of [-0.55, 0.55]) out.push(rod([x, y + 0.03, 3.75], [x, y - 0.03, 3.75], 0.24, 0.24, "shell6C", 10));
+    // a framed skylight between the pipes
+    const d = y === 0 ? 0.7 : 0.56;
+    out.push(box("glass6C", 0.3, d, 0.05, 0, y, 3.38), box("chr6", 0.04, d, 0.06, -0.17, y, 3.4), box("chr6", 0.04, d, 0.06, 0.17, y, 3.4));
+    for (const e of [-d / 2, 0, d / 2]) out.push(box("chr6", 0.36, 0.04, 0.06, 0, y + e, 3.4));
   }
-  for (const x of [-1, 1]) for (const y of [-0.8, 0.8]) out.push(cyl("chr6", 0.13, 0.28, x, y, 3.38, 10), cyl("shell6C", 0.16, 0.05, x, y, 3.66, 10));
-  // framed skylights between the vents
-  for (const y of [-1.0, -0.4, 0.4, 1.0]) out.push(box("glass6C", 0.3, 0.45, 0.05, 0, y, 3.38), box("chr6", 0.36, 0.04, 0.06, 0, y - 0.25, 3.4), box("chr6", 0.36, 0.04, 0.06, 0, y + 0.25, 3.4), box("chr6", 0.04, 0.5, 0.06, -0.17, y, 3.4), box("chr6", 0.04, 0.5, 0.06, 0.17, y, 3.4));
+  for (const x of [-1, 1]) {
+    out.push(...vents([[x, -1.2], [x, -0.8]], 3.4, 0.11), ...vents([[x, 1]], 3.4, 0.16));
+    // on the middle tile, a tank of enamel
+    out.push(cyl("tea6", 0.15, 0.3, x, 0, 3.4, 10), cyl("shell6C", 0.17, 0.05, x, 0, 3.7, 10), cyl("cop6", 0.05, 0.08, x, 0, 3.75, 6));
+  }
+  for (const y of [-0.53, -0.47, 0.47, 0.53]) out.push(...cutWall(y, 3.3));
   return out;
 }
 /** The corner hall: a block of 2.6 with a squat round process tower of ivory on the NW corner, copper bands, platforms and a light. */
@@ -164,20 +180,48 @@ function hangarLone(): Primitive[] {
   for (const s of [-1, 1]) for (const y of [-0.9, -0.3, 0.3, 0.9]) out.push(rod([s * H, y, 1.9], [s * (H + 0.07), y, 1.9], 0.15, 0.15, "chr6", 8), rod([s * (H + 0.07), y, 1.9], [s * (H + 0.09), y, 1.9], 0.1, 0.1, "lit6", 8));
   return out;
 }
+/** The shell of the joined hangars over b0..b1: ivory, a ridge of glass, a copper rib every half tile, a joint between. */
+function hull(b0: number, b1: number, axis: "x" | "y", ribs: number[]): Primitive[] {
+  const k = curve(H, 2.2, 2.8), out = vault({ half: H, z: 2.2, rise: 2.8, b0, b1, axis, stripe: "azu6", ribs: 0, glass: false });
+  const p = (a: number, b: number, z: number): Vec3 => axis === "y" ? [a, b, z] : [b, a, z];
+  for (const i of [4, 5, 6, 7]) {
+    const [a, q] = [k[i], k[i + 1]], pts = [p(a[0], b0, a[1] + 0.02), p(q[0], b0, q[1] + 0.02), p(q[0], b1, q[1] + 0.02), p(a[0], b1, a[1] + 0.02)];
+    const s = sheet(i % 2 ? "glass6" : "glass6C", axis === "y" ? pts : [...pts].reverse(), 0.02);
+    if (s) out.push(s);
+  }
+  for (const i of [4, 6, 8]) out.push(rod(p(k[i][0], b0, k[i][1] + 0.03), p(k[i][0], b1, k[i][1] + 0.03), 0.022, 0.022, "chr6", 4));
+  for (const b of ribs) out.push(drawn("cop6", curve(H + 0.05, 2.18, 2.87), axis, b - 0.04, b + 0.04));
+  for (let b = -1; b <= 1; b += 0.5) if (b > b0) out.push(drawn("shell6D", curve(H + 0.008, 2.2, 2.808), axis, b - 0.01, b + 0.01));
+  return out;
+}
 /** The end hangar: the same shell running on to the joint, its front a round glass apse. */
 function hangarEnd(): Primitive[] {
-  return [...layer("End", "shell6", 1.6, 2.2), ...dressing("End", 1.6, 2.2, 1, 6), ...vault({ half: H, z: 2.2, rise: 2.8, b0: -H, b1: M, axis: "y", stripe: "azu6", ribs: 4 }), ...fan(H, 2.2, 2.6, -H - 0.02)];
+  return [...layer("End", "shell6", 1.6, 2.2), ...dressing("End", 1.6, 2.2, 1, 6), ...hull(-H, M, "y", [-1.16, -0.75, -0.25, 0.25, 0.75, 1.25]), ...fan(H, 2.2, 2.6, -H - 0.02)];
 }
-/** The line of hangars: a flat block 4.6 high with a travelling gantry crane on its roof and a crate hung from its hook. */
+/** The blue gate of the line, a tall front on the long side (drawn on N, one tile wide): arched hood, bars, its whole cog. */
+function frontGate(): Primitive[] {
+  return [box("shell6", 0.86, 0.66, 1.6, 0, -0.93, 2.2), ...vault({ half: 0.43, z: 3.8, rise: 0.46, b0: -1.28, b1: -0.5, axis: "y", ribs: 0, glass: false }),
+    drawn("cop6", curve(0.47, 3.78, 0.53), "y", -1.33, -1.25), drawn("cop6", curve(0.46, 3.79, 0.51), "y", -0.92, -0.86), drawn("azu6", curve(0.4, 3.8, 0.42), "y", -1.34, -1.28),
+    box("azu6", 0.82, 0.07, 2.1, 0, -1.29, 1.7), box("shell6C", 0.05, 0.08, 1.5, 0, -1.31, 1.7), ...[2.05, 2.75, 3.2].map((z) => box("shell6C", 0.82, 0.08, 0.05, 0, -1.31, z)),
+    box("lit6", 0.82, 0.04, 0.06, 0, -1.32, 1.8), ...[-0.43, 0.43].map((x) => box("cop6", 0.07, 0.1, 2.12, x, -1.29, 1.7)), ...gear(0, 3.68, 0.3, -1.34)];
+}
+/** A small glazed bay on a flank (drawn on N), under its own little arch. */
+function bay(): Primitive[] {
+  return [box("shell6", 0.66, 0.5, 0.75, 0, -1.02, 2.2), ...vault({ half: 0.33, z: 2.95, rise: 0.34, b0: -1.3, b1: -0.7, axis: "y", ribs: 0, glass: false }),
+    drawn("cop6", curve(0.37, 2.93, 0.4), "y", -1.34, -1.27), box("glass6C", 0.52, 0.03, 0.6, 0, -1.28, 2.3), ...[-0.26, 0, 0.26].map((x) => box("chr6", 0.035, 0.04, 0.66, x, -1.3, 2.28)), box("lit6", 0.22, 0.03, 0.34, 0.13, -1.29, 2.34)];
+}
+/** The line of hangars: the same long shell, the blue gate on the middle tile of each flank, glazed bays on the first, exhaust
+ * stacks and the travelling crane with its crate on the last. */
 function hangarLine(): Primitive[] {
-  const out: Primitive[] = [...layer("Line", "shell6", 1.6, 4.6), ...dressing("Line", 1.6, 4.6, 2, 5), ...roof("Line", 4.6)];
-  // the rails of the gantry, its bridge on legs, the hook and the crate hanging over the roof
-  for (const x of [-1, 1]) out.push(box("och6", 0.12, 2.6, 0.16, x, 0, 4.68));
-  for (const x of [-1, 1]) out.push(box("och6", 0.14, 0.14, 0.62, x, 0.15, 4.68));
-  out.push(box("och6B", 2.0, 0.22, 0.22, 0, 0.15, 4.95), box("och6", 0.4, 0.36, 0.24, 0, 0.15, 5.17), box("glow6", 0.3, 0.04, 0.12, 0, -0.04, 5.17));
-  out.push(rod([0.4, 0.15, 4.95], [0.4, 0.15, 4.76], 0.02, 0.02, "chr6", 4), ...crate(0.4, 0.15, 4.72, 0.34, 0.34));
-  out.push(...vents([[-0.6, -0.9], [-0.6, 0.9], [0.6, -0.9], [0.6, 0.9]], 4.7));
-  for (const s of sides("Line")) out.push(...turned(gate(2.4), s.d * Q));
+  const out: Primitive[] = [...layer("Line", "shell6", 1.6, 2.2), ...dressing("Line", 1.6, 2.2, 1, 5), ...hull(-M, M, "y", [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25])];
+  for (const s of sides("Line")) out.push(...turned(frontGate(), s.d * Q), ...moved(turned(bay(), s.d * Q), 0, -1));
+  for (const x of [-1.2, 1.2]) for (const y of [0.78, 1.22]) out.push(cyl("cor6", 0.13, 1.5, x, y, 2.2, 10), cyl("shell6C", 0.15, 0.1, x, y, 3.1, 10), cyl("chr6", 0.16, 0.06, x, y, 3.7, 10));
+  // a ventilator on the ridge of the first tile
+  out.push(cyl("chr6", 0.2, 0.4, 0, -1, 4.85, 10), cyl("shell6C", 0.26, 0.07, 0, -1, 5.25, 10), cyl("cop6", 0.08, 0.1, 0, -1, 5.32, 8));
+  // the crane astride the ridge: two legs, the bridge and its cab, the crate hung over the east flank
+  for (const x of [-0.6, 0.6]) out.push(box("och6", 0.14, 0.16, 1.1, x, 1, 4.2));
+  out.push(box("och6B", 1.9, 0.24, 0.2, 0.15, 1, 5.3), box("och6", 0.4, 0.36, 0.26, -0.1, 1, 5.5), box("glow6", 0.3, 0.04, 0.12, -0.1, 0.8, 5.55));
+  out.push(rod([0.96, 1, 5.3], [0.96, 1, 4.45], 0.02, 0.02, "chr6", 4), ...crate(0.96, 1, 4.12, 0.34, 0.34));
   return out;
 }
 /** Two short stacks of enamel and copper bands on a roof, a rim of chrome on top (under 6.4). */
@@ -198,7 +242,7 @@ function hangarTurn(): Primitive[] {
 /** The fork hangar: a cross of two shells, the one running on, the other ending in a glass apse on the free side; tall windows
  * on the joint faces. */
 function hangarFork(): Primitive[] {
-  const out: Primitive[] = [...layer("Fork", "shell6", 1.6, 2.2), ...dressing("Fork", 1.6, 2.2, 1, 8), ...vault({ half: H, z: 2.2, rise: 2.8, b0: -M, b1: M, axis: "y", stripe: "azu6", ribs: 3 }), ...vault({ half: H, z: 2.2, rise: 2.8, b0: -H, b1: M, axis: "x", stripe: "azu6", ribs: 3 }), ...turned(fan(H, 2.2, 2.8, -H - 0.02), 3 * Q)];
+  const out: Primitive[] = [...layer("Fork", "shell6", 1.6, 2.2), ...dressing("Fork", 1.6, 2.2, 1, 8), ...hull(-M, M, "y", [-1.25, -0.75, 0.75, 1.25]), ...hull(-H, M, "x", [-1.16, -0.75, 0.75, 1.25]), ...turned(fan(H, 2.2, 2.8, -H - 0.02), 3 * Q)];
   for (const d of [0, 1, 2]) out.push(...turned([-0.9, -0.3, 0.3, 0.9].flatMap((x) => box("glass6", 0.36, 0.03, 1.0, x, -M - 0.02, 1.8)), d * Q));
   return out;
 }

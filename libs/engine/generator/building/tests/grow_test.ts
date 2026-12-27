@@ -278,8 +278,10 @@ Deno.test("grow: court and paths are walkable, the parts are not", () => {
     const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
     const a = ok(grow(BUILDINGS[id], ask(3, [FP, FP, ...partsOf(id).map((l) => unit(l, 1))], { config: id, reach: 12 })));
     const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed), walk = walkableOf(layout);
-    for (const [x, y, name] of a.grown) {
-      const l = layer.get(a.names[name])!;
+    // a way through a house lies over the tiles its unit is kept with
+    const over = new Map(a.closed.filter((c) => /^Gate\dLine/.test(a.names[c[2]])).map((c) => [`${c[0]},${c[1]}`, c[2]]));
+    for (const [x, y, kept] of a.grown) {
+      const name = over.get(`${x},${y}`) ?? kept, l = layer.get(a.names[name])!;
       // the court is walked on, and so are a garden and a gallery (it covers the way round the court)
       if (l === "FP" || isGardenTile(a.names[name]) || l === "path" || RESEARCH_KINDS[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
       else if (l !== "F") assert(!walk.has(`${x},${y}`), `${id}: ${l} at ${x},${y}`);

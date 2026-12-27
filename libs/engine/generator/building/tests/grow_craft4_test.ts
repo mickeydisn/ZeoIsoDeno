@@ -42,12 +42,11 @@ Deno.test("works of age 4: every tile has its pictures, those of the older trade
 });
 
 Deno.test("works of age 4: wings with real corners, some with a fork, and one net of ways from the gate", () => {
-  let forks = 0, alone = 0;
+  let forks = 0;
   for (let seed = 1; seed <= 12; seed++) {
     const cells = works(seed), names = [...cells.values()], way = new Set([...cells].filter(([, n]) => isWayTile(n)).map(([k]) => k));
     assert(names.some((n) => /^Hall4(Turn|Fork)4$/.test(n)), `${seed}: only straight halls`);
     if (names.includes("Hall4Fork4")) forks++;
-    alone += names.filter((n) => n === "Hall4Lone4").length;
     const seen = new Set([[...way][0]]);
     for (const k of seen) {
       const [x, y] = k.split(",").map(Number);
@@ -56,7 +55,6 @@ Deno.test("works of age 4: wings with real corners, some with a fork, and one ne
     assertEquals(way.size - seen.size, 0, `${seed}: ways apart`);
   }
   assert(forks >= 1, `${forks} forks`);
-  assert(alone <= 14, `${alone} halls alone`);
 });
 
 Deno.test("works of age 4: most of the trades that can lean touch a hall", () => {

@@ -7,13 +7,50 @@
  * floors with a giant tin), sleeper yard (a shed under a glass vault, a gantry over it), crystal house, ink works. Each is its single
  * building of before, its object grown large, set in the electric city. Pure.
  */
-import { apron, beam, box, crate, cyl, disc, dome, drum, fan, flywheel, lamp, type Model, one, portal, type Primitive, Q, rock, rod, type Rng, sheet, slab, spun, TAU, type Vec3, turned, vault, works6 } from "./electricTools.ts";
+import { apron, beam, box, crate, cyl, curve, disc, dome, drawn, drum, fan, flywheel, lamp, type Model, moved, one, portal, type Primitive, Q, rock, rod, type Rng, sheet, slab, spun, TAU, type Vec3, turned, vault, works6 } from "./electricTools.ts";
 import { sheds } from "./crafts6Halls.ts";
 
 /** A flat shape seen from both sides. */
 const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
 
+// ---------- the roofs and backs of the works ----------
+/** A parapet round a flat roof x0..x1 by y0..y1 whose floor is at z: a low wall of ivory, a band of enamel, a coping. */
+export const parapet = (x0: number, x1: number, y0: number, y1: number, z: number, role: string): Primitive[] => {
+  const w = x1 - x0, d = y1 - y0, xc = (x0 + x1) / 2, yc = (y0 + y1) / 2;
+  return ([[w, 0.12, xc, y0 + 0.05], [w, 0.12, xc, y1 - 0.05], [0.12, d - 0.22, x0 + 0.05, yc], [0.12, d - 0.22, x1 - 0.05, yc]] as const).flatMap(([a, b, x, y]) =>
+    [box("shell6B", a, b, 0.1, x, y, z), box(role, a + 0.012, b + 0.012, 0.09, x, y, z + 0.1), box("shell6C", a + 0.03, b + 0.03, 0.05, x, y, z + 0.19)]);
+};
+/** A round turret on a roof: a drum of ivory, a band of glass, a cap of enamel and its light. */
+export const turret = (x: number, y: number, z: number, r: number, h: number, role: string): Primitive[] =>
+  [cyl("shell6B", r, h, x, y, z, 14), cyl("glass6", r + 0.015, h * 0.4, x, y, z + h * 0.35, 14), cyl("cop6", r + 0.04, 0.06, x, y, z + h * 0.75, 14), cyl("shell6C", r + 0.05, 0.08, x, y, z + h, 14), cyl(role, r * 0.9, r * 0.7, x, y, z + h + 0.08, 14, r * 0.25), cyl("glow6", 0.06, 0.09, x, y, z + h + 0.08 + r * 0.7, 8)];
+/** A stair house on a roof: a little block, its door to the south, a skylight on its cap. */
+export const stair = (x: number, y: number, z: number, role: string): Primitive[] =>
+  [box("shell6", 0.56, 0.56, 0.66, x, y, z), box(role, 0.58, 0.58, 0.09, x, y, z + 0.5), box("shell6C", 0.66, 0.66, 0.08, x, y, z + 0.66), box("glass6C", 0.34, 0.34, 0.07, x, y, z + 0.74), box("chr6", 0.04, 0.38, 0.085, x, y, z + 0.74), box("lit6", 0.24, 0.02, 0.42, x, y + 0.285, z), box("glass6", 0.02, 0.3, 0.24, x + 0.285, y, z + 0.18), box("glass6", 0.02, 0.3, 0.24, x - 0.285, y, z + 0.18)];
+/** Vents and framed skylights set on a roof at z. */
+export const roofThings = (z: number, vents: [number, number][], lights: [number, number, number, number][]): Primitive[] => [
+  ...vents.flatMap(([x, y]) => [cyl("chr6", 0.1, 0.24, x, y, z, 8), cyl("shell6C", 0.14, 0.05, x, y, z + 0.24, 8), cyl("nav6", 0.07, 0.04, x, y, z + 0.29, 8)]),
+  ...lights.flatMap(([x, y, w, d]) => [box("chr6", w + 0.08, d + 0.08, 0.08, x, y, z), box("glass6C", w, d, 0.06, x, y, z + 0.08), box("chr6", 0.04, d, 0.07, x, y, z + 0.085), box("chr6", w, 0.04, 0.07, x, y, z + 0.085)]),
+];
+/** A loading door on a wall drawn to the north at y, centred on x: a shutter in a frame of enamel, a short striped awning, a step. */
+export const loadingDoor = (x: number, y: number): Primitive[] => [
+  box("nav6", 0.9, 0.05, 1.0, x, y - 0.025, 0),
+  ...[0, 1, 2, 3, 4].map((k) => box("chr6", 0.88, 0.03, 0.06, x, y - 0.055, 0.42 + k * 0.12)),
+  box("tea6", 0.08, 0.1, 1.06, x - 0.48, y - 0.05, 0), box("tea6", 0.08, 0.1, 1.06, x + 0.48, y - 0.05, 0), box("tea6", 1.04, 0.1, 0.08, x, y - 0.05, 1.0),
+  ...[0, 1, 2, 3, 4, 5].map((k) => box(k % 2 ? "shell6C" : "och6", 0.2, 0.17, 0.08, x - 0.5 + k * 0.2, y - 0.085, 1.12)),
+  box("slab6C", 1.1, 0.16, 0.12, x, y - 0.08, 0),
+];
+
 // ---------- mill ----------
+/** A panel of azure with its frame on a wall drawn to the north at y, centred on x, its ear of wheat: the sign of the mill. */
+const earSign = (x: number, y: number): Primitive[] => {
+  const Y = y - 0.035, E = y - 0.075, out: Primitive[] = [
+    box("azu6", 1.1, 0.07, 2.3, x, Y, 1.5), box("shell6C", 1.22, 0.09, 0.06, x, Y, 3.8), box("shell6C", 1.22, 0.09, 0.06, x, Y, 1.44),
+    box("shell6C", 0.06, 0.09, 2.36, x - 0.58, Y, 1.44), box("shell6C", 0.06, 0.09, 2.36, x + 0.58, Y, 1.44), rod([x, E, 1.6], [x, E, 3.0], 0.035, 0.03, "och6", 6),
+  ];
+  for (let i = 0; i < 5; i++) for (const sd of [-1, 1]) out.push(rock(i % 2 ? "och6" : "amb6", x + sd * 0.14, E, 1.77 + i * 0.238, 0.18, 0.035, 0.24, () => 0.5, 0, 0));
+  out.push(rock("amb6", x, E, 3.0, 0.14, 0.035, 0.24, () => 0.5, 0, 0));
+  return out;
+};
 /** A sack of flour on the ground: a bag of ivory, its neck tied in copper, a band of azure round it. */
 const sack = (x: number, y: number, z: number): Primitive[] => [cyl("ivory", 0.19, 0.34, x, y, z, 12, 0.15), cyl("ivory", 0.05, 0.05, x, y, z + 0.34, 8), cyl("cop6", 0.065, 0.025, x, y, z + 0.37, 8), cyl("ivory", 0.06, 0.06, x, y, z + 0.39, 8, 0.1), cyl("azu6", 0.184, 0.08, x, y, z + 0.13, 12, 0.17)];
 /** The millstone on its bed (0.5 round), its runner rolling on it, a hub of copper, eight spokes of steel. */
@@ -26,7 +63,14 @@ function millstone(x: number, y: number): Primitive[] {
 function mill(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.92, 1.92], 0.7)];
   // the mill: a works of three floors, its door and its dock to the north, its west wall blank behind the great wheel
-  out.push(...works6({ x: 0.4, y: 0.425, w: 2.7, d: 2.55, floors: [1.4, 1.3, 1.25], bands: ["cor6", "tea6"], doors: [[0, 0.7]], docks: [[0, -0.65]], blank: [[0, -0.62, 0.62, 1.5, 3.85], [3, -1.3, 1.4, 0, 2.7]] }));
+  out.push(...works6({ x: 0.4, y: 0.425, w: 2.7, d: 2.55, floors: [1.4, 1.3, 1.25], bands: ["cor6", "tea6"], doors: [[0, 0.7]], docks: [[0, -0.65]], blank: [[0, -0.62, 0.62, 1.5, 3.85], [3, -1.3, 1.4, 0, 2.7], [1, -0.75, 0.55, 1.45, 3.85], [2, -0.7, 0.7, 0, 1.35]] }));
+  // the backs: a loading door to the south; to the east the sign of the mill, a copper pipe climbing beside it to the roof
+  out.push(...moved([...turned(earSign(-0.1, -1.35), Q), ...turned(loadingDoor(0, -1.275), 2 * Q)], 0.4, 0.425));
+  out.push(rod([1.81, 1.3, 0], [1.81, 1.3, 4.34], 0.06, 0.06, "cop6", 8), rod([1.81, 1.3, 4.34], [1.5, 1.3, 4.34], 0.06, 0.06, "cop6", 8), ...[0.5, 1.6, 2.7, 3.8].map((z) => cyl("cop6B", 0.075, 0.07, 1.81, 1.3, z, 8)));
+  // the roof: a parapet of coral, a stair house and two turrets round the hopper, pipes to it, vents and skylights
+  out.push(...parapet(-0.95, 1.75, -0.85, 1.7, 4.09, "cor6"), ...stair(-0.55, -0.45, 4.11, "cor6"), ...turret(-0.55, 1.3, 4.11, 0.28, 0.62, "tea6"), ...turret(1.42, -0.52, 4.11, 0.22, 0.45, "tea6"));
+  out.push(rod([1.5, 1.3, 4.34], [1.5, 0.5, 4.34], 0.09, 0.09, "cop6", 10), rod([1.5, 0.5, 4.34], [0.8, 0.5, 4.34], 0.09, 0.09, "cop6", 10), rod([-0.2, 1.45, 4.3], [1.0, 1.45, 4.3], 0.1, 0.1, "cop6", 10), rod([-0.2, 1.45, 4.3], [-0.2, 0.9, 4.3], 0.1, 0.1, "cop6", 10));
+  out.push(...roofThings(4.11, [[1.42, 1.42], [-0.7, 0.05], [0.0, -0.62]], [[-0.62, 0.6, 0.3, 0.6], [0.65, -0.6, 0.6, 0.28]]));
   // the grain hopper on the roof: a funnel of coral from a neck of 0.35 to a mouth of 1.05, straight up, a heap of golden grain in it
   const [hx, hy] = [0.55, 0.5];
   out.push(cyl("chr6", 0.4, 0.05, hx, hy, 4.0, 14), ...spun([[0.35, 4.05], [0.5, 4.2], [0.75, 4.45], [0.95, 4.65], [1.05, 4.85], [1.05, 5.45]], 14, (i) => (i % 4 === 0 ? "cor6B" : "cor6"), hx, hy));
@@ -117,27 +161,39 @@ const bundle = (x: number, y: number, z: number): Primitive[] => {
   }
   return out;
 };
+/** The sleeper works: a shed of two floors whose frame is its gantry, three yellow portals carrying a vault of copper and glass, runway
+ * beams at the eaves, a hoist beam over the ridge with its bundle of sleepers at the front, the tarring cylinder in the front gable. */
 function sleeper(): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.42, 1.42], 0.55)];
-  // the shed of two floors under its vault, its door and its dock to the north
-  out.push(...works6({ x: 0.4, y: 0, w: 2.7, d: 1.9, floors: [1.35, 1.15], bands: ["och6", "tea6"], doors: [[0, 0.8]], docks: [[0, -0.4]], blank: [[3, -0.8, 0.8, 0, 4]] }));
-  // the vault on it along x, its wood and its ribs of copper, a fan of glass at the west end and at the east end
-  out.push(...vault({ half: 0.95, z: 2.5, rise: 1.0, b0: -0.95, b1: 1.75, axis: "x", role: "wood6", rib: "cop6" }));
-  out.push(...turned(fan(0.95, 2.5, 1.0, -1.03), 3 * Q), ...turned(fan(0.95, 2.5, 1.0, -1.83), Q));
-  // the impregnation drum set in the west wall, its round navy door out in front (the nose 0.45 out), a track to the edge, a wagon of sleepers
+  // the shed of two floors, its door and its dock to the north, each in a bay of its own
+  out.push(...works6({ x: 0.4, y: 0, w: 2.7, d: 1.9, floors: [1.35, 1.15], bands: ["och6", "tea6"], doors: [[0, 0.65]], docks: [[0, -0.63]], blank: [[3, -0.8, 0.8, 0, 4]] }));
+  // the vault of copper and glass along x, a fan of glass at both ends
+  out.push(...vault({ half: 0.95, z: 2.5, rise: 1.15, b0: -0.95, b1: 1.75, axis: "x", role: "cop6C", rib: "cop6" }));
+  out.push(...turned(fan(0.95, 2.5, 1.15, -1.03), 3 * Q), ...turned(fan(0.95, 2.5, 1.15, -1.83), Q));
+  // three portal frames: legs on their feet against the walls, their arches the ribs of the roof
+  for (const gx of [-0.86, 0.42, 1.68]) {
+    for (const gy of [-1.07, 1.07]) out.push(box("och6", 0.2, 0.22, 2.5, gx, gy, 0), box("nav6", 0.28, 0.3, 0.16, gx, gy, 0));
+    out.push(drawn("och6", curve(1.18, 2.46, 1.29, 12), "x", gx - 0.1, gx + 0.1));
+  }
+  // the runway beams along the eaves, a lintel across each gable
+  for (const ry of [-1.21, 1.21]) out.push(box("och6B", 2.84, 0.1, 0.16, 0.41, ry, 2.36), box("chr6B", 2.84, 0.05, 0.04, 0.41, ry, 2.52));
+  out.push(box("cop6", 0.08, 1.9, 0.09, -0.97, 0, 1.82));
+  for (const gx of [-0.99, 1.79]) out.push(box("och6", 0.1, 2.3, 0.16, gx, 0, 2.36));
+  // the hoist beam over the ridge, out over the front; its trolley, cables and bundle of sleepers
+  out.push(box("och6B", 3.66, 0.18, 0.16, -0.07, 0, 3.74), box("chr6B", 3.66, 0.07, 0.04, -0.07, 0, 3.9));
+  out.push(box("och6", 0.42, 0.6, 0.22, -1.57, 0, 3.52), box("glass6", 0.3, 0.34, 0.24, -1.57, 0, 3.28), box("nav6", 0.34, 0.38, 0.04, -1.57, 0, 3.26));
+  for (const cx of [-1.73, -1.41]) for (const cy of [-0.34, 0.34]) out.push(rod([cx, cy, 3.52], [cx, cy, 2.55], 0.018, 0.018, "nav6", 4));
+  out.push(...bundle(-1.57, 0, 2.12), box("och6B", 0.66, 0.07, 0.09, -1.57, -0.34, 2.52), box("och6B", 0.66, 0.07, 0.09, -1.57, 0.34, 2.52));
+  // the tarring cylinder set in the middle of the front gable, its round door out in front, a track to the edge, a wagon of sleepers
   out.push(...drum([-0.9, 0, 1.0], 1.0, 0.72, "x", "nav6B", "chr6", "nav6", 2), ...flywheel([-1.42, 0, 1.0], 0.72, 0.06, "x", "cop6", "chr6", 8), ...flywheel([-1.46, 0, 1.0], 0.5, 0.04, "x", "chr6", "cop6", 6), ...drum([-1.47, 0, 1.0], 0.1, 0.12, "x", "azu6", "azu6B", "azu6B", 2));
   out.push(...track(-1.92, -1.4, 0), box("cop6", 0.42, 0.56, 0.06, -1.66, 0, 0.14));
   out.push(...sleepers(-1.66, 0, 0.2, 3, "y", 0.5), ...sleepers(-1.66, 0, 0.29, 3, "y", 0.5), ...sleepers(-1.66, 0, 0.38, 2, "y", 0.5));
-  // the gantry over the shed: two portals at x -0.5 and 1.1, legs on the ground at y -1.28 and 1.28, cross beams at 4.0 to 4.25
-  for (const gx of [-0.5, 1.1]) {
-    for (const gy of [-1.28, 1.28]) out.push(box("och6", 0.16, 0.16, 4.0, gx, gy, 0));
-    out.push(box("och6", 0.2, 2.56, 0.25, gx, 0, 4.0));
+  // stacks of sleepers along the south side, between the frames
+  for (const [x, n] of [[-0.22, 7], [1.05, 5]] as const) for (let k = 0; k < n; k++) for (const [j, y] of [1.19, 1.34].entries()) {
+    const z = k * 0.11;
+    out.push(box((k + j) % 2 ? "wood6" : "cop6C", 0.86, 0.12, 0.085, x, y, z), box("shell6C", 0.04, 0.125, 0.088, x - 0.43, y, z), box("shell6C", 0.04, 0.125, 0.088, x + 0.43, y, z));
+    for (const e of [-0.26, 0.26]) out.push(box("nav6", 0.07, 0.1, 0.03, x + e, y, z + 0.082));
   }
-  // two rails along x on the beams, from -1.8 to 1.7; a trolley with a glass cabin near x -1.4; the bundle of sleepers hung from it on cables
-  for (const ry of [-0.6, 0.6]) out.push(box("chr6B", 3.5, 0.06, 0.08, -0.05, ry, 4.25));
-  out.push(box("och6B", 0.5, 1.5, 0.08, -1.4, 0, 4.33), box("glass6", 0.4, 0.5, 0.6, -1.4, 0, 3.73));
-  for (const cx of [-1.6, -1.2]) for (const cy of [-0.35, 0.35]) out.push(rod([cx, cy, 4.33], [cx, cy, 3.0], 0.02, 0.02, "nav6", 4));
-  out.push(...bundle(-1.4, 0, 2.6));
   return out;
 }
 

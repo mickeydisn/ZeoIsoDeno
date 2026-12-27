@@ -7,7 +7,7 @@ import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type Building
 import type { Face, Phase } from "../types.ts";
 import { pieceFace } from "../assemble/pieces.ts";
 import { turnSides } from "../../voxelBuilding/edges.ts";
-import { cap, GROUND_SHAPES } from "./researchTiles.ts";
+import { cap, GROUND_SHAPES, SIDES } from "./researchTiles.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge } from "./researchKinds.ts";
 
 /** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
@@ -52,15 +52,32 @@ const all = (label: string): Face => [label, label, label, label];
 const PAVED = /^ground/;
 /** The way through a passage house: the middle row of its tiles, when it stands in a row. */
 const PASSAGE = [3, 4, 5];
-interface One { name: string; layer: string; kit: string; at: number; old?: { piece: string; turn: number } }
+interface One { name: string; layer: string; kit: string; at: number; old?: { piece: string; turn: number }; face?: Face }
+/**
+ * The faces of the tile `i` of a module of a hall laid tile by tile (bodies.ts), at turn 0. `out`: the edge of the house.
+ * `in`: between two tiles of one cross-section. Where the house goes on, the place of the tile across it as seen looking
+ * out of that face, `l`, `eq` (under the ridge) or `r`: two tiles face each other, so `l` meets `r`, however they are
+ * turned. `way`: the row of a way through, open at both its ends.
+ */
+function bodyFace(roof: string, part: string, i: number, way: boolean): Face {
+  const at = [i % 3 - 1, Math.floor(i / 3) - 1];
+  return SIDES.map(([x, y], d) => {
+    const [rx, ry] = SIDES[(d + 1) % 4], edge = at[0] * x + at[1] * y === 1, across = at[0] * rx + at[1] * ry;
+    // a free length: every row of an End or a Line goes on to the next one, but past the gable
+    const along = (part === "End" || part === "Line") && x === 0 && !(part === "End" && i < 3 && d === 0);
+    if (along || (edge && HALL_PARTS[part].includes(d))) return `${roof}_${["l", "eq", "r"][across + 1]}`;
+    return way && x !== 0 ? "path" : `${roof}_${edge ? "out" : "in"}`;
+  }) as Face;
+}
 /** Every tile of the models of an age and before: its name, and which tile of which kit draws it. */
 function models(site: SiteNames, age: number): One[] {
   const { kinds, courts } = site.family, out: One[] = [], add = (kind: string, of: number, w: number, d: number, parts: string[]) => {
     const older = site.old?.(kind);
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
+    const body = site.family.bodies[kind];
     parts.forEach((part, p) => {
-      for (let i = 0; i < w * d; i++) out.push({ name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
+      for (let i = 0; i < w * d; i++) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i)) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
@@ -80,12 +97,13 @@ export function siteGraph(site: SiteNames, age: number): BuildingGraph {
   const listFaceKey: GraphTile[] = [
     { ...tile("X1", "X", ["X", null, null, null], 4), isFrise: false }, { ...tile("X4", "X", all("X"), 1), isFrise: false },
     tile("Grass", "grass", all("0_all")), ...LOOKS.map((l) => tile(`Grove${l}`, "grove", all("0_all"))),
-    ...own.map((o) => tile(o.name, o.layer, o.old ? turnSides(pieceFace(o.old.piece), o.old.turn).map((f) => f && f.replace("K_", `${o.layer}_`)) as Face : all(/^(path|gallery)/.test(o.layer) ? "path" : `${o.layer}_out`))),
+    ...own.map((o) => tile(o.name, o.layer, o.old ? turnSides(pieceFace(o.old.piece), o.old.turn).map((f) => f && f.replace("K_", `${o.layer}_`)) as Face : o.face ?? all(/^(path|gallery)/.test(o.layer) ? "path" : `${o.layer}_out`))),
   ];
   const startTileOptions = [tile("HouseStart", "H", ["H_outD", "H_out", "H_out", "H_out"], 1)];
   const labels = [...new Set([...startTileOptions, ...listFaceKey].flatMap((t) => t.face).filter((f) => f !== null))];
   const faceLinks: [string, string][] = [
     ...labels.map((l): [string, string] => ["X", l]), ["path", "path"], ["0_all", "0_all"],
+    ...[...new Set(Object.values(site.family.bodies).map((b) => b.roof))].filter((r) => labels.includes(`${r}_eq`)).flatMap((r): [string, string][] => [[`${r}_l`, `${r}_r`], [`${r}_eq`, `${r}_eq`], [`${r}_in`, `${r}_in`]]),
   ];
   const courts = Object.values(site.family.courts), hue = (l: string) => ({ path: "#c8b48c", grass: "#8fb56a", grove: "#6f9a4a", H: "#d9b05a", X: "#5c6b7a" })[l] ?? site.hues[courts.includes(l) ? "" : site.family.kinds[l.replace(/Sign$/, "")]?.gives] ?? "#8fb56a";
   return {

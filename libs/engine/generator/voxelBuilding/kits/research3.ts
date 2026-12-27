@@ -29,12 +29,12 @@ const HALL: HallStyle = {
     else {
       const d: Primitive[] = [box("plaster", 0.42, 0.7, 0.42, 0, y + 0.5, r.z + 0.05), box("oak", 0.46, 0.04, 0.05, 0, y + 0.15, r.z + 0.44), ...[-0.2, 0.2].map((x) => box("oak", 0.05, 0.04, 0.42, x, y + 0.15, r.z + 0.05)), box("lit", 0.26, 0.04, 0.28, 0, y + 0.145, r.z + 0.12), box("oak", 0.025, 0.05, 0.28, 0, y + 0.143, r.z + 0.12), gableWall("plaster", 0.22, r.z + 0.47, 0.24, y + 0.15, 0.1)];
       d.push(...moved(roofY({ half: 0.22, z: r.z + 0.47, rise: 0.26, eave: 0.07, ...SLATES, courses: 3, thick: 0.045 }, y + 0.1, y + 0.98, true, false), 0, 0));
-      out.push(...[-0.62, 0.62].flatMap((x) => moved(d, x, 0)));
+      out.push(...[-0.8, 0.8].flatMap((x) => moved(d, x, 0)));
     }
     return out;
   },
   crown: (part) => part === "Turn" || part === "Fork" ? [box("limeB", 0.4, 0.4, 0.3, 0, 0, 2.78), box("oak", 0.46, 0.46, 0.04, 0, 0, 3.06), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => box("oak", 0.05, 0.05, 0.28, a * 0.17, b * 0.17, 3.1))), ...spun([[0.34, 3.36], [0.02, 3.95]], 4, () => "slateC", 0, 0, Math.PI / 4), rock("gold", 0, 0, 3.98, 0.055, 0.055, 0.06, () => 0.5, 0, 0)]
-    : part === "Line" ? [box("limeC", 0.3, 0.3, 0.55, 0, 0.45, 2.7), box("lime", 0.36, 0.36, 0.06, 0, 0.45, 3.25), ...[-0.07, 0.07].map((d) => cyl("copper", 0.045, 0.14, d, 0.45, 3.31, 7))] : [],
+    : part === "Line" ? [box("limeC", 0.3, 0.3, 0.55, 0, 0.8, 2.7), box("lime", 0.36, 0.36, 0.06, 0, 0.8, 3.25), ...[-0.07, 0.07].map((d) => cyl("copper", 0.045, 0.14, d, 0.8, 3.31, 7))] : [],
 };
 
 /** The garden of the cloister: four lawns in low hedges, gravel ways, a well under an iron arch. */
@@ -172,7 +172,19 @@ function herbs(rng: Rng): Primitive[] {
   return [...out, ...[-1, 1].flatMap((s) => [-0.1, 0.1].map((y) => box("oak", 0.045, 0.045, 0.74, s * 0.4, y, 0)))];
 }
 
-const saint = (rng: Rng): Primitive[] => [box("limeC", 0.42, 0.42, 0.12, 0, 0, 0), box("limeB", 0.3, 0.3, 0.34, 0, 0, 0.12), box("lime", 0.36, 0.36, 0.05, 0, 0, 0.46), cyl("lime", 0.13, 0.42, 0, 0, 0.51, 9, 0.08), rock("lime", 0, 0, 1.0, 0.075, 0.075, 0.09, rng, 0.03, 1), box("indigo", 0.16, 0.12, 0.03, 0, -0.13, 0.74, 0, 0.4), box("ivory", 0.14, 0.1, 0.03, 0, -0.135, 0.765, 0, 0.4), box("gold", 0.2, 0.02, 0.08, 0, -0.155, 0.24)];
+/** A stone scholar monk on his plinth, all one stone: straight folded robe, pointed cowl, an open indigo book on his chest. */
+const robe = (z0: number, z1: number): Primitive[] => {
+  const at = (i: number, r: number, z: number): [number, number, number] => [Math.cos(i * Math.PI / 6 - Math.PI / 2) * r * (i % 2 ? 0.8 : 1), Math.sin(i * Math.PI / 6 - Math.PI / 2) * r * (i % 2 ? 0.8 : 1), z];
+  return Array.from({ length: 12 }, (_, i) => sheet("lime", [at(i, 0.205, z0), at(i + 1, 0.205, z0), at(i + 1, 0.16, z1), at(i, 0.16, z1)], 0.02)).filter((p): p is Primitive => !!p);
+};
+const saint = (): Primitive[] => [box("limeC", 0.5, 0.5, 0.12, 0, 0, 0), box("limeB", 0.36, 0.36, 0.34, 0, 0, 0.12), box("lime", 0.44, 0.44, 0.05, 0, 0, 0.46),
+  box("gold", 0.24, 0.02, 0.1, 0, -0.19, 0.25), ...robe(0.51, 0.82),
+  // broad sloping shoulders running into the pointed cowl, open in front on its shadow
+  ...spun([[0.162, 0.81], [0.19, 0.86], [0.125, 0.98]], 12, () => "lime"), ...spun([[0.125, 0.98], [0.128, 1.09], [0.092, 1.19]], 12, () => "lime", 0, 0, -Math.PI / 6, 0, 8),
+  ...spun([[0.092, 1.19], [0.0, 1.31]], 12, () => "lime", 0, 0, -Math.PI / 6), cyl("limeD", 0.078, 0.2, 0, -0.012, 0.98, 12, 0.07),
+  // wide sleeves meeting under the open book
+  ...[-1, 1].flatMap((s) => [rod([s * 0.15, 0, 0.9], [s * 0.17, -0.09, 0.71], 0.05, 0.062, "lime", 8), rod([s * 0.17, -0.09, 0.71], [s * 0.03, -0.2, 0.71], 0.062, 0.05, "lime", 8),
+    box("indigo", 0.16, 0.03, 0.2, s * 0.078, -0.265, 0.75, s * 0.15, -0.55), box("ivory", 0.12, 0.025, 0.155, s * 0.072, -0.284, 0.775, s * 0.15, -0.55)])];
 const lamp = (): Primitive[] => [cyl("limeC", 0.13, 0.1, 0, 0, 0, 8), rod([0, 0, 0], [0, 0, 1.2], 0.03, 0.026, "iron", 6), rod([0, 0, 1.14], [0, -0.22, 1.2], 0.02, 0.02, "iron", 5), box("iron", 0.15, 0.15, 0.025, 0, -0.22, 1.16), box("glow", 0.12, 0.12, 0.16, 0, -0.22, 0.99), box("iron", 0.15, 0.15, 0.025, 0, -0.22, 0.97), cyl("gold", 0.04, 0.06, 0, -0.22, 1.185, 6, 0), box("indigo", 0.02, 0.2, 0.34, 0, 0.12, 0.76), box("gold", 0.025, 0.2, 0.03, 0, 0.12, 0.74)];
 const seat = (rng: Rng): Primitive[] => [box("lime", 0.8, 0.24, 0.06, 0, 0.12, 0.2), ...[-0.3, 0.3].map((x) => box("limeC", 0.12, 0.2, 0.2, x, 0.12, 0)), box("bookR", 0.14, 0.18, 0.045, 0.1, 0.12, 0.26, 0.3), box("indigo", 0.13, 0.17, 0.04, 0.12, 0.12, 0.305, -0.2), ...bush(-0.32, 0.38, 0, 0.13, rng, ["hedge", "hedgeB"])];
 

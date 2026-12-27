@@ -3,7 +3,7 @@
  * ribbons of glass and lines of light. Indigo enamel and brass on every piece. Pure.
  */
 import { floorRect, floorRound } from "./research5Halls.ts";
-import { apron, beam, box, bush, cable, coil, curve, cyl, disc, dome, drawn, insulator, lamp, type Model, moved, neck6, one, planter, portal, type Primitive, Q, ribbon, rock, rod, round, roundHouse, type Rng, sheet, shellHouse, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { apron, beam, box, bush, cable, coil, curve, cyl, disc, dome, drawn, fan, insulator, lamp, type Model, moved, neck6, one, planter, portal, type Primitive, Q, ribbon, rock, rod, round, roundHouse, type Rng, sheet, shellHouse, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -57,37 +57,49 @@ function wire(rng: Rng): Primitive[] {
   return [...out, ...neck6(0.5, 1.02, 3, "brass5")];
 }
 
-// ---------- tape6: the studio behind its giant tape recorder ----------
+// ---------- tape6: the two-storey hall whose front is the giant tape recorder ----------
+/** A great reel facing N, its back at y: flange, three windows on the tape, rim of brass, hub. */
+function reel(x: number, z: number, r: number, y: number, turn: number): Primitive[] {
+  const at = (k: number, a: number, o: number): Vec3 => [x + Math.cos(a) * k * r, y - o, z + Math.sin(a) * k * r];
+  const out: Primitive[] = [rod([x, y, z], at(0, 0, 0.05), r, r, "nav6", 24), rod(at(0, 0, 0.05), at(0, 0, 0.08), r * 0.83, r * 0.83, "chr6", 24)];
+  for (let i = 0; i < 3; i++) { const a = turn + (i / 3) * TAU; out.push(...face("nav6", [at(0.27, a - 0.5, 0.095), at(0.7, a - 0.38, 0.095), at(0.7, a + 0.38, 0.095), at(0.27, a + 0.5, 0.095)])); }
+  out.push(...Array.from({ length: 24 }, (_, i) => beam("brass5", at(0.99, (i / 24) * TAU, 0.07), at(0.99, ((i + 1) / 24) * TAU, 0.07), 0.04)), rod(at(0, 0, 0.08), at(0, 0, 0.13), r * 0.22, r * 0.22, "brass5", 12), rod(at(0, 0, 0.13), at(0, 0, 0.16), r * 0.09, r * 0.09, "ind6", 8));
+  return out;
+}
 function tape(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(3, 3)], Y = -0.18, X = 0.16;
-  // the case: an upright slab with round shoulders, its foot and its band
-  const case_ = (role: string, g: number, y0: number, y1: number) => drawn(role, [[X - 1.1 - g, 0.1], [X + 1.1 + g, 0.1], [X + 1.1 + g, 2.9], [X + 0.9, 3.1 + g], [X - 0.9, 3.1 + g], [X - 1.1 - g, 2.9]], "y", y0, y1);
-  out.push(slab("nav6", round([X - 1.2, X + 1.2, Y - 0.36, Y + 0.36], 0.2), 0, 0.12), case_("shell6", 0, Y - 0.22, Y + 0.22), case_("brass5", 0.05, Y - 0.1, Y - 0.04), case_("brass5", 0.05, Y + 0.1, Y + 0.16), box("ind6", 2.06, 0.05, 1.12, X, Y - 0.23, 0.68));
-  // the two great reels, the tape from one to the other under the head
-  const F = Y - 0.27;
-  for (const z of [0.82, 2.17]) for (const [x, turn] of [[X - 0.53, 0.3], [X + 0.53, 0.9]]) {
-    const at = (r: number, a: number, y: number): Vec3 => [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
-    out.push(rod([x, F, z], [x, F - 0.05, z], 0.5, 0.5, "nav6", 20), rod([x, F - 0.05, z], [x, F - 0.08, z], 0.4, 0.4, "chr6", 20));
-    for (let i = 0; i < 3; i++) { const a = turn + (i / 3) * TAU; out.push(...face("nav6", [at(0.13, a - 0.5, F - 0.095), at(0.33, a - 0.36, F - 0.095), at(0.33, a + 0.36, F - 0.095), at(0.13, a + 0.5, F - 0.095)])); }
-    out.push(...Array.from({ length: 20 }, (_, i) => beam("brass5", at(0.5, (i / 20) * TAU, F - 0.07), at(0.5, ((i + 1) / 20) * TAU, F - 0.07), 0.035)), rod([x, F - 0.08, z], [x, F - 0.14, z], 0.11, 0.11, "brass5", 12), rod([x, F - 0.14, z], [x, F - 0.17, z], 0.045, 0.045, "ind6", 8));
+  const out: Primitive[] = [...ground(3, 3)], R: [number, number, number, number] = [-1.34, 1.34, -0.98, 1.12];
+  const lay = (role: string, g: number, z0: number, z1: number) => slab(role, round(R, 0.3, g), z0, z1);
+  // two storeys of glass between bands of ivory and indigo, edged with gold
+  out.push(lay("slab6D", 0.03, 0, 0.1), lay("shell6B", 0, 0.1, 0.3), lay("glass6B", -0.05, 0.3, 1.18), lay("ind6", 0, 1.18, 1.4), lay("brass5", 0.025, 1.4, 1.46), lay("glass6B", -0.05, 1.46, 2.32), lay("shell6", 0, 2.32, 2.54), lay("brass5", 0.025, 2.54, 2.61), lay("shell6C", -0.04, 2.61, 2.66));
+  for (const [z, h, seed] of [[0.3, 0.88, 2], [1.46, 0.86, 5]]) {
+    for (const s of [-1, 1]) out.push(...turned(ribbon(-0.66, 0.8, -1.305, z, h, 0.29, 0.4, seed + s), s * Q));
+    out.push(...turned(ribbon(-1.0, 1.0, -1.085, z, h, 0.29, 0.4, seed), 2 * Q));
   }
-  out.push(...path("nav6", [[X - 0.98, F - 0.05, 0.72], [X - 0.22, F - 0.05, 0.47], [X + 0.22, F - 0.05, 0.47], [X + 0.98, F - 0.05, 0.72]], 0.035), ...path("nav6", [[X - 0.98, F - 0.05, 2.27], [X - 0.22, F - 0.05, 2.02], [X + 0.22, F - 0.05, 2.02], [X + 0.98, F - 0.05, 2.27]], 0.035), box("chr6", 0.3, 0.1, 0.17, X, F, 0.66), box("brass5", 0.16, 0.12, 0.08, X, F, 0.71), rod([X - 0.24, F, 0.76], [X - 0.24, F - 0.1, 0.76], 0.05, 0.05, "chr6", 8), rod([X + 0.24, F, 0.76], [X + 0.24, F - 0.1, 0.76], 0.05, 0.05, "chr6", 8));
-  // the dials, the keys
-  for (const x of [X - 0.68, X + 0.68]) {
-    out.push(box("shell6C", 0.46, 0.04, 0.3, x, Y - 0.24, 0.3), box("lit6", 0.4, 0.02, 0.24, x, Y - 0.265, 0.33), beam("nav6", [x, Y - 0.285, 0.36], [x + 0.12, Y - 0.285, 0.52], 0.022), box("red6", 0.1, 0.012, 0.04, x + 0.12, Y - 0.28, 0.51));
-  }
-  for (let i = 0; i < 4; i++) out.push(box(["amb6", "shell6C", "shell6C", "glow6"][i], 0.11, 0.1, 0.07, X - 0.23 + i * 0.155, Y - 0.3, 0.3));
-  for (const x of [X - 0.6, X, X + 0.6]) out.push(rod([x, Y, 3.1], [x, Y, 3.16], 0.08, 0.08, "brass5", 10), ball("amb6", x, Y, 3.22, 0.06));
-  for (const z of [1.36, 2.73]) for (const x of [-0.8, -0.27, 0.27, 0.8]) out.push(box("lit6", 0.22, 0.02, 0.4, X + x, Y - 0.24, z));
-  for (const z of [1.36, 1.86, 2.36, 2.73]) for (const x of [-0.8, 0.8]) out.push(box("lit6", 0.22, 0.02, 0.4, X + x, Y + 0.24, z));
-  // the back of the case: vents and a ribbon
-  for (let i = 0; i < 7; i++) out.push(box("chr6B", 0.1, 0.03, 0.42, X - 0.66 + i * 0.22, Y + 0.23, 1.2));
-  out.push(box("ind6", 2.0, 0.03, 0.14, X, Y + 0.23, 0.92));
-  // the ball microphone on its stand
-  const mx = -1.24, my = -0.7;
-  out.push(cyl("nav6", 0.27, 0.07, mx, my, 0, 14), cyl("brass5", 0.14, 0.05, mx, my, 0.07, 12), rod([mx, my, 0.1], [mx, my, 1.0], 0.035, 0.03, "chr6", 8), ball("chr6B", mx, my, 1.26, 0.26), ...ring("brass5", mx, my, 1.26, 0.275, 0.05, 16), ...ring("nav6", mx, my, 1.38, 0.235, 0.018, 12), ...ring("nav6", mx, my, 1.14, 0.235, 0.018, 12), ...cable([mx, my, 0.1], [X - 0.8, Y - 0.36, 0.2], 0.08, "nav6", 0.018));
-  out.push(...[0, 1, 2].flatMap((i) => [cyl(i % 2 ? "nav6" : "brass5", 0.26 - i * 0.02, 0.06, 1.0, -1.06, i * 0.065, 14), cyl("ind6", 0.08, 0.065, 1.0, -1.06, i * 0.065, 8)]), ...planter(1.22, -0.62, 0, 0.13, rng));
-  out.push(...shellHouse({ y: 0.72, w: 2.5, d: 0.84, wall: 0.7, rise: 0.72, role: "ind6C", stripe: "shell6C", rib: "brass5", doors: [3, 1] }));
+  // a door on each side
+  for (const s of [-1, 1]) out.push(...turned(portal(0, -1.33, 0.4, 0.74, "brass5").slice(0, 4), s * Q));
+  // the front is the machine: its ivory case with round shoulders, its indigo face
+  const plate = (role: string, w: number, z0: number, z1: number, y0: number, y1: number) => drawn(role, [[-w, z0], [w, z0], [w, z1 - 0.22], [w - 0.24, z1], [0.24 - w, z1], [-w, z1 - 0.22]], "y", y0, y1);
+  out.push(plate("shell6", 1.2, 0.1, 2.96, -1.1, -0.9), plate("brass5", 1.25, 0.1, 3.01, -1.06, -0.94), plate("ind6", 1.08, 0.62, 2.82, -1.13, -1.1));
+  const F = -1.13;
+  for (const [z, x, turn] of [[1.2, -0.53, 0.3], [1.2, 0.53, 1.4], [2.25, -0.53, 1.0], [2.25, 0.53, 0.1]]) out.push(...reel(x, z, 0.49, F, turn));
+  // the tape from reel to reel, under its heads
+  for (const z of [1.2, 2.25]) out.push(...path("och6", [[-0.98, F - 0.1, z - 0.2], [-0.16, F - 0.1, z - 0.52], [0.16, F - 0.1, z - 0.52], [0.98, F - 0.1, z - 0.2]], 0.04), box("chr6", 0.26, 0.1, 0.13, 0, F - 0.05, z - 0.57), box("brass5", 0.12, 0.12, 0.05, 0, F - 0.06, z - 0.52));
+  // the row of lights and the keys
+  out.push(box("nav6", 2.1, 0.06, 0.2, 0, -1.12, 0.4), ...Array.from({ length: 11 }, (_, i) => box(["amb6", "glow6", "lit6", "cor6"][(i * 3) % 4], 0.1, 0.03, 0.09, -0.9 + i * 0.18, -1.155, 0.46)));
+  out.push(box("ind6", 1.7, 0.22, 0.22, 0, -1.2, 0.02), box("shell6C", 1.64, 0.24, 0.04, 0, -1.2, 0.24), ...Array.from({ length: 9 }, (_, i) => box(["shell6", "shell6", "amb6", "nav6", "red6"][(i * 2) % 5], 0.13, 0.13, 0.05, -0.68 + i * 0.17, -1.23, 0.28)));
+  for (const x of [-0.6, 0, 0.6]) out.push(rod([x, -1.0, 2.98], [x, -1.0, 3.08], 0.07, 0.07, "brass5", 10), ball("amb6", x, -1.0, 3.14, 0.07));
+  // the back: two smaller reels on their indigo wall, the tape between them
+  const back: Primitive[] = [box("ind6", 1.86, 0.06, 1.14, 0, -1.11, 1.0), box("brass5", 1.94, 0.04, 0.05, 0, -1.11, 2.14), box("brass5", 1.94, 0.04, 0.05, 0, -1.11, 0.96)];
+  back.push(...reel(-0.46, 1.6, 0.4, -1.14, 0.7), ...reel(0.46, 1.6, 0.4, -1.14, 0.2), ...path("och6", [[-0.8, -1.24, 1.39], [-0.14, -1.24, 1.12], [0.14, -1.24, 1.12], [0.8, -1.24, 1.39]], 0.035), box("chr6", 0.22, 0.08, 0.1, 0, -1.18, 1.05));
+  out.push(...turned(back, 2 * Q));
+  // copper pipes up the back corners
+  for (const s of [-1, 1]) out.push(rod([s * 1.14, 1.19, 0.05], [s * 1.14, 1.19, 2.66], 0.055, 0.055, "cop6", 8), ...[0.5, 1.3, 2.45].map((z) => cyl("brass5", 0.075, 0.07, s * 1.14, 1.19, z, 8)), rod([s * 1.14, 1.19, 2.66], [s * 1.0, 0.8, 2.74], 0.055, 0.055, "cop6", 8), cyl("cop6D", 0.11, 0.12, s * 1.0, 0.8, 2.66, 10));
+  // the rounded roof, its vents, the great microphone as its antenna
+  out.push(...vault({ half: 0.68, c: 0.05, z: 2.66, rise: 0.46, b0: -1.0, b1: 1.0, axis: "x", role: "shell6", rib: "brass5", stripe: "ind6" }));
+  for (const x of [-0.62, -0.28]) out.push(cyl("chr6B", 0.1, 0.2, x, 0.55, 2.86, 10), cyl("nav6", 0.14, 0.06, x, 0.55, 3.06, 10, 0.05));
+  const mx = 0.66, my = 0.32, mz = 3.5;
+  out.push(cyl("brass5", 0.13, 0.1, mx, my, 2.98, 12), rod([mx, my, 3.0], [mx, my, mz], 0.035, 0.03, "chr6", 8), ball("chr6B", mx, my, mz, 0.19), ...ring("brass5", mx, my, mz, 0.2, 0.045, 14), ...ring("glow6", mx, my, mz + 0.1, 0.165, 0.022, 12), rod([mx, my, mz + 0.16], [mx, my, mz + 0.42], 0.018, 0.01, "brass5", 6), ball("amb6", mx, my, mz + 0.43, 0.045));
+  out.push(...planter(-1.24, -1.22, 0, 0.13, rng), ...planter(1.24, -1.22, 0, 0.13, rng));
   return [...out, ...neck6(0, 1.12, 3, "brass5")];
 }
 
@@ -169,28 +181,38 @@ function radio(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- volt6: the two great columns, the lightning between them ----------
+// ---------- volt6: the glass hall of the dynamo, a great insulator column at each front corner ----------
 function volt(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(3, 3, 0.7)], Y = -0.5;
-  out.push(slab("slab6D", disc(1.0, 0, Y), 0, 0.1), slab("brass5", disc(0.94, 0, Y), 0.1, 0.13), slab("nav6", disc(0.85, 0, Y), 0.13, 0.15), ...ring("glow6", 0, Y, 0.16, 0.72, 0.03, 24));
-  // the copper drum of the dynamo lying in the pit, on its indigo yoke
-  out.push(box("ind6", 0.84, 0.5, 0.22, 0, Y - 0.1, 0.14), rod([-0.42, Y - 0.1, 0.6], [0.42, Y - 0.1, 0.6], 0.31, 0.31, "cop6D", 16));
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; out.push(beam(i % 2 ? "cop6" : "cop6C", [-0.34, Y - 0.1 + Math.cos(a) * 0.3, 0.6 + Math.sin(a) * 0.3], [0.34, Y - 0.1 + Math.cos(a) * 0.3, 0.6 + Math.sin(a) * 0.3], 0.09)); }
-  for (const s of [-1, 1]) out.push(rod([s * 0.34, Y - 0.1, 0.6], [s * 0.45, Y - 0.1, 0.6], 0.36, 0.36, "brass5", 16), rod([s * 0.45, Y - 0.1, 0.6], [s * 0.56, Y - 0.1, 0.6], 0.1, 0.1, "chr6", 10));
-  // the two columns, 3.8 high and 0.7 thick: indigo foot, ivory stem, plates of glass, a mushroom head and its chrome ball
+  const out: Primitive[] = [...ground(3, 3, 0.5)], R: [number, number, number, number] = [-1.14, 1.14, -0.4, 1.12], Y = -0.98;
+  // the hall: glass between chrome posts under a band of indigo, its front open on the dynamo
+  out.push(slab("slab6D", round(R, 0.16, 0.03), 0, 0.1), slab("shell6B", round(R, 0.16), 0.1, 0.26), slab("glass6B", round(R, 0.16, -0.05), 0.26, 1.16));
+  for (const s of [-1, 1]) out.push(...turned(ribbon(-0.3, 1.0, -1.105, 0.26, 0.9, 0.26, 0.45, 3 + s).filter(Boolean), s * Q), ...turned(portal(s * 0.3, -1.12, 0.4, 0.74, "brass5").slice(0, 4), s * Q));
+  out.push(...turned(ribbon(-1.0, 1.0, -1.085, 0.26, 0.9, 0.25, 0.45, 2), 2 * Q));
+  out.push(slab("ind6", round([-1.14, 1.14, -0.72, 1.12], 0.16, 0.01), 1.16, 1.34), slab("brass5", round([-1.14, 1.14, -0.72, 1.12], 0.16, 0.035), 1.34, 1.4));
+  // the great opening: two piers, the lit wall behind
+  for (const s of [-1, 1]) out.push(box("shell6", 0.36, 0.34, 1.06, s * 0.94, -0.55, 0.1));
+  out.push(box("nav6", 1.52, 0.03, 0.9, 0, -0.42, 0.26), ...[-0.56, -0.28, 0, 0.28, 0.56].map((x) => box("lit6", 0.2, 0.02, 0.24, x, -0.44, 0.86)), box("glow6", 1.5, 0.03, 0.04, 0, -0.71, 1.11));
+  // the copper drum of the dynamo on its indigo yoke
+  out.push(box("slab6D", 1.3, 0.56, 0.1, 0, Y, 0), box("ind6", 0.86, 0.5, 0.24, 0, Y, 0.1), rod([-0.42, Y, 0.63], [0.42, Y, 0.63], 0.34, 0.34, "cop6D", 16));
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; out.push(beam(i % 2 ? "cop6" : "cop6C", [-0.34, Y + Math.cos(a) * 0.33, 0.63 + Math.sin(a) * 0.33], [0.34, Y + Math.cos(a) * 0.33, 0.63 + Math.sin(a) * 0.33], 0.09)); }
+  for (const s of [-1, 1]) out.push(rod([s * 0.34, Y, 0.63], [s * 0.45, Y, 0.63], 0.39, 0.39, "brass5", 16), rod([s * 0.45, Y, 0.63], [s * 0.55, Y, 0.63], 0.1, 0.1, "chr6", 10));
+  // the vaulted roof of glass with its ribs of gold, a fan of glass at both ends
+  out.push(...vault({ half: 1.12, z: 1.4, rise: 0.68, b0: -0.72, b1: 1.1, axis: "y", role: "glass6", rib: "brass5", ribs: 4, stripe: "ind6", glass: false }));
+  out.push(...fan(1.02, 1.42, 0.63, -0.74), ...turned(fan(1.02, 1.42, 0.63, -1.12), 2 * Q));
+  // the two columns, built in at the front corners, high over the roof
   for (const s of [-1, 1]) {
-    const x = s * 0.92;
-    out.push(cyl("ind6", 0.4, 0.42, x, Y, 0.1, 14, 0.34), cyl("brass5", 0.34, 0.07, x, Y, 0.52, 14), cyl("shell6", 0.27, 2.3, x, Y, 0.58, 12, 0.22));
-    for (let i = 0; i < 7; i++) { const z = 0.82 + i * 0.3, role = i % 2 ? "glass6" : "shell6C"; out.push(cyl(role, 0.34, 0.06, x, Y, z, 14, 0.29), cyl(role, 0.29, 0.05, x, Y, z + 0.06, 14, 0.34)); }
-    out.push(cyl("brass5", 0.36, 0.09, x, Y, 2.95, 14), ...spun([[0.3, 3.05], [0.5, 3.17], [0.46, 3.27], [0, 3.31]], 16, (i) => i % 2 ? "ind6" : "ind6C", x, Y), ...ring("brass5", x, Y, 3.2, 0.5, 0.04, 16), ball("chr6", x, Y, 3.52, 0.24), ...ring("glow6", x, Y, 3.52, 0.26, 0.03, 16));
+    const x = s * 0.98, y = -0.9;
+    out.push(cyl("ind6", 0.39, 0.46, x, y, 0, 14, 0.33), cyl("brass5", 0.33, 0.07, x, y, 0.46, 14), cyl("shell6", 0.25, 2.4, x, y, 0.52, 12, 0.21));
+    for (let i = 0; i < 7; i++) { const z = 0.76 + i * 0.3, role = i % 2 ? "glass6" : "shell6C"; out.push(cyl(role, 0.33, 0.06, x, y, z, 14, 0.28), cyl(role, 0.28, 0.05, x, y, z + 0.06, 14, 0.33)); }
+    out.push(cyl("brass5", 0.34, 0.09, x, y, 2.9, 14), ...spun([[0.28, 2.99], [0.45, 3.12], [0.41, 3.22], [0, 3.27]], 16, (i) => i % 2 ? "ind6" : "ind6C", x, y), ...ring("brass5", x, y, 3.15, 0.45, 0.04, 16), ball("chr6", x, y, 3.47, 0.24), ...ring("glow6", x, y, 3.47, 0.26, 0.03, 16));
   }
-  // the lightning: an arc of light between the two heads
-  const zig = (role: string, z: number, seed: number, w: number) => path(role, Array.from({ length: 8 }, (_, i): Vec3 => [-0.64 + (i * 1.28) / 7, Y, z + (i && i < 7 ? ((i + seed) % 2 ? 0.16 : -0.12) + ((i * 7 + seed) % 3) * 0.03 : 0)]), w);
-  out.push(...zig("glow6", 2.7, 0, 0.075), ...zig("glow6", 2.1, 1, 0.035), ...path("glow6", [[0, Y, 2.5], [-0.1, Y, 1.9], [0.06, Y, 1.3], [-0.04, Y - 0.05, 0.8], [0.05, Y - 0.1, 0.5]], 0.035));
-  // small insulators and cables round the pit, the control cabin at the back
-  out.push(...insulator(-1.22, -1.22, 0.02, 1.1, "amb6"), ...insulator(1.22, -1.22, 0.02, 1.1, "amb6"), ...cable([-1.22, -1.22, 0.42], [-0.92, Y - 0.2, 0.75], 0.12, "cop6D", 0.022), ...cable([1.22, -1.22, 0.42], [0.92, Y - 0.2, 0.75], 0.12, "cop6D", 0.022));
-  out.push(box("ind6", 0.55, 0.16, 0.36, 0, -1.26, 0, 0), box("shell6C", 0.5, 0.18, 0.04, 0, -1.26, 0.36), ...[0, 1, 2].map((i) => box(["amb6", "glow6", "cor6"][i], 0.08, 0.03, 0.08, -0.15 + i * 0.15, -1.35, 0.22)));
-  out.push(...shellHouse({ y: 1.0, w: 2.4, d: 1.0, wall: 0.9, rise: 0.6, role: "shell6", stripe: "ind6", rib: "brass5", doors: [3, 1] }), ...coil(-1.2, 0.2, 0, 0.17, 0.5, "cop6", 2), ...coil(1.2, 0.2, 0, 0.17, 0.5, "cop6", 2), ...planter(1.3, -0.1, 0, 0.14, rng));
+  // the lightning between the heads, down to the terminal on the ridge
+  const zig = (z: number, seed: number, w: number) => path("glow6", Array.from({ length: 8 }, (_, i): Vec3 => [-0.74 + (i * 1.48) / 7, -0.9 + (i && i < 7 ? 0.2 : 0), z + (i && i < 7 ? ((i + seed) % 2 ? 0.16 : -0.12) + ((i * 7 + seed) % 3) * 0.03 : 0)]), w);
+  out.push(...zig(3.05, 0, 0.075), ...zig(2.65, 1, 0.035), ...path("glow6", [[0.1, -0.7, 2.95], [-0.08, -0.5, 2.72], [0.07, -0.25, 2.55], [0, 0, 2.38]], 0.04));
+  out.push(cyl("brass5", 0.16, 0.1, 0, 0, 2.04, 12), rod([0, 0, 2.1], [0, 0, 2.32], 0.04, 0.03, "chr6", 8), ball("chr6", 0, 0, 2.38, 0.11), ...ring("glow6", 0, 0, 2.38, 0.13, 0.025, 12));
+  // small insulators at the corners of the paving, coils by the sides, pots
+  for (const s of [-1, 1]) out.push(...insulator(s * 1.32, -1.3, 0.02, 0.9, "amb6"), ...insulator(s * 1.3, 1.28, 0.02, 1.0, "amb6"), ...cable([s * 1.32, -1.3, 0.34], [s * 1.2, -1.05, 0.5], 0.06, "cop6D", 0.022), ...coil(s * 1.29, 0.82, 0, 0.11, 0.66, "cop6", 4));
+  out.push(...planter(-0.66, 1.3, 0, 0.14, rng), ...planter(0, 1.3, 0, 0.14, rng), ...planter(0.66, 1.3, 0, 0.14, rng));
   return out;
 }
 
@@ -239,12 +261,16 @@ function thingA(_rng: Rng): Primitive[] {
 function thingB(_rng: Rng): Primitive[] {
   return [...foot(), cyl("shell6C", 0.11, 0.32, 0, 0, 0.08, 10, 0.07), cyl("brass5", 0.09, 0.05, 0, 0, 0.38, 10), rod([0, 0, 0.4], [-0.03, -0.04, 0.6], 0.04, 0.04, "chr6B", 8), ...dish([-0.04, -0.05, 0.66], [-0.5, -0.75, 0.55], 0.36, 0.13, 12), box("glow6", 0.05, 0.03, 0.05, 0, -0.105, 0.22)];
 }
+// look C: a panel with the atom on its face, a dial and lines of light on its back
 function thingC(_rng: Rng): Primitive[] {
   const out: Primitive[] = [...foot(), box("shell6", 0.12, 0.08, 0.4, 0, 0, 0.08), slab("ind6", round([-0.34, 0.34, -0.06, 0.06], 0.05), 0.46, 1.08), slab("brass5", round([-0.34, 0.34, -0.06, 0.06], 0.05, 0.012), 1.04, 1.08), box("pane6", 0.56, 0.02, 0.48, 0, -0.07, 0.52), ball("amb6", 0, -0.11, 0.76, 0.055)];
   for (const tilt of [0, 1.05, -1.05]) {
     const p = (i: number): Vec3 => { const t = (i / 14) * TAU, x = Math.cos(t) * 0.22, z = Math.sin(t) * 0.085; return [x * Math.cos(tilt) - z * Math.sin(tilt), -0.095, 0.76 + x * Math.sin(tilt) + z * Math.cos(tilt)]; };
     out.push(...Array.from({ length: 14 }, (_, i) => beam("glow6", p(i), p(i + 1), 0.018)), ball("shell6C", p(3)[0], -0.1, p(3)[2], 0.03));
   }
+  const d = (a: number, r: number): Vec3 => [Math.cos(a) * r, 0.098, 0.82 + Math.sin(a) * r];
+  out.push(box("pane6", 0.56, 0.02, 0.48, 0, 0.07, 0.52), ...Array.from({ length: 16 }, (_, i) => beam("brass5", d((i / 16) * TAU, 0.16), d(((i + 1) / 16) * TAU, 0.16), 0.03)), ...[0, 1, 2, 3, 4].map((i) => beam("shell6C", d((i / 4) * Math.PI, 0.1), d((i / 4) * Math.PI, 0.135), 0.018)), beam("cor6", d(0, 0), d(1.05, 0.12), 0.028), ball("amb6", 0, 0.1, 0.82, 0.035));
+  out.push(...[-1, 1].flatMap((s) => [0, 1, 2].map((i) => box("glow6", 0.06 - i * 0.012, 0.012, 0.025, s * 0.23, 0.085, 0.68 + i * 0.11))), box("glow6", 0.42, 0.012, 0.025, 0, 0.085, 0.57));
   return out;
 }
 

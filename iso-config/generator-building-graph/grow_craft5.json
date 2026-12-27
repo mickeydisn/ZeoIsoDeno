@@ -89,7 +89,10 @@
     "turntable_out": 1,
     "core5_out": 1,
     "hall5_out": 1,
-    "gate5_out": 1,
+    "hall5_in": 1,
+    "hall5_r": 1,
+    "hall5_eq": 1,
+    "hall5_l": 1,
     "foundry5_out": 1,
     "rail5_out": 1,
     "boiler5_out": 1,
@@ -109,6 +112,10 @@
     "crane5_out": 1,
     "thing5_out": 1,
     "hall4_out": 1,
+    "hall4_in": 1,
+    "hall4_r": 1,
+    "hall4_eq": 1,
+    "hall4_l": 1,
     "paper4_out": 1,
     "book4_out": 1,
     "sand4_out": 1,
@@ -535,7 +542,7 @@
     {
       "name": "Hall5Lone0",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -544,7 +551,7 @@
     {
       "name": "Hall5Lone1",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -553,7 +560,7 @@
     {
       "name": "Hall5Lone2",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_out", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -562,7 +569,7 @@
     {
       "name": "Hall5Lone3",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -571,7 +578,7 @@
     {
       "name": "Hall5Lone4",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -580,7 +587,7 @@
     {
       "name": "Hall5Lone5",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_out", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -589,7 +596,7 @@
     {
       "name": "Hall5Lone6",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_out", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -598,7 +605,7 @@
     {
       "name": "Hall5Lone7",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_out", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -607,7 +614,7 @@
     {
       "name": "Hall5Lone8",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_out", "hall5_out", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -616,7 +623,7 @@
     {
       "name": "Hall5End0",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -625,7 +632,7 @@
     {
       "name": "Hall5End1",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -634,7 +641,7 @@
     {
       "name": "Hall5End2",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -643,7 +650,7 @@
     {
       "name": "Hall5End3",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -652,7 +659,7 @@
     {
       "name": "Hall5End4",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -661,7 +668,7 @@
     {
       "name": "Hall5End5",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -670,7 +677,7 @@
     {
       "name": "Hall5End6",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -679,7 +686,7 @@
     {
       "name": "Hall5End7",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -688,7 +695,7 @@
     {
       "name": "Hall5End8",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -697,7 +704,7 @@
     {
       "name": "Hall5Line0",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -706,7 +713,7 @@
     {
       "name": "Hall5Line1",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -715,7 +722,7 @@
     {
       "name": "Hall5Line2",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -724,7 +731,7 @@
     {
       "name": "Hall5Line3",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -733,7 +740,7 @@
     {
       "name": "Hall5Line4",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -742,7 +749,7 @@
     {
       "name": "Hall5Line5",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -751,7 +758,7 @@
     {
       "name": "Hall5Line6",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -760,7 +767,7 @@
     {
       "name": "Hall5Line7",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -769,7 +776,7 @@
     {
       "name": "Hall5Line8",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -778,7 +785,7 @@
     {
       "name": "Hall5Turn0",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -787,7 +794,7 @@
     {
       "name": "Hall5Turn1",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -796,7 +803,7 @@
     {
       "name": "Hall5Turn2",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_out", "hall5_l", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -805,7 +812,7 @@
     {
       "name": "Hall5Turn3",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -814,7 +821,7 @@
     {
       "name": "Hall5Turn4",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -823,7 +830,7 @@
     {
       "name": "Hall5Turn5",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_eq", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -832,7 +839,7 @@
     {
       "name": "Hall5Turn6",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -841,7 +848,7 @@
     {
       "name": "Hall5Turn7",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -850,7 +857,7 @@
     {
       "name": "Hall5Turn8",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_r", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -859,7 +866,7 @@
     {
       "name": "Hall5Fork0",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -868,7 +875,7 @@
     {
       "name": "Hall5Fork1",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -877,7 +884,7 @@
     {
       "name": "Hall5Fork2",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_r", "hall5_l", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -886,7 +893,7 @@
     {
       "name": "Hall5Fork3",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -895,7 +902,7 @@
     {
       "name": "Hall5Fork4",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -904,7 +911,7 @@
     {
       "name": "Hall5Fork5",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_eq", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -913,7 +920,7 @@
     {
       "name": "Hall5Fork6",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -922,7 +929,7 @@
     {
       "name": "Hall5Fork7",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -931,7 +938,7 @@
     {
       "name": "Hall5Fork8",
       "layer": "hall5",
-      "face": ["hall5_out", "hall5_out", "hall5_out", "hall5_out"],
+      "face": ["hall5_in", "hall5_r", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -940,7 +947,7 @@
     {
       "name": "Gate5Lone0",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -949,7 +956,7 @@
     {
       "name": "Gate5Lone1",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -958,7 +965,7 @@
     {
       "name": "Gate5Lone2",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_out", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -967,7 +974,7 @@
     {
       "name": "Gate5Lone3",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -976,7 +983,7 @@
     {
       "name": "Gate5Lone4",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -985,7 +992,7 @@
     {
       "name": "Gate5Lone5",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_out", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -994,7 +1001,7 @@
     {
       "name": "Gate5Lone6",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_out", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1003,7 +1010,7 @@
     {
       "name": "Gate5Lone7",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_out", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1012,7 +1019,7 @@
     {
       "name": "Gate5Lone8",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_out", "hall5_out", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1021,7 +1028,7 @@
     {
       "name": "Gate5End0",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1030,7 +1037,7 @@
     {
       "name": "Gate5End1",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1039,7 +1046,7 @@
     {
       "name": "Gate5End2",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1048,7 +1055,7 @@
     {
       "name": "Gate5End3",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1057,7 +1064,7 @@
     {
       "name": "Gate5End4",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1066,7 +1073,7 @@
     {
       "name": "Gate5End5",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1075,7 +1082,7 @@
     {
       "name": "Gate5End6",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1084,7 +1091,7 @@
     {
       "name": "Gate5End7",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1093,7 +1100,7 @@
     {
       "name": "Gate5End8",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1102,7 +1109,7 @@
     {
       "name": "Gate5Line0",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1111,7 +1118,7 @@
     {
       "name": "Gate5Line1",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1120,7 +1127,7 @@
     {
       "name": "Gate5Line2",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1129,7 +1136,7 @@
     {
       "name": "Gate5Line3",
       "layer": "path",
-      "face": ["path", "path", "path", "path"],
+      "face": ["hall5_l", "path", "hall5_r", "path"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1138,7 +1145,7 @@
     {
       "name": "Gate5Line4",
       "layer": "path",
-      "face": ["path", "path", "path", "path"],
+      "face": ["hall5_eq", "path", "hall5_eq", "path"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1147,7 +1154,7 @@
     {
       "name": "Gate5Line5",
       "layer": "path",
-      "face": ["path", "path", "path", "path"],
+      "face": ["hall5_r", "path", "hall5_l", "path"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1156,7 +1163,7 @@
     {
       "name": "Gate5Line6",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1165,7 +1172,7 @@
     {
       "name": "Gate5Line7",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1174,7 +1181,7 @@
     {
       "name": "Gate5Line8",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_r", "hall5_out", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1183,7 +1190,7 @@
     {
       "name": "Gate5Turn0",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1192,7 +1199,7 @@
     {
       "name": "Gate5Turn1",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1201,7 +1208,7 @@
     {
       "name": "Gate5Turn2",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_out", "hall5_l", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1210,7 +1217,7 @@
     {
       "name": "Gate5Turn3",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1219,7 +1226,7 @@
     {
       "name": "Gate5Turn4",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1228,7 +1235,7 @@
     {
       "name": "Gate5Turn5",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_eq", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1237,7 +1244,7 @@
     {
       "name": "Gate5Turn6",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1246,7 +1253,7 @@
     {
       "name": "Gate5Turn7",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1255,7 +1262,7 @@
     {
       "name": "Gate5Turn8",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_r", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1264,7 +1271,7 @@
     {
       "name": "Gate5Fork0",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_l", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1273,7 +1280,7 @@
     {
       "name": "Gate5Fork1",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_eq", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1282,7 +1289,7 @@
     {
       "name": "Gate5Fork2",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_r", "hall5_l", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1291,7 +1298,7 @@
     {
       "name": "Gate5Fork3",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1300,7 +1307,7 @@
     {
       "name": "Gate5Fork4",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1309,7 +1316,7 @@
     {
       "name": "Gate5Fork5",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_eq", "hall5_in", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1318,7 +1325,7 @@
     {
       "name": "Gate5Fork6",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_r", "hall5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1327,7 +1334,7 @@
     {
       "name": "Gate5Fork7",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_in", "hall5_eq", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1336,7 +1343,7 @@
     {
       "name": "Gate5Fork8",
       "layer": "gate5",
-      "face": ["gate5_out", "gate5_out", "gate5_out", "gate5_out"],
+      "face": ["hall5_in", "hall5_r", "hall5_l", "hall5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2839,7 +2846,7 @@
     {
       "name": "Hall4Lone0",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2848,7 +2855,7 @@
     {
       "name": "Hall4Lone1",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2857,7 +2864,7 @@
     {
       "name": "Hall4Lone2",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_out", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2866,7 +2873,7 @@
     {
       "name": "Hall4Lone3",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2875,7 +2882,7 @@
     {
       "name": "Hall4Lone4",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2884,7 +2891,7 @@
     {
       "name": "Hall4Lone5",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_out", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2893,7 +2900,7 @@
     {
       "name": "Hall4Lone6",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_out", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2902,7 +2909,7 @@
     {
       "name": "Hall4Lone7",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_out", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2911,7 +2918,7 @@
     {
       "name": "Hall4Lone8",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_out", "hall4_out", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2920,7 +2927,7 @@
     {
       "name": "Hall4End0",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2929,7 +2936,7 @@
     {
       "name": "Hall4End1",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2938,7 +2945,7 @@
     {
       "name": "Hall4End2",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2947,7 +2954,7 @@
     {
       "name": "Hall4End3",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2956,7 +2963,7 @@
     {
       "name": "Hall4End4",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2965,7 +2972,7 @@
     {
       "name": "Hall4End5",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2974,7 +2981,7 @@
     {
       "name": "Hall4End6",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2983,7 +2990,7 @@
     {
       "name": "Hall4End7",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2992,7 +2999,7 @@
     {
       "name": "Hall4End8",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3001,7 +3008,7 @@
     {
       "name": "Hall4Line0",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3010,7 +3017,7 @@
     {
       "name": "Hall4Line1",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3019,7 +3026,7 @@
     {
       "name": "Hall4Line2",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3028,7 +3035,7 @@
     {
       "name": "Hall4Line3",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3037,7 +3044,7 @@
     {
       "name": "Hall4Line4",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3046,7 +3053,7 @@
     {
       "name": "Hall4Line5",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3055,7 +3062,7 @@
     {
       "name": "Hall4Line6",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3064,7 +3071,7 @@
     {
       "name": "Hall4Line7",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3073,7 +3080,7 @@
     {
       "name": "Hall4Line8",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_out", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3082,7 +3089,7 @@
     {
       "name": "Hall4Turn0",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3091,7 +3098,7 @@
     {
       "name": "Hall4Turn1",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3100,7 +3107,7 @@
     {
       "name": "Hall4Turn2",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_out", "hall4_l", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3109,7 +3116,7 @@
     {
       "name": "Hall4Turn3",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3118,7 +3125,7 @@
     {
       "name": "Hall4Turn4",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3127,7 +3134,7 @@
     {
       "name": "Hall4Turn5",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_eq", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3136,7 +3143,7 @@
     {
       "name": "Hall4Turn6",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3145,7 +3152,7 @@
     {
       "name": "Hall4Turn7",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3154,7 +3161,7 @@
     {
       "name": "Hall4Turn8",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_r", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3163,7 +3170,7 @@
     {
       "name": "Hall4Fork0",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_l", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3172,7 +3179,7 @@
     {
       "name": "Hall4Fork1",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_eq", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3181,7 +3188,7 @@
     {
       "name": "Hall4Fork2",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_r", "hall4_l", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3190,7 +3197,7 @@
     {
       "name": "Hall4Fork3",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3199,7 +3206,7 @@
     {
       "name": "Hall4Fork4",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3208,7 +3215,7 @@
     {
       "name": "Hall4Fork5",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_eq", "hall4_in", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3217,7 +3224,7 @@
     {
       "name": "Hall4Fork6",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_r", "hall4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3226,7 +3233,7 @@
     {
       "name": "Hall4Fork7",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_in", "hall4_eq", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3235,7 +3242,7 @@
     {
       "name": "Hall4Fork8",
       "layer": "hall4",
-      "face": ["hall4_out", "hall4_out", "hall4_out", "hall4_out"],
+      "face": ["hall4_in", "hall4_r", "hall4_l", "hall4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -5636,7 +5643,10 @@
     ["X", "turntable_out"],
     ["X", "core5_out"],
     ["X", "hall5_out"],
-    ["X", "gate5_out"],
+    ["X", "hall5_in"],
+    ["X", "hall5_r"],
+    ["X", "hall5_eq"],
+    ["X", "hall5_l"],
     ["X", "foundry5_out"],
     ["X", "rail5_out"],
     ["X", "boiler5_out"],
@@ -5656,6 +5666,10 @@
     ["X", "crane5_out"],
     ["X", "thing5_out"],
     ["X", "hall4_out"],
+    ["X", "hall4_in"],
+    ["X", "hall4_r"],
+    ["X", "hall4_eq"],
+    ["X", "hall4_l"],
     ["X", "paper4_out"],
     ["X", "book4_out"],
     ["X", "sand4_out"],
@@ -5748,7 +5762,13 @@
     ["X", "plants4_out"],
     ["X", "plants5_out"],
     ["path", "path"],
-    ["0_all", "0_all"]
+    ["0_all", "0_all"],
+    ["hall5_l", "hall5_r"],
+    ["hall5_eq", "hall5_eq"],
+    ["hall5_in", "hall5_in"],
+    ["hall4_l", "hall4_r"],
+    ["hall4_eq", "hall4_eq"],
+    ["hall4_in", "hall4_in"]
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,

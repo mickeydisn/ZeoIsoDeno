@@ -132,6 +132,8 @@ export function stepped(z0: number, steps: Step[], role: string, rng: Rng, seed:
 const pool = (x: number, y: number, z: number, w: number, d: number): Primitive[] => [slab("shell6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.14, 0.06), z, z + 0.07), slab("azu6", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.14), z + 0.06, z + 0.085), slab("glow6", round([x - w / 2 + 0.08, x + w / 2 - 0.08, y - d / 2 + 0.06, y + d / 2 - 0.06], 0.08), z + 0.085, z + 0.09)];
 /** A low lift house on a roof, with its canopy. */
 const attic = (x: number, y: number, z: number, w: number, d: number, role: string): Primitive[] => [slab("glass6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08), z, z + 0.4), slab("shell6C", round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08, 0.1), z + 0.4, z + 0.47), slab(role, round([x - w / 2, x + w / 2, y - d / 2, y + d / 2], 0.08, 0.04), z + 0.47, z + 0.52)];
+/** A low pergola on a roof, along x about 0 at y: `half` long to each side, `d` to each side of y. */
+const pergola = (z: number, y: number, half: number, d: number, rng: Rng): Primitive[] => [-half, half].flatMap((x) => [y - d, y + d].map((py) => cyl("chr6", 0.025, 0.36, x, py, z, 6))).concat([y - d, y + d].map((py) => box("cor6", half * 2 + 0.12, 0.05, 0.05, 0, py, z + 0.36)), [-1, 0, 1].flatMap((i) => [box("wood6", 0.06, d * 2 + 0.08, 0.03, i * half * 0.8, y, z + 0.4), rock("leaf", i * half * 0.8, y + i * d * 0.4, z + 0.47, 0.12, 0.13, 0.07, rng, 0.2, 0)]));
 // ---------- the residence kinds ----------
 /** Coral: full round and stepped blocks on a garden podium. */
 const ring6: Model = joined((part, rng) => {
@@ -142,16 +144,19 @@ const ring6: Model = joined((part, rng) => {
     const t = stepped(z, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.8, floors: 3, lawn: true }, { at: [-0.68, 0.68, -0.6, 0.76], r: 0.6, floors: 1 }], "cor6", rng, 1);
     body.push(...t.body, ...dome(0, 0.08, t.top, 0.5, 0.42));
   } else if (part === "End") {
-    // stairs of three wide blocks, each set back over the garden of the one below: two floors, then one each
-    const t = stepped(z, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.35, floors: 2, lawn: true, balc: C }, { at: [-1.0, 0.6, -0.6, 1.05], r: 0.35, floors: 1, lawn: true, role: "ros6", balc: C }, { at: [-0.95, 0.15, -0.15, 1.0], r: 0.35, floors: 1, lawn: true, balc: C }], "cor6", rng, 4);
-    body.push(...t.body, ...attic(-0.4, 0.45, t.top + 0.03, 0.6, 0.6, "cor6"));
+    // in row 0 a slab tower of three floors, a set-back block of two on its garden and the attic; a low block with its lawn in row 1, a garden in row 2
+    const a = stack(z, [-0.95, 0.95, -1.18, -0.64], 0.2, 3, 0.64, "cor6", 4, C), b = stack(a.top + 0.06, [-0.72, 0.45, -1.16, -0.66], 0.2, 2, 0.64, "ros6", 5, C);
+    const L: Rect = [-0.95, 0.75, -0.34, 0.34], w = stack(z, L, 0.2, 2, 0.64, "cor6", 7, C), wt = w.top + 0.06;
+    body.push(...a.body, ...b.body, ...attic(-0.14, -0.91, b.top + 0.06, 0.6, 0.34, "cor6"), ...hedge(0.55, 0.88, -0.91, a.top + 0.06, rng, 0.12));
+    body.push(...w.body, slab("leafB", round(L, 0.2, -0.06), wt, wt + 0.03), ...hedge(-0.85, 0.65, 0.12, wt + 0.03, rng, 0.14), ...planter(-0.65, 0.85, z, 0.17, rng), ...planter(0.65, 0.85, z, 0.15, rng, "cor6"), ...pergola(z, 0.85, 0.36, 0.22, rng));
   } else if (part === "Line") {
-    // a long slab of three floors, balconies in a checkerboard of coral and ivory, a pergola on the roof
-    const t = stack(z, [-1, 1, -0.75, 0.75], 0.2, 3, 0.64, "cor6", 6, C), zt = t.top + 0.62;
-    body.push(...t.body, slab("leafB", round([-0.9, 0.9, -0.65, 0.65], 0.15), t.top + 0.06, t.top + 0.09));
-    for (const x of [-0.8, 0, 0.8]) for (const y of [-0.4, 0.4]) body.push(cyl("chr6", 0.03, 0.62, x, y, t.top, 6));
-    for (const y of [-0.4, 0.4]) body.push(box("cor6", 1.9, 0.06, 0.06, 0, y, zt));
-    for (let i = 0; i < 7; i++) { const x = -0.84 + i * 0.28; body.push(box("wood6", 0.06, 0.95, 0.04, x, 0, zt + 0.02), rock("leaf", x, (i % 3 - 1) * 0.25, zt + 0.1, 0.13, 0.2, 0.08, rng, 0.2, 0)); }
+    // a slim slab of four floors across row 1, balconies in a checkerboard of coral and ivory, a pergola on the roof
+    const t = stack(z, [-1, 1, -0.36, 0.36], 0.2, 4, 0.64, "cor6", 6, C), zt = t.top + 0.62;
+    body.push(...t.body, slab("leafB", round([-0.92, 0.92, -0.32, 0.32], 0.15), t.top + 0.06, t.top + 0.09));
+    for (const x of [-0.8, 0, 0.8]) for (const y of [-0.27, 0.27]) body.push(cyl("chr6", 0.03, 0.62, x, y, t.top, 6));
+    for (const y of [-0.27, 0.27]) body.push(box("cor6", 1.9, 0.06, 0.06, 0, y, zt));
+    for (let i = 0; i < 7; i++) { const x = -0.84 + i * 0.28; body.push(box("wood6", 0.06, 0.7, 0.04, x, 0, zt + 0.02), rock("leaf", x, (i % 3 - 1) * 0.18, zt + 0.1, 0.13, 0.18, 0.08, rng, 0.2, 0)); }
+    body.push(...planter(-0.7, -0.86, z, 0.17, rng), ...planter(0.5, -0.86, z, 0.14, rng, "cor6"), ...hedge(-0.3, 0.2, -0.9, z, rng, 0.13), ...pergola(z, 0.85, 0.36, 0.22, rng));
   } else if (part === "Turn") {
     // an L of blocks round the corner, its corner higher, round, with a lounge of glass; the wings lawned on their roofs
     const c = stack(z, [-1.1, 0.25, -1.1, 0.25], 0.6, 4, 0.64, "cor6", 9, C);
@@ -170,30 +175,34 @@ const ring6: Model = joined((part, rng) => {
 });
 
 /** Floors of the wide podium, by part: the towers get their height from it. */
-const PROW_FLOORS: Record<string, number> = { Lone: 3, End: 6, Line: 3, Turn: 6, Fork: 6 };
+const PROW_FLOORS: Record<string, number> = { Lone: 3, End: 3, Line: 3, Turn: 6, Fork: 6 };
 
 /** Blue: wide blocks of glass with pools and sky lounges, the highest of the joining houses. */
 const prow6: Model = joined((part, rng) => {
-  const { body, top } = terraces(part, rng, PROW_FLOORS[part], "azu6", 1.05), z = top + 0.12, B: [string, string] = ["azu6", "shell6C"];
-  body.push(...layer(part, "shell6C", top, z, 0.05, 1.05), ...layer(part, "wood6", z - 0.02, z + 0.015, -0.08, 1.05));
+  const r = part === "End" ? 0.66 : 1.05; // the round corners of the gable stay in its row
+  const { body, top } = terraces(part, rng, PROW_FLOORS[part], "azu6", r), z = top + 0.12, B: [string, string] = ["azu6", "shell6C"];
+  body.push(...layer(part, "shell6C", top, z, 0.05, r), ...layer(part, "wood6", z - 0.02, z + 0.015, -0.08, r));
   const base = z + 0.015;
   if (part === "Lone") {
     // the pool house: a wide block, over it a second one pulled back, the pool and its deck on the terrace between them
     const t = stepped(base, [{ at: [-1.05, 1.05, -1.05, 1.05], r: 0.4, floors: 3, pool: true, balc: B }, { at: [-1.0, 1.0, 0.0, 1.0], r: 0.35, floors: 3, role: "azu6B" }], "azu6", rng, 3), zp = base + 3 * 0.62 + 0.19;
     body.push(...t.body, ...pool(-0.1, -0.52, zp, 1.3, 0.5), cyl("chr6", 0.02, 0.36, 0.78, -0.5, zp, 6), cyl("cor6", 0.24, 0.08, 0.78, -0.5, zp + 0.34, 10, 0.03), ...attic(0.35, 0.5, t.top, 0.9, 0.55, "azu6"));
   } else if (part === "End") {
-    // the one true tower of the row: a full body of five floors on a wide block, a sky lounge that juts out, a garden on its canopy
-    const t = stack(base, [-1.05, 1.05, -1.05, 1.05], 0.6, 5, 0.6, "azu6", 4), zl = t.top + 0.06, R: Rect = [-1.08, 1.08, -1.08, 1.08];
-    body.push(...t.body, slab("lit6", round(R, 0.55, -0.12), zl, zl + 0.5), slab("glow6", round(R, 0.55, 0.08), zl, zl + 0.05), slab("cor6", round(R, 0.55, 0.12), zl + 0.5, zl + 0.58));
-    for (let d = 0; d < 4; d++) body.push(...turned(ribbon(-0.6, 0.6, -0.98, zl + 0.03, 0.47, 0.22, 0.2, d), d * Q));
-    body.push(slab("leafB", round(R, 0.55, -0.1), zl + 0.58, zl + 0.61), ...planter(-0.4, 0.1, zl + 0.61, 0.18, rng), ...planter(0.4, 0.4, zl + 0.61, 0.16, rng, "cor6"));
+    // the one true tower of the row, in row 0: eight floors, a sky lounge that juts out, a garden on its canopy; a low block in row 1, the pool in row 2
+    const t = stack(base, [-0.95, 0.95, -1.19, -0.63], 0.27, 8, 0.6, "azu6", 4), zl = t.top + 0.06, R: Rect = [-0.97, 0.97, -1.2, -0.66];
+    body.push(...t.body, slab("lit6", round(R, 0.27, -0.08), zl, zl + 0.5), slab("glow6", round(R, 0.27, 0.07), zl, zl + 0.05), slab("cor6", round(R, 0.27, 0.11), zl + 0.5, zl + 0.58));
+    for (const y of [R[2] + 0.07, R[3] - 0.07]) body.push(...ribbon(-0.65, 0.65, y, zl + 0.03, 0.47, 0.22, 0.2, 2));
+    body.push(slab("leafB", round(R, 0.27, -0.06), zl + 0.58, zl + 0.61), ...planter(-0.45, -0.93, zl + 0.61, 0.18, rng), ...planter(0.4, -0.93, zl + 0.61, 0.16, rng, "cor6"));
+    const w = stack(base, [-1.0, 0.65, -0.34, 0.34], 0.2, 3, 0.6, "azu6B", 6, B), wt = w.top + 0.06;
+    body.push(...w.body, slab("wood6", round([-1.0, 0.65, -0.34, 0.34], 0.2, -0.06), wt, wt + 0.03), ...planter(-0.6, 0, wt + 0.03, 0.15, rng), ...planter(0.3, 0.05, wt + 0.03, 0.13, rng, "cor6"), ...pool(-0.2, 0.85, base, 1.2, 0.45), cyl("chr6", 0.02, 0.36, 0.78, 0.85, base, 6), cyl("cor6", 0.24, 0.08, 0.78, 0.85, base + 0.34, 10, 0.03));
   } else if (part === "Line") {
-    // a wide sail: a deep slab whose roof runs down in a curve, fins of blue on its long sides
-    const bl = stack(base, [-0.75, 0.75, -1.0, 1.0], 0.12, 5, 0.6, "azu6", 50), zt = bl.top + 0.06, N = 10;
-    const arc: [number, number][] = Array.from({ length: N + 1 }, (_, i): [number, number] => { const u = i / N; return [-1 + 2 * u, zt + 0.12 + 1.25 * Math.sin(u * Q)]; }).reverse();
-    body.push(...bl.body, drawn("glass6B", [[-0.96, zt], [0.96, zt], ...arc], "x", -0.62, 0.62));
-    for (const x of [-0.66, 0, 0.66]) for (let i = 0; i < N; i++) body.push(beam("shell6C", [x, arc[i][0], arc[i][1]], [x, arc[i + 1][0], arc[i + 1][1]], 0.09));
-    for (const y of [-0.8, -0.4, 0, 0.4, 0.8]) for (const x of [-0.78, 0.78]) body.push(box("azu6", 0.06, 0.07, bl.top - base, x, y, base));
+    // a sail across row 1: a slab whose roof runs down in a curve from one side to the other, fins of blue on its long sides
+    const bl = stack(base, [-1.05, 1.05, -0.41, 0.41], 0.12, 5, 0.6, "azu6", 50), zt = bl.top + 0.06, N = 10;
+    const arc: [number, number][] = Array.from({ length: N + 1 }, (_, i): [number, number] => { const u = i / N; return [-1.02 + 2.04 * u, zt + 0.12 + 1.25 * Math.sin(u * Q)]; }).reverse();
+    body.push(...bl.body, drawn("glass6B", [[-1.02, zt], [1.02, zt], ...arc], "y", -0.36, 0.36));
+    for (const y of [-0.38, 0, 0.38]) for (let i = 0; i < N; i++) body.push(beam("shell6C", [arc[i][0], y, arc[i][1]], [arc[i + 1][0], y, arc[i + 1][1]], 0.09));
+    for (const x of [-0.8, -0.4, 0, 0.4, 0.8]) for (const y of [-0.43, 0.43]) body.push(box("azu6", 0.07, 0.06, bl.top - base, x, y, base));
+    body.push(...planter(-0.65, -0.86, base, 0.17, rng), ...planter(0.65, -0.86, base, 0.15, rng, "cor6"), ...hedge(-0.3, 0.3, -0.88, base, rng, 0.13), ...pergola(base, 0.85, 0.36, 0.2, rng));
   } else if (part === "Turn") {
     // a wide block of four floors on the corner, a deck on its roof with a pool and a parasol, a block of two floors on the deck under a planted canopy
     const a = stack(base, [-1.1, 1.1, -1.1, 1.1], 0.35, 4, 0.64, "azu6", 5, B), at = a.top + 0.06, C: Rect = [-1.0, 0.45, -0.45, 1.0];
@@ -222,30 +231,23 @@ const wave6: Model = joined((part, rng) => {
     for (const [x, y] of [[-0.3, -0.2], [0.25, 0.3], [-0.1, 0.4]]) body.push(cyl("bark", 0.035, 0.24, x, y, zt, 6), rock("leaf", x, y, zt + 0.38, 0.22, 0.22, 0.2, rng, 0.2, 0), rock("leafC", x - 0.08, y - 0.08, zt + 0.46, 0.12, 0.12, 0.11, rng, 0.2, 0));
     body.push(...sunPanels(0.3, 0.3, zt));
   } else if (part === "End") {
-    // garden stairs: three steps, each set back toward the back; a strip of lawn and a hedge on each free terrace, a garden on the last roof
-    let zs = z;
-    for (let k = 0; k < 3; k++) {
-      const y0 = -0.95 + k * 0.36, s = stack(zs, [-1.0, 1.0, y0, 0.98], 0.15, 1, 0.6, "min6", 20 + k);
-      body.push(...s.body);
-      if (k < 2) {
-        body.push(slab("leafB", round([-0.92, 0.92, y0 + 0.04, y0 + 0.3], 0.1), s.top + 0.06, s.top + 0.09), ...hedge(-0.85, 0.85, y0 + 0.14, s.top + 0.09, rng, 0.12));
-      } else {
-        // the last roof: a lawn, two small trees, a deck with a parasol
-        const g = s.top + 0.09;
-        body.push(slab("leafB", round([-0.98, 0.98, -0.2, 0.94], 0.15, -0.1), s.top + 0.06, g), slab("wood6", round([0.05, 0.75, 0.3, 0.7], 0.05), g, g + 0.03), cyl("chr6", 0.012, 0.24, 0.5, 0.5, g + 0.03, 6), cyl("cor6", 0.1, 0.05, 0.5, 0.5, g + 0.25, 10, 0.02));
-        for (const [x, y] of [[-0.55, 0.4], [-0.25, 0.75]]) body.push(cyl("bark", 0.035, 0.24, x, y, g, 6), rock("leaf", x, y, g + 0.38, 0.22, 0.22, 0.2, rng, 0.2, 0), rock("leafC", x - 0.08, y - 0.08, g + 0.46, 0.12, 0.12, 0.11, rng, 0.2, 0));
-      }
-      zs = s.top;
-    }
+    // garden stairs in row 0, each step shorter than the one below, trees and a parasol on top; lower steps with their hedges in rows 1 and 2
+    const step = (zs: number, R: Rect, floors: number, seed: number) => { const s = stack(zs, R, 0.28, floors, 0.6, "min6", seed), g = s.top + 0.06; body.push(...s.body, slab("leafB", round(R, 0.28, -0.07), g, g + 0.03)); return { top: s.top, g: g + 0.03 }; };
+    const a = step(z, [-0.95, 0.95, -1.17, -0.59], 2, 20), b = step(a.top, [-0.95, 0.5, -1.17, -0.59], 1, 21), c = step(b.top, [-0.95, 0.05, -1.17, -0.59], 1, 22);
+    body.push(...hedge(0.6, 0.85, -0.88, a.g, rng, 0.11), ...hedge(0.18, 0.4, -0.88, b.g, rng, 0.11), slab("wood6", round([-0.4, -0.05, -1.05, -0.7], 0.05), c.g, c.g + 0.03), cyl("chr6", 0.012, 0.24, -0.22, -0.88, c.g + 0.03, 6), cyl("cor6", 0.13, 0.05, -0.22, -0.88, c.g + 0.25, 10, 0.02));
+    for (const x of [-0.7, -0.45]) body.push(cyl("bark", 0.035, 0.24, x, -0.88, c.g, 6), rock("leaf", x, -0.88, c.g + 0.38, 0.18, 0.18, 0.19, rng, 0.2, 0), rock("leafC", x - 0.08, -0.94, c.g + 0.46, 0.11, 0.11, 0.11, rng, 0.2, 0));
+    const m = step(z, [-0.95, 0.7, -0.4, 0.4], 2, 23), n = step(z, [-0.95, 0.4, 0.57, 1.12], 1, 24);
+    body.push(...hedge(-0.8, 0.55, 0.12, m.g, rng, 0.14), ...planter(-0.5, -0.12, m.g, 0.14, rng, "cor6"), ...hedge(-0.8, 0.25, 0.85, n.g, rng, 0.13), ...planter(0.8, 0.85, z, 0.15, rng));
   } else if (part === "Line") {
-    // two low hills with a valley of gardens between them
-    const hills: [Rect, Body[], number][] = [[[-1.05, -0.08, -1.0, 1.0], [{ floors: 2, in: 0 }, { floors: 1, in: 0.14 }], 31], [[0.08, 1.05, -1.0, 1.0], [{ floors: 1, in: 0 }, { floors: 1, in: 0.14 }], 32]];
+    // two round hills side by side in row 1, their floors stepped back, a valley of gardens between them
+    const hills: [Rect, Body[], number][] = [[[-1.14, -0.28, -0.43, 0.43], [{ floors: 3, in: 0 }, { floors: 1, in: 0.11 }], 31], [[0.2, 1.06, -0.43, 0.43], [{ floors: 2, in: 0 }, { floors: 1, in: 0.11 }], 32]];
     for (const [R, bodies, seed] of hills) {
       const t = tower(z, R, 0.3, bodies, "min6", rng, seed), cx = (R[0] + R[1]) / 2;
-      body.push(...t.body, ...planter(cx, -0.4, t.top, 0.13, rng), ...planter(cx, 0.4, t.top, 0.12, rng, "cor6"));
+      body.push(...t.body, ...planter(cx - 0.1, -0.08, t.top, 0.13, rng), ...planter(cx + 0.13, 0.12, t.top, 0.11, rng, "cor6"));
     }
-    body.push(slab("slab6C", round([-0.1, 0.1, -0.85, 0.85], 0.05), z, z + 0.03));
-    for (const y of [-0.7, -0.35, 0, 0.35, 0.7]) body.push(rock("leaf", 0, y, z + 0.03, 0.1, 0.1, 0.1, rng, 0.2, 0));
+    body.push(slab("slab6C", round([-0.18, 0.1, -0.4, 0.4], 0.05), z, z + 0.03));
+    for (const y of [-0.28, 0, 0.28]) body.push(rock("leaf", -0.04, y, z + 0.08, 0.1, 0.1, 0.1, rng, 0.2, 0));
+    body.push(...hedge(-0.95, -0.2, -0.88, z, rng, 0.14), ...planter(0.65, -0.86, z, 0.17, rng), ...planter(-0.7, 0.86, z, 0.15, rng, "cor6"), box("wood6", 0.6, 0.16, 0.05, 0.3, 0.85, z + 0.1), box("chr6", 0.05, 0.12, 0.1, 0.05, 0.85, z), box("chr6", 0.05, 0.12, 0.1, 0.55, 0.85, z));
   } else if (part === "Turn") {
     // a spiral of four quarter blocks, the first two level, then each one floor higher; a lawn on each roof under its bushes
     [[-0.45, -0.45, 3], [0.45, -0.45, 3], [0.45, 0.45, 4], [-0.45, 0.45, 5]].forEach(([cx, cy, n], i) => {

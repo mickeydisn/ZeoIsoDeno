@@ -7,7 +7,11 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-home4_terrace_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home4_terrace_wall_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-home4_terrace_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home4_terrace_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home4_terrace_wall_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,
@@ -85,7 +89,8 @@
           "weight": 1,
           "assets": [
             { "key": "3d-home4_terrace_inner-corner_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-home4_terrace_inner-corner_0_1", "keyR": 0, "h": 1 }
+            { "key": "3d-home4_terrace_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home4_terrace_inner-corner_0_2", "keyR": 0, "h": 2 }
           ]
         },
         {
@@ -167,7 +172,8 @@
           "weight": 1,
           "assets": [
             { "key": "3d-home4_terrace_single-door_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-home4_terrace_single-door_0_1", "keyR": 0, "h": 1 }
+            { "key": "3d-home4_terrace_single-door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home4_terrace_single-door_0_2", "keyR": 0, "h": 2 }
           ]
         },
         {

@@ -219,3 +219,31 @@ Deno.test("the ways of a home are walked by all: its paths, galleries and passag
   }
   assert(court.size >= 8 && seen.size === court.size, `${seen.size} of ${court.size}`);
 });
+
+Deno.test("the stone houses of age 4 are laid tile by tile: inner corners, and each tile meets the next as the graph says", () => {
+  const cfg = BUILDINGS.grow_home4, side = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const faces = new Map(cfg.listFaceKey.map((t) => [t.name!, t.face])), links = new Set(cfg.faceLinks!.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
+  const g = game(4), id = g.put("grow_home4", 0, 0);
+  g.finish(id);
+  g.at(id).level = 3;
+  // the houses of stone first, whatever else the rules ask for between them
+  const stone = ["town4", "step4", "town4", "gate4", "tall4", "step4", "town4", "step4"];
+  for (let i = 0; i < 16 && stone.length; i++) {
+    const next = growRoom(growsOf(rules, g.at(id))!, g.at(id).grow!.done, [], g.s.unlocks).next;
+    g.order(id, next.includes(stone[0]) ? stone.shift()! : next.find((k) => !stone.includes(k)) ?? next[0]);
+  }
+  const { names, grown, closed } = g.at(id).grow!, top = new Map([...grown, ...closed].map((c) => [`${c[0]},${c[1]}`, c]));
+  const house = (c?: number[]) => !!c && /^(Town4|Step4|Tall4|Gate4)(End|Line|Turn|Fork)\d$/.test(names[c[2]]);
+  let corners = 0;
+  for (const [k, c] of top) {
+    if (!house(c)) continue;
+    const [x, y] = k.split(",").map(Number);
+    if (/(Turn|Fork)4$/.test(names[c[2]])) corners++;
+    side.forEach(([i, j], s) => {
+      const next = top.get(`${x + i},${y + j}`);
+      if (house(next)) assert(links.has(`${faces.get(names[c[2]])![(s - c[3] + 4) % 4]}|${faces.get(names[next![2]])![(s + 2 - next![3] + 4) % 4]}`), `${names[c[2]]} by ${names[next![2]]}`);
+    });
+  }
+  assert(corners > 0);
+  assert(closed.some((c) => /^Gate4Line4$/.test(names[c[2]])), "the way through");
+});

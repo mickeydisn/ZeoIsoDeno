@@ -34,7 +34,7 @@ const low: HallStyle = {
     ...bands(x0, x1, 2, "honeyD", "cream"), ...flecks(["honeyB", "honeyC", "cream"], x0, x1, -H - 0.004, 0.24, 1.6, 12), ...(x0 > -1.2 ? quoins(-H + 0.03, -H + 0.03, 0.16, 1.5, "cream", "creamB") : []),
     ...(door ? [...door4("green"), ...shop(-0.74, "green", ["cream", "greenB"], ["red", "mustard", "leafC", "ochre"]), ...pane(0.74, -H, 0.34, { w: 0.3, h: 0.4, frame: "cream", shutter: "green", flowers: true })] : BAYS.flatMap((x) => pane(x, -H, 0.34, { w: 0.28, h: 0.4, frame: "cream", shutter: "green" }))),
     ...BAYS.flatMap((x) => pane(x, -H, F + 0.2, { w: 0.28, h: 0.42, frame: "cream", shutter: "green", flowers: !x || gable, lit: x > 0.5 })),
-    ...(gable ? [gableWall("honey", H, LOW.z, LOW.rise, -H, 0.12), ...pane(0, -H, LOW.z + 0.2, { w: 0.26, h: 0.36, frame: "cream", arch: true, lit: true })] : [-0.6, 0.6].flatMap((x) => dormer(x, LOW, "honey", "cream", 0.4, 0.34))),
+    ...(gable ? [gableWall("honey", H, LOW.z, LOW.rise, -H, 0.12), ...pane(0, -H, LOW.z + 0.2, { w: 0.26, h: 0.36, frame: "cream", arch: true, lit: true })] : [-0.8, 0.8].flatMap((x) => dormer(x, LOW, "honey", "cream", 0.4, 0.34))),
   ],
   crown: (part) => part !== "Fork" ? chimney(0.16, 0.85, 2.55, 0.7) : [],
 };
@@ -66,7 +66,7 @@ const tall: HallStyle = {
     ...bands(x0, x1, 4, "honeyD", "cream"), box("cream", x1 - x0 + 0.02, 0.07, F - 0.16, mid(x0, x1), -H + 0.02, 0.16), ...[0.32, 0.48, 0.64].map((z) => box("honeyC", x1 - x0 + 0.03, 0.08, 0.018, mid(x0, x1), -H + 0.02, z)), ...flecks(["honey", "honeyC", "honey"], x0, x1, -H - 0.004, 1.0, 3.3, 20), ...(x0 > -1.2 ? quoins(-H + 0.03, -H + 0.03, F + 0.06, 2.55, "cream", "creamB") : []),
     ...(door ? [...door4("blue"), ...[-0.74, 0.74].flatMap((x) => shop(x, "blue", ["cream", "wine"], x < 0 ? ["blue", "mustard", "wine"] : ["ivory", "rose", "ivory", "yellow"]))] : BAYS.flatMap((x) => pane(x, -H, 0.32, { w: 0.34, h: 0.4, frame: "creamB", arch: true, lit: x < 0 }))),
     ...[1, 2, 3].flatMap((f) => BAYS.flatMap((x) => pane(x, -H, f * F + 0.16, { w: 0.28, h: f === 3 ? 0.42 : 0.52, frame: "cream", shutter: "blue", lit: (f * 2 + Math.round(x * 2)) % 5 === 0 }))),
-    ...balcony(0, F + 0.12, 2.05), ...balcony(0, 2 * F + 0.12, 0.62), ...(gable ? [gableWall("honeyB", H, TALL.z, TALL.rise, -H, 0.12), ...[-0.3, 0.3].flatMap((x) => pane(x, -H, TALL.z + 0.18, { w: 0.22, h: 0.38, frame: "cream", arch: true, lit: x > 0 })), rod([0, -H, TALL.z + 0.86], [0, -H - 0.05, TALL.z + 0.86], 0.13, 0.13, "cream", 14), rod([0, -H - 0.02, TALL.z + 0.86], [0, -H - 0.06, TALL.z + 0.86], 0.085, 0.085, "glass", 12)] : [-0.62, 0, 0.62].flatMap((x) => dormer(x, TALL, "cream", "creamB", 0.38, 0.4, !x))),
+    ...balcony(0, F + 0.12, 2.05), ...balcony(0, 2 * F + 0.12, 0.62), ...(gable ? [gableWall("honeyB", H, TALL.z, TALL.rise, -H, 0.12), ...[-0.3, 0.3].flatMap((x) => pane(x, -H, TALL.z + 0.18, { w: 0.22, h: 0.38, frame: "cream", arch: true, lit: x > 0 })), rod([0, -H, TALL.z + 0.86], [0, -H - 0.05, TALL.z + 0.86], 0.13, 0.13, "cream", 14), rod([0, -H - 0.02, TALL.z + 0.86], [0, -H - 0.06, TALL.z + 0.86], 0.085, 0.085, "glass", 12)] : [-0.8, 0, 0.8].flatMap((x) => dormer(x, TALL, "cream", "creamB", 0.38, 0.4, !x))),
   ],
   crown: (part) => part !== "Fork" ? [...chimney(0.16, 0.9, TALL.z + 0.8, 0.8, "honeyC", "cream", 3), ...(part === "Lone" ? chimney(-0.16, -0.85, TALL.z + 0.8, 0.7, "honeyC", "cream") : [])] : [],
 };
@@ -97,15 +97,15 @@ function terrace(open: boolean[]): Primitive[] {
     side.push(box("cream", b - a + 0.06, 0.1, 0.06, mid(a, b), y - 0.02, z + 0.31), ...Array.from({ length: Math.round((b - a) / 0.15) }, (_, i, ) => cyl("cream", 0.032, 0.27, a + 0.08 + i * 0.15, y - 0.02, z + 0.05, 6, 0.024)), ...[a, b].map((x) => box("cream", 0.14, 0.14, 0.42, Math.sign(x) * (Math.abs(x) - 0.03), y, z)), ...[-0.55, 0.5].map((x, i) => rock(i ? "rose" : "leafC", x, y - 0.06, z + 0.36, 0.17, 0.09, 0.08, () => 0.5, 0.25, 0)));
     out.push(...turned(side, d * Q));
   }
-  // the pergola at the back, a table under a sunshade
-  for (const [a, b] of [[-0.8, 0.25], [0.8, 0.25], [-0.8, 0.88], [0.8, 0.88]]) out.push(box("wood", 0.07, 0.07, 0.86, a, b, z + 0.05));
-  for (let i = 0; i < 8; i++) out.push(box("wood", 0.05, 0.95, 0.05, -0.85 + i * 0.243, 0.57, z + 0.92));
-  for (let i = 0; i < 9; i++) out.push(rock(i % 3 ? "leaf" : "leafC", -0.75 + ((i * 0.618) % 1) * 1.5, 0.3 + ((i * 0.381) % 1) * 0.55, z + 1.0, 0.19, 0.16, 0.07, () => 0.3 + i * 0.05, 0.25, 0));
-  return [...out, box("wood", 0.9, 0.34, 0.04, 0, 0.58, z + 0.3), box("woodD", 0.7, 0.08, 0.26, 0, 0.58, z + 0.05), ...moved(sunshade("mustard", "cream"), -0.4, -0.42, z + 0.05), ...jarPlant(0.72, -0.62, z + 0.05), ...jarPlant(0.42, -0.72, z + 0.05)];
+  // each in its own row: a table under a sunshade, another table and its pots, the pergola at the back
+  for (const [a, b] of [[-0.8, 0.6], [0.8, 0.6], [-0.8, 1.1], [0.8, 1.1]]) out.push(box("wood", 0.07, 0.07, 0.86, a, b, z + 0.05));
+  for (let i = 0; i < 8; i++) out.push(box("wood", 0.05, 0.76, 0.05, -0.85 + i * 0.243, 0.9, z + 0.92));
+  for (let i = 0; i < 9; i++) out.push(rock(i % 3 ? "leaf" : "leafC", -0.75 + ((i * 0.618) % 1) * 1.5, 0.66 + ((i * 0.381) % 1) * 0.46, z + 1.0, 0.19, 0.16, 0.07, () => 0.3 + i * 0.05, 0.25, 0));
+  return [...out, box("wood", 0.9, 0.34, 0.04, 0, 0.85, z + 0.3), box("woodD", 0.7, 0.08, 0.26, 0, 0.85, z + 0.05), ...moved(sunshade("mustard", "cream", 0.38), -0.4, -0.88, z + 0.05), ...jarPlant(0.78, -0.72, z + 0.05), ...jarPlant(0.48, -0.86, z + 0.05), ...moved(sunshade("wine", "cream", 0.4), 0.42, 0, z + 0.05), ...jarPlant(-0.86, 0.16, z + 0.05), ...jarPlant(-0.72, -0.14, z + 0.05)];
 }
 const jarPlant = (x: number, y: number, z = 0): Primitive[] => [cyl("clay", 0.09, 0.18, x, y, z, 9, 0.13), rock("leaf", x, y, z + 0.33, 0.17, 0.17, 0.18, () => 0.45, 0.2, 1)];
 /** A round table, two stools, a parasol of eight slices. */
-const sunshade = (a: string, b: string): Primitive[] => [cyl("cream", 0.2, 0.03, 0, 0, 0.27, 12), rod([0, 0, 0], [0, 0, 0.92], 0.018, 0.018, "wood", 6), ...spun([[0.46, 0.78], [0.02, 1.0]], 8, (i) => i % 2 ? a : b), ...spun([[0.46, 0.72], [0.46, 0.79]], 8, (i) => i % 2 ? a : b), ...[0.6, 2.7, 4.6].flatMap((t) => { const [x, y] = polar(0.33, t); return [cyl("wine", 0.08, 0.025, x, y, 0.18, 9), rod([x, y, 0], [x, y, 0.18], 0.02, 0.02, "iron", 5)]; })];
+const sunshade = (a: string, b: string, r = 0.46): Primitive[] => [cyl("cream", 0.2, 0.03, 0, 0, 0.27, 12), rod([0, 0, 0], [0, 0, 0.92], 0.018, 0.018, "wood", 6), ...spun([[r, 0.78], [0.02, 1.0]], 8, (i) => i % 2 ? a : b), ...spun([[r, 0.72], [r, 0.79]], 8, (i) => i % 2 ? a : b), ...[0.6, 2.7, 4.6].flatMap((t) => { const [x, y] = polar(r - 0.13, t); return [cyl("wine", 0.08, 0.025, x, y, 0.18, 9), rod([x, y, 0], [x, y, 0.18], 0.02, 0.02, "iron", 5)]; })];
 
 /** The stair turret at a corner: round, its windows climb, a slate cone. */
 function turret4(rng: Rng): Primitive[] {
@@ -147,7 +147,19 @@ function garden(rng: Rng): Primitive[] {
 }
 
 const lamp = (): Primitive[] => [cyl("creamB", 0.13, 0.1, 0, 0, 0, 8), rod([0, 0, 0], [0, 0, 1.3], 0.035, 0.026, "iron", 7), cyl("iron", 0.06, 0.05, 0, 0, 0.45, 7), cyl("lit", 0.07, 0.2, 0, 0, 1.3, 6, 0.1), cyl("iron", 0.13, 0.09, 0, 0, 1.5, 6, 0.02)];
-const pump = (rng: Rng): Primitive[] => [box("creamB", 0.5, 0.42, 0.22, 0, 0.05, 0), box("water", 0.38, 0.28, 0.01, 0, 0.0, 0.215), box("cream", 0.2, 0.18, 0.75, 0, 0.28, 0), box("cream", 0.27, 0.24, 0.06, 0, 0.28, 0.75), rod([0, 0.2, 0.52], [0, 0.02, 0.47], 0.03, 0.025, "iron", 6), rod([0.1, 0.28, 0.6], [0.26, 0.24, 0.42], 0.018, 0.018, "iron", 5), ...bush(-0.32, 0.3, 0, 0.12, rng)];
+/** A wall fountain: a carved post under a slate cap, a gilded lion mouth, a round stone basin. */
+const pump = (rng: Rng): Primitive[] => [
+  box("creamB", 0.46, 0.2, 0.09, 0, 0.22, 0), box("honey", 0.36, 0.14, 0.66, 0, 0.23, 0.09), ...[-0.18, 0.18].map((x) => box("cream", 0.07, 0.18, 0.54, x, 0.23, 0.09)),
+  box("cream", 0.48, 0.23, 0.06, 0, 0.23, 0.63), box("creamB", 0.52, 0.26, 0.04, 0, 0.23, 0.69), ...spun([[0.33, 0.73], [0.06, 0.93]], 4, (i) => i % 2 ? "slate" : "slateC", 0, 0.23, Q / 2), rock("gold", 0, 0.23, 0.96, 0.04, 0.04, 0.05, () => 0.5, 0, 1),
+  // the lion mask and its water
+  box("cream", 0.24, 0.03, 0.24, 0, 0.15, 0.36), rock("mustard", 0, 0.14, 0.49, 0.1, 0.05, 0.1, () => 0.5, 0.15, 1), rock("gold", 0, 0.105, 0.48, 0.062, 0.04, 0.062, () => 0.5, 0, 1), ...[-0.028, 0.028].map((x) => box("iron", 0.018, 0.015, 0.018, x, 0.062, 0.495)),
+  rod([0, 0.09, 0.45], [0, 0.0, 0.42], 0.022, 0.018, "gold", 6), rod([0, 0.0, 0.42], [0, -0.07, 0.34], 0.018, 0.02, "waterB", 6), rod([0, -0.07, 0.34], [0, -0.1, 0.19], 0.02, 0.028, "waterB", 6),
+  // the back of the post
+  box("cream", 0.22, 0.025, 0.3, 0, 0.307, 0.24), rock("wine", 0, 0.32, 0.4, 0.07, 0.025, 0.09, () => 0.5, 0, 1), box("gold", 0.03, 0.02, 0.08, 0, 0.345, 0.36),
+  // the round basin
+  ...spun([[0.22, 0], [0.25, 0.04], [0.23, 0.07], [0.29, 0.19]], 12, (i) => i % 2 ? "cream" : "creamB", 0, -0.09), ...spun([[0.29, 0.19], [0.31, 0.21], [0.29, 0.245], [0.23, 0.245], [0.23, 0.17]], 12, () => "cream", 0, -0.09),
+  flat("water", 0.232, 0.18, 0.02, 12, 0, -0.09), flat("waterB", 0.07, 0.2, 0.006, 9, 0, -0.1),
+  ...jarPlant(-0.31, 0.19), rock("rose", -0.33, 0.14, 0.47, 0.06, 0.06, 0.05, rng, 0, 0), rock("yellow", -0.27, 0.23, 0.5, 0.05, 0.05, 0.05, rng, 0, 0), ...bush(0.27, 0.2, 0, 0.11, rng)];
 const bench4 = (rng: Rng): Primitive[] => [box("wood", 0.7, 0.2, 0.05, 0, 0.12, 0.21), box("wood", 0.7, 0.04, 0.16, 0, 0.23, 0.32), ...[-0.26, 0.26].map((x) => box("iron", 0.05, 0.2, 0.3, x, 0.15, 0)), ...jarPlant(-0.34, -0.22), rock("rose", -0.3, -0.25, 0.42, 0.06, 0.06, 0.05, rng, 0, 0)];
 const sign = (): Primitive[] => [box("creamB", 0.5, 0.4, 0.12, 0, 0, 0), box("honey", 0.36, 0.26, 0.86, 0, 0, 0.12), box("cream", 0.46, 0.36, 0.07, 0, 0, 0.98), ...spun([[0.26, 1.05], [0.03, 1.28]], 4, () => "slate", 0, 0, Q / 2), box("wine", 0.24, 0.03, 0.36, 0, -0.14, 0.46), gableWall("cream", 0.08, 0.66, 0.08, -0.17, 0.02), box("cream", 0.12, 0.03, 0.12, 0, -0.155, 0.55)];
 const plants: Model = { w: 1, d: 1, parts: {

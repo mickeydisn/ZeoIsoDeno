@@ -107,29 +107,51 @@ function tower(rng: Rng): Primitive[] {
   return out;
 }
 
-/** The shed of tablets: walls of clay, shelves full of tablets and vials of sap, open to the front. */
+/** A clay tablet on its edge, its lines of writing looking to -y. */
+const tablet = (x: number, y: number, z: number, i: number, h = 0.23): Primitive[] => [box(["clayL", "ivory", "clay"][i % 3], 0.15, 0.06, h, x, y, z), ...[0.28, 0.5, 0.72].map((k, j) => box("wood2D", 0.1 - ((i + j) % 3) * 0.02, 0.012, 0.018, x - ((i + j) % 3) * 0.01, y - 0.034, z + h * k))];
+
+/** The shed of tablets: a timber and clay house of the hall's family on stone feet, its front open on shelves full of tablets. */
 function tablets(): Primitive[] {
-  const out: Primitive[] = [box("flag2C", 1.86, 1.8, 0.05, 0, 0.02, 0), box("clayB", 1.6, 0.14, 0.98, 0, 0.72, 0.05), ...[-1, 1].map((s) => box("clay", 0.14, 1.2, 1.0, s * 0.76, 0.18, 0.05)), box("dark", 1.42, 1.0, 0.04, 0, 0.2, 0.05)];
-  for (const s of [-1, 1]) out.push(...[0.2, 0.62].map((z) => box("clayL", 0.16, 0.9, 0.05, s * 0.76, 0.2, z)), box("wood2C", 0.11, 0.11, 1.26, s * 0.78, -0.52, 0), rod([s * 0.845, 0.2, 0.42], [s * 0.85, 0.2, 0.42], 0.13, 0.13, "indigo", 12));
-  // two shelves, one before the other lower
-  for (const [y, z, n] of [[0.5, 0.22, 7], [0.5, 0.56, 7], [-0.02, 0.1, 6]] as [number, number, number][]) {
-    out.push(box("plank2", 1.36, 0.3, 0.045, 0, y, z));
-    for (let i = 0; i < n; i++) {
-      const x = -0.58 + (i * 1.16) / (n - 1);
-      if ((i + Math.round(z * 10)) % 3 === 2) out.push(...vial(i % 2 ? "sap" : "soot", x, y - 0.05, z + 0.045, 1.35));
-      else out.push(box(["clayL", "clay", "ivory"][i % 3], 0.05, 0.2, 0.2 + (i % 2) * 0.03, x - 0.03, y, z + 0.045, 0, 0, 0.08), box(["clay", "clayL", "clayB"][i % 3], 0.05, 0.2, 0.19, x + 0.05, y, z + 0.045, 0, 0, 0.08));
+  const X = 0.68, F = -0.46, B = 0.72, Z = 1.08, RISE = 0.64, mid = (F + B) / 2;
+  const roof = { half: X, z: Z, rise: RISE, eave: 0.16, tiles: HALL.roof.tiles, line: "shakeD", ridge: "indigoD", board: "indigo", courses: 5 };
+  const out: Primitive[] = [box("flag2C", 1.86, 1.8, 0.03, 0, 0.02, 0), box("plank2", 1.52, 1.34, 0.07, 0, mid - 0.04, 0.12)];
+  for (const x of [-X, 0, X]) for (const y of [F, mid, B]) out.push(rock("stone1B", x, y, 0.08, 0.13, 0.12, 0.1, () => 0.4, 0.15, 0));
+  out.push(box("dark", 2 * X - 0.1, B - F - 0.1, 0.12, 0, mid, 0.03));
+  // walls of clay: the back, the two sides, the dark of the shed behind the shelves
+  out.push(box("clay", 2 * X - 0.06, 0.1, Z - 0.21, 0, B - 0.05, 0.19), ...[-1, 1].map((s) => box("clayB", 0.1, B - F - 0.08, Z - 0.21, s * (X - 0.05), mid, 0.19)), box("dark", 2 * X - 0.18, 0.06, Z - 0.17, 0, -0.14, 0.19));
+  // the frame of dark timber
+  for (const x of [-X, X]) for (const y of [F, B]) out.push(box(DARK, 0.13, 0.13, Z - 0.23, x, y, 0.14));
+  for (const y of [F, B]) out.push(box(DARK, 1.22, 0.1, 0.11, 0, y, Z - 0.08), ...(y > 0 ? [box(DARK, 2 * X + 0.12, 0.12, 0.11, 0, y, Z - 0.21)] : []));
+  for (const s of [-1, 1]) {
+    const x = s * (X + 0.005);
+    out.push(box(DARK, 0.1, B - F, 0.11, x - s * 0.004, mid, Z - 0.21), box(DARK, 0.05, B - F, 0.07, x, mid, 0.19), ...[F + 0.36, B - 0.36].map((y) => box(DARK, 0.05, 0.08, Z - 0.23, x, y, 0.2)));
+    out.push(beam(DARK, [x, F, 0.24], [x, F + 0.36, 0.9], 0.055), beam(DARK, [x, B, 0.24], [x, B - 0.36, 0.9], 0.055));
+    // a side window on a shelf of tablets
+    out.push(box("plank2", 0.05, 0.44, 0.46, s * (X + 0.006), mid, 0.45), box("dark", 0.05, 0.36, 0.38, s * (X + 0.014), mid, 0.49), box("plank2", 0.14, 0.5, 0.05, s * (X + 0.04), mid, 0.44));
+    out.push(...moved(turned([-0.11, 0, 0.11].flatMap((u, i) => tablet(u * 0.95, 0, 0, i + (s > 0 ? 1 : 0), 0.24).slice(0, 1)), s * Q), s * (X + 0.05), mid, 0.49));
+  }
+  // the back: a shuttered window, a shelf of tablets under it
+  out.push(box(DARK, 0.09, 0.06, Z - 0.2, 0, B + 0.005, 0.2), ...[-1, 1].flatMap((s) => [box("plank2", 0.4, 0.05, 0.36, s * 0.36, B + 0.004, 0.58), box("lit", 0.28, 0.05, 0.25, s * 0.36, B + 0.014, 0.635), box(DARK, 0.03, 0.05, 0.25, s * 0.36, B + 0.022, 0.635)]));
+  out.push(box("plank2", 1.2, 0.16, 0.045, 0, B + 0.07, 0.25), ...[-0.46, -0.28, -0.1, 0.1, 0.28, 0.46].flatMap((x, i) => turned(tablet(-x, -(B + 0.08), 0.295, i + 1, 0.19), Math.PI)));
+  // the shelves of the open front, tablets and vials of sap
+  for (const [z, k] of [[0.21, 0], [0.56, 1]]) {
+    out.push(box("plank2", 2 * X - 0.1, 0.28, 0.045, 0, -0.3, z));
+    for (let i = 0; i < 5; i++) {
+      const x = -0.46 + i * 0.23;
+      if (i === (k ? 1 : 3)) out.push(...vial(k ? "soot" : "sap", x, -0.36, z + 0.045, 1.8));
+      else out.push(...tablet(x, -0.35, z + 0.045, i + k, 0.25 + ((i + k) % 2) * 0.035));
     }
   }
-  // the roof: one slope of shakes, low at the back
-  const y0 = -0.86, y1 = 0.92, z0 = 1.42, z1 = 1.12, n = 5;
-  for (let i = 0; i < n; i++) {
-    const a = y0 + ((y1 - y0) * i) / n, b = y0 + ((y1 - y0) * (i + 1)) / n, za = z0 + ((z1 - z0) * i) / n, zb = z0 + ((z1 - z0) * (i + 1)) / n;
-    const s = sheet(["shake", "shakeC", "shakeB"][i % 3], [[-0.98, a, za], [0.98, a, za], [0.98, b, zb + 0.02], [-0.98, b, zb + 0.02]], 0.06);
-    if (s) out.push(s);
+  // the gables, timbered, the board of the sky, the roof of grey planks and the crossed boards
+  for (const [y, d] of [[F - 0.03, -1], [B - 0.03, 1]]) {
+    const face = y + (d < 0 ? -0.012 : 0.072);
+    out.push(gableWall("wood2B", X, Z, RISE, y, 0.06), box(DARK, 0.09, 0.04, RISE - 0.06, 0, face, Z), ...[-1, 1].map((s) => beam(DARK, [s * 0.46, face, Z + 0.02], [s * 0.1, face, Z + 0.45], 0.06)));
+    out.push(rod([0, face, Z + 0.27], [0, face + d * 0.06, Z + 0.27], 0.19, 0.19, "indigo", 14), ...turned(starN(0, -(d * face + 0.07), Z + 0.27, 0.14), d < 0 ? 0 : Math.PI));
   }
-  out.push(box("indigo", 2.0, 0.06, 0.13, 0, y0, z0 - 0.08), ...[-0.6, -0.2, 0.2, 0.6].map((x) => box("gold", 0.07, 0.07, 0.07, x, y0 - 0.005, z0 - 0.05, 0, 0, Q / 2)), beam("wood2C", [-0.98, y0, z0 - 0.05], [-0.98, y1, z1 - 0.05], 0.07), beam("wood2C", [0.98, y0, z0 - 0.05], [0.98, y1, z1 - 0.05], 0.07));
-  // tablets that dry before the door
-  return [...out, ...[0, 1, 2, 3].map((i) => box(i % 2 ? "clayL" : "clay", 0.24, 0.18, 0.045, -0.42 + i * 0.3, -0.72, 0.03, 0.1 * (i - 1)))];
+  out.push(...roofY(roof, F - 0.13, B + 0.14, true, true), ...horns(Z + RISE + 0.02, F - 0.15, 0.85), ...horns(Z + RISE + 0.02, B + 0.17, 0.85));
+  // tablets that dry on a rack before the shelves
+  out.push(...[-0.58, 0.58].map((x) => box("wood2C", 0.07, 0.2, 0.14, x, -0.76, 0.02)), box("plank2", 1.3, 0.24, 0.04, 0, -0.76, 0.14));
+  return [...out, ...[0, 1, 2, 3, 4].flatMap((i) => [box(i % 2 ? "clayL" : "clay", 0.2, 0.18, 0.045, -0.48 + i * 0.24, -0.76, 0.18, 0.06 * (i - 2)), box("wood2D", 0.13, 0.016, 0.008, -0.48 + i * 0.24, -0.78, 0.222, 0.06 * (i - 2)), box("wood2D", 0.1, 0.016, 0.008, -0.49 + i * 0.24, -0.73, 0.222, 0.06 * (i - 2))])];
 }
 
 /** Hives of straw on a bench, among flowers. */
@@ -149,18 +171,47 @@ function hives(rng: Rng): Primitive[] {
   return out;
 }
 
-/** The ink maker: a small kiln for soot, a tripod with a pot of sap, a table of bowls under a canopy. */
+/** The ink maker: the great copper still piped into a plank roof on posts, the vials behind the table of colours, the cauldron, dyed cloths on a line. */
 function inks(rng: Rng): Primitive[] {
-  const out: Primitive[] = [box("flag2", 1.8, 1.8, 0.025, 0, 0, 0), ...Array.from({ length: 9 }, (_, i) => box(["flag2B", "flag2C"][i % 2], 0.5, 0.5, 0.01, -0.6 + (i % 3) * 0.6, -0.6 + Math.floor(i / 3) * 0.6, 0.025, (rng() - 0.5) * 0.15))];
-  out.push(...spun([[0.44, 0.03], [0.46, 0.3], [0.36, 0.62], [0.17, 0.84], [0.15, 1.3], [0.19, 1.36]], 12, (i, k) => k > 3 ? "soot" : ["clay", "clayB", "clayL"][(i + k) % 3], -0.42, 0.42), slabOf("dark", [[-0.56, -0.05], [-0.28, -0.05], [-0.28, 0.2], [-0.56, 0.2]], 0.05, 0.32), box("ember", 0.2, 0.03, 0.1, -0.42, -0.055, 0.06), cyl("soot", 0.13, 0.02, -0.42, 0.42, 1.36, 10));
-  for (let i = 0; i < 3; i++) out.push(rod([0.52 + Math.cos(i * 2.1) * 0.28, 0.5 + Math.sin(i * 2.1) * 0.28, 0], [0.52, 0.5, 0.92], 0.026, 0.02, "wood2C", 5));
-  out.push(cyl("soot", 0.14, 0.18, 0.52, 0.5, 0.3, 10, 0.19), cyl("sap", 0.17, 0.015, 0.52, 0.5, 0.47, 10), cyl("ember", 0.14, 0.08, 0.52, 0.5, 0.03, 7, 0.04), cyl("flame", 0.08, 0.22, 0.52, 0.5, 0.06, 6, 0));
-  // the table
-  out.push(box("plank2", 1.4, 0.46, 0.06, 0, -0.42, 0.36), ...[-0.6, 0.6].flatMap((x) => [-0.58, -0.26].map((y) => box("wood2C", 0.07, 0.07, 0.36, x, y, 0))));
-  for (const [x, y, c] of [[-0.52, -0.48, "sap"], [-0.3, -0.34, "soot"], [0.44, -0.46, "indigoB"]] as [number, number, string][]) out.push(cyl("clayL", 0.07, 0.08, x, y, 0.42, 9, 0.11), cyl(c, 0.092, 0.012, x, y, 0.495, 9));
-  out.push(box("ivory", 0.3, 0.22, 0.014, 0.05, -0.42, 0.42, 0.15), box("soot", 0.2, 0.02, 0.004, 0.05, -0.4, 0.434, 0.15), box("soot", 0.16, 0.02, 0.004, 0.05, -0.46, 0.434, 0.15));
-  for (let i = 0; i < 4; i++) out.push(...vial(i % 2 ? "sap" : "soot", -0.1 + i * 0.2, -0.27, 0.42, 1.2));
-  return out;
+  const out: Primitive[] = [box("flag2", 1.84, 1.84, 0.025, 0, 0, 0), ...Array.from({ length: 9 }, (_, i) => box(["flag2B", "flag2C"][i % 2], 0.5, 0.5, 0.01, -0.6 + (i % 3) * 0.6, -0.6 + Math.floor(i / 3) * 0.6, 0.025, (rng() - 0.5) * 0.15))];
+  const sx = -0.48, sy = 0.42;
+  // the still on its stones, its fire door, its bands, the pipe to the workshop
+  out.push(cyl("stone1B", 0.45, 0.14, sx, sy, 0.02, 12, 0.44), ...spun([[0.42, 0.16], [0.45, 0.45], [0.37, 0.82], [0.17, 1.12], [0.14, 1.86], [0.2, 1.93]], 12, (i, k) => k > 3 ? "soot" : ["metal", "copper", "copperB"][(i + k) % 3], sx, sy));
+  out.push(cyl("copperB", 0.462, 0.06, sx, sy, 0.43, 12, 0.45), cyl("indigo", 0.165, 0.09, sx, sy, 1.36, 12, 0.162), cyl("gold", 0.16, 0.035, sx, sy, 1.75, 12), cyl("soot", 0.14, 0.02, sx, sy, 1.93, 10));
+  out.push(box("soot", 0.3, 0.06, 0.28, sx, sy - 0.43, 0.14), box("ember", 0.2, 0.03, 0.13, sx, sy - 0.46, 0.18), box("flame", 0.09, 0.03, 0.08, sx, sy - 0.468, 0.18));
+  out.push(rod([sx + 0.1, sy - 0.04, 1.45], [-0.14, 0.32, 1.16], 0.045, 0.045, "copper", 8), rod([-0.14, 0.32, 1.17], [0.1, 0.32, 0.5], 0.035, 0.03, "copper", 8));
+  // the roof of the hall on four posts
+  const cx = 0.35, X = 0.38, F = -0.08, B = 0.72, Z = 1.02, RISE = 0.46, roof = { half: X, z: Z, rise: RISE, eave: 0.13, tiles: HALL.roof.tiles, line: "shakeD", ridge: "indigoD", board: "indigo", courses: 4, thick: 0.065 };
+  for (const x of [-X, X]) for (const y of [F, B]) out.push(rock("stone1B", cx + x, y, 0.07, 0.09, 0.09, 0.08, rng, 0.15, 0), box(DARK, 0.09, 0.09, Z - 0.1, cx + x, y, 0.03));
+  for (const x of [-X, X]) out.push(box(DARK, 0.08, B - F, 0.08, cx + x, (F + B) / 2, Z - 0.17));
+  for (const [y, d] of [[F - 0.02, -1], [B - 0.03, 1]]) {
+    const face = y + (d < 0 ? -0.012 : 0.062);
+    out.push(box(DARK, 2 * X, 0.08, 0.08, cx, y + 0.025, Z - 0.08));
+    out.push(...moved([gableWall("wood2B", X, Z, RISE, y, 0.05), rod([0, face, Z + 0.19], [0, face + d * 0.05, Z + 0.19], 0.13, 0.13, "indigo", 14), ...turned(starN(0, -(d * face + 0.06), Z + 0.19, 0.095), d < 0 ? 0 : Math.PI)], cx, 0));
+  }
+  out.push(...moved([...roofY(roof, F - 0.1, B + 0.12, true, true), ...horns(Z + RISE + 0.02, F - 0.12, 0.7), ...horns(Z + RISE + 0.02, B + 0.15, 0.7)], cx, 0));
+  // the back wall: shelves of vials within, jars of colour without
+  out.push(box("wood2", 2 * X - 0.06, 0.06, 0.92, cx, B - 0.02, 0.03));
+  for (const [z, k] of [[0.34, 0], [0.64, 1]]) {
+    out.push(box("plank2", 2 * X - 0.08, 0.16, 0.04, cx, B - 0.11, z), box("plank2", 2 * X - 0.08, 0.14, 0.04, cx, B + 0.07, z - 0.08));
+    for (let i = 0; i < 5; i++) out.push(...vial(["indigoB", "sap", "soot", "indigo"][(i + k) % 4], cx - 0.26 + i * 0.13, B - 0.12, z + 0.04, 1.6));
+    for (let i = 0; i < 4; i++) out.push(cyl("clayL", 0.06, 0.13, cx - 0.23 + i * 0.155, B + 0.08, z - 0.04, 9, 0.05), cyl(["indigo", "sap", "soot"][(i + k) % 3], 0.056, 0.035, cx - 0.23 + i * 0.155, B + 0.08, z + 0.09, 9));
+  }
+  // the right side: a low wall of planks, great pots against it
+  out.push(box("wood2B", 0.05, B - F - 0.08, 0.42, cx + X, (F + B) / 2, 0.03), box("indigo", 0.08, B - F - 0.08, 0.06, cx + X, (F + B) / 2, 0.45));
+  // the table of colours
+  const ty = -0.26;
+  out.push(box("plank2", 0.76, 0.4, 0.06, cx + 0.03, ty, 0.36), ...[-0.3, 0.36].flatMap((x) => [ty - 0.15, ty + 0.15].map((y) => box("wood2C", 0.07, 0.07, 0.34, cx + x, y, 0.02))));
+  for (const [x, c] of [[-0.22, "indigoB"], [0.03, "sap"], [0.28, "soot"]] as [number, string][]) out.push(cyl("clayL", 0.08, 0.1, cx + x, ty - 0.04, 0.42, 10, 0.125), cyl(c, 0.108, 0.014, cx + x, ty - 0.04, 0.518, 10));
+  out.push(...[0, 1, 2].flatMap((i) => vial(i % 2 ? "indigo" : "sap", cx - 0.18 + i * 0.22, ty + 0.12, 0.42, 1.3)), ...vial("soot", 0.1, 0.3, 0.3, 1.8), cyl("wood2C", 0.11, 0.3, 0.1, 0.32, 0.02, 9));
+  // the cauldron on its fire
+  const px = -0.26, py = -0.58;
+  for (let i = 0; i < 3; i++) out.push(rod([px + Math.cos(i * 2.1) * 0.25, py + Math.sin(i * 2.1) * 0.25, 0], [px, py, 0.82], 0.03, 0.022, "wood2C", 5));
+  out.push(cyl("soot", 0.15, 0.2, px, py, 0.24, 10, 0.21), cyl("sap", 0.185, 0.018, px, py, 0.44, 10), cyl("ember", 0.14, 0.07, px, py, 0.02, 7, 0.05), cyl("flame", 0.09, 0.22, px, py, 0.03, 6, 0));
+  // the cloths that dry
+  const lx = -0.8;
+  out.push(...[-0.84, -0.06].map((y) => box(DARK, 0.07, 0.07, 0.68, lx, y, 0.02)), rod([lx, -0.86, 0.66], [lx, -0.04, 0.66], 0.018, 0.018, "rope", 5));
+  return [...out, ...["indigo", "sap", "indigoB"].flatMap((c, i) => [box(c, 0.035, 0.2, 0.34 - (i % 2) * 0.07, lx, -0.68 + i * 0.23, 0.32 + (i % 2) * 0.07), box(c, 0.075, 0.2, 0.035, lx, -0.68 + i * 0.23, 0.65)])];
 }
 
 const lantern = (): Primitive[] => [cyl("stone1", 0.16, 0.08, 0, 0, 0, 8), box("wood2C", 0.09, 0.09, 1.2, 0, 0, 0), beam("wood2C", [0, 0, 1.14], [0, -0.3, 1.14], 0.06), box("indigo", 0.12, 0.12, 0.1, 0, 0, 0.7), box("gold", 0.13, 0.13, 0.03, 0, 0, 0.67), box("dark", 0.15, 0.15, 0.03, 0, -0.27, 1.02), box("glow", 0.12, 0.12, 0.15, 0, -0.27, 0.87), box("dark", 0.15, 0.15, 0.03, 0, -0.27, 0.84), box("shake", 0.24, 0.24, 0.04, 0, 0, 1.2)];

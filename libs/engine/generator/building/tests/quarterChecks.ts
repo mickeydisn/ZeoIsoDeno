@@ -32,7 +32,20 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
   for (const [x, y, n, turn] of a.grown) {
     const m = a.names[n].match(/^([A-Z][a-z]+\d?)(Lone|[ABC])(\d*)$/), kind = m && kinds.get(m[1]);
     if (kind && family.kinds[kind].how !== "side") solid.add(key(x, y));
-    if (kind && !+(m[3] || 0) && !["side", "thing"].includes(family.kinds[kind].how ?? "")) stamps.push({ kind, x, y, turn });
+    if (kind && !+(m[3] || 0) && !["hall", "side", "thing"].includes(family.kinds[kind].how ?? "")) stamps.push({ kind, x, y, turn });
+  }
+  // the houses laid tile by tile: the tiles of their halls that hang together, open where a way goes through
+  const hall = (k: string) => {
+    const m = top.get(k)?.name.match(/^([A-Z][a-z]+\d)(End|Line|Turn|Fork)(\d)$/), kind = m && kinds.get(m[1]);
+    return kind && family.kinds[kind].how === "hall" ? { part: m[2], i: +m[3], turn: top.get(k)!.turn, through: !!family.kinds[kind].between && m[2] === "Line" && +m[3] > 2 && +m[3] < 6 } : null;
+  };
+  const houses: Set<string>[] = [], done = new Set<string>();
+  for (const start of top.keys()) {
+    if (done.has(start) || !hall(start)) continue;
+    const house = new Set([start]);
+    for (const k of house) for (const n of around(k)) if (hall(n)) house.add(n);
+    for (const k of house) if (done.add(k), !hall(k)!.through) solid.add(k);
+    houses.push(house);
   }
   // who comes in by the gate walks over all that is not built
   const from = new Set(["0,0"]), xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]);
@@ -42,22 +55,28 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
     if (!from.has(n) && !solid.has(n) && x >= x0 && x <= x1 && y >= y0 && y <= y1 && (at.has(n) || free(x, y))) from.add(n);
   }
   for (const s of stamps) {
-    const { w, d, how, between } = family.kinds[s.kind], cell = (i: number, j: number) => {
+    const { w, d } = family.kinds[s.kind], cell = (i: number, j: number) => {
       const [a, b] = turned(i, j, s.turn);
       return key(s.x + a, s.y + b);
     };
     const own = Array.from({ length: w * d }, (_, i) => cell(i % w, Math.floor(i / w))), up = at.get(own[0]);
     if (own.some((k) => at.get(k) !== up)) out.split.push(`${s.kind} ${s.x},${s.y}`);
-    let doors: string[];
-    if (how === "hall") {
-      const mid = cell(1, 1), [x, y] = mid.split(",").map(Number), t = top.get(mid)!, part = t.name.match(/(Lone|End|Line|Turn|Fork)\d+$/)?.[1] ?? "Lone";
-      const side = (q: number) => key(x + 2 * SIDES[(HALL_DOORS[part] + t.turn + q) % 4][0], y + 2 * SIDES[(HALL_DOORS[part] + t.turn + q) % 4][1]);
-      doors = [side(0)];
-      if (between && part === "Line" && family.manners.everyDoor && from.has(side(2)) && at.has(side(2)) && at.get(side(2)) !== up) out.doors.push(`${s.kind} ${s.x},${s.y} behind`);
-    } else doors = Array.from({ length: w }, (_, i) => i).sort((a, b) => Math.abs(a - (w - 1) / 2) - Math.abs(b - (w - 1) / 2)).slice(0, 2).map((i) => cell(i, -1)).filter((k) => from.has(k)).slice(0, 1);
+    const doors = Array.from({ length: w }, (_, i) => i).sort((a, b) => Math.abs(a - (w - 1) / 2) - Math.abs(b - (w - 1) / 2)).slice(0, 2).map((i) => cell(i, -1)).filter((k) => from.has(k)).slice(0, 1);
     if (!doors.length || doors.some((k) => !from.has(k) || (at.has(k) && at.get(k) !== up))) out.doors.push(`${s.kind} ${s.x},${s.y}: ${doors} ${doors.map((k) => at.get(k))} for ${up}`);
   }
   const ways = new Set([...top].filter(([, t]) => t.name.startsWith("Ground")).map(([k]) => k));
+  // a house is on one level, and so is the way before its doors and at both ends of its ways through; one door at least has one
+  for (const house of houses) {
+    const [first] = house, up = at.get(first), fronts: string[] = [], ends: string[] = [];
+    if ([...house].some((k) => at.get(k) !== up)) out.split.push(`house ${first}`);
+    for (const k of house) {
+      const h = hall(k)!;
+      if (h.through) ends.push(...around(k).filter((n) => !house.has(n)));
+      else if (h.i === [1, 5, 7, 3][HALL_DOORS[h.part]]) fronts.push(around(k)[(HALL_DOORS[h.part] + h.turn) % 4]);
+    }
+    const reached = fronts.filter((k) => ways.has(k) && from.has(k) && at.get(k) === up);
+    if (!reached.length || ends.some((k) => !ways.has(k) || !from.has(k) || Math.abs(at.get(k)! - up!) > 1)) out.doors.push(`house ${first}: ${fronts} ${ends} for ${up}`);
+  }
   for (const [p, q] of halves(ways)) if (at.get(p) !== at.get(q)) out.halves.push(`${p}|${q}`);
   return out;
 }

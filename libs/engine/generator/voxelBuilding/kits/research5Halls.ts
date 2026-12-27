@@ -159,7 +159,9 @@ const lattice = (x: number, y: number, z: number, h: number, f0: number, f1: num
   }
   return out;
 };
-/** The tower of the age 6 laboratory, standing on its podium at z0, by part of the module. Tops: Lone 4.2, End 5, Line 5.9, Turn 7, Fork 4.8. */
+/** A low lit skylight in a shell frame, inside one row. */
+const skylight = (x: number, y: number, z: number): Primitive[] => [box("shell6C", 0.8, 0.46, 0.08, x, y, z), box("glass6B", 0.7, 0.36, 0.05, x, y, z + 0.08), ...[-0.17, 0.17].map((dx) => box("chr6", 0.03, 0.38, 0.02, x + dx, y, z + 0.13))];
+/** The tower of the age 6 laboratory, standing on its podium at z0, by part of the module. Tops: Lone 4.2, End 6.2, Line 6.4, Turn 7, Fork 4.8. */
 export function labTower(part: string, rng: Rng, z0: number): Primitive[] {
   const out: Primitive[] = [];
   if (part !== "Fork") out.push(...terrace(part, rng, z0));
@@ -174,33 +176,38 @@ export function labTower(part: string, rng: Rng, z0: number): Primitive[] {
       for (const yk of [-0.5, -0.33, -0.16, 0, 0.16, 0.33, 0.5]) out.push(beam("ind6C", [s * 0.12, yk, B + 0.1 + 0.03 + 0.01], [s * 0.9, yk, B + 0.1 + 0.225 + 0.01], 0.012));
     }
   } else if (part === "End") {
-    // the observatory: a drum under a shell dome, a telescope out of a slit, a lattice mast at the back
-    const zd = z0 + 0.7;
-    out.push(...floorRound(0, 0, 0.85, z0, 0.7, "ind6", 1));
-    out.push(...dome(0, 0, zd, 0.85, 0.8, ["shell6C", "shell6B"], "chr6"));
-    out.push(...ringOf([0, 0, zd + 0.01], 0.85, [0, 0, 1], "brass5", 0.03));
-    // a dark slit up the front of the dome, turned a little to -x
-    const a = -Math.PI / 2 - 0.25, T = [0, 0.3, 0.55, 0.78, 0.93, 1];
-    const onDome = (t: number): Vec3 => [Math.cos(a) * 0.85 * Math.cos(t * Q) * 1.03, Math.sin(a) * 0.85 * Math.cos(t * Q) * 1.03, zd + 0.8 * Math.sin(t * Q)];
-    for (let j = 0; j < 5; j++) out.push(beam("nav6", onDome(T[j]), onDome(T[j + 1]), 0.2));
-    // the telescope: brass tube from inside the slit, up at 40 degrees to the front, with its lens
+    // the observatory, whole in the front row: a two-floor drum, dome, slit and brass telescope, a glass cabin with a mast beside it
+    const ox = -0.45, oy = -0.88, R = 0.33, zd = z0 + 1.1;
+    out.push(...floorRound(ox, oy, R, z0, 0.55, "ind6", 1), ...floorRound(ox, oy, R, z0 + 0.55, 0.55, "shell6", 4));
+    out.push(...dome(ox, oy, zd, R, 0.42, ["shell6C", "shell6B"], "chr6"), ...ringOf([ox, oy, zd + 0.01], R, [0, 0, 1], "brass5", 0.03));
+    const a = -Math.PI / 2 - 0.7, T = [0, 0.3, 0.55, 0.78, 0.93, 1];
+    const onDome = (t: number): Vec3 => [ox + Math.cos(a) * R * Math.cos(t * Q) * 1.04, oy + Math.sin(a) * R * Math.cos(t * Q) * 1.04, zd + 0.42 * Math.sin(t * Q)];
+    for (let j = 0; j < 5; j++) out.push(beam("nav6", onDome(T[j]), onDome(T[j + 1]), 0.11));
     const dir: Vec3 = [Math.cos(a) * Math.cos(0.698), Math.sin(a) * Math.cos(0.698), Math.sin(0.698)];
-    const S: Vec3 = [Math.cos(a) * 0.5, Math.sin(a) * 0.5, zd + 0.3], E: Vec3 = S.map((v, i) => v + 0.75 * dir[i]) as Vec3;
-    out.push(rod(S, E, 0.13, 0.13, "brass5", 8), rock("glass6C", E[0], E[1], E[2], 0.12, 0.12, 0.12, () => 0.5, 0, 1));
-    // a slim mast with a light on top, at the back left, clear of the drum and the rim
-    out.push(...lattice(-0.8, 0.65, z0, 1.5, 0.1, 0.03, 2), ball("amb6", -0.8, 0.65, z0 + 1.55, 0.06));
+    const S: Vec3 = [ox + Math.cos(a) * 0.17, oy + Math.sin(a) * 0.17, zd + 0.2], E: Vec3 = S.map((v, i) => v + 0.4 * dir[i]) as Vec3;
+    out.push(rod(S, E, 0.08, 0.08, "brass5", 8), ball("glass6C", E[0], E[1], E[2], 0.075));
+    out.push(...moved(floorRect([-0.37, 0.37, -0.28, 0.28], 0.1, z0, 0.55, "ind6", 2), 0.48, -0.86));
+    out.push(...lattice(0.62, -0.84, z0 + 0.55, 1.2, 0.13, 0.03, 2), ball("amb6", 0.62, -0.84, z0 + 1.8, 0.06), ...ringOf([0.62, -0.84, z0 + 1.65], 0.18, [0, 0, 1], "glow6", 0.02));
+    // the middle row: a low solar cabin; the back row: a dish among bushes
+    out.push(...moved(floorRect([-0.7, 0.7, -0.33, 0.33], 0.12, z0, 0.55, "shell6", 5), 0.15, 0));
+    for (const x of [-0.3, 0.15, 0.6]) out.push(drawn("nav6", [[-0.24, z0 + 0.6], [0.22, z0 + 0.78], [0.22, z0 + 0.74], [-0.24, z0 + 0.56]], "x", x - 0.18, x + 0.18), rod([x, 0.14, z0 + 0.55], [x, 0.14, z0 + 0.73], 0.02, 0.02, "chr6", 5));
+    out.push(...dish([0.2, 1.0, z0 + 0.45], 0.32, [-0.5, -0.5, 0.707], [0.2, 1.0, z0]));
+    for (const x of [-0.65, -0.35, 0.7]) out.push(...bush(x, 0.95, z0, 0.14, rng));
   } else if (part === "Line") {
-    // the radio house: a lattice mast with rings of light, two dishes and one low cabin, all on the roof
-    const zt = z0, mx = 0.35, my = 0.35, top = zt + 1.6, zr = zt + 1.48;
+    // the radio house, whole in the middle row: a glass hall carrying the mast with its rings of light and one dish
+    out.push(...floorRect([-1.02, 1.02, -0.4, 0.4], 0.14, z0, 0.55, "ind6", 3));
+    const zt = z0 + 0.55, mx = 0.45, my = 0, top = zt + 1.6, zr = zt + 1.48;
     out.push(...lattice(mx, my, zt, 1.6, 0.25, 0.06, 3), ball("amb6", mx, my, top + 0.07, 0.07));
     out.push(...ringOf([mx, my, zr], 0.2, [0, 0, 1], "glow6", 0.02), ...ringOf([mx, my, zr], 0.32, [0, 0, 1], "glow6", 0.02));
     for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
       const c = Math.atan2(sy, sx), foot: Vec3 = [mx + sx * 0.075, my + sy * 0.075, zr];
       out.push(beam("glow6", foot, [mx + Math.cos(c) * 0.2, my + Math.sin(c) * 0.2, zr], 0.02), beam("glow6", [mx + Math.cos(c) * 0.2, my + Math.sin(c) * 0.2, zr], [mx + Math.cos(c) * 0.32, my + Math.sin(c) * 0.32, zr], 0.02));
     }
-    const nd: Vec3 = [-0.5, -0.5, 0.707];
-    out.push(...dish([-0.45, -0.5, zt + 0.62], 0.5, nd, [-0.45, -0.5, zt]), ...dish([0.45, -0.55, zt + 0.55], 0.36, nd, [0.45, -0.55, zt]));
-    out.push(box("shell6C", 0.6, 0.5, 0.35, -0.45, 0.45, zt), box("nav6", 0.5, 0.4, 0.03, -0.45, 0.45, zt + 0.35));
+    out.push(...dish([-0.45, 0, zt + 0.56], 0.46, [-0.5, -0.5, 0.707], [-0.45, 0, zt]));
+    // the back row: the small dish and a low cabin; the front row, repeated along a long house, stays calm: a skylight and two bushes
+    out.push(...dish([0.45, 1.0, z0 + 0.45], 0.32, [-0.5, -0.5, 0.707], [0.45, 1.0, z0]));
+    out.push(box("shell6C", 0.6, 0.5, 0.35, -0.45, 0.98, z0), box("nav6", 0.5, 0.4, 0.03, -0.45, 0.98, z0 + 0.35));
+    out.push(...skylight(0, -0.98, z0), ...bush(-0.72, -0.98, z0, 0.13, rng), ...bush(0.72, -0.98, z0, 0.13, rng));
   } else if (part === "Turn") {
     // the institute: one wide round floor on the roof, then an atom twice as strong on top
     out.push(...floorRound(0, 0, 0.9, z0, 0.58, "shell6", 0));

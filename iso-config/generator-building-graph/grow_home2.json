@@ -49,7 +49,15 @@
     "shade_out": 1,
     "thing1_out": 1,
     "cabin2_out": 1,
+    "cabin2_in": 1,
+    "cabin2_r": 1,
+    "cabin2_eq": 1,
+    "cabin2_l": 1,
     "lodge2_out": 1,
+    "lodge2_in": 1,
+    "lodge2_r": 1,
+    "lodge2_eq": 1,
+    "lodge2_l": 1,
     "hall2_out": 1,
     "porch2_out": 1,
     "shed2_out": 1,
@@ -997,7 +1005,7 @@
     {
       "name": "Cabin2Lone0",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1006,7 +1014,7 @@
     {
       "name": "Cabin2Lone1",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1015,7 +1023,7 @@
     {
       "name": "Cabin2Lone2",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_out", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1024,7 +1032,7 @@
     {
       "name": "Cabin2Lone3",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1033,7 +1041,7 @@
     {
       "name": "Cabin2Lone4",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1042,7 +1050,7 @@
     {
       "name": "Cabin2Lone5",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_out", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1051,7 +1059,7 @@
     {
       "name": "Cabin2Lone6",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_out", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1060,7 +1068,7 @@
     {
       "name": "Cabin2Lone7",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_out", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1069,7 +1077,7 @@
     {
       "name": "Cabin2Lone8",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_out", "cabin2_out", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1078,7 +1086,7 @@
     {
       "name": "Cabin2End0",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1087,7 +1095,7 @@
     {
       "name": "Cabin2End1",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1096,7 +1104,7 @@
     {
       "name": "Cabin2End2",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1105,7 +1113,7 @@
     {
       "name": "Cabin2End3",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1114,7 +1122,7 @@
     {
       "name": "Cabin2End4",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1123,7 +1131,7 @@
     {
       "name": "Cabin2End5",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1132,7 +1140,7 @@
     {
       "name": "Cabin2End6",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1141,7 +1149,7 @@
     {
       "name": "Cabin2End7",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1150,7 +1158,7 @@
     {
       "name": "Cabin2End8",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1159,7 +1167,7 @@
     {
       "name": "Cabin2Line0",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1168,7 +1176,7 @@
     {
       "name": "Cabin2Line1",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1177,7 +1185,7 @@
     {
       "name": "Cabin2Line2",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1186,7 +1194,7 @@
     {
       "name": "Cabin2Line3",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1195,7 +1203,7 @@
     {
       "name": "Cabin2Line4",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1204,7 +1212,7 @@
     {
       "name": "Cabin2Line5",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1213,7 +1221,7 @@
     {
       "name": "Cabin2Line6",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1222,7 +1230,7 @@
     {
       "name": "Cabin2Line7",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1231,7 +1239,7 @@
     {
       "name": "Cabin2Line8",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1240,7 +1248,7 @@
     {
       "name": "Cabin2Turn0",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1249,7 +1257,7 @@
     {
       "name": "Cabin2Turn1",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1258,7 +1266,7 @@
     {
       "name": "Cabin2Turn2",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_out", "cabin2_l", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1267,7 +1275,7 @@
     {
       "name": "Cabin2Turn3",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1276,7 +1284,7 @@
     {
       "name": "Cabin2Turn4",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1285,7 +1293,7 @@
     {
       "name": "Cabin2Turn5",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_eq", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1294,7 +1302,7 @@
     {
       "name": "Cabin2Turn6",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1303,7 +1311,7 @@
     {
       "name": "Cabin2Turn7",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1312,7 +1320,7 @@
     {
       "name": "Cabin2Turn8",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_r", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1321,7 +1329,7 @@
     {
       "name": "Cabin2Fork0",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_l", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1330,7 +1338,7 @@
     {
       "name": "Cabin2Fork1",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_eq", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1339,7 +1347,7 @@
     {
       "name": "Cabin2Fork2",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_r", "cabin2_l", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1348,7 +1356,7 @@
     {
       "name": "Cabin2Fork3",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1357,7 +1365,7 @@
     {
       "name": "Cabin2Fork4",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1366,7 +1374,7 @@
     {
       "name": "Cabin2Fork5",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_eq", "cabin2_in", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1375,7 +1383,7 @@
     {
       "name": "Cabin2Fork6",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_r", "cabin2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1384,7 +1392,7 @@
     {
       "name": "Cabin2Fork7",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_in", "cabin2_eq", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1393,7 +1401,7 @@
     {
       "name": "Cabin2Fork8",
       "layer": "cabin2",
-      "face": ["cabin2_out", "cabin2_out", "cabin2_out", "cabin2_out"],
+      "face": ["cabin2_in", "cabin2_r", "cabin2_l", "cabin2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1402,7 +1410,7 @@
     {
       "name": "Lodge2Lone0",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1411,7 +1419,7 @@
     {
       "name": "Lodge2Lone1",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1420,7 +1428,7 @@
     {
       "name": "Lodge2Lone2",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_out", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1429,7 +1437,7 @@
     {
       "name": "Lodge2Lone3",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1438,7 +1446,7 @@
     {
       "name": "Lodge2Lone4",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1447,7 +1455,7 @@
     {
       "name": "Lodge2Lone5",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_out", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1456,7 +1464,7 @@
     {
       "name": "Lodge2Lone6",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_out", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1465,7 +1473,7 @@
     {
       "name": "Lodge2Lone7",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_out", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1474,7 +1482,7 @@
     {
       "name": "Lodge2Lone8",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_out", "lodge2_out", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1483,7 +1491,7 @@
     {
       "name": "Lodge2End0",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1492,7 +1500,7 @@
     {
       "name": "Lodge2End1",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1501,7 +1509,7 @@
     {
       "name": "Lodge2End2",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1510,7 +1518,7 @@
     {
       "name": "Lodge2End3",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1519,7 +1527,7 @@
     {
       "name": "Lodge2End4",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1528,7 +1536,7 @@
     {
       "name": "Lodge2End5",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1537,7 +1545,7 @@
     {
       "name": "Lodge2End6",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1546,7 +1554,7 @@
     {
       "name": "Lodge2End7",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1555,7 +1563,7 @@
     {
       "name": "Lodge2End8",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1564,7 +1572,7 @@
     {
       "name": "Lodge2Line0",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1573,7 +1581,7 @@
     {
       "name": "Lodge2Line1",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1582,7 +1590,7 @@
     {
       "name": "Lodge2Line2",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1591,7 +1599,7 @@
     {
       "name": "Lodge2Line3",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1600,7 +1608,7 @@
     {
       "name": "Lodge2Line4",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1609,7 +1617,7 @@
     {
       "name": "Lodge2Line5",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1618,7 +1626,7 @@
     {
       "name": "Lodge2Line6",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1627,7 +1635,7 @@
     {
       "name": "Lodge2Line7",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1636,7 +1644,7 @@
     {
       "name": "Lodge2Line8",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1645,7 +1653,7 @@
     {
       "name": "Lodge2Turn0",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1654,7 +1662,7 @@
     {
       "name": "Lodge2Turn1",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1663,7 +1671,7 @@
     {
       "name": "Lodge2Turn2",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_out", "lodge2_l", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1672,7 +1680,7 @@
     {
       "name": "Lodge2Turn3",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1681,7 +1689,7 @@
     {
       "name": "Lodge2Turn4",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1690,7 +1698,7 @@
     {
       "name": "Lodge2Turn5",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_eq", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1699,7 +1707,7 @@
     {
       "name": "Lodge2Turn6",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1708,7 +1716,7 @@
     {
       "name": "Lodge2Turn7",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1717,7 +1725,7 @@
     {
       "name": "Lodge2Turn8",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_r", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1726,7 +1734,7 @@
     {
       "name": "Lodge2Fork0",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_l", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1735,7 +1743,7 @@
     {
       "name": "Lodge2Fork1",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_eq", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1744,7 +1752,7 @@
     {
       "name": "Lodge2Fork2",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_r", "lodge2_l", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1753,7 +1761,7 @@
     {
       "name": "Lodge2Fork3",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1762,7 +1770,7 @@
     {
       "name": "Lodge2Fork4",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1771,7 +1779,7 @@
     {
       "name": "Lodge2Fork5",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_eq", "lodge2_in", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1780,7 +1788,7 @@
     {
       "name": "Lodge2Fork6",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_r", "lodge2_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1789,7 +1797,7 @@
     {
       "name": "Lodge2Fork7",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_in", "lodge2_eq", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1798,7 +1806,7 @@
     {
       "name": "Lodge2Fork8",
       "layer": "lodge2",
-      "face": ["lodge2_out", "lodge2_out", "lodge2_out", "lodge2_out"],
+      "face": ["lodge2_in", "lodge2_r", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2515,7 +2523,15 @@
     ["X", "shade_out"],
     ["X", "thing1_out"],
     ["X", "cabin2_out"],
+    ["X", "cabin2_in"],
+    ["X", "cabin2_r"],
+    ["X", "cabin2_eq"],
+    ["X", "cabin2_l"],
     ["X", "lodge2_out"],
+    ["X", "lodge2_in"],
+    ["X", "lodge2_r"],
+    ["X", "lodge2_eq"],
+    ["X", "lodge2_l"],
     ["X", "hall2_out"],
     ["X", "porch2_out"],
     ["X", "shed2_out"],
@@ -2526,7 +2542,13 @@
     ["X", "plants1_out"],
     ["X", "plants2_out"],
     ["path", "path"],
-    ["0_all", "0_all"]
+    ["0_all", "0_all"],
+    ["cabin2_l", "cabin2_r"],
+    ["cabin2_eq", "cabin2_eq"],
+    ["cabin2_in", "cabin2_in"],
+    ["lodge2_l", "lodge2_r"],
+    ["lodge2_eq", "lodge2_eq"],
+    ["lodge2_in", "lodge2_in"]
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,

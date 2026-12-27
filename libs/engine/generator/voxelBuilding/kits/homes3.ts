@@ -3,7 +3,7 @@
  * half-timbered family (age 3, after kits/house3.ts) made larger: long wings, jettied houses, a gate passage, a workshop
  * under a dwelling, a corner turret, a garden court with its well. Pure.
  */
-import { archN, beam, box, bush, chimney, cyl, dormer, flat, gableWall, type HallStyle, joinedHall, type Model, moved, pane, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, spun, stump, TAU, turned } from "./homesTools.ts";
+import { archN, beam, box, bush, chimney, cyl, dormer, flat, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, spun, stump, TAU, turned } from "./homesTools.ts";
 
 // ---------- age 2 ----------
 
@@ -83,7 +83,7 @@ const house: HallStyle = {
   wall: (x0, x1, door, gable) => {
     const a = x0 > -1.3 ? -1.12 : x0, b = x1 < 1.3 ? 1.12 : x1;
     return [...footing(a, b, -1.1, 0.24), ...frame(a, b, -1.1, 0.24, 1.0, "infill", 0), ...jetty(x0, x1, -1.12, 1.0), ...frame(x0, x1, -1.2, 1.07, 1.93, "infill", 2), ...(door ? door3(-1.1) : []),
-      ...(door ? [-0.75, 0.75] : [-0.75, 0, 0.75]).flatMap((x) => pane(x, -1.12, 0.46, { w: 0.24, h: 0.32, frame: "oak", shutter: "green" })), ...[-0.75, 0, 0.75].flatMap((x) => pane(x, -1.22, 1.38, { w: 0.26, h: 0.36, frame: "oak", shutter: x ? "greenB" : undefined, flowers: true, lit: !x })), ...(gable ? gable3({ ...HOUSE3, half: 1.18 }, -1.2) : [-0.6, 0.6].flatMap((x) => dormer(x, { ...HOUSE3, half: 1.18 }, "infill", "oak", 0.4, 0.34, x > 0)))];
+      ...(door ? [-0.75, 0.75] : [-0.75, 0, 0.75]).flatMap((x) => pane(x, -1.12, 0.46, { w: 0.24, h: 0.32, frame: "oak", shutter: "green" })), ...[-0.75, 0, 0.75].flatMap((x) => pane(x, -1.22, 1.38, { w: 0.26, h: 0.36, frame: "oak", shutter: x ? "greenB" : undefined, flowers: true, lit: !x })), ...(gable ? gable3({ ...HOUSE3, half: 1.18 }, -1.2) : [-0.8, 0.8].flatMap((x) => dormer(x, { ...HOUSE3, half: 1.18 }, "infill", "oak", 0.4, 0.34, x > 0)))];
   },
   crown: (part) => part !== "Fork" ? chimney(0.2, 0.8, 2.85, 0.75, "brick", "brickP") : [],
 };
@@ -158,11 +158,55 @@ function turret3(rng: Rng): Primitive[] {
   return [...out, ...archN(0, -r - 0.04, 0.4, 0, 0.8, "footP", "woodD", false, 0.05), box("footP", 0.56, 0.26, 0.07, 0, -r - 0.16, 0)];
 }
 
-/** An apple tree in its grass, beds, a bench: nothing shuts it in. */
-function orchard(rng: Rng): Primitive[] {
+/** An apple tree, beds, a bench: the trees of the garden court. */
+function courtTree(rng: Rng): Primitive[] {
   const out: Primitive[] = [rod([-0.42, 0.42, 0], [-0.38, 0.4, 0.62], 0.07, 0.055, "bark", 7), ...[[0, 0, 0.98, 0.38], [0.24, -0.14, 0.86, 0.26], [-0.22, 0.12, 0.84, 0.26], [0.05, 0.06, 1.24, 0.24]].map(([x, y, z, s], i) => rock(i % 2 ? "leafC" : "leaf", x - 0.38, y + 0.4, z, s, s, s * 0.85, rng, 0.14, 1)), ...Array.from({ length: 7 }, (_, i) => rock("red", -0.4 + Math.cos(i * 1.1) * 0.33, 0.38 + Math.sin(i * 1.1) * 0.33, 0.82 + (i % 3) * 0.12, 0.04, 0.04, 0.04, rng, 0, 0))];
   for (const [x, y, c] of [[0.5, 0.45, "leafC"], [0.5, -0.08, "leaf"], [0.5, -0.6, "leafB"]] as [number, number, string][]) { out.push(box("soil", 0.74, 0.34, 0.06, x, y, 0, 0.04)); for (let i = 0; i < 4; i++) out.push(rock(c, x - 0.26 + i * 0.175, y, 0.11, 0.085, 0.085, 0.08, rng, 0.25, 0), ...(c === "leaf" ? [rock("yellow", x - 0.26 + i * 0.175, y, 0.2, 0.045, 0.045, 0.04, rng, 0.1, 0)] : [])); }
   return [...out, box("cut", 0.62, 0.18, 0.045, -0.42, -0.5, 0.2), ...[-0.65, -0.19].map((x) => box("oakB", 0.06, 0.16, 0.2, x, -0.5, 0)), ...bush(-0.8, -0.1, 0, 0.12, rng)];
+}
+
+/** The small orchard: a low wall of stones with a tiled gate, a red and a yellow apple tree, a path, beds, a bench, a straw hive. */
+function orchard(rng: Rng): Primitive[] {
+  const out: Primitive[] = [], stone = ["foot", "footP", "footD"];
+  // the wall, open for the gate in front
+  for (let s = 0; s < 4; s++) {
+    const spans: [number, number][] = s ? [[-0.93, 0.81]] : [[-0.93, -0.25], [0.25, 0.81]], run: Primitive[] = [];
+    for (const [a, b] of spans) {
+      const n = Math.max(2, Math.round((b - a) / 0.2)), w = (b - a) / n;
+      for (let j = 0; j < 2; j++) for (let i = 0; i < n + j; i++) { const l = Math.max(a, a + (i - j / 2) * w), r = Math.min(b, a + (i + 1 - j / 2) * w); run.push(box(stone[(i * 2 + j + s) % 3], r - l - 0.012, 0.12, 0.1, (l + r) / 2, -0.87, j * 0.1)); }
+      run.push(box("footP", b - a + 0.012, 0.15, 0.04, (a + b) / 2, -0.87, 0.2));
+    }
+    out.push(...turned(run, s * Q));
+  }
+  for (const [x, y] of [[-0.86, -0.86], [0.86, -0.86], [0.86, 0.86], [-0.86, 0.86]]) out.push(box("foot", 0.16, 0.16, 0.3, x, y, 0), box("footP", 0.18, 0.18, 0.05, x, y, 0.3));
+  // the gate under its little roof, the leaf half open
+  for (const s of [-1, 1]) out.push(box("oak", 0.08, 0.08, 0.68, s * 0.27, -0.85, 0), beam("oak", [s * 0.27, -0.85, 0.47], [s * 0.13, -0.85, 0.64], 0.035));
+  out.push(...moved(turned(roofY({ half: 0.09, z: 0.65, rise: 0.15, eave: 0.05, tiles: ["tileM", "tileMB"], line: "tileMD", ridge: "tileMD", board: "oak", courses: 3, thick: 0.045 }, -0.34, 0.34, true, true), Q), 0, -0.81), box("oak", 0.6, 0.06, 0.06, 0, -0.85, 0.62));
+  out.push(...moved(turned([...[-0.1, 0, 0.1].map((x) => box("wood", 0.08, 0.035, 0.34, x + 0.14, 0, 0.04)), box("woodD", 0.3, 0.045, 0.045, 0.14, 0, 0.27)], Q * 0.8), -0.21, -0.82));
+  // the way of stones, to the bench
+  for (const [x, y] of [[0, -0.82], [0.02, -0.62], [-0.02, -0.42], [0.01, -0.22], [-0.04, -0.02], [-0.2, 0.06], [-0.4, 0.04], [0.02, 0.18]]) out.push(flat(stone[Math.floor(rng() * 2) * 1], 0.09 + rng() * 0.02, 0, 0.022, 8, x, y));
+  // the two trees, their apples all round
+  for (const [x, y, k, c] of [[-0.45, 0.43, 1, "red"], [0.47, 0.42, 0.92, "yellow"]] as [number, number, number, string][]) {
+    out.push(rod([x, y, 0], [x + 0.02, y - 0.01, 0.7 * k], 0.085 * k, 0.055 * k, "bark", 7), beam("bark", [x, y, 0.45 * k], [x + 0.17, y, 0.8 * k], 0.04));
+    for (const [i, [u, v, z, r]] of [[0, 0, 1.02, 0.36], [0.2, -0.08, 0.89, 0.24], [-0.19, 0.08, 0.9, 0.25], [0.03, 0.03, 1.29, 0.24]].entries()) out.push(rock(["leaf", "leafC", "leafB", "leafC"][i], x + u * k, y + v * k, z * k, r * k, r * k, r * k * 0.86, rng, 0.14, 1));
+    for (let i = 0; i < 11; i++) { const [u, v] = polar((i % 4 === 3 ? 0.22 : 0.36) * k, i * 2.4); out.push(rock(c, x + u, y + v, (0.86 + (i % 4) * 0.13) * k, 0.052, 0.052, 0.052, rng, 0, 0)); }
+  }
+  // beds edged with boards: cabbages left, flowers right
+  for (const [x, flower] of [[-0.48, false], [0.48, true]] as [number, boolean][]) {
+    for (const y of [-0.6, -0.3]) {
+      out.push(box("woodD", 0.64, 0.27, 0.07, x, y, 0), box("soil", 0.59, 0.22, 0.02, x, y, 0.065));
+      for (let i = 0; i < (flower ? 5 : 3); i++) {
+        const X = x - 0.2 + i * (flower ? 0.1 : 0.2);
+        if (flower) out.push(rock("leaf", X, y, 0.11, 0.07, 0.08, 0.06, rng, 0.2, 0), rock(["rose", "ivory", "yellow", "red", "rose"][(i + (y < -0.5 ? 0 : 2)) % 5], X, y + (i % 2 ? 0.04 : -0.04), 0.18, 0.05, 0.05, 0.045, rng, 0.1, 0));
+        else out.push(rock("leafB", X, y, 0.11, 0.1, 0.1, 0.05, rng, 0.25, 0), rock("leafC", X, y, 0.15, 0.07, 0.07, 0.065, rng, 0.12, 1));
+      }
+    }
+  }
+  // the bench under the red tree, a basket of apples, the hive on its stone
+  out.push(box("cut", 0.54, 0.18, 0.045, -0.5, 0.04, 0.19), box("cut", 0.54, 0.035, 0.11, -0.5, 0.13, 0.29), ...[-0.71, -0.29].map((x) => box("oakB", 0.06, 0.17, 0.34, x, 0.06, 0)));
+  out.push(cyl("reed", 0.09, 0.13, -0.12, 0.34, 0, 9, 0.125), cyl("reedB", 0.13, 0.025, -0.12, 0.34, 0.12, 9), ...[[0, 0], [0.06, 0.02], [-0.06, 0.01], [0.01, -0.06], [0, 0.06]].map(([u, v], i) => rock(i % 2 ? "yellow" : "red", -0.12 + u, 0.34 + v, 0.165 + (i ? 0 : 0.03), 0.045, 0.045, 0.045, rng, 0, 0)));
+  out.push(box("foot", 0.36, 0.36, 0.15, 0.58, 0.0, 0), box("woodD", 0.4, 0.4, 0.035, 0.58, 0.0, 0.15), ...spun([[0.15, 0.185], [0.17, 0.27], [0.155, 0.36], [0.1, 0.45], [0.01, 0.5]], 10, (_, k) => k % 2 ? "strawB" : "straw", 0.58, 0.0), box("dark", 0.07, 0.03, 0.055, 0.58, -0.17, 0.2));
+  return [...out, ...bush(0.14, 0.68, 0, 0.12, rng), ...bush(-0.66, -0.06, 0, 0.09, rng)];
 }
 
 /** The garden court of the longhouse: grass, a crooked way of flags, a well under a small tiled roof, two fruit trees. */
@@ -179,7 +223,7 @@ function plot(rng: Rng): Primitive[] {
     if (p) out.push(p);
   }
   out.push(rod([-0.7, 0, 1.51], [0.7, 0, 1.51], 0.04, 0.04, "tileMD", 6), rod([-0.44, 0, 1.0], [0.44, 0, 1.0], 0.04, 0.04, "oakB", 7), rod([0, 0, 1.0], [0, 0, 0.72], 0.01, 0.01, "rope", 4), cyl("wood", 0.08, 0.15, 0, 0, 0.58, 8, 0.1));
-  for (const [x, y] of [[-1.45, 1.4], [1.5, 1.35]]) out.push(...moved(orchard(rng).slice(0, 12), x + 0.4, y - 0.4));
+  for (const [x, y] of [[-1.45, 1.4], [1.5, 1.35]]) out.push(...moved(courtTree(rng).slice(0, 12), x + 0.4, y - 0.4));
   for (const [x, y] of [[1.4, -1.4], [-1.45, -1.35]]) out.push(...[0, 1].flatMap((j) => [box("soil", 1.1, 0.36, 0.06, x, y + j * 0.52 - 0.2, 0, 0.03), ...Array.from({ length: 6 }, (_, i) => rock(["leaf", "leafC", "leafB"][(i + j) % 3], x - 0.45 + i * 0.18, y + j * 0.52 - 0.2, 0.11, 0.085, 0.085, 0.085, rng, 0.25, 0))]));
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; out.push(rock(i % 3 ? "leaf" : ["rose", "yellow", "ivory"][i % 4 % 3], Math.cos(a) * 2.25 * (0.95 + rng() * 0.08), Math.sin(a) * 2.25, 0.06, 0.08, 0.08, 0.08, rng, 0.25, 0)); }
   return [...out, box("cut", 0.7, 0.2, 0.05, 0.2, 1.7, 0.2), ...[-0.05, 0.45].map((x) => box("oakB", 0.06, 0.18, 0.2, x, 1.7, 0))];
