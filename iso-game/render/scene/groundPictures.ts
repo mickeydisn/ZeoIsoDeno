@@ -64,6 +64,10 @@ export class GroundPictures {
   private held = new Set<number>();
   /** How far the highest tower of these pictures rises over a plant, px at zoom 1. */
   highest = 0;
+  /** The scales of these pictures: pixel art has its own too (see `pixelArt`). */
+  private scales = SCALES;
+  /** Pixel art: everything on whole px. */
+  private art = false;
   private zoom = 0;
   private zoomedAt = 0;
   /** The next frame paints all it lacks, however long it takes. */
@@ -77,6 +81,12 @@ export class GroundPictures {
   onScale?: (q: number) => void;
 
   constructor(private land: SceneLand, private paintLabel: PaintLabel, private cartoon = false) {}
+
+  /** Pixel art, `q` px of the canvas for one at zoom 1: pictures at that size and its halves, on whole px. */
+  pixelArt(q: number): void {
+    this.art = true;
+    this.scales = [...new Set([q / 4, q / 2, q, ...SCALES])].sort((a, b) => a - b);
+  }
 
   /** Another land: every picture goes, what the page laid on the ground stays. */
   reset(): void {
@@ -111,7 +121,7 @@ export class GroundPictures {
     const squares = new Set([`${sq(x)},${sq(y)}`]);
     if (shape) squares.add(`${sq(x + 1)},${sq(y)}`).add(`${sq(x)},${sq(y + 1)}`);
     for (const at of squares) {
-      for (const scale of SCALES) {
+      for (const scale of this.scales) {
         const p = this.pictures.get(`${at},${scale}`);
         if (p?.stale) p.stale = shape || p.stale.size >= MAX_PATCH ? null : p.stale.add(tileKey(x, y));
       }
@@ -128,7 +138,7 @@ export class GroundPictures {
   /** Draws the squares on the screen. True when some pictures are still to be made. */
   draw(ctx: Ctx, screen: SceneScreen): boolean {
     this.frame++;
-    const start = performance.now(), q = screen.zoom, scale = SCALES.find((s) => s >= q * 0.9) ?? SCALES[SCALES.length - 1];
+    const start = performance.now(), q = screen.zoom, scale = this.scales.find((s) => s >= q * 0.9) ?? this.scales[this.scales.length - 1];
     if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
     const zooming = !this.rush && start - this.zoomedAt < SETTLE;
     const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
@@ -160,7 +170,9 @@ export class GroundPictures {
         p.used = this.frame;
         if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy)), this.highest = Math.max(this.highest, p.up - PLANT_UP);
         const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
-        ctx.drawImage(p.canvas, px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale);
+        let dx = px - p.ox * q, dy = py - p.oy * q, dw = p.canvas.width * q / p.scale, dh = p.canvas.height * q / p.scale;
+        if (this.art) dx = Math.round(dx), dy = Math.round(dy), dw = Math.round(dw), dh = Math.round(dh);
+        ctx.drawImage(p.canvas, dx, dy, dw, dh);
       }
     }
     // the land around, asked and painted before it comes on the screen
@@ -223,7 +235,7 @@ export class GroundPictures {
   /** The picture of a square at another scale: the next finer one, else the finest. */
   private other(cx: number, cy: number, scale: number): Picture | undefined {
     let found: Picture | undefined;
-    for (const s of SCALES) {
+    for (const s of this.scales) {
       const p = this.pictures.get(`${cx},${cy},${s}`);
       if (p) found = p;
       if (p && s > scale) break;
@@ -242,7 +254,9 @@ export class GroundPictures {
     }
     let low = square.low;
     for (let i = 0; i < LAND_SIDE; i++) low = Math.min(low, this.land.level(x0 + i, y0 - 1), this.land.level(x0 - 1, y0 + i));
-    const up = scale <= FAR_SCALE ? roomOf(square) : 0, ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (up || 34);
+    const up = scale <= FAR_SCALE ? roomOf(square) : 0;
+    let ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (up || 34);
+    if (this.art) ox = Math.ceil(ox * scale) / scale, oy = Math.ceil(oy * scale) / scale;
     const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
     if (old) this.free(old);
     const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, up, stale: new Set(), incomplete: false, used: this.frame };

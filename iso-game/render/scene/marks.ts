@@ -12,6 +12,8 @@ const signScale = (zoom: number): number => Math.max(0.7, Math.min(1.6, zoom));
 
 export class Marks {
   moving = false;
+  /** Pixel art: signs keep their size on the page, not in px of the small canvas. */
+  art = false;
   constructor(private land: SceneLand, private sheets: SceneSheets) {}
 
   /** Before the sprites. */
@@ -36,7 +38,8 @@ export class Marks {
       // its sheet is asked for by this look, and the scene is drawn again when it is there
       if (m.shape === "sign" && m.with && !this.sheets.cell(m.with, "NE")) continue;
       const z = this.land.level(Math.floor(m.x + m.w / 2), Math.floor(m.y + m.h / 2));
-      const [x, ground] = screen.at(m.x + m.w / 2, m.y + m.h / 2, z), y = ground - m.up * screen.zoom, k = signScale(screen.zoom);
+      const [x, ground] = screen.at(m.x + m.w / 2, m.y + m.h / 2, z), y = ground - m.up * screen.zoom;
+      const k = this.art ? signScale(screen.view.zoom) * screen.zoom / screen.view.zoom : signScale(screen.zoom);
       if (x < -80 || y < -40 || x > screen.w + 80 || y > screen.h + 40) continue;
       ctx.save();
       ctx.translate(Math.round(x), Math.round(y));

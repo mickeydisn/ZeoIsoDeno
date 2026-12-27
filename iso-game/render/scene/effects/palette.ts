@@ -1,24 +1,46 @@
 /**
- * The last pass of a picture: each pixel takes the nearest colour of one pixel-art palette. The nearest colour of each of
- * 32 x 32 x 32 colours is found once, then read: by the graphics card, else by the processor. No dither: it would
- * flicker when the map moves.
+ * The last pass of a picture: each pixel takes the nearest colour (in OKLab) of one pixel-art palette, computed from the
+ * sheets and the ground of the game by apps/quarter-demo/palette.ts. The nearest colour of each of 64 x 64 x 64 colours is
+ * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
  */
 import { Program, texture } from "./glKit.ts";
 import { isSoftware } from "./pass.ts";
 
-/** Greens, earths, stones, roofs, water, night blues, skin, warm lights (after "Resurrect 64", Kerrie Lake). */
+// palette: written by apps/quarter-demo/palette.ts
 export const PALETTE: readonly number[] = [
-  0x2e222f, 0x3e3546, 0x625565, 0x966c6c, 0xab947a, 0x694f62, 0x7f708a, 0x9babb2, 0xc7dcd0, 0xffffff,
-  0x6e2727, 0xb33831, 0xea4f36, 0xf57d4a, 0xae2334, 0xe83b3b, 0xfb6b1d, 0xf79617, 0xf9c22b, 0x7a3045,
-  0x9e4539, 0xcd683d, 0xe6904e, 0xfbb954, 0x4c3e24, 0x676633, 0xa2a947, 0xd5e04b, 0xfbff86, 0x165a4c,
-  0x239063, 0x1ebc73, 0x91db69, 0xcddf6c, 0x313638, 0x374e4a, 0x547e64, 0x92a984, 0xb2ba90, 0x0b5e65,
-  0x0b8a8f, 0x0eaf9b, 0x30e1b9, 0x8ff8e2, 0x323353, 0x484a77, 0x4d65b4, 0x4d9be6, 0x8fd3ff, 0x45293f,
-  0x6b3e75, 0x905ea9, 0xa884f3, 0xeaaded, 0x753c54, 0xa24b6f, 0xcf657f, 0xed8099, 0x831c5d, 0xc32454,
-  0xf04f78, 0xf68181, 0xfca790, 0xfdcbb0,
+  0x141319, 0x231f21, 0x1c243c, 0x312926, 0x2b3138, 0x412d1f, 0x3b3129, 0x2a364c, 0x512a28, 0x25442b, 0x353d46, 0x433b31,
+  0x2b317f, 0x632c20, 0x513c31, 0x36445e, 0x5b3f29, 0x48494e, 0x255650, 0x1b536f, 0x463c9b, 0x604931, 0x35592f, 0x783a34,
+  0x5c4f49, 0x47526a, 0x6b4c30, 0x744642, 0x3c5f38, 0x62532f, 0x186361, 0x4f5863, 0x82442e, 0x4a5096, 0x6e5521, 0x71563a,
+  0x41683d, 0x605d59, 0x99412f, 0x505f8b, 0x8e4d37, 0x5b636b, 0x516a79, 0x7f5f40, 0x41725f, 0x487536, 0x6b6760, 0x806429,
+  0x1c7972, 0x925b33, 0x7d6c4f, 0xad4f38, 0x736f68, 0x5a7d36, 0x936a44, 0x6e757d, 0x84763e, 0x697694, 0x946f4b, 0x787a71,
+  0x3380b4, 0xc84c35, 0xab6943, 0x209086, 0x907c5a, 0x7b818d, 0x9d7d38, 0xa27a52, 0xc0626f, 0x69923f, 0x888378, 0x66963a,
+  0xa97f56, 0x3f93c6, 0xc17641, 0x7c8cb1, 0x918d83, 0xdc6746, 0xb1855a, 0x9e8d6b, 0xb18831, 0x4f9caf, 0x927fd9, 0x73a045,
+  0x29a9a8, 0x78a748, 0xcc8438, 0xbb9240, 0xc68971, 0x71a795, 0xb69666, 0xa19c93, 0x7eae4b, 0x9aa0aa, 0xeb7687, 0xc79e43,
+  0xeb865f, 0x2abfae, 0xb0a893, 0xcaa275, 0x74b7c2, 0xd4a547, 0xbab3a2, 0xddac38, 0xd4b14f, 0x99c75b, 0xd2b16c, 0xfe9a52,
+  0x86c7af, 0xf29ac0, 0xb5bac2, 0x2ddbbb, 0xe6b952, 0xc9c0ad, 0xddbe7f, 0x9ccfd3, 0xd3cbb8, 0xe8cd8a, 0xf8c959, 0x89e6e0,
+  0xdcd3bd, 0xbbe7ee, 0xfddd66, 0xe7e1d2, 0xf6e3ab, 0xfff4a8, 0xfcf2d4, 0xeef3f8,
 ];
+// end of the palette
 
-/** Levels of each of red, green and blue in the table. */
-const N = 32;
+/** Levels of each of red, green and blue in the table: 32 is too coarse for the dark tones. */
+const N = 64;
+/** The table is one square picture: the 64 tiles of a blue, 8 across. */
+const SIDE = 512;
+
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => i <= 10 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+
+/** OKLab of an sRGB colour: distances between these are close to what the eye sees. */
+export function toOklab(r: number, g: number, b: number): [number, number, number] {
+  const x = LINEAR[r], y = LINEAR[g], z = LINEAR[b];
+  const l = Math.cbrt(0.4122214708 * x + 0.5363325363 * y + 0.0514459929 * z);
+  const m = Math.cbrt(0.2119034982 * x + 0.6806995451 * y + 0.1073969566 * z);
+  const s = Math.cbrt(0.0883024619 * x + 0.2817188376 * y + 0.6299787005 * z);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
 
 /** The place in the table of a colour, red first. */
 export const paletteIndex = (r: number, g: number, b: number): number => {
@@ -26,29 +48,46 @@ export const paletteIndex = (r: number, g: number, b: number): number => {
   return step(r) + N * (step(g) + N * step(b));
 };
 
-/** The table, RGBA bytes: for each place, the nearest colour of the palette (the eye sees green best). */
-export function paletteTable(): Uint8Array<ArrayBuffer> {
-  const out = new Uint8Array(N * N * N * 4), rgb = PALETTE.map((c) => [c >> 16, (c >> 8) & 255, c & 255]);
-  for (let i = 0; i < N * N * N; i++) {
-    const r = (i % N) * 255 / (N - 1), g = (((i / N) | 0) % N) * 255 / (N - 1), b = ((i / (N * N)) | 0) * 255 / (N - 1);
-    let best = rgb[0], near = Infinity;
-    for (const c of rgb) {
-      const d = 2 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 3 * (c[2] - b) ** 2;
-      if (d < near) near = d, best = c;
+/** The table, RGBA bytes: for each place, the nearest colour of the palette. */
+export function paletteTable(palette: readonly number[] = PALETTE): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(N * N * N * 4), words = new Uint32Array(out.buffer), count = palette.length;
+  const lab = new Float32Array(count * 3), word = new Uint32Array(count), bytes = new Uint8Array(word.buffer);
+  palette.forEach((c, i) => {
+    lab.set(toOklab(c >> 16, (c >> 8) & 255, c & 255), i * 3);
+    bytes.set([c >> 16, (c >> 8) & 255, c & 255, 255], i * 4);
+  });
+  const level = (v: number) => Math.round(v * 255 / (N - 1));
+  let last = 0;
+  for (let at = 0; at < N * N * N; at++) {
+    const [L, a, b] = toOklab(level(at % N), level(((at / N) | 0) % N), level((at / (N * N)) | 0));
+    // start from the neighbour's colour: most others are given up at their first difference
+    let best = last, dl = L - lab[last * 3], da = a - lab[last * 3 + 1], db = b - lab[last * 3 + 2], most = dl * dl + da * da + db * db;
+    for (let i = 0, k = 0; i < count; i++, k += 3) {
+      dl = L - lab[k];
+      let d = dl * dl;
+      if (d >= most) continue;
+      da = a - lab[k + 1], db = b - lab[k + 2];
+      d += da * da + db * db;
+      if (d < most) most = d, best = i;
     }
-    out.set([best[0], best[1], best[2], 255], i * 4);
+    words[at] = word[best];
+    last = best;
+  }
+  // a colour of the palette stays itself, whatever its place in the table holds
+  for (let i = palette.length - 1; i >= 0; i--) {
+    const c = palette[i];
+    words[paletteIndex(c >> 16, (c >> 8) & 255, c & 255)] = word[i];
   }
   return out;
 }
 
-/** The table is one picture of N*N by N px: red then blue across, green down. */
 const FRAGMENT = `
 uniform sampler2D scene, table;
 in vec2 uv;
 out vec4 color;
 void main() {
   ivec3 c = ivec3(texture(scene, uv).rgb * ${N - 1}. + .5);
-  color = texelFetch(table, ivec2(c.r + c.b * ${N}, c.g), 0);
+  color = texelFetch(table, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0);
 }`;
 
 interface Card {
@@ -93,13 +132,13 @@ export class PalettePass {
     const program = new Program(gl, FRAGMENT);
     program.check();
     const scene = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), table = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
-    // the table as read: red and blue across
+    // the table as read: 8 tiles of blue across
     const laid = new Uint8Array(this.table.length);
     for (let i = 0; i < N * N * N; i++) {
       const r = i % N, g = ((i / N) | 0) % N, b = (i / (N * N)) | 0;
-      laid.set(this.table.subarray(i * 4, i * 4 + 4), (g * N * N + b * N + r) * 4);
+      laid.set(this.table.subarray(i * 4, i * 4 + 4), ((g + (b >> 3) * N) * SIDE + r + (b & 7) * N) * 4);
     }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, N * N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, laid);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SIDE, SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, laid);
     return { canvas, gl, program, scene, table };
   }
 

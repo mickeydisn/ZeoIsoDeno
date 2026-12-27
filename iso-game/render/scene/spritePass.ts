@@ -424,10 +424,18 @@ export class SpritePass {
     return t.fade;
   }
 
+  /** Pixel art: every picture on whole px. */
+  art = false;
+
   /** Queues a picture, in strips when `cut` and its footprint is larger than a tile. False when off the screen. */
   private picture(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, depth: number, alpha: number, cut: boolean): boolean {
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
     const [ax, ay] = cellAnchor(cell.shape, w, h);
+    if (this.art) {
+      // the whole picture moves to a whole px: its px stay those of the canvas, its strips are cut between them
+      const l = x + (box.x0 - ax) * q, t = y + (box.y0 - ay) * q;
+      x += Math.round(l) - l, y += Math.round(t) - t;
+    }
     const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return false;
     if (!cut || (w <= 1 && h <= 1)) {
@@ -458,12 +466,17 @@ export class SpritePass {
     j.dy = top;
     j.dw = right - left;
     j.dh = bottom - top;
+    if (this.art) {
+      j.dx = Math.round(left), j.dy = Math.round(top);
+      j.dw = Math.round(right) - j.dx, j.dh = Math.round(bottom) - j.dy;
+    }
     j.alpha = alpha;
   }
 
   /** The hills in front of a thing standing on tile (x, y) at level z. */
   private hillsBefore(screen: SceneScreen, x: number, y: number, z: number, patch: number): void {
-    if (screen.zoom < HILL_ZOOM) return;
+    // pixel art draws few px at any zoom: what counts is the zoom of the view
+    if ((this.art ? screen.view.zoom : screen.zoom) < HILL_ZOOM) return;
     for (const key of this.hillsOf(x, y, z) ?? []) {
       // what stands on it is in the picture of the land: it comes back over it
       if (this.ground.far) mark(this.before, key, patch);

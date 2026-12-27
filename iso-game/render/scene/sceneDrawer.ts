@@ -45,6 +45,8 @@ export class SceneDrawer {
   private items: ItemPass;
   /** The pictures are drawn pixel by pixel (cells kept smaller). */
   private pixel: boolean;
+  /** The window wanted; in pixel art it is set at the start of the next picture, so the canvas is never shown empty. */
+  private wanted: [number, number, number] | null = null;
   /** The pixel-art colours, last pass over each picture; null: the colours as they are. */
   private palette: PalettePass | null = null;
   private marks: Marks;
@@ -105,14 +107,22 @@ export class SceneDrawer {
     this.pixel = sheets.scale < 1;
     this.pieces.scale = this.sprites.atlas.scale = sheets.scale;
     this.still.pixel = this.pixel;
+    if (sheets.art) this.sprites.art = this.marks.art = true, this.ground.pixelArt(sheets.scale * SHEET_SCALE);
     if (palette) this.palette = new PalettePass();
   }
 
   size(w: number, h: number, ratio: number): void {
+    this.wanted = [w, h, ratio];
+    this.at = 0;
+    if (!this.sheets.art || !this.shown) this.resize();
+  }
+  private resize(): void {
+    if (!this.wanted) return;
+    const [w, h, ratio] = this.wanted;
+    this.wanted = null;
     this.canvas.width = Math.max(1, Math.round(w * ratio));
     this.canvas.height = Math.max(1, Math.round(h * ratio));
     this.ratio = ratio;
-    this.at = 0;
   }
   /** `calm`: the player wants no moves on the screen. */
   look(view: IsoView & { player?: string; calm?: boolean }): void {
@@ -209,12 +219,13 @@ export class SceneDrawer {
   }
 
   private draw(now: number): true {
+    this.resize();
     const { list, spent } = this, page = this.ctx, fx = this.effects?.begin(this.canvas.width, this.canvas.height), ctx = fx ?? page, gap = (now - this.last) / 1000, dt = gap > LONG ? SHORT : gap;
     // slower than the loop asked for, when the two pictures followed each other: for the governor of the effects
     const wait = this.followed ? now - this.last - (this.pace ? Math.max(0, 1000 / this.pace - 1000 / 60) : 0) : undefined;
     this.last = now;
     if (wait !== undefined) this.waits.n++, this.waits.sum += wait, this.waits.max = Math.max(this.waits.max, wait);
-    const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
+    const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio, this.sheets.art);
     this.screen = screen;
     // said at each picture: a canvas resized forgets it
     if (this.pixel) page.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
@@ -339,7 +350,12 @@ export class SceneDrawer {
     if (!cell) return false;
     if (this.pixel) ctx.imageSmoothingEnabled = false;
     const [ax, ay] = cellAnchor(cell.shape, 1, 1), { x0, y0, x1, y1 } = cell.box, w = x1 - x0, h = y1 - y0;
-    const s = cell.scale ?? 1, slot = this.pieces.slot(cell), k = this.pieces.level, x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
+    const s = cell.scale ?? 1, slot = this.pieces.slot(cell), k = this.pieces.level;
+    let x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
+    if (this.sheets.art) {
+      const q = ctx.getTransform().a;
+      x = Math.round(x * q) / q, y = Math.round(y * q) / q;
+    }
     if (slot) ctx.drawImage(slot.canvas, slot.x, slot.y, w * k, h * k, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
     else ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, w * s, h * s, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
     return true;

@@ -2,6 +2,7 @@
  * The page's end of the scene of game-iso2: starts the worker, sends the changes, moves the camera, and answers at once
  * where a point of the land is on the screen and what the mouse points at. It keeps a copy of the sprites for that.
  */
+import type { IsoView } from "@iso-engine/iso/view.ts";
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
@@ -70,6 +71,9 @@ export class SceneClient {
     this.send("start", { canvas, ...o.start }, [canvas]);
   }
 
+  /** Said before a new view is sent: the page may give the window another size first. */
+  beforeView?: (view: IsoView) => void;
+
   /** The window changed. Above 2 device px per px nothing more is seen: it only costs. */
   resize(w: number, h: number, ratio: number): void {
     this.window = { w, h };
@@ -105,6 +109,7 @@ export class SceneClient {
     const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
+    this.beforeView?.(v);
     const calm = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if ((v.turn ?? 0) !== this.turnSent) {
       this.turnSent = v.turn ?? 0;

@@ -1,0 +1,132 @@
+/**
+ * Computes the pixel-art palette of the demonstrator from the game itself and writes it in
+ * iso-game/render/scene/effects/palette.ts:  deno run -A apps/quarter-demo/palette.ts
+ *
+ * By family, so that large surfaces do not take everything: the ground and plants (the exact colours of the ground and
+ * their ramps), their night versions (the multiply of mood.ts), then the buildings and people. K-means in OKLab, fixed
+ * seed; 128 colours.
+ */
+import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { decodePng } from "@iso-engine/raster/png.ts";
+import { darkOf } from "@iso-game/render/scene/mood.ts";
+import { toOklab } from "@iso-game/render/scene/effects/palette.ts";
+
+const ROOT = new URL("../../", import.meta.url).pathname;
+const CONFIGS = `${ROOT}iso-config/asset-manager`;
+const PICTURES = `${ROOT}img/asset-opti`;
+const TOTAL = 128, GROUND = 38, NIGHT = 24, PER_SHEET = 500;
+
+let seed = 20261227;
+const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 0x100000000;
+
+// ---------- the sheets ----------
+
+/** A few sheets of each family and age: the core of a building and two of its other pieces; never all. */
+function sheets(): { buildings: string[]; plants: string[] } {
+  const all = [...Deno.readDirSync(CONFIGS)].map((f) => f.name.replace(/\.json$/, "")).sort();
+  const buildings: string[] = [];
+  for (const family of ["home", "research", "store", "craft"]) {
+    for (let age = 1; age <= 6; age++) {
+      const own = all.filter((n) => n.startsWith(`3d-${family}${age}_`) && !n.endsWith("sign"));
+      const main = own.find((n) => /_(core|base)$/.test(n)) ?? own[0];
+      const others = own.filter((n) => n !== main);
+      for (const n of [main, others[Math.floor(others.length / 3)], others[Math.floor(others.length * 2 / 3)]]) if (n) buildings.push(n);
+    }
+  }
+  buildings.push(...["builder_m", "carrier_f", "farmer_m", "cook_f"].map((n) => `life_man_${n}`));
+  const plants = ["NatureTree", "NatureFlower", "NatureRock", "VoxTree", "VoxFlower", "VoxRock"].filter((n) => all.includes(n));
+  return { buildings: [...new Set(buildings)].slice(0, 70), plants };
+}
+
+/** Opaque px of a sheet, taken at random. */
+async function samples(name: string): Promise<Rgb[]> {
+  const { src } = JSON.parse(await Deno.readTextFile(`${CONFIGS}/${name}.json`));
+  let picture;
+  try {
+    picture = await decodePng(await Deno.readFile(`${PICTURES}/${src}`));
+  } catch (e) {
+    console.warn("left out:", name, (e as Error).message);
+    return [];
+  }
+  const out: Rgb[] = [], px = picture.data.length / 4;
+  for (let i = 0; i < PER_SHEET * 20 && out.length < PER_SHEET; i++) {
+    const k = Math.floor(random() * px) * 4;
+    if (picture.data[k + 3] > 200) out.push([picture.data[k], picture.data[k + 1], picture.data[k + 2]]);
+  }
+  return out;
+}
+
+// ---------- k-means in OKLab ----------
+
+const hex = ([r, g, b]: Rgb): number => (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
+const dist = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+/** `count` colours for these px, besides those already `taken` (which stay as they are). Strong colours weigh more. */
+function cluster(px: Rgb[], count: number, taken: number[]): number[] {
+  const points = px.map((c) => toOklab(...c)), weight = points.map(([, a, b]) => 1 + 8 * Math.hypot(a, b));
+  const fixed = taken.map((c) => toOklab(c >> 16, (c >> 8) & 255, c & 255));
+  const near = points.map((p) => fixed.reduce((m, f) => Math.min(m, dist(p, f)), 1));
+  const centres: number[][] = [];
+  // k-means++: each new centre where the colours are the least well served
+  for (let n = 0; n < count; n++) {
+    let at = random() * near.reduce((s, d, i) => s + d * weight[i], 0), i = 0;
+    while (i < points.length - 1 && (at -= near[i] * weight[i]) > 0) i++;
+    centres.push([...points[i]]);
+    points.forEach((p, k) => near[k] = Math.min(near[k], dist(p, points[i])));
+  }
+  const members = new Int32Array(points.length);
+  for (let turn = 0; turn < 20; turn++) {
+    const sums = centres.map(() => [0, 0, 0, 0, 0, 0, 0]);
+    points.forEach((p, k) => {
+      let best = -1, most = fixed.reduce((m, f) => Math.min(m, dist(p, f)), Infinity);
+      for (let c = 0; c < count; c++) {
+        const d = dist(p, centres[c]);
+        if (d < most) most = d, best = c;
+      }
+      members[k] = best;
+      if (best < 0) return;
+      const s = sums[best], w = weight[k];
+      for (let j = 0; j < 3; j++) s[j] += p[j] * w, s[3 + j] += px[k][j] * w;
+      s[6] += w;
+    });
+    sums.forEach((s, c) => s[6] && (centres[c] = [s[0] / s[6], s[1] / s[6], s[2] / s[6]]));
+    if (turn === 19) return sums.filter((s) => s[6]).map((s) => hex([s[3] / s[6], s[4] / s[6], s[5] / s[6]]));
+  }
+  return [];
+}
+
+// ---------- the palette ----------
+
+const shade = (c: Rgb, light: number): Rgb => [c[0] * light | 0, c[1] * light | 0, c[2] * light | 0];
+const dark = darkOf(1);
+/** As at night: multiplied by the dark of mood.ts, fully or half way (dusk, the edge of a lamp). */
+const atNight = (c: Rgb, part = 1): Rgb => c.map((v, i) => Math.round(v * (255 + (dark[i] - 255) * part) / 255)) as Rgb;
+
+const { buildings, plants } = sheets();
+const built = (await Promise.all(buildings.map(samples))).flat();
+const green = (await Promise.all(plants.map(samples))).flat();
+
+const colours: number[] = [];
+const add = (list: number[]) => list.forEach((c) => colours.includes(c) || colours.push(c));
+// the ground exactly: tops, tufts and sides (cartoonGround.ts)
+for (const land of LANDS) if (land !== "snow") add(TONES[land].map(hex));
+add(TONES.water.slice(0, 2).map(hex));
+for (const land of ["grass", "dirt"] as const) add([0.96, 0.92, 0.84, 0.72].map((l) => hex(shade(TONES[land][0], l))));
+add([hex(TONES.snow[0]), 0xcc8438, 0xfff4a8, 0xf29ac0]);
+add(cluster(green, GROUND - colours.length, colours));
+const day = colours.length;
+const ground = [TONES.grass[0], TONES.grass[1], TONES.dirt[0], TONES.sand[0], TONES.stone[0], shade(TONES.grass[0], 0.92)];
+add(ground.map((c) => hex(atNight(c))));
+const everything = [...built, ...green].filter(() => random() < 0.5);
+add(cluster(everything.map((c) => atNight(c, random() < 0.7 ? 1 : 0.5)), day + NIGHT - colours.length, colours));
+add(cluster(built, TOTAL - colours.length, colours));
+
+const sorted = colours.toSorted((a, b) => {
+  const [l1] = toOklab(a >> 16, (a >> 8) & 255, a & 255), [l2] = toOklab(b >> 16, (b >> 8) & 255, b & 255);
+  return l1 - l2;
+});
+const lines: string[] = [];
+for (let i = 0; i < sorted.length; i += 12) lines.push("  " + sorted.slice(i, i + 12).map((c) => "0x" + c.toString(16).padStart(6, "0")).join(", ") + ",");
+const file = `${ROOT}iso-game/render/scene/effects/palette.ts`, source = await Deno.readTextFile(file);
+await Deno.writeTextFile(file, source.replace(/export const PALETTE: readonly number\[\] = \[[\s\S]*?\];\n/, `export const PALETTE: readonly number[] = [\n${lines.join("\n")}\n];\n`));
+console.log(`${sorted.length} colours from ${buildings.length + plants.length} sheets`);

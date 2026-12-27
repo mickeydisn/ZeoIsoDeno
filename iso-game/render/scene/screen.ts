@@ -11,8 +11,10 @@ export class SceneScreen {
   private ox: number;
   private oy: number;
 
-  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number) {
-    this.zoom = view.zoom * ratio;
+  /** `snap`: a zoom a hair off a 24th is that 24th (the steps of pixel art: 1/2, 1/3, 1/4, 1/6...). */
+  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number, snap = false) {
+    const zoom = view.zoom * ratio, even = Math.round(zoom * 24) / 24;
+    this.zoom = snap && Math.abs(zoom - even) < 1e-6 ? even : zoom;
     // the land's origin falls on a whole px: nothing trembles while the camera slides
     const o = toScreen({ ...view, zoom: this.zoom }, { w, h }, 0, 0, 0);
     this.ox = Math.round(o.sx);

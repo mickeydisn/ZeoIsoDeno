@@ -40,7 +40,7 @@ export interface SceneToWorker {
     groups?: string[];
     /** Lighter pictures. Absent: the sheets' own size, drawn smooth, their own colours. */
     pictures?: {
-      /** Size the cells are kept at (1, 0.5 or 0.25); under 1 they are drawn pixel by pixel. */
+      /** Size the cells are kept at (1, 0.5, 1/4 or 1/6; 1/4 and under are pixel art); under 1 they are drawn pixel by pixel. */
       scale: number;
       /** Each picture is brought to the pixel-art palette. */
       palette?: boolean;

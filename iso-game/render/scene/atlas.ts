@@ -87,10 +87,12 @@ export class Atlas {
 
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
   begin(q: number, now: number): void {
-    const level = Math.min(LEVELS.find((l) => l >= q * 0.95) ?? 1, this.scale);
+    // with cells kept smaller: their own size (copied 1:1) and its halves
+    const s = this.scale, levels = s < 1 ? [s / 4, s / 2, s, ...LEVELS.filter((l) => l > s)] : LEVELS;
+    const level = Math.min(levels.find((l) => l >= q * 0.95) ?? 1, s);
     let shelf = this.shelves.get(level);
     // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
-    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1));
+    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale));
     shelf.used = now;
     for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
     this.shelf = shelf;
