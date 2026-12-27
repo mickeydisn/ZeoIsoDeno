@@ -84,6 +84,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
   } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
   else p.salvage();
   const begin = p.s.time;
+  let seenDone = p.s.done.length, seenUnlocks = p.s.unlocks.length; // ids already there when the game was loaded
   let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {
     const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
@@ -97,6 +98,12 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
       }
       const before = p.s.time, lack = brain.step();
       if (p.s.time === before) p.wait(1);
+      if (Deno.env.get("ROBOT_LOG")) { // goals and researches appended since the last decision
+        const at = (p.s.time / 60).toFixed(1);
+        for (const id of p.s.done.slice(seenDone)) console.log(`  + goal ${id} at ${at} min`);
+        for (const id of p.s.unlocks.slice(seenUnlocks)) console.log(`  + research ${id} at ${at} min`);
+      }
+      [seenDone, seenUnlocks] = [p.s.done.length, p.s.unlocks.length];
       if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);
       for (const z of p.s.citizens) {
         all++;
