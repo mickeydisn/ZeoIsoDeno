@@ -3,6 +3,7 @@
  * The fixed foot of the window of a composed building: what is about to be taken down, then the unit of now with its
  * pieces and seconds, and those to come.
  */
+import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { growMissing, growQueue, heldOf } from "@iso-engine/game/growing.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -13,7 +14,7 @@ import { say } from "@iso-engine/game/rules.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
 import { bedsText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
-import { costs, type GrowView, item, sumUnits } from "./growView.ts";
+import { costs, type GrowView, item } from "./growView.ts";
 
 /** Why nothing comes (workshops.ts, `orderWhy`). */
 const NOTHING: Record<string, string> = {
@@ -73,7 +74,7 @@ export function foot(v: GrowView): HTMLElement[] {
   if (!v.units.length) {
     if (v.starting) return [hint("Les premières pièces se montent…")];
     // what is left waits for researches: they are named
-    const full = sumUnits(v.p.grow!.done) >= v.room.max;
+    const full = counted(v.g, v.p.grow!.done) >= v.room.max;
     const shut = v.room.next.length || full ? [] : v.g.kinds.filter((k) => k.unlock && !v.final.has(k.id) && v.room.kinds.find((x) => x.id === k.id)?.locked);
     if (v.ui.tab !== "amelioration" || v.ui.mode !== "build") return [];
     if (shut.length) return [hint(`Pour l'agrandir encore, il faut une recherche : ${[...new Set(shut.map((k) => unlockOf(v.rules, k.unlock!)?.name ?? k.unlock!))].join(", ")}.`)];

@@ -1054,6 +1054,30 @@
         ],
         "kinds": [
           {
+            "id": "plaza2",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway2",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "cabin2",
             "name": "Cabane de rondins",
             "text": "Une cabane de rondins sous la paille : 3 lits d’habitants.",
@@ -1424,6 +1448,30 @@
         ],
         "kinds": [
           {
+            "id": "plaza2",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway2",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "yard",
             "name": "Cour",
             "text": "Une cour aérée, avec ses arbres.",
@@ -1688,6 +1736,30 @@
         ],
         "kinds": [
           {
+            "id": "plaza2",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway2",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "yard",
             "name": "Cour",
             "text": "Une cour aérée, avec ses arbres.",
@@ -1946,6 +2018,30 @@
         ],
         "kinds": [
           {
+            "id": "plaza2",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway2",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "yard",
             "name": "Cour",
             "text": "Une cour pavée : il en faut pour ranger davantage.",
@@ -2161,6 +2257,30 @@
           }
         ],
         "kinds": [
+          {
+            "id": "plaza2",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway2",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
           {
             "id": "elder",
             "name": "Hutte des anciens",

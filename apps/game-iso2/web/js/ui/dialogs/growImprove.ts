@@ -3,6 +3,7 @@
  * The tab of improvement of a composed building: its size, then what it may get (only when it has something), what may
  * be added, and what may be taken down, all as cards. Taking down is one click; the order leaves a moment later.
  */
+import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
 import { settledOf } from "@iso-engine/game/growing.ts";
 import { followsGround } from "@iso-engine/game/quarterHeights.ts";
@@ -18,7 +19,7 @@ import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
 import { card, cards, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "../../../../../../libs/web/gameUi/build/gains.ts";
-import { CHECKING, closedWhy, type GrowView, kindAge, sumUnits } from "./growView.ts";
+import { CHECKING, closedWhy, type GrowView, kindAge } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "./improve.ts";
 import { note } from "./squares.ts";
 import { choices } from "./three.ts";
@@ -34,7 +35,7 @@ function art(v: GrowView, k: GrowKind): HTMLElement {
 
 /** One segment for each unit it could ever have: done, ordered, free, and dim for what its level still blocks. */
 function size(v: GrowView): HTMLElement {
-  const done = sumUnits(v.p.grow!.done), ordered = sumUnits(v.units), cap = sizeOf(v.def, v.p);
+  const done = counted(v.g, v.p.grow!.done), ordered = counted(v.g, v.units), cap = sizeOf(v.def, v.p);
   return h("div", { class: "i2-grow-gauge" }, h("div", { class: "i2-line" }, h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} morceaux`)),
     h("div", { class: "i2-grow-size" }, ...Array.from({ length: v.g.max }, (_, i) => h("i", { class: i < done ? "done" : i < done + ordered ? "ordered" : i >= cap ? "locked" : "" }))));
 }
@@ -67,7 +68,7 @@ function build(v: GrowView): HTMLElement[] {
       const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
       const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
       const shown = { name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
-      if (full) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
+      if (full && !k.way) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
       return card({
         ...shown, reason: why,
         cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id },
@@ -132,7 +133,7 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
 
 /** The flag of the quarter: to plant, to move or to take away. Only those that lay out their own streets heed it. */
 function flagLine(v: GrowView, flag: GrowFlag | null): HTMLElement[] {
-  if (!flag || v.starting || !followsGround(v.g.config) || sumUnits(v.p.grow!.done) >= v.g.max) return [];
+  if (!flag || v.starting || !followsGround(v.g.config) || counted(v.g, v.p.grow!.done) >= v.g.max) return [];
   const button = (what: string, text: string, title: string) => h("button", { type: "button", class: "i2-go", title, dataset: { do: `flag:${what}` } }, text);
   if (flag.waiting === v.p.id) return [h("div", { class: "i2-line i2-wait i2-flag", attrs: { role: "status" } }, h("b", {}, "Touche la carte : le quartier grandira plutôt de ce côté."), button("keep", "Annuler", "Ne rien changer"))];
   const up = v.p.grow!.flag;

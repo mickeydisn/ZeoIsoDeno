@@ -169,7 +169,7 @@ const SQUARE: readonly [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
  */
 export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => number, shapes: (readonly [number, number][])[] = [SQUARE]): Spot[][] {
   const s = survey(yard, grown), now = reached(yard, s, new Set());
-  const taken = new Set(grown.filter((t) => yard.layerOf(t) !== "0").map((t) => key(t.x, t.y)));
+  const taken = new Set(grown.filter((t) => yard.layerOf(t) !== "0" || t.name === "Prop").map((t) => key(t.x, t.y)));
   const workers = new Set(s.blocks.map(doorOf));
   const all: { cells: string[]; gap: number; v: number }[] = [];
   for (let x = -yard.reach; x < yard.reach; x++) {
@@ -324,6 +324,8 @@ export function yardPaths(yard: Yard, grown: readonly Placed[]): Placed[] {
     for (const k of way(yard, s, from, net) ?? []) net.add(k), used.set(k, (used.get(k) ?? 0) + 1);
   };
   for (const block of s.blocks) if (walked(yard, s, doorOf(block))) join(doorOf(block));
+  // the kept ways (the free pieces) hang on the others
+  for (const [k, l] of s.all) if (l === "path" && !net.has(k)) join(k);
   // out of the yard, toward the camera and away from it: just past what stands
   const built = [...s.parts, ...s.workers, "0,0"].map(spot);
   const xs = built.map((c) => c[0]), ys = built.map((c) => c[1]);

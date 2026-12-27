@@ -39,7 +39,7 @@ Deno.test("the rules name the pieces the generator knows, with their beds and wh
     const d = def(`grow_home${n}`);
     for (const k of d.grows!.kinds) {
       // the great place of the age is one more piece, with no beds
-      if (k.id === HOME_COURT[n]) continue;
+      if (k.id === HOME_COURT[n] || k.way) continue; // nor do the free pieces of way
       const own = HOME_KINDS[k.id];
       assert(homesUpTo(n).includes(k.id), k.id);
       assertEquals([k.gives?.beds, k.target], [own.beds, k.id]);

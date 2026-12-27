@@ -78,10 +78,10 @@ export interface GrowKind {
    */
   group?: number;
   /**
-   * A free widening of a way (research.ts): `courts`, little courts on both sides of a stretch; `wide`, a stretch two
-   * tiles across. Such a unit counts in neither `max`, `sizes` nor `tiers`; `most` is its only limit.
+   * A free piece of way (wayPieces.ts): `plaza`, a little square 3 to `group` long with a way on each side; `wide`,
+   * a stretch two tiles across. Such a unit counts in neither `max`, `sizes` nor `tiers`; `most` is its only limit.
    */
-  way?: "courts" | "wide";
+  way?: "plaza" | "wide";
   /** Of a `way` kind: the units a building takes at most. */
   most?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */

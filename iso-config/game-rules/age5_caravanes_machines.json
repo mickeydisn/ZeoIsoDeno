@@ -689,6 +689,30 @@
         "reach": 27,
         "kinds": [
           {
+            "id": "plaza5",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway5",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "hall5",
             "name": "Grande halle à sheds",
             "text": "Une halle de brique et de fer : une place de plus pour l’atelier de ton choix. Deux halles voisines se rejoignent.",
@@ -1586,6 +1610,30 @@
         "reach": 27,
         "kinds": [
           {
+            "id": "plaza5",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway5",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "loft5",
             "name": "Maison-atelier",
             "text": "De hautes fenêtres sous un toit de fer : 12 lits de citadins.",
@@ -2351,6 +2399,30 @@
         "reach": 27,
         "kinds": [
           {
+            "id": "plaza5",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway5",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
             "id": "study5",
             "name": "Salle d’étude",
             "text": "Deux places pour chercher, un métier de l’âge 5. Deux salles voisines se rejoignent.",
@@ -2886,6 +2958,30 @@
         "sizes": [10, 18, 30],
         "reach": 27,
         "kinds": [
+          {
+            "id": "plaza5",
+            "name": "Petite place",
+            "text": "Une petite place en longueur avec une allée de chaque côté : elle sépare deux bâtiments. Gratuit.",
+            "target": "path",
+            "way": "plaza",
+            "group": 5,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
+          {
+            "id": "wideway5",
+            "name": "Chemin large",
+            "text": "Un bout d’allée devient large de deux cases : les bâtiments d’en face restent à deux cases. Gratuit.",
+            "target": "path",
+            "way": "wide",
+            "group": 6,
+            "most": 6,
+            "steps": 1,
+            "cost": [],
+            "seconds": 4
+          },
           {
             "id": "dock5",
             "name": "Halle à quais",
