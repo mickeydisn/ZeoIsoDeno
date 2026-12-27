@@ -24,6 +24,7 @@ import { type Cell, Grid } from "../generate/grid.ts";
 import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
 import { denseGrow } from "./dense.ts";
+import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { researchGrow } from "./research.ts";
 import { familyOf } from "./siteFamilies.ts";
 import { shrink } from "./shrink.ts";
@@ -612,6 +613,38 @@ function frontage(kit: Kit, grown: readonly Tile[]): { tiles: Tile[]; gate: numb
   };
 }
 
+/**
+ * A free piece of way (wayPieces.ts) of a yard with paths: all its tiles are kept, the ways as path tiles, the little
+ * square as a paved court or, planted, as bushes. None where there is no room.
+ */
+function waysPiece(kit: Kit, grown: readonly Tile[], ask: GrowAsk, ground: Ground, unit: Unit, n: number): Tile[] {
+  if (!kit.lane) return [];
+  const taken = new Map(grown.map((t) => [at(t), t.name]));
+  const roads = new Set(ask.roads), shut = ask.from?.closed ?? [];
+  const ways = new Set([...shut.filter((c) => ask.from!.names[c[2]] === kit.lane).map(([x, y]) => `${x},${y}`), ...[...taken].filter(([, name]) => name === kit.lane).map(([k]) => k)]
+    .filter((k) => !taken.has(k) || taken.get(k) === kit.lane));
+  const houses = new Set(grown.filter((t) => kit.defs.has(t.name) && isHouse(layerOfTile(kit, t))).map(at));
+  const xy = (k: string) => k.split(",").map(Number) as [number, number];
+  const open = (k: string) => k !== "0,0" && !taken.has(k) && !roads.has(k) && !ground.isBlocked(...xy(k));
+  const found = findPiece(unit.way!, {
+    ways,
+    along: (k) => !taken.has(k),
+    // a square never stands before a front
+    open: (k) => open(k) && (unit.way === "plaza" ? !houses.has(`${xy(k)[0]},${xy(k)[1] + 1}`) : !ways.has(k)),
+    worth: (p) => {
+      const c = middleOf([...p.strip, ...p.side]), [behind, ahead] = flanks(p);
+      const built = (l: string[]) => l.filter((k) => [k, ...nextTo(k)].some((m) => houses.has(m))).length;
+      const near = freshOf(p).some((k) => nextTo(k).some((m) => taken.get(m) === kit.lane && !p.stretch.includes(m)));
+      const fresh = freshOf(p).filter((k) => !ways.has(k)).length;
+      return (unit.way === "plaza" ? 1.2 * built(behind) - 0.6 * built(ahead) + 0.8 * fresh : p.side.length) - (near ? 3 : 0) - 0.15 * Math.hypot(c.x, c.y);
+    },
+  }, unit.group ?? 1, (...m) => (mix(ask.seed, n, ...m) >>> 0) / 0x100000000);
+  if (!found) return [];
+  const tile = (name: string) => (k: string): Tile => ({ x: xy(k)[0], y: xy(k)[1], name, turn: 0 });
+  const strip = found.planted && kit.defs.has(PROP) ? PROP : kit.defs.has(YARD_TILE) ? YARD_TILE : kit.lane;
+  return [...found.strip.map(tile(strip)), ...[...found.stretch, ...found.side, ...found.link].map(tile(kit.lane))];
+}
+
 export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   if (ask.undo) return shrink(config, ask);
   // the research buildings and the homes about a court are laid out by their own rules (research.ts)
@@ -660,7 +693,7 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const covered = ask.from?.closed?.filter((c) => names[c[2]] !== PROP && names[c[2]] !== kit.lane).map(([x, y]) => `${x},${y}`);
   ask.units.forEach((unit, i) => {
     const shown = covered ? new Set([...grown.map(at), ...covered]) : null;
-    const added = growUnit(kit, grown, unit, ground, ask.seed, done + i, shown, yard);
+    const added = unit.way ? waysPiece(kit, grown, ask, ground, unit, done + i) : growUnit(kit, grown, unit, ground, ask.seed, done + i, shown, yard);
     grown = [...grown, ...added];
     for (const t of added) {
       const cell = encode(t);

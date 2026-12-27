@@ -217,7 +217,8 @@ export class Demo {
   }
   /** The piece a quarter begins with at an age. */
   firstOf(def: BuildDef, age?: number): GrowKind {
-    const { kinds } = def.grows!, usual = this.usual.get(def.id)!.first, own = kinds.find((k) => k.id === usual);
+    // the free pieces of way are no picture of a quarter
+    const kinds = def.grows!.kinds.filter((k) => !k.way), usual = this.usual.get(def.id)!.first, own = kinds.find((k) => k.id === usual);
     if (age === undefined || (own && this.ageOf(def.id, own.id) === age)) return own ?? kinds[0];
     const mine = kinds.filter((k) => this.ageOf(def.id, k.id) === age);
     return mine.find((k) => !GROUND_OF.includes(k.target)) ?? mine[0] ?? own ?? kinds[0];

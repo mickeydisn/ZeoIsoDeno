@@ -484,7 +484,7 @@ function savedGrow(v: unknown): { grow?: GrowState } {
   if (!isObject(v) || !Number.isInteger(v.seed) || !Number.isInteger(v.level) || !Array.isArray(v.names) || !v.names.every((n) => typeof n === "string")) return {};
   const names = v.names as string[];
   const cells = (l: unknown): GrowCell[] => (Array.isArray(l) ? l : []).filter((k): k is GrowCell => Array.isArray(k) && k.length === 5 && k.every(Number.isInteger) && k[2] >= 0 && k[2] < names.length);
-  const counts = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((u) => isObject(u) && typeof u.kind === "string" && Number.isInteger(u.n) && (u.n as number) > 0 ? [{ kind: u.kind, n: u.n as number }] : []);
+  const counts = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((u) => isObject(u) && typeof u.kind === "string" && Number.isInteger(u.n) && (u.n as number) > 0 ? [{ kind: u.kind.replace(/^courtyard(?=\d+$)/, "wideway"), n: u.n as number }] : []);
   const o = isObject(v.order) ? v.order : null;
   const stacks = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((s) => isObject(s) && typeof s.id === "string" && isNum(s.n) && s.n > 0 ? [{ id: s.id, n: s.n }] : []);
   const cut = isObject(v.cut) && Array.isArray(v.cut.units) ? v.cut.units.filter((n) => Number.isInteger(n) && n >= 0) as number[] : [];

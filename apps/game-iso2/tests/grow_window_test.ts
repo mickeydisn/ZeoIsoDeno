@@ -234,8 +234,8 @@ Deno.test("a storage, a home, a craft and a classic building in detail", () => {
 
 Deno.test("a full composed building sends to its level, which says the pieces and the beds it adds", () => {
   for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
-    const g = def.grows!, cards = cardsOf(def.id, [{ kind: g.first ?? g.kinds[0].id, n: g.sizes![0] }], "build");
-    const open = [...cards].filter(([id]) => !g.kinds.find((k) => k.id === id)!.unlock).map(([, c]) => c.why);
+    const g = def.grows!, cards = cardsOf(def.id, [{ kind: g.first ?? g.kinds.find((k) => !k.way)!.id, n: g.sizes![0] }], "build");
+    const open = [...cards].filter(([id]) => !g.kinds.find((k) => k.id === id)!.unlock && !g.kinds.find((k) => k.id === id)!.way).map(([, c]) => c.why);
     assert(open.length && open.every((w) => w === "Améliore le bâtiment pour continuer"), `${def.id} ${open}`);
     page();
     const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });

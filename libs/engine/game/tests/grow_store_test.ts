@@ -118,7 +118,7 @@ for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2",
 }
 
 Deno.test("age 1 has no carriers; in age 2 each relay brings two, and they carry", () => {
-  assertEquals(def("grow_store1").grows!.kinds.map((k) => k.id), ["yard", "reserve", "bench", "well"]);
+  assertEquals(def("grow_store1").grows!.kinds.filter((k) => !k.way).map((k) => k.id), ["yard", "reserve", "bench", "well"]);
   rules.builds.find((b) => b.id === "carpenter")!.hidden = undefined; // a lone carpenter, as in older games
   const t = game("grow_store2", 3);
   for (const k of ["yard", "relay"]) t.order(k);

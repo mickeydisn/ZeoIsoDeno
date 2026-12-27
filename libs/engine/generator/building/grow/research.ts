@@ -21,6 +21,7 @@ import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growTypes.ts";
 import { halves } from "../../../game/quarterHeights.ts";
 import { Earth, Fixed, type Levels, spots } from "./earth.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_DOORS, HALL_PARTS, LOOKS, RESEARCH } from "./researchKinds.ts";
+import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { around, cap, groundShape, hash, key, type Placed, SIDES, type Spot, spot } from "./researchTiles.ts";
 
 /** One thing that stands: its tile 0 and how it is turned; the cell of its middle for a hall. */
@@ -93,6 +94,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   const blocked = new Set(ask.blocked), roads = new Set(ask.roads ?? []);
   /** The widened stretches of way (`GrowKind.way`): grown ground tiles, with the age of their paving. */
   const wide = new Map(kept.flatMap(([x, y, n]) => { const m = names[n].match(/^Ground(\d)/); return m ? [[key(x, y), +m[1]] as [string, number]] : []; }));
+  /** The planted squares (wayPieces.ts): nobody walks or builds there. */
+  const beds = new Set(kept.flatMap(([x, y, n]) => /^Plants\d/.test(names[n]) ? [key(x, y)] : []));
   const free = (x: number, y: number) => Math.max(Math.abs(x), Math.abs(y)) < ask.reach && !blocked.has(key(x, y)) && !roads.has(key(x, y));
 
   // what stands already
@@ -203,7 +206,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     }
     return out;
   }
-  const solids = () => new Map([["0,0", ""], ...stamps.filter((s) => KINDS[s.kind]?.how !== "side").flatMap((s, i) => cellsOf(s).map((p) => [key(p.x, p.y), `${s.kind} ${i}`] as [string, string]))]);
+  const solids = () => new Map([["0,0", ""], ...[...beds].map((k) => [k, "bed"] as [string, string]), ...stamps.filter((s) => KINDS[s.kind]?.how !== "side").flatMap((s, i) => cellsOf(s).map((p) => [key(p.x, p.y), `${s.kind} ${i}`] as [string, string]))]);
   const isHall = (s: Stamp) => KINDS[s.kind]?.how === "hall", isThing = (s: Stamp) => KINDS[s.kind]?.how === "thing";
   /** The halls beside a hall, by side of the map. */
   const joined = (s: Stamp, all: readonly Stamp[] = stamps) => {
@@ -259,7 +262,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   function place(kind: string, n: number, group: readonly Stamp[] = []): Stamp | null {
     const k = KINDS[kind], full = solids(), thing = k.how === "thing";
     const variant = Math.floor(3 * hash(ask.seed, n, 9));
-    const things = new Set(stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))));
+    const things = new Set([...beds, ...stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y)))]);
     const halls = new Map(stamps.filter(isHall).flatMap((s) => cellsOf(s).map((p) => [key(p.x, p.y), s] as const)));
     const doors = new Set(stamps.flatMap((s) => isHall(s) ? row(s.kind) === row(kind) || (manners.lean && k.joint !== undefined) ? [] : [0, 1, 2, 3].flatMap((d) => doorsOf(s, d).slice(0, 1)) : isThing(s) ? [] : doorsOf(s).slice(0, 2)));
     const found: { s: Stamp; cost: number }[] = [], span = ask.reach;
@@ -370,6 +373,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
             if (over === null) continue;
             cost += over;
           }
+          // the houses line up along the ways of the little squares and the wide ones
+          if (!thing && k.how !== "hall" && doorsOf(s).slice(0, 2).some((d) => wide.has(d))) cost -= 2.5;
           found.push({ s, cost });
         }
       }
@@ -472,53 +477,65 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   }
 
   /**
-   * A free widening of a way: the straight stretch of `long` tiles where the most ground can be paved beside it, on
-   * both sides (`courts`) or on one (`wide`). The stretch and its sides are kept. False: no way can be widened.
+   * A free piece of way (wayPieces.ts): a stretch made two tiles wide, or a little square with a way on each side.
+   * What it paves is kept; the square holds a small thing or two, or plants. False: there is no room for one.
    */
-  function widen(how: "courts" | "wide", long: number, n: number): [number, number, number][] {
+  function addPiece(how: "wide" | "plaza", long: number, n: number, put: (t: Placed) => void): void {
     const ground = reach();
-    if (!ground) return [];
+    if (!ground) return;
     const shut = ask.from?.closed ?? [], full = solids();
-    const ways = new Set([...ring.keys(), ...lane, ...shut.filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1]))].filter((k) => ground.has(k)));
+    const ways = new Set([...ring.keys(), ...lane, ...wide.keys(), ...shut.filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1]))].filter((k) => ground.has(k)));
     const upOf = new Map(shut.map((c, i) => [key(c[0], c[1]), ask.from?.relief?.[(ask.from?.grown.length ?? 0) + i] ?? 0]));
-    const open = (k: string) => ground.has(k) && free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first && !full.has(k) && !ways.has(k) && !wide.has(k) && !lane.has(k);
-    let best: { cells: [number, number, number][]; worth: number } | null = null;
-    for (let size = long; size > 0 && !best; size--) {
-      for (const from of ways) {
-        const [x, y] = spot(from);
-        for (const [ax, ay] of [[1, 0], [0, 1]]) {
-          const stretch = Array.from({ length: size }, (_, i) => key(x + i * ax, y + i * ay));
-          if (!stretch.every((k) => ways.has(k) && !wide.has(k))) continue;
-          const up = upOf.get(from) ?? 0, held = pins();
-          if (!earth.flat && !stretch.every((k) => (upOf.get(k) ?? 0) === up && earth.holds(held, k, up, true) && (held.set(k, up, true), true))) continue;
-          const paving = how === "courts" ? Math.max(1, age - 2) : age;
-          // courts: the three tiles across, the way in the middle when both sides are free, else at the edge (a wall on
-          // one side). A wide way: one more lane, on either side
-          for (const band of how === "courts" ? [[-1, 1], [1, 2], [-1, -2]] : [[1], [-1]]) {
-            const across = band.flatMap((s) => stretch.map((k) => key(spot(k)[0] + s * ay, spot(k)[1] + s * ax)));
-            const fresh = across.filter((k) => open(k) && (earth.flat || earth.holds(held, k, up, true)));
-            // courts may lean on what is paved already, so long as they pave something
-            if (!fresh.length || across.some((k) => !fresh.includes(k) && (how === "wide" || !ways.has(k)))) continue;
-            const by = fresh.some((k) => around(k).some((m) => wide.has(m)));
-            const worth = fresh.length + (band[0] + band.at(-1)! === 0 ? size : 0) - (by ? 4 : 0) - 0.12 * Math.hypot(x - court.x, y - court.y) + 0.5 * hash(ask.seed, x, y, n, ax);
-            if (best && worth <= best.worth) continue;
-            best = { worth, cells: [...stretch.map((k): [number, number, number] => [...spot(k), age]), ...fresh.map((k): [number, number, number] => [...spot(k), paving])] };
-          }
-        }
-      }
-    }
-    for (const [x, y, paving] of best?.cells ?? []) wide.set(key(x, y), paving), ups.set(key(x, y), upOf.get(key(x, y)) ?? upOf.get(key(best!.cells[0][0], best!.cells[0][1])) ?? 0);
-    return best?.cells ?? [];
+    for (const [k, v] of ups) upOf.set(k, v);
+    const held = pins(), at0 = (k: string) => upOf.get(k) ?? 0, things0 = new Set([...beds, ...stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y)))]);
+    const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && (how === "plaza" || !ways.has(k)) && (earth.flat || earth.holds(held, k, at0(from), true));
+    const piece = findPiece(how, {
+      ways,
+      along: (k, first) => !wide.has(k) && (earth.flat || (at0(k) === at0(first) && earth.holds(held, k, at0(first), true))),
+      open,
+      // a square must not cut the quarter in two
+      keeps: (p) => how !== "plaza" || (() => {
+        for (const k of p.strip) full.set(k, "+"), beds.add(k);
+        const good = !!reach();
+        for (const k of p.strip) full.delete(k), beds.delete(k);
+        return good;
+      })(),
+      // between what stands and ground still free, near the court, away from the other pieces
+      worth: (p, first) => {
+        const c = middleOf([...p.strip, ...p.side]), [behind, ahead] = flanks(p);
+        const built = (l: string[]) => l.filter((k) => [k, ...nextTo(k)].some((m) => full.has(m) && !things0.has(m))).length;
+        const near = freshOf(p).some((k) => nextTo(k).some((m) => wide.has(m) && !p.stretch.includes(m)));
+        // ground that was not paved yet is better: the piece adds something
+        const fresh = freshOf(p).filter((k) => !ways.has(k)).length;
+        return (how === "plaza" ? 1.2 * built(behind) - 0.6 * built(ahead) + 0.8 * fresh : p.side.length) - (near ? 3 : 0) - 0.15 * Math.hypot(c.x - court.x, c.y - court.y);
+      },
+    }, long, (...m) => hash(ask.seed, n, ...m));
+    if (!piece) return;
+    const up = at0(piece.stretch[0]);
+    const lay = (k: string, paving: number) => {
+      const [x, y] = spot(k);
+      wide.set(k, paving), ups.set(k, up), put({ x, y, name: `Ground${paving}SingleA`, turn: 0 });
+    };
+    // the square: a thing or two where its age has some, else paving of an older one
+    const thing = Object.keys(KINDS).filter((k) => KINDS[k].how === "thing" && /^thing\d/.test(k) && KINDS[k].age <= age).sort((a, b) => KINDS[b].age - KINDS[a].age)[0];
+    const size = piece.strip.length, two = size > 3 && hash(ask.seed, n, 65) < 0.6;
+    const posts = piece.planted || !thing ? [] : two ? [0, size - 1] : [Math.floor(size * hash(ask.seed, n, 66))];
+    piece.strip.forEach((k, i) => {
+      const [x, y] = spot(k);
+      if (piece.planted) beds.add(k), ups.set(k, up), put({ x, y, name: `Plants${age}${LOOKS[Math.floor(3 * hash(ask.seed, x, y, 67))]}`, turn: Math.floor(4 * hash(ask.seed, x, y, 68)) });
+      else if (posts.includes(i)) {
+        const s: Stamp = { kind: thing, x, y, turn: 0, look: LOOKS[Math.floor(3 * hash(ask.seed, x, y, 67))], up };
+        stamps.push(s), raise(s), tilesOf(s).forEach(put);
+      } else lay(k, Math.max(1, age - 2));
+    });
+    for (const k of [...piece.stretch, ...piece.side, ...piece.link]) lay(k, age);
   }
 
   side = stamps.find((s) => s.kind === startKind)!;
   const steps: { cell: GrowCell; unit: number }[] = [], done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
   ask.units.forEach((unit, i) => {
     const put = (t: Placed) => { const cell = encode(t); kept.push(cell), steps.push({ cell, unit: i }); };
-    if (unit.way) {
-      for (const [x, y, paving] of widen(unit.way, unit.group ?? 1, done + i)) put({ x, y, name: `Ground${paving}SingleA`, turn: 0 });
-      return;
-    }
+    if (unit.way) return addPiece(unit.way, unit.group ?? 1, done + i, put);
     const kind = KINDS[unit.target];
     if (!kind || kind.age > age) return;
     const add = (s: Stamp) => { stamps.push(s), raise(s), tilesOf(s).forEach(put); };
@@ -558,6 +575,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       for (const c of cells) fixed.set(key(c.x, c.y), a.up), linked.add(key(c.x, c.y)), closed.push({ ...c, name: `Gallery${of}Lone`, turn: middle(a).x === middle(b).x ? 0 : 1 });
     }
   }
+  for (const [k, paving] of wide) way.set(k, paving);
   const covered = (k: string) => roofs.has(k) || linked.has(k);
   const goals: { doors: string[]; age: number; far?: boolean }[] = [];
   for (const s of stamps) {

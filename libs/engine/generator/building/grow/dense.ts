@@ -22,6 +22,7 @@ import { tileLayer } from "../config/model.ts";
 import { expandRotations } from "../generate/faces.ts";
 import type { TileDef } from "../types.ts";
 import { type Placed, shapeAt, shapesOf, type Spot } from "./blocks.ts";
+import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { joins, LOOK_BY_UNIT, STORE_ALLEYS, STORE_KINDS, STORE_ROOFS, unitTiles } from "./storeKinds.ts";
 
 type Shapes = ReturnType<typeof shapesOf>;
@@ -135,7 +136,9 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   const grown: Placed[] = ask.from
     ? ask.from.grown.map(([x, y, n, turn]) => ({ x, y, name: names[n], turn }))
     : [{ x: 0, y: 0, name: [...kit.defs].find(([, d]) => tileLayer(d) === "H")![0], turn: 0 }];
-  const taken = new Map(grown.filter((t) => layerOf(t.name) !== "0").map((t) => [key(t.x, t.y), layerOf(t.name)]));
+  /** The free pieces of way (wayPieces.ts), by the tile: the age of their paving. A paving of a way is grown for them only. */
+  const piece = new Map(grown.flatMap((t) => { const m = t.name.match(/^Way(\d)/); return m ? [[key(t.x, t.y), +m[1]] as [string, number]] : []; }));
+  const taken = new Map(grown.filter((t) => layerOf(t.name) !== "0" && !piece.has(key(t.x, t.y))).map((t) => [key(t.x, t.y), layerOf(t.name)]));
   const free = (x: number, y: number) => !taken.has(key(x, y)) && !isBlocked(x, y);
   const first = { x: 0, y: 0 };
   /** Room for a first block behind the start, on side d's far side. */
@@ -159,7 +162,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   const body = () => [...taken.keys()].filter(isBody).map(spot);
   /** Inside the reach, one tile left before its end, and allowed. */
   const within = (p: Spot) => Math.max(Math.abs(p.x), Math.abs(p.y)) < ask.reach && !isBlocked(p.x, p.y);
-  const room4 = (p: Spot) => within(p) && !taken.has(key(p.x, p.y));
+  const room4 = (p: Spot) => within(p) && !taken.has(key(p.x, p.y)) && !piece.has(key(p.x, p.y));
   const beside = (k: string) => {
     const [x, y] = spot(k);
     return SIDES.map(([dx, dy]) => key(x + dx, y + dy));
@@ -307,6 +310,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
     };
     const start = key(at(LANE_U, 0).x, at(LANE_U, 0).y);
     reach(start);
+    for (const k of piece.keys()) reach(k);
     // the walk is in order of distance: the first way found beside is the shortest
     const order = [...from.keys()];
     const serve = (cells: readonly string[]) => {
@@ -591,6 +595,36 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
     return new Set(out);
   }
 
+  /** A free piece of way (wayPieces.ts). A planted square is a line of trees; a paved one holds a bench or a lamp. */
+  function addPiece(how: "wide" | "plaza", long: number, n: number, put: (p: Spot, name: string, turn?: number) => void, lay: (p: Spot, name: string) => void): void {
+    const { way } = ground(), now = walk().lost, road = new Set(ask.roads);
+    const newest = [4, 3, 2, 1].find((a) => kit.defs.has(`Way${a}In`));
+    if (!newest) return;
+    const at4 = (k: string) => ({ x: spot(k)[0], y: spot(k)[1] });
+    const posts = ["BenchSingle", "LampSingle"].filter((name) => kit.defs.has(name));
+    const found = findPiece(how, {
+      ways: way,
+      along: (k) => !piece.has(k) && !taken.has(k),
+      open: (k) => room4(at4(k)) && !road.has(k) && (how === "plaza" || !way.has(k)),
+      keeps: (p) => how !== "plaza" || walk([], p.strip.map(at4)).lost <= now,
+      worth: (p) => {
+        const c = middleOf([...p.strip, ...p.side]), [behind, ahead] = flanks(p);
+        const built = (l: string[]) => l.filter((k) => [k, ...nextTo(k)].some(isBody)).length;
+        const near = freshOf(p).some((k) => nextTo(k).some((m) => piece.has(m) && !p.stretch.includes(m)));
+        const fresh = freshOf(p).filter((k) => !way.has(k)).length;
+        return (how === "plaza" ? 1.2 * built(behind) - 0.6 * built(ahead) + 0.8 * fresh : p.side.length) - (near ? 3 : 0) - 0.15 * Math.hypot(c.x, c.y);
+      },
+    }, long, (...m) => hash(ask.seed, n, ...m));
+    if (!found) return;
+    const size = found.strip.length, post = Math.floor(size * hash(ask.seed, n, 66));
+    found.strip.forEach((k, i) => {
+      if (found.planted && kit.defs.has("Tree")) put(at4(k), "Tree", Math.floor(4 * hash(ask.seed, ...spot(k), 68)));
+      else if (posts.length && (i === post || (size > 3 && i === (post + 2) % size))) put(at4(k), posts[(n + i) % posts.length]);
+      else lay(at4(k), `Way${Math.max(1, newest - 1)}In`);
+    });
+    for (const k of [...found.stretch, ...found.side, ...found.link]) lay(at4(k), `Way${newest}In`);
+  }
+
   const steps: { cell: GrowCell; unit: number }[] = [];
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   ask.units.forEach((unit, i) => {
@@ -600,7 +634,12 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
       taken.set(key(p.x, p.y), layerOf(name));
     };
     const block = kit.blocks.get(unit.target);
-    if (BODY.includes(unit.target) && block) {
+    if (unit.way) {
+      addPiece(unit.way, unit.group ?? 1, (ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0) + i, put, (p, name) => {
+        added.push({ x: p.x, y: p.y, name, turn: 0 });
+        piece.set(key(p.x, p.y), +name[3]);
+      });
+    } else if (BODY.includes(unit.target) && block) {
       // one module, whatever the steps
       for (const c of nextUnit(unit.target)) put(c, block.cell);
     } else if (unit.target === "FP") {
@@ -666,7 +705,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   };
   for (const pass of [0, 1]) {
     for (const k of [...yard].sort((a, b) => hash(ask.seed, ...spot(a), 71) - hash(ask.seed, ...spot(b), 71))) {
-      if (!trodden(k) || taken.has(k) || (local(...spot(k)).u === LANE_U && local(...spot(k)).v < 2) || hash(ask.seed, ...spot(k), 72 + pass) > 0.6) continue;
+      if (!trodden(k) || taken.has(k) || piece.has(k) || (local(...spot(k)).u === LANE_U && local(...spot(k)).v < 2) || hash(ask.seed, ...spot(k), 72 + pass) > 0.6) continue;
       const bare = beside(k).filter((n) => !inner.has(n) && !isBlocked(...spot(n))).length;
       if (bare && spare(k)) yard.delete(k), inner.delete(k), way.delete(k);
     }
@@ -690,7 +729,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   // nor a way that sticks out and leads nowhere: from its end back
   for (let more = true; more;) {
     more = false;
-    for (const k of yard) if (!taken.has(k) && !extra.has(k) && beside(k).filter((n) => inner.has(n)).length < 2) yard.delete(k), inner.delete(k), more = true;
+    for (const k of yard) if (!taken.has(k) && !piece.has(k) && !extra.has(k) && beside(k).filter((n) => inner.has(n)).length < 2) yard.delete(k), inner.delete(k), more = true;
   }
 
   // the way in: from the main alley out to the road, else one tile over the edge
@@ -729,7 +768,7 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   const amid = new Set(groups(stood).filter((g) => g.every((k) => beside(k).every((n) => wide(n) || stood.has(n))) && g.flatMap(beside).filter(trodden).length > 1).flat());
   const goesOn = (k: string) => wide(k) || amid.has(k);
   const paved = (k: string): Placed => {
-    const [x, y] = spot(k), u = local(x, y).u, age = u !== LANE_U && u !== SIDE_U && Math.min(own, ageAt(x, y)) || own;
+    const [x, y] = spot(k), u = local(x, y).u, age = piece.get(k) ?? (u !== LANE_U && u !== SIDE_U && Math.min(own, ageAt(x, y)) || own);
     const runs = [0, 1, 2, 3].filter((s) => goesOn(beside(k)[s])).join("");
     const tile = pavings.get(age)?.get(runs);
     return tile ? { x, y, ...tile } : { x, y, name: kit.lane ?? YARD, turn: 0 };

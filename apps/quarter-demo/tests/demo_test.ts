@@ -268,7 +268,7 @@ Deno.test("demo: a full quarter and a piece with no room are said", async () => 
   block = true;
   demo.add(id, "slab");
   await rest();
-  const kind = demo.kinds(demo.quarter(id)!)[0].id;
+  const kind = demo.kinds(demo.quarter(id)!).find((k) => !k.way)!.id;
   demo.add(id, kind);
   await rest();
   assert(demo.noRoom(id, kind));
