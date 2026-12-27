@@ -80,9 +80,15 @@ export class GroundPictures {
 
   /** Another land: every picture goes, what the page laid on the ground stays. */
   reset(): void {
+    for (const p of this.pictures.values()) this.free(p);
     this.pictures.clear();
     this.version++;
-    this.bytes = 0;
+  }
+
+  /** Gives the pixels back now: a canvas only dropped keeps them until the browser cleans up, and they pile up on a phone. */
+  private free(p: Picture): void {
+    this.bytes -= p.canvas.width * p.canvas.height * 4;
+    p.canvas.width = p.canvas.height = 0;
   }
 
   // ---------- what lies on the ground ----------
@@ -238,7 +244,7 @@ export class GroundPictures {
     for (let i = 0; i < LAND_SIDE; i++) low = Math.min(low, this.land.level(x0 + i, y0 - 1), this.land.level(x0 - 1, y0 + i));
     const up = scale <= FAR_SCALE ? roomOf(square) : 0, ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (up || 34);
     const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
-    if (old) this.bytes -= old.canvas.width * old.canvas.height * 4;
+    if (old) this.free(old);
     const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, up, stale: new Set(), incomplete: false, used: this.frame };
     this.bytes += w * h * 4;
     this.paint(p, x0, y0, null);
@@ -311,7 +317,7 @@ export class GroundPictures {
     const old = [...this.pictures].filter(([, p]) => p.used < this.frame - 1).sort((a, b) => a[1].used - b[1].used);
     for (const [key, p] of old) {
       if (this.bytes < MAX_MB * 0.7e6) return;
-      this.bytes -= p.canvas.width * p.canvas.height * 4;
+      this.free(p);
       this.pictures.delete(key);
     }
   }
