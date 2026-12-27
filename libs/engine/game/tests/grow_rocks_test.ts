@@ -6,12 +6,12 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";
 import { landConf } from "../../generator/map/lands.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules;
+const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 const WILD = [[-1, 0, "VoxRock", "vox_rockLarge"], [-2, 0, "VoxTree", "vox_tree_oak"], [-3, 0, "VoxRock", "vox_ore_stone"], [-1, 1, "VoxRock", "vox_rockLarge"], [-9, 0, "VoxRock", "vox_rockLarge"]] as const;
 const view: WorldView = { near: (x, y, r) => WILD.filter(([a, b]) => Math.hypot(a - x, b - y) <= r).map(([x, y, sheet, label]) => ({ x, y, sheet, label })) };
 

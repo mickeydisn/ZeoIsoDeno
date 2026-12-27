@@ -1,6 +1,6 @@
 /** What the window of a growing building can do: stop a part, set its people, keep it in the save, raise a house, know when nothing more can grow. */
 import { assert, assertEquals } from "@std/assert";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 import { wantedOf } from "../conf.ts";
 import { growMissing } from "../growing.ts";
 import { growFinal } from "../growLimits.ts";
@@ -11,7 +11,7 @@ import { levelOffer } from "../upgrade.ts";
 import { bedsOf } from "../walking.ts";
 import type { Action, GameState, Placed } from "../types.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
+const { rules } = checkRules(JSON.parse(await readOldHousesText()));
 const build = (id: string) => rules.builds.find((b) => b.id === id)!;
 
 function camp() {

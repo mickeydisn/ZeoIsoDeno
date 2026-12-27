@@ -13,12 +13,13 @@ export const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 export const def = (id: string) => rules.builds.find((b) => b.id === id)!;
 const view: WorldView = { near: () => [] };
 
-export function game(age: number) {
-  let s: GameState = newGame(rules, { seed: 7, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
-  Object.assign(s, { age, calm: true, unlocks: rules.unlocks.filter((u) => (u.age ?? 1) <= age).map((u) => u.id), placed: [], paths: {} });
+/** `of`: other rules than the game's own (the old houses, oldHouses.ts). */
+export function game(age: number, of = rules) {
+  let s: GameState = newGame(of, { seed: 7, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  Object.assign(s, { age, calm: true, unlocks: of.unlocks.filter((u) => (u.age ?? 1) <= age).map((u) => u.id), placed: [], paths: {} });
   const asks: { id: number; ask: GrowAsk }[] = [], events: string[] = [];
   const act = (a: Action) => {
-    const r = reduce(s, a, rules, view);
+    const r = reduce(s, a, of, view);
     s = r.state;
     for (const e of r.events) {
       events.push(e.type);
@@ -26,10 +27,10 @@ export function game(age: number) {
       if (e.type === "growReady") asks.push(e);
     }
   };
-  const fill = (n = 200) => void (s.inventory = { size: 400, slots: rules.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n })) });
+  const fill = (n = 200) => void (s.inventory = { size: 400, slots: of.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n })) });
   const step = (dt = 0.25) => {
     act({ type: "tick", dt });
-    const e = asks.shift(), g = e && def(s.placed.find((p) => p.id === e.id)!.build).grows!;
+    const e = asks.shift(), g = e && of.builds.find((b) => b.id === s.placed.find((p) => p.id === e.id)!.build)!.grows!;
     if (e) act({ type: "grown", id: e.id, answer: grow(normalizeConfig(structuredClone(BUILDINGS[g!.config])), e.ask) });
   };
   const at = (id: number) => s.placed.find((p) => p.id === id)!;
@@ -45,7 +46,7 @@ export function game(age: number) {
     for (let i = 0; i < 900 && (!at(id).grow?.grown.length || at(id).grow!.order); i++) {
       if (at(id).grow?.grown.length) {
         fill();
-        for (const st of growMissing(rules, at(id), at(id).input)) act({ type: "deposit", id, item: st.id, n: st.n });
+        for (const st of growMissing(of, at(id), at(id).input)) act({ type: "deposit", id, item: st.id, n: st.n });
       }
       step(1);
       if (!at(id).grow) return;

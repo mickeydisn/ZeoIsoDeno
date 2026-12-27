@@ -159,7 +159,7 @@ function old(b: string, done: { kind: string; n: number }[], more: Partial<NonNu
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const n = done.reduce((a, d) => a + d.n, 0), cells = Array.from({ length: n + 1 }, (_, i) => ({ x: i, y: 0 }));
   Object.assign(s, { age: build(b).age, citizens: [] });
-  s.placed.push({ id: 700, build: b, x: 0, y: 0, r: 0, cells, level: 3, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { seed: 1, level: 0, base: 1, names: ["HouseStart", "PathIn", "Entry"], grown: cells.map((c) => [c.x, 0, 0, 0, 0]), closed: [], tiles: Array(n).fill(1), done, ...more } } as unknown as Placed);
+  s.placed.push({ id: 700, build: b, x: 0, y: 0, r: 0, cells, level: 3, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { seed: 1, level: 0, base: 1, names: b === "grow_stone" ? ["HouseStart", "PathIn", "Entry"] : ["HouseStart"], grown: cells.map((c) => [c.x, 0, 0, 0, 0]), closed: [], tiles: Array(n).fill(1), done, ...more } } as unknown as Placed);
   return s;
 }
 

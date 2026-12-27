@@ -13,9 +13,11 @@ import { availableBuilds } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { reduce } from "../state.ts";
 import type { GrowAsk } from "../growTypes.ts";
+import { checkRules } from "../rules.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { bedsOf } from "../walking.ts";
 import { def, game, problems, rules } from "./growGame.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 
 const HOMES = [1, 2, 3, 4];
 const WHO: Record<number, string> = { 1: "villager", 2: "villager", 3: "craftsman", 4: "townsman" };
@@ -104,42 +106,16 @@ Deno.test("a new game houses its first people: the first home stands for the hut
   assertEquals(g.s.citizens.length >= 2 && g.s.citizens.every((z) => z.home === id), true);
 });
 
-Deno.test("an old save with huts and a longère loads as it was; they count as the new homes", () => {
+Deno.test("an old save with a hut and old houses not grown yet: the houses become quarters and grow their start", () => {
   const g = game(3);
-  g.s.placed.push(oldHome(501), hut(500, 30));
+  g.s.placed.push(oldHome(501), hut(500, 30), pack({ id: 502, build: "grow_timber", age: 2, x: 60, cells: [{ x: 60, y: 0 }], grow: newGrow(41, 0, 1) }));
   g.finish(501);
-  for (const k of ["yard", "rooms", "yard"]) g.order(501, k);
-  // the beds the researches add are not counted here
-  g.s.unlocks = [];
-  const before = structuredClone(g.s.placed), { state } = parse(serialize(g.s));
-  assertEquals(state!.placed.map((p) => [p.id, p.build, p.cells, p.grow?.grown, p.grow?.closed, p.grow?.done]), before.map((p) => [p.id, p.build, p.cells, p.grow?.grown, p.grow?.closed, p.grow?.done]));
-  assertEquals([bedsOf(state!, rules, state!.placed.at(-1)!, true), bedsOf(state!, rules, state!.placed.at(-2)!, true)], [2, 4 + 2]);
-  const have = (build: string, type: "built" | "grown") => progressOf({ type, build, n: 3 }, state!, rules).have;
-  assertEquals([have("grow_home1", "built"), have("grow_home3", "built"), have("grow_home3", "grown")], [1, 1, 3]);
-  // it still grows and shrinks with its own pieces
-  g.order(501, "wing");
-  assertEquals(units(g.at(501)), 4);
-  g.act({ type: "growRemove", id: 501, units: [3] });
-  for (let i = 0; i < 80 && g.at(501).grow!.cut; i++) g.step(1);
-  assertEquals(units(g.at(501)), 3);
-});
-
-Deno.test("an old save with a timber house loads as it was: same tiles, beds and people, and it still grows and shrinks", () => {
-  const g = game(3), ids = [10, 11];
-  g.s.placed.push(pack({ id: 502, build: "grow_timber", age: 2, cells: [{ x: 0, y: 0 }], grow: newGrow(41, 0, 1) }));
+  g.act({ type: "move", x: 61, y: 0 });
   g.finish(502);
-  for (const k of ["yard", "rooms", "yard", "rooms"]) g.order(502, k);
-  g.s.unlocks = [];
-  g.s.citizens = ids.map((id) => ({ id, home: 502, job: null, x: 0, y: 0, phase: "idle", route: [] })) as unknown as GameState["citizens"];
-  const before = structuredClone(g.at(502)), { state } = parse(serialize(g.s)), p = state!.placed.find((q) => q.id === 502)!;
-  assertEquals([p.build, p.cells, p.grow!.names, p.grow!.grown, p.grow!.closed, p.grow!.done], [before.build, before.cells, before.grow!.names, before.grow!.grown, before.grow!.closed, before.grow!.done]);
-  assertEquals([bedsOf(state!, rules, p, true), state!.citizens.filter((z) => z.home === 502).length], [2 + 2, 2]);
-  assertEquals([progressOf({ type: "built", build: "grow_home2", n: 1 }, state!, rules).have, progressOf({ type: "grown", build: "grow_home2", n: 3 }, state!, rules).have], [1, 4]);
-  g.order(502, "wing");
-  assertEquals(units(g.at(502)), 5);
-  g.act({ type: "growRemove", id: 502, units: [4] });
-  for (let i = 0; i < 80 && g.at(502).grow!.cut; i++) g.step(1);
-  assertEquals(units(g.at(502)), 4);
+  assertEquals([501, 500, 502].map((id) => g.at(id).build), ["grow_home3", "hut", "grow_home2"]);
+  assertEquals([501, 502].map((id) => g.at(id).grow!.done), [[{ kind: "wing3", n: 1 }], [{ kind: "cabin2", n: 1 }]]);
+  const have = (build: string) => progressOf({ type: "built", build, n: 3 }, g.s, rules).have;
+  assertEquals([have("grow_home1"), have("grow_home2"), have("grow_home3")], [1, 1, 1]);
 });
 
 Deno.test("a hut becomes the first home where it stands, and keeps its people", () => {
@@ -187,8 +163,8 @@ Deno.test("a home with no room for its court starts once the ground round it is 
   assert(s.placed[0].grow!.grown.length > 0);
 });
 
-Deno.test("a new stone storey is of stone; one of before stays of oak, and can still be taken out", () => {
-  const g = game(4);
+Deno.test("a new stone storey is of stone; one of before stays of oak, and can still be taken out", async () => {
+  const g = game(4, checkRules(JSON.parse(await readOldHousesText())).rules);
   g.s.placed.push(oldHome(501));
   g.finish(501);
   for (const k of ["yard", "rooms", "yard", "rooms", "rooms", "wing", "stone"]) g.order(501, k);

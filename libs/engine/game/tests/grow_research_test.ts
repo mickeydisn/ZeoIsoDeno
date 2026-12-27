@@ -5,9 +5,9 @@ import { missingBuilds } from "../research.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Rules, UnlockDef } from "../types.ts";
 import { checkRules } from "../rules.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules as Rules;
+const rules = checkRules(JSON.parse(await readOldHousesText())).rules as Rules;
 const unlock = (id: string) => rules.unlocks.find((u) => u.id === id) as UnlockDef;
 const builds = (id: string) => rules.builds.find((b) => b.id === id)!;
 

@@ -5,14 +5,14 @@ import type { GrowCell } from "../../../libs/engine/game/growTypes.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { GrowFlag } from "../../../iso-game/page/growFlag.ts";
 import { footLift } from "../web/js/play/network/climb.ts";
 import { levelAt } from "../web/js/play/network/geo.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules;
+const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 
 function window(build: string) {
   page();

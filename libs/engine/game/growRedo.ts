@@ -5,13 +5,16 @@
  *
  *   convertGrown (older save) -> `grow.redo` -> stepRedo asks the page once -> redoDone takes the whole building
  *
+ * A house taken out of the game (`grow_timber`, `grow_colombage`) becomes the quarter that replaces it, with at least as
+ * many beds: it is grown again in the same way, as cabins or wings.
+ *
  * A storage of a save that still has its fence loses it at once (`dropFence`): nothing is asked, nothing else moves.
  *
  * Pure.
  */
 import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
-import type { GrowAnswer, GrowCell, GrowsDef } from "./growTypes.ts";
+import type { GrowAnswer, GrowCell, GrowsDef, GrowState } from "./growTypes.ts";
 import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
 import { growSequence } from "./growRemove.ts";
 import { capacityOf, itemAge } from "./levels.ts";
@@ -52,6 +55,48 @@ function unitsToday(rules: Rules, p: Placed, g: GrowsDef, kinds: Record<string, 
   return [...order, ...left];
 }
 
+/** The houses that are no more: the quarter in their place, the beds of each old unit, its home piece and what stands for the yards. */
+const RETIRED: Record<string, { to: string; beds: Record<string, number>; home: string; things: string[] }> = {
+  grow_timber: { to: "grow_home2", beds: { rooms: 1, wing: 2, tall: 3 }, home: "cabin2", things: ["thing2", "shed2", "patch"] },
+  grow_colombage: { to: "grow_home3", beds: { rooms: 2, wing: 4, tall: 7, stone: 5 }, home: "wing3", things: ["thing3", "shed2", "patch"] },
+};
+
+/** An order on its way gives its pieces back. */
+function refundOrder(p: Placed, grow: GrowState): void {
+  for (const x of [...grow.order?.got ?? [], ...grow.order?.paid?.flat() ?? []]) {
+    const slot = p.input.find((y) => y.id === x.id);
+    if (slot) slot.n += x.n;
+    else p.input.push({ ...x });
+  }
+}
+
+/** Grown again from `redo`: its units count at once, so people and goods never see a smaller building. */
+function regrow(p: Placed, redo: string[]): void {
+  const grow = p.grow!;
+  p.grow = { seed: grow.seed, level: grow.level, ...(grow.flag ? { flag: grow.flag } : {}), ...(grow.base ? { base: grow.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow.cuts ?? 0) + 1, redo };
+  refundOrder(p, grow);
+}
+
+/** A house the rules no longer have becomes its quarter: as few homes as hold its beds, then a few things for its yards. */
+function rehouse(p: Placed, rules: Rules): void {
+  const old = RETIRED[p.build];
+  if (!old || defOf(rules, p.build)) return;
+  const g = defOf(rules, old.to)?.grows, grow = p.grow;
+  if (!g) return;
+  p.build = old.to;
+  if (!grow) return;
+  // nothing stands yet: the quarter grows its start as a new one would
+  if (!grow.grown.length && !grow.done.length) {
+    refundOrder(p, grow);
+    delete grow.order;
+    return;
+  }
+  const units = unitsOf(grow.done), beds = units.reduce((n, u) => n + (old.beds[u] ?? 0), 0);
+  const homes = Math.min(g.max, Math.ceil(beds / kindOf(g, old.home)!.gives!.beds!));
+  const things = Math.min(units.filter((u) => u === "yard").length, old.things.length, g.max - homes);
+  regrow(p, [...Array<string>(homes).fill(old.home), ...old.things.slice(0, things)]);
+}
+
 /** The storages still laid tile by tile, whose fence is no more. */
 const UNFENCED = ["grow_stone", "grow_store4"];
 
@@ -69,20 +114,13 @@ function dropFence(p: Placed): void {
   setCells(p);
 }
 
-/** An older save: the fences of the storages go, the buildings whose graph changed wait to be grown again. */
+/** An older save: the removed houses become quarters, the fences of the storages go, the buildings whose graph changed wait to be grown again. */
 export function convertGrown(s: GameState, rules: Rules): void {
   for (const p of s.placed) {
+    rehouse(p, rules);
     const to = REMADE[p.build], grow = p.grow, g = to && grow && growsOf(rules, p);
     if (!g || !grow!.grown.length || !to.old(grow!.names)) continue;
-    const redo = unitsToday(rules, p, g, to.kinds);
-    // its units count at once: people and goods never see a smaller building
-    p.grow = { seed: grow!.seed, level: grow!.level, ...(grow!.flag ? { flag: grow!.flag } : {}), ...(grow!.base ? { base: grow!.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow!.cuts ?? 0) + 1, redo };
-    // an order on its way gives its pieces back
-    for (const x of [...grow!.order?.got ?? [], ...grow!.order?.paid?.flat() ?? []]) {
-      const slot = p.input.find((y) => y.id === x.id);
-      if (slot) slot.n += x.n;
-      else p.input.push({ ...x });
-    }
+    regrow(p, unitsToday(rules, p, g, to.kinds));
   }
   for (const p of s.placed) if (UNFENCED.includes(p.build) && p.grow?.grown.length) dropFence(p);
 }

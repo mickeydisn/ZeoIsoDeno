@@ -10,7 +10,7 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
-import { stockTotal } from "../walking.ts";
+import { bedsOf, stockTotal } from "../walking.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const view: WorldView = { near: () => [] };
@@ -101,4 +101,19 @@ Deno.test("the workshops and stores once laid tile by tile are grown again as sm
   const back = parse(serialize(s)).state!, { s: after } = redo(back), p = after.placed[0];
   assertEquals([p.store, units(p), p.grow!.redo], [[{ id: "wood", n: 200 }], { reserve: 2 }, undefined]);
   assertEquals(tick(parse(serialize(after)).state!).events.filter((e) => e.type === "growReady").length, 0);
+});
+
+Deno.test("a house that is no more becomes its quarter: as many beds at least, its goods kept, asked once", () => {
+  const goods = [{ id: "wood", n: 5 }];
+  for (const [build, to, done, beds, today] of [
+    ["grow_timber", "grow_home2", [{ kind: "yard", n: 2 }, { kind: "rooms", n: 3 }, { kind: "wing", n: 2 }, { kind: "tall", n: 1 }], 2 + 10, { cabin2: 4, thing2: 1, shed2: 1 }],
+    ["grow_colombage", "grow_home3", [{ kind: "yard", n: 1 }, { kind: "rooms", n: 4 }, { kind: "tall", n: 1 }, { kind: "stone", n: 1 }], 4 + 20, { wing3: 5, thing3: 1 }],
+  ] as const) {
+    const old = older([...done], goods), was = old.placed[0];
+    Object.assign(was, { build }), delete was.grow!.redo;
+    const { s } = redo(parse(serialize(old)).state!), p = s.placed[0];
+    assertEquals([p.id, p.build, p.x, p.y, p.level, p.store, p.grow!.redo, units(p)], [1, to, 0, 0, 2, goods, undefined, today], build);
+    assert(bedsOf(s, rules, p, true) >= beds, `${build}: ${bedsOf(s, rules, p, true)}`);
+    assertEquals(tick(parse(serialize(s)).state!).events.filter((e) => e.type === "growReady").length, 0);
+  }
 });

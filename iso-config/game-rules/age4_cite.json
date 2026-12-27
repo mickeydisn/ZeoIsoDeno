@@ -288,37 +288,6 @@
       ]
     },
     {
-      "id": "grow_colombage",
-      "grows": {
-        "tiers": [
-          { "upTo": 3, "most": { "stone": 0 } },
-          { "upTo": 8, "most": { "stone": 1 } },
-          { "upTo": 16, "most": { "stone": 2 } },
-          { "upTo": 24, "most": { "stone": 4 } }
-        ],
-        "kinds": [
-          {
-            "id": "stone",
-            "name": "Étage de pierre",
-            "text": "Un étage de pierre aux grandes fenêtres : 5 lits de citadins.",
-            "target": "H4",
-            "bias": "contain",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [
-              { "id": "cutstone", "n": 12 },
-              { "id": "brick", "n": 6 },
-              { "id": "beam", "n": 2 },
-              { "id": "glass", "n": 3 }
-            ],
-            "seconds": 70,
-            "unlock": "verrerie",
-            "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 4 }
-          }
-        ]
-      }
-    },
-    {
       "id": "grow_home4",
       "name": "La cité de pierre",
       "building": "campement_a",

@@ -16,9 +16,9 @@ import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildin
 import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts";
 import { GrowChoice } from "../web/js/play/growChoice.ts";
 import { El, page } from "./stand_in_page.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules;
+const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 
 /** A camp of craftsmen with its flat stone and its fire, and what the window asks of the game. */
 function setup() {

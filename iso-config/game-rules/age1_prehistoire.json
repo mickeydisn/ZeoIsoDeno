@@ -930,7 +930,7 @@
         {
           "id": "housing",
           "banner": "red",
-          "builds": ["grow_timber", "grow_colombage", "grow_home3", "grow_home4", "grow_home2"]
+          "builds": ["grow_home3", "grow_home4", "grow_home2"]
         },
         { "id": "farm", "banner": "green", "builds": ["grow_farm2"] }
       ],

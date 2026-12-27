@@ -6,6 +6,7 @@ import { orderWhy } from "../workshops.ts";
 import { extractorOf } from "../levels.ts";
 import { checkRules } from "../rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce, STATE_VERSION } from "../state.ts";
@@ -271,7 +272,7 @@ Deno.test("tiers: the action refuses with the kinds still possible", () => {
 });
 
 Deno.test("tiers: the real rules are sound, and tiers that cannot be filled are refused", async () => {
-  const text = await readGameText(), real = checkRules(JSON.parse(text));
+  const text = await readOldHousesText(), real = checkRules(JSON.parse(text));
   const growing = real.rules.builds.filter((b) => b.grows);
   assertEquals([real.rules.texts.grow_start, real.rules.texts.grow_ratio], ["Commence par {kinds}.", "Ajoute d'abord {kinds} pour continuer."]);
   assertEquals(growing.filter((b) => ["grow_timber", "grow_colombage"].includes(b.id)).map((b) => [b.grows!.max, b.grows!.reach, b.grows!.tiers?.length, b.grows!.kinds[0].id]), [1, 2].map(() => [24, 12, 4, "yard"]));

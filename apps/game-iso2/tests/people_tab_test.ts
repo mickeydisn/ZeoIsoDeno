@@ -4,7 +4,7 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
 import { reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { homeRows, homeView, takeDownRow } from "../../../libs/web/gameUi/build/homeRows.ts";
 import { buildingClick } from "../../../libs/web/gameUi/build/buildingClicks.ts";
@@ -16,7 +16,7 @@ import { peopleTab } from "../web/js/ui/town/peopleTab.ts";
 import { MORE_NAMES, pickName, shownNames } from "../../../libs/engine/game/townNames.ts";
 import { El, page } from "./stand_in_page.ts";
 
-const rules = isoRules(checkRules(JSON.parse(await readGameText())).rules);
+const rules = isoRules(checkRules(JSON.parse(await readOldHousesText())).rules);
 const say = (code: string, vars?: Record<string, string | number>) => sayOf(rules, code, vars);
 const day8 = (): GameState => parse(JSON.stringify(JSON.parse(Deno.readTextFileSync(new URL("../../../iso-saves/iso2/partie2-vallee-age-2-jour-8.json", import.meta.url))).content.save)).state!;
 

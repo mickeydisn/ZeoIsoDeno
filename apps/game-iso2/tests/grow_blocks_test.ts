@@ -7,13 +7,13 @@ import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { GrowBlocks } from "../web/js/play/growBlocks.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { BLOCKED_TEXT, CHECKING } from "../web/js/ui/dialogs/growView.ts";
 import { El, page } from "./stand_in_page.ts";
 
-const rules = checkRules(JSON.parse(await readGameText())).rules;
+const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 const timber = "grow_timber", g = rules.builds.find((b) => b.id === timber)!.grows!;
 
 /** A timber house with its start (not closed: it could grow on the tiles that close it), its window, and a generator that answers when told to. */

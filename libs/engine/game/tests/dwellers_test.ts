@@ -1,6 +1,6 @@
 /** Who lives in which piece of a home, what moving changes, and what the age of a home gives at work. On the real rules. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 import { lacks, peopleByKind } from "../cityNeeds.ts";
 import type { Ctx } from "../ctx.ts";
 import { ageGap, agesOf, bedGroups, bedsByKind, homeSpeed, rise, settleBeds } from "../dwellers.ts";
@@ -13,7 +13,7 @@ import { newGame, reduce } from "../state.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
 import { bedsOf } from "../walking.ts";
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
+const { rules } = checkRules(JSON.parse(await readOldHousesText()));
 const put = (id: number, build: string, x: number, done?: { kind: string; n: number }[]): Placed => ({
   id, build, x, y: 0, r: 0, cells: [{ x, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null,
   ...(done ? { grow: { seed: 1, level: 0, base: 1, names: [], grown: [[0, 0, 0, 0, -1]], closed: [], done } } : {}),

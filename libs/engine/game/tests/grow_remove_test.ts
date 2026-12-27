@@ -1,6 +1,6 @@
 /** Units taken back from a growing building: which ones may go, what comes back, who must leave first, the tiles. */
 import { assert, assertEquals } from "@std/assert";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { readOldHousesText } from "./oldHouses.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { flawsOf } from "../../generator/building/grow/shrink.ts";
 import { familyOf } from "../../generator/building/grow/siteFamilies.ts";
@@ -14,7 +14,7 @@ import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Stack } from "../types.ts";
 import { bedsOf } from "../walking.ts";
 
-const real = checkRules(JSON.parse(await readGameText())).rules;
+const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 /** No seconds to wait, no level nor age in the way. */
 const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1, unlock: undefined })), sizes: undefined }, levels: undefined } : b) };
 const of = (id: string) => rules.builds.find((b) => b.id === id)!.grows!;

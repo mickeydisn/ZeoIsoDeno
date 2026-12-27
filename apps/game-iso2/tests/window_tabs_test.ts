@@ -8,13 +8,13 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/tableWork.ts";
 import type { Action, BuildConfSet, Citizen, GameState, Placed } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { GrowChoice } from "../web/js/play/growChoice.ts";
 import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
-const real = checkRules(JSON.parse(await readGameText())).rules;
+const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1, unlock: undefined })) } } : b) };
 console.warn = () => {};
 

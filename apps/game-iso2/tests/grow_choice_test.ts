@@ -7,10 +7,10 @@ import { growCost, merged, newGrow, unitsOf } from "../../../libs/engine/game/gr
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameEvent, GameState, Placed } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { CHOICE_COLORS, GrowChoice } from "../web/js/play/growChoice.ts";
 
-const real = checkRules(JSON.parse(await readGameText())).rules;
+const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1, unlock: undefined })) } } : b) };
 const cfg = BUILDINGS.grow_house2;
 
