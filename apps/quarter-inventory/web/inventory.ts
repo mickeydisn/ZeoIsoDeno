@@ -78,6 +78,7 @@ const BY_HAND: Readonly<Record<string, Sort>> = {
   "home.play6": "thing", // a playground: tall, but open air
   "craft.hearth1": "yard", // the age 1 trades as a 2 × 2 block: still open air, no roof
   "craft.slab1": "yard",
+  "craft.school1": "yard",
   "research.stars": "yard", // a ring of stones under the sky
   "store.relay": "yard", // the porters' halt: open ground, one shelter
 };

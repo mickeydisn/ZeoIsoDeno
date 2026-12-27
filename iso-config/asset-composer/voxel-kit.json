@@ -32,6 +32,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-age1court_school.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-age1court_slab.png": {
       "scale": 1,
       "offset_x": 0,
@@ -4458,6 +4464,41 @@
         },
         {
           "file": "3d-age1court_relay.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-age1court_school",
+      "rows": [
+        {
+          "file": "3d-age1court_school.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-age1court_school.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-age1court_school.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-age1court_school.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-age1court_school.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-age1court_school.png",
           "index": 5,
           "cells": []
         }

@@ -1,6 +1,6 @@
 /**
  * The open-air pieces of age 1, redrawn: the fire of a quarter's centre (core1), its court (patio1, 3 by 3), a small court
- * (court1, 2 by 2), the hearth (hearth1), the flat stone (slab1) and the porters' relay of age 2 (relay), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
+ * (court1, 2 by 2), the hearth (hearth1), the flat stone (slab1), the school (school1) and the porters' relay of age 2 (relay), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
  * as the small houses of harvestHouses.ts. Every piece is open ground: the things stand near the edges, the ways stay free.
  * The "age1court" kit, an album of tiles as the "homes" kit; its own id, as its role names are those of the homes too. Pure.
  */
@@ -21,6 +21,7 @@ export const AGE1_COURT_PALETTE: Record<string, string> = {
   hide: "#d9b98c", hideB: "#b5835a", meat: "#a64a38", reed: "#c6a45c", reedB: "#a68743", berry: "#7d4a63", stew: "#8a6a3a",
   cloth: "#c8432f", linen: "#dccb9c", linenB: "#c3ab78", iron: "#4a4744",
   slate: "#838a96", slateDark: "#686f7d", slateTop: "#a3a9ae",
+  paintRed: "#c4442c", paintBlue: "#3f78ad", paintOchre: "#dda033", paintGreen: "#5b9a3f", paintCream: "#efe2c0",
 };
 
 const even = () => 0.5;
@@ -191,6 +192,46 @@ function slab1(rng: Rng): Primitive[] {
   return [...out, ...tufts([[-0.8, 0.5], [0.82, 0.2], [-0.8, -0.5], [0.1, 0.82]], rng)];
 }
 
+const PAINTS = ["paintRed", "paintBlue", "paintOchre", "paintGreen"];
+
+/** The painted stone of the school: a tall hewn slab, a sun over a deer and the strokes of a count on its face (toward -y). */
+function lessonStone(x: number, y: number, rng: Rng): Primitive[] {
+  const F = -0.105, out: Primitive[] = [box("slate", 0.68, 0.2, 0.84, 0, 0, 0.04), rock("slate", 0, 0, 0.88, 0.34, 0.1, 0.13, rng, 0.1, 1)];
+  for (const [u, r] of [[-0.36, 0.13], [0.36, 0.12], [0.1, 0.1]]) out.push(rock("slateDark", u, -0.08, 0.06, r, 0.12, r * 0.85, rng, 0.16, 0));
+  const line = (role: string, a: [number, number], b: [number, number], r = 0.022) => out.push(rod([a[0], F, a[1]], [b[0], F, b[1]], r, r, role, 5));
+  out.push(rod([-0.14, F + 0.02, 0.76], [-0.14, F - 0.012, 0.76], 0.075, 0.075, "paintOchre", 12));
+  for (let i = 0; i < 8; i++) { const [u, v] = polar(1, (i / 8) * TAU); line("paintOchre", [-0.14 + u * 0.1, 0.76 + v * 0.1], [-0.14 + u * 0.14, 0.76 + v * 0.14], 0.014); }
+  // the deer: its back, legs, neck and antlers
+  line("paintRed", [-0.12, 0.5], [0.12, 0.5], 0.045);
+  for (const u of [-0.13, -0.07, 0.07, 0.13]) line("paintRed", [u, 0.49], [u, 0.35], 0.015);
+  line("paintRed", [0.13, 0.52], [0.2, 0.64], 0.025), line("paintRed", [0.2, 0.64], [0.26, 0.62], 0.022), line("paintRed", [0.19, 0.65], [0.15, 0.76], 0.012), line("paintRed", [0.21, 0.65], [0.25, 0.77], 0.012);
+  for (let i = 0; i < 5; i++) line("paintCream", [-0.2 + i * 0.1, 0.19], [-0.2 + i * 0.1, 0.28], 0.015);
+  return moved(out, x, y);
+}
+
+/** An awning of hides sewn side by side over `w` tiles, its painted gourds hung along the front. */
+function hideRoof(x: number, y: number, w: number): Primitive[] {
+  const h = w / 2, out: Primitive[] = [], n = 4;
+  for (const [u, v, z] of [[-h, -0.2, 1.24], [h, -0.2, 1.24], [-h, 0.24, 1.56], [h, 0.24, 1.56]]) out.push(rod([u, v, 0], [u, v, z], 0.036, 0.03, "logB", 7), rod([u, v, z - 0.12], [u, v, z - 0.05], 0.045, 0.045, "rope", 7));
+  for (const [v, z] of [[-0.2, 1.21], [0.24, 1.53]]) out.push(rod([-h - 0.07, v, z], [h + 0.07, v, z], 0.028, 0.028, "logA", 7));
+  for (let i = 0; i < n; i++) {
+    const a = -h - 0.06 + i * (w + 0.12) / n, b = a + (w + 0.12) / n + 0.01, s = sheet(i % 2 ? "hideB" : "hide", [[a, -0.31, 1.17], [b, -0.31, 1.17], [b, 0.3, 1.62], [a, 0.3, 1.62]], 0.035);
+    if (s) out.push(s);
+    const u = -h + (i + 0.5) * w / n;
+    out.push(rod([u, -0.25, 1.2], [u, -0.25, 1.09], 0.01, 0.01, "rope", 4), cyl(PAINTS[i], 0.065, 0.13, u, -0.25, 0.97, 8, 0.03));
+  }
+  return moved(out, x, y);
+}
+
+/** school1, 2 by 2: one painted stone under its awning, the benches of the pupils round a small fire, the shelf of vials. */
+function school1(rng: Rng): Primitive[] {
+  const out: Primitive[] = [...ground(2, 2, rng), ...hideRoof(0.16, 0.56, 1.1), ...lessonStone(0.16, 0.36, rng), ...fireRing(0.02, -0.24, 0.15, rng),
+    ...log(0, -0.74, 0, 0.7), ...log(-0.72, -0.22, Math.PI / 2, 0.62), ...log(0.68, -0.26, Math.PI / 2, 0.62)];
+  out.push(box("logA", 0.2, 0.5, 0.05, -0.7, 0.56, 0.34), box("logB", 0.16, 0.05, 0.34, -0.7, 0.37, 0), box("logB", 0.16, 0.05, 0.34, -0.7, 0.75, 0));
+  PAINTS.forEach((role, i) => out.push(cyl(role, 0.045, 0.14, -0.7, 0.38 + i * 0.12, 0.39, 8), cyl("cut", 0.025, 0.04, -0.7, 0.38 + i * 0.12, 0.53, 6)));
+  return [...out, ...tufts([[-0.82, 0.18], [0.82, 0.2], [-0.72, -0.76], [0.74, -0.76]], rng)];
+}
+
 /** A loaded hand cart, its shafts resting toward +x, turned by `a`. */
 function cart(x: number, y: number, a: number, rng: Rng): Primitive[] {
   const R = 0.21, bed = 0.27, out: Primitive[] = [box("logA", 0.72, 0.44, 0.05, 0, 0, bed), box("logB", 0.035, 0.44, 0.13, -0.34, 0, bed + 0.05)];
@@ -244,8 +285,8 @@ function relay(rng: Rng): Primitive[] {
 
 const one = (draw: (rng: Rng) => Primitive[], n: number): Model => ({ w: n, d: n, parts: { Lone: draw } });
 /** The pieces by their name, footprint in tiles. */
-export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1" | "relay", Model> = {
-  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2), relay: one(relay, 2),
+export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1" | "school1" | "relay", Model> = {
+  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2), school1: one(school1, 2), relay: one(relay, 2),
 };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();

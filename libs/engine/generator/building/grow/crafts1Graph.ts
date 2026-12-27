@@ -1,8 +1,7 @@
 /** The growing craft camp of age 1 (crafts1Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
 import type { Face } from "../types.ts";
-import { CRAFTS1, CRAFTS1_KINDS } from "./crafts1Kinds.ts";
-import { OLD_TILES } from "./craftsKinds.ts";
+import { CRAFTS1 } from "./crafts1Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 
 /** A trade of two by two keeps the sides its tiles had: the door (outD) keeps the way to it free (layout.ts). */
@@ -15,17 +14,13 @@ const SITES: SiteNames = {
   family: CRAFTS1, kit: "craft", id: "grow_craft",
   ages: { 1: { name: "Growing Craft Camp", text: "Age 1: the flat stones, the fire and the school, each a small open shop, yards of logs and winding paths.", does: "slab1" } },
   hues: { work: "#b5623c", seats: "#6fae5a", thing: "#8a6a50" },
-  old: (kind) => {
-    const k = CRAFTS1_KINDS[kind];
-    return k?.kit ? OLD_TILES.map((t) => ({ kit: k.kit!, piece: t.piece, turn: t.turn })) : null;
-  },
   // pictures already baked: the ground, the plants, the sign and the court of the homes of the age
   borrow: {
     ground1: { kit: "home1_ground" }, plants1: { kit: "home1_plants" },
     core1: { kit: "craft1_base", at: [3], flat: true }, sign: { kit: "craft1_base", at: [0], flat: true },
     // the open-air pieces of the age (voxelBuilding/kits/age1Court.ts)
     patio1: { kit: "age1court_patio" },
-    ...OPEN_TRADES,
+    ...OPEN_TRADES, school1: { kit: "age1court_school", faces: trade("school1") },
     workyard1: { kit: "home1_hearth", more: "home1_hearth_b" },
   },
 };
