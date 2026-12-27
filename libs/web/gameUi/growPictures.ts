@@ -19,6 +19,7 @@ import type { GrowCell } from "@iso-engine/game/growTypes.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
+import { growConfigs } from "../growConfigs.ts";
 
 type Group = TypeAssetGroupConfig & { anchor?: [number, number] };
 type Image_ = TypeAssetImageConfig & { anchor?: [number, number] };
@@ -27,13 +28,13 @@ type Image_ = TypeAssetImageConfig & { anchor?: [number, number] };
 const SX = 32, SY = 16, UP = 39;
 
 const json = <T>(url: string): Promise<T> => fetch(url, { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`)));
-let configs: Promise<BuildingConfig[]> | null = null, groups: Promise<Group[]> | null = null;
+let groups: Promise<Group[]> | null = null;
 
 const layouts = new Map<string, Promise<LayoutTile[]>>();
 const known = new Map<string, LayoutTile[]>();
 const pictures = new Map<string, string | null>();
 
-const configList = () => configs ??= json<BuildingConfig[]>("/building-config/api/buildings");
+const configOf = (id: string) => growConfigs(id).then((all) => all.get(id));
 
 /** Kinds shown as several of their tile, two by two, each with its look: their one tile alone is that of another kind. */
 const HEAPS: Record<string, number[]> = { stock: [2, 0, 0, 1] };
@@ -68,13 +69,13 @@ const loaded = new Map<string, BuildingConfig>();
 
 /** The configs when they are at hand without the page asking for them (the tests). */
 export function knowConfigs(all: readonly BuildingConfig[]): void {
-  for (const c of all) loaded.set(c.id!, c);
+  for (const c of all) loaded.set(c.id!, normalizeConfig(structuredClone(c)));
   walks.clear();
 }
 
 /** Can one walk on a kind's unit, but for one thing that stands in it (`t.walk` of the layout: the ground the game lets people cross)? */
 const openUnit = (cfg: BuildingConfig | undefined, target: string): boolean | null => {
-  const tiles = cfg ? kindLayout(normalizeConfig(structuredClone(cfg)), target) : [];
+  const tiles = cfg ? kindLayout(cfg, target) : [];
   return tiles.length ? tiles.filter((t) => t.walk).length * 2 > tiles.length : null;
 };
 
@@ -85,8 +86,8 @@ export function kindWalk(config: string, target: string, arrived: () => void): b
   const here = loaded.get(config);
   walks.set(key, here ? openUnit(here, target) : null);
   if (!here) {
-    configList().then((all) => {
-      walks.set(key, openUnit(all.find((c) => c.id === config), target));
+    configOf(config).then((cfg) => {
+      walks.set(key, openUnit(cfg, target));
       arrived();
     }).catch((e) => console.warn("Piece ground not read:", e));
   }
@@ -98,10 +99,9 @@ export function startLayout(def: BuildDef): LayoutTile[] | null {
   const g = def.grows;
   if (!g) return null;
   if (!layouts.has(g.config)) {
-    layouts.set(g.config, configList().then((all) => {
-      const found = all.find((c) => c.id === g.config);
-      if (!found) return [];
-      const cfg = normalizeConfig(structuredClone(found)), a = grow(cfg, { config: g.config, seed: 1, units: [], blocked: [], reach: g.reach });
+    layouts.set(g.config, configOf(g.config).then((cfg) => {
+      if (!cfg) return [];
+      const a = grow(cfg, { config: g.config, seed: 1, units: [], blocked: [], reach: g.reach });
       const tiles = a.ok ? layoutOf(cfg, a.names, a.grown, a.closed) : [];
       known.set(g.config, tiles);
       return tiles;
@@ -215,10 +215,7 @@ export function kindPicture(config: string, target: string, arrived: () => void)
   if (!pictures.has(key)) {
     pictures.set(key, null);
     // one picture after the other, so the window stays light
-    const made = last.catch(() => {}).then(configList).then((all) => {
-      const found = all.find((c) => c.id === config);
-      return found ? draw(kindLayout(normalizeConfig(structuredClone(found)), target)) : null;
-    });
+    const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
     last = made;
     made.then((url) => {
       pictures.set(key, url);

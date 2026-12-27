@@ -9,6 +9,7 @@ import type { SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { DrawList } from "@iso-game/page/drawList.ts";
 import { GrowFlag } from "@iso-game/page/growFlag.ts";
 import { Growings, type GrowOff, growOffPage } from "@iso-game/page/growings.ts";
+import { growConfigs } from "../../../../libs/web/growConfigs.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { levelsOf } from "@iso-engine/game/growing.ts";
 import { COATS } from "@iso-engine/game/terraform.ts";
@@ -79,7 +80,7 @@ export class DemoScene {
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)
     if (isSquare(definition, devicePixelRatio)) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
-    this.growings = new Growings((build) => this.demo?.def(build).grows?.config);
+    this.growings = new Growings((build) => this.demo?.def(build).grows?.config, growConfigs);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.size();
     addEventListener("resize", () => this.size());
