@@ -33,6 +33,8 @@ const SWIFT = isPhone(navigator.userAgent, navigator.maxTouchPoints) ? 30 : 60, 
 const FAR = 0.12;
 /** Ms of a glide of the view. */
 const GLIDE = 450;
+/** A new quarter is shown with this much room round it to grow, and never from farther than this zoom. */
+const ROOM = 2.2, NEAR = 0.3;
 /** The narrowest free width a view is framed in, px. */
 const NARROW = 120;
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
@@ -65,8 +67,8 @@ export class DemoScene {
   private lastView: unknown = null;
   /** The view goes softly from one place to another; ms since it left. */
   private glide: { from: IsoView; to: IsoView; at: number } | null = null;
-  /** The quarter framed, until somebody moves the map: it is framed again when it grows out of sight. */
-  private framed: { ids: number[]; free: () => Free; closest: number } | null = null;
+  /** The quarter framed, until somebody moves the map: it is centred again when it grows out of sight. */
+  private framed: { ids: number[]; free: () => Free } | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; preloaded(m: SceneToPage["preloaded"]): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }, private definition: Definition) {
     this.land = this.makeLand(conf);
@@ -259,34 +261,44 @@ export class DemoScene {
 
   // ---------- the camera ----------
 
-  /** Shows these quarters whole in the part of the window left free, and keeps them so while they grow; none: the middle of the ground. */
-  frameOn(list: Placed[], free: () => Free, closest = 1.6): void {
-    const { camera } = this.client, from = camera.view, box = this.boxOf(list);
-    this.framed = list.length ? { ids: list.map((p) => p.id), free, closest } : null;
-    this.go(from, box ? this.viewOf(box, free(), closest) : this.viewOf({ x: 0.5, y: 0.5, z: this.levelAt(0, 0), x0: -200, x1: 200, y0: -200, y1: 200 }, free(), 1));
+  /**
+   * Shows these quarters whole in the part of the window left free, at once, and keeps them in its middle while they
+   * grow; none: the middle of the ground. `how`: "new", with room to grow; "keep", at the zoom of now, by a glide. Only
+   * the hand changes the zoom after that: pictures drawn at a zoom are not those of another one.
+   */
+  frameOn(list: Placed[], free: () => Free, how: "whole" | "new" | "keep" = "whole"): void {
+    const { camera } = this.client, from = camera.view, box = this.boxOf(list), closest = how === "new" ? 1.2 : 1.6;
+    if (how === "keep") {
+      this.framed = list.length ? { ids: list.map((p) => p.id), free } : null;
+      return this.refit();
+    }
+    this.framed = list.length ? { ids: list.map((p) => p.id), free } : null;
+    const zoom = box && this.zoomOf(box, free(), closest);
+    this.go(from, box ? this.viewOf(box, free(), how === "new" ? Math.max(NEAR, Math.min(zoom!, this.zoomOf(box, free(), Infinity) / ROOM)) : zoom!) : this.viewOf({ x: 0.5, y: 0.5, z: this.levelAt(0, 0), x0: -200, x1: 200, y0: -200, y1: 200 }, free(), 1), true);
   }
 
-  /** A quarter framed grew out of sight: framed again. */
+  /** A quarter framed grew out of sight: its middle comes back to the middle. */
   follow(): void {
     const { framed, client } = this, box = framed && this.boxOf(this.demo!.quarters().filter((p) => framed.ids.includes(p.id)));
     if (!box) return;
-    const now = this.glide?.to ?? client.camera.view, free = framed.free(), to = this.viewOf(box, free, framed.closest);
+    const now = this.glide?.to ?? client.camera.view, free = framed.free();
     const at = toScreen(now, client.window, box.x, box.y, box.z), seen = at.sx + box.x0 * now.zoom >= free.left && at.sx + box.x1 * now.zoom <= client.window.w - free.right && at.sy + box.y0 * now.zoom >= free.top && at.sy + box.y1 * now.zoom <= client.window.h - free.bottom;
-    if (!seen) this.go(client.camera.view, to);
+    if (!seen) this.refit();
   }
 
-  private go(from: IsoView, to: IsoView): void {
-    this.glide = { from, to, at: performance.now() };
+  /** `at once`: no glide. */
+  private go(from: IsoView, to: IsoView, atOnce = false): void {
+    this.glide = { from, to, at: atOnce ? -Infinity : performance.now() };
     this.touched();
   }
 
-  /** Re-centres the framed quarters in what is free now: a glide only when they are off by more than about 2 px. */
+  /** Re-centres the framed quarters in what is free now, the zoom kept: a glide only when they are off by more than about 2 px. */
   refit(): void {
     const { framed, client, demo } = this, box = framed && demo && this.boxOf(demo.quarters().filter((p) => framed.ids.includes(p.id)));
     if (!framed || !box) return;
-    const now = this.glide?.to ?? client.camera.view, to = this.viewOf(box, framed.free(), framed.closest);
+    const now = this.glide?.to ?? client.camera.view, to = this.viewOf(box, framed.free(), now.zoom);
     const a = toScreen(now, client.window, box.x, box.y, box.z), b = toScreen(to, client.window, box.x, box.y, box.z);
-    if (Math.abs(a.sx - b.sx) < 2 && Math.abs(a.sy - b.sy) < 2 && Math.abs(now.zoom - to.zoom) * (box.x1 - box.x0) < 2) return;
+    if (Math.abs(a.sx - b.sx) < 2 && Math.abs(a.sy - b.sy) < 2) return;
     this.go(client.camera.view, to);
   }
 
@@ -308,10 +320,14 @@ export class DemoScene {
     return box;
   }
 
-  /** The view that shows a box whole in the middle of what is free. */
-  private viewOf(b: Box, free: Free, closest: number): IsoView {
+  /** The zoom that shows a box whole in what is free. */
+  private zoomOf(b: Box, free: Free, closest: number): number {
     const win = this.client.window, width = Math.max(NARROW, win.w - free.left - free.right), height = Math.max(NARROW, win.h - free.top - free.bottom);
-    const zoom = Math.max(FAR, Math.min(ZOOM_MAX, closest, (width - 16) / (b.x1 - b.x0), (height - 16) / (b.y1 - b.y0)));
+    return Math.max(FAR, Math.min(ZOOM_MAX, closest, (width - 16) / (b.x1 - b.x0), (height - 16) / (b.y1 - b.y0)));
+  }
+
+  /** The view that has a box in the middle of what is free. */
+  private viewOf(b: Box, free: Free, zoom: number): IsoView {
     // the px of the middle of what is free, from the point of the box
     const at = toLand({ x: b.x, y: b.y, z: b.z, zoom }, { w: 0, h: 0 }, (b.x0 + b.x1) / 2 * zoom - (free.left - free.right) / 2, (b.y0 + b.y1) / 2 * zoom - (free.top - free.bottom) / 2, b.z);
     return { x: at.x, y: at.y, z: b.z, zoom };

@@ -129,13 +129,16 @@ export class SceneSheets {
 
   private halves = new WeakMap<Cell, Map<number, Cell>>();
 
-  /** Pixel art seen from far: a kept cell `n` times smaller again, hard edges, its blocks counted from the anchor. */
-  halved(cell: Cell, n: number): Cell {
+  /** Pixel art seen from far: a kept cell `n` times smaller again, hard edges, its blocks counted from the anchor. Null: not made yet, and `may` it be made now is false. */
+  halved(cell: Cell, n: number, may?: true): Cell;
+  halved(cell: Cell, n: number, may: boolean): Cell | null;
+  halved(cell: Cell, n: number, may = true): Cell | null {
     if (n <= 1) return cell;
     let known = this.halves.get(cell);
     if (!known) this.halves.set(cell, known = new Map());
     let small = known.get(n);
     if (small) return small;
+    if (!may) return null;
     const s = cell.scale ?? 1, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
     const w = Math.round((box.x1 - box.x0) * s), h = Math.round((box.y1 - box.y0) * s);
     const before = (v: number) => ((-Math.round(v * s) % n) + n) % n, dx = before(ax - box.x0), dy = before(ay - box.y0);

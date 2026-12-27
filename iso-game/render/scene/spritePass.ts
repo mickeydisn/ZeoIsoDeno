@@ -63,6 +63,9 @@ export function onWay(screen: SceneScreen, s: SceneSprite): boolean {
   return screen.sees(x, y, Math.abs(to.x - s.x) + s.w, Math.abs(to.y - s.y) + s.h, 80, 40);
 }
 
+/** Ms a picture takes, at most, to make cells smaller when the view goes far. */
+const HALVE_MS = 4;
+
 /** One drawImage, or one tile of hill. Kept from frame to frame: nothing is allocated while drawing. */
 interface Job {
   image: CanvasImageSource | null;
@@ -110,6 +113,8 @@ export class SpritePass {
   readonly atlas = new Atlas(undefined, true);
   /** Pixel art seen from far: the kept cells are made this many times smaller again. */
   private half = 1;
+  /** Until when cells are made smaller for this picture (ms): all of them at once would stop the drawing. */
+  private halfUntil = 0;
   /** Far away: the tiles whose plants and walls are drawn again, being in front of a sprite, and in which patches. */
   private before = new Map<number, Set<number>>();
   /** Far away: the rectangle of each sprite drawn. */
@@ -139,6 +144,7 @@ export class SpritePass {
     this.patches.length = 0;
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
     this.half = this.art ? Math.max(1, Math.round(this.sheets.scale * SHEET_SCALE / screen.zoom)) : 1;
+    this.halfUntil = performance.now() + HALVE_MS;
     const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * this.sight(screen)) * 4) / 4);
     if (rise !== this.rise) this.rise = rise, this.hills.clear();
     const who = player ? list.sprites.get(player) : undefined;
@@ -168,6 +174,13 @@ export class SpritePass {
     for (const o of order) if (this.jobs[o % 0x100000].image) order[n++] = o;
     this.count = n;
     this.paint(ctx, screen);
+  }
+
+  /** The cell made smaller, or as it is until there is time to: the next picture makes some more. */
+  private halfOf(cell: Cell): Cell {
+    const small = this.sheets.halved(cell, this.half, performance.now() < this.halfUntil);
+    if (!small) this.atlas.due = 0;
+    return small ?? cell;
   }
 
   // ---------- what to draw ----------
@@ -258,7 +271,7 @@ export class SpritePass {
    * of depth more); what stands on it (a tree, crates) stays at its place.
    */
   private floor(screen: SceneScreen, cell: Cell, x: number, y: number, depth: number, alpha: number, again: boolean): void {
-    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
+    if (this.half > 1) cell = this.halfOf(cell);
     const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
     const left = x + (box.x0 - ax) * q, right = x + (box.x1 - ax) * q, top = y + (box.y0 - ay) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return;
@@ -390,7 +403,7 @@ export class SpritePass {
 
   /** A picture of a growth: a slice of it, squashed about the middle of its foot (as `drawFrame` of the effect). */
   private part(screen: SceneScreen, cell: Cell, x: number, y: number, p: GrowPicture): void {
-    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
+    if (this.half > 1) cell = this.halfOf(cell);
     const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
     const tall = p.tall ?? 1, wide = tall === 1 ? 1 : 1 / Math.sqrt(Math.max(0.55, tall)), foot = y - SY * screen.zoom, high = box.y1 - box.y0;
     const a = box.y1 - high * (p.to ?? 1), b = box.y1 - high * (p.from ?? 0), row = (r: number) => foot + (y + (r - ay) * q - foot) * tall;
@@ -439,7 +452,7 @@ export class SpritePass {
 
   /** Queues a picture, in strips when `cut` and its footprint is larger than a tile. False when off the screen. */
   private picture(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, depth: number, alpha: number, cut: boolean): boolean {
-    if (this.half > 1) cell = this.sheets.halved(cell, this.half);
+    if (this.half > 1) cell = this.halfOf(cell);
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
     const [ax, ay] = cellAnchor(cell.shape, w, h);
     if (this.art) {

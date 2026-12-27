@@ -78,7 +78,7 @@ async function start(): Promise<void> {
     create: (pick) => create(pick),
     // the pictures are made at the start: the page is loaded again, the quarter is in the store
     define: (d: Definition) => (writeLocal(CONFIG, { definition: d.id }), location.reload()),
-    left: () => preload.stop(),
+    left: () => (fresh = true, preload.stop()),
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
   }, first, definition);
@@ -89,6 +89,8 @@ async function start(): Promise<void> {
 
   /** A new quarter is being placed: its menus open once it stands (the placing is answered by the generator, after this call). */
   let opening = false;
+  /** The next quarter to stand chooses the zoom; one made again keeps it. */
+  let fresh = true;
 
   /** The game of the one quarter: the old one is closed, the new one reads what the store keeps. */
   function enter(): void {
@@ -107,7 +109,11 @@ async function start(): Promise<void> {
       if (p && mine.lucky(p.id) > 0) centre = true;
       const settled = !!p && mine.lucky(p.id) === 0 && mine.size(p).coming === 0 && !mine.busy(p.id);
       if (centre && settled) centre = false, setTimeout(() => mine === demo && scene.refit(), 60);
-      else if (now !== last) setTimeout(() => mine === demo && p && scene.frameOn([p], () => ui.free(), 1.2), 60);
+      else if (now !== last) setTimeout(() => {
+        if (mine !== demo || !p) return;
+        scene.frameOn([p], () => ui.free(), fresh ? "new" : "keep");
+        fresh = false;
+      }, 60);
       else setTimeout(() => mine === demo && scene.follow(), 60);
       last = now;
     };
@@ -126,7 +132,7 @@ async function start(): Promise<void> {
     opening = true;
     if (def) demo.create(def.id, { age: pick.age });
     ui.home(!demo.town);
-    scene.frameOn(demo.quarters(), () => ui.free());
+    if (demo.town || fresh) scene.frameOn(demo.quarters(), () => ui.free(), fresh ? "new" : "keep");
   }
 
   // the world saved is shown straight away; without one, the home panel
@@ -134,6 +140,7 @@ async function start(): Promise<void> {
   ui.home(!demo.town);
   bring();
   scene.frameOn(demo.quarters(), () => ui.free());
+  fresh = !demo.town;
 
   const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => ui.tap(scene.pieceAt(x, y)));
   canvas.addEventListener("pointerdown", (e) => (canvas.setPointerCapture(e.pointerId), scene.touched(), touch.down(e.pointerId, e.clientX, e.clientY, e.timeStamp)));
