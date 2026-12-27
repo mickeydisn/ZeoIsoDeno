@@ -25,7 +25,7 @@ export interface UiActions {
   create(pick: Choice): void;
   /** The map is drawn as fine as this from now on, and it is kept. */
   define(definition: Definition): void;
-  /** The full screen, the sheet or the home panel changed: the map is framed again. */
+  /** The full screen or the home panel changed: the map is framed again. */
   reframe(): void;
 }
 
@@ -43,6 +43,8 @@ const WRECK = ["red", "held", "asking", "off"] as const;
 
 /** Ms a message stays; ms after a finger leaves, for its click to come. */
 const MESSAGE = 4200, CLICK = 80;
+/** The three levels of a quarter, as « Compléter » offers them. */
+const LEVELS = ["Petit", "Moyen", "Grand"];
 
 const button = (act: string, cls: string, press: Press, text: string, glyph?: Glyph, disabled = false) =>
   h("button", { type: "button", class: cls, disabled, dataset: { act }, onclick: press }, glyph ? h("i", { class: `glyph ${glyph}` }) : null, h("span", {}, text));
@@ -53,7 +55,13 @@ const square = (act: string, label: string, press: Press, glyph: Glyph, cls = "s
 export class Ui {
   private homeEl = h("section", { class: "home" });
   private world = h("div", { class: "world" });
-  private sheet = h("div", { class: "sheet", attrs: { role: "dialog", "aria-label": "Ce que donne le quartier" } });
+  /** The sheet of the quarter: a dialog over the whole window, closed by its ×, its « Fermer », its background or Escape. */
+  private sheet = h("div", { class: "sheet", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Ce que donne le quartier" }, onclick: (e: Event) => this.backdrop(e) });
+  private sheetName = h("h1", {});
+  private sheetCount = h("p", {});
+  private sheetBar = h("i", {});
+  private sheetBody = h("div", { class: "body" });
+  private closeBtn = square("close", "Fermer", () => this.showSheet(false), "close", "sq shutter");
   /** The title: a touch opens the sheet of the quarter. */
   private pill = h("button", { type: "button", class: "pill", dataset: { act: "sheet" }, attrs: { "aria-expanded": "false" }, onclick: () => this.showSheet(!!this.sheet.hidden) });
   private pillName = h("span", { class: "name" });
@@ -73,10 +81,10 @@ export class Ui {
   private dock = h("div", { class: "dock" });
   /** The titles of the two parts of the list. */
   private titles = { building: h("h3", {}, "Bâtiments"), decor: h("h3", {}, "Déco") };
-  private fill = button("fill", "plain", () => this.random(), "Compléter", "dice");
+  private fills = LEVELS.map((name, i) => h("button", { type: "button", dataset: { act: "fill", level: String(i + 1) }, onclick: () => this.random(i) }, h("span", {}, name), h("small", {})));
   private stopBtn = button("stop", "stop", () => this.stop(), "Stop");
-  /** Under the title, centred: « Compléter » and its « Stop ». */
-  private under = h("div", { class: "under" }, this.fill, this.stopBtn);
+  /** Under the title, centred: « Compléter » to one of the three levels, and its « Stop ». */
+  private under = h("div", { class: "under", attrs: { role: "group", "aria-label": "Compléter" } }, ...this.fills, this.stopBtn);
   private fullBtn = square("hide", "Plein écran", () => this.setQuiet(true), "full", "sq big");
   private mini = h("div", { class: "mini" });
   private showBtn = button("show", "plain", () => this.setQuiet(false), "Menus", "less");
@@ -111,6 +119,9 @@ export class Ui {
     this.pill.append(h("span", { class: "words" }, this.pillName, this.pillSub), h("i", { class: "glyph help" }));
     this.head.append(this.homeBtn, this.wreckBtn, this.hint);
     this.side.append(this.head, this.list);
+    this.sheet.append(
+      h("header", {}, h("div", { class: "words" }, this.sheetName, this.sheetCount), this.closeBtn, h("div", { class: "bar" }, this.sheetBar)),
+      this.sheetBody, button("done", "shut", () => this.showSheet(false), "Fermer"));
     this.sheet.hidden = true;
     this.dock.append(this.fullBtn);
     this.mini.append(this.showBtn, this.stopMini);
@@ -166,13 +177,9 @@ export class Ui {
   /** What the menus cover of the map, px each side: read from the final layout, never from a box that slides. */
   free(): Free {
     if (this.homeOn) return { top: 8, bottom: 8, left: 8, right: 8 };
-    const f: Free = this.quiet
+    return this.quiet
       ? { top: this.againBtn.offsetTop + this.againBtn.offsetHeight + 8, bottom: innerHeight - this.mini.offsetTop + 8, left: 8, right: 8 }
       : { top: this.under.offsetTop + this.under.offsetHeight, bottom: this.dock.offsetHeight, left: this.side.offsetWidth, right: 8 };
-    if (this.sheet.hidden) return f;
-    // the sheet lies at the foot of the window, or at its right when the window is wide
-    const { offsetLeft: x, offsetTop: y } = this.sheet;
-    return innerWidth > innerHeight ? { ...f, right: innerWidth - x + 8 } : { ...f, bottom: innerHeight - y + 8 };
   }
 
   say(s: Say): void {
@@ -185,7 +192,6 @@ export class Ui {
   /** A tap on the map: the piece under it (its card opens) or nothing (the card closes). */
   tap(hit: { id: number; unit: Unit } | null): void {
     if (this.homeOn || !this.demo) return;
-    if (!this.sheet.hidden) return this.showSheet(false);
     if (this.quiet) return;
     if (!hit) return this.closeCut();
     const same = this.cut && this.cut.id === hit.id && this.cut.unit === hit.unit;
@@ -316,7 +322,7 @@ export class Ui {
     this.world.hidden = !p;
     if (!p) return;
     const built = demo.agesIn(p.build), def = demo.def(p.build), { done, coming, max } = demo.size(p);
-    const full = done + coming >= max, lucky = demo.lucky(p.id);
+    const lucky = demo.lucky(p.id);
     const view = this.age(built);
     if (this.cardsOf !== p.id) this.build(demo, p, def);
     // the title: the name, then the age and the count
@@ -329,8 +335,12 @@ export class Ui {
     this.wreckBtn.setAttribute("aria-pressed", String(this.wrecking));
     this.hint.hidden = !this.wrecking;
     // the random pieces, or the stop while they come (also in full screen)
-    this.fill.toggleAttribute("disabled", full);
-    this.fill.hidden = lucky > 0;
+    demo.levels(p).forEach((n, i) => {
+      const b = this.fills[i];
+      b.querySelector("small")!.textContent = String(n);
+      b.toggleAttribute("disabled", done + coming >= n);
+      b.hidden = lucky > 0;
+    });
     this.stopBtn.hidden = this.stopMini.hidden = lucky <= 0;
     // the same quarter once more: when nothing comes any more (its place stays, for the town not to move)
     this.againBtn.toggleAttribute("disabled", lucky > 0 || demo.busy(p.id));
@@ -354,7 +364,7 @@ export class Ui {
       }
       card.setAttribute("aria-disabled", String((card as HTMLButtonElement).disabled));
     }
-    for (const part of ["building", "decor"] as const) {
+    for (const part of ["decor", "building"] as const) {
       this.titles[part].hidden = !demo.kinds(p).some((k) => demo.groupOf(k) === part && !this.cards.get(k.id)?.hidden);
     }
     if (!this.sheet.hidden) this.drawSheet();
@@ -365,20 +375,28 @@ export class Ui {
     return built.includes(this.pick.age) ? this.pick.age : built[0];
   }
 
-  /** The sheet of the quarter: what all its pieces give together. */
+  /** The sheet of the quarter: what all its pieces give together. While it is open, nothing behind it can be reached. */
   private showSheet(on: boolean): void {
     this.closeCut();
     this.sheet.hidden = !on;
     this.pill.setAttribute("aria-expanded", String(on));
     this.helpBtn.setAttribute("aria-expanded", String(on));
-    if (on) this.drawSheet();
-    this.act.reframe();
+    for (const el of [this.pill, this.under, this.side, this.dock, this.againBtn, this.helpBtn, this.mini]) el.toggleAttribute("inert", on);
+    if (!on) return;
+    this.drawSheet();
+    this.sheetBody.scrollTop = 0;
+    this.closeBtn.focus();
+  }
+
+  /** A tap on the empty background of the sheet closes it. */
+  private backdrop(e: Event): void {
+    if (e.target === this.sheet || e.target === this.sheetBody) this.showSheet(false);
   }
 
   private drawSheet(): void {
     const { demo } = this, p = demo?.town;
     if (!demo || !p) return;
-    const { done, max } = demo.size(p), parts = sheetOf(demo.state, demo.rules, p), left = max - done, at = this.sheet.querySelector(".body")?.scrollTop ?? 0;
+    const { done, max } = demo.size(p), parts = sheetOf(demo.state, demo.rules, p), left = max - done, at = this.sheetBody.scrollTop;
     const glyph = (name: Glyph) => h("i", { class: `glyph ${name}` });
     // a sum: its icon, its number, and its ages when it has several
     const tile = (x: SheetPart) => h("div", { class: `tile ${x.icon}` }, glyph(x.icon),
@@ -388,25 +406,24 @@ export class Ui {
       h("div", { class: "what" }, h("b", {}, r.name, (r.times ?? 1) > 1 ? h("em", { class: "times" }, `× ${r.times}`) : null), r.value ? h("span", {}, r.value) : null),
       r.workers ? h("span", { class: "hands", attrs: { role: "img", "aria-label": `${r.workers} travailleur${r.workers > 1 ? "s" : ""}` } }, glyph("worker"), h("b", {}, String(r.workers))) : null);
     const sums = parts.filter((x) => x.total), lists = parts.filter((x) => !x.total);
-    const body = h("div", { class: "body" },
+    this.sheetName.textContent = demo.def(p.build).name;
+    this.sheetCount.textContent = left ? `${done} morceaux sur ${max}` : `Complet : ${max} morceaux`;
+    this.sheetBar.style.width = `${Math.round(100 * done / max)}%`;
+    this.sheetBody.replaceChildren(...[
       sums.length ? h("div", { class: "tiles" }, ...sums.map(tile)) : null,
       ...lists.map((x) => h("section", {}, h("h2", {}, glyph(x.icon), x.title), h("ul", {}, ...x.rows.map(line)))),
-      parts.length ? null : h("p", {}, "Ce quartier ne donne encore rien : ajoute des morceaux."));
-    const bar = h("div", { class: "bar" }, h("i", { style: { width: `${Math.round(100 * done / max)}%` } }));
-    this.sheet.replaceChildren(
-      h("header", {}, h("div", {}, h("h1", {}, demo.def(p.build).name), h("p", {}, left ? `${done} morceaux sur ${max}` : `Complet : ${max} morceaux`)),
-        square("close", "Fermer", () => this.showSheet(false), "close", "sq shutter")),
-      bar, body);
-    body.scrollTop = at;
+      parts.length ? null : h("section", {}, h("p", {}, "Ce quartier ne donne encore rien : ajoute des morceaux.")),
+    ].filter((x) => x !== null));
+    this.sheetBody.scrollTop = at;
   }
 
-  /** The cards of the pieces: the buildings first, then the decorations, in one list. */
+  /** The cards of the pieces: the decorations first, then the buildings, in one list. */
   private build(demo: Demo, p: Placed, def: BuildDef): void {
     this.cardsOf = p.id;
     this.seen?.disconnect();
     this.blank.clear();
     this.cards.clear();
-    this.list.replaceChildren(this.titles.building, this.titles.decor);
+    this.list.replaceChildren(this.titles.decor, this.titles.building);
     // a picture is made when its card comes into sight
     const seen: IntersectionObserver = this.seen = new IntersectionObserver((all) => {
       for (const e of all) {
@@ -424,7 +441,7 @@ export class Ui {
         h("span", { class: "info" }, h("b", {}, k.name), g.recipe ? this.recipe(demo.rules, g.recipe) : null,
           ...g.texts.map((t) => h("p", { class: "says" }, t)), h("p", { class: "why" }))) as HTMLElement;
       this.cards.set(k.id, card);
-      if (demo.groupOf(k) === "building") this.titles.decor.before(card);
+      if (demo.groupOf(k) === "decor") this.titles.building.before(card);
       else this.list.append(card);
       seen.observe(card);
     }
@@ -463,17 +480,16 @@ export class Ui {
       ...side(r.in), h("span", { class: "arrow" }, "→"), ...side(r.out));
   }
 
-  /** « Compléter »: the pieces come by themselves; full screen when there is room left. */
-  private random(): void {
+  /** « Petit », « Moyen », « Grand »: the pieces come by themselves up to that level; full screen when there is room left. */
+  private random(level: number): void {
     const { demo } = this;
     const p = demo?.town;
     if (!demo || !p) return;
     this.closeCut();
     this.wrecking = false;
-    const { done, coming, max } = demo.size(p);
-    const room = done + coming < max;
-    demo.random(p.id, max - done - coming, this.age(demo.agesIn(p.build)));
-    if (room) return this.setQuiet(true);
+    const { done, coming } = demo.size(p), total = demo.levels(p)[level];
+    demo.fillTo(p.id, total, this.age(demo.agesIn(p.build)));
+    if (done + coming < total) return this.setQuiet(true);
     this.draw();
   }
 
@@ -503,7 +519,7 @@ export class Ui {
   }
 
   private shutSheet(): void {
-    this.sheet.hidden = true;
+    this.showSheet(false);
   }
 
   /** The class the layout reads: the full screen. */

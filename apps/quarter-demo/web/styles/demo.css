@@ -86,14 +86,19 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .pill { position: absolute; top: var(--top); left: var(--at); right: var(--right); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: var(--panel); text-align: center; }
 .pill .words { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: normal; }
 .pill .glyph { color: var(--gold); }
-/* the sheet of the quarter: at the foot of the window, the quarter stays in sight above it; it scrolls */
-.sheet { position: absolute; z-index: 3; left: max(0px, calc(50% - 260px)); right: max(0px, calc(50% - 260px)); bottom: 0; max-height: 58%; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #2f2f31; box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); pointer-events: auto; overflow: hidden; }
-.sheet header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 10px 16px; }
-.sheet h1 { font-size: 18px; text-align: left; }
-.sheet .shutter { border-radius: 50%; background: #fff; color: #1d1d1f; }
-.sheet .bar { flex: none; height: 4px; background: #1d1d1f; }
+/* the sheet of the quarter: over the whole window and everything in it; the map is guessed behind, what it says stands on solid blocks */
+.sheet { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: var(--top) var(--right) var(--bottom) var(--left); background: rgba(16, 16, 18, .75); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: auto; }
+.sheet > * { width: 100%; max-width: 720px; }
+.sheet header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 8px 8px 16px; border-radius: 16px; background: #2f2f31; }
+.sheet header .words { flex: 1; min-width: 0; }
+.sheet h1 { font-size: 20px; text-align: left; }
+.sheet .shutter { width: 56px; height: 56px; min-width: 56px; min-height: 56px; border-radius: 50%; background: #fff; color: #1d1d1f; }
+.sheet .shutter .glyph { width: 30px; height: 30px; }
+.sheet .bar { width: 100%; height: 6px; margin-right: 8px; border-radius: 3px; overflow: hidden; background: #1d1d1f; }
 .sheet .bar i { display: block; height: 100%; background: var(--gold); }
-.sheet .body { min-height: 0; padding: 12px 16px calc(var(--bottom) + 12px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.sheet .body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.sheet .body > * { flex: none; }
+.sheet .shut { flex: none; min-height: 56px; font-size: 18px; font-weight: 700; }
 /* the sums: an icon, a large number, its unit */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .tile { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; padding: 10px 12px; border-radius: 12px; background: #3d3d40; }
@@ -101,7 +106,7 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .tile b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .tile span { grid-column: 1 / -1; margin-top: 2px; font-size: 14px; }
 .tile small { grid-column: 1 / -1; color: var(--dim); font-size: 12px; }
-.sheet section { margin-top: 16px; }
+.sheet section { padding: 12px 14px; border-radius: 16px; background: #2f2f31; }
 .sheet h2 { display: flex; align-items: center; gap: 8px; }
 .sheet h2 .glyph { width: 18px; height: 18px; }
 .sheet ul { list-style: none; margin-top: 4px; }
@@ -116,26 +121,22 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 /* its workers */
 .sheet .hands { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 54px; padding: 5px 10px; border-radius: 10px; background: #1d1d1f; font-size: 16px; font-variant-numeric: tabular-nums; }
 .sheet .hands .glyph { width: 18px; height: 18px; color: var(--gold); }
-/* a wide window: at the right, the whole height */
-@media (orientation: landscape) {
-  .sheet { left: auto; right: 0; top: 0; width: min(380px, 48%); max-height: none; border-radius: 20px 0 0 20px; }
-  .sheet header { padding-right: calc(var(--right) + 4px); }
-  .sheet .body { padding-right: calc(var(--right) + 8px); }
-}
 .pill .name { color: var(--gold); font-size: 15px; line-height: 1.2; }
 .pill .sub { color: var(--dim); font-size: 13px; line-height: 1.2; }
 .pill b { color: var(--dim); }
-/* « Compléter » and « Stop », under the title and centred on it: only the buttons take touches */
-.under { position: absolute; top: calc(var(--top) + 54px); left: var(--at); right: var(--right); display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+/* « Compléter » (one button for each level) and « Stop », under the title and centred on it: only the buttons take touches */
+.under { position: absolute; top: calc(var(--top) + 54px); left: var(--at); right: var(--right); display: flex; justify-content: center; gap: 4px; pointer-events: none; }
+.under [data-level] { flex: 1 1 0; max-width: 96px; min-width: 0; min-height: 48px; flex-direction: column; gap: 0; padding: 2px; font-size: 14px; line-height: 1.2; }
+.under small { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* the drawer: the whole height, at the left, always there */
 .side { position: absolute; top: 0; left: 0; bottom: 0; width: var(--drawer); display: flex; flex-direction: column; gap: 6px; padding: var(--top) 6px 8px var(--left); background: var(--solid); box-shadow: 2px 0 10px rgba(0, 0, 0, .45); }
-/* the head of the drawer: the way back to the menu, the switch between building and demolition, and its hint */
-.head { flex: none; display: flex; flex-direction: column; gap: 6px; }
-.wreck { position: relative; width: 100%; justify-content: space-between; gap: 4px; padding: 0 8px; background: var(--green); font-size: 13px; font-weight: 700; }
-/* its icon only shows in the wide drawer of a phone on its side: the narrow one has room for the name and the switch */
-.wreck .glyph { display: none; width: 18px; height: 18px; }
-.wreck .switch { flex: none; position: relative; width: 28px; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .35); transition: background .22s; }
+/* the head of the drawer: the way back to the menu, the switch between building and demolition (each as large as a card of the list), and its hint */
+.head { flex: none; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.head button { flex: none; width: 100%; height: 108px; flex-direction: column; gap: 6px; padding: 6px; font-size: 16px; font-weight: 700; }
+.head button .glyph { width: 52px; height: 52px; }
+.wreck { position: relative; background: var(--green); }
+.wreck .switch { position: absolute; top: 6px; right: 6px; width: 28px; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, .35); transition: background .22s; }
 .wreck .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .22s; }
 .wreck.on { background: var(--danger); box-shadow: inset 0 0 0 2px var(--red); }
 .wreck.on .switch { background: var(--red); }
@@ -215,13 +216,6 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 .toast.bad { box-shadow: inset 0 0 0 2px var(--red); }
 #ui.home-on .toast { top: calc(var(--top) + 8px); left: var(--left); }
 
-/* a wide window with the sheet open: the title and the buttons move into what stays free at its left */
-@media (orientation: landscape) {
-  .world:has(.sheet:not([hidden])) :is(.pill, .under) { right: calc(min(380px, 48%) + 8px); }
-  .world:has(.sheet:not([hidden])) .dock { right: min(380px, 48%); }
-  .world:has(.sheet:not([hidden])) :is(.again, .mini) { left: calc(50% - min(190px, 24%)); }
-}
-
 /* full screen: the map alone, with its small buttons */
 #ui.quiet .pill, #ui.quiet .under, #ui.quiet .side, #ui.quiet .dock, #ui.quiet .cut, #ui.quiet .toast { display: none; }
 
@@ -235,7 +229,9 @@ button.stop { background: var(--gold); color: #1d1d1f; }
   .col { gap: 6px; }
   /* the hint is left out, for the list to keep its height */
   .hint { display: none; }
-  .wreck .glyph { display: block; }
+  .head button { height: 64px; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px; }
+  .head button .glyph { width: 40px; height: 40px; }
+  .wreck .switch { top: 4px; right: 4px; }
   /* a card is a row: its picture at the left, its name and what it gives at the right */
   .piece { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 4px; text-align: left; }
   .piece .art { flex: none; width: 56px; height: 56px; }

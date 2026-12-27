@@ -240,6 +240,11 @@ export class Demo {
   size(p: Placed): { done: number; coming: number; max: number } {
     return { done: unitsOf(p.grow!.done).length, coming: unitsOf(p.grow!.order?.units ?? []).length + (this.luck.get(p.id)?.left ?? 0), max: growsOf(this.rules, p)!.max };
   }
+  /** The counts of the three levels of a quarter (small, medium, large): those the game gives it, else one third, two thirds and all of it. */
+  levels(p: Placed): number[] {
+    const { max } = this.size(p), sizes = this.usual.get(p.build)!.sizes;
+    return (sizes?.length === 3 ? sizes : [1, 2, 3].map((n) => Math.ceil(max * n / 3))).map((n) => Math.min(n, max));
+  }
   count(p: Placed, kind: string): number {
     return unitsOf(p.grow!.done).filter((k) => k === kind).length;
   }
@@ -341,6 +346,13 @@ export class Demo {
     const was = this.luck.get(id);
     this.luck.set(id, { left: (was?.left ?? 0) + left, tries: (was?.tries ?? 0) + left * TRIES, age });
     this.settle();
+  }
+  /** Pieces at random until the quarter counts `total`, those still to come included; nothing when it is there already. */
+  fillTo(id: number, total: number, age?: number): void {
+    const p = this.quarter(id);
+    if (!p) return;
+    const { done, coming } = this.size(p);
+    if (done + coming < total) this.random(id, total - done - coming, age);
   }
   /** Pieces « au hasard » still to come. */
   lucky(id: number): number {

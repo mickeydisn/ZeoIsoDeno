@@ -183,6 +183,20 @@ Deno.test("ages: an open quarter takes pieces at random of the age asked", async
   assertEquals(demo.ageOf("grow_home6", kinds[0]), 6);
 });
 
+Deno.test("demo: a quarter fills to its first level, then its second, and a reached level does nothing", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
+  const [small, medium] = demo.levels(p());
+  assert(small < medium && medium < demo.size(p()).max, "the sizes of the game are kept");
+  for (const total of [small, medium]) {
+    demo.fillTo(id, total, 6);
+    await rest();
+    assertEquals(demo.size(p()).done, total);
+  }
+  demo.fillTo(id, small, 6);
+  await rest();
+  assertEquals([demo.size(p()).done, demo.lucky(id)], [medium, 0]);
+});
+
 Deno.test("demo: a quarter that fills itself waits between two pieces, stops when told, and dies with its world", async () => {
   const waits: (() => void)[] = [], { demo, rest } = start("flat", new Memory(), answer, (go) => waits.push(go));
   demo.create("grow_home6", { age: 6, fill: true });
