@@ -4,11 +4,13 @@
  * asks, the generator answers (`grow`), as in the game. Pure: tested without a browser.
  *
  *   demo.create("grow_home6", { age: 6, fill: true });   // a new world: its quarter is placed and built by itself
- *   demo.add(id, "ring6"); demo.random(id, 5, 6); demo.stop(id); demo.undo(id); demo.flag(id, at);
+ *   demo.add(id, "ring6"); demo.random(id, 5, 6); demo.stop(id); demo.flag(id, at);
  *   demo.cutPlan(id, unit, (plan) => demo.demolish(id, plan.units));
+ *   demo.removals(id); demo.demolishKind(id, "ring6");   // one building of a kind, when the game lets it leave
  */
-import { askUnits, growRoom, growsOf, merged, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
-import { cutAsk, cutLoss, stillFits } from "@iso-engine/game/growRemove.ts";
+import { askUnits, growRoom, growsOf, merged, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { cutAsk, cutLoss, growRemovable, stillFits } from "@iso-engine/game/growRemove.ts";
+import { say as rulesSay } from "@iso-engine/game/rules.ts";
 import type { GrowAnswer, GrowAsk, GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -94,6 +96,15 @@ export interface CutPlan {
   why?: string;
 }
 
+/** One kind of piece a quarter has: may one leave it now? */
+export interface Removal {
+  kind: string;
+  n: number;
+  /** "asking": the generator has not answered yet, or something is being built. "held": it stays, `why` says it. */
+  state: "ok" | "asking" | "held";
+  why?: string;
+}
+
 export interface DemoParts {
   /** The rules as the server gives them. */
   rules: Rules;
@@ -110,7 +121,6 @@ export interface DemoParts {
 
 const NO_ROOM = "Pas la place ici : essaie un peu plus loin.";
 const TIED = "Ce morceau tient tout le quartier : il ne peut pas partir seul.";
-const CUT_NO = "Ce morceau ne peut pas partir sans casser le quartier.";
 /** Tries of « au hasard » for one piece asked, before it says there is no room left. */
 const TRIES = 3;
 /** Pieces of a quarter that fills itself. */
@@ -119,9 +129,6 @@ export const FILL = 20;
 const STEP = 0.001;
 /** Where a new quarter is tried, one spot after the other: the centre, then points round it. */
 const SPOTS: Point[] = [[0, 0], [45, 0], [0, 45], [-45, 0], [0, -45], [45, 45], [-45, -45], [45, -45], [-45, 45], [90, 0], [0, 90], [-90, 0]].map(([x, y]) => ({ x, y }));
-/** Demolitions that can be taken back. */
-const HISTORY = 10;
-
 export class Demo {
   readonly rules: Rules;
   readonly session: GameSession;
@@ -133,6 +140,8 @@ export class Demo {
 
   /** The same builds with the limits of the game: « au hasard » follows them, for a quarter with a bit of everything. */
   private usual = new Map<string, GrowsDef>();
+  /** The rules of the game as they are, the size of the quarters apart: they say what may be taken down. */
+  private limits: Rules;
   private grow: GrowOff;
   private dice: () => number;
   /** Bumped by each new world: a spot found for an older one is dropped. */
@@ -147,14 +156,15 @@ export class Demo {
   private closed = false;
   /** The kinds that found no room, by quarter, until it changes. */
   private full = new Map<number, Set<string>>();
-  /** The states before each demolition: `after` is the signature of the quarter once the cut is done (null: not yet). */
-  private history: { id: number; state: GameState; after: string | null }[] = [];
+  /** The generator's answers on which kind may leave, for the quarter as it is (see removals). */
+  private removable: { key: string; answers: Map<string, number[] | null>; asking: string | null } | null = null;
   /** The tiles of each unit of a quarter, by the building's config. */
   private owned: { key: string; of: Map<string, number | "heart"> } | null = null;
 
   constructor(private parts: DemoParts) {
     this.rules = demoRules(parts.rules);
     for (const b of parts.rules.builds) if (b.grows) this.usual.set(b.id, b.grows);
+    this.limits = { ...parts.rules, builds: parts.rules.builds.map((b) => b.grows?.sizes ? { ...b, grows: { ...b.grows, sizes: b.grows.sizes.map(() => b.grows!.max) } } : b) };
     this.ages = kindAges(this.rules);
     this.grow = parts.grow;
     this.dice = parts.random ?? Math.random;
@@ -335,51 +345,6 @@ export class Demo {
     return ids.find((_, i) => (at -= weight[i]) < 0) ?? ids.at(-1);
   }
 
-  /** The last piece goes: one that is still to come first. A demolition is taken back whole, when nothing was added since. */
-  undo(id: number): boolean {
-    const p = this.quarter(id), units = unitsOf(p?.grow?.order?.units ?? []);
-    if (!p) return false;
-    const last = this.history.at(-1);
-    if (last?.id === id && this.restorable(p)) {
-      this.history.pop(), this.full.delete(id);
-      Object.assign(this.session.state, structuredClone(last.state));
-      this.settle(), this.onChange();
-      return true;
-    }
-    if (this.lucky(id)) return this.stop(id), true;
-    // the one that grows now is not taken back in its middle
-    if (units.length > 1 || (units.length && !p.grow!.order!.asked)) {
-      const ok = this.act({ type: "growOrder", id, units: merged(units.slice(0, -1)) });
-      return this.settle(), ok;
-    }
-    const n = unitsOf(p.grow!.done).length;
-    if (!n || units.length || p.grow!.cut) return false;
-    const ok = this.act({ type: "growRemove", id, units: [n - 1] });
-    this.settle();
-    return ok;
-  }
-
-  /** Something can be taken back: a piece of the quarter, one still to come, a « au hasard » to stop, or a demolition. */
-  canUndo(id: number): boolean {
-    const p = this.quarter(id);
-    if (!p?.grow) return false;
-    if (this.lucky(id) || (this.history.at(-1)?.id === id && this.restorable(p))) return true;
-    const units = unitsOf(p.grow.order?.units ?? []);
-    if (units.length) return units.length > 1 || !p.grow.order!.asked;
-    return !this.busy(id) && unitsOf(p.grow.done).length > 0;
-  }
-
-  /** A demolition whose state can be given back: it is the last thing that happened to the quarter, and nothing grows nor is asked. */
-  private restorable(p: Placed): boolean {
-    const last = this.history.at(-1);
-    return !!last && last.id === p.id && last.after !== null && last.after === this.signature(p) && !this.lucky(p.id) && !p.grow!.order;
-  }
-
-  /** What the quarter is, for a demolition to be recognised: its pieces, one by one (its cuts are left out: a piece taken back adds one). */
-  private signature(p?: Placed): string {
-    return p ? JSON.stringify(unitsOf(p.grow!.done)) : "";
-  }
-
   /** Something grows or leaves now: an order or a cut in hand. */
   busy(id: number): boolean {
     const g = this.quarter(id)?.grow;
@@ -428,7 +393,11 @@ export class Demo {
     const was = this.shape(p), { state, rules } = this;
     // the answer is for the quarter as it is asked: a change meanwhile makes it void
     const finish = (out: CutPlan) => done(this.shape(this.quarter(id)) === was ? out : plan(false, [unit], { why: "Le quartier a changé : essaie encore." }));
-    const refused = (units: number[]) => cutLoss(state, rules, p, units).why ? CUT_NO : null;
+    // the reason of the game, as the window of the game says it
+    const refused = (units: number[]): string | null => {
+      const no = cutLoss(state, this.limits, p, units).why;
+      return no ? rulesSay(rules, no.code, no.vars) : null;
+    };
     const ask = (units: number[], then: (undone: { out: number[]; tiles: number[]; again: number[] } | null) => void) => {
       const a = cutAsk(state, rules, this.parts.view.growLand?.(state), p, units);
       this.grow(a, (answer) => then(answer.ok && answer.undone && stillFits(a, answer) ? answer.undone : null));
@@ -439,7 +408,8 @@ export class Demo {
       if (undone) return finish(plan(true, [...undone.out], { also: undone.out.length - 1, again: undone.again.length }));
       const group = this.leaving(p, unit);
       if (group.length < 2) return finish(plan(false, [unit], { why: TIED }));
-      if (refused(group)) return finish(plan(false, [unit], { why: CUT_NO }));
+      const no = refused(group);
+      if (no) return finish(plan(false, [unit], { why: no }));
       ask(group, (more) => finish(more ? plan(true, [...more.out], { also: more.out.length - 1, again: more.again.length }) : plan(false, [unit], { why: TIED })));
     });
   }
@@ -455,18 +425,81 @@ export class Demo {
     return JSON.stringify(p && [p.grow!.done, p.grow!.cuts ?? 0, p.grow!.grown.length]);
   }
 
-  /** Takes these units of the quarter down, as the rules and the generator allow. The state before is kept to give them back. */
+  /** Takes these units of the quarter down, as the rules and the generator allow. */
   demolish(id: number, units: number[]): boolean {
     const p = this.quarter(id);
     this.luck.delete(id);
     if (!p?.grow || this.busy(id)) return false;
-    this.history.push({ id, state: structuredClone(this.state), after: null });
-    if (this.history.length > HISTORY) this.history.shift();
     const ok = this.act({ type: "growRemove", id, units });
-    if (!ok) this.history.pop();
     this.full.delete(id);
     this.settle();
     return ok;
+  }
+
+  /**
+   * For each kind a quarter has: may one unit of it leave now? The game judges first (`cutLoss`), then the generator is
+   * asked, one kind at a time, for the unit that would leave. Nothing is asked while a piece grows or leaves, nor
+   * while « au hasard » still draws pieces: every kind is "asking" then.
+   */
+  removals(id: number): Removal[] {
+    const p = this.quarter(id);
+    if (!p?.grow) return [];
+    const every = growRemovable(this.limits, p);
+    if (this.busy(id) || this.lucky(id) > 0) return every.map(({ kind, n }): Removal => ({ kind, n, state: "asking" }));
+    const memo = this.answersOf(p), all = settledOf(p);
+    // the answers are asked after this run, never in its middle
+    queueMicrotask(() => this.askNext(id));
+    return every.map(({ kind, n, why }): Removal => {
+      const no = cutLoss(this.state, this.limits, p, [all.findLastIndex((x) => x === kind)]).why ?? why;
+      if (no) return { kind, n, state: "held", why: rulesSay(this.rules, no.code, no.vars) };
+      if (!memo.answers.has(kind)) return { kind, n, state: "asking" };
+      return memo.answers.get(kind) ? { kind, n, state: "ok" } : { kind, n, state: "held", why: rulesSay(this.rules, "grow_cut_shape") };
+    });
+  }
+
+  /** Takes one building of a kind down, when `removals` says it may leave; otherwise says why. */
+  demolishKind(id: number, kind: string): boolean {
+    const r = this.removals(id).find((x) => x.kind === kind);
+    if (!r) return false;
+    if (r.state !== "ok") {
+      if (r.why) this.say({ text: r.why, bad: true });
+      return false;
+    }
+    const out = this.removable?.answers.get(kind);
+    return !!out && this.demolish(id, out);
+  }
+
+  /** The answers kept for a quarter as it is: a change of its pieces, cuts or tiles starts them anew. */
+  private answersOf(p: Placed): { key: string; answers: Map<string, number[] | null>; asking: string | null } {
+    const key = this.keyOf(p);
+    if (this.removable?.key !== key) this.removable = { key, answers: new Map(), asking: null };
+    return this.removable;
+  }
+
+  private keyOf(p: Placed): string {
+    return `${p.id}:${this.shape(p)}`;
+  }
+
+  /** Asks the generator about the next kind not answered yet: one at a time, the next one once an answer came. */
+  private askNext(id: number): void {
+    const p = this.quarter(id), memo = this.removable;
+    if (!p?.grow || !memo || memo.asking !== null || this.closed || this.busy(id) || this.lucky(id) > 0 || memo.key !== this.keyOf(p)) return;
+    const all = settledOf(p), unitOf = (kind: string) => all.findLastIndex((x) => x === kind);
+    const next = growRemovable(this.limits, p).find(({ kind, why }) => !memo.answers.has(kind) && !(cutLoss(this.state, this.limits, p, [unitOf(kind)]).why ?? why));
+    if (!next) return;
+    const ask = cutAsk(this.state, this.rules, this.parts.view.growLand?.(this.state), p, [unitOf(next.kind)], true);
+    memo.asking = next.kind;
+    this.grow(ask, (answer) => {
+      memo.asking = null;
+      const now = this.quarter(id);
+      // an answer for an old quarter, an old world or a closed demo is dropped
+      if (this.closed || this.removable !== memo || !now || memo.key !== this.keyOf(now)) return;
+      // one building leaves: the unit the generator takes out, when it fits where the quarter is
+      const out = answer.ok && answer.undone && answer.undone.out.length === 1 && stillFits(ask, answer) ? answer.undone.out : null;
+      memo.answers.set(next.kind, out);
+      this.onChange();
+      this.askNext(id);
+    });
   }
 
   /** The unit that owns a tile of a quarter: its neighbour's when it only closes it (a wall, a fence). "heart": the start; null: none. */
@@ -494,9 +527,9 @@ export class Demo {
 
   // ---------- the world ----------
 
-  /** Everything goes: no quarter, no luck, no history. */
+  /** Everything goes: no quarter, no luck, no answer kept. */
   private empty(): void {
-    this.luck.clear(), this.full.clear(), this.history = [], this.aims++, this.kept = null;
+    this.luck.clear(), this.full.clear(), this.removable = null, this.aims++, this.kept = null;
     this.open = null;
     this.session.restart({ seed: 1 + Math.floor(this.dice() * 1e6) });
     this.unlock();
@@ -535,7 +568,6 @@ export class Demo {
 
   private heard(e: GameEvent): void {
     const name = (id: number, kind: string) => this.quarter(id) && this.kinds(this.quarter(id)!).find((k) => k.id === kind)?.name;
-    const last = this.history.at(-1);
     if (e.type === "refused") this.say({ text: e.text, bad: true });
     if (e.type === "growReady") {
       const { session } = this, game = this.state.seed;
@@ -550,8 +582,6 @@ export class Demo {
       }));
     }
     if (e.type === "grown" || e.type === "growCut") this.full.delete(e.id);
-    if (e.type === "growCut" && last?.id === e.id && last.after === null) last.after = this.signature(this.quarter(e.id));
-    if (e.type === "growCutFailed" && last?.id === e.id && last.after === null) this.history.pop();
     if (e.type === "grown" && this.parts.pause && this.luck.has(e.id)) {
       const { id } = e;
       this.resting.add(id);

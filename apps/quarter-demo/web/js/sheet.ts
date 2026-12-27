@@ -1,7 +1,7 @@
 /** What the open quarter gives, all its pieces together, for its sheet: homes, storage, trades, knowledge and bonuses. The numbers are those of the rules. Pure. */
 import { growsOf } from "@iso-engine/game/growing.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { type Gain, kindGains } from "../../../../libs/web/gameUi/build/gains.ts";
 import { GRID_NAME } from "../../../../libs/web/gameUi/build/extrasInfo.ts";
 
@@ -13,6 +13,15 @@ export interface SheetPart {
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
 const many = (n: number, word: string) => `${fmt(n)} ${word}${n > 1 ? "s" : ""}`;
+
+/** What a work building gives the grid and the streets, `n` of it: power, a pole, light. */
+export function netGains(work: BuildDef, n: number): string[] {
+  const out: string[] = [];
+  if (work.power?.gives) out.push(`+${work.power.gives * n} ${GRID_NAME[work.power.grid]}`);
+  if (work.pole) out.push(`courant à ${work.pole.radius} cases`);
+  if (work.light) out.push(`lumière à ${work.light.radius} cases`);
+  return out;
+}
 
 export function sheetOf(s: GameState, rules: Rules, p: Placed): SheetPart[] {
   const def = rules.builds.find((b) => b.id === p.build)!, g = growsOf(rules, p)!;
@@ -39,9 +48,7 @@ export function sheetOf(s: GameState, rules: Rules, p: Placed): SheetPart[] {
     if (work.school) add(study, work.age, sum("research"));
     else if (pace) crafts.push({ name, value: `${pace.text.replace(/^\S+/, fmt(sum("pace")))} · ${many(sum("places"), "place")}` });
     else if (has("places")) crafts.push({ name, value: many(sum("places"), "place") });
-    if (work.power?.gives) bonus.push({ name, value: `+${work.power.gives * n} ${GRID_NAME[work.power.grid]}` });
-    if (work.pole) bonus.push({ name, value: `courant à ${work.pole.radius} cases` });
-    if (work.light) bonus.push({ name, value: `lumière à ${work.light.radius} cases` });
+    for (const value of netGains(work, n)) bonus.push({ name, value });
     for (const key of ["boost", "aura", "haul"]) if (has(key)) bonus.push({ name, value: `+ ${has(key)!.text}` });
   }
   if (hands) bonus.push({ name: "Bras en plus", value: `${many(hands, "place")} pour les ateliers` });

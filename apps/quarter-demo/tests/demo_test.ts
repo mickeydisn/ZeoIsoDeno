@@ -65,25 +65,19 @@ Deno.test("demo: a new world replaces the old one, in the same save", async () =
   assertEquals([start("flat", store).demo.quarters().map((p) => p.build), said], [[home], []]);
 });
 
-Deno.test("demo: pieces are added, by hand and at random, and the last one taken back", async () => {
+Deno.test("demo: pieces are added, by hand and at random", async () => {
   const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
   assert(demo.add(id, "ring6"));
   assert(demo.add(id, "wave6"), "a second one waits for the first");
   await rest();
   // the first tower comes with the quarter
   assertEquals([demo.count(p(), "ring6"), demo.count(p(), "wave6"), demo.size(p()).coming], [2, 1, 0]);
-  const tiles = p().grow!.grown.length;
   demo.random(id, 5);
   await rest();
   assertEquals(demo.size(p()).done, 8);
-  for (let i = 0; i < 5; i++) assert(demo.undo(id)), await rest();
-  assertEquals([demo.size(p()).done, demo.count(p(), "ring6"), demo.count(p(), "wave6")], [3, 2, 1]);
-  assertEquals(p().grow!.grown.length, tiles);
-  for (let i = 0; i < 3; i++) demo.undo(id), await rest();
-  assertEquals([demo.undo(id), demo.size(p()).done], [false, 0]);
 });
 
-Deno.test("demo: a piece in the middle is taken down, the others stay, and undo gives it back", async () => {
+Deno.test("demo: a piece in the middle is taken down, and the others stay", async () => {
   const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
   demo.random(id, 9);
   await rest();
@@ -107,10 +101,39 @@ Deno.test("demo: a piece in the middle is taken down, the others stay, and undo 
   assert(demo.add(id, before[plan.units[0]]));
   await rest();
   assertEquals(unitsOf(p().grow!.done).length, after.length + 1);
-  // the piece added goes, then the one taken down comes back
-  assert(demo.undo(id)), await rest();
-  assert(demo.undo(id)), await rest();
-  assertEquals([unitsOf(p().grow!.done).sort(), p().grow!.grown.length], [before.slice().sort(), tiles]);
+});
+
+Deno.test("demo: a kind the game lets leave loses exactly one building, the other kinds keep theirs", async () => {
+  const { demo, make, rest } = start(), id = (await make("grow_craft6", { age: 6 }))!, p = () => demo.quarter(id)!;
+  demo.random(id, 5, 6);
+  await rest();
+  // the first look asks the generator, one kind after the other; the answers are in by the next look
+  demo.removals(id);
+  await rest();
+  const ok = demo.removals(id).find((r) => r.state === "ok");
+  assert(ok, JSON.stringify(demo.removals(id)));
+  const before = unitsOf(p().grow!.done), n = (units: string[], kind: string) => units.filter((x) => x === kind).length;
+  assert(demo.demolishKind(id, ok.kind));
+  await rest();
+  const after = unitsOf(p().grow!.done), kinds = [...new Set(before)];
+  assertEquals(kinds.map((k) => n(after, k)), kinds.map((k) => n(before, k) - (k === ok.kind ? 1 : 0)));
+});
+
+Deno.test("demo: a kind the game keeps is refused, with its reason, and nothing changes", async () => {
+  const { demo, make, rest, said } = start(), id = (await make("grow_home6", { age: 6 }))!, p = () => demo.quarter(id)!;
+  demo.random(id, 4, 6);
+  for (let i = 0; i < 6; i++) await rest();
+  for (let i = 0; i < 8 && demo.removals(id).some((r) => r.state === "asking"); i++) {
+    demo.removals(id);
+    await rest();
+  }
+  const held = demo.removals(id).find((r) => r.state === "held" && r.why);
+  assert(held, JSON.stringify(demo.removals(id)));
+  const before = unitsOf(p().grow!.done), said0 = said.length;
+  assertEquals(demo.demolishKind(id, held.kind), false);
+  await rest();
+  assertEquals(unitsOf(p().grow!.done), before);
+  assert(said.slice(said0).includes(held.why!), JSON.stringify(said.slice(said0)));
 });
 
 Deno.test("ages: each piece has the age it came with", () => {
@@ -164,13 +187,12 @@ Deno.test("demo: a quarter that fills itself waits between two pieces, stops whe
   for (const go of waits.splice(0)) go();
   await rest();
   assertEquals([done(), demo.lucky(id), demo.size(demo.quarter(id)!).coming], [before + 1, 0, 0]);
-  assert(demo.undo(id)), await rest();
-  assertEquals(done(), before);
   demo.random(id, 3, 6), await rest();
+  const at = done();
   demo.close();
   for (const go of waits.splice(0)) go();
   await rest();
-  assertEquals(done(), before + 1);
+  assertEquals(done(), at);
 });
 
 Deno.test("demo: the same quarter once more has the same pieces, placed another way", async () => {
@@ -270,15 +292,13 @@ for (const { id: ground } of GROUNDS) {
   });
 }
 
-Deno.test("effects: they grow with the pieces and go away with them", async () => {
+Deno.test("effects: they grow with the pieces", async () => {
   const home = start(), craft = start();
   const hid = (await home.make(levelsOfFamily(home.demo.rules, "home")[0].def.id))!, cid = (await craft.make(levelsOfFamily(craft.demo.rules, "craft")[0].def.id))!;
   const of = (demo: Demo, id: number) => effectsOf(demo.state, demo.rules, demo.quarter(id)!);
   const before = JSON.stringify(of(home.demo, hid).gains);
   home.demo.random(hid, 5), await home.rest();
   assert(JSON.stringify(of(home.demo, hid).gains) !== before);
-  for (let i = 0; i < 5; i++) home.demo.undo(hid), await home.rest();
-  assertEquals(JSON.stringify(of(home.demo, hid).gains), before);
   craft.demo.random(cid, 20), await craft.rest();
   const { trades } = of(craft.demo, cid);
   assert(trades.length > 0 && trades.every((t) => t.name && t.makes.length && t.n > 0));
