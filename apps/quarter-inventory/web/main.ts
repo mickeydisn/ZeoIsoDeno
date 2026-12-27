@@ -1,4 +1,4 @@
-/** Inventaire des quartiers: every block of a growing quarter, computed in the page (inventory.ts). */
+/** Inventaire des quartiers: filters, a grid of every block, and one block in detail; computed in the page (inventory.ts). */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
@@ -6,342 +6,585 @@ import { growConfigs } from "../../../libs/web/growConfigs.ts";
 import { layoutPictures, type Shot } from "../../../libs/web/gameUi/growPictures.ts";
 import { readRules } from "../../../libs/web/gameUi/play/loadPlay.ts";
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
-import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import {
-  type Block,
-  blockLayout,
-  blocksOfQuarter,
   bodyShape,
+  cardLayout,
+  catalog,
   type Configs,
   type Cut,
-  laidRole,
-  moduleShape,
+  type Entry,
+  type Gift,
+  isCut,
   PART_NAMES,
-  type Quarter,
   quartersOf,
   type Role,
   ROLES,
   sheetsOf,
   shapesFor,
   single,
-  SORT_NAMES,
+  GROUPS,
+  OLD_SORTS,
   type Sort,
+  SORTS,
+  turnedLayout,
   typeName,
 } from "./inventory.ts";
 
-type Groups = Parameters<typeof sheetsOf>[2];
+/* ------------------------------------------------------------- icons */
 
-const url = new URLSearchParams(location.search);
-const state = {
-  type: url.get("type") ?? "home",
-  age: Number(url.get("age") ?? 4),
-  sort: url.get("sorte") ?? "",
-  search: url.get("q") ?? "",
-  block: url.get("bloc") ?? "",
-  roles: url.get("roles") !== "0",
+/** Line icons on a 24 px grid: of the quarters, the sorts and the gifts. */
+const ICONS: Record<string, string> = {
+  home: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
+  research: "M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14",
+  craft: "M14 4l6 6-3 3-6-6zM11 9l-8 8 3 3 8-8",
+  store: "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9",
+  harvest: "M5 21L19 7M14 4c5 0 7 3 6 8-2-3-4-4-7-4z",
+  farm: "M12 21V8M12 8c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zm0 7c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5z",
+  house: "M4 20V10l8-6 8 6v10zM12 11v6M9 14h6",
+  body: "M4 4h7v9h9v7H4z",
+  passage: "M3 20V5h18v15h-6v-6a3 3 0 0 0-6 0v6z",
+  lean: "M4 20V4h7v16zM11 20v-9h9v9z",
+  alone: "M7 7h10v10H7z",
+  head: "M4 6h9l6 6-6 6H4z",
+  grow: "M3 13h8v8H3zM13 13h8v8h-8zM8 3h8v8H8z",
+  yard: "M3 20h18M5 20V8M12 20V8M19 20V8M3 11h18M3 16h18",
+  thing: "M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7z",
+  court: "M4 4h16v16H4zM9 9h6v6H9z",
+  beds: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3H10v6M5 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  room: "M4 4h16v5H4zM5 9v11h14V9M10 13h4",
+  hands: "M7 12V6a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v8l2-2a1.5 1.5 0 0 1 2 2l-5 7a5 5 0 0 1-8-3z",
+  porters: "M11 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 9l-2 6 4 6M11 15l-4 6M8 12l5-3 4 4M4 6h4v4H4z",
+  work: "M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3",
+  grove: "M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4",
+  seats: "M7 3v9h11M7 12v9M18 12v9M7 16h11",
+  garden: "M12 21v-9M12 12c0-4-3-7-8-7 0 4 3 7 8 7zm0 2c0-4 3-7 8-7 0 4-3 7-8 7z",
+  study: "M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M16 16l5 5",
+  link: "M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4",
+  decor: "M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z",
+  close: "M5 5l14 14M19 5L5 19",
+  prev: "M15 4l-8 8 8 8",
+  next: "M9 4l8 8-8 8",
 };
 
-let quarters: Quarter[] = [], configs: Configs, groups: Groups = [];
-let quarter: Quarter, cfg: BuildingConfig, blocks: Block[] = [];
+function icon(name: string): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", ICONS[name] ?? ICONS.decor);
+  svg.append(path);
+  return svg;
+}
 
-/* ------------------------------------------- pictures, made when seen */
+/* ------------------------------------------- pictures, made when near */
+
+const phone = matchMedia("(max-width: 700px)");
+/** CSS px for one px of the sheets, in the grid and in the detail: one for all, so sizes compare. */
+const gridScale = () => phone.matches ? .27 : .4;
+const sheetScale = () => phone.matches ? .4 : .6;
+const density = () => Math.min(2, devicePixelRatio || 1);
 
 interface Want {
   key: string;
   shot: () => Shot;
-  scale?: number;
-  square: boolean;
+  /** CSS px for one sheet px. */
+  scale: number;
+  /** The room it has, CSS px. */
+  box: [number, number];
+  urgent: boolean;
 }
-const made = new Map<string, string | null>();
+interface Pic {
+  url: string;
+  w: number;
+  h: number;
+  reduced: boolean;
+}
+const made = new Map<string, Pic | null>();
 const wants = new WeakMap<Element, Want>();
-let queue: { el: HTMLElement; want: Want }[] = [], busy = false;
+const near = new Set<HTMLElement>();
+let busy = false;
 
-const seen = new IntersectionObserver((entries) => {
+const watcher = new IntersectionObserver((entries) => {
   for (const e of entries) {
-    const want = wants.get(e.target);
-    if (!e.isIntersecting || !want) continue;
-    seen.unobserve(e.target);
-    queue.push({ el: e.target as HTMLElement, want });
+    const el = e.target as HTMLElement;
+    if (e.isIntersecting) near.add(el);
+    else near.delete(el);
   }
   void work();
-}, { rootMargin: "300px" });
+}, { rootMargin: "600px 0px" });
 
-function show(el: HTMLElement, src: string | null | undefined, alt: string) {
-  if (!el.isConnected) return;
-  el.replaceWith(src ? h("img", { src, alt }) : h("p", { class: "note missing" }, "Pas d’image"));
+function fill(el: HTMLElement, pic: Pic | null) {
+  const box = el.classList.contains("pic") ? el : el.querySelector<HTMLElement>(".pic")!;
+  box.classList.remove("wait");
+  if (!pic) return void box.classList.add("failed");
+  box.classList.toggle("reduced", pic.reduced);
+  box.replaceChildren(h("img", { src: pic.url, alt: "", width: pic.w, height: pic.h, decoding: "async" }));
+  watcher.unobserve(el);
+  near.delete(el);
 }
 
-/** A few pictures at a time: their sheets are opened once, then let go. */
+/** Its picture at the size it is shown, not larger: what is kept stays small. */
+async function keep(url: string, want: Want, rendered: number): Promise<Pic> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const w = img.naturalWidth * want.scale / rendered, hi = img.naturalHeight * want.scale / rendered;
+  const k = Math.min(1, want.box[0] / w, want.box[1] / hi), out = { w: Math.round(w * k), h: Math.round(hi * k), reduced: k < .97 };
+  const px = Math.round(out.w * density());
+  if (px >= img.naturalWidth * .9) return { url, ...out };
+  const small = h("canvas", { width: px, height: Math.round(out.h * density()) });
+  small.getContext("2d")!.drawImage(img, 0, 0, small.width, small.height);
+  return { url: small.toDataURL(), ...out };
+}
+
+/** The nearest to the middle of the window first, a few at a time: their sheets are opened once, then let go. */
 async function work(): Promise<void> {
   if (busy) return;
   busy = true;
-  while (queue.length) {
-    queue = queue.filter((j) => j.el.isConnected);
-    const first = queue[0];
-    if (!first) break;
-    const batch = queue.filter((j) => j.want.scale === first.want.scale && j.want.square === first.want.square).slice(0, 8);
-    queue = queue.filter((j) => !batch.includes(j));
+  while (near.size) {
+    for (const el of near) if (!el.isConnected) near.delete(el);
+    const middle = innerHeight / 2;
+    const order = [...near].map((el) => {
+      const r = el.getBoundingClientRect(), want = wants.get(el)!;
+      return { el, want, far: want.urgent ? -1e9 + r.top : Math.abs(r.top + r.height / 2 - middle) };
+    }).sort((a, b) => a.far - b.far);
+    if (!order.length) break;
+    const scale = order[0].want.scale, rendered = scale * density();
+    const batch = order.filter((j) => j.want.scale === scale).slice(0, 6);
     const todo = batch.filter((j) => !made.has(j.want.key));
-    let urls: (string | null)[] = [];
     try {
-      urls = await layoutPictures(todo.map((j) => j.want.shot()), { scale: first.want.scale, square: first.want.square });
+      const urls = await layoutPictures(todo.map((j) => j.want.shot()), { scale: rendered, square: false });
+      for (const [i, j] of todo.entries()) made.set(j.want.key, urls[i] ? await keep(urls[i]!, j.want, rendered) : null);
     } catch (e) {
       console.error("Pictures not made:", e);
     }
-    todo.forEach((j, i) => made.set(j.want.key, urls[i] ?? null));
-    for (const j of batch) show(j.el, made.get(j.want.key), j.el.dataset.alt ?? "");
+    for (const j of batch) {
+      fill(j.el, made.get(j.want.key) ?? null);
+      near.delete(j.el);
+    }
+    await new Promise((r) => setTimeout(r, 0));
   }
   busy = false;
 }
 
-/** A place for a picture, drawn when it comes into view. */
-function picture(key: string, alt: string, shot: () => Shot, scale?: number, square = false): HTMLElement {
-  const full = `${quarter.config}:${key}`;
-  if (made.get(full)) return h("img", { src: made.get(full)!, alt });
-  const el = h("span", { class: "wait", attrs: { "data-alt": alt } });
-  wants.set(el, { key: full, shot, scale, square });
-  seen.observe(el);
-  return el;
+/** Puts a picture in `el` (its `.pic`, or itself): at once when made, else when it comes near the window. */
+function picture(el: HTMLElement, want: Want) {
+  const pic = made.get(want.key);
+  if (pic !== undefined) return fill(el, pic);
+  wants.set(el, want);
+  watcher.observe(el);
 }
 
-/** A shape or a tile, its tiles coloured by role when asked. */
-function cutShot(layout: LayoutTile[], roles: ReadonlyMap<string, Role>): Shot {
-  const on = state.roles;
-  return { tiles: layout, tint: on ? (t) => ROLES[roles.get(`${t.x},${t.y}`)!]?.color : undefined };
-}
-const colored = () => state.roles ? "c" : "n";
+/* ------------------------------------------------------------- choices */
 
-/* ------------------------------------------------------------ the cut */
+type Facet = "quartier" | "age" | "sorte";
+const FACETS: Record<Facet, { name: string; all: string; of: (e: Entry) => string[]; label: (v: string) => string; icon?: boolean }> = {
+  quartier: { name: "Quartier", all: "Tous", of: (e) => [...new Set(e.used.map((q) => q.type))], label: typeName, icon: true },
+  age: { name: "Âge", all: "Tous", of: (e) => [String(e.age)], label: (v) => v },
+  sorte: { name: "Sorte", all: "Toutes", of: (e) => [e.sort], label: (v) => SORTS[v as Sort].name, icon: true },
+};
+const facets = Object.keys(FACETS) as Facet[];
 
-const canCut = (b: Block) => b.sort === "body" || b.sort === "module" || b.sort === "passage" || (b.sort !== "court" && b.tiles.length > 1);
+const state = { chosen: { quartier: new Set<string>(), age: new Set<string>(), sorte: new Set<string>() }, search: "", block: "", roles: true };
 
-function tileFigure(name: string, role: Role, more: string): HTMLElement {
-  const layout = () => single(cfg, name);
-  return h(
-    "figure",
-    { class: "tile" },
-    picture(`tile:${name}:${colored()}`, name, () => cutShot(layout(), new Map([["0,0", role]])), 0.5),
-    h("figcaption", {}, ROLES[role].name, h("span", {}, more)),
-  );
-}
+let entries: Entry[] = [], configs: Configs, shown: Entry[] = [];
 
-function legend(roles: Iterable<Role>): HTMLElement {
-  const all = new Set(roles);
-  return h("div", { class: "legend" }, ...(Object.keys(ROLES) as Role[]).filter((r) => all.has(r)).map((r) => {
-    const dot = h("i", {});
-    dot.style.background = ROLES[r].color;
-    return h("span", {}, dot, ROLES[r].name);
-  }));
+function readUrl() {
+  const p = new URLSearchParams(location.search), first = !facets.some((f) => p.has(f));
+  for (const f of facets) {
+    const v = first ? { quartier: "home", age: "", sorte: "body" }[f] : p.get(f) ?? "";
+    const words = v.split(",").filter((x) => x && x !== "tous");
+    // an address of before may hold a sort that is gone
+    state.chosen[f] = new Set(f === "sorte" ? words.flatMap((x) => x in SORTS ? [x as Sort] : OLD_SORTS[x] ?? []) : words);
+  }
+  state.search = p.get("q") ?? "";
+  state.block = p.get("bloc") ?? "";
+  state.roles = p.get("roles") !== "0";
 }
 
-const tilesInRow = (cut: Cut["used"]) =>
-  [...cut].sort(([, a], [, b]) => a.part.localeCompare(b.part) || a.index - b.index).map(([name, t]) => ({ name, ...t }));
-
-/** The tiles one by one, part by part, then the shapes put together from them. */
-function bodyCut(b: Block): Node[] {
-  const shapes = shapesFor(cfg, b.target).map((s) => ({ s, cut: bodyShape(cfg, b.target, s) })).filter((x): x is { s: typeof x.s; cut: Cut } => !!x.cut);
-  if (!shapes.length) return [h("p", { class: "note" }, "La config n’a pas toutes les tuiles de cette forme.")];
-  const used: Cut["used"] = new Map(shapes.flatMap((x) => [...x.cut.used]));
-  const parts = [...new Set(tilesInRow(used).map((t) => t.part))];
-  // a tile of another kind (a way through borrows the rows of its roof)
-  const other = (name: string) => b.tiles.includes(name) ? "" : ` (${name})`;
-  return [
-    legend([...used.values()].map((t) => t.role)),
-    h("h3", {}, "Les tuiles, une par une"),
-    h("p", { class: "note" }, `${used.size} tuiles posées par les formes ci-dessous (${b.tiles.length} tuiles à ce nom dans la config).`),
-    ...parts.flatMap((part) => [
-      h("h3", {}, `Morceau « ${PART_NAMES[part]} »`),
-      h("div", { class: "row" }, ...tilesInRow(used).filter((t) => t.part === part).map((t) => tileFigure(t.name, t.role, `rangée ${Math.floor(t.index / 3) + 1}, colonne ${t.index % 3 + 1}${other(t.name)}`))),
-    ]),
-    h("h3", {}, "Les formes assemblées (comme le jeu les pose)"),
-    h("div", { class: "row" }, ...shapes.map(({ s, cut }) =>
-      h(
-        "figure",
-        { class: "shape" },
-        picture(`shape:${b.target}:${s.id}:${colored()}`, s.name, () => cutShot(cut.layout, cut.roles), 0.45),
-        h("figcaption", {}, s.name),
-      )
-    )),
-  ];
+function address(block: string): string {
+  const p = new URLSearchParams();
+  for (const f of facets) p.set(f, [...state.chosen[f]].join(",") || "tous");
+  if (state.search) p.set("q", state.search);
+  if (block) p.set("bloc", block);
+  if (!state.roles) p.set("roles", "0");
+  return `?${String(p).replaceAll("%2C", ",")}`;
 }
-
-/** The five parts of a 3x3 module; its tiles on demand. */
-function moduleCut(b: Block): Node[] {
-  const parts = Object.keys(PART_NAMES).map((part) => ({ part, cut: moduleShape(cfg, b.target, part) })).filter((x) => x.cut) as { part: string; cut: Cut }[];
-  const tiles = h("div", { class: "row" });
-  return [
-    legend(parts.flatMap((p) => [...p.cut.roles.values()])),
-    h("div", { class: "row" }, ...parts.map(({ part, cut }) =>
-      h(
-        "figure",
-        { class: "shape" },
-        picture(`module:${b.target}:${part}:${colored()}`, PART_NAMES[part], () => cutShot(cut.layout, cut.roles), 0.4),
-        h("figcaption", {}, PART_NAMES[part]),
-        h("button", {
-          type: "button",
-          onclick: () => tiles.replaceChildren(...tilesInRow(cut.used).map((t) => tileFigure(t.name, t.role, `${PART_NAMES[part]}, case ${t.index + 1}`))),
-        }, "Ses 9 tuiles"),
-      )
-    )),
-    tiles,
-  ];
-}
-
-function laidCut(b: Block): Node[] {
-  const tiles = b.tiles.map((name) => ({ name, role: laidRole(cfg, name) }));
-  return [
-    legend(tiles.map((t) => t.role)),
-    h("div", { class: "row" }, ...tiles.map((t) => tileFigure(t.name, t.role, t.name))),
-  ];
-}
-
-function renderCut() {
-  // the cut shapes first, then the halls
-  const first: Sort[] = ["body", "module", "passage", "hall"];
-  const rank = (b: Block) => first.includes(b.sort) ? first.indexOf(b.sort) : first.length;
-  const list = blocks.filter(canCut).sort((a, b) => rank(a) - rank(b));
-  const at = list.find((b) => b.target === state.block) ?? list[0];
-  const box = byId("cut");
-  if (!at) return void box.replaceChildren();
-  // buttons for the halls (the others are opened from their card)
-  const halls = list.filter((b) => b === at || b.sort === "body" || b.sort === "module" || b.sort === "passage" || b.sort === "hall");
-  const chips = h("div", { class: "chips" }, ...halls.map((b) =>
-    h("button", {
-      type: "button",
-      attrs: { "aria-pressed": String(b === at), title: SORT_NAMES[b.sort] },
-      onclick: () => {
-        state.block = b.target;
-        remember();
-        renderCut();
-      },
-    }, b.sort === "body" ? `${b.name} (forme découpée)` : b.name)
-  ));
-  const body = at.sort === "body" ? bodyCut(at) : at.sort === "module" || at.sort === "passage" ? moduleCut(at) : laidCut(at);
-  box.replaceChildren(h("h2", {}, `Découpe : ${at.name}`), chips, ...body);
-}
-
-/* ------------------------------------------------------ the blocks */
-
-function card(b: Block): HTMLElement {
-  const own = b.age >= quarter.age;
-  const rows: [string, string, string?][] = [
-    ["Sorte", SORT_NAMES[b.sort]],
-    ["Taille", b.size],
-    ["Hauteur", b.height === null ? "—" : `${b.height.toLocaleString("fr-FR")} niveau${b.height > 1 ? "x" : ""}`],
-    ["Âge", own ? `âge ${b.age}, le sien` : `repris de l’âge ${b.age}`, own ? "" : "old"],
-    ["Donne", b.gives],
-    ["Tuiles", String(b.tiles.length)],
-  ];
-  return h(
-    "figure",
-    { class: "card" },
-    picture(`block:${b.target}`, b.name, () => ({ tiles: blockLayout(cfg, quarter, b) }), undefined, true),
-    h("h3", {}, b.name),
-    h("code", {}, b.target),
-    h("dl", {}, ...rows.flatMap(([k, v, c]) => [h("dt", {}, k), h("dd", { class: c ?? "" }, v)])),
-    canCut(b)
-      ? h("button", {
-        type: "button",
-        onclick: () => {
-          state.block = b.target;
-          remember();
-          renderCut();
-          byId("cut").scrollIntoView({ behavior: "smooth" });
-        },
-      }, "Voir la découpe")
-      : null,
-  );
-}
+const remember = () => history.replaceState(history.state, "", address(state.block));
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-function renderBlocks() {
+/** Does a block pass the search and the choices, but that of `but`? */
+function passes(e: Entry, but?: Facet): boolean {
   const q = plain(state.search.trim());
-  const list = blocks.filter((b) => (!state.sort || b.sort === state.sort) && (!q || plain(`${b.name} ${b.target}`).includes(q)))
-    .sort((a, b) => b.age - a.age);
-  byId("blocks").replaceChildren(
-    h("h2", {}, `Les blocs (${list.length})`),
-    list.length ? h("div", { class: "grid" }, ...list.map(card)) : h("p", { class: "note" }, "Aucun bloc avec ce choix."),
-  );
+  if (q && !plain(`${e.name} ${e.target}`).includes(q)) return false;
+  return facets.every((f) => f === but || !state.chosen[f].size || FACETS[f].of(e).some((v) => state.chosen[f].has(v)));
 }
 
-function renderNumbers() {
-  const number = (n: number, label: string) => h("div", { class: "number" }, h("b", {}, n.toLocaleString("fr-FR")), h("span", {}, label));
-  const sorts = (Object.keys(SORT_NAMES) as Sort[]).map((s) => [s, blocks.filter((b) => b.sort === s).length] as const).filter(([, n]) => n);
-  byId("numbers").replaceChildren(
-    h("h2", {}, `${quarter.name}, âge ${quarter.age}`),
+const chips = new Map<string, { el: HTMLButtonElement; count: HTMLElement }>();
+/** The chips of the groups of sorts, with the sorts of each that have a block. */
+const groupChips: { el: HTMLButtonElement; count: HTMLElement; sorts: Sort[] }[] = [];
+
+function buildFilters() {
+  const rows = facets.map((f) => {
+    const facet = FACETS[f];
+    const present = new Set(entries.flatMap(facet.of));
+    const order = f === "sorte" ? Object.keys(SORTS) : f === "age" ? [...present].sort() : ["home", "research", "craft", "store", "harvest", "farm", "house"];
+    const values = [...order.filter((v) => present.has(v)), ...[...present].filter((v) => !order.includes(v))];
+    const chip = (v: string) => {
+      const count = h("b", {});
+      const el = h("button", {
+        type: "button",
+        class: "chip",
+        onclick: () => {
+          const set = state.chosen[f];
+          if (!v) set.clear();
+          else if (!set.delete(v)) set.add(v);
+          changed();
+        },
+      }, v && facet.icon ? icon(v) : null, v ? facet.label(v) : facet.all, count);
+      if (f === "age" && v) el.setAttribute("aria-label", `Âge ${v}`);
+      if (f === "sorte" && v) el.title = SORTS[v as Sort].about;
+      chips.set(`${f}:${v}`, { el, count });
+      return el;
+    };
+    const group = (g: (typeof GROUPS)[number]) => {
+      const sorts = g.sorts.filter((s) => present.has(s)), count = h("b", {});
+      const el = h("button", {
+        type: "button",
+        class: "chip group",
+        title: `Toutes les sortes : ${g.name}`,
+        onclick: () => {
+          const set = state.chosen.sorte, all = sorts.every((s) => set.has(s));
+          for (const s of sorts) all ? set.delete(s) : set.add(s);
+          changed();
+        },
+      }, g.name, count);
+      groupChips.push({ el, count, sorts });
+      return h("div", { class: "chips", attrs: { role: "group", "aria-label": g.name } }, el, ...sorts.map(chip));
+    };
+    const list = f === "sorte"
+      ? h("div", { class: "groups" }, h("div", { class: "chips" }, chip("")), ...GROUPS.map(group))
+      : h("div", { class: "chips", attrs: { role: "group", "aria-labelledby": `facet-${f}` } }, chip(""), ...values.map(chip));
+    return h("div", { class: "facet" }, h("h2", { id: `facet-${f}` }, facet.name), list);
+  });
+  byId("filters").replaceChildren(...rows, h("div", { class: "done" }, h("button", { type: "button", class: "primary", id: "done", onclick: () => openFilters(false) })));
+}
+
+function openFilters(open: boolean) {
+  document.documentElement.style.setProperty("--top", `${document.querySelector(".top")!.getBoundingClientRect().bottom}px`);
+  byId("filters").classList.toggle("open", open);
+  byId("open-filters").setAttribute("aria-expanded", String(open));
+}
+
+const blocks = (n: number) => `${n} bloc${n > 1 ? "s" : ""}`;
+
+function update() {
+  for (const f of facets) {
+    const rest = entries.filter((e) => passes(e, f));
+    for (const [k, { el, count }] of chips) {
+      if (!k.startsWith(`${f}:`)) continue;
+      const v = k.slice(f.length + 1), n = v ? rest.filter((e) => FACETS[f].of(e).includes(v)).length : rest.length;
+      count.textContent = String(n);
+      el.classList.toggle("empty-choice", !n);
+      el.setAttribute("aria-pressed", String(v ? state.chosen[f].has(v) : !state.chosen[f].size));
+    }
+  }
+  const others = entries.filter((e) => passes(e, "sorte"));
+  for (const { el, count, sorts } of groupChips) {
+    const n = others.filter((e) => sorts.includes(e.sort)).length;
+    count.textContent = String(n);
+    el.classList.toggle("empty-choice", !n);
+    el.setAttribute("aria-pressed", String(sorts.every((s) => state.chosen.sorte.has(s))));
+  }
+  const chosen = [...state.chosen.sorte] as Sort[];
+  byId("about").textContent = chosen.length === 1 ? `${SORTS[chosen[0]].name} — ${SORTS[chosen[0]].about}.` : "";
+  shown = entries.filter((e) => passes(e));
+  byId("grid").classList.toggle("little", shown.every((e) => e.size === "1 × 1"));
+  byId("grid").replaceChildren(...shown.map(card));
+  byId("nothing").hidden = shown.length > 0;
+  byId("status").textContent = blocks(shown.length);
+  byId("done").textContent = `Voir ${blocks(shown.length)}`;
+  byId("active").textContent = facets.map((f) => {
+    const set = state.chosen[f];
+    if (!set.size) return f === "age" ? "Tous les âges" : f === "sorte" ? "Toutes les sortes" : "Tous les quartiers";
+    const group = f === "sorte" && GROUPS.find((g) => groupChips.some((c) => c.sorts.length === set.size && c.sorts.every((s) => set.has(s) && g.sorts.includes(s))));
+    return group ? group.name : (f === "age" ? "Âge " : "") + [...set].map(FACETS[f].label).join(", ");
+  }).join(" · ");
+}
+
+function changed() {
+  remember();
+  update();
+  // a new list is read from its top
+  const top = byId("grid").getBoundingClientRect().top + scrollY - 140;
+  if (scrollY > top && !byId("filters").classList.contains("open")) scrollTo(0, 0);
+}
+
+/* ---------------------------------------------------------------- grid */
+
+const cards = new Map<string, HTMLElement>();
+
+function card(e: Entry): HTMLElement {
+  let el = cards.get(e.id);
+  const quarter = [...new Set(e.used.map((q) => typeName(q.type)))];
+  if (!el) {
+    el = h(
+      "button",
+      { type: "button", class: "card", dataset: { id: e.id }, onclick: () => open(e.id), attrs: { "aria-label": `${e.name}, âge ${e.age}, ${quarter.join(", ")}, ${SORTS[e.sort].name}${e.twin ? `, ${e.twin}` : ""}` } },
+      h("span", { class: "pic wait" }),
+      h("span", { class: "name", title: e.name }, e.name),
+      h("span", { class: "meta", title: `${SORTS[e.sort].name} : ${SORTS[e.sort].about}` }, `Âge ${e.age} · ${quarter[0]}${quarter.length > 1 ? ` +${quarter.length - 1}` : ""}`, icon(e.sort)),
+      e.twin ? h("span", { class: "meta twin", title: e.twin }, e.twin) : null,
+    );
+    cards.set(e.id, el);
+  }
+  if (!el.querySelector("img")) {
+    const column = phone.matches ? (document.documentElement.clientWidth - 28) / 2 - 14 : 214;
+    picture(el, {
+      key: `card:${e.id}:${gridScale()}`,
+      shot: () => ({ tiles: cardLayout(configs.get(e.quarter.config)!, e.quarter, e) }),
+      scale: gridScale(),
+      box: [column, phone.matches ? 156 : 208],
+      urgent: false,
+    });
+  }
+  return el;
+}
+
+/* -------------------------------------------------------------- detail */
+
+const dialog = () => byId<HTMLDialogElement>("detail");
+
+/**
+ * A picture of the detail, with its words. `shape`: large, one by row on a phone; `tile`: one tile, at its own smaller
+ * scale; `little`: a block of one tile, in a low frame.
+ */
+function figure(kind: "shape" | "turn" | "little" | "tile", key: string, name: string, more: string, shot: () => Shot): HTMLElement {
+  const box = h("div", { class: "pic wait", attrs: { role: "img", "aria-label": name } });
+  const el = h("figure", {}, box, h("figcaption", {}, name, more ? h("span", {}, more) : null));
+  const sheet = Math.min(720, document.documentElement.clientWidth) - (phone.matches ? 20 : 32), half = (sheet - 8) / 2 - 18;
+  const [width, height] = kind === "tile"
+    ? [86, 132]
+    : kind === "little"
+    ? [half, 150]
+    : kind === "shape"
+    ? [phone.matches ? sheet - 18 : half, phone.matches ? 220 : 280]
+    : [half, phone.matches ? 190 : 280];
+  const scale = sheetScale() * (kind === "tile" ? .6 : 1);
+  picture(box, { key: `${key}:${scale}:${width}`, shot, scale, box: [width, height], urgent: true });
+  return el;
+}
+
+function cutShot(layout: LayoutTile[], roles: ReadonlyMap<string, Role>): Shot {
+  return { tiles: layout, tint: state.roles ? (t) => ROLES[roles.get(`${t.x},${t.y}`)!]?.color : undefined };
+}
+
+/** A cut shape: the shapes the game lays, then their tiles one by one. */
+function cutSections(e: Entry): Node[] {
+  const cfg = configs.get(e.quarter.config)!, colored = state.roles ? "c" : "n";
+  const shapes = shapesFor(cfg, e.target).map((s) => ({ s, cut: bodyShape(cfg, e.target, s) })).filter((x): x is { s: typeof x.s; cut: Cut } => !!x.cut);
+  const used: Cut["used"] = new Map(shapes.flatMap((x) => [...x.cut.used]));
+  const tiles = [...used].sort(([, a], [, b]) => Object.keys(PART_NAMES).indexOf(a.part) - Object.keys(PART_NAMES).indexOf(b.part) || a.index - b.index);
+  const roles = new Set(tiles.map(([, t]) => t.role));
+  const legend = h("div", { class: "legend" }, ...(Object.keys(ROLES) as Role[]).filter((r) => roles.has(r)).map((r) => h("span", {}, h("i", { style: { background: ROLES[r].color } }), ROLES[r].name)));
+  legend.hidden = !state.roles;
+  return [
     h(
       "div",
-      { class: "numbers" },
-      number(blocks.length, "blocs"),
-      number(blocks.reduce((n, b) => n + b.tiles.length, 0), "tuiles"),
-      ...sorts.map(([s, n]) => number(n, SORT_NAMES[s])),
-      number(blocks.filter((b) => b.age < quarter.age).length, "repris d’un âge d’avant"),
-      number(sheetsOf(cfg, blocks, groups), "planches d’images"),
+      {},
+      h(
+        "label",
+        { class: "roles-switch" },
+        h("input", {
+          type: "checkbox",
+          id: "roles",
+          checked: state.roles,
+          attrs: { role: "switch" },
+          onchange: (ev: Event) => {
+            state.roles = (ev.target as HTMLInputElement).checked;
+            remember();
+            const at = dialog().scrollTop;
+            renderDetail(e);
+            dialog().scrollTop = at;
+            byId("roles").focus({ preventScroll: true });
+          },
+        }),
+        "Colorer les rôles",
+      ),
+      legend,
     ),
+    h(
+      "section",
+      {},
+      h("h3", {}, e.sort === "passage" ? "Dans une maison" : "Les formes que le jeu pose"),
+      h("div", { class: "shots shapes" }, ...shapes.map(({ s, cut }) => figure("shape", `shape:${e.id}:${s.id}:${colored}`, s.name, "", () => cutShot(cut.layout, cut.roles)))),
+    ),
+    h(
+      "section",
+      {},
+      h("h3", {}, `Les tuiles, une par une (${used.size})`),
+      h(
+        "div",
+        { class: "shots tiles" },
+        ...tiles.map(([name, t]) =>
+          figure("tile", `tile:${e.id}:${name}:${colored}`, ROLES[t.role].name, `${PART_NAMES[t.part]} ${t.index + 1}`, () => cutShot(single(cfg, name), new Map([["0,0", t.role]])))
+        ),
+      ),
+    ),
+  ];
+}
+
+function turnSection(e: Entry): Node[] {
+  const cfg = configs.get(e.quarter.config)!, little = e.size === "1 × 1";
+  const names = ["De face", "Un quart de tour", "Demi-tour", "Trois quarts de tour"];
+  const views = names.map((n, turn) => figure(little ? "little" : "turn", `turn:${e.id}:${turn}`, n, "", () => ({ tiles: turnedLayout(cfg, e.quarter, e, turn) })));
+  return [h("section", {}, h("h3", {}, "Sous ses quatre tours"), h("div", { class: `shots${little ? " little" : ""}` }, ...views))];
+}
+
+function facts(e: Entry): HTMLElement {
+  const fact = (name: string, value: (Node | string)[], wide = false) => h("div", { class: wide ? "wide" : "" }, h("dt", {}, name), h("dd", {}, ...value));
+  const gift = (g: Gift) => h("span", {}, icon(g.what), g.text);
+  const uses = [...new Set(e.used.map((q) => q.type))].map((type) => {
+    const ages = e.used.filter((q) => q.type === type).map((q) => q.age);
+    return h("span", {}, icon(type), `${typeName(type)} : âge${ages.length > 1 ? "s" : ""} ${ages.join(", ")}`);
+  });
+  return h(
+    "dl",
+    { class: "facts" },
+    fact("Sorte", [h("span", { title: SORTS[e.sort].about }, icon(e.sort), SORTS[e.sort].name), h("small", {}, SORTS[e.sort].about)], true),
+    e.twin ? fact("Même nom qu’un autre bloc", [e.twin], true) : null,
+    fact("Donne", e.gives.length ? e.gives.map(gift) : ["rien"]),
+    fact("Taille", [e.size]),
+    fact("Hauteur", [e.height === null ? "—" : `${e.height.toLocaleString("fr-FR")} étage${e.height > 1 ? "s" : ""}`]),
+    fact("Tuiles", [String(e.tiles.length)]),
+    fact("Âge", [String(e.age)]),
+    fact("Utilisé par", uses, true),
+    fact("Nom dans la config", [h("code", {}, e.target)], true),
   );
 }
 
-/* ------------------------------------------------------- the choices */
-
-function remember() {
-  const p = new URLSearchParams({ type: state.type, age: String(state.age) });
-  if (state.sort) p.set("sorte", state.sort);
-  if (state.search) p.set("q", state.search);
-  if (state.block) p.set("bloc", state.block);
-  if (!state.roles) p.set("roles", "0");
-  history.replaceState(null, "", `?${p}`);
+function renderDetail(e: Entry) {
+  const list = shown.some((x) => x.id === e.id) ? shown : entries, at = list.findIndex((x) => x.id === e.id);
+  const button = (name: string, label: string, run: () => void, off = false) => h("button", { type: "button", title: label, id: `d-${name}`, disabled: off, onclick: run, attrs: { "aria-label": label } }, icon(name));
+  const go = (by: number) => () => {
+    state.block = list[at + by].id;
+    remember();
+    renderDetail(list[at + by]);
+    dialog().scrollTop = 0;
+    const same = byId<HTMLButtonElement>(by < 0 ? "d-prev" : "d-next");
+    (same.disabled ? byId("d-close") : same).focus();
+  };
+  dialog().replaceChildren(
+    h(
+      "div",
+      { class: "sheet-head" },
+      button("prev", "Bloc précédent", go(-1), at <= 0),
+      button("next", "Bloc suivant", go(1), at >= list.length - 1),
+      h("h2", { id: "detail-name" }, e.name),
+      button("close", "Fermer", close),
+    ),
+    h("div", { class: "sheet-body" }, ...isCut(configs.get(e.quarter.config)!, e.target) ? cutSections(e) : turnSection(e), facts(e)),
+  );
 }
 
-const options = (id: string, list: [string, string][], value: string) => {
-  const select = byId<HTMLSelectElement>(id);
-  select.replaceChildren(...list.map(([v, text]) => h("option", { value: v }, text)));
-  select.value = value;
-};
+/** The detail as the address says it. */
+function follow() {
+  const e = entries.find((x) => x.id === state.block), box = dialog();
+  if (!e) {
+    if (box.open) box.close();
+    if (box.firstChild) {
+      box.replaceChildren();
+      cards.get(last)?.focus({ preventScroll: true });
+    }
+    return;
+  }
+  last = e.id;
+  renderDetail(e);
+  if (!box.open) {
+    box.showModal();
+    box.scrollTop = 0;
+    byId("d-close").focus();
+  }
+}
+let last = "", leaving = false;
 
-/** Another quarter: its blocks are computed again, its pictures asked as they are seen. */
-function open() {
-  const types = [...new Set(quarters.map((q) => q.type))];
-  if (!types.includes(state.type)) state.type = types[0];
-  const mine = quarters.filter((q) => q.type === state.type);
-  quarter = mine.find((q) => q.age === state.age) ?? mine[mine.length - 1];
-  state.age = quarter.age;
-  cfg = configs.get(quarter.config)!;
-  blocks = blocksOfQuarter(quarter, quarters, configs);
-  queue = [];
-  made.clear();
-  options("type", types.map((t) => [t, typeName(t)]), state.type);
-  options("age", mine.map((q) => [String(q.age), `${q.age} — ${q.name}`]), String(state.age));
-  const sorts = [...new Set(blocks.map((b) => b.sort))];
-  if (!sorts.includes(state.sort as Sort)) state.sort = "";
-  options("sort", [["", "Toutes"], ...sorts.map((s): [string, string] => [s, SORT_NAMES[s]])], state.sort);
+function open(id: string) {
+  state.block = id;
+  history.pushState({ detail: true }, "", address(id));
+  follow();
+}
+
+/** Closing is going back, when the detail was opened from the list. */
+function close() {
+  // once: Escape may both cancel and close the dialog
+  if (leaving) return;
+  if (history.state?.detail) return leaving = true, history.back();
+  state.block = "";
   remember();
-  renderNumbers();
-  renderCut();
-  renderBlocks();
-  byId("status").textContent = blocks.length ? "" : "Aucun bloc pour ce quartier.";
+  follow();
 }
+
+/* ---------------------------------------------------------------- start */
 
 async function start() {
   mountAppNav("quarter-inventory");
-  const read = readRules().then(async (rules) => [rules, await growConfigs(...quartersOf(rules).map((q) => q.config))] as const);
-  const [[rules, all], assets] = await Promise.all([read, fetchJson<Groups>(ASSET_CONFIG_URL, { cache: "no-store" })]).catch((e) => {
-    byId("status").textContent = `Impossible de lire le jeu : ${(e as Error).message}`;
-    throw e;
+  readUrl();
+  const rules = await readRules();
+  configs = await growConfigs(...quartersOf(rules).map((q) => q.config));
+  entries = catalog(quartersOf(rules).filter((q) => configs.has(q.config)), configs);
+
+  const search = byId<HTMLInputElement>("search");
+  search.value = state.search;
+  search.addEventListener("input", () => (state.search = search.value, changed()));
+  buildFilters();
+  update();
+  follow();
+
+  byId("open-filters").addEventListener("click", () => {
+    if (phone.matches) openFilters(!byId("filters").classList.contains("open"));
+    else scrollTo({ top: 0, behavior: "smooth" });
   });
-  configs = all;
-  groups = assets;
-  quarters = quartersOf(rules).filter((q) => configs.has(q.config));
-  const on = (id: string, event: string, run: (el: HTMLInputElement) => void) => byId(id).addEventListener(event, (e) => run(e.target as HTMLInputElement));
-  byId<HTMLInputElement>("search").value = state.search;
-  byId<HTMLInputElement>("roles").checked = state.roles;
-  on("type", "change", (el) => (state.type = el.value, state.block = "", open()));
-  on("age", "change", (el) => (state.age = +el.value, state.block = "", open()));
-  on("sort", "change", (el) => (state.sort = el.value, remember(), renderBlocks()));
-  on("search", "input", (el) => (state.search = el.value, remember(), renderBlocks()));
-  on("roles", "change", (el) => (state.roles = el.checked, remember(), renderCut()));
-  open();
+  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > byId("filters").offsetHeight), { passive: true });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") openFilters(false);
+    if (!dialog().open || (e.target as Element).closest("input")) return;
+    if (e.key === "ArrowLeft") byId("d-prev").click();
+    if (e.key === "ArrowRight") byId("d-next").click();
+  });
+  dialog().addEventListener("cancel", (e) => (e.preventDefault(), close()));
+  dialog().addEventListener("close", () => {
+    if (state.block) close();
+  });
+  dialog().addEventListener("click", (e) => {
+    // the backdrop is the dialog itself
+    if (e.target === dialog() && e.clientX < dialog().getBoundingClientRect().left) close();
+  });
+  addEventListener("popstate", () => {
+    leaving = false;
+    const before = address("");
+    readUrl();
+    search.value = state.search;
+    if (address("") !== before) update();
+    follow();
+  });
+  phone.addEventListener("change", () => (openFilters(false), cards.clear(), update()));
+
+  const numbers = byId<HTMLDetailsElement>("numbers");
+  numbers.addEventListener("toggle", async () => {
+    const line = numbers.querySelector("p")!;
+    if (!numbers.open || line.textContent) return;
+    line.textContent = "…";
+    const groups = await fetchJson<Parameters<typeof sheetsOf>[2]>(ASSET_CONFIG_URL, { cache: "no-store" });
+    const n = (v: number) => v.toLocaleString("fr-FR");
+    line.textContent = `${n(entries.length)} blocs · ${n(entries.reduce((t, e) => t + e.tiles.length, 0))} tuiles · ${n(sheetsOf(entries, configs, groups))} planches d’images`;
+  });
 }
 
-void start();
+void start().catch((e) => {
+  byId("status").textContent = "Erreur";
+  byId("nothing").hidden = false;
+  byId("nothing").textContent = `Impossible de lire le jeu : ${(e as Error).message}`;
+  console.error(e);
+});

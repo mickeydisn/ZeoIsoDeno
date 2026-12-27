@@ -14,6 +14,7 @@ import { decodePngStrips, pngHeaderSize } from "@iso-engine/raster/png.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
+import { type Core, shapeBodies } from "@iso-engine/generator/building/grow/bodies.ts";
 import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
@@ -37,22 +38,37 @@ const pictures = new Map<string, string | null>();
 
 const configOf = (id: string) => growConfigs(id).then((all) => all.get(id));
 
+/** Rows of hall shown behind a head. */
+const PIECE = 2;
 /** Kinds shown as several of their tile, two by two, each with its look: their one tile alone is that of another kind. */
 const HEAPS: Record<string, number[]> = { stock: [2, 0, 0, 1] };
 
 /**
  * One whole unit of a kind, from its tiles in the config: `<Kind>Lone0…` (or look `A`, or `Line` for a passage) laid out on its width, else the
- * one tile of `<Kind>Single`. Empty: the config has no tile of it. Pure.
+ * one tile of `<Kind>Single`. A head stands before a short piece of its hall. Empty: the config has no tile of it. Pure.
  */
 export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
+  const { names, cells } = kindCells(cfg, target);
+  return layoutOf(cfg, names, cells);
+}
+
+/** The tiles of `kindLayout` and where each stands, for who wants to lay them another way (turned). Pure. */
+export function kindCells(cfg: BuildingConfig, target: string): { names: string[]; cells: GrowCell[] } {
   const tiles = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => t.name));
   // a passage house alone is a house of its row: it is shown between two others, open
   const kind = familyOf(cfg)?.family.kinds[target], look = [...(kind?.between ? ["Line"] : []), "Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));
+  // a head ends a wing: it is shown with a short piece of its hall behind it
+  const bodies = familyOf(cfg)?.family.bodies, rows = bodies?.[target]?.head;
+  if (bodies && rows) {
+    const line = new Map(Array.from({ length: rows + PIECE }, (_, y): [string, Core] => [`0,${y}`, { kind: target, unit: 0, ...(y < rows ? { head: y } : {}) }]));
+    const laid = [...shapeBodies(line, bodies).tiles];
+    if (laid.every(([, t]) => tiles.has(t.name))) return { names: laid.map(([, t]) => t.name), cells: laid.map(([k, t], i): GrowCell => { const [x, y] = k.split(",").map(Number); return [x + 1, y, i, t.turn, 0]; }) };
+  }
   const names: string[] = [], looks: number[] = [];
   const court = target === "FP";
   // the court has no unit of its own: a square of its open tile, one of each look, with the ornament of its workers in
   // front, which tells one quarter from another
-  if (court && !tiles.has("YardIn")) return [];
+  if (court && !tiles.has("YardIn")) return { names: [], cells: [] };
   if (court) names.push(tiles.has("WorkerSingle") ? "WorkerSingle" : "YardIn", "YardIn", "YardIn", "YardIn"), looks.push(0, 1, 2, 0);
   else if (look) {
     for (let i = 0; tiles.has(`${cap(target)}${look}${i}`); i++) names.push(`${cap(target)}${look}${i}`);
@@ -62,7 +78,7 @@ export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
     names.push(...looks.map(() => `${cap(target)}Single`));
   }
   const width = court || HEAPS[target] ? 2 : kind?.w ?? 1;
-  return layoutOf(cfg, names, names.map((_, i): GrowCell => [i % width, Math.floor(i / width), i, 0, looks[i] ?? 0]));
+  return { names, cells: names.map((_, i): GrowCell => [i % width, Math.floor(i / width), i, 0, looks[i] ?? 0]) };
 }
 
 const walks = new Map<string, boolean | null>();

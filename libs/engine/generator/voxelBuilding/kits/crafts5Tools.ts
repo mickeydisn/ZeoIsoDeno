@@ -150,8 +150,3 @@ export function belt(a: Vec3, b: Vec3, w = 0.26): Primitive[] {
 }
 /** A crate of planks with its bands. */
 export const crate = (x: number, y: number, z: number, a: number, h = a * 0.8, turn = 0, role = "crate5"): Primitive[] => [box(role, a, a, h, x, y, z, turn), ...[0.06, 0.5, 0.94].map((t) => box("crate5D", a + 0.015, a + 0.015, 0.022, x, y, z + h * t - 0.011, turn)), box("crate5B", a * 0.18, a + 0.03, h, x, y, z, turn), box("crate5B", a + 0.03, a * 0.18, h, x, y, z, turn)];
-/** The passage from the back of a trade `d` tiles deep (its wall at y) into the hall behind it: brick, a lit window, glass over it. */
-export function neck5(x: number, y: number, d: number): Primitive[] {
-  const to = d / 2 + 0.42, l = to - y, m = (y + to) / 2;
-  return [box("red5B", 0.7, l, 0.78, x, m, 0), box("base5", 0.76, l, 0.14, x, m, 0), box("lit4", 0.72, Math.min(0.3, l * 0.5), 0.3, x, y + l * 0.35, 0.3), box("steel5", 0.8, l, 0.05, x, m, 0.78), ...[-1, 1].flatMap((s) => { const p = sheet("sky5", s > 0 ? [[x + 0.38, y, 0.82], [x + 0.38, to, 0.82], [x, to, 1.06], [x, y, 1.06]] : [[x - 0.38, to, 0.82], [x - 0.38, y, 0.82], [x, y, 1.06], [x, to, 1.06]], 0.03); return p ? [p] : []; }), box("steel5", 0.05, l, 0.04, x, m, 1.05)];
-}

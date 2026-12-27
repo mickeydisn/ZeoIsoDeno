@@ -27,7 +27,6 @@
     "freight6": "#e2aa3a",
     "robot6": "#4b9570",
     "gadget6": "#8a6a50",
-    "gallery5": "#8fb56a",
     "plants1": "#8fb56a",
     "plants2": "#8fb56a",
     "plants3": "#8fb56a",
@@ -48,9 +47,7 @@
     "dock5_r": 1,
     "dock5_eq": 1,
     "dock5_l": 1,
-    "sort5_out": 1,
     "cellar5_out": 1,
-    "iron5_out": 1,
     "jar5_out": 1,
     "load5_out": 1,
     "relay5_out": 1,
@@ -64,7 +61,6 @@
     "cold6_out": 1,
     "vault6_out": 1,
     "silo6_out": 1,
-    "freight6_out": 1,
     "robot6_out": 1,
     "gadget6_out": 1,
     "plants1_out": 1,
@@ -513,60 +509,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Dock5End3",
-      "layer": "dock5",
-      "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Dock5End4",
-      "layer": "dock5",
-      "face": ["dock5_eq", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Dock5End5",
-      "layer": "dock5",
-      "face": ["dock5_r", "dock5_out", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Dock5End6",
-      "layer": "dock5",
-      "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Dock5End7",
-      "layer": "dock5",
-      "face": ["dock5_eq", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Dock5End8",
-      "layer": "dock5",
-      "face": ["dock5_r", "dock5_out", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Dock5Line0",
       "layer": "dock5",
       "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
@@ -810,168 +752,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Lone0",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone1",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone2",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_out", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone3",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone4",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone5",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone6",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_out", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone7",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_out", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Lone8",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_out", "dock5_out", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End0",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End1",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End2",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_out", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End3",
-      "layer": "gate5",
-      "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End4",
-      "layer": "gate5",
-      "face": ["dock5_eq", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End5",
-      "layer": "gate5",
-      "face": ["dock5_r", "dock5_out", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End6",
-      "layer": "gate5",
-      "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End7",
-      "layer": "gate5",
-      "face": ["dock5_eq", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5End8",
-      "layer": "gate5",
-      "face": ["dock5_r", "dock5_out", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Gate5Line0",
       "layer": "gate5",
       "face": ["dock5_l", "dock5_in", "dock5_r", "dock5_out"],
@@ -1053,8 +833,8 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn0",
-      "layer": "gate5",
+      "name": "Sort5Head0",
+      "layer": "sort5",
       "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
@@ -1062,8 +842,8 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn1",
-      "layer": "gate5",
+      "name": "Sort5Head1",
+      "layer": "sort5",
       "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
@@ -1071,17 +851,17 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn2",
-      "layer": "gate5",
-      "face": ["dock5_out", "dock5_l", "dock5_in", "dock5_in"],
+      "name": "Sort5Head2",
+      "layer": "sort5",
+      "face": ["dock5_out", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn3",
-      "layer": "gate5",
+      "name": "Sort5Head3",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
@@ -1089,8 +869,8 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn4",
-      "layer": "gate5",
+      "name": "Sort5Head4",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
@@ -1098,71 +878,17 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn5",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_eq", "dock5_in", "dock5_in"],
+      "name": "Sort5Head5",
+      "layer": "sort5",
+      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Turn6",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_r", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Turn7",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_in", "dock5_eq", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Turn8",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_r", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Fork0",
-      "layer": "gate5",
-      "face": ["dock5_l", "dock5_in", "dock5_in", "dock5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Fork1",
-      "layer": "gate5",
-      "face": ["dock5_eq", "dock5_in", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Fork2",
-      "layer": "gate5",
-      "face": ["dock5_r", "dock5_l", "dock5_in", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gate5Fork3",
-      "layer": "gate5",
+      "name": "Sort5Head6",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
@@ -1170,8 +896,8 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Fork4",
-      "layer": "gate5",
+      "name": "Sort5Head7",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
@@ -1179,17 +905,44 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Fork5",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_eq", "dock5_in", "dock5_in"],
+      "name": "Sort5Head8",
+      "layer": "sort5",
+      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Fork6",
-      "layer": "gate5",
+      "name": "Sort5Head9",
+      "layer": "sort5",
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Sort5Head10",
+      "layer": "sort5",
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Sort5Head11",
+      "layer": "sort5",
+      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Sort5Head12",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_r", "dock5_out"],
       "weight": 0,
       "allowMove": true,
@@ -1197,8 +950,8 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Fork7",
-      "layer": "gate5",
+      "name": "Sort5Head13",
+      "layer": "sort5",
       "face": ["dock5_in", "dock5_in", "dock5_eq", "dock5_in"],
       "weight": 0,
       "allowMove": true,
@@ -1206,153 +959,9 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gate5Fork8",
-      "layer": "gate5",
-      "face": ["dock5_in", "dock5_r", "dock5_l", "dock5_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone0",
+      "name": "Sort5Head14",
       "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone1",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone2",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone3",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone4",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone5",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone6",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone7",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone8",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone9",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone10",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone11",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone12",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone13",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone14",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Sort5Lone15",
-      "layer": "sort5",
-      "face": ["sort5_out", "sort5_out", "sort5_out", "sort5_out"],
+      "face": ["dock5_in", "dock5_out", "dock5_l", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1440,108 +1049,108 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone0",
+      "name": "Iron5Head0",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone1",
+      "name": "Iron5Head1",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_out", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone2",
+      "name": "Iron5Head2",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_out", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone3",
+      "name": "Iron5Head3",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone4",
+      "name": "Iron5Head4",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone5",
+      "name": "Iron5Head5",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone6",
+      "name": "Iron5Head6",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone7",
+      "name": "Iron5Head7",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone8",
+      "name": "Iron5Head8",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_out", "dock5_in", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone9",
+      "name": "Iron5Head9",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_r", "dock5_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone10",
+      "name": "Iron5Head10",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_in", "dock5_eq", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Iron5Lone11",
+      "name": "Iron5Head11",
       "layer": "iron5",
-      "face": ["iron5_out", "iron5_out", "iron5_out", "iron5_out"],
+      "face": ["dock5_in", "dock5_out", "dock5_l", "dock5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -1983,60 +1592,6 @@
       "name": "Rack6End2",
       "layer": "rack6",
       "face": ["rack6_out", "rack6_out", "rack6_l", "rack6_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End3",
-      "layer": "rack6",
-      "face": ["rack6_l", "rack6_in", "rack6_r", "rack6_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End4",
-      "layer": "rack6",
-      "face": ["rack6_eq", "rack6_in", "rack6_eq", "rack6_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End5",
-      "layer": "rack6",
-      "face": ["rack6_r", "rack6_out", "rack6_l", "rack6_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End6",
-      "layer": "rack6",
-      "face": ["rack6_l", "rack6_in", "rack6_r", "rack6_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End7",
-      "layer": "rack6",
-      "face": ["rack6_eq", "rack6_in", "rack6_eq", "rack6_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Rack6End8",
-      "layer": "rack6",
-      "face": ["rack6_r", "rack6_out", "rack6_l", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2619,180 +2174,189 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone0",
+      "name": "Freight6Head0",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_out", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone1",
+      "name": "Freight6Head1",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_out", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone2",
+      "name": "Freight6Head2",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_out", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone3",
+      "name": "Freight6Head3",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone4",
+      "name": "Freight6Head4",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone5",
+      "name": "Freight6Head5",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone6",
+      "name": "Freight6Head6",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone7",
+      "name": "Freight6Head7",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone8",
+      "name": "Freight6Head8",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone9",
+      "name": "Freight6Head9",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone10",
+      "name": "Freight6Head10",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone11",
+      "name": "Freight6Head11",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone12",
+      "name": "Freight6Head12",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone13",
+      "name": "Freight6Head13",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone14",
+      "name": "Freight6Head14",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone15",
+      "name": "Freight6Head15",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone16",
+      "name": "Freight6Head16",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone17",
+      "name": "Freight6Head17",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_out", "rack6_in", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone18",
+      "name": "Freight6Head18",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_r", "rack6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Freight6Lone19",
+      "name": "Freight6Head19",
       "layer": "freight6",
-      "face": ["freight6_out", "freight6_out", "freight6_out", "freight6_out"],
+      "face": ["rack6_in", "rack6_in", "rack6_eq", "rack6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Freight6Head20",
+      "layer": "freight6",
+      "face": ["rack6_in", "rack6_out", "rack6_l", "rack6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2856,15 +2420,6 @@
       "name": "Gadget6C",
       "layer": "gadget6",
       "face": ["gadget6_out", "gadget6_out", "gadget6_out", "gadget6_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Gallery5Lone",
-      "layer": "gallery5",
-      "face": ["path", "path", "path", "path"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -3829,9 +3384,7 @@
     ["X", "dock5_r"],
     ["X", "dock5_eq"],
     ["X", "dock5_l"],
-    ["X", "sort5_out"],
     ["X", "cellar5_out"],
-    ["X", "iron5_out"],
     ["X", "jar5_out"],
     ["X", "load5_out"],
     ["X", "relay5_out"],
@@ -3845,7 +3398,6 @@
     ["X", "cold6_out"],
     ["X", "vault6_out"],
     ["X", "silo6_out"],
-    ["X", "freight6_out"],
     ["X", "robot6_out"],
     ["X", "gadget6_out"],
     ["X", "plants1_out"],

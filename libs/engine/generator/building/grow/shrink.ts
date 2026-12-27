@@ -89,7 +89,9 @@ export function flawsOf(cfg: BuildingConfig, a: Pick<Grown, "names" | "grown" | 
       bare += g.filter((k) => !drawn.has(k)).length;
     }
   }
-  return [a.unresolved ?? 0, groups(cells).length, courts, lawns.length, shut, thin, bare];
+  // a tree a little way off is no piece that came apart
+  const trees = new Set(a.closed.filter((c) => a.names[c[2]].startsWith("Grove")).map((c) => key(c[0], c[1])));
+  return [a.unresolved ?? 0, groups(cells).filter((g) => !g.every((k) => trees.has(k))).length, courts, lawns.length, shut, thin, bare];
 }
 
 /** How the tiles share out between the start and the units; null: they cannot be told apart. */

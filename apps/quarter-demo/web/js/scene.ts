@@ -13,7 +13,6 @@ import { growConfigs } from "../../../../libs/web/growConfigs.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { levelsOf } from "@iso-engine/game/growing.ts";
 import { isPhone } from "@iso-engine/asset/tallSheet.ts";
-import { COATS } from "@iso-engine/game/terraform.ts";
 import type { GameState, Placed, Point } from "@iso-engine/game/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
@@ -23,10 +22,11 @@ import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
 import { canvasRatio, type Definition, isArt, isSquare, zoomSteps } from "@iso-game/page/definition.ts";
 import type { Demo } from "./demo.ts";
+import { PLANNED, tempo } from "./tempo.ts";
 
 /** Px at zoom 1 of one level of an item. */
 const ITEM_PX = 39;
-const EARTH = COATS.find((c) => c.name === "Terre")!.id, GREEN = "#7ee08a", LIGHT = "#ff6a4a";
+const GREEN = "#7ee08a", LIGHT = "#ff6a4a";
 /** Pictures a second while something moves (half on a phone), and when nothing does; ms a movement is still felt. */
 const PHONE = isPhone(navigator.userAgent, navigator.maxTouchPoints), SWIFT = PHONE ? 30 : 60, CALM = 12, FELT = 1200;
 /** The farthest zoom: four quarters whole on a phone. */
@@ -59,11 +59,9 @@ export class DemoScene {
   private growings: Growings;
   private list = new DrawList();
   private demo: Demo | null = null;
-  /** The levels the page gave to the tiles of the quarters, and the tiles without their plants and with bare earth. */
+  /** The levels the page gave to the tiles of the quarters, and the tiles without their plants. */
   private levels = new Map<string, number>();
   private bare = new Set<string>();
-  private yards = new Set<string>();
-  private coat: [number, number, number][] = [];
   private was = 0;
   private movedAt = 0;
   private lastView: unknown = null;
@@ -89,6 +87,7 @@ export class DemoScene {
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config, growConfigs);
     this.growings.whole = true;
+    this.growings.pace = (p) => this.demo ? PLANNED / tempo(this.demo.size(p)).build : 1;
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.size();
     addEventListener("resize", () => this.size());
@@ -110,10 +109,9 @@ export class DemoScene {
     this.conf = conf;
     this.land = this.makeLand(conf);
     this.demo = null;
-    this.growings.clear();
+    this.growings.clear(true);
     this.list.clear();
-    this.levels.clear(), this.bare.clear(), this.yards.clear();
-    this.coat = [];
+    this.levels.clear(), this.bare.clear();
     this.client.send("newLand", { game: { conf, files: this.files, town: null } });
   }
 
@@ -145,13 +143,13 @@ export class DemoScene {
       const things = growings.things();
       if (things) this.client.changeLand({ things });
       list.set("growth", growings.sprites());
-      this.drawYards();
+      const town = growings.town();
+      if (town) this.client.changeLand({ town });
       list.set("flags", this.flag.marks(demo.state));
       list.set("open", this.openMarks(demo));
     }
     const change = list.flush();
     if (change) this.client.change(change);
-    if (this.coat.length) this.client.changeLand({ coat: this.coat }), this.coat = [];
     this.step(now);
     this.client.update(dt);
     const { view } = this.client.camera;
@@ -169,14 +167,6 @@ export class DemoScene {
     client.camera.pinch(from.zoom * (to.zoom / from.zoom) ** k / client.camera.view.zoom, { sx: 0, sy: 0 }, client.window);
     client.camera.lookAt(mid(from.x, to.x), mid(from.y, to.y), mid(from.z, to.z));
     if (t === 1) this.glide = null;
-  }
-
-  private drawYards(): void {
-    const now = this.growings.yards();
-    if (now === this.yards) return;
-    for (const k of now) if (!this.yards.has(k)) this.coat.push([...xy(k), EARTH]);
-    for (const k of this.yards) if (!now.has(k)) this.coat.push([...xy(k), 0]);
-    this.yards = now;
   }
 
   /** The quarter's outline is green while its flag is in hand: none otherwise. */

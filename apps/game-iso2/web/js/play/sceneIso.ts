@@ -57,7 +57,6 @@ import { Growings, growOffPage } from "../../../../../iso-game/page/growings.ts"
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growConfigs } from "../../../../../libs/web/growConfigs.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
-import { COATS } from "../../../../../libs/engine/game/terraform.ts";
 import { levelsOf, nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
 import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
@@ -152,8 +151,6 @@ export class SceneIso implements GameScene {
   private siteWait = 0;
   /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
-  /** The yard tiles whose earth is drawn. */
-  private yards = new Set<string>();
   /** The answer of the generator, for the rules; set by the page. */
   grown: (id: number, answer: GrowAnswer) => void = () => {};
   growFailed: (id: number, units?: { kind: string; n: number }[]) => void = () => {};
@@ -171,7 +168,7 @@ export class SceneIso implements GameScene {
   private sentMood = "";
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
-  private changed: Required<Omit<LandChange, "paint" | "things" | "coat">> = { hide: [], show: [], level: [], wet: [] };
+  private changed: Required<Omit<LandChange, "paint" | "things" | "coat" | "town">> = { hide: [], show: [], level: [], wet: [] };
   /** The paint of the ground as last sent. */
   private coats: Record<string, number> = {};
   private coatChanges: [number, number, number][] = [];
@@ -237,8 +234,7 @@ export class SceneIso implements GameScene {
   newLand(land: LandIso): void {
     this.villages.clear();
     this.villageLights = [];
-    this.growings.clear();
-    this.yards.clear();
+    this.growings.clear(true);
     this.parts.land = land;
     this.hidden.clear();
     this.flats.clear();
@@ -390,8 +386,6 @@ export class SceneIso implements GameScene {
       this.townWait = 0;
       const gone = [...this.villages.clear() ?? [], ...this.growings.clear() ?? []];
       this.villageLights = [];
-      for (const k of this.yards) this.coatChanges.push([...xy(k), 0]);
-      this.yards.clear();
       if (gone.length) this.parts.view.changeLand({ things: gone });
       this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
@@ -520,11 +514,9 @@ export class SceneIso implements GameScene {
     const things = this.growings.things();
     if (things) this.parts.view.changeLand({ things }), this.freePlayer(s);
     this.list.set("growth", this.growings.sprites());
-    // each frame: in a scene the earth of a yard comes under the smoke
-    const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
-    if (yards !== this.yards) for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
-    if (yards !== this.yards) for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
-    this.yards = yards;
+    // each frame: in a scene the new ground comes under the smoke
+    const town = this.growings.town();
+    if (town) this.parts.view.changeLand({ town });
     if ((this.siteWait -= dt) > 0) return;
     // the bars and the marked grounds a few times a second: each change is a picture to draw
     this.siteWait = 0.25;

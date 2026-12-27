@@ -33,10 +33,11 @@ for (const [id, age] of [["grow_stone", 3], ["grow_store4", 4]] as const) {
       for (let i = 0; i < n; i++) act({ type: "tick", dt: 0.5 });
     };
     run(2);
-    // the kinds in turn, two of each, a yard when it is asked for
-    const want = g.kinds.filter((k) => k.id !== "yard").flatMap((k) => [k.id, k.id]).concat("yard", "yard");
+    // the kinds in turn, two of each, a yard when it is asked for; the free ways last, when there are alleys to widen
+    const two = (way: boolean) => g.kinds.filter((k) => k.id !== "yard" && !!k.way === way).flatMap((k) => [k.id, k.id]);
+    const want = two(false).concat("yard", "yard", two(true));
     while (want.length) {
-      const next = growRoom(g, p().grow!.done, [], s.unlocks).next, at = want.findIndex((k) => next.includes(k)), k = at < 0 ? next.includes("yard") ? "yard" : next[0] : want.splice(at, 1)[0];
+      const room = growRoom(g, p().grow!.done, [], s.unlocks), next = room.next, open = room.kinds.filter((k) => k.can).map((k) => k.id), at = want.findIndex((k) => open.includes(k)), k = at < 0 ? next.includes("yard") ? "yard" : next[0] : want.splice(at, 1)[0];
       act({ type: "growOrder", id: 90, units: [{ kind: k, n: 1 }] });
       p().input.push(...growCost(g, [{ kind: k, n: 1 }], p().grow!.done));
       run(4);

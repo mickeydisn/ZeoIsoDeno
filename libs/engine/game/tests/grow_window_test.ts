@@ -58,6 +58,7 @@ Deno.test("the stone depot lodges nobody: it only stores, each kind the things o
   const def = build("grow_stone"), kinds = def.grows!.kinds;
   assertEquals([def.houses, def.capacity, def.storeAge], [undefined, 600, 3]);
   assertEquals(kinds.map((k) => [k.id, k.gives?.beds, k.gives?.capacity, k.gives?.storeAge]), [
+    ...["plaza3", "wideway3"].map((id) => [id, undefined, undefined, undefined]),
     ["yard", undefined, undefined, undefined],
     ["stock", undefined, 120, 1],
     ["reserve", undefined, 180, 2],
@@ -73,7 +74,10 @@ Deno.test("the stone depot lodges nobody: it only stores, each kind the things o
 Deno.test("what is at its last limit is no longer offered", () => {
   const g = build("grow_craft1").grows!;
   assertEquals(growFinal(g, []).size, 0);
-  assertEquals(growFinal(g, [{ kind: "yard", n: g.max }]).size, g.kinds.length);
+  // a full building offers no piece any more; the free ways do not count in its size and stay until their own limit
+  const full = [{ kind: "yard", n: g.max }];
+  assertEquals([...growFinal(g, full)].sort(), g.kinds.filter((k) => !k.way).map((k) => k.id).sort());
+  assertEquals(growFinal(g, [...full, ...g.kinds.filter((k) => k.way).map((k) => ({ kind: k.id, n: k.most! }))]).size, g.kinds.length);
 });
 
 Deno.test("an order paid before a price rose is not asked for more; one not paid yet asks the new price", () => {

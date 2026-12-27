@@ -70,7 +70,7 @@ for (const { id, court, own, list, early } of SITES) {
         for (const k of seen) for (const b of near(k)) if (way.has(b)) seen.add(b);
         assertEquals([...way].filter((k) => !seen.has(k)), [], `${say}: ways apart`);
         // each piece where somebody lives or works, and the court, touches it
-        const kindOf = (t: string) => Object.keys(kinds).find((k) => new RegExp(`^${cap(k)}(Lone|End|Line|Turn|Fork)\\d+$`).test(t)) ?? (t.startsWith(`${court}Lone`) ? "court" : "");
+        const kindOf = (t: string) => Object.keys(kinds).find((k) => new RegExp(`^${cap(k)}(Lone|End|Line|Turn|Fork|Head)\\d+$`).test(t)) ?? (t.startsWith(`${court}Lone`) ? "court" : "");
         const done = new Set<string>();
         for (const [k, t] of cells) {
           const kind = kindOf(t);
@@ -84,7 +84,7 @@ for (const { id, court, own, list, early } of SITES) {
       }
       const names = [...cellsOf(a!).values()], all = cellsOf(a!);
       leaning += leans.filter((k) => [...all].some(([c, t]) => t.startsWith(`${cap(k)}Lone`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => {
-        const [x, y] = c.split(",").map(Number), by = /^([A-Z][a-z]+\d)(Lone|End|Line|Turn|Fork)\d$/.exec(all.get(`${x + i},${y + j}`) ?? "");
+        const [x, y] = c.split(",").map(Number), by = /^([A-Z][a-z]+\d)(Lone|End|Line|Turn|Fork|Head)\d$/.exec(all.get(`${x + i},${y + j}`) ?? "");
         return !!by && kinds[by[1].toLowerCase()]?.how === "hall";
       }))).length;
       turns += names.filter((t) => /[56](Turn|Fork)4$/.test(t)).length;

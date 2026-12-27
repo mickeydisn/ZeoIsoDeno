@@ -15,6 +15,7 @@ import { isSail, SAILS, sailsOver } from "@iso-engine/generator/building/grow/sa
 import { layoutKeys, layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+import { townGround, type TownTile } from "./townGround.ts";
 import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
@@ -125,14 +126,24 @@ export class Growings {
   onScene: (p: Point, beats: { at: number; big: boolean }[]) => void = () => {};
   /** Each scene is played whole however slow the pictures come: it ends when the drawing says so (`played`), or LATE seconds after its time. */
   whole = false;
+  /** How many times faster than planned a scene of this building plays, asked as it begins. */
+  pace: (p: Placed) => number = () => 1;
   private scenes = 0;
   private earth: Set<string> | null = null;
+  /** The town ground given to the drawing, by tile, and the yards it was read with. */
+  private paved = new Map<string, string>();
+  private pavedAt: Set<string> | null = null;
+  /** The tiles of what else the player built ("x,y"): no town ground fills a hole there. */
+  private taken: ReadonlySet<string> = new Set();
+  private takenKey = -1;
 
   /** `configOf`: the building config of a build (`BuildDef.grows.config`); `load`: the normalized configs, those asked among them. */
   constructor(private configOf: (build: string) => string | undefined, private load: (...ids: string[]) => Promise<ReadonlyMap<string, BuildingConfig>>) {}
 
   /** Forgets the game: the change to send takes the pictures away. */
-  clear(): LandChange["things"] {
+  clear(newLand = false): LandChange["things"] {
+    // another land comes with nothing painted on it; on the same one `town` takes the old ground away
+    if (newLand) this.paved.clear(), this.pavedAt = null;
     const out = [...this.shown.keys()].map((id) => ({ owner: `grow-${id}`, things: [] }));
     this.shown.clear();
     this.dirty.clear();
@@ -145,6 +156,13 @@ export class Growings {
   /** Reads the state again; `dt`: seconds of the screen (none while paused), so a hurried game shows the same wave. */
   update(s: GameState, dt: number): void {
     const alive = new Set<number>();
+    // asked at each frame: a number tells whether something was built, moved or taken away
+    let key = 7;
+    for (const p of s.placed) if (!p.grow) for (const c of p.cells) key = Math.imul(key, 31) + c.x * 4099 + c.y | 0;
+    if (key !== this.takenKey) {
+      this.takenKey = key, this.earth = null;
+      this.taken = new Set(s.placed.flatMap((p) => p.grow ? [] : p.cells.map((c) => tileKey(c.x, c.y))));
+    }
     for (const p of s.placed) {
       const g = p.grow, config = g ? this.configOf(p.build) : undefined;
       if (!g || !config) continue;
@@ -192,10 +210,10 @@ export class Growings {
 
   /** The scene from what is drawn to what is there. */
   private play(p: Placed, now: Shown, seed: number): void {
-    const from = now.drawn, to = now.tiles, calm = this.calm(), plan = planGrowth({ from, to, seed: seed + this.scenes, calm });
+    const from = now.drawn, to = now.tiles, calm = this.calm(), plan = planGrowth({ from, to, seed: seed + this.scenes, calm }), pace = this.pace(p);
     this.dirty.add(p.id);
     if (!plan.seconds) return void (now.drawn = to);
-    now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}), ...(this.whole ? { whole: true as const } : {}) } };
+    now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}), ...(this.whole ? { whole: true as const } : {}), ...(pace === 1 ? {} : { pace }) } };
     this.onScene({ x: p.x, y: p.y }, growBeats(plan));
   }
 
@@ -319,6 +337,33 @@ export class Growings {
   yards(): Set<string> {
     // the same set while nothing changes: asked at each frame
     return this.earth ??= new Set([...this.shown.values()].flatMap(({ scene, drawn }) => earthTiles(scene?.plan ?? still(drawn), scene?.earth ? Infinity : 0)).map((t) => tileKey(t.x, t.y)));
+  }
+
+  /**
+   * The town ground that changed since the last call (townGround.ts), after `things`; in a scene the new one comes under
+   * its smoke, as the yards do.
+   */
+  town(): LandChange["town"] {
+    // the yards are a new set each time something changed
+    const at = this.yards();
+    if (at === this.pavedAt) return;
+    this.pavedAt = at;
+    const now = new Map<string, TownTile>();
+    const all = [...this.shown.values()].map(({ scene, drawn }) => scene?.earth ? scene.to : drawn);
+    // nor where another quarter stands
+    const built = new Set([...this.taken, ...all.flat().map((t) => tileKey(t.x, t.y))]);
+    for (const tiles of all) for (const t of townGround(tiles, (x, y) => built.has(tileKey(x, y)))) now.set(tileKey(t.x, t.y), t);
+    const out: NonNullable<LandChange["town"]> = [];
+    for (const [k, t] of now) {
+      const look = `${t.ground} ${t.color} ${t.soft}`;
+      if (this.paved.get(k) !== look) this.paved.set(k, look), out.push(t);
+    }
+    for (const k of this.paved.keys()) {
+      if (now.has(k)) continue;
+      const [x, y] = k.split(",").map(Number);
+      this.paved.delete(k), out.push({ x, y, color: null });
+    }
+    return out.length ? out : undefined;
   }
 
   /** A lamp in each, lit with the night. */

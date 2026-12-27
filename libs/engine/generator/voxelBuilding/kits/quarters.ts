@@ -7,17 +7,23 @@ import type { ParamTree, TileShape } from "../types.ts";
 import { CORES_QUARTERS } from "./cores.ts";
 import { lookOf } from "./craft.ts";
 import { CRAFTS6 } from "./crafts6.ts";
+import { CRAFTS6_METAL_HEADS } from "./crafts6MetalHeads.ts";
+import { CRAFTS6_POWER_HEADS } from "./crafts6PowerHeads.ts";
+import { CRAFTS6_RAIL_HEADS } from "./crafts6RailHeads.ts";
 import { ELECTRIC_PALETTE } from "./electricTools.ts";
 import { HOMES6 } from "./homes6.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { fromAlbum } from "./research.ts";
 import { RESEARCH5 } from "./research5.ts";
+import { RESEARCH5_HEADS } from "./research5Heads.ts";
+import { RESEARCH6_HEADS } from "./research6Heads.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 import { STORE5 } from "./store5.ts";
+import { STORE5_HEADS } from "./store5Heads.ts";
 
 export const QUARTER_MODELS: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
-  craft6: { ...CRAFTS6, ...CORES_QUARTERS.craft6 }, home6: { ...HOMES6, ...CORES_QUARTERS.home6 },
-  research5: { ...RESEARCH5, ...CORES_QUARTERS.research5 }, store5: { ...STORE5, ...CORES_QUARTERS.store5 },
+  craft6: { ...CRAFTS6, ...CRAFTS6_RAIL_HEADS, ...CRAFTS6_POWER_HEADS, ...CRAFTS6_METAL_HEADS, ...CORES_QUARTERS.craft6 }, home6: { ...HOMES6, ...CORES_QUARTERS.home6 },
+  research5: { ...RESEARCH5, ...RESEARCH5_HEADS, ...RESEARCH6_HEADS, ...CORES_QUARTERS.research5 }, store5: { ...STORE5, ...STORE5_HEADS, ...CORES_QUARTERS.store5 },
 };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();

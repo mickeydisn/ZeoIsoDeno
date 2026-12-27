@@ -348,8 +348,12 @@ Deno.test("the real working builds: every kind works as a building of its age", 
   assertEquals(problems, []);
   for (const [id, max] of [["grow_harvest1", 36], ["grow_craft1", 8], ["grow_craft2", 32], ["grow_farm2", 48], ["grow_craft3", 32], ["grow_store1", 24], ["grow_store2", 36], ["grow_stone", 40], ["grow_store4", 44]] as const) {
     const b = real.builds.find((q) => q.id === id)!;
-    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", b.role === "depot" ? { grow_store1: 180, grow_store2: 300, grow_stone: 600, grow_store4: 900 }[id as string] : undefined], id);
-    for (const k of b.grows!.kinds) {
+    const ways = b.grows!.kinds.filter((k) => k.way), pieces = b.grows!.kinds.filter((k) => !k.way);
+    assertEquals([b.grows!.max, pieces[0].id, b.capacity], [max, "yard", b.role === "depot" ? { grow_store1: 180, grow_store2: 300, grow_stone: 600, grow_store4: 900 }[id as string] : undefined], id);
+    // the free ways are no buildings: homes, stores, crafts and farms have exactly these two, on paths, with no price and nothing given; the harvest camp has none
+    const free = id === "grow_harvest1" ? [] : [[`plaza${b.age}`, "plaza", "path", [], undefined], [`wideway${b.age}`, "wide", "path", [], undefined]];
+    assertEquals(ways.map((k) => [k.id, k.way, k.target, k.cost, k.gives]), free, id);
+    for (const k of pieces) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
       assert(k.id === "yard" || k.id === "worker" || k.gives?.grove || k.gives?.capacity || k.id === "fence" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
     }

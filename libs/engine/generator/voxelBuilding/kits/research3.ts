@@ -1,9 +1,9 @@
 /**
  * Research, age 3: "Le scriptorium". Pale limestone under steep blue slates: a cloister about a garden with its well,
- * writing halls with tall windows, the library like a chapel with its bell, the round tower of the alchemist, the scroll
+ * writing halls with tall windows, the round tower of the alchemist, the scroll
  * loft on its arches, copy desks under an awning, raised beds of herbs.
  */
-import { archN, beam, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned, vial } from "./researchTools.ts";
+import { archN, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned, vial } from "./researchTools.ts";
 
 const Q = Math.PI / 2;
 const SLATES = { tiles: ["slate", "slateB", "slateC", "slateB"], line: "slateD", ridge: "slateD", board: "oakD" };
@@ -72,31 +72,6 @@ function arcade(turn: boolean): Primitive[] {
   const corner = [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]].flatMap(([x, y]) => [box("limeB", 0.2, 0.2, 1.0, x, y, 0), box("lime", 0.24, 0.24, 0.05, x, y, 0.64)]);
   const wall = [box("limeB", 0.76, 0.1, 0.2, 0, -0.38, 0.81), box("limeC", 0.76, 0.1, 0.16, 0, -0.38, 0), cyl("lime", 0.045, 0.5, 0, -0.38, 0.16, 7), box("lime", 0.8, 0.14, 0.045, 0, -0.38, 0.98)];
   return [...floor, ...corner, ...wall, ...turned(wall, 3 * Q), ...roofY(roof, -0.46, 0.5, true, false), gableWall("limeB", 0.4, 1.0, 0.36, -0.42), box("indigo", 0.16, 0.03, 0.16, 0, -0.44, 1.05), ...turned([...roofY(roof, -0.5, 0.46, false, true), ...turned([gableWall("limeB", 0.4, 1.0, 0.36, -0.42), box("indigo", 0.16, 0.03, 0.16, 0, -0.44, 1.05)], 2 * Q)], Q)];
-}
-
-/** The library: a tall nave under an indigo roof, a round end at the back, a bell in its turret over the door. */
-function library(rng: Rng): Primitive[] {
-  const h = 2.05, half = 0.98, y0 = -1.55, y1 = 0.95, out: Primitive[] = [box("limeC", 2.5, 3.3, 0.07, 0, -0.18, 0), box("limeB", half * 2, y1 - y0, h, 0, (y0 + y1) / 2, 0), box("limeD", half * 2 + 0.1, y1 - y0 + 0.1, 0.18, 0, (y0 + y1) / 2, 0), box("lime", half * 2 + 0.1, y1 - y0 + 0.08, 0.1, 0, (y0 + y1) / 2, h - 0.1)];
-  const roof = { half, z: h + 0.1, rise: 1.25, eave: 0.12, tiles: ["indigo", "indigoD", "indigo", "indigoB"], line: "indigoD", ridge: "gold", board: "limeC", courses: 9, thick: 0.08 };
-  out.push(...roofY(roof, y0 - 0.1, y1 + 0.05, true, true), gableWall("limeB", half, h, 1.25, y0, 0.12), gableWall("limeB", half, h, 1.25, y1 - 0.1, 0.1));
-  // the round end
-  out.push(...spun([[0.86, 0], [0.86, 1.62]], 14, (i) => i % 2 ? "limeB" : "limeB^0.25", 0, y1, 0), ...spun([[0.9, 0], [0.9, 0.18]], 14, () => "limeD", 0, y1, 0), ...spun([[0.92, 1.5], [0.92, 1.62]], 14, () => "lime", 0, y1, 0), ...spun([[0.98, 1.6], [0.6, 2.05], [0.02, 2.5]], 14, (i, k) => (i + k) % 2 ? "indigo" : "indigoB", 0, y1, 0));
-  for (const a of [0.35, 1.05, 1.57, 2.09, 2.79]) out.push(...moved(turned(tall(0, -0.86, 0.26, 0.55, 0.85), a + Q), 0, y1));
-  for (const s of [-1, 1]) {
-    const side: Primitive[] = [];
-    for (const x of [-1.05, -0.3, 0.45]) side.push(...tall(x * s, -half, 0.32, 0.5, 1.2));
-    for (const x of [-1.42, -0.68, 0.08, 0.82]) side.push(...buttress(x * s, -half, 1.9), cyl("lime", 0.07, 0.28, x * s, -half - 0.08, 1.62, 4, 0.01));
-    side.push(...stones(-1.4, 0.8, -half - 0.004, 0.25, 1.8, 7));
-    out.push(...turned(side, s * Q));
-  }
-  // the front: a deep door, a rose window
-  for (const s of [-1, 1]) out.push(...quoins(s * (half - 0.03), y0 + 0.03, 0.18, h - 0.3));
-  out.push(...archN(0, y0 - 0.05, 0.66, 0, 1.08, "lime", "limeC", true, 0.06), ...archN(0, y0 - 0.09, 0.5, 0, 0.94, "limeB", "oak", true, 0.06), box("iron", 0.02, 0.04, 0.8, 0, y0 - 0.15, 0), ...[-0.12, 0.12].map((x) => rock("gold", x, y0 - 0.16, 0.42, 0.03, 0.03, 0.03, rng, 0, 0)));
-  out.push(rod([0, y0, 1.72], [0, y0 - 0.06, 1.72], 0.42, 0.42, "lime", 20), rod([0, y0, 1.72], [0, y0 - 0.075, 1.72], 0.34, 0.34, "lit", 20), ...[0, 1, 2, 3].map((i) => beam("indigoD", [Math.cos(i * Q / 2) * -0.33, y0 - 0.085, 1.72 - Math.sin(i * Q / 2) * 0.33], [Math.cos(i * Q / 2) * 0.33, y0 - 0.085, 1.72 + Math.sin(i * Q / 2) * 0.33], 0.026)), rod([0, y0 - 0.07, 1.72], [0, y0 - 0.1, 1.72], 0.11, 0.11, "indigo", 12), box("limeC", 1.0, 0.34, 0.07, 0, y0 - 0.2, 0.0));
-  // the bell turret, astride the ridge
-  const t = -1.12, z = h + 1.02;
-  out.push(box("limeB", 0.56, 0.56, 0.5, 0, t, z), box("lime", 0.64, 0.64, 0.05, 0, t, z + 0.46), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => box("limeB", 0.1, 0.1, 0.5, a * 0.22, t + b * 0.22, z + 0.5))), cyl("gold", 0.17, 0.22, 0, t, z + 0.62, 10, 0.08), rock("goldD", 0, t, z + 0.6, 0.04, 0.04, 0.04, rng, 0, 0), box("lime", 0.64, 0.64, 0.06, 0, t, z + 1.0), ...spun([[0.46, z + 1.05], [0.2, z + 1.4], [0.02, z + 1.95]], 4, (i, k) => (i + k) % 2 ? "indigo" : "indigoB", 0, t, Q / 2), rock("gold", 0, t, z + 1.98, 0.065, 0.065, 0.07, rng, 0, 1), cyl("gold", 0.018, 0.2, 0, t, z + 2.0, 5));
-  return out;
 }
 
 /** The alchemist's round tower: lit windows the colour of metal, a stair that winds, copper pipes, a pointed roof. */
@@ -195,6 +170,6 @@ const lavender = (rng: Rng): Primitive[] => Array.from({ length: 10 }, (_, i) =>
 const jars = (rng: Rng): Primitive[] => [cyl("copper", 0.12, 0.24, -0.14, 0.1, 0, 9, 0.16), rock("leafC", -0.14, 0.1, 0.36, 0.17, 0.17, 0.16, rng, 0.2, 1), cyl("limeB", 0.11, 0.18, 0.18, -0.06, 0, 9, 0.14), rock("rose", 0.18, -0.06, 0.27, 0.13, 0.13, 0.11, rng, 0.2, 0)];
 
 export const RESEARCH3: Record<string, Model> = {
-  garth: { w: 5, d: 5, parts: { Lone: garth } }, gallery3: { w: 1, d: 1, parts: { Line: () => arcade(false), Turn: () => arcade(true) } }, script: hallModel(HALL), library: { w: 3, d: 4, parts: { Lone: library } },
+  garth: { w: 5, d: 5, parts: { Lone: garth } }, gallery3: { w: 1, d: 1, parts: { Line: () => arcade(false), Turn: () => arcade(true) } }, script: hallModel(HALL),
   alchemy: { w: 3, d: 3, parts: { Lone: alchemy } }, loft: { w: 2, d: 2, parts: { Lone: loft } }, desks: { w: 2, d: 2, parts: { Lone: desks } }, herbs: { w: 2, d: 2, parts: { Lone: herbs } }, sign3: { w: 1, d: 1, parts: { Lone: sign } }, plants3: { w: 1, d: 1, parts: { A: mound, B: lavender, C: jars } }, thing3: { w: 1, d: 1, parts: { A: saint, B: lamp, C: seat } },
 };

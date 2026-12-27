@@ -26,7 +26,6 @@
     "garden2": "#6fae5a",
     "orchard2": "#6fae5a",
     "thing2": "#8a6a50",
-    "gallery2": "#8fb56a",
     "plants1": "#8fb56a",
     "path": "#c8b48c",
     "plants2": "#8fb56a"
@@ -64,8 +63,8 @@
     "garden2_out": 1,
     "orchard2_out": 1,
     "thing2_out": 1,
-    "path": 1,
     "plants1_out": 1,
+    "path": 1,
     "plants2_out": 1
   },
   "phases": [
@@ -1111,60 +1110,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Cabin2End3",
-      "layer": "cabin2",
-      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Cabin2End4",
-      "layer": "cabin2",
-      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Cabin2End5",
-      "layer": "cabin2",
-      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Cabin2End6",
-      "layer": "cabin2",
-      "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Cabin2End7",
-      "layer": "cabin2",
-      "face": ["cabin2_eq", "cabin2_in", "cabin2_eq", "cabin2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Cabin2End8",
-      "layer": "cabin2",
-      "face": ["cabin2_r", "cabin2_out", "cabin2_l", "cabin2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Cabin2Line0",
       "layer": "cabin2",
       "face": ["cabin2_l", "cabin2_in", "cabin2_r", "cabin2_out"],
@@ -1510,60 +1455,6 @@
       "name": "Lodge2End2",
       "layer": "lodge2",
       "face": ["lodge2_out", "lodge2_out", "lodge2_l", "lodge2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End3",
-      "layer": "lodge2",
-      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End4",
-      "layer": "lodge2",
-      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End5",
-      "layer": "lodge2",
-      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End6",
-      "layer": "lodge2",
-      "face": ["lodge2_l", "lodge2_in", "lodge2_r", "lodge2_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End7",
-      "layer": "lodge2",
-      "face": ["lodge2_eq", "lodge2_in", "lodge2_eq", "lodge2_in"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Lodge2End8",
-      "layer": "lodge2",
-      "face": ["lodge2_r", "lodge2_out", "lodge2_l", "lodge2_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2119,15 +2010,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Gallery2Lone",
-      "layer": "gallery2",
-      "face": ["path", "path", "path", "path"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Plants1A",
       "layer": "plants1",
       "face": ["plants1_out", "plants1_out", "plants1_out", "plants1_out"],
@@ -2538,8 +2420,8 @@
     ["X", "garden2_out"],
     ["X", "orchard2_out"],
     ["X", "thing2_out"],
-    ["X", "path"],
     ["X", "plants1_out"],
+    ["X", "path"],
     ["X", "plants2_out"],
     ["path", "path"],
     ["0_all", "0_all"],

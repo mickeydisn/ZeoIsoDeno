@@ -23,4 +23,4 @@ export const HOME5_KINDS: Readonly<Record<string, HomeKind>> = {
 };
 /** With those of the ages before. */
 export const HOMES5_KINDS: Readonly<Record<string, HomeKind>> = { ...HOME5_KINDS, ...HOME_KINDS };
-export const HOMES5: Family = familyWith(HOMES5_KINDS, { 5: "plaza" }, { trees: 0.55, winding: true, everyDoor: true, lean: 26 });
+export const HOMES5: Family = familyWith(HOMES5_KINDS, { 5: "plaza" }, { trees: 0.55, winding: true, everyDoor: true, lean: 26, network: 4 });

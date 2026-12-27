@@ -13,13 +13,13 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
   hall5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", gives: "hall" },
   gate5: { age: 5, w: 3, d: 3, tall: 3, how: "hall", roof: "hall5", between: true, gives: "hall" },
   // they join the halls
-  foundry5: { age: 5, w: 4, d: 4, tall: 4, how: "lean", joint: 0.5, gives: "work", work: "steamfoundry" },
-  rail5: { age: 5, w: 5, d: 3, tall: 3, how: "lean", joint: 0, gives: "work", work: "railmill" },
-  boiler5: { age: 5, w: 4, d: 3, tall: 3, how: "lean", joint: 0.5, gives: "work", work: "boilershop" },
-  tool5: { age: 5, w: 3, d: 3, tall: 2.5, how: "lean", joint: 0, gives: "work", work: "toolroom" },
-  gear5: { age: 5, w: 3, d: 3, tall: 2.5, how: "lean", joint: 0, gives: "work", work: "gearworks" },
-  pipe5: { age: 5, w: 4, d: 3, tall: 2.5, how: "lean", joint: -0.5, gives: "work", work: "pipeworks" },
-  engine5: { age: 5, w: 4, d: 3, tall: 4, how: "lean", joint: 0.5, gives: "boost", work: "steamengine" },
+  foundry5: { age: 5, w: 3, d: 5, tall: 4, how: "hall", roof: "hall5", head: 5, gives: "work", work: "steamfoundry" },
+  rail5: { age: 5, w: 3, d: 5, tall: 3, how: "hall", roof: "hall5", head: 5, gives: "work", work: "railmill" },
+  boiler5: { age: 5, w: 3, d: 4, tall: 3, how: "hall", roof: "hall5", head: 4, gives: "work", work: "boilershop" },
+  tool5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall5", head: 3, gives: "work", work: "toolroom" },
+  gear5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall5", head: 3, gives: "work", work: "gearworks" },
+  pipe5: { age: 5, w: 3, d: 4, tall: 2.5, how: "hall", roof: "hall5", head: 4, gives: "work", work: "pipeworks" },
+  engine5: { age: 5, w: 3, d: 4, tall: 4, how: "hall", roof: "hall5", head: 4, gives: "boost", work: "steamengine" },
   // they stand apart
   draw5: { age: 5, w: 3, d: 3, tall: 3, gives: "work", work: "drawingoffice" },
   compass5: { age: 5, w: 3, d: 3, tall: 2.5, gives: "work", work: "compassmaker" },
@@ -36,4 +36,4 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
 };
 /** With those of the ages before. */
 export const CRAFTS5_KINDS: Readonly<Record<string, CraftKind>> = { ...CRAFT5_KINDS, ...CRAFT_KINDS };
-export const CRAFTS5: Family = familyWith(CRAFTS5_KINDS, { 5: "turntable" }, { trees: 0.5, winding: true, everyDoor: true, lean: 17 });
+export const CRAFTS5: Family = familyWith(CRAFTS5_KINDS, { 5: "turntable" }, { trees: 0.5, winding: true, everyDoor: true, lean: 17, network: 4 });

@@ -34,7 +34,7 @@ export const HOME_KINDS: Readonly<Record<string, HomeKind>> = {
   house3: { age: 3, w: 3, d: 3, tall: 3, how: "hall", plain: 2, beds: 7, gives: "beds" },
   work3: { age: 3, w: 3, d: 3, tall: 3, how: "hall", beds: 4, gives: "beds" },
   gate3: { age: 3, w: 3, d: 3, tall: 3, how: "hall", roof: "house3", between: true, beds: 3, gives: "beds" },
-  turret3: { age: 3, w: 2, d: 2, tall: 4, how: "lean", beds: 1, gives: "beds" },
+  turret3: { age: 3, w: 2, d: 2, tall: 4, how: "lean", nook: true, beds: 1, gives: "beds" },
   orchard3: { age: 3, w: 2, d: 2, tall: 1, gives: "garden" },
   thing3: { age: 3, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
   town4: { age: 4, w: 3, d: 3, tall: 3, how: "hall", beds: 6, gives: "beds" },
@@ -42,7 +42,7 @@ export const HOME_KINDS: Readonly<Record<string, HomeKind>> = {
   tall4: { age: 4, w: 3, d: 3, tall: 5, how: "hall", beds: 12, gives: "beds" },
   gate4: { age: 4, w: 3, d: 3, tall: 4, how: "hall", roof: "step4", between: true, beds: 5, gives: "beds" },
   terrace4: { age: 4, w: 3, d: 3, tall: 1, how: "hall", beds: 2, gives: "seats" },
-  turret4: { age: 4, w: 2, d: 2, tall: 4, how: "lean", beds: 1, gives: "beds" },
+  turret4: { age: 4, w: 2, d: 2, tall: 4, how: "lean", nook: true, beds: 1, gives: "beds" },
   cafe4: { age: 4, w: 2, d: 2, tall: 1, gives: "seats" },
   garden4: { age: 4, w: 2, d: 2, tall: 1, gives: "garden" },
   thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
@@ -50,5 +50,5 @@ export const HOME_KINDS: Readonly<Record<string, HomeKind>> = {
 /** The shared ground each one starts with, five tiles by five. */
 export const HOME_COURT: Readonly<Record<number, string>> = { 1: "hearth", 2: "well", 3: "plot", 4: "square" };
 /** Huts apart from each other, ways that wander. */
-export const HOMES: Family = familyWith(HOME_KINDS, HOME_COURT, { trees: 0.62, loose: true, winding: true });
+export const HOMES: Family = familyWith(HOME_KINDS, HOME_COURT, { trees: 0.62, loose: true, winding: true, network: 4 });
 export const homesUpTo = (age: number): string[] => Object.keys(HOME_KINDS).filter((k) => HOME_KINDS[k].age <= age);

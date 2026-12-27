@@ -17,11 +17,10 @@ import { Preload } from "./preload.ts";
 import { DemoScene } from "./scene.ts";
 import { Touch } from "./touch.ts";
 import { type Choice, Ui } from "./ui.ts";
+import { tempo } from "./tempo.ts";
 
 /** The map of the game: its meadow is the ground here. The one world of the demonstrator. */
 const MAP = "bois-vallee", KEY = "quarter-demo:ground", CONFIG = "quarter-demo:config", WORLD = "one";
-/** Ms between two pieces of a quarter that fills itself: each is seen, and there is time to stop it. */
-const EACH = 280;
 
 /** The browser's store under a prefix of its own: the games of the game are never seen nor written. */
 const store: Store = {
@@ -98,7 +97,7 @@ async function start(): Promise<void> {
   /** The game of the one quarter: the old one is closed, the new one reads what the store keeps. */
   function enter(): void {
     demo?.close();
-    const mine = demo = new Demo({ rules, view: scene.land.view, world: WORLD, store, grow: scene.grow, pause: (go) => setTimeout(go, EACH), hold: () => preload.holding });
+    const mine = demo = new Demo({ rules, view: scene.land.view, world: WORLD, store, grow: scene.grow, pause: (go) => setTimeout(go, mine.town ? tempo(mine.size(mine.town)).wait * 1000 : 0), hold: () => preload.holding });
     let last = -1;
     // the quarter is centred again when it appears, and when its random pieces are all in place
     let centre = true;

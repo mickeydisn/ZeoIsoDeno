@@ -6,7 +6,7 @@ import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { PaintLabel } from "./groundPictures.ts";
-import type { SceneLand } from "./land.ts";
+import type { SceneLand, TownPaint } from "./land.ts";
 import { VOID, WATER } from "./landKinds.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -14,12 +14,13 @@ type Ctx = OffscreenCanvasRenderingContext2D;
 const css = ([r, g, b]: Rgb, light: number): string => `rgb(${r * light | 0},${g * light | 0},${b * light | 0})`;
 /** Colours of a kind: its top; its sides for a step of one level (a soft edge), of two or three, and for a cliff. */
 const GREY: Rgb = [122, 124, 128];
-const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map((c) => ({
+const shades = (c: Rgb) => ({
   top: css(c, 1),
   step: [css(c, 0.96), css(c, 0.92)],
   slope: [css(c, 0.92), css(c, 0.86)],
   cliff: [css(c, 0.84), css(c, 0.72)],
-}));
+});
+const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map(shades);
 
 /**
  * The paints of the game (engine/game/terraform.ts, COATS, by number): the land each one looks like, so it takes its
@@ -60,9 +61,62 @@ function coatMarks(ctx: Ctx, coat: number, x: number, y: number, px: number, py:
   }
 }
 
+/** Where a point of a tile is on the screen, from its front corner: u towards NE, v towards NW, 0 to 1 inside. */
+const on = (px: number, py: number, u: number, v: number): [number, number] => [px + (u - v) * SX, py - (u + v) * SY];
+function quad(ctx: Ctx, color: string, px: number, py: number, points: [number, number][]): void {
+  ctx.beginPath();
+  for (const [u, v] of points) ctx.lineTo(...on(px, py, u, v));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** The sides of a tile, in AROUND's order: its two corners, then the same moved inwards by `w`. */
+const EDGES: ((w: number) => [number, number][])[] = [
+  (w) => [[1, 0], [1, 1], [1 - w, 1], [1 - w, 0]],
+  (w) => [[1, 1], [0, 1], [0, 1 - w], [1, 1 - w]],
+  (w) => [[0, 1], [0, 0], [w, 0], [w, 1]],
+  (w) => [[0, 0], [1, 0], [1, w], [0, w]],
+];
+/** Width of a kerb, in tiles. */
+const KERB = 0.09;
+
+/**
+ * The town ground of a tile: its colour with a light grain, and an edge where it meets the land: the land's own soft
+ * join over a garden or a village, a kerb round what is paved or built. Town tiles beside one another have none.
+ */
+function paintTown(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, town: TownPaint, x: number, y: number, z: number, px: number, py: number): boolean {
+  const { color, ground } = town, garden = ground === "garden";
+  let seed = (x * 73856093 ^ y * 19349663) >>> 0;
+  const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 0x100000000;
+  const tones = [css(color, 0.9), css(color, 1.08)];
+  for (let i = 0; i < 6; i++) {
+    const [fx, fy] = on(px, py, 0.14 + next() * 0.72, 0.14 + next() * 0.72);
+    ctx.fillStyle = tones[i & 1];
+    ctx.beginPath();
+    // blades in a garden, chips of stone elsewhere
+    if (garden) ctx.ellipse(fx, fy, 1.1, 2.6, i & 1 ? 0.5 : -0.5, 0, Math.PI * 2);
+    else ctx.ellipse(fx, fy, 2.4 + next() * 2, 1.1 + next(), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  let whole = true;
+  for (let i = 0; i < 4; i++) {
+    const [dir, dx, dy] = AROUND[i];
+    if (land.town(x + dx, y + dy)) continue;
+    const kind = land.kind(x + dx, y + dy);
+    if ((garden || town.soft) && kind < LANDS.length && Math.abs(land.level(x + dx, y + dy) - z) <= JOIN_STEP) {
+      whole = paintLabel(ctx, `ground_${LANDS[kind]}_edge_${dir}`, px, py) && whole;
+    } else {
+      quad(ctx, css(color, 0.74), px, py, EDGES[i](KERB));
+      quad(ctx, css(color, 1.14), px, py, EDGES[i](KERB * 0.4));
+    }
+  }
+  return whole;
+}
+
 /** The top of a kind of land, without its details. */
 export const cartoonColor = (kind: number): string => COLORS[kind].top;
-const sides = (c: typeof COLORS[number], fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
+const sides = (c: ReturnType<typeof shades>, fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
 
 /** The neighbours of a tile: the side or corner of it where they lie. The sides first. */
 const AROUND: [string, number, number][] = [
@@ -94,10 +148,12 @@ function side(ctx: Ctx, color: string, px: number, py: number, way: 1 | -1, down
  * sheet is not there yet: the colours were painted instead.
  */
 export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, x: number, y: number, z: number, px: number, py: number, detail: boolean): boolean {
-  const kind = land.kind(x, y), colors = COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
+  const kind = land.kind(x, y), coat = kind === WATER ? 0 : land.coat?.(x, y) ?? 0;
+  // what the player painted wins over the town
+  const town = kind === WATER || coat ? null : land.town?.(x, y) ?? null;
+  const colors = town ? shades(town.color) : COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
   if (se > 0) side(ctx, sides(colors, se)[0], px, py, 1, se * LEVEL_PX);
   if (sw > 0) side(ctx, sides(colors, sw)[1], px, py, -1, sw * LEVEL_PX);
-  const coat = kind === WATER ? 0 : land.coat?.(x, y) ?? 0;
   const own = land.painted(x, y) ?? (coat === 4 ? OCHRE : null);
   ctx.beginPath();
   ctx.moveTo(px, py);
@@ -109,6 +165,7 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   ctx.fill();
   ctx.stroke();
   if (!detail) return coatMarks(ctx, coat, x, y, px, py, false), true;
+  if (town && !own) return paintTown(ctx, land, paintLabel, town, x, y, z, px, py);
   if ((own && coat !== 4) || kind === VOID) return true;
 
   const n = pick(x, y);

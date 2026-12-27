@@ -1,7 +1,7 @@
 /**
  * Homes, age 4: "La cité de pierre". Townhouses of honey stone and pale brick, two to four floors, under dark slate and
  * old tiles: stepped gables, a bay window, iron balconies, shops with striped awnings, a passage through the row, a roof
- * terrace, a stair turret, a square with its fountain. Pure.
+ * terrace, a square with its fountain. Pure.
  */
 import { gallery, gateModel, rowRoof, throughWall } from "./homes3.ts";
 import { archN, awning, box, bush, chimney, cyl, dormer, flat, flecks, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, quoins, type Rng, rock, rod, type Roof, spun, steps, TAU, turned } from "./homesTools.ts";
@@ -107,15 +107,6 @@ const jarPlant = (x: number, y: number, z = 0): Primitive[] => [cyl("clay", 0.09
 /** A round table, two stools, a parasol of eight slices. */
 const sunshade = (a: string, b: string, r = 0.46): Primitive[] => [cyl("cream", 0.2, 0.03, 0, 0, 0.27, 12), rod([0, 0, 0], [0, 0, 0.92], 0.018, 0.018, "wood", 6), ...spun([[r, 0.78], [0.02, 1.0]], 8, (i) => i % 2 ? a : b), ...spun([[r, 0.72], [r, 0.79]], 8, (i) => i % 2 ? a : b), ...[0.6, 2.7, 4.6].flatMap((t) => { const [x, y] = polar(r - 0.13, t); return [cyl("wine", 0.08, 0.025, x, y, 0.18, 9), rod([x, y, 0], [x, y, 0.18], 0.02, 0.02, "iron", 5)]; })];
 
-/** The stair turret at a corner: round, its windows climb, a slate cone. */
-function turret4(rng: Rng): Primitive[] {
-  const n = 14, r = 0.7, top = 3.1, out: Primitive[] = [flat("settC", 0.95, 0, 0.03, 16), ...spun([[r + 0.07, 0.02], [r + 0.05, 0.2]], n, () => "honeyD"), ...spun([[r, 0.18], [r, 1.1], [r, 2.0], [r, top]], n, (i, k) => (i * 5 + k * 3) % 4 ? "honey" : "honeyC")];
-  for (const z of [0.98, 2.02]) out.push(...spun([[r + 0.05, z], [r + 0.05, z + 0.06]], n, () => "cream"));
-  out.push(...spun([[r + 0.02, top - 0.12], [r + 0.13, top], [r + 0.13, top + 0.06]], n, () => "cream"), ...spun([[r + 0.2, top + 0.04], [0.62, top + 0.42], [0.3, top + 1.1], [0.02, top + 1.8]], n, (i, k) => (i + k) % 2 ? "slate" : "slateC"));
-  for (let i = 0; i < 9; i++) out.push(...turned(pane(0, -r + 0.015, 0.42 + i * 0.29, { w: 0.17, h: 0.36, frame: "cream", arch: true, lit: i % 3 === 0 }), 0.5 + i * 0.84 + (i === 0 ? 0.3 : 0)));
-  return [...out, rock("gold", 0, 0, top + 1.83, 0.06, 0.06, 0.07, rng, 0, 1), rod([0, 0, top + 1.8], [0, 0, top + 2.12], 0.014, 0.014, "gold", 5), box("gold", 0.2, 0.015, 0.09, 0.1, 0, top + 2.0), ...moved(door4("wine"), 0, H - r - 0.03)];
-}
-
 // ---------- the ground between them ----------
 /** The bare wall over a lower neighbour: its bands go on, small windows look over the roofs. */
 const overlook = (floors: number, r: Roof): Primitive[] => [...Array.from({ length: Math.max(0, floors - 1) }, (_, i) => box("cream", H * 2 + 0.04, 0.03, 0.06, 0, -1.505, (i + 1) * F)), box("cream", H * 2 + 0.06, 0.04, 0.09, 0, -1.505, floors * F), ...pane(0, -1.5, r.z + 0.3, { w: 0.2, h: 0.32, frame: "cream", arch: true }), ...(floors > 2 ? [-0.8, 0.8].flatMap((x) => pane(x, -1.5, (floors - 1) * F + 0.46, { w: 0.2, h: 0.28, frame: "cream", lit: x < 0 && floors > 3 })) : [])];
@@ -171,5 +162,5 @@ const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({
 const TERRACES: Record<string, boolean[]> = { Lone: [false, false, false, false], End: [false, false, true, false], Line: [true, false, true, false], Turn: [false, true, true, false], Fork: [true, true, true, false] };
 export const HOMES4: Record<string, Model> = {
   town4: joinedHall(low, "honey", (r) => overlook(2, r)), step4: joinedHall(stepped, "rosy", (r) => overlook(3, r)), tall4: joinedHall(tall, "honeyB", (r) => overlook(4, r)), gate4: gateModel(gate, "rosy", passage4, (r) => overlook(3, r)), terrace4: { w: 3, d: 3, parts: Object.fromEntries(Object.entries(TERRACES).map(([k, o]) => [k, () => terrace(o)])) },
-  gallery4: gallery("roofT", "cream", "settC"), turret4: one(2, 2, turret4), square: one(5, 5, square), cafe4: one(2, 2, cafe), garden4: one(2, 2, garden), sign4: one(1, 1, sign), thing4: { w: 1, d: 1, parts: { A: lamp, B: pump, C: bench4 } }, plants4: plants,
+  gallery4: gallery("roofT", "cream", "settC"), square: one(5, 5, square), cafe4: one(2, 2, cafe), garden4: one(2, 2, garden), sign4: one(1, 1, sign), thing4: { w: 1, d: 1, parts: { A: lamp, B: pump, C: bench4 } }, plants4: plants,
 };

@@ -48,7 +48,6 @@
     "smelter2Sign": { "kit3d": { "kit": "craft2_smelter_sign" } },
     "slab1": { "kit3d": { "kit": "craft1_slab" } },
     "hearth1": { "kit3d": { "kit": "craft1_hearth" } },
-    "gallery4": { "kit3d": { "kit": "craft4_gallery" } },
     "plants1": { "kit3d": { "kit": "craft4_plants" } },
     "plants2": { "kit3d": { "kit": "craft4_plants" } },
     "plants3": { "kit3d": { "kit": "craft4_plants" } },
@@ -382,65 +381,6 @@
       },
       "look3d": { "kit": "craft4_hall", "overrides": { "cell": 11 } }
     },
-    "Hall4End3": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_hall_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_hall_b_wall_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 12 } }
-    },
-    "Hall4End4": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_hall_b_wall_1_1", "keyR": 0, "h": 1 }] }] },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 13 } }
-    },
-    "Hall4End5": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_hall_b_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_hall_b_wall_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 14 } }
-    },
-    "Hall4End6": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_hall_b_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_hall_b_door_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 15 } }
-    },
-    "Hall4End7": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_hall_b_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_hall_b_door_1_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 16 } }
-    },
-    "Hall4End8": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_hall_b_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_hall_b_door_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_hall_b", "overrides": { "cell": 17 } }
-    },
     "Hall4Line0": {
       "draw": {
         "variants": [
@@ -732,15 +672,29 @@
       },
       "look3d": { "kit": "craft4_hall_d", "overrides": { "cell": 44 } }
     },
-    "Paper4Lone0": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_paper_wall_0_0", "keyR": 0, "h": 0 }] }] },
+    "Paper4Head0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-craft4_paper_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_paper_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 0 } }
     },
-    "Paper4Lone1": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_paper_wall_1_0", "keyR": 0, "h": 0 }] }] },
+    "Paper4Head1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-craft4_paper_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_paper_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 1 } }
     },
-    "Paper4Lone2": {
+    "Paper4Head2": {
       "draw": {
         "variants": [
           {
@@ -751,7 +705,7 @@
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 2 } }
     },
-    "Paper4Lone3": {
+    "Paper4Head3": {
       "draw": {
         "variants": [
           {
@@ -762,18 +716,22 @@
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 3 } }
     },
-    "Paper4Lone4": {
+    "Paper4Head4": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_paper_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_paper_door_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_paper_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_paper_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_paper_door_1_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 4 } }
     },
-    "Paper4Lone5": {
+    "Paper4Head5": {
       "draw": {
         "variants": [
           {
@@ -784,7 +742,7 @@
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 5 } }
     },
-    "Paper4Lone6": {
+    "Paper4Head6": {
       "draw": {
         "variants": [
           {
@@ -795,78 +753,75 @@
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 6 } }
     },
-    "Paper4Lone7": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_paper_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_paper_corner_1_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_paper", "overrides": { "cell": 7 } }
-    },
-    "Paper4Lone8": {
+    "Paper4Head7": {
       "draw": {
         "variants": [
           {
             "weight": 1,
             "assets": [
-              { "key": "3d-craft4_paper_corner_2_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_paper_corner_2_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_paper_corner_2_2", "keyR": 0, "h": 2 }
+              { "key": "3d-craft4_paper_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_paper_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_paper_corner_1_2", "keyR": 0, "h": 2 }
             ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft4_paper", "overrides": { "cell": 7 } }
+    },
+    "Paper4Head8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-craft4_paper_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_paper_corner_2_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 8 } }
     },
-    "Paper4Lone9": {
+    "Paper4Head9": {
       "draw": {
         "variants": [
           {
             "weight": 1,
             "assets": [
               { "key": "3d-craft4_paper_inner-corner_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_paper_inner-corner_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_paper_inner-corner_0_2", "keyR": 0, "h": 2 }
+              { "key": "3d-craft4_paper_inner-corner_0_1", "keyR": 0, "h": 1 }
             ]
           }
         ]
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 9 } }
     },
-    "Paper4Lone10": {
+    "Paper4Head10": {
       "draw": {
         "variants": [
           {
             "weight": 1,
             "assets": [
               { "key": "3d-craft4_paper_inner-corner_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_paper_inner-corner_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_paper_inner-corner_1_2", "keyR": 0, "h": 2 }
+              { "key": "3d-craft4_paper_inner-corner_1_1", "keyR": 0, "h": 1 }
             ]
           }
         ]
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 10 } }
     },
-    "Paper4Lone11": {
+    "Paper4Head11": {
       "draw": {
         "variants": [
           {
             "weight": 1,
             "assets": [
               { "key": "3d-craft4_paper_inner-corner_2_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_paper_inner-corner_2_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_paper_inner-corner_2_2", "keyR": 0, "h": 2 }
+              { "key": "3d-craft4_paper_inner-corner_2_1", "keyR": 0, "h": 1 }
             ]
           }
         ]
       },
       "look3d": { "kit": "craft4_paper", "overrides": { "cell": 11 } }
     },
-    "Book4Lone0": {
+    "Book4Head0": {
       "draw": {
         "variants": [
           {
@@ -881,7 +836,7 @@
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 0 } }
     },
-    "Book4Lone1": {
+    "Book4Head1": {
       "draw": {
         "variants": [
           {
@@ -896,48 +851,44 @@
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 1 } }
     },
-    "Book4Lone2": {
+    "Book4Head2": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_book_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_book_wall_2_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_book_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_book_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_book_wall_2_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 2 } }
     },
-    "Book4Lone3": {
+    "Book4Head3": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-craft4_book_door_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_book_door_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_book_door_0_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-craft4_book_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_book_door_0_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 3 } }
     },
-    "Book4Lone4": {
+    "Book4Head4": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-craft4_book_door_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_book_door_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_book_door_1_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-craft4_book_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_book_door_1_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 4 } }
     },
-    "Book4Lone5": {
+    "Book4Head5": {
       "draw": {
         "variants": [
           {
@@ -948,37 +899,29 @@
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 5 } }
     },
-    "Book4Lone6": {
+    "Book4Head6": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-craft4_book_corner_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_book_corner_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_book_corner_0_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-craft4_book_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_book_corner_0_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 6 } }
     },
-    "Book4Lone7": {
+    "Book4Head7": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-craft4_book_corner_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_book_corner_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_book_corner_1_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-craft4_book_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_book_corner_1_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
       "look3d": { "kit": "craft4_book", "overrides": { "cell": 7 } }
     },
-    "Book4Lone8": {
+    "Book4Head8": {
       "draw": {
         "variants": [
           {
@@ -1067,92 +1010,112 @@
       },
       "look3d": { "kit": "craft4_sand", "overrides": { "cell": 8 } }
     },
-    "Salt4Lone0": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_wall_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
+    "Salt4Head0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_salt_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 0 } }
     },
-    "Salt4Lone1": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_wall_1_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
+    "Salt4Head1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_salt_wall_1_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 1 } }
     },
-    "Salt4Lone2": {
+    "Salt4Head2": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_salt_wall_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 2 } }
     },
-    "Salt4Lone3": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_salt_door_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "craft4_salt", "overrides": { "cell": 3 } }
-    },
-    "Salt4Lone4": {
+    "Salt4Head3": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_door_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_salt_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft4_salt", "overrides": { "cell": 3 } }
+    },
+    "Salt4Head4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft4_salt_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft4_salt_door_1_3", "keyR": 0, "h": 3 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 4 } }
     },
-    "Salt4Lone5": {
+    "Salt4Head5": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_door_2_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_salt_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_door_2_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 5 } }
     },
-    "Salt4Lone6": {
+    "Salt4Head6": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_corner_0_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_salt_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_corner_0_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 6 } }
     },
-    "Salt4Lone7": {
+    "Salt4Head7": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_corner_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_salt_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft4_salt_corner_1_3", "keyR": 0, "h": 3 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 7 } }
     },
-    "Salt4Lone8": {
+    "Salt4Head8": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-craft4_salt_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_salt_corner_2_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-craft4_salt_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft4_salt_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft4_salt_corner_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft4_salt_corner_2_3", "keyR": 0, "h": 3 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 8 } }
     },
-    "Salt4Lone9": {
+    "Salt4Head9": {
       "draw": {
         "variants": [
           {
@@ -1166,22 +1129,21 @@
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 9 } }
     },
-    "Salt4Lone10": {
+    "Salt4Head10": {
       "draw": {
         "variants": [
           {
             "weight": 1,
             "assets": [
               { "key": "3d-craft4_salt_inner-corner_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft4_salt_inner-corner_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft4_salt_inner-corner_1_2", "keyR": 0, "h": 2 }
+              { "key": "3d-craft4_salt_inner-corner_1_1", "keyR": 0, "h": 1 }
             ]
           }
         ]
       },
       "look3d": { "kit": "craft4_salt", "overrides": { "cell": 10 } }
     },
-    "Salt4Lone11": {
+    "Salt4Head11": {
       "draw": {
         "variants": [
           {
@@ -1820,17 +1782,6 @@
     "Thing4C": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft4_thing", "overrides": { "cell": 2 } }
-    },
-    "Gallery4Lone": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft4_gallery_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_gallery_wall_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft4_gallery", "overrides": { "cell": 0 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft4_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },

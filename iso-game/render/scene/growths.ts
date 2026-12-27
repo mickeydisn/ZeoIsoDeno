@@ -25,8 +25,6 @@ const boxOf = (tiles: readonly { x: number; y: number }[]): Playing["box"] => {
 const STEP = 60;
 
 export class Growths {
-  /** How much faster than planned every growth plays. */
-  static speed = 1;
   /** One played whole is over. */
   onOver: (id: string) => void = () => {};
   private playing = new Map<string, Playing>();
@@ -43,7 +41,6 @@ export class Growths {
   /** What to draw of a mark now; `sees`: is a footprint on the screen. Null: nothing. */
   pieces(m: Extract<SceneMark, MarkGrowth | MarkSite>, now: number, sees: (b: Playing["box"]) => boolean): { pieces: GrowPiece[]; moving: boolean; plan?: GrowPlan } | null {
     this.asked.set(m.id, this.frame);
-    now *= Growths.speed;
     let p = this.playing.get(m.id);
     if (p?.mark !== m) {
       // the view turned: the same scene, from where it was
@@ -52,10 +49,12 @@ export class Growths {
       this.playing.set(m.id, p);
     }
     if (m.shape === "growth" && m.whole) p.since += Math.max(0, now - p.last - STEP);
-    const over = p.plan && (p.last - p.since) / 1000 >= p.plan.seconds;
+    // the seconds of the plan gone by at a moment
+    const pace = m.shape === "growth" ? m.pace ?? 1 : 1, { since } = p, gone = (at: number) => (at - since) / 1000 * pace;
+    const over = p.plan && gone(p.last) >= p.plan.seconds;
     p.last = now;
-    if (p.plan && !over && (now - p.since) / 1000 >= p.plan.seconds && m.shape === "growth" && m.whole) this.onOver(m.id);
-    const t = (now - p.since) / 1000, moving = !!p.plan && t < p.plan.seconds;
+    if (p.plan && !over && gone(now) >= p.plan.seconds && m.shape === "growth" && m.whole) this.onOver(m.id);
+    const t = gone(now), moving = !!p.plan && t < p.plan.seconds;
     // off the screen it asks for no frame
     if (!sees(p.box)) return null;
     return { pieces: p.plan ? growFrame(p.plan, t) : p.site ??= waitFrame(m as MarkSite), moving, plan: p.plan };

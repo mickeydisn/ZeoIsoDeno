@@ -12,12 +12,13 @@ import { HOMES3 } from "./homes3.ts";
 import { HOMES4 } from "./homes4.ts";
 import { HOMES5, HOMES5_PALETTE } from "./homes5.ts";
 import { homeGround } from "./homesGrounds.ts";
+import { HOMES_HEADS } from "./homesHeads.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { fromAlbum } from "./research.ts";
 import { TREES } from "./researchGrounds.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 
-export const HOME_MODELS: Record<string, Model> = { ...HOMES1, ...HOMES3, ...HOMES2, ...HOMES4, ...HOMES5, ...CORES_HOMES, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, homeGround(a)])) };
+export const HOME_MODELS: Record<string, Model> = { ...HOMES1, ...HOMES3, ...HOMES2, ...HOMES4, ...HOMES_HEADS, ...HOMES5, ...CORES_HOMES, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, homeGround(a)])) };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model. */

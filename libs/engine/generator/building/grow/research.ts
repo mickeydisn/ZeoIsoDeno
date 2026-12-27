@@ -8,7 +8,8 @@
  *              the camera, one tile free about it. Towers and lofts lean on the houses; a gallery covers one side of the
  *              way round the court; things stand in the gaps
  *   houses     the halls are laid tile by tile (bodies.ts): few houses, each with a plan of its own that its units follow,
- *              straight, L, T, U or Z, one tile free about each
+ *              straight, L, T, U or Z, one tile free about each. A trade with a `head` is the end of a wing: past a gable,
+ *              round a bend or out of a side, its front to the camera rather; the first of its roof begins the house
  *   ground     the way round the court and the shortest way to each door, in the paving of its age, its edge ragged
  *   edge       no fence: the halls, the galleries, bits of hedge, stones and trees say where it ends
  *
@@ -24,6 +25,7 @@ import { type Core, houses, lineFits, type Plan, planOf, type Shape, shapeBodies
 import { halves } from "../../../game/quarterHeights.ts";
 import { Earth, Fixed, type Levels, spots } from "./earth.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family, LOOKS, RESEARCH } from "./researchKinds.ts";
+import { layStreets, neededFor, planStreets, type Street } from "./streets.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { around, cap, groundShape, hash, key, type Placed, SIDES, type Spot, spot } from "./researchTiles.ts";
 
@@ -38,12 +40,20 @@ export interface Stamp {
   up: number;
   /** A unit of a house: its own tiles, not the rectangle of its kind, and its cells of the centre line. */
   cells?: Spot[];
-  line?: { k: string; pass?: boolean }[];
+  line?: Cell[];
+}
+/** A cell of a centre line: `pass` of a way through, `head` one of the rows of a head (its line goes from the house to its front). */
+interface Cell {
+  k: string;
+  pass?: true;
+  head?: true;
 }
 /** One house that stands: the cells of its centre line, its tiles, whose they are. */
 interface House {
   cells: Set<string>;
   tiles: Set<string>;
+  /** Its cells under a head: nothing goes on from them. */
+  heads: Set<string>;
   units: Stamp[];
   roof: string;
   up: number;
@@ -54,6 +64,8 @@ interface House {
 interface Found {
   s: Stamp;
   cost: number;
+  /** A head whose front the camera sees. */
+  shown?: boolean;
 }
 
 const LANE_U = -1;
@@ -96,6 +108,10 @@ const NEAR = 10;
 const CROWD = 5;
 /** Before the gate, the tiles kept free of buildings, along the front. */
 const AVENUE = [-2, 1];
+/** What a tower gains by standing in the corner of a house, and a head by turning its front to the camera; what one more house costs a head. */
+const NOOK = 14, FRONT = 9, NEW = 8;
+/** Rows of the hall laid before a head, to find it a better place. */
+const MORE = [0, 1, 2, 3];
 /** The cost of what cannot be. */
 const NONE = 1e9;
 /** The longest way laid toward the flag, and how near it must come to be worth laying. */
@@ -103,8 +119,8 @@ const SPUR = 10, NEARER = 3;
 
 export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARCH): GrowAnswer {
   const { kinds: KINDS, manners } = family, courtKind = family.courts[age], coreKind = coreOf(age);
-  const { bodies } = family;
-  const cellsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn" | "cells">) => tilesUnder(KINDS, s), doorsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn">, side = 0) => sideOf(KINDS, s, side);
+  const { bodies } = family, streets = age >= (manners.network ?? Infinity);
+  const cellsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn" | "cells">) => tilesUnder(KINDS, s), doorsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn">) => sideOf(KINDS, s, KINDS[s.kind]?.nook ? 2 : 0);
   const middle = (s: Stamp): Spot => {
     const c = cellsOf(s);
     return { x: (c[0].x + c[c.length - 1].x) / 2, y: (c[0].y + c[c.length - 1].y) / 2 };
@@ -127,22 +143,24 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     return f;
   };
   const layers = new Map([...Object.keys(KINDS), courtKind, coreKind].map((k) => [cap(k), k]));
+  /** What marks the cells of a unit that are not of the kind of its roof. */
+  const markOf = (kind: string): Omit<Cell, "k"> => bodies[kind].passage ? { pass: true } : bodies[kind].head ? { head: true } : {};
   for (const [x, y, n, turn] of kept) {
     const m = names[n].match(/^([A-Z][a-z]+\d?)(Lone|[ABC])(\d*)$/), kind = m && layers.get(m[1]);
     if (kind && !+(m[3] || 0)) stamps.push({ kind, x, y, turn, look: m[2], up: ups.get(key(x, y))! });
-    // a unit of a body is told tile by tile: 0 its first cell, 1 the others of its line, 2 and 7 (the first too) a way through, 6 the rest
-    const b = names[n].match(/^([A-Z][a-z]+\d?)Line([01267])$/), body = b && layers.get(b[1]);
+    // a unit of a body is told tile by tile: 0 its first cell, 1 the others of its line, 2 and 7 (the first too) a way through or a head, 6 the rest
+    const b = names[n].match(/^([A-Z][a-z]+\d?)(?:Line|Head)([01267])$/), body = b && layers.get(b[1]);
     if (!body || !bodies[body]) continue;
     if (b[2] === "0" || b[2] === "7") stamps.push({ kind: body, x, y, turn: 0, look: "Lone", up: ups.get(key(x, y))!, cells: [], line: [] });
     const s = stamps.findLast((s) => s.kind === body && s.line)!;
     s.cells!.push({ x, y });
-    if (b[2] !== "6") s.line!.push({ k: key(x, y), ...(b[2] === "2" || b[2] === "7" ? { pass: true } : {}) });
+    if (b[2] !== "6") s.line!.push({ k: key(x, y), ...(b[2] === "2" || b[2] === "7" ? markOf(body) : {}) });
   }
   // a wing leaves from the middle of its house: the cell of its line that is a tile of that house already is not told, but found
-  const lined = new Map(stamps.flatMap((s) => (s.line ?? []).map(({ k }) => [k, s] as const)));
+  const lined = new Map(stamps.flatMap((s) => (s.line ?? []).map(({ k }) => [k, s] as const))), tiled = new Set(stamps.flatMap((s) => (s.cells ?? []).map((p) => key(p.x, p.y))));
   for (const s of stamps) {
     const k = s.line?.[0].k;
-    const d = k ? around(k).findIndex((mid, d) => !lined.has(mid) && (lined.get(around(mid)[d]) ?? s) !== s) : -1;
+    const d = k ? around(k).findIndex((mid, d) => !lined.has(mid) && tiled.has(mid) && (lined.get(around(mid)[d]) ?? s) !== s) : -1;
     if (d >= 0) s.line!.unshift({ k: around(k!)[d] });
   }
   // what it starts with: the core, or the court a quarter of before already stands about
@@ -165,6 +183,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   })();
   /** The quarter lies behind its gate, but where a flag calls it before the gate, or once called it: then on both sides of an avenue (`AVENUE`) kept free to the gate. */
   const before = (!!flag && local(flag).v < 0) || stamps.some((s) => cellsOf(s).some((p) => local(p).v < 0)), first = before ? -Infinity : 0;
+  /** The way in is two wide with these (streets.ts), on the side away from the sign. */
+  const gateSide = [0, 1].map((v) => at(LANE_U - 1, v)).map((p) => key(p.x, p.y));
   const lane = new Set<string>([0, 1].map((v) => at(LANE_U, v)).map((p) => key(p.x, p.y))), ring = new Map<string, number>();
   // the sides of the ring are counted as those of the tiles: 0 front, then clockwise; a corner belongs to two
   for (const q of frame) if (q.x < u0 || q.x > u1 || q.y < v0 || q.y > v1) { const p = at(q.x, q.y); ring.set(key(p.x, p.y), 0); }
@@ -223,15 +243,15 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   function lineOf(all: readonly Stamp[]): Map<string, Core> {
     const out = new Map<string, Core>();
     all.forEach((s, unit) => {
-      for (const { k, pass } of s.line ?? []) if (!out.has(k)) out.set(k, { kind: s.kind, unit, ...(pass ? { pass } : {}) });
+      s.line?.forEach(({ k, pass, head }, i, l) => { if (!out.has(k)) out.set(k, { kind: s.kind, unit, ...(pass ? { pass } : {}), ...(head ? { head: l.length - 1 - i } : {}) }); });
     });
     return out;
   }
   /** The tiles of a new unit as they are kept: those of its line first, the first of all marked 0. Those its house has are not laid again. */
   function unitTiles(s: Stamp): Placed[] {
-    const own = new Set(s.cells!.map((p) => key(p.x, p.y))), of = new Map(s.line!.filter((l) => own.has(l.k)).map((l, i) => [l.k, !i ? (l.pass ? 7 : 0) : l.pass ? 2 : 1]));
+    const own = new Set(s.cells!.map((p) => key(p.x, p.y))), of = new Map(s.line!.filter((l) => own.has(l.k)).map((l, i) => [l.k, l.pass || l.head ? (i ? 2 : 7) : i ? 1 : 0]));
     const all = [...new Set([...of.keys(), ...own])];
-    return all.map((k) => ({ x: spot(k)[0], y: spot(k)[1], name: `${cap(s.kind)}Line${of.get(k) ?? 6}`, turn: 0 }));
+    return all.map((k) => ({ x: spot(k)[0], y: spot(k)[1], name: `${cap(s.kind)}${bodies[s.kind].head ? "Head" : "Line"}${of.get(k) ?? 6}`, turn: 0 }));
   }
   /** Gives each unit of a body the tiles it now has; what a unit taken back leaves uncovered is bare. */
   function reshape(): void {
@@ -296,7 +316,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   function housesOf({ own, line, tiles }: Shaped): House[] {
     const at = new Map<Stamp, House>(), out = houses(line).map((cells, i): House => {
       const units = [...new Set([...cells].map((c) => own[line.get(c)!.unit]))], first = own.find((s) => units.includes(s))!;
-      const house: House = { cells, tiles: new Set(), units, roof: bodies[first.kind].roof, up: first.up, shape: shapeName(cells), plan: planOf(i, deck) };
+      const house: House = { cells, tiles: new Set(), heads: new Set([...cells].filter((c) => line.get(c)!.head !== undefined)), units, roof: bodies[first.kind].roof, up: first.up, shape: shapeName(cells), plan: planOf(i, deck) };
       for (const s of units) at.set(s, house);
       return house;
     });
@@ -313,22 +333,38 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     const [bx, by] = SIDES[(o.turn + 2) % 4], [x, y] = spot(k);
     return cellsOf(o).every((p) => (x - p.x) * bx + (y - p.y) * by >= 1);
   };
+  /** The place `a`, `b` of the drawing of this one. */
+  const wallOf = (s: Stamp, a: number, b: number): [number, number] => {
+    const [x, y] = turned(a, b, s.turn);
+    return [s.x + x, s.y + y];
+  };
+  /** Is this tile on the two sides of a tower that stand in the corner of a house. */
+  const inCorner = (s: Stamp, r: string): boolean => {
+    const [a, b] = turned(spot(r)[0] - s.x, spot(r)[1] - s.y, 4 - s.turn);
+    return a < 0 || b < 0;
+  };
+  /** No room was found any more: what is only for the look gives way. */
+  let tight = false;
+  /** Before each head, two tiles nothing is built on: it is seen, and a way comes to it. */
+  const beforeHeads = ({ tiles, doors }: Shaped): string[] => doors.flatMap(({ front }) => around(front).flatMap((h, d) => /Head1$/.test(tiles.get(h)?.name ?? "") && tiles.get(h)!.turn === (d + 2) % 4 ? [front, ...(tight ? [] : [around(front)[(d + 2) % 4]])] : []));
   /** The trades that stand against a house. */
   const leansOn = (house: House): Stamp[] => stamps.filter((o) => KINDS[o.kind]?.how === "lean" && cellsOf(o).some((p) => around(key(p.x, p.y)).some((b) => house.tiles.has(b))));
+  /** Its length, but for the heads. */
+  const sizeOfHouse = (house: House) => house.cells.size - house.heads.size;
   /** The ground a house that is not finished goes on to: past its gables, and beside its middle for a wing. */
   function growthOf(house: House): Set<string> {
     const out = new Set<string>();
-    if (house.cells.size >= house.plan.cells) return out;
+    if (sizeOfHouse(house) >= house.plan.cells) return out;
     const strip = (c: string, d: number, from: number) => {
       const [x, y] = spot(c), [i, j] = SIDES[d], [a, b] = SIDES[(d + 1) % 4];
       for (let n = from; n < from + 6; n++) for (let m = -2; m <= 2; m++) out.add(key(x + n * i + m * a, y + n * j + m * b));
     };
     for (const c of house.cells) {
       const on = around(c).flatMap((t, d) => house.cells.has(t) ? [d] : []);
-      if (on.length === 1) strip(c, (on[0] + 2) % 4, 1);
+      if (on.length === 1 && !house.heads.has(c)) strip(c, (on[0] + 2) % 4, 1);
     }
     if (house.shape === "I" && house.plan.by.includes("T")) {
-      const row = [...house.cells].map(spot).sort((a, b) => a[0] - b[0] || a[1] - b[1]), mid = row[Math.floor(row.length / 2)], d = row[0][0] === mid[0] ? 1 : 0;
+      const row = [...house.cells].filter((c) => !house.heads.has(c)).map(spot).sort((a, b) => a[0] - b[0] || a[1] - b[1]), mid = row[Math.floor(row.length / 2)], d = spot([...house.cells][0])[0] === spot([...house.cells][1])[0] ? 1 : 0;
       for (const side of [d, d + 2]) strip(key(...mid), side, 2);
     }
     return out;
@@ -353,7 +389,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       if (by !== undefined) return by;
       const [x, y] = spot(t), p = { x, y };
       by = null;
-      if (free(x, y) && !full.has(t) && !wide.has(t) && !ring.has(t) && !lane.has(t) && !kept.has(t) && local(p).v >= v && !(before && inAvenue(p))) {
+      if (free(x, y) && !full.has(t) && !wide.has(t) && !ring.has(t) && !lane.has(t) && !kept.has(t) && !reserved.has(t) && local(p).v >= v && !(before && inAvenue(p))) {
         by = [];
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const r = key(x + i, y + j); if (full.has(r) && !things.has(r)) by.push(r); }
       }
@@ -383,7 +419,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     if (bodies[kind]) return placeBody(kind, n);
     const k = KINDS[kind], full = solids(), thing = k.how === "thing", standing = shapeOf(stamps);
     const things = new Set([...beds, ...stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y)))]);
-    const kept = new Set([...passed(standing), ...(thing ? standing.doors.map((d) => d.front) : []), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
+    const kept = new Set([...passed(standing), ...beforeHeads(standing), ...(thing ? standing.doors.map((d) => d.front) : []), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
     const { box, larger } = bounds(full), same = stamps.filter((s) => s.kind === kind), look = LOOKS[(Math.floor(3 * hash(ask.seed, n, 9)) + group.length) % 3], found: Found[] = [], ups = new Map<Stamp, number>();
     const all = thing ? [] : housesOf(standing), later = new Set(all.flatMap((h) => [...growthOf(h)]));
     const hosts = k.how === "lean" ? all.map((house) => ({ house, taken: leansOn(house).length })) : [], hostAt = new Map(hosts.flatMap((h) => [...h.house.tiles].map((t) => [t, h] as const)));
@@ -396,7 +432,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
           const rim = new Set<string>();
           if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) continue;
           const c = middle(s), l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y));
-          const [dx, dy] = SIDES[turn], facing = (court.x - c.x) * dx + (court.y - c.y) * dy, aside = Math.abs((court.x - c.x) * dy) + Math.abs((court.y - c.y) * dx);
+          const door = (turn + (k.nook ? 2 : 0)) % 4, [dx, dy] = SIDES[door], facing = (court.x - c.x) * dx + (court.y - c.y) * dy, aside = Math.abs((court.x - c.x) * dy) + Math.abs((court.y - c.y) * dx);
           let cost = 0.35 * hash(ask.seed, x, y, n);
           if (flag) cost += PULL * (thing ? 0.3 : 1) * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
           if (thing) {
@@ -414,16 +450,24 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
           } else {
             // one tile free all round, but for the house it leans on
             const own = new Set(cells.map((p) => key(p.x, p.y)));
-            if (rim.size) {
+            if (k.nook) {
+              // in the inner corner of a house, one wing along its W side and one along its N side; alone without one
+              const host = hostAt.get(key(...wallOf(s, -1, 0)));
+              if (rim.size && (!host || [...rim].some((r) => hostAt.get(r) !== host || !inCorner(s, r)))) continue;
+              if (rim.size && ![[-1, 0], [-1, 1], [0, -1], [1, -1]].every(([a, b]) => host!.house.tiles.has(key(...wallOf(s, a, b))))) continue;
+              // alone it shows the camera its door, not the walls it has for the wings
+              if (rim.size) cost -= NOOK, ups.set(s, host!.house.up);
+              else if (turn !== 2) continue;
+            } else if (rim.size) {
               const on = [...new Set([...rim].map((r) => hostAt.get(r)))], host = on[0];
-              if (on.length > 1 || !host) continue;
+              if (on.length > 1 || !host || [...rim].some((r) => /Head\d+$/.test(standing.tiles.get(r)?.name ?? ""))) continue;
               // its back against the wall, its passage into it; without one, any side but its door, flat and not by a corner
               if (manners.lean ? !joins(s, host.house.tiles) || [...rim].some((r) => !behind(s, r)) : [...rim].some((r) => doorsOf(s).includes(r)) || [...rim].filter((r) => around(r).some((b) => own.has(b))).length < 2) continue;
               cost += host.taken * 20 / host.house.cells.size - (manners.lean ?? 8);
               ups.set(s, host.house.up);
             }
             cost += larger(cells) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
-            cost += (facing <= 0 ? 1.4 : aside > facing * 1.2 ? 0.8 : 0) + (turn === 1 || turn === 2 ? 1.6 : 0);
+            cost += (facing <= 0 ? 1.4 : aside > facing * 1.2 ? 0.8 : 0) + (door === 1 || door === 2 ? 1.6 : 0);
             // low toward the camera, tall behind
             cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
             // alike apart
@@ -449,30 +493,32 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   }
   /**
    * One more unit of a house: a new one, three to five cells long, or a house of its roof that goes on: straight, round a
-   * bend or with a wing from its side, as its plan says (`planOf`). A way through is its three rows and those it needs.
+   * bend or with a wing from its side, as its plan says (`planOf`). A way through is its three rows and those it needs. A
+   * head is its rows at a free end of a house of its roof; where none has room that shows it, it begins one with three rows of that roof.
    */
   function placeBody(kind: string, n: number): Stamp | null {
     const k = KINDS[kind], body = bodies[kind], full = solids(), standing = shapeOf(stamps), { own, line, tiles: now } = standing, all = housesOf(standing);
     const things = new Set([...beds, ...stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y)))]);
-    const kept = new Set([...passed(standing), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
+    const kept = new Set([...passed(standing), ...beforeHeads(standing), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
     const trades = new Map(manners.lean ? stamps.filter((s) => KINDS[s.kind]?.how === "lean").flatMap((s) => cellsOf(s).map((p) => [key(p.x, p.y), s] as const)) : []), leaning = new Map(all.flatMap((h) => leansOn(h).map((o) => [o, h] as const)));
     const grounds = new Map(all.map((h) => [h, growthOf(h)] as const));
-    const { box, larger } = bounds(full), found: Found[] = [], ups = new Map<Stamp, number>();
+    const { box, larger } = bounds(full), found: Found[] = [], ups = new Map<Stamp, number>(), mark = markOf(kind);
+    /** The side the end of this line looks to. */
+    const facingOf = (cells: readonly string[]) => around(cells[cells.length - 2]).indexOf(cells[cells.length - 1]);
     const beside = openGround(full, things, kept, before ? -Infinity : 1);
     /** The tiles of a house alone on this straight line. */
     const rect = (cells: readonly string[]) => {
-      const [x, y] = spot(cells[0]), along = spot(cells[1])[0] === x;
-      return cells.flatMap((_, i) => [-1, 0, 1].map((j) => along ? key(x + j, y + i) : key(x + i, y + j)));
+      const along = spot(cells[1])[0] === spot(cells[0])[0];
+      return cells.map(spot).flatMap(([x, y]) => [-1, 0, 1].map((j) => along ? key(x + j, y) : key(x, y + j)));
     };
     /** Weighs a unit with these cells of line. `onto`: the house it goes on; `arm`: the cells past its bend. */
     const weigh = (cells: readonly string[], onto?: House, arm = 0) => {
       // quickly: nothing stands where the line goes
       if (cells.some((c) => !now.has(c) && !beside(c))) return;
-      const pass = body.passage ? cells[onto ? 1 : 3] : "";
-      const more = cells.map((k) => ({ k, ...(k === pass ? { pass: true } : {}) }));
+      const rows = body.head ?? 0, more = cells.map((k, i): Cell => ({ k, ...((body.passage ? i === (onto ? 1 : 3) : i >= cells.length - rows) ? mark : {}) }));
       // the house as it would be (what stands clear of it cannot change its tiles); one alone is three tiles about its line
       const house = new Map([...onto?.cells ?? []].map((c) => [c, line.get(c)!] as const));
-      for (const { k: c, pass } of more) house.set(c, { kind, unit: own.length, ...(pass ? { pass } : {}) });
+      more.forEach(({ k: c, pass, head }, i) => house.set(c, { kind, unit: own.length, ...(pass ? { pass } : {}), ...(head ? { head: cells.length - 1 - i } : {}) }));
       const added = onto ? [...shapeBodies(house, bodies).tiles.keys()].filter((t) => !now.has(t)) : rect(cells), backs = new Set<Stamp>();
       // one tile free about it, but for the house it goes on and the trades that stand against it
       for (const t of added) {
@@ -501,14 +547,24 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       cost += larger(points) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
       // low toward the camera, tall behind
       cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
-      if (onto) {
+      // the houses line up along the ways of the little squares and the wide ones
+      if (wide.size && added.some((t) => around(t).some((b) => wide.has(b)))) cost -= 4;
+      // a head shows its front to the camera
+      const shown = !!rows && ![1, 2].includes(facingOf(cells));
+      if (rows && !shown) cost += FRONT;
+      if (onto && rows) {
+        // rather where the plan of the house has a wing, and not all on one house
+        const { by } = onto.plan, next = shapeName(house), is = by.indexOf(next);
+        cost += (next === onto.shape ? 0 : is < 0 ? (next === "X" ? 4 : 2) : -2) + 2.5 * onto.heads.size / rows + 0.8 * (cells.length - rows);
+      } else if (rows) cost += NEW;
+      else if (onto) {
         // rather a longer house than one more, and rather what its plan says; none grows for ever
-        const { by, cells: most } = onto.plan, was = by.indexOf(onto.shape), next = shapeName(house), is = by.indexOf(next), size = house.size;
+        const { by, cells: most } = onto.plan, was = by.indexOf(onto.shape), next = shapeName(house), is = by.indexOf(next), size = house.size - onto.heads.size;
         cost += (is < 0 ? (next === "X" ? 6 : 3) : is > was ? -5 : is === by.length - 1 ? -1.5 : size < 6 ? 0 : size < 9 ? 3 : 7) - 5;
         if (arm && arm < 4 && by.length > 2 && is === 1) cost += 2;
         cost += Math.max(0, size - most) * 1.2;
       } else {
-        if (all.some((h) => h.roof === body.roof && h.cells.size < h.plan.cells - 2)) cost += 10;
+        if (all.some((h) => h.roof === body.roof && sizeOfHouse(h) < h.plan.cells - 2)) cost += 10;
         if (cells.length < 4) cost += 2.5;
         // long enough for a wing at once
         if (cells.length > 4 && planOf(all.length, deck).by.includes("T")) cost -= 2;
@@ -522,19 +578,31 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
       }
       const s: Stamp = { kind, x: start[0], y: start[1], turn: 0, look: "Lone", up: 0, cells: points, line: more };
       if (up !== undefined) ups.set(s, up);
-      found.push({ s, cost });
+      found.push({ s, cost, shown });
     };
     const span = (x: number, y: number, d: number, from: number, long: number) => Array.from({ length: long }, (_, i) => key(x + SIDES[d][0] * (from + i), y + SIDES[d][1] * (from + i)));
     const [x0, y0, x1, y1] = search(box);
-    for (let x = x0; x <= x1; x++) {
-      for (let y = y0; y <= y1; y++) if (beside(key(x, y))) for (const d of [1, 2]) for (const long of body.passage ? [7] : [3, 4, 5]) weigh(span(x, y, d, 0, long));
-    }
+    const open = (each: (x: number, y: number) => void) => {
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (beside(key(x, y))) each(x, y);
+    };
+    if (!body.head) open((x, y) => { for (const d of [1, 2]) for (const long of body.passage ? [7] : [3, 4, 5]) weigh(span(x, y, d, 0, long)); });
     for (const house of all) {
       if (house.roof !== body.roof) continue;
+      // one gable stays free as long as the house may go on
+      const gables = [...house.cells].filter((c) => !house.heads.has(c) && around(c).filter((t) => house.cells.has(t)).length === 1).length, last = gables < 2 && sizeOfHouse(house) < house.plan.cells;
       for (const c of house.cells) {
+        if (house.heads.has(c)) continue;
         const open = around(c).flatMap((t, d) => house.cells.has(t) ? [d] : []), [x, y] = spot(c);
         if (open.length === 1) {
           const d = (open[0] + 2) % 4;
+          if (body.head) {
+            if (last) continue;
+            for (const more of MORE) {
+              weigh(span(x, y, d, 1, body.head + more), house);
+              for (const p of [(d + 1) % 4, (d + 3) % 4]) weigh(span(x, y, p, 1, body.head + 1 + more), house), weigh(span(x + SIDES[d][0], y + SIDES[d][1], p, 0, body.head + 2 + more), house);
+            }
+            continue;
+          }
           // after a gable that becomes a row of the house: the way through, one more row and the new gable
           if (body.passage) { weigh([...span(x, y, d, 1, 5)], house); continue; }
           for (const long of [2, 3, 4]) weigh(span(x, y, d, 1, long), house);
@@ -543,10 +611,12 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
             for (const long of [3, 4]) weigh(span(x, y, p, 1, long), house, long);
           }
         } else if (!body.passage && open.length === 2 && (open[0] + 2) % 4 === open[1]) {
-          for (const p of [(open[0] + 1) % 4, (open[0] + 3) % 4]) for (const long of [3, 4]) weigh(span(x, y, p, 1, long), house);
+          for (const p of [(open[0] + 1) % 4, (open[0] + 3) % 4]) for (const long of body.head ? MORE.map((more) => body.head! + 1 + more) : [3, 4]) weigh(span(x, y, p, 1, long), house);
         }
       }
     }
+    // no house shows the head to the camera: one more may begin with it
+    if (body.head && (tight || !found.some((f) => f.shown))) open((x, y) => { for (const d of [0, 1, 2, 3]) weigh(span(x, y, d, 0, 3 + body.head!)); });
     const room = earth.room(pins()), spread = wayRoom();
     return cheapest(found, (s) => {
       const best = room.best(s.cells!, [], ups.get(s));
@@ -579,7 +649,9 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     const ground = reach();
     if (!ground) return null;
     const laid = (ask.from?.closed ?? []).filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1])).filter((k) => ground.has(k));
-    const used = laid.filter((k) => !ring.has(k) && !lane.has(k) && !wide.has(k)).length, steps = stepsFrom([...ring.keys(), ...lane, ...wide.keys(), ...laid], ground), { now, most } = ask.ways;
+    // of streets and walks only what leads to the doors counts: the walks that close loops give way
+    const must = streets && neededFor(new Set(laid), [...ring.keys(), ...lane], [...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : []), ...(bodyDoors(shapeOf(stamps), ground, pins()) ?? []).map((d) => d.door)]);
+    const used = laid.filter((k) => !ring.has(k) && !lane.has(k) && !wide.has(k) && (!must || (must.has(k) && !reserved.has(k)))).length, steps = stepsFrom([...ring.keys(), ...lane, ...wide.keys(), ...laid], ground), { now, most } = ask.ways;
     return (doors) => {
       const more = Math.min(...doors.map((d) => steps.get(d) ?? Infinity));
       if (more === Infinity) return 0; // `reach` says whether somebody can come
@@ -593,6 +665,30 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     const steps = new Map([...start].map((k) => [k, 0]));
     for (const [k, n] of steps) for (const b of around(k)) if (!steps.has(b) && ground.has(b)) steps.set(b, n + 1);
     return steps;
+  }
+  /** Where the streets go or will go: nothing is built there. */
+  function streetPlan(): Street[] {
+    const full = solids();
+    return planStreets({ seed: ask.seed, u0: u0 - 1, u1: u1 + 1, v0: v0 - 1, v1: v1 + 1, at, open: (p) => free(p.x, p.y) && local(p).v > 0 && !full.has(key(p.x, p.y)) });
+  }
+  /** The streets and walks among what stands now (streets.ts). */
+  function network(doors: readonly string[], ground: ReadonlyMap<string, string>, through: ReadonlySet<string>) {
+    const built = stamps.filter((s) => s !== side && KINDS[s.kind] && !["side", "thing"].includes(KINDS[s.kind].how ?? ""));
+    return layStreets({
+      seed: ask.seed,
+      reach: ask.reach,
+      ground: ground.keys(),
+      built: built.flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))),
+      court: ring.keys(),
+      gate: lane,
+      beside: gateSide,
+      kept: [...wide.keys(), ...through],
+      doors,
+      before: (ask.from?.closed ?? []).filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1])),
+      plan: planned,
+      // a quarter more than the allowance: the walks round the houses are what gives way first
+      most: 1.25 * (ask.ways?.now ?? Infinity),
+    });
   }
   /** A worn way to a door: it wanders a little instead of turning square. None to a door far round the back. */
   function wind(g: { doors: string[]; age: number; far?: boolean }, ground: ReadonlyMap<string, string>, way: Map<string, number>): void {
@@ -623,7 +719,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     if (end && end.worth >= NEARER) wind({ doors: [end.k], age, far: true }, ground, way);
   }
   /** Trails leave out what of the walk leads nowhere, about a court one crosses. About a core the walk is whole. */
-  const trails = !!manners.trails && big;
+  const trails = !!manners.trails && !streets && big;
   /** Ways that lead nowhere go: an end that is no door, no thing and not the way in. */
   function prune(way: Map<string, number>, goals: readonly { doors: string[] }[]): void {
     const keep = new Set([...goals.flatMap((g) => g.doors), ...lane, ...wide.keys(), ...(trails ? [] : ring.keys()), ...(manners.trails ? [] : stamps.filter(isThing).flatMap((s) => around(key(s.x, s.y))))]), square = new Set(trails ? stamps.filter((s) => s === side).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))) : []);
@@ -646,7 +742,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     const upOf = new Map(shut.map((c, i) => [key(c[0], c[1]), ask.from?.relief?.[(ask.from?.grown.length ?? 0) + i] ?? 0]));
     for (const [k, v] of ups) upOf.set(k, v);
     const held = pins(), at0 = (k: string) => upOf.get(k) ?? 0, things0 = new Set([...beds, ...stamps.filter(isThing).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y)))]);
-    const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && (how === "plaza" || !ways.has(k)) && (earth.flat || earth.holds(held, k, at0(from), true));
+    const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && !reserved.has(k) && (how === "plaza" || !ways.has(k)) && (earth.flat || earth.holds(held, k, at0(from), true));
     const piece = findPiece(how, {
       ways,
       along: (k, first) => !wide.has(k) && (earth.flat || (at0(k) === at0(first) && earth.holds(held, k, at0(first), true))),
@@ -665,7 +761,9 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
         const near = freshOf(p).some((k) => nextTo(k).some((m) => wide.has(m) && !p.stretch.includes(m)));
         // ground that was not paved yet is better: the piece adds something
         const fresh = freshOf(p).filter((k) => !ways.has(k)).length;
-        return (how === "plaza" ? 1.2 * built(behind) - 0.6 * built(ahead) + 0.8 * fresh : p.side.length) - (near ? 3 : 0) - 0.15 * Math.hypot(c.x - court.x, c.y - court.y);
+        return (how === "plaza" ? 1.2 * built(behind) - 0.6 * built(ahead) + 0.8 * fresh : p.side.length) - (near ? 3 : 0) - 0.15 * Math.hypot(c.x - court.x, c.y - court.y)
+          // between a street and the front there is no room for houses along it
+          - (how === "plaza" && reserved.size && ![...behind, ...ahead].some((k) => !reserved.has(k) && !ring.has(k) && local({ x: spot(k)[0], y: spot(k)[1] }).v > MID.y + 1) ? 4 : 0);
       },
     }, long, (...m) => hash(ask.seed, n, ...m));
     if (!piece) return;
@@ -692,6 +790,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   // ================================================================ the units asked for
   side = stamps.find((s) => s.kind === startKind)!;
   reshape();
+  let planned: Street[] = streets ? streetPlan() : [];
+  const reserved = new Set(streets ? [...planned.flat(2), ...gateSide] : []);
   const steps: { cell: GrowCell; unit: number }[] = [], done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
   ask.units.forEach((unit, i) => {
     const put = (t: Placed) => { const cell = encode(t); kept.push(cell), steps.push({ cell, unit: i }); };
@@ -706,7 +806,9 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     // a small decoration comes several at a time: as many as find a place, at least one
     const group: Stamp[] = [];
     for (let j = 0; j < (kind.how === "thing" ? unit.group ?? 1 : 1); j++) {
-      const s = place(unit.target, done + i, group);
+      let s = place(unit.target, done + i, group);
+      // no room left but where the streets would go: they give way, and the room kept before the heads
+      if (!s && !j && (reserved.size || !tight)) reserved.clear(), tight = true, s = place(unit.target, done + i, group);
       if (!s) break;
       group.push(s), add(s);
     }
@@ -749,11 +851,15 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     }
     for (const k of new Set(passed(shape))) goals.push({ doors: [k], age, far: true });
     // the tiles of a unit taken back that no house covers any more
-    for (const [x, y, n] of kept) if (/^[A-Z][a-z]+\dLine[01267]$/.test(names[n]) && !full.has(key(x, y))) closed.push({ x, y, name: "Grass", turn: 0 });
+    for (const [x, y, n] of kept) if (/^[A-Z][a-z]+\d?(Line|Head)[01267]$/.test(names[n]) && !full.has(key(x, y))) closed.push({ x, y, name: "Grass", turn: 0 });
   }
   // the ways, the near doors first, each from the nearest way there is
   goals.sort((a, b) => Math.hypot(spot(a.doors[0] ?? "0,0")[0] - court.x, spot(a.doors[0] ?? "0,0")[1] - court.y) - Math.hypot(spot(b.doors[0] ?? "0,0")[0] - court.x, spot(b.doors[0] ?? "0,0")[1] - court.y));
-  for (const g of goals) {
+  if (streets) {
+    if (!reserved.size) planned = streetPlan();
+    const { streets: wideOnes, walks } = network(goals.flatMap((g) => g.doors.slice(0, 1)), from, through), ages = new Map(goals.map((g) => [g.doors[0], g.age]));
+    for (const k of [...wideOnes, ...walks]) if (!roofs.has(k) && !through.has(k)) way.set(k, ages.get(k) ?? age);
+  } else for (const g of goals) {
     if (!g.doors.length) continue;
     if (manners.winding) {
       wind(g, from, way);
@@ -777,10 +883,10 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     else for (let k = near; k && !way.has(k) && !roofs.has(k); k = from.get(k) ?? "") way.set(k, age);
   }
   for (const [k, paving] of wide) way.set(k, paving);
-  if (manners.winding) prune(way, goals);
+  if (manners.winding && !streets) prune(way, goals);
   if (flag) spur(way, from);
   // a way widens here and there, by the doors and near the court
-  if (manners.trails) {
+  if (manners.trails && !streets) {
     const doors = new Set(goals.flatMap((g) => g.doors)), laid = [...way.keys()].filter((k) => !lane.has(k));
     for (const k of laid) {
       const on = around(k).filter((n) => way.has(n));
@@ -796,15 +902,21 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   };
   // a gap between walls and ways is paved too; the way in goes on to the road
   const step = at(LANE_U, -1), out = key(step.x, step.y);
-  if (!blocked.has(out) && !roads.has(out) && (!manners.trails || around(out).some((n) => roads.has(n)))) way.set(out, age);
+  if (!blocked.has(out) && !roads.has(out) && (!manners.trails || streets || around(out).some((n) => roads.has(n)))) way.set(out, age);
+  const step2 = at(LANE_U - 1, -1), out2 = key(step2.x, step2.y);
+  if (streets && way.has(out) && way.has(gateSide[0]) && free(step2.x, step2.y)) way.set(out2, age);
   const inner = new Set([...full.keys(), ...way.keys(), ...roofs.keys(), ...through]), can = (k: string) => free(...spot(k)) && local({ x: spot(k)[0], y: spot(k)[1] }).v >= first;
-  for (const k of [...inner]) for (const n of around(k)) if (!inner.has(n) && can(n) && around(n).every((b) => inner.has(b))) way.set(n, ageAt(...spot(n))), inner.add(n);
+  if (!streets) for (const k of [...inner]) for (const n of around(k)) if (!inner.has(n) && can(n) && around(n).every((b) => inner.has(b))) way.set(n, ageAt(...spot(n))), inner.add(n);
   // the ground about it: one tile, what is shut in, and the trees a little farther
   const about = new Set<string>(), round = (k: string) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => key(spot(k)[0] + i, spot(k)[1] + j)));
   for (const k of inner) for (const n of round(k)) if (!inner.has(n) && can(n)) about.add(n);
-  const box = [...inner, ...about].map(spot), x0 = Math.min(...box.map((c) => c[0])) - 1, x1 = Math.max(...box.map((c) => c[0])) + 1, y0 = Math.min(...box.map((c) => c[1])) - 1, y1 = Math.max(...box.map((c) => c[1])) + 1, outside = new Set([key(x0, y0)]);
-  for (const k of outside) for (const n of around(k)) { const [x, y] = spot(n); if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && !inner.has(n) && !about.has(n)) outside.add(n); }
-  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const k = key(x, y); if (!outside.has(k) && !inner.has(k) && can(k)) about.add(k); }
+  /** What the ground about it shuts in is ground too. */
+  const shutIn = () => {
+    const box = [...inner, ...about].map(spot), x0 = Math.min(...box.map((c) => c[0])) - 1, x1 = Math.max(...box.map((c) => c[0])) + 1, y0 = Math.min(...box.map((c) => c[1])) - 1, y1 = Math.max(...box.map((c) => c[1])) + 1, outside = new Set([key(x0, y0)]);
+    for (const k of outside) for (const n of around(k)) { const [x, y] = spot(n); if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && !inner.has(n) && !about.has(n)) outside.add(n); }
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const k = key(x, y); if (!outside.has(k) && !inner.has(k) && can(k)) about.add(k); }
+  };
+  shutIn();
   // nothing grows on the walk to a thing
   const clear = new Set<string>(), trees: Spot[] = [], plants = new Map<string, string>(), pick = (k: string, n: number) => hash(ask.seed, ...spot(k), n);
   for (const s of stamps.filter(isThing)) {
@@ -816,6 +928,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     if (clear.has(k) || !can(k) || round(k).some((n) => inner.has(n)) || pick(k, 31) > manners.trees || trees.some((t) => Math.max(Math.abs(t.x - x), Math.abs(t.y - y)) < 3)) continue;
     trees.push({ x, y }), about.add(k), plants.set(k, `Grove${LOOKS[Math.floor(3 * pick(k, 32))]}`);
   }
+  if (streets) shutIn();
   for (const k of about) {
     if (plants.has(k) || clear.has(k) || !around(k).some((n) => inner.has(n)) || pick(k, 31) > 0.46) continue;
     plants.set(k, `Plants${ageAt(...spot(k))}${LOOKS[Math.floor(3 * pick(k, 32))]}`);
@@ -870,11 +983,18 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   const posts = new Set(stamps.filter(isThing).map((s) => key(s.x, s.y)));
   for (const [k, a] of way) {
     if (through.has(k)) continue;
-    const [x, y] = spot(k), { shape, turn } = groundShape([0, 1, 2, 3].filter((d) => k === out && d === front || inner.has(around(k)[d]) && !posts.has(around(k)[d])));
+    const [x, y] = spot(k), { shape, turn } = groundShape([0, 1, 2, 3].filter((d) => (k === out || k === out2) && d === front || inner.has(around(k)[d]) && !posts.has(around(k)[d])));
     closed.push({ x, y, name: `Ground${a}${shape}${LOOKS[Math.floor(3 * pick(k, 34))]}`, turn });
   }
+  // what a unit taken back leaves broken is built again (shrink.ts): a head without its house, two houses that touch
+  const broken = () => {
+    const alone = shape.own.filter((s) => s.line![0].head && !around(s.line![0].k).some((n) => shape.line.has(n) && shape.line.get(n)!.head === undefined)).length;
+    const houseAt = new Map(housesOf(shape).flatMap((h) => [...h.tiles].map((t) => [t, h] as const)));
+    return alone + [...houseAt].filter(([t, h]) => around(t).some((n) => houseAt.has(n) && houseAt.get(n) !== h)).length;
+  };
+  const lost = ask.units.length ? 0 : broken();
   const shown = closed.map(encode);
-  if (earth.flat) return { ok: true, names, grown: kept, closed: shown, steps, unresolved: 0, ...(!ask.from ? { gate: front } : {}) };
+  if (earth.flat) return { ok: true, names, grown: kept, closed: shown, steps, unresolved: lost, ...(!ask.from ? { gate: front } : {}) };
   const relief = [...kept, ...shown].map(([x, y]) => ground.get(key(x, y)) ?? 0);
-  return { ok: true, names, grown: kept, closed: shown, steps, unresolved: 0, relief, ...(!ask.from ? { gate: front } : {}) };
+  return { ok: true, names, grown: kept, closed: shown, steps, unresolved: lost, relief, ...(!ask.from ? { gate: front } : {}) };
 }

@@ -27,8 +27,10 @@ function start(...list: string[]) {
 Deno.test("works: every piece of the rules is one of the layout and works as the layout says", () => {
   assertEquals(problems, []);
   // and the great place of the age, where nobody works
-  assertEquals(kinds.map((k) => k.target).sort(), [...Object.keys(CRAFT_KINDS), "works"].sort());
-  for (const k of kinds.filter((k) => k.id !== "works")) assertEquals(k.gives?.work?.build, CRAFT_KINDS[k.target].work, k.id);
+  // the free ways are no pieces of the layout: exactly these two, on paths, with no price and nothing given
+  assertEquals(kinds.filter((k) => k.way).map((k) => [k.id, k.way, k.target, k.cost, k.gives]), [["plaza4", "plaza", "path", [], undefined], ["wideway4", "wide", "path", [], undefined]]);
+  assertEquals(kinds.filter((k) => !k.way).map((k) => k.target).sort(), [...Object.keys(CRAFT_KINDS), "works"].sort());
+  for (const k of kinds.filter((k) => !k.way && k.id !== "works")) assertEquals(k.gives?.work?.build, CRAFT_KINDS[k.target].work, k.id);
   assertEquals([works.age, works.grows!.max, works.grows!.reach, works.grows!.first], [4, 36, 21, "hall4"]);
   // the trades of the ages before cost and wait as in their own building
   for (const k of kinds.filter((k) => CRAFT_KINDS[k.id]?.age < 4)) {

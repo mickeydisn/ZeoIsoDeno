@@ -12,27 +12,21 @@
 </head>
 <body>
   <header class="top">
-    <div class="top-row">
-      <div class="brand">
-        <h1>Inventaire des quartiers</h1>
-        <p>Calculé à chaque ouverture depuis le code et la config du jeu.</p>
-      </div>
-    </div>
-    <div class="top-row">
-      <div class="params">
-        <label class="field inline">Quartier <select id="type"></select></label>
-        <label class="field inline">Âge <select id="age"></select></label>
-        <label class="field inline">Sorte <select id="sort"></select></label>
-        <input type="search" id="search" placeholder="Chercher un nom">
-        <label class="check"><input type="checkbox" id="roles">Colorer les rôles</label>
-      </div>
-      <div class="status" id="status" role="status">Chargement…</div>
+    <div class="bar">
+      <div class="brand"><h1>Inventaire des quartiers</h1></div>
+      <p class="active" id="active"></p>
+      <input type="search" id="search" placeholder="Chercher un nom" aria-label="Chercher un nom" autocomplete="off">
+      <p class="status" id="status" role="status">Chargement…</p>
+      <button type="button" id="open-filters" aria-controls="filters" aria-expanded="false">Filtres</button>
     </div>
   </header>
+  <section id="filters" aria-label="Filtres"></section>
   <main>
-    <section id="numbers"></section>
-    <section id="cut"></section>
-    <section id="blocks"></section>
+    <p class="about" id="about"></p>
+    <div class="grid" id="grid"></div>
+    <p class="nothing" id="nothing" hidden>Aucun bloc avec ces filtres.</p>
+    <details id="numbers"><summary>En chiffres</summary><p></p></details>
   </main>
+  <dialog id="detail" aria-labelledby="detail-name"></dialog>
 </body>
 </html>

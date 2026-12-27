@@ -14,6 +14,11 @@ export interface Body {
   plain: number;
   /** Its `Line` is a way through the house, never cut: three tiles, between rows of its roof. One for each unit. */
   passage?: true;
+  /**
+   * A trade that ends a wing: this many rows of its own (`Head`), from its front to where the house begins. It stands at
+   * the free end of a house, and nothing goes on past it. Its cells before them are of the kind of its roof.
+   */
+  head?: number;
 }
 /** One cell of a centre line. */
 export interface Core {
@@ -21,6 +26,8 @@ export interface Core {
   /** Whose it is: the place of its unit in the order given. */
   unit: number;
   pass?: boolean;
+  /** One of the rows of a `Head`, counted from its front. */
+  head?: number;
 }
 export interface BodyTile {
   name: string;
@@ -49,8 +56,8 @@ export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Re
     const [x, y] = spot(k), [dx, dy] = SIDES[side % 4];
     doors.push({ front: key(x + far * dx, y + far * dy), unit, seen: side % 4 === 0 || side % 4 === 3 });
   };
-  // the unit of a way through is of the kind of its roof, but for the way itself
-  const shown = (kind: string) => bodies[kind].passage ? bodies[kind].roof : kind;
+  // the unit of a way through or of a head is of the kind of its roof, but for the way or the head itself
+  const shown = (kind: string) => bodies[kind].passage || bodies[kind].head ? bodies[kind].roof : kind;
   const put = (x: number, y: number, c: Core, part: string, i: number, turn: number, kind = shown(c.kind)) => tiles.set(key(x, y), { name: `${cap(kind)}${part}${i}`, turn, unit: c.unit });
   /** One row of a module, one tile long. */
   const slice = (k: string, part: string, row: number, q: number, kind?: string) => {
@@ -72,13 +79,24 @@ export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Re
     for (const t of [k, ...around(k)]) taken.add(t);
   }
   const ends: { k: string; open: number[]; q: number }[] = [];
+  for (const [front, c] of line) {
+    if (c.head !== 0) continue;
+    // its rows, back to the house
+    const cells = [front], next = (k: string, row: number) => around(k).find((n) => line.get(n)?.head === row && line.get(n)!.unit === c.unit);
+    for (let k = next(front, 1); k; k = next(k, cells.length)) cells.push(k);
+    const d = around(front).indexOf(cells[1]), q = (d + 2) % 4;
+    cells.forEach((k, row) => (slice(k, "Head", row, q, c.kind), taken.add(k)));
+    door(front, q, 1, c.unit);
+    ends.push({ k: cells[cells.length - 1], open: [d], q });
+  }
+  const heads = ends.length;
   for (const k of line.keys()) {
     const open = openOf(line, k);
     if (open.length > 1 || taken.has(k)) continue;
     const q = open.length ? (open[0] + 2) % 4 : 0;
     ends.push({ k, open, q });
   }
-  for (const e of ends) {
+  for (const e of ends.slice(heads)) {
     slice(e.k, "End", 0, e.q);
     door(e.k, e.q, 1, line.get(e.k)!.unit);
     taken.add(e.k);
@@ -176,6 +194,8 @@ export function lineFits(line: ReadonlyMap<string, Core>, added: readonly string
     if (open.length > 3) return false;
     if ([[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([i, j]) => line.has(key(x + i, y)) && line.has(key(x, y + j)) && line.has(key(x + i, y + j)))) return false;
     if (open.length === 1 && joints.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) return false;
+    // a head keeps its rows: no joint in them, no way through beside them
+    if (line.get(k)!.head !== undefined && (joints.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2) || open.some((d) => line.get(around(k)[d])!.pass))) return false;
     // a way through: its three rows, one of the house on each side before a gable or a joint, two before the next one
     if (line.get(k)!.pass) {
       const straight = (c: string) => line.has(c) && openOf(line, c).length === 2 && !isJoint(openOf(line, c));

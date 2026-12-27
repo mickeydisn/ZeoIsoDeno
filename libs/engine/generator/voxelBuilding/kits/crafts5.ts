@@ -1,13 +1,12 @@
 /**
  * Works, age 5: "Les manufactures": great halls under saw-tooth roofs, their corner pavilions of glass, a passage where the
  * rails go through, and the trades of steam about them, each made from its single building. The trades that join the
- * halls are in crafts5Heavy.ts, those that stand apart in crafts5Fine.ts, the court in crafts5Court.ts, the yard in crafts5Yard.ts. Pure.
+ * halls are in crafts5Heads.ts, crafts5SteamHeads.ts and crafts5FineHeads.ts, those that stand apart in crafts5Fine.ts, the court in crafts5Court.ts, the yard in crafts5Yard.ts. Pure.
  */
 import { JOINS } from "./researchTools.ts";
 import { bay, board, box, CRAFTS5_PALETTE, dressed, gateDoor, lantern, type Model, moved, pilasters, type Primitive, Q, sawtooth, turned, vent } from "./crafts5Tools.ts";
 import { CRAFTS5_COURT, passage } from "./crafts5Court.ts";
 import { CRAFTS5_FINE } from "./crafts5Fine.ts";
-import { CRAFTS5_HEAVY } from "./crafts5Heavy.ts";
 import { CRAFTS5_YARD } from "./crafts5Yard.ts";
 
 export { CRAFTS5_PALETTE };
@@ -41,4 +40,4 @@ function hall(part: string): Primitive[] {
 }
 const hall5: Model = dressed({ w: 3, d: 3, parts: Object.fromEntries(Object.keys(JOINS).map((p) => [p, () => hall(p)])) });
 
-export const CRAFTS5: Record<string, Model> = { hall5, gate5: passage(hall5), ...CRAFTS5_HEAVY, ...CRAFTS5_FINE, ...CRAFTS5_COURT, ...CRAFTS5_YARD };
+export const CRAFTS5: Record<string, Model> = { hall5, gate5: passage(hall5), ...CRAFTS5_FINE, ...CRAFTS5_COURT, ...CRAFTS5_YARD };

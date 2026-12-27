@@ -196,6 +196,8 @@ export interface MarkGrowth {
   calm?: boolean;
   /** Played whole however slow the pictures come; its end is told (`grown`). */
   whole?: true;
+  /** How many times faster than planned; absent: 1. */
+  pace?: number;
 }
 /** The ground marked for the tiles to come, with the pieces brought and the scaffolding (libs/engine/generator/building/growEffect, `GrowWait`). */
 export interface MarkSite {
@@ -285,6 +287,11 @@ export interface LandChange {
   show?: [number, number][];
   /** `color`: [r, g, b] or null for the land's own. */
   paint?: { x: number; y: number; color: [number, number, number] | null }[];
+  /**
+   * The ground of a town under its pictures (page/townGround.ts), over the land but under the player's paint; `color`
+   * null: the land again. `ground`: its grain and its edge.
+   */
+  town?: { x: number; y: number; color: [number, number, number] | null; ground?: "path" | "building" | "garden"; soft?: true }[];
   /** `level`: null for the land's own. */
   level?: { x: number; y: number; level: number | null }[];
   /** Tiles that became water (a canal dug), and those that are the land's own again: [x, y, water]. */

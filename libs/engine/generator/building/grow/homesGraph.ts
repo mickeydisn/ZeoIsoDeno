@@ -5,7 +5,7 @@ import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 
 export const HOME_AGES = [1, 2, 3, 4] as const;
 const SITES: SiteNames = {
-  family: HOMES, kit: "home", id: "grow_home", links: [2, 3, 4],
+  family: HOMES, kit: "home", id: "grow_home",
   ages: {
     1: { name: "Le hameau de huttes", text: "Age 1: round, oval and long huts about a shared hearth, a drying rack, a store pit, a small patch.", does: "hut" },
     2: { name: "Le village de rondins", text: "Age 2: log cabins and two-storey lodges joined in L and T, a great hall under cedar shingles, a green with its sweep well, gardens and an orchard.", does: "cabin2" },

@@ -7,11 +7,19 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-store5_sort_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_sort_b_wall_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-store5_sort_b_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_sort_b_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_sort_b_wall_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,
-          "assets": [{ "key": "3d-store5_sort_b_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_sort_b_wall_1_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-store5_sort_b_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_sort_b_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_sort_b_wall_1_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,

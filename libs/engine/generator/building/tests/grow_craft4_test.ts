@@ -59,7 +59,8 @@ Deno.test("works of age 4: wings with real corners, some with a fork, and one ne
 
 Deno.test("works of age 4: most of the trades that can lean touch a hall", () => {
   const leans = Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].how === "lean");
-  assertEquals(leans, ["paper4", "book4", "salt4", "cone4", "steel4"]);
+  assertEquals(leans, ["cone4", "steel4"]);
+  assertEquals(Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].head), ["paper4", "book4", "salt4"]);
   let touch = 0;
   for (let seed = 1; seed <= 8; seed++) {
     const cells = [...works(seed)], halls = new Set(cells.filter(([, n]) => /^Hall4/.test(n)).map(([k]) => k));

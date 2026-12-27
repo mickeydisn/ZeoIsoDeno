@@ -3,7 +3,7 @@
  * red brick piers, round zinc vaults, wood and cloth. Ochre enamel and green doors on every piece. Pure.
  */
 import { shed } from "./store5Halls.ts";
-import { girder, beam, box, crate, curve, cyl, disc, drawn, flywheel, type Model, moved, neck6, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
+import { beam, box, crate, curve, cyl, disc, drawn, flywheel, type Model, moved, neck6, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -63,44 +63,6 @@ function house(x: number, y: number, w: number, d: number, wall: number, rise: n
 /** Ground: paving of stone with its edge. */
 const ground = (hw: number, hd: number, r = 0.4): Primitive[] => [slab("base5B", round([-hw, hw, -hd, hd], r), 0, 0.012), slab("och6", round([-hw, hw, -hd, hd], r, -0.08), 0, 0.018), slab("cemB", round([-hw, hw, -hd, hd], r, -0.13), 0, 0.028)];
 
-// ---------- sort5: the great striped awning over the sorted crates ----------
-function sort(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(1.96, 1.96)];
-  out.push(...house(0, 0.98, 3.4, 1.04, 0.82, 0.74, [2, 3]));
-  // the awning: a curve from the house, falling to the front, in red and ivory
-  const P: [number, number][] = [[0.5, 1.82], [0.24, 1.88], [-0.06, 1.8], [-0.36, 1.62], [-0.64, 1.34]], n = 12, w = 3.4 / n;
-  for (let i = 0; i < n; i++) {
-    const role = i % 2 ? "cem" : "sig5", x0 = -1.7 + i * w;
-    for (let j = 0; j < P.length - 1; j++) out.push(drawn(role, [P[j], P[j + 1], [P[j + 1][0], P[j + 1][1] + 0.05], [P[j][0], P[j][1] + 0.05]], "x", x0, x0 + w));
-    out.push(box(role, w * 0.86, 0.03, 0.13, x0 + w / 2, -0.64, 1.18));
-  }
-  for (const x of [-1.66, -0.56, 0.56, 1.66]) out.push(box("base5", 0.14, 0.14, 0.1, x, -0.52, 0), beam("crate5D", [x, -0.52, 0], [x, -0.52, 1.46], 0.07), beam("crate5D", [x, 0.45, 0], [x, 0.45, 1.84], 0.07), ball("och6", x, 0.45, 1.96, 0.055));
-  out.push(beam("crate5D", [-1.7, -0.52, 1.42], [1.7, -0.52, 1.42], 0.05));
-  // the hanging scales
-  for (const x of [-1.1, 1.1]) out.push(rod([x, -0.56, 1.4], [x, -0.56, 1.02], 0.008, 0.008, "steel5D", 4), beam("brass5", [x - 0.2, -0.56, 1.02], [x + 0.2, -0.56, 1.02], 0.03), ...[-1, 1].flatMap((s) => [rod([x + s * 0.19, -0.56, 1.02], [x + s * 0.19, -0.56, 0.78], 0.006, 0.006, "steel5D", 4), cyl("och6", 0.14, 0.04, x + s * 0.19, -0.56, 0.74, 10)]));
-  // four great trays of sorted goods, each of its colour, out in front
-  [-1.4, -0.48, 0.44, 1.36].forEach((x, k) => {
-    const Y = -1.02;
-    out.push(box("crate5D", 0.7, 0.5, 0.16, x, Y, 0), box("crate5B", 0.84, 0.76, 0.06, x, Y, 0.16));
-    for (const s of [-1, 1]) out.push(box("crate5", 0.84, 0.05, 0.11, x, Y + s * 0.36, 0.22), box("crate5", 0.05, 0.72, 0.11, x + s * 0.395, Y, 0.22));
-    for (const [i, j] of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]) {
-      const u = x - 0.24 + i * 0.24, v = Y - 0.17 + j * 0.33;
-      if (k === 0) out.push(cyl("lit6", 0.115, 0.12, u, v, 0.22, 10), cyl("och6", 0.117, 0.03, u, v, 0.26, 10));
-      else if (k === 1) out.push(cyl("ora5", 0.1, 0.16, u, v, 0.22, 8), cyl("cem", 0.07, 0.06, u, v, 0.38, 8, 0.04), cyl("crate5D", 0.045, 0.04, u, v, 0.44, 6));
-      else if (k === 2) out.push(rock((i + j) % 2 ? "sky5" : "cem", u, v, 0.31, 0.125, 0.125, 0.12, rng, 0.25, 0));
-      else out.push(...[-1, 0, 1].map((q) => ball(["sig5", "gre5", "yel5"][(i + j) % 3], u + q * 0.055, v + Math.abs(q) * 0.06 - 0.03, 0.29, 0.065)));
-    }
-  });
-  // the sorting belt along the front, its chute and its wheel
-  out.push(box("steel5", 2.3, 0.3, 0.07, 0.3, -1.66, 0.22), box("tar5", 2.26, 0.22, 0.025, 0.3, -1.66, 0.29), box("och6", 2.3, 0.03, 0.06, 0.3, -1.82, 0.24));
-  for (const x of [-0.75, 0.3, 1.35]) out.push(box("steel5B", 0.07, 0.26, 0.22, x, -1.66, 0));
-  for (let i = 0; i < 5; i++) out.push(...(i % 2 ? crate(-0.55 + i * 0.42, -1.66, 0.31, 0.17) : sack(-0.55 + i * 0.42, -1.66, 0.31, 0.09, rng)));
-  out.push(beam("crate5", [-1.3, -1.66, 0.82], [-0.8, -1.66, 0.36], 0.2), box("crate5D", 0.28, 0.26, 0.82, -1.42, -1.66, 0), box("och6", 0.36, 0.32, 0.13, -1.42, -1.66, 0.82), ...flywheel([-1.74, -1.66, 0.5], 0.28, 0.07, "x", "crate5D", "och6", 6));
-  // full crates and barrels waiting beside the awning
-  out.push(...crate(1.68, -1.6, 0.02, 0.3), ...crate(1.68, -0.38, 0.02, 0.28), ...crate(1.68, -0.38, 0.3, 0.2), ...barrel(-1.72, -0.28, 0.02, 0.15, 0.34), ...post(-1.82, -0.62, 1.1));
-  return [...out, ...neck6(0.5, 1.45, 4, "och6")];
-}
-
 // ---------- cellar5: the cool cellar under its mound of grass, the cheeses ----------
 function cellar(rng: Rng): Primitive[] {
   const F = -0.3, B = 1.2, out: Primitive[] = [...ground(1.46, 1.46)];
@@ -145,43 +107,6 @@ function cellar(rng: Rng): Primitive[] {
   // the back: a hatch of green, a round window
   out.push(...turned(roller(0, -(B - 0.0) - 0.0, 0.44, 0.6, 0.06), 2 * Q), rod([0, B - 0.02, 1.0], [0, B + 0.06, 1.0], 0.17, 0.17, "cem", 12), rod([0, B, 1.0], [0, B + 0.08, 1.0], 0.12, 0.12, "lit4", 12), ...post(1.34, -1.34, 0.8));
   return out;
-}
-
-// ---------- iron5: the racks of rails, pipes and beams under a curved canopy ----------
-function iron(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(1.96, 1.46)];
-  // the back wall of brick: piers, windows, doors seen from behind
-  out.push(box("base5", 3.56, 0.24, 0.12, 0, 1.08, 0), box("red5", 3.5, 0.16, 0.95, 0, 1.08, 0.12), box("cem", 3.56, 0.22, 0.09, 0, 1.08, 1.07));
-  const back: Primitive[] = [];
-  for (const u of [-1.72, -0.86, 0, 0.86, 1.72]) back.push(box("red5B", 0.14, 0.06, 0.95, u, -1.17, 0.12));
-  for (const u of [-1.29, 1.29]) back.push(...roller(u, -1.17, 0.48, 0.66, 0.12));
-  for (const u of [-0.43, 0.43]) back.push(...win(u, -1.17, 0.36, 0.34, 0.6, u < 0 ? "lit4" : "pane5"));
-  out.push(...turned(back, 2 * Q));
-  // the canopy of zinc on slim posts, over the back half
-  // a straight shed of iron and zinc on girders
-  out.push(...shed([-1.86, 1.86, 0.2, 1.3], 1.62, 0.4, "x", "zinc5C", "steel5", false, false), ...girder("steel5", [-1.9, 0.2, 1.6], [1.9, 0.2, 1.6], 0.14, 0.05), ...girder("steel5", [-1.9, 1.26, 1.6], [1.9, 1.26, 1.6], 0.14, 0.05));
-  for (const x of [-1.82, -0.6, 0.6, 1.82]) for (const y of [0.24, 1.2]) out.push(box("base5", 0.14, 0.14, 0.1, x, y, 0), beam("steel5", [x, y, 0], [x, y, 1.66], 0.06), ball("och6", x, y - 0.04, 1.58, 0.045));
-  // the rack: three layers of stock, each its kind, ends toward the front-left
-  for (const x of [-1.55, -0.55, 0.3]) out.push(box("och6", 0.07, 0.09, 1.4, x, 0.9, 0), ...[0.14, 0.62, 1.1].map((z) => box("och6B", 0.07, 0.95, 0.06, x, 0.48, z)));
-  for (let i = 0; i < 6; i++) out.push(rod([-1.8, 0.1 + i * 0.14, 0.27], [0.5, 0.1 + i * 0.14, 0.27], 0.065, 0.065, i % 2 ? "steel5C" : "teal5", 8), rod([-1.81, 0.1 + i * 0.14, 0.27], [-1.79, 0.1 + i * 0.14, 0.27], 0.04, 0.04, "steel5D", 8));
-  for (let i = 0; i < 5; i++) { const y = 0.14 + i * 0.16; out.push(box("steel5B", 2.2, 0.1, 0.025, -0.66, y, 0.68), box("steel5B", 2.2, 0.035, 0.09, -0.66, y, 0.7), box("steel5C", 2.2, 0.1, 0.025, -0.66, y, 0.79)); }
-  for (let i = 0; i < 4; i++) out.push(rod([-1.75, 0.22 + i * 0.2, 1.24], [0.45, 0.22 + i * 0.2, 1.24], 0.085, 0.085, i % 2 ? "ora5" : "cem", 8), rod([-1.76, 0.22 + i * 0.2, 1.24], [-1.74, 0.22 + i * 0.2, 1.24], 0.055, 0.055, "steel5D", 8));
-  // the yellow gantry hoist at the front, a bundle of beams on its hook
-  for (const x of [-1.55, 0.5]) out.push(box("och6", 0.12, 0.12, 1.55, x, -0.72, 0), box("steel5", 0.2, 0.5, 0.09, x, -0.72, 0), beam("och6B", [x, -0.95, 0.08], [x, -0.72, 0.7], 0.05), beam("och6B", [x, -0.5, 0.08], [x, -0.72, 0.7], 0.05));
-  out.push(box("yel5", 2.34, 0.16, 0.18, -0.52, -0.72, 1.55), box("sig5", 0.3, 0.24, 0.16, -0.62, -0.72, 1.42), ball("sig5", -1.55, -0.72, 1.8, 0.06), ball("sig5", 0.5, -0.72, 1.8, 0.06));
-  out.push(rod([-0.62, -0.72, 1.42], [-0.62, -0.72, 0.95], 0.012, 0.012, "steel5D", 4), ...[-0.4, 0.4].map((d) => rod([-0.62, -0.72, 0.95], [-0.62 + d, -0.72, 0.66], 0.01, 0.01, "steel5D", 4)));
-  for (const [y, z] of [[-0.8, 0.54], [-0.64, 0.54], [-0.72, 0.64]]) out.push(box("sig5", 1.35, 0.13, 0.03, -0.62, y, z), box("sig5B", 1.35, 0.04, 0.09, -0.62, y, z - 0.05));
-  // the roller table of the mill, a bar still warm
-  for (let i = 0; i < 7; i++) out.push(rod([-1.5 + i * 0.3, -1.3, 0.24], [-1.5 + i * 0.3, -0.98, 0.24], 0.07, 0.07, "steel5C", 8));
-  out.push(box("steel5", 2.06, 0.05, 0.2, -0.6, -1.3, 0), box("steel5", 2.06, 0.05, 0.2, -0.6, -0.98, 0), box("amb6", 1.5, 0.12, 0.09, -0.7, -1.14, 0.31));
-  // gears stacked, a great one leaning
-  const gear = (x: number, y: number, z: number, r: number, role: string): Primitive[] => [cyl(role, r, 0.09, x, y, z, 14), cyl("steel5D", r * 0.3, 0.1, x, y, z, 10), ...Array.from({ length: 10 }, (_, i) => box(role, 0.1, 0.08, 0.08, x + Math.cos((i / 10) * TAU) * r, y + Math.sin((i / 10) * TAU) * r, z + 0.005, (i / 10) * TAU))];
-  out.push(...gear(1.45, -0.86, 0.02, 0.33, "steel5B"), ...gear(1.45, -0.86, 0.12, 0.26, "och6"), ...gear(1.45, -0.86, 0.22, 0.18, "steel5C"), ...flywheel([1.12, -1.3, 0.3], 0.28, 0.1, "y", "sig5", "cem", 6));
-  // the bent pipes of the pipe works
-  const pipe = (p: Vec3[]): Primitive[] => p.slice(1).flatMap((q, i) => [rod(p[i], q, 0.11, 0.11, "teal5", 8), ball("teal5C", q[0], q[1], q[2], 0.13)]);
-  out.push(...pipe([[1.15, 0.0, 0], [1.15, 0.0, 0.9], [1.45, 0.3, 1.2], [1.7, 0.3, 1.2], [1.7, 0.3, 0.5]]), cyl("brass5", 0.15, 0.06, 1.15, 0, 0.4, 10), ...pipe([[1.55, -0.2, 0.12], [0.85, 0.35, 0.12], [0.85, 0.75, 0.12]]));
-  out.push(...crate(1.55, 0.75, 0.02, 0.3), ...barrel(-1.78, -1.12, 0.02, 0.14, 0.34, "sig5"), ...post(1.82, -1.3, 0.9), ...(rng() > 2 ? [] : []));
-  return [...out, ...neck6(-0.5, 1.16, 3, "och6")];
 }
 
 // ---------- jar5: the round store of brick, a giant jar of stoneware on it ----------
@@ -295,6 +220,6 @@ const thingB = (rng: Rng): Primitive[] => [...cart(0, 0.06, rng, false), ...crat
 const thingC = (_rng: Rng): Primitive[] => [...post(0, 0.06, 0.95), box("cem", 0.36, 0.04, 0.28, 0, 0, 0.46), box("gre6", 0.31, 0.05, 0.23, 0, -0.005, 0.485), box("och6", 0.04, 0.06, 0.15, 0.06, -0.01, 0.525), box("och6", 0.09, 0.06, 0.035, -0.055, -0.01, 0.64), box("och6", 0.04, 0.06, 0.1, -0.03, -0.01, 0.54), ...crate(0.24, 0.1, 0, 0.18), ...barrel(-0.24, 0.08, 0, 0.1, 0.24)];
 
 export const STORE5_OLD: Record<string, Model> = {
-  sort5: one(4, 4, sort), cellar5: one(3, 3, cellar), iron5: one(4, 3, iron), jar5: one(3, 3, jars), load5: one(4, 3, load), relay5: one(3, 3, relay), scale5: one(2, 2, scale),
+  cellar5: one(3, 3, cellar), jar5: one(3, 3, jars), load5: one(4, 3, load), relay5: one(3, 3, relay), scale5: one(2, 2, scale),
   thing5: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
 };

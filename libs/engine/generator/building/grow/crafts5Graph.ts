@@ -6,7 +6,7 @@ import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 import { SAILS } from "./sails.ts";
 
 const SITES: SiteNames = {
-  family: CRAFTS5, kit: "craft", id: "grow_craft", links: [4, 5], album: 12, ground: 5,
+  family: CRAFTS5, kit: "craft", id: "grow_craft", album: 12, ground: 5,
   // the border of the court is walked: what stands there is within its nine middle tiles
   paved: Array.from({ length: 25 }, (_, i) => i).filter((i) => i % 5 === 0 || i % 5 === 4 || i < 5 || i > 19),
   ages: { 5: { name: "Les ateliers de la vapeur", text: "Age 5: brick halls under saw-tooth glass about a turntable, the foundry, the rail mill, the boiler shop and the steam engine against them, the quiet trades and the saw apart, beside the workshops of ages 1 to 4.", does: "hall5" } },

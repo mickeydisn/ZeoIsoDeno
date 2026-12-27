@@ -18,6 +18,8 @@ type Kinds = Readonly<Record<string, QuarterKind>>;
 const hall = (age: number, opens: 5 | 6, tall: number, gives: string, from?: string, plain?: 1 | 2): QuarterKind => ({ age, opens, w: 3, d: 3, tall, how: "hall", ...(plain ? { plain } : {}), gives, from });
 /** The way through halls of the kind `roof`. */
 const gate = (age: number, opens: 5 | 6, tall: number, roof: string, gives: string): QuarterKind => ({ ...hall(age, opens, tall, gives), roof, between: true });
+/** The end of a wing of a hall of the kind `roof`, `d` rows long. */
+const head = (age: number, opens: 5 | 6, d: number, tall: number, roof: string, gives: string, from?: string): QuarterKind => ({ age, opens, w: 3, d, tall, how: "hall", roof, head: d, gives, from });
 const lean = (age: number, opens: 5 | 6, w: number, d: number, tall: number, joint: number, gives: string, from?: string): QuarterKind => ({ age, opens, w, d, tall, how: "lean", joint, gives, from });
 const apart = (age: number, opens: 5 | 6, w: number, d: number, tall: number, gives: string, from?: string): QuarterKind => ({ age, opens, w, d, tall, gives, from });
 const thing = (age: number, opens: 5 | 6, tall = 1): QuarterKind => ({ age, opens, w: 1, d: 1, tall, how: "thing", gives: "thing" });
@@ -28,14 +30,14 @@ export const CRAFT6_KINDS: Kinds = {
   hangar6: hall(6, 6, 6.5, "hall", "locoworks, wagonworks", 2),
   gate6: gate(6, 6, 5.5, "hall6", "hall"),
   // metal, rails and current: they take from the halls
-  loco6: lean(6, 6, 5, 4, 2.5, 0, "work", "locoworks"),
-  wagon6: lean(6, 6, 5, 3, 3, 0, "work", "wagonworks"),
-  dynamo6: lean(6, 6, 4, 4, 2.5, 0.5, "work", "dynamoworks"),
-  wire6: lean(6, 6, 4, 3, 5.5, 0.5, "work", "wiremill"),
-  can6: lean(6, 6, 4, 3, 5, -0.5, "work", "canworks"),
+  loco6: head(6, 6, 7, 2.5, "hangar6", "work", "locoworks"),
+  wagon6: head(6, 6, 5, 3, "hangar6", "work", "wagonworks"),
+  dynamo6: head(6, 6, 5, 2.5, "hall6", "work", "dynamoworks"),
+  wire6: head(6, 6, 4, 5.5, "hall6", "work", "wiremill"),
+  can6: head(6, 6, 4, 5, "hall6", "work", "canworks"),
   magnet6: lean(6, 6, 3, 3, 3, 0, "work", "magnetworks"),
   bulb6: lean(6, 6, 3, 3, 3.5, 0, "work", "bulbworks"),
-  battery6: lean(6, 6, 3, 3, 5, 0, "work", "batteryworks"),
+  battery6: head(6, 6, 3, 5, "hall6", "work", "batteryworks"),
   // food, acids, tar, ink and crystals: away from the halls
   mill6: apart(6, 6, 4, 4, 6, "work", "steammill"),
   cannery6: apart(6, 6, 4, 3, 6, "work", "cannery"),
@@ -76,11 +78,11 @@ export const RESEARCH5_KINDS: Kinds = {
   // age 5: machines, maps and light
   study5: hall(5, 5, 2.6, "place", "drawingoffice"),
   gate5: gate(5, 5, 3, "study5", "place"),
-  calc5: lean(5, 5, 4, 3, 3, 0.5, "study", "gearworks, toolroom"),
-  press5: lean(5, 5, 3, 3, 2.5, 0, "place", "cartographer"),
+  calc5: head(5, 5, 4, 3, "study5", "study", "gearworks, toolroom"),
+  press5: head(5, 5, 3, 2.5, "study5", "place", "cartographer"),
   plans5: apart(5, 5, 4, 4, 4, "archive", "drawingoffice, cartographer"),
   light5: apart(5, 5, 3, 3, 5, "study", "lighthouse"),
-  basin5: apart(5, 5, 4, 3, 1.5, "study", "port"),
+  basin5: head(5, 5, 4, 1.5, "study5", "study", "port"),
   palm5: apart(5, 5, 3, 4, 2.5, "garden", "orchard"),
   read5: apart(5, 5, 2, 2, 1, "garden", "kiosk"),
   thing5: thing(5, 5),
@@ -88,7 +90,7 @@ export const RESEARCH5_KINDS: Kinds = {
   lab6: hall(5, 6, 7, "place", "radiolab"),
   wire6: lean(5, 6, 4, 3, 3, 0.5, "place", "telegraph"),
   tape6: lean(5, 6, 3, 3, 3.5, 0, "archive", "tapeworks"),
-  brain6: lean(5, 6, 4, 3, 3, -0.5, "archive", "flight computer"),
+  brain6: head(5, 6, 4, 3, "lab6", "archive", "flight computer"),
   radio6: apart(5, 6, 4, 4, 4.5, "place", "radiolab, antenna"),
   volt6: apart(5, 6, 3, 3, 4, "study", "dynamoworks, powerplant"),
   sky6: apart(5, 6, 4, 4, 5.5, "study", "crystalgrower"),
@@ -98,9 +100,9 @@ export const STORE5_KINDS: Kinds = {
   // age 5: crates, food, iron
   dock5: hall(5, 5, 2.4, "room", "sortinghouse"),
   gate5: gate(5, 5, 3, "dock5", "room"),
-  sort5: lean(5, 5, 4, 4, 3, 0.5, "room", "sortinghouse"),
+  sort5: head(5, 5, 5, 3, "dock5", "room", "sortinghouse"),
   cellar5: lean(5, 5, 3, 3, 2, 0, "room", "dairy, orchard"),
-  iron5: lean(5, 5, 4, 3, 2.5, -0.5, "room", "railmill, pipeworks"),
+  iron5: head(5, 5, 4, 2.5, "dock5", "room", "railmill, pipeworks"),
   jar5: lean(5, 5, 3, 3, 2, 0, "room", "stoneware"),
   load5: apart(5, 5, 4, 3, 2.5, "room", "port"),
   relay5: apart(5, 5, 3, 3, 2, "porters", "caravanserai"),
@@ -111,14 +113,14 @@ export const STORE5_KINDS: Kinds = {
   cold6: lean(5, 6, 4, 4, 4, 0.5, "room", "coldroom"),
   vault6: lean(5, 6, 3, 3, 3.5, 0, "room", "batteryworks, crystalgrower"),
   silo6: lean(5, 6, 4, 3, 4.5, 0.5, "room", "steammill"),
-  freight6: lean(5, 6, 5, 4, 3.5, 0, "room", "station, wagonworks"),
+  freight6: head(5, 6, 7, 3.5, "rack6", "room", "station, wagonworks"),
   robot6: apart(5, 6, 2, 2, 2, "porters", "beltarm"),
   gadget6: thing(5, 6),
 };
 /** Those of a quarter learnt by this age. */
 export const openedBy = (kinds: Kinds, age: number): string[] => Object.keys(kinds).filter((k) => kinds[k].opens <= age);
 
-const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, lean: 26 };
+const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, lean: 26, network: 4 };
 /** With the pieces of the ages before, as at age 5: a quarter that goes on keeps what stands in it. The storages of ages 1 to 4 are laid out otherwise (dense.ts). */
 export const CRAFTS6: Family = familyWith({ ...CRAFT6_KINDS, ...CRAFTS5_KINDS }, { 6: "loop" }, manners);
 export const HOMES6: Family = familyWith({ ...HOME6_KINDS, ...HOMES5_KINDS }, { 6: "lagoon" }, { ...manners, trees: 0.7 });

@@ -5,6 +5,7 @@
  */
 import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../assemble/types.ts";
 import type { Face, Phase } from "../types.ts";
+import type { Body } from "./bodies.ts";
 import { pieceFace } from "../assemble/pieces.ts";
 import { turnSides } from "../../voxelBuilding/edges.ts";
 import { cap, GROUND_SHAPES, SIDES } from "./researchTiles.ts";
@@ -19,8 +20,6 @@ export interface SiteNames {
   ages: Readonly<Record<number, { name: string; text: string; does: string }>>;
   /** The colour of what a kind gives, in the graph. */
   hues: Readonly<Record<string, string>>;
-  /** Covered ways laid between halls of an age, when they are no kind of the family. */
-  links?: number[];
   /** Tiles in one kit, when its sheets would be too high with all an album holds; or that number for the kits of an age. */
   album?: number | ((age: number) => number);
   /** The tiles of the court that are walked. */
@@ -59,9 +58,11 @@ interface One { name: string; layer: string; kit: string; at: number; old?: { pi
  * out of that face, `l`, `eq` (under the ridge) or `r`: two tiles face each other, so `l` meets `r`, however they are
  * turned. `way`: the row of a way through, open at both its ends.
  */
-function bodyFace(roof: string, part: string, i: number, way: boolean): Face {
+function bodyFace(roof: string, part: string, i: number, way: boolean, rows: number): Face {
   const at = [i % 3 - 1, Math.floor(i / 3) - 1];
   return SIDES.map(([x, y], d) => {
+    // a head: the house begins behind its last row
+    if (part === "Head") return y === 1 && i >= 3 * rows - 3 ? `${roof}_${["r", "eq", "l"][at[0] + 1]}` : `${roof}_${(y === -1 && i < 3) || at[0] * x === 1 ? "out" : "in"}`;
     const [rx, ry] = SIDES[(d + 1) % 4], edge = at[0] * x + at[1] * y === 1, across = at[0] * rx + at[1] * ry;
     // a free length: every row of an End or a Line goes on to the next one, but past the gable
     const along = (part === "End" || part === "Line") && x === 0 && !(part === "End" && i < 3 && d === 0);
@@ -69,6 +70,8 @@ function bodyFace(roof: string, part: string, i: number, way: boolean): Face {
     return way && x !== 0 ? "path" : `${roof}_${edge ? "out" : "in"}`;
   }) as Face;
 }
+/** Is this tile of a hall ever laid: of its `End` only the gable, of a way through only its rows. `Lone` is what its card shows. */
+const laid = (body: Body, part: string, i: number) => body.passage ? part === "Line" : part !== "End" || i < 3;
 /** Every tile of the models of an age and before: its name, and which tile of which kit draws it. */
 function models(site: SiteNames, age: number): One[] {
   const { kinds, courts } = site.family, out: One[] = [], add = (kind: string, of: number, w: number, d: number, parts: string[]) => {
@@ -77,16 +80,15 @@ function models(site: SiteNames, age: number): One[] {
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
     const body = site.family.bodies[kind];
     parts.forEach((part, p) => {
-      for (let i = 0; i < w * d; i++) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i)) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
+      for (let i = 0; i < w * d; i++) if (!body || laid(body, part, i)) out.push({ ...(body ? { face: bodyFace(body.roof, part, i, !!body.passage && part === "Line" && PASSAGE.includes(i), d) } : {}), name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site, of) });
     });
   };
   add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
   add(coreOf(age), age, CORE_SIZES[age].w, CORE_SIZES[age].d, ["Lone"]);
   for (const [kind, k] of Object.entries(kinds)) {
     if (k.age > age || Object.values(courts).includes(kind)) continue;
-    add(kind, k.age, k.w, k.d, k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
+    add(kind, k.age, k.w, k.d, k.head ? ["Head"] : k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
   }
-  for (const a of site.links ?? []) if (a <= age) add(`gallery${a}`, a, 1, 1, ["Lone"]);
   for (let a = 1; a <= age; a++) add(`plants${a}`, a, 1, 1, LOOKS), add(`ground${a}`, a, 1, 1, Object.keys(GROUND_SHAPES).flatMap((s) => LOOKS.map((l) => `${s}${l}`)));
   return out;
 }

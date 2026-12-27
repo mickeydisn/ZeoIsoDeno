@@ -105,3 +105,28 @@ Deno.test("the sails of a grown windmill turn over it; they are still when less 
     assertEquals(g.sprites()[0], over[0], "the same ones, sent once");
   }
 });
+
+Deno.test("the town ground is told once, taken away with its quarter, and painted again on a new land", async () => {
+  const paved = { ...cfg, startTileOptions: [{ name: "a", face: [], layer: "FP", variants: [{ assets: [{ key: "3d-home4_ground_0_NE" }] }] }] } as unknown as BuildingConfig;
+  const g = new Growings(() => "c", () => Promise.resolve(new Map([["c", paved]])));
+  // as the scene asks, at each frame
+  const town = () => (g.things(), g.town());
+  const s = { paths: {}, placed: [{ id: 1, build: "g", x: 5, y: 5, cells: [], grow: { seed: 1, names: ["a"], grown: [[0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [1, 1, 0, 0, 0]], closed: [], done: [] } }] } as unknown as GameState;
+  g.update(s, 0);
+  await Promise.resolve();
+  await Promise.resolve();
+  g.update(s, 0.1);
+  const first = town();
+  assertEquals([first?.length, first?.every((t) => t.color)], [4, true]);
+  g.update(s, 0.1);
+  assertEquals(town(), undefined);
+  // the same land without its game: the land shows again
+  g.clear();
+  assertEquals(town()?.map((t) => t.color), [null, null, null, null]);
+  g.update(s, 0.1);
+  assertEquals(town()?.length, 4);
+  // another land, not painted yet, and the same quarter on it
+  g.clear(true);
+  g.update(s, 0.1);
+  assertEquals(town(), first);
+});

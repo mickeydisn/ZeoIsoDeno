@@ -27,6 +27,14 @@ export interface LandThing {
   floor?: boolean;
 }
 
+/** The ground of a town on a tile. */
+export interface TownPaint {
+  ground: "path" | "building" | "garden";
+  color: [number, number, number];
+  /** Meets the land by its soft join, as a garden does. */
+  soft?: true;
+}
+
 export interface LandSquare {
   cx: number;
   cy: number;
@@ -57,6 +65,7 @@ export class SceneLand {
   private raised = new Map<number, number>();
   private flooded = new Set<number>();
   private coats = new Map<number, number>();
+  private towns = new Map<number, TownPaint>();
   /** The things the game stands on the land, by owner, and by square. */
   private owned = new Map<string, Omit<LandThing, "z">[]>();
   private added = new Map<number, Omit<LandThing, "z">[]>();
@@ -101,7 +110,7 @@ export class SceneLand {
 
   /** Another land: nothing of this one is kept, its changes neither. */
   reset(): void {
-    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.owned, this.added, this.coats]) kept.clear();
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.owned, this.added, this.coats, this.towns]) kept.clear();
     this.last = null;
   }
 
@@ -141,6 +150,11 @@ export class SceneLand {
     return rgb === undefined ? null : `#${rgb.toString(16).padStart(6, "0")}`;
   }
 
+  /** The town ground of this tile, or null. */
+  town(x: number, y: number): TownPaint | null {
+    return this.towns.size ? this.towns.get(tileKey(...turnTile(-this.turn, x, y))) ?? null : null;
+  }
+
   /** The level under a point between tiles: it goes softly from one tile to the next. */
   levelAt(x: number, y: number): number {
     return softLevel((i, j) => this.level(i, j), x, y);
@@ -167,6 +181,12 @@ export class SceneLand {
       else this.coats.delete(tileKey(x, y));
       // the soft joins of a tile are drawn on its neighbours
       for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+    }
+    for (const { x, y, color, ground, soft } of change.town ?? []) {
+      if (color) this.towns.set(tileKey(x, y), { color, ground: ground ?? "path", soft });
+      else this.towns.delete(tileKey(x, y));
+      // the edge of a tile depends on those beside it
+      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) this.forget(x + i, y + j, false);
     }
     for (const [x, y, wet] of change.wet ?? []) {
       if (wet) this.flooded.add(tileKey(x, y));

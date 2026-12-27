@@ -34,8 +34,7 @@
             { "key": "3d-home4_turret_wall_2_1", "keyR": 0, "h": 1 },
             { "key": "3d-home4_turret_wall_2_2", "keyR": 0, "h": 2 },
             { "key": "3d-home4_turret_wall_2_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home4_turret_wall_2_4", "keyR": 0, "h": 4 },
-            { "key": "3d-home4_turret_wall_2_5", "keyR": 0, "h": 5 }
+            { "key": "3d-home4_turret_wall_2_4", "keyR": 0, "h": 4 }
           ]
         }
       ]
@@ -49,8 +48,7 @@
             { "key": "3d-home4_turret_door_0_1", "keyR": 0, "h": 1 },
             { "key": "3d-home4_turret_door_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-home4_turret_door_0_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home4_turret_door_0_4", "keyR": 0, "h": 4 },
-            { "key": "3d-home4_turret_door_0_5", "keyR": 0, "h": 5 }
+            { "key": "3d-home4_turret_door_0_4", "keyR": 0, "h": 4 }
           ]
         }
       ]

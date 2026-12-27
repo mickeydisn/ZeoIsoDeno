@@ -18,10 +18,10 @@ const old = (age: number, work: string, name: string, sign = true): CraftKind =>
 
 export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
   hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "hall" },
-  paper4: { age: 4, w: 4, d: 3, tall: 2.5, how: "lean", joint: 0.5, gives: "work", work: "papermill" },
-  book4: { age: 4, w: 3, d: 3, tall: 2.5, how: "lean", joint: -0.55, gives: "work", work: "bindery" },
+  paper4: { age: 4, w: 3, d: 4, tall: 2.5, how: "hall", roof: "hall4", head: 4, gives: "work", work: "papermill" },
+  book4: { age: 4, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall4", head: 3, gives: "work", work: "bindery" },
   sand4: { age: 4, w: 3, d: 3, tall: 1.5, gives: "work", work: "sandwasher" },
-  salt4: { age: 4, w: 4, d: 3, tall: 2, how: "lean", joint: -1.4, gives: "work", work: "saltworks" },
+  salt4: { age: 4, w: 3, d: 4, tall: 2, how: "hall", roof: "hall4", head: 4, gives: "work", work: "saltworks" },
   cone4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "glassworks" },
   steel4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "steelworks" },
   mill4: { age: 4, w: 3, d: 3, tall: 5, gives: "boost", work: "windmill" },
@@ -40,7 +40,7 @@ export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
  * The later quarters keep them apart.
  */
 const LEANING: Readonly<Record<string, CraftKind>> = { ...CRAFT_KINDS, cone4: { ...CRAFT_KINDS.cone4, how: "lean", joint: -1.35 }, steel4: { ...CRAFT_KINDS.steel4, how: "lean", joint: -0.1 } };
-export const CRAFTS: Family = familyWith(LEANING, CRAFT_COURT, { trees: 0.62, winding: true, lean: 14, trails: true });
+export const CRAFTS: Family = familyWith(LEANING, CRAFT_COURT, { trees: 0.62, winding: true, lean: 14, trails: true, network: 4 });
 
 /** The four tiles of an older trade in reading order: the piece of its kit and its turn; the signed corner stands behind. */
 export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

@@ -41,7 +41,7 @@ Deno.test("age 5 quarters: grown to full size, each piece at the work of its bui
   for (const [, b] of QUARTERS) {
     const g = def(b).grows!, { t, id, size, done } = full(b);
     assertEquals(size, g.max, b);
-    const mine = g.kinds.filter((k) => k.id.endsWith("5"));
+    const mine = g.kinds.filter((k) => k.id.endsWith("5") && !k.way); // the free ways are no pieces
     assertEquals(mine.filter((k) => !done.has(k.id)).map((k) => k.id), [], b);
     for (const k of mine.filter((k) => k.gives?.work)) {
       const part = t.s.placed.find((p) => p.part?.of === id && p.part.kind === k.id);

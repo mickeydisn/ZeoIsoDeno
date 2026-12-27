@@ -1,9 +1,9 @@
 /**
  * Homes, ages 2 and 3, as modules that join: the log cabin and the big lodge (age 2, after kits/charpente.ts), and the
  * half-timbered family (age 3, after kits/house3.ts) made larger: long wings, jettied houses, a gate passage, a workshop
- * under a dwelling, a corner turret, a garden court with its well. Pure.
+ * under a dwelling, a garden court with its well. Pure.
  */
-import { archN, beam, box, bush, chimney, cyl, dormer, flat, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, spun, stump, TAU, turned } from "./homesTools.ts";
+import { archN, beam, box, bush, chimney, cyl, dormer, flat, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, spun, TAU, turned } from "./homesTools.ts";
 
 // ---------- age 2 ----------
 
@@ -145,19 +145,6 @@ export function gallery(tile: string, post: string, floor: string): Model {
   return { w: 1, d: 1, parts: { Lone: () => [box(floor, 0.84, 1, 0.05, 0, 0, 0), ...[-1, 1].flatMap((s) => [box(post, 0.07, 1, 0.08, s * 0.38, 0, 0.92), ...[-0.42, 0, 0.42].flatMap((y) => [box(post, 0.07, 0.07, 0.92, s * 0.38, y, 0.03)])]), ...roofY({ half: 0.42, z: 1.0, rise: 0.42, eave: 0.08, tiles: [tile, `${tile}B`], line: `${tile}D`, ridge: `${tile}D`, board: post, courses: 3, thick: 0.045 }, -0.5, 0.5, false, false)] } };
 }
 
-/** The corner turret: a stair in a round tower, framed above, under a tall plum cone. */
-function turret3(rng: Rng): Primitive[] {
-  const n = 12, r = 0.72, out: Primitive[] = [...spun([[r + 0.06, 0], [r + 0.04, 0.24]], n, (i) => i % 2 ? "foot" : "footP"), ...spun([[r, 0.22], [r, 1.5]], n, (i, k) => (i + k) % 3 ? "brick" : "brickP^-0.2"), ...spun([[r, 1.46], [r + 0.11, 1.56], [r + 0.11, 1.66]], n, () => "oak"), ...spun([[r + 0.08, 1.64], [r + 0.08, 2.62]], n, () => "infill"), ...spun([[r + 0.11, 2.52], [r + 0.11, 2.62]], n, () => "oak")];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, R = r + 0.09, p = (t: number, z: number): [number, number, number] => [Math.cos(t) * R, Math.sin(t) * R, z];
-    out.push(beam("oak", p(a, 1.64), p(a, 2.56), 0.055), beam("oak", p(a, 1.66), p(b, 1.98), 0.04), beam("oak", p(a, 1.98), p(b, 1.98), 0.045));
-  }
-  for (let i = 0; i < n; i += 2) out.push(...turned(pane(0, -r - 0.07, 2.08, { w: 0.2, h: 0.32, frame: "oak", lit: i % 4 === 0 }), ((i + 0.5) / n) * TAU + Q));
-  for (const [a, z] of [[0.4, 0.62], [1.3, 1.0], [-0.55, 0.95], [-1.4, 0.6], [2.6, 0.8]]) out.push(...turned(pane(0, -r + 0.01, z, { w: 0.13, h: 0.28, frame: "footP" }), a));
-  out.push(...spun([[r + 0.3, 2.56], [0.72, 3.0], [0.34, 3.75], [0.02, 4.5]], n, (i, k) => (i + k) % 2 ? "tileH" : "tileHB"), ...spun([[r + 0.3, 2.53], [r + 0.3, 2.58]], n, () => "oak"), rock("gold", 0, 0, 4.52, 0.065, 0.065, 0.07, rng, 0, 1), rod([0, 0, 4.5], [0, 0, 4.78], 0.014, 0.014, "gold", 5));
-  return [...out, ...archN(0, -r - 0.04, 0.4, 0, 0.8, "footP", "woodD", false, 0.05), box("footP", 0.56, 0.26, 0.07, 0, -r - 0.16, 0)];
-}
-
 /** An apple tree, beds, a bench: the trees of the garden court. */
 function courtTree(rng: Rng): Primitive[] {
   const out: Primitive[] = [rod([-0.42, 0.42, 0], [-0.38, 0.4, 0.62], 0.07, 0.055, "bark", 7), ...[[0, 0, 0.98, 0.38], [0.24, -0.14, 0.86, 0.26], [-0.22, 0.12, 0.84, 0.26], [0.05, 0.06, 1.24, 0.24]].map(([x, y, z, s], i) => rock(i % 2 ? "leafC" : "leaf", x - 0.38, y + 0.4, z, s, s, s * 0.85, rng, 0.14, 1)), ...Array.from({ length: 7 }, (_, i) => rock("red", -0.4 + Math.cos(i * 1.1) * 0.33, 0.38 + Math.sin(i * 1.1) * 0.33, 0.82 + (i % 3) * 0.12, 0.04, 0.04, 0.04, rng, 0, 0))];
@@ -239,5 +226,5 @@ export const PLANTS: Model = { w: 1, d: 1, parts: { A: (r) => flowers(r, ["rose"
 export const HOMES3: Record<string, Model> = {
   cabin2: joinedHall(CABIN, "logB"), lodge2: joinedHall(LODGE, "woodD"),
   gallery2: gallery("shake", "logD", "wood"), gallery3: gallery("tileM", "oak", "foot"),
-  wing3: joinedHall(wing, "infillL", timbers), house3: joinedHall(house, "infill", timbers), work3: joinedHall(work, "infill", timbers), gate3: gateModel(gateStyle, "infill", passage3, timbers), turret3: one(2, 2, turret3), orchard3: one(2, 2, orchard), plot: one(5, 5, plot), sign3: one(1, 1, sign), thing3: { w: 1, d: 1, parts: { A: barrels, B: bench, C: lantern } }, plants3: PLANTS, plants2: PLANTS,
+  wing3: joinedHall(wing, "infillL", timbers), house3: joinedHall(house, "infill", timbers), work3: joinedHall(work, "infill", timbers), gate3: gateModel(gateStyle, "infill", passage3, timbers), orchard3: one(2, 2, orchard), plot: one(5, 5, plot), sign3: one(1, 1, sign), thing3: { w: 1, d: 1, parts: { A: barrels, B: bench, C: lantern } }, plants3: PLANTS, plants2: PLANTS,
 };

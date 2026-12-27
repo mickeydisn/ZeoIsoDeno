@@ -36,7 +36,7 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
   }
   // the houses laid tile by tile: the tiles of their halls that hang together, open where a way goes through
   const hall = (k: string) => {
-    const m = top.get(k)?.name.match(/^([A-Z][a-z]+\d)(End|Line|Turn|Fork)(\d)$/), kind = m && kinds.get(m[1]);
+    const m = top.get(k)?.name.match(/^([A-Z][a-z]+\d?)(End|Line|Turn|Fork|Head)(\d+)$/), kind = m && kinds.get(m[1]);
     return kind && family.kinds[kind].how === "hall" ? { part: m[2], i: +m[3], turn: top.get(k)!.turn, through: !!family.kinds[kind].between && m[2] === "Line" && +m[3] > 2 && +m[3] < 6 } : null;
   };
   const houses: Set<string>[] = [], done = new Set<string>();
@@ -61,7 +61,7 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
     };
     const own = Array.from({ length: w * d }, (_, i) => cell(i % w, Math.floor(i / w))), up = at.get(own[0]);
     if (own.some((k) => at.get(k) !== up)) out.split.push(`${s.kind} ${s.x},${s.y}`);
-    const doors = Array.from({ length: w }, (_, i) => i).sort((a, b) => Math.abs(a - (w - 1) / 2) - Math.abs(b - (w - 1) / 2)).slice(0, 2).map((i) => cell(i, -1)).filter((k) => from.has(k)).slice(0, 1);
+    const doors = Array.from({ length: w }, (_, i) => i).sort((a, b) => Math.abs(a - (w - 1) / 2) - Math.abs(b - (w - 1) / 2)).slice(0, 2).map((i) => cell(i, family.kinds[s.kind].nook ? d : -1)).filter((k) => from.has(k)).slice(0, 1);
     if (!doors.length || doors.some((k) => !from.has(k) || (at.has(k) && at.get(k) !== up))) out.doors.push(`${s.kind} ${s.x},${s.y}: ${doors} ${doors.map((k) => at.get(k))} for ${up}`);
   }
   const ways = new Set([...top].filter(([, t]) => t.name.startsWith("Ground")).map(([k]) => k));
