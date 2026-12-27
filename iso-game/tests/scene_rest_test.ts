@@ -189,3 +189,33 @@ Deno.test("sails: a picture at each step of their pace and none between; still w
     frames(100);
     assertEquals(frames(5000), 0);
   }));
+
+Deno.test("sheets: what is brought ahead is let go but for what is shown, and a sheet that fails blocks nothing", async () => {
+  const kept = { OffscreenCanvas: wide.OffscreenCanvas, createImageBitmap: wide.createImageBitmap, fetch: wide.fetch }, asked: string[] = [];
+  wide.OffscreenCanvas = FakeCanvas;
+  wide.fetch = (url: string) => (asked.push(url), Promise.resolve(new Response("x", { status: url.includes("lost") ? 404 : 200 })));
+  wide.createImageBitmap = () => Promise.resolve({ width: 256, height: 512, close() {} });
+  try {
+    const sheets = new SceneSheets("", { loaded() {}, missing() {}, outline() {} });
+    const image = (label: string) => ({ group: label, mgroup: "m", src: `${label}.png`, imgWidth: 64, imgHeight: 64, images: [{ label, row: 0 }] });
+    sheets.learn([image("man"), image("house"), image("lost")] as never);
+    const told: number[] = [];
+    // drawn without a preload, as in the game: a release takes nothing of it
+    sheets.named("man_NE"), await new Promise((r) => setTimeout(r, 20));
+    const own = sheets.cellBytes;
+    sheets.release(new Set());
+    assertEquals(sheets.cellBytes, own);
+    await sheets.bringAll(["man_NE", "house_NE", "lost_NE"], (done, total) => told.push(done / total));
+    assertEquals(told.at(-1), 1);
+    assert(sheets.cellBytes > own && sheets.named("house_NE") && !sheets.named("lost_NE"));
+    sheets.release(new Set(["man_NE"]));
+    assert(sheets.named("man_NE"), "shown: kept");
+    assertEquals(sheets.cellBytes, own);
+    // the file of the house was let go: fetched again
+    const before = asked.length;
+    await sheets.bringAll(["house_NE"], () => {});
+    assert(asked.length > before && sheets.named("house_NE"));
+  } finally {
+    Object.assign(wide, kept);
+  }
+});

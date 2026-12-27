@@ -90,7 +90,10 @@ class SceneWorker {
         this.landing = true;
         return drawer.newLand();
       case "preload":
-        return this.sheets?.preload(m.labels);
+        if ("labels" in m) return this.sheets?.preload(m.labels);
+        return void this.sheets?.bringAll(m.names, (done, total) => send("preloaded", { n: m.n, done, total }));
+      case "release":
+        return drawer.release();
       case "stats":
         clearInterval(this.stats);
         this.second = { start: performance.now(), pictures: 0, last: 0, worst: 0 };

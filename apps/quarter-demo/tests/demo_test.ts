@@ -10,6 +10,7 @@ import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { Growings, growingNames } from "@iso-game/page/growings.ts";
 import { AGES, type CutPlan, Demo, demoRules, FAMILIES, FILL, kindAges, levelsOfFamily } from "../web/js/demo.ts";
 import { effectsOf } from "../web/js/effects.ts";
 import { sheetOf } from "../web/js/sheet.ts";
@@ -343,4 +344,27 @@ Deno.test("effects: they grow with the pieces", async () => {
   craft.demo.random(cid, 20), await craft.rest();
   const { trades } = of(craft.demo, cid);
   assert(trades.length > 0 && trades.every((t) => t.name && t.makes.length && t.n > 0));
+});
+
+Deno.test("demo: after a preload, a quarter that grows asks for no picture it was not told of", async () => {
+  for (const [family, age] of [["home", 1], ["craft", 4], ["home", 6]] as const) {
+    const { demo, make, rest } = start();
+    const build = demo.quarterOf(family, age)!.id, config = demo.def(build).grows!.config;
+    const cfg = normalizeConfig(structuredClone(BUILDINGS[config])), names = new Set(growingNames(cfg, false));
+    // each make is another world, with another seed
+    for (let round = 0; round < 3; round++) {
+      const id = (await make(build, { age, fill: true }))!;
+      demo.random(id, 12, age);
+      await rest();
+      const growings = new Growings(() => config, () => Promise.resolve(new Map([[config, cfg]])));
+      for (let i = 0; i < 3; i++) growings.update(demo.state, 100), await rest();
+      const asked = [
+        ...growings.things()?.flatMap((o) => o.things.map((t) => t.key)) ?? [],
+        ...growings.sprites().flatMap((s) => s.kind === "sprite" ? (s.cycle ?? [s.label]).filter(Boolean).map((l) => `${l}_${s.dir}`) : []),
+        ...growings.tiles(id).flatMap((t) => t.items.map((i) => i.key)),
+      ];
+      assert(asked.length > 20, `${build}: ${asked.length}`);
+      assertEquals(asked.filter((n) => !names.has(n)), [], build);
+    }
+  }
 });

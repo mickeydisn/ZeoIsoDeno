@@ -225,6 +225,8 @@ button.stop { background: var(--gold); color: #1d1d1f; }
 
 .loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #3a3a3a; color: var(--gold); font-size: 18px; text-align: center; transition: opacity .3s; }
 .loading.gone { opacity: 0; pointer-events: none; }
+.preload { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 90px); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: #3a3a3a; color: var(--gold); font-size: 14px; white-space: nowrap; pointer-events: none; z-index: 5; }
+.preload[hidden] { display: none; }
 
 /* a phone on its side: smaller cards, and the home panel and the drawer scroll */
 @media (max-height: 480px) {

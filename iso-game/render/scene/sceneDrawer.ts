@@ -192,6 +192,16 @@ export class SceneDrawer {
     // sprites that stay off the screen ask for no picture
     if (before || change.mood || change.items || ground.version !== version || ids.some((id) => this.shows(id))) this.at = 0;
   }
+  /** Lets go of what was brought ahead, but for what stands in the scene. */
+  release(): void {
+    const shown = this.land.names();
+    for (const { s } of this.list.sprites.values()) for (const label of s.cycle ?? [s.label]) shown.add(`${label}_${s.dir}`);
+    for (const m of this.list.marks.values()) if (m.shape === "growth") for (const t of [...m.from, ...m.to]) for (const i of t.items) shown.add(i.key);
+    this.sheets.release(shown);
+    this.sprites.atlas.clear();
+    this.at = 0;
+  }
+
   /** Is this thing of the list on the screen, now or on its way? A mark always is. */
   private shows(id: string): boolean {
     const t = this.list.sprites.get(id);

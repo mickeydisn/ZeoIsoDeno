@@ -68,14 +68,14 @@ export class DemoScene {
   /** The quarter framed, until somebody moves the map: it is framed again when it grows out of sight. */
   private framed: { ids: number[]; free: () => Free; closest: number } | null = null;
 
-  constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }, private definition: Definition) {
+  constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; preloaded(m: SceneToPage["preloaded"]): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }, private definition: Definition) {
     this.land = this.makeLand(conf);
     this.client = new SceneClient({
       worker: new Worker(new URL("./sceneWorker.ts", import.meta.url), { type: "module" }),
       canvas,
       levelAt: this.levelAt,
       start: { cartoon: true, game: { conf, files, town: null }, pictures: { scale: definition.scale, palette: definition.palette } },
-      on: { landed: on.landed, sheets: (m) => on.sheets(m.left), failed: (m) => on.failed(m.message), stats: on.stats },
+      on: { landed: on.landed, sheets: (m) => on.sheets(m.left), preloaded: on.preloaded, failed: (m) => on.failed(m.message), stats: on.stats },
     });
     this.client.camera.zoomMin = FAR;
     // the canvas is stretched to the window: its pixels stay square (pixel art enlarges them itself)

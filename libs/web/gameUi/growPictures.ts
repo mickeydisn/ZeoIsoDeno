@@ -245,20 +245,48 @@ export function growPicture(def: BuildDef, arrived: () => void): string | null {
   return pictures.get(g.config) ?? null;
 }
 
+/** The kind pictures being made, and whom to tell: the latest who asked. */
+const coming = new Map<string, { made: Promise<unknown>; told?: () => void }>();
+
+function makeKind(config: string, target: string): void {
+  const key = `${config}:${target}`;
+  if (pictures.has(key)) return;
+  pictures.set(key, null);
+  // one picture after the other, so the window stays light
+  const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
+  const job: { made: Promise<unknown>; told?: () => void } = { made };
+  coming.set(key, job);
+  last = made;
+  made.then((url) => {
+    // forgotten meanwhile
+    if (coming.get(key) !== job) return;
+    coming.delete(key);
+    pictures.set(key, url);
+    if (url) job.told?.();
+  }, (e) => console.warn("Piece picture not made:", e));
+}
+
 /** The picture of one kind of a growing config, or null (being made, or no tile of it); `arrived` is told once. */
 export function kindPicture(config: string, target: string, arrived: () => void): string | null {
   const key = `${config}:${target}`;
-  if (!pictures.has(key)) {
-    pictures.set(key, null);
-    // one picture after the other, so the window stays light
-    const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
-    last = made;
-    made.then((url) => {
-      pictures.set(key, url);
-      if (url) arrived();
-    }, (e) => console.warn("Piece picture not made:", e));
-  }
+  makeKind(config, target);
+  const job = coming.get(key);
+  if (job) job.told = arrived;
   return pictures.get(key) ?? null;
+}
+
+/** Makes that picture ahead of whoever shows it; over once it is there, or has failed. */
+export async function kindPictureAhead(config: string, target: string): Promise<void> {
+  makeKind(config, target);
+  await coming.get(`${config}:${target}`)?.made.catch(() => {});
+}
+
+/** Lets go of the kind pictures of a config, but those of the targets still shown. */
+export function forgetKindPictures(config: string, shown: ReadonlySet<string>): void {
+  for (const key of [...pictures.keys()]) {
+    const [id, target] = key.split(":");
+    if (id === config && !shown.has(target)) pictures.delete(key), coming.delete(key);
+  }
 }
 
 /** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */

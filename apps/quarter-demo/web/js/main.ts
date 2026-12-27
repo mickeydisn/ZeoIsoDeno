@@ -11,6 +11,7 @@ import { type Definition, definitionOf } from "@iso-game/page/definition.ts";
 import { usePictures } from "../../../../libs/web/gameUi/growPictures.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
 import { type Ground, groundConf, GROUNDS } from "./ground.ts";
+import { Preload } from "./preload.ts";
 import { DemoScene } from "./scene.ts";
 import { Touch } from "./touch.ts";
 import { type Choice, Ui } from "./ui.ts";
@@ -62,14 +63,22 @@ async function start(): Promise<void> {
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {
     landed: () => loading.classList.add("gone"),
     sheets: () => {},
+    preloaded: (m) => preload.told(m),
     failed: (m) => failed(m),
     stats: (m) => (globalThis as unknown as { demoStats: unknown }).demoStats = m,
   }, definition);
+  const preload: Preload = new Preload(document.body, scene.client, () => demo.settle(), (config) => ui.faces.get(config) ?? new Set());
+  /** The pictures of the quarter that stands are all brought ahead. */
+  const bring = () => {
+    const p = demo.town, config = p && demo.def(p.build).grows!.config;
+    if (p) void preload.start(config!, demo.kinds(p).map((k) => k.target), ground === "slope");
+  };
 
   const ui = new Ui(byId("ui"), scene, {
     create: (pick) => create(pick),
     // the pictures are made at the start: the page is loaded again, the quarter is in the store
     define: (d: Definition) => (writeLocal(CONFIG, { definition: d.id }), location.reload()),
+    left: () => preload.stop(),
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
   }, first, definition);
@@ -84,13 +93,13 @@ async function start(): Promise<void> {
   /** The game of the one quarter: the old one is closed, the new one reads what the store keeps. */
   function enter(): void {
     demo?.close();
-    const mine = demo = new Demo({ rules, view: scene.land.view, world: WORLD, store, grow: scene.grow, pause: (go) => setTimeout(go, EACH) });
+    const mine = demo = new Demo({ rules, view: scene.land.view, world: WORLD, store, grow: scene.grow, pause: (go) => setTimeout(go, EACH), hold: () => preload.holding });
     let last = -1;
     // the quarter is centred again when it appears, and when its random pieces are all in place
     let centre = true;
     mine.onChange = () => {
       if (mine !== demo) return;
-      if (opening && mine.town) opening = false, ui.home(false);
+      if (opening && mine.town) opening = false, ui.home(false), bring();
       scene.sync();
       ui.draw();
       // a quarter that stands comes above the menus, and stays whole in sight while it grows
@@ -123,6 +132,7 @@ async function start(): Promise<void> {
   // the world saved is shown straight away; without one, the home panel
   enter();
   ui.home(!demo.town);
+  bring();
   scene.frameOn(demo.quarters(), () => ui.free());
 
   const touch = new Touch(scene.client.camera, () => scene.client.window, () => scene.held(), (x, y) => ui.tap(scene.pieceAt(x, y)));

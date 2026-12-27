@@ -200,6 +200,83 @@ export class SceneSheets {
     }
   }
 
+  /** The names brought ahead (`bringAll`), until `release`. */
+  private held = new Set<string>();
+  /** Bumped by a release: what was being brought is given up. */
+  private era = 0;
+
+  /**
+   * Fetches the files of these whole names, then cuts them all, one sheet after the other: opened in their turn, cut
+   * between pictures, and no further than the cells may weigh. `tell`: how far; a sheet that fails counts as done.
+   */
+  async bringAll(names: readonly string[], tell: (done: number, total: number) => void): Promise<void> {
+    const era = this.era, mine = new Map<Sheet, string[]>();
+    for (const name of names) {
+      const sheet = this.read(name).l?.sheet;
+      if (!sheet) continue;
+      this.held.add(name);
+      if (!this.cells.has(name)) mine.has(sheet) ? mine.get(sheet)!.push(name) : mine.set(sheet, [name]);
+    }
+    const total = mine.size * 2, files = [...mine.keys()];
+    let done = 0;
+    const step = () => era === this.era && tell(++done, total);
+    if (!total) return tell(0, 0);
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let sheet; era === this.era && (sheet = files.shift());) {
+        await this.fetch(sheet).catch(() => {}); // told when it is opened
+        step();
+      }
+    }));
+    for (const [sheet, list] of mine) {
+      if (era !== this.era) return;
+      if (this.cellBytes < MAX_CELLS_MB * 1e6) {
+        for (const name of list) if (!this.cells.has(name)) sheet.ahead.add(name);
+        sheet.state === "ready" ? void this.settle(sheet) : this.load(sheet);
+        while (sheet.state === "waiting" || sheet.state === "loading" || sheet.busy) await new Promise((r) => setTimeout(r, SLICE));
+        // released meanwhile: not left open
+        if (era !== this.era && !sheet.wanted.size) this.shut(sheet), sheet.file = undefined;
+      }
+      step();
+    }
+  }
+
+  /** Lets go of what was brought ahead: its cells, its open sheets and its files; `shown` (on the screen) stays. */
+  release(shown: ReadonlySet<string>): void {
+    this.era++;
+    const sheets = new Set<Sheet>(), still = new Set<string>();
+    for (const name of this.held) {
+      const sheet = this.read(name).l!.sheet, cell = this.cells.get(name);
+      sheets.add(sheet);
+      if (shown.has(name)) {
+        still.add(name);
+        continue;
+      }
+      sheet.wanted.delete(name);
+      if (!cell) continue;
+      this.cells.delete(name);
+      this.cellBytes -= room(cell);
+      (cell.image as Partial<ImageBitmap>).close?.();
+    }
+    this.held = still;
+    for (const sheet of sheets) {
+      sheet.ahead.clear();
+      if (sheet.busy || sheet.state === "loading" || sheet.wanted.size) continue;
+      if (sheet.state === "waiting") this.waiting.splice(this.waiting.indexOf(sheet), 1), sheet.state = "known";
+      this.shut(sheet);
+      sheet.file = undefined;
+    }
+  }
+
+  private shut(s: Sheet): void {
+    if (s.state !== "ready") return;
+    this.bytes -= heldBy(s);
+    s.bitmap?.close();
+    s.bitmap = undefined;
+    for (const p of s.strips?.parts ?? []) p.close();
+    s.strips = undefined;
+    s.state = "known";
+  }
+
   /** Cuts these whole names (`named`) ahead: a building about to grow shows no hole. */
   bring(names: Iterable<string>): void {
     for (const name of names) {
@@ -304,12 +381,7 @@ export class SceneSheets {
     if (this.scale < 1) this.bench.width = this.bench.height = 1;
     if (this.bytes <= most) return;
     for (const s of [...this.sheets.values()].filter((s) => s.state === "ready" && !s.busy).sort((a, b) => heldBy(b) - heldBy(a))) {
-      this.bytes -= heldBy(s);
-      s.bitmap?.close();
-      s.bitmap = undefined;
-      for (const p of s.strips?.parts ?? []) p.close();
-      s.strips = undefined;
-      s.state = "known";
+      this.shut(s);
       if (this.bytes <= most) return;
     }
   }

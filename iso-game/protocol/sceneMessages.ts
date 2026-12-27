@@ -64,7 +64,9 @@ export interface SceneToWorker {
   /** Changes of the land, for this game only. */
   land: LandChange;
   /** Load these labels' sheets before they are needed (the next age). */
-  preload: { labels: string[] };
+  preload: { labels: string[] } | { names: string[]; n: number };
+  /** Lets go of what `preload` brought by names and is not on the screen. */
+  release: Record<never, never>;
   effects: SceneEffects;
   /** Draw (true) or rest (false: the tab is hidden). */
   run: { on: boolean };
@@ -120,6 +122,8 @@ export interface SceneToPage {
   landed: Record<never, never>;
   /** How many pictures are still on their way, told when it changes: a village is empty until they are there. */
   sheets: { left: number };
+  /** How far the `preload` of names numbered `n` is. */
+  preloaded: { n: number; done: number; total: number };
   failed: { message: string };
   /** The move of a turn of the view is over (or there is none). */
   turned: { turn: number };
