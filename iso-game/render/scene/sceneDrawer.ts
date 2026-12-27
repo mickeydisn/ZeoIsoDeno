@@ -447,7 +447,7 @@ export class SceneDrawer {
     if (q) cell = this.sheets.halved(cell, Math.max(1, Math.round(this.sheets.scale * SHEET_SCALE / q)));
     if (this.pixel) ctx.imageSmoothingEnabled = false;
     const [ax, ay] = cellAnchor(cell.shape, 1, 1), { x0, y0, x1, y1 } = cell.box, w = x1 - x0, h = y1 - y0;
-    const s = cell.scale ?? 1, slot = this.pieces.slot(cell), k = slot?.level ?? s;
+    const s = cell.scale ?? 1, slot = cell.shared ? null : this.pieces.slot(cell), k = slot?.level ?? s;
     let x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
     if (q) x = Math.round(x * q) / q, y = Math.round(y * q) / q;
     if (slot) ctx.drawImage(slot.canvas, slot.x, slot.y, w * k, h * k, x, y, w / SHEET_SCALE, h / SHEET_SCALE);

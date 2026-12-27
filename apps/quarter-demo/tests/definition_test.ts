@@ -1,7 +1,7 @@
 /** The display modes of the demonstrator: what each offers, the lighter cells, the pixel-art colours. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
-import { PALETTE, paletteIndex, paletteTable, toOklab } from "@iso-game/render/scene/effects/palette.ts";
+import { PALETTE, paletteIndex, paletteTable, snapColours, toOklab } from "@iso-engine/asset/pixelPalette.ts";
 import { reduceCell } from "@iso-engine/asset/pixelCells.ts";
 import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
@@ -180,8 +180,11 @@ Deno.test("definition: a cell taken from a reduced sheet is the one made from th
             sheets.cell(label, "NE");
             for (let i = 0; i < 500 && !sheets.cell(label, "NE"); i++) await new Promise((r) => setTimeout(r, 10));
             const { image, sx, sy, box, shape, scale } = sheets.cell(label, "NE")!;
-            const { width, height, data } = image as unknown as ImageData;
-            return { cell: { width, height, data, sx, sy, box, shape, scale, outline }, asked };
+            // its px, wherever its picture holds them: alone, or in the whole reduced sheet
+            const whole = image as unknown as ImageData, [x0, y0, width, height] = [sx + box.x0, sy + box.y0, box.x1 - box.x0, box.y1 - box.y0].map((v) => Math.round(v * scale!));
+            const data = new Uint8ClampedArray(width * height * 4);
+            for (let y = 0; y < height; y++) data.set(whole.data.subarray(((y0 + y) * whole.width + x0) * 4, ((y0 + y) * whole.width + x0 + width) * 4), y * width * 4);
+            return { cell: { width, height, data, box, shape, scale, outline }, asked };
           });
         } finally {
           globalThis.fetch = fetched;
@@ -201,4 +204,11 @@ Deno.test("definition: at the zooms of a phone, the pictures keep one size, enla
     // px of the page for one of the art
     assertEquals(zoomSteps(d).map((zoom) => Math.round(zoom / (d.scale * 2) * 1e6) / 1e6), [1, 2, 3], d.id);
   }
+});
+
+Deno.test("definition: the px of a published sheet take the colours of the palette, and keep how solid they are", () => {
+  const px = new Uint8Array([12, 200, 90, 255, 250, 10, 10, 120, 5, 6, 7, 0]);
+  snapColours(px);
+  for (const i of [0, 4]) assert(PALETTE.includes(px[i] << 16 | px[i + 1] << 8 | px[i + 2]));
+  assertEquals([px[3], px[7], ...px.subarray(8)], [255, 120, 5, 6, 7, 0]);
 });

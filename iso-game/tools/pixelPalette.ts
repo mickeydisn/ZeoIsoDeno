@@ -1,6 +1,6 @@
 /**
  * Computes the pixel-art palette of the demonstrator from the game itself and writes it in
- * iso-game/render/scene/effects/palette.ts:  deno run -A iso-game/tools/pixelPalette.ts
+ * libs/engine/asset/pixelPalette.ts:  deno run -A iso-game/tools/pixelPalette.ts
  *
  * By family, so that large surfaces do not take everything: the ground and plants (the exact colours of the ground and
  * their ramps), their night versions (the multiply of mood.ts), then the buildings and people. K-means in OKLab, fixed
@@ -9,7 +9,7 @@
 import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { darkOf } from "@iso-game/render/scene/mood.ts";
-import { toOklab } from "@iso-game/render/scene/effects/palette.ts";
+import { toOklab } from "@iso-engine/asset/pixelPalette.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const CONFIGS = `${ROOT}iso-config/asset-manager`;
@@ -127,6 +127,6 @@ const sorted = colours.toSorted((a, b) => {
 });
 const lines: string[] = [];
 for (let i = 0; i < sorted.length; i += 12) lines.push("  " + sorted.slice(i, i + 12).map((c) => "0x" + c.toString(16).padStart(6, "0")).join(", ") + ",");
-const file = `${ROOT}iso-game/render/scene/effects/palette.ts`, source = await Deno.readTextFile(file);
+const file = `${ROOT}libs/engine/asset/pixelPalette.ts`, source = await Deno.readTextFile(file);
 await Deno.writeTextFile(file, source.replace(/export const PALETTE: readonly number\[\] = \[[\s\S]*?\];\n/, `export const PALETTE: readonly number[] = [\n${lines.join("\n")}\n];\n`));
 console.log(`${sorted.length} colours from ${buildings.length + plants.length} sheets`);

@@ -79,7 +79,8 @@ export class DemoScene {
       worker: new Worker(new URL("./sceneWorker.ts", import.meta.url), { type: "module" }),
       canvas,
       levelAt: this.levelAt,
-      start: { cartoon: true, game: { conf, files, town: null }, pictures: { scale: definition.scale, palette: definition.palette } },
+      // no last pass of colours on a phone, it waited a second for its card there: its sheets have them already (reduce.ts)
+      start: { cartoon: true, game: { conf, files, town: null }, pictures: { scale: definition.scale, palette: definition.palette && !PHONE } },
       on: { landed: on.landed, sheets: (m) => on.sheets(m.left), preloaded: on.preloaded, grown: (m) => this.growings.played(m.id), failed: (m) => on.failed(m.message), stats: on.stats },
     });
     this.client.camera.zoomMin = FAR;

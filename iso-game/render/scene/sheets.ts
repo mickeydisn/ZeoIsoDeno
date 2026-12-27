@@ -68,6 +68,8 @@ export interface Cell {
   box: { x0: number; y0: number; x1: number; y1: number };
   /** Px of `image` for one px of the sheet, when less than 1: `sx`, `sy` and `box` stay in sheet px. */
   scale?: number;
+  /** `image` is its whole reduced sheet, which stays open: nothing was copied, and copying it to an atlas gains nothing. */
+  shared?: boolean;
 }
 interface Kept extends Cell {
   /** The side of the view it was last asked in, counted from the start. */
@@ -261,7 +263,7 @@ export class SceneSheets {
       if (!cell) continue;
       this.cells.delete(name);
       this.cellBytes -= room(cell);
-      (cell.image as Partial<ImageBitmap>).close?.();
+      if (!cell.shared) (cell.image as Partial<ImageBitmap>).close?.();
     }
     this.held = still;
     for (const sheet of sheets) {
@@ -276,7 +278,9 @@ export class SceneSheets {
   private shut(s: Sheet): void {
     if (s.state !== "ready") return;
     this.bytes -= heldBy(s);
-    s.bitmap?.close();
+    // cells may still be drawn from it: it goes with the last of them
+    const { bitmap } = s;
+    if (bitmap && !(s.reduced && [...this.cells.values()].some((c) => c.image === bitmap))) bitmap.close();
     s.bitmap = undefined;
     for (const p of s.strips?.parts ?? []) p.close();
     s.strips = undefined;
@@ -522,16 +526,16 @@ export class SceneSheets {
     const { cw, ch } = l.shape, sx = col * cw, sy = row * ch, n = l.sheet.reduced;
     const unit = this.scale < 1 ? Math.round(1 / this.scale) : 1;
     const { alphas, cols, held, iw, ih, dx, dy, w, h, box } = cutBox(l.shape, l.sheet.solid!, col, row, unit, this.art);
-    // a reduced sheet holds the cell ready: its px are taken as they are
+    // a reduced sheet holds the cell ready: it is drawn from there. A canvas for each cell stopped a phone for a second
     let taken: OffscreenCanvas | null = null;
     if (n) {
-      const at = reducedCell(l.shape, n);
-      taken = filter ? new OffscreenCanvas(w / n, h / n) : this.small ??= new OffscreenCanvas(1, 1);
-      taken.width = w / n, taken.height = h / n;
-      taken.getContext("2d", { willReadFrequently: !!filter })!.drawImage(l.sheet.bitmap!, col * at.w + Math.ceil(box.x0 / n), row * at.h + Math.ceil(box.y0 / n), w / n, h / n, 0, 0, w / n, h / n);
+      const at = reducedCell(l.shape, n), x = col * at.w + Math.ceil(box.x0 / n), y = row * at.h + Math.ceil(box.y0 / n);
+      if (!filter) return { image: l.sheet.bitmap!, sx: x * n - box.x0, sy: y * n - box.y0, shape: l.shape, box, outline: outlineOf(l.shape, STEP, cols, alphas), scale: this.scale, shared: true };
+      taken = new OffscreenCanvas(w / n, h / n);
+      taken.getContext("2d", { willReadFrequently: true })!.drawImage(l.sheet.bitmap!, x, y, w / n, h / n, 0, 0, w / n, h / n);
     }
     const cell: Cell & { outline: CellOutline } = {
-      image: taken ? (filter ? taken : taken.transferToImageBitmap()) : this.copy(l.sheet, sx + held.x0, sy + held.y0, iw, ih, w, h, dx, dy),
+      image: taken ?? this.copy(l.sheet, sx + held.x0, sy + held.y0, iw, ih, w, h, dx, dy),
       sx: -box.x0,
       sy: -box.y0,
       shape: l.shape,
@@ -614,7 +618,7 @@ async function solidIn(file: Blob): Promise<Solid> {
 const weight = (b?: ImageBitmap): number => b ? b.width * b.height * 4 : 0;
 /** The bytes of an open sheet: its whole picture, or all its strips. */
 const heldBy = (s: Sheet): number => s.bitmap ? weight(s.bitmap) : (s.strips?.parts ?? []).reduce((n, p) => n + weight(p), 0);
-const room = ({ box, scale = 1 }: Cell): number => Math.round((box.x1 - box.x0) * scale) * Math.round((box.y1 - box.y0) * scale) * 4;
+const room = ({ box, scale = 1, shared }: Cell): number => shared ? 0 : Math.round((box.x1 - box.x0) * scale) * Math.round((box.y1 - box.y0) * scale) * 4;
 
 /** The size of a picture, from the first bytes of its file; null: not a PNG. */
 export async function pngSize(file: Blob): Promise<{ width: number; height: number } | null> {

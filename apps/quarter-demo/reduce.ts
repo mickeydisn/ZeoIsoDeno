@@ -8,6 +8,7 @@ import { assetImageCells, assetImageSrc, assetSrcPath, reducedSrcPath, type Type
 import type { CellShape } from "@iso-engine/iso/cell.ts";
 import { addPngChunk, decodePng, encodePng, SOLID_CHUNK } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
+import { paletteTable, snapColours } from "@iso-engine/asset/pixelPalette.ts";
 import { cutBox, reduceCell, reducedCell, shapeOf, type Solid, STEP } from "@iso-engine/asset/pixelCells.ts";
 
 /** Px of a sheet for one of its copy: the two pixel art definitions. */
@@ -79,14 +80,18 @@ export function reduceSheet(full: Raster, solid: Solid, cells: SheetCell[], n: n
   return out;
 }
 
-/** The file of a reduced sheet: its picture, and the alpha map of the full one. */
-export async function reducedFile(full: Raster, cells: SheetCell[], n: number, solid = solidMap(full)): Promise<Uint8Array> {
+/** The file of a reduced sheet: its picture, and the alpha map of the full one. `table`: its colours are those of the palette (`paletteTable`), so a phone needs no last pass for them. */
+export async function reducedFile(full: Raster, cells: SheetCell[], n: number, solid = solidMap(full), table?: Uint8Array): Promise<Uint8Array> {
+  const small = reduceSheet(full, solid, cells, n);
+  if (table) snapColours(small.data, table);
   const packed = new Uint8Array(await new Response(new Blob([solid.alpha as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
   const chunk = new Uint8Array(4 + packed.length);
   new DataView(chunk.buffer).setUint32(0, solid.w);
   chunk.set(packed, 4);
-  return addPngChunk(await encodePng(reduceSheet(full, solid, cells, n)), SOLID_CHUNK, chunk);
+  return addPngChunk(await encodePng(small), SOLID_CHUNK, chunk);
 }
+
+let colours: Uint8Array | undefined;
 
 interface Job {
   root: string;
@@ -99,7 +104,7 @@ interface Job {
 async function write({ root, out, src, cells }: Job): Promise<number[]> {
   const full = await decodePng(await Deno.readFile(`${root}${assetSrcPath(src)}`)), solid = solidMap(full), bytes = [];
   for (const n of UNITS) {
-    const to = `${out}/${reducedSrcPath(src, n)}`, file = await reducedFile(full, cells, n, solid);
+    const to = `${out}/${reducedSrcPath(src, n)}`, file = await reducedFile(full, cells, n, solid, colours ??= paletteTable());
     await Deno.mkdir(to.slice(0, to.lastIndexOf("/")), { recursive: true });
     await Deno.writeFile(to, file);
     bytes.push(file.length);
