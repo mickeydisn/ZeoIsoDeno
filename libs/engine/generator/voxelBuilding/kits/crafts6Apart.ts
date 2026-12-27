@@ -1,112 +1,143 @@
 /**
- * Works of age 6 that stand apart: mill, cannery, sleeper yard, crystal house, ink works. Each is its single building of
- * before, its object grown large, set in the electric city. Pure.
+ * Works of age 6 that stand apart: mill, cannery (a factory of three floors with a giant tin), sleeper yard, crystal house, ink
+ * works. Each is its single building of before, its object grown large, set in the electric city. Pure.
  */
-import { apron, beam, box, cable, coil, cyl, disc, dome, drum, lamp, type Model, moved, one, portal, type Primitive, rock, rod, roundHouse, type Rng, sheet, shellHouse, slab, spun, TAU, type Vec3 } from "./electricTools.ts";
+/**
+ * Works of age 6 that stand apart: mill (a steam mill under a grain hopper, a great wheel on its west wall), cannery (a works of three
+ * floors with a giant tin), sleeper yard (a shed under a glass vault, a gantry over it), crystal house, ink works. Each is its single
+ * building of before, its object grown large, set in the electric city. Pure.
+ */
+import { apron, beam, box, crate, cyl, disc, dome, drum, fan, flywheel, lamp, type Model, one, portal, type Primitive, Q, rock, rod, type Rng, sheet, slab, spun, TAU, type Vec3, turned, vault, works6 } from "./electricTools.ts";
+import { sheds } from "./crafts6Halls.ts";
 
 /** A flat shape seen from both sides. */
 const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
 
 // ---------- mill ----------
-/** A silo of coral enamel, its bands of ivory, its round dome, a slit of windows to the front. */
-function silo(x: number, y: number, r: number, h: number): Primitive[] {
-  const out: Primitive[] = [cyl("slab6D", r + 0.07, 0.1, x, y, 0, 18), cyl("shell6B", r + 0.03, 0.22, x, y, 0.1, 18), cyl("cor6", r, h - 0.32, x, y, 0.32, 18)];
-  for (let z = 0.75; z < h - 0.2; z += 0.55) out.push(cyl("shell6C", r + 0.025, 0.09, x, y, z, 18));
-  for (const a of [3.93, 0.79]) for (let z = 0.45; z < h - 0.3; z += 0.55) out.push(box("chr6", 0.04, 0.13, 0.24, x + Math.cos(a) * r, y + Math.sin(a) * r, z - 0.02, a), box("lit6", 0.04, 0.09, 0.2, x + Math.cos(a) * (r + 0.012), y + Math.sin(a) * (r + 0.012), z, a));
-  return [...out, cyl("glow6", r + 0.035, 0.04, x, y, h - 0.04, 18), ...dome(x, y, h + 0.03, r, r * 0.8, ["cor6", "cor6B"], "shell6C", 8)];
+/** A sack of flour on the ground: a bag of ivory, its neck tied in copper, a band of azure round it. */
+const sack = (x: number, y: number, z: number): Primitive[] => [cyl("ivory", 0.19, 0.34, x, y, z, 12, 0.15), cyl("ivory", 0.05, 0.05, x, y, z + 0.34, 8), cyl("cop6", 0.065, 0.025, x, y, z + 0.37, 8), cyl("ivory", 0.06, 0.06, x, y, z + 0.39, 8, 0.1), cyl("azu6", 0.184, 0.08, x, y, z + 0.13, 12, 0.17)];
+/** The millstone on its bed (0.5 round), its runner rolling on it, a hub of copper, eight spokes of steel. */
+function millstone(x: number, y: number): Primitive[] {
+  const out: Primitive[] = [cyl("shell6B", 0.5, 0.11, x, y, 0, 18), cyl("glow6", 0.47, 0.02, x, y, 0.11, 18), cyl("steel5C", 0.44, 0.12, x, y, 0.13, 16), cyl("cem", 0.39, 0.02, x, y, 0.25, 16), rod([x, y, 0.25], [x, y, 0.65], 0.04, 0.03, "cop6", 8), cyl("cop6B", 0.054, 0.054, x, y, 0.65, 10)];
+  out.push(rod([x + 0.18, y - 0.07, 0.51], [x + 0.29, y - 0.11, 0.51], 0.26, 0.26, "steel5B", 16), rod([x + 0.29, y - 0.11, 0.51], [x + 0.31, y - 0.12, 0.51], 0.11, 0.11, "cop6", 10));
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; out.push(beam("steel5", [x + Math.cos(a) * 0.084, y + Math.sin(a) * 0.084, 0.27], [x + Math.cos(a) * 0.378, y + Math.sin(a) * 0.378, 0.27], 0.015)); }
+  return out;
 }
 function mill(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.92, 1.92], 0.7)];
-  // the silos, stout, to 3.5 at the back; the lift of glass between them, its car at 3.1
-  out.push(...silo(-1.2, 0.5, 0.62, 3.0), ...silo(-0.4, 1.25, 0.62, 3.5), ...silo(0.95, 1.2, 0.62, 3.0), ...silo(1.3, 0.05, 0.56, 2.4));
-  const [lx, ly] = [0.18, 0.38];
-  out.push(cyl("shell6B", 0.36, 0.3, lx, ly, 0, 14), cyl("glass6", 0.4, 3.1, lx, ly, 0.3, 12), cyl("lit6", 0.412, 0.34, lx, ly, 2.2, 12), ...[1.0, 1.9, 2.8].map((z) => cyl("cop6", 0.43, 0.05, lx, ly, z, 12)));
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; out.push(rod([lx + Math.cos(a) * 0.42, ly + Math.sin(a) * 0.42, 0.3], [lx + Math.cos(a) * 0.42, ly + Math.sin(a) * 0.42, 3.4], 0.022, 0.022, "chr6", 5)); }
-  out.push(cyl("shell6C", 0.5, 0.12, lx, ly, 3.4, 14), ...dome(lx, ly, 3.5, 0.42, 0.3, ["glass6C", "glass6"], "cop6", 12), ...portal(lx, ly - 0.42, 0.26, 0.42));
-  // the sky pipe from the lift to each silo
-  for (const [x, y, z] of [[-1.2, 0.5, 2.4], [-0.4, 1.25, 2.9], [0.95, 1.2, 2.5], [1.3, 0.05, 1.9]] as const) out.push(rod([lx, ly, 2.2], [x, y, z], 0.07, 0.07, "chr6", 9), rod([(lx + x) / 2, (ly + y) / 2, (2.2 + z) / 2], [lx + (x - lx) * 0.6, ly + (y - ly) * 0.6, 2.2 + (z - 2.2) * 0.6], 0.095, 0.095, "cop6", 9));
-  // the great millstone on its bed, a second one rolling on it
-  const [mx, my] = [-0.82, -0.9];
-  out.push(cyl("shell6B", 0.84, 0.18, mx, my, 0, 18), cyl("glow6", 0.79, 0.03, mx, my, 0.18, 18), cyl("steel5C", 0.74, 0.2, mx, my, 0.21, 16), cyl("cem", 0.66, 0.03, mx, my, 0.41, 16), rod([mx, my, 0.4], [mx, my, 1.08], 0.06, 0.05, "cop6", 8), rod([mx, my, 0.85], [mx + 0.52, my - 0.2, 0.85], 0.04, 0.04, "chr6", 7));
-  const s: Vec3 = [mx + 0.3, my - 0.115, 0.85], e: Vec3 = [mx + 0.48, my - 0.185, 0.85];
-  out.push(rod(s, e, 0.43, 0.43, "steel5B", 16), rod([s[0] - 0.02, s[1] + 0.008, 0.85], s, 0.38, 0.38, "steel5C", 16), rod(e, [e[0] + 0.03, e[1] - 0.012, 0.85], 0.11, 0.11, "cop6", 10), cyl("cop6B", 0.09, 0.09, mx, my, 1.08, 10));
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; out.push(beam("steel5", [mx + Math.cos(a) * 0.14, my + Math.sin(a) * 0.14, 0.45], [mx + Math.cos(a) * 0.63, my + Math.sin(a) * 0.63, 0.45], 0.025)); }
-  // the sacks of flour
-  for (const [x, y, z] of [[0.05, -1.55, 0], [0.33, -1.5, 0], [0.18, -1.3, 0], [0.19, -1.45, 0.27], [-1.72, -0.55, 0], [-1.68, -0.35, 0]] as const) out.push(rock("ivory", x, y, z + 0.16, 0.15, 0.13, 0.18, rng, 0.14, 1), box("cor6", 0.09, 0.09, 0.04, x, y, z + 0.31, 0.5));
-  // the little round house of the miller
-  out.push(...moved([...roundHouse(0, 0, 0.5, 1, "cor6"), ...portal(0, -0.53, 0.3, 0.46)], 1.15, -1.15), ...lamp(-1.72, -0.15, 1.0), ...lamp(1.75, -0.5, 1.0, -0.22));
+  // the mill: a works of three floors, its door and its dock to the north, its west wall blank behind the great wheel
+  out.push(...works6({ x: 0.4, y: 0.425, w: 2.7, d: 2.55, floors: [1.4, 1.3, 1.25], bands: ["cor6", "tea6"], doors: [[0, 0.7]], docks: [[0, -0.65]], blank: [[0, -0.62, 0.62, 1.5, 3.85], [3, -1.3, 1.4, 0, 2.7]] }));
+  // the grain hopper on the roof: a funnel of coral from a neck of 0.35 to a mouth of 1.05, straight up, a heap of golden grain in it
+  const [hx, hy] = [0.55, 0.5];
+  out.push(cyl("chr6", 0.4, 0.05, hx, hy, 4.0, 14), ...spun([[0.35, 4.05], [0.5, 4.2], [0.75, 4.45], [0.95, 4.65], [1.05, 4.85], [1.05, 5.45]], 14, (i) => (i % 4 === 0 ? "cor6B" : "cor6"), hx, hy));
+  out.push(cyl("shell6C", 0.93, 0.06, hx, hy, 4.6, 14), cyl("shell6C", 1.08, 0.06, hx, hy, 4.85, 14), cyl("shell6C", 1.08, 0.06, hx, hy, 5.15, 14), cyl("chr6", 1.1, 0.07, hx, hy, 5.38, 14));
+  [[0, 0, 5.3, 0.5], [0.4, 0.1, 5.2, 0.42], [-0.35, 0.2, 5.22, 0.42], [0.1, -0.35, 5.2, 0.42], [-0.15, 0.1, 5.4, 0.34]].forEach(([dx, dy, z, r], i) => out.push(rock(i % 2 ? "och6" : "amb6", hx + dx, hy + dy, z, r, r, r * 0.8, rng, 0.15, 1)));
+  // four legs of copper from the roof to the shoulder of the funnel
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k * Math.PI) / 2; out.push(rod([hx + Math.cos(a), hy + Math.sin(a), 4.05], [hx + Math.cos(a) * 0.95, hy + Math.sin(a) * 0.95, 4.65], 0.05, 0.05, "cop6", 6)); }
+  // the great steam wheel on the west wall, its axle along x: a rim of azure, eight spokes, a copper hub, bearings on the wall, a steam pipe up to the roof
+  const [wx, wy, wz] = [-1.3, 0.35, 1.45];
+  out.push(...flywheel([wx, wy, wz], 1.3, 0.3, "x", "azu6", "shell6C", 8), ...drum([wx, wy, wz], 0.4, 0.26, "x", "cop6", "cop6B", "cop6D", 2));
+  out.push(rod([wx + 0.2, wy, wz], [-0.95, wy, wz], 0.1, 0.1, "chr6", 8), box("nav6", 0.18, 0.36, 0.36, -1.04, wy, wz));
+  out.push(rod([-1.02, wy, 1.4], [-1.02, wy, 4.05], 0.07, 0.07, "cop6", 8), cyl("cop6B", 0.09, 0.05, -1.02, wy, 4.0, 8));
+  // the giant ear of wheat, flat against the north wall over floors two and three, its drawing scaled 1.4, on a panel of azure with a frame
+  const [ex, ey, ear] = [0.4, -0.895, -0.935];
+  out.push(box("azu6", 1.1, 0.05, 2.3, ex, ey, 1.5), box("shell6C", 1.22, 0.06, 0.06, ex, ey, 3.8), box("shell6C", 1.22, 0.06, 0.06, ex, ey, 1.44), box("shell6C", 0.06, 0.06, 2.36, ex - 0.58, ey, 1.44), box("shell6C", 0.06, 0.06, 2.36, ex + 0.58, ey, 1.44));
+  out.push(rod([ex, ear, 1.6], [ex, ear, 3.0], 0.056, 0.049, "och6", 6));
+  for (let i = 0; i < 5; i++) for (const sd of [-1, 1]) out.push(rock(i % 2 ? "och6" : "amb6", ex + sd * 0.14, ear, 1.77 + i * 0.238, 0.18, 0.05, 0.24, () => 0.5, 0, 0));
+  out.push(rock("amb6", ex, ear, 3.0, 0.14, 0.05, 0.24, () => 0.5, 0, 0));
+  // in front, north-west: the millstone on its bed, and four sacks of flour by the dock
+  out.push(...millstone(-1.45, -1.25));
+  for (const [x, y, z] of [[-0.75, -1.42, 0.03], [-0.36, -1.46, 0.03], [0.05, -1.32, 0.03], [-0.55, -1.44, 0.37]] as const) out.push(...sack(x, y, z));
   return out;
 }
 
-/** A tower of copper cylinders on a foot, rings of chrome, a cap of enamel and a lamp; `h` high. */
-const autoTower = (x: number, y: number, h: number): Primitive[] => [cyl("nav6", 0.24, 0.14, x, y, 0, 12), cyl("cop6", 0.17, h - 0.1, x, y, 0.14, 12), ...[0.6, 1.2, 1.8].map((z) => cyl("chr6B", 0.2, 0.06, x, y, z, 12)), cyl("cor6", 0.2, 0.25, x, y, h - 0.1, 12), rock("amb6", x, y, h + 0.2, 0.07, 0.07, 0.07, () => 0.5, 0, 1)];
-
 // ---------- cannery ----------
-/** A tin: chrome with its red label and rims. */
-const tin = (x: number, y: number, z: number, r: number): Primitive[] => [cyl("chr6", r, r * 1.9, x, y, z, 9), cyl("red6", r * 1.07, r, x, y, z + r * 0.45, 9), cyl("shell6C", r * 0.75, 0.01, x, y, z + r * 1.9, 9)];
-/** The giant open can: ribbed chrome, a red label, food in it and its lid tipped back. */
+/** A giant tin: its chrome body, a red label, the lid tipped open at the back, vegetables in it scaled to the radius. */
 function bigCan(x: number, y: number, z: number, r: number, h: number): Primitive[] {
   const out: Primitive[] = [cyl("chr6", r, h, x, y, z, 20), cyl("red6", r + 0.018, h * 0.56, x, y, z + h * 0.22, 20), cyl("shell6C", r + 0.026, h * 0.2, x, y, z + h * 0.4, 20), cyl("gre6", r + 0.034, h * 0.07, x, y, z + h * 0.465, 20)];
   for (const t of [0, 0.1, 0.87, 0.97]) out.push(cyl("chr6B", r + 0.04, 0.035, x, y, z + h * t, 20));
   out.push(cyl("cor6B", r - 0.05, 0.015, x, y, z + h, 20));
-  for (let i = 0; i < 9; i++) { const a = i * 2.4, d = r * 0.68 * Math.sqrt((i + 0.5) / 9); out.push(rock(["gre6", "och6", "cor6"][i % 3], x + Math.cos(a) * d, y + Math.sin(a) * d, z + h + 0.03, 0.09, 0.09, 0.07, () => 0.5, 0, 0)); }
-  const lid = (k: number, dy: number): Vec3[] => Array.from({ length: 14 }, (_, i): Vec3 => { const a = (i / 14) * TAU, u = (1 + Math.sin(a)) * r * k; return [x + Math.cos(a) * r * k, y + r + u * 0.45 + dy, z + h + u * 0.89]; });
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, d = r * 0.68 * Math.sqrt((i + 0.5) / 9); out.push(rock(["gre6", "och6", "cor6"][i % 3], x + Math.cos(a) * d, y + Math.sin(a) * d, z + h + 0.03, r * 0.155, r * 0.155, r * 0.12, () => 0.5, 0, 0)); }
+  // the lid: a disc hinged on the back rim, tipped steeply (0.25 out, 0.95 up per unit), its top under 5.8 and its edge at y 1.44
+  const lid = (k: number, dy: number): Vec3[] => Array.from({ length: 14 }, (_, i): Vec3 => { const a = (i / 14) * TAU, u = (1 + Math.sin(a)) * r * k; return [x + Math.cos(a) * r * k, y + r - 0.06 + u * 0.25 + dy, z + h - 0.04 + u * 0.95]; });
+  // a hinge tab joins the back rim to the lid
+  out.push(box("chr6B", 0.24, 0.1, 0.1, x, y + r - 0.03, z + h - 0.08));
   return [...out, ...leaf("chr6", lid(1, 0), 0.035), ...leaf("chr6B", lid(0.68, -0.045), 0.012)];
 }
-function cannery(rng: Rng): Primitive[] {
+/** A tin: chrome with its red label and rims. */
+const tin = (x: number, y: number, z: number, r: number): Primitive[] => [cyl("chr6", r, r * 1.9, x, y, z, 9), cyl("red6", r * 1.07, r, x, y, z + r * 0.45, 9), cyl("shell6C", r * 0.75, 0.01, x, y, z + r * 1.9, 9)];
+/** The cannery: a works of three floors, and in front of its north side a giant tin standing out of it; a belt from a hatch on the tin's
+ * north-west flank down along the front to a pyramid of tins, and a crate; behind the tin a low house with two crates stacked by it;
+ * sheds over the west of the roof and a short stack at the back. */
+function cannery(): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.42, 1.42], 0.6)];
-  out.push(...shellHouse({ x: -0.65, y: 0.65, w: 2.2, d: 1.25, wall: 1.3, stripe: "gre6", rise: 0.5, doors: [0, 2] }));
-  // the sign: a gigantic open can on a canopy over the door
-  out.push(slab("gre6", disc(0.55, -0.65, -0.1), 1.3, 1.38), slab("shell6C", disc(0.5, -0.65, -0.1), 1.38, 1.42), ...[-1.1, -0.2].map((x) => rod([x, -0.3, 0], [x, -0.3, 1.4], 0.035, 0.035, "chr6", 7)), ...bigCan(-0.65, -0.1, 1.4, 0.43, 0.6));
-  // the autoclave: a drum on its saddles, a round door with its wheel
-  const [ax, az] = [1.28, 0.6];
-  for (const y of [-0.05, 0.85]) out.push(box("shell6B", 0.8, 0.18, 0.34, ax, y, 0));
-  out.push(...drum([ax, 0.4, az], 1.45, 0.45, "y", "chr6", "cop6", "chr6B", 4), rod([ax, -0.44, az], [ax, -0.49, az], 0.34, 0.34, "gre6", 16), rod([ax, -0.49, az], [ax, -0.52, az], 0.22, 0.22, "lit6", 16));
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI; out.push(beam("cop6D", [ax - Math.cos(a) * 0.24, -0.55, az - Math.sin(a) * 0.24], [ax + Math.cos(a) * 0.24, -0.55, az + Math.sin(a) * 0.24], 0.035)); }
-  out.push(...coil(ax, 0.7, az + 0.42, 0.13, 0.34), rod([ax, 0.15, az + 0.4], [ax, 0.15, 1.45], 0.06, 0.06, "cop6", 8), rod([ax, 0.15, 1.45], [0.4, 0.55, 1.45], 0.06, 0.06, "cop6", 8), rock("amb6", ax, 0.15, 1.52, 0.08, 0.08, 0.08, rng, 0, 1));
-  // the turning table with its cans
-  const [tx, ty] = [0.55, -0.82];
-  out.push(cyl("nav6", 0.22, 0.28, tx, ty, 0, 12), cyl("glow6", 0.48, 0.03, tx, ty, 0.28, 20), cyl("chr6", 0.55, 0.07, tx, ty, 0.31, 20), cyl("gre6", 0.14, 0.2, tx, ty, 0.38, 10), rock("glow6", tx, ty, 0.64, 0.07, 0.07, 0.07, rng, 0, 1));
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; out.push(...tin(tx + Math.cos(a) * 0.39, ty + Math.sin(a) * 0.39, 0.38, 0.085)); }
-  // the cans ready: a belt and a pyramid
-  out.push(box("nav6", 0.95, 0.24, 0.16, -1.2, -0.75, 0), box("chr6", 0.99, 0.28, 0.03, -1.2, -0.75, 0.16));
-  for (let i = 0; i < 5; i++) out.push(...tin(-1.58 + i * 0.19, -0.75, 0.19, 0.07));
-  for (const [x, z] of [[-1.5, 0], [-1.28, 0], [-1.06, 0], [-1.39, 0.2], [-1.17, 0.2], [-1.28, 0.4]] as const) out.push(...tin(x, -1.15, z + 0.02, 0.105));
-  out.push(...lamp(1.7, -1.15, 0.95, -0.22), box("gre6", 0.36, 0.36, 0.25, -0.15, -1.1, 0, 0.3), ...tin(-0.15, -1.1, 0.25, 0.09));
-  // a tall autoclave tower at the back right, 4 high
-  out.push(...autoTower(1.8, 1.24, 2.2));
+  out.push(...works6({ x: -0.5, y: 0.285, w: 2.3, d: 2.07, floors: [1.3, 1.15, 1.15], bands: ["gre6", "tea6"], doors: [[0, -0.6]], docks: [[3, 0]] }));
+  // the giant tin, its centre at (1.05, -0.5)
+  const [tx, ty] = [1.05, -0.5];
+  out.push(...bigCan(tx, ty, 0.05, 0.8, 4.15));
+  // the hatch on its north-west flank: a frame of ivory round a dark opening, turned to the tin's surface
+  const phi = (-3 * Math.PI) / 4, hx = tx + 0.8 * Math.cos(phi), hy = ty + 0.8 * Math.sin(phi);
+  out.push(box("tea6", 0.36, 0.06, 0.36, hx, hy, 1.12, phi - Q), box("nav6", 0.26, 0.08, 0.26, hx, hy, 1.17, phi - Q));
+  // the belt: a band of dark enamel with chrome edges, from the hatch along the front down to the pyramid of tins
+  const A: Vec3 = [hx, hy, 1.3], B: Vec3 = [-0.3, -1.3, 0.55];
+  const dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy), edge = (s: number, z: number): Vec3 => [(s * -dy / dl) * 0.11, (s * dx / dl) * 0.11, z];
+  out.push(beam("nav6", A, B, 0.2));
+  for (const s of [-1, 1]) out.push(beam("chr6", [A[0] + edge(s, 0.1)[0], A[1] + edge(s, 0.1)[1], A[2] + 0.1], [B[0] + edge(s, 0.1)[0], B[1] + edge(s, 0.1)[1], B[2] + 0.1], 0.03));
+  for (const t of [0.45, 0.9]) { const x = A[0] + dx * t, y = A[1] + dy * t, zc = A[2] + (B[2] - A[2]) * t; out.push(rod([x, y, 0], [x, y, zc - 0.1], 0.03, 0.03, "nav6", 6)); }
+  // six tins riding on the belt
+  for (let i = 0; i < 6; i++) { const t = 0.2 + 0.12 * i, zc = A[2] + (B[2] - A[2]) * t; out.push(...tin(A[0] + dx * t, A[1] + dy * t, zc + 0.1, 0.1)); }
+  // the small pyramid of tins at the foot of the belt (3, 2, 1), and one crate
+  for (const [x, z] of [[-0.47, 0], [-0.3, 0], [-0.13, 0], [-0.385, 0.17], [-0.215, 0.17], [-0.3, 0.34]] as const) out.push(...tin(x, -1.335, z, 0.085));
+  out.push(...crate(-0.8, -1.2, 0, 0.3));
+  // behind the tin, at the south-east: a low flat house, and two crates stacked by it, so that the back is not empty
+  out.push(...works6({ x: 1.35, y: 0.7, w: 1.1, d: 0.75, floors: [1.3], bands: ["gre6"] }), ...crate(1.6, 1.24, 0, 0.3), ...crate(1.6, 1.24, 0.24, 0.3));
+  // sheds over the west two thirds of the roof, a short stack of red and ivory at the back
+  out.push(...sheds(-1.6, -0.15, -0.6, 1.2, 3.76, 3));
+  out.push(...[0, 1, 2, 3].map((i) => cyl(i % 2 ? "shell6C" : "red6", 0.17, 0.22, 0.2, 1.0, 3.76 + i * 0.22, 12)), cyl("chr6", 0.18, 0.04, 0.2, 1.0, 4.64, 12));
   return out;
 }
 
 // ---------- sleeper yard ----------
+/** Two rails of chrome from x0 to x1 along x at y, on sleepers of wood, one every 0.24. */
+const track = (x0: number, x1: number, y: number): Primitive[] => {
+  const n = Math.max(1, Math.floor((x1 - x0) / 0.24)), l = x1 - x0, xc = (x0 + x1) / 2;
+  return [...Array.from({ length: n }, (_, i) => box("wood6B", 0.12, 0.6, 0.05, x0 + ((i + 0.5) * l) / n, y, 0.025)), ...[-0.25, 0.25].map((d) => box("chr6B", l, 0.05, 0.06, xc, y + d, 0.075))];
+};
 /** A layer of sleepers, lying along x or y. */
 const sleepers = (x: number, y: number, z: number, n: number, along: "x" | "y", l = 0.66): Primitive[] => Array.from({ length: n }, (_, i) => {
   const o = (i - (n - 1) / 2) * 0.14, [a, b] = along === "x" ? [x, y + o] : [x + o, y], size = (m: number, t: number): [number, number] => along === "x" ? [m, t] : [t, m];
   return [box(i % 2 ? "wood6" : "cop6C", ...size(l, 0.12), 0.09, a, b, z), box("wood6B", ...size(l + 0.02, 0.05), 0.05, a, b, z + 0.02)];
 }).flat();
-function sleeper(rng: Rng): Primitive[] {
+/** A bundle of sleepers along y, three layers of three, their ends pale: its middle at x, y, its lowest foot at z. */
+const bundle = (x: number, y: number, z: number): Primitive[] => {
+  const out: Primitive[] = [];
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) {
+    const sx = x + (i - 1) * 0.2, sz = z + k * 0.15;
+    out.push(box("wood6", 0.12, 0.8, 0.09, sx, y, sz), box("shell6C", 0.13, 0.03, 0.095, sx, y - 0.4, sz), box("shell6C", 0.13, 0.03, 0.095, sx, y + 0.4, sz));
+  }
+  return out;
+};
+function sleeper(): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.42, 1.42], 0.55)];
-  // the long pressure cylinder, its round door swung open
-  const [cy, cz] = [0.45, 0.72];
-  for (const x of [0.05, 0.8, 1.5]) out.push(box("shell6B", 0.2, 0.95, 0.36, x, cy, 0));
-  out.push(...drum([0.75, cy, cz], 1.8, 0.58, "x", "nav6", "chr6", "nav6B", 5), rod([-0.2, cy, cz], [-0.14, cy, cz], 0.62, 0.62, "cop6", 18), rod([-0.215, cy, cz], [-0.2, cy, cz], 0.5, 0.5, "amb6", 18), rod([-0.23, cy, cz], [-0.215, cy, cz], 0.4, 0.4, "cop6D", 18));
-  const door: Vec3 = [-0.28, cy - 0.93, cz];
-  out.push(rod(door, [door[0] - 0.09, door[1], cz], 0.46, 0.46, "nav6B", 18), rod([door[0] - 0.09, door[1], cz], [door[0] - 0.13, door[1], cz], 0.32, 0.32, "chr6", 18), rod([door[0] - 0.13, door[1], cz], [door[0] - 0.16, door[1], cz], 0.1, 0.1, "cor6", 10), box("shell6B", 0.24, 0.3, 0.14, door[0] - 0.05, door[1], 0), rod([door[0] - 0.05, door[1], 0.1], [door[0] - 0.05, door[1], cz - 0.4], 0.07, 0.06, "chr6", 8), beam("chr6", [-0.2, cy - 0.55, cz], [door[0], door[1] + 0.4, cz], 0.08));
-  out.push(box("glow6", 1.6, 0.04, 0.04, 0.8, cy - 0.6, cz - 0.02), ...coil(0.55, cy, cz + 0.53, 0.14, 0.32), ...coil(1.15, cy, cz + 0.53, 0.14, 0.32), ...cable([0.55, cy, cz + 0.87], [1.15, cy, cz + 0.87], 0.07));
-  // the rails into it, the trolley with its load
-  for (const d of [-0.2, 0.2]) out.push(box("chr6B", 1.75, 0.045, 0.06, -1.05, cy + d, 0.03));
-  for (let x = -1.85; x < -0.25; x += 0.22) out.push(box("nav6", 0.09, 0.56, 0.025, x, cy, 0.02));
-  out.push(box("cor6", 0.72, 0.48, 0.07, -0.95, cy, 0.17), ...[-1.2, -0.7].flatMap((x) => [-0.22, 0.22].map((d) => rod([x, cy + d - 0.03, 0.14], [x, cy + d + 0.03, 0.14], 0.1, 0.1, "nav6", 10))), ...sleepers(-0.95, cy, 0.24, 3, "x"), ...sleepers(-0.95, cy, 0.34, 3, "x"), ...sleepers(-0.95, cy, 0.44, 2, "x"));
-  // the yellow crane, its curved arm, a sleeper on its hook
-  const arm: Vec3[] = [[-1.62, 1.1, 1.3], [-1.56, 1.02, 1.9], [-1.38, 0.86, 2.35], [-1.12, 0.64, 2.5], [-0.9, 0.46, 2.4]];
-  out.push(cyl("shell6B", 0.24, 0.16, -1.62, 1.1, 0, 12), cyl("och6B", 0.13, 1.15, -1.62, 1.1, 0.16, 10, 0.1), box("och6", 0.3, 0.3, 0.24, -1.62, 1.1, 1.24, -0.7), box("lit6", 0.32, 0.12, 0.1, -1.62, 1.1, 1.33, -0.7));
-  for (let i = 0; i + 1 < arm.length; i++) out.push(beam("och6", arm[i], arm[i + 1], 0.12 - i * 0.012));
-  out.push(rod([-0.9, 0.46, 2.4], [-0.9, 0.46, 1.2], 0.012, 0.012, "nav6", 4), box("cop6D", 0.07, 0.07, 0.1, -0.9, 0.46, 1.14), ...sleepers(-0.9, 0.46, 1.03, 1, "x"), rock("amb6", -0.9, 0.46, 2.5, 0.07, 0.07, 0.07, rng, 0, 1));
-  // the neat stacks
-  for (let i = 0; i < 4; i++) out.push(...sleepers(-1.2, -0.75, 0.03 + i * 0.095, 4, i % 2 ? "x" : "y", 0.58));
-  for (let i = 0; i < 3; i++) out.push(...sleepers(-0.2, -0.9, 0.03 + i * 0.095, 4, "y", 0.7));
-  // the little cabin
-  out.push(...moved([...roundHouse(0, 0, 0.5, 2, "och6"), ...portal(0, -0.55, 0.3, 0.46)], 1.25, -0.8), ...lamp(0.45, -1.15, 1.0));
+  // the shed of two floors under its vault, its door and its dock to the north
+  out.push(...works6({ x: 0.4, y: 0, w: 2.7, d: 1.9, floors: [1.35, 1.15], bands: ["och6", "tea6"], doors: [[0, 0.8]], docks: [[0, -0.4]], blank: [[3, -0.8, 0.8, 0, 4]] }));
+  // the vault on it along x, its wood and its ribs of copper, a fan of glass at the west end and at the east end
+  out.push(...vault({ half: 0.95, z: 2.5, rise: 1.0, b0: -0.95, b1: 1.75, axis: "x", role: "wood6", rib: "cop6" }));
+  out.push(...turned(fan(0.95, 2.5, 1.0, -1.03), 3 * Q), ...turned(fan(0.95, 2.5, 1.0, -1.83), Q));
+  // the impregnation drum set in the west wall, its round navy door out in front (the nose 0.45 out), a track to the edge, a wagon of sleepers
+  out.push(...drum([-0.9, 0, 1.0], 1.0, 0.72, "x", "nav6B", "chr6", "nav6", 2), ...flywheel([-1.42, 0, 1.0], 0.72, 0.06, "x", "cop6", "chr6", 8), ...flywheel([-1.46, 0, 1.0], 0.5, 0.04, "x", "chr6", "cop6", 6), ...drum([-1.47, 0, 1.0], 0.1, 0.12, "x", "azu6", "azu6B", "azu6B", 2));
+  out.push(...track(-1.92, -1.4, 0), box("cop6", 0.42, 0.56, 0.06, -1.66, 0, 0.14));
+  out.push(...sleepers(-1.66, 0, 0.2, 3, "y", 0.5), ...sleepers(-1.66, 0, 0.29, 3, "y", 0.5), ...sleepers(-1.66, 0, 0.38, 2, "y", 0.5));
+  // the gantry over the shed: two portals at x -0.5 and 1.1, legs on the ground at y -1.28 and 1.28, cross beams at 4.0 to 4.25
+  for (const gx of [-0.5, 1.1]) {
+    for (const gy of [-1.28, 1.28]) out.push(box("och6", 0.16, 0.16, 4.0, gx, gy, 0));
+    out.push(box("och6", 0.2, 2.56, 0.25, gx, 0, 4.0));
+  }
+  // two rails along x on the beams, from -1.8 to 1.7; a trolley with a glass cabin near x -1.4; the bundle of sleepers hung from it on cables
+  for (const ry of [-0.6, 0.6]) out.push(box("chr6B", 3.5, 0.06, 0.08, -0.05, ry, 4.25));
+  out.push(box("och6B", 0.5, 1.5, 0.08, -1.4, 0, 4.33), box("glass6", 0.4, 0.5, 0.6, -1.4, 0, 3.73));
+  for (const cx of [-1.6, -1.2]) for (const cy of [-0.35, 0.35]) out.push(rod([cx, cy, 4.33], [cx, cy, 3.0], 0.02, 0.02, "nav6", 4));
+  out.push(...bundle(-1.4, 0, 2.6));
   return out;
 }
 

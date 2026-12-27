@@ -323,22 +323,32 @@ function tram(rng: Rng): Primitive[] {
 }
 
 // ---------- the twin towers ----------
-/** Twin: two full blocks, eleven and nine floors, stepped back toward each other, joined by a sky garden two floors high over a common hall. */
+/** Twin: two full blocks, stepped back toward each other, joined by a sky garden over a common hall of three floors. The towers start on the hall roof. */
 function twin(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.95, 1.95, -1.45, 1.45], 0.5, "slab6C", "min6")];
-  // the common hall: glass on every side, a door in front, a garden on its roof
-  const HR: Rect = [-1.88, 1.88, -1.36, 1.36];
-  out.push(slab("shell6B", round(HR, 0.3, 0.02), 0.03, 0.12), slab("glass6", round(HR, 0.3, -0.12), 0.12, 0.9), slab("shell6", round(HR, 0.3, 0.03), 0.9, 1.0), slab("leafB", round(HR, 0.3, -0.08), 1.0, 1.03));
+  // the common hall: glass on every side, a door in front, a garden on its roof (H0)
+  const HR: Rect = [-1.88, 1.88, -1.36, 1.36], H0 = 2.28;
+  // the ground floor, up to z 1.0
+  out.push(slab("shell6B", round(HR, 0.3, 0.02), 0.03, 0.12), slab("glass6", round(HR, 0.3, -0.12), 0.12, 0.9), slab("shell6", round(HR, 0.3, 0.03), 0.9, 1.0));
   for (let d = 0; d < 4; d++) { const odd = d % 2 === 1, L = (odd ? 1.36 : 1.88) - 0.25, D = odd ? 1.88 : 1.36; out.push(...turned(ribbon(-L, L, -D + 0.11, 0.2, 0.62, 0.3, 0.4, 70 + d), d * Q)); }
-  out.push(...portal(0, -1.37, 0.5, 0.62, "cor6"), ...planter(0, -1.0, 1.0, 0.16, rng), ...planter(0, 0.9, 1.0, 0.14, rng, "cor6"));
-  // the two blocks: wide bodies, the upper floors set back on a terrace of plants
-  const A = stepped(1.0, [{ at: [-1.8, -0.3, -1.15, 1.15], r: 0.3, floors: 6, lawn: true, balc: ["cor6", "shell6C"] }, { at: [-1.74, -0.55, -0.7, 1.05], r: 0.3, floors: 4, role: "ros6", lawn: true }], "cor6", rng, 71, 0.6);
-  const B = stepped(1.0, [{ at: [0.3, 1.8, -1.15, 1.15], r: 0.3, floors: 5, lawn: true, balc: ["min6", "shell6C"] }, { at: [0.55, 1.74, -0.7, 1.05], r: 0.3, floors: 3, role: "azu6", lawn: true }], "min6", rng, 72, 0.6);
+  // two upper floors of 0.64 each, the same ribbons on each
+  for (let f = 0; f < 2; f++) {
+    const zf = 1.0 + f * 0.64;
+    out.push(slab(f ? "glass6B" : "glass6", round(HR, 0.3, -0.12), zf, zf + 0.52), slab("shell6", round(HR, 0.3, 0.03), zf + 0.52, zf + 0.64), slab(f ? "shell6C" : "cor6", round(HR, 0.3, 0.05), zf, zf + 0.13));
+    for (let d = 0; d < 4; d++) { const odd = d % 2 === 1, L = (odd ? 1.36 : 1.88) - 0.25, D = odd ? 1.88 : 1.36; out.push(...turned(ribbon(-L, L, -D + 0.11, zf + 0.14, 0.37, 0.3, 0.4, 80 + f * 4 + d), d * Q)); }
+  }
+  // the garden on the hall roof, the planters on it, the portal on the ground
+  out.push(slab("leafB", round(HR, 0.3, -0.08), H0, H0 + 0.03));
+  out.push(...portal(0, -1.37, 0.5, 0.62, "cor6"), ...planter(0, -1.0, H0, 0.16, rng), ...planter(0, 0.9, H0, 0.14, rng, "cor6"));
+  // the two blocks, starting on the hall roof: wide bodies, the upper floors set back on a terrace of plants
+  // A has five floors and one more set back; B has five floors and no more
+  const A = stepped(H0, [{ at: [-1.8, -0.3, -1.15, 1.15], r: 0.3, floors: 5, lawn: true, balc: ["cor6", "shell6C"] }, { at: [-1.74, -0.55, -0.7, 1.05], r: 0.3, floors: 1, role: "ros6", lawn: true }], "cor6", rng, 71, 0.6);
+  const B = stepped(H0, [{ at: [0.3, 1.8, -1.15, 1.15], r: 0.3, floors: 5, lawn: true, balc: ["min6", "shell6C"] }], "min6", rng, 72, 0.6);
   out.push(...A.body, ...B.body);
   // the crowns: a lounge of glass under a wide roof on each
   for (const [x, z, role] of [[-1.14, A.top, "cor6"], [1.14, B.top, "min6"]] as const) { const R: Rect = [x - 0.4, x + 0.4, -0.3, 0.75]; out.push(slab("lit6", round(R, 0.2, -0.05), z, z + 0.38), slab("glass6C", round(R, 0.2), z + 0.06, z + 0.36), slab("shell6C", round(R, 0.2, 0.14), z + 0.38, z + 0.46), slab(role, round(R, 0.2, 0.08), z + 0.46, z + 0.5)); }
   // the sky garden between them: a hall of glass two floors high, trees inside and on its roof
-  const zg = 2.75, G: Rect = [-0.4, 0.4, -0.6, 0.6];
+  const zg = 2.75 + 1.28, G: Rect = [-0.4, 0.4, -0.6, 0.6];
   out.push(slab("shell6C", round(G, 0, 0.04), zg, zg + 0.1), box("glass6C", 0.8, 1.1, 0.95, 0, 0, zg + 0.1), slab("shell6C", round(G, 0, 0.06), zg + 1.05, zg + 1.15), slab("leafB", round(G, 0, -0.04), zg + 1.15, zg + 1.18), box("chr6", 0.8, 1.14, 0.04, 0, 0, zg + 0.55));
   for (const d of [-1, 1]) for (const x of [-0.27, 0, 0.27]) out.push(box("chr6", 0.03, 0.03, 0.95, x, d * 0.56, zg + 0.1));
   for (const y of [-0.35, 0, 0.35]) out.push(ball(y ? "leaf" : "leafC", 0, y, zg + 1.32, 0.18, rng));

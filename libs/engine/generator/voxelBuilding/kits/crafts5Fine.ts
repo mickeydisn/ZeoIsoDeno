@@ -202,9 +202,25 @@ function pot(rng: Rng): Primitive[] {
   out.push(box("crate5", 0.52, 0.52, 0.3, px, py, 0), box("crate5D", 0.55, 0.55, 0.05, px, py, 0.26));
   jar(px, py, 0.31, 1.15);
   out.push(cyl("steel5", 0.14, 0.14, px, py, 0.69, 10), cyl("steel5C", 0.05, 0.22, px, py, 0.83, 8), box("steel5", 0.09, 0.09, 1.2, px, py + 0.34, 0), beam("yel5", [px, py + 0.34, 1.18], [px, py - 0.44, 1.02], 0.09), rock("sig5", px, py - 0.47, 1.01, 0.09, 0.09, 0.09, () => 0.5, 0, 1), box("brass5", 0.14, 0.14, 0.08, px, py + 0.34, 1.14));
-  // stored jars, the salt heap and its sacks
-  for (const [u, v] of [[-1.3, -0.6], [-1.03, -0.64], [-1.17, -0.62]]) jar(u, v, u === -1.17 ? 0.31 : 0, 1.05);
-  out.push(...cone("salt", -0.9, -1.12, 0.33, 0.34), ...[[-1.28, -1.14], [-0.6, -1.26], [-0.58, -1.0]].map(([u, v]) => rock("saltB", u, v, 0.08, 0.13, 0.12, 0.1, rng, 0.3, 0)), rock("crate5B", -1.3, -0.92, 0.14, 0.14, 0.12, 0.17, rng, 0.12, 1));
+  // the giant preserve jar in front of the kiln: a stoneware foot, pale glass full of fruit in 3 layers, a cream cloth lid tied with red string
+  const gx = -0.3, gy = -1.02, JR = 0.38, RING = 0.31, BALL = 0.11;
+  out.push(cyl("crate5", 0.34, 0.08, gx, gy, 0, 12), ...spun([[0.34, 0.08], [0.36, 0.14], [JR, 0.2], [JR, 0.96], [0.36, 1.0]], 12, () => "shell6C", gx, gy));
+  // fruit balls in 3 rings of 8, red, orange and yellow in turn; each ball bulges 0.04 out of the glass
+  const FRUIT3 = ["red6", "ora5", "yel5"];
+  for (const z of [0.3, 0.52, 0.74]) for (let j = 0; j < 8; j++) {
+    const a = (j / 8) * TAU, fx = gx + Math.cos(a) * RING, fy = gy + Math.sin(a) * RING, r = BALL;
+    out.push(...spun([[0, z - r], [r * 0.85, z - r * 0.6], [r, z], [r * 0.85, z + r * 0.6], [0, z + r]], 8, () => FRUIT3[(j + Math.round(z * 10)) % 3], fx, fy));
+  }
+  out.push(cyl("paper", JR, 0.06, gx, gy, 1.0, 12), cyl("red6", JR + 0.005, 0.03, gx, gy, 0.97, 12), rod([gx, gy - JR - 0.005, 0.97], [gx - 0.05, gy - JR - 0.01, 0.8], 0.012, 0.01, "red6", 4));
+  // a wooden tray with 6 fruit balls beside the jar
+  out.push(box("wood6", 0.4, 0.36, 0.06, -1.0, -1.3, 0), box("wood6B", 0.36, 0.32, 0.02, -1.0, -1.3, 0.06));
+  const TRAY = [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08], [0, -0.08], [0, 0.08]];
+  TRAY.forEach(([dx, dy], i) => {
+    const z = i < 4 ? 0.16 : 0.2986, r = 0.08;
+    out.push(...spun([[0, z - r], [r * 0.85, z - r * 0.6], [r, z], [r * 0.85, z + r * 0.6], [0, z + r]], 8, () => (i % 2 ? "red6" : "yel5"), -1.0 + dx, -1.3 + dy));
+  });
+  // the salt heap and its stones, out of the way of the jar
+  out.push(...cone("salt", 1.0, -1.22, 0.2, 0.25), ...[[0.42, -1.36], [0.3, -0.92]].map(([u, v]) => rock("saltB", u, v, 0.08, 0.13, 0.12, 0.1, rng, 0.3, 0)), rock("crate5B", 0.62, -1.38, 0.14, 0.14, 0.12, 0.17, rng, 0.12, 1));
   return out;
 }
 

@@ -2,7 +2,7 @@
  * Storage halls of the quarter "Les entrepots": age 5 warehouses of brick with straight zinc gables and a glass monitor
  * (dock5, the passage of gate5), age 6 racks as towers of ivory and glass with goods in their colours (rack6). Pure.
  */
-import { beam, box, cyl, JOINS, layer, type Model, moved, type Primitive, Q, ribbon, rod, round, type Rect, runs, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { beam, box, cyl, JOINS, layer, type Model, moved, type Primitive, Q, ribbon, rock, rod, round, type Rect, runs, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
 import { crate, flywheel, gantry } from "./crafts5Tools.ts";
 import { ringOf } from "./research5Halls.ts";
 
@@ -40,22 +40,39 @@ const roller = (x: number, y: number, w: number, h: number, z = 0.2, frame = "ce
 const sq = (x: number, y: number, z: number, s: number, pane = "pane5"): Primitive[] => [box("cem", s + 0.08, 0.05, s + 0.08, x, y, z), box(pane, s, 0.06, s, x, y - 0.01, z), box("cem", 0.02, 0.07, s, x, y - 0.012, z), box("cem", s, 0.07, 0.02, x, y - 0.012, z), box("cemB", s + 0.14, 0.09, 0.04, x, y - 0.02, z - s / 2 - 0.04)];
 
 // ---------- age 5: the warehouse that joins ----------
+/** A wooden barrel on the ground with two iron hoops. */
+const barrel = (x: number, y: number, z = 0): Primitive[] => [cyl("wood6", 0.09, 0.18, x, y, z, 10, 0.095), cyl("steel5", 0.097, 0.025, x, y, z + 0.04, 10, 0.097), cyl("steel5", 0.097, 0.025, x, y, z + 0.13, 10, 0.097)];
+/** A pile of wide crates on the ground against the front wall: two side by side, one on top; plain boxes with darker edge slats. */
+const widePile = (x: number): Primitive[] => {
+  const out: Primitive[] = [], y = -1.33;
+  for (const [cx, z] of [[x - 0.13, 0], [x + 0.13, 0], [x, 0.24]]) {
+    out.push(box("crate5", 0.26, 0.26, 0.24, cx, y, z));
+    for (const s of [-1, 1]) out.push(box("crate5B", 0.04, 0.02, 0.24, cx + s * 0.1, y - 0.13, z));
+  }
+  return out;
+};
 /** The front of a warehouse seen along N at y = -H: a green loading door at the foot and above it, an ochre hoist, awnings. */
 function quayFront(x0: number, x1: number, door: boolean): Primitive[] {
   const out: Primitive[] = [];
   if (door) {
-    for (const x of [-0.72, 0, 0.72]) out.push(...roller(x, -H, 0.42, 0.5, 0.12));
+    for (const x of [-0.7, 0, 0.7]) out.push(...roller(x, -H, 0.42, 0.5, 0.12));
     // the upper door over the middle one, its ochre hoist beam, rope and a crate
     out.push(...roller(0, -H, 0.42, 0.5, 0.95), box("och6", 0.06, 0.26, 0.06, 0, -1.33, 1.7), rod([0, -H - 0.05, 1.55], [0, -1.4, 1.7], 0.025, 0.02, "och6", 6), rod([0, -1.42, 1.66], [0, -1.42, 1.1], 0.01, 0.01, "steel5D", 4), box("chr6", 0.1, 0.1, 0.06, 0, -1.42, 1.68));
-    out.push(...crate(0, -1.4, 0.98, 0.24, 0.22));
+    out.push(...crate(0, -1.36, 0.98, 0.24, 0.22));
     // the awning of ochre stripes over the lower doors
     for (let i = 0; i < 8; i++) {
       const a = x0 + 0.02 + (i * (x1 - x0 - 0.04)) / 8, w = (x1 - x0 - 0.04) / 8, role = i % 2 ? "cem" : "och6", s = sheet(role, [[a, -1.46, 0.7], [a + w, -1.46, 0.7], [a + w, -H, 0.84], [a, -H, 0.84]], 0.02);
       if (s) out.push(s);
     }
-    for (const x of [x0 + 0.25, x1 - 0.25]) out.push(...sq(x, -H, 1.0, 0.22), ...sq(x, -H, 0.35, 0.22));
+    // the lower window at the right end is dropped: the crate pile stands there
+    out.push(...sq(x0 + 0.25, -H, 1.0, 0.22), ...sq(x0 + 0.25, -H, 0.35, 0.22), ...sq(x1 - 0.25, -H, 1.0, 0.22));
+    // beside the doors on the ground: the crate pile at the right end, a barrel and a sack at the left end
+    out.push(...widePile(1.23), ...barrel(x0 + 0.1, -1.3), rock("shell6B", x0 + 0.21, -1.44, 0.06, 0.07, 0.06, 0.06, () => 0.5, 0.2, 0));
   } else {
-    for (const x of [x0 + 0.3, (x0 + x1) / 2, x1 - 0.3]) out.push(...sq(x, -H, 1.0, 0.22), ...sq(x, -H, 0.35, 0.22));
+    // no door: three rows of windows, and a pile of crates at the foot between the two left windows
+    const cx = (x0 + x1) / 2;
+    for (const x of [x0 + 0.3, cx, x1 - 0.3]) out.push(...sq(x, -H, 1.0, 0.22), ...sq(x, -H, 0.35, 0.22));
+    out.push(...widePile((x0 + 0.3 + cx) / 2));
   }
   return out;
 }
@@ -118,11 +135,47 @@ function rackBox(cx: number, cy: number, W: number, D: number, TOP: number, r: n
 }
 /** A roof fan at x, y on a roof at TOP: a drum, a ring of blades, a hub. */
 const fanOn = (x: number, y: number, TOP: number): Primitive[] => [cyl("shell6C", 0.3, 0.12, x, y, TOP + 0.04, 14), cyl("nav6", 0.24, 0.02, x, y, TOP + 0.16, 14), ...[0, 1, 2].map((i) => box("chr6", 0.44, 0.06, 0.03, x, y, TOP + 0.17, (i * Math.PI) / 3)), cyl("och6", 0.06, 0.06, x, y, TOP + 0.17, 8)];
-/** The roof of the lone rack: two fans and a yellow half vault. */
-function roofKit(TOP: number): Primitive[] {
-  const out: Primitive[] = [];
-  for (const [x, y] of [[-0.55, -0.5], [0.35, -0.5]]) out.push(...fanOn(x, y, TOP));
-  return [...out, ...vault({ half: 0.4, z: TOP + 0.04, rise: 0.4, b0: -0.95, b1: 0.95, axis: "x", c: 0.45, role: "och6", rib: "chr6", ribs: 4 })];
+/** The dock hall in front of the lone rack: an ivory shell with an ochre band, three roller doors, a glass canopy, pallets on the ground and on its flat roof. */
+function dockHall(): Primitive[] {
+  const out: Primitive[] = [box("shell6", 2.4, 0.7, 1.15, 0, -0.65, 0), box("och6", 2.42, 0.72, 0.08, 0, -0.65, 0.85)];
+  for (const x of [-0.8, 0, 0.8]) out.push(...roller(x, -1.0, 0.42, 0.6, 0.1));
+  out.push(box("glass6", 2.2, 0.2, 0.03, 0, -1.1, 0.8), ...[-1.1, 1.1].map((x) => box("chr6", 0.04, 0.2, 0.1, x, -1.1, 0.7)));
+  // on the ground: pallets with crates in the gaps between the doors
+  for (const x of [-0.4, 0.4]) out.push(box("wood6", 0.32, 0.34, 0.05, x, -1.18, 0), ...crate(x, -1.18, 0.05, 0.26, 0.2));
+  // on the roof: three pallets with crates, barrels and sacks
+  out.push(box("wood6", 0.34, 0.34, 0.05, -0.8, -0.65, 1.15), ...crate(-0.8, -0.65, 1.2, 0.26, 0.22), box("wood6", 0.34, 0.34, 0.05, 0, -0.65, 1.15), ...barrel(-0.05, -0.7, 1.2), ...barrel(0.08, -0.6, 1.2));
+  out.push(box("wood6", 0.34, 0.34, 0.05, 0.8, -0.65, 1.15), rock("shell6B", 0.74, -0.6, 1.2, 0.1, 0.09, 0.09, () => 0.5, 0.2, 0), rock("shell6B", 0.86, -0.72, 1.2, 0.1, 0.09, 0.09, () => 0.5, 0.2, 0));
+  return out;
+}
+/** The jib crane of the lone rack: a yellow post on the roof, an arm toward the front, a cable and a hanging crate over the dock. */
+function jibCrane(): Primitive[] {
+  return [box("och6", 0.12, 0.12, 0.6, -0.6, 0.2, 4.0), beam("och6", [-0.6, 0.2, 4.6], [-0.6, -1.1, 4.6], 0.04), rod([-0.6, -1.1, 4.6], [-0.6, -0.95, 2.1], 0.012, 0.012, "nav6", 4), ...crate(-0.6, -0.95, 1.74, 0.36, 0.36, 0, "cor6")];
+}
+/** A round tank on the plinth of the end rack: a shell, a rounded lid, three hoops, a gauge strip and a small ladder. */
+function tank(x: number, y: number, h: number, role: string): Primitive[] {
+  const R = 0.54, z0 = 0.66, top = z0 + h, lx = x - R - 0.04;
+  const out: Primitive[] = [cyl(role, R, h - 0.25, x, y, z0, 20), ...spun([[R, top - 0.25], [R - 0.04, top - 0.02], [0.3, top + 0.1], [0, top + 0.16]], 20, () => role, x, y)];
+  for (let k = 0; k < 3; k++) out.push(cyl("shell6C", R + 0.03, 0.05, x, y, z0 + 0.5 + k * 0.6, 20));
+  out.push(box("amb6", 0.06, 0.02, 0.6, x + 0.2, y - Math.sqrt(R * R - 0.04), z0 + 0.9), rod([lx, y - 0.07, z0], [lx, y - 0.07, z0 + 1.8], 0.015, 0.015, "chr6", 5), rod([lx, y + 0.07, z0], [lx, y + 0.07, z0 + 1.8], 0.015, 0.015, "chr6", 5));
+  for (let k = 1; k <= 4; k++) out.push(rod([lx, y - 0.07, z0 + k * 0.4], [lx, y + 0.07, z0 + k * 0.4], 0.012, 0.012, "chr6", 4));
+  return out;
+}
+/** The open depot on the roof of the low block of the fork: 4 posts and a striped awning 0.7 above the roof, under it barrels, crates and sacks. */
+function depot(x: number, z: number): Primitive[] {
+  const out: Primitive[] = [], x0 = x - 0.525, x1 = x + 0.525;
+  for (const px of [x0 + 0.07, x1 - 0.07]) for (const py of [-1.05, 1.05]) out.push(cyl("chr6", 0.05, 0.68, px, py, z, 8));
+  for (let i = 0; i < 5; i++) out.push(box(i % 2 ? "shell6C" : "cor6", 0.2, 2.3, 0.04, x0 + 0.105 + i * 0.21, 0, z + 0.68));
+  out.push(...barrel(x0 + 0.2, -0.6, z), ...barrel(x0 + 0.42, -0.6, z), ...crate(x0 + 0.2, 0.5, z, 0.3, 0.26), ...crate(x1 - 0.2, 0.4, z, 0.26, 0.22), rock("shell6B", x1 - 0.3, -0.5, z, 0.1, 0.09, 0.09, () => 0.5, 0.2, 0));
+  return out;
+}
+/** The container yard on the roof of the high-bay rack: ribbed containers in two uneven rows, stacked up to 3 high. */
+function yardRoof(z: number): Primitive[] {
+  const out: Primitive[] = [], stacks: [number, number, number, string[]][] = [[-0.6, -0.9, 3, ["cor6", "min6", "azu6"]], [0.5, -0.9, 1, ["och6"]], [-0.6, 0.9, 2, ["shell6C", "cor6"]], [0.55, 0.9, 2, ["azu6", "min6"]]];
+  for (const [x, y, n, roles] of stacks) for (let k = 0; k < n; k++) {
+    const role = roles[k % roles.length], dark = role === "shell6C" ? "shell6B" : `${role}B`, zc = z + k * 0.4;
+    out.push(box(role, 0.9, 0.42, 0.4, x, y, zc), box(dark, 0.04, 0.43, 0.41, x - 0.3, y, zc), box(dark, 0.04, 0.43, 0.41, x + 0.3, y, zc));
+  }
+  return out;
 }
 /** A round tower of goods on a podium, radius 1.15: a crate on each shelf all round, rings of enamel, a spiral ramp, a wide crown. */
 function towerRound(TOP: number, rng: Rng): Primitive[] {
@@ -137,22 +190,25 @@ function towerRound(TOP: number, rng: Rng): Primitive[] {
     if (k > 0 && k % 3 === 0) out.push(cyl("shell6C", R + 0.1, 0.05, 0, 0, zs - 0.1, 24), cyl("och6", R + 0.11, 0.04, 0, 0, zs - 0.14, 24));
   }
   for (let t = 0; t < 72; t++) { const a = (t / 72) * 3 * TAU, z = 1.9 + (t / 72) * (TOP - 2.5), c = Math.cos(a), s = Math.sin(a); out.push(box("shell6C", 0.08, 0.3, 0.06, c * (R + 0.16), s * (R + 0.16), z, a), box("glow6", 0.02, 0.3, 0.02, c * (R + 0.19), s * (R + 0.19), z + 0.04, a)); }
-  out.push(cyl("och6", R + 0.2, 0.18, 0, 0, TOP, 24), cyl("shell6C", R - 0.1, 0.25, 0, 0, TOP + 0.18, 24), cyl("glass6", 0.95, 0.2, 0, 0, TOP + 0.43, 24), cyl("glow6", 0.12, 0.2, 0, 0, TOP + 0.63, 8));
+  out.push(cyl("och6", R + 0.2, 0.18, 0, 0, TOP, 24), cyl("shell6C", R - 0.1, 0.25, 0, 0, TOP + 0.18, 24), cyl("glass6", 0.95, 0.2, 0, 0, TOP + 0.43, 24), cyl("och6", 0.05, 0.35, 0, 0, TOP + 0.63, 8), beam("och6", [0, 0, TOP + 0.98], [1.1, 0, TOP + 0.98], 0.04), rod([1.1, 0, TOP + 0.98], [1.1, 0, TOP + 0.6], 0.01, 0.01, "steel5D", 4), ...crate(1.1, 0, TOP + 0.4, 0.2, 0.2, 0, "cor6"));
   return out;
 }
 
 /** The rack of one part: Lone 6.5 round corners with a half vault; End 5 with a drone disc; Line 7.5 high-bay with a glass vault and a crane; Turn a round tower of 9; Fork two blocks, 6 and 4.5, with two glass tubes. */
 export function rackTall(part: string, rng: Rng): Primitive[] {
-  if (part === "Lone") return [...rackBox(0, 0, 2.4, 2.4, 4.72, 0.45, rng, [0, 1, 2, 3]), ...roofKit(4.72)];
+  if (part === "Lone") return [...rackBox(0, 0.45, 2.4, 1.5, 4.0, 0.3, rng, [1, 3]), ...dockHall(), ...jibCrane(), ...fanOn(0.5, 0.7, 4.0)];
   if (part === "End") {
-    return [...rackBox(0, 0, 2.4, 2.4, 3.95, 0.3, rng, [0, 1, 2, 3]), cyl("nav6", 0.9, 0.04, 0, 0, 3.95, 24), ...ringOf([0, 0, 4.05], 0.9, [0, 0, 1], "och6", 0.05), box("shell6C", 1.6, 0.08, 0.05, 0, 0, 4.05), box("shell6C", 0.08, 1.6, 0.05, 0, 0, 4.05), cyl("glow6", 0.05, 0.25, 0, 0, 3.99, 8), box("chr6", 0.42, 0.42, 0.1, 0, 0, 4.25), ...[[-0.2, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2]].map(([x, y]) => cyl("shell6C", 0.1, 0.03, x, y, 4.35, 8))];
+    // a plinth with a green gate, the rack on the right, two tanks on the left (the front one lower)
+    return [slab("shell6", round([-1.2, 0, -1.2, 1.2], 0.3), 0, 0.66), ...roller(-0.95, -1.2, 0.42, 0.45, 0.1), ...rackBox(0.6, 0, 1.2, 2.4, 3.7, 0.3, rng, [0, 2]), ...tank(-0.6, -0.58, 2.3, "tea6"), ...tank(-0.6, 0.58, 2.9, "och6"),
+      // a thick pipe with an elbow from each lid to the rack, and a red valve wheel on the front tank
+      rod([-0.6, -0.58, 2.9], [-0.6, -0.58, 3.35], 0.06, 0.06, "cop6", 8), rod([-0.6, -0.58, 3.35], [-0.02, -0.58, 3.35], 0.06, 0.06, "cop6", 8), rod([-0.6, 0.58, 3.4], [-0.6, 0.58, 3.62], 0.06, 0.06, "cop6", 8), rod([-0.6, 0.58, 3.62], [-0.02, 0.58, 3.62], 0.06, 0.06, "cop6", 8), rod([-0.6, -1.12, 1.3], [-0.6, -1.2, 1.3], 0.03, 0.03, "steel5", 6), rod([-0.6, -1.2, 1.3], [-0.6, -1.24, 1.3], 0.12, 0.12, "red6", 10)];
   }
-  if (part === "Line") return [...rackBox(0, 0, 2.4, 3, 5.2, 0.08, rng, [1, 3]), ...gantry(0, -1.1, 1.1, 5.7, 0.5, 0.7, "och6"), ...gantry(0.9, -1.1, 1.1, 5.7, 0.5, 0.7, "chr6"), ...vault({ half: 0.7, z: 5.24, rise: 0.5, b0: -1.35, b1: 1.35, axis: "y", role: "glass6", rib: "och6", ribs: 4, glass: false })];
-  if (part === "Turn") return towerRound(5.75, rng);
+  if (part === "Line") return [...rackBox(0, 0, 2.4, 2.9, 3.3, 0.08, rng, [1, 3]), ...yardRoof(3.34), ...gantry(0, -1.25, 1.25, 5.1, 0.5, 0.9, "yel5"), box("azu6", 0.9, 0.42, 0.4, 0, 0, 3.8)];
+  if (part === "Turn") return towerRound(5.2, rng);
   // Fork: two blocks of racks with two glass tubes between them
-  const out = [...rackBox(-0.75, 0, 0.8, 2.3, 4.8, 0.2, rng, [0, 2, 3]), ...rackBox(0.875, 0, 1.05, 2.3, 3.8, 0.2, rng, [0, 1, 2])];
-  // the roof of the tall block: a glass vault like the lone rack; the low block: two fans
-  out.push(...moved(vault({ half: 0.3, z: 4.84, rise: 0.4, b0: -1.0, b1: 1.0, axis: "y", role: "och6", rib: "chr6", ribs: 4 }), -0.75, 0), ...moved([...fanOn(0, -0.6, 3.8), ...fanOn(0, 0.6, 3.8)], 0.875, 0));
+  const out = [...rackBox(-0.75, 0, 0.8, 2.3, 4.4, 0.2, rng, [0, 2, 3]), ...rackBox(0.875, 0, 1.05, 2.3, 3.0, 0.2, rng, [0, 1, 2])];
+  // the roof of the tall block: the yellow vault; the low block: an open depot under a striped awning
+  out.push(...moved(vault({ half: 0.3, z: 4.44, rise: 0.4, b0: -1.0, b1: 1.0, axis: "y", role: "och6", rib: "chr6", ribs: 4 }), -0.75, 0), ...depot(0.875, 3.04));
   for (const z of [2.9, 1.9]) { out.push(rod([-0.36, 0, z], [0.36, 0, z], 0.2, 0.2, "glass6C", 12)); for (const x of [-0.25, 0, 0.25]) out.push(...ringOf([x, 0, z], 0.21, [1, 0, 0], "och6", 0.03)); }
   return out;
 }

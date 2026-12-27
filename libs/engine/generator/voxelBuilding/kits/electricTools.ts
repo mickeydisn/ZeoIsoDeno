@@ -1,7 +1,7 @@
 /**
  * Tools of the quarters of age 6 and of those between ages 5 and 6 (kits/quarters.ts): shells of ivory enamel on curves,
  * ribbons of turquoise glass set back in them, ribs and coils of copper, lines of light. A plan is an outline with round
- * corners, a roof a vault: no brick, no gable, no chimney. Models as in researchTools.ts. Pure.
+ * corners, a roof a vault: no brick, no gable, no chimney. Factories of ribs and windows (works6). Models as in researchTools.ts. Pure.
  */
 import { CRAFTS5_PALETTE } from "./crafts5Tools.ts";
 import { beam, box, bush, cyl, flat, HOMES_PALETTE, type Model, moved, polar, type Primitive, Q, rock, rod, type Rng, sheet, slabOf, spun, TAU, turned, type Vec3 } from "./homesTools.ts";
@@ -53,7 +53,9 @@ export const sides = (part: string): { d: number; x0: number; x1: number; door: 
 export const layer = (part: string, role: string, z0: number, z1: number, g = 0, r = 0.5): Primitive[] => runs(part, r).map((u) => slab(role, grown(u.rect, u.r, part, g), z0, z1));
 /** Grown on its free sides only: a joint stays in its place. */
 function grown([x0, x1, y0, y1]: Rect, r: number[], part: string, g: number): Plan {
-  const [n, e, s, w] = JOINS[part], at = (v: number, open: boolean, k: number) => open && Math.abs(v) === M ? v : v + k * g;
+  const [n, e, s, w] = JOINS[part];
+  // On an open side the face sits at H: grow it only 0.2 of g, so tabs do not show in the notch.
+  const at = (v: number, open: boolean, k: number) => open && Math.abs(v) === M ? v : v + k * g * (open && g > 0 && Math.abs(v) === H ? 0.2 : 1);
   return round([at(x0, w, -1), at(x1, e, 1), at(y0, n, -1), at(y1, s, 1)], r.map((a) => a ? Math.max(0.05, a + g) : 0));
 }
 
@@ -221,4 +223,80 @@ export function smoothGround(roles: string[], line: string, edge = "slab6D"): Mo
     // the slabs, no two tiles laid alike
     ...(v === 0 ? [box(roles[1], 0.44, 0.44, 0.026, -0.13, -0.13, 0)] : v === 1 ? [box(roles[2], 0.3, 0.72, 0.026, 0.12, 0, 0)] : [box(roles[1], 0.72, 0.3, 0.026, 0, 0.12, 0), box(roles[2], 0.3, 0.3, 0.026, -0.2, -0.2, 0)]),
   ]]))) };
+}
+
+// ---------- works: factories of ribs, windows and bands ----------
+export interface Works { x?: number; y?: number; w: number; d: number; floors: number[]; role?: string; bands?: string[]; doors?: [number, number][]; docks?: [number, number][]; blank?: [side: number, a0: number, a1: number, z0: number, z1: number][]; seed?: number }
+/** A loading bay on a wall at y: an opening 1.0 wide and 0.95 high, a frame of enamel, a shutter let down over its top third,
+ * a canopy over it and a platform in front. */
+const dock = (x: number, y: number): Primitive[] => [
+  box("nav6", 1.0, 0.04, 0.95, x, y, 0),
+  box("tea6", 0.05, 0.05, 1.0, x - 0.525, y - 0.025, 0), box("tea6", 0.05, 0.05, 1.0, x + 0.525, y - 0.025, 0), box("tea6", 1.1, 0.05, 0.05, x, y - 0.025, 0.95),
+  ...[0, 1, 2, 3].map((k) => box("chr6", 1.0, 0.025, 0.05, x, y - 0.0325, 0.64 + k * 0.08)),
+  box("och6", 1.2, 0.28, 0.06, x, y - 0.14, 1.05), box("slab6C", 1.2, 0.24, 0.18, x, y - 0.12, 0),
+];
+/** A factory body w by d centred on x, y: a plinth, the walls of `role` up to the top of its floors (`floors` are their heights),
+ * a rim of ivory and a floor on it. Each side: copper ribs at both corners and about every 0.6, per floor one tall window
+ * between two ribs (glass, bars, lit panes, a sill), and a band of enamel 0.1 high at the top of each floor. A door (0.62 wide,
+ * 0.95 high) or a loading dock (1.0 wide) on a side keeps a clear zone under z 1.1: 0.48 each side of the door, 0.6 of the dock.
+ * `blank` zones keep ribs, windows and bands off a sign. On the ground beside a door or a dock: a narrower window where 0.25 of the bay is left;
+ * over it a low window from z 1.15 up to the band, if 0.2 high. Ribs under 0.6 left by a cut are dropped. Sides: 0 N, 1 E, 2 S, 3 W; offsets run along the side from its middle. */
+export function works6(o: Works): Primitive[] {
+  const { w, d, floors, role = "shell6", bands = ["tea6", "azu6"], doors = [], docks = [], blank = [], seed = 1 } = o;
+  const top = floors.reduce((s, h) => s + h, 0);
+  const zones: [number, number, number, number][][] = [0, 1, 2, 3].map(() => []);
+  // the openings keep their own zones too, to tell their windows beside them from the blank
+  const open: [number, number, number, number][][] = [0, 1, 2, 3].map(() => []);
+  for (const [s, c] of doors) { const z: [number, number, number, number] = [c - 0.79, c + 0.79, 0, 1.1]; zones[s].push(z); open[s].push(z); }
+  for (const [s, c] of docks) { const z: [number, number, number, number] = [c - 1.1, c + 1.1, 0, 1.1]; zones[s].push(z); open[s].push(z); }
+  for (const [s, a0, a1, z0, z1] of blank) zones[s].push([a0, a1, z0, z1]);
+  /** The pieces of a range that a cut does not take out. */
+  const minus = (pieces: [number, number][], c0: number, c1: number): [number, number][] => {
+    const out: [number, number][] = [];
+    for (const [p, q] of pieces) { if (c1 <= p || c0 >= q) { out.push([p, q]); continue; } if (c0 > p) out.push([p, c0]); if (c1 < q) out.push([c1, q]); }
+    return out.filter(([p, q]) => q - p > 0.01);
+  };
+  const face = (s: number): Primitive[] => {
+    // the side drawn on the north: L along it, D out of it, its face at y = -D / 2
+    const L = s % 2 ? d : w, D = s % 2 ? w : d, Y = -D / 2, Z = zones[s], out: Primitive[] = [];
+    const cutZ = (a0: number, a1: number, z0: number, z1: number): [number, number][] => { let ps: [number, number][] = [[z0, z1]]; for (const [b0, b1, c0, c1] of Z) if (a0 < b1 && a1 > b0) ps = minus(ps, c0, c1); return ps; };
+    const cutA = (z0: number, z1: number, a0: number, a1: number): [number, number][] => { let ps: [number, number][] = [[a0, a1]]; for (const [b0, b1, c0, c1] of Z) if (z0 < c1 && z1 > c0) ps = minus(ps, b0, b1); return ps; };
+    const n = Math.max(1, Math.round((L - 0.08) / 0.6)), cs = Array.from({ length: n + 1 }, (_, i) => -L / 2 + 0.04 + (i * (L - 0.08)) / n);
+    // a piece of rib under 0.6 long, left by a blank zone or an opening, is dropped
+    for (const c of cs) for (const [z0, z1] of cutZ(c - 0.04, c + 0.04, 0.1, top)) if (z1 - z0 >= 0.6) out.push(box("cop6", 0.08, 0.07, z1 - z0, c, Y - 0.025, z0));
+    /** A window between b0 and b1 at height gz: its frame of enamel, its glass, its bars and lit panes. */
+    const pane = (b0: number, b1: number, gz: number, gh: number, sd: number): Primitive[] => {
+      const bc = (b0 + b1) / 2, bw = b1 - b0;
+      return [box("tea6", bw, 0.06, gh + 0.06, bc, Y - 0.03, gz - 0.03), box("glass6B", bw - 0.06, 0.02, gh, bc, Y - 0.06, gz), box("shell6C", bw + 0.04, 0.08, 0.05, bc, Y - 0.04, gz - 0.08), ...ribbon(b0 + 0.03, b1 - 0.03, Y - 0.07, gz, gh, 0.17, 0.4, sd)];
+    };
+    let zb = 0;
+    floors.forEach((fh, j) => {
+      const gz = zb + 0.19, gh = fh - 0.38, zt = zb + fh;
+      for (let i = 0; i < n; i++) {
+        const b0 = cs[i] + 0.04, b1 = cs[i + 1] - 0.04, sd = seed + s * 7 + i + j * 3;
+        const hit = Z.filter(([a0, a1, c0, c1]) => b0 < a1 && b1 > a0 && gz - 0.08 < c1 && gz + gh + 0.03 > c0);
+        if (!hit.length) { out.push(...pane(b0, b1, gz, gh, sd)); continue; }
+        // on the ground, beside a door or a dock only: a narrower window where the bay keeps 0.25 or more
+        if (j === 0 && hit.every((z) => open[s].includes(z))) {
+          let ps: [number, number][] = [[b0, b1]];
+          for (const [a0, a1] of hit) ps = minus(ps, a0, a1);
+          for (const [p, q] of ps) if (q - p >= 0.25) out.push(...pane(p, q, gz, gh, sd));
+        }
+      }
+      // on the ground, over a door or a dock: a low window from z 1.15 up to the band, if that is 0.2 high or more
+      const lt = zt - 0.1;
+      if (j === 0 && lt - 1.15 >= 0.2) for (const [a0, a1] of open[s]) for (const [p, q] of cutA(1.15, lt, a0, a1)) for (let i = 0; i < n; i++) {
+        const x0 = Math.max(cs[i] + 0.04, p), x1 = Math.min(cs[i + 1] - 0.04, q);
+        if (x1 - x0 >= 0.1) out.push(...pane(x0, x1, 1.15, lt - 1.18, seed + s * 7 + i + 5));
+      }
+      for (const [a0, a1] of cutA(zt - 0.1, zt, -L / 2, L / 2)) out.push(box(bands[j % bands.length], a1 - a0, 0.04, 0.1, (a0 + a1) / 2, Y - 0.02, zt - 0.1));
+      zb = zt;
+    });
+    for (const [ds, c] of doors) if (ds === s) out.push(...portal(c, Y, 0.62, 0.95));
+    for (const [ds, c] of docks) if (ds === s) out.push(...dock(c, Y));
+    return out;
+  };
+  const all: Primitive[] = [box("slab6D", w + 0.08, d + 0.08, 0.1, 0, 0, 0), box(role, w, d, top, 0, 0, 0), box("shell6C", w + 0.08, d + 0.08, 0.1, 0, 0, top), box("slab6B", w - 0.16, d - 0.16, 0.04, 0, 0, top + 0.12)];
+  for (let s = 0; s < 4; s++) all.push(...turned(face(s), s * Q));
+  return moved(all, o.x ?? 0, o.y ?? 0);
 }

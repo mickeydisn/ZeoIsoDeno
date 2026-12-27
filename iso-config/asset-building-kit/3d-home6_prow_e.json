@@ -54,7 +54,9 @@
             { "key": "3d-home6_prow_e_door_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-home6_prow_e_door_0_4", "keyR": 0, "h": 4 },
             { "key": "3d-home6_prow_e_door_0_5", "keyR": 0, "h": 5 },
-            { "key": "3d-home6_prow_e_door_0_6", "keyR": 0, "h": 6 }
+            { "key": "3d-home6_prow_e_door_0_6", "keyR": 0, "h": 6 },
+            { "key": "3d-home6_prow_e_door_0_7", "keyR": 0, "h": 7 },
+            { "key": "3d-home6_prow_e_door_0_8", "keyR": 0, "h": 8 }
           ]
         },
         {
@@ -66,7 +68,9 @@
             { "key": "3d-home6_prow_e_door_1_3", "keyR": 0, "h": 3 },
             { "key": "3d-home6_prow_e_door_1_4", "keyR": 0, "h": 4 },
             { "key": "3d-home6_prow_e_door_1_5", "keyR": 0, "h": 5 },
-            { "key": "3d-home6_prow_e_door_1_6", "keyR": 0, "h": 6 }
+            { "key": "3d-home6_prow_e_door_1_6", "keyR": 0, "h": 6 },
+            { "key": "3d-home6_prow_e_door_1_7", "keyR": 0, "h": 7 },
+            { "key": "3d-home6_prow_e_door_1_8", "keyR": 0, "h": 8 }
           ]
         },
         {
@@ -77,7 +81,9 @@
             { "key": "3d-home6_prow_e_door_2_2", "keyR": 0, "h": 2 },
             { "key": "3d-home6_prow_e_door_2_3", "keyR": 0, "h": 3 },
             { "key": "3d-home6_prow_e_door_2_4", "keyR": 0, "h": 4 },
-            { "key": "3d-home6_prow_e_door_2_5", "keyR": 0, "h": 5 }
+            { "key": "3d-home6_prow_e_door_2_5", "keyR": 0, "h": 5 },
+            { "key": "3d-home6_prow_e_door_2_6", "keyR": 0, "h": 6 },
+            { "key": "3d-home6_prow_e_door_2_7", "keyR": 0, "h": 7 }
           ]
         }
       ]

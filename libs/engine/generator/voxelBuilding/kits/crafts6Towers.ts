@@ -1,91 +1,90 @@
 /**
- * Works of age 6 that stand apart and rise high: silos in two rows with a glass lift between them, and a cooling works with
- * its hyperboloid tower, tanks and a distillation column. Pure.
+ * Works of age 6 that rise high: the silos, a block of two floors with three great silos on its roof and a stouter one as its
+ * north-west corner, and a cooling works: a power hall with its hyperboloid tower standing on the roof. Pure.
  */
-import { apron, beam, box, cyl, dome, one, rod, type Model, type Primitive, type Rng, rock, spun, TAU, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, cable, cyl, dome, insulator, moved, one, Q, ribbon, rod, type Model, type Primitive, type Rng, rock, spun, TAU, turned, type Vec3, works6 } from "./electricTools.ts";
 
-/** A tall silo of ivory: a foot, bands of enamel, small windows to the front, a cone or a dome on top; `h` high. */
-function silo(x: number, y: number, r: number, h: number, top: "cone" | "dome"): Primitive[] {
-  const out: Primitive[] = [cyl("slab6D", r + 0.07, 0.1, x, y, 0), cyl("shell6B", r + 0.03, 0.22, x, y, 0.1, 16), cyl("shell6", r, h - 0.32, x, y, 0.32, 16)];
+/** A tall silo of ivory: a foot, bands of enamel, small windows to the front, a cone or a dome on top; `h` high above its foot at z0. */
+function silo(x: number, y: number, r: number, h: number, top: "cone" | "dome", z0 = 0): Primitive[] {
+  const z = (v: number): number => z0 + v;
+  const out: Primitive[] = [cyl("slab6D", r + 0.07, 0.1, x, y, z(0)), cyl("shell6B", r + 0.03, 0.22, x, y, z(0.1), 16), cyl("shell6", r, h - 0.32, x, y, z(0.32), 16)];
   const bands = ["och6", "tea6", "cor6"];
-  for (let z = 1.0, i = 0; z < h - 0.5; z += 0.9, i++) out.push(cyl(bands[i % 3], r + 0.03, 0.12, x, y, z, 16));
-  for (let z = 0.6; z < h - 1.0; z += 0.9) for (const k of [-0.14, 0.14]) out.push(box("glass6B", 0.12, 0.04, 0.3, x + k, y - r - 0.01, z));
+  for (let v = 1.0, i = 0; v < h - 0.5; v += 0.9, i++) out.push(cyl(bands[i % 3], r + 0.03, 0.12, x, y, z(v), 16));
+  for (let v = 0.6; v < h - 1.0; v += 0.9) for (const k of [-0.14, 0.14]) out.push(box("glass6B", 0.12, 0.04, 0.3, x + k, y - r - 0.01, z(v)));
   // a walkway ring under the top
-  out.push(cyl("chr6", r + 0.16, 0.03, x, y, h - 0.9, 16));
-  if (top === "dome") return [...out, ...dome(x, y, h - 0.02, r, r * 0.7, ["glass6", "glass6C"], "cop6", 10)];
-  return [...out, cyl("tea6", r + 0.03, 0.4, x, y, h - 0.04, 16, 0.08), cyl("chr6", 0.09, 0.05, x, y, h + 0.36, 8)];
+  out.push(cyl("chr6", r + 0.1, 0.03, x, y, z(h - 0.9), 16));
+  if (top === "dome") return [...out, ...dome(x, y, z(h - 0.02), r, r * 0.7, ["glass6", "glass6C"], "cop6", 10)];
+  return [...out, cyl("tea6", r + 0.03, 0.4, x, y, z(h - 0.04), 16, 0.08), cyl("chr6", 0.09, 0.05, x, y, z(h + 0.36), 8)];
 }
-/** The lift house of the silos: a full block of glass and ivory, 0.8 wide, its floors readable. */
-function lift(x: number, y: number): Primitive[] {
-  const out: Primitive[] = [];
-  for (let f = 0; f < 5; f++) out.push(box(f % 2 ? "glass6B" : "glass6", 0.7, 0.8, 0.8, x, y, f * 0.8), box("shell6", 0.78, 0.88, 0.16, x, y, f * 0.8), box("lit6", 0.2, 0.84, 0.4, x - 0.15 + (f % 3) * 0.14, y, f * 0.8 + 0.28));
-  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(box("cop6", 0.08, 0.08, 4.0, x + a * 0.37, y + b * 0.42, 0));
-  return [...out, box("shell6C", 0.9, 1.0, 0.1, x, y, 4.0), box("tea6", 0.5, 0.6, 0.14, x, y, 4.1)];
-}
-/** A glass bridge between two points, with a rail of chrome above it. */
-const link = (a: Vec3, b: Vec3): Primitive[] => [beam("glass6", a, b, 0.16), beam("chr6", [a[0], a[1], a[2] + 0.12], [b[0], b[1], b[2] + 0.12], 0.035)];
+/** The block of silos: a works of two floors; three great silos on its roof in a row at the back, a stouter silo as its north-west corner;
+ * a lift of glass at the north-east of the roof, a glass gallery at z 3.9 to the silos; a chrome chute from the corner silo down to a cart
+ * of golden grain in front of the corner. */
 function silos(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.42, 1.42], 0.6)];
-  // five stout silos: three at the back, taller, two in front; their tops share one glass gallery
-  const B: Vec3[] = [[-1.25, 0.7, 4.0], [-0.1, 0.7, 4.0], [1.05, 0.7, 4.0]], F: Vec3[] = [[-0.72, -0.4, 2.9], [0.42, -0.4, 2.9]];
-  out.push(...silo(B[0][0], B[0][1], 0.56, B[0][2], "cone"), ...silo(B[1][0], B[1][1], 0.56, B[1][2], "dome"), ...silo(B[2][0], B[2][1], 0.56, B[2][2], "cone"));
-  out.push(...silo(F[0][0], F[0][1], 0.56, F[0][2], "cone"), ...silo(F[1][0], F[1][1], 0.56, F[1][2], "cone"));
-  // the lift house at the right end; the hall of glass that ties the feet of the silos together
-  const lf: Vec3 = [1.46, -0.45, 3.1];
-  out.push(...lift(lf[0], lf[1]), box("glass6B", 2.9, 1.5, 0.9, -0.25, 0.1, 0.1), box("shell6C", 3.0, 1.6, 0.12, -0.25, 0.1, 1.0));
-  // bridges linking the walkways at the tops of the silos and of the lift
-  const top = (s: Vec3): Vec3 => [s[0], s[1], s[2] - 0.9];
-  out.push(...link(top(B[0]), top(B[1])), ...link(top(B[1]), top(B[2])), ...link(top(B[2]), lf), ...link(top(F[0]), top(F[1])), ...link(top(F[0]), top(B[0])));
-  // the inclined conveyor: a glass tube of 0.25 across, from the ground at the front up to the front silo, with ribs of chrome
-  const A: Vec3 = [-1.9, -1.3, 0.05], C: Vec3 = [-0.75, -0.5, 2.8];
-  const at = (t: number, a = 0): Vec3 => [A[0] + (C[0] - A[0]) * t + Math.cos(a) * 0.13, A[1] + (C[1] - A[1]) * t + Math.sin(a) * 0.13, A[2] + (C[2] - A[2]) * t];
-  for (let i = 0; i < 10; i++) out.push(rod(at(i / 10), at((i + 1) / 10), 0.125, 0.125, "glass6", 8));
-  for (const a of [0, 2.09, 4.19]) out.push(beam("chr6", at(0, a), at(1, a), 0.02));
-  for (let i = 1; i < 10; i++) for (let k = 0; k < 3; k++) out.push(beam("chr6", at(i / 10, k * 2.09), at(i / 10, (k + 1) * 2.09), 0.018));
-  // the loading spout over a small cart
-  out.push(rod([-0.9, -0.9, 1.2], [-0.6, -1.1, 0.55], 0.08, 0.08, "chr6", 6), box("cop6B", 0.5, 0.36, 0.22, -0.5, -1.3, 0.1), box("och6", 0.22, 0.22, 0.2, -0.5, -1.3, 0.32), rock("amb6", -0.5, -1.3, 0.6, 0.1, 0.1, 0.06, rng, 0, 1));
+  // the works: door and dock to the north; the north-west corner and the west wall behind the corner silo are blank
+  out.push(...works6({ x: 0, y: 0.2, w: 3.6, d: 2.2, floors: [1.35, 1.2], bands: ["och6", "tea6"], doors: [[0, 0.1]], docks: [[0, 1.15]], blank: [[0, -1.85, -0.45, 0, 2.6], [3, 0.6, 1.2, 0, 2.6]] }));
+  // three great silos on the roof in a row at the back, from the roof to 4.7: a cone, a dome, a cone
+  out.push(...silo(-1.2, 0.65, 0.58, 2.15, "cone", 2.55), ...silo(0, 0.65, 0.58, 2.15, "dome", 2.55), ...silo(1.2, 0.65, 0.58, 2.15, "cone", 2.55));
+  // the stouter silo that is the north-west corner of the block: from the ground to 3.7, a cone on top
+  out.push(...silo(-1.15, -0.7, 0.68, 3.7, "cone"));
+  // the lift: a tower of glass, two floors from 2.55 to 4.3, copper corners, a cap of teal
+  const [lx, ly] = [1.25, -0.4];
+  for (let f = 0; f < 2; f++) out.push(box(f % 2 ? "glass6B" : "glass6", 0.8, 0.8, 0.875, lx, ly, 2.55 + f * 0.875));
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(box("cop6", 0.08, 0.08, 1.75, lx + a * 0.36, ly + b * 0.36, 2.55));
+  // chrome bars on each of the four sides, a few lit panes among them, a band of shell at the middle where the two floors meet
+  for (let s = 0; s < 4; s++) out.push(...moved(turned(ribbon(-0.3, 0.3, -0.43, 2.6, 1.65, 0.2, 0.34, s + 2), s * Q), lx, ly));
+  out.push(box("shell6C", 0.84, 0.84, 0.06, lx, ly, 3.395));
+  out.push(box("tea6", 0.9, 0.9, 0.1, lx, ly, 4.3));
+  // the glass gallery at z 3.9, from the lift to the silos, its rail of chrome above
+  out.push(beam("glass6", [lx, 0, 3.9], [-1.2, 0, 3.9], 0.16), beam("chr6", [lx, 0, 4.0], [-1.2, 0, 4.0], 0.035));
+  // the chute from the corner silo to the cart, the cart in front of the corner, inside the footprint
+  const P0: Vec3 = [-0.81, -1.29, 1.4], P1: Vec3 = [-0.3, -1.25, 0.62];
+  out.push(rod(P0, P1, 0.09, 0.09, "chr6", 8), cyl("chr6B", 0.13, 0.06, P1[0], P1[1], P1[2], 10));
+  out.push(box("cop6B", 0.4, 0.3, 0.3, -0.3, -1.25, 0));
+  [[-0.36, -1.3, 0.36, 0.13], [-0.2, -1.22, 0.38, 0.12], [-0.27, -1.18, 0.42, 0.12], [-0.33, -1.2, 0.44, 0.11]].forEach(([x, y, z, r], i) => out.push(rock(i % 2 ? "amb6" : "och6", x, y, z, r, r, r * 0.8, rng, 0.1, 1)));
   return out;
 }
 
-/** A pipe made of a few rods that sags between two points, of copper or enamel. */
-const pipe = (a: Vec3, b: Vec3, role: string, sag = 0.25): Primitive[] => Array.from({ length: 4 }, (_, i) => {
-  const at = (t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * 4 * t * (1 - t)];
-  return rod(at(i / 4), at((i + 1) / 4), 0.06, 0.06, role, 6);
-});
-/** A tank of ivory on four legs, its ring of copper round its middle. */
-function tank(x: number, y: number, rng: Rng): Primitive[] {
-  const out: Primitive[] = [];
-  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.7; out.push(rod([x + Math.cos(a) * 0.3, y + Math.sin(a) * 0.3, 0], [x + Math.cos(a) * 0.38, y + Math.sin(a) * 0.38, 1.1], 0.05, 0.05, "chr6", 6)); }
-  return [...out, rock("shell6C", x, y, 1.5, 0.42, 0.42, 0.42, rng, 0, 1), cyl("cop6", 0.44, 0.06, x, y, 1.47, 14)];
-}
+/** A sign on a north wall at y -1.7, centred on x: a blue panel 1.0 wide and 1.7 high from z 0.6, a frame of ivory, a big amber bolt. */
+const sign = (x: number): Primitive[] => {
+  const Y = -1.7, z = 1.45, out: Primitive[] = [
+    box("shell6C", 1.12, 0.05, 0.06, x, Y - 0.025, 2.3), box("shell6C", 1.12, 0.05, 0.06, x, Y - 0.025, 0.54),
+    box("shell6C", 0.06, 0.05, 1.7, x - 0.53, Y - 0.025, 0.6), box("shell6C", 0.06, 0.05, 1.7, x + 0.53, Y - 0.025, 0.6),
+    box("azu6", 1.0, 0.07, 1.7, x, Y - 0.035, 0.6),
+  ];
+  const bolt: [number, number][] = [[0.14, 0.62], [-0.16, 0.06], [0.06, 0.06], [-0.14, -0.62]];
+  for (let i = 0; i + 1 < bolt.length; i++) out.push(beam("amb6", [x + bolt[i][0], Y - 0.075, z + bolt[i][1]], [x + bolt[i + 1][0], Y - 0.075, z + bolt[i + 1][1]], 0.16));
+  return out;
+};
+/** The cooling works: a power hall, and standing on its roof the hyperboloid tower, a glow at its foot, its mouth open; signs on
+ * the north and west walls; on the roof three insulators joined by cables, and a copper pipe from the tower down the west wall. */
 function cool(rng: Rng): Primitive[] {
   const out: Primitive[] = [...apron([-1.92, 1.92, -1.92, 1.92], 0.6)];
-  // the cooling tower: a hyperboloid of ivory, copper rings, a glow inside its open top, puffs of white
-  // waisted: wide at the foot, 0.98 at two thirds of the height
-  const [tx, ty] = [-0.5, -0.15], PROF: [number, number][] = [[1.4, 0], [1.2, 0.9], [1.04, 2.0], [0.98, 3.2], [1.03, 4.3], [1.14, 5.2]];
-  const R = (z: number): number => { for (let i = 1; i < PROF.length; i++) if (z <= PROF[i][1]) { const [a, za] = PROF[i - 1], [b, zb] = PROF[i]; return a + ((b - a) * (z - za)) / (zb - za); } return 1.14; };
+  out.push(...works6({ w: 3.4, d: 3.4, floors: [1.35, 1.25], doors: [[0, 0.9]], docks: [[3, 1.1]], blank: [[0, -1.12, -0.08, 0.5, 2.4], [3, -0.92, 0.12, 0.5, 2.4]] }));
+  out.push(...sign(-0.6), ...turned(sign(-0.4), 3 * Q));
+  // the tower: its profile from the roof (2.6) to the mouth (5.5), copper ribs, rings, a checker band near the top
+  const [tx, ty] = [0.25, 0.25], PROF: [number, number][] = [[1.38, 2.6], [1.18, 3.18], [1.02, 3.76], [0.95, 4.34], [1.0, 4.92], [1.1, 5.5]];
+  const R = (z: number): number => { for (let i = 1; i < PROF.length; i++) if (z <= PROF[i][1]) { const [a, za] = PROF[i - 1], [b, zb] = PROF[i]; return a + ((b - a) * (z - za)) / (zb - za); } return 1.1; };
   out.push(...spun(PROF, 24, (i) => (i % 2 ? "shell6" : "shell6B"), tx, ty));
-  // slanting copper legs round the open foot, a glow inside
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; out.push(rod([tx + Math.cos(a) * 1.4, ty + Math.sin(a) * 1.4, 0], [tx + Math.cos(a) * 1.2, ty + Math.sin(a) * 1.2, 1.0], 0.05, 0.05, "cop6", 5)); }
-  out.push(cyl("glow6", 0.8, 0.05, tx, ty, 0.3, 16));
-  // ribs that follow the curve: one beam per ring of the profile, from ring to ring
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU, p = (j: number): Vec3 => [tx + Math.cos(a) * PROF[j][0] * 1.01, ty + Math.sin(a) * PROF[j][0] * 1.01, PROF[j][1]];
     for (let j = 0; j + 1 < PROF.length; j++) out.push(beam("cop6", p(j), p(j + 1), 0.035));
   }
-  // rings of copper, a coral and ivory checker band near the top
-  for (const z of [1.0, 2.2, 3.4, 4.4]) out.push(cyl("cop6", R(z) + 0.05, 0.08, tx, ty, z, 24));
-  out.push(...spun([[R(4.7) + 0.03, 4.7], [R(4.9) + 0.03, 4.9]], 24, (i) => (i % 2 ? "cor6" : "shell6C"), tx, ty));
-  out.push(cyl("glow6", R(5) - 0.06, 0.06, tx, ty, 4.95, 24), rock("ice6", tx + 0.2, ty + 0.1, 5.2, 0.3, 0.3, 0.24, rng, 0.1, 1), rock("ice6", tx - 0.3, ty - 0.2, 5.25, 0.34, 0.34, 0.26, rng, 0.1, 1));
-  // two spherical tanks, one in front, the distillation column with its platforms and ladder of light
-  out.push(...tank(1.35, 1.3, rng), ...tank(0.45, -1.52, rng));
-  const [cx, cy] = [1.35, -1.05];
-  out.push(cyl("cop6B", 0.36, 0.2, cx, cy, 0, 12), cyl("shell6", 0.4, 1.9, cx, cy, 0.2, 12), cyl("cop6", 0.44, 0.3, cx, cy, 2.1, 12, 0.22));
-  for (const z of [0.9, 1.5]) out.push(cyl("chr6", 0.46, 0.05, cx, cy, z, 14));
-  out.push(rod([cx, cy - 0.34, 0.3], [cx, cy - 0.34, 2.1], 0.02, 0.02, "glow6", 4));
-  // the pipes, radius 0.06, from the column to the tanks and from the tanks to the tower
-  out.push(...pipe([1.35, -0.75, 2.2], [1.35, 0.9, 1.5], "cop6"), ...pipe([1.0, 1.1, 1.5], [0.35, 0.4, 2.2], "tea6", 0.2));
-  out.push(...pipe([0.68, -1.4, 1.5], [1.08, -1.19, 1.5], "tea6", 0.1), ...pipe([0.0, -1.35, 1.5], [-0.5, -1.3, 1.0], "cop6", 0.15));
+  for (const z of [2.95, 3.9, 4.55, 5.25]) out.push(cyl("cop6", R(z) + 0.05, 0.08, tx, ty, z, 24));
+  out.push(...spun([[R(4.85) + 0.03, 4.85], [R(5.05) + 0.03, 5.05]], 24, (i) => (i % 2 ? "cor6" : "shell6C"), tx, ty));
+  out.push(cyl("nav6", R(5.5) - 0.06, 0.06, tx, ty, 5.44, 24));
+  // a glow ring at its foot, on the roof
+  out.push(cyl("glow6", 1.36, 0.05, tx, ty, 2.76, 24));
+  // the steam: small heaps of ivory and ice over the mouth, the highest under 6.2
+  for (const [x, y, z, r, role] of [[-0.3, -0.1, 5.6, 0.24, "shell6C"], [-0.05, -0.25, 5.65, 0.26, "ice6"], [0.22, -0.08, 5.6, 0.25, "shell6C"], [-0.12, 0.18, 5.7, 0.22, "ice6"], [0.12, 0.05, 5.8, 0.27, "ice6"]] as const) out.push(rock(role, tx + x, ty + y, z, r, r, r * 0.85, rng, 0.1, 1));
+  // three insulators at the north-west corner of the roof, joined by cables
+  const I: [number, number][] = [[-1.25, -1.2], [-0.8, -1.35], [-1.3, -0.8]], zI = 2.76, k = 1.6;
+  for (const [x, y] of I) out.push(...insulator(x, y, zI, k));
+  const T = (x: number, y: number): Vec3 => [x, y, zI + 0.37 * k];
+  for (let i = 0; i < 3; i++) out.push(...cable(T(I[i][0], I[i][1]), T(I[(i + 1) % 3][0], I[(i + 1) % 3][1]), 0.15));
+  // one thick copper pipe from the tower, over the roof edge, down the west wall into the ground
+  const P: Vec3[] = [[-0.9, -0.25, 2.85], [-1.85, -0.25, 2.85], [-1.85, -0.25, 0]];
+  out.push(rod(P[0], P[1], 0.11, 0.11, "cop6", 10), rod(P[1], P[2], 0.11, 0.11, "cop6", 10), cyl("cop6B", 0.13, 0.05, -1.85, -0.25, 2.825, 10));
   return out;
 }
 

@@ -13,8 +13,7 @@
             { "key": "3d-store5_rack_f_wall_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-store5_rack_f_wall_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-store5_rack_f_wall_0_4", "keyR": 0, "h": 4 },
-            { "key": "3d-store5_rack_f_wall_0_5", "keyR": 0, "h": 5 },
-            { "key": "3d-store5_rack_f_wall_0_6", "keyR": 0, "h": 6 }
+            { "key": "3d-store5_rack_f_wall_0_5", "keyR": 0, "h": 5 }
           ]
         },
         {
@@ -52,8 +51,7 @@
             { "key": "3d-store5_rack_f_door_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-store5_rack_f_door_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-store5_rack_f_door_0_4", "keyR": 0, "h": 4 },
-            { "key": "3d-store5_rack_f_door_0_5", "keyR": 0, "h": 5 },
-            { "key": "3d-store5_rack_f_door_0_6", "keyR": 0, "h": 6 }
+            { "key": "3d-store5_rack_f_door_0_5", "keyR": 0, "h": 5 }
           ]
         },
         {
@@ -64,8 +62,7 @@
             { "key": "3d-store5_rack_f_door_1_2", "keyR": 0, "h": 2 },
             { "key": "3d-store5_rack_f_door_1_3", "keyR": 0, "h": 3 },
             { "key": "3d-store5_rack_f_door_1_4", "keyR": 0, "h": 4 },
-            { "key": "3d-store5_rack_f_door_1_5", "keyR": 0, "h": 5 },
-            { "key": "3d-store5_rack_f_door_1_6", "keyR": 0, "h": 6 }
+            { "key": "3d-store5_rack_f_door_1_5", "keyR": 0, "h": 5 }
           ]
         },
         {
@@ -76,8 +73,7 @@
             { "key": "3d-store5_rack_f_door_2_2", "keyR": 0, "h": 2 },
             { "key": "3d-store5_rack_f_door_2_3", "keyR": 0, "h": 3 },
             { "key": "3d-store5_rack_f_door_2_4", "keyR": 0, "h": 4 },
-            { "key": "3d-store5_rack_f_door_2_5", "keyR": 0, "h": 5 },
-            { "key": "3d-store5_rack_f_door_2_6", "keyR": 0, "h": 6 }
+            { "key": "3d-store5_rack_f_door_2_5", "keyR": 0, "h": 5 }
           ]
         }
       ]
