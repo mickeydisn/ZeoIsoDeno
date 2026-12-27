@@ -167,7 +167,8 @@ export class GameLand {
   private held(cx: number, cy: number): Held {
     let held = this.chunks.get(chunkKey(cx, cy));
     if (held) {
-      held.seen = this.round;
+      // written only when it changes: a plain write here slows every read of the land
+      if (held.seen !== this.round) held.seen = this.round;
       return held;
     }
     const x = cx * CHUNK_SIZE, y = cy * CHUNK_SIZE;
