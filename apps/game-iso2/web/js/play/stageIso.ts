@@ -11,6 +11,8 @@ import type { SceneIso } from "./sceneIso.ts";
 
 /** Chunks made round the player before he walks in, and kept ready while he walks (page side). */
 const REACH = 2, TOTAL = (2 * REACH + 1) ** 2;
+/** How often the land lets go of chunks no longer read (ms), and how many it keeps. */
+const TRIM_MS = 10000, CHUNKS = 200;
 /** The zoom of a game that starts, and px of a tile at zoom 1. */
 const START_ZOOM = 1.5, TILE_PX = 64;
 /** The title: the land goes by slowly (tiles per second). */
@@ -26,6 +28,7 @@ export class StageIso implements GameStage {
   private drawn = false;
   private limit = 0;
   private last = 0;
+  private trimmed = 0;
   private loop: DrawLoop;
   private started = false;
   /** When the player last touched the game, and when the camera or the hand last moved (ms). */
@@ -155,6 +158,7 @@ export class StageIso implements GameStage {
     if (this.spin && this.mode === "free") camera.lookAt(camera.view.x + DRIFT * dt, camera.view.y - DRIFT * dt, this.land().levelAt(Math.floor(camera.view.x), Math.floor(camera.view.y)));
     this.scene.step(dt, this.stopped);
     this.onStep();
+    if (now - this.trimmed >= TRIM_MS) this.trimmed = now, this.land().land.trim(CHUNKS);
     if (camera.view !== this.seen) this.seen = camera.view, this.movedAt = now;
     const ms = performance.now() - from, { spent } = this;
     spent.ms += ms, spent.steps++, spent.worst = Math.max(spent.worst, ms);
