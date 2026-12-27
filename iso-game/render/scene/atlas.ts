@@ -33,8 +33,9 @@ class Page {
   private y = 0;
   private row = 0;
 
-  constructor(readonly level: number) {
+  constructor(readonly level: number, pixel = false) {
     this.ctx.imageSmoothingQuality = "medium";
+    if (pixel) this.ctx.imageSmoothingEnabled = false;
   }
 
   /** Cells come in rows as high as their highest. Null: no room left. */
@@ -43,7 +44,8 @@ class Page {
     if (this.x + w > SIDE) this.x = 0, this.y += this.row, this.row = 0;
     if (w > SIDE || this.y + h > SIDE) return null;
     const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP };
-    this.ctx.drawImage(cell.image, cell.sx + x0, cell.sy + y0, x1 - x0, y1 - y0, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
+    const s = cell.scale ?? 1;
+    this.ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, (x1 - x0) * s, (y1 - y0) * s, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
     this.x += w;
     this.row = Math.max(this.row, h);
     return slot;
@@ -57,12 +59,12 @@ class Shelf {
   pages: Page[] = [];
   used = 0;
   full = false;
-  constructor(readonly level: number, readonly made = 0) {}
+  constructor(readonly level: number, readonly made = 0, private pixel = false) {}
 
   add(cell: Cell): Slot | null {
     let slot = this.pages.at(-1)?.add(cell) ?? null;
     if (!slot && this.pages.length < PAGES) {
-      const page = new Page(this.level);
+      const page = new Page(this.level, this.pixel);
       this.pages.push(page);
       slot = page.add(cell);
     }
@@ -80,13 +82,15 @@ export class Atlas {
   /** `most`: new cells per picture. */
   constructor(private most = NEW) {}
 
+  /** Size the cells are kept at (`SceneSheets.scale`): a larger copy would show nothing more. */
+  scale = 1;
 
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
   begin(q: number, now: number): void {
-    const level = LEVELS.find((l) => l >= q * 0.95) ?? 1;
+    const level = Math.min(LEVELS.find((l) => l >= q * 0.95) ?? 1, this.scale);
     let shelf = this.shelves.get(level);
     // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
-    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now));
+    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1));
     shelf.used = now;
     for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
     this.shelf = shelf;

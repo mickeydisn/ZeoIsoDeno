@@ -13,6 +13,8 @@ export class StillGround {
   private of = "";
   /** The view as drawn last, all its squares being there. */
   private seen = "";
+  /** Drawn pixel by pixel. */
+  pixel = false;
 
   constructor(private ground: GroundPictures, private empty: string) {}
 
@@ -26,6 +28,7 @@ export class StillGround {
     const again = this.seen === key();
     if (again && (this.ctx?.canvas.width !== w || this.ctx.canvas.height !== h)) this.ctx = new OffscreenCanvas(w, h).getContext("2d", { alpha: false })! as Ctx;
     const on = again ? this.ctx! : to;
+    if (this.pixel) on.imageSmoothingEnabled = false;
     on.fillStyle = this.empty;
     on.fillRect(0, 0, w, h);
     const more = this.ground.draw(on, screen);

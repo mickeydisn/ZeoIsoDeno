@@ -54,8 +54,10 @@ export class MoodPass {
     const x = e.cx * e.size, y = e.cy * e.size, side = e.n * e.size, { clouds } = this, q = screen.zoom * HAZE;
     const left = screen.x(x, y + side) - EDGE * q, top = screen.y(x + side, y + side, screen.view.z) - EDGE * q;
     const right = left + clouds.width * q, bottom = top + clouds.height * q;
+    const soft = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(clouds, left, top, right - left, bottom - top);
+    ctx.imageSmoothingEnabled = soft;
     // all is unknown around it
     ctx.fillStyle = CLOUD;
     const x0 = Math.max(0, left), x1 = Math.min(screen.w, right);
@@ -101,10 +103,10 @@ export class MoodPass {
       if (px + rx < 0 || px - rx > w || py + ry < 0 || py - ry > h) continue;
       l.drawImage(this.spot(lamp.color ?? LAMP), px - rx, py - ry, 2 * rx, 2 * ry);
     }
-    for (const { cell: { image, sx, sy, box }, x, y, q, alpha } of glows) {
+    for (const { cell: { image, sx, sy, box, scale: s = 1 }, x, y, q, alpha } of glows) {
       const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
       l.globalAlpha = Math.min(1, mood.night * alpha);
-      l.drawImage(image, sx + box.x0, sy + box.y0, bw, bh, x / LOW, y / LOW, bw * q / LOW, bh * q / LOW);
+      l.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, x / LOW, y / LOW, bw * q / LOW, bh * q / LOW);
     }
     ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(this.light, 0, 0, w * LOW, h * LOW);

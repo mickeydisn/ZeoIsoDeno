@@ -448,10 +448,10 @@ export class SpritePass {
   }
 
   private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number, rank = 1): void {
-    const j = this.next(depth, rank), slot = this.atlas.slot(cell), k = slot ? this.atlas.level : 1;
+    const j = this.next(depth, rank), slot = this.atlas.slot(cell), s = cell.scale ?? 1, k = slot ? this.atlas.level : s;
     j.image = slot ? slot.canvas : cell.image;
-    j.sx = slot ? slot.x + (a - cell.box.x0) * k : cell.sx + a;
-    j.sy = slot ? slot.y : cell.sy + cell.box.y0;
+    j.sx = slot ? slot.x + (a - cell.box.x0) * k : (cell.sx + a) * s;
+    j.sy = slot ? slot.y : (cell.sy + cell.box.y0) * s;
     j.sw = (b - a) * k;
     j.sh = (cell.box.y1 - cell.box.y0) * k;
     j.dx = left;

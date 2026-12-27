@@ -19,7 +19,7 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { type Definition, definitionOf, drawnRatio } from "./definition.ts";
+import { type Definition, drawnRatio } from "./definition.ts";
 import type { Demo } from "./demo.ts";
 
 /** Px at zoom 1 of one level of an item. */
@@ -50,7 +50,6 @@ export class DemoScene {
   /** Called at the end of each picture (the card of a unit follows its piece). */
   onFrame: () => void = () => {};
   land: GameLand;
-  private definition = definitionOf(null);
   private growings: Growings;
   private list = new DrawList();
   private demo: Demo | null = null;
@@ -67,16 +66,18 @@ export class DemoScene {
   /** The quarter framed, until somebody moves the map: it is framed again when it grows out of sight. */
   private framed: { ids: number[]; free: () => Free; closest: number } | null = null;
 
-  constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }) {
+  constructor(private canvas: HTMLCanvasElement, private conf: MapConf, private files: PlantFiles, on: { landed(): void; sheets(left: number): void; failed(e: string): void; stats(m: SceneToPage["stats"]): void }, private definition: Definition) {
     this.land = this.makeLand(conf);
     this.client = new SceneClient({
       worker: new Worker(new URL("./sceneWorker.ts", import.meta.url), { type: "module" }),
       canvas,
       levelAt: this.levelAt,
-      start: { cartoon: true, game: { conf, files, town: null } },
+      start: { cartoon: true, game: { conf, files, town: null }, pictures: { scale: definition.scale, palette: definition.palette } },
       on: { landed: on.landed, sheets: (m) => on.sheets(m.left), failed: (m) => on.failed(m.message), stats: on.stats },
     });
     this.client.camera.zoomMin = FAR;
+    // the canvas is stretched to the window: its pixels stay square
+    if (definition.scale < 1) canvas.style.imageRendering = "pixelated";
     this.grow = growOffPage(() => new Worker(new URL("./growWorker.ts", import.meta.url), { type: "module" }));
     this.growings = new Growings((build) => this.demo?.def(build).grows?.config);
     this.growings.calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,12 +90,6 @@ export class DemoScene {
   private size(): void {
     this.client.resize(innerWidth, innerHeight, drawnRatio(this.definition, devicePixelRatio));
     this.touched();
-  }
-
-  /** How fine the map is drawn from now on. */
-  define(definition: Definition): void {
-    this.definition = definition;
-    this.size();
   }
 
   /** Another ground, before its game is read. */

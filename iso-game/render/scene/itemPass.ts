@@ -51,6 +51,7 @@ export class ItemPass {
     if (!at.length || screen.zoom < MIN_ZOOM) return;
     this.make(labels, screen.zoom);
     const t = (now - list.itemsSince) / 1000, { w, h } = screen, { land, smalls, atlas } = this;
+    const soft = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false;
     for (let i = 0; i < at.length; i += ITEM_STRIDE) {
       const vx = at[i + 3], vy = at[i + 4], x = at[i] + vx * t, y = at[i + 1] + vy * t;
@@ -65,7 +66,7 @@ export class ItemPass {
       ctx.drawImage(atlas, s.x, s.y, s.w, s.h, Math.round(sx + s.ox), Math.round(sy + s.oy), s.w, s.h);
       this.drawn++;
     }
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = soft;
   }
 
   private make(labels: string[], zoom: number): void {
@@ -91,9 +92,11 @@ export class ItemPass {
     this.atlas = new OffscreenCanvas(Math.max(1, x), tall);
     const ctx = this.atlas.getContext("2d")!;
     ctx.imageSmoothingQuality = "medium";
+    if (cells.some((c) => c?.scale)) ctx.imageSmoothingEnabled = false;
     this.smalls.forEach((s, i) => {
       const c = cells[i], b = c?.box;
-      if (c && b) ctx.drawImage(c.image, c.sx + b.x0, c.sy + b.y0, b.x1 - b.x0, b.y1 - b.y0, s.x, 0, s.w, s.h);
+      const k = c?.scale ?? 1;
+      if (c && b) ctx.drawImage(c.image, (c.sx + b.x0) * k, (c.sy + b.y0) * k, (b.x1 - b.x0) * k, (b.y1 - b.y0) * k, s.x, 0, s.w, s.h);
       else {
         ctx.fillStyle = "#d9a441";
         ctx.fillRect(s.x, 0, s.w, s.h);

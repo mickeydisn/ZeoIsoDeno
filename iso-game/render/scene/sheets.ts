@@ -66,6 +66,8 @@ export interface Cell {
   shape: CellShape;
   /** The part of the cell that holds something, sheet px. */
   box: { x0: number; y0: number; x1: number; y1: number };
+  /** Px of `image` for one px of the sheet, when less than 1: `sx`, `sy` and `box` stay in sheet px. */
+  scale?: number;
 }
 interface Kept extends Cell {
   /** The side of the view it was last asked in, counted from the start. */
@@ -103,6 +105,8 @@ export class SceneSheets {
   /** Where the cells are cut: in plain memory, so the whole sheet never goes to the graphics card. */
   private bench = new OffscreenCanvas(1, 1);
   private bench2d = this.bench.getContext("2d", { willReadFrequently: true })!;
+  /** Where a cell is made smaller, when `scale` is under 1. */
+  private small: OffscreenCanvas | null = null;
 
   constructor(
     private origin: string,
@@ -112,6 +116,8 @@ export class SceneSheets {
       missing: (label: string) => void;
       outline: (label: string, dir: SceneDir, outline: CellOutline) => void;
     },
+    /** Size the cells are kept at, part of the sheet's (1, 0.5 or 0.25): less memory, drawn pixel by pixel. */
+    readonly scale = 1,
   ) {}
 
   /** Learns the labels of these groups; loads nothing. */
@@ -391,29 +397,46 @@ export class SceneSheets {
       x0 = Math.min(x0, x), x1 = Math.max(x1, x + 1), y0 = Math.min(y0, y), y1 = Math.max(y1, y + 1);
     }
     const pad = (v: number, max: number) => Math.max(0, Math.min(max, v * STEP));
-    const box = x1 > x0 ? { x0: pad(x0 - 1, cw), y0: pad(y0 - 1, ch), x1: pad(x1 + 1, cw), y1: pad(y1 + 1, ch) } : { x0: 0, y0: 0, x1: 1, y1: 1 };
+    const held = x1 > x0 ? { x0: pad(x0 - 1, cw), y0: pad(y0 - 1, ch), x1: pad(x1 + 1, cw), y1: pad(y1 + 1, ch) } : { x0: 0, y0: 0, x1: 1, y1: 1 };
+    // made smaller: a whole number of px of the copy, outwards (the px added are empty)
+    const iw = held.x1 - held.x0, ih = held.y1 - held.y0, unit = this.scale < 1 ? 1 / this.scale : 1;
+    const w = Math.ceil(iw / unit) * unit, h = Math.ceil(ih / unit) * unit;
+    const box = { x0: held.x0, y0: held.y0, x1: held.x0 + w, y1: held.y0 + h };
     const cell: Cell & { outline: CellOutline } = {
-      image: this.copy(l.sheet, sx + box.x0, sy + box.y0, box.x1 - box.x0, box.y1 - box.y0),
+      image: this.copy(l.sheet, sx + box.x0, sy + box.y0, iw, ih, w, h),
       sx: -box.x0,
       sy: -box.y0,
       shape: l.shape,
       box,
       outline: outlineOf(l.shape, STEP, cols, alphas),
     };
+    if (this.scale < 1) cell.scale = this.scale;
     if (filter) {
-      const w = box.x1 - box.x0, h = box.y1 - box.y0, own = new OffscreenCanvas(w, h);
-      this.drawRect(l.sheet, own.getContext("2d", { willReadFrequently: true })!, sx + box.x0, sy + box.y0, w, h);
+      const own = new OffscreenCanvas(w, h);
+      this.drawRect(l.sheet, own.getContext("2d", { willReadFrequently: true })!, sx + box.x0, sy + box.y0, iw, ih);
       const changed = colorVariation(own, canvasFilterStrToValue(filter));
-      if (changed) cell.image = changed;
+      if (changed) cell.image = this.scale < 1 ? this.shrink(changed as OffscreenCanvas) : changed;
     }
     return cell;
   }
 
-  private copy(sheet: Sheet, x: number, y: number, w: number, h: number): ImageBitmap {
-    this.bench.width = w;
-    this.bench.height = h;
+  /** The px (x, y, w, h) of the sheet as a picture of (width, height) sheet px, at the size of the cells. */
+  private copy(sheet: Sheet, x: number, y: number, w: number, h: number, width: number, height: number): ImageBitmap {
+    this.bench.width = width;
+    this.bench.height = height;
     this.drawRect(sheet, this.bench2d, x, y, w, h);
-    return this.bench.transferToImageBitmap();
+    return this.scale < 1 ? this.shrink(this.bench) : this.bench.transferToImageBitmap();
+  }
+
+  /** Averaged, from the whole copy at once: strip by strip would leave seams. */
+  private shrink(from: OffscreenCanvas): ImageBitmap {
+    const small = this.small ??= new OffscreenCanvas(1, 1);
+    small.width = from.width * this.scale;
+    small.height = from.height * this.scale;
+    const ctx = small.getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(from, 0, 0, small.width, small.height);
+    return small.transferToImageBitmap();
   }
 
   /** Draws the px (x, y, w, h) of an open sheet into `ctx` at (dx, dy): from its whole picture, or from each strip it crosses. */
@@ -445,7 +468,7 @@ async function solidOf(file: Blob, sheet: { width: number; height: number }): Pr
 const weight = (b?: ImageBitmap): number => b ? b.width * b.height * 4 : 0;
 /** The bytes of an open sheet: its whole picture, or all its strips. */
 const heldBy = (s: Sheet): number => s.bitmap ? weight(s.bitmap) : (s.strips?.parts ?? []).reduce((n, p) => n + weight(p), 0);
-const room = ({ box }: Cell): number => (box.x1 - box.x0) * (box.y1 - box.y0) * 4;
+const room = ({ box, scale = 1 }: Cell): number => (box.x1 - box.x0) * scale * (box.y1 - box.y0) * scale * 4;
 
 /** The size of a picture, from the first bytes of its file; null: not a PNG. */
 export async function pngSize(file: Blob): Promise<{ width: number; height: number } | null> {

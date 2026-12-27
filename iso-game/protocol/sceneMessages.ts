@@ -38,6 +38,13 @@ export interface SceneToWorker {
     cartoon?: boolean;
     /** Sheet groups (Asset Manager) the game may draw; absent: all. A sheet is loaded when it is first drawn. */
     groups?: string[];
+    /** Lighter pictures. Absent: the sheets' own size, drawn smooth, their own colours. */
+    pictures?: {
+      /** Size the cells are kept at (1, 0.5 or 0.25); under 1 they are drawn pixel by pixel. */
+      scale: number;
+      /** Each picture is brought to the pixel-art palette. */
+      palette?: boolean;
+    };
     /** The land of a game, instead of a saved world or a map config. */
     game?: GameLandWanted;
   };

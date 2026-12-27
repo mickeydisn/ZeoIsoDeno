@@ -64,9 +64,9 @@ class SceneWorker {
       loaded: () => (this.drawer?.sheetsLoaded(), this.loop.wake()),
       missing: (label) => send("missing", { label }),
       outline: (label, dir, outline) => send("outline", { label, dir, outline }),
-    });
+    }, m.pictures?.scale);
     sheets.learn(m.groups ? configs.filter((g) => m.groups!.includes(g.group)) : configs);
-    this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false, (state) => send("effects", state));
+    this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false, (state) => send("effects", state), m.pictures?.palette);
     this.drawer.onTurned = (turn) => send("turned", { turn });
     this.drawer.onDrawn = (at) => send("drawn", at);
     for (const e of this.early) this.play(e, this.drawer);

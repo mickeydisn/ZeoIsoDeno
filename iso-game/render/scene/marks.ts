@@ -140,7 +140,8 @@ export class Marks {
     const cell = m.label ? this.sheets.cell(m.label, "NE") : null;
     if (cell) {
       const { x0, y0, x1, y1 } = cell.box, k = 18 / Math.max(x1 - x0, y1 - y0);
-      ctx.drawImage(cell.image, cell.sx + x0, cell.sy + y0, x1 - x0, y1 - y0, -(x1 - x0) * k / 2, -19 - (y1 - y0) * k / 2, (x1 - x0) * k, (y1 - y0) * k);
+      const s = cell.scale ?? 1;
+      ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, (x1 - x0) * s, (y1 - y0) * s, -(x1 - x0) * k / 2, -19 - (y1 - y0) * k / 2, (x1 - x0) * k, (y1 - y0) * k);
     } else if (m.text) write(ctx, m.text, 0, -18, 15, "#fff");
   }
 }

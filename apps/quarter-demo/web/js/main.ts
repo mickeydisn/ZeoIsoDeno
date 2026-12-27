@@ -55,18 +55,18 @@ async function start(): Promise<void> {
   let ground: Ground = first.ground;
   let demo!: Demo; // set by enter(), before any panel reads it
 
+  const definition = definitionOf(readLocal(CONFIG).definition);
   const scene = new DemoScene(canvas, groundConf(base, ground), { models: plants.models, sheets: plants.sheets }, {
     landed: () => loading.classList.add("gone"),
     sheets: () => {},
     failed: (m) => failed(m),
     stats: (m) => (globalThis as unknown as { demoStats: unknown }).demoStats = m,
-  });
+  }, definition);
 
-  const definition = definitionOf(readLocal(CONFIG).definition);
-  scene.define(definition);
   const ui = new Ui(byId("ui"), scene, {
     create: (pick) => create(pick),
-    define: (d: Definition) => (writeLocal(CONFIG, { definition: d.id }), scene.define(d)),
+    // the pictures are made at the start: the page is loaded again, the quarter is in the store
+    define: (d: Definition) => (writeLocal(CONFIG, { definition: d.id }), location.reload()),
     // after the menus are drawn again: their part of the window is read by the frame
     reframe: () => setTimeout(() => scene.refit(), 60),
   }, first, definition);

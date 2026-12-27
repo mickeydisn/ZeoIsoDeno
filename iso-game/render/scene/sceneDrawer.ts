@@ -9,6 +9,7 @@ import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
+import { PalettePass } from "./effects/palette.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { SceneLand } from "./land.ts";
@@ -42,6 +43,10 @@ export class SceneDrawer {
   /** The pieces of the ground pictures, side by side. */
   private pieces = new Atlas(Infinity);
   private items: ItemPass;
+  /** The pictures are drawn pixel by pixel (cells kept smaller). */
+  private pixel: boolean;
+  /** The pixel-art colours, last pass over each picture; null: the colours as they are. */
+  private palette: PalettePass | null = null;
   private marks: Marks;
   private mood: MoodPass;
   /** Null until the player first asks for them. */
@@ -78,7 +83,7 @@ export class SceneDrawer {
   private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
   private pictures = 0;
 
-  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}) {
+  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}, palette = false) {
     this.ctx = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
     this.land = new SceneLand({
       ask: askLand,
@@ -97,6 +102,10 @@ export class SceneDrawer {
     this.marks = new Marks(this.land, sheets);
     this.mood = new MoodPass(this.land);
     this.list = new SceneList(this.ground);
+    this.pixel = sheets.scale < 1;
+    this.pieces.scale = this.sprites.atlas.scale = sheets.scale;
+    this.still.pixel = this.pixel;
+    if (palette) this.palette = new PalettePass();
   }
 
   size(w: number, h: number, ratio: number): void {
@@ -207,6 +216,8 @@ export class SceneDrawer {
     if (wait !== undefined) this.waits.n++, this.waits.sum += wait, this.waits.max = Math.max(this.waits.max, wait);
     const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
     this.screen = screen;
+    // said at each picture: a canvas resized forgets it
+    if (this.pixel) page.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
     let t = performance.now();
     const lap = (layer: Layer) => {
       const end = performance.now();
@@ -223,7 +234,9 @@ export class SceneDrawer {
     this.items.draw(ctx, screen, list, now);
     lap("items");
     const hide = this.bare || this.turning.running ? this.player : undefined;
-    this.sprites.draw(fx ? this.effects!.things() : ctx, screen, list, this.player, now, dt, hide);
+    const things = fx ? this.effects!.things() : ctx;
+    if (this.pixel) things.imageSmoothingEnabled = false;
+    this.sprites.draw(things, screen, list, this.player, now, dt, hide);
     if (fx) this.effects!.join();
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
@@ -241,6 +254,7 @@ export class SceneDrawer {
       more = true;
       if (!this.turning.running) this.back = now, this.onTurned(this.turn);
     }
+    this.palette?.apply(page);
     // in a pause a step begun is still ended
     const goes = more || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
@@ -269,6 +283,7 @@ export class SceneDrawer {
     if (!who) return;
     if (alone.width !== screen.w || alone.height !== screen.h) alone.width = screen.w, alone.height = screen.h;
     const ctx = alone.getContext("2d")!, night = this.list.mood.night;
+    if (this.pixel) ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, screen.w, screen.h);
     this.sprites.alone(ctx, screen, who, night, now);
     if (night > 0.01) {
@@ -287,6 +302,7 @@ export class SceneDrawer {
     const screen = this.effects?.again(this.ctx, now);
     if (!screen) return false;
     this.marks.over(this.ctx, screen, this.list.marks.values(), now);
+    this.palette?.apply(this.ctx);
     this.pictures++;
     return true;
   }
@@ -321,10 +337,11 @@ export class SceneDrawer {
   private paintLabel(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {
     const cell = this.sheets.named(name);
     if (!cell) return false;
+    if (this.pixel) ctx.imageSmoothingEnabled = false;
     const [ax, ay] = cellAnchor(cell.shape, 1, 1), { x0, y0, x1, y1 } = cell.box, w = x1 - x0, h = y1 - y0;
-    const slot = this.pieces.slot(cell), k = this.pieces.level, x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
+    const s = cell.scale ?? 1, slot = this.pieces.slot(cell), k = this.pieces.level, x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
     if (slot) ctx.drawImage(slot.canvas, slot.x, slot.y, w * k, h * k, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
-    else ctx.drawImage(cell.image, cell.sx + x0, cell.sy + y0, w, h, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
+    else ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, w * s, h * s, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
     return true;
   }
 }

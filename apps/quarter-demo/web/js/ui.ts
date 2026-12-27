@@ -267,7 +267,7 @@ export class Ui {
     this.draw();
   }
 
-  /** The configuration: how fine the map is drawn. It is applied and kept at once. */
+  /** The configuration: how fine the map is drawn. It is kept, and the page loads again with it. */
   private configView(): HTMLElement {
     const px = (d: Definition) => [innerWidth, innerHeight].map((n) => Math.round(n * drawnRatio(d, devicePixelRatio))).join(" × ");
     const levels = h("div", { class: "levels", attrs: { role: "group", "aria-label": "Définition des images" } }, ...DEFINITIONS.map((d) => {
@@ -280,6 +280,7 @@ export class Ui {
   }
 
   private define(d: Definition): void {
+    if (d.id === this.definition.id) return;
     this.definition = d;
     this.act.define(d);
     this.draw();
