@@ -6,13 +6,14 @@
 import { newGraphIndex, routeSpan } from "../graph.ts";
 import { courtOf, courtTiles, opensOn } from "../courts.ts";
 import { growStamp, levelsOf } from "../quarterGround.ts";
-import { type GrowGround, startAsk } from "../growing.ts";
+import { firstAsk, type GrowGround, startAsk } from "../growing.ts";
 import { withFarm } from "../nourriture.ts";
 import { givesItem, harvestRuleFor } from "../rules.ts";
 import { footprintOf } from "../footprints.ts";
 import { campRefusal } from "../quarterRoom.ts";
 import { revealed } from "../fog.ts";
 import type { BuildDef, Placed, Point } from "../types.ts";
+import { MINES } from "../cityMayor/ground.ts";
 import { CityPlan } from "./cityPlan.ts";
 import type { Hands } from "./hands.ts";
 import { type Box, box, cross, within } from "../streets/plots.ts";
@@ -30,6 +31,10 @@ const QUARTERS = 80;
 const SPREAD = 24;
 /** When the city is full: how much of a new quarter's box may lie on land another one keeps for its growth. */
 const SQUEEZE = 0.1;
+/** The same for a quarter of mines. */
+const CROWDED = 0.35;
+/** What a second deposit in reach of the same mines is worth, in tiles. */
+const TWICE = 15;
 /** The square of the monuments and the small things round the fire, from the camp: no quarter there. */
 const PLAZA = { x0: -13, x1: 7, y0: -13, y1: 7 };
 /** The part of it only the monuments may take. */
@@ -39,7 +44,7 @@ const MONUMENTS = { x0: -13, x1: -2, y0: -13, y1: -2 };
 export const BOXES: Record<string, Box> = {
   grow_home1: box(-11, 10, -2, 14), grow_research1: box(-11, 11, -2, 11), grow_harvest1: box(-11, 11, -2, 11), grow_craft1: box(-9, 9, -2, 11), grow_store1: box(-7, 3, -2, 7),
   grow_home2: box(-14, 14, -2, 15), grow_craft2: box(-13, 14, -2, 15), grow_farm2: box(-14, 15, -2, 15), grow_store2: box(-6, 11, -3, 9), grow_research2: box(-13, 13, -2, 14),
-  grow_stone: box(-17, 3, -3, 11), grow_home3: box(-9, 10, -2, 17), grow_craft3: box(-13, 14, -2, 15), grow_research3: box(-10, 11, -2, 16),
+  grow_mine2: box(-9, 9, -2, 13), grow_stone: box(-17, 3, -3, 11), grow_home3: box(-9, 10, -2, 17), grow_craft3: box(-13, 14, -2, 15), grow_research3: box(-10, 11, -2, 16),
   grow_home4: box(-11, 13, -2, 19), grow_store4: box(-13, 16, -8, 20), grow_research4: box(-10, 15, -2, 20), grow_craft4: box(-11, 13, -2, 19),
 };
 export const BIG = box(-12, 15, -2, 20);
@@ -88,16 +93,16 @@ export class Land {
     return s;
   }
 
-  /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). */
-  source(item: string): Point | null {
-    const { p } = this, turn = Math.floor(p.s.time / 600);
+  /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). `seam`: a deposit only. */
+  source(item: string, seam = false): Point | null {
+    const { p } = this, name = seam ? `${item} seam` : item, turn = Math.floor(p.s.time / 600);
     if (turn !== this.turn) [this.turn, this.far] = [turn, new Map()];
-    let at = this.far.get(item);
+    let at = this.far.get(name);
     if (at !== undefined) return at;
     at = null;
     let best = -Infinity;
     const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
-    for (const q of p.world.of(item)) {
+    for (const q of seam ? this.seams(item) : p.world.of(item)) {
       const d = dist(q, this.camp);
       // full of it, it would not be better than the best one: not looked at
       if (d > 280 || (q.x + q.y) % 2 || RICH * 4 - d <= best) continue;
@@ -105,9 +110,11 @@ export class Land {
       const worth = Math.min(RICH, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
     }
-    this.far.set(item, at);
+    this.far.set(name, at);
     return at;
   }
+  /** The deposits of `item`: what a mine digs, not the loose rocks. */
+  private seams = (item: string) => this.p.world.of(item).filter((t) => this.p.world.view.amount?.(t.x, t.y) !== undefined);
   /** The plants giving `item` around, those the fields have grown included (as the rules count them). */
   standing(mid: Point, radius: number, item: string): number {
     const { p } = this, view = withFarm(p.world.view, p.s)!;
@@ -180,20 +187,31 @@ export class Land {
    * No box left: farther out, then a little of another quarter's land is taken (it grows less there) rather than none at all.
    */
   private growSpot(def: BuildDef, from: Point, held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, asked?: string): Spot | null {
+    // the pickers stand by what they take, the street comes to them
+    if (def.id.startsWith("grow_harvest") && !outpost && from === this.camp) {
+      const spot = this.boxSpot(def, from, held, outpost, asked, 0, QUARTERS);
+      if (spot) return spot;
+    }
     const planned = outpost || from !== this.camp || def.grows!.kinds.some((k) => k.near === "ore") ? null : this.plan.quarter(def, asked);
     if (planned) return { ...planned, cells: [planned], road: [] };
     const far = QUARTERS + this.spread(), at = (reach: number, lap: number) => this.boxSpot(def, from, held, outpost, asked, lap, reach);
-    return at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, SQUEEZE);
+    // a mine has no choice: its deposit is where it is
+    return at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, def.grows!.kinds.some((k) => k.near === "ore") ? CROWDED : SQUEEZE);
   }
 
   /** `lap`: the share of the box that may lie on the boxes of the others. */
   private boxSpot(def: BuildDef, from: Point, held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, asked: string | undefined, lap: number, most: number): Spot | null {
     const { p } = this, land = p.world.view.growLand!(p.s), picks = def.id.startsWith("grow_harvest"), plaza = this.plaza(PLAZA);
     // a quarter of mines is founded beside a deposit, never on one (campRefusal)
-    const mines = def.grows!.kinds.some((k) => k.near === "ore"), ore = mines ? this.source(asked ?? "stone") : null;
+    const mines = def.grows!.kinds.some((k) => k.near === "ore"), ore = mines ? this.source(asked ?? "stone", true) : null;
     if (mines && !ore) return null;
-    const seams = mines ? p.world.of(asked ?? "stone").filter((s) => dist(s, ore!) < 60) : [], near = def.grows!.reach - 4;
+    const near = def.grows!.reach - 4, about = (item: string) => this.seams(item).filter((s) => dist(s, ore!) < 60);
+    const seams = mines ? about(asked ?? "stone") : [], digs = (list: Point[], t: Point) => list.some((s) => Math.abs(s.x - t.x) <= near && Math.abs(s.y - t.y) <= near);
+    // the other deposits this quarter could dig from the same place
+    const also = mines ? [...new Set(def.grows!.kinds.flatMap((k) => k.near === "ore" ? this.p.def(k.gives!.work!.build).extractor?.item ?? [] : []))].filter((i) => i !== (asked ?? "stone")).map(about).filter((l) => l.length) : [];
     if (ore) from = ore, outpost ||= this.isOutpost(ore);
+    // room is left about the deposits for a mine, but by those who want that very thing
+    const keep = picks ? [...new Set(p.rules.builds.flatMap((b) => b.age <= p.s.age + 1 && b.extractor && b.extractor.item !== asked ? [b.extractor.item] : []))].flatMap(this.seams).filter((s) => dist(s, from) < 90) : [];
     const reach = mines ? 26 : outpost ? 20 : picks ? 58 : most, step = outpost ? 1 : 2, list: { x: number; y: number; value: number }[] = [];
     for (let x = Math.floor(from.x) - reach; x <= from.x + reach; x += step) {
       for (let y = Math.floor(from.y) - reach; y <= from.y + reach; y += step) {
@@ -201,6 +219,7 @@ export class Land {
         if (d > reach || this.bad.has(`${def.id} ${x},${y}`) || (!outpost && cross(own, plaza))) continue;
         const others = held.boxes.filter((b) => cross(own, b));
         if (others.length && !lap) continue;
+        if (keep.some((s) => within(box(own.x0 - MINES, own.x1 + MINES, own.y0 - MINES, own.y1 + MINES), s.x, s.y))) continue;
         const level = land.level(x, y);
         let good = 0, all = 0, over = 0;
         for (let a = own.x0; a <= own.x1; a += 2) {
@@ -215,6 +234,7 @@ export class Land {
         if (share < (outpost || mines ? 0.4 : 0.6) || over / all > lap) continue;
         // the middle of the box is what must be near, not the door
         let value = -dist({ x: (own.x0 + own.x1) / 2, y: (own.y0 + own.y1) / 2 }, from) - 70 * (1 - share) - 200 * over / all;
+        for (const l of also) if (digs(l, { x, y })) value += TWICE;
         if (picks) {
           for (const [item, want, worth] of [["wood", 16, 2], ["stone", 9, 2.5], ["fiber", 10, 0.7], ["meat", 4, 1.5], ["hide", 3, 1]] as const) {
             const n = Math.min(want, this.standing({ x, y: y - 2 }, item === "meat" || item === "hide" ? 9 : 5, item));
@@ -223,7 +243,7 @@ export class Land {
           }
           if (asked) {
             const n = this.standing({ x, y: y - 2 }, asked === "meat" || asked === "hide" ? 9 : 5, asked);
-            if (n < 3) continue;
+            if (n < (p.rules.builds.find((b) => b.extractor?.item === asked)?.extractor!.need ?? 3)) continue;
             value += 10 * Math.min(12, n);
           }
         }
@@ -231,11 +251,14 @@ export class Land {
       }
     }
     let tries = 0;
+    const shut: Point[] = [];
     for (const t of list.sort((a, b) => b.value - a.value)) {
-      if (mines && !seams.some((s) => Math.abs(s.x - t.x) <= near && Math.abs(s.y - t.y) <= near)) continue;
+      // no way to the deposit from there: none from the tiles beside either
+      if (mines && (!digs(seams, t) || shut.some((q) => dist(q, t) < 4))) continue;
       if (!this.allowed(def, t, held.cells)) continue;
-      if (this.stands(def, t, outpost, held)) return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };
+      if (this.stands(def, t, outpost, held) && (!mines || this.reaches(def, t, asked ?? "stone"))) return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };
       this.bad.add(`${def.id} ${t.x},${t.y}`);
+      shut.push(t);
       if (++tries > 30) return null;
     }
     return null;
@@ -253,6 +276,15 @@ export class Land {
     if (!start) return false;
     const mine = new Set([...held.cells, ...start.map((c) => key(c.x, c.y))]);
     return outpost || !!this.road(this.around(start, mine), mine, held.boxes, false);
+  }
+
+  /** Would a quarter of mines founded at `t` grow a mine of `item`? Tried with the generator: the way to a deposit may be shut. */
+  private reaches(def: BuildDef, t: Point, item: string): boolean {
+    const { p } = this, { s, rules, world: { view } } = p;
+    const kind = def.grows!.kinds.find((k) => k.near === "ore" && p.def(k.gives!.work!.build).extractor?.item === item);
+    if (!p.answer || !kind) return true;
+    const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
+    return start.ok && p.answer(def, firstAsk(s, rules, view, def.id, t, start, kind.id)).ok;
   }
 
   /** The tiles the start of a quarter takes at `t`, or null: no room. Nobody to ask the generator at once: its first tile. */

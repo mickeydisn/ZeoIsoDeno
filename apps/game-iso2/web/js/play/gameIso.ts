@@ -144,6 +144,10 @@ export class GameIso extends PlayController {
       const p = !this.hand.tool && scene.player.top && tile && s ? buildingAt(s, tile.x, tile.y) : undefined;
       return p && this.rules ? growOwner(this.rules, p) : null;
     };
+    scene.quarterOf = (quarters) => {
+      const tile = this.aim.tile;
+      return !this.hand.tool && scene.player.top && this.mouse.inside && tile ? quarters.at(tile.x, tile.y) : null;
+    };
     scene.tradeOf = () => this.isoHud?.tradeFocus() ?? null;
     scene.growFailed = (id, units) => this.isoHud?.growRefused(id, units);
     scene.cutFailed = (id, code, vars) => this.isoHud?.cutRefused(id, code, vars);
@@ -303,7 +307,7 @@ export class GameIso extends PlayController {
     if (!this.session || !this.rules || !groundItem(this.session.state, this.rules, tool)) return;
     this.trail.cancel();
     this.trail.canal = false;
-    this.trail.erasing = false;
+    this.trail.erasing = this.trail.upgrading = false;
     this.trail.ground.tool = this.lastGround = tool;
     // the tool said first: the screen reads which bar the hand belongs to
     this.hand.set({ kind: "path" });
@@ -364,8 +368,9 @@ export class GameIso extends PlayController {
     const { canal, highBridge: tall } = rules.settings, no = highRefused(s, rules);
     const next = CANAL_WIDTHS[(CANAL_WIDTHS.indexOf(trail.canalWidth) + 1) % CANAL_WIDTHS.length];
     return [
-      { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing, press: () => void (trail.erasing = false) },
-      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => void (trail.erasing = true) },
+      { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing && !trail.upgrading, press: () => void (trail.erasing = trail.upgrading = false) },
+      ...(trail.canal ? [] : [{ id: "upgrade", icon: "raise" as const, label: "Améliorer", on: trail.upgrading, press: () => trail.upgrade(s, rules) }]),
+      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => (trail.upgrading = false, void (trail.erasing = true)) },
       { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
       ...(!trail.canal && trail.canFlatten(s) ? [{ id: "flatten", icon: "flat" as const, label: "Aplanir le terrain", on: trail.flatten, press: () => void (trail.flatten = !trail.flatten) }] : []),
       // a canal follows the mouse or runs straight: no bend
@@ -396,7 +401,7 @@ export class GameIso extends PlayController {
   /** Each frame, after the controller: the work of the hands is seen on the body. */
   hands(): void {
     // the hand put away, or holding something else: the next path is a path again
-    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = false;
+    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = this.trail.upgrading = false;
     const id = this.gather.working, site = id === null ? null : this.session?.state.placed.find((p) => p.id === id);
     if (site) (this.scene as SceneIso).act("build", 0.25, { x: site.x + 0.5, y: site.y + 0.5 });
   }

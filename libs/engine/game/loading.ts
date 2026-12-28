@@ -12,6 +12,7 @@ import { amountOf, takeFrom } from "./piles.ts";
 import { routeBetween } from "./links.ts";
 import { goTo } from "./walking.ts";
 import { returnRoom } from "./leaving.ts";
+import { inCapOf } from "./workshopStock.ts";
 import { feedOf, isDepot, isHeap, isSchool, isWorkshop, loadOf, stocked } from "./carried.ts";
 import { freeRoom } from "./destinations.ts";
 import type { Citizen, Placed } from "./types.ts";
@@ -50,7 +51,7 @@ export function load(c: Ctx, cit: Citizen, depot: Placed) {
   const work = placedOf(c.s, trip.work);
   const w = work && feedOf(c, work);
   if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
-  const room = (w.caps?.[trip.item] ?? w.inCap) - stocked(c, work, trip.item, cit);
+  const room = inCapOf(c.s, c.rules, work, trip.item, w) - stocked(c, work, trip.item, cit);
   // a school gives only half of what it has more than the other one: they end up level
   const list = isSchool(c, depot) ? depot.input : isHeap(c, depot, trip.item) ? depot.by! : depot.store;
   const have = isSchool(c, depot)

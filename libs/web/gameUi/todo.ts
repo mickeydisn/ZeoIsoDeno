@@ -4,6 +4,7 @@
  * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
  * A thing that stands still gives a second line: why, and how to repair.
  */
+import { inCapOf } from "@iso-engine/game/workshopStock.ts";
 import { goalBuild } from "@iso-engine/game/ageGoal.ts";
 import { missingBuilds } from "@iso-engine/game/research.ts";
 import { growMissing } from "@iso-engine/game/growing.ts";
@@ -100,7 +101,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
     if (more) return { ...count, ...more };
     // on another world few people dig: what the workshop lacks comes first
     const lack = s.planet && rules.settings.lively && maker.workshop ? missingInput(placed, maker.workshop) : null;
-    if (lack && !stockOf(s, rules, lack)) return obtain(s, rules, lack, maker.workshop!.inCap, depth + 1);
+    if (lack && !stockOf(s, rules, lack)) return obtain(s, rules, lack, inCapOf(s, rules, placed, lack), depth + 1);
     return { ...count, ...parts(`Attends : ${name}`, ", ", `fait à : ${maker.name}`), place: placed.id };
   }
   // closed by a research

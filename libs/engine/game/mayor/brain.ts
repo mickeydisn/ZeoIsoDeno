@@ -5,6 +5,8 @@
  * from the state, so a game can be taken up again from a save.
  */
 import { feteAsked } from "../street.ts";
+import { busiestUpgrade, KEEP, spareOf } from "../streets/busiest.ts";
+import { roadKinds } from "../streets/stretch.ts";
 import { STORE_STACK } from "../stacks.ts";
 import { linkedIn, pileLimit, stocked } from "../limits.ts";
 import { openChoices } from "../choices.ts";
@@ -26,6 +28,8 @@ import { tableBuilds } from "../tableWork.ts";
 import type { BuildDef, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../types.ts";
 import { bedsOf } from "../effects.ts";
 import { missingInput } from "../workshops.ts";
+import { inCapOf } from "../workshopStock.ts";
+import { carrierWish } from "../carrierGear.ts";
 import { Outposts } from "./outposts.ts";
 import { type Bill, billOf, outs, wayTo } from "./plan.ts";
 import { dist, Hands } from "./hands.ts";
@@ -43,6 +47,8 @@ const AHEAD = 4;
 /** Transport researches the robot takes on top of the quests, in this order (the port is a store now, not a transport). */
 const TRANSPORT = ["gros_porteurs", "rail_electrique"];
 
+/** People left without work when a raw thing lacks: for the sites and the new posts. */
+const FREE = 2;
 /** Reserves of their own, at most, beside those of the quarters. */
 const PILES = 8;
 /** Beds beyond what a stage of a monument asks: some are always on their way. */
@@ -53,6 +59,9 @@ interface Wish {
   why: string;
   act: Act | null;
 }
+
+/** Tiles of a stretch of road, about: what is made for the next one. */
+const STRETCH = 45;
 
 export class Brain {
   bill!: Bill;
@@ -101,6 +110,9 @@ export class Brain {
     yield* this.research();
     yield* this.connect();
     this.commerce();
+    const gear = carrierWish(p.s, p.rules);
+    if (gear) p.send({ type: "equip", id: gear.id });
+    this.pave();
     for (const site of p.s.placed.filter((q) => !q.built && !p.def(q.build).salvage)) {
       const before = `${site.progress} ${JSON.stringify(site.due)}`;
       yield* this.monument(site);
@@ -142,6 +154,22 @@ export class Brain {
     this.visited.set("trade", p.s.time);
     const move = tradeMove(p.s, p.rules, p.world.view);
     if (move) p.send(move.type === "tradeRoute" ? { ...move, mayor: true } : move);
+  }
+
+  /** One stretch of road bettered at times. What the first wish waits for is left alone, and what the works in hand need. */
+  private pave(): void {
+    const { p } = this;
+    if (this.rests("pave", 90)) return;
+    this.visited.set("pave", p.s.time);
+    const free = spareOf(p.s, p.rules), wanted = this.lack.split(": ")[1];
+    const next = busiestUpgrade(p.s, p.rules, (item) => item === wanted ? 0 : free(item), p.land.camp);
+    if (next) p.send({ type: "repave", tiles: next.tiles, kind: next.kind });
+  }
+
+  /** What the next stretch of road takes: made and kept beside the rest, so that the roads get better all along the game. */
+  private paving(): Stack[] {
+    const kind = roadKinds(this.p.s, this.p.rules)[0], item = kind && this.p.rules.settings.pathKinds[kind].item;
+    return item ? [{ id: item, n: KEEP + STRETCH }] : [];
   }
 
   /** What stands apart from the paths of the city is joined to them. */
@@ -294,6 +322,9 @@ export class Brain {
     return act?.do === "pay" ? act : null;
   }
 
+  /** Is there too little of this raw thing in the reserves? */
+  private low = (item: string) => this.p.have(item) < 60 + 25 * this.age;
+
   private crew = (q: Placed) => this.p.s.citizens.filter((z) => z.job === q.id).length;
 
   /** People at a workshop that lacks what the reserves hold: too few carriers. */
@@ -378,7 +409,10 @@ export class Brain {
     const heavy = [...this.bill.minutes].flatMap(([trade, m]) => {
       const list = p.s.placed.filter((q) => tradeOf(p.def(q.build)) === trade && !p.land.isOutpost(q)), def = list[0] && p.def(list[0].build);
       if (!def || (def.extractor && !def.hidden)) return [];
-      const places = list.reduce((k, q) => k + placesOf(def, q), 0), load = m / T - places * 0.9;
+      const places = list.reduce((k, q) => k + placesOf(def, q), 0);
+      // all hands are at it and the reserves stay empty: one more post, whatever the count says
+      const short = !!def.extractor && this.low(def.extractor.item) && list.reduce((k, q) => k + this.crew(q), 0) >= places;
+      const load = Math.max(m / T - places * 0.9, short ? 1 : 0);
       return load > 0.4 ? [{ def, load }] : [];
     }).sort((a, b) => b.load - a.load);
     if (this.idle() > 1) for (const h of heavy.slice(0, 3)) yield { why: "more", act: this.trade(h.def, h.def.extractor ? 4 : h.def.age <= 1 ? 2 : 1) ?? this.pit(h.def) };
@@ -420,6 +454,7 @@ export class Brain {
       if (k++ < 6) for (const c of act.cost) if (p.lacks([c])) short.add(c.id);
       if (this.asked.length < 40) this.asked.push(...act.cost);
     }
+    this.asked.push(...this.paving());
     return false;
   }
 
@@ -458,11 +493,14 @@ export class Brain {
     for (const [trade, list] of byTrade) {
       const def = p.def(list[0].build), table = !!def.tableOf, minutes = this.bill.minutes.get(trade) ?? 0;
       const item = def.extractor?.item ?? def.workshop!.out[0].id, stock = p.have(item);
-      const base = !table && ["wood", "stone", "fiber", "meat", "root", "plank", "cutstone", "rope"].includes(item) && stock < 60 + 25 * this.age;
+      const near = list.filter((q) => !p.land.isOutpost(q));
+      const base = !table && ["wood", "stone", "fiber", "meat", "root", "plank", "cutstone", "rope"].includes(item) && this.low(item);
       let rest = Math.max(minutes / T, minutes > 0 || base ? 0.5 : 0);
       // what the first wish waits for is made by all the hands that fit
       const first = !!wanted && list.some((q) => tableBuilds(p.rules, q).concat(def).some((b) => outs(b, wanted) > 0));
       if (first) rest = Math.max(rest, table ? 1 : 3);
+      // what the land gives and the reserves lack: everybody who has nothing else to do
+      if (def.extractor && rest > 0 && this.low(item)) rest = Math.max(rest, near.reduce((n, q) => n + this.crew(q), 0) + this.idle() - FREE);
       const priority = first || (!table && stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
       for (const q of list) {
         const far = p.land.isOutpost(q), places = placesOf(p.def(q.build), q);
@@ -541,7 +579,7 @@ export class Brain {
         if (n < 1 || !p.recipe(c.id) || p.have(c.id) + Hands.in(q.input, c.id) >= Math.max(4, c.n * 2) || p.lacks([{ id: c.id, n: n + p.have(c.id) }])) continue;
         yield* p.fetch(c.id, n + p.have(c.id));
         yield* p.walkTo(q, 2);
-        return void p.send({ type: "deposit", id: q.id, item: c.id, n: Math.min(p.held(c.id), w!.inCap - Hands.in(q.input, c.id)) });
+        return void p.send({ type: "deposit", id: q.id, item: c.id, n: Math.min(p.held(c.id), inCapOf(p.s, p.rules, q, c.id) - Hands.in(q.input, c.id)) });
       }
     }
     const tool = ["axe", "pickaxe", "knife"].find((t) => !p.s.tools.includes(t));
@@ -616,7 +654,7 @@ export class Brain {
     for (const q of p.s.placed.filter((x) => x.built && p.def(x.build).workshop && !x.conf?.off)) {
       const w = p.def(q.build).workshop!;
       for (const c of w.in) {
-        const n = w.inCap - Hands.in(q.input, c.id);
+        const n = inCapOf(p.s, p.rules, q, c.id) - Hands.in(q.input, c.id);
         if (n < c.n * 2 || p.have(c.id) < c.n) continue;
         yield* p.take(c.id, Math.min(n, p.have(c.id)));
         if (!p.held(c.id)) continue;

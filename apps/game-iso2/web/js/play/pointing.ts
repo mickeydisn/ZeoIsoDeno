@@ -8,6 +8,7 @@ import type { LayoutTile } from "../../../../../libs/engine/generator/building/v
 import type { Aim } from "../../../../../libs/web/gameUi/play/scene.ts";
 import { plantUnder, preyUnder } from "./aim.ts";
 import type { LandIso } from "./landIso.ts";
+import { type QuarterIndex, quarterUnder } from "./quarterUnder.ts";
 import type { SceneView } from "./sceneIso.ts";
 
 /** What the pointing reads of the scene. */
@@ -19,6 +20,9 @@ export interface PointedScene {
   /** A tool is in hand: the mouse aims at tiles, not at pictures. */
   tool: boolean;
   state: () => GameState | null;
+  /** The tiles of the quarters (null: no game), and those drawn of one. */
+  quarters: QuarterIndex | null;
+  drawn: (id: number) => readonly LayoutTile[];
   prey: Parameters<typeof preyUnder>[0];
   screenOf: Parameters<typeof preyUnder>[1];
 }
@@ -47,11 +51,13 @@ export function aimAt(scene: PointedScene, mouse: { x: number; y: number; inside
   const inTile = (v: number, t: number) => Math.min(t + 0.999, Math.max(t, v)), point = { x: inTile(p.x, tile.x), y: inTile(p.y, tile.y) };
   // the posts and strings of a site let the ground show between them: it answers there too
   const sites = tool ? [] : state()?.placed.filter((b) => !b.built) ?? [];
-  const tall = tool ? [] : state()?.placed.filter((b) => b.grow?.grown.length) ?? [];
-  const raised = sites.length || tall.length ? [0, 8, 16, 24, 40, 56].map((up) => view.tileUnder(sx, sy + up * view.camera.view.zoom)) : [];
-  const site = [...sites, ...tall].find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
+  const raised = sites.length ? [0, 8, 16, 24, 40, 56].map((up) => view.tileUnder(sx, sy + up * view.camera.view.zoom)) : [];
+  const site = sites.find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
   // a building answers over its whole picture, but to a hand that places another one behind it
   const hit = walls || !tool ? state()?.placed.find((b) => `bld-${b.id}` === id?.split(":")[0]) : undefined;
+  // a quarter answers anywhere on it, roofs, courts and its own paths: to empty hands only
+  const quarter = hit || !scene.quarters ? null : quarterUnder(scene.quarters, (x, y) => view.tileUnder(x, y), scene.drawn, view.camera.view.zoom, sx, sy, tool || walls);
+  if (quarter) return { ...none, tile: quarter.tile, point };
   if (hit ?? site) {
     const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
     return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };

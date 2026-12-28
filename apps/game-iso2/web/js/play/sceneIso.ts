@@ -37,7 +37,7 @@ import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
 import { aimThings, offGroves, ringOf, TILE_UP } from "./aim.ts";
 import { BeastsIso } from "./beasts.ts";
-import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
+import { boxOf, type Earth, ghostThings, quarterCover, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
 import { NetworkScene } from "./network/network.ts";
@@ -45,6 +45,7 @@ import { canalThings } from "./network/canals.ts";
 import { footLift, lifted } from "./network/climb.ts";
 import { withRoute } from "./paths.ts";
 import { aimAt, pieceUnder } from "./pointing.ts";
+import { QuarterIndex } from "./quarterUnder.ts";
 import { MayorIso } from "./mayorThings.ts";
 import { MayorPlans, planOffPage } from "../../../../../iso-game/page/mayorPlans.ts";
 import type { Section } from "../../../../../libs/engine/game/cityMayor/types.ts";
@@ -160,6 +161,11 @@ export class SceneIso implements GameScene {
   private startWanted: (() => void) | null = null;
   /** The growing building whose zones are shown, and one kind of it; set by the page. */
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
+  /** The tiles of the quarters, for the pointer. */
+  private readonly quarters = new QuarterIndex();
+  /** The quarter pointed at with empty hands: it is covered in white. */
+  quarterOf: (quarters: QuarterIndex) => number | null = () => null;
+  private coverKey = "";
   private zonesKey = "";
   /** The routes of trade to show on the map (the tab of a trading post open); set by the page. */
   tradeOf: () => { post: number; village: string | null } | null = () => null;
@@ -527,6 +533,7 @@ export class SceneIso implements GameScene {
   /** The tiles of the growing buildings, frame by frame while new ones come. */
   private drawGrowings(s: GameState, rules: Rules, dt: number): void {
     this.drawZones(s, rules);
+    this.drawCover(s, rules);
     this.growings.levels = (now) => pathLevels(now, this.gradedLand.view);
     this.growings.update(s, dt);
     this.choice.update();
@@ -573,6 +580,13 @@ export class SceneIso implements GameScene {
       const free = freeSpot(at, solid, new Set(p.cells.map((c) => tileKey(c.x, c.y))));
       if (free) this.walk.place(free.x + 0.5, free.y + 0.5);
     }
+  }
+
+  private drawCover(s: GameState, rules: Rules): void {
+    const index = this.quarters.update(s, rules), id = this.quarterOf(index), key = id === null ? "" : `${id}|${index.version}`;
+    if (key === this.coverKey) return;
+    this.coverKey = key;
+    this.list.set("quarter-cover", id === null ? [] : quarterCover(index.cells(id)));
   }
 
   /** The harvest zones of the growing building shown (pointed at, or in its window). */
@@ -855,6 +869,8 @@ export class SceneIso implements GameScene {
       box: this.parts.box(),
       tool: this.tool,
       state: () => this.state(),
+      quarters: this.rules && this.state() ? this.quarters.update(this.state()!, this.rules) : null,
+      drawn: (id) => this.growings.tiles(id),
       prey: this.beasts.prey,
       screenOf: (at) => this.camera.screenOf(at),
     }, mouse, me, reach, walls);

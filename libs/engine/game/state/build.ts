@@ -1,5 +1,6 @@
 /** Placing, building and working the buildings and their posts, and dismantling them (moved from state.ts). */
 
+import { carrierOffer, equipCarriers } from "../carrierGear.ts";
 import { startLimit } from "../limits.ts";
 import { clearGround, siteRefused } from "../clearing.ts";
 import { addTo } from "../piles.ts";
@@ -38,11 +39,14 @@ import { oreLocked } from "./common.ts";
 
 // ---------- tools of the posts ----------
 
-/** Orders for a post a spare set of the player's best tool of its family: paid like the tool, brought if lacking (rise.ts). */
+/** Equips the carriers of a storage (carrierGear.ts), or orders for a post a spare set of the player's best tool of its family: paid like the tool, brought if lacking (rise.ts). */
 export function equip(c: Ctx, id: number) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   if (!p) throw new Refusal("unknown");
+  // a storage with carriers: their equipment
+  const gear = carrierOffer(s, rules, p);
+  if (gear) return equipCarriers(c, p, gear);
   const tool = postOffer(s, rules, p);
   const bill = rules.recipes.find((r) => r.out.id === tool?.id)?.in;
   if (!tool || !bill) throw new Refusal("no_gear");

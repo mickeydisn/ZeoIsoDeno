@@ -23,7 +23,7 @@ export function riseSaid(s: GameState, rules: Rules, p: Placed): RiseSaid | null
   const ids = [...new Set([...rise.got, ...rise.due].map((x) => x.id))];
   const of = (list: { id: string; n: number }[], id: string) => list.find((x) => x.id === id)?.n ?? 0;
   const materials = ids.map((id) => ({ id, name: nameOf(rules, id), have: of(rise.got, id), need: of(rise.got, id) + of(rise.due, id) }));
-  const what = rise.kind === "level" ? `Niveau ${rise.level}` : rise.kind === "equip" ? nameOf(rules, rise.tool!) : buildOf(rules, rise.into!)?.name ?? "";
+  const what = rise.kind === "level" ? `Niveau ${rise.level}` : rise.kind === "equip" ? rise.tool ? nameOf(rules, rise.tool) : rules.settings.carriers?.[rise.level! - 1]?.name ?? "" : buildOf(rules, rise.into!)?.name ?? "";
   const stored = (id: string) => s.placed.some((q) => q.built && buildOf(rules, q.build)?.role === "depot" && of(q.store, id) > 0);
   const carried = (id: string) => s.citizens.some((z) => z.trip?.work === p.id && z.trip.item === id);
   const none = rise.due.filter((d) => !stored(d.id) && !carried(d.id));

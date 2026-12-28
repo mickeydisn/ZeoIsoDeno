@@ -166,6 +166,10 @@ export interface Settings extends WorldSettings, LifeSettings {
   /** The kinds of path: walking speed, cost per tile, age (see roads.ts). */
   pathKinds: typeof PATH_KINDS;
   carry: number;
+  /** A workshop of a quarter holds `inCap * (1 + perWorkshop * workshops of the quarter)` of each input, at most `most` (workshopStock.ts). Absent: `inCap`. */
+  workshopStock?: { perWorkshop: number; most: number };
+  /** The equipment of the carriers of a storage, step by step: its share of load and its price (carrierGear.ts). */
+  carriers?: { name: string; load: number; cost: Stack[] }[];
   dropSeconds: number;
   /** A citizen arrives this long after a fire and a free bed exist (the first), then every ...(the next). */
   arrivalFirst: number;

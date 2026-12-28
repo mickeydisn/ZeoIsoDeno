@@ -56,6 +56,11 @@ export function zoneThings(zone: ZoneShown | null): SceneThing[] {
   ];
 }
 
+/** The white cover of the quarter under the mouse. */
+export function quarterCover(cells: readonly Point[]): SceneThing[] {
+  return tiles("quarter-cover", [...cells], LINK, true);
+}
+
 export function routeThings(route: RouteShown | null): SceneThing[] {
   if (!route) return [];
   const wet = new Set(route.wet.map((c) => `${c.x},${c.y}`));

@@ -158,6 +158,22 @@
 .i2-people-one .who { flex: 1.3; }
 .i2-people-one .now { flex: 1; }
 .i2-people-one [hidden] { display: none; }
+/* the town figures, and what the opened one remembers */
+.i2-town .i2-people-figures { grid-column: 1 / -1; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.i2-people-figures[hidden] { display: none; }
+.i2-people-past { flex: none; gap: 5px; margin: 0 0 4px 14px; }
+.i2-people-past .part { display: flex; flex-direction: column; }
+.i2-people-past .day { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--i2-dim); }
+.i2-people-past .legend { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.i2-people-past .day .s0 { background: var(--i2-gold); }
+.i2-people-past .day .s1 { background: var(--i2-green-light); }
+.i2-people-past .day .s2 { background: #c8644b; }
+.i2-people-past .day .s3 { background: #6c8fd0; }
+.i2-people-past .legend small::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; }
+.i2-people-past .legend .s0::before { background: var(--i2-gold); }
+.i2-people-past .legend .s1::before { background: var(--i2-green-light); }
+.i2-people-past .legend .s2::before { background: #c8644b; }
+.i2-people-past .legend .s3::before { background: #6c8fd0; }
 @container (max-width: 760px) {
   .i2-people { grid-template-columns: minmax(0, 1fr); }
 }

@@ -10,7 +10,7 @@ import { count, remove } from "./inventory.ts";
 import { centerOf } from "./graph.ts";
 import { used } from "./stats.ts";
 import { amountOf, takeFrom } from "./piles.ts";
-import { carryOf } from "./effects.ts";
+import { takesOf } from "./effects.ts";
 import { goTo, walk } from "./walking.ts";
 import { release } from "./leaving.ts";
 import { routeBetween } from "./links.ts";
@@ -27,11 +27,10 @@ export const haulerReaches = (c: Ctx, cit: Citizen, site: Placed): boolean => di
 
 /** Pieces of `item` the builders already carry to this site, or are going to fetch. */
 export function coming(c: Ctx, site: number, item: string): number {
-  const load = carryOf(c.s, c.rules);
   let n = 0;
   for (const z of c.s.citizens) {
     if (z.trip?.work !== site || z.trip.item !== item) continue;
-    if (z.phase === "fetch") n += load;
+    if (z.phase === "fetch") n += takesOf(c.s, c.rules, z);
     if (z.phase === "haul") n += z.carry?.n ?? 0;
   }
   return n;
@@ -93,7 +92,7 @@ export function stepHauler(c: Ctx, cit: Citizen, dt: number) {
   if (!walk(c, cit, dt)) return;
   if (cit.phase === "fetch") {
     const depot = trip.source === null ? undefined : placedOf(c.s, trip.source);
-    const n = depot ? Math.min(carryOf(c.s, c.rules), want, amountOf(depot.store, trip.item!)) : 0;
+    const n = depot ? Math.min(takesOf(c.s, c.rules, cit), want, amountOf(depot.store, trip.item!)) : 0;
     if (!depot || n <= 0) return release(c, cit);
     takeFrom(depot.store, trip.item!, n);
     cit.carry = { id: trip.item!, n };

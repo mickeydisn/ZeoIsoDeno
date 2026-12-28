@@ -10,6 +10,7 @@ import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { dwellerOf, homeGift, homeSpeed, HOME_SPEED, tradeAge } from "@iso-engine/game/dwellers.ts";
 import { betterCrew } from "@iso-engine/game/jobs.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
+import { dayShare, meanTrip, moodOf, type Past, townMemory } from "@iso-engine/game/memory.ts";
 import { mealSize, needsFactor } from "@iso-engine/game/needs.ts";
 import { spotsOf } from "@iso-engine/game/seats.ts";
 import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/skills.ts";
@@ -184,6 +185,61 @@ export function workOf(s: GameState, rules: Rules, say: Say): { groups: WorkGrou
 }
 
 // ---------- people ----------
+
+// ---------- what they remember (memory.ts) ----------
+
+const SPLIT_WORDS = ["marche", "travail", "attente", "repos"] as const;
+const span = (seconds: number) => seconds < 90 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+const shares = (all: number[]) => all.map((n, i) => ({ word: SPLIT_WORDS[i], share: n }));
+
+/** One line of figures for the town; empty: nothing known yet. */
+export function townLine(s: GameState): string {
+  const t = townMemory(s);
+  return [
+    t.mood === null ? "" : `Humeur ${t.mood} / 100`,
+    t.trip === null ? "" : `trajet moyen ${span(t.trip)}`,
+    t.share ? `marche ${pc(t.share[0])}` : "",
+  ].filter(Boolean).join(" · ");
+}
+
+export interface MemoryView {
+  mood: number;
+  /** "Dernier 12 s · d'habitude 20 s · 80 cases aujourd'hui". */
+  trip: string;
+  /** Its day; empty: nothing counted yet. */
+  day: { word: string; share: number }[];
+  deeds: string[];
+  met: string[];
+  way: string;
+}
+
+/** What `z` remembers, in words; null: no memory (it just arrived, or it is computed at a distance). */
+export function memoryOf(s: GameState, rules: Rules, z: Citizen): MemoryView | null {
+  const p: Past | undefined = z.past;
+  if (!p) return null;
+  const builds = new Map(rules.builds.map((b) => [b.id, b]));
+  const build = (id: string | number) => builds.get(s.placed.find((q) => q.id === id)?.build ?? "")?.name ?? "";
+  const item = (id: string | number) => rules.items.find((i) => i.id === id)?.name.toLowerCase() ?? "";
+  const deed = ([code, ref, t]: Past["a"][number]) => {
+    const word = {
+      d: `Livré ${item(ref)}`, p: `Pris ${item(ref)}`, b: `Apporté ${item(ref)} au chantier`, e: `Mangé ${item(ref)}`,
+      w: `Travaillé ${build(ref) && `· ${build(ref)}`}`, q: `Attendu ${build(ref) && `· ${build(ref)}`}`, s: "Dormi",
+    }[code].trim();
+    return `${word} · il y a ${span(Math.max(0, Math.round(s.time - t)))}`;
+  };
+  const names = shownNames(s.citizens);
+  const [here, before] = p.b.map(build);
+  const trip = meanTrip(z);
+  return {
+    mood: moodOf(z)!,
+    trip: trip === null ? "Pas encore de trajet" : `Dernier ${span(p.l)} · d'habitude ${span(trip)} · ${p.d} cases`,
+    day: shares(dayShare(z, s.time) ?? []),
+    deeds: p.a.map(deed),
+    // (those who left are not shown)
+    met: p.f.flatMap(([id, at]) => names.has(id) ? [`${names.get(id)}${build(at) && ` · ${build(at)}`}`] : []),
+    way: here ? before ? `${before} → ${here}` : here : "",
+  };
+}
 
 export type PeopleFilter = "all" | "free" | "far" | "unhappy";
 export interface Person {

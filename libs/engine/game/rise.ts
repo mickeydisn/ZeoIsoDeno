@@ -39,6 +39,11 @@ function make(c: Ctx, p: Placed, rise: Rise): Why | null {
   }
   if (rise.kind === "equip") {
     delete p.rise;
+    // no tool: the equipment of the carriers of a storage (carrierGear.ts)
+    if (!rise.tool) {
+      if (rise.level! > (p.equip ?? 0)) p.equip = rise.level;
+      return null;
+    }
     const tier = (id?: string) => id ? itemOf(rules, id)?.use?.tier ?? 0 : 0;
     if (tier(rise.tool) > tier(p.gear)) p.gear = rise.tool;
     return null;

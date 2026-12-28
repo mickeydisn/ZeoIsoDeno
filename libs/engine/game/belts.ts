@@ -177,7 +177,7 @@ export function beltState(s: GameState, rules: Rules, belt: Belt, sig = layoutSi
   // the best pair: something to carry that fits
   let from = froms[0] ?? null, to = tos.find((p) => p !== from) ?? null;
   for (const f of froms) {
-    const t = tos.find((p) => p !== f && offered(rules, f).some((x) => roomFor(rules, p, x.id) > 0));
+    const t = tos.find((p) => p !== f && offered(rules, f).some((x) => roomFor(s, rules, p, x.id) > 0));
     if (t) {
       from = f;
       to = t;
@@ -211,10 +211,10 @@ export const beltRate = (s: GameState, rules: Rules, belt: Belt) => rules.settin
  * The item to take from the source: the one the buildings lack the most. When they are full the line goes on
  * filling, the kinds in turn (it shows the jam): the end takes what fits from its last tile, so none blocks another.
  */
-function pick(rules: Rules, from: Placed, tos: Placed[], line: BeltPiece[]): string | null {
-  const wanted = offered(rules, from).filter((x) => x.n >= 1 && tos.some((p) => wants(rules, p, x.id)));
+function pick(s: GameState, rules: Rules, from: Placed, tos: Placed[], line: BeltPiece[]): string | null {
+  const wanted = offered(rules, from).filter((x) => x.n >= 1 && tos.some((p) => wants(s, rules, p, x.id)));
   const riding = (id: string) => line.filter((x) => x[0] === id).length;
-  const lack = (id: string) => tos.reduce((n, p) => n + Math.max(0, roomFor(rules, p, id)), 0) - riding(id);
+  const lack = (id: string) => tos.reduce((n, p) => n + Math.max(0, roomFor(s, rules, p, id)), 0) - riding(id);
   const best = [...wanted].sort((a, b) => lack(b.id) - lack(a.id))[0];
   if (!best) return null;
   return lack(best.id) > 0 ? best.id : wanted.sort((a, b) => riding(a.id) - riding(b.id))[0].id;
@@ -237,8 +237,8 @@ export function stepBelts(c: Ctx, dt: number) {
     const st = states[n], power = st.why?.code === "no_power" ? 0 : st.power > 0 ? st.power : 1;
     const step = beltRate(s, rules, belt) * GAP * power * dt, end = endOf(belt.tiles.length);
     if (!power) return;
-    const stops: Stop[] = st.passed.filter((x) => !st.ends.includes(x.p)).map((x) => ({ at: x.i + 0.5, take: (item) => give(rules, x.p, item) }));
-    for (const p of st.ends) { if (p !== st.from) stops.push({ at: end, reach: 1, take: (item) => give(rules, p, item) }); }
+    const stops: Stop[] = st.passed.filter((x) => !st.ends.includes(x.p)).map((x) => ({ at: x.i + 0.5, take: (item) => give(s, rules, x.p, item) }));
+    for (const p of st.ends) { if (p !== st.from) stops.push({ at: end, reach: 1, take: (item) => give(s, rules, p, item) }); }
     // the branches that start beside this line: one piece in two goes onto them, all of it when they are full
     next.forEach((branch, k) => {
       const split = states[k].split;
@@ -270,7 +270,7 @@ export function stepBelts(c: Ctx, dt: number) {
       const at = Math.round(Math.max(0, Math.min(tail - space, (acc - 1) * GAP)) * 1000) / 1000;
       if (!st.from) break; // a branch is fed by the line it leaves (above)
       const tos = [...new Set([...st.ends, ...st.passed.map((x) => x.p)])];
-      const id = pick(rules, st.from, tos, line) ?? (st.join || st.drained ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
+      const id = pick(s, rules, st.from, tos, line) ?? (st.join || st.drained ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
       if (!id) break;
       takeFrom(st.from.store, id, 1);
       (line = own(belt)).push([id, at]);

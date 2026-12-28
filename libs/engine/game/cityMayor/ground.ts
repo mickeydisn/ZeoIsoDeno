@@ -9,7 +9,7 @@ import { bridgeCost } from "../paths.ts";
 import { isBelt } from "../roads.ts";
 import { buildOf, givesItem, harvestRuleFor } from "../rules.ts";
 import { type Need, needsOf, patchView } from "../streets/patches.ts";
-import type { GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
+import type { BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
 import type { MayorOrder } from "./types.ts";
 
@@ -19,6 +19,8 @@ const SIDE = 2 * REACH + 1;
 const FREE = 1, WATER = 2, ORE = 3;
 /** The plants are read by squares of this side. */
 const PART = 32;
+/** Tiles kept free about a seam, for its mine. */
+export const MINES = 8;
 /** Tiles of a resource read at once. */
 const SOME = 250;
 
@@ -47,6 +49,12 @@ const ridden = (v: PathTile): boolean => v === "rail" || v === "erail" || isBelt
 /** A building one goes to by a street: not a decoration. */
 const wantsStreet = (role: string | undefined): boolean => role !== "decor" && role !== "fire" && role !== "totem" && role !== "table";
 
+/** Alone he founds no mine whose block waits for a research. */
+const opened = (s: GameState, quarter: BuildDef, post: string): boolean => {
+  const k = quarter.grows!.kinds.find((x) => x.gives?.work?.build === post);
+  return k?.near !== "ore" || !k.unlock || s.unlocks.includes(k.unlock);
+};
+
 /** Yields after each piece; the ask is what it returns, or null without a centre (`own`: its tiles, else those of the totem). */
 export function* readCity(s: GameState, rules: Rules, view: WorldView | undefined, own?: Point[]): Generator<void, PlanAsk | null> {
   const totem = hallOf(s, rules), hall = own ?? totem?.cells, m = s.mayor, want: PlanAsk["want"] | undefined = m?.mode === "auto" ? { do: "auto" } : m?.orders[0];
@@ -73,10 +81,10 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
     }
     yield;
   }
-  const builds = quarterBuilds(s, rules), needs = needsOf(rules).filter((n) => n.quarter && builds.some((b) => b.id === n.quarter)), plants: (Point & { sheet: string; label: string })[] = [];
+  const builds = quarterBuilds(s, rules), needs = needsOf(rules).filter((n) => n.quarter && builds.some((b) => b.id === n.quarter && (m.mode !== "auto" || opened(s, b, n.build)))), plants: (Point & { sheet: string; label: string })[] = [];
   for (let a = 0; view?.near && needs.length && a < SIDE; a += PART) for (let b = 0; b < SIDE; b += PART) {
     const x = x0 + a + PART / 2, y = y0 + b + PART / 2;
-    for (const p of view.near(x, y, PART * 0.71)) if (Math.floor((p.x - x0) / PART) * PART === a && Math.floor((p.y - y0) / PART) * PART === b && !s.harvested[tileKey(p.x, p.y)]) plants.push(p);
+    for (const p of view.near(x, y, PART * 0.71)) if (Math.floor((p.x - x0) / PART) * PART === a && Math.floor((p.y - y0) / PART) * PART === b && s.harvested[tileKey(p.x, p.y)] !== null) plants.push(p); // what grows back counts, what is gone for good does not
     yield;
   }
   // what each plant gives: read once for all the needs, there are thousands of them
@@ -134,6 +142,17 @@ export function groundOf({ x0, y0, levels, kinds }: PlanAsk["land"]) {
 /** No street and no quarter where `shut` says so. */
 export function keepFree({ x0, y0, kinds }: PlanAsk["land"], shut: (x: number, y: number) => boolean): void {
   for (let i = 0; i < kinds.length; i++) if (kinds[i] && shut(x0 + i % SIDE, y0 + Math.floor(i / SIDE))) kinds[i] = 0;
+}
+
+/** The same ask without the ground about the seams: a mine must have room to come beside them. */
+export function offSeams(ask: PlanAsk): PlanAsk {
+  const { kinds } = ask.land, free = kinds.slice();
+  for (let i = 0; i < kinds.length; i++) {
+    const a = i % SIDE, b = Math.floor(i / SIDE);
+    if (kinds[i] !== ORE) continue;
+    for (let v = Math.max(0, b - MINES); v <= Math.min(SIDE - 1, b + MINES); v++) for (let u = Math.max(0, a - MINES); u <= Math.min(SIDE - 1, a + MINES); u++) if (free[v * SIDE + u] === FREE) free[v * SIDE + u] = 0;
+  }
+  return { ...ask, land: { ...ask.land, kinds: free } };
 }
 
 /** Changes when the paths, the buildings, the pylon or what is known change: there may be something to do again. */

@@ -57,6 +57,13 @@ Il dit toujours ce qu'il fait, pourquoi, et ce qu'il attend.
 - Les rues partent du totem dans plusieurs directions. La ville n'est jamais un carré.
 - Les grandes rues suivent le relief et restent à plat. Les petites rues qui les relient prennent la pente.
 - Les quartiers s'installent le long des rues.
+- Les récoltes vont là où il y a beaucoup à prendre, au plus près du centre. Les autres quartiers et elles laissent 8 cases libres autour des filons, pour la mine.
+- Une mine se pose là où sa première galerie atteint vraiment le filon, si possible à portée de deux filons (robot).
+- Seul, le maire du jeu fonde une mine pour chaque matière que ses recherches permettent d'extraire et que la ville ne creuse pas encore, jusqu'à 75 cases du totem. Il trace d'abord la rue s'il le faut, ouvre une galerie par filon à portée, puis celles que les recherches suivantes permettent.
+- Quand une matière manque, les gens sans travail remplissent toutes les places de récolte ; si ça ne suffit pas, un autre camp s'ouvre (robot).
+- Les carrefours sont proches : un îlot tient d'un à trois quartiers. S'il ne reste qu'un petit terrain, le maire trace d'abord une rue de plus, si elle reste aussi près du centre.
+- Quand il n'a rien d'urgent, le maire automatique améliore le tronçon de chemin le plus fréquenté, avec le meilleur matériau que les réserves peuvent payer.
+- Il équipe aussi les porteurs des réserves (jusqu'au palier du bâtiment).
 - Il reste toujours des rues ouvertes vers l'extérieur : une ville n'est jamais finie.
 - Deux cartes différentes donnent deux villes différentes.
 

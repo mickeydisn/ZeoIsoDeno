@@ -34,7 +34,7 @@ import { followsGround, NO_GROUND, quarterLand, tooSteep } from "./quarterHeight
 import { flagAsk, waysOf } from "./quarterWays.ts";
 import { buildOf, givesItem, harvestRuleFor, itemOf, nameOf, unlockOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
+import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorldView } from "./types.ts";
 
 export { growGround, growRange, growStamp, levelsOf } from "./quarterGround.ts";
 
@@ -490,6 +490,15 @@ export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefine
   // the seed and the level it will be given (state.ts)
   const p = { id, build, x, y, r, cells, grow: newGrow((s.seed + id * 7919) >>> 0, land?.level(x, y) ?? 0, cells.length) } as Placed;
   return askOf({ s: { ...s, placed: [...s.placed, p] }, rules, view: land && { growLand: () => land } } as unknown as Ctx, p);
+}
+
+/** What would be asked next for a building not placed yet, whose start at `at` got this `answer`: its first unit of `kind`. */
+export function firstAsk(s: GameState, rules: Rules, view: WorldView, build: string, at: Point, answer: GrowAnswer & { ok: true }, kind: string): GrowAsk {
+  const id = s.nextId, { names, grown, closed, relief, gate } = answer, level = view.growLand?.(s).level(at.x, at.y) ?? 0;
+  const cells = [at, ...[...grown, ...closed].flatMap(([x, y]) => x || y ? [{ x: at.x + x, y: at.y + y }] : [])];
+  const grow: GrowState = { ...newGrow((s.seed + id * 7919) >>> 0, level, 1), names, grown, closed, ...(relief?.some((n) => n) ? { relief } : {}), ...(gate !== undefined ? { gate } : {}), order: { units: [{ kind, n: 1 }] } as GrowState["order"] };
+  const p = { id, build, x: at.x, y: at.y, r: 0, cells, grow } as Placed;
+  return askOf({ s: { ...s, placed: [...s.placed, p] }, rules, view } as unknown as Ctx, p);
 }
 
 /** The pieces brought to the input pay the order unit by unit; the seconds of the first one run, then the page is asked for it alone. */

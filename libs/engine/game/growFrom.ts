@@ -17,7 +17,7 @@ import type { BuildDef, Placed, Stack } from "./types.ts";
 export function turnInto(c: Ctx, p: Placed, into: BuildDef, bill: { pay: Stack[]; back: Stack[] }): void {
   const { s } = c, was = { build: p.build, cells: p.cells.map((k) => ({ ...k })), tries: 0, paid: bill.pay, back: bill.back };
   const held = [...p.input, ...p.store];
-  for (const key of ["conf", "level", "cycle", "enough", "stopped", "empty", "stage"] as const) delete p[key];
+  for (const key of ["conf", "level", "equip", "cycle", "enough", "stopped", "empty", "stage"] as const) delete p[key];
   p.build = into.id, p.supply = null, p.input = [], p.store = [];
   forgetKinds(s);
   const start = was.cells[0];

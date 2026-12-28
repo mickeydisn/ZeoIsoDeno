@@ -313,6 +313,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
       ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
       ...(e.level === 2 || e.level === 3 ? { level: e.level } : {}),
+      ...(e.equip === 1 || e.equip === 2 || e.equip === 3 ? { equip: e.equip } : {}),
       ...(isNum(e.plan) ? { plan: e.plan } : {}),
       ...(isNum(e.bits) && e.bits > 0 && e.bits < 1 ? { bits: e.bits } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor

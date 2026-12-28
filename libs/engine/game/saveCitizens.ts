@@ -1,5 +1,6 @@
 /** Reading back one citizen of a save (or one robot carrier: the same shape), repaired or dropped. */
 import { isObject, isNum } from "../core/json.ts";
+import { savedMemory } from "./memory.ts";
 import { type CitizenDay, SEAT_USES, type SeatUse } from "./lifeTypes.ts";
 import { type Citizen, type CitizenPhase, type Dweller, DWELLERS, type Point } from "./types.ts";
 
@@ -65,6 +66,7 @@ export function savedCitizen(e: unknown, placedIds: Set<number>): Citizen | null
     ...(isNum(e.homeless) ? { homeless: e.homeless } : {}),
     ...(isObject(e.day) ? { day: savedDay(e.day, placedIds) } : {}),
     ...(e.far === true ? { far: true as const } : {}),
+    ...(isObject(e.past) && e.robot !== true ? { past: savedMemory(e.past, placedIds) } : {}),
     ...(e.robot === true ? { robot: true as const } : {}),
     ...(isNum(e.from) ? { from: e.from } : {}),
     ...(isObject(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&

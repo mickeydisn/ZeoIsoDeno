@@ -8,10 +8,10 @@ import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types
 /** `load`: times the normal load on a whole trip; `cap`: pieces a minute before a jam (see traffic.ts); `also`: what else a tile costs. */
 export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: number; also?: Stack[]; age?: number; load?: number; cap?: number; needs?: string; name?: string }> = {
   earth: { speed: 1 },
-  planks: { speed: 1.3, item: "wood", n: 1 },
-  gravel: { speed: 1.45, item: "gravel", n: 1, age: 2 },
-  stone: { speed: 1.6, item: "stone", n: 1, age: 3 },
-  flagstone: { speed: 1.9, item: "cutstone", n: 1, age: 4 },
+  planks: { speed: 1.4, item: "wood", n: 1 },
+  gravel: { speed: 1.7, item: "gravel", n: 1, age: 2 },
+  stone: { speed: 2, item: "stone", n: 1, age: 3 },
+  flagstone: { speed: 2.1, item: "cutstone", n: 1, age: 4 },
   asphalt: { speed: 2.2, item: "concrete", n: 1, age: 7 },
   rail: { speed: 3, load: 4, item: "iron_ingot", n: 1, age: 5 },
   erail: { speed: 4, load: 5, item: "iron_ingot", n: 1, age: 6 },

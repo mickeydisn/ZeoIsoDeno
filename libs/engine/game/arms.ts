@@ -75,12 +75,12 @@ export function stepArms(c: Ctx, dt: number) {
     let { k = 0, item } = p.arm ?? {};
     if (item) {
       k = Math.min(1, k + step);
-      if (k >= 1 && (out ? insert(own(out.belt), item, out.i + 0.5) : !!to && give(rules, to, item))) item = undefined;
+      if (k >= 1 && (out ? insert(own(out.belt), item, out.i + 0.5) : !!to && give(s, rules, to, item))) item = undefined;
     } else if (k > 0) {
       k = Math.max(0, k - step);
     } else if (out || to) {
       // a sorting arm takes only what is picked in its window
-      const fits = (id: string) => accepts(p, id) && (!!out || roomFor(rules, to!, id) > 0);
+      const fits = (id: string) => accepts(p, id) && (!!out || roomFor(s, rules, to!, id) > 0);
       const line = beltAt(back);
       if (line) {
         const at = line.belt.line!.findIndex(([id, pos]) => pos >= line.i && pos < line.i + 1 && fits(id));

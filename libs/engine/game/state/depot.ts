@@ -1,5 +1,6 @@
 /** The depots: deposits and takes of the items of a building (moved from state.ts). */
 
+import { inCapOf } from "../workshopStock.ts";
 import { ageWhy, roomFor as storeRoom, takes } from "../stacks.ts";
 import { intakeOf } from "../tableWork.ts";
 import { growDeposit } from "../growing.ts";
@@ -44,7 +45,7 @@ export function deposit(c: Ctx, id: number, item: string, n: number) {
   if (def.workshop) {
     const w = intakeOf(rules, p)!;
     if (!w.in.some((x) => x.id === item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
-    space = Math.max(0, (w.caps?.[item] ?? w.inCap) - (p.input.find((x) => x.id === item)?.n ?? 0));
+    space = Math.max(0, inCapOf(c.s, rules, p, item, w) - (p.input.find((x) => x.id === item)?.n ?? 0));
   } else if (def.school) {
     if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.school.inCap - amountOf(p.input, item));

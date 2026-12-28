@@ -17,7 +17,10 @@ import { middle } from "./decide.ts";
 import { growFree, PAID, PAVING, placeFree } from "./free.ts";
 import { cityStamp } from "./ground.ts";
 import { joinLine } from "./join.ts";
+import { paveOne } from "./pave.ts";
 import { stepMayorTrade } from "./trade.ts";
+import { stepMayorDig } from "./dig.ts";
+import { stepMayorGear } from "./gear.ts";
 import { doorOf, hallOf, quartersOf } from "./hall.ts";
 import { CITY, type Job, type MayorState, type Phase, type Section } from "./types.ts";
 import { apart, walk, wayTo } from "./walk.ts";
@@ -28,6 +31,8 @@ const STAKE = 0.7, SITE = 8, LATE = 90;
 const APART = 5;
 /** Seconds before he looks again whether the city changed, once he has nothing to do. */
 const LOOK = 30;
+/** Seconds between two stretches bettered while he rests. */
+const PAVE = 20;
 /** Units a new quarter gets, and those of an order to enlarge one. */
 export const UNITS = 5, MORE = 3;
 /** Streets tried from a quarter to its street. */
@@ -42,6 +47,8 @@ function turn(m: MayorState, phase: Phase, route: Point[] = []): void {
 /** What next: another section when there is an order or a city to make, else back to the totem. */
 function next(c: Ctx, m: MayorState): void {
   delete m.job;
+  // between two works, on his own: a stretch of road bettered, if there is some to spare
+  if (m.mode === "auto") paveOne(c);
   const hall = hallOf(c.s, c.rules)!;
   if (m.mode === "auto" && quartersOf(c.s, c.rules).length >= CITY) m.rest = "size";
   if (m.rest || (m.mode === "orders" && !m.orders.length)) {
@@ -126,10 +133,12 @@ export function stepMayor(c: Ctx, dt: number): void {
   const hall = hallOf(c.s, c.rules);
   // no totem: he stands still until there is one
   if (!hall) return;
-  if (m.mode === "auto") stepMayorTrade(c, dt);
+  if (m.mode === "auto") stepMayorTrade(c, dt), stepMayorGear(c, dt), stepMayorDig(c, dt);
   m.at ??= doorOf(hall);
   m.timer += dt;
   const { job } = m;
+  const resting = m.phase === "idle" || m.phase === "home";
+  if (m.mode === "auto" && resting && Math.floor(c.s.time / PAVE) !== Math.floor((c.s.time - dt) / PAVE)) paveOne(c);
   switch (m.phase) {
     case "idle":
       if (lateJoin(c, m)) return;

@@ -16,7 +16,7 @@
     "villageKeep": 3,
     "villageSeconds": 300,
     "villageRest": 240,
-    "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
+    "pathKinds": { "gravel": { "speed": 1.7, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
   },
   "items": [
     { "id": "fish", "name": "Poisson", "stack": 20, "color": "#8FA3AD" },

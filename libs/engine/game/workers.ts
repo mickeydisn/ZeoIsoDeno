@@ -21,6 +21,7 @@ import { freeHelper, helpAtWork, moveNear, stroll } from "./lively.ts";
 import { nowOf } from "./dayRules.ts";
 import { stepDaily } from "./dailyLife.ts";
 import { stepTrades } from "./skills.ts";
+import { remember } from "./memory.ts";
 import { onTrip } from "./tradeRoutes.ts";
 import { stepHauler } from "./builders.ts";
 import { stepRises } from "./rise.ts";
@@ -77,8 +78,10 @@ export function stepCitizens(c: Ctx, dt: number) {
   const away = c.rules.settings.trade ? onTrip(c.s) : null; // the merchants on the road
   for (const cit of c.s.citizens) {
     const was = { job: cit.job, stuck: cit.stuck, phase: cit.phase, why: cit.why }, all = c.s.citizens;
+    const held = cit.carry?.n ?? 0, from = c.events.length;
     if (away?.has(cit.id) || (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far))) stepCitizen(c, cit, dt);
     forgetCounts(c, cit, was, all);
+    remember(c, cit, was.phase, held, from);
   }
   delete c.open;
   delete c.spare;

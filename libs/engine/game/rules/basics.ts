@@ -6,7 +6,7 @@ import { TOOL_FAMILIES } from "../tools.ts";
 import { GROUND_TOOLS, type GroundTool } from "../terraform.ts";
 import { isObject } from "../../core/json.ts";
 import { checkMachineSettings } from "../rulesMachines.ts";
-import { type AgeDef, type HarvestRule, type ItemDef, type Recipe } from "../types.ts";
+import { type AgeDef, type HarvestRule, type ItemDef, type Recipe, type Stack } from "../types.ts";
 import { lifeSettings } from "../lifeRules.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { quarterSettings } from "./quarters.ts";
@@ -63,7 +63,22 @@ export function checkSettings(ctx: RulesCtx): void {
     checkMachineSettings(r, s, rules.settings, d);
     if (s.quarters !== undefined) rules.settings.quarters = quarterSettings(r, s.quarters, "settings.quarters");
     if (s.trade !== undefined) rules.settings.trade = tradeSettings(r, s.trade);
+    if (s.workshopStock !== undefined) rules.settings.workshopStock = stockSettings(r, s.workshopStock);
+    if (s.carriers !== undefined) rules.settings.carriers = carrierSettings(r, s.carriers);
   } else r.bad("settings", "missing");
+}
+
+function stockSettings(r: RulesCtx["r"], raw: unknown): { perWorkshop: number; most: number } {
+  const s = isObject(raw) ? raw : {};
+  return { perWorkshop: r.num(s.perWorkshop, "settings.workshopStock.perWorkshop", 1, 0, 100), most: Math.floor(r.num(s.most, "settings.workshopStock.most", 60, 1, 10000)) };
+}
+
+function carrierSettings(r: RulesCtx["r"], raw: unknown): { name: string; load: number; cost: Stack[] }[] {
+  return r.list(raw, "settings.carriers").map((e, i) => {
+    const w = `settings.carriers[${i}]`, s = isObject(e) ? e : {};
+    const cost = (Array.isArray(s.cost) ? s.cost : []).filter(isObject).map((c) => ({ id: String(c.id), n: Math.floor(Number(c.n)) }));
+    return { name: r.str(s.name, `${w}.name`), load: r.num(s.load, `${w}.load`, 0.25, 0, 5), cost };
+  });
 }
 
 function tradeSettings(r: RulesCtx["r"], raw: unknown): TradeSettings {

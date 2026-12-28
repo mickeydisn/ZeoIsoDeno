@@ -44,6 +44,7 @@ import { bestCrew } from "./jobs.ts";
 import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
 import { finite, placedOf, Refusal } from "./common.ts";
 import { canal } from "./canal.ts";
+import { repave } from "./streets/repave.ts";
 import { paths } from "./paths.ts";
 import { cancelRoad, orderRoad } from "./roadWorks.ts";
 import { embark, land } from "./sailing.ts";
@@ -248,6 +249,8 @@ function handle(c: Ctx, a: Action) {
       return dismantle(c, a);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
+    case "repave":
+      return repave(c, a.tiles, a.kind, a.back);
     case "road":
       orderRoad(c, { tiles: a.tiles, kind: a.kind, width: a.width, flat: a.flat, by: "player", paid: true });
       return;

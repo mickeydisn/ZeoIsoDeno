@@ -668,6 +668,19 @@ for (const [age, quarter, cost] of [[2, "grow_store2", "8wood 4rope 4stone"], [3
   note(age, `Bloc « Comptoir » (${quarter})`, "absent", say(st(cost)), "le commerce avec les villages remplace leurs cadeaux");
 }
 
+// ------------------------------------------------ les stocks d'atelier, l'équipement des porteurs, des chemins plus rapides
+F[1].settings.workshopStock = { perWorkshop: 1, most: 60 };
+F[1].settings.carriers = [
+  { name: "Sangles et paniers", load: 0.25, cost: st("8plank 4cutstone") },
+  { name: "Brouettes solides", load: 0.25, cost: st("10brick 10plank") },
+  { name: "Charrettes légères", load: 0.25, cost: st("8beam 12brick") },
+];
+F[1].texts.carriers_level = "Il faut le palier {n}.";
+for (const [age, kind, speed] of [[1, "planks", 1.4], [1, "stone", 2], [2, "gravel", 1.7], [4, "flagstone", 2.1]] as const) F[age].settings.pathKinds[kind].speed = speed;
+note(2, "Chemins", "planches 1,3 ; gravier 1,45 ; pierre 1,6 ; dalles 1,9", "planches 1,4 ; gravier 1,7 ; pierre 2 ; dalles 2,2", "un meilleur chemin doit se sentir");
+note(1, "Réserves des ateliers d’un quartier", "le stock d’entrée du métier", "ce stock fois 1 + le nombre d’ateliers du quartier, 60 au plus", "un porteur chargé n’y arrivait plus en une fois");
+note(2, "Équipement des porteurs (réserves)", "absent", "3 niveaux de + 25 % de charge, au plus le palier de la réserve", "les longs trajets");
+
 // ------------------------------------------------ écriture et contrôle du jeu
 for (const [n, f] of Object.entries(files)) Deno.writeTextFileSync(`${OUT}${n}.json`, formatPhase(f));
 Deno.writeTextFileSync(`${OUT}changements.json`, JSON.stringify(log, null, 2) + "\n");

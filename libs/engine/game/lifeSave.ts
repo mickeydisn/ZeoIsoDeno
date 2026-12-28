@@ -15,7 +15,7 @@ function savedRise(v: unknown): { rise?: Rise } {
   return {
     rise: {
       kind: v.kind,
-      ...(v.level === 2 || v.level === 3 ? { level: v.level } : {}),
+      ...(v.level === 2 || v.level === 3 || (v.level === 1 && v.kind === "equip") ? { level: v.level } : {}),
       ...(typeof v.into === "string" ? { into: v.into } : {}),
       ...(typeof v.tool === "string" ? { tool: v.tool } : {}),
       ...(cells.length ? { cells } : {}),

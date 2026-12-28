@@ -6,11 +6,12 @@
  */
 import { say as sayOf } from "@iso-engine/game/rules.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
+import type { Citizen } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import type { Say } from "./model.ts";
-import { filterPeople, groupPeople, type PeopleFilter, peopleOf, peopleTop, type Person, type WorkGroup, workOf, type Workplace } from "./peopleModel.ts";
+import { filterPeople, groupPeople, memoryOf, townLine, type PeopleFilter, peopleOf, peopleTop, type Person, type WorkGroup, workOf, type Workplace } from "./peopleModel.ts";
 import type { TownTabDef } from "./tabs.ts";
 
 /** Milliseconds between two drawings, and without one after which the lists are sorted again (the tab was left). */
@@ -41,15 +42,19 @@ export function peopleTab(clock: () => number = () => performance.now()): TownTa
 }
 
 function drawer(clock: () => number): TownTabDef["body"] {
-  let host: WindowHost, again: () => void = () => {}, last = -Infinity, topKey = "", filter: PeopleFilter = "all", order: number[] = [];
+  let host: WindowHost, again: () => void = () => {}, last = -Infinity, topKey = "", filter: PeopleFilter = "all", opened: number | null = null, openKey = "", order: number[] = [];
   const top = h("div", { class: "i2-town-col i2-people-top" }), work = h("div", { class: "i2-people-work" }), list = h("div", { class: "i2-people-list" });
   const workTitle = h("h3", {}), workNone = h("p", { class: "i2-town-small" }, "Aucun poste de travail encore."), none = h("p", { class: "i2-town-small" }, "Personne ici.");
   const chips = h("div", { class: "i2-town-chips" });
+  const figures = h("p", { class: "i2-town-small i2-people-figures" });
   const root = h("div", { class: "i2-people" },
+    figures,
     h("div", { class: "i2-people-side" }, top, h("div", { class: "i2-town-col" }, h("h3", {}, "Un par un"), chips, none, list)),
     h("div", { class: "i2-town-col" }, workTitle, workNone, work));
   const groups = new Map<number, Row>(), places = new Map<number, Row & { wanted: number }>(), people = new Map<number, Row>();
   const heads = new Map<string, HTMLElement>();
+  // what the opened one remembers, under its line
+  const memory = h("div", { class: "i2-people-need i2-people-past" });
   let shownFilter: PeopleFilter | null = null;
   const say: Say = (code, vars) => sayOf(host.rules, code, vars);
   const redraw = () => (last = -Infinity, again());
@@ -143,6 +148,8 @@ function drawer(clock: () => number): TownTabDef["body"] {
       const root = h("button", { type: "button", class: "i2-people-one", title: "Aller le voir", dataset: { k: `man:${p.id}`, man: String(p.id) }, onclick: () => {
         const z = host.state.citizens.find((q) => q.id === p.id);
         if (z) host.look(z.x, z.y);
+        opened = opened === p.id ? null : p.id;
+        redraw();
       } }, h("span", { class: "who" }, name, trade, why, better), bonus, now);
       r = { root, parts: { name, trade, why, better, bonus, doing, lack, now } };
       people.set(p.id, r);
@@ -159,6 +166,25 @@ function drawer(clock: () => number): TownTabDef["body"] {
     r.parts.now.hidden = !doing && !lack;
     r.root.title = `${p.kind} · ${p.trade} · ${p.home}. ${p.doing}. Toucher : aller le voir`;
     return r.root;
+  }
+
+  /** The card of the opened one, written only when it changes. */
+  function drawMemory(z: Citizen): HTMLElement {
+    const m = memoryOf(host.state, host.rules, z), key = JSON.stringify([z.id, m]);
+    if (key === openKey) return memory;
+    openKey = key;
+    const bar = (share: number) => h("span", { class: "i2-bar" }, h("i", { style: { width: `${Math.round(share * 100)}%` } }));
+    const lines = (title: string, list: string[]) => list.length ? [h("div", { class: "part" }, h("b", {}, title), ...list.map((x) => h("span", {}, x)))] : [];
+    memory.replaceChildren(...(!m ? [h("span", {}, "Aucun souvenir pour l'instant.")] : [
+      h("div", { class: "head" }, h("b", {}, `Humeur ${m.mood}`), bar(m.mood / 100)),
+      h("span", {}, m.trip),
+      ...(m.way ? [h("small", {}, m.way)] : []),
+      ...(m.day.length ? [h("div", { class: "day" }, ...m.day.map((d, i) => h("i", { class: `s${i}`, title: d.word, style: { width: `${d.share * 100}%` } }))),
+        h("div", { class: "legend" }, ...m.day.map((d, i) => h("small", { class: `s${i}` }, `${d.word} ${Math.round(d.share * 100)} %`)))] : []),
+      ...lines("Derniers gestes", m.deeds),
+      ...lines("Croisés", m.met),
+    ]));
+    return memory;
   }
 
   function headRow(key: string, title: string, n: number, bad: boolean): HTMLElement {
@@ -184,12 +210,15 @@ function drawer(clock: () => number): TownTabDef["body"] {
     const rows = groups.flatMap((g) => [
       // "all is well" is only said to part them from the others
       ...(g.bad || groups.length > 1 ? [headRow(g.key, g.title, g.people.length, g.bad)] : []),
-      ...g.people.map((p) => personRow(p, g.bad && !p.stop)),
+      ...g.people.flatMap((p) => {
+        const row = personRow(p, g.bad && !p.stop), z = p.id === opened ? host.state.citizens.find((q) => q.id === p.id) : undefined;
+        return z ? [row, drawMemory(z)] : [row];
+      }),
     ]);
     // a line does not move under the mouse: the groups are made again when it leaves, or when somebody comes or goes
     const there = [...list.children] as HTMLElement[], men = rows.filter((e) => e.dataset.man);
     const same = there.filter((e) => e.dataset.man).length === men.length && men.every((e) => there.includes(e));
-    if (filter !== shownFilter || !same || !list.matches?.(":hover")) fill(list, rows);
+    if (filter !== shownFilter || !same || rows.includes(memory) !== there.includes(memory) || (rows.includes(memory) && rows.indexOf(memory) !== there.indexOf(memory)) || !list.matches?.(":hover")) fill(list, rows);
     shownFilter = filter;
     const live = new Set(all.map((p) => p.id)), keys = new Set(groups.map((g) => g.key));
     for (const id of people.keys()) if (!live.has(id)) people.delete(id);
@@ -203,6 +232,8 @@ function drawer(clock: () => number): TownTabDef["body"] {
     if (at - last < EVERY) return [root];
     const sort = (at - last > LEFT && last !== -Infinity) || !order.length;
     last = at;
+    write(figures, townLine(host.state));
+    figures.hidden = !figures.textContent;
     drawTop();
     drawWork(sort);
     drawPeople();

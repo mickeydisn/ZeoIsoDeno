@@ -14,7 +14,7 @@ import { paceAt } from "./roads.ts";
 import { made } from "./stats.ts";
 import { goneCode, goneWhy, nameOf } from "./rules.ts";
 import { addTo } from "./piles.ts";
-import { carryOf, speedOf } from "./effects.ts";
+import { takesOf, speedOf } from "./effects.ts";
 import { fullWhy, why } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { routeBetween } from "./links.ts";
@@ -81,7 +81,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     return true;
   }
   cit.depot = depot.id;
-  const load = carryOf(c.s, c.rules, post);
+  const load = takesOf(c.s, c.rules, cit, post);
   const loop = load * hooks.piece(c, ex, post, cit) + 2 * walkSeconds(c, route) / (paceOf(c.rules, cit) * walkFactor(c.s, c.rules, cit)) + c.rules.settings.dropSeconds + OVERHEAD;
   if (cit.timer < loop) return true;
   const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });

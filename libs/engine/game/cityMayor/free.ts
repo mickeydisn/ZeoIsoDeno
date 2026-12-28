@@ -31,6 +31,8 @@ export function placeFree(c: Ctx, build: string, { x, y }: Point): Placed {
 export function nextUnits(c: Ctx, p: Placed, n: number): string[] {
   const g = growsOf(c.rules, p)!, out: string[] = [], had = unitsOf(p.grow!.done), size = sizeOf(buildOf(c.rules, p.build), p);
   const at = roomContext(c.s, c.rules, p, c.view);
+  // a quarter of mines digs first: one mine for each deposit in its reach
+  for (const id of minesOf(c, p)) if (out.length < n && growRoom(g, p.grow!.done, merged(out), c.s.unlocks, size, at).next.includes(id)) out.push(id);
   while (out.length < n) {
     const room = growRoom(g, p.grow!.done, merged(out), c.s.unlocks, size, at), of = (id: string) => [...had, ...out].filter((k) => k === id).length;
     let next = room.next;
@@ -50,11 +52,19 @@ export function nextUnits(c: Ctx, p: Placed, n: number): string[] {
   return out;
 }
 
-/** Orders `n` more units, paid by nobody. False: no more may come. An order the player began stays his. */
-export function growFree(c: Ctx, p: Placed, n: number): boolean {
+/** The mines a quarter may open now and has not: their deposit is in its reach, their research is done. */
+export function minesOf(c: Ctx, p: Placed): string[] {
+  const g = growsOf(c.rules, p)!;
+  if (!g.kinds.some((k) => k.near === "ore")) return [];
+  const had = unitsOf(p.grow!.done), { next } = growRoom(g, p.grow!.done, [], c.s.unlocks, sizeOf(buildOf(c.rules, p.build), p), roomContext(c.s, c.rules, p, c.view));
+  return g.kinds.filter((k) => k.near === "ore" && !had.includes(k.id) && next.includes(k.id)).map((k) => k.id);
+}
+
+/** Orders `n` more units, paid by nobody, or those of `list`. False: no more may come. An order the player began stays his. */
+export function growFree(c: Ctx, p: Placed, n: number, list?: string[]): boolean {
   const g = growsOf(c.rules, p), o = p.grow?.order;
   if (!g || !p.grow?.grown.length || o?.paid?.length || o?.got.length) return false;
-  const units = nextUnits(c, p, n);
+  const units = list ?? nextUnits(c, p, n);
   if (!units.length) return false;
   p.grow.order = { units: merged(units), got: [], paid: units.map(() => []) };
   return true;

@@ -2280,5 +2280,26 @@
     "avant": "absent",
     "apres": "10 Planche, 8 Brique, 4 Corde",
     "pourquoi": "le commerce avec les villages remplace leurs cadeaux"
+  },
+  {
+    "age": 2,
+    "sujet": "Chemins",
+    "avant": "planches 1,3 ; gravier 1,45 ; pierre 1,6 ; dalles 1,9",
+    "apres": "planches 1,4 ; gravier 1,7 ; pierre 2 ; dalles 2,2",
+    "pourquoi": "un meilleur chemin doit se sentir"
+  },
+  {
+    "age": 1,
+    "sujet": "Réserves des ateliers d’un quartier",
+    "avant": "le stock d’entrée du métier",
+    "apres": "ce stock fois 1 + le nombre d’ateliers du quartier, 60 au plus",
+    "pourquoi": "un porteur chargé n’y arrivait plus en une fois"
+  },
+  {
+    "age": 2,
+    "sujet": "Équipement des porteurs (réserves)",
+    "avant": "absent",
+    "apres": "3 niveaux de + 25 % de charge, au plus le palier de la réserve",
+    "pourquoi": "les longs trajets"
   }
 ]

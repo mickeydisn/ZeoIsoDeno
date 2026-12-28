@@ -8,7 +8,8 @@ import { carriers } from "./conf.ts";
 import { kindAmong, placedOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { addTo, depotRoom } from "./piles.ts";
-import { carryOf } from "./effects.ts";
+import { takesOf } from "./effects.ts";
+import { inCapOf } from "./workshopStock.ts";
 import { distanceBetween, reachable } from "./links.ts";
 import { promisedBy } from "./promised.ts";
 import { fullWhy, why } from "./walking.ts";
@@ -32,7 +33,7 @@ export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: 
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
     const next = w && nextOutput(c, self, w);
-    if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules, z.job === null ? undefined : placedOf(c.s, z.job)));
+    if (next && next.id === item) room -= Math.min(next.n, takesOf(c.s, c.rules, z, z.job === null ? undefined : placedOf(c.s, z.job)));
   }
   return room;
 }
@@ -90,7 +91,7 @@ export function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: 
     const need = f?.in.find((x) => x.id === item);
     if (!f || !need) continue;
     const have = stocked(c, p, item, cit);
-    if (have >= need.n * 2 || have + Math.min(n, 1) > (f.caps?.[item] ?? f.inCap)) continue;
+    if (have >= need.n * 2 || have + Math.min(n, 1) > inCapOf(c.s, c.rules, p, item, f)) continue;
     const len = distanceBetween(c, work.id, p.id);
     if (len < bestLen) {
       best = p;

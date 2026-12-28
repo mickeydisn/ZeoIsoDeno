@@ -5,7 +5,7 @@
  */
 import { placedOf } from "./kinds.ts";
 import { carriers } from "./conf.ts";
-import { carryOf } from "./effects.ts";
+import { takesOf } from "./effects.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Citizen } from "./types.ts";
 
@@ -64,7 +64,7 @@ function takeOut(p: Promised, z: Citizen) {
 }
 
 function putIn(c: Ctx, p: Promised, z: Citizen) {
-  const parts = partsOf(p, z, carryOf(c.s, c.rules, z.job === null ? undefined : placedOf(c.s, z.job)));
+  const parts = partsOf(p, z, takesOf(c.s, c.rules, z, z.job === null ? undefined : placedOf(c.s, z.job)));
   if (!parts.length) return;
   for (const part of parts) add(part, 1);
   p.parts.set(z, parts);

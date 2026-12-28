@@ -2,6 +2,8 @@
 /** The cards that make a building better (its level, what it may become, the tool of its post) and the one that takes it down. */
 import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
 import { openBuilds, say } from "@iso-engine/game/rules.ts";
+import { carrierOffer } from "@iso-engine/game/carrierGear.ts";
+import { carryOf } from "@iso-engine/game/effects.ts";
 import { standingLevel } from "@iso-engine/game/levels.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { postOffer } from "@iso-engine/game/tools.ts";
@@ -39,6 +41,8 @@ export function improvements(v: Win, q: Placed, name = "", age?: number): { card
     });
     if (others > 1) add({ name: `Tous (${others})`, picture: picture(buildPicture(def, s.age)), note: "Chacun de ceux qui le peuvent :", lines: levelLines(v, q, offer.next.level), data: { change: "level-all" }, press: () => v.on.act({ type: "levelUpAll", build: q.build }) });
   }
+  const gear = carriersCard(v, q, of);
+  if (gear) add(gear);
   const changes = q.built ? actionsOf(s, rules, q.id).filter((a) => a.action === "upgrade" || a.action === "reconvert") : [];
   // a composed building it may become is offered once it is open
   const open = new Set(changes.length ? openBuilds(s, rules).map((b) => b.id) : []);
@@ -61,6 +65,22 @@ export function improvements(v: Win, q: Placed, name = "", age?: number): { card
     });
   }
   return out;
+}
+
+/** The equipment of the carriers of a storage: the load before and after, or why it is closed. */
+function carriersCard(v: Win, q: Placed, of: string): Card | null {
+  const { s, rules } = v, offer = carrierOffer(s, rules, q);
+  const relay = offer && s.placed.find((x) => x.part?.of === q.id && rules.builds.find((b) => b.id === x.build)?.role === "relay");
+  if (!offer || !relay) return null;
+  const { next, why } = offer, cost = next.cost;
+  const after = { ...s, placed: s.placed.map((x) => x === q ? { ...x, equip: next.level } : x) };
+  const brought = cost.some((c) => count(s.inventory, c.id) < c.n) ? BRING_NOTE : "";
+  return {
+    name: `${of}${next.name}`, picture: picture(buildPicture(rules.builds.find((b) => b.id === q.build)!, s.age)), note: levelStars(offer.level + 1, rules.settings.carriers!.length + 1),
+    lines: [{ text: `Charge des porteurs : ${carryOf(s, rules, relay)} → ${carryOf(after, rules, relay)}` }],
+    cost: prices(rules, cost, s, cost.length ? "Coût :" : ""), reason: why ? say(rules, why.code, why.vars) : brought, disabled: !!why, data: { change: "carriers" },
+    press: () => v.on.act({ type: "equip", id: q.id }),
+  };
 }
 
 /** The improvement that waits: each material, what is brought of what is needed, and what can be done. */

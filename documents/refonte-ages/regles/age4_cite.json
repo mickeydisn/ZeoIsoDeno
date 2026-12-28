@@ -11,7 +11,7 @@
     }
   ],
   "settings": {
-    "pathKinds": { "flagstone": { "speed": 1.9, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
+    "pathKinds": { "flagstone": { "speed": 2.1, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
   },
   "items": [
     { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },

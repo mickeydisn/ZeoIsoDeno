@@ -1,4 +1,5 @@
 /** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
+import { inCapOf } from "@iso-engine/game/workshopStock.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { loadMode, nextMode, savedMode } from "@iso-engine/game/shownResources.ts";
 import type { Placed, Point } from "@iso-engine/game/types.ts";
@@ -176,7 +177,7 @@ export class Controls {
     const empty = () => [...p.store].forEach((o) => this.play.act({ type: "take", id: p.id, item: o.id, n: o.n }));
     if (def?.workshop) {
       empty();
-      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < def.workshop.inCap) this.play.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
+      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < inCapOf(this.play.session!.state, this.play.rules!, p, i.id)) this.play.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
     } else if (def?.role === "depot" && out) empty();
     else if (def?.role === "launchpad" && !out) for (const g of padGoods(this.play.session!.state, this.play.rules!, p)) this.play.act({ type: "deposit", id: p.id, item: g.id, n: g.n });
     else if (def?.role === "depot") for (const id of new Set(bag.slots.map((x) => x.id))) this.play.act({ type: "deposit", id: p.id, item: id, n: has(id) });

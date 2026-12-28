@@ -19,6 +19,7 @@ import { beltDrains } from "./belts.ts";
 import { addTo, amountOf, takeFrom } from "./piles.ts";
 import { fullWhy, RETRY, walk } from "./walking.ts";
 import { release, returnRoom } from "./leaving.ts";
+import { inCapOf } from "./workshopStock.ts";
 import { feedOf, isDepot, isFeed, isShop, loadOf } from "./carried.ts";
 import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy } from "./destinations.ts";
 import { go, goBack, loadStore, waitHere } from "./loading.ts";
@@ -189,7 +190,7 @@ function unload(c: Ctx, cit: Citizen, work: Placed) {
   const w = feedOf(c, work)!;
   const carry = cit.carry!;
   const isInput = w.in.some((x) => x.id === carry.id) || w.aux?.item === carry.id;
-  const put = isInput ? Math.min(carry.n, Math.max(0, (w.caps?.[carry.id] ?? w.inCap) - amountOf(work.input, carry.id))) : 0;
+  const put = isInput ? Math.min(carry.n, Math.max(0, inCapOf(c.s, c.rules, work, carry.id, w) - amountOf(work.input, carry.id))) : 0;
   if (put > 0) {
     addTo(work.input, carry.id, put);
     recordTrip(c.s, cit.job!, put);

@@ -9,7 +9,7 @@ import { Terrain } from "./terrain.ts";
 import { angle, between, far, keyOf, middleOf, type StreetGround, type Tile, tileOf } from "./tiles.ts";
 
 /** Directions round a node, tiles between two nodes, and the smallest angle between two streets of a node. */
-export const ARMS = 5, LENGTH = 33;
+export const ARMS = 5, LENGTH = 21;
 const NARROW = 58 * Math.PI / 180;
 /** Streets a node may have: the place of the town hall, any other one, one that a street leaves outward. */
 export const HUB_LINKS = ARMS, LINKS = 3, WAY_LINKS = 4;

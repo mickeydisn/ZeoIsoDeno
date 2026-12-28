@@ -3,7 +3,7 @@
  * bend with the land and whose quarters stand along them. The robot decides what comes and pays for it, the plan where.
  */
 import { choose, middle } from "../cityMayor/decide.ts";
-import { cityNow, keepFree, type PlanAsk } from "../cityMayor/ground.ts";
+import { cityNow, keepFree, offSeams, type PlanAsk } from "../cityMayor/ground.ts";
 import { joinLine } from "../cityMayor/join.ts";
 import { type MayorOrder, newMayor, type Section, type Skipped } from "../cityMayor/types.ts";
 import { streetTiles } from "../streets/route.ts";
@@ -69,8 +69,8 @@ export class CityPlan {
   private read(want: MayorOrder, item?: string): Section[] {
     const all = this.city(want);
     if (!all) return [];
-    const needs = item && all.needs.some((n) => n.item === item) ? all.needs.filter((n) => n.item === item) : all.needs;
-    return choose({ ...all, want, needs }, this.skipped);
+    const needs = item && all.needs.some((n) => n.item === item) ? all.needs.filter((n) => n.item === item) : all.needs, ask = { ...all, want, needs };
+    return choose(want.do === "quarter" ? offSeams(ask) : ask, this.skipped);
   }
 
   /** The city as it stands, read once for each state of the game. */

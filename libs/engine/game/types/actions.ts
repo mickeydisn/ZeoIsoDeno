@@ -67,6 +67,7 @@ export type Action =
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
+  | { type: "repave"; tiles: Point[]; kind: PathKind; back?: PathKind[] } // a better kind over roads that stand (streets/repave.ts); back: undo
   | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges
   | { type: "research"; unlock: string }
   /** Puts a research in the line of the next ones (at most 5). */

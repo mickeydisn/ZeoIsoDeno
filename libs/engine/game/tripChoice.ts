@@ -17,7 +17,8 @@ import { outputRoom } from "./workshops.ts";
 import { exchangeLevels, type Exchange, exchanges } from "./storeFlow.ts";
 import { shouldMove } from "./jobs.ts";
 import { amountOf, stockTotal } from "./piles.ts";
-import { carryOf } from "./effects.ts";
+import { takesOf } from "./effects.ts";
+import { inCapOf } from "./workshopStock.ts";
 import { distanceBetween, reachable, reachableAround } from "./links.ts";
 import { why } from "./walking.ts";
 import { release } from "./leaving.ts";
@@ -85,7 +86,7 @@ function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
 
 /** Goes down the priorities and starts the first trip found. True: started. */
 function startByPriority(c: Ctx, cit: Citizen, at: number): boolean {
-  const carry = carryOf(c.s, c.rules, placedOf(c.s, at));
+  const carry = takesOf(c.s, c.rules, cit, placedOf(c.s, at));
   const { works, order, sources } = candidatesOf(c, cit, at);
   // the storages that import or export cut the work in bands of priority: those at this priority or above, then
   // their exchanges, then what is below. Nobody set: one band with everything.
@@ -136,7 +137,7 @@ function feedShortest(c: Ctx, cit: Citizen, at: number, carry: number, order: Pl
   for (const p of order) {
     const w = feedOf(c, p)!;
     for (const need of neededBy(c, cit, p, w)) {
-      const room = (w.caps?.[need.id] ?? w.inCap) - stocked(c, p, need.id, cit);
+      const room = inCapOf(c.s, c.rules, p, need.id, w) - stocked(c, p, need.id, cit);
       if (room < Math.min(carry, need.n)) continue;
       const src = nearestSource(c, cit, at, carry, p, need, sources);
       if (src && startFeed(c, cit, at, p, src, need.id)) return true;
@@ -220,7 +221,7 @@ function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
   const next = nextOutput(c, cit, work), made = next?.id;
   if (!bestStoreDepot(c, cit, work.id, made) || roomLeft(c, cit, made, work.id) <= 0) {
     // only a consumer that really lacks it counts (same test as the direct chain), else the carrier would collect and put back for ever
-    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, carryOf(c.s, c.rules, placedOf(c.s, at))));
+    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, takesOf(c.s, c.rules, cit, placedOf(c.s, at))));
     if (!lacks) return false;
   }
   cit.trip = { work: work.id, source: null, item: null };

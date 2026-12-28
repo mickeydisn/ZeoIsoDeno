@@ -13,17 +13,31 @@ import { centerOf } from "./graph.ts";
 import { builtOf, placedOf } from "./kinds.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { powerFactor } from "./power.ts";
-import type { GameState, Placed, Rules } from "./types.ts";
+import { vigourOf } from "./dayRules.ts";
+import type { Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** What every research known adds to `key`, all together. */
 const sumOf = (s: GameState, rules: Rules, key: "walk" | "posts" | "houses"): number =>
   overUnlocks(s, rules, key, () => s.unlocks.reduce((n, id) => n + (unlockOf(rules, id)?.effects[key] ?? 0), 0));
 
-/** Pieces a carrier takes in one trip: the starting load or the best research, then the choice and the quarter of `from` (its post or relay). */
+/** The share of load that the equipment of its storage adds to the carriers of this relay (carrierGear.ts). */
+function gearOf(s: GameState, rules: Rules, relay: Placed): number {
+  const list = rules.settings.carriers, level = list && relay.part ? placedOf(s, relay.part.of)?.equip : undefined;
+  return level ? list!.slice(0, level).reduce((n, g) => n + g.load, 0) : 0;
+}
+
+/**
+ * Pieces a carrier takes in one trip: the starting load or the best research, then the choice and the quarter of `from`
+ * (its post or relay), then the equipment of the carriers of its storage.
+ */
 export const carryOf = (s: GameState, rules: Rules, from?: Placed): number => {
   const load = baseCarry(s, rules), more = rules.settings.quarters ? chosen(s, rules, "carry") + (from ? partBonus(s, rules, from, "carry") : 0) : 0;
-  return more ? Math.round(load * (1 + more)) : load;
+  const gear = from ? gearOf(s, rules, from) : 0;
+  return more || gear ? Math.round(load * (1 + more) * (1 + gear)) : load;
 };
+
+/** What `z` takes in one trip: `carryOf`, less when hungry or tired, more when rested and fed. At least one piece. */
+export const takesOf = (s: GameState, rules: Rules, z: Citizen, from?: Placed): number => Math.max(1, Math.round(carryOf(s, rules, from) * vigourOf(rules, z)));
 
 const baseCarry = (s: GameState, rules: Rules): number => overUnlocks(s, rules, "carry", () => {
   let n = rules.settings.carry;

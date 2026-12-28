@@ -4,6 +4,7 @@
  * comes out as pictures, one button for the most useful thing. Pace, crew and settings are behind "Plus" (the crew stays in sight: the tutorial points at it). It is the
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
+import { inCapOf } from "@iso-engine/game/workshopStock.ts";
 import { chosenItems } from "@iso-engine/game/stacks.ts";
 import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
@@ -75,7 +76,7 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
   const building = () => h("i", { class: "pic", title: def.name, style: { "background-image": `url(${buildIconUrl(def)})` } });
   if (w) {
     out.push(h("div", { class: "make" },
-      h("div", { class: "side" }, ...w.in.map((i) => cell(i.id, `${have(p.input, i.id)}/${w.inCap}`, { item: i.id, pour: i.id }, say("ui_pour", { item: nameOf(rules, i.id) }), have(p.input, i.id) < i.n ? "short" : ""))),
+      h("div", { class: "side" }, ...w.in.map((i) => cell(i.id, `${have(p.input, i.id)}/${inCapOf(s, rules, p, i.id)}`, { item: i.id, pour: i.id }, say("ui_pour", { item: nameOf(rules, i.id) }), have(p.input, i.id) < i.n ? "short" : ""))),
       arrow(),
       h("div", { class: "run" }, building(), h("div", { class: "fill" }, h("i", { dataset: { cycle: "1" } })), h("span", {}, `${w.seconds} s`)),
       arrow(),

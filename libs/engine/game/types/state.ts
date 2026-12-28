@@ -1,5 +1,6 @@
 /** Types of the game state, and the world view the page gives the rules (moved from types.ts). */
 
+import type { Past } from "../memory.ts";
 import type { GroundPlan, GroundTool } from "../terraform.ts";
 import type { GrowPart, GrowState } from "../growTypes.ts";
 import type { GrowGround } from "../growing.ts";
@@ -105,6 +106,8 @@ export interface Placed extends LifePlaced {
   stopped?: string[];
   /** 2 or 3 once it rose (levels.ts). */
   level?: number;
+  /** A storage: the equipment of its carriers, 1 to 3 (carrierGear.ts). */
+  equip?: number;
   id: number;
   build: string;
   x: number;
@@ -254,6 +257,8 @@ export interface Citizen {
   homeless?: number;
   /** Its meals, its night and where it sits (dailyLife.ts). Replaced, never changed in place. */
   day?: CitizenDay;
+  /** What it remembers, for the player only (memory.ts). Replaced, never changed in place. */
+  past?: Past;
 }
 
 /** One thing made or used, for the "last minute" numbers. */

@@ -17,6 +17,8 @@ export interface CampSize {
 export interface CampSizes {
   /** The quarter of the pickers. */
   picks: CampSize;
+  /** The quarter of the mines, and how far from its start tile it digs. Absent: that of the pickers. */
+  mines?: CampSize & { near: number };
   /** The homes beside the mines. */
   hamlet: CampSize;
   /** Tiles of a post that stands alone, by building. */
@@ -49,7 +51,7 @@ export const tilesOf = (b: Box): Tile[] => {
 const middle = (b: Box): Tile => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
 
 /** The ground the best post in `start` would have for `need`, or null: not enough. */
-function groundFor(patches: Patches, need: Need, start: Box): Tile[] | null {
+export function groundFor(patches: Patches, need: Need, start: Box): Tile[] | null {
   let best: Tile[] = [];
   const mid = middle(start);
   for (const x of [start.x0, Math.round(mid.x), start.x1]) for (const y of [start.y0, Math.round(mid.y), start.y1]) {
@@ -59,18 +61,26 @@ function groundFor(patches: Patches, need: Need, start: Box): Tile[] | null {
   return best.length >= need.n ? best : null;
 }
 
+/** The tiles of the patches of `need` that a quarter of mines started at `at` digs, or null: not enough. */
+function seamFor(patches: Patches, need: Need, at: Tile, near: number): Tile[] | null {
+  const list = patches.list.flatMap((p) => p.need === need ? p.tiles.filter((t) => Math.max(Math.abs(t.x - at.x), Math.abs(t.y - at.y)) <= near) : []);
+  return list.length >= need.n ? list : null;
+}
+
 const along = (net: Network, mid: Tile, reach: number) => [...net.laid].map(tileOf).filter((t) => far(t, mid) <= reach);
 
 /** The pickers: the place near the patch that serves the most of what lacks, `patch` first. */
-function pickers(net: Network, patches: Patches, patch: Patch, lacks: readonly Need[], { picks }: CampSizes): Camp | null {
+function pickers(net: Network, patches: Patches, patch: Patch, lacks: readonly Need[], sizes: CampSizes): Camp | null {
+  const mines = patch.ore ? sizes.mines : undefined, picks = mines ?? sizes.picks;
+  const has = (need: Need, start: Box, at: Tile) => mines ? seamFor(patches, need, at, mines.near) : groundFor(patches, need, start);
   let best: { plot: Plot; serves: { need: Need; ground: Tile[] }[] } | null = null, tries = 0;
   const mine = lacks.filter((n) => n.quarter === patch.need.quarter);
   for (const plot of plotsAlong({ size: picks.land, along: along(net, patch, NEAR + patch.r), street: net.isLaid, kept: [], ground: net.land, worth: (t) => far(t, patch), climb: picks.climb })) {
     if (++tries > TRIES) break;
-    const start = landAt(picks.start, plot, plot.side), first = groundFor(patches, patch.need, start);
+    const start = landAt(picks.start, plot, plot.side), first = has(patch.need, start, plot);
     if (!first) continue;
     const serves = mine.flatMap((need) => {
-      const ground = need === patch.need ? first : groundFor(patches, need, start);
+      const ground = need === patch.need ? first : has(need, start, plot);
       return ground ? [{ need, ground }] : [];
     });
     if (serves.length > (best?.serves.length ?? 0)) best = { plot, serves };

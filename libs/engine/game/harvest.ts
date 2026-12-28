@@ -20,7 +20,7 @@ import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { picked } from "./stats.ts";
-import { carryOf, fedFactor, postsFactor, speedOf } from "./effects.ts";
+import { takesOf, fedFactor, postsFactor, speedOf } from "./effects.ts";
 import { goTo, RETRY, walk, why } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { release } from "./leaving.ts";
@@ -185,7 +185,7 @@ export function gather(c: Ctx, cit: Citizen, dt: number) {
     cit.why = why("no_power");
     return;
   }
-  const cap = carryOf(c.s, c.rules, post);
+  const cap = takesOf(c.s, c.rules, cit, post);
   const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
   // enough in the reserves: nothing more is taken (what is in the hands is brought)
   if (post.enough) {
@@ -287,7 +287,7 @@ export function cut(c: Ctx, cit: Citizen, dt: number) {
     const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
     taken(c, carry, ex.item, post);
     // the plant still has pieces and the hands are not full: cut again before walking back (the walk is shared by the pieces)
-    if (got === "more" && carry.n < carryOf(c.s, c.rules, post) && !cit.quit) {
+    if (got === "more" && carry.n < takesOf(c.s, c.rules, cit, post) && !cit.quit) {
       cit.timer -= pieceSeconds(c, ex, post, cit);
       return;
     }
@@ -302,5 +302,5 @@ export function fromPlant(c: Ctx, cit: Citizen, dt: number) {
   if (!post || isOff(post)) return release(c, cit);
   if (!walk(c, cit, dt)) return;
   cit.phase = "gather";
-  cit.timer = (cit.carry?.n ?? 0) >= carryOf(c.s, c.rules, post) ? RETRY : 0; // a full load looks for a depot at once
+  cit.timer = (cit.carry?.n ?? 0) >= takesOf(c.s, c.rules, cit, post) ? RETRY : 0; // a full load looks for a depot at once
 }

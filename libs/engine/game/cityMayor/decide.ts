@@ -48,15 +48,16 @@ const refused = (s: Section, skipped: readonly Skipped[]): boolean => {
 /** What he may do now, the best first; nothing: the order cannot be done, or the city has all he can give it. */
 export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[] {
   const kinds = new Map(ask.paths), standing = new Set(kinds.keys()), raw = groundOf(ask.land), lands = landsOf(ask);
+  const patches = patchesOf(ask, raw.water, REACH);
   const planOn = (free: (x: number, y: number) => boolean) => planStreets({
-    seed: ask.seed, hall: ask.hall, ...(ask.pull ? { pull: ask.pull } : {}), paths: standing, buildings: ask.buildings, more: AHEAD, patches: patchesOf(ask, raw.water, REACH), ground: { ...raw, free },
+    seed: ask.seed, hall: ask.hall, ...(ask.pull ? { pull: ask.pull } : {}), paths: standing, buildings: ask.buildings, more: AHEAD, patches, ground: { ...raw, free },
   });
   // a street keeps a tile away from what is built: only the last tiles to a door touch it
   const edge = new Set(ask.buildings.flatMap((cells) => cells.flatMap((c) => AROUND.map(([dx, dy]) => keyOf(c.x + dx, c.y + dy)))));
   const apart = (x: number, y: number) => raw.free(x, y) && !edge.has(keyOf(x, y));
   // the land of a quarter is for its growth
   const plan = planOn((x, y) => apart(x, y) && !lands.some((b) => within(b, x, y)));
-  const joined = joinedTo(ask.hall, standing), city: City = { ask, plan, ground: raw, joined, worth: gravity(middleOf(ask.hall), ask.pull) };
+  const joined = joinedTo(ask.hall, standing), city: City = { ask, plan, ground: raw, joined, worth: gravity(middleOf(ask.hall), ask.pull), ...(patches ? { patches } : {}) };
   const lacks = (tiles: readonly Tile[]) => tiles.filter((t) => !standing.has(keyOf(t.x, t.y)) && !raw.ore(t.x, t.y));
   const good = (list: Section[]) => list.filter((s) => (s.quarter || s.roads.length) && !refused(s, skipped)).slice(0, CHOICE);
   const place = good([{ what: "place", path: PAVING, roads: chains(lacks(plan.place)), width: 1 }]);
@@ -71,8 +72,14 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
   // at last, against what is built: the city is shut in
   const squeezed = () => ask.buildings.length ? from(planOn(raw.free).streets) : [];
   const quarter = (build: string, tight = false): Section[] => {
-    const { sections, road } = placesFor(build, city, tight);
-    return road === undefined ? good(sections) : from(plan.streets.filter((s) => s.road === road));
+    for (const shut = new Set<number>();;) {
+      const { sections, road } = placesFor(build, city, tight, shut);
+      if (road === undefined) return good(sections);
+      const list = from(plan.streets.filter((s) => s.road === road));
+      if (list.length) return list;
+      // no street that stands leads to it yet
+      shut.add(road);
+    }
   };
   // the way to a door goes up to its building: planned without the tile kept, when one has no street
   const doors = () => {
@@ -82,8 +89,14 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
   const { want } = ask;
   if (want.do === "extend") return orElse(streets(), squeezed);
   if (want.do === "mend") return doors();
-  // no plot is left along the streets: one more street
-  if (want.do === "quarter") return orElse(orElse(quarter(want.build), () => quarter(want.build, true)), () => orElse(streets(), squeezed));
+  // no plot of its full size is left along the streets: one more street when it stays as near as the smaller plots are
+  if (want.do === "quarter") {
+    const small = (): Section[] => {
+      const list = quarter(want.build, true), most = list[0]?.quarter ? city.worth(list[0].quarter) : Infinity;
+      return orElse(list.length ? from(plan.streets.filter(({ line }) => city.worth(line.at(-1)!) <= most)) : [], () => list);
+    };
+    return orElse(orElse(quarter(want.build), small), () => orElse(streets(), squeezed));
+  }
   if (want.do !== "auto") return [];
   const mend = doors();
   if (mend.length) return mend;

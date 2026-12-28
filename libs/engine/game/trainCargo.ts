@@ -53,7 +53,7 @@ function unload(c: Ctx, t: Train, st: Station, n: number): number {
   for (let i = t.cargo.length - 1; i >= 0; i--) {
     const w = t.cargo[i];
     for (const p of near(c, st)) {
-      const put = Math.min(n, w.n, roomFor(c.rules, p, w.id));
+      const put = Math.min(n, w.n, roomFor(c.s, c.rules, p, w.id));
       if (put <= 0) continue;
       addTo(buildOf(c.rules, p.build)!.role === "depot" ? p.store : p.input, w.id, put);
       w.n -= put;

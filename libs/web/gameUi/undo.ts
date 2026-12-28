@@ -38,6 +38,8 @@ export interface LaidLine {
   tiles: Point[];
   kind: PathKind;
   earth: [number, number, number | null][];
+  /** Roads bettered (`repave`), not laid: the kind each of `tiles` had. */
+  was?: PathKind[];
   /** Its bridges are high. */
   high?: boolean;
   /** Laid as works (engine/game/roadWorks.ts): the order, and the line it was ordered with. */
@@ -112,7 +114,7 @@ export class History {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
     if (line.road) return this.road(kind, line, line.road, from, to);
-    const events = this.send(line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const events = this.send(line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

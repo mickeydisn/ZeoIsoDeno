@@ -4,11 +4,13 @@
  */
 import { canalPrice, type CanalPlan } from "../../../../../libs/engine/game/canal.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import { stockOf } from "../../../../../libs/engine/game/roads.ts";
+import { kindOf, stockOf } from "../../../../../libs/engine/game/roads.ts";
 import { nameOf, say, wordOf } from "../../../../../libs/engine/game/rules.ts";
 import { reduce } from "../../../../../libs/engine/game/state.ts";
 import { widen } from "../../../../../libs/engine/game/streetWidth.ts";
-import type { Point, Rules, WorldView } from "../../../../../libs/engine/game/types.ts";
+import { bestKind, stretchAt, stretchBill } from "../../../../../libs/engine/game/streets/stretch.ts";
+import { KIND_NAME } from "../../../../../libs/web/gameUi/build/pathKinds.ts";
+import type { GameState, Point, Rules, WorldView } from "../../../../../libs/engine/game/types.ts";
 import type { StreetWidths } from "../../../../../libs/web/gameUi/play/route.ts";
 import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
 import type { GameScene } from "../../../../../libs/web/gameUi/play/scene.ts";
@@ -19,6 +21,7 @@ import type { PathKind, PathTile } from "../../../../../libs/engine/game/types.t
 import { GroundHand } from "./groundHand.ts";
 
 const BLUE = 0x4aa8d8;
+const GOLD = 0xffd36b;
 export const CANAL_WIDTHS = [1, 2, 3];
 
 /** What a canal along `tiles` would do now, the words of its refusal, and its price. */
@@ -31,6 +34,11 @@ export class WaysTool extends RouteTool {
   /** The canal is in hand, not a path. */
   canal = false;
   canalWidth = 1;
+  /** « Améliorer »: a click betters the whole stretch under the mouse, with the kind in hand. */
+  upgrading = false;
+  /** The stretch under the mouse, what a click would do, and the drawing of it (made again only when it changes). */
+  private aimed: { key: string; paths: object; tiles: Point[]; was: PathKind[]; tip: Parameters<HudView["tip"]>[0]; ok: boolean } | null = null;
+  private clicked = false;
   /** The ground tools: in hand when `ground.tool` is set. */
   readonly ground = new GroundHand();
   /** Set by the page: what the rules ask of its world. */
@@ -55,20 +63,61 @@ export class WaysTool extends RouteTool {
     else super.nextKind(rules, age, unlocks);
   }
 
+  /** Turns « Améliorer » on; with the free trail in hand, the best kind open is taken. */
+  upgrade(s: GameState, rules: Rules): void {
+    this.cancel();
+    this.erasing = false;
+    this.upgrading = true;
+    if (this.kindInHand === "earth") super.pickKind(bestKind(s, rules));
+  }
+
+  private aim(rules: Rules, s: GameSession, hud: HudView, tile: Point | null, mx: number, my: number): void {
+    const { draw } = this.shown, st = s.state, kind = this.kindInHand;
+    const stretch = tile ? stretchAt(st.paths, tile.x, tile.y) : null;
+    if (!stretch) {
+      this.aimed = null;
+      draw.route(null);
+      draw.squares(tile ? [tile] : [], GOLD);
+      return hud.tip(tile ? { name: "Améliorer", gives: "Vise un chemin", hint: "", far: false, item: null } : null, mx, my);
+    }
+    const bill = stretchBill(st, rules, stretch, kind);
+    const key = JSON.stringify([tileKey(stretch[0].x, stretch[0].y), stretch.length, kind, bill.young, bill.lines]);
+    if (key !== this.aimed?.key || this.aimed.paths !== st.paths) {
+      const short = bill.lines.filter((l) => l.have < l.need);
+      const no = !bill.tiles.length ? "Ce type n'améliore pas ce tronçon" : bill.young ? say(rules, "age_low", { build: say(rules, `ui_path_${kind}`) }) : short.map((l) => say(rules, "ui_path_missing", { n: l.need - l.have, item: nameOf(rules, l.item) })).join(" · ");
+      const gives = bill.tiles.length ? bill.lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : "";
+      const at = (l: Point[]) => l.map(({ x, y }) => ({ x, y }));
+      this.aimed = {
+        key,
+        paths: st.paths,
+        tiles: at(bill.tiles),
+        was: bill.tiles.map((t) => kindOf(st.paths[tileKey(t.x, t.y)])),
+        tip: { name: `Améliorer : ${rules.texts[`ui_path_${kind}`] ?? KIND_NAME[kind]} · ${say(rules, "ui_route_cells", { n: stretch.length })}`, gives, hint: no, far: !!no, item: null },
+        ok: !no,
+      };
+      draw.squares([], BLUE);
+      draw.route({ good: no ? [] : at(stretch), bad: no ? at(stretch) : [], wet: [], erase: false, kind, links: [], on: (x, y) => !!st.paths[tileKey(x, y)] });
+    }
+    hud.tip(this.aimed!.tip, mx, my);
+  }
+
   override get drawing(): boolean {
     if (this.ground.tool) return this.ground.drawing;
+    if (this.upgrading && !this.canal) return this.clicked;
     return this.canal ? !!this.dug : super.drawing;
   }
 
   override start(button: number, tile: Point | null): void {
     if (this.ground.tool) return this.ground.start(button, tile);
+    if (this.upgrading && !this.canal) return void (this.clicked = button === 0 && !!this.aimed);
     if (!this.canal) return super.start(button, tile);
     if (this.dug && (this.dug.on || this.erasing) && button === 2) return this.cancel();
     if (tile) this.dug = { on: button === 0 && !this.erasing, start: tile, trail: [tile] };
   }
 
   override cancel(): void {
-    this.dug = this.tried = null;
+    this.dug = this.tried = this.aimed = null;
+    this.clicked = false;
     this.ground.cancel();
     super.cancel();
   }
@@ -79,6 +128,7 @@ export class WaysTool extends RouteTool {
       this.shown.draw.squares([], BLUE);
       return this.ground.update(rules, s, hud, tile, mx, my);
     }
+    if (this.upgrading && !this.canal) return this.aim(rules, s, hud, tile, mx, my);
     if (!this.canal) return super.update(rules, s, hud, tile, mx, my);
     const { draw } = this.shown, st = s.state;
     if (this.dug && !tile) return;
@@ -114,6 +164,17 @@ export class WaysTool extends RouteTool {
 
   override end(rules: Rules, s: GameSession, hud: HudView): void {
     if (this.ground.tool) return this.ground.end();
+    if (this.upgrading && !this.canal) {
+      const aimed = this.clicked ? this.aimed : null;
+      this.clicked = false;
+      if (!aimed) return;
+      if (!aimed.ok) return hud.message(aimed.tip!.hint, "bad");
+      this.aimed = null;
+      this.shown.draw.route(null);
+      const kind = this.kindInHand, events = s.dispatch({ type: "repave", tiles: aimed.tiles, kind });
+      if (events.some((e) => e.type === "pathChanged")) this.onLaid({ tiles: aimed.tiles, kind, was: aimed.was, earth: [] });
+      return;
+    }
     if (!this.canal) return super.end(rules, s, hud);
     const { dug, tried } = this;
     this.dug = this.tried = null;

@@ -27,8 +27,15 @@ export interface DayRules {
   /** From this age somebody who found nothing to eat slows the village: the share of a full lack before `needsFrom`. */
   hungryFrom: number;
   hungry: number;
+  /** The load factor of one hungry or badly slept, and of one well slept and fed; the rest under and over which. */
+  vigourLow: number;
+  vigourHigh: number;
+  badRest: number;
+  goodRest: number;
+  /** What a hungry one loses of its pace. */
+  hungryPace: number;
 }
-export const DAY: DayRules = { noon: 11, spread: 2.5, late: 20, eat: 12, sit: 16, reach: 14, sleep: 4.5, rested: 0.4, variety: 0.01, cosy: 0.02, watch: 4, hungryFrom: 2, hungry: 0.25 };
+export const DAY: DayRules = { noon: 11, spread: 2.5, late: 20, eat: 12, sit: 16, reach: 14, sleep: 4.5, rested: 0.4, variety: 0.01, cosy: 0.02, watch: 4, hungryFrom: 2, hungry: 0.25, vigourLow: 0.8, vigourHigh: 1.2, badRest: 0.5, goodRest: 0.9, hungryPace: 0.1 };
 
 const BREAKS: readonly string[] = ["toFood", "take", "toSeat", "seat", "toBed", "sleep"];
 /** Is it eating, resting or sleeping (its work waits)? */
@@ -55,7 +62,16 @@ export function paceOf(rules: Rules, z: Citizen): number {
   const d = rules.settings.lively?.day;
   if (!d || z.robot) return 1;
   const t = z.day;
-  return 1 + d.rested * (t?.rest ?? 1) + d.variety * Math.max(0, new Set(t?.last ?? []).size - 1) + (t?.cosy ? d.cosy : 0);
+  const pace = 1 + d.rested * (t?.rest ?? 1) + d.variety * Math.max(0, new Set(t?.last ?? []).size - 1) + (t?.cosy ? d.cosy : 0);
+  return t?.hungry ? pace * (1 - d.hungryPace) : pace;
+}
+
+/** The load factor of the food and the sleep (1: as without a day). */
+export function vigourOf(rules: Rules, z: Citizen): number {
+  const d = rules.settings.lively?.day, t = z.day;
+  if (!d || z.robot || !t) return 1;
+  if (t.hungry || (t.rest !== undefined && t.rest < d.badRest)) return d.vigourLow;
+  return (t.rest ?? 0) >= d.goodRest && t.last?.length ? d.vigourHigh : 1;
 }
 /** The mean pace of those at work at `p` (1 with nobody). `among`: where to look for them. */
 export function crewPace(s: GameState, rules: Rules, p: Placed, among: readonly Citizen[] = s.citizens): number {
