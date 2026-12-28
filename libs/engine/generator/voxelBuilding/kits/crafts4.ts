@@ -42,7 +42,7 @@ function flume(a: [number, number, number], b: [number, number, number], w = 0.2
   for (const s of [-1, 1]) out.push(beam("timberB", [a[0] + s * n[0], a[1] + s * n[1], a[2] + 0.05], [b[0] + s * n[0], b[1] + s * n[1], b[2] + 0.05], 0.07));
   return [...out, ...quad("waterB", [a[0] - n[0], a[1] - n[1], a[2] + 0.055], [a[0] + n[0], a[1] + n[1], a[2] + 0.055], [b[0] + n[0], b[1] + n[1], b[2] + 0.055], [b[0] - n[0], b[1] - n[1], b[2] + 0.055]), ...quad("waterB", [b[0] - n[0], b[1] - n[1], b[2] + 0.055], [b[0] + n[0], b[1] + n[1], b[2] + 0.055], [a[0] + n[0], a[1] + n[1], a[2] + 0.055], [a[0] - n[0], a[1] - n[1], a[2] + 0.055])];
 }
-function sand(rng: Rng): Primitive[] {
+export function sandYard(rng: Rng): Primitive[] {
   const out: Primitive[] = [patch(1.4, 1.36, 0, 0, rng, "sandYB"), ...Array.from({ length: 9 }, () => rock("sandY", (rng() - 0.5) * 2, (rng() - 0.5) * 2.1, 0.015, 0.16, 0.12, 0.02, rng, 0.2, 0))];
   // the water tank on its brick tower
   out.push(...spun([[0.4, 0], [0.36, 1.15]], 10, (i) => i % 3 ? "clinker" : "clinkerC", -0.85, 0.85), ...spun([[0.43, 1.1], [0.43, 1.2]], 10, () => "ochreS", -0.85, 0.85), ...spun([[0.5, 1.18], [0.5, 1.68]], 12, (i) => i % 2 ? "timberB" : "timber", -0.85, 0.85), ...[1.26, 1.54].flatMap((z) => spun([[0.515, z], [0.515, z + 0.05]], 12, () => "iron4", -0.85, 0.85)), ...spun([[0.6, 1.66], [0.3, 1.9], [0.02, 2.0]], 12, (i, k) => (i + k) % 2 ? "verd" : "verdC", -0.85, 0.85), ...moved(door(0, 0.28, 0.56), -0.85, 0.49), ...onSide(3, -1.22, 0.85, win(0, 0.5, 0.2, 0.34)));
@@ -56,7 +56,7 @@ function sand(rng: Rng): Primitive[] {
 
 // ---------- glass ----------
 /** The great cone of the glassmakers, its fires seen through the arches of its foot. */
-function cone4(x: number, y: number, rng: Rng): Primitive[] {
+export function coneAt(x: number, y: number, rng: Rng): Primitive[] {
   const n = 16, out: Primitive[] = [...spun([[1.2, 0], [1.18, 0.12]], n, () => "basalt", x, y), ...spun([[1.14, 0.1], [1.12, 0.66], [0.98, 1.15], [0.78, 1.75], [0.58, 2.4], [0.44, 3.0], [0.4, 3.3]], n, (i, k) => (i * 5 + k * 3) % 7 < 2 ? "clinkerC" : (i + k) % 5 ? "clinker" : "clinkerB", x, y)];
   for (const [r, z] of [[1.15, 0.7], [0.8, 1.72], [0.46, 2.96]]) out.push(...spun([[r + 0.02, z], [r + 0.02, z + 0.07]], n, () => "ochreS", x, y));
   out.push(...spun([[0.4, 3.28], [0.5, 3.36], [0.5, 3.48], [0.36, 3.48], [0.36, 3.4]], n, (_i, k) => k ? "ochreS" : "ochreSB", x, y), cyl("fire", 0.37, 0.02, x, y, 3.39, n));
@@ -67,7 +67,7 @@ const turnArch = (w: number, h: number, rng: Rng): Primitive[] => [...door(0, w,
 const TINTS = ["glassR", "glassY", "glassB", "glassGr", "glassA"];
 const bottle = (x: number, y: number, z: number, role: string, k = 1): Primitive[] => spun([[0.06 * k, z], [0.066 * k, z + 0.13 * k], [0.022 * k, z + 0.19 * k], [0.026 * k, z + 0.27 * k]], 8, () => role, x, y);
 function glass(rng: Rng): Primitive[] {
-  const out: Primitive[] = [patch(1.5, 0.75, 0.55, -1.15, rng), ...flags(-0.75, 1.75, -1.75, -0.75, 9, rng), ...cone4(0.72, 0.5, rng)];
+  const out: Primitive[] = [patch(1.5, 0.75, 0.55, -1.15, rng), ...flags(-0.75, 1.75, -1.75, -0.75, 9, rng), ...coneAt(0.72, 0.5, rng)];
   // the showroom on the west: iron and coloured panes, a glass roof
   const x = -1.35, y = -0.1, lx = 1.0, ly = 3.3, h = 0.86;
   out.push(...block({ x, y, lx, ly, h, rise: 0.56, along: "y", tiles: ["skyG", "skyGB", "skyG", "skyGB"] }), ...Array.from({ length: 9 }, (_, i) => [-1, 1].map((s) => beam("bar", [x + s * 0.59, y - 1.6 + i * 0.4, h - 0.06], [x, y - 1.6 + i * 0.4, h + 0.6], 0.03))).flat());
@@ -113,7 +113,7 @@ function steel(rng: Rng): Primitive[] {
 // ---------- the windmill that drives the workshops about it ----------
 /** Where its sails turn: the hub, on the front of the cap. They are a model of their own, `millSails`, drawn at any angle. */
 export const MILL4_HUB: Vec3 = [0, -0.72, 3.3];
-function mill(rng: Rng): Primitive[] {
+export function millTower(rng: Rng): Primitive[] {
   const n = 12, y = 0.12, out: Primitive[] = [patch(1.38, 1.3, 0, 0, rng), ...flags(-1.1, 1.1, -1.3, -0.55, 8, rng)];
   // a foot of clinker, a gallery, a white tower, a copper cap
   out.push(...spun([[0.98, 0], [0.96, 0.14]], n, () => "basalt", 0, y), ...spun([[0.93, 0.12], [0.85, 0.94]], n, (i) => i % 3 ? "clinker" : "clinkerC", 0, y), ...spun([[0.84, 0.9], [1.12, 0.98], [1.12, 1.05]], n, () => "timber", 0, y), cyl("timberB", 1.12, 0.012, 0, y, 1.045, n));
@@ -139,4 +139,4 @@ export function millSails(turn = 0): Primitive[] {
 
 const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 const glazed = (m: Model): Model => ({ ...m, parts: Object.fromEntries(Object.entries(m.parts).map(([k, draw]) => [k, (g: Rng) => [...draw(g), ...skyBars(k)]])) });
-export const CRAFTS4: Record<string, Model> = { hall4: glazed(hallModel(hall)), sand4: one(3, 3, sand), cone4: one(4, 4, glass), steel4: one(4, 4, steel), mill4: one(3, 3, mill) };
+export const CRAFTS4: Record<string, Model> = { hall4: glazed(hallModel(hall)), sand4: one(3, 3, sandYard), cone4: one(4, 4, glass), steel4: one(4, 4, steel), mill4: one(3, 3, millTower) };

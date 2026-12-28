@@ -267,7 +267,7 @@ const counter = (a: number, b: number, y: number, wood: string, panel: string, t
   return [box(wood, b - a, 0.24, 0.38, (a + b) / 2, y, 0), ...Array.from({ length: n }, (_, i) => box(panel, w - 0.07, 0.02, 0.24, a + (i + 0.5) * w, y - 0.125, 0.07)), box(top, b - a + 0.08, 0.33, 0.045, (a + b) / 2, y, 0.38)];
 };
 /** A draught horse, its head to +x, its hooves about the origin, in its collar. */
-function horse(coat = "horse", dark = "horseD", collar = "red"): Primitive[] {
+export function horse(coat = "horse", dark = "horseD", collar = "red"): Primitive[] {
   const out: Primitive[] = [];
   for (const [x, y] of [[-0.24, -0.09], [-0.24, 0.09], [0.21, -0.09], [0.21, 0.09]]) out.push(rod([x, y, 0.1], [x, y, 0.46], 0.036, 0.062, coat, 6), cyl("linen", 0.055, 0.08, x, y, 0.04, 6, 0.042), cyl("hoof", 0.052, 0.05, x, y, 0, 6, 0.046));
   out.push(

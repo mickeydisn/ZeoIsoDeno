@@ -1,14 +1,16 @@
 /**
- * The seed house of age 4 (kind seed4): the city's clinker walls under a great glasshouse roof, shelves of seedlings in
- * pots all along the walls, trays in the bays, a water tank on the side, a giant sprout in its pot over the gable.
+ * The seed house of age 4 (kind seed4): the city's clinker walls low under walls, gables and
+ * a roof all of glass on green iron; the seedlings in rows behind the panes, trays in the bays, a water tank on the side,
+ * a sprout in its pot over the gable.
  */
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "../camp.ts";
-import { box, cyl, type Rng } from "../hameauOutils.ts";
+import { box, cyl, grown, type Rng } from "../hameauOutils.ts";
 import { bar, plate } from "../slimParts.ts";
 import { ribs, type RoofTile, rows } from "../slimRoofs.ts";
 import { hash } from "../harvestTrades/common.ts";
 import { city4 } from "./city4.ts";
+import type { AtelierTrade } from "./common.ts";
 
 /** A pot of clay with its young plant at (x, y, z). */
 const pot = (x: number, y: number, z: number, i: number, k = 1): Primitive[] => [
@@ -42,7 +44,21 @@ const leaf = (s: number, z: number, k: number): Primitive[] => {
   return [plate("sdLeaf", 0.14, outline, 0), bar("sdLeafB", 0.17, [0, z], [s * 0.6 * k, z + 0.38 * k], 0.045 * k, 0)];
 };
 
-export const SEEDHOUSE = city4({
+/** The wall in glass along N: clinker to the knee, then panes from floor to eave on green iron, the green behind them. */
+const glassWall = (z0: number, z1: number, low: number): Primitive[] => {
+  const n = 5, w = 1 / n, out: Primitive[] = [box("skyGB", 1, 0.08, z1 - z0, 0, -0.455, z0)];
+  if (low) out.push(box("basalt", 1.02, 0.14, 0.13, 0, -0.46, 0), box("clinker", 1, 0.13, low - 0.13, 0, -0.46, 0.13), box("ochreS", 1.03, 0.16, 0.05, 0, -0.47, low));
+  for (let i = 0; i < n; i++) {
+    const x = -0.5 + (i + 0.5) * w, foot = Math.max(z0, low + 0.05), h = z1 - foot;
+    out.push(box(i % 2 ? "skyG" : "skyGB", w - 0.02, 0.03, h, x, -0.495, foot), box(["sdLeafB", "sdLeaf", "sdLeafB"][i % 3], w - 0.05, 0.02, h * (0.3 + hash(i, 7) * 0.28), x, -0.503, foot));
+  }
+  for (let i = 0; i <= n; i++) out.push(box("sdFrame", i % n ? 0.03 : 0.06, 0.05, z1 - Math.max(z0, low), -0.5 + i * w, -0.505, Math.max(z0, low)));
+  return [...out, box("sdFrame", 1, 0.05, 0.03, 0, -0.505, (Math.max(z0, low) + z1) / 2), box("sdFrame", 1.02, 0.09, 0.06, 0, -0.49, z1 - 0.06)];
+};
+/** An iron door of glass in it. */
+const glassDoor = (): Primitive[] => [box("ochreS", 0.46, 0.1, 0.8, 0, -0.5, 0), box("sdFrame", 0.38, 0.1, 0.74, 0, -0.515, 0), ...[-0.08, 0.08].map((x) => box("skyG", 0.12, 0.1, 0.42, x, -0.525, 0.25)), box("basaltB", 0.56, 0.2, 0.04, 0, -0.6, 0)];
+
+const HOUSE = city4({
   kind: "seed4",
   palette: { tint_seed4: "#5b8f3e", sdClay: "#c4673c", sdClayD: "#9d4d2c", sdSoil: "#4a3324", sdLeaf: "#7ec63f", sdLeafB: "#4f9a34", sdFrame: "#386a5c", sdCan: "#8fa7b4" },
   glow: "sdLeaf",
@@ -73,6 +89,27 @@ export const SEEDHOUSE = city4({
       bar("sdLeafB", 0.13, [0, 0.55], [0.03, 1.12], 0.11, 0),
     ];
     out.push(...leaf(1, 1.02, 1.05), ...leaf(-1, 0.86, 0.92), plate("sdLeaf", 0.12, [[-0.05, 1.12], [-0.08, 1.3], [0.03, 1.46], [0.13, 1.28], [0.09, 1.12]], 0));
-    return out;
+    return grown(out, 0.72);
   },
 });
+const own = HOUSE.own!;
+/** The house of the city with its walls and its gables in glass; its bays stay of brick, under their arches. */
+export const SEEDHOUSE: AtelierTrade = {
+  ...HOUSE,
+  own: {
+    ...own,
+    look: { ...own.look, gable: { role: "skyGB", y: -0.47 } },
+    wall: (how) => how === "door" ? [...glassWall(0, 0.88, 0.22), ...glassDoor()] : [...glassWall(0, 0.88, 0.22), ...(how === "blank" ? tray(-0.2, -0.64, 0.02).concat(tray(0.2, -0.64, 0.02)) : shelf(-0.4, 0.4, 0.12, -0.6))],
+    upper: () => glassWall(0.86, 1.56, 0),
+    corner: () => [box("sdFrame", 0.11, 0.11, 1.56, -0.5, -0.5, 0), box("basalt", 0.2, 0.2, 0.14, -0.5, -0.5, 0), box("ochreS", 0.18, 0.18, 0.07, -0.5, -0.5, 0.21)],
+    front: (tail) => {
+      const y = -0.56, z = 1.56, peak = z + 0.78, slope = (x: number) => 0.78 * (1 - Math.abs(x) / 1.06);
+      return [
+        plate("skyGB", 0.14, [[-1.06, z], [0, peak], [1.06, z]], y), plate("skyG", 0.16, [[-0.72, z + 0.02], [-0.4, z + slope(0.4) - 0.04], [-0.06, z + slope(0.06) - 0.06], [-0.06, z + 0.02]], y), plate("skyG", 0.16, [[0.4, z + 0.02], [0.4, z + slope(0.4) - 0.04], [0.72, z + slope(0.72) - 0.03], [0.72, z + 0.02]], y),
+        ...[-0.72, -0.4, 0, 0.4, 0.72].map((x) => box("sdFrame", 0.035, 0.19, slope(x) - 0.01, x, y, z)), box("sdFrame", 1.3, 0.19, 0.035, 0, y, z + 0.3), box("sdFrame", 2.14, 0.2, 0.07, 0, y, z - 0.04),
+        bar("sdFrame", 0.22, [-1.1, z + 0.02], [0, peak + 0.03], 0.08, y), bar("sdFrame", 0.23, [0, peak + 0.03], [1.1, z + 0.02], 0.08, y),
+        ...(tail ? [] : [box("sdFrame", 2.18, 0.24, 0.04, 0, y, z - 0.09)]),
+      ];
+    },
+  },
+};

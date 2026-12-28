@@ -19,7 +19,7 @@ export const QUARTERS: Readonly<Record<string, { age: number; site: SiteNames }>
   grow_craft6: { age: 6, site: {
     family: CRAFTS6, kit: "craft", id: "grow_craft", borrow: EARLIER_TRADES, album: (age) => age > 5 ? 6 : 12, ground: 6, paved, hues: HUES,
     ages: { 6: { name: "La cité électrique", text: "Age 6: halls under shells of ivory enamel ribbed with copper about a railcar on its loop, the makers of locomotives, wagons, dynamos, wire, magnets, bulbs and batteries against them, the mill, the cannery, the crystals and the ink apart.", does: "hall6" } },
-    over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Lone${x}`, [SAILS.kits[0], x] as const])),
+    over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Head${x}`, [SAILS.kits[0], x] as const])),
   } },
   grow_home6: { age: 6, site: {
     family: HOMES6, kit: "home", id: "grow_home", borrow: HOME_HUT_KITS, album: (age) => age > 5 ? 6 : age > 4 ? 12 : 24, paved, hues: HUES,

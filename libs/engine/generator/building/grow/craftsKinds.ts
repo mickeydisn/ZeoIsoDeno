@@ -20,11 +20,11 @@ export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
   hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "hall" },
   paper4: { age: 4, w: 3, d: 4, tall: 2.5, how: "hall", roof: "hall4", head: 4, gives: "work", work: "papermill" },
   book4: { age: 4, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall4", head: 3, gives: "work", work: "bindery" },
-  sand4: { age: 4, w: 3, d: 3, tall: 1.5, gives: "work", work: "sandwasher" },
+  sand4: { age: 4, w: 3, d: 4, tall: 2, how: "hall", roof: "hall4", head: 4, gives: "work", work: "sandwasher" },
   salt4: { age: 4, w: 3, d: 4, tall: 2, how: "hall", roof: "hall4", head: 4, gives: "work", work: "saltworks" },
-  cone4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "glassworks" },
-  steel4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "steelworks" },
-  mill4: { age: 4, w: 3, d: 3, tall: 5, gives: "boost", work: "windmill" },
+  cone4: { age: 4, w: 3, d: 4, tall: 4, how: "hall", roof: "hall4", head: 4, gives: "work", work: "glassworks" },
+  steel4: { age: 4, w: 3, d: 4, tall: 4, how: "hall", roof: "hall4", head: 4, gives: "work", work: "steelworks" },
+  mill4: { age: 4, w: 3, d: 3, tall: 5, how: "hall", roof: "hall4", head: 3, gives: "boost", work: "windmill" },
   canteen4: { age: 4, w: 2, d: 2, tall: 1, gives: "seats" },
   crane4: { age: 4, w: 2, d: 2, tall: 1.5, gives: "thing" },
   thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
@@ -37,13 +37,8 @@ export const ateliers = (kinds: Readonly<Record<string, CraftKind>>): Record<str
   Object.fromEntries(Object.entries(kinds).flatMap(([kind, k]) => k.how === "slim" ? [[kind, { kit: `atelier${k.age}_${kind.replace(/\d$/, "")}` }]] : []));
 /** The shared ground each one starts with, five tiles by five. */
 export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
-/**
- * In the quarter of age 4 the steelworks and the glass cone lean on the halls too, with the paper mill, the bindery and
- * the saltworks: their backs stand against the wall. The sand washer and the windmill stand apart, for water and wind.
- * The later quarters keep them apart.
- */
-const LEANING: Readonly<Record<string, CraftKind>> = { ...CRAFT_KINDS, cone4: { ...CRAFT_KINDS.cone4, how: "lean", joint: -1.35 }, steel4: { ...CRAFT_KINDS.steel4, how: "lean", joint: -0.1 } };
-export const CRAFTS: Family = familyWith(LEANING, CRAFT_COURT, { trees: 0.62, winding: true, lean: 14, trails: true, network: 4 });
+/** Every trade of age 4 ends a wing of the halls: nothing but the seats and the crane stands apart. */
+export const CRAFTS: Family = familyWith(CRAFT_KINDS, CRAFT_COURT, { trees: 0.62, winding: true, trails: true, network: 4 });
 
 /** The four tiles of a block of two by two (stores12Graph.ts) in reading order: the piece of its kit and its turn; the signed corner stands behind. */
 export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

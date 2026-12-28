@@ -7,6 +7,7 @@
  * A quarter of another family: add its recipe to `RECIPES`.
  */
 import { craft3Recipe } from "@iso-engine/generator/building/grow/crafts3Graph.ts";
+import { craftRecipe } from "@iso-engine/generator/building/grow/craftsGraph.ts";
 import { craft5Recipe } from "@iso-engine/generator/building/grow/crafts5Graph.ts";
 import { farm2Recipe } from "@iso-engine/generator/building/grow/farm2Graph.ts";
 import { harvest1Recipe } from "@iso-engine/generator/building/grow/harvest1Graph.ts";
@@ -28,6 +29,7 @@ const RECIPES: Record<string, (levels?: Levels) => BuildingRecipe> = {
   grow_harvest1: harvest1Recipe,
   grow_farm2: farm2Recipe,
   grow_craft3: craft3Recipe,
+  grow_craft4: craftRecipe,
   grow_craft5: craft5Recipe,
   grow_home5: home5Recipe,
   ...Object.fromEntries(([2, 3, 4] as const).map((age) => [`grow_store${age}`, (l?: Levels) => storeRecipe(age, l)])),

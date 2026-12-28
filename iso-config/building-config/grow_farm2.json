@@ -1424,7 +1424,11 @@
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-farm2_barn4_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-farm2_barn4_wall_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-farm2_barn4_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-farm2_barn4_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_wall_1_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
@@ -1435,7 +1439,11 @@
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-farm2_barn4_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-farm2_barn4_wall_2_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-farm2_barn4_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-farm2_barn4_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_wall_2_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
@@ -1457,11 +1465,7 @@
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-farm2_barn4_door_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-farm2_barn4_door_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-farm2_barn4_door_1_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-farm2_barn4_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-farm2_barn4_door_1_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
@@ -1502,11 +1506,7 @@
         "variants": [
           {
             "weight": 1,
-            "assets": [
-              { "key": "3d-farm2_barn4_corner_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-farm2_barn4_corner_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-farm2_barn4_corner_1_2", "keyR": 0, "h": 2 }
-            ]
+            "assets": [{ "key": "3d-farm2_barn4_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-farm2_barn4_corner_1_1", "keyR": 0, "h": 1 }]
           }
         ]
       },
@@ -1530,7 +1530,8 @@
             "weight": 1,
             "assets": [
               { "key": "3d-farm2_barn4_inner-corner_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-farm2_barn4_inner-corner_0_1", "keyR": 0, "h": 1 }
+              { "key": "3d-farm2_barn4_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_inner-corner_0_2", "keyR": 0, "h": 2 }
             ]
           }
         ]
@@ -1544,7 +1545,8 @@
             "weight": 1,
             "assets": [
               { "key": "3d-farm2_barn4_inner-corner_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-farm2_barn4_inner-corner_1_1", "keyR": 0, "h": 1 }
+              { "key": "3d-farm2_barn4_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_inner-corner_1_2", "keyR": 0, "h": 2 }
             ]
           }
         ]
@@ -1566,15 +1568,44 @@
       "look3d": { "kit": "farm2_barn4", "overrides": { "cell": 11 } }
     },
     "Barn4Lone12": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-farm2_barn4_inside_0_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-farm2_barn4_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-farm2_barn4_inside_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
       "look3d": { "kit": "farm2_barn4", "overrides": { "cell": 12 } }
     },
     "Barn4Lone13": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-farm2_barn4_inside_1_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-farm2_barn4_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-farm2_barn4_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_inside_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "farm2_barn4", "overrides": { "cell": 13 } }
     },
     "Barn4Lone14": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-farm2_barn4_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-farm2_barn4_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-farm2_barn4_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-farm2_barn4_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "farm2_barn4", "overrides": { "cell": 14 } }
     },
     "Barn4Lone15": {

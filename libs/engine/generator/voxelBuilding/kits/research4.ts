@@ -3,6 +3,7 @@
  * under pediments, the domed library, a slender tower for the telescope, the amphitheatre, the botanic glasshouse.
  */
 import { archN, beam, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned } from "./researchTools.ts";
+import { scholar4 } from "./scholar4.ts";
 
 const Q = Math.PI / 2, TAU = Math.PI * 2;
 const polar = (r: number, a: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
@@ -93,7 +94,7 @@ function dome(rng: Rng): Primitive[] {
   out.push(...spun([[1.46, d + 0.8], [1.46, d + 0.9], [1.3, d + 0.9], [1.3, d + 0.98]], 32, (_, k) => k ? "marbleB" : "marble"));
   // the dome: ribs of gold, small stars
   const R = 1.3, H = 1.3, zd = d + 0.98, prof = Array.from({ length: 9 }, (_, i): [number, number] => { const a = (i / 8.6) * Q; return [R * Math.cos(a), zd + H * Math.sin(a)]; });
-  out.push(...spun(prof, 32, (i, k) => (Math.floor(i / 2) + k) % 2 ? "indigo" : "indigoB^-0.15"));
+  out.push(...spun(prof, 32, (i, k) => (Math.floor(i / 2) + k) % 2 ? "nigD4" : "nigD4B"));
   for (let i = 0; i < 8; i++) {
     const a = (i * TAU) / 8;
     for (let k = 0; k < 8; k++) out.push(beam("gold", [Math.cos(a) * (prof[k][0] + 0.01), Math.sin(a) * (prof[k][0] + 0.01), prof[k][1]], [Math.cos(a) * (prof[k + 1][0] + 0.01), Math.sin(a) * (prof[k + 1][0] + 0.01), prof[k + 1][1] + 0.01], 0.045));
@@ -187,7 +188,6 @@ function glass(rng: Rng): Primitive[] {
 const hedgeBox = (rng: Rng): Primitive[] => [box("hedge", 0.6, 0.6, 0.24, 0, 0, 0), box("hedgeB", 0.56, 0.56, 0.04, 0, 0, 0.22), rock("leafC", 0, 0, 0.46, 0.22, 0.22, 0.22, rng, 0.06, 1)];
 const roses = (rng: Rng): Primitive[] => [flat("pave4B", 0.4, 0, 0.03, 14), ...bush(0, 0, 0.02, 0.24, rng), ...[0, 1, 2, 3, 4].map((i) => rock(i % 2 ? "rose" : "ivory", Math.cos(i * 1.3) * 0.2, Math.sin(i * 1.3) * 0.2, 0.27 + (i % 2) * 0.05, 0.05, 0.05, 0.05, rng, 0, 0))];
 const hedgeRow = (rng: Rng): Primitive[] => [box("hedge", 0.94, 0.26, 0.28, 0, 0.1, 0), box("hedgeB", 0.9, 0.22, 0.03, 0, 0.1, 0.27), ...[-0.3, 0, 0.3].map((x, i) => rock(["lav", "yellow", "lav"][i], x, -0.16, 0.08, 0.09, 0.08, 0.08, rng, 0.1, 0))];
-const scholar = (rng: Rng): Primitive[] => [box("marbleC", 0.5, 0.5, 0.1, 0, 0, 0), box("marbleB", 0.36, 0.36, 0.46, 0, 0, 0.1), box("marble", 0.44, 0.44, 0.05, 0, 0, 0.56), box("gold", 0.24, 0.02, 0.1, 0, -0.185, 0.3), cyl("bronze", 0.15, 0.36, 0, 0, 0.61, 9, 0.1), cyl("bronze^0.4", 0.12, 0.2, 0, 0, 0.92, 9, 0.09), rock("bronze^0.4", 0, 0, 1.2, 0.08, 0.08, 0.1, rng, 0.03, 1), rod([0.1, -0.02, 1.08], [0.26, -0.14, 1.3], 0.035, 0.03, "bronze", 6), rock("gold", 0.28, -0.16, 1.38, 0.075, 0.075, 0.075, rng, 0, 1), box("ivory", 0.16, 0.04, 0.13, -0.1, -0.13, 0.86, 0, 0.3)];
 const orb = (): Primitive[] => [box("marbleC", 0.36, 0.36, 0.08, 0, 0, 0), ...column(0, 0, 0.08, 0.86, 0.085), rock("glow", 0, 0, 1.08, 0.12, 0.12, 0.12, () => 0.5, 0, 1), ...[0, Q].map((a) => box("gold", 0.3, 0.02, 0.02, 0, 0, 1.07, a)), cyl("gold", 0.03, 0.1, 0, 0, 1.19, 6, 0)];
 /** A fluted stone urn with an indigo band and gold beads, a clipped bush and flowers spilling over. */
 const planter = (rng: Rng): Primitive[] => [box("marbleC", 0.46, 0.46, 0.07, 0, 0, 0), box("marbleB", 0.36, 0.36, 0.05, 0, 0, 0.07),
@@ -204,5 +204,5 @@ const sign = (): Primitive[] => [box("marbleC", 0.62, 0.5, 0.1, 0, 0, 0), box("m
 
 export const RESEARCH4: Record<string, Model> = {
   court: { w: 5, d: 5, parts: { Lone: court } }, gallery4: { w: 1, d: 1, parts: { Line: () => colonnade(false), Turn: () => colonnade(true) } }, wing: hallModel(HALL), dome: { w: 5, d: 5, parts: { Lone: dome } },
-  scope: { w: 3, d: 3, parts: { Lone: scope } }, theatre: { w: 4, d: 4, parts: { Lone: theatre } }, glass: { w: 3, d: 4, parts: { Lone: glass } }, sign4: { w: 1, d: 1, parts: { Lone: sign } }, plants4: { w: 1, d: 1, parts: { A: hedgeBox, B: roses, C: hedgeRow } }, thing4: { w: 1, d: 1, parts: { A: scholar, B: orb, C: planter } },
+  scope: { w: 3, d: 3, parts: { Lone: scope } }, theatre: { w: 4, d: 4, parts: { Lone: theatre } }, glass: { w: 3, d: 4, parts: { Lone: glass } }, sign4: { w: 1, d: 1, parts: { Lone: sign } }, plants4: { w: 1, d: 1, parts: { A: hedgeBox, B: roses, C: hedgeRow } }, thing4: { w: 1, d: 1, parts: { A: scholar4, B: orb, C: planter } },
 };

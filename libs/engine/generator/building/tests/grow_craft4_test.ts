@@ -58,24 +58,22 @@ Deno.test("works of age 4: wings with real corners, some with a fork, and one ne
   assert(forks >= 1, `${forks} forks`);
 });
 
-Deno.test("works of age 4: most of the trades that can lean touch a hall", () => {
-  const leans = Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].how === "lean");
-  assertEquals(leans, ["cone4", "steel4"]);
-  assertEquals(Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].head), ["paper4", "book4", "salt4"]);
-  let touch = 0;
+Deno.test("works of age 4: every trade of the age ends a wing of a hall, none stands alone", () => {
+  const heads = Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].head);
+  assertEquals(heads, ["paper4", "book4", "sand4", "salt4", "cone4", "steel4", "mill4"]);
   for (let seed = 1; seed <= 8; seed++) {
     const cells = [...works(seed)], halls = new Set(cells.filter(([, n]) => /^Hall4/.test(n)).map(([k]) => k));
-    touch += leans.filter((k) => cells.some(([c, n]) => {
-      const [x, y] = c.split(",").map(Number);
-      return n.toLowerCase().startsWith(`${k}lone`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => halls.has(`${x + i},${y + j}`));
-    })).length;
+    for (const k of heads) {
+      const own = cells.filter(([, n]) => n.toLowerCase().startsWith(`${k}head`));
+      assert(own.length, `${seed}: no ${k}`);
+      assert(own.some(([c]) => { const [x, y] = c.split(",").map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => halls.has(`${x + i},${y + j}`)); }), `${seed}: ${k} stands alone`);
+    }
   }
-  assert(touch >= 0.7 * 8 * leans.length, `${touch} of ${8 * leans.length}`);
 });
 
 Deno.test("sails: each position names the pictures that were baked, all of them", () => {
   const baked = SAILS.kits.flatMap((k) => pictures(k)).map((a) => a.key), said = [0, 1, 2].flatMap((x) => sailsOver(`3d-craft4_sails_wall_${x}_3_NE`)!.levels.flatMap((l) => l.labels.filter(Boolean)));
   assertEquals(said.sort(), baked.sort());
   assertEquals(["3d-craft4_sails_wall_1_3_SW", "3d-craft4_mill_wall_1_3_SW"].map(isSail), [true, false]);
-  assertEquals(BUILDINGS.grow_craft4.listFaceKey.filter((t) => t.variants?.[0]?.assets.some((a) => isSail(`${a.key}_NE`))).map((t) => t.name), ["Mill4Lone0", "Mill4Lone1", "Mill4Lone2"]);
+  assertEquals(BUILDINGS.grow_craft4.listFaceKey.filter((t) => t.variants?.[0]?.assets.some((a) => isSail(`${a.key}_NE`))).map((t) => t.name), ["Mill4Head0", "Mill4Head1", "Mill4Head2"]);
 });

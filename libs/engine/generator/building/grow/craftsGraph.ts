@@ -14,7 +14,7 @@ const SITES: SiteNames = {
   ages: { 4: { name: "Les ateliers de la cité", text: "Age 4: glazed halls about a court with its clock tower, the paper mill, the bindery, the glass cone, the steelworks and a windmill, beside the workshops of ages 1 to 3.", does: "hall4" } },
   hues: { work: "#b5623c", boost: "#d9d0b8", hall: "#5fb09a", seats: "#8a7fd0", thing: "#8a6a50" },
   borrow: EARLIER_TRADES,
-  over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Lone${x}`, [SAILS.kits[0], x] as const])),
+  over: Object.fromEntries([0, 1, 2].map((x) => [`Mill4Head${x}`, [SAILS.kits[0], x] as const])),
 };
 export const craftGraph = (): BuildingGraph => siteGraph(SITES, 4);
 export const craftRecipe = (levels?: (kit: string, tile: string) => number[]): BuildingRecipe => siteRecipe(SITES, 4, levels);
