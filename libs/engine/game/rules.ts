@@ -127,7 +127,19 @@ export function openBuilds(s: GameState, rules: Rules): BuildDef[] {
 /** This building is one of `build`, or the one of before that `build` took the place of. */
 export const standsAs = (rules: Rules, placed: string, build: string): boolean => placed === build || rules.builds.find((b) => b.id === placed)?.countsAs === build;
 
-export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
+const PLACES = new WeakMap<Rules["unlocks"], Map<string, number>>();
+/** A research, by its id. Its place in the list is kept: asked for each walker at each step, the search took a third of a big town's time. */
+export function unlockOf(rules: Rules, id: string): Rules["unlocks"][number] | undefined {
+  const list = rules.unlocks;
+  let places = PLACES.get(list);
+  if (!places) PLACES.set(list, places = new Map());
+  const at = places.get(id);
+  if (at !== undefined && list[at]?.id === id) return list[at];
+  const found = list.findIndex((u) => u.id === id);
+  if (found < 0) return undefined;
+  places.set(id, found);
+  return list[found];
+}
 /** The monuments that give the age `age`: it comes once every one of them stands. */
 export const monumentsOf = (rules: Rules, age: number): BuildDef[] => rules.builds.filter((b) => b.ageUp === age);
 

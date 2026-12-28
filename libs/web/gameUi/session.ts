@@ -20,6 +20,8 @@ export interface Store {
   /** The list of the keys, when the store has one (to make room). */
   readonly length?: number;
   key?(index: number): string | null;
+  /** Gets a big value ready beside the page, so that writing it next is quick. False: it could not. */
+  prepare?(value: string): Promise<boolean>;
 }
 
 /** Why the game could not be written: no room left, or another tab plays the same game. */
@@ -49,6 +51,10 @@ export class GameSession {
   /** The text this tab last read or wrote: anything else there comes from another tab. */
   private written: string | null = null;
   private troubled = false;
+  /** The text being packed beside the page; any other save made meanwhile takes its place. */
+  private coming: string | null = null;
+  /** The last save aside did not go: the next one is made by the page. */
+  private aloud = false;
   private clock = 0;
   private moveClock = 0;
   private dirty = false;
@@ -106,7 +112,8 @@ export class GameSession {
   /** Does the game reducer's work for one action; the page is told by `onEvents`. */
   dispatch(action: Action): GameEvent[] {
     const r = reduce(this.state, action, this.rules, this.view);
-    if (r.state !== this.state && action.type !== "move") this.touch();
+    // the clock is no change of the player: its save waits for SAVE_EVERY
+    if (r.state !== this.state && action.type !== "move" && action.type !== "tick") this.touch();
     this.state = r.state;
     if (r.events.length) this.onEvents(r.events, action);
     return r.events;
@@ -132,9 +139,32 @@ export class GameSession {
     this.sinceChange += dt;
     this.sinceSave += dt;
     this.sinceAuto += dt;
-    if (this.sinceAuto >= AUTO_EVERY) this.autoSave();
+    // beside the page when it can: with a save just packed, the autosave is written at once
+    const aside = !!this.store.prepare && this.written !== null && !this.troubled && !this.aloud;
+    if (this.sinceAuto >= AUTO_EVERY && !aside) this.autoSave();
     // a change is written soon; the clock alone (time, crafts, regrowth) only every SAVE_EVERY seconds
-    if ((this.dirty && this.sinceChange >= SAVE_AFTER) || (this.ticked && this.sinceSave >= SAVE_EVERY)) this.save();
+    if ((this.dirty && this.sinceChange >= SAVE_AFTER) || (this.ticked && this.sinceSave >= SAVE_EVERY)) aside ? this.saveAside() : this.save();
+  }
+
+  /** `save()` by the clock: the text of now is packed in another thread, then written, unless something else was written meanwhile. */
+  private saveAside(): void {
+    if (this.coming !== null) return;
+    const text = this.coming = serialize(this.state), key = saveKey(this.worldId);
+    this.dirty = this.ticked = false;
+    this.sinceSave = 0;
+    this.store.prepare!(text).catch(() => false).then((ready) => {
+      if (this.coming !== text) return; // saved by hand, or the page was left
+      this.coming = null;
+      // another tab, an erased game or a full browser: `save()` at the next step knows what to do
+      if (!ready || this.store.getItem(key) !== this.written) return void (this.dirty = true, this.sinceChange = SAVE_AFTER, this.aloud = true);
+      try {
+        this.store.setItem(key, text);
+        this.written = text;
+        if (this.sinceAuto >= AUTO_EVERY) this.autoSave(text);
+      } catch {
+        this.dirty = true, this.sinceChange = SAVE_AFTER, this.aloud = true;
+      }
+    });
   }
 
   private touch(): void {
@@ -143,10 +173,10 @@ export class GameSession {
   }
 
   /** One of the rotating slots, kept apart from the main save. */
-  autoSave(): void {
+  autoSave(text = serialize(this.state)): void {
     this.sinceAuto = 0;
     try {
-      writeAuto(this.store, this.worldId, serialize(this.state));
+      writeAuto(this.store, this.worldId, text);
     } catch (e) {
       console.warn("Game: autosave failed", e);
     }
@@ -154,6 +184,8 @@ export class GameSession {
 
   /** Writes the game to the browser now. False: it was not written, the save before stays as it was. */
   save(): boolean {
+    this.coming = null;
+    this.aloud = false;
     try {
       const key = saveKey(this.worldId);
       const there = this.store.getItem(key);

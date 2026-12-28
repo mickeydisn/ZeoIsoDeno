@@ -6,12 +6,14 @@
  * Import this module before anything that reads a save or a setting: it gives the shared store
  * (GameSession, games(), settings, help, end screen, mini map) its prefix.
  */
-import { gameStore, useGamePrefix } from "../../../../../libs/web/gameUi/packedStore.ts";
+import { packAside } from "../../../../../libs/web/gameUi/packWorker.ts";
+import { gameStore, useGamePrefix, usePacker } from "../../../../../libs/web/gameUi/packedStore.ts";
 import { SETTINGS_KEY, type SettingsStore, useFirstFps } from "../../../../../libs/web/gameUi/settings.ts";
 
 export const SAVE_PREFIX = "iso2.";
 
 useGamePrefix(SAVE_PREFIX);
+usePacker(packAside(() => new Worker(new URL("./packWorker.ts", import.meta.url), { type: "module" })));
 
 /** Pictures a second at first. The settings kept before had 60, never chosen: it is lowered once, then the choice stays. */
 const FPS = 30, FPS_KEY = "zeoiso-fps-30";

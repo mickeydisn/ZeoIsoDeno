@@ -41,6 +41,16 @@ export function carryOf(s: GameState, rules: Rules): number {
 
 /** Tiles per second a citizen walks: the base speed, plus every research that makes walking faster. */
 export function speedOf(s: GameState, rules: Rules): number {
+  // the same for everybody during a step
+  const l = lastSpeed;
+  if (l && l.s === s && l.rules === rules && l.time === s.time && l.age === s.age && l.unlocks === s.unlocks && l.n === s.unlocks.length) return l.speed;
+  const speed = speedNow(s, rules);
+  lastSpeed = { s, rules, time: s.time, age: s.age, unlocks: s.unlocks, n: s.unlocks.length, speed };
+  return speed;
+}
+let lastSpeed: { s: GameState; rules: Rules; time: number; age: number; unlocks: string[]; n: number; speed: number } | null = null;
+
+function speedNow(s: GameState, rules: Rules): number {
   let more = 0;
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.walk ?? 0;
   return rules.settings.citizenSpeed * (1 + more) * weatherFactor(s, rules, "walk");

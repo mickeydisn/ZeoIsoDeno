@@ -12,6 +12,9 @@ export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 /** A plant with no trunk, drawn like the trees: a building or a trail clears it. */
 const isShrub = (p: PlantSeen | null): boolean => !!p?.tree && /bush|fern|reed/.test(p.label);
 
+/** The covered tiles are looked at again this often (ms) when nothing seems to have changed: the other towns grow too. */
+const LOOK_AGAIN = 5000;
+
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
 
 export class PlantKeeper {
@@ -19,6 +22,9 @@ export class PlantKeeper {
   private applied = new Set<string>();
   /** Tiles under a building or a path. */
   private covered = new Set<string>();
+  /** What the last look at the covered tiles was made from, and when (ms). */
+  private seen: unknown[] = [];
+  private lookedAt = -Infinity;
 
   constructor(private scene: GameScene) {}
 
@@ -26,6 +32,7 @@ export class PlantKeeper {
   clear(): void {
     this.applied.clear();
     this.covered.clear();
+    this.seen = [], this.lookedAt = -Infinity;
     this.scene.draw.forgetPlants();
   }
 
@@ -46,6 +53,10 @@ export class PlantKeeper {
 
   /** The plants under the buildings and the paths are hidden, and come back when these go. */
   syncCovered(s: GameState): void {
+    // nothing built, dug nor paved since the last look (these lists are replaced, never changed in place)
+    const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells, p.grow?.grove])], at = performance.now();
+    if (at - this.lookedAt < LOOK_AGAIN && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
+    this.seen = now, this.lookedAt = at;
     const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
     // asked with the hidden ones: one hidden here must be found again, or it comes and goes at every look

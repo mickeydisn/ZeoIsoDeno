@@ -11,16 +11,26 @@ export const PACK_FROM = 4000;
 
 export type KeyedStore = Store & { readonly length: number; key(index: number): string | null };
 
-function packed(value: string): string {
+/** Packs a value in another thread; null: it could not. */
+export type Packer = (value: string) => Promise<string | null>;
+
+export function packed(value: string): string {
   if (value.length < PACK_FROM && !isPacked(value)) return value;
   const small = pack(value);
   return unpack(small) === value ? small : value;
 }
 
-export function packedStore(raw: KeyedStore): KeyedStore {
+export function packedStore(raw: KeyedStore, packer?: Packer): KeyedStore {
   // the last value of each key and its stored form: an unchanged save is not unpacked or packed again
   const last = new Map<string, { stored: string; value: string }>();
+  // the last value packed beside the page, for the keys it is written under
+  let ready: { stored: string; value: string } | null = null;
   return {
+    ...(packer ? { prepare: async (value: string) => {
+      const stored = await packer(value);
+      if (stored !== null) ready = { stored, value };
+      return stored !== null;
+    } } : {}),
     get length() {
       return raw.length;
     },
@@ -38,7 +48,7 @@ export function packedStore(raw: KeyedStore): KeyedStore {
     },
     setItem(key, value) {
       const seen = last.get(key);
-      const stored = seen?.value === value ? seen.stored : packed(value);
+      const stored = seen?.value === value ? seen.stored : ready?.value === value ? ready.stored : packed(value);
       raw.setItem(key, stored);
       if (stored !== value) last.set(key, { stored, value });
     },
@@ -92,12 +102,18 @@ export function useGamePrefix(own: string): void {
   prefix = own;
 }
 
+/** A page that has a thread to pack in says it before anything reads the store. */
+export function usePacker(own: Packer): void {
+  packer = own;
+}
+let packer: Packer | undefined;
+
 /** The one store of the game page. */
 export function gameStore(): KeyedStore {
   if (!shared) {
     const own = prefix ? prefixedStore(localStorage, prefix) : localStorage;
     packOld(own);
-    shared = packedStore(own);
+    shared = packedStore(own, packer);
   }
   return shared;
 }

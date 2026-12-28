@@ -36,7 +36,7 @@ import { powerFactor } from "./power.ts";
 import { beltDrains } from "./belts.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
-import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf, postRule, unlockOf } from "./rules.ts";
 import { made, picked } from "./stats.ts";
 import {
   carryOf,
@@ -114,7 +114,7 @@ const HELP_REACH_FAR = 40;
 /** The research of the builders: 1 without it, else its `builders` (2 = they build twice as fast and come from farther). */
 function buildersOf(c: Ctx): number {
   let n = 1;
-  for (const id of c.s.unlocks) n = Math.max(n, c.rules.unlocks.find((u) => u.id === id)?.effects.builders ?? 1);
+  for (const id of c.s.unlocks) n = Math.max(n, unlockOf(c.rules, id)?.effects.builders ?? 1);
   return n;
 }
 
@@ -163,7 +163,6 @@ export function callFirst(c: Ctx): void {
  */
 function findSite(c: Ctx, cit: Citizen, only = false): boolean {
   const s = c.s;
-  const reach = siteReach(c);
   let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
@@ -172,7 +171,7 @@ function findSite(c: Ctx, cit: Citizen, only = false): boolean {
     const to = centerOf(p), here = { x: cit.x, y: cit.y };
     const d = Math.hypot(to.x - here.x, to.y - here.y);
     const linked = routeBetween(c, cit.home, p.id);
-    if (!linked && d > reach) continue;
+    if (!linked && d > siteReach(c)) continue;
     if (d < bestLen || p.first && !best?.p.first) {
       best = { p, route: linked ?? [here, to] };
       bestLen = d;
