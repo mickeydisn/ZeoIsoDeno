@@ -1,6 +1,6 @@
 /** The stacks of a storage: room, what carriers bring, what is refused, older saves, what is in excess. */
 import { assert, assertEquals } from "@std/assert";
-import { amountOf } from "../walking.ts";
+import { amountOf } from "../piles.ts";
 import { parse, serialize } from "../save.ts";
 import { roomFor, stacksTotal, stacksUsed, storeLines } from "../stacks.ts";
 import type { GameState } from "../types.ts";

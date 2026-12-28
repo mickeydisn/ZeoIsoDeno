@@ -13,7 +13,7 @@
 import { isBelt } from "./roads.ts";
 import { advance, endOf, GAP, insert, type Stop } from "./beltLine.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff } from "./conf.ts";
+import { isOff } from "./conf.ts";
 import { armEnds, armsOf } from "./arms.ts";
 import { layoutSig, remember } from "./beltLayout.ts";
 import { give, offered, roomFor, wants } from "./beltEnds.ts";
@@ -21,7 +21,7 @@ import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
 import { buildOf } from "./rules.ts";
 import { cutUnder } from "./tunnels.ts";
-import { addTo, takeFrom } from "./walking.ts";
+import { addTo, takeFrom } from "./piles.ts";
 import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 const point = (k: string): Point => {

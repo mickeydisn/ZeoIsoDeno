@@ -5,7 +5,7 @@
 import { growthOf } from "@iso-engine/game/arrivals.ts";
 import { lacks as kindLacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
 import { askedOf, isOff, placesOf } from "@iso-engine/game/conf.ts";
-import { DAY, nowOf, onBreak, paceOf } from "@iso-engine/game/dailyLife.ts";
+import { DAY, nowOf, onBreak, paceOf } from "@iso-engine/game/dayRules.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { dwellerOf, homeGift, homeSpeed, HOME_SPEED, tradeAge } from "@iso-engine/game/dwellers.ts";
 import { betterCrew } from "@iso-engine/game/jobs.ts";
@@ -15,7 +15,7 @@ import { spotsOf } from "@iso-engine/game/seats.ts";
 import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/skills.ts";
 import { shownNames } from "@iso-engine/game/townNames.ts";
 import { type BuildDef, type Citizen, DWELLERS, type GameState, type Placed, type Rules } from "@iso-engine/game/types.ts";
-import { fedEffect } from "@iso-engine/game/walking.ts";
+import { fedEffect } from "@iso-engine/game/effects.ts";
 import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";

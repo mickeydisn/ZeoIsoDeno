@@ -7,7 +7,7 @@ import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
 import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { growCost, growMissing } from "../../../../libs/engine/game/growing.ts";
 import type { BuildDef, Stack, UnlockDef } from "../../../../libs/engine/game/types.ts";
-import { postsFactor } from "../../../../libs/engine/game/walking.ts";
+import { postsFactor } from "../../../../libs/engine/game/effects.ts";
 import { KIT } from "./colony.ts";
 import type { Player } from "./player.ts";
 import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "./quarters.ts";

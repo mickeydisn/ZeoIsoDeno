@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import type { Ctx } from "../ctx.ts";
-import { byCourts, freeSpot, wayOut } from "../inside.ts";
+import { freeSpot, wayOut } from "../inside.ts";
+import { byCourts } from "../walls.ts";
 
 // a building 3 x 3 whose middle column is a path open to the south; the rest is walls
 const own = new Set([0, 1, 2].flatMap((x) => [0, 1, 2].map((y) => `${x},${y}`)));

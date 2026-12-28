@@ -2,7 +2,7 @@
 import { count } from "@iso-engine/game/inventory.ts";
 import { itemOf } from "@iso-engine/game/rules.ts";
 import { bestTool } from "@iso-engine/game/tools.ts";
-import { carryOf } from "@iso-engine/game/walking.ts";
+import { carryOf } from "@iso-engine/game/effects.ts";
 import type { Action, GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
 
 export interface ToolStep {

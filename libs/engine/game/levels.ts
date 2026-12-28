@@ -193,8 +193,10 @@ const ITEM_AGES = new WeakMap<Rules, Map<string, number>>();
 export function itemAge(rules: Rules, item: string): number {
   let ages = ITEM_AGES.get(rules);
   if (!ages) ITEM_AGES.set(rules, ages = itemAges(rules));
+  const known = ages.get(item);
+  if (known !== undefined) return known;
   const def = rules.items.find((i) => i.id === item);
-  return ages.get(item) ?? def?.age ?? def?.fileAge ?? 1;
+  return def?.age ?? def?.fileAge ?? 1;
 }
 
 function itemAges(rules: Rules): Map<string, number> {

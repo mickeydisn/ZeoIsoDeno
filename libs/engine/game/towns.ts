@@ -7,12 +7,13 @@ import { CARRY_BONUS, CARRY_RANK } from "./cityRules.ts";
 import { SETTLERS, STAY } from "./townLife.ts";
 import { CART, stepTownLife } from "./townLife.ts";
 import { tileKey } from "./graph.ts";
-import { release } from "./walking.ts";
+import { release } from "./leaving.ts";
 import { findWaterway, lowBridges, type Navigable, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
 import { nameOf } from "./rules.ts";
-import { amount, fromReserves, lacking, pile, spend, toReserves } from "./stock.ts";
+import { fromReserves, lacking, spend, toReserves } from "./stock.ts";
+import { addTo, amountOf } from "./piles.ts";
 import type { Action, GameState, Point, Rules, Why } from "./types.ts";
 import type { Link, Town } from "./worldTypes.ts";
 import { townTransport } from "./townTransport.ts";
@@ -140,15 +141,15 @@ export function linkRate(s: GameState, rules: Rules, link: Link): number {
 
 /** Room in the town `t` for `item`, up to the cap, or what its next level still wants. */
 function townRoom(rules: Rules, t: Town, item: string): number {
-  const want = amount(levelOf(rules, t.level + 1)?.wants ?? [], item) - amount(t.grows, item);
-  return Math.max(0, want) + Math.max(0, (levelOf(rules, t.level)?.cap ?? 0) - amount(t.stock, item));
+  const want = amountOf(levelOf(rules, t.level + 1)?.wants ?? [], item) - amountOf(t.grows, item);
+  return Math.max(0, want) + Math.max(0, (levelOf(rules, t.level)?.cap ?? 0) - amountOf(t.stock, item));
 }
 
 /** Carries up to `n` of `item` from a town to another; returns how many went. */
 function carry(c: Ctx, from: number, to: number, item: string, n: number): number {
   const { s, rules } = c;
   const src = s.towns?.find((t) => t.id === from), dst = s.towns?.find((t) => t.id === to);
-  if (from !== 0) n = Math.min(n, src ? amount(src.stock, item) : 0);
+  if (from !== 0) n = Math.min(n, src ? amountOf(src.stock, item) : 0);
   if (to !== 0) n = Math.min(n, dst ? townRoom(rules, dst, item) : 0);
   if (n <= 0) return 0;
   if (from === 0) {
@@ -156,14 +157,14 @@ function carry(c: Ctx, from: number, to: number, item: string, n: number): numbe
     // what does not fit in the camp stays where it was
   } else {
     if (to === 0) n = toReserves(c, item, n);
-    pile(src!.stock, item, -n);
+    addTo(src!.stock, item, -n);
     src!.stock = src!.stock.filter((x) => x.n > 0);
   }
   if (dst && n > 0) {
-    const want = Math.max(0, amount(levelOf(rules, dst.level + 1)?.wants ?? [], item) - amount(dst.grows, item));
+    const want = Math.max(0, amountOf(levelOf(rules, dst.level + 1)?.wants ?? [], item) - amountOf(dst.grows, item));
     const grow = Math.min(n, want);
-    if (grow > 0) pile(dst.grows, item, grow);
-    if (n > grow) pile(dst.stock, item, n - grow);
+    if (grow > 0) addTo(dst.grows, item, grow);
+    if (n > grow) addTo(dst.stock, item, n - grow);
   }
   return n;
 }
@@ -180,8 +181,8 @@ export function stepTowns(c: Ctx, dt: number): void {
     if (whole < 1) continue;
     t.acc -= whole;
     for (const g of biome.gives) {
-      const n = Math.min(whole * g.n, level.cap - amount(t.stock, g.id));
-      if (n > 0) pile(t.stock, g.id, n);
+      const n = Math.min(whole * g.n, level.cap - amountOf(t.stock, g.id));
+      if (n > 0) addTo(t.stock, g.id, n);
     }
   }
   for (const l of s.links ?? []) {
@@ -199,7 +200,7 @@ export function stepTowns(c: Ctx, dt: number): void {
   }
   for (const t of s.towns ?? []) {
     const next = levelOf(rules, t.level + 1);
-    if (!next || !next.wants.every((w) => amount(t.grows, w.id) >= w.n)) continue;
+    if (!next || !next.wants.every((w) => amountOf(t.grows, w.id) >= w.n)) continue;
     t.level++;
     t.grows = [];
     c.events.push({ type: "townGrew", id: t.id, level: t.level });

@@ -16,7 +16,7 @@ import { unused } from "./stats.ts";
 import { recheckLinks } from "./towns.ts";
 import type { GameState, PathTile, Point, Stack } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
-import { bridgeLimit } from "./walking.ts";
+import { bridgeLimit } from "./effects.ts";
 
 /** Two waters that a canal joins, or the ground beside it: this many levels apart at most. */
 const FALL = 2;

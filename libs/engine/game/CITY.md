@@ -52,7 +52,7 @@ Each content townsman adds 1/16 lesson a minute.
 
 The bubble of the mouse says the name and the effect in one line; the outline and its name (on the far side of
 it) show while a home is in hand. The extra bed of a market is counted
-everywhere by `bedsOf` (walking.ts).
+everywhere by `bedsOf` (effects.ts).
 
 Balance (`apps/game-rules/tests/quarters_balance_test.ts`): none is needed by a rank or an order.
 

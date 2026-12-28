@@ -8,7 +8,7 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import { levelOffer } from "../upgrade.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 import type { Action, GameState, Placed } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readOldHousesText()));

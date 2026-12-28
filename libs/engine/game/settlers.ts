@@ -4,11 +4,10 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
-import { count } from "./inventory.ts";
 import { placeOf } from "./parts.ts";
 import { inReserve } from "./cityNeeds.ts";
 import { spend, toReserves } from "./stock.ts";
-import { release } from "./walking.ts";
+import { release } from "./leaving.ts";
 import { townTransport } from "./townTransport.ts";
 import { TOWN_RANKS, townPeople, townRank } from "./townLife.ts";
 import type { Citizen, GameState, Point, Rules, Stack, Why } from "./types.ts";

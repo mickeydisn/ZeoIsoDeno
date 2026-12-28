@@ -11,7 +11,8 @@ import { add, missing, pay } from "./inventory.ts";
 import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
 import { nameOf, say, unlockOf } from "./rules.ts";
 import { unused, used } from "./stats.ts";
-import { addTo, bridgeLimit } from "./walking.ts";
+import { addTo } from "./piles.ts";
+import { bridgeLimit } from "./effects.ts";
 import { stepViaducts, viaductParts } from "./viaduct.ts";
 import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types.ts";
 

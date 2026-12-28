@@ -17,7 +17,10 @@ import type { Ctx } from "./ctx.ts";
 import { settleBeds } from "./dwellers.ts";
 import { centerOf } from "./graph.ts";
 import type { Citizen, Dweller, GameState, Placed, Rules } from "./types.ts";
-import { bedsOf, goTo, release, routeBetween, spanBetween } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
+import { goTo } from "./walking.ts";
+import { release } from "./leaving.ts";
+import { routeBetween, spanBetween } from "./links.ts";
 
 /** Seconds without a bed before leaving the village: half a day. */
 export const HOMELESS = 720;

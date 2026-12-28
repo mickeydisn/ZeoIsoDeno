@@ -47,10 +47,18 @@ export const partBuild = (rules: Rules, grow: string, kind: string, build: strin
 /** "grow_craft2.kiln~": the start of the workshop ids of a worked table part; null for another building. */
 const headOf = (p: Placed): string | null => p.build.includes("~") ? p.build.slice(0, p.build.indexOf("~") + 1) : null;
 
+/** The tables already looked for in a list of builds. */
+const tables = new WeakMap<Rules["builds"], { n: number; of: Map<string, BuildDef[]> }>();
+
 /** Every workshop of the table of a part, in the order of the rules. */
-export function tableBuilds(rules: Rules, p: Placed): BuildDef[] {
+export function tableBuilds(rules: Rules, p: Placed): readonly BuildDef[] {
   const head = headOf(p);
-  return head === null ? [] : rules.builds.filter((b) => b.tableOf && b.id.startsWith(head));
+  if (head === null) return [];
+  let kept = tables.get(rules.builds);
+  if (!kept || kept.n !== rules.builds.length) tables.set(rules.builds, kept = { n: rules.builds.length, of: new Map() });
+  let list = kept.of.get(head);
+  if (!list) kept.of.set(head, list = rules.builds.filter((b) => b.tableOf && b.id.startsWith(head)));
+  return list;
 }
 
 /** Those the player ticked (none said: the one of its build). */

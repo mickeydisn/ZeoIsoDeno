@@ -4,10 +4,12 @@
  * product for a worked table part (`conf.stopAts`). A by-product never stops the work. Pure.
  */
 import { type GraphIndex, newGraphIndex, routeSpan } from "./graph.ts";
+import { ofKind } from "./kinds.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { STORE_STACK } from "./stacks.ts";
 import { tableBuilds, tickedBuilds } from "./tableWork.ts";
-import { amountOf, why } from "./walking.ts";
+import { amountOf } from "./piles.ts";
+import { why } from "./walking.ts";
 import type { BuildConfSet, GameState, Placed, Rules, Why } from "./types.ts";
 
 export interface ProductLimit {
@@ -38,8 +40,8 @@ const isStopped = (p: Placed, item: string, table: boolean): boolean => (table ?
 
 export function stockFor(s: GameState, rules: Rules, p: Placed, item: string, linked: (a: number, b: number) => boolean): number {
   let n = 0, any = false;
-  for (const d of s.placed) {
-    if (!d.built || d.id === p.id || buildOf(rules, d.build)?.role !== "depot" || !linked(p.id, d.id)) continue;
+  for (const d of ofKind(s, rules, "depot")) {
+    if (!d.built || d.id === p.id || !linked(p.id, d.id)) continue;
     any = true;
     n += amountOf(d.store, item);
   }

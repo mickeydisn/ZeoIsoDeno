@@ -1,7 +1,7 @@
 /** Storages that import or export (storeFlow.ts): the trips reserve -> reserve, their order, and what they must not do. */
 import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
-import { amountOf } from "../walking.ts";
+import { amountOf } from "../piles.ts";
 import { carriers } from "../conf.ts";
 import { itemAge } from "../levels.ts";
 import type { Citizen, GameState } from "../types.ts";

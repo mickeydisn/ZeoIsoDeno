@@ -3,6 +3,7 @@
  * given, and they do not come back when the building goes. A seam of ore stays under the floor. Pure.
  */
 import { tileKey } from "./graph.ts";
+import { mine } from "./cutPlants.ts";
 import type { GameState, Point, WorldView } from "./types.ts";
 
 /** Is it destroyed by what is built on it? Not a seam, nor a beast. */
@@ -31,7 +32,7 @@ export function clearGround(s: GameState, view: WorldView | undefined, cells: re
   for (const it of view.near(x, y, Math.ceil(far))) {
     const k = tileKey(it.x, it.y);
     if (!own.has(k) || s.planted?.[k] || !isCleared(it)) continue;
-    s.harvested[k] = null;
-    delete s.hits[k];
+    mine(s, "harvested")[k] = null;
+    delete mine(s, "hits")[k];
   }
 }

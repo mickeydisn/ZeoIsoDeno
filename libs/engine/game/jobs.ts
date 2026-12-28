@@ -4,10 +4,14 @@
  */
 import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { extractorOf } from "./levels.ts";
-import type { Ctx } from "./ctx.ts";
+import type { Ctx, OpenPlaces } from "./ctx.ts";
+import { builtOf } from "./kinds.ts";
 import { buildOf, goneCode, goneWhy } from "./rules.ts";
 import { crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
-import { depotRoom, fullWhy, goTo, nearestOf, reachable, routeBetween, spanBetween, why, putDown, release } from "./walking.ts";
+import { depotRoom } from "./piles.ts";
+import { fullWhy, goTo, why } from "./walking.ts";
+import { nearestOf, reachable, routeBetween } from "./links.ts";
+import { putDown, release } from "./leaving.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
 import { seedComing } from "./nourriture.ts";
@@ -15,21 +19,21 @@ import { gradeOf, GRADE_SPEED, suits } from "./skills.ts";
 import { homeGift, tradeAge } from "./dwellers.ts";
 import type { Citizen, GameState, Placed, Rules, Why } from "./types.ts";
 
-/** The linked depot with room that is the shortest way from the post. */
-export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null {
-  return nearestOf(c, postId, c.s.placed.filter((d) => {
-    const def = buildOf(c.rules, d.build);
-    if (!d.built || def?.role !== "depot") return false;
-    if (item !== undefined && !takes(c.rules, d, item)) return false; // a reserve set to take other things only
-    return (item === undefined ? depotRoom(d, def) : storeRoom(c.rules, d, item)) > 0;
-  }));
+/** The linked depot that takes `item`, the shortest way from the post, even a full one (a full depot only makes the citizen wait). */
+export function bestDepotAny(c: Ctx, postId: number, item?: string, fits: (d: Placed) => boolean = () => true): Placed | null {
+  const linked = reachable(c, postId);
+  return nearestOf(c, postId, builtOf(c.s, c.rules, "depot").filter((d) => linked.has(d.id) && (item === undefined || takes(c.rules, d, item)) && fits(d)));
 }
+
+/** The same, with room left. */
+export const bestDepot = (c: Ctx, postId: number, item?: string): Placed | null =>
+  bestDepotAny(c, postId, item, (d) => (item === undefined ? depotRoom(d, buildOf(c.rules, d.build)) : storeRoom(c.rules, d, item)) > 0);
 
 /** Why a full-handed citizen finds no depot. */
 export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
-  const depots = c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot");
+  const depots = builtOf(c.s, c.rules, "depot");
   if (!depots.length) return why("no_depot_built");
-  const linkedOnes = depots.filter((d) => spanBetween(c, postId, d.id) !== null);
+  const linkedOnes = depots.filter((d) => reachable(c, postId).has(d.id));
   if (!linkedOnes.length) return why("no_path_depot");
   if (item !== undefined && !linkedOnes.some((d) => takes(c.rules, d, item))) return ageWhy(c.rules, linkedOnes, item) ?? why("nowhere_to_store");
   return fullWhy(c.rules, linkedOnes.find((d) => item === undefined || takes(c.rules, d, item)) ?? linkedOnes[0], item);
@@ -48,12 +52,10 @@ function isOpen(c: Ctx, p: Placed): boolean {
 }
 
 
-const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id);
-
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
-  if (spanBetween(c, cit.home, post.id) === null) return { why: why("no_path_home", { build: def.name }) };
+  if (!reachable(c, cit.home).has(post.id)) return { why: why("no_path_home", { build: def.name }) };
   if (def.role !== "post") return { depot: null };
   const ex = extractorOf(def, post)!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
@@ -65,10 +67,10 @@ export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | {
 }
 
 /** The jobs with a free place: those with nobody first, then the places in addition, each by priority. */
-export function placesOpen(c: Ctx): Placed[] {
+function countOpen(c: Ctx): OpenPlaces {
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
   const jobs = jobsOf(c);
-  // one pass over the citizens: asked for each job, it froze the game in a big town
+  // one pass over the citizens, not one for each job
   const crew = new Map<number, number>(), staffed = new Set<number>();
   for (const z of c.s.citizens) {
     if (z.job === null) continue;
@@ -76,10 +78,20 @@ export function placesOpen(c: Ctx): Placed[] {
     if (!z.stuck) crew.set(z.job, (crew.get(z.job) ?? 0) + 1);
   }
   const open = jobs.filter((p) => (crew.get(p.id) ?? 0) < wantedOf(buildOf(c.rules, p.build)!, p));
-  return [
+  const places = [
     ...open.filter((p) => !staffed.has(p.id)).sort(byPriority),
     ...open.filter((p) => staffed.has(p.id)).sort(byPriority),
   ];
+  return { places, staffed };
+}
+export const placesOpen = (c: Ctx): Placed[] => countOpen(c).places;
+
+/** The same, kept while the citizens are stepped, until somebody takes or leaves a place. */
+function openNow(c: Ctx): OpenPlaces {
+  if (c.open) return c.open;
+  const open = countOpen(c);
+  if (c.open === null) c.open = open;
+  return open;
 }
 
 /**
@@ -89,8 +101,7 @@ export function placesOpen(c: Ctx): Placed[] {
 export function findJob(c: Ctx, cit: Citizen) {
   // fair: first one person at every building that has nobody, by priority (2, then 1, then 0; the oldest first),
   // then the places in addition, by priority too
-  const open = c.open ?? placesOpen(c);
-  if (c.open === null) c.open = open;
+  const open = openNow(c).places;
   if (!open.length) {
     cit.why = why(jobsOf(c).length ? "post_taken" : "no_post");
     return;
@@ -173,15 +184,10 @@ export function callCrew(c: Ctx, post: Placed) {
  */
 export function shouldMove(c: Ctx, cit: Citizen): boolean {
   if (cit.pinned || cit.robot) return false; // the player sent it there; a robot keeps its relay
-  if (!c.s.citizens.some((z) => z.job === cit.job && z !== cit)) return false;
-  const open = c.open ?? placesOpen(c);
-  if (c.open === null) c.open = open;
-  return open.some((p) => p.id !== cit.job && reachable(c, cit.home).has(p.id) && !isStaffed(c, p) && !("why" in cannotTake(c, cit, p)));
-}
-
-/** A linked depot, even a full one (a full depot only makes the citizen wait). */
-export function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
-  return nearestOf(c, postId, c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot" && reachable(c, postId).has(d.id) && (item === undefined || takes(c.rules, d, item))));
+  const { places, staffed } = openNow(c), linked = reachable(c, cit.home);
+  const near = places.filter((p) => p.id !== cit.job && linked.has(p.id) && !staffed.has(p.id));
+  if (!near.length || !c.s.citizens.some((z) => z.job === cit.job && z !== cit)) return false;
+  return near.some((p) => !("why" in cannotTake(c, cit, p)));
 }
 
 // ---------- the best people at a place ----------

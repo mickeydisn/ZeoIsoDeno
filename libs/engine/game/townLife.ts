@@ -3,7 +3,7 @@
  * rank and one speciality, and asks for what it lacks. Fed from its cart, then from what the links bring. Pure.
  */
 import type { Ctx } from "./ctx.ts";
-import { amount, pile } from "./stock.ts";
+import { addTo, amountOf } from "./piles.ts";
 import type { Stack } from "./types.ts";
 import type { Town } from "./worldTypes.ts";
 
@@ -35,13 +35,13 @@ export const townRank = (t: Town) => TOWN_RANKS.reduce((r, [, n], i) => (townPeo
 /** From a village on, the speciality is made: so many a minute. */
 export const specialityRate = (t: Town) => Math.max(0, townRank(t) - 1) * (t.choice === "craft" ? 6 : 4);
 
-const has = (t: Town, item: string) => amount(t.larder ?? [], item) + amount(t.stock, item);
+const has = (t: Town, item: string) => amountOf(t.larder ?? [], item) + amountOf(t.stock, item);
 
 /** Takes `n` of `item`, from the cart first. */
 function eat(t: Town, item: string, n: number) {
   for (const list of [t.larder ?? [], t.stock]) {
-    const take = Math.min(n, amount(list, item));
-    if (take > 0) pile(list, item, -take);
+    const take = Math.min(n, amountOf(list, item));
+    if (take > 0) addTo(list, item, -take);
     n -= take;
   }
   t.larder = (t.larder ?? []).filter((x) => x.n > 0);
@@ -61,9 +61,9 @@ export function stepTownLife(c: Ctx, t: Town, cap: number) {
   const { s } = c, spec = SPECIALITY[t.biome];
   if (spec && specialityRate(t)) {
     t.made = (t.made ?? 0) + specialityRate(t) / 60;
-    const n = Math.min(Math.floor(t.made), cap - amount(t.stock, spec.item));
+    const n = Math.min(Math.floor(t.made), cap - amountOf(t.stock, spec.item));
     t.made -= Math.floor(t.made);
-    if (n > 0) pile(t.stock, spec.item, n);
+    if (n > 0) addTo(t.stock, spec.item, n);
   }
   if (s.time < (t.next ?? 0)) return;
   t.next = s.time + NEWCOMER_SECONDS * (t.choice === "trade" ? 0.75 : 1);

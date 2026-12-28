@@ -9,11 +9,11 @@ import { wordOf } from "@iso-engine/game/rules.ts";
 import { openBuilds } from "@iso-engine/game/rules.ts";
 import { inQuarter } from "@iso-engine/game/quarterOpen.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
-import { centerOf, route } from "@iso-engine/game/graph.ts";
+import { route } from "@iso-engine/game/graph.ts";
 import { firesOf, isFire } from "@iso-engine/game/arrivals.ts";
 import { dist } from "@iso-engine/game/common.ts";
 import { homeAway } from "@iso-engine/game/placeAdvice.ts";
-import { bedsOf } from "@iso-engine/game/walking.ts";
+import { bedsOf } from "@iso-engine/game/effects.ts";
 import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
 /** What the button does. */

@@ -9,7 +9,7 @@ import { placedOf, Refusal } from "./common.ts";
 import { keptOf, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { courtsChanged } from "./detour.ts";
-import { dismiss } from "./walking.ts";
+import { dismiss } from "./leaving.ts";
 import { clearGround } from "./clearing.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { extractorOf, sizeOf } from "./levels.ts";

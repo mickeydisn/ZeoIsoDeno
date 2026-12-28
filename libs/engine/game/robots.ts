@@ -8,7 +8,7 @@ import { isOff } from "./conf.ts";
 import { stepPorter } from "./porters.ts";
 import { powerFactor } from "./power.ts";
 import { buildOf } from "./rules.ts";
-import { putDown } from "./walking.ts";
+import { putDown } from "./leaving.ts";
 import type { GameState, Rules } from "./types.ts";
 
 const USES = new WeakMap<Rules, boolean>();

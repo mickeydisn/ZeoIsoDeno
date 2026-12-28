@@ -14,7 +14,9 @@ import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { pickName } from "./townNames.ts";
 import { buildOf } from "./rules.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
-import { bedsOf, placedOf, spanBetween } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
+import { placedOf } from "./kinds.ts";
+import { spanBetween } from "./links.ts";
 
 /** Do people gather round it? */
 export const isFire = (def: BuildDef | undefined): boolean => !!def && (def.role === "fire" || def.fire === true);

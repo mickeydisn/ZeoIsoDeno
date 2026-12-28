@@ -4,11 +4,16 @@
  * (phases fetch, then haul); the player can also bring them by working on the site.
  * Once everything is there, the site is built like any other.
  */
+import { builtOf, placedOf } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove } from "./inventory.ts";
 import { centerOf } from "./graph.ts";
 import { used } from "./stats.ts";
-import { amountOf, carryOf, goTo, placedOf, release, routeBetween, takeFrom, walk } from "./walking.ts";
+import { amountOf, takeFrom } from "./piles.ts";
+import { carryOf } from "./effects.ts";
+import { goTo, walk } from "./walking.ts";
+import { release } from "./leaving.ts";
+import { routeBetween } from "./links.ts";
 import type { Citizen, Placed, Point } from "./types.ts";
 
 /** What a building waits for: the pieces of a ghost site, or those of its improvement (rise.ts). */
@@ -32,7 +37,7 @@ export function coming(c: Ctx, site: number, item: string): number {
   return n;
 }
 
-export const depotsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
+export const depotsOf = (c: Ctx) => builtOf(c.s, c.rules, "depot");
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
@@ -40,7 +45,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
  * (`Placed.first`) before the others, then the nearest. `only`: the sites put first alone. True: it went.
  */
 export function findHaul(c: Ctx, cit: Citizen, only = false): boolean {
-  const sites = c.s.placed.filter((p) => wantedOf(p)?.length && (!only || p.first));
+  const sites = (c.sites ?? c.s.placed).filter((p) => wantedOf(p)?.length && (!only || p.first));
   if (!sites.length) return false;
   const here = { x: cit.x, y: cit.y };
   sites.sort((a, b) => Number(!!b.first) - Number(!!a.first) || distance(here, centerOf(a)) - distance(here, centerOf(b)));
@@ -62,7 +67,7 @@ export function findHaul(c: Ctx, cit: Citizen, only = false): boolean {
 
 /** The load goes back to a reserve (the site is gone or needs no more of it). */
 function giveBack(c: Ctx, cit: Citizen) {
-  release(c, cit); // what it holds is put down on the way (walking.ts)
+  release(c, cit); // what it holds is put down on the way (leaving.ts)
 }
 
 /** Takes `n` pieces of what the site waits for. The site is ready once nothing is left. */

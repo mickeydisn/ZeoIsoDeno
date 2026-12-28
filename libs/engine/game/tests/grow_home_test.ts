@@ -10,12 +10,11 @@ import { growRoom, growsOf, newGrow } from "../growing.ts";
 import { growRemovable } from "../growRemove.ts";
 import { progressOf } from "../objectives.ts";
 import { availableBuilds } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
 import { reduce } from "../state.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 import { def, game, problems, rules } from "./growGame.ts";
 import { readOldHousesText } from "./oldHouses.ts";
 

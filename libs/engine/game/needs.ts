@@ -7,13 +7,16 @@
  *   warmth  in winter, the share of citizens whose home is near a fire or is a real house
  */
 import { clockOf, phaseOf } from "./clock.ts";
+import { builtOf, placedOf } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
-import { eatenShare } from "./dailyLife.ts";
+import { eatenShare } from "./dayFood.ts";
 import { difficultyOf } from "./difficulty.ts";
 import { centerOf } from "./graph.ts";
 import type { Needs } from "./lifeTypes.ts";
 import { isLit } from "./light.ts";
-import { amountOf, fedEffect, placedOf, release } from "./walking.ts";
+import { amountOf } from "./piles.ts";
+import { fedEffect } from "./effects.ts";
+import { release } from "./leaving.ts";
 import type { GameState, Rules } from "./types.ts";
 
 /** Below this, on a hard difficulty, somebody leaves. */
@@ -38,7 +41,7 @@ export function mealSize(s: GameState, rules: Rules): number {
 export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sleep" | "warmth"> {
   const n = s.citizens.length;
   if (!n) return { food: 1, sleep: 1, warmth: 1 };
-  const depots = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "depot");
+  const depots = builtOf(s, rules, "depot");
   const stock = depots.reduce((sum, p) => sum + (rules.settings.foods ?? []).reduce((k, id) => k + amountOf(p.store, id), 0), 0);
   const fed = fedEffect(s, rules) && (s.fedUntil ?? 0) > s.time;
   const food = fed || !rules.settings.foods?.length ? 1 : Math.min(1, stock / Math.max(1, mealSize(s, rules)));

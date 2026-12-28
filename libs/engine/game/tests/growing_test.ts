@@ -13,7 +13,7 @@ import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce, STATE_VERSION } from "../state.ts";
 import type { Action, GameState, Rules } from "../types.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 import { hamlet, R } from "./hameau.ts";
 
 const rules = {

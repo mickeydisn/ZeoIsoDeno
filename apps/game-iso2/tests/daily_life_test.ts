@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { growthOf } from "../../../libs/engine/game/arrivals.ts";
 import { clockOf } from "../../../libs/engine/game/clock.ts";
-import { onBreak, paceOf } from "../../../libs/engine/game/dailyLife.ts";
+import { onBreak, paceOf } from "../../../libs/engine/game/dayRules.ts";
 import { homesNow, lodgedAt } from "../../../libs/engine/game/homes.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";

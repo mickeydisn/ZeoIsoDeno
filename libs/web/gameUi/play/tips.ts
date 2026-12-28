@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** What the pointer says of the thing under it: a plant, a building, and on the ground what a building reaches. */
 import { tilesWithin, zoneAt } from "@iso-engine/game/zones.ts";
-import { bedsOf } from "@iso-engine/game/walking.ts";
+import { bedsOf } from "@iso-engine/game/effects.ts";
 import { flowsNow } from "../flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { extractorOf } from "@iso-engine/game/levels.ts";

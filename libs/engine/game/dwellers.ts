@@ -13,7 +13,7 @@ import type { Ctx } from "./ctx.ts";
 import { growsOf } from "./growing.ts";
 import { buildOf } from "./rules.ts";
 import type { BuildDef, Citizen, Dweller, GameState, Lives, Placed, Rules } from "./types.ts";
-import { bedsOf } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
 
 /** Faster at a trade of the same age as the home, and of the age just before or after. */
 export const HOME_SPEED = [0.15, 0.075];

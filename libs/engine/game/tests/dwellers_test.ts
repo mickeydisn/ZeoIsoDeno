@@ -11,7 +11,7 @@ import { parse, serialize } from "../save.ts";
 import { crewSkill } from "../skills.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 
 const { rules } = checkRules(JSON.parse(await readOldHousesText()));
 const put = (id: number, build: string, x: number, done?: { kind: string; n: number }[]): Placed => ({

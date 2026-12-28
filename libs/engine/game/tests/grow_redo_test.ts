@@ -10,7 +10,8 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
-import { bedsOf, stockTotal } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
+import { stockTotal } from "../piles.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const view: WorldView = { near: () => [] };

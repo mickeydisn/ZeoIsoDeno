@@ -9,7 +9,7 @@
  * no carrier, nothing to work on, output full), or null when it works.
  */
 import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
-import { crewPace } from "./dailyLife.ts";
+import { crewPace } from "./dayRules.ts";
 import { crewSkill } from "./skills.ts";
 import { handsAt } from "./handHelp.ts";
 import { openShops } from "./street.ts";
@@ -20,16 +20,20 @@ import { beltFeeds } from "./belts.ts";
 import type { Ctx } from "./ctx.ts";
 import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
+import { builtOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { carriers, crewFactor, isOff, keptOf } from "./conf.ts";
 import { growMissing } from "./growing.ts";
-import { nextTurn, tickedBuilds, turnOrder } from "./tableWork.ts";
+import { nextTurn, turnOrder } from "./tableWork.ts";
 import { limitWhy, stockFor, updateLimits } from "./limits.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs
 import { needsFactor } from "./needs.ts";
-import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, spanBetween, stockTotal, why } from "./walking.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
+import { addTo, amountOf, stockTotal } from "./piles.ts";
+import { auraOf, boostOf, fedFactor } from "./effects.ts";
+import { fullWhy, why } from "./walking.ts";
+import { reachable } from "./links.ts";
+import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
 
 /** The by-products: the outputs after the first one, when the workshop gives them their own heap (`byCap`). */
 const byProducts = (w: WorkshopDef) => (w.byCap === undefined ? [] : w.out.slice(1));
@@ -70,56 +74,85 @@ export function isWorking(s: GameState, p: Placed): boolean {
   return workingCount(s, p) > 0;
 }
 
+/** The people of each building, at work or on their way. */
+function crewsOf(s: GameState): Map<number, Citizen[]> {
+  const crews = new Map<number, Citizen[]>();
+  for (const z of s.citizens) {
+    if (z.job === null) continue;
+    const crew = crews.get(z.job);
+    if (crew) crew.push(z);
+    else crews.set(z.job, [z]);
+  }
+  return crews;
+}
+
+/** How fast the batch goes (1: its `seconds`). `people`: its crew, of which `crew` are at work; `hands`: the player helps. */
+function paceAt(c: Ctx, p: Placed, people: readonly Citizen[], crew: number, hands: boolean, cafes: number): number {
+  const { s, rules } = c, hand = hands && crew ? rules.settings.handHelp?.times ?? 1 : 1;
+  // a fed village and a water wheel near make the batch go faster
+  const around = 1 + boostOf(s, rules, p) + auraOf(s, rules, p) + cityBoost(s, rules, p, cafes);
+  return fedFactor(s, rules) * around * crewFactor(Math.max(1, crew)) * hand * powerFactor(s, rules, p) * nightFactor(c, p) * needsFactor(s, rules) *
+    levelSpeed(buildOf(rules, p.build), p) * crewSkill(s, rules, p, people) * crewPace(s, rules, p, people);
+}
+
+/** Starts a batch: everything must be there, and room for the result. Null: it cannot start. */
+function startBatch(c: Ctx, p: Placed, w: WorkshopDef): WorkshopDef | null {
+  if (p.enough) return null; // enough in the reserves: no new batch (the one that runs is finished)
+  const canRun = (w: WorkshopDef) => missingInput(p, w) === null && outputRoom(p, w);
+  if (w.each) {
+    // a table part takes the first ticked recipe, from the one whose turn it is, that can run
+    const next = turnOrder(c.rules, p).find((b) => !p.stopped?.includes(b.workshop!.out[0].id) && canRun(b.workshop!));
+    if (!next) return null;
+    p.build = next.id;
+    w = next.workshop!;
+  } else if (!canRun(w)) return null;
+  for (const need of batchOf(p, w)) {
+    p.input = p.input.map((x) => x.id === need.id ? { id: x.id, n: x.n - need.n } : x).filter((x) => x.n > 0);
+    used(c, need.id, need.n, p.id);
+  }
+  p.cycle = 0;
+  return w;
+}
+
+/** The batch is done: its pieces go to the output, its by-products on their heaps. */
+function endBatch(c: Ctx, p: Placed, w: WorkshopDef, def: BuildDef) {
+  delete p.cycle;
+  bred(c, p, def);
+  for (const out of w.out) {
+    if (byProducts(w).includes(out)) heap(c, p, w, out);
+    else addTo(p.store, out.id, out.n);
+    made(c, out.id, out.n, p.id);
+    c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
+  }
+  if (w.each) nextTurn(c.rules, p);
+}
+
 /** The workshops make what they can during `dt` seconds. */
 export function stepWorkshops(c: Ctx, dt: number) {
   // nobody comes or goes during this step: who is at work, and the cafés, are counted once for all the workshops
-  const working = new Map<number, number>(), cafes = c.s.city ? openShops(c.s, c.rules).cafe : 0;
-  for (const z of c.s.citizens) if (z.job !== null && z.phase === "work") working.set(z.job, (working.get(z.job) ?? 0) + 1);
+  const crews = crewsOf(c.s), cafes = c.s.city ? openShops(c.s, c.rules).cafe : 0;
   for (const p of c.s.placed) {
     if (!p.built) continue;
     // the production limits (limits.ts), of the workshops and of the harvest posts
-    if (!isOff(p)) updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, (a, b) => spanBetween(c, a, b) !== null));
-    let w = buildOf(c.rules, p.build)?.workshop;
-    const hands = handsAt(c.s, p), crew = working.get(p.id) ?? 0;
+    if (!isOff(p)) updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, (a, b) => reachable(c, a).has(b)));
+    const def = buildOf(c.rules, p.build), hands = handsAt(c.s, p), people = crews.get(p.id) ?? [];
+    const crew = people.filter((z) => z.phase === "work").length;
     if (p.helped !== undefined && !hands) delete p.helped;
-    if (!w || isOff(p) || (!crew && !hands)) continue;
-    const table = !!w.each;
-    // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p, cafes)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, c.rules, p) * crewPace(c.s, c.rules, p);
-    const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
-    const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
-    let left = power > 0 && herd > 0 ? dt : 0;
+    if (!def?.workshop || isOff(p) || (!crew && !hands)) continue;
+    const herd = herdFactor(def, p), pace = paceAt(c, p, people, crew, hands, cafes) * herd;
+    let left = powerFactor(c.s, c.rules, p) > 0 && herd > 0 ? dt : 0; // machines: no power, no work
+    let w = def.workshop;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
-        if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
-        // a table part takes the first ticked recipe, from the one whose turn it is, that can run
-        if (table) {
-          const b = turnOrder(c.rules, p).find((b) => !p.stopped?.includes(b.workshop!.out[0].id) && missingInput(p, b.workshop!) === null && outputRoom(p, b.workshop!));
-          if (!b) break;
-          p.build = b.id;
-          w = b.workshop!;
-        }
-        // start a batch: everything must be there, and room for the result
-        if (missingInput(p, w) !== null || !outputRoom(p, w)) break;
-        for (const need of batchOf(p, w)) {
-          p.input = p.input.map((x) => x.id === need.id ? { id: x.id, n: x.n - need.n } : x).filter((x) => x.n > 0);
-          used(c, need.id, need.n, p.id);
-        }
-        p.cycle = 0;
+        const started = startBatch(c, p, w);
+        if (!started) break;
+        w = started;
       }
-      const use = Math.min(left * k * herd, w.seconds - p.cycle);
-      p.cycle += use;
-      left -= use / (k * herd);
-      if (p.cycle < w.seconds - 1e-9) break;
-      delete p.cycle;
-      bred(c, p, def);
-      for (const out of w.out) {
-        if (byProducts(w).includes(out)) heap(c, p, w, out);
-        else addTo(p.store, out.id, out.n);
-        made(c, out.id, out.n, p.id);
-        c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
-      }
-      if (table) nextTurn(c.rules, p);
+      const use = Math.min(left * pace, w.seconds - p.cycle!);
+      p.cycle! += use;
+      left -= use / pace;
+      if (p.cycle! < w.seconds - 1e-9) break;
+      endBatch(c, p, w, def);
     }
   }
 }
@@ -136,7 +169,7 @@ function heap(c: Ctx, p: Placed, w: WorkshopDef, out: Stack) {
 
 /** The reserves (built depots) a path links to the building `id`. */
 function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn): Placed[] {
-  return s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, id, d.id));
+  return builtOf(s, rules, "depot").filter((d) => routeOf(s, id, d.id));
 }
 
 export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
@@ -144,9 +177,9 @@ export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
 /**
  * Why a workshop does not work now, or null when it works (or is about to: its worker is on the way).
  * Same order as a person would look: someone to work, room for the output, then the inputs
- * (a path to a reserve, a relay, carriers, then the stock itself).
+ * (a path to a reserve, a relay, carriers, then the stock itself). `there`: one known to be at work in it.
  */
-export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route): Why | null {
+export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route, there?: Citizen): Why | null {
   let def: BuildDef | undefined = buildOf(rules, p.build);
   // a table part is judged on the ticked recipe it could make next
   if (def?.tableOf && p.cycle === undefined) {
@@ -156,7 +189,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const w = def?.workshop;
   if (!def || !w) return null;
   if (isOff(p)) return why("switched_off");
-  const worker = s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
+  const worker = there ?? s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
   if (!worker) {
     // a part of a growing building whose people are all at its other parts
     // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
@@ -169,29 +202,34 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return limitWhy(rules, p);
   if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
-  if (!outputRoom(p, w)) {
-    // full: because no linked reserve takes what it makes, or only because the carriers are late
-    const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
-    const waiting = p.store;
-    if (linked.length && waiting.every((st) => !linked.some((d) => takes(rules, d, st.id)))) return (waiting[0] && ageWhy(rules, linked, waiting[0].id)) ?? why("nowhere_to_store");
-    // the reserves that take it are all full: say what fills the first of them
-    const taking = linked.filter((d) => waiting.some((st) => takes(rules, d, st.id)));
-    if (taking.length && taking.every((d) => waiting.every((st) => !takes(rules, d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0], waiting.find((st) => takes(rules, taking[0], st.id))?.id);
-    return why("output_full");
-  }
+  if (!outputRoom(p, w)) return outputWhy(s, rules, p, routeOf);
   const lacking = missingInput(p, w);
-  if (lacking === null) return null;
+  return lacking === null ? null : inputWhy(s, rules, p, def, lacking, routeOf);
+}
+
+/** Its output is full: because no linked reserve takes what it makes, or only because the carriers are late. */
+function outputWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn): Why {
+  const linked = linkedDepots(s, rules, p.id, routeOf), waiting = p.store;
+  if (linked.length && waiting.every((st) => !linked.some((d) => takes(rules, d, st.id)))) return (waiting[0] && ageWhy(rules, linked, waiting[0].id)) ?? why("nowhere_to_store");
+  // the reserves that take it are all full: say what fills the first of them
+  const taking = linked.filter((d) => waiting.some((st) => takes(rules, d, st.id)));
+  if (taking.length && taking.every((d) => waiting.every((st) => !takes(rules, d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0], waiting.find((st) => takes(rules, taking[0], st.id))?.id);
+  return why("output_full");
+}
+
+/** What keeps the input `lacking` from coming: a path to a reserve, a relay, carriers, then the stock itself. */
+function inputWhy(s: GameState, rules: Rules, p: Placed, def: BuildDef, lacking: string, routeOf: RouteFn): Why {
   const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
   if (beltFeeds(s, rules, p)) return why("input_empty", { item }); // a belt or an arm brings it: no carrier needed
   const picker = missingPicker(s, rules, lacking);
   if (picker) return why("no_picker", { item, build: picker });
   // a worked table with no relay yet (age 1): only the player's hands bring it
-  if (def.tableOf && !s.placed.some((r) => r.built && buildOf(rules, r.build)?.role === "relay")) return why("table_bring", { item });
-  const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
+  if (def.tableOf && !builtOf(s, rules, "relay").length) return why("table_bring", { item });
+  const depots = builtOf(s, rules, "depot");
   if (!depots.length) return why("no_depot_built");
   const linked = linkedDepots(s, rules, p.id, routeOf);
   if (!linked.length) return why("no_path_reserve");
-  const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
+  const relays = builtOf(s, rules, "relay");
   if (!relays.length) return why("no_relay", { item });
   const relayIds = new Set(relays.map((r) => r.id));
   if (!carriers(s).some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
@@ -208,10 +246,10 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
 export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = (s, a, b) => route(s, a, b, rules)): Why | null {
   const missing = growMissing(rules, p, p.input);
   if (!missing.length) return null;
-  if (!s.placed.some((d) => d.built && buildOf(rules, d.build)?.role === "depot")) return why("no_depot_built");
+  if (!builtOf(s, rules, "depot").length) return why("no_depot_built");
   const linked = linkedDepots(s, rules, p.id, routeOf);
   if (!linked.length) return why("no_path_reserve");
-  const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
+  const relays = builtOf(s, rules, "relay");
   if (!relays.length) return why("no_relay");
   const porters = carriers(s).filter((z) => relays.some((r) => r.id === z.job));
   if (!porters.length) return why("no_porter");

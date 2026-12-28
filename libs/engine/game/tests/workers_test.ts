@@ -1,7 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { flows } from "../flows.ts";
 import { linked, route } from "../graph.ts";
-import { tickCitizens, carryOf } from "../workers.ts";
+import { tickCitizens } from "../workers.ts";
+import { carryOf } from "../effects.ts";
 import { count } from "../inventory.ts";
 import { act, buildAt, camp, give, game, pass, pathTiles, refused, rules } from "./helpers.ts";
 import { parse, serialize } from "../save.ts";

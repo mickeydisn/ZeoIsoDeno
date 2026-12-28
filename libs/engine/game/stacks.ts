@@ -6,7 +6,7 @@
  */
 import { capacityByAge, capacityOf, itemAge } from "./levels.ts";
 import { buildOf } from "./rules.ts";
-import { amountOf, depotRoom } from "./walking.ts";
+import { amountOf, depotRoom } from "./piles.ts";
 import { accepts } from "./conf.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, Why } from "./types.ts";
 

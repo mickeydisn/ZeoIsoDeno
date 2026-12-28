@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { CRAFT_KINDS } from "../../generator/building/grow/craftsKinds.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
 import { growCost } from "../growing.ts";
-import { boostOf } from "../walking.ts";
+import { boostOf } from "../effects.ts";
 import { parse, serialize } from "../save.ts";
 import { reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";

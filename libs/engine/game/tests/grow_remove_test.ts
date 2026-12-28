@@ -12,7 +12,7 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Stack } from "../types.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 
 const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 /** No seconds to wait, no level nor age in the way. */

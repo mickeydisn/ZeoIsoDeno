@@ -3,7 +3,7 @@
  * Looked at once a game second. Pure.
  */
 import { rise, settleBeds } from "./dwellers.ts";
-import { spanBetween } from "./walking.ts";
+import { spanBetween } from "./links.ts";
 import type { Ctx } from "./ctx.ts";
 import { hasBuilt, inReserve, lacks, peopleByKind } from "./cityNeeds.ts";
 import { stepCityOrder } from "./cityOrders.ts";
@@ -39,7 +39,8 @@ export const rankOf = (s: GameState) => RANKS[s.city?.rank ?? 0] ?? RANKS[0];
 
 /** Free lessons a minute: the rank, and every content townsman. */
 export function knowledgeRate(s: GameState): number {
-  const gardens = s.placed.filter((p) => p.built && s.citizens.some((z) => z.home === p.id) && quarterOf(s, p) === "gardens").length;
+  const homes = new Set(s.citizens.map((z) => z.home));
+  const gardens = s.placed.filter((p) => p.built && homes.has(p.id) && quarterOf(s, p) === "gardens").length;
   return rankOf(s).know + Math.min(GARDEN_MOST, gardens * GARDEN_KNOW) + (s.city?.content?.includes("townsman") ? peopleByKind(s).townsman * TOWNSMAN_KNOW : 0);
 }
 

@@ -10,14 +10,17 @@
  */
 import { isOff, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
-import { DAY, onBreak } from "./dailyLife.ts";
+import { DAY, onBreak } from "./dayRules.ts";
 import { phaseOf } from "./clock.ts";
 import { centerOf } from "./graph.ts";
 import { cannotTake, jobsOf, placesOpen, takeJob } from "./jobs.ts";
 import { buildOf } from "./rules.ts";
 import { suits } from "./skills.ts";
 import type { Citizen, Placed, Rules } from "./types.ts";
-import { bedsOf, goTo, release, routeBetween, spanBetween } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
+import { goTo } from "./walking.ts";
+import { release } from "./leaving.ts";
+import { routeBetween, spanBetween } from "./links.ts";
 
 /** People at one site, tiles they come from without a path, seconds between two walks of one person. */
 export const LIVELY = { sites: 4, reach: 40, walk: 9, day: DAY };

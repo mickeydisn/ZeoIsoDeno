@@ -1,6 +1,6 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts (moved from types.ts). */
 
-import type { DayRules } from "../dailyLife.ts";
+import type { DayRules } from "../dayRules.ts";
 import type { LevelCost, LevelRules } from "../levels.ts";
 import type { PATH_KINDS } from "../roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts)

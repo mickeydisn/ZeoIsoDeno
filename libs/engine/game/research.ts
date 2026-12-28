@@ -6,9 +6,9 @@ import { buildOf, nameOf, openBuilds, standsAs, unlockOf } from "./rules.ts";
 import { used } from "./stats.ts";
 import { crewFactor, isOff, keptOf } from "./conf.ts";
 import { roomFor, takes } from "./stacks.ts";
-import { crewPace } from "./dailyLife.ts";
+import { crewPace } from "./dayRules.ts";
 import { crewHome } from "./dwellers.ts";
-import { addTo, amountOf } from "./walking.ts";
+import { addTo, amountOf } from "./piles.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import type { GameState, ResearchRun, Rules, Stack, UnlockDef } from "./types.ts";
 

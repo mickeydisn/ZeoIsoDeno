@@ -4,6 +4,7 @@
  * is never changed by time. So a tick copies only what time changes and shares the rest:
  *
  *   - shared as they are: `paths`, `bridges`, `world`, `player`, `cells` of a building, `route` of a citizen,
+ *     the cut plants (`harvested`, `hits`: thousands in an old village, copied by `mine` (cutPlants.ts) before the first change),
  *     the entries of the statistics log and the counters of the flow view (they are replaced, never changed);
  *   - copied one level deep: the lists and records that time adds to or removes from;
  *   - copied with their content: what time changes inside (the stock of a building, the pieces a citizen carries, the craft queue).
@@ -50,8 +51,6 @@ export function cloneForTick(s: GameState): GameState {
     ...s,
     tools: [...s.tools],
     placed: s.placed.map(placed),
-    harvested: { ...s.harvested },
-    hits: { ...s.hits },
     citizens: s.citizens.map(citizen),
     queue: s.queue.map((j) => ({ ...j, paid: stack(j.paid), owed: stack(j.owed) })),
     ...(s.city ? { city: { ...s.city } } : {}),

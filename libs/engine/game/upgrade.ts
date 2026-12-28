@@ -13,12 +13,14 @@ import { stowStacks } from "./growing.ts";
 import { orderRise } from "./rise.ts";
 import { isOff, placesOf } from "./conf.ts";
 import { turnInto } from "./growFrom.ts";
+import { forgetKinds } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { missing, pay } from "./inventory.ts";
 import { buildOf, goneCode, nameOf } from "./rules.ts";
 import { used } from "./stats.ts";
-import { addTo, release, stockTotal } from "./walking.ts";
+import { addTo, stockTotal } from "./piles.ts";
+import { release } from "./leaving.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack, Why } from "./types.ts";
 
 /** What changing `from` into `to` costs: the new cost minus a share of the old; `back` is what returns. */
@@ -110,6 +112,7 @@ export function changeApply(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | 
   }
   if (plot) keepGrade(s, plot);
   p.build = into.id;
+  forgetKinds(s);
   p.supply = null;
   if (cells?.length) {
     p.cells = cells.map((k) => ({ x: k.x, y: k.y }));

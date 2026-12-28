@@ -17,13 +17,13 @@ import { craftOf } from "../../../../../libs/engine/game/sailing.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import { gesture } from "../../../../../libs/engine/game/tools.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { BuildDef, Citizen, GameEvent, Placed, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, LandPlace, Pinned, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
-import { solidOf } from "../../../../../libs/engine/game/dailyLife.ts";
+import { solidOf } from "../../../../../libs/engine/game/daySeats.ts";
 import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
@@ -35,7 +35,7 @@ import { Effects } from "./effects.ts";
 import { CLIMB } from "./launch/timeline.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
-import { aimThings, offGroves, plantUnder, preyUnder, ringOf, TILE_UP } from "./aim.ts";
+import { aimThings, offGroves, ringOf, TILE_UP } from "./aim.ts";
 import { BeastsIso } from "./beasts.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
@@ -44,6 +44,7 @@ import { NetworkScene } from "./network/network.ts";
 import { canalThings } from "./network/canals.ts";
 import { footLift, lifted } from "./network/climb.ts";
 import { withRoute } from "./paths.ts";
+import { aimAt, pieceUnder } from "./pointing.ts";
 import { People } from "./people.ts";
 import { smokeThings } from "./folk.ts";
 import { clockOf } from "../../../../../libs/engine/game/clock.ts";
@@ -69,7 +70,7 @@ import { brushThings } from "./marks.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn">> & { player: string | undefined };
+export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;
@@ -778,46 +779,27 @@ export class SceneIso implements GameScene {
 
   /** The tile of a growing building whose picture is under a point of the window. */
   pieceAt(id: number, x: number, y: number): Point | null {
-    const { view } = this.parts, box = this.parts.box(), tiles = new Map(this.growings.tiles(id).map((t) => [tileKey(t.x, t.y), t]));
-    for (const up of UPS) {
-      const { tile } = view.pick(x - box.left, y - box.top + up * view.camera.view.zoom), t = tile && tiles.get(tileKey(tile.x, tile.y));
-      if (t && (up <= 8 || t.solid)) return { x: t.x, y: t.y };
-    }
-    return null;
+    return pieceUnder(this.parts.view, this.parts.box(), this.growings.tiles(id), x, y);
   }
 
   /** The tile of the ground under a point of the window. */
   tileAt(x: number, y: number): Point | null {
     const box = this.parts.box();
-    return this.parts.view.pick(x - box.left, y - box.top).tile ?? null;
+    return this.parts.view.tileUnder(x - box.left, y - box.top);
   }
 
   private pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim {
-    const none: Aim = { plant: null, tile: null, point: null, far: false };
-    if (!mouse.inside) return none;
-    const { view, land } = this.parts, box = this.parts.box(), sx = mouse.x - box.left, sy = mouse.y - box.top, { tile, id } = view.pick(sx, sy);
-    if (!tile) return none;
-    // the point on the flat top of the tile that was hit
-    const p = toLand(view.camera.view, view.window, sx, sy, land.levelAt(tile.x, tile.y));
-    const inTile = (v: number, t: number) => Math.min(t + 0.999, Math.max(t, v)), point = { x: inTile(p.x, tile.x), y: inTile(p.y, tile.y) };
-    // the posts and strings of a site let the ground show between them: it answers there too
-    const sites = this.tool ? [] : this.state()?.placed.filter((b) => !b.built) ?? [];
-    const tall = this.tool ? [] : this.state()?.placed.filter((b) => b.grow?.grown.length) ?? [];
-    const raised = sites.length || tall.length ? [0, 8, 16, 24, 40, 56].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
-    const site = [...sites, ...tall].find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
-    // a building answers over its whole picture, but to a hand that places another one behind it
-    const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id?.split(":")[0]) : undefined;
-    if (hit ?? site) {
-      const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
-      return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
-    }
-    const prey = preyUnder(this.beasts.prey, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy);
-    const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach, view.camera.view.turn);
-    return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
+    const { view, land } = this.parts;
+    return aimAt({
+      view,
+      land,
+      box: this.parts.box(),
+      tool: this.tool,
+      state: () => this.state(),
+      prey: this.beasts.prey,
+      screenOf: (at) => this.camera.screenOf(at),
+    }, mouse, me, reach, walls);
   }
 }
-
-/** Px above the ground of the parts of a wall a pointer may be on, the highest first: its tile is the nearest one. */
-const UPS = [56, 48, 40, 32, 24, 16, 8, 0];
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];

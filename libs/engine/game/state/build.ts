@@ -2,8 +2,8 @@
 
 import { startLimit } from "../limits.ts";
 import { clearGround, siteRefused } from "../clearing.ts";
-import { takes } from "../stacks.ts";
-import { addTo, dismiss } from "../walking.ts";
+import { addTo } from "../piles.ts";
+import { dismiss } from "../leaving.ts";
 import { intakeOf } from "../tableWork.ts";
 import { giveBack, keepGrade } from "../grade.ts";
 import { newGrow, shareHands } from "../growing.ts";
@@ -26,9 +26,9 @@ import { extractorOf } from "../levels.ts";
 import { applyConf, crewOf, isOff, placesOf, usualOf, wantedOf } from "../conf.ts";
 import { takesHands } from "../handHelp.ts";
 import { bestDepotAny, callCrew, takeJob } from "../jobs.ts";
-import { bedsOf, release } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
+import { release } from "../leaving.ts";
 import { dist, finite, give, placedOf, Refusal } from "../common.ts";
-import { paths } from "../paths.ts";
 import { nearOk, nearsOf } from "../move.ts";
 import { closeViaduct, spanned, standing } from "../viaduct.ts";
 import { revealed } from "../fog.ts";

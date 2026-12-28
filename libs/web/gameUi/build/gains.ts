@@ -8,7 +8,7 @@ import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { bedsOf } from "@iso-engine/game/walking.ts";
+import { bedsOf } from "@iso-engine/game/effects.ts";
 import { bedsText } from "../dwellerText.ts";
 import { promised } from "../machine.ts";
 

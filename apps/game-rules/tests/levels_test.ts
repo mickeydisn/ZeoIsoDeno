@@ -6,7 +6,7 @@ import { growRoom } from "@iso-engine/game/growing.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { bedsOf } from "@iso-engine/game/walking.ts";
+import { bedsOf } from "@iso-engine/game/effects.ts";
 import type { GameState, Placed } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

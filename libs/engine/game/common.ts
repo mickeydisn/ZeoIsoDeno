@@ -6,11 +6,11 @@ import type { Ctx } from "./ctx.ts";
 import { add, count, pay } from "./inventory.ts";
 import { buildOf } from "./rules.ts";
 import { used } from "./stats.ts";
-import { amountOf, takeFrom } from "./walking.ts";
-import type { GameState, Point } from "./types.ts";
+import { amountOf, takeFrom } from "./piles.ts";
+import type { Point } from "./types.ts";
 
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-export const placedOf = (s: GameState, id: number) => s.placed.find((p) => p.id === id);
+export { placedOf } from "./kinds.ts";
 export const finite = (...n: unknown[]) => n.every((v) => typeof v === "number" && Number.isFinite(v));
 
 export class Refusal {

@@ -1,0 +1,100 @@
+/**
+ * Where goods can go from a building: a reserve with room that takes them, or a workshop (or school) that lacks them;
+ * and how much room the reserves have left.
+ */
+import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
+import type { Ctx } from "./ctx.ts";
+import { carriers } from "./conf.ts";
+import { placedAmong, placedOf } from "./kinds.ts";
+import { buildOf } from "./rules.ts";
+import { addTo, depotRoom } from "./piles.ts";
+import { carryOf } from "./effects.ts";
+import { distanceBetween, reachable } from "./links.ts";
+import { fullWhy, why } from "./walking.ts";
+import { feedOf, isDepot, isFeed, othersOf, stocked } from "./carried.ts";
+import type { Citizen, Placed, Stack } from "./types.ts";
+
+/** The output the carriers take next: of a table part, the first product that has somewhere to go. */
+export function nextOutput(c: Ctx, self: Citizen, p: Placed): Stack | undefined {
+  return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, self, p.id, st.id)) : undefined) ?? p.store[0];
+}
+
+/**
+ * The room that the linked reserves taking `item` have, less what carriers already hold on their way to a
+ * reserve and what the other carriers going to collect a workshop's output will bring.
+ */
+export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
+  const near = reachable(c, from);
+  let room = 0;
+  for (const d of placedAmong(c.s, near)) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
+  for (const z of carriers(c.s)) {
+    if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
+    const w = placedOf(c.s, z.trip.work);
+    const next = w && nextOutput(c, self, w);
+    if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules));
+  }
+  return room;
+}
+
+/** The room of a reserve (for `item`), less what carriers on their way to it already hold. */
+export function freeRoom(c: Ctx, self: Citizen, d: Placed, item?: string): number {
+  let coming = othersOf(c, self).stores.get(d.id) ?? [];
+  if (self.phase === "toStore" && self.depot === d.id && self.carry) coming = [...coming, self.carry];
+  const sum = (list: { n: number }[]) => list.reduce((n, x) => n + x.n, 0);
+  const room = depotRoom(d, buildOf(c.rules, d.build)) - sum(coming);
+  if (item === undefined) return room;
+  // what is on its way takes the places of its age
+  const store = d.store.map((x) => ({ ...x }));
+  for (const x of coming) addTo(store, x.id, x.n);
+  return Math.min(room, storeRoom(c.rules, coming.length ? { ...d, store } : d, item));
+}
+
+/** The reserve with room that a path links to `from`, nearest first (the older one on a tie). */
+export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: string): Placed | null {
+  let best: Placed | null = null;
+  let bestLen = Infinity;
+  const near = reachable(c, from);
+  for (const d of placedAmong(c.s, near)) {
+    if (!isDepot(c, d) || freeRoom(c, self, d, item) <= 0) continue;
+    if (item !== undefined && !takes(c.rules, d, item)) continue; // a reserve set to take other things only
+    const len = distanceBetween(c, from, d.id);
+    if (len < bestLen) {
+      best = d;
+      bestLen = len;
+    }
+  }
+  return best;
+}
+
+/** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
+export function noStoreWhy(c: Ctx, from: number, item: string) {
+  const linked = placedAmong(c.s, reachable(c, from)).filter((d) => isDepot(c, d));
+  if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return ageWhy(c.rules, linked, item) ?? why("nowhere_to_store");
+  // the reserves that take it are linked but have no room left: say so (it is not a path problem)
+  const taking = linked.find((d) => takes(c.rules, d, item));
+  return taking ? fullWhy(c.rules, taking, item) : why("no_path_reserve");
+}
+
+/**
+ * The direct chain: a workshop (or a school) linked to `work` that needs `n` pieces of `item` (in the hands, or about
+ * to be collected) and has room for them, the nearest first. Only one that lacks it: less than two batches in its input.
+ */
+export function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: number): Placed | null {
+  let best: Placed | null = null;
+  let bestLen = Infinity;
+  const near = reachable(c, work.id);
+  for (const p of placedAmong(c.s, near)) {
+    if (p.id === work.id || !isFeed(c, p)) continue;
+    const f = feedOf(c, p);
+    const need = f?.in.find((x) => x.id === item);
+    if (!f || !need) continue;
+    const have = stocked(c, p, item, cit);
+    if (have >= need.n * 2 || have + Math.min(n, 1) > (f.caps?.[item] ?? f.inCap)) continue;
+    const len = distanceBetween(c, work.id, p.id);
+    if (len < bestLen) {
+      best = p;
+      bestLen = len;
+    }
+  }
+  return best;
+}

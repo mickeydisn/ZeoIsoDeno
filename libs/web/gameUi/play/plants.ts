@@ -12,7 +12,10 @@ export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 /** A plant with no trunk, drawn like the trees: a building or a trail clears it. */
 const isShrub = (p: PlantSeen | null): boolean => !!p?.tree && /bush|fern|reed/.test(p.label);
 
-/** The covered tiles are looked at again this often (ms) when nothing seems to have changed: the other towns grow too. */
+/**
+ * The covered tiles are looked at again this often (ms) when nothing seems to have changed: the other towns grow too.
+ * In a big town the look itself takes long: at most a two-hundredth of the time goes there.
+ */
 const LOOK_AGAIN = 5000;
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
@@ -25,6 +28,7 @@ export class PlantKeeper {
   /** What the last look at the covered tiles was made from, and when (ms). */
   private seen: unknown[] = [];
   private lookedAt = -Infinity;
+  private lookCost = 0;
 
   constructor(private scene: GameScene) {}
 
@@ -55,7 +59,7 @@ export class PlantKeeper {
   syncCovered(s: GameState): void {
     // nothing built, dug nor paved since the last look (these lists are replaced, never changed in place)
     const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells, p.grow?.grove])], at = performance.now();
-    if (at - this.lookedAt < LOOK_AGAIN && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
+    if (at - this.lookedAt < Math.max(LOOK_AGAIN, this.lookCost * 200) && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
     this.seen = now, this.lookedAt = at;
     const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
@@ -82,6 +86,7 @@ export class PlantKeeper {
       this.covered.add(k);
       draw.hide(...xy(k), true);
     }
+    this.lookCost = performance.now() - at;
   }
 
   /** A gesture, a harvest or a regrowth is seen at once. */

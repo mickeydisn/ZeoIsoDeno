@@ -14,7 +14,7 @@ import type { RouteHand, StreetWidths } from "./route.ts";
 import type { GameScene } from "./scene.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 import { meetsViaduct } from "@iso-engine/game/viaduct.ts";
-import { bridgeLimit } from "@iso-engine/game/walking.ts";
+import { bridgeLimit } from "@iso-engine/game/effects.ts";
 
 const GOLD = 0xffd36b;
 

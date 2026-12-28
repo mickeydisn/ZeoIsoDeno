@@ -154,7 +154,7 @@ export interface LifeState {
 /** Fields a building gets: the pieces still to bring to a ghost site, the cost factor paid. */
 export interface LifePlaced {
   due?: Stack[];
-  /** A site the player put first: those without a job bring to it and build it before the others (workers.ts). */
+  /** A site the player put first: those without a job bring to it and build it before the others (siteHelp.ts). */
   first?: true;
   /** An improvement ordered, waiting for its materials (rise.ts). */
   rise?: Rise;

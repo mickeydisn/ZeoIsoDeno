@@ -20,7 +20,10 @@ import { grownSeats } from "./seats.ts";
 import { roomFor, stacksTotal } from "./stacks.ts";
 import { bedsByKind, dwellerOf } from "./dwellers.ts";
 import type { Dweller, GameState, Placed, Rules, Stack } from "./types.ts";
-import { bedsOf, release, routeBetween, stockTotal } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
+import { release } from "./leaving.ts";
+import { routeBetween } from "./links.ts";
+import { stockTotal } from "./piles.ts";
 import { capacityOf } from "./levels.ts";
 
 export interface CutWhy {

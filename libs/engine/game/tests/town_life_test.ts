@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
 import { townLacks, townPeople, townRank } from "../townLife.ts";
-import { amount } from "../stock.ts";
+import { amountOf } from "../piles.ts";
 import type { GameState, Placed } from "../types.ts";
 import { act, game, pass, rules, peopled } from "./worldFixture.ts";
 
@@ -20,7 +20,7 @@ Deno.test("town life: founded with a cart, a village in 20 minutes, its speciali
   assertEquals(now.links?.length, 1);
   const end = pass(now, 1200, 1).state, town = end.towns![0];
   assert(townRank(town) >= 2, `rank ${townRank(town)}, ${townPeople(town)} people, lacks ${townLacks(town)}`);
-  const home = end.placed.reduce((n, p) => n + amount(p.store, "salt"), 0);
+  const home = end.placed.reduce((n, p) => n + amountOf(p.store, "salt"), 0);
   assert(home > 0, "salt delivered");
   // without more planks it stops growing, and says so; the save keeps it
   assert(townLacks(town).includes("des planches"));

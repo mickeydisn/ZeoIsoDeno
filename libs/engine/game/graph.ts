@@ -23,13 +23,19 @@ export { tileKey };
 /** The middle of a building (the average of its cells), where a citizen stands to use it. */
 export function centerOf(p: Placed): Point {
   if (!p.cells.length) return { x: p.x, y: p.y };
+  const kept = middles.get(p.cells);
+  if (kept) return { x: kept.x, y: kept.y };
   let x = 0, y = 0;
   for (const c of p.cells) {
     x += c.x;
     y += c.y;
   }
-  return { x: x / p.cells.length, y: y / p.cells.length };
+  const mid = { x: x / p.cells.length, y: y / p.cells.length };
+  middles.set(p.cells, mid);
+  return { ...mid };
 }
+/** The cells of a building are replaced, never changed in place (clone.ts): their middle is worked out once. */
+const middles = new WeakMap<Point[], Point>();
 
 /**
  * How far `from` is from a building, for what is done by hand: from its middle; a growing building (or a part of one)
@@ -116,10 +122,15 @@ function gridOf(g: GraphIndex): Grid {
 function doorsAt(g: GraphIndex, p: Placed): number[] {
   let d = g.doors.get(p.id);
   if (!d) {
+    // a part of a growing building is reached by the doors of the whole: looked for once for all its parts
+    const host = p.part ? g.buildings.get(p.part.of) ?? p : p, whole = host === p ? undefined : g.doors.get(host.id);
+    if (whole && !host.part) {
+      g.doors.set(p.id, whole);
+      return whole;
+    }
     const grid = gridOf(g);
-    // a part of a growing building is reached by the doors of the whole
-    const host = p.part ? g.buildings.get(p.part.of) ?? p : p;
     g.doors.set(p.id, d = [...doorsOf(g.paths!, host), ...courtDoors(g.courts!, host)].map((k) => grid.id.get(k)!));
+    if (host !== p && !host.part) g.doors.set(host.id, d);
   }
   return d;
 }

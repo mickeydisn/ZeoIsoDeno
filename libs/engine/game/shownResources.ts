@@ -5,14 +5,14 @@
 import { counted } from "./growFree.ts";
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
 import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
-import { availableBuilds, buildOf, openBuilds } from "./rules.ts";
+import { buildOf, openBuilds } from "./rules.ts";
 import { holdsAge, placesByAge, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
 import { growSize, levelOffer, targets, upgradeBill } from "./upgrade.ts";
 import { growMissing, growRoom } from "./growing.ts";
 import { stockOf } from "./roads.ts";
-import { bedsOf } from "./walking.ts";
+import { bedsOf } from "./effects.ts";
 
 /** What it is set to (the sorting arm, the reserve) or what it makes, if there is such a thing. */
 export function shownOver(rules: Rules, p: Placed): string | null {

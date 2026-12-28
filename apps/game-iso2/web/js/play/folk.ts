@@ -3,7 +3,7 @@
  * at work, the goods they carry, the pace of their legs, resting by a fire at night, and the chimneys
  * that smoke. Pure.
  */
-import { onBreak } from "../../../../../libs/engine/game/dailyLife.ts";
+import { onBreak } from "../../../../../libs/engine/game/dayRules.ts";
 import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";

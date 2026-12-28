@@ -6,6 +6,7 @@
  *   building, then from the next one -> its first unit, already paid -> done
  *   no room anywhere: it is the old building again, with its price and its goods. Nothing is lost. Pure.
  */
+import { forgetKinds } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
 import type { GrowsDef } from "./growTypes.ts";
 import { giveBack, growCost, growSeconds, newGrow } from "./growing.ts";
@@ -18,6 +19,7 @@ export function turnInto(c: Ctx, p: Placed, into: BuildDef, bill: { pay: Stack[]
   const held = [...p.input, ...p.store];
   for (const key of ["conf", "level", "cycle", "enough", "stopped", "empty", "stage"] as const) delete p[key];
   p.build = into.id, p.supply = null, p.input = [], p.store = [];
+  forgetKinds(s);
   const start = was.cells[0];
   p.grow = { ...newGrow((s.seed + p.id * 7919) >>> 0, c.view?.growLand?.(s).level(start.x, start.y) ?? 0, 1), was };
   startAt(p, 0);
@@ -44,6 +46,7 @@ export function turnBack(c: Ctx, p: Placed, next: boolean): void {
     return giveBack(c, p, left);
   }
   p.build = was!.build, p.cells = was!.cells, p.x = p.cells[0].x, p.y = p.cells[0].y;
+  forgetKinds(c.s);
   const held = [...p.store, ...p.input];
   delete p.grow, delete p.conf;
   p.store = [], p.input = [];

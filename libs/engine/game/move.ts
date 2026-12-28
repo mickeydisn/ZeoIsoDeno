@@ -16,7 +16,7 @@ import { buildOf, nameOf } from "./rules.ts";
 import { stow } from "./takeDown.ts";
 import type { Action, BuildDef, Citizen, GameState, Placed, Point, Rules } from "./types.ts";
 import { spanned, standing } from "./viaduct.ts";
-import { release } from "./walking.ts";
+import { release } from "./leaving.ts";
 
 /**
  * What `def` may go near (`def.near`), built, and the name said of it. When that is a fire of the camp, any fire will

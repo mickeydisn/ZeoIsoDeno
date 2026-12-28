@@ -10,6 +10,8 @@ import { herdsNear } from "./nourriture.ts";
 import { buildOf } from "./rules.ts";
 import { type Ctx } from "./ctx.ts";
 import { Refusal } from "./common.ts";
+import { ofKind, placedOf } from "./kinds.ts";
+import { mine } from "./cutPlants.ts";
 import type { BuildDef, GameState, HerdDef, Placed, Point, Rules } from "./types.ts";
 
 /** Beasts a pen needs to live: two, and they can multiply. */
@@ -60,7 +62,7 @@ export function stockPen(c: Ctx, id: number, how: "catch" | "buy"): void {
   } else {
     const found = catchable(s, herd, centerOf(p)).slice(0, PAIR);
     if (found.length < PAIR) throw new Refusal("no_wild_beast", { item: herd.name });
-    for (const b of found) s.harvested[tileKey(b.x, b.y)] = s.time + CAUGHT_FOR;
+    for (const b of found) mine(s, "harvested")[tileKey(b.x, b.y)] = s.time + CAUGHT_FOR;
   }
   p.heads = heads + PAIR;
   c.events.push({ type: "beastsIn", id: p.id, heads: p.heads });
@@ -68,11 +70,11 @@ export function stockPen(c: Ctx, id: number, how: "catch" | "buy"): void {
 
 /** What the stables give the carriers of the relay `id`: 1 and 1 with none near. The best stable counts, they do not add up. */
 export function haulOf(s: GameState, rules: Rules, id: number): { load: number; speed: number } {
-  const relay = s.placed.find((p) => p.id === id);
+  const relay = placedOf(s, id);
   let load = 1, speed = 1;
   if (!relay) return { load, speed };
   const at = centerOf(relay);
-  for (const p of s.placed) {
+  for (const p of ofKind(s, rules, "haul")) {
     const def = p.built ? buildOf(rules, p.build) : undefined;
     if (!def?.haul || !def.herd || headsOf(p, def.herd) < PAIR) continue;
     const mid = centerOf(p);

@@ -10,13 +10,14 @@ import { roomFor as storeRoom } from "./stacks.ts";
 import { extractorOf, levelSpeed } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
+import { mine } from "./cutPlants.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, isOff } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { tilesWithin, zoneAt } from "./zones.ts";
 import { count } from "./inventory.ts";
 import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
-import { addTo, amountOf } from "./walking.ts";
+import { addTo, amountOf } from "./piles.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** Seconds before the plant at `key` is back, or null (never). Wild plants may follow `rule.wild`. */
@@ -231,8 +232,8 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
     takeSeed(c, pl.item);
     const k = tileKey(cell.x, cell.y);
     s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + pl.grow, sheet: pl.sheet, label: pl.label } };
-    delete s.harvested[k];
-    delete s.hits[k];
+    delete mine(s, "harvested")[k];
+    delete mine(s, "hits")[k];
     p.cycle = 0;
     c.events.push({ type: "planted", x: cell.x, y: cell.y, sheet: pl.sheet, label: pl.label, t: s.time + pl.grow });
   }
@@ -268,8 +269,8 @@ export function stepRegrowth(c: Ctx, dt: number) {
     if (!stump) continue;
     p.cycle = (p.cycle ?? 0) + dt;
     if (p.cycle < (stump.n * 60) / pace) continue;
-    delete s.harvested[stump.k];
-    if (stump.whole > stump.n) s.hits[stump.k] = stump.whole - stump.n;
+    delete mine(s, "harvested")[stump.k];
+    if (stump.whole > stump.n) mine(s, "hits")[stump.k] = stump.whole - stump.n;
     delete p.cycle;
     delete p.empty;
     c.events.push({ type: "regrown", tiles: [{ x: stump.x, y: stump.y }] });

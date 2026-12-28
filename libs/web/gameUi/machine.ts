@@ -15,7 +15,7 @@ import { flows, placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
-import { postsFactor } from "@iso-engine/game/walking.ts";
+import { postsFactor } from "@iso-engine/game/effects.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "../itemIcons.ts";
 import { detailMode, keyName } from "./settings.ts";

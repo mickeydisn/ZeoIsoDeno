@@ -1,6 +1,6 @@
 /** Who works at a building and what each one is doing, for the detail view (Alt). Pure. */
 import { carriers, isOff, placesOf } from "./conf.ts";
-import { onBreak } from "./dailyLife.ts";
+import { onBreak } from "./dayRules.ts";
 import type { BuildDef, Citizen, CitizenPhase, GameState, Placed } from "./types.ts";
 
 /** The causes that pass by themselves (the signs over the buildings, status.ts). All the others need the player. */

@@ -1,4 +1,5 @@
-/** The work on a building site, by the player's hands (state.ts) or by a citizen (workers.ts). */
+/** The work on a building site, by the player's hands (state.ts) or by a citizen (siteHelp.ts). */
+import { quartersChanged } from "./quarters.ts";
 import type { Ctx } from "./ctx.ts";
 import { scaleCost } from "./difficulty.ts";
 import { count, remove } from "./inventory.ts";
@@ -74,6 +75,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
   if (p.progress < 1 - 1e-9) return;
   p.progress = 1;
   p.built = true;
+  quartersChanged(s);
   delete p.first;
   c.events.push({ type: "built", id: p.id, build: p.build });
   if (def.ageUp !== undefined && def.ageUp > s.age && monumentsOf(rules, def.ageUp).every((m) => s.placed.some((q) => q.built && q.build === m.id))) {

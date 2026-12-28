@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { count } from "../inventory.ts";
 import { placeOf } from "../parts.ts";
-import { amount } from "../stock.ts";
+import { amountOf } from "../piles.ts";
 import { linkRate } from "../towns.ts";
 import type { GameState, Placed } from "../types.ts";
 import { act, game, pass, rules, why, peopled } from "./worldFixture.ts";
@@ -41,8 +41,8 @@ Deno.test("second town: needs the research, produces its biome, is paid from the
   assertEquals(r.state.towns![0].name, "Port-Sel");
   assertEquals(r.state.placed[0].store[0].n, 35); // the 5 wood of level 1
   const later = pass(r.state, 60).state;
-  assertEquals(amount(later.towns![0].stock, "salt"), 6);
-  assertEquals(amount(pass(later, 600, 5).state.towns![0].stock, "salt"), 20); // the cap
+  assertEquals(amountOf(later.towns![0].stock, "salt"), 6);
+  assertEquals(amountOf(pass(later, 600, 5).state.towns![0].stock, "salt"), 20); // the cap
   assertEquals(why(act(r.state, { type: "foundTown", x: 80, y: 3, biome: "coast", name: "B" }).events), "town_near");
 });
 
@@ -55,7 +55,7 @@ Deno.test("links: salt comes home, wood goes and the town grows", () => {
   const r = pass(linked.state, 120);
   s = r.state;
   assert(r.events.some((e) => e.type === "townGrew" && e.level === 2));
-  assert(amount(s.placed[0].store, "salt") > 0);
+  assert(amountOf(s.placed[0].store, "salt") > 0);
   assertEquals(act(s, { type: "unlink", id: 1 }).state.links, []);
   // one big tick or many small ones give the same towns
   assertEquals(pass(linked.state, 30, 30).state.towns, pass(linked.state, 30, 0.25).state.towns);
@@ -70,11 +70,11 @@ Deno.test("second town: its settlers leave the camp, and a camp too small cannot
 
 Deno.test("delivery: the clock pushed, the goods arrive (said once), the town grows", () => {
   const linked = act(found(rich()).state, { type: "link", a: 0, b: 1, kind: "porters", item: "wood" }).state;
-  assertEquals(amount(linked.towns![0].grows, "wood"), 0);
+  assertEquals(amountOf(linked.towns![0].grows, "wood"), 0);
   const first = pass(linked, 10);
   const town = first.state.towns![0];
-  assert(amount(town.grows, "wood") + amount(town.stock, "wood") > 0);
-  assert(amount(first.state.placed[0].store, "wood") < amount(linked.placed[0].store, "wood"));
+  assert(amountOf(town.grows, "wood") + amountOf(town.stock, "wood") > 0);
+  assert(amountOf(first.state.placed[0].store, "wood") < amountOf(linked.placed[0].store, "wood"));
   assertEquals(first.events.filter((e) => e.type === "linkArrived").map((e) => e.type === "linkArrived" && [e.item, e.to]), [["wood", 1]]);
   const later = pass(first.state, 120);
   assertEquals(later.events.filter((e) => e.type === "linkArrived"), []);

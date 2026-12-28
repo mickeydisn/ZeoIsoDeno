@@ -3,7 +3,7 @@ import { roomFor as storeRoom, takes } from "./stacks.ts";
 import { intakeOf } from "./tableWork.ts";
 import { keptOf } from "./conf.ts";
 import { buildOf } from "./rules.ts";
-import { addTo, amountOf } from "./walking.ts";
+import { addTo, amountOf } from "./piles.ts";
 import type { Placed, Rules, Stack } from "./types.ts";
 
 /** How many of `item` the building can still take from a belt. */

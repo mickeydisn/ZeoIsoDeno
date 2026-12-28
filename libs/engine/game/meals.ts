@@ -11,7 +11,10 @@ import { launchNeeds } from "./ending.ts";
 import { mealSize } from "./needs.ts";
 import { buildOf } from "./rules.ts";
 import { used } from "./stats.ts";
-import { amountOf, fedEffect, nearestOf, takeFrom } from "./walking.ts";
+import { amountOf, takeFrom } from "./piles.ts";
+import { fedEffect } from "./effects.ts";
+import { builtOf } from "./kinds.ts";
+import { reachable } from "./links.ts";
 import type { Placed } from "./types.ts";
 
 /** Pieces of `item` kept for work: what the linked workshops still want at their input, and what the launch pad lacks. */
@@ -24,7 +27,7 @@ export function reserved(c: Ctx, item: string, depots: Placed[]): number {
     const def = buildOf(c.rules, p.build);
     if (def?.role === "launchpad" && !c.s.ended) n += Math.max(0, amountOf(launchNeeds(c.rules), item) - amountOf(p.store, item));
     const w = def?.workshop;
-    if (w?.in.some((x) => x.id === item) && nearestOf(c, p.id, holding)) n += Math.max(0, w.inCap - amountOf(p.input, item));
+    if (w?.in.some((x) => x.id === item) && holding.some((d) => reachable(c, p.id).has(d.id))) n += Math.max(0, w.inCap - amountOf(p.input, item));
   }
   return n;
 }
@@ -34,7 +37,7 @@ export function stepMeal(c: Ctx) {
   const { s, rules } = c;
   const f = fedEffect(s, rules);
   if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
-  const depots = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.role === "depot");
+  const depots = builtOf(s, rules, "depot");
   const stock = (item: string) => depots.reduce((n, p) => n + amountOf(p.store, item), 0);
   // what people ate by themselves since the last one counts (dailyLife.ts)
   const need = Math.max(0, mealSize(s, rules) - (s.lunches ?? 0));

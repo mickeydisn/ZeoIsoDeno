@@ -4,7 +4,7 @@ import { isOff } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf } from "./rules.ts";
 import { fromReserves } from "./stock.ts";
-import { addTo, takeFrom } from "./walking.ts";
+import { addTo, takeFrom } from "./piles.ts";
 import type { Station, Train } from "./trainTypes.ts";
 import type { Placed } from "./types.ts";
 

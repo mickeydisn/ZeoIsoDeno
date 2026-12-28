@@ -18,7 +18,7 @@ import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { tableBuilds } from "../../../../libs/engine/game/tableWork.ts";
 import type { BuildDef, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../../../libs/engine/game/types.ts";
-import { bedsOf } from "../../../../libs/engine/game/walking.ts";
+import { bedsOf } from "../../../../libs/engine/game/effects.ts";
 import { missingInput } from "../../../../libs/engine/game/workshops.ts";
 import { Outposts } from "./outposts.ts";
 import { type Bill, billOf, outs, wayTo } from "./plan.ts";

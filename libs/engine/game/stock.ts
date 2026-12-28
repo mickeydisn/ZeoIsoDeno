@@ -5,22 +5,14 @@
 import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, count, remove } from "./inventory.ts";
-import { buildOf } from "./rules.ts";
+import { builtOf } from "./kinds.ts";
+import { addTo, amountOf } from "./piles.ts";
 import { made, used } from "./stats.ts";
 import type { Placed, Stack } from "./types.ts";
 
-export const amount = (list: Stack[], item: string): number => list.find((x) => x.id === item)?.n ?? 0;
+const reserves = (c: Ctx): Placed[] => builtOf(c.s, c.rules, "depot");
 
-/** Adds `n` of `item` to a list of stacks (a town's stock). */
-export function pile(list: Stack[], item: string, n: number): void {
-  const slot = list.find((x) => x.id === item);
-  if (slot) slot.n += n;
-  else list.push({ id: item, n });
-}
-
-const reserves = (c: Ctx): Placed[] => c.s.placed.filter((p) => p.built && buildOf(c.rules, p.build)?.role === "depot");
-
-const spare = (p: Placed, item: string) => Math.max(0, amount(p.store, item) - (p.conf?.keep?.[item] ?? 0));
+const spare = (p: Placed, item: string) => Math.max(0, amountOf(p.store, item) - (p.conf?.keep?.[item] ?? 0));
 
 /** Takes up to `n` from the reserves; returns how many were taken (not counted as used). */
 export function fromReserves(c: Ctx, item: string, n: number): number {
@@ -42,7 +34,7 @@ export function toReserves(c: Ctx, item: string, n: number): number {
   for (const p of reserves(c)) {
     const put = Math.min(left, storeRoom(c.rules, p, item));
     if (put <= 0) continue;
-    pile(p.store, item, put);
+    addTo(p.store, item, put);
     left -= put;
   }
   return n - left;

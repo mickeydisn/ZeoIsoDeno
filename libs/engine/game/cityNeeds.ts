@@ -2,7 +2,7 @@
 import { FOUNTAINS, type Kind, LAMPS, PARKS } from "./cityRules.ts";
 import { tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { amountOf } from "./walking.ts";
+import { amountOf } from "./piles.ts";
 import { buildOf } from "./rules.ts";
 import type { SeatUse } from "./lifeTypes.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";

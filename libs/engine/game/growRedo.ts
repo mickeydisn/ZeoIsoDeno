@@ -19,7 +19,8 @@ import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, m
 import { growSequence } from "./growRemove.ts";
 import { capacityOf, itemAge } from "./levels.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
-import { release, stockTotal } from "./walking.ts";
+import { release } from "./leaving.ts";
+import { stockTotal } from "./piles.ts";
 
 /** The grounds of what was laid tile by tile: the quarters made of small buildings have none of them. */
 const OLD_GROUND = ["PathIn", "YardIn", "Prop", "Entry", "HouseStartOn", "Goods1"];

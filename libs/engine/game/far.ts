@@ -4,14 +4,18 @@
  */
 import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
-import { paceOf } from "./dailyLife.ts";
+import { paceOf } from "./dayRules.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "./conf.ts";
 import { paceAt } from "./roads.ts";
 import { made, picked } from "./stats.ts";
 import { goneCode, goneWhy, nameOf } from "./rules.ts";
-import { addTo, carryOf, depotRoom, fullWhy, placedOf, routeBetween, speedOf, why } from "./walking.ts";
+import { addTo } from "./piles.ts";
+import { carryOf, speedOf } from "./effects.ts";
+import { fullWhy, why } from "./walking.ts";
+import { placedOf } from "./kinds.ts";
+import { routeBetween } from "./links.ts";
 import type { Citizen, ExtractorDef, Placed, Point } from "./types.ts";
 
 /** Seconds the walk loses at each change of phase (a step is never exact). Measured in far_test.ts. */
@@ -90,7 +94,6 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     carry.n++;
     picked(c, ex.item, post.id);
   }
-  const def = c.rules.builds.find((b) => b.id === depot.build);
   const put = Math.min(storeRoom(c.rules, depot, carry.id), carry.n);
   if (put > 0) {
     addTo(depot.store, carry.id, put);

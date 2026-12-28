@@ -1,6 +1,6 @@
 /**
  * What a building site waits for, who works at it, and why nothing moves: what the tooltip and the window of a site
- * say, asked to the rules of the builders (builders.ts, workers.ts, building.ts) so the words never lie. Also the
+ * say, asked to the rules of the builders (builders.ts, siteHelp.ts, building.ts) so the words never lie. Also the
  * action `siteBring`: the bag gives what it can. Pure.
  */
 import { buildOn, held, reservesNear, waitingStage } from "./building.ts";
@@ -12,8 +12,9 @@ import { centerOf } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { feteAsked } from "./street.ts";
-import { callFirst, siteReach } from "./workers.ts";
-import { amountOf, routeBetween } from "./walking.ts";
+import { callFirst, siteReach } from "./siteHelp.ts";
+import { amountOf } from "./piles.ts";
+import { routeBetween } from "./links.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules, Stack } from "./types.ts";
 
 export interface SiteHelper {

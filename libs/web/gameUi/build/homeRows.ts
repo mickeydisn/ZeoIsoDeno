@@ -10,7 +10,7 @@ import { say } from "@iso-engine/game/rules.ts";
 import { dismantleWhy } from "@iso-engine/game/takeDown.ts";
 import { type BedGroup, bedGroups, closing } from "@iso-engine/game/dwellers.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { bedsOf } from "@iso-engine/game/walking.ts";
+import { bedsOf } from "@iso-engine/game/effects.ts";
 import { bedsText, DWELLER_NAMES, giftText } from "../dwellerText.ts";
 import { waitText } from "../growthText.ts";
 

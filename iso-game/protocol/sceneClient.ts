@@ -2,7 +2,6 @@
  * The page's end of the scene of game-iso2: starts the worker, sends the changes, moves the camera, and answers at once
  * where a point of the land is on the screen and what the mouse points at. It keeps a copy of the sprites for that.
  */
-import type { IsoView } from "@iso-engine/iso/view.ts";
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
@@ -150,17 +149,31 @@ export class SceneClient {
     return { sx: at.sx + (cx - ax) / SHEET_SCALE * v.zoom, sy: at.sy + (cy - ay) / SHEET_SCALE * v.zoom };
   }
 
+  /** The camera as it lies in the turned view, where the picking is done. */
+  private turnedView() {
+    const v = this.camera.view, turn = v.turn ?? 0, [x, y] = turnPoint(turn, v.x, v.y);
+    return { turn, view: { ...v, x, y, turn: 0 } };
+  }
+
+  /** The tile of the land under a px of the window: the pictures (thousands in a town) are not looked at. */
+  tileUnder(sx: number, sy: number): { x: number; y: number } | null {
+    // looked for in the turned view, answered in the world
+    const { turn, view } = this.turnedView();
+    const seen = pickTile(view, this.window, sx, sy, (x, y) => this.levelAt(...turnTile(-turn, x, y)));
+    if (!seen) return null;
+    const [x, y] = turnTile(-turn, seen.x, seen.y);
+    return { x, y };
+  }
+
   /** What is under a px of the window. */
   pick(sx: number, sy: number, now = performance.now()): Pointed {
-    // looked for in the turned view, answered in the world
-    const v = this.camera.view, turn = v.turn ?? 0, [vx, vy] = turnPoint(turn, v.x, v.y), view = { ...v, x: vx, y: vy, turn: 0 };
-    const seen = pickTile(view, this.window, sx, sy, (x, y) => this.levelAt(...turnTile(-turn, x, y)));
-    const world = seen && turnTile(-turn, seen.x, seen.y), tile = world && { x: world[0], y: world[1] };
+    const { turn, view } = this.turnedView(), tile = this.tileUnder(sx, sy);
     const hit = pickSprite(view, this.window, sx, sy, this.pickable(now));
     if (!hit) return { tile, id: null };
     // a hill in front of the building hides it; the ground behind the building does not
     const s = this.sprites.get(hit.id)!.s, base = this.levelAt(Math.floor(s.x + s.w / 2), Math.floor(s.y + s.h / 2));
-    const hidden = seen && tile && seen.x + seen.y < hit.depth - 0.5 && this.levelAt(tile.x, tile.y) > base + 0.3;
+    const [vx, vy] = tile ? turnTile(turn, tile.x, tile.y) : [0, 0];
+    const hidden = tile && vx + vy < hit.depth - 0.5 && this.levelAt(tile.x, tile.y) > base + 0.3;
     return { tile, id: hidden ? null : hit.id };
   }
 

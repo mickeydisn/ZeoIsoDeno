@@ -53,11 +53,11 @@ export function gradeOf(z: Citizen, build: string): number {
 /** How well `z` suits the building `p`: the age of the home first, the grade then (bigger is better). For the automatic choices only. */
 export const suits = (rules: Rules, z: Citizen, p: Placed): number => 100 * homeGift(rules, z, tradeAge(rules, p.build)) + gradeOf(z, p.build);
 
-/** The mean speed of the crew of `p` (1 with no one): the grade of each one, and the age of the home they come from. */
-export function crewSkill(s: GameState, rules: Rules, p: Placed): number {
+/** The mean speed of the crew of `p` (1 with no one): the grade of each one, and the age of the home they come from. `among`: where to look for them. */
+export function crewSkill(s: GameState, rules: Rules, p: Placed, among: readonly Citizen[] = s.citizens): number {
   const age = tradeAge(rules, p.build);
   let sum = 0, n = 0;
-  for (const z of s.citizens) if (z.job === p.id) sum += GRADE_SPEED[gradeOf(z, p.build)] * (1 + homeSpeed(s, rules, z, age)), n++;
+  for (const z of among) if (z.job === p.id) sum += GRADE_SPEED[gradeOf(z, p.build)] * (1 + homeSpeed(s, rules, z, age)), n++;
   return n ? sum / n : 1;
 }
 

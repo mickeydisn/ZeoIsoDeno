@@ -28,12 +28,21 @@ export function generatorWhy(rules: Rules, p: Placed): Why | null {
   return { code: "input_empty", vars: { item: rules.items.find((i) => i.id === fuel.item)?.name ?? fuel.item } };
 }
 
+const jammed = new WeakMap<GameState, { time: number; traffic: GameState["traffic"]; tiles: Set<string> }>();
+/** The tiles that carry more than they hold, looked for once for all the buildings: only a few tiles carry anything. */
+function jamsOf(s: GameState, rules: Rules): ReadonlySet<string> {
+  let j = jammed.get(s);
+  if (!j || j.time !== s.time || j.traffic !== s.traffic) jammed.set(s, j = { time: s.time, traffic: s.traffic, tiles: new Set(Object.keys(s.traffic ?? {}).filter((k) => jamFactor(s, rules, k) < 1)) });
+  return j.tiles;
+}
+
 /** "jam" when a path tile next to the building carries more than it holds. */
 export function jamWhy(s: GameState, rules: Rules, p: Placed): Why | null {
-  if (!s.traffic) return null;
+  const jams = jamsOf(s, rules);
+  if (!jams.size) return null;
   for (const c of p.cells) {
     for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) if (jamFactor(s, rules, tileKey(c.x + dx, c.y + dy)) < 1) return { code: "jam" };
+      for (let dy = -1; dy <= 1; dy++) if (jams.has(tileKey(c.x + dx, c.y + dy))) return { code: "jam" };
     }
   }
   return null;

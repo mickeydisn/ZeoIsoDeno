@@ -8,13 +8,14 @@ import { stepGrowth } from "../growth.ts";
 import { stepCity } from "../city.ts";
 import { stepWolves } from "../wolves.ts";
 import { stepRites } from "../building.ts";
+import { mine, nextDue } from "../cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
 import { stepNurseries, stepRegrowth } from "../nourriture.ts";
 import { stepOrder } from "../objectives.ts";
 import { openBuilds } from "../rules.ts";
 import { prune } from "../stats.ts";
 import { pruneFlow } from "../conf.ts";
-import { fedFactor } from "../walking.ts";
+import { fedFactor } from "../effects.ts";
 import { stepBelts } from "../belts.ts";
 import { stepArms } from "../arms.ts";
 import { stepPower } from "../power.ts";
@@ -23,7 +24,8 @@ import { finite, Refusal } from "../common.ts";
 import { stepTrains } from "../trains.ts";
 import { stepViaducts } from "../viaduct.ts";
 import { learn, stepResearch } from "../research.ts";
-import { MAX_STEP, stepCitizens } from "../workers.ts";
+import { stepCitizens } from "../workers.ts";
+import { MAX_STEP } from "../walking.ts";
 import { stepWorld } from "../world.ts";
 import type { Point } from "../types.ts";
 import { stepQueue } from "./craft.ts";
@@ -41,9 +43,10 @@ export function tick(c: Ctx, dt: number) {
     const step = Math.min(MAX_STEP, left);
     left -= step;
     s.time += step;
-    for (const [k, until] of Object.entries(s.harvested)) {
+    if (nextDue(s.harvested) <= s.time) for (const k in s.harvested) {
+      const until = s.harvested[k];
       if (until !== null && until <= s.time) {
-        delete s.harvested[k];
+        delete mine(s, "harvested")[k];
         const [x, y] = k.split(",").map(Number);
         regrown.push({ x, y });
       }

@@ -14,8 +14,9 @@ import type { Ctx } from "./ctx.ts";
 import { accepts, isOff } from "./conf.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt, powerFactor } from "./power.ts";
+import { builtOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
-import { takeFrom } from "./walking.ts";
+import { takeFrom } from "./piles.ts";
 import type { Belt, BeltPiece, GameState, Placed, Rules } from "./types.ts";
 
 /** Seconds of one swing there and back: by the crank, and with full power. */
@@ -33,7 +34,7 @@ export function armEnds(p: Placed): { back: string; front: string } {
 export const isArm = (rules: Rules, p: Placed) => !!buildOf(rules, p.build)?.arm;
 
 /** The arms that are built and on. */
-export const armsOf = (s: GameState, rules: Rules) => s.placed.filter((p) => p.built && !isOff(p) && isArm(rules, p));
+export const armsOf = (s: GameState, rules: Rules) => builtOf(s, rules, "arm").filter((p) => !isOff(p));
 
 /** How much of the steam or of the current the arm gets (0: the crank alone). */
 export const armPower = (s: GameState, rules: Rules, p: Placed) => Math.max(powerFactor(s, rules, p), powerAt(s, rules, p.cells[0]));

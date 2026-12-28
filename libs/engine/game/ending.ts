@@ -4,7 +4,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { buildOf, nameOf } from "./rules.ts";
-import { amount } from "./stock.ts";
+import { amountOf } from "./piles.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
 import type { Figures } from "./worldTypes.ts";
 
@@ -21,11 +21,11 @@ export const padOf = (s: GameState, rules: Rules): Placed | undefined => s.place
 /** What the pad still lacks. */
 export function launchMissing(s: GameState, rules: Rules): Stack[] {
   const pad = padOf(s, rules);
-  return launchNeeds(rules).map((st) => ({ id: st.id, n: st.n - amount(pad?.store ?? [], st.id) })).filter((st) => st.n > 0);
+  return launchNeeds(rules).map((st) => ({ id: st.id, n: st.n - amountOf(pad?.store ?? [], st.id) })).filter((st) => st.n > 0);
 }
 
 /** How many more of `item` the pad `p` accepts. */
-export const padRoom = (rules: Rules, p: Placed, item: string): number => Math.max(0, amount(launchNeeds(rules), item) - amount(p.store, item));
+export const padRoom = (rules: Rules, p: Placed, item: string): number => Math.max(0, amountOf(launchNeeds(rules), item) - amountOf(p.store, item));
 
 export function launch(c: Ctx): Why | null {
   const { s, rules } = c;

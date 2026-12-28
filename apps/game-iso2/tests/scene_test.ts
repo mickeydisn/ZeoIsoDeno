@@ -56,6 +56,7 @@ function scene(level?: (x: number, y: number) => number) {
       changeLand: (c) => void lands.push(structuredClone(c)),
       update: () => {},
       pick: (sx, sy) => ({ tile: pickTile(camera.view, window, sx, sy, land.levelAt), id: null }),
+      tileUnder: (sx, sy) => pickTile(camera.view, window, sx, sy, land.levelAt),
       screenOf: (x, y, up = 0) => {
         const p = toScreen(camera.view, window, x, y, land.levelAt(Math.floor(x), Math.floor(y)));
         return { sx: p.sx, sy: p.sy - up * camera.view.zoom };

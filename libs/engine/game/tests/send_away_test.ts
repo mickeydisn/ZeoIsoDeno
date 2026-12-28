@@ -4,7 +4,7 @@ import { growRemovable } from "../growRemove.ts";
 import { homesNow, lodgedAt } from "../homes.ts";
 import { parse, serialize } from "../save.ts";
 import type { Action, GameState } from "../types.ts";
-import { bedsOf } from "../walking.ts";
+import { bedsOf } from "../effects.ts";
 import { game, rules } from "./growGame.ts";
 import { hamlet, pass, R, sim } from "./hameau.ts";
 

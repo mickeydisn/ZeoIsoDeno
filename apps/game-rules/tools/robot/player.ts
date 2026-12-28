@@ -11,7 +11,7 @@ import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import { capacityOf } from "../../../../libs/engine/game/levels.ts";
 import { roomFor } from "../../../../libs/engine/game/stacks.ts";
-import { depotRoom } from "../../../../libs/engine/game/walking.ts";
+import { depotRoom } from "../../../../libs/engine/game/piles.ts";
 import { generate, Land } from "./land.ts";
 import { Quarters } from "./quarters.ts";
 import { headsOf, PAIR } from "../../../../libs/engine/game/herds.ts";

@@ -35,10 +35,10 @@ export const WATER_ARRIVAL = 0.1;
 const COUNTS = new Set([...SMOKE, ...MARKET, ...SHORE, ...GARDENS, ...WORKSHOPS]);
 
 /** The quarter at these cells (`self`: the building itself does not count), or none. `shore`: it is beside water. */
-export function quarterAt(s: GameState, cells: Point[], self?: number, shore = false): QuarterId | null {
+export function quarterAt(s: GameState, cells: Point[], self?: number, shore = false, among: readonly Placed[] = s.placed): QuarterId | null {
   const at = cells[0];
   if (!at) return null;
-  const near = s.placed.filter((p) => p.built && COUNTS.has(p.build) && p.id !== self && p.cells.some((c) => Math.abs(c.x - at.x) <= QUARTER_RADIUS && Math.abs(c.y - at.y) <= QUARTER_RADIUS));
+  const near = among.filter((p) => p.built && COUNTS.has(p.build) && p.id !== self && p.cells.some((c) => Math.abs(c.x - at.x) <= QUARTER_RADIUS && Math.abs(c.y - at.y) <= QUARTER_RADIUS));
   const has = (ids: string[]) => near.some((p) => ids.includes(p.build));
   if (has(SMOKE)) return "smoke";
   if (has(MARKET)) return "market";
@@ -50,13 +50,32 @@ export function quarterAt(s: GameState, cells: Point[], self?: number, shore = f
 /** The tiles looked at to know whether a home is beside water. */
 export const shoreTiles = (at: Point): Point[] => [-4, -2, 0, 2, 4].flatMap((dx) => [-4, -2, 0, 2, 4].map((dy) => ({ x: at.x + dx, y: at.y + dy })));
 
-const seen = new WeakMap<Placed, { second: number; q: QuarterId | null }>();
+/** The buildings that make the quarters, and the quarters already looked at among them. */
+interface Town {
+  makers: Placed[];
+  seen: WeakMap<Point[], { shore?: boolean; q: QuarterId | null }>;
+}
+const towns = new WeakMap<Placed[], Town>();
+/** The last one: it serves from a step to the next while the same buildings stand on the same tiles. */
+let last: Town | null = null;
 
-/** The quarter of a building that stands, looked at once a game second. */
+function townOf(s: GameState): Town {
+  let town = towns.get(s.placed);
+  if (town) return town;
+  const makers = s.placed.filter((p) => p.built && COUNTS.has(p.build)), was = last?.makers;
+  const same = was?.length === makers.length && makers.every((p, i) => p.cells === was[i].cells && p.build === was[i].build);
+  towns.set(s.placed, town = { makers, seen: same ? last!.seen : new WeakMap() });
+  return last = town;
+}
+
+/** A building was finished, or became another one: the quarters are looked at again. */
+export const quartersChanged = (s: GameState) => void towns.delete(s.placed);
+
+/** The quarter of a building that stands. */
 export function quarterOf(s: GameState, p: Placed): QuarterId | null {
-  const second = Math.floor(s.time), known = seen.get(p);
-  if (known?.second === second) return known.q;
-  const q = quarterAt(s, p.cells, p.id, p.shore);
-  seen.set(p, { second, q });
+  const { makers, seen } = townOf(s), known = seen.get(p.cells);
+  if (known && known.shore === p.shore) return known.q;
+  const q = quarterAt(s, p.cells, p.id, p.shore, makers);
+  seen.set(p.cells, { shore: p.shore, q });
   return q;
 }

@@ -7,13 +7,13 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | N | Rule | Where | Test |
 |---|---|---|---|
 | 1 | `reduce` never changes the state it is given: a new state comes back (the same object when the action was refused) | `state.ts` | `tests/state_test.ts` « the old state is never changed » |
-| 2 | Time moves only with `tick {dt}`; one big tick and many small ticks give the same camp | `state.ts`, `workers.ts` (`MAX_STEP`) | `tests/workers_test.ts` « the big tick and many small ticks » |
+| 2 | Time moves only with `tick {dt}`; one big tick and many small ticks give the same camp | `state.ts`, `walking.ts` (`MAX_STEP`) | `tests/workers_test.ts` « the big tick and many small ticks » |
 | 3 | No clock, no random, no Deno, no DOM in the rules code; luck comes from the seed kept in the state | `ctx.ts` | `tests/state_test.ts` « no clock, no random... » |
 | 4 | Every refusal gives a `refused` event with the reason in the file's words, and changes nothing | `state.ts` | `tests/state_test.ts` « too fast, too far and a full bag », « far from the slab » |
 | 5 | A building is paid when it is placed, built by hands (E held) or by a free citizen, and a built site takes no more work | `building.ts` | `tests/state_test.ts` « holding E builds in 3 s » |
 | 6 | No path, no work: a post, a workshop or a relay works only when a chain of path tiles links it to a hut and to a depot | `graph.ts`, `jobs.ts` | `tests/workers_test.ts` « without a path 0 wood per minute » |
 | 7 | A cut path stops the production and says why; mending it starts it again | `graph.ts`, `flows.ts` | `tests/workers_test.ts` « a path cut » |
-| 8 | A full depot stops the worker and says so; taking from it restarts him | `workers.ts` | `tests/workers_test.ts` « a full pile » |
+| 8 | A full depot stops the worker and says so; taking from it restarts him | `delivery.ts` | `tests/workers_test.ts` « a full pile » |
 | 9 | A workshop takes its inputs when a batch starts and gives its outputs when it ends | `workshops.ts` | `tests/ateliers_test.ts` |
 | 10 | Each item and building has a flow per minute and, when it stands still, the code of the reason | `flows.ts` | `tests/flows_test.ts` |
 | 11 | A research uses its tablets one by one; with none it waits and says so | `state.ts` | `tests/state_test.ts` « research: ... » |
@@ -21,7 +21,7 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 13 | A save read back gives the same state; a damaged text gives no state and a reason, a half-damaged one is repaired and every repair is listed | `save.ts` | `tests/save_test.ts` |
 | 14 | A bad entry of the rules file is dropped and listed, a missing number takes its default and is listed; the rules are always usable | `rules.ts` | `tests/rules_test.ts` |
 | 15 | A game played by the robot, played again from its actions, ends in the same state | whole engine | `apps/game-rules/tests/full_game_test.ts` |
-| 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `workers.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
+| 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `arrivals.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
 | 17 | The clock is worked out from `state.time`: a day lasts `dayMinutes` (24), a month `monthDays` days, March to May is spring, sunrise and sunset follow the month; a save from before the calendar keeps its hour (`clockStart`) | `clock.ts`, `save.ts` (`MIGRATIONS`) | `tests/clock_test.ts` |
 | 18 | Three kinds of path (`settings.pathKinds`: dirt track, planks, cobbles from age 3): each has its pace and cost (bag, then reserves; half comes back), walkers take the fastest way, a diagonal never cuts a corner; old paths are planks | `roads.ts`, `graph.ts`, `walking.ts`, `state.ts` | `tests/chemins_test.ts` |
 | 19 | A meal leaves what linked workshops and the launch pad wait for; it takes any food of `settings.foods`; in a real famine it eats anything and `needsWhy` says `famine` | `meals.ts` | `tests/meals_test.ts` |
@@ -31,7 +31,7 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 23 | A village or a town that rose takes one speciality, trade (sooner) or craft (more), once | `settlers.ts`, `townPlan.ts` | `apps/game-rules/tests/progress_test.ts` |
 | 24 | A group research (`unlocks[].group`: the optional researches of its frame) needs only `needs`, from outside the frame; where every workshop is behind a research (`needsBuilds` + `needsAny`), one is enough. The big building can be placed without the rest | `research.ts` (`parentsOf`, `missingBuilds`), `rules.ts` | `tests/grow_group_test.ts` |
 | 25 | A piece of a growing building with `unlock` waits for that research (`grow_locked`). What stands, and the units already ordered, stay; the free pieces alone fill every size | `growing.ts` (`growRoom`, `openFor`) | `tests/grow_group_test.ts` |
-| 26 | A hall of the works (`gives.hands`) lends one more place to any trade of its building, shared between them; the player gives it with the crew number. A `boost` piece (the windmill) helps every trade of its own building and the workshops in its radius, the best one only. A trade grown in a building needs no water near | `growing.ts` (`shareHands`), `conf.ts`, `walking.ts` (`boostOf`) | `tests/grow_works_test.ts` |
+| 26 | A hall of the works (`gives.hands`) lends one more place to any trade of its building, shared between them; the player gives it with the crew number. A `boost` piece (the windmill) helps every trade of its own building and the workshops in its radius, the best one only. A trade grown in a building needs no water near | `growing.ts` (`shareHands`), `conf.ts`, `effects.ts` (`boostOf`) | `tests/grow_works_test.ts` |
 | 27 | `sendAway` empties a home at once (those without work first, then the last arrived; any kind or one): as many beds close; each takes a free open bed elsewhere, else leaves for good. The house piece or the home can then be taken down | `homes.ts` | `tests/send_away_test.ts` |
 
 The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step). The limits of timing tests go through `limit` (`tests/calibrate.ts`).
