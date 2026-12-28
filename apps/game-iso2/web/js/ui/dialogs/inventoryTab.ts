@@ -3,7 +3,7 @@
 import { count } from "@iso-engine/game/inventory.ts";
 import { capacityOf, itemAge } from "@iso-engine/game/levels.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
-import { ageWhy, chosenItems, misplaced, placesByAge, roomFor, STORE_STACK } from "@iso-engine/game/stacks.ts";
+import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { bar, line, note, square, squares, title } from "./squares.ts";
 import type { Win } from "./win.ts";
@@ -26,7 +26,7 @@ export function refusal(v: Win, item: string): string {
 export function inventoryTab(v: Win): HTMLElement[] {
   const { s, p, def, rules, ui } = v;
   const held = p.store.reduce((n, x) => n + x.n, 0), capacity = capacityOf(def, p);
-  const aged = placesByAge(rules, p).filter((x) => x.age !== Infinity);
+  const sorts = placesByAge(rules, p).filter((x) => x.accepts || x.age !== Infinity), aged = sorts.filter((x) => !x.accepts);
   if (ui.age !== null && !aged.some((x) => x.age === ui.age)) ui.age = null;
   const before = places.get(p.id) ?? [], here = p.store.filter((x) => x.n > 0);
   const order = [...before.filter((id) => here.some((x) => x.id === id)), ...here.map((x) => x.id).filter((id) => !before.includes(id))];
@@ -44,9 +44,9 @@ export function inventoryTab(v: Win): HTMLElement[] {
   return [
     line("Place utilisée", `${held} / ${capacity} pièces`),
     bar(capacity ? held / capacity : 0, "Réserve"),
-    ...aged.map((x) => {
+    ...sorts.map((x) => {
       const free = Math.max(0, Math.min(x.places - x.held, capacity - held));
-      return note(`Âge ${x.age} : ${x.held} / ${x.places} pièces, ${free ? `${free} libre${free > 1 ? "s" : ""}` : "plein"}`);
+      return note(`${placesName(rules, p, x)} : ${x.held} / ${x.places} pièces, ${free ? `${free} libre${free > 1 ? "s" : ""}` : "plein"}`);
     }),
     ...(aged.length > 1 ? [h("div", { class: "i2-chips" }, chip(null, "Tout"), ...aged.map((x) => chip(x.age, `Âge ${x.age}`)))] : []),
     stored,

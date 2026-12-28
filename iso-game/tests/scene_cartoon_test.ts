@@ -4,7 +4,7 @@ import { groundImages, LANDS } from "@iso-engine/asset/isoLife/ground.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import { paintCartoonTile } from "../render/scene/cartoonGround.ts";
 import type { SceneLand } from "../render/scene/land.ts";
-import { landKind, plantLabel, WATER } from "../render/scene/landKinds.ts";
+import { landKind, plantLabel, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
 
 const kind = (name: string) => name === "water" ? WATER : LANDS.indexOf(name as never);
 

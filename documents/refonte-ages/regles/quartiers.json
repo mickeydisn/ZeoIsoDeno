@@ -1465,6 +1465,8 @@
    "groupe": "Liquides",
    "objets": [
     "rocket_fuel",
+    "fuel",
+    "crude_oil",
     "plastic"
    ]
   },
@@ -1789,7 +1791,6 @@
    "avant": "place de repos"
   },
   "store/relay": {
-   "classe": "bonus",
    "bonus": [
     {
      "sur": "porteurs",
@@ -1799,7 +1800,6 @@
    "demande": []
   },
   "store/relay5": {
-   "classe": "bonus",
    "bonus": [
     {
      "sur": "porteurs",
@@ -1809,7 +1809,6 @@
    "demande": []
   },
   "store/robot6": {
-   "classe": "bonus",
    "bonus": [
     {
      "sur": "porteurs",

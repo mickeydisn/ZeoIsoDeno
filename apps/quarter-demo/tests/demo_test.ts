@@ -16,7 +16,7 @@ import { effectsOf } from "../web/js/effects.ts";
 import { sheetOf } from "../web/js/sheet.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
 import { packGameSquare } from "@iso-game/runtime/gameLandRole.ts";
-import { VOID } from "@iso-game/render/scene/landKinds.ts";
+import { VOID } from "@iso-engine/asset/isoLife/landKinds.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const base = parseMapFiles((await readMapConfigs())["bois-vallee"]).conf;

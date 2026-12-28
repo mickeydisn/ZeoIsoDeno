@@ -6,7 +6,7 @@ import type { Action, GameState, Point, Rules, WorldView } from "../../../libs/e
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { R } from "../../../libs/engine/game/tests/hameau.ts";
 import { History, type LaidLine } from "../../../libs/web/gameUi/undo.ts";
-import { WATER } from "../../../iso-game/render/scene/landKinds.ts";
+import { WATER } from "../../../libs/engine/asset/isoLife/landKinds.ts";
 import { SceneLand } from "../../../iso-game/render/scene/land.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
 import { canalThings } from "../web/js/play/network/canals.ts";

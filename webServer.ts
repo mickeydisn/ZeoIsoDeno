@@ -22,8 +22,6 @@ import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { gameRulesRouter } from "./apps/game-rules/serve.ts";
-import { gameRulesGraphRouter } from "./apps/game-rules-graph/serve.ts";
-import { gameEconomyRouter } from "./apps/game-economy/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { soundRouter } from "./apps/generator-sound/serve.ts";
@@ -164,13 +162,6 @@ app.use(appsAnswers(true));
 // /game-rules/  (Game Rules Editor) and /game-rules/api/state  (the rules of the game: iso-config/game-rules)
 app.use(gameRulesRouter.routes());
 app.use(gameRulesRouter.allowedMethods());
-
-// /game-rules-graph/  (the tech tree as a graph; reads and writes with the /game-rules/api above)
-app.use(gameRulesGraphRouter.routes());
-app.use(gameRulesGraphRouter.allowedMethods());
-// /game-economy/  (the economy of the rules: resources, ages, homes, science; reads only, with /game-rules/api)
-app.use(gameEconomyRouter.routes());
-app.use(gameEconomyRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

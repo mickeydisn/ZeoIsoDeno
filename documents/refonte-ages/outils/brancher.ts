@@ -89,6 +89,8 @@ for (const q of quarters) {
     else if (m?.classe) k.role = ROLE[m.classe];
     if (m?.places) k.places = m.places;
     if (m?.places === 4 || ["bonus", "key"].includes(k.role)) k.most = 1;
+    // une galerie couvre un côté de l'allée du milieu, jamais celui de l'entrée : le dessin n'en a que trois
+    if (/^gallery\d$/.test(k.id)) k.most = 3;
     if (m?.bonus.length) k.bonus = m.bonus.map((b) => ({ on: ON[b.sur], n: b.n, ...(b.pour ? { for: b.pour.map((x) => BRANCH[x]) } : {}) }));
     if (m?.ouvre === "branche2" || m?.ouvre === "groupe2") k.opens = "branch";
     // un bloc devenu bonus, cour ou décor ne travaille plus : un ancien atelier sinon ferait deux choses

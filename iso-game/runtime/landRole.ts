@@ -11,7 +11,7 @@ import { createMapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import { webSync } from "@iso-game/map/persistence/map/webSync.ts";
 import { isWaterTile } from "@iso-engine/world/view.ts";
-import { landKind } from "@iso-game/render/scene/landKinds.ts";
+import { landKind } from "@iso-engine/asset/isoLife/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 import { gameLandRole } from "./gameLandRole.ts";
 

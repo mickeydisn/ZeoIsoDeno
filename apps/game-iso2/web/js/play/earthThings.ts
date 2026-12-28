@@ -1,6 +1,6 @@
 /** The relief drawn on the 2D page: the banks and low walls of the graded land, and the sizes a town needs. Pure. */
 import { LANDS } from "../../../../../libs/engine/asset/isoLife/ground.ts";
-import { landKind } from "../../../../../iso-game/render/scene/landKinds.ts";
+import { landKind } from "../../../../../libs/engine/asset/isoLife/landKinds.ts";
 import type { SceneGround } from "../../../../../iso-game/protocol/scene.ts";
 import { footprintOf } from "../../../../../libs/engine/game/footprints.ts";
 import type { SizeOf } from "../../../../../libs/engine/game/townPlan.ts";

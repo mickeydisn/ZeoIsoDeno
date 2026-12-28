@@ -5,7 +5,7 @@
  * Lowering a number destroys nothing: what is in excess, or has no place of its age, stays until it is taken. Pure.
  */
 import { type AgeCapacity, capacityByAge, capacityOf, itemAge } from "./levels.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rules.ts";
 import { amountOf, depotRoom } from "./piles.ts";
 import { accepts } from "./conf.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, Why } from "./types.ts";
@@ -84,6 +84,19 @@ function fill(rules: Rules, sorts: readonly AgeCapacity[], list: Iterable<readon
 export function placesByAge(rules: Rules, p: Placed): AgePlaces[] {
   const sorts = sortsFor(rules, p), { held } = fill(rules, sorts, p.store.map((x) => [x.id, x.n] as const));
   return sorts.map((x, i) => ({ ...x, held: held[i] }));
+}
+
+/** The places of `p` an item goes to first: those listed for it, those of its age, then those for any item. */
+export function sortOf<T extends AgePlaces>(rules: Rules, sorts: readonly T[], item: string): T | undefined {
+  const fit = sorts.filter((x) => sortTakes(rules, x, item));
+  return fit.find((x) => x.accepts) ?? fit.find((x) => x.age !== Infinity) ?? fit[0];
+}
+
+/** What these places are called: listed ones by the block that gives them, the others by their age. */
+export function placesName(rules: Rules, p: Placed, x: Pick<AgePlaces, "age" | "accepts">): string {
+  if (!x.accepts) return x.age === Infinity ? "Tous âges" : `Âge ${x.age}`;
+  const kind = buildOf(rules, p.build)?.grows?.kinds.find((k) => k.accepts === x.accepts);
+  return kind?.name ?? x.accepts.slice(0, 3).map((id) => nameOf(rules, id)).join(", ");
 }
 
 /** An archive takes the things of research only. */

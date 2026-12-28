@@ -71,22 +71,6 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
-    id: "game-rules-graph",
-    icon: "🕸️",
-    name: "Tech Tree Graph",
-    path: "/game-rules-graph/",
-    hint: "The technology tree of the game as a graph: see and check it, with a card of every entry",
-    section: "Game Engine Config",
-  },
-  {
-    id: "game-economy",
-    icon: "⚖️",
-    name: "Game Economy",
-    path: "/game-economy/",
-    hint: "The economy of the rules, read only: what each resource costs and uses, beds and jobs per age, science",
-    section: "Game Engine Config",
-  },
-  {
     id: "generator-map",
     icon: "🗺️",
     name: "Map Generator",

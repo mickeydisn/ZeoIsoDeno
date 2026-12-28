@@ -2864,8 +2864,6 @@
             "seconds": 50,
             "unlock": "piece_robot6",
             "gives": { "work": { "build": "relay", "porters": 4 } },
-            "role": "bonus",
-            "most": 1,
             "bonus": [{ "on": "carry", "n": 40 }]
           },
           {

@@ -5,9 +5,9 @@
 import { roomContext } from "./quarterRoom.ts";
 import { counted } from "./growFree.ts";
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
-import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
+import { capacityByAge, capacityOf, extractorOf, planterOf } from "./levels.ts";
 import { buildOf, openBuilds } from "./rules.ts";
-import { holdsAge, placesByAge, storeLines } from "./stacks.ts";
+import { type AgePlaces, holdsAge, placesByAge, placesName, sortOf, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
 import { growSize, levelOffer, targets, upgradeBill } from "./upgrade.ts";
@@ -185,28 +185,29 @@ export interface StoreRow {
 /** Items shown under the line of an age. */
 const HELD_BY_AGE = 6;
 
-/** A line for each age the places are sorted by, with what lies in them; last, what has no place of its age. */
+/** A line for each age the places are sorted by, then for each block with a list of its own, with what lies in them; last, what has no place. */
 function ageRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
-  const ages = new Map<number, { places: number; held: number; items: Map<string, number> }>(), lost = new Map<string, number>();
-  const at = (age: number) => ages.get(age) ?? ages.set(age, { places: 0, held: 0, items: new Map() }).get(age)!;
+  const lines = new Map<string, { rank: number; places: number; held: number; items: Map<string, number> }>(), lost = new Map<string, number>();
+  const at = (p: Placed, x: AgePlaces) => {
+    // the ages, the blocks with a list, the places for any item
+    const name = placesName(rules, p, x), rank = x.accepts ? 1000 : x.age;
+    return lines.get(name) ?? lines.set(name, { rank, places: 0, held: 0, items: new Map() }).get(name)!;
+  };
   const add = (to: Map<string, number>, id: string, n: number) => to.set(id, (to.get(id) ?? 0) + n);
   for (const p of places) {
     const sorts = placesByAge(rules, p);
-    for (const x of sorts) at(x.age).places += x.places, at(x.age).held += x.held;
+    for (const x of sorts) at(p, x).places += x.places, at(p, x).held += x.held;
     for (const { id, n } of p.store) {
       if (n <= 0) continue;
-      if (!holdsAge(rules, p, id)) add(lost, id, n);
-      else {
-        const age = itemAge(rules, id);
-        add(at(sorts.some((x) => x.age === age) ? age : Infinity).items, id, n);
-      }
+      const to = holdsAge(rules, p, id) && sortOf(rules, sorts, id);
+      add(to ? at(p, to).items : lost, id, n);
     }
   }
   const row = (text: string, items: Map<string, number>, dim: boolean): StoreRow => {
     const held = [...items].map(([item, n]) => ({ item, n })).sort((a, b) => b.n - a.n);
     return { item: null, text, dim, held: held.slice(0, HELD_BY_AGE), more: Math.max(0, held.length - HELD_BY_AGE) };
   };
-  const rows = [...ages].sort((a, b) => a[0] - b[0]).map(([age, x]) => row(`${age === Infinity ? "Tous âges" : `Âge ${age}`}  ${x.held} / ${x.places}`, x.items, false));
+  const rows = [...lines].sort((a, b) => a[1].rank - b[1].rank).map(([name, x]) => row(`${name}  ${x.held} / ${x.places}`, x.items, false));
   if (lost.size) rows.push(row("Sans place", lost, true));
   return rows;
 }
@@ -217,7 +218,7 @@ const HELD_LINES = 5;
 /** The lines of a storage (`places`: its depots, several for a growing one). */
 export function storeRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
   const chosen = places.some((p) => p.conf?.stacks);
-  if (!chosen && places.some((p) => capacityByAge(buildOf(rules, p.build), p).some((x) => x.age !== Infinity))) return ageRows(rules, places);
+  if (!chosen && places.some((p) => capacityByAge(buildOf(rules, p.build), p).some((x) => x.accepts || x.age !== Infinity))) return ageRows(rules, places);
   const all = new Map<string, { have: number; max: number | null }>();
   for (const p of places) {
     for (const l of storeLines(rules, p)) {

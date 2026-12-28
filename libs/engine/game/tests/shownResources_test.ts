@@ -85,6 +85,7 @@ const crewed = {
     def("porterage", { role: "relay", porters: 2 }),
     def("shed", { role: "depot", capacity: 100 }),
     def("aged", { role: "depot", capacity: 100, storeAge: 1 }),
+    def("barn", { role: "depot", capacity: 100, storeAge: 1, grows: { kinds: [{ id: "stock", name: "Tas couverts", accepts: ["late"], gives: { capacity: 50 } }] } }),
   ],
 } as unknown as typeof rules;
 const citizen = (job: number, phase: string, more: Partial<Citizen> = {}) => ({ job, phase, home: 0, why: null, ...more }) as unknown as Citizen;
@@ -131,6 +132,9 @@ Deno.test("list of a storage by age: a line per age summed over the depots, six 
   assertEquals(rows[1].held, [{ item: "late", n: 7 }]);
   // with a depot for any age beside it, the goods of another age go there
   assertEquals(storeRows(crewed, [a, building("shed")]).map((x) => x.text.split("  ")[0]), ["Âge 1", "Tous âges", "Sans place"]);
+  // the places of a block with a list have the name of the block
+  const barn = building("barn", { grow: { done: [{ kind: "stock", n: 1 }] } as Placed["grow"], store: [{ id: "a", n: 5 }, { id: "late", n: 7 }] });
+  assertEquals(storeRows(crewed, [barn]).map((x) => [x.text, x.held!.map((h) => h.item)]), [["Âge 1  5 / 100", ["a"]], ["Tas couverts  7 / 50", ["late"]]]);
   // chosen items win over the ages
   assertEquals(storeRows(crewed, [building("aged", { conf: { stacks: { a: 1 } } })]).map((x) => x.text), ["0 / 60"]);
 });

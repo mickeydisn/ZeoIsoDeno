@@ -2602,7 +2602,8 @@
             "seats": { "n": 2, "does": ["rest", "chat"] },
             "unlock": "piece_gallery4",
             "role": "court",
-            "places": 2
+            "places": 2,
+            "most": 3
           },
           {
             "id": "thing4",
@@ -2855,8 +2856,6 @@
             "cost": [{ "id": "plank", "n": 10 }, { "id": "brick", "n": 6 }, { "id": "rope", "n": 4 }],
             "seconds": 25,
             "gives": { "work": { "build": "relay", "porters": 3 } },
-            "role": "bonus",
-            "most": 1,
             "bonus": [{ "on": "carry", "n": 25 }]
           },
           {

@@ -61,9 +61,9 @@ store/well|repos
 store/lamp|deco||||place de repos
 home/pit|bonus|capacite20:Vivres|||décor des maisons|store
 home/shed2|bonus|capacite20:Matériaux|||décor des maisons|store
-store/relay|bonus|porteurs20
-store/relay5|bonus|porteurs25
-store/robot6|bonus|porteurs40
+store/relay||porteurs20
+store/relay5||porteurs25
+store/robot6||porteurs40
 store/scale5|bonus|capacite20:Métaux+Pièces|||place de repos
 store/sort5|cle|groupe2|||3 000 places pour tout objet
 store/thing5|deco
@@ -270,7 +270,7 @@ export const RESERVES: Record<string, [groupe: string, objets: string]> = {
   "store/silo6": ["Liquides", "crude_oil fuel concrete"],
   "store/freight6": ["Métaux", "sleeper wagon locomotive"],
   "store/hangar7": ["Métaux", "hull engine alloy"],
-  "store/sphere7": ["Liquides", "rocket_fuel plastic"],
+  "store/sphere7": ["Liquides", "rocket_fuel fuel crude_oil plastic"],
   // la Ruche prend aussi ce que les réserves de l'âge 6 et les Sphères rangent déjà : rien ne perd sa place
   "store/hive7": ["Petits objets", "circuit ration plastic"],
 };

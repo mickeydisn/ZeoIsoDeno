@@ -168,6 +168,8 @@
  ],
  "store/sphere7": [
   "rocket_fuel",
+  "fuel",
+  "crude_oil",
   "plastic"
  ],
  "store/hive7": [

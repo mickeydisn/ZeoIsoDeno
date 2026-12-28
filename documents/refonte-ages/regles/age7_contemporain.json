@@ -966,7 +966,7 @@
           {
             "id": "sphere7",
             "name": "Sphères sous pression",
-            "text": "2 700 places pour le carburant et le plastique.",
+            "text": "2 700 places pour les carburants, le pétrole et le plastique.",
             "target": "sphere7",
             "bias": "radial",
             "targetFirst": true,

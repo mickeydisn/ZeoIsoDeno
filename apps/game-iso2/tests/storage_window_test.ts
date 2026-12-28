@@ -113,11 +113,12 @@ Deno.test("places of age N hold things of age N only; what is misplaced stays, a
   // the unit's places are for its list, whatever the age; the base ones for their age
   assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }).map((x) => [!!x.accepts, x.age, x.used, x.total]), [[true, Infinity, 2, 2], [false, 2, 1, 5]]);
   const draw = () => box(inventoryTab(view(s, p, g))).textContent;
-  assert(draw().includes("110 / 120 pièces, 10 libres") && draw().includes("290 / 300 pièces, 10 libres"), draw());
+  assert(draw().includes("Tas couverts : 110 / 120 pièces, 10 libres") && draw().includes("290 / 300 pièces, 10 libres"), draw());
   // a save of before: wood in a storage with no place of age 1
   p.grow!.done = [{ kind: "granary", n: 1 }];
   assertEquals(misplaced(rules, p), [{ id: "wood", n: 110 }]);
-  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "bread")], [0, 10, 300]);
+  // 300 places for bread, but the misplaced wood lies on them: 600 places in all, 400 taken
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "bread")], [0, 10, 200]);
   assert(draw().includes("à ranger ailleurs : Bois (110)"), draw());
 });
 

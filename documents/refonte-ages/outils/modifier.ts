@@ -409,7 +409,7 @@ kind(7, "grow_craft7", "thing7", "Bornes et bacs plantés", "Le décor de l’â
 quarter(7, "grow_store7", "Le port du ciel", "grow_store7", "40brick 20steel", [14], "l’âge n’avait pas de réserve pour ses pièces");
 kind(7, "grow_store7", "apron7", "Tarmac", "Une grande dalle : elle fait de la place.", st("20cutstone 4steel"), { most: 5 });
 kind(7, "grow_store7", "hangar7", "Hangar des pièces", "3 000 places pour la coque, les moteurs et les alliages.", st("16steel 8glass"), { most: 3, gives: { capacity: 3000, storeAge: 7 } });
-kind(7, "grow_store7", "sphere7", "Sphères sous pression", "2 700 places pour le carburant et le plastique.", st("20steel 8pipe"), { most: 3, gives: { capacity: 2700, storeAge: 7 } });
+kind(7, "grow_store7", "sphere7", "Sphères sous pression", "2 700 places pour les carburants, le pétrole et le plastique.", st("20steel 8pipe"), { most: 3, gives: { capacity: 2700, storeAge: 7 } });
 kind(7, "grow_store7", "hive7", "Ruche", "3 000 places pour les circuits, les rations et le plastique.", st("18steel 8glass"), { most: 3, gives: { capacity: 3000, storeAge: 7 } });
 inside(7, "grow_store7", "robothub", { text: "Des robots porteurs partent d’ici." });
 inside(7, "grow_store7", "airport", { text: "Il ouvre les liaisons en avion." });

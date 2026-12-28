@@ -7,7 +7,7 @@ import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/pl
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { PaintLabel } from "./groundPictures.ts";
 import type { SceneLand, TownPaint } from "./land.ts";
-import { VOID, WATER } from "./landKinds.ts";
+import { VOID, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 

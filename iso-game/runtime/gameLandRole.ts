@@ -7,7 +7,7 @@ import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
 import type { GameLandWanted } from "@iso-game/protocol/sceneMessages.ts";
-import { landKind } from "@iso-game/render/scene/landKinds.ts";
+import { landKind } from "@iso-engine/asset/isoLife/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 
 type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] };

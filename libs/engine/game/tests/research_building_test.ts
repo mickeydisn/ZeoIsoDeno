@@ -31,9 +31,15 @@ Deno.test("each research building orders its first study, then grows to its full
     assertEquals(progressOf({ type: "built", build: "grow_research1", n: 1 }, g.s, rules).have, 1);
     g.at(id).level = 3;
     const count = () => g.at(id).grow!.done.reduce((n, u) => n + u.n, 0);
-    for (let i = 0; count() < d.grows!.max && i < d.grows!.max; i++) {
-      const next = g.room(id).next; // judged as the game judges it: courts, `asks`, the people a monument waits for
-      if (next.length) g.order(id, next[i * 5 % next.length]);
+    // what found no room is not asked again: like a player, another block is chosen
+    const noRoom = new Set<string>();
+    for (let i = 0; count() < d.grows!.max && i < 2 * d.grows!.max; i++) {
+      const next = g.room(id).next.filter((k) => !noRoom.has(k)); // judged as the game judges it: courts, `asks`, the people a monument waits for
+      if (next.length) {
+        const kind = next[i * 5 % next.length], n = count();
+        g.order(id, kind);
+        if (count() === n) noRoom.add(kind);
+      }
       else {
         // only the monument is left: it is ordered once enough people live here
         const block = g.room(id).kinds.find((k) => k.why === "people")!;
@@ -44,6 +50,8 @@ Deno.test("each research building orders its first study, then grows to its full
       }
     }
     assertEquals(count(), d.grows!.max, `age ${age}: ${g.events.filter((e) => e === "growFailed").length} units with no room`);
+    // only the widest, the theatre and the great court, may lack ground in a quarter nearly full
+    assertEquals([...noRoom].filter((k) => !["theatre", "court"].includes(k)), [], `age ${age}`);
   }
 });
 

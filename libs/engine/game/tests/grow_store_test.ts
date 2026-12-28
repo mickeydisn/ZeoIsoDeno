@@ -133,8 +133,9 @@ Deno.test("age 1 has no carriers; in age 2 the relay of a store brings two, and 
   const t = game("grow_store2", 3);
   for (const k of ["yard", "relay"]) t.order(k);
   assertEquals(placesOf(def("relay"), t.part("relay")), 2);
-  // one relay a store
-  assertEquals(t.room().kinds.find((k) => k.id === "relay")!.can, false);
+  // a relay takes one of the places the size and the courts give, like any block of work
+  const places = t.room().quarter!.places;
+  assertEquals(t.room().kinds.find((k) => k.id === "relay")!.can, places.used < places.max);
   // five people housed by a path, a woodpile, and a pine post's worth of wood to bring in
   const homes = [-18, -20, -22, -24, -26].map((x) => oldHut(t.state(), x, -1));
   t.put("woodpile", -30, 1);

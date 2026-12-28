@@ -1013,8 +1013,6 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "role": "bonus",
-            "most": 1,
             "bonus": [{ "on": "carry", "n": 20 }]
           },
           {
@@ -1418,7 +1416,8 @@
             "seats": { "n": 2, "does": ["rest", "chat"] },
             "unlock": "piece_gallery4",
             "role": "court",
-            "places": 2
+            "places": 2,
+            "most": 3
           },
           {
             "id": "thing4",

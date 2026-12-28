@@ -1,4 +1,4 @@
-/** The addresses game-rules reads: the short one Voxel Building writes, the full one of the Tech tree graph. */
+/** The addresses game-rules reads: the short one Voxel Building writes, the full one with the file. */
 import { assertEquals } from "jsr:@std/assert";
 import { ruleAddress } from "../web/ui/voxelLinks.ts";
 

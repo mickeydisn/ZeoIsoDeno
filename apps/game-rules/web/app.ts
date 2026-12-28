@@ -91,7 +91,7 @@ export class RulesApp {
     this.status(`"${name}" is open.`);
   }
 
-  /** "#<file>/<section>/<key>" (links from Voxel Building and the Tech tree graph): that row (ui/voxelLinks.ts). */
+  /** "#<file>/<section>/<key>" (links from Voxel Building): that row (ui/voxelLinks.ts). */
   private async openAddress(): Promise<void> {
     const at = ruleAddress(location.hash);
     if (!at || !this.server.rules[at.file]) return;

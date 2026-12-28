@@ -2201,72 +2201,6 @@
  },
  {
   "ref": "ATE5-04",
-  "nom": "Chaudronnerie",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Chaudière",
-  "etat": "existe",
-  "regle": "grow_craft6/boiler5",
-  "image": "equilibre-images/q-grow_craft6-boiler5.png"
- },
- {
-  "ref": "ATE5-05",
-  "nom": "Fonderie à vapeur",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Acier",
-  "etat": "existe",
-  "regle": "grow_craft6/foundry5",
-  "image": "equilibre-images/q-grow_craft6-foundry5.png"
- },
- {
-  "ref": "ATE5-06",
-  "nom": "Laminoir",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Rail",
-  "etat": "existe",
-  "regle": "grow_craft6/rail5",
-  "image": "equilibre-images/q-grow_craft6-rail5.png"
- },
- {
-  "ref": "ATE5-07",
-  "nom": "Machine à vapeur",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Machine",
-  "effet": "Machine à vapeur",
-  "etat": "existe",
-  "regle": "grow_craft6/engine5",
-  "image": "equilibre-images/q-grow_craft6-engine5.png"
- },
- {
-  "ref": "ATE5-08",
-  "nom": "Taillerie d'engrenages",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Engrenage",
-  "etat": "existe",
-  "regle": "grow_craft6/gear5",
-  "image": "equilibre-images/q-grow_craft6-gear5.png"
- },
- {
-  "ref": "ATE5-09",
-  "nom": "Tuyauterie",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Tuyau",
-  "etat": "existe",
-  "regle": "grow_craft6/pipe5",
-  "image": "equilibre-images/q-grow_craft6-pipe5.png"
- },
- {
-  "ref": "ATE5-10",
   "nom": "Atelier du poulieur",
   "age": 5,
   "quartier": "Ateliers",
@@ -2277,18 +2211,7 @@
   "image": "equilibre-images/q-grow_craft6-pulley5.png"
  },
  {
-  "ref": "ATE5-11",
-  "nom": "Batterie de silos",
-  "age": 5,
-  "quartier": "Stockage",
-  "role": "Machine",
-  "effet": "Batterie de silos",
-  "etat": "change de quartier",
-  "regle": "grow_store7/silos6",
-  "image": "equilibre-images/q-grow_craft6-silos6.png"
- },
- {
-  "ref": "ATE5-12",
+  "ref": "ATE5-05",
   "nom": "Boussolier",
   "age": 5,
   "quartier": "Ateliers",
@@ -2299,18 +2222,7 @@
   "image": "equilibre-images/q-grow_craft6-compass5.png"
  },
  {
-  "ref": "ATE5-13",
-  "nom": "Bras mécanique",
-  "age": 5,
-  "quartier": "Ateliers",
-  "role": "Machine",
-  "effet": "Bras mécanique",
-  "etat": "existe",
-  "regle": "grow_craft6/arm5",
-  "image": "equilibre-images/q-grow_craft6-arm5.png"
- },
- {
-  "ref": "ATE5-14",
+  "ref": "ATE5-06",
   "nom": "Caisserie",
   "age": 5,
   "quartier": "Ateliers",
@@ -2321,7 +2233,18 @@
   "image": "equilibre-images/q-grow_craft6-crate5.png"
  },
  {
-  "ref": "ATE5-15",
+  "ref": "ATE5-07",
+  "nom": "Chaudronnerie",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Chaudière",
+  "etat": "existe",
+  "regle": "grow_craft6/boiler5",
+  "image": "equilibre-images/q-grow_craft6-boiler5.png"
+ },
+ {
+  "ref": "ATE5-08",
   "nom": "Conserverie en grès",
   "age": 5,
   "quartier": "Ateliers",
@@ -2330,6 +2253,83 @@
   "etat": "existe",
   "regle": "grow_craft6/pot5",
   "image": "equilibre-images/q-grow_craft6-pot5.png"
+ },
+ {
+  "ref": "ATE5-09",
+  "nom": "Fonderie à vapeur",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Acier",
+  "etat": "existe",
+  "regle": "grow_craft6/foundry5",
+  "image": "equilibre-images/q-grow_craft6-foundry5.png"
+ },
+ {
+  "ref": "ATE5-10",
+  "nom": "Laminoir",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Rail",
+  "etat": "existe",
+  "regle": "grow_craft6/rail5",
+  "image": "equilibre-images/q-grow_craft6-rail5.png"
+ },
+ {
+  "ref": "ATE5-11",
+  "nom": "Machine à vapeur",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Machine",
+  "effet": "Machine à vapeur",
+  "etat": "existe",
+  "regle": "grow_craft6/engine5",
+  "image": "equilibre-images/q-grow_craft6-engine5.png"
+ },
+ {
+  "ref": "ATE5-12",
+  "nom": "Taillerie d'engrenages",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Engrenage",
+  "etat": "existe",
+  "regle": "grow_craft6/gear5",
+  "image": "equilibre-images/q-grow_craft6-gear5.png"
+ },
+ {
+  "ref": "ATE5-13",
+  "nom": "Tuyauterie",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Tuyau",
+  "etat": "existe",
+  "regle": "grow_craft6/pipe5",
+  "image": "equilibre-images/q-grow_craft6-pipe5.png"
+ },
+ {
+  "ref": "ATE5-14",
+  "nom": "Batterie de silos",
+  "age": 5,
+  "quartier": "Stockage",
+  "role": "Machine",
+  "effet": "Batterie de silos",
+  "etat": "change de quartier",
+  "regle": "grow_store7/silos6",
+  "image": "equilibre-images/q-grow_craft6-silos6.png"
+ },
+ {
+  "ref": "ATE5-15",
+  "nom": "Bras mécanique",
+  "age": 5,
+  "quartier": "Ateliers",
+  "role": "Machine",
+  "effet": "Bras mécanique",
+  "etat": "existe",
+  "regle": "grow_craft6/arm5",
+  "image": "equilibre-images/q-grow_craft6-arm5.png"
  },
  {
   "ref": "ATE5-16",
@@ -2553,39 +2553,6 @@
  },
  {
   "ref": "STO5-07",
-  "nom": "Réserve de grès",
-  "age": 5,
-  "quartier": "Stockage",
-  "role": "Stockage",
-  "effet": "Conserve en grès : 1500 pièces rangées",
-  "etat": "existe",
-  "regle": "grow_store5/jar5",
-  "image": "equilibre-images/q-grow_store5-jar5.png"
- },
- {
-  "ref": "STO5-08",
-  "nom": "Caravansérail",
-  "age": 5,
-  "quartier": "Stockage",
-  "role": "Service",
-  "effet": "Caravansérail",
-  "etat": "existe",
-  "regle": "grow_store5/caravanserai",
-  "image": null
- },
- {
-  "ref": "STO5-09",
-  "nom": "Port",
-  "age": 5,
-  "quartier": "Stockage",
-  "role": "Service",
-  "effet": "Port",
-  "etat": "existe",
-  "regle": "grow_store5/port",
-  "image": null
- },
- {
-  "ref": "STO5-10",
   "nom": "Quai de chargement",
   "age": 5,
   "quartier": "Stockage",
@@ -2596,7 +2563,7 @@
   "image": "equilibre-images/q-grow_store5-load5.png"
  },
  {
-  "ref": "STO5-11",
+  "ref": "STO5-08",
   "nom": "Relais des porteurs",
   "age": 5,
   "quartier": "Stockage",
@@ -2605,6 +2572,39 @@
   "etat": "existe",
   "regle": "grow_store5/relay5",
   "image": "equilibre-images/q-grow_store5-relay5.png"
+ },
+ {
+  "ref": "STO5-09",
+  "nom": "Réserve de grès",
+  "age": 5,
+  "quartier": "Stockage",
+  "role": "Stockage",
+  "effet": "Conserve en grès : 1500 pièces rangées",
+  "etat": "existe",
+  "regle": "grow_store5/jar5",
+  "image": "equilibre-images/q-grow_store5-jar5.png"
+ },
+ {
+  "ref": "STO5-10",
+  "nom": "Caravansérail",
+  "age": 5,
+  "quartier": "Stockage",
+  "role": "Service",
+  "effet": "Caravansérail",
+  "etat": "existe",
+  "regle": "grow_store5/caravanserai",
+  "image": null
+ },
+ {
+  "ref": "STO5-11",
+  "nom": "Port",
+  "age": 5,
+  "quartier": "Stockage",
+  "role": "Service",
+  "effet": "Port",
+  "etat": "existe",
+  "regle": "grow_store5/port",
+  "image": null
  },
  {
   "ref": "STO5-12",
@@ -2883,28 +2883,6 @@
  },
  {
   "ref": "SAV6-05",
-  "nom": "Antenne",
-  "age": 6,
-  "quartier": "Centre du savoir",
-  "role": "Service",
-  "effet": "Antenne",
-  "etat": "existe",
-  "regle": "grow_research5/antenna",
-  "image": null
- },
- {
-  "ref": "SAV6-06",
-  "nom": "Grande antenne radio",
-  "age": 6,
-  "quartier": "Centre du savoir",
-  "role": "Atelier",
-  "effet": "produit : Radio",
-  "etat": "existe",
-  "regle": "grow_research5/radio6",
-  "image": "equilibre-images/q-grow_research5-radio6.png"
- },
- {
-  "ref": "SAV6-07",
   "nom": "Planétarium",
   "age": 6,
   "quartier": "Centre du savoir",
@@ -2915,7 +2893,7 @@
   "image": "equilibre-images/q-grow_research5-sky6.png"
  },
  {
-  "ref": "SAV6-08",
+  "ref": "SAV6-06",
   "nom": "Tour à haute tension",
   "age": 6,
   "quartier": "Centre du savoir",
@@ -2924,6 +2902,28 @@
   "etat": "existe",
   "regle": "grow_research5/volt6",
   "image": "equilibre-images/q-grow_research5-volt6.png"
+ },
+ {
+  "ref": "SAV6-07",
+  "nom": "Antenne",
+  "age": 6,
+  "quartier": "Centre du savoir",
+  "role": "Service",
+  "effet": "Antenne",
+  "etat": "existe",
+  "regle": "grow_research5/antenna",
+  "image": null
+ },
+ {
+  "ref": "SAV6-08",
+  "nom": "Grande antenne radio",
+  "age": 6,
+  "quartier": "Centre du savoir",
+  "role": "Atelier",
+  "effet": "produit : Radio",
+  "etat": "existe",
+  "regle": "grow_research5/radio6",
+  "image": "equilibre-images/q-grow_research5-radio6.png"
  },
  {
   "ref": "SAV6-09",
@@ -3015,83 +3015,6 @@
  },
  {
   "ref": "ATE6-08",
-  "nom": "Fabrique de batteries",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Batterie",
-  "etat": "existe",
-  "regle": "grow_craft6/battery6",
-  "image": "equilibre-images/q-grow_craft6-battery6.png"
- },
- {
-  "ref": "ATE6-09",
-  "nom": "Ferblanterie",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Boîte",
-  "etat": "existe",
-  "regle": "grow_craft6/can6",
-  "image": "equilibre-images/q-grow_craft6-can6.png"
- },
- {
-  "ref": "ATE6-10",
-  "nom": "Tréfilerie",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Fil de cuivre",
-  "etat": "existe",
-  "regle": "grow_craft6/wire6",
-  "image": "equilibre-images/q-grow_craft6-wire6.png"
- },
- {
-  "ref": "ATE6-11",
-  "nom": "Wagonnerie",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Wagon",
-  "etat": "existe",
-  "regle": "grow_craft6/wagon6",
-  "image": "equilibre-images/q-grow_craft6-wagon6.png"
- },
- {
-  "ref": "ATE6-12",
-  "nom": "Cantine roulante",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Place de repos",
-  "effet": "6 places pour se reposer",
-  "etat": "existe",
-  "regle": "grow_craft6/canteen6",
-  "image": "equilibre-images/q-grow_craft6-canteen6.png"
- },
- {
-  "ref": "ATE6-13",
-  "nom": "Centrale",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Machine",
-  "effet": "Centrale",
-  "etat": "existe",
-  "regle": "grow_craft6/powerplant",
-  "image": null
- },
- {
-  "ref": "ATE6-14",
-  "nom": "Chantier des traverses",
-  "age": 6,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Traverse",
-  "etat": "existe",
-  "regle": "grow_craft6/sleeper6",
-  "image": "equilibre-images/q-grow_craft6-sleeper6.png"
- },
- {
-  "ref": "ATE6-15",
   "nom": "Conserverie",
   "age": 6,
   "quartier": "Ateliers",
@@ -3102,7 +3025,7 @@
   "image": "equilibre-images/q-grow_craft6-cannery6.png"
  },
  {
-  "ref": "ATE6-16",
+  "ref": "ATE6-09",
   "nom": "Fabrique d’encre",
   "age": 6,
   "quartier": "Ateliers",
@@ -3113,7 +3036,29 @@
   "image": "equilibre-images/q-grow_craft6-ink6.png"
  },
  {
-  "ref": "ATE6-17",
+  "ref": "ATE6-10",
+  "nom": "Fabrique de batteries",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Batterie",
+  "etat": "existe",
+  "regle": "grow_craft6/battery6",
+  "image": "equilibre-images/q-grow_craft6-battery6.png"
+ },
+ {
+  "ref": "ATE6-11",
+  "nom": "Ferblanterie",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Boîte",
+  "etat": "existe",
+  "regle": "grow_craft6/can6",
+  "image": "equilibre-images/q-grow_craft6-can6.png"
+ },
+ {
+  "ref": "ATE6-12",
   "nom": "Moulin à vapeur",
   "age": 6,
   "quartier": "Ateliers",
@@ -3124,7 +3069,7 @@
   "image": "equilibre-images/q-grow_craft6-mill6.png"
  },
  {
-  "ref": "ATE6-18",
+  "ref": "ATE6-13",
   "nom": "Serre à cristaux",
   "age": 6,
   "quartier": "Ateliers",
@@ -3133,6 +3078,61 @@
   "etat": "existe",
   "regle": "grow_craft6/crystal6",
   "image": "equilibre-images/q-grow_craft6-crystal6.png"
+ },
+ {
+  "ref": "ATE6-14",
+  "nom": "Tréfilerie",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Fil de cuivre",
+  "etat": "existe",
+  "regle": "grow_craft6/wire6",
+  "image": "equilibre-images/q-grow_craft6-wire6.png"
+ },
+ {
+  "ref": "ATE6-15",
+  "nom": "Wagonnerie",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Wagon",
+  "etat": "existe",
+  "regle": "grow_craft6/wagon6",
+  "image": "equilibre-images/q-grow_craft6-wagon6.png"
+ },
+ {
+  "ref": "ATE6-16",
+  "nom": "Cantine roulante",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Place de repos",
+  "effet": "6 places pour se reposer",
+  "etat": "existe",
+  "regle": "grow_craft6/canteen6",
+  "image": "equilibre-images/q-grow_craft6-canteen6.png"
+ },
+ {
+  "ref": "ATE6-17",
+  "nom": "Centrale",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Machine",
+  "effet": "Centrale",
+  "etat": "existe",
+  "regle": "grow_craft6/powerplant",
+  "image": null
+ },
+ {
+  "ref": "ATE6-18",
+  "nom": "Chantier des traverses",
+  "age": 6,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Traverse",
+  "etat": "existe",
+  "regle": "grow_craft6/sleeper6",
+  "image": "equilibre-images/q-grow_craft6-sleeper6.png"
  },
  {
   "ref": "ATE6-19",
@@ -3389,6 +3389,17 @@
  },
  {
   "ref": "MAI6-07",
+  "nom": "Arrêt du tram aérien",
+  "age": 6,
+  "quartier": "Maisons",
+  "role": "Couronnement",
+  "effet": "au bout d’une aile : +10 % pour l’aile, un seul par aile ; 4 places pour se reposer",
+  "etat": "change de rôle",
+  "regle": "grow_home6/tram6",
+  "image": "equilibre-images/q-grow_home6-tram6.png"
+ },
+ {
+  "ref": "MAI6-08",
   "nom": "Jardin d’hiver (âge 6)",
   "age": 6,
   "quartier": "Maisons",
@@ -3399,7 +3410,7 @@
   "image": "equilibre-images/q-grow_home6-winter6.png"
  },
  {
-  "ref": "MAI6-08",
+  "ref": "MAI6-09",
   "nom": "Arbre à capsules",
   "age": 6,
   "quartier": "Maisons",
@@ -3408,17 +3419,6 @@
   "etat": "existe",
   "regle": "grow_home6/pods6",
   "image": "equilibre-images/q-grow_home6-pods6.png"
- },
- {
-  "ref": "MAI6-09",
-  "nom": "Arrêt du tram aérien",
-  "age": 6,
-  "quartier": "Maisons",
-  "role": "Place de repos",
-  "effet": "4 places pour se reposer",
-  "etat": "change de rôle",
-  "regle": "grow_home6/tram6",
-  "image": "equilibre-images/q-grow_home6-tram6.png"
  },
  {
   "ref": "MAI6-10",

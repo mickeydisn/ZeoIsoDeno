@@ -1,6 +1,6 @@
 /** Which of the drawn lands a biome of the map is (names of iso-config/generator-map, `biomes.json`). */
-import { LANDS, VOID_BIOME } from "@iso-engine/asset/isoLife/ground.ts";
-import { treePicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { LANDS, VOID_BIOME } from "./ground.ts";
+import { treePicture } from "./trees.ts";
 
 /** The kind after the five of LANDS. */
 export const WATER = LANDS.length;
