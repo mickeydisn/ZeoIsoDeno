@@ -79,18 +79,13 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
     for (const p of view.near(x, y, PART * 0.71)) if (Math.floor((p.x - x0) / PART) * PART === a && Math.floor((p.y - y0) / PART) * PART === b && !s.harvested[tileKey(p.x, p.y)]) plants.push(p);
     yield;
   }
-  // what each sort of plant gives: read once, there are thousands of them
-  const rulesOf = new Map<string, ReturnType<typeof harvestRuleFor>>();
-  const ruleOf = ({ sheet, label }: { sheet: string; label: string }) => {
-    const k = `${sheet} ${label}`;
-    if (!rulesOf.has(k)) rulesOf.set(k, harvestRuleFor(rules, sheet, label));
-    return rulesOf.get(k);
-  };
+  // what each plant gives: read once for all the needs, there are thousands of them
+  const given = plants.map((p) => harvestRuleFor(rules, p.sheet, p.label));
   const wet = (x: number, y: number) => !!ground?.water(x, y), gives = new Map<string, typeof plants>();
   const world = patchView({ view: view ?? {}, around: () => [], water: wet, of: (item) => gives.get(item) ?? [] }, rules, s.seed);
   const found: PlanAsk["found"] = {};
   for (const need of needs) {
-    gives.set(need.item, plants.filter((p) => givesItem(ruleOf(p), need.item)));
+    gives.set(need.item, plants.filter((_, i) => givesItem(given[i], need.item)));
     const own: PlanAsk["found"][string] = found[need.key] = [];
     yield;
     let n = 0;

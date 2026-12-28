@@ -1,11 +1,11 @@
 {
  "format": 1,
- "id": "4f2a4eea-a9df-4880-8fb3-2c1294f8b731",
+ "id": "37fb1220-eb60-48df-8def-f226efc4eb1c",
  "game": "iso2",
  "kind": "named",
  "name": "Robot - fin de l'âge 1",
- "created": "2026-12-28T21:03:49.089Z",
- "updated": "2026-12-28T21:03:49.089Z",
+ "created": "2026-12-28T21:29:40.319Z",
+ "updated": "2026-12-28T21:29:40.319Z",
  "land": {"id":"bois-vallee-V-YC8FEY3H","map":"bois-vallee","code":"V-YC8FEY3H"},
  "facts": {"age":2,"day":2,"minutes":31,"buildings":16,"people":27},
  "content": {

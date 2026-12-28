@@ -4,7 +4,7 @@
  * product for a worked table part (`conf.stopAts`). With the mayor alone, a limit nobody set by hand is one stack for
  * each building that makes the item. A by-product never stops the work: over that number it is just not kept. Pure.
  */
-import { type GraphIndex, newGraphIndex, routeSpan } from "./graph.ts";
+import { type GraphIndex, linkedTo, newGraphIndex } from "./graph.ts";
 import { ofKind } from "./kinds.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { STORE_STACK } from "./stacks.ts";
@@ -121,10 +121,10 @@ export function limitWhy(rules: Rules, p: Placed, s?: GameState): Why {
 
 /** The ways already worked out for one state: a window asks the same ones for each recipe and each reserve. */
 const known = new WeakMap<GameState, GraphIndex>();
-function linkedIn(s: GameState, rules: Rules): (a: number, b: number) => boolean {
+export function linkedIn(s: GameState, rules: Rules): (a: number, b: number) => boolean {
   let index = known.get(s);
   if (!index) known.set(s, index = newGraphIndex());
-  return (a, b) => routeSpan(s, a, b, rules, undefined, index) !== null;
+  return (a, b) => linkedTo(s, a, rules, undefined, index).has(b);
 }
 
 /** The products of a placed building and their limits, for its window. `all`: those of the unticked recipes too. */

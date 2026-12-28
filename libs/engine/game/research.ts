@@ -292,8 +292,9 @@ export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
   // a growing building that stands keeps its research: it was placed before the research was asked for
   const growing = [...new Set(s.placed.map((p) => p.build))].filter((id) => buildOf(rules, id)?.grows);
+  const known = new Set(s.unlocks);
   for (const u of rules.unlocks) {
-    if (!s.unlocks.includes(u.id) && growing.some((id) => u.effects.builds?.some((b) => standsAs(rules, id, b)))) learn(c, u);
+    if (u.effects.builds && !known.has(u.id) && !s.unlocks.includes(u.id) && growing.some((id) => u.effects.builds!.some((b) => standsAs(rules, id, b)))) learn(c, u);
   }
   if (!s.research && s.studies.length) startNext(c);
   const r = s.research;

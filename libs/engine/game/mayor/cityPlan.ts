@@ -7,7 +7,7 @@ import { cityNow, keepFree, type PlanAsk } from "../cityMayor/ground.ts";
 import { joinLine } from "../cityMayor/join.ts";
 import { type MayorOrder, newMayor, type Section, type Skipped } from "../cityMayor/types.ts";
 import { streetTiles } from "../streets/route.ts";
-import type { BuildDef, Placed, Point } from "../types.ts";
+import type { BuildDef, GameState, Placed, Point } from "../types.ts";
 import type { Hands } from "./hands.ts";
 
 /** Streets laid at most before a quarter finds its place; pieces of old paths made wide after it. */
@@ -67,16 +67,29 @@ export class CityPlan {
 
   /** What the plan offers for this order. `item`: only the patches of what is wanted count. */
   private read(want: MayorOrder, item?: string): Section[] {
+    const all = this.city(want);
+    if (!all) return [];
+    const needs = item && all.needs.some((n) => n.item === item) ? all.needs.filter((n) => n.item === item) : all.needs;
+    return choose({ ...all, want, needs }, this.skipped);
+  }
+
+  /** The city as it stands, read once for each state of the game. */
+  private city(want: MayorOrder): PlanAsk | null {
+    if (this.seen.s !== this.p.s) this.seen = { s: this.p.s, ask: this.look(want) };
+    return this.seen.ask;
+  }
+  private seen: { s?: GameState; ask: PlanAsk | null } = { ask: null };
+
+  private look(want: MayorOrder): PlanAsk | null {
     const { p } = this, { camp } = p.land, mayor = { ...newMayor(p.s.mayor?.seed ?? 1), mode: "orders" as const, orders: [want] };
     // the square of the camp is the centre: it is there from the start and never moves
     const cells = Array.from({ length: SIDE * SIDE }, (_, i) => ({ x: camp.x + i % SIDE, y: camp.y + Math.floor(i / SIDE) }));
     const ask: PlanAsk | null = cityNow({ ...p.s, mayor }, p.rules, p.world.view, cells);
-    if (!ask) return [];
+    if (!ask) return null;
     keepFree(ask.land, this.shut());
     // the streets nearest to the centre first: the city fills before it spreads
     ask.pull = camp;
-    if (item && ask.needs.some((n) => n.item === item)) ask.needs = ask.needs.filter((n) => n.item === item);
-    return choose(ask, this.skipped);
+    return ask;
   }
 
   private lay(s: Section): boolean {

@@ -1,6 +1,6 @@
 /**
  * The saves a run of the robot leaves for the player, in iso-saves/iso2: one at the end of each age, one every
- * 10 days of the game, and one where it stops. A game from the start (`fresh`) first removes the robot's saves of an earlier run, no other.
+ * 7 days of the game, and one where it stops. A game from the start (`fresh`) first removes the robot's saves of an earlier run, no other.
  */
 import { SaveStore } from "../../../../libs/server/saves/store.ts";
 import { clockOf } from "../../../../libs/engine/game/clock.ts";
@@ -9,7 +9,7 @@ import { robotSave } from "../robot_saves.ts";
 
 const PREFIX = "Robot - ";
 /** Days of the game between two saves. */
-const EVERY = 10;
+const EVERY = 7;
 const DIR = new URL("../../../../iso-saves", import.meta.url).pathname;
 
 export const clock = (s: GameState) => `${String(Math.floor(s.time / 3600)).padStart(2, "0")}h${String(Math.floor(s.time / 60) % 60).padStart(2, "0")}`;

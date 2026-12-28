@@ -141,7 +141,7 @@ export { hitsNeeded } from "./state/common.ts";
  * state that comes back from `reduce`, and only if its `placed` list is the same one. A tick and the
  * actions of KEEPS_ROUTES hand the memory on; a build, a path... start again from nothing. It only saves time: it never changes a result.
  */
-const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]>; graph?: Ctx["graph"] }>();
+const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes?: Ctx["routes"]; graph?: Ctx["graph"] }>();
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
@@ -165,7 +165,7 @@ export function reduce(
     }
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
-  // time changes little of the state: a tick copies only that (see clone.ts), as the answer to the mayor, which changes him alone; the other actions copy everything
+  // time changes little of the state: a tick copies only that (see clone.ts), as the setting, the stock and the work of a building; the other actions copy all but the tiles and the routes
   const c: Ctx = { s: copyFor(state, action.type), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
   convertFilters(c.s, c.rules); // an older save
   convertGrown(c.s, c.rules);
@@ -189,17 +189,16 @@ export function reduce(
   }
   updateObjectives(c);
   shareBack(state, c.s, action);
-  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
+  if (KEEPS_ROUTES.has(action.type) && (c.routes || c.graph)) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };
 }
 
-/** The actions of the hand on the map, which share the tiles of the buildings and the routes (clone.ts). */
-const BY_HAND = new Set<Action["type"]>(["path", "place", "dismantle", "grown"]);
+/** The actions that change no more than time does (people sent or freed, the stock and the work of a building): the light copy of a tick (clone.ts). */
+const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work"]);
 
 function copyFor(s: GameState, type: Action["type"]): GameState {
   if (!TICK_CLONE.fast) return structuredClone(s);
-  if (type === "tick" || type === "mayorPlan") return cloneForTick(s);
-  return BY_HAND.has(type) ? cloneForHand(s) : structuredClone(s);
+  return LIGHT.has(type) ? cloneForTick(s) : cloneForHand(s);
 }
 
 /** A tick shares what it leaves as it was from the start; the other actions copy everything, then give it back. */

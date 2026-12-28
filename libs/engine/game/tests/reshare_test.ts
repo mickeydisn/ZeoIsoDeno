@@ -66,3 +66,18 @@ Deno.test("an action gives back what it did not change", () => {
   assert(after.paths !== before.paths);
   assert(reduce(after, { type: "move", x: 0, y: 1 }, rules, view).state.paths === after.paths);
 });
+
+Deno.test("the setting, the stock and the work of a building: the light copy gives the same game as a full one", () => {
+  const camp = longWay(), pile = camp.placed.find((p) => p.build === "woodpile")!, post = camp.placed.find((p) => rules.builds.find((b) => b.id === p.build)?.extractor)!;
+  const at = { x: pile.x + 1, y: pile.y + 1 }, site = camp.nextId;
+  const start = freeze(reduce(camp, { type: "place", build: "woodpile", ...at, r: 0, cells: [at] }, rules, view).state);
+  const actions: Action[] = [
+    { type: "move", x: pile.x, y: pile.y },
+    { type: "work", id: site, dt: 0.1 },
+    { type: "configure", id: post.id, set: { off: true } },
+    { type: "configure", id: post.id, set: { off: false, crew: 1 } },
+    { type: "take", id: pile.id, item: "wood", n: 1 },
+    { type: "deposit", id: pile.id, item: "wood", n: 1 },
+  ];
+  assertEquals(play(start, actions, false), play(start, actions, true));
+});

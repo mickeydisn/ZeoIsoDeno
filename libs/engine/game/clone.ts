@@ -89,7 +89,7 @@ export function cloneForTick(s: GameState): GameState {
 const NONE: never[] = [];
 
 /**
- * The copy for an action done by hand on the map (a path, a building): the whole state, but for the tiles of the
+ * The copy for an action done by hand: the whole state, but for the tiles of the
  * buildings and the routes, two thirds of the time of a full copy in a big city. They are never changed in place by
  * anything (`reshare_test.ts` runs these actions on a frozen state).
  */

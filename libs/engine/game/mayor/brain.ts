@@ -6,7 +6,7 @@
  */
 import { feteAsked } from "../street.ts";
 import { STORE_STACK } from "../stacks.ts";
-import { pileLimit, stocked } from "../limits.ts";
+import { linkedIn, pileLimit, stocked } from "../limits.ts";
 import { openChoices } from "../choices.ts";
 import { peopleShort } from "../building.ts";
 import { stagesDone } from "../monuments.ts";
@@ -446,6 +446,8 @@ export class Brain {
   /** Shares the people between the trades, from the minutes of work each has left. */
   private staff() {
     const { p } = this, T = this.horizon();
+    // the settings below change neither the paths nor the buildings: who is linked to whom is worked out once
+    const linked = linkedIn(p.s, p.rules);
     const wanted = this.lack.split(": ")[1];
     this.staffed = p.s.time;
     const byTrade = new Map<string, Placed[]>();
@@ -471,7 +473,7 @@ export class Brain {
         const set: Record<string, unknown> = {};
         // one stack for each building that makes it, more only while a price waited for asks for it all at once
         const limit = Math.max(...(table ? tableBuilds(p.rules, q).map((b) => b.workshop!.out[0].id) : [item]).map((id) =>
-          Math.max(pileLimit(p.s, p.rules, id), Math.ceil(this.asked.reduce((n, c) => n + (c.id === id ? c.n : 0), 0)))));
+          Math.max(pileLimit(p.s, p.rules, id, linked), Math.ceil(this.asked.reduce((n, c) => n + (c.id === id ? c.n : 0), 0)))));
         if (q.conf?.stopAt !== limit) set.stopAt = limit;
         if (!!q.conf?.off !== (crew === 0)) set.off = crew === 0;
         if (crew && (q.conf?.crew ?? -1) !== crew) set.crew = crew;

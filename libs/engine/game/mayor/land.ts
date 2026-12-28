@@ -22,6 +22,8 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /** Farther than this from the fire it is an outpost, not the city. */
 export const CITY = 88;
+/** A patch with this many plants is rich: more of them count no more. */
+const RICH = 30;
 /** Quarters start at this distance of the fire at most. */
 const QUARTERS = 80;
 /** From age 4 the city spreads: this many tiles more at each age, once nothing is left nearer. */
@@ -97,9 +99,10 @@ export class Land {
     const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
     for (const q of p.world.of(item)) {
       const d = dist(q, this.camp);
-      if (d > 280 || (q.x + q.y) % 2) continue;
+      // full of it, it would not be better than the best one: not looked at
+      if (d > 280 || (q.x + q.y) % 2 || RICH * 4 - d <= best) continue;
       const left = p.world.around(q.x, q.y, 5).filter((z) => (z.item === item || z.also === item) && p.s.harvested[key(z.x, z.y)] !== null && !built.has(key(z.x, z.y))).length;
-      const worth = Math.min(30, left) * 4 - d - (left < 4 ? 500 : 0);
+      const worth = Math.min(RICH, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
     }
     this.far.set(item, at);
@@ -339,11 +342,19 @@ export class Land {
     return home?.cells.some((c) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => this.p.s.paths[key(c.x + dx, c.y + dy)]))) ? home : near.find((b) => !b.grow && dist(b, this.camp) < 20);
   }
 
+  /** All the quarters as they stand, for what is kept from them: worked out once for each list of buildings. */
+  private stamp(): string {
+    const { placed } = this.p.s;
+    if (this.stamped.placed !== placed) this.stamped = { placed, stamp: `${placed.length} ${growStamp(placed)}` };
+    return this.stamped.stamp;
+  }
+  private stamped = { placed: [] as readonly Placed[], stamp: "" };
+
   private net = { stamp: "", paths: {} as object, tiles: new Set<string>() };
 
   /** The tiles of path joined to the first home, by paths and by the courts of the quarters (as graph.ts joins them). */
   streets(): Set<string> {
-    const { s, world } = this.p, { paths, placed } = s, stamp = `${placed.length} ${growStamp(placed)}`;
+    const { s, world } = this.p, { paths, placed } = s, stamp = this.stamp();
     if (this.net.paths === paths && this.net.stamp === stamp) return this.net.tiles;
     const first = this.heart(), line: Point[] = [];
     const courts = courtTiles(s), built = new Set(placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y)))), at = world.view.growLand!(s).level, seen = new Set<string>();
@@ -371,7 +382,7 @@ export class Land {
 
   /** Is this building joined to the first home by the paths of the city, for the people of the game? A piece of a quarter is reached by its quarter. */
   linked(q: Placed): boolean {
-    const { s, rules, world } = this.p, id = q.part?.of ?? q.id, r = this.routes, stamp = `${s.placed.length} ${growStamp(s.placed)}`;
+    const { s, rules, world } = this.p, id = q.part?.of ?? q.id, r = this.routes, stamp = this.stamp();
     if (r.stamp !== stamp || r.paths !== s.paths) this.routes = { stamp, paths: s.paths, index: newGraphIndex(), known: new Map() };
     const { known, index } = this.routes, was = known.get(id);
     if (was !== undefined) return was;

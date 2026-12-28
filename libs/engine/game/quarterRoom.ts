@@ -213,7 +213,7 @@ export function nearSpots(s: GameState, rules: Rules, view: WorldView, p: Pick<P
   const far = (t: Point) => Math.hypot(t.x - p.x, t.y - p.y);
   let found: Point[] = [];
   if (ex) {
-    found = view.near!(p.x, p.y, Math.ceil(reach * Math.SQRT2)).filter((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) <= reach && s.harvested[tileKey(t.x, t.y)] === undefined && postRule(rules, ex, t.sheet, t.label) !== undefined).map(({ x, y }) => ({ x, y })).sort((a, b) => far(a) - far(b));
+    found = view.near!(p.x, p.y, Math.ceil(reach * Math.SQRT2)).filter((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) <= reach && postRule(rules, ex, t.sheet, t.label) !== undefined && s.harvested[tileKey(t.x, t.y)] === undefined).map(({ x, y }) => ({ x, y })).sort((a, b) => far(a) - far(b));
   } else {
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dy = -reach; dy <= reach; dy++) {
