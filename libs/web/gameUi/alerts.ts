@@ -6,6 +6,7 @@
  */
 import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
 import { isFire } from "@iso-engine/game/arrivals.ts";
+import { openChoices } from "@iso-engine/game/choices.ts";
 import { h } from "../dom.ts";
 import { beltFeeds } from "@iso-engine/game/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
@@ -28,6 +29,8 @@ export interface Alert {
   item: string | null;
   /** Nobody at work there: the posts are said together, with a button to send people. */
   nobody?: boolean;
+  /** A finished monument whose bonus is not chosen: its build. */
+  choice?: string;
   /** The cause in few words, when all of them are asked: only what the buildings share. */
   short?: string;
 }
@@ -135,6 +138,8 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
   for (const a of peopleAlerts(s, rules)) by.set(a.code, a);
   if (all) for (const [cause, a] of by) a.short = shortCause(a, texts.get(cause));
   const sorted = [...by.values()].sort((a, b) => rank(a) - rank(b) || b.ids.length - a.ids.length);
+  // a choice that waits comes first: nothing else would lead back to it
+  sorted.unshift(...openChoices(s, rules).map((c): Alert => ({ code: `choice_${c.build}`, level: "wait", ids: [], item: null, choice: c.build, text: `${c.name} : choisis ton bonus`, short: "Un bonus à choisir" })));
   return all ? sorted : sorted.slice(0, MAX_ALERTS);
 }
 
@@ -157,6 +162,7 @@ export class Alerts {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-code]");
       const a = b && this.list.find((x) => x.code === b.dataset.code);
       if (!a) return;
+      if (a.choice) return void globalThis.dispatchEvent(new CustomEvent("zeoiso-choice", { detail: a.choice }));
       if (!a.ids.length) return;
       const i = (this.turn.get(a.code) ?? 0) % a.ids.length;
       this.turn.set(a.code, i + 1);

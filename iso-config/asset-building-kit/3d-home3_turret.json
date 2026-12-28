@@ -10,9 +10,7 @@
           "assets": [
             { "key": "3d-home3_turret_wall_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-home3_turret_wall_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-home3_turret_wall_0_2", "keyR": 0, "h": 2 },
-            { "key": "3d-home3_turret_wall_0_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home3_turret_wall_0_4", "keyR": 0, "h": 4 }
+            { "key": "3d-home3_turret_wall_0_2", "keyR": 0, "h": 2 }
           ]
         },
         {
@@ -20,9 +18,7 @@
           "assets": [
             { "key": "3d-home3_turret_wall_1_0", "keyR": 0, "h": 0 },
             { "key": "3d-home3_turret_wall_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-home3_turret_wall_1_2", "keyR": 0, "h": 2 },
-            { "key": "3d-home3_turret_wall_1_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home3_turret_wall_1_4", "keyR": 0, "h": 4 }
+            { "key": "3d-home3_turret_wall_1_2", "keyR": 0, "h": 2 }
           ]
         },
         {
@@ -30,9 +26,7 @@
           "assets": [
             { "key": "3d-home3_turret_wall_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-home3_turret_wall_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-home3_turret_wall_2_2", "keyR": 0, "h": 2 },
-            { "key": "3d-home3_turret_wall_2_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home3_turret_wall_2_4", "keyR": 0, "h": 4 }
+            { "key": "3d-home3_turret_wall_2_2", "keyR": 0, "h": 2 }
           ]
         }
       ]
@@ -44,10 +38,105 @@
           "assets": [
             { "key": "3d-home3_turret_door_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-home3_turret_door_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-home3_turret_door_0_2", "keyR": 0, "h": 2 },
-            { "key": "3d-home3_turret_door_0_3", "keyR": 0, "h": 3 },
-            { "key": "3d-home3_turret_door_0_4", "keyR": 0, "h": 4 }
+            { "key": "3d-home3_turret_door_0_2", "keyR": 0, "h": 2 }
           ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_turret_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_turret_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_door_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_turret_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_turret_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_turret_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_inner-corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_inner-corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_inner-corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_turret_inner-corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_turret_inner-corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_turret_inside_0_1", "keyR": 0, "h": 1 }, { "key": "3d-home3_turret_inside_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_turret_inside_2_1", "keyR": 0, "h": 1 }, { "key": "3d-home3_turret_inside_2_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_turret_single_0_1", "keyR": 0, "h": 1 }, { "key": "3d-home3_turret_single_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_turret_single_1_1", "keyR": 0, "h": 1 }, { "key": "3d-home3_turret_single_1_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_turret_single_2_1", "keyR": 0, "h": 1 }, { "key": "3d-home3_turret_single_2_2", "keyR": 0, "h": 2 }]
         }
       ]
     }

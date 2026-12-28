@@ -5,6 +5,8 @@
   "description": "Growing homes, age 3: turret3",
   "palette": {},
   "params": {
-    "kind": "turret3"
+    "kind": "turret3",
+    "from": 0,
+    "count": 18
   }
 }

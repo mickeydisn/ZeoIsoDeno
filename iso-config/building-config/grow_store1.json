@@ -1,16 +1,15 @@
 {
   "version": 1,
   "name": "Growing Depot",
-  "description": "Age 1: a depot the player grows: stilt huts and heaps, each under its sign, yards, benches, a flowered well and winding paths.",
+  "description": "Age 1: a depot the player grows: log floors on stilts, straight, in L or in U, yards, benches, a flowered well and winding paths.",
   "graph": "grow_store1",
   "layers": {
     "storeyard1": { "kit3d": { "kit": "store1_yard" } },
     "core1": { "kit3d": { "kit": "store1_base" } },
-    "reserve": { "kit3d": { "kit": "store1_reserve" } },
-    "reserveSign": { "kit3d": { "kit": "store1_reserve_sign" } },
-    "patio1": { "kit3d": { "kit": "age1court_court" } },
+    "reserve": { "kit3d": { "kit": "storehouse1_reserve" } },
     "bench": { "kit3d": { "kit": "store1_bench" } },
     "well": { "kit3d": { "kit": "store1_well" } },
+    "patio1": { "kit3d": { "kit": "store1_yard" } },
     "plants1": { "kit3d": { "kit": "home1_plants" } },
     "path": { "kit3d": { "kit": "home1_ground" } },
     "H": { "kit3d": { "kit": "store1_base" } },
@@ -52,21 +51,118 @@
         ]
       }
     },
-    "Patio1Lone0": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_court_wall_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "age1court_court", "overrides": { "cell": 0 } }
+    "ReserveHead0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-storehouse1_reserve_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 0 } }
     },
-    "Patio1Lone1": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_court_wall_1_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "age1court_court", "overrides": { "cell": 1 } }
+    "ReserveHead1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_wall_1_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 1 } }
     },
-    "Patio1Lone2": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_court_wall_2_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "age1court_court", "overrides": { "cell": 2 } }
+    "ReserveTail0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_wall_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 2 } }
     },
-    "Patio1Lone3": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-age1court_court_door_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "age1court_court", "overrides": { "cell": 3 } }
+    "ReserveTail1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_door_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 3 } }
+    },
+    "ReserveLine": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_door_1_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 4 } }
+    },
+    "ReserveDoor": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_door_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 5 } }
+    },
+    "ReserveBend": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_corner_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 6 } }
+    },
+    "ReserveNotch": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-storehouse1_reserve_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-storehouse1_reserve_corner_1_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "storehouse1_reserve", "overrides": { "cell": 7 } }
     },
     "BenchA": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_bench_single_0_0", "keyR": 0, "h": 0 }] }] } },
     "BenchB": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_bench_single_1_0", "keyR": 0, "h": 0 }] }] } },
@@ -74,6 +170,10 @@
     "WellA": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_well_single_0_0", "keyR": 0, "h": 0 }] }] } },
     "WellB": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_well_single_1_0", "keyR": 0, "h": 0 }] }] } },
     "WellC": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_well_single_2_0", "keyR": 0, "h": 0 }] }] } },
+    "Patio1Lone0": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_yard_inside_0_0", "keyR": 0, "h": 0 }] }] } },
+    "Patio1Lone1": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_yard_inside_2_0", "keyR": 0, "h": 0 }] }] } },
+    "Patio1Lone2": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_yard_inside_2_0", "keyR": 0, "h": 0 }] }] } },
+    "Patio1Lone3": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store1_yard_inside_1_0", "keyR": 0, "h": 0 }] }] } },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home1_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "home1_plants", "overrides": { "cell": 0 } }

@@ -13,7 +13,7 @@ import { readVoxelEnvState } from "../../../libs/server/voxel/voxelFiles.ts";
 const maps = await readMapConfigs();
 
 Deno.test("a land of Iso game 2: what grows in its chunks is in the list of its map", async () => {
-  const save = JSON.parse(await Deno.readTextFile(new URL("../../../iso-saves/iso2/partie1-montagnes.json", import.meta.url)));
+  const save = JSON.parse(await Deno.readTextFile(new URL("../../../iso-saves/iso2/partie3-valee-age-2-day-16.json", import.meta.url)));
   const conf = landConf(parseMapFiles(maps[save.land.map]).conf, save.land.code), files = await readVoxelEnvState();
   const nature = gameNature(conf, files), land = new GameLand(conf, files);
   const missing = new Set<string>();

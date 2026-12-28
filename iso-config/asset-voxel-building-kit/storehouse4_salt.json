@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "storehouse4",
+  "style": "lowpoly",
+  "description": "Growing storages, age 4: Grenier à sel",
+  "palette": {},
+  "params": {
+    "kind": "salt",
+    "album": true
+  }
+}

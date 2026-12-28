@@ -17,6 +17,8 @@ import { buildingPicture, rocketOn } from "../generator/voxelBuilding/placeable/
 import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
 import type { Iso1Content } from "../saves/format.ts";
 import { voxLabel } from "./castLabels.ts";
+import { BORDER_PARTS } from "../asset/isoLife/pathBorders.ts";
+import { borderLabel } from "./drawnLabels.ts";
 
 /** Label -> times used. */
 export type AssetCounts = Map<string, number>;
@@ -96,6 +98,8 @@ function ways(s: GameState, out: Iso2Assets): void {
       countAsset(out.counts, crossing(x, y) ? "rail_crossing" : `path_${kind}_${joins(x, y, "rail")}`);
     } else if (wide(x, y)) {
       countAsset(out.counts, `path_${kind}_fill`);
+      // the quarters of its border depend on the land: any of them may show, counted once
+      for (const label of BORDER_PARTS.map((part) => borderLabel(kind, part))) out.optional.add(label), out.counts.set(label, 1);
     } else {
       let m = joins(x, y, "road"), doors = 0;
       SIDES.forEach(([dx, dy], i) => {

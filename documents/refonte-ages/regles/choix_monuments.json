@@ -1,0 +1,125 @@
+{
+ "description": "Un bonus à choisir parmi deux à la fin de chaque monument, gardé toute la partie. Écrit par outils/generer.ts depuis outils/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
+ "choix": [
+  {
+   "age": 1,
+   "build": "totem",
+   "options": [
+    {
+     "id": "accueil",
+     "nom": "Le clan accueillant",
+     "effet": "les habitants arrivent 25 % plus vite",
+     "sur": "arrivees",
+     "n": 25
+    },
+    {
+     "id": "cueillette",
+     "nom": "Les mains sûres",
+     "effet": "+10 % de production à la récolte, aux mines et à la ferme",
+     "sur": "production_terre",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "age": 2,
+   "build": "hall",
+   "options": [
+    {
+     "id": "table",
+     "nom": "La grande table",
+     "effet": "−10 % de nourriture mangée",
+     "sur": "repas",
+     "n": -10
+    },
+    {
+     "id": "etabli",
+     "nom": "Le grand établi",
+     "effet": "+10 % de vitesse dans les ateliers",
+     "sur": "vitesse_ateliers",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "age": 3,
+   "build": "belfry",
+   "options": [
+    {
+     "id": "matin",
+     "nom": "La cloche du matin",
+     "effet": "+5 % de travail pour tous",
+     "sur": "travail",
+     "n": 5
+    },
+    {
+     "id": "chemins",
+     "nom": "La cloche des chemins",
+     "effet": "+10 % de marche pour tous",
+     "sur": "marche",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "age": 4,
+   "build": "observatory",
+   "options": [
+    {
+     "id": "etoiles",
+     "nom": "L’œil des savants",
+     "effet": "+15 % de recherche",
+     "sur": "recherche",
+     "n": 15
+    },
+    {
+     "id": "mesures",
+     "nom": "L’œil des bâtisseurs",
+     "effet": "−10 % de matériaux pour bâtir",
+     "sur": "prix_batir",
+     "n": -10
+    }
+   ]
+  },
+  {
+   "age": 5,
+   "build": "lighthouse",
+   "options": [
+    {
+     "id": "familles",
+     "nom": "Le feu des familles",
+     "effet": "+25 % d’habitants à chaque étape des monuments suivants",
+     "sur": "familles",
+     "n": 25
+    },
+    {
+     "id": "porteurs",
+     "nom": "Le feu des porteurs",
+     "effet": "+20 % d’objets par porteur",
+     "sur": "porteurs",
+     "n": 20
+    }
+   ]
+  },
+  {
+   "age": 6,
+   "build": "antenna",
+   "options": [
+    {
+     "id": "courant",
+     "nom": "Le réseau",
+     "effet": "+20 % de courant",
+     "sur": "courant",
+     "n": 20
+    },
+    {
+     "id": "calcul",
+     "nom": "Le grand calcul",
+     "effet": "+15 % de vitesse aux fioles de l’âge 7",
+     "sur": "fioles",
+     "n": 15
+    }
+   ]
+  }
+ ]
+}

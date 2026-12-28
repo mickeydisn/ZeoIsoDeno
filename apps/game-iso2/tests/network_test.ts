@@ -35,8 +35,8 @@ Deno.test("a rail going up one level gets its two ramp halves on the lower land"
 Deno.test("streets, crossings, steps, bridges and the sides of the graded land", () => {
   const square = { ...line("stone", 3, 0), ...line("stone", 3, 1) };
   const street = pathThings(state(square), flat) as SceneGround[];
-  assertEquals(street.filter((t) => t.label === "path_stone_fill").length, 6);
-  assert(street.some((t) => t.label === "path_pavement" && t.dir === "SE") && street.some((t) => t.label === "path_pavement" && t.dir === "SW"));
+  // two tiles wide: a border of stone quarters all round, the rim on the sides SE and SW of the first tile
+  assert(street.some((t) => t.id === "net:0,0:q2" && t.label === "path_stone_border_round"));
 
   const cross = { ...line("rail", 3), "1,1": "earth", "1,-1": "earth" } as Record<string, PathTile>;
   const got = labels(pathThings(state(cross), flat));
@@ -150,11 +150,11 @@ Deno.test("the pictures asked before the trains come are all in the sheets", asy
   assertEquals(TRAIN_PICTURES.filter((l) => !known.has(l)), []);
 });
 
-Deno.test("a square of earth is painted whole without pavement; over two levels it keeps its pieces and steps", () => {
+Deno.test("a square of earth is painted with its border; over two levels it keeps its pieces and steps", () => {
   const square = { "0,0": "earth", "1,0": "earth", "0,1": "earth", "1,1": "earth" } as Record<string, PathTile>;
   const of = (level: (x: number) => number) => (pathThings(state(square), { level }) as SceneGround[]).map((t) => t.label);
-  assertEquals(of(() => 0), Array(4).fill("path_earth_fill"));
-  assertEquals(of((x) => x).filter((l) => /fill|pavement/.test(l!)), []);
+  assert(of(() => 0).includes("path_earth_border_round"));
+  assert(!of((x) => x).includes("path_earth_fill"));
 });
 
 Deno.test("a path saved as `true` is planks", () => {

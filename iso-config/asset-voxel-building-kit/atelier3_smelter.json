@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier3",
+  "style": "lowpoly",
+  "description": "Age 3 workshop house: smelter",
+  "palette": {},
+  "params": {
+    "kind": "smelter",
+    "album": true
+  }
+}

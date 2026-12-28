@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier3",
+  "style": "lowpoly",
+  "description": "Age 3 workshop house: forge",
+  "palette": {},
+  "params": {
+    "kind": "forge",
+    "album": true
+  }
+}

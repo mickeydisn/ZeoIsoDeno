@@ -1,6 +1,6 @@
 /**
  * The flat pieces of the ways, cut like the ground (144 x 80): each kind of path
- * in its 16 joins, rails, level crossing, pavements and the belts that run. Pure.
+ * in its 16 joins, rails, level crossing and the belts that run. Pure.
  */
 import { Raster } from "../../raster/raster.ts";
 import { cell, rgb, type Rgb } from "./ground.ts";
@@ -28,7 +28,7 @@ export const noise = (a: number, b: number): number => {
 const frac = (v: number): number => v - Math.floor(v);
 
 /** Stones of a grid of `n` per tile, every other row shifted: its own tone, or the joint. */
-function stones(u: number, v: number, n: number, tones: Rgb[], joint: Rgb, gap: number): Rgb {
+export function stones(u: number, v: number, n: number, tones: Rgb[], joint: Rgb, gap: number): Rgb {
   const row = Math.floor(v * n), x = u * n + (row & 1) * 0.5, col = Math.floor(x);
   if (frac(x) < gap || frac(v * n) < gap) return joint;
   return tones[Math.floor(noise((col + n) % n, (row + n) % n) * tones.length) % tones.length];
@@ -112,17 +112,7 @@ export function roadCell(kind: Road, mask: number): Raster {
 }
 
 /** The whole tile, for the inside of a wide street. */
-export const roadFill = (kind: Road): Raster => cell((_x, _y, u, v) => LOOKS[kind].paint(u, v, { d: 0.2, s: u, off: 0, past: false, length: 1 }));
-
-/** A pavement with its kerb on the side (or corner) `dir` of a tile of street. */
-export function pavementCell(dir: number): Raster {
-  return cell((_x, _y, u, v) => {
-    const far = [1 - u, 1 - v, u, v];
-    const d = dir < 4 ? far[dir] : Math.max(far[[0, 1, 2, 3][dir - 4]], far[[1, 2, 3, 0][dir - 4]]);
-    if (d > 0.22) return undefined;
-    return d > 0.17 ? rgb(0x8d8f98) : stones(u, v, 6, [rgb(0xd9d6cc), rgb(0xcfccc0)], rgb(0xaeaba0), 0.08);
-  });
-}
+export const roadFill = (kind: Road): Raster => cell((_x, _y, u, v) => LOOKS[kind].paint(u, v, { d: 0.3, s: u, off: 0, past: false, length: 1 }));
 
 const STEEL = rgb(0xe4e9f0), STEEL_SIDE = rgb(0x6a7080), BALLAST = rgb(0xa89d8c), BALLAST_DARK = rgb(0x8d8272);
 
@@ -175,14 +165,13 @@ export function beltCell(kind: Belt, turn: Turn, exit: number, frame: number): R
 
 // ---------- the images of the three sheets ----------
 
-const four = [0, 1, 2, 3], eight = [0, 1, 2, 3, 4, 5, 6, 7];
+const four = [0, 1, 2, 3];
 const masks = Array.from({ length: 16 }, (_, m) => m);
 const same = (label: string, c: Raster): Image => ({ label, cells: four.map(() => c) });
 
 export const pathImages = (): Image[] => [
   ...ROADS.flatMap((k) => masks.map((m) => same(`path_${k}_${m}`, roadCell(k, m)))),
   ...ROADS.map((k) => same(`path_${k}_fill`, roadFill(k))),
-  { label: "path_pavement", cells: eight.map(pavementCell) },
 ];
 
 export const railImages = (): Image[] => [

@@ -4,7 +4,6 @@ import type { BuildDef, GameState, Rules, Stack } from "@iso-engine/game/types.t
 import { kindGains } from "../../../../libs/web/gameUi/build/gains.ts";
 import { tileLayer } from "@iso-engine/generator/building/config/model.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
-import { STORE_KINDS } from "@iso-engine/generator/building/grow/storeKinds.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { netGains, type SheetIcon } from "./sheet.ts";
 
@@ -13,7 +12,7 @@ export const PIECE_SORTS = {
   body: "Forme découpée",
   module: "Module 3x3",
   passage: "Passage",
-  lean: "Bloc adossé",
+  lean: "Annexe d’angle",
   alone: "Bloc solo",
   side: "Galerie",
   thing: "Décor",
@@ -21,7 +20,7 @@ export const PIECE_SORTS = {
   court: "Cour",
   plaza: "Place",
   way: "Chemin",
-  hall: "Halle",
+  slim: "2 de large",
   ground: "Surface",
   single: "Tuile seule",
 } as const;
@@ -32,12 +31,12 @@ export function sortOf(cfg: BuildingConfig, k: Pick<GrowKind, "target" | "way">)
   if (k.way) return k.way === "plaza" ? "plaza" : "way";
   const { target } = k, family = familyOf(cfg)?.family, site = family?.kinds[target];
   if (family && site) {
+    if (family.bodies[target]?.tower) return "lean";
     if (family.bodies[target]) return family.kinds[target]?.between ? "passage" : "body";
     if (Object.values(family.courts).includes(target)) return "court";
     return site.between ? "passage" : site.how === "hall" ? "module" : site.how ?? "alone";
   }
   if (target === "FP") return "court";
-  if (STORE_KINDS[target]) return "hall";
   const own = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].filter((t) => tileLayer(t) === target).map((t) => t.name));
   return own.size > 1 ? "ground" : "single";
 }

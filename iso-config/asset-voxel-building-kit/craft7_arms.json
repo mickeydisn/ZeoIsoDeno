@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: arms",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "arms7",
+    "from": 0,
+    "count": 9
+  }
+}

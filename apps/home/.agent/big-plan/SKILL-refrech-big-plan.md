@@ -19,9 +19,11 @@ sections, `agentNote`) is **French**. Two files feed it:
 | `apps/home/.agent/big-plan/plan.json` | **this skill** | the sections: area, dependencies, tasks, idea, tags, score, state, next step, agent's answer |
 | `apps/home/.agent/big-plan/review.json` | the page (the owner) | per section and per task (`<section>/<task>`): status, comment; the owner's order; new ideas |
 
-There are two plans (`PLANS` in `model.ts`): `big-plan`, the whole project, and
+There are three plans (`PLANS` in `model.ts`): `big-plan`, the whole project;
 `big-plan-iso`, the full game in 2D iso (`apps/game-iso2`), in
-`apps/home/.agent/big-plan-iso/`. Same page, same rules: refresh the one the
+`apps/home/.agent/big-plan-iso/`; and `big-plan-equilibre` ("the big plan
+balance"), which brings the rules of `documents/refonte-ages/` into the game, in
+`apps/home/.agent/big-plan-equilibre/`. Same page, same rules: refresh the one the
 owner names ("refresh the big plan ISO"), never both at once, and pass its id to
 `bigPlanReport.ts`. The analysis behind the ISO plan: `ANALYSIS-2D.md` and
 `ANALYSIS-3D.md`, in its folder.

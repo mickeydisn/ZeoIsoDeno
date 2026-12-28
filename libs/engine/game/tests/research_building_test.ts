@@ -1,7 +1,6 @@
 /** The research buildings (grow_research1 to 4) and the school that becomes one: real rules, real generator. */
 import { assert, assertEquals } from "@std/assert";
 import { tradeAge } from "../dwellers.ts";
-import { growRoom } from "../growing.ts";
 import { progressOf } from "../objectives.ts";
 import { researchWait } from "../researchWait.ts";
 import { availableBuilds } from "../rules.ts";
@@ -26,13 +25,23 @@ Deno.test("each research building orders its first study, then grows to its full
     g.finish(id);
     assertEquals(g.at(id).grow!.done, [{ kind: d.grows!.first!, n: 1 }]);
     const part = g.s.placed.find((p) => p.part?.of === id)!;
-    assertEquals([part.build, tradeAge(rules, part.build)], [`study${age}`, age]);
+    // the first piece: the study of its age, but for the house of knowledge (the elders' niche, the long house asks for it)
+    const study = d.grows!.kinds.find((k) => k.id === d.grows!.first)!.gives!.work!.build;
+    assertEquals([part.build, tradeAge(rules, part.build)], [study, tradeAge(rules, study)]);
     assertEquals(progressOf({ type: "built", build: "grow_research1", n: 1 }, g.s, rules).have, 1);
     g.at(id).level = 3;
     const count = () => g.at(id).grow!.done.reduce((n, u) => n + u.n, 0);
     for (let i = 0; count() < d.grows!.max && i < d.grows!.max; i++) {
-      const next = growRoom(d.grows!, g.at(id).grow!.done, [], g.s.unlocks).next;
-      g.order(id, next[i * 5 % next.length]);
+      const next = g.room(id).next; // judged as the game judges it: courts, `asks`, the people a monument waits for
+      if (next.length) g.order(id, next[i * 5 % next.length]);
+      else {
+        // only the monument is left: it is ordered once enough people live here
+        const block = g.room(id).kinds.find((k) => k.why === "people")!;
+        g.s.citizens = Array.from({ length: block.people!.need }, () => ({}) as unknown as GameState["citizens"][number]);
+        g.act({ type: "growOrder", id, units: [{ kind: block.id, n: 1 }] });
+        g.s.citizens = [];
+        g.finish(id);
+      }
     }
     assertEquals(count(), d.grows!.max, `age ${age}: ${g.events.filter((e) => e === "growFailed").length} units with no room`);
   }
@@ -53,9 +62,10 @@ Deno.test("the archives take the things of research only, and the studies learn 
   g.s.unlocks = g.s.unlocks.filter((u) => u !== "tissage");
   g.act({ type: "research", unlock: "tissage" } as Action);
   g.act({ type: "tick", dt: 0.1 });
-  assertEquals(g.at(part.id).input, [{ id: "bark", n: 12 }]);
-  assertEquals(g.at(id).store, [{ id: "bark", n: 18 }]);
-  assertEquals(researchWait(g.s, rules)?.colours[0].school, 12);
+  const take = rules.builds.find((b) => b.id === part.build)!.school!.inCap;
+  assertEquals(g.at(part.id).input, [{ id: "bark", n: take }]);
+  assertEquals(g.at(id).store, [{ id: "bark", n: 30 - take }]);
+  assertEquals(researchWait(g.s, rules)?.colours[0].school, take);
 });
 
 Deno.test("a school becomes the building of age 1 where it stands: vials, price and first study are there", () => {

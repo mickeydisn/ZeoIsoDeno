@@ -215,7 +215,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     // no plant to take: say so first (the worker, if any, waits or has left)
     if (p.empty && def.extractor && p.empty === goneCode(def.extractor)) return stopped(goneWhy(rules, def.extractor));
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
-    if (p.enough) return stopped(limitWhy(rules, p));
+    if (p.enough) return stopped(limitWhy(rules, p, s));
     const crew = s.citizens.filter((z) => z.job === p.id);
     if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work
     // nobody works here: the first citizen without a job tells why, else nobody lives here yet

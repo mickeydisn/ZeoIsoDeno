@@ -2,43 +2,27 @@
  * The farm of age 2 in small pieces placed whole, in the style of the harvest houses (harvestHouses.ts). The harvest camp
  * of age 1 draws its nursery and its grove with it, as albums (`params.album`, blockCells.ts). The parameter `kind` names
  * the part:
- * goat, sheep, reaper and the houses of farm.ts (kitchen, smokehouse, henhouse, stable, nursery): a cell of a 2x2 house,
- *   three roofed cells and one open corner (`sign`); neighbouring houses join into one roof.
+ * goat, sheep, reaper and the houses of farm.ts (kitchen, smokehouse, henhouse, stable, nursery): the 8 tiles of a house
+ *   two wide (slimHouse.ts).
  * wheat, grove: a cell of a yard where things are planted (walkable, sown), 2x2 or 1x2; its outer sides are ragged.
  * garden: path-side decor, `part` 0 the 1x1 piece, 1 and 2 the two cells of the 1x2 piece (along x, seen from -y).
  */
 import type { HullPrim, Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
-import { turnPrim } from "../parts.ts";
-import { albumCell, blockShape, FIELD_SHAPES, fieldShape } from "./blockCells.ts";
+import { turnPrim, wallAlongN, wallParams } from "../parts.ts";
+import { sub, subRng } from "../../../asset/voxelEnv/params.ts";
+import { albumCell, FIELD_SHAPES, fieldShape, SLIM_CELL_COUNT, slimShape } from "./blockCells.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { rock, rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
-import { houseCell, openingFrame, stool } from "./craftHouse.ts";
-import { farm2 } from "./farm.ts";
-import { fence, goat, hay, sheep, stook, trough } from "./farmThings.ts";
-import { box, cyl, grown, moved, turned, type Rng } from "./hameauOutils.ts";
+import { openingFrame, stool } from "./craftHouse.ts";
+import { farm2, FARM2_HOUSES } from "./farm.ts";
+import { fence, goat, hay, hen, horse, sheep, stook, trough } from "./farmThings.ts";
+import { box, cyl, grown, moved, sack, turned, type Rng } from "./hameauOutils.ts";
 import { wateringCan } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
-
-/** The cells of a house block, in its own frame: the open corner at (0, 0), the door on the cell beside it (side N). */
-export const HOUSE_BLOCK = [
-  { x: 0, y: 0, sign: true },
-  { x: 1, y: 0, door: 0 },
-  { x: 0, y: 1 },
-  { x: 1, y: 1 },
-] as const;
-
-/**
- * Where the open corner of a 2x2 block goes, best first (the camera looks from -x and -y): take the first cell whose two
- * outer sides are free of neighbours. `door`: the cell beside it that gets the door, and on which side.
- */
-export const SIGN_CORNERS = [
-  { x: 0, y: 0, door: { x: 1, y: 0, side: 0 } },
-  { x: 1, y: 0, door: { x: 0, y: 0, side: 0 } },
-  { x: 0, y: 1, door: { x: 0, y: 0, side: 3 } },
-  { x: 1, y: 1, door: { x: 0, y: 1, side: 3 } },
-] as const;
+import { FARM_OWN, FARM_OWN_PALETTE } from "./farmTrades.ts";
+import { GROUP_PALETTE, slimCell, type SlimTrade } from "./slimHouse.ts";
 
 /** The cells of the two yard pieces. */
 export const YARD_PIECES = { square: [[0, 0], [1, 0], [0, 1], [1, 1]], strip: [[0, 0], [1, 0]] } as const;
@@ -52,25 +36,12 @@ const rngOf = (seed: number): Rng => {
 
 interface House {
   opening(rng: Rng): Primitive[];
-  extra(rng: Rng): Primitive[];
-  /** The open corner, its outer sides on -x and -y. */
-  works(rng: Rng, params: ParamTree): Primitive[];
   emblem(): Primitive[];
 }
 
 const mast = (): Primitive => box("post", 0.11, 0.11, 1.2, 0, 0, 0.9);
-/** A small animal on a thin rod over the roof. */
-const vane = (animal: Primitive[]): Primitive[] => [box("post", 0.06, 0.06, 1, 0, 0, 0.9), box("woodDark", 0.3, 0.05, 0.04, 0, 0, 1.9), ...moved(turned(grown(animal, 1.05), -Math.PI * 0.25), 0, 0, 1.94)];
-
-/** A fenced pen filling the open corner, its gate on the -y side. */
-const pen = (ground: string, rng: Rng): Primitive[] => [
-  box(ground, 0.98, 0.98, 0.025, 0, 0, 0),
-  ...fence(-0.46, -0.46, -0.2, -0.46, 0.17), ...fence(0.18, -0.46, 0.44, -0.46, 0.17), ...fence(-0.46, -0.46, -0.46, 0.44, 0.17),
-  ...Array.from({ length: 5 }, (_, i) => box(i % 3 ? "tuft" : "hayPale", 0.07, 0.035, 0.02, rng() * 0.8 - 0.4, rng() * 0.8 - 0.4, 0.025, rng() * 3)),
-];
-
-/** An animal of the pens, larger than in the open so that it reads over the fence. */
-const big = (animal: Primitive[], x: number, y: number): Primitive[] => moved(grown(animal, 1.3), x, y, 0.02);
+/** A small animal on a thin rod over the roof, along x: seen from the side or at three quarters at every turn. */
+const vane = (animal: Primitive[]): Primitive[] => [box("post", 0.06, 0.06, 1, 0, 0, 0.9), box("woodDark", 0.3, 0.05, 0.04, 0, 0, 1.9), ...moved(grown(animal, 1.55), 0, 0, 1.94)];
 
 /** The half door of a stall, hay behind it. */
 const stall = (rng: Rng): Primitive[] => [
@@ -80,48 +51,79 @@ const stall = (rng: Rng): Primitive[] => [
 ];
 
 const HOUSES: Record<string, House> = {
-  goat: {
-    opening: stall,
-    extra: (rng) => [...trough(-0.1, -0.66, 0.5, "hay"), ...hay(0.32, -0.62, 0.12, 0.18, rng)],
-    works: (rng) => [
-      ...pen("penLight", rng),
-      ...big(goat(0, 0, 0.6, "goatBrown"), -0.08, -0.08), ...trough(0.14, 0.34, 0.34, "water"), ...hay(0.32, -0.12, 0.1, 0.14, rng),
-    ],
-    emblem: () => vane(goat(0, 0, 0, "goatPale")),
-  },
-  sheep: {
-    opening: stall,
-    extra: (rng) => [...trough(-0.1, -0.66, 0.5, "water"), ...hay(0.32, -0.62, 0.12, 0.18, rng)],
-    works: (rng) => [
-      ...pen("penGrass", rng),
-      ...big(sheep(0, 0, 0.5, rng), -0.08, -0.08), ...trough(-0.02, 0.34, 0.34, "hay"),
-    ],
-    emblem: () => vane(sheep(0, 0, 0, () => 0.5)),
-  },
+  goat: { opening: stall, emblem: () => vane(goat(0, 0, 0, "goatPale")) },
+  sheep: { opening: stall, emblem: () => vane(sheep(0, 0, 0, () => 0.5)) },
   reaper: {
     opening: () => [
       box("wSawn", 0.8, 0.22, 0.05, 0, -0.42, 0.34), ...[-0.28, 0, 0.28].flatMap((x) => stook(x, -0.48, 0.92)),
       ...[-0.18, 0.18].flatMap((x) => moved(stook(x, -0.4, 0.8), 0, 0, 0.39)),
     ],
-    extra: (rng) => [...stook(-0.24, -0.66, 0.9), ...hay(0.22, -0.64, 0.14, 0.18, rng)],
-    works: (rng, params) => [
-      box("stubble", 0.98, 0.98, 0.025, 0, 0, 0),
-      // the round threshing floor, the flail and the ears on it
-      cyl("stoneMid", 0.32, 0.018, -0.1, -0.12, 0.025, 14), cyl("hayPale", 0.27, 0.006, -0.1, -0.12, 0.043, 14),
-      ...Array.from({ length: 16 }, () => box("ear", 0.035, 0.09, 0.02, -0.1 + (rng() - 0.5) * 0.36, -0.12 + (rng() - 0.5) * 0.36, 0.05, rng() * 3)),
-      rod([-0.34, -0.2, 0.07], [0.04, -0.1, 0.07], 0.022, 0.022, "wSawn", 5), rod([0.07, -0.1, 0.07], [0.2, 0.01, 0.07], 0.038, 0.038, "woodDark", 6),
-      // the sheaves against the walls, the scythe on its post
-      ...stook(-0.3, 0.3, 1.3), ...stook(0.02, 0.32, 1.15), ...stook(0.32, -0.3, 1.1),
-      // the sower's house (`scythe` false) is the same without it
-      ...(params.scythe === false ? [] : [
-        box("woodDark", 0.055, 0.055, 0.66, 0.3, 0.12, 0),
-        rod([0.14, 0.04, 0], [0.28, 0.08, 0.86], 0.025, 0.025, "wSawn", 5),
-        rod([0.28, 0.08, 0.86], [0, 0.04, 0.84], 0.045, 0.025, "wIronHi", 4), rod([0, 0.04, 0.84], [-0.2, 0, 0.68], 0.028, 0.004, "wIronHi", 4),
-      ]),
-    ],
     // a great sheaf on its mast
     emblem: () => [mast(), box("woodDark", 0.34, 0.34, 0.07, 0, 0, 2.05), ...moved(grown(stook(0, 0, 1), 1.7), 0, 0, 2.12)],
   },
+};
+
+// ---------- the stalls of the straight walls ----------
+
+const ground = (role: string): Primitive => box(role, 0.94, 0.26, 0.024, 0, -0.56, 0);
+/** A pen's front rail before the bay, the animal behind it. */
+const penStall = (role: string, animal: Primitive[], fill: string, rng: Rng): Primitive[] => [
+  ground(role), ...moved(grown(animal, 1.15), -0.14, -0.5, 0.02), ...trough(0.23, -0.54, 0.3, fill),
+  ...fence(-0.42, -0.67, 0.42, -0.67, 0.17), ...hay(0.3, -0.42, 0.11, 0.2, rng),
+];
+
+/** The work things of each trade's stall (x -0.42..0.42, y -0.68..-0.34). The sower's is the reaper's with seed for scythe. */
+const STALLS: Record<string, (rng: Rng) => Primitive[]> = {
+  goat: (rng) => penStall("penLight", goat(0, 0, 0, "goatBrown"), "water", rng),
+  sheep: (rng) => penStall("penGrass", sheep(0, 0, 0, rng), "hay", rng),
+  reaper: (rng) => [
+    ground("stubble"), ...stook(-0.28, -0.52, 1.25), ...stook(-0.05, -0.55, 1.1),
+    ...Array.from({ length: 8 }, () => box("ear", 0.035, 0.09, 0.02, -0.15 + rng() * 0.3, -0.66 + rng() * 0.05, 0.03, rng() * 3)),
+    // the scythe leaning, its long blade
+    rod([0.14, -0.62, 0], [0.28, -0.48, 0.7], 0.025, 0.025, "wSawn", 5),
+    rod([0.28, -0.48, 0.7], [0.4, -0.52, 0.66], 0.045, 0.025, "wIronHi", 4), rod([0.28, -0.48, 0.7], [0, -0.55, 0.62], 0.045, 0.006, "wIronHi", 4),
+  ],
+  sower: (rng) => [
+    ground("ploughed"), sack("linen", -0.26, -0.52, 0.02, 0.26, rng), sack("linen", -0.02, -0.55, 0.02, 0.22, rng), sack("linen", -0.15, -0.5, 0.22, 0.18, rng),
+    cyl("wicker", 0.11, 0.14, 0.25, -0.56, 0.02, 10, 0.15), cyl("ear", 0.13, 0.02, 0.25, -0.56, 0.16, 10),
+    ...Array.from({ length: 10 }, () => box("ear", 0.03, 0.03, 0.015, -0.05 + rng() * 0.4, -0.68 + rng() * 0.08, 0.03, rng() * 3)),
+  ],
+  kitchen: (rng) => [
+    // the pot on its hearth, the loaves on the table
+    box("wStoneB", 0.34, 0.26, 0.16, -0.22, -0.5, 0), cyl("fire", 0.07, 0.16, -0.22, -0.55, 0.16, 6, 0.01),
+    cyl("wIron", 0.1, 0.16, -0.22, -0.5, 0.26, 12, 0.14), cyl("wIronHi", 0.155, 0.03, -0.22, -0.5, 0.42, 12), cyl("stew", 0.13, 0.012, -0.22, -0.5, 0.45, 12),
+    box("wSawn", 0.42, 0.24, 0.05, 0.2, -0.55, 0.26), ...[0.03, 0.37].map((x) => box("wTimber", 0.05, 0.2, 0.26, x, -0.55, 0)),
+    ...[0.1, 0.27].map((x) => cyl("bread", 0.08, 0.07, x, -0.55, 0.31, 8, 0.05)), rock("pumpkin", 0.2, -0.64, 0.07, 0.09, 0.08, 0.065, rng, 0.1, 1),
+  ],
+  smokehouse: () => [
+    // the rack of fish and ham over its smoking fire
+    ...[-0.38, 0.38].map((x) => box("sootWood", 0.06, 0.06, 0.66, x, -0.55, 0)), rod([-0.42, -0.55, 0.64], [0.42, -0.55, 0.64], 0.025, 0.025, "wTimber", 5),
+    ...[-0.26, 0, 0.26].flatMap((x, i) => i === 1
+      ? [cyl("meat", 0.05, 0.18, x, -0.55, 0.38, 7, 0.09), cyl("fat", 0.052, 0.03, x, -0.55, 0.55, 7), box("rope", 0.015, 0.015, 0.07, x, -0.55, 0.57)]
+      : [box("fish", 0.09, 0.04, 0.2, x, -0.55, 0.4), box("fishDark", 0.14, 0.03, 0.05, x, -0.55, 0.36), box("rope", 0.015, 0.015, 0.05, x, -0.55, 0.6)]),
+    cyl("wStoneB", 0.17, 0.07, 0, -0.55, 0, 10), cyl("fire", 0.08, 0.17, 0, -0.55, 0.07, 6, 0.01), cyl("flame", 0.045, 0.14, 0.02, -0.57, 0.07, 5, 0.005),
+    cyl("smoke", 0.07, 0.09, -0.13, -0.55, 0.19, 7, 0.05),
+  ],
+  henhouse: (rng) => [
+    // the nest boxes on their shelf, hens in them and on the ground
+    ground("straw"), box("wSawn", 0.8, 0.22, 0.04, 0, -0.46, 0.3), ...[-0.38, 0, 0.38].map((x) => box("woodDark", 0.04, 0.2, 0.52, x, -0.46, 0)),
+    ...[-0.19, 0.19].map((x) => box("hay", 0.28, 0.2, 0.07, x, -0.46, 0.34)),
+    ...moved(grown(hen(0, 0, -Math.PI / 2, "henWhite"), 1.2), -0.19, -0.48, 0.4), ...moved(grown(hen(0, 0, -Math.PI / 2, "henRed"), 1.2), 0.19, -0.48, 0.4),
+    ...moved(grown(hen(0, 0, 0.4, "henRed"), 1.3), -0.22, -0.64, 0.02),
+    cyl("wicker", 0.09, 0.09, 0.2, -0.63, 0.02, 10, 0.13), ...[[-0.04, 0], [0.04, 0.02], [0, -0.04]].map(([x, y]) => rock("egg", 0.2 + x, -0.63 + y, 0.13, 0.04, 0.04, 0.05, rng, 0.05)),
+  ],
+  stable: (rng) => [
+    // the horse at its manger
+    ground("straw"), ...moved(grown(horse(0, 0, 0), 0.72), -0.08, -0.5, 0.02),
+    ...trough(0.29, -0.6, 0.22, "water"), ...hay(-0.34, -0.62, 0.11, 0.18, rng),
+  ],
+  nursery: (rng) => [
+    // seedlings on their shelf, the young tree in its tub, the watering can
+    box("wSawn", 0.5, 0.18, 0.045, -0.18, -0.5, 0.28), ...[-0.4, 0.04].map((x) => box("wTimber", 0.05, 0.16, 0.28, x, -0.5, 0)),
+    ...[-0.34, -0.18, -0.02].flatMap((x) => [cyl("clay", 0.045, 0.09, x, -0.5, 0.325, 7, 0.065), rock("leaf", x, -0.5, 0.48, 0.06, 0.06, 0.07, rng, 0.3, 0)]),
+    cyl("wTimber", 0.1, 0.16, 0.25, -0.54, 0, 10, 0.13), rod([0.25, -0.54, 0.16], [0.25, -0.54, 0.5], 0.028, 0.02, "woodDark", 5), rock("leaf", 0.25, -0.54, 0.56, 0.15, 0.14, 0.14, rng, 0.22, 1),
+    ...wateringCan(-0.2, -0.64),
+  ],
 };
 
 // ---------- the yards ----------
@@ -243,52 +245,57 @@ function garden(part: number, rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- where two roofs meet ----------
-
-/** Half of the board along the slopes, on side E, from the eave at -y to the middle of the block. */
-const HALF: [number, number][] = [[-0.57, 1.14], [-0.06, 1.69], [0.45, 1.93], [0.5, 1.93]];
-
-/** `side`: where the neighbour has another roof. Set on one of the two cells only. */
-function seamBoard(side: number, shape: TileShape): Primitive[] {
-  return [-1, 1].flatMap((end) => {
-    if (!isOuter(shape.sides[(side + (end < 0 ? 3 : 1)) % 4])) return [];
-    return HALF.slice(1).map((b, i) => rod([0.5, -end * HALF[i][0], HALF[i][1]], [0.5, -end * b[0], b[1]], 0.06, 0.06, "post", 4))
-      .map((p) => turnPrim(p, (side + 3) % 4));
-  });
-}
-
 // ---------- the kit ----------
 
 function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
   if (!params.album) return part(params, shape, ctx);
   const yardKind = params.kind === "wheat" || params.kind === "grove";
+  const trade = farmSlim(String(params.kind), params);
   return albumCell(params, shape, ctx, (i) => {
     // the garden holds its three tiles: the small piece, then the two cells of the long one
     if (params.kind === "garden") return i < 3 ? part({ ...params, part: i }, shape, ctx) : [];
-    if (i >= (yardKind ? FIELD_SHAPES.length : 4)) return [];
-    return part({ ...params, sign: !yardKind && i === 0 }, yardKind ? fieldShape(i, shape.layer) : blockShape(i, shape.layer), ctx);
+    if (yardKind) return i < FIELD_SHAPES.length ? part(params, fieldShape(i, shape.layer), ctx) : [];
+    return trade && i < SLIM_CELL_COUNT ? slimCell(trade, i, slimShape(i, shape.layer), ctx.seed, lookOf(ctx.seed), params) : [];
   });
+}
+
+/** Walls, windows and door of a farm house: the same draw for every tile of a roof group, so that they line up. */
+function farmWall(group: string, how: "door" | "window" | "blank"): Primitive[] {
+  const w = wallParams(sub(farm2.defaults, "wall"), subRng(7, "wall"));
+  const plain = how === "blank" ? { ...w, windows: 0, details: 0 } : how === "window" ? { ...w, windows: 1, details: 0 } : { ...w, windows: 0, details: 0 };
+  return wallAlongN(plain, 1, how === "door", subRng(3, "windows")).map((p) => (p.role === "wall" ? { ...p, role: `wall_${group}` } : p));
+}
+
+/** A house kind of the farm (farm.ts has some of them) as a trade of the houses two wide. */
+function farmSlim(kind: string, params: ParamTree): SlimTrade | null {
+  // the sower's house is the reaper's without its scythe
+  const name = kind === "reaper" && params.scythe === false ? "sower" : kind;
+  const own = HOUSES[kind], old = FARM2_HOUSES[kind];
+  if (!own && !old) return null;
+  return {
+    kind: name,
+    wall: (how, _rng, group) => farmWall(group, how),
+    open: (rng, group) => [...openingFrame(group), ...(own ?? old).opening(rng)],
+    corner: () => [box("post", 0.13, 0.13, 1, -0.455, -0.455, 0)],
+    awning: [`roof_${kind}`, "awningPale"],
+    works: (rng) => STALLS[name](rng),
+    // farm.ts turns its hen and horse on the diagonal: turned back, never seen end on
+    emblem: () => kind === "henhouse" || kind === "stable" ? turned(old.emblem(), Math.PI / 4) : (own ?? old).emblem(),
+    ...FARM_OWN[name],
+  };
 }
 
 function part(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
   const kind = String(params.kind), v = lookOf(ctx.seed), rng = rngOf(ctx.seed);
   if (kind === "wheat" || kind === "grove") return yard(kind, shape, v, rng);
   if (kind === "garden") return garden(Number(params.part ?? 0), rng);
-  const house = HOUSES[kind];
-  // `seam`: the side (or sides) towards a house of another kind, for a roofed cell
-  const seams = params.sign === true || params.seam === undefined ? [] : [params.seam].flat().map(Number).filter((n) => n >= 0);
-  const boards = seams.flatMap((n) => seamBoard(n, shape));
-  if (!house) return [...farm2.generate(params, shape, ctx), ...boards];
-  return [...houseCell(params, shape, ctx, v, {
-    kind,
-    opening: () => [...openingFrame(kind), ...house.opening(rng)],
-    extra: () => house.extra(rng),
-    sign: () => [...house.works(rng, params), ...moved(house.emblem(), 0.5, 0.5)],
-  }), ...boards];
+  // a tile on its own: the trade's end when signed, else its stall
+  const trade = farmSlim(kind, params);
+  if (!trade) return farm2.generate(params, shape, ctx);
+  return slimCell(trade, params.sign === true ? 0 : 4, shape, ctx.seed, v, params);
 }
 
-/** Walls and roof of the three new houses. */
-const WALLS = { goat: "#a98b66", sheep: "#bdb29a", reaper: "#c2955a" };
+/** The awnings of the three new houses (those of the others are farm.ts's roofs). */
 const ROOFS = { goat: "#8a6a4a", sheep: "#8a5a78", reaper: "#c9962f" };
 
 export const farmHouses: BuildingArchetype = {
@@ -297,9 +304,10 @@ export const farmHouses: BuildingArchetype = {
   defaults: { ...farm2.defaults, album: false, cell: -1, scythe: true },
   palette: {
     ...farm2.palette,
-    penLight: "#d8c08c", penGrass: "#a9c968",
-    ...Object.fromEntries(Object.entries(WALLS).map(([k, c]) => [`wall_${k}`, c])),
+    penLight: "#d8c08c", penGrass: "#a9c968", awningPale: "#ead9ae",
     ...Object.fromEntries(Object.entries(ROOFS).map(([k, c]) => [`roof_${k}`, c])),
+    ...GROUP_PALETTE,
+    ...FARM_OWN_PALETTE,
   },
   materials: { ...farm2.materials },
   generate,

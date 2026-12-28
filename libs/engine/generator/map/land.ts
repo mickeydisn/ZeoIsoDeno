@@ -8,7 +8,9 @@ import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
-import { growGround, growRange, growStamp } from "../../game/growing.ts";
+import { growRange, growStamp } from "../../game/growing.ts";
+import { growAt, growGround, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarterGround.ts";
+import { Seen } from "../../game/seen.ts";
 import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
 import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
 import { type SizeOf, townPlan } from "../../game/townPlan.ts";
@@ -89,6 +91,13 @@ export class GameLand {
   private grownGround = new Map<string, number>();
   private grownTiles = new Set<string>();
   private grownFor = "";
+  /** What the last `sync` read, to work out only what has changed since. */
+  private synced = false;
+  private seenEarth = new Seen<number>();
+  private seenPaths = new Seen<GameState["paths"][string]>();
+  private shape?: GrowShape;
+  private shapedFor?: number;
+  private terraced: Record<string, number> = {};
   private shownRev = 0;
 
   constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
@@ -113,7 +122,7 @@ export class GameLand {
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
-        return { level: (x, y) => land.level(x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) };
+        return { level: (x, y) => land.level(x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
@@ -214,6 +223,8 @@ export class GameLand {
     const keys = towns.map(townKey).join(";");
     const grownNow = this.earthworks ? growStamp(s.placed ?? []) : "";
     if (s.earth === this.moved && keys === this.townKeys && s.canals === this.dug && this.villageRev === this.shownRev && grownNow === this.grownFor) return [];
+    // the towns, the canals or the villages changed: all the tiles again; else only about what did
+    const all = !this.synced || keys !== this.townKeys || s.canals !== this.dug || this.villageRev !== this.shownRev;
     this.grownFor = grownNow;
     this.shownRev = this.villageRev;
     const canals = this.dug ?? {}, now = s.canals ?? {};
@@ -222,27 +233,56 @@ export class GameLand {
     if (flooded.length) this.towns.clear();
     this.dug = s.canals;
     this.moved = s.earth, this.townKeys = keys;
-    const next: Record<string, number> = {};
-    for (const t of towns) Object.assign(next, this.terraces(t));
-    for (const [k, v] of this.village.earth) next[k] = v;
-    Object.assign(next, s.earth);
-    // what stands in a village stands flat, whatever was there before it
-    for (const [k, v] of this.village.flat) if (!s.paths?.[k]) next[k] = v;
+    this.synced = true;
+    const moved = [...this.seenEarth.changes(s.earth), ...this.seenPaths.changes(s.paths)];
     const placed = grownNow ? s.placed! : [];
-    this.grownGround = growGround(placed, (x, y) => next[key(x, y)] ?? Math.round(this.naturalAt(x, y)), (x, y) => !s.paths?.[key(x, y)] && !this.wetOnMap(x, y) && !this.village.kept.has(key(x, y)));
-    this.grownTiles = new Set(placed.flatMap((p) => p.grow?.grown.length ? p.cells.map((c) => key(c.x, c.y)) : []));
-    for (const [k, v] of this.grownGround) next[k] = v;
-    Object.assign(next, s.canals);
-    const before = this.earth, out: Point[] = [];
-    this.earth = next;
-    for (const k of new Set([...Object.keys(before), ...Object.keys(next)])) {
-      if (before[k] === next[k]) continue;
-      const [x, y] = k.split(",").map(Number);
-      this.level(x, y, next[k] ?? null);
-      out.push({ x, y });
+    const print = shapePrint(placed);
+    if (print !== this.shapedFor) {
+      this.shapedFor = print;
+      const old = this.shape;
+      this.shape = growShape(placed);
+      if (!all) for (const k of shapeChanges(old!, this.shape!)) moved.push(k);
+      this.grownTiles = new Set(placed.flatMap((p) => p.grow?.grown.length ? p.cells.map((c) => key(c.x, c.y)) : []));
     }
-    // a tile already at the level of its water
-    for (const k of flooded) if (before[k] === next[k]) out.push({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) });
+    if (all) {
+      this.terraced = {};
+      for (const t of towns) Object.assign(this.terraced, this.terraces(t));
+    }
+    // a tile without the grown buildings: what stands in a village stands flat, whatever was there before it
+    const flat = (k: string) => (s.paths?.[k] ? undefined : this.village.flat.get(k)) ?? s.earth?.[k] ?? this.village.earth.get(k) ?? this.terraced[k];
+    const under = (x: number, y: number) => flat(key(x, y)) ?? Math.round(this.naturalAt(x, y));
+    const free = (x: number, y: number) => !s.paths?.[key(x, y)] && !this.wetOnMap(x, y) && !this.village.kept.has(key(x, y));
+    const out: Point[] = [];
+    const write = (k: string, to: number | undefined) => {
+      if (this.earth[k] === to) return;
+      const [x, y] = k.split(",").map(Number);
+      if (to === undefined) delete this.earth[k];
+      else this.earth[k] = to;
+      this.chunkEarth(x, y, k, to);
+      this.level(x, y, to ?? null);
+      out.push({ x, y });
+    };
+    if (all) {
+      const next: Record<string, number> = { ...this.terraced };
+      for (const [k, v] of this.village.earth) next[k] = v;
+      Object.assign(next, s.earth);
+      for (const [k, v] of this.village.flat) if (!s.paths?.[k]) next[k] = v;
+      this.grownGround = growGround(placed, under, free, this.shape);
+      for (const [k, v] of this.grownGround) next[k] = v;
+      Object.assign(next, s.canals);
+      for (const k of Object.keys(this.earth)) if (next[k] === undefined) write(k, undefined);
+      for (const k in next) write(k, next[k]);
+      // a tile already at the level of its water
+      const done = flooded.length ? new Set(out.map((t) => key(t.x, t.y))) : undefined;
+      for (const k of flooded) if (!done!.has(k)) out.push({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) });
+    } else {
+      for (const k of new Set(moved)) {
+        const grown = growAt(this.shape!, k, under, free);
+        if (grown === undefined) this.grownGround.delete(k);
+        else this.grownGround.set(k, grown);
+        write(k, s.canals?.[k] ?? grown ?? flat(k));
+      }
+    }
     return out;
   }
 
@@ -256,12 +296,19 @@ export class GameLand {
     return this.earth[key(x, y)];
   }
 
+  /** One tile of `works`, or undefined: not moved. */
+  workAt(x: number, y: number): { from: number; to: number } | undefined {
+    const k = key(x, y), to = this.earth[k];
+    if (to === undefined) return;
+    this.lvlAt(x, y); // makes the chunk, which keeps the level of the map
+    return { from: Math.round(this.natural.get(k) ?? to), to };
+  }
+
   /** Every tile the game has moved (paths, buildings, towns): its level on the map, and its level now. */
   works(): Map<string, { from: number; to: number }> {
-    return new Map(Object.entries(this.earth).map(([k, to]) => {
+    return new Map(Object.keys(this.earth).map((k) => {
       const [x, y] = k.split(",").map(Number);
-      this.lvlAt(x, y); // makes the chunk, which keeps the level of the map
-      return [k, { from: Math.round(this.natural.get(k) ?? to), to }];
+      return [k, this.workAt(x, y)!];
     }));
   }
 
@@ -359,20 +406,19 @@ export class GameLand {
   }
 
   /** The tiles of the houses and streets of the towns. */
-  private chunked: { earth?: Record<string, number>; map: Map<number, [number, number, number][]> } = { map: new Map() };
-  /** The moved tiles of one chunk: sorted out once per change of the earth, not at every chunk made. */
-  private earthOf(cx: number, cy: number): [number, number, number][] {
-    if (this.chunked.earth !== this.earth) {
-      const map = new Map<number, [number, number, number][]>();
-      for (const [k, to] of Object.entries(this.earth)) {
-        const [x, y] = k.split(",").map(Number), at = chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(y / CHUNK_SIZE));
-        let list = map.get(at);
-        if (!list) map.set(at, list = []);
-        list.push([x, y, to]);
-      }
-      this.chunked = { earth: this.earth, map };
+  /** The moved tiles by chunk, and by tile in it: what a chunk made again is laid with. */
+  private chunked = new Map<number, Map<string, [number, number, number]>>();
+  private chunkEarth(x: number, y: number, k: string, to: number | undefined): void {
+    const chunk = chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(y / CHUNK_SIZE));
+    let tiles = this.chunked.get(chunk);
+    if (to === undefined) tiles?.delete(k);
+    else {
+      if (!tiles) this.chunked.set(chunk, tiles = new Map());
+      tiles.set(k, [x, y, to]);
     }
-    return this.chunked.map.get(chunkKey(cx, cy)) ?? [];
+  }
+  private earthOf(cx: number, cy: number): Iterable<[number, number, number]> {
+    return this.chunked.get(chunkKey(cx, cy))?.values() ?? [];
   }
 
   private townSet: { for: string; tiles: Set<string> } = { for: "", tiles: new Set() };

@@ -27,7 +27,7 @@ function upTo(age: number): Rules {
   return rules;
 }
 const ALL = upTo(7);
-/** Ages 5 and 6 hold what two ages held before: twice the steps, two monuments, two orders. */
+/** Ages 5 and 6 hold what two ages held before: twice the steps and two orders (one monument each, as the others). */
 const halves = (age: number) => age === 5 || age === 6 ? 2 : 1;
 
 /** Everything a player of `age` can have, from nothing: items, built buildings, researches, recipes made. */
@@ -82,7 +82,7 @@ Deno.test("ages: each age is finished with itself and the ages before", () => {
     for (const u of r.unlocks) if ((u.age ?? 1) === age) assert(c.unlocks.has(u.id), `age ${age}: research ${u.id} cannot be paid`);
     for (const rec of r.recipes) assert(c.recipes.has(rec.id), `age ${age}: recipe ${rec.id} cannot be made`);
     const monuments = r.builds.filter((b) => b.ageUp === age + 1);
-    if (age < 7) assert(monuments.length === halves(age) && monuments.every((b) => c.builds.has(b.id)), `age ${age}: no way to age ${age + 1}`);
+    if (age < 7) assert(monuments.length === 1 && monuments.every((b) => c.builds.has(b.id)), `age ${age}: no way to age ${age + 1}`);
     for (const o of r.objectives) {
       const w = o.when;
       if (w.type === "built") assert(c.builds.has(w.build), `${o.id}: ${w.build} never built at age ${age}`);
@@ -104,7 +104,7 @@ Deno.test("ages: ages 4 to 7 have the three lines of objectives and their orders
     const k = halves(age);
     assert(count("minute") >= 12 * k && count("minute") <= 18 * k, `age ${age}: ${count("minute")} minute objectives`);
     assert(count("long") >= 2 * k && count("long") <= 4 * k, `age ${age}: long`);
-    assertEquals(count("phase"), k, `age ${age}: phase`);
+    assertEquals(count("phase"), 1, `age ${age}: phase`);
     assertEquals((ALL.orders ?? []).filter((o) => o.age === age).length, k, `age ${age}: order`);
   }
   // every objective is reached from the first one of its line

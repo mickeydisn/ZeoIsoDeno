@@ -222,6 +222,7 @@ function heroButtons(links: readonly AppLink[]): void {
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
     h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
     h("a", { class: "btn big", href: "/home/big-plan-iso.html" }, "The big plan ISO"),
+    h("a", { class: "btn big", href: "/home/big-plan-equilibre.html" }, "The big plan balance"),
     h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
   );
 }

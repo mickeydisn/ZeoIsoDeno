@@ -157,8 +157,11 @@ Deno.test("every building and every research has a panel told by what it is, nev
   assertEquals(of(["maison_savoir", "camp_lin", "charbon", "moisson"]), ["school", "harvest", "harvest", "harvest"]);
   assertEquals(of(["ferme", "cuisson", "semailles", "cloture", "ecurie"]), ["food", "food", "food", "food", "food"]);
   assertEquals(of(["tissage", "outils_fer", "batisseurs", "vapeur", "poteaux", "moulin_vent"]), ["work", "work", "work", "work", "work", "work"]);
-  assertEquals(of(["grenier", "hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis", "rail_electrique"]), Array(9).fill("store"));
-  assertEquals(of(["charpente", "jardins", "toits_goudron", "lampes", "kiosque", "affiches", "terrasse"]), Array(7).fill("home"));
+  // the granary is now a block of its quarter: it opens no building, it stands where its quarter does
+  assertEquals(placeOf(rules, unlock("grenier")), "store");
+  assertEquals(placeOf(rules, unlock("lampes")), "store");
+  assertEquals(of(["hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis", "rail_electrique"]), Array(8).fill("store"));
+  assertEquals(of(["charpente", "jardins", "toits_goudron", "kiosque", "affiches", "terrasse"]), Array(6).fill("home"));
   // the port, the station and the airport are now stores (role "depot"): their panel is a store's
   assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), ["town", "town", "store", "store", "store", "town", "town", "town"]);
 });
@@ -180,18 +183,14 @@ Deno.test("a research is a building or an improvement, and apart from that part 
   for (const u of rules.unlocks) for (const text of unlockedBy(rules, u)) assert(!/^(brush|tools|towns) :/.test(text), `${u.id}: ${text}`);
 });
 
-Deno.test("the monuments of an age finish its town panel, side by side; every need met inside a card is a line of it", () => {
+Deno.test("the monument of an age finishes its town panel; every need met inside a card is a line of it", () => {
   const c = treeCards(rules, views[0]);
   const monuments = rules.unlocks.filter((u) => isMonument(rules, u));
-  assertEquals([5, 6].map((age) => monuments.filter((u) => ageOf(rules, u) === age).length), [2, 2]);
+  assertEquals([5, 6].map((age) => monuments.filter((u) => ageOf(rules, u) === age).length), [1, 1]);
   for (const u of monuments) {
     const panel = panelBox(c, u.id), n = c.nodes[u.id];
     assertEquals(panel.id, "town", u.id);
     for (const [id, o] of Object.entries(c.nodes)) if (inside(o, panel)) assert(o.y <= n.y, `${id} under ${u.id}`);
-  }
-  for (const age of [5, 6]) {
-    const [a, b] = monuments.filter((u) => ageOf(rules, u) === age).map((u) => c.nodes[u.id]);
-    assert(a.y === b.y && a.x !== b.x, `age ${age}`);
   }
   const needs = rules.unlocks.flatMap((u) => directParents(rules, u).filter((p) => card(p) === card(u.id)).map((p) => `${p}>${u.id}`));
   assertEquals(c.edges.map(([from, to]) => `${from}>${to}`).sort(), needs.sort());

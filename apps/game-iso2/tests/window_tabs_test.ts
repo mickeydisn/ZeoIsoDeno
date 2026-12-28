@@ -77,7 +77,7 @@ Deno.test("each type of building has its tabs: what it does, how it is set, how 
     grow_craft2: ["Ateliers", "Amélioration"],
     cabane_a: ["Habitants", "Amélioration"],
     grow_timber: ["Habitants", "Amélioration"],
-    grow_research2: ["Recherche", "Inventaire", "Filtres", "Amélioration"],
+    grow_research2: ["Recherche", "Monument", "Inventaire", "Filtres", "Amélioration"],
     pen_goat: ["Travail", "Bêtes", "Amélioration"],
     beltarm: ["Réglages", "Amélioration"],
     mur: ["Amélioration"],

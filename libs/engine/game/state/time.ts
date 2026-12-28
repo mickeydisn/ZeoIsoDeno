@@ -3,6 +3,7 @@
 import { stepGrow } from "../growing.ts";
 import { stepMilestones } from "../milestones.ts";
 import { stepMeal } from "../meals.ts";
+import { stepPlans } from "../quarterPlans.ts";
 import { stepNeeds } from "../needs.ts";
 import { stepGrowth } from "../growth.ts";
 import { stepCity } from "../city.ts";
@@ -23,10 +24,12 @@ import { stepRobots } from "../robots.ts";
 import { finite, Refusal } from "../common.ts";
 import { stepTrains } from "../trains.ts";
 import { stepViaducts } from "../viaduct.ts";
+import { stepRoadWorks } from "../roadWorks.ts";
 import { learn, stepResearch } from "../research.ts";
 import { stepCitizens } from "../workers.ts";
 import { MAX_STEP } from "../walking.ts";
 import { stepWorld } from "../world.ts";
+import { stepMayor } from "../cityMayor/act.ts";
 import type { Point } from "../types.ts";
 import { stepQueue } from "./craft.ts";
 
@@ -73,8 +76,11 @@ export function tick(c: Ctx, dt: number) {
     stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);
+    stepPlans(c, step);
     stepGrow(c, step);
     stepWorld(c, step); // World systems
+    if (s.roadWorks) stepRoadWorks(c, step);
+    if (s.mayor) stepMayor(c, step); // after the works: he hears that his road is done
     prune(s, rules);
     pruneFlow(s, rules);
   }

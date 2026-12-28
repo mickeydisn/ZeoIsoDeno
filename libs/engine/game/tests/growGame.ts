@@ -3,7 +3,9 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing } from "../growing.ts";
+import { growMissing, growRoom, growsOf } from "../growing.ts";
+import { roomContext } from "../quarterRoom.ts";
+import { growSize } from "../upgrade.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -12,6 +14,23 @@ import type { Action, GameState, Point, WorldView } from "../types.ts";
 export const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 export const def = (id: string) => rules.builds.find((b) => b.id === id)!;
 const view: WorldView = { near: () => [] };
+
+/** What may come next in the quarter `p`, judged as the game judges it: courts, `asks`, branches, `most`. */
+export const roomOf = (s: GameState, of: typeof rules, p: GameState["placed"][number]) =>
+  growRoom(growsOf(of, p)!, p.grow!.done, [], s.unlocks, growSize(s, of, p)!.max, roomContext(s, of, p));
+
+/** What a player orders to have `kind`: the courts that give it a place, a block it asks for, then itself. */
+export function wayTo(s: GameState, of: typeof rules, p: GameState["placed"][number], kind: string, seen = new Set<string>()): string | undefined {
+  const room = roomOf(s, of, p), at = room.kinds.find((k) => k.id === kind)!, g = growsOf(of, p)!, def = g.kinds.find((k) => k.id === kind)!;
+  if (at.can || seen.has(kind)) return at.can ? kind : undefined;
+  seen.add(kind);
+  const before = at.why === "places" ? g.kinds.filter((k) => k.role === "court").map((k) => k.id)
+    : at.why === "asks" ? def.asks! : at.why === "branch_key" ? g.kinds.filter((k) => k.opens === "branch").map((k) => k.id) : [];
+  for (const id of before) {
+    const next = wayTo(s, of, p, id, seen);
+    if (next) return next;
+  }
+}
 
 /** `of`: other rules than the game's own (the old houses, oldHouses.ts). */
 export function game(age: number, of = rules) {
@@ -52,5 +71,15 @@ export function game(age: number, of = rules) {
       if (!at(id).grow) return;
     }
   };
-  return { get s() { return s; }, act, at, put, step, fill, finish, events, order: (id: number, kind: string) => (act({ type: "growOrder", id, units: [{ kind, n: 1 }] }), finish(id)) };
+  const order = (id: number, kind: string) => (act({ type: "growOrder", id, units: [{ kind, n: 1 }] }), finish(id));
+  /** `order`, with what the rules ask before (`wayTo`) ordered first. */
+  const bring = (id: number, kind: string) => {
+    for (let i = 0; i < 12; i++) {
+      const next = wayTo(s, of, at(id), kind) ?? kind;
+      order(id, next);
+      if (next === kind) return;
+    }
+    throw new Error(`bring ${kind}: still not there`);
+  };
+  return { get s() { return s; }, act, at, put, step, fill, finish, events, order, bring, room: (id: number) => roomOf(s, of, at(id)) };
 }

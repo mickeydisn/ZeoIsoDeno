@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le scriptorium: belfry",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_belfry_b_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "research3_belfry_b" }
+}

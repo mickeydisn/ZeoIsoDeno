@@ -8,7 +8,7 @@ import { addUnit, dropUnit } from "../web/js/ui/dialogs/growOrder.ts";
 const cfg = { id: "c", startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "house_x" }] }] }, { name: "b", face: [], variants: [{ assets: [{ key: "house_y" }] }] }], listFaceKey: [], layers: {} } as unknown as BuildingConfig;
 const state = (n: number, cuts = 0, at = 0) => ({
   paths: {},
-  placed: [{ id: 1, build: "g", x: 0, y: 0, grow: { seed: 1, cuts, names: ["a", "b"], grown: Array.from({ length: n }, (_, i) => [i + at, 0, i === 1 ? 1 : 0, 0, 0]), closed: [[0, 1, 0, 0, 0]], done: [] } }],
+  placed: [{ id: 1, build: "g", x: 0, y: 0, cells: [], grow: { seed: 1, cuts, names: ["a", "b"], grown: Array.from({ length: n }, (_, i) => [i + at, 0, i === 1 ? 1 : 0, 0, 0]), closed: [[0, 1, 0, 0, 0]], done: [] } }],
 }) as unknown as GameState;
 async function shownFirst(n: number) {
   const g = new Growings(() => "c", () => Promise.resolve(new Map([["c", cfg]])));

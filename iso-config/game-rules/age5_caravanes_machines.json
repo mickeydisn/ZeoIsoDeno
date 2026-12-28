@@ -58,9 +58,7 @@
     { "id": "piston", "name": "Piston", "stack": 20, "color": "#98A2AD" },
     { "id": "machine_part", "name": "Pièce de machine", "stack": 20, "color": "#5E7388" },
     { "id": "rail", "name": "Rail", "stack": 20, "color": "#6B6F78" },
-    { "id": "blueprint", "name": "Plan de machine", "stack": 20, "color": "#4E7FB5" },
-    { "id": "solar_broken", "name": "Panneau solaire abîmé", "stack": 20, "color": "#565F73" },
-    { "id": "solar_fixed", "name": "Panneau solaire", "stack": 20, "color": "#3355A8" }
+    { "id": "blueprint", "name": "Plan de machine", "stack": 20, "color": "#4E7FB5" }
   ],
   "recipes": [
     {
@@ -70,19 +68,6 @@
       "in": [{ "id": "steel", "n": 2 }, { "id": "pipe", "n": 1 }],
       "out": { "id": "piston", "n": 1 },
       "seconds": 8
-    },
-    {
-      "id": "solar_fixed",
-      "name": "Réparer le panneau solaire",
-      "at": "slab",
-      "in": [
-        { "id": "solar_broken", "n": 1 },
-        { "id": "glass", "n": 6 },
-        { "id": "gear", "n": 4 },
-        { "id": "blueprint", "n": 3 }
-      ],
-      "out": { "id": "solar_fixed", "n": 1 },
-      "seconds": 10
     }
   ],
   "builds": [
@@ -183,7 +168,8 @@
         "seconds": 14,
         "inCap": 12,
         "outCap": 8
-      }
+      },
+      "hidden": true
     },
     {
       "id": "orchard",
@@ -201,7 +187,8 @@
         "seconds": 16,
         "inCap": 12,
         "outCap": 8
-      }
+      },
+      "hidden": true
     },
     {
       "id": "stoneware",
@@ -254,7 +241,8 @@
         { "id": "crate", "n": 8 },
         { "id": "pulley", "n": 4 }
       ],
-      "needWater": true
+      "needWater": true,
+      "hidden": true
     },
     {
       "id": "caravanserai",
@@ -270,7 +258,8 @@
         { "id": "crate", "n": 10 },
         { "id": "preserves", "n": 6 }
       ],
-      "trader": true
+      "trader": true,
+      "hidden": true
     },
     {
       "id": "watchtower",
@@ -286,7 +275,8 @@
         { "id": "compass", "n": 1 },
         { "id": "glass", "n": 4 }
       ],
-      "scout": { "areas": 3 }
+      "scout": { "areas": 3 },
+      "hidden": true
     },
     {
       "id": "lighthouse",
@@ -305,30 +295,72 @@
         { "id": "book", "n": 40 },
         { "id": "compass", "n": 20 },
         { "id": "chart", "n": 20 },
-        { "id": "cheese", "n": 20 }
+        { "id": "cheese", "n": 20 },
+        { "id": "brick", "n": 80 },
+        { "id": "steel", "n": 40 },
+        { "id": "gear", "n": 40 },
+        { "id": "rail", "n": 40 },
+        { "id": "machine_part", "n": 24 }
       ],
       "max": 1,
       "stages": [
         {
           "name": "Fondations",
-          "cost": [{ "id": "cutstone", "n": 60 }, { "id": "crate", "n": 20 }]
+          "cost": [{ "id": "cutstone", "n": 60 }, { "id": "crate", "n": 20 }],
+          "people": 216,
+          "families": 16
         },
         {
           "name": "Tour",
-          "cost": [{ "id": "cutstone", "n": 40 }, { "id": "pulley", "n": 40 }, { "id": "crate", "n": 20 }]
+          "cost": [{ "id": "cutstone", "n": 40 }, { "id": "pulley", "n": 40 }, { "id": "crate", "n": 20 }],
+          "people": 233,
+          "families": 16
         },
         {
           "name": "Lanterne",
-          "cost": [{ "id": "glass", "n": 40 }, { "id": "preserves", "n": 40 }, { "id": "book", "n": 40 }]
+          "cost": [{ "id": "glass", "n": 40 }, { "id": "preserves", "n": 40 }, { "id": "book", "n": 40 }],
+          "people": 251,
+          "families": 16
         },
         {
           "name": "Cabine du gardien",
-          "cost": [{ "id": "compass", "n": 20 }, { "id": "chart", "n": 20 }, { "id": "cheese", "n": 20 }]
+          "cost": [{ "id": "compass", "n": 20 }, { "id": "chart", "n": 20 }, { "id": "cheese", "n": 20 }],
+          "people": 269,
+          "families": 16
+        },
+        {
+          "name": "Machinerie",
+          "cost": [{ "n": 80, "id": "brick" }, { "n": 40, "id": "steel" }, { "n": 40, "id": "gear" }],
+          "people": 286,
+          "families": 16
+        },
+        {
+          "name": "Rails et treuils",
+          "cost": [{ "n": 40, "id": "rail" }, { "n": 24, "id": "machine_part" }],
+          "people": 304,
+          "families": 16
         }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
       "rite": { "every": 150 },
-      "ageUp": 6
+      "ageUp": 6,
+      "hidden": true,
+      "choice": [
+        {
+          "id": "familles",
+          "name": "Le feu des familles",
+          "text": "+25 % d’habitants à chaque étape des monuments suivants",
+          "on": "families",
+          "n": 25
+        },
+        {
+          "id": "porteurs",
+          "name": "Le feu des porteurs",
+          "text": "+20 % d’objets par porteur",
+          "on": "carry",
+          "n": 20
+        }
+      ]
     },
     {
       "id": "gearworks",
@@ -426,7 +458,8 @@
         { "id": "piston", "n": 2 },
         { "id": "pipe", "n": 6 }
       ],
-      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 6 } }
+      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 6 } },
+      "hidden": true
     },
     {
       "id": "toolroom",
@@ -463,7 +496,8 @@
       "seconds": 3,
       "cost": [{ "id": "iron_ingot", "n": 4 }, { "id": "brick", "n": 4 }],
       "power": { "needs": 1, "grid": "steam" },
-      "arm": true
+      "arm": true,
+      "hidden": true
     },
     {
       "id": "steamfoundry",
@@ -589,7 +623,8 @@
       "age": 5,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
-      "appeal": 1
+      "appeal": 1,
+      "hidden": true
     },
     {
       "id": "kiosk",
@@ -603,7 +638,8 @@
       "cost": [{ "id": "cutstone", "n": 6 }],
       "appeal": 1,
       "shop": "news",
-      "places": 2
+      "places": 2,
+      "hidden": true
     },
     {
       "id": "postercolumn",
@@ -617,7 +653,8 @@
       "cost": [{ "id": "cutstone", "n": 6 }],
       "appeal": 1,
       "shop": "theatre",
-      "places": 2
+      "places": 2,
+      "hidden": true
     },
     {
       "id": "carriage",
@@ -628,7 +665,8 @@
       "age": 5,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
-      "appeal": 1
+      "appeal": 1,
+      "hidden": true
     },
     {
       "id": "cafetables",
@@ -642,35 +680,24 @@
       "cost": [{ "id": "cutstone", "n": 6 }],
       "appeal": 1,
       "shop": "cafe",
-      "places": 2
+      "places": 2,
+      "hidden": true
     },
     {
       "id": "greatforge",
       "name": "Grande forge",
       "building": "grande_forge",
       "look": "grande_forge",
-      "role": "totem",
+      "role": "other",
       "age": 5,
       "seconds": 240,
       "cost": [
-        { "id": "brick", "n": 80 },
-        { "id": "steel", "n": 40 },
-        { "id": "gear", "n": 40 },
-        { "id": "rail", "n": 40 },
-        { "id": "machine_part", "n": 24 }
+        { "n": 40, "id": "brick" },
+        { "n": 15, "id": "steel" },
+        { "n": 10, "id": "gear" },
+        { "n": 4, "id": "machine_part" }
       ],
-      "max": 1,
-      "stages": [
-        { "name": "Fondations", "cost": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 15 }] },
-        { "name": "Fourneaux", "cost": [{ "id": "steel", "n": 25 }, { "id": "gear", "n": 40 }] },
-        {
-          "name": "Atelier",
-          "cost": [{ "id": "rail", "n": 40 }, { "id": "machine_part", "n": 24 }]
-        }
-      ],
-      "aura": { "radius": 24, "bonus": 0.25 },
-      "rite": { "every": 150 },
-      "ageUp": 6
+      "hidden": true
     },
     {
       "id": "grow_craft5",
@@ -722,7 +749,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 16 }, { "id": "cutstone", "n": 8 }, { "id": "beam", "n": 4 }],
             "seconds": 40,
-            "gives": { "hands": 1 }
+            "role": "court",
+            "places": 2
           },
           {
             "id": "gate5",
@@ -734,7 +762,9 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 6 }, { "id": "beam", "n": 4 }],
             "seconds": 40,
-            "gives": { "hands": 1 }
+            "role": "key",
+            "most": 1,
+            "opens": "branch"
           },
           {
             "id": "foundry5",
@@ -752,7 +782,9 @@
             ],
             "seconds": 45,
             "unlock": "fonderie",
-            "gives": { "work": { "build": "steamfoundry" } }
+            "gives": { "work": { "build": "steamfoundry" } },
+            "branch": "metal",
+            "asks": ["engine5"]
           },
           {
             "id": "rail5",
@@ -770,7 +802,9 @@
             ],
             "seconds": 45,
             "unlock": "rail_mine",
-            "gives": { "work": { "build": "railmill" } }
+            "gives": { "work": { "build": "railmill" } },
+            "branch": "metal",
+            "asks": ["engine5"]
           },
           {
             "id": "boiler5",
@@ -783,7 +817,9 @@
             "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 10 }],
             "seconds": 45,
             "unlock": "chaudronnerie",
-            "gives": { "work": { "build": "boilershop" } }
+            "gives": { "work": { "build": "boilershop" } },
+            "branch": "machines",
+            "asks": ["map5"]
           },
           {
             "id": "tool5",
@@ -801,7 +837,9 @@
             ],
             "seconds": 45,
             "unlock": "machines_outils",
-            "gives": { "work": { "build": "toolroom" } }
+            "gives": { "work": { "build": "toolroom" } },
+            "branch": "machines",
+            "asks": ["map5"]
           },
           {
             "id": "gear5",
@@ -814,7 +852,8 @@
             "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "steel", "n": 4 }],
             "seconds": 45,
             "unlock": "piece_gear5",
-            "gives": { "work": { "build": "gearworks" } }
+            "gives": { "work": { "build": "gearworks" } },
+            "branch": "machines"
           },
           {
             "id": "pipe5",
@@ -827,7 +866,9 @@
             "cost": [{ "id": "brick", "n": 20 }, { "id": "iron_ingot", "n": 10 }, { "id": "gear", "n": 4 }],
             "seconds": 45,
             "unlock": "tuyauterie",
-            "gives": { "work": { "build": "pipeworks" } }
+            "gives": { "work": { "build": "pipeworks" } },
+            "branch": "metal",
+            "asks": ["smelter3"]
           },
           {
             "id": "engine5",
@@ -849,24 +890,6 @@
             "gives": { "work": { "build": "steamengine" } }
           },
           {
-            "id": "draw5",
-            "name": "Bureau de dessin",
-            "text": "Bureau de dessin : chaque atelier de plus donne une place de travail de plus.",
-            "target": "draw5",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [
-              { "id": "brick", "n": 20 },
-              { "id": "glass", "n": 6 },
-              { "id": "paper", "n": 8 },
-              { "id": "beam", "n": 8 }
-            ],
-            "seconds": 45,
-            "unlock": "piece_draw5",
-            "gives": { "work": { "build": "drawingoffice" } }
-          },
-          {
             "id": "compass5",
             "name": "Boussolier",
             "text": "Boussolier : chaque atelier de plus donne une place de travail de plus.",
@@ -877,25 +900,8 @@
             "cost": [{ "id": "beam", "n": 8 }, { "id": "brick", "n": 15 }, { "id": "glass", "n": 4 }],
             "seconds": 45,
             "unlock": "piece_compass5",
-            "gives": { "work": { "build": "compassmaker" } }
-          },
-          {
-            "id": "map5",
-            "name": "Cartographe",
-            "text": "Cartographe : chaque atelier de plus donne une place de travail de plus.",
-            "target": "map5",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [
-              { "id": "beam", "n": 10 },
-              { "id": "brick", "n": 20 },
-              { "id": "glass", "n": 6 },
-              { "id": "paper", "n": 6 }
-            ],
-            "seconds": 45,
-            "unlock": "piece_map5",
-            "gives": { "work": { "build": "cartographer" } }
+            "gives": { "work": { "build": "compassmaker" } },
+            "branch": "machines"
           },
           {
             "id": "saw5",
@@ -913,7 +919,9 @@
             ],
             "seconds": 45,
             "unlock": "scierie_vapeur",
-            "gives": { "work": { "build": "steamsaw" } }
+            "gives": { "work": { "build": "steamsaw" } },
+            "branch": "wood",
+            "asks": ["engine5"]
           },
           {
             "id": "pulley5",
@@ -926,7 +934,8 @@
             "cost": [{ "id": "beam", "n": 10 }, { "id": "brick", "n": 15 }, { "id": "iron_ingot", "n": 10 }],
             "seconds": 45,
             "unlock": "poulies",
-            "gives": { "work": { "build": "pulleyworks" } }
+            "gives": { "work": { "build": "pulleyworks" } },
+            "branch": "machines"
           },
           {
             "id": "crate5",
@@ -939,7 +948,9 @@
             "cost": [{ "id": "plank", "n": 15 }, { "id": "brick", "n": 10 }, { "id": "nail", "n": 10 }],
             "seconds": 45,
             "unlock": "caisses",
-            "gives": { "work": { "build": "crateworks" } }
+            "gives": { "work": { "build": "crateworks" } },
+            "branch": "wood",
+            "asks": ["carpenter2", "saw5"]
           },
           {
             "id": "pot5",
@@ -952,7 +963,9 @@
             "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "pot", "n": 4 }],
             "seconds": 45,
             "unlock": "conserves",
-            "gives": { "work": { "build": "stoneware" } }
+            "gives": { "work": { "build": "stoneware" } },
+            "branch": "food",
+            "asks": ["canteen5"]
           },
           {
             "id": "arm5",
@@ -965,7 +978,8 @@
             "cost": [{ "id": "iron_ingot", "n": 4 }, { "id": "brick", "n": 4 }],
             "seconds": 45,
             "unlock": "courroies",
-            "gives": { "work": { "build": "beltarm" } }
+            "gives": { "work": { "build": "beltarm" } },
+            "asks": ["engine5"]
           },
           {
             "id": "canteen5",
@@ -978,20 +992,8 @@
             "cost": [{ "id": "brick", "n": 8 }, { "id": "beam", "n": 4 }],
             "seconds": 20,
             "unlock": "piece_canteen5",
-            "seats": { "n": 4, "does": ["eat", "sit", "chat"] }
-          },
-          {
-            "id": "crane5",
-            "name": "Grue à vapeur",
-            "text": "Une grue et ses caisses : on s’y repose entre deux charges.",
-            "target": "crane5",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "iron_ingot", "n": 4 }],
-            "seconds": 20,
-            "unlock": "piece_crane5",
-            "seats": { "n": 2, "does": ["rest", "chat"] }
+            "seats": { "n": 4, "does": ["eat", "sit", "chat"] },
+            "role": "rest"
           },
           {
             "id": "thing5",
@@ -1003,7 +1005,9 @@
             "steps": 1,
             "group": 3,
             "cost": [{ "id": "cutstone", "n": 2 }],
-            "seconds": 8
+            "seconds": 8,
+            "seats": { "n": 2, "does": ["sit", "eat"] },
+            "role": "decor"
           },
           {
             "id": "hall4",
@@ -1015,7 +1019,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 12 }, { "id": "cutstone", "n": 10 }, { "id": "beam", "n": 4 }],
             "seconds": 40,
-            "gives": { "hands": 1 }
+            "role": "court",
+            "places": 2
           },
           {
             "id": "paper4",
@@ -1027,7 +1032,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 8 }, { "id": "beam", "n": 6 }],
             "seconds": 50,
-            "gives": { "work": { "build": "papermill" } }
+            "gives": { "work": { "build": "papermill" } },
+            "branch": "fibre"
           },
           {
             "id": "book4",
@@ -1039,7 +1045,9 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 12 }, { "id": "beam", "n": 8 }, { "id": "paper", "n": 6 }],
             "seconds": 45,
-            "gives": { "work": { "build": "bindery" } }
+            "gives": { "work": { "build": "bindery" } },
+            "branch": "fibre",
+            "asks": ["paper4"]
           },
           {
             "id": "sand4",
@@ -1052,7 +1060,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 12 }, { "id": "beam", "n": 6 }, { "id": "bucket", "n": 2 }],
             "seconds": 45,
-            "gives": { "work": { "build": "sandwasher" } }
+            "gives": { "work": { "build": "sandwasher" } },
+            "branch": "earth"
           },
           {
             "id": "salt4",
@@ -1065,7 +1074,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 8 }, { "id": "pot", "n": 3 }],
             "seconds": 50,
-            "gives": { "work": { "build": "saltworks" } }
+            "gives": { "work": { "build": "saltworks" } },
+            "branch": "chemistry"
           },
           {
             "id": "cone4",
@@ -1078,7 +1088,9 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 14 }, { "id": "sand", "n": 8 }],
             "seconds": 70,
-            "gives": { "work": { "build": "glassworks" } }
+            "gives": { "work": { "build": "glassworks" } },
+            "branch": "earth",
+            "asks": ["sand4"]
           },
           {
             "id": "steel4",
@@ -1091,7 +1103,9 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }, { "id": "glass", "n": 4 }],
             "seconds": 80,
-            "gives": { "work": { "build": "steelworks" } }
+            "gives": { "work": { "build": "steelworks" } },
+            "branch": "metal",
+            "asks": ["forge3"]
           },
           {
             "id": "mill4",
@@ -1109,7 +1123,10 @@
               { "id": "wheel", "n": 2 }
             ],
             "seconds": 90,
-            "gives": { "work": { "build": "windmill" } }
+            "gives": { "work": { "build": "windmill" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 30, "for": ["wood", "fibre", "food"] }]
           },
           {
             "id": "canteen4",
@@ -1122,20 +1139,8 @@
             "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
             "seconds": 20,
             "seats": { "n": 4, "does": ["eat", "sit", "chat"] },
-            "unlock": "piece_canteen4"
-          },
-          {
-            "id": "crane4",
-            "name": "Grue",
-            "text": "Une grue et ses caisses : on s’y repose entre deux charges.",
-            "target": "crane4",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
-            "seconds": 20,
-            "seats": { "n": 2, "does": ["rest", "chat"] },
-            "unlock": "piece_crane4"
+            "unlock": "piece_canteen4",
+            "role": "rest"
           },
           {
             "id": "thing4",
@@ -1147,7 +1152,9 @@
             "steps": 1,
             "group": 3,
             "cost": [{ "id": "cutstone", "n": 2 }],
-            "seconds": 8
+            "seconds": 8,
+            "seats": { "n": 2, "does": ["sit", "eat"] },
+            "role": "decor"
           },
           {
             "id": "smelter3",
@@ -1160,7 +1167,8 @@
             "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
             "unlock": "four_cuivre",
-            "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } }
+            "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } },
+            "branch": "metal"
           },
           {
             "id": "alchemist3",
@@ -1173,7 +1181,9 @@
             "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
             "seconds": 16,
             "unlock": "ecritoire",
-            "gives": { "work": { "build": "scriptorium", "speed": 0.25 } }
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 15, "for": ["main"] }]
           },
           {
             "id": "forge3",
@@ -1186,7 +1196,9 @@
             "cost": [{ "id": "cutstone", "n": 10 }, { "id": "brick", "n": 10 }],
             "seconds": 16,
             "unlock": "forge_clous",
-            "gives": { "work": { "build": "forge", "speed": 0.25 } }
+            "gives": { "work": { "build": "forge", "speed": 0.25 } },
+            "branch": "metal",
+            "asks": ["smelter2", "smelter3"]
           },
           {
             "id": "framer3",
@@ -1199,7 +1211,9 @@
             "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
             "unlock": "poutres",
-            "gives": { "work": { "build": "framer", "speed": 0.25 } }
+            "gives": { "work": { "build": "framer", "speed": 0.25 } },
+            "branch": "wood",
+            "asks": ["carpenter2"]
           },
           {
             "id": "bakery3",
@@ -1212,7 +1226,8 @@
             "cost": [{ "id": "brick", "n": 12 }, { "id": "plank", "n": 6 }],
             "seconds": 16,
             "unlock": "pain",
-            "gives": { "work": { "build": "bakery", "speed": 0.25 } }
+            "gives": { "work": { "build": "bakery", "speed": 0.25 } },
+            "branch": "food"
           },
           {
             "id": "carpenter2",
@@ -1224,7 +1239,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 7 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
-            "gives": { "work": { "build": "carpenter", "speed": 0.25 } }
+            "gives": { "work": { "build": "carpenter", "speed": 0.25 } },
+            "branch": "wood"
           },
           {
             "id": "ropewalk2",
@@ -1236,7 +1252,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "ropewalk", "speed": 0.25 } }
+            "gives": { "work": { "build": "ropewalk", "speed": 0.25 } },
+            "branch": "fibre"
           },
           {
             "id": "stonecutter2",
@@ -1248,7 +1265,8 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "stone", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "stonecutter", "speed": 0.25 } }
+            "gives": { "work": { "build": "stonecutter", "speed": 0.25 } },
+            "branch": "earth"
           },
           {
             "id": "engraver2",
@@ -1260,7 +1278,9 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "engraver", "speed": 0.25 } }
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 20, "for": ["main"] }]
           },
           {
             "id": "loom2",
@@ -1273,7 +1293,9 @@
             "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "unlock": "tissage",
-            "gives": { "work": { "build": "loom", "speed": 0.25 } }
+            "gives": { "work": { "build": "loom", "speed": 0.25 } },
+            "branch": "fibre",
+            "asks": ["ropewalk2"]
           },
           {
             "id": "kiln2",
@@ -1286,7 +1308,9 @@
             "cost": [{ "id": "plank", "n": 5 }, { "id": "cutstone", "n": 4 }],
             "seconds": 12,
             "unlock": "four_briques",
-            "gives": { "work": { "build": "kiln", "speed": 0.25 } }
+            "gives": { "work": { "build": "kiln", "speed": 0.25 } },
+            "branch": "earth",
+            "asks": ["stonecutter2"]
           },
           {
             "id": "grinder2",
@@ -1299,7 +1323,8 @@
             "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
             "unlock": "mortier",
-            "gives": { "work": { "build": "grinder", "speed": 0.25 } }
+            "gives": { "work": { "build": "grinder", "speed": 0.25 } },
+            "branch": "chemistry"
           },
           {
             "id": "tarpit2",
@@ -1312,7 +1337,9 @@
             "cost": [{ "id": "plank", "n": 4 }, { "id": "cutstone", "n": 3 }, { "id": "bucket", "n": 1 }],
             "seconds": 12,
             "unlock": "fosse_goudron",
-            "gives": { "work": { "build": "tarpit", "speed": 0.25 } }
+            "gives": { "work": { "build": "tarpit", "speed": 0.25 } },
+            "branch": "chemistry",
+            "asks": ["grinder2"]
           },
           {
             "id": "smelter2",
@@ -1330,7 +1357,8 @@
             ],
             "seconds": 12,
             "unlock": "bas_fourneau",
-            "gives": { "work": { "build": "smelter_iron", "speed": 0.25 } }
+            "gives": { "work": { "build": "smelter_iron", "speed": 0.25 } },
+            "branch": "metal"
           },
           {
             "id": "slab1",
@@ -1366,222 +1394,75 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 4 }],
             "seconds": 80,
-            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "greatforge",
+            "name": "Grande forge",
+            "text": "Le grand feu des ateliers : tout le quartier produit plus.",
+            "target": "greatforge",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "n": 40, "id": "brick" },
+              { "n": 15, "id": "steel" },
+              { "n": 10, "id": "gear" },
+              { "n": 4, "id": "machine_part" }
+            ],
+            "seconds": 20,
+            "unlock": "grande_forge",
+            "gives": { "work": { "build": "greatforge" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 15, "for": ["main"] }]
+          },
+          {
+            "id": "draw5",
+            "name": "Bureau des méthodes",
+            "text": "Les bonnes méthodes : chaque lot rend plus.",
+            "target": "draw5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 20 },
+              { "id": "glass", "n": 6 },
+              { "id": "paper", "n": 8 },
+              { "id": "beam", "n": 8 }
+            ],
+            "seconds": 45,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 15, "for": ["main"] }]
+          },
+          {
+            "id": "map5",
+            "name": "Bureau d’études",
+            "text": "Les plans des machines : il ouvre l’Atelier des machines et la Chaudronnerie.",
+            "target": "map5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 10 },
+              { "id": "brick", "n": 20 },
+              { "id": "glass", "n": 6 },
+              { "id": "paper", "n": 6 }
+            ],
+            "seconds": 45,
+            "role": "key",
+            "most": 1
           }
         ],
-        "tiers": [
-          {
-            "upTo": 4,
-            "most": {
-              "hall5": 2,
-              "gate5": 0,
-              "foundry5": 0,
-              "rail5": 0,
-              "boiler5": 0,
-              "tool5": 0,
-              "gear5": 1,
-              "pipe5": 1,
-              "engine5": 0,
-              "draw5": 1,
-              "compass5": 1,
-              "map5": 1,
-              "saw5": 0,
-              "pulley5": 1,
-              "crate5": 1,
-              "pot5": 0,
-              "arm5": 0,
-              "canteen5": 1,
-              "crane5": 0,
-              "thing5": 1,
-              "hall4": 1,
-              "paper4": 1,
-              "book4": 1,
-              "sand4": 1,
-              "salt4": 1,
-              "cone4": 0,
-              "steel4": 0,
-              "mill4": 0,
-              "canteen4": 1,
-              "crane4": 1,
-              "thing4": 1,
-              "smelter3": 1,
-              "alchemist3": 1,
-              "forge3": 1,
-              "framer3": 1,
-              "bakery3": 1,
-              "carpenter2": 1,
-              "ropewalk2": 1,
-              "stonecutter2": 1,
-              "engraver2": 1,
-              "loom2": 1,
-              "kiln2": 1,
-              "grinder2": 1,
-              "tarpit2": 1,
-              "smelter2": 1,
-              "slab1": 1,
-              "hearth1": 1,
-              "turntable": 0
-            }
-          },
-          {
-            "upTo": 6,
-            "most": {
-              "hall5": 3,
-              "gate5": 1,
-              "foundry5": 0,
-              "rail5": 0,
-              "boiler5": 0,
-              "tool5": 2,
-              "gear5": 2,
-              "pipe5": 2,
-              "engine5": 2,
-              "draw5": 2,
-              "compass5": 2,
-              "map5": 2,
-              "saw5": 2,
-              "pulley5": 2,
-              "crate5": 2,
-              "pot5": 2,
-              "arm5": 0,
-              "canteen5": 1,
-              "crane5": 1,
-              "thing5": 2,
-              "hall4": 2,
-              "paper4": 2,
-              "book4": 2,
-              "sand4": 2,
-              "salt4": 2,
-              "cone4": 0,
-              "steel4": 0,
-              "mill4": 0,
-              "canteen4": 1,
-              "crane4": 1,
-              "thing4": 1,
-              "smelter3": 2,
-              "alchemist3": 2,
-              "forge3": 2,
-              "framer3": 2,
-              "bakery3": 2,
-              "carpenter2": 2,
-              "ropewalk2": 2,
-              "stonecutter2": 2,
-              "engraver2": 2,
-              "loom2": 2,
-              "kiln2": 2,
-              "grinder2": 2,
-              "tarpit2": 2,
-              "smelter2": 2,
-              "slab1": 1,
-              "hearth1": 1,
-              "turntable": 1
-            }
-          },
-          {
-            "upTo": 14,
-            "most": {
-              "hall5": 5,
-              "gate5": 1,
-              "foundry5": 1,
-              "rail5": 1,
-              "boiler5": 1,
-              "tool5": 3,
-              "gear5": 3,
-              "pipe5": 3,
-              "engine5": 3,
-              "draw5": 3,
-              "compass5": 3,
-              "map5": 3,
-              "saw5": 3,
-              "pulley5": 3,
-              "crate5": 3,
-              "pot5": 3,
-              "arm5": 1,
-              "canteen5": 1,
-              "crane5": 1,
-              "thing5": 3,
-              "hall4": 4,
-              "paper4": 2,
-              "book4": 2,
-              "sand4": 2,
-              "salt4": 2,
-              "cone4": 1,
-              "steel4": 1,
-              "mill4": 1,
-              "canteen4": 1,
-              "crane4": 1,
-              "thing4": 3,
-              "smelter3": 2,
-              "alchemist3": 2,
-              "forge3": 2,
-              "framer3": 2,
-              "bakery3": 2,
-              "carpenter2": 2,
-              "ropewalk2": 2,
-              "stonecutter2": 2,
-              "engraver2": 2,
-              "loom2": 2,
-              "kiln2": 2,
-              "grinder2": 2,
-              "tarpit2": 2,
-              "smelter2": 2,
-              "slab1": 1,
-              "hearth1": 1,
-              "turntable": 1
-            }
-          },
-          {
-            "upTo": 30,
-            "most": {
-              "hall5": 9,
-              "gate5": 2,
-              "foundry5": 2,
-              "rail5": 2,
-              "boiler5": 2,
-              "tool5": 5,
-              "gear5": 5,
-              "pipe5": 5,
-              "engine5": 5,
-              "draw5": 5,
-              "compass5": 5,
-              "map5": 5,
-              "saw5": 5,
-              "pulley5": 5,
-              "crate5": 5,
-              "pot5": 5,
-              "arm5": 2,
-              "canteen5": 2,
-              "crane5": 2,
-              "thing5": 8,
-              "hall4": 7,
-              "paper4": 2,
-              "book4": 2,
-              "sand4": 2,
-              "salt4": 2,
-              "cone4": 2,
-              "steel4": 2,
-              "mill4": 1,
-              "canteen4": 2,
-              "crane4": 2,
-              "thing4": 6,
-              "smelter3": 2,
-              "alchemist3": 2,
-              "forge3": 2,
-              "framer3": 2,
-              "bakery3": 2,
-              "carpenter2": 2,
-              "ropewalk2": 2,
-              "stonecutter2": 2,
-              "engraver2": 2,
-              "loom2": 2,
-              "kiln2": 2,
-              "grinder2": 2,
-              "tarpit2": 2,
-              "smelter2": 2,
-              "slab1": 2,
-              "hearth1": 2,
-              "turntable": 1
-            }
-          }
+        "family": "craft",
+        "levels": [
+          { "start": 4, "branches": 2, "trades": 3 },
+          { "start": 5, "branches": 2, "trades": 5 },
+          { "start": 6, "branches": 2, "trades": 7 }
         ]
       }
     },
@@ -1605,8 +1486,8 @@
       "grows": {
         "config": "grow_home5",
         "first": "loft5",
-        "max": 30,
-        "sizes": [6, 14, 30],
+        "max": 18,
+        "sizes": [8, 12, 18],
         "reach": 27,
         "kinds": [
           {
@@ -1643,7 +1524,7 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 36 }, { "id": "beam", "n": 12 }, { "id": "glass", "n": 6 }],
             "seconds": 90,
-            "gives": { "beds": 12, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 5 }
           },
           {
             "id": "brick5",
@@ -1656,7 +1537,7 @@
             "cost": [{ "id": "brick", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 4 }],
             "seconds": 80,
             "unlock": "maisons_brique",
-            "gives": { "beds": 10, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 5 }
           },
           {
             "id": "block5",
@@ -1669,7 +1550,7 @@
             "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
             "seconds": 100,
             "unlock": "ville_pierre",
-            "gives": { "beds": 16, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "beds": 4, "dweller": "townsman", "dwellerAge": 5 }
           },
           {
             "id": "corner5",
@@ -1682,7 +1563,8 @@
             "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
             "seconds": 120,
             "unlock": "immeuble_angle",
-            "gives": { "beds": 20, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 5 },
+            "asks": ["gate5"]
           },
           {
             "id": "gate5",
@@ -1695,7 +1577,9 @@
             "cost": [{ "id": "brick", "n": 30 }, { "id": "beam", "n": 6 }, { "id": "glass", "n": 4 }],
             "seconds": 70,
             "unlock": "piece_gate5",
-            "gives": { "beds": 8, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 5 },
+            "role": "key",
+            "most": 1
           },
           {
             "id": "winter5",
@@ -1709,7 +1593,10 @@
             "seconds": 45,
             "unlock": "piece_winter5",
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
-            "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "dweller": "townsman", "dwellerAge": 5 },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 10 }]
           },
           {
             "id": "lift5",
@@ -1722,7 +1609,10 @@
             "cost": [{ "id": "brick", "n": 10 }, { "id": "iron_ingot", "n": 4 }],
             "seconds": 45,
             "unlock": "piece_lift5",
-            "gives": { "beds": 1, "dweller": "townsman", "dwellerAge": 5 }
+            "gives": { "dweller": "townsman", "dwellerAge": 5 },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "work", "n": 10 }]
           },
           {
             "id": "cafe5",
@@ -1735,7 +1625,8 @@
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 4 }],
             "seconds": 12,
             "unlock": "terrasse",
-            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
+            "role": "rest"
           },
           {
             "id": "cab5",
@@ -1746,7 +1637,10 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 4 }],
-            "seconds": 8
+            "seconds": 8,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "walk", "n": 15 }]
           },
           {
             "id": "garden5",
@@ -1759,7 +1653,9 @@
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "wood", "n": 4 }],
             "seconds": 12,
             "unlock": "piece_garden5",
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "role": "court",
+            "places": 2
           },
           {
             "id": "thing5",
@@ -1771,7 +1667,9 @@
             "steps": 1,
             "group": 4,
             "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
-            "seconds": 6
+            "seconds": 6,
+            "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+            "role": "decor"
           },
           {
             "id": "town4",
@@ -1788,7 +1686,7 @@
               { "id": "glass", "n": 2 }
             ],
             "seconds": 60,
-            "gives": { "beds": 6, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
             "id": "step4",
@@ -1806,7 +1704,7 @@
             ],
             "seconds": 80,
             "unlock": "piece_step4",
-            "gives": { "beds": 9, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "beds": 4, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
             "id": "tall4",
@@ -1824,7 +1722,8 @@
             ],
             "seconds": 110,
             "unlock": "piece_tall4",
-            "gives": { "beds": 12, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 4 },
+            "asks": ["gate4"]
           },
           {
             "id": "gate4",
@@ -1842,7 +1741,9 @@
             ],
             "seconds": 70,
             "unlock": "piece_gate4",
-            "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 4 },
+            "role": "key",
+            "most": 1
           },
           {
             "id": "terrace4",
@@ -1855,7 +1756,10 @@
             "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 2 }],
             "seconds": 45,
             "unlock": "piece_terrace4",
-            "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "dweller": "townsman", "dwellerAge": 4 },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "work", "n": 10 }]
           },
           {
             "id": "turret4",
@@ -1868,7 +1772,10 @@
             "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 1 }],
             "seconds": 45,
             "unlock": "piece_turret4",
-            "gives": { "beds": 1, "dweller": "townsman", "dwellerAge": 4 }
+            "gives": { "dweller": "townsman", "dwellerAge": 4 },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "walk", "n": 10 }]
           },
           {
             "id": "cafe4",
@@ -1881,7 +1788,9 @@
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 4 }],
             "seconds": 12,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
-            "unlock": "piece_cafe4"
+            "unlock": "piece_cafe4",
+            "role": "rest",
+            "bonus": [{ "on": "food", "n": 10 }]
           },
           {
             "id": "garden4",
@@ -1894,7 +1803,9 @@
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "wood", "n": 4 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
-            "unlock": "piece_garden4"
+            "unlock": "piece_garden4",
+            "role": "court",
+            "places": 2
           },
           {
             "id": "thing4",
@@ -1906,7 +1817,9 @@
             "steps": 1,
             "group": 4,
             "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
-            "seconds": 6
+            "seconds": 6,
+            "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+            "role": "decor"
           },
           {
             "id": "wing3",
@@ -1923,7 +1836,7 @@
               { "id": "hinge", "n": 1 }
             ],
             "seconds": 40,
-            "gives": { "beds": 4, "dweller": "craftsman", "dwellerAge": 3 }
+            "gives": { "beds": 2, "dweller": "craftsman", "dwellerAge": 3 }
           },
           {
             "id": "house3",
@@ -1941,7 +1854,7 @@
               { "id": "hinge", "n": 2 }
             ],
             "seconds": 60,
-            "gives": { "beds": 7, "dweller": "craftsman", "dwellerAge": 3 }
+            "gives": { "beds": 4, "dweller": "craftsman", "dwellerAge": 3 }
           },
           {
             "id": "work3",
@@ -1959,7 +1872,8 @@
             ],
             "seconds": 50,
             "unlock": "piece_work3",
-            "gives": { "beds": 4, "dweller": "craftsman", "dwellerAge": 3 }
+            "gives": { "beds": 3, "dweller": "craftsman", "dwellerAge": 3 },
+            "bonus": [{ "on": "work", "n": 10 }]
           },
           {
             "id": "turret3",
@@ -1972,7 +1886,10 @@
             "cost": [{ "id": "brick", "n": 8 }, { "id": "beam", "n": 2 }, { "id": "plank", "n": 4 }],
             "seconds": 35,
             "unlock": "piece_turret3",
-            "gives": { "beds": 1, "dweller": "craftsman", "dwellerAge": 3 }
+            "gives": { "dweller": "craftsman", "dwellerAge": 3 },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "walk", "n": 10 }]
           },
           {
             "id": "orchard3",
@@ -1985,7 +1902,9 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
-            "unlock": "piece_orchard3"
+            "unlock": "piece_orchard3",
+            "role": "court",
+            "places": 2
           },
           {
             "id": "cabin2",
@@ -1997,7 +1916,7 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 10 }, { "id": "plank", "n": 6 }],
             "seconds": 25,
-            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 2 }
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 2 }
           },
           {
             "id": "lodge2",
@@ -2010,7 +1929,7 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 14 }, { "id": "plank", "n": 10 }, { "id": "rope", "n": 2 }],
             "seconds": 35,
-            "gives": { "beds": 5, "dweller": "villager", "dwellerAge": 2 }
+            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 2 }
           },
           {
             "id": "hall2",
@@ -2028,7 +1947,7 @@
               { "id": "cutstone", "n": 2 }
             ],
             "seconds": 45,
-            "gives": { "beds": 6, "dweller": "villager", "dwellerAge": 2 }
+            "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 2 }
           },
           {
             "id": "porch2",
@@ -2041,18 +1960,8 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }],
             "seconds": 10,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
-            "unlock": "piece_porch2"
-          },
-          {
-            "id": "shed2",
-            "name": "Bûcher",
-            "text": "Le bois fendu, à l’abri sous ses bardeaux.",
-            "target": "shed2",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "plank", "n": 2 }],
-            "seconds": 10
+            "unlock": "piece_porch2",
+            "role": "rest"
           },
           {
             "id": "garden2",
@@ -2064,7 +1973,11 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 4 }],
             "seconds": 10,
-            "unlock": "piece_garden2"
+            "unlock": "piece_garden2",
+            "seats": { "n": 1, "does": ["rest", "chat"] },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 10 }]
           },
           {
             "id": "orchard2",
@@ -2077,7 +1990,9 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
-            "unlock": "piece_orchard2"
+            "unlock": "piece_orchard2",
+            "role": "court",
+            "places": 2
           },
           {
             "id": "thing2",
@@ -2089,12 +2004,14 @@
             "steps": 1,
             "group": 3,
             "cost": [{ "id": "wood", "n": 3 }],
-            "seconds": 5
+            "seconds": 5,
+            "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+            "role": "decor"
           },
           {
             "id": "hut",
-            "name": "Hutte ronde",
-            "text": "Une hutte de peaux sur ses perches : 2 lits d’habitants.",
+            "name": "Grande hutte de chaume",
+            "text": "Une hutte ronde sous un grand toit de chaume : 2 lits d’habitants.",
             "target": "hut",
             "bias": "radial",
             "targetFirst": true,
@@ -2105,20 +2022,20 @@
           },
           {
             "id": "oval",
-            "name": "Hutte ovale",
-            "text": "Une hutte plus longue, à deux foyers : 3 lits d’habitants.",
+            "name": "Dôme de mammouth",
+            "text": "Des peaux tendues sur des os de mammouth : 3 lits d’habitants.",
             "target": "oval",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 8 }, { "id": "hide", "n": 1 }],
             "seconds": 20,
-            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "twin",
-            "name": "Huttes jumelles",
-            "text": "Deux huttes sous un même passage : 4 lits d’habitants.",
+            "name": "Butte de terre",
+            "text": "Une maison sous l’herbe, murs de terre et de pierre : 4 lits d’habitants.",
             "target": "twin",
             "bias": "radial",
             "targetFirst": true,
@@ -2126,12 +2043,12 @@
             "cost": [{ "id": "wood", "n": 14 }, { "id": "thatch", "n": 4 }, { "id": "rope", "n": 2 }],
             "seconds": 25,
             "unlock": "piece_twin",
-            "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 1 }
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "longhut",
-            "name": "Longue hutte",
-            "text": "Un long toit de chaume pour toute une famille : 5 lits d’habitants.",
+            "name": "Hutte d’écorce",
+            "text": "Un toit d’écorce autour d’un feu, pour toute une famille : 5 lits d’habitants.",
             "target": "longhut",
             "bias": "radial",
             "targetFirst": true,
@@ -2139,7 +2056,7 @@
             "cost": [{ "id": "wood", "n": 18 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
             "unlock": "piece_longhut",
-            "gives": { "beds": 5, "dweller": "villager", "dwellerAge": 1 }
+            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "patch",
@@ -2150,7 +2067,10 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 4 }],
-            "seconds": 8
+            "seconds": 8,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 10 }]
           },
           {
             "id": "shade",
@@ -2162,7 +2082,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
-            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
+            "role": "rest"
           },
           {
             "id": "plaza",
@@ -2174,191 +2095,59 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 30 }, { "id": "beam", "n": 8 }, { "id": "glass", "n": 6 }],
             "seconds": 80,
-            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "kiosk",
+            "name": "Kiosque",
+            "text": "Kiosque",
+            "target": "kiosk",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 6 }],
+            "seconds": 20,
+            "unlock": "kiosque",
+            "seats": { "n": 2, "does": ["sit", "rest", "eat"] },
+            "gives": { "work": { "build": "kiosk" } },
+            "role": "rest"
+          },
+          {
+            "id": "postercolumn",
+            "name": "Colonne à affiches",
+            "text": "Colonne à affiches",
+            "target": "postercolumn",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 6 }],
+            "seconds": 20,
+            "unlock": "affiches",
+            "seats": { "n": 2, "does": ["sit", "rest", "eat"] },
+            "gives": { "work": { "build": "postercolumn" } },
+            "role": "decor"
+          },
+          {
+            "id": "cafetables",
+            "name": "Terrasse de café",
+            "text": "Terrasse de café",
+            "target": "cafetables",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 6 }],
+            "seconds": 20,
+            "unlock": "terrasse",
+            "seats": { "n": 2, "does": ["sit", "rest", "eat"] },
+            "gives": { "work": { "build": "cafetables" } },
+            "role": "rest"
           }
         ],
-        "tiers": [
-          {
-            "upTo": 4,
-            "most": {
-              "loft5": 2,
-              "brick5": 1,
-              "block5": 0,
-              "corner5": 0,
-              "gate5": 0,
-              "winter5": 0,
-              "lift5": 0,
-              "cafe5": 1,
-              "cab5": 0,
-              "garden5": 1,
-              "thing5": 1,
-              "town4": 1,
-              "step4": 1,
-              "tall4": 0,
-              "gate4": 0,
-              "terrace4": 0,
-              "turret4": 0,
-              "cafe4": 1,
-              "garden4": 1,
-              "thing4": 1,
-              "wing3": 1,
-              "house3": 0,
-              "work3": 0,
-              "turret3": 0,
-              "orchard3": 0,
-              "cabin2": 1,
-              "lodge2": 0,
-              "hall2": 0,
-              "porch2": 0,
-              "shed2": 0,
-              "garden2": 0,
-              "orchard2": 0,
-              "thing2": 0,
-              "hut": 0,
-              "oval": 0,
-              "twin": 0,
-              "longhut": 0,
-              "patch": 0,
-              "shade": 0,
-              "plaza": 0
-            }
-          },
-          {
-            "upTo": 6,
-            "most": {
-              "loft5": 3,
-              "brick5": 2,
-              "block5": 1,
-              "corner5": 0,
-              "gate5": 1,
-              "winter5": 0,
-              "lift5": 0,
-              "cafe5": 1,
-              "cab5": 1,
-              "garden5": 1,
-              "thing5": 2,
-              "town4": 2,
-              "step4": 1,
-              "tall4": 0,
-              "gate4": 0,
-              "terrace4": 0,
-              "turret4": 0,
-              "cafe4": 1,
-              "garden4": 1,
-              "thing4": 1,
-              "wing3": 1,
-              "house3": 0,
-              "work3": 0,
-              "turret3": 0,
-              "orchard3": 0,
-              "cabin2": 1,
-              "lodge2": 0,
-              "hall2": 0,
-              "porch2": 0,
-              "shed2": 0,
-              "garden2": 0,
-              "orchard2": 0,
-              "thing2": 0,
-              "hut": 0,
-              "oval": 0,
-              "twin": 0,
-              "longhut": 0,
-              "patch": 0,
-              "shade": 0,
-              "plaza": 1
-            }
-          },
-          {
-            "upTo": 14,
-            "most": {
-              "loft5": 4,
-              "brick5": 4,
-              "block5": 4,
-              "corner5": 4,
-              "gate5": 3,
-              "winter5": 1,
-              "lift5": 1,
-              "cafe5": 1,
-              "cab5": 1,
-              "garden5": 2,
-              "thing5": 4,
-              "town4": 3,
-              "step4": 2,
-              "tall4": 1,
-              "gate4": 0,
-              "terrace4": 1,
-              "turret4": 1,
-              "cafe4": 1,
-              "garden4": 1,
-              "thing4": 2,
-              "wing3": 1,
-              "house3": 1,
-              "work3": 0,
-              "turret3": 0,
-              "orchard3": 1,
-              "cabin2": 1,
-              "lodge2": 1,
-              "hall2": 0,
-              "porch2": 1,
-              "shed2": 1,
-              "garden2": 1,
-              "orchard2": 0,
-              "thing2": 1,
-              "hut": 1,
-              "oval": 0,
-              "twin": 0,
-              "longhut": 0,
-              "patch": 1,
-              "shade": 1,
-              "plaza": 1
-            }
-          },
-          {
-            "upTo": 30,
-            "most": {
-              "loft5": 8,
-              "brick5": 6,
-              "block5": 5,
-              "corner5": 3,
-              "gate5": 2,
-              "winter5": 1,
-              "lift5": 2,
-              "cafe5": 2,
-              "cab5": 2,
-              "garden5": 3,
-              "thing5": 6,
-              "town4": 4,
-              "step4": 4,
-              "tall4": 2,
-              "gate4": 1,
-              "terrace4": 1,
-              "turret4": 1,
-              "cafe4": 2,
-              "garden4": 2,
-              "thing4": 4,
-              "wing3": 1,
-              "house3": 1,
-              "work3": 1,
-              "turret3": 1,
-              "orchard3": 1,
-              "cabin2": 1,
-              "lodge2": 1,
-              "hall2": 1,
-              "porch2": 1,
-              "shed2": 1,
-              "garden2": 1,
-              "orchard2": 1,
-              "thing2": 1,
-              "hut": 1,
-              "oval": 1,
-              "twin": 1,
-              "longhut": 1,
-              "patch": 1,
-              "shade": 1,
-              "plaza": 1
-            }
-          }
-        ]
+        "family": "home",
+        "levels": [{ "start": 2 }, { "start": 3 }, { "start": 4 }]
       }
     },
     {
@@ -2449,12 +2238,13 @@
               { "id": "steel", "n": 2 }
             ],
             "seconds": 60,
-            "gives": { "work": { "build": "study5" } }
+            "role": "key",
+            "most": 1
           },
           {
             "id": "calc5",
             "name": "Machine à calculer",
-            "text": "Des roues qui comptent toutes seules : deux places pour chercher, un métier de l’âge 5.",
+            "text": "Du papier et un engrenage deviennent des plans de machine.",
             "target": "calc5",
             "bias": "radial",
             "targetFirst": true,
@@ -2462,12 +2252,13 @@
             "cost": [{ "id": "brick", "n": 20 }, { "id": "gear", "n": 10 }, { "id": "steel", "n": 6 }],
             "seconds": 70,
             "unlock": "piece_calc5",
-            "gives": { "work": { "build": "study5" } }
+            "gives": { "work": { "build": "drawingoffice" } },
+            "asks": ["gate5"]
           },
           {
             "id": "press5",
             "name": "Imprimerie des cartes",
-            "text": "Des archives : 900 pièces (15 piles) de plus pour le savoir de l’âge 5.",
+            "text": "Du papier et une boussole deviennent des cartes marines.",
             "target": "press5",
             "bias": "radial",
             "targetFirst": true,
@@ -2480,7 +2271,7 @@
             ],
             "seconds": 45,
             "unlock": "piece_press5",
-            "gives": { "capacity": 900, "storeAge": 5 }
+            "gives": { "work": { "build": "cartographer" } }
           },
           {
             "id": "plans5",
@@ -2498,7 +2289,8 @@
             ],
             "seconds": 100,
             "unlock": "piece_plans5",
-            "gives": { "capacity": 2400, "storeAge": 5 }
+            "gives": { "capacity": 2400, "storeAge": 5 },
+            "accepts": ["chart", "blueprint"]
           },
           {
             "id": "light5",
@@ -2524,7 +2316,10 @@
             "cost": [{ "id": "cutstone", "n": 16 }, { "id": "plank", "n": 8 }, { "id": "pipe", "n": 4 }],
             "seconds": 40,
             "unlock": "piece_basin5",
-            "seats": { "n": 4, "does": ["sit", "chat", "rest"] }
+            "seats": { "n": 4, "does": ["sit", "chat", "rest"] },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "workshops", "n": 5 }]
           },
           {
             "id": "palm5",
@@ -2537,7 +2332,10 @@
             "cost": [{ "id": "cutstone", "n": 6 }, { "id": "plank", "n": 6 }, { "id": "bucket", "n": 2 }],
             "seconds": 30,
             "unlock": "piece_palm5",
-            "gives": { "work": { "build": "jardin" } }
+            "gives": { "work": { "build": "jardin" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 5 }]
           },
           {
             "id": "read5",
@@ -2550,7 +2348,8 @@
             "cost": [{ "id": "plank", "n": 8 }, { "id": "paper", "n": 4 }],
             "seconds": 16,
             "unlock": "piece_read5",
-            "seats": { "n": 4, "does": ["sit", "chat", "rest"] }
+            "seats": { "n": 4, "does": ["sit", "chat", "rest"] },
+            "role": "rest"
           },
           {
             "id": "thing5",
@@ -2562,7 +2361,8 @@
             "steps": 1,
             "group": 2,
             "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }],
-            "seconds": 8
+            "seconds": 8,
+            "role": "decor"
           },
           {
             "id": "elder",
@@ -2596,7 +2396,8 @@
               { "id": "lamp", "n": 1 }
             ],
             "seconds": 30,
-            "gives": { "work": { "build": "study2" } }
+            "gives": { "work": { "build": "study2" } },
+            "asks": ["elder"]
           },
           {
             "id": "script",
@@ -2613,12 +2414,13 @@
               { "id": "cloth", "n": 2 }
             ],
             "seconds": 45,
-            "gives": { "work": { "build": "study3" } }
+            "gives": { "work": { "build": "study3" } },
+            "asks": ["long"]
           },
           {
             "id": "alchemy",
             "name": "Tour de l’alchimiste",
-            "text": "Deux places pour chercher, un métier de l’âge 3.",
+            "text": "De la toile et du cuivre deviennent des fioles de métal.",
             "target": "alchemy",
             "bias": "radial",
             "targetFirst": true,
@@ -2629,8 +2431,8 @@
               { "id": "copper_ingot", "n": 4 }
             ],
             "seconds": 45,
-            "unlock": "piece_alchemy",
-            "gives": { "work": { "build": "study3" } }
+            "unlock": "ecritoire",
+            "gives": { "work": { "build": "scriptorium" } }
           },
           {
             "id": "wing",
@@ -2642,7 +2444,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 4 }, { "id": "nail", "n": 6 }],
             "seconds": 60,
-            "gives": { "work": { "build": "study4" } }
+            "gives": { "work": { "build": "study4" } },
+            "asks": ["script"]
           },
           {
             "id": "niche",
@@ -2654,7 +2457,8 @@
             "steps": 1,
             "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
-            "gives": { "capacity": 120, "storeAge": 1 }
+            "gives": { "capacity": 120, "storeAge": 1 },
+            "accepts": ["tablet"]
           },
           {
             "id": "tablets",
@@ -2667,7 +2471,8 @@
             "cost": [{ "id": "plank", "n": 8 }, { "id": "clay", "n": 6 }],
             "seconds": 16,
             "unlock": "piece_tablets",
-            "gives": { "capacity": 180, "storeAge": 2 }
+            "gives": { "capacity": 180, "storeAge": 2 },
+            "accepts": ["bark", "soot"]
           },
           {
             "id": "loft",
@@ -2680,7 +2485,8 @@
             "cost": [{ "id": "beam", "n": 4 }, { "id": "cutstone", "n": 8 }, { "id": "nail", "n": 3 }],
             "seconds": 30,
             "unlock": "piece_scrolls",
-            "gives": { "capacity": 300, "storeAge": 3 }
+            "gives": { "capacity": 300, "storeAge": 3 },
+            "accepts": ["scroll"]
           },
           {
             "id": "library",
@@ -2698,7 +2504,8 @@
             ],
             "seconds": 60,
             "unlock": "piece_library",
-            "gives": { "capacity": 720, "storeAge": 3 }
+            "gives": { "capacity": 720, "storeAge": 3 },
+            "accepts": ["scroll"]
           },
           {
             "id": "dome",
@@ -2716,7 +2523,8 @@
             ],
             "seconds": 100,
             "unlock": "piece_dome",
-            "gives": { "capacity": 1800, "storeAge": 4 }
+            "gives": { "capacity": 1800, "storeAge": 4 },
+            "accepts": ["book", "paper"]
           },
           {
             "id": "scope",
@@ -2729,7 +2537,10 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 12 }, { "id": "glass", "n": 6 }, { "id": "steel", "n": 3 }],
             "seconds": 50,
-            "seats": { "n": 2, "does": ["rest", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "chat"] },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "walk", "n": 5 }]
           },
           {
             "id": "theatre",
@@ -2742,7 +2553,9 @@
             "cost": [{ "id": "cutstone", "n": 24 }, { "id": "paper", "n": 4 }],
             "seconds": 50,
             "seats": { "n": 8, "does": ["sit", "chat", "rest"] },
-            "unlock": "piece_theatre"
+            "unlock": "piece_theatre",
+            "role": "rest",
+            "bonus": [{ "on": "work", "n": 5 }]
           },
           {
             "id": "glass",
@@ -2755,7 +2568,10 @@
             "cost": [{ "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }, { "id": "cutstone", "n": 6 }],
             "seconds": 40,
             "unlock": "piece_glass",
-            "gives": { "work": { "build": "jardin" } }
+            "gives": { "work": { "build": "jardin" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "harvest", "n": 5 }]
           },
           {
             "id": "herbs",
@@ -2768,7 +2584,10 @@
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }],
             "seconds": 12,
             "unlock": "piece_herbs",
-            "gives": { "work": { "build": "jardin" } }
+            "gives": { "work": { "build": "jardin" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 5 }]
           },
           {
             "id": "gallery4",
@@ -2781,7 +2600,9 @@
             "cost": [{ "id": "cutstone", "n": 14 }, { "id": "beam", "n": 2 }],
             "seconds": 24,
             "seats": { "n": 2, "does": ["rest", "chat"] },
-            "unlock": "piece_gallery4"
+            "unlock": "piece_gallery4",
+            "role": "court",
+            "places": 2
           },
           {
             "id": "thing4",
@@ -2793,7 +2614,8 @@
             "steps": 1,
             "group": 3,
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
-            "seconds": 8
+            "seconds": 8,
+            "role": "decor"
           },
           {
             "id": "orrery",
@@ -2805,139 +2627,64 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 6 }],
             "seconds": 80,
-            "seats": { "n": 10, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "lighthouse",
+            "name": "Phare",
+            "text": "Le grand phare du Quartier des sciences. L’allumer ouvre l’âge 6.",
+            "target": "lighthouse",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 100 },
+              { "id": "crate", "n": 40 },
+              { "id": "pulley", "n": 40 },
+              { "id": "glass", "n": 40 },
+              { "id": "preserves", "n": 40 },
+              { "id": "book", "n": 40 },
+              { "id": "compass", "n": 20 },
+              { "id": "chart", "n": 20 },
+              { "id": "cheese", "n": 20 },
+              { "id": "brick", "n": 80 },
+              { "id": "steel", "n": 40 },
+              { "id": "gear", "n": 40 },
+              { "id": "rail", "n": 40 },
+              { "id": "machine_part", "n": 24 }
+            ],
+            "seconds": 20,
+            "unlock": "phare",
+            "gives": { "work": { "build": "lighthouse" } },
+            "role": "monument",
+            "most": 1
+          },
+          {
+            "id": "watchtower",
+            "name": "Tour de guet",
+            "text": "On voit loin : la brume recule autour de la ville.",
+            "target": "watchtower",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 15 },
+              { "id": "cutstone", "n": 20 },
+              { "id": "compass", "n": 1 },
+              { "id": "glass", "n": 4 }
+            ],
+            "seconds": 20,
+            "unlock": "guet",
+            "gives": { "work": { "build": "watchtower" } },
+            "role": "key",
+            "most": 1
           }
         ],
-        "tiers": [
-          {
-            "upTo": 4,
-            "most": {
-              "study5": 3,
-              "gate5": 0,
-              "calc5": 0,
-              "press5": 1,
-              "plans5": 0,
-              "light5": 0,
-              "basin5": 0,
-              "palm5": 0,
-              "read5": 1,
-              "thing5": 1,
-              "elder": 0,
-              "long": 0,
-              "script": 0,
-              "alchemy": 0,
-              "wing": 2,
-              "niche": 0,
-              "tablets": 1,
-              "loft": 1,
-              "library": 0,
-              "dome": 0,
-              "scope": 0,
-              "theatre": 0,
-              "glass": 0,
-              "herbs": 1,
-              "gallery4": 1,
-              "thing4": 1,
-              "orrery": 0
-            }
-          },
-          {
-            "upTo": 6,
-            "most": {
-              "study5": 3,
-              "gate5": 1,
-              "calc5": 1,
-              "press5": 1,
-              "plans5": 1,
-              "light5": 1,
-              "basin5": 1,
-              "palm5": 1,
-              "read5": 1,
-              "thing5": 2,
-              "elder": 1,
-              "long": 1,
-              "script": 1,
-              "alchemy": 1,
-              "wing": 3,
-              "niche": 1,
-              "tablets": 1,
-              "loft": 1,
-              "library": 0,
-              "dome": 1,
-              "scope": 1,
-              "theatre": 1,
-              "glass": 1,
-              "herbs": 1,
-              "gallery4": 2,
-              "thing4": 3,
-              "orrery": 1
-            }
-          },
-          {
-            "upTo": 14,
-            "most": {
-              "study5": 5,
-              "gate5": 1,
-              "calc5": 1,
-              "press5": 2,
-              "plans5": 1,
-              "light5": 1,
-              "basin5": 1,
-              "palm5": 1,
-              "read5": 1,
-              "thing5": 3,
-              "elder": 1,
-              "long": 1,
-              "script": 1,
-              "alchemy": 1,
-              "wing": 3,
-              "niche": 1,
-              "tablets": 1,
-              "loft": 1,
-              "library": 0,
-              "dome": 1,
-              "scope": 1,
-              "theatre": 1,
-              "glass": 1,
-              "herbs": 1,
-              "gallery4": 2,
-              "thing4": 3,
-              "orrery": 1
-            }
-          },
-          {
-            "upTo": 30,
-            "most": {
-              "study5": 7,
-              "gate5": 2,
-              "calc5": 2,
-              "press5": 2,
-              "plans5": 2,
-              "light5": 1,
-              "basin5": 1,
-              "palm5": 2,
-              "read5": 2,
-              "thing5": 5,
-              "elder": 1,
-              "long": 1,
-              "script": 1,
-              "alchemy": 2,
-              "wing": 4,
-              "niche": 2,
-              "tablets": 3,
-              "loft": 2,
-              "library": 1,
-              "dome": 1,
-              "scope": 1,
-              "theatre": 1,
-              "glass": 2,
-              "herbs": 3,
-              "gallery4": 3,
-              "thing4": 4,
-              "orrery": 1
-            }
-          }
-        ]
+        "family": "research",
+        "levels": [{ "start": 2 }, { "start": 4 }, { "start": 6 }]
       }
     },
     {
@@ -2992,7 +2739,9 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 20 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 8 }],
             "seconds": 55,
-            "gives": { "capacity": 1200, "storeAge": 5 }
+            "gives": { "capacity": 1200, "storeAge": 5 },
+            "branch": "tools",
+            "accepts": ["crate", "pulley", "compass"]
           },
           {
             "id": "gate5",
@@ -3004,7 +2753,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 14 }, { "id": "beam", "n": 6 }, { "id": "nail", "n": 4 }],
             "seconds": 45,
-            "gives": { "capacity": 600, "storeAge": 5 }
+            "role": "court",
+            "places": 2
           },
           {
             "id": "sort5",
@@ -3022,7 +2772,10 @@
             ],
             "seconds": 90,
             "unlock": "entrepot_tri",
-            "gives": { "capacity": 3000 }
+            "gives": { "capacity": 3000 },
+            "role": "key",
+            "most": 1,
+            "opens": "branch"
           },
           {
             "id": "cellar5",
@@ -3035,7 +2788,9 @@
             "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 12 }, { "id": "plank", "n": 6 }],
             "seconds": 55,
             "unlock": "piece_cellar5",
-            "gives": { "capacity": 1500, "storeAge": 5 }
+            "gives": { "capacity": 1500, "storeAge": 5 },
+            "branch": "food",
+            "accepts": ["cheese", "fruit"]
           },
           {
             "id": "iron5",
@@ -3048,7 +2803,10 @@
             "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 8 }, { "id": "beam", "n": 6 }],
             "seconds": 60,
             "unlock": "piece_iron5",
-            "gives": { "capacity": 1800, "storeAge": 5 }
+            "gives": { "capacity": 1800, "storeAge": 5 },
+            "branch": "metals",
+            "accepts": ["rail", "pipe"],
+            "asks": ["crane5"]
           },
           {
             "id": "jar5",
@@ -3061,7 +2819,9 @@
             "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 8 }, { "id": "pot", "n": 4 }],
             "seconds": 55,
             "unlock": "piece_jar5",
-            "gives": { "capacity": 1500, "storeAge": 5 }
+            "gives": { "capacity": 1500, "storeAge": 5 },
+            "branch": "food",
+            "accepts": ["preserves"]
           },
           {
             "id": "load5",
@@ -3079,7 +2839,10 @@
             ],
             "seconds": 60,
             "unlock": "piece_load5",
-            "gives": { "capacity": 1800, "storeAge": 5 }
+            "gives": { "capacity": 1800, "storeAge": 5 },
+            "branch": "pieces",
+            "accepts": ["gear", "piston", "machine_part", "boiler_part"],
+            "asks": ["crane5"]
           },
           {
             "id": "relay5",
@@ -3091,7 +2854,10 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 10 }, { "id": "brick", "n": 6 }, { "id": "rope", "n": 4 }],
             "seconds": 25,
-            "gives": { "work": { "build": "relay", "porters": 3 } }
+            "gives": { "work": { "build": "relay", "porters": 3 } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "carry", "n": 25 }]
           },
           {
             "id": "scale5",
@@ -3103,7 +2869,10 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 6 }, { "id": "iron_ingot", "n": 3 }],
             "seconds": 14,
-            "seats": { "n": 2, "does": ["chat", "rest"] }
+            "seats": { "n": 2, "does": ["chat", "rest"] },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "capacity", "n": 20, "for": ["metals", "pieces"] }]
           },
           {
             "id": "thing5",
@@ -3115,7 +2884,8 @@
             "steps": 1,
             "group": 2,
             "cost": [{ "id": "plank", "n": 3 }],
-            "seconds": 6
+            "seconds": 6,
+            "role": "decor"
           },
           {
             "id": "depot",
@@ -3127,73 +2897,194 @@
             "steps": 1,
             "cost": [{ "id": "beam", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "crate", "n": 6 }],
             "seconds": 70,
-            "seats": { "n": 8, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 8, "does": ["chat", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "port",
+            "name": "Port",
+            "text": "Se pose au bord de l’eau : il ouvre les liaisons en bateau.",
+            "target": "port",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 20 },
+              { "id": "cutstone", "n": 20 },
+              { "id": "crate", "n": 8 },
+              { "id": "pulley", "n": 4 }
+            ],
+            "seconds": 20,
+            "unlock": "port",
+            "gives": { "work": { "build": "port" } },
+            "role": "key",
+            "most": 1,
+            "near": "water"
+          },
+          {
+            "id": "caravanserai",
+            "name": "Caravansérail",
+            "text": "Caravansérail",
+            "target": "caravanserai",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 20 },
+              { "id": "brick", "n": 30 },
+              { "id": "crate", "n": 10 },
+              { "id": "preserves", "n": 6 }
+            ],
+            "seconds": 20,
+            "unlock": "caravane",
+            "gives": { "work": { "build": "caravanserai" } },
+            "role": "key",
+            "most": 1
+          },
+          {
+            "id": "trade",
+            "name": "Comptoir",
+            "text": "Ses marchands vont échanger avec les villages reliés par un chemin.",
+            "target": "trade",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "plank" }, { "n": 8, "id": "brick" }, { "n": 4, "id": "rope" }],
+            "seconds": 20,
+            "gives": { "work": { "build": "tradepost" } },
+            "role": "bonus",
+            "most": 1
+          },
+          {
+            "id": "crane5",
+            "name": "Grue à vapeur",
+            "text": "Une grue et ses caisses : on s’y repose entre deux charges.",
+            "target": "crane5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "iron_ingot", "n": 4 }],
+            "seconds": 20,
+            "role": "key",
+            "most": 1
           }
         ],
-        "tiers": [
+        "family": "store",
+        "levels": [
+          { "start": 2, "branches": 1, "trades": 3 },
+          { "start": 4, "branches": 1, "trades": 4 },
+          { "start": 6, "branches": 1, "trades": 5 }
+        ]
+      }
+    },
+    {
+      "id": "grow_farm2",
+      "grows": {
+        "kinds": [
           {
-            "upTo": 4,
-            "most": {
-              "dock5": 3,
-              "gate5": 0,
-              "sort5": 0,
-              "cellar5": 1,
-              "iron5": 1,
-              "jar5": 1,
-              "load5": 0,
-              "relay5": 1,
-              "scale5": 1,
-              "thing5": 1,
-              "depot": 0
-            }
+            "id": "dairy",
+            "name": "Fromagerie",
+            "text": "Fromagerie",
+            "target": "dairy",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "plank", "n": 10 }, { "id": "pot", "n": 4 }],
+            "seconds": 20,
+            "unlock": "fromagerie",
+            "gives": { "work": { "build": "dairy" } },
+            "branch": "kitchen",
+            "asks": ["goat"]
           },
           {
-            "upTo": 6,
-            "most": {
-              "dock5": 4,
-              "gate5": 1,
-              "sort5": 1,
-              "cellar5": 1,
-              "iron5": 1,
-              "jar5": 1,
-              "load5": 1,
-              "relay5": 1,
-              "scale5": 1,
-              "thing5": 1,
-              "depot": 1
-            }
+            "id": "orchard",
+            "name": "Verger",
+            "text": "Verger",
+            "target": "orchard",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }, { "id": "bucket", "n": 2 }],
+            "seconds": 20,
+            "unlock": "vergers",
+            "gives": { "work": { "build": "orchard" } },
+            "branch": "crops"
           },
           {
-            "upTo": 14,
-            "most": {
-              "dock5": 6,
-              "gate5": 1,
-              "sort5": 1,
-              "cellar5": 2,
-              "iron5": 2,
-              "jar5": 2,
-              "load5": 1,
-              "relay5": 2,
-              "scale5": 1,
-              "thing5": 3,
-              "depot": 1
-            }
+            "id": "thresher5",
+            "name": "Batteuse à vapeur",
+            "text": "Elle bat le blé pendant qu’on moissonne.",
+            "target": "thresher5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 6, "id": "plank" }, { "n": 6, "id": "steel" }, { "n": 4, "id": "gear" }],
+            "seconds": 20,
+            "unlock": "engrenages",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 25, "for": ["crops"] }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_harvest1",
+      "grows": {
+        "kinds": [
+          {
+            "id": "saw5",
+            "name": "Scie à vapeur mobile",
+            "text": "Elle débite sur place le bois et la pierre.",
+            "target": "saw5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "brick" }, { "n": 6, "id": "steel" }, { "n": 4, "id": "gear" }],
+            "seconds": 20,
+            "unlock": "engrenages",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 20, "for": ["forest", "stone"] }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_mine2",
+      "grows": {
+        "kinds": [
+          {
+            "id": "pump5",
+            "name": "Pompe à vapeur",
+            "text": "Les galeries restent au sec : on creuse plus profond.",
+            "target": "pump5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 14, "id": "brick" }, { "n": 6, "id": "steel" }, { "n": 4, "id": "gear" }],
+            "seconds": 20,
+            "unlock": "engrenages",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 20 }]
           },
           {
-            "upTo": 30,
-            "most": {
-              "dock5": 9,
-              "gate5": 2,
-              "sort5": 2,
-              "cellar5": 3,
-              "iron5": 3,
-              "jar5": 3,
-              "load5": 2,
-              "relay5": 3,
-              "scale5": 2,
-              "thing5": 5,
-              "depot": 1
-            }
+            "id": "track5",
+            "name": "Voie de mine",
+            "text": "Des wagonnets sur rails : les porteurs emportent plus.",
+            "target": "track5",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "rail" }, { "n": 6, "id": "plank" }],
+            "seconds": 20,
+            "unlock": "rail_mine",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "carry", "n": 30 }]
           }
         ]
       }
@@ -3215,7 +3106,7 @@
       "line": "minute",
       "text": "La route commence aux ateliers. Recherche les ateliers de la vapeur et pose-les.",
       "when": { "type": "built", "build": "grow_craft5", "n": 1 },
-      "next": "m_compassmaker"
+      "next": "m_entrepots5"
     },
     {
       "id": "m_compassmaker",
@@ -3234,8 +3125,8 @@
     {
       "id": "m_cartographer",
       "line": "minute",
-      "text": "Recherche le cartographe et ajoute-le aux ateliers : les feux méritent une carte.",
-      "when": { "type": "grown", "build": "grow_craft5", "kind": "map5", "n": 1 },
+      "text": "Recherche l’imprimerie des cartes et ajoute-la au quartier des sciences : les feux méritent une carte.",
+      "when": { "type": "grown", "build": "grow_research5", "kind": "press5", "n": 1 },
       "next": "m_chart"
     },
     {
@@ -3255,8 +3146,8 @@
     {
       "id": "m_orchard",
       "line": "minute",
-      "text": "Des pommes pour la route. Recherche les vergers et pose un verger près d’un four à briques.",
-      "when": { "type": "built", "build": "orchard", "n": 1 },
+      "text": "Des pommes pour la route. Recherche les vergers, puis ajoute un verger à ta Ferme.",
+      "when": { "type": "grown", "build": "grow_farm2", "n": 1, "kind": "orchard" },
       "next": "m_crate"
     },
     {
@@ -3264,14 +3155,14 @@
       "line": "minute",
       "text": "Il faut tout ranger. Recherche les caisses, ajoute une caisserie aux ateliers et sors 10 caisses.",
       "when": { "type": "produced", "item": "crate", "n": 10 },
-      "next": "m_entrepots5"
+      "next": "m_conserves_res"
     },
     {
       "id": "m_entrepots5",
       "line": "minute",
-      "text": "Les caisses s’entassent. Recherche les grands entrepôts, puis pose-les.",
+      "text": "De la place avant tout. Recherche les grands entrepôts avec tes livres, puis pose-les.",
       "when": { "type": "built", "build": "grow_store5", "n": 1 },
-      "next": "m_conserves_res"
+      "next": "m_compassmaker"
     },
     {
       "id": "m_conserves_res",
@@ -3290,8 +3181,8 @@
     {
       "id": "m_caravanserai",
       "line": "minute",
-      "text": "Recherche « La caravane », puis pose un caravansérail : les marchands viennent à toi.",
-      "when": { "type": "built", "build": "caravanserai", "n": 1 },
+      "text": "Recherche « La caravane », puis ajoute un caravansérail aux grands entrepôts.",
+      "when": { "type": "grown", "build": "grow_store5", "n": 1, "kind": "caravanserai" },
       "next": "m_guet_res"
     },
     {
@@ -3304,15 +3195,15 @@
     {
       "id": "m_watchtower",
       "line": "minute",
-      "text": "Pose une tour de guet et regarde au loin.",
-      "when": { "type": "built", "build": "watchtower", "n": 1 },
-      "next": "m_lighthouse"
+      "text": "Ajoute une tour de guet au Quartier des sciences et regarde au loin.",
+      "when": { "type": "grown", "build": "grow_research5", "n": 1, "kind": "watchtower" },
+      "next": "m_poulies_res"
     },
     {
       "id": "m_lighthouse",
       "line": "minute",
-      "text": "Recherche « Le phare », puis bâtis-le, pierre après pierre.",
-      "when": { "type": "built", "build": "lighthouse", "n": 1 },
+      "text": "Recherche « Le phare », puis monte sa tour dans le Quartier des sciences.",
+      "when": { "type": "stage", "build": "lighthouse", "n": 2 },
       "next": "m_gearworks"
     },
     {
@@ -3327,21 +3218,19 @@
       "line": "long",
       "text": "Que les caisses arrivent : 6 par minute.",
       "when": { "type": "rate", "item": "crate", "perMin": 6 },
-      "next": "l_town"
+      "next": "l_gear"
     },
     {
       "id": "l_town",
       "line": "long",
-      "text": "Un grand bourg : 45 habitants.",
-      "when": { "type": "population", "n": 45 },
-      "next": "l_gear"
+      "text": "Un grand bourg : 330 habitants.",
+      "when": { "type": "population", "n": 330 }
     },
     {
       "id": "p_lighthouse",
       "line": "phase",
       "text": "Une grande lumière sur la ville : bâtis le phare.",
-      "when": { "type": "built", "build": "lighthouse", "n": 1 },
-      "next": "p_greatforge"
+      "when": { "type": "age", "n": 6 }
     },
     {
       "id": "m_gearworks",
@@ -3360,8 +3249,8 @@
     {
       "id": "m_drawing",
       "line": "minute",
-      "text": "Recherche le bureau de dessin et ajoute-le aux ateliers : les machines se pensent d'abord.",
-      "when": { "type": "grown", "build": "grow_craft5", "kind": "draw5", "n": 1 },
+      "text": "Recherche la machine à calculer et ajoute-la au quartier des sciences : les machines se pensent d’abord.",
+      "when": { "type": "grown", "build": "grow_research5", "kind": "calc5", "n": 1 },
       "next": "m_blueprint"
     },
     {
@@ -3388,8 +3277,8 @@
     {
       "id": "m_beltarm",
       "line": "minute",
-      "text": "Pose un bras mécanique : il prend derrière et pose devant.",
-      "when": { "type": "built", "build": "beltarm", "n": 1 },
+      "text": "Ajoute un bras mécanique aux ateliers de la vapeur : il prend derrière et pose devant.",
+      "when": { "type": "grown", "build": "grow_craft5", "n": 1, "kind": "arm5" },
       "next": "m_pipe"
     },
     {
@@ -3416,8 +3305,8 @@
     {
       "id": "m_engine",
       "line": "minute",
-      "text": "Pose une machine à vapeur, nourrie de charbon.",
-      "when": { "type": "built", "build": "steamengine", "n": 1 },
+      "text": "Ajoute une machine à vapeur aux ateliers, nourrie de charbon.",
+      "when": { "type": "grown", "build": "grow_craft5", "n": 1, "kind": "engine5" },
       "next": "m_tools_res"
     },
     {
@@ -3458,8 +3347,9 @@
     {
       "id": "m_greatforge",
       "line": "minute",
-      "text": "Bâtis la grande forge.",
-      "when": { "type": "built", "build": "greatforge", "n": 1 }
+      "text": "Ajoute la grande forge aux ateliers de la vapeur : tout le quartier produit plus.",
+      "when": { "type": "grown", "build": "grow_craft5", "n": 1, "kind": "greatforge" },
+      "next": "m_phare_fin"
     },
     {
       "id": "l_gear",
@@ -3473,19 +3363,27 @@
       "line": "long",
       "text": "Des voies partout : 8 rails par minute.",
       "when": { "type": "rate", "item": "rail", "perMin": 8 },
-      "next": "l_solar"
+      "next": "l_town"
     },
     {
-      "id": "l_solar",
-      "line": "long",
-      "text": "Répare le panneau solaire de la capsule.",
-      "when": { "type": "crafted", "recipe": "solar_fixed", "n": 1 }
+      "id": "m_poulies_res",
+      "line": "minute",
+      "text": "Recherche « Les poulies » : la tour du phare en demande.",
+      "when": { "type": "unlocked", "unlock": "poulies" },
+      "next": "m_fromage_res"
     },
     {
-      "id": "p_greatforge",
-      "line": "phase",
-      "text": "Les machines ont besoin d'un coeur : la grande forge.",
-      "when": { "type": "age", "n": 6 }
+      "id": "m_fromage_res",
+      "line": "minute",
+      "text": "Recherche « La fromagerie » : le gardien du phare en vivra.",
+      "when": { "type": "unlocked", "unlock": "fromagerie" },
+      "next": "m_lighthouse"
+    },
+    {
+      "id": "m_phare_fin",
+      "line": "minute",
+      "text": "Finis le phare : sa machinerie et ses rails. L’allumer ouvre l’âge 6.",
+      "when": { "type": "grown", "build": "grow_research5", "n": 1, "kind": "lighthouse" }
     }
   ],
   "unlocks": [
@@ -3515,7 +3413,8 @@
       "needs": ["caisses", "poulies"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["sortinghouse"] }
+      "effects": { "builds": ["sortinghouse"] },
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "vergers",
@@ -3534,7 +3433,7 @@
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["stoneware"] },
-      "needs": ["vergers"]
+      "needs": ["vergers", "piece_canteen5"]
     },
     {
       "id": "fromagerie",
@@ -3564,7 +3463,8 @@
       "needs": ["caisses", "poulies"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["port"] }
+      "effects": { "builds": ["port"] },
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "guet",
@@ -3585,16 +3485,6 @@
       "effects": { "walk": 0.15 }
     },
     {
-      "id": "seconde_ville",
-      "name": "Une seconde ville",
-      "text": "Au loin, une autre terre peut t'attendre et grandir.",
-      "cost": [{ "id": "chart", "n": 30 }],
-      "age": 5,
-      "seconds": 3,
-      "effects": { "towns": true },
-      "needs": ["caravane"]
-    },
-    {
       "id": "fromages",
       "name": "La table des caravanes",
       "text": "Du fromage à chaque repas : le village travaille mieux.",
@@ -3602,17 +3492,18 @@
       "age": 5,
       "seconds": 3,
       "effects": { "fed": { "item": "cheese", "bonus": 0.2 } },
-      "needs": ["fromagerie"]
+      "needs": ["fromagerie"],
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "phare",
       "name": "Le phare",
       "text": "Une grande lumière : autour d'elle, les ateliers vont plus vite.",
-      "cost": [{ "id": "chart", "n": 40 }],
+      "cost": [{ "n": 20, "id": "chart" }],
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["lighthouse"] },
-      "needs": ["caisses", "poulies", "conserves", "fromagerie"]
+      "needs": ["piece_press5"]
     },
     {
       "id": "ville_pierre",
@@ -3621,17 +3512,19 @@
       "cost": [{ "id": "blueprint", "n": 3 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["townblock"] }
+      "effects": { "builds": ["townblock"] },
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "immeuble_angle",
       "name": "L’immeuble d’angle",
       "text": "Un immeuble pour tourner le coin de la rue.",
       "cost": [{ "id": "blueprint", "n": 2 }],
-      "needs": ["ville_pierre"],
+      "needs": ["ville_pierre", "piece_gate5"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["cornerblock"] }
+      "effects": { "builds": ["cornerblock"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "kiosque",
@@ -3641,7 +3534,8 @@
       "needs": ["ville_pierre"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["kiosk"] }
+      "effects": { "builds": ["kiosk"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "affiches",
@@ -3651,7 +3545,8 @@
       "needs": ["ville_pierre"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["postercolumn"] }
+      "effects": { "builds": ["postercolumn"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "terrasse",
@@ -3661,7 +3556,8 @@
       "needs": ["ville_pierre"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["cafetables"] }
+      "effects": { "builds": ["cafetables"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "courroies",
@@ -3670,7 +3566,8 @@
       "cost": [{ "id": "blueprint", "n": 10 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["beltarm"] }
+      "effects": { "builds": ["beltarm"] },
+      "needs": ["vapeur"]
     },
     {
       "id": "tuyauterie",
@@ -3704,11 +3601,12 @@
     {
       "id": "engrenages",
       "name": "Les engrenages",
-      "text": "Des outils à dents : les postes travaillent plus vite.",
+      "text": "Toutes les récoltes vont plus vite. Ouvre la scie mobile, la pompe des mines et la batteuse.",
       "cost": [{ "id": "blueprint", "n": 15 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "posts": 0.2 }
+      "effects": { "posts": 0.2 },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "machines_outils",
@@ -3728,7 +3626,8 @@
       "needs": ["vapeur"],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["steamsaw"] }
+      "effects": { "builds": ["steamsaw"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "maisons_brique",
@@ -3737,7 +3636,8 @@
       "cost": [{ "id": "blueprint", "n": 12 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["brickhouse"] }
+      "effects": { "builds": ["brickhouse"] },
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "fonderie",
@@ -3747,7 +3647,8 @@
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["steamfoundry"] },
-      "needs": ["vapeur"]
+      "needs": ["vapeur"],
+      "stage": { "build": "lighthouse", "n": 4 }
     },
     {
       "id": "rail_mine",
@@ -3763,11 +3664,11 @@
       "id": "grande_forge",
       "name": "La grande forge",
       "text": "Un feu assez grand pour forger tout un âge.",
-      "cost": [{ "id": "blueprint", "n": 25 }],
+      "cost": [{ "n": 15, "id": "blueprint" }],
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["greatforge"] },
-      "needs": ["machines_outils", "rail_mine"]
+      "needs": ["piece_calc5"]
     },
     {
       "id": "ateliers_vapeur",
@@ -3783,7 +3684,7 @@
       "id": "quartier_brique",
       "name": "Le quartier de fer et de brique",
       "text": "Des immeubles de brique en rangées, autour de cours, pour les citadins.",
-      "cost": [{ "id": "book", "n": 12 }, { "id": "scroll", "n": 8 }],
+      "cost": [{ "n": 14, "id": "chart" }],
       "needs": ["cite_pierre", "quartier_sciences"],
       "age": 5,
       "seconds": 3,
@@ -3800,30 +3701,10 @@
       "effects": {}
     },
     {
-      "id": "piece_draw5",
-      "name": "Le bureau de dessin",
-      "text": "Les machines se dessinent avant de se bâtir.",
-      "cost": [{ "id": "chart", "n": 10 }],
-      "needs": ["ateliers_vapeur"],
-      "age": 5,
-      "seconds": 3,
-      "effects": {}
-    },
-    {
       "id": "piece_compass5",
       "name": "Le boussolier",
       "text": "Une aiguille qui montre le nord.",
       "cost": [{ "id": "book", "n": 8 }],
-      "needs": ["ateliers_vapeur"],
-      "age": 5,
-      "seconds": 3,
-      "effects": {}
-    },
-    {
-      "id": "piece_map5",
-      "name": "Le cartographe",
-      "text": "Mettre le monde sur le papier.",
-      "cost": [{ "id": "book", "n": 10 }],
       "needs": ["ateliers_vapeur"],
       "age": 5,
       "seconds": 3,
@@ -3877,7 +3758,8 @@
       "needs": ["quartier_brique"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "piece_garden5",
@@ -3887,7 +3769,8 @@
       "needs": ["quartier_brique"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "quartier_sciences",
@@ -3913,8 +3796,8 @@
       "id": "piece_press5",
       "name": "L’imprimerie des cartes",
       "text": "Garder beaucoup de cartes.",
-      "cost": [{ "id": "chart", "n": 6 }],
-      "needs": ["quartier_sciences"],
+      "cost": [{ "n": 10, "id": "book" }],
+      "needs": ["quartier_sciences", "piece_compass5"],
       "age": 5,
       "seconds": 3,
       "effects": {}
@@ -3924,7 +3807,7 @@
       "name": "La machine à calculer",
       "text": "Des roues qui comptent.",
       "cost": [{ "id": "chart", "n": 10 }],
-      "needs": ["quartier_sciences"],
+      "needs": ["quartier_sciences", "piece_gear5"],
       "age": 5,
       "seconds": 3,
       "effects": {}
@@ -3977,7 +3860,8 @@
       "needs": ["quartier_sciences"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "piece_cellar5",
@@ -3997,27 +3881,30 @@
       "needs": ["grands_entrepots"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "piece_load5",
       "name": "Le quai de chargement",
       "text": "Charger sans attendre.",
       "cost": [{ "id": "chart", "n": 8 }],
-      "needs": ["grands_entrepots", "caisses", "poulies"],
+      "needs": ["grands_entrepots", "caisses", "poulies", "piece_crane5"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "piece_iron5",
       "name": "Le parc à fers",
       "text": "Ranger les longues pièces de fer.",
       "cost": [{ "id": "blueprint", "n": 5 }],
-      "needs": ["grands_entrepots"],
+      "needs": ["grands_entrepots", "piece_crane5"],
       "age": 5,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "lighthouse", "n": 4 }
     }
   ],
   "orders": [
@@ -4038,18 +3925,6 @@
       "perMin": 8,
       "seconds": 120,
       "plans": ["engrenages", "maisons_brique", "fonderie"]
-    }
-  ],
-  "parts": [
-    {
-      "id": "solar",
-      "name": "Panneau solaire",
-      "age": 5,
-      "item": "solar_broken",
-      "fixed": "solar_fixed",
-      "distance": [5, 6],
-      "angle": 70,
-      "text": "Une aile noire qui boit le soleil."
     }
   ],
   "levelCosts": [

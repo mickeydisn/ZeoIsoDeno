@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes1Slim",
+  "style": "lowpoly",
+  "description": "Growing homes, age 1: great thatch hut",
+  "palette": {},
+  "params": {
+    "kind": "thatchHut",
+    "album": true
+  }
+}

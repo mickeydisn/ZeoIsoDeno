@@ -4,7 +4,7 @@
  * cans for a roof. Wire: a giant drum of copper held before the gable, its wires up to a mast on the roof. Pure.
  */
 import { head, hallRows } from "./headTools.ts";
-import { hall6 } from "./crafts6Halls.ts";
+import { hall6 } from "./halls6New.ts";
 import { beam, box, cyl, insulator, layer, type Model, moved, portal, type Primitive, Q, ribbon, rock, rod, sheet, turned, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;

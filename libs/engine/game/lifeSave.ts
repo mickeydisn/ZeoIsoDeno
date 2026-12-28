@@ -1,5 +1,6 @@
 /** Reading back the save fields of the life systems (all optional: an old save has none). */
 import { isObject, isNum } from "../core/json.ts";
+import { giftOf } from "./gift.ts";
 import type { LifePlaced, LifeState } from "./lifeTypes.ts";
 import type { Point, Rise, Stack } from "./types.ts";
 
@@ -27,7 +28,7 @@ function savedRise(v: unknown): { rise?: Rise } {
 
 export function savedSite(e: Record<string, unknown>): LifePlaced {
   const due = stacks(e.due);
-  return { ...savedRise(e.rise), ...(due.length ? { due } : {}), ...(e.first === true && e.built !== true ? { first: true as const } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}) };
+  return { ...savedRise(e.rise), ...(due.length ? { due } : {}), ...(e.first === true && e.built !== true ? { first: true as const } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}), ...giftOf(e.gift) };
 }
 
 export function savedLife(r: Record<string, unknown>): LifeState {

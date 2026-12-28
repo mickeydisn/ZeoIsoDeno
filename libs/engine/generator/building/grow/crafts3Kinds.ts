@@ -1,19 +1,20 @@
 /**
- * What the growing manufacture of age 3 may grow: its five trades, the same blocks two tiles by two the works of age 4
- * take (craftsKinds.ts, `OLD_TILES`), a paved square and the decorations, laid out as the yard of age 2 is
+ * What the growing manufacture of age 3 may grow: its five trades as houses two tiles wide (slim.ts), those the works of
+ * age 4 take (craftsKinds.ts), a paved square and the decorations, laid out as the yard of age 2 is
  * (crafts2Kinds.ts). Its `smelter` is that of copper: a family of its own. The kinds are named as the units of the rules.
  * Pure.
  */
-import { type CraftKind, oldTrade } from "./craftsKinds.ts";
+import { CRAFT_KINDS, type CraftKind } from "./craftsKinds.ts";
 import { type Family, familyWith } from "./researchKinds.ts";
 
 export const CRAFTS3_KINDS: Readonly<Record<string, CraftKind>> = {
-  smelter: oldTrade(3, "smelter_copper", "smelter"),
-  alchemist: oldTrade(3, "scriptorium", "alchemist"),
-  forge: oldTrade(3, "forge", "forge"),
-  framer: oldTrade(3, "framer", "framer"),
-  bakery: oldTrade(3, "bakery", "bakery"),
+  smelter: CRAFT_KINDS.smelter3,
+  alchemist: CRAFT_KINDS.alchemist3,
+  forge: CRAFT_KINDS.forge3,
+  framer: CRAFT_KINDS.framer3,
+  bakery: CRAFT_KINDS.bakery3,
   // the middle of the cloister of the research of the age: a garden of game/courts.ts
+  waterwheel: { age: 3, w: 2, d: 3, tall: 3, gives: "boost" },
   patio3: { age: 3, w: 3, d: 3, tall: 1, gives: "seats" },
   worker: { age: 3, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
 };

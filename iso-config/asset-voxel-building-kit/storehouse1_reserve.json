@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "storehouse1",
+  "style": "lowpoly",
+  "description": "Growing storages, age 1: Réserve",
+  "palette": {},
+  "params": {
+    "kind": "reserve",
+    "album": true
+  }
+}

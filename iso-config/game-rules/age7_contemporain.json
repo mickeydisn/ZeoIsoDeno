@@ -6,7 +6,7 @@
     {
       "id": 7,
       "name": "Âge 7 : le contemporain",
-      "text": "L'antenne a reçu une réponse. Il est temps de repartir.",
+      "text": "L'antenne est debout : elle guidera la fusée. Il est temps de repartir.",
       "reveal": 10
     }
   ],
@@ -145,7 +145,8 @@
         "vein": "vox_ore_oil",
         "fewCode": "few_oil"
       },
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "refinery",
@@ -164,7 +165,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "plasticworks",
@@ -183,7 +185,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" }
+      "power": { "needs": 2, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "circuitfab",
@@ -207,7 +210,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" }
+      "power": { "needs": 2, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "chiplab",
@@ -231,7 +235,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "alloyfurnace",
@@ -250,7 +255,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "hullworks",
@@ -269,7 +275,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "engineworks",
@@ -288,7 +295,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 4, "grid": "electric" }
+      "power": { "needs": 4, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "rationplant",
@@ -307,7 +315,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "electric" }
+      "power": { "needs": 1, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "fuelplant",
@@ -326,7 +335,8 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 4, "grid": "electric" }
+      "power": { "needs": 4, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "solarfarm",
@@ -342,7 +352,8 @@
         { "id": "circuit", "n": 6 },
         { "id": "wire", "n": 10 }
       ],
-      "power": { "gives": 6, "grid": "electric", "sun": true }
+      "power": { "gives": 6, "grid": "electric", "sun": true },
+      "hidden": true
     },
     {
       "id": "robothub",
@@ -360,7 +371,8 @@
       ],
       "porters": 8,
       "robots": true,
-      "power": { "needs": 3, "grid": "electric" }
+      "power": { "needs": 3, "grid": "electric" },
+      "hidden": true
     },
     {
       "id": "airport",
@@ -376,7 +388,8 @@
         { "id": "steel", "n": 30 },
         { "id": "alloy", "n": 20 },
         { "id": "plastic", "n": 20 }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "tower",
@@ -393,7 +406,8 @@
         { "id": "cutstone", "n": 20 }
       ],
       "houses": 20,
-      "dweller": "townsman"
+      "dweller": "townsman",
+      "hidden": true
     },
     {
       "id": "launchpad",
@@ -414,20 +428,907 @@
       ],
       "max": 1,
       "stages": [
-        { "name": "Socle", "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }] },
-        { "name": "Tour", "cost": [{ "id": "steel", "n": 25 }, { "id": "alloy", "n": 30 }] },
-        { "name": "Câblage", "cost": [{ "id": "wire", "n": 50 }, { "id": "circuit", "n": 20 }] },
-        { "name": "Bras", "cost": [{ "id": "alloy", "n": 15 }, { "id": "plastic", "n": 40 }] },
-        { "name": "Contrôle", "cost": [{ "id": "circuit", "n": 12 }, { "id": "chip", "n": 10 }] }
+        {
+          "name": "Socle",
+          "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }],
+          "people": 510,
+          "families": 10
+        },
+        {
+          "name": "Tour",
+          "cost": [{ "id": "steel", "n": 25 }, { "id": "alloy", "n": 30 }],
+          "people": 523,
+          "families": 10
+        },
+        {
+          "name": "Câblage",
+          "cost": [{ "id": "wire", "n": 50 }, { "id": "circuit", "n": 20 }],
+          "people": 537,
+          "families": 10
+        },
+        {
+          "name": "Bras",
+          "cost": [{ "id": "alloy", "n": 15 }, { "id": "plastic", "n": 40 }],
+          "people": 550,
+          "families": 10
+        },
+        {
+          "name": "Contrôle",
+          "cost": [{ "id": "circuit", "n": 12 }, { "id": "chip", "n": 10 }],
+          "people": 564,
+          "families": 10
+        }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
-      "rite": { "every": 150 }
+      "rite": { "every": 150 },
+      "hidden": true
+    },
+    {
+      "id": "grow_research7",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 7,
+      "name": "Le quartier de la fusée",
+      "text": "le centre du savoir devient la base de la fusée",
+      "role": "other",
+      "seconds": 25,
+      "cost": [{ "n": 40, "id": "brick" }, { "n": 20, "id": "steel" }, { "n": 20, "id": "glass" }],
+      "grows": {
+        "config": "grow_research7",
+        "max": 20,
+        "sizes": [20],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "esplanade7",
+            "name": "Esplanade du compte à rebours",
+            "text": "La grande place autour du pas de tir.",
+            "target": "esplanade7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 20, "id": "cutstone" }, { "n": 6, "id": "steel" }],
+            "seconds": 20,
+            "seats": { "n": 6, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "garden7",
+            "name": "Jardin des étoiles",
+            "text": "Une cour de verre et d’herbe : elle fait de la place.",
+            "target": "garden7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "cutstone" }, { "n": 4, "id": "glass" }],
+            "seconds": 20,
+            "seats": { "n": 2, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 2
+          },
+          {
+            "id": "study7",
+            "name": "Salle des ingénieurs",
+            "text": "Deux places pour chercher.",
+            "target": "study7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "brick" }, { "n": 8, "id": "steel" }, { "n": 8, "id": "glass" }],
+            "seconds": 20,
+            "gives": { "work": { "build": "study6" } }
+          },
+          {
+            "id": "chiplab",
+            "name": "Centre de calcul",
+            "text": "Des circuits deviennent des puces : la fiole de l’âge.",
+            "target": "chiplab",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 30 },
+              { "id": "steel", "n": 20 },
+              { "id": "circuit", "n": 6 },
+              { "id": "glass", "n": 10 }
+            ],
+            "seconds": 20,
+            "unlock": "calcul",
+            "gives": { "work": { "build": "chiplab" } }
+          },
+          {
+            "id": "memory7",
+            "name": "Mémoire centrale",
+            "text": "3 600 places pour les puces.",
+            "target": "memory7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "steel" }, { "n": 6, "id": "circuit" }],
+            "seconds": 20,
+            "gives": { "capacity": 3600, "storeAge": 7 },
+            "accepts": ["chip"]
+          },
+          {
+            "id": "control7",
+            "name": "Salle de contrôle",
+            "text": "Des écrans et une voix qui compte : sans elle, rien ne s’assemble sur le pas de tir.",
+            "target": "control7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "steel" }, { "n": 10, "id": "glass" }, { "n": 6, "id": "circuit" }],
+            "seconds": 20,
+            "unlock": "calcul",
+            "role": "key",
+            "most": 1
+          },
+          {
+            "id": "radar7",
+            "name": "Radar de poursuite",
+            "text": "Il suit la fusée : la recherche va plus vite.",
+            "target": "radar7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "steel" }, { "n": 4, "id": "circuit" }],
+            "seconds": 20,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "research", "n": 10 }]
+          },
+          {
+            "id": "gym7",
+            "name": "Centre d’entraînement",
+            "text": "Tu t’y prépares au vol, les habitants s’y reposent.",
+            "target": "gym7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "brick" }, { "n": 6, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 6, "does": ["sit", "rest", "eat"] },
+            "role": "rest",
+            "bonus": [{ "on": "work", "n": 5 }]
+          },
+          {
+            "id": "thing7",
+            "name": "Maquettes et drapeaux",
+            "text": "Le décor de l’âge.",
+            "target": "thing7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
+            "role": "decor"
+          },
+          {
+            "id": "launchpad",
+            "name": "Pas de tir",
+            "text": "Le socle, la tour et le bras. Les morceaux de la fusée se posent ensuite dessus, un par un.",
+            "target": "launchpad",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 60 },
+              { "id": "steel", "n": 50 },
+              { "id": "alloy", "n": 45 },
+              { "id": "wire", "n": 50 },
+              { "id": "circuit", "n": 32 },
+              { "id": "plastic", "n": 40 },
+              { "id": "chip", "n": 10 }
+            ],
+            "seconds": 20,
+            "unlock": "pas_de_tir",
+            "gives": { "work": { "build": "launchpad" } },
+            "role": "monument",
+            "most": 1
+          },
+          {
+            "id": "rocket_engines",
+            "name": "Fusée : les moteurs",
+            "text": "Le premier étage, posé sur le socle.",
+            "target": "rocket_engines",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 5, "id": "engine" }],
+            "seconds": 60,
+            "unlock": "moteurs",
+            "asks": ["control7"]
+          },
+          {
+            "id": "rocket_hull",
+            "name": "Fusée : la coque",
+            "text": "Le grand corps blanc, au-dessus des moteurs.",
+            "target": "rocket_hull",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 25, "id": "hull" }],
+            "seconds": 60,
+            "unlock": "coque",
+            "asks": ["rocket_engines"]
+          },
+          {
+            "id": "rocket_cabin",
+            "name": "Fusée : la cabine",
+            "text": "Les vivres, le calculateur et ton siège.",
+            "target": "rocket_cabin",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 24, "id": "ration" }, { "n": 10, "id": "chip" }],
+            "seconds": 60,
+            "unlock": "rations",
+            "asks": ["rocket_hull"]
+          },
+          {
+            "id": "rocket_tanks",
+            "name": "Fusée : les réservoirs",
+            "text": "Le plein, juste avant le départ.",
+            "target": "rocket_tanks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 40, "id": "rocket_fuel" }],
+            "seconds": 60,
+            "unlock": "carburant",
+            "asks": ["rocket_cabin"]
+          }
+        ],
+        "family": "research",
+        "levels": [{ "start": 4 }]
+      },
+      "archive": ["chip"]
+    },
+    {
+      "id": "grow_craft7",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 7,
+      "name": "Les usines du ciel",
+      "text": "neuf usines se posaient une par une",
+      "role": "other",
+      "seconds": 25,
+      "cost": [{ "n": 40, "id": "brick" }, { "n": 20, "id": "steel" }, { "n": 10, "id": "glass" }],
+      "grows": {
+        "config": "grow_craft7",
+        "max": 24,
+        "sizes": [24],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "loop7",
+            "name": "Parvis des usines",
+            "text": "La grande place des ateliers.",
+            "target": "loop7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 20, "id": "cutstone" }, { "n": 6, "id": "steel" }],
+            "seconds": 20,
+            "seats": { "n": 4, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "hall7",
+            "name": "Atrium",
+            "text": "Une cour couverte : elle fait de la place.",
+            "target": "hall7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "steel" }, { "n": 6, "id": "glass" }],
+            "seconds": 20,
+            "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 2
+          },
+          {
+            "id": "refinery",
+            "name": "Raffinerie",
+            "text": "Raffinerie",
+            "target": "refinery",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 40 }, { "id": "steel", "n": 30 }, { "id": "pipe", "n": 20 }],
+            "seconds": 20,
+            "unlock": "raffinerie",
+            "gives": { "work": { "build": "refinery" } },
+            "branch": "chemistry"
+          },
+          {
+            "id": "plasticworks",
+            "name": "Plasturgie",
+            "text": "Plasturgie",
+            "target": "plasticworks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 20 }, { "id": "pipe", "n": 10 }],
+            "seconds": 20,
+            "unlock": "plastiques",
+            "gives": { "work": { "build": "plasticworks" } },
+            "branch": "chemistry"
+          },
+          {
+            "id": "circuitfab",
+            "name": "Usine de circuits",
+            "text": "Usine de circuits",
+            "target": "circuitfab",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "brick", "n": 30 },
+              { "id": "steel", "n": 20 },
+              { "id": "plastic", "n": 10 },
+              { "id": "wire", "n": 10 }
+            ],
+            "seconds": 20,
+            "unlock": "circuits",
+            "gives": { "work": { "build": "circuitfab" } },
+            "branch": "electricity"
+          },
+          {
+            "id": "alloyfurnace",
+            "name": "Four à alliages",
+            "text": "Four à alliages",
+            "target": "alloyfurnace",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 40 }, { "id": "steel", "n": 30 }, { "id": "plastic", "n": 6 }],
+            "seconds": 20,
+            "unlock": "alliages",
+            "gives": { "work": { "build": "alloyfurnace" } },
+            "branch": "machines"
+          },
+          {
+            "id": "hullworks",
+            "name": "Atelier des coques",
+            "text": "Atelier des coques",
+            "target": "hullworks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "steel", "n": 30 },
+              { "id": "alloy", "n": 10 },
+              { "id": "machine_part", "n": 6 }
+            ],
+            "seconds": 20,
+            "unlock": "coque",
+            "gives": { "work": { "build": "hullworks" } },
+            "branch": "machines",
+            "asks": ["alloyfurnace"]
+          },
+          {
+            "id": "engineworks",
+            "name": "Atelier des moteurs",
+            "text": "Atelier des moteurs",
+            "target": "engineworks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "steel", "n": 30 },
+              { "id": "alloy", "n": 20 },
+              { "id": "machine_part", "n": 10 }
+            ],
+            "seconds": 20,
+            "unlock": "moteurs",
+            "gives": { "work": { "build": "engineworks" } },
+            "branch": "machines",
+            "asks": ["alloyfurnace"]
+          },
+          {
+            "id": "fuelplant",
+            "name": "Usine de carburant",
+            "text": "Usine de carburant",
+            "target": "fuelplant",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "steel", "n": 30 }, { "id": "alloy", "n": 10 }, { "id": "pipe", "n": 20 }],
+            "seconds": 20,
+            "unlock": "carburant",
+            "gives": { "work": { "build": "fuelplant" } },
+            "branch": "chemistry",
+            "asks": ["refinery"]
+          },
+          {
+            "id": "rationplant",
+            "name": "Usine à rations",
+            "text": "Usine à rations",
+            "target": "rationplant",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 10 }, { "id": "plastic", "n": 8 }],
+            "seconds": 20,
+            "unlock": "rations",
+            "gives": { "work": { "build": "rationplant" } },
+            "branch": "food"
+          },
+          {
+            "id": "solarfarm",
+            "name": "Champ solaire",
+            "text": "Du courant sans charbon pour tout le quartier.",
+            "target": "solarfarm",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "steel", "n": 15 },
+              { "id": "glass", "n": 20 },
+              { "id": "circuit", "n": 6 },
+              { "id": "wire", "n": 10 }
+            ],
+            "seconds": 20,
+            "unlock": "solaire",
+            "gives": { "work": { "build": "solarfarm" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 20 }]
+          },
+          {
+            "id": "gate7",
+            "name": "Portique d’assemblage",
+            "text": "Il ouvre une 2e branche dans le quartier.",
+            "target": "gate7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "steel" }, { "n": 4, "id": "alloy" }],
+            "seconds": 20,
+            "unlock": "alliages",
+            "role": "key",
+            "most": 1,
+            "opens": "branch"
+          },
+          {
+            "id": "arms7",
+            "name": "Bras robotisés",
+            "text": "Les ateliers sortent plus de pièces.",
+            "target": "arms7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "steel" }, { "n": 6, "id": "circuit" }],
+            "seconds": 20,
+            "unlock": "calcul",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 20, "for": ["main"] }]
+          },
+          {
+            "id": "canteen7",
+            "name": "Cafétéria",
+            "text": "Une pause au soleil.",
+            "target": "canteen7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "brick" }, { "n": 4, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 6, "does": ["sit", "rest", "eat"] },
+            "role": "rest"
+          },
+          {
+            "id": "thing7",
+            "name": "Bornes et bacs plantés",
+            "text": "Le décor de l’âge.",
+            "target": "thing7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
+            "role": "decor"
+          }
+        ],
+        "family": "craft",
+        "levels": [{ "start": 5, "branches": 2, "trades": 3 }]
+      }
+    },
+    {
+      "id": "grow_store7",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 7,
+      "name": "Le port du ciel",
+      "text": "l’âge n’avait pas de réserve pour ses pièces",
+      "role": "other",
+      "seconds": 25,
+      "cost": [{ "n": 40, "id": "brick" }, { "n": 20, "id": "steel" }],
+      "grows": {
+        "config": "grow_store7",
+        "max": 14,
+        "sizes": [14],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "apron7",
+            "name": "Tarmac",
+            "text": "Une grande dalle : elle fait de la place.",
+            "target": "apron7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 20, "id": "cutstone" }, { "n": 4, "id": "steel" }],
+            "seconds": 20,
+            "role": "court",
+            "places": 2
+          },
+          {
+            "id": "hangar7",
+            "name": "Hangar des pièces",
+            "text": "3 000 places pour la coque, les moteurs et les alliages.",
+            "target": "hangar7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "steel" }, { "n": 8, "id": "glass" }],
+            "seconds": 20,
+            "gives": { "capacity": 3000, "storeAge": 7 },
+            "branch": "metals",
+            "accepts": ["hull", "engine", "alloy"]
+          },
+          {
+            "id": "sphere7",
+            "name": "Sphères sous pression",
+            "text": "2 700 places pour le carburant et le plastique.",
+            "target": "sphere7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 20, "id": "steel" }, { "n": 8, "id": "pipe" }],
+            "seconds": 20,
+            "gives": { "capacity": 2700, "storeAge": 7 },
+            "branch": "liquids",
+            "accepts": ["rocket_fuel", "plastic"]
+          },
+          {
+            "id": "hive7",
+            "name": "Ruche",
+            "text": "3 000 places pour les circuits, les rations et le plastique.",
+            "target": "hive7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 18, "id": "steel" }, { "n": 8, "id": "glass" }],
+            "seconds": 20,
+            "gives": { "capacity": 3000, "storeAge": 7 },
+            "branch": "smalls",
+            "accepts": ["circuit", "ration", "plastic"]
+          },
+          {
+            "id": "robothub",
+            "name": "Base des robots",
+            "text": "Des robots porteurs partent d’ici.",
+            "target": "robothub",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "steel", "n": 30 },
+              { "id": "alloy", "n": 10 },
+              { "id": "circuit", "n": 10 },
+              { "id": "battery", "n": 6 }
+            ],
+            "seconds": 20,
+            "unlock": "robots",
+            "gives": { "work": { "build": "robothub" } },
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "carry", "n": 50 }]
+          },
+          {
+            "id": "airport",
+            "name": "Aéroport",
+            "text": "Il ouvre les liaisons en avion.",
+            "target": "airport",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "cutstone", "n": 60 },
+              { "id": "steel", "n": 30 },
+              { "id": "alloy", "n": 20 },
+              { "id": "plastic", "n": 20 }
+            ],
+            "seconds": 20,
+            "unlock": "avion",
+            "gives": { "work": { "build": "airport" } },
+            "role": "key",
+            "most": 1
+          },
+          {
+            "id": "lounge7",
+            "name": "Salon des pilotes",
+            "text": "On s’y repose entre deux vols.",
+            "target": "lounge7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 8, "id": "brick" }, { "n": 4, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 5, "does": ["sit", "rest", "eat"] },
+            "role": "rest"
+          },
+          {
+            "id": "thing7",
+            "name": "Balises et manches à air",
+            "text": "Le décor de l’âge.",
+            "target": "thing7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
+            "role": "decor"
+          }
+        ],
+        "family": "store",
+        "levels": [{ "start": 3, "branches": 1, "trades": 3 }]
+      }
+    },
+    {
+      "id": "grow_home7",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "age": 7,
+      "name": "Les jardins du ciel",
+      "text": "l’âge n’avait pas de maisons",
+      "role": "other",
+      "seconds": 25,
+      "cost": [{ "n": 30, "id": "brick" }, { "n": 16, "id": "steel" }, { "n": 10, "id": "glass" }],
+      "grows": {
+        "config": "grow_home7",
+        "max": 16,
+        "sizes": [16],
+        "reach": 27,
+        "kinds": [
+          {
+            "id": "lawn7",
+            "name": "Grand jardin",
+            "text": "La place centrale, avec son bassin.",
+            "target": "lawn7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "cutstone" }, { "n": 4, "id": "glass" }],
+            "seconds": 20,
+            "seats": { "n": 6, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "court7",
+            "name": "Terrasse plantée",
+            "text": "Une cour suspendue : elle fait de la place.",
+            "target": "court7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 8, "id": "cutstone" }, { "n": 2, "id": "glass" }],
+            "seconds": 20,
+            "seats": { "n": 2, "does": ["sit", "rest", "eat"] },
+            "role": "court",
+            "places": 2
+          },
+          {
+            "id": "tower",
+            "name": "Tour claire",
+            "text": "Des logements hauts et lumineux : 9 lits.",
+            "target": "tower",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "cutstone" }, { "n": 10, "id": "glass" }, { "n": 6, "id": "plastic" }],
+            "seconds": 20,
+            "unlock": "immeubles",
+            "gives": { "beds": 9, "dweller": "townsman", "dwellerAge": 6 }
+          },
+          {
+            "id": "garden_tower7",
+            "name": "Tour-jardin",
+            "text": "Un arbre à chaque étage : 8 lits.",
+            "target": "garden_tower7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "cutstone" }, { "n": 8, "id": "glass" }, { "n": 4, "id": "steel" }],
+            "seconds": 20,
+            "gives": { "beds": 8, "dweller": "townsman", "dwellerAge": 6 }
+          },
+          {
+            "id": "greens7",
+            "name": "Potager vertical",
+            "text": "On mange mieux dans tout le quartier.",
+            "target": "greens7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 6, "id": "steel" }, { "n": 8, "id": "glass" }],
+            "seconds": 20,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 10 }]
+          },
+          {
+            "id": "shuttle7",
+            "name": "Navette",
+            "text": "On traverse la ville sans marcher.",
+            "target": "shuttle7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 10, "id": "steel" }, { "n": 4, "id": "circuit" }],
+            "seconds": 20,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "walk", "n": 20 }]
+          },
+          {
+            "id": "pool7",
+            "name": "Bassin et solarium",
+            "text": "Pour se reposer.",
+            "target": "pool7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 12, "id": "cutstone" }, { "n": 6, "id": "glass" }],
+            "seconds": 20,
+            "seats": { "n": 6, "does": ["sit", "rest", "eat"] },
+            "role": "rest"
+          },
+          {
+            "id": "thing7",
+            "name": "Bancs et lumières",
+            "text": "Le décor de l’âge.",
+            "target": "thing7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }],
+            "seconds": 20,
+            "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
+            "role": "decor"
+          }
+        ],
+        "family": "home",
+        "levels": [{ "start": 4 }]
+      }
+    },
+    {
+      "id": "grow_mine2",
+      "grows": {
+        "kinds": [
+          {
+            "id": "oilwell",
+            "name": "Puits de pétrole",
+            "text": "Puits de pétrole",
+            "target": "oilwell",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "steel", "n": 20 },
+              { "id": "pipe", "n": 10 },
+              { "id": "machine_part", "n": 6 },
+              { "id": "wire", "n": 6 }
+            ],
+            "seconds": 20,
+            "unlock": "petrole",
+            "gives": { "work": { "build": "oilwell", "radius": 3 } },
+            "near": "ore",
+            "dearer": 0.15
+          },
+          {
+            "id": "drill7",
+            "name": "Foreuse automatique",
+            "text": "Elle creuse jour et nuit.",
+            "target": "drill7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 16, "id": "steel" }, { "n": 4, "id": "circuit" }],
+            "seconds": 20,
+            "unlock": "machines_seules",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 30 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_harvest1",
+      "grows": {
+        "kinds": [
+          {
+            "id": "drone7",
+            "name": "Drones de semis",
+            "text": "Ils sèment et surveillent : les récoltes s’enchaînent.",
+            "target": "drone7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 8, "id": "steel" }, { "n": 4, "id": "circuit" }, { "n": 4, "id": "plastic" }],
+            "seconds": 20,
+            "unlock": "machines_seules",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 25 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_farm2",
+      "grows": {
+        "kinds": [
+          {
+            "id": "robot7",
+            "name": "Robots des champs",
+            "text": "Ils sarclent, arrosent et cueillent.",
+            "target": "robot7",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "n": 8, "id": "steel" }, { "n": 4, "id": "circuit" }, { "n": 4, "id": "plastic" }],
+            "seconds": 20,
+            "unlock": "machines_seules",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 25 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grow_store5",
+      "grows": {
+        "kinds": [
+          {
+            "id": "rack6",
+            "accepts": [
+              "wire",
+              "magnet",
+              "dynamo",
+              "bulb",
+              "ink",
+              "drill",
+              "chainsaw",
+              "jackhammer",
+              "brushcutter"
+            ]
+          },
+          { "id": "cold6", "accepts": ["can", "canned_food", "ration"] },
+          { "id": "vault6", "accepts": ["crystal", "radio", "battery", "circuit"] },
+          { "id": "silo6", "accepts": ["crude_oil", "fuel", "concrete"] }
+        ]
+      }
     }
   ],
   "objectives": [
-    { "id": "m_antenna", "next": "m_oil_res" },
+    { "id": "m_antenna", "next": "m_fusee" },
     { "id": "p_antenna", "next": "p_launch" },
-    { "id": "l_navcore", "next": "l_chip" },
+    { "id": "l_tape", "next": "l_chip" },
     {
       "id": "m_oil_res",
       "line": "minute",
@@ -438,8 +1339,8 @@
     {
       "id": "m_oilwell",
       "line": "minute",
-      "text": "Pose un puits de pétrole sur le filon noir, avec du courant.",
-      "when": { "type": "built", "build": "oilwell", "n": 1 },
+      "text": "Pose un camp de mineurs sur le filon noir, avec un puits de pétrole.",
+      "when": { "type": "grown", "build": "grow_mine2", "n": 1, "kind": "oilwell" },
       "next": "m_plastic_res"
     },
     {
@@ -489,7 +1390,7 @@
       "line": "minute",
       "text": "Que les objets marchent seuls. Recherche le tapis.",
       "when": { "type": "unlocked", "unlock": "tapis" },
-      "next": "m_hull_res"
+      "next": "m_engine_res"
     },
     {
       "id": "m_hull_res",
@@ -503,7 +1404,7 @@
       "line": "minute",
       "text": "Façonne 10 plaques de coque.",
       "when": { "type": "produced", "item": "hull", "n": 10 },
-      "next": "m_engine_res"
+      "next": "m_ration_res"
     },
     {
       "id": "m_engine_res",
@@ -517,7 +1418,7 @@
       "line": "minute",
       "text": "Assemble un moteur-fusée.",
       "when": { "type": "produced", "item": "engine", "n": 1 },
-      "next": "m_ration_res"
+      "next": "m_hull_res"
     },
     {
       "id": "m_ration_res",
@@ -536,8 +1437,9 @@
     {
       "id": "m_pad",
       "line": "minute",
-      "text": "Bâtis le pas de tir et remplis la fusée.",
-      "when": { "type": "built", "build": "launchpad", "n": 1 }
+      "text": "Finis le pas de tir du quartier de la fusée.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "launchpad" },
+      "next": "m_rocket1"
     },
     {
       "id": "m_pad_tower",
@@ -570,14 +1472,62 @@
     {
       "id": "l_village",
       "line": "long",
-      "text": "Une grande ville t'entoure : 100 habitants.",
-      "when": { "type": "population", "n": 100 }
+      "text": "Une grande ville t'entoure : 580 habitants.",
+      "when": { "type": "population", "n": 580 }
     },
     {
       "id": "p_launch",
       "line": "phase",
-      "text": "Bâtis le pas de tir : les étoiles t'attendent.",
-      "when": { "type": "built", "build": "launchpad", "n": 1 }
+      "text": "Assemble la fusée : les étoiles t’attendent.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_tanks" }
+    },
+    {
+      "id": "m_fusee",
+      "line": "minute",
+      "text": "Le savoir passe en premier : recherche « Le quartier de la fusée », puis fonde-le.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1 },
+      "next": "m_usines"
+    },
+    {
+      "id": "m_usines",
+      "line": "minute",
+      "text": "Recherche « Les usines du ciel », puis fonde-les.",
+      "when": { "type": "grown", "build": "grow_craft7", "n": 1 },
+      "next": "m_portciel"
+    },
+    {
+      "id": "m_portciel",
+      "line": "minute",
+      "text": "Recherche « Le port du ciel » : les pièces de la fusée prennent de la place.",
+      "when": { "type": "grown", "build": "grow_store7", "n": 1 },
+      "next": "m_oil_res"
+    },
+    {
+      "id": "m_rocket1",
+      "line": "minute",
+      "text": "Pose les moteurs sur le pas de tir.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_engines" },
+      "next": "m_rocket2"
+    },
+    {
+      "id": "m_rocket2",
+      "line": "minute",
+      "text": "Dresse la coque au-dessus des moteurs.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_hull" },
+      "next": "m_rocket3"
+    },
+    {
+      "id": "m_rocket3",
+      "line": "minute",
+      "text": "Installe la cabine : des vivres et un calculateur.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_cabin" },
+      "next": "m_rocket4"
+    },
+    {
+      "id": "m_rocket4",
+      "line": "minute",
+      "text": "Fais le plein des réservoirs, puis embarque : tu pars, la ville reste.",
+      "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_tanks" }
     }
   ],
   "unlocks": [
@@ -595,7 +1545,7 @@
       "name": "La raffinerie",
       "text": "L’huile noire devient carburant et plastique.",
       "cost": [{ "id": "tape", "n": 5 }],
-      "needs": ["petrole"],
+      "needs": ["petrole", "usines_ciel"],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["refinery"] }
@@ -662,13 +1612,13 @@
     },
     {
       "id": "immeubles",
-      "name": "Les immeubles",
-      "text": "Vingt habitants dans une seule tour.",
+      "name": "Les jardins du ciel",
+      "text": "Des tours claires, avec des arbres à chaque étage.",
       "cost": [{ "id": "chip", "n": 12 }],
       "age": 7,
       "seconds": 3,
-      "effects": { "builds": ["tower"] },
-      "needs": ["alliages"]
+      "effects": { "builds": ["grow_home7"] },
+      "needs": ["calcul"]
     },
     {
       "id": "robots",
@@ -678,7 +1628,8 @@
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["robothub"] },
-      "needs": ["alliages"]
+      "needs": ["alliages"],
+      "stage": { "build": "launchpad", "n": 3 }
     },
     {
       "id": "avion",
@@ -688,7 +1639,8 @@
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["airport"] },
-      "needs": ["alliages"]
+      "needs": ["alliages"],
+      "stage": { "build": "launchpad", "n": 5 }
     },
     {
       "id": "coque",
@@ -698,7 +1650,7 @@
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["hullworks"] },
-      "needs": ["alliages"]
+      "needs": ["moteurs"]
     },
     {
       "id": "moteurs",
@@ -708,14 +1660,14 @@
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["engineworks"] },
-      "needs": ["coque"]
+      "needs": ["alliages"]
     },
     {
       "id": "carburant",
       "name": "L’usine de carburant",
       "text": "Ce que boit le coeur de la fusée.",
       "cost": [{ "id": "chip", "n": 9 }],
-      "needs": ["raffinerie", "alliages"],
+      "needs": ["raffinerie", "alliages", "rations"],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["fuelplant"] }
@@ -726,7 +1678,7 @@
       "text": "Manger loin de la maison, pendant des mois.",
       "cost": [{ "id": "chip", "n": 15 }],
       "age": 7,
-      "needs": ["calcul"],
+      "needs": ["calcul", "usines_ciel", "coque"],
       "seconds": 3,
       "effects": { "builds": ["rationplant"] }
     },
@@ -734,11 +1686,51 @@
       "id": "pas_de_tir",
       "name": "Le pas de tir",
       "text": "Le dernier chantier : de là, on repart.",
-      "cost": [{ "id": "chip", "n": 25 }],
+      "cost": [{ "n": 12, "id": "chip" }],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["launchpad"] },
-      "needs": ["moteurs", "carburant", "rations"]
+      "needs": ["calcul"]
+    },
+    {
+      "id": "cite_fusee",
+      "name": "Le quartier de la fusée",
+      "text": "Le savoir vise le ciel : on fonde le quartier d’où elle partira.",
+      "cost": [{ "n": 8, "id": "tape" }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["grow_research7"] }
+    },
+    {
+      "id": "usines_ciel",
+      "name": "Les usines du ciel",
+      "text": "Des ateliers propres et clairs, pour le pétrole, les circuits et les alliages.",
+      "cost": [{ "n": 8, "id": "tape" }],
+      "needs": ["cite_fusee"],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["grow_craft7"] }
+    },
+    {
+      "id": "port_ciel",
+      "name": "Le port du ciel",
+      "text": "De la place pour les pièces de la fusée.",
+      "cost": [{ "n": 8, "id": "tape" }],
+      "needs": ["cite_fusee"],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["grow_store7"] }
+    },
+    {
+      "id": "machines_seules",
+      "name": "Les machines autonomes",
+      "text": "Ouvre les drones de semis, la foreuse automatique et les robots des champs.",
+      "cost": [{ "n": 10, "id": "chip" }],
+      "needs": ["calcul"],
+      "age": 7,
+      "seconds": 3,
+      "effects": {},
+      "stage": { "build": "launchpad", "n": 3 }
     }
   ],
   "orders": [

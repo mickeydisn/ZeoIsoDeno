@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier4",
+  "style": "lowpoly",
+  "description": "Workshops, age 4: mine smithy",
+  "palette": {},
+  "params": {
+    "kind": "smith4",
+    "album": true
+  }
+}

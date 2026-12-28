@@ -21,7 +21,7 @@ const SPINE = ["cor6", "och6", "ind6", "min6", "cem", "azu6", "tea6", "red6"];
 /** A row of 16 book spines standing on the floor at z, in front of the glass (y -1.195), before the turn of side d. */
 const spines = (z: number, f: number, d: number): Primitive[] => Array.from({ length: 16 }, (_, i) => box(SPINE[(i + f + d) % 8], 0.09, 0.04, 0.4 + 0.08 * (((i * 7 + f) % 5) / 4), -0.75 + i * 0.1, -1.195, z));
 function lab(part: string, rng: Rng): Primitive[] {
-  const F = 0.78, r = 0.5, count = LAB_FLOORS[part], mid = count === 4 ? 1 : 2, out: Primitive[] = [...layer(part, "ind6B", 0, 0.1, 0.05, r), ...layer(part, "shell6", 0.1, 0.24, 0, r)];
+  const F = 0.78, r = 0.5, count = LAB_FLOORS[part], mid = part === "Lone" ? 1 : 2, out: Primitive[] = [...layer(part, "ind6B", 0, 0.1, 0.05, r), ...layer(part, "shell6", 0.1, 0.24, 0, r)];
   for (let f = 0; f < count; f++) {
     const z = 0.24 + f * F;
     out.push(...layer(part, f % 2 ? "glass6" : "glass6B", z, z + F - 0.28, -0.07, r), ...layer(part, "shell6", z + F - 0.28, z + F - 0.1, 0.02, r), ...band(part, f === mid ? "ind6" : "shell6C", z + F - 0.12, 0.12, 0.05, r), ...band(part, f === mid ? "brass5" : "glow6", z + F - 0.03, 0.035, 0.06, r));

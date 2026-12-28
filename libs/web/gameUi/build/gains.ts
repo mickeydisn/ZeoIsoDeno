@@ -73,7 +73,7 @@ export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain
     const reach = work.extractor?.radius ?? work.planter?.radius ?? work.haul?.radius;
     if (!has && reach && !work.haul) out.push({ key: "reach", n: reach, text: `portée de ${reach} cases` });
     if (has && w!.radius) out.push({ key: "reach", n: w!.radius, text: `${w!.radius} cases de portée` });
-    if (work.planter && !has) out.push({ key: "plants", item: work.planter.item, text: `plante ${fmt(work.planter.perMin)}/min` });
+    if (work.planter) out.push({ key: "plants", item: work.planter.item, text: `plante ${fmt(work.planter.perMin)}/min` });
     if (!has) out.push(...presence(v, work).filter((x) => x.key !== "appeal"));
     out.push(...presence(v, work).filter((x) => x.key === "appeal"));
   }

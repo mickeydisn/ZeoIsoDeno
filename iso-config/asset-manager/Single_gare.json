@@ -1,19 +1,21 @@
 {
   "version": 1,
   "group": "Single_gare",
-  "mgroup": "4xBldAge7",
+  "mgroup": "4xBldAge6",
   "src": "voxel-single/Single_gare.png",
   "imgType": "default",
   "imgWidth": 576,
-  "imgHeight": 544,
+  "imgHeight": 608,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_gare","footprint":[4,4],"anchor":[288,408]},
-    {"row":1,"label":"fill_gare_1","footprint":[4,4],"anchor":[288,408]},
-    {"row":2,"label":"fill_gare_2","footprint":[4,4],"anchor":[288,408]},
-    {"row":3,"label":"fill_gare_3","footprint":[4,4],"anchor":[288,408]},
-    {"row":4,"label":"fill_gare_4","footprint":[4,4],"anchor":[288,408]},
-    {"row":5,"label":"lit_gare","footprint":[4,4],"anchor":[288,408]}
+    {"row":0,"label":"bld_gare","footprint":[4,4],"anchor":[288,472]},
+    {"row":1,"label":"fill_gare_1","footprint":[4,4],"anchor":[288,472]},
+    {"row":2,"label":"fill_gare_2","footprint":[4,4],"anchor":[288,472]},
+    {"row":3,"label":"fill_gare_3","footprint":[4,4],"anchor":[288,472]},
+    {"row":4,"label":"fill_gare_4","footprint":[4,4],"anchor":[288,472]},
+    {"row":5,"label":"lit_gare","footprint":[4,4],"anchor":[288,472]},
+    {"row":6,"label":"lvl_gare_2","footprint":[4,4],"anchor":[288,472]},
+    {"row":7,"label":"lvl_gare_3","footprint":[4,4],"anchor":[288,472]}
   ]
 }

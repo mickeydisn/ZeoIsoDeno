@@ -8,16 +8,18 @@
  * Pure and small: the reducer (state.ts) turns a refusal into the player's message, and frees the
  * citizen of a building that was switched off.
  */
-import { overAge, sharedStacks, stacksTotal, stacksUsed } from "./stacks.ts";
+import { overAge, sharedStacks, STORE_STACK, stacksTotal, stacksUsed } from "./stacks.ts";
 import { buildOf } from "./rules.ts";
 import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** The roles where a citizen works (they can be switched off and given a priority). */
-const WORKING = ["post", "workshop", "relay", "school"];
+const WORKING = ["post", "workshop", "relay", "school", "trade"];
 
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef, p?: Placed): number => {
+  // a trading post: the merchants its routes ask for
+  if (def.role === "trade") return (p?.trade ?? []).reduce((n, r) => n + r.workers, 0);
   const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
   // the carriers a relay part brings itself
   if (p?.part?.porters !== undefined) return p.part.porters;
@@ -28,7 +30,7 @@ export const placesOf = (def: BuildDef, p?: Placed): number => {
 };
 
 /** The people wanted when the player said nothing: one (a relay, a part of a growing building: all its own places, none of the halls'). */
-export const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || p.part ? placesOf(def, p) - (p.part?.hands ?? 0) : Math.min(1, placesOf(def, p));
+export const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || def.role === "trade" || p.part ? placesOf(def, p) - (p.part?.hands ?? 0) : Math.min(1, placesOf(def, p));
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
@@ -160,6 +162,9 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
   if ("stopAt" in set && set.stopAt !== undefined) {
     if (!def.workshop && !def.extractor) return notFor(def);
     delete conf.stopAts; // one number for all
+    // "none" or one stack, asked for: kept as the player's, unlike the start value (limits.ts)
+    if (set.stopAt === null || set.stopAt === STORE_STACK) conf.hand = true;
+    else delete conf.hand;
     if (set.stopAt === null) delete conf.stopAt;
     else if (typeof set.stopAt !== "number" || !Number.isFinite(set.stopAt) || set.stopAt < 1) return { code: "unknown", vars: {} };
     else conf.stopAt = Math.floor(set.stopAt);
@@ -213,6 +218,7 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
   }
   if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 200) conf.crew = r.crew;
   if (typeof r.beds === "number" && Number.isInteger(r.beds) && r.beds >= 0) conf.beds = r.beds;
+  if (r.hand === true) conf.hand = true;
   if (typeof r.stopAt === "number" && Number.isFinite(r.stopAt) && r.stopAt >= 1) conf.stopAt = Math.floor(r.stopAt);
   if (r.stopAts && typeof r.stopAts === "object" && !Array.isArray(r.stopAts)) {
     const stopAts: Record<string, number> = {};

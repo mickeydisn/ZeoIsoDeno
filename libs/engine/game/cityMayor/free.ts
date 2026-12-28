@@ -1,0 +1,61 @@
+/**
+ * THE PRICE OF THE MAYOR. For now his works cost nothing, and give nothing back when they are taken down: no goods are
+ * taken, none are made (`Placed.gift`, ../gift.ts). All of it is here, so that costs may come back.
+ */
+import type { Ctx } from "../ctx.ts";
+import { growRoom, growsOf, merged, unitsOf } from "../growing.ts";
+import { sizeOf } from "../levels.ts";
+import { comfortUnit, plain, toward } from "../quarterPick.ts";
+import { roomContext } from "../quarterRoom.ts";
+import { buildOf } from "../rules.ts";
+import { placeOne } from "../state/build.ts";
+import type { PathKind, Placed, Point } from "../types.ts";
+
+/** His streets are the path that is free in the rules. */
+export const PAVING: PathKind = "earth";
+/** Are his roads paid? Told to the road works. */
+export const PAID = false;
+
+/** The site of a quarter, with nothing to bring. The rules of placing stand. */
+export function placeFree(c: Ctx, build: string, { x, y }: Point): Placed {
+  const p = placeOne(c, { type: "place", build, x, y, r: 0, cells: [{ x, y }], plan: true }, false);
+  delete p.due;
+  p.gift = { site: true, units: [] };
+  return p;
+}
+
+/**
+ * The kinds that come next, `n` units at most, those the rules allow now. In a quarter with levels: what its people
+ * lack or its bonus, then as many of each useful block, a court when there is no place left; he opens no branch.
+ */
+export function nextUnits(c: Ctx, p: Placed, n: number): string[] {
+  const g = growsOf(c.rules, p)!, out: string[] = [], had = unitsOf(p.grow!.done), size = sizeOf(buildOf(c.rules, p.build), p);
+  const at = roomContext(c.s, c.rules, p, c.view);
+  while (out.length < n) {
+    const room = growRoom(g, p.grow!.done, merged(out), c.s.unlocks, size, at), of = (id: string) => [...had, ...out].filter((k) => k === id).length;
+    let next = room.next;
+    if (room.quarter) {
+      // the monument of an age is not his to give: it is the player's
+      next = plain(g, room);
+      const comfort = out.length ? null : comfortUnit(c.s, c.rules, p, g, room);
+      if (comfort) next = [comfort];
+      const blocked = !next.length && g.kinds.find((k) => !k.role && !k.way && room.kinds.find((x) => x.id === k.id)!.why === "places");
+      const court = blocked ? toward(g, room, blocked.id) : null;
+      if (court && "order" in court) next = [court.order];
+    }
+    const list = !had.length && !out.length && g.first && room.next.includes(g.first) ? [g.first] : next;
+    if (!list.length) break;
+    out.push(list.reduce((a, b) => of(b) < of(a) ? b : a));
+  }
+  return out;
+}
+
+/** Orders `n` more units, paid by nobody. False: no more may come. An order the player began stays his. */
+export function growFree(c: Ctx, p: Placed, n: number): boolean {
+  const g = growsOf(c.rules, p), o = p.grow?.order;
+  if (!g || !p.grow?.grown.length || o?.paid?.length || o?.got.length) return false;
+  const units = nextUnits(c, p, n);
+  if (!units.length) return false;
+  p.grow.order = { units: merged(units), got: [], paid: units.map(() => []) };
+  return true;
+}

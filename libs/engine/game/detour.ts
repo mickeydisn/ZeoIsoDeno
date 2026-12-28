@@ -3,7 +3,7 @@
  * cross. They leave their route where it is still free and take another one to where they were going. With none they
  * go on straight, as into any building: nobody is ever stuck.
  */
-import { openOf } from "./courts.ts";
+import { openOf, pathLevels } from "./courts.ts";
 import type { Ctx } from "./ctx.ts";
 import { detour, newGraphIndex, tileKey } from "./graph.ts";
 import type { Placed, Point } from "./types.ts";
@@ -14,7 +14,7 @@ const near = (p: Point) => ({ x: Math.round(p.x), y: Math.round(p.y) });
 export function courtsChanged(c: Ctx, p: Placed): void {
   c.routes = undefined;
   c.graph = undefined;
-  const open = openOf(p), solid = new Set(p.cells.map((k) => tileKey(k.x, k.y)).filter((k) => !open?.has(k)));
+  const open = openOf(p, c.s, () => pathLevels(c.s, c.view)), solid = new Set(p.cells.map((k) => tileKey(k.x, k.y)).filter((k) => !open?.has(k)));
   const wall = (q: Point) => solid.has(tileKey(q.x, q.y));
   for (const z of [...c.s.citizens, ...c.s.robots ?? []]) {
     // nobody on the way: no route at all, or one walked to its end

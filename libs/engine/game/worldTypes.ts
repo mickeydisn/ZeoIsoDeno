@@ -3,6 +3,7 @@
  * types.ts joins them to Rules, GameState, Action and GameEvent. Everything is optional: an older
  * rules file or save still loads.
  */
+import type { TradeAction, TradeEvent } from "./tradeTypes.ts";
 import type { HarvestRule, Point, Stack } from "./types.ts";
 
 // ---------- rules ----------
@@ -246,6 +247,8 @@ export interface WorldState {
   /** Parts and relics picked: id -> game time. */
   found?: Record<string, number>;
   neighbours?: Record<string, NeighbourState>;
+  /** The roads traced to the villages: the works that lay each one, and its nodes, where streets may start later. */
+  tradeRoads?: Record<string, { work: number; nodes: Point[] }>;
   towns?: Town[];
   links?: Link[];
   launch?: { t: number };
@@ -260,6 +263,7 @@ export interface WorldState {
 
 export type WorldAction =
   | { type: "findPart"; id: string }
+  | TradeAction // the routes of the trading posts (tradeTypes.ts)
   | { type: "trade"; id: string }
   /** A group without work leaves for the neighbour village `id` (settlers.ts). */
   | { type: "sendPeople"; id: string }
@@ -283,6 +287,7 @@ export type WorldEvent =
   /** The shops of the street (street.ts): an evening at the theatre, and the feast the town asks. */
   | { type: "show"; n: number }
   | { type: "feteAsked"; build: string }
+  | TradeEvent
   | { type: "villageGrew"; id: string; rank: number }
   | { type: "villageGift"; id: string; item: string; n: number }
   | { type: "townFounded"; id: number }

@@ -5,7 +5,7 @@ import { RouteTool } from "../../../libs/web/gameUi/play/routeTool.ts";
 
 function drag(refused?: string): RouteShown {
   let shown: RouteShown | null = null;
-  const scene = { land: { dryTiles: () => true, blocked: () => null }, draw: { route: (r: RouteShown | null) => void (shown = r ?? shown), squares: () => {} } };
+  const scene = { land: { dryTiles: () => true, blocked: () => null, plantAt: () => null }, draw: { route: (r: RouteShown | null) => void (shown = r ?? shown), squares: () => {} } };
   const tool = new RouteTool(scene as any, { unlock: "none", widen: (t: unknown) => t, picker: { show: () => {}, width: 1, grow: null } } as any);
   tool.earthworks = () => ({ levels: [], ramps: {}, change: [], bridges: [], refused }) as any;
   const rules = { texts: {}, items: [], builds: [], unlocks: [], settings: { pathKinds: { earth: { speed: 1 } }, bridge: { max: 0 } } } as any;

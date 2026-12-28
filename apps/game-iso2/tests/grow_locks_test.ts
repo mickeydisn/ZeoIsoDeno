@@ -1,4 +1,4 @@
-/** The pieces that wait for their research: grey with a padlock in the window of every family, told on the card before placing. */
+/** The pieces that wait for their research: closed in the window of every family, told on the card before placing. */
 import { assert, assertEquals } from "@std/assert";
 import { newGrow } from "../../../libs/engine/game/growing.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
@@ -36,32 +36,32 @@ function setup(build: string, blocked: string[] = []) {
 const title = (e: El) => (e as unknown as { title: string }).title;
 
 for (const [family, build] of Object.entries(FAMILIES)) {
-  Deno.test(`${family}: the open pieces first, the others grey with a padlock and their research; one done opens its own at once`, () => {
-    const t = setup(build), { open, shut } = groupPieces(t.def, []);
-    assert(open.length && shut.length, build);
-    const list = t.adds().map((b) => b.dataset.kind!), closed = list.map((k) => shut.some((x) => x.id === k));
-    assertEquals(closed, closed.toSorted((a, b) => +a - +b), "available first");
+  // a monument is ordered in its own tab
+  const shutOf = (def: ReturnType<typeof defOf>) => groupPieces(def, []).shut.filter((k) => k.role !== "monument");
+
+  Deno.test(`${family}: a closed piece says its research and leads to it; one done closes it no more`, () => {
+    const t = setup(build), shut = shutOf(t.def);
+    assert(shut.length, build);
     for (const k of shut) {
       const b = t.piece(k.id)!;
-      assert(b.classList.contains("unsearched") && !b.classList.contains("blocked") && !b.disabled, k.id);
+      assert(b.classList.contains("shut") && !b.classList.contains("blocked") && !b.disabled, k.id);
       assertEquals([b.dataset.do, b.dataset.study], [undefined, k.unlock]);
-      assert(b.textContent.includes(studyText(rules, k.unlock!)) && b.all().some((e) => e.classList.contains("i2-ico")), k.id);
+      assert(b.textContent.includes(studyText(rules, k.unlock!)), k.id);
     }
-    for (const k of open) assert(!t.piece(k.id)?.classList.contains("unsearched"), k.id);
+    for (const b of t.adds()) if (!shut.some((k) => k.id === b.dataset.kind)) assertEquals(b.dataset.study, undefined, b.dataset.kind);
     // a research ends while the window is open
     const by = shut[0].unlock!;
     t.s.unlocks.push(by);
     t.d.render(t.s);
-    for (const k of shut) assertEquals(t.piece(k.id)!.classList.contains("unsearched"), k.unlock !== by, k.id);
-    assertEquals(t.piece(shut[0].id)!.dataset.do, `add:${shut[0].id}`);
+    for (const k of shut) assertEquals(t.piece(k.id)!.dataset.study, k.unlock === by ? undefined : k.unlock, k.id);
   });
 
-  Deno.test(`${family}: red is for the ground; a piece both closed and blocked shows its padlock`, () => {
-    const kinds = defOf(build).grows!.kinds, t = setup(build, kinds.map((k) => k.id)), { shut } = groupPieces(t.def, []);
+  Deno.test(`${family}: red is for the ground; a piece closed by its research is not red`, () => {
+    const kinds = defOf(build).grows!.kinds, t = setup(build, kinds.map((k) => k.id)), shut = shutOf(t.def);
     const red = t.adds().filter((b) => b.classList.contains("blocked"));
     assert(red.length > 0);
-    for (const b of red) assert(b.disabled && !b.classList.contains("unsearched") && !shut.some((k) => k.id === b.dataset.kind));
-    for (const k of shut) assert(t.piece(k.id)!.classList.contains("unsearched") && !t.piece(k.id)!.classList.contains("blocked"), k.id);
+    for (const b of red) assert(b.disabled && !shut.some((k) => k.id === b.dataset.kind), b.dataset.kind);
+    for (const k of shut) assert(t.piece(k.id)!.dataset.study === k.unlock && !t.piece(k.id)!.classList.contains("blocked"), k.id);
   });
 }
 

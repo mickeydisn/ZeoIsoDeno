@@ -11,7 +11,7 @@
 import { tickedBuilds } from "./tableWork.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff, keptOf, priorityOf } from "./conf.ts";
-import { kindAmong } from "./kinds.ts";
+import { kindAmong, placedOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { exchangeLevels, type Exchange, exchanges } from "./storeFlow.ts";
@@ -22,6 +22,7 @@ import { distanceBetween, reachable, reachableAround } from "./links.ts";
 import { why } from "./walking.ts";
 import { release } from "./leaving.ts";
 import { feedOf, isDepot, isFeed, isHeap, isSchool, isShop, isWorkshop, loadOf, stocked, stockRatio } from "./carried.ts";
+import { pickedAt } from "./promised.ts";
 import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy, roomLeft } from "./destinations.ts";
 import { go, goBack, load, loadStore, waitHere } from "./loading.ts";
 import type { Citizen, Placed, Stack, Trip } from "./types.ts";
@@ -84,7 +85,7 @@ function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
 
 /** Goes down the priorities and starts the first trip found. True: started. */
 function startByPriority(c: Ctx, cit: Citizen, at: number): boolean {
-  const carry = carryOf(c.s, c.rules);
+  const carry = carryOf(c.s, c.rules, placedOf(c.s, at));
   const { works, order, sources } = candidatesOf(c, cit, at);
   // the storages that import or export cut the work in bands of priority: those at this priority or above, then
   // their exchanges, then what is below. Nobody set: one band with everything.
@@ -112,12 +113,15 @@ function serve(c: Ctx, cit: Citizen, at: number, carry: number, works: Placed[],
   return emptyStopped(c, cit, at, works) || feedShortest(c, cit, at, carry, order, sources) || emptyLoaded(c, cit, at, carry, works);
 }
 
+/** What a workshop has at its output for this carrier, once those on their way have taken theirs. */
+const leftAt = (c: Ctx, cit: Citizen, p: Placed): number => stockTotal(p) - pickedAt(c, cit, p.id);
+
 /** 1. A workshop that is stopped by its full output. */
 function emptyStopped(c: Ctx, cit: Citizen, at: number, works: Placed[]): boolean {
   for (const p of works) {
     const def = buildOf(c.rules, p.build)!;
     const full = (def.tableOf ? tickedBuilds(c.rules, p) : [def]).some((b) => !outputRoom(p, b.workshop!));
-    if (!full || !p.store.length) continue;
+    if (!full || leftAt(c, cit, p) <= 0) continue;
     if (startCollect(c, cit, at, p)) return true;
   }
   return false;
@@ -192,7 +196,7 @@ function startFeed(c: Ctx, cit: Citizen, at: number, work: Placed, src: Placed, 
 function emptyLoaded(c: Ctx, cit: Citizen, at: number, carry: number, works: Placed[]): boolean {
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (stockTotal(p) >= (isOff(p) ? 1 : Math.min(carry, w.outCap)) && startCollect(c, cit, at, p)) return true;
+    if (leftAt(c, cit, p) >= (isOff(p) ? 1 : Math.min(carry, w.outCap)) && startCollect(c, cit, at, p)) return true;
   }
   return false;
 }
@@ -216,7 +220,7 @@ function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
   const next = nextOutput(c, cit, work), made = next?.id;
   if (!bestStoreDepot(c, cit, work.id, made) || roomLeft(c, cit, made, work.id) <= 0) {
     // only a consumer that really lacks it counts (same test as the direct chain), else the carrier would collect and put back for ever
-    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, carryOf(c.s, c.rules)));
+    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, carryOf(c.s, c.rules, placedOf(c.s, at))));
     if (!lacks) return false;
   }
   cit.trip = { work: work.id, source: null, item: null };

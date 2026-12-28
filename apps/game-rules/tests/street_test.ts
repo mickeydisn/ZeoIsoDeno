@@ -1,4 +1,4 @@
-/** The shops of the paved street and the feast before the viaduct, with the real rules. */
+/** The shops of the paved street and the feast before the antenna, with the real rules. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { placesOf } from "../../../libs/engine/game/conf.ts";
 import type { Ctx } from "../../../libs/engine/game/ctx.ts";
@@ -30,9 +30,9 @@ Deno.test("a shop: two places, open with somebody at work and a paved street, el
   assertEquals(shopClosed(s, s.placed[0]), "Il faut une rue pavée.");
 });
 
-Deno.test("the viaduct waits for the feast: 14 minutes with the three shops", () => {
-  const s = street(), viaduct = rules.builds.find((b) => b.id === "viaduct")!;
-  s.placed.push({ id: 9, build: "viaduct", stage: viaduct.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [] } as unknown as Placed);
+Deno.test("the antenna waits for the feast: 14 minutes with the three shops", () => {
+  const s = street(), antenna = rules.builds.find((b) => b.id === "antenna")!;
+  s.placed.push({ id: 9, build: "antenna", stage: antenna.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [] } as unknown as Placed);
   const c = { s, rules, events: [] } as unknown as Ctx;
   let finished = 0, seconds = 0;
   while (!finished && seconds < 2000) {
@@ -40,12 +40,12 @@ Deno.test("the viaduct waits for the feast: 14 minutes with the three shops", ()
     stepShops(c, () => finished++);
   }
   assert(seconds >= 14 * 60 && seconds <= 14 * 60 + 2, `${seconds}`);
-  assertEquals(feteAsked(s, rules)!.have, viaduct.fete);
+  assertEquals(feteAsked(s, rules)!.have, antenna.fete);
 });
 
 Deno.test("nobody is stuck: with no shop at all the feast still ends, much later", () => {
-  const s = street(), viaduct = rules.builds.find((b) => b.id === "viaduct")!;
-  s.placed = [{ id: 9, build: "viaduct", stage: viaduct.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [] } as unknown as Placed];
+  const s = street(), antenna = rules.builds.find((b) => b.id === "antenna")!;
+  s.placed = [{ id: 9, build: "antenna", stage: antenna.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [] } as unknown as Placed];
   const c = { s, rules, events: [] } as unknown as Ctx;
   let finished = 0, seconds = 0;
   while (!finished && seconds < 6000) {

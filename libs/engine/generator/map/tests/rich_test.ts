@@ -17,7 +17,7 @@ Deno.test("the lands of 6 letters keep their map", () => {
     for (const a of [r.rgb, r.peakType, r.item, new Uint8Array(new Float64Array(r.fields.fLvl).buffer)]) for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619) >>> 0;
     return h;
   };
-  assertEquals(["V-4K7M2X", "B-7QRSTA", "I-23456B", "M-HJKMNC"].map(print), [2725411775, 1011589642, 4294160609, 1106159623]);
+  assertEquals(["V-4K7M2X", "B-7QRSTA", "I-23456B", "M-HJKMNC"].map(print), [3317027079, 1151703599, 2654199837, 47158639]);
 });
 
 Deno.test("a new code draws two different traits, and every trait comes up", () => {

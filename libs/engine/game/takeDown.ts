@@ -7,7 +7,7 @@
  */
 import { scaleCost } from "./difficulty.ts";
 import { reachTo } from "./graph.ts";
-import { growSpent } from "./growing.ts";
+import { growSpent, growsOf } from "./growing.ts";
 import { lodgedAt } from "./homes.ts";
 import { add } from "./inventory.ts";
 import { buildOf, nameOf } from "./rules.ts";
@@ -24,7 +24,7 @@ export function refundOf(s: GameState, rules: Rules, p: Placed): Stack[] {
   const paid = def.stages?.length && p.stage !== undefined ? def.stages.slice(0, p.stage).flatMap((x) => x.cost) : def.cost;
   // (a ghost gives back only the pieces that were brought)
   const back = scaleCost(paid, p.costFactor).map((st) => ({ id: st.id, n: st.n - (p.due?.find((x) => x.id === st.id)?.n ?? 0) }));
-  const all = [...back, ...growSpent(rules, p)];
+  const all = [...p.gift?.site ? [] : back, ...growSpent(rules, p)];
   for (const q of withParts(s, p)) {
     all.push(...q.store, ...q.input, ...q.by ?? [], ...q.rise?.got ?? []);
     const w = q.cycle === undefined ? undefined : buildOf(rules, q.build)?.workshop;
@@ -83,6 +83,9 @@ export function dismantleWhy(s: GameState, rules: Rules, p: Placed, ask: TakeDow
   if (!def || def.salvage) return { code: "unknown", vars: {} }; // a wreck is searched, not taken back
   if (p.part) return { code: "part_of", vars: { name: buildOf(rules, s.placed.find((q) => q.id === p.part!.of)?.build ?? "")?.name ?? "" } };
   if (p.built && def.ageUp !== undefined && !def.removable) return { code: "keep_totem", vars: { build: def.name } };
+  // its monument is begun or done: taking the quarter down would lose its stages, and give its families twice
+  const kinds = growsOf(rules, p)?.kinds;
+  if (withParts(s, p).some((q) => q.part && kinds?.some((k) => k.id === q.part!.kind && k.role === "monument") && (q.built || q.progress > 0))) return { code: "keep_monument", vars: { name: def.name } };
   const n = lodgedAt(s, p.id);
   if (n) return { code: "lived_in", vars: { build: def.name, n } };
   if (!(ask.remote && def.removable) && s.player && reachTo(p, s.player) > rules.settings.placeReach) return { code: "far", vars: { n: rules.settings.placeReach } };

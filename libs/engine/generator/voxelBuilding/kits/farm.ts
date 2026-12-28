@@ -43,7 +43,7 @@ const pots = (x: number, y: number, z: number, n: number, rng: Rng, k = 1): Prim
 
 // ---------- the houses ----------
 
-interface House {
+export interface House {
   /** In the wide opening (along N, in front of y = -0.46). */
   opening(rng: Rng): Primitive[];
   extra(rng: Rng): Primitive[];
@@ -56,7 +56,7 @@ interface House {
 const above = (prims: Primitive[]): Primitive[] => moved(prims, 0.5, 0.5);
 const mast = (h: number): Primitive => box("post", 0.11, 0.11, h - 0.9, 0, 0, 0.9);
 
-const HOUSES: Record<string, House> = {
+export const FARM2_HOUSES: Record<string, House> = {
   // the tree nursery's house: the potting shed, seedlings on shelves, the cold frames
   nursery: {
     opening: (rng) => [
@@ -357,7 +357,7 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
   const sign = params.sign === true;
   const open = PLOTS[kind];
   if (open) return plot(open, shape, sign, v, rng);
-  const house = HOUSES[kind] ?? HOUSES.kitchen;
+  const house = FARM2_HOUSES[kind] ?? FARM2_HOUSES.kitchen;
   return houseCell(params, shape, ctx, v, {
     kind,
     opening: () => [...openingFrame(kind), ...house.opening(rng)],

@@ -14,9 +14,9 @@
  *   GET    /api/config/graph/:domain/:name -> { key, upstream, downstream }
  *   GET    /api/config/pipeline            -> { running, history: [RunReport] }  (last runs, newest first)
  * The domains add their own routes (domainRoutes: /api/config/usage, ../building/usageRoutes.ts).
- *   POST   /api/config/build               -> body { key?: "<domain>/<name>", force? }: rebuild it (force: every output, not
- *                                             only the stale ones) and what reads it
- *                                             (no key: check every config), answers once done with the report
+ *   POST   /api/config/build               -> body { key?: "<domain>/<name>", keys?: [several], force? }: rebuild them (force: every
+ *                                             output, not only the stale ones) and what reads them
+ *                                             (none: check every config), answers once done with the report
  *
  * Writes may carry X-Config-Client: <id>, copied into the change as `by`.
  * Errors answer { error } (the shape every app UI shows).
@@ -139,19 +139,16 @@ export function configRoutes(
     router.post(`${CONFIG_API}/build`, async (ctx) => {
       const body = await ctx.request.body.json().catch(() => ({})) as {
         key?: string;
+        keys?: string[];
         force?: boolean;
       };
       const before = pipeline.history[0];
-      if (body.key) {
+      const keys = (body.keys ?? (body.key ? [body.key] : [])) as ConfigKey[];
+      if (keys.length) {
         const graph = await pipeline.currentGraph();
-        if (!graph.has(body.key as ConfigKey)) {
-          return fail(ctx, 404, `${body.key}: no such config`);
-        }
-        pipeline.enqueue(
-          [body.key as ConfigKey],
-          "request",
-          body.force === true,
-        );
+        const gone = keys.find((k) => !graph.has(k));
+        if (gone) return fail(ctx, 404, `${gone}: no such config`);
+        pipeline.enqueue(keys, "request", body.force === true);
       } else pipeline.check("request");
       await new Promise((r) => setTimeout(r, 50));
       await pipeline.idle();

@@ -5,7 +5,7 @@
  * it is given and calls back what the player asks. What only this screen can ask comes by `shell` (types.ts).
  */
 import { h } from "../../../../../libs/web/dom.ts";
-import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import type { Hud, HudHandlers, Tip } from "../../../../../libs/web/gameUi/hud.ts";
 import { PinnedGoal } from "../../../../../libs/web/gameUi/pinned.ts";
@@ -17,6 +17,7 @@ import { TownWindow, type TownTab } from "./town/townWindow.ts";
 import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
+import { ChoiceWindow } from "./dialogs/choiceWindow.ts";
 import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
@@ -62,6 +63,10 @@ export class IsoHud implements HudFace {
   private right = h("div", { class: "i2-right" });
   private bottom = h("div", { class: "i2-bottom" });
   private prompt_ = h("div", { class: "i2-prompt", hidden: true });
+  /** The land under the town: a mine is offered only where it has its deposit. */
+  set land(view: WorldView) {
+    this.grow.land = view;
+  }
   private tabs: Tabs;
   private strip = new Strip();
   private strips: Record<string, StripDef>;
@@ -76,6 +81,7 @@ export class IsoHud implements HudFace {
   private building: BuildingDialog;
   private journal: QuestDialog;
   private grow: GrowDialog;
+  private choices: ChoiceWindow;
   private town: TownWindow;
   private pinned = new PinnedGoal();
   private windows: IsoWindows | null = null;
@@ -98,6 +104,9 @@ export class IsoHud implements HudFace {
     this.building.onBuilt = (id) => this.openDepot(id);
     this.journal = new QuestDialog(this.frames, rules, say);
     this.grow = new GrowDialog(this.frames, rules, say, on);
+    this.choices = new ChoiceWindow(this.frames, rules, (a) => on.act(a));
+    globalThis.addEventListener("zeoiso-choice", (e) => this.choices.open((e as CustomEvent<string | undefined>).detail));
+    globalThis.addEventListener("zeoiso-monument", (e) => this.openMonument((e as CustomEvent<string>).detail));
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }) });
     this.town = new TownWindow({
@@ -354,6 +363,14 @@ export class IsoHud implements HudFace {
     this.grow.close();
     this.building.open(id);
   }
+  /** From the researches: the window of the quarter that holds this monument. */
+  openMonument(build: string): void {
+    globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+    this.building.close();
+    if (this.grow.openMonument(build)) return;
+    const quarter = this.rules.builds.find((b) => b.grows?.kinds.some((k) => k.role === "monument" && k.gives?.work?.build === build));
+    this.message(quarter ? `Bâtis d’abord « ${quarter.name} »` : "Ce monument se pose depuis Bâtir", "info");
+  }
   set growSide(side: (p: { x: number; y: number }) => "left" | "right") {
     this.grow.side = side;
   }
@@ -374,6 +391,10 @@ export class IsoHud implements HudFace {
   }
   growFocus(): { id: number; kind: string | null } | null {
     return this.grow.focus();
+  }
+  /** The routes of trade to show on the map. */
+  tradeFocus(): { post: number; village: string | null } | null {
+    return this.grow.trade();
   }
   closePanel(): void {
     this.bag.close();
@@ -468,6 +489,7 @@ export class IsoHud implements HudFace {
     this.bag.render(s);
     this.building.render(s);
     this.grow.render(s);
+    this.choices.render(s);
     if (this.slowT < SLOW) return;
     this.slowT = 0;
     this.tabs.update(openTabs(s, this.rules, mapOpen(s, this.rules)));

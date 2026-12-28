@@ -6,12 +6,13 @@
  *   deno test -A apps/game-rules/tests/arbre_test.ts
  */
 import { chainsOf } from "@iso-engine/game/objectives.ts";
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import { balanceIssues } from "@iso-engine/game/chain.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";
 import { checkRules, formatRules, openBuilds } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
+import { def, game } from "../../../libs/engine/game/tests/growGame.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const text = await readGameText();
@@ -35,10 +36,32 @@ function build(s: GameState, id: string, x: number, y: number): GameState {
   return sim(p.state, { type: "work", id: placed.id, dt: 1000 }).state;
 }
 
-/** Un bâtiment déjà bâti posé à la main (le totem près de la halle, la halle près du beffroi). */
-function withBuilt(s: GameState, build: string, x: number, y: number): GameState {
-  const q = { id: 900 + s.placed.length, build, x, y, r: 0, cells: [{ x, y }], progress: 1, built: true, store: [], input: [], worker: null, supply: null };
-  return { ...s, placed: [...s.placed, q] };
+/**
+ * Un grand monument est un bloc du quartier du savoir : commandé dans le quartier, il demande sa recherche puis des
+ * habitants, et se bâtit étape par étape. `before` : la partie sans la recherche.
+ */
+function monument(id: string, quarter: string, research: string, age: number) {
+  const g = game(age);
+  g.s.unlocks = g.s.unlocks.filter((u) => u !== research);
+  const q = g.put(quarter, 5, 5);
+  g.finish(q);
+  const block = () => g.act({ type: "growOrder", id: q, units: [{ kind: id, n: 1 }] });
+  assertThrows(block); // sans la recherche : refusé
+  assertEquals(g.s.age, age);
+  g.s.unlocks.push(research);
+  assertThrows(block); // personne en ville : le monument attend des habitants
+  const people = Math.max(...def(id).stages!.map((x) => x.people ?? 0));
+  g.s.citizens = Array.from({ length: people }, (_, i) => ({ id: 900 + i, name: `c${i}`, home: 0, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0 }) as unknown as GameState["citizens"][number]);
+  g.order(q, id);
+  const part = g.s.placed.find((p) => p.build === id)!;
+  assertEquals([part.built, g.s.age], [false, age], "le bloc posé, le monument reste à bâtir");
+  g.act({ type: "move", x: part.x + 1, y: part.y });
+  for (let i = 0; i < 20 && !g.at(part.id).built; i++) {
+    g.fill();
+    g.act({ type: "work", id: part.id, dt: 1000 });
+  }
+  assert(g.at(part.id).built);
+  return { g, q, part: part.id };
 }
 
 Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
@@ -48,32 +71,17 @@ Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avert
   assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
 });
 
-Deno.test("halle : 'La Grande halle' demande sa recherche, puis le bâtiment fait passer à l'âge 3", () => {
-  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
-  s = give(s, { ...costOf("hall") });
-  // sans la recherche : refusé
-  const no = sim(s, { type: "place", build: "hall", x: 5, y: 5, r: 0, cells: [{ x: 5, y: 5 }] });
-  assertEquals(no.events[0].type, "refused");
-  assertEquals(s.age, 1);
-  // la recherche (état modifié à la main : la recherche elle-même est testée plus bas), puis la halle
-  s = { ...s, age: 2, unlocks: ["halle"] };
-  s = withBuilt(s, "totem", 9, 5); // la halle se pose près du totem
-  s = build(s, "hall", 5, 5);
-  assertEquals(s.age, 3);
-  assert(s.done.includes("p_hall"), "la quête de phase est faite");
-  assertEquals(s.placed.at(-1)!.built, true);
+Deno.test("halle : 'La Grande halle' demande sa recherche, puis le monument fait passer à l'âge 3", () => {
+  const { g, q, part } = monument("hall", "grow_research2", "halle", 2);
+  assertEquals(g.s.age, 3);
+  assert(g.s.done.includes("p_hall"), "la quête de phase est faite");
   // un seul exemplaire, et on ne la reprend pas
-  const twice = sim(give(s, costOf("hall")), { type: "place", build: "hall", x: 15, y: 5, r: 0, cells: [{ x: 15, y: 5 }] });
-  assertEquals((twice.events[0] as { reason: string }).reason, "too_many");
-  assertEquals((sim(s, { type: "dismantle", id: s.placed.at(-1)!.id }).events[0] as { reason: string }).reason, "keep_totem");
+  assertThrows(() => g.act({ type: "growOrder", id: q, units: [{ kind: "hall", n: 1 }] }));
+  assertThrows(() => g.act({ type: "dismantle", id: part }));
 });
 
-Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
-  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
-  s = { ...give(s, costOf("belfry")), age: 3, unlocks: ["beffroi"] };
-  s = withBuilt(s, "hall", 9, 5); // le beffroi se pose près de la halle
-  s = build(s, "belfry", 5, 5);
-  assertEquals(s.age, 4);
+Deno.test("beffroi : le monument fait passer à l'âge 4", () => {
+  assertEquals(monument("belfry", "grow_research3", "beffroi", 3).g.s.age, 4);
   assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5, 6, 7]);
 });
 
@@ -90,7 +98,7 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
     assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
   }
   assert(!open(s).includes("flaxpicker"), "le lin attend sa recherche");
-  for (const id of ["relay", "grow_research1"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  assert(open(s).includes("grow_research1"), "grow_research1 doit être ouvert");
   // the workshops are had only inside their composed building
   for (const id of ["carpenter", "engraver"]) assert(!open(s).includes(id) && R.builds.find((b) => b.id === id)!.hidden, id);
   // une recherche de l'âge 3 attend l'âge 3
@@ -100,10 +108,10 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat", "book", "chart", "blueprint", "dispatch", "tape", "chip"]); // + the food of the two cooking researches, and one vial per age from 4
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
-  assert(open(s).includes("claypit") && !open(s).includes("kiln"));
-  s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
-  // the kiln and the mortar are had as pieces: their research is what counts
+  // the clay pit, the kiln and the mortar are had as pieces: their research is what counts
   const had = (st: GameState) => openBuilds(st, R).map((b) => b.id);
+  assert(had(s).includes("claypit") && !had(s).includes("kiln"));
+  s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
   assert(had(s).includes("kiln") && !had(s).includes("grinder") && !open(s).includes("kiln"));
   s = { ...s, unlocks: ["terre_cuite", "four_briques", "mortier"] };
   assert(had(s).includes("grinder"));

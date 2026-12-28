@@ -70,6 +70,7 @@ export class GameIso extends PlayController {
     let hud: IsoHud | null = null;
     const screen = new PageScreen(host, store, (host, rules, words, on, defs) => {
       hud = new IsoHud(host, rules, words, on);
+      hud.land = this.view; // made once the rules are read, after the game itself
       const windows = new IsoWindows(hud.windowDefs(defs), hud.frames);
       hud.useWindows(windows);
       return { hud, windows, day: hud.day };
@@ -123,6 +124,8 @@ export class GameIso extends PlayController {
     this.view.grade = route.earthworks = (kind, tiles, s, o) => scene.gradedLand.view.grade!(kind, tiles, s, o);
     this.view.canal = (tiles, s, on) => scene.gradedLand.view.canal!(tiles, s, on);
     route.view = this.view;
+    route.heights = (s) => this.view.growLand!(s).level;
+    route.kept = (s) => this.view.growLand!(s).kept;
     this.view.ground = (tool, tiles, s, level, keep) => scene.gradedLand.view.ground!(tool, tiles, s, level, keep);
     route.ground.show = (b) => scene.brush(b);
     route.ground.onLaid = (line) => route.onLaid(line);
@@ -133,6 +136,7 @@ export class GameIso extends PlayController {
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
     scene.speed = () => this.screen.speed;
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
+    scene.planned = (n, sections) => void this.act({ type: "mayorPlan", n, sections });
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
     scene.zoneOf = () => {
       const open = this.isoHud?.growFocus(), tile = this.aim.tile, s = this.session?.state;
@@ -140,6 +144,7 @@ export class GameIso extends PlayController {
       const p = !this.hand.tool && scene.player.top && tile && s ? buildingAt(s, tile.x, tile.y) : undefined;
       return p && this.rules ? growOwner(this.rules, p) : null;
     };
+    scene.tradeOf = () => this.isoHud?.tradeFocus() ?? null;
     scene.growFailed = (id, units) => this.isoHud?.growRefused(id, units);
     scene.cutFailed = (id, code, vars) => this.isoHud?.cutRefused(id, code, vars);
     scene.growings.calm = reducedMotion;
@@ -362,6 +367,7 @@ export class GameIso extends PlayController {
       { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing, press: () => void (trail.erasing = false) },
       { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => void (trail.erasing = true) },
       { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
+      ...(!trail.canal && trail.canFlatten(s) ? [{ id: "flatten", icon: "flat" as const, label: "Aplanir le terrain", on: trail.flatten, press: () => void (trail.flatten = !trail.flatten) }] : []),
       // a canal follows the mouse or runs straight: no bend
       ...(trail.canal ? [] : [{ id: "bend", icon: "rotate" as const, label: BEND_NAMES[trail.bend], key: keyName("tourner"), on: trail.bend !== "hand", press: () => trail.turn() }]),
       ...(tall && (!tall.needs || s.unlocks.includes(tall.needs)) ? [{ id: "high", icon: "bridge" as const, label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) }] : []),

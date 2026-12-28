@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le camp de mineurs: pithead",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-mine2_pithead_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-mine2_pithead_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-mine2_pithead_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-mine2_pithead_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "mine2_pithead" }
+}

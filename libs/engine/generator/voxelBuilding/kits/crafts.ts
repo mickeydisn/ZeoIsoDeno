@@ -16,11 +16,12 @@ import { CRAFTS5_HEADS } from "./crafts5Heads.ts";
 import { CRAFTS5_STEAM_HEADS } from "./crafts5SteamHeads.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { fromAlbum } from "./research.ts";
+import { WORKS5_NEW } from "./works5New.ts";
 import { cellPrims, type Model, polysOf, type Primitive } from "./researchTools.ts";
 
 /** The sails turned a little more in each part: the whole mill's tiles, of which only the front row holds something. */
 const sails: Model = { w: 3, d: 3, parts: Object.fromEntries(Array.from({ length: SAILS.frames }, (_, f) => [`F${f}`, () => millSails((f * Math.PI) / 2 / SAILS.frames)])) };
-export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails, ...CRAFTS5, ...CRAFTS4_HEADS, ...CRAFTS5_HEADS, ...CRAFTS5_STEAM_HEADS, ...CRAFTS5_FINE_HEADS, ...CORES_CRAFTS };
+export const CRAFT_MODELS: Record<string, Model> = { ...CRAFTS4, ...CRAFTS4_YARD, sails4: sails, ...CRAFTS5, ...CRAFTS4_HEADS, ...CRAFTS5_HEADS, ...CRAFTS5_STEAM_HEADS, ...CRAFTS5_FINE_HEADS, ...CORES_CRAFTS, ...WORKS5_NEW };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile `i` of a model; of the sails: tile `i` of their front rows, one position after another. */

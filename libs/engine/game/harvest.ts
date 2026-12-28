@@ -2,6 +2,7 @@
  * The plants of a post and the phases of a harvester: what a post takes from around it (nearest first), and
  * gather -> toPlant -> cut -> fromPlant, until the load is full and goes to a reserve (delivery.ts).
  */
+import { paceFactor, walkFactor, yieldExtra } from "./quarterBonus.ts";
 import { wayFrom } from "./inside.ts";
 import { groveOf } from "./growing.ts";
 import { limitWhy } from "./limits.ts";
@@ -35,13 +36,13 @@ type Plant = { x: number; y: number; d: number; n: number; regrow: number | null
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
 export function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed, cit: Citizen): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * levelSpeed(buildOf(c.rules, post.build), post) * crewSkill(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules) * paceOf(c.rules, cit));
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * levelSpeed(buildOf(c.rules, post.build), post) * crewSkill(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules) * paceOf(c.rules, cit) * paceFactor(c.s, c.rules, post, [], cit));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */
 function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
   const mid = centerOf(post);
-  return Math.hypot(cit.x - mid.x, cit.y - mid.y) / (speedOf(c.s, c.rules) * paceOf(c.rules, cit));
+  return Math.hypot(cit.x - mid.x, cit.y - mid.y) / (speedOf(c.s, c.rules) * paceOf(c.rules, cit) * walkFactor(c.s, c.rules, cit));
 }
 
 // ---------- the plants around a post ----------
@@ -56,7 +57,7 @@ function ruleNow(c: Ctx, ex: ExtractorDef, pl: NearPlant): HarvestRule | "coming
 }
 
 function plantOf(c: Ctx, pl: NearPlant, rule: HarvestRule, d: number): Plant {
-  return { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives!.n, regrow: regrowOf(c.s, rule, tileKey(pl.x, pl.y)), rule };
+  return { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives!.n, regrow: regrowOf(c.s, rule, tileKey(pl.x, pl.y), c.rules), rule };
 }
 
 /** The plants in reach of the post that give the post's item and are alive (the nearest first, then by place). */
@@ -184,7 +185,7 @@ export function gather(c: Ctx, cit: Citizen, dt: number) {
     cit.why = why("no_power");
     return;
   }
-  const cap = carryOf(c.s, c.rules);
+  const cap = carryOf(c.s, c.rules, post);
   const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
   // enough in the reserves: nothing more is taken (what is in the hands is brought)
   if (post.enough) {
@@ -222,9 +223,15 @@ function takeOnTheSpot(c: Ctx, cit: Citizen, post: Placed, ex: ExtractorDef, dt:
     }
     delete post.empty;
     cit.timer -= unit;
-    carry.n++;
-    picked(c, ex.item, post.id);
+    taken(c, carry, ex.item, post);
   }
+}
+
+/** One piece in the hands, with what the yield bonus of the quarter adds. */
+export function taken(c: Ctx, carry: { n: number }, item: string, post: Placed): void {
+  const n = 1 + yieldExtra(c.s, c.rules, post, 1);
+  carry.n += n;
+  for (let i = 0; i < n; i++) picked(c, item, post.id);
 }
 
 /**
@@ -278,10 +285,9 @@ export function cut(c: Ctx, cit: Citizen, dt: number) {
   const got = cit.target ? takeAt(c, post, ex, cit.target) : false;
   if (got) {
     const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
-    carry.n++;
-    picked(c, ex.item, post.id);
+    taken(c, carry, ex.item, post);
     // the plant still has pieces and the hands are not full: cut again before walking back (the walk is shared by the pieces)
-    if (got === "more" && carry.n < carryOf(c.s, c.rules) && !cit.quit) {
+    if (got === "more" && carry.n < carryOf(c.s, c.rules, post) && !cit.quit) {
       cit.timer -= pieceSeconds(c, ex, post, cit);
       return;
     }
@@ -296,5 +302,5 @@ export function fromPlant(c: Ctx, cit: Citizen, dt: number) {
   if (!post || isOff(post)) return release(c, cit);
   if (!walk(c, cit, dt)) return;
   cit.phase = "gather";
-  cit.timer = (cit.carry?.n ?? 0) >= carryOf(c.s, c.rules) ? RETRY : 0; // a full load looks for a depot at once
+  cit.timer = (cit.carry?.n ?? 0) >= carryOf(c.s, c.rules, post) ? RETRY : 0; // a full load looks for a depot at once
 }

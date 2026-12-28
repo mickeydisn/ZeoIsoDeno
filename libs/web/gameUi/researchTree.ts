@@ -3,7 +3,7 @@
  * prérequis au-dessus), par où passent les liens, et où en est chaque recherche. Il se dessine à partir des
  * données : une recherche de plus dans le fichier de règles, et elle a sa carte.
  */
-import { ageOf, ancestorsOf, missingBuilds, parentsOf, waitsAge } from "@iso-engine/game/research.ts";
+import { ageOf, ancestorsOf, missingBuilds, parentsOf, waitsAge, waitsStage } from "@iso-engine/game/research.ts";
 import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
@@ -780,6 +780,8 @@ export function cardStatus(
   // the same rule as the engine (research.ts)
   const later = waitsAge(s, rules, u);
   if (later) return { kind: "blocked", reason: say("ui_opens_age", { n: later }), missing, have, canStart: false, progress: 0 };
+  const stage = waitsStage(s, rules, u);
+  if (stage) return { kind: "blocked", reason: `Attend le monument « ${stage.name} », étape ${stage.n}.`, missing, have, canStart: false, progress: 0 };
   // a production milestone comes by itself: never a button
   if (u.auto) return { kind: "blocked", reason: autoText(u, s, rules), missing: [], have, canStart: false, progress: 0 };
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));

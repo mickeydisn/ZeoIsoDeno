@@ -40,6 +40,8 @@ export interface LaidLine {
   earth: [number, number, number | null][];
   /** Its bridges are high. */
   high?: boolean;
+  /** Laid as works (engine/game/roadWorks.ts): the order, and the line it was ordered with. */
+  road?: { id: number; line: Point[]; width?: 1 | 2 };
   /** A canal dug along `tiles`, not a path. */
   canal?: boolean;
   /** That canal was filled again: the gesture is to undo by digging. */
@@ -109,6 +111,7 @@ export class History {
   private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
+    if (line.road) return this.road(kind, line, line.road, from, to);
     const events = this.send(line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
@@ -116,6 +119,20 @@ export class History {
       return { done: 0, refused: no.text };
     }
     to.push({ kind: off ? "taken" : "made", pieces: [], line });
+    return { done: 1, refused: "" };
+  }
+
+  /** Road works are stopped and what they did is taken back; or they are ordered again. */
+  private road(kind: Step["kind"], line: LaidLine, road: NonNullable<LaidLine["road"]>, from: Step[], to: Step[]): Outcome {
+    const off = kind === "made";
+    const events = this.send(off ? { type: "roadCancel", id: road.id, back: { tiles: line.tiles, earth: line.earth } } : { type: "road", tiles: road.line, width: road.width, kind: line.kind, flat: true });
+    const no = events.find((e) => e.type === "refused");
+    if (no?.type === "refused") {
+      from.push({ kind, pieces: [], line });
+      return { done: 0, refused: no.text };
+    }
+    const again = events.find((e) => e.type === "roadOrdered");
+    to.push({ kind: off ? "taken" : "made", pieces: [], line: again?.type === "roadOrdered" ? { ...line, road: { ...road, id: again.id } } : line });
     return { done: 1, refused: "" };
   }
 

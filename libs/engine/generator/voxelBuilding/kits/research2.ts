@@ -2,8 +2,8 @@
  * Research, age 2: "La maison du savoir". Raised halls of dark planks under steep silver shakes with carved gables, a
  * covered gallery about a garden of simples, the star tower, the shed of clay tablets, the hives, the ink maker.
  */
-import { ladder } from "./hameauOutils.ts";
-import { beam, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned, vial } from "./researchTools.ts";
+import { asPrims, bendWings, crossingWings, round } from "./houseTower.ts";
+import { beam, box, bush, cyl, flat, gableWall, hallModel, hallPart, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, slabOf, spun, starN, turned, vial } from "./researchTools.ts";
 
 const Q = Math.PI / 2;
 const POST = "wood2C", DARK = "wood2D";
@@ -83,28 +83,48 @@ function gallery(turn: boolean): Primitive[] {
   return [...floor.slice(1), ...arm, ...turned([box("plank2", 0.82, 0.92, 0.05, 0, -0.04, 0.02), ...roofY(roof, -0.5, 0.4, false, true), ...turned([gableWall("wood2", 0.36, 0.96, 0.3, -0.34)], 2 * Q)], Q), ...[[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].map(([x, y]) => box(POST, 0.09, 0.09, 0.86, x, y, 0))];
 }
 
-/** The star tower: four leaning legs, a room half way, a railed deck with a forked sight under a pointed cap. */
-function tower(rng: Rng): Primitive[] {
-  const out: Primitive[] = [box("flag2C", 1.7, 1.7, 0.03, 0, 0, 0)], c = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (const [a, b] of c) out.push(rock("stone1B", a * 0.7, b * 0.7, 0.07, 0.17, 0.16, 0.13, rng, 0.15, 0), beam("wood2C", [a * 0.7, b * 0.7, 0.05], [a * 0.46, b * 0.46, 2.32], 0.12));
-  const at = (z: number) => 0.7 - (0.24 * z) / 2.32;
-  for (let s = 0; s < 4; s++) {
-    const one: Primitive[] = [];
-    for (const z of [0.7, 1.85]) one.push(beam("wood2D", [-at(z), -at(z), z], [at(z), -at(z), z], 0.08));
-    one.push(beam("wood2B", [-at(0.1), -at(0.1), 0.1], [at(0.7), -at(0.7), 0.7], 0.055), beam("wood2B", [at(0.1), -at(0.1), 0.1], [-at(0.7), -at(0.7), 0.7], 0.055));
-    out.push(...turned(one, s * Q));
-  }
-  // the room
-  out.push(box("wood2", 1.14, 1.14, 0.78, 0, 0, 0.9), box("plank2", 1.36, 1.36, 0.07, 0, 0, 0.84));
-  for (let s = 0; s < 4; s++) out.push(...turned([...[-0.42, -0.14, 0.14, 0.42].map((x) => box(["wood2B", "wood2C"][Math.round(x * 10) & 1], 0.26, 0.03, 0.76, x, -0.575, 0.91)), box("indigo", 1.18, 0.05, 0.1, 0, -0.59, 1.58), box("plank2", 0.34, 0.06, 0.38, 0, -0.59, 1.1), box("lit", 0.25, 0.07, 0.29, 0, -0.594, 1.15), box("wood2D", 0.03, 0.08, 0.29, 0, -0.596, 1.15)], s * Q));
-  out.push(...moved(ladder([0, -1.02, 0], [0, -0.72, 0.92], 0.28, 5), 0.36, 0));
-  // the deck
-  out.push(box("plank2", 1.5, 1.5, 0.08, 0, 0, 2.3));
-  for (let s = 0; s < 4; s++) out.push(...turned([box("wood2C", 1.46, 0.05, 0.06, 0, -0.7, 2.74), ...[-0.48, -0.24, 0, 0.24, 0.48].map((x) => beam("indigoB", [x - 0.1, -0.7, 2.4], [x + 0.1, -0.7, 2.74], 0.035)), box("wood2C", 0.08, 0.08, 1.06, -0.66, -0.66, 2.36)], s * Q));
-  out.push(...spun([[0.98, 3.32], [0.62, 3.6], [0.22, 4.05], [0.03, 4.5]], 8, (i, k) => (i + k) % 2 ? "indigo" : "indigoB", 0, 0, Math.PI / 8), box("wood2D", 1.34, 1.34, 0.05, 0, 0, 3.33), rock("gold", 0, 0, 4.54, 0.09, 0.09, 0.1, rng, 0, 1));
-  // the sight, on its stand, toward the front
-  out.push(rod([0, -0.15, 2.38], [0, -0.2, 2.9], 0.045, 0.035, "wood2D", 6), rod([0, 0.1, 2.74], [0, -0.92, 3.12], 0.05, 0.065, "gold", 9), rod([0, -0.9, 3.112], [0, -0.96, 3.135], 0.085, 0.085, "goldD", 9));
-  return out;
+/** The great golden glass on its stand, looking up toward -x -y, its pivot at z. */
+const glass = (z: number, k = 1): Primitive[] => {
+  const g = Math.SQRT1_2, at = (l: number): [number, number, number] => [-l * k * 0.8 * g, -l * k * 0.8 * g, z + l * k * 0.6];
+  return [rod(at(-0.66), at(-0.42), 0.08 * k, 0.08 * k, "goldD", 10), rod(at(-0.44), at(0.3), 0.14 * k, 0.14 * k, "gold", 12), rod(at(0.24), at(1.0), 0.18 * k, 0.21 * k, "gold", 12), ...[-0.42, 0.26, 0.62].map((l) => rod(at(l), at(l + 0.08), 0.23 * k, 0.23 * k, "indigo", 12)), rod(at(0.97), at(1.06), 0.25 * k, 0.25 * k, "goldD", 12), rod(at(1.05), at(1.08), 0.19 * k, 0.19 * k, "lit", 12)];
+};
+/** The planks of a round wall, upright, and a post on each edge; from r0 at z0 to r1 at z1. */
+function staves(n: number, r0: number, z0: number, r1: number, z1: number): Primitive[] {
+  const { apothem, side, ring, each } = round(n);
+  return [...ring([[r0, z0], [r1, z1]], (i) => ["wood2", "wood2B", "wood2C"][(i * 2) % 3]), ...each(() => [beam(DARK, [-side(r0) / 2, -apothem(r0), z0], [-side(r1) / 2, -apothem(r1), z1], 0.07), beam("wood2D", [0, -apothem(r0) - 0.003, z0], [0, -apothem(r1) - 0.003, z1], 0.018)])];
+}
+/** An indigo belt with its gold studs. */
+const belt = (n: number, r: number, z: number): Primitive[] => { const { apothem, ring, each } = round(n); return [...ring([[r + 0.04, z], [r + 0.04, z + 0.13], [r, z + 0.14]], () => "indigo"), ...each(() => [box("gold", 0.06, 0.05, 0.06, 0, -apothem(r + 0.04) - 0.01, z + 0.035, 0, 0, Q / 2)])]; };
+const litPane = (y: number, z: number, h = 0.34): Primitive[] => [box("plank2", 0.3, 0.06, h + 0.08, 0, y - 0.01, z), box("lit", 0.21, 0.07, h, 0, y - 0.015, z + 0.04), box(DARK, 0.03, 0.08, h, 0, y - 0.017, z + 0.04)];
+/** A deck that stands out on brackets, with its rail. */
+function deck(n: number, r: number, out: number, z: number): Primitive[] {
+  const { apothem, side, ring, each } = round(n), a = apothem(out), w = side(out);
+  return [...each(() => [beam(DARK, [0, -apothem(r), z - 0.34], [0, -a + 0.05, z], 0.08)]), ...ring([[r, z - 0.05], [out, z - 0.03], [out, z + 0.06], [0.02, z + 0.07]], (_, k) => k === 1 ? DARK : "plank2"), ...each(() => [box("wood2C", w, 0.05, 0.055, 0, -a + 0.04, z + 0.36), ...[-0.25, 0, 0.25].map((k) => box("indigoB", 0.045, 0.035, 0.3, k * w, -a + 0.04, z + 0.07)), box("indigo", 0.075, 0.075, 0.42, -w / 2, -a + 0.04, z + 0.06), cyl("gold", 0.05, 0.07, -w / 2, -a + 0.04, z + 0.48, 7, 0.02)])];
+}
+
+/** The star tower in a bend of the hall: a round of staves that draws in from the ground, its deck, and a dome of indigo the glass looks out of. */
+function domeTower(): Primitive[] {
+  const r = HALL.roof, n = 12, ridge = r.z + r.rise, R = 1.16, T = 0.88, z = ridge + 0.5, at = (h: number) => R + ((T - R) * h) / z, { apothem, ring, face } = round(n), d = z + 0.07;
+  const out: Primitive[] = [...asPrims(bendWings(hallPart({ ...HALL, crown: undefined }, "Line"))), ...ring([[R + 0.12, 0], [R + 0.08, 0.2], [R, 0.24]], (i) => i % 2 ? "stone1B" : "stone1"), ...staves(n, R, 0.2, T, z), ...belt(n, at(1.2), 1.2), ...belt(n, at(z - 0.62), z - 0.62)];
+  for (const [i, h] of [[-1, 1.5], [-2, 0.62], [-3, 1.75], [2, 0.62], [3, 1.6], [1, 2.35], [-4, 0.62], [-1.0, 2.35], [4, 2.35], [-4, 2.35]]) out.push(...face(i, litPane(-apothem(at(h)), h)));
+  out.push(...deck(n, T, 1.34, z));
+  // the drum and the dome, eight ribs of gold, open where the glass looks out
+  const D = 0.86, dome: [number, number][] = [[D + 0.05, d + 0.3], [D, d + 0.42], [D * 0.9, d + 0.72], [D * 0.68, d + 0.98], [D * 0.36, d + 1.15], [0.02, d + 1.2]];
+  out.push(...ring([[D, d], [D, d + 0.3]], (i) => i % 2 ? "plank2" : "wood2B"), ...ring(dome, (i, k) => i === 10 || i === 11 ? (k > 3 ? "indigo" : "dark") : (i + k) % 2 ? "indigo" : "indigoB"), ...ring([[D + 0.06, d + 0.27], [D + 0.06, d + 0.33]], () => "gold"));
+  for (let i = 0; i < n; i++) dome.slice(1).forEach(([r1, z1], k) => { const [r0, z0] = dome[k], a = Q + Math.PI / n + (i * 2 * Math.PI) / n; if (i % 2 === 0) out.push(rod([Math.cos(a) * r0, Math.sin(a) * r0, z0], [Math.cos(a) * r1, Math.sin(a) * r1, z1], 0.028, 0.028, "gold", 5)); });
+  out.push(...glass(d + 0.66), cyl("gold", 0.07, 0.3, 0, 0, d + 1.18, 7, 0.015), ...starN(0, 0, d + 1.62, 0.17));
+  // the door, in a frame of its own
+  const y = -apothem(R) - 0.02;
+  return [...out, box("plank2", 0.6, 0.12, 0.94, 0, y, 0.18), box("indigoD", 0.44, 0.14, 0.8, 0, y - 0.004, 0.2), ...[0.4, 0.8].map((h) => box("gold", 0.44, 0.15, 0.03, 0, y - 0.005, h)), box("gold", 0.05, 0.17, 0.05, 0.13, y - 0.006, 0.58), box("plank2", 0.66, 0.2, 0.18, 0, y - 0.12, 0), box("plank2", 0.66, 0.16, 0.09, 0, y - 0.27, 0)];
+}
+/** Over a crossing: storeys of eight sides that draw in one over the other, each under its skirt of shakes, and the glass on the open deck. */
+function stepTower(): Primitive[] {
+  const r = HALL.roof, n = 8, ridge = r.z + r.rise, { ring, each, apothem } = round(n), out: Primitive[] = [...crossingWings(HALL)];
+  const skirt = (r0: number, r1: number, z: number) => [...ring([[r0, z], [(r0 + r1) / 2, z + 0.13], [r1, z + 0.36]], (i, k) => ["shake", "shakeB", "shakeC"][(i + k) % 3]), ...ring([[r0 - 0.02, z - 0.05], [r0 + 0.01, z + 0.01]], () => "indigo")];
+  out.push(...staves(n, 0.98, ridge - 0.8, 0.98, ridge + 0.36), ...each(() => litPane(-apothem(0.98), ridge - 0.02, 0.26)), ...skirt(1.26, 0.72, ridge + 0.36));
+  out.push(...staves(n, 0.74, ridge + 0.6, 0.7, ridge + 1.36), ...belt(n, 0.73, ridge + 0.76), ...each(() => litPane(-apothem(0.72), ridge + 0.94, 0.24)), ...deck(n, 0.7, 1.08, ridge + 1.4));
+  const z = ridge + 1.46;
+  return [...out, cyl(DARK, 0.24, 0.1, 0, 0, z, 10), cyl("indigo", 0.12, 0.5, 0, 0, z + 0.06, 8), ...glass(z + 0.74, 1.1)];
 }
 
 /** A clay tablet on its edge, its lines of writing looking to -y. */
@@ -224,5 +244,5 @@ const flowers = (roles: string[]) => (rng: Rng): Primitive[] => [flat("leafC", 0
 
 export const RESEARCH2: Record<string, Model> = {
   garden: { w: 5, d: 5, parts: { Lone: garden } }, gallery2: { w: 1, d: 1, parts: { Line: () => gallery(false), Turn: () => gallery(true) } }, long: hallModel(HALL),
-  tower: { w: 2, d: 2, parts: { Lone: tower } }, tablets: { w: 2, d: 2, parts: { Lone: tablets } }, hives: { w: 2, d: 2, parts: { Lone: hives } }, inks: { w: 2, d: 2, parts: { Lone: inks } }, sign2: { w: 1, d: 1, parts: { Lone: sign } }, plants2: { w: 1, d: 1, parts: { A: flowers(["lav", "lavB"]), B: flowers(["yellow", "ivory"]), C: planter } }, thing2: { w: 1, d: 1, parts: { A: lantern, B: bench, C: planter } },
+  tower: { w: 3, d: 3, parts: { Turn: domeTower, Fork: stepTower } }, tablets: { w: 2, d: 2, parts: { Lone: tablets } }, hives: { w: 2, d: 2, parts: { Lone: hives } }, inks: { w: 2, d: 2, parts: { Lone: inks } }, sign2: { w: 1, d: 1, parts: { Lone: sign } }, plants2: { w: 1, d: 1, parts: { A: flowers(["lav", "lavB"]), B: flowers(["yellow", "ivory"]), C: planter } }, thing2: { w: 1, d: 1, parts: { A: lantern, B: bench, C: planter } },
 };

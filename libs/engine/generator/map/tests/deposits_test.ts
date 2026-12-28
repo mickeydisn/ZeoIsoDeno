@@ -192,7 +192,7 @@ Deno.test("amounts: 20 to 100 000 pieces a tile, richer in the middle, iron far 
   assertEquals(oreAmountAt(compileMap(conf), 100, 95), oreAmountAt(cm, 100, 95));
 });
 
-Deno.test("deux graines donnent deux richesses : un filon de pierre contient de 200 à plus de 1000 pièces", () => {
+Deno.test("deux graines donnent deux richesses : le filon de pierre du départ contient de 12 000 à 120 000 pièces", () => {
   const stone = dep.start.find((s) => s.ore === "vox_ore_stone")!;
   const richness = (seed: string) => {
     const other = compileMap({ ...conf, world: { ...conf.world, seed } });
@@ -206,6 +206,7 @@ Deno.test("deux graines donnent deux richesses : un filon de pierre contient de 
   console.log(`filon de pierre du départ : ${Math.min(...all)} à ${Math.max(...all)} pièces`);
   assert(richness("graine-0") !== richness("graine-1"));
   assertEquals(richness("graine-0"), all[0]);
-  assert(Math.min(...all) >= 100 && Math.min(...all) < 600, `${Math.min(...all)}`);
-  assert(Math.max(...all) > 1000, `${Math.max(...all)}`);
+  // the rule of the map files: 12 000 to 120 000 a deposit of stone; a smaller one would not last the age of the hamlet
+  assert(Math.min(...all) >= 12000, `${Math.min(...all)}`);
+  assert(Math.max(...all) <= 120000 && Math.max(...all) > 2 * Math.min(...all), `${Math.max(...all)}`);
 });

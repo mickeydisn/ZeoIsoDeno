@@ -1,5 +1,5 @@
 /**
- * The free pieces of ways (`GrowKind.way`), shared by the three layouts (research.ts, dense.ts, grow.ts for the yards):
+ * The free pieces of ways (`GrowKind.way`), shared by the two layouts (research.ts, grow.ts for the yards):
  *
  *   wide    a stretch of way becomes two tiles across
  *   plaza   a little square: a strip one tile wide and 3 to 5 long beside a stretch of way, and a second way along its

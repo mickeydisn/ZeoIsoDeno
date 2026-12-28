@@ -2,6 +2,8 @@
  * Far crowds: above `settings.nearCitizens` citizens, the workers of the posts far from the player are
  * not walked any more. Each one brings a full load every `loop` seconds (the time the walk would take).
  */
+import { walkFactor } from "./quarterBonus.ts";
+import { taken } from "./harvest.ts";
 import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { paceOf } from "./dayRules.ts";
@@ -9,7 +11,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "./conf.ts";
 import { paceAt } from "./roads.ts";
-import { made, picked } from "./stats.ts";
+import { made } from "./stats.ts";
 import { goneCode, goneWhy, nameOf } from "./rules.ts";
 import { addTo } from "./piles.ts";
 import { carryOf, speedOf } from "./effects.ts";
@@ -79,8 +81,8 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     return true;
   }
   cit.depot = depot.id;
-  const load = carryOf(c.s, c.rules);
-  const loop = load * hooks.piece(c, ex, post, cit) + 2 * walkSeconds(c, route) / paceOf(c.rules, cit) + c.rules.settings.dropSeconds + OVERHEAD;
+  const load = carryOf(c.s, c.rules, post);
+  const loop = load * hooks.piece(c, ex, post, cit) + 2 * walkSeconds(c, route) / (paceOf(c.rules, cit) * walkFactor(c.s, c.rules, cit)) + c.rules.settings.dropSeconds + OVERHEAD;
   if (cit.timer < loop) return true;
   const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
   while (carry.n < load) {
@@ -91,8 +93,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
       break;
     }
     delete post.empty;
-    carry.n++;
-    picked(c, ex.item, post.id);
+    taken(c, carry, ex.item, post);
   }
   const put = Math.min(storeRoom(c.rules, depot, carry.id), carry.n);
   if (put > 0) {

@@ -1,4 +1,5 @@
 /** The building archetypes a kit can name: house, fence, corridor, yard, hut, camp, camp_dessin (the camp drawn after the paintings), hamlet, town, ages (4 and 5). */
+import { atelier2, atelier3, atelier4, atelier6 } from "./kits/atelierHouses.ts";
 import { camp } from "./kits/camp.ts";
 import { craft1, craft2 } from "./kits/craft.ts";
 import { farm2 } from "./kits/farm.ts";
@@ -8,10 +9,14 @@ import { storeAge1, storeAge2 } from "./kits/store.ts";
 import { charpente } from "./kits/charpente.ts";
 import { crafts } from "./kits/crafts.ts";
 import { quarters } from "./kits/quarters.ts";
+import { quarters7 } from "./kits/quarters7.ts";
 import { homes } from "./kits/homes.ts";
+import { tradepost } from "./kits/tradePosts.ts";
 import { age1court } from "./kits/age1Court.ts";
 import { farmHouses } from "./kits/farmHouses.ts";
 import { harvestHouses } from "./kits/harvestHouses.ts";
+import { homes1Slim } from "./kits/homes1Slim.ts";
+import { storehouse1, storehouse2, storehouse3, storehouse4, storehouse6 } from "./kits/storeHouses.ts";
 import { house4 } from "./kits/house4.ts";
 import { research } from "./kits/research.ts";
 import { totemKit } from "./kits/totem.ts";
@@ -44,7 +49,7 @@ import { yard } from "./kits/yard.ts";
 
 export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
 
-const LIST: BuildingArchetype[] = [age1, house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town, craft1, craft2, harvest, farm2, craft3, storeAge1, storeAge2, charpente, house3, store3, warehouse3, warehouse4, warehouseLine, storeWay, research, homes, age1court, crafts, quarters, house4, totemKit, harvestHouses, farmHouses];
+const LIST: BuildingArchetype[] = [age1, tradepost, house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town, craft1, craft2, harvest, farm2, craft3, storeAge1, storeAge2, charpente, house3, store3, warehouse3, warehouse4, warehouseLine, storeWay, research, homes, age1court, crafts, quarters, quarters7, house4, totemKit, harvestHouses, homes1Slim, farmHouses, atelier2, atelier3, atelier4, atelier6, storehouse1, storehouse2, storehouse3, storehouse4, storehouse6];
 
 export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
 export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

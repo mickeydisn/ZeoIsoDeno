@@ -5,16 +5,17 @@ import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
 import { growCost, growRoom, merged, unitsOf } from "../growing.ts";
-import { capacityByAge } from "../levels.ts";
+import { capacityByAge, capacityOf } from "../levels.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed } from "../types.ts";
 
 const real = checkRules(JSON.parse(await readGameText())).rules;
-const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, levels: undefined, grows: { ...b.grows, sizes: undefined, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1 })) } } : b) };
+// every kind in one storage, to grow and take back each: the places and branches of a quarter have their own tests
+const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, levels: undefined, grows: { ...b.grows, levels: undefined, sizes: undefined, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1 })) } } : b) };
 
 for (const [id, age] of [["grow_stone", 3], ["grow_store4", 4]] as const) {
-  Deno.test(`${id}: every kind grows, holds its age, and one of each is taken back with no goods lost`, () => {
+  Deno.test(`${id}: every kind grows, its places are all told, and one of each is taken back with no goods lost`, () => {
     const g = rules.builds.find((b) => b.id === id)!.grows!;
     let s: GameState = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
     Object.assign(s, { player: null, placed: [], paths: {}, citizens: [], age, unlocks: g.kinds.flatMap((k) => k.unlock ?? []) });
@@ -34,7 +35,7 @@ for (const [id, age] of [["grow_stone", 3], ["grow_store4", 4]] as const) {
     };
     run(2);
     // the kinds in turn, two of each, a yard when it is asked for; the free ways last, when there are alleys to widen
-    const two = (way: boolean) => g.kinds.filter((k) => k.id !== "yard" && !!k.way === way).flatMap((k) => [k.id, k.id]);
+    const two = (way: boolean) => g.kinds.filter((k) => k.id !== "yard" && !!k.way === way).flatMap((k) => k.most === 1 ? [k.id] : [k.id, k.id]);
     const want = two(false).concat("yard", "yard", two(true));
     while (want.length) {
       const room = growRoom(g, p().grow!.done, [], s.unlocks), next = room.next, open = room.kinds.filter((k) => k.can).map((k) => k.id), at = want.findIndex((k) => open.includes(k)), k = at < 0 ? next.includes("yard") ? "yard" : next[0] : want.splice(at, 1)[0];
@@ -43,7 +44,8 @@ for (const [id, age] of [["grow_stone", 3], ["grow_store4", 4]] as const) {
       run(4);
     }
     assertEquals(new Set(kinds()).size, g.kinds.length);
-    assertEquals(capacityByAge(rules.builds.find((b) => b.id === id), p()).map((x) => x.age), Array.from({ length: age }, (_, i) => i + 1));
+    const def = rules.builds.find((b) => b.id === id)!;
+    assertEquals(capacityByAge(def, p()).reduce((n, x) => n + x.places, 0), capacityOf(def, p()));
     p().store = [{ id: "wood", n: 50 }, { id: "plank", n: 120 }, { id: "nail", n: 300 }];
     // the yards carry the others: last
     for (const k of g.kinds.toReversed()) {

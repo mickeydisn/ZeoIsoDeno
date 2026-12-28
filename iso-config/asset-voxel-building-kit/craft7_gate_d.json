@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: gate",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "gate7",
+    "from": 18,
+    "count": 6
+  }
+}

@@ -23,6 +23,7 @@ import { gainLines, kindGains, type Line, lossLines } from "../../../../../../li
 import { CHECKING, closedWhy, type GrowView, kindAge } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "./improve.ts";
 import { note } from "./squares.ts";
+import { quarterBuild, quarterTop } from "./quarterTab.ts";
 import { choices } from "./three.ts";
 
 /** The picture of a kind of piece: the building whose work it does, else what it gives. */
@@ -87,7 +88,7 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
   const mine = choice?.id === v.p.id ? choice : null;
   const view = mine?.view(), all = settledOf(v.p);
   const kindOf = (id: string) => v.g.kinds.find((x) => x.id === id)!;
-  const every = growRemovable(v.rules, v.p), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
+  const every = growRemovable(v.rules, v.p, v.s), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
   const { shown, bar } = byAge(v, every.map((x) => age(kindOf(x.kind)))), kinds = every.filter((x) => shown(age(kindOf(x.kind))));
   // the generator says beforehand whether the building closes without it
   mine?.test(kinds.flatMap(({ kind }) => {
@@ -155,9 +156,10 @@ export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delaye
     const { shown, bar } = byAge(v, better.map((x) => x.age!));
     return [...bar, cards(better.filter((x) => shown(x.age!)).map((x) => x.card)), ...more];
   };
+  const quarter = !!v.room.quarter;
   return [
-    size(v),
+    ...(quarter ? quarterTop(v) : [size(v)]),
     choices("Amélioration", [...(better.length ? [mode("level", "Améliorer")] : []), mode("build", "Construire"), mode("down", "Démolir")], "modes"),
-    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : [...flagLine(v, flag), ...build(v)]),
+    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : [...flagLine(v, flag), ...(quarter ? quarterBuild(v) : build(v))]),
   ];
 }

@@ -98,9 +98,6 @@ for (const [i, j] of tiles) {
   for (const r of roads) if (r.set.has(k) && !street.set.has(k) && !(rails.set.has(k))) await draw(`path_${r.kind}_${maskOf(every, i, j)}`, i, j);
   if (street.set.has(k)) {
     await draw("path_stone_fill", i, j);
-    // a pavement on the sides of the street that nothing runs into
-    if (j === 3 && !every.has(key(i, 2))) await draw("path_pavement", i, j, 3);
-    if (j === 4 && !every.has(key(i, 5))) await draw("path_pavement", i, j, 1);
   }
   if (rails.set.has(k)) await draw(i === 3 && j === 11 ? "rail_crossing" : `path_rail_${maskOf(rails.set, i, j)}`, i, j, 0);
 }

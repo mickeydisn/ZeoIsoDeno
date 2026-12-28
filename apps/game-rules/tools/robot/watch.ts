@@ -3,7 +3,7 @@
  * ("dull"), with what was waited for, and the share of the people who do nothing at all. Kept from one piece of a run to
  * the next (plain data).
  */
-import type { Brain } from "./brain.ts";
+import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import type { Player } from "./player.ts";
 
 /** A moment without anything: when it began (minutes of the game), its length, what the robot lacked. */

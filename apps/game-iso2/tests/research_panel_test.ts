@@ -12,7 +12,7 @@ import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 
-Deno.test("a school's window: the research and why it waits, the way to the next age, one button to place", () => {
+Deno.test("a school's window: the research and why it waits, the way to the next age, the way to its monument", () => {
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   const at = (id: number, build: string, x: number): Placed => {
@@ -23,24 +23,23 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   const school = at(1, "school", 4);
   s.research = { unlock: rules.unlocks.find((u) => u.cost[0].id === "tablet")!.id, fed: {}, acc: 0 };
   assert(hasWindow(rules.builds.find((b) => b.id === "school")));
-  const fixes: unknown[] = [];
   const draw = () => {
     const root = new El("div");
-    root.append(...machineBody(s, rules, (c) => c, school, (f) => fixes.push(f)) as unknown as El[]);
+    root.append(...machineBody(s, rules, (c) => c, school, () => {}) as unknown as El[]);
     return root;
   };
   const button = (e: El) => e.all().find((x) => x.dataset.monument === "totem")!;
   let body = draw();
   for (const text of ["Recherche en cours", "Nulle part : ", "Âge 1 → 2", "Totem du clan", "0 / 28"]) assert(body.textContent.includes(text), text);
   assert(!button(body)); // no dead button: the line says why
-  assert(body.textContent.includes("Pose d'abord : "));
-  at(2, "campfire", 0);
+  assert(body.textContent.includes("Bâtis d’abord « Le cercle des anciens »."));
+  // the monument is a block of that quarter: once it stands, the line leads to it
+  const circle = at(2, "grow_research1", 0);
+  circle.grow = { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]] };
   s.inventory.size = 40;
   s.inventory.slots = [{ id: "wood", n: 8 }, { id: "stone", n: 10 }];
   body = draw();
-  assert(button(body));
-  (button(body) as unknown as { onclick(): void }).onclick();
-  assertEquals(fixes, [{ do: "build", build: "totem" }]);
+  assertEquals(button(body)?.textContent, "Voir");
   // age 2: closed until its research, each research a button that opens the research window on it
   s.age = 2;
   body = draw();
@@ -54,15 +53,15 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   assertEquals(opened, ["halle"]);
 });
 
-Deno.test("a growing building with a school part shows the same panel in its window", () => {
+Deno.test("a growing building with a place of study shows the same panel in its window", () => {
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   s.age = 2;
-  const g = rules.builds.find((b) => b.id === "grow_craft1")!.grows!;
-  const kind = g.kinds.find((k) => k.gives?.work?.build === "school")!.id;
+  const g = rules.builds.find((b) => b.id === "grow_research2")!.grows!;
+  const kind = g.kinds.find((k) => k.gives?.work?.build === "study2")!.id;
   const at = (id: number, build: string, more: Partial<Placed>): Placed => ({ id, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more });
-  s.placed.push(at(100, "grow_craft1", { grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done: [{ kind, n: 1 }] } }));
-  s.placed.push(at(101, partBuild(rules, "grow_craft1", kind, "school"), { part: { of: 100, kind, n: 1 } }));
+  s.placed.push(at(100, "grow_research2", { grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done: [{ kind, n: 1 }] } }));
+  s.placed.push(at(101, partBuild(rules, "grow_research2", kind, "study2"), { part: { of: 100, kind, n: 1 } }));
   const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
   dialog.dataset.dialog = "grow";
   root.append(dialog);

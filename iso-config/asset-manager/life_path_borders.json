@@ -1,0 +1,788 @@
+{
+  "version": 1,
+  "group": "life_path_borders",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_path_borders.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 80,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_earth_border_plain"
+    },
+    {
+      "row": 1,
+      "label": "path_earth_border_rim0"
+    },
+    {
+      "row": 2,
+      "label": "path_earth_border_rim1"
+    },
+    {
+      "row": 3,
+      "label": "path_earth_border_cut"
+    },
+    {
+      "row": 4,
+      "label": "path_earth_border_round"
+    },
+    {
+      "row": 5,
+      "label": "path_earth_border_notch_cut"
+    },
+    {
+      "row": 6,
+      "label": "path_earth_border_notch_round"
+    },
+    {
+      "row": 7,
+      "label": "path_earth_border_cut_0"
+    },
+    {
+      "row": 8,
+      "label": "path_earth_border_cut_1"
+    },
+    {
+      "row": 9,
+      "label": "path_earth_border_cut_01"
+    },
+    {
+      "row": 10,
+      "label": "path_earth_border_notch_cut_0"
+    },
+    {
+      "row": 11,
+      "label": "path_earth_border_notch_cut_1"
+    },
+    {
+      "row": 12,
+      "label": "path_earth_border_notch_cut_01"
+    },
+    {
+      "row": 13,
+      "label": "path_earth_border_rim0_soft"
+    },
+    {
+      "row": 14,
+      "label": "path_earth_border_rim1_soft"
+    },
+    {
+      "row": 15,
+      "label": "path_earth_border_round_soft0"
+    },
+    {
+      "row": 16,
+      "label": "path_earth_border_round_soft1"
+    },
+    {
+      "row": 17,
+      "label": "path_earth_border_rim0_fill"
+    },
+    {
+      "row": 18,
+      "label": "path_earth_border_rim1_fill"
+    },
+    {
+      "row": 19,
+      "label": "path_earth_border_wedge0"
+    },
+    {
+      "row": 20,
+      "label": "path_earth_border_wedge1"
+    },
+    {
+      "row": 21,
+      "label": "path_earth_border_nick00"
+    },
+    {
+      "row": 22,
+      "label": "path_earth_border_nick05"
+    },
+    {
+      "row": 23,
+      "label": "path_earth_border_nick50"
+    },
+    {
+      "row": 24,
+      "label": "path_earth_border_nick55"
+    },
+    {
+      "row": 25,
+      "label": "path_earth_border_bend0"
+    },
+    {
+      "row": 26,
+      "label": "path_earth_border_bend1"
+    },
+    {
+      "row": 27,
+      "label": "path_earth_border_tail0"
+    },
+    {
+      "row": 28,
+      "label": "path_earth_border_tail1"
+    },
+    {
+      "row": 29,
+      "label": "path_earth_border_mouth0"
+    },
+    {
+      "row": 30,
+      "label": "path_earth_border_mouth1"
+    },
+    {
+      "row": 31,
+      "label": "path_earth_border_inner"
+    },
+    {
+      "row": 32,
+      "label": "path_planks_border_plain"
+    },
+    {
+      "row": 33,
+      "label": "path_planks_border_rim0"
+    },
+    {
+      "row": 34,
+      "label": "path_planks_border_rim1"
+    },
+    {
+      "row": 35,
+      "label": "path_planks_border_cut"
+    },
+    {
+      "row": 36,
+      "label": "path_planks_border_round"
+    },
+    {
+      "row": 37,
+      "label": "path_planks_border_notch_cut"
+    },
+    {
+      "row": 38,
+      "label": "path_planks_border_notch_round"
+    },
+    {
+      "row": 39,
+      "label": "path_planks_border_cut_0"
+    },
+    {
+      "row": 40,
+      "label": "path_planks_border_cut_1"
+    },
+    {
+      "row": 41,
+      "label": "path_planks_border_cut_01"
+    },
+    {
+      "row": 42,
+      "label": "path_planks_border_notch_cut_0"
+    },
+    {
+      "row": 43,
+      "label": "path_planks_border_notch_cut_1"
+    },
+    {
+      "row": 44,
+      "label": "path_planks_border_notch_cut_01"
+    },
+    {
+      "row": 45,
+      "label": "path_planks_border_rim0_soft"
+    },
+    {
+      "row": 46,
+      "label": "path_planks_border_rim1_soft"
+    },
+    {
+      "row": 47,
+      "label": "path_planks_border_round_soft0"
+    },
+    {
+      "row": 48,
+      "label": "path_planks_border_round_soft1"
+    },
+    {
+      "row": 49,
+      "label": "path_planks_border_rim0_fill"
+    },
+    {
+      "row": 50,
+      "label": "path_planks_border_rim1_fill"
+    },
+    {
+      "row": 51,
+      "label": "path_planks_border_wedge0"
+    },
+    {
+      "row": 52,
+      "label": "path_planks_border_wedge1"
+    },
+    {
+      "row": 53,
+      "label": "path_planks_border_nick00"
+    },
+    {
+      "row": 54,
+      "label": "path_planks_border_nick05"
+    },
+    {
+      "row": 55,
+      "label": "path_planks_border_nick50"
+    },
+    {
+      "row": 56,
+      "label": "path_planks_border_nick55"
+    },
+    {
+      "row": 57,
+      "label": "path_planks_border_bend0"
+    },
+    {
+      "row": 58,
+      "label": "path_planks_border_bend1"
+    },
+    {
+      "row": 59,
+      "label": "path_planks_border_tail0"
+    },
+    {
+      "row": 60,
+      "label": "path_planks_border_tail1"
+    },
+    {
+      "row": 61,
+      "label": "path_planks_border_mouth0"
+    },
+    {
+      "row": 62,
+      "label": "path_planks_border_mouth1"
+    },
+    {
+      "row": 63,
+      "label": "path_planks_border_inner"
+    },
+    {
+      "row": 64,
+      "label": "path_gravel_border_plain"
+    },
+    {
+      "row": 65,
+      "label": "path_gravel_border_rim0"
+    },
+    {
+      "row": 66,
+      "label": "path_gravel_border_rim1"
+    },
+    {
+      "row": 67,
+      "label": "path_gravel_border_cut"
+    },
+    {
+      "row": 68,
+      "label": "path_gravel_border_round"
+    },
+    {
+      "row": 69,
+      "label": "path_gravel_border_notch_cut"
+    },
+    {
+      "row": 70,
+      "label": "path_gravel_border_notch_round"
+    },
+    {
+      "row": 71,
+      "label": "path_gravel_border_cut_0"
+    },
+    {
+      "row": 72,
+      "label": "path_gravel_border_cut_1"
+    },
+    {
+      "row": 73,
+      "label": "path_gravel_border_cut_01"
+    },
+    {
+      "row": 74,
+      "label": "path_gravel_border_notch_cut_0"
+    },
+    {
+      "row": 75,
+      "label": "path_gravel_border_notch_cut_1"
+    },
+    {
+      "row": 76,
+      "label": "path_gravel_border_notch_cut_01"
+    },
+    {
+      "row": 77,
+      "label": "path_gravel_border_rim0_soft"
+    },
+    {
+      "row": 78,
+      "label": "path_gravel_border_rim1_soft"
+    },
+    {
+      "row": 79,
+      "label": "path_gravel_border_round_soft0"
+    },
+    {
+      "row": 80,
+      "label": "path_gravel_border_round_soft1"
+    },
+    {
+      "row": 81,
+      "label": "path_gravel_border_rim0_fill"
+    },
+    {
+      "row": 82,
+      "label": "path_gravel_border_rim1_fill"
+    },
+    {
+      "row": 83,
+      "label": "path_gravel_border_wedge0"
+    },
+    {
+      "row": 84,
+      "label": "path_gravel_border_wedge1"
+    },
+    {
+      "row": 85,
+      "label": "path_gravel_border_nick00"
+    },
+    {
+      "row": 86,
+      "label": "path_gravel_border_nick05"
+    },
+    {
+      "row": 87,
+      "label": "path_gravel_border_nick50"
+    },
+    {
+      "row": 88,
+      "label": "path_gravel_border_nick55"
+    },
+    {
+      "row": 89,
+      "label": "path_gravel_border_bend0"
+    },
+    {
+      "row": 90,
+      "label": "path_gravel_border_bend1"
+    },
+    {
+      "row": 91,
+      "label": "path_gravel_border_tail0"
+    },
+    {
+      "row": 92,
+      "label": "path_gravel_border_tail1"
+    },
+    {
+      "row": 93,
+      "label": "path_gravel_border_mouth0"
+    },
+    {
+      "row": 94,
+      "label": "path_gravel_border_mouth1"
+    },
+    {
+      "row": 95,
+      "label": "path_gravel_border_inner"
+    },
+    {
+      "row": 96,
+      "label": "path_stone_border_plain"
+    },
+    {
+      "row": 97,
+      "label": "path_stone_border_rim0"
+    },
+    {
+      "row": 98,
+      "label": "path_stone_border_rim1"
+    },
+    {
+      "row": 99,
+      "label": "path_stone_border_cut"
+    },
+    {
+      "row": 100,
+      "label": "path_stone_border_round"
+    },
+    {
+      "row": 101,
+      "label": "path_stone_border_notch_cut"
+    },
+    {
+      "row": 102,
+      "label": "path_stone_border_notch_round"
+    },
+    {
+      "row": 103,
+      "label": "path_stone_border_cut_0"
+    },
+    {
+      "row": 104,
+      "label": "path_stone_border_cut_1"
+    },
+    {
+      "row": 105,
+      "label": "path_stone_border_cut_01"
+    },
+    {
+      "row": 106,
+      "label": "path_stone_border_notch_cut_0"
+    },
+    {
+      "row": 107,
+      "label": "path_stone_border_notch_cut_1"
+    },
+    {
+      "row": 108,
+      "label": "path_stone_border_notch_cut_01"
+    },
+    {
+      "row": 109,
+      "label": "path_stone_border_rim0_soft"
+    },
+    {
+      "row": 110,
+      "label": "path_stone_border_rim1_soft"
+    },
+    {
+      "row": 111,
+      "label": "path_stone_border_round_soft0"
+    },
+    {
+      "row": 112,
+      "label": "path_stone_border_round_soft1"
+    },
+    {
+      "row": 113,
+      "label": "path_stone_border_rim0_fill"
+    },
+    {
+      "row": 114,
+      "label": "path_stone_border_rim1_fill"
+    },
+    {
+      "row": 115,
+      "label": "path_stone_border_wedge0"
+    },
+    {
+      "row": 116,
+      "label": "path_stone_border_wedge1"
+    },
+    {
+      "row": 117,
+      "label": "path_stone_border_nick00"
+    },
+    {
+      "row": 118,
+      "label": "path_stone_border_nick05"
+    },
+    {
+      "row": 119,
+      "label": "path_stone_border_nick50"
+    },
+    {
+      "row": 120,
+      "label": "path_stone_border_nick55"
+    },
+    {
+      "row": 121,
+      "label": "path_stone_border_bend0"
+    },
+    {
+      "row": 122,
+      "label": "path_stone_border_bend1"
+    },
+    {
+      "row": 123,
+      "label": "path_stone_border_tail0"
+    },
+    {
+      "row": 124,
+      "label": "path_stone_border_tail1"
+    },
+    {
+      "row": 125,
+      "label": "path_stone_border_mouth0"
+    },
+    {
+      "row": 126,
+      "label": "path_stone_border_mouth1"
+    },
+    {
+      "row": 127,
+      "label": "path_stone_border_inner"
+    },
+    {
+      "row": 128,
+      "label": "path_flagstone_border_plain"
+    },
+    {
+      "row": 129,
+      "label": "path_flagstone_border_rim0"
+    },
+    {
+      "row": 130,
+      "label": "path_flagstone_border_rim1"
+    },
+    {
+      "row": 131,
+      "label": "path_flagstone_border_cut"
+    },
+    {
+      "row": 132,
+      "label": "path_flagstone_border_round"
+    },
+    {
+      "row": 133,
+      "label": "path_flagstone_border_notch_cut"
+    },
+    {
+      "row": 134,
+      "label": "path_flagstone_border_notch_round"
+    },
+    {
+      "row": 135,
+      "label": "path_flagstone_border_cut_0"
+    },
+    {
+      "row": 136,
+      "label": "path_flagstone_border_cut_1"
+    },
+    {
+      "row": 137,
+      "label": "path_flagstone_border_cut_01"
+    },
+    {
+      "row": 138,
+      "label": "path_flagstone_border_notch_cut_0"
+    },
+    {
+      "row": 139,
+      "label": "path_flagstone_border_notch_cut_1"
+    },
+    {
+      "row": 140,
+      "label": "path_flagstone_border_notch_cut_01"
+    },
+    {
+      "row": 141,
+      "label": "path_flagstone_border_rim0_soft"
+    },
+    {
+      "row": 142,
+      "label": "path_flagstone_border_rim1_soft"
+    },
+    {
+      "row": 143,
+      "label": "path_flagstone_border_round_soft0"
+    },
+    {
+      "row": 144,
+      "label": "path_flagstone_border_round_soft1"
+    },
+    {
+      "row": 145,
+      "label": "path_flagstone_border_rim0_fill"
+    },
+    {
+      "row": 146,
+      "label": "path_flagstone_border_rim1_fill"
+    },
+    {
+      "row": 147,
+      "label": "path_flagstone_border_wedge0"
+    },
+    {
+      "row": 148,
+      "label": "path_flagstone_border_wedge1"
+    },
+    {
+      "row": 149,
+      "label": "path_flagstone_border_nick00"
+    },
+    {
+      "row": 150,
+      "label": "path_flagstone_border_nick05"
+    },
+    {
+      "row": 151,
+      "label": "path_flagstone_border_nick50"
+    },
+    {
+      "row": 152,
+      "label": "path_flagstone_border_nick55"
+    },
+    {
+      "row": 153,
+      "label": "path_flagstone_border_bend0"
+    },
+    {
+      "row": 154,
+      "label": "path_flagstone_border_bend1"
+    },
+    {
+      "row": 155,
+      "label": "path_flagstone_border_tail0"
+    },
+    {
+      "row": 156,
+      "label": "path_flagstone_border_tail1"
+    },
+    {
+      "row": 157,
+      "label": "path_flagstone_border_mouth0"
+    },
+    {
+      "row": 158,
+      "label": "path_flagstone_border_mouth1"
+    },
+    {
+      "row": 159,
+      "label": "path_flagstone_border_inner"
+    },
+    {
+      "row": 160,
+      "label": "path_asphalt_border_plain"
+    },
+    {
+      "row": 161,
+      "label": "path_asphalt_border_rim0"
+    },
+    {
+      "row": 162,
+      "label": "path_asphalt_border_rim1"
+    },
+    {
+      "row": 163,
+      "label": "path_asphalt_border_cut"
+    },
+    {
+      "row": 164,
+      "label": "path_asphalt_border_round"
+    },
+    {
+      "row": 165,
+      "label": "path_asphalt_border_notch_cut"
+    },
+    {
+      "row": 166,
+      "label": "path_asphalt_border_notch_round"
+    },
+    {
+      "row": 167,
+      "label": "path_asphalt_border_cut_0"
+    },
+    {
+      "row": 168,
+      "label": "path_asphalt_border_cut_1"
+    },
+    {
+      "row": 169,
+      "label": "path_asphalt_border_cut_01"
+    },
+    {
+      "row": 170,
+      "label": "path_asphalt_border_notch_cut_0"
+    },
+    {
+      "row": 171,
+      "label": "path_asphalt_border_notch_cut_1"
+    },
+    {
+      "row": 172,
+      "label": "path_asphalt_border_notch_cut_01"
+    },
+    {
+      "row": 173,
+      "label": "path_asphalt_border_rim0_soft"
+    },
+    {
+      "row": 174,
+      "label": "path_asphalt_border_rim1_soft"
+    },
+    {
+      "row": 175,
+      "label": "path_asphalt_border_round_soft0"
+    },
+    {
+      "row": 176,
+      "label": "path_asphalt_border_round_soft1"
+    },
+    {
+      "row": 177,
+      "label": "path_asphalt_border_rim0_fill"
+    },
+    {
+      "row": 178,
+      "label": "path_asphalt_border_rim1_fill"
+    },
+    {
+      "row": 179,
+      "label": "path_asphalt_border_wedge0"
+    },
+    {
+      "row": 180,
+      "label": "path_asphalt_border_wedge1"
+    },
+    {
+      "row": 181,
+      "label": "path_asphalt_border_nick00"
+    },
+    {
+      "row": 182,
+      "label": "path_asphalt_border_nick05"
+    },
+    {
+      "row": 183,
+      "label": "path_asphalt_border_nick50"
+    },
+    {
+      "row": 184,
+      "label": "path_asphalt_border_nick55"
+    },
+    {
+      "row": 185,
+      "label": "path_asphalt_border_bend0"
+    },
+    {
+      "row": 186,
+      "label": "path_asphalt_border_bend1"
+    },
+    {
+      "row": 187,
+      "label": "path_asphalt_border_tail0"
+    },
+    {
+      "row": 188,
+      "label": "path_asphalt_border_tail1"
+    },
+    {
+      "row": 189,
+      "label": "path_asphalt_border_mouth0"
+    },
+    {
+      "row": 190,
+      "label": "path_asphalt_border_mouth1"
+    },
+    {
+      "row": 191,
+      "label": "path_asphalt_border_inner"
+    }
+  ]
+}

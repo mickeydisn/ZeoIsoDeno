@@ -1,4 +1,4 @@
-/** "Bâtir": the composed buildings first, by family; the others in one tab each; none lost at any age. */
+/** "Bâtir": the composed buildings first, by family; the others in one tab each; none lost at any age. What is a block of a quarter is not here. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, say as sayRule } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
@@ -54,7 +54,9 @@ Deno.test("the composed buildings alone in the first tab, by family, in the same
   const four = Object.fromEntries(menu(at(4)).families.map((f) => [f.id, f.open.map((b) => b.id)]));
   assertEquals(four, {
     home: ["grow_home4", "grow_home3", "grow_home2", "grow_home1"],
-    harvest: ["grow_farm2", "grow_harvest1"],
+    harvest: ["grow_harvest1"],
+    mine: ["grow_mine2"],
+    farm: ["grow_farm2"],
     craft: ["grow_craft4", "grow_craft3", "grow_craft2", "grow_craft1"],
     store: ["grow_store4", "grow_stone", "grow_store2", "grow_store1"],
     research: ["grow_research4", "grow_research3", "grow_research2", "grow_research1"],
@@ -63,31 +65,22 @@ Deno.test("the composed buildings alone in the first tab, by family, in the same
 
 Deno.test("a classic building goes apart only once a composed one open now holds it", () => {
   const early = tabs(menu(at(1, 0)));
-  for (const id of ["slab", "woodpile", "campfire"]) assert(early.special.includes(id), id);
-  // the workshops and the posts are had only inside their composed building
-  assert(![...early.special, ...early.unit].includes("gatherer"));
+  for (const id of ["slab", "woodpile"]) assert(early.special.includes(id), id);
   const one = tabs(menu(at(1)));
-  for (const id of ["woodpile", "slab", "hearth"]) assert(one.unit.includes(id), id);
-  assert(one.special.includes("campfire") && one.special.includes("totem"));
-  const four = tabs(menu(at(4)));
-  for (const id of ["warehouse", "granary", "slab"]) assert(four.unit.includes(id), id);
-  for (const id of ["gatherer", "carpenter", "cabane_a", "timberhouse", "windmill"]) assert(!four.unit.includes(id) && !four.special.includes(id), id);
-  for (const id of ["totem", "hall", "shipyard", "waterwheel", "campfire"]) assert(four.special.includes(id), id);
-  assert(four.decor.includes("statue_bois"));
-  // the homes of age 7 have no composed one; the depots of ages 5 and 6 are pieces of the great warehouses
-  const late = tabs(menu(at(9)));
-  for (const id of ["tower"]) assert(late.special.includes(id), id);
-  for (const id of ["sortinghouse", "coldroom"]) assert(!late.unit.includes(id) && !late.special.includes(id), id);
+  for (const id of ["woodpile", "slab"]) assert(one.unit.includes(id), id);
+  assert(tabs(menu(at(4))).unit.includes("woodpile"));
 });
 
-Deno.test("the special ones: transport, harvest, monuments with the village, then the rest; the reserves first one by one", () => {
-  const m = menu(at(4)), ids = m.special.map((g) => g.id);
-  assertEquals(ids, ["move", "gather", "village", "home", "craft", "store", "power"].filter((id) => ids.includes(id as never)));
-  assertEquals(ids.slice(0, 3), ["move", "gather", "village"]);
-  const village = m.special[2];
-  assertEquals(village.label, "Monuments et vie du village");
-  assertEquals(village.open[0].role, "totem");
-  assert(village.open.some((b) => b.role !== "totem"));
+Deno.test("what is a block of a quarter is ordered there: in no tab, at any age", () => {
+  for (const age of [1, 4, 9]) {
+    const all = Object.values(tabs(menu(at(age)))).flat();
+    for (const id of ["campfire", "hearth", "totem", "hall", "shipyard", "windmill", "gatherer", "carpenter"]) assert(!all.includes(id), `age ${age} ${id}`);
+  }
+});
+
+Deno.test("the special ones and those sold by the unit: under their headings, in a fixed order", () => {
+  const m = menu(at(9));
+  assertEquals(m.special.map((g) => g.id), ["gather", "craft"]);
   assertEquals(m.unit.map((g) => g.id), ["store", "craft"]);
 });
 
@@ -108,10 +101,10 @@ function draw(s: GameState, tool: string | null = null) {
 
 Deno.test("the first tab opens by default: a big card for each family, the older ages and the next one as chips", () => {
   const d = draw(at(4));
-  assertEquals(d.tabs.map((t) => t.dataset.cat), ["main", "special", "decor", "unit"]);
+  assertEquals(d.tabs.map((t) => t.dataset.cat), ["main", "unit"]);
   assert(d.tabs[0].classList.contains("on"));
   const big = d.cards.filter((c) => c.classList.contains("big")).map((c) => c.dataset.card);
-  assertEquals(big, ["grow_home4", "grow_farm2", "grow_craft4", "grow_store4", "grow_research4"]);
+  assertEquals(big, ["grow_home4", "grow_harvest1", "grow_mine2", "grow_farm2", "grow_craft4", "grow_store4", "grow_research4"]);
   assert(d.cards.filter((c) => c.classList.contains("chip")).some((c) => c.dataset.card === "grow_home2"));
 });
 
@@ -124,7 +117,7 @@ Deno.test("a family with nothing open shows its padlock and why", () => {
 
 Deno.test("a tab tells what it holds, so that a building asked for elsewhere lights it", () => {
   const d = draw(at(4)), holds = (id: string) => d.tabs.find((t) => t.dataset.cat === id)!.dataset.holds.split(" ");
-  assert(holds("unit").includes("woodpile") && holds("special").includes("totem") && holds("main").includes("grow_home1"));
+  assert(holds("unit").includes("woodpile") && holds("main").includes("grow_home1"));
 });
 
 Deno.test("the search looks in every tab and says where each one is", () => {

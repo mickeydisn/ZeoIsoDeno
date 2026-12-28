@@ -11,7 +11,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { playthrough } from "./playthrough.ts";
 import { recall } from "./robot/checkpoints.ts";
 import { shopClosed } from "../../../libs/engine/game/street.ts";
-import { SHOP_BUILDS } from "./robot/street.ts";
+import { SHOP_BUILDS } from "../../../libs/engine/game/mayor/idle.ts";
 import { realWorld } from "./robot/world.ts";
 
 const age = Number(Deno.args[0] ?? 5), alone = Deno.args[1] === "alone";

@@ -3,6 +3,7 @@
  * names the page builds them with, and every one it can ask for with these rules. The page draws with these same
  * functions, so what the Asset Manager looks for cannot drift from what is drawn. Pure.
  */
+import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/pathBorders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/bridgeLook.ts";
 import { BOAT_LOOKS_AGES, boatOf } from "../game/boatWays.ts";
 import type { Outing } from "../game/outings.ts";
@@ -18,14 +19,16 @@ import { voxLabel } from "./castLabels.ts";
 export const wayLabel = (kind: string, joins: number | "fill"): string => `path_${kind}_${joins}`;
 /** Where a path meets the court of a growing building (libs/engine/asset/isoLife/pathEnds.ts). */
 export const endLabel = (kind: string, part: "spill" | "edge" | "corner"): string => `path_${kind}_${part}`;
+/** A quarter of the border of a wide road (libs/engine/asset/isoLife/pathBorders.ts). */
+export const borderLabel = (kind: string, part: BorderPart): string => `path_${kind}_border_${part}`;
+/** The rim of a wide way up, on the side where the tile is low (0) or high (1) across. */
+export const climbRimLabel = (kind: string, high: 0 | 1): string => `path_${kind}_climb_rim${high}`;
 /** Stairs down to a path `down` levels lower. */
 export const stepLabel = (kind: string, down: number, fill: boolean): string => `path_${kind}_step${down > 1 ? down : ""}${fill ? "_fill" : ""}`;
 export const climbLabel = (kind: string, shape: "full" | "half" | "fill"): string => `path_${kind}_climb${shape === "full" ? "" : `_${shape}`}`;
 export const rampLabel = (kind: string, half: 0 | 1): string => `path_${kind}_ramp_${half ? "high" : "low"}`;
 export const beltLabel = (kind: string, turn: "straight" | "left" | "right"): string => `${kind}_${turn}_0`;
-/** The kinds that have a pavement: a square of trodden earth has none. */
-export const PAVED = /stone|asphalt/;
-export const PAVEMENT = "path_pavement", CROSSING = "rail_crossing", TUNNEL_IN = "belt_tunnel_in", TUNNEL_OUT = "belt_tunnel_out";
+export const CROSSING = "rail_crossing", TUNNEL_IN = "belt_tunnel_in", TUNNEL_OUT = "belt_tunnel_out";
 export const armLabel = (power: boolean): string => power ? "arm_power" : "arm_hand";
 
 // ---------- the graded land ----------
@@ -117,6 +120,8 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
       for (const half of [0, 1] as const) add(rampLabel(kind, half), `${kind}, ramp ${half ? "high" : "low"} half`);
     } else {
       add(wayLabel(kind, "fill"), `${kind}, wide street`);
+      for (const part of BORDER_PARTS) add(borderLabel(kind, part), `${kind}, border of a wide street (${part})`);
+      for (const high of [0, 1] as const) add(climbRimLabel(kind, high), `${kind}, border of a wide way up`);
       for (const part of ["spill", "edge", "corner"] as const) add(endLabel(kind, part), `${kind}, at a court (${part})`);
       for (const shape of ["full", "half", "fill"] as const) add(climbLabel(kind, shape), `${kind}, way up (${shape})`);
       for (const down of [1, 2]) for (const fill of [false, true]) add(stepLabel(kind, down, fill), `${kind}, stairs ${down} down${fill ? ", wide street" : ""}`);
@@ -138,7 +143,6 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
       }
     }
   }
-  add(PAVEMENT, "paved street, pavement");
   add(CROSSING, "level crossing");
   add(TUNNEL_IN, "belt going under");
   add(TUNNEL_OUT, "belt coming up");

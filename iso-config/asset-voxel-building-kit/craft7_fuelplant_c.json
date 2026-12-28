@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: fuelplant",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "fuelplant",
+    "from": 12,
+    "count": 4
+  }
+}

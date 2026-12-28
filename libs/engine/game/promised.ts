@@ -3,6 +3,7 @@
  * take the same trip. Counted once for a step of the village, then kept up to date as each carrier moves: a choice
  * never goes through all the carriers again.
  */
+import { placedOf } from "./kinds.ts";
 import { carriers } from "./conf.ts";
 import { carryOf } from "./effects.ts";
 import type { Ctx } from "./ctx.ts";
@@ -22,11 +23,14 @@ export interface Promised {
   out: Tally;
   /** In hands on the way into a storage: it will have more to send. */
   arriving: Tally;
+  /** About to be picked up at the output of a workshop, whatever the item (`ANY`). */
+  picked: Tally;
   /** What each carrier counts for in these. */
   parts: Map<Citizen, Part[]>;
   /** The one who asks: its own part is taken out until its step ends (`settle`). */
   asking: Citizen | null;
 }
+const ANY = "";
 type Part = [tally: Tally, id: number, item: string, n: number];
 
 function add([tally, id, item, n]: Part, sign: 1 | -1) {
@@ -41,6 +45,7 @@ function add([tally, id, item, n]: Part, sign: 1 | -1) {
 function partsOf(p: Promised, z: Citizen, load: number): Part[] {
   const { trip, carry } = z, out: Part[] = [];
   if (trip && trip.item !== null && !trip.store) out.push([p.works, trip.work, trip.item, carry?.id === trip.item ? carry.n : load]);
+  if (trip && trip.source === null && trip.item === null && !carry) out.push([p.picked, trip.work, ANY, load]);
   if (carry) {
     const to = z.phase === "toStore" ? z.depot : z.phase === "handle" ? z.at : null;
     if (to === null || to === undefined) return out;
@@ -59,7 +64,7 @@ function takeOut(p: Promised, z: Citizen) {
 }
 
 function putIn(c: Ctx, p: Promised, z: Citizen) {
-  const parts = partsOf(p, z, carryOf(c.s, c.rules));
+  const parts = partsOf(p, z, carryOf(c.s, c.rules, z.job === null ? undefined : placedOf(c.s, z.job)));
   if (!parts.length) return;
   for (const part of parts) add(part, 1);
   p.parts.set(z, parts);
@@ -69,7 +74,7 @@ function putIn(c: Ctx, p: Promised, z: Citizen) {
 export function promisedBy(c: Ctx, self: Citizen): Promised {
   let p = c.promised;
   if (!p) {
-    p = { works: new Map(), stores: new Map(), into: new Map(), out: new Map(), arriving: new Map(), parts: new Map(), asking: self };
+    p = { works: new Map(), stores: new Map(), into: new Map(), out: new Map(), arriving: new Map(), picked: new Map(), parts: new Map(), asking: self };
     for (const z of carriers(c.s)) if (z !== self) putIn(c, p, z);
     if (c.promised === null) c.promised = p;
   } else if (p.asking !== self) {
@@ -79,6 +84,9 @@ export function promisedBy(c: Ctx, self: Citizen): Promised {
   }
   return p;
 }
+
+/** The pieces the others already go and pick up at the output of `work`. */
+export const pickedAt = (c: Ctx, self: Citizen, work: number): number => promisedBy(c, self).picked.get(work)?.get(ANY) ?? 0;
 
 /** This carrier has changed what it holds or where it goes (or its step ends): it is counted again. */
 export function settle(c: Ctx, z: Citizen) {

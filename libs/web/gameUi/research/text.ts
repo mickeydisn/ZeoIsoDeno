@@ -7,6 +7,9 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 /** The research window, on this research (menus.ts listens). */
 export const showResearch = (id?: string): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: id }));
 
+/** The window of the quarter that holds this monument (the page listens). */
+export const showMonument = (build: string): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-monument", { detail: build }));
+
 const low = (t: string) => t.toLowerCase();
 export const time = (s: number): string => s < 60 ? `${s} s` : `${Math.ceil(s / 60)} min`;
 

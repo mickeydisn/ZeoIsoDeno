@@ -21,8 +21,12 @@ const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
 
 Deno.test("one research opens one building at most, and none is empty", () => {
   // the locomotive is one research that opens the wagon yard and the loco yard (the wagons research was merged into it)
-  assertEquals(R.unlocks.filter((u) => u.id !== "locomotive" && (u.effects.builds?.length ?? 0) > 1).map((u) => u.id), []);
-  assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length && !u.id.startsWith("piece_")).map((u) => u.id), BY_NAME);
+  // (a building the player only has as a block of a quarter is `hidden`: it does not count)
+  const own = (builds: string[] = []) => builds.filter((b) => !R.builds.find((x) => x.id === b)!.hidden);
+  assertEquals(R.unlocks.filter((u) => u.id !== "locomotive" && own(u.effects.builds).length > 1).map((u) => u.id), []);
+  // a research with no effect of its own opens a block of a quarter
+  const blocks = new Set(R.builds.flatMap((b) => b.grows?.kinds ?? []).map((k) => k.unlock));
+  assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length && !u.id.startsWith("piece_") && !blocks.has(u.id)).map((u) => u.id), BY_NAME);
   // a research of one piece opens that piece, and only one kind of piece
   const kinds = R.builds.flatMap((b) => b.grows?.kinds ?? []);
   for (const u of R.unlocks.filter((u) => u.id.startsWith("piece_"))) assertEquals(new Set(kinds.filter((k) => k.unlock === u.id).map((k) => k.id)).size, 1, u.id);
@@ -39,7 +43,7 @@ Deno.test("every need exists, is not of a later age, and the tree has no circle"
 
 Deno.test("the buildings the split researches opened still have theirs; the pure decorations have none", () => {
   const builds = [
-    "fisher", "fish_smoker", "fishing_quay", "granary", "pen_fence", "kiln", "grinder", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable",
+    "fisher", "fish_smoker", "fishing_quay", "pen_fence", "kiln", "grinder", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable",
     "forge", "framer", "sandwasher", "saltworks", "glassworks", "pulleyworks", "crateworks", "sortinghouse", "stoneware", "dairy", "port", "caravanserai",
     "townblock", "cornerblock", "kiosk", "postercolumn", "cafetables", "pipeworks", "boilershop", "steamengine", "toolroom", "steamsaw",
     "cannery", "steammill", "locoworks", "station", "wiremill", "magnetworks", "dynamoworks", "powerplant", "pole", "bulbworks", "radiolab", "tapeworks",

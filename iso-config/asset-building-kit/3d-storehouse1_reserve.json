@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storages, age 1: Réserve",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-storehouse1_reserve_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-storehouse1_reserve_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-storehouse1_reserve_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-storehouse1_reserve_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-storehouse1_reserve_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-storehouse1_reserve_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-storehouse1_reserve_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-storehouse1_reserve_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-storehouse1_reserve_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-storehouse1_reserve_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-storehouse1_reserve_door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-storehouse1_reserve_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-storehouse1_reserve_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-storehouse1_reserve_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-storehouse1_reserve_corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-storehouse1_reserve_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-storehouse1_reserve_corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "storehouse1_reserve" }
+}

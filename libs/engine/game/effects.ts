@@ -6,9 +6,11 @@ import { growGives } from "./growing.ts";
 import { levelBeds } from "./levels.ts";
 import { quarterOf } from "./quarters.ts";
 import { overUnlocks } from "./overUnlocks.ts";
+import { chosen } from "./choices.ts";
+import { comfortOf, partBonus } from "./quarterBonus.ts";
 import { weatherFactor } from "./weather.ts";
 import { centerOf } from "./graph.ts";
-import { builtOf } from "./kinds.ts";
+import { builtOf, placedOf } from "./kinds.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { powerFactor } from "./power.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
@@ -17,8 +19,13 @@ import type { GameState, Placed, Rules } from "./types.ts";
 const sumOf = (s: GameState, rules: Rules, key: "walk" | "posts" | "houses"): number =>
   overUnlocks(s, rules, key, () => s.unlocks.reduce((n, id) => n + (unlockOf(rules, id)?.effects[key] ?? 0), 0));
 
-/** Pieces a carrier takes in one trip: the starting load, or the best research. */
-export const carryOf = (s: GameState, rules: Rules): number => overUnlocks(s, rules, "carry", () => {
+/** Pieces a carrier takes in one trip: the starting load or the best research, then the choice and the quarter of `from` (its post or relay). */
+export const carryOf = (s: GameState, rules: Rules, from?: Placed): number => {
+  const load = baseCarry(s, rules), more = rules.settings.quarters ? chosen(s, rules, "carry") + (from ? partBonus(s, rules, from, "carry") : 0) : 0;
+  return more ? Math.round(load * (1 + more)) : load;
+};
+
+const baseCarry = (s: GameState, rules: Rules): number => overUnlocks(s, rules, "carry", () => {
   let n = rules.settings.carry;
   for (const id of s.unlocks) {
     const c = unlockOf(rules, id)?.effects.carry;
@@ -79,13 +86,20 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
   let best = 0;
   const here = centerOf(p);
   for (const q of builtOf(s, rules, "boost")) {
-    if (q === p) continue;
+    if (q === p || hasBonus(s, rules, q)) continue;
     const b = buildOf(rules, q.build)?.boost;
     if (!b || (b.only && !b.only.includes(p.build))) continue;
     const there = centerOf(q);
     if ((p.part && q.part?.of === p.part.of) || Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
   }
   return best;
+}
+
+/** A block of a quarter whose `bonus` counts now: its older `boost` does not count too. */
+function hasBonus(s: GameState, rules: Rules, q: Placed): boolean {
+  if (!q.part || !comfortOf(s, rules)) return false;
+  const of = placedOf(s, q.part.of);
+  return !!of && !!buildOf(rules, of.build)?.grows?.kinds.find((k) => k.id === q.part!.kind)?.bonus;
 }
 
 /** What the monuments built within their radius add to the pace of this building (0.15 = 15 % faster); the monuments add up. */

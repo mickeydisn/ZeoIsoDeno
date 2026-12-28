@@ -73,8 +73,8 @@ function roof(): Primitive[] {
     ...course("shell6C", 1.8, 1.95, 0.03, 0.14), ...course("glow6", 1.95, 1.985, 0.045, 0.06), box("shell6C", 2.34, 0.12, 0.15, 0, 0.322, 1.8)];
 }
 
-function brain(rng: Rng): Primitive[] {
-  const LAB = RESEARCH5.lab6, out: Primitive[] = [...hallRows(LAB, [0], 0, "End"), ...hallRows(LAB, [0], 1)];
+export function brain(rng: Rng, LAB: Model = RESEARCH5.lab6): Primitive[] {
+  const out: Primitive[] = [...hallRows(LAB, [0], 0, "End"), ...hallRows(LAB, [0], 1)];
   // the plinth and the lit floor
   out.push(slab("ind6B", outline(0.05), 0, 0.1), slab("shell6", outline(0), 0.1, 0.24), box("slab6C", 0.8, 1.9, 0.012, 0, -0.75, 0.24), ...[-0.4, 0.4].map((x) => box("glow6", 0.04, 1.9, 0.02, x, -0.75, 0.245)), ...[0, 1, 2, 3].map((i) => box("lit6", 0.34, 0.1, 0.018, 0, -1.45 + i * 0.47, 0.25)));
   // thin posts, the cyan line and the indigo lintel that run on from the tower's floors
@@ -111,4 +111,4 @@ function brain(rng: Rng): Primitive[] {
   return out;
 }
 
-export const RESEARCH6_HEADS: Record<string, Model> = { brain6: head(4, brain) };
+export const RESEARCH6_HEADS: Record<string, Model> = { brain6: head(4, (rng) => brain(rng)) };

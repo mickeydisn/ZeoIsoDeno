@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import type { GrowRoom } from "@iso-engine/game/growing.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
+import type { BuildDef, Placed, Rules, Stack, WorldView } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import type { BlockedBy } from "../../play/growBlocks.ts";
@@ -15,6 +15,8 @@ import type { Win } from "./win.ts";
 export interface GrowView extends Win {
   /** What it may grow. */
   g: GrowsDef;
+  /** The land, to know the deposits and the water about it. */
+  land?: WorldView;
   parts: Placed[];
   units: Unit[];
   /** Its first pieces are still going up. */
@@ -71,6 +73,7 @@ export const BLOCKED_TEXT: Record<BlockedBy, string> = {
   canal: "Un canal gêne",
   water: "L'eau gêne",
   village: "Un village est trop près",
+  ore: "Un gisement gêne",
   steep: "Le terrain est trop en pente",
   room: "Plus de place autour",
 };

@@ -7,7 +7,6 @@ import { STORE_KINDS } from "../grow/storeKinds.ts";
 import { CRAFTS1_KINDS } from "../grow/crafts1Kinds.ts";
 import { FARM2_KINDS } from "../grow/farm2Kinds.ts";
 import { HARVEST1_KINDS } from "../grow/harvest1Kinds.ts";
-import { STORES1_KINDS, STORES2_KINDS } from "../grow/stores12Kinds.ts";
 import { CRAFTS2_KINDS } from "../grow/crafts2Kinds.ts";
 import { CRAFTS3_KINDS } from "../grow/crafts3Kinds.ts";
 import { CRAFTS5_KINDS } from "../grow/crafts5Kinds.ts";
@@ -110,9 +109,9 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
 
 /** The layers a building can be asked to grow: all but the court and what only closes it. */
 /** May the player order this layer? The storages, the research buildings and the homes about a court also have layers for their looks, their grounds and what lies about. */
-const research = (id: string) => /^grow_(harvest1|farm2|research|home|craft[1-6]|store[125])/.test(id);
-const FAMILIES: Record<string, object> = { grow_harvest1: HARVEST1_KINDS, grow_farm2: FARM2_KINDS, grow_craft1: CRAFTS1_KINDS, grow_store1: STORES1_KINDS, grow_store2: STORES2_KINDS };
-const ordered = (id: string, l: string) => research(id) ? l in (FAMILIES[id] ?? QUARTERS[id]?.site.family.kinds ?? (id === "grow_home5" ? HOMES5_KINDS : id === "grow_craft5" ? CRAFTS5_KINDS : id.startsWith("grow_home") ? HOME_KINDS : id === "grow_craft4" ? CRAFT_KINDS : id === "grow_craft3" ? CRAFTS3_KINDS : id === "grow_craft2" ? CRAFTS2_KINDS : RESEARCH_KINDS)) : !id.startsWith("grow_store") || l in STORE_KINDS || ["FP", "relay", "bench", "lamp", "well"].includes(l);
+const research = (id: string) => /^grow_(harvest1|farm2|research|home|craft[1-6]|store)/.test(id);
+const FAMILIES: Record<string, object> = { grow_harvest1: HARVEST1_KINDS, grow_farm2: FARM2_KINDS, grow_craft1: CRAFTS1_KINDS, ...Object.fromEntries(Object.entries(STORE_KINDS).map(([age, kinds]) => [`grow_store${age}`, kinds])) };
+const ordered = (id: string, l: string) => research(id) ? l in (FAMILIES[id] ?? QUARTERS[id]?.site.family.kinds ?? (id === "grow_home5" ? HOMES5_KINDS : id === "grow_craft5" ? CRAFTS5_KINDS : id.startsWith("grow_home") ? HOME_KINDS : id === "grow_craft4" ? CRAFT_KINDS : id === "grow_craft3" ? CRAFTS3_KINDS : id === "grow_craft2" ? CRAFTS2_KINDS : RESEARCH_KINDS)) : true;
 /** A research building has no free part (FP): it starts with its court alone, and an order of no kind of its own is "no_room". */
 const opening = (id: string, units: GrowAsk["units"]) => research(id) ? [] : units;
 /** A research building holds more kinds: its reach is that of the rules (game-rules/, 12 to 21), and so is that of a home. */

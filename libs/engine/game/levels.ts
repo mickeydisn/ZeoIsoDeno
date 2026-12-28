@@ -132,19 +132,22 @@ export function planterOf(def: BuildDef | undefined, p: Placed | undefined): Pla
   return pl && p?.part?.radius ? { ...pl, radius: pl.radius + p.part.radius } : pl;
 }
 
-/** Places for the items of one age; `Infinity`: for any item. */
+/** Places for the items of one age (`Infinity`: for any item), or for the listed things only. */
 export interface AgeCapacity {
+  /** `Infinity` when `accepts` is said. */
   age: number;
   places: number;
+  /** The only things these places hold (`KindRule.accepts`). */
+  accepts?: readonly string[];
 }
 
 /** What grown units add to a storage, in all and by age. */
 interface Grown {
   def: BuildDef | undefined;
   more: number;
-  places: [age: number | undefined, places: number][];
+  places: [age: number | undefined, places: number, accepts?: string[]][];
   /** `capacityByAge`, for this base capacity. */
-  byAge?: { base: number; list: AgeCapacity[] };
+  byAge?: { base: number; bonus: number; list: AgeCapacity[] };
 }
 const GROWN = new WeakMap<object, Grown>();
 /** Worked out once for each list of units (a list is replaced when a unit is added or removed, never changed in place). */
@@ -155,8 +158,8 @@ function grownPlaces(def: BuildDef | undefined, p: Placed): Grown | null {
   if (known?.def !== def || !known) {
     known = { def, more: 0, places: [] };
     for (const u of done) {
-      const gives = def?.grows?.kinds.find((k) => k.id === u.kind)?.gives, places = (gives?.capacity ?? 0) * u.n;
-      if (places) known.places.push([gives?.storeAge, places]);
+      const kind = def?.grows?.kinds.find((k) => k.id === u.kind), places = (kind?.gives?.capacity ?? 0) * u.n;
+      if (places) known.places.push([kind!.gives!.storeAge, places, kind!.accepts]);
       known.more += places;
     }
     GROWN.set(done, known);
@@ -164,8 +167,10 @@ function grownPlaces(def: BuildDef | undefined, p: Placed): Grown | null {
   return known;
 }
 
-/** Pieces a depot holds, with its level. */
-export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {
+/** Pieces a depot holds, with its level and the bonus of its quarter. */
+export const capacityOf = (def: BuildDef | undefined, p: Placed): number => Math.round(builtCapacity(def, p) * (p.grow?.room ?? 1));
+
+const builtCapacity = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
   // and what a growing reserve has grown (growing.ts, growGives)
   const more = grownPlaces(def, p)?.more ?? 0;
@@ -185,12 +190,15 @@ export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
 export function capacityByAge(def: BuildDef | undefined, p: Placed): readonly AgeCapacity[] {
   const out = new Map<number, number>();
   const add = (age: number | undefined, places: number) => places > 0 && out.set(age ?? Infinity, (out.get(age ?? Infinity) ?? 0) + places);
-  const grown = grownPlaces(def, p), base = capacityOf(def, p) - (grown?.more ?? 0);
-  if (grown?.byAge?.base === base) return grown.byAge.list;
-  for (const [age, places] of grown?.places ?? []) add(age, places);
+  const grown = grownPlaces(def, p), base = builtCapacity(def, p) - (grown?.more ?? 0), bonus = p.grow?.room ?? 1;
+  if (grown?.byAge?.base === base && grown.byAge.bonus === bonus) return grown.byAge.list;
+  const own = new Map<readonly string[], number>();
+  for (const [age, places, accepts] of grown?.places ?? []) accepts ? own.set(accepts, (own.get(accepts) ?? 0) + places) : add(age, places);
   add(def?.storeAge, base);
-  const list = [...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age);
-  if (grown) grown.byAge = { base, list };
+  // the places for listed things first, then the oldest ages
+  const list: AgeCapacity[] = [...[...own].map(([accepts, places]) => ({ age: Infinity, places, accepts })), ...[...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age)];
+  if (bonus !== 1) for (const x of list) x.places = Math.round(x.places * bonus);
+  if (grown) grown.byAge = { base, bonus, list };
   return list;
 }
 

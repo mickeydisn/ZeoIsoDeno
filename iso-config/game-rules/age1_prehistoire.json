@@ -65,7 +65,67 @@
       "Novembre",
       "Décembre"
     ],
-    "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
+    "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"],
+    "trade": { "keep": 20, "most": 4, "postMost": 6, "speed": 2, "stay": 10 },
+    "quarters": {
+      "from": { "branches": 2, "comfort": 3, "keys": 5, "plans": 4 },
+      "decorPer": 6,
+      "restPer": 8,
+      "caps": { "bonus": 30, "lack": 50, "food": 25, "land": 100 },
+      "lacks": [
+        { "id": "old_home", "work": -10, "walk": 0, "food": 5 },
+        { "id": "home_decor", "work": -10, "walk": 0, "food": 0 },
+        { "id": "work_decor", "work": -5, "walk": 0, "food": 0 },
+        { "id": "home_rest", "work": 0, "walk": -15, "food": 10 },
+        { "id": "work_rest", "work": -5, "walk": -5, "food": 0 }
+      ],
+      "branches": {
+        "craft": {
+          "wood": "Bois",
+          "fibre": "Fibre et papier",
+          "earth": "Pierre et verre",
+          "metal": "Métal",
+          "chemistry": "Chimie",
+          "food": "Vivres",
+          "machines": "Machines",
+          "electricity": "Électricité"
+        },
+        "harvest": { "forest": "Forêt", "plants": "Plantes", "hunt": "Chasse et pêche", "stone": "Pierre" },
+        "farm": { "crops": "Cultures", "herds": "Élevage", "kitchen": "Cuisine" },
+        "store": {
+          "materials": "Matériaux",
+          "food": "Vivres",
+          "metals": "Métaux",
+          "tools": "Toiles et outils",
+          "pieces": "Pièces",
+          "fragile": "Fragile",
+          "liquids": "Liquides",
+          "smalls": "Petits objets"
+        }
+      },
+      "neighbours": {
+        "craft": [
+          ["wood", "earth"],
+          ["wood", "fibre"],
+          ["wood", "metal"],
+          ["wood", "machines"],
+          ["wood", "food"],
+          ["earth", "metal"],
+          ["earth", "chemistry"],
+          ["earth", "food"],
+          ["metal", "machines"],
+          ["metal", "electricity"],
+          ["fibre", "chemistry"],
+          ["chemistry", "electricity"],
+          ["machines", "electricity"],
+          ["metal", "food"]
+        ],
+        "harvest": [["forest", "hunt"], ["plants", "hunt"]],
+        "farm": [["crops", "herds"], ["herds", "kitchen"], ["crops", "kitchen"]]
+      },
+      "lots": [1, 2, 3, 3, 3, 3, 3],
+      "regrow": [1, 1, 1, 1, 1.5, 2, 2]
+    }
   },
   "items": [
     { "id": "wood", "name": "Bois", "stack": 20, "color": "#C9772B" },
@@ -105,8 +165,6 @@
     { "id": "meat", "name": "Viande", "stack": 20, "color": "#B5473F" },
     { "id": "hide", "name": "Peau", "stack": 20, "color": "#A07850" },
     { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
-    { "id": "beacon_broken", "name": "Balise cassée", "stack": 1, "color": "#8A7A6A" },
-    { "id": "beacon_fixed", "name": "Balise réparée", "stack": 1, "color": "#E8A33D" },
     {
       "id": "hammer",
       "name": "Maillet de pierre",
@@ -220,14 +278,6 @@
       "in": [{ "id": "hide", "n": 1 }],
       "out": { "id": "rope", "n": 2 },
       "seconds": 3
-    },
-    {
-      "id": "beacon_fixed",
-      "name": "Réparer la balise",
-      "at": "slab",
-      "in": [{ "id": "beacon_broken", "n": 1 }, { "id": "rope", "n": 2 }, { "id": "stone", "n": 4 }],
-      "out": { "id": "beacon_fixed", "n": 1 },
-      "seconds": 8
     },
     {
       "id": "hammer",
@@ -403,7 +453,8 @@
       "seats": { "n": 6, "does": ["warm", "eat", "chat"] },
       "age": 1,
       "seconds": 3,
-      "cost": [{ "id": "wood", "n": 3 }, { "id": "stone", "n": 2 }]
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "stone", "n": 2 }],
+      "hidden": true
     },
     {
       "id": "grow_home1",
@@ -420,71 +471,9 @@
       "grows": {
         "config": "grow_home1",
         "first": "hut",
-        "max": 16,
-        "sizes": [6, 11, 16],
+        "max": 10,
+        "sizes": [6, 8, 10],
         "reach": 15,
-        "tiers": [
-          {
-            "upTo": 3,
-            "most": {
-              "hut": 2,
-              "oval": 0,
-              "twin": 0,
-              "longhut": 0,
-              "pit": 1,
-              "racks": 1,
-              "patch": 1,
-              "shade": 0,
-              "thing1": 1,
-              "hearth": 0
-            }
-          },
-          {
-            "upTo": 6,
-            "most": {
-              "hut": 3,
-              "oval": 2,
-              "twin": 0,
-              "longhut": 0,
-              "pit": 1,
-              "racks": 1,
-              "patch": 2,
-              "shade": 1,
-              "thing1": 3,
-              "hearth": 1
-            }
-          },
-          {
-            "upTo": 11,
-            "most": {
-              "hut": 5,
-              "oval": 3,
-              "twin": 2,
-              "longhut": 1,
-              "pit": 2,
-              "racks": 2,
-              "patch": 3,
-              "shade": 2,
-              "thing1": 5,
-              "hearth": 1
-            }
-          },
-          {
-            "upTo": 16,
-            "most": {
-              "hut": 6,
-              "oval": 4,
-              "twin": 3,
-              "longhut": 2,
-              "pit": 3,
-              "racks": 3,
-              "patch": 4,
-              "shade": 2,
-              "thing1": 8,
-              "hearth": 1
-            }
-          }
-        ],
         "kinds": [
           {
             "id": "plaza1",
@@ -512,8 +501,8 @@
           },
           {
             "id": "hut",
-            "name": "Hutte ronde",
-            "text": "Une hutte de peaux sur ses perches : 2 lits d’habitants.",
+            "name": "Grande hutte de chaume",
+            "text": "Une hutte ronde sous un grand toit de chaume : 2 lits d’habitants.",
             "target": "hut",
             "bias": "radial",
             "targetFirst": true,
@@ -524,20 +513,20 @@
           },
           {
             "id": "oval",
-            "name": "Hutte ovale",
-            "text": "Une hutte plus longue, à deux foyers : 3 lits d’habitants.",
+            "name": "Dôme de mammouth",
+            "text": "Des peaux tendues sur des os de mammouth : 3 lits d’habitants.",
             "target": "oval",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 8 }, { "id": "hide", "n": 1 }],
             "seconds": 20,
-            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "twin",
-            "name": "Huttes jumelles",
-            "text": "Deux huttes sous un même passage : 4 lits d’habitants.",
+            "name": "Butte de terre",
+            "text": "Une maison sous l’herbe, murs de terre et de pierre : 4 lits d’habitants.",
             "target": "twin",
             "bias": "radial",
             "targetFirst": true,
@@ -545,12 +534,12 @@
             "cost": [{ "id": "wood", "n": 14 }, { "id": "thatch", "n": 4 }, { "id": "rope", "n": 2 }],
             "seconds": 25,
             "unlock": "piece_twin",
-            "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 1 }
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "longhut",
-            "name": "Longue hutte",
-            "text": "Un long toit de chaume pour toute une famille : 5 lits d’habitants.",
+            "name": "Hutte d’écorce",
+            "text": "Un toit d’écorce autour d’un feu, pour toute une famille : 5 lits d’habitants.",
             "target": "longhut",
             "bias": "radial",
             "targetFirst": true,
@@ -558,29 +547,7 @@
             "cost": [{ "id": "wood", "n": 18 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
             "unlock": "piece_longhut",
-            "gives": { "beds": 5, "dweller": "villager", "dwellerAge": 1 }
-          },
-          {
-            "id": "pit",
-            "name": "Fosse à provisions",
-            "text": "Une fosse couverte, avec ses paniers.",
-            "target": "pit",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
-            "seconds": 8
-          },
-          {
-            "id": "racks",
-            "name": "Séchoir",
-            "text": "Des claies où sèchent les peaux et le poisson.",
-            "target": "racks",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
-            "seconds": 8
+            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
           },
           {
             "id": "patch",
@@ -591,7 +558,10 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 4 }],
-            "seconds": 8
+            "seconds": 8,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "food", "n": 10 }]
           },
           {
             "id": "shade",
@@ -603,7 +573,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 8,
-            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
+            "role": "rest"
           },
           {
             "id": "thing1",
@@ -615,7 +586,8 @@
             "steps": 1,
             "group": 3,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 2 }],
-            "seconds": 5
+            "seconds": 5,
+            "role": "decor"
           },
           {
             "id": "hearth",
@@ -627,9 +599,15 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 16 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
-            "seats": { "n": 6, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 6, "does": ["chat", "rest", "eat"] },
+            "gives": { "work": { "build": "campfire" } },
+            "role": "court",
+            "places": 4,
+            "most": 1
           }
-        ]
+        ],
+        "family": "home",
+        "levels": [{ "start": 2 }, { "start": 2 }, { "start": 2 }]
       }
     },
     {
@@ -747,24 +725,6 @@
         "max": 16,
         "sizes": [6, 11, 16],
         "reach": 12,
-        "tiers": [
-          {
-            "upTo": 3,
-            "most": { "elder": 1, "niche": 1, "stars": 0, "rack": 1, "hides": 1, "thing1": 1, "circle": 0 }
-          },
-          {
-            "upTo": 6,
-            "most": { "elder": 2, "niche": 1, "stars": 1, "rack": 1, "hides": 1, "thing1": 2, "circle": 1 }
-          },
-          {
-            "upTo": 11,
-            "most": { "elder": 2, "niche": 2, "stars": 1, "rack": 2, "hides": 2, "thing1": 4, "circle": 1 }
-          },
-          {
-            "upTo": 16,
-            "most": { "elder": 3, "niche": 3, "stars": 1, "rack": 4, "hides": 2, "thing1": 6, "circle": 1 }
-          }
-        ],
         "kinds": [
           {
             "id": "plaza1",
@@ -817,7 +777,8 @@
             "steps": 1,
             "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
-            "gives": { "capacity": 120, "storeAge": 1 }
+            "gives": { "capacity": 120, "storeAge": 1 },
+            "accepts": ["tablet"]
           },
           {
             "id": "stars",
@@ -830,12 +791,15 @@
             "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 4 }, { "id": "rope", "n": 3 }],
             "seconds": 14,
             "seats": { "n": 2, "does": ["rest", "chat"] },
-            "unlock": "piece_stars"
+            "unlock": "piece_stars",
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "research", "n": 5 }]
           },
           {
             "id": "rack",
-            "name": "Séchoir à herbes",
-            "text": "Des herbes qui sèchent : les habitants arrivent plus tôt.",
+            "name": "Séchoir à ocre",
+            "text": "Un habitant y prépare les fioles d’ocre : 1 pierre et 1 fibre.",
             "target": "rack",
             "bias": "radial",
             "targetFirst": true,
@@ -843,7 +807,7 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
             "seconds": 8,
             "unlock": "piece_rack",
-            "gives": { "work": { "build": "jardin" } }
+            "gives": { "work": { "build": "ochre_hut" } }
           },
           {
             "id": "hides",
@@ -856,7 +820,8 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "hide", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "seats": { "n": 2, "does": ["sit", "chat"] },
-            "unlock": "piece_hides"
+            "unlock": "piece_hides",
+            "role": "rest"
           },
           {
             "id": "thing1",
@@ -868,7 +833,8 @@
             "steps": 1,
             "group": 2,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
-            "seconds": 5
+            "seconds": 5,
+            "role": "decor"
           },
           {
             "id": "circle",
@@ -880,9 +846,34 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 14 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
-            "seats": { "n": 6, "does": ["chat", "rest", "eat"] }
+            "seats": { "n": 6, "does": ["chat", "rest", "eat"] },
+            "role": "court",
+            "places": 4,
+            "most": 1
+          },
+          {
+            "id": "totem",
+            "name": "Totem du clan",
+            "text": "Le grand totem, au milieu des anciens. Le dresser ouvre l’âge 2.",
+            "target": "totem",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "wood", "n": 28 },
+              { "id": "stone", "n": 10 },
+              { "id": "rope", "n": 5 },
+              { "id": "tablet", "n": 5 }
+            ],
+            "seconds": 20,
+            "unlock": "totem",
+            "gives": { "work": { "build": "totem" } },
+            "role": "monument",
+            "most": 1
           }
-        ]
+        ],
+        "family": "research",
+        "levels": [{ "start": 2 }, { "start": 3 }, { "start": 4 }]
       }
     },
     {
@@ -907,14 +898,25 @@
       "max": 1,
       "ageUp": 2,
       "stages": [
-        { "name": "Fondations", "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 10 }] },
-        { "name": "Charpente", "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }] },
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 10 }],
+          "people": 4,
+          "families": 3
+        },
+        {
+          "name": "Charpente",
+          "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }],
+          "people": 14,
+          "families": 3
+        },
         {
           "name": "Finitions",
-          "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "tablet", "n": 5 }]
+          "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "tablet", "n": 5 }],
+          "people": 24,
+          "families": 3
         }
       ],
-      "near": { "of": "campfire", "radius": 14 },
       "signs": [
         {
           "id": "storage",
@@ -931,7 +933,24 @@
         { "id": "farm", "banner": "green", "builds": ["grow_farm2"] }
       ],
       "aura": { "radius": 12, "bonus": 0.15 },
-      "rite": { "every": 90 }
+      "rite": { "every": 90 },
+      "hidden": true,
+      "choice": [
+        {
+          "id": "accueil",
+          "name": "Le clan accueillant",
+          "text": "les habitants arrivent 25 % plus vite",
+          "on": "arrivals",
+          "n": 25
+        },
+        {
+          "id": "cueillette",
+          "name": "Les mains sûres",
+          "text": "+10 % de production à la récolte, aux mines et à la ferme",
+          "on": "land",
+          "n": 10
+        }
+      ]
     },
     {
       "id": "capsule",
@@ -960,7 +979,8 @@
       "age": 1,
       "seconds": 6,
       "cost": [{ "id": "wood", "n": 16 }, { "id": "rope", "n": 2 }],
-      "appeal": 6
+      "appeal": 6,
+      "hidden": true
     },
     {
       "id": "mur",
@@ -971,7 +991,8 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 3 }],
-      "appeal": 1
+      "appeal": 1,
+      "hidden": true
     },
     {
       "id": "banc",
@@ -983,7 +1004,8 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 6 }],
-      "appeal": 3
+      "appeal": 3,
+      "hidden": true
     },
     {
       "id": "jardin",
@@ -995,7 +1017,8 @@
       "age": 1,
       "seconds": 5,
       "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 12 }],
-      "appeal": 5
+      "appeal": 5,
+      "hidden": true
     },
     {
       "id": "puits_fleuri",
@@ -1012,7 +1035,8 @@
         { "id": "fiber", "n": 8 },
         { "id": "rope", "n": 2 }
       ],
-      "appeal": 7
+      "appeal": 7,
+      "hidden": true
     },
     {
       "id": "fontaine",
@@ -1024,7 +1048,8 @@
       "age": 1,
       "seconds": 10,
       "cost": [{ "id": "stone", "n": 30 }, { "id": "rope", "n": 3 }],
-      "appeal": 9
+      "appeal": 9,
+      "hidden": true
     },
     {
       "id": "arche",
@@ -1036,7 +1061,8 @@
       "age": 1,
       "seconds": 10,
       "cost": [{ "id": "wood", "n": 30 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 4 }],
-      "appeal": 10
+      "appeal": 10,
+      "hidden": true
     },
     {
       "id": "hunter",
@@ -1087,7 +1113,8 @@
       "seats": { "n": 3, "does": ["eat", "warm"] },
       "age": 1,
       "seconds": 3,
-      "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 2 }]
+      "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 2 }],
+      "hidden": true
     },
     {
       "id": "flaxpicker",
@@ -1116,83 +1143,6 @@
         "max": 36,
         "sizes": [12, 24, 36],
         "reach": 12,
-        "tiers": [
-          {
-            "upTo": 3,
-            "most": {
-              "yard": 3,
-              "worker": 1,
-              "wood": 1,
-              "stone": 1,
-              "fibre": 1,
-              "roots": 1,
-              "hunt": 1,
-              "trap": 1,
-              "flax": 1
-            },
-            "working": 1
-          },
-          {
-            "upTo": 8,
-            "most": {
-              "yard": 5,
-              "worker": 2,
-              "wood": 3,
-              "stone": 3,
-              "fibre": 3,
-              "roots": 3,
-              "hunt": 3,
-              "trap": 3,
-              "flax": 3
-            },
-            "working": 4
-          },
-          {
-            "upTo": 16,
-            "most": {
-              "yard": 7,
-              "worker": 5,
-              "wood": 5,
-              "stone": 5,
-              "fibre": 5,
-              "roots": 5,
-              "hunt": 5,
-              "trap": 5,
-              "flax": 5
-            },
-            "working": 7
-          },
-          {
-            "upTo": 24,
-            "most": {
-              "yard": 10,
-              "worker": 6,
-              "wood": 8,
-              "stone": 8,
-              "fibre": 8,
-              "roots": 8,
-              "hunt": 8,
-              "trap": 8,
-              "flax": 8
-            },
-            "working": 12
-          },
-          {
-            "upTo": 36,
-            "most": {
-              "yard": 15,
-              "worker": 9,
-              "wood": 12,
-              "stone": 12,
-              "fibre": 12,
-              "roots": 12,
-              "hunt": 12,
-              "trap": 12,
-              "flax": 12
-            },
-            "working": 18
-          }
-        ],
         "kinds": [
           {
             "id": "yard",
@@ -1204,7 +1154,9 @@
             "steps": 4,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 6,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "role": "court",
+            "places": 2
           },
           {
             "id": "worker",
@@ -1216,7 +1168,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 8,
-            "seats": { "n": 2, "does": ["sit", "eat"] }
+            "seats": { "n": 2, "does": ["sit", "eat"] },
+            "role": "decor"
           },
           {
             "id": "wood",
@@ -1229,20 +1182,8 @@
             "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "dearer": 0.15,
-            "gives": { "work": { "build": "gatherer", "radius": 3 } }
-          },
-          {
-            "id": "stone",
-            "name": "Carriers",
-            "text": "Ramasse les pierres. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
-            "target": "stonepicker",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
-            "seconds": 8,
-            "dearer": 0.15,
-            "gives": { "work": { "build": "stonepicker", "radius": 3 } }
+            "gives": { "work": { "build": "gatherer", "radius": 3 } },
+            "branch": "forest"
           },
           {
             "id": "fibre",
@@ -1255,7 +1196,8 @@
             "cost": [{ "id": "wood", "n": 1 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "dearer": 0.15,
-            "gives": { "work": { "build": "fibrepicker", "radius": 3 } }
+            "gives": { "work": { "build": "fibrepicker", "radius": 3 } },
+            "branch": "plants"
           },
           {
             "id": "roots",
@@ -1268,7 +1210,8 @@
             "cost": [{ "id": "wood", "n": 1 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "dearer": 0.15,
-            "gives": { "work": { "build": "rootpicker", "radius": 3 } }
+            "gives": { "work": { "build": "rootpicker", "radius": 3 } },
+            "branch": "plants"
           },
           {
             "id": "hunt",
@@ -1281,7 +1224,8 @@
             "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "dearer": 0.15,
-            "gives": { "work": { "build": "hunter", "radius": 3 } }
+            "gives": { "work": { "build": "hunter", "radius": 3 } },
+            "branch": "hunt"
           },
           {
             "id": "trap",
@@ -1294,7 +1238,8 @@
             "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "dearer": 0.15,
-            "gives": { "work": { "build": "trapper", "radius": 3 } }
+            "gives": { "work": { "build": "trapper", "radius": 3 } },
+            "branch": "hunt"
           },
           {
             "id": "flax",
@@ -1308,8 +1253,48 @@
             "seconds": 8,
             "unlock": "camp_lin",
             "gives": { "work": { "build": "flaxpicker", "radius": 3 } },
-            "dearer": 0.15
+            "dearer": 0.15,
+            "branch": "plants"
+          },
+          {
+            "id": "racks",
+            "name": "Séchoir",
+            "text": "Des claies où sèchent les peaux et le poisson.",
+            "target": "racks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
+            "seconds": 8,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "yield", "n": 15, "for": ["plants", "hunt"] }]
+          },
+          {
+            "id": "school1",
+            "name": "Abri à outils",
+            "text": "Les outils bien rangés : la forêt rend plus vite.",
+            "target": "school1",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "wood", "n": 7 },
+              { "id": "stone", "n": 4 },
+              { "id": "rope", "n": 2 },
+              { "id": "tablet", "n": 1 }
+            ],
+            "seconds": 20,
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 15, "for": ["forest"] }]
           }
+        ],
+        "family": "harvest",
+        "levels": [
+          { "start": 3, "branches": 2, "trades": 3 },
+          { "start": 5, "branches": 2, "trades": 4 },
+          { "start": 8, "branches": 2, "trades": 5 }
         ]
       }
     },
@@ -1327,10 +1312,6 @@
         "max": 8,
         "sizes": [4, 6, 8],
         "reach": 12,
-        "tiers": [
-          { "upTo": 3, "most": { "yard": 1, "worker": 1, "slab": 1, "hearth": 1, "school": 1 } },
-          { "upTo": 8, "most": { "yard": 2, "worker": 3, "slab": 1, "hearth": 1, "school": 1 } }
-        ],
         "kinds": [
           {
             "id": "plaza1",
@@ -1366,7 +1347,9 @@
             "steps": 2,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "stone", "n": 1 }],
             "seconds": 6,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "role": "court",
+            "places": 2
           },
           {
             "id": "worker",
@@ -1378,7 +1361,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 8,
-            "seats": { "n": 2, "does": ["sit", "eat"] }
+            "seats": { "n": 2, "does": ["sit", "eat"] },
+            "role": "decor"
           },
           {
             "id": "slab",
@@ -1405,9 +1389,9 @@
             "gives": { "work": { "build": "hearth", "worked": 0.5 } }
           },
           {
-            "id": "school",
-            "name": "École",
-            "text": "Une école.",
+            "id": "school1",
+            "name": "Abri à outils",
+            "text": "Les outils bien rangés : les ateliers vont plus vite.",
             "target": "school1",
             "bias": "radial",
             "targetFirst": true,
@@ -1419,8 +1403,16 @@
               { "id": "tablet", "n": 1 }
             ],
             "seconds": 20,
-            "gives": { "work": { "build": "school" } }
+            "role": "bonus",
+            "most": 1,
+            "bonus": [{ "on": "speed", "n": 15, "for": ["main"] }]
           }
+        ],
+        "family": "craft",
+        "levels": [
+          { "start": 1, "branches": 2, "trades": 3 },
+          { "start": 2, "branches": 2, "trades": 5 },
+          { "start": 2, "branches": 2, "trades": 7 }
         ]
       }
     },
@@ -1439,12 +1431,6 @@
         "max": 24,
         "sizes": [8, 16, 24],
         "reach": 12,
-        "tiers": [
-          { "upTo": 3, "most": { "yard": 2, "reserve": 2, "bench": 2, "well": 1 } },
-          { "upTo": 8, "most": { "yard": 3, "reserve": 4, "bench": 3, "well": 1 } },
-          { "upTo": 16, "most": { "yard": 6, "reserve": 8, "bench": 6, "well": 2 } },
-          { "upTo": 24, "most": { "yard": 8, "reserve": 12, "bench": 8, "well": 3 } }
-        ],
         "kinds": [
           {
             "id": "plaza1",
@@ -1480,12 +1466,14 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 1 }],
             "seconds": 6,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "role": "court",
+            "places": 2
           },
           {
             "id": "reserve",
             "name": "Réserve",
-            "text": "Des tas de plus : 120 pièces (2 piles) de plus pour les choses de l’âge 1. Cinq par cour, et cinq de plus.",
+            "text": "Un plancher de rondins chargé de tas : 120 pièces (2 piles) de plus pour les choses de l’âge 1. Cinq par cour, et cinq de plus.",
             "target": "reserve",
             "bias": "radial",
             "targetFirst": true,
@@ -1506,7 +1494,8 @@
             "group": 3,
             "cost": [{ "id": "wood", "n": 4 }],
             "seconds": 6,
-            "gives": { "work": { "build": "banc" } }
+            "gives": { "work": { "build": "banc" } },
+            "role": "rest"
           },
           {
             "id": "well",
@@ -1519,11 +1508,37 @@
             "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "unlock": "piece_well_flower",
-            "gives": { "work": { "build": "puits_fleuri" } }
+            "gives": { "work": { "build": "puits_fleuri" } },
+            "role": "rest"
           }
+        ],
+        "family": "store",
+        "levels": [
+          { "start": 2, "branches": 2, "trades": 3 },
+          { "start": 4, "branches": 2, "trades": 4 },
+          { "start": 5, "branches": 2, "trades": 5 }
         ]
       },
       "storeAge": 1
+    },
+    {
+      "id": "ochre_hut",
+      "name": "Séchoir à ocre",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "workshop",
+      "age": 1,
+      "seconds": 4,
+      "cost": [{ "n": 4, "id": "wood" }, { "n": 2, "id": "rope" }],
+      "places": 2,
+      "hidden": true,
+      "workshop": {
+        "in": [{ "n": 1, "id": "stone" }, { "n": 1, "id": "fiber" }],
+        "out": [{ "n": 1, "id": "tablet" }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 12
+      }
     }
   ],
   "objectives": [
@@ -1581,19 +1596,12 @@
       "line": "minute",
       "text": "Fabrique un couteau de silex : il coupe l'herbe 2 fois plus vite.",
       "when": { "type": "crafted", "recipe": "knife", "n": 1 },
-      "next": "m_fire"
-    },
-    {
-      "id": "m_fire",
-      "line": "minute",
-      "text": "Pose un feu de camp : la lumière attire les habitants.",
-      "when": { "type": "built", "build": "campfire", "n": 1 },
       "next": "m_hut"
     },
     {
       "id": "m_hut",
       "line": "minute",
-      "text": "Pose le hameau de huttes : 2 habitants y dorment dès le premier jour.",
+      "text": "Pose ton hameau, puis allume son feu : la lumière attire les habitants, les huttes les logent.",
       "when": { "type": "built", "build": "grow_home1", "n": 1 },
       "next": "m_citizen"
     },
@@ -1621,29 +1629,29 @@
     {
       "id": "m_path",
       "line": "minute",
-      "text": "Trace un sentier des huttes au camp, puis du camp à la réserve.",
+      "text": "Mets un habitant au travail : un sentier de sa hutte au Camp de récolte, un autre du camp à la réserve. Il faut des bûcherons au camp et 6 arbres tout près.",
       "when": { "type": "employed", "n": 1 },
-      "next": "m_research"
+      "next": "m_ochre"
     },
     {
       "id": "m_tablet",
       "line": "minute",
       "text": "Prépare 5 fioles d'ocre sur la pierre plate.",
       "when": { "type": "crafted", "recipe": "tablet", "n": 5 },
-      "next": "m_camp"
+      "next": "m_school"
     },
     {
       "id": "m_research",
       "line": "minute",
       "text": "Recherche la hotte : porteurs et sac plus grands. Continue de bâtir pendant qu'elle avance.",
       "when": { "type": "unlocked", "unlock": "hotte" },
-      "next": "m_school"
+      "next": "m_bridge"
     },
     {
       "id": "l_rate",
       "line": "long",
-      "text": "Un campement qui tourne seul : du bois, des pierres et des fibres rentrent à la réserve sans toi.",
-      "when": { "type": "automated", "items": ["wood", "stone", "fiber"], "perMin": 3 },
+      "text": "Un campement qui tourne seul : du bois et des fibres rentrent à la réserve sans toi.",
+      "when": { "type": "automated", "items": ["wood", "fiber"], "perMin": 3 },
       "next": "l_schools"
     },
     {
@@ -1656,8 +1664,7 @@
       "id": "m_bridge",
       "line": "minute",
       "text": "Recherche le pont de rondins : le fer est de l'autre côté de la rivière.",
-      "when": { "type": "unlocked", "unlock": "pont" },
-      "next": "g_camp_worker"
+      "when": { "type": "unlocked", "unlock": "pont" }
     },
     {
       "id": "l_rope",
@@ -1668,9 +1675,9 @@
     {
       "id": "m_school",
       "line": "minute",
-      "text": "Bâtis le cercle des anciens (touche B) : tes habitants y cherchent, et tu débloques de nouvelles choses.",
+      "text": "Le savoir passe en premier : bâtis le cercle des anciens (touche B), tes habitants y cherchent.",
       "when": { "type": "built", "build": "grow_research1", "n": 1 },
-      "next": "m_bridge"
+      "next": "m_camp"
     },
     {
       "id": "l_schools",
@@ -1737,7 +1744,8 @@
       "id": "m_store1_reserve",
       "line": "minute",
       "text": "Ajoute une réserve à ton Dépôt : plus de place pour le bois et la pierre.",
-      "when": { "type": "grown", "build": "grow_store1", "n": 1, "kind": "reserve" }
+      "when": { "type": "grown", "build": "grow_store1", "n": 1, "kind": "reserve" },
+      "next": "m_research"
     },
     {
       "id": "m_camp_yard",
@@ -1745,6 +1753,13 @@
       "text": "Ajoute une cour à ton Camp de récolte : il aura la place pour un 2e métier.",
       "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "yard" },
       "next": "g_craft"
+    },
+    {
+      "id": "m_ochre",
+      "line": "minute",
+      "text": "Recherche « Séchoir à ocre », puis ajoute-le à ton Cercle des anciens : les fioles se font sans toi.",
+      "when": { "type": "grown", "build": "grow_research1", "n": 1, "kind": "rack" },
+      "next": "g_camp_worker"
     }
   ],
   "unlocks": [
@@ -1772,7 +1787,8 @@
       "cost": [{ "id": "tablet", "n": 4 }],
       "needs": ["hotte"],
       "seconds": 3,
-      "effects": { "brush": 3 }
+      "effects": { "brush": 3 },
+      "stage": { "build": "totem", "n": 2 }
     },
     {
       "id": "camp_lin",
@@ -1781,14 +1797,15 @@
       "cost": [{ "id": "tablet", "n": 4 }],
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["flaxpicker"] }
+      "effects": { "builds": ["flaxpicker"] },
+      "stage": { "build": "totem", "n": 2 }
     },
     {
       "id": "camp_recolte",
       "name": "Le camp de récolte",
       "text": "Un seul camp pour tes bûcherons, cueilleurs et chasseurs : ils s’y ajoutent un à un.",
       "cost": [{ "id": "tablet", "n": 4 }],
-      "group": ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "camp_lin"],
+      "group": ["gatherer", "fibrepicker", "rootpicker", "hunter", "trapper", "camp_lin"],
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_harvest1"] }
@@ -1798,8 +1815,7 @@
       "name": "Le camp d’artisans",
       "text": "Une cour d’artisans qui grandit : un seul atelier suffit pour l’ouvrir, les autres s’y ajoutent.",
       "cost": [{ "id": "tablet", "n": 6 }],
-      "needsBuilds": ["slab", "hearth", "school"],
-      "needsAny": true,
+      "needsBuilds": ["slab"],
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_craft1"] }
@@ -1832,7 +1848,8 @@
       "start": true,
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["hearth"] }
+      "effects": { "builds": ["hearth"] },
+      "stage": { "build": "totem", "n": 2 }
     },
     {
       "id": "campfire",
@@ -1895,16 +1912,6 @@
       "effects": { "builds": ["gatherer"] }
     },
     {
-      "id": "stonepicker",
-      "name": "Les ramasseurs de pierres",
-      "text": "Dans le Camp de récolte, ils cassent les rochers autour.",
-      "cost": [],
-      "start": true,
-      "age": 1,
-      "seconds": 3,
-      "effects": { "builds": ["stonepicker"] }
-    },
-    {
       "id": "fibrepicker",
       "name": "Les cueilleurs de fibres",
       "text": "Dans le Camp de récolte, ils coupent l’herbe autour.",
@@ -1912,7 +1919,8 @@
       "start": true,
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["fibrepicker"] }
+      "effects": { "builds": ["fibrepicker"] },
+      "stage": { "build": "totem", "n": 1 }
     },
     {
       "id": "rootpicker",
@@ -1922,7 +1930,8 @@
       "start": true,
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["rootpicker"] }
+      "effects": { "builds": ["rootpicker"] },
+      "stage": { "build": "totem", "n": 1 }
     },
     {
       "id": "hunter",
@@ -1932,7 +1941,8 @@
       "start": true,
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["hunter"] }
+      "effects": { "builds": ["hunter"] },
+      "stage": { "build": "totem", "n": 1 }
     },
     {
       "id": "trapper",
@@ -1942,12 +1952,13 @@
       "start": true,
       "age": 1,
       "seconds": 3,
-      "effects": { "builds": ["trapper"] }
+      "effects": { "builds": ["trapper"] },
+      "stage": { "build": "totem", "n": 1 }
     },
     {
       "id": "piece_rack",
-      "name": "Séchoir à herbes",
-      "text": "Des herbes sèchent près des anciens.",
+      "name": "Séchoir à ocre",
+      "text": "Les fioles d’ocre se préparent sans toi.",
       "cost": [{ "id": "tablet", "n": 3 }],
       "needs": ["grow_research1"],
       "age": 1,
@@ -1976,8 +1987,8 @@
     },
     {
       "id": "piece_twin",
-      "name": "Huttes jumelles",
-      "text": "Deux huttes sous un même passage, pour 4 habitants.",
+      "name": "Butte de terre",
+      "text": "Une maison sous l’herbe, pour 4 habitants.",
       "cost": [{ "id": "tablet", "n": 4 }],
       "needs": ["grow_home1"],
       "age": 1,
@@ -1986,8 +1997,8 @@
     },
     {
       "id": "piece_longhut",
-      "name": "Longue hutte",
-      "text": "Un long toit de chaume pour 5 habitants.",
+      "name": "Hutte d’écorce",
+      "text": "Un toit d’écorce autour d’un feu, pour 5 habitants.",
       "cost": [{ "id": "tablet", "n": 6 }],
       "needs": ["grow_home1"],
       "age": 1,
@@ -2002,7 +2013,8 @@
       "needs": ["depot"],
       "age": 1,
       "seconds": 3,
-      "effects": {}
+      "effects": {},
+      "stage": { "build": "totem", "n": 2 }
     }
   ],
   "texts": {
@@ -2208,7 +2220,7 @@
     "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens le clic dessus pour le bâtir.",
     "quest_help_stage": "Tiens E sur le chantier. Quand il s'arrête, apporte ce qui manque.",
     "quest_help_population": "Un feu et une hutte attirent un habitant.",
-    "quest_help_employed": "Touche C : trace un sentier du poste à la hutte.",
+    "quest_help_employed": "Touche C : relie la hutte au camp, puis le camp à la réserve.",
     "quest_help_unlocked": "Touche E, onglet Savoir : clique sur Rechercher.",
     "quest_help_age": "Touche B : bâtis le Totem du clan.",
     "quest_help_rate": "Touche P : regarde ce que tes postes font par minute.",
@@ -2278,7 +2290,7 @@
     "story_2": "La capsule a choisi un endroit. Elle n'a pas choisi la douceur.",
     "story_3": "Tu es vivant. La capsule, moins.",
     "story_4": "De la fumée, plus bas dans la vallée. Un feu. Des gens.",
-    "story_5": "Ils te regardent venir. Aucun n'a l'air surpris.",
+    "story_5": "Ils te font une place près du feu. Avec eux, tu vas bâtir de quoi repartir.",
     "ui_bag_total": "Tu en as {n}.",
     "ui_seconds": "{n} secondes",
     "ui_houses": "Loge {n} habitants",
@@ -2442,8 +2454,6 @@
     "no_launchpad": "Il faut un pas de tir terminé.",
     "launch_done": "La fusée est déjà partie.",
     "launch_missing": "Il manque encore : {list}.",
-    "item_use_beacon_broken": "À réparer à la dalle.",
-    "item_use_beacon_fixed": "Une pièce de la capsule, pour le pas de tir.",
     "item_use_hammer": "Monte les chantiers 1,3 fois plus vite.",
     "item_use_shovel": "Creuse l’argile 2 fois plus vite. Élève et abaisse le terrain.",
     "no_gear": "Aucun meilleur outil à donner à ce poste.",
@@ -2455,21 +2465,20 @@
     "tuto_camp_do": "Appuie sur {key}, puis clique sur « Chercher » (Le camp de récolte).",
     "tuto_harvest": "Poser le camp",
     "tuto_harvest_do": "Appuie sur {key}, puis clique sur « Le camp de récolte ».",
-    "tuto_harvest_where": "Clique sous la flèche : il y a assez d’arbres. Pas de flèche ? Pose-le près des arbres."
+    "tuto_harvest_where": "Clique sous la flèche : il y a assez d’arbres. Pas de flèche ? Pose-le près des arbres.",
+    "trade_no_post": "Il faut un comptoir.",
+    "trade_no_path": "Aucun chemin ne mène à ce village.",
+    "trade_no_worker": "Personne au comptoir pour cette route.",
+    "trade_no_wants": "Il manque : {item} ({need} en réserve, garde comprise).",
+    "trade_full_limit": "La limite de chaque marchandise est atteinte.",
+    "trade_full_store": "Les réserves sont pleines.",
+    "trade_too_many": "Pas plus de {n} marchands ici.",
+    "trade_no_way": "Aucun passage possible jusqu'à ce village.",
+    "trade_linked": "Un chemin mène déjà à ce village.",
+    "trade_building": "Le chemin est en cours.",
+    "trade_no_depot": "Il faut d'abord une réserve."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
-  "parts": [
-    {
-      "id": "beacon",
-      "name": "Balise",
-      "age": 1,
-      "item": "beacon_broken",
-      "fixed": "beacon_fixed",
-      "distance": [1, 2],
-      "angle": 40,
-      "text": "Elle clignotait sur la capsule. Elle appellera le ciel."
-    }
-  ],
   "relics": [
     {
       "id": "relic_hands",
@@ -2478,7 +2487,7 @@
       "kind": "cave",
       "distance": [2, 3],
       "gives": [{ "id": "stone", "n": 10 }],
-      "text": "Des mains peintes sur la pierre. Quelqu'un a vécu ici avant nous."
+      "text": "Des mains peintes sur la pierre, en rouge et en ocre."
     },
     {
       "id": "relic_stones",

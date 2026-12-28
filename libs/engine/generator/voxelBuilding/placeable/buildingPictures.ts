@@ -47,6 +47,7 @@ export function buildingPicture(p: Placed, def: BuildDef, side: number): Buildin
 
 /** The rocket on its pad, once the capsule is ready, until it has left: a picture laid over the pad's. */
 export function rocketOn(s: GameState, rules: Rules, p: Placed, def: BuildDef): string | null {
-  if (def.role !== "launchpad" || !p.built || !rules.launch || s.ended || (!s.launch && launchMissing(s, rules).length)) return null;
+  // (a pad that is a block of its quarter: its rocket is made of blocks too, drawn on it)
+  if (def.role !== "launchpad" || p.part || !p.built || !rules.launch || s.ended || (!s.launch && launchMissing(s, rules).length)) return null;
   return `bld_${ROCKET}`;
 }

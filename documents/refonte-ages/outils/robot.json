@@ -1,0 +1,61 @@
+{
+ "texte": "Le robot du projet joue dans le vrai moteur avec les règles proposées. Il ne connaît ni les branches, ni les plans de quartier, ni les familles : il teste les prix, les recherches et les recettes, pas le rythme. Il ne joue qu’une ville. Une seule partie par âge, sauf l’âge 5. Ces parties datent d’avant le passage de tous les bâtiments en quartiers. Le moteur ne sait pas encore changer d’âge avec un bloc de quartier : il faudra le coder avant de rejouer.",
+ "ages": [
+  {
+   "age": 1,
+   "resultat": "fini",
+   "duree": "14 min",
+   "habitants": 8,
+   "equipe": "56 % / 20 %",
+   "frein": "rien de notable"
+  },
+  {
+   "age": 2,
+   "resultat": "fini",
+   "duree": "92 min",
+   "habitants": 33,
+   "equipe": "26 % / 51 %",
+   "frein": "planche, pierre taillée"
+  },
+  {
+   "age": 3,
+   "resultat": "fini",
+   "duree": "88 min",
+   "habitants": 48,
+   "equipe": "27 % / 46 %",
+   "frein": "planche, pierre taillée"
+  },
+  {
+   "age": 4,
+   "resultat": "fini",
+   "duree": "104 min",
+   "habitants": 56,
+   "equipe": "17 % / 43 %",
+   "frein": "poutre, planche"
+  },
+  {
+   "age": 5,
+   "resultat": "fini 2 fois sur 5 ; avec les règles actuelles, 1 fois sur 2",
+   "duree": "123 et 158 min",
+   "habitants": "89 et 110",
+   "equipe": "15 % / 53 %",
+   "frein": "un atelier manque au quartier (tuyaux ou chaudières), puis acier et poutre"
+  },
+  {
+   "age": 6,
+   "resultat": "fini, à partir d’une fin d’âge 5 jouée avec une version un peu plus ancienne des règles",
+   "duree": "235 min",
+   "habitants": 124,
+   "equipe": "14 % / 59 %",
+   "frein": "acier"
+  },
+  {
+   "age": 7,
+   "resultat": "fusée lancée, à partir d’une ancienne sauvegarde",
+   "duree": "84 min",
+   "habitants": 135,
+   "equipe": "15 % / 62 %",
+   "frein": "acier"
+  }
+ ]
+}

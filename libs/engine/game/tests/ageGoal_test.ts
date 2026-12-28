@@ -1,8 +1,7 @@
 /** What the next age asks for, on the real rules: its monument, the researches, the materials, the placing. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { ageGoal, goalBuild, researchesFor } from "../ageGoal.ts";
-import { buildOn } from "../building.ts";
+import { ageGoal, researchesFor } from "../ageGoal.ts";
 import { add } from "../inventory.ts";
 import { checkRules } from "../rules.ts";
 import { ancestorsOf } from "../research.ts";
@@ -55,14 +54,14 @@ Deno.test("needsAny: nothing more once one is there, else one way only, the one 
   assert(ids(two).includes("four_briques") && !ids(two).includes("tissage"));
 });
 
-Deno.test("age 1: the totem waits for a fire, then for its first stage in the bag", () => {
-  const s = game();
-  assertEquals(ageGoal(s, rules)!.monument.place.why, { code: "near" });
-  put(s, 1, "campfire", 0);
-  assertEquals(ageGoal(s, rules)!.monument.place.why?.code, "bag");
-  bag(s, { wood: 8, stone: 10 });
+Deno.test("age 1: the totem waits for the knowledge quarter, then for the people of its first stage", () => {
+  const s = game(), why = () => ageGoal(s, rules)!.monument.place.why;
+  assertEquals(why()?.code, "quarter");
+  put(s, 1, "grow_research1", 0, { grow: { seed: 1, level: 0, names: [], grown: [], closed: [], done: [{ kind: "elder", n: 1 }] } });
+  const people = rules.builds.find((b) => b.id === "totem")!.stages![0].people!;
+  assertEquals(why(), { code: "people", have: 0, need: people });
+  s.citizens = Array.from({ length: people }, (_, i) => ({ id: 100 + i }) as unknown as GameState["citizens"][number]);
   assertEquals(ageGoal(s, rules)!.monument.place, { ok: true });
-  assertEquals([item(s, "wood").have, item(s, "wood").need], [8, 28]);
 });
 
 Deno.test("age 2: the hall is closed until its research, with the states of the researches", () => {
@@ -101,16 +100,3 @@ Deno.test("nothing after the end", () => {
   assertEquals(ageGoal(game(9), rules)?.age, null);
 });
 
-Deno.test("an age of two monuments comes when both stand, in either order", () => {
-  for (const order of [["lighthouse", "greatforge"], ["greatforge", "lighthouse"]]) {
-    const s = game(5);
-    for (const [i, id] of order.entries()) {
-      assertEquals(goalBuild(s, rules)!.ageUp, 6);
-      const p = { id: 800 + i, build: id, x: i * 20, y: 0, r: 0 as const, cells: [{ x: i * 20, y: 0 }], progress: 0.999999, built: false, store: [], input: [], worker: null, supply: null };
-      s.placed.push(p);
-      buildOn({ s, rules, events: [] } as unknown as Parameters<typeof buildOn>[0], p, rules.builds.find((b) => b.id === id)!, 9999);
-      assertEquals([p.built, s.age], [true, i ? 6 : 5], order.join(" then "));
-      if (!i) assertEquals(goalBuild(s, rules)!.id, order[1]);
-    }
-  }
-});

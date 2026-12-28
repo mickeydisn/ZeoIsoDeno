@@ -46,13 +46,13 @@ function play(p: Player) {
     const back = { ...p.pos };
     while (o && o.n === seen) {
       const step = o.done;
-      p.walkTo({ x: o.at.x + 0.5, y: o.at.y + 0.5 }, 1.5);
+      p.run(p.walkTo({ x: o.at.x + 0.5, y: o.at.y + 0.5 }, 1.5));
       for (let t = 0; t < o.hold; t++) p.send({ type: "tick", dt: 1 });
       p.send({ type: "search", n: o.n });
       o = outingNow(p.s, rules!, view);
       if (o && o.done === step) break; // refused (too late, or no room): left there
     }
-    p.walkTo(back, 1.5);
+    p.run(p.walkTo(back, 1.5));
     played++;
   }
   busy = false;

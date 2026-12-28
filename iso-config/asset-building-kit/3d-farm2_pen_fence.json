@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing Farm: pen_fence",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-farm2_pen_fence_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "farm2_pen_fence" }
+}

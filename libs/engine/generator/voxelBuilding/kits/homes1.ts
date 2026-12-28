@@ -1,22 +1,8 @@
 /**
- * Homes, age 1: "Le hameau de huttes". Round and oval huts of mud and reed under thick thatch, a long hut of bark, a
+ * Homes, age 1: "Le hameau de huttes", but the huts themselves (homes1Slim.ts). A
  * shared hearth, a store pit, racks of fish and meat, a small patch, a shade of branches. Straw and earth, no paint. Pure.
  */
-import { basket, beam, box, bush, cyl, drawnOut, flat, hutWall, jar, type Model, moved, polar, type Primitive, type Rng, rock, rod, sheet, slabOf, spun, stump, TAU, thatch, turned, worn } from "./homesTools.ts";
-
-/** The way in, on the side N: two posts, a lintel, the dark inside, a hide pulled aside, a little roof of straw. */
-function porch(y: number, h: number, rng: Rng, hood = true): Primitive[] {
-  const out: Primitive[] = [slabOf("dark", [[-0.25, y - 0.05], [0.25, y - 0.05], [0.25, y + 0.35], [-0.25, y + 0.35]], 0, h), box("hideB", 0.15, 0.035, h - 0.03, -0.18, y - 0.07, 0.02, 0.25), flat("sandB", 0.3, 0.013, 0.006, 9, 0, y - 0.25)];
-  for (const s of [-1, 1]) out.push(rod([s * 0.31, y - 0.05, 0], [s * 0.3, y - 0.05, h + 0.06], 0.045, 0.04, "bark", 6), ...(hood ? [rod([s * 0.42, y - 0.48, 0], [s * 0.4, y - 0.46, h + 0.02], 0.038, 0.032, "barkB", 6)] : []));
-  out.push(rod([-0.38, y - 0.05, h + 0.05], [0.38, y - 0.05, h + 0.05], 0.04, 0.04, "barkB", 6));
-  if (hood) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-    const a = 0.56 - i * 0.19, b = a - 0.19, z = h - 0.02 + i * 0.15, p = sheet(["strawB", "straw", "strawC"][i], s > 0 ? [[a, y - 0.62, z], [a, y + 0.42, z], [b, y + 0.42, z + 0.16], [b, y - 0.62, z + 0.16]] : [[-a, y + 0.42, z], [-a, y - 0.62, z], [-b, y - 0.62, z + 0.16], [-b, y + 0.42, z + 0.16]], 0.05);
-    if (p) out.push(p);
-  }
-  if (hood) out.push(rod([0, y - 0.66, h + 0.45], [0, y + 0.4, h + 0.45], 0.05, 0.05, "strawD", 6));
-  void rng;
-  return out;
-}
+import { basket, beam, box, bush, cyl, flat, jar, type Model, moved, polar, type Primitive, type Rng, rock, rod, sheet, spun, stump, TAU, thatch, worn } from "./homesTools.ts";
 
 /** A tuft of straw bound at the top, or a ridge of it with crossed sticks. */
 function top(z: number, long: number, rng: Rng): Primitive[] {
@@ -25,40 +11,6 @@ function top(z: number, long: number, rng: Rng): Primitive[] {
   for (let i = 0; i <= n; i++) { const x = -long + (i * 2 * long) / n; out.push(rod([x - 0.05, -0.2, z - 0.09], [x + 0.03, 0.09, z + 0.2], 0.02, 0.016, "bark", 5), rod([x + 0.05, 0.2, z - 0.09], [x - 0.03, -0.09, z + 0.2], 0.02, 0.016, "barkB", 5)); }
   void rng;
   return out;
-}
-
-const MUD = ["mud", "mudB", "mud", "mudC"], REED = ["reed", "reedB", "reed"], BARK = ["barkB", "bark", "barkB", "hideC"];
-
-function hut(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...worn(1.42, 1.42, rng), ...hutWall(0.94, 0.74, 0, 9, MUD), ...thatch(1.24, 0.72, 1.12, 0, 9, 4), ...top(1.86, 0, rng), ...porch(-0.98, 0.64, rng)];
-  for (let i = 0; i < 14; i++) { const [x, y] = polar(1.02, -1 + (i / 13) * (TAU - 1.15)); if (y > -0.85) out.push(rock(["stone1", "stone1B", "stone1C"][i % 3], x, y, 0.05, 0.11, 0.1, 0.08, rng, 0.2, 0)); }
-  return [...out, ...jar(0.72, -1.08, 1), ...basket(-0.78, -1.02, 1.2, "leafC"), ...jar(0.95, -0.86, 0.75)];
-}
-
-/** An oval hut of reeds; the band under the eave is plaited. */
-function oval(rng: Rng): Primitive[] {
-  const L = 0.52, out: Primitive[] = [...worn(1.92, 1.42, rng), ...hutWall(0.9, 0.7, L, 7, REED), ...drawnOut([[0.95, 0.36], [0.95, 0.44]], L, 7, (i) => i % 2 ? "barkB" : "rope"), ...thatch(1.2, 0.7, 1.0, L, 7, 4, ["reed", "strawB", "straw"]), ...top(1.71, L, rng), ...porch(-0.94, 0.62, rng)];
-  // two hides that dry on the thatch, wood along the wall
-  const s = sheet("hide", [[0.72, -1.07, 0.86], [1.12, -1.02, 0.86], [1.02, -0.72, 1.16], [0.76, -0.74, 1.16]], 0.03);
-  if (s) out.push(s);
-  for (let i = 0; i < 7; i++) out.push(rod([-1.32 + (i % 4) * 0.13, -1.16, 0.07 + Math.floor(i / 4) * 0.12], [-1.32 + (i % 4) * 0.13, -0.86, 0.07 + Math.floor(i / 4) * 0.12], 0.06, 0.06, i % 2 ? "bark" : "barkB", 7));
-  return [...out, ...stump(0.95, -1.16, 0.13, 0.2)];
-}
-
-/** Two round huts that meet, a covered way in between them. */
-function twin(rng: Rng): Primitive[] {
-  const one = (r: number, h: number, roles: string[]) => [...hutWall(r, h, 0, 8, roles), ...thatch(r + 0.28, h - 0.02, r * 1.2, 0, 8, 4), ...top(h + r * 1.2 + 0.01, 0, rng)];
-  return [...worn(2.4, 1.44, rng), ...moved(one(0.94, 0.76, MUD), -1.12, 0.12), ...moved(one(0.76, 0.64, REED), 1.22, 0.02), ...moved(porch(-0.55, 0.66, rng), 0.2, -0.1), box("mudB", 1.0, 0.7, 0.62, 0.16, 0.1, 0), ...moved(turned(drawnOut([[0.56, 0.66], [0.3, 0.94], [0.05, 1.12]], 0.5, 6, (i) => i % 3 ? "straw" : "strawB"), 0), 0.12, 0.12), ...jar(-0.55, -0.98, 0.95), ...jar(-0.36, -1.12, 0.7), ...stump(1.05, -1.02, 0.13, 0.19), ...stump(1.42, -0.95, 0.11, 0.15), ...basket(1.86, -0.74, 1.1, "yellow")];
-}
-
-/** The long hut: bark on bent poles under a long straw roof, a door in the middle, smoke from two hearths. */
-function longhut(rng: Rng): Primitive[] {
-  const L = 1.18, out: Primitive[] = [...worn(2.48, 1.46, rng), ...hutWall(0.98, 0.8, L, 6, BARK), ...thatch(1.27, 0.8, 1.14, L, 6, 5), ...top(1.96, L, rng), ...porch(-1.0, 0.68, rng)];
-  for (const x of [-1.4, -0.85, 0.85, 1.4]) out.push(rod([x, -1.02, 0], [x, -0.98, 0.8], 0.045, 0.04, "bark", 6));
-  for (const x of [-1.12, 1.12]) out.push(box("dark", 0.26, 0.04, 0.2, x, -0.99, 0.42), ...[-0.06, 0.06].map((d) => box("barkB", 0.025, 0.05, 0.2, x + d, -1.0, 0.42)));
-  // horns over the door, skins on the wall
-  out.push(rock("bone", 0, -1.64, 1.1, 0.08, 0.07, 0.1, rng, 0.05, 1), ...[-1, 1].map((s) => rod([s * 0.05, -1.64, 1.13], [s * 0.26, -1.66, 1.3], 0.03, 0.008, "bone", 6)));
-  return [...out, ...stump(0.75, -1.28, 0.13, 0.2), ...stump(1.05, -1.3, 0.11, 0.16), ...jar(-0.72, -1.26, 1.05), ...basket(-1.0, -1.22, 1.1), ...[0, 1].map((i) => rock("ivory", -0.6 + i * 0.09, 0, 2.2 + i * 0.2, 0.09 + i * 0.03, 0.09 + i * 0.03, 0.08, rng, 0.2, 0))];
 }
 
 /** The shared hearth: a great fire with a pot over it, trunks to sit on, a place worn by everybody. */
@@ -138,6 +90,6 @@ const stones = (rng: Rng): Primitive[] => [rock("stone1", 0, 0.05, 0.1, 0.24, 0.
 
 const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 export const HOMES1: Record<string, Model> = {
-  hearth: one(5, 5, hearth), hut: one(3, 3, hut), oval: one(4, 3, oval), twin: one(5, 3, twin), longhut: one(5, 3, longhut), pit: one(2, 2, pit), racks: one(2, 2, racks), patch: one(2, 2, patch), shade: one(2, 2, shade),
+  hearth: one(5, 5, hearth), pit: one(2, 2, pit), racks: one(2, 2, racks), patch: one(2, 2, patch), shade: one(2, 2, shade),
   sign1: one(1, 1, sign), plants1: { w: 1, d: 1, parts: { A: tuft, B: stones, C: berries } }, thing1: { w: 1, d: 1, parts: { A: mortar, B: pile, C: frame } },
 };

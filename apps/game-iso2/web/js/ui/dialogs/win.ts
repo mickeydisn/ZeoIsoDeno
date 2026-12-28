@@ -16,9 +16,12 @@ export interface Ui {
   item: string | null;
   /** The last inhabitant of the village was asked to leave once: the next click does it. */
   sure: string | null;
+  /** The blocks of a quarter shown, and how many one gesture orders. */
+  filter: "" | "u" | "c" | "b" | "d";
+  lot: number;
 }
 
-export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null });
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, filter: "", lot: 1 });
 
 export interface Win {
   s: GameState;

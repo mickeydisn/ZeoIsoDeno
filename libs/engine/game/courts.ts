@@ -9,12 +9,13 @@
  * Pure. courts_test.ts compares the names with the tiles of every building config.
  */
 import { tileKey } from "./field.ts";
+import { about, joinsPaths, jointsIf, jointsOf, openingsFrom, type PathLevel } from "./joints.ts";
 import { levelsOf } from "./quarterGround.ts";
 import type { GrowCell } from "./growTypes.ts";
 import type { GameState, Placed, WorldView } from "./types.ts";
 
 /** Tiles that are ground laid to be walked on. */
-const WAY = /^(Yard(In|Wall|Corner|CornerInner)|Path(In|\d)|Way\d\w+|Ground\d\w+|Gallery\d\w+|Gate\dLine[345]|(Works|Turntable|Plaza|Loop|Lagoon|Orrery|Depot)Lone([0-59]|1[0459]|2[0-4])|Entry|FenceGate)$/;
+const WAY = /^(Yard(In|Wall|Corner|CornerInner)|Path(In|\d)|Way\d\w+|Ground\d\w+|Gallery\d\w+|(Gate\d|Court7|Port7|Arch7)Line[345]|(Works|Turntable|Plaza|Loop7?|Lagoon|Orrery|Depot|Lawn7|Quay7|Esplanade7)Lone([0-59]|1[0459]|2[0-4])|Entry|FenceGate)$/;
 /** Tiles that hold nothing solid, but are no way: a bush, and the marks of the generator that draw nothing. */
 const FREE = /^(Prop|Grass|X\d(opp)?)$/;
 /**
@@ -27,12 +28,16 @@ const FENCE = /^Fence/, COURT = "YardIn";
 
 export const isWayTile = (name: string): boolean => WAY.test(name);
 export const isGardenTile = (name: string): boolean => GARDEN.test(name);
+/** What a joint may cross (joints.ts), and how little it likes to: grass, plants, gardens, trees. Never a fence, a field, a patio nor the playground. */
+const softness = (name: string): number | undefined =>
+  FENCE.test(name) ? undefined : /^(Grass|X\d(opp)?)$/.test(name) ? 0 : /^(Prop$|Plants\d)/.test(name) ? 1 : /^Grove/.test(name) ? 3 : GARDEN.test(name) && !/Field|Woodlot|Plot|Patio|Play/.test(name) ? 4 : undefined;
 
 interface Ground {
   x: number;
   y: number;
   open: ReadonlySet<string>;
   court: ReadonlySet<string>;
+  soft: ReadonlyMap<string, number>;
 }
 /** By the list of the closing tiles: each growth replaces it, a tick shares it. */
 const KEPT = new WeakMap<GrowCell[], Ground>();
@@ -42,11 +47,13 @@ function groundOf(p: Placed): Ground | null {
   if (!g?.grown.length) return null;
   const was = KEPT.get(g.closed);
   if (was && was.x === p.x && was.y === p.y) return was;
-  const way = g.names.map(isWayTile), free = g.names.map((n) => FREE.test(n) || isGardenTile(n)), fence = g.names.map((n) => FENCE.test(n)), yard = g.names.indexOf(COURT);
-  const open = new Set(p.cells.map((c) => tileKey(c.x, c.y))), court = new Set<string>(), yards = new Set<string>();
+  const way = g.names.map(isWayTile), free = g.names.map((n) => FREE.test(n) || isGardenTile(n)), fence = g.names.map((n) => FENCE.test(n)), softly = g.names.map(softness), yard = g.names.indexOf(COURT);
+  const open = new Set(p.cells.map((c) => tileKey(c.x, c.y))), court = new Set<string>(), yards = new Set<string>(), soft = new Map<string, number>();
   const lay = ([x, y, name]: GrowCell, closing: boolean) => {
     const k = tileKey(p.x + x, p.y + y);
     if (!closing && name === yard) yards.add(k);
+    if (way[name] || softly[name] === undefined) soft.delete(k);
+    else soft.set(k, softly[name]);
     if (way[name]) court.add(k), open.add(k);
     else {
       court.delete(k);
@@ -57,21 +64,50 @@ function groundOf(p: Placed): Ground | null {
   // what closes the building is drawn over what is grown
   for (const c of g.grown) lay(c, false);
   for (const c of g.closed) lay(c, true);
-  const out = { x: p.x, y: p.y, open, court };
+  const out = { x: p.x, y: p.y, open, court, soft };
   KEPT.set(g.closed, out);
   return out;
 }
 
 const NONE: ReadonlySet<string> = new Set();
-/** The cells ("x,y") of a growing building that are not solid; null: not one, or not grown yet. */
-export const openOf = (p: Placed): ReadonlySet<string> | null => groundOf(p)?.open ?? null;
+/**
+ * The tiles of its joints (joints.ts), for the paths of `s`. `level`: the levels of the path tiles (`pathLevels`), asked
+ * only when they are worked out anew.
+ */
+export function jointTiles(s: Pick<GameState, "paths">, p: Placed, level?: () => PathLevel | undefined): ReadonlySet<string> {
+  const ground = groundOf(p);
+  return ground && jointsOf(s, p, ground, level)?.tiles || NONE;
+}
+/** The joint tiles `p` would have with the paths `ahead`, that it has not with those of `s`. */
+export function newJoints(s: Pick<GameState, "paths">, p: Placed, ahead: GameState["paths"]): string[] {
+  const ground = groundOf(p);
+  if (!ground || !joinsPaths(p.build) || about(s.paths, p, ground).roads === about(ahead, p, ground).roads) return [];
+  const has = jointsIf(s.paths, p, ground);
+  return [...jointsIf(ahead, p, ground)].filter((k) => !has.has(k) && !ahead[k]);
+}
+/** The cells a path of the player may be drawn to; null: any side cell, as before. */
+export function openingsOf(p: Placed): ReadonlySet<string> | null {
+  const ground = joinsPaths(p.build) ? groundOf(p) : null;
+  return ground && openingsFrom(p, ground);
+}
+/** The cells ("x,y") of a growing building that are not solid; null: not one, or not grown yet. `s`: its joints too. */
+export const openOf = (p: Placed, s?: Pick<GameState, "paths">, level?: () => PathLevel | undefined): ReadonlySet<string> | null => {
+  const ground = groundOf(p);
+  if (!ground) return null;
+  return s && jointsOf(s, p, ground, level)?.open || ground.open;
+};
 /** Its cells that are ways for everybody. */
 export const courtOf = (p: Placed): ReadonlySet<string> => groundOf(p)?.court ?? NONE;
 
-/** Every court tile of the game, with its level. A path of the player on it keeps the tile. */
-export function courtTiles(s: Pick<GameState, "placed" | "paths">): Map<string, number> {
+/** Every court tile of the game, with its level, the joints among them. A path of the player on it keeps the tile. */
+export function courtTiles(s: Pick<GameState, "placed" | "paths">, level?: () => PathLevel | undefined): Map<string, number> {
   const out = new Map<string, number>();
-  for (const p of s.placed ?? []) if (p.grow) for (const k of courtOf(p)) if (!s.paths[k]) out.set(k, levelsOf(p).get(k) ?? p.grow.level);
+  const add = (p: Placed, k: string) => { if (!s.paths[k]) out.set(k, levelsOf(p).get(k) ?? p.grow!.level); };
+  for (const p of s.placed ?? []) {
+    if (!p.grow) continue;
+    for (const k of courtOf(p)) add(p, k);
+    for (const k of jointTiles(s, p, level)) add(p, k);
+  }
   return out;
 }
 

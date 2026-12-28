@@ -56,7 +56,7 @@ Deno.test("sendAway: a growing home, by kind, then a piece can be taken out", ()
   const g = game(1), id = g.put("grow_home1", 0, 0);
   g.finish(id);
   g.order(id, g.at(id).grow!.done[0].kind);
-  g.put("campfire", -14, 0);
+  g.order(id, "hearth"); // the fire that draws people is a block of the home quarter
   for (let i = 0; i < 600; i++) g.step(1);
   const lodged = lodgedAt(g.s, id);
   assert(lodged > 0);

@@ -1,0 +1,109 @@
+# La ville qui grandit toute seule
+
+## L'idée
+
+Le joueur fonde une ville, et la ville vit sa vie. Un **maire** la fait grandir : il trace les rues, choisit les quartiers, va chercher les ressources et prépare l'âge suivant.
+
+Le joueur n'est plus obligé de poser chaque maison. Il donne une direction, il aide, il agit là où il veut. Le maire s'occupe du reste.
+
+## Qui est le maire ?
+
+Le joueur choisit, ville par ville, et peut changer quand il veut.
+
+| Mode | Qui décide | Ce qui se passe |
+|---|---|---|
+| **Sans maire** | le joueur | Il trace, pose et agrandit tout lui-même. |
+| **Sur ordre** | le joueur donne les ordres, le maire les exécute | Étendre la ville, créer un quartier, orienter la ville. Le maire trouve la place, trace les rues et aplatit le terrain. |
+| **Automatique** | le maire | La ville grandit seule, jusqu'à une certaine taille. Le joueur peut toujours l'orienter. |
+
+Les ordres se débloquent avec les âges et les recherches : on ne peut demander que ce qu'on sait déjà bâtir.
+
+## Le totem, cœur de la ville
+
+- Le totem est la mairie. Poser un totem, c'est fonder une ville.
+- La ville grandit autour de lui, et il change d'allure à chaque âge.
+- On y dépose des ressources. C'est avec elles que le maire construit.
+- S'il manque quelque chose, le chantier attend. Rien n'est gratuit.
+
+## Le maire
+
+Le maire est un habitant qu'on voit travailler dans la ville. Pour chaque projet :
+
+1. il prend les ressources déposées au totem ;
+2. il plante des piquets là où la rue va passer ;
+3. il aplatit le terrain ;
+4. il construit le chemin, puis le quartier au bord.
+
+On peut donc lire ses projets sur la carte avant qu'ils soient finis.
+
+## Ce que le maire décide
+
+Il regarde ce dont la ville a besoin maintenant, dans l'âge où elle est.
+
+| La ville a besoin de… | Le maire… |
+|---|---|
+| lits | bâtit ou agrandit un quartier de maisons |
+| nourriture | bâtit de quoi cueillir, chasser ou cultiver |
+| matières | trace une route jusqu'à une ressource et y pose un quartier |
+| place pour stocker | bâtit ou agrandit une réserve |
+| objets fabriqués | ouvre un atelier |
+| savoir | bâtit un quartier de recherche et lance une recherche |
+| changer d'âge | réunit ce que l'âge suivant demande |
+
+Il dit toujours ce qu'il fait, pourquoi, et ce qu'il attend.
+
+## La forme de la ville
+
+- Les rues partent du totem dans plusieurs directions. La ville n'est jamais un carré.
+- Les grandes rues suivent le relief et restent à plat. Les petites rues qui les relient prennent la pente.
+- Les quartiers s'installent le long des rues.
+- Il reste toujours des rues ouvertes vers l'extérieur : une ville n'est jamais finie.
+- Deux cartes différentes donnent deux villes différentes.
+
+## Les ressources dessinent la ville
+
+Chaque âge demande de nouvelles ressources, et elles sont dispersées sur la carte.
+
+- Le maire choisit un gisement et trace une route jusqu'à lui, en plusieurs étapes si c'est loin.
+- Un quartier de ressources naît au bout de la route.
+- La ville s'étend ensuite le long de cette route.
+
+Une ville près de l'argile ne ressemblera donc pas à une ville près du charbon.
+
+## Ce que fait le joueur
+
+Le joueur ne commande pas chaque bâtiment. Il fait des **actions ciblées**, et le maire s'adapte.
+
+- **Orienter :** poser un grand pylône attire la ville de ce côté. Ce qui est déjà bâti ne bouge pas, seule la suite change.
+- **Aider :** déposer des ressources au totem fait avancer les chantiers.
+- **Bâtir soi-même :** poser un chemin ou un bâtiment à la main. Le maire le garde, s'y raccorde et continue à partir de là.
+- **Donner des ordres :** étendre la ville ou demander un quartier précis.
+- **Changer de mode :** reprendre la main, ou laisser faire le maire.
+- **Tracer un chemin aplani :** le chemin s'affiche avant le clic, puis le terrain s'aplatit et le chemin se construit sous les yeux du joueur.
+
+Règle simple : **le maire ne détruit jamais ce que le joueur a construit.**
+
+## Reprendre un village existant
+
+Un totem peut aussi réveiller un village déjà construit. Le maire repart des chemins qui existent, les élargit quand il y a la place, relie les bâtiments isolés, puis fait grandir la ville.
+
+## Plus tard : relier les villes
+
+Quand chaque ville sait grandir seule, le rôle du joueur change d'échelle. Il ne gère plus une ville, il fait vivre un **réseau de villes**.
+
+- Chaque ville a ses ressources proches, donc ses forces et ses manques.
+- Une ville seule finit par manquer de quelque chose.
+- Relier deux villes leur permet d'échanger ce qui manque à l'une et déborde chez l'autre.
+- Choisir où fonder, quoi relier et par quel transport devient la grande décision du jeu.
+
+Le maire s'occupe de sa ville. **Les liens entre les villes, c'est le joueur.**
+
+## Questions encore ouvertes
+
+- Que coûtent les ordres donnés au maire ?
+- Jusqu'à quelle taille une ville grandit-elle seule ?
+- Le maire bâtit-il seul, ou a-t-il besoin d'habitants libres pour l'aider ?
+- Combien de maires dans une grande ville ?
+- Qu'est-ce qui limite la taille d'une ville : les ressources, la nourriture, l'âge ?
+- Une ville continue-t-elle de grandir quand le joueur est loin ?
+- Le maire peut-il passer d'âge seul, ou le joueur doit-il donner son accord ?

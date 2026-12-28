@@ -23,7 +23,6 @@ import { Frontier } from "../generate/frontier.ts";
 import { type Cell, Grid } from "../generate/grid.ts";
 import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
-import { denseGrow } from "./dense.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { researchGrow } from "./research.ts";
 import { familyOf } from "./siteFamilies.ts";
@@ -655,8 +654,6 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const roads = new Set(kit.home ? ask.roads ?? [] : []);
   // the lane before the door is free ground, but for a building that starts with its court: its gate is its own
   const ground = groundOf(kit.home && !ask.from ? ask : { ...ask, blocked: [...ask.blocked, ...ask.lane ?? []] });
-  // one dense body with its forecourt (dense.ts)
-  if (kit.gap === 0) return denseGrow(kit, ask, ground.isBlocked);
   if (roads.size) ground.verge = (x, y) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => roads.has(`${x + i},${y + j}`)));
   const names: string[] = ask.from ? [...ask.from.names] : [...kit.defs.keys()];
   let grown: Tile[] = ask.from ? ask.from.grown.map(([x, y, n, turn]) => ({ x, y, name: names[n], turn })) : [];

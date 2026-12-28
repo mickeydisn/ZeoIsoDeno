@@ -10,6 +10,7 @@
  *
  * The courts of the growing buildings are ways too (courts.ts): what touches one is linked as by a path.
  */
+import { besideCells, builtTiles, cellKeys, ringKeys } from "./built.ts";
 import { courtTiles, opensOn, pathLevels } from "./courts.ts";
 import { wayFrom } from "./inside.ts";
 import { levelsOf } from "./quarterGround.ts";
@@ -48,28 +49,19 @@ export function reachTo(p: Placed, from: Point): number {
 
 /** The path tiles that touch a building. */
 function doorsOf(paths: GameState["paths"], p: Placed): string[] {
-  const out = new Set<string>();
-  for (const c of p.cells) {
-    for (const d of AROUND) {
-      const k = tileKey(c.x + d.x, c.y + d.y);
-      if (paths[k] && !isBelt(paths[k])) out.add(k);
-    }
-  }
-  return [...out];
+  return ringKeys(p.cells).filter((k) => paths[k] && !isBelt(paths[k]));
 }
 
 /** The court tiles that touch a building, its own first. */
 function courtDoors(courts: Courts, p: Placed): string[] {
   if (!courts.tiles.size) return [];
-  const own: string[] = [], out = new Set<string>(), cells = new Set(p.cells.map((c) => tileKey(c.x, c.y)));
-  for (const k of cells) if (courts.tiles.has(k)) own.push(k);
-  for (const c of p.cells) {
-    for (const d of AROUND) {
-      const k = tileKey(c.x + d.x, c.y + d.y), at = cells.has(k) ? undefined : courts.tiles.get(k);
-      if (at === undefined) continue;
-      const level = p.grow ? levelsOf(p).get(tileKey(c.x, c.y)) : courts.level?.(c.x, c.y);
-      if (level === undefined || courts.opens(level, at)) out.add(k);
-    }
+  const own: string[] = [], out = new Set<string>();
+  for (const k of new Set(cellKeys(p.cells))) if (courts.tiles.has(k)) own.push(k);
+  for (const [k, c] of besideCells(p.cells)) {
+    const at = courts.tiles.get(k);
+    if (at === undefined || out.has(k)) continue;
+    const level = p.grow ? levelsOf(p).get(tileKey(c.x, c.y)) : courts.level?.(c.x, c.y);
+    if (level === undefined || courts.opens(level, at)) out.add(k);
   }
   return [...own, ...out];
 }
@@ -100,7 +92,7 @@ export interface GraphIndex {
 export const newGraphIndex = (): GraphIndex => ({ buildings: new Map(), doors: new Map(), fields: new Map(), linked: new Map(), around: new Map() });
 
 function courtsOf(s: GameState, view: WorldView | undefined): Courts {
-  const tiles = courtTiles(s);
+  const tiles = courtTiles(s, () => pathLevels(s, view));
   // the land is read only when there is a court to join
   return { tiles, ...(tiles.size ? { level: pathLevels(s, view) } : {}), opens: opensOn };
 }
@@ -114,8 +106,7 @@ function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, view: Wo
 
 function gridOf(g: GraphIndex): Grid {
   if (g.grid) return g.grid;
-  const built = new Set<string>();
-  for (const p of g.buildings.values()) for (const c of p.cells) built.add(tileKey(c.x, c.y));
+  const built = builtTiles([...g.buildings.values()]);
   return g.grid = newGrid(g.paths!, built, g.kinds!, g.water, g.courts);
 }
 

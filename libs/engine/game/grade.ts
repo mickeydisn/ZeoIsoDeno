@@ -7,6 +7,7 @@
  */
 import { type Bank, bridgeBanks, lowDeck } from "./deck.ts";
 import { tileKey } from "./graph.ts";
+import { gradeRoad } from "./roadProfile.ts";
 import type { GameState, PathKind, Point } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
 
@@ -41,12 +42,14 @@ export interface Change extends Point {
   from: number;
   to: number;
 }
-export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town" | "bridge_room" | "bridge_steep" | "viaduct_room" | "viaduct_steep" | "bridge_bank";
+export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town" | "bridge_room" | "bridge_steep" | "viaduct_room" | "viaduct_steep" | "bridge_bank" | "grade_clean" | "grade_deposit";
 
 /** The words of the player for a refusal (a text of the rules with the same code wins). */
 export const GRADE_TEXTS: Record<Refused, string> = {
   bridge_bank: "La rive ne peut pas rejoindre le niveau du pont ici.",
   grade_steep: "Le relief est trop raide ici : faites le tour.",
+  grade_clean: "Pas de tracé propre ici : vise un autre point ou fais le tour.",
+  grade_deposit: "Pas de chemin sur un gisement.",
   grade_curve: "La pente des rails va tout droit : allongez la ligne avant la montée.",
   grade_fixed: "On ne peut pas creuser ici.",
   grade_line: "L'autre ligne n'est pas à la même hauteur : rejoignez-la ailleurs.",
@@ -89,6 +92,10 @@ export interface Grade {
 export interface GradeOptions {
   /** The line crosses the water on a high bridge: it climbs on its banks, and a line already there is raised. */
   high?: boolean;
+  /** Road works (roadWorks.ts): the middle of the road, to grade it row by row with a short verge (roadProfile.ts). */
+  road?: Point[];
+  /** The player's road: clean climbs only, or refused (roadProfile.ts). */
+  clean?: boolean;
 }
 
 /** What the grading asks of the land. */
@@ -125,7 +132,10 @@ const AROUND = [...SIDES, [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 /** The land of a game as the grading reads it: the ground of the map, the earth already moved, the buildings and lines. */
 export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
-  const built = new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y)))), viaducts = viaductParts(s);
+  // read only when asked: in a big city they are long to make, and who asks the levels needs neither
+  let cells: Set<string> | undefined, parts: ReturnType<typeof viaductParts> | undefined;
+  const taken = () => cells ??= new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
+  const viaducts = () => parts ??= viaductParts(s);
   const level = (x: number, y: number) => s.canals?.[tileKey(x, y)] ?? s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y));
   const isLow = (k: string) => !!s.bridges?.[k] && s.decks?.[k] === undefined;
   const low = (x: number, y: number) => isLow(tileKey(x, y)) ? lowDeck({ paths: s.paths, bridges: s.bridges!, decks: s.decks }, level, x, y) : undefined;
@@ -143,12 +153,12 @@ export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "r
   return {
     banks: banksOf,
     bank: (x, y) => ends().has(tileKey(x, y)),
-    viaduct: (x, y) => viaducts.get(tileKey(x, y)),
+    viaduct: (x, y) => viaducts().get(tileKey(x, y)),
     level,
     water,
     deck: (x, y) => s.decks?.[tileKey(x, y)] ?? low(x, y)?.level,
     afloat: (x, y) => low(x, y)?.banked === false,
-    built: (x, y) => built.has(tileKey(x, y)),
+    built: (x, y) => taken().has(tileKey(x, y)),
     line: (x, y) => {
       const v = s.paths[tileKey(x, y)], r = s.ramps?.[tileKey(x, y)];
       if (!v) return null;
@@ -496,8 +506,9 @@ function inStep(line: Point[], levels: number[], read: Cell[], own: Set<string>,
  * The levels of a line of `kind` along `cells` (in the order of the line, side steps). Cells that are not part
  * of the line (the width of a street) take the level of their neighbour. Refused: nothing is to be moved.
  */
-export function gradeLine(kind: PathKind, cells: Point[], land: GradeLand, { high = false }: GradeOptions = {}): Grade {
+export function gradeLine(kind: PathKind, cells: Point[], land: GradeLand, { high = false, road, clean }: GradeOptions = {}): Grade {
   if (!cells.length) return { levels: [], ramps: [], change: [], bridges: [] };
+  if (road && !isRail(kind)) return gradeRoad(gradeLine(kind, cells, land), road, cells, land, clean);
   const rail = isRail(kind), n = chainLength(cells), line = cells.slice(0, n);
   if (rail && line.some((c) => land.viaduct?.(c.x, c.y) === "deck" || deckBeside([c], (d) => land.viaduct?.(d.x, d.y) === "deck").length)) return gradeClimb(line, land, high);
   const read = readCells(rail, line, land, true, high), banks = high ? [] : land.banks?.(cells) ?? [];

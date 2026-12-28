@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: chiplab",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "chiplab",
+    "from": 36,
+    "count": 6
+  }
+}

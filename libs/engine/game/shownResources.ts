@@ -2,6 +2,7 @@
  * Which resources a building shows as icons, the same on the iso view and on the maps (only the
  * choice is shared: each view places them its own way). Pure.
  */
+import { roomContext } from "./quarterRoom.ts";
 import { counted } from "./growFree.ts";
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
 import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
@@ -105,7 +106,7 @@ export function evolutionOf(rules: Rules, s: GameState): Map<number, Evolution> 
     else if (offers.length) e.rise ??= "lacking";
     const size = def.grows && p.grow ? growSize(s, rules, p) : null;
     if (size) {
-      const units = p.grow!.order?.units ?? [], room = growRoom(def.grows!, p.grow!.done, units, s.unlocks, size.max);
+      const units = p.grow!.order?.units ?? [], room = growRoom(def.grows!, p.grow!.done, units, s.unlocks, size.max, roomContext(s, rules, p));
       const done = counted(def.grows, p.grow!.done), ordered = room.total - done;
       // its first pieces still going up count as an order
       const busy = ordered > 0 || !p.grow!.grown.length;

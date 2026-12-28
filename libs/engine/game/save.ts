@@ -16,6 +16,8 @@ import type { GrowCell, GrowState, GrowPart } from "./growTypes.ts";
 import type { CityState } from "./lifeTypes.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
+import { savedMayor } from "./cityMayor/save.ts";
+import { savedRoadWorks } from "./roadWorks.ts";
 import { isObject, isNum } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
@@ -24,7 +26,7 @@ import { cleanSail } from "./sailing.ts";
 import { cleanRail } from "./trainActions.ts";
 import { loadMachines } from "./saveMachines.ts";
 import { STATE_VERSION } from "./state.ts";
-import { cleanWorld } from "./worldSave.ts";
+import { cleanWorld, savedTrade } from "./worldSave.ts";
 import type {
   Citizen,
   CitizenPhase,
@@ -285,6 +287,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       build: e.build,
       ...(e.grow !== undefined ? savedGrow(e.grow) : {}),
       ...(e.part !== undefined ? savedPart(e.part) : {}),
+      ...savedTrade(e.trade),
       x: e.x,
       y: e.y,
       r: isNum(e.r) ? e.r : 0,
@@ -310,6 +313,8 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
       ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
       ...(e.level === 2 || e.level === 3 ? { level: e.level } : {}),
+      ...(isNum(e.plan) ? { plan: e.plan } : {}),
+      ...(isNum(e.bits) && e.bits > 0 && e.bits < 1 ? { bits: e.bits } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });
   }
@@ -441,8 +446,13 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
     ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
+    ...(isObject(r.choices) ? { choices: record(r.choices, "choices", (e): e is string => typeof e === "string", () => true) } : {}),
+    ...(Array.isArray(r.plans) ? { plans: r.plans.flatMap((e) => isObject(e) && isNum(e.id) && typeof e.name === "string" && typeof e.family === "string" ? [{ id: e.id, name: e.name, family: e.family, blocks: strings(e.blocks, "plans.blocks") }] : []) } : {}),
+    ...(isNum(r.families) && r.families > 0 ? { families: Math.floor(r.families) } : {}),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
     ...savedLife(r), // difficulty, needs
+    ...savedMayor(r.mayor),
+    ...savedRoadWorks(r.roadWorks),
   };
   Object.assign(state, cleanWorld(r, bad)); // World systems
   if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;

@@ -304,7 +304,7 @@ Deno.test("reduce: no clock, no random, no Deno, no DOM in the rules code", () =
   for (const file of files(root)) {
     // the code without its comments
     const code = Deno.readTextFileSync(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
-    for (const bad of [/Date\.now/, /new Date/, /Math\.random/, /\bDeno\./, /\bdocument\./, /\bwindow\./, /\bfetch\(/, /\blocalStorage/]) {
+    for (const bad of [/Date\.now/, /new Date/, /Math\.random/, /\bDeno\./, /\bdocument\./, /\bwindow\./, /(?<![.*\w])fetch\(/, /\blocalStorage/]) {
       assert(!bad.test(code), `${file.pathname.slice(root.pathname.length)} uses ${bad}`);
     }
   }

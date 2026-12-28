@@ -2,9 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { isFire } from "../arrivals.ts";
 import { parse, serialize } from "../save.ts";
-import { availableBuilds, checkRules } from "../rules.ts";
+import { checkRules } from "../rules.ts";
 import { ageGoal } from "../ageGoal.ts";
 import { removalWarning } from "../move.ts";
+import { roomContext } from "../quarterRoom.ts";
 import { reduce } from "../state.ts";
 import { refundOf, stow } from "../takeDown.ts";
 import { growTotem, SQUARE } from "../totem.ts";
@@ -14,9 +15,9 @@ import { refused } from "./helpers.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules!;
 
-/** The game of day 8 (read only). */
-async function day8(): Promise<GameState> {
-  const file = JSON.parse(await Deno.readTextFile("iso-saves/iso2/partie2-vallee-age-2-jour-8.json"));
+/** The kept game of day 16 (read only). */
+async function village(): Promise<GameState> {
+  const file = JSON.parse(await Deno.readTextFile("iso-saves/iso2/partie3-valee-age-2-day-16.json"));
   const content = typeof file.content === "string" ? JSON.parse(file.content) : file.content;
   const read = parse(typeof content.save === "string" ? content.save : JSON.stringify(content.save)).state!;
   return reduce(read, { type: "tick", dt: 0.1 }, rules).state; // what the game owes since the save is said once
@@ -42,9 +43,8 @@ function spot(s: GameState): Point {
   throw new Error("no place");
 }
 
-Deno.test("move: the 2 x 2 totem of the day 8 game takes a large square, nothing lost, nothing counted again", async () => {
-  const s = await day8(), before = structuredClone(s), old = totemOf(s);
-  assertEquals(old.cells.length, 4);
+Deno.test("move: the totem of the kept game goes elsewhere, nothing lost, nothing counted again", async () => {
+  const s = await village(), before = structuredClone(s), old = totemOf(s);
   const to = spot(s), r = move(s, to.x, to.y), now = totemOf(r.state);
   console.log("moved from", old.x, old.y, "to", now.x, now.y);
   assertEquals([now.cells.length, now.id, now.age, now.progress, now.built], [25, old.id, old.age, 1, true]);
@@ -64,8 +64,8 @@ Deno.test("move: the 2 x 2 totem of the day 8 game takes a large square, nothing
   assertEquals(on.events.filter((e) => e.type === "ageUp" || e.type === "built" || e.type === "placed"), []);
 });
 
-Deno.test("move: whoever is at the old place goes home; a move undone gives the 2 x 2 back", async () => {
-  const s = await day8(), old = totemOf(s), to = spot(s);
+Deno.test("move: whoever is at the old place goes home; a move undone gives the old place back", async () => {
+  const s = await village(), old = totemOf(s), to = spot(s);
   Object.assign(s.citizens[0], { phase: "idle", x: old.x + 0.5, y: old.y + 0.5, route: [], leg: 0, job: null });
   const moved = move(s, to.x, to.y).state;
   assertEquals(moved.citizens[0].phase, "home");
@@ -75,36 +75,34 @@ Deno.test("move: whoever is at the old place goes home; a move undone gives the 
 });
 
 Deno.test("move: refused with its reason, and then nothing changes", async () => {
-  const s = await day8(), t = totemOf(s);
+  const s = await village(), t = totemOf(s);
   const why = (r: ReturnType<typeof move>, from = s) => {
     assertEquals(r.state.placed, from.placed);
     return refused(r.events)?.reason;
   };
-  const hut = s.placed.find((p) => p.build === "hut")!;
+  const hut = s.placed.find((p) => p.build === "cabane_a")!;
   assertEquals(why(move(s, hut.x, hut.y)), "ground_taken");
   const path = Object.keys(s.paths)[0].split(",").map(Number);
   assertEquals(why(move(s, path[0], path[1])), "ground_taken");
-  assertEquals(why(move(s, t.x + 500, t.y)), "near_camp");
   const to = spot(s);
   assertEquals(why(move(s, to.x, to.y, 2)), "unknown"); // always the large square
   const a: Action = { type: "moveMonument", id: t.id, x: to.x, y: to.y, r: 0, cells: rect(to.x, to.y, SQUARE) };
   assertEquals(why(reduce({ ...s, player: { x: to.x + 100, y: to.y } }, a, rules)), "far");
   assertEquals(why(reduce({ ...s, player: { x: to.x, y: to.y } }, a, rules, { blocked: () => "water_here" })), "water_here");
-  const noFire = { ...s, placed: s.placed.filter((p) => p.build === "totem" || !isFire(rules.builds.find((b) => b.id === p.build))) };
-  assertEquals(why(move(noFire, to.x, to.y), noFire), "near_camp");
   const site = { ...s, placed: s.placed.map((p) => p.id === t.id ? { ...p, built: false, progress: 0.5 } : p) };
   assertEquals(why(move(site, to.x, to.y), site), "under_construction");
   assertEquals(why(move(s, to.x, to.y, SQUARE, hut.id)), "unknown"); // not movable
 });
 
-Deno.test("remove: the old totem of the day 8 game goes, the age stays, a new one is offered and gives nothing twice", async () => {
-  const s = await day8(), old = totemOf(s), near = { x: old.x, y: old.y };
+Deno.test("remove: the totem of the kept game goes, the age stays, a new one is offered and gives nothing twice", async () => {
+  const s = await village(), old = totemOf(s), near = { x: old.x, y: old.y };
   // every reserve takes wood only, and is full of it
   for (const p of s.placed) {
     if (!p.built || rules.builds.find((b) => b.id === p.build)?.role !== "depot") continue;
     p.conf = { ...p.conf, stacks: { wood: 1 } };
     p.store = [{ id: "wood", n: 60 }];
   }
+  s.inventory.slots = Array.from({ length: s.inventory.size }, () => ({ id: "wood", n: 20 }));
   // the bag and the reserves are full: the map tool asks first, then the player is told what is lost
   const far = { x: old.x + 200, y: old.y };
   const why = (more: { remote?: true; lose?: true }, at = near) => refused(reduce({ ...s, player: at }, { type: "dismantle", id: old.id, ...more }, rules).events)?.reason;
@@ -122,10 +120,10 @@ Deno.test("remove: the old totem of the day 8 game goes, the age stays, a new on
   assertEquals([r.state.age, r.state.unlocks, r.state.placed.length], [s.age, s.unlocks, s.placed.length - 1]);
   const read = parse(serialize(r.state)).state!;
   assertEquals([read.age, totemOf(read)], [s.age, undefined]);
-  assert(availableBuilds(read, rules).some((b) => b.id === "totem"), "offered again");
-  // the next age is still the hall, and it may stand near a fire while there is no totem
-  const goal = ageGoal(read, rules)!;
-  assertEquals([goal.monument.id, goal.monument.near?.name, goal.monument.near?.built], ["hall", "un feu", true]);
+  // it comes back as the monument block of the knowledge quarter, which counts none standing any more
+  const block = rules.builds.find((b) => b.id === "grow_research1")!.grows!.kinds.find((k) => k.gives?.work?.build === "totem")!;
+  assertEquals([block.role, roomContext(read, rules)!.standing!(block)], ["monument", false]);
+  assertEquals(ageGoal(read, rules)!.monument.id, "hall"); // the next age is still the hall
   // rebuilt: the age is not given again
   const site = { ...structuredClone(old), built: false, progress: 0.999, stage: 3, cells: old.cells };
   const again = { ...read, placed: [...read.placed, site] };
@@ -135,7 +133,7 @@ Deno.test("remove: the old totem of the day 8 game goes, the age stays, a new on
 });
 
 Deno.test("remove: the warning names the last fire; another monument of an age stays", async () => {
-  const s = await day8(), t = totemOf(s);
+  const s = await village(), t = totemOf(s);
   const noFire = { ...s, placed: s.placed.filter((p) => p.build === "totem" || !isFire(rules.builds.find((b) => b.id === p.build))) };
   assert(removalWarning(noFire, rules, t).includes("Plus aucun feu"));
   assert(!removalWarning(s, rules, t).includes("Plus aucun feu"));

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: shuttle",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "shuttle7",
+    "from": 6,
+    "count": 6
+  }
+}

@@ -24,10 +24,26 @@ import { stockTotal } from "./piles.ts";
 
 /** The grounds of what was laid tile by tile: the quarters made of small buildings have none of them. */
 const OLD_GROUND = ["PathIn", "YardIn", "Prop", "Entry", "HouseStartOn", "Goods1"];
+/** The trades of the camp and the farm were blocks two by two (`<Trade>Lone0…3`): now houses two tiles wide. */
+const BLOCKS = /^(Gatherer|Stonepicker|Fibrepicker|Rootpicker|Hunter|Trapper|Flaxpicker|Nursery|Kitchen|Smokehouse|Henhouse|Stable|Goat|Sheep|Reaper|Sower)Lone\d$/;
+/** The workshops of ages 2 and 3 were such blocks too, in their own quarters and, named with their age, in the later ones. */
+const blocks = (trades: string): RegExp => new RegExp(`^(${trades})Lone\\d$`);
+const WORKSHOPS: Readonly<Record<string, RegExp>> = {
+  grow_craft2: blocks("Carpenter|Ropewalk|Stonecutter|Engraver|Loom|Kiln|Grinder|Tarpit|Smelter"),
+  grow_craft3: blocks("Smelter|Alchemist|Forge|Framer|Bakery"),
+  ...Object.fromEntries(["grow_craft4", "grow_craft5", "grow_craft6"].map((id) => [id, blocks("(Carpenter|Ropewalk|Stonecutter|Engraver|Loom|Kiln|Grinder|Tarpit|Smelter)2|(Smelter|Alchemist|Forge|Framer|Bakery)3")])),
+};
+/** The huts of the homes were blocks of their own size (`HutLone4`): now houses two tiles wide. */
+const HUTS = /^(Hut|Oval|Twin|Longhut)Lone\d+$/;
 /** By build: what tells a building of the graph of before, and what its kinds became. */
 const REMADE: Record<string, { old: (names: readonly string[]) => boolean; kinds: Record<string, string> }> = {
-  grow_stone: { old: (names) => !names.includes("PathIn"), kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
-  ...Object.fromEntries(["grow_harvest1", "grow_farm2", "grow_craft1", "grow_craft2", "grow_craft3", "grow_store1", "grow_store2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n)), kinds: {} }])),
+  // a stone storage of today has no `PathIn` either, but a core
+  grow_stone: { old: (names) => !names.includes("PathIn") && !names.some((n) => /^(Core3|Storeyard3)Lone/.test(n)), kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
+  ...Object.fromEntries(["grow_craft1", "grow_craft2", "grow_craft3", "grow_store1", "grow_store2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n)), kinds: {} }])),
+  ...Object.fromEntries(["grow_harvest1", "grow_farm2"].map((id) => [id, { old: (names: readonly string[]) => names.some((n) => OLD_GROUND.includes(n) || BLOCKS.test(n)), kinds: {} }])),
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`grow_home${n}`, { old: (names: readonly string[]) => names.some((x) => HUTS.test(x)), kinds: {} }])),
+  // the later quarters never had the older grounds; this list comes last: it takes over grow_craft2 and grow_craft3
+  ...Object.fromEntries(Object.entries(WORKSHOPS).map(([id, re]) => [id, { old: (names: readonly string[]) => names.some((n) => re.test(n) || (/craft[23]$/.test(id) && OLD_GROUND.includes(n))), kinds: {} }])),
 };
 
 /** The units of before as units of today: no kind above its limit, and places enough for what lies inside. */
@@ -179,7 +195,7 @@ export function redoDone(c: Ctx, p: Placed, answer: GrowAnswer): void {
   grow.cuts = (grow.cuts ?? 0) + 1;
   grow.seats = kept.flatMap((k): [string, number, number][] => kindOf(g, k.kind)?.seats ? [[k.kind, k.cells[0][0], k.cells[0][1]]] : []);
   if (lost.length) {
-    for (const x of stowStacks(c, growCost(g, merged(lost)), p).left) p.input.push(x);
+    for (const x of stowStacks(c, growCost(g, merged(lost), [], p.grow!.price), p).left) p.input.push(x);
   }
   clearPlants(c, p);
   tuneParts(c, p);

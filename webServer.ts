@@ -23,6 +23,7 @@ import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { gameRulesRouter } from "./apps/game-rules/serve.ts";
 import { gameRulesGraphRouter } from "./apps/game-rules-graph/serve.ts";
+import { gameEconomyRouter } from "./apps/game-economy/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { soundRouter } from "./apps/generator-sound/serve.ts";
@@ -139,7 +140,7 @@ for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter,
 // /quarter-demo/  (the growing quarters on a phone: a demonstrator; `deno task demo` serves it on the wifi)
 app.use(quarterDemoRouter.routes());
 app.use(quarterDemoRouter.allowedMethods());
-// /quarter-inventory/  (every block of the growing quarters, computed in the page)
+// /quarter-inventory/  (the game age by age: researches, story, quarters and blocks, computed in the page)
 app.use(quarterInventoryRouter.routes());
 app.use(quarterInventoryRouter.allowedMethods());
 app.use(composerRouter.routes());
@@ -167,6 +168,9 @@ app.use(gameRulesRouter.allowedMethods());
 // /game-rules-graph/  (the tech tree as a graph; reads and writes with the /game-rules/api above)
 app.use(gameRulesGraphRouter.routes());
 app.use(gameRulesGraphRouter.allowedMethods());
+// /game-economy/  (the economy of the rules: resources, ages, homes, science; reads only, with /game-rules/api)
+app.use(gameEconomyRouter.routes());
+app.use(gameEconomyRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

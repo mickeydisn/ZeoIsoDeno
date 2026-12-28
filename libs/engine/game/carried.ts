@@ -2,6 +2,7 @@
  * What a building asks of the carriers or offers them (its inputs, its heap, what it needs for its order), what one
  * carrier takes at once, and what the other carriers are already bringing.
  */
+import { placedOf } from "./kinds.ts";
 import { growMissing } from "./growing.ts";
 import { intakeOf } from "./tableWork.ts";
 import { haulIn } from "./herds.ts";
@@ -19,7 +20,7 @@ export const isShop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.bui
 export const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 export const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
 /** What this carrier takes at once: the `carry` rule, more beside a stocked stable. */
-export const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules) * (cit.job === null ? 1 : haulIn(c, cit.job).load));
+export const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules, cit.job === null ? undefined : placedOf(c.s, cit.job)) * (cit.job === null ? 1 : haulIn(c, cit.job).load));
 
 /** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
 export const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;

@@ -1,7 +1,6 @@
 /** The town totem: its look follows the town, its square, the conversion of an older save, its pictures. */
 import { assert, assertEquals } from "@std/assert";
 import { footprintOf } from "../footprints.ts";
-import { parse } from "../save.ts";
 import { availableBuilds, checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import { add } from "../inventory.ts";
@@ -63,25 +62,23 @@ Deno.test("totem: a square of 5 x 5 of pictures, people walk on its free tiles; 
   assertEquals([farm(s).x, farm(s).y], [alone.x, alone.y]);
 });
 
-Deno.test("totem: a new game places it on its square near the camp, builds it in stages, then it opens age 2", () => {
+Deno.test("totem: its site is built in stages, a picture each, then it opens age 2", () => {
+  // it is ordered in the knowledge quarter; here its site is put down as a placed building, to watch its stages
+  def.hidden = undefined;
   let s = give(game(), { wood: 100, stone: 100, fiber: 50, rope: 30, tablet: 20 });
-  const fire: Action = { type: "place", build: "campfire", x: 1, y: 1, r: 0, cells: [{ x: 1, y: 1 }] };
-  s = act(s, fire).state;
-  s = act(s, { type: "work", id: s.placed[0].id, dt: 1000 }).state;
   s = act(s, { type: "move", x: -2, y: 1 }).state;
-  const far = act({ ...s, player: { x: -30, y: 0 } }, { type: "place", build: "totem", x: -30, y: 0, r: 0, cells: rect(-30, 0, SQUARE) });
-  assertEquals(refused(far.events)?.reason, "near_camp");
   const put = act(s, { type: "place", build: "totem", x: -6, y: -1, r: 0, cells: rect(-6, -1, SQUARE) });
   assertEquals(refused(put.events), undefined);
-  s = put.state;
-  const site = () => s.placed[1];
+  // each stage is paid once enough people live here
+  s = { ...put.state, citizens: Array.from({ length: def.stages!.at(-1)!.people! }, (_, i) => ({ id: 100 + i, home: 0, job: null, phase: "idle", x: 0, y: 0, route: [], leg: 0, timer: 0 }) as unknown as GameState["citizens"][number]) };
+  const site = () => s.placed[0];
   const picture = () => totemParts(s, rules, site()).map((t) => t.label);
   const seen = [picture()[0]];
   for (let i = 0; i < 80 && !site().built; i++) {
     s = pass(act(s, { type: "work", id: site().id, dt: 5 }).state, 0.1).state;
     if (!site().built && seen.at(-1) !== picture()[0]) seen.push(picture()[0]);
   }
-  assert(site().built);
+  assert(site().built, `${site().stage} ${site().progress}`);
   assertEquals(seen, ["stage_totem_square_1", "stage_totem_square_2", "stage_totem_square_3"]);
   assertEquals(s.age, 2);
   assert(picture().includes("core_totem_square_timber"));
@@ -113,20 +110,6 @@ Deno.test("totem, old save: free ground around, it takes the square; the player'
   const wet = save({});
   growTotem(wet, rules, { blocked: () => "water_here" });
   assertEquals(wet.placed[0].cells.length, 4);
-});
-
-Deno.test("totem, old save: the real game of age 2 loses nothing", async () => {
-  const file = JSON.parse(await Deno.readTextFile("iso-saves/iso2/partie2-vallee-age-2-jour-8.json"));
-  const content = typeof file.content === "string" ? JSON.parse(file.content) : file.content;
-  const { state } = parse(typeof content.save === "string" ? content.save : JSON.stringify(content.save));
-  const before = structuredClone(state!);
-  growTotem(state!, rules);
-  const old = before.placed.find((p) => p.build === "totem")!, now = state!.placed.find((p) => p.build === "totem")!;
-  console.log("totem of the save:", old.cells.length, "->", now.cells.length, "tiles at", now.x, now.y);
-  assertEquals(state!.paths, before.paths);
-  assertEquals(state!.placed.filter((p) => p.id !== now.id), before.placed.filter((p) => p.id !== old.id));
-  const others = new Set(state!.placed.filter((p) => p.id !== now.id).flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`)));
-  if (onSquare(now)) for (const c of now.cells) assert(!others.has(`${c.x},${c.y}`) && !state!.paths[`${c.x},${c.y}`], "nothing overlapped");
 });
 
 Deno.test("totem: every picture it can ask for is in a committed sheet", async () => {

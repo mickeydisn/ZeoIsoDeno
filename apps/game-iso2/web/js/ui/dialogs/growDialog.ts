@@ -5,10 +5,11 @@
  * taken down (growFoot.ts).
  */
 import { isWayKind } from "../../../../../../libs/engine/game/growFree.ts";
-import { growRoom } from "@iso-engine/game/growing.ts";
+import { growRoom, growsOf } from "@iso-engine/game/growing.ts";
+import { roomContext } from "@iso-engine/game/quarterRoom.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
-import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import type { Action, GameState, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
@@ -29,11 +30,14 @@ import { growImprove } from "./growImprove.ts";
 import { addUnit, dropUnit } from "./growOrder.ts";
 import { partRows } from "./growRows.ts";
 import { LimitPopover } from "./limitEdit.ts";
+import { explainBlock } from "./explainBlock.ts";
+import { monumentsHere, monumentTab } from "./monumentTab.ts";
 import { BLOCKED_TEXT, type GrowView } from "./growView.ts";
 import { homeTab } from "./homeTab.ts";
 import { waitLine } from "./improve.ts";
 import { inventoryTab } from "./inventoryTab.ts";
 import { note, title } from "./squares.ts";
+import { postAmong, TRADE_TAB, tradeTab } from "./tradeTab.ts";
 import { type Tab, Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
 
@@ -44,6 +48,8 @@ export class GrowDialog {
   /** The kind picked (a part clicked or its row), and the one under the pointer: its zone only is shown. */
   private picked: string | null = null;
   private over: string | null = null;
+  /** The village whose card is under the pointer, in the tab of trade. */
+  private village: string | null = null;
   private key = "";
   private state: GameState | null = null;
   /** The edge away from the building, as the page sees it. */
@@ -63,10 +69,16 @@ export class GrowDialog {
   /** The row picked on the map is still to be brought into sight. */
   private reveal = false;
 
+  /** The land under the town, given by the page. */
+  land?: WorldView;
+
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
     this.pop = new LimitPopover(frames.root);
     const kindAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] [data-kind]")?.dataset.kind ?? null;
-    frames.root.addEventListener("pointerover", (e) => (this.over = kindAt(e)));
+    frames.root.addEventListener("pointerover", (e) => {
+      this.over = kindAt(e);
+      this.village = (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] [data-village]")?.dataset.village ?? null;
+    });
     for (const type of ["click", "contextmenu"] as const) {
       frames.root.addEventListener(type, (e) => this.click(e as MouseEvent));
     }
@@ -104,7 +116,9 @@ export class GrowDialog {
     else if (what === "undemolish") choice?.clear(), this.on.act({ type: "growRemove", id: p.id, units: [] });
     else {
       const units = p.grow.order?.units ?? [];
-      this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? addUnit(units, arg) : what === "less" ? dropUnit(units, Number(arg)) : [] });
+      // a lot: several blocks in one gesture
+      const more = Array.from({ length: Number(b.dataset.n ?? 1) }).reduce<typeof units>((list) => addUnit(list, arg), units);
+      this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? more : what === "less" ? dropUnit(units, Number(arg)) : [] });
     }
     this.redraw();
   }
@@ -119,13 +133,27 @@ export class GrowDialog {
     return this.id === null ? null : { id: this.id, kind: this.over ?? this.picked };
   }
 
+  /** The routes to show on the map: the trading post whose tab is open, and the village pointed at. */
+  trade(): { post: number; village: string | null } | null {
+    if (this.id === null || this.ui.tab !== TRADE_TAB) return null;
+    const post = postAmong(this.rules, this.state?.placed.filter((q) => q.part?.of === this.id) ?? []);
+    return post ? { post: post.id, village: this.village } : null;
+  }
+
+  /** The kind picked is the trading post: its tab is the one wanted. */
+  private toPost(id: number, kind: string | null): void {
+    const post = postAmong(this.rules, this.state?.placed.filter((q) => q.part?.of === id) ?? []);
+    if (kind && post?.part!.kind === kind) this.ui.tab = TRADE_TAB, this.reveal = false;
+  }
+
   open(id: number, kind: string | null = null): void {
     const p = this.state?.placed.find((q) => q.id === id), def = p && this.rules.builds.find((b) => b.id === p.build);
     if (!def) return;
     // already shown (its building clicked again): the tab and the place read stay
     if (this.id === id && this.frames.get(ID)) {
-      this.frames.open(ID, { title: def.name, icon: "build", width: 600, height: 620 });
+      this.frames.open(ID, { title: def.name, icon: "build", width: 660, height: 640 });
       if (kind) this.picked = kind, this.reveal = true;
+      this.toPost(id, kind);
       return this.redraw();
     }
     this.frames.close(ID);
@@ -139,13 +167,34 @@ export class GrowDialog {
     this.reveal = !!kind;
     this.over = null;
     this.ui = newUi();
+    this.village = null;
+    this.toPost(id, kind);
     this.tabs.reset();
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 600, height: 620, aside: this.side(p!), onClose: () => this.closed() });
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 660, height: 640, aside: this.side(p!), onClose: () => this.closed() });
     frame.body.classList.add("i2-win");
     frame.body.classList.add("i2-grow");
     frame.foot.classList.add("i2-grow-foot");
     this.render(this.state!);
   }
+  /** The tab of the monument `build`, in the quarter that has it. False: no such quarter stands. */
+  openMonument(build: string): boolean {
+    const s = this.state;
+    if (!s) return false;
+    const has = (q: Placed) => !!this.rules.builds.find((b) => b.id === q.build)?.grows?.kinds.some((k) => k.role === "monument" && k.gives?.work?.build === build);
+    const part = s.placed.find((q) => q.build === build && q.part);
+    const host = part ? part.part!.of : s.placed.find((q) => q.built && q.grow && has(q))?.id;
+    if (host === undefined) return false;
+    this.open(host);
+    this.ui.tab = "monument";
+    this.redraw();
+    return true;
+  }
+  /** The small panel of one limit of a route. */
+  private routeLimit(anchor: HTMLElement, id: number, item: string, limit: number | null, set: (n: number | null) => void): void {
+    const within = this.frames.get(ID)!.body;
+    this.pop.show({ anchor, within, id, item, s: this.state!, rules: this.rules, on: this.on, redraw: () => this.redraw(), own: { limit, set, said: "Pour cette route. Au-delà, ça reste au village." } });
+  }
+
   close(): void {
     this.frames.close(ID);
   }
@@ -169,7 +218,7 @@ export class GrowDialog {
     this.state = s;
     const frame = this.frames.get(ID);
     if (!frame || this.id === null) return;
-    const p = s.placed.find((q) => q.id === this.id), def = p && this.rules.builds.find((b) => b.id === p.build), g = def?.grows;
+    const p = s.placed.find((q) => q.id === this.id), def = p && this.rules.builds.find((b) => b.id === p.build), g = def && growsOf(this.rules, p!);
     if (!p?.grow || !g) {
       this.wait.cancel(); // it is gone already
       return this.close();
@@ -179,18 +228,18 @@ export class GrowDialog {
     // while the player looks at what to take down, a click on the building chooses a piece
     const picking = ui.tab === "amelioration" && ui.mode === "down" && this.choice?.id === p.id;
     if (this.choice && this.choice.picking !== picking) this.choice.pick(picking);
-    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, p.grow.cut, p.grow.flag, this.flag?.version, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, ui, picturesStamp()]);
+    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, parts.map((q) => q.trade), p.grow.cut, p.grow.flag, this.flag?.version, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, s.plans, p.plan, s.choices, s.age, ui, picturesStamp()]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
     const held = busy(frame.root);
     if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
     this.key = key;
     const units = o?.units ?? [], starting = !p.grow.grown.length;
-    const room = growRoom(g, p.grow.done, units, s.unlocks, sizeOf(def, p)), final = growFinal(g, p.grow.done, units);
+    const room = growRoom(g, p.grow.done, units, s.unlocks, sizeOf(def!, p), roomContext(s, this.rules, p, this.land)), final = growFinal(g, p.grow.done, units);
     // what the player could buy is tried on the ground, off the page (again only when something changed)
     // the free ways are never drawn, but tried as the others
     this.blocks?.look(p, [...room.next, ...room.kinds.filter((k) => k.can && isWayKind(g, k.id)).map((k) => k.id)].filter((k) => !final.has(k)));
     const v: GrowView = {
-      s, rules: this.rules, say: this.say, on: this.on, p, def: def!, g, parts, units, starting, ui,
+      s, land: this.land, rules: this.rules, say: this.say, on: this.on, p, def: def!, g, parts, units, starting, ui,
       room,
       final,
       blocked: new Map([...this.blocks?.why ?? []].map(([kind, why]) => [kind, BLOCKED_TEXT[why]])),
@@ -244,6 +293,8 @@ export class GrowDialog {
         return [...(places ? [note(`Porteurs : ${at} / ${places}`)] : []), ...rows(work)];
       };
       out.push({ id: "inventaire", label: "Inventaire", body: () => [...mine, ...inventoryTab(v)] });
+      const post = rules.settings.trade && postAmong(rules, parts);
+      if (post) out.push({ id: TRADE_TAB, label: "Commerce", body: () => tradeTab(v, post, (anchor, item, limit, set) => this.routeLimit(anchor, post.id, item, limit, set)) });
       out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v, porters()) });
     } else if (work.length || !home && !teaches) {
       out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(work) : [note("Aucun atelier : ajoutes-en dans l'onglet Amélioration.")])] });
@@ -251,6 +302,10 @@ export class GrowDialog {
     if (!def.archive) out.push(...research);
     if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
     out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait, this.flag) });
+    if (v.room.quarter && monumentsHere(v).length) out.splice(1, 0, { id: "monument", label: "Monument", body: () => monumentTab(v) });
+    // the first tab says why the quarter goes faster or slower
+    const first = out[0], body = first.body;
+    out[0] = { ...first, body: () => [...explainBlock(s, rules, p.id), ...body()] };
     return out;
   }
 }

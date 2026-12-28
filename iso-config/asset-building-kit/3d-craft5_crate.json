@@ -11,19 +11,11 @@
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft5_crate_wall_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft5_crate_wall_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft5_crate_wall_1_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft5_crate_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_crate_wall_1_1", "keyR": 0, "h": 1 }]
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft5_crate_wall_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft5_crate_wall_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft5_crate_wall_2_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft5_crate_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_crate_wall_2_1", "keyR": 0, "h": 1 }]
         }
       ]
     },
@@ -35,19 +27,11 @@
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft5_crate_door_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft5_crate_door_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft5_crate_door_1_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft5_crate_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_crate_door_1_1", "keyR": 0, "h": 1 }]
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft5_crate_door_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft5_crate_door_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft5_crate_door_2_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft5_crate_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_crate_door_2_1", "keyR": 0, "h": 1 }]
         }
       ]
     },
@@ -55,7 +39,11 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-craft5_crate_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft5_crate_corner_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-craft5_crate_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft5_crate_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft5_crate_corner_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Les jardins du ciel: lawn",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_door_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home7_lawn_door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "home7_lawn" }
+}

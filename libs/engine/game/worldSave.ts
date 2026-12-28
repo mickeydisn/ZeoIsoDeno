@@ -5,6 +5,7 @@
 import { isObject, isNum } from "../core/json.ts";
 import { parse } from "./save.ts";
 import type { GameState, Stack } from "./types.ts";
+import type { TradeRoute } from "./tradeTypes.ts";
 import type { Link, Town, WorldState } from "./worldTypes.ts";
 
 type Obj = Record<string, unknown>;
@@ -12,6 +13,27 @@ type Obj = Record<string, unknown>;
 
 function stacks(v: unknown): Stack[] {
   return (Array.isArray(v) ? v : []).filter((e): e is Stack => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0).map((e) => ({ id: e.id, n: Math.floor(e.n) }));
+}
+
+/** The routes of a trading post. */
+export function savedTrade(v: unknown): { trade?: TradeRoute[] } {
+  if (!Array.isArray(v)) return {};
+  const trade = v.flatMap((r): TradeRoute[] => {
+    if (!isObject(r) || typeof r.village !== "string" || !isNum(r.workers)) return [];
+    const limits = Object.entries(isObject(r.limits) ? r.limits : {}).filter((e): e is [string, number] => isNum(e[1]) && e[1] >= 0);
+    const trips = (Array.isArray(r.trips) ? r.trips : []).flatMap((t) =>
+      isObject(t) && isNum(t.out) && isNum(t.back) && t.back > t.out ? [{ out: t.out, back: t.back, load: stacks(t.load), ...(isNum(t.who) ? { who: t.who } : {}) }] : []
+    );
+    return [{
+      village: r.village,
+      workers: Math.max(0, Math.floor(r.workers)),
+      ...(limits.length ? { limits: Object.fromEntries(limits) } : {}),
+      ...(isNum(r.keep) && r.keep >= 0 ? { keep: Math.floor(r.keep) } : {}),
+      ...(r.hand === true ? { hand: true as const } : {}),
+      ...(trips.length ? { trips } : {}),
+    }];
+  });
+  return trade.length ? { trade } : {};
 }
 
 export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
@@ -51,6 +73,12 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           ...(isNum(e.gift) ? { gift: e.gift } : {}),
           ...(e.choice === "trade" || e.choice === "craft" ? { choice: e.choice } : {}),
         }
+        : null);
+  }
+  if (r.tradeRoads !== undefined) {
+    out.tradeRoads = keep("tradeRoads", r.tradeRoads, (e) =>
+      isObject(e) && isNum(e.work) && Array.isArray(e.nodes)
+        ? { work: e.work, nodes: e.nodes.flatMap((p) => isObject(p) && isNum(p.x) && isNum(p.y) ? [{ x: p.x, y: p.y }] : []) }
         : null);
   }
   if (r.towns !== undefined) {

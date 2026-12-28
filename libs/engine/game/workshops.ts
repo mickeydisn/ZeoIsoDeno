@@ -8,6 +8,7 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
+import { paceFactor, yieldExtra } from "./quarterBonus.ts";
 import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { crewPace } from "./dayRules.ts";
 import { crewSkill } from "./skills.ts";
@@ -26,7 +27,7 @@ import { made, used } from "./stats.ts";
 import { carriers, crewFactor, isOff, keptOf } from "./conf.ts";
 import { growMissing } from "./growing.ts";
 import { nextTurn, turnOrder } from "./tableWork.ts";
-import { limitWhy, stockFor, updateLimits } from "./limits.ts";
+import { limitWhy, pileLimit, stockFor, updateLimits } from "./limits.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs
 import { needsFactor } from "./needs.ts";
 import { addTo, amountOf, stockTotal } from "./piles.ts";
@@ -91,7 +92,7 @@ function paceAt(c: Ctx, p: Placed, people: readonly Citizen[], crew: number, han
   const { s, rules } = c, hand = hands && crew ? rules.settings.handHelp?.times ?? 1 : 1;
   // a fed village and a water wheel near make the batch go faster
   const around = 1 + boostOf(s, rules, p) + auraOf(s, rules, p) + cityBoost(s, rules, p, cafes);
-  return fedFactor(s, rules) * around * crewFactor(Math.max(1, crew)) * hand * powerFactor(s, rules, p) * nightFactor(c, p) * needsFactor(s, rules) *
+  return fedFactor(s, rules) * paceFactor(s, rules, p, people) * around * crewFactor(Math.max(1, crew)) * hand * powerFactor(s, rules, p) * nightFactor(c, p) * needsFactor(s, rules) *
     levelSpeed(buildOf(rules, p.build), p) * crewSkill(s, rules, p, people) * crewPace(s, rules, p, people);
 }
 
@@ -119,12 +120,21 @@ function endBatch(c: Ctx, p: Placed, w: WorkshopDef, def: BuildDef) {
   delete p.cycle;
   bred(c, p, def);
   for (const out of w.out) {
-    if (byProducts(w).includes(out)) heap(c, p, w, out);
-    else addTo(p.store, out.id, out.n);
-    made(c, out.id, out.n, p.id);
-    c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
+    // the yield bonus of its quarter: more of the first product, for the same inputs
+    const n = out === w.out[0] ? out.n + yieldExtra(c.s, c.rules, p, out.n) : out.n;
+    // a by-product the reserves hold enough of is not kept
+    const kept = out === w.out[0] || !enoughOf(c, p, out.id);
+    if (kept && byProducts(w).includes(out)) heap(c, p, w, out);
+    else if (kept) addTo(p.store, out.id, n);
+    made(c, out.id, n, p.id);
+    c.events.push({ type: "workshopMade", id: p.id, item: out.id, n });
   }
   if (w.each) nextTurn(c.rules, p);
+}
+
+function enoughOf(c: Ctx, p: Placed, item: string): boolean {
+  const linked = (a: number, b: number) => reachable(c, a).has(b);
+  return stockFor(c.s, c.rules, p, item, linked) >= pileLimit(c.s, c.rules, item, linked);
 }
 
 /** The workshops make what they can during `dt` seconds. */
@@ -134,7 +144,10 @@ export function stepWorkshops(c: Ctx, dt: number) {
   for (const p of c.s.placed) {
     if (!p.built) continue;
     // the production limits (limits.ts), of the workshops and of the harvest posts
-    if (!isOff(p)) updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, (a, b) => reachable(c, a).has(b)));
+    if (!isOff(p)) {
+      const linked = (a: number, b: number) => reachable(c, a).has(b);
+      updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, linked), c.s, linked);
+    }
     const def = buildOf(c.rules, p.build), hands = handsAt(c.s, p), people = crews.get(p.id) ?? [];
     const crew = people.filter((z) => z.phase === "work").length;
     if (p.helped !== undefined && !hands) delete p.helped;
@@ -200,7 +213,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const dark = powerWhy(s, rules, p);
   if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
-  if (p.enough) return limitWhy(rules, p);
+  if (p.enough) return limitWhy(rules, p, s);
   if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
   if (!outputRoom(p, w)) return outputWhy(s, rules, p, routeOf);
   const lacking = missingInput(p, w);

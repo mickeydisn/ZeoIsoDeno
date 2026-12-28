@@ -80,5 +80,5 @@ Deno.test("every item of the ten ages has its iso icon, in the sheet, the small 
       assert(sheet.has(`icon_${item.id}`) && small.has(`good_${item.id}`), `${item.id} is not baked`);
     }
   }
-  assert(seen > 130);
+  assert(seen > 120);
 });

@@ -28,7 +28,11 @@ export interface PopTarget {
   rules: Rules;
   on: HudHandlers;
   redraw(): void;
+  /** A limit that is not the one of a building (a trade route): "Auto" instead of "no limit"; `null` is automatic. */
+  own?: { limit: number | null; said: string; set(n: number | null): void };
 }
+
+const button = (cls: string, text: string, data: Record<string, string>, run: () => void) => h("button", { type: "button", class: cls, dataset: data, onclick: run }, text);
 
 export class LimitPopover {
   private static open: LimitPopover | null = null;
@@ -63,8 +67,8 @@ export class LimitPopover {
     this.more = h("div", { class: "i2-popmore" });
     this.box = h("div", { class: "i2-limitpop", attrs: { role: "dialog", "aria-label": `Limite de ${name.toLowerCase()}` } },
       h("b", {}, name), this.steps, this.more,
-      h("small", {}, "Compte toutes les réserves reliées"),
-      h("small", { class: "i2-keyhint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller`));
+      h("small", {}, t.own?.said ?? "Compte toutes les réserves reliées"),
+      t.own ? null : h("small", { class: "i2-keyhint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller`));
     this.host.append(this.box);
     for (const [type, f] of this.listeners) globalThis.addEventListener(type, f, true);
     this.fill();
@@ -117,12 +121,19 @@ export class LimitPopover {
   }
 
   private limit(): number | null {
-    return this.product().limit;
+    const own = this.target!.own;
+    return own ? own.limit : this.product().limit;
   }
 
   private set(n: number | null): void {
     const t = this.target;
     if (!t) return;
+    if (t.own) {
+      const same = n === t.own.limit;
+      this.close();
+      if (!same) t.own.set(n);
+      return t.redraw();
+    }
     const { p, limit } = this.product();
     this.close();
     if (n !== limit) t.on.act({ type: "configure", id: p.id, set: limitSet(t.rules, p, t.item, n) });
@@ -136,6 +147,7 @@ export class LimitPopover {
   }
 
   private fill(): void {
+    if (this.target!.own) return this.fillSteps(this.target!.own.limit, "Auto", []);
     const t = this.target!, { p, limit } = this.product(), def = buildOf(t.rules, p.build)!;
     const w = def.tableOf ? tableBuilds(t.rules, p).find((b) => b.workshop!.out[0].id === t.item)?.workshop : def.workshop;
     const outs = [t.item, ...(w && w.byCap !== undefined ? w.out.slice(1).map((o) => o.id) : [])];
@@ -143,25 +155,35 @@ export class LimitPopover {
     const key = JSON.stringify([limit, held, bag]);
     if (key === this.drawn) return;
     this.drawn = key;
-    const press = (cls: string, text: string, data: Record<string, string>, run: () => void) => h("button", { type: "button", class: cls, dataset: data, onclick: run }, text);
     const after = (run: () => void) => () => {
       run();
       t.redraw();
     };
+    this.fillSteps(limit, "∞", [
+      ...held.map((x) => button("", `Prendre ${x.n} : ${nameOf(t.rules, x.id).toLowerCase()}`, { empty: x.id }, after(() => t.on.take(p.id, x.id, x.n)))),
+      ...(aux && bag ? [button("", `Ajouter : ${nameOf(t.rules, aux.item).toLowerCase()} (économise 1 ${nameOf(t.rules, aux.saves).toLowerCase()})`, { pour: aux.item }, after(() => t.on.deposit(p.id, aux.item, bag)))] : []),
+    ]);
+  }
+
+  /** The usual numbers, the one without a number (`none`: no limit, or automatic), then what `more` gives. */
+  private fillSteps(limit: number | null, none: string, more: HTMLElement[]): void {
+    const own = this.target!.own;
+    if (own) {
+      const key = JSON.stringify([limit]);
+      if (key === this.drawn) return;
+      this.drawn = key;
+    }
     const step = (n: number | null) => {
-      const b = press(n === limit ? "on" : "", n === null ? "∞" : String(n), { step: String(n ?? "") }, () => this.set(n));
+      const b = button(n === limit ? "on" : "", n === null ? none : String(n), { step: String(n ?? "") }, () => this.set(n));
       b.setAttribute("aria-pressed", String(n === limit));
-      if (n === null) b.setAttribute("aria-label", "Sans limite"), b.title = "Sans limite";
+      if (n === null && !own) b.setAttribute("aria-label", "Sans limite"), b.title = "Sans limite";
       return b;
     };
     // the field stays where it is: only the buttons before it are made again
     for (const c of [...this.steps.childNodes]) if (c !== this.input) this.steps.removeChild(c);
     if (!this.steps.childNodes.length) this.steps.append(this.input);
     for (const b of [...STEPS, null].map(step)) this.steps.insertBefore(b, this.input);
-    this.more.replaceChildren(
-      ...held.map((x) => press("", `Prendre ${x.n} : ${nameOf(t.rules, x.id).toLowerCase()}`, { empty: x.id }, after(() => t.on.take(p.id, x.id, x.n)))),
-      ...(aux && bag ? [press("", `Ajouter : ${nameOf(t.rules, aux.item).toLowerCase()} (économise 1 ${nameOf(t.rules, aux.saves).toLowerCase()})`, { pour: aux.item }, after(() => t.on.deposit(p.id, aux.item, bag)))] : []),
-    );
+    this.more.replaceChildren(...more);
   }
 
   /** Under its button, or over it when the screen ends there. */

@@ -24,12 +24,16 @@ function reachedWith(rules: Rules, age: number): Set<string> {
 
 /**
  * The researches of the composed buildings of the ages so far: a workshop is had only inside one of them, so they
- * come before what its goods pay for, with no `needs` to say it. So does the piece of a workshop with no other research.
+ * come before what its goods pay for, with no `needs` to say it. So do the workshops of the ages before.
  */
 function quarters(rules: Rules, age: number, but: string): string[] {
   return rules.unlocks.filter((u) => u.id !== but && ageOf(rules, u) <= age && u.effects.builds?.some((id) => rules.builds.find((b) => b.id === id)?.grows))
     .flatMap((u) => [u.id, ...ancestorsOf(rules, u)])
-    .concat(rules.builds.filter((b) => b.age <= age).flatMap((b) => b.grows?.kinds ?? []).flatMap((k) => k.gives?.work && k.unlock?.startsWith("piece_") ? [k.unlock] : []))
+    // and the blocks of the ages before: the monuments were paid with their goods
+    .concat(rules.builds.filter((b) => b.age <= age).flatMap((b) => b.grows?.kinds ?? []).flatMap((k) => {
+      const u = k.gives?.work && k.unlock ? rules.unlocks.find((x) => x.id === k.unlock) : undefined;
+      return u && (u.id.startsWith("piece_") || ageOf(rules, u) < age) ? [u.id, ...ancestorsOf(rules, u)] : [];
+    }))
     .filter((id) => id !== but);
 }
 

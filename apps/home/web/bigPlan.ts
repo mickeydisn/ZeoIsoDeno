@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Plan page (big-plan.html, big-plan-iso.html): the backlog dashboard of one
+ * Plan page (big-plan.html, big-plan-iso.html, big-plan-equilibre.html): the backlog dashboard of one
  * plan, the one that `<body data-plan>` names.
  * Top: progress per area and the next tasks ready to start. Below: the
  * sections of plan.json (their text is French, the page itself English like

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Les grands entrepôts: station",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_station_c_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_station_c_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-store5_station_c_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-store5_station_c_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_station_c_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_station_c_door_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "store5_station_c" }
+}

@@ -14,6 +14,7 @@ import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kit
 import { isTownTotem, totemParts } from "../../../../../libs/engine/game/totem.ts";
 import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";
+import { footprintOf } from "../../../../../libs/engine/game/footprints.ts";
 import { cutHomes } from "../../../../../libs/web/gameUi/cutHomes.ts";
 
 /** A flat floor is drawn as if it stood this far: whoever walks on it is drawn over it. */
@@ -74,14 +75,30 @@ function totemThings(s: GameState, rules: Rules, p: Placed): SceneThing[] {
   }));
 }
 
+/**
+ * A monument that is a block of a quarter, not finished: its own picture of the stage if it has one, else a site, on
+ * the tiles of the monument itself (the middle of the block, without the free ring round it).
+ */
+function partSite(s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneThing[] {
+  if (isTownTotem(def)) return [...totemThings(s, rules, p), ...siteBar(p)];
+  const box = boxOf(p.cells), size = footprintOf(def.building), w = Math.min(box.w, size?.w ?? box.w), h = Math.min(box.h, size?.h ?? box.h);
+  const x = box.x + Math.floor((box.w - w) / 2), y = box.y + Math.floor((box.h - h) / 2);
+  const at: Placed = { ...p, x, y, cells: p.cells.filter((c) => c.x >= x && c.x < x + w && c.y >= y && c.y < y + h) };
+  // the site rises over all the stages, the bar shows the one of now
+  const risen = ((p.stage ?? 1) - 1 + p.progress) / def.stages!.length;
+  const thing = buildingThing({ ...at, progress: risen }, def);
+  return [thing ?? { kind: "sprite", id: `bld-${p.id}`, label: "site_2_0", ...boxOf(at.cells), dir: "NE" }, ...siteBar(at)];
+}
+
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
     if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     // a grown building is drawn by its tiles (growings.ts)
-    if (p.grow?.grown.length || p.part) return []; // a part is drawn with its building
     const def = defs.get(p.build);
+    if (p.part && !p.built && def?.stages) return partSite(s, rules, p, def);
+    if (p.grow?.grown.length || p.part) return []; // a part is drawn with its building
     if (def && isTownTotem(def)) return [...totemThings(s, rules, p), ...siteBar(p)];
     // finished, its start not there yet: still a site, never the model of the rules
     if (p.built && def?.grows) return [{ kind: "sprite", id: `bld-${p.id}`, label: "site_2_4", ...boxOf(p.cells), dir: "NE" }];
@@ -98,7 +115,7 @@ export function leftThings(s: GameState, rules: Rules, at: { x: number; y: numbe
     if (Math.abs(x - at.x) > reach || Math.abs(y - at.y) > reach || covered.has(key)) return [];
     const p = plant(x, y), rule = p && harvestRuleFor(rules, p.sheet, p.label);
     if (!p || !rule || p.sheet === "Faune" || p.label.startsWith("vox_ore_")) return [];
-    const wait = regrowOf(s, rule, key), share = back === null || !wait ? 0 : Math.max(0, Math.min(0.99, 1 - (back - s.time) / wait));
+    const wait = regrowOf(s, rule, key, rules), share = back === null || !wait ? 0 : Math.max(0, Math.min(0.99, 1 - (back - s.time) / wait));
     const label = regrowPicture(p.sheet, p.label, share);
     return label ? [{ kind: "sprite", id: `left-${key}`, label, x, y, w: 1, h: 1, dir: "NE" }] : [];
   });

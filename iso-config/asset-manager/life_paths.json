@@ -423,11 +423,6 @@
     {
       "row": 101,
       "label": "path_asphalt_fill"
-    },
-    {
-      "row": 102,
-      "label": "path_pavement",
-      "8axes": true
     }
   ]
 }

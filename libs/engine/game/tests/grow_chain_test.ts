@@ -1,7 +1,7 @@
 /**
  * The whole chain of a growing craft yard, with the real rules and the real generator: a reserve, a porter relay and
  * the yard on one village path. The porters bring the wood to the carpenter part, take the planks back to the reserve,
- * and walk the yard by its free cells only. In the age-1 yard they bring the lesson to the school.
+ * and walk the yard by its free cells only.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
@@ -20,6 +20,8 @@ import type { Action, GameState, Placed, Rules } from "../types.ts";
 import { oldHut } from "./helpers.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
+// the relay of the older games: no longer placed alone (a bonus of the stores), still the porters of this chain
+delete rules.builds.find((b) => b.id === "relay")!.hidden;
 
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 const config = (p: Placed) => normalizeConfig(structuredClone(BUILDINGS[rules.builds.find((b) => b.id === p.build)!.grows!.config]));
@@ -148,18 +150,6 @@ Deno.test("grow_craft1: a table part of an older save is taken over by the worke
   part().build = "hearth";
   v.act({ type: "tick", dt: 0.25 });
   assertEquals(rules.builds.find((b) => b.id === part().build)!.tableOf, "hearth");
-});
-
-Deno.test("grow_craft1: the porters bring the lesson to the school part", () => {
-  const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "school", n: 1 }]);
-  const s = v.s();
-  s.unlocks = s.unlocks.filter((id) => id !== "peche");
-  v.placed(v.pile).store.push({ id: "tablet", n: 4 });
-  v.act({ type: "research", unlock: "peche" });
-  const { seen, report } = run(v, "school");
-  assert(seen.porter && v.s().unlocks.includes("peche"), report());
-  assert(seen.inside > 0, report());
-  assertEquals([...seen.walls], [], report());
 });
 
 Deno.test("grow_craft1: a table part takes its ticked recipes in turn", () => {

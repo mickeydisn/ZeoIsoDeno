@@ -19,6 +19,7 @@ const KINDS: [RegExp, LifeKind, string][] = [
   [/^bridge_arches/, "Bridges", `${PLACEABLE}/isoViaduct.ts`],
   [/^bridge_viaduct/, "Bridges", `${ISO_LIFE}/viaduct.ts`],
   [/^bridge_/, "Bridges", `${ISO_LIFE}/bridges.ts`],
+  [/^path_borders/, "Roads, rails and belts", `${ISO_LIFE}/pathBorders.ts`],
   [/^path_ends/, "Roads, rails and belts", `${ISO_LIFE}/pathEnds.ts`],
   [/^(paths|rails|belts)/, "Roads, rails and belts", `${ISO_LIFE}/track.ts`],
   [/^ramp/, "Roads, rails and belts", `${ISO_LIFE}/relief.ts`],

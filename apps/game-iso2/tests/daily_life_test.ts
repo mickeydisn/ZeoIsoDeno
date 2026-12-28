@@ -1,4 +1,4 @@
-/** The day of the inhabitants (dailyLife.ts, seats.ts) with the rules of this game, and the kept save of day 8 that had stopped growing. */
+/** The day of the inhabitants (dailyLife.ts, seats.ts) with the rules of this game, and the kept game of day 16. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { growthOf } from "../../../libs/engine/game/arrivals.ts";
 import { clockOf } from "../../../libs/engine/game/clock.ts";
@@ -11,14 +11,10 @@ import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Citizen, GameEvent, GameState, Placed, WorldView } from "../../../libs/engine/game/types.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
+import { keptVillage } from "./kept_village.ts";
 
 const base = checkRules(JSON.parse(await readOldHousesText())), rules = isoRules(base.rules);
 const FOODS = new Set(rules.settings.foods);
-const day8 = (): GameState => {
-  const r = parse(JSON.stringify(JSON.parse(Deno.readTextFileSync(new URL("../../../iso-saves/iso2/partie2-vallee-age-2-jour-8.json", import.meta.url))).content.save));
-  assertEquals(r.problems, []);
-  return r.state!;
-};
 const run = (s: GameState, seconds: number, each?: (s: GameState, events: GameEvent[]) => void, view?: WorldView): GameState => {
   for (let t = 0; t < seconds; t += 0.5) {
     const r = reduce(s, { type: "tick", dt: 0.5 }, rules, view);
@@ -56,12 +52,11 @@ Deno.test("the rules say who receives people: builds and kinds, with no problem"
   assert(rules.builds.filter((b) => b.tableOf === "hearth").every((b) => b.fire), "a kitchen is a hearth: a fire too");
 });
 
-Deno.test("day 8: the village grows again without a campfire, to its last bed", () => {
-  const s = day8(), g = growthOf(s, rules);
-  assertEquals([g.people, g.beds, g.blocks], [22, 36, []]);
-  assert(!s.placed.some((p) => p.build === "campfire"));
+Deno.test("the village grows to its last bed", () => {
+  const s = keptVillage(), g = growthOf(s, rules);
+  assertEquals([g.people, g.beds, g.blocks], [22, 38, [{ code: "moving", n: 3 }]]);
   const after = run(s, 24 * 60);
-  assertEquals([after.citizens.length, growthOf(after, rules).blocks.map((b) => b.code)], [36, ["beds_full"]]);
+  assertEquals([after.citizens.length, growthOf(after, rules).blocks.map((b) => b.code)], [38, ["beds_full"]]);
 });
 
 Deno.test("a meal: each takes one piece out of the reserve, eats it at a decoration, and nothing else goes", () => {
@@ -134,8 +129,9 @@ Deno.test("night: most sleep at home and get up at dawn rested; one whose home i
   assert(far.citizens[0].day!.rest! < 0.6, JSON.stringify(far.citizens[0]));
 });
 
-Deno.test("three days of the day 8 village: nobody is stuck in a break, every worker keeps its place, everybody eats and sleeps", () => {
-  let s = day8();
+Deno.test("three days of the village: nobody is stuck in a break, every worker keeps its place, everybody eats and sleeps", () => {
+  let s = keptVillage();
+  const first = new Set(s.citizens.map((z) => z.id));
   const since = new Map<number, [string, number]>(), ate = new Map<number, number>(), slept = new Set<number>();
   s = run(s, 3 * 1440, (q) => {
     for (const z of q.citizens) {
@@ -147,8 +143,8 @@ Deno.test("three days of the day 8 village: nobody is stuck in a break, every wo
       if (onBreak(z) && z.job !== null) assert(q.placed.some((p) => p.id === z.job));
     }
   });
-  assertEquals(s.citizens.length, 36);
-  const there = s.citizens.filter((z) => z.id <= 22 || slept.has(z.id));
+  assertEquals(s.citizens.length, 38);
+  const there = s.citizens.filter((z) => first.has(z.id) || slept.has(z.id));
   assert(slept.size >= 30, `${slept.size} slept`);
   assert(there.filter((z) => ate.has(z.id)).length >= 25, `${ate.size} ate`);
 });
@@ -170,16 +166,16 @@ Deno.test("a crowd far from the player (computed by rate) eats and sleeps too, a
 });
 
 Deno.test("a game without days reads a save made in the middle of the night: everybody goes back to work", () => {
-  let s = day8();
+  let s = keptVillage();
   s = run(s, until(s, 3));
   assert(s.citizens.some((z) => z.phase === "sleep"));
   for (let i = 0; i < 80; i++) s = reduce(s, { type: "tick", dt: 0.5 }, base.rules).state;
   assert(!s.citizens.some(onBreak));
 });
 
-Deno.test("day 8: the big house with goods is emptied, then taken down, and its goods are kept", () => {
-  let s = day8();
-  const house = s.placed.find((p) => p.build === "grow_timber")!, inside = lodgedAt(s, house.id);
+Deno.test("the big house with goods is emptied, then taken down, and its goods are kept", () => {
+  let s = keptVillage();
+  const house = s.placed.find((p) => p.build === "grow_home2")!, inside = lodgedAt(s, house.id);
   assert(inside > 0 && spotsOf(s, rules).some((q) => q.id === house.id));
   house.store = [{ id: "rope", n: 30 }];
   const act = (a: Parameters<typeof reduce>[1]) => (s = reduce(s, a, rules).state);

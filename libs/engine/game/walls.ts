@@ -1,7 +1,7 @@
 /**
  * The walls of the village: a straight walk that would go through a growing building is led by its courts or round it.
  */
-import { openOf } from "./courts.ts";
+import { openOf, pathLevels } from "./courts.ts";
 import { tileKey } from "./field.ts";
 import { SIDES, wayBack } from "./inside.ts";
 import type { Ctx } from "./ctx.ts";
@@ -23,12 +23,12 @@ let last: Walls | null = null;
 function wallsOf(c: Ctx): Walls {
   const known = WALLS.get(c);
   if (known) return known;
-  const from: unknown[] = [];
-  for (const p of c.s.placed) if (p.grow) from.push(p.cells, openOf(p));
+  const from: unknown[] = [], levels = () => pathLevels(c.s, c.view);
+  for (const p of c.s.placed) if (p.grow) from.push(p.cells, openOf(p, c.s, levels));
   if (!last || last.from.length !== from.length || from.some((x, i) => x !== last!.from[i])) {
     last = { from, cells: new Set(), legs: new Map() };
     for (const p of c.s.placed) {
-      const open = p.grow && openOf(p);
+      const open = p.grow && openOf(p, c.s, levels);
       if (open) for (const q of p.cells) if (!open.has(tileKey(q.x, q.y))) last.cells.add(tileKey(q.x, q.y));
     }
   }

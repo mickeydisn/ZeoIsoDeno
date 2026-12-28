@@ -79,6 +79,11 @@ Deno.test("levels: every growing building has sizes, each level raises the size,
   assert(growing.length >= 20);
   for (const d of growing) {
     const sizes = d.grows!.sizes!;
+    // born at the last age: one size, nothing to rise to
+    if (d.age === 7) {
+      assertEquals([sizes, d.levels], [[d.grows!.max], undefined], d.id);
+      continue;
+    }
     assert(sizes?.length === 3 && sizes[2] === d.grows!.max, d.id);
     assert(sizes[0] < sizes[1] && sizes[1] < sizes[2], d.id);
     assertEquals(d.levels?.map((l) => [l.level, l.age, l.gain, l.bonus]), [[2, d.age + 1, "size", sizes[1]], [3, Math.min(d.age + 2, 7), "size", sizes[2]]], d.id);

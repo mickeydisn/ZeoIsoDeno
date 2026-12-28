@@ -8,6 +8,7 @@
  */
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
+import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { polyNormal } from "../../../asset/voxelEnv/primitives.ts";
 import { rock, rod } from "./camp.ts";
 import { beam, box, cyl, moved, type Rng, turned } from "./hameauOutils.ts";
@@ -20,6 +21,10 @@ export interface Model {
   d: number;
   /** Its drawings: one ("Lone"), one for each way a hall goes on, or the looks of a small thing. */
   parts: Record<string, (rng: Rng) => Primitive[]>;
+  /** The lowest level a sheet draws of the tile `i` of a part: under it the pictures of another model serve. */
+  low?: (part: string, i: number) => number;
+  /** The same tiles whole, for 3D. */
+  whole?: Model;
 }
 
 /** The mark of the family in every age: deep indigo, the colour of the night sky they study, with gold. */
@@ -38,7 +43,7 @@ export const PALETTE: Record<string, string> = {
 
 type Poly = { pts: Vec3[]; role: string };
 
-function clip(pts: Vec3[], dist: (p: Vec3) => number): Vec3[] {
+export function clip(pts: Vec3[], dist: (p: Vec3) => number): Vec3[] {
   const out: Vec3[] = [];
   pts.forEach((a, i) => {
     const b = pts[(i + 1) % pts.length], da = dist(a), db = dist(b);
@@ -74,7 +79,7 @@ export const polysOf = (prims: Primitive[]): Poly[] => modelFaces(prims).filter(
 const LAP = 0.006;
 
 /** What the tile (i, j) of a model `w` by `d` tiles shows, about its own middle. */
-export function cellPrims(polys: readonly Poly[], w: number, d: number, i: number, j: number): Primitive[] {
+export function cellPrims(polys: readonly Poly[], w: number, d: number, i: number, j: number, low = 0): Primitive[] {
   const cx = i - (w - 1) / 2, cy = j - (d - 1) / 2, h = 0.5 + LAP, out: Primitive[] = [];
   for (const { pts, role } of polys) {
     let p = pts.map(([x, y, z]): Vec3 => [x - cx, y - cy, z]);
@@ -82,10 +87,23 @@ export function cellPrims(polys: readonly Poly[], w: number, d: number, i: numbe
     if (i < w - 1) p = clip(p, (q) => h - q[0]);
     if (j > 0) p = clip(p, (q) => q[1] + h);
     if (j < d - 1) p = clip(p, (q) => h - q[1]);
+    // (a hair over the level: a sheet is thick, and nothing of it may show in the one below)
+    if (low) p = clip(p, (q) => q[2] - low - 0.01);
     const s = p.length > 2 ? sheet(role, p) : null;
     if (s) out.push(s);
   }
   return out;
+}
+/** Draws the tiles of these models, each part once: tile `i` of the kind, `whole` as 3D shows it. */
+export function tilesFrom(models: Readonly<Record<string, Model>>) {
+  const drawn = new Map<string, Poly[]>();
+  return (kind: string, i: number, whole = false): Primitive[] => {
+    const own = models[kind], m = whole ? own?.whole ?? own : own, size = m ? m.w * m.d : 1, part = m && Object.keys(m.parts)[Math.floor(i / size)], at = i % size;
+    if (!part) return [];
+    const id = `${kind} ${part}`, key = m === own ? id : `${id} whole`, low = m.low?.(part, at) ?? 0;
+    if (!drawn.has(key)) drawn.set(key, polysOf(m.parts[part](subRng(7, id))));
+    return low === Infinity ? [] : cellPrims(drawn.get(key)!, m.w, m.d, at % m.w, Math.floor(at / m.w), low);
+  };
 }
 
 // ---------- drawing ----------

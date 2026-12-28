@@ -4,10 +4,11 @@
  */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
 import { HOMES5 } from "./homes5Kinds.ts";
+import { HOME_HUT_KITS } from "./homesKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 
 const SITES: SiteNames = {
-  family: HOMES5, kit: "home", id: "grow_home", album: (age) => age === 5 ? 12 : 24,
+  family: HOMES5, kit: "home", id: "grow_home", borrow: HOME_HUT_KITS, album: (age) => age === 5 ? 12 : 24,
   // the border of the court is walked: what stands there is within its nine middle tiles
   paved: Array.from({ length: 25 }, (_, i) => i).filter((i) => i % 5 === 0 || i % 5 === 4 || i < 5 || i > 19),
   ages: { 5: { name: "Le quartier de fer et de brique", text: "Age 5: brick and stone blocks about courtyards, glazed passages, corner domes, lofts under saw-tooth glass, a square with its great fountain, a café, a kiosk and a carriage.", does: "block5" } },

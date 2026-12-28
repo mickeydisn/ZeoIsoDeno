@@ -5,6 +5,8 @@
   "description": "Growing research, age 3: alchemy",
   "palette": {},
   "params": {
-    "kind": "alchemy"
+    "kind": "alchemy",
+    "from": 0,
+    "count": 9
   }
 }

@@ -9,6 +9,7 @@ import { type Alert, alertDetail, alertsOf } from "../../../../../../libs/web/ga
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { icon, picture } from "../icons.ts";
+import { showChoice } from "../dialogs/choiceArt.ts";
 import type { Say } from "../types.ts";
 import { Block, button, foldLine, type Folds } from "./block.ts";
 
@@ -76,7 +77,7 @@ export class AlertsBlock extends Block {
         this.shown = this.shown === a.code ? "" : a.code;
         this.again();
       } }, short),
-      ...(a.nobody ? [button("send", "Envoyer", () => this.send(a.ids))] : a.ids.length ? [button("see", "Voir", see)] : []));
+      ...(a.choice ? [button("choose", "Choisir", () => showChoice(a.choice))] : a.nobody ? [button("send", "Envoyer", () => this.send(a.ids))] : a.ids.length ? [button("see", "Voir", see)] : []));
     if (!detail) return [row];
     return [row, h("div", { class: "i2-col-detail", dataset: { kind: a.code } },
       ...detail.map((d) => h("p", {}, `${d.name}${d.n > 1 ? ` ×${d.n}` : ""}${d.why ? ` : ${d.why}` : ""}`)),

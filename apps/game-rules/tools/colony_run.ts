@@ -13,7 +13,7 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { checkpointOf, playthrough } from "./playthrough.ts";
-import { Brain } from "./robot/brain.ts";
+import { Brain } from "../../../libs/engine/game/mayor/brain.ts";
 import { colony } from "./robot/colony.ts";
 import { Player } from "./robot/player.ts";
 import { realWorld } from "./robot/world.ts";

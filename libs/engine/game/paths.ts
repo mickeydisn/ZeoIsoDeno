@@ -1,5 +1,6 @@
 /** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
 import { recheckLinks } from "./towns.ts";
+import { builtTiles } from "./built.ts";
 import { beltStroke } from "./belts.ts";
 import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
@@ -59,8 +60,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   }
   if (on) stepViaducts(c);
   const deck = new Set([...viaductParts(s)].filter(([, part]) => part === "deck").map(([k]) => k)), rail = kind === "rail" || kind === "erail";
-  const taken = new Set<string>();
-  if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  const taken: { has(k: string): boolean } = on ? builtTiles(s.placed) : new Set<string>();
   const wet = new Set<string>();
   if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
   let paid = 0; // tiles of land to pay

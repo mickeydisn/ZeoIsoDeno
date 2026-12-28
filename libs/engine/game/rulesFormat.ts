@@ -90,6 +90,7 @@ export function formatRules(rules: Rules): string {
       herd: b.herd,
       haul: b.haul,
       stages: b.stages,
+      choice: b.choice,
       near: b.near,
       signs: b.signs,
       aura: b.aura,

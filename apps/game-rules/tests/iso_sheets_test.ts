@@ -6,7 +6,6 @@ import { townPlan } from "../../../libs/engine/game/townPlan.ts";
 import { modelOf } from "../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { PLACEABLES } from "../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
-import { STAGED_MODELS } from "../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
 import { drawnFaces, isoFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
 import { RISE, RISING } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHeights.ts";
 import { COTTAGES, DOORS, LODGES } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHomes.ts";
@@ -77,13 +76,6 @@ Deno.test("every building of the towns is one of the rules", () => {
 
 Deno.test("every building of the rules shows a model", () => {
   assertEquals(rules!.builds.filter((b) => !modelOf(b, 0, b.age)).map((b) => b.id), []);
-});
-
-Deno.test("a staged monument has a picture for each stage being built", async () => {
-  for (const model of STAGED_MODELS) {
-    const def = rules!.builds.find((b) => modelOf(b, 0, b.age) === model)!, known = await labels(model);
-    assertEquals(def.stages!.map((_, i) => `stage_${model}_${i + 1}`).filter((l) => !known.includes(l)), []);
-  }
 });
 
 // The rule changed on 23/12: a person of 0.8 tile already mends half of the fault, so only what one enters or

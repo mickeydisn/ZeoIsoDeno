@@ -63,11 +63,10 @@ Deno.test("the stone depot lodges nobody: it only stores, each kind the things o
     ["stock", undefined, 120, 1],
     ["reserve", undefined, 180, 2],
     ["granary", undefined, 300, 2],
-    ["loft", undefined, 480, 2],
     ["timber", undefined, 540, 3],
     ["strong", undefined, 540, 3],
     ["barn", undefined, 780, 3],
-    ...["relay", "bench", "lamp", "well"].map((id) => [id, undefined, undefined, undefined]),
+    ...["relay", "bench", "lamp", "well", "pit", "shed2"].map((id) => [id, undefined, undefined, undefined]),
   ]);
 });
 

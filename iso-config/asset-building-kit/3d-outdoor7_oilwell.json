@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le camp de mineurs: oilwell",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-outdoor7_oilwell_wall_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-outdoor7_oilwell_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-outdoor7_oilwell_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-outdoor7_oilwell_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-outdoor7_oilwell_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-outdoor7_oilwell_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-outdoor7_oilwell_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-outdoor7_oilwell_door_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-outdoor7_oilwell_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-outdoor7_oilwell_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-outdoor7_oilwell_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-outdoor7_oilwell_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-outdoor7_oilwell_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-outdoor7_oilwell_corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-outdoor7_oilwell_corner_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-outdoor7_oilwell_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "outdoor7_oilwell" }
+}

@@ -23,13 +23,19 @@ Deno.test("every growing building has a research; one made of workshops names th
         const work = k.gives?.work?.build;
         // a piece of a later age waits for a research of that age
         const age = Math.max(b.age, rules.unlocks.find((u) => u.id === k.unlock)?.age ?? 0);
-        if (work) assert(builds(work).age <= age && (builds(work).workshop || !rules.unlocks.some((u) => !u.start && u.effects.builds?.includes(work))), `${b.id}: ${work}`);
+        // the monument of its age is paid stage by stage on its site: its own research opens it
+        if (work && k.role !== "monument") assert(builds(work).age <= age && (builds(work).workshop || !rules.unlocks.some((u) => !u.start && u.id !== k.unlock && u.effects.builds?.includes(work))), `${b.id}: ${work}`);
       }
       continue;
     }
     // the huts of the first day are open from the start too; the longère is a building of before, no longer offered
     if (b.id === "grow_home1" || b.hidden) {
       assert(!u, b.id);
+      continue;
+    }
+    // the mine camp asks the stone, and each mine its own research
+    if (b.id === "grow_mine2") {
+      assertEquals(u?.needs, ["stonepicker"]);
       continue;
     }
     // the stone town has no optional research of its own: its glass is asked before it

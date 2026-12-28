@@ -97,7 +97,7 @@ function mill(rng: Rng): Primitive[] {
 
 // ---------- cannery ----------
 /** A giant tin: its chrome body, a red label, the lid tipped open at the back, vegetables in it scaled to the radius. */
-function bigCan(x: number, y: number, z: number, r: number, h: number): Primitive[] {
+export function bigCan(x: number, y: number, z: number, r: number, h: number): Primitive[] {
   const out: Primitive[] = [cyl("chr6", r, h, x, y, z, 20), cyl("red6", r + 0.018, h * 0.56, x, y, z + h * 0.22, 20), cyl("shell6C", r + 0.026, h * 0.2, x, y, z + h * 0.4, 20), cyl("gre6", r + 0.034, h * 0.07, x, y, z + h * 0.465, 20)];
   for (const t of [0, 0.1, 0.87, 0.97]) out.push(cyl("chr6B", r + 0.04, 0.035, x, y, z + h * t, 20));
   out.push(cyl("cor6B", r - 0.05, 0.015, x, y, z + h, 20));
@@ -109,7 +109,7 @@ function bigCan(x: number, y: number, z: number, r: number, h: number): Primitiv
   return [...out, ...leaf("chr6", lid(1, 0), 0.035), ...leaf("chr6B", lid(0.68, -0.045), 0.012)];
 }
 /** A tin: chrome with its red label and rims. */
-const tin = (x: number, y: number, z: number, r: number): Primitive[] => [cyl("chr6", r, r * 1.9, x, y, z, 9), cyl("red6", r * 1.07, r, x, y, z + r * 0.45, 9), cyl("shell6C", r * 0.75, 0.01, x, y, z + r * 1.9, 9)];
+export const tin = (x: number, y: number, z: number, r: number): Primitive[] => [cyl("chr6", r, r * 1.9, x, y, z, 9), cyl("red6", r * 1.07, r, x, y, z + r * 0.45, 9), cyl("shell6C", r * 0.75, 0.01, x, y, z + r * 1.9, 9)];
 /** The cannery: a works of three floors, and in front of its north side a giant tin standing out of it; a belt from a hatch on the tin's
  * north-west flank down along the front to a pyramid of tins, and a crate; behind the tin a low house with two crates stacked by it;
  * sheds over the west of the roof and a short stack at the back. */

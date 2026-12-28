@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 3: turret3, the top of the tower, in slate",
+  "palette": {},
+  "params": {
+    "kind": "turret3_top",
+    "from": 18,
+    "count": 18
+  }
+}

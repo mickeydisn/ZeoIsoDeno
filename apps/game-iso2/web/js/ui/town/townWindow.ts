@@ -6,7 +6,9 @@
  * It keeps its own elements and only writes what changed, once a game second: the focus, the scroll and the line
  * under the mouse stay. The data: model.ts.
  */
-import type { Action as GameAction } from "@iso-engine/game/types.ts";
+import type { Action as GameAction, GameState, Rules } from "@iso-engine/game/types.ts";
+import { openChoices } from "@iso-engine/game/choices.ts";
+import { choiceArt, showChoice } from "../dialogs/choiceArt.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { removalWarning } from "@iso-engine/game/move.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
@@ -75,6 +77,18 @@ interface Row {
   other: HTMLElement;
   fix: HTMLButtonElement;
   repair: Repair | null;
+}
+
+/** The bonuses of the finished monuments, and those still to choose. */
+function keptBonuses(s: GameState, rules: Rules): HTMLElement[] {
+  const kept = Object.entries(s.choices ?? {}).flatMap(([build, id]) => rules.builds.find((b) => b.id === build)?.choice?.find((o) => o.id === id) ?? []);
+  const open = openChoices(s, rules);
+  if (!kept.length && !open.length) return [];
+  return [
+    h("h3", {}, "Bonus gardés"),
+    ...kept.map((o) => h("div", { class: "i2-q-kept" }, choiceArt(o.id), h("span", {}, h("b", {}, o.name), h("small", {}, o.text)))),
+    ...open.map((c) => button(`choice:${c.build}`, `${c.name} : choisir le bonus`, () => showChoice(c.build))),
+  ];
 }
 
 export class TownWindow {
@@ -214,7 +228,7 @@ export class TownWindow {
     const at = grow.blocks.flatMap((b) => "id" in b ? [b.id] : [])[0];
     const totem = s.placed.find((p) => p.built && rules.builds.find((b) => b.id === p.build)?.movable);
     const small = totem && totem.cells.length < 25, totemDef = totem && rules.builds.find((b) => b.id === totem.build);
-    this.part(this.people, [sum, doing, more, growth, at, homeless, totem?.id, small, this.removing && totem && removalWarning(s, rules, totem)], () => {
+    this.part(this.people, [sum, doing, more, growth, at, homeless, totem?.id, small, s.choices, openChoices(s, rules).length, this.removing && totem && removalWarning(s, rules, totem)], () => {
       return [
         h("h3", {}, "Habitants"),
         h("div", { class: "i2-town-line" },
@@ -228,6 +242,7 @@ export class TownWindow {
         h("h3", {}, "À faire maintenant"),
         ...(doing.length ? doing.map((d, i) => h("div", { class: `i2-town-do${d.bad ? " bad" : ""}` }, h("span", {}, d.text), d.action ? button(`do:${i}`, d.action.label, () => this.run(d.action!)) : null))
           : [h("p", { class: "i2-town-small" }, "Rien ne presse.")]),
+        ...keptBonuses(s, rules),
         totem ? h("div", { class: "i2-town-line" },
           button("move", "Déplacer le totem", () => (this.hooks.close(), this.hooks.move(totem.id))),
           totemDef?.removable ? button("remove", this.removing ? "Confirmer la suppression" : "Supprimer le totem", () => this.removeTotem(totem.id)) : null,

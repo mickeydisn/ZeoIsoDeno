@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le camp de mineurs: drill",
+  "palette": {},
+  "params": {
+    "of": "outdoor7",
+    "kind": "drill7",
+    "from": 0,
+    "count": 9
+  }
+}

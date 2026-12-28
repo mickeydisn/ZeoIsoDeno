@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le quartier des sciences: lighthouse",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_door_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_lighthouse_d_corner_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "research5_lighthouse_d" }
+}

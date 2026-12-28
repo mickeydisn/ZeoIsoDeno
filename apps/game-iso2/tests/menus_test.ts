@@ -15,7 +15,7 @@ import {
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../../../libs/web/gameUi/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
 import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
 import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
 
@@ -162,7 +162,7 @@ Deno.test("arbre : from top to bottom, a band per age, each research drawn once 
   }
 });
 
-Deno.test("arbre : cour_artisans holds the researches it asks for, with no link to the big one", () => {
+Deno.test("arbre : cour_artisans holds the researches it asks for, the big one linked to the knowledge of its age only", () => {
   const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
   const lay = layoutTree(rules);
   const inside = lay.nodes.filter((n) => n.frame === u.id);
@@ -174,7 +174,8 @@ Deno.test("arbre : cour_artisans holds the researches it asks for, with no link 
     assertEquals(lay.nodes.find((n) => n.id === from)!.frame, undefined, from);
     assert(lay.links.some((l) => l.from === from && l.to === to), `${from} > ${to}`);
   }
-  assertEquals(lay.links.filter((l) => l.to === u.id), []);
+  // the knowledge of the age only
+  assertEquals(lay.links.filter((l) => l.to === u.id).map((l) => l.from), ["maison_savoir"]);
   assert(lay.links.some((l) => l.from === "charbon" && l.to === "mines"));
   assert(!lay.links.some((l) => l.from === "camp_recolte" && l.to === "camp_lin"));
 });
@@ -288,7 +289,7 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   const box = (id: string) => boxOf(rules, rules.unlocks.find((u) => u.id === id)!)!;
   const ids = (id: string) => box(id).parts.map((p) => p.build.id);
   assertEquals([ids("camp_recolte"), ids("cour_artisans"), ids("manufacture")], [[], [], []]);
-  assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
+  assertEquals(ids("camp_artisans"), ["slab"]);
   // these name no single building: their pieces wait for their own researches
   assertEquals([ids("maconnerie"), ids("pan_de_bois")], [[], []]);
   assertEquals([ids("charpente"), box("charpente").needs, box("charpente").group.map((u) => u.id)], [[], [], ["grande_cabane", "halle"]]);
@@ -303,9 +304,6 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals(inside("maconnerie"), ["entrepot"]);
   // what serves the whole city stands in no frame, and keeps its links
   for (const id of ["charrette", "pont_pierre"]) assert(lay.links.some((l) => l.from === "route_pavee" && l.to === id), id);
-  const granary = box("greniers").parts.find((p) => p.build.id === "granary")!;
-  assert(partWait({ ...newGame(rules), age: 2 }, granary).includes("recherche"));
-  assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["grenier"] }, granary), "");
 });
 
 Deno.test("arbre : the window and the engine agree on what can start, at every age", () => {

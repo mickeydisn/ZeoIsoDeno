@@ -146,11 +146,11 @@ Deno.test("sauvegarde : les nouveaux champs reviennent, une ancienne partie se c
   assertEquals(parse(serialize(game())).state!.difficulty, undefined);
 });
 
-Deno.test("sauvegarde d'avant les plans : le champ plans est ignoré, le plan de quartier se charge", () => {
+Deno.test("sauvegarde d'avant les plans : ses anciens plans sont oubliés, le plan de quartier se charge", () => {
   const save = JSON.parse(serialize(game()));
   save.plans = [{ name: "a", builds: [{ build: "hut", r: 0, dx: 0, dy: 0, cells: [{ x: 0, y: 0 }] }], paths: [{ x: 1, y: 0 }] }];
   save.unlocks = [...save.unlocks, "plan_quartier"];
   const { state } = parse(JSON.stringify(save));
   assert(state);
-  assertEquals([(state as GameState & { plans?: unknown }).plans, state.unlocks.includes("plan_quartier")], [undefined, true]);
+  assertEquals([state.plans, state.unlocks.includes("plan_quartier")], [[], true]);
 });

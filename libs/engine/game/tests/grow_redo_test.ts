@@ -46,10 +46,10 @@ Deno.test("an old stone storage becomes halls at the same place, its goods kept"
   const { s, ask } = redo(older([{ kind: "yard", n: 6 }, { kind: "rooms", n: 9 }, { kind: "wing", n: 4 }, { kind: "tall", n: 2 }], goods));
   const p = s.placed[0];
   assertEquals([p.x, p.y, p.level, p.store, p.grow!.redo], [0, 0, 2, goods, undefined]);
-  // nine rooms: six stores at most, the others as halls of another kind
-  assertEquals(units(p), { yard: 6, strong: 6, timber: 7, barn: 2 });
+  // nine rooms: as many stone stores, no kind has a limit of its own any more
+  assertEquals(units(p), { yard: 6, strong: 9, timber: 4, barn: 2 });
   assertEquals([p.grow!.tiles!.length, p.grow!.tiles!.every((n) => n > 0)], [ask.units.length, true]);
-  assert(p.grow!.names.includes("PathIn"));
+  assert(p.grow!.names.some((n) => n.startsWith("Core3Lone")));
   // it goes on growing, from the save too
   const back = parse(serialize(s)).state!;
   assertEquals(tick(back).events.filter((e) => e.type === "growReady").length, 0);
@@ -65,7 +65,7 @@ Deno.test("never less room than what is stored, and an order on its way gives it
   const { s } = redo(first), p = s.placed[0];
   assertEquals(p.store, goods);
   assert(capacityOf(def, p) >= stockTotal(p), `${capacityOf(def, p)}`);
-  assert(units(p).loft > 0, "places of age 2 for the planks");
+  assert(units(p).granary > 0, "places of age 2 for the planks");
   assertEquals(p.grow!.order, undefined);
   assertEquals([...s.inventory.slots, ...p.input].filter((x) => x.id === "cutstone").reduce((n, x) => n + x.n, 0), 8);
 });
@@ -107,8 +107,8 @@ Deno.test("the workshops and stores once laid tile by tile are grown again as sm
 Deno.test("a house that is no more becomes its quarter: as many beds at least, its goods kept, asked once", () => {
   const goods = [{ id: "wood", n: 5 }];
   for (const [build, to, done, beds, today] of [
-    ["grow_timber", "grow_home2", [{ kind: "yard", n: 2 }, { kind: "rooms", n: 3 }, { kind: "wing", n: 2 }, { kind: "tall", n: 1 }], 2 + 10, { cabin2: 4, thing2: 1, shed2: 1 }],
-    ["grow_colombage", "grow_home3", [{ kind: "yard", n: 1 }, { kind: "rooms", n: 4 }, { kind: "tall", n: 1 }, { kind: "stone", n: 1 }], 4 + 20, { wing3: 5, thing3: 1 }],
+    ["grow_timber", "grow_home2", [{ kind: "yard", n: 2 }, { kind: "rooms", n: 3 }, { kind: "wing", n: 2 }, { kind: "tall", n: 1 }], 2 + 10, { cabin2: 5, thing2: 1 }],
+    ["grow_colombage", "grow_home3", [{ kind: "yard", n: 1 }, { kind: "rooms", n: 4 }, { kind: "tall", n: 1 }, { kind: "stone", n: 1 }], 4 + 20, { wing3: 10, thing3: 1 }],
   ] as const) {
     const old = older([...done], goods), was = old.placed[0];
     Object.assign(was, { build }), delete was.grow!.redo;
@@ -116,5 +116,26 @@ Deno.test("a house that is no more becomes its quarter: as many beds at least, i
     assertEquals([p.id, p.build, p.x, p.y, p.level, p.store, p.grow!.redo, units(p)], [1, to, 0, 0, 2, goods, undefined, today], build);
     assert(bedsOf(s, rules, p, true) >= beds, `${build}: ${bedsOf(s, rules, p, true)}`);
     assertEquals(tick(parse(serialize(s)).state!).events.filter((e) => e.type === "growReady").length, 0);
+  }
+});
+
+Deno.test("a camp or a farm of blocks two by two is grown again as slim houses", () => {
+  for (const [build, block, unit] of [["grow_harvest1", "GathererLone0", "wood"], ["grow_farm2", "KitchenLone0", "kitchen"]]) {
+    for (const [name, asked] of [[block, 1], ["Patio1Lone0", 0]] as const) {
+      const s = older([{ kind: unit, n: 1 }], []), p = s.placed[0];
+      Object.assign(p, { build }), delete p.grow!.redo;
+      Object.assign(p.grow!, { names: ["HouseStart", name], grown: [[0, 0, 0, 0, 0], [1, 0, 1, 0, 0]], closed: [] });
+      assertEquals(tick(parse(serialize(s)).state!).events.filter((e) => e.type === "growReady").length, asked, `${build} ${name}`);
+    }
+  }
+});
+
+Deno.test("workshops of blocks two by two are grown again as slim houses, their own quarters and the later ones", () => {
+  // the last of each: a block that stays one
+  for (const [build, unit, name, asked] of [["grow_craft2", "carpenter", "CarpenterLone0", 1], ["grow_craft3", "forge", "ForgeLone0", 1], ["grow_craft4", "carpenter2", "Carpenter2Lone0", 1], ["grow_craft5", "forge3", "Forge3Lone0", 1], ["grow_craft6", "loom2", "Loom2Lone0", 1], ["grow_craft2", "carpenter", "Patio2Lone0", 0], ["grow_craft4", "slab1", "Slab1Lone0", 0]] as const) {
+    const s = older([{ kind: unit, n: 1 }], []), p = s.placed[0];
+    Object.assign(p, { build }), delete p.grow!.redo;
+    Object.assign(p.grow!, { names: ["HouseStart", name], grown: [[0, 0, 0, 0, 0], [1, 0, 1, 0, 0]], closed: [] });
+    assertEquals(tick(parse(serialize(s)).state!).events.filter((e) => e.type === "growReady").length, asked, `${build} ${name}`);
   }
 });

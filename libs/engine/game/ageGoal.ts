@@ -3,11 +3,14 @@
  * materials and where it may stand. Pure: the windows draw it (web/gameUi/researchPanel.ts).
  */
 import { nearsOf } from "./move.ts";
-import { held, reservesNear, waitingStage } from "./building.ts";
+import { costFactorOf, held, priceFactor, reservesNear, waitingStage } from "./building.ts";
+import { growRoom, growsOf, type GrowWhy } from "./growing.ts";
+import { sizeOf } from "./levels.ts";
+import { roomContext } from "./quarterRoom.ts";
 import { chain, type ChainResult } from "./chain.ts";
-import { difficultyOf, scaleCost } from "./difficulty.ts";
+import { scaleCost } from "./difficulty.ts";
 import { count, missing } from "./inventory.ts";
-import { ancestorsOf, missingBuilds, waitsAge } from "./research.ts";
+import { ancestorsOf, missingBuilds, waitsAge, waitsStage } from "./research.ts";
 import { availableBuilds, buildOf, monumentsOf, nameOf, unlockOf } from "./rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, UnlockDef } from "./types.ts";
 
@@ -35,16 +38,37 @@ export interface NeededItem {
   far?: number;
 }
 
+/** A monument that is a block of a quarter: where to order it. */
+export interface MonumentBlock {
+  /** The quarter that has the block: its build. */
+  build: string;
+  name: string;
+  /** The id of the block, and its name. */
+  kind: string;
+  kindName: string;
+  /** A quarter of that build stands: the one to order it in. */
+  id?: number;
+  /** Already in its order. */
+  ordered: boolean;
+  /** Why it may not be ordered there now. */
+  why?: GrowWhy;
+}
+
 export interface MonumentGoal {
   id: string;
   name: string;
   state: "closed" | "ready" | "placed" | "done";
   /** Placed: the stage being built, the progress of the whole, and whether it waits for materials. */
   stage?: { n: number; of: number; progress: number; waiting: boolean };
+  block?: MonumentBlock;
+  /** The people the next stage to pay asks for, and the families it will bring. */
+  people?: { have: number; need: number };
+  families?: number;
   /** It goes near a built one of these. */
   near?: { name: string; radius: number; built: boolean };
   /** May it be placed now? Else why not (the first thing that stops it). */
-  place: { ok: boolean; why?: { code: "closed" } | { code: "near" } | { code: "bag"; item: string; have: number; need: number } | { code: "placed" } };
+  place: { ok: boolean; why?: { code: "closed" } | { code: "near" } | { code: "bag"; item: string; have: number; need: number } | { code: "placed" }
+    | { code: "quarter"; name: string } | { code: "block"; reason: GrowWhy } | { code: "people"; have: number; need: number } };
 }
 
 export interface AgeGoal {
@@ -105,7 +129,9 @@ function neededResearch(s: GameState, rules: Rules, u: UnlockDef): NeededResearc
   const age = waitsAge(s, rules, u);
   if (age) return { ...base, state: "waiting", why: { age } };
   if (u.auto) return { ...base, state: "waiting", why: { auto: true } };
+  const stage = waitsStage(s, rules, u);
   const needs = [
+    ...(stage ? [`${stage.name}, étape ${stage.n}`] : []),
     ...(u.needs ?? []).filter((id) => !s.unlocks.includes(id)).map((id) => unlockOf(rules, id)?.name ?? id),
     ...missingBuilds(s, rules, u).map((id) => buildOf(rules, id)?.name ?? id),
   ];
@@ -136,7 +162,7 @@ const total = (lists: Stack[][]): Stack[] => {
 
 /** The stages of a monument as it is paid here (one, for a building without stages). */
 const bills = (s: GameState, rules: Rules, def: BuildDef, p?: Placed): Stack[][] => {
-  const factor = p ? p.costFactor : difficultyOf(s, rules).cost;
+  const factor = p ? p.costFactor : blockOf(s, rules, def) ? priceFactor(s, rules) : costFactorOf(s, rules);
   return (def.stages?.length ? def.stages.map((x) => x.cost) : [def.cost]).map((c) => scaleCost(c, factor));
 };
 
@@ -163,19 +189,41 @@ function neededItems(s: GameState, rules: Rules, def: BuildDef, p: Placed | unde
   });
 }
 
+/** The quarter block that holds this monument, and the best quarter standing to order it in. Null: it is placed alone. */
+function blockOf(s: GameState, rules: Rules, def: BuildDef): MonumentBlock | null {
+  for (const b of rules.builds) {
+    const kind = b.grows?.kinds.find((k) => k.role === "monument" && k.gives?.work?.build === def.id);
+    if (!kind) continue;
+    const quarters = s.placed.filter((q) => q.build === b.id && q.built && q.grow);
+    const ordered = quarters.find((q) => [...q.grow!.done, ...q.grow!.order?.units ?? []].some((u) => u.kind === kind.id));
+    const why = (q: Placed) => growRoom(growsOf(rules, q)!, q.grow!.done, q.grow!.order?.units ?? [], s.unlocks, sizeOf(b, q), roomContext(s, rules, q)).kinds.find((k) => k.id === kind.id)!.why;
+    const found = ordered ?? quarters.find((q) => !why(q)) ?? quarters[0];
+    const reason = found && !ordered ? why(found) : undefined;
+    return { build: b.id, name: b.name, kind: kind.id, kindName: kind.name, ...(found ? { id: found.id } : {}), ordered: !!ordered, ...(reason ? { why: reason } : {}) };
+  }
+  return null;
+}
+
 /** `of`: another monument of the same age than the one to do now (`monumentsOf`). */
 export function ageGoal(s: GameState, rules: Rules, of?: BuildDef): AgeGoal | null {
   const def = of ?? goalBuild(s, rules);
   if (!def) return null;
-  const p = s.placed.find((q) => q.build === def.id && !q.part);
-  const open = availableBuilds(s, rules).some((b) => b.id === def.id);
+  const p = s.placed.find((q) => q.build === def.id), block = blockOf(s, rules, def);
+  const unlock = block ? rules.builds.find((b) => b.id === block.build)!.grows!.kinds.find((k) => k.id === block.kind)!.unlock : undefined;
+  const open = block ? !unlock || s.unlocks.includes(unlock) : availableBuilds(s, rules).some((b) => b.id === def.id);
   const nears = def.near ? nearsOf(s, rules, def) : null, anchor = nears?.list[0];
-  const openers = rules.unlocks.filter((u) => u.effects.builds?.includes(def.id));
+  const openers = rules.unlocks.filter((u) => unlock ? u.id === unlock : u.effects.builds?.includes(def.id));
   const target = openers.find((u) => s.unlocks.includes(u.id)) ?? openers[0];
   const age = def.ageUp ?? null;
   const first = bills(s, rules, def, p)[0], lack = missing(s.inventory, first);
-  const why: MonumentGoal["place"]["why"] = p ? { code: "placed" }
+  const next = def.stages?.[p ? p.stage ?? 1 : 0], people = next?.people && !p?.built ? { have: s.citizens.length, need: next.people } : undefined;
+  const why: MonumentGoal["place"]["why"] = p || block?.ordered ? { code: "placed" }
     : !open ? { code: "closed" }
+    // a block is ordered in its quarter and its pieces are brought: the bag is not asked
+    : block && block.id === undefined ? { code: "quarter", name: block.name }
+    : block?.why && block.why !== "people" ? { code: "block", reason: block.why }
+    : people && people.have < people.need ? { code: "people", ...people }
+    : block ? undefined
     : def.near && !anchor ? { code: "near" }
     : lack ? { code: "bag", item: nameOf(rules, lack.id), have: lack.have, need: lack.need }
     : undefined;
@@ -186,12 +234,15 @@ export function ageGoal(s: GameState, rules: Rules, of?: BuildDef): AgeGoal | nu
     monument: {
       id: def.id,
       name: def.name,
-      state: p?.built ? "done" : p ? "placed" : open ? "ready" : "closed",
+      state: p?.built ? "done" : p || block?.ordered ? "placed" : open ? "ready" : "closed",
+      ...(block ? { block } : {}),
+      ...(people ? { people } : {}),
+      ...(next?.families && !p?.built ? { families: next.families } : {}),
       ...(p && !p.built ? { stage: { n: p.stage ?? 1, of: stages || 1, progress: p.progress, waiting: !!p.due || waitingStage(def, p) } } : {}),
       ...(def.near ? { near: { name: nears!.name, radius: def.near.radius, built: !!anchor } } : {}),
       place: { ok: !why, ...(why ? { why } : {}) },
     },
     researches: target ? researchesFor(s, rules, target).map((u) => neededResearch(s, rules, u)) : [],
-    resources: neededItems(s, rules, def, p, anchor),
+    resources: neededItems(s, rules, def, p, anchor ?? s.placed.find((q) => q.id === block?.id)),
   };
 }

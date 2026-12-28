@@ -11,16 +11,17 @@ import { shoreTiles } from "../quarters.ts";
 import { skillOf } from "../skills.ts";
 import { payFromBag } from "../builders.ts";
 import { orderRise } from "../rise.ts";
-import { difficultyOf, scaleCost } from "../difficulty.ts";
+import { scaleCost } from "../difficulty.ts";
 import { firesOf, isFire } from "../arrivals.ts";
 import { dismantleWhy, refundOf, stow, withParts } from "../takeDown.ts";
-import { buildOn } from "../building.ts";
+import { buildOn, costFactorOf } from "../building.ts";
 import type { Ctx } from "../ctx.ts";
 import { add, count, pay } from "../inventory.ts";
 import { centerOf, route, tileKey } from "../graph.ts";
 import { hammerFactor, postOffer } from "../tools.ts";
 import { availableBuilds, buildOf, nameOf, recipeOf, unlockOf } from "../rules.ts";
 import { supplyAround } from "../supply.ts";
+import { campRefusal } from "../quarterRoom.ts";
 import { made, used } from "../stats.ts";
 import { extractorOf } from "../levels.ts";
 import { applyConf, crewOf, isOff, placesOf, usualOf, wantedOf } from "../conf.ts";
@@ -92,6 +93,8 @@ export function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: b
     }
     if (!c.view.water([...ring.values()]).length) throw new Refusal("need_water", { build: def.name });
   }
+  const camp = campRefusal(s, rules, c.view, def, cells);
+  if (camp) throw new Refusal(camp.code, camp.vars);
   // what grew there is gone: a post does not count what it stands on
   clearGround(s, c.view, cells);
   let supply: number | null = null;
@@ -107,7 +110,7 @@ export function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: b
     if (!nearOk(s, rules, def, spot)) throw new Refusal("near_camp", { build: def.name, of: nearsOf(s, rules, def).name, n: def.near.radius });
   }
   // a monument in stages pays only its first stage now
-  const factor = difficultyOf(s, rules).cost;
+  const factor = costFactorOf(s, rules);
   const first = scaleCost(def.stages?.length ? def.stages[0].cost : def.cost, factor);
   // a plan is paid by deliveries alone; else the bag gives what it has and the rest is brought (builders.ts)
   const paid = a.plan ? [] : first.map((st) => ({ id: st.id, n: Math.min(st.n, count(s.inventory, st.id)) })).filter((st) => st.n > 0);

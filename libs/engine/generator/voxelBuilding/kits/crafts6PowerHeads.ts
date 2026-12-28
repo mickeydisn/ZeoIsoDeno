@@ -3,7 +3,7 @@
  * stands astride its giant dynamo; the giant battery is the corner tower of the other. The front looks to N, the last row
  * joins the hall behind it. Pure.
  */
-import { CRAFTS6 } from "./crafts6.ts";
+import { hall6 } from "./halls6New.ts";
 import { gear } from "./crafts6Halls.ts";
 import { beam, box, cable, coil, cyl, drawn, insulator, type Model, portal, type Primitive, Q, ribbon, rod, round, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { hallRows, head } from "./headTools.ts";
@@ -55,7 +55,7 @@ function machine(): Primitive[] {
 }
 
 function dynamo(): Primitive[] {
-  const out: Primitive[] = [...hallRows(CRAFTS6.hall6, [2], 1.5)];
+  const out: Primitive[] = [...hallRows(hall6, [2], 1.5)];
   // the floor of ivory, open under the upper storeys, the dark back wall
   out.push(box("slab6D", 2.5, 3.96, 0.03, 0, -0.48, 0), box("shell6C", 2.4, 1.84, 0.055, 0, -1.54, 0), box("slab6", 2.4, 2.1, 0.05, 0, 0.45, 0));
   out.push(box("nav6", 2.3, 0.05, 2.115, 0, 1.46, 0), box("cop6", 2.3, 0.04, 0.08, 0, 1.42, 1.85), ...[-0.7, 0, 0.7].map((x) => box("glow6", 0.3, 0.03, 0.09, x, 1.43, 1.55)));
@@ -118,7 +118,7 @@ function cell(): Primitive[] {
 }
 
 function battery(): Primitive[] {
-  const out: Primitive[] = [...hallRows(CRAFTS6.hall6, [2], 0.5)];
+  const out: Primitive[] = [...hallRows(hall6, [2], 0.5)];
   // the hall's own body going on, its front part to the east, its back part behind the tower: the same bands
   for (const [x0, x1, y0] of [[-0.05, 1.2, -1.2], [-1.2, -0.05, -0.45]]) {
     const part = (role: string, z0: number, z1: number, g = 0): Primitive => box(role, x1 - x0 + 2 * g, 0.5 - y0 + g, z1 - z0, (x0 + x1) / 2, (y0 - g + 0.5) / 2, z0);

@@ -38,7 +38,8 @@ Deno.test("works of age 4: every tile has its pictures, those of the older trade
     const keys = t.variants?.[0]?.assets.map((a) => a.key!) ?? [];
     assert(keys.length && keys.every((k) => known.has(k)), `${t.name}: ${keys}`);
   }
-  for (const [kind, k] of Object.entries(CRAFT_KINDS)) if (k.kit) assertEquals(listFaceKey.filter((t) => new RegExp(`^${kind}Lone`, "i").test(t.name!)).length, 4, kind);
+  // the workshops of ages 2 and 3: the eight parts of a slim house; the flat stones and the hearth: a block of four
+  for (const [kind, k] of Object.entries(CRAFT_KINDS)) if (k.age < 4) assertEquals(listFaceKey.filter((t) => new RegExp(`^${kind}(Lone\\d|Head[01]|Tail[01]|Line|Door|Bend|Notch)$`, "i").test(t.name!)).length, k.how === "slim" ? 8 : 4, kind);
 });
 
 Deno.test("works of age 4: wings with real corners, some with a fork, and one net of ways from the gate", () => {

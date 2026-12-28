@@ -1,7 +1,7 @@
 /**
  * What the growing works of age 5 may grow: the models of voxelBuilding/kits/crafts5.ts, of the same size, each trade made
- * from its single building. What shares power, ore and steel leans on the halls (`joint`: its passage into them); what is
- * quiet, or throws sparks and dust, stands apart. The trades of the ages before may stand in it too, with the tiles they
+ * from its single building. Most end a wing of the halls (`head`); the offices of plans and the
+ * saw, too wide for a wing, stand apart. The trades of the ages before may stand in it too, with the tiles they
  * already have. Laid out by research.ts. Pure.
  */
 import { CRAFT_KINDS, type CraftKind } from "./craftsKinds.ts";
@@ -20,14 +20,15 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
   gear5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall5", head: 3, gives: "work", work: "gearworks" },
   pipe5: { age: 5, w: 3, d: 4, tall: 2.5, how: "hall", roof: "hall5", head: 4, gives: "work", work: "pipeworks" },
   engine5: { age: 5, w: 3, d: 4, tall: 4, how: "hall", roof: "hall5", head: 4, gives: "boost", work: "steamengine" },
+  compass5: { age: 5, w: 3, d: 3, tall: 3, how: "hall", roof: "hall5", head: 3, gives: "work", work: "compassmaker" },
+  pulley5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall5", head: 3, gives: "work", work: "pulleyworks" },
+  crate5: { age: 5, w: 3, d: 3, tall: 2.5, how: "hall", roof: "hall5", head: 3, gives: "work", work: "crateworks" },
+  pot5: { age: 5, w: 3, d: 3, tall: 3, how: "hall", roof: "hall5", head: 3, gives: "work", work: "stoneware" },
   // they stand apart
   draw5: { age: 5, w: 3, d: 3, tall: 3, gives: "work", work: "drawingoffice" },
-  compass5: { age: 5, w: 3, d: 3, tall: 2.5, gives: "work", work: "compassmaker" },
   map5: { age: 5, w: 3, d: 3, tall: 3, gives: "work", work: "cartographer" },
   saw5: { age: 5, w: 4, d: 3, tall: 2.5, gives: "work", work: "steamsaw" },
-  pulley5: { age: 5, w: 3, d: 3, tall: 2.5, gives: "work", work: "pulleyworks" },
-  crate5: { age: 5, w: 3, d: 3, tall: 2, gives: "work", work: "crateworks" },
-  pot5: { age: 5, w: 3, d: 3, tall: 2.5, gives: "work", work: "stoneware" },
+  greatforge: { age: 5, w: 4, d: 4, tall: 4, gives: "boost" },
   // the yard
   arm5: { age: 5, w: 2, d: 2, tall: 1.5, gives: "thing", work: "beltarm" },
   canteen5: { age: 5, w: 2, d: 2, tall: 1, gives: "seats" },

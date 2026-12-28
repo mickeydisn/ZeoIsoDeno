@@ -4,11 +4,12 @@
 import type { RulesCtx } from "./context.ts";
 import { dwellerDef, seatsDef } from "./context.ts";
 import { checkGrows } from "./grows.ts";
+import { choiceRule, stageRule } from "./quarters.ts";
 import { isObject } from "../../core/json.ts";
 import { checkMachines } from "../rulesMachines.ts";
 import { type BuildDef, type BuildRole, type ExtractorDef, type WorkshopDef } from "../types.ts";
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "trade", "other"];
 
 /** The builds: their costs, roles and what each one does; a growing build is checked in grows.ts. */
 export function checkBuilds(ctx: RulesCtx): void {
@@ -36,6 +37,7 @@ export function checkBuilds(ctx: RulesCtx): void {
     if (e.houses !== undefined) b.houses = Math.floor(r.num(e.houses, `${w}.houses`, 1, 1, 100));
     Object.assign(b, dwellerDef(r, e, w));
     if (e.grows !== undefined) checkGrows(ctx, e, w, b);
+    if (e.choice !== undefined) b.choice = choiceRule(r, e.choice, `${w}.choice`);
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
@@ -139,7 +141,7 @@ export function checkBuilds(ctx: RulesCtx): void {
     if (Array.isArray(e.stages)) {
       b.stages = e.stages.map((st, i) => {
         const x = isObject(st) ? st : {};
-        return { name: r.str(x.name, `${w}.stages[${i}].name`, `${i + 1}`), cost: r.stacks(x.cost ?? [], `${w}.stages[${i}].cost`, itemIds) };
+        return { name: r.str(x.name, `${w}.stages[${i}].name`, `${i + 1}`), cost: r.stacks(x.cost ?? [], `${w}.stages[${i}].cost`, itemIds), ...stageRule(r, x, `${w}.stages[${i}]`) };
       });
     }
     if (e.near !== undefined) {

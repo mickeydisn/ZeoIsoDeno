@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Growing research, ages 5 and 6: tape6, the top of the tower",
+  "palette": {},
+  "params": {
+    "kind": "tape6_top",
+    "from": 0,
+    "count": 9
+  }
+}

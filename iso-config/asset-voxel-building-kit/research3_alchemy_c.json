@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Growing research, age 3: alchemy, tiles from 18",
+  "palette": {},
+  "params": {
+    "kind": "alchemy",
+    "from": 18,
+    "count": 9
+  }
+}

@@ -3,6 +3,7 @@
  * "Aperçu" and "Production", in the order of the list. townWindow.ts draws them.
  */
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
+import { mayorTab } from "./mayorTab.ts";
 import { peopleTab } from "./peopleTab.ts";
 
 export interface TownTabDef {
@@ -20,4 +21,4 @@ export interface TownTabDef {
   visible?(host: WindowHost): boolean;
 }
 
-export const EXTRA_TABS: TownTabDef[] = [peopleTab()];
+export const EXTRA_TABS: TownTabDef[] = [peopleTab(), mayorTab()];

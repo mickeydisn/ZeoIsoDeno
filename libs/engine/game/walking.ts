@@ -1,4 +1,5 @@
 /** The walk of a citizen along its route, how often one that waits looks again, and the reasons shown to the player. */
+import { walkFactor } from "./quarterBonus.ts";
 import { ageWhy } from "./stacks.ts";
 import { bumpTraffic } from "./conf.ts";
 import { paceOf } from "./dayRules.ts";
@@ -31,7 +32,7 @@ export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
 }
 
 function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = (c.speed ?? speedOf(c.s, c.rules)) * dt * (cit.job === null ? 1 : paceOf(c.rules, cit)); // tiles of a dirt track
+  let reach = (c.speed ?? speedOf(c.s, c.rules)) * dt * (cit.job === null ? 1 : paceOf(c.rules, cit)) * walkFactor(c.s, c.rules, cit); // tiles of a dirt track
   while (cit.leg < cit.route.length) {
     const to = cit.route[cit.leg];
     const dx = to.x - cit.x, dy = to.y - cit.y;

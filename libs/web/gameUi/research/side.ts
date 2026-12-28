@@ -3,7 +3,7 @@
  * The panel of the research chosen (or of a piece that needs none): picture, name, one sentence, its price, what it
  * opens, why it is blocked, one button. Its group and the rest are folded.
  */
-import { lessonSeconds, STUDY_LINE } from "@iso-engine/game/research.ts";
+import { lessonSeconds, STUDY_LINE, waitsStage } from "@iso-engine/game/research.ts";
 import { researchWait } from "@iso-engine/game/researchWait.ts";
 import { availableBuilds, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -20,7 +20,7 @@ import { buildUrl, pieceBuild, piecePicture, unlockPicture } from "./pictures.ts
 import { shortName } from "./map.ts";
 import { quarterBuild } from "./treeLayout.ts";
 import { blockers, KIND_NAME, researchAge, statusOf } from "./status.ts";
-import { time, relayWords, waitText } from "./text.ts";
+import { time, relayWords, showMonument, waitText } from "./text.ts";
 
 export interface SideActions {
   /** Shows another research or piece. */
@@ -116,6 +116,11 @@ function reason(s: GameState, rules: Rules, u: UnlockDef): HTMLElement | null {
     return h("p", { class: "sv-alert sv-info" }, `En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`);
   }
   if (st.kind !== "blocked") return null;
+  const stage = st.later ? null : waitsStage(s, rules, u);
+  if (stage) {
+    return h("p", { class: "sv-alert" }, `Attend la fin de l’étape ${stage.n} : `,
+      h("button", { type: "button", class: "sv-link", dataset: { monument: stage.build }, onclick: () => showMonument(stage.build) }, stage.name));
+  }
   const needs = blockers(s, rules, u).flatMap((b) => "need" in b ? [b.need.name] : []);
   const text = st.later ? `S’ouvre à l’âge ${st.later}.` : u.auto ? `Elle vient toute seule : ${st.reason}`
     : needs.length ? `Il faut d’abord : ${list(needs, u.needsAny && !u.needs?.some((n) => !known(s, n)) ? "ou" : "et")}.` : st.reason || "Pas encore possible.";

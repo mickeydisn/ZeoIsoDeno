@@ -4,7 +4,7 @@
  * A growing storage may give places by age (levels.ts, `capacityByAge`): places of age N hold items of age N only.
  * Lowering a number destroys nothing: what is in excess, or has no place of its age, stays until it is taken. Pure.
  */
-import { capacityByAge, capacityOf, itemAge } from "./levels.ts";
+import { type AgeCapacity, capacityByAge, capacityOf, itemAge } from "./levels.ts";
 import { buildOf } from "./rules.ts";
 import { amountOf, depotRoom } from "./piles.ts";
 import { accepts } from "./conf.ts";
@@ -47,25 +47,43 @@ function byAge(rules: Rules, list: Iterable<readonly [item: string, n: number]>)
 }
 
 export interface AgePlaces {
-  /** `Infinity`: places for any item. */
+  /** `Infinity`: places for any item, or for the things of `accepts`. */
   age: number;
+  accepts?: readonly string[];
   places: number;
   /** Pieces in them. */
   held: number;
 }
 
+/** Do these places take the item? */
+const sortTakes = (rules: Rules, x: AgeCapacity, item: string): boolean => x.accepts ? x.accepts.includes(item) : x.age === Infinity || x.age === itemAge(rules, item);
+
 /**
- * The places of each age and what lies in them. An item goes to the places of its own age, then to those for any item.
- * What has no place of its own (goods of before) is counted nowhere here: `misplaced`.
+ * Amounts of items put in the places: those with fewer choices first, each in the places listed for it, then those of
+ * its age, then those for any item. `held`: what each sort then holds. `spill`: what found no place, by item.
+ */
+function fill(rules: Rules, sorts: readonly AgeCapacity[], list: Iterable<readonly [item: string, n: number]>, room = sorts.map((x) => x.places)): { held: number[]; spill: Map<string, number> } {
+  const held = sorts.map(() => 0), spill = new Map<string, number>();
+  const rank = (x: AgeCapacity) => x.accepts ? 0 : x.age === Infinity ? 2 : 1;
+  const items = [...list].map(([item, n]) => ({ item, n, at: sorts.map((_, i) => i).filter((i) => sortTakes(rules, sorts[i], item)).sort((a, b) => rank(sorts[a]) - rank(sorts[b])) }));
+  for (const x of items.sort((a, b) => a.at.length - b.at.length)) {
+    let n = x.n;
+    for (const i of x.at) {
+      const put = Math.min(n, room[i] - held[i]);
+      held[i] += put, n -= put;
+    }
+    if (n > 0) spill.set(x.item, (spill.get(x.item) ?? 0) + n);
+  }
+  return { held, spill };
+}
+
+/**
+ * The places of each sort and what lies in them. An item goes to the places listed for it or of its own age, then to
+ * those for any item. What has no place of its own (goods of before) is counted nowhere here: `misplaced`.
  */
 export function placesByAge(rules: Rules, p: Placed): AgePlaces[] {
-  const held = byAge(rules, p.store.map((x) => [x.id, x.n] as const));
-  let rest = [...held.values()].reduce((a, n) => a + n, 0);
-  return sortsFor(rules, p).map(({ age, places }) => {
-    const n = Math.min(places, age === Infinity ? rest : held.get(age) ?? 0);
-    rest -= n;
-    return { age, places, held: n };
-  });
+  const sorts = sortsFor(rules, p), { held } = fill(rules, sorts, p.store.map((x) => [x.id, x.n] as const));
+  return sorts.map((x, i) => ({ ...x, held: held[i] }));
 }
 
 /** An archive takes the things of research only. */
@@ -75,7 +93,7 @@ const outOf = (rules: Rules, p: Placed, item: string): boolean => buildOf(rules,
 export const holdsAge = (rules: Rules, p: Placed, item: string): boolean => {
   if (outOf(rules, p, item)) return false;
   const sorts = sortsFor(rules, p);
-  return !sorts.length || sorts.some((x) => x.age === Infinity || x.age === itemAge(rules, item));
+  return !sorts.length || sorts.some((x) => sortTakes(rules, x, item));
 };
 
 /** What lies in a storage that has no place of its age: it stays until it is taken. */
@@ -84,49 +102,59 @@ export const misplaced = (rules: Rules, p: Placed): Stack[] => p.store.filter((x
 /** Does the storage take this item: its age, and the choice of the player. */
 export const takes = (rules: Rules, p: Placed, item: string): boolean => accepts(p, item) && holdsAge(rules, p, item);
 
-/** The free places an item of this age finds, whatever the player chose. */
-function ageRoom(rules: Rules, p: Placed, age: number): number {
-  const free = placesByAge(rules, p).reduce((n, x) => n + (x.age === age || x.age === Infinity ? x.places - x.held : 0), 0);
-  // goods with no place of their age lie on those of the others
+/** The free places this item finds, whatever the player chose. */
+function itemRoom(rules: Rules, p: Placed, item: string): number {
+  const free = placesByAge(rules, p).reduce((n, x) => n + (sortTakes(rules, x, item) ? x.places - x.held : 0), 0);
+  // goods with no place of their own lie on those of the others
   return Math.min(free, depotRoom(p, buildOf(rules, p.build)));
 }
 
 /** How many more pieces of `item` the storage takes. */
 export function roomFor(rules: Rules, p: Placed, item: string): number {
   if (outOf(rules, p, item)) return 0;
-  let room = ageRoom(rules, p, itemAge(rules, item));
+  let room = itemRoom(rules, p, item);
   const stacks = p.conf?.stacks;
   if (stacks) room = Math.min(room, (stacks[item] ?? 0) * STORE_STACK - amountOf(p.store, item));
   return Math.max(0, room);
 }
 
+/** The stacks given out, in the whole stacks of each sort of places. */
+function stackFill(rules: Rules, p: Placed, stacks: Record<string, number>) {
+  const sorts = sortsFor(rules, p), room = sorts.map((x) => Math.floor(x.places / STORE_STACK));
+  return { sorts, room, ...fill(rules, sorts, Object.entries(stacks), room) };
+}
+
 /** The age whose items would be given more stacks than their places hold, and more than before; null: all fits. */
 export function overAge(rules: Rules, p: Placed, stacks: Record<string, number>): { age: number; total: number } | null {
-  const sorts = sortsFor(rules, p), sum = byAge(rules, Object.entries(stacks)), before = byAge(rules, Object.entries(p.conf?.stacks ?? {}));
-  const own = (age: number) => Math.floor((sorts.find((x) => x.age === age)?.places ?? 0) / STORE_STACK);
-  const spill = [...sum].reduce((n, [age, x]) => n + Math.max(0, x - own(age)), 0);
-  if (spill <= own(Infinity)) return null;
-  for (const [age, n] of [...sum].sort((a, b) => a[0] - b[0])) {
-    if (n > own(age) && n > (before.get(age) ?? 0)) return { age, total: own(age) + own(Infinity) };
+  const { sorts, room, spill } = stackFill(rules, p, stacks), before = p.conf?.stacks ?? {};
+  if (!sorts.length) return null;
+  for (const [item] of [...spill].sort((a, b) => itemAge(rules, a[0]) - itemAge(rules, b[0]))) {
+    if ((stacks[item] ?? 0) > (before[item] ?? 0)) return { age: itemAge(rules, item), total: sorts.reduce((n, x, i) => n + (sortTakes(rules, x, item) ? room[i] : 0), 0) };
   }
   return null;
 }
 
-/** The stacks of each sort of places, those given out: an item takes the places of its age, then those for any item. */
-export function stackSorts(rules: Rules, p: Placed): { age: number; used: number; total: number }[] {
-  const sum = byAge(rules, Object.entries(p.conf?.stacks ?? {}));
-  let rest = [...sum.values()].reduce((a, n) => a + n, 0);
-  return sortsFor(rules, p).map(({ age, places }) => {
-    const total = Math.floor(places / STORE_STACK), used = age === Infinity ? rest : Math.min(total, sum.get(age) ?? 0);
-    rest -= used;
-    return { age, used, total };
-  });
+/** The stacks of each sort of places, those given out. */
+export function stackSorts(rules: Rules, p: Placed): { age: number; accepts?: readonly string[]; used: number; total: number }[] {
+  const { sorts, room, held } = stackFill(rules, p, p.conf?.stacks ?? {});
+  return sorts.map((x, i) => ({ age: x.age, ...(x.accepts ? { accepts: x.accepts } : {}), used: held[i], total: room[i] }));
 }
 
-/** What the player builds to hold things of this age: a kind of one of `near`, else a storage of the rules. */
-export function storageFor(rules: Rules, age: number, near: readonly Placed[] = []): string {
+/** The block that lists this item, "Grenier (Les greniers)": of one of `near`, else of the oldest quarter. */
+function kindStorage(rules: Rules, item: string, near: readonly Placed[]): string | undefined {
+  const defs = [...near.map((p) => p.grow ? buildOf(rules, p.build) : undefined), ...[...rules.builds].sort((a, b) => a.age - b.age)];
+  for (const def of defs) {
+    const kind = def?.grows?.kinds.find((k) => k.gives?.capacity && k.accepts?.includes(item));
+    if (kind) return `${kind.name} (${def!.name})`;
+  }
+}
+
+/** What the player builds to hold this item, or things of this age: a kind of one of `near`, else a storage of the rules. */
+export function storageFor(rules: Rules, age: number, near: readonly Placed[] = [], item?: string): string {
+  const listed = item === undefined ? undefined : kindStorage(rules, item, near);
+  if (listed) return listed;
   for (const p of near) {
-    const def = buildOf(rules, p.build), kind = p.grow && def?.grows?.kinds.find((k) => k.gives?.capacity && k.gives.storeAge === age);
+    const def = buildOf(rules, p.build), kind = p.grow && def?.grows?.kinds.find((k) => k.gives?.capacity && !k.accepts && k.gives.storeAge === age);
     if (kind) return `${kind.name} (${def!.name})`;
   }
   const depots = rules.builds.filter((b) => b.role === "depot" && b.capacity && !b.archive).sort((a, b) => a.age - b.age);
@@ -134,17 +162,17 @@ export function storageFor(rules: Rules, age: number, near: readonly Placed[] = 
 }
 
 /**
- * Why none of these reserves takes `item` when it is a matter of age: none has places of its age, or those are full
- * while others are free. Null: another reason (the player's choice, or a full reserve).
+ * Why none of these reserves takes `item` when it is a matter of places: none has any for it, or those are full while
+ * others are free. Null: another reason (the player's choice, or a full reserve).
  */
 export function ageWhy(rules: Rules, depots: readonly Placed[], item: string): Why | null {
   const age = itemAge(rules, item), willing = depots.filter((d) => accepts(d, item) && !outOf(rules, d, item)), fit = willing.filter((d) => holdsAge(rules, d, item));
   if (!willing.length) return null;
-  const vars = { item: rules.items.find((i) => i.id === item)?.name ?? item, age };
-  if (!fit.length) return { code: "store_no_age", vars: { ...vars, build: storageFor(rules, age, willing) } };
-  const full = fit.find((d) => ageRoom(rules, d, age) <= 0 && depotRoom(d, buildOf(rules, d.build)) > 0);
+  const vars = { item: rules.items.find((i) => i.id === item)?.name ?? item, age }, listed = kindStorage(rules, item, willing);
+  if (!fit.length) return { code: listed ? "store_no_kind" : "store_no_age", vars: { ...vars, build: listed ?? storageFor(rules, age, willing) } };
+  const full = fit.find((d) => itemRoom(rules, d, item) <= 0 && depotRoom(d, buildOf(rules, d.build)) > 0);
   if (!full || fit.some((d) => roomFor(rules, d, item) > 0)) return null;
-  return { code: "store_age_full", vars: { ...vars, build: buildOf(rules, full.build)?.name ?? "" } };
+  return { code: listed ? "store_kind_full" : "store_age_full", vars: { ...vars, build: listed ?? buildOf(rules, full.build)?.name ?? "" } };
 }
 
 export const STORE_TEXTS: Record<string, string> = {
@@ -152,6 +180,8 @@ export const STORE_TEXTS: Record<string, string> = {
   stacks_age: "Pas assez de places pour l'âge {age} : {n} piles en tout.",
   store_no_age: "{item} : aucune place pour l'âge {age} ici. Il faut : {build}.",
   store_age_full: "{build} : les places de l'âge {age} sont pleines ({item}).",
+  store_no_kind: "{item} : aucune réserve ici ne le prend. Il faut : {build}.",
+  store_kind_full: "{item} : les places sont pleines. Il en faut encore : {build}.",
 };
 
 /** The stacks of a storage shared equally between `items`, at least one each. */

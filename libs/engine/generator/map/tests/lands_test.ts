@@ -60,6 +60,6 @@ Deno.test("a code already given keeps its map: only the longer new codes get the
     for (const a of [r.rgb, r.peakType, r.item, new Uint8Array(new Float64Array(r.fields.fLvl).buffer)]) for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619) >>> 0;
     return h;
   };
-  // taken from the generator before the natural one; a change of the map files moves them too
-  assertEquals(["V-4K7M2", "B-7QRST", "I-23456", "M-HJKMN"].map(print), [3366169059, 335530656, 1234678807, 860264488]);
+  // the generator before the natural one; a change of the map files moves them too (last: the richer deposits)
+  assertEquals(["V-4K7M2", "B-7QRST", "I-23456", "M-HJKMN"].map(print), [2793975131, 701180348, 1406793596, 963229368]);
 });

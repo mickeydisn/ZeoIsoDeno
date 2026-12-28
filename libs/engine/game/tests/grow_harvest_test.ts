@@ -15,6 +15,9 @@ import { oldHut } from "./helpers.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const camp = rules.builds.find((b) => b.id === "grow_harvest1")!;
+// forest and plants never share a camp; here one camp holds both, to see each do its work
+camp.grows!.levels = camp.grows!.levels!.map(({ start }) => ({ start }));
+rules.settings.quarters!.neighbours.harvest = undefined;
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 // flax grows all round, a few tiles away; no wild tree at all
 // the camp is wide: some of it past its walls
@@ -23,7 +26,8 @@ const view: WorldView = { near: (x, y, r) => flax.filter((p) => Math.hypot(p.x -
 
 Deno.test("flax and nursery: locked before their research, then the flax is picked and the camp's woodcutters cut what it planted", () => {
   const g = camp.grows!;
-  assertEquals(growRoom(g, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), ["flax", "nursery", "grove"]);
+  const locked = growRoom(g, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id);
+  assert(["flax", "nursery", "grove"].every((k) => locked.includes(k)), `${locked}`);
   let s: GameState = newGame(rules, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   Object.assign(s, { age: 2, unlocks: rules.unlocks.filter((u) => (u.age ?? 1) <= 2).map((u) => u.id), placed: [], paths: {} });
   const asks: GrowAsk[] = [], planted: { x: number; y: number }[] = [];
@@ -64,7 +68,7 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
   };
   for (let i = 0; i < 100; i++) step();
   placed(id).level = 2; // nine parts: past the first size
-  for (const kind of ["yard", "yard", "yard", "worker", "flax", "nursery", "wood", "nursery", "wood"]) order(kind);
+  for (const kind of ["yard", "yard", "yard", "worker", "flax", "wood", "nursery", "wood", "nursery"]) order(kind);
   const part = (b: string) => s.placed.find((p: Placed) => p.part?.of === id && p.build === b)!;
   const nursery = part("nursery_tree"), single = rules.builds.find((b) => b.id === "nursery_tree")!.planter!;
   assertEquals([part("flaxpicker").part!.kind, nursery.part!.n, nursery.part!.radius], ["flax", 2, 3]);

@@ -5,6 +5,8 @@
   "description": "Growing research, age 3: loft",
   "palette": {},
   "params": {
-    "kind": "loft"
+    "kind": "loft",
+    "from": 0,
+    "count": 9
   }
 }

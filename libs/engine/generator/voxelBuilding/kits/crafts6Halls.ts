@@ -60,7 +60,7 @@ const roof = (part: string, z: number): Primitive[] => [...layer(part, "shell6C"
 const vents = (pts: [number, number][], z: number, r = 0.12): Primitive[] => pts.flatMap(([x, y]) => [cyl("chr6", r, 0.22, x, y, z, 8), cyl("shell6C", r + 0.03, 0.04, x, y, z + 0.22, 8)]);
 
 /** The walls up to 1.6 that follow the part: a plinth, an ivory shell, a band of glass, and the dressing of every side. */
-function base(part: string): Primitive[] {
+export function base(part: string): Primitive[] {
   return [...layer(part, "slab6D", 0, 0.1, 0.03), ...layer(part, "shell6", 0.1, 1.6), ...layer(part, "glass6B", 0.45, 1.15, 0.02), ...layer(part, "shell6C", 1.52, 1.6, 0.03), ...dressing(part, 0.1, 1.6, 2, 1)];
 }
 /** Walls and glass that rise above 1.6 on every side of the part: a shell, a band of glass, a flat roof. */
@@ -181,7 +181,7 @@ function hangarLone(): Primitive[] {
   return out;
 }
 /** The shell of the joined hangars over b0..b1: ivory, a ridge of glass, a copper rib every half tile, a joint between. */
-function hull(b0: number, b1: number, axis: "x" | "y", ribs: number[]): Primitive[] {
+export function hull(b0: number, b1: number, axis: "x" | "y", ribs: number[]): Primitive[] {
   const k = curve(H, 2.2, 2.8), out = vault({ half: H, z: 2.2, rise: 2.8, b0, b1, axis, stripe: "azu6", ribs: 0, glass: false });
   const p = (a: number, b: number, z: number): Vec3 => axis === "y" ? [a, b, z] : [b, a, z];
   for (const i of [4, 5, 6, 7]) {

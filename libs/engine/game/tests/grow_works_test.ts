@@ -4,6 +4,7 @@ import { CRAFT_KINDS } from "../../generator/building/grow/craftsKinds.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
 import { growCost } from "../growing.ts";
 import { boostOf } from "../effects.ts";
+import { partBonus } from "../quarterBonus.ts";
 import { parse, serialize } from "../save.ts";
 import { reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
@@ -16,11 +17,17 @@ const works = def("grow_craft4"), kinds = works.grows!.kinds, TRADES = kinds.fil
 const partIn = (s: GameState, of: number, kind: string) => s.placed.find((p) => p.part?.of === of && p.part.kind === kind)!;
 const crewed = (id: number, job: number) => ({ id, name: `n${id}`, home: null, job, depot: null, phase: "work", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null }) as unknown as GameState["citizens"][number];
 
+// every trade in one quarter, to see each work: the branches and trades of a quarter have their own tests
+works.grows!.levels = works.grows!.levels!.map(({ start }) => ({ start }));
+rules.settings.quarters!.neighbours.craft = undefined;
+/** The speed the blocks of its quarter give a part (0.3: 30 %). */
+const helped = (s: GameState, p: Placed) => partBonus(s, rules, p, "speed");
+
 /** The works at 0,0 with these pieces grown. */
 function start(...list: string[]) {
   const t = game(4), id = t.put("grow_craft4", 0, 0);
   t.finish(id);
-  for (const k of list) t.order(id, k);
+  for (const k of list) t.bring(id, k);
   return { t, id, part: (kind: string) => partIn(t.s, id, kind) };
 }
 
@@ -29,11 +36,12 @@ Deno.test("works: every piece of the rules is one of the layout and works as the
   // and the great place of the age, where nobody works
   // the free ways are no pieces of the layout: exactly these two, on paths, with no price and nothing given
   assertEquals(kinds.filter((k) => k.way).map((k) => [k.id, k.way, k.target, k.cost, k.gives]), [["plaza4", "plaza", "path", [], undefined], ["wideway4", "wide", "path", [], undefined]]);
-  assertEquals(kinds.filter((k) => !k.way).map((k) => k.target).sort(), [...Object.keys(CRAFT_KINDS), "works"].sort());
-  for (const k of kinds.filter((k) => !k.way && k.id !== "works")) assertEquals(k.gives?.work?.build, CRAFT_KINDS[k.target].work, k.id);
+  assertEquals(kinds.filter((k) => !k.way && k.id !== "works" && !CRAFT_KINDS[k.target]).map((k) => k.id), []);
+  // a block without a role is a trade; a court, a rest or a decor works for nobody
+  for (const k of kinds.filter((k) => !k.way && !k.role)) assertEquals(k.gives?.work?.build, CRAFT_KINDS[k.target].work, k.id);
   assertEquals([works.age, works.grows!.max, works.grows!.reach, works.grows!.first], [4, 36, 21, "hall4"]);
   // the trades of the ages before cost and wait as in their own building
-  for (const k of kinds.filter((k) => CRAFT_KINDS[k.id]?.age < 4)) {
+  for (const k of kinds.filter((k) => !k.role && CRAFT_KINDS[k.id]?.age < 4)) {
     const own = def(`grow_craft${CRAFT_KINDS[k.id].age}`).grows!.kinds.find((q) => q.id === k.id.slice(0, -1))!;
     assertEquals([k.cost, k.unlock, k.gives, k.name], [own.cost, own.unlock, own.gives, own.name], k.id);
   }
@@ -43,12 +51,7 @@ Deno.test("works: they start with their court and a hall, each trade grows and m
   const { t, id, part } = start();
   assertEquals(t.at(id).grow!.done, [{ kind: "hall4", n: 1 }]);
   t.at(id).level = 3;
-  // room for a trade of each sort: small things between
-  const more = ["hall4", "canteen4", "crane4", "thing4"], open = (k: string) => reduce(t.s, { type: "growOrder", id, units: [{ kind: k, n: 1 }] }, rules).events.every((e) => e.type !== "refused");
-  for (const k of ["mill4", ...TRADES.map((k) => k.id)]) {
-    while (!open(k)) t.order(id, more.find(open)!);
-    t.order(id, k);
-  }
+  for (const k of ["mill4", ...TRADES.map((k) => k.id)]) t.bring(id, k);
   for (const k of TRADES) {
     const p = part(k.id);
     assert(p, k.id);
@@ -58,7 +61,6 @@ Deno.test("works: they start with their court and a hall, each trade grows and m
     t.s.citizens = [crewed(900, p.id)];
     for (let i = 0; i < 200 && !part(k.id).store.length; i++) t.act({ type: "tick", dt: 0.5 });
     assertEquals(part(k.id).store.map((x) => x.id), [w.out[0].id], k.id);
-    assertEquals(boostOf(t.s, rules, part(k.id)), 0.5, k.id);
   }
 });
 
@@ -71,49 +73,40 @@ Deno.test("works: a trade in them asks for no river, a single workshop still doe
   for (const kind of ["paper4", "sand4", "salt4"]) assert(!reduce(t.s, { type: "growOrder", id, units: [{ kind, n: 1 }] }, rules, dry).events.some((e) => e.type === "refused"), kind);
 });
 
-Deno.test("works: a place for each unit of a trade, and one more from each hall, for one trade or another", () => {
-  const { t, id, part } = start("paper4", "book4", "hall4"), of = (k: string) => part(k), d = (k: string) => def(of(k).build);
+Deno.test("works: a place for each unit of a trade, kept by a save, gone with the unit", () => {
+  const { t, id, part } = start("paper4", "paper4", "book4"), of = (k: string) => part(k), d = (k: string) => def(of(k).build);
   const places = () => ["paper4", "book4"].map((k) => placesOf(d(k), of(k)));
-  assertEquals(places(), [3, 3]);
-  assertEquals(["paper4", "book4"].map((k) => [usualOf(d(k), of(k)), wantedOf(d(k), of(k))]), [[1, 1], [1, 1]]);
-  t.act({ type: "configure", id: of("paper4").id, set: { crew: 2 } });
-  assertEquals(places(), [3, 2]);
-  t.act({ type: "configure", id: of("book4").id, set: { crew: 2 } });
-  assertEquals([...places(), wantedOf(d("paper4"), of("paper4")), wantedOf(d("book4"), of("book4"))], [2, 2, 2, 2]);
-  assert(reduce(t.s, { type: "configure", id: of("paper4").id, set: { crew: 3 } }, rules).events.some((e) => e.type === "refused"));
+  assertEquals(places(), [2, 1]);
+  assertEquals(["paper4", "book4"].map((k) => [usualOf(d(k), of(k)), wantedOf(d(k), of(k))]), [[2, 2], [1, 1]]);
+  t.act({ type: "configure", id: of("paper4").id, set: { crew: 1 } });
+  assert(reduce(t.s, { type: "configure", id: of("book4").id, set: { crew: 2 } }, rules).events.some((e) => e.type === "refused"));
   // kept by a save
   const back = parse(serialize(t.s)).state!;
   assertEquals(back.placed.filter((p) => p.part).map((p) => [p.part, p.conf]), t.s.placed.filter((p) => p.part).map((p) => [p.part, p.conf]));
   assertEquals(back.placed.find((p) => p.id === id)!.grow, t.at(id).grow);
-  // a hall taken down takes its place with it, a trade its part
-  t.act({ type: "growRemove", id, units: [0] });
-  for (let i = 0; i < 4; i++) t.step();
-  assertEquals(t.at(id).grow!.done.find((x) => x.kind === "hall4")?.n, 1);
-  assertEquals(places(), [2, 1]);
-  assertEquals([of("paper4").conf?.crew, of("book4").conf?.crew], [2, undefined]);
+  // a trade taken down closes its part
   const units = t.at(id).grow!.done.flatMap((x) => Array(x.n).fill(x.kind));
-  t.act({ type: "growRemove", id, units: [units.indexOf("paper4")] });
+  t.act({ type: "growRemove", id, units: [units.indexOf("book4")] });
   for (let i = 0; i < 4; i++) t.step();
-  assertEquals([part("paper4"), placesOf(d("book4"), of("book4"))], [undefined, 2]);
+  assertEquals([part("book4"), placesOf(d("paper4"), of("paper4")), of("paper4").conf?.crew], [undefined, 2, 1]);
 });
 
-Deno.test("works: the mill helps its own trades wherever they stand and the workshops within 6 tiles, once", () => {
-  const { t, id, part } = start("paper4", "hall4", "thing4", "book4", "mill4"), mill = part("mill4");
-  const mid = (p: Placed) => ({ x: p.cells.reduce((n, c) => n + c.x, 0) / p.cells.length, y: p.cells.reduce((n, c) => n + c.y, 0) / p.cells.length }), m = mid(mill);
-  part("paper4").cells = [{ x: Math.round(m.x) + 15, y: Math.round(m.y) }];
-  assertEquals(boostOf(t.s, rules, part("paper4")), 0.5);
-  const alone = (x: number, build = "bindery") => ({ ...part("book4"), id: 7000 + x, part: undefined, build, x, y: Math.round(m.y), cells: [{ x: Math.round(m.x) + x, y: Math.round(m.y) }] }) as Placed;
+Deno.test("works: the mill is a bonus of its quarter, for its branches only; a windmill of before still helps around it", () => {
+  const { t, id, part } = start("paper4", "carpenter2", "mill4");
+  assertEquals([helped(t.s, part("paper4")), helped(t.s, part("carpenter2"))], [0.3, 0.3]);
+  const mid = (p: Placed) => ({ x: p.cells.reduce((n, c) => n + c.x, 0) / p.cells.length, y: p.cells.reduce((n, c) => n + c.y, 0) / p.cells.length }), m = mid(part("mill4"));
+  const alone = (x: number, build = "bindery") => ({ ...part("paper4"), id: 7000 + x, part: undefined, build, x, y: Math.round(m.y), cells: [{ x: Math.round(m.x) + x, y: Math.round(m.y) }] }) as Placed;
   const near = alone(5), far = alone(9);
   t.s.placed.push(near, far);
-  assertEquals([boostOf(t.s, rules, near), boostOf(t.s, rules, far)], [0.5, 0]);
+  assertEquals([boostOf(t.s, rules, near), boostOf(t.s, rules, far)], [0, 0]);
   t.s.placed.push(alone(4, "windmill"));
-  assertEquals([boostOf(t.s, rules, near), boostOf(t.s, rules, part("paper4"))], [0.5, 0.5]);
+  assertEquals(boostOf(t.s, rules, near), 0.5);
   // taken down, it helps no more
-  const units = t.at(id).grow!.done.flatMap((x) => Array(x.n).fill(x.kind));
   t.s.placed = t.s.placed.filter((p) => p.id < 7000);
+  const units = t.at(id).grow!.done.flatMap((x) => Array(x.n).fill(x.kind));
   t.act({ type: "growRemove", id, units: [units.indexOf("mill4")] });
   for (let i = 0; i < 4; i++) t.step();
-  assertEquals([part("mill4"), boostOf(t.s, rules, part("book4"))], [undefined, 0]);
+  assertEquals([part("mill4"), helped(t.s, part("paper4"))], [undefined, 0]);
 });
 
 Deno.test("works: the pieces wait for their research only", () => {

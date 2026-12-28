@@ -31,6 +31,9 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
     works() {
       return new Map(Object.entries(earth).map(([k, to]) => [k, { from: 0, to }]));
     },
+    movedAt: (x: number, y: number) => earth[`${x},${y}`],
+    workAt: (x: number, y: number) => `${x},${y}` in earth ? { from: 0, to: earth[`${x},${y}`] } : undefined,
+    biomeName: () => "forest",
     colorAt: () => [90, 120, 60],
     trunksNear: () => [],
     setVillages: () => {},

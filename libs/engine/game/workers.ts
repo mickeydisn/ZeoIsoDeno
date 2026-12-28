@@ -21,6 +21,7 @@ import { freeHelper, helpAtWork, moveNear, stroll } from "./lively.ts";
 import { nowOf } from "./dayRules.ts";
 import { stepDaily } from "./dailyLife.ts";
 import { stepTrades } from "./skills.ts";
+import { onTrip } from "./tradeRoutes.ts";
 import { stepHauler } from "./builders.ts";
 import { stepRises } from "./rise.ts";
 import { stepFar } from "./far.ts";
@@ -73,9 +74,10 @@ export function stepCitizens(c: Ctx, dt: number) {
   c.promised = null;
   c.speed = speedOf(c.s, c.rules);
   c.sites = c.s.placed.filter((p) => !p.built || p.due || p.rise);
+  const away = c.rules.settings.trade ? onTrip(c.s) : null; // the merchants on the road
   for (const cit of c.s.citizens) {
     const was = { job: cit.job, stuck: cit.stuck, phase: cit.phase, why: cit.why }, all = c.s.citizens;
-    if (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
+    if (away?.has(cit.id) || (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far))) stepCitizen(c, cit, dt);
     forgetCounts(c, cit, was, all);
   }
   delete c.open;
@@ -174,7 +176,7 @@ function toPost(c: Ctx, cit: Citizen, dt: number) {
   if (!walk(c, cit, dt)) return;
   cit.timer = 0;
   const role = cit.job === null ? undefined : buildOf(c.rules, placedOf(c.s, cit.job)?.build ?? "")?.role;
-  if (role === "workshop" || role === "school" || (cit.job !== null && buildOf(c.rules, placedOf(c.s, cit.job)?.build ?? "")?.shop)) cit.phase = "work";
+  if (role === "workshop" || role === "school" || role === "trade" || (cit.job !== null && buildOf(c.rules, placedOf(c.s, cit.job)?.build ?? "")?.shop)) cit.phase = "work";
   else if (role === "relay") {
     cit.phase = "wait";
     cit.at = cit.job;
@@ -186,7 +188,7 @@ function toPost(c: Ctx, cit: Citizen, dt: number) {
 function work(c: Ctx, cit: Citizen, dt: number) {
   const place = cit.job === null ? undefined : placedOf(c.s, cit.job);
   const def = place && buildOf(c.rules, place.build);
-  if (!place || !(def?.workshop || def?.school || def?.shop) || isOff(place) || cit.quit) return release(c, cit);
+  if (!place || !(def?.workshop || def?.school || def?.shop || def?.role === "trade") || isOff(place) || cit.quit) return release(c, cit);
   cit.timer += dt;
   if (cit.timer < RETRY) return;
   cit.timer = 0;

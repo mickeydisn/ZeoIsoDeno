@@ -2,7 +2,7 @@
  * Storage, age 6: the goods trades under ivory shells, ribbons of glass and lines of light, each keeping the object of
  * its single building, big and in front. Ochre enamel and green doors on every piece. Pure.
  */
-import { apron, beam, box, coil, curve, cyl, disc, drawn, lamp, type Model, moved, neck6, one, type Primitive, Q, ribbon, rock, rod, round, type Rng, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, coil, cyl, lamp, type Model, moved, neck6, one, type Primitive, Q, ribbon, rock, rod, round, type Rng, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -84,48 +84,6 @@ function tower(x: number, y: number, h: number): Primitive[] {
   return out;
 }
 
-/** A crystal: a pointed stone. */
-const crystal = (x: number, y: number, z: number, r: number, h: number, role: string): Primitive[] => spun([[r * 0.8, z], [r, z + h * 0.7], [0, z + h]], 6, () => role, x, y);
-/** A cell of battery: its band, its cap of copper. */
-const cell = (x: number, y: number, z: number, r: number, h: number): Primitive[] => [cyl("gre6", r, h, x, y, z, 10), cyl("shell6C", r * 1.05, h * 0.16, x, y, z + h * 0.3, 10), cyl("cop6", r * 0.75, h * 0.14, x, y, z + h, 10), cyl("chr6", r * 0.3, h * 0.12, x, y, z + h * 1.14, 8)];
-
-// ---------- vault6: the bunker, its huge round door ajar, what glows inside ----------
-function safe(rng: Rng): Primitive[] {
-  const CY = 0.28, R = 1.02, out: Primitive[] = [...apron([-1.46, 1.46, -1.46, 1.46], 0.55), slab("och6B", disc(R + 0.1, 0, CY), 0, 0.14), slab("shell6", disc(R, 0, CY), 0.14, 0.86), slab("och6", disc(R + 0.04, 0, CY), 0.74, 0.86), slab("glow6", disc(R + 0.02, 0, CY), 0.9, 0.93), slab("shell6C", disc(R + 0.07, 0, CY), 0.93, 1.03)];
-  // the low dome: ribs of chrome, a cap of green
-  const k: [number, number][] = [[0.98, 1.03], [0.9, 1.26], [0.72, 1.46], [0.46, 1.6], [0, 1.68]];
-  out.push(...spun(k, 16, (i) => i % 2 ? "shell6" : "shell6B", 0, CY), cyl("gre6", 0.34, 0.14, 0, CY, 1.6, 14), cyl("chr6", 0.2, 0.1, 0, CY, 1.74, 12, 0.1), ball("glow6", 0, CY, 1.9, 0.07));
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + TAU / 16; for (let j = 0; j < 4; j++) out.push(beam("och6", [Math.cos(a) * k[j][0], CY + Math.sin(a) * k[j][0], k[j][1] + 0.015], [Math.cos(a) * k[j + 1][0], CY + Math.sin(a) * k[j + 1][0], k[j + 1][1] + 0.015], 0.055)); }
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; if (Math.sin(a) > -0.6) out.push(box(i % 3 ? "glass6B" : "lit6", 0.06, 0.24, 0.3, Math.cos(a) * (R - 0.01), CY + Math.sin(a) * (R - 0.01), 0.36, a)); }
-  // a round tower of stacked safe rings over the dome
-  for (let z = 1.3, k = 0; z < 2.9; z += 0.26, k++) out.push(cyl(k % 2 ? "och6" : "chr6", 0.56, 0.12, 0, CY, z, 16), cyl("pane6", 0.5, 0.14, 0, CY, z + 0.12, 16), box(k % 2 ? "lit6" : "gre6", 0.05, 0.18, 0.09, Math.cos(k * 2.3) * 0.5, CY + Math.sin(k * 2.3) * 0.5, z + 0.14, k * 2.3), box("glow6", 0.06, 0.04, 0.05, 0.28, CY - 0.5, z + 0.1));
-  out.push(cyl("och6B", 0.5, 0.1, 0, CY, 3.1, 16), ball("glow6", 0, CY, 3.22, 0.09));
-  // the front block, round-headed, and the mouth of the safe
-  const F = -0.92, Z = 0.76;
-  out.push(drawn("shell6C", curve(0.78, 0.9, 0.66, 12), "y", F, -0.5), box("shell6C", 1.56, 0.42, 0.9, 0, (F - 0.5) / 2, 0), drawn("och6", curve(0.8, 0.88, 0.7, 12), "y", F + 0.1, F + 0.24));
-  out.push(plate("chr6B", [0, F - 0.02, Z], 0.62, 0.07), plate("glow6", [0, F - 0.06, Z], 0.53, 0.03), plate("nav6", [0, F - 0.075, Z], 0.48, 0.02));
-  // the shelves inside: cells and crystals that glow
-  for (const [z, w] of [[0.43, 0.68], [0.86, 0.8]]) out.push(box("chr6", w, 0.24, 0.035, 0, F - 0.18, z), box("glow6", w, 0.02, 0.02, 0, F - 0.3, z));
-  for (const x of [-0.22, 0, 0.22]) out.push(...cell(x, F - 0.18, 0.465, 0.085, 0.24));
-  for (const [x, h, role] of [[-0.25, 0.26, "teal5C"], [-0.06, 0.34, "glow6"], [0.14, 0.22, "vio5"], [0.28, 0.28, "azu6"]] as [number, number, string][]) out.push(...crystal(x, F - 0.18, 0.895, 0.08, h, role));
-  // the great round door of chrome, open on its hinge
-  const a = -Q - 0.95, D: Vec3 = [-1.08, F - 0.2, Z], n: [number, number] = [Math.cos(a), Math.sin(a)];
-  const on = (o: number, u: number, v: number): Vec3 => [D[0] + n[0] * o - n[1] * u, D[1] + n[1] * o + n[0] * u, D[2] + v];
-  out.push(plate("chr6B", D, 0.56, 0.18, 20, a), plate("chr6", on(0.1, 0, 0), 0.48, 0.04, 20, a), plate("chr6B", on(0.125, 0, 0), 0.32, 0.03, 16, a), plate("och6", on(0.16, 0, 0), 0.1, 0.07, 10, a));
-  for (let i = 0; i < 4; i++) { const t = (i / 4) * TAU + 0.3; out.push(beam("nav6", on(0.19, 0, 0), on(0.19, Math.cos(t) * 0.25, Math.sin(t) * 0.25), 0.045), ball("och6", ...on(0.19, Math.cos(t) * 0.26, Math.sin(t) * 0.26), 0.05)); }
-  for (let i = 0; i < 10; i++) { const t = (i / 10) * TAU; out.push(ball("shell6C", ...on(0.12, Math.cos(t) * 0.42, Math.sin(t) * 0.42), 0.035)); }
-  out.push(box("nav6", 0.14, 0.14, 1.1, -0.66, F - 0.04, 0), ...[0.45, 1.05].map((z) => beam("chr6B", [-0.66, F - 0.08, z], on(0, 0.34, z - Z), 0.07)), box("slab6C", 0.9, 0.3, 0.05, 0.1, F - 0.18, 0));
-  // the glass showcase at the front
-  const X = 1.02, Y = -1.04;
-  out.push(box("gre6", 0.66, 0.5, 0.26, X, Y, 0), box("och6", 0.7, 0.54, 0.05, X, Y, 0.26), box("och6", 0.7, 0.54, 0.05, X, Y, 0.86), box("shell6C", 0.56, 0.4, 0.05, X, Y, 0.91));
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) out.push(box("chr6", 0.035, 0.035, 0.56, X + sx * 0.31, Y + sy * 0.23, 0.31));
-  out.push(...crystal(X - 0.15, Y, 0.31, 0.1, 0.48, "glow6"), ...crystal(X - 0.02, Y + 0.1, 0.31, 0.08, 0.36, "vio5"), ...crystal(X - 0.24, Y - 0.08, 0.31, 0.06, 0.26, "azu6"), ...cell(X + 0.17, Y - 0.04, 0.31, 0.09, 0.3));
-  // cells waiting, coils, the back door
-  out.push(...[-1.2, -0.96, -0.72].flatMap((x) => cell(x + 0.55, -1.36, 0.02, 0.085, 0.22)), ...coil(-1.2, 0.95, 0, 0.17, 0.62, "cop6", 4), ...coil(1.2, 0.95, 0, 0.17, 0.62, "cop6", 4));
-  out.push(...turned(roller(0.6, -CY - R - 0.02, 0.36, 0.52, 0.14), 2 * Q), ...lamp(1.32, -0.42 - rng() * 0.02, 1.1, -0.2));
-  return [...out, ...neck6(0, 1.25, 3, "och6")];
-}
-
 // ---------- silo6: three stout silos on a glass hall, the conveyor between their tops, a cart under the spout ----------
 function silo(rng: Rng): Primitive[] {
   const Y = 0.25, R = 0.56, B = 1.0, out: Primitive[] = [...apron([-1.96, 1.96, -1.46, 1.46], 0.55)], S: [number, number, string][] = [[-1.3, 3.5, "och6"], [0, 3.7, "shell6"], [1.3, 3.4, "gre6"]];
@@ -184,6 +142,6 @@ const thingB = (rng: Rng): Primitive[] => [cyl("och6", 0.34, 0.015, 0, 0, 0, 16)
 const thingC = (_rng: Rng): Primitive[] => [cyl("och6B", 0.17, 0.07, 0, 0, 0, 12), cyl("shell6", 0.085, 0.5, 0, 0, 0.07, 12), cyl("glow6", 0.095, 0.03, 0, 0, 0.36, 12), slab("shell6C", round([-0.24, 0.24, -0.06, 0.06], 0.05), 0.55, 0.95), box("gre6", 0.4, 0.02, 0.32, 0, -0.065, 0.59), ...digit(5, -0.08, -0.085, 0.65, 0.2, "shell6C"), ...digit(2, 0.08, -0.085, 0.65, 0.2, "shell6C"), box("och6", 0.48, 0.13, 0.05, 0, 0, 0.95), ball("amb6", 0, 0, 1.05, 0.055)];
 
 export const STORE5_NEW: Record<string, Model> = {
-  cold6: one(4, 4, cold), vault6: one(3, 3, safe), silo6: one(4, 3, silo), robot6: one(2, 2, robots),
+  cold6: one(4, 4, cold), silo6: one(4, 3, silo), robot6: one(2, 2, robots),
   gadget6: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
 };

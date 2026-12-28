@@ -79,6 +79,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game Engine Config",
   },
   {
+    id: "game-economy",
+    icon: "⚖️",
+    name: "Game Economy",
+    path: "/game-economy/",
+    hint: "The economy of the rules, read only: what each resource costs and uses, beds and jobs per age, science",
+    section: "Game Engine Config",
+  },
+  {
     id: "generator-map",
     icon: "🗺️",
     name: "Map Generator",
@@ -153,11 +161,11 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "quarter-inventory",
-    icon: "🧩",
-    name: "Inventaire des quartiers",
+    icon: "📖",
+    name: "Le jeu, âge par âge",
     path: "/quarter-inventory/",
-    hint: "Every block of the growing quarters, and how the cut shapes are made",
-    section: "Building",
+    hint: "Researches, story, quarters and every block with its bonuses, read from the game as it is now",
+    section: "Game Engine Config",
   },
   {
     id: "building-config",

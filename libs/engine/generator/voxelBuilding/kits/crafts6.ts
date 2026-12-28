@@ -1,11 +1,10 @@
 /**
  * Works, age 6: "La cité électrique": halls under shells of ivory enamel with ribs of copper, their ends all glass, the
- * current on their ridge. The trades that join them are in crafts6Join.ts, those that stand apart in crafts6Apart.ts, the
+ * current on their ridge. The trades that stand on them are in annexes6.ts, those that stand apart in crafts6Apart.ts, the
  * court and the yard in crafts6Yard.ts. Pure.
  */
 import { CRAFTS6_APART } from "./crafts6Apart.ts";
 import { CRAFTS6_HALLS, hall6 } from "./crafts6Halls.ts";
-import { CRAFTS6_JOIN } from "./crafts6Join.ts";
 import { CRAFTS6_TOWERS } from "./crafts6Towers.ts";
 import { CRAFTS6_YARD } from "./crafts6Yard.ts";
 import { archway, box, crate, type Model, type Primitive, Q, rod, ribbon, sheet, smoothGround, turned } from "./electricTools.ts";
@@ -29,4 +28,4 @@ function through(): Primitive[] {
   for (const x of [-1.1, 1.1]) out.push(rod([x, -0.75, 1.6], [x, 0.75, 2.4], 0.03, 0.03, "cop6", 4), rod([x, 0.75, 1.6], [x, -0.75, 2.4], 0.03, 0.03, "cop6", 4), rod([x, -0.75, 3.2], [x, 0.75, 3.8], 0.03, 0.03, "cop6", 4), rod([x, 0.75, 3.2], [x, -0.75, 3.8], 0.03, 0.03, "cop6", 4));
   return out;
 }
-export const CRAFTS6: Record<string, Model> = { hall6, gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, ...CRAFTS6_HALLS, ...CRAFTS6_JOIN, ...CRAFTS6_APART, ...CRAFTS6_TOWERS, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };
+export const CRAFTS6: Record<string, Model> = { hall6, gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, ...CRAFTS6_HALLS, ...CRAFTS6_APART, ...CRAFTS6_TOWERS, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };

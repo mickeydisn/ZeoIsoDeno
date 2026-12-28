@@ -12,6 +12,6 @@ export function growFinal(g: GrowsDef, done: { kind: string; n: number }[], unit
   return new Set(g.kinds.filter((k) => {
     const n = room.kinds.find((x) => x.id === k.id)!.count;
     if (k.way) return n >= room.kinds.find((x) => x.id === k.id)!.limit;
-    return room.total >= g.max || n >= (last?.most[k.id] ?? g.max) || (!!k.gives?.work && working >= (last?.working ?? g.max));
+    return room.total >= g.max || n >= (k.most ?? g.max) || n >= (last?.most[k.id] ?? g.max) || (!!k.gives?.work && working >= (last?.working ?? g.max));
   }).map((k) => k.id));
 }

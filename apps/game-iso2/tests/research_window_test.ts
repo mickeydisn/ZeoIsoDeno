@@ -1,4 +1,5 @@
 /** The research screens over the stand-in page: the window "Savoir", its queue, the states of the age's component. */
+import { newGrow } from "../../../libs/engine/game/growing.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
@@ -78,7 +79,7 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   // every tile carries its mark, the pieces of a quarter in a frame
   const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("sv-sign"))!.className;
   assertEquals(["pont", "jardins", "piece_grove", "charbon", "piece_gallery2"].map(marks), [
-    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-path sv-inq", "sv-sign sv-sign-building", "sv-sign sv-sign-path sv-inq",
+    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-path sv-inq", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-path sv-inq",
   ]);
   // nothing is lit or dimmed before the player chooses
   assert(nodes.every((e) => !/sv-(sel|chain|dim)/.test(e.className)));
@@ -154,14 +155,14 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   ui.map.showAll();
   assertEquals(lit().sort(), better.sort());
   click(byData(win, "brings", "quarter"));
-  assert(lit().includes("grenier") && !lit().includes("brouette") && !lit().includes("charbon"));
+  assert(lit().includes("grenier") && lit().includes("charbon") && !lit().includes("brouette"));
   click(byData(win, "brings", "quarter"));
   assertEquals(lit().length, tiles().length);
 });
 
 Deno.test("the queue: searched after, taken out, through study and unstudy; stopping loses nothing", () => {
   const s = game();
-  const open = rules.unlocks.filter((u) => u.cost[0]?.id === "tablet" && !u.auto && !u.needs?.length && !u.needsBuilds?.length && !u.needsAny);
+  const open = rules.unlocks.filter((u) => u.cost[0]?.id === "tablet" && !u.auto && !u.needs?.length && !u.needsBuilds?.length && !u.needsAny && !u.stage && (u.age ?? 1) <= s.age);
   assert(open.length >= 2);
   const [one, two] = open;
   const { ui, win, sent } = window_(s);
@@ -204,16 +205,16 @@ Deno.test("the age's component: what to do now in each state", () => {
   page();
   const s = game();
   const view = () => ageView(s, rules)!;
-  // the first age has no research: its monument is closed to nothing but placing
-  assertEquals([view().researches.all, view().monument], [0, "Prêt à poser"]);
-  // what is missing for it comes first, and who gives it; with all of it, one click places it
+  // the first age has no research: its monument is a block to order in its quarter
+  assertEquals([view().researches.all, view().monument], [0, "À commander"]);
+  // what is missing for it comes first, and who gives it; with all of it, one click leads to its quarter
   assertEquals([view().next.title, view().next.sub], ["Produire : Corde 0 / 5", "Fait par : Cordier"]);
   s.inventory.slots.push({ id: "rope", n: 5 }, { id: "tablet", n: 5 });
-  assertEquals(view().next.act, { do: "build", id: "totem", label: "Poser" });
-  const built: string[] = [];
-  const full = ageProgress(s, rules, "full", { open() {}, build: (id) => built.push(id) }) as unknown as El;
-  click(byData(full, "monument", "totem"));
-  assertEquals(built, ["totem"]);
+  assert(view().next.sub.startsWith("Bâtis d’abord « "), view().next.sub);
+  s.placed.push(at(5, "grow_research1", { grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]] } as Placed["grow"] }));
+  assertEquals([view().next.title, view().next.act?.do], ["Commander : Totem du clan", "monument"]);
+  const full = ageProgress(s, rules, "full", { open() {}, build() {} }) as unknown as El;
+  assertEquals(byData(full, "monument", "totem").textContent, "Voir");
   s.placed.push(at(7, "totem", { built: false, progress: 0 }));
   assertEquals([view().monument, view().next.title.startsWith("Bâtir : ")], ["En chantier", true]);
   s.placed.at(-1)!.built = true;

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le quartier des sciences: antenna",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_door_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_corner_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_antenna_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_antenna_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_antenna_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_antenna_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_inner-corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_inner-corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_inside_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_inside_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_inside_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_inside_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_inside_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research5_antenna_inside_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_inside_2_4", "keyR": 0, "h": 4 },
+            { "key": "3d-research5_antenna_inside_2_5", "keyR": 0, "h": 5 }
+          ]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_single_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_single_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_single_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research5_antenna_single_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_single_0_4", "keyR": 0, "h": 4 },
+            { "key": "3d-research5_antenna_single_0_5", "keyR": 0, "h": 5 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_single_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_single_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_single-door_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_single-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_single-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_single-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_single-door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_single-door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research5_antenna_single-door_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_single-door_2_4", "keyR": 0, "h": 4 },
+            { "key": "3d-research5_antenna_single-door_2_5", "keyR": 0, "h": 5 }
+          ]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_corner-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_corner-door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_corner-door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research5_antenna_corner-door_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_corner-door_0_4", "keyR": 0, "h": 4 },
+            { "key": "3d-research5_antenna_corner-door_0_5", "keyR": 0, "h": 5 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_corner-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_corner-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_corner-door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "research5_antenna" }
+}

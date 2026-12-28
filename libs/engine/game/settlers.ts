@@ -6,7 +6,8 @@ import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
 import { placeOf } from "./parts.ts";
 import { inReserve } from "./cityNeeds.ts";
-import { spend, toReserves } from "./stock.ts";
+import { inStock, spend, toReserves } from "./stock.ts";
+import { pileLimit } from "./limits.ts";
 import { release } from "./leaving.ts";
 import { townTransport } from "./townTransport.ts";
 import { TOWN_RANKS, townPeople, townRank } from "./townLife.ts";
@@ -150,9 +151,9 @@ export function stepVillages(c: Ctx, dt: number): void {
   for (const def of rules.neighbours ?? []) {
     const state = s.neighbours?.[def.id], rank = villageRank(villagePeople(s, def.id));
     if (!state || !rank || s.time < (state.gift ?? 0)) continue;
-    // what finds no room in the reserves stays at the village
+    // what finds no room in the reserves, or goes past the piles the camp keeps of it, stays at the village
     for (const g of villageGoods(def, rank).map((x) => state.choice === "craft" ? { id: x.id, n: Math.ceil(x.n * CRAFT_MORE) } : x)) {
-      const n = toReserves(c, g.id, g.n);
+      const most = pileLimit(s, rules, g.id), n = toReserves(c, g.id, Math.min(g.n, Math.max(0, most - inStock(c, g.id))));
       if (n > 0) c.events.push({ type: "villageGift", id: def.id, item: g.id, n });
     }
     s.neighbours = { ...s.neighbours, [def.id]: { ...state, gift: s.time + giftSeconds(rules) * (state.choice === "trade" ? TRADE_SOONER : 1) } };

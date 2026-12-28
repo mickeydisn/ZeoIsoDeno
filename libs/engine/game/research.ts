@@ -4,6 +4,8 @@ import type { Ctx } from "./ctx.ts";
 import { count, remove, resize } from "./inventory.ts";
 import { buildOf, nameOf, openBuilds, standsAs, unlockOf } from "./rules.ts";
 import { used } from "./stats.ts";
+import { stagesDone } from "./monuments.ts";
+import { paceFactor, researchFactor } from "./quarterBonus.ts";
 import { crewFactor, isOff, keptOf } from "./conf.ts";
 import { roomFor, takes } from "./stacks.ts";
 import { crewPace } from "./dayRules.ts";
@@ -134,7 +136,16 @@ export function waitsAge(s: GameState, rules: Rules, u: UnlockDef): number {
 
 const buildsRefusal = (rules: Rules, u: UnlockDef, lack: string[]) => new Refusal("needs_first", { name: u.name, need: lack.map((id) => buildOf(rules, id)?.name ?? id).join(u.needsAny ? " ou " : ", ") });
 
-/** Does a research start now? (its needs are done, and the age is there.) Says why not. */
+/** The stage of a monument a research still waits for, else null. */
+export function waitsStage(s: GameState, rules: Rules, u: UnlockDef): { build: string; name: string; n: number } | null {
+  const w = u.stage;
+  if (!w || !rules.settings.quarters || s.kept?.[u.id] || stagesDone(s, rules, w.build) >= w.n) return null;
+  return { build: w.build, name: buildOf(rules, w.build)?.name ?? w.build, n: w.n };
+}
+
+const stageRefusal = (u: UnlockDef, w: { name: string; n: number }) => new Refusal("research_stage", { name: u.name, n: w.n, build: w.name });
+
+/** Does a research start now? (its needs are done, the age and the stage are there.) Says why not. */
 function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
   const { s, rules } = c;
   for (const need of u.needs ?? []) {
@@ -142,6 +153,8 @@ function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
   }
   const age = waitsAge(s, rules, u);
   if (age) return new Refusal("research_age", { name: u.name, n: age });
+  const stage = waitsStage(s, rules, u);
+  if (stage) return stageRefusal(u, stage);
   const lack = missingBuilds(s, rules, u);
   if (lack.length) return buildsRefusal(rules, u, lack);
   return null;
@@ -200,6 +213,8 @@ export function study(c: Ctx, id: string) {
   if (s.studies.length >= STUDY_LINE) throw new Refusal("study_full", { n: STUDY_LINE });
   const age = waitsAge(s, rules, u);
   if (age) throw new Refusal("research_age", { name: u.name, n: age });
+  const stage = waitsStage(s, rules, u);
+  if (stage) throw stageRefusal(u, stage);
   const line = [...s.studies, id];
   const no = lineProblem(s, rules, line);
   if (no) throw no;
@@ -260,10 +275,10 @@ export function startNext(c: Ctx) {
 export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number {
   const schools = teachingSchools(s, rules);
   return u.cost.reduce((sum, c) => {
-    const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
+    const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + paceFactor(s, rules, p) * crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     // nobody holds the colour yet: the player will teach it
     const bag = !taught || count(s.inventory, c.id) >= 1;
-    return sum + c.n / ((bag ? 1 / rules.settings.teachSeconds : 0) + taught);
+    return sum + c.n / ((bag ? researchFactor(s, rules) / rules.settings.teachSeconds : 0) + taught);
   }, 0);
 }
 
@@ -296,7 +311,7 @@ export function stepResearch(c: Ctx, dt: number) {
     if (!col) break;
     const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
     const bag = count(s.inventory, col.id) >= 1;
-    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
+    const rate = (bag ? researchFactor(s, rules) / teach : 0) + schools.reduce((n, p) => n + paceFactor(s, rules, p) * crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     if (rate <= 0) break; // the colour is missing: the lesson stops
     const toNext = (1 - r.acc) / rate;
     if (toNext > left + 1e-12) {

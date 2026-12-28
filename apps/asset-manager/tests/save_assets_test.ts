@@ -17,7 +17,7 @@ Deno.test("an Iso game world: its items, by label", async () => {
 });
 
 Deno.test("a game of Iso game 2: its buildings, ways and people", async () => {
-  const content = await save("iso2/partie2-vallee-age-2-jour-5.json");
+  const content = await save("iso2/partie3-valee-age-2-day-16.json");
   const read = iso2AssetCounts(content.save, checkRules(JSON.parse(await readGameText())).rules);
   const used = matchAssets(read.counts, groups, read.optional, read.kinds);
   assert([...used.counts.keys()].some((l) => l.startsWith("bld_")));

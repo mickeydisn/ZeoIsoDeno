@@ -1,14 +1,14 @@
 /**
- * What the growing craft yard of age 2 may grow: the nine trades of the age, the same blocks two tiles by two the works
- * of age 4 take (craftsKinds.ts, `OLD_TILES`), a paved square and the decorations, laid out by research.ts as the
- * village of the age is: no picture more. The kinds are named as the units of the rules. Pure.
+ * What the growing craft yard of age 2 may grow: the nine trades of the age as houses two tiles wide (slim.ts), those the
+ * works of age 4 take (craftsKinds.ts), a paved square and the decorations, laid out by research.ts. The kinds are named
+ * as the units of the rules. Pure.
  */
-import { type CraftKind, oldTrade } from "./craftsKinds.ts";
+import { CRAFT_KINDS, type CraftKind } from "./craftsKinds.ts";
 import { type Family, familyWith } from "./researchKinds.ts";
 
 export const CRAFTS2_TRADES = ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter"] as const;
 export const CRAFTS2_KINDS: Readonly<Record<string, CraftKind>> = {
-  ...Object.fromEntries(CRAFTS2_TRADES.map((t) => [t, oldTrade(2, t, t)])),
+  ...Object.fromEntries(CRAFTS2_TRADES.map((t) => [t, CRAFT_KINDS[`${t}2`]])),
   // the middle of the court of the research of the age, its sundial and beds: a garden of game/courts.ts
   patio2: { age: 2, w: 3, d: 3, tall: 1, gives: "seats" },
   worker: { age: 2, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },

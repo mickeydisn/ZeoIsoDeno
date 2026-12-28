@@ -7,22 +7,29 @@ import { courtTiles, openOf, opensOn } from "../../../../../../libs/engine/game/
 import { levelsOf } from "../../../../../../libs/engine/game/growing.ts";
 import { endLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
-import { key, SIDES } from "./geo.ts";
+import { type Ground, key, SIDES } from "./geo.ts";
 
 export type CourtLevels = ReadonlyMap<string, number>;
 
 const NONE: CourtLevels = new Map();
-let kept: { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unknown[]; tiles: CourtLevels } | null = null;
+let kept: { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unknown[]; tiles: CourtLevels; levelled: boolean } | null = null;
 
-/** The court tiles and their level, asked for each person at each frame: made again only when a building or a path changed. */
-export function courtsOf(s: Partial<Pick<GameState, "placed">> & Pick<GameState, "paths">): CourtLevels {
+/**
+ * The court tiles and their level, asked for each person at each frame: made again only when a building or a path changed.
+ * `land`: where the paths lie, for the joints (libs/engine/game/joints.ts) that open by a height only.
+ */
+export function courtsOf(s: Partial<Pick<GameState, "placed" | "bridges" | "decks">> & Pick<GameState, "paths">, land?: Ground): CourtLevels {
   const { placed, paths } = s;
   if (!placed) return NONE;
+  if (kept && !kept.levelled && land) kept = null;
   if (kept?.placed === placed && kept.paths === paths) return kept.tiles;
   // time makes the list anew at each step, not the tiles of a building
   const shapes = placed.flatMap((p) => p.grow?.grown.length ? [p.grow.closed, p.x, p.y] : []);
   if (kept?.paths === paths && kept.shapes.length === shapes.length && shapes.every((v, i) => v === kept!.shapes[i])) kept.placed = placed;
-  else kept = { placed, paths, shapes, tiles: courtTiles({ placed, paths }) };
+  else {
+    const level = land && (() => (x: number, y: number) => s.decks?.[key(x, y)] ?? (s.bridges?.[key(x, y)] ? undefined : Math.round(land.level(x, y))));
+    kept = { placed, paths, shapes, tiles: courtTiles({ placed, paths }, level), levelled: !!land };
+  }
   return kept.tiles;
 }
 

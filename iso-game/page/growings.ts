@@ -4,6 +4,9 @@
  * and the tiles lit while the player chooses what to take down.
  */
 import { tileKey } from "@iso-engine/game/graph.ts";
+import { jointTiles } from "@iso-engine/game/courts.ts";
+import type { PathLevel } from "@iso-engine/game/joints.ts";
+import { withJoints } from "./jointPaving.ts";
 import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growTypes.ts";
 import type { Solids } from "@iso-engine/game/solids.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
@@ -26,6 +29,8 @@ const FLOOR = /_(yard|ground|path|way)_/;
 
 interface Shown {
   key: string;
+  /** The tiles of its joints with the paths (game/joints.ts): another set when they change. */
+  joint?: ReadonlySet<string>;
   /** As the state has it: what is walked into, lit, and drawn when no scene runs. */
   tiles: LayoutTile[];
   /** The step or the removal that plays. Another one that comes meanwhile waits for its end. */
@@ -131,6 +136,8 @@ export class Growings {
   /** How many times faster than planned a scene of this building plays, asked as it begins. */
   pace: (p: Placed) => number = () => 1;
   private scenes = 0;
+  /** The levels of the path tiles, for the joints of the quarters. */
+  levels: (s: GameState) => PathLevel | undefined = () => undefined;
   private earth: Set<string> | null = null;
   /** The town ground given to the drawing, by tile, and the yards it was read with. */
   private paved = new Map<string, string>();
@@ -165,6 +172,9 @@ export class Growings {
       this.takenKey = key, this.earth = null;
       this.taken = new Set(s.placed.flatMap((p) => p.grow ? [] : p.cells.map((c) => tileKey(c.x, c.y))));
     }
+    // a monument being built is shown as a site (stateThings.ts): the tiles of its block draw nothing until it is done
+    const sites = new Map<number, string[]>();
+    for (const q of s.placed) if (q.part && !q.built && q.stage !== undefined) sites.set(q.part.of, [...sites.get(q.part.of) ?? [], ...q.cells.map((c) => tileKey(c.x, c.y))]);
     for (const p of s.placed) {
       const g = p.grow, config = g ? this.configOf(p.build) : undefined;
       if (!g || !config) continue;
@@ -178,14 +188,19 @@ export class Growings {
         continue;
       }
       alive.add(p.id);
-      const key = `${g.cuts ?? 0},${g.grown.length},${g.closed.length}`, was = this.shown.get(p.id);
+      const hidden = new Set(sites.get(p.id)), key = `${g.cuts ?? 0},${g.grown.length},${g.closed.length},${hidden.size}`, was = this.shown.get(p.id);
       const now: Shown = was ?? { key: "", tiles: [], drawn: [] };
-      if (key !== now.key) {
-        now.tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
+      const joint = jointTiles(s, p, () => this.levels(s));
+      if (key !== now.key || joint !== now.joint) {
+        // a joint that opens or closes is no growth: no scene for it
+        const paved = key === now.key && !now.scene && now.drawn === now.tiles, laid = withJoints(p, joint, s.paths);
+        now.tiles = layoutOf(cfg, laid.names, g.grown, laid.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }))
+          .map((t) => hidden.has(tileKey(t.x, t.y)) ? { ...t, items: [] } : t);
+        now.joint = joint;
         now.key = key;
         now.climbs = climbsOf(p, now.tiles);
         // seen for the first time (a game read again): as it is
-        if (!was && !this.bare.has(p.id)) now.drawn = now.tiles;
+        if (paved || (!was && !this.bare.has(p.id))) now.drawn = now.tiles;
         this.dirty.add(p.id);
       }
       if (now.scene) {

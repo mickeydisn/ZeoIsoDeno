@@ -1,10 +1,8 @@
 /**
- * Who works in a growing building: each trade has one place for each of its units; decoration gives none but a size
- * cannot be reached without it; an older save (one crew for the whole building, speed bonuses) is brought to this.
+ * Who works in a growing building: each trade has one place for each of its units; decoration gives none; an older save (one crew for the whole building, speed bonuses) is brought to this.
  */
 import { assert, assertEquals } from "@std/assert";
 import { placesOf, wantedOf } from "../conf.ts";
-import { growRoom } from "../growing.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import { checkRules } from "../rules.ts";
@@ -51,10 +49,9 @@ Deno.test("no kind of a growing building gives workers or speed; `worker` is dec
   assertEquals(build("grow_craft1").grows!.kinds.filter((k) => k.gives?.work?.worked).map((k) => k.gives!.work!.worked), [0.5, 0.5]);
 });
 
-Deno.test("places are the units grown of the trade; a school unit has those of a school, a field none", () => {
+Deno.test("places are the units grown of the trade; a field has none", () => {
   const s = yard("grow_craft2", [["carpenter", 3], ["ropewalk", 1], ["worker", 2]]);
   assertEquals([places(s, 101), places(s, 102), wanted(s, 101), levelSpeed(build("carpenter"), of(s, 101))], [3, 1, 3, 1]);
-  assertEquals(places(yard("grow_craft1", [["school", 1], ["slab", 1], ["hearth", 1]]), 101), build("school").places ?? 1);
   const farm = yard("grow_farm2", [["field", 3], ["garden", 2], ["kitchen", 2], ["reaper", 4], ["stable", 1]]);
   assertEquals([101, 102, 103, 104, 105].map((id) => places(farm, id)), [0, 0, 2, 4, 0]);
 });
@@ -69,20 +66,6 @@ Deno.test("a trade never takes places from another; the - and + go from 0 to its
   }
   s = act(s, { type: "configure", id: 101, set: { crew: 1 } }).state;
   assertEquals([at(s, 101), wanted(s, 101), wanted(s, 102)], [1, 1, 1]);
-});
-
-Deno.test("decoration is still required: no building of these reaches its sizes without it", () => {
-  for (const id of ["grow_craft1", "grow_craft2", "grow_craft3", "grow_farm2"]) {
-    const g = build(id).grows!, unlocks = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
-    let without: { kind: string; n: number }[] = [];
-    for (;;) {
-      const next = growRoom(g, [], without, unlocks).next.find((k) => k !== "worker");
-      if (!next) break;
-      without = [...without, { kind: next, n: 1 }];
-    }
-    assert(without.length < g.max, `${id}: ${without.length} of ${g.max} without decoration`);
-    assert(growRoom(g, [], without, unlocks).next.includes("worker"), id);
-  }
 });
 
 Deno.test("an older save: decoration stays, speed goes, numbers come down, the extra people are free", () => {

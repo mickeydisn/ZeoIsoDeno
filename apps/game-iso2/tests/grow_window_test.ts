@@ -67,7 +67,7 @@ Deno.test("the window has its tabs, one row for each work part, and nothing that
   // the size only, in its own tab: no number of workers for the whole building
   tab("amelioration");
   named();
-  assertEquals(find((e) => e.classList.contains("i2-grow-gauge")).length, 1);
+  assertEquals(find((e) => e.classList.contains("i2-q-meters")).length, 1);
 });
 
 Deno.test("recipes are ticked one by one, and one stays", () => {
@@ -197,29 +197,51 @@ function cardsOf(build: string, done: { kind: string; n: number }[], mode: "buil
   const press = (test: (e: El) => boolean) => (dialog.all().find(test) as unknown as { onclick(): void }).onclick();
   press((e) => e.dataset.tab === "amelioration");
   press((e) => e.dataset.mode === mode);
-  return new Map(dialog.all().filter((e) => e.dataset.kind && e.classList.contains("i2-pick")).map((e) => {
-    const shown = e.all().filter((x) => x.classList.contains("i2-delta")).map((x) => x.textContent);
-    assert(shown.length <= 4);
-    return [e.dataset.kind!, { why: e.all().find((x) => x.classList.contains("why"))?.textContent, shown, all: [...shown, ...(e as unknown as { title: string }).title.split("\n").slice(1)] }];
+  return new Map(dialog.all().filter((e) => e.dataset.kind && (e.classList.contains("i2-pick") || e.classList.contains("i2-q-card"))).map((e) => {
+    // a quarter's cards to build have their own lines and say their reason in the place of the cost
+    const q = e.classList.contains("i2-q-card");
+    const shown = q ? e.all().find((x) => x.className === "lines")!.all().filter((x) => x.tag === "small").map((x) => x.textContent) : e.all().filter((x) => x.classList.contains("i2-delta")).map((x) => x.textContent);
+    assert(shown.length <= (q ? 5 : 4), `${e.dataset.kind}: ${shown}`);
+    const why = q ? (e.classList.contains("shut") ? e.all().find((x) => x.className === "cost")!.textContent : undefined) : e.all().find((x) => x.classList.contains("why"))?.textContent;
+    return [e.dataset.kind!, { why, shown, all: [...shown, ...(e as unknown as { title: string }).title.split("\n").slice(1)] }];
   }));
 }
 
-Deno.test("every kind of every growing building says what it gives, and what is lost with it", () => {
+/** Each growing building: what its cards to build say and what its cards to take down say, kind by kind (a monument has its own tab). */
+function everyKind(check: (at: string, k: { way?: boolean; role?: string }, won: { why?: string; shown: string[] }, lost: { all: string[] }) => void) {
   for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
     const g = def.grows!, add = cardsOf(def.id, [], "build"), less = cardsOf(def.id, g.kinds.map((k) => ({ kind: k.id, n: 1 })), "down");
-    for (const k of g.kinds) {
-      const won = add.get(k.id)!, lost = less.get(k.id)!;
-      assert(won?.shown.some((l) => l.startsWith("+ ")), `${def.id} ${k.id}`);
-      for (const line of won.all) assert(lost.all.includes(line.replace(/^\+/, "−")), `${def.id} ${k.id}: ${line} / ${lost.all}`);
-    }
+    for (const k of g.kinds.filter((k) => k.role !== "monument")) check(`${def.id} ${k.id}`, k, add.get(k.id)!, less.get(k.id)!);
   }
+}
+
+Deno.test("every kind of every growing building says what it gives, or why it is closed", () => {
+  everyKind((at, k, won, lost) => {
+    assert(won, `${at}: no card to build`);
+    assert(lost, `${at}: no card to take down`);
+    // a piece of path says nothing to build; the others say something
+    // a key only opens other blocks: its card has its text
+    if (!k.way && k.role !== "key") assert(won.why || won.shown.length, `${at}: says nothing`);
+  });
+});
+
+Deno.test("what a block gives when it comes is said lost when it is taken down: beds, goods, bonus, places of a court", () => {
+  const bad: string[] = [];
+  everyKind((at, k, won, lost) => {
+    if (won.why) return;
+    for (const line of won.shown.filter((l) => /^[+−] /.test(l) && l !== "+ 1 décor")) {
+      const back = line.startsWith("+") ? line.replace(/^\+/, "−") : line.replace(/^−/, "+");
+      if (!lost.all.includes(back)) bad.push(`${at}: ${line}`);
+    }
+  });
+  assertEquals(bad, []);
 });
 
 Deno.test("a storage, a home, a craft and a classic building in detail", () => {
-  assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)"]);
-  assert(cardsOf("grow_home3", [], "build").get("house3")!.shown.includes("+ 7 lits d'artisans"));
+  assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)", "Prend 1 place"]);
+  assert(cardsOf("grow_home3", [], "build").get("house3")!.shown.includes("+ 4 lits d'artisans"));
   const carpenter = cardsOf("grow_craft2", [], "build").get("carpenter")!.shown;
-  assertEquals(carpenter, ["+ 1 place de charpentier", "+ 12 planche/min"]);
+  assertEquals(carpenter, ["+ 1 place de charpentier", "+ 12 planche/min", "Prend 1 place"]);
   assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "down").get("carpenter")!.shown.some((l) => l.startsWith("Le métier ferme")));
   // the next one of the same trade counts for 80 %
   assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "build").get("carpenter")!.shown.includes("+ 9,6 planche/min"));
@@ -229,14 +251,19 @@ Deno.test("a storage, a home, a craft and a classic building in detail", () => {
   assertEquals(levelLines(v, p, 2).map((l) => l.text), ["12 → 15 planche/min"]);
   const into = intoLines(v, p, rules.builds.find((b) => b.id === "mur")!);
   assert(into.some((l) => l.text === "− 2 places de travail"), JSON.stringify(into));
-  assertEquals(kindGains(v, rules.builds.find((b) => b.id === "grow_home1")!, rules.builds.find((b) => b.id === "grow_home1")!.grows!.kinds.find((k) => k.id === "pit")!, 0).map((g) => g.text), ["Décor"]);
+  assertEquals(kindGains(v, rules.builds.find((b) => b.id === "grow_home1")!, rules.builds.find((b) => b.id === "grow_home1")!.grows!.kinds.find((k) => k.id === "thing1")!, 0).map((g) => g.text), ["Décor"]);
 });
 
 Deno.test("a full composed building sends to its level, which says the pieces and the beds it adds", () => {
   for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
+    // one size only: full is for good, there is no level to send to
+    if (def.grows!.sizes!.length < 2) continue;
     const g = def.grows!, cards = cardsOf(def.id, [{ kind: g.first ?? g.kinds.find((k) => !k.way)!.id, n: g.sizes![0] }], "build");
-    const open = [...cards].filter(([id]) => !g.kinds.find((k) => k.id === id)!.unlock && !g.kinds.find((k) => k.id === id)!.way).map(([, c]) => c.why);
-    assert(open.length && open.every((w) => w === "Améliore le bâtiment pour continuer"), `${def.id} ${open}`);
+    // some cards say the quarter is full, and none of the blocks may still be ordered
+    const blocks = [...cards].filter(([id]) => !g.kinds.find((k) => k.id === id)!.way);
+    assert(blocks.some(([, c]) => c.why === "Quartier plein : améliore-le"), `${def.id} ${blocks.map(([, c]) => c.why)}`);
+    const useful = blocks.filter(([id]) => !g.kinds.find((k) => k.id === id)!.role);
+    assert(useful.every(([, c]) => c.why !== undefined), `${def.id} ${useful.map(([id, c]) => `${id}:${c.why}`)}`);
     page();
     const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
     const p = { id: 1, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(1, 0, 1), done: [] } } as Placed;
@@ -270,15 +297,17 @@ Deno.test("the level card can be clicked without the materials; once ordered it 
   assertEquals(acts, [{ type: "riseBring", id: 1 }, { type: "riseCancel", id: 1 }]);
 });
 
-Deno.test("each piece says the age it comes from, and the buttons show the pieces of one age", () => {
+Deno.test("a piece of a later age than its building waits for a research", () => {
+  const early = rules.builds.filter((x) => x.grows && !x.hidden).flatMap((b) => b.grows!.kinds.filter((k) => !(kindAge(rules, b, k) >= 1 && (kindAge(rules, b, k) <= b.age || k.unlock))).map((k) => `${b.id} ${k.id}`));
+  assertEquals(early, []);
+});
+
+Deno.test("each piece has the age it comes from; a filter shows the blocks of one use", () => {
   const def = (id: string) => rules.builds.find((b) => b.id === id)!;
   const age = (build: string, kind: string) => kindAge(rules, def(build), def(build).grows!.kinds.find((k) => k.id === kind)!);
   assertEquals(["hut", "patch", "cabin2", "wing3", "town4"].map((k) => age("grow_home4", k)), [1, 1, 2, 3, 4]);
   assertEquals([age("grow_craft2", "smelter"), age("grow_craft3", "smelter")], [2, 3]); // one id, two works
   assertEquals([age("grow_store4", "granary"), age("grow_store4", "ware"), age("grow_craft3", "yard")], [2, 4, 3]);
-  for (const b of rules.builds.filter((x) => x.grows && !x.hidden)) {
-    for (const k of b.grows!.kinds) assert(kindAge(rules, b, k) >= 1 && (kindAge(rules, b, k) <= b.age || k.unlock), `${b.id} ${k.id}`);
-  }
 
   const { s, d, find, tab } = setup();
   const p = s.placed.find((x) => x.id === 100)!;
@@ -287,14 +316,13 @@ Deno.test("each piece says the age it comes from, and the buttons show the piece
   p.grow = { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done: [{ kind: "cabin2", n: 1 }] };
   d.render(s);
   tab("amelioration");
-  const names = () => find((e) => e.classList.contains("i2-pick")).map((e) => e.dataset.kind).filter(Boolean);
-  const button = (a: string) => find((e) => e.tag === "button" && e.dataset.age === a)[0] as unknown as { onclick(): void; textContent: string };
-  assertEquals(["", "1", "2"].map((a) => button(a).textContent), ["Tout", "1", "2"]);
-  const all = names();
-  button("1").onclick();
-  assertEquals(names().sort(), ["hut", "longhut", "oval", "patch", "shade", "twin"]);
-  assertEquals(new Set(find((e) => e.className === "i2-age").map((e) => e.textContent)), new Set(["Âge 1"]));
-  button("").onclick();
+  // the cards of a quarter are filtered by what a block is for
+  const names = () => find((e) => e.classList.contains("i2-q-card")).map((e) => e.dataset.kind);
+  const filter = (id: string) => (find((e) => e.tag === "button" && e.dataset.kinds === id)[0] as unknown as { onclick(): void }).onclick();
+  const all = names(), role = (k: string) => def("grow_home2").grows!.kinds.find((x) => x.id === k)!.role;
+  filter("d");
+  assert(names().length > 0 && names().every((k) => role(k!) === "decor" || role(k!) === "rest"), String(names()));
+  filter("");
   assertEquals(names(), all);
   // its level: the card says its age too
   const mode = find((e) => e.dataset.mode === "level")[0] as unknown as { onclick(): void };

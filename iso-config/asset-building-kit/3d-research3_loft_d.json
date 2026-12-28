@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 3: loft, tiles from 27",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_wall_0_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_wall_0_3", "keyR": 0, "h": 3 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_wall_1_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_wall_1_3", "keyR": 0, "h": 3 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_wall_2_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_wall_2_3", "keyR": 0, "h": 3 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_door_0_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_door_0_3", "keyR": 0, "h": 3 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-research3_loft_d_door_1_3", "keyR": 0, "h": 3 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_door_2_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_door_2_3", "keyR": 0, "h": 3 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_corner_0_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_corner_0_3", "keyR": 0, "h": 3 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_corner_1_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_corner_1_3", "keyR": 0, "h": 3 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research3_loft_d_corner_2_2", "keyR": 0, "h": 2 }, { "key": "3d-research3_loft_d_corner_2_3", "keyR": 0, "h": 3 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research3_loft_d" }
+}

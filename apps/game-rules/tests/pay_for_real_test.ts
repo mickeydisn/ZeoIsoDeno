@@ -1,7 +1,8 @@
 /**
  * Belts and trains are BOUGHT on the real rules, with a normal warehouse and the normal actions: nothing is
  * free. The test fills the store with the exact bill, and only with things `reachAt` says a player can make
- * at that age; then he takes the vials, learns, lays the rails, buys stations, a loco, a wagon, straps, arms.
+ * at that age; then he takes the vials, learns, lays the rails, buys stations, a loco, a wagon, straps.
+ * (the belt arm is no building of its own any more: it is a block of the workshop quarter.)
  *
  *   deno test -A apps/game-rules/tests/pay_for_real_test.ts
  */
@@ -16,7 +17,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { reachAt } from "./reach.ts";
 
 const RESEARCH = ["tuyauterie", "chaudronnerie", "vapeur", "rail_mine", "courroies"];
-const RAILS = 14, STRAPS = 6, ARMS = 2;
+const RAILS = 14, STRAPS = 6;
 const row = (y: number, n: number) => Array.from({ length: n }, (_, x) => ({ x: x + 2, y }));
 
 /** Everything the purchases ask for, added up by item. */
@@ -30,11 +31,10 @@ function bill(rules: Rules): Stack[] {
   add(TRAIN_COSTS.station, 2);
   add(TRAIN_COSTS.loco);
   add(TRAIN_COSTS.wagon);
-  add(rules.builds.find((b) => b.id === "beltarm")!.cost, ARMS);
   return [...all].map(([id, n]) => ({ id, n }));
 }
 
-Deno.test("real purchases: a camp pays research, rails, stations, loco, wagon, straps and arms from its store", async () => {
+Deno.test("real purchases: a camp pays research, rails, stations, loco, wagon and straps from its store", async () => {
   const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
   // trains belong to the transport between towns, set aside by a setting
@@ -72,10 +72,6 @@ Deno.test("real purchases: a camp pays research, rails, stations, loco, wagon, s
   assertEquals([s.rail!.stations.length, s.rail!.trains.length, s.rail!.trains[0].wagons], [2, 1, 1]);
   send({ type: "path", tiles: row(8, STRAPS), on: true, kind: "strap" });
   assertEquals(s.belts![0].tiles.length, STRAPS);
-  // an arm is a building: its pieces go from the store to the bag first
-  for (const x of rules.builds.find((b) => b.id === "beltarm")!.cost) send({ type: "take", id: store.id, item: x.id, n: x.n * ARMS });
-  for (let i = 0; i < ARMS; i++) send({ type: "place", build: "beltarm", x: i + 1, y: 1, r: 0, cells: [{ x: i + 1, y: 1 }] });
-  assertEquals(s.placed.filter((p) => p.build === "beltarm").length, ARMS);
   // all of it was paid: nothing is left of the bill
   for (const x of shopping) assertEquals(inStore(x.id) + count(s.inventory, x.id), 0, `left over: ${x.id}`);
 });

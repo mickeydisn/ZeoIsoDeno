@@ -6,7 +6,7 @@ import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { guide } from "../../../web/gameUi/tutorial.ts";
 import { courtOf, isWayTile } from "../courts.ts";
 import { bedGroups } from "../dwellers.ts";
-import { growRoom, growsOf, newGrow } from "../growing.ts";
+import { newGrow } from "../growing.ts";
 import { growRemovable } from "../growRemove.ts";
 import { progressOf } from "../objectives.ts";
 import { availableBuilds } from "../rules.ts";
@@ -43,8 +43,10 @@ Deno.test("the rules name the pieces the generator knows, with their beds and wh
       if (k.id === HOME_COURT[n] || k.way) continue; // nor do the free pieces of way
       const own = HOME_KINDS[k.id];
       assert(homesUpTo(n).includes(k.id), k.id);
-      assertEquals([k.gives?.beds, k.target], [own.beds, k.id]);
-      if (own.beds) assertEquals([k.gives!.dweller, k.gives!.dwellerAge], [WHO[own.age], own.age], k.id);
+      // a court, a rest, a decor or a bonus of a quarter lodges nobody (a porch of old keeps no bed either)
+      const role = k.role && k.role !== "key";
+      assertEquals([!!k.gives?.beds, k.target], [!role && !!own.beds, k.id], k.id); // how many is the rules' own
+      if (k.gives?.beds) assertEquals([k.gives!.dweller, k.gives!.dwellerAge], [WHO[own.age], own.age], k.id);
     }
     assertEquals([d.dweller, d.dwellerAge], [WHO[n], n]);
     assert(BUILDINGS[d.grows!.config].startTileOptions[0].name!.length && HOME_COURT[n]);
@@ -60,7 +62,7 @@ for (const n of HOMES) {
     assertEquals(p().grow!.done, [{ kind: d.grows!.first!, n: 1 }]);
     p().level = 3; // its top size
     for (let i = 0, k = 0; units(p()) < d.grows!.max && i < d.grows!.max + 8; i++) {
-      const next = growRoom(growsOf(rules, p())!, p().grow!.done, [], g.s.unlocks).next, before = bedsOf(g.s, rules, p(), true), kind = next[k++ * 5 % next.length], had = units(p());
+      const next = g.room(id).next, before = bedsOf(g.s, rules, p(), true), kind = next[k++ * 5 % next.length], had = units(p());
       g.order(id, kind);
       if (units(p()) > had) assertEquals(bedsOf(g.s, rules, p(), true) - before, def(`grow_home${n}`).grows!.kinds.find((q) => q.id === kind)!.gives?.beds ?? 0, kind);
     }
@@ -79,7 +81,7 @@ for (const n of HOMES) {
     const base = bedsOf(g.s, rules, p(), true);
     g.finish(id);
     for (let i = 0; i < 7; i++) {
-      const next = growRoom(growsOf(rules, p())!, p().grow!.done, [], g.s.unlocks).next;
+      const next = g.room(id).next;
       g.order(id, next[i * 5 % next.length]);
     }
     for (let left = units(p()); left > 0; left--) {
@@ -93,13 +95,14 @@ for (const n of HOMES) {
 }
 
 Deno.test("a new game houses its first people: the first home stands for the hut in the quest and the tutorial", () => {
-  const g = game(1), quest = rules.objectives.find((o) => o.id === "m_hut")!, fire = g.put("campfire", 8, 8);
-  assert(fire);
+  const g = game(1), quest = rules.objectives.find((o) => o.id === "m_hut")!;
   assertEquals(progressOf(quest.when, g.s, rules).have, 0);
   g.s.done = rules.objectives.slice(0, rules.objectives.indexOf(quest)).map((o) => o.id);
   const id = g.put("grow_home1", 4, 0);
   assertEquals(progressOf(quest.when, g.s, rules).have, 1);
   assert(guide(g.s, rules, 50, null)?.id !== "hut");
+  g.finish(id);
+  g.order(id, "hearth"); // the fire draws them: it is a block of the quarter now
   g.s.calm = false;
   for (let i = 0; i < 600 && g.s.citizens.length < 2; i++) g.step(1);
   assertEquals(g.s.citizens.length >= 2 && g.s.citizens.every((z) => z.home === id), true);
@@ -203,10 +206,7 @@ Deno.test("the stone houses of age 4 are laid tile by tile: inner corners, and e
   g.at(id).level = 3;
   // the houses of stone first, whatever else the rules ask for between them
   const stone = ["town4", "step4", "town4", "gate4", "tall4", "step4", "town4", "step4"];
-  for (let i = 0; i < 16 && stone.length; i++) {
-    const next = growRoom(growsOf(rules, g.at(id))!, g.at(id).grow!.done, [], g.s.unlocks).next;
-    g.order(id, next.includes(stone[0]) ? stone.shift()! : next.find((k) => !stone.includes(k)) ?? next[0]);
-  }
+  for (const k of stone) g.bring(id, k);
   const { names, grown, closed } = g.at(id).grow!, top = new Map([...grown, ...closed].map((c) => [`${c[0]},${c[1]}`, c]));
   const house = (c?: number[]) => !!c && /^(Town4|Step4|Tall4|Gate4)(End|Line|Turn|Fork)\d$/.test(names[c[2]]);
   let corners = 0;

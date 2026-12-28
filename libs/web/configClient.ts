@@ -193,17 +193,17 @@ export class ConfigClient {
   // ---------- pipeline ----------
 
   /**
-   * Has the server bring `key` ("domain/name") and what reads it up to date
+   * Has the server bring `key` ("domain/name", or several) and what reads it up to date
    * (no key: every config); `force` renders every output of `key` again.
    * Answers once done, with what the runs did.
    */
   async build(
-    key?: string,
+    key?: string | readonly string[],
     opts: { force?: boolean } = {},
   ): Promise<RunReport[]> {
     const done = await fetchJson<{ reports: RunReport[] }>(
       `${CONFIG_API}/build`,
-      jsonBody("POST", { key, force: opts.force }),
+      jsonBody("POST", { ...(typeof key === "string" ? { key } : { keys: key }), force: opts.force }),
     );
     return done.reports;
   }

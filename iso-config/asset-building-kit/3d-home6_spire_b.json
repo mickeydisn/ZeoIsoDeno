@@ -13,8 +13,7 @@
             { "key": "3d-home6_spire_b_wall_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-home6_spire_b_wall_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-home6_spire_b_wall_0_4", "keyR": 0, "h": 4 },
-            { "key": "3d-home6_spire_b_wall_0_5", "keyR": 0, "h": 5 },
-            { "key": "3d-home6_spire_b_wall_0_6", "keyR": 0, "h": 6 }
+            { "key": "3d-home6_spire_b_wall_0_5", "keyR": 0, "h": 5 }
           ]
         },
         {
@@ -38,8 +37,7 @@
             { "key": "3d-home6_spire_b_wall_2_2", "keyR": 0, "h": 2 },
             { "key": "3d-home6_spire_b_wall_2_3", "keyR": 0, "h": 3 },
             { "key": "3d-home6_spire_b_wall_2_4", "keyR": 0, "h": 4 },
-            { "key": "3d-home6_spire_b_wall_2_5", "keyR": 0, "h": 5 },
-            { "key": "3d-home6_spire_b_wall_2_6", "keyR": 0, "h": 6 }
+            { "key": "3d-home6_spire_b_wall_2_5", "keyR": 0, "h": 5 }
           ]
         }
       ]

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Harvest Camp: cart4",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_cart4_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_cart4_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_cart4_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_cart4_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "harvest1_cart4" }
+}

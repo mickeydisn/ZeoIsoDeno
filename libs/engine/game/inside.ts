@@ -78,7 +78,7 @@ function ownOf(cells: Point[]): ReadonlySet<string> {
  * nearest its middle (`mid`). Null: another building, or no way.
  */
 export function wayFrom(s: GameState, p: Placed, mid: Point, toward: Point, door = false): Point[] | null {
-  const of = host(s, p), walk = openOf(of);
+  const of = host(s, p), walk = openOf(of, s);
   if (!walk) return null;
   const own = ownOf(of.cells), key = `${mid.x},${mid.y}>${toward.x},${toward.y}${door ? "d" : ""}`;
   let kept = ways.get(walk);

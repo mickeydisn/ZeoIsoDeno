@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: gym",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "gym7",
+    "from": 12,
+    "count": 3
+  }
+}

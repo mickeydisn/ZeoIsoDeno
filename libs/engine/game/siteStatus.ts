@@ -3,7 +3,7 @@
  * say, asked to the rules of the builders (builders.ts, siteHelp.ts, building.ts) so the words never lie. Also the
  * action `siteBring`: the bag gives what it can. Pure.
  */
-import { buildOn, held, reservesNear, waitingStage } from "./building.ts";
+import { buildOn, reservesNear, stageLack, waitingStage } from "./building.ts";
 import { coming, depotsOf, haulerReaches, payFromBag } from "./builders.ts";
 import { placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
@@ -53,6 +53,8 @@ export interface SiteStatus {
   materials: SiteMaterial[];
   /** What no reserve holds (nor the bag, for a stage). */
   short: Stack[];
+  /** A stage that waits for the town to grow. */
+  people?: { have: number; need: number };
   helpers: SiteHelper[];
   state: SiteState;
 }
@@ -84,7 +86,8 @@ export function siteStatus(s: GameState, rules: Rules, p: Placed): SiteStatus | 
     inReserves: near.reduce((n, q) => n + amountOf(q.store, x.id), 0),
     onWay: staged ? 0 : coming(c, p.id, x.id),
   }));
-  const short = materials.map((m) => ({ id: m.id, n: staged ? m.need - held(s, near, m.id) : m.inReserves > 0 ? 0 : m.need - m.brought - m.onWay })).filter((x) => x.n > 0);
+  const lack = staged ? stageLack(s, rules, p) : null;
+  const short = lack?.items ?? materials.map((m) => ({ id: m.id, n: m.inReserves > 0 ? 0 : m.need - m.brought - m.onWay })).filter((x) => x.n > 0);
   const helpers: SiteHelper[] = [];
   for (const z of s.citizens) {
     const who = { id: z.id, name: z.name };
@@ -97,8 +100,9 @@ export function siteStatus(s: GameState, rules: Rules, p: Placed): SiteStatus | 
     staged,
     materials,
     short,
+    ...(lack?.people ? { people: lack.people } : {}),
     helpers,
-    state: stateOf(c, p, staged, materials, short, helpers),
+    state: lack?.people ? "missing" : stateOf(c, p, staged, materials, short, helpers),
   };
 }
 

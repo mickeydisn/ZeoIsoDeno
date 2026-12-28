@@ -11,26 +11,12 @@ import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
 import { tileKey } from "../../../../libs/engine/game/field.ts";
 import { growGround, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
 import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
-import type { GameState, Point, Rules, WorldView } from "../../../../libs/engine/game/types.ts";
+import type { Plant, Sight } from "../../../../libs/engine/game/mayor/sight.ts";
+import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
 
-export interface Plant extends Point {
-  sheet: string;
-  label: string;
-  /** What it gives, for the robot's own searches. */
-  item?: string;
-  /** The second thing it gives (the resin of a pine). */
-  also?: string;
-}
-
-export interface RobotWorld {
-  view: WorldView;
-  /** The plants within `r` tiles. */
-  around(x: number, y: number, r: number): Plant[];
+export interface RobotWorld extends Sight {
   /** How many plants give `item` within `r` tiles (all of them, taken or not). */
   density(item: string, x: number, y: number, r: number): number;
-  water(x: number, y: number): boolean;
-  /** Every plant that gives `item`. */
-  of(item: string): Plant[];
 }
 
 const HALF = 288;

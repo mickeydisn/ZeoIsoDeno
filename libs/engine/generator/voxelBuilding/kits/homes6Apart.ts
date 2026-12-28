@@ -1,8 +1,8 @@
 /**
- * Homes of age 6 that stand apart: lift tower, winter garden, bistro, living pods, spiral spire, bubble houses, aerial
+ * Homes of age 6 that stand apart: living pods, spiral spire, bubble houses, aerial
  * tram stop, twin towers, hive of cubes. Ivory, glass and light, gardens everywhere; chrome for ribs and posts, coral, mint and rose. Pure.
  */
-import { apron, beam, box, cyl, disc, dome, drawn, lamp, type Model, moved, neck6, one, planter, polar, portal, type Primitive, Q, type Rect, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, cyl, disc, dome, drawn, lamp, type Model, moved, one, planter, polar, portal, type Primitive, Q, type Rect, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { stepped } from "./homes6Towers.ts";
 
 /** A flat shape seen from both sides. */
@@ -22,9 +22,9 @@ function solid(role: string, x: number, y: number, k: [number, number][], n = 14
 }
 const ball = (role: string, x: number, y: number, z: number, r: number, rng: Rng, j = 0.2, rz = r): Primitive => rock(role, x, y, z, r, r, rz, rng, j, 0);
 /** A tree with a round crown. */
-const tree = (x: number, y: number, z: number, r: number, h: number, rng: Rng): Primitive[] => [rod([x, y, z], [x, y, z + h], 0.045, 0.03, "wood6B", 6), ball("leaf", x, y, z + h + r * 0.5, r, rng), ball("leafC", x - r * 0.45, y - r * 0.45, z + h + r * 0.75, r * 0.6, rng), ball("leafB", x + r * 0.5, y + r * 0.1, z + h + r * 0.25, r * 0.6, rng)];
+export const tree = (x: number, y: number, z: number, r: number, h: number, rng: Rng): Primitive[] => [rod([x, y, z], [x, y, z + h], 0.045, 0.03, "wood6B", 6), ball("leaf", x, y, z + h + r * 0.5, r, rng), ball("leafC", x - r * 0.45, y - r * 0.45, z + h + r * 0.75, r * 0.6, rng), ball("leafB", x + r * 0.5, y + r * 0.1, z + h + r * 0.25, r * 0.6, rng)];
 /** A palm: its bent trunk, its fronds that fall. */
-function palm(x: number, y: number, z: number, h: number, k: number, rng: Rng): Primitive[] {
+export function palm(x: number, y: number, z: number, h: number, k: number, rng: Rng): Primitive[] {
   const top: Vec3 = [x + 0.12 * k, y + 0.05 * k, z + h], mid: Vec3 = [x + 0.03 * k, y, z + h * 0.55], out: Primitive[] = [rod([x, y, z], mid, 0.065 * k, 0.05 * k, "wood6", 7), rod(mid, top, 0.05 * k, 0.035 * k, "wood6B", 7)];
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * TAU + rng(), at = (d: number, up: number, s = 0): Vec3 => [top[0] + Math.cos(a) * d * k - Math.sin(a) * s * k, top[1] + Math.sin(a) * d * k + Math.cos(a) * s * k, top[2] + up * k], role = i % 2 ? "leaf" : "leafC";
@@ -34,11 +34,6 @@ function palm(x: number, y: number, z: number, h: number, k: number, rng: Rng): 
 }
 /** A round bed of ivory with its shrubs and flowers. */
 const bed = (x: number, y: number, r: number, rng: Rng, flower = "rose"): Primitive[] => [cyl("shell6B", r, 0.12, x, y, 0, 12), cyl("soil6", r * 0.85, 0.02, x, y, 0.12, 12), ...[0, 1, 2, 3].map((i) => ball(i % 2 ? "leaf" : "leafC", x + Math.cos(i * 1.7) * r * 0.45, y + Math.sin(i * 1.7) * r * 0.45, 0.19, r * 0.42, rng)), ...[0, 1, 2].map((i) => ball(flower, x + Math.cos(i * 2.2 + 3) * r * 0.55, y + Math.sin(i * 2.2 + 3) * r * 0.55, 0.19 + r * 0.38, r * 0.14, rng, 0))];
-/** A ribbon of windows on the side `s` (0 N, 1 E, 2 S, 3 W) of a rectangle whose corners have the radius `r`. */
-function face(s: number, [x0, x1, y0, y1]: Rect, r: number, z: number, h: number, seed = 1, lit = 0.4): Primitive[] {
-  const [a, b, y] = s === 0 ? [x0, x1, y0] : s === 1 ? [y0, y1, -x1] : s === 2 ? [-x1, -x0, -y1] : [-y1, -y0, x0];
-  return turned(ribbon(a + r * 0.75, b - r * 0.75, y - 0.01, z, h, 0.22, lit, seed), s * Q);
-}
 /** A round window that looks along `n` out of the point p. */
 function porthole(p: Vec3, n: Vec3, r: number, rim = "chr6", fill = "lit6"): Primitive[] {
   const l = Math.hypot(...n), at = (d: number): Vec3 => [p[0] + (n[0] / l) * d, p[1] + (n[1] / l) * d, p[2] + (n[2] / l) * d];
@@ -47,127 +42,14 @@ function porthole(p: Vec3, n: Vec3, r: number, rim = "chr6", fill = "lit6"): Pri
 /** A bench of pale wood, its seat along x. */
 const bench = (x: number, y: number, z: number, w: number, turn = 0): Primitive[] => moved(turned([box("chr6", 0.04, 0.16, 0.13, -w / 2 + 0.05, 0, 0), box("chr6", 0.04, 0.16, 0.13, w / 2 - 0.05, 0, 0), box("wood6", w, 0.19, 0.04, 0, 0, 0.13), box("wood6B", w, 0.04, 0.14, 0, 0.11, 0.19)], turn), x, y, z);
 
-// ---------- the lift tower ----------
-function lift(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...apron([-0.97, 0.97, -0.97, 0.97], 0.4, "slab6C", "min6")];
-  // the house: stacked floors, each one set back a little, its terrace a garden
-  for (let f = 0; f < 7; f++) {
-    const z = 0.04 + f * 0.62, k = f % 2 ? 0.1 : 0, rect: Rect = [0.0 + k, 0.93 - k * 0.3, -0.5 + k * 1.6, 0.66], r = 0.27;
-    out.push(slab(f % 2 ? "glass6" : "glass6B", round(rect, r, -0.06), z, z + 0.48), slab("shell6", round(rect, r, 0.02), z + 0.48, z + 0.62));
-    for (const s of [0, 1, 2, 3]) out.push(...face(s, round_(rect, -0.05), r, z + 0.06, 0.4, f * 3 + s));
-    if (f) {
-      const role = ["cor6", "ros6", "min6", "cor6"][(f - 1) % 4];
-      out.push(slab(role, round(rect, r, 0.035), z, z + 0.08));
-      if (f % 2) out.push(box(role, rect[1] - rect[0] - 0.3, 0.1, 0.12, (rect[0] + rect[1]) / 2, -0.52, z), ...[0, 1, 2, 3].map((i) => ball(i % 2 ? "leaf" : "leafC", rect[0] + 0.18 + i * 0.18, -0.52, z + 0.18, 0.1, rng)));
-    }
-  }
-  const T = 0.04 + 7 * 0.62;
-  out.push(slab("leafB", round([0.05, 0.88, -0.42, 0.6], 0.25), T, T + 0.04), ...tree(0.6, 0.3, T, 0.17, 0.2, rng), ...tree(0.3, -0.12, T, 0.11, 0.1, rng), ...planter(0.72, -0.18, T, 0.12, rng));
-  // the tower of glass: open to the front, its panes behind, the cabin lit inside
-  const [tx, ty, R, H] = [-0.42, -0.2, 0.39, 6], at = (a: number, z: number, r = R): Vec3 => [tx + Math.cos(a) * r, ty + Math.sin(a) * r, z];
-  out.push(cyl("shell6B", R + 0.08, 0.22, tx, ty, 0, 16), cyl("glow6", R + 0.095, 0.035, tx, ty, 0.14, 16));
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU + 0.26, b = a + TAU / 12;
-    if (Math.sin(a + 0.26) + Math.cos(a + 0.26) > -0.15) out.push(...leaf(i % 2 ? "glass6" : "glass6C", [at(a, 0.22), at(b, 0.22), at(b, H), at(a, H)], 0.012));
-    if (i % 2 === 0) out.push(rod(at(a, 0.2), at(a, H), 0.022, 0.022, "chr6", 5));
-  }
-  for (let z = 0.95; z <= H; z += 0.88) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26; out.push(beam("chr6", at(a, z, R + 0.01), at(a + TAU / 12, z, R + 0.01), 0.055)); }
-  out.push(rod([tx + 0.1, ty + 0.1, 0.2], [tx + 0.1, ty + 0.1, H], 0.03, 0.03, "glow6", 6));
-  // the cabin and who rides it
-  out.push(cyl("cor6", 0.27, 0.1, tx, ty, 1.86, 12), cyl("lit6", 0.23, 0.42, tx, ty, 1.96, 12), cyl("cor6", 0.27, 0.09, tx, ty, 2.38, 12, 0.18), ...[3.1, 3.9, 4.7].map((a) => box("chr6", 0.025, 0.025, 0.42, tx + Math.cos(a) * 0.235, ty + Math.sin(a) * 0.235, 1.96, a)), box("nav6", 0.08, 0.07, 0.24, ...at(3.9, 1.98, 0.24), 3.9), ball("ros6", ...at(3.9, 2.27, 0.24), 0.05, rng, 0));
-  // the crown: an ivory cap, a little lookout dome
-  out.push(cyl("shell6C", R + 0.09, 0.12, tx, ty, H, 16), cyl("cor6", R + 0.11, 0.04, tx, ty, H + 0.04, 16), cyl("glow6", 0.34, 0.02, tx, ty, H + 0.06, 16), cyl("lit6", 0.3, 0.1, tx, ty, H + 0.08, 16));
-  // the footbridges of glass out of its back
-  for (const z of [1.5, 2.8]) {
-    const x = tx - 0.02, y0 = ty + R - 0.04, y1 = 1.35, L = y1 - y0;
-    out.push(box("shell6", 0.34, L, 0.08, x, (y0 + y1) / 2, z - 0.08), box("glow6", 0.36, L, 0.02, x, (y0 + y1) / 2, z - 0.06), drawn("glass6C", [[x - 0.16, z + 0.34], [x - 0.09, z + 0.43], [x + 0.09, z + 0.43], [x + 0.16, z + 0.34]], "y", y0, y1));
-    for (let i = 0; i <= 3; i++) { const y = y0 + 0.05 + (i * (L - 0.1)) / 3; out.push(box("chr6", 0.035, 0.035, 0.34, x - 0.155, y, z), box("chr6", 0.035, 0.035, 0.34, x + 0.155, y, z), box("chr6", 0.34, 0.035, 0.035, x, y, z + 0.425)); }
-    out.push(box("glass6", 0.02, L, 0.2, x + 0.155, (y0 + y1) / 2, z), box("chr6", 0.025, L, 0.025, x - 0.155, (y0 + y1) / 2, z + 0.16), box("min6", 0.38, 0.06, 0.5, x, y1 - 0.02, z - 0.09), box("lit6", 0.26, 0.062, 0.36, x, y1 - 0.018, z));
-  }
-  // the round entrance and its canopy, the passage at the back
-  out.push(...portal(tx, ty - R - 0.04, 0.32, 0.52, "cor6"), slab("cor6", disc(0.27, tx, ty - R - 0.06), 0.68, 0.73), slab("shell6C", disc(0.21, tx, ty - R - 0.06), 0.73, 0.77), ...neck6(0.3, 0.6, 2, "chr6"));
-  out.push(...planter(0.3, -0.76, 0, 0.14, rng), ...planter(0.72, -0.74, 0, 0.14, rng, "yellow"), ...lamp(-0.82, 0.55, 1.0, 0.2), ...bed(-0.74, -0.74, 0.17, rng));
-  return out;
-}
-/** A rectangle grown by g. */
-function round_([x0, x1, y0, y1]: Rect, g: number): Rect { return [x0 - g, x1 + g, y0 - g, y1 + g]; }
-
-// ---------- the winter garden ----------
-function winter(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...apron([-1.45, 1.45, -1.45, 1.45], 0.55, "slab6C", "min6")];
-  const X0 = -1.12, X1 = 1.22, C = 0.16, HW = 1.08, Z = 0.36, RISE = 1.7;
-  // the low wall of ivory, its line of light, the soil and the walk inside
-  const wall: Rect = [X0, X1, C - HW, C + HW];
-  out.push(slab("shell6B", round(wall, 0.2, 0.06), 0, Z - 0.1), slab("glow6", round(wall, 0.2, 0.075), Z - 0.1, Z - 0.07), slab("shell6C", round(wall, 0.2, 0.08), Z - 0.07, Z - 0.02), slab("soil6", round(wall, 0.18, -0.03), Z - 0.02, Z), box("slab6C", X1 - X0 - 0.2, 0.36, 0.015, 0.05, C - 0.28, Z));
-  // the faceted arches and their purlins
-  const arc: [number, number][] = [[-1, 0], [-0.93, 0.44], [-0.72, 0.76], [-0.4, 0.95], [0, 1], [0.4, 0.95], [0.72, 0.76], [0.93, 0.44], [1, 0]], p = (x: number, i: number): Vec3 => [x, C + arc[i][0] * HW, Z - 0.03 + arc[i][1] * RISE];
-  const bays = 4, xs = Array.from({ length: bays + 1 }, (_, i) => X0 + 0.03 + ((X1 - X0 - 0.06) * i) / bays);
-  for (const x of xs) for (let i = 0; i < 8; i++) out.push(beam(x === xs[0] || x === xs[bays] ? "shell6C" : "chr6", p(x, i), p(x, i + 1), x === xs[0] || x === xs[bays] ? 0.09 : 0.05));
-  for (let i = 1; i < 8; i++) out.push(beam(i === 4 ? "min6" : "chr6B", p(X0, i), p(X1, i), i === 4 ? 0.09 : 0.028));
-  // the panes: behind, and a few high ones; the far end closed
-  for (let b = 0; b < bays; b++) for (let i = 3; i < 8; i++) if (i >= 4 || (i + b) % 2 === 0 && b % 2 === 1) out.push(...leaf((i + b) % 2 ? "glass6" : "glass6C", [p(xs[b], i), p(xs[b + 1], i), p(xs[b + 1], i + 1), p(xs[b], i + 1)], 0.012));
-  for (let i = 0; i < 8; i++) out.push(...leaf(i % 2 ? "glass6" : "glass6B", [[X1, C, Z], p(X1, i), p(X1, i + 1)], 0.012));
-  for (let i = 1; i < 8; i += 1) out.push(beam("chr6", [X1 + 0.02, C, Z], p(X1 + 0.02, i), 0.035));
-  const P = X1 + 0.02;
-  out.push(box("shell6C", 0.06, 2 * HW * 0.93, 0.09, P, C, Z + 0.7), box("min6", 0.07, 2 * HW * 0.93, 0.035, P, C, Z + 0.66), ...porthole([P + 0.02, C, Z + 1.08], [1, 0, 0], 0.22, "min6"), ...porthole([P + 0.02, C - 0.5, Z + 0.33], [1, 0, 0], 0.13, "cor6"), ...porthole([P + 0.02, C + 0.5, Z + 0.33], [1, 0, 0], 0.13, "cor6"), ...bed(1.33, C - 0.6, 0.11, rng), ...bed(1.33, C + 0.1, 0.11, rng, "yellow"), ...bed(1.33, C + 0.7, 0.11, rng, "cor6"));
-  // the great plants: palms, a banana clump, shrubs
-  out.push(...palm(0.45, C + 0.35, Z, 1.05, 0.95, rng), ...palm(-0.45, C + 0.45, Z, 0.75, 0.85, rng), ...palm(0.9, C - 0.35, Z, 0.55, 0.62, rng), ...tree(0.05, C + 0.72, Z, 0.22, 0.45, rng));
-  for (let i = 0; i < 16; i++) { const x = X0 + 0.22 + (i % 8) * 0.28, y = i < 8 ? C + 0.82 - (i % 2) * 0.12 : C - 0.82 + (i % 3) * 0.06; out.push(ball(["leaf", "leafC", "leafB"][i % 3], x, y, Z + 0.09, i < 8 ? 0.17 : 0.11, rng)); if (i % 2) out.push(ball(["rose", "yellow", "cor6"][i % 3], x + 0.06, y - 0.08, Z + 0.2, 0.045, rng, 0)); }
-  // the pond with its lilies, a bench, a lit globe
-  out.push(cyl("shell6C", 0.43, 0.08, -0.35, C - 0.1, Z - 0.01, 16), cyl("water", 0.36, 0.02, -0.35, C - 0.1, Z + 0.06, 16), ...[[-0.5, -0.2], [-0.25, 0.06], [-0.18, -0.22]].map(([x, y]) => cyl("leafC", 0.07, 0.015, x, C + y, Z + 0.08, 8)), ball("ros6", -0.25, C + 0.06, Z + 0.13, 0.04, rng, 0), ...bench(0.4, C - 0.05, Z, 0.45, Q * 3), rod([-0.85, C - 0.3, Z], [-0.85, C - 0.3, Z + 0.5], 0.022, 0.02, "chr6", 6), ball("lit6", -0.85, C - 0.3, Z + 0.56, 0.1, rng, 0), rod([0.3, C - 0.45, Z], [0.3, C - 0.45, Z + 0.35], 0.02, 0.02, "chr6", 6), ball("lit6", 0.3, C - 0.45, Z + 0.4, 0.08, rng, 0));
-  // the door of its west end, its steps and its porch
-  const door: Primitive[] = [...portal(0, 0, 0.42, 0.72, "min6"), slab("shell6C", round([-0.34, 0.34, -0.22, 0.03], 0.12), 0.84, 0.9), slab("min6", round([-0.36, 0.36, -0.24, 0.03], 0.12), 0.9, 0.93)];
-  out.push(...moved(turned(door, 3 * Q), X0 - 0.09, C, 0));
-  // beds along the front, lamps, pots
-  out.push(...bed(-0.7, -1.18, 0.19, rng), ...bed(-0.2, -1.22, 0.16, rng, "yellow"), ...bed(0.3, -1.18, 0.2, rng), ...bed(0.85, -1.2, 0.17, rng, "cor6"), ...lamp(-1.28, -1.05, 0.95), ...lamp(1.3, -1.1, 0.95, -0.22), ...planter(-1.3, 1.15, 0, 0.13, rng));
-  return out;
-}
-
-// ---------- the bistro ----------
 /** A round table with its two stools under a parasol of two colours. */
-function table(x: number, y: number, role: string, rng: Rng): Primitive[] {
+export function table(x: number, y: number, role: string, rng: Rng): Primitive[] {
   const out: Primitive[] = [rod([x, y, 0], [x, y, 0.72], 0.022, 0.02, "chr6", 6), cyl("shell6C", 0.17, 0.035, x, y, 0.24, 12), cyl("chr6", 0.09, 0.02, x, y, 0.02, 10)];
   const top: Vec3 = [x, y, 0.8], rim = (i: number): Vec3 => [x + Math.cos((i / 10) * TAU) * 0.33, y + Math.sin((i / 10) * TAU) * 0.33, 0.64];
   for (let i = 0; i < 10; i++) out.push(...leaf(i % 2 ? role : "shell6C", [top, rim(i), rim(i + 1)], 0.018));
   for (const a of [3.5, 0.4]) { const sx = x + Math.cos(a) * 0.27, sy = y + Math.sin(a) * 0.27; out.push(cyl("chr6", 0.025, 0.15, sx, sy, 0, 6), cyl(role, 0.075, 0.035, sx, sy, 0.15, 10)); }
   return [...out, cyl("ivory", 0.035, 0.06, x + 0.06, y - 0.05, 0.275, 8), cyl("cor6B", 0.028, 0.08, x - 0.07, y + 0.02, 0.275, 8), ball("glow6", x, y, 0.83, 0.035, rng, 0)];
 }
-function bistro(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...apron([-1.47, 1.47, -0.97, 0.97], 0.45, "slab6C", "min6")];
-  // the low house, its corners round, windows behind
-  const house: Rect = [-1.25, 1.25, 0.18, 0.86], r = 0.34;
-  out.push(slab("shell6B", round(house, r), 0, 0.22), slab("glass6B", round(house, r, -0.05), 0.22, 0.74), slab("shell6C", round(house, r, 0.02), 0.74, 0.9), slab("min6", round(house, r, 0.035), 0.74, 0.79));
-  for (const s of [0, 1, 2, 3]) out.push(...face(s, house, r, 0.3, 0.4, s + 2, s ? 0.45 : 0.8));
-  out.push(...moved(turned(portal(0, 0, 0.34, 0.6, "cor6"), 2 * Q), -0.6, 0.86), box("cor6", 0.9, 0.05, 0.16, 0.4, 0.88, 0.05));
-  // the counter and its stools
-  out.push(slab("cor6", round([-1.0, 0.7, -0.03, 0.2], [0, 0.12, 0, 0.12]), 0.02, 0.34), slab("shell6C", round([-1.03, 0.73, -0.07, 0.2], [0, 0.14, 0, 0.14]), 0.34, 0.39), box("glow6", 1.55, 0.02, 0.025, -0.15, -0.04, 0.09));
-  for (let i = 0; i < 5; i++) out.push(cyl("chr6", 0.022, 0.2, -0.85 + i * 0.34, -0.16, 0, 6), cyl("min6", 0.075, 0.04, -0.85 + i * 0.34, -0.16, 0.2, 10));
-  for (let i = 0; i < 7; i++) out.push(cyl(["ivory", "cor6B", "min6B", "och6"][i % 4], 0.035, 0.1, -0.85 + i * 0.22, 0.06, 0.39, 8));
-  out.push(cyl("chr6", 0.1, 0.19, 0.58, 0.07, 0.39, 10), cyl("cor6", 0.11, 0.04, 0.58, 0.07, 0.58, 10));
-  // the wavy canopy on its thin posts
-  const n = 22, x = (i: number) => -1.38 + (2.76 * i) / n, z = (i: number) => 1.06 + 0.11 * Math.sin((i / n) * TAU * 2.5);
-  for (let i = 0; i < n; i++) {
-    const q = (a: number, b: number): [number, number][] => [[x(i), z(i) + a], [x(i + 1), z(i + 1) + a], [x(i + 1), z(i + 1) + b], [x(i), z(i) + b]];
-    out.push(drawn("shell6C", q(0, 0.07), "y", 0.04, 0.9), drawn("cor6", q(-0.025, 0.045), "y", 0, 0.05), drawn("glow6", q(-0.012, 0.006), "y", 0.05, 0.14));
-    if (i % 4 === 1) out.push(drawn("min6", q(0.068, 0.082), "y", 0.08, 0.86));
-  }
-  for (const px of [-1.18, -0.4, 0.4, 1.18]) out.push(rod([px, 0.04, 0], [px, 0.04, 1.1], 0.024, 0.02, "chr6", 7));
-  // the giant cup of neon on the roof: saucer, coral cup, handle, steam of light
-  const cx = -0.45, cy = 0.52, lift = 0.1;
-  const n0 = out.length;
-  out.push(cyl("chr6", 0.08, 0.2, cx, cy, 1.0, 8), cyl("shell6C", 0.44, 0.07, cx, cy, 1.17, 18), cyl("min6", 0.46, 0.03, cx, cy, 1.19, 18));
-  out.push(...spun([[0.2, 1.24], [0.31, 1.38], [0.35, 1.76]], 16, () => "cor6", cx, cy), cyl("glow6", 0.352, 0.045, cx, cy, 1.55, 16), cyl("shell6C", 0.37, 0.06, cx, cy, 1.73, 16), cyl("wood6B", 0.31, 0.012, cx, cy, 1.79, 16));
-  const hd: Vec3[] = [[cx + 0.31, cy, 1.69], [cx + 0.53, cy - 0.04, 1.66], [cx + 0.56, cy - 0.04, 1.49], [cx + 0.29, cy, 1.38]];
-  for (let i = 0; i < 3; i++) out.push(beam("cor6", hd[i], hd[i + 1], 0.085));
-  for (const [dx, h] of [[-0.15, 0.4], [0.03, 0.54], [0.19, 0.36]]) for (let j = 0; j < 4; j++) { const at = (t: number): Vec3 => [cx + dx + Math.sin(t * 6) * 0.07, cy, 1.84 + t * h]; out.push(beam("glow6", at(j / 4), at((j + 1) / 4), 0.04)); }
-  out.push(...moved(out.splice(n0), 0, 0, lift));
-  // the board of the day, the little pipe of the kitchen
-  out.push(cyl("chr6", 0.1, 0.4, 0.85, 0.6, 1.0, 10), cyl("min6", 0.15, 0.05, 0.85, 0.6, 1.4, 10), box("nav6", 0.04, 0.26, 0.34, 1.33, -0.14, 0.06), box("amb6", 0.042, 0.18, 0.04, 1.33, -0.14, 0.28), box("glow6", 0.042, 0.14, 0.03, 1.33, -0.14, 0.18));
-  // the terrace
-  out.push(...table(-1.08, -0.6, "cor6", rng), ...table(0.3, -0.65, "min6", rng), ...table(1.08, -0.38, "cor6", rng), ...planter(1.3, -0.77, 0, 0.11, rng), ...planter(-1.34, 0.02, 0, 0.11, rng, "yellow"), ...planter(1.33, 0.3, 0, 0.11, rng), ...lamp(-0.55, -0.85, 0.75, 0.14));
-  return out;
-}
-
 // ---------- the living pods ----------
 /** A capsule to live in, out on its arm: an egg with a round window, a band, sometimes a garden. */
 function pod(a: number, z: number, d: number, role: string, rng: Rng, garden: boolean): Primitive[] {
@@ -392,4 +274,4 @@ function hive(rng: Rng): Primitive[] {
   return out;
 }
 
-export const HOMES6_APART: Record<string, Model> = { lift6: one(2, 2, lift), winter6: one(3, 3, winter), bistro6: one(3, 2, bistro), pods6: one(4, 4, pods), spire6: one(3, 3, spire), bubble6: one(3, 3, bubbles), tram6: one(4, 3, tram), twin6: one(4, 3, twin), hive6: one(4, 4, hive) };
+export const HOMES6_APART: Record<string, Model> = { pods6: one(4, 4, pods), spire6: one(3, 3, spire), bubble6: one(3, 3, bubbles), tram6: one(4, 3, tram), twin6: one(4, 3, twin), hive6: one(4, 4, hive) };

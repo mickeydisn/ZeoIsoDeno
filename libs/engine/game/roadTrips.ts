@@ -107,7 +107,8 @@ export function onRoad(s: GameState, rules: Rules): OnRoad[] {
     }
   }
   const camp = homeOf(s);
-  for (const def of rules.neighbours ?? []) {
+  // with the trade rule no cart of gifts comes: the merchants are drawn from their trips (tradeRoutes.ts)
+  for (const def of rules.settings.trade ? [] : rules.neighbours ?? []) {
     const state = s.neighbours?.[def.id], left = (state?.gift ?? Infinity) - s.time;
     if (!villageRank(villagePeople(s, def.id)) || left < 0 || left >= Math.min(CART_SECONDS, giftSeconds(rules))) continue;
     const road = roadToward(s, placeOf(s, rules, def)), p = along(road, (left / CART_SECONDS) * Math.max(lengthOf(road), Math.min(ROAD, Math.hypot(camp.x, camp.y))) + 2);

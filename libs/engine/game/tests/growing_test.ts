@@ -1,7 +1,7 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { FARM2 } from "../../generator/building/grow/farm2Kinds.ts";
-import { HARVEST1 } from "../../generator/building/grow/harvest1Kinds.ts";
+import { drawingsOf } from "../../generator/building/grow/researchKinds.ts";
+import { familyOf } from "../../generator/building/grow/siteFamilies.ts";
 import { buildingAt, partReach, growBlocked, growGround, growMissing, growQueue, growRoom, startAsk } from "../growing.ts";
 import { placesOf, wantedOf } from "../conf.ts";
 import { orderWhy } from "../workshops.ts";
@@ -358,7 +358,7 @@ Deno.test("the real working builds: every kind works as a building of its age", 
     assertEquals(ways.map((k) => [k.id, k.way, k.target, k.cost, k.gives]), free, id);
     for (const k of pieces) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
-      assert(k.id === "yard" || k.id === "worker" || k.gives?.grove || k.gives?.capacity || k.id === "fence" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
+      assert(k.role || k.id === "yard" || k.id === "worker" || k.gives?.grove || k.gives?.capacity || k.id === "fence" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
     }
   }
 });
@@ -368,9 +368,9 @@ Deno.test("every kind of the real rules grows on a layer its config has", async 
   for (const b of real.builds) {
     if (!b.grows) continue;
     const config = JSON.parse(await Deno.readTextFile(new URL(`../../../../iso-config/building-config/${b.grows.config}.json`, import.meta.url)));
-    // some targets of the rules stand for a kind of the family (`Family.alias`)
-    const alias: Readonly<Record<string, string>> = { grow_harvest1: HARVEST1.alias, grow_farm2: FARM2.alias }[b.grows.config] ?? {};
-    for (const k of b.grows.kinds) assert((alias[k.target] ?? k.target) in config.layers, `${b.id} ${k.id}: no layer "${k.target}" in ${b.grows.config}`);
+    // some targets of the rules stand for a kind of the family (`Family.alias`), or for several drawings
+    const family = familyOf(config.graph ? { listFaceKey: Object.keys(config.tiles).map((name) => ({ name })) } : config)?.family;
+    for (const k of b.grows.kinds) for (const t of drawingsOf(family, k.target)) assert(t in config.layers, `${b.id} ${k.id}: no layer "${k.target}" in ${b.grows.config}`);
   }
 });
 

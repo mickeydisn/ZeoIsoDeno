@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Maquette : quartier, monument, choix</title>
+<style>
+:root{--panel:#3a3a3a;--well:#2a2a2c;--raised:#4b4b4e;--dim:#c9c9cd;--green:#357f47;--light:#8fe08a;--gold:#ffc94a;--red:#ff9c8a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px;background:#6f8a45;color:#fff;font:600 15px/1.35 ui-rounded,"Nunito",system-ui,sans-serif}
+h2{max-width:920px;margin:34px auto 10px;font-size:20px;text-shadow:0 1px 2px #0006}h2:first-of-type{margin-top:0}
+.win{max-width:920px;margin:auto;padding:14px;border-radius:22px;background:var(--panel);box-shadow:0 10px 30px #0006}
+button{font:inherit;color:#fff;border:0;border-radius:12px;background:var(--raised);min-height:40px;padding:4px 14px;cursor:pointer}
+button:hover{filter:brightness(1.13)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.55;cursor:default;filter:none}
+small{color:var(--dim);font-weight:500;font-size:13px}h3{margin:18px 2px 8px;font-size:16px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top b{font-size:20px;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button.on{background:var(--gold);color:#222}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.meter{padding:10px 14px;border-radius:16px;background:var(--well)}.meter div{display:flex;justify-content:space-between}
+.pips{display:flex;gap:4px;margin:8px 0 4px}.pips i{flex:1;height:14px;border-radius:4px;background:#1b1b1d}.pips i.on{background:var(--light)}.pips i.new{background:var(--gold)}
+.branches{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--well)}
+.tag{padding:5px 12px;border-radius:12px;background:var(--green)}.tag.free{background:none;box-shadow:inset 0 0 0 2px #777;color:var(--dim)}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.filter button{min-height:36px;padding:2px 12px}.filter .on{background:#fff;color:#222}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--well);text-align:left;padding:0;min-height:0}
+.card .pic{height:112px;background:#55604a center/contain no-repeat;position:relative}.card .n{position:absolute;right:6px;top:6px;padding:1px 9px;border-radius:11px;background:#000a;font-size:13px}
+.card .t{padding:8px 12px 0;font-size:16px;line-height:1.2}.card ul{list-style:none;margin:4px 0 8px;padding:0 12px;font-size:14px;font-weight:500}.card li.good{color:var(--light)}.card li.bad{color:var(--red)}
+.cost{display:flex;gap:10px;padding:8px 12px;margin-top:auto;background:#1f1f21;align-items:center;min-height:42px}.cost span{display:flex;gap:4px;align-items:center}.cost img{width:26px;height:26px;object-fit:contain}
+.card.shut .pic{filter:grayscale(1) brightness(.7)}.card.shut .cost{color:var(--gold);font-size:14px;line-height:1.2}
+.lot{display:flex;align-items:center;gap:8px;margin-left:auto}
+.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st{padding:12px;border-radius:16px;background:var(--well);border:3px solid transparent}.st.now{border-color:var(--gold)}.st.done{opacity:.75}.st b{display:block;font-size:17px}
+.mat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mat div{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--well)}.mat img{width:34px;height:34px;object-fit:contain}.mat span{flex:1}.mat .ok{color:var(--light)}.mat .no{color:var(--gold)}
+.hero{display:flex;gap:16px;align-items:center;padding:12px;border-radius:18px;background:var(--well)}.hero img{width:170px;height:140px;object-fit:contain}.hero .bar{height:14px;border-radius:7px;background:#1b1b1d;overflow:hidden;margin:8px 0}.hero .bar i{display:block;height:100%;width:42%;background:var(--light)}
+.gift{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gift>div{padding:12px 14px;border-radius:16px;background:var(--well)}
+.go{background:var(--green);min-height:46px;font-size:17px;width:100%;margin-top:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pick button{padding:18px;border-radius:18px;background:var(--well);text-align:center;border:3px solid transparent}.pick button.on{border-color:var(--gold)}.pick svg{width:92px;height:92px;display:block;margin:0 auto 8px}.pick b{display:block;font-size:19px}.pick span{color:var(--light)}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.meters,.stage{grid-template-columns:1fr}.hero{flex-wrap:wrap}}
+</style>
+<h2>1. Le quartier, onglet Amélioration</h2>
+<div class="win"><div class="top"><b>Cour des artisans</b><small>Âge 2 · 9 blocs sur 16</small></div>
+<div class="tabs"><button>Ateliers</button><button class="on">Amélioration</button><button>Inventaire</button></div>
+<div class="meters">
+ <div class="meter"><div><span>Places</span><span id="pt">6 / 8</span></div><div class="pips" id="pp"></div><small>Une cour fait 2 places de plus</small></div>
+ <div class="meter"><div><span>Bonus</span><span id="bt">0 %</span></div><div class="pips" id="bp"></div><small id="bs">Aucun bloc bonus</small></div>
+ <div class="meter"><div><span>Décor</span><span>1 / 2</span></div><div class="pips"><i class="on"></i><i></i></div><small>À l’âge 3, son manque ralentit</small></div>
+</div>
+<div class="branches"><span>Métiers du quartier</span><span class="tag">Bois</span><span class="tag">Pierre et verre</span><small>2 branches sur 2 · Charpentier, Tailleur de pierre, Four à briques</small></div>
+<div class="filter" id="f"><button data-f="" class="on">Tout</button><button data-f="u">Métiers</button><button data-f="c">Cours</button><button data-f="b">Bonus</button><button data-f="d">Décor et repos</button><label class="lot"><small>D’un geste</small><button data-lot="1" class="on">1</button><button data-lot="2">2</button></label></div>
+<h3>À construire</h3><div class="cards" id="open"></div><h3>Fermés pour l’instant</h3><div class="cards" id="shut"></div></div>
+
+<h2>2. Le quartier du savoir, onglet Monument</h2>
+<div class="win"><div class="top"><b>La maison du savoir</b><small>Âge 2</small></div>
+<div class="tabs"><button>Savoir</button><button class="on">Monument</button><button>Amélioration</button><button>Inventaire</button></div>
+<div class="hero"><img src="../equilibre-images/b-hall.png" alt="Grande halle"><div style="flex:1"><b style="font-size:20px">Grande halle</b><br><small>Finie, elle ouvre l’âge 3 et te donne un bonus à choisir.</small><div class="bar"><i></i></div><small>Étape 2 sur 3</small></div></div>
+<h3>Les étapes</h3><div class="stage"><div class="st done"><b>✓ Fondations</b><small>6 habitants sont venus</small></div><div class="st now"><b>Charpente</b><small>Demande 44 habitants</small></div><div class="st"><b>Finitions</b><small>Demande 54 habitants</small></div></div>
+<h3>Pour la Charpente</h3><div class="mat">
+<div><img src="icones/plank.webp" alt=""><span>Planche</span><b class="ok">60 / 60</b></div><div><img src="icones/iron_ingot.webp" alt=""><span>Lingot de fer</span><b class="no">12 / 20</b></div>
+<div><img src="icones/tar.webp" alt=""><span>Goudron</span><b class="ok">10 / 10</b></div><div><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="8" r="4.5" fill="#ffd9a8"/><path d="M4 22c0-6 4-8 8-8s8 2 8 8z" fill="#6aa7e8"/></svg><span>Habitants</span><b class="no">41 / 44</b></div></div>
+<h3>Quand elle est finie</h3><div class="gift"><div>6 habitants arrivent<br><small>s’ils ont un lit</small></div><div>5 recherches s’ouvrent<br><small>La tour, Les clôtures, La bergerie…</small></div></div>
+<button class="go" disabled>Payer l’étape : il manque 8 lingots de fer et 3 habitants</button></div>
+
+<h2>3. Le choix, quand le monument est fini</h2>
+<div class="win" style="max-width:640px"><div class="top"><b>La Grande halle est finie !</b></div><p style="margin:0 0 12px">Choisis un bonus. Tu le gardes toute la partie.</p>
+<div class="pick" id="pick"><button><svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="20" ry="8" fill="#a9713f"/><rect x="8" y="32" width="4" height="12" fill="#7c4f2a"/><rect x="36" y="32" width="4" height="12" fill="#7c4f2a"/><path d="M14 27a10 8 0 0 1 20 0z" fill="#e8c07a"/><path d="M19 15q3-4 0-8M25 15q3-4 0-8M31 15q3-4 0-8" stroke="#fff" stroke-width="2" fill="none"/></svg><b>La grande table</b><span>−10 % de nourriture mangée</span></button>
+<button><svg viewBox="0 0 48 48"><rect x="5" y="26" width="38" height="6" rx="2" fill="#a9713f"/><path d="M9 32v12M39 32v12" stroke="#7c4f2a" stroke-width="5"/><rect x="20" y="6" width="16" height="8" rx="2" fill="#c9d2da"/><rect x="25" y="12" width="4" height="15" fill="#d9a066"/></svg><b>Le grand établi</b><span>+10 % de vitesse dans les ateliers</span></button></div>
+<button class="go" id="keep" disabled>Garder ce bonus</button><p style="margin:10px 0 0;text-align:center"><small>Tu peux fermer et choisir plus tard. Les bonus gardés se revoient dans la fenêtre Ville.</small></p></div>
+<script>
+const Q="../equilibre-images/q-grow_craft2-",I="icones/";
+const O=[["u","carpenter","Charpentier",2,["1 métier : Planche","Prend 1 place"],{wood:7,rope:2}],["u","stonecutter","Tailleur de pierre",2,["1 métier : Pierre taillée","Prend 1 place"],{plank:5,stone:3}],["u","kiln","Four à briques",1,["1 métier : Brique","Prend 1 place"],{plank:5,cutstone:4}],["c","patio2","Cour",2,["+ 2 places","2 places de repos"],{wood:2,stone:1}],["b","engraver","Loge du compagnon",0,["+ 20 % de vitesse","Pour la branche la plus grande"],{plank:5,rope:3}],["d","worker","Décoration",1,["1 décor de plus"],{wood:1,fiber:1}]];
+const S=[["u","ropewalk","Cordier","Déjà 2 branches : Bois, Pierre et verre"],["u","loom","Métier à tisser","Demande un Cordier dans ce quartier"],["u","tarpit","Fosse à goudron","Recherche : La fosse à goudron"],["u","smelter","Bas fourneau","Déjà 2 branches : Bois, Pierre et verre"]];
+let used=6,most=8,bonus=0,lot=1,f="";const $=(i)=>document.getElementById(i);
+function draw(){
+ $("pt").textContent=`${used} / ${most}`;$("pp").innerHTML=Array.from({length:most},(_,i)=>`<i class="${i<used?"on":""}"></i>`).join("");
+ $("bt").textContent=`+ ${bonus} %`;$("bp").innerHTML=[10,20,30].map(n=>`<i class="${bonus>=n?"on":""}"></i>`).join("");$("bs").textContent=bonus?"Loge du compagnon : Bois · 30 % au plus":"Aucun bloc bonus · 30 % au plus";
+ $("open").innerHTML=O.map((o,i)=>[o,i]).filter(([o])=>!f||o[0]===f).map(([o,i])=>{const full=o[0]==="u"&&used>=most,got=o[0]==="b"&&bonus;return `<button class="card ${full||got?"shut":""}" data-i="${i}" ${full||got?"disabled":""}><div class="pic" style="background-image:url(${Q}${o[1]}.png)">${o[3]?`<span class="n">${o[3]}</span>`:""}</div><div class="t">${o[2]}</div><ul>${o[4].map(x=>`<li class="${x[0]==="+"?"good":""}">${x}</li>`).join("")}</ul><div class="cost">${full?"Plus de place : ajoute une cour":got?"Un seul par quartier":Object.entries(o[5]).map(([k,n])=>`<span><img src="${I}${k}.webp" alt="${k}">${n*lot}</span>`).join("")}</div></button>`}).join("");
+ $("shut").innerHTML=S.filter(o=>!f||o[0]===f).map(o=>`<div class="card shut"><div class="pic" style="background-image:url(${Q}${o[1]}.png)"></div><div class="t">${o[2]}</div><ul></ul><div class="cost">${o[3]}</div></div>`).join("")||"<small>Aucun</small>";
+}
+$("open").onclick=e=>{const b=e.target.closest("[data-i]");if(!b||b.disabled)return;const o=O[b.dataset.i];o[3]+=lot;if(o[0]==="u")used=Math.min(most,used+lot);if(o[0]==="c")most+=2*lot;if(o[0]==="b")bonus=20;draw()};
+$("f").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.lot)lot=+b.dataset.lot;else f=b.dataset.f;for(const x of $("f").querySelectorAll("button"))x.classList.toggle("on",x.dataset.lot?+x.dataset.lot===lot:x.dataset.f===f);draw()};
+$("pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;for(const x of $("pick").children)x.classList.toggle("on",x===b);$("keep").disabled=false};
+draw();
+</script></html>

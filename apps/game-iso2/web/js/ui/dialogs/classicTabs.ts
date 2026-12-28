@@ -7,6 +7,7 @@ import { hasWindow, sorterBody } from "../../../../../../libs/web/gameUi/machine
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { cards } from "./cards.ts";
+import { explainBlock } from "./explainBlock.ts";
 import type { Delayed } from "./delayed.ts";
 import { filtersTab } from "./filtersTab.ts";
 import { homeTab } from "./homeTab.ts";
@@ -49,5 +50,9 @@ export function classicTabs(v: Win, wait: Delayed): Tab[] {
   if (better.length || down.length || more.length) out.push({ id: "amelioration", label: "Amélioration", body: () => [...(better.length ? [cards(better)] : []), ...more, ...(down.length ? [cards(down)] : [])] });
   // a hut or a fire with nothing to do nor to change still says how it is
   if (!out.length && !hasExtras(rules, p.build)) out.push({ id: "infos", label: "Infos", body: () => [note(p.built ? "En bon état." : "En chantier.")] });
+  if (home && out.length) {
+    const first = out[0], body = first.body;
+    out[0] = { ...first, body: () => [...explainBlock(s, rules, p.id), ...body()] };
+  }
   return out;
 }

@@ -10,10 +10,10 @@ import type { AgeGoal } from "@iso-engine/game/ageGoal.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";
-import { type Act, type AgeView, ageView, makerOf, researchSays } from "./ageModel.ts";
+import { type Act, type AgeView, ageView, makerOf, monumentSays, researchSays } from "./ageModel.ts";
 import { button, pic } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
-import { fromText, placeText } from "./text.ts";
+import { fromText, placeText, showMonument } from "./text.ts";
 
 export interface AgeActions {
   /** Shows a research. */
@@ -29,6 +29,7 @@ export interface AgeActions {
 
 function run(on: AgeActions, a: Act): void {
   if (a.do === "build") on.build(a.id);
+  else if (a.do === "monument") showMonument(a.id);
   else if (a.do === "open" || !on.send) on.open(a.id);
   else on.send({ type: a.do === "start" ? "research" : "study", unlock: a.id });
 }
@@ -71,10 +72,15 @@ function row(url: string, name: string, note: string, doing: HTMLElement | null,
     doing);
 }
 
-const stateWord = ({ monument: m }: AgeGoal): string => m.state === "done" ? "Bâti" : m.stage ? "En chantier" : m.state === "closed" ? "Fermé" : m.place.ok ? "Prêt à poser" : "À préparer";
+const stateWord = ({ monument: m }: AgeGoal): string => m.state === "done" ? "Bâti" : m.stage ? "En chantier" : m.state === "closed" ? "Fermé" : m.place.ok ? m.block ? "À commander" : "Prêt à poser" : "À préparer";
 
-function monumentRow(rules: Rules, g: AgeGoal, on: AgeActions): HTMLElement {
+function monumentRow(s: GameState, rules: Rules, g: AgeGoal, on: AgeActions): HTMLElement {
   const m = g.monument;
+  // a block of a quarter: its stage and what it misses, and the way there
+  if (m.block && m.state !== "done" && m.state !== "closed") {
+    const see = m.block.id === undefined ? null : button("Voir", () => showMonument(m.id), "sv-go", { monument: m.id, k: `sv:monument:${m.id}` });
+    return row(buildPic(rules, m.id), m.name, monumentSays(s, rules, g), see);
+  }
   // nothing to press while it cannot be placed: the line says why
   const place = m.stage || m.state === "done" || !m.place.ok ? null : button("Poser le monument", () => on.build(m.id), "sv-go", { monument: m.id, k: `sv:monument:${m.id}` });
   // closed: the row leads to the research that opens it
@@ -97,7 +103,7 @@ function full(s: GameState, rules: Rules, v: AgeView, on: AgeActions): HTMLEleme
   });
   // an age may ask several monuments, in any order: each has its row and its state
   const monuments = [g, ...monumentsOf(rules, s.age + 1).filter((b) => b.id !== m.id).map((b) => ageGoal(s, rules, b)!)].sort((a, b) => a.monument.id.localeCompare(b.monument.id));
-  const rows = monuments.map((one) => monumentRow(rules, one, on));
+  const rows = monuments.map((one) => monumentRow(s, rules, one, on));
   const states = monuments.length > 1 ? monuments.map((one) => `${one.monument.name} : ${stateWord(one).toLowerCase()}`).join(" · ") : `Monument : ${v.monument.toLowerCase()}`;
   return h("section", { class: "sv sv-age sv-age-full" },
     h("div", { class: "sv-top" }, h("h3", { class: "sv-h2" }, title(v)), h("small", {}, v.name)),

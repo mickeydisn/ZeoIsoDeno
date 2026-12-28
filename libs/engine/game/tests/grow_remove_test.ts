@@ -8,6 +8,8 @@ import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
 import { growCost, growRoom, growsOf, growSpent, merged, unitsOf } from "../growing.ts";
 import { cutAsk, cutLoss, cutWhy, growRemovable, growSequence, stillFits } from "../growRemove.ts";
+import { roomContext } from "../quarterRoom.ts";
+import type { GrowsDef } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
@@ -18,6 +20,9 @@ const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 /** No seconds to wait, no level nor age in the way. */
 const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1, unlock: undefined })), sizes: undefined }, levels: undefined } : b) };
 const of = (id: string) => rules.builds.find((b) => b.id === id)!.grows!;
+/** The rules of the quarters as a game of age 3 judges them (first level: its own places, more from the courts). */
+const quarter = roomContext({ ...newGame(real), age: 3, citizens: [] }, rules)!;
+const roomOf = (g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = []) => growRoom(g, done, units, [], g.max, quarter);
 const configs = BUILDINGS as Record<string, BuildingConfig>;
 
 function act(s: GameState, a: Action) {
@@ -79,29 +84,30 @@ Deno.test("which units may go: courts under what they carry, decorations between
   const store = of("grow_store2"), wood = of("grow_timber"), shared = store.kinds.filter((k) => k.perYard).map((k) => k.id);
   // as many halls as the courts carry
   const full = Array.from({ length: 9 }).reduce<string[]>((all) => {
-    const next = growRoom(store, merged(all), []).next;
+    const next = roomOf(store, merged(all)).next;
     return [...all, shared.find((k) => next.includes(k)) ?? next[0]];
   }, []), carried = full.findLast((k) => shared.includes(k))!;
-  const why = cutWhy(store, full, "yard")!;
-  assertEquals(why?.code, "grow_cut_yards", JSON.stringify([full, why]));
-  assertEquals(cutWhy(store, full, carried), null);
-  assertEquals(cutWhy(wood, ["yard"], "rooms")?.code, "grow_cut_none");
+  const why = cutWhy(store, full, "yard", quarter)!;
+  // the court gives the places of what stands: those blocks are named first
+  assertEquals(why?.code, "grow_cut_ratio", JSON.stringify([full, why]));
+  assertEquals(cutWhy(store, full, carried, quarter), null);
+  assertEquals(cutWhy(wood, ["yard"], "rooms", quarter)?.code, "grow_cut_none");
   // whatever the building, what is refused would leave something the player could not have ordered, and only that
   let refused = 0;
   for (const g of [store, wood, of("grow_farm2"), of("grow_craft2"), of("grow_harvest1")]) {
     let all: string[] = [];
     for (let i = 0; i < 24; i++) {
-      const next = growRoom(g, merged(all), []).next;
+      const next = roomOf(g, merged(all)).next;
       if (!next.length) break;
       all = [...all, next[(i * 7) % next.length]];
       for (const k of new Set(all)) {
-        const rest = all.toSpliced(all.lastIndexOf(k), 1), { order, left } = growSequence(g, rest), no = cutWhy(g, all, k);
+        const rest = all.toSpliced(all.lastIndexOf(k), 1), { order, left } = growSequence(g, rest, quarter), no = cutWhy(g, all, k, quarter);
         assertEquals(!!no, left.length > 0, `${all} - ${k}`);
-        assertEquals(growRoom(g, [], merged(order)).refused, undefined);
+        assertEquals(roomOf(g, [], merged(order)).refused, undefined);
         if (no) refused++;
       }
       // something can always go: a building comes down to nothing
-      assert([...new Set(all)].some((k) => !cutWhy(g, all, k)));
+      assert([...new Set(all)].some((k) => !cutWhy(g, all, k, quarter)));
     }
   }
   assert(refused > 5, `${refused}`);
@@ -141,9 +147,9 @@ Deno.test("while a unit grows, the one to go waits for it; the order that needs 
   assertEquals([seen.filter((x) => x.startsWith("grow")), main(end).grow!.done, main(end).grow!.order, main(end).grow!.cut], [["grown", "growCut"], merged(["yard", "yard", "rooms"]), undefined, undefined]);
   // the coming rooms need the ones that stand or their court: found from the rules, whatever they are today
   const g = of("grow_timber"), base = unitsOf(main(s).grow!.done);
-  for (const kind of new Set(base)) for (const more of growRoom(g, merged(base), []).next) {
+  for (const kind of new Set(base)) for (const more of roomOf(g, merged(base)).next) {
     const rest = base.toSpliced(base.lastIndexOf(kind), 1);
-    if (cutWhy(g, base, kind) || !growRoom(g, merged(rest), [{ kind: more, n: 1 }]).refused) continue;
+    if (cutWhy(g, base, kind, quarter) || !roomOf(g, merged(rest), [{ kind: more, n: 1 }]).refused) continue;
     assertEquals(cut(act(s, { type: "growOrder", id, units: [{ kind: more, n: 1 }] }).s, [kind]).no, "grow_cut_order");
   }
   // taken back before it began
@@ -184,7 +190,7 @@ Deno.test("a storage: the goods above its places go elsewhere, or the unit waits
 
 Deno.test("the last unit of a trade closes its part: its people are free, what it held comes back", () => {
   let { s } = start("grow_harvest1");
-  const g = of("grow_harvest1"), work = g.kinds.find((k) => k.gives?.work && growRoom(g, [{ kind: "yard", n: 1 }], []).next.includes(k.id))!;
+  const g = of("grow_harvest1"), work = g.kinds.find((k) => k.gives?.work && roomOf(g, [{ kind: "yard", n: 1 }]).next.includes(k.id))!;
   s = add(s, ["yard", work.id]);
   const part = s.placed.find((q) => q.part)!;
   assertEquals(part.part!.kind, work.id);
@@ -207,14 +213,14 @@ for (const [id, seeds] of [["grow_timber", 2], ["grow_colombage", 1], ["grow_cra
       const g = of(id), full = () => unitsOf(main(s).grow!.done).length, cfg = configs[g.config];
       let worst = 0, shut = 0;
       const step = (up: boolean) => {
-        const all = unitsOf(main(s).grow!.done), list = up ? growRoom(g, main(s).grow!.done, []).next : growRemovable(rules, main(s)).filter((r) => !r.why).map((r) => r.kind);
+        const all = unitsOf(main(s).grow!.done), list = up ? roomOf(g, main(s).grow!.done).next : growRemovable(rules, main(s), s).filter((r) => !r.why).map((r) => r.kind);
         if (!list.length) return false;
         const kind = list[luck(list.length)], had = wealth(s);
         if (up) s = add(s, [kind], 3);
         else s = run(cut(s, [kind]).s, 2), assertEquals(wealth(s), had);
         const p = main(s), n = full();
         assert(up ? n >= all.length : n === all.length - 1, `${seed} ${up} ${kind} ${all.length} -> ${n}`);
-        assertEquals([growSequence(g, unitsOf(p.grow!.done)).left, p.grow!.tiles!.length], [[], n]);
+        assertEquals([growSequence(g, unitsOf(p.grow!.done), quarter).left, p.grow!.tiles!.length], [[], n]);
         assertEquals(new Set(p.cells.map((c) => `${c.x},${c.y}`)).size, p.cells.length);
         // each part has the tiles of its own units
         for (const q of s.placed) if (q.part) assertEquals([q.part.n, q.cells.every((c) => p.cells.some((k) => k.x === c.x && k.y === c.y))], [unitsOf(p.grow!.done).filter((k) => k === q.part!.kind).length, true]);
@@ -266,7 +272,7 @@ Deno.test("the units chosen are those that leave, several at once, judged on wha
 Deno.test("a set of units may leave when one of them could not alone; a refusal says why", () => {
   const g = of("grow_store2"), shared = g.kinds.filter((k) => k.perYard).map((k) => k.id);
   const full = Array.from({ length: 9 }).reduce<string[]>((all) => {
-    const next = growRoom(g, merged(all), []).next;
+    const next = roomOf(g, merged(all)).next;
     return [...all, shared.find((k) => next.includes(k)) ?? next[0]];
   }, []);
   let { s } = start("grow_store2");
@@ -274,7 +280,7 @@ Deno.test("a set of units may leave when one of them could not alone; a refusal 
   const all = unitsOf(main(s).grow!.done), yard = all.lastIndexOf("yard"), id = main(s).id;
   const no = act(s, { type: "growRemove", id, units: [yard] });
   assert(no.no, "the court carries the halls");
-  assertEquals(cutLoss(s, rules, main(s), [yard]).why?.code, "grow_cut_yards");
+  assertEquals(cutLoss(s, rules, main(s), [yard]).why?.code, "grow_cut_ratio");
   const with_ = all.flatMap((k, i) => shared.includes(k) ? [i] : []).slice(-shared.length * 2);
   let units = [yard];
   for (const i of with_.reverse()) if (cutLoss(s, rules, main(s), units).why) units = [...units, i];

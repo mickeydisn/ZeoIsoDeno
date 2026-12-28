@@ -7,6 +7,7 @@ import { fogOn, homeOf, stepFog } from "./fog.ts";
 import { cargoFlight, stepPlanet, travel } from "./planets.ts";
 import { trade } from "./neighbours.ts";
 import { choose, sendPeople, stepVillages } from "./settlers.ts";
+import { setRoute, stepTrade, traceRoad } from "./tradeRoutes.ts";
 import { findPart } from "./parts.ts";
 import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
 import type { Action, Why } from "./types.ts";
@@ -18,6 +19,10 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
       return findPart(c, a.id);
     case "trade":
       return trade(c, a.id);
+    case "traceRoad":
+      return traceRoad(c, a.id);
+    case "tradeRoute":
+      return setRoute(c, a.id, a, !a.mayor);
     case "sendPeople":
       return sendPeople(c, a.id);
     case "choose":
@@ -42,7 +47,9 @@ export function stepWorld(c: Ctx, dt: number): void {
   if (!c.s.home && (fogOn(c.rules) || c.s.placed.length || c.s.player)) c.s.home = homeOf(c.s);
   stepFog(c.s, c.rules);
   stepTowns(c, dt);
-  stepVillages(c, dt);
+  // with the trade rule nothing is given any more: the merchants fetch it
+  if (c.rules.settings.trade) stepTrade(c, dt);
+  else stepVillages(c, dt);
   stepEnding(c, dt);
   stepPlanet(c);
 }

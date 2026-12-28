@@ -19,7 +19,19 @@ export interface Body {
    * the free end of a house, and nothing goes on past it. Its cells before them are of the kind of its roof.
    */
   head?: number;
+  /**
+   * A tower that is the bend or the crossing of a house, of one of these kinds: it draws the whole 3x3 of that joint, its
+   * `Turn` or `Fork`, nine tiles for each of them in turn. Its unit is the wing that makes the joint, or the middle of
+   * the joint alone when the house had it already.
+   */
+  tower?: readonly string[];
+  /** An end of a wing that rather leaves from the side of a house. */
+  side?: true;
+  /** The only joint it is drawn for. Absent: both. */
+  joint?: Joint;
 }
+/** A bend, a T. */
+export type Joint = "Turn" | "Fork";
 /** One cell of a centre line. */
 export interface Core {
   kind: string;
@@ -28,6 +40,10 @@ export interface Core {
   pass?: boolean;
   /** One of the rows of a `Head`, counted from its front. */
   head?: number;
+  /** The kind of tower that rises at this joint. */
+  tower?: string;
+  /** The unit of the tower, when the joint stood before it: it has the middle tile. */
+  by?: number;
 }
 export interface BodyTile {
   name: string;
@@ -49,6 +65,9 @@ const openOf = (line: { has(k: string): boolean }, k: string) => around(k).flatM
 /** A bend or a T. */
 const isJoint = (open: readonly number[]) => open.length > 2 || (open.length === 2 && (open[0] + 2) % 4 !== open[1]);
 
+/** The kind of the ordinary rows of a unit: that of its roof for a way through or a head, but for the way or the head itself. */
+export const shownKind = (kind: string, bodies: Readonly<Record<string, Body>>): string => bodies[kind].passage || bodies[kind].head ? bodies[kind].roof : kind;
+
 /** The tiles and doors of the houses on these centre lines. */
 export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Record<string, Body>>): { tiles: Map<string, BodyTile>; doors: BodyDoor[] } {
   const tiles = new Map<string, BodyTile>(), doors: BodyDoor[] = [], taken = new Set<string>();
@@ -56,8 +75,7 @@ export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Re
     const [x, y] = spot(k), [dx, dy] = SIDES[side % 4];
     doors.push({ front: key(x + far * dx, y + far * dy), unit, seen: side % 4 === 0 || side % 4 === 3 });
   };
-  // the unit of a way through or of a head is of the kind of its roof, but for the way or the head itself
-  const shown = (kind: string) => bodies[kind].passage || bodies[kind].head ? bodies[kind].roof : kind;
+  const shown = (kind: string) => shownKind(kind, bodies);
   const put = (x: number, y: number, c: Core, part: string, i: number, turn: number, kind = shown(c.kind)) => tiles.set(key(x, y), { name: `${cap(kind)}${part}${i}`, turn, unit: c.unit });
   /** One row of a module, one tile long. */
   const slice = (k: string, part: string, row: number, q: number, kind?: string) => {
@@ -71,9 +89,10 @@ export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Re
     const open = openOf(line, k);
     if (!isJoint(open)) continue;
     const part = open.length > 2 ? "Fork" : "Turn", q = [0, 1, 2, 3].find((q) => HALL_PARTS[part].every((s) => open.includes((s + q) % 4)))!, [x, y] = spot(k);
+    const tower = c.tower ?? "", from = 9 * Math.max(0, bodies[tower]?.tower?.indexOf(shown(c.kind)) ?? 0);
     for (let i = 0; i < 9; i++) {
       const [a, b] = turned(i % 3 - 1, Math.floor(i / 3) - 1, q);
-      put(x + a, y + b, c, part, i, q);
+      put(x + a, y + b, i === 4 && c.by !== undefined ? { ...c, unit: c.by } : c, part, from + i, q, tower || undefined);
     }
     door(k, HALL_DOORS[part] + q, 2, c.unit);
     for (const t of [k, ...around(k)]) taken.add(t);
@@ -154,6 +173,12 @@ export function houses(line: { has(k: string): boolean; keys(): Iterable<string>
     out.push(house);
   }
   return out;
+}
+
+/** The joint this cell is of its house. */
+export function jointAt(line: { has(k: string): boolean }, k: string): Joint | null {
+  const open = line.has(k) ? openOf(line, k) : [];
+  return isJoint(open) ? open.length > 2 ? "Fork" : "Turn" : null;
 }
 
 /** I straight, L one bend, T one fork, U two bends about a court, Z two bends the other way, X more than that. */

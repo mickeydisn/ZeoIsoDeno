@@ -2,6 +2,7 @@
 
 import type { GroundTool } from "../terraform.ts";
 import type { GrowsDef } from "../growTypes.ts";
+import type { ChoiceDef } from "../quarterTypes.ts";
 import type { BuildLevel } from "../levels.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
 import type { Seats } from "../lifeTypes.ts";
@@ -100,7 +101,9 @@ export type BuildRole =
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
   | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
-  | "launchpad" | "other";
+  | "launchpad"
+  | "trade" // the trading post of a storage quarter (tradeRoutes.ts)
+  | "other";
 
 /** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
 export interface PlanterDef {
@@ -268,7 +271,10 @@ export interface BuildDef extends WorldBuildDef {
   /** A monument of an age that may still be taken down once built: the age stays (move.ts). */
   removable?: boolean;
   /** A monument: the work is cut in stages. Only the first stage is paid at the placing; the next ones when the work reaches them (`cost` is the total). */
-  stages?: { name: string; cost: Stack[] }[];
+  /** `people`: those the town must have before the stage is paid; `families`: how many come when it is done (choices.ts, monuments.ts). */
+  stages?: { name: string; cost: Stack[]; people?: number; families?: number }[];
+  /** A monument: the bonuses to choose one of once it stands, kept for the whole game. */
+  choice?: ChoiceDef[];
   /** A monument goes near the camp: a built `of` (a build id) within `radius` tiles. */
   near?: { of: string; radius: number };
   /** The town totem: the signs it wins with the town (totem.ts). */

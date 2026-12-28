@@ -11,6 +11,7 @@
  * generator with `sun` gives by day only. A grid is found again only when the paths or the buildings
  * change; the sum of gives and needs is cheap and made each time it is asked.
  */
+import { chosen } from "./choices.ts";
 import { isBelt } from "./roads.ts";
 import { clockOf } from "./clock.ts";
 import type { Ctx } from "./ctx.ts";
@@ -211,6 +212,7 @@ function ratioOf(s: GameState, rules: Rules, g: Group): number {
   let given = 0;
   for (const m of g.members) given += givenBy(s, rules, m);
   if (given <= 0) return 0;
+  given *= 1 + chosen(s, rules, "power");
   const need = neededBy(s, rules, g);
   return need <= 0 ? 1 : Math.min(1, given / need);
 }

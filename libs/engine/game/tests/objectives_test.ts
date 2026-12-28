@@ -108,8 +108,7 @@ const disk = checkRules(JSON.parse(await readGameText()));
 Deno.test("objectives on disk: no building on its own once a quarter has it", () => {
   assertEquals(disk.problems, []);
   const taught = new Set(STEPS.flatMap((s) => s.quest ? [s.quest] : []));
-  // but the first relay: the carpenter needs its porters long before the granaries, which are paid in planks, can stand
-  assertEquals(soloSteps(disk.rules, taught).filter((s) => !s.taught).map((s) => `${s.id}: ${s.build}`), ["m_first_relay: relay"]);
+  assertEquals(soloSteps(disk.rules, taught).filter((s) => !s.taught).map((s) => `${s.id}: ${s.build}`), []);
   assertEquals(partsBeforeQuarter(disk.rules), []);
 });
 

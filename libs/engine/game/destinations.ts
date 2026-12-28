@@ -32,7 +32,7 @@ export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: 
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
     const next = w && nextOutput(c, self, w);
-    if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules));
+    if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules, z.job === null ? undefined : placedOf(c.s, z.job)));
   }
   return room;
 }

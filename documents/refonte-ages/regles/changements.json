@@ -1,0 +1,2067 @@
+[
+  {
+    "age": 1,
+    "sujet": "Bloc « École » (grow_craft1)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "la recherche ne se fait que dans le centre du savoir"
+  },
+  {
+    "age": 1,
+    "sujet": "Bloc « Séchoir à herbes » (grow_research1)",
+    "avant": "un décor",
+    "apres": "fabrique les fioles d’ocre sans toi",
+    "pourquoi": "la fiole de l’âge doit se faire au centre du savoir"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « La récolte de pierre »",
+    "avant": "carriers ouverts dès l’âge 1",
+    "apres": "6 Fiole d'ocre, à l’âge 2 ; ouvre aussi la carrière",
+    "pourquoi": "à l’âge 1 la pierre se ramasse à la main"
+  },
+  {
+    "age": 2,
+    "sujet": "Prix de la Maison du savoir",
+    "avant": "14 Planche, 10 Pierre taillée, 4 Corde ; commence par une Maison longue",
+    "apres": "24 Bois, 14 Pierre, 6 Corde, 4 Chaume ; commence par une Hutte des anciens",
+    "pourquoi": "les planches viennent du charpentier, donc des ateliers : elle ne pouvait pas passer en premier"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « La cour des artisans »",
+    "avant": "10 Fiole d'ocre ; après rien",
+    "apres": "10 Fiole d'ocre ; après maison_savoir",
+    "pourquoi": "le savoir d’abord"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « Les greniers »",
+    "avant": "30 Fiole de sève, 5 Fiole d'ocre ; après maison_savoir",
+    "apres": "15 Fiole d'ocre ; après cour_artisans",
+    "pourquoi": "le stockage se construit en même temps que les ateliers, avant la fiole de l’âge"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « La manufacture »",
+    "avant": "20 Fiole de sève, 15 Fiole de suie ; après rien",
+    "apres": "20 Fiole de sève, 15 Fiole de suie ; après cour_artisans, grand_scriptorium",
+    "pourquoi": "le savoir d’abord"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « Le pan de bois »",
+    "avant": "30 Fiole de sève, 10 Fiole de suie",
+    "apres": "14 Fiole de métal",
+    "pourquoi": "les maisons de l’âge se paient avec la fiole de l’âge"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « Les ateliers de la cité »",
+    "avant": "20 Fiole de métal ; après manufacture",
+    "apres": "20 Fiole de métal ; après manufacture, academie",
+    "pourquoi": "le savoir d’abord"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « Les magasins de la cité »",
+    "avant": "12 Livre, 8 Fiole de métal",
+    "apres": "16 Fiole de métal",
+    "pourquoi": "le stockage vient avant la fiole de l’âge"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « La cité de pierre »",
+    "avant": "12 Livre, 8 Fiole de métal",
+    "apres": "16 Livre",
+    "pourquoi": "les maisons de l’âge se paient avec la fiole de l’âge"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Le quartier de fer et de brique »",
+    "avant": "12 Livre, 8 Fiole de métal",
+    "apres": "14 Carte marine",
+    "pourquoi": "les maisons de l’âge se paient avec la fiole de l’âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Les jardins suspendus »",
+    "avant": "12 Plan de machine, 8 Carte marine",
+    "apres": "16 Dépêche",
+    "pourquoi": "les maisons de l’âge se paient avec la fiole de l’âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Le rayonnage automatique »",
+    "avant": "8 Dépêche",
+    "apres": "8 Plan de machine",
+    "pourquoi": "le stockage vient avant la fiole de l’âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « La cité électrique »",
+    "avant": "20 Plan de machine ; après ateliers_vapeur, quartier_sciences",
+    "apres": "20 Plan de machine ; après ateliers_vapeur, piece_lab6",
+    "pourquoi": "le savoir d’abord"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « Une seconde ville »",
+    "avant": "30 cartes marines, à l’âge 5, après la caravane",
+    "apres": "20 livres, à l’âge 4, après l’académie",
+    "pourquoi": "la cité a besoin d’un second village dès l’âge 4"
+  },
+  {
+    "age": 2,
+    "sujet": "Bloc « Atelier des encres » (centre du savoir)",
+    "avant": "place d’étude ou réserve",
+    "apres": "Préparateur de sève",
+    "pourquoi": "la fiole de l’âge se fait au centre du savoir"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « Préparateur de sève »",
+    "avant": "10 Fiole de sève, 5 Fiole de suie ; après maison_savoir, mortier",
+    "apres": "4 Fiole d'ocre ; après cour_artisans",
+    "pourquoi": "son prix demandait des fioles de sève : il ne pouvait pas les produire"
+  },
+  {
+    "age": 2,
+    "sujet": "Bloc « Préparateur » (grow_craft2)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir (Atelier des encres)"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Tour de l’alchimiste » (centre du savoir)",
+    "avant": "place d’étude ou réserve",
+    "apres": "Tour de l’alchimiste",
+    "pourquoi": "la fiole de l’âge se fait au centre du savoir"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « Tour de l’alchimiste »",
+    "avant": "10 suie, 15 fioles de métal",
+    "apres": "fondue dans « L’alchimiste »",
+    "pourquoi": "elle demandait les fioles qu’elle doit produire"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Alchimiste » (grow_craft3)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir (Tour de l’alchimiste)"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Imprimerie des cartes » (centre du savoir)",
+    "avant": "place d’étude ou réserve",
+    "apres": "Imprimerie des cartes",
+    "pourquoi": "la fiole de l’âge se fait au centre du savoir"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « L’imprimerie des cartes »",
+    "avant": "6 Carte marine ; après quartier_sciences",
+    "apres": "10 Livre ; après quartier_sciences, piece_compass5",
+    "pourquoi": "son prix demandait les cartes qu’elle doit produire"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Machine à calculer » (centre du savoir)",
+    "avant": "place d’étude ou réserve",
+    "apres": "Machine à calculer",
+    "pourquoi": "la fiole de l’âge se fait au centre du savoir"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « La machine à calculer »",
+    "avant": "10 Carte marine ; après quartier_sciences",
+    "apres": "10 Carte marine ; après quartier_sciences, piece_gear5",
+    "pourquoi": "les plans demandent des engrenages"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Cartographe » (grow_craft5)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Bureau de dessin » (grow_craft5)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Cartographe » (grow_craft6)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Bureau de dessin » (grow_craft6)",
+    "avant": "présent",
+    "apres": "retiré du quartier",
+    "pourquoi": "déplacé au centre du savoir"
+  },
+  {
+    "age": 2,
+    "sujet": "Culture « Linière »",
+    "avant": "rien : seulement les plantes sauvages",
+    "apres": "sème Lin (8 par minute)",
+    "pourquoi": "chaque récolte végétale a sa culture, comme le bûcheron a sa pépinière"
+  },
+  {
+    "age": 2,
+    "sujet": "Culture « Fibraie »",
+    "avant": "rien : seulement les plantes sauvages",
+    "apres": "sème Fibres (6 par minute)",
+    "pourquoi": "chaque récolte végétale a sa culture, comme le bûcheron a sa pépinière"
+  },
+  {
+    "age": 2,
+    "sujet": "Culture « Carré de racines »",
+    "avant": "rien : seulement les plantes sauvages",
+    "apres": "sème Racines et champignons (5 par minute)",
+    "pourquoi": "chaque récolte végétale a sa culture, comme le bûcheron a sa pépinière"
+  },
+  {
+    "age": 2,
+    "sujet": "Culture « Pépinière de pins »",
+    "avant": "rien : seulement les plantes sauvages",
+    "apres": "sème Graines d'arbre (4 par minute)",
+    "pourquoi": "chaque récolte végétale a sa culture, comme le bûcheron a sa pépinière"
+  },
+  {
+    "age": 2,
+    "sujet": "Repos « Banc ou billots » (grow_home2)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 4,
+    "sujet": "Repos « Lampe, banc ou fleurs » (grow_home4)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 5,
+    "sujet": "Repos « Réverbères et bancs » (grow_home5)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 6,
+    "sujet": "Repos « Lampes et trottinettes » (grow_home6)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 2,
+    "sujet": "Repos « Potager » (grow_home2)",
+    "avant": "personne ne s’y arrête",
+    "apres": "1 place",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 4,
+    "sujet": "Repos « Lampes et chariots » (grow_craft4)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 5,
+    "sujet": "Repos « Lampes et wagonnets » (grow_craft5)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 6,
+    "sujet": "Repos « Lampes et bobines » (grow_craft6)",
+    "avant": "personne ne s’y arrête",
+    "apres": "2 places",
+    "pourquoi": "les habitants se reposent près de chez eux et de leur travail"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « Maison d’artisan »",
+    "avant": "12 Fiole de métal ; après pan_de_bois",
+    "apres": "12 Fiole de métal ; après pan_de_bois, piece_gate3",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Les conserves »",
+    "avant": "10 Carte marine ; après vergers",
+    "apres": "10 Carte marine ; après vergers, piece_canteen5",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Les courroies »",
+    "avant": "10 Plan de machine ; après rien",
+    "apres": "10 Plan de machine ; après vapeur",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « L’immeuble d’angle »",
+    "avant": "2 Plan de machine ; après ville_pierre",
+    "apres": "2 Plan de machine ; après ville_pierre, piece_gate5",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « La locomotive »",
+    "avant": "25 Dépêche ; après traverses",
+    "apres": "25 Dépêche ; après traverses, piece_hangar6",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « Grand entrepôt »",
+    "avant": "15 Livre ; après magasins_cite, acier",
+    "apres": "15 Livre ; après magasins_cite, acier, piece_crane4",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Le parc à fers »",
+    "avant": "5 Plan de machine ; après grands_entrepots",
+    "apres": "5 Plan de machine ; après grands_entrepots, piece_crane5",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Le quai de chargement »",
+    "avant": "8 Carte marine ; après grands_entrepots, caisses, poulies",
+    "apres": "8 Carte marine ; après grands_entrepots, caisses, poulies, piece_crane5",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « La chambre froide »",
+    "avant": "10 Bande magnétique ; après studio",
+    "apres": "10 Bande magnétique ; après studio, piece_cool6",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Les silos numérotés »",
+    "avant": "10 Dépêche ; après grands_entrepots",
+    "apres": "10 Dépêche ; après grands_entrepots, piece_silos6",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Le quai de fret »",
+    "avant": "12 Dépêche ; après grands_entrepots, traverses",
+    "apres": "12 Dépêche ; après grands_entrepots, traverses, piece_signal6",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Le cristal »",
+    "avant": "15 Dépêche ; après electricite",
+    "apres": "15 Dépêche ; après electricite, poteaux",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « L'éclairage »",
+    "avant": "20 Dépêche ; après electricite",
+    "apres": "20 Dépêche ; après electricite, poteaux",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Prix du décor de la Maison du savoir",
+    "avant": "2 Planche, 1 Pot d'argile",
+    "apres": "2 Planche, 1 Pierre",
+    "pourquoi": "le pot demande de l’argile, et l’argile s’ouvre avec les fioles que ce quartier doit faire : la partie se bloquait"
+  },
+  {
+    "age": 2,
+    "sujet": "Bloc « Préparateur de sève » (grow_research2)",
+    "avant": "interdit avant 5 blocs",
+    "apres": "permis dès le premier",
+    "pourquoi": "c’est lui qui fait la fiole de l’âge : rien n’avance sans lui"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Tour de l’alchimiste » (grow_research3)",
+    "avant": "interdit avant 5 blocs",
+    "apres": "permis dès le premier",
+    "pourquoi": "c’est lui qui fait la fiole de l’âge : rien n’avance sans lui"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Machine à calculer » (grow_research5)",
+    "avant": "interdit avant 5 blocs",
+    "apres": "permis dès le premier",
+    "pourquoi": "c’est lui qui fait la fiole de l’âge : rien n’avance sans lui"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « La Grande halle »",
+    "avant": "25 Fiole de sève, 25 Fiole de suie ; après outils_fer, four_briques",
+    "apres": "20 Fiole de sève ; après piece_inks",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « Le beffroi »",
+    "avant": "45 Fiole de métal, 45 Fiole de suie, 45 Fiole de sève ; après outils_cuivre, entrepot",
+    "apres": "20 Fiole de métal ; après ecritoire",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « L'observatoire »",
+    "avant": "24 Livre ; après verrerie, acier",
+    "apres": "16 Livre ; après ateliers_cite",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Le phare »",
+    "avant": "40 Carte marine ; après caisses, poulies, conserves, fromagerie",
+    "apres": "20 Carte marine ; après piece_press5",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « La grande forge »",
+    "avant": "25 Plan de machine ; après machines_outils, rail_mine",
+    "apres": "15 Plan de machine ; après piece_calc5",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Le viaduc »",
+    "avant": "40 Dépêche ; après locomotive",
+    "apres": "20 Dépêche ; après telegraphe",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « L'antenne »",
+    "avant": "25 Bande magnétique ; après batteries",
+    "apres": "10 Bande magnétique ; après studio",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Le pas de tir »",
+    "avant": "25 Puce de données ; après moteurs, carburant, rations",
+    "apres": "12 Puce de données ; après calcul",
+    "pourquoi": "ouvert en dernier, il laissait un long vide en fin d’âge ; ses étapes demandent déjà les objets de l’âge"
+  },
+  {
+    "age": 1,
+    "sujet": "Lits « Dôme de mammouth »",
+    "avant": "3",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 1,
+    "sujet": "Lits « Butte de terre »",
+    "avant": "4",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 1,
+    "sujet": "Lits « Hutte d’écorce »",
+    "avant": "5",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 2,
+    "sujet": "Lits « Cabane de rondins »",
+    "avant": "3",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 2,
+    "sujet": "Lits « Grande maison de bois »",
+    "avant": "5",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 2,
+    "sujet": "Lits « Salle commune »",
+    "avant": "6",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 3,
+    "sujet": "Lits « Aile à colombages »",
+    "avant": "4",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 3,
+    "sujet": "Lits « Maison à colombages »",
+    "avant": "7",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 3,
+    "sujet": "Lits « Maison d’artisan »",
+    "avant": "4",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 3,
+    "sujet": "Lits « Maison-passage »",
+    "avant": "3",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 4,
+    "sujet": "Lits « Maison de ville »",
+    "avant": "6",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 4,
+    "sujet": "Lits « Maison à pignon »",
+    "avant": "9",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 4,
+    "sujet": "Lits « Grande maison »",
+    "avant": "12",
+    "apres": "5",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 4,
+    "sujet": "Lits « Passage voûté »",
+    "avant": "5",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 5,
+    "sujet": "Lits « Maison-atelier »",
+    "avant": "12",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 5,
+    "sujet": "Lits « Maison de brique »",
+    "avant": "10",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 5,
+    "sujet": "Lits « Immeuble »",
+    "avant": "16",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 5,
+    "sujet": "Lits « Immeuble d’angle »",
+    "avant": "20",
+    "apres": "5",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 5,
+    "sujet": "Lits « Porte cochère »",
+    "avant": "8",
+    "apres": "2",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Tour ronde »",
+    "avant": "30",
+    "apres": "7",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Tour au toit-jardin »",
+    "avant": "24",
+    "apres": "6",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Tour à la piscine »",
+    "avant": "40",
+    "apres": "8",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Maisons-cubes »",
+    "avant": "27",
+    "apres": "6",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Tours jumelles »",
+    "avant": "55",
+    "apres": "10",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Porche-jardin »",
+    "avant": "12",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Arbre à capsules »",
+    "avant": "18",
+    "apres": "5",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Spirale-lumière »",
+    "avant": "14",
+    "apres": "4",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 6,
+    "sujet": "Lits « Maisons-bulles »",
+    "avant": "8",
+    "apres": "3",
+    "pourquoi": "avec autant de lits, un seul quartier de maisons par âge suffisait"
+  },
+  {
+    "age": 1,
+    "sujet": "Taille du quartier de maisons (grow_home1)",
+    "avant": "6, 11, 16 blocs",
+    "apres": "6, 8, 10 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 2,
+    "sujet": "Taille du quartier de maisons (grow_home2)",
+    "avant": "7, 14, 22 blocs",
+    "apres": "7, 9, 11 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 3,
+    "sujet": "Taille du quartier de maisons (grow_home3)",
+    "avant": "8, 16, 28 blocs",
+    "apres": "8, 10, 12 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 4,
+    "sujet": "Taille du quartier de maisons (grow_home4)",
+    "avant": "10, 20, 36 blocs",
+    "apres": "10, 12, 16 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 5,
+    "sujet": "Taille du quartier de maisons (grow_home5)",
+    "avant": "6, 14, 30 blocs",
+    "apres": "8, 12, 18 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 6,
+    "sujet": "Taille du quartier de maisons (grow_home6)",
+    "avant": "6, 14, 30 blocs",
+    "apres": "8, 12, 18 blocs",
+    "pourquoi": "des quartiers plus petits, plus nombreux"
+  },
+  {
+    "age": 1,
+    "sujet": "Quête « m_ochre »",
+    "avant": "absente",
+    "apres": "Recherche « Séchoir à ocre », puis ajoute-le à ton Cercle des anciens : les fioles se font sans toi.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 1,
+    "sujet": "Quête « m_school »",
+    "avant": "Bâtis le cercle des anciens (touche B) : tes habitants y cherchent, et tu débloques de nouvelles choses.",
+    "apres": "Le savoir passe en premier : bâtis le cercle des anciens (touche B), tes habitants y cherchent.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_savoir2 »",
+    "avant": "Recherche « La maison du savoir », puis pose-la : tes habitants y apprennent plus, et plus vite.",
+    "apres": "Le savoir passe en premier : recherche « La maison du savoir » avec tes fioles d’ocre, puis pose-la.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_engraver »",
+    "avant": "Ajoute un préparateur à ta Cour des artisans : avec des planches et du lin (fleurs bleues), il fait les fioles de sève.",
+    "apres": "Ajoute un préparateur de sève à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_grinder »",
+    "avant": "Recherche « Le four à briques », puis ajoute un mortier à ta Cour des artisans.",
+    "apres": "Recherche « Le mortier », puis ajoute-le à ta Cour des artisans : du charbon et de l’argile font les fioles de suie.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_pierre »",
+    "avant": "absente",
+    "apres": "Recherche « La récolte de pierre », puis ajoute des carriers à ton Camp de récolte.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_nursery »",
+    "avant": "absente",
+    "apres": "Recherche « Les graines », puis ajoute une pépinière à ton Camp de récolte : un arbre sauvage coupé ne revient pas.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_grove »",
+    "avant": "absente",
+    "apres": "Recherche « Plantation d’arbres », puis donne deux plantations à ta pépinière.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_alchimiste »",
+    "avant": "Recherche « L’alchimiste », puis ajoute-le à ta Manufacture : les fioles de métal.",
+    "apres": "Recherche « L’alchimiste », puis ajoute sa tour à ton Scriptorium : les fioles de métal.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_cartographer »",
+    "avant": "Recherche le cartographe et ajoute-le aux ateliers : les feux méritent une carte.",
+    "apres": "Recherche l’imprimerie des cartes et ajoute-la au quartier des sciences : les feux méritent une carte.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_drawing »",
+    "avant": "Recherche le bureau de dessin et ajoute-le aux ateliers : les machines se pensent d'abord.",
+    "apres": "Recherche la machine à calculer et ajoute-la au quartier des sciences : les machines se pensent d’abord.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_entrepots5 »",
+    "avant": "Les caisses s’entassent. Recherche les grands entrepôts, puis pose-les.",
+    "apres": "De la place avant tout. Recherche les grands entrepôts avec tes livres, puis pose-les.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_poulies_res »",
+    "avant": "absente",
+    "apres": "Recherche « Les poulies » : la tour du phare en demande.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_fromage_res »",
+    "avant": "absente",
+    "apres": "Recherche « La fromagerie » : le gardien du phare en vivra.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_lab6 »",
+    "avant": "absente",
+    "apres": "Le savoir passe en premier : recherche le laboratoire avec tes plans, puis ajoute-le au quartier des sciences.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_rack6 »",
+    "avant": "absente",
+    "apres": "Recherche le rayonnage automatique, puis ajoute-le aux grands entrepôts.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Feu de camp »",
+    "avant": "posé seul sur la carte",
+    "apres": "le cœur du hameau : sa lumière attire les habitants",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Foyer de cuisson »",
+    "avant": "posé seul, puis bloc du Camp d’artisans",
+    "apres": "seulement un bloc du Camp d’artisans",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Totem du clan »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le cercle des anciens »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Statue de bois »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Mur »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Fontaine de pierre »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Arche »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Banc »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Jardin »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 1,
+    "sujet": "Bâtiment « Puits fleuri »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "chaque quartier a son décor et ses places de repos"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « Le camp de mineurs »",
+    "avant": "absente",
+    "apres": "5 Fiole d'ocre ; après stonepicker",
+    "pourquoi": "elle fonde un quartier nouveau"
+  },
+  {
+    "age": 2,
+    "sujet": "Quartier « Le camp de mineurs »",
+    "avant": "absent",
+    "apres": "10 blocs au départ",
+    "pourquoi": "les mines se posaient une par une, sans quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Carrière »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Mine de fer »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Charbonnage »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Glaisière »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « Le charbon »",
+    "avant": "8 Fiole de sève, 5 Fiole d'ocre ; après maison_savoir",
+    "apres": "8 Fiole de sève, 5 Fiole d'ocre ; après maison_savoir, camp_mineur",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Recherche « La terre cuite »",
+    "avant": "5 Fiole de sève, 5 Fiole d'ocre ; après maison_savoir",
+    "apres": "5 Fiole de sève, 5 Fiole d'ocre ; après maison_savoir, camp_mineur",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Cabane de pêche »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Quai de pêche »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Résinier »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Pépinière de pins »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Fumoir à poisson »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La ferme »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Barrière d'enclos »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La ferme »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Grande halle »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La maison du savoir »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Grenier »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Grenier est déjà un bloc du quartier de stockage"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Relais de porteurs »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Relais est déjà un bloc du quartier de stockage"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Ponton »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le quai de pêche le remplace"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Lampadaire »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Lampadaire est déjà un bloc du quartier de stockage"
+  },
+  {
+    "age": 2,
+    "sujet": "Bâtiment « Puits »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Puits est déjà un bloc des quartiers"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Mine de cuivre »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Cueilleur de blé »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Chantier naval »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Camp de récolte »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Roue à eau »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La manufacture »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Beffroi »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le scriptorium »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Entrepôt »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "les réserves du quartier de stockage font déjà ce travail"
+  },
+  {
+    "age": 3,
+    "sujet": "Bâtiment « Étal du marché »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "il changeait du poisson en corde, sans utilité"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « L’entrepôt »",
+    "avant": "un bâtiment posé seul et un bloc",
+    "apres": "seulement le bloc : la réserve à poutres",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 4,
+    "sujet": "Bâtiment « Observatoire »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « L’académie »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Étapes de « Phare »",
+    "avant": "4 étapes",
+    "apres": "6 étapes, avec machinerie et rails et treuils",
+    "pourquoi": "un seul bâtiment ouvre l’âge suivant : il reprend ce que demandait l’autre monument"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Phare »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier des sciences »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Grande forge »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les ateliers de la vapeur »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Rôle de la Grande forge",
+    "avant": "second monument de l’âge",
+    "apres": "bloc bonus des ateliers",
+    "pourquoi": "un seul bâtiment ouvre l’âge suivant"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Fromagerie »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La ferme »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Verger »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La ferme »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Port »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les grands entrepôts »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Caravansérail »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les grands entrepôts »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Tour de guet »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier des sciences »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Kiosque »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier de fer et de brique »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Colonne à affiches »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier de fer et de brique »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Terrasse de café »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier de fer et de brique »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Machine à vapeur »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "la Machine à vapeur est déjà un bloc des ateliers"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Bras mécanique »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Bras mécanique est déjà un bloc des ateliers"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Grande fontaine »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "les maisons ont déjà leur décor"
+  },
+  {
+    "age": 5,
+    "sujet": "Bâtiment « Calèche »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "les maisons ont déjà leur décor"
+  },
+  {
+    "age": 6,
+    "sujet": "Étapes de « Antenne »",
+    "avant": "3 étapes",
+    "apres": "4 étapes, avec relais du rail",
+    "pourquoi": "un seul bâtiment ouvre l’âge suivant : il reprend ce que demandait l’autre monument"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Antenne »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier des sciences »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Viaduc »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les grands entrepôts »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Rôle du Viaduc",
+    "avant": "second monument de l’âge",
+    "apres": "bloc du quartier de stockage : les liaisons en train",
+    "pourquoi": "un seul bâtiment ouvre l’âge suivant"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Gare »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les grands entrepôts »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Centrale »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « La cité électrique »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Poteau électrique »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "le Transformateur est déjà un bloc des ateliers"
+  },
+  {
+    "age": 6,
+    "sujet": "Bâtiment « Lampadaire électrique »",
+    "avant": "posé seul sur la carte",
+    "apres": "retiré",
+    "pourquoi": "les quartiers de l’âge 6 ont déjà leurs lampes"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Le quartier de la fusée »",
+    "avant": "absente",
+    "apres": "8 Bande magnétique",
+    "pourquoi": "elle fonde un quartier nouveau"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les usines du ciel »",
+    "avant": "absente",
+    "apres": "8 Bande magnétique ; après cite_fusee",
+    "pourquoi": "elle fonde un quartier nouveau"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Le port du ciel »",
+    "avant": "absente",
+    "apres": "8 Bande magnétique ; après cite_fusee",
+    "pourquoi": "elle fonde un quartier nouveau"
+  },
+  {
+    "age": 7,
+    "sujet": "Quartier « Le quartier de la fusée »",
+    "avant": "absent",
+    "apres": "20 blocs au départ",
+    "pourquoi": "le centre du savoir devient la base de la fusée"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Centre de calcul »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier de la fusée »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Pas de tir »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le quartier de la fusée »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "La fusée",
+    "avant": "on remplit le pas de tir : 25 Plaque de coque, 5 Moteur-fusée, 40 Carburant de fusée, 24 Ration, 10 Puce de données",
+    "apres": "quatre blocs à poser sur le pas de tir, pour les mêmes objets",
+    "pourquoi": "la fusée se construit comme le reste"
+  },
+  {
+    "age": 7,
+    "sujet": "Quartier « Les usines du ciel »",
+    "avant": "absent",
+    "apres": "24 blocs au départ",
+    "pourquoi": "neuf usines se posaient une par une"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Raffinerie »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Plasturgie »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Usine de circuits »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Four à alliages »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Atelier des coques »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Atelier des moteurs »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Usine de carburant »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Usine à rations »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Champ solaire »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les usines du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Quartier « Le port du ciel »",
+    "avant": "absent",
+    "apres": "14 blocs au départ",
+    "pourquoi": "l’âge n’avait pas de réserve pour ses pièces"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Base des robots »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le port du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Aéroport »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le port du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Quartier « Les jardins du ciel »",
+    "avant": "absent",
+    "apres": "16 blocs au départ",
+    "pourquoi": "l’âge n’avait pas de maisons"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les jardins du ciel »",
+    "avant": "12 Puce de données ; après alliages",
+    "apres": "12 Puce de données ; après calcul",
+    "pourquoi": "les maisons de l’âge n’attendent plus la fin de l’âge"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Immeuble »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Les jardins du ciel »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Bâtiment « Puits de pétrole »",
+    "avant": "posé seul sur la carte",
+    "apres": "bloc du quartier « Le camp de mineurs »",
+    "pourquoi": "tout se bâtit par quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les rations »",
+    "avant": "15 Puce de données ; après calcul",
+    "apres": "15 Puce de données ; après calcul, usines_ciel",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les moteurs »",
+    "avant": "9 Puce de données ; après coque",
+    "apres": "9 Puce de données ; après alliages",
+    "pourquoi": "les moteurs se posent en premier sur le pas de tir"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « La coque »",
+    "avant": "18 Puce de données ; après alliages",
+    "apres": "18 Puce de données ; après moteurs",
+    "pourquoi": "la coque se dresse au-dessus des moteurs"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « L’usine de carburant »",
+    "avant": "9 Puce de données ; après raffinerie, alliages",
+    "apres": "9 Puce de données ; après raffinerie, alliages, rations",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les rations »",
+    "avant": "15 Puce de données ; après calcul, usines_ciel",
+    "apres": "15 Puce de données ; après calcul, usines_ciel, coque",
+    "pourquoi": "ce bloc demande l’autre dans le même quartier"
+  },
+  {
+    "age": 3,
+    "sujet": "Recherche « Les outils fins »",
+    "avant": "Les postes et les mines travaillent encore plus vite.",
+    "apres": "Toutes les récoltes vont plus vite. Ouvre l’affûtoir, le treuil des mines et le puits d’irrigation.",
+    "pourquoi": "le bonus devient des blocs à poser"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Affûtoir » (Camp de récolte)",
+    "avant": "absent",
+    "apres": "Des lames toujours neuves : tous les métiers du camp vont plus vite.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Treuil et seaux » (Le camp de mineurs)",
+    "avant": "absent",
+    "apres": "On remonte plus de minerai à chaque descente.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Puits d’irrigation » (La ferme)",
+    "avant": "« Puits », sans grande utilité",
+    "apres": "De l’eau dans les sillons : les champs donnent plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « L’outillage d’acier »",
+    "avant": "absente",
+    "apres": "10 Livre ; après acier, verrerie",
+    "pourquoi": "la récolte, les mines et la ferme ne recevaient plus rien à cet âge"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Carriole de débardage » (Camp de récolte)",
+    "avant": "« Calèche », sans grande utilité",
+    "apres": "Les porteurs du camp emportent plus à chaque voyage.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Serre à semis » (Camp de récolte)",
+    "avant": "absent",
+    "apres": "Les jeunes plants poussent à l’abri : les récoltes donnent plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Forge de mine » (Le camp de mineurs)",
+    "avant": "absent",
+    "apres": "Des pics d’acier réparés sur place : on creuse plus vite.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Grange à foin » (La ferme)",
+    "avant": "« Entrepôt », sans grande utilité",
+    "apres": "Du foin tout l’hiver : les bêtes donnent plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « Les engrenages »",
+    "avant": "Des outils à dents : les postes travaillent plus vite.",
+    "apres": "Toutes les récoltes vont plus vite. Ouvre la scie mobile, la pompe des mines et la batteuse.",
+    "pourquoi": "le bonus devient des blocs à poser"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Scie à vapeur mobile » (Camp de récolte)",
+    "avant": "absent",
+    "apres": "Elle débite sur place le bois et la pierre.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Pompe à vapeur » (Le camp de mineurs)",
+    "avant": "« Machine à vapeur », sans grande utilité",
+    "apres": "Les galeries restent au sec : on creuse plus profond.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Batteuse à vapeur » (La ferme)",
+    "avant": "absent",
+    "apres": "Elle bat le blé pendant qu’on moissonne.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Voie de mine » (Le camp de mineurs)",
+    "avant": "absent",
+    "apres": "Des wagonnets sur rails : les porteurs emportent plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « L’outillage électrique »",
+    "avant": "absente",
+    "apres": "12 Dépêche ; après eclairage",
+    "pourquoi": "la récolte, les mines et la ferme ne recevaient plus rien à cet âge"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Atelier des outils électriques » (Camp de récolte)",
+    "avant": "absent",
+    "apres": "Tronçonneuses et débroussailleuses : tout le camp produit plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Concasseur électrique » (Le camp de mineurs)",
+    "avant": "absent",
+    "apres": "Rien ne se perd : chaque bloc donne plus de minerai.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Tapis de mine » (Le camp de mineurs)",
+    "avant": "« Bras mécanique », sans grande utilité",
+    "apres": "Le minerai sort seul de la galerie : les mineurs ne s’arrêtent plus.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Serre chauffée » (La ferme)",
+    "avant": "absent",
+    "apres": "On récolte même en hiver.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Traite électrique » (La ferme)",
+    "avant": "absent",
+    "apres": "Les étables vont plus vite.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 7,
+    "sujet": "Recherche « Les machines autonomes »",
+    "avant": "absente",
+    "apres": "10 Puce de données ; après calcul",
+    "pourquoi": "la récolte, les mines et la ferme ne recevaient plus rien à cet âge"
+  },
+  {
+    "age": 7,
+    "sujet": "Bloc « Drones de semis » (Camp de récolte)",
+    "avant": "absent",
+    "apres": "Ils sèment et surveillent : les récoltes s’enchaînent.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 7,
+    "sujet": "Bloc « Foreuse automatique » (Le camp de mineurs)",
+    "avant": "absent",
+    "apres": "Elle creuse jour et nuit.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 7,
+    "sujet": "Bloc « Robots des champs » (La ferme)",
+    "avant": "absent",
+    "apres": "Ils sarclent, arrosent et cueillent.",
+    "pourquoi": "à chaque âge, de quoi produire plus dans les quartiers de base"
+  },
+  {
+    "age": 1,
+    "sujet": "Quête « m_fire »",
+    "avant": "Pose un feu de camp : la lumière attire les habitants.",
+    "apres": "retirée",
+    "pourquoi": "le feu est le cœur du hameau : une seule quête suffit"
+  },
+  {
+    "age": 1,
+    "sujet": "Quête « m_hut »",
+    "avant": "Pose le hameau de huttes : 2 habitants y dorment dès le premier jour.",
+    "apres": "Pose ton hameau, puis allume son feu : la lumière attire les habitants, les huttes les logent.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_first_relay »",
+    "avant": "Pose un relais de porteurs, puis relie par un sentier le relais, ta réserve et ta Cour des artisans. Deux habitants y porteront le bois au charpentier et rangeront ses planches : sans eux, tu dois tout apporter à la main.",
+    "apres": "retirée",
+    "pourquoi": "le relais est un bloc du quartier de stockage, demandé juste après"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_mineurs »",
+    "avant": "absente",
+    "apres": "Recherche « Le camp de mineurs », puis pose-le sur un gisement de pierre.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_coal »",
+    "avant": "Recherche « Le charbon », puis pose un charbonnage sur la pierre noire.",
+    "apres": "Recherche « Le charbon », puis pose un camp de mineurs sur la pierre noire, avec un charbonnage.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_clay »",
+    "avant": "Recherche « La terre cuite », puis pose une glaisière sur l’argile, dans la prairie fleurie.",
+    "apres": "Recherche « La terre cuite », puis pose un camp de mineurs sur l’argile, avec une glaisière.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_mine »",
+    "avant": "Recherche « Les mines », puis pose une mine de fer sur le minerai, avec un logement et une réserve tout près.",
+    "apres": "Recherche « Les mines », puis pose un camp de mineurs sur le fer, avec une mine de fer.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_resin »",
+    "avant": "Recherche « La résine », puis pose un résinier au milieu des pins.",
+    "apres": "Recherche « La résine », puis ajoute un résinier à un Camp de récolte, près des pins.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_hall »",
+    "avant": "Recherche « La Grande halle », puis bâtis-la : le hameau devient bourg.",
+    "apres": "Recherche « La Grande halle », puis bâtis-la dans ta Maison du savoir : elle ouvre l’âge 3.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_coppermine »",
+    "avant": "Pose une mine de cuivre sur le filon orange.",
+    "apres": "Recherche « Le cuivre », puis pose un camp de mineurs sur le filon orange, avec une mine de cuivre.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_cloche »",
+    "avant": "Recherche « Le beffroi », puis rassemble le nécessaire et bâtis-le.",
+    "apres": "Recherche « Le beffroi », puis bâtis-le dans ton Scriptorium : il ouvre l’âge 4.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « m_obs »",
+    "avant": "Recherche « L’observatoire », puis bâtis-le : des lentilles pointées vers le ciel.",
+    "apres": "Recherche « L’observatoire », puis bâtis-le dans ton Académie : il ouvre l’âge 5.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_orchard »",
+    "avant": "Des pommes pour la route. Recherche les vergers et pose un verger près d’un four à briques.",
+    "apres": "Des pommes pour la route. Recherche les vergers, puis ajoute un verger à ta Ferme.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_caravanserai »",
+    "avant": "Recherche « La caravane », puis pose un caravansérail : les marchands viennent à toi.",
+    "apres": "Recherche « La caravane », puis ajoute un caravansérail aux grands entrepôts.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_watchtower »",
+    "avant": "Pose une tour de guet et regarde au loin.",
+    "apres": "Ajoute une tour de guet au Quartier des sciences et regarde au loin.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_beltarm »",
+    "avant": "Pose un bras mécanique : il prend derrière et pose devant.",
+    "apres": "Ajoute un bras mécanique aux ateliers de la vapeur : il prend derrière et pose devant.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_engine »",
+    "avant": "Pose une machine à vapeur, nourrie de charbon.",
+    "apres": "Ajoute une machine à vapeur aux ateliers, nourrie de charbon.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_greatforge »",
+    "avant": "Bâtis la grande forge.",
+    "apres": "Ajoute la grande forge aux ateliers de la vapeur : tout le quartier produit plus.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_lighthouse »",
+    "avant": "Recherche « Le phare », puis bâtis-le, pierre après pierre.",
+    "apres": "Recherche « Le phare », puis monte sa tour dans le Quartier des sciences.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « p_greatforge »",
+    "avant": "Les machines ont besoin d'un coeur : la grande forge.",
+    "apres": "retirée",
+    "pourquoi": "un seul monument par âge"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « p_lighthouse »",
+    "avant": "Une grande lumière sur la ville : bâtis le phare.",
+    "apres": "Une grande lumière sur la ville : bâtis le phare.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_viaduct_piles »",
+    "avant": "Recherche « Le viaduc », puis dresse ses piles dans la vallée.",
+    "apres": "retirée",
+    "pourquoi": "le viaduc n’est plus un monument"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_viaduct_arches »",
+    "avant": "Viaduc : lance les arches.",
+    "apres": "retirée",
+    "pourquoi": "le viaduc n’est plus un monument"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « p_viaduct »",
+    "avant": "De l'autre côté de la vallée : bâtis le viaduc.",
+    "apres": "retirée",
+    "pourquoi": "le viaduc n’est plus un monument"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_station »",
+    "avant": "Recherche « La gare », puis pose-la : ses halles gardent beaucoup de choses.",
+    "apres": "Recherche « La gare », puis ajoute-la aux grands entrepôts : les trains s’y arrêtent.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_viaduct »",
+    "avant": "Bâtis le viaduc, arche après arche.",
+    "apres": "Recherche « Le viaduc », puis ajoute-le aux grands entrepôts : le train passe la vallée.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_powerplant »",
+    "avant": "Pose une centrale, nourrie de charbon.",
+    "apres": "Ajoute une centrale à la cité électrique, nourrie de charbon.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_pole »",
+    "avant": "Recherche les poteaux, puis poses-en 2 : un près de la centrale, un près de la cité.",
+    "apres": "Recherche les poteaux, puis ajoute un transformateur : le courant arrive aux ateliers.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_antenna »",
+    "avant": "Bâtis l'antenne.",
+    "apres": "Finis l’antenne du Quartier des sciences : elle ouvre l’âge 7.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_fusee »",
+    "avant": "absente",
+    "apres": "Le savoir passe en premier : recherche « Le quartier de la fusée », puis fonde-le.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_usines »",
+    "avant": "absente",
+    "apres": "Recherche « Les usines du ciel », puis fonde-les.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_portciel »",
+    "avant": "absente",
+    "apres": "Recherche « Le port du ciel » : les pièces de la fusée prennent de la place.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_oilwell »",
+    "avant": "Pose un puits de pétrole sur le filon noir, avec du courant.",
+    "apres": "Pose un camp de mineurs sur le filon noir, avec un puits de pétrole.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_pad »",
+    "avant": "Bâtis le pas de tir et remplis la fusée.",
+    "apres": "Finis le pas de tir du quartier de la fusée.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_rocket1 »",
+    "avant": "absente",
+    "apres": "Pose les moteurs sur le pas de tir.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_rocket2 »",
+    "avant": "absente",
+    "apres": "Dresse la coque au-dessus des moteurs.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_rocket3 »",
+    "avant": "absente",
+    "apres": "Installe la cabine : des vivres et un calculateur.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_rocket4 »",
+    "avant": "absente",
+    "apres": "Fais le plein des réservoirs, puis embarque : tu pars, la ville reste.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « p_launch »",
+    "avant": "Bâtis le pas de tir : les étoiles t'attendent.",
+    "apres": "Assemble la fusée : les étoiles t’attendent.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Gisements de pierre",
+    "avant": "200 à 3 000 pièces par gisement",
+    "apres": "12 000 à 120 000",
+    "pourquoi": "le premier gisement ne suffit pas à l’âge 2"
+  },
+  {
+    "age": 2,
+    "sujet": "Gisements d’argile",
+    "avant": "80 à 8 000 par case",
+    "apres": "250 à 16 000 par case",
+    "pourquoi": "l’argile manque à l’âge 6"
+  },
+  {
+    "age": 1,
+    "sujet": "Pièces de la capsule",
+    "avant": "sept pièces à retrouver et à réparer, demandées au décollage : Balise, Hublot, Réservoir, Tuyère, Panneau solaire, Ordinateur de bord, Cœur de navigation",
+    "apres": "retirées, avec leurs objets, leurs réparations et leurs quêtes",
+    "pourquoi": "on les oubliait jusqu’à la fin ; la fusée se construit entièrement en ville"
+  },
+  {
+    "age": 1,
+    "sujet": "Dernière phrase d’ouverture",
+    "avant": "Ils te regardent venir. Aucun n'a l'air surpris.",
+    "apres": "Ils te font une place près du feu. Avec eux, tu vas bâtir de quoi repartir.",
+    "pourquoi": "plus de mystère : le but est dit tout de suite"
+  },
+  {
+    "age": 1,
+    "sujet": "Lieu « Grotte aux mains »",
+    "avant": "Des mains peintes sur la pierre. Quelqu'un a vécu ici avant nous.",
+    "apres": "Des mains peintes sur la pierre, en rouge et en ocre.",
+    "pourquoi": "plus de mystère"
+  },
+  {
+    "age": 3,
+    "sujet": "Lieu « Grotte aux rouleaux »",
+    "avant": "Des rouleaux secs, pleins de dessins d'étoiles.",
+    "apres": "Des rouleaux secs, encore lisibles.",
+    "pourquoi": "plus de mystère"
+  },
+  {
+    "age": 4,
+    "sujet": "Lieu « Tour tombée »",
+    "avant": "Une tour couchée dans l'herbe. Elle regardait le ciel.",
+    "apres": "Une tour couchée dans l'herbe. Son verre est encore bon.",
+    "pourquoi": "plus de mystère"
+  },
+  {
+    "age": 4,
+    "sujet": "Texte de l’âge",
+    "avant": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue.",
+    "apres": "Une cloche de cuivre sonne sur le bourg. Il est temps de bâtir en pierre.",
+    "pourquoi": "plus de mystère : personne n’appelle, personne ne répond"
+  },
+  {
+    "age": 7,
+    "sujet": "Texte de l’âge",
+    "avant": "L'antenne a reçu une réponse. Il est temps de repartir.",
+    "apres": "L'antenne est debout : elle guidera la fusée. Il est temps de repartir.",
+    "pourquoi": "plus de mystère : personne n’appelle, personne ne répond"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « m_antenne_res »",
+    "avant": "Le ciel attend un appel. Recherche l'antenne.",
+    "apres": "Une fusée se guide de loin. Recherche l'antenne.",
+    "pourquoi": "plus de mystère"
+  },
+  {
+    "age": 6,
+    "sujet": "Quête « p_antenna »",
+    "avant": "Envoie un appel dans le ciel : bâtis l'antenne.",
+    "apres": "De quoi guider une fusée : bâtis l'antenne.",
+    "pourquoi": "plus de mystère"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_ironfind »",
+    "avant": "Passe la rivière vers l'est. Touche le minerai bleu.",
+    "apres": "Passe la rivière vers l'est. Des voisins vivent par là, au bord de l'eau et dans la forêt. Touche le minerai bleu.",
+    "pourquoi": "dire qu’il y a des voisins"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_cuivre »",
+    "avant": "Le métal orange dort au fond de la forêt de pins. Apprends à le reconnaître.",
+    "apres": "Le métal orange dort au fond de la forêt de pins. Tes voisins du Haut-Col en creusent aussi. Apprends à le reconnaître.",
+    "pourquoi": "dire qu’il y a des voisins"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « m_salt »",
+    "avant": "Le sel vient de l'eau qui bout. Ajoute une saunerie à tes Ateliers de la cité.",
+    "apres": "Tes voisins de la côte tirent le sel de l'eau qui bout. Fais comme eux : ajoute une saunerie à tes Ateliers de la cité.",
+    "pourquoi": "dire qu’il y a des voisins"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « l_people »",
+    "avant": "Un hameau de 12 habitants.",
+    "apres": "Un hameau de 60 habitants.",
+    "pourquoi": "le but était dépassé dès le début de l’âge"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « l_city »",
+    "avant": "Une cité vivante compte 30 habitants.",
+    "apres": "Une cité vivante compte 200 habitants.",
+    "pourquoi": "le but était dépassé dès le début de l’âge"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « l_town »",
+    "avant": "Un grand bourg : 45 habitants.",
+    "apres": "Un grand bourg : 330 habitants.",
+    "pourquoi": "le but était dépassé dès le début de l’âge"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « l_village »",
+    "avant": "Une grande ville t'entoure : 100 habitants.",
+    "apres": "Une grande ville t'entoure : 580 habitants.",
+    "pourquoi": "le but était dépassé dès le début de l’âge"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « l_bread »",
+    "avant": "à l’âge 2",
+    "apres": "à l’âge 3",
+    "pourquoi": "elle demande la Manufacture, qui arrive à l’âge 3"
+  },
+  {
+    "age": 2,
+    "sujet": "Bloc « Comptoir » (grow_store2)",
+    "avant": "absent",
+    "apres": "8 Bois, 4 Corde, 4 Pierre",
+    "pourquoi": "le commerce avec les villages remplace leurs cadeaux"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Comptoir » (grow_stone)",
+    "avant": "absent",
+    "apres": "8 Planche, 4 Pierre taillée, 2 Corde",
+    "pourquoi": "le commerce avec les villages remplace leurs cadeaux"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Comptoir » (grow_store4)",
+    "avant": "absent",
+    "apres": "12 Planche, 6 Pierre taillée, 2 Panier",
+    "pourquoi": "le commerce avec les villages remplace leurs cadeaux"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Comptoir » (grow_store5)",
+    "avant": "absent",
+    "apres": "10 Planche, 8 Brique, 4 Corde",
+    "pourquoi": "le commerce avec les villages remplace leurs cadeaux"
+  }
+]

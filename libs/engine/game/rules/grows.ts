@@ -4,6 +4,7 @@
 import type { RulesCtx } from "./context.ts";
 import { dwellerDef, seatsDef, workDef } from "./context.ts";
 import { TOP_LEVEL } from "../levels.ts";
+import { checkAsks, kindRule, levelRules } from "./quarters.ts";
 import type { GrowKind } from "../growTypes.ts";
 import { isObject } from "../../core/json.ts";
 import { type BuildDef } from "../types.ts";
@@ -70,6 +71,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         ...(v.group !== undefined ? { group: Math.floor(r.num(v.group, `${kw}.group`, 1, 1, 12)) } : {}),
         ...(v.way === "plaza" || v.way === "wide" ? { way: v.way } : {}),
         ...(v.most !== undefined ? { most: Math.floor(r.num(v.most, `${kw}.most`, 8, 1, 50)) } : {}),
+        ...kindRule(r, v, kw, itemIds),
         ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
         ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.hands !== undefined ? { hands: Math.floor(r.num(gives.hands, `${kw}.gives.hands`, 1, 1, 20)) } : {}), ...dwellerDef(r, gives, `${kw}.gives`), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
       }];
@@ -86,6 +88,8 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
       r.bad(`${gw}.sizes`, `one to ${TOP_LEVEL} sizes going up, the last one max (${b.grows.max})`);
     } else b.grows.sizes = sizes;
   }
+  Object.assign(b.grows, levelRules(r, x, gw, b.grows));
+  checkAsks(r, b.grows, gw);
   if (x.tiers !== undefined) {
     // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then.
     // In a group, from any one of its workshops alone

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: radar",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "radar7",
+    "from": 0,
+    "count": 9
+  }
+}

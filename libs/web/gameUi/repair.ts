@@ -56,6 +56,8 @@ const SHORT: Record<string, string> = {
   reserve_full: "La réserve est pleine.",
   store_no_age: "Aucune place pour cet âge.",
   store_age_full: "Les places de cet âge sont pleines.",
+  store_no_kind: "Aucune place pour ce bien.",
+  store_kind_full: "Les places de ce bien sont pleines.",
   output_full: "La sortie est pleine.",
   byproduct_full: "La sortie est pleine.",
   enough_stock: "Tu en as assez.",

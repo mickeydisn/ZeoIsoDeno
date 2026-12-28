@@ -8,12 +8,12 @@ import { head, hallRows } from "./headTools.ts";
 
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 /** A wheel on an axle along x or y: its tyre, its hub. */
-const wheel = (x: number, y: number, z: number, r: number, axis: "x" | "y", w = 0.07): Primitive[] => {
+export const wheel = (x: number, y: number, z: number, r: number, axis: "x" | "y", w = 0.07): Primitive[] => {
   const p = (d: number): Vec3 => axis === "x" ? [x + d, y, z] : [x, y + d, z];
   return [rod(p(-w / 2), p(w / 2), r, r, "nav6", 12), rod(p(-w / 2 - 0.012), p(w / 2 + 0.012), r * 0.66, r * 0.66, "chr6", 12), rod(p(-w / 2 - 0.028), p(w / 2 + 0.028), r * 0.22, r * 0.22, "nav6B", 8)];
 };
 /** Rails along y from a to b, their middle at x, on sleepers laid on a floor at 0.055. */
-const track = (a: number, b: number, x: number): Primitive[] => {
+export const track = (a: number, b: number, x: number): Primitive[] => {
   const n = Math.round((b - a) / 0.22);
   return [
     ...Array.from({ length: n }, (_, i) => box("slab6D", 0.8, 0.09, 0.03, x, a + ((i + 0.5) * (b - a)) / n, 0.055)),
@@ -21,7 +21,7 @@ const track = (a: number, b: number, x: number): Primitive[] => {
   ];
 };
 /** The floor of the works from y0 to y1, as wide as the hall, its plinth edge round it. */
-const floor = (y0: number, y1: number): Primitive[] => [box("slab6D", 2.46, y1 - y0, 0.035, 0, (y0 + y1) / 2, 0), box("shell6", 2.28, y1 - y0 - 0.1, 0.055, 0, (y0 + y1) / 2, 0)];
+export const floor = (y0: number, y1: number): Primitive[] => [box("slab6D", 2.46, y1 - y0, 0.035, 0, (y0 + y1) / 2, 0), box("shell6", 2.28, y1 - y0 - 0.1, 0.055, 0, (y0 + y1) / 2, 0)];
 /** The end of the shell closed across at y (0.06 thick, back from y): foot walls and arch in one piece. */
 const cap = (role: string, y: number): Primitive => drawn(role, [[-1.19, 0], [1.19, 0], ...curve(1.19, 2.2, 2.78).reverse()], "y", y, y + 0.06);
 /** A band following the arch of the shell, between an outer and an inner curve, over y0..y1. */
@@ -32,7 +32,7 @@ const arch = (role: string, out: number, top: number, inn: number, low: number, 
 
 // ---------- loco6: the hangar opens its great gate, the long red engine comes out under the wire ----------
 const X = -0.2;
-function gateway(): Primitive[] {
+export function gateway(): Primitive[] {
   // the dark inside, its strips of light
   const out: Primitive[] = [cap("nav6", 0.486), ...[[2.25, 1.8], [2.95, 1.5], [3.6, 1.2]].map(([z, w]) => box("lit6", w, 0.03, 0.06, 0, 0.47, z))];
   for (const x of [-0.88, 0.65, 0.92]) out.push(box("lit6", 0.06, 0.03, 1.5, x, 0.47, 0.35), box("glass6B", 0.14, 0.02, 1.62, x, 0.478, 0.29));
@@ -79,7 +79,7 @@ function engine(): Primitive[] {
   return out;
 }
 /** The quay on the east: a light canopy of glass on one row of blue posts, copper bobbins and wheel sets. */
-function quay(): Primitive[] {
+export function quay(): Primitive[] {
   const out: Primitive[] = [box("slab6D", 0.7, 3.3, 0.18, 0.95, -1.65, 0), box("slab6C", 0.68, 3.26, 0.04, 0.95, -1.65, 0.18), box("glow6", 0.02, 3.2, 0.03, 0.585, -1.65, 0.12)];
   for (let i = 0; i < 11; i++) out.push(box("och6", 0.06, 0.16, 0.012, 0.66, -3.1 + i * 0.3, 0.22));
   const zc = (x: number) => 1.5 + ((x - 0.6) / 0.75) * 0.25;
@@ -111,7 +111,7 @@ const cyl6 = (x: number, y: number, r: number, h: number): Primitive => rod([x, 
 
 // ---------- wagon6: the bare ribs of the hangar, the tram wagon hung over its bogies ----------
 const RIBS = [-2.38, -1.68, -0.98, -0.28, 0.42], C = -1.0;
-function skeleton(): Primitive[] {
+export function skeleton(): Primitive[] {
   const out: Primitive[] = [];
   for (const s of [-1, 1]) {
     out.push(box("shell6", 0.14, 2.94, 0.45, s * 1.14, -0.97, 0), box("shell6C", 0.2, 2.96, 0.06, s * 1.14, -0.97, 0.45), box("tea6", 0.025, 2.9, 0.06, s * 1.222, -0.97, 0.28));
@@ -158,7 +158,7 @@ function tram(): Primitive[] {
   return out;
 }
 /** The end wall of the shell: closed, a fan of glass under the arch, lit panes below. */
-function back(): Primitive[] {
+export function back(): Primitive[] {
   const out: Primitive[] = [cap("shell6", 0.486), ...fan(1.08, 2.2, 2.56, 0.486), box("tea6", 2.2, 0.02, 0.09, 0, 0.475, 1.92)];
   for (let i = 0; i < 6; i++) {
     const x = -0.85 + i * 0.34;

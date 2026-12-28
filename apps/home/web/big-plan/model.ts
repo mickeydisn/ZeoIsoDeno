@@ -1,5 +1,5 @@
 /**
- * The plans (big-plan.html, big-plan-iso.html): their two files and their checks.
+ * The plans (big-plan.html, big-plan-iso.html, big-plan-equilibre.html): their two files and their checks.
  * Labels here are English (the page UI); the text of plan.json is French.
  * plan.json is written by the refresh-big-plan skill, review.json by the page
  * (the owner's status, comment and order per section, and new ideas).
@@ -10,6 +10,7 @@
 export const PLANS = {
   "big-plan": { label: "The big plan" },
   "big-plan-iso": { label: "The big plan ISO" },
+  "big-plan-equilibre": { label: "The big plan balance" },
 } as const satisfies Record<string, { label: string }>;
 export type PlanId = keyof typeof PLANS;
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];

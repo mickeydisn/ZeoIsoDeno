@@ -42,7 +42,7 @@ export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
 // ---------- jobs ----------
 
 /** The jobs of the camp: posts, workshops and relays (the carriers' base). */
-const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school"];
+const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school", "trade"];
 
 export const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? "") || !!buildOf(c.rules, p.build)?.shop));
 

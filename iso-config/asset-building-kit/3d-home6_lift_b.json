@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 6: lift6, tiles from 9",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_lift_b_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_lift_b_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_lift_b_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_lift_b_wall_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_wall_1_2", "keyR": 0, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_wall_2_2", "keyR": 0, "h": 2 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_door_0_2", "keyR": 0, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_door_1_2", "keyR": 0, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_door_2_2", "keyR": 0, "h": 2 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_corner_0_2", "keyR": 0, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_corner_1_2", "keyR": 0, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home6_lift_b_corner_2_2", "keyR": 0, "h": 2 }] }
+      ]
+    }
+  },
+  "from": { "kit": "home6_lift_b" }
+}

@@ -103,6 +103,54 @@
     {
       "row": 21,
       "label": "path_asphalt_climb_fill"
+    },
+    {
+      "row": 22,
+      "label": "path_earth_climb_rim0"
+    },
+    {
+      "row": 23,
+      "label": "path_earth_climb_rim1"
+    },
+    {
+      "row": 24,
+      "label": "path_planks_climb_rim0"
+    },
+    {
+      "row": 25,
+      "label": "path_planks_climb_rim1"
+    },
+    {
+      "row": 26,
+      "label": "path_gravel_climb_rim0"
+    },
+    {
+      "row": 27,
+      "label": "path_gravel_climb_rim1"
+    },
+    {
+      "row": 28,
+      "label": "path_stone_climb_rim0"
+    },
+    {
+      "row": 29,
+      "label": "path_stone_climb_rim1"
+    },
+    {
+      "row": 30,
+      "label": "path_flagstone_climb_rim0"
+    },
+    {
+      "row": 31,
+      "label": "path_flagstone_climb_rim1"
+    },
+    {
+      "row": 32,
+      "label": "path_asphalt_climb_rim0"
+    },
+    {
+      "row": 33,
+      "label": "path_asphalt_climb_rim1"
     }
   ]
 }

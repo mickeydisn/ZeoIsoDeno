@@ -86,7 +86,7 @@ export class TrainThings {
 export const railAlongX = (s: GameState, x: number, y: number): boolean => (joinsOf(s.paths, x, y, "rail") & 5) !== 0;
 
 /** Stations with their names, a signal at each junction, a pole every 4th tile of electric line. */
-export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[] {
+export function lineThings(s: GameState, ramps: Map<string, Ramp>, rails = true): SceneThing[] {
   const still = (id: string, label: string, x: number, y: number, dir: SceneSprite["dir"]): SceneSprite =>
     ({ kind: "sprite", id, label, x, y, w: 1, h: 1, dir, fades: false });
   const out: SceneThing[] = (s.rail?.stations ?? []).flatMap((st) => [
@@ -94,7 +94,7 @@ export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[]
     { kind: "mark", id: `net:station-name:${st.id}`, shape: "text", text: st.name, x: st.x, y: st.y, w: 1, h: 1, up: 112 } as SceneMark,
   ]);
   const held = new Set((s.rail?.trains ?? []).flatMap((t) => holds(t)));
-  for (const [k, tile] of Object.entries(s.paths)) {
+  for (const [k, tile] of rails ? Object.entries(s.paths) : []) {
     if (tile !== "rail" && tile !== "erail") continue;
     const [x, y] = xy(k), mask = joinsOf(s.paths, x, y, "rail"), ramp = ramps.get(k);
     if (SIDES.filter((d) => mask & d.bit).length > 2) out.push(still(`net:signal:${key(x, y)}`, signalLabel(held.has(k)), x, y, "NE"));

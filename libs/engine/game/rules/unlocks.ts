@@ -5,6 +5,7 @@ import type { RulesCtx } from "./context.ts";
 import { isObject } from "../../core/json.ts";
 import { type UnlockDef } from "../types.ts";
 import { checkCondition } from "../rulesChecks.ts";
+import { stageWait } from "./quarters.ts";
 
 /** The researches: what each one costs, opens and needs, and its automatic milestone. */
 export function checkUnlocks(ctx: RulesCtx): void {
@@ -72,6 +73,7 @@ export function checkUnlocks(ctx: RulesCtx): void {
       ...(needsBuilds.length ? { needsBuilds } : {}),
       ...(e.needsAny === true && needsBuilds.length ? { needsAny: true } : {}),
       ...(group.length ? { group } : {}),
+      ...stageWait(r, e.stage, `${w}.stage`, rules),
       ...(e.age !== undefined ? { age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99)) } : {}),
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,

@@ -1,15 +1,15 @@
 /**
  * Homes, age 5: "Les grands immeubles": the single houses of the town in rows that join, turn and fork: the block of
  * pale stone under its blue mansard (immeuble_a), the corner block and its dome (immeuble_coin), the house of red brick
- * under a lagoon roof (maison_brique), and between them lofts of steel and glass, a covered passage, a winter garden,
- * a lift tower. The square and its things are in homes5Yard.ts. Pure.
+ * under a lagoon roof (maison_brique), and between them lofts of steel and glass, a covered passage, a winter garden.
+ * The lift is in annexes5.ts, the square and its things in homes5Yard.ts. Pure.
  */
 import { HOMES5_COURT } from "./homes5Court.ts";
 import { HOMES5_YARD } from "./homes5Yard.ts";
 import { throughWall } from "./homes3.ts";
 import { quoins } from "./homesTools.ts";
 import { JOINS } from "./researchTools.ts";
-import { archN, awning, beam, box, cyl, gableWall, M, mid, moved, rock, rod, roofY, type Roof, runsOf, sheet, spun, one5, Q, type Rng, type Vec3, balcony5, BAYS, door5, dormer5, F, G, H, HOMES5_PALETTE, joined5, leaning, lines, mansard, type Model, party, type Primitive, shop5, sidesOf, stack5, tall, turned, walls } from "./homes5Tools.ts";
+import { archN, beam, box, cyl, gableWall, M, mid, moved, rock, rod, roofY, type Roof, runsOf, sheet, spun, Q, type Rng, type Vec3, balcony5, BAYS, door5, dormer5, F, G, H, HOMES5_PALETTE, joined5, leaning, lines, mansard, type Model, party, type Primitive, shop5, sidesOf, stack5, tall, turned, walls } from "./homes5Tools.ts";
 
 export { HOMES5_PALETTE };
 
@@ -268,70 +268,4 @@ const winter = joined5((part) => {
   return [...out, ...palm(-0.2, 0.15, 1.45), ...palm(0.66, -0.5, 1.15), ...palm(0.5, 0.72, 1.3), ...orange(-0.72, -0.7, rng), ...orange(-0.75, 0.05, rng), ...orange(-0.05, -0.74, rng), ...orange(-0.62, 0.75, rng), ...orange(0.75, 0.15, rng), box("wood5D", 0.5, 0.18, 0.04, 0.1, -0.3, 0.22), ...[-0.08, 0.28].map((x) => box("iron5", 0.04, 0.16, 0.2, x, -0.3, 0.02))];
 });
 
-// ---------- the lift tower: a pavilion of cream stone with its terrace, a cage of iron and glass, its cabin and wheel, footbridges to the house behind ----------
-/** The foot of the lift: walls a by b half wide around py, the arched door under its awning, windows all round, the terrace. */
-function liftFoot(py: number): Primitive[] {
-  const a = 0.87, b = 0.75, top = 1.24, z = top + 0.26, bulb = () => 0.5;
-  const out: Primitive[] = [box("gran5", 2 * a + 0.1, 2 * b + 0.1, 0.14, 0, 0, 0), box("pale5", 2 * a, 2 * b, top, 0, 0, 0), box("trim5B", 2 * a + 0.08, 2 * b + 0.08, 0.05, 0, 0, top - 0.07), box("trim5", 2 * a + 0.16, 2 * b + 0.16, 0.09, 0, 0, top - 0.02), leaning("lagoon5", [-a - 0.05, a + 0.05, -b - 0.05, b + 0.05], [true, true, true, true], top + 0.07, z - 0.05, 0.3), box("trim5", 2 * a, 2 * b, 0.06, 0, 0, z - 0.06), box("flat5", 2 * a - 0.04, 2 * b - 0.04, 0.02, 0, 0, z - 0.01)];
-  for (let d = 0; d < 4; d++) {
-    const w = d % 2 ? b : a, y = -(d % 2 ? a : b), f: Primitive[] = [box("pale5D", 2 * w, 0.012, 0.012, 0, y, 0.42), box("pale5D", 2 * w, 0.012, 0.012, 0, y, 0.7), box("pale5D", 2 * w, 0.012, 0.012, 0, y, 0.98)];
-    for (const x of [-w + 0.07, w - 0.07]) f.push(box("trim5", 0.15, 0.05, top - 0.16, x, y, 0.14));
-    if (d === 0) {
-      f.push(...archN(0, y - 0.02, 0.42, 0.04, 0.86, "trim5", "wood5"), box("lit5", 0.3, 0.03, 0.14, 0, y - 0.05, 0.64), box("wood5D", 0.022, 0.03, 0.62, 0, y - 0.05, 0.02), rock("brass5", 0.07, y - 0.07, 0.36, 0.022, 0.022, 0.022, bulb, 0, 0), box("gran5B", 0.66, 0.24, 0.05, 0, y - 0.11, 0), ...awning(0, y - 0.03, 1.17, 0.66, ["red5", "trim5"], 0.26));
-      for (const x of [-0.56, 0.56]) f.push(...tall(x, 0.34, 0.26, 0.54, true, "trim5", y), ...awning(x, y - 0.03, 1.12, 0.42, ["red5", "trim5"], 0.16), rock("lit5", x * 0.56, y - 0.06, 0.66, 0.035, 0.035, 0.055, bulb, 0, 1));
-    } else for (const x of d === 2 ? [-0.52, 0, 0.52] : [-0.36, 0.36]) f.push(...archN(x, y - 0.01, 0.25, 0.32, 0.66, "trim5", (x > 0) === (d === 1) ? "lit5" : "pane5"), box("wood5", 0.025, 0.05, 0.56, x, y - 0.035, 0.34), box("trim5", 0.38, 0.11, 0.045, x, y - 0.03, 0.28));
-    for (let x = -w + 0.2; x < w - 0.1; x += 0.3) f.push(beam("lagoon5D", [x, y - 0.052, top + 0.075], [x, y + 0.001, z - 0.055], 0.022));
-    // the balustrade of the terrace
-    const r = y + 0.02, n = Math.round((2 * w) / 0.14);
-    f.push(box("trim5", 2 * w, 0.07, 0.04, 0, r, z + 0.17), ...Array.from({ length: n - 1 }, (_, i) => box("trim5B", 0.04, 0.04, 0.18, -w + ((i + 1) * 2 * w) / n, r, z - 0.01)));
-    out.push(...turned(f, d * Q));
-  }
-  for (const x of [-a + 0.05, a - 0.05]) for (const y of [-b + 0.05, b - 0.05]) out.push(box("trim5", 0.13, 0.13, 0.24, x, y, z - 0.01), cyl("pot5", 0.06, 0.12, x, y, z + 0.23, 8, 0.09), rock("leaf", x, y, z + 0.42, 0.11, 0.11, 0.1, bulb, 0, 1), ...[[-0.06, -0.05, "red5"], [0.07, -0.02, "yel5"], [0, 0.07, "red5"]].map(([dx, dy, c]) => rock(c as string, x + (dx as number), y + (dy as number), z + 0.49, 0.035, 0.035, 0.035, bulb, 0, 0)));
-  // flower boxes along the terrace
-  for (const [x, y, w, d] of [[-0.45, -b + 0.16, 0.44, 0.13], [0.45, -b + 0.16, 0.44, 0.13], [-a + 0.16, 0, 0.13, 0.62], [a - 0.16, -0.14, 0.13, 0.5]]) out.push(box("wood5D", w, d, 0.1, x, y, z), ...[-1, 0, 1].flatMap((i) => [rock(i ? "leaf" : "leafC", x + (w > d ? i * w * 0.33 : 0), y + (w > d ? 0 : i * d * 0.33), z + 0.14, 0.085, 0.085, 0.08, bulb, 0, 1), rock(i ? "yel5" : "red5", x + (w > d ? i * w * 0.33 : 0.03), y + (w > d ? -0.04 : i * d * 0.33), z + 0.21, 0.035, 0.035, 0.035, bulb, 0, 0)]));
-  return moved(out, 0, py);
-}
-/** A footbridge of iron from the cage (y0) to the house behind (y1), its deck at z, a door in the cage. */
-function liftBridge(y0: number, y1: number, z: number): Primitive[] {
-  const l = y1 - y0, m = mid(y0, y1);
-  return [box("iron5", 0.56, l, 0.07, 0, m, z - 0.07), box("wood5", 0.46, l, 0.025, 0, m, z), box("trim5", 0.62, 0.08, 0.1, 0, y1, z - 0.09),
-    ...[-1, 1].flatMap((s) => [box("iron5", 0.04, l, 0.04, s * 0.27, m, z + 0.29), box("brass5", 0.02, l, 0.02, s * 0.27, m, z + 0.16), ...Array.from({ length: 6 }, (_, i) => box("iron5", 0.022, 0.022, 0.3, s * 0.27, y0 + 0.03 + (i * (l - 0.06)) / 5, z)), beam("iron5", [s * 0.24, y0, z - 0.42], [s * 0.24, y1 - 0.12, z - 0.05], 0.045), beam("iron5", [s * 0.24, y0, z - 0.2], [s * 0.24, mid(y0, m), z - 0.2], 0.025)]),
-    box("trim5", 0.36, 0.05, 0.6, 0, y0 + 0.02, z), box("wood5", 0.28, 0.05, 0.54, 0, y0 + 0.035, z), box("lit5", 0.2, 0.05, 0.2, 0, y0 + 0.045, z + 0.28)];
-}
-/** A winding stair of iron round its post at x, y: from z0 up to z1, where it lands toward the west. */
-function liftStair(x: number, y: number, z0: number, z1: number): Primitive[] {
-  const n = 12, r = 0.25, at = (i: number, d: number, up: number): Vec3 => { const t = Math.PI + ((i - n) * Math.PI * 2.3) / n; return [x + Math.cos(t) * d, y + Math.sin(t) * d, z0 + (i * (z1 - z0)) / n + up]; };
-  const out: Primitive[] = [cyl("iron5", 0.035, z1 - z0 + 0.34, x, y, z0, 7), rock("brass5", x, y, z1 + 0.37, 0.045, 0.045, 0.045, () => 0.5, 0, 1)];
-  for (let i = 1; i <= n; i++) out.push(beam("trim5", at(i, 0.02, -0.02), at(i, r, -0.02), 0.11), rod(at(i, r, 0), at(i, r, 0.28), 0.012, 0.012, "iron5", 4), rod(at(i - 1, r, 0.28), at(i, r, 0.28), 0.022, 0.022, "iron5", 5));
-  return out;
-}
-function lift(): Primitive[] {
-  const cy = 0.12, r = 0.46, z0 = 1.56, z1 = 4.34, h = (z1 - z0 - 0.08) / 4, out: Primitive[] = [...liftFoot(0.12)];
-  for (const x of [-r, r]) for (const y of [cy - r, cy + r]) out.push(box("iron5", 0.085, 0.085, z1 - z0, x, y, z0 - 0.02));
-  out.push(box("trim5B", 2 * r + 0.18, 2 * r + 0.18, 0.12, 0, cy, z0 - 0.04));
-  // glass in the back and the east side, bay by bay behind the lattice; the two other sides stay open on the cabin
-  for (let k = 0; k < 4; k++) {
-    const z = z0 + 0.02 + k * h;
-    out.push(box(k % 2 ? "sky5B" : "sky5", 2 * r - 0.1, 0.02, h - 0.07, 0, cy + r - 0.03, z + 0.06), box(k % 2 ? "sky5" : "sky5B", 0.02, 2 * r - 0.1, h - 0.07, r - 0.03, cy, z + 0.06));
-    for (const s of [-1, 1]) {
-      const u = z + (s < 0 ? 0 : h), v = z + (s < 0 ? h : 0);
-      out.push(beam("iron5B", [-r, cy - r - 0.01, u], [r, cy - r - 0.01, v], 0.022), beam("iron5B", [-r - 0.01, cy - r, u], [-r - 0.01, cy + r, v], 0.022), beam("iron5", [-r, cy + r, u], [r, cy + r, v], 0.022), beam("iron5", [r, cy - r, u], [r, cy + r, v], 0.022));
-    }
-  }
-  for (let k = 0; k <= 4; k++) { const z = z0 + 0.02 + k * h; for (const s of [-1, 1]) out.push(box("iron5", 2 * r, 0.05, 0.055, 0, cy + s * r, z), box("iron5", 0.05, 2 * r, 0.055, s * r, cy, z)); }
-  out.push(box("trim5", 0.5, 0.05, 0.72, 0, cy - r - 0.02, z0), box("wood5", 0.4, 0.05, 0.64, 0, cy - r - 0.035, z0), ...[-0.1, 0.1].map((x) => box("lit5", 0.13, 0.05, 0.3, x, cy - r - 0.045, z0 + 0.28)), box("lagoon5D", 0.6, 0.18, 0.05, 0, cy - r - 0.07, z0 + 0.72), rock("lit5", 0, cy - r - 0.1, z0 + 0.82, 0.045, 0.045, 0.06, () => 0.5, 0, 1));
-  const c = 2.45;
-  out.push(box("wood5D", 0.72, 0.72, 0.07, 0, cy, c), box("lit5", 0.66, 0.66, 0.6, 0, cy, c + 0.07), box("wood5", 0.74, 0.74, 0.09, 0, cy, c + 0.67), cyl("brass5", 0.09, 0.07, 0, cy, c + 0.76, 8), ...[-0.34, 0, 0.34].flatMap((d) => [box("wood5", 0.045, 0.02, 0.6, d, cy - 0.34, c + 0.07), box("wood5", 0.02, 0.045, 0.6, -0.34, cy + d, c + 0.07)]), box("wood5", 0.68, 0.02, 0.2, 0, cy - 0.34, c + 0.07), box("wood5", 0.02, 0.68, 0.2, -0.34, cy, c + 0.07));
-  for (const x of [-0.1, 0.1]) out.push(rod([x, cy, c + 0.76], [x, cy, z1 + 0.2], 0.01, 0.01, "iron5", 4));
-  out.push(box("trim5", 1.1, 1.1, 0.1, 0, cy - 0.03, z1 - 0.04));
-  // the wheel, its plane to the camera, between four posts under the roof
-  const wz = z1 + 0.33, wy = cy - 0.06, pt = (i: number, d: number): Vec3 => [Math.cos((i * Math.PI) / 8) * d, wy - 0.34, wz + Math.sin((i * Math.PI) / 8) * d];
-  for (let i = 0; i < 16; i++) out.push(rod(pt(i, 0.26), pt(i + 1, 0.26), 0.035, 0.035, "brass5", 5));
-  for (let i = 0; i < 16; i += 2) out.push(rod(pt(0, 0), pt(i, 0.25), 0.014, 0.014, "iron5", 4));
-  out.push(rod([0, wy - 0.39, wz], [0, wy + 0.2, wz], 0.05, 0.05, "iron5", 6), box("iron5B", 0.3, 0.26, 0.2, 0, wy + 0.12, z1 + 0.06));
-  for (const x of [-r, r]) for (const y of [cy - r, cy + r]) out.push(box("iron5", 0.065, 0.065, 0.62, x, y, z1 + 0.04));
-  out.push(box("trim5B", 1.08, 1.08, 0.07, 0, cy - 0.03, z1 + 0.62), ...spun([[0.82, z1 + 0.68], [0.55, z1 + 0.86], [0.04, z1 + 1.18]], 4, (i, k) => k ? "lagoon5" : (i % 2 ? "lagoon5B" : "lagoon5"), 0, cy - 0.03, Q / 2), cyl("brass5", 0.02, 0.18, 0, cy - 0.03, z1 + 1.14, 5), rock("brass5", 0, cy - 0.03, z1 + 1.34, 0.045, 0.045, 0.045, () => 0.5, 0, 1));
-  return [...out, ...liftBridge(cy + r, 1.31, 2.45), ...liftBridge(cy + r, 1.31, 3.6), ...liftStair(0.55, 0.56, z0 - 0.08, 2.45)];
-}
-
-export const HOMES5: Record<string, Model> = { block5: block, corner5: corner, brick5: brick, loft5: loft, gate5: gate, winter5: winter, lift5: one5(2, 2, lift), ...HOMES5_COURT, ...HOMES5_YARD };
+export const HOMES5: Record<string, Model> = { block5: block, corner5: corner, brick5: brick, loft5: loft, gate5: gate, winter5: winter, ...HOMES5_COURT, ...HOMES5_YARD };

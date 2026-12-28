@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "tradepost",
+  "style": "lowpoly",
+  "description": "Comptoir of the storages, age 5",
+  "palette": {},
+  "params": {
+    "kind": "trade5",
+    "count": 12
+  }
+}

@@ -47,12 +47,14 @@ export interface Grid {
   perLen: number;
 }
 
-export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: typeof PATH_KINDS, water: WorldView["water"], courts?: Courts): Grid {
+export function newGrid(paths: GameState["paths"], built: { has(k: string): boolean }, kinds: typeof PATH_KINDS, water: WorldView["water"], courts?: Courts): Grid {
   const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k])), laid = keys.length;
   // the courts after the paths: with equal costs the paths are found first, as without them
   if (courts) for (const k of courts.tiles.keys()) if (!paths[k]) keys.push(k);
   const n = keys.length;
   const g: Grid = { id: new Map(), x: new Int32Array(n), y: new Int32Array(n), next: new Int32Array(n * 8).fill(-1), cost: new Int32Array(n * 8), max: 1, perLen: 1 };
+  // the tiles by their place as one number: a text for each of the 8 ways out of each tile would be slow
+  const places = new Map<number, number>(), place = (x: number, y: number) => x * 0x100000 + y;
   /** Half a straight step on a tile: the time it takes, in whole numbers. */
   const half = new Int32Array(n);
   keys.forEach((k, i) => {
@@ -60,6 +62,7 @@ export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: ty
     const at = k.indexOf(",");
     g.x[i] = Number(k.slice(0, at));
     g.y[i] = Number(k.slice(at + 1));
+    places.set(place(g.x[i], g.y[i]), i);
     half[i] = i < laid ? Math.round(50 / kinds[kindOf(paths[k])].speed) : COURT_HALF;
   });
   /** Do the tiles i and j join, one of them a court at least? Two courts: one level apart at most. */
@@ -78,7 +81,7 @@ export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: ty
     const x = g.x[i], y = g.y[i];
     for (let d = 0; d < 8; d++) {
       const { x: dx, y: dy } = AROUND[d];
-      const j = g.id.get(tileKey(x + dx, y + dy));
+      const j = places.get(place(x + dx, y + dy));
       if (j === undefined || ((i >= laid || j >= laid) && !joined(i, j))) continue;
       const corner = dx !== 0 && dy !== 0;
       if (corner && blocked(x + dx, y) && blocked(x, y + dy)) continue;

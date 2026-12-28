@@ -3,6 +3,7 @@
  * hearth, a kitchen, the square of the totem) and a bed is free. `growthOf` says to the player why the village grows
  * or not: it reads what `stepArrivals` reads, nothing else.
  */
+import { chosen } from "./choices.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 import { random } from "./ctx.ts";
@@ -31,7 +32,7 @@ export function arrivalDelay(s: GameState, rules: Rules): number {
   if (!s.citizens.length) return set.arrivalFirst;
   const appeal = s.placed.reduce((n, p) => n + (p.built ? (buildOf(rules, p.build)?.appeal ?? 0) * (p.part?.n ?? 1) : 0), 0);
   const shore = s.placed.some((p) => p.built && buildOf(rules, p.build)?.houses && quarterOf(s, p) === "water");
-  return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
+  return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(s).arrival) * (1 - Math.min(set.appealCap, appeal / 100)) / (1 + chosen(s, rules, "arrivals"));
 }
 
 /** Why nobody comes. */
@@ -97,7 +98,20 @@ function freeHome(c: Ctx, homes: Homes): Placed | null {
   return free[0];
 }
 
+/** The families of a finished stage come all at once into the free beds; the others wait for a bed to open. */
+function stepFamilies(c: Ctx): void {
+  while (c.s.families) {
+    const homes = homesNow(c.s, c.rules);
+    if (homes.freeBeds <= 0 || homes.homeless.length + homes.over > 0) return;
+    const home = freeHome(c, homes);
+    if (!home) return;
+    arrive(c, home);
+    if (!--c.s.families) delete c.s.families;
+  }
+}
+
 export function stepArrivals(c: Ctx) {
+  stepFamilies(c);
   const s = c.s, fire = hasFire(s, c.rules), homes = homesNow(s, c.rules);
   // a village that has beds and no fire: the page warns after a while
   if (!fire && homes.freeBeds > 0 && s.citizens.length) s.noFire ??= s.time;
@@ -112,7 +126,12 @@ export function stepArrivals(c: Ctx) {
   if (s.time < s.arrivalAt) return;
   const home = freeHome(c, homes);
   s.arrivalAt = null;
-  if (!home) return;
+  if (home) arrive(c, home);
+}
+
+/** A newcomer walks in toward `home`. */
+function arrive(c: Ctx, home: Placed): void {
+  const s = c.s, set = c.rules.settings;
   const h = centerOf(home);
   const dx = s.world.arrival.x - h.x, dy = s.world.arrival.y - h.y;
   const len = Math.hypot(dx, dy);

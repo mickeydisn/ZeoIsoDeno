@@ -13,6 +13,8 @@ export type { Model, Primitive, Rng, Vec3 };
 
 export const CRAFTS5_PALETTE: Record<string, string> = {
   ...CRAFTS4_PALETTE,
+  // the lid and the crate of the great jar (pot5), as in the city of age 6
+  shell6C: "#e8dec9", red6: "#d8422f", wood6: "#c98f55", wood6B: "#a87240",
   red5: "#b4553c", red5B: "#a14932", red5C: "#c4684c", red5D: "#64291f", cem: "#e6dcc6", cemB: "#cdc1a8", base5: "#66666c", base5B: "#7b7b80",
   zinc5: "#8197a6", zinc5B: "#758b9a", zinc5C: "#90a6b4", zinc5D: "#465561", sky5: "#bfe5ee", sky5B: "#a3d3e0", pane5: "#4b6b7b",
   steel5: "#37414b", steel5B: "#53616d", steel5C: "#8494a0", steel5D: "#262d35",

@@ -1,5 +1,5 @@
 /**
- * The growing craft buildings (grow_craft1; grow_craft2 is drawn as houses, craftHouse.ts): one tile of a workshop. Every kind of workshop has the same
+ * The growing craft buildings (grow_craft1; the single tiles of grow_craft2 are craftHouse.ts): one tile of a workshop. Every kind of workshop has the same
  * open base (beaten earth, a low kerb where the workshop ends, posts at its corners) and its own things, taken from the
  * single building of the same work and drawn at a tile's scale, so that it is known at a glance. Three looks per tile:
  * the big object of the single building, its stock, its second work; side by side they read as one larger workshop.
@@ -12,7 +12,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { rock, rod } from "./camp.ts";
 import { dryingRack, HAMLET, logBench, woodStack } from "./yardThings.ts";
-import { barrel, box, cyl, gable, grown, heap, moved, post, sack, trestle, trunk, turned, type Rng } from "./hameauOutils.ts";
+import { box, cyl, gable, grown, heap, moved, post, sack, trunk, turned, type Rng } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
 import { age1 } from "./age1.ts";
 import { hameau } from "./hameau.ts";
@@ -191,7 +191,7 @@ function make(age: 1 | 2, params: ParamTree, shape: TileShape, ctx: KitContext):
   const kind = String(params.kind);
   // not shaded: the shading would lose the colours of the plants
   if (kind === "yard") return green(age, lookOf(ctx.seed), rng, ctx);
-  if (age === 2) return craftCell(params, shape, ctx, lookOf(ctx.seed), rng);
+  if (age === 2) return craftCell(params, shape, lookOf(ctx.seed));
   const ground = floor(shape, "earth");
   // the start and the decoration fill their tile, whatever is beside it
   if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(decor(lookOf(ctx.seed), rng), 0.45)];
@@ -215,7 +215,7 @@ const craft = (age: 1 | 2, first: BuildingArchetype, then: BuildingArchetype): B
 
 export const craft1 = craft(1, age1, hameau);
 const yard2 = craft(2, hameau, age1);
-/** Age 2 is drawn as its timber houses (craftHouse.ts). */
+/** The single tiles of age 2 (craftHouse.ts); its workshops are atelierHouses.ts. */
 export const craft2: BuildingArchetype = {
   ...yard2,
   defaults: { ...CRAFT_HOUSE_DEFAULTS, kind: "base", items: "" },

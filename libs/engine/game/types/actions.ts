@@ -6,6 +6,8 @@ import type { RailOp } from "../trainTypes.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
 import type { LifeAction, LifeEvent } from "../lifeTypes.ts";
 import type { WorldAction, WorldEvent } from "../worldTypes.ts";
+import type { MayorAction } from "../cityMayor/types.ts";
+import type { RoadBack, RoadEvent } from "../roadWorks.ts";
 import type { PathKind, Point, Stack } from "./shared.ts";
 import type { BuildConfSet, Dweller, Why } from "./state.ts";
 
@@ -22,7 +24,11 @@ export type Action =
   | { type: "land" }
   | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | LifeAction
+  | MayorAction // the mayor who lays the streets (cityMayor/)
   | { type: "move"; x: number; y: number }
+  /** A road laid as works, tile after tile (roadWorks.ts). `tiles`: its line. */
+  | { type: "road"; tiles: Point[]; kind?: PathKind; width?: 1 | 2; flat: boolean }
+  | { type: "roadCancel"; id: number; back?: RoadBack }
   /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
   | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
   | { type: "grown"; id: number; answer: GrowAnswer }
@@ -84,6 +90,12 @@ export type Action =
   | { type: "refusePlans" }
   // machines (`cells`: the new footprint, when the building needs another one)
   | { type: "growth"; on: boolean }
+  /** The bonus of a finished monument (choices.ts). */
+  | { type: "chooseBonus"; build: string; option: string }
+  /** Quarter plans (quarterPlans.ts): the blocks of the quarter `id` kept as a plan; a plan given to a quarter (null: taken back); deleted. */
+  | { type: "planSave"; id: number; name: string }
+  | { type: "planUse"; id: number; plan: number | null }
+  | { type: "planDrop"; plan: number }
   | { type: "city"; give: boolean }
   /** Exchanges people of `id` with others whose home is of the age of its trade: no place is left empty, and those the player sent stay (jobs.ts). */
   | { type: "bestCrew"; id: number }
@@ -93,6 +105,7 @@ export type Action =
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | RoadEvent
   | { type: "wolvesNear"; id: number }
   | { type: "wolvesCame"; id: number; lost: boolean }
   | { type: "beastsIn" | "beastBorn"; id: number; heads: number }
@@ -166,7 +179,9 @@ export type GameEvent =
   | { type: "reconverted"; id: number; build: string }
   /** The grass wore into a dirt path. */
   | { type: "trail"; x: number; y: number }
-  | { type: "freed"; citizen: number };
+  | { type: "freed"; citizen: number }
+  | { type: "chosenBonus"; build: string; option: string }
+  | { type: "planSaved"; plan: number };
 
 /** An improvement that waits for its materials: what is still due, and what was brought, held apart (rise.ts). */
 export interface Rise {

@@ -13,6 +13,7 @@ import { fieldPace } from "./weather.ts";
 import { mine } from "./cutPlants.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, isOff } from "./conf.ts";
+import { builtTiles } from "./built.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { tilesWithin, zoneAt } from "./zones.ts";
 import { count } from "./inventory.ts";
@@ -20,11 +21,17 @@ import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules
 import { addTo, amountOf } from "./piles.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
 
+/** How much faster planted trees come back at this age. */
+export function regrowPace(s: GameState, rules: Rules): number {
+  const list = rules.settings.quarters?.regrow;
+  return list?.[Math.min(s.age, list.length) - 1] || 1;
+}
+
 /** Seconds before the plant at `key` is back, or null (never). Wild plants may follow `rule.wild`. */
-export function regrowOf(s: GameState, rule: HarvestRule, key: string): number | null {
+export function regrowOf(s: GameState, rule: HarvestRule, key: string, rules?: Rules): number | null {
   const planted = s.planted !== undefined && key in s.planted;
   if (!planted && rule.wild !== undefined) return rule.wild;
-  return rule.regrow;
+  return planted && rules && rule.regrow !== null ? rule.regrow / regrowPace(s, rules) : rule.regrow;
 }
 
 /** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, the research is not done, or the village has `most` of it). */
@@ -186,12 +193,6 @@ function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   return out.filter((q) => !live.has(tileKey(q.x, q.y)));
 }
 
-/** Is it a part of a growing building that sows on its own tiles (`gives.grove` on the kind that plants)? */
-function plotsOfItsOwn(c: Ctx, p: Placed): boolean {
-  const of = p.part && c.s.placed.find((q) => q.id === p.part!.of);
-  return !!of && !!c.rules.builds.find((b) => b.id === of.build)?.grows?.kinds.find((k) => k.id === p.part!.kind)?.gives?.grove;
-}
-
 const hasSeed = (c: Ctx, item: string) => c.s.placed.some((p) => p.built && amountOf(p.store, item) > 0 && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
 
 /** Takes one `item` from the reserves (as the meal does). False: there is none. */
@@ -217,8 +218,8 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
     const def = rules.builds.find((b) => b.id === p.build);
     const pl = def?.planter;
     if (!p.built || !pl || isOff(p)) continue;
-    // a part that sows on its own tiles sows faster the more of them it was given
-    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop) * (plotsOfItsOwn(c, p) ? p.part!.n : 1);
+    // a nursery or a field made bigger plants faster, as a post made bigger cuts faster
+    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop) * (p.part?.n ?? 1);
     const every = 60 / pl.perMin;
     if (p.cycle < every) continue;
     // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)
@@ -230,12 +231,13 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
       continue;
     }
     takeSeed(c, pl.item);
+    const grow = pl.grow / regrowPace(s, rules);
     const k = tileKey(cell.x, cell.y);
-    s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + pl.grow, sheet: pl.sheet, label: pl.label } };
+    s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + grow, sheet: pl.sheet, label: pl.label } };
     delete mine(s, "harvested")[k];
     delete mine(s, "hits")[k];
     p.cycle = 0;
-    c.events.push({ type: "planted", x: cell.x, y: cell.y, sheet: pl.sheet, label: pl.label, t: s.time + pl.grow });
+    c.events.push({ type: "planted", x: cell.x, y: cell.y, sheet: pl.sheet, label: pl.label, t: s.time + grow });
   }
 }
 
@@ -258,7 +260,7 @@ export function stepRegrowth(c: Ctx, dt: number) {
     if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);
     // what a building cleared does not come back under it; a seam does
-    const built = (x: number, y: number) => s.placed.some((q) => q.cells.some((t) => t.x === x && t.y === y));
+    const built = (x: number, y: number) => builtTiles(s.placed).has(tileKey(x, y));
     const stumps = c.view.near(mid.x, mid.y, ex.radius)
       .flatMap((pl) => {
         const rule = postRule(rules, ex, pl.sheet, pl.label), k = tileKey(pl.x, pl.y);

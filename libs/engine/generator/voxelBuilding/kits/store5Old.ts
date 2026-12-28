@@ -3,10 +3,10 @@
  * red brick piers, round zinc vaults, wood and cloth. Ochre enamel and green doors on every piece. Pure.
  */
 import { shed } from "./store5Halls.ts";
-import { beam, box, crate, curve, cyl, disc, drawn, flywheel, type Model, moved, neck6, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
+import { beam, box, crate, curve, cyl, drawn, flywheel, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
+export const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** The green door that rolls, its stripes and number of ochre (copy of store5.ts). */
 const roller = (x: number, y: number, w: number, h: number, z = 0.2): Primitive[] => [box("cem", w + 0.12, 0.06, h + 0.08, x, y, z), box("gre6", w, 0.07, h, x, y - 0.01, z), ...Array.from({ length: Math.round(h / 0.1) }, (_, i) => box("gre6B", w, 0.08, 0.02, x, y - 0.01, z + 0.05 + i * 0.1)), ...[-1, 1].map((s) => box("och6", 0.06, 0.09, h, x + s * (w / 2 + 0.03), y - 0.015, z)), box("och6", w * 0.36, 0.09, w * 0.24, x, y - 0.012, z + h * 0.55)];
 /** An arched window of small panes on a wall along N at y: its stone head, its sill. */
@@ -16,11 +16,11 @@ const win = (x: number, y: number, z: number, w: number, h: number, pane = "pane
   box("cem", 0.022, 0.07, h - 0.03, x, y - 0.012, z), box("cem", w, 0.07, 0.022, x, y - 0.012, z + h * 0.45), box("cemB", w + 0.16, 0.1, 0.05, x, y - 0.02, z - 0.04),
 ];
 /** A barrel of staves and its two iron hoops. */
-const barrel = (x: number, y: number, z: number, r: number, h: number, role = "crate5"): Primitive[] => [...spun([[r * 0.82, z], [r, z + h * 0.3], [r, z + h * 0.7], [r * 0.82, z + h]], 8, (i) => i % 2 ? role : "crate5B", x, y), cyl("cem", r * 0.8, 0.02, x, y, z + h - 0.01, 8), ...[0.17, 0.77].map((t) => cyl("steel5", r * 1.0, h * 0.07, x, y, z + h * t, 8))];
+export const barrel = (x: number, y: number, z: number, r: number, h: number, role = "crate5"): Primitive[] => [...spun([[r * 0.82, z], [r, z + h * 0.3], [r, z + h * 0.7], [r * 0.82, z + h]], 8, (i) => i % 2 ? role : "crate5B", x, y), cyl("cem", r * 0.8, 0.02, x, y, z + h - 0.01, 8), ...[0.17, 0.77].map((t) => cyl("steel5", r * 1.0, h * 0.07, x, y, z + h * t, 8))];
 /** A sack of cloth, tied. */
 const sack = (x: number, y: number, z: number, r: number, rng: Rng, role = "cemB"): Primitive[] => [rock(role, x, y, z + r * 0.8, r, r * 0.9, r * 0.95, rng, 0.14, 0), cyl("och6", r * 0.3, r * 0.14, x, y, z + r * 1.6, 6), rock(role, x, y, z + r * 1.9, r * 0.3, r * 0.3, r * 0.24, rng, 0.2, 0)];
 /** A jar of stoneware with its collar and lid. */
-const jar = (x: number, y: number, z: number, r: number, role = "crate5", band = "och6"): Primitive[] => [...spun([[r * 0.6, z], [r, z + r * 0.8], [r * 0.9, z + r * 1.5], [r * 0.45, z + r * 1.9]], 7, (_, ring) => ring === 1 ? role : "cem", x, y), cyl(band, r * 0.93, r * 0.16, x, y, z + r * 1.2, 10), cyl("crate5D", r * 0.55, r * 0.22, x, y, z + r * 1.9, 10)];
+export const jar = (x: number, y: number, z: number, r: number, role = "crate5", band = "och6"): Primitive[] => [...spun([[r * 0.6, z], [r, z + r * 0.8], [r * 0.9, z + r * 1.5], [r * 0.45, z + r * 1.9]], 7, (_, ring) => ring === 1 ? role : "cem", x, y), cyl(band, r * 0.93, r * 0.16, x, y, z + r * 1.2, 10), cyl("crate5D", r * 0.55, r * 0.22, x, y, z + r * 1.9, 10)];
 /** An awning of stripes along N, from the wall at y out and down. */
 const awning = (x0: number, x1: number, y: number, z: number, out = 0.3, n = 8): Primitive[] => {
   const w = (x1 - x0) / n, p: Primitive[] = [];
@@ -36,7 +36,7 @@ const wheel = (x: number, y: number, z: number, r: number): Primitive[] => [rod(
 /** A handcart, its shafts toward -y. */
 const cart = (x: number, y: number, rng: Rng, load = true): Primitive[] => [box("crate5B", 0.34, 0.46, 0.07, x, y, 0.2), ...[-1, 1].flatMap((s) => [box("crate5", 0.03, 0.46, 0.1, x + s * 0.17, y, 0.27), ...wheel(x + s * 0.22, y + 0.06, 0.16, 0.16), beam("crate5D", [x + s * 0.13, y - 0.2, 0.23], [x + s * 0.13, y - 0.5, 0.12], 0.03)]), box("crate5D", 0.03, 0.03, 0.2, x, y - 0.22, 0), ...(load ? [...sack(x - 0.05, y + 0.1, 0.27, 0.11, rng), ...crate(x + 0.02, y - 0.11, 0.27, 0.17)] : [])];
 /** A lamp of iron, its lantern. */
-const post = (x: number, y: number, h = 0.9): Primitive[] => [cyl("base5", 0.08, 0.08, x, y, 0, 8), rod([x, y, 0], [x, y, h], 0.025, 0.02, "steel5", 6), box("lit4", 0.11, 0.11, 0.13, x, y, h), cyl("och6", 0.11, 0.07, x, y, h + 0.13, 4, 0.02)];
+export const post = (x: number, y: number, h = 0.9): Primitive[] => [cyl("base5", 0.08, 0.08, x, y, 0, 8), rod([x, y, 0], [x, y, h], 0.025, 0.02, "steel5", 6), box("lit4", 0.11, 0.11, 0.13, x, y, h), cyl("och6", 0.11, 0.07, x, y, h + 0.13, 4, 0.02)];
 /** A house of brick under a round zinc vault along x: stone foot, piers, arched windows, green doors, glazed ends. */
 function house(x: number, y: number, w: number, d: number, wall: number, rise: number, doors: number[] = [0], glass = true): Primitive[] {
   const r: [number, number, number, number] = [-w / 2, w / 2, -d / 2, d / 2], out: Primitive[] = [slab("base5", round(r, 0, 0.04), 0, 0.1), slab("cemB", round(r, 0, 0.02), 0.1, 0.2), slab("red5", round(r, 0), 0.2, wall - 0.08), slab("cem", round(r, 0, 0.035), wall - 0.08, wall)];
@@ -62,76 +62,6 @@ function house(x: number, y: number, w: number, d: number, wall: number, rise: n
 }
 /** Ground: paving of stone with its edge. */
 const ground = (hw: number, hd: number, r = 0.4): Primitive[] => [slab("base5B", round([-hw, hw, -hd, hd], r), 0, 0.012), slab("och6", round([-hw, hw, -hd, hd], r, -0.08), 0, 0.018), slab("cemB", round([-hw, hw, -hd, hd], r, -0.13), 0, 0.028)];
-
-// ---------- cellar5: the cool cellar under its mound of grass, the cheeses ----------
-function cellar(rng: Rng): Primitive[] {
-  const F = -0.3, B = 1.2, out: Primitive[] = [...ground(1.46, 1.46)];
-  // the vault under grass, rings of stone at both mouths
-  out.push(drawn("base5", curve(1.3, 0, 1.42, 12), "y", F + 0.06, B - 0.06), drawn("leafB", curve(1.33, 0.02, 1.5, 12), "y", F + 0.14, B - 0.14));
-  for (let i = 0; i < 70; i++) { const x = -1.18 + rng() * 2.36, y = F + 0.24 + rng() * (B - F - 0.48), z = 0.02 + 1.5 * (1 - Math.abs(Math.asin(x / 1.33) / Q) ** 2.3); out.push(rock(["leaf", "leafC", "leafB"][i % 3], x, y, z - 0.02, 0.14, 0.14, 0.09, rng, 0.25, 0)); if (i % 9 === 0) out.push(ball(i % 2 ? "rose" : "yel5", x, y - 0.05, z + 0.09, 0.035)); }
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
-    const y = F + 0.3 + (i % 3) * 0.42 + rng() * 0.1, z = 0.2 + Math.floor(i / 3) * 0.36, x = s * 1.33 * Math.sin(Math.acos(0) * (1 - (z / 1.5)) ** (1 / 2.3));
-    out.push(rock(["leafC", "leaf", "leafB"][(i + s + 1) % 3], x, y, z, 0.11, 0.15, 0.11, rng, 0.25, 0));
-  }
-  for (const s of [-1, 1]) out.push(rod([s * 1.14, 0.45, 0.42], [s * 1.36, 0.45, 0.42], 0.21, 0.21, "cem", 12), rod([s * 1.36, 0.45, 0.42], [s * 1.38, 0.45, 0.42], 0.14, 0.14, "lit4", 12), box("och6", 0.02, 0.03, 0.28, s * 1.385, 0.45, 0.28));
-  for (const y of [F, B - 0.1]) {
-    const o = curve(1.36, 0, 1.55, 14), n = curve(1.14, 0, 1.34, 14);
-    for (let i = 0; i < 14; i++) out.push(drawn(i % 2 ? "cem" : "cemB", [o[i], o[i + 1], n[i + 1], n[i]], "y", y, y + 0.14));
-    out.push(drawn("red5", curve(1.15, 0, 1.35, 14), "y", y + 0.04, y + 0.09));
-  }
-  // the big round door of green wood
-  const D: Vec3 = [0, F, 0.62], disk = (r: number, t: number, role: string, sides = 18) => rod([D[0], D[1] + 0.05, D[2]], [D[0], D[1] - t, D[2]], r, r, role, sides);
-  out.push(disk(0.62, 0.0, "cem"), disk(0.54, 0.03, "och6"), disk(0.49, 0.05, "gre6"));
-  for (const x of [-0.3, -0.1, 0.1, 0.3]) out.push(box("gre6B", 0.022, 0.02, 2 * Math.sqrt(0.23 - x * x), x, F - 0.055, 0.62 - Math.sqrt(0.23 - x * x)));
-  for (const z of [0.4, 0.82]) out.push(box("steel5", 0.86, 0.025, 0.05, 0, F - 0.065, z));
-  out.push(rod([0.24, F - 0.05, 0.62], [0.24, F - 0.11, 0.62], 0.07, 0.07, "brass5", 8), box("cem", 1.0, 0.24, 0.07, 0, F - 0.12, 0), ball("lit4", 0, F - 0.06, 1.3, 0.07), box("och6", 0.2, 0.08, 0.04, 0, F - 0.04, 1.37));
-  // shelves of great wheels of cheese, each side of the door
-  for (const s of [-1, 1]) {
-    const x = s * 0.93;
-    for (const u of [-0.29, 0.29]) out.push(box("crate5D", 0.05, 0.3, 0.78, x + u, F - 0.2, 0));
-    for (const z of [0.1, 0.43, 0.76]) { out.push(box("crate5", 0.66, 0.34, 0.035, x, F - 0.2, z)); for (const u of z > 0.7 ? [0] : [-0.14, 0.15]) out.push(cyl("yel5", 0.14, 0.17, x + u, F - 0.22, z + 0.035, 12), cyl("lit6", 0.142, 0.03, x + u, F - 0.22, z + 0.105, 12)); }
-  }
-  // cheeses stacked on a table in front, one cut
-  out.push(box("crate5B", 0.74, 0.46, 0.07, -0.55, -1.04, 0.22), ...[-0.85, -0.25].flatMap((x) => [box("crate5D", 0.07, 0.4, 0.22, x, -1.04, 0)]));
-  for (const [x, y, z] of [[-0.74, -1.04, 0.29], [-0.38, -1.04, 0.29], [-0.56, -1.02, 0.47]]) out.push(cyl("och6", 0.17, 0.18, x, y, z, 14), cyl("lit6", 0.15, 0.19, x, y, z, 14));
-  out.push(cyl("lit6", 0.19, 0.13, -1.14, -1.2, 0.02, 3), cyl("yel5", 0.2, 0.05, -1.14, -1.2, 0.02, 3));
-  // baskets of the orchard's fruit
-  for (const [x, y, fruit] of [[0.32, -1.12, "sig5"], [0.74, -1.2, "gre5"], [1.1, -0.95, "ora5"], [0.62, -0.82, "yel5"]] as [number, number, string][]) {
-    out.push(cyl("crate5", 0.14, 0.17, x, y, 0.02, 10, 0.19), cyl("crate5D", 0.195, 0.035, x, y, 0.17, 10));
-    for (let i = 0; i < 6; i++) out.push(ball(fruit, x + Math.cos(i) * 0.1 * (i ? 1 : 0), y + Math.sin(i) * 0.1 * (i ? 1 : 0), 0.21 + (i ? 0 : 0.06), 0.065));
-  }
-  // an apple tree beside the mound, vents, the milk churns
-  out.push(rod([1.18, 1.18, 0], [1.14, 1.14, 1.15], 0.09, 0.06, "crate5D", 7), rock("leaf", 1.08, 1.08, 1.45, 0.35, 0.35, 0.34, rng, 0.18, 1), ...[0, 1, 2, 3, 4, 5].map((i) => ball("sig5", 1.08 + Math.cos(i * 1.7) * 0.3, 1.08 + Math.sin(i * 1.7) * 0.3, 1.35 + (i % 3) * 0.14, 0.055)));
-  for (const x of [-0.45, 0.45]) out.push(cyl("cem", 0.09, 0.3, x, 0.55, 1.45, 8), cyl("och6", 0.15, 0.08, x, 0.55, 1.78, 8, 0.03), cyl("steel5", 0.06, 0.05, x, 0.55, 1.74, 8));
-  for (const y of [1.3]) for (const x of [-0.62, 0.62]) out.push(...barrel(x, y, 0.02, 0.15, 0.36));
-  // the back: a hatch of green, a round window
-  out.push(...turned(roller(0, -(B - 0.0) - 0.0, 0.44, 0.6, 0.06), 2 * Q), rod([0, B - 0.02, 1.0], [0, B + 0.06, 1.0], 0.17, 0.17, "cem", 12), rod([0, B, 1.0], [0, B + 0.08, 1.0], 0.12, 0.12, "lit4", 12), ...post(1.34, -1.34, 0.8));
-  return out;
-}
-
-// ---------- jar5: the round store of brick, a giant jar of stoneware on it ----------
-function jars(rng: Rng): Primitive[] {
-  const X = 0.1, Y = 0.3, R = 0.86, out: Primitive[] = [...ground(1.46, 1.46), slab("base5", disc(R + 0.1, X, Y), 0, 0.14), slab("red5", disc(R, X, Y), 0.14, 0.86), slab("cem", disc(R + 0.07, X, Y), 0.86, 0.98), slab("zinc5C", disc(R - 0.04, X, Y), 0.98, 1.06)];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU, at = i === 0 ? roller(0, -R - 0.02, 0.44, 0.58, 0.12) : win(0, -R - 0.01, 0.3, 0.24, 0.48, i % 3 ? "pane5" : "lit4");
-    out.push(...moved(turned(at, a), X, Y), ...moved(turned([box("red5B", 0.11, 0.08, 0.72, 0, -R, 0.14), box("och6", 0.15, 0.1, 0.07, 0, -R - 0.01, 0.79)], a + TAU / 12), X, Y));
-  }
-  // the giant jar: belly of stoneware, ivory shoulder, ochre bands, handles and lid
-  const k: [number, number][] = [[0.42, 1.06], [0.68, 1.36], [0.74, 1.66], [0.66, 1.98], [0.44, 2.18], [0.3, 2.26], [0.3, 2.4]];
-  out.push(...spun(k, 12, (i, ring) => ring >= 3 ? (i % 2 ? "cem" : "cemB") : i % 2 ? "red5C" : "red5", X, Y), cyl("och6", 0.755, 0.1, X, Y, 1.62, 16), cyl("och6B", 0.66, 0.05, X, Y, 1.95, 16), cyl("crate5D", 0.37, 0.09, X, Y, 2.38, 16), cyl("och6", 0.33, 0.07, X, Y, 2.47, 16, 0.2), ball("crate5D", X, Y, 2.6, 0.09));
-  for (const s of [-1, 1]) { const p: Vec3[] = [[X + s * 0.55, Y, 2.08], [X + s * 0.86, Y, 2.04], [X + s * 0.9, Y, 1.82], [X + s * 0.72, Y, 1.72]]; out.push(...p.slice(1).map((q, i) => rod(p[i], q, 0.065, 0.065, "red5D", 7))); }
-  out.push(rod([X, Y - 0.72, 1.62], [X, Y - 0.78, 1.62], 0.14, 0.14, "cem", 12), rod([X, Y - 0.76, 1.62], [X, Y - 0.8, 1.62], 0.08, 0.08, "gre6", 12));
-  // steps of stone with their rows of jars
-  for (const [y, z] of [[-0.74, 0.34], [-1.02, 0.2], [-1.3, 0.06]]) {
-    out.push(box("cemB", 1.3, 0.28, z, -0.62, y, 0), box("och6", 1.3, 0.02, 0.04, -0.62, y - 0.14, z - 0.05));
-    for (let i = 0; i < 4; i++) out.push(...jar(-1.11 + i * 0.33, y, z, z > 0.3 ? 0.135 : 0.125, ["crate5", "red5", "cem", "crate5B"][(i + Math.round(z * 10)) % 4], i % 2 ? "gre6" : "och6"));
-  }
-  // the sealing press: its bench, its lever of ochre, a pot under it
-  out.push(box("crate5B", 0.55, 0.4, 0.3, 0.78, -0.96, 0), box("crate5D", 0.6, 0.45, 0.05, 0.78, -0.96, 0.3), ...jar(0.72, -0.96, 0.35, 0.14, "red5"), box("steel5", 0.09, 0.09, 0.72, 1.12, -0.96, 0), beam("och6", [1.2, -0.96, 0.74], [0.45, -0.96, 0.82], 0.07), cyl("steel5", 0.07, 0.1, 0.72, -0.96, 0.69, 8), ball("sig5", 0.45, -0.96, 0.82, 0.07));
-  // great jars of the yard, straw and sacks
-  out.push(...jar(-1.16, -0.2, 0.02, 0.24, "red5"), ...jar(-1.18, 0.34, 0.02, 0.2, "crate5"), ...jar(1.18, -0.3, 0.02, 0.22, "crate5B"), ...sack(1.2, 0.2, 0.02, 0.17, rng), ...crate(1.12, 1.12, 0.02, 0.34), ...barrel(-1.06, 1.12, 0.02, 0.17, 0.4), ...jar(-0.72, 1.3, 0.02, 0.13), ...post(1.3, -1.3, 0.85));
-  return [...out, ...neck6(0, 1.1, 3, "och6")];
-}
 
 // ---------- load5: the tall jib crane of the quay, its treadwheel, the boat ----------
 function load(rng: Rng): Primitive[] {
@@ -220,6 +150,6 @@ const thingB = (rng: Rng): Primitive[] => [...cart(0, 0.06, rng, false), ...crat
 const thingC = (_rng: Rng): Primitive[] => [...post(0, 0.06, 0.95), box("cem", 0.36, 0.04, 0.28, 0, 0, 0.46), box("gre6", 0.31, 0.05, 0.23, 0, -0.005, 0.485), box("och6", 0.04, 0.06, 0.15, 0.06, -0.01, 0.525), box("och6", 0.09, 0.06, 0.035, -0.055, -0.01, 0.64), box("och6", 0.04, 0.06, 0.1, -0.03, -0.01, 0.54), ...crate(0.24, 0.1, 0, 0.18), ...barrel(-0.24, 0.08, 0, 0.1, 0.24)];
 
 export const STORE5_OLD: Record<string, Model> = {
-  cellar5: one(3, 3, cellar), jar5: one(3, 3, jars), load5: one(4, 3, load), relay5: one(3, 3, relay), scale5: one(2, 2, scale),
+  load5: one(4, 3, load), relay5: one(3, 3, relay), scale5: one(2, 2, scale),
   thing5: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
 };

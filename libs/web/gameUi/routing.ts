@@ -14,6 +14,8 @@ const SIDES: Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0,
 export interface Block {
   id: number;
   cells: Point[];
+  /** Its cells a path should be drawn to (an inner way, a place a joint opens: engine/game/joints.ts); none: any. */
+  doors?: ReadonlySet<string>;
 }
 
 /** Le pont de rondins : bois par case d'eau (undefined : pas encore cherché), eau au plus d'un coup, bois dans le sac. */
@@ -52,6 +54,8 @@ export interface Bad {
 export interface Route {
   /** Toutes les cases du tracé, du départ à l'arrivée (celles qui sont déjà un chemin comprises). */
   all: Point[];
+  /** The middle of a route found over the land, its diagonal steps kept (flatRoute.ts). */
+  line?: Point[];
   /** Les cases à poser (sans celles qui sont déjà un chemin). */
   tiles: Point[];
   bad: Bad[];
@@ -107,17 +111,18 @@ export function straightLine(a: Point, b: Point): Point[] {
 
 /**
  * Accroche : la case libre au bord du bâtiment `own`, la plus proche de `toward`. Un côté seulement (4 voisines),
- * hors de tout bâtiment. Null si le bâtiment n'a aucune case libre autour.
+ * hors de tout bâtiment ; devant une case de `own.doors` d'abord. Null si le bâtiment n'a aucune case libre autour.
  */
 export function edgeTile(own: Block, toward: Point, all: Block[]): Point | null {
   const taken = new Set(all.flatMap((b) => b.cells.map(key)));
-  let best: Point | null = null, bestD = Infinity;
+  let best: Point | null = null, bestD = Infinity, bestDoor = false;
   for (const c of own.cells) {
+    const door = !!own.doors?.has(key(c));
     for (const s of SIDES) {
       const p = { x: c.x + s.x, y: c.y + s.y };
       if (taken.has(key(p))) continue;
       const d = Math.abs(p.x - toward.x) + Math.abs(p.y - toward.y);
-      if (d < bestD) best = p, bestD = d;
+      if (door === bestDoor ? d < bestD : door) best = p, bestD = d, bestDoor = door;
     }
   }
   return best;

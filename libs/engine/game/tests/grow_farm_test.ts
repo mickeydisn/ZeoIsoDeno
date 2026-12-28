@@ -16,7 +16,11 @@ import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { oldHut } from "./helpers.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
+// the relay of the older games: no longer placed alone (a bonus of the stores), still the porters of this chain
+delete rules.builds.find((b) => b.id === "relay")!.hidden;
 const farm = rules.builds.find((b) => b.id === "grow_farm2")!;
+// one farm with every part, to see each do its job: the branches of a quarter are held by its own tests
+farm.grows!.levels = farm.grows!.levels!.map(({ start }) => ({ start }));
 const KINDS = ["garden", "kitchen", "smokehouse", "field", "reaper", "goat", "sheep", "henhouse", "stable"];
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 // ripe wheat, sown round the reaper once it has grown
@@ -36,8 +40,9 @@ Deno.test("the farm research is open at its age, with none of its own researches
   assertEquals(reduce(s, { type: "research", unlock: "ferme" }, rules).state.research?.unlock, "ferme");
   assertEquals(rules.unlocks.find((x) => x.id === "cuisson")!.age, 2);
   // no research done: the yard, the workers and the garden can start it
-  assertEquals(growRoom(farm.grows!, [], [], []).next, ["yard", "worker", "garden"]);
-  assertEquals(growRoom(farm.grows!, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), KINDS.filter((k) => k !== "garden"));
+  const room = growRoom(farm.grows!, [], [], []), locked = room.kinds.filter((k) => k.locked).map((k) => k.id);
+  assert(["yard", "worker", "garden"].every((k) => room.next.includes(k)), `${room.next}`);
+  assertEquals(KINDS.filter((k) => !locked.includes(k)), ["garden"]);
 });
 
 Deno.test("the farm grows every kind, and each part does its job", () => {
@@ -66,7 +71,7 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
     return id;
   };
   const huts = [0, -2, -4, -6, -8, -10].map((x) => oldHut(s, x, -1));
-  const pile = put("woodpile", -12, 1), relay = put("relay", 14, 2), id = put("grow_farm2", 20, 1);
+  const pile = put("woodpile", -12, 1), relay = put("relay", 16, 2), id = put("grow_farm2", 20, 1);
   act({ type: "path", tiles: Array.from({ length: 33 }, (_, i) => ({ x: i - 12, y: 0 })), on: true });
   const placed = (n: number) => s.placed.find((p) => p.id === n)!;
   const step = () => {
@@ -83,9 +88,9 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   };
   for (let i = 0; i < 100; i++) step();
   placed(id).level = 3;
-  for (const kind of ["yard", "worker", "garden", "yard", "worker", ...KINDS.slice(1, -1), "yard", "yard", "worker", "stable", "stable"]) order(kind);
+  for (const kind of ["yard", "worker", "garden", "yard", "worker", ...KINDS.slice(1, -1), "yard", "yard", "worker", "stable"]) order(kind);
   const part = (kind: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === kind)!;
-  assertEquals(placed(id).grow!.done.reduce((n, d) => n + (KINDS.includes(d.kind) ? d.n : 0), 0), KINDS.length + 1, "all grown");
+  assertEquals(placed(id).grow!.done.reduce((n, d) => n + (KINDS.includes(d.kind) ? d.n : 0), 0), KINDS.length, "all grown");
   assertEquals(KINDS.map((k) => part(k).build), ["jardin", "grow_farm2.kitchen~cooked_meat", "smokehouse", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable"]);
 
   // the pens and the stable are empty, as placed alone, until beasts are put in
@@ -98,7 +103,10 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
     fill();
     act({ type: "stock", id: part(k).id, how: "buy" });
   }
-  assert(haulOf(s, rules, relay).load > 1, "the stable helps the relay");
+  // one stable a farm now: the relay within its reach
+  const stable = part("stable").cells[0];
+  const near = { ...s, placed: s.placed.map((p) => p.id === relay ? { ...p, x: stable.x - 8, y: stable.y, cells: [{ x: stable.x - 8, y: stable.y }] } : p) };
+  assert(haulOf(near, rules, relay).load > 1, "the stable helps the relay");
 
   for (let i = 0; i < 6; i++) {
     const n = s.nextId++;

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: lawn",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "lawn7",
+    "from": 12,
+    "count": 6
+  }
+}

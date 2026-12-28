@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le quartier de la fusée: sign",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research7_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research7_sign_wall_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research7_sign" }
+}

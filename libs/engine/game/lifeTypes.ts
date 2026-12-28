@@ -2,6 +2,7 @@
  * The types of the "life" systems: difficulty, weather, night, needs, ghosts and haulers.
  * `types.ts` adds them to Rules, GameState, Action and GameEvent.
  */
+import type { Gift } from "./gift.ts";
 import type { Stack, Rise } from "./types.ts";
 
 export type DifficultyId = "easy" | "normal" | "hard" | "expert";
@@ -159,4 +160,6 @@ export interface LifePlaced {
   /** An improvement ordered, waiting for its materials (rise.ts). */
   rise?: Rise;
   costFactor?: number;
+  /** What the mayor built of it for nothing (gift.ts). */
+  gift?: Gift;
 }

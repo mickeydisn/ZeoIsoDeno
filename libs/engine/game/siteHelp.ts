@@ -4,7 +4,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { findHaul } from "./builders.ts";
-import { buildOn, waitingStage } from "./building.ts";
+import { buildOn, peopleShort, waitingStage } from "./building.ts";
 import { centerOf } from "./graph.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { goTo, walk } from "./walking.ts";
@@ -36,6 +36,8 @@ const FIRST_ROOM = 3;
 /** How many may work at this site at once. */
 export function siteRoom(c: Ctx, p: Placed): number {
   const def = buildOf(c.rules, p.build);
+  // nothing to do until the town has grown
+  if (def?.stages && peopleShort(c.s, def, p)) return 0;
   // a great work that waits for its materials or its feast: one person is enough
   if (def?.stages && (waitingStage(def, p) || p.progress >= 0.99)) return 1;
   const most = c.rules.settings.lively?.sites ?? 1;
@@ -103,5 +105,5 @@ export function build(c: Ctx, cit: Citizen, dt: number) {
   const site = cit.at == null ? undefined : placedOf(c.s, cit.at);
   const def = site && buildOf(c.rules, site.build);
   if (site && def && !site.built) buildOn(c, site, def, dt * HELP_PACE * buildersOf(c));
-  if (!site || !def || site.built) release(c, cit);
+  if (!site || !def || site.built || (def.stages && peopleShort(c.s, def, site))) release(c, cit);
 }

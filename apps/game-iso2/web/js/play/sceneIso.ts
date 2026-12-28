@@ -30,7 +30,7 @@ import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { Banks } from "./banks.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { startGhost } from "../../../../../iso-game/page/startGhost.ts";
-import { bankThings, townSizes } from "./earthThings.ts";
+import { Banks2D, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
 import { CLIMB } from "./launch/timeline.ts";
 import type { LandIso } from "./landIso.ts";
@@ -45,7 +45,12 @@ import { canalThings } from "./network/canals.ts";
 import { footLift, lifted } from "./network/climb.ts";
 import { withRoute } from "./paths.ts";
 import { aimAt, pieceUnder } from "./pointing.ts";
+import { MayorIso } from "./mayorThings.ts";
+import { MayorPlans, planOffPage } from "../../../../../iso-game/page/mayorPlans.ts";
+import type { Section } from "../../../../../libs/engine/game/cityMayor/types.ts";
 import { People } from "./people.ts";
+import { Traders } from "./traders.ts";
+import { onTrip } from "../../../../../libs/engine/game/tradeRoutes.ts";
 import { smokeThings } from "./folk.ts";
 import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { isTownTotem, totemLook, totemSolidTiles } from "../../../../../libs/engine/game/totem.ts";
@@ -60,6 +65,7 @@ import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growConfigs } from "../../../../../libs/web/growConfigs.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { levelsOf, nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
+import { pathLevels } from "../../../../../libs/engine/game/courts.ts";
 import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
@@ -110,6 +116,11 @@ export class SceneIso implements GameScene {
   private list = new DrawList();
   private effects = new Effects();
   private people = new People();
+  private traders = new Traders();
+  /** The mayor who lays the streets, and the answers to his questions; `planned` is set by the page. */
+  private mayor = new MayorIso();
+  private plans = new MayorPlans(planOffPage(() => new Worker(new URL("./mayorWorker.ts", import.meta.url), { type: "module" })));
+  planned: (n: number, sections: Section[]) => void = () => {};
   /** How fast the game goes (0: paused), and its own clock (ms): the trains and boats go by it. */
   speed: () => number = () => 1;
   private gameNow = 0;
@@ -150,6 +161,8 @@ export class SceneIso implements GameScene {
   /** The growing building whose zones are shown, and one kind of it; set by the page. */
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
   private zonesKey = "";
+  /** The routes of trade to show on the map (the tab of a trading post open); set by the page. */
+  tradeOf: () => { post: number; village: string | null } | null = () => null;
   private siteWait = 0;
   /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
@@ -277,7 +290,7 @@ export class SceneIso implements GameScene {
   }
 
   private newNetwork(): NetworkScene {
-    return new NetworkScene({ level: (x, y) => this.parts.land.naturalAt(x, y), water: (x, y) => this.parts.land.wetTile(x, y) }, false); // its banks: bankThings
+    return new NetworkScene({ level: (x, y) => this.parts.land.naturalAt(x, y), water: (x, y) => this.parts.land.wetTile(x, y) }, false); // its banks: Banks2D
   }
   /** Water under the feet: not on a bridge. */
   private wet = (x: number, y: number): boolean => this.parts.land.wetTile(x, y) && !this.state()?.bridges?.[tileKey(x, y)];
@@ -384,6 +397,8 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
+      this.mayor.clear();
+      this.plans.clear();
       this.towns.clear();
       this.townWait = 0;
       const gone = [...this.villages.clear() ?? [], ...this.growings.clear() ?? []];
@@ -458,10 +473,17 @@ export class SceneIso implements GameScene {
   private sync(s: GameState, rules: Rules): void {
     // the earth moved under the paths, first: a building stands on the land as it is now
     this.gradedLand.townSize = townSizes(rules);
-    const moved = this.gradedLand.sync(s).length, works = moved || !this.flats.has("earth") ? [...this.gradedLand.works()] : [];
-    if (moved || (works.length && !this.flats.has("earth"))) {
-      this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
-      this.list.set("banks", bankThings(this.parts.land, { ...s.banks, ...s.canals }));
+    const moved = this.gradedLand.sync(s);
+    let banks = moved.length > 0;
+    const first = !this.flats.has("earth");
+    if (first) {
+      const works = [...this.gradedLand.works()].map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to }));
+      this.earthLevels = new Map(works.map((t) => [tileKey(t.x, t.y), t]));
+      if (works.length) this.setLevels("earth", works), banks = true;
+    } else if (moved.length) this.moveEarth(moved);
+    if (banks) {
+      this.list.set("banks", this.sides.things(this.parts.land, { ...s.banks, ...s.canals }, first ? null : this.touched));
+      this.touched.clear();
     }
     this.drawVillages(s);
     const coats = s.paint ?? {};
@@ -505,6 +527,7 @@ export class SceneIso implements GameScene {
   /** The tiles of the growing buildings, frame by frame while new ones come. */
   private drawGrowings(s: GameState, rules: Rules, dt: number): void {
     this.drawZones(s, rules);
+    this.growings.levels = (now) => pathLevels(now, this.gradedLand.view);
     this.growings.update(s, dt);
     this.choice.update();
     const { id } = this.choice, kind = this.zoneOf()?.kind ?? null;
@@ -562,13 +585,17 @@ export class SceneIso implements GameScene {
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
-    const now = this.now(), huts = s.placed.filter((p) => p.built && !p.grow?.grown.length && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
-    const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
+    const away = onTrip(s), now = this.now(), huts = s.placed.filter((p) => p.built && !p.grow?.grown.length && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
+    const inside = (z: Citizen) => away.has(z.id) || huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     if (this.villages.update(s, rules, me)) this.sync(s, rules);
     this.drawGrowings(s, rules, dt);
     this.list.set("villages", this.villages.marks({ x: me.x + 0.5, y: me.y + 0.5 }, keyName("recolter")));
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y), (p) => this.growings.walkable(p)));
+    this.list.set("traders", this.traders.things(s, rules, now, [me, this.middle], (x, y) => this.deck(x, y), this.gradedLand.view));
+    this.list.set("tradeways", this.traders.paths(s, rules, this.tradeOf(), this.gradedLand.view));
+    this.list.set("mayor", this.mayor.things(s, rules, now, (x, y) => this.deck(x, y)));
+    this.plans.step(s, rules, this.gradedLand.view, (n, sections) => this.state()?.seed === s.seed && this.planned(n, sections));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
@@ -651,6 +678,7 @@ export class SceneIso implements GameScene {
         // every tick makes a new state: the game is told by its seed; the rules refuse an answer nobody waits for
         this.growOff(e.ask, (answer) => this.state()?.seed === game && this.grown(e.id, answer));
       }
+      if (e.type === "roadFlat") this.effects.puff("dust", e.x, e.y);
       if (e.type === "growFailed") this.growFailed(e.id, e.units);
       if (e.type === "growCutFailed") this.cutFailed(e.id, e.code, e.vars), this.choice.clear();
       if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
@@ -707,15 +735,46 @@ export class SceneIso implements GameScene {
       let kept: number | undefined;
       for (const [other, list] of this.flats) if (other !== owner) kept = list.find((t) => t.x === x && t.y === y)?.level ?? kept;
       land.setLevel(x, y, kept ?? null);
+      this.touched.add(tileKey(x, y));
       this.changed.level.push({ x, y, level: kept ?? land.land?.movedAt?.(x, y) ?? null });
     }
     for (const t of tiles) {
       if (old.get(tileKey(t.x, t.y))?.level === t.level) continue;
       land.setLevel(t.x, t.y, t.level);
+      this.touched.add(tileKey(t.x, t.y));
       this.changed.level.push({ ...t });
     }
     if (tiles.length) this.flats.set(owner, tiles);
     else this.flats.delete(owner);
+  }
+
+  private sides = new Banks2D();
+  /** The tiles whose level changed since the sides of the earth were last drawn. */
+  private touched = new Set<string>();
+  /** The levels of the earth, by tile: tens of thousands in a big city, so only those the land moved are written again. */
+  private earthLevels = new Map<string, TileLevel>();
+  private moveEarth(moved: readonly Point[]): void {
+    const { land } = this.parts;
+    for (const { x, y } of moved) {
+      const k = tileKey(x, y), level = this.gradedLand.movedAt(x, y), was = this.earthLevels.get(k);
+      // the land has moved, whether the drawing had this level already or not
+      this.touched.add(k);
+      if (level === was?.level) continue;
+      if (level === undefined) {
+        this.earthLevels.delete(k);
+        // as setLevels: another owner may hold this tile
+        let kept: number | undefined;
+        for (const [other, list] of this.flats) if (other !== "earth") kept = list.find((t) => t.x === x && t.y === y)?.level ?? kept;
+        land.setLevel(x, y, kept ?? null);
+        this.changed.level.push({ x, y, level: kept ?? null });
+        continue;
+      }
+      this.earthLevels.set(k, { x, y, level });
+      land.setLevel(x, y, level);
+      this.changed.level.push({ x, y, level });
+    }
+    if (this.earthLevels.size) this.flats.set("earth", [...this.earthLevels.values()]);
+    else this.flats.delete("earth");
   }
 
   // ---------- the hours ----------

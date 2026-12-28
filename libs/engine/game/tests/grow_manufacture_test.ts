@@ -6,13 +6,14 @@ import { checkRules } from "../rules.ts";
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const unlock = (id: string) => rules.unlocks.find((u) => u.id === id)!;
 
-Deno.test("the manufacture holds the researches of the five workshops it works as, and asks for none", () => {
+Deno.test("the manufacture holds the researches of the workshops it works as, and asks for none", () => {
   const u = unlock("manufacture");
   const kinds = rules.builds.find((b) => b.id === "grow_craft3")!.grows!.kinds;
   assertEquals(u.needsBuilds, undefined);
   assertEquals(u.effects.builds, ["grow_craft3"]);
   const opener = (b: string) => rules.unlocks.find((x) => x.effects.builds?.includes(b))!.id;
-  assertEquals(u.group, kinds.flatMap((k) => k.gives?.work ? [opener(k.gives.work.build)] : []));
+  // its trades: the water wheel and the alchemist are bonus blocks, not workshops
+  assertEquals(u.group, kinds.flatMap((k) => k.gives?.work && !k.role ? [opener(k.gives.work.build)] : []));
 });
 
 Deno.test("what opens no workshop of the manufacture stays outside it", () => {

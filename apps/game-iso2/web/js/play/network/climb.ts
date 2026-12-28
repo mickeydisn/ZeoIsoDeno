@@ -40,7 +40,7 @@ export function lifted(s: SceneSprite, lift: (x: number, y: number) => number): 
 export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth" | "canals"> & Partial<Pick<GameState, "placed">>, land: Ground, x: number, y: number): number {
   // as the sprites stand: (i, j) is the middle of tile (i, j)
   const i = Math.round(x), j = Math.round(y), u = x - i + 0.5, v = y - j + 0.5;
-  const courts = courtsOf(s), court = courts.get(key(i, j));
+  const courts = courtsOf(s, land), court = courts.get(key(i, j));
   const soft = () => Object.keys(s.bridges ?? {}).length ? deckLift(s, land, x, y) : 0;
   if ((!road(s.paths, i, j) && court === undefined) || key(i, j) in (s.bridges ?? {})) return soft();
   const dug: Ground = { level: (a, b) => s.canals?.[key(a, b)] ?? courts.get(key(a, b)) ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = court === undefined ? climbsOf(s.paths, dug, i, j, courts) : [];

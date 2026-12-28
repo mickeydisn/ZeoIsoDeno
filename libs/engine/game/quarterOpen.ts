@@ -2,6 +2,8 @@
 import { growRoom } from "./growing.ts";
 import type { GrowKind } from "./growTypes.ts";
 import { partsFor } from "./rulesAnalysis/quarters.ts";
+import { sizeOf } from "./levels.ts";
+import { roomContext } from "./quarterRoom.ts";
 import { availableBuilds } from "./state.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
@@ -19,7 +21,7 @@ export function inQuarter(s: GameState, rules: Rules, build: string): InQuarter 
     .sort((a, b) => b.quarter.age - a.quarter.age);
   for (const p of parts) {
     const placed = s.placed.find((q) => q.build === p.quarter.id && q.built
-      && growRoom(p.quarter.grows!, q.grow?.done ?? [], [], s.unlocks).kinds.some((k) => k.id === p.kind.id && k.can));
+      && growRoom(p.quarter.grows!, q.grow?.done ?? [], [], s.unlocks, sizeOf(p.quarter, q), roomContext(s, rules, q)).kinds.some((k) => k.id === p.kind.id && k.can));
     if (placed) return { ...p, placed };
   }
   const open = availableBuilds(s, rules);

@@ -4,13 +4,14 @@
  */
 import { ageGoal, type AgeGoal, type NeededItem, type NeededResearch } from "@iso-engine/game/ageGoal.ts";
 import { researchWait } from "@iso-engine/game/researchWait.ts";
-import { availableBuilds } from "@iso-engine/game/rules.ts";
+import { availableBuilds, nameOf } from "@iso-engine/game/rules.ts";
+import { stageLack } from "@iso-engine/game/building.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { placeText, relayWords, waitText } from "./text.ts";
 
 /** One click: open the window on a research, start it, queue it, or take a building in hand. */
 export interface Act {
-  do: "open" | "start" | "study" | "build";
+  do: "open" | "start" | "study" | "build" | "monument";
   id: string;
   label: string;
 }
@@ -61,7 +62,8 @@ export function researchSays(r: NeededResearch): string {
 function nextThing(s: GameState, rules: Rules, g: AgeGoal): Next {
   const m = g.monument, pic = { build: m.id };
   if (m.state === "done") return { pic, title: `Bâti : ${m.name}`, sub: placeText(g) };
-  if (m.stage) return { pic, title: `Bâtir : ${m.name}`, sub: placeText(g) };
+  const see: Act = { do: "monument", id: m.id, label: "Voir" };
+  if (m.stage) return { pic, title: `Bâtir : ${m.name}`, sub: monumentSays(s, rules, g), ...(m.block ? { act: see } : {}) };
   const running = g.researches.find((r) => r.state === "running"), wait = researchWait(s, rules);
   if (running) {
     const w = wait ? waitText(wait, relayWords(s, rules)) : { text: "", bad: false };
@@ -80,12 +82,29 @@ function nextThing(s: GameState, rules: Rules, g: AgeGoal): Next {
     const far = miss.far ? ` ${miss.far} en réserve trop loin.` : "";
     return { pic: { item: miss.id }, title: `Produire : ${miss.name} ${miss.have} / ${miss.need}`, sub: by + far, ...(maker ? { act: maker.act } : {}) };
   }
+  if (m.block) return { pic, title: `Commander : ${m.name}`, sub: monumentSays(s, rules, g), ...(m.block.id !== undefined ? { act: see } : {}) };
   return {
     pic,
     title: `Poser : ${m.name}`,
     sub: placeText(g) || "Tout est prêt.",
     ...(m.place.ok ? { act: { do: "build", id: m.id, label: "Poser" } } : {}),
   };
+}
+
+/** Where a monument stands: its stage and what it misses, or why it cannot be ordered yet. */
+export function monumentSays(s: GameState, rules: Rules, g: AgeGoal): string {
+  const m = g.monument, p = s.placed.find((q) => q.build === m.id);
+  if (m.stage) {
+    const lack = p ? stageLack(s, rules, p) : null;
+    const short = [...(lack?.items ?? []).map((x) => `${nameOf(rules, x.id)} ×${x.n}`), ...(lack?.people ? [`${lack.people.need - lack.people.have} habitants`] : [])];
+    return `Étape ${m.stage.n} sur ${m.stage.of}${short.length ? ` : il manque ${short.join(", ")}` : m.stage.waiting ? " : à payer" : " : en chantier"}.`;
+  }
+  if (!m.block) return placeText(g);
+  const why = m.place.why;
+  if (m.block.ordered) return "Commandé : les porteurs apportent les matériaux.";
+  if (why?.code === "quarter") return `Bâtis d’abord « ${why.name} ».`;
+  if (why?.code === "people") return `Il faut ${why.need} habitants : il y en a ${why.have}.`;
+  return `C’est un bloc de « ${m.block.name} ».`;
 }
 
 export function ageView(s: GameState, rules: Rules): AgeView | null {
@@ -104,7 +123,7 @@ export function ageView(s: GameState, rules: Rules): AgeView | null {
     ],
     researches: { done, all: goal.researches.length },
     resources: { met, all: goal.resources.length },
-    monument: m.state === "done" ? "Bâti" : m.state === "placed" ? "En chantier" : m.state === "ready" ? "Prêt à poser" : "Fermé",
+    monument: m.state === "done" ? "Bâti" : m.state === "placed" ? "En chantier" : m.state === "ready" ? m.block ? "À commander" : "Prêt à poser" : "Fermé",
     next: nextThing(s, rules, goal),
   };
 }

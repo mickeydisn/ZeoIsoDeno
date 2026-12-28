@@ -4,6 +4,7 @@
  * off a building keeps off them. The flat ground under them is worked out from the state (`growGround`), never
  * written in `earth`. Pure.
  */
+import { addGift, lessGift } from "./gift.ts";
 import { startLimit } from "./limits.ts";
 import { placedOf, Refusal } from "./common.ts";
 import { keptOf, placesOf } from "./conf.ts";
@@ -11,12 +12,16 @@ import type { Ctx } from "./ctx.ts";
 import { courtsChanged } from "./detour.ts";
 import { dismiss } from "./leaving.ts";
 import { clearGround } from "./clearing.ts";
+import { builtTiles, pathPoints } from "./built.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { extractorOf, sizeOf } from "./levels.ts";
 import { zoneAt } from "./zones.ts";
 import { partBuild } from "./tableWork.ts";
 import { grownSeats } from "./seats.ts";
 import { supplyAround } from "./supply.ts";
+import { priceFactor } from "./building.ts";
+import { capacityFactor } from "./quarterBonus.ts";
+import { nearSpots, quarterRoom, roomContext, type RoomContext, seatOf, stagedGrows } from "./quarterRoom.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowOrder, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
 import { orderFirst, turnBack, turned } from "./growFrom.ts";
@@ -47,7 +52,10 @@ function laneOf(p: Placed, reach: number, gate = p.grow?.gate): string[] {
 }
 
 export const defOf = (rules: Rules, build: string): BuildDef | undefined => buildOf(rules, build);
-export const growsOf = (rules: Rules, p: Pick<Placed, "build">): GrowsDef | undefined => defOf(rules, p.build)?.grows;
+export const growsOf = (rules: Rules, p: Pick<Placed, "build">): GrowsDef | undefined => {
+  const g = defOf(rules, p.build)?.grows;
+  return g && stagedGrows(rules, g);
+};
 export const kindOf = (g: GrowsDef, id: string): GrowKind | undefined => g.kinds.find((k) => k.id === id);
 
 const sum = (list: Stack[]): Stack[] => {
@@ -67,20 +75,27 @@ export function merged(kinds: readonly string[]): { kind: string; n: number }[] 
 }
 
 /** What these units cost in all, ordered after `done` (a kind may grow dearer with each unit: `dearer`). */
-export function growCost(g: GrowsDef, units: { kind: string; n: number }[], done: { kind: string; n: number }[] = []): Stack[] {
+/** `price`: `GrowState.price`. */
+export function growCost(g: GrowsDef, units: { kind: string; n: number }[], done: { kind: string; n: number }[] = [], price = 1): Stack[] {
   const had = new Map<string, number>(), out: Stack[] = [];
   for (const d of done) had.set(d.kind, (had.get(d.kind) ?? 0) + d.n);
   for (const u of units) {
     const k = kindOf(g, u.kind);
     for (let i = 0; k && i < u.n; i++) {
       const at = had.get(u.kind) ?? 0;
-      for (const s of k.cost) out.push({ id: s.id, n: Math.round(s.n * (1 + (k.dearer ?? 0) * at)) });
+      for (const s of k.cost) {
+        const n = Math.round(s.n * (1 + (k.dearer ?? 0) * at));
+        out.push({ id: s.id, n: price === 1 || !n ? n : Math.max(1, Math.round(n * price)) });
+      }
       had.set(u.kind, at + 1);
     }
   }
   return sum(out);
 }
 export const growSeconds = (g: GrowsDef, units: { kind: string; n: number }[]): number => units.reduce((n, u) => n + (kindOf(g, u.kind)?.seconds ?? 0) * u.n, 0);
+
+/** Why a block may not be added. `ratio`: the tiers; `people`: a monument waits for the town to grow. */
+export type GrowWhy = "locked" | "full" | "ratio" | "places" | "most" | "branch" | "branch_key" | "trades" | "asks" | "near" | "people";
 
 /** What a building may still take: after what is grown (`done`) and the order `units`. */
 export interface GrowRoom {
@@ -90,13 +105,21 @@ export interface GrowRoom {
   /** The tier of the next unit (none: no tiers, or the building is full). */
   tier?: GrowTier;
   /** `limit` 0: not at this size; `opens` is then the number of units in all from which it may be added. */
-  kinds: { id: string; count: number; limit: number; locked: boolean; can: boolean; opens?: number }[];
+  kinds: { id: string; count: number; limit: number; locked: boolean; can: boolean; opens?: number; why?: GrowWhy; asks?: string[]; people?: { have: number; need: number } }[];
+  /** Of a quarter with levels (quarterRoom.ts). `branches.key`: a new branch waits for a key block. */
+  quarter?: {
+    places: { used: number; max: number };
+    branches?: { taken: string[]; open: string[]; max?: number; key?: boolean };
+    trades?: { used: number; max: number };
+    decor: number;
+    rest: number;
+  };
   /** The units of the kinds that work, and their limit for the next one (the tier sets one). */
   working?: { count: number; limit: number };
   /** Ids of the kinds that can be added next. */
   next: string[];
   /** The first unit of `units` that may not be there (`at`: its place, counting one by one). Absent: the order is valid. */
-  refused?: { at: number; kind: string; why: "unknown" | "locked" | "full" | "ratio" };
+  refused?: { at: number; kind: string; why: "unknown" | GrowWhy; asks?: string[] };
 }
 
 const tierOf = (g: GrowsDef, unit: number) => g.tiers?.find((t) => t.upTo >= unit);
@@ -113,7 +136,8 @@ const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =
  * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
  * limit (an older save) is only blocked until a tier allows it. `max`: the size its level allows (levels.ts, `sizeOf`).
  */
-export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = [], max = g.max): GrowRoom {
+export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = [], max = g.max, quarter?: RoomContext): GrowRoom {
+  if (g.levels && quarter) return quarterRoom(g, done, units, unlocks, max, quarter);
   const count = new Map<string, number>();
   let total = 0, at = 0, refused: GrowRoom["refused"];
   const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += kindOf(g, kind)?.way ? 0 : n);
@@ -124,8 +148,9 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
     for (let i = 0; i < u.n; i++, at++) {
       if (!refused) {
         const k = kindOf(g, u.kind), limit = k?.way ? k.most ?? WAY_MOST : Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
+        const alone = !k?.way && (count.get(u.kind) ?? 0) + 1 > (k?.most ?? Infinity);
         const crowd = !!k?.gives?.work && working() + 1 > (tierOf(g, total + 1)?.working ?? g.max);
-        const why = !k ? "unknown" : locked(k) ? "locked" : !k.way && total + 1 > max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
+        const why = !k ? "unknown" : locked(k) ? "locked" : !k.way && total + 1 > max ? "full" : alone ? "most" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
         if (why) refused = { at, kind: u.kind, why };
       }
       add(u.kind, 1);
@@ -133,10 +158,10 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   }
   const tier = total < g.max ? tierOf(g, total + 1) : undefined;
   const kinds = g.kinds.map((k) => {
-    const n = count.get(k.id) ?? 0, limit = k.way ? k.most ?? WAY_MOST : Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count));
+    const n = count.get(k.id) ?? 0, limit = k.way ? k.most ?? WAY_MOST : Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count), k.most ?? g.max);
     let opens: number | undefined;
     if (limit === 0) {
-      const i = g.tiers!.findIndex((t) => (t.most[k.id] ?? g.max) > 0);
+      const i = g.tiers?.findIndex((t) => (t.most[k.id] ?? g.max) > 0) ?? -1;
       if (i > 0) opens = g.tiers![i - 1].upTo + 1;
     }
     const crowd = !!k.gives?.work && working() >= (tier?.working ?? g.max);
@@ -151,7 +176,7 @@ export function growMissing(rules: Rules, p: Placed, waiting: Stack[] = []): Sta
   // a save of before whose seconds run: paid as a whole, even if the price rose since
   if (!g || !o || (o.since !== undefined && !o.paid)) return [];
   const has = (id: string) => [...o.got, ...waiting].reduce((n, s) => n + (s.id === id ? s.n : 0), 0), all = unitsOf(o.units), paid = o.paid?.length ?? 0;
-  return growCost(g, merged(all.slice(paid)), merged([...unitsOf(p.grow!.done), ...all.slice(0, paid)])).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
+  return growCost(g, merged(all.slice(paid)), merged([...unitsOf(p.grow!.done), ...all.slice(0, paid)]), p.grow!.price).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
 }
 
 /** One unit of the order, for the window: what it costs and has, and how far its seconds are. */
@@ -172,7 +197,7 @@ export function growQueue(rules: Rules, p: Placed): GrowStep[] {
   const paid = o.paid?.length ?? (o.since !== undefined ? all.length : 0);
   let time = o.since ?? 0;
   return all.map((kind, i) => {
-    const cost = growCost(g, [{ kind, n: 1 }], merged([...before, ...all.slice(0, i)])).map((s) => {
+    const cost = growCost(g, [{ kind, n: 1 }], merged([...before, ...all.slice(0, i)]), p.grow!.price).map((s) => {
       const has = i < paid ? s.n : Math.min(s.n, pool.get(s.id) ?? 0);
       if (i >= paid) pool.set(s.id, (pool.get(s.id) ?? 0) - has);
       return { ...s, has };
@@ -191,7 +216,7 @@ function settlePaid(g: GrowsDef, grow: GrowState): void {
   if (o.since === undefined) return;
   const all = unitsOf(o.units);
   all.forEach((kind, i) => {
-    const cost = growCost(g, [{ kind, n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]));
+    const cost = growCost(g, [{ kind, n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]), grow.price);
     o.paid!.push(cost.flatMap((s) => take(o, s.id, s.n)));
   });
 }
@@ -207,7 +232,7 @@ function take(o: GrowOrder, id: string, n: number): Stack[] {
 function payUnits(g: GrowsDef, grow: GrowState): void {
   const o = grow.order!, all = unitsOf(o.units);
   for (let i = (o.paid ??= []).length; i < all.length; i++) {
-    const cost = growCost(g, [{ kind: all[i], n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]));
+    const cost = growCost(g, [{ kind: all[i], n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]), grow.price);
     if (cost.some((s) => (o.got.find((x) => x.id === s.id)?.n ?? 0) < s.n)) return;
     o.paid = [...o.paid, cost.flatMap((s) => take(o, s.id, s.n))];
   }
@@ -245,7 +270,7 @@ function dropUnits(c: Ctx, p: Placed, n: number): { kind: string; n: number }[] 
   o.units = merged(all.slice(n));
   o.since = Math.max(0, (o.since ?? 0) - growSeconds(g, merged(gone)));
   for (;;) {
-    const no = growRoom(g, grow.done, o.units, openFor(g, c.s.unlocks, all, unitsOf(o.units)), sizeOf(defOf(c.rules, p.build), p)).refused;
+    const no = growRoom(g, grow.done, o.units, openFor(g, c.s.unlocks, all, unitsOf(o.units)), sizeOf(defOf(c.rules, p.build), p), roomContext(c.s, c.rules, p)).refused;
     if (!no) break;
     const left = unitsOf(o.units);
     gone.push(...left.splice(no.at, 1));
@@ -255,7 +280,7 @@ function dropUnits(c: Ctx, p: Placed, n: number): { kind: string; n: number }[] 
   }
   if (!o.paid?.length) delete o.since;
   // pieces brought for the units that left
-  const need = growCost(g, merged(unitsOf(o.units).slice(o.paid?.length ?? 0)), merged([...unitsOf(grow.done), ...unitsOf(o.units).slice(0, o.paid?.length ?? 0)]));
+  const need = growCost(g, merged(unitsOf(o.units).slice(o.paid?.length ?? 0)), merged([...unitsOf(grow.done), ...unitsOf(o.units).slice(0, o.paid?.length ?? 0)]), grow.price);
   for (const s of o.got) back.push(...take(o, s.id, s.n - (need.find((x) => x.id === s.id)?.n ?? 0)));
   if (!o.units.length) endOrder(c, p);
   giveBack(c, p, back);
@@ -318,10 +343,12 @@ export interface GrowGround {
   under?(x: number, y: number): number;
   /** Ground of a town or a village. */
   kept?(x: number, y: number): boolean;
+  /** A seam: a quarter the mayor placed does not grow on it. */
+  ore?(x: number, y: number): boolean;
 }
 
 /** What forbids a tile to a building. `lane`: the way to its door, `player`: they stand there. */
-export type GrowCause = "building" | "path" | "canal" | "water" | "village" | "steep" | "lane" | "player";
+export type GrowCause = "building" | "path" | "canal" | "water" | "village" | "ore" | "steep" | "lane" | "player";
 
 /** The land about a quarter that follows it (`GrowAsk.land`); undefined: it stands on one level, or there is no land to ask. */
 function landAsk(land: GrowGround | undefined, g: GrowsDef, p: Placed): number[] | undefined {
@@ -338,20 +365,27 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   const out = new Map<string, GrowCause[]>(), p = placedOf(s, id), g = p && growsOf(rules, p);
   if (!p?.grow || !g) return out;
   const own = new Set(p.cells.map((c) => tileKey(c.x, c.y))), base = new Set(baseCells(p).map((c) => tileKey(c.x, c.y)));
-  const taken = new Set(s.placed.filter((q) => q.id !== id && q.part?.of !== id).flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y))));
+  // built on by another: not by this building, nor by a part of it
+  const built = builtTiles(s.placed), mine = new Set([id, ...s.placed.flatMap((q) => q.part?.of === id ? [q.id] : [])]);
+  const taken = { has: (k: string) => !!built.get(k)?.some((o) => !mine.has(o)) };
   const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
   // there is always a way to the door
   const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
   const ground = slope ?? landAsk(land, g, p), climbs = ground && tooSteep(ground, g.reach);
+  // a camp of miners is there for the seams: its mines stand on them (`seatOf`)
+  const digs = g.kinds.some((k) => k.near === "ore");
   const steep = (x: number, y: number) => climbs ? climbs(x - p.x, y - p.y) : Math.abs(land!.level(x, y) - p.grow!.level) > GROW_GAP;
   for (let dx = -g.reach; dx <= g.reach; dx++) {
     for (let dy = -g.reach; dy <= g.reach; dy++) {
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
       if (base.has(k)) continue;
       const why: GrowCause[] = [];
-      if (taken.has(k)) why.push("building");
+      // the mayor keeps a tile between his quarters and what stands, but for the way in (cityMayor/join.ts), and off the seams
+      const edge = !!p.gift?.site && !own.has(k), beside = (is: (k: string) => boolean) => edge && SIDES.some(([a, b]) => is(tileKey(x + a, y + b)));
+      if (taken.has(k) || beside((n) => taken.has(n))) why.push("building");
       if (lane.has(`${dx},${dy}`)) why.push("lane");
-      if (s.paths[k]) why.push("path");
+      if (s.paths[k] || beside((n) => !!s.paths[n])) why.push("path");
+      if (edge && !digs && land?.ore?.(x, y)) why.push("ore");
       if (s.canals?.[k] !== undefined || s.banks?.[k] !== undefined) why.push("canal");
       else if (land?.water(x, y)) why.push("water");
       if (village(x, y) || land?.kept?.(x, y)) why.push("village");
@@ -385,10 +419,11 @@ function askStart(c: Ctx, p: Placed, dt: number): void {
 
 /** The village paths a building at `p` may come by. */
 export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number): { roads?: string[] } {
-  const roads = Object.keys(s.paths).flatMap((k) => {
-    const [x, y] = k.split(",").map(Number), dx = x - p.x, dy = y - p.y;
-    return Math.abs(dx) <= reach + 1 && Math.abs(dy) <= reach + 1 ? [`${dx},${dy}`] : [];
-  });
+  const { x, y } = pathPoints(s.paths), roads: string[] = [];
+  for (let i = 0; i < x.length; i++) {
+    const dx = x[i] - p.x, dy = y[i] - p.y;
+    if (Math.abs(dx) <= reach + 1 && Math.abs(dy) <= reach + 1) roads.push(`${dx},${dy}`);
+  }
   return roads.length ? { roads } : {};
 }
 
@@ -411,14 +446,22 @@ export function askOf(c: Ctx, p: Placed): GrowAsk {
   const units = first ? askUnits(g, [first.kind]) : [];
   // a new building: the lane is told apart, for one that starts with its own gate
   const { causes, ...ground } = askGround(c.s, c.rules, c.view?.growLand?.(c.s), p, grow.grown.length ? undefined : null);
+  // a mine stands on its deposit, a block of water on the shore: they grow that way, whatever the flag of the player says
+  const { seams, on: ores, shore } = seatOf(c.s, c.rules, c.view, p, g, first && kindOf(g, first.kind));
+  const blocked = [...causes].flatMap(([k, why]) => why.some((w) => w !== "player") ? [k] : []), shut = new Set(blocked);
+  // a deposit that something else forbids (a slope, a path, a building) is no place for a mine
+  const on = ores?.filter((k) => !shut.has(k)), toward = (on ?? shore)?.[0];
   return {
     config: g.config,
     seed: grow.seed,
     ...(grow.grown.length ? { from: fromOf(grow) } : {}),
     units,
-    blocked: [...causes].flatMap(([k, why]) => why.some((w) => w !== "player") ? [k] : []),
+    blocked: [...blocked, ...seams ?? []],
+    ...(on ? { on } : {}),
+    ...(shore ? { shore } : {}),
     ...(grow.grown.length ? {} : { lane: laneOf(p, g.reach), footprint: baseCells(p).map((c) => `${c.x - p.x},${c.y - p.y}`) }),
     ...ground,
+    ...(toward ? { flag: toward.split(",").map(Number) as [number, number] } : {}),
   };
 }
 
@@ -464,6 +507,7 @@ export function stepGrow(c: Ctx, dt: number): void {
     const g = p.grow && p.built ? growsOf(c.rules, p) : undefined;
     if (!g) continue;
     const grow = p.grow!;
+    setShares(c, p);
     if (grow.redo) {
       stepRedo(c, p);
       continue;
@@ -494,7 +538,7 @@ export function stepGrow(c: Ctx, dt: number): void {
         giveBack(c, p, back);
         continue;
       }
-      const need = growCost(g, merged(known.slice(o.paid.length)), merged([...unitsOf(grow.done), ...known.slice(0, o.paid.length)]));
+      const need = growCost(g, merged(known.slice(o.paid.length)), merged([...unitsOf(grow.done), ...known.slice(0, o.paid.length)]), grow.price);
       for (const s of o.got) back.push(...take(o, s.id, s.n - (need.find((x) => x.id === s.id)?.n ?? 0)));
       giveBack(c, p, back);
     }
@@ -527,6 +571,15 @@ export function stepGrow(c: Ctx, dt: number): void {
   }
 }
 
+/** What the state changes of its prices and of its room, kept on it for those that have no state (`growCost`, `capacityOf`). */
+function setShares(c: Ctx, p: Placed): void {
+  const grow = p.grow!, price = priceFactor(c.s, c.rules), room = capacityFactor(c.s, c.rules, p);
+  if (price !== 1) grow.price = price;
+  else delete grow.price;
+  if (room !== 1) grow.room = room;
+  else delete grow.room;
+}
+
 /** The unit that grows now, which nothing takes out of the order. */
 export const heldOf = (o: GrowOrder | undefined): string | undefined => o?.paid?.length || o?.since !== undefined || o?.asked ? o.units[0]?.kind : undefined;
 
@@ -535,6 +588,30 @@ export function settledOf(p: Placed): string[] {
   const held = heldOf(p.grow!.order), all = [...unitsOf(p.grow!.done), ...held ? [held] : []];
   const gone = new Set(p.grow!.cut?.units);
   return all.filter((_, i) => !gone.has(i));
+}
+
+/** The refusal of an order, in the words of its reason. */
+function refuse(c: Ctx, g: GrowsDef, no: NonNullable<GrowRoom["refused"]>, had: { kind: string; n: number }[], rest: string[], max: number, open: string[], at?: RoomContext): never {
+  const k = kindOf(g, no.kind)!, before = merged(rest.slice(0, no.at)), named = (ids: string[]) => ids.map((id) => `« ${kindOf(g, id)?.name ?? id} »`).join(" ou ");
+  if (no.why === "locked") throw new Refusal("grow_locked", { name: k.name, need: unlockOf(c.rules, k.unlock!)?.name ?? k.unlock! });
+  if (no.why === "full") throw new Refusal(max < g.max ? "grow_level" : "grow_full", { n: max });
+  if (no.why === "near") throw new Refusal(k.near === "water" ? "grow_near_water" : "grow_near_ore", { name: k.name });
+  if (no.why !== "ratio") {
+    // the counts as they were just before the refused unit
+    const q = growRoom(g, had, before, open, max, at).quarter, branch = k.branch ? (g.family && at?.settings.branches[g.family]?.[k.branch]) || k.branch : "";
+    throw new Refusal(`grow_${no.why}`, {
+      name: k.name, branch, used: q?.places.used ?? 0, max: q?.places.max ?? max, n: q?.trades?.used ?? 0,
+      asks: (no.asks ?? []).map((n) => `« ${n} »`).join(" ou "), keys: named(g.kinds.filter((x) => x.opens === "branch").map((x) => x.id)),
+    });
+  }
+  // what could stand at that place instead
+  const can = growRoom(g, had, before, c.s.unlocks, max).next;
+  // in the first tier, with one kind only to begin with, it is said so
+  const start = can.length === 1 && no.at + had.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
+  // nothing may stand there before more pieces are researched: name the first of them
+  const shut = can.length ? undefined : g.kinds.find((x) => x.unlock && !c.s.unlocks.includes(x.unlock));
+  if (shut) throw new Refusal("grow_locked", { name: shut.name, need: unlockOf(c.rules, shut.unlock!)?.name ?? shut.unlock! });
+  throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: named(can) });
 }
 
 /**
@@ -549,32 +626,28 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
     if (!kindOf(g, u?.kind) || !Number.isInteger(u.n) || u.n < 1) throw new Refusal("unknown");
     if (u.n > g.max) throw new Refusal("grow_full", { n: g.max });
   }
+  setShares(c, p);
   const o = p.grow.order;
   if (o) settlePaid(g, p.grow);
   const held = heldOf(o), rest = unitsOf(units);
   if (held && rest[0] === held) rest.shift();
   const next = merged(rest), had = merged(settledOf(p)), max = sizeOf(defOf(c.rules, p.build), p);
-  const no = growRoom(g, had, next, openFor(g, c.s.unlocks, unitsOf(o?.units ?? []).slice(held ? 1 : 0), rest), max).refused;
-  if (no?.why === "locked") {
-    const k = kindOf(g, no.kind)!;
-    throw new Refusal("grow_locked", { name: k.name, need: unlockOf(c.rules, k.unlock!)?.name ?? k.unlock! });
-  }
-  if (no?.why === "full") throw new Refusal(max < g.max ? "grow_level" : "grow_full", { n: max });
-  if (no) {
-    // what could stand at that place instead
-    const can = growRoom(g, had, merged(rest.slice(0, no.at)), c.s.unlocks, max).next;
-    // in the first tier, with one kind only to begin with, it is said so
-    const start = can.length === 1 && no.at + had.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
-    // nothing may stand there before more pieces are researched: name the first of them
-    const shut = can.length ? undefined : g.kinds.find((k) => k.unlock && !c.s.unlocks.includes(k.unlock));
-    if (shut) throw new Refusal("grow_locked", { name: shut.name, need: unlockOf(c.rules, shut.unlock!)?.name ?? shut.unlock! });
-    throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: can.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });
+  const was = unitsOf(o?.units ?? []).slice(held ? 1 : 0), open = openFor(g, c.s.unlocks, was, rest);
+  const at = roomContext(c.s, c.rules, p, c.view), near = at?.near;
+  // what was ordered already is not judged again on the land round it
+  if (at && near) at.near = (k) => was.includes(k.id) || near(k);
+  const no = growRoom(g, had, next, open, max, at).refused;
+  if (no) refuse(c, g, no, had, rest, max, open, at);
+  // a monument starts only in a town large enough
+  for (const k of g.kinds) {
+    const short = rest.includes(k.id) && !was.includes(k.id) ? at?.short?.(k) : undefined;
+    if (short) throw new Refusal("grow_people", { name: k.name, ...short });
   }
   const paid = held ? o!.paid!.slice(0, 1) : [];
   // the units paid ahead are paid again in their new order, from the same pieces
   let got = o ? sum([...o.got, ...o.paid!.slice(paid.length).flat()]) : [];
   const all = [...held ? [held] : [], ...rest];
-  const cost = growCost(g, next, held ? [...p.grow.done, { kind: held, n: 1 }] : p.grow.done), back: Stack[] = [];
+  const cost = growCost(g, next, held ? [...p.grow.done, { kind: held, n: 1 }] : p.grow.done, p.grow.price), back: Stack[] = [];
   got = got.flatMap((s) => {
     const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
     if (s.n > n) back.push({ id: s.id, n: s.n - n });
@@ -641,6 +714,7 @@ function tune(c: Ctx, p: Placed, crew = Infinity): void {
   else delete p.part!.radius;
   reachWild(c, g!, p);
   reachPlots(c, of!, g!, p);
+  reachDeposits(c, of!, g!, p);
   trim(c, p, crew);
 }
 
@@ -672,7 +746,16 @@ function keepPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
   if (more.length) of.grow!.grove = [...of.grow!.grove ?? [], ...more];
 }
 
-/** The posts of the harvest camp stand among its blocks and groves, where nothing wild is left: each reaches so many tiles more. */
+/** A mine reaches from where it stands to the deposits that made it possible, as many as it needs. */
+function reachDeposits(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
+  const k = kindOf(g, p.part!.kind), ex = defOf(c.rules, p.build)?.extractor;
+  if (k?.near !== "ore" || !ex || !c.view) return;
+  const mid = centerOf(p), gaps = (nearSpots(c.s, c.rules, c.view, of, g.reach, k) ?? []).map((t) => Math.hypot(t.x - mid.x, t.y - mid.y)).sort((a, b) => a - b);
+  const far = Math.ceil((gaps[Math.min(ex.need, gaps.length) - 1] ?? 0) - ex.radius);
+  if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
+}
+
+/** The posts of the harvest camp stand among its houses and groves, where nothing wild is left: each reaches so many tiles more. */
 const AMID: Readonly<Record<string, number>> = { grow_harvest1: 6 };
 function reachWild(c: Ctx, g: GrowsDef, p: Placed): void {
   const more = AMID[g.config];
@@ -723,6 +806,8 @@ function openPart(c: Ctx, p: Placed, kind: string, tiles: GrowCell[]): void {
       q.cells = [...q.cells, ...cells];
     } else {
       q = { id: c.s.nextId++, build: partBuild(c.rules, p.build, kind, work.build), part: { of: p.id, kind, n: 1 }, x: cells[0].x, y: cells[0].y, r: p.r, cells, age: c.s.age, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...(defOf(c.rules, work.build)?.herd ? { heads: 0 } : {}) }; // a pen starts empty, as one placed alone
+      // a monument is a site of its own: its first stage came with the block
+      if (defOf(c.rules, q.build)?.stages?.length) Object.assign(q, { built: false, progress: 0, stage: 1, ...(p.grow!.price ? { costFactor: p.grow!.price } : {}) });
       startLimit(c.rules, q);
       c.s.placed.push(q);
     }
@@ -775,9 +860,11 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   if (!g.grown.length && answer.gate !== undefined && SIDES[answer.gate]) g.gate = answer.gate;
   takeTiles(c, p, answer);
   if (unit) {
-    const paid = o.paid?.shift() ?? [], used = growCost(defs, [{ kind: unit, n: 1 }], g.done);
+    const paid = o.paid?.shift() ?? [], used = growCost(defs, [{ kind: unit, n: 1 }], g.done, g.price);
     // a saved order may have been paid at an older price
     giveBack(c, p, paid.map((x) => ({ id: x.id, n: x.n - (used.find((y) => y.id === x.id)?.n ?? 0) })));
+    // nobody paid it: the mayor gave it (gift.ts)
+    if (!paid.length && used.length) addGift(p, unit);
     g.done = merged([...unitsOf(g.done), unit]);
     // the count of a building grown before there was one covers its last units only
     g.tiles = [...g.tiles ?? [], answer.steps.length];
@@ -834,5 +921,5 @@ export const groveOf = (p: Placed): Point[] => (p.grow?.grove ?? []).map(([x, y]
 /** What a growing building took besides its own cost: given back when it is dismantled. */
 export function growSpent(rules: Rules, p: Placed): Stack[] {
   const g = growsOf(rules, p);
-  return g && p.grow ? sum([...growCost(g, p.grow.done), ...p.grow.order?.got ?? [], ...p.grow.order?.paid?.flat() ?? []]) : [];
+  return g && p.grow ? sum([...lessGift(g, p.gift, growCost(g, p.grow.done, [], p.grow.price)), ...p.grow.order?.got ?? [], ...p.grow.order?.paid?.flat() ?? []]) : [];
 }

@@ -1,63 +1,55 @@
 /**
- * What a storage (dense.ts) may grow, age by age. The tiles have an age, not the building: the storage of age N knows
- * the kinds of age N and those of every age before (storeGraph.ts), and each kind keeps the measures given here
- * wherever it stands. One unit is one module, `deep` tiles by `mod`, that makes a hall longer, gives it a wing (L, T,
- * U), leans on a hall of another kind, or starts a new one.
+ * What the growing storages of ages 1 to 4 may grow (grow_store1, grow_store2, grow_stone, grow_store4): their stores as
+ * houses two tiles wide (slim.ts, voxelBuilding/kits/storeHouses.ts), their benches, lamps and wells as things, a relay,
+ * a yard, laid out by research.ts. The storage of each age holds the kinds of the ages before. Pure.
  */
+import { type Family, familyWith, type SiteKind } from "./researchKinds.ts";
 
-/** Ages that have storage kinds of their own. */
+type Kinds = Readonly<Record<string, SiteKind>>;
+/** A store: an end of a house, two by two when new; `roof`, who may share it. */
+const store = (age: number, roof: string, tall: number): SiteKind => ({ age, w: 2, d: 2, tall, how: "slim", roof, gives: "room" });
+const thing = (age: number): SiteKind => ({ age, w: 1, d: 1, tall: age, how: "thing", gives: "thing" });
+/** A yard, `side` tiles by `side`. */
+const patio = (age: number, side: number): SiteKind => ({ age, w: side, d: side, tall: 1, gives: "seats" });
+
+/** The trading post, its gate and its stall on a way: a block apart, one a quarter, that grows with the age of the storage (age 5: quarters6Kinds.ts). */
+const tradePost = (age: number, w: number, d: number, tall: number): SiteKind => ({ age, w, d, tall, gives: "trade" });
+
+const AGE1: Kinds = { reserve: store(1, "cache1", 2), bench: thing(1), well: thing(1) };
+const AGE2: Kinds = {
+  reserve: store(2, "shed2", 2),
+  granary: store(2, "grain2", 3),
+  // the covered heaps of the goods of age 1, drawn as the reserve of age 1
+  stock: store(1, "cache1", 2),
+  // one scene over two tiles by two
+  // the provision pit and the wood shed, drawn as in the homes (storeGraph.ts)
+  pit: { age: 2, w: 2, d: 2, tall: 1, gives: "room" },
+  shed2: { age: 2, w: 2, d: 2, tall: 1, gives: "room" },
+  relay: { age: 2, w: 2, d: 2, tall: 2, gives: "porters" },
+  trade: tradePost(2, 3, 2, 3),
+  bench: thing(2),
+  lamp: thing(2),
+  well: thing(2),
+};
+const AGE3: Kinds = { ...AGE2, trade: tradePost(3, 3, 3, 4), timber: store(3, "hall3", 3), strong: store(3, "vault3", 2), barn: store(3, "hall3", 4) };
+const AGE4: Kinds = { ...AGE3, trade: tradePost(4, 4, 3, 4), crane4: { age: 4, w: 2, d: 2, tall: 2, gives: "porters" }, market: store(4, "trade4", 4), salt: store(4, "salt4", 3), ware: store(4, "trade4", 5) };
+
 export type StoreAge = 1 | 2 | 3 | 4;
-
-export interface StoreKind {
-  age: StoreAge;
-  /** Tiles across a hall: its wings are as wide. */
-  deep: number;
-  /** Tiles one unit adds along the hall. */
-  mod: number;
-  /** The units a hall may count: each hall draws its own. */
-  units: number[];
-  /** Levels it stands, about: what is tall goes behind, seen by the camera. */
-  tall: number;
-  /** The layers a hall may be drawn with. The first is the kind's own, the one kept. */
-  looks: string[];
-}
-
-/** By layer of the graph, the low ones first in each age. */
-export const STORE_KINDS: Readonly<Record<string, StoreKind>> = {
-  stock: { age: 1, deep: 2, mod: 2, units: [5, 4, 6], tall: 0, looks: ["stock"] },
-  reserve: { age: 2, deep: 2, mod: 2, units: [5, 6, 4], tall: 1, looks: ["reserve"] },
-  granary: { age: 2, deep: 2, mod: 3, units: [5, 4, 6], tall: 2, looks: ["granary"] },
-  loft: { age: 2, deep: 2, mod: 3, units: [4, 3, 5], tall: 3, looks: ["loft"] },
-  timber: { age: 3, deep: 3, mod: 3, units: [4, 5, 3], tall: 1, looks: ["timber", "carts"] },
-  strong: { age: 3, deep: 3, mod: 3, units: [4, 3, 5], tall: 1, looks: ["strong"] },
-  barn: { age: 3, deep: 3, mod: 4, units: [3, 4, 2], tall: 3, looks: ["barn"] },
-  market: { age: 4, deep: 4, mod: 4, units: [4, 3, 5], tall: 2, looks: ["market", "archive"] },
-  salt: { age: 4, deep: 4, mod: 4, units: [2, 3, 2], tall: 3, looks: ["salt"] },
-  ware: { age: 4, deep: 4, mod: 5, units: [4, 3, 4], tall: 4, looks: ["ware", "wareLow"] },
+/** The kinds of the storage of each age, its yard with them (two by two at age 1, then three by three). */
+export const STORE_KINDS: Readonly<Record<StoreAge, Kinds>> = {
+  // two by two: within the reach of the first depot, three by three, the last ones found no room
+  1: { ...AGE1, patio1: patio(1, 2) },
+  2: { ...AGE2, patio2: patio(2, 3) },
+  3: { ...AGE3, patio3: patio(3, 3) },
+  4: { ...AGE4, patio4: patio(4, 3) },
 };
-
-/** Does each module of a hall draw its own look (else one look for the hall)? */
-export const LOOK_BY_UNIT = ["market", "ware"];
-
-/**
- * The roofs of the halls three and four tiles deep, by look: where the walls stop, where the ridge is, and the looks
- * that share one roof. A lower hall runs into the wall of one whose walls reach its ridge.
- */
-export const STORE_ROOFS: Readonly<Record<string, { roof: string; walls: number; ridge: number }>> = {
-  timber: { roof: "timber", walls: 1.12, ridge: 2.3 }, carts: { roof: "carts", walls: 0.92, ridge: 1.86 }, strong: { roof: "strong", walls: 0.94, ridge: 1.66 }, barn: { roof: "barn", walls: 1.3, ridge: 3.45 },
-  market: { roof: "market", walls: 1.42, ridge: 2.95 }, archive: { roof: "market", walls: 1.42, ridge: 2.95 }, salt: { roof: "salt", walls: 0.92, ridge: 3.42 }, ware: { roof: "ware", walls: 2.9, ridge: 4.1 }, wareLow: { roof: "wareLow", walls: 1.75, ridge: 2.95 },
-};
-
-/** The width of the alleys of a quarter, by age. */
-export const STORE_ALLEYS: Readonly<Record<StoreAge, number>> = { 1: 1, 2: 1, 3: 2, 4: 2 };
-
-/** May halls of these two kinds stand wall to wall? The open stacks of age 1 never do; age 2 with age 2; ages 3 and 4. */
-export const joins = (a: string, b: string): boolean => {
-  const [x, y] = [STORE_KINDS[a].age, STORE_KINDS[b].age];
-  return x > 2 ? y > 2 : x === 2 && y === 2;
-};
-
-/** Tiles one unit of a kind adds. */
-export const unitTiles = (layer: string): number => STORE_KINDS[layer].deep * STORE_KINDS[layer].mod;
-/** The kinds a storage of this age may grow. */
-export const kindsUpTo = (age: number): string[] => Object.keys(STORE_KINDS).filter((k) => STORE_KINDS[k].age <= age);
+/** No order asks for them: they name the families (siteFamilies.ts). */
+export const STORE_COURT: Readonly<Record<StoreAge, string>> = { 1: "storeyard1", 2: "storeyard2", 3: "storeyard3", 4: "storeyard4" };
+// around: many units for their reach, behind the gate alone the last ones found no room
+const manners: Family["manners"] = { trees: 0.4, winding: true, everyDoor: true, apart: 1.2, around: true };
+const family = (age: StoreAge): Family => ({
+  ...familyWith(STORE_KINDS[age], { [age]: STORE_COURT[age] }, manners),
+  // the rules of ages 3 and 4 call their yard `FP`
+  ...(age > 2 ? { alias: { FP: `patio${age}` } } : {}),
+});
+export const STORES: Readonly<Record<StoreAge, Family>> = { 1: family(1), 2: family(2), 3: family(3), 4: family(4) };

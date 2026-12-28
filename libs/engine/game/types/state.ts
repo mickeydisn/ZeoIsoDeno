@@ -6,9 +6,12 @@ import type { GrowGround } from "../growing.ts";
 import type { CanalPlan } from "../canal.ts";
 import type { Grade, GradeOptions } from "../grade.ts";
 import type { Plot } from "../plot.ts";
+import type { MayorState } from "../cityMayor/types.ts";
+import type { RoadWorks } from "../roadWorks.ts";
 import type { Rail } from "../trainTypes.ts";
 import type { Sailing } from "../sailing.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
+import type { TradeRoute } from "../tradeTypes.ts";
 import type { CitizenDay, LifePlaced, LifeState } from "../lifeTypes.ts";
 import type { WorldState } from "../worldTypes.ts";
 import type { Belt } from "./rulesGoals.ts";
@@ -48,6 +51,8 @@ export interface BuildConf {
   /** A storage: the stacks of 60 it keeps of each item, in the chosen order (stacks.ts). */
   stacks?: Record<string, number>;
   stopAt?: number;
+  /** The player chose "none" or one stack: the automatic limit does not replace it. */
+  hand?: true;
   /** A worked table part: the limit of each product (limits.ts). */
   stopAts?: Record<string, number>;
   /** How many people are wanted here, from 0 to the places (normally 1; a relay: all its places). */
@@ -80,10 +85,16 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** The quarter plan it follows (quarterPlans.ts). */
+  plan?: number;
+  /** The part of a piece the yield bonus of its quarter has not given yet (quarterBonus.ts). */
+  bits?: number;
   /** A growing building: what it has grown, and its order (growing.ts). */
   grow?: GrowState;
   /** A working part of a growing building. */
   part?: GrowPart;
+  /** A trading post: its routes (tradeRoutes.ts). */
+  trade?: TradeRoute[];
   /** The river tiles under a viaduct, with their level: nothing stands on them. */
   over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */
@@ -284,7 +295,21 @@ export interface ResearchRun {
   acc: number;
 }
 
+/** The blocks of a quarter, in order, to fill others of its family. */
+export interface QuarterPlan {
+  id: number;
+  name: string;
+  family: string;
+  blocks: string[];
+}
+
 export interface GameState extends WorldState, LifeState {
+  /** The bonus chosen at each monument: the build, the id of its option (choices.ts). */
+  choices?: Record<string, string>;
+  /** People a finished stage of a monument brought, who still wait for a bed (arrivals.ts). */
+  families?: number;
+  /** The quarter plans kept by the player (quarterPlans.ts). */
+  plans?: QuarterPlan[];
   /** A game without wolves (chosen at its start). */
   calm?: boolean;
   /** The pack of the evening (wolves.ts): the day, the pen it is heard near, `done` once the night has fallen. */
@@ -396,6 +421,10 @@ export interface GameState extends WorldState, LifeState {
   /** Times each tile without a path was walked (with `settings.trailSteps`). */
   wear?: Record<string, number>;
   robots?: Citizen[];
+  /** The mayor who lays the streets (cityMayor/); absent: never called. */
+  mayor?: MayorState;
+  /** The roads being laid tile after tile (roadWorks.ts); absent: none. */
+  roadWorks?: RoadWorks;
 }
 
 // ---------- the world, as the page sees it ----------

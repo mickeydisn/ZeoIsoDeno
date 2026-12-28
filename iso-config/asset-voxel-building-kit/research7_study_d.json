@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: study",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "study7",
+    "from": 18,
+    "count": 6
+  }
+}

@@ -25,6 +25,9 @@ const line = (text: string, tone: "info" | "good" | "bad"): Said => ({ kind: "me
 const banner = (name: string, gives: string): Said => ({ kind: "banner", name, gives });
 const bell: Said = { kind: "sound", name: "bell" };
 
+/** The villages whose first merchant of this game was already told: the next ones come back in silence. */
+const toldBack = new Set<string>();
+
 /** What one event says, in order. Most events say nothing. `s`: the state after it. */
 export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
   const town = (id: number) => s.towns?.find((t) => t.id === id);
@@ -96,6 +99,16 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
     case "graded": {
       const who = s.citizens.find((z) => z.id === e.id);
       return who ? [line(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good")] : [];
+    }
+    case "roadTraced": {
+      const v = rules.neighbours?.find((x) => x.id === e.id);
+      return v ? [line(`Chemin tracé vers ${v.name} (${e.tiles} cases).`, "good")] : [];
+    }
+    case "tradeBack": {
+      const v = rules.neighbours?.find((x) => x.id === e.village), key = `${s.seed}:${e.village}`;
+      if (!v || toldBack.has(key)) return [];
+      toldBack.add(key);
+      return [line(`Premier retour de ${v.name} : ${e.got.map((g) => `${g.n} × ${wordOf(rules, g.id)}`).join(", ")}.`, "good")];
     }
     case "villageGift":
       return [line(`Charrette : ${e.n} × ${wordOf(rules, e.item)}`, "good")];

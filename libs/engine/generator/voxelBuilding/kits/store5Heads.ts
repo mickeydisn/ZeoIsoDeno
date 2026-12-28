@@ -14,7 +14,7 @@ const thin = (role: string, pts: Vec3[]): Primitive[] => { const s = sheet(role,
 /** The height of the warehouse's roof at x. */
 const roof = (x: number): number => 2.5 - (Math.abs(x) * 0.7) / 1.2;
 /** The brick end wall of the warehouse from y to y + 0.14, its stone foot, band and coping, and the monitor's glazed end. */
-function brickEnd(y: number): Primitive[] {
+export function brickEnd(y: number): Primitive[] {
   const out: Primitive[] = [gableY("red5", 1.2, y, y + 0.14, 1.815, 2.515), box("base5", 2.46, 0.17, 0.12, 0, y + 0.065, 0)];
   for (const s of [-1, 1]) out.push(beam("cem", [s * 1.27, y + 0.02, 1.8], [0, y + 0.02, 2.545], 0.08), box("red5B", 0.16, 0.19, 1.8, s * 1.13, y + 0.06, 0.012), box("cem", 0.22, 0.23, 0.07, s * 1.13, y + 0.06, 1.8));
   out.push(box("sky5", 0.46, 0.04, 0.428, 0, y + 0.03, 2.385), ...[-0.23, 0, 0.23].map((x) => box("steel5", 0.035, 0.06, 0.43, x, y + 0.028, 2.383)), box("zinc5D", 0.56, 0.16, 0.06, 0, y + 0.07, 2.812));

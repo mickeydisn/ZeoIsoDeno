@@ -373,6 +373,9 @@ export class PlayController implements PlayContext, GameHost {
       if (e.type === "rankUp") this.cheerRank(e.rank);
     }
     for (const e of events) if (e.type === "outingDone") screen.flyOuting(e.item);
+    for (const e of events) {
+      if (e.type === "roadDone" && e.by === "player" && e.refused) screen.hud.message(`Chemin fini, ${e.refused} case(s) laissée(s) : ${e.text}`, "bad");
+    }
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
     if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
     if (events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);

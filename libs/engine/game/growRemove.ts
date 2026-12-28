@@ -8,6 +8,7 @@
  *
  * Pure.
  */
+import { type Gift, giftWithout, lessGift } from "./gift.ts";
 import { placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
@@ -16,6 +17,7 @@ import { isWayKind } from "./growFree.ts";
 import { giveBack, askOf, askUnits, clearPlants, defOf, fits, growCost, type GrowGround, growRoom, growsOf, heldOf, kindOf, merged, settledOf, stowStacks, takeTiles, tuneParts, unitsOf, where, sown } from "./growing.ts";
 import { lodgedAt } from "./homes.ts";
 import { nameOf } from "./rules.ts";
+import { type RoomContext, roomContext } from "./quarterRoom.ts";
 import { grownSeats } from "./seats.ts";
 import { roomFor, stacksTotal } from "./stacks.ts";
 import { bedsByKind, dwellerOf } from "./dwellers.ts";
@@ -24,7 +26,7 @@ import { bedsOf } from "./effects.ts";
 import { release } from "./leaving.ts";
 import { routeBetween } from "./links.ts";
 import { stockTotal } from "./piles.ts";
-import { capacityOf } from "./levels.ts";
+import { capacityOf, sizeOf } from "./levels.ts";
 
 export interface CutWhy {
   code: string;
@@ -35,11 +37,11 @@ export interface CutWhy {
  * Units put in an order the rules allow, from nothing: the courts first, then any (a limit only ever opens with the
  * size, so one good choice never shuts another). `left`: those that can never come.
  */
-export function growSequence(g: GrowsDef, kinds: readonly string[]): { order: string[]; left: string[] } {
+export function growSequence(g: GrowsDef, kinds: readonly string[], quarter?: RoomContext, max = g.max): { order: string[]; left: string[] } {
   const known = new Set(g.kinds.map((k) => k.id)), order: string[] = [], left = kinds.filter((k) => known.has(k) && !isWayKind(g, k));
   const open = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
   while (left.length) {
-    const next = growRoom(g, merged(order), [], open).next;
+    const next = growRoom(g, merged(order), [], open, max, quarter).next;
     const court = left.findIndex((k) => next.includes(k) && isCourtTarget(kindOf(g, k)!.target));
     const at = court >= 0 ? court : left.findIndex((k) => next.includes(k));
     if (at < 0) break;
@@ -52,11 +54,13 @@ export function growSequence(g: GrowsDef, kinds: readonly string[]): { order: st
 const without = (all: readonly string[], kind: string) => all.toSpliced(all.lastIndexOf(kind), 1);
 
 /** Why a building made of `all` may not become `rest` (null: it may). */
-export function restWhy(g: GrowsDef, all: readonly string[], rest: readonly string[]): CutWhy | null {
+export function restWhy(g: GrowsDef, all: readonly string[], rest: readonly string[], at?: RoomContext, max = g.max): CutWhy | null {
+  // what is near or stands elsewhere is not judged again for what is already there
+  const q = at && { age: at.age, settings: at.settings };
   if (rest.length >= all.length) return { code: "grow_cut_none", vars: {} };
-  const { order, left } = growSequence(g, rest);
+  const { order, left } = growSequence(g, rest, q, max);
   // an older building above the limits of today may always come closer to them
-  if (!left.length || left.length < growSequence(g, all).left.length) return null;
+  if (!left.length || left.length < growSequence(g, all, q, max).left.length) return null;
   const count = (id: string) => rest.filter((k) => k === id).length, named = (ids: string[]) => ids.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ");
   const stuck = [...new Set(left)], room = growRoom(g, merged(order), [], []);
   const shared = stuck.filter((id) => kindOf(g, id)!.perYard), yards = rest.filter((k) => isCourtTarget(kindOf(g, k)?.target ?? "")).length;
@@ -72,21 +76,29 @@ export function restWhy(g: GrowsDef, all: readonly string[], rest: readonly stri
 }
 
 /** Why one unit of `kind` cannot leave a building made of `all` (null: it can). */
-export const cutWhy = (g: GrowsDef, all: readonly string[], kind: string): CutWhy | null => all.includes(kind) ? restWhy(g, all, without(all, kind)) : { code: "grow_cut_none", vars: {} };
+export const cutWhy = (g: GrowsDef, all: readonly string[], kind: string, at?: RoomContext, max?: number): CutWhy | null => all.includes(kind) ? restWhy(g, all, without(all, kind), at, max) : { code: "grow_cut_none", vars: {} };
 
 /** For each kind the building has: may a unit leave it now, or why not. For the window; the action asks the same. */
-export function growRemovable(rules: Rules, p: Placed): { kind: string; n: number; why: CutWhy | null }[] {
+/** `s`: the game, for the rules of the quarters and the monument. */
+export function growRemovable(rules: Rules, p: Placed, s?: GameState): { kind: string; n: number; why: CutWhy | null }[] {
   const g = growsOf(rules, p);
   if (!g || !p.grow) return [];
-  const all = settledOf(p);
-  return g.kinds.filter((k) => all.includes(k.id)).map((k) => ({ kind: k.id, n: all.filter((x) => x === k.id).length, why: cutWhy(g, all, k.id) ?? orderWhyNot(rules, g, p, without(all, k.id)) }));
+  const all = settledOf(p), at = s && roomContext(s, rules, p), max = sizeOf(defOf(rules, p.build), p);
+  return g.kinds.filter((k) => all.includes(k.id)).map((k) => ({ kind: k.id, n: all.filter((x) => x === k.id).length, why: (s && monumentWhy(s, p, g, all, without(all, k.id))) ?? cutWhy(g, all, k.id, at, max) ?? orderWhyNot(rules, g, p, without(all, k.id), at) }));
 }
 
 /** The order still to come must hold without the units. */
-function orderWhyNot(rules: Rules, g: GrowsDef, p: Placed, rest: readonly string[]): CutWhy | null {
+function orderWhyNot(rules: Rules, g: GrowsDef, p: Placed, rest: readonly string[], at?: RoomContext): CutWhy | null {
   const o = p.grow!.order, next = o ? unitsOf(o.units).slice(heldOf(o) ? 1 : 0) : [];
   const open = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
-  return next.length && growRoom(g, merged(rest), merged(next), open).refused ? { code: "grow_cut_order", vars: {} } : null;
+  const q = at && { age: at.age, settings: at.settings };
+  return next.length && growRoom(g, merged(rest), merged(next), open, sizeOf(defOf(rules, p.build), p), q).refused ? { code: "grow_cut_order", vars: {} } : null;
+}
+
+/** A monument whose first stage is done stays: its families came. */
+function monumentWhy(s: GameState, p: Placed, g: GrowsDef, all: readonly string[], rest: readonly string[]): CutWhy | null {
+  const started = s.placed.some((q) => q.part?.of === p.id && kindOf(g, q.part.kind)?.role === "monument" && all.includes(q.part.kind) && !rest.includes(q.part.kind) && (q.built || q.progress > 0 || (q.stage ?? 0) > 1));
+  return started ? { code: "grow_cut_monument", vars: {} } : null;
 }
 
 /** Those who live there must have moved out of the beds that go (homes.ts, `conf.beds`). */
@@ -136,16 +148,23 @@ export function cutLoss(s: GameState, rules: Rules, p: Placed, units: readonly n
     closes: closed.map((q) => q.part!.kind),
     workers: s.citizens.filter((z) => closed.some((q) => q.id === z.job)).length,
     moving: defOf(rules, p.build)?.houses ? Math.max(0, lodgedAt(s, p.id) - bedsOf(s, rules, after)) : 0,
-    back: refund(g, all, rest),
+    back: refund(g, all, rest, p.gift, p.grow!.price),
     goods: excess(rules, after, merged(all)),
-    why: restWhy(g, all, rest) ?? orderWhyNot(rules, g, p, rest) ?? bedsWhy(s, rules, p, rest),
+    why: monumentWhy(s, p, g, all, rest) ?? restWhy(g, all, rest, roomContext(s, rules, p), sizeOf(defOf(rules, p.build), p)) ?? orderWhyNot(rules, g, p, rest, roomContext(s, rules, p)) ?? bedsWhy(s, rules, p, rest),
   };
 }
 
+/** What is in `all` and no longer in `rest`. */
+function gone(all: readonly string[], rest: readonly string[]): string[] {
+  const left = [...rest];
+  return all.filter((k) => left.includes(k) ? (left.splice(left.indexOf(k), 1), false) : true);
+}
+
 /** The price of the units that leave, the dearest ones of their kind, as when a building is dismantled. */
-function refund(g: GrowsDef, all: readonly string[], rest: readonly string[]): Stack[] {
-  const kept = new Map(growCost(g, merged(rest)).map((s) => [s.id, s.n]));
-  return growCost(g, merged(all)).map((s) => ({ id: s.id, n: s.n - (kept.get(s.id) ?? 0) })).filter((s) => s.n > 0);
+function refund(g: GrowsDef, all: readonly string[], rest: readonly string[], gift?: Gift, price?: number): Stack[] {
+  const left = gift && giftWithout(gift, gone(all, rest));
+  const kept = new Map(lessGift(g, left, growCost(g, merged(rest), [], price)).map((s) => [s.id, s.n]));
+  return lessGift(g, gift, growCost(g, merged(all), [], price)).map((s) => ({ id: s.id, n: s.n - (kept.get(s.id) ?? 0) })).filter((s) => s.n > 0);
 }
 
 /** The action `growRemove`: the units to take back, all together (none: they stay after all). */
@@ -205,16 +224,17 @@ function excess(rules: Rules, p: Placed, was: { kind: string; n: number }[]): St
  */
 function empty(c: Ctx, p: Placed, rest: string[], dry: boolean): boolean {
   const { s, rules } = c, g = growsOf(rules, p)!, grow = p.grow!, all = unitsOf(grow.done);
-  const was = { inventory: s.inventory, stores: s.placed.map((q) => q.store.map((x) => ({ ...x }))), done: grow.done, events: c.events.length };
+  const was = { inventory: s.inventory, stores: s.placed.map((q) => q.store.map((x) => ({ ...x }))), done: grow.done, gift: p.gift, events: c.events.length };
   const undo = () => {
-    s.inventory = was.inventory, grow.done = was.done, c.events.length = was.events;
+    s.inventory = was.inventory, grow.done = was.done, (was.gift ? p.gift = was.gift : delete p.gift), c.events.length = was.events;
     s.placed.forEach((q, i) => (q.store = was.stores[i]));
   };
-  const back = refund(g, all, rest);
+  const back = refund(g, all, rest, p.gift, grow.price);
   for (const part of closing(s, p, all, rest)) {
     const w = part.cycle === undefined ? undefined : defOf(rules, part.build)?.workshop;
     back.push(...part.store, ...part.input, ...part.by ?? [], ...w?.in ?? []);
   }
+  if (p.gift) p.gift = giftWithout(p.gift, gone(all, rest));
   grow.done = merged(rest);
   let goods = excess(rules, p, was.done);
   for (const x of goods) p.store = p.store.flatMap((y) => y.id !== x.id ? [y] : y.n > x.n ? [{ id: y.id, n: y.n - x.n }] : []);
@@ -243,7 +263,7 @@ const closing = (s: GameState, p: Placed, all: readonly string[], rest: readonly
 export function stepCut(c: Ctx, p: Placed, dt: number): void {
   const grow = p.grow!, cut = grow.cut!, g = growsOf(c.rules, p)!;
   if (cut.asked || (cut.wait && Math.floor(c.s.time) === Math.floor(c.s.time - dt))) return;
-  const all = unitsOf(grow.done), gone = new Set(cut.units), rest = all.filter((_, i) => !gone.has(i)), no = cut.units.some((i) => i >= all.length) ? { code: "grow_cut_none", vars: {} } : restWhy(g, all, rest);
+  const all = unitsOf(grow.done), gone = new Set(cut.units), rest = all.filter((_, i) => !gone.has(i)), no = cut.units.some((i) => i >= all.length) ? { code: "grow_cut_none", vars: {} } : restWhy(g, all, rest, roomContext(c.s, c.rules, p), sizeOf(defOf(c.rules, p.build), p));
   if (no) {
     // the unit it waited for found no room: what is left would no longer hold
     delete grow.cut;

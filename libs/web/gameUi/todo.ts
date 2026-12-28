@@ -22,7 +22,7 @@ import { lessonColour } from "@iso-engine/game/research.ts";
 import { feteAsked, feteMinutes, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import { missingInput } from "@iso-engine/game/workshops.ts";
-import { buildOf, givesItem, nameOf, openBuilds, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
+import { buildOf, givesItem, nameOf, openBuilds, say as sayText, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
 import { campLacks, worldCards } from "./travel/travelData.ts";
@@ -191,6 +191,16 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   return { line: `Attends : la recherche « ${u.name} » avance seule`, research: id, marks: [] };
 }
 
+/** Why nobody works yet, as the one without a job sees it: the paths are only one of the reasons. */
+function employLine(s: GameState, rules: Rules): string {
+  const free = s.citizens.filter((z) => z.job === null);
+  if (!free.length) return "Attends : un habitant arrive au feu du camp";
+  const why = free.find((z) => z.why)?.why;
+  if (why) return `Personne au travail. ${sayText(rules, why.code, why.vars)}`;
+  if (free.every((z) => ["toSite", "build", "fetch", "haul"].includes(z.phase))) return "Attends : ton habitant finit son chantier";
+  return "Relie par un sentier : hutte, Camp de récolte, réserve";
+}
+
 /** The first thing to do to make a condition of a quest true. */
 function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | null {
   switch (c.type) {
@@ -221,7 +231,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
     }
     case "employed": {
       const post = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "post");
-      return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
+      return { line: employLine(s, rules), have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
     }
     case "seen": return { ...parts(`Marche jusqu'à : ${wordOf(rules, c.item)}`, " (", "suis la flèche", ")"), icon: c.item, item: c.item, marks: [] };
     case "flags": return { line: "Repars avec la fusée : Ville, puis Partir", marks: [] };

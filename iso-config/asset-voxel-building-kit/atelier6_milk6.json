@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier6",
+  "style": "lowpoly",
+  "description": "Workshops, age 6: electric milking",
+  "palette": {},
+  "params": {
+    "kind": "milk6",
+    "album": true
+  }
+}

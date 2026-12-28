@@ -12,6 +12,7 @@
  *   cut: units taken back, together (growRemove.ts) -> the generator takes the tiles out (grow/shrink.ts) -> `grown`
  */
 import type { Seats } from "./lifeTypes.ts";
+import type { KindRule, QuarterFamily, QuarterLevel } from "./quarterTypes.ts";
 import type { Dweller, Stack } from "./types.ts";
 
 /**
@@ -47,7 +48,7 @@ export interface GrowPart {
 }
 
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
-export interface GrowKind {
+export interface GrowKind extends KindRule {
   id: string;
   name: string;
   text?: string;
@@ -82,7 +83,7 @@ export interface GrowKind {
    * a stretch two tiles across. Such a unit counts in neither `max`, `sizes` nor `tiers`; `most` is its only limit.
    */
   way?: "plaza" | "wide";
-  /** Of a `way` kind: the units a building takes at most. */
+  /** The units a building takes at most, whatever its size (a monument: 1). A `way` kind has its own default. */
   most?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
   dearer?: number;
@@ -115,6 +116,9 @@ export interface GrowsDef {
   tiers?: GrowTier[];
   /** Tiles from the start tile the building never passes, closed part included. */
   reach: number;
+  /** What sort of quarter it is, and the places at each of its `sizes`: courts make the room then, not `tiers` (quarterRoom.ts). */
+  family?: QuarterFamily;
+  levels?: QuarterLevel[];
 }
 
 /** A tile of a building: x and y from its start tile, index in `names`, quarter turns, variant (-1: none). */
@@ -190,6 +194,10 @@ export interface GrowState {
   tiles?: number[];
   order?: GrowOrder;
   cut?: GrowCut;
+  /** What units cost now, as a share (the choice of a monument); absent: 1. Not saved: set again at each step. */
+  price?: number;
+  /** What the bonuses of its quarter make its storage hold more (1.1: a tenth more); absent: 1. Not saved. */
+  room?: number;
   /** What grew wild on its ground is gone (absent: a save of before, cleared at its first step). */
   cleared?: true;
   /** How many times units were taken out: the tiles changed even when their number did not. */
@@ -217,6 +225,10 @@ export interface GrowAsk {
   reach: number;
   /** For a quarter that follows the ground: the land about its start tile, in levels from it (quarterHeights.ts, `quarterLand`). Absent: flat. */
   land?: number[];
+  /** Tiles of a deposit ("x,y" from the start tile, in `blocked` too): the block asked for stands on one at least. */
+  on?: string[];
+  /** Water tiles: the block asked for stands against one. */
+  shore?: string[];
   /** The flag of the player, from the start tile. */
   flag?: [x: number, y: number];
   /** Way tiles the quarter may lay at its size now, and at its full size (growLimits.ts, `waysOf`). Absent: no limit. */

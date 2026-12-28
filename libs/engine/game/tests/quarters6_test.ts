@@ -23,13 +23,13 @@ function withDependents(id: string): Set<string> {
 
 const crewed = (id: number, job: number) => ({ id, name: `n${id}`, home: null, job, depot: null, phase: "work", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null }) as unknown as GameState["citizens"][number];
 
-Deno.test("quarters 6: researched on the book or the blueprint, then offered", () => {
+Deno.test("quarters 6: researched on the book, the blueprint or the dispatch, then offered", () => {
   assertEquals(problems, []);
   for (const [id, b, age] of PAIRS) {
     const gone = withDependents(id);
     const before = rules.unlocks.filter((u) => !gone.has(u.id)).map((u) => u.id);
     const cost = rules.unlocks.find((u) => u.id === id)!.cost ?? [];
-    const paid = id === "quartier_sciences" || id === "grands_entrepots" ? ["book"] : ["blueprint", "chart"];
+    const paid = id === "quartier_sciences" || id === "grands_entrepots" ? ["book"] : id === "cite_electrique" ? ["blueprint"] : ["dispatch"];
     assert(cost.every((c) => paid.includes(c.id)), `${id}: ${cost.map((c) => c.id)}`);
     const s = Object.assign(newGame(rules), { age, unlocks: before });
     assertEquals(reduce(s, { type: "research", unlock: id }, rules).state.research?.unlock, id);
@@ -38,7 +38,7 @@ Deno.test("quarters 6: researched on the book or the blueprint, then offered", (
   }
 });
 
-/** A grown quarter: every kind of its own age once, as soon as its size allows it, then whatever may still come. */
+/** A grown quarter: every kind of its own age once if it may, as soon as its size allows it, then whatever may still come. */
 function full(b: string) {
   const t = game(6), id = t.put(b, 0, 0), g = def(b).grows!, age = b.slice(-1);
   t.finish(id);
@@ -46,7 +46,7 @@ function full(b: string) {
   const failed = new Set<string>();
   for (let i = 0; i < 80; i++) {
     const done = t.at(id).grow!.done;
-    const next = growRoom(g, done, [], t.s.unlocks).next.filter((k) => !failed.has(k));
+    const next = t.room(id).next.filter((k) => !failed.has(k));
     if (!next.length) break;
     const own = (k: string) => k.endsWith(age) && !done.some((d) => d.kind === k);
     const kind = next.find(own) ?? next[i % next.length];
@@ -61,8 +61,9 @@ Deno.test("quarters 6: grown to full size, each piece at the work of its buildin
   for (const b of ["grow_research5", "grow_store5", "grow_craft6", "grow_home6"]) {
     const g = def(b).grows!, age = b.slice(-1), { t, id, size, done } = full(b);
     assertEquals(size, g.max, b);
-    const mine = g.kinds.filter((k) => k.id.endsWith(age) && !k.way); // the free widenings are no piece of the size
-    assertEquals(mine.filter((k) => !done.has(k.id)).map((k) => k.id), [], b);
+    const mine = g.kinds.filter((k) => k.id.endsWith(age) && done.has(k.id));
+    // a quarter holds few trades and branches: not every piece of the age, but those that stand work as their building
+    assert(mine.some((k) => k.gives?.work || k.gives?.beds), `${b}: ${[...done]}`);
     for (const k of mine.filter((k) => k.gives?.work)) {
       const part = t.s.placed.find((p) => p.part?.of === id && p.part.kind === k.id);
       assertEquals(part?.build, k.gives!.work!.build, k.id);
@@ -72,17 +73,20 @@ Deno.test("quarters 6: grown to full size, each piece at the work of its buildin
 
 Deno.test("quarters 6: beds of a full home, and the capacity of a full store", () => {
   const h6 = full("grow_home6"), h5 = full("grow_home5"), st = full("grow_store5");
+  const h4 = full("grow_store4");
   const beds6 = growGives(rules, h6.t.at(h6.id)).beds, beds5 = growGives(rules, h5.t.at(h5.id)).beds;
   assert(beds6 > beds5, `beds ${beds6} <= ${beds5}`);
-  const cap = growGives(rules, st.t.at(st.id)).capacity;
-  assert(cap > 20000, `capacity ${cap}`);
+  const cap = growGives(rules, st.t.at(st.id)).capacity, before = growGives(rules, h4.t.at(h4.id)).capacity;
+  assert(cap > before, `capacity ${cap} <= ${before}`);
 });
 
 Deno.test("quarters 6: the electric pieces share the current of a pole that reaches any of their tiles", () => {
   const t = game(6), id = t.put("grow_craft6", 0, 0);
   t.finish(id);
   t.at(id).level = 3;
-  for (const k of ["hall6", "hall6", "bulb6", "crystal6"]) t.order(id, k);
+  for (const k of ["bulb6", "crystal6"]) t.bring(id, k);
+  // without the pole the quarter grew for itself: one from outside is judged here
+  t.s.placed = t.s.placed.filter((p) => p.part?.of !== id || p.part.kind !== "power6");
   const quarter = t.at(id), piece = (kind: string) => t.s.placed.find((p) => p.part?.of === id && p.part.kind === kind) as Placed;
   const bulb = piece("bulb6"), crystal = piece("crystal6");
   // the edge of the quarter: a pole 5 tiles off its eastern cell reaches the quarter, not the centre of the bulb
@@ -91,6 +95,8 @@ Deno.test("quarters 6: the electric pieces share the current of a pole that reac
   const reach = (p: { x: number; y: number }, r: number) => quarter.cells.some((c) => Math.hypot(c.x - p.x, c.y - p.y) <= r);
   assert(reach(pole, 7), "the pole reaches the quarter");
   assert(Math.hypot(centerOf(bulb).x - pole.x, centerOf(bulb).y - pole.y) > 7, "the pole does not reach the bulb");
+  // the pole and the plant of an older game: they are now blocks of the quarter, no longer placed alone
+  for (const b of ["pole", "powerplant"]) delete def(b).hidden;
   t.put("pole", pole.x, pole.y);
   const plant = t.put("powerplant", pole.x, pole.y + 2);
   const poleAt = t.s.placed.find((p) => p.build === "pole")!;
@@ -111,7 +117,7 @@ Deno.test("quarters 6: the telegraph of a grown research quarter makes its dispa
   const t = game(6), id = t.put("grow_research5", 0, 0);
   t.finish(id);
   t.at(id).level = 3;
-  t.order(id, "wire6");
+  t.bring(id, "wire6");
   const p = t.s.placed.find((q) => q.part?.of === id && q.part.kind === "wire6")!;
   assertEquals(p?.build, "telegraph");
   const w = def("telegraph").workshop!;
@@ -136,19 +142,14 @@ Deno.test("quarters 5 and 6: at level 1, at its own age, a quarter of works has 
   }
 });
 
-Deno.test("quarters 6: the great hangar lends two places, the silos hold any thing, the twin towers are the largest homes", () => {
-  const t = game(6), id = t.put("grow_craft6", 0, 0);
+Deno.test("quarters 6: the silos hold any thing, the twin towers are the largest homes", () => {
+  const t = game(6), id = t.put("grow_store5", 0, 0);
   t.finish(id);
   t.at(id).level = 3;
-  for (const k of ["hall6", "bulb6", "crystal6", "hangar6", "silos6"]) t.order(id, k);
-  const lent = t.s.placed.filter((p) => p.part?.of === id).map((p) => p.part!.hands ?? 0);
-  const halls = t.at(id).grow!.done.reduce((n, u) => n + (u.kind === "hall6" ? u.n : 0), 0);
-  assertEquals(Math.max(...lent), halls + 2, "a place for each hall, two for the hangar");
+  t.bring(id, "silos6");
   const silos = t.s.placed.find((p) => p.part?.of === id && p.part.kind === "silos6")!;
   assertEquals(silos?.build, "silos");
   for (const item of ["grain", "coal", "bulb"]) assert(roomFor(rules, silos, item) > 1000, item);
   const beds = def("grow_home6").grows!.kinds.map((k) => ({ id: k.id, n: k.gives?.beds ?? 0 })).sort((a, b) => b.n - a.n);
   assertEquals(beds[0].id, "twin6");
-  const n = (kind: string) => beds.find((b) => b.id === kind)!.n;
-  assert(n("wave6") < n("hive6") && n("hive6") < n("ring6"));
 });

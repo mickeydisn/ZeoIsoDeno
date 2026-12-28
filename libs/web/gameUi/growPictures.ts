@@ -15,7 +15,9 @@ import { normalizeConfig } from "@iso-engine/generator/building/config/normalize
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import { type Core, shapeBodies } from "@iso-engine/generator/building/grow/bodies.ts";
+import { shapeSlim, slimExample } from "@iso-engine/generator/building/grow/slim.ts";
 import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
+import { drawingsOf } from "@iso-engine/generator/building/grow/researchKinds.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
@@ -55,16 +57,28 @@ export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
 /** The tiles of `kindLayout` and where each stands, for who wants to lay them another way (turned). Pure. */
 export function kindCells(cfg: BuildingConfig, asked: string): { names: string[]; cells: GrowCell[] } {
   // a kind that became another one is drawn as it
-  const target = familyOf(cfg)?.family.alias?.[asked] ?? asked;
+  const target = drawingsOf(familyOf(cfg)?.family, asked)[0];
   const tiles = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => t.name));
   // a passage house alone is a house of its row: it is shown between two others, open
   const kind = familyOf(cfg)?.family.kinds[target], look = [...(kind?.between ? ["Line"] : []), "Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));
+  // a slim house is shown as its trade alone, two by two
+  if (kind?.how === "slim") {
+    const laid = shapeSlim(slimExample([target], "I")).tiles;
+    if (laid.every((t) => tiles.has(t.name))) return { names: laid.map((t) => t.name), cells: laid.map((t, i): GrowCell => [t.x, t.y, i, t.turn, 0]) };
+  }
   // a head ends a wing: it is shown with a short piece of its hall behind it
   const bodies = familyOf(cfg)?.family.bodies, rows = bodies?.[target]?.head;
   if (bodies && rows) {
     const line = new Map(Array.from({ length: rows + PIECE }, (_, y): [string, Core] => [`0,${y}`, { kind: target, unit: 0, ...(y < rows ? { head: y } : {}) }]));
     const laid = [...shapeBodies(line, bodies).tiles];
     if (laid.every(([, t]) => tiles.has(t.name))) return { names: laid.map(([, t]) => t.name), cells: laid.map(([k, t], i): GrowCell => { const [x, y] = k.split(",").map(Number); return [x + 1, y, i, t.turn, 0]; }) };
+  }
+  // a tower is the bend of a house, or its crossing: it is shown with a short piece of the wings
+  const tower = bodies?.[target], host = tower?.tower && tower.roof;
+  if (bodies && host) {
+    const line = new Map([...(tower.joint === "Fork" ? ["0,-2", "0,-1"] : []), "2,0", "1,0", "0,0", "0,1", "0,2"].map((k): [string, Core] => [k, { kind: host, unit: 0, ...(k === "0,0" ? { tower: target } : {}) }]));
+    const laid = [...shapeBodies(line, bodies).tiles];
+    if (laid.every(([, t]) => tiles.has(t.name))) return { names: laid.map(([, t]) => t.name), cells: laid.map(([k, t], i): GrowCell => { const [x, y] = k.split(",").map(Number); return [x + 1, y + (tower.joint === "Fork" ? 3 : 1), i, t.turn, 0]; }) };
   }
   const names: string[] = [], looks: number[] = [];
   const court = target === "FP";

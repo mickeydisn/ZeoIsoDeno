@@ -1,5 +1,5 @@
 /**
- * The pieces placed whole of the small quarters: the four cells of a house block of two by two, and the tiles of a yard
+ * The pieces placed whole of the small quarters: the eight tiles of a house two wide, and the tiles of a yard
  * where things are planted (a field, a grove) by their neighbours. A kit that draws them holds them as an album
  * (research.ts, `fromAlbum`): `params.cell` in 3D, the sides of the sheet in 2D. Pure.
  */
@@ -9,9 +9,17 @@ import type { KitContext } from "./kit.ts";
 import { lookOf } from "./craft.ts";
 import { fromAlbum } from "./research.ts";
 
-/** The cells of a house block in rows, its open corner the first one (-x, -y), the door on the cell beside it (N). */
-const BLOCK: readonly SideKind[][] = [["out", "along", "along", "out"], ["door", "out", "along", "along"], ["along", "along", "out", "out"], ["along", "out", "out", "along"]];
-export const blockShape = (cell: number, layer: string): TileShape => ({ layer, sides: [...BLOCK[cell]] as TileShape["sides"], notches: [] });
+/**
+ * The 8 tiles of a house two tiles wide, in album order (grow/slim.ts, `SLIM_PARTS`), their sides at turn 0 (N, E, S, W):
+ * 0 Head0 (the open work corner), 1 Head1 (the front corner with the door), 2 Tail0 and 3 Tail1 (the closing corners),
+ * 4 Line (straight wall), 5 Door (straight wall with a door), 6 Bend (outer corner of a turn), 7 Notch (inner corner, NW).
+ */
+const SLIM: readonly (readonly SideKind[])[] = [
+  ["out", "along", "along", "out"], ["door", "out", "along", "along"], ["out", "along", "along", "out"], ["out", "out", "along", "along"],
+  ["out", "along", "along", "along"], ["door", "along", "along", "along"], ["out", "along", "along", "out"], ["along", "along", "along", "along"],
+];
+export const SLIM_CELL_COUNT = SLIM.length;
+export const slimShape = (cell: number, layer: string): TileShape => ({ layer, sides: [...SLIM[cell]] as TileShape["sides"], notches: cell === 7 ? [3] : [] });
 
 /** A tile of a yard: the sides where it goes on (N, E, S, W), and its inner corners (0 NE, 1 SE, 2 SW, 3 NW). */
 export interface FieldShape {

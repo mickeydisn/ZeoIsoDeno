@@ -16,6 +16,7 @@ import type { Needs } from "./lifeTypes.ts";
 import { isLit } from "./light.ts";
 import { amountOf } from "./piles.ts";
 import { fedEffect } from "./effects.ts";
+import { foodFactor } from "./quarterBonus.ts";
 import { release } from "./leaving.ts";
 import type { GameState, Rules } from "./types.ts";
 
@@ -32,10 +33,11 @@ const isWinter = (s: GameState, rules: Rules) => clockOf(s.time, rules.settings,
 
 /** Pieces of food one meal takes: one per citizen, more when hungry or in a hard winter. */
 export function mealSize(s: GameState, rules: Rules): number {
-  if (!active(s, rules)) return s.citizens.length;
+  const appetite = foodFactor(s, rules);
+  if (!active(s, rules)) return Math.ceil(s.citizens.length * appetite - 1e-9);
   const d = difficultyOf(s, rules);
   const cold = isWinter(s, rules) ? Math.max(1, (rules.settings.winterFood ?? 1.5) * d.winter) : 1;
-  return Math.ceil(s.citizens.length * d.hunger * cold);
+  return Math.ceil(s.citizens.length * d.hunger * cold * appetite - 1e-9);
 }
 
 export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sleep" | "warmth"> {

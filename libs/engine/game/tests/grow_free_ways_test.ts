@@ -62,7 +62,7 @@ Deno.test("houses come to stand along the ways of a little square, never on them
   const { t, id, tiles } = home(1);
   t.order(id, "plaza6");
   const had = tiles().length, { sides } = square(tiles().slice(-t.at(id).grow!.tiles!.at(-1)!)), kept = sides.flat();
-  for (const k of ["ring6", "wave6", "loft5", "brick5", "town4", "wing3"]) t.order(id, k);
+  for (const k of ["ring6", "wave6", "loft5", "brick5", "town4", "wing3"]) t.bring(id, k);
   const built = tiles().slice(had).map((c) => `${c.x},${c.y}`);
   assert(built.every((k) => !kept.includes(k)), "nothing on the ways of the square");
   assert(built.some((k) => beside(k).some((n) => kept.includes(n))), "a house along the square");

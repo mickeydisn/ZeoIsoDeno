@@ -4,9 +4,11 @@
  * - index.html: every app of APP_LINKS (libs/web/appNav.ts), by section.
  * - docs.html: the module docs of libs/ and iso-game/ (web/docs/catalog.ts,
  *   plus the file index of GET /home/api/modules, built by moduleIndex.ts).
- * - big-plan.html, big-plan-iso.html: the plans, in French (GET/PUT
+ * - big-plan.html, big-plan-iso.html, big-plan-equilibre.html: the plans, in French (GET/PUT
  *   /home/api/<plan id>, one per entry of PLANS, bigPlan.ts; refreshed by
  *   .agent/big-plan/SKILL-refrech-big-plan.md).
+ * - /documents/refonte-ages/: the new rules of the seven ages, that the balance plan
+ *   links to, with their pictures (documents/equilibre-images).
  * The pages use absolute /home/... URLs, so they work from / as well.
  *
  * In webServer.ts:  app.use(homeRouter.routes());
@@ -22,6 +24,7 @@ export const HOME_MOUNT = "/home";
 export const MODULES_API = `${HOME_MOUNT}/api/modules`;
 export const PLAN_API = `${HOME_MOUNT}/api/:plan`;
 const HOME_WEB_DIR = pathFrom(import.meta.url, "./web");
+const DOCUMENTS_DIR = pathFrom(import.meta.url, "../../documents");
 
 const app = defineWebApp(import.meta.url, {
   mount: HOME_MOUNT,
@@ -31,6 +34,14 @@ const app = defineWebApp(import.meta.url, {
       .get("/", async (ctx) => {
         if (ctx.request.url.pathname !== "/") return;
         await send(ctx, "index.html", { root: HOME_WEB_DIR });
+      })
+      .get("/documents/:folder(refonte-ages|equilibre-images)/:file(.*)", async (ctx) => {
+        try {
+          await send(ctx, `${ctx.params.folder}/${ctx.params.file || "index.html"}`, { root: DOCUMENTS_DIR });
+        } catch {
+          ctx.response.status = 404;
+          ctx.response.body = "File not found";
+        }
       })
       .get(MODULES_API, async (ctx) => {
         ctx.response.body = await buildModuleIndex();

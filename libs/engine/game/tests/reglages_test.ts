@@ -90,7 +90,7 @@ Deno.test("configure : un réglage qui ne va pas au bâtiment est refusé, et ri
   t = conf(t, h.id.charpentier, { off: true }).state;
   assertEquals(at(t, h.id.charpentier).conf, { off: true, priority: 2, stopAt: 8 });
   t = conf(t, h.id.charpentier, { priority: 1, stopAt: null, off: false }).state;
-  assertEquals(at(t, h.id.charpentier).conf, undefined);
+  assertEquals(at(t, h.id.charpentier).conf, { hand: true }); // "none" was asked for: it stays
   t = conf(t, h.id.pile, { only: ["wood", "stone"], keep: { wood: 5, stone: 0 } }).state;
   const both = at(t, h.id.pile).conf!; // a reserve keeps stacks: the items listed share them
   assertEquals([Object.keys(both.stacks!), both.only, both.keep], [["wood", "stone"], undefined, { wood: 5 }]);

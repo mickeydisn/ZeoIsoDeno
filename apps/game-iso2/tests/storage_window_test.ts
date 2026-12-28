@@ -104,19 +104,20 @@ Deno.test("places of age N hold things of age N only; what is misplaced stays, a
   // the base places of age 2 (300) and one unit of age 1 (120)
   const p: Placed = { id: 7, build: g.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { done: [{ kind: "stock", n: 1 }] } as Placed["grow"] };
   s.placed.push(p);
-  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "nail")], [120, 300, 0]);
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "steel")], [120, 300, 0]);
   p.store = [{ id: "wood", n: 110 }, { id: "plank", n: 290 }];
   assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "stone"), roomFor(rules, p, "cutstone")], [10, 10, 10]);
   assertEquals(overAge(rules, p, { plank: 6 }), { age: 2, total: 5 });
   assertEquals(overAge(rules, p, { plank: 5, wood: 2 }), null);
   assertEquals(overAge(rules, p, { plank: 5, wood: 3 }), { age: 1, total: 2 });
-  assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }), [{ age: 1, used: 2, total: 2 }, { age: 2, used: 1, total: 5 }]);
+  // the unit's places are for its list, whatever the age; the base ones for their age
+  assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }).map((x) => [!!x.accepts, x.age, x.used, x.total]), [[true, Infinity, 2, 2], [false, 2, 1, 5]]);
   const draw = () => box(inventoryTab(view(s, p, g))).textContent;
-  assert(draw().includes("Âge 1 : 110 / 120 pièces, 10 libres") && draw().includes("Âge 2 : 290 / 300 pièces, 10 libres"), draw());
+  assert(draw().includes("110 / 120 pièces, 10 libres") && draw().includes("290 / 300 pièces, 10 libres"), draw());
   // a save of before: wood in a storage with no place of age 1
   p.grow!.done = [{ kind: "granary", n: 1 }];
   assertEquals(misplaced(rules, p), [{ id: "wood", n: 110 }]);
-  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank")], [0, 200]);
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "bread")], [0, 10, 300]);
   assert(draw().includes("à ranger ailleurs : Bois (110)"), draw());
 });
 
@@ -124,11 +125,13 @@ Deno.test("a refusal says why: no place of that age and what to build, or the pl
   const store = (build: string, store: Placed["store"], done: { kind: string; n: number }[] = []): Placed =>
     ({ id: 7, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store, input: [], worker: null, supply: null, grow: { done } as unknown as Placed["grow"] });
   const said = (d: Placed[], item: string) => { const w = ageWhy(rules, d, item); return w && [w.code, w.vars?.build]; };
-  // a town with the first depot only: what to build is said
-  assertEquals(said([store("grow_store1", [])], "plank"), ["store_no_age", "Les greniers"]);
-  assertEquals(said([store("grow_store2", [])], "wood"), ["store_no_age", "Tas couverts (Les greniers)"]);
-  assertEquals(said([store("grow_store2", [{ id: "wood", n: 120 }], [{ kind: "stock", n: 1 }])], "wood"), ["store_age_full", "Les greniers"]);
+  // a town with the first depot only: the storage whose list has the item is said
+  assertEquals(said([store("grow_store1", [])], "plank"), ["store_no_kind", "Réserve (Les greniers)"]);
+  assertEquals(said([store("grow_store2", [])], "wood"), ["store_no_kind", "Tas couverts (Les greniers)"]);
+  assertEquals(said([store("grow_store2", [{ id: "wood", n: 120 }], [{ kind: "stock", n: 1 }])], "wood"), ["store_kind_full", "Tas couverts (Les greniers)"]);
   assertEquals(said([store("grow_store2", [])], "plank"), null);
+  // an item on no list: the places are told by its age
+  assertEquals(said([store("grow_store2", [])], "torch")?.[0], "store_no_age");
   // every age has a storage that takes it, whatever the plain ones hold
   for (const i of rules.items) if (!i.tool) assert(storageFor(rules, itemAge(rules, i.id)), i.id);
   for (const id of ["woodpile", "granary", "warehouse"]) assertEquals(said([{ ...store(id, []), grow: undefined }], "steel"), null);

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: hall",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "hall7",
+    "from": 42,
+    "count": 3
+  }
+}

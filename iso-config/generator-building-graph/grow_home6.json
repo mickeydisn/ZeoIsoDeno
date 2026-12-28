@@ -37,6 +37,9 @@
     "cafe5": "#8a7fd0",
     "cab5": "#8a6a50",
     "garden5": "#6fae5a",
+    "kiosk": "#8a7fd0",
+    "postercolumn": "#8a6a50",
+    "cafetables": "#8a7fd0",
     "thing5": "#8a6a50",
     "hut": "#ea7253",
     "oval": "#ea7253",
@@ -102,15 +105,11 @@
     "prow6_r": 1,
     "prow6_eq": 1,
     "prow6_l": 1,
-    "lift6_out": 1,
-    "winter6_out": 1,
-    "bistro6_out": 1,
     "pods6_out": 1,
     "spire6_out": 1,
     "twin6_out": 1,
     "hive6_out": 1,
     "bubble6_out": 1,
-    "tram6_out": 1,
     "garden6_out": 1,
     "play6_out": 1,
     "cinema6_out": 1,
@@ -140,15 +139,43 @@
     "winter5_r": 1,
     "winter5_eq": 1,
     "winter5_l": 1,
-    "lift5_out": 1,
+    "town4_l": 1,
+    "town4_in": 1,
+    "town4_out": 1,
+    "town4_eq": 1,
+    "town4_r": 1,
+    "step4_l": 1,
+    "step4_in": 1,
+    "step4_out": 1,
+    "step4_eq": 1,
+    "step4_r": 1,
+    "tall4_l": 1,
+    "tall4_in": 1,
+    "tall4_out": 1,
+    "tall4_eq": 1,
+    "tall4_r": 1,
     "cafe5_out": 1,
     "cab5_out": 1,
     "garden5_out": 1,
+    "kiosk_out": 1,
+    "postercolumn_out": 1,
+    "cafetables_out": 1,
     "thing5_out": 1,
-    "hut_out": 1,
-    "oval_out": 1,
-    "twin_out": 1,
-    "longhut_out": 1,
+    "thatch_out": 1,
+    "thatch_l": 1,
+    "thatch_r": 1,
+    "thatch_outD": 1,
+    "thatch_in": 1,
+    "mound_out": 1,
+    "mound_l": 1,
+    "mound_r": 1,
+    "mound_outD": 1,
+    "mound_in": 1,
+    "ring_out": 1,
+    "ring_l": 1,
+    "ring_r": 1,
+    "ring_outD": 1,
+    "ring_in": 1,
     "pit_out": 1,
     "racks_out": 1,
     "patch_out": 1,
@@ -185,30 +212,13 @@
     "work3_r": 1,
     "work3_eq": 1,
     "work3_l": 1,
-    "turret3_out": 1,
     "orchard3_out": 1,
     "thing3_out": 1,
-    "town4_out": 1,
-    "town4_in": 1,
-    "town4_r": 1,
-    "town4_eq": 1,
-    "town4_l": 1,
-    "step4_out": 1,
-    "step4_in": 1,
-    "step4_r": 1,
-    "step4_eq": 1,
-    "step4_l": 1,
-    "tall4_out": 1,
-    "tall4_in": 1,
-    "tall4_r": 1,
-    "tall4_eq": 1,
-    "tall4_l": 1,
     "terrace4_out": 1,
     "terrace4_in": 1,
     "terrace4_r": 1,
     "terrace4_eq": 1,
     "terrace4_l": 1,
-    "turret4_out": 1,
     "cafe4_out": 1,
     "garden4_out": 1,
     "thing4_out": 1,
@@ -1685,171 +1695,567 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift6Lone0",
+      "name": "Lift6Turn0",
       "layer": "lift6",
-      "face": ["lift6_out", "lift6_out", "lift6_out", "lift6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift6Lone1",
+      "name": "Lift6Turn1",
       "layer": "lift6",
-      "face": ["lift6_out", "lift6_out", "lift6_out", "lift6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift6Lone2",
+      "name": "Lift6Turn2",
       "layer": "lift6",
-      "face": ["lift6_out", "lift6_out", "lift6_out", "lift6_out"],
+      "face": ["ring6_out", "ring6_l", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift6Lone3",
+      "name": "Lift6Turn3",
       "layer": "lift6",
-      "face": ["lift6_out", "lift6_out", "lift6_out", "lift6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone0",
+      "name": "Lift6Turn4",
+      "layer": "lift6",
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn5",
+      "layer": "lift6",
+      "face": ["ring6_in", "ring6_eq", "ring6_in", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn6",
+      "layer": "lift6",
+      "face": ["ring6_in", "ring6_in", "ring6_r", "ring6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn7",
+      "layer": "lift6",
+      "face": ["ring6_in", "ring6_in", "ring6_eq", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn8",
+      "layer": "lift6",
+      "face": ["ring6_in", "ring6_r", "ring6_l", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn9",
+      "layer": "lift6",
+      "face": ["wave6_out", "wave6_in", "wave6_in", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn10",
+      "layer": "lift6",
+      "face": ["wave6_out", "wave6_in", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn11",
+      "layer": "lift6",
+      "face": ["wave6_out", "wave6_l", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn12",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_in", "wave6_in", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn13",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_in", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn14",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_eq", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn15",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_in", "wave6_r", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn16",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_in", "wave6_eq", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn17",
+      "layer": "lift6",
+      "face": ["wave6_in", "wave6_r", "wave6_l", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn18",
+      "layer": "lift6",
+      "face": ["prow6_out", "prow6_in", "prow6_in", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn19",
+      "layer": "lift6",
+      "face": ["prow6_out", "prow6_in", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn20",
+      "layer": "lift6",
+      "face": ["prow6_out", "prow6_l", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn21",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_in", "prow6_in", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn22",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_in", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn23",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_eq", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn24",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_in", "prow6_r", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn25",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_in", "prow6_eq", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift6Turn26",
+      "layer": "lift6",
+      "face": ["prow6_in", "prow6_r", "prow6_l", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Winter6Head0",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone1",
+      "name": "Winter6Head1",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone2",
+      "name": "Winter6Head2",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_out", "ring6_out", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone3",
+      "name": "Winter6Head3",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone4",
+      "name": "Winter6Head4",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone5",
+      "name": "Winter6Head5",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_out", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone6",
+      "name": "Winter6Head6",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_r", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone7",
+      "name": "Winter6Head7",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_eq", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Winter6Lone8",
+      "name": "Winter6Head8",
       "layer": "winter6",
-      "face": ["winter6_out", "winter6_out", "winter6_out", "winter6_out"],
+      "face": ["ring6_in", "ring6_out", "ring6_l", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone0",
+      "name": "Bistro6Fork0",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_l", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone1",
+      "name": "Bistro6Fork1",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_eq", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone2",
+      "name": "Bistro6Fork2",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_r", "ring6_l", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone3",
+      "name": "Bistro6Fork3",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone4",
+      "name": "Bistro6Fork4",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Bistro6Lone5",
+      "name": "Bistro6Fork5",
       "layer": "bistro6",
-      "face": ["bistro6_out", "bistro6_out", "bistro6_out", "bistro6_out"],
+      "face": ["ring6_in", "ring6_eq", "ring6_in", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork6",
+      "layer": "bistro6",
+      "face": ["ring6_in", "ring6_in", "ring6_r", "ring6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork7",
+      "layer": "bistro6",
+      "face": ["ring6_in", "ring6_in", "ring6_eq", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork8",
+      "layer": "bistro6",
+      "face": ["ring6_in", "ring6_r", "ring6_l", "ring6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork9",
+      "layer": "bistro6",
+      "face": ["wave6_l", "wave6_in", "wave6_in", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork10",
+      "layer": "bistro6",
+      "face": ["wave6_eq", "wave6_in", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork11",
+      "layer": "bistro6",
+      "face": ["wave6_r", "wave6_l", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork12",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_in", "wave6_in", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork13",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_in", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork14",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_eq", "wave6_in", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork15",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_in", "wave6_r", "wave6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork16",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_in", "wave6_eq", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork17",
+      "layer": "bistro6",
+      "face": ["wave6_in", "wave6_r", "wave6_l", "wave6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork18",
+      "layer": "bistro6",
+      "face": ["prow6_l", "prow6_in", "prow6_in", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork19",
+      "layer": "bistro6",
+      "face": ["prow6_eq", "prow6_in", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork20",
+      "layer": "bistro6",
+      "face": ["prow6_r", "prow6_l", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork21",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_in", "prow6_in", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork22",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_in", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork23",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_eq", "prow6_in", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork24",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_in", "prow6_r", "prow6_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork25",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_in", "prow6_eq", "prow6_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Bistro6Fork26",
+      "layer": "bistro6",
+      "face": ["prow6_in", "prow6_r", "prow6_l", "prow6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -2414,108 +2820,108 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone0",
+      "name": "Tram6Head0",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone1",
+      "name": "Tram6Head1",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_out", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone2",
+      "name": "Tram6Head2",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_out", "ring6_out", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone3",
+      "name": "Tram6Head3",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone4",
+      "name": "Tram6Head4",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone5",
+      "name": "Tram6Head5",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_out", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone6",
+      "name": "Tram6Head6",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone7",
+      "name": "Tram6Head7",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone8",
+      "name": "Tram6Head8",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_out", "ring6_in", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone9",
+      "name": "Tram6Head9",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_r", "ring6_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone10",
+      "name": "Tram6Head10",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_in", "ring6_eq", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Tram6Lone11",
+      "name": "Tram6Head11",
       "layer": "tram6",
-      "face": ["tram6_out", "tram6_out", "tram6_out", "tram6_out"],
+      "face": ["ring6_in", "ring6_out", "ring6_l", "ring6_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -4493,36 +4899,405 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift5Lone0",
+      "name": "Lift5Fork0",
       "layer": "lift5",
-      "face": ["lift5_out", "lift5_out", "lift5_out", "lift5_out"],
+      "face": ["town4_l", "town4_in", "town4_in", "town4_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift5Lone1",
+      "name": "Lift5Fork1",
       "layer": "lift5",
-      "face": ["lift5_out", "lift5_out", "lift5_out", "lift5_out"],
+      "face": ["town4_eq", "town4_in", "town4_in", "town4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift5Lone2",
+      "name": "Lift5Fork2",
       "layer": "lift5",
-      "face": ["lift5_out", "lift5_out", "lift5_out", "lift5_out"],
+      "face": ["town4_r", "town4_l", "town4_in", "town4_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Lift5Lone3",
+      "name": "Lift5Fork3",
       "layer": "lift5",
-      "face": ["lift5_out", "lift5_out", "lift5_out", "lift5_out"],
+      "face": ["town4_in", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork4",
+      "layer": "lift5",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork5",
+      "layer": "lift5",
+      "face": ["town4_in", "town4_eq", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork6",
+      "layer": "lift5",
+      "face": ["town4_in", "town4_in", "town4_r", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork7",
+      "layer": "lift5",
+      "face": ["town4_in", "town4_in", "town4_eq", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork8",
+      "layer": "lift5",
+      "face": ["town4_in", "town4_r", "town4_l", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork9",
+      "layer": "lift5",
+      "face": ["step4_l", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork10",
+      "layer": "lift5",
+      "face": ["step4_eq", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork11",
+      "layer": "lift5",
+      "face": ["step4_r", "step4_l", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork12",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork13",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork14",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_eq", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork15",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_in", "step4_r", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork16",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_in", "step4_eq", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork17",
+      "layer": "lift5",
+      "face": ["step4_in", "step4_r", "step4_l", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork18",
+      "layer": "lift5",
+      "face": ["tall4_l", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork19",
+      "layer": "lift5",
+      "face": ["tall4_eq", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork20",
+      "layer": "lift5",
+      "face": ["tall4_r", "tall4_l", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork21",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork22",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork23",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_eq", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork24",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_in", "tall4_r", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork25",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_in", "tall4_eq", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork26",
+      "layer": "lift5",
+      "face": ["tall4_in", "tall4_r", "tall4_l", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork27",
+      "layer": "lift5",
+      "face": ["brick5_l", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork28",
+      "layer": "lift5",
+      "face": ["brick5_eq", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork29",
+      "layer": "lift5",
+      "face": ["brick5_r", "brick5_l", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork30",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork31",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork32",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_eq", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork33",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_in", "brick5_r", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork34",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_in", "brick5_eq", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork35",
+      "layer": "lift5",
+      "face": ["brick5_in", "brick5_r", "brick5_l", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork36",
+      "layer": "lift5",
+      "face": ["block5_l", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork37",
+      "layer": "lift5",
+      "face": ["block5_eq", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork38",
+      "layer": "lift5",
+      "face": ["block5_r", "block5_l", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork39",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork40",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork41",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_eq", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork42",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_in", "block5_r", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork43",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_in", "block5_eq", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Lift5Fork44",
+      "layer": "lift5",
+      "face": ["block5_in", "block5_r", "block5_l", "block5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -4637,6 +5412,33 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
+      "name": "KioskLone",
+      "layer": "kiosk",
+      "face": ["kiosk_out", "kiosk_out", "kiosk_out", "kiosk_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "PostercolumnLone",
+      "layer": "postercolumn",
+      "face": ["postercolumn_out", "postercolumn_out", "postercolumn_out", "postercolumn_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CafetablesLone",
+      "layer": "cafetables",
+      "face": ["cafetables_out", "cafetables_out", "cafetables_out", "cafetables_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
       "name": "Thing5A",
       "layer": "thing5",
       "face": ["thing5_out", "thing5_out", "thing5_out", "thing5_out"],
@@ -4664,459 +5466,288 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone0",
+      "name": "HutHead0",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_out", "thatch_l", "thatch_r", "thatch_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone1",
+      "name": "HutHead1",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_outD", "thatch_out", "thatch_l", "thatch_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone2",
+      "name": "HutTail0",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_out", "thatch_l", "thatch_r", "thatch_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone3",
+      "name": "HutTail1",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_out", "thatch_out", "thatch_l", "thatch_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone4",
+      "name": "HutLine",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_out", "thatch_l", "thatch_in", "thatch_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone5",
+      "name": "HutDoor",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_outD", "thatch_l", "thatch_in", "thatch_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone6",
+      "name": "HutBend",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_out", "thatch_l", "thatch_r", "thatch_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone7",
+      "name": "HutNotch",
       "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
+      "face": ["thatch_l", "thatch_in", "thatch_in", "thatch_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "HutLone8",
-      "layer": "hut",
-      "face": ["hut_out", "hut_out", "hut_out", "hut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "OvalLone0",
+      "name": "OvalHead0",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone1",
+      "name": "OvalHead1",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_outD", "mound_out", "mound_l", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone2",
+      "name": "OvalTail0",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone3",
+      "name": "OvalTail1",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_out", "mound_out", "mound_l", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone4",
+      "name": "OvalLine",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_out", "mound_l", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone5",
+      "name": "OvalDoor",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_outD", "mound_l", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone6",
+      "name": "OvalBend",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone7",
+      "name": "OvalNotch",
       "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
+      "face": ["mound_l", "mound_in", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "OvalLone8",
-      "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "OvalLone9",
-      "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "OvalLone10",
-      "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "OvalLone11",
-      "layer": "oval",
-      "face": ["oval_out", "oval_out", "oval_out", "oval_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone0",
+      "name": "TwinHead0",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone1",
+      "name": "TwinHead1",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_outD", "mound_out", "mound_l", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone2",
+      "name": "TwinTail0",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone3",
+      "name": "TwinTail1",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_out", "mound_out", "mound_l", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone4",
+      "name": "TwinLine",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_out", "mound_l", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone5",
+      "name": "TwinDoor",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_outD", "mound_l", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone6",
+      "name": "TwinBend",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_out", "mound_l", "mound_r", "mound_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone7",
+      "name": "TwinNotch",
       "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
+      "face": ["mound_l", "mound_in", "mound_in", "mound_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "TwinLone8",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone9",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone10",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone11",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone12",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone13",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "TwinLone14",
-      "layer": "twin",
-      "face": ["twin_out", "twin_out", "twin_out", "twin_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone0",
+      "name": "LonghutHead0",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_out", "ring_l", "ring_r", "ring_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone1",
+      "name": "LonghutHead1",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_outD", "ring_out", "ring_l", "ring_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone2",
+      "name": "LonghutTail0",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_out", "ring_l", "ring_r", "ring_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone3",
+      "name": "LonghutTail1",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_out", "ring_out", "ring_l", "ring_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone4",
+      "name": "LonghutLine",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_out", "ring_l", "ring_in", "ring_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone5",
+      "name": "LonghutDoor",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_outD", "ring_l", "ring_in", "ring_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone6",
+      "name": "LonghutBend",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_out", "ring_l", "ring_r", "ring_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "LonghutLone7",
+      "name": "LonghutNotch",
       "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone8",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone9",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone10",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone11",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone12",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone13",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "LonghutLone14",
-      "layer": "longhut",
-      "face": ["longhut_out", "longhut_out", "longhut_out", "longhut_out"],
+      "face": ["ring_l", "ring_in", "ring_in", "ring_r"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -7436,36 +8067,1296 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret3Lone0",
+      "name": "Turret3Turn0",
       "layer": "turret3",
-      "face": ["turret3_out", "turret3_out", "turret3_out", "turret3_out"],
+      "face": ["wing3_out", "wing3_in", "wing3_in", "wing3_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret3Lone1",
+      "name": "Turret3Turn1",
       "layer": "turret3",
-      "face": ["turret3_out", "turret3_out", "turret3_out", "turret3_out"],
+      "face": ["wing3_out", "wing3_in", "wing3_in", "wing3_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret3Lone2",
+      "name": "Turret3Turn2",
       "layer": "turret3",
-      "face": ["turret3_out", "turret3_out", "turret3_out", "turret3_out"],
+      "face": ["wing3_out", "wing3_l", "wing3_in", "wing3_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret3Lone3",
+      "name": "Turret3Turn3",
       "layer": "turret3",
-      "face": ["turret3_out", "turret3_out", "turret3_out", "turret3_out"],
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn4",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn5",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_eq", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn6",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_r", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn7",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_eq", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn8",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_r", "wing3_l", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork0",
+      "layer": "turret3",
+      "face": ["wing3_l", "wing3_in", "wing3_in", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork1",
+      "layer": "turret3",
+      "face": ["wing3_eq", "wing3_in", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork2",
+      "layer": "turret3",
+      "face": ["wing3_r", "wing3_l", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork3",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork4",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork5",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_eq", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork6",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_r", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork7",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_in", "wing3_eq", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork8",
+      "layer": "turret3",
+      "face": ["wing3_in", "wing3_r", "wing3_l", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn9",
+      "layer": "turret3",
+      "face": ["house3_out", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn10",
+      "layer": "turret3",
+      "face": ["house3_out", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn11",
+      "layer": "turret3",
+      "face": ["house3_out", "house3_l", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn12",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn13",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn14",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_eq", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn15",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_r", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn16",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_eq", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn17",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_r", "house3_l", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork9",
+      "layer": "turret3",
+      "face": ["house3_l", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork10",
+      "layer": "turret3",
+      "face": ["house3_eq", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork11",
+      "layer": "turret3",
+      "face": ["house3_r", "house3_l", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork12",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork13",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork14",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_eq", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork15",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_r", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork16",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_in", "house3_eq", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork17",
+      "layer": "turret3",
+      "face": ["house3_in", "house3_r", "house3_l", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn18",
+      "layer": "turret3",
+      "face": ["work3_out", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn19",
+      "layer": "turret3",
+      "face": ["work3_out", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn20",
+      "layer": "turret3",
+      "face": ["work3_out", "work3_l", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn21",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn22",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn23",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_eq", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn24",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_r", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn25",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_eq", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn26",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_r", "work3_l", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork18",
+      "layer": "turret3",
+      "face": ["work3_l", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork19",
+      "layer": "turret3",
+      "face": ["work3_eq", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork20",
+      "layer": "turret3",
+      "face": ["work3_r", "work3_l", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork21",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork22",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork23",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_eq", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork24",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_r", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork25",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_in", "work3_eq", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork26",
+      "layer": "turret3",
+      "face": ["work3_in", "work3_r", "work3_l", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn27",
+      "layer": "turret3",
+      "face": ["town4_out", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn28",
+      "layer": "turret3",
+      "face": ["town4_out", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn29",
+      "layer": "turret3",
+      "face": ["town4_out", "town4_l", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn30",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn31",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn32",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_eq", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn33",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_r", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn34",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_eq", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn35",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_r", "town4_l", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork27",
+      "layer": "turret3",
+      "face": ["town4_l", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork28",
+      "layer": "turret3",
+      "face": ["town4_eq", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork29",
+      "layer": "turret3",
+      "face": ["town4_r", "town4_l", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork30",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork31",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork32",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_eq", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork33",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_r", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork34",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_in", "town4_eq", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork35",
+      "layer": "turret3",
+      "face": ["town4_in", "town4_r", "town4_l", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn36",
+      "layer": "turret3",
+      "face": ["step4_out", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn37",
+      "layer": "turret3",
+      "face": ["step4_out", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn38",
+      "layer": "turret3",
+      "face": ["step4_out", "step4_l", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn39",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn40",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn41",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_eq", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn42",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_r", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn43",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_eq", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn44",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_r", "step4_l", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork36",
+      "layer": "turret3",
+      "face": ["step4_l", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork37",
+      "layer": "turret3",
+      "face": ["step4_eq", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork38",
+      "layer": "turret3",
+      "face": ["step4_r", "step4_l", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork39",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork40",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork41",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_eq", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork42",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_r", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork43",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_in", "step4_eq", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork44",
+      "layer": "turret3",
+      "face": ["step4_in", "step4_r", "step4_l", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn45",
+      "layer": "turret3",
+      "face": ["tall4_out", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn46",
+      "layer": "turret3",
+      "face": ["tall4_out", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn47",
+      "layer": "turret3",
+      "face": ["tall4_out", "tall4_l", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn48",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn49",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn50",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_eq", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn51",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_r", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn52",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_eq", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn53",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_r", "tall4_l", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork45",
+      "layer": "turret3",
+      "face": ["tall4_l", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork46",
+      "layer": "turret3",
+      "face": ["tall4_eq", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork47",
+      "layer": "turret3",
+      "face": ["tall4_r", "tall4_l", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork48",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork49",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork50",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_eq", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork51",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_r", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork52",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_in", "tall4_eq", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork53",
+      "layer": "turret3",
+      "face": ["tall4_in", "tall4_r", "tall4_l", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn54",
+      "layer": "turret3",
+      "face": ["brick5_out", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn55",
+      "layer": "turret3",
+      "face": ["brick5_out", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn56",
+      "layer": "turret3",
+      "face": ["brick5_out", "brick5_l", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn57",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn58",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn59",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_eq", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn60",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_r", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn61",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_eq", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn62",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_r", "brick5_l", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork54",
+      "layer": "turret3",
+      "face": ["brick5_l", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork55",
+      "layer": "turret3",
+      "face": ["brick5_eq", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork56",
+      "layer": "turret3",
+      "face": ["brick5_r", "brick5_l", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork57",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork58",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork59",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_eq", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork60",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_r", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork61",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_in", "brick5_eq", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork62",
+      "layer": "turret3",
+      "face": ["brick5_in", "brick5_r", "brick5_l", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn63",
+      "layer": "turret3",
+      "face": ["block5_out", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn64",
+      "layer": "turret3",
+      "face": ["block5_out", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn65",
+      "layer": "turret3",
+      "face": ["block5_out", "block5_l", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn66",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn67",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn68",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_eq", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn69",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_r", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn70",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_eq", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Turn71",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_r", "block5_l", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork63",
+      "layer": "turret3",
+      "face": ["block5_l", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork64",
+      "layer": "turret3",
+      "face": ["block5_eq", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork65",
+      "layer": "turret3",
+      "face": ["block5_r", "block5_l", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork66",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork67",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork68",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_eq", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork69",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_r", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork70",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_in", "block5_eq", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret3Fork71",
+      "layer": "turret3",
+      "face": ["block5_in", "block5_r", "block5_l", "block5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -9020,36 +10911,648 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret4Lone0",
+      "name": "Turret4Turn0",
       "layer": "turret4",
-      "face": ["turret4_out", "turret4_out", "turret4_out", "turret4_out"],
+      "face": ["wing3_out", "wing3_in", "wing3_in", "wing3_out"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret4Lone1",
+      "name": "Turret4Turn1",
       "layer": "turret4",
-      "face": ["turret4_out", "turret4_out", "turret4_out", "turret4_out"],
+      "face": ["wing3_out", "wing3_in", "wing3_in", "wing3_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret4Lone2",
+      "name": "Turret4Turn2",
       "layer": "turret4",
-      "face": ["turret4_out", "turret4_out", "turret4_out", "turret4_out"],
+      "face": ["wing3_out", "wing3_l", "wing3_in", "wing3_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Turret4Lone3",
+      "name": "Turret4Turn3",
       "layer": "turret4",
-      "face": ["turret4_out", "turret4_out", "turret4_out", "turret4_out"],
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn4",
+      "layer": "turret4",
+      "face": ["wing3_in", "wing3_in", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn5",
+      "layer": "turret4",
+      "face": ["wing3_in", "wing3_eq", "wing3_in", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn6",
+      "layer": "turret4",
+      "face": ["wing3_in", "wing3_in", "wing3_r", "wing3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn7",
+      "layer": "turret4",
+      "face": ["wing3_in", "wing3_in", "wing3_eq", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn8",
+      "layer": "turret4",
+      "face": ["wing3_in", "wing3_r", "wing3_l", "wing3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn9",
+      "layer": "turret4",
+      "face": ["house3_out", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn10",
+      "layer": "turret4",
+      "face": ["house3_out", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn11",
+      "layer": "turret4",
+      "face": ["house3_out", "house3_l", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn12",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn13",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_in", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn14",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_eq", "house3_in", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn15",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_in", "house3_r", "house3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn16",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_in", "house3_eq", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn17",
+      "layer": "turret4",
+      "face": ["house3_in", "house3_r", "house3_l", "house3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn18",
+      "layer": "turret4",
+      "face": ["work3_out", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn19",
+      "layer": "turret4",
+      "face": ["work3_out", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn20",
+      "layer": "turret4",
+      "face": ["work3_out", "work3_l", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn21",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn22",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_in", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn23",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_eq", "work3_in", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn24",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_in", "work3_r", "work3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn25",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_in", "work3_eq", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn26",
+      "layer": "turret4",
+      "face": ["work3_in", "work3_r", "work3_l", "work3_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn27",
+      "layer": "turret4",
+      "face": ["town4_out", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn28",
+      "layer": "turret4",
+      "face": ["town4_out", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn29",
+      "layer": "turret4",
+      "face": ["town4_out", "town4_l", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn30",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn31",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_in", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn32",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_eq", "town4_in", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn33",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_in", "town4_r", "town4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn34",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_in", "town4_eq", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn35",
+      "layer": "turret4",
+      "face": ["town4_in", "town4_r", "town4_l", "town4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn36",
+      "layer": "turret4",
+      "face": ["step4_out", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn37",
+      "layer": "turret4",
+      "face": ["step4_out", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn38",
+      "layer": "turret4",
+      "face": ["step4_out", "step4_l", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn39",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn40",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_in", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn41",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_eq", "step4_in", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn42",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_in", "step4_r", "step4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn43",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_in", "step4_eq", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn44",
+      "layer": "turret4",
+      "face": ["step4_in", "step4_r", "step4_l", "step4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn45",
+      "layer": "turret4",
+      "face": ["tall4_out", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn46",
+      "layer": "turret4",
+      "face": ["tall4_out", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn47",
+      "layer": "turret4",
+      "face": ["tall4_out", "tall4_l", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn48",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn49",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_in", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn50",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_eq", "tall4_in", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn51",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_in", "tall4_r", "tall4_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn52",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_in", "tall4_eq", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn53",
+      "layer": "turret4",
+      "face": ["tall4_in", "tall4_r", "tall4_l", "tall4_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn54",
+      "layer": "turret4",
+      "face": ["brick5_out", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn55",
+      "layer": "turret4",
+      "face": ["brick5_out", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn56",
+      "layer": "turret4",
+      "face": ["brick5_out", "brick5_l", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn57",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn58",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_in", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn59",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_eq", "brick5_in", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn60",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_in", "brick5_r", "brick5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn61",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_in", "brick5_eq", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn62",
+      "layer": "turret4",
+      "face": ["brick5_in", "brick5_r", "brick5_l", "brick5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn63",
+      "layer": "turret4",
+      "face": ["block5_out", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn64",
+      "layer": "turret4",
+      "face": ["block5_out", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn65",
+      "layer": "turret4",
+      "face": ["block5_out", "block5_l", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn66",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn67",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_in", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn68",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_eq", "block5_in", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn69",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_in", "block5_r", "block5_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn70",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_in", "block5_eq", "block5_in"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Turret4Turn71",
+      "layer": "turret4",
+      "face": ["block5_in", "block5_r", "block5_l", "block5_in"],
       "weight": 0,
       "allowMove": true,
       "isFrise": true,
@@ -10312,15 +12815,11 @@
     ["X", "prow6_r"],
     ["X", "prow6_eq"],
     ["X", "prow6_l"],
-    ["X", "lift6_out"],
-    ["X", "winter6_out"],
-    ["X", "bistro6_out"],
     ["X", "pods6_out"],
     ["X", "spire6_out"],
     ["X", "twin6_out"],
     ["X", "hive6_out"],
     ["X", "bubble6_out"],
-    ["X", "tram6_out"],
     ["X", "garden6_out"],
     ["X", "play6_out"],
     ["X", "cinema6_out"],
@@ -10350,15 +12849,43 @@
     ["X", "winter5_r"],
     ["X", "winter5_eq"],
     ["X", "winter5_l"],
-    ["X", "lift5_out"],
+    ["X", "town4_l"],
+    ["X", "town4_in"],
+    ["X", "town4_out"],
+    ["X", "town4_eq"],
+    ["X", "town4_r"],
+    ["X", "step4_l"],
+    ["X", "step4_in"],
+    ["X", "step4_out"],
+    ["X", "step4_eq"],
+    ["X", "step4_r"],
+    ["X", "tall4_l"],
+    ["X", "tall4_in"],
+    ["X", "tall4_out"],
+    ["X", "tall4_eq"],
+    ["X", "tall4_r"],
     ["X", "cafe5_out"],
     ["X", "cab5_out"],
     ["X", "garden5_out"],
+    ["X", "kiosk_out"],
+    ["X", "postercolumn_out"],
+    ["X", "cafetables_out"],
     ["X", "thing5_out"],
-    ["X", "hut_out"],
-    ["X", "oval_out"],
-    ["X", "twin_out"],
-    ["X", "longhut_out"],
+    ["X", "thatch_out"],
+    ["X", "thatch_l"],
+    ["X", "thatch_r"],
+    ["X", "thatch_outD"],
+    ["X", "thatch_in"],
+    ["X", "mound_out"],
+    ["X", "mound_l"],
+    ["X", "mound_r"],
+    ["X", "mound_outD"],
+    ["X", "mound_in"],
+    ["X", "ring_out"],
+    ["X", "ring_l"],
+    ["X", "ring_r"],
+    ["X", "ring_outD"],
+    ["X", "ring_in"],
     ["X", "pit_out"],
     ["X", "racks_out"],
     ["X", "patch_out"],
@@ -10395,30 +12922,13 @@
     ["X", "work3_r"],
     ["X", "work3_eq"],
     ["X", "work3_l"],
-    ["X", "turret3_out"],
     ["X", "orchard3_out"],
     ["X", "thing3_out"],
-    ["X", "town4_out"],
-    ["X", "town4_in"],
-    ["X", "town4_r"],
-    ["X", "town4_eq"],
-    ["X", "town4_l"],
-    ["X", "step4_out"],
-    ["X", "step4_in"],
-    ["X", "step4_r"],
-    ["X", "step4_eq"],
-    ["X", "step4_l"],
-    ["X", "tall4_out"],
-    ["X", "tall4_in"],
-    ["X", "tall4_r"],
-    ["X", "tall4_eq"],
-    ["X", "tall4_l"],
     ["X", "terrace4_out"],
     ["X", "terrace4_in"],
     ["X", "terrace4_r"],
     ["X", "terrace4_eq"],
     ["X", "terrace4_l"],
-    ["X", "turret4_out"],
     ["X", "cafe4_out"],
     ["X", "garden4_out"],
     ["X", "thing4_out"],
@@ -10480,7 +12990,13 @@
     ["tall4_in", "tall4_in"],
     ["terrace4_l", "terrace4_r"],
     ["terrace4_eq", "terrace4_eq"],
-    ["terrace4_in", "terrace4_in"]
+    ["terrace4_in", "terrace4_in"],
+    ["thatch_l", "thatch_r"],
+    ["thatch_in", "thatch_in"],
+    ["mound_l", "mound_r"],
+    ["mound_in", "mound_in"],
+    ["ring_l", "ring_r"],
+    ["ring_in", "ring_in"]
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,

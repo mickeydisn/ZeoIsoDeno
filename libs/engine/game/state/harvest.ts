@@ -64,7 +64,7 @@ function takePlant(c: Ctx, a: { x: number; y: number }, rule: HarvestRule, total
   made(c, item, n);
   const done = taken + n >= total;
   if (done) {
-    const back = regrowOf(s, rule, key); // a wild tree cut does not come back; a planted one does
+    const back = regrowOf(s, rule, key, c.rules); // a wild tree cut does not come back; a planted one does
     s.harvested[key] = back === null ? null : s.time + back * regrowFactor(s.time, rules.settings, s.clockStart);
     delete s.hits[key];
     const more = bonusOf(s, rule); // the seeds of a cut tree (once the research is done)
@@ -90,6 +90,6 @@ function takePlant(c: Ctx, a: { x: number; y: number }, rule: HarvestRule, total
       if (g.left < find.n) c.events.push({ type: "gain", item: find.id, n: find.n - g.left }, { type: "found", item: find.id });
     }
   } else s.hits[key] = taken + n;
-  c.events.push({ type: "gesture", x: a.x, y: a.y, item, n, done, regrow: regrowOf(s, rule, key) });
+  c.events.push({ type: "gesture", x: a.x, y: a.y, item, n, done, regrow: regrowOf(s, rule, key, c.rules) });
   c.events.push({ type: "gain", item, n });
 }

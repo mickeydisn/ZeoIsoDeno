@@ -17,6 +17,9 @@ import { ground, groundBack } from "./terraform.ts";
 import { growOrder, grown } from "./growing.ts";
 import { growRemove } from "./growRemove.ts";
 import { growFlag } from "./quarterWays.ts";
+import { chooseBonus } from "./choices.ts";
+import { planDrop, planSave, planUse } from "./quarterPlans.ts";
+import { orderMayor, planMayor } from "./cityMayor/orders.ts";
 import { sendAway } from "./homes.ts";
 import { convertGrown } from "./growRedo.ts";
 import { takeSkill } from "./skills.ts";
@@ -26,7 +29,8 @@ import { bringRise, cancelRise } from "./rise.ts";
 import { rulesOn } from "./planets.ts";
 import { answerCity } from "./cityOrders.ts";
 import { stockPen } from "./herds.ts";
-import { cloneForTick } from "./clone.ts";
+import { cloneForHand, cloneForTick } from "./clone.ts";
+import { reshare } from "./reshare.ts";
 import type { Ctx } from "./ctx.ts";
 import { emptyInventory } from "./inventory.ts";
 import { withFarm } from "./nourriture.ts";
@@ -41,6 +45,7 @@ import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
 import { finite, placedOf, Refusal } from "./common.ts";
 import { canal } from "./canal.ts";
 import { paths } from "./paths.ts";
+import { cancelRoad, orderRoad } from "./roadWorks.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
 import { moveMonument } from "./move.ts";
@@ -140,7 +145,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst",
+  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst", "chooseBonus", "planSave", "planUse", "planDrop", "mayor", "mayorPlan", "road", "roadCancel",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -160,8 +165,8 @@ export function reduce(
     }
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
-  // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
-  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
+  // time changes little of the state: a tick copies only that (see clone.ts), as the answer to the mayor, which changes him alone; the other actions copy everything
+  const c: Ctx = { s: copyFor(state, action.type), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
   convertFilters(c.s, c.rules); // an older save
   convertGrown(c.s, c.rules);
   const memory = ROUTE_MEMORY.get(state.paths);
@@ -173,6 +178,7 @@ export function reduce(
     if (e.keep) {
       // this refusal taught something (an ore was touched): keep it
       updateObjectives(c);
+      shareBack(state, c.s, action);
       return { state: c.s, events: [...c.events, { type: "refused", action: action.type, reason: e.code, text: say(rules, e.code, e.vars) }] };
     }
     // a refusal changes nothing: give back the state we were given
@@ -182,8 +188,23 @@ export function reduce(
     };
   }
   updateObjectives(c);
+  shareBack(state, c.s, action);
   if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };
+}
+
+/** The actions of the hand on the map, which share the tiles of the buildings and the routes (clone.ts). */
+const BY_HAND = new Set<Action["type"]>(["path", "place", "dismantle", "grown"]);
+
+function copyFor(s: GameState, type: Action["type"]): GameState {
+  if (!TICK_CLONE.fast) return structuredClone(s);
+  if (type === "tick" || type === "mayorPlan") return cloneForTick(s);
+  return BY_HAND.has(type) ? cloneForHand(s) : structuredClone(s);
+}
+
+/** A tick shares what it leaves as it was from the start; the other actions copy everything, then give it back. */
+function shareBack(before: GameState, after: GameState, action: Action): void {
+  if (action.type !== "tick" || !TICK_CLONE.fast) reshare(before, after);
 }
 
 function handle(c: Ctx, a: Action) {
@@ -228,12 +249,21 @@ function handle(c: Ctx, a: Action) {
       return dismantle(c, a);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
+    case "road":
+      orderRoad(c, { tiles: a.tiles, kind: a.kind, width: a.width, flat: a.flat, by: "player", paid: true });
+      return;
+    case "roadCancel":
+      return cancelRoad(c, a.id, a.back);
     case "growOrder":
       return growOrder(c, a.id, a.units);
     case "grown":
       return grown(c, a.id, a.answer);
     case "growFlag":
       return growFlag(c, a.id, a.at);
+    case "mayor":
+      return orderMayor(c, a);
+    case "mayorPlan":
+      return planMayor(c, a);
     case "growRemove":
       return growRemove(c, a.id, a.units);
     case "sendAway":
@@ -287,6 +317,14 @@ function handle(c: Ctx, a: Action) {
       return searchSpot(c, a.n);
     case "upgrade": // machines
       return upgrade(c, a.id, a.build, a.cells, (id) => openBuilds(c.s, c.rules).some((b) => b.id === id));
+    case "chooseBonus":
+      return chooseBonus(c, a.build, a.option);
+    case "planSave":
+      return planSave(c, a.id, a.name);
+    case "planUse":
+      return planUse(c, a.id, a.plan);
+    case "planDrop":
+      return planDrop(c, a.plan);
     case "growth":
       if (a.on) delete c.s.noGrowth;
       else c.s.noGrowth = true;

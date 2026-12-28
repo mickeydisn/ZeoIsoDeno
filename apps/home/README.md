@@ -7,6 +7,7 @@
   (`moduleIndex.ts`, `GET /home/api/modules`), so it follows the code.
 - `big-plan.html`: the master plan and its review (in French).
 - `big-plan-iso.html`: the same page for the plan of the 2D iso game (`game-iso2`).
+- `big-plan-equilibre.html`: the same page for the new rules of the seven ages (`documents/refonte-ages/`, served by this app).
   Data: `.agent/<plan id>/{plan,review}.json`; API: `bigPlan.ts`; ids: `PLANS` of `web/big-plan/model.ts`.
 
 ## Keep them up to date

@@ -1,7 +1,6 @@
 /**
  * Research, age 3: "Le scriptorium". Pale limestone under steep blue slates: a cloister about a garden with its well,
- * writing halls with tall windows, the round tower of the alchemist, the scroll
- * loft on its arches, copy desks under an awning, raised beds of herbs.
+ * writing halls with tall windows (their towers: researchTowers.ts), copy desks under an awning, raised beds of herbs.
  */
 import { archN, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned, vial } from "./researchTools.ts";
 
@@ -74,40 +73,6 @@ function arcade(turn: boolean): Primitive[] {
   return [...floor, ...corner, ...wall, ...turned(wall, 3 * Q), ...roofY(roof, -0.46, 0.5, true, false), gableWall("limeB", 0.4, 1.0, 0.36, -0.42), box("indigo", 0.16, 0.03, 0.16, 0, -0.44, 1.05), ...turned([...roofY(roof, -0.5, 0.46, false, true), ...turned([gableWall("limeB", 0.4, 1.0, 0.36, -0.42), box("indigo", 0.16, 0.03, 0.16, 0, -0.44, 1.05)], 2 * Q)], Q)];
 }
 
-/** The alchemist's round tower: lit windows the colour of metal, a stair that winds, copper pipes, a pointed roof. */
-function alchemy(rng: Rng): Primitive[] {
-  const n = 14, r = 0.94, out: Primitive[] = [flat("limeC", 1.38, 0, 0.05, 18), flat("limeB", 1.2, 0.05, 0.01, 18)];
-  out.push(...spun([[r + 0.08, 0.05], [r + 0.02, 0.4], [r, 1.0], [r, 2.05]], n, (i, k) => (i * 5 + k * 3) % 4 === 0 ? "limeC" : (i + k) % 3 ? "limeB" : "lime"), ...spun([[r + 0.1, 1.98], [r + 0.13, 2.1]], n, () => "lime"), ...spun([[r + 0.05, 1.08], [r + 0.05, 1.16]], n, () => "lime"));
-  out.push(...spun([[r + 0.24, 2.08], [0.72, 2.55], [0.34, 3.2], [0.02, 3.85]], n, (i, k) => (i + k) % 2 ? "slate" : "slateC"), ...spun([[r + 0.24, 2.05], [r + 0.245, 2.1]], n, () => "oakD"), rock("gold", 0, 0, 3.88, 0.07, 0.07, 0.07, rng, 0, 1), rod([0, 0, 3.9], [0, 0, 4.15], 0.016, 0.016, "gold", 5));
-  // windows that glow
-  for (const [a, z, c] of [[-0.5, 1.28, "metal"], [0.9, 1.3, "glow"], [2.2, 1.28, "metal"], [-1.9, 1.32, "glow"], [3.3, 1.3, "metal"], [-1.2, 0.42, "glow"], [2.9, 0.4, "metal"]] as [number, number, string][]) out.push(...turned(tall(0, -r + 0.01, 0.3, z, 0.56, c), a));
-  // the door
-  out.push(...archN(0, -r - 0.06, 0.44, 0.05, 0.84, "lime", "oakB", false, 0.06), box("indigo", 0.4, 0.05, 0.2, 0, -r - 0.05, 1.0), ...starN(0, -r - 0.085, 1.1, 0.075), box("limeC", 0.6, 0.3, 0.06, 0, -r - 0.24, 0.03));
-  // the great alembic in copper, against the wall
-  const x = -1.0, y = -0.62;
-  out.push(...spun([[0.24, 0.05], [0.26, 0.24]], 10, (i) => i % 2 ? "limeD" : "limeC", x, y), cyl("ember", 0.2, 0.01, x, y, 0.24, 10), ...spun([[0.16, 0.26], [0.27, 0.42], [0.25, 0.6], [0.09, 0.78], [0.08, 0.96], [0.16, 1.06], [0.02, 1.18]], 12, (i, k) => (i + k) % 3 ? "copper" : "copperB", x, y), rod([x, y, 1.08], [x + 0.5, y - 0.36, 0.8], 0.04, 0.03, "copper", 7), rod([x + 0.5, y - 0.36, 0.8], [x + 0.52, y - 0.36, 0.34], 0.03, 0.03, "copper", 7), cyl("metal", 0.11, 0.2, x + 0.52, y - 0.36, 0.05, 9, 0.08), cyl("ivory", 0.05, 0.08, x + 0.52, y - 0.36, 0.25, 7));
-  // the flue, up the side
-  out.push(rod([0.92, 0.55, 0.05], [0.92, 0.55, 2.2], 0.13, 0.11, "limeC", 8), rod([0.92, 0.55, 2.2], [0.92, 0.55, 3.0], 0.11, 0.1, "copper", 8), cyl("copperB", 0.16, 0.06, 0.92, 0.55, 2.98, 9), ...[-0.02, 0.1].map((d, i) => rock("ivory", 0.92 + d, 0.55 + d, 3.2 + i * 0.2, 0.11 + i * 0.04, 0.11 + i * 0.04, 0.09, rng, 0.2, 0)));
-  for (let i = 0; i < 3; i++) out.push(...vial("metal", 0.75 + i * 0.17, -0.86 + i * 0.14, 0.05, 1.6));
-  return out;
-}
-
-/** The scroll loft: open arches below, a timbered room above that shows its scrolls in pigeonholes. */
-function loft(): Primitive[] {
-  const out: Primitive[] = [box("limeC", 1.8, 1.8, 0.05, 0, 0, 0), box("dark", 1.3, 1.3, 0.7, 0, 0, 0.05), box("oak", 1.74, 1.74, 0.1, 0, 0, 0.96), box("plaster", 1.6, 1.6, 0.92, 0, 0, 1.06), box("oakD", 1.7, 1.7, 0.08, 0, 0, 1.94)];
-  for (let s = 0; s < 4; s++) {
-    const y = -0.72, w = -0.8, one: Primitive[] = [box("limeB", 0.2, 0.2, 0.92, -0.68, y + 0.04, 0.05), box("lime", 0.24, 0.24, 0.05, -0.68, y + 0.04, 0.6), box("limeB", 1.4, 0.14, 0.2, 0, y + 0.02, 0.78), ...archN(0, y - 0.03, 0.96, 0.05, 0.84, "lime", "dark", false, 0.03)];
-    // jars and rolls under the arch, the wall of pigeonholes above
-    one.push(...[-0.28, 0, 0.28].map((x, i) => cyl(["ochre", "sap", "metal"][(i + s) % 3], 0.1, 0.22, x, y - 0.1, 0.05, 9, 0.07)));
-    one.push(box("oakD", 1.12, 0.05, 0.66, 0, w, 1.18));
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) one.push(rod([-0.44 + i * 0.22, w - 0.01, 1.3 + j * 0.21], [-0.44 + i * 0.22, w - 0.055, 1.3 + j * 0.21], 0.08, 0.08, (i * 2 + j + s) % 7 === 3 ? "oakB" : "ivory", 9), rod([-0.44 + i * 0.22, w - 0.04, 1.3 + j * 0.21], [-0.44 + i * 0.22, w - 0.065, 1.3 + j * 0.21], 0.03, 0.03, (i + j) % 4 ? "limeC" : "indigo", 7));
-    for (const x of [-0.76, -0.6, 0.6, 0.76]) one.push(box("oak", 0.075, 0.06, 0.92, x, w, 1.04));
-    out.push(...turned(one, s * Q));
-  }
-  out.push(...spun([[1.32, 2.0], [0.96, 2.3], [0.42, 2.95], [0.02, 3.5]], 4, (i, k) => (i + k) % 2 ? "slate" : "slateB", 0, 0, Q / 2), ...spun([[1.33, 1.97], [1.33, 2.02]], 4, () => "oakD", 0, 0, Q / 2), rock("gold", 0, 0, 3.52, 0.07, 0.07, 0.08, () => 0.5, 0, 1));
-  return out;
-}
-
 /** The copy desks: two slanted desks with pages and inks, under a striped awning. */
 function desks(rng: Rng): Primitive[] {
   const out: Primitive[] = [box("limeC", 1.84, 1.84, 0.03, 0, 0, 0), ...Array.from({ length: 16 }, (_, i) => box(["limeB", "lime", "limeC"][(i * 2 + (i >> 2)) % 3], 0.42, 0.42, 0.012, -0.66 + (i % 4) * 0.44, -0.66 + (i >> 2) * 0.44, 0.03))];
@@ -171,5 +136,5 @@ const jars = (rng: Rng): Primitive[] => [cyl("copper", 0.12, 0.24, -0.14, 0.1, 0
 
 export const RESEARCH3: Record<string, Model> = {
   garth: { w: 5, d: 5, parts: { Lone: garth } }, gallery3: { w: 1, d: 1, parts: { Line: () => arcade(false), Turn: () => arcade(true) } }, script: hallModel(HALL),
-  alchemy: { w: 3, d: 3, parts: { Lone: alchemy } }, loft: { w: 2, d: 2, parts: { Lone: loft } }, desks: { w: 2, d: 2, parts: { Lone: desks } }, herbs: { w: 2, d: 2, parts: { Lone: herbs } }, sign3: { w: 1, d: 1, parts: { Lone: sign } }, plants3: { w: 1, d: 1, parts: { A: mound, B: lavender, C: jars } }, thing3: { w: 1, d: 1, parts: { A: saint, B: lamp, C: seat } },
+  desks: { w: 2, d: 2, parts: { Lone: desks } }, herbs: { w: 2, d: 2, parts: { Lone: herbs } }, sign3: { w: 1, d: 1, parts: { Lone: sign } }, plants3: { w: 1, d: 1, parts: { A: mound, B: lavender, C: jars } }, thing3: { w: 1, d: 1, parts: { A: saint, B: lamp, C: seat } },
 };

@@ -414,7 +414,7 @@ Deno.test("card of every node: no error, no raw value, related ids exist, links 
     }
     seen.add(n.type);
   }
-  assertEquals(seen.size, 14);
+  assertEquals(seen.size, 13); // no "part" node: the capsule has no piece to find any more
   assertEquals(buildCard(src, "item:nothing"), null);
 });
 

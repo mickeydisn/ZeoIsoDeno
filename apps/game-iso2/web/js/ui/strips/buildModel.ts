@@ -15,6 +15,8 @@ export const TABS: readonly { id: TabId; label: string }[] = [
 export const FAMILIES = [
   { id: "home", label: "Habiter", purpose: "Des lits pour dormir" },
   { id: "harvest", label: "Récolter", purpose: "Bois, pierre et vivres" },
+  { id: "mine", label: "Creuser", purpose: "Pierre et minerais" },
+  { id: "farm", label: "Cultiver", purpose: "Champs et bêtes" },
   { id: "craft", label: "Fabriquer", purpose: "Fabrique les objets" },
   { id: "store", label: "Stocker", purpose: "Garde les réserves" },
   { id: "research", label: "Chercher", purpose: "Découvre des savoirs" },
@@ -63,6 +65,7 @@ export interface BuildMenu {
 
 /** What a composed building is for, by what it gives. */
 export function familyOf(b: BuildDef, builds: readonly BuildDef[]): FamilyId {
+  if (b.grows?.family) return b.grows.family;
   if (b.houses || b.role === "home" || b.role === "house") return "home";
   if (b.archive) return "research";
   if (b.role === "depot") return "store";
@@ -119,7 +122,10 @@ export function buildModel(s: GameState, rules: Rules, list: { now: readonly Bui
   const covered = coveredBy(s, rules, composed.filter((b) => b.grows));
   const families: Family[] = FAMILIES.map((f) => ({ ...f, open: [], later: [] }));
   const groups = { special: new Map<string, Group>(), decor: new Map<string, Group>(), unit: new Map<string, Group>() };
+  // a monument that is a block of a quarter is ordered there, not placed from this menu
+  const blocks = new Set(rules.settings.quarters ? rules.builds.flatMap((q) => (q.grows?.kinds ?? []).flatMap((k) => k.role === "monument" ? [k.gives?.work?.build] : [])) : []);
   const put = (b: BuildDef, c: ClosedBuild | null) => {
+    if (blocks.has(b.id)) return;
     if (b.grows) {
       const f = families.find((x) => x.id === familyOf(b, rules.builds))!;
       return void (c ? f.later.push(c) : f.open.push(b));

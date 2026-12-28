@@ -5,7 +5,8 @@
 import { growMissing } from "../../../../libs/engine/game/growing.ts";
 import { rulesOn } from "../../../../libs/engine/game/planets.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
-import type { Brain } from "./brain.ts";
+import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
+import { KIT } from "../../../../libs/engine/game/mayor/plan.ts";
 import { Player } from "./player.ts";
 import type { RobotWorld } from "./world.ts";
 
@@ -14,9 +15,6 @@ const OWN: Record<string, { ore: string; post: string; oven: string; made: strin
   lune: { ore: "selenite", post: "selenite_quarry", oven: "lens_oven", made: "moon_lens" },
   oceane: { ore: "coral", post: "coral_post", oven: "lime_kiln", made: "lime" },
 };
-/** What the hold takes: two homes of huts, the quarry, the oven, the flag, food for the first people. */
-export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
-
 /** Océane: iron only for the kiln, and the sand of its glass. */
 export const kitOf = (planet: string): Stack[] => planet === "oceane" ? [...KIT.map((x) => x.id === "iron_ingot" ? { ...x, n: 10 } : x), { id: "sand", n: 10 }] : KIT;
 
@@ -38,9 +36,9 @@ export function pack(p: Player, brain: Brain, most: number, kit: Stack[]): strin
   while (lack() || p.s.time - start < 600) {
     if (p.s.time - start > most * 60) return `the hold still lacks ${all.filter((c) => p.stored(c.id) < c.n).map((c) => `${c.id} ${p.stored(c.id)}/${c.n}`).join(", ")}`;
     const before = p.s.time;
-    brain.step();
-    if (p.s.time === before) p.wait(1);
-    if (!p.role("relay").length || all.some((c) => p.held(c.id))) p.empty();
+    p.run(brain.step());
+    if (p.s.time === before) p.run(p.wait(1));
+    if (!p.role("relay").length || all.some((c) => p.held(c.id))) p.run(p.empty());
   }
   return "";
 }
@@ -49,7 +47,7 @@ export function colony(rules: Rules, home: Player, brain: Brain, worldOf: (rules
   const start = home.s.time, out: Colony = { result: pack(home, brain, most, kitOf(planet)), home: 0, goals: {}, people: 0, player: home };
   out.home = minutes(home.s.time - start);
   if (out.result) return out;
-  home.empty();
+  home.run(home.empty());
   packed(home);
   const left = home.send({ type: "travel", planet, cargo: kitOf(planet) }).find((e) => e.type === "refused");
   if (left) return { ...out, result: `travel refused: ${JSON.stringify(left)}` };
@@ -70,7 +68,7 @@ export function colony(rules: Rules, home: Player, brain: Brain, worldOf: (rules
     if (p.s.time > most * 60) return { ...out, people: p.s.citizens.length, result: `stuck on ${planet}: ${wishes[0] ?? "flag"}, ${p.s.citizens.length} people, ${own.made} ${p.have(own.made)}` };
     const before = p.s.time;
     live(p, wishes, src, planet);
-    if (p.s.time === before) p.wait(2);
+    if (p.s.time === before) p.run(p.wait(2));
     for (const id of p.s.done) if (id.endsWith(`_${planet}`)) out.goals[id] ??= minutes(p.s.time);
   }
   return { ...out, people: p.s.citizens.length, result: `flag on ${planet}` };
@@ -80,24 +78,24 @@ export function colony(rules: Rules, home: Player, brain: Brain, worldOf: (rules
 function live(p: Player, wishes: string[], src: { x: number; y: number }, planet: string) {
   const { ore, oven: ovenId, made } = OWN[planet], flag = `flag_${planet}`;
   const site = p.s.placed.find((q) => !q.built);
-  if (site) return p.work(site.id);
+  if (site) return p.run(p.work(site.id));
   // the units a home has ordered
   const home = p.s.placed.find((q) => { const m = growMissing(p.rules, q, q.input); return m.length > 0 && !p.lacks(m); });
-  if (home) return p.supplyGrow(home);
+  if (home) return p.run(p.supplyGrow(home));
   if (wishes.length) {
     const def = p.def(wishes[0]);
-    if (!p.lacks(p.cost(def)) && p.raise(def.id, def.extractor ? src : undefined, !!def.extractor)) wishes.shift();
+    if (!p.lacks(p.cost(def)) && p.run(p.raise(def.id, def.extractor ? src : undefined, !!def.extractor))) wishes.shift();
     return;
   }
-  if (p.s.flag) return p.wait(5);
-  if (p.s.done.includes(`l_${planet}`) && !p.lacks(p.cost(p.def(flag)))) return void p.raise(flag);
+  if (p.s.flag) return p.run(p.wait(5));
+  if (p.s.done.includes(`l_${planet}`) && !p.lacks(p.cost(p.def(flag)))) return void p.run(p.raise(flag));
   // no carrier here: the player digs, feeds the oven and empties it
   const oven = p.all(ovenId)[0], room = p.def(ovenId).workshop!.inCap - Player.in(oven.input, ore);
-  if (Player.in(oven.store, made) >= 10) return p.take(made, p.held(made) + 20, [oven]);
-  if (room < 8) return p.wait(5);
-  p.take(ore, room, p.depots(src, 40));
-  if (p.held(ore) < room) p.pick(ore, room - p.held(ore), src);
-  if (!p.held(ore)) return p.wait(5);
-  p.walkTo(oven, 2);
+  if (Player.in(oven.store, made) >= 10) return p.run(p.take(made, p.held(made) + 20, [oven]));
+  if (room < 8) return p.run(p.wait(5));
+  p.run(p.take(ore, room, p.depots(src, 40)));
+  if (p.held(ore) < room) p.run(p.pick(ore, room - p.held(ore), src));
+  if (!p.held(ore)) return p.run(p.wait(5));
+  p.run(p.walkTo(oven, 2));
   p.send({ type: "deposit", id: oven.id, item: ore, n: Math.min(room, p.held(ore)) });
 }

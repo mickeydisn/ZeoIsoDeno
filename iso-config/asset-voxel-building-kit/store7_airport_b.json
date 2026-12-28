@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le port du ciel: airport",
+  "palette": {},
+  "params": {
+    "of": "store7",
+    "kind": "airport",
+    "from": 6,
+    "count": 6
+  }
+}

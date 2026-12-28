@@ -23,6 +23,8 @@ function placed(p: Placed): Placed {
   if (p.due) q.due = stack(p.due);
   if (p.rise) q.rise = { ...p.rise, due: stack(p.rise.due), got: stack(p.rise.got) };
   if (p.conf) q.conf = structuredClone(p.conf);
+  // a trip that comes back gives its load piece by piece (tradeRoutes.ts)
+  if (p.trade) q.trade = p.trade.map((r) => r.trips ? { ...r, trips: r.trips.map((t) => ({ ...t, load: stack(t.load) })) } : { ...r });
   // its cells and tiles are replaced, never changed in place; the order is filled as time passes
   if (p.part) q.part = { ...p.part };
   if (p.grow) q.grow = { ...p.grow, ...(p.grow.order ? { order: { ...p.grow.order, got: stack(p.grow.order.got) } } : {}), ...(p.grow.cut ? { cut: { ...p.grow.cut } } : {}) };
@@ -42,7 +44,7 @@ const KNOWN = new Set([
   "paths", "bridges", "citizens", "arrivalAt", "moveAt", "noFire", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
-  "home", "spots", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
+  "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
   "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
 ]);
 
@@ -81,5 +83,30 @@ export function cloneForTick(s: GameState): GameState {
   // World systems: these entries are replaced, never changed in place (towns and links are copied whole below)
   // a field added later and not listed here: copied whole, so it can never be shared by mistake
   for (const k of Object.keys(s)) if (!KNOWN.has(k)) (out as unknown as Record<string, unknown>)[k] = structuredClone((s as unknown as Record<string, unknown>)[k]);
+  return out;
+}
+
+const NONE: never[] = [];
+
+/**
+ * The copy for an action done by hand on the map (a path, a building): the whole state, but for the tiles of the
+ * buildings and the routes, two thirds of the time of a full copy in a big city. They are never changed in place by
+ * anything (`reshare_test.ts` runs these actions on a frozen state).
+ */
+export function cloneForHand(s: GameState): GameState {
+  const bare = (z: Citizen) => z.route ? { ...z, route: NONE } : z;
+  const out = structuredClone({
+    ...s,
+    placed: s.placed.map((p) => ({ ...p, cells: NONE, ...(p.grow ? { grow: { ...p.grow, grown: NONE, closed: NONE } } : {}) })),
+    citizens: s.citizens.map(bare),
+    ...(s.robots ? { robots: s.robots.map(bare) } : {}),
+  } as GameState);
+  out.placed.forEach((q, i) => {
+    const p = s.placed[i];
+    q.cells = p.cells;
+    if (q.grow) [q.grow.grown, q.grow.closed] = [p.grow!.grown, p.grow!.closed];
+  });
+  out.citizens.forEach((z, i) => z.route &&= s.citizens[i].route);
+  out.robots?.forEach((z, i) => z.route &&= s.robots![i].route);
   return out;
 }

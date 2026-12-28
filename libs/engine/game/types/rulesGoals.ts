@@ -1,5 +1,7 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts (moved from types.ts). */
 
+import type { QuarterSettings } from "../quarterTypes.ts";
+import type { TradeSettings } from "../tradeTypes.ts";
 import type { DayRules } from "../dayRules.ts";
 import type { LevelCost, LevelRules } from "../levels.ts";
 import type { PATH_KINDS } from "../roads.ts";
@@ -54,6 +56,8 @@ export interface ObjectiveDef {
 
 export interface UnlockDef {
   id: string;
+  /** It waits for the stage `n` (from 1) of this monument to be done. */
+  stage?: { build: string; n: number };
   name: string;
   text: string;
   /** The vials of the research: used one at a time while it runs (Ama takes them from the bag, a school from its stock). */
@@ -137,6 +141,10 @@ export interface AgeDef {
 
 /** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
+  /** The rules of the quarters: places, branches, bonuses and lacks (quarterTypes.ts). Absent: none of them. */
+  quarters?: QuarterSettings;
+  /** Trade with the villages (tradeTypes.ts). Absent: they send gifts. */
+  trade?: TradeSettings;
   /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
   carTiles?: number;
   /** Second towns, links between towns and trains (off when absent: the state of old saves is kept frozen, see townTransport.ts). */

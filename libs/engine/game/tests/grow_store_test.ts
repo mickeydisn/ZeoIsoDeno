@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { STORES1_KINDS, STORES2_KINDS } from "../../generator/building/grow/stores12Kinds.ts";
+import { STORE_KINDS } from "../../generator/building/grow/storeKinds.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
 import { growMissing, growRoom } from "../growing.ts";
@@ -14,6 +14,8 @@ import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { oldHut } from "./helpers.ts";
+import { roomOf, wayTo } from "./growGame.ts";
+import { roomContext } from "../quarterRoom.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 const def = (id: string) => rules.builds.find((b) => b.id === id)!;
@@ -54,6 +56,14 @@ function game(build: string, seed: number) {
   };
   for (let i = 0; i < 20; i++) step();
   placed().level = 3;
+  /** `order`, with what the rules ask before ordered first. */
+  const bring = (kind: string) => {
+    for (let i = 0; i < 12; i++) {
+      const next = wayTo(s, rules, placed(), kind) ?? kind;
+      order(next);
+      if (next === kind) return;
+    }
+  };
   const put = (b: string, x: number, y: number) => {
     fill();
     act({ type: "move", x: x + 1, y });
@@ -62,7 +72,7 @@ function game(build: string, seed: number) {
     act({ type: "work", id, dt: 1000 });
     return id;
   };
-  return { g, order, step, act, put, placed, state: () => s, part: (k: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === k)! };
+  return { g, order, bring, room: () => roomOf(s, rules, placed()), step, act, put, placed, state: () => s, part: (k: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === k)! };
 }
 
 Deno.test("the storage rules hold: capacities are whole stacks of 60", () => {
@@ -75,27 +85,27 @@ Deno.test("the storage rules hold: capacities are whole stacks of 60", () => {
   assert(![...house.needs ?? [], ...house.group ?? []].includes("grenier"));
 });
 
-Deno.test("the storage units cannot go past what the yards allow", () => {
+Deno.test("the storage places are those of the start, and more for each yard; decor takes none", () => {
   for (const [id, kind] of [["grow_store1", "reserve"], ["grow_store2", "granary"]]) {
-    const g = def(id).grows!, known = ["grenier", "lampes", "piece_loft", "piece_well", "piece_well_flower"];
-    const limit = (yards: number) => growRoom(g, [{ kind: "yard", n: yards }, { kind, n: 5 * (yards + 1) }], [], known).kinds.find((k) => k.id === kind)!;
-    assert(!growRoom(g, [{ kind, n: 2 }], [], known).next.includes(kind), "no yard: two only, the first tier");
-    assert(growRoom(g, [{ kind, n: 2 }, { kind: "yard", n: 1 }, { kind: "bench", n: 1 }], [], known).next.includes(kind), "a yard: more");
-    assert(!limit(1).can);
-    // decor never stands in the way of storage
-    assert(growRoom(g, [{ kind: "yard", n: 3 }, { kind: "bench", n: 3 }, { kind: "fence", n: 4 }], [], known).next.includes(kind));
+    const g = def(id).grows!, level = g.levels![0], yard = g.kinds.find((k) => k.id === "yard")!.places!, at = roomContext({ ...newGame(rules), age: 2 }, rules)!;
+    const room = (done: { kind: string; n: number }[]) => growRoom(g, done, [], ["grenier", "lampes"], g.sizes![0], at);
+    const full = [{ kind, n: level.start }];
+    assert(!room(full).next.includes(kind), `${id}: no yard, its own places only`);
+    assert(room(full).next.includes("bench"), "decor and seats stand with no place");
+    assert(room([...full, { kind: "yard", n: 1 }]).next.includes(kind), `${id}: a yard, more`);
+    assert(!room([{ kind, n: level.start + yard }, { kind: "yard", n: 1 }]).next.includes(kind), `${id}: the yard's places taken`);
   }
 });
 
-for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2", "granary", 1380]] as const) {
+for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2", "granary", 900]] as const) {
   Deno.test(`${id}: every kind grows and does its job`, () => {
     const t = game(id, 5), kinds = t.g.kinds.map((k) => k.id);
-    // the tall granary comes with the second tier, after three storages
-    for (const k of ["yard", ...kinds.filter((k) => k !== "loft"), unit, ...kinds.filter((k) => k === "loft")]) t.order(k);
+    for (const k of ["yard", ...kinds, unit]) t.bring(k);
     for (const k of kinds) assert(t.placed().grow!.done.some((d) => d.kind === k), k);
-    // two of the storage kind (five in age 2: stacks, a reserve, two granaries and a tall one)
+    // two of the storage kind (four in age 2: stacks, a reserve and two granaries)
     assertEquals(capacityOf(def(id), t.placed()), def(id).capacity! + more);
-    assertEquals(capacityByAge(def(id), t.placed()).map((c) => c.age), id === "grow_store1" ? [1] : [1, 2]);
+    // every place is told in the list of the window, whether by age or by the things a block takes
+    assertEquals(capacityByAge(def(id), t.placed()).reduce((n, c) => n + c.places, 0), capacityOf(def(id), t.placed()));
     if (id === "grow_store2") {
       const lamp = t.part("lamp"), at = lamp.cells.at(-1)!;
       assert(isLit(t.state(), rules, { ...t.placed(), id: -1, part: undefined, cells: [at], x: at.x, y: at.y }));
@@ -107,9 +117,9 @@ for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2",
       const t = game(id, seed), max = t.g.max;
       const count = () => t.placed().grow!.done.reduce((n, d) => n + d.n, 0);
       for (let i = 0; count() < max && i < max * 2; i++) {
-        const done = t.placed().grow!.done, room = growRoom(t.g, done, [], t.state().unlocks);
-        // yards as soon as they may, then storage, then the rest in turn
-        const k = ["yard", unit].find((k) => room.next.includes(k)) ?? room.next[i % room.next.length];
+        const room = t.room();
+        // storage while there is a place, then a yard for more, then the rest in turn
+        const k = [unit, "yard"].find((k) => room.next.includes(k)) ?? room.next[i % room.next.length];
         t.order(k);
       }
       assertEquals(count(), max, `seed ${seed}: ${JSON.stringify(t.placed().grow!.done)}`);
@@ -117,15 +127,14 @@ for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2",
   });
 }
 
-Deno.test("age 1 has no carriers; in age 2 each relay brings two, and they carry", () => {
+Deno.test("age 1 has no carriers; in age 2 the relay of a store brings two, and they carry", () => {
   assertEquals(def("grow_store1").grows!.kinds.filter((k) => !k.way).map((k) => k.id), ["yard", "reserve", "bench", "well"]);
   rules.builds.find((b) => b.id === "carpenter")!.hidden = undefined; // a lone carpenter, as in older games
   const t = game("grow_store2", 3);
   for (const k of ["yard", "relay"]) t.order(k);
   assertEquals(placesOf(def("relay"), t.part("relay")), 2);
-  for (const k of ["bench", "lamp", "relay"]) t.order(k);
-  const relay = t.part("relay");
-  assertEquals(placesOf(def("relay"), relay), 4);
+  // one relay a store
+  assertEquals(t.room().kinds.find((k) => k.id === "relay")!.can, false);
   // five people housed by a path, a woodpile, and a pine post's worth of wood to bring in
   const homes = [-18, -20, -22, -24, -26].map((x) => oldHut(t.state(), x, -1));
   t.put("woodpile", -30, 1);
@@ -137,7 +146,7 @@ Deno.test("age 1 has no carriers; in age 2 each relay brings two, and they carry
   }
   for (let i = 0; i < 40; i++) t.step();
   const at = () => t.state().citizens.filter((z) => z.job === t.part("relay").id);
-  assertEquals(at().length, 4);
+  assertEquals(at().length, 2);
   // planks waiting at a workshop, for them to bring to the reserves
   const post = t.put("carpenter", -34, 1);
   t.state().placed.find((p) => p.id === post)!.store = [{ id: "plank", n: 8 }];
@@ -169,7 +178,7 @@ function joined(all: ReadonlySet<string>, start: string): Set<string> {
 }
 
 type Answer = Extract<GrowAnswer, { ok: true }>;
-const TILES: Record<string, Readonly<Record<string, { w: number; d: number }>>> = { grow_store1: STORES1_KINDS, grow_store2: STORES2_KINDS };
+const TILES: Record<string, Readonly<Record<string, { w: number; d: number; how?: string }>>> = { grow_store1: STORE_KINDS[1], grow_store2: STORE_KINDS[2] };
 
 /** Every unit stands whole, nothing on another, and each is walked to from the gate. */
 function sound(id: string, res: Answer, list: readonly string[], what: string) {
@@ -180,9 +189,11 @@ function sound(id: string, res: Answer, list: readonly string[], what: string) {
   // each unit is its own block: so many tiles of its name, and as many blocks as units
   for (const k of new Set(list)) {
     const kind = TILES[id][g.kinds.find((q) => q.id === k)!.target], target = g.kinds.find((q) => q.id === k)!.target;
-    const own = stands.filter((c) => new RegExp(`^${target}(Lone\\d|[ABC])`, "i").test(name(c))), units = list.filter((u) => u === k).length;
+    const own = stands.filter((c) => new RegExp(`^${target}(Lone\\d|[ABC]|Head|Tail|Line|Door|Bend|Notch)`, "i").test(name(c))), units = list.filter((u) => u === k).length;
     const per = g.kinds.find((q) => q.id === k)!.group ?? 1;
     if (per > 1) assert(own.length >= units && own.length <= units * per, `${what}: ${own.length} ${k} for ${units} units`);
+    // a store two tiles wide lengthens its house by one row or two
+    else if (kind.how === "slim") assert(own.length >= units * 2 && own.length <= units * 4, `${what}: ${own.length} tiles for ${units} ${k}`);
     else assertEquals(own.length, units * kind.w * kind.d, `${what}: no ${k} lost`);
   }
   const solid = new Set(stands.filter((c) => !/^(Patio|Ground|Core)/.test(name(c))).map(cell));
@@ -224,10 +235,10 @@ Deno.test("a storage is a set of small stores apart: each whole, walked to, and 
 /** Orders of `n` things the rules allow, mostly storage: a yard when the storage asks, one thing in five. */
 function orders(id: string, n: number): string[] {
   const g = def(id).grows!, out: string[] = [];
-  const storage = id === "grow_store1" ? ["reserve"] : ["granary", "reserve", "stock", "loft"];
+  const storage = id === "grow_store1" ? ["reserve"] : ["granary", "reserve", "stock"];
   const things = id === "grow_store1" ? ["bench", "well"] : ["relay", "bench", "lamp", "well"];
   for (let i = 0; out.length < n; i++) {
-    const next = growRoom(g, out.map((kind) => ({ kind, n: 1 })), [], ["grenier", "lampes", "piece_loft", "piece_well", "piece_well_flower"]).next;
+    const next = growRoom(g, out.map((kind) => ({ kind, n: 1 })), [], ["grenier", "lampes", "piece_well", "piece_well_flower"]).next;
     const turn = (list: string[]) => list.map((_, j) => list[(i + j) % list.length]).find((k) => next.includes(k));
     out.push((i % 5 === 3 ? turn(things) : undefined) ?? turn(storage) ?? (next.includes("yard") ? "yard" : turn(things) ?? next[0]));
   }
@@ -252,27 +263,6 @@ function raise(id: string, list: string[], seed: number, each: (res: Extract<Gro
     each(res, i);
   });
 }
-
-Deno.test("the tall granary comes with the second tier, and a few only", () => {
-  const g = def("grow_store2").grows!;
-  assertEquals(g.tiers!.map((t) => t.most.loft), [0, 1, 3, 5]);
-  assert(!growRoom(g, [{ kind: "granary", n: 2 }], [], ["grenier", "piece_loft"]).next.includes("loft"), "not before three storages");
-  assert(growRoom(g, [{ kind: "granary", n: 2 }, { kind: "reserve", n: 1 }], [], ["grenier", "piece_loft"]).next.includes("loft"));
-  const full = orders("grow_store2", g.max);
-  assertEquals(full.filter((k) => k === "loft").length, 5);
-});
-
-Deno.test("a tall granary holds 480 more, for the goods of age 2", () => {
-  const t = game("grow_store2", 5);
-  for (const k of ["yard", "granary", "stock", "reserve"]) t.order(k);
-  const before = capacityByAge(def("grow_store2"), t.placed());
-  t.order("loft");
-  const after = capacityByAge(def("grow_store2"), t.placed());
-  assertEquals(after.map((c) => c.age), [1, 2]);
-  assertEquals(capacityOf(def("grow_store2"), t.placed()), def("grow_store2").capacity! + 120 + 180 + 300 + 480);
-  assertEquals(after[1].places, before[1].places + 480);
-  assertEquals(after[0], before[0]);
-});
 
 Deno.test("a storage stays sound up to its full size, every order finding room", () => {
   for (const id of ["grow_store1", "grow_store2"]) {

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Harvest Camp: fishing_quay",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_fishing_quay_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_fishing_quay_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-harvest1_fishing_quay_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_fishing_quay_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "harvest1_fishing_quay" }
+}

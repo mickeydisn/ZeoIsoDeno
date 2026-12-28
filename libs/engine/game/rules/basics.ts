@@ -9,6 +9,8 @@ import { checkMachineSettings } from "../rulesMachines.ts";
 import { type AgeDef, type HarvestRule, type ItemDef, type Recipe } from "../types.ts";
 import { lifeSettings } from "../lifeRules.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
+import { quarterSettings } from "./quarters.ts";
+import type { TradeSettings } from "../tradeTypes.ts";
 
 /** The settings of the file: reaches, speeds, the clock, arrivals and the machines' settings. */
 export function checkSettings(ctx: RulesCtx): void {
@@ -59,7 +61,15 @@ export function checkSettings(ctx: RulesCtx): void {
       upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, underMax: d.underMax, // machines
     };
     checkMachineSettings(r, s, rules.settings, d);
+    if (s.quarters !== undefined) rules.settings.quarters = quarterSettings(r, s.quarters, "settings.quarters");
+    if (s.trade !== undefined) rules.settings.trade = tradeSettings(r, s.trade);
   } else r.bad("settings", "missing");
+}
+
+function tradeSettings(r: RulesCtx["r"], raw: unknown): TradeSettings {
+  const s = isObject(raw) ? raw : {};
+  const num = (key: string, def: number, min: number, max: number) => s[key] === undefined ? def : r.num(s[key], `settings.trade.${key}`, def, min, max);
+  return { keep: num("keep", 20, 0, 100000), most: num("most", 4, 1, 100), postMost: num("postMost", 6, 1, 100), speed: num("speed", 2, 0.1, 100), stay: num("stay", 10, 0, 36000) };
 }
 
 /** The ages of the file: their ids and names, and the age the game starts in. */

@@ -50,7 +50,7 @@ function put(s: GameState, build: string, x: number, y: number, view?: WorldView
 function hamlet(parts: [name: string, build: string, x: number, view?: WorldView][]) {
   let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 100, stone: 100, fiber: 60, rope: 40, plank: 200, cutstone: 120, brick: 0, bucket: 10, peg: 10, thatch: 10, pot: 10, hinge: 10, wheel: 10, lamp: 10 });
   // l'âge 2, la hotte et les mines sont déjà là
-  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron", "camp_lin", "four_briques", "bas_fourneau", "fosse_goudron"] };
+  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron", "camp_lin", "four_briques", "bas_fourneau", "fosse_goudron", "stonepicker"] };
   const id: Record<string, number> = {};
   for (const [name, build, x, view] of [["hut1", "grow_home1", 0], ["hut2", "grow_home1", -2], ["hut3", "grow_home1", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
     const y = name.startsWith("hut") || name === "fire" ? -1 : 1;
@@ -216,7 +216,8 @@ Deno.test("sous un arbre sur huit : des racines, en plus du bois (les réglages 
 });
 
 Deno.test("les grands ouvrages : une quête par étape, lue sur le chantier ; une partie qui les a déjà bâtis les passe", () => {
-  for (const [build, steps] of [["viaduct", 3], ["antenna", 3], ["launchpad", 5]] as const) {
+  // the viaduct is no longer a monument: it is a key of the warehouses
+  for (const [build, quarter, steps] of [["antenna", "grow_research5", 4], ["launchpad", "grow_research7", 5]] as const) {
     const def = R.builds.find((b) => b.id === build)!;
     assertEquals(def.stages?.length, steps);
     const quests = R.objectives.filter((o) => o.when.type === "stage" && o.when.build === build);
@@ -225,9 +226,9 @@ Deno.test("les grands ouvrages : une quête par étape, lue sur le chantier ; un
     const s = newGame(R, { seed: 1 }), site = { id: 999, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: false, progress: 0, stage: 1, store: [] };
     const of = (part: Partial<typeof site>) => progressOf(quests[0].when, { ...s, placed: [...s.placed, { ...site, ...part }] }, R).have;
     assertEquals([of({}), of({ progress: 1 / steps }), of({ progress: 1, built: true })], [0, 1, steps]);
-    // the chain: each step leads to the next, the last one to "built"
+    // the chain: each step leads to the next, the last one to the block grown in its quarter
     let at = quests[0];
     for (let i = 0; i < quests.length; i++) at = R.objectives.find((o) => o.id === at.next)!;
-    assertEquals(at.when, { type: "built", build, n: 1 });
+    assertEquals(at.when, { type: "grown", build: quarter, n: 1, kind: build });
   }
 });
