@@ -8,7 +8,13 @@
         { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_wall_0_0", "keyR": 0, "h": 0 }] },
         {
           "weight": 1,
-          "assets": [{ "key": "3d-research5_antenna_c_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_antenna_c_wall_1_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-research5_antenna_c_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_c_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_c_wall_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_c_wall_1_10", "keyR": 0, "h": 10 },
+            { "key": "3d-research5_antenna_c_wall_1_11", "keyR": 0, "h": 11 }
+          ]
         },
         {
           "weight": 1,
@@ -19,7 +25,12 @@
             { "key": "3d-research5_antenna_c_wall_2_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_wall_2_4", "keyR": 0, "h": 4 },
             { "key": "3d-research5_antenna_c_wall_2_5", "keyR": 0, "h": 5 },
-            { "key": "3d-research5_antenna_c_wall_2_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_wall_2_6", "keyR": 0, "h": 6 },
+            { "key": "3d-research5_antenna_c_wall_2_7", "keyR": 0, "h": 7 },
+            { "key": "3d-research5_antenna_c_wall_2_8", "keyR": 0, "h": 8 },
+            { "key": "3d-research5_antenna_c_wall_2_9", "keyR": 0, "h": 9 },
+            { "key": "3d-research5_antenna_c_wall_2_10", "keyR": 0, "h": 10 },
+            { "key": "3d-research5_antenna_c_wall_2_11", "keyR": 0, "h": 11 }
           ]
         }
       ]
@@ -31,12 +42,17 @@
           "assets": [
             { "key": "3d-research5_antenna_c_door_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-research5_antenna_c_door_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-research5_antenna_c_door_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-research5_antenna_c_door_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_door_0_4", "keyR": 0, "h": 4 },
             { "key": "3d-research5_antenna_c_door_0_5", "keyR": 0, "h": 5 },
             { "key": "3d-research5_antenna_c_door_0_6", "keyR": 0, "h": 6 },
-            { "key": "3d-research5_antenna_c_door_0_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_door_0_7", "keyR": 0, "h": 7 },
+            { "key": "3d-research5_antenna_c_door_0_8", "keyR": 0, "h": 8 },
+            { "key": "3d-research5_antenna_c_door_0_9", "keyR": 0, "h": 9 },
+            { "key": "3d-research5_antenna_c_door_0_10", "keyR": 0, "h": 10 },
+            { "key": "3d-research5_antenna_c_door_0_11", "keyR": 0, "h": 11 },
+            { "key": "3d-research5_antenna_c_door_0_12", "keyR": 0, "h": 12 },
+            { "key": "3d-research5_antenna_c_door_0_13", "keyR": 0, "h": 13 }
           ]
         },
         {
@@ -47,20 +63,36 @@
             { "key": "3d-research5_antenna_c_door_1_2", "keyR": 0, "h": 2 },
             { "key": "3d-research5_antenna_c_door_1_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_door_1_4", "keyR": 0, "h": 4 },
-            { "key": "3d-research5_antenna_c_door_1_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_door_1_6", "keyR": 0, "h": 6 },
+            { "key": "3d-research5_antenna_c_door_1_10", "keyR": 0, "h": 10 }
           ]
         },
-        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_door_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_c_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_c_door_2_11", "keyR": 0, "h": 11 }
+          ]
+        }
       ]
     },
     "corner": {
       "variants": [
-        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_corner_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_c_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_c_corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-research5_antenna_c_corner_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_corner_1_1", "keyR": 0, "h": 1 }
+            { "key": "3d-research5_antenna_c_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_c_corner_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research5_antenna_c_corner_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research5_antenna_c_corner_1_11", "keyR": 0, "h": 11 }
           ]
         },
         {
@@ -71,7 +103,10 @@
             { "key": "3d-research5_antenna_c_corner_2_2", "keyR": 0, "h": 2 },
             { "key": "3d-research5_antenna_c_corner_2_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_corner_2_4", "keyR": 0, "h": 4 },
-            { "key": "3d-research5_antenna_c_corner_2_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_corner_2_5", "keyR": 0, "h": 5 },
+            { "key": "3d-research5_antenna_c_corner_2_6", "keyR": 0, "h": 6 },
+            { "key": "3d-research5_antenna_c_corner_2_7", "keyR": 0, "h": 7 },
+            { "key": "3d-research5_antenna_c_corner_2_10", "keyR": 0, "h": 10 }
           ]
         }
       ]
@@ -86,7 +121,10 @@
             { "key": "3d-research5_antenna_c_inner-corner_0_2", "keyR": 0, "h": 2 },
             { "key": "3d-research5_antenna_c_inner-corner_0_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_inner-corner_0_4", "keyR": 0, "h": 4 },
-            { "key": "3d-research5_antenna_c_inner-corner_0_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_inner-corner_0_5", "keyR": 0, "h": 5 },
+            { "key": "3d-research5_antenna_c_inner-corner_0_6", "keyR": 0, "h": 6 },
+            { "key": "3d-research5_antenna_c_inner-corner_0_7", "keyR": 0, "h": 7 },
+            { "key": "3d-research5_antenna_c_inner-corner_0_10", "keyR": 0, "h": 10 }
           ]
         },
         {
@@ -97,27 +135,34 @@
             { "key": "3d-research5_antenna_c_inner-corner_1_2", "keyR": 0, "h": 2 },
             { "key": "3d-research5_antenna_c_inner-corner_1_3", "keyR": 0, "h": 3 },
             { "key": "3d-research5_antenna_c_inner-corner_1_4", "keyR": 0, "h": 4 },
-            { "key": "3d-research5_antenna_c_inner-corner_1_7", "keyR": 0, "h": 7 }
+            { "key": "3d-research5_antenna_c_inner-corner_1_6", "keyR": 0, "h": 6 },
+            { "key": "3d-research5_antenna_c_inner-corner_1_10", "keyR": 0, "h": 10 },
+            { "key": "3d-research5_antenna_c_inner-corner_1_11", "keyR": 0, "h": 11 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-research5_antenna_c_inner-corner_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_inner-corner_2_1", "keyR": 0, "h": 1 }
+            { "key": "3d-research5_antenna_c_inner-corner_2_11", "keyR": 0, "h": 11 }
           ]
         }
       ]
     },
     "inside": {
       "variants": [
-        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_inside_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_antenna_c_inside_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_antenna_c_inside_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-research5_antenna_c_inside_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_inside_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-research5_antenna_c_inside_1_2", "keyR": 0, "h": 2 }
+            { "key": "3d-research5_antenna_c_inside_1_1", "keyR": 0, "h": 1 }
           ]
         },
         {
@@ -125,7 +170,7 @@
           "assets": [
             { "key": "3d-research5_antenna_c_inside_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-research5_antenna_c_inside_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-research5_antenna_c_inside_2_2", "keyR": 0, "h": 2 }
+            { "key": "3d-research5_antenna_c_inside_2_11", "keyR": 0, "h": 11 }
           ]
         }
       ]
@@ -136,34 +181,24 @@
           "weight": 1,
           "assets": [
             { "key": "3d-research5_antenna_c_single_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_single_0_1", "keyR": 0, "h": 1 }
+            { "key": "3d-research5_antenna_c_single_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_c_single_0_11", "keyR": 0, "h": 11 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-research5_antenna_c_single_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_single_1_1", "keyR": 0, "h": 1 }
+            { "key": "3d-research5_antenna_c_single_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_antenna_c_single_1_11", "keyR": 0, "h": 11 }
           ]
         },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-research5_antenna_c_single_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_single_2_1", "keyR": 0, "h": 1 }
-          ]
-        }
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_single_2_0", "keyR": 0, "h": 0 }] }
       ]
     },
     "single-door": {
       "variants": [
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-research5_antenna_c_single-door_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_single-door_0_1", "keyR": 0, "h": 1 }
-          ]
-        },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_single-door_0_0", "keyR": 0, "h": 0 }] },
         {
           "weight": 1,
           "assets": [
@@ -182,13 +217,7 @@
     },
     "corner-door": {
       "variants": [
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-research5_antenna_c_corner-door_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_corner-door_0_1", "keyR": 0, "h": 1 }
-          ]
-        },
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_corner-door_0_0", "keyR": 0, "h": 0 }] },
         {
           "weight": 1,
           "assets": [
@@ -196,13 +225,7 @@
             { "key": "3d-research5_antenna_c_corner-door_1_1", "keyR": 0, "h": 1 }
           ]
         },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-research5_antenna_c_corner-door_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-research5_antenna_c_corner-door_2_1", "keyR": 0, "h": 1 }
-          ]
-        }
+        { "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_corner-door_2_0", "keyR": 0, "h": 0 }] }
       ]
     }
   },

@@ -2,7 +2,7 @@
  * The great works that open an age, drawn stage by stage as the rules build them (`stages` of the monument): each stage
  * adds its part to the one before, and the last one is the finished monument, which the growing quarter lays tile by tile.
  * `hall` (age 2, 6 x 6) and `belfry` (age 3, 5 x 5): foundations, frame, finishing. `lighthouse` (age 5, 5 x 5): foundations, tower, lantern, keeper's
- * house, machinery, rails and winches. `antenna` (age 6, 6 x 6): base, mast, signal, rail relay. What is only there while
+ * house, machinery, rails and winches. `antenna` (age 6, 6 x 6): a floor of the mast at each stage, then its crown. What is only there while
  * one builds (scaffolds, heaps) is apart. x east, y south (the front), z up, the origin in the middle. Pure.
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
@@ -325,78 +325,113 @@ const belfry: Monument = {
 
 // ---------- the antenna ----------
 
-const MX = 0.45, MY = -0.55, BASE = 0.42, HIGH = 6.6, SECTIONS = 5;
-const half = (z: number): number => 0.98 - (0.8 * (z - BASE)) / (HIGH - BASE);
-const legs = (z: number): Vec3[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [MX + x * half(z), MY + y * half(z), z]);
-/** A dish on the mast or on its foot, turned by `a` about z, its face up by a part. */
+/** The middle of the great mast, and the heights of its two decks, of its head and of the point of its needle. */
+const MX = 0.25, MY = -0.45, SPRING = 0.72, DECK1 = 3.2, DECK2 = 6.3, HEAD = 9.6, ORB = 10.55, TIP = 13.2;
+/** The half width of the mast at `z`: wide at the foot, drawn in as it rises. */
+const half = (z: number): number => 0.17 + 1.85 * Math.exp(-z / 3.3);
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+const legs = (z: number): Vec3[] => CORNERS.map(([x, y]) => [MX + x * half(z), MY + y * half(z), z]);
+const PIER = half(SPRING);
+const around = (n: number, r: number, z: number): Vec3[] => Array.from({ length: n + 1 }, (_, i) => [MX + Math.cos((i / n) * TAU) * r, MY + Math.sin((i / n) * TAU) * r, z]);
+const ring = (role: string, r: number, z: number, w: number, n = 28, gaps = 0): Primitive[] => {
+  const at = around(n, r, z);
+  return at.slice(0, n).flatMap((p, i) => gaps && i % gaps >= gaps - 2 ? [] : [beam(role, p, at[i + 1], w)]);
+};
+/** A lattice tower from `z0` to `z1` in `n` panels, its legs curved, its colour changing every `band` panels. */
+function lattice(z0: number, z1: number, n: number, r: number, roles: string[], band = 2): Primitive[] {
+  const out: Primitive[] = [], h = (z1 - z0) / n;
+  for (let k = 0; k < n; k++) {
+    const a = legs(z0 + k * h), b = legs(z0 + (k + 1) * h), role = roles[Math.floor(k / band) % roles.length];
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      out.push(rod(a[i], b[i], r, r * 0.95, role, 8), rod(a[i], b[j], r * 0.36, r * 0.36, role, 5), rod(a[j], b[i], r * 0.36, r * 0.36, role, 5), rod(b[i], b[j], r * 0.42, r * 0.42, role, 5));
+    }
+  }
+  return out;
+}
+/** A deck round the mast at `z`: its floor, its rail of brass, its lamps. */
+function deck(z: number): Primitive[] {
+  const s = half(z) + 0.36, rail = z + 0.34;
+  const at: Vec3[] = CORNERS.map(([x, y]) => [MX + x * s, MY + y * s, rail]);
+  return [
+    box("copperDark", 2 * s - 0.1, 2 * s - 0.1, 0.1, MX, MY, z - 0.14), box("white", 2 * s + 0.08, 2 * s + 0.08, 0.13, MX, MY, z - 0.04),
+    ...at.flatMap((p, i) => {
+      const q = at[(i + 1) % 4], mid: Vec3 = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, rail];
+      return [beam("brass", p, q, 0.06), ...[p, mid].map((c) => rod([c[0], c[1], z + 0.08], [c[0], c[1], rail], 0.022, 0.022, "brass", 5)), cyl("lit", 0.08, 0.13, p[0], p[1], rail, 8)];
+    }),
+  ];
+}
+/** The great arch between two legs of the foot, on each of the four sides. */
+function arches(): Primitive[] {
+  const out: Primitive[] = [], N = 14;
+  for (let side = 0; side < 4; side++) {
+    const pt = (i: number, lift: number): Vec3 => {
+      const t = i / N, z = 0.95 + Math.sin(t * Math.PI) * 1.65 + lift, s = half(z), u = (2 * t - 1) * s;
+      return [[MX + u, MY - s, z], [MX + s, MY + u, z], [MX - u, MY + s, z], [MX - s, MY - u, z]][side] as Vec3;
+    };
+    for (let i = 0; i < N; i++) out.push(beam("white", pt(i, 0), pt(i + 1, 0), 0.13), beam("brass", pt(i, 0.2), pt(i + 1, 0.2), 0.06));
+    for (let i = 2; i < N; i += 2) out.push(rod(pt(i, 0), pt(i, 0.2), 0.02, 0.02, "white", 5));
+  }
+  return out;
+}
+/** A dish turned by `a` about z, its face up by a part. */
 const dish = (x: number, y: number, z: number, r: number, a: number): Primitive[] =>
   moved(turned([
-    { shape: "lathe", sides: 16, role: "mastWhite", pos: [0, 0, 0], rot: [-1.0, 0, 0], profile: [[0.02, 0], [r * 0.6, r * 0.12], [r, r * 0.36]] }, { shape: "lathe", sides: 16, role: "concreteB", pos: [0, -0.03, -0.02], rot: [-1.0, 0, 0], profile: [[r * 0.98, r * 0.33], [r * 0.6, r * 0.08], [0.02, -0.03]] },
-    rod([0, 0, 0], [0, r * 0.72, r * 0.47], 0.02, 0.02, "iron", 5), rock("brass", 0, r * 0.74, r * 0.48, 0.07, 0.07, 0.07, () => 0.5, 0, 1),
+    { shape: "lathe", sides: 18, role: "mastWhite", pos: [0, 0, 0], rot: [-1.0, 0, 0], profile: [[0.02, 0], [r * 0.6, r * 0.12], [r, r * 0.36]] }, { shape: "lathe", sides: 18, role: "concreteB", pos: [0, -0.03, -0.02], rot: [-1.0, 0, 0], profile: [[r * 0.98, r * 0.33], [r * 0.6, r * 0.08], [0.02, -0.03]] },
+    rod([0, 0, 0], [0, r * 0.72, r * 0.47], 0.025, 0.025, "iron", 5), rock("brass", 0, r * 0.74, r * 0.48, 0.09, 0.09, 0.09, () => 0.5, 0, 1),
   ], a), x, y, z);
-const ANCHORS = [[2.55, -2.6], [2.6, 0.75], [-1.75, -2.6], [-0.2, 2.6]];
+/** A ball of light. */
+const globe = (z: number, r: number): Primitive => ({ shape: "lathe", sides: 18, role: "lit", pos: [MX, MY, z], profile: Array.from({ length: 9 }, (_, i) => [Math.max(0.02, Math.sin((i / 8) * Math.PI) * r), -Math.cos((i / 8) * Math.PI) * r]) });
+
+/** What waits by the foot of the mast while one builds. */
+const pile = (): Primitive[] => [...crate(2.3, 2.0, 0.06, 0.42, 0.2), ...crate(1.85, 2.3, 0.06, 0.34, 0.5), ...Array.from({ length: 4 }, (_, i) => box("mastRed", 1.5, 0.11, 0.11, -1.0 + Math.floor(i / 2) * 0.05, 2.2 + (i % 2) * 0.16, 0.06 + Math.floor(i / 2) * 0.11))];
+/** The crane at the top of what is built, its girder hanging beside the mast. */
+const crane = (z: number): Primitive[] => {
+  const x = MX + half(z) + 0.55, y = MY + half(z) + 0.55;
+  return [beam("polePale", [MX, MY, z], [MX, MY, z + 1.1], 0.09), beam("polePale", [MX, MY, z + 1.05], [x, y, z + 1.2], 0.08), rod([x, y, z + 1.18], [x, y, z - 0.6], 0.014, 0.014, "rope", 4), box("mastWhite", 0.5, 0.1, 0.1, x, y, z - 0.68)];
+};
 
 const antenna: Monument = {
   w: 6,
   d: 6,
   stages: [
-    // the base: the slab, four feet of concrete, the anchors, the room of the machines
+    // the first floor: the terrace, the piers, the house of the machines under its dome, the legs and their arches, a deck
     () => {
-      const x0 = 1.0, x1 = 2.4, y0 = 1.15, y1 = 2.2, z = 0.14, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-      return [
-        slab("gravel", round([-2.9, 2.9, -2.9, 2.9], 0.6), 0, 0.06), slab("concreteB", round([-1.95, 2.8, -2.8, 2.8], 0.5), 0.06, 0.1), slab("concrete", round([-1.88, 2.73, -2.73, 2.73], 0.46), 0.1, 0.14), slab("concreteB", disc(1.55, MX, MY, 24), 0.14, 0.18),
-        ...legs(BASE).flatMap(([x, y]) => [box("concrete", 0.5, 0.5, 0.18, x, y, 0.16), box("concreteB", 0.32, 0.32, 0.1, x, y, 0.34)]), ...ANCHORS.map(([x, y]) => box("concreteB", 0.3, 0.3, 0.26, x, y, 0.1)),
-        box("concreteB", x1 - x0 + 0.1, y1 - y0 + 0.1, 0.1, mx, my, z), box("white", x1 - x0, y1 - y0, 0.85, mx, my, z + 0.1), box("teal", x1 - x0 + 0.02, y1 - y0 + 0.02, 0.12, mx, my, z + 0.2), box("concrete", x1 - x0 + 0.2, y1 - y0 + 0.2, 0.09, mx, my, z + 0.95), box("steelBlue", 0.5, 0.4, 0.2, mx + 0.25, my, z + 1.04),
-        box("teal", 0.3, 0.05, 0.62, 1.3, y1 + 0.01, z + 0.1), ...[1.8, 2.12].map((x) => box("glass", 0.22, 0.05, 0.26, x, y1 + 0.01, z + 0.5)), box("glass", 0.05, 0.4, 0.26, x0 - 0.01, my, z + 0.5), rod([1.6, y0, 0.18], [0.9, 0.1, 0.18], 0.05, 0.05, "iron", 6),
+      const out: Primitive[] = [
+        slab("gravel", round([-2.95, 2.95, -2.95, 2.95], 0.6), 0, 0.06), slab("concreteB", round([-1.95, 2.85, -2.65, 1.75], 0.3), 0.06, 0.2), slab("concrete", round([-1.82, 2.72, -2.52, 1.62], 0.24), 0.2, 0.3),
+        ...[0, 1, 2].map((i) => box("concrete", 1.5 + i * 0.16, 0.17, 0.08, MX, 1.82 + i * 0.16, 0.2 - i * 0.07)),
       ];
-    },
-    // the mast: red and white, its floors, its ladder, its stays
-    () => {
-      const out: Primitive[] = [], h = (HIGH - BASE) / SECTIONS;
-      for (let k = 0; k < SECTIONS; k++) {
-        const z = BASE + k * h, a = legs(z), b = legs(z + h), m = legs(z + h / 2), role = k % 2 ? "mastWhite" : "mastRed", r = 0.075 - k * 0.008;
-        for (let i = 0; i < 4; i++) {
-          const j = (i + 1) % 4;
-          out.push(rod(a[i], b[i], r, r - 0.006, role, 6), rod(a[i], b[j], r * 0.5, r * 0.5, role, 5), rod(a[j], b[i], r * 0.5, r * 0.5, role, 5), rod(m[i], m[j], r * 0.45, r * 0.45, role, 5));
-        }
-        const s = half(z + h);
-        out.push(box("steelBlue", 2 * s + 0.24, 2 * s + 0.24, 0.07, MX, MY, z + h - 0.03));
+      for (const [x, y] of CORNERS) {
+        const px = MX + x * PIER, py = MY + y * PIER;
+        out.push(box("brickA", 0.74, 0.74, 0.3, px, py, 0.3), box("copper", 0.78, 0.78, 0.07, px, py, 0.5), box("brickA", 0.56, 0.56, 0.12, px, py, 0.57), box("white", 0.64, 0.64, 0.09, px, py, 0.68));
       }
-      out.push(rod([MX, MY, HIGH], [MX, MY, HIGH + 0.95], 0.06, 0.035, "mastWhite", 8));
-      for (const [x, y] of ANCHORS) out.push(rod([x, y, 0.34], [MX + Math.sign(x - MX) * half(4.1), MY + Math.sign(y - MY) * half(4.1), 4.1], 0.014, 0.014, "iron", 4));
+      out.push(cyl("brickA", 0.84, 0.72, MX, MY, 0.3, 8), cyl("white", 0.92, 0.1, MX, MY, 1.02, 8), { shape: "lathe", sides: 16, role: "copper", pos: [MX, MY, 1.12], profile: [[0.8, 0], [0.72, 0.28], [0.5, 0.5], [0.24, 0.62], [0.02, 0.66]] }, cyl("brass", 0.1, 0.22, MX, MY, 1.76, 8));
+      for (let i = 0; i < 8; i++) if (i !== 2) out.push(...moved(turned([box("lit", 0.2, 0.05, 0.36, 0, 0.8, 0.5)], (i * Math.PI) / 4), MX, MY, 0));
+      out.push(box("teal", 0.36, 0.08, 0.5, MX, MY + 0.8, 0.3), ...lattice(SPRING, DECK1, 4, 0.125, ["mastRed"]), ...arches(), ...deck(DECK1));
       return out;
     },
-    // the signal: the dishes, the red lamps, the waves that leave the top
+    // the second floor: the white mast from the first deck to the second
+    () => [...lattice(DECK1, DECK2, 5, 0.09, ["mastWhite"]), ...deck(DECK2)],
+    // the third floor: the needle of red and white, its head
+    () => [...lattice(DECK2, HEAD, 6, 0.062, ["mastRed", "mastWhite"]), box("white", 2 * half(HEAD) + 0.3, 2 * half(HEAD) + 0.3, 0.12, MX, MY, HEAD)],
+    // the signal: the ball of light in its rings, two dishes high up, the banners, the lamps of the square, the waves
     () => {
-      const out: Primitive[] = [...dish(MX - 0.55, MY + 0.55, 3.2, 0.5, Math.PI / 4), ...dish(MX - 0.4, MY - 0.45, 4.5, 0.38, (3 * Math.PI) / 4), ...dish(MX + 0.45, MY + 0.4, 4.45, 0.36, -Math.PI / 4)];
-      // the great dish at the foot, on its yoke
-      out.push(cyl("concrete", 0.36, 0.16, -1.15, -1.75, 0.14, 12), cyl("steelBlue", 0.12, 0.75, -1.15, -1.75, 0.3, 10), ...dish(-1.15, -1.75, 1.1, 0.88, Math.PI / 3.2));
-      out.push(cyl("mastRed", 0.15, 0.2, MX, MY, HIGH + 0.93, 10), cyl("lit", 0.11, 0.12, MX, MY, HIGH + 1.13, 10));
-      for (const s of [-1, 1]) out.push(cyl("lit", 0.07, 0.12, MX + s * 0.62, MY + s * 0.62, BASE + 2.5, 8));
-      for (const [r, z] of [[0.55, HIGH + 0.75], [0.95, HIGH + 1.0]]) for (let i = 0; i < 24; i++) if (i % 6 < 4) {
-        const p = (k: number): Vec3 => [MX + Math.cos((k / 24) * TAU) * r, MY + Math.sin((k / 24) * TAU) * r, z];
-        out.push(beam("wave", p(i), p(i + 1.05), 0.06));
+      const out: Primitive[] = [
+        cyl("brass", 0.17, 0.3, MX, MY, HEAD + 0.12, 10), globe(ORB, 0.52), ...ring("brass", 0.72, ORB, 0.09), ...ring("copper", 0.6, ORB + 0.36, 0.05), ...ring("copper", 0.6, ORB - 0.36, 0.05),
+        ...[0, 1, 2, 3].map((i) => rod([MX, MY, HEAD + 0.3], [MX + Math.cos((i * TAU) / 4) * 0.72, MY + Math.sin((i * TAU) / 4) * 0.72, ORB], 0.035, 0.035, "brass", 6)),
+        rod([MX, MY, ORB + 0.45], [MX, MY, TIP], 0.085, 0.025, "brass", 8), ...ring("brass", 0.26, ORB + 1.05, 0.05, 12), ...ring("brass", 0.17, ORB + 1.55, 0.04, 12), cyl("red", 0.09, 0.16, MX, MY, TIP, 8),
+        ...ring("wave", 1.3, ORB + 0.3, 0.07, 32, 8), ...ring("wave", 1.95, ORB + 0.62, 0.065, 40, 8),
+        ...dish(MX - 0.45, MY + 0.55, DECK2 + 0.45, 0.4, Math.PI / 4), ...dish(MX + 0.6, MY + 0.45, DECK2 + 0.42, 0.33, -Math.PI / 4),
+      ];
+      for (const x of [-0.55, 0.55]) {
+        const y = MY + half(DECK1) + 0.42, z = DECK1 - 0.62;
+        out.push(box("bannerR", 0.3, 0.04, 0.95, MX + x, y, z - 0.35), box("bannerO", 0.3, 0.05, 0.09, MX + x, y + 0.005, z + 0.2), box("brass", 0.4, 0.06, 0.05, MX + x, y, z + 0.6));
       }
+      for (const [lx, ly] of [[-1.0, 2.2], [1.5, 2.2], [-2.4, 0.9], [-2.4, -1.8], [2.75, -2.5]]) out.push(rod([lx, ly, 0.06], [lx, ly, 0.95], 0.04, 0.03, "iron", 6), cyl("lit", 0.09, 0.15, lx, ly, 0.95, 8), cyl("brass", 0.12, 0.05, lx, ly, 1.1, 8));
       return out;
     },
-    // the relay of the rail: the line, its brick house, its signal, a small railcar
-    () => {
-      const x = -2.4, z = 0.06, x0 = -1.65, x1 = -0.55, y0 = 1.1, y1 = 2.1, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-      return [
-        ...track(x, -2.85, 2.85, z), ...wheels(x, [-0.55, 0.15], z + 0.22), box("steelBlue", 0.62, 1.15, 0.12, x, -0.2, z + 0.3), box("teal", 0.56, 0.7, 0.42, x, -0.38, z + 0.42), box("glass", 0.58, 0.5, 0.18, x, -0.38, z + 0.6), box("white", 0.64, 0.8, 0.07, x, -0.38, z + 0.84), ...crate(x, 0.2, z + 0.42, 0.28),
-        box("concreteB", x1 - x0 + 0.1, y1 - y0 + 0.1, 0.1, mx, my, 0.14), box("brickA", x1 - x0, y1 - y0, 0.72, mx, my, 0.24), ...slopes(x0, x1, y0, y1, 0.96, 0.42, "brickA"), box("teal", 0.3, 0.05, 0.55, -1.3, y1 + 0.01, 0.22), box("lit", 0.26, 0.05, 0.24, -0.85, y1 + 0.01, 0.5), box("lit", 0.05, 0.3, 0.24, x0 - 0.01, my, 0.5),
-        // the arm of the signal by the line, the wire from the relay to the mast
-        rod([-1.95, 2.45, 0.1], [-1.95, 2.45, 1.9], 0.05, 0.04, "mastWhite", 8), box("mastRed", 0.5, 0.05, 0.13, -1.72, 2.45, 1.68), box("mastWhite", 0.08, 0.06, 0.13, -1.62, 2.455, 1.68), cyl("lit", 0.07, 0.1, -1.95, 2.45, 1.9, 8),
-        rod([-1.1, 1.6, 1.38], [-1.1, 1.6, 1.95], 0.035, 0.03, "iron", 6), rod([-1.1, 1.6, 1.92], [MX - half(2.6), MY + half(2.6), 2.6], 0.014, 0.014, "iron", 4),
-      ];
-    },
   ],
-  site: [
-    () => [...crate(-1.2, 1.5, 0.14, 0.42, 0.2), ...crate(-0.7, 1.75, 0.14, 0.34, 0.5), ...Array.from({ length: 4 }, (_, i) => box("mastRed", 0.1, 1.5, 0.1, -1.4 + (i % 2) * 0.16, -1.7, 0.14 + Math.floor(i / 2) * 0.11)), ...stoneBlock(-1.0, -0.4, -2.3, -1.9, 0.3, 0.14, "concreteB")],
-    () => [...crate(-1.2, 1.5, 0.14, 0.42, 0.2), ...Array.from({ length: 3 }, (_, i) => box("mastWhite", 0.1, 1.4, 0.1, -1.4 + i * 0.16, -1.7, 0.14)), rod([MX + 0.35, MY + 0.35, HIGH], [MX + 0.35, MY + 0.35, HIGH + 0.7], 0.04, 0.04, "polePale", 5), beam("polePale", [MX + 0.35, MY + 0.35, HIGH + 0.7], [MX - 0.4, MY + 0.9, HIGH + 0.75], 0.06), rod([MX - 0.38, MY + 0.88, HIGH + 0.72], [MX - 0.38, MY + 0.88, HIGH - 0.6], 0.012, 0.012, "rope", 4)],
-    () => [...crate(-1.2, 1.5, 0.14, 0.42, 0.2), rod([-0.75, 1.75, 0.3], [-0.55, 1.75, 0.3], 0.18, 0.18, "copper", 12)],
-    () => [...[0, 1, 2].map((i) => box("woodDark", 0.7, 0.13, 0.06, -1.25, 0.2 + i * 0.05, 0.14 + i * 0.06))],
-  ],
+  site: [() => [...pile(), ...crane(DECK1)], () => [...pile(), ...crane(DECK2)], () => [...pile(), ...crane(HEAD)], () => pile()],
 };
 
 export const MONUMENTS: Readonly<Record<string, Monument>> = { hall, belfry, lighthouse, antenna };

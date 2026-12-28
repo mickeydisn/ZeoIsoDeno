@@ -2583,11 +2583,33 @@
       "look3d": { "kit": "research5_antenna", "overrides": { "cell": 1 } }
     },
     "AntennaLone2": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_wall_2_11", "keyR": 0, "h": 11 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna", "overrides": { "cell": 2 } }
     },
     "AntennaLone3": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_door_0_11", "keyR": 0, "h": 11 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna", "overrides": { "cell": 3 } }
     },
     "AntennaLone4": {
@@ -2595,7 +2617,11 @@
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-research5_antenna_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_antenna_door_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-research5_antenna_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_door_1_11", "keyR": 0, "h": 11 }
+            ]
           }
         ]
       },
@@ -2613,7 +2639,17 @@
       "look3d": { "kit": "research5_antenna", "overrides": { "cell": 5 } }
     },
     "AntennaLone6": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_b_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_b_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_b_wall_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna_b", "overrides": { "cell": 6 } }
     },
     "AntennaLone7": {
@@ -2624,7 +2660,9 @@
             "assets": [
               { "key": "3d-research5_antenna_b_wall_1_0", "keyR": 0, "h": 0 },
               { "key": "3d-research5_antenna_b_wall_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-research5_antenna_b_wall_1_2", "keyR": 0, "h": 2 }
+              { "key": "3d-research5_antenna_b_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research5_antenna_b_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research5_antenna_b_wall_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2643,7 +2681,9 @@
               { "key": "3d-research5_antenna_b_wall_2_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_b_wall_2_4", "keyR": 0, "h": 4 },
               { "key": "3d-research5_antenna_b_wall_2_5", "keyR": 0, "h": 5 },
-              { "key": "3d-research5_antenna_b_wall_2_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_b_wall_2_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_b_wall_2_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_b_wall_2_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2662,7 +2702,8 @@
               { "key": "3d-research5_antenna_b_door_0_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_b_door_0_4", "keyR": 0, "h": 4 },
               { "key": "3d-research5_antenna_b_door_0_5", "keyR": 0, "h": 5 },
-              { "key": "3d-research5_antenna_b_door_0_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_b_door_0_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_b_door_0_10", "keyR": 0, "h": 10 }
             ]
           }
         ]
@@ -2680,7 +2721,9 @@
               { "key": "3d-research5_antenna_b_door_1_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_b_door_1_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_b_door_1_4", "keyR": 0, "h": 4 },
-              { "key": "3d-research5_antenna_b_door_1_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_b_door_1_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_b_door_1_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_b_door_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2688,7 +2731,17 @@
       "look3d": { "kit": "research5_antenna_b", "overrides": { "cell": 10 } }
     },
     "AntennaLone11": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_b_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_b_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_b_door_2_11", "keyR": 0, "h": 11 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna_b", "overrides": { "cell": 11 } }
     },
     "AntennaLone12": {
@@ -2702,7 +2755,10 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_c_wall_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_c_wall_1_1", "keyR": 0, "h": 1 }
+              { "key": "3d-research5_antenna_c_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_c_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research5_antenna_c_wall_1_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_c_wall_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2721,7 +2777,12 @@
               { "key": "3d-research5_antenna_c_wall_2_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_c_wall_2_4", "keyR": 0, "h": 4 },
               { "key": "3d-research5_antenna_c_wall_2_5", "keyR": 0, "h": 5 },
-              { "key": "3d-research5_antenna_c_wall_2_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_c_wall_2_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_c_wall_2_7", "keyR": 0, "h": 7 },
+              { "key": "3d-research5_antenna_c_wall_2_8", "keyR": 0, "h": 8 },
+              { "key": "3d-research5_antenna_c_wall_2_9", "keyR": 0, "h": 9 },
+              { "key": "3d-research5_antenna_c_wall_2_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_c_wall_2_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2736,12 +2797,17 @@
             "assets": [
               { "key": "3d-research5_antenna_c_door_0_0", "keyR": 0, "h": 0 },
               { "key": "3d-research5_antenna_c_door_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-research5_antenna_c_door_0_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_c_door_0_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_c_door_0_4", "keyR": 0, "h": 4 },
               { "key": "3d-research5_antenna_c_door_0_5", "keyR": 0, "h": 5 },
               { "key": "3d-research5_antenna_c_door_0_6", "keyR": 0, "h": 6 },
-              { "key": "3d-research5_antenna_c_door_0_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_c_door_0_7", "keyR": 0, "h": 7 },
+              { "key": "3d-research5_antenna_c_door_0_8", "keyR": 0, "h": 8 },
+              { "key": "3d-research5_antenna_c_door_0_9", "keyR": 0, "h": 9 },
+              { "key": "3d-research5_antenna_c_door_0_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_c_door_0_11", "keyR": 0, "h": 11 },
+              { "key": "3d-research5_antenna_c_door_0_12", "keyR": 0, "h": 12 },
+              { "key": "3d-research5_antenna_c_door_0_13", "keyR": 0, "h": 13 }
             ]
           }
         ]
@@ -2759,7 +2825,8 @@
               { "key": "3d-research5_antenna_c_door_1_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_c_door_1_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_c_door_1_4", "keyR": 0, "h": 4 },
-              { "key": "3d-research5_antenna_c_door_1_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_c_door_1_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_c_door_1_10", "keyR": 0, "h": 10 }
             ]
           }
         ]
@@ -2767,11 +2834,31 @@
       "look3d": { "kit": "research5_antenna_c", "overrides": { "cell": 16 } }
     },
     "AntennaLone17": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_c_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_c_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_c_door_2_11", "keyR": 0, "h": 11 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna_c", "overrides": { "cell": 17 } }
     },
     "AntennaLone18": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_d_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_d_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_d_wall_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna_d", "overrides": { "cell": 18 } }
     },
     "AntennaLone19": {
@@ -2781,7 +2868,10 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_d_wall_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_d_wall_1_1", "keyR": 0, "h": 1 }
+              { "key": "3d-research5_antenna_d_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_d_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research5_antenna_d_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research5_antenna_d_wall_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2799,7 +2889,10 @@
               { "key": "3d-research5_antenna_d_wall_2_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_d_wall_2_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_d_wall_2_4", "keyR": 0, "h": 4 },
-              { "key": "3d-research5_antenna_d_wall_2_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_d_wall_2_5", "keyR": 0, "h": 5 },
+              { "key": "3d-research5_antenna_d_wall_2_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_d_wall_2_7", "keyR": 0, "h": 7 },
+              { "key": "3d-research5_antenna_d_wall_2_10", "keyR": 0, "h": 10 }
             ]
           }
         ]
@@ -2817,7 +2910,10 @@
               { "key": "3d-research5_antenna_d_door_0_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_d_door_0_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_d_door_0_4", "keyR": 0, "h": 4 },
-              { "key": "3d-research5_antenna_d_door_0_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_d_door_0_5", "keyR": 0, "h": 5 },
+              { "key": "3d-research5_antenna_d_door_0_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_d_door_0_7", "keyR": 0, "h": 7 },
+              { "key": "3d-research5_antenna_d_door_0_10", "keyR": 0, "h": 10 }
             ]
           }
         ]
@@ -2835,7 +2931,9 @@
               { "key": "3d-research5_antenna_d_door_1_2", "keyR": 0, "h": 2 },
               { "key": "3d-research5_antenna_d_door_1_3", "keyR": 0, "h": 3 },
               { "key": "3d-research5_antenna_d_door_1_4", "keyR": 0, "h": 4 },
-              { "key": "3d-research5_antenna_d_door_1_7", "keyR": 0, "h": 7 }
+              { "key": "3d-research5_antenna_d_door_1_6", "keyR": 0, "h": 6 },
+              { "key": "3d-research5_antenna_d_door_1_10", "keyR": 0, "h": 10 },
+              { "key": "3d-research5_antenna_d_door_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2849,7 +2947,7 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_d_door_2_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_d_door_2_1", "keyR": 0, "h": 1 }
+              { "key": "3d-research5_antenna_d_door_2_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2857,7 +2955,17 @@
       "look3d": { "kit": "research5_antenna_d", "overrides": { "cell": 23 } }
     },
     "AntennaLone24": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_e_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research5_antenna_e_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research5_antenna_e_wall_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
       "look3d": { "kit": "research5_antenna_e", "overrides": { "cell": 24 } }
     },
     "AntennaLone25": {
@@ -2867,8 +2975,7 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_e_wall_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_e_wall_1_1", "keyR": 0, "h": 1 },
-              { "key": "3d-research5_antenna_e_wall_1_2", "keyR": 0, "h": 2 }
+              { "key": "3d-research5_antenna_e_wall_1_1", "keyR": 0, "h": 1 }
             ]
           }
         ]
@@ -2883,7 +2990,7 @@
             "assets": [
               { "key": "3d-research5_antenna_e_wall_2_0", "keyR": 0, "h": 0 },
               { "key": "3d-research5_antenna_e_wall_2_1", "keyR": 0, "h": 1 },
-              { "key": "3d-research5_antenna_e_wall_2_2", "keyR": 0, "h": 2 }
+              { "key": "3d-research5_antenna_e_wall_2_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2897,7 +3004,8 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_e_door_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_e_door_0_1", "keyR": 0, "h": 1 }
+              { "key": "3d-research5_antenna_e_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_e_door_0_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2911,7 +3019,8 @@
             "weight": 1,
             "assets": [
               { "key": "3d-research5_antenna_e_door_1_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_e_door_1_1", "keyR": 0, "h": 1 }
+              { "key": "3d-research5_antenna_e_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research5_antenna_e_door_1_11", "keyR": 0, "h": 11 }
             ]
           }
         ]
@@ -2919,31 +3028,11 @@
       "look3d": { "kit": "research5_antenna_e", "overrides": { "cell": 28 } }
     },
     "AntennaLone29": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-research5_antenna_e_door_2_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_e_door_2_1", "keyR": 0, "h": 1 }
-            ]
-          }
-        ]
-      },
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_e_door_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research5_antenna_e", "overrides": { "cell": 29 } }
     },
     "AntennaLone30": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-research5_antenna_f_wall_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_f_wall_0_1", "keyR": 0, "h": 1 }
-            ]
-          }
-        ]
-      },
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_f_wall_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research5_antenna_f", "overrides": { "cell": 30 } }
     },
     "AntennaLone31": {
@@ -2975,17 +3064,7 @@
       "look3d": { "kit": "research5_antenna_f", "overrides": { "cell": 32 } }
     },
     "AntennaLone33": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-research5_antenna_f_door_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_f_door_0_1", "keyR": 0, "h": 1 }
-            ]
-          }
-        ]
-      },
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_f_door_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research5_antenna_f", "overrides": { "cell": 33 } }
     },
     "AntennaLone34": {
@@ -3003,17 +3082,7 @@
       "look3d": { "kit": "research5_antenna_f", "overrides": { "cell": 34 } }
     },
     "AntennaLone35": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-research5_antenna_f_door_2_0", "keyR": 0, "h": 0 },
-              { "key": "3d-research5_antenna_f_door_2_1", "keyR": 0, "h": 1 }
-            ]
-          }
-        ]
-      },
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_antenna_f_door_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research5_antenna_f", "overrides": { "cell": 35 } }
     },
     "Lab6Lone0": {
