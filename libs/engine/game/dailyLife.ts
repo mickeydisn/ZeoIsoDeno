@@ -182,10 +182,18 @@ function goEat(c: Ctx, z: Citizen, d: DayRules): boolean {
 
 // ---------- the seats ----------
 
-const SOLID = new WeakMap<Ctx, { solid: Set<string>; spots: Spot[] }>();
+const SOLID = new WeakMap<Ctx, { solid: ReadonlySet<string>; spots: Spot[] }>();
+/** The built tiles, kept from a step to the next while no building changed (its cells are replaced, never changed in place). */
+let builtTiles: { cells: Placed["cells"][]; solid: Set<string> } | null = null;
+export function solidOf(placed: Placed[]): ReadonlySet<string> {
+  if (builtTiles?.cells.length !== placed.length || placed.some((p, i) => p.cells !== builtTiles!.cells[i])) {
+    builtTiles = { cells: placed.map((p) => p.cells), solid: new Set(placed.flatMap((p) => p.cells.map((q) => tileKey(q.x, q.y)))) };
+  }
+  return builtTiles!.solid;
+}
 const seatsNow = (c: Ctx) => {
   let k = SOLID.get(c);
-  if (!k) SOLID.set(c, k = { solid: new Set(c.s.placed.flatMap((p) => p.cells.map((q) => tileKey(q.x, q.y)))), spots: spotsOf(c.s, c.rules) });
+  if (!k) SOLID.set(c, k = { solid: solidOf(c.s.placed), spots: spotsOf(c.s, c.rules) });
   return k;
 };
 

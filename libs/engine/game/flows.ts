@@ -11,7 +11,8 @@ import { groveOf } from "./growing.ts";
 import { limitWhy } from "./limits.ts";
 import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
-import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
+import { courtStamp } from "./courts.ts";
+import { centerOf, type GraphIndex, linkedTo, newGraphIndex, tileKey } from "./graph.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { POCKET } from "./nourriture.ts";
 import { perMinute } from "./stats.ts";
@@ -102,13 +103,22 @@ function workshopState(rules: Rules, p: Placed): NonNullable<BuildingFlow["works
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** The index of the last look, kept while neither the ways nor the buildings changed (all of these are replaced, never changed in place). */
+let kept: { from: unknown[]; index: GraphIndex } | null = null;
+function indexFor(s: GameState): GraphIndex {
+  const from = [s.paths, s.earth, s.ramps, s.decks, s.canals, s.banks, courtStamp(s), ...s.placed.flatMap((p) => [p.id, p.cells])];
+  if (kept?.from.length !== from.length || from.some((x, i) => x !== kept!.from[i])) kept = { from, index: newGraphIndex() };
+  return kept!.index;
+}
+
 /**
  * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
  */
 export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[]; tiles: Record<string, number>; belts?: BeltFlow[] } {
   // one index of the paths for the whole look: a fresh one per route cost most of a second in a big town
-  const index = newGraphIndex();
-  const routeOf: RouteFn = (st, a, b) => route(st, a, b, undefined, undefined, index);
+  const index = indexFor(s);
+  // only whether they are linked is asked
+  const routeOf: RouteFn = (st, a, b) => linkedTo(st, a, undefined, undefined, index).has(b) ? [] : null;
   const buildings = s.placed.map((p) => buildingFlow(s, rules, p, routeOf, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);

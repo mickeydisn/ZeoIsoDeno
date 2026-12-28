@@ -189,13 +189,14 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (def.tableOf && !s.placed.some((r) => r.built && buildOf(rules, r.build)?.role === "relay")) return why("table_bring", { item });
   const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
-  if (!linkedDepots(s, rules, p.id, routeOf).length) return why("no_path_reserve");
+  const linked = linkedDepots(s, rules, p.id, routeOf);
+  if (!linked.length) return why("no_path_reserve");
   const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
   if (!relays.length) return why("no_relay", { item });
   const relayIds = new Set(relays.map((r) => r.id));
   if (!carriers(s).some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
-  // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost
-  const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
+  // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost (unless a linked one holds it too)
+  const apart = linked.some((d) => amountOf(d.store, lacking) > 0) ? undefined : depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
   if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
   return why("input_empty", { item });
 }

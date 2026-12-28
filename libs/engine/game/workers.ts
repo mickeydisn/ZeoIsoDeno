@@ -55,6 +55,7 @@ import {
   stockTotal,
   walk,
   why,
+  reachable,
 } from "./walking.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
 
@@ -78,6 +79,9 @@ export function tickCitizens(state: GameState, dt: number, rules: Rules): { stat
   return { state: c.s, events: c.events };
 }
 
+/** Who is in one of these phases and stays in it moved no goods and promised none. */
+const STILL: ReadonlySet<string> = new Set(["wait", "toSource", "toWork", "toStore", "toPost", "home", "toSite", "work", "idle", "toSeat", "seat", "toFood", "toBed", "sleep"]);
+
 /** One step of at most MAX_STEP seconds, on the private copy. */
 export function stepCitizens(c: Ctx, dt: number) {
   stepHomes(c, dt);
@@ -99,6 +103,7 @@ export function stepCitizens(c: Ctx, dt: number) {
   // the free places are counted again only when somebody took or left one, or may have finished a building
   c.open = c.spare = null;
   c.hauls = new Map();
+  c.nothing = new Set();
   for (const cit of c.s.citizens) {
     const { job, stuck, phase, why } = cit, all = c.s.citizens;
     if (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
@@ -106,10 +111,12 @@ export function stepCitizens(c: Ctx, dt: number) {
     // a place that is stopped, or that has nothing around it, asks for no help
     else if (job !== null && (phase === "gather" || !cit.why !== !why)) c.spare = null;
     if (phase === "build" || phase === "fetch" || phase === "haul") c.hauls.clear(); // a stable may stand now
+    if (cit.phase !== phase || !STILL.has(phase)) c.nothing.clear();
   }
   delete c.open;
   delete c.spare;
   delete c.hauls;
+  delete c.nothing;
   stepRises(c, dt);
   stepTrades(c, dt);
   stepWorkshops(c, dt);
@@ -258,7 +265,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < RETRY) return;
       cit.timer = 0;
       // a school has no batch to explain: its master is at work, or not there
-      cit.why = wdef.workshop ? workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b)) : null;
+      cit.why = wdef.workshop ? workshopWhy(s, c.rules, work, (_s, a, b) => reachable(c, a).has(b) ? [] : null) : null;
       return;
     }
     case "wait":

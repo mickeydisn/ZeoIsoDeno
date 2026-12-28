@@ -83,9 +83,15 @@ export interface GraphIndex {
   grid?: Grid;
   doors: Map<number, number[]>;
   fields: Map<number, Field>;
+  /** The networks: the group of tiles that join, for each tile, and the buildings that open on each group. */
+  nets?: { of: Int32Array; ids: Set<number>[] };
+  /** The buildings each one is linked to, itself included (one set for all those of a network). */
+  linked: Map<number, Set<number>>;
+  /** For such a set, all those they are linked to in turn (a building may join two networks). */
+  around: Map<Set<number>, Set<number>>;
 }
 
-export const newGraphIndex = (): GraphIndex => ({ buildings: new Map(), doors: new Map(), fields: new Map() });
+export const newGraphIndex = (): GraphIndex => ({ buildings: new Map(), doors: new Map(), fields: new Map(), linked: new Map(), around: new Map() });
 
 function courtsOf(s: GameState, view: WorldView | undefined): Courts {
   const tiles = courtTiles(s);
@@ -96,7 +102,7 @@ function courtsOf(s: GameState, view: WorldView | undefined): Courts {
 function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, view: WorldView | undefined) {
   const water = view?.water;
   if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water) return;
-  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, courts: courtsOf(s, view) });
+  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view) });
   for (const p of s.placed) g.buildings.set(p.id, p);
 }
 
@@ -217,6 +223,50 @@ export function detour(s: GameState, from: Point, to: readonly Point[], rules?: 
   const tiles: Point[] = [];
   for (let i = goal; i >= 0; i = field.from[i]) tiles.push({ x: grid.x[i], y: grid.y[i] });
   return [...tiles.reverse(), ...to.slice(end + 1)];
+}
+
+/** The networks of the camp. A way goes both ways: the tiles of a group all reach each other. */
+function netsOf(g: GraphIndex): NonNullable<GraphIndex["nets"]> {
+  if (g.nets) return g.nets;
+  const grid = gridOf(g), of = new Int32Array(grid.x.length).fill(-1), ids: Set<number>[] = [];
+  for (let first = 0; first < of.length; first++) {
+    if (of[first] >= 0) continue;
+    const net = ids.push(new Set()) - 1, todo = [first];
+    of[first] = net;
+    for (let i = todo.pop(); i !== undefined; i = todo.pop()) {
+      for (let k = i * 8; k < i * 8 + 8; k++) {
+        const j = grid.next[k];
+        if (j >= 0 && of[j] < 0) of[j] = net, todo.push(j);
+      }
+    }
+  }
+  for (const p of g.buildings.values()) for (const i of doorsAt(g, p)) ids[of[i]].add(p.id);
+  return g.nets = { of, ids };
+}
+
+/** The ids of the buildings linked to `a`, itself included (kept in `index`): those `route` finds a way to. */
+export function linkedTo(s: GameState, a: number, rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): ReadonlySet<number> {
+  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
+  let out = index.linked.get(a);
+  if (!out) {
+    const p = index.buildings.get(a), nets = netsOf(index), mine = [...new Set((p ? doorsAt(index, p) : []).map((i) => nets.of[i]))];
+    out = mine.length === 1 ? nets.ids[mine[0]] : new Set([a, ...mine.flatMap((n) => [...nets.ids[n]])]);
+    index.linked.set(a, out);
+  }
+  return out;
+}
+
+/** Those linked to `a` and all those they are linked to: what someone at `a` may have to do with. */
+export function linkedAround(s: GameState, a: number, rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): ReadonlySet<number> {
+  linkedTo(s, a, rules, view, index);
+  const near = index.linked.get(a)!;
+  let out = index.around.get(near);
+  if (!out) {
+    out = new Set(near);
+    for (const set of new Set([...near].map((b) => linkedTo(s, b, rules, view, index)))) for (const d of set) out.add(d);
+    index.around.set(near, out);
+  }
+  return out;
 }
 
 /** `routeLength(route(...))` without building the points; null when they are not linked. */

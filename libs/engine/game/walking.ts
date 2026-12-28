@@ -13,7 +13,7 @@ import { bumpTraffic } from "./conf.ts";
 import { byCourts } from "./inside.ts";
 import { paceOf } from "./dailyLife.ts";
 import { weatherFactor } from "./weather.ts";
-import { centerOf, nearest, newGraphIndex, route, routeSpan, tileKey } from "./graph.ts";
+import { linkedAround, linkedTo, centerOf, nearest, newGraphIndex, route, routeSpan, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
 import { paceAt } from "./roads.ts";
 import { powerFactor } from "./power.ts";
@@ -186,6 +186,12 @@ export function nearestOf(c: Ctx, a: number, list: Placed[]): Placed | null {
 export function distanceBetween(c: Ctx, a: number, b: number): number {
   return a === b ? 0 : spanBetween(c, a, b) ?? Infinity;
 }
+
+/** The buildings that can be reached from `a`, itself included. */
+export const reachable = (c: Ctx, a: number): ReadonlySet<number> => linkedTo(c.s, a, c.rules, c.view, c.graph ??= newGraphIndex());
+
+/** Those, and what can be reached from them. */
+export const reachableAround = (c: Ctx, a: number): ReadonlySet<number> => linkedAround(c.s, a, c.rules, c.view, c.graph ??= newGraphIndex());
 
 /** Walks along the route; true when the end is reached. */
 export function walk(c: Ctx, cit: Citizen, dt: number): boolean {

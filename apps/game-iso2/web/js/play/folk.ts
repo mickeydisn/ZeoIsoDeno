@@ -79,24 +79,29 @@ export function smokeThings(s: GameState, rules: Rules): SceneSprite[] {
   });
 }
 
-/** The building of each tile, found once for a list of buildings (the state makes a new one when it changes). */
-const footprints = new WeakMap<Placed[], Map<string, Placed>>();
-function builtOn(placed: Placed[]): Map<string, Placed> {
-  let found = footprints.get(placed);
-  if (!found) footprints.set(placed, found = new Map([...placed].sort((a, b) => Number(!!a.part) - Number(!!b.part)).flatMap((p) => p.built ? p.cells.map((c): [string, Placed] => [`${c.x},${c.y}`, p]) : [])));
-  return found;
+/** What stands on each tile, by its place in the list: the building (a part before its whole), the growing building. */
+interface Footprints {
+  /** What it was made from: the cells of each building (replaced when they change, never changed in place). */
+  cells: Placed["cells"][];
+  sorts: number[];
+  built: Map<string, number>;
+  quarters: Map<string, number>;
 }
-
-/** The growing buildings of a list, and the tiles of one (its cells are replaced when they change, never changed in place). */
-const quarters = new WeakMap<Placed[], Placed[]>(), tiles = new WeakMap<Placed["cells"], Set<string>>();
-function quarterOn(placed: Placed[], key: string): Placed | undefined {
-  let all = quarters.get(placed);
-  if (!all) quarters.set(placed, all = placed.filter((p) => !p.part && p.grow?.grown.length));
-  return all.find((p) => {
-    let own = tiles.get(p.cells);
-    if (!own) tiles.set(p.cells, own = new Set(p.cells.map((c) => `${c.x},${c.y}`)));
-    return own.has(key);
-  });
+const sortOf = (p: Placed) => (p.built ? 1 : 0) + (p.part ? 2 : p.grow?.grown.length ? 4 : 0);
+const known = new WeakMap<Placed[], Footprints>();
+let last: Footprints | null = null;
+/** Made once: each tick gives a new list, the tiles are gone through again only when a building changed. */
+function footprints(placed: Placed[]): Footprints {
+  const kept = known.get(placed);
+  if (kept) return kept;
+  const same = last?.cells.length === placed.length && placed.every((p, i) => p.cells === last!.cells[i] && sortOf(p) === last!.sorts[i]);
+  if (!last || !same) {
+    last = { cells: placed.map((p) => p.cells), sorts: placed.map(sortOf), built: new Map(), quarters: new Map() };
+    for (const part of [false, true]) placed.forEach((p, i) => p.built && !!p.part === part && p.cells.forEach((c) => last!.built.set(`${c.x},${c.y}`, i)));
+    placed.forEach((p, i) => sortOf(p) >= 4 && p.cells.forEach((c) => last!.quarters.has(`${c.x},${c.y}`) || last!.quarters.set(`${c.x},${c.y}`, i)));
+  }
+  known.set(placed, last);
+  return last;
 }
 
 /** The nearest free cell at most NEAR tiles away: only those around are looked at, a quarter has a thousand. */
@@ -119,14 +124,14 @@ function freeNear(walk: ReadonlySet<string>, at: { x: number; y: number }): { x:
 export function standAt(s: GameState, z: Citizen, walkable?: (p: Placed) => ReadonlySet<string> | null): { x: number; y: number } {
   // in a growing building: on its paths and courts where they are; built over, on the nearest one
   const at = { x: Math.round(z.x), y: Math.round(z.y) }, key = `${at.x},${at.y}`;
-  const of = walkable && quarterOn(s.placed, key);
+  const ground = footprints(s.placed), of = walkable && s.placed[ground.quarters.get(key) ?? -1];
   const walk = of ? walkable(of) : null;
   if (walk) {
     if (walk.has(key)) return { x: z.x, y: z.y };
     const free = freeNear(walk, z);
     if (free) return free;
   }
-  let p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
+  let p: Placed | undefined = s.placed[ground.built.get(key) ?? -1];
   // on a growing building its people stand by their part; its open yards hide nobody
   const job = p && (p.part || p.grow?.grown.length) ? s.placed.find((q) => q.id === z.job && q.part) : undefined;
   if (job && (job.part!.of === (p!.part?.of ?? p!.id))) p = job;

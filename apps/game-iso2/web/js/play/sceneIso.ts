@@ -23,6 +23,7 @@ import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts"
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, LandPlace, Pinned, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import { solidOf } from "../../../../../libs/engine/game/dailyLife.ts";
 import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
@@ -319,7 +320,7 @@ export class SceneIso implements GameScene {
   /** A beast may stand there: dry, nothing built, no trunk nor rock. */
   private open(x: number, y: number): boolean {
     const { land } = this.parts, p = land.plantAt(x, y);
-    return !land.wetTile(x, y) && !this.gradedLand.inVillage(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
+    return !land.wetTile(x, y) && !this.gradedLand.inVillage(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !solidOf(this.state()?.placed ?? []).has(tileKey(x, y));
   }
 
   /** The town totem last seen and its look. */
@@ -456,7 +457,7 @@ export class SceneIso implements GameScene {
   private sync(s: GameState, rules: Rules): void {
     // the earth moved under the paths, first: a building stands on the land as it is now
     this.gradedLand.townSize = townSizes(rules);
-    const moved = this.gradedLand.sync(s).length, works = [...this.gradedLand.works()];
+    const moved = this.gradedLand.sync(s).length, works = moved || !this.flats.has("earth") ? [...this.gradedLand.works()] : [];
     if (moved || (works.length && !this.flats.has("earth"))) {
       this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
       this.list.set("banks", bankThings(this.parts.land, { ...s.banks, ...s.canals }));

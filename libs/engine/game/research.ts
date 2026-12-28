@@ -276,8 +276,9 @@ export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number 
 export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
   // a growing building that stands keeps its research: it was placed before the research was asked for
+  const growing = [...new Set(s.placed.map((p) => p.build))].filter((id) => buildOf(rules, id)?.grows);
   for (const u of rules.unlocks) {
-    if (!s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.some((b) => standsAs(rules, p.build, b)) && buildOf(rules, p.build)?.grows)) learn(c, u);
+    if (!s.unlocks.includes(u.id) && growing.some((id) => u.effects.builds?.some((b) => standsAs(rules, id, b)))) learn(c, u);
   }
   if (!s.research && s.studies.length) startNext(c);
   const r = s.research;

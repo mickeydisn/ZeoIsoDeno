@@ -2,6 +2,7 @@
 /** The window "Carte" (M): the map, trade with villages, second towns and their links. */
 import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
+import { partsAt } from "@iso-engine/game/parts.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { iconUrl } from "../../itemIcons.ts";
@@ -22,7 +23,7 @@ import { gameStore } from "../packedStore.ts";
 export const MINI_KEY = "zeoiso-minicarte";
 export const miniOn = (): boolean => !globalThis.localStorage || gameStore().getItem(MINI_KEY) !== "0";
 
-export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && (mapData(s, rules).marks.length > 0 || !!mapData(s, rules).hint));
+export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && partsAt(s, rules).some((m) => m.known || m.kind === "part"));
 
 const list = (rules: Rules, stacks: Stack[]) => stacks.map((x) => `${x.n} ${wordOf(rules, x.id)}`).join(", ") || "rien";
 let picked: { x: number; y: number } | null = null;

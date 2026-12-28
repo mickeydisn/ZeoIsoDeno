@@ -42,6 +42,8 @@ import {
   returnRoom,
   routeBetween,
   stockTotal,
+  reachable,
+  reachableAround,
   takeFrom,
   walk,
   why,
@@ -85,8 +87,8 @@ function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: Record<
 }
 
 /** The output the carriers take next: of a table part, the first product that has somewhere to go. */
-function nextOutput(c: Ctx, p: Placed): Stack | undefined {
-  return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, p.id, p.id, st.id)) : undefined) ?? p.store[0];
+function nextOutput(c: Ctx, self: Citizen, p: Placed): Stack | undefined {
+  return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, self, p.id, p.id, st.id)) : undefined) ?? p.store[0];
 }
 
 /** One step of a carrier. */
@@ -99,7 +101,7 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
 /** What the others bring. During the step of `self` they do not move: counted once, at the first question. */
 function othersOf(c: Ctx, self: Citizen): Others {
   if (c.others?.self === self) return c.others;
-  const out: Others = { self, works: new Map() }, load = carryOf(c.s, c.rules);
+  const out: Others = { self, works: new Map(), stores: new Map() }, load = carryOf(c.s, c.rules);
   for (const z of carriers(c.s)) {
     if (z === self) continue;
     const t = z.trip, carry = z.carry;
@@ -107,6 +109,11 @@ function othersOf(c: Ctx, self: Citizen): Others {
       let items = out.works.get(t.work);
       if (!items) out.works.set(t.work, items = new Map());
       items.set(t.item, (items.get(t.item) ?? 0) + (carry && carry.id === t.item ? carry.n : load));
+    }
+    if (carry && z.phase === "toStore" && z.depot !== null) {
+      const list = out.stores.get(z.depot);
+      if (list) list.push(carry);
+      else out.stores.set(z.depot, [carry]);
     }
   }
   if (c.others === null) c.others = out;
@@ -196,7 +203,7 @@ function atDepot(c: Ctx, cit: Citizen, depot: Placed) {
  */
 function cannotStore(c: Ctx, cit: Citizen, here: Placed) {
   const carry = cit.carry!;
-  const other = bestStoreDepot(c, here.id, here.id, carry.id);
+  const other = bestStoreDepot(c, cit, here.id, here.id, carry.id);
   if (other && go(c, cit, "toStore", here.id, other.id)) {
     cit.depot = other.id;
     cit.why = null;
@@ -221,7 +228,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
   const carry = cit.carry;
   const from = cit.from === undefined ? undefined : placedOf(c.s, cit.from);
   if (!carry || !from || from.id === at) return false;
-  if (isDepot(c, from) && takes(c.rules, from, carry.id) && freeRoom(c, from, carry.id) > 0 && go(c, cit, "toStore", at, from.id)) {
+  if (isDepot(c, from) && takes(c.rules, from, carry.id) && freeRoom(c, cit, from, carry.id) > 0 && go(c, cit, "toStore", at, from.id)) {
     cit.depot = from.id;
     cit.why = null;
     delete cit.stuck;
@@ -241,20 +248,22 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
  * reserve and what the other carriers going to collect a workshop's output will bring.
  */
 function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
+  const near = reachable(c, from);
   let room = 0;
-  for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d, item);
+  for (const d of c.s.placed) if (near.has(d.id) && isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
   for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
-    const next = w && nextOutput(c, w);
+    const next = w && nextOutput(c, self, w);
     if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules));
   }
   return room;
 }
 
 /** The room of a reserve (for `item`), less what carriers on their way to it already hold. */
-function freeRoom(c: Ctx, d: Placed, item?: string): number {
-  const coming = carriers(c.s).filter((z) => z.phase === "toStore" && z.depot === d.id && z.carry).map((z) => z.carry!);
+function freeRoom(c: Ctx, self: Citizen, d: Placed, item?: string): number {
+  let coming = othersOf(c, self).stores.get(d.id) ?? [];
+  if (self.phase === "toStore" && self.depot === d.id && self.carry) coming = [...coming, self.carry];
   const sum = (list: { n: number }[]) => list.reduce((n, x) => n + x.n, 0);
   const room = depotRoom(d, buildOf(c.rules, d.build)) - sum(coming);
   if (item === undefined) return room;
@@ -302,7 +311,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   // what a line or an arm takes is left to it
   if (!cit.carry && work.store.length && !beltDrains(c.s, c.rules, work)) {
     // take what the workshop made: one kind, up to a load
-    const st = nextOutput(c, work)!;
+    const st = nextOutput(c, cit, work)!;
     const n = Math.min(st.n, loadOf(c, cit));
     takeFrom(work.store, st.id, n);
     cit.carry = { id: st.id, n };
@@ -317,7 +326,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
       cit.why = null;
       return;
     }
-    const depot = bestStoreDepot(c, work.id, cit.at ?? work.id, cit.carry.id);
+    const depot = bestStoreDepot(c, cit, work.id, cit.at ?? work.id, cit.carry.id);
     if (!depot) {
       // nothing takes it now: what came from this very output goes back to it (no waiting with it in the hands)
       const put = cit.from === work.id ? Math.min(cit.carry.n, returnRoom(c, work, cit.carry.id) ?? 0) : 0;
@@ -344,11 +353,12 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
 }
 
 /** The reserve with room that a path links to `from`, nearest first (the older one on a tie). */
-function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Placed | null {
+function bestStoreDepot(c: Ctx, self: Citizen, from: number, _at: number, item?: string): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
+  const near = reachable(c, from);
   for (const d of c.s.placed) {
-    if (!isDepot(c, d) || freeRoom(c, d, item) <= 0) continue;
+    if (!near.has(d.id) || !isDepot(c, d) || freeRoom(c, self, d, item) <= 0) continue;
     if (item !== undefined && !takes(c.rules, d, item)) continue; // a reserve set to take other things only
     const len = distanceBetween(c, from, d.id);
     if (len < bestLen) {
@@ -381,8 +391,9 @@ function directConsumer(c: Ctx, cit: Citizen, work: Placed): Placed | null {
 function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: number): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
+  const near = reachable(c, work.id);
   for (const p of c.s.placed) {
-    if (p.id === work.id || !isFeed(c, p)) continue;
+    if (p.id === work.id || !near.has(p.id) || !isFeed(c, p)) continue;
     const f = feedOf(c, p);
     const need = f?.in.find((x) => x.id === item);
     if (!f || !need) continue;
@@ -427,7 +438,7 @@ function plan(c: Ctx, cit: Citizen) {
   const at = cit.at ?? relayId;
   // something still in the hands (a path was cut, a reserve was full): put it in a reserve first
   if (cit.carry) {
-    const depot = bestStoreDepot(c, at, at, cit.carry.id);
+    const depot = bestStoreDepot(c, cit, at, at, cit.carry.id);
     if (depot && go(c, cit, "toStore", at, depot.id)) {
       cit.depot = depot.id;
       return;
@@ -437,11 +448,15 @@ function plan(c: Ctx, cit: Citizen) {
     cit.stuck = true; // it keeps the load, its place at the relay is open to another
     return waitHere(cit, at);
   }
+  // another one of its relay just looked from the same place, and no goods moved since
+  const key = `${at}>${relayId}`;
+  if (c.nothing?.has(key)) return nothingToCarry(c, cit, at);
   const carry = carryOf(c.s, c.rules);
   // the buildings set to priority 2 come first, then 1, then 0
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
-  const works = c.s.placed.filter((p) => isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0)).sort(byPriority);
-  const feeds = c.s.placed.filter((p) => isFeed(c, p));
+  const near = reachable(c, at), around = reachableAround(c, at); // the rest of the camp cannot be served from here
+  const works = c.s.placed.filter((p) => near.has(p.id) && (isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0))).sort(byPriority);
+  const feeds = c.s.placed.filter((p) => around.has(p.id) && isFeed(c, p));
   // worked out once each: asked at every comparison, it walked through all the carriers each time
   const ratios = new Map(feeds.map((p) => [p, stockRatio(c, feedOf(c, p)!, p, cit)]));
   const order = [...feeds].sort((a, b) => {
@@ -449,7 +464,7 @@ function plan(c: Ctx, cit: Citizen) {
     return priorityOf(b) - priorityOf(a) || (ra === rb ? 0 : ra - rb) || a.id - b.id;
   });
   // where something can be loaded at all, picked once (in the order of the camp)
-  const sources = c.s.placed.filter((d) => isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built));
+  const sources = c.s.placed.filter((d) => near.has(d.id) && (isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built)));
   // the storages that import or export cut the work in bands of priority: those at this priority or above, then
   // their exchanges, then what is below. Nobody set: one band with everything.
   const levels = exchangeLevels(c);
@@ -462,6 +477,11 @@ function plan(c: Ctx, cit: Citizen) {
     if (x && startExchange(c, cit, at, x)) return;
     above = level;
   }
+  c.nothing?.add(key);
+  nothingToCarry(c, cit, at);
+}
+
+function nothingToCarry(c: Ctx, cit: Citizen, at: number) {
   cit.why = why("nothing_to_carry");
   waitHere(cit, at);
   if (shouldMove(c, cit)) release(c, cit); // the second carrier is needed elsewhere
@@ -557,8 +577,8 @@ function waitHere(cit: Citizen, at: number) {
 /** A trip with nothing to load: go to the workshop and bring what it made to a reserve. */
 function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
   // (a workshop's output goes straight to a workshop that lacks it, or to a reserve that takes it)
-  const next = nextOutput(c, work), made = next?.id;
-  if (!bestStoreDepot(c, work.id, at, made) || roomLeft(c, cit, made, work.id) <= 0) {
+  const next = nextOutput(c, cit, work), made = next?.id;
+  if (!bestStoreDepot(c, cit, work.id, at, made) || roomLeft(c, cit, made, work.id) <= 0) {
     // only a consumer that really lacks it counts (same test as the direct chain), else the carrier would collect and put back for ever
     const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, carryOf(c.s, c.rules)));
     if (!lacks) return false;

@@ -7,7 +7,7 @@ import { extractorOf } from "./levels.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf, goneCode, goneWhy } from "./rules.ts";
 import { crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
-import { depotRoom, fullWhy, goTo, nearestOf, routeBetween, spanBetween, why, putDown, release } from "./walking.ts";
+import { depotRoom, fullWhy, goTo, nearestOf, reachable, routeBetween, spanBetween, why, putDown, release } from "./walking.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
 import { seedComing } from "./nourriture.ts";
@@ -173,14 +173,15 @@ export function callCrew(c: Ctx, post: Placed) {
  */
 export function shouldMove(c: Ctx, cit: Citizen): boolean {
   if (cit.pinned || cit.robot) return false; // the player sent it there; a robot keeps its relay
-  const mates = c.s.citizens.filter((z) => z.job === cit.job && z !== cit);
-  if (!mates.length) return false;
-  return jobsOf(c).some((p) => p.id !== cit.job && isOpen(c, p) && !isStaffed(c, p) && !("why" in cannotTake(c, cit, p)));
+  if (!c.s.citizens.some((z) => z.job === cit.job && z !== cit)) return false;
+  const open = c.open ?? placesOpen(c);
+  if (c.open === null) c.open = open;
+  return open.some((p) => p.id !== cit.job && reachable(c, cit.home).has(p.id) && !isStaffed(c, p) && !("why" in cannotTake(c, cit, p)));
 }
 
 /** A linked depot, even a full one (a full depot only makes the citizen wait). */
 export function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
-  return nearestOf(c, postId, c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot" && (item === undefined || takes(c.rules, d, item))));
+  return nearestOf(c, postId, c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot" && reachable(c, postId).has(d.id) && (item === undefined || takes(c.rules, d, item))));
 }
 
 // ---------- the best people at a place ----------

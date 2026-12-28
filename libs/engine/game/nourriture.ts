@@ -164,7 +164,8 @@ function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   const mid = centerOf(p);
   const zone = zoneAt(s, c.rules, p)!, r = zone.radius;
   const taken = new Set<string>();
-  for (const q of s.placed) for (const cell of q.cells) taken.add(tileKey(cell.x, cell.y));
+  // (only those near enough to matter)
+  if (!zone.tiles) for (const q of s.placed) for (const cell of q.cells) if (Math.abs(cell.x - mid.x) <= r + 1 && Math.abs(cell.y - mid.y) <= r + 1) taken.add(tileKey(cell.x, cell.y));
   const out: Point[] = [];
   const open = ({ x, y }: Point) => {
     const k = tileKey(x, y);
@@ -256,14 +257,14 @@ export function stepRegrowth(c: Ctx, dt: number) {
     if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);
     // what a building cleared does not come back under it; a seam does
-    const floor = new Set(s.placed.flatMap((q) => q.cells.map((t) => tileKey(t.x, t.y))));
+    const built = (x: number, y: number) => s.placed.some((q) => q.cells.some((t) => t.x === x && t.y === y));
     const stumps = c.view.near(mid.x, mid.y, ex.radius)
       .flatMap((pl) => {
         const rule = postRule(rules, ex, pl.sheet, pl.label), k = tileKey(pl.x, pl.y);
-        return rule?.gives && s.harvested[k] === null && (ex.restPerMin || !floor.has(k)) ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
+        return rule?.gives && s.harvested[k] === null ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
       })
       .sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
-    const stump = stumps.at(0);
+    const stump = ex.restPerMin ? stumps.at(0) : stumps.find((t) => !built(t.x, t.y));
     if (!stump) continue;
     p.cycle = (p.cycle ?? 0) + dt;
     if (p.cycle < (stump.n * 60) / pace) continue;

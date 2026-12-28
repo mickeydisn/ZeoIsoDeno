@@ -132,11 +132,35 @@ export function planterOf(def: BuildDef | undefined, p: Placed | undefined): Pla
   return pl && p?.part?.radius ? { ...pl, radius: pl.radius + p.part.radius } : pl;
 }
 
+/** What grown units add to a storage, in all and by age. */
+interface Grown {
+  def: BuildDef | undefined;
+  more: number;
+  places: [age: number | undefined, places: number][];
+}
+const GROWN = new WeakMap<object, Grown>();
+/** Worked out once for each list of units (a list is replaced when a unit is added or removed, never changed in place). */
+function grownPlaces(def: BuildDef | undefined, p: Placed): Grown | null {
+  const done = p.grow?.done;
+  if (!done?.length) return null;
+  let known = GROWN.get(done);
+  if (known?.def !== def || !known) {
+    known = { def, more: 0, places: [] };
+    for (const u of done) {
+      const gives = def?.grows?.kinds.find((k) => k.id === u.kind)?.gives, places = (gives?.capacity ?? 0) * u.n;
+      if (places) known.places.push([gives?.storeAge, places]);
+      known.more += places;
+    }
+    GROWN.set(done, known);
+  }
+  return known;
+}
+
 /** Pieces a depot holds, with its level. */
 export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
   // and what a growing reserve has grown (growing.ts, growGives)
-  const more = (p.grow?.done ?? []).reduce((n, u) => n + (def?.grows?.kinds.find((k) => k.id === u.kind)?.gives?.capacity ?? 0) * u.n, 0);
+  const more = grownPlaces(def, p)?.more ?? 0;
   return Math.round((def?.capacity ?? 0) * (l?.gain === "capacity" ? 1 + l.bonus : 1)) + more;
 };
 
@@ -153,13 +177,9 @@ export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
 export function capacityByAge(def: BuildDef | undefined, p: Placed): { age: number; places: number }[] {
   const out = new Map<number, number>();
   const add = (age: number | undefined, places: number) => places > 0 && out.set(age ?? Infinity, (out.get(age ?? Infinity) ?? 0) + places);
-  let grown = 0;
-  for (const u of p.grow?.done ?? []) {
-    const gives = def?.grows?.kinds.find((k) => k.id === u.kind)?.gives, places = (gives?.capacity ?? 0) * u.n;
-    add(gives?.storeAge, places);
-    grown += places;
-  }
-  add(def?.storeAge, capacityOf(def, p) - grown);
+  const grown = grownPlaces(def, p);
+  for (const [age, places] of grown?.places ?? []) add(age, places);
+  add(def?.storeAge, capacityOf(def, p) - (grown?.more ?? 0));
   return [...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age);
 }
 

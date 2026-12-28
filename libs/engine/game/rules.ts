@@ -125,7 +125,7 @@ export function openBuilds(s: GameState, rules: Rules): BuildDef[] {
 }
 
 /** This building is one of `build`, or the one of before that `build` took the place of. */
-export const standsAs = (rules: Rules, placed: string, build: string): boolean => placed === build || rules.builds.find((b) => b.id === placed)?.countsAs === build;
+export const standsAs = (rules: Rules, placed: string, build: string): boolean => placed === build || buildOf(rules, placed)?.countsAs === build;
 
 const PLACES = new WeakMap<Rules["unlocks"], Map<string, number>>();
 /** A research, by its id. Its place in the list is kept: asked for each walker at each step, the search took a third of a big town's time. */

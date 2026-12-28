@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { limit } from "./calibrate.ts";
-import { newGraphIndex, route } from "../graph.ts";
+import { linkedTo, routeSpan, newGraphIndex, route } from "../graph.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 import { R } from "./hameau.ts";
@@ -80,6 +80,15 @@ Deno.test("banc : le chemin gardé est le même que le chemin cherché à neuf",
   for (let i = 0; i < 300; i++) {
     const a = ids[(i * 7) % 12], b = ids[(i * 13 + 5) % ids.length];
     assertEquals(route(s, a, b, R, undefined, index), route(s, a, b, R), `${a} > ${b}`);
+  }
+  // and the buildings said linked are those a way leads to, also when the paths are cut in several networks
+  const parts = { ...s, paths: Object.fromEntries(Object.entries(s.paths).filter((_, i) => i % 9 !== 4)) };
+  for (const st of [s, parts]) {
+    const at = newGraphIndex(), far = newGraphIndex();
+    for (const a of ids.filter((_, i) => i % 23 === 0)) {
+      const set = linkedTo(st, a, R, undefined, at);
+      for (const b of ids) assertEquals(set.has(b), a === b || routeSpan(st, a, b, R, undefined, far) !== null, `${a} > ${b}`);
+    }
   }
   // a new path list (a tile taken off) is seen at once
   const cut = { ...s, paths: {} };
