@@ -18,6 +18,9 @@ const free = (s: GameState) => s.citizens.filter((z) => z.job === null).length /
 Deno.test("lively: the town of age 6 with its buildings on gives work to most of its people; the shared rules leave them idle", async () => {
   const after = (r: typeof rules, s: GameState) => {
     for (const p of s.placed) if (p.conf) delete p.conf; // as a player who never opened a window
+    // newcomers without a trade: more than the places the shared rules fill
+    const z = s.citizens.find((z) => z.job === null)!;
+    for (let i = 0; i < 60; i++) s.citizens.push({ ...structuredClone(z), id: s.nextId++ });
     for (let i = 0; i < 200; i++) s = reduce(s, { type: "tick", dt: 0.5 } as Action, r).state;
     return free(s);
   };

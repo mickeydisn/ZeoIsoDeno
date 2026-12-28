@@ -78,7 +78,7 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   // every tile carries its mark, the pieces of a quarter in a frame
   const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("sv-sign"))!.className;
   assertEquals(["pont", "jardins", "piece_grove", "charbon", "piece_gallery2"].map(marks), [
-    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-building", "sv-sign sv-sign-path sv-inq",
+    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-path sv-inq", "sv-sign sv-sign-building", "sv-sign sv-sign-path sv-inq",
   ]);
   // nothing is lit or dimmed before the player chooses
   assert(nodes.every((e) => !/sv-(sel|chain|dim)/.test(e.className)));

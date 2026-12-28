@@ -261,7 +261,37 @@ export class Land {
         [best, left] = [{ x, y, cells, road: [] }, d];
       }
     }
-    return best;
+    return best ?? this.poleRound(def, at, to, taken);
+  }
+
+  /** No tile nearer to `to`: the first pole of the shortest line round what is in the way, from any pole joined to `at`. */
+  private poleRound(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
+    const { p } = this, reach = def.pole!.radius * 2 - 1.5, near = def.pole!.radius - 0.5, PAD = 40, STEP = 2;
+    const line: Point[] = [at], rest = p.all(def.id).filter((q) => q.x !== at.x || q.y !== at.y);
+    for (let i = 0; i < line.length; i++) for (const q of [...rest]) if (dist(q, line[i]) <= def.pole!.radius * 2) line.push(...rest.splice(rest.indexOf(q), 1));
+    let left: Point[] = [];
+    for (let x = Math.min(at.x, to.x) - PAD; x <= Math.max(at.x, to.x) + PAD; x += STEP) {
+      for (let y = Math.min(at.y, to.y) - PAD; y <= Math.max(at.y, to.y) + PAD; y += STEP) {
+        const t = { x: Math.round(x), y: Math.round(y) }, k = key(t.x, t.y);
+        if (!taken.has(k) && !p.s.paths[k] && !this.bad.has(`${def.id} ${k}`) && revealed(p.s, p.rules, t.x, t.y) && !p.world.view.blocked!([t])) left.push(t);
+      }
+    }
+    // pole by pole, each tile with the first pole of its line
+    let front = line.map((q) => ({ at: q, first: null as Point | null }));
+    while (front.length) {
+      const next: typeof front = [];
+      for (const f of front) {
+        left = left.filter((t) => {
+          if (dist(t, f.at) > reach) return true;
+          next.push({ at: t, first: f.first ?? t });
+          return false;
+        });
+      }
+      const end = next.filter((f) => dist(f.at, to) < near)[0]?.first;
+      if (end) return { ...end, cells: [end], road: [] };
+      front = next;
+    }
+    return null;
   }
 
   /** What the paths of the city are joined to: the first homes, before them the fire (a fire may touch two paths that do not meet). */

@@ -75,6 +75,6 @@ export function* power(p: Player, b: Brain): Generator<Act | null> {
   };
   for (const g of [...new Map(electric.map((q) => [host(q), q])).values()]) {
     const at = wire(p, mid(plants[0]), [near(g)]);
-    if (at) yield { do: "pay", what: "pole", cost: p.cost(p.def("pole")), run: () => p.raise("pole", { x: at.x, y: at.y }, false, at.to) };
+    if (at) yield { do: "pay", what: `pole ${host(g)}`, cost: p.cost(p.def("pole")), run: () => p.raise("pole", { x: at.x, y: at.y }, false, at.to) };
   }
 }

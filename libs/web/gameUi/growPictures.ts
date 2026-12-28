@@ -53,7 +53,9 @@ export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
 }
 
 /** The tiles of `kindLayout` and where each stands, for who wants to lay them another way (turned). Pure. */
-export function kindCells(cfg: BuildingConfig, target: string): { names: string[]; cells: GrowCell[] } {
+export function kindCells(cfg: BuildingConfig, asked: string): { names: string[]; cells: GrowCell[] } {
+  // a kind that became another one is drawn as it
+  const target = familyOf(cfg)?.family.alias?.[asked] ?? asked;
   const tiles = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => t.name));
   // a passage house alone is a house of its row: it is shown between two others, open
   const kind = familyOf(cfg)?.family.kinds[target], look = [...(kind?.between ? ["Line"] : []), "Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));

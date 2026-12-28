@@ -45,7 +45,7 @@ Deno.test("grow play: a picture is cut on its drawn rows, not on its empty cell"
 
 Deno.test("grow play: many units of many kinds are one effect, that ends on the right tiles both ways", () => {
   const builds = (Object.values(readConf("game-rules")) as Rules[]).flatMap((r) => r.builds ?? []);
-  for (const id of ["grow_house2", "grow_craft2", "grow_farm2"]) {
+  for (const id of ["grow_home2", "grow_craft2", "grow_farm2"]) {
     const grows = builds.find((b) => b.grows?.config === id)!.grows!, steps = growSteps(normalizeConfig(structuredClone(BUILDINGS[id])), grows, 3, randomOrder(grows, 3))!;
     for (const n of [5, Infinity]) {
       const c = lastUnits(steps, n)!;

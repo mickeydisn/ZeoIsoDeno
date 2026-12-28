@@ -17,6 +17,7 @@ export const PIECE_SORTS = {
   alone: "Bloc solo",
   side: "Galerie",
   thing: "Décor",
+  field: "Champ",
   court: "Cour",
   plaza: "Place",
   way: "Chemin",

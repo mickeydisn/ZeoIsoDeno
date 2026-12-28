@@ -927,11 +927,7 @@
           "banner": "blue",
           "builds": ["grow_craft1", "grow_craft2", "grow_craft3"]
         },
-        {
-          "id": "housing",
-          "banner": "red",
-          "builds": ["grow_home3", "grow_home4", "grow_home2"]
-        },
+        { "id": "housing", "banner": "red", "builds": ["grow_home3", "grow_home4", "grow_home2"] },
         { "id": "farm", "banner": "green", "builds": ["grow_farm2"] }
       ],
       "aura": { "radius": 12, "bonus": 0.15 },

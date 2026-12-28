@@ -8,7 +8,7 @@ import { exampleOrder } from "@iso-engine/registry/saveBuildings.ts";
 import { back, between, construction, growSteps, type GrowStep, lastUnits, overOf, stepAt, takeOut, withCount } from "../web/ui/growSteps.ts";
 
 const ages = Object.values(readConf("game-rules")) as Rules[];
-const tried = ["grow_house2", "grow_craft1", "grow_store2"].map((id) => ({
+const tried = ["grow_home2", "grow_craft1", "grow_store2"].map((id) => ({
   cfg: normalizeConfig(structuredClone(BUILDINGS[id])),
   grows: ages.flatMap((r) => r.builds ?? []).find((b) => b.grows?.config === id)!.grows as GrowsDef,
 }));
