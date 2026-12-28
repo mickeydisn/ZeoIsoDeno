@@ -7,6 +7,7 @@
  * The player ticks one or several recipes (`conf.recipes`). The part takes them in turn, one batch each: `Placed.build`
  * is the one being made (or next), the others are skipped while they cannot run. A tool is left to the player's hands: it is owned once, not stocked.
  */
+import { buildOf } from "./rules.ts";
 import type { BuildDef, GameState, Placed, Recipe, Rules, Stack, WorkshopDef } from "./types.ts";
 
 /** The least a worked table holds, of each input and of what it made. */
@@ -84,7 +85,7 @@ export function nextTurn(rules: Rules, p: Placed): void {
  * what it holds of each). Undefined for a building that is not a workshop.
  */
 export function intakeOf(rules: Rules, p: Placed): (WorkshopDef & { caps?: Record<string, number> }) | undefined {
-  const def = rules.builds.find((b) => b.id === p.build);
+  const def = buildOf(rules, p.build);
   if (!def?.tableOf) return def?.workshop;
   const list = tickedBuilds(rules, p).map((b) => b.workshop!), need = new Map<string, number>(), caps: Record<string, number> = {};
   for (const w of list) {

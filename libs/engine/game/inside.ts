@@ -80,9 +80,20 @@ function ownOf(cells: Point[]): ReadonlySet<string> {
 export function wayFrom(s: GameState, p: Placed, mid: Point, toward: Point, door = false): Point[] | null {
   const of = host(s, p), walk = openOf(of);
   if (!walk) return null;
-  const spot = nearestFree(walk, mid);
-  return spot && wayOut(walk, ownOf(of.cells), spot, toward, door);
+  const own = ownOf(of.cells), key = `${mid.x},${mid.y}>${toward.x},${toward.y}${door ? "d" : ""}`;
+  let kept = ways.get(walk);
+  if (!kept || kept.own !== own || kept.found.size >= WAYS) ways.set(walk, kept = { own, found: new Map() });
+  let way = kept.found.get(key);
+  if (way === undefined) {
+    const spot = nearestFree(walk, mid);
+    kept.found.set(key, way = spot && wayOut(walk, own, spot, toward, door));
+  }
+  return way && [...way]; // (who asks may turn it round)
 }
+/** The ways already found on an open ground, replaced when the building grows. The same doors are taken all day long. */
+const ways = new WeakMap<ReadonlySet<string>, { own: ReadonlySet<string>; found: Map<string, Point[] | null> }>();
+/** Ways kept at most for one building. */
+const WAYS = 2000;
 
 /**
  * Where someone at `at` must go when closed in (on a wall, or with no way out of the building): the nearest cell

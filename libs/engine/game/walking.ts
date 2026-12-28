@@ -6,7 +6,7 @@ import { tileKey } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { paceAt } from "./roads.ts";
 import { jamFactor, wearStep } from "./traffic.ts";
-import { byCourts } from "./walls.ts";
+import { ledWay } from "./walls.ts";
 import { speedOf } from "./effects.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Citizen, Placed, Point, Rules, Why } from "./types.ts";
@@ -24,14 +24,14 @@ export const why = (code: string, vars?: Why["vars"]): Why => ({ code, ...(vars 
 /** Walks along the route; true when the end is reached. */
 export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
   if (!c.rules.settings.trailSteps) return walkRoute(c, cit, dt);
-  const from = tileKey(Math.round(cit.x), Math.round(cit.y));
+  const x = Math.round(cit.x), y = Math.round(cit.y);
   const end = walkRoute(c, cit, dt);
-  wearStep(c, from, cit);
+  if (x !== Math.round(cit.x) || y !== Math.round(cit.y)) wearStep(c, cit);
   return end;
 }
 
 function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = speedOf(c.s, c.rules) * dt * (cit.job === null ? 1 : paceOf(c.rules, cit)); // tiles of a dirt track
+  let reach = (c.speed ?? speedOf(c.s, c.rules)) * dt * (cit.job === null ? 1 : paceOf(c.rules, cit)); // tiles of a dirt track
   while (cit.leg < cit.route.length) {
     const to = cit.route[cit.leg];
     const dx = to.x - cit.x, dy = to.y - cit.y;
@@ -60,7 +60,7 @@ function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
 export function goTo(c: Ctx, cit: Citizen, phase: Citizen["phase"], points: Point[]) {
   const from = { x: cit.x, y: cit.y };
   cit.phase = phase;
-  cit.route = [from, ...byCourts(c, from, points.slice(1))];
+  cit.route = [from, ...ledWay(c, from, points)];
   cit.leg = 1;
   cit.timer = 0;
 }

@@ -25,6 +25,7 @@ import { stepHauler } from "./builders.ts";
 import { stepRises } from "./rise.ts";
 import { stepFar } from "./far.ts";
 import { isOff } from "./conf.ts";
+import { speedOf } from "./effects.ts";
 import { findJob } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf } from "./rules.ts";
@@ -69,6 +70,8 @@ export function stepCitizens(c: Ctx, dt: number) {
   c.open = c.spare = null;
   c.hauls = new Map();
   c.nothing = new Set();
+  c.promised = null;
+  c.speed = speedOf(c.s, c.rules);
   c.sites = c.s.placed.filter((p) => !p.built || p.due || p.rise);
   for (const cit of c.s.citizens) {
     const was = { job: cit.job, stuck: cit.stuck, phase: cit.phase, why: cit.why }, all = c.s.citizens;
@@ -79,6 +82,9 @@ export function stepCitizens(c: Ctx, dt: number) {
   delete c.spare;
   delete c.hauls;
   delete c.nothing;
+  delete c.promised;
+  delete c.helps;
+  delete c.speed;
   delete c.sites;
   stepRises(c, dt);
   stepTrades(c, dt);
@@ -92,6 +98,7 @@ function forgetCounts(c: Ctx, cit: Citizen, was: Pick<Citizen, "job" | "stuck" |
   // a place that is stopped, or that has nothing around it, asks for no help
   else if (job !== null && (phase === "gather" || !cit.why !== !why)) c.spare = null;
   if (phase === "build" || phase === "fetch" || phase === "haul") c.hauls!.clear(); // a stable may stand now
+  if (c.s.citizens !== all) c.promised = null;
   if (cit.phase !== phase || !STILL.has(phase)) c.nothing!.clear();
 }
 

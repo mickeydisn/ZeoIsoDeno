@@ -22,14 +22,18 @@ import { release, returnRoom } from "./leaving.ts";
 import { feedOf, isDepot, isFeed, isShop, loadOf } from "./carried.ts";
 import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy } from "./destinations.ts";
 import { go, goBack, loadStore, waitHere } from "./loading.ts";
+import { settle } from "./promised.ts";
 import { plan } from "./tripChoice.ts";
 import type { Citizen, Placed } from "./types.ts";
 
 /** One step of a carrier. */
 export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
-  c.others = null;
+  const phase = cit.phase, alone = c.promised === undefined;
+  if (alone) c.promised = null;
   stepOne(c, cit, dt);
-  delete c.others;
+  // one that only walks on or waits promises the same as before
+  if (cit.phase !== phase || phase === "handle" || c.promised?.asking === cit) settle(c, cit);
+  if (alone) delete c.promised;
 }
 
 function stepOne(c: Ctx, cit: Citizen, dt: number) {

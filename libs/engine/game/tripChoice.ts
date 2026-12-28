@@ -11,7 +11,7 @@
 import { tickedBuilds } from "./tableWork.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff, keptOf, priorityOf } from "./conf.ts";
-import { placedAmong } from "./kinds.ts";
+import { kindAmong } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { exchangeLevels, type Exchange, exchanges } from "./storeFlow.ts";
@@ -68,9 +68,9 @@ interface Candidates {
 function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
   // the buildings set to priority 2 come first, then 1, then 0
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
-  const near = placedAmong(c.s, reachable(c, at)), around = placedAmong(c.s, reachableAround(c, at)); // the rest of the camp cannot be served from here
-  const works = near.filter((p) => (isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0))).sort(byPriority);
-  const feeds = around.filter((p) => isFeed(c, p));
+  const near = reachable(c, at), around = reachableAround(c, at); // the rest of the camp cannot be served from here
+  const works = kindAmong(c.s, c.rules, near, "shop").filter((p) => (isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0))).sort(byPriority);
+  const feeds = kindAmong(c.s, c.rules, around, "fed").filter((p) => isFeed(c, p));
   // worked out once each: asked at every comparison, it walked through all the carriers each time
   const ratios = new Map(feeds.map((p) => [p, stockRatio(c, feedOf(c, p)!, p, cit)]));
   const order = [...feeds].sort((a, b) => {
@@ -78,7 +78,7 @@ function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
     return priorityOf(b) - priorityOf(a) || (ra === rb ? 0 : ra - rb) || a.id - b.id;
   });
   // where something can be loaded at all, picked once (in the order of the camp)
-  const sources = near.filter((d) => (isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built)));
+  const sources = kindAmong(c.s, c.rules, near, "source").filter((d) => (isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built)));
   return { works, order, sources };
 }
 

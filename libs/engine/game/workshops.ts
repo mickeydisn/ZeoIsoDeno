@@ -20,7 +20,7 @@ import { beltFeeds } from "./belts.ts";
 import type { Ctx } from "./ctx.ts";
 import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
-import { builtOf } from "./kinds.ts";
+import { builtOf, ofKind } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { carriers, crewFactor, isOff, keptOf } from "./conf.ts";
@@ -217,6 +217,17 @@ function outputWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn): Why
   return why("output_full");
 }
 
+/** Where the last carrier was found among the citizens: looked at first the next time. */
+let porterAt = 0;
+/** Does somebody work at one of these relays? */
+function hasPorter(s: GameState, relays: ReadonlySet<number>): boolean {
+  const all = carriers(s), carries = (z?: Citizen) => !!z && z.job !== null && relays.has(z.job);
+  if (carries(all[porterAt])) return true;
+  const at = all.findIndex(carries);
+  if (at >= 0) porterAt = at;
+  return at >= 0;
+}
+
 /** What keeps the input `lacking` from coming: a path to a reserve, a relay, carriers, then the stock itself. */
 function inputWhy(s: GameState, rules: Rules, p: Placed, def: BuildDef, lacking: string, routeOf: RouteFn): Why {
   const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
@@ -231,8 +242,7 @@ function inputWhy(s: GameState, rules: Rules, p: Placed, def: BuildDef, lacking:
   if (!linked.length) return why("no_path_reserve");
   const relays = builtOf(s, rules, "relay");
   if (!relays.length) return why("no_relay", { item });
-  const relayIds = new Set(relays.map((r) => r.id));
-  if (!carriers(s).some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
+  if (!hasPorter(s, new Set(relays.map((r) => r.id)))) return why("no_porter", { item });
   // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost (unless a linked one holds it too)
   const apart = linked.some((d) => amountOf(d.store, lacking) > 0) ? undefined : depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
   if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
@@ -258,11 +268,21 @@ export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn
   return porters.some((z) => z.trip?.work === p.id) || missing.some((m) => inStore(m.id)) ? null : why("not_stocked");
 }
 
+const MAKERS = new WeakMap<Rules["builds"], Map<string, ReadonlySet<string>>>();
+/** The posts and the workshops that give this item. */
+function makersOf({ builds }: Rules, item: string): ReadonlySet<string> {
+  let known = MAKERS.get(builds);
+  if (!known) MAKERS.set(builds, known = new Map());
+  let ids = known.get(item);
+  if (!ids) known.set(item, ids = new Set(builds.filter((b) => b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)).map((b) => b.id)));
+  return ids;
+}
+
 /** Nothing brings this item at all (no stock, no post, no workshop): the name of the post to place, or null. */
 function missingPicker(s: GameState, rules: Rules, item: string): string | null {
-  if (s.placed.some((q) => amountOf(q.store, item) > 0)) return null;
-  const makes = (b?: BuildDef) => b?.extractor?.item === item || !!b?.workshop?.out.some((o) => o.id === item);
-  if (s.placed.some((q) => makes(buildOf(rules, q.build)))) return null;
+  const held = (q: Placed) => amountOf(q.store, item) > 0, makers = makersOf(rules, item);
+  // (a reserve most often has some: the whole village is looked at last)
+  if (ofKind(s, rules, "depot").some(held) || s.placed.some((q) => makers.has(q.build)) || s.placed.some(held)) return null;
   // the post of the latest research wins (the better one)
   const opened = rules.unlocks.filter((u) => !u.start && s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []).reverse();
   const post = opened.map((id) => buildOf(rules, id)).find((b) => b?.extractor?.item === item);

@@ -12,10 +12,10 @@ import { roomFor, STORE_STACK, takes } from "./stacks.ts";
 import { loadFactor } from "./traffic.ts";
 import { route } from "./graph.ts";
 import { addTo, amountOf, depotRoom } from "./piles.ts";
-import { carryOf } from "./effects.ts";
+import { type Promised, promisedBy } from "./promised.ts";
 import { distanceBetween, routeBetween } from "./links.ts";
 import type { Ctx } from "./ctx.ts";
-import type { Citizen, GameState, Placed, Rules, Stack } from "./types.ts";
+import type { Citizen, GameState, Placed, Rules } from "./types.ts";
 
 export interface Exchange {
   source: Placed;
@@ -32,56 +32,15 @@ const rankOf = (p: Placed): number => p.conf?.flow === "out" ? 0 : p.conf?.flow 
 /** May goods be carried from `a` to `b`: one of them asks for it, and it goes up. */
 const allowed = (a: Placed, b: Placed): boolean => a.id !== b.id && (a.conf?.flow === "out" || b.conf?.flow === "in") && rankOf(a) < rankOf(b);
 
-/** What the other carriers have promised, looked at once for a whole choice. */
-interface Promised {
-  /** On its way to a storage (in hands, or about to be fetched for it). */
-  into: Map<number, Stack[]>;
-  /** About to be fetched from a storage, by storage and item. */
-  out: Map<number, Map<string, number>>;
-  /** In hands on the way into a storage, by storage and item: it will have more to send. */
-  arriving: Map<number, Map<string, number>>;
-}
-
-/** `only`: what concerns these storages alone. */
-function promisedOf(c: Ctx, self: Citizen, only?: readonly number[]): Promised {
-  const p: Promised = { into: new Map(), out: new Map(), arriving: new Map() };
-  const load = carryOf(c.s, c.rules);
-  const into = (id: number, item: string, n: number) => {
-    if (only && !only.includes(id)) return;
-    let list = p.into.get(id);
-    if (!list) p.into.set(id, list = []);
-    addTo(list, item, n);
-  };
-  const more = (map: Promised["out"], id: number, item: string, n: number) => {
-    if (only && !only.includes(id)) return;
-    let items = map.get(id);
-    if (!items) map.set(id, items = new Map());
-    items.set(item, (items.get(item) ?? 0) + n);
-  };
-  for (const z of carriers(c.s)) {
-    if (z === self) continue;
-    if (z.carry) {
-      const to = z.phase === "toStore" ? z.depot : z.phase === "handle" ? z.at : null;
-      if (to === null || to === undefined) continue;
-      into(to, z.carry.id, z.carry.n);
-      more(p.arriving, to, z.carry.id, z.carry.n);
-    } else if (z.trip && z.trip.source !== null && z.trip.item !== null && (z.phase === "toSource" || z.phase === "handle")) {
-      more(p.out, z.trip.source, z.trip.item, load);
-      if (z.trip.store) into(z.trip.work, z.trip.item, load);
-    }
-  }
-  return p;
-}
-
 /** How many of `item` may leave `p`: above its `keep`, less what others are going to fetch. */
 const haveOf = (p: Promised, s: Placed, item: string) => amountOf(s.store, item) - keptOf(s, item) - (p.out.get(s.id)?.get(item) ?? 0);
 
 /** How many more of `item` the storage takes, counting what is on its way (stacks and age of places too). */
 function roomAt(c: Ctx, p: Promised, d: Placed, item: string): number {
   const coming = p.into.get(d.id);
-  if (!coming) return roomFor(c.rules, d, item);
+  if (!coming?.size) return roomFor(c.rules, d, item);
   const store = d.store.map((x) => ({ ...x }));
-  for (const x of coming) addTo(store, x.id, x.n);
+  for (const [id, n] of coming) addTo(store, id, n);
   return roomFor(c.rules, { ...d, store }, item);
 }
 
@@ -104,7 +63,7 @@ function amountFor(c: Ctx, p: Promised, load: number, source: Placed, dest: Plac
 /** The same, checked when the carrier stands at the source: what it may load now (0: the trip is off). */
 export function loadNow(c: Ctx, cit: Citizen, load: number, source: Placed, dest: Placed, item: string): number {
   if (!isStore(c, source) || !isStore(c, dest)) return 0;
-  return amountFor(c, promisedOf(c, cit, [source.id, dest.id]), load, source, dest, item)?.n ?? 0;
+  return amountFor(c, promisedBy(c, cit), load, source, dest, item)?.n ?? 0;
 }
 
 /** The priorities of the storages that ask for something, highest first; empty: nobody set a flow. */
@@ -112,6 +71,14 @@ export function exchangeLevels(c: Ctx): number[] {
   const levels = new Set<number>();
   for (const p of ofKind(c.s, c.rules, "depot")) if (p.conf?.flow && isStore(c, p)) levels.add(priorityOf(p));
   return [...levels].sort((a, b) => b - a);
+}
+
+const ORDERS = new WeakMap<Rules["items"], ReadonlyMap<string, number>>();
+/** The place of each item in the rules. */
+function itemOrder({ items }: Rules): ReadonlyMap<string, number> {
+  let order = ORDERS.get(items);
+  if (!order) ORDERS.set(items, order = new Map(items.map((x, i) => [x.id, i])));
+  return order;
 }
 
 /** What one choice of a carrier looks at, prepared once. */
@@ -131,9 +98,8 @@ interface Choice {
 /** Prepared once for one choice of a carrier; `at(level)`: the exchange of the storages of this priority. */
 export function exchanges(c: Ctx, cit: Citizen, from: number, load: number): (level: number) => Exchange | null {
   const stores = ofKind(c.s, c.rules, "depot").filter((p) => isStore(c, p));
-  const promised = promisedOf(c, cit);
-  const order = new Map(c.rules.items.map((x, i) => [x.id, i]));
-  const index = (item: string) => order.get(item) ?? order.size;
+  const promised = promisedBy(c, cit);
+  const index = (item: string) => itemOrder(c.rules).get(item) ?? c.rules.items.length;
   const reach = (p: Placed) => distanceBetween(c, from, p.id);
   // a storage with no place left is asked nothing about its items
   const open = stores.filter((p) => depotRoom(p, buildOf(c.rules, p.build)) > 0);
@@ -151,7 +117,7 @@ function wantsOf({ c, promised, stores, open, index }: Choice, level: number) {
       const stacks = dest.conf?.stacks;
       const target = stacks ? (stacks[item] ?? 0) * STORE_STACK : capacityOf(buildOf(c.rules, dest.build), dest);
       if (!takes(c.rules, dest, item) || target <= 0 || roomAt(c, promised, dest, item) <= 0) continue; // no room: no search
-      wants.push({ dest, item, fill: (amountOf(dest.store, item) + amountOf(promised.into.get(dest.id) ?? [], item)) / target });
+      wants.push({ dest, item, fill: (amountOf(dest.store, item) + (promised.into.get(dest.id)?.get(item) ?? 0)) / target });
     }
   }
   return wants.sort((a, b) => a.fill - b.fill || a.dest.id - b.dest.id || index(a.item) - index(b.item));

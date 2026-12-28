@@ -190,8 +190,8 @@ Deno.test("traffic: a crowded tile slows, never under 0.4; rails carry more; tra
   s.paths = { "1,0": "rail", "2,0": "rail" };
   assertEquals(loadFactor(s, rules, line(0, 3, 0)), 4);
   const c = { s, rules: slow, events: [] as GameEvent[] };
-  wearStep(c, "4,4", { x: 5, y: 5 });
-  wearStep(c, "4,4", { x: 5, y: 5 });
+  wearStep(c, { x: 5, y: 5 });
+  wearStep(c, { x: 5, y: 5 });
   assertEquals(c.s.paths["5,5"], "earth");
   assertEquals(c.events, [{ type: "trail", x: 5, y: 5 }]);
 });

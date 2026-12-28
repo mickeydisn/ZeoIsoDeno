@@ -101,3 +101,19 @@ export function byCourts(c: Ctx, from: Point, points: readonly Point[]): Point[]
   }
   return out;
 }
+
+/** The ways of `ledWay` already led, by the route they come from (kept by links.ts, never changed in place). */
+const LED = new WeakMap<readonly Point[], { walls: Walls; way: Point[] }>();
+
+/**
+ * `byCourts` for a whole route, whose first point is where it should start. The carriers take the same routes all day
+ * long: led once for those who do stand at its start.
+ */
+export function ledWay(c: Ctx, from: Point, route: readonly Point[]): Point[] {
+  if (from.x !== route[0]?.x || from.y !== route[0].y) return byCourts(c, from, route.slice(1));
+  const walls = wallsOf(c), known = LED.get(route);
+  if (known?.walls === walls) return known.way;
+  const way = byCourts(c, from, route.slice(1));
+  LED.set(route, { walls, way });
+  return way;
+}

@@ -132,11 +132,19 @@ export function planterOf(def: BuildDef | undefined, p: Placed | undefined): Pla
   return pl && p?.part?.radius ? { ...pl, radius: pl.radius + p.part.radius } : pl;
 }
 
+/** Places for the items of one age; `Infinity`: for any item. */
+export interface AgeCapacity {
+  age: number;
+  places: number;
+}
+
 /** What grown units add to a storage, in all and by age. */
 interface Grown {
   def: BuildDef | undefined;
   more: number;
   places: [age: number | undefined, places: number][];
+  /** `capacityByAge`, for this base capacity. */
+  byAge?: { base: number; list: AgeCapacity[] };
 }
 const GROWN = new WeakMap<object, Grown>();
 /** Worked out once for each list of units (a list is replaced when a unit is added or removed, never changed in place). */
@@ -174,13 +182,16 @@ export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
  * The places of a storage by the age of what they hold (`itemAge`, that age only), oldest first: its base capacity at the build's
  * `storeAge` and each grown unit at its own. `Infinity`: places for any item.
  */
-export function capacityByAge(def: BuildDef | undefined, p: Placed): { age: number; places: number }[] {
+export function capacityByAge(def: BuildDef | undefined, p: Placed): readonly AgeCapacity[] {
   const out = new Map<number, number>();
   const add = (age: number | undefined, places: number) => places > 0 && out.set(age ?? Infinity, (out.get(age ?? Infinity) ?? 0) + places);
-  const grown = grownPlaces(def, p);
+  const grown = grownPlaces(def, p), base = capacityOf(def, p) - (grown?.more ?? 0);
+  if (grown?.byAge?.base === base) return grown.byAge.list;
   for (const [age, places] of grown?.places ?? []) add(age, places);
-  add(def?.storeAge, capacityOf(def, p) - (grown?.more ?? 0));
-  return [...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age);
+  add(def?.storeAge, base);
+  const list = [...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age);
+  if (grown) grown.byAge = { base, list };
+  return list;
 }
 
 const ITEM_AGES = new WeakMap<Rules, Map<string, number>>();

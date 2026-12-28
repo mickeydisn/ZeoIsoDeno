@@ -31,12 +31,14 @@ export function stepRobots(c: Ctx, dt: number) {
       });
     }
   }
+  c.promised = null;
   for (const z of robots) {
     const relay = relays.find((p) => p.id === z.job);
     if (!relay) continue;
     if (powerFactor(s, rules, relay) <= 0) z.why = { code: "no_power" };
     else stepPorter(c, z, dt);
   }
+  delete c.promised;
   // a relay taken back or switched off: its robots go, what they carried returns to a reserve
   s.robots = robots.filter((z) => {
     if (relays.some((p) => p.id === z.job)) return true;

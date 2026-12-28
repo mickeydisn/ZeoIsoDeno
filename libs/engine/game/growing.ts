@@ -27,7 +27,7 @@ import { redoDone, stepRedo } from "./growRedo.ts";
 import { counted, WAY_MOST } from "./growFree.ts";
 import { followsGround, NO_GROUND, quarterLand, tooSteep } from "./quarterHeights.ts";
 import { flagAsk, waysOf } from "./quarterWays.ts";
-import { givesItem, harvestRuleFor, itemOf, nameOf, unlockOf } from "./rules.ts";
+import { buildOf, givesItem, harvestRuleFor, itemOf, nameOf, unlockOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
 
@@ -46,7 +46,7 @@ function laneOf(p: Placed, reach: number, gate = p.grow?.gate): string[] {
   return Array.from({ length: reach }, (_, i) => [fx * (i + 1), fy * (i + 1)]).filter(([x, y]) => !base.has(tileKey(p.x + x, p.y + y))).map(([x, y]) => `${x},${y}`);
 }
 
-export const defOf = (rules: Rules, build: string): BuildDef | undefined => rules.builds.find((b) => b.id === build);
+export const defOf = (rules: Rules, build: string): BuildDef | undefined => buildOf(rules, build);
 export const growsOf = (rules: Rules, p: Pick<Placed, "build">): GrowsDef | undefined => defOf(rules, p.build)?.grows;
 export const kindOf = (g: GrowsDef, id: string): GrowKind | undefined => g.kinds.find((k) => k.id === id);
 

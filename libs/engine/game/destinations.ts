@@ -5,13 +5,14 @@
 import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { carriers } from "./conf.ts";
-import { placedAmong, placedOf } from "./kinds.ts";
+import { kindAmong, placedOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { addTo, depotRoom } from "./piles.ts";
 import { carryOf } from "./effects.ts";
 import { distanceBetween, reachable } from "./links.ts";
+import { promisedBy } from "./promised.ts";
 import { fullWhy, why } from "./walking.ts";
-import { feedOf, isDepot, isFeed, othersOf, stocked } from "./carried.ts";
+import { feedOf, isDepot, isFeed, stocked } from "./carried.ts";
 import type { Citizen, Placed, Stack } from "./types.ts";
 
 /** The output the carriers take next: of a table part, the first product that has somewhere to go. */
@@ -26,7 +27,7 @@ export function nextOutput(c: Ctx, self: Citizen, p: Placed): Stack | undefined 
 export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
   const near = reachable(c, from);
   let room = 0;
-  for (const d of placedAmong(c.s, near)) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
+  for (const d of kindAmong(c.s, c.rules, near, "depot")) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
   for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
@@ -38,8 +39,8 @@ export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: 
 
 /** The room of a reserve (for `item`), less what carriers on their way to it already hold. */
 export function freeRoom(c: Ctx, self: Citizen, d: Placed, item?: string): number {
-  let coming = othersOf(c, self).stores.get(d.id) ?? [];
-  if (self.phase === "toStore" && self.depot === d.id && self.carry) coming = [...coming, self.carry];
+  const coming = [...promisedBy(c, self).stores.get(d.id) ?? []].map(([id, n]) => ({ id, n }));
+  if (self.phase === "toStore" && self.depot === d.id && self.carry) coming.push(self.carry);
   const sum = (list: { n: number }[]) => list.reduce((n, x) => n + x.n, 0);
   const room = depotRoom(d, buildOf(c.rules, d.build)) - sum(coming);
   if (item === undefined) return room;
@@ -54,7 +55,7 @@ export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: strin
   let best: Placed | null = null;
   let bestLen = Infinity;
   const near = reachable(c, from);
-  for (const d of placedAmong(c.s, near)) {
+  for (const d of kindAmong(c.s, c.rules, near, "depot")) {
     if (!isDepot(c, d) || freeRoom(c, self, d, item) <= 0) continue;
     if (item !== undefined && !takes(c.rules, d, item)) continue; // a reserve set to take other things only
     const len = distanceBetween(c, from, d.id);
@@ -68,7 +69,7 @@ export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: strin
 
 /** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
 export function noStoreWhy(c: Ctx, from: number, item: string) {
-  const linked = placedAmong(c.s, reachable(c, from)).filter((d) => isDepot(c, d));
+  const linked = kindAmong(c.s, c.rules, reachable(c, from), "depot").filter((d) => isDepot(c, d));
   if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return ageWhy(c.rules, linked, item) ?? why("nowhere_to_store");
   // the reserves that take it are linked but have no room left: say so (it is not a path problem)
   const taking = linked.find((d) => takes(c.rules, d, item));
@@ -83,7 +84,7 @@ export function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: 
   let best: Placed | null = null;
   let bestLen = Infinity;
   const near = reachable(c, work.id);
-  for (const p of placedAmong(c.s, near)) {
+  for (const p of kindAmong(c.s, c.rules, near, "fed")) {
     if (p.id === work.id || !isFeed(c, p)) continue;
     const f = feedOf(c, p);
     const need = f?.in.find((x) => x.id === item);

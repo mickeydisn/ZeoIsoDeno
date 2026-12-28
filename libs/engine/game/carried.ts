@@ -5,8 +5,9 @@
 import { growMissing } from "./growing.ts";
 import { intakeOf } from "./tableWork.ts";
 import { haulIn } from "./herds.ts";
-import type { Ctx, Others } from "./ctx.ts";
-import { carriers, isOff } from "./conf.ts";
+import type { Ctx } from "./ctx.ts";
+import { promisedBy } from "./promised.ts";
+import { isOff } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { amountOf } from "./piles.ts";
 import { carryOf } from "./effects.ts";
@@ -48,34 +49,12 @@ export function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: 
   return { in: u.cost.filter((st) => (r.fed[st.id] ?? 0) < st.n).map((st) => ({ id: st.id, n: 1 })), inCap: def.school.inCap };
 }
 
-/** What the others bring. During the step of `self` they do not move: counted once, at the first question. */
-export function othersOf(c: Ctx, self: Citizen): Others {
-  if (c.others?.self === self) return c.others;
-  const out: Others = { self, works: new Map(), stores: new Map() }, load = carryOf(c.s, c.rules);
-  for (const z of carriers(c.s)) {
-    if (z === self) continue;
-    const t = z.trip, carry = z.carry;
-    if (t && t.item !== null && !t.store) {
-      let items = out.works.get(t.work);
-      if (!items) out.works.set(t.work, items = new Map());
-      items.set(t.item, (items.get(t.item) ?? 0) + (carry && carry.id === t.item ? carry.n : load));
-    }
-    if (carry && z.phase === "toStore" && z.depot !== null) {
-      const list = out.stores.get(z.depot);
-      if (list) list.push(carry);
-      else out.stores.set(z.depot, [carry]);
-    }
-  }
-  if (c.others === null) c.others = out;
-  return out;
-}
-
 /**
  * What the workshop has of `item` at its input, plus what other carriers are already bringing
- * (so two carriers do not take the same trip). A carrier on its way to load counts for a full load.
+ * (promised.ts).
  */
 export function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
-  return amountOf(p.input, item) + (othersOf(c, self).works.get(p.id)?.get(item) ?? 0);
+  return amountOf(p.input, item) + (promisedBy(c, self).works.get(p.id)?.get(item) ?? 0);
 }
 
 /** How full of inputs a workshop is, in batches: 0 = nothing, 1 = one batch ready... */

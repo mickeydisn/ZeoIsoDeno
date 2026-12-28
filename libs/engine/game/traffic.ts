@@ -39,13 +39,13 @@ export function loadFactor(s: GameState, rules: Rules, route: readonly Point[] |
   return best || 1;
 }
 
-/** A citizen went from the tile `from` to the tile it stands on: the grass wears. */
-export function wearStep(c: Ctx, from: string, at: Point) {
+/** A citizen came on the tile it stands on: the grass wears. */
+export function wearStep(c: Ctx, at: Point) {
   const { s, rules } = c;
   const steps = rules.settings.trailSteps;
   if (!steps) return;
   const x = Math.round(at.x), y = Math.round(at.y), key = tileKey(x, y);
-  if (key === from || s.paths[key] || s.placed.some((p) => p.cells.some((k) => k.x === x && k.y === y))) return;
+  if (s.paths[key] || s.placed.some((p) => p.cells.some((k) => k.x === x && k.y === y))) return;
   const wear = s.wear ??= {};
   wear[key] = (wear[key] ?? 0) + 1;
   if (wear[key] < steps) return;

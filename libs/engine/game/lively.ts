@@ -9,7 +9,7 @@
  *   5. else a walk in the village by day, from one door to another.
  */
 import { isOff, placesOf } from "./conf.ts";
-import type { Ctx } from "./ctx.ts";
+import type { Ctx, HelpPlace } from "./ctx.ts";
 import { DAY, onBreak } from "./dayRules.ts";
 import { phaseOf } from "./clock.ts";
 import { centerOf } from "./graph.ts";
@@ -20,7 +20,7 @@ import type { Citizen, Placed, Rules } from "./types.ts";
 import { bedsOf } from "./effects.ts";
 import { goTo } from "./walking.ts";
 import { release } from "./leaving.ts";
-import { routeBetween, spanBetween } from "./links.ts";
+import { reachable, routeBetween, spanBetween } from "./links.ts";
 
 /** People at one site, tiles they come from without a path, seconds between two walks of one person. */
 export const LIVELY = { sites: 4, reach: 40, walk: 9, day: DAY };
@@ -45,16 +45,29 @@ function sparePlaces(c: Ctx): Placed[] {
   });
 }
 
+/** The free places that `cit` can take from its home: looked for once for all those the same paths link. */
+function helpFrom(c: Ctx, cit: Citizen): HelpPlace[] {
+  const spare = c.spare ?? sparePlaces(c), linked = reachable(c, cit.home);
+  if (c.spare === null) c.spare = spare;
+  if (c.helps?.spare !== spare) c.helps = { spare, of: new Map() };
+  let list = c.helps.of.get(linked);
+  if (!list) {
+    list = spare.flatMap((p) => {
+      const can = cannotTake(c, cit, p);
+      return "why" in can ? [] : [{ p, depot: can.depot }];
+    });
+    c.helps.of.set(linked, list);
+  }
+  return list;
+}
+
 /** Takes a free place beside somebody at work: of the age of its home first, then the nearest. True: it went. */
 export function helpAtWork(c: Ctx, cit: Citizen): boolean {
-  let best: { p: Placed; depot: Placed | null } | null = null, bestSpan = Infinity, bestFit = -1;
-  const spare = c.spare ?? sparePlaces(c);
-  if (c.spare === null) c.spare = spare;
-  for (const p of spare) {
-    const fit = suits(c.rules, cit, p), span = fit < bestFit ? null : spanBetween(c, cit.home, p.id);
-    if (span === null || (fit === bestFit && span >= bestSpan)) continue;
-    const can = cannotTake(c, cit, p);
-    if (!("why" in can)) [best, bestSpan, bestFit] = [{ p, depot: can.depot }, span, fit];
+  const places = helpFrom(c, cit), fits = places.map(({ p }) => suits(c.rules, cit, p)), top = Math.max(...fits);
+  let best: HelpPlace | null = null, bestSpan = Infinity;
+  for (const [i, place] of places.entries()) {
+    const span = fits[i] === top ? spanBetween(c, cit.home, place.p.id) ?? Infinity : Infinity;
+    if (span < bestSpan) best = place, bestSpan = span;
   }
   if (!best) return false;
   takeJob(c, cit, best.p, best.depot);

@@ -6,6 +6,7 @@ import { centerOf } from "./graph.ts";
 import { placedOf } from "./kinds.ts";
 import { buildOf } from "./rules.ts";
 import { addTo, amountOf, stockTotal } from "./piles.ts";
+import { settle } from "./promised.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Citizen, Placed } from "./types.ts";
 
@@ -56,6 +57,7 @@ export function putDown(c: Ctx, cit: Citizen) {
   const last = depots.find((d) => takes(c.rules, d, carry.id)) ?? depots[0] ?? work;
   if (last) put(last, carry.n);
   if (carry.n <= 0) cit.carry = null;
+  settle(c, cit);
 }
 
 /** The citizen leaves its job (it was lost or the way is cut) and walks home. */
@@ -81,4 +83,5 @@ export function release(c: Ctx, cit: Citizen) {
   cit.route = home ? byCourts(c, cit, [centerOf(home)]) : [];
   cit.leg = 0;
   cit.timer = 0;
+  settle(c, cit);
 }

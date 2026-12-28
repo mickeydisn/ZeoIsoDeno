@@ -5,19 +5,19 @@
  */
 import { createRng } from "../core/rng.ts";
 import type { GraphIndex } from "./graph.ts";
-import type { Citizen, GameEvent, GameState, Placed, Point, Rules, Stack, WorldView } from "./types.ts";
-
-/** What the carriers other than `self` bring: to the workshops by building and item, into the reserves by building. */
-export interface Others {
-  self: Citizen;
-  works: Map<number, Map<string, number>>;
-  stores: Map<number, Stack[]>;
-}
+import type { Promised } from "./promised.ts";
+import type { GameEvent, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** The buildings with a free place, and all those that have somebody. */
 export interface OpenPlaces {
   places: Placed[];
   staffed: ReadonlySet<number>;
+}
+
+/** A free place that somebody can take, and the reserve of a post. */
+export interface HelpPlace {
+  p: Placed;
+  depot: Placed | null;
 }
 
 export interface Ctx {
@@ -39,8 +39,12 @@ export interface Ctx {
   hauls?: Map<number, { load: number; speed: number }>;
   /** While the citizens are stepped: `place>relay` where a carrier found nothing to carry since goods last moved (tripChoice.ts). */
   nothing?: Set<string>;
-  /** During the step of one carrier: what all the others bring (carried.ts), null when not counted yet. */
-  others?: Others | null;
+  /** While the carriers are stepped: what they bring (promised.ts), null when it must be counted. */
+  promised?: Promised | null;
+  /** While the citizens are stepped: the free places beside people at work that those of one network can take (lively.ts). */
+  helps?: { spare: Placed[]; of: Map<ReadonlySet<number>, HelpPlace[]> };
+  /** While the citizens are stepped: `speedOf`, the same for all. */
+  speed?: number;
 }
 
 /**
