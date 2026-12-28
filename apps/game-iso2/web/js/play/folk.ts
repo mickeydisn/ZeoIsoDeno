@@ -4,7 +4,6 @@
  * that smoke. Pure.
  */
 import { onBreak } from "../../../../../libs/engine/game/dailyLife.ts";
-import { nearestFree } from "../../../../../libs/engine/game/inside.ts";
 import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
@@ -88,6 +87,31 @@ function builtOn(placed: Placed[]): Map<string, Placed> {
   return found;
 }
 
+/** The growing buildings of a list, and the tiles of one (its cells are replaced when they change, never changed in place). */
+const quarters = new WeakMap<Placed[], Placed[]>(), tiles = new WeakMap<Placed["cells"], Set<string>>();
+function quarterOn(placed: Placed[], key: string): Placed | undefined {
+  let all = quarters.get(placed);
+  if (!all) quarters.set(placed, all = placed.filter((p) => !p.part && p.grow?.grown.length));
+  return all.find((p) => {
+    let own = tiles.get(p.cells);
+    if (!own) tiles.set(p.cells, own = new Set(p.cells.map((c) => `${c.x},${c.y}`)));
+    return own.has(key);
+  });
+}
+
+/** The nearest free cell at most NEAR tiles away: only those around are looked at, a quarter has a thousand. */
+const NEAR = 3;
+function freeNear(walk: ReadonlySet<string>, at: { x: number; y: number }): { x: number; y: number } | null {
+  let best: { x: number; y: number } | null = null, far = NEAR + 1e-9;
+  for (let x = Math.ceil(at.x - NEAR); x <= at.x + NEAR; x++) {
+    for (let y = Math.ceil(at.y - NEAR); y <= at.y + NEAR; y++) {
+      const d = Math.hypot(x - at.x, y - at.y);
+      if (d < far && walk.has(`${x},${y}`)) best = { x, y }, far = d;
+    }
+  }
+  return best;
+}
+
 /**
  * Where a citizen is drawn: on a building's ground its picture would hide them, so they stand before one of
  * its two front sides, each at their own place.
@@ -95,12 +119,12 @@ function builtOn(placed: Placed[]): Map<string, Placed> {
 export function standAt(s: GameState, z: Citizen, walkable?: (p: Placed) => ReadonlySet<string> | null): { x: number; y: number } {
   // in a growing building: on its paths and courts where they are; built over, on the nearest one
   const at = { x: Math.round(z.x), y: Math.round(z.y) }, key = `${at.x},${at.y}`;
-  const of = walkable && s.placed.find((p) => !p.part && p.grow?.grown.length && p.cells.some((c) => c.x === at.x && c.y === at.y));
+  const of = walkable && quarterOn(s.placed, key);
   const walk = of ? walkable(of) : null;
   if (walk) {
     if (walk.has(key)) return { x: z.x, y: z.y };
-    const free = nearestFree(walk, z);
-    if (free && Math.hypot(free.x - z.x, free.y - z.y) <= 3) return free;
+    const free = freeNear(walk, z);
+    if (free) return free;
   }
   let p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
   // on a growing building its people stand by their part; its open yards hide nobody

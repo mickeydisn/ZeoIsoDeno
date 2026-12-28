@@ -169,6 +169,18 @@ Deno.test("à faire: a step of the tutorial is open at once, and can be left or 
   assert(!find(c.todo, "leave"));
 });
 
+Deno.test("à faire: the line is kept between two looks, found again as soon as the bag moves", () => {
+  const c = column(), s = visitor();
+  s.age = 2;
+  c.look(s);
+  const first = c.view.todo;
+  c.look(structuredClone(s));
+  assert(c.view.todo === first);
+  s.inventory.slots = [{ id: "wood", n: 1 }];
+  c.look(s);
+  assert(c.view.todo !== first);
+});
+
 Deno.test("visitor: without a screen that takes it, the card apart and the line say it as before", () => {
   page();
   Object.assign(document, { head: new El("head") });

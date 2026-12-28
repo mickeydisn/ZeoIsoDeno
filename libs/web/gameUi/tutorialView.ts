@@ -41,6 +41,8 @@ const BRIDGE_KEY = "zeoiso-bridge";
 /** The steps passed by the player, with the seed of their game. */
 const SKIP_KEY = "zeoiso-tuto-skip";
 const EDGE = 70;
+/** The line is costly to find in a big town: kept this long (ms of real time) while nothing that shows moves. */
+const TODO_EVERY = 500;
 /** The arrow (px): half of its width, its height. */
 const ARROW = { half: 29, high: 58 };
 
@@ -66,6 +68,8 @@ export class TutorialView {
   private last: { x: number; y: number } | null = null;
   private now: (Todo & { guide?: Guide }) | null = null;
   private visitor: Visit | null = null;
+  /** When the line was last found, and from what. */
+  private found = { at: 0, from: "" };
   /** On a planet: its name, what to do and its goals, in the place of the line. */
   private planet: PlanetSaid | null = null;
   /** The visitor's own card, for a page that asked for it (`apart`). */
@@ -193,7 +197,12 @@ export class TutorialView {
       this.last = { ...s.player };
     }
     this.planet = null;
-    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(this.seed = s.seed));
+    this.seed = s.seed;
+    const from = JSON.stringify([s.seed, s.age, tool, this.on, s.unlocks.length, s.placed.length, s.inventory, s.tools]);
+    // `key` is emptied by whatever asks for a new line (card skipped, tutorial shown again...)
+    const at = performance.now(), kept = this.key && from === this.found.from && at - this.found.at < TODO_EVERY ? this.now : null;
+    if (!kept) this.found = { at, from };
+    const t = kept ?? todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(s.seed));
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;

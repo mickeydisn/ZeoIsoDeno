@@ -113,6 +113,8 @@ export class Growings {
   private configs: ReadonlyMap<string, BuildingConfig> = new Map();
   private asked = new Set<string>();
   private shown = new Map<number, Shown>();
+  /** Where one walks in a building, by the tiles it is drawn with. */
+  private walks = new WeakMap<object, { cells: Placed["cells"]; walk: ReadonlySet<string> }>();
   private dirty = new Set<number>();
   private gone: number[] = [];
   /** Seen with nothing grown yet: their start comes with a wave. */
@@ -318,8 +320,14 @@ export class Growings {
 
   /** The cells of a growing building a person can walk on. */
   walkable(p: Placed): ReadonlySet<string> | null {
+    // the same set while nothing changes: asked for each person at each step
+    const tiles = this.shown.get(p.id)?.tiles, kept = tiles && this.walks.get(tiles);
+    if (kept?.cells === p.cells) return kept.walk;
     const blocked = this.blocked(p.id);
-    return blocked && new Set(p.cells.map((c) => tileKey(c.x, c.y)).filter((k) => !blocked.has(k)));
+    if (!tiles || !blocked) return null;
+    const walk = new Set(p.cells.map((c) => tileKey(c.x, c.y)).filter((k) => !blocked.has(k)));
+    this.walks.set(tiles, { cells: p.cells, walk });
+    return walk;
   }
 
   /** The walls near a point. */

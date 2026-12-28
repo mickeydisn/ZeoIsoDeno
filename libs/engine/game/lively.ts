@@ -8,7 +8,7 @@
  *   4. a post far away that has a home beside it with an empty bed: somebody without work moves there;
  *   5. else a walk in the village by day, from one door to another.
  */
-import { crewOf, isOff, placesOf } from "./conf.ts";
+import { isOff, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { DAY, onBreak } from "./dailyLife.ts";
 import { phaseOf } from "./clock.ts";
@@ -29,10 +29,16 @@ export const livelyRules = (rules: Rules): Rules => ({ ...rules, builds: rules.b
 
 /** The free places beside people at work, where the player set no number (those of the halls are for the player to give). One that is stopped needs no help. */
 function sparePlaces(c: Ctx): Placed[] {
+  // one pass over the citizens (as crewOf): asked for each job by each person without work, it slowed a big town
+  const crew = new Map<number, number>(), stopped = new Set<number>();
+  for (const z of c.s.citizens) {
+    if (z.job === null || z.stuck) continue;
+    crew.set(z.job, (crew.get(z.job) ?? 0) + 1);
+    if (z.why) stopped.add(z.job);
+  }
   return jobsOf(c).filter((p) => {
-    if (p.conf?.crew !== undefined || p.empty) return false;
-    const crew = crewOf(c.s, p);
-    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) - (p.part?.hands ?? 0) && !crew.some((z) => z.why);
+    const n = crew.get(p.id) ?? 0;
+    return n > 0 && p.conf?.crew === undefined && !p.empty && !stopped.has(p.id) && n < placesOf(buildOf(c.rules, p.build)!, p) - (p.part?.hands ?? 0);
   });
 }
 
