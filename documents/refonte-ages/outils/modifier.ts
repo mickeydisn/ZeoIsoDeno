@@ -416,6 +416,7 @@ inside(7, "grow_store7", "airport", { text: "Il ouvre les liaisons en avion." })
 kind(7, "grow_store7", "lounge7", "Salon des pilotes", "On s’y repose entre deux vols.", st("8brick 4plastic"), { most: 2, seats: 5 });
 kind(7, "grow_store7", "thing7", "Balises et manches à air", "Le décor de l’âge.", st("2steel 1plastic"), { most: 3, seats: 1 });
 quarter(7, "grow_home7", "Les jardins du ciel", "grow_home7", "30brick 16steel 10glass", [16], "l’âge n’avait pas de maisons");
+Object.assign(entry(7, "builds", "grow_home7"), { role: "house", houses: 4, dweller: "townsman", dwellerAge: 6 }); // people live there, as in the homes of the other ages
 entry(7, "unlocks", "immeubles").effects.builds = ["grow_home7"];
 research(7, "immeubles", { needs: ["calcul"], name: "Les jardins du ciel", text: "Des tours claires, avec des arbres à chaque étage." }, "les maisons de l’âge n’attendent plus la fin de l’âge");
 kind(7, "grow_home7", "lawn7", "Grand jardin", "La place centrale, avec son bassin.", st("16cutstone 4glass"), { seats: 6 });

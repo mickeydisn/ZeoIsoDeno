@@ -1092,7 +1092,10 @@
       "age": 7,
       "name": "Les jardins du ciel",
       "text": "l’âge n’avait pas de maisons",
-      "role": "other",
+      "role": "house",
+      "houses": 4,
+      "dweller": "townsman",
+      "dwellerAge": 6,
       "seconds": 25,
       "cost": [{ "n": 30, "id": "brick" }, { "n": 16, "id": "steel" }, { "n": 10, "id": "glass" }],
       "grows": {
