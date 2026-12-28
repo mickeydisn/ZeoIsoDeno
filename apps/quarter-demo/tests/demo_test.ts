@@ -76,13 +76,16 @@ Deno.test("demo: a new world replaces the old one, in the same save", async () =
 Deno.test("demo: pieces are added, by hand and at random", async () => {
   const { demo, make, rest } = start(), id = (await make("grow_home6"))!, p = () => demo.quarter(id)!;
   assert(demo.add(id, "ring6"));
-  assert(demo.add(id, "wave6"), "a second one waits for the first");
+  // the two places of a new quarter are taken: a court brings more
+  assertEquals(demo.add(id, "wave6"), false);
+  assert(demo.add(id, "lagoon"), "a second one waits for the first");
+  assert(demo.add(id, "wave6"), "the court ordered counts");
   await rest();
   // the first tower comes with the quarter
   assertEquals([demo.count(p(), "ring6"), demo.count(p(), "wave6"), demo.size(p()).coming], [2, 1, 0]);
   demo.random(id, 5);
   await rest();
-  assertEquals(demo.size(p()).done, 8);
+  assertEquals(demo.size(p()).done, 9);
 });
 
 Deno.test("demo: a piece in the middle is taken down, and the others stay", async () => {
@@ -150,7 +153,7 @@ Deno.test("ages: each piece has the age it came with", () => {
 Deno.test("ages: a family leads to the quarter of the age, or to the one that covers it", () => {
   const { demo } = start(), at = (f: "craft" | "home" | "research" | "store") => AGES.map((a) => demo.quarterOf(f, a)?.id.slice(-1) ?? "-").join("");
   assertEquals([at("craft"), at("home"), at("research"), at("store")], ["123456", "123456", "123455", "12-455"]);
-  assertEquals(demo.agesIn("grow_store5"), [6, 5]);
+  assertEquals(demo.agesIn("grow_store5"), [6, 5, 2]);
   const store = demo.def("grow_store5");
   assertEquals([demo.firstOf(store, 5).id, demo.firstOf(store, 6).id], ["dock5", "rack6"]);
 });

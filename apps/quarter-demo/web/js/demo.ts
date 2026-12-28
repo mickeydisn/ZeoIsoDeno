@@ -11,7 +11,9 @@
  *   demo.additions(id, 6);                                 // the pieces the list may add now, and why not
  */
 import { counted, isWayKind } from "../../../../libs/engine/game/growFree.ts";
-import { askUnits, growRoom, growsOf, merged, nextAsk, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { askUnits, growRoom, type GrowRoom, growsOf, merged, nextAsk, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { roomContext } from "@iso-engine/game/quarterRoom.ts";
+import { sizeOf } from "@iso-engine/game/levels.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { cutAsk, cutLoss, growRemovable, stillFits } from "@iso-engine/game/growRemove.ts";
 import { say as rulesSay } from "@iso-engine/game/rules.ts";
@@ -386,9 +388,25 @@ export class Demo {
     if (this.luck.delete(id)) this.wished = null, this.onChange();
   }
 
+  /** What the game lets a quarter take now: judged as an order would be, with the places, the branches, the trades and the pieces asked first. */
+  private judged(p: Placed): GrowRoom {
+    return growRoom(growsOf(this.rules, p)!, p.grow!.done, p.grow!.order?.units ?? [], this.state.unlocks, sizeOf(this.def(p.build), p), roomContext(this.state, this.rules, p, this.parts.view));
+  }
+  /** Why the game refuses one more of `k`, in its own words; undefined when it gave no reason of its quarters. */
+  private refusal(p: Placed, k: GrowKind, room: GrowRoom): string | undefined {
+    const r = room.kinds.find((x) => x.id === k.id)!, g = growsOf(this.rules, p)!, q = room.quarter, quoted = (names: string[]) => names.map((n) => `« ${n} »`).join(" ou ");
+    if (!r.why) return undefined;
+    const code = r.why === "near" ? k.near === "water" ? "grow_near_water" : "grow_near_ore" : `grow_${r.why}`;
+    return rulesSay(this.rules, code, {
+      name: k.name, branch: k.branch ? (g.family && this.rules.settings.quarters?.branches[g.family]?.[k.branch]) || k.branch : "",
+      used: q?.places.used ?? 0, max: q?.places.max ?? room.max, n: r.why === "full" ? room.max : q?.trades?.used ?? 0,
+      asks: quoted(r.asks ?? []), keys: quoted(g.kinds.filter((x) => x.opens === "branch").map((x) => x.name)), have: r.people?.have ?? 0, need: r.people?.need ?? "",
+    });
+  }
+
   /** The kinds a quarter may take next, of `age` when some are allowed: another age comes only when the chosen one has nothing left the game allows (some tiers need older pieces). */
   private offers(p: Placed, age?: number): string[] {
-    const { next } = growRoom(growsOf(this.rules, p)!, p.grow!.done, p.grow!.order?.units ?? []);
+    const { next } = this.judged(p);
     const open = next.filter((k) => !this.noRoom(p.id, k)), of = open.filter((k) => age === undefined || this.ageOf(p.build, k) === age);
     return of.length ? of : open;
   }
@@ -586,13 +604,15 @@ export class Demo {
     if (!p?.grow) return [];
     const g = growsOf(this.rules, p)!, units = p.grow.order?.units ?? [], done = p.grow.done;
     // the memo first: the offers read its answers
-    const memo = this.roomOf(p), room = growRoom(g, done, units), final = growFinal(g, done, units), offered = new Set(this.offers(p, age));
+    const memo = this.roomOf(p), room = this.judged(p), final = growFinal(g, done, units), offered = new Set(this.offers(p, age));
     const named = (kind: string) => g.kinds.find((k) => k.id === kind)?.name ?? kind;
     const byRules = (k: GrowKind): string | undefined => {
       const r = room.kinds.find((x) => x.id === k.id)!;
       if (room.total >= room.max && !k.way) return `Quartier complet : ${room.max} morceaux.`;
       if (final.has(k.id)) return "C’est le maximum pour ce morceau.";
       if (r.can) return undefined;
+      const said = this.refusal(p, k, room);
+      if (said) return said;
       if (r.limit === 0 && r.opens) return `À partir de ${r.opens} morceaux.`;
       if (room.next.length && room.next.length <= 2) return `Ajoute d’abord ${room.next.map((x) => `« ${named(x)} »`).join(" ou ")}.`;
       return "Ajoute d’abord d’autres morceaux.";
@@ -684,9 +704,13 @@ export class Demo {
       if (this.parts.hold?.()) break;
       const p = this.quarter(id);
       if (!p?.grow!.grown.length || p.grow!.order || p.grow!.cut || this.resting.has(id)) continue;
-      const kind = luck.left > 0 && luck.tries > 0 ? this.draw(p, luck.age) : undefined;
-      if (kind) this.act({ type: "growOrder", id, units: [{ kind, n: 1 }] });
-      else if (luck.left > 0) this.say({ text: "Plus de place pour d’autres morceaux.", bad: true });
+      let kind = luck.left > 0 && luck.tries > 0 ? this.draw(p, luck.age) : undefined;
+      // refused all the same: another one is drawn, this one waits until the quarter changes
+      while (kind && !this.act({ type: "growOrder", id, units: [{ kind, n: 1 }] })) {
+        this.full.set(id, (this.full.get(id) ?? new Set()).add(kind));
+        kind = --luck.tries > 0 ? this.draw(p, luck.age) : undefined;
+      }
+      if (!kind && luck.left > 0) this.say({ text: "Plus de place pour d’autres morceaux.", bad: true });
       // the last one asked for stays until it stands: with no room, another is tried
       if (kind) luck.left--;
       else this.luck.delete(id);
