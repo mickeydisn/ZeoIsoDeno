@@ -59,3 +59,16 @@ Deno.test("state things: a sign over the home that no path joins", () => {
   const signs = (buildingThings({ placed: [p], citizens } as unknown as GameState, rules) as any[]).filter((t) => t.shape === "sign");
   assertEquals(signs.map((t) => [t.id, t.with?.slice(0, 4)]), [["cut-7", "bld_"]]); // shown with its hut, not before
 });
+
+Deno.test("a monument of a quarter shows the works of its stage, turned as its block will stand", () => {
+  const stages = Array.from({ length: 6 }, () => ({ name: "", cost: [] }));
+  const works = { ...rules, builds: [...rules.builds, { id: "lighthouse", name: "Phare", building: "phare", role: "totem", age: 5, stages }] } as unknown as Rules;
+  const cells = [0, 1, 2, 3, 4].flatMap((y) => [0, 1, 2, 3, 4].map((x) => ({ x: x + 3, y: y + 2 })));
+  const host = placed("fire", { id: 1, x: 1, y: 1, grow: { grown: [[2, 1, 0, 3, -1]], closed: [] } } as unknown as Partial<Placed>);
+  const seen = [1, 4, 6].map((stage) => {
+    const p = placed("lighthouse", { part: { of: 1, kind: "lighthouse", n: 1 }, built: false, progress: 0, stage, x: 3, y: 2, cells } as Partial<Placed>);
+    const { label, dir, w, h } = (buildingThings({ placed: [host, p], citizens: [] } as unknown as GameState, works) as any[]).find((t) => t.id === "bld-7");
+    return [label, dir, w, h];
+  });
+  assertEquals(seen, [1, 4, 6].map((n) => [`stage_phare_${n}`, "SE", 5, 5]));
+});

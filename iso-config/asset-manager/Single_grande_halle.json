@@ -4,15 +4,18 @@
   "mgroup": "4xBldAge2",
   "src": "voxel-single/Single_grande_halle.png",
   "imgType": "default",
-  "imgWidth": 576,
-  "imgHeight": 448,
+  "imgWidth": 768,
+  "imgHeight": 640,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_grande_halle","footprint":[4,4],"anchor":[288,312]},
-    {"row":1,"label":"fill_grande_halle_1","footprint":[4,4],"anchor":[288,312]},
-    {"row":2,"label":"fill_grande_halle_2","footprint":[4,4],"anchor":[288,312]},
-    {"row":3,"label":"fill_grande_halle_3","footprint":[4,4],"anchor":[288,312]},
-    {"row":4,"label":"fill_grande_halle_4","footprint":[4,4],"anchor":[288,312]}
+    {"row":0,"label":"bld_grande_halle","footprint":[4,4],"anchor":[384,504]},
+    {"row":1,"label":"fill_grande_halle_1","footprint":[4,4],"anchor":[384,504]},
+    {"row":2,"label":"fill_grande_halle_2","footprint":[4,4],"anchor":[384,504]},
+    {"row":3,"label":"fill_grande_halle_3","footprint":[4,4],"anchor":[384,504]},
+    {"row":4,"label":"fill_grande_halle_4","footprint":[4,4],"anchor":[384,504]},
+    {"row":5,"label":"stage_grande_halle_1","footprint":[6,6],"anchor":[384,440]},
+    {"row":6,"label":"stage_grande_halle_2","footprint":[6,6],"anchor":[384,440]},
+    {"row":7,"label":"stage_grande_halle_3","footprint":[6,6],"anchor":[384,440]}
   ]
 }

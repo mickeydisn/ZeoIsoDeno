@@ -4,16 +4,19 @@
   "mgroup": "4xBldAge4",
   "src": "voxel-single/Single_observatoire.png",
   "imgType": "default",
-  "imgWidth": 384,
-  "imgHeight": 352,
+  "imgWidth": 768,
+  "imgHeight": 608,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_observatoire","footprint":[3,3],"anchor":[192,248]},
-    {"row":1,"label":"fill_observatoire_1","footprint":[3,3],"anchor":[192,248]},
-    {"row":2,"label":"fill_observatoire_2","footprint":[3,3],"anchor":[192,248]},
-    {"row":3,"label":"fill_observatoire_3","footprint":[3,3],"anchor":[192,248]},
-    {"row":4,"label":"fill_observatoire_4","footprint":[3,3],"anchor":[192,248]},
-    {"row":5,"label":"lit_observatoire","footprint":[3,3],"anchor":[192,248]}
+    {"row":0,"label":"bld_observatoire","footprint":[3,3],"anchor":[384,504]},
+    {"row":1,"label":"fill_observatoire_1","footprint":[3,3],"anchor":[384,504]},
+    {"row":2,"label":"fill_observatoire_2","footprint":[3,3],"anchor":[384,504]},
+    {"row":3,"label":"fill_observatoire_3","footprint":[3,3],"anchor":[384,504]},
+    {"row":4,"label":"fill_observatoire_4","footprint":[3,3],"anchor":[384,504]},
+    {"row":5,"label":"lit_observatoire","footprint":[3,3],"anchor":[384,504]},
+    {"row":6,"label":"stage_observatoire_1","footprint":[5,5],"anchor":[384,440]},
+    {"row":7,"label":"stage_observatoire_2","footprint":[5,5],"anchor":[384,440]},
+    {"row":8,"label":"stage_observatoire_3","footprint":[5,5],"anchor":[384,440]}
   ]
 }

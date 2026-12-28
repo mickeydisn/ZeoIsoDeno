@@ -2,7 +2,9 @@
 import { h } from "../../../libs/web/dom.ts";
 import { layoutPictures, type Shot } from "../../../libs/web/gameUi/growPictures.ts";
 import { eraModel } from "@iso-engine/game/eraLook.ts";
+import { isTownTotem } from "@iso-engine/game/totem.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
+import { STAGED } from "@iso-engine/generator/voxelBuilding/placeable/isoMonuments.ts";
 import type { Guide, GuideBlock } from "./guide.ts";
 import { cardLayout, type Entry, entryLayout, loneLayout } from "./inventory.ts";
 
@@ -119,6 +121,10 @@ export const entryPic = (g: Guide, e: Entry, cls = ""): HTMLElement =>
   thumb(e.id, e.name, () => ({ tiles: e.label ? entryLayout(g.configs, e, 0) : cardLayout(g.configs.get(e.quarter.config)!, e.quarter, e) }), cls);
 
 export const blockPic = (g: Guide, b: GuideBlock | undefined, cls = ""): HTMLElement => b?.entry ? entryPic(g, b.entry, cls) : none(b?.name ?? "", cls);
+
+/** A monument while its stage `n` (from 1) is built, as the game shows it; null: it has no picture of its own for that. */
+export const stagePic = (def: BuildDef, n: number): HTMLElement | null =>
+  n <= (isTownTotem(def) ? 3 : STAGED[def.building] ?? 0) ? thumb(`stage:${def.id}:${n}`, def.stages![n - 1].name, () => ({ tiles: loneLayout(`stage_${def.building}_${n}`, 1) })) : null;
 
 /** A building of the rules: its block in a quarter when it has one, else its own sheet; a quarter: its first block that works or houses. */
 export function buildPic(g: Guide, def: BuildDef | undefined, cls = ""): HTMLElement {

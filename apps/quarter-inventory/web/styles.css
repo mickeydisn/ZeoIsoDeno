@@ -46,6 +46,7 @@ main { max-width: 1560px; margin: 0 auto; padding: 16px 20px 80px; }
 .many { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; vertical-align: middle; }
 .many .item { margin: 0; }
 .price, .list { display: flex; flex-wrap: wrap; gap: 3px 4px; }
+p > .price { display: inline-flex; vertical-align: middle; }
 .fx { display: inline-flex; align-items: center; gap: 6px; }
 .fx .i { color: var(--good); }
 .stack { display: flex; flex-direction: column; gap: 3px; }

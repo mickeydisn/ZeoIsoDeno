@@ -7,7 +7,7 @@ import { chainView } from "./chain.ts";
 import { blocksAt, type Guide, type GuideBlock, type Recipe, TYPES } from "./guide.ts";
 import { icon, sortIcon } from "./icons.ts";
 import { type Entry, type Quarter, type Sort, SORTS } from "./inventory.ts";
-import { blockPic, buildPic, entryPic } from "./pictures.ts";
+import { blockPic, buildPic, entryPic, stagePic } from "./pictures.ts";
 import { researchView } from "./research.ts";
 import { ageColor, asksOf, badge, chip, chips, gainLines, itemPic, opener, type Part, price, quiet, type Row, small, table, thing, things, vialsOf } from "./ui.ts";
 import { blockGains, bonusLine, branchName, branchOf, isFaster, number, reachOf, roleOf, TYPE_WORDS } from "./words.ts";
@@ -97,6 +97,8 @@ function doorTab(g: Guide, age: number): Node {
     const cfg = b.type === "research" && b.age === age && b.entry && g.configs.get(b.entry.quarter.config);
     return cfg && familyOf(cfg)?.family.kinds[b.entry!.target]?.onto;
   });
+  const drawn = !!stagePic(def, 1), all = new Map<string, number>(), come = stages.reduce((n, s) => n + (s.families ?? 0), 0);
+  for (const c of stages.flatMap((s) => s.cost)) all.set(c.id, (all.get(c.id) ?? 0) + c.n);
   return page(
     title(def.ageUp ? `Passer à l’âge ${def.ageUp}` : "Finir le jeu"),
     h(
@@ -112,10 +114,11 @@ function doorTab(g: Guide, age: number): Node {
         p(def.ageUp ? `Il se bâtit en ${plural(stages.length, "étape")}, pendant que tu fais le reste de l’âge. Quand la dernière est finie, l’âge ${def.ageUp} commence.` : "D’abord le pas de tir, étape par étape, puis les morceaux de la fusée posés dessus. Le dernier posé, elle peut partir."),
       ),
     ),
-    table(["Étape", "Il faut apporter", "Habitants qu’il faut avoir", "Ce qu’elle donne"], stages.map((s, i): Row => {
+    table([...drawn ? [""] : [], "Étape", "Il faut apporter", "Habitants qu’il faut avoir", "Ce qu’elle donne"], stages.map((s, i): Row => {
       const opened = waits.filter((r) => r.u.stage!.n === i + 1), last = i === stages.length - 1;
-      return { cells: [[h("b", {}, `${i + 1}. ${s.name}`)], [price(g, s.cost)], [s.people ? number(s.people) : "—"], [h("span", { class: "stack" }, last && def.ageUp ? h("b", {}, `L’âge ${def.ageUp}`) : null, s.families ? h("span", {}, `${plural(s.families, "habitant")} arrivent`) : null, opened.length ? h("span", { title: opened.map((r) => r.u.name).join(", ") }, `${plural(opened.length, "recherche")} de plus : ${opened.slice(0, 4).map((r) => r.u.name).join(", ")}${opened.length > 4 ? "…" : ""}`) : null)]] };
+      return { cells: [...drawn ? [[stagePic(def, i + 1)]] : [], [h("b", {}, `${i + 1}. ${s.name}`)], [price(g, s.cost)], [s.people ? number(s.people) : "—"], [h("span", { class: "stack" }, last && def.ageUp ? h("b", {}, `L’âge ${def.ageUp}`) : null, s.families ? h("span", {}, `${plural(s.families, "habitant")} arrivent`) : null, opened.length ? h("span", { title: opened.map((r) => r.u.name).join(", ") }, `${plural(opened.length, "recherche")} de plus : ${opened.slice(0, 4).map((r) => r.u.name).join(", ")}${opened.length > 4 ? "…" : ""}`) : null)]] };
     })),
+    stages.length ? p(h("b", {}, "En tout : "), price(g, [...all].map(([id, n]) => ({ id, n }))), `, ${number(def.seconds)} s de travail à un bâtisseur${come ? `, ${plural(come, "habitant")} qui arrivent` : ""}.`) : null,
     tower.length ? page(h("h3", {}, "Puis la fusée"), blockTable(g, tower)) : null,
     def.choice?.length ? page(h("h3", {}, "Le choix du monument"), p("À la dernière étape, un panneau propose ces bonus. ", h("b", {}, "On en garde un pour toute la partie.")), table(["Choix", "Bonus permanent"], def.choice.map((c): Row => ({ cells: [[h("b", {}, c.name)], [c.text]] })), "narrow")) : null,
   );

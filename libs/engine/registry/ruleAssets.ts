@@ -19,7 +19,7 @@ import { tilesOf } from "../generator/building/assets/model.ts";
 import type { BuildingConfig } from "../generator/building/types.ts";
 import { isOre } from "../generator/map/plants.ts";
 import { ROCKET, ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
-import { STAGED_MODELS } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
+import { STAGED } from "../generator/voxelBuilding/placeable/isoMonuments.ts";
 import { voxLabel } from "./castLabels.ts";
 
 /** Label (or config name) -> what asks for it. */
@@ -91,7 +91,7 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
       for (let n = 1; n <= 4; n++) ask(out.optional, `fill_${model}_${n}`, from);
       for (let n = 2; n <= (def.levels?.length ?? 0) + 1; n++) ask(out.optional, `lvl_${model}_${n}`, `${from} level ${n}`);
       ask(out.optional, `lit_${model}`, from);
-      if (def.stages && STAGED_MODELS.includes(model)) for (const n of [1, 2, 3]) need(`stage_${model}_${n}`, `${from} stage ${n}`);
+      if (def.stages) for (let n = 1; n <= (STAGED[model] ?? 0); n++) need(`stage_${model}_${n}`, `${from} stage ${n}`);
     }
     if (def.role === "launchpad" && rules.launch) need(`bld_${ROCKET}`, from);
     if (def.herd) for (const g of BEAST_GESTURES) need(`beast_${DRAWN_AS[def.herd.kind] ?? def.herd.kind}_${g}`, `${from} (pen)`);

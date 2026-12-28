@@ -4,6 +4,7 @@
  * halls; the timber cart of the harvest camp and the hay barn of the farm. Models as in researchTools.ts. Pure.
  */
 import { archN, beam, box, cyl, flat, gableWall, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, spun, starN, turned, type Vec3 } from "./researchTools.ts";
+import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { grown } from "./hameauOutils.ts";
 import { horse } from "./tradePosts.ts";
 
@@ -22,21 +23,26 @@ const face = (role: string, pts: Vec3[], thick = 0.03): Primitive[] => [sheet(ro
 const column = (x: number, y: number, z: number, h: number, r = 0.075): Primitive[] => [box("marbleB", r * 2.9, r * 2.9, 0.05, x, y, z), cyl("marble", r, h - 0.1, x, y, z + 0.05, 9, r * 0.86), box("gold", r * 2.4, r * 2.4, 0.02, x, y, z + h - 0.09), box("marble", r * 3, r * 3, 0.07, x, y, z + h - 0.07)];
 const topiary = (x: number, y: number, z: number, rng: Rng): Primitive[] => [box("marbleB", 0.4, 0.4, 0.22, x, y, z), box("marble", 0.46, 0.46, 0.05, x, y, z + 0.22), rock("leaf", x, y, z + 0.46, 0.23, 0.23, 0.24, rng, 0.06, 1)];
 
-/** A round hall under a great dome of bronze, open on a long telescope; a porch before it, a small domed room on each side. */
-function observatory(rng: Rng): Primitive[] {
-  const out: Primitive[] = [box("marbleC", 4.94, 4.94, 0.1, 0, 0, 0), box("marbleB", 4.66, 4.66, 0.1, 0, 0, 0.1)], z = 0.2;
-  for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) out.push(box(["pave4", "pave4C", "pave4B"][(i * 2 + j * 3 + ((i * j) % 2)) % 3], 0.49, 0.49, 0.012, -2 + i * 0.5, -2 + j * 0.5, z));
+/**
+ * A round hall under a great dome of bronze, open on a long telescope; a porch before it, a small domed room on each side.
+ * Its three stages in the rules: the foundations (terrace, footings), the dome and what bears it, the telescope and the gardens.
+ */
+function observatoryStages(rng: Rng): [foot: Primitive[], out: Primitive[], last: Primitive[]] {
+  const out: Primitive[] = [], last: Primitive[] = [], foot: Primitive[] = [box("marbleC", 4.94, 4.94, 0.1, 0, 0, 0), box("marbleB", 4.66, 4.66, 0.1, 0, 0, 0.1)], z = 0.2;
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) foot.push(box(["pave4", "pave4C", "pave4B"][(i * 2 + j * 3 + ((i * j) % 2)) % 3], 0.49, 0.49, 0.012, -2 + i * 0.5, -2 + j * 0.5, z));
   // the side rooms, their passages into the hall
   for (const s of [-1, 1]) {
     const x = s * 1.78, y = 0.15, h = 1.15;
+    foot.push(box("marbleC", 1.06, 1.18, 0.16, x, y, z));
     out.push(box("marbleB", 0.7, 0.74, 0.92, s * 1.3, y, z), box("marble", 0.74, 0.84, 0.07, s * 1.3, y, z + 0.92), box("lead", 0.7, 0.7, 0.03, s * 1.3, y, z + 0.99));
-    out.push(box("marbleB", 0.98, 1.1, h, x, y, z), box("marbleC", 1.06, 1.18, 0.16, x, y, z), box("indigo", 1.01, 1.13, 0.07, x, y, z + h - 0.1), box("marble", 1.12, 1.24, 0.08, x, y, z + h));
+    out.push(box("marbleB", 0.98, 1.1, h, x, y, z), box("indigo", 1.01, 1.13, 0.07, x, y, z + h - 0.1), box("marble", 1.12, 1.24, 0.08, x, y, z + h));
     for (let q = 0; q < 4; q++) out.push(...moved(turned([...archN(0, -0.5 - (q % 2 ? 0 : 0.06), 0.34, z + 0.3, 0.6, "marble", q % 2 ? "lit" : "glassG"), ...[-0.42, 0.42].map((d) => box("marble", 0.11, 0.06, h - 0.16, d, -0.5 - (q % 2 ? 0 : 0.06), z + 0.16))], q * Q), x, y));
     out.push(...spun([[0.44, z + h + 0.08], [0.44, z + h + 0.26]], 16, () => "marble", x, y), ...spun([[0.48, z + h + 0.24], [0.48, z + h + 0.3]], 16, () => "gold", x, y), ...spun(Array.from({ length: 6 }, (_, i): [number, number] => [0.45 * Math.cos((i / 5) * Q), z + h + 0.3 + 0.42 * Math.sin((i / 5) * Q)]), 16, (i) => i % 4 ? "broK4" : "broK4B", x, y), rock("gold", x, y, z + h + 0.78, 0.06, 0.06, 0.08, rng, 0, 0));
   }
   // the round hall: tall windows between its pilasters, a frieze of indigo, balusters on its edge
   const cy = 0.25, R = 1.5, H = 1.72, n = 16;
-  out.push(...spun([[R + 0.1, z], [R + 0.1, z + 0.2]], 32, () => "marbleC", 0, cy), ...spun([[R, z + 0.2], [R, z + H]], 32, () => "marbleB", 0, cy), ...spun([[R + 0.015, z + H - 0.2], [R + 0.015, z + H - 0.07]], 32, () => "indigo", 0, cy), ...spun([[R + 0.12, z + H - 0.02], [R + 0.16, z + H + 0.08], [1.2, z + H + 0.08]], 32, () => "marble", 0, cy));
+  foot.push(...spun([[R + 0.1, z], [R + 0.1, z + 0.2]], 32, () => "marbleC", 0, cy));
+  out.push(...spun([[R, z + 0.2], [R, z + H]], 32, () => "marbleB", 0, cy), ...spun([[R + 0.015, z + H - 0.2], [R + 0.015, z + H - 0.07]], 32, () => "indigo", 0, cy), ...spun([[R + 0.12, z + H - 0.02], [R + 0.16, z + H + 0.08], [1.2, z + H + 0.08]], 32, () => "marble", 0, cy));
   for (let i = 0; i < n; i++) {
     const a = (i * TAU) / n, arch = i % 2 ? [] : [...archN(0, -R + 0.01, 0.38, z + 0.42, 0.92, "marble", i % 4 ? "lit" : "glassG"), box("frame", 0.025, 0.05, 0.86, 0, -R - 0.02, z + 0.42), box("frame", 0.36, 0.05, 0.02, 0, -R - 0.02, z + 0.86)];
     out.push(...moved(turned(i % 2 ? [box("marble", 0.15, 0.1, H - 0.36, 0, -R - 0.02, z + 0.2), box("gold", 0.18, 0.12, 0.04, 0, -R - 0.02, z + H - 0.24), ...starN(0, -R - 0.06, z + H - 0.13, 0.045)] : arch, a), 0, cy));
@@ -44,7 +50,8 @@ function observatory(rng: Rng): Primitive[] {
   }
   // the porch: four columns, a pediment with the star, steps
   const py = -1.62;
-  out.push(box("marbleB", 1.5, 0.7, H - 0.3, 0, -1.2, z), box("marbleC", 1.78, 0.52, 0.08, 0, py - 0.02, z), box("marbleB", 1.6, 0.34, 0.09, 0, -2.0, z), ...[-0.72, -0.34, 0.34, 0.72].flatMap((x) => column(x, py - 0.12, z + 0.08, H - 0.4, 0.075)), box("marble", 1.76, 0.62, 0.15, 0, py + 0.06, z + H - 0.32), box("gold", 1.5, 0.02, 0.045, 0, py - 0.26, z + H - 0.27));
+  foot.push(box("marbleC", 1.78, 0.52, 0.08, 0, py - 0.02, z), box("marbleB", 1.6, 0.34, 0.09, 0, -2.0, z));
+  out.push(box("marbleB", 1.5, 0.7, H - 0.3, 0, -1.2, z), ...[-0.72, -0.34, 0.34, 0.72].flatMap((x) => column(x, py - 0.12, z + 0.08, H - 0.4, 0.075)), box("marble", 1.76, 0.62, 0.15, 0, py + 0.06, z + H - 0.32), box("gold", 1.5, 0.02, 0.045, 0, py - 0.26, z + H - 0.27));
   out.push(gableWall("marble", 0.88, z + H - 0.17, 0.42, py - 0.23, 0.18), rod([0, py - 0.22, z + H - 0.02], [0, py - 0.26, z + H - 0.02], 0.12, 0.12, "indigo", 12), ...starN(0, py - 0.27, z + H - 0.02, 0.095), ...roofY({ half: 0.86, z: z + H - 0.16, rise: 0.42, eave: 0.08, tiles: ["lead", "leadB"], line: "leadD", ridge: "leadD", board: "marble", courses: 3, thick: 0.05 }, py - 0.2, -1.0, true, false));
   out.push(...archN(0, -1.56, 0.5, z + 0.08, 1.04, "marble", "indigoD", false, 0.05), box("gold", 0.02, 0.03, 0.8, 0, -1.62, z + 0.12));
   // the ring that turns, then the dome: ribs of gold, a wide slit
@@ -58,12 +65,40 @@ function observatory(rng: Rng): Primitive[] {
   // the telescope: three tubes of brass, their rings, its glass; the small finder beside it
   const u: Vec3 = [0, -0.72, 0.694], base: Vec3 = [0, cy - 0.35, zd + 0.62], at = (t: number, x = 0, up = 0): Vec3 => [x, base[1] + u[1] * t + up * 0.694, base[2] + u[2] * t + up * 0.72];
   const tube = (a: number, b: number, r: number, role: string, x = 0, up = 0): Primitive => rod(at(a, x, up), at(b, x, up), r, r, role, 14);
-  out.push(tube(0, 1.0, 0.2, "goldD"), tube(0.7, 1.75, 0.245, "gold"), tube(1.7, 1.95, 0.3, "indigo"), tube(1.93, 1.99, 0.32, "goldD"), tube(1.97, 2.0, 0.25, "waterB"), ...[0.98, 1.35].map((t) => tube(t, t + 0.07, 0.27, "goldD")), tube(0.7, 1.4, 0.06, "goldD", 0.24, 0.16), tube(1.38, 1.44, 0.08, "gold", 0.24, 0.16));
+  last.push(tube(0, 1.0, 0.2, "goldD"), tube(0.7, 1.75, 0.245, "gold"), tube(1.7, 1.95, 0.3, "indigo"), tube(1.93, 1.99, 0.32, "goldD"), tube(1.97, 2.0, 0.25, "waterB"), ...[0.98, 1.35].map((t) => tube(t, t + 0.07, 0.27, "goldD")), tube(0.7, 1.4, 0.06, "goldD", 0.24, 0.16), tube(1.38, 1.44, 0.08, "gold", 0.24, 0.16));
   // round the terrace
-  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(...topiary(a * 2.02, b * 2.02, z, rng));
-  for (const s of [-1, 1]) out.push(box("marbleC", 0.3, 0.3, 0.34, s * 1.18, -2.05, z), cyl("goldD", 0.03, 0.12, s * 1.18, -2.05, z + 0.34, 6), rock(s > 0 ? "bookB" : "indigoB", s * 1.18, -2.05, z + 0.58, 0.15, 0.15, 0.15, rng, 0, 1), flat("gold", 0.18, z + 0.57, 0.02, 14, s * 1.18, -2.05));
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) last.push(...topiary(a * 2.02, b * 2.02, z, rng));
+  for (const s of [-1, 1]) last.push(box("marbleC", 0.3, 0.3, 0.34, s * 1.18, -2.05, z), cyl("goldD", 0.03, 0.12, s * 1.18, -2.05, z + 0.34, 6), rock(s > 0 ? "bookB" : "indigoB", s * 1.18, -2.05, z + 0.58, 0.15, 0.15, 0.15, rng, 0, 1), flat("gold", 0.18, z + 0.57, 0.02, 14, s * 1.18, -2.05));
+  return [foot, out, last];
+}
+const observatory = (rng: Rng): Primitive[] => observatoryStages(rng).flat();
+
+/** Poles and planks round the hall, `top` high. */
+function scaffold(top: number): Primitive[] {
+  const out: Primitive[] = [], n = 14, R = 1.86;
+  for (let i = 0; i < n; i++) {
+    // behind the hall only: the porch and the side rooms have the rest
+    const a = (i + 0.5) * TAU / n, b = (i + 1.5) * TAU / n, [x, y] = polar(R, a), [u, v] = polar(R, b), free = (p: number, q: number) => q > 0.8 && Math.abs(p) < 1.8;
+    if (!free(x, y)) continue;
+    out.push(rod([x, y + 0.25, 0.2], [x, y + 0.25, top], 0.035, 0.035, "timK4B", 6));
+    if (free(u, v)) for (let z = 1.0; z < top; z += 0.95) out.push(beam("timK4", [x, y + 0.25, z], [u, v + 0.25, z], 0.09), beam("timK4B", [x * 0.92, y * 0.92 + 0.25, z], [u * 0.92, v * 0.92 + 0.25, z], 0.09));
+  }
   return out;
 }
+/** The crane before the hall, a rib of the dome on its rope. */
+const crane = (): Primitive[] => {
+  const x = -1.95, y = -1.35, z = 0.2, tip: Vec3 = [-1.0, -1.75, 3.7];
+  return [box("timK4D", 0.7, 0.12, 0.1, x, y, z), box("timK4D", 0.12, 0.7, 0.1, x, y, z), rod([x, y, z], [x, y, 3.0], 0.07, 0.06, "timK4", 7), beam("timK4B", [x, y, 1.9], tip, 0.1), rod([x, y, 2.95], tip, 0.015, 0.015, "iroK4", 4), rod([x - 0.12, y, 0.75], [x + 0.12, y, 0.75], 0.12, 0.12, "linK4B", 10), rod(tip, [tip[0], tip[1], 2.75], 0.014, 0.014, "linK4B", 4), beam("gold", [tip[0] - 0.4, tip[1], 2.6], [tip[0], tip[1], 2.75], 0.07), beam("gold", [tip[0], tip[1], 2.75], [tip[0] + 0.4, tip[1], 2.6], 0.07)];
+};
+/** Stage `n` (from 1) of the observatory while it is built: what stands of it, the works round it. */
+export function observatoryStage(n: number): Primitive[] {
+  const rng = subRng(7, "observatory Lone"), all = observatoryStages(rng).slice(0, n).flat(), z = 0.2, blocks = (x: number, y: number): Primitive[] => [box("marbleB", 0.4, 0.26, 0.22, x, y, z), box("marble", 0.4, 0.26, 0.22, x + 0.44, y, z), box("marbleC", 0.4, 0.26, 0.22, x + 0.2, y, z + 0.23)];
+  // the walls that begin, the drums of the columns; then the scaffold; then the cases of the glasses
+  if (n === 1) return [...all, ...spun([[1.5, z + 0.2], [1.5, z + 0.48], [1.36, z + 0.48], [1.36, z + 0.2]], 32, (i, k) => k === 1 ? "marble" : i % 3 ? "marbleB" : "marbleC", 0, 0.25), cyl("pave4B", 1.37, 0.03, 0, 0.25, z, 32), ...[-1, 1].flatMap((s) => [box("marbleB", 0.98, 1.1, 0.3, s * 1.78, 0.15, z), box("marble", 0.8, 0.92, 0.02, s * 1.78, 0.15, z + 0.3)]), ...[-0.72, -0.34, 0.34, 0.72].map((x, i) => cyl("marble", 0.075, 0.2 + (i % 3) * 0.16, x, -1.74, z + 0.08, 9)), ...blocks(1.35, -1.8), ...crate(-1.7, -1.75, z, 0.4, 0.2), ...crate(-1.72, -1.72, z + 0.33, 0.3, 0.5), ...scaffold(1.5)];
+  if (n === 2) return [...all, ...scaffold(3.0), ...crane(), ...blocks(1.35, -1.9), ...crate(-1.45, -2.0, z, 0.36, 0.2)];
+  return [...all, ...crate(-1.5, -1.45, z, 0.36, 0.3), ...crate(1.5, -1.4, z, 0.3, 0.1), rod([-1.75, -1.2, z + 0.1], [-1.3, -1.05, z + 0.1], 0.1, 0.1, "goldD", 12)];
+}
+
 
 // ---------- what the storage keeps ----------
 const crate = (x: number, y: number, z: number, k: number, a = 0): Primitive[] => moved(turned([box("timK4B", k, k, k * 0.82, 0, 0, 0), ...[0.02, 0.4, 0.74].map((t) => box("timK4D", k + 0.02, k + 0.02, 0.03, 0, 0, k * t)), ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => box("timK4", 0.045, 0.045, k * 0.84, s * k / 2, t * k / 2, 0))], a), x, y, z);

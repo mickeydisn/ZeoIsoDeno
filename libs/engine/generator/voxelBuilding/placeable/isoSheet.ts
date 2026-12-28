@@ -15,6 +15,7 @@ import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
+import { isoMonument, STAGED } from "./isoMonuments.ts";
 import { isoViaduct } from "./isoViaduct.ts";
 import { isoBlock } from "./isoBlocks.ts";
 import { isoWork } from "./isoWorks.ts";
@@ -132,6 +133,7 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
+  else for (let n = 1; n <= (STAGED[id] ?? 0); n++) rows.push({ label: `stage_${id}_${n}`, ...isoMonument(id, n)! });
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 

@@ -11,6 +11,7 @@ import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { buildingPicture, rocketOn } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingPictures.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
+import { STAGED } from "../../../../../libs/engine/generator/voxelBuilding/placeable/isoMonuments.ts";
 import { isTownTotem, totemParts } from "../../../../../libs/engine/game/totem.ts";
 import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";
@@ -75,12 +76,21 @@ function totemThings(s: GameState, rules: Rules, p: Placed): SceneThing[] {
   }));
 }
 
+/** How the quarter turned the block of `p`: its picture stands as its tiles will. */
+function turnOfBlock(s: GameState, p: Placed): number {
+  const host = s.placed.find((q) => q.id === p.part!.of), at = p.cells[0];
+  const own = host?.grow && at && [...host.grow.grown, ...host.grow.closed].find((c) => c[0] + host.x === at.x && c[1] + host.y === at.y);
+  return own ? own[3] : p.r;
+}
+
 /**
  * A monument that is a block of a quarter, not finished: its own picture of the stage if it has one, else a site, on
  * the tiles of the monument itself (the middle of the block, without the free ring round it).
  */
 function partSite(s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneThing[] {
   if (isTownTotem(def)) return [...totemThings(s, rules, p), ...siteBar(p)];
+  const drawn = STAGED[def.building] ? buildingThing({ ...p, r: turnOfBlock(s, p) }, def) : null;
+  if (drawn) return [drawn, ...siteBar(p)];
   const box = boxOf(p.cells), size = footprintOf(def.building), w = Math.min(box.w, size?.w ?? box.w), h = Math.min(box.h, size?.h ?? box.h);
   const x = box.x + Math.floor((box.w - w) / 2), y = box.y + Math.floor((box.h - h) / 2);
   const at: Placed = { ...p, x, y, cells: p.cells.filter((c) => c.x >= x && c.x < x + w && c.y >= y && c.y < y + h) };

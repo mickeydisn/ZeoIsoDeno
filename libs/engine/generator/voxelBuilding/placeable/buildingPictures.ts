@@ -8,7 +8,7 @@ import { levelOf } from "../../../game/levels.ts";
 import { launchMissing } from "../../../game/ending.ts";
 import { modelOf } from "./buildingModel.ts";
 import { ROCKET } from "./ruleModels.ts";
-import { STAGED_MODELS } from "./isoViaduct.ts";
+import { STAGED } from "./isoMonuments.ts";
 import { PLACEABLES } from "./placeableData.ts";
 
 /** The pictures of a site: 5 steps of its progress, for a side of 1 to 3 tiles. */
@@ -37,7 +37,8 @@ export function buildingPicture(p: Placed, def: BuildDef, side: number): Buildin
   const model = modelShown(p, def);
   if (!model) return null;
   // a monument with its own pictures: what its paid stages are building
-  if (!p.built && def.stages && STAGED_MODELS.includes(model)) return { model, label: `stage_${model}_${Math.max(1, Math.min(3, p.stage ?? 3))}` };
+  const stages = STAGED[model];
+  if (!p.built && def.stages && stages) return { model, label: `stage_${model}_${Math.max(1, Math.min(stages, p.stage ?? stages))}` };
   if (!p.built && !def.salvage) {
     return { model, site: true, label: `site_${Math.max(1, Math.min(SITE_SIDE, side))}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}` };
   }

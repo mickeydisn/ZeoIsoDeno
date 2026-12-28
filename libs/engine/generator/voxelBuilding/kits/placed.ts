@@ -24,20 +24,15 @@ import { totemKit } from "./totem.ts";
 const FROM: Readonly<Record<string, BuildingArchetype>> = { hameau, age1, totem: totemKit, ages, boats, bourg, industry, paris, railway, signal, town };
 /**
  * A kind of a quarter: the building it is drawn as, its tiles each way (the footprint of the building, `deep` when it is
- * not square) and the free tiles kept all round it (a monument).
+ * not square).
  */
-const PLACED: Readonly<Record<string, readonly [building: string, side: number, deep?: number, around?: number]>> = {
+const PLACED: Readonly<Record<string, readonly [building: string, side: number, deep?: number]>> = {
   totem: ["totem_square", 5],
   quarry: ["poste_pierres", 3],
   ironmine: ["mine_fer", 3],
   coalmine: ["mine_charbon", 3],
   claypit: ["glaisiere", 3],
   coppermine: ["mine_cuivre", 3],
-  // the monuments, a free tile all round
-  hall: ["grande_halle", 4, 4, 1],
-  belfry: ["beffroi", 3, 3, 1],
-  lighthouse: ["phare", 3, 3, 1],
-  antenna: ["antenne", 4, 4, 1],
   watchtower: ["tour_guet", 2],
   // the camp, the farm and the works
   fisher: ["cabane_peche", 3],
@@ -73,7 +68,7 @@ const RECOLOURED: Readonly<Record<string, Record<string, string>>> = {
   totem_square: { earthDark: "#7d5f42", earthDarkB: "#8d6e4d" },
 };
 
-export const PLACED_PALETTE: Record<string, string> = { forecourt: "#a89c88" };
+export const PLACED_PALETTE: Record<string, string> = {};
 export const PLACED_MATERIALS: NonNullable<BuildingArchetype["materials"]> = {};
 
 /** The roles of a building as the models here name them, their colours and materials kept. */
@@ -85,17 +80,12 @@ export function colours(building: string): (prims: Primitive[]) => Primitive[] {
   return (prims) => prims.map((p) => ({ ...p, role: `${building}.${p.role}` }) as Primitive);
 }
 
-/** The free ring about a monument, flagged tile by tile: every tile of the model draws something. */
-const forecourt = (w: number, d: number): Primitive[] =>
-  Array.from({ length: w * d }, (_, i) => [i % w, Math.floor(i / w)]).filter(([x, y]) => x === 0 || y === 0 || x === w - 1 || y === d - 1)
-    .map(([x, y]) => box("forecourt", 0.86, 0.86, 0.02, x - (w - 1) / 2, y - (d - 1) / 2, 0));
-
-function placed(building: string, side: number, deep = side, around = 0): Model {
+/** A drawing as a model of its quarter (the monuments drawn stage by stage: monuments.ts). */
+function placed(building: string, side: number, deep = side): Model {
   const layer = PLACEABLE_DATA.looks[building].layers.H, kit = PLACEABLE_DATA.kits[layer.kit!], from = FROM[kit.archetype], named = colours(building);
   const shape = { layer: "H", sides: ["out", "out", "out", "out"], notches: [] } as unknown as TileShape;
-  const bigger = BIGGER[building] ?? 1, own = () => grown(named(from.generate({ ...from.defaults, ...kit.params, fill: 100 }, shape, { seed: 0, envModels: {} } as KitContext)), bigger);
-  const w = side + 2 * around, d = deep + 2 * around, draw = () => around ? [...forecourt(w, d), ...own()] : own();
-  return { w, d, parts: { a: draw } };
+  const bigger = BIGGER[building] ?? 1, draw = () => grown(named(from.generate({ ...from.defaults, ...kit.params, fill: 100 }, shape, { seed: 0, envModels: {} } as KitContext)), bigger);
+  return { w: side, d: deep, parts: { a: draw } };
 }
 
-export const PLACED_MODELS: Record<string, Model> = Object.fromEntries(Object.entries(PLACED).map(([kind, [building, side, deep, around]]) => [kind, placed(building, side, deep, around)]));
+export const PLACED_MODELS: Record<string, Model> = Object.fromEntries(Object.entries(PLACED).map(([kind, [building, side, deep]]) => [kind, placed(building, side, deep)]));
