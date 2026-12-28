@@ -72,8 +72,9 @@ export const STEPS: readonly Step[] = [
   { id: "axe", quest: "m_axe", recipe: "axe", tab: "tools" },
   { id: "pick", quest: "m_pick", recipe: "pickaxe", tab: "tools" },
   { id: "knife", quest: "m_knife", recipe: "knife", tab: "tools" },
-  { id: "fire", quest: "m_fire", build: "campfire" },
   { id: "hut", quest: "m_hut", build: "grow_home1" },
+  // nobody comes without a fire: it is the square of the hamlet
+  { id: "fire", quest: "m_fire", build: "campfire", part: { of: "grow_home1", kind: "hearth" } },
   { id: "pile", quest: "m_pile", build: "woodpile" },
   { id: "vials", quest: "m_tablet", recipe: "tablet", tab: "know", n: 5 },
   { id: "camp", quest: "m_camp", unlock: "camp_recolte" },
@@ -153,12 +154,13 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   if (st.part) {
     const home = standing(st.part.of);
     // without its camp (taken down since): put it down again
-    if (!home) return { ...g, title: "tuto_harvest", text: "tuto_harvest_do", keys: ["construire"], marks: [`[data-build=${st.part.of}]`] };
+    const put = `tuto_${STEPS.find((x) => x.build === st.part!.of)!.id}`;
+    if (!home) return { ...g, title: put, text: `${put}_do`, keys: ["construire"], marks: [`[data-build=${st.part.of}]`] };
     if (home.grow?.order) {
       const short = lacks(growMissing(rules, home, home.input));
       if (short) return gather(short.id, short.n);
       const bring = growMissing(rules, home, home.input).length > 0;
-      return { ...g, text: bring ? "tuto_post_where" : "tuto_wait", keys: bring ? ["click"] : [], place: home.id };
+      return { ...g, text: bring ? `tuto_${st.id}_where` : "tuto_wait", keys: bring ? ["click"] : [], place: home.id };
     }
     const kind = buildOf(rules, st.part.of)!.grows!.kinds.find((k) => k.id === st.part!.kind)!;
     const short = lacks(kind.cost.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) })));

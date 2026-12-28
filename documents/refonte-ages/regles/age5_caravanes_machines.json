@@ -726,7 +726,7 @@
           {
             "id": "gate5",
             "name": "Porche des halles",
-            "text": "Un passage sous la halle : une place de travail de plus.",
+            "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -1129,15 +1129,14 @@
           },
           {
             "id": "alchemist3",
-            "name": "Alchimiste",
-            "text": "Verse le métal en fioles. Chaque agrandissement donne une place de travail de plus.",
+            "name": "Atelier d’essai",
+            "text": "On y essaie, on y corrige : chaque lot rend plus.",
             "target": "alchemist3",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
             "seconds": 16,
-            "unlock": "ecritoire",
             "gives": { "work": { "build": "scriptorium", "speed": 0.25 } }
           },
           {
@@ -1217,8 +1216,8 @@
           },
           {
             "id": "engraver2",
-            "name": "Préparateur",
-            "text": "Préparateur : chaque agrandissement donne une place de travail de plus.",
+            "name": "Loge du compagnon",
+            "text": "Le compagnon montre les bons gestes : les ateliers vont plus vite.",
             "target": "engraver2",
             "bias": "radial",
             "targetFirst": true,
@@ -1666,7 +1665,7 @@
           {
             "id": "gate5",
             "name": "Porte cochère",
-            "text": "Un passage sous l’immeuble : 8 lits de citadins.",
+            "text": "Un passage sous l’immeuble : 2 lits de citadins, et il ouvre l’Immeuble d’angle.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -1679,7 +1678,7 @@
           {
             "id": "winter5",
             "name": "Jardin d’hiver",
-            "text": "Une verrière et ses plantes : 2 lits, et l’on s’y repose.",
+            "text": "Une verrière et ses plantes : ceux qui habitent ici mangent moins.",
             "target": "winter5",
             "bias": "radial",
             "targetFirst": true,
@@ -1809,7 +1808,7 @@
           {
             "id": "gate4",
             "name": "Passage voûté",
-            "text": "Une voûte sous la maison, entre deux autres : 5 lits de citadins.",
+            "text": "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.",
             "target": "gate4",
             "bias": "radial",
             "targetFirst": true,
@@ -1827,7 +1826,7 @@
           {
             "id": "terrace4",
             "name": "Toit-terrasse",
-            "text": "Une maison basse et sa terrasse plantée : 2 lits de citadins.",
+            "text": "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.",
             "target": "terrace4",
             "bias": "radial",
             "targetFirst": true,
@@ -2474,7 +2473,7 @@
           {
             "id": "gate5",
             "name": "Porche à l’horloge",
-            "text": "Un passage sous l’horloge : deux places pour chercher, un métier de l’âge 5.",
+            "text": "Un passage sous l’horloge : il ouvre la Machine à calculer.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -3088,7 +3087,7 @@
           {
             "id": "gate5",
             "name": "Porche au palan",
-            "text": "Un passage et son palan : 600 pièces (10 piles) de plus pour les choses de l’âge 5.",
+            "text": "Un passage et son palan : de la place pour d’autres réserves.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -3746,7 +3745,7 @@
     {
       "id": "m_poulies_res",
       "line": "minute",
-      "text": "Recherche « Les poulies » : la tour du phare en demande.",
+      "text": "Recherche « La poulie » : la tour du phare en demande.",
       "when": { "type": "unlocked", "unlock": "poulies" },
       "next": "m_fromage_res"
     },
@@ -4089,9 +4088,9 @@
     {
       "id": "piece_crane5",
       "name": "La grue à vapeur",
-      "text": "Une grue dans la cour des ateliers.",
+      "text": "Une grue à vapeur dans la cour des entrepôts.",
       "cost": [{ "id": "chart", "n": 6 }],
-      "needs": ["ateliers_vapeur"],
+      "needs": ["grands_entrepots"],
       "age": 5,
       "seconds": 3,
       "effects": {}

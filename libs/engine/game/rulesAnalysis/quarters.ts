@@ -43,6 +43,9 @@ export function minuteSteps(rules: Rules): { o: ObjectiveDef; age: number }[] {
   return (chainsOf(rules, "minute")[0] ?? []).map((o) => ({ o, age: age = Math.max(age, conditionAge(rules, o.when)) }));
 }
 
+/** A step that asks for one block of a quarter also has the player put the quarter down, when none stands ("pose un camp, avec une mine"). */
+export const founds = (c: Condition) => c.type === "grown" && c.n === 1;
+
 export interface SoloStep {
   id: string;
   build: string;
@@ -163,8 +166,11 @@ export function walk(rules: Rules, upTo = 4): string[] {
       // a new composed building orders its first unit by itself
       if (b.grows?.first) grow(b, b.grows.first, 1);
     } else if (c.type === "grown") {
-      if (!placed.has(c.build)) fail(`${c.build} is not put down`);
-      else if (c.kind) grow(def(c.build), c.kind, c.n);
+      if (!placed.has(c.build)) {
+        if (c.n === 1) put(def(c.build));
+        else fail(`${c.build} is not put down`);
+      }
+      if (c.kind && placed.has(c.build)) grow(def(c.build), c.kind, c.n);
     } else if (c.type === "produced") pay([{ id: c.item, n: c.n }], "the step");
     else if (c.type === "crafted") pay([{ id: rules.recipes.find((r) => r.id === c.recipe)!.out.id, n: 1 }], "the step");
   }
@@ -175,7 +181,7 @@ export function walk(rules: Rules, upTo = 4): string[] {
 export function partsBeforeQuarter(rules: Rules): string[] {
   const founded = new Set<string>(), out: string[] = [];
   for (const { o } of minuteSteps(rules)) {
-    if (o.when.type === "built") founded.add(o.when.build);
+    if (o.when.type === "built" || (o.when.type === "grown" && founds(o.when))) founded.add(o.when.build);
     if (o.when.type === "grown" && !founded.has(o.when.build)) out.push(o.id);
   }
   return out;

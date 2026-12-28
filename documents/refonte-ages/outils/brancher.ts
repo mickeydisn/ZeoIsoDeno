@@ -59,7 +59,8 @@ for (const [id, m] of Object.entries(BLOCS)) if (m.vers) {
   if (!at.length) { console.log("bloc à déplacer introuvable :", id); continue; }
   const k = at[0].b.grows.kinds.find((x: any) => x.id === kind);
   for (const q of at) q.b.grows.kinds = q.b.grows.kinds.filter((x: any) => x.id !== kind);
-  delete k.seats, delete k.unlock, put(m.vers, k, at[0].age);
+  // le bloc garde sa recherche : sinon il serait libre, et elle s'achèterait pour rien
+  delete k.seats, put(m.vers, k, at[0].age);
   BLOCS[`${m.vers}/${kind}`] = { ...m, vers: undefined }, delete BLOCS[id];
 }
 const back = (type: string, id: string, target: string, age: number, text: string, was = id) => {

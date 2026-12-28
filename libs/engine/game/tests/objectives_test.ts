@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { currentObjective, holds, progressOf, updateObjectives, visibleObjectives } from "../objectives.ts";
 import { checkRules } from "../rules.ts";
-import { minuteSteps, orderedObjectives, partsBeforeQuarter, quartersOf, soloSteps, walk } from "../rulesAnalysis/quarters.ts";
+import { founds, minuteSteps, orderedObjectives, partsBeforeQuarter, quartersOf, soloSteps, walk } from "../rulesAnalysis/quarters.ts";
 import { STEPS } from "../../../web/gameUi/tutorial.ts";
 import { newGame } from "../state.ts";
 import type { Ctx } from "../ctx.ts";
@@ -115,7 +115,7 @@ Deno.test("objectives on disk: no building on its own once a quarter has it", ()
 Deno.test("objectives on disk: every quarter is spoken of, its research one is put down at its age", () => {
   const steps = minuteSteps(disk.rules);
   for (const q of quartersOf(disk.rules)) {
-    const first = steps.find((s) => s.o.when.type === "built" && s.o.when.build === q.id);
+    const first = steps.find(({ o: { when: w } }) => (w.type === "built" || (w.type === "grown" && founds(w))) && w.build === q.id);
     assert(first, `${q.id} is never put down`);
     if (!q.archive) continue;
     assertEquals(first.age, q.age, q.id);

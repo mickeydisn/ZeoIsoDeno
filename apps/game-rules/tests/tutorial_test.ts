@@ -60,7 +60,7 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
         wait(8);
       } else if (g.marks.some((m) => m.startsWith("[data-dialog=grow]"))) {
         act({ type: "growOrder", id: g.place!, units: [{ kind: /data-kind=(\w+)/.exec(g.marks[0])![1], n: 1 }] });
-      } else if (g.text === "tuto_post_where") {
+      } else if (["tuto_post_where", "tuto_fire_where"].includes(g.text)) {
         const p = s.placed.find((q) => q.id === g.place)!;
         act({ type: "move", x: p.x, y: p.y });
         for (const st of growMissing(rules!, p, p.input)) act({ type: "deposit", id: p.id, item: st.id, n: st.n });

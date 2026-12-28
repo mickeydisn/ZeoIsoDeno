@@ -371,6 +371,48 @@
     "pourquoi": "ce bloc demande l’autre dans le même quartier"
   },
   {
+    "age": 2,
+    "sujet": "Recherche « Ruches »",
+    "avant": "5 Fiole de sève ; après maison_savoir",
+    "apres": "5 Fiole de sève ; après ferme",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
+    "age": 4,
+    "sujet": "Recherche « Grue »",
+    "avant": "8 Livre ; après ateliers_cite, academie",
+    "apres": "8 Livre ; après magasins_cite",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
+    "age": 5,
+    "sujet": "Recherche « La grue à vapeur »",
+    "avant": "6 Carte marine ; après ateliers_vapeur",
+    "apres": "6 Carte marine ; après grands_entrepots",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Les silos de la cité »",
+    "avant": "10 Dépêche ; après cite_electrique",
+    "apres": "10 Dépêche ; après grands_entrepots",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « La tour de refroidissement »",
+    "avant": "3 Dépêche ; après cite_electrique",
+    "apres": "3 Dépêche ; après grands_entrepots",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
+    "age": 6,
+    "sujet": "Recherche « Le poste d’aiguillage »",
+    "avant": "6 Dépêche ; après cite_electrique",
+    "apres": "6 Dépêche ; après grands_entrepots",
+    "pourquoi": "le bloc a changé de quartier : sa recherche le suit"
+  },
+  {
     "age": 6,
     "sujet": "Recherche « Le cristal »",
     "avant": "15 Dépêche ; après electricite",
@@ -1634,14 +1676,14 @@
     "age": 1,
     "sujet": "Quête « m_fire »",
     "avant": "Pose un feu de camp : la lumière attire les habitants.",
-    "apres": "retirée",
-    "pourquoi": "le feu est le cœur du hameau : une seule quête suffit"
+    "apres": "Ajoute la Grande place à ton hameau : son feu attire les habitants.",
+    "pourquoi": "suit le nouvel ordre"
   },
   {
     "age": 1,
     "sujet": "Quête « m_hut »",
     "avant": "Pose le hameau de huttes : 2 habitants y dorment dès le premier jour.",
-    "apres": "Pose ton hameau, puis allume son feu : la lumière attire les habitants, les huttes les logent.",
+    "apres": "Pose ton hameau, puis bâtis sa première hutte : les habitants y dormiront.",
     "pourquoi": "suit le nouvel ordre"
   },
   {
@@ -1905,6 +1947,181 @@
   },
   {
     "age": 2,
+    "sujet": "Quête « m_flax »",
+    "avant": "Ajoute du lin à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit).",
+    "apres": "Recherche « Le lin », puis ajoutes-en à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit).",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_engraver »",
+    "avant": "Ajoute un préparateur de sève à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève.",
+    "apres": "Recherche « Préparateur de sève », puis ajoute-le à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_loom »",
+    "avant": "Ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile.",
+    "apres": "Recherche « Le tissage », puis ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 2,
+    "sujet": "Quête « m_kiln »",
+    "avant": "Recherche « Le four à briques », puis ajoute un four à briques à ta Cour des artisans : 2 argiles et 1 charbon font 2 briques.",
+    "apres": "Recherche « Le four à briques », puis ajoute-le à ta Cour des artisans : 2 argiles et 1 charbon font 3 briques.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_framer_part »",
+    "avant": "Ajoute un charpentier de poutres à ta Manufacture.",
+    "apres": "Recherche « Les poutres », puis ajoute un charpentier de poutres à ta Manufacture.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 3,
+    "sujet": "Quête « m_timber »",
+    "avant": "Ajoute une halle de bois à ton Entrepôt de pierre : de la place pour le beffroi.",
+    "apres": "Recherche « La réserve à poutres », puis ajoute-la à ton Entrepôt de pierre : de la place pour le beffroi.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « m_salt »",
+    "avant": "Le sel vient de l'eau qui bout. Ajoute une saunerie à tes Ateliers de la cité.",
+    "apres": "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « m_glassworks »",
+    "avant": "Ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel.",
+    "apres": "Recherche « Le verre », puis ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 4,
+    "sujet": "Quête « m_magasins_market »",
+    "avant": "Ajoute une halle marchande à tes Magasins de la cité.",
+    "apres": "Recherche « Halle marchande », puis ajoute-la à tes Magasins de la cité.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 5,
+    "sujet": "Quête « m_poulies_res »",
+    "avant": "Recherche « Les poulies » : la tour du phare en demande.",
+    "apres": "Recherche « La poulie » : la tour du phare en demande.",
+    "pourquoi": "suit le nouvel ordre"
+  },
+  {
+    "age": 7,
+    "sujet": "Quête « m_jardins7 »",
+    "avant": "absente",
+    "apres": "Recherche « Les jardins du ciel », puis fonde-les : des tours claires, avec des arbres à chaque étage.",
+    "pourquoi": "la quête manquait"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Alchimiste » (grow_craft4)",
+    "avant": "Verse le métal en fioles. Chaque agrandissement donne une place de travail de plus.",
+    "apres": "Atelier d’essai : On y essaie, on y corrige : chaque lot rend plus.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Préparateur » (grow_craft4)",
+    "avant": "Préparateur : chaque agrandissement donne une place de travail de plus.",
+    "apres": "Loge du compagnon : Le compagnon montre les bons gestes : les ateliers vont plus vite.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Porche des halles » (grow_craft5)",
+    "avant": "Un passage sous la halle : une place de travail de plus.",
+    "apres": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Porche des coques » (grow_craft6)",
+    "avant": "Un passage sous la halle : une place de travail de plus.",
+    "apres": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Porche à l’horloge » (grow_research5)",
+    "avant": "Un passage sous l’horloge : deux places pour chercher, un métier de l’âge 5.",
+    "apres": "Un passage sous l’horloge : il ouvre la Machine à calculer.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Porche au palan » (grow_store5)",
+    "avant": "Un passage et son palan : 600 pièces (10 piles) de plus pour les choses de l’âge 5.",
+    "apres": "Un passage et son palan : de la place pour d’autres réserves.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 3,
+    "sujet": "Bloc « Maison-passage » (grow_home3)",
+    "avant": "Un passage sous la maison, entre deux autres : 3 lits d’artisans.",
+    "apres": "Un passage sous la maison, entre deux autres : 2 lits d’artisans, et il ouvre la Maison d’artisan.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Passage voûté » (grow_home4)",
+    "avant": "Une voûte sous la maison, entre deux autres : 5 lits de citadins.",
+    "apres": "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Porte cochère » (grow_home5)",
+    "avant": "Un passage sous l’immeuble : 8 lits de citadins.",
+    "apres": "Un passage sous l’immeuble : 2 lits de citadins, et il ouvre l’Immeuble d’angle.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Porche-jardin » (grow_home6)",
+    "avant": "Un passage planté entre deux tours : 12 lits de citadins.",
+    "apres": "Un passage planté entre deux tours : 4 lits de citadins, et il ouvre la Tour à la piscine et les Tours jumelles.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 4,
+    "sujet": "Bloc « Toit-terrasse » (grow_home4)",
+    "avant": "Une maison basse et sa terrasse plantée : 2 lits de citadins.",
+    "apres": "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Ascenseur de verre » (grow_home6)",
+    "avant": "Une cage de verre contre la façade : 2 lits de plus.",
+    "apres": "Une cage de verre contre la façade : ceux qui habitent ici travaillent mieux.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 5,
+    "sujet": "Bloc « Jardin d’hiver » (grow_home5)",
+    "avant": "Une verrière et ses plantes : 2 lits, et l’on s’y repose.",
+    "apres": "Une verrière et ses plantes : ceux qui habitent ici mangent moins.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 6,
+    "sujet": "Bloc « Jardin d’hiver » (grow_home6)",
+    "avant": "Des plantes toute l’année : 3 lits, et l’on s’y repose.",
+    "apres": "Des plantes toute l’année : ceux qui habitent ici mangent moins.",
+    "pourquoi": "le texte promettait ce que le bloc ne donne plus"
+  },
+  {
+    "age": 2,
     "sujet": "Gisements de pierre",
     "avant": "200 à 3 000 pièces par gisement",
     "apres": "12 000 à 120 000",
@@ -1997,8 +2214,8 @@
   {
     "age": 4,
     "sujet": "Quête « m_salt »",
-    "avant": "Le sel vient de l'eau qui bout. Ajoute une saunerie à tes Ateliers de la cité.",
-    "apres": "Tes voisins de la côte tirent le sel de l'eau qui bout. Fais comme eux : ajoute une saunerie à tes Ateliers de la cité.",
+    "avant": "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité.",
+    "apres": "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité.",
     "pourquoi": "dire qu’il y a des voisins"
   },
   {

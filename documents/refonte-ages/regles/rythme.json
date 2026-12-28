@@ -179,8 +179,7 @@
   "piece_cinema6": 3,
   "outils_electriques": 3,
   "chambre_froide": 3,
-  "machines_seules": 3,
-  "robots": 3,
-  "avion": 6
+  "avion": 3,
+  "machines_seules": 6
  }
 }

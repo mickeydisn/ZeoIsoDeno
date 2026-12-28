@@ -30,7 +30,7 @@ const ALL: [string, string, string[], string[]][] = [
   ["greniers", "grow_store2", ["cour_artisans"], ["grenier", "lampes"]],
   ["maconnerie", "grow_stone", ["charpente", "grand_scriptorium"], ["entrepot"]],
   ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages"]],
-  ["manufacture", "grow_craft3", ["cour_artisans", "grand_scriptorium"], ["four_cuivre", "ecritoire", "forge_clous", "poutres", "pain"]],
+  ["manufacture", "grow_craft3", ["cour_artisans", "grand_scriptorium"], ["four_cuivre", "forge_clous", "poutres", "pain"]],
   ["magasins_cite", "grow_store4", ["maconnerie", "academie"], []],
   ["ateliers_cite", "grow_craft4", ["manufacture", "academie"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
   ["academie", "grow_research4", ["grand_scriptorium"], []],
@@ -101,15 +101,18 @@ Deno.test("every group is researched, offered and grown to its full size with no
 Deno.test("what a group's building and its free pieces cost can be made without its optional researches", () => {
   for (const [id, b] of ALL) {
     const s = bare(id), age = s.age;
-    // the hall and the belfry are behind: what they needed is known
-    for (const m of rules.builds.filter((x) => x.ageUp && x.ageUp <= age)) {
+    // the hall and the belfry are behind: what they needed is known, and what their stages asked for was made (the bricks of the hall)
+    const past = rules.builds.filter((x) => x.ageUp && x.ageUp <= age), paid = new Set(past.flatMap((x) => (x.stages ?? []).flatMap((g) => g.cost.map((c) => c.id))));
+    // and what those are made of: the beams of the belfry ask for nails (the first workshop that makes a thing tells it)
+    for (const item of paid) rules.builds.filter((x) => x.workshop?.out.some((o) => o.id === item)).sort((a, b) => a.age - b.age)[0]?.workshop!.in.forEach((x) => paid.add(x.id));
+    for (const m of past) {
       const by = rules.unlocks.find((u) => u.effects.builds?.includes(m.id));
       if (by) s.unlocks.push(by.id, ...ancestorsOf(rules, by));
     }
     // a hidden single is had as a piece of a composed building
     const open = new Set(openBuilds(s, rules).map((x) => x.id)), made = (item: string) => {
       const shops = rules.builds.filter((x) => x.workshop?.out.some((o) => o.id === item) && !x.tableOf);
-      return !shops.length || rules.recipes.some((r) => r.out.id === item && !r.needs) || shops.some((x) => open.has(x.id));
+      return paid.has(item) || !shops.length || rules.recipes.some((r) => r.out.id === item && !r.needs) || shops.some((x) => open.has(x.id));
     };
     for (const c of build(b).cost) assert(made(c.id), `${b}: ${c.id}`);
   }
@@ -201,7 +204,7 @@ Deno.test("no single workshop is asked any more: the researches of a group are a
   s.unlocks = [...u.needs!]; // what comes from outside its frame
   assertEquals(reduce(s, { type: "research", unlock: "manufacture" }, rules).state.research?.unlock, "manufacture");
   assertEquals(groupText(s, rules, u, box), "Tu peux l’ouvrir tout de suite. Chaque recherche du groupe ajoute ses morceaux.");
-  assertEquals(choiceCount(s, box), { done: 0, total: 5 });
+  assertEquals(choiceCount(s, box), { done: 0, total: 4 });
   // what is optional counts as a choice, never as a condition
   const store = unlock("greniers"), in_ = boxOf(rules, store)!;
   assertEquals([boxCount({ ...s, unlocks: [...store.needs!] }, store, in_), choiceCount({ ...s, unlocks: ["lampes"] }, in_)], [{ done: 1, total: 1 }, { done: 1, total: 2 }]);

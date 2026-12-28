@@ -515,7 +515,7 @@
           {
             "id": "gate4",
             "name": "Passage voûté",
-            "text": "Une voûte sous la maison, entre deux autres : 5 lits de citadins.",
+            "text": "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.",
             "target": "gate4",
             "bias": "radial",
             "targetFirst": true,
@@ -533,7 +533,7 @@
           {
             "id": "terrace4",
             "name": "Toit-terrasse",
-            "text": "Une maison basse et sa terrasse plantée : 2 lits de citadins.",
+            "text": "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.",
             "target": "terrace4",
             "bias": "radial",
             "targetFirst": true,
@@ -1946,15 +1946,14 @@
           },
           {
             "id": "alchemist3",
-            "name": "Alchimiste",
-            "text": "Verse le métal en fioles. Chaque agrandissement donne une place de travail de plus.",
+            "name": "Atelier d’essai",
+            "text": "On y essaie, on y corrige : chaque lot rend plus.",
             "target": "alchemist3",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
             "seconds": 16,
-            "unlock": "ecritoire",
             "gives": { "work": { "build": "scriptorium", "speed": 0.25 } }
           },
           {
@@ -2034,8 +2033,8 @@
           },
           {
             "id": "engraver2",
-            "name": "Préparateur",
-            "text": "Préparateur : chaque agrandissement donne une place de travail de plus.",
+            "name": "Loge du compagnon",
+            "text": "Le compagnon montre les bons gestes : les ateliers vont plus vite.",
             "target": "engraver2",
             "bias": "radial",
             "targetFirst": true,
@@ -2271,14 +2270,14 @@
     {
       "id": "m_salt",
       "line": "minute",
-      "text": "Tes voisins de la côte tirent le sel de l'eau qui bout. Fais comme eux : ajoute une saunerie à tes Ateliers de la cité.",
+      "text": "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité.",
       "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "salt4" },
       "next": "m_glassworks"
     },
     {
       "id": "m_glassworks",
       "line": "minute",
-      "text": "Ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel.",
+      "text": "Recherche « Le verre », puis ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel.",
       "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "cone4" },
       "next": "m_cite"
     },
@@ -2365,7 +2364,7 @@
     {
       "id": "m_magasins_market",
       "line": "minute",
-      "text": "Ajoute une halle marchande à tes Magasins de la cité.",
+      "text": "Recherche « Halle marchande », puis ajoute-la à tes Magasins de la cité.",
       "when": { "type": "grown", "build": "grow_store4", "n": 1, "kind": "market" },
       "next": "m_mill"
     },
@@ -2622,9 +2621,9 @@
     {
       "id": "piece_crane4",
       "name": "Grue",
-      "text": "Une grue pour lever les charges.",
+      "text": "Une grue pour lever les charges de tes réserves.",
       "cost": [{ "id": "book", "n": 8 }],
-      "needs": ["ateliers_cite", "academie"],
+      "needs": ["magasins_cite"],
       "age": 4,
       "seconds": 3,
       "effects": {}

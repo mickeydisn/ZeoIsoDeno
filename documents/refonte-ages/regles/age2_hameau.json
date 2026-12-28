@@ -2830,7 +2830,7 @@
     {
       "id": "m_engraver",
       "line": "minute",
-      "text": "Ajoute un préparateur de sève à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève.",
+      "text": "Recherche « Préparateur de sève », puis ajoute-le à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève.",
       "when": { "type": "grown", "build": "grow_research2", "n": 1, "kind": "inks" },
       "next": "m_savoir2_long"
     },
@@ -2865,7 +2865,7 @@
     {
       "id": "m_kiln",
       "line": "minute",
-      "text": "Recherche « Le four à briques », puis ajoute un four à briques à ta Cour des artisans : 2 argiles et 1 charbon font 2 briques.",
+      "text": "Recherche « Le four à briques », puis ajoute-le à ta Cour des artisans : 2 argiles et 1 charbon font 3 briques.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "kiln" },
       "next": "m_mine"
     },
@@ -2893,14 +2893,14 @@
     {
       "id": "m_flax",
       "line": "minute",
-      "text": "Ajoute du lin à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit).",
+      "text": "Recherche « Le lin », puis ajoutes-en à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit).",
       "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "flax" },
       "next": "m_engraver"
     },
     {
       "id": "m_loom",
       "line": "minute",
-      "text": "Ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile.",
+      "text": "Recherche « Le tissage », puis ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "loom" },
       "next": "m_granary"
     },
@@ -3439,9 +3439,9 @@
     {
       "id": "piece_hives",
       "name": "Ruches",
-      "text": "Des ruches près de la maison du savoir.",
+      "text": "Des ruches à la ferme : les cultures et l’élevage donnent plus.",
       "cost": [{ "id": "bark", "n": 5 }],
-      "needs": ["maison_savoir"],
+      "needs": ["ferme"],
       "age": 2,
       "seconds": 3,
       "effects": {}

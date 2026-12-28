@@ -107,6 +107,7 @@ vialMaker(3, "alchemy", "scriptorium", "Tour de l’alchimiste", "De la toile et
 F[3].unlocks = F[3].unlocks.filter((u: any) => u.id !== "piece_alchemy");
 note(3, "Recherche « Tour de l’alchimiste »", "10 suie, 15 fioles de métal", "fondue dans « L’alchimiste »", "elle demandait les fioles qu’elle doit produire");
 dropKind(3, "grow_craft3", "alchemist", "déplacé au centre du savoir (Tour de l’alchimiste)");
+entry(3, "unlocks", "manufacture").group = entry(3, "unlocks", "manufacture").group.filter((x: string) => x !== "ecritoire"); // sa recherche n'est plus une recherche de la manufacture
 vialMaker(5, "press5", "cartographer", "Imprimerie des cartes", "Du papier et une boussole deviennent des cartes marines.", "piece_press5");
 research(5, "piece_press5", { cost: "10book", needs: ["quartier_sciences", "piece_compass5"] }, "son prix demandait les cartes qu’elle doit produire");
 vialMaker(5, "calc5", "drawingoffice", "Machine à calculer", "Du papier et un engrenage deviennent des plans de machine.", "piece_calc5");
@@ -156,6 +157,14 @@ after(5, "piece_load5", ["piece_crane5"]);
 after(6, "chambre_froide", ["piece_cool6"]);
 after(6, "piece_silo6", ["piece_silos6"]);
 after(6, "piece_freight6", ["piece_signal6"]);
+// un bloc passé dans un autre quartier (brancher.ts) : sa recherche vient après ce quartier, et son texte en parle
+const moved = (age: number, id: string, quarter: string, text: string) => research(age, id, { needs: [quarter], text }, "le bloc a changé de quartier : sa recherche le suit");
+moved(2, "piece_hives", "ferme", "Des ruches à la ferme : les cultures et l’élevage donnent plus.");
+moved(4, "piece_crane4", "magasins_cite", "Une grue pour lever les charges de tes réserves.");
+moved(5, "piece_crane5", "grands_entrepots", "Une grue à vapeur dans la cour des entrepôts.");
+moved(6, "piece_silos6", "grands_entrepots", "Garder le grain et le charbon dans de grands cylindres.");
+moved(6, "piece_cool6", "grands_entrepots", "L’eau chaude des machines s’en va en nuage.");
+moved(6, "piece_signal6", "grands_entrepots", "Veiller sur les rails du quai de fret.");
 after(6, "cristal", ["poteaux"]);
 after(6, "eclairage", ["poteaux"]);
 
@@ -486,8 +495,10 @@ const outillage: Record<string, string | null> = {};
     note(Number(Object.keys(F).find((a) => F[a as any].objectives.some((o: any) => o.next === to))) || 1, `Quête « ${id} »`, said?.text ?? "", "retirée", why);
   };
   const ask = (age: number, id: string, build: string, text: string) => { const a = accueil[build]; reword(age, id, text, { type: "grown", build: a.quartier, n: 1, kind: a.bloc }); };
-  cut("m_fire", "le feu est le cœur du hameau : une seule quête suffit");
-  reword(1, "m_hut", "Pose ton hameau, puis allume son feu : la lumière attire les habitants, les huttes les logent.");
+  // sans feu, personne ne vient : la place du hameau garde sa quête, juste après lui
+  chain(1, "m_knife", ["m_hut", "m_fire", "m_citizen"]);
+  ask(1, "m_fire", "campfire", "Ajoute la Grande place à ton hameau : son feu attire les habitants.");
+  reword(1, "m_hut", "Pose ton hameau, puis bâtis sa première hutte : les habitants y dormiront.");
   cut("m_first_relay", "le relais est un bloc du quartier de stockage, demandé juste après");
   quest(2, "m_mineurs", "Recherche « Le camp de mineurs », puis pose-le sur un gisement de pierre.", { type: "grown", build: "grow_mine2", n: 1, kind: "quarry" });
   chain(2, "m_ironfind", ["m_mineurs", "m_coal"]);
@@ -528,6 +539,55 @@ const outillage: Record<string, string | null> = {};
   chain(7, "m_pad", ["m_rocket1", "m_rocket2", "m_rocket3", "m_rocket4"]);
   delete entry(7, "objectives", "m_rocket4").next;
   reword(7, "p_launch", "Assemble la fusée : les étoiles t’attendent.", { type: "grown", build: "grow_research7", n: 1, kind: "rocket_tanks" });
+}
+// ------------------------------------------------ des quêtes qui disent la recherche à faire, et les bons nombres
+{
+  const QUETES: [number, string, string][] = [
+    [2, "m_flax", "Recherche « Le lin », puis ajoutes-en à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit)."],
+    [2, "m_engraver", "Recherche « Préparateur de sève », puis ajoute-le à ta Maison du savoir : avec des planches et du lin (fleurs violettes), il fait les fioles de sève."],
+    [2, "m_loom", "Recherche « Le tissage », puis ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile."],
+    [2, "m_kiln", "Recherche « Le four à briques », puis ajoute-le à ta Cour des artisans : 2 argiles et 1 charbon font 3 briques."],
+    [3, "m_framer_part", "Recherche « Les poutres », puis ajoute un charpentier de poutres à ta Manufacture."],
+    [3, "m_timber", "Recherche « La réserve à poutres », puis ajoute-la à ton Entrepôt de pierre : de la place pour le beffroi."],
+    [4, "m_salt", "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité."],
+    [4, "m_glassworks", "Recherche « Le verre », puis ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel."],
+    [4, "m_magasins_market", "Recherche « Halle marchande », puis ajoute-la à tes Magasins de la cité."],
+    [5, "m_poulies_res", "Recherche « La poulie » : la tour du phare en demande."],
+  ];
+  for (const [age, id, text] of QUETES) reword(age, id, text);
+  quest(7, "m_jardins7", "Recherche « Les jardins du ciel », puis fonde-les : des tours claires, avec des arbres à chaque étage.", { type: "grown", build: "grow_home7", n: 1 });
+  chain(7, "m_chip", ["m_jardins7", "m_alloy_res"]);
+  // le feu est la place du hameau : le guide l'y fait bâtir
+  F[1].texts.tuto_fire_do = "Clique sur ton hameau (sous la flèche), puis ajoute la Grande place. Son feu attire les habitants.";
+  F[1].texts.tuto_fire_where = "Ouvre le hameau (sous la flèche) et donne ce qui manque.";
+  F[1].texts.tuto_hut_do = "Appuie sur {key}, puis clique sur « Le hameau de huttes ». Deux habitants y dormiront. Apporte ensuite de quoi bâtir sa première hutte.";
+  F[1].texts.tuto_hut_where = "Clique sur l'herbe, là où sera ton camp.";
+}
+
+// ------------------------------------------------ des blocs qui ont changé de rôle (mecaniques.ts) : leur nom et leur texte le disent
+{
+  const say = (quarter: RegExp, id: string, text: string, name?: string) => {
+    const l = kindsOf((q, k) => quarter.test(q) && k.id === id);
+    if (!l.length) throw new Error(`bloc absent : ${quarter} ${id}`);
+    note(l[0].age, `Bloc « ${l[0].k.name} » (${l[0].b.id})`, l[0].k.text, `${name ? `${name} : ` : ""}${text}`, "le texte promettait ce que le bloc ne donne plus");
+    for (const { k } of l) k.text = text, name && (k.name = name);
+  };
+  const craft = /^grow_craft/, home = /^grow_home/;
+  // l'alchimiste et le préparateur font leurs fioles au centre du savoir : dans les ateliers, ce sont des bonus, sans recherche, comme aux âges 2 et 3
+  say(craft, "alchemist3", "On y essaie, on y corrige : chaque lot rend plus.", "Atelier d’essai");
+  say(craft, "engraver2", "Le compagnon montre les bons gestes : les ateliers vont plus vite.", "Loge du compagnon");
+  for (const { k } of kindsOf((q, k) => craft.test(q) && ["alchemist3", "engraver2"].includes(k.id))) delete k.unlock;
+  for (const id of ["gate5", "gate6"]) say(craft, id, "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.");
+  say(/^grow_research5$/, "gate5", "Un passage sous l’horloge : il ouvre la Machine à calculer.");
+  say(/^grow_store5$/, "gate5", "Un passage et son palan : de la place pour d’autres réserves.");
+  say(home, "gate3", "Un passage sous la maison, entre deux autres : 2 lits d’artisans, et il ouvre la Maison d’artisan.");
+  say(home, "gate4", "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.");
+  say(home, "gate5", "Un passage sous l’immeuble : 2 lits de citadins, et il ouvre l’Immeuble d’angle.");
+  say(home, "gate6", "Un passage planté entre deux tours : 4 lits de citadins, et il ouvre la Tour à la piscine et les Tours jumelles.");
+  say(home, "terrace4", "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.");
+  say(home, "lift6", "Une cage de verre contre la façade : ceux qui habitent ici travaillent mieux.");
+  say(home, "winter5", "Une verrière et ses plantes : ceux qui habitent ici mangent moins.");
+  say(home, "winter6", "Des plantes toute l’année : ceux qui habitent ici mangent moins.");
 }
 Deno.writeTextFileSync(`${OUT}accueil.json`, JSON.stringify({ description: "Où va chaque bâtiment qui se posait seul. Écrit par outils/modifier.ts.", dehors: ["slab", "woodpile"], blocs: accueil, fusee, outillage, retires }, null, 1) + "\n");
 
@@ -576,7 +636,7 @@ note(2, "Gisements d’argile", "80 à 8 000 par case", "250 à 16 000 par case"
   // les voisins sont seulement nommés : leur rôle se décide plus tard
   again(2, "m_ironfind", "Passe la rivière vers l'est. Des voisins vivent par là, au bord de l'eau et dans la forêt. Touche le minerai bleu.", "dire qu’il y a des voisins");
   again(3, "m_cuivre", "Le métal orange dort au fond de la forêt de pins. Tes voisins du Haut-Col en creusent aussi. Apprends à le reconnaître.", "dire qu’il y a des voisins");
-  again(4, "m_salt", "Tes voisins de la côte tirent le sel de l'eau qui bout. Fais comme eux : ajoute une saunerie à tes Ateliers de la cité.", "dire qu’il y a des voisins");
+  again(4, "m_salt", "Tes voisins de la côte tirent le sel de l'eau qui bout. Recherche « La saunerie », puis ajoute-la à tes Ateliers de la cité.", "dire qu’il y a des voisins");
 
   // des buts à la taille de l'âge
   const crowd = "le but était dépassé dès le début de l’âge";

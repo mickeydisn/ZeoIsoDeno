@@ -887,7 +887,7 @@
           {
             "id": "gate3",
             "name": "Maison-passage",
-            "text": "Un passage sous la maison, entre deux autres : 3 lits d’artisans.",
+            "text": "Un passage sous la maison, entre deux autres : 2 lits d’artisans, et il ouvre la Maison d’artisan.",
             "target": "gate3",
             "bias": "radial",
             "targetFirst": true,
@@ -1915,7 +1915,7 @@
     {
       "id": "m_framer_part",
       "line": "minute",
-      "text": "Ajoute un charpentier de poutres à ta Manufacture.",
+      "text": "Recherche « Les poutres », puis ajoute un charpentier de poutres à ta Manufacture.",
       "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "framer" },
       "next": "g_longere"
     },
@@ -1929,7 +1929,7 @@
     {
       "id": "m_timber",
       "line": "minute",
-      "text": "Ajoute une halle de bois à ton Entrepôt de pierre : de la place pour le beffroi.",
+      "text": "Recherche « La réserve à poutres », puis ajoute-la à ton Entrepôt de pierre : de la place pour le beffroi.",
       "when": { "type": "grown", "build": "grow_stone", "n": 1, "kind": "timber" },
       "next": "m_cloche"
     },
@@ -2146,7 +2146,7 @@
       "name": "La manufacture",
       "text": "Une manufacture qui grandit : ses ateliers s’y ajoutent avec leurs recherches.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
-      "group": ["four_cuivre", "ecritoire", "forge_clous", "poutres", "pain"],
+      "group": ["four_cuivre", "forge_clous", "poutres", "pain"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_craft3"] },

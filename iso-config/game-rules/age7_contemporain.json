@@ -1093,9 +1093,6 @@
       "name": "Les jardins du ciel",
       "text": "l’âge n’avait pas de maisons",
       "role": "house",
-      "houses": 4,
-      "dweller": "townsman",
-      "dwellerAge": 6,
       "seconds": 25,
       "cost": [{ "n": 30, "id": "brick" }, { "n": 16, "id": "steel" }, { "n": 10, "id": "glass" }],
       "grows": {
@@ -1215,7 +1212,10 @@
         ],
         "family": "home",
         "levels": [{ "start": 4 }]
-      }
+      },
+      "houses": 4,
+      "dweller": "townsman",
+      "dwellerAge": 6
     },
     {
       "id": "grow_mine2",
@@ -1372,7 +1372,7 @@
       "line": "minute",
       "text": "Calcule 5 puces de données.",
       "when": { "type": "produced", "item": "chip", "n": 5 },
-      "next": "m_alloy_res"
+      "next": "m_jardins7"
     },
     {
       "id": "m_alloy_res",
@@ -1531,6 +1531,13 @@
       "line": "minute",
       "text": "Fais le plein des réservoirs, puis embarque : tu pars, la ville reste.",
       "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_tanks" }
+    },
+    {
+      "id": "m_jardins7",
+      "line": "minute",
+      "text": "Recherche « Les jardins du ciel », puis fonde-les : des tours claires, avec des arbres à chaque étage.",
+      "when": { "type": "grown", "build": "grow_home7", "n": 1 },
+      "next": "m_alloy_res"
     }
   ],
   "unlocks": [
@@ -1631,8 +1638,7 @@
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["robothub"] },
-      "needs": ["alliages"],
-      "stage": { "build": "launchpad", "n": 3 }
+      "needs": ["alliages"]
     },
     {
       "id": "avion",
@@ -1643,7 +1649,7 @@
       "seconds": 3,
       "effects": { "builds": ["airport"] },
       "needs": ["alliages"],
-      "stage": { "build": "launchpad", "n": 5 }
+      "stage": { "build": "launchpad", "n": 3 }
     },
     {
       "id": "coque",
@@ -1733,7 +1739,7 @@
       "age": 7,
       "seconds": 3,
       "effects": {},
-      "stage": { "build": "launchpad", "n": 3 }
+      "stage": { "build": "launchpad", "n": 5 }
     }
   ],
   "orders": [

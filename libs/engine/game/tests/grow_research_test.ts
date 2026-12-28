@@ -1,7 +1,7 @@
 /** The research of the growing buildings: what it is made of; old saves; the "grown" objective. */
 import { assert, assertEquals } from "@std/assert";
 import { currentObjectives, progressOf } from "../objectives.ts";
-import { missingBuilds } from "../research.ts";
+import { ancestorsOf, missingBuilds } from "../research.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Rules, UnlockDef } from "../types.ts";
 import { checkRules } from "../rules.ts";
@@ -39,7 +39,7 @@ Deno.test("every growing building has a research; one made of workshops names th
       continue;
     }
     // the stone town has no optional research of its own: its glass is asked before it
-    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")) || (b.id === "grow_store4" && u.needs!.includes("maconnerie")) || (b.age >= 5 && u.needs!.includes("quartier_sciences")), b.id);
+    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")) || (b.id === "grow_store4" && u.needs!.includes("maconnerie")) || (b.age >= 5 && ancestorsOf(rules, u).has(b.age === 7 ? "cite_fusee" : "quartier_sciences")), b.id);
     // several single buildings: one is enough, everywhere
     if ((u.needsBuilds?.length ?? 0) > 1) assert(u.needsAny, b.id);
     // the works of the city open with none of their trades: their halls stand alone, each trade waits for its own research

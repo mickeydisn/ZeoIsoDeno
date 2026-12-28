@@ -1642,11 +1642,18 @@
       "next": "m_hut"
     },
     {
+      "id": "m_fire",
+      "line": "minute",
+      "text": "Ajoute la Grande place à ton hameau : son feu attire les habitants.",
+      "when": { "type": "grown", "build": "grow_home1", "n": 1, "kind": "hearth" },
+      "next": "m_citizen"
+    },
+    {
       "id": "m_hut",
       "line": "minute",
-      "text": "Pose ton hameau, puis allume son feu : la lumière attire les habitants, les huttes les logent.",
+      "text": "Pose ton hameau, puis bâtis sa première hutte : les habitants y dormiront.",
       "when": { "type": "built", "build": "grow_home1", "n": 1 },
-      "next": "m_citizen"
+      "next": "m_fire"
     },
     {
       "id": "m_citizen",
@@ -2361,11 +2368,11 @@
     "tuto_axe": "La hache",
     "tuto_axe_do": "Va près de la pierre plate, appuie sur {key}, clique sur la hache. Tu couperas 2 fois plus vite.",
     "tuto_fire": "Allumer un feu",
-    "tuto_fire_do": "Appuie sur {key}, puis clique sur le feu de camp. Sa lumière attire des habitants.",
-    "tuto_fire_where": "Clique sur l'herbe, là où sera ton camp.",
+    "tuto_fire_do": "Clique sur ton hameau (sous la flèche), puis ajoute la Grande place. Son feu attire les habitants.",
+    "tuto_fire_where": "Ouvre le hameau (sous la flèche) et donne ce qui manque.",
     "tuto_hut": "Loger du monde",
-    "tuto_hut_do": "Appuie sur {key}, puis clique sur « Le hameau de huttes ». Deux habitants y dorment. Apporte ensuite de quoi bâtir sa première hutte.",
-    "tuto_hut_where": "Clique sur l'herbe, près du feu.",
+    "tuto_hut_do": "Appuie sur {key}, puis clique sur « Le hameau de huttes ». Deux habitants y dormiront. Apporte ensuite de quoi bâtir sa première hutte.",
+    "tuto_hut_where": "Clique sur l'herbe, là où sera ton camp.",
     "tuto_pile": "La réserve",
     "tuto_pile_do": "Appuie sur {key}, puis clique sur la réserve. Les habitants y rangent ce qu'ils rapportent.",
     "tuto_pile_where": "Clique sur l'herbe, au milieu du camp.",

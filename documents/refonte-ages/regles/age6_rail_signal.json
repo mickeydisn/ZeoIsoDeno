@@ -682,7 +682,7 @@
           {
             "id": "gate6",
             "name": "Porche des coques",
-            "text": "Un passage sous la halle : une place de travail de plus.",
+            "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
             "target": "gate6",
             "bias": "radial",
             "targetFirst": true,
@@ -945,7 +945,7 @@
           {
             "id": "gate5",
             "name": "Porche des halles",
-            "text": "Un passage sous la halle : une place de travail de plus.",
+            "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -1348,15 +1348,14 @@
           },
           {
             "id": "alchemist3",
-            "name": "Alchimiste",
-            "text": "Verse le métal en fioles. Chaque agrandissement donne une place de travail de plus.",
+            "name": "Atelier d’essai",
+            "text": "On y essaie, on y corrige : chaque lot rend plus.",
             "target": "alchemist3",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
             "seconds": 16,
-            "unlock": "ecritoire",
             "gives": { "work": { "build": "scriptorium", "speed": 0.25 } }
           },
           {
@@ -1436,8 +1435,8 @@
           },
           {
             "id": "engraver2",
-            "name": "Préparateur",
-            "text": "Préparateur : chaque agrandissement donne une place de travail de plus.",
+            "name": "Loge du compagnon",
+            "text": "Le compagnon montre les bons gestes : les ateliers vont plus vite.",
             "target": "engraver2",
             "bias": "radial",
             "targetFirst": true,
@@ -2008,7 +2007,7 @@
           {
             "id": "gate6",
             "name": "Porche-jardin",
-            "text": "Un passage planté entre deux tours : 12 lits de citadins.",
+            "text": "Un passage planté entre deux tours : 4 lits de citadins, et il ouvre la Tour à la piscine et les Tours jumelles.",
             "target": "gate6",
             "bias": "radial",
             "targetFirst": true,
@@ -2021,7 +2020,7 @@
           {
             "id": "lift6",
             "name": "Ascenseur de verre",
-            "text": "Une cage de verre contre la façade : 2 lits de plus.",
+            "text": "Une cage de verre contre la façade : ceux qui habitent ici travaillent mieux.",
             "target": "lift6",
             "bias": "radial",
             "targetFirst": true,
@@ -2034,7 +2033,7 @@
           {
             "id": "winter6",
             "name": "Jardin d’hiver",
-            "text": "Des plantes toute l’année : 3 lits, et l’on s’y repose.",
+            "text": "Des plantes toute l’année : ceux qui habitent ici mangent moins.",
             "target": "winter6",
             "bias": "radial",
             "targetFirst": true,
@@ -2216,7 +2215,7 @@
           {
             "id": "gate5",
             "name": "Porte cochère",
-            "text": "Un passage sous l’immeuble : 8 lits de citadins.",
+            "text": "Un passage sous l’immeuble : 2 lits de citadins, et il ouvre l’Immeuble d’angle.",
             "target": "gate5",
             "bias": "radial",
             "targetFirst": true,
@@ -2229,7 +2228,7 @@
           {
             "id": "winter5",
             "name": "Jardin d’hiver",
-            "text": "Une verrière et ses plantes : 2 lits, et l’on s’y repose.",
+            "text": "Une verrière et ses plantes : ceux qui habitent ici mangent moins.",
             "target": "winter5",
             "bias": "radial",
             "targetFirst": true,
@@ -2359,7 +2358,7 @@
           {
             "id": "gate4",
             "name": "Passage voûté",
-            "text": "Une voûte sous la maison, entre deux autres : 5 lits de citadins.",
+            "text": "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.",
             "target": "gate4",
             "bias": "radial",
             "targetFirst": true,
@@ -2377,7 +2376,7 @@
           {
             "id": "terrace4",
             "name": "Toit-terrasse",
-            "text": "Une maison basse et sa terrasse plantée : 2 lits de citadins.",
+            "text": "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.",
             "target": "terrace4",
             "bias": "radial",
             "targetFirst": true,
@@ -4046,9 +4045,9 @@
     {
       "id": "piece_signal6",
       "name": "Le poste d’aiguillage",
-      "text": "Veiller sur les rails.",
+      "text": "Veiller sur les rails du quai de fret.",
       "cost": [{ "id": "dispatch", "n": 6 }],
-      "needs": ["cite_electrique"],
+      "needs": ["grands_entrepots"],
       "age": 6,
       "seconds": 3,
       "effects": {}
@@ -4136,9 +4135,9 @@
     {
       "id": "piece_silos6",
       "name": "Les silos de la cité",
-      "text": "Garder le grain et le charbon à côté des ateliers.",
+      "text": "Garder le grain et le charbon dans de grands cylindres.",
       "cost": [{ "id": "dispatch", "n": 10 }],
-      "needs": ["cite_electrique"],
+      "needs": ["grands_entrepots"],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["silos"] }
@@ -4148,7 +4147,7 @@
       "name": "La tour de refroidissement",
       "text": "L’eau chaude des machines s’en va en nuage.",
       "cost": [{ "id": "dispatch", "n": 3 }],
-      "needs": ["cite_electrique"],
+      "needs": ["grands_entrepots"],
       "age": 6,
       "seconds": 3,
       "effects": {}

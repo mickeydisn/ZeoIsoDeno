@@ -638,7 +638,7 @@
   "image": "equilibre-images/q-grow_craft6-kiln2.png"
  },
  {
-  "ref": "ATE2-07",
+  "ref": "ATE2-08",
   "nom": "Métier à tisser",
   "age": 2,
   "quartier": "Ateliers",
@@ -649,7 +649,7 @@
   "image": "equilibre-images/q-grow_craft6-loom2.png"
  },
  {
-  "ref": "ATE2-08",
+  "ref": "ATE2-09",
   "nom": "Mortier",
   "age": 2,
   "quartier": "Ateliers",
@@ -1662,39 +1662,6 @@
  },
  {
   "ref": "ATE4-02",
-  "nom": "Atelier du relieur",
-  "age": 4,
-  "quartier": "Ateliers",
-  "role": "Fabrique de fioles",
-  "effet": "produit : Livre",
-  "etat": "existe",
-  "regle": "grow_craft6/book4",
-  "image": "equilibre-images/q-grow_craft6-book4.png"
- },
- {
-  "ref": "ATE4-03",
-  "nom": "Papeterie",
-  "age": 4,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Papier",
-  "etat": "existe",
-  "regle": "grow_craft6/paper4",
-  "image": "equilibre-images/q-grow_craft6-paper4.png"
- },
- {
-  "ref": "ATE4-04",
-  "nom": "Saunerie",
-  "age": 4,
-  "quartier": "Ateliers",
-  "role": "Atelier",
-  "effet": "produit : Sel",
-  "etat": "existe",
-  "regle": "grow_craft6/salt4",
-  "image": "equilibre-images/q-grow_craft6-salt4.png"
- },
- {
-  "ref": "ATE4-05",
   "nom": "Aciérie",
   "age": 4,
   "quartier": "Ateliers",
@@ -1705,7 +1672,18 @@
   "image": "equilibre-images/q-grow_craft6-steel4.png"
  },
  {
-  "ref": "ATE4-06",
+  "ref": "ATE4-03",
+  "nom": "Atelier du relieur",
+  "age": 4,
+  "quartier": "Ateliers",
+  "role": "Fabrique de fioles",
+  "effet": "produit : Livre",
+  "etat": "existe",
+  "regle": "grow_craft6/book4",
+  "image": "equilibre-images/q-grow_craft6-book4.png"
+ },
+ {
+  "ref": "ATE4-04",
   "nom": "Lavoir à sable",
   "age": 4,
   "quartier": "Ateliers",
@@ -1716,15 +1694,37 @@
   "image": "equilibre-images/q-grow_craft6-sand4.png"
  },
  {
-  "ref": "ATE4-07",
+  "ref": "ATE4-05",
   "nom": "Moulin à vent",
   "age": 4,
   "quartier": "Ateliers",
-  "role": "Service",
-  "effet": "Moulin à vent",
+  "role": "Couronnement",
+  "effet": "au bout d’une aile : +10 % pour l’aile, un seul par aile",
   "etat": "change de rôle",
   "regle": "grow_craft6/mill4",
   "image": "equilibre-images/q-grow_craft6-mill4.png"
+ },
+ {
+  "ref": "ATE4-06",
+  "nom": "Papeterie",
+  "age": 4,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Papier",
+  "etat": "existe",
+  "regle": "grow_craft6/paper4",
+  "image": "equilibre-images/q-grow_craft6-paper4.png"
+ },
+ {
+  "ref": "ATE4-07",
+  "nom": "Saunerie",
+  "age": 4,
+  "quartier": "Ateliers",
+  "role": "Atelier",
+  "effet": "produit : Sel",
+  "etat": "existe",
+  "regle": "grow_craft6/salt4",
+  "image": "equilibre-images/q-grow_craft6-salt4.png"
  },
  {
   "ref": "ATE4-08",
