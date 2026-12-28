@@ -87,17 +87,12 @@ export function placesOpen(c: Ctx): Placed[] {
  * comes first (the oldest first), then the second carrier of a relay. A post also needs a reserve linked.
  */
 export function findJob(c: Ctx, cit: Citizen) {
-  const s = c.s;
-  const jobs = jobsOf(c);
-  if (!jobs.length) {
-    cit.why = why("no_post");
-    return;
-  }
   // fair: first one person at every building that has nobody, by priority (2, then 1, then 0; the oldest first),
   // then the places in addition, by priority too
-  const open = placesOpen(c);
+  const open = c.open ?? placesOpen(c);
+  if (c.open === null) c.open = open;
   if (!open.length) {
-    cit.why = why("post_taken");
+    cit.why = why(jobsOf(c).length ? "post_taken" : "no_post");
     return;
   }
   let reason: Why = why("no_path_home");
@@ -135,6 +130,8 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
   cit.depot = depot ? depot.id : null;
   if (def.role !== "relay" && (post.worker === null || !c.s.citizens.some((z) => z.id === post.worker))) post.worker = cit.id;
   cit.job = post.id;
+  if (c.open) c.open = null;
+  if (c.spare) c.spare = null;
   cit.since = c.s.time;
   delete cit.helps;
   putDown(c, cit); // what was left in the hands of a former job is not this job's

@@ -43,10 +43,10 @@ export function knowledgeRate(s: GameState): number {
   return rankOf(s).know + Math.min(GARDEN_MOST, gardens * GARDEN_KNOW) + (s.city?.content?.includes("townsman") ? peopleByKind(s).townsman * TOWNSMAN_KNOW : 0);
 }
 
-/** How much faster this workshop works thanks to the city (0: nothing). */
-export function cityBoost(s: GameState, rules: Rules, p: Placed): number {
+/** How much faster this workshop works thanks to the city (0: nothing). `cafes`: those open now, when many workshops are asked in a row. */
+export function cityBoost(s: GameState, rules: Rules, p: Placed, cafes?: number): number {
   if (!s.city) return 0;
-  return rankOf(s).work + (quarterOf(s, p) === "craft" ? CRAFT_BONUS : 0) + openShops(s, rules).cafe * CAFE_WORK;
+  return rankOf(s).work + (quarterOf(s, p) === "craft" ? CRAFT_BONUS : 0) + (cafes ?? openShops(s, rules).cafe) * CAFE_WORK;
 }
 
 /** The free lessons go into the research that runs, each to the colour that is the most behind. */

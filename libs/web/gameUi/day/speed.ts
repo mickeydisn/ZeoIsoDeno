@@ -1,5 +1,5 @@
 /** The speed of the game: a multiplier of the page's time, played as small steps. Not a rule. */
-export const SPEEDS = [0, 1, 2, 4] as const;
+export const SPEEDS = [0, 1, 2, 4, 8] as const;
 export type Speed = (typeof SPEEDS)[number];
 /** The longest step sent to the session (seconds). */
 export const MAX_SUBSTEP = 0.1;

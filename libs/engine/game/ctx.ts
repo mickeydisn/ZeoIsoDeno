@@ -5,7 +5,7 @@
  */
 import { createRng } from "../core/rng.ts";
 import type { GraphIndex } from "./graph.ts";
-import type { GameEvent, GameState, Point, Rules, WorldView } from "./types.ts";
+import type { GameEvent, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 export interface Ctx {
   s: GameState;
@@ -16,6 +16,10 @@ export interface Ctx {
   routes?: Map<string, Point[] | null>;
   /** What the searches of those routes share (see graph.ts). */
   graph?: GraphIndex;
+  /** While the citizens are stepped one after the other: the places free now (jobs.ts), null when they must be counted again. */
+  open?: Placed[] | null;
+  /** The same for the places beside people at work (lively.ts). */
+  spare?: Placed[] | null;
 }
 
 /**

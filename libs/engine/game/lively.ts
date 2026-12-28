@@ -45,7 +45,9 @@ function sparePlaces(c: Ctx): Placed[] {
 /** Takes a free place beside somebody at work: of the age of its home first, then the nearest. True: it went. */
 export function helpAtWork(c: Ctx, cit: Citizen): boolean {
   let best: { p: Placed; depot: Placed | null } | null = null, bestSpan = Infinity, bestFit = -1;
-  for (const p of sparePlaces(c)) {
+  const spare = c.spare ?? sparePlaces(c);
+  if (c.spare === null) c.spare = spare;
+  for (const p of spare) {
     const fit = suits(c.rules, cit, p), span = fit < bestFit ? null : spanBetween(c, cit.home, p.id);
     if (span === null || (fit === bestFit && span >= bestSpan)) continue;
     const can = cannotTake(c, cit, p);

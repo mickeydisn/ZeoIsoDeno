@@ -451,8 +451,11 @@ export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefine
 
 /** The pieces brought to the input pay the order unit by unit; the seconds of the first one run, then the page is asked for it alone. */
 export function stepGrow(c: Ctx, dt: number): void {
+  // how many work at each part (nobody takes a place during this step): only a part with too many looks for whom to send away
+  const crews = new Map<number, number>();
+  for (const z of c.s.citizens) if (z.job !== null) crews.set(z.job, (crews.get(z.job) ?? 0) + 1);
   for (const p of c.s.placed) {
-    if (p.part) tune(c, p);
+    if (p.part) tune(c, p, crews.get(p.id) ?? 0);
     // a post with too little around counts again now and then: the camp's nursery may have planted since
     if (p.part && p.supply !== null && c.s.planted && Math.floor(c.s.time / 5) !== Math.floor((c.s.time - dt) / 5)) {
       const need = extractorOf(defOf(c.rules, p.build), p)?.need ?? 0;
@@ -624,7 +627,7 @@ export function buildingAt(s: GameState, x: number, y: number): Placed | undefin
 }
 
 /** Keeps what a part gets from its building as the rules say it now. */
-function tune(c: Ctx, p: Placed): void {
+function tune(c: Ctx, p: Placed, crew = Infinity): void {
   const of = placedOf(c.s, p.part!.of), g = of && growsOf(c.rules, of), w = g && kindOf(g, p.part!.kind)?.gives?.work, more = p.part!.n - 1;
   // a kind the building no longer grows (the relay of the first depot): its part stands, nobody works there
   if (g && !kindOf(g, p.part!.kind)) p.part!.porters = 0, p.conf = { ...p.conf, off: true };
@@ -638,18 +641,18 @@ function tune(c: Ctx, p: Placed): void {
   else delete p.part!.radius;
   reachWild(c, g!, p);
   reachPlots(c, of!, g!, p);
-  trim(c, p);
+  trim(c, p, crew);
 }
 
 /** More people, or a higher number, than the part has places (an older save): the number comes down, they are free. */
-function trim(c: Ctx, p: Placed): void {
+function trim(c: Ctx, p: Placed, crew = Infinity): void {
   const places = placesOf(defOf(c.rules, p.build)!, p);
   // all the places is what a part has when no number is given
   if (p.conf?.crew !== undefined && p.conf.crew > places) {
     delete p.conf.crew;
     if (!Object.keys(p.conf).length) delete p.conf;
   }
-  dismiss(c, p, places);
+  if (crew > places) dismiss(c, p, places);
 }
 
 /** Of the tiles of a plantation's units, those sown: the yards are drawn over (`Plot`), not the house that came with them. */

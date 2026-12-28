@@ -128,17 +128,17 @@ export class GameSession {
     this.dispatch({ type: "move", x, y }); // a move alone makes no save: the place goes with the next one
   }
 
-  /** The game clock: `dt` real seconds go by; the state gets ticks, the save is written when due. */
-  update(dt: number): void {
+  /** The game clock: `dt` seconds of game go by (`real` ones for the player: the saves follow these); the state gets ticks, the save is written when due. */
+  update(dt: number, real = dt): void {
     this.clock += dt;
     if (this.clock >= TICK_EVERY) {
       this.dispatch({ type: "tick", dt: this.clock });
       this.clock = 0;
       this.ticked = true;
     }
-    this.sinceChange += dt;
-    this.sinceSave += dt;
-    this.sinceAuto += dt;
+    this.sinceChange += real;
+    this.sinceSave += real;
+    this.sinceAuto += real;
     // beside the page when it can: with a save just packed, the autosave is written at once
     const aside = !!this.store.prepare && this.written !== null && !this.troubled && !this.aloud;
     if (this.sinceAuto >= AUTO_EVERY && !aside) this.autoSave();

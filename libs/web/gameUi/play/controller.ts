@@ -425,7 +425,7 @@ export class PlayController implements PlayContext, GameHost {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
     scene.player.pace = paceAt(s.state, rules, Math.floor(me.x), Math.floor(me.y));
-    for (const step of substeps(dt, screen.speed)) s.update(step);
+    for (const step of substeps(dt, screen.speed)) s.update(step, step / screen.speed);
     screen.frame({ dt, state: s.state, rules, free: this.free });
     scene.mood.fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     const { weather } = dayInfo(s.state, rules);

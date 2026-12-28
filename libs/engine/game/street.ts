@@ -6,6 +6,7 @@
 import { paved } from "./cityNeeds.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff } from "./conf.ts";
+import { buildOf } from "./rules.ts";
 import { toReserves } from "./stock.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
@@ -20,7 +21,7 @@ export const FETE_SECONDS = 60;
 /** The feast also gets ready by itself, at this share of one trade: nobody can be stuck (84 min with no shop). */
 export const FETE_ALONE = 0.5;
 
-export const shopOf = (rules: Rules, p: Placed): Shop | undefined => rules.builds.find((b) => b.id === p.build)?.shop;
+export const shopOf = (rules: Rules, p: Placed): Shop | undefined => buildOf(rules, p.build)?.shop;
 
 /** Why a shop is closed, in the player's words; null when it is open. */
 export function shopClosed(s: GameState, p: Placed): string | null {

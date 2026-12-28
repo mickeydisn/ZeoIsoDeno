@@ -9,7 +9,7 @@ import type { DayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
 import { type Speed, SPEEDS } from "../../../../../../libs/web/gameUi/day/speed.ts";
 import { icon, type IconName } from "../icons.ts";
 
-const SPEED_TEXT: Record<Speed, string> = { 0: "Pause", 1: "Vitesse normale", 2: "Deux fois plus vite", 4: "Quatre fois plus vite" };
+const SPEED_TEXT: Record<Speed, string> = { 0: "Pause", 1: "Vitesse normale", 2: "Deux fois plus vite", 4: "Quatre fois plus vite", 8: "Huit fois plus vite" };
 const SKY: Record<string, IconName> = { clear: "sun", rain: "rain", fog: "fog", snow: "snow" };
 const NEED: Record<string, IconName> = { food: "food", sleep: "sleep", warmth: "warmth" };
 

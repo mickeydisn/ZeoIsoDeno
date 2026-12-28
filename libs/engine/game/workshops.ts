@@ -12,6 +12,7 @@ import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { crewPace } from "./dailyLife.ts";
 import { crewSkill } from "./skills.ts";
 import { handsAt } from "./handHelp.ts";
+import { openShops } from "./street.ts";
 import { levelSpeed } from "./levels.ts";
 import { bred, headsOf, herdFactor, PAIR } from "./herds.ts";
 import { cityBoost } from "./city.ts";
@@ -71,17 +72,20 @@ export function isWorking(s: GameState, p: Placed): boolean {
 
 /** The workshops make what they can during `dt` seconds. */
 export function stepWorkshops(c: Ctx, dt: number) {
+  // nobody comes or goes during this step: who is at work, and the cafés, are counted once for all the workshops
+  const working = new Map<number, number>(), cafes = c.s.city ? openShops(c.s, c.rules).cafe : 0;
+  for (const z of c.s.citizens) if (z.job !== null && z.phase === "work") working.set(z.job, (working.get(z.job) ?? 0) + 1);
   for (const p of c.s.placed) {
     if (!p.built) continue;
     // the production limits (limits.ts), of the workshops and of the harvest posts
     if (!isOff(p)) updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, (a, b) => spanBetween(c, a, b) !== null));
     let w = buildOf(c.rules, p.build)?.workshop;
-    const hands = handsAt(c.s, p), crew = workingCount(c.s, p);
+    const hands = handsAt(c.s, p), crew = working.get(p.id) ?? 0;
     if (p.helped !== undefined && !hands) delete p.helped;
     if (!w || isOff(p) || (!crew && !hands)) continue;
     const table = !!w.each;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, c.rules, p) * crewPace(c.s, c.rules, p);
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p, cafes)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, c.rules, p) * crewPace(c.s, c.rules, p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
     const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
     let left = power > 0 && herd > 0 ? dt : 0;

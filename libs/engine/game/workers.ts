@@ -96,7 +96,17 @@ export function stepCitizens(c: Ctx, dt: number) {
     if (cit.job === null) findWork(c, cit);
     if (cit.job === null && cit.phase === was) helpAtWork(c, cit);
   };
-  for (const cit of c.s.citizens) if (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
+  // the free places are counted again only when somebody took or left one, or may have finished a building
+  c.open = c.spare = null;
+  for (const cit of c.s.citizens) {
+    const { job, stuck, phase, why } = cit, all = c.s.citizens;
+    if (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
+    if (cit.job !== job || cit.stuck !== stuck || phase === "build" || phase === "fetch" || phase === "haul" || c.s.citizens !== all) c.open = c.spare = null;
+    // a place that is stopped, or that has nothing around it, asks for no help
+    else if (job !== null && (phase === "gather" || !cit.why !== !why)) c.spare = null;
+  }
+  delete c.open;
+  delete c.spare;
   stepRises(c, dt);
   stepTrades(c, dt);
   stepWorkshops(c, dt);

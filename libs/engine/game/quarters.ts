@@ -31,11 +31,14 @@ export const CRAFT_BONUS = 0.1;
 /** Newcomers come this much sooner when homes stand by the water. */
 export const WATER_ARRIVAL = 0.1;
 
+/** The only buildings that make a quarter. */
+const COUNTS = new Set([...SMOKE, ...MARKET, ...SHORE, ...GARDENS, ...WORKSHOPS]);
+
 /** The quarter at these cells (`self`: the building itself does not count), or none. `shore`: it is beside water. */
 export function quarterAt(s: GameState, cells: Point[], self?: number, shore = false): QuarterId | null {
   const at = cells[0];
   if (!at) return null;
-  const near = s.placed.filter((p) => p.built && p.id !== self && p.cells.some((c) => Math.abs(c.x - at.x) <= QUARTER_RADIUS && Math.abs(c.y - at.y) <= QUARTER_RADIUS));
+  const near = s.placed.filter((p) => p.built && COUNTS.has(p.build) && p.id !== self && p.cells.some((c) => Math.abs(c.x - at.x) <= QUARTER_RADIUS && Math.abs(c.y - at.y) <= QUARTER_RADIUS));
   const has = (ids: string[]) => near.some((p) => ids.includes(p.build));
   if (has(SMOKE)) return "smoke";
   if (has(MARKET)) return "market";

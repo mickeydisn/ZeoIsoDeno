@@ -293,6 +293,8 @@ export function release(c: Ctx, cit: Citizen) {
   putDown(c, cit);
   delete cit.from;
   cit.job = null;
+  if (c.open) c.open = null;
+  if (c.spare) c.spare = null;
   cit.depot = null;
   delete cit.at;
   delete cit.trip;
