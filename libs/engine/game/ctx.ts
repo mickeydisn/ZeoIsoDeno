@@ -5,7 +5,13 @@
  */
 import { createRng } from "../core/rng.ts";
 import type { GraphIndex } from "./graph.ts";
-import type { GameEvent, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+import type { Citizen, GameEvent, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+
+/** What the carriers other than `self` bring: by building and item. */
+export interface Others {
+  self: Citizen;
+  works: Map<number, Map<string, number>>;
+}
 
 export interface Ctx {
   s: GameState;
@@ -20,6 +26,10 @@ export interface Ctx {
   open?: Placed[] | null;
   /** The same for the places beside people at work (lively.ts). */
   spare?: Placed[] | null;
+  /** While the citizens are stepped: what the stables give each relay (herds.ts). */
+  hauls?: Map<number, { load: number; speed: number }>;
+  /** During the step of one carrier: what all the others bring (porters.ts), null when not counted yet. */
+  others?: Others | null;
 }
 
 /**

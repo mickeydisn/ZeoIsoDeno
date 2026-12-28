@@ -25,7 +25,7 @@ import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } fr
 import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
 import { cab } from "../build/trainsWindow.ts";
 import { dayInfo } from "../day/dayText.ts";
-import { substeps } from "../day/speed.ts";
+import { Pacing } from "../day/speed.ts";
 import { freeRules, freeStore, unlockAll } from "../freePlay.ts";
 import { Hotbar } from "../hotbar.ts";
 import { plantName } from "../names.ts";
@@ -125,6 +125,7 @@ export class PlayController implements PlayContext, GameHost {
   private tips: Tips;
   private plants: PlantKeeper;
   private soundScape: SoundScape;
+  private pacing = new Pacing();
   private syncIn = 0;
 
   constructor(private o: PlayOptions) {
@@ -425,7 +426,7 @@ export class PlayController implements PlayContext, GameHost {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
     scene.player.pace = paceAt(s.state, rules, Math.floor(me.x), Math.floor(me.y));
-    for (const step of substeps(dt, screen.speed)) s.update(step, step / screen.speed);
+    this.pacing.play(dt, screen.speed, (step) => s.update(step, step / screen.speed));
     screen.frame({ dt, state: s.state, rules, free: this.free });
     scene.mood.fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     const { weather } = dayInfo(s.state, rules);

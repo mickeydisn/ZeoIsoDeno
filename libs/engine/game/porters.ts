@@ -19,8 +19,8 @@
 import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { growMissing } from "./growing.ts";
 import { intakeOf, tableBuilds, tickedBuilds } from "./tableWork.ts";
-import { haulOf } from "./herds.ts";
-import type { Ctx } from "./ctx.ts";
+import { haulIn } from "./herds.ts";
+import type { Ctx, Others } from "./ctx.ts";
 import { carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
@@ -54,7 +54,7 @@ const isShop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.wo
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
 /** What this carrier takes at once: the `carry` rule, more beside a stocked stable. */
-const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules) * (cit.job === null ? 1 : haulOf(c.s, c.rules, cit.job).load));
+const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules) * (cit.job === null ? 1 : haulIn(c, cit.job).load));
 
 /** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
 const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;
@@ -91,6 +91,29 @@ function nextOutput(c: Ctx, p: Placed): Stack | undefined {
 
 /** One step of a carrier. */
 export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
+  c.others = null;
+  stepOne(c, cit, dt);
+  delete c.others;
+}
+
+/** What the others bring. During the step of `self` they do not move: counted once, at the first question. */
+function othersOf(c: Ctx, self: Citizen): Others {
+  if (c.others?.self === self) return c.others;
+  const out: Others = { self, works: new Map() }, load = carryOf(c.s, c.rules);
+  for (const z of carriers(c.s)) {
+    if (z === self) continue;
+    const t = z.trip, carry = z.carry;
+    if (t && t.item !== null && !t.store) {
+      let items = out.works.get(t.work);
+      if (!items) out.works.set(t.work, items = new Map());
+      items.set(t.item, (items.get(t.item) ?? 0) + (carry && carry.id === t.item ? carry.n : load));
+    }
+  }
+  if (c.others === null) c.others = out;
+  return out;
+}
+
+function stepOne(c: Ctx, cit: Citizen, dt: number) {
   const relay = cit.job === null ? undefined : placedOf(c.s, cit.job);
   if (!relay || buildOf(c.rules, relay.build)?.role !== "relay" || isOff(relay)) return release(c, cit);
   if (cit.stuck && !cit.carry) delete cit.stuck; // its hands are empty: it takes its place at the relay again
@@ -106,7 +129,7 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
     case "toSource":
     case "toWork":
     case "toStore": {
-      if (!walk(c, cit, dt * haulOf(c.s, c.rules, relay.id).speed)) return;
+      if (!walk(c, cit, dt * haulIn(c, relay.id).speed)) return;
       // it stands at the building it walked to
       if (cit.phase === "toSource") cit.at = cit.trip?.source ?? relay.id;
       else if (cit.phase === "toWork") cit.at = cit.trip?.work ?? relay.id;
@@ -389,12 +412,7 @@ function go(c: Ctx, cit: Citizen, phase: Citizen["phase"], from: number, to: num
  * (so two carriers do not take the same trip). A carrier on its way to load counts for a full load.
  */
 function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
-  let n = amountOf(p.input, item);
-  for (const z of carriers(c.s)) {
-    if (z === self || z.trip?.work !== p.id || z.trip.item !== item || z.trip.store) continue;
-    n += z.carry && z.carry.id === item ? z.carry.n : carryOf(c.s, c.rules);
-  }
-  return n;
+  return amountOf(p.input, item) + (othersOf(c, self).works.get(p.id)?.get(item) ?? 0);
 }
 
 /** How full of inputs a workshop is, in batches: 0 = nothing, 1 = one batch ready... */

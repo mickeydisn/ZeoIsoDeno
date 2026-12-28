@@ -88,18 +88,45 @@ export function freeSpot(at: Point, solid: ReadonlySet<string>, own: ReadonlySet
   return null;
 }
 
-/** The cells of the growing buildings that are walls, for one tick. */
-const WALLS = new WeakMap<Ctx, Set<string>>();
-function wallsOf(c: Ctx): Set<string> {
-  let walls = WALLS.get(c);
-  if (!walls) {
-    WALLS.set(c, walls = new Set());
+/** The walls of a village: the cells of its growing buildings that are not open, and the legs already led round them. */
+interface Walls {
+  /** What they were made from: the cells and the open ground of each, replaced when it grows, never changed in place. */
+  from: unknown[];
+  cells: Set<string>;
+  /** `from>to` to its way (roundWalls), or null: straight on. */
+  legs: Map<string, Point[] | null>;
+}
+/** Legs kept at most. */
+const LEGS = 5000;
+const WALLS = new WeakMap<Ctx, Walls>();
+/** The last village walked in: the same walls serve from one tick to the next. */
+let last: Walls | null = null;
+function wallsOf(c: Ctx): Walls {
+  const known = WALLS.get(c);
+  if (known) return known;
+  const from: unknown[] = [];
+  for (const p of c.s.placed) if (p.grow) from.push(p.cells, openOf(p));
+  if (!last || last.from.length !== from.length || from.some((x, i) => x !== last!.from[i])) {
+    last = { from, cells: new Set(), legs: new Map() };
     for (const p of c.s.placed) {
       const open = p.grow && openOf(p);
-      if (open) for (const q of p.cells) if (!open.has(tileKey(q.x, q.y))) walls.add(tileKey(q.x, q.y));
+      if (open) for (const q of p.cells) if (!open.has(tileKey(q.x, q.y))) last.cells.add(tileKey(q.x, q.y));
     }
   }
-  return walls;
+  WALLS.set(c, last);
+  return last;
+}
+
+/** The way of one leg, or null when it goes straight. The carriers walk the same ones all day long. */
+function legOf(c: Ctx, walls: Walls, a: Point, b: Point): Point[] | null {
+  const key = `${a.x},${a.y}>${b.x},${b.y}`;
+  let way = walls.legs.get(key);
+  if (way === undefined) {
+    way = crosses(walls.cells, a, b) ? roundWalls(walls.cells, a, b) : null;
+    if (walls.legs.size >= LEGS) walls.legs.clear();
+    walls.legs.set(key, way);
+  }
+  return way && !c.view?.water?.(way).length ? way : null;
 }
 
 /** Does the straight line from `a` to `b` go through a wall? Its corner may be brushed. */
@@ -116,7 +143,7 @@ function crosses(walls: ReadonlySet<string>, a: Point, b: Point): boolean {
 const ROUND = 6, MOST = 4000;
 
 /** The cells from `a` to `b` round the walls; when `b` is closed in, to the cell nearest to it. Null: none. */
-function roundWalls(c: Ctx, walls: ReadonlySet<string>, a: Point, b: Point): Point[] | null {
+function roundWalls(walls: ReadonlySet<string>, a: Point, b: Point): Point[] | null {
   const x0 = Math.min(a.x, b.x) - ROUND, x1 = Math.max(a.x, b.x) + ROUND, y0 = Math.min(a.y, b.y) - ROUND, y1 = Math.max(a.y, b.y) + ROUND;
   const first = { x: Math.round(a.x), y: Math.round(a.y) }, goal = tileKey(Math.round(b.x), Math.round(b.y)), start = tileKey(first.x, first.y);
   const back = new Map([[start, ""]]), order = [first];
@@ -136,8 +163,7 @@ function roundWalls(c: Ctx, walls: ReadonlySet<string>, a: Point, b: Point): Poi
   if (near === Infinity) return null;
   const way: Point[] = [];
   for (let key = best; key; key = back.get(key)!) way.push(pointOf(key));
-  way.reverse();
-  return c.view?.water?.(way).length ? null : way;
+  return way.reverse();
 }
 
 /**
@@ -148,11 +174,11 @@ export function byCourts(c: Ctx, from: Point, points: readonly Point[]): Point[]
   const walls = wallsOf(c), out: Point[] = [];
   let at: Point = from;
   for (const p of points) {
-    const way = walls.size && crosses(walls, at, p) ? roundWalls(c, walls, at, p) : null;
+    const way = walls.cells.size ? legOf(c, walls, at, p) : null;
     if (way) {
       out.push(...way.slice(1));
       // closed in: it stops at the nearest cell
-      if (walls.has(tileKey(Math.round(p.x), Math.round(p.y)))) at = way[way.length - 1];
+      if (walls.cells.has(tileKey(Math.round(p.x), Math.round(p.y)))) at = way[way.length - 1];
       else out.push(p), at = p;
     } else out.push(p), at = p;
   }

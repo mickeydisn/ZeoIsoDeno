@@ -82,3 +82,12 @@ export function haulOf(s: GameState, rules: Rules, id: number): { load: number; 
   }
   return { load, speed };
 }
+
+/** The same during a step, asked for every carrier: looked for once for each relay. */
+export function haulIn(c: Ctx, id: number): { load: number; speed: number } {
+  const known = c.hauls?.get(id);
+  if (known) return known;
+  const found = haulOf(c.s, c.rules, id);
+  c.hauls?.set(id, found);
+  return found;
+}
