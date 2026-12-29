@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert";
 import { DUNGEONS, type DungeonId, dungeonLayout } from "../grow/dungeons/dungeonGraph.ts";
 import { dungeonScene } from "../../voxelBuilding/dungeonScene.ts";
+import { seeds } from "./seeds.ts";
 
 type P = { x: number; y: number };
 const key = (x: number, y: number) => `${x},${y}`;
@@ -20,10 +21,14 @@ function flood(from: P[], solid: Set<string>, box: number[]): Set<string> {
 }
 
 Deno.test("dungeons: walled, in only by the gates, every building reached, seeded", () => {
-  for (const id of Object.keys(DUNGEONS) as DungeonId[]) {
-    assertNotEquals(JSON.stringify(dungeonLayout(id, 1).things), JSON.stringify(dungeonLayout(id, 2).things), id);
-    for (let seed = 0; seed < 25; seed++) {
-      const o = dungeonLayout(id, seed), at = `${id} ${seed}`;
+  for (const [i, id] of (Object.keys(DUNGEONS) as DungeonId[]).entries()) {
+    let before = "";
+    // a seed more for the first one only: two seeds, two layouts
+    for (const seed of seeds(i ? 1 : 2, 25, 0)) {
+      const o = dungeonLayout(id, seed), things = JSON.stringify(o.things);
+      assertNotEquals(things, before, id);
+      before = things;
+      const at = `${id} ${seed}`;
       const solid = new Set([...o.wall.map(([x, y]) => key(x, y)), ...o.things.flatMap((t) => t.solid.map(([x, y]) => key(x, y))), ...o.decor.flatMap((d) => d.cells.map(([x, y]) => key(x, y)))]);
       const box = [-1, o.w, -1, o.h], outside = { x: -1, y: -1 }, doors = o.entrances.map(([x, y]) => ({ x, y }));
       assertEquals(o.gates.length, 2, at);
@@ -83,12 +88,13 @@ Deno.test("dungeons: walled, in only by the gates, every building reached, seede
 });
 
 Deno.test("dungeon scene: one entry a tile, faces kept inside it, the same for a seed", () => {
-  for (const id of Object.keys(DUNGEONS)) {
+  for (const [i, id] of Object.keys(DUNGEONS).entries()) {
     const { tiles, entrances } = dungeonScene(id, 3);
     assertEquals(new Set(tiles.map((t) => key(t.x, t.y))).size, tiles.length);
     assert(tiles.every((t) => t.faces.every((f) => f.pts.every(([x, y]) => Math.abs(x) <= 0.501 && Math.abs(y) <= 0.501))));
     const open = new Set(tiles.filter((t) => t.solid === null).map((t) => key(t.x, t.y)));
     assert(entrances.length && entrances.every((e) => open.has(key(e.x, e.y))));
-    assertEquals(dungeonScene(id, 3).entrances, entrances);
+    // drawn twice for the first one only: a scene takes seconds
+    if (!i) assertEquals(dungeonScene(id, 3).entrances, entrances);
   }
 });

@@ -4,6 +4,7 @@ import { dungeonLayout, DUNGEONS, type DungeonId } from "../grow/dungeons/dungeo
 import { OUTPOSTS } from "../grow/families/outpostKinds.ts";
 import { dungeonScene } from "../../voxelBuilding/dungeonScene.ts";
 import { outpostScene } from "../../voxelBuilding/outpostScene.ts";
+import { seeds } from "./seeds.ts";
 
 /** Every tile as near as REACH to one of `cells`. */
 function ring(cells: readonly (readonly [number, number])[]): string[] {
@@ -26,7 +27,7 @@ Deno.test("ground: no tile is left uncoloured in and round the fence of an outpo
 
 Deno.test("ground: every tile of a dungeon and round its fence has its flat ground, with no step at the fence", () => {
   for (const id of Object.keys(DUNGEONS) as DungeonId[]) {
-    for (const seed of [1, 3]) {
+    for (const seed of seeds(1, 2)) {
       const o = dungeonLayout(id, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
       const tiles = new Map(dungeonScene(id, seed).tiles.map((t) => [`${t.x + ox},${t.y + oy}`, t]));
       for (const k of ring(o.ground)) {

@@ -10,6 +10,7 @@ import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
 import { tileLayer } from "../config/model.ts";
 import { BUILDINGS, readConf } from "./buildings.ts";
+import { seeds } from "./seeds.ts";
 
 const CONFIGS = ["grow_house2", "grow_house3"];
 const unit = (target: string, steps: number, bias: "reach" | "radial" = "reach") => ({ target, bias, targetFirst: true, steps });
@@ -113,7 +114,7 @@ Deno.test("grow: every picture a grown building is drawn with is in the asset sh
   const labels = new Map(assetLabelIndex(Object.values(readConf("asset-manager")) as TypeAssetGroupConfig[]).map((l) => [l.label, l]));
   for (const id of WORKING) {
     const parts = partsOf(id).filter((l) => l !== "FP");
-    for (let seed = 1; seed <= 4; seed++) {
+    for (const seed of seeds(1, 4)) {
       const units = [FP, FP, ...parts.map((l) => unit(l, 2)), FP, ...parts.map((l) => unit(l, 2))];
       const a = ok(grow(BUILDINGS[id], ask(seed, units, { config: id, reach: 12 })));
       for (const t of layoutOf(BUILDINGS[id], a.names, a.grown, a.closed)) {
@@ -128,7 +129,7 @@ Deno.test("grow: every picture a grown building is drawn with is in the asset sh
 
 Deno.test("grow: an order that is taken builds a tile of its own kind, with a picture of its own", () => {
   for (const id of WORKING) {
-    for (let seed = 1; seed <= 20; seed++) {
+    for (const seed of seeds(2, 20)) {
       const start = () => ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP, FP]), { config: id, reach: reachOf(id) })));
       let a = start(), n = 0;
       for (const layer of partsOf(id)) {
@@ -192,7 +193,7 @@ Deno.test("grow: where the graph has paths, parts of different kinds stand apart
     const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
     // not a stage of the rocket: it stands on its pad only, never alone
     const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker" && !siteOf(id)?.family.kinds[l]?.onto);
-    for (let seed = 1; seed <= 10; seed++) {
+    for (const seed of seeds(2, 10)) {
       let a = ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP]), { config: id, reach: reachOf(id) })));
       for (let n = 0; n < 6; n++) {
         const u = n === 3 && !siteOf(id) ? FP : unit(parts[(seed + n) % parts.length], 1);

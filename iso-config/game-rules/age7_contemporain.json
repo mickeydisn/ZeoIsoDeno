@@ -627,7 +627,8 @@
             "unlock": "pas_de_tir",
             "gives": { "work": { "build": "launchpad" } },
             "role": "monument",
-            "most": 1
+            "most": 1,
+            "asks": ["control7"]
           },
           {
             "id": "rocket_engines",
@@ -640,7 +641,8 @@
             "cost": [{ "n": 5, "id": "engine" }],
             "seconds": 60,
             "unlock": "moteurs",
-            "asks": ["control7"]
+            "asks": ["launchpad"],
+            "most": 1
           },
           {
             "id": "rocket_hull",
@@ -653,7 +655,8 @@
             "cost": [{ "n": 25, "id": "hull" }],
             "seconds": 60,
             "unlock": "coque",
-            "asks": ["rocket_engines"]
+            "asks": ["rocket_engines"],
+            "most": 1
           },
           {
             "id": "rocket_cabin",
@@ -666,7 +669,8 @@
             "cost": [{ "n": 24, "id": "ration" }, { "n": 10, "id": "chip" }],
             "seconds": 60,
             "unlock": "rations",
-            "asks": ["rocket_hull"]
+            "asks": ["rocket_hull"],
+            "most": 1
           },
           {
             "id": "rocket_tanks",
@@ -679,7 +683,8 @@
             "cost": [{ "n": 40, "id": "rocket_fuel" }],
             "seconds": 60,
             "unlock": "carburant",
-            "asks": ["rocket_cabin"]
+            "asks": ["rocket_cabin"],
+            "most": 1
           }
         ],
         "family": "research",
