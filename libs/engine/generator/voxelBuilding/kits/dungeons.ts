@@ -1,5 +1,5 @@
 /**
- * The drawings of the dungeons (building/grow/dungeonGraph.ts): their palette, their small places of two tiles by two
+ * The drawings of the dungeons (building/grow/dungeons/dungeonGraph.ts): their palette, their small places of two tiles by two
  * (front to -y, x and y from -1 to 1), their landmarks (same, at their own size), their walls, gates and what lies on
  * the ground. Age 1: barrows and bone under a grey sky (dark heath, moss, lichen stone, bone, ochre). Age 2: a camp
  * left in the sand (orange sand, grey-brown wood, faded red and indigo cloth). Age 3: pale ruins (ivory limestone,
@@ -7,7 +7,7 @@
  */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "./homesTools.ts";
 import { LATE_PALETTE, LATE_STYLES, LATE_THINGS } from "./dungeonsLate.ts";
-import type { DungeonId } from "../../building/grow/dungeonGraph.ts";
+import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
 
 export const DUNGEON_PALETTE: Record<string, string> = {
   // age 1

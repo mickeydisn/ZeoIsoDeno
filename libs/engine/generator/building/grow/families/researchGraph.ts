@@ -3,14 +3,14 @@
  * their family. The research buildings are named here. The files of iso-config are written
  * from here. Pure.
  */
-import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../assemble/types.ts";
-import type { Face, Phase } from "../types.ts";
-import type { Body } from "./bodies.ts";
-import { SLIM_PARTS } from "./slim.ts";
-import { pieceFace } from "../assemble/pieces.ts";
-import { turnSides } from "../../voxelBuilding/edges.ts";
-import { FIELD_SHAPES } from "../../voxelBuilding/kits/blockCells.ts";
-import { cap, GROUND_SHAPES, SIDES } from "./researchTiles.ts";
+import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../../assemble/types.ts";
+import type { Face, Phase } from "../../types.ts";
+import type { Body } from "../research/bodies.ts";
+import { SLIM_PARTS } from "../research/slim.ts";
+import { pieceFace } from "../../assemble/pieces.ts";
+import { turnSides } from "../../../voxelBuilding/edges.ts";
+import { FIELD_SHAPES } from "../../../voxelBuilding/kits/blockCells.ts";
+import { cap, GROUND_SHAPES, SIDES } from "../research/researchTiles.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge, type SiteKind } from "./researchKinds.ts";
 
 /** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */

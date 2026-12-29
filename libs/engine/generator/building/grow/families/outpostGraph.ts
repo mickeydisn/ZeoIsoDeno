@@ -5,10 +5,10 @@
  * free place nearest to the court that keeps a way to the gate: an outpost of `size` things is the first `size` of one
  * sequence, it grows by adding and never moves anything. The fence runs round them, with outer and inner corners. Pure.
  */
-import { subRng } from "../../../asset/voxelEnv/params.ts";
+import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import { OUTPOSTS, type OutpostPeople } from "./outpostKinds.ts";
-import type { CellHouse } from "../../voxelBuilding/kits/forestHouses.ts";
-import { slimEnds } from "./slim.ts";
+import type { CellHouse } from "../../../voxelBuilding/kits/forestHouses.ts";
+import { slimEnds } from "../research/slim.ts";
 
 export const OUTPOST_MIN = 8, OUTPOST_MAX = 12;
 

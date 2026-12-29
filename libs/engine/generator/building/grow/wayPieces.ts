@@ -7,7 +7,7 @@
  *
  * Only the choice of the tiles; each layout keeps and draws them its own way. Pure.
  */
-import { key, SIDES, type Spot, spot } from "./researchTiles.ts";
+import { key, SIDES, type Spot, spot } from "./research/researchTiles.ts";
 
 export interface WayGround {
   /** The ways there are. */

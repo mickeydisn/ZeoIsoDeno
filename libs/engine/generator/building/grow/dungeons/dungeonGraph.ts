@@ -5,7 +5,7 @@
  * between neighbours. Tiles only; drawn by voxelBuilding/dungeonScene.ts. Pure, the same for the same (id, seed). Not
  * in the rules, not in the game yet. `grower`, `furnisher` and what goes with them also grow the city (cityGraph.ts).
  */
-import { subRng } from "../../../asset/voxelEnv/params.ts";
+import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import { growTown, type TownId } from "./dungeonTown.ts";
 
 export type DungeonId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";

@@ -1,7 +1,7 @@
 /** Research buildings: the paving with its ragged edge, and the trees. No fence. Pure. */
 import { box, flat, type Model, type Primitive, rock, rod, type Rng, slabOf } from "./researchTools.ts";
 
-/** The open sides of each shape of paving, as in building/grow/researchTiles.ts, and the letters of its looks. */
+/** The open sides of each shape of paving, as in building/grow/research/researchTiles.ts, and the letters of its looks. */
 const SHAPES: Record<string, number[]> = { In: [0, 1, 2, 3], Wall: [0, 1, 3], Corner: [0, 1], Line: [0, 2], End: [0], Single: [] }, LOOKS = ["A", "B", "C"];
 /** How far the paving stops before the side of a tile, where the grass begins. */
 const EDGE = 0.1;

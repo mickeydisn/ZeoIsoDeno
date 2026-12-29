@@ -4,8 +4,8 @@
  * Ends of a wing (`Head`), round, that leave from the side of a hall: `wire6` under its mast, `cellar5` under grass,
  * `jar5` and its giant jar. Pure.
  */
-import { HOME5_KINDS } from "../../building/grow/homes5Kinds.ts";
-import { RESEARCH5_KINDS, STORE5_KINDS } from "../../building/grow/quarters6Kinds.ts";
+import { HOME5_KINDS } from "../../building/grow/families/homes5Kinds.ts";
+import { RESEARCH5_KINDS, STORE5_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
 import { ball, barrel, jar, post } from "./store5Old.ts";
 import { beam, box, cable, curve, cyl, disc, drawn, insulator, type Model, moved, portal, type Primitive, Q, rock, rod, round as rounded, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { gableY, hallRows, head } from "./headTools.ts";

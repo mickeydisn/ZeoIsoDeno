@@ -5,13 +5,13 @@
  */
 import { tileLayer } from "@iso-engine/generator/building/config/model.ts";
 import { drawBlocks, shapesOf, SIGN } from "@iso-engine/generator/building/grow/blocks.ts";
-import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/generator/building/grow/bodies.ts";
+import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/generator/building/grow/research/bodies.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
-import { shapeSlim, SLIM_PARTS, type SlimCell, slimExample, slimMates, type SlimPart } from "@iso-engine/generator/building/grow/slim.ts";
-import { CORE_SIZES, coreOf, drawingsOf, HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/researchKinds.ts";
-import { cap, key, spot } from "@iso-engine/generator/building/grow/researchTiles.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import { shapeSlim, SLIM_PARTS, type SlimCell, slimExample, slimMates, type SlimPart } from "@iso-engine/generator/building/grow/research/slim.ts";
+import { CORE_SIZES, coreOf, drawingsOf, HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/families/researchKinds.ts";
+import { cap, key, spot } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowCell, GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";

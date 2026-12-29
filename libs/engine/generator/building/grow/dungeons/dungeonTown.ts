@@ -5,11 +5,11 @@
  * once for the start, once for the units, the ways of the dungeon given as ways already laid. Only the ground is the
  * dungeon's (dungeonGraph.ts). Pure.
  */
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growTypes.ts";
-import type { Body } from "./bodies.ts";
-import { researchGrow } from "./research.ts";
-import { type Family, familyWith, type SiteKind } from "./researchKinds.ts";
-import { cap } from "./researchTiles.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growTypes.ts";
+import type { Body } from "../research/bodies.ts";
+import { researchGrow } from "../research.ts";
+import { type Family, familyWith, type SiteKind } from "../families/researchKinds.ts";
+import { cap } from "../research/researchTiles.ts";
 
 type Spot = [number, number];
 

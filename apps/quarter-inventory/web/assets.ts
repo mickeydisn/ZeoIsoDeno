@@ -3,8 +3,8 @@
  * interface of the quarters. None of them gives anything to the town.
  */
 import { h } from "../../../libs/web/dom.ts";
-import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeonGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outpostKinds.ts";
+import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/families/outpostKinds.ts";
 import { dungeonPieces, type Piece, pieceFaces, pieceSoil } from "@iso-engine/generator/voxelBuilding/dungeonCatalogue.ts";
 import { CUT_NAMES, CUT_RUINS, CUT_TILES, type CutShape, cutShape, cutShapes, cutTileFaces } from "@iso-engine/generator/voxelBuilding/kits/dungeonsCut.ts";
 import { HOUSE_SHAPES, type OutpostPiece, outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/outpostCatalogue.ts";

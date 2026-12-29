@@ -7,9 +7,9 @@
  * and a bell tower a T (`tower`), of the same stone as the great annexes (dungeonsRichThings.ts). Pure.
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
-import { type Body, type Core, shapeBodies } from "../../building/grow/bodies.ts";
-import { cap } from "../../building/grow/researchTiles.ts";
-import type { DungeonId } from "../../building/grow/dungeonGraph.ts";
+import { type Body, type Core, shapeBodies } from "../../building/grow/research/bodies.ts";
+import { cap } from "../../building/grow/research/researchTiles.ts";
+import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
 import { tone } from "../dungeonScene.ts";
 import type { ColoredFace } from "../types.ts";
 import { DUNGEON_PALETTE } from "./dungeons.ts";

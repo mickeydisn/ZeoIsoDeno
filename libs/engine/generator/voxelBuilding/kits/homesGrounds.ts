@@ -1,7 +1,7 @@
 /** Homes: the ways, worn earth to setts, each with a soft edge where the grass comes in. No fence. Pure. */
 import { box, flat, type Model, type Primitive, Q, rock, type Rng, slabOf } from "./homesTools.ts";
 
-/** The open sides of each shape, as in building/grow/researchTiles.ts, and the letters of the looks. */
+/** The open sides of each shape, as in building/grow/research/researchTiles.ts, and the letters of the looks. */
 const SHAPES: Record<string, number[]> = { In: [0, 1, 2, 3], Wall: [0, 1, 3], Corner: [0, 1], Line: [0, 2], End: [0], Single: [] }, LOOKS = ["A", "B", "C"];
 
 type Pt = [number, number];

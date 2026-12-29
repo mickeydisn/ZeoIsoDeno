@@ -3,7 +3,7 @@ import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { kindGains } from "../../../../libs/web/gameUi/build/gains.ts";
 import { tileLayer } from "@iso-engine/generator/building/config/model.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { netGains, type SheetIcon } from "./sheet.ts";
 

@@ -7,7 +7,7 @@ import { door3, HOMES3 } from "./homes3.ts";
 import { HOMES4 } from "./homes4.ts";
 import { HOMES5 } from "./homes5.ts";
 import { archN, beam, box, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, roofY, spun, TAU, turned } from "./homesTools.ts";
-import { HOME_KINDS } from "../../building/grow/homesKinds.ts";
+import { HOME_KINDS } from "../../building/grow/families/homesKinds.ts";
 import { hostsOf, round, stones, type Tower, towerModels } from "./houseTower.ts";
 
 /** What a tower takes from its house: the tiles of its roof (with their `B` and `D`), the infill of its timber, its stones. */

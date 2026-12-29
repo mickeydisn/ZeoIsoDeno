@@ -1,5 +1,5 @@
 /** The growing storages of ages 1 to 4 (storeKinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 import { type StoreAge, STORES } from "./storeKinds.ts";

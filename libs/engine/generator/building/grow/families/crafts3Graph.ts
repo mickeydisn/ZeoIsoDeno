@@ -1,5 +1,5 @@
 /** The growing manufacture of age 3 (crafts3Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { MIDDLE } from "./crafts2Graph.ts";
 import { CRAFTS3, CRAFTS3_KINDS } from "./crafts3Kinds.ts";
 import { ateliers } from "./craftsKinds.ts";

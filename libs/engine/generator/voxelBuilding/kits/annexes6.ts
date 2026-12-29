@@ -4,7 +4,7 @@
  * horseshoe on its drum, in a bend; `bistro6`, a terrace under a giant parasol, and `bulb6`, the great lamp in its screw,
  * over a crossing. `winter6`, a glasshouse that opens like a lotus, is the round end of a wing. Pure.
  */
-import { CRAFT6_KINDS, HOME6_KINDS } from "../../building/grow/quarters6Kinds.ts";
+import { CRAFT6_KINDS, HOME6_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
 import { apron, beam, box, cyl, disc, drawn, hedge, insulator, layer, type Model, moved, planter, portal, type Primitive, Q, ribbon, rock, rod, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { hall6 } from "./halls6New.ts";
 import { hallRows, head } from "./headTools.ts";

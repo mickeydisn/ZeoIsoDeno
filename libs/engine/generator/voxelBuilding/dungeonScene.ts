@@ -1,5 +1,5 @@
 /**
- * A dungeon drawn tile by tile: the layout of building/grow/dungeonGraph.ts in the drawings of kits/dungeons.ts. Faces
+ * A dungeon drawn tile by tile: the layout of building/grow/dungeons/dungeonGraph.ts in the drawings of kits/dungeons.ts. Faces
  * that cross the edge of a tile are cut there, so that the game can one day bake one sprite per tile. Each tile is then
  * raised to its level and given the rock of its drop, so the relief is in the faces themselves. `dungeonPicture`
  * is the whole of it in one picture. The ground is that of the dungeon's set (game/groundSets.ts), spread past the
@@ -10,7 +10,7 @@ import { projectModel, renderMesh } from "../../asset/voxelEnv/render.ts";
 import { facesToMesh, modelFaces } from "../../asset/voxelEnv/stylize.ts";
 import { GROUND_SETS, groundAround, SET_FIRST } from "../../game/groundSets.ts";
 import type { Raster } from "../../raster/raster.ts";
-import { CELL, type DungeonId, type DungeonLayout, dungeonLayout } from "../building/grow/dungeonGraph.ts";
+import { CELL, type DungeonId, type DungeonLayout, dungeonLayout } from "../building/grow/dungeons/dungeonGraph.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS, turnedThing } from "./kits/dungeons.ts";
 import { LATE_TALL } from "./kits/dungeonsLate.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";

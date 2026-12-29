@@ -8,19 +8,19 @@
 import { BUILDING_GRAPH_DIR } from "@iso-engine/config/paths.ts";
 import { checkGraph, formatGraph } from "@iso-engine/generator/building/assemble/conf.ts";
 import type { BuildingGraph } from "@iso-engine/generator/building/assemble/types.ts";
-import { craft1Graph } from "@iso-engine/generator/building/grow/crafts1Graph.ts";
-import { craft2Graph } from "@iso-engine/generator/building/grow/crafts2Graph.ts";
-import { craft3Graph } from "@iso-engine/generator/building/grow/crafts3Graph.ts";
-import { craft5Graph } from "@iso-engine/generator/building/grow/crafts5Graph.ts";
-import { craftGraph } from "@iso-engine/generator/building/grow/craftsGraph.ts";
-import { farm2Graph } from "@iso-engine/generator/building/grow/farm2Graph.ts";
-import { harvest1Graph } from "@iso-engine/generator/building/grow/harvest1Graph.ts";
-import { home5Graph } from "@iso-engine/generator/building/grow/homes5Graph.ts";
-import { HOME_AGES, homeGraph } from "@iso-engine/generator/building/grow/homesGraph.ts";
-import { mine2Graph } from "@iso-engine/generator/building/grow/mine2Graph.ts";
-import { quarterGraph, QUARTERS } from "@iso-engine/generator/building/grow/quarters6Graph.ts";
-import { researchGraph } from "@iso-engine/generator/building/grow/researchGraph.ts";
-import { storeGraph } from "@iso-engine/generator/building/grow/storeGraph.ts";
+import { craft1Graph } from "@iso-engine/generator/building/grow/families/crafts1Graph.ts";
+import { craft2Graph } from "@iso-engine/generator/building/grow/families/crafts2Graph.ts";
+import { craft3Graph } from "@iso-engine/generator/building/grow/families/crafts3Graph.ts";
+import { craft5Graph } from "@iso-engine/generator/building/grow/families/crafts5Graph.ts";
+import { craftGraph } from "@iso-engine/generator/building/grow/families/craftsGraph.ts";
+import { farm2Graph } from "@iso-engine/generator/building/grow/families/farm2Graph.ts";
+import { harvest1Graph } from "@iso-engine/generator/building/grow/families/harvest1Graph.ts";
+import { home5Graph } from "@iso-engine/generator/building/grow/families/homes5Graph.ts";
+import { HOME_AGES, homeGraph } from "@iso-engine/generator/building/grow/families/homesGraph.ts";
+import { mine2Graph } from "@iso-engine/generator/building/grow/families/mine2Graph.ts";
+import { quarterGraph, QUARTERS } from "@iso-engine/generator/building/grow/families/quarters6Graph.ts";
+import { researchGraph } from "@iso-engine/generator/building/grow/families/researchGraph.ts";
+import { storeGraph } from "@iso-engine/generator/building/grow/families/storeGraph.ts";
 
 const ROOT = new URL("../../../", import.meta.url), write = Deno.args.includes("--write");
 const graphs: Record<string, BuildingGraph> = {

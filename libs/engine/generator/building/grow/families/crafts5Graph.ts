@@ -1,9 +1,9 @@
 /** The growing works of age 5 (crafts5Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { EARLIER_TRADES } from "./craftsGraph.ts";
 import { CRAFTS5, CRAFTS5_KINDS } from "./crafts5Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
-import { SAILS } from "./sails.ts";
+import { SAILS } from "../sails.ts";
 
 const SITES: SiteNames = {
   family: CRAFTS5, kit: "craft", id: "grow_craft", album: 12, ground: 5,

@@ -5,7 +5,7 @@
  * either a fence with its gates, or nothing at all; between districts that do not follow, always a fence. One way in,
  * at level 1; one outer fence; the way round inside it. `gradeCity` lays it on a ground. Pure, the same for the same seed.
  */
-import { subRng } from "../../../asset/voxelEnv/params.ts";
+import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import {
   type Cell, CELL, cell, cellTiles, type Decor, forecourts, type DungeonId, DUNGEONS, type DungeonThing, furnisher, grower, key, partsOf, rect, SHAPES, SIDES, turnCells,
 } from "./dungeonGraph.ts";

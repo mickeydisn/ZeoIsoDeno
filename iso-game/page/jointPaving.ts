@@ -7,7 +7,7 @@ import { courtOf } from "@iso-engine/game/courts.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
 import type { GameState, Placed } from "@iso-engine/game/types.ts";
-import { GROUND_SHAPES, groundShape, hash, SIDES } from "@iso-engine/generator/building/grow/researchTiles.ts";
+import { GROUND_SHAPES, groundShape, hash, SIDES } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 
 const GROUND = /^Ground(\d)(In|Wall|Corner|Line|End|Single)([ABC])$/;
 

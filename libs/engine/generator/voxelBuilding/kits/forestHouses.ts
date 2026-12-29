@@ -1,5 +1,5 @@
 /**
- * The houses of the outposts, drawn from their cells as the houses two tiles wide of the game (building/grow/slim.ts): a
+ * The houses of the outposts, drawn from their cells as the houses two tiles wide of the game (building/grow/research/slim.ts): a
  * cell is a tile, half the width of a house. The roof comes from the cells alone: a slope up from every eave, a hip at an
  * outer corner, a valley at an inner one, a gable at the ends. What each people builds them of is a `HouseStyle`. Then
  * the watch turret of the forest folk. Pure.

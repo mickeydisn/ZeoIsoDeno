@@ -8,8 +8,8 @@ import type { modelFaces } from "../../../libs/engine/asset/voxelEnv/stylize.ts"
 import { projectModel, renderMesh } from "../../../libs/engine/asset/voxelEnv/render.ts";
 import { groundAround } from "../../../libs/engine/game/groundSets.ts";
 import { COATS } from "../../../libs/engine/game/terraform.ts";
-import { type Outpost, outpostLayout } from "../../../libs/engine/generator/building/grow/outpostGraph.ts";
-import type { OutpostPeople } from "../../../libs/engine/generator/building/grow/outpostKinds.ts";
+import { type Outpost, outpostLayout } from "../../../libs/engine/generator/building/grow/families/outpostGraph.ts";
+import type { OutpostPeople } from "../../../libs/engine/generator/building/grow/families/outpostKinds.ts";
 import { facesMesh } from "../../../libs/engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace } from "../../../libs/engine/generator/voxelBuilding/types.ts";
 import { rock } from "../../../libs/engine/generator/voxelBuilding/kits/homesTools.ts";

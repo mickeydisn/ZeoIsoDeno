@@ -1,7 +1,7 @@
 /** The homes about a court (grow_home1 to 4), and the huts, timber houses and longères of before: real rules, real generator. */
 import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { HOME_COURT, HOME_KINDS, homesUpTo } from "../../generator/building/grow/homesKinds.ts";
+import { HOME_COURT, HOME_KINDS, homesUpTo } from "../../generator/building/grow/families/homesKinds.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { guide } from "../../../web/gameUi/tutorial.ts";
 import { courtOf, isWayTile } from "../courts.ts";

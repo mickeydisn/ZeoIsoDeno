@@ -3,8 +3,8 @@
  * blocks of its people, the fence, the gate and the ground, drawn as outpostScene.ts draws them. Pure.
  */
 import { subRng } from "../../asset/voxelEnv/params.ts";
-import { gablesOf, outline, type Shape } from "../building/grow/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../building/grow/outpostKinds.ts";
+import { gablesOf, outline, type Shape } from "../building/grow/families/outpostGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "../building/grow/families/outpostKinds.ts";
 import type { CellHouse } from "./kits/forestHouses.ts";
 import { OUTPOST_BLOCKS, OUTPOST_PALETTE, OUTPOST_STYLES, outpostGround } from "./kits/outposts.ts";
 import { outpostHouse, outpostPaint } from "./outpostScene.ts";

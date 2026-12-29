@@ -2,8 +2,8 @@
  * The levels of what a site laid out by research.ts builds (the rules of them: game/quarterHeights.ts). Each block takes
  * the level that moves the least earth, among those its neighbours leave it. Pure.
  */
-import type { GrowAsk } from "../../../game/growTypes.ts";
-import { CLIMB, CUT, landIndex, landSide, NO_GROUND, solveHeights, spread } from "../../../game/quarterHeights.ts";
+import type { GrowAsk } from "../../../../game/growTypes.ts";
+import { CLIMB, CUT, landIndex, landSide, NO_GROUND, solveHeights, spread } from "../../../../game/quarterHeights.ts";
 import { around, key, type Spot, spot } from "./researchTiles.ts";
 
 /** What moving one tile by one level costs a place, by the square of the levels: a level under a small house is worth one step farther. */

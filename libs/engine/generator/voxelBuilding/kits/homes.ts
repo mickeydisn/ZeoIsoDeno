@@ -1,5 +1,5 @@
 /**
- * The "homes" kit: the growing homes, ages 1 to 5 (building/grow/homesKinds.ts, homes5Kinds.ts): the hamlet of huts, timber houses, the
+ * The "homes" kit: the growing homes, ages 1 to 5 (building/grow/families/homesKinds.ts, homes5Kinds.ts): the hamlet of huts, timber houses, the
  * half-timbered family, the city of stone, the town of brick and iron. An album of tiles as the "research" kit. Pure.
  */
 import { HOMES5_ANNEXES } from "./annexes5.ts";

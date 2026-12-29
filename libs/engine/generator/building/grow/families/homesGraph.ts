@@ -1,5 +1,5 @@
 /** The homes about a court (homesKinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { HOME_HUT_KITS, HOMES } from "./homesKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 

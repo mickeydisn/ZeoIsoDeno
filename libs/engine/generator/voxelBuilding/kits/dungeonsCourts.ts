@@ -4,7 +4,7 @@
  * piece. Their colours are those of DUNGEON_PALETTE. Pure.
  */
 import { RICH_FORECOURT } from "./dungeonsRichThings.ts";
-import type { DungeonId } from "../../building/grow/dungeonGraph.ts";
+import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
 import { box, cyl, type Primitive, rock, rod, type Rng } from "./homesTools.ts";
 
 type P = Primitive[];

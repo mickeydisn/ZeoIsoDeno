@@ -1,9 +1,9 @@
 /** The growing works of age 4 (craftsKinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { OPEN_TRADES } from "./crafts1Graph.ts";
 import { ateliers, CRAFT_KINDS, CRAFTS } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
-import { SAILS } from "./sails.ts";
+import { SAILS } from "../sails.ts";
 
 /** What the later quarters take from the ages before. */
 export const EARLIER_TRADES: NonNullable<SiteNames["borrow"]> = { ...OPEN_TRADES, ...ateliers(CRAFT_KINDS) };

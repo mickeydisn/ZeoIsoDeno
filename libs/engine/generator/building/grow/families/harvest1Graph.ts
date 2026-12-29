@@ -1,5 +1,5 @@
 /** The growing harvest camp of age 1 (harvest1Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { trade } from "./crafts1Graph.ts";
 import { HARVEST1, HARVEST1_TRADES } from "./harvest1Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";

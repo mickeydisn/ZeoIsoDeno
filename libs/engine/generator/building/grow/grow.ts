@@ -25,7 +25,7 @@ import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { researchGrow } from "./research.ts";
-import { familyOf } from "./siteFamilies.ts";
+import { familyOf } from "./families/siteFamilies.ts";
 import { shrink } from "./shrink.ts";
 import { blockMoves, blocksOf, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
 import { type TileConf, Tileset } from "../generate/tileset.ts";

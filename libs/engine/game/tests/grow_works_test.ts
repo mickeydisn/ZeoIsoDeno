@@ -1,6 +1,6 @@
 /** Les ateliers de la cité (grow_craft4): growth, trades, the places of the halls, the windmill, locks, save, removal. */
 import { assert, assertEquals } from "@std/assert";
-import { CRAFT_KINDS } from "../../generator/building/grow/craftsKinds.ts";
+import { CRAFT_KINDS } from "../../generator/building/grow/families/craftsKinds.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
 import { growCost } from "../growing.ts";
 import { boostOf } from "../effects.ts";

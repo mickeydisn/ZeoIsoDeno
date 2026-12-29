@@ -1,5 +1,5 @@
 /**
- * The "quarters7" kit: the growing quarters of age 7 (building/grow/quarters7Kinds.ts), an album of tiles as the
+ * The "quarters7" kit: the growing quarters of age 7 (building/grow/families/quarters7Kinds.ts), an album of tiles as the
  * "quarters" kit, by quarter and kind. The kinds have the names of the rules, the drawings their own. Pure.
  */
 import { lookOf } from "./craft.ts";

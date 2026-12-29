@@ -1,5 +1,5 @@
 /** The growing mining camp of age 2 (mine2Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { MINE2 } from "./mine2Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 

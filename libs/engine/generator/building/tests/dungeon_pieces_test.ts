@@ -3,7 +3,7 @@ import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import { dungeonPieces } from "../../voxelBuilding/dungeonCatalogue.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../voxelBuilding/kits/dungeons.ts";
 import { subRng } from "../../../asset/voxelEnv/params.ts";
-import { DUNGEONS, type DungeonId } from "../grow/dungeonGraph.ts";
+import { DUNGEONS, type DungeonId } from "../grow/dungeons/dungeonGraph.ts";
 
 /** How far eaves, horns and rubble may hang past a tile of the footprint. */
 const EAVE = 0.3;

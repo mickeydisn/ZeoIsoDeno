@@ -2,13 +2,13 @@
  * The four quarters of quarters6Kinds.ts, written as the research buildings are (researchGraph.ts): the works and the
  * homes of age 6, the research and the storage that open at age 5; and those of quarters7Kinds.ts, all those of age 7. Pure.
  */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { EARLIER_TRADES } from "./craftsGraph.ts";
 import { HOME_HUT_KITS } from "./homesKinds.ts";
 import { CRAFTS6, HOMES6, LORE5, STORES5 } from "./quarters6Kinds.ts";
 import { CRAFTS7, HOMES7, LORE7, STORES7 } from "./quarters7Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
-import { SAILS } from "./sails.ts";
+import { SAILS } from "../sails.ts";
 import { TRADE_KITS } from "./storeGraph.ts";
 
 /** The border of the court is walked: what stands there is within its nine middle tiles. */

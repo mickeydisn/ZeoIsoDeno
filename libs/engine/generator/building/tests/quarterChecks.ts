@@ -1,10 +1,10 @@
 /** What must hold of the ground of a quarter laid out by grow/research.ts, read from its tiles alone: for the tests. */
 import type { GrowAnswer } from "../../../game/growTypes.ts";
 import { halves } from "../../../game/quarterHeights.ts";
-import { HALL_DOORS } from "../grow/researchKinds.ts";
-import type { Family } from "../grow/researchKinds.ts";
-import { around, cap, key, SIDES } from "../grow/researchTiles.ts";
-import { SLIM_PARTS } from "../grow/slim.ts";
+import { HALL_DOORS } from "../grow/families/researchKinds.ts";
+import type { Family } from "../grow/families/researchKinds.ts";
+import { around, cap, key, SIDES } from "../grow/research/researchTiles.ts";
+import { SLIM_PARTS } from "../grow/research/slim.ts";
 
 type Grown = Extract<GrowAnswer, { ok: true }>;
 const turned = (x: number, y: number, q: number): [number, number] => {

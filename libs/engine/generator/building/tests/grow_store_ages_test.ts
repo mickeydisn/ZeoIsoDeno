@@ -3,8 +3,8 @@ import { assert, assertEquals } from "@std/assert";
 import { graphConfig } from "../assemble/assemble.ts";
 import { checkBuilding, formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
-import { storeGraph, storeRecipe } from "../grow/storeGraph.ts";
-import { STORE_KINDS, type StoreAge } from "../grow/storeKinds.ts";
+import { storeGraph, storeRecipe } from "../grow/families/storeGraph.ts";
+import { STORE_KINDS, type StoreAge } from "../grow/families/storeKinds.ts";
 
 const AGES: StoreAge[] = [1, 2, 3, 4];
 const root = new URL("../../../../../iso-config/", import.meta.url);

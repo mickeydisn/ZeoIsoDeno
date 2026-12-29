@@ -4,7 +4,7 @@
  * crossing, the scrolls in their holes all round, the louvres that air them, a roof like a bell. Pure.
  */
 import { ELECTRIC_PALETTE } from "./electricTools.ts";
-import { RESEARCH_KINDS } from "../../building/grow/researchKinds.ts";
+import { RESEARCH_KINDS } from "../../building/grow/families/researchKinds.ts";
 import { hostsOf, round, stones, type Tower, towerModels } from "./houseTower.ts";
 import { RESEARCH2 } from "./research2.ts";
 import { RESEARCH3 } from "./research3.ts";

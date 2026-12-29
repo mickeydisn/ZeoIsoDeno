@@ -1,7 +1,7 @@
 /** The levels of a growing quarter, its free ways and its flag: the rules alone, without the generator. */
 import { assert, assertEquals } from "@std/assert";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
-import { familyOf } from "../../generator/building/grow/siteFamilies.ts";
+import { familyOf } from "../../generator/building/grow/families/siteFamilies.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growGround, growRange, levelsOf } from "../growing.ts";
 import type { GrowCell } from "../growTypes.ts";

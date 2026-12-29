@@ -1,12 +1,12 @@
 /**
  * An outpost drawn tile by tile, so that the game can bake one sprite per tile: the layout of
- * building/grow/outpostGraph.ts in the blocks and the style of its people (kits/outposts.ts). Faces that cross the edge
+ * building/grow/families/outpostGraph.ts in the blocks and the style of its people (kits/outposts.ts). Faces that cross the edge
  * of a tile are cut there. Pure, the same for the same (people, seed, size).
  */
 import { subRng } from "../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../asset/voxelEnv/stylize.ts";
-import { blockTiles, type Outpost, outpostLayout } from "../building/grow/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../building/grow/outpostKinds.ts";
+import { blockTiles, type Outpost, outpostLayout } from "../building/grow/families/outpostGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "../building/grow/families/outpostKinds.ts";
 import { type CellHouse, cellHouseDraw } from "./kits/forestHouses.ts";
 import { OUTPOST_BLOCKS, OUTPOST_PALETTE, OUTPOST_STYLES, outpostGround } from "./kits/outposts.ts";
 import type { ColoredFace } from "./types.ts";

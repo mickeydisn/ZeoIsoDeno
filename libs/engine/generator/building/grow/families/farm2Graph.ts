@@ -1,5 +1,5 @@
 /** The growing farm of age 2 (farm2Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { FARM2, FARM2_TRADES } from "./farm2Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 

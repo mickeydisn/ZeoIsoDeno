@@ -1,5 +1,5 @@
 /**
- * The outposts of the other peoples (building/grow/outpostKinds.ts). All are made on one mould (outpostGraph.ts; the
+ * The outposts of the other peoples (building/grow/families/outpostKinds.ts). All are made on one mould (outpostGraph.ts; the
  * houses: forestHouses.ts). What is a people's own is here: its palette roles, its blocks of two tiles by two (front to
  * -y, x and y from -1 to 1) and its `OutpostStyle`: houses, turret, ground, fence and gate. A block joined to a house
  * has it on its +x side, its roof reaching past the edge to touch the wall. Reed people (marsh): reed on stilts, grey
@@ -12,7 +12,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import { beam, box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "./homesTools.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { type CellHouse, forestTurret, type HouseStyle, LOG_HOUSE } from "./forestHouses.ts";
-import type { OutpostPeople } from "../../building/grow/outpostKinds.ts";
+import type { OutpostPeople } from "../../building/grow/families/outpostKinds.ts";
 import { LATE_BLOCKS, LATE_PALETTE, LATE_STYLES } from "./outpostsLate.ts";
 import { cellPrims, polysOf } from "./researchTools.ts";
 

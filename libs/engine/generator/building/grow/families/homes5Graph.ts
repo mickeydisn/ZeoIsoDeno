@@ -2,7 +2,7 @@
  * The growing home of age 5 (homes5Kinds.ts), written as the research buildings are (researchGraph.ts). Its own kits hold
  * twelve tiles, its houses are tall; those of the ages before hold twenty-four. Pure.
  */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { HOMES5 } from "./homes5Kinds.ts";
 import { HOME_HUT_KITS } from "./homesKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";

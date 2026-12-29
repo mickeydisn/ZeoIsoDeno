@@ -1,6 +1,6 @@
 /** The pages: the whole game, one page an age with its tabs, the rules of the quarters, every block. */
 import { h } from "../../../libs/web/dom.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
 import type { QuarterFamily } from "@iso-engine/game/quarterTypes.ts";
 import type { ObjectiveDef } from "@iso-engine/game/types.ts";
 import { chainView } from "./chain.ts";
@@ -9,7 +9,7 @@ import { icon, sortIcon } from "./icons.ts";
 import { type Entry, type Quarter, type Sort, SORTS } from "./inventory.ts";
 import { blockPic, buildPic, entryPic, stagePic } from "./pictures.ts";
 import { researchView } from "./research.ts";
-import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeonGraph.ts";
+import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { dungeonsAt, finale } from "./dungeons.ts";
 import { villagesAt, villagesOf } from "./villages.ts";
 import { ageColor, asksOf, badge, chip, chips, gainLines, itemPic, opener, type Part, price, quiet, type Row, small, table, thing, things, vialsOf } from "./ui.ts";

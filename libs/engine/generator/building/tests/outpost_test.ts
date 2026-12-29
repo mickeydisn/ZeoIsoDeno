@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { blockTiles, OUTPOST_MAX, OUTPOST_MIN, outpostLayout } from "../grow/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../grow/outpostKinds.ts";
+import { blockTiles, OUTPOST_MAX, OUTPOST_MIN, outpostLayout } from "../grow/families/outpostGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "../grow/families/outpostKinds.ts";
 import { outpostScene } from "../../voxelBuilding/outpostScene.ts";
 
 const key = ([x, y]: readonly [number, number]) => `${x},${y}`;

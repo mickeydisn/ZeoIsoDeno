@@ -1,6 +1,6 @@
 import { assert } from "jsr:@std/assert";
 import { depthIn, pushOut, type Solids } from "../../../libs/engine/game/solids.ts";
-import { OUTPOSTS } from "../../../libs/engine/generator/building/grow/outpostKinds.ts";
+import { OUTPOSTS } from "../../../libs/engine/generator/building/grow/families/outpostKinds.ts";
 import { villageSite } from "../../../libs/engine/generator/map/villageSite.ts";
 import { outpostParts } from "../../../libs/engine/generator/voxelBuilding/outpostSprite.ts";
 import { Villages } from "../web/js/play/villages.ts";

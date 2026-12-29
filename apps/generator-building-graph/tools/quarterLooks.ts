@@ -6,16 +6,16 @@
  *
  * A quarter of another family: add its recipe to `RECIPES`.
  */
-import { craft3Recipe } from "@iso-engine/generator/building/grow/crafts3Graph.ts";
-import { craftRecipe } from "@iso-engine/generator/building/grow/craftsGraph.ts";
-import { craft5Recipe } from "@iso-engine/generator/building/grow/crafts5Graph.ts";
-import { farm2Recipe } from "@iso-engine/generator/building/grow/farm2Graph.ts";
-import { harvest1Recipe } from "@iso-engine/generator/building/grow/harvest1Graph.ts";
-import { home5Recipe } from "@iso-engine/generator/building/grow/homes5Graph.ts";
-import { storeRecipe } from "@iso-engine/generator/building/grow/storeGraph.ts";
-import { mine2Recipe } from "@iso-engine/generator/building/grow/mine2Graph.ts";
-import { quarterRecipe, QUARTERS } from "@iso-engine/generator/building/grow/quarters6Graph.ts";
-import { researchRecipe } from "@iso-engine/generator/building/grow/researchGraph.ts";
+import { craft3Recipe } from "@iso-engine/generator/building/grow/families/crafts3Graph.ts";
+import { craftRecipe } from "@iso-engine/generator/building/grow/families/craftsGraph.ts";
+import { craft5Recipe } from "@iso-engine/generator/building/grow/families/crafts5Graph.ts";
+import { farm2Recipe } from "@iso-engine/generator/building/grow/families/farm2Graph.ts";
+import { harvest1Recipe } from "@iso-engine/generator/building/grow/families/harvest1Graph.ts";
+import { home5Recipe } from "@iso-engine/generator/building/grow/families/homes5Graph.ts";
+import { storeRecipe } from "@iso-engine/generator/building/grow/families/storeGraph.ts";
+import { mine2Recipe } from "@iso-engine/generator/building/grow/families/mine2Graph.ts";
+import { quarterRecipe, QUARTERS } from "@iso-engine/generator/building/grow/families/quarters6Graph.ts";
+import { researchRecipe } from "@iso-engine/generator/building/grow/families/researchGraph.ts";
 import type { BuildingRecipe } from "@iso-engine/generator/building/assemble/types.ts";
 import { QUARTER7_MODELS } from "@iso-engine/generator/voxelBuilding/kits/quarters7.ts";
 import { configStore } from "../../../libs/server/config/index.ts";

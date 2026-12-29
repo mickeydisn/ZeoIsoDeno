@@ -1,14 +1,14 @@
 /**
  * The seven dungeons grown as one city, in one picture (a showpiece, not game code); the layout is
- * building/grow/cityGraph.ts. It stands on the real relief of a mountain land of the world generator (LAND, AT below),
+ * building/grow/dungeons/cityGraph.ts. It stands on the real relief of a mountain land of the world generator (LAND, AT below),
  * in terraces; checked by flood fill (steps of one level at most) before it is drawn.
  *   deno run -A --no-check --config deno.json apps/game-iso2/essai/dungeonCity.ts [out.png] [seed] [width]
  */
 import { subRng } from "../../../libs/engine/asset/voxelEnv/params.ts";
 import { projectModel, renderMesh } from "../../../libs/engine/asset/voxelEnv/render.ts";
 import { facesToMesh, modelFaces } from "../../../libs/engine/asset/voxelEnv/stylize.ts";
-import { checkCity, CITY_FENCED, CITY_IDS, cityLayout, gradeCity } from "../../../libs/engine/generator/building/grow/cityGraph.ts";
-import { type Cell, cell, type DungeonLayout, key, SIDES } from "../../../libs/engine/generator/building/grow/dungeonGraph.ts";
+import { checkCity, CITY_FENCED, CITY_IDS, cityLayout, gradeCity } from "../../../libs/engine/generator/building/grow/dungeons/cityGraph.ts";
+import { type Cell, cell, type DungeonLayout, key, SIDES } from "../../../libs/engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { wholeFaces } from "../../../libs/engine/generator/voxelBuilding/dungeonScene.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../../libs/engine/generator/voxelBuilding/kits/dungeons.ts";
 import type { ColoredFace } from "../../../libs/engine/generator/voxelBuilding/types.ts";

@@ -6,7 +6,7 @@
 import { polyNormal } from "../../../asset/voxelEnv/primitives.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import { tape, telegraph, yard } from "./annexes5.ts";
-import { RESEARCH5_KINDS } from "../../building/grow/quarters6Kinds.ts";
+import { RESEARCH5_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
 import { brickFloor, dress6, window6 } from "./dress6New.ts";
 import { hostsOf, round as faces, type Tower, towerModels } from "./houseTower.ts";
 import { RESEARCH3 } from "./research3.ts";

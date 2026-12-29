@@ -8,12 +8,12 @@ import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/courts.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
-import { quarterGraph, quarterRecipe, QUARTERS } from "../grow/quarters6Graph.ts";
-import { CRAFT6_KINDS, HOME6_KINDS, openedBy, type QuarterKind, RESEARCH5_KINDS, STORE5_KINDS } from "../grow/quarters6Kinds.ts";
-import { CRAFT7_KINDS, HOME7_KINDS, RESEARCH7_KINDS, STORE7_KINDS } from "../grow/quarters7Kinds.ts";
-import { CORE_SIZES, type SiteKind } from "../grow/researchKinds.ts";
-import { familyOf } from "../grow/siteFamilies.ts";
-import { cap } from "../grow/researchTiles.ts";
+import { quarterGraph, quarterRecipe, QUARTERS } from "../grow/families/quarters6Graph.ts";
+import { CRAFT6_KINDS, HOME6_KINDS, openedBy, type QuarterKind, RESEARCH5_KINDS, STORE5_KINDS } from "../grow/families/quarters6Kinds.ts";
+import { CRAFT7_KINDS, HOME7_KINDS, RESEARCH7_KINDS, STORE7_KINDS } from "../grow/families/quarters7Kinds.ts";
+import { CORE_SIZES, type SiteKind } from "../grow/families/researchKinds.ts";
+import { familyOf } from "../grow/families/siteFamilies.ts";
+import { cap } from "../grow/research/researchTiles.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";
 
 const root = new URL("../../../../../iso-config/", import.meta.url);

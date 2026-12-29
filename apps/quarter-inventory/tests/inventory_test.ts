@@ -4,7 +4,7 @@ import { rules } from "../../../libs/engine/game/tests/growGame.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
 import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
 import { blocksOfQuarter, bodyShape, cardLayout, catalog, GROUPS, isCut, isSlim, loneEntries, OLD_SORTS, quartersOf, sceneOf, shapesFor, slimCut, slimShapes, slimTiles, SORTS, turnedLayout } from "../web/inventory.ts";
 
 Deno.test("inventory: each block of the growing buildings once, with its pictures and tiles", () => {

@@ -1,7 +1,7 @@
 import { assert } from "jsr:@std/assert";
 import { groundAround, REACH } from "../../../game/groundSets.ts";
-import { dungeonLayout, DUNGEONS, type DungeonId } from "../grow/dungeonGraph.ts";
-import { OUTPOSTS } from "../grow/outpostKinds.ts";
+import { dungeonLayout, DUNGEONS, type DungeonId } from "../grow/dungeons/dungeonGraph.ts";
+import { OUTPOSTS } from "../grow/families/outpostKinds.ts";
 import { dungeonScene } from "../../voxelBuilding/dungeonScene.ts";
 import { outpostScene } from "../../voxelBuilding/outpostScene.ts";
 

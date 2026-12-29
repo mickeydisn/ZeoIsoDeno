@@ -35,5 +35,5 @@ canTrace(s, rules, village, view): Why | null
 
 ## Qui fait quoi (jamais le fichier d'un autre)
 - **Moteur** : `libs/engine/game/**` (sauf `mayor/`, `cityMayor/` avant la 2e étape), `documents/refonte-ages/outils/`, `iso-config/game-rules/` par les outils.
-- **Dessin** : `voxelBuilding/kits/`, `building/grow/storeKinds.ts`, `storeGraph.ts` et les fichiers du dessin seulement.
+- **Dessin** : `voxelBuilding/kits/`, `building/grow/families/storeKinds.ts`, `storeGraph.ts` et les fichiers du dessin seulement.
 - **Fenêtre** : `apps/game-iso2/web/**`, `libs/web/gameUi/**`.

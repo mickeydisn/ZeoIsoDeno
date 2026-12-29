@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/courts.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
-import { craftGraph, craftRecipe } from "../grow/craftsGraph.ts";
-import { CRAFT_KINDS, CRAFTS } from "../grow/craftsKinds.ts";
+import { craftGraph, craftRecipe } from "../grow/families/craftsGraph.ts";
+import { CRAFT_KINDS, CRAFTS } from "../grow/families/craftsKinds.ts";
 import { grow } from "../grow/grow.ts";
 import { isSail, SAILS, sailsOver } from "../grow/sails.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";

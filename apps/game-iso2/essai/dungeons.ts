@@ -2,7 +2,7 @@
  * The picture of the dungeons one under the other, headless, in the game's iso view:
  *   deno run -A --no-check --config deno.json apps/game-iso2/essai/dungeons.ts [out.png] [seed] [width] [ids,…]
  */
-import { DUNGEONS } from "../../../libs/engine/generator/building/grow/dungeonGraph.ts";
+import { DUNGEONS } from "../../../libs/engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { dungeonPicture } from "../../../libs/engine/generator/voxelBuilding/dungeonScene.ts";
 import { encodePng } from "../../../libs/engine/raster/png.ts";
 import { Raster } from "../../../libs/engine/raster/raster.ts";

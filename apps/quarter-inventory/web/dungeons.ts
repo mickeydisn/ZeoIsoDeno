@@ -1,6 +1,6 @@
 /** The dungeons, one an age: drawn and shown here only, not in the rules, so not in the game yet. */
 import { h } from "../../../libs/web/dom.ts";
-import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeonGraph.ts";
+import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { dungeonPicture } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
 import { dungeonAssets } from "./assets.ts";
 import { ageColor, badge, quiet, type Row, table } from "./ui.ts";

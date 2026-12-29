@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { STORE_KINDS } from "../../generator/building/grow/storeKinds.ts";
+import { STORE_KINDS } from "../../generator/building/grow/families/storeKinds.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
 import { growMissing, growRoom } from "../growing.ts";

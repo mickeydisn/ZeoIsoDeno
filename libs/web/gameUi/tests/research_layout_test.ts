@@ -6,7 +6,7 @@ import { knowConfigs } from "../growPictures.ts";
 import { openOf } from "@iso-engine/game/courts.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { groupOf, researchGroups } from "../research/groups.ts";
@@ -17,7 +17,7 @@ import { CARD_GAP, type Box, type Cards, quarterBuild, SIZES, treeCards, treePla
 import { boxOf, directParents, piecesOf, unlockedBy } from "../researchTree.ts";
 import { frameAge } from "../treeView.ts";
 import { shortName } from "../research/map.ts";
-import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
+import { cap } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 knowConfigs(Object.values((await readBuildings()).configs) as never);
 const groups = researchGroups(rules), plan = treePlan(rules);

@@ -4,7 +4,7 @@
  * single building of the rules (`from`); `opens` is the age it is learnt at. A hall goes on only with its own kind;
  * what works with a hall leans on it by one passage (`joint`); the others are reached by a way. Laid out by research.ts. Pure.
  */
-import type { Joint } from "./bodies.ts";
+import type { Joint } from "../research/bodies.ts";
 import { CRAFTS5_KINDS } from "./crafts5Kinds.ts";
 import { HOMES5_KINDS } from "./homes5Kinds.ts";
 import { type Family, familyWith, RESEARCH_KINDS, type SiteKind, type TowerHost } from "./researchKinds.ts";

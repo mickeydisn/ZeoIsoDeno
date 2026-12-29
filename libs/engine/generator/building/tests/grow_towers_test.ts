@@ -4,8 +4,8 @@ import type { GrowAnswer } from "../../../game/growTypes.ts";
 import { HOME_MODELS } from "../../voxelBuilding/kits/homes.ts";
 import { RESEARCH_MODELS } from "../../voxelBuilding/kits/research.ts";
 import { grow } from "../grow/grow.ts";
-import { cap, hash, key, SIDES } from "../grow/researchTiles.ts";
-import { familyOf } from "../grow/siteFamilies.ts";
+import { cap, hash, key, SIDES } from "../grow/research/researchTiles.ts";
+import { familyOf } from "../grow/families/siteFamilies.ts";
 import { BUILDINGS } from "./buildings.ts";
 import { faultsOf } from "./quarterChecks.ts";
 

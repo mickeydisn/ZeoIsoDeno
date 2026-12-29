@@ -1,5 +1,5 @@
 /** The growing craft yard of age 2 (crafts2Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
 import { CRAFTS2, CRAFTS2_KINDS } from "./crafts2Kinds.ts";
 import { ateliers } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";

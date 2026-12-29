@@ -1,6 +1,6 @@
 /** The growing craft camp of age 1 (crafts1Kinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
-import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
-import type { Face } from "../types.ts";
+import type { BuildingGraph, BuildingRecipe } from "../../assemble/types.ts";
+import type { Face } from "../../types.ts";
 import { CRAFTS1 } from "./crafts1Kinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 

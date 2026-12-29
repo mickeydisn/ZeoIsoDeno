@@ -5,13 +5,13 @@
 import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/courts.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
-import { craft5Graph, craft5Recipe } from "../grow/crafts5Graph.ts";
-import { CRAFT5_KINDS, CRAFTS5_KINDS } from "../grow/crafts5Kinds.ts";
+import { craft5Graph, craft5Recipe } from "../grow/families/crafts5Graph.ts";
+import { CRAFT5_KINDS, CRAFTS5_KINDS } from "../grow/families/crafts5Kinds.ts";
 import { grow } from "../grow/grow.ts";
-import { home5Graph, home5Recipe } from "../grow/homes5Graph.ts";
-import { HOME5_KINDS, HOMES5_KINDS } from "../grow/homes5Kinds.ts";
-import type { SiteKind } from "../grow/researchKinds.ts";
-import { cap } from "../grow/researchTiles.ts";
+import { home5Graph, home5Recipe } from "../grow/families/homes5Graph.ts";
+import { HOME5_KINDS, HOMES5_KINDS } from "../grow/families/homes5Kinds.ts";
+import type { SiteKind } from "../grow/families/researchKinds.ts";
+import { cap } from "../grow/research/researchTiles.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";
 
 const root = new URL("../../../../../iso-config/", import.meta.url);

@@ -3,7 +3,7 @@
  * storages, the kinds have an age, not the building: the one of age N knows the kinds of every age before. The kinds are
  * the models of voxelBuilding/kits/research<age>.ts, of the same size. Pure.
  */
-import type { Body, Joint } from "./bodies.ts";
+import type { Body, Joint } from "../research/bodies.ts";
 
 export type ResearchAge = 1 | 2 | 3 | 4;
 
@@ -21,7 +21,7 @@ export interface SiteKind {
   d: number;
   /** Levels it stands, about: what is tall goes behind, seen by the camera. */
   tall: number;
-  /** slim: a house two tiles wide laid tile by tile (slim.ts), `roof` says who may share it. hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. lean: may stand against a hall. side: one side of the walk round the court. thing: one tile, about the ways. */
+  /** slim: a house two tiles wide laid tile by tile (slim.ts), `roof` says who may share it. hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. lean: may stand against a hall (no kind does now: research.ts lays none). side: one side of the walk round the court. thing: one tile, about the ways. */
   how?: "slim" | "hall" | "lean" | "side" | "thing" | "field";
   /** Of a field: one unit is so many pieces of w by d, the fewest and the most. Its tiles are drawn by their neighbours. */
   patch?: readonly [number, number];
