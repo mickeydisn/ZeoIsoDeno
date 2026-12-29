@@ -7,7 +7,7 @@ import { around, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { neededFor } from "./streets.ts";
 import type { Site } from "./site.ts";
 import { bodyDoors, pins, reach, shapeOf, slimCells, stepsFrom } from "./standing.ts";
-import { FAR, type Found, HEART, type House, NEAR, type Shaped, type Stamp, TRIES } from "./types.ts";
+import { FAR, type Found, HEART, type House, NEAR, PULL, type Shaped, type Stamp, TRIES } from "./types.ts";
 
 /** Before each head, two tiles nothing is built on: it is seen, and a way comes to it. */
 export const beforeHeads = (site: Site, { tiles, doors }: Shaped): string[] => doors.filter((d) => !d.slim).flatMap(({ front }) => around(front).flatMap((h, d) => /Head1$/.test(tiles.get(h)?.name ?? "") && tiles.get(h)!.turn === (d + 2) % 4 ? [front, ...(site.tight ? [] : [around(front)[(d + 2) % 4]])] : []));
@@ -71,12 +71,44 @@ export function openGround(site: Site, full: ReadonlyMap<string, string>, things
 }
 /** The ground looked at for a place: about what stands, farther is never worth it. */
 export const search = ({ ask }: Site, box: readonly number[]) => (ask.heart ? [...ask.heart, ...ask.heart] : box).map((v, i) => Math.max(-ask.reach, Math.min(ask.reach, v + (i < 2 ? -1 : 1) * (ask.heart ? HEART : NEAR))));
-/** The first of these places, the cheapest first, that shuts nothing in. `more`: what a place costs besides, worked out only when its turn comes; null: it cannot be. */
-export function cheapest(site: Site, found: Found[], more: (s: Stamp) => number | null): Stamp | null {
+/** What a building of this height whose middle is `c` costs by where it is: toward the flag, near the court, low toward the camera and tall behind. */
+export function whereCost({ local, MID, court, flag }: Site, c: Spot, tall: number): number {
+  const l = local(c), u = Math.abs(l.u - MID.x), v = Math.abs(l.v - MID.y);
+  const pull = flag ? PULL * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y)) : 0;
+  return pull + Math.max(u, v) * 0.7 + (u + v) * 0.12 + tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
+}
+/** Tiles where a search has still to look, each with the least a place that begins there can cost; `find` adds those there are to what was found. */
+export interface Later {
+  tiles: { x: number; y: number; least: number }[];
+  find(x: number, y: number): void;
+}
+/**
+ * The tiles from one corner to the other. A place that begins there has its middle at `off` tiles at most, and costs
+ * `least` at least besides `whereCost`, which a tile farther changes by its slope at most.
+ */
+export function laterOf(site: Site, [x0, y0, x1, y1]: readonly number[], tall: number, off: number, least: number, find: Later["find"]): Later {
+  const slope = (site.flag ? PULL : 0) + 0.7 + (0.12 + tall * 0.075) * Math.SQRT2, tiles: Later["tiles"] = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) tiles.push({ x, y, least: whereCost(site, { x, y }, tall) - off * slope + least - 1e-6 });
+  return { tiles, find };
+}
+/** Tiles looked at in one go. */
+const GO = 48;
+/**
+ * The first of these places, the cheapest first, that shuts nothing in. `more`: what a place costs besides, worked out only
+ * when its turn comes; null: it cannot be. `later`: looked at from the most promising tile on, and no farther than a
+ * better place could be: a large quarter costs no more than a small one.
+ */
+export function cheapest(site: Site, found: Found[], more: (s: Stamp) => number | null, later?: Later): Stamp | null {
   found.sort((a, b) => a.cost - b.cost);
-  const known: Found[] = [];
-  for (let i = 0, tries = 0; (i < found.length || known.length) && tries < TRIES;) {
+  const known: Found[] = [], tiles = later?.tiles.sort((a, b) => a.least - b.least) ?? [];
+  for (let i = 0, next = 0, tries = 0; (i < found.length || known.length || next < tiles.length) && tries < TRIES;) {
     const best = known.reduce<Found | null>((a, b) => a && a.cost <= b.cost ? a : b, null);
+    if (next < tiles.length && tiles[next].least <= Math.min(best?.cost ?? Infinity, found[i]?.cost ?? Infinity)) {
+      found.splice(0, i), i = 0;
+      for (const { x, y } of tiles.slice(next, next += GO)) later!.find(x, y);
+      found.sort((a, b) => a.cost - b.cost);
+      continue;
+    }
     if (best && (i >= found.length || best.cost <= found[i].cost)) {
       if (tries++, reach(site, [best.s])) return best.s;
       // something is shut in already, whatever is added: no other place will do

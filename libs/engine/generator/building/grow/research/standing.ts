@@ -137,9 +137,9 @@ export function reach(site: Site, more: Stamp[] = []): Map<string, string> | nul
   if (![...ring.keys(), ...lane, ...wide.keys(), ...passed(shape)].every(seen)) return null;
   return bodyDoors(site, shape, from, pins(site, more)) ? from : null;
 }
-/** The steps to each cell of `ground` from the nearest of these. */
-export function stepsFrom(start: Iterable<string>, ground: ReadonlyMap<string, string>): Map<string, number> {
+/** The steps to each cell of `ground` from the nearest of these, no farther than `most`. */
+export function stepsFrom(start: Iterable<string>, ground: ReadonlyMap<string, string>, most = Infinity): Map<string, number> {
   const steps = new Map([...start].map((k) => [k, 0]));
-  for (const [k, n] of steps) for (const b of around(k)) if (!steps.has(b) && ground.has(b)) steps.set(b, n + 1);
+  for (const [k, n] of steps) if (n < most) for (const b of around(k)) if (!steps.has(b) && ground.has(b)) steps.set(b, n + 1);
   return steps;
 }

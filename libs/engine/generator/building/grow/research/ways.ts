@@ -86,9 +86,9 @@ function wind({ ask, manners }: Site, g: Goal, ground: ReadonlyMap<string, strin
 /** A way toward the flag, over ground still free, for what grows next to stand along. */
 function spur(site: Site, way: Map<string, number>, ground: ReadonlyMap<string, string>): void {
   const { flag, ask, ring, local, first, age } = site;
-  const steps = stepsFrom(way.keys(), ground), far = (k: string) => Math.hypot(spot(k)[0] - flag!.x, spot(k)[1] - flag!.y);
+  const far = (k: string) => Math.hypot(spot(k)[0] - flag!.x, spot(k)[1] - flag!.y);
   const most = Math.min(SPUR, (ask.ways?.now ?? Infinity) - [...way.keys()].filter((k) => !ring.has(k)).length);
-  const nearest = Math.min(...[...way.keys()].map(far));
+  const steps = stepsFrom(way.keys(), ground, most), nearest = Math.min(...[...way.keys()].map(far));
   const end = [...steps].filter(([k, n]) => n > 0 && n <= most && local(point(k)).v > first).map(([k, n]) => ({ k, worth: nearest - far(k) - n * 0.15 })).sort((a, b) => b.worth - a.worth)[0];
   if (end && end.worth >= NEARER) wind(site, { doors: [end.k], age, far: true }, ground, way);
 }

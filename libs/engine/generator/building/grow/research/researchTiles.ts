@@ -16,9 +16,15 @@ export const spot = (k: string): [number, number] => {
   return at;
 };
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-export const around = (k: string): string[] => {
-  const [x, y] = spot(k);
-  return SIDES.map(([dx, dy]) => key(x + dx, y + dy));
+const besides = new Map<string, readonly string[]>();
+/** The four tiles beside one, N, E, S, W: made once too. */
+export const around = (k: string): readonly string[] => {
+  let by = besides.get(k);
+  if (!by) {
+    const [x, y] = spot(k);
+    besides.set(k, by = SIDES.map(([dx, dy]) => key(x + dx, y + dy)));
+  }
+  return by;
 };
 export const hash = (...n: number[]) => (n.reduce((h, v) => Math.imul(h ^ (v | 0), 0x9e3779b1) ^ (h >>> 13), 0x2545f491) >>> 0) / 0x100000000;
 

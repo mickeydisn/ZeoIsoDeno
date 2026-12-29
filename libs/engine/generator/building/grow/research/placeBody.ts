@@ -5,7 +5,7 @@
 import { type Body, type BodyTile, type Core, type Joint, jointAt, lineFits, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
 import type { SiteKind } from "../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
-import { beforeHeads, bounds, cheapest, growthOf, openGround, search, sizeOfHouse, wayRoom } from "./search.ts";
+import { beforeHeads, bounds, cheapest, growthOf, laterOf, openGround, search, sizeOfHouse, wayRoom, whereCost } from "./search.ts";
 import { markOf, type Site } from "./site.ts";
 import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
 import { ALONE, BEFORE, type Cell, CROWD, type Found, FRONT, HAS, HIDDEN, HIDES, type House, LAID, MORE, NEW, OUT, PULL, SIDE, type Stamp, WINGS } from "./types.ts";
@@ -55,15 +55,16 @@ export function placeBody(site: Site, kind: string, n: number): Stamp | null {
   const beside = openGround(site, full, things, kept, before ? -Infinity : 1);
   const towers = body.tower ? [...line].flatMap(([k, c]) => c.tower ? [spot(k)] : []) : [];
   const hunt: Hunt = { site, kind, n, k, body, crossing, full, things, own, line, all, grounds, now, beside, larger, mark: markOf(bodies, kind), towers, found: [], ups: new Map() };
-  const [x0, y0, x1, y1] = search(site, box);
-  const open = (each: (x: number, y: number) => void) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (beside(key(x, y))) each(x, y);
-  };
-  if (body.tower) open((x, y) => towerMoves(hunt, x, y));
-  else if (!body.head) open((x, y) => { for (const d of [1, 2]) for (const long of body.passage ? [7] : [3, 4, 5]) weigh(hunt, span(x, y, d, 0, long)); });
+  // a house of its own has a tile free about each cell of its line
+  const clear = (x: number, y: number) => beside(key(x, y))?.length === 0;
   for (const house of all) goOn(hunt, house);
+  // a house of its own; `off`: how far its middle is from its first cell, `least`: what `shapeCost` and `weigh` take off at most
+  const fresh = (off: number, least: number, each: (x: number, y: number) => void) => laterOf(site, search(site, box), k.tall, off, least - (site.wide.size ? BY_WIDE : 0), (x, y) => { if (clear(x, y)) each(x, y); });
   // no house shows the head to the camera: one more may begin with it
-  if (body.head && (site.tight || !hunt.found.some((f) => f.shown))) open((x, y) => { for (const d of [0, 1, 2, 3]) weigh(hunt, span(x, y, d, 0, 3 + body.head!)); });
+  const later = body.tower ? fresh(4.5, ALONE * all.length - 8, (x, y) => towerMoves(hunt, x, y))
+    : !body.head ? fresh(3, -2 - 8 * GABLE, (x, y) => { for (const d of [1, 2]) for (const long of body.passage ? [7] : [3, 4, 5]) weigh(hunt, span(x, y, d, 0, long)); })
+    : site.tight || !hunt.found.some((f) => f.shown) ? fresh((2 + body.head) / 2, NEW, (x, y) => { for (const d of [0, 1, 2, 3]) weigh(hunt, span(x, y, d, 0, 3 + body.head!)); })
+    : undefined;
   const room = earth.room(pins(site)), spread = wayRoom(site);
   return cheapest(site, hunt.found, (s) => {
     const best = room.best(s.cells!, [], hunt.ups.get(s));
@@ -72,8 +73,10 @@ export function placeBody(site: Site, kind: string, n: number): Stamp | null {
     if (!spread) return best.cost;
     const added = new Set(s.cells!.map((p) => key(p.x, p.y))), over = spread([...added].flatMap(around).filter((b) => !added.has(b) && !full.has(b)));
     return over === null ? null : best.cost + over;
-  });
+  }, later);
 }
+/** What a house is worth more beside a wide way; and for each tile kept free past its gables. */
+const BY_WIDE = 4, GABLE = 0.45;
 const span = (x: number, y: number, d: number, from: number, long: number) => Array.from({ length: long }, (_, i) => key(x + SIDES[d][0] * (from + i), y + SIDES[d][1] * (from + i)));
 /** The side the end of this line looks to. */
 const facingOf = (cells: readonly string[]) => around(cells[cells.length - 2]).indexOf(cells[cells.length - 1]);
@@ -85,9 +88,10 @@ const rect = (cells: readonly string[]) => {
 
 /** The houses a tower begins: a bend, a crossing: three cells of line, the joint, then the wings. */
 function towerMoves(hunt: Hunt, x: number, y: number): void {
-  const { body } = hunt;
+  const { body, beside } = hunt;
   for (const d of [0, 1, 2, 3]) for (const p of [(d + 1) % 4, (d + 3) % 4]) {
     const mid = [x + SIDES[d][0] * 3, y + SIDES[d][1] * 3] as const;
+    if (beside(key(...mid))?.length !== 0) continue;
     if (body.joint !== "Fork") weigh(hunt, [...span(x, y, d, 0, 4), ...span(...mid, p, 1, 2)], undefined, 0, 3);
     if (body.joint !== "Turn" && d < 2) weigh(hunt, [...span(x, y, d, 0, 6), ...span(...mid, p, 1, 2)], undefined, 0, 3);
   }
@@ -154,9 +158,9 @@ function pastGable(hunt: Hunt, house: House, c: string, d: number, last: boolean
 /** Weighs a unit with these cells of line. `onto`: the house it goes on; `arm`: the cells past its bend. */
 function weigh(hunt: Hunt, cells: readonly string[], onto?: House, arm = 0, joint = -1): void {
   const { site, kind, n, k, body, own, line, grounds, now, beside, larger, mark } = hunt;
-  const { ask, bodies, MID, court, flag, local, wide } = site;
+  const { ask, bodies, MID, local, wide } = site;
   // quickly: nothing stands where the line goes
-  if (cells.some((c) => !now.has(c) && !beside(c))) return;
+  if (onto ? cells.some((c) => !now.has(c) && !beside(c)) : cells.some((c) => beside(c)?.length !== 0)) return;
   const rows = body.head ?? 0, more = cells.map((k, i): Cell => ({ k, ...((body.tower ? i === joint : body.passage ? i === (onto ? 1 : 3) : i >= cells.length - rows) ? mark : {}) }));
   // the house as it would be (what stands clear of it cannot change its tiles); one alone is three tiles about its line
   const house = new Map([...onto?.cells ?? []].map((c) => [c, line.get(c)!] as const));
@@ -174,13 +178,10 @@ function weigh(hunt: Hunt, cells: readonly string[], onto?: House, arm = 0, join
   const l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y)), start = spot(cells[0]);
   let cost = 0.35 * hash(ask.seed, ...start, n, cells.length) + 1.5 * hash(ask.seed, n, cells.length, 81);
   const up = onto?.up;
-  if (flag) cost += PULL * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
   for (const [h, later] of grounds) if (h !== onto && added.some((t) => later.has(t))) cost += CROWD;
-  cost += larger(points) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
-  // low toward the camera, tall behind
-  cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
+  cost += larger(points) + whereCost(site, c, k.tall);
   // the houses line up along the ways of the little squares and the wide ones
-  if (wide.size && added.some((t) => around(t).some((b) => wide.has(b)))) cost -= 4;
+  if (wide.size && added.some((t) => around(t).some((b) => wide.has(b)))) cost -= BY_WIDE;
   // a head shows its front to the camera
   const shown = !!rows && ![1, 2].includes(facingOf(cells));
   if (rows && !shown) cost += FRONT;
@@ -232,7 +233,7 @@ function shapeCost(hunt: Hunt, cost: number, { cells, added, house, onto, arm, j
     const d = spot(cells[0])[0] === spot(cells[1])[0] ? 2 : 1;
     for (const [from, side] of [[cells[cells.length - 1], d], [cells[0], (d + 2) % 4]] as const) {
       const [x, y] = spot(from);
-      for (let i = 2; i <= 5 && beside(key(x + SIDES[side][0] * i, y + SIDES[side][1] * i)); i++) cost -= 0.45;
+      for (let i = 2; i <= 5 && beside(key(x + SIDES[side][0] * i, y + SIDES[side][1] * i)); i++) cost -= GABLE;
     }
   }
   return cost;

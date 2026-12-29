@@ -18,11 +18,11 @@ export function addPiece(site: Site, how: "wide" | "plaza", long: number, n: num
   const ways = new Set([...ring.keys(), ...lane, ...wide.keys(), ...shut.filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1]))].filter((k) => ground.has(k)));
   const upOf = new Map(shut.map((c, i) => [key(c[0], c[1]), ask.from?.relief?.[(ask.from?.grown.length ?? 0) + i] ?? 0]));
   for (const [k, v] of ups) upOf.set(k, v);
-  const held = pins(site), at0 = (k: string) => upOf.get(k) ?? 0, things0 = thingCells(site);
-  const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local(point(k)).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && !reserved.has(k) && (how === "plaza" || !ways.has(k)) && (earth.flat || earth.holds(held, k, at0(from), true));
+  const held = earth.room(pins(site)), at0 = (k: string) => upOf.get(k) ?? 0, things0 = thingCells(site);
+  const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local(point(k)).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && !reserved.has(k) && (how === "plaza" || !ways.has(k)) && held.holds(k, at0(from));
   const piece = findPiece(how, {
     ways,
-    along: (k, first) => !wide.has(k) && (earth.flat || (at0(k) === at0(first) && earth.holds(held, k, at0(first), true))),
+    along: (k, first) => !wide.has(k) && (earth.flat || (at0(k) === at0(first) && held.holds(k, at0(first)))),
     open,
     // a square must not cut the quarter in two
     keeps: (p) => how !== "plaza" || (() => {

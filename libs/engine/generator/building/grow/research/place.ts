@@ -8,7 +8,7 @@ import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { placeBody } from "./placeBody.ts";
 import { placeField } from "./placeField.ts";
 import { placeSlim } from "./placeSlim.ts";
-import { beforeHeads, bounds, cheapest, growthOf, openGround, search, slimGrowth, wayRoom } from "./search.ts";
+import { beforeHeads, bounds, cheapest, growthOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
 import type { Site } from "./site.ts";
 import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
 import { CROWD, type Found, LANE_U, PULL, type Stamp } from "./types.ts";
@@ -57,20 +57,20 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
   const far0 = [...on ?? [], ...wet ?? []].map(spot);
   const [x0, y0, x1, y1] = search(site, box).map((v, i) => i < 2 ? Math.max(-ask.reach, Math.min(v, ...far0.map((c) => c[i] - 3))) : Math.min(ask.reach, Math.max(v, ...far0.map((c) => c[i - 2] + 1))));
   const about: Surroundings = { k, n, group, full, things, same, later, larger };
-  for (let x = x0; x <= x1; x++) {
-    for (let y = y0; y <= y1; y++) {
-      if (beside(key(x, y))) for (let turn = 0; turn < 4; turn++) {
-        const s: Stamp = { kind, x, y, turn, look: thing ? look : "Lone", up: 0 }, cells = cellsOf(s);
-        const rim = new Set<string>();
-        if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) continue;
-        if (against && !cells.some((p) => around(key(p.x, p.y)).some((b) => against.has(b)))) continue;
-        if (on && !cells.some((p) => on.has(key(p.x, p.y)))) continue;
-        if (wet && !cells.some((p) => around(key(p.x, p.y)).some((b) => wet.has(b)))) continue;
-        const cost = thing ? thingCost(site, about, s) : buildingCost(site, about, s, cells, rim);
-        if (cost !== null) found.push({ s, cost });
-      }
+  const find = (x: number, y: number) => {
+    if (beside(key(x, y))) for (let turn = 0; turn < 4; turn++) {
+      const s: Stamp = { kind, x, y, turn, look: thing ? look : "Lone", up: 0 }, cells = cellsOf(s);
+      const rim = new Set<string>();
+      if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) continue;
+      if (against && !cells.some((p) => around(key(p.x, p.y)).some((b) => against.has(b)))) continue;
+      if (on && !cells.some((p) => on.has(key(p.x, p.y)))) continue;
+      if (wet && !cells.some((p) => around(key(p.x, p.y)).some((b) => wet.has(b)))) continue;
+      const cost = thing ? thingCost(site, about, s) : buildingCost(site, about, s, cells, rim);
+      if (cost !== null) found.push({ s, cost });
     }
-  }
+  };
+  const further = thing ? undefined : laterOf(site, [x0, y0, x1, y1], k.tall, Math.hypot(k.w - 1, k.d - 1) / 2, -BY_WIDE, find);
+  if (thing) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) find(x, y);
   const room = earth.room(pins(site)), spread = thing ? null : wayRoom(site);
   return cheapest(site, found, (s) => {
     const doors = doorsOf(s).slice(0, 2), best = room.best(cellsOf(s), hasDoor(s) ? doors.filter((k) => free(...spot(k))) : []);
@@ -80,8 +80,10 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
     // (a mine or a quay is worth a way longer than the quarter is allowed)
     const over = spread ? spread(doors) ?? (on || wet ? 0 : null) : 0;
     return over === null ? null : best.cost + over;
-  });
+  }, further);
 }
+/** What a building is worth more with its door on a wide way. */
+const BY_WIDE = 2.5;
 /** What the places of one whole building are weighed against. */
 interface Surroundings {
   k: SiteKind;
@@ -93,19 +95,11 @@ interface Surroundings {
   later: ReadonlySet<string>;
   larger: (cells: readonly Spot[]) => number;
 }
-/** What every place costs first: chance and the flag. */
-function firstCost(site: Site, n: number, s: Stamp, thing: boolean) {
-  const { ask, middle, local, MID, court, flag } = site, { x, y, turn } = s;
-  const c = middle(s), l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y));
-  const [dx, dy] = SIDES[turn], facing = (court.x - c.x) * dx + (court.y - c.y) * dy, aside = Math.abs((court.x - c.x) * dy) + Math.abs((court.y - c.y) * dx);
-  let cost = 0.35 * hash(ask.seed, x, y, n);
-  if (flag) cost += PULL * (thing ? 0.3 : 1) * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
-  return { c, l, far, facing, aside, cost };
-}
 /** What a small thing costs here; null: it cannot stand there. */
 function thingCost(site: Site, { n, group, full, things }: Surroundings, s: Stamp): number | null {
-  const { ring, lane, wide, stamps, isThing } = site, { x, y, turn } = s;
-  let { l, cost } = firstCost(site, n, s, true);
+  const { ask, middle, local, court, flag, ring, lane, wide, stamps, isThing } = site, { x, y, turn } = s, c = middle(s), l = local(c);
+  let cost = 0.35 * hash(ask.seed, x, y, n);
+  if (flag) cost += PULL * 0.3 * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
   // beside a way, in a gap no larger thing can use
   const by = around(key(x, y)), ways = by.filter((b) => ring.has(b) || lane.has(b) || wide.has(b)).length, walls = by.filter((b) => full.has(b)).length;
   if (!ways && !walls) return null;
@@ -121,14 +115,12 @@ function thingCost(site: Site, { n, group, full, things }: Surroundings, s: Stam
 }
 /** What a building costs here; null: it cannot stand there. */
 function buildingCost(site: Site, { k, n, same, later, larger }: Surroundings, s: Stamp, cells: readonly Spot[], rim: ReadonlySet<string>): number | null {
-  const { MID, court, manners, KINDS, stamps, doorsOf, wide } = site, { turn } = s;
-  let { c, l, far, facing, aside, cost } = firstCost(site, n, s, false);
+  const { ask, middle, court, manners, KINDS, stamps, doorsOf, wide } = site, { x, y, turn } = s;
   // one tile free all round
   if (rim.size) return null;
-  cost += larger(cells) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
+  const c = middle(s), [dx, dy] = SIDES[turn], facing = (court.x - c.x) * dx + (court.y - c.y) * dy, aside = Math.abs((court.x - c.x) * dy) + Math.abs((court.y - c.y) * dx);
+  let cost = 0.35 * hash(ask.seed, x, y, n) + whereCost(site, c, k.tall) + larger(cells);
   cost += (facing <= 0 ? 1.4 : aside > facing * 1.2 ? 0.8 : 0) + (turn === 1 || turn === 2 ? 1.6 : 0);
-  // low toward the camera, tall behind
-  cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
   if (manners.apart) cost += manners.apart * crowded(site, s);
   if (manners.open && turn === 0 && k.gives === "work") cost += manners.open;
   // alike apart
@@ -136,7 +128,7 @@ function buildingCost(site: Site, { k, n, same, later, larger }: Surroundings, s
   cost += near(site, s, same) * 1.2;
   if (cells.some((p) => later.has(key(p.x, p.y)))) cost += CROWD;
   // the houses line up along the ways of the little squares and the wide ones
-  if (doorsOf(s).slice(0, 2).some((d) => wide.has(d))) cost -= 2.5;
+  if (doorsOf(s).slice(0, 2).some((d) => wide.has(d))) cost -= BY_WIDE;
   return cost;
 }
 /** Of the buildings that stand: 1 for each only one tile away, 0.6 for each near one right in line with this one. */

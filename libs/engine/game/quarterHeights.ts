@@ -88,44 +88,75 @@ export interface HeightsAsk {
   level?: readonly (readonly [string, string])[];
 }
 
+/** The ground between what is fixed, to which level links are added one by one: each only moves the ground about it. */
+export interface Heights {
+  /** Keeps this link level too. False: it cannot be, and nothing has changed. */
+  add(link: readonly [string, string]): boolean;
+  /** The level of every tile. */
+  levels(): Map<string, number>;
+}
+/** The four tiles beside one. */
+const BESIDE = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/** Null: what is fixed leaves no such ground. */
+export function heightsOf(land: ReadonlyMap<string, number>, fixed: ReadonlyMap<string, number>): Heights | null {
+  const keys = [...land.keys()], id = new Map(keys.map((k, i) => [k, i])), n = keys.length, beside = new Int32Array(4 * n);
+  keys.forEach((k, i) => {
+    const cut = k.indexOf(","), x = +k.slice(0, cut), y = +k.slice(cut + 1);
+    BESIDE.forEach(([a, b], d) => beside[4 * i + d] = id.get(`${x + a},${y + b}`) ?? -1);
+  });
+  const flat = new Map<number, number[]>(), waits = new Uint8Array(n);
+  /** Brings `out` down, from the tiles of `todo` on, to what a climb of one a step allows; `was` is told what it changes. */
+  const settle = (out: Float64Array, todo: number[], was?: (i: number) => void) => {
+    const lower = (to: number, v: number) => {
+      if (v >= out[to]) return;
+      was?.(to), out[to] = v;
+      if (!waits[to]) waits[to] = 1, todo.push(to);
+    };
+    for (const i of todo) waits[i] = 1;
+    for (let at = 0; at < todo.length; at++) {
+      const i = todo[at];
+      waits[i] = 0;
+      for (let d = 4 * i; d < 4 * i + 4; d++) if (beside[d] >= 0) lower(beside[d], out[i] + 1);
+      if (flat.size) for (const to of flat.get(i) ?? []) lower(to, out[i]);
+    }
+  };
+  /** Each tile at most (1) or at least (-1, told with its sign turned) every known one, give or take the climb between them. */
+  const field = (from: ReadonlyMap<string, number>, sign: 1 | -1) => {
+    const out = Float64Array.from(keys, (k) => from.has(k) ? from.get(k)! * sign : Infinity), todo: number[] = [];
+    for (let i = 0; i < n; i++) if (out[i] < Infinity) todo.push(i);
+    settle(out, todo);
+    return out;
+  };
+  const most = field(fixed, 1), least = field(fixed, -1);
+  for (let i = 0; i < n; i++) if (-least[i] > most[i]) return null;
+  const up = field(land, 1), down = field(land, -1);
+  return {
+    add([a, b]) {
+      const i = id.get(a), j = id.get(b);
+      if (i === undefined || j === undefined) return true;
+      for (const [p, q] of [[i, j], [j, i]]) flat.get(p)?.push(q) ?? flat.set(p, [q]);
+      const undo: [Float64Array, number, number][] = [];
+      for (const of of [most, least]) settle(of, [i, j], (t) => undo.push([of, t, of[t]]));
+      if (undo.some(([, t]) => -least[t] > most[t])) {
+        for (const [of, t, v] of undo.reverse()) of[t] = v;
+        flat.get(i)!.pop(), flat.get(j)!.pop();
+        return false;
+      }
+      settle(up, [i, j]), settle(down, [i, j]);
+      return true;
+    },
+    levels: () => new Map(keys.map((k, i) => [k, Math.max(-least[i], Math.min(most[i], Math.floor((up[i] - down[i]) / 2))) + 0])),
+  };
+}
+
 /**
  * A level for every tile of `land`: no link above one level, those of `level` flat, `fixed` as given. Null: what is
  * fixed leaves no such ground. The order of the tiles does not matter.
  */
 export function solveHeights({ land, fixed, level = [] }: HeightsAsk): Map<string, number> | null {
-  const keys = [...land.keys()], id = new Map(keys.map((k, i) => [k, i])), n = keys.length;
-  const links: { to: number; far: number }[][] = keys.map((k) => {
-    const [x, y] = k.split(",").map(Number);
-    return [[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([a, b]) => {
-      const to = id.get(`${x + a},${y + b}`);
-      return to === undefined ? [] : [{ to, far: 1 }];
-    });
-  });
-  for (const [a, b] of level) {
-    const i = id.get(a), j = id.get(b);
-    if (i === undefined || j === undefined) continue;
-    links[i].push({ to: j, far: 0 }), links[j].push({ to: i, far: 0 });
-  }
-  /** Each tile at most (1) or at least (-1) every known one, plus or minus the climb there may be between them. */
-  const run = (from: ReadonlyMap<string, number>, sign: 1 | -1) => {
-    const out = Float64Array.from(keys, (k) => from.has(k) ? from.get(k)! * sign : Infinity), todo = keys.map((_, i) => i), waits = new Uint8Array(n).fill(1);
-    for (let at = 0; at < todo.length; at++) {
-      const i = todo[at];
-      waits[i] = 0;
-      for (const { to, far } of links[i]) {
-        if (out[i] + far >= out[to]) continue;
-        out[to] = out[i] + far;
-        if (!waits[to]) waits[to] = 1, todo.push(to);
-      }
-    }
-    return sign === 1 ? out : out.map((v) => -v);
-  };
-  const up = run(land, 1), down = run(land, -1), most = run(fixed, 1), least = run(fixed, -1), out = new Map<string, number>();
-  for (let i = 0; i < n; i++) {
-    if (least[i] > most[i]) return null;
-    out.set(keys[i], Math.max(least[i], Math.min(most[i], Math.floor((up[i] + down[i]) / 2))) + 0);
-  }
-  return out;
+  const ground = heightsOf(land, fixed);
+  return ground && level.every(ground.add) ? ground.levels() : null;
 }
 
 /** The links across a way two tiles wide: its two halves, where the way goes on beside them. */
