@@ -45,6 +45,7 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
   `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `album.ts` the photographs of the towns, `app.ts` the menus.
 - `web/js/ui.ts` what lies over a game, `ending.ts` the card at its end, `howto.ts` how each is played, `noise.ts` the sounds and the shaking of the phone.
 - `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `glyphs.css` the signs.
+  What is pressed is at least 56 px each way and 14 px from an edge (`--top` … in `demo.css`).
 
 ## The progress
 

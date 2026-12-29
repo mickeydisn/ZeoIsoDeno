@@ -166,6 +166,12 @@ export class Ui {
       el.addEventListener("pointerdown", () => act.strike(true));
       for (const off of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(off, () => act.strike(false));
     }
+    // (a phone makes no click of a second finger: while one thumb leads the player, the other one still holds the game)
+    addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "touch" || e.isPrimary) return;
+      const b = (e.target as Element).closest?.("button");
+      if (b?.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click();
+    });
     for (const el of [this.roll, this.low]) el.addEventListener("pointerdown", () => act.dodge());
     this.wave.addEventListener("pointerdown", () => act.wave());
     this.quick.addEventListener("pointerdown", () => act.fast());

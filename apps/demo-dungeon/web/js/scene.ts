@@ -186,7 +186,7 @@ export class DungeonView {
   /** Told of the tile that was pressed, as long as a town is built. */
   planted: ((at: { x: number; y: number }) => void) | null = null;
   /** Css px the menus take over a town, above and below. */
-  room = { top: 130, bottom: 150 };
+  room = { top: 150, bottom: 150 };
   /** Ms until which the view stays where a finger put it. */
   private mine = 0;
   /** What is hidden there; told when it is taken. */

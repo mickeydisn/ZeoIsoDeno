@@ -39,12 +39,14 @@ export class TownPanel {
   private facts = h("button", { type: "button", class: "facts", attrs: { "aria-label": "La carte de la ville" } });
   private wish = h("div", { class: "wish" });
   private again = h("button", { type: "button", class: "again", attrs: { "aria-label": "D’autres cartes" } });
+  /** The same card, by a button one sees. */
+  private reads = h("button", { type: "button", class: "sq quick", attrs: { "aria-label": "La carte de la ville" } }, glyph("book"));
   private hand = h("div", { class: "hand" });
   private shots = new Map<string, HTMLCanvasElement>();
 
   constructor(private move: TownMoves) {
-    this.facts.onclick = () => move.card(), this.again.onclick = () => move.again();
-    this.el.append(h("div", { class: "under-score" }, this.goal, this.facts), h("div", { class: "deck" }, h("div", { class: "row" }, this.wish, this.again), this.hand));
+    this.facts.onclick = this.reads.onclick = () => move.card(), this.again.onclick = () => move.again();
+    this.el.append(this.reads, h("div", { class: "under-score" }, this.goal, this.facts), h("div", { class: "deck" }, h("div", { class: "row" }, this.wish, this.again), this.hand));
   }
   /** Another town: its own pictures. */
   clear(): void {
