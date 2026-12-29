@@ -182,6 +182,7 @@ export class SceneEffects {
     if (this.wanted.treeWind === false) this.look.wind = 0;
     if (this.wanted.morningMist === false) this.look.mist = 0;
     if (this.wanted.flowers === false) this.look.flowers = 0;
+    if (this.wanted.cloudShadows === false) this.look.clouds = 0;
     this.present(to, now, true, wait);
   }
 

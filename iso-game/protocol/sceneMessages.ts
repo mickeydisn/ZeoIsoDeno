@@ -26,6 +26,8 @@ export interface SceneEffects {
   strength: EffectsStrength;
   /** The shadows the sun casts; absent: on. */
   sunShadows?: boolean;
+  /** The shadows of the clouds, by day; absent: on. */
+  cloudShadows?: boolean;
   /** The grass moves and keeps the trail of who walks; absent: on. */
   liveGrass?: boolean;
   /** The crowns move with the wind; absent: on. */

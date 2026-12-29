@@ -58,7 +58,7 @@ bool lands(vec2 a, float high, out vec2 c, out float l) {
 
 /**
  * r: on water, how far the bank is (0: no water, .1 at the bank, 1 a tile away). On the side of a step, SIDES (6 to 9)
- * over 255: + 1 when it looks right, + 2 of water; then g and a: levels under its top and over its foot, over DEEPEST. g: shade. b: light, .5 is none.
+ * over 255: + 1 when it looks right, + 2 of water; then g, b: levels under its top over DEEPEST, and what a byte leaves of it; a: levels over its foot. g: shade. b: light, .5 is none.
  * a: grass, or on water how open it is.
  */
 export const GUIDE = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
@@ -75,7 +75,8 @@ void main() {
   float l;
   bool side = !lands(a, range.y, c, l);
   if (side) {
-    color = vec4((6. + right + 2. * step(.5, tile(c).g)) / 255., face.x / ${DEEPEST}., .5, face.y / ${DEEPEST}.);
+    float under = min(face.x, ${DEEPEST - 0.1}) / ${DEEPEST}. * 255.;
+    color = vec4((6. + right + 2. * step(.5, tile(c).g)) / 255., floor(under) / 255., fract(under), face.y / ${DEEPEST}.);
     return;
   }
   float sum = a.y - l * LEVEL / SY;
@@ -106,7 +107,7 @@ void main() {
   if (t.g > .5) {
     float d = 1.;
     // a higher water falls here: its foot foams as a bank
-    #define DRY(o) (tile(p + o).g < .5 || level(p + o) > l + .5)
+    #define DRY(o) (tile(p + o).g < .5 || level(p + o) > l + 1.5)
     if (DRY(vec2(-1., 0.))) d = min(d, f.x);
     if (DRY(vec2(1., 0.))) d = min(d, 1. - f.x);
     if (DRY(vec2(0., -1.))) d = min(d, f.y);
@@ -117,11 +118,11 @@ void main() {
     if (DRY(vec2(1., -1.))) d = min(d, length(vec2(1. - f.x, f.y)));
     water = .1 + .9 * d;
     open = 0.;
-    for (int i = 0; i < 8; i++) {
-      float an = float(i) * .7854 + .4;
-      open += smoothTile(p + vec2(cos(an), sin(an)) * (i % 2 == 0 ? 1.5 : 3.5)).g;
+    for (int i = 0; i < 15; i++) {
+      float an = float(i) * 2.4 + .4;
+      open += smoothTile(p + vec2(cos(an), sin(an)) * (1.5 + 2.6 * float(i % 3))).g;
     }
-    open /= 8.;
+    open /= 15.;
     shade *= .5;
     light = 0.;
   }
@@ -294,6 +295,10 @@ uniform sampler2D soft;
 uniform sampler2D keep;
 uniform sampler2D thrown;
 uniform sampler2D haze;
+uniform sampler2D lamps;
+/** lit: the lamps shine; moon: its light on what the lamps leave dark. */
+uniform vec2 lampScale;
+uniform float lit, moon;
 uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, pixel;
 /** The wind in the trees; the mist; how wet the ground is, how hard it rains, 1: the pools show what stands. */
 uniform float wind, mist, wetness, rain, mirror, flowers;
@@ -365,6 +370,46 @@ vec4 flower(vec2 w, vec2 on, float t) {
   vec3 c = mix(petal * (.86 + .14 * r / size), vec3(.93, .62, .13), smoothstep(.95, .6, r));
   return vec4(c, smoothstep(edge + .45, edge - .25, r));
 }
+/** The ground of a path, not of a lawn nor of a pavement. */
+bool earthy(vec3 d) { return d.r > d.g * 1.1 && d.g > d.b * 1.15 && d.r > .3; }
+/** Rounded stones close to one another. x: how far the joint is, y: a number of the stone's own, z: how high in it. */
+vec3 stones(vec2 q) {
+  vec2 i = floor(q), f = q - i;
+  float a1 = 9., a2 = 9., own = 0., up = 0.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 o = vec2(x, y);
+    float h = hash(i + o + 31.);
+    vec2 d = o + vec2(.2 + .6 * h, .2 + .6 * fract(h * 57.3)) - f;
+    float r = dot(d, d);
+    if (r < a1) a2 = a1, a1 = r, own = fract(h * 113.7), up = d.y;
+    else if (r < a2) a2 = r;
+  }
+  return vec3(sqrt(a2) - sqrt(a1), own, up);
+}
+/** The bare side of a high step, w: px at zoom 1 along it and under its top; under: levels under the lawn that hangs; deep: levels under its top. */
+vec3 cliff(vec2 w, float under, float deep) {
+  // the earth lies over the rock; its line goes up and down
+  float line = 1.9 + 1.5 * noise(vec2(w.x * .035, 8.)) + .3 * noise(vec2(w.x * .2, 2.));
+  bool low = deep > line;
+  vec3 s = stones(low ? w / vec2(30., 19.) + .35 * (noise(w * .07) - .5) : w / vec2(15., 11.));
+  float joint = pixel > .5 ? step(.1, s.x) : smoothstep(.03, .14, s.x);
+  if (low) {
+    if (pixel > .5) return s.x < .06 ? vec3(.376, .365, .349) : s.y < .5 ? vec3(.451, .435, .408) : vec3(.533, .514, .471);
+    // large blocks near to one another in tone, lit from above, their joints soft
+    vec3 rock = mix(vec3(.52, .49, .45), vec3(.59, .56, .50), s.y);
+    rock *= 1. + .16 * smoothstep(.0, .5, s.z) - .12 * smoothstep(0., -.5, s.z);
+    rock *= 1. + .12 * (noise(w * vec2(.05, .22)) - .5);
+    return rock * mix(.72, 1., smoothstep(.0, .16, s.x)) * (1. - .22 * smoothstep(.4, 0., deep - line)) * mix(1.04, .84, smoothstep(2., 9., deep));
+  }
+  // beds of earth, a few stones held in it, a few roots under the lawn
+  float bed = noise(vec2(w.x * .03, w.y * .16)) * .7 + noise(w * vec2(.12, .3)) * .3;
+  vec3 earth = pixel > .5 ? (bed > .52 ? vec3(.576, .416, .267) : vec3(.498, .373, .251)) : mix(vec3(.47, .33, .21), vec3(.62, .45, .29), smoothstep(.36, .62, bed));
+  if (s.y > .8 && s.x > .22) earth = pixel > .5 ? vec3(.62, .55, .42) : mix(earth * .7, vec3(.66, .59, .49) * (1. + .2 * s.z), smoothstep(.22, .32, s.x));
+  float lane = w.x / 11., n = floor(lane), h = hash(vec2(n, 77.)), long_ = .3 + 1. * fract(h * 31.);
+  float off = abs(fract(lane) - .5 - .2 * sin(under * 5. + h * 20.)) * 11., thin = 1.1 * (1. - under / long_);
+  if (h < .42 && under < long_) earth = mix(earth, vec3(.33, .23, .15), pixel > .5 ? step(off, max(.6, thin)) : smoothstep(thin + .5, thin - .3, off));
+  return earth;
+}
 /** One px of four by four, lit in turn: a soft thing in few tones. */
 float bayer(ivec2 p) {
   ivec2 q = p & 3, h = q & 1, o = q >> 1;
@@ -396,10 +441,52 @@ void main() {
     if (abs(off.x) + abs(off.y) > .01) from += off / size, stand = texture(things, from);
   }
   vec3 plain = texelFetch(scene, at, 0).rgb, c = from == uv ? plain : texture(scene, from).rgb;
-  vec4 g = texelFetch(guide, ivec2(uv * vec2(textureSize(guide, 0))), 0);
+  ivec2 cards = textureSize(guide, 0);
+  vec4 g = texelFetch(guide, ivec2(uv * vec2(cards)), 0);
+  // the light that falls here: the night, or a lamp
+  vec3 here = lit > 0. ? clamp(texture(lamps, uv * lampScale).rgb, ambient, vec3(1.)) : ambient;
+  // ---- the edge of a path: the lawn bites it here and there
+  bool lawn = g.r < .02 && g.a > .9 && stand.a < .05, trod = false;
+  // most of the land has no path near: four looks around say so
+  vec2 near_ = 8. * view.z / size;
+  if (lawn && relief > .01 && view.z > .45 && (earthy(c / here) || earthy(texture(scene, uv + near_).rgb / here) || earthy(texture(scene, uv - near_).rgb / here)
+    || earthy(texture(scene, uv + near_ * vec2(1., -1.)).rgb / here) || earthy(texture(scene, uv - near_ * vec2(1., -1.)).rgb / here))) {
+    vec2 w = vec2(a.x * SX, -a.y * SY);
+    vec2 off = (vec2(noise(w * .11), noise(w * .11 + 40.)) - .5) * vec2(13., 8.) + vec2(0., (noise(vec2(w.x * .62, floor(w.y / 9.))) - .5) * 6.);
+    off *= view.z;
+    if (pixel > .5) off = floor(off + .5);
+    vec2 to = uv + off / size;
+    vec4 g2 = texelFetch(guide, clamp(ivec2(to * vec2(cards)), ivec2(0), cards - 1), 0);
+    if (g2.r < .02 && g2.a > .9 && texture(things, to).a < .02) {
+      vec3 other = texture(scene, to).rgb;
+      if (earthy(c / here) || earthy(other / here)) c = other;
+    }
+    vec3 d = c / here;
+    trod = earthy(d);
+    if (!trod && pixel > .5) {
+      // two tiles of a path leave a thread of lawn between them: it is trodden too
+      for (float k = -1.; k <= 1.; k += 2.) {
+        vec2 way = vec2(2. * k, 3.) / size;
+        if (earthy(texture(scene, uv + way).rgb) && earthy(texture(scene, uv - way).rgb)) trod = true;
+      }
+    }
+    if (trod) {
+      // beaten earth: its drawn lines nearly go, it is paler where feet went; pebbles
+      c = mix(c, (pixel > .5 ? vec3(.792, .635, .459) : vec3(.82, .635, .41)) * here, pixel > .5 ? 1. : .82);
+      if (grass > .01 && pixel < .5) c *= 1. + .13 * smoothstep(0., 1., stepped(p, .5).x);
+      vec2 q = w / vec2(15., 10.), cell = floor(q);
+      float h = hash(cell + 5.), r = length((q - cell - vec2(.3 + .4 * fract(h * 17.), .35 + .3 * fract(h * 41.))) * vec2(15., 14.)), wide = 1.3 + 1.3 * fract(h * 97.);
+      if (pixel < .5) c *= 1. + .2 * (noise(p * 1.4) - .5) + .1 * (noise(w * vec2(.12, .3)) - .5);
+      else if (noise(w * vec2(.09, .16)) > .8) c = vec3(.714, .588, .4) * here;
+      if (h < .2) c = mix(mix(c, c * .72, smoothstep(wide + 1.3, wide + .3, r)), vec3(.80, .74, .64) * (.86 + .28 * fract(h * 211.)) * here, pixel > .5 ? step(r, wide) : smoothstep(wide + .3, wide - .3, r));
+    }
+  }
   // the side of a step: how far under its top and over its foot; then it is as the ground for the rest
   float wall = step(.02, g.r) * step(g.r, .045), falls = wall * step(7.5, g.r * 255.), looks = mod(floor(g.r * 255. + .5), 2.);
-  vec2 at_ = vec2(g.g, g.a) * ${DEEPEST}.;
+  vec2 at_ = vec2(g.g + g.b / 255., g.a) * ${DEEPEST}.;
+  // a step is of whole levels
+  float high = floor(at_.x + at_.y + .5);
+  at_.y = max(0., high - at_.x);
   if (wall > .5) g = vec4(.03, .06, .5, 0.);
   float thing = stand.a, ground = 1. - thing;
 
@@ -407,12 +494,25 @@ void main() {
   float fine = clamp((view.z - .15) / .75, .2, 1.);
 
   // ---- the water: only where its own blue is seen, not on a bridge nor a boat
-  vec3 day = c / ambient;
+  vec3 day = c / here, white_ = mix(vec3(.92, .98, 1.) * luma(here), vec3(.60, .74, .98), moon * .5 * (1. - pixel));
   float wet = step(.05, g.r) * ground * smoothstep(.12, .24, (day.b - day.r) / max(.05, max(day.b, day.g)));
   if (wet * water > .01) {
     float bank = (g.r - .1) / .9, lum = luma(ambient);
-    // deeper far from the banks, the sky in it
-    c *= mix(vec3(1.), vec3(.8, .9, .97), g.a * min(1., water) * wet);
+    // clear at the bank, where its sand is seen, then deeper and deeper. The marks of the drawing stay on it
+    float depth = bank * .3 + smoothstep(.4, .97, g.a) * .7 + (noise(p * .7) - .5) * .16 * smoothstep(0., .4, bank);
+    const vec3 MIDDLE = vec3(.247, .576, .776);
+    vec3 tint;
+    if (pixel > .5) {
+      float d = depth + (bayer(at) - .5) * .07;
+      // the night of pixel art comes after: blues that it makes deep, not bright
+      if (bayer(at) < moon) tint = d < .3 ? MIDDLE : vec3(.2, .502, .706);
+      else tint = d < .13 ? vec3(.455, .718, .761) : d < .34 ? vec3(.31, .612, .686) : d < .86 ? MIDDLE : vec3(.2, .502, .706);
+    } else {
+      tint = mix(vec3(.33, .77, .80), MIDDLE, smoothstep(.12, .52, depth));
+      tint = mix(tint, vec3(.80, .82, .62), .5 * smoothstep(.26, .0, depth));
+      tint = mix(tint, vec3(.13, .40, .66), smoothstep(.6, 1., depth) * .85);
+    }
+    c = mix(c, tint * day / MIDDLE * here, wet * min(1., water));
     float swell = noise(vec2(a.x * .55 + time * .1, a.y * 1.3 - time * .16)) + .5 * noise(vec2(a.x * 1.3 - time * .17, a.y * 2.9));
     c += sky * lum * wet * water * (.025 + .06 * smoothstep(.72, .8, swell) * fine);
     c *= 1. - wet * water * fine * .07 * smoothstep(.62, .54, swell);
@@ -421,13 +521,13 @@ void main() {
     float lip = noise(p * 5.) * .06, foam = step(bank, .05 + .06 * breath + lip);
     float line = fract(.1 * time + noise(p * .35) * 2.), way = mix(.5, .12, line);
     foam = max(foam, .55 * step(abs(bank - way - lip), .016) * sin(line * 3.1416));
-    c = mix(c, vec3(.93, .98, 1.) * lum, wet * min(1., water) * foam * .72);
+    c = mix(c, white_, wet * min(1., water) * foam * .72);
     float spark = glints(vec2(a.x * 1.5, a.y * 3.4), 1.1, .86) + glints(vec2(a.x * 2.3 + 7.3, a.y * 4.6 + 2.1), .8, .92) * .7;
     c += wet * water * fine * spark * step(.2, bank) * mix(sky, vec3(1.), .5) * lum * lum * .5;
   }
 
   // ---- the sides of the steps: few clean shapes, the same from one tile to the next
-  float high = at_.x + at_.y;
+  float dusk_ = 1.;
   float fall = falls * ground * smoothstep(.1, .22, (day.b - day.r) / max(.05, max(day.b, day.g)));
   if (fall * water > .01) {
     float lum = luma(ambient), t = pixel > .5 ? beat : time, deep = at_.x / max(1., high), few = smoothstep(.8, 3., high);
@@ -445,21 +545,22 @@ void main() {
     drop_ = pixel > .5 ? step(.5, drop_) : drop_;
     // a thin bright lip, and round foam at the foot that swells
     float lip = smoothstep(.2, pixel > .5 ? .19 : .1, at_.x), swell = .5 + .5 * sin(a.x * 9. + t * 1.7) * sin(a.x * 4.3 - t * 1.1);
-    float froth = min(high * .4, .22 + .4 * swell * mix(.4, 1., few)), boil = smoothstep(froth + (pixel > .5 ? .01 : .07), froth, at_.y);
-    vec3 done = mix(sheet * ambient, vec3(.92, .98, 1.) * lum, max(boil * .92, max(lip * .75, drop_ * .42 * few)));
+    float froth = mix(.1 + .1 * swell, .22 + .4 * swell, few), boil = smoothstep(froth + (pixel > .5 ? .01 : .07), froth, at_.y);
+    vec3 done = mix(sheet * here, white_, max(boil * mix(.6, .92, few), max(lip * mix(.35, .75, few), drop_ * .42 * few)));
     c = mix(c, done, fall * min(1., water));
   } else if (wall > .5 && ground > .5 && relief > .01) {
     // earth, sand, stone and grass: the light fades to the foot
     float down = smoothstep(0., 1., at_.x / max(1., high)), foot_ = smoothstep(min(1.2, high * .5), 0., at_.y);
     if (pixel > .5) down = floor(down * 2.99) / 2., foot_ = step(.55, foot_);
-    c *= mix(1.04, looks > .5 ? .9 : .94, down) * (1. - .14 * foot_);
+    dusk_ = mix(1.04, looks > .5 ? .9 : .94, down) * (1. - .14 * foot_);
+    c *= dusk_;
   }
 
   // ---- the grass
   float green = max(g.a, wall * (1. - falls)) * step(.5, ground) * step(g.r, .035) * smoothstep(.0, .06, (day.g - max(day.r, day.b)) / max(.05, day.g));
-  if (grass * green > .01) {
+  if (green > .01 && (grass > .01 || wall > .5)) {
     vec2 w = vec2(a.x * SX, -a.y * SY);
-    vec3 tone = wall > .5 ? vec3(1.) : pixel > .5 ? carpet((floor(w * view.z) + .5) * GRAIN, GRAIN * view.z, floor(time * 6.) / 6., 0.) : carpet(w * FINER, FINER, time, 1.1 * FINER / view.z);
+    vec3 tone = wall > .5 || grass < .01 ? vec3(1.) : pixel > .5 ? carpet((floor(w * view.z) + .5) * GRAIN, GRAIN * view.z, floor(time * 6.) / 6., 0.) : carpet(w * FINER, FINER, time, 1.1 * FINER / view.z);
     c *= 1. + (tone - 1.) * green * grass;
     if (wall > .5) {
       // the lawn hangs over the edge in clear tufts, with their shade under them; the side itself stays plain
@@ -469,22 +570,31 @@ void main() {
       if (pixel > .5) under = step(.35, under);
       // the two ways it looks near to one another
       c *= mix(1., looks > .5 ? .98 : 1.05, green);
-      c *= 1. + min(1., grass) * green * (over * (pixel > .5 ? .1 : .2 - .1 * at_.x / max(.2, hang)) - .17 * under);
-      // on a tall side a few tufts hold, each apart
+      c *= 1. + green * (over * (pixel > .5 ? .1 : .2 - .1 * at_.x / max(.2, hang)) - .17 * under);
+      // a high side is bare under it: earth, then rock, and the lawn below climbs a little
+      if (high > 1.5) {
+        vec2 q = vec2(a.x * SX, at_.x * LEVEL);
+        vec3 bare = cliff(q, at_.x - hang, at_.x) * here * dusk_ * (looks > .5 ? .86 : 1.);
+        bare *= 1. - .3 * under;
+        float blades = .16 + .34 * abs(fract(a.x * 7.3 + hash(vec2(floor(a.x * 7.3), 5.)) * .3) - .5) * 2. * hash(vec2(floor(a.x * 7.3), 8.));
+        float naked = (1. - over) * (pixel > .5 ? step(blades, at_.y) : smoothstep(blades - .05, blades + .05, at_.y));
+        c = mix(c, bare, naked * green * min(1., relief * 1.6));
+      }
+      // on it a few tufts hold, each apart
       vec2 q = vec2(a.x * 1.5 + 40., at_.x / 1.7), cell = floor(q);
       float h = hash(cell + looks * 17.);
-      if (high > 1.8 && h < .34 && at_.x > 1.1 && at_.y > .7) {
+      if (high > 1.8 && h < .22 && at_.x > 1.1 && at_.y > .7) {
         vec2 d = (q - cell - vec2(.3 + .4 * fract(h * 71.), .35 + .3 * fract(h * 133.))) * vec2(21.3, 22.1);
         float blade = 0.;
         for (float i = -1.; i <= 1.; i++) {
           float long_ = i == 0. ? 7. : 4.6, up = clamp(-d.y / long_, 0., 1.);
           blade = max(blade, smoothstep(1.5, pixel > .5 ? 1.4 : .7, length(vec2(d.x - i * (2.6 + 1.6 * up), d.y + up * long_)) + up * .5));
         }
-        c *= 1. - .2 * blade * green;
+        c = mix(c, vec3(.36, .55, .22) * here * dusk_, blade * green);
       }
     } else if (flowers > .01) {
       vec4 f = flower(vec2(a.x * SX, -a.y * SY), p, time);
-      c = mix(c, f.rgb * ambient, f.a * step(.35, g.a) * min(1., grass * 1.4));
+      c = mix(c, f.rgb * here, f.a * step(.35, g.a) * min(1., grass * 1.4));
     }
   }
 
@@ -530,10 +640,26 @@ void main() {
   // the things take a little light on their upper right side
   c *= 1. + .1 * relief * thing * (1. - s.a);
 
+  // ---- the moon: what no lamp lights is of one cold family, and pale edges catch it
+  if (moon > .01 && pixel < .5) {
+    vec3 more = here - ambient;
+    float dim_ = moon * (1. - smoothstep(.02, .3, max(more.r, more.g)));
+    c = mix(c, luma(c) * mix(vec3(.58, .95, 1.62), vec3(.5, .98, 1.72), wet), dim_ * mix(.52, .55, wet));
+    if (thing > .01) c += dim_ * thing * .17 * vec3(.55, .74, 1.) * (1. - texture(things, uv - vec2(1.6, 2.4) * view.z / size).a);
+    // its path on the water
+    if (wet > .01) {
+      float way = (uv.x - .64) / .13, band = exp(-way * way);
+      if (band > .02) c += dim_ * wet * min(1., water) * band * vec3(.55, .72, 1.) * (.05 + .42 * fine * (glints(vec2(a.x * 1.7 + 3.1, a.y * 5.2), .9, .1) + .6 * glints(vec2(a.x * 2.9, a.y * 7.1 + 1.7), .7, .3)));
+    }
+  }
+
   // ---- the light
   if (clouds > 0.) {
-    vec2 q = p / 15. + time * vec2(.018, -.009);
-    c *= mix(vec3(1.), vec3(.72, .8, .95), clouds * 3. * smoothstep(.5, .64, noise(q) * .68 + noise(q * 2.3 + 5.) * .32));
+    // wide shadows with soft edges that cross the land
+    vec2 q = p / 14. + time * vec2(.026, -.012);
+    float over = noise(q) * .68 + noise(q * 2.3 + 5.) * .32;
+    over = pixel > .5 ? step(.55, over + (bayer(at) - .5) * .02) * .8 : smoothstep(.47, .66, over);
+    c *= mix(vec3(1.), vec3(.66, .75, .93), min(1., clouds * 3. * over));
   }
   float y = luma(c);
   c = mix(vec3(y), c, colour);

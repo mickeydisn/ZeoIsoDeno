@@ -18,6 +18,7 @@ export const EFFECTS_LABEL = "Beaux effets";
 type Part = Exclude<keyof SceneEffects, "on" | "strength">;
 export const PARTS: readonly [Part, label: string, note: string][] = [
   ["sunShadows", "Ombres du soleil", "Elles s'allongent matin et soir. À couper si le jeu ralentit."],
+  ["cloudShadows", "Ombres des nuages", "De grandes ombres douces passent sur le pays en plein jour."],
   ["liveGrass", "Herbe vivante", "Elle bouge avec le vent et garde un moment la trace des pas."],
   ["treeWind", "Vent dans les arbres", "Les feuillages suivent les mêmes rafales que l'herbe."],
   ["morningMist", "Brume du matin", "Dans les creux et sur l'eau, jusqu'à ce que le soleil monte."],

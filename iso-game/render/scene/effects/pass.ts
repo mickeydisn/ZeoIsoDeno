@@ -159,7 +159,8 @@ export class EffectsPass {
     if (Number(values.mist) > 0.01) this.hazed(o, view, small);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
-    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture }, values);
+    values.lit = night ? 1 : 0, values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
+    this.final.draw(null, { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture }, values);
     this.clock.stop();
     gl.flush();
   }

@@ -17,6 +17,11 @@ Deno.test("gold in the morning and the evening, plain at noon, blue at night", (
   assert(night.dark[2] > night.dark[0] && night.glow > 0 && night.clouds === 0 && night.rays === 0 && noon.glow === 0);
 });
 
+Deno.test("the moon shines at night only, less under the clouds of the rain", () => {
+  assertEquals([at(13).moon, at(0).moon], [0, 1]);
+  assert(at(0, { rain: 1 }).moon < 0.3);
+});
+
 Deno.test("no jump from one moment to the next, midnight included", () => {
   for (let h = 0; h < 24; h += 0.05) {
     const a = toneAt(h), b = toneAt(h + 0.05);
