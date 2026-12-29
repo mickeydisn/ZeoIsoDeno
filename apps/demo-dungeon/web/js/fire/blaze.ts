@@ -15,8 +15,8 @@ import { type Burns, FIRE_QUARTERS, type FireQuarter, STUFF, type Stuff } from "
 
 /** How many of each by size: fires, those that start later, wells, homes with people, gifts at once. */
 export const COUNTS: Record<DungeonSize, { fires: number; later: number; wells: number; people: number; gifts: number; barrels: number }> = {
-  small: { fires: 2, later: 9, wells: 2, people: 3, gifts: 2, barrels: 2 },
-  medium: { fires: 3, later: 13, wells: 3, people: 5, gifts: 3, barrels: 3 },
+  small: { fires: 2, later: 10, wells: 3, people: 4, gifts: 3, barrels: 3 },
+  medium: { fires: 3, later: 13, wells: 4, people: 6, gifts: 3, barrels: 4 },
   large: { fires: 3, later: 15, wells: 5, people: 8, gifts: 4, barrels: 5 },
 };
 /** By difficulty: how fast the fire spreads, how much it hurts, the lives, how many more fires start, and how long between them. */

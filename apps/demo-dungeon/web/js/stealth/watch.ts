@@ -211,6 +211,8 @@ export class Watch {
       if (!p) break;
       this.lamps.push(p), shut(p);
     }
+    // (their rounds keep off the gate, where one comes in)
+    for (const i of free) if (far(at(i), start) < QUIET + 1) this.used.add(i);
     // the animals, spread over the place, each kind in turn; those that stay on the spot near a thing to take
     const posts: Spot[] = [], open = inner.filter((i) => !grid.solid[i]), from = open.length ? open : free;
     for (let k = 0; k < n.guards + RAMP.guards[this.rank]; k++) {

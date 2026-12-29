@@ -1,6 +1,7 @@
 /** What the player wins: stars, medals, records, the challenges of a day; the goals of a game; the relic can be reached. */
 import { assert, assertEquals } from "@std/assert";
 import { FAR, fieldTo, tileAt } from "../web/js/beasts/field.ts";
+import { badgesOf, countOf, namesOf } from "../web/js/meta/badges.ts";
 import { GAME_IDS, keyOf, placeOf, PLACES, placesOf, RELICS } from "../web/js/meta/places.ts";
 import { dailyOf, levelOf, OPENS, OUTFITS, Progress, type Result, type Store, xpFor } from "../web/js/meta/progress.ts";
 import { relicSpot } from "../web/js/meta/relic.ts";
@@ -17,7 +18,7 @@ const store = (): Store => {
 };
 const DAY = "2026-12-29", NEXT = "2026-12-30";
 const dungeons = placesOf("dungeon"), first = dungeons[0].id;
-const run = (more: Partial<Result> = {}): Result => ({ place: first, level: "normal", size: "small", won: true, goals: [true, false, false], score: 1000, time: 60, relic: false, counts: {}, daily: false, ...more });
+const run = (more: Partial<Result> = {}): Result => ({ place: first, level: "normal", size: "small", relief: "rough", won: true, goals: [true, false, false], score: 1000, time: 60, relic: false, counts: {}, daily: false, ...more });
 
 Deno.test("each game can be opened to its end, and the first place always is", () => {
   for (const g of GAME_IDS) if (g !== "town") placesOf(g).forEach((p, i) => assert(i ? OPENS[i] > OPENS[i - 1] && OPENS[i] <= 3 * i : !OPENS[p.rank], `${p.id}`));
@@ -49,10 +50,21 @@ Deno.test("stars add up over the runs and open places; a lost run gives none, bu
 Deno.test("the hard way opens after the normal one, counts more, and gives gold", () => {
   const p = new Progress(store());
   p.add(run({ level: "easy" }), DAY);
-  assertEquals([p.hardAt(first), p.of(first).medal, p.of(first).best[0].score], [false, 1, 750]);
-  assert(p.add(run(), DAY).hard && p.hardAt(first));
+  assertEquals([p.hardAt("dungeon"), p.of(first).medal, p.of(first).best[0].score], [false, 1, 750]);
+  assert(p.add(run(), DAY).hard && p.hardAt("dungeon"));
   assertEquals([p.add(run({ level: "hard" }), DAY).medal, p.add(run(), DAY).medal, p.of(first).medal], [3, 0, 3]);
   assertEquals(p.of(first).best.map((b) => b.score), [1500, 1000, 1000]);
+});
+
+Deno.test("a won run gives the badges of its choice once; a lost one none; what was kept before there were any still counts", () => {
+  const s = store(), p = new Progress(s), way = badgesOf({ level: "normal", relief: "rough", size: "small" });
+  assertEquals([p.add(run({ won: false }), DAY).badges, p.badgesAt(first)], [0, 0]);
+  assertEquals([p.add(run(), DAY).badges, p.badgesAt(first), p.badges("dungeon")], [way, way, 3]);
+  const more = p.add(run({ size: "large", relief: "flat" }), DAY);
+  assertEquals([namesOf(more.badges).map((b) => b.name), countOf(p.badgesAt(first)), p.count("badges")], [["Plat", "Grand"], 5, 5]);
+  assertEquals([p.add(run(), DAY).badges, new Progress(s).badges()], [0, 5]);
+  delete p.kept.places[first].badges;
+  assertEquals(namesOf(p.badgesAt(first)).map((b) => b.name), ["Normal"]);
 });
 
 Deno.test("the experience is what it says, levels follow, and their clothes", () => {
@@ -63,7 +75,7 @@ Deno.test("the experience is what it says, levels follow, and their clothes", ()
   assertEquals(levelOf(xpFor(1) + 5), { level: 2, had: 5, of: xpFor(2) });
   assert(!p.outfits().includes(OUTFITS.at(-1)!));
   p.all = true;
-  assert(p.outfits().length === OUTFITS.length && !p.shut(dungeons.at(-1)!) && p.hardAt(dungeons.at(-1)!.id), "all is open when asked");
+  assert(p.outfits().length === OUTFITS.length && !p.shut(dungeons.at(-1)!) && p.hardAt("dungeon"), "all is open when asked");
 });
 
 Deno.test("a day: its map pays once, its challenges once done, and days follow each other only if one played", () => {
@@ -88,7 +100,7 @@ Deno.test("it is kept over a reload; what cannot be read counts for nothing", ()
   assertEquals(new Progress(s).starsAt(first), 1);
   const broken: Store = { getItem: () => "{oops", setItem: () => { throw new Error("full"); } };
   assertEquals(new Progress(broken).add(run(), DAY).score, 1000);
-  assertEquals([PLACES.length, RELICS.length], [57, 29]);
+  assertEquals([PLACES.length, RELICS.length], [64, 36]);
 });
 
 Deno.test("the relic of a place can be walked to, far from the gate; a mission can be done in the time asked", () => {

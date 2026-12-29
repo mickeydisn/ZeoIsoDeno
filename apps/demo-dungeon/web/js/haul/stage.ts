@@ -3,9 +3,10 @@
  * the drawings of two quarters of the game. Each workshop and each store is told with its tiles. Pure: the kits are given.
  */
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { type Drawings, drawingsOf, type Grown, growSite, inOrder, type Kits, laySite, type Stand } from "../fire/stage.ts";
+import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type Kits, laySite, type Stand } from "../fire/stage.ts";
 import { AROUND, type OutpostStage } from "../outpost.ts";
-import { HAUL_PLACES, HAUL_STEPS, haulFamily, type HaulId } from "./places.ts";
+import { stepsOf } from "../growths.ts";
+import { HAUL_PLACES, haulFamily, lastOf, type HaulId } from "./places.ts";
 
 /** Something one works with: all its tiles, how high it stands. */
 export interface House { kind: string; cells: { x: number; y: number }[]; top: number }
@@ -18,17 +19,17 @@ export interface HaulStage extends OutpostStage {
 const key = (x: number, y: number) => `${x},${y}`;
 
 export const growHaul = (id: HaulId, seed: number, size: DungeonSize, relief: DungeonRelief): Grown[] =>
-  growSite({ id, age: HAUL_PLACES[id].age, family: haulFamily(id), steps: HAUL_PLACES[id].steps, last: HAUL_STEPS[size] }, seed, relief);
+  growSite({ id, age: HAUL_PLACES[id].age, family: haulFamily(id), steps: stepsOf(id, HAUL_PLACES[id].steps, seed, true), last: lastOf(id, size) }, seed, relief);
 
 /** What the workshops draw, and past it what the stores do. */
 export function haulDrawings(id: HaulId, kits: Kits): Drawings {
-  const a = drawingsOf(HAUL_PLACES[id].craft, kits), b = drawingsOf(HAUL_PLACES[id].store, kits);
+  const a = drawingsOf(HAUL_PLACES[id].craft, kits, LIGHT), b = drawingsOf(HAUL_PLACES[id].store, kits, LIGHT);
   return { layer: (name) => a.layer(name) || b.layer(name), faces: (name, turn) => (a.layer(name) ? a : b).faces(name, turn) };
 }
 
-export function haulStage(id: HaulId, seed: number, grown: Grown, draw: Drawings): HaulStage {
-  const { ground, works, stores, breaker } = HAUL_PLACES[id], { tiles, stand, ways } = laySite(ground, haulFamily(id), seed, grown, draw);
-  const used = new Map(stand.filter(({ kind }) => kind in works || kind in stores || kind === breaker).map((s) => [key(s.x, s.y), s]));
+/** What hangs together of one kind. */
+export function housesOf(stand: readonly Stand[]): House[] {
+  const used = new Map(stand.map((s) => [key(s.x, s.y), s]));
   const houses: House[] = [], seen = new Set<string>();
   for (const [k, first] of used) {
     if (seen.has(k)) continue;
@@ -40,11 +41,18 @@ export function haulStage(id: HaulId, seed: number, grown: Grown, draw: Drawings
     }
     houses.push({ kind: first.kind, cells: body.map(({ x, y }) => ({ x, y })), top: Math.max(...body.map((c) => c.top)) });
   }
-  return { tiles: inOrder(tiles), entrances: gate(-1, tiles, stand, ways), out: gate(1, tiles, stand, ways), houses, ways: [...ways].map((k) => { const [x, y] = k.split(",").map(Number); return { x, y }; }) };
+  return houses;
+}
+export const spots = (keys: Iterable<string>) => [...keys].map((k) => { const [x, y] = k.split(",").map(Number); return { x, y }; });
+
+export function haulStage(id: HaulId, seed: number, grown: Grown, draw: Drawings): HaulStage {
+  const { ground, works, stores, breaker } = HAUL_PLACES[id], { tiles, stand, ways } = laySite(ground, haulFamily(id), seed, grown, draw);
+  const houses = housesOf(stand.filter(({ kind }) => kind in works || kind in stores || kind === breaker));
+  return { tiles: inOrder(tiles), entrances: gate(-1, tiles, stand, ways), out: gate(1, tiles, stand, ways), houses, ways: spots(ways) };
 }
 
 /** A way in or out: two tiles side by side past all that stands there, toward the player (-1) or on the other side, as near as may be to the end of a street; open ground beyond. */
-function gate(side: -1 | 1, tiles: ReturnType<typeof laySite>["tiles"], stand: Stand[], ways: ReadonlySet<string>): { x: number; y: number }[] {
+export function gate(side: -1 | 1, tiles: ReturnType<typeof laySite>["tiles"], stand: Stand[], ways: ReadonlySet<string>): { x: number; y: number }[] {
   const far = stand.reduce((m, s) => s.kind === "grove" ? m : Math.max(m, s.y * side), -Infinity);
   const ends = [...ways].map((k) => k.split(",").map(Number)).sort((a, b) => b[1] * side - a[1] * side || Math.abs(a[0]) - Math.abs(b[0]));
   const free = (x: number, y: number) => { const t = tiles.get(key(x, y)); return !!t && !t.solid; };

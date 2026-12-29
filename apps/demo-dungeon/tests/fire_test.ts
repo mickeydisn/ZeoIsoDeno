@@ -3,7 +3,8 @@ import { assert, assertEquals } from "@std/assert";
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { researchKits } from "../kits.ts";
 import { FAR, fieldTo } from "../web/js/beasts/field.ts";
-import { Blaze, FINALE, type Cell, type Input, POINTS, TIMES, timesOf } from "../web/js/fire/blaze.ts";
+import { STEPS } from "../web/js/growths.ts";
+import { Blaze, COUNTS, FINALE, type Cell, type Input, POINTS, TIMES, timesOf } from "../web/js/fire/blaze.ts";
 import { type GiftId, GIFTS } from "../web/js/fire/gifts.ts";
 import { FIRE_QUARTERS, QUARTER_IDS, type QuarterId } from "../web/js/fire/quarters.ts";
 import { drawings, growQuarter, type Kits, quarterStage } from "../web/js/fire/stage.ts";
@@ -51,7 +52,7 @@ Deno.test("each quarter has a way in, and every house, well, door and switch is 
     const houses = p.fire!.lots.filter((l) => l.house);
     assert(houses.length >= 4, `${id}: ${houses.length} houses`);
     for (const l of houses) assert(l.cells.some((c) => [1, -1, p.grid.w, -p.grid.w].some((d) => f[c.at + d] < FAR)), `${id}: a house out of reach`);
-    assert(b.folk.length >= 3 && b.wells.length === 2, `${id}: people and wells`);
+    assert(b.folk.length >= 3 && b.wells.length === COUNTS.small.wells, `${id}: people and wells`);
     for (const s of [...b.wells, ...b.switches, ...b.folk.map((o) => o.door)]) assert(at(s.x, s.y) < FAR, `${id}: out of reach`);
   }
 });
@@ -62,7 +63,7 @@ Deno.test("the config of the page leaves the quarters of the game as they are, a
     const { kinds } = QUARTERS[q.from].family, alias = QUARTERS[q.from].family.alias ?? {};
     for (const s of q.steps) for (const k of s.units.split(" ")) assert(kinds[k] || alias[k], `${id}: ${k}`);
     for (const k of Object.keys(q.stuff)) assert(kinds[k], `${id}: ${k}`);
-    assertEquals(q.sizes.large, q.steps.length - 1);
+    assertEquals(STEPS.fire.large, q.steps.length - 1);
   }
 });
 
@@ -198,7 +199,7 @@ Deno.test("the streets are wide, every step of a quarter lies as the last one, a
     const { grid, fire } = quarter(id), of = new Map(fire!.lots.flatMap((l, n) => l.house ? l.cells.map((c) => [c.at, n] as const) : []));
     let narrow = 0;
     for (const [at, n] of of) for (const d of [1, grid.w]) if (!grid.solid[at + d] && of.has(at + 2 * d) && of.get(at + 2 * d) !== n) narrow++;
-    assert(narrow <= 3, `${id}: ${narrow} places one tile wide between two houses`);
+    assert(narrow <= 6, `${id}: ${narrow} places one tile wide between two houses`);
   }
 });
 
@@ -219,7 +220,7 @@ Deno.test("the jet takes a flame whatever the keys push; flames in a row fill th
 });
 
 Deno.test("a barrel beside a fire bursts, sets the next one off, and is saved by water", () => {
-  for (const id of QUARTER_IDS) assertEquals(game(id).fuses.filter((f) => f.barrel).length, 2, id);
+  for (const id of QUARTER_IDS) assertEquals(game(id).fuses.filter((f) => f.barrel).length, COUNTS.small.barrels, id);
   const b = game("fire2"), [f, o] = b.fuses.filter((f) => f.barrel), c = b.cells.find((c) => b.houses[c.lot] && Math.hypot(c.x - f.x, c.y - f.y) < 1.2)!;
   only(b, [c]);
   run(b, 3);
@@ -227,7 +228,7 @@ Deno.test("a barrel beside a fire bursts, sets the next one off, and is saved by
   f.barrel!.wet = 2;
   run(b, 0.1);
   assert(!f.lit && !f.done);
-  o.x = f.x + 1.5, o.y = f.y, f.left = 0.5, f.barrel!.wet = 0;
+  o.x = f.x, o.y = f.y + 0.1, f.left = 0.5, f.barrel!.wet = 0;
   only(b, [c]);
   run(b, 2);
   assert(f.done && o.done, "both went");

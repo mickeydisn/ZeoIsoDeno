@@ -3,10 +3,11 @@
  * and the drawings are those of the game's own quarters (grow/quarters/craft*.json, store*.json), the recipes those of its
  * rules (iso-config/game-rules), all only read; which ones stand here, and what is special to a map, is of this page alone. Pure data.
  */
-import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { type Family, familyWith, type SiteKind } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
+import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonConfig.ts";
 import { MANNERS } from "../fire/quarters.ts";
+import { STEPS } from "../growths.ts";
 
 /** What makes a map unlike the others. */
 export type Twist = "none" | "mud" | "warm" | "rush" | "steam" | "cuts" | "drone";
@@ -41,7 +42,9 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     works: { slab1: ["=axe", "=torch", "=basket", "=peg"], hearth1: "=cooked_meat" }, stores: { reserve: "Réserve" },
     steps: [
       { units: "slab1 reserve hearth1" }, { units: "slab1 worker reserve", toward: 40 }, { units: "slab1 reserve worker", toward: 210 },
-      { units: "slab1 hearth1 worker", toward: 310 }, { units: "reserve slab1 worker", toward: 120 },
+      { units: "slab1 hearth1 worker", toward: 300 }, { units: "reserve slab1 worker", toward: 120 },
+      { units: "slab1 worker reserve", toward: 75 }, { units: "slab1 reserve worker", toward: 255 },
+      { units: "slab1 hearth1 worker", toward: 345 }, { units: "reserve slab1 worker", toward: 165 },
     ],
   },
   haul2: {
@@ -51,6 +54,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "carpenter granary kiln" }, { units: "smelter reserve worker", toward: 30 }, { units: "engraver granary ropewalk worker", toward: 210 },
       { units: "loom stock stonecutter", toward: 300 }, { units: "reserve tarpit worker", toward: 120 },
+      { units: "smelter reserve worker", toward: 75 }, { units: "engraver granary ropewalk worker", toward: 255 },
+      { units: "loom stock stonecutter", toward: 345 }, { units: "reserve tarpit worker", toward: 165 },
     ],
   },
   haul3: {
@@ -60,6 +65,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "bakery barn forge" }, { units: "framer timber worker", toward: 30 }, { units: "smelter strong waterwheel", toward: 210 },
       { units: "alchemist granary worker", toward: 300 }, { units: "bakery barn forge", toward: 120 },
+      { units: "framer timber worker", toward: 75 }, { units: "smelter strong waterwheel", toward: 255 },
+      { units: "alchemist granary worker", toward: 345 }, { units: "bakery barn forge", toward: 165 },
     ],
   },
   haul4: {
@@ -69,6 +76,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "salt4 market sand4" }, { units: "cone4 ware thing4", toward: 30 }, { units: "paper4 salt carpenter2", toward: 210 },
       { units: "book4 loom2 timber thing4", toward: 300 }, { units: "steel4 ware smelter2", toward: 120 },
+      { units: "cone4 ware thing4", toward: 75 }, { units: "paper4 salt carpenter2", toward: 255 },
+      { units: "book4 loom2 timber thing4", toward: 345 }, { units: "steel4 ware smelter2", toward: 165 },
     ],
   },
   haul5: {
@@ -78,6 +87,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "gear5 iron5 pipe5" }, { units: "tool5 jar5 thing5", toward: 30 }, { units: "foundry5 cellar5 crate5", toward: 210 },
       { units: "draw5 iron5 pulley5 thing5", toward: 300 }, { units: "pot5 cellar5 compass5", toward: 120 },
+      { units: "tool5 jar5 thing5", toward: 75 }, { units: "foundry5 cellar5 crate5", toward: 255 },
+      { units: "draw5 iron5 pulley5 thing5", toward: 345 }, { units: "pot5 cellar5 compass5", toward: 165 },
     ],
   },
   haul6: {
@@ -87,6 +98,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "wire6 rack6 power6" }, { units: "bulb6 cold6 can6 thing6", toward: 30 }, { units: "cannery6 silo6 battery6", toward: 210 },
       { units: "crystal6 vault6 magnet6 thing6", toward: 300 }, { units: "ink6 rack6 wire6", toward: 120 },
+      { units: "bulb6 cold6 can6 thing6", toward: 75 }, { units: "cannery6 silo6 battery6", toward: 255 },
+      { units: "crystal6 vault6 magnet6 thing6", toward: 345 }, { units: "ink6 rack6 wire6", toward: 165 },
     ],
   },
   haul7: {
@@ -96,12 +109,16 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     steps: [
       { units: "alloyfurnace hangar7 plasticworks" }, { units: "hullworks sphere7 thing7", toward: 30 }, { units: "refinery hive7 thing7", toward: 210 },
       { units: "circuitfab hangar7 thing7", toward: 300 }, { units: "fuelplant sphere7 rationplant", toward: 120 },
+      { units: "hullworks sphere7 thing7", toward: 75 }, { units: "refinery hive7 thing7", toward: 255 },
+      { units: "circuitfab hangar7 thing7", toward: 345 }, { units: "fuelplant sphere7 rationplant", toward: 165 },
     ],
   },
 };
 export const HAUL_IDS = Object.keys(HAUL_PLACES) as HaulId[];
 export const isHaul = (id: string): id is HaulId => id in HAUL_PLACES;
-export const HAUL_STEPS: Record<DungeonSize, number> = { small: 1, medium: 2, large: 4 };
+
+/** The last step of a map: the small huts and barns of the first ages take more of them to fill as much ground. */
+export const lastOf = (id: HaulId, size: DungeonSize): number => STEPS.haul[size] + (HAUL_PLACES[id].age < 4 ? 2 : 0);
 
 /** The kinds of its workshops and of its stores as one family, about the yard of the workshops. */
 export function haulFamily(id: HaulId): Family {

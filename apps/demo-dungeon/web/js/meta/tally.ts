@@ -1,6 +1,6 @@
 /**
  * One game while it is played: its three goals as they stand, its score, what is to be counted, and what is to be heard.
- * It only reads the rules of the five games. Pure.
+ * It only reads the rules of the six games. Pure.
  */
 import type { Arena } from "../beasts/arena.ts";
 import type { Role } from "../beasts/catalog.ts";
@@ -8,6 +8,7 @@ import { FAR, fieldTo, tileAt } from "../beasts/field.ts";
 import { HERO_LIFE } from "../beasts/hero.ts";
 import type { Blaze } from "../fire/blaze.ts";
 import { aheadOf, type Round } from "../haul/round.ts";
+import type { Parade } from "../feast/parade.ts";
 import { PACE } from "../stealth/guards.ts";
 import type { Watch } from "../stealth/watch.ts";
 import type { Town } from "../town/town.ts";
@@ -21,9 +22,9 @@ export type Sound = "hit" | "kill" | "boss" | "hurt" | "dodge" | "seal" | "loot"
 const FOE: Record<Role, number> = { hunter: 100, caster: 150, brute: 250, boss: 2000 }, SEAL = 400, DODGED = 100, HEALTH = 1000;
 const TAKEN = 500, UNSEEN = 1500, ALIVE = 300;
 /** Seconds within which time still gives points, and how many each. */
-const QUICK = { dungeon: { small: 240, medium: 330, large: 420 }, points: 5 };
+const QUICK = { dungeon: { small: 330, medium: 420, large: 520 }, points: 5 };
 /** The numbers of the goals; seconds a dungeon may take. */
-export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 120, medium: 160, large: 210 }, wishes: 3, kinds: 7, bonus: 15 };
+export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 160, medium: 220, large: 280 }, line: { small: 14, medium: 18, large: 24 }, wishes: 3, kinds: 7, bonus: 15 };
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** What each game asks, before it begins; the third changes from a place to the next. */
@@ -32,6 +33,7 @@ const ASKED: Record<GameId, [string, string, string[]]> = {
   mission: ["Prends tout et ressors", "Ne te fais jamais repérer", ["Bats le temps du lieu"]],
   fire: ["Éteins tous les feux", "Sauve tous ceux qui appellent", [`Garde ${Math.round(GOALS.stands * 100)} % du quartier debout`, `Éteins ${GOALS.row} flammes d’affilée`, `Noie ${GOALS.wave} flammes d’une grande vague`]],
   haul: ["Fais toutes les livraisons", "Jamais en retard", ["Finis avec de l’avance", `Monte les points à ×${GOALS.times}`]],
+  feast: ["Réunis assez d’invités", "Ramène une longue file d’un coup", ["Trouve tous les timides cachés"]],
   // (the towns go age after age, family after family)
   town: ["Atteins les points demandés", "Finis sans aucun manque", [`Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Atteins +${GOALS.bonus} % de bonus`, `Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Comble ${GOALS.wishes} vœux du conseil`, `Atteins +${GOALS.bonus} % de bonus`]],
 };
@@ -130,6 +132,12 @@ export class Tally {
     const ahead = aheadOf(r.level), ask = askedOf("haul", this.rank);
     this.time = r.time, this.score = r.score, this.counts = { parcels: r.done };
     this.set([ask[0], `${r.done}/${r.count.goal}`, r.won ? "sure" : r.lost ? "lost" : "open"], [ask[1], r.slow ? `${r.slow} en retard` : "", r.slow ? "lost" : "sure"], this.rank % 2 ? reach(ask[2], Math.min(r.longest, GOALS.times), GOALS.times, r.won || r.lost) : [`Finis avec ${ahead} s d’avance`, `${Math.max(0, Math.ceil(r.clock))} s`, r.clock >= ahead ? "sure" : r.won || r.lost ? "lost" : "open"]);
+  }
+
+  feast(p: Parade): void {
+    const ask = askedOf("feast", this.rank), line = GOALS.line[p.made.size];
+    this.time = p.time, this.score = p.score, this.counts = { guests: p.guests };
+    this.set([`Réunis ${p.goal} invités`, `${p.guests}/${p.goal}`, p.guests >= p.goal ? "sure" : p.over ? "lost" : "open"], reach(`Ramène ${line} personnes d’un coup`, p.biggest, line, p.over), reach(ask[2], p.found, p.nooks.length, p.over));
   }
 
   town(t: Town, time: number): void {

@@ -65,9 +65,9 @@ export const TURRET: Sense = { open: 0.62, reach: 7, sees: true, near: 0.5, colo
 
 /** How many of each there are: animals, look-outs, things to take, lamps by night. */
 export const COUNTS: Record<DungeonSize, { guards: number; turrets: number; loot: number; lamps: number }> = {
-  small: { guards: 3, turrets: 1, loot: 3, lamps: 4 },
-  medium: { guards: 4, turrets: 1, loot: 5, lamps: 7 },
-  large: { guards: 6, turrets: 2, loot: 7, lamps: 10 },
+  small: { guards: 3, turrets: 1, loot: 4, lamps: 7 },
+  medium: { guards: 5, turrets: 2, loot: 6, lamps: 10 },
+  large: { guards: 7, turrets: 2, loot: 8, lamps: 14 },
 };
 /** From a place to the next, in the order they open: animals more, and how much sooner all are sure. */
 export const RAMP = { guards: [0, 0, 0, 1, 1, 1, 0, 1], sharp: (rank: number): number => 0.95 + 0.04 * rank };

@@ -1,6 +1,7 @@
 import { quarterRecipe } from "@iso-engine/generator/building/grow/quarters/siteGraph.ts";
 import { type Book, bookOf } from "./web/js/haul/book.ts";
 import { HAUL_PLACES, type HaulId } from "./web/js/haul/places.ts";
+import { FEAST_PLACES, type FeastId } from "./web/js/feast/places.ts";
 import { type TownBook, townBook } from "./web/js/town/book.ts";
 import { type TownId, TOWNS } from "./web/js/town/towns.ts";
 
@@ -41,3 +42,5 @@ export async function haulPack(id: HaulId, dir: string, rules: string): Promise<
 /** What a town of « Ma belle ville » needs: the kits of its quarter, and what the rules say of its blocks. Only read. */
 export const townPack = async (id: TownId, dir: string, rules: string): Promise<{ kits: Record<string, unknown>; book: TownBook }> =>
   ({ kits: await kitsOf([TOWNS[id].from], dir), book: townBook(id, await rulesOf(rules), await itemIcons()) });
+/** What a quarter of « La grande fête » needs: the kits that draw it. Only read. */
+export const feastPack = async (id: FeastId, dir: string): Promise<{ kits: Record<string, unknown> }> => ({ kits: await kitsOf([FEAST_PLACES[id].from], dir) });

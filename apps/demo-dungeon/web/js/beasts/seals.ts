@@ -31,7 +31,7 @@ export const WAVES: Role[][] = [["hunter", "hunter"], ["hunter", "caster"], ["br
 export const RUN = { places: 4, apart: 9, times: 1.9, more: 1.6, reach: 1.4 };
 const PACE = 7.14;
 /** The groups of the camps, in the order they are asked for, the others in larger dungeons; that of the elite (GROUPS in catalog.ts), and the first of the waves. */
-const CAMPS = [1, 3], MORE = [4, 7], ELITE = 2, FIRST = 100;
+const CAMPS = [1, 3], MORE = [5, 8], ELITE = 2, FIRST = 100;
 /** Tiles from the altar a wave comes at; the life a broken seal gives. */
 const FROM = 5, GIVES = 30;
 

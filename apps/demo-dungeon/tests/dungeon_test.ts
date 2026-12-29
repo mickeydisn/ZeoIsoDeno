@@ -50,7 +50,7 @@ Deno.test("the ground is flat, uneven or very uneven, and one still walks to eve
   for (const p of [flat, rough, steep]) {
     const { beasts } = new Arena(p), way = fieldTo(p.grid, p.start.x, p.start.y);
     assertEquals(beasts.filter((b) => b.role === "boss").length, 1);
-    assertEquals([beasts.filter((b) => !b.wave).length, beasts.filter((b) => b.wave).length], [8, 6]);
+    assertEquals([beasts.filter((b) => !b.wave).length, beasts.filter((b) => b.wave).length], [11, 6]);
     // one court of each boost, where one comes to; no ground is left out for the relief
     assertEquals(new Set(p.boosts.map((b) => b.boost)).size, 6);
     assertEquals(p.boosts.length, 6);

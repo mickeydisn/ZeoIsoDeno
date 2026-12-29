@@ -1,6 +1,6 @@
 /**
  * What lies over the picture: the menus (meta/app.ts) until a place is chosen, then the place while it is built, what
- * each of the five games shows while it is played, the pause and the end.
+ * each of the six games shows while it is played, the pause and the end.
  */
 import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
 import { BOOST_TIME } from "./beasts/hero.ts";
@@ -11,6 +11,8 @@ import { type Blaze, KEEP, ROW, timesOf } from "./fire/blaze.ts";
 import { type GiftId, giftName, GIFTS } from "./fire/gifts.ts";
 import { HaulPanel, type Seen } from "./haul/panel.ts";
 import { type Round, timesOf as timesOfRow } from "./haul/round.ts";
+import { FeastPanel } from "./feast/panel.ts";
+import type { Parade } from "./feast/parade.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { endCard, glyph, points } from "./ending.ts";
 import { howTo } from "./howto.ts";
@@ -52,7 +54,7 @@ export interface UiActions extends Omit<AppActions, "play"> {
 /** Runs of a game for which it says how one walks. */
 const TAUGHT = 2;
 const touch = () => matchMedia("(hover: none)").matches;
-const KEYS: Record<Place["game"], string> = { dungeon: "Espace : frapper · Maj : esquiver", mission: "Maj : s’accroupir · Espace : caillou · F : accélérer", fire: "Espace : arroser · E : grande vague", haul: "Espace : prendre et poser", town: "1, 2, 3 : choisir une carte · A : d’autres cartes" };
+const KEYS: Record<Place["game"], string> = { dungeon: "Espace : frapper · Maj : esquiver", mission: "Maj : s’accroupir · Espace : caillou · F : accélérer", fire: "Espace : arroser · E : grande vague", haul: "Espace : prendre et poser", feast: "tu n’as qu’à courir", town: "1, 2, 3 : choisir une carte · A : d’autres cartes" };
 /** Why a fire is lost. */
 const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
   fell: ["Trop de fumée", "Garde tes distances : le jet va loin."],
@@ -120,6 +122,9 @@ export class Ui {
   private jet = round("jet", "drop", "Arroser");
   private wave = round("wave", "wave", "Grande vague");
   private haul: HaulPanel;
+  private feast = new FeastPanel();
+  /** Of a feast: what was said last. */
+  private heard = { news: -9, prize: -9 };
   /** Of a town: its rules, its cards, when it began. */
   private album = new Album(localStorage);
   private town: Town | null = null;
@@ -160,14 +165,14 @@ export class Ui {
     this.app = new App(progress, this.album, pick, settings, { ...act, play: (place, pick, seed) => this.create(place, pick, seed) });
     this.haul = new HaulPanel(act.strike);
     this.panel = new TownPanel({ pick: (i) => this.builds(i), again: () => this.redeals(), card: () => this.reads() });
-    this.shown = { dungeon: [this.bout, this.hero, this.foes, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.score], town: [this.panel.el, this.score] };
+    this.shown = { dungeon: [this.bout, this.hero, this.foes, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.score], feast: [this.feast.el, this.score], town: [this.panel.el, this.score] };
     this.world.append(this.hurt, this.stop, this.title, ...new Set(Object.values(this.shown).flat()), ...this.common, this.busy, this.hint, this.ready, this.rest, this.end);
     for (const el of [this.blow, this.jet]) {
       el.addEventListener("pointerdown", () => act.strike(true));
       for (const off of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(off, () => act.strike(false));
     }
     // (a phone makes no click of a second finger: while one thumb leads the player, the other one still holds the game)
-    addEventListener("pointerup", (e) => {
+    document.addEventListener("pointerup", (e) => {
       if (e.pointerType !== "touch" || e.isPrimary) return;
       const b = (e.target as Element).closest?.("button");
       if (b?.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click();
@@ -203,7 +208,7 @@ export class Ui {
     // (a town that was begun is built from its first stone)
     if (this.place.game === "town" && this.town?.turn) return this.anew = true, this.create(this.place, this.pick, this.seed);
     this.act.tell("start"), this.act.skip();
-    this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0 };
+    this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0 }, this.heard = { news: -9, prize: -9 };
     this.shout.replaceChildren();
     this.state("walk");
     clearTimeout(this.wait);
@@ -431,12 +436,24 @@ export class Ui {
     this.ends(r.won, r.won ? "Tout est livré !" : "Temps écoulé", r.won ? r.slow ? "La journée est sauvée." : "Pas un colis en retard." : "Suis les flèches sans t’arrêter : livrer rend du temps.");
   }
 
+  /** The same of the feast. */
+  marches(p: Parade, seen: Seen): void {
+    if (!this.end.hidden) return;
+    this.tally.feast(p), this.keeps(), this.feast.show(p, WORTH[this.pick.level], seen);
+    if (p.prize.at > this.heard.prize) this.heard.prize = p.prize.at, this.shouts("great", p.prize.n > 1 ? `${p.prize.n} invités !` : "Un invité !", `+${points(p.prize.points * WORTH[this.pick.level])}${p.prize.twice ? "  gâteau ×2" : ""}`);
+    else if (p.news.at > this.heard.news) this.heard.news = p.news.at, this.shouts(p.news.bad ? "next bad" : "next", p.news.big, p.news.small);
+    this.hurt.style.opacity = String(p.over ? 0 : p.clock < 10 ? 0.25 + 0.2 * Math.sin(p.time * 8) : 0);
+    // (the fireworks first)
+    if (!p.over) this.fell = performance.now();
+    else if (performance.now() - this.fell > (p.won ? 2600 : 900)) this.ends(p.won, p.won ? p.guests === p.all ? "Tout le quartier danse !" : "Quelle fête !" : "Le jour se lève", p.won ? `${p.guests} invités, dont ${p.biggest} d’un seul coup.` : p.line.length > 3 ? "Ta file n’est pas rentrée à temps : reviens au feu plus tôt." : `Il manquait ${p.goal - p.guests} invité${p.goal - p.guests > 1 ? "s" : ""}.`);
+  }
+
   /** The end of the game, whatever the game: what it brought is kept, and its card shown. */
   private ends(won: boolean, name: string, says: string, shows?: HTMLElement): void {
     const { tally, place, pick, seed, progress } = this, day = dayOf(new Date());
     // what was asked and was still open when it ended was not reached
     const goals: Goal[] = tally.goals.map((g) => ({ ...g, state: won && g.state === "sure" ? "sure" : "lost" }));
-    const gains = progress.add({ place: place.id, level: pick.level, size: pick.size, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts, daily: seed !== undefined && seed === dailyOf(day).seed }, day);
+    const gains = progress.add({ place: place.id, level: pick.level, size: pick.size, relief: pick.relief, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts, daily: seed !== undefined && seed === dailyOf(day).seed }, day);
     const next = won ? progress.after(place) : null;
     this.end.dataset.game = place.game;
     if (place.game !== "haul") this.act.tell(won ? "won" : "lost");

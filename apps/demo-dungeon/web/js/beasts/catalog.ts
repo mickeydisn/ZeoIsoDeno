@@ -116,7 +116,7 @@ export const FOLK: Record<DungeonId, Folk> = {
 /** The groups of a dungeon, the boss apart. */
 const PACK: Role[] = ["hunter", "hunter", "hunter"], PAIR: Role[] = ["brute", "caster"];
 export const GROUPS: Record<DungeonSize, Role[][]> = {
-  small: [PACK, PAIR, PAIR],
-  medium: [PACK, PAIR, PAIR, PACK, PAIR],
-  large: [PACK, PAIR, PAIR, PACK, PAIR, PAIR, PACK, PAIR],
+  small: [PACK, PAIR, PAIR, PACK],
+  medium: [PACK, PAIR, PAIR, PACK, PAIR, PAIR, PACK],
+  large: [PACK, PAIR, PAIR, PACK, PAIR, PAIR, PACK, PAIR, PACK, PAIR],
 };

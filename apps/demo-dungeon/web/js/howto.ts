@@ -6,6 +6,8 @@ import { FIRE_QUARTERS, type QuarterId, STUFF, type Stuff } from "./fire/quarter
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { FOLK, type SealKind } from "./beasts/catalog.ts";
 import { giftName } from "./fire/gifts.ts";
+import { HUES } from "./feast/draw.ts";
+import { FEAST_PLACES, type FeastId } from "./feast/places.ts";
 import { MARKS } from "./haul/draw.ts";
 import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
 import { h } from "../../../../libs/web/dom.ts";
@@ -38,6 +40,11 @@ const HOW: Record<Place["game"], Line[]> = {
     ["put", "Suis les flèches vertes : pose-les", MARKS.put],
     ["timer", "Chaque livraison te rend du temps. Sans traîner, les points montent jusqu’à ×5"],
   ],
+  feast: [
+    ["house", "Cours devant une porte jaune : toute la maison se lève et te suit", HUES.door],
+    ["feast", "Mène la file au feu de joie. Plus elle est longue, plus elle rapporte", HUES.square],
+    ["close", "Ne coupe pas ta propre file : ceux de derrière s’arrêtent. Repasse vite les chercher", HUES.grump],
+  ],
   town: [
     ["cards", "Choisis une carte par tour : le bloc se construit pour de vrai", "#ffc94a"],
     ["spot", "Chaque bâtiment prend un emplacement. Les cours en ajoutent", "#8fd0ff"],
@@ -68,6 +75,7 @@ function own(p: Place, pick: Choice): Line[] {
     return [["flame", says, "#ff7a4a"], ...bad.map((s): Line => ["flame", `${STUFF[s].name} : ${DOES[STUFF[s].does!]}`, STUFF[s].color]), ["star", `À ramasser : ${gifts.map((g) => giftName(g, age).toLowerCase()).join(", ")}`, "#ffffff"]];
   }
   if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"]];
+  if (p.game === "feast") return [["star", FEAST_PLACES[p.id as FeastId].says, "#ff8ac6"], ["eye", "Un buisson qui rit : un timide s’y cache", HUES.shy], ["box", "Des cadeaux traînent dans les recoins : musique, farandole, gâteau, sablier", HUES.gift], ["people", "Le grognon en bonnet renvoie tes invités au lit : évite-le", HUES.grump]];
   if (p.game === "town") return [["heart", "Comble les vœux du conseil : des points, et une carte de rechange", "#ff8ac6"], ["star", "Le chiffre jaune d’une carte dit ce qu’elle rapporte tout de suite", "#ffc94a"]];
   return [];
 }

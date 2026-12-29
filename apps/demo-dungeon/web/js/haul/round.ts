@@ -8,8 +8,9 @@
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
-import { FAR, type Field, fieldTo, follow, middle, tileAt, wayLeft } from "../beasts/field.ts";
+import { type Field, fieldTo, follow, middle, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
+import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, levelAt, stroll } from "../walk.ts";
 import type { Book, Recipe } from "./book.ts";
@@ -34,8 +35,6 @@ const SPEED = 4.2 * 1.7, LOAD = [1, 0.97, 0.93, 0.89, 0.85];
 export const ARMS = 4;
 /** Tiles about a mark from where one takes and leaves. */
 export const PAD = 1.7;
-/** Tiles between two marks, at least where it can be. */
-const APART = 2.8;
 /** Seconds between two parcels that change hands; that a press is remembered; a workshop works; the breaker sparks. */
 const HAND = 0.11, KEEPS = 0.45, MAKES = 2.6;
 /** Seconds between a delivery and the next one. */
@@ -119,7 +118,7 @@ export class Round {
   private streets: Set<number>;
   private fields = new Map<Site, Field>();
   /** How high the houses stand, by tile. */
-  private tops = new Map<number, number>();
+  private tops: Map<number, number>;
 
   constructor(readonly made: Packed, readonly level: Level) {
     const { haul, grid, start } = made;
@@ -133,10 +132,10 @@ export class Round {
       return s;
     };
     this.gates = { in: site("in", "gate", "Porte des arrivées", start.x, start.y), out: site("out", "gate", "Porte des départs", haul.out.x, haul.out.y) };
-    for (const { cells, top } of haul.houses) for (const c of cells) this.tops.set(c, Math.max(...cells.map((c) => grid.level[c])) * LEVEL_Z + top);
+    this.tops = topsOf(grid, haul.houses);
     const turn = new Map<string, number>(), { works, stores, breaker } = this.place;
     for (const { kind, cells, top } of haul.houses) {
-      const mark = this.mark(cells, field);
+      const mark = doorstep(grid, cells, field, this.tops, this.streets, this.sites);
       if (!mark) continue;
       const mid = cells.map((c) => middle(grid, c)), n = mid.length, z = Math.max(...cells.map((c) => grid.level[c])) * LEVEL_Z;
       const roof = { x: mid.reduce((s, c) => s + c.x, 0) / n, y: mid.reduce((s, c) => s + c.y, 0) / n, z: z + top + 0.5 };
@@ -159,25 +158,8 @@ export class Round {
   /** Tiles to walk from there to a place. */
   far = (s: Site, { x, y }: { x: number; y: number }): number => { const d = wayLeft(this.grid, this.fields.get(s)!, x, y); return d < 1e6 ? d : 99; };
 
-  /** Whether a house stands between that ground and who looks at it: one looks along the tiles' corners, 0.82 down for each. */
-  hidden(x: number, y: number): boolean {
-    const z = this.ground(x, y);
-    for (let k = 1; k <= 10; k++) if ((this.tops.get(tileAt(this.grid, x - k, y - k)) ?? -9) > z + 0.82 * k) return true;
-    return false;
-  }
-  /** The free tile beside a house for its mark: on the side one sees, by a street, away from the others. */
-  private mark(cells: number[], field: Field): { x: number; y: number } | null {
-    const { grid: g } = this, own = new Set(cells), mid = cells.map((c) => middle(g, c)), cx = mid.reduce((s, c) => s + c.x, 0) / mid.length, cy = mid.reduce((s, c) => s + c.y, 0) / mid.length;
-    let best: { x: number; y: number; cost: number } | null = null;
-    for (const c of cells) for (const d of [1, -1, g.w, -g.w, 2, -2, 2 * g.w, -2 * g.w, g.w + 1, g.w - 1, 1 - g.w, -1 - g.w]) {
-      const i = c + d;
-      if (own.has(i) || g.solid[i] || field[i] >= FAR) continue;
-      const { x, y } = middle(g, i), near = Math.min(9, ...this.sites.map((s) => Math.hypot(s.x - x, s.y - y)));
-      const cost = (x - cx + y - cy) * 0.5 + Math.hypot(x - cx, y - cy) * 0.3 + (this.streets.has(i) ? 0 : 1) + (this.hidden(x, y) ? 40 : 0) + Math.max(0, APART - near) * 4 + field[i] * 0.002;
-      if (!best || cost < best.cost) best = { x, y, cost };
-    }
-    return best;
-  }
+  /** Whether a house stands between that ground and who looks at it. */
+  hidden = (x: number, y: number): boolean => hiddenAt(this.grid, this.tops, x, y);
 
   /** The deliveries of the day. */
   private plan(): Task[] {

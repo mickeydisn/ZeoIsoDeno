@@ -1,8 +1,8 @@
-/* What all share, and what lies over the five games while they are played. The menus and the cards are in app.css, the signs in glyphs.css. */
+/* What all share, and what lies over the six games while they are played. The menus and the cards are in app.css, the signs in glyphs.css. */
 :root {
   --gold: #ffc94a; --green: #3fae5a; --deep: #24753a; --red: #e0523f;
   --ground: #1b1a22; --panel: rgba(38, 36, 48, .94); --well: #14131a; --raised: #3a3747; --card: #2a2834; --ink: #fff; --dim: #b9b5c9;
-  --bronze: #d98a4e; --silver: #cfd8e6; --dungeon: #6a55a8; --mission: #2f8a57; --fire: #cf4f22; --haul: #2f6fc0; --town: #c98a1c;
+  --bronze: #d98a4e; --silver: #cfd8e6; --dungeon: #6a55a8; --mission: #2f8a57; --fire: #cf4f22; --haul: #2f6fc0; --town: #c98a1c; --feast: #b23a72;
   /* nothing to press lies nearer than this to an edge: there the phone takes the touch for itself */
   --top: max(14px, env(safe-area-inset-top) + 8px);
   --bottom: max(20px, env(safe-area-inset-bottom) + 10px);
@@ -40,7 +40,7 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .busy { display: flex; align-items: center; gap: 10px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; padding: 10px 18px; border-radius: 16px; background: var(--panel); color: var(--gold); font-size: 16px; text-align: center; }
 .hint { top: auto; bottom: calc(var(--bottom) + 226px); transform: translateX(-50%); font-size: 14px; color: var(--ink); }
 /* the same in all the games: the colour of the game, the points, a row of small facts under them, one line that says what to do */
-.world[data-kind="dungeon"] { --own: var(--dungeon); --low: #3f3070; } .world[data-kind="mission"] { --own: var(--mission); --low: #17522f; } .world[data-kind="fire"] { --own: var(--fire); --low: #7f2c0e; } .world[data-kind="haul"] { --own: var(--haul); --low: #173f73; } .world[data-kind="town"] { --own: var(--town); --low: #7a5008; }
+.world[data-kind="dungeon"] { --own: var(--dungeon); --low: #3f3070; } .world[data-kind="mission"] { --own: var(--mission); --low: #17522f; } .world[data-kind="fire"] { --own: var(--fire); --low: #7f2c0e; } .world[data-kind="haul"] { --own: var(--haul); --low: #173f73; } .world[data-kind="feast"] { --own: var(--feast); --low: #6e2146; } .world[data-kind="town"] { --own: var(--town); --low: #7a5008; }
 .facts { position: absolute; top: calc(var(--top) + 60px); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; padding: 0; min-height: 0; background: none; font-size: 14px; white-space: nowrap; }
 .fact { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px 0 9px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--own); font-weight: 800; font-variant-numeric: tabular-nums; }
 .fact .glyph { width: 17px; height: 17px; color: var(--dim); }
@@ -126,6 +126,9 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 @media (prefers-reduced-motion: reduce) { .blow.wave { animation: none; } }
 /* the deliveries: the clock, how far one is and one line at the top; one picture over the place to go to; one large button */
 .freight { position: absolute; inset: 0; pointer-events: none; }
+.shout .bad b { color: #ff9a8a; }
+.shout .bad span { color: #fff; }
+.feast-ui .task { white-space: nowrap; font-size: 15px; }
 .freight .bar { position: absolute; top: calc(var(--top) + 60px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .freight .facts { position: static; transform: none; }
 .clock { min-width: 42px; font-size: 19px; line-height: 1; text-align: center; }

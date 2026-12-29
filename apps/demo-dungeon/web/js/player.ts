@@ -82,6 +82,12 @@ export class Player {
   get facing(): number {
     return this.heading - Math.PI / 2;
   }
+  /** Held in a frame of an animation, that goes round; upright, looking along -y. */
+  pose(name: string, at: number): void {
+    const poses = this.poses(name), n = poses.length, i = Math.floor(at) % n, { rig } = this;
+    blend(rig.joints, rig.jointNames, poses[i], poses[(i + 1) % n], at - Math.floor(at));
+    this.body.rotation.z = 0;
+  }
   /** (dx, dy): the way it goes on the ground, its length the share of its speed; `low`: crouched. */
   update(dt: number, dx: number, dy: number, held?: Held, low = false): void {
     const go = held ? 0 : Math.hypot(dx, dy), gait = held ? held.name : go > 0.05 ? low ? "Sneak" : "Run" : low ? "Low" : "Idle", { rig } = this;

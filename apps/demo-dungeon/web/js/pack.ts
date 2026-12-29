@@ -4,7 +4,8 @@
  */
 import { DEFAULT_LIGHT, shadeFace, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
 import type { DungeonId, DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { type GrowingDungeon, growSteps } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
+import { type GrowingDungeon } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
+import { STEPS } from "./growths.ts";
 import { type DungeonScene, dungeonScene, LEVEL_Z, sceneOf } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
 import type { Outpost } from "@iso-engine/generator/building/grow/outposts/outpostGraph.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
@@ -19,12 +20,14 @@ import type { QuarterStage } from "./fire/stage.ts";
 import type { Book } from "./haul/book.ts";
 import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
 import type { HaulStage } from "./haul/stage.ts";
+import { FEAST_PLACES, type FeastId } from "./feast/places.ts";
+import type { FeastStage } from "./feast/stage.ts";
 import type { TownStage } from "./town/stage.ts";
 import { type TownId, TOWNS } from "./town/towns.ts";
 
 export interface Wanted {
-  /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), or a town to build. */
-  id: DungeonId | OutpostPeople | QuarterId | HaulId | TownId;
+  /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), homes (a feast), or a town to build. */
+  id: DungeonId | OutpostPeople | QuarterId | HaulId | FeastId | TownId;
   seed: number;
   size: DungeonSize;
   relief: DungeonRelief;
@@ -58,6 +61,8 @@ export interface Packed {
   fire?: Kindling;
   /** Of workshops and stores: what stands there, and what the workshops make. */
   haul?: Yard;
+  /** Of homes: their tiles, and the streets, by the cells of the grid. */
+  feast?: { id: FeastId; houses: { kind: string; cells: number[]; top: number }[]; ways: number[] };
   /** Of a town: the middles of the tiles that shine by night, and of those one strolls on. */
   town?: { id: TownId; lights: { x: number; y: number }[]; ways: { x: number; y: number }[];
     /** What there is to look at: its middle, how wide it is on the screen, how deep on the ground and how high, tiles. */
@@ -131,7 +136,7 @@ export function packDungeon({ id, seed, size, relief }: Omit<Wanted, "id"> & { i
 
 /** A step of a dungeon that grows: only its new ground appears, then only what is built or taken away since the step before moves. */
 export function packStep({ id, seed, step, layout }: GrowingDungeon, was?: Stood): { packed: PackedDungeon; stood: Stood } {
-  const steps = growSteps(id)!, size: DungeonSize = step >= steps.large ? "large" : step >= steps.medium ? "medium" : "small";
+  const steps = STEPS.dungeon, size: DungeonSize = step >= steps.large ? "large" : step >= steps.medium ? "medium" : "small";
   const scene = sceneOf(layout, seed);
   return packScene(scene, dressDungeon(scene, id, seed, size, FOLK[id].arms, was?.boosts ?? []), { id, seed, size }, MATERIALS[id], was);
 }
@@ -156,6 +161,13 @@ export function packHaul(id: HaulId, stage: HaulStage, seed: number, size: Dunge
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x, [a, b] = stage.out;
   const haul: Yard = { id, houses: stage.houses.map((h) => ({ kind: h.kind, top: h.top, cells: h.cells.map(at) })), ways: stage.ways.map(at), out: { x: (a.x + b.x + 1) / 2, y: a.y + 2.5 }, book };
   return { packed: { ...packed, grid: { ...g, climb: 2 }, haul }, stood };
+}
+
+/** The same of homes. */
+export function packFeast(id: FeastId, stage: FeastStage, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
+  const { age } = FEAST_PLACES[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was), { grid: g } = packed;
+  const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x;
+  return { packed: { ...packed, grid: { ...g, climb: 2 }, feast: { id, houses: stage.houses.map((h) => ({ ...h, cells: h.cells.map(at) })), ways: stage.ways.map(at) } }, stood };
 }
 
 /** Tiles seen about a town. */

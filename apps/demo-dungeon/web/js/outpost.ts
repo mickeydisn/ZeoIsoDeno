@@ -5,6 +5,7 @@
 import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/groundSets.ts";
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
+import { outpostGrowthOf, STEPS, untilShut } from "./growths.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { type Outpost, outpostGrowth, REACH } from "@iso-engine/generator/building/grow/outposts/outpostGraph.ts";
 import { type DungeonScene, type DungeonSceneTile, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
@@ -60,7 +61,7 @@ export function outpostStage(o: Outpost, seed: number): OutpostStage {
   return { tiles: [...tiles.values()].sort((a, b) => a.y - b.y || a.x - b.x), entrances: [{ x: gx, y: gy }, { x: gx + 1, y: gy }] };
 }
 
-export const outpostStep = (people: OutpostPeople, size: DungeonSize): number => OUTPOSTS[people].growth.sizes[size];
+export const outpostStep = (_people: OutpostPeople, size: DungeonSize): number => STEPS.outpost[size];
 /** The outpost after each of its steps, up to its size. */
 export const growOutpost = (people: OutpostPeople, seed: number, size: DungeonSize, relief: DungeonRelief): Generator<Outpost, void> =>
-  outpostGrowth(people, seed, outpostStep(people, size), landOf(people, seed, relief, REACH));
+  untilShut(outpostGrowth(people, seed, outpostStep(people, size), landOf(people, seed, relief, REACH), outpostGrowthOf(people, seed)));

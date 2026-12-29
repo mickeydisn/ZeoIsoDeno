@@ -22,6 +22,7 @@ import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
 import { planTiles, tileFaces } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace, KitConf, LookConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { tone } from "@iso-engine/generator/voxelBuilding/tone.ts";
+import { STEPS, stepsOf } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";
 import { widen } from "./widen.ts";
@@ -41,8 +42,8 @@ export interface Growth {
 export interface Grown { made: Made; land: number[] }
 /** The quarter after each of its steps, up to its size, its buildings drawn apart. What finds no room is left out. */
 export function growQuarter(id: QuarterId, seed: number, size: DungeonSize, relief: DungeonRelief): Grown[] {
-  const { from, steps, sizes } = FIRE_QUARTERS[id], { family, age } = QUARTERS[from];
-  return growSite({ id, age, family, steps, last: sizes[size] }, seed, relief);
+  const { from, steps } = FIRE_QUARTERS[id], { family, age } = QUARTERS[from];
+  return growSite({ id, age, family, steps: stepsOf(id, steps, seed, false), last: STEPS.fire[size] }, seed, relief);
 }
 export function growSite(growth: Growth, seed: number, relief: DungeonRelief): Grown[] {
   const all = [...grows(growth, seed, relief)], { kinds } = growth.family, things = Object.keys(kinds).filter((k) => kinds[k].how === "thing").map(cap);
@@ -114,6 +115,8 @@ export interface QuarterStage extends OutpostStage {
 
 /** A face smaller than this is less than a point of the screen, square tiles. */
 const TINY = 0.0003;
+/** The same for the places that are large and seen from farther: half as much to draw. */
+export const LIGHT = 0.0015;
 function areaOf(pts: ColoredFace["pts"]): number {
   let x = 0, y = 0, z = 0;
   pts.forEach((a, i) => {

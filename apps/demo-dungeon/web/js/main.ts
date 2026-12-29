@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
-/** The game page: one of the five games is chosen, its place appears, and one plays in it. What is won is kept (meta/progress.ts). */
+/** The game page: one of the six games is chosen, its place appears, and one plays in it. What is won is kept (meta/progress.ts). */
 import { definitionOf } from "@iso-game/page/definition.ts";
 import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { Controls } from "./controls.ts";
-import { type Choice, LEVEL_IDS, RELIEFS, SIZES, TIMES } from "./meta/app.ts";
+import { type Choice, TIMES } from "./meta/app.ts";
+import { LEVEL_IDS, RELIEFS, SIZES } from "./meta/badges.ts";
 import { type Outfit, Progress } from "./meta/progress.ts";
 import { Noise } from "./noise.ts";
 import type { Packed, Wanted } from "./pack.ts";
@@ -38,6 +39,7 @@ const MAKERS = {
   mission: () => new Worker(new URL("./packWorker.ts", import.meta.url), { type: "module" }),
   fire: () => new Worker(new URL("./fire/quarterWorker.ts", import.meta.url), { type: "module" }),
   haul: () => new Worker(new URL("./haul/haulWorker.ts", import.meta.url), { type: "module" }),
+  feast: () => new Worker(new URL("./feast/feastWorker.ts", import.meta.url), { type: "module" }),
   town: () => new Worker(new URL("./town/townWorker.ts", import.meta.url), { type: "module" }),
 };
 
@@ -50,7 +52,7 @@ const ui: Ui = new Ui(byId("ui"), {
   create({ id, game }, pick, seed) {
     stop();
     view.show(null);
-    view.night = pick.time === "night";
+    view.night = pick.time === "night" || game === "feast";
     maker = MAKERS[game]();
     const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: seed ?? 1 + Math.floor(Math.random() * 1e6) };
     maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
@@ -68,7 +70,7 @@ const ui: Ui = new Ui(byId("ui"), {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
       view.then(data, pick.level);
     };
-    maker.postMessage({ ...wanted, ...(game === "fire" && { kits: new URL("api/kits.json", document.baseURI).href }), ...(game === "haul" && { from: new URL(`api/haul/${id}.json`, document.baseURI).href }) });
+    maker.postMessage({ ...wanted, ...(game === "fire" && { kits: new URL("api/kits.json", document.baseURI).href }), ...((game === "haul" || game === "feast") && { from: new URL(`api/${game}/${id}.json`, document.baseURI).href }) });
   },
   keep: (pick) => writeLocal(KEY, pick),
   start: () => (controls.rest(), view.enter()),
@@ -105,6 +107,10 @@ view.burnt = (blaze) => ui.burns(blaze);
 view.hauled = (round, seen) => {
   for (const e of round.events.splice(0)) noise.tell(e);
   ui.hauls(round, seen);
+};
+view.marched = (parade, seen) => {
+  for (const e of parade.events.splice(0)) if (e !== "feast") noise.tell(e);
+  ui.marches(parade, seen);
 };
 view.found = () => ui.finds();
 view.felt = (near, got) => ui.feels(near, got);

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The end of a game: its card, where the stars, the points and all that was won come one after the other. */
 import { h } from "../../../../libs/web/dom.ts";
+import { namesOf } from "./meta/badges.ts";
 import { type Gains, levelOf, MEDAL_NAMES, titleOf } from "./meta/progress.ts";
 import type { Goal } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
@@ -62,11 +63,11 @@ export function endCard({ won, name, says, goals, gains, shows }: Ending, act: E
   const prize = (look: string, sign: string, what: string, of: string) => late(h("div", { class: `prize ${look}` }, glyph(sign), h("div", {}, h("b", {}, what), h("small", {}, of))), "prize");
   const level = levelOf(gains.xp.to).level, up = level > levelOf(gains.xp.from).level;
   const prizes = [
-    ...(gains.medal ? [prize(`tier${gains.medal}`, "medal", `Médaille ${["", "de bronze", "d’argent", "d’or"][gains.medal]}`, "Pour ce lieu")] : []),
+    ...namesOf(gains.badges).map(({ axis, i, name }) => axis.id === "level" ? prize(`tier${i + 1}`, "medal", `Badge ${name}`, `Médaille ${["de bronze", "d’argent", "d’or"][i]}`) : prize("badge", axis.glyph, `Badge ${name}`, axis.name)),
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
     ...(gains.daily ? [prize("day", "calendar", "Carte du jour gagnée", "Une autre demain")] : []),
     ...gains.opened.map((p) => prize("open", p.game === "town" ? "town" : "lock", p.name, p.game === "town" ? "Ville à bâtir !" : "Nouveau lieu ouvert")),
-    ...(gains.hard ? [prize("open", "sword", "Difficile débloqué", "L’or est à prendre")] : []),
+    ...(gains.hard ? [prize("open", "sword", "Difficile débloqué", "Dans tout ce jeu")] : []),
     ...gains.trophies.map(({ trophy, tier }) => prize(`tier${tier}`, trophy.glyph, trophy.name, `Trophée ${MEDAL_NAMES[tier].toLowerCase()}`)),
     ...gains.quests.map((q) => prize("day", "check", q.says, `Défi réussi : +${q.xp} XP à prendre`)),
     ...(up ? [prize("level", "star", `Niveau ${level}`, titleOf(level))] : []),

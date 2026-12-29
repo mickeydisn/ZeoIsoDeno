@@ -9,9 +9,11 @@ import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { encodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
-import { haulPack, researchKits, townPack } from "../kits.ts";
+import { feastPack, haulPack, researchKits, townPack } from "../kits.ts";
 import { isQuarter, QUARTER_IDS, type QuarterId } from "../web/js/fire/quarters.ts";
 import { drawings, drawingsOf, growQuarter, type Kits, quarterStage } from "../web/js/fire/stage.ts";
+import { FEAST_IDS, FEAST_PLACES, isFeast } from "../web/js/feast/places.ts";
+import { feastStage, growFeast } from "../web/js/feast/stage.ts";
 import { HAUL_IDS, isHaul } from "../web/js/haul/places.ts";
 import { growHaul, haulDrawings, haulStage } from "../web/js/haul/stage.ts";
 import { Growing } from "../web/js/town/stage.ts";
@@ -47,9 +49,10 @@ async function townStage(id: TownId): Promise<OutpostStage> {
   return town.stage(drawingsOf(TOWNS[id].from, kits as Kits));
 }
 
-for (const id of Deno.args[0]?.split(",") ?? [...Object.keys(DUNGEONS), ...PEOPLES, ...QUARTER_IDS, ...HAUL_IDS, ...TOWN_IDS]) {
+for (const id of Deno.args[0]?.split(",") ?? [...Object.keys(DUNGEONS), ...PEOPLES, ...QUARTER_IDS, ...HAUL_IDS, ...FEAST_IDS, ...TOWN_IDS]) {
   const raster = id in DUNGEONS ? dungeonPicture(id, 3, 560, "small").raster 
     : isHaul(id) ? placePicture(haulStage(id, 3, growHaul(id, 3, "small", "flat").at(-1)!, haulDrawings(id, (await haulPack(id, all, rules)).kits as Kits)), 560)
+    : isFeast(id) ? placePicture(feastStage(id, 3, growFeast(id, 3, "small", "flat").at(-1)!, drawingsOf(FEAST_PLACES[id].from, (await feastPack(id, all)).kits as Kits)), 560)
     : isTown(id) ? placePicture(await townStage(id), 420)
     : placePicture(small[isQuarter(id) ? "quarter" : "outpost"](id, 3), 560);
   await Deno.writeFile(new URL(`../web/img/${id}.png`, import.meta.url), await encodePng(raster));

@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
 /** What one hears and feels of the games and of the menus: short notes made on the spot, and the phone that shakes a little. */
 import type { Event as Delivery } from "./haul/round.ts";
+import type { Event as Feast } from "./feast/parade.ts";
 import type { Sound } from "./meta/tally.ts";
 
 /** Of the deliveries, of the other games, of the menus. */
-export type Event = Delivery | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start" | "build" | "wish" | "photo";
+export type Event = Delivery | Exclude<Feast, "feast"> | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start" | "build" | "wish" | "photo";
 
 type Note = [from: number, to: number, long: number, wave: OscillatorType, loud: number, after?: number];
 const NOTES: Record<Event, Note[]> = {
@@ -42,10 +43,18 @@ const NOTES: Record<Event, Note[]> = {
   build: [[180, 90, 0.09, "square", 0.08], [260, 130, 0.09, "square", 0.08, 0.13], [520, 780, 0.12, "triangle", 0.2, 0.3]],
   wish: [[784, 784, 0.09, "triangle", 0.22], [988, 988, 0.09, "triangle", 0.22, 0.09], [1319, 1319, 0.3, "triangle", 0.22, 0.18]],
   photo: [[2200, 900, 0.04, "square", 0.1], [1500, 500, 0.06, "square", 0.1, 0.09]],
+  wake: [[392, 392, 0.08, "triangle", 0.22], [523, 523, 0.08, "triangle", 0.22, 0.07], [659, 659, 0.16, "triangle", 0.22, 0.14]],
+  found: [[1047, 1319, 0.07, "sine", 0.2], [1319, 1568, 0.07, "sine", 0.2, 0.09], [1568, 2093, 0.2, "sine", 0.2, 0.18]],
+  gift: [[784, 784, 0.08, "triangle", 0.24], [1175, 1175, 0.24, "triangle", 0.24, 0.08]],
+  snap: [[600, 120, 0.3, "sawtooth", 0.1]],
+  grump: [[170, 110, 0.18, "square", 0.1], [140, 80, 0.3, "square", 0.1, 0.2]],
+  back: [[500, 760, 0.1, "triangle", 0.2]],
+  arrive: [[523, 523, 0.09, "triangle", 0.26], [659, 659, 0.09, "triangle", 0.26, 0.08], [784, 784, 0.09, "triangle", 0.26, 0.16], [1047, 1047, 0.35, "triangle", 0.28, 0.24]],
+  beat: [[130, 62, 0.11, "sine", 0.16]],
   start: [[330, 330, 0.1, "triangle", 0.22], [494, 494, 0.2, "triangle", 0.22, 0.1]],
 };
 /** Ms the phone shakes, and rests between. */
-const SHAKES: Partial<Record<Event, number[]>> = { take: [12], put: [22], cut: [60, 40, 60], fix: [40], quick: [20, 40, 30], perfect: [25, 35, 25, 35, 50], done: [25], won: [40, 50, 40, 50, 120], lost: [200], hurt: [45], kill: [18], boss: [60, 40, 160], dodge: [15], seal: [30, 40, 30], loot: [15], seen: [60, 40, 60], saved: [25], blast: [120], star: [15], build: [18], wish: [20, 30, 40], photo: [30], level: [30, 40, 30, 40, 80], relic: [20, 30, 60] };
+const SHAKES: Partial<Record<Event, number[]>> = { wake: [20], found: [20, 30, 40], gift: [20, 30, 20], snap: [90], grump: [60, 40, 60], back: [15], arrive: [30, 40, 30, 40, 70], take: [12], put: [22], cut: [60, 40, 60], fix: [40], quick: [20, 40, 30], perfect: [25, 35, 25, 35, 50], done: [25], won: [40, 50, 40, 50, 120], lost: [200], hurt: [45], kill: [18], boss: [60, 40, 160], dodge: [15], seal: [30, 40, 30], loot: [15], seen: [60, 40, 60], saved: [25], blast: [120], star: [15], build: [18], wish: [20, 30, 40], photo: [30], level: [30, 40, 30, 40, 80], relic: [20, 30, 60] };
 
 export class Noise {
   on = true;

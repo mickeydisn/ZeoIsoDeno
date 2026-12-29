@@ -1,8 +1,8 @@
 # Demo Dungeon
 
-Five games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
+Six games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
 about one of eight trading places without being seen), « Panique incendie » (save a research quarter and its people) and « Livraison chrono » (carry goods
-against the clock) and « Ma belle ville » (build one of twenty-eight towns, card by card, and keep its photograph). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
+against the clock), « La grande fête » (wake a quarter at night and lead it to the square) and « Ma belle ville » (build one of twenty-eight towns, card by card, and keep its photograph). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
 
 ## Run
 
@@ -15,7 +15,7 @@ Each creation throws another seed, but on the map of the day. « C’est parti �
 The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
 Keys: arrows or ZQSD; or hold a finger (or the mouse) and pull. Space, J, a short touch or the round button: strike; held, a charged
 blow. Shift, K, the right button of the mouse or « Esquive »: dodge.
-Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the sheet of a place; how fine the pictures are, the sounds, and
+Wheel or two fingers: zoom. Difficulty, ground, size and time are chosen over the path of a game (or on the sheet of a place); how fine the pictures are, the sounds, and
 « Tout débloquer » in the settings (the gear). « Tout débloquer » opens all and changes nothing of what was won.
 
 ## Files
@@ -37,12 +37,15 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
   rules and by the picture; `draw.ts` what is drawn.
 - `web/js/fire/`: the fires. `quarters.ts` the config of the seven quarters, `stage.ts` grown and drawn, in `quarterWorker.ts`;
   `blaze.ts` the rules and their numbers, `gifts.ts` what is found, `draw.ts` what is drawn. `kits.ts` (server): the kits of the game, read only.
+- `web/js/feast/`: the feasts. `places.ts` the seven quarters and the twist of each, `parade.ts` the rules and their numbers, `stage.ts` grown and drawn, in `feastWorker.ts`;
+  `crowd.ts` many people drawn at once, `draw.ts` what is drawn, `panel.ts` the clock and what the line is worth. `web/js/doorstep.ts`: where one stands before a house (deliveries too).
 - `web/js/town/`: the towns. `towns.ts` the twenty-eight (four families, seven ages), `book.ts` what the rules of the game say of each block, `town.ts` the
   cards, the points and their numbers, `stage.ts` how it grows (in `townWorker.ts`), `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks, `panel.ts` the cards and the postcard.
 - `web/img/`: the pictures of the places, written by `tools/pictures.ts`.
 
-- `web/js/meta/`: what holds the five games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
-  `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `album.ts` the photographs of the towns, `app.ts` the menus.
+- `web/js/growths.ts`: how far each kind of place grows by size (`STEPS`), and how the seed turns and mixes its steps.
+- `web/js/meta/`: what holds the six games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
+  `badges.ts` the nine badges of a place, `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `album.ts` the photographs of the towns, `app.ts` the menus.
 - `web/js/ui.ts` what lies over a game, `ending.ts` the card at its end, `howto.ts` how each is played, `noise.ts` the sounds and the shaking of the phone.
 - `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `glyphs.css` the signs.
   What is pressed is at least 56 px each way and 14 px from an edge (`--top` … in `demo.css`).
@@ -50,10 +53,11 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
 ## The progress
 
 - Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs. The stars of a game open its next places (`OPENS`).
-- A medal by the highest difficulty won: bronze, silver, gold. The hard one opens once the place was won in normal, and its points count half as much again (`WORTH`).
+- Nine badges for each place (`badges.ts`): three difficulties, three grounds, three sizes. A won run gives the three of its choice. The menus show which one has.
+- The hard difficulty of a game opens once one of its places was won in normal, and its points count half as much again (`WORTH`).
 - The three best scores of each place are kept, and the best is to be beaten.
-- A relic is hidden in each place but the towns, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 29 to find.
-- Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Twelve trophies in three steps (`TROPHIES`).
+- A relic is hidden in each place but the towns, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 36 to find.
+- Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Sixteen trophies in three steps (`TROPHIES`).
 - Each day three challenges (`ASKS`), whose reward is to be taken, and a map that is the same for all, open even where the path is shut.
 
 ## The towns
@@ -66,6 +70,10 @@ Each turn, three cards: a touch builds the block for good, by the growing of Iso
 - Points asked for: the median of quick players on the same seed, by the difficulty (`town.ts`).
 - At the end the evening falls, and the photograph goes to the album if the town is won and beats the one before.
 - Opened by the other games (`keyOf` in `places.ts`): homes by the dungeons, stores by the missions, workshops by the deliveries, knowledge by the fires, each age by a star in the place of that rank. The first is always open.
+
+## The sizes
+
+`STEPS` in `growths.ts`. The seed changes the map at every start: the steps are turned, and where their order is free, mixed. The fires keep their order, for the rocket. The map of the day has its own seed.
 
 ## The appearing
 
@@ -142,6 +150,16 @@ The recipes are those of the rules (`iso-config/game-rules`), read by the server
 - Each delivery gives back time after how far it was to walk (`HARD`), never more than `most`, and less from a map to the next (`RAMP`); a quick one raises the points up to ×5, a warm or a gold one gives seconds besides.
 - A twist by map: mud, warm goods, gold, coal besides, cuts of the current, a drone.
 
+## The feast
+
+« La grande fête »: homes of the game about a square, always by night. One only runs: no button.
+
+- Who passes a door (`PAD`) wakes who sleeps behind it; they follow on the very way one took. A long house has several doors.
+- At the square all of the line counts at once: 20 points each and 5 times their number squared (`worth`). Goal and seconds: `HARD`, `COUNTS`.
+- Who crosses the own line (not its first `FREE` tiles) loses all behind; they wait some seconds, then go back to bed. Touched, they come along again.
+- The grump strolls, goes to the line when it sees it, and sends to bed all from where it touches it.
+- In the nooks: bushes that giggle (who hides, 150 points) and gifts (`GIFTS`: music, a chain nothing cuts, a cake that doubles, time).
+
 ## The beasts
 
 Each dungeon has its own fight, put together in `catalog.ts` (`FOLK`) from a library:
@@ -171,4 +189,4 @@ The weapons (`WEAPONS` in `hero.ts`): the sword, always there, and nine others, 
 15 seconds, one at a time: lance, staff, hammer (stuns, breaks shields), boomerang, knives, dagger (gives life back),
 lightning (goes from one to the next), bombs, frost (slows).
 
-The sizes (and the grounds: `reliefs`) are in `libs/engine/generator/building/grow/dungeons/_layout.json` (`sizes`).
+The grounds (`reliefs`) are in `libs/engine/generator/building/grow/dungeons/_layout.json`; the sizes of the demo in `web/js/growths.ts`.
