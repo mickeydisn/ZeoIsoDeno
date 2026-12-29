@@ -3,7 +3,8 @@
  * or the mouse held on the picture: how far it went from where it was put down is the way to go. A short
  * touch, the space bar or J is a blow, held a charged one; Shift, K or the right button of the mouse a dodge. In a mission the blow throws a pebble, and the dodge crouches: the keys while they are held; F makes it go faster. In a fire the blow is water: a pointer held on a flame goes there and
  * sprays it (beside one in reach too), E calls the great wave, the right button sprays where the mouse is. With deliveries the blow takes a crate, held
- * one after the other, and the dodge puts them all away. While nobody walks, the same finger moves the view. Two fingers and the wheel zoom.
+ * one after the other, and the dodge puts them all away. While nobody walks, the same finger moves the view. Two fingers and the wheel zoom. Over a town, where nobody walks, a short
+ * touch says where to build.
  */
 import type { DungeonView } from "./scene.ts";
 import { onGround } from "./walk.ts";
@@ -71,7 +72,7 @@ export class Controls {
     const up = (e: PointerEvent) => {
       const { from } = this;
       if (this.sprays?.id === e.pointerId) this.dry();
-      if (e.type === "pointerup" && from?.id === e.pointerId && e.timeStamp - from.at < TOUCH && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= STILL) view.once = true;
+      if (e.type === "pointerup" && from?.id === e.pointerId && e.timeStamp - from.at < TOUCH && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= STILL) view.once = true, view.press(e.clientX, e.clientY);
       this.fingers.delete(e.pointerId);
       if (this.from?.id === e.pointerId) this.from = null;
       this.steer();

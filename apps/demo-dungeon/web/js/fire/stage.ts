@@ -72,8 +72,8 @@ export interface Drawings {
   faces: (name: string, turn: number) => { seen: ColoredFace[]; top: number };
 }
 export const drawings = (id: QuarterId, kits: Kits): Drawings => drawingsOf(FIRE_QUARTERS[id].from, kits);
-/** The same of any quarter of the game. */
-export function drawingsOf(from: string, kits: Kits): Drawings {
+/** The same of any quarter of the game; faces under `tiny` square tiles are left out. */
+export function drawingsOf(from: string, kits: Kits, tiny = TINY): Drawings {
   const graph = quarterGraph(from), recipe = quarterRecipe(from);
   const look: LookConf = {
     version: 1, building: from, description: "", seed: recipe.seed3d ?? 1,
@@ -90,7 +90,7 @@ export function drawingsOf(from: string, kits: Kits): Drawings {
       const id = `${name} ${turn % 4}`, had = made.get(id), plan = plans.get(name);
       if (had) return had;
       const all = plan ? tileFaces(look, plan, 0).map((f): ColoredFace => ({ pts: f.pts.map((p) => turnPoint(p, turn)), color: f.color })) : [];
-      const own = { seen: all.filter((f) => polyNormal(f.pts).reduce((s, n, i) => s + n * TO_CAMERA[i], 0) > 1e-9 && areaOf(f.pts) > TINY), top: topOf(all) };
+      const own = { seen: all.filter((f) => polyNormal(f.pts).reduce((s, n, i) => s + n * TO_CAMERA[i], 0) > 1e-9 && areaOf(f.pts) > tiny), top: topOf(all) };
       made.set(id, own);
       return own;
     },

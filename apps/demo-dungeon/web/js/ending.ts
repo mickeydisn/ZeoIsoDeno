@@ -14,6 +14,8 @@ export interface Ending {
   says: string;
   goals: Goal[];
   gains: Gains;
+  /** What there is to see of it: the photograph of a town. */
+  shows?: HTMLElement;
 }
 /** `next`: null: there is none open. */
 export interface EndActions { again(): void; next: (() => void) | null; menu(): void; tell(e: Event): void }
@@ -45,7 +47,7 @@ export function xpBar(from: number, to: number, tell?: (e: Event) => void, wait 
 }
 
 /** The card, made anew for each end. */
-export function endCard({ won, name, says, goals, gains }: Ending, act: EndActions): HTMLElement {
+export function endCard({ won, name, says, goals, gains, shows }: Ending, act: EndActions): HTMLElement {
   let when = FIRST;
   const late = <T extends HTMLElement>(el: T, sound?: Event): T => {
     el.classList.add("late"), el.style.animationDelay = `${when}s`;
@@ -63,7 +65,7 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
     ...(gains.medal ? [prize(`tier${gains.medal}`, "medal", `Médaille ${["", "de bronze", "d’argent", "d’or"][gains.medal]}`, "Pour ce lieu")] : []),
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
     ...(gains.daily ? [prize("day", "calendar", "Carte du jour gagnée", "Une autre demain")] : []),
-    ...gains.opened.map((p) => prize("open", "lock", p.name, "Nouveau lieu ouvert")),
+    ...gains.opened.map((p) => prize("open", p.game === "town" ? "town" : "lock", p.name, p.game === "town" ? "Ville à bâtir !" : "Nouveau lieu ouvert")),
     ...(gains.hard ? [prize("open", "sword", "Difficile débloqué", "L’or est à prendre")] : []),
     ...gains.trophies.map(({ trophy, tier }) => prize(`tier${tier}`, trophy.glyph, trophy.name, `Trophée ${MEDAL_NAMES[tier].toLowerCase()}`)),
     ...gains.quests.map((q) => prize("day", "check", q.says, `Défi réussi : +${q.xp} XP à prendre`)),
@@ -72,7 +74,7 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
   ];
   const button = (look: string, sign: string, label: string, press: () => void) => h("button", { type: "button", class: look, onclick: press }, glyph(sign), h("span", {}, label));
   return h("div", { class: `final ${won ? "won" : "lost"}`, attrs: { role: "dialog", "aria-label": name } },
-    stars, h("h1", {}, name), h("p", {}, says), sum, asks,
+    stars, h("h1", {}, name), h("p", {}, says), ...(shows ? [shows] : []), sum, asks,
     h("div", { class: "gain-xp" }, xpBar(gains.xp.from, gains.xp.to, act.tell, 0.7), h("small", {}, `+${gains.xp.to - gains.xp.from} XP`)),
     ...(prizes.length ? [h("div", { class: "prizes" }, ...prizes)] : []),
     h("div", { class: "acts" },

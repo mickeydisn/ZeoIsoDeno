@@ -23,6 +23,7 @@ import { Blaze } from "./fire/blaze.ts";
 import { Brigade } from "./fire/draw.ts";
 import { Freight } from "./haul/draw.ts";
 import { Round } from "./haul/round.ts";
+import { Life, shining } from "./town/life.ts";
 import { blockedMap, DOTS, type Grid, levelAt, SLIM, stroll, walk } from "./walk.ts";
 
 /** Tiles a second: the player of Iso game 2 when it runs (game-iso2, play/walk.ts: SPEED x RUN). */
@@ -37,9 +38,13 @@ const STOP = { hero: 0.09, boss: 0.05, beast: 0.03 }, SHAKE = { hero: 0.28, boss
 /** Tiles beside a flame a press still means it. */
 const BESIDE = 2.4;
 const ZOOM_MIN = 5, ZOOM_MAX = 130, NEAR = 58, OVERSEE = 46;
+/** How dark a town gets. */
+const EVENING = 0.75;
 /** The middle of the player over its feet. */
 const WAIST = 0.45;
 const OUT = new THREE.Vector3(...TO_CAMERA).normalize();
+/** How much of its height one sees of what stands, from there. */
+const FLAT = Math.hypot(OUT.x, OUT.y);
 /** On the ground: to the right of the screen, and up it. */
 const RIGHT = new THREE.Vector3(1, -1, 0).normalize(), UP = OUT.clone().cross(RIGHT);
 
@@ -172,6 +177,18 @@ export class DungeonView {
   private brigade: Brigade | null = null;
   /** The workshops, the stores and the carts, once all stands. */
   private freight: Freight | null = null;
+  /** Who strolls in the town one builds; from one of its steps to the next they stay. */
+  private life: Life | null = null;
+  /** How dark it is over a town, and is to be. */
+  private eve = 0;
+  /** Told of each picture of a town. */
+  raised: () => void = () => {};
+  /** Told of the tile that was pressed, as long as a town is built. */
+  planted: ((at: { x: number; y: number }) => void) | null = null;
+  /** Css px the menus take over a town, above and below. */
+  room = { top: 130, bottom: 150 };
+  /** Ms until which the view stays where a finger put it. */
+  private mine = 0;
   /** What is hidden there; told when it is taken. */
   relic: Relic | null = null;
   found: () => void = () => {};
@@ -290,6 +307,7 @@ export class DungeonView {
     if (this.patrol) this.scene.remove(this.patrol.group), this.patrol.dispose(), this.patrol = null, this.uniforms.uLight.value?.dispose();
     if (this.brigade) this.scene.remove(this.brigade.group), this.brigade.dispose(), this.brigade = null, this.uniforms.uFire.value = this.uniforms.uLight.value = null;
     if (this.freight) this.scene.remove(this.freight.group), this.freight.dispose(), this.freight = null, this.uniforms.uFire.value = this.uniforms.uLight.value = null;
+    if (this.life && !(made?.town && more)) this.scene.remove(this.life.group), this.life.dispose(), this.life = null;
     this.bury();
     this.uniforms.uFires.value = 0, this.paused = false;
     this.dusk(0), this.uniforms.uMarks.value = 0;
@@ -309,10 +327,11 @@ export class DungeonView {
     else if (made.mission && isLast(made)) this.guard(new Watch({ ...made, mission: made.mission }, level, this.night), made.built);
     else if (made.fire && isLast(made)) this.kindle(new Blaze(made, level), made.built);
     else if (made.haul && isLast(made)) this.load(new Round(made, level), made.built);
+    else if (made.town) this.dwell(made);
     // somebody who asked for less motion sees it whole at once
     this.uniforms.uTime.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? made.shown : 0;
     this.stands = false;
-    this.fit();
+    if (!more || performance.now() > this.mine) this.fit();
     if (!more) this.jump();
     this.shows(made);
   }
@@ -347,6 +366,54 @@ export class DungeonView {
     this.freight = new Freight(round, born), this.scene.add(this.freight.group);
     u.uFires.value = round.place.twist === "mud" ? 1 : 0, u.uFire.value = this.freight.marks, u.uLight.value = this.freight.light;
   }
+  /** Its people, and its lights if it is night. */
+  private dwell(made: Packed): void {
+    if (!this.life) this.life = new Life(), this.scene.add(this.life.group), this.darkness = this.eve = this.night ? EVENING : 0;
+    this.life.set(made), this.uniforms.uLight.value?.dispose();
+    const { data, fine } = shining(made);
+    this.uniforms.uLight.value = this.map(data, made.grid, fine), this.dusk(this.darkness);
+  }
+  /** Of the town, as it is now: it goes on from a step to the next. */
+  private darkness = 0;
+  /** The flag of a town. */
+  flag(at: { x: number; y: number } | null): void {
+    this.life?.plant(at), this.dirty = true;
+  }
+  /** The tile under a point of the window, on the ground as it lies there. */
+  tileUnder(x: number, y: number): { x: number; y: number } {
+    const { made } = this, p = new THREE.Vector3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, 0).unproject(this.camera), at = (z: number) => { const k = (p.z - z) / OUT.z; return { x: Math.floor(p.x - OUT.x * k), y: Math.floor(p.y - OUT.y * k) }; };
+    let tile = at(0);
+    for (let n = 0; made && n < 3; n++) tile = at(Math.max(0, levelAt(made.grid, tile.x + 0.5, tile.y + 0.5)) * LEVEL_Z);
+    return tile;
+  }
+  press(x: number, y: number): void {
+    if (this.made?.town && !this.paused) this.planted?.(this.tileUnder(x, y));
+  }
+  /** All that is asked for stands. */
+  get still(): boolean {
+    return !this.queue.length && !!this.made && this.uniforms.uTime.value >= this.made.built;
+  }
+  /** The evening falls on the town that is done, and its feast begins. */
+  celebrate(): void {
+    if (!this.made || !this.life) return;
+    const { x, y, wide } = this.made.town!.frame;
+    this.eve = EVENING, this.mine = 0, this.flag(null), this.fit();
+    if (!this.calm) this.life.celebrate(x, y, wide);
+  }
+  /** A picture of the town, four by three, `wide` px across, as an address. */
+  photo(wide: number): string {
+    if (!this.made?.town) return "";
+    const { x, y, wide: over, deep, tall } = this.made.town.frame, w = Math.min(innerWidth, innerHeight * 4 / 3), h = w * 3 / 4;
+    const zoom = Math.min(NEAR, w / over, h / (deep * OUT.z + tall * FLAT)), at = new THREE.Vector3(x, y, tall * 0.5);
+    aimCamera(this.camera, at, zoom, innerWidth, innerHeight), this.renderer.render(this.scene, this.camera);
+    const { width, height } = this.canvas, k = width / innerWidth, to = document.createElement("canvas");
+    to.width = wide, to.height = wide * 3 / 4;
+    // (at once: what is drawn is gone after this turn)
+    to.getContext("2d")!.drawImage(this.canvas, (width - w * k) / 2, (height - h * k) / 2, w * k, h * k, 0, 0, to.width, to.height);
+    this.dirty = true;
+    return to.toDataURL("image/jpeg", 0.78);
+  }
+
   /** The relic of the place before is gone. */
   private bury(): void {
     if (this.relic) this.scene.remove(this.relic.group), this.relic.dispose(), this.relic = null;
@@ -361,6 +428,11 @@ export class DungeonView {
   fit(): void {
     if (!this.made) return;
     const { x0, x1, y0, y1 } = this.made.box, wide = (x1 - x0 + y1 - y0) * Math.SQRT1_2;
+    if (this.made.town) {
+      const { x, y, wide, deep, tall } = this.made.town.frame, { top, bottom } = this.room, free = Math.max(120, innerHeight - top - bottom), zoom = Math.max(ZOOM_MIN, Math.min(NEAR, innerWidth / wide, free / (deep * OUT.z + tall * FLAT)));
+      this.aim = { at: new THREE.Vector3(x, y, tall * 0.5).addScaledVector(UP, (top - bottom) / 2 / zoom), zoom };
+      return;
+    }
     // the menus take the top and the bottom
     const zoom = Math.max(ZOOM_MIN, Math.min(innerWidth / (wide + 2), (innerHeight - 170) / (wide * OUT.z + 6)));
     // (the large button is lower than the title is high)
@@ -373,6 +445,8 @@ export class DungeonView {
   /** The player stands before the gate; the dungeon is whole at once. */
   enter(): void {
     if (!this.made) return;
+    // nobody walks in a town: one looks at it from above
+    if (this.made.town) return this.fit();
     const { start, grid, shown } = this.made;
     this.uniforms.uTime.value = Math.max(this.uniforms.uTime.value, shown);
     this.at = { ...start, z: Math.max(0, levelAt(grid, start.x, start.y)) * LEVEL_Z };
@@ -461,7 +535,7 @@ export class DungeonView {
   /** The view moved by hand, css px: only while nobody walks. */
   drag(dx: number, dy: number): void {
     if (this.at) return;
-    this.aim = null;
+    this.aim = null, this.mine = performance.now() + 6000;
     // on the ground: a px up the screen is longer there
     this.look.addScaledVector(RIGHT, -dx / this.zoom).addScaledVector(new THREE.Vector3(Math.SQRT1_2, Math.SQRT1_2, 0), dy / this.zoom / OUT.z);
     this.dirty = true;
@@ -470,6 +544,7 @@ export class DungeonView {
     const to = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (this.aim?.zoom ?? this.zoom) * k));
     if (this.aim) this.aim.zoom = to;
     else this.zoom = to;
+    this.mine = performance.now() + 6000;
     this.dirty = true;
   }
 
@@ -477,7 +552,7 @@ export class DungeonView {
     requestAnimationFrame(this.frame);
     const real = Math.min(0.05, (now - this.was) / 1000), dt = this.at && this.stop > 0 ? real * 0.12 : real, { made, at, uniforms } = this;
     this.was = now;
-    if (this.paused && this.at) {
+    if (this.paused && (this.at || this.life)) {
       if (this.dirty) this.dirty = false, this.draw();
       return;
     }
@@ -533,6 +608,10 @@ export class DungeonView {
         boss: boss && boss.life > 0 && !["rest", "home"].includes(boss.state) ? { name: arena.folk.name, life: boss.life / boss.whole, wild: boss.phase === 2, struck: boss.struck } : null,
       });
       this.follow(dt);
+    } else if (made && this.life) {
+      const { eve } = this;
+      if (this.darkness !== eve) this.dusk(this.darkness = eve > this.darkness ? Math.min(eve, this.darkness + dt * 0.9) : eve);
+      this.life.update(dt), this.dirty = true, this.raised();
     } else if (made && this.herd) this.herd.arena.update(dt, null), this.dirty = true;
     if (this.at && this.relic) {
       const { relic } = this;

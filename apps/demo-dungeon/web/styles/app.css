@@ -3,6 +3,7 @@
 .app[data-game="mission"] { background: radial-gradient(120% 60% at 50% 0, #1f5a3c, var(--ground) 70%); }
 .app[data-game="fire"] { background: radial-gradient(120% 60% at 50% 0, #7a3219, var(--ground) 70%); }
 .app[data-game="haul"] { background: radial-gradient(120% 60% at 50% 0, #1f467a, var(--ground) 70%); }
+.app[data-game="town"] { background: radial-gradient(120% 60% at 50% 0, #8a5a12, var(--ground) 70%); }
 .topbar { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; padding: var(--top) max(12px, var(--right)) 6px max(12px, var(--left)); }
 .topbar h1 { flex: 1; }
 .topbar .sq { background: rgba(255, 255, 255, .1); }
@@ -39,7 +40,7 @@ small { color: var(--dim); font-size: 12px; font-weight: 600; }
 .today small { color: #e6e2f2; }
 .today .glyph { width: 26px; height: 26px; }
 .today.won .glyph { color: #7dff9a; }
-.dungeon { --own: var(--dungeon); } .mission { --own: var(--mission); } .fire { --own: var(--fire); } .haul { --own: var(--haul); }
+.dungeon { --own: var(--dungeon); } .mission { --own: var(--mission); } .fire { --own: var(--fire); } .haul { --own: var(--haul); } .town { --own: var(--town); }
 .col:has(> .games) { min-height: 100%; justify-content: space-evenly; }
 .games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .game { aspect-ratio: 1; min-width: 0; flex-direction: column; justify-content: flex-end; gap: 1px; padding: 10px 12px 12px; border-radius: 24px; text-align: center; overflow: hidden; background: linear-gradient(transparent 30%, var(--own) 72%), var(--place) var(--at) / 210% no-repeat, var(--under); box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); }
@@ -54,6 +55,10 @@ small { color: var(--dim); font-size: 12px; font-weight: 600; }
 .game.mission { --under: #24382c; --place: url("../img/dune_nomads.png"); --at: 46% 32%; }
 .game.fire { --under: #3b2620; --place: url("../img/fire3.png"); --at: 26% 34%; }
 .game.haul { --under: #22303f; --place: url("../img/haul3.png"); --at: 48% 30%; }
+.game.town { --under: #3a3020; --place: url("../img/home6.png"); --at: 50% 40%; grid-column: 1 / -1; aspect-ratio: 2.9; background: linear-gradient(95deg, var(--own) 22%, transparent 70%), var(--place) 100% 42% / 62% no-repeat, var(--under); align-items: flex-start; text-align: left; }
+.game.town .sign { background: rgba(0, 0, 0, .3); }
+@media (min-height: 481px) and (max-height: 880px) { .game { aspect-ratio: 1.14; } .col:has(> .games) { gap: 10px; } }
+.game.town .share { max-width: 46%; }
 .go { gap: 14px; min-height: 66px; border-radius: 22px; font-size: 22px; line-height: 1.1; text-align: left; }
 .go .glyph { width: 28px; height: 28px; }
 .go small { color: #e2ffe9; font-size: 13px; }
@@ -81,6 +86,50 @@ small { color: var(--dim); font-size: 12px; font-weight: 600; }
 .tier1 { color: var(--bronze); } .tier2 { color: var(--silver); } .tier3 { color: var(--gold); }
 .no { animation: no .35s; }
 @keyframes no { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+/* the towns: a page of an album, a column for each family, a line for each age */
+.album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.family { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 2px 7px; border-radius: 16px; background: var(--own); text-align: center; }
+.family b { font-size: 13px; line-height: 1.1; }
+.family small { display: flex; align-items: center; gap: 3px; color: #f1eefa; font-size: 10px; }
+.family small .glyph { width: 11px; height: 11px; }
+.snap { flex-direction: column; gap: 0; min-width: 0; padding: 4px 4px 20px; border-radius: 12px; background: var(--card); box-shadow: 0 3px 0 #0f0e14; }
+.snap img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: rgba(0, 0, 0, .28); }
+.snap em { position: absolute; top: 7px; left: 7px; min-width: 18px; height: 18px; border-radius: 9px; background: rgba(0, 0, 0, .6); font-size: 11px; line-height: 18px; font-weight: 800; }
+.snap .stars { position: absolute; left: 0; right: 0; bottom: 4px; justify-content: center; gap: 1px; }
+.snap .stars i { width: 13px; height: 13px; }
+.snap .coin { right: 1px; bottom: 15px; width: 24px; height: 24px; }
+.snap .coin .glyph { width: 15px; height: 15px; }
+.snap.has { background: #f7f2e6; }
+.snap.has .stars i { color: #cbc2ab; }
+.snap.has .stars .on { color: #dd9a10; }
+.snap.now { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 3px #7a5a12; }
+.snap.shut { padding-bottom: 4px; background: #211f2a; }
+.snap.shut img { filter: grayscale(1) brightness(.5); }
+.snap .bolt > .glyph { width: 22px; height: 22px; color: var(--own); filter: brightness(1.5); }
+.postcard { margin: 0; padding: 8px 8px 0; border-radius: 6px; background: #fbf7ec; color: #2b2620; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
+.postcard img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.postcard figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 4px 9px; text-align: left; }
+.postcard b { font-size: 15px; line-height: 1.15; }
+.postcard small { flex: none; color: #8a7f6a; }
+.shows { display: flex; flex-direction: column; gap: 12px; }
+.shows .postcard { width: 88%; margin: 2px auto; transform: rotate(-1.6deg); }
+.final .postcard { animation: photo .55s backwards .1s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes photo { from { opacity: 0; transform: rotate(9deg) scale(1.35); } }
+.facts-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.facts-list li { display: flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px; border-radius: 13px; background: rgba(0, 0, 0, .3); font-size: 13px; text-align: left; line-height: 1.2; }
+.facts-list .glyph { width: 17px; height: 17px; color: var(--dim); }
+.facts-list b { font-size: 15px; white-space: nowrap; }
+.facts-list span { color: #d8d3e6; }
+.facts-list .good b, .facts-list .good .glyph { color: #7dff9a; }
+.facts-list .bad b, .facts-list .bad .glyph { color: #ff8a7a; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.photos button { padding: 0; background: none; text-align: left; }
+.photos .postcard { width: 100%; padding: 6px 6px 0; }
+.photos b { font-size: 12px; } .photos small { font-size: 11px; }
+.bill { display: flex; flex-direction: column; gap: 2px; }
+.bill li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bill .good b { color: #7dff9a; } .bill .bad b { color: #ff8a7a; }
+.bill .all { border: 0; font-size: 20px; font-weight: 800; } .bill .all b { color: var(--gold); }
 /* the challenges */
 .streak { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 22px; background: linear-gradient(100deg, #b5441c, #55281e); font-size: 17px; font-weight: 800; }
 .streak .glyph { width: 40px; height: 40px; color: #ffb52e; }
@@ -213,11 +262,13 @@ summary { padding: 8px; text-align: center; cursor: pointer; }
 @keyframes slides { from { transform: translateY(60%); opacity: 0; } }
 @keyframes medal { from { opacity: 0; transform: scale(2.6) rotate(-30deg); } }
 @keyframes toast { 0%, 100% { opacity: 0; transform: translate(-50%, -20px); } 12%, 85% { opacity: 1; transform: translate(-50%, 0); } }
-@media (prefers-reduced-motion: reduce) { .final, .late, .medals .late, .rises, .quest .main { animation: none; } }
-/* a low screen: the four games in one row */
+@media (prefers-reduced-motion: reduce) { .final, .final .postcard, .late, .medals .late, .rises, .quest .main { animation: none; } }
+/* a low screen: the five games in one row */
 @media (max-height: 480px) {
   .col { max-width: 720px; }
-  .games { grid-template-columns: repeat(4, 1fr); }
+  .games { grid-template-columns: repeat(5, 1fr); }
+  .game.town { grid-column: auto; aspect-ratio: 4 / 3; align-items: center; text-align: center; background: linear-gradient(transparent 30%, var(--own) 72%), var(--place) var(--at) / 160% no-repeat, var(--under); }
+  .game.town .share { max-width: none; }
   .game b { font-size: 14px; }
   .game small { display: none; }
   .tabs button { min-height: 42px; flex-direction: row; gap: 8px; }

@@ -1,5 +1,5 @@
 /**
- * The pictures of the home panel, to make again when the drawings of the dungeons, of the outposts of the research quarters or of the workshops and stores change:
+ * The pictures of the home panel, to make again when the drawings of the dungeons, of the outposts of the research quarters of the workshops and stores or of the towns change:
  *   deno run -A --no-check --no-lock --config deno.json apps/demo-dungeon/tools/pictures.ts [ids,…]
  */
 import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
@@ -9,11 +9,13 @@ import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { encodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
-import { haulPack, researchKits } from "../kits.ts";
+import { haulPack, researchKits, townPack } from "../kits.ts";
 import { isQuarter, QUARTER_IDS, type QuarterId } from "../web/js/fire/quarters.ts";
-import { drawings, growQuarter, type Kits, quarterStage } from "../web/js/fire/stage.ts";
+import { drawings, drawingsOf, growQuarter, type Kits, quarterStage } from "../web/js/fire/stage.ts";
 import { HAUL_IDS, isHaul } from "../web/js/haul/places.ts";
 import { growHaul, haulDrawings, haulStage } from "../web/js/haul/stage.ts";
+import { Growing } from "../web/js/town/stage.ts";
+import { isTown, TOWN_IDS, type TownId, TOWNS } from "../web/js/town/towns.ts";
 import { growOutpost, type OutpostStage, outpostStage, PEOPLES } from "../web/js/outpost.ts";
 
 const kits = await researchKits(new URL("../../../iso-config/asset-voxel-building-kit", import.meta.url).pathname) as Kits;
@@ -38,9 +40,17 @@ function placePicture({ tiles }: OutpostStage, width: number): Raster {
   return renderMesh(facesToMesh(small.map((f) => ({ pts: f.pts, role: "" })), (_f, i) => small[i].color), { supersample: 2 }, { w: Math.ceil(w) + 24, h: Math.ceil(h) + 24, dx: 12 - x0, dy: 12 - y0 });
 }
 
-for (const id of Deno.args[0]?.split(",") ?? [...Object.keys(DUNGEONS), ...PEOPLES, ...QUARTER_IDS, ...HAUL_IDS]) {
+/** A town as one may build it: some of its blocks, one after the other. */
+async function townStage(id: TownId): Promise<OutpostStage> {
+  const { kits, book } = await townPack(id, all, rules), town = new Growing(id, 3, "flat"), some = book.pieces.filter((p) => !p.role), more = book.pieces.filter((p) => p.role);
+  for (const p of [...some.slice(0, 5), ...some.slice(0, 5 - Math.min(5, some.length)), ...more.slice(0, 4)]) town.add(p.target);
+  return town.stage(drawingsOf(TOWNS[id].from, kits as Kits));
+}
+
+for (const id of Deno.args[0]?.split(",") ?? [...Object.keys(DUNGEONS), ...PEOPLES, ...QUARTER_IDS, ...HAUL_IDS, ...TOWN_IDS]) {
   const raster = id in DUNGEONS ? dungeonPicture(id, 3, 560, "small").raster 
     : isHaul(id) ? placePicture(haulStage(id, 3, growHaul(id, 3, "small", "flat").at(-1)!, haulDrawings(id, (await haulPack(id, all, rules)).kits as Kits)), 560)
+    : isTown(id) ? placePicture(await townStage(id), 420)
     : placePicture(small[isQuarter(id) ? "quarter" : "outpost"](id, 3), 560);
   await Deno.writeFile(new URL(`../web/img/${id}.png`, import.meta.url), await encodePng(raster));
   console.log(id, raster.width, raster.height);

@@ -4,7 +4,7 @@ import type { Event as Delivery } from "./haul/round.ts";
 import type { Sound } from "./meta/tally.ts";
 
 /** Of the deliveries, of the other games, of the menus. */
-export type Event = Delivery | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start";
+export type Event = Delivery | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start" | "build" | "wish" | "photo";
 
 type Note = [from: number, to: number, long: number, wave: OscillatorType, loud: number, after?: number];
 const NOTES: Record<Event, Note[]> = {
@@ -39,10 +39,13 @@ const NOTES: Record<Event, Note[]> = {
   level: [[523, 523, 0.1, "triangle", 0.26], [659, 659, 0.1, "triangle", 0.26, 0.1], [784, 784, 0.1, "triangle", 0.26, 0.2], [1047, 1047, 0.45, "triangle", 0.28, 0.3]],
   prize: [[784, 784, 0.1, "triangle", 0.22], [1175, 1175, 0.28, "triangle", 0.22, 0.1]],
   relic: [[660, 1320, 0.25, "sine", 0.22], [1320, 1980, 0.4, "sine", 0.16, 0.18]],
+  build: [[180, 90, 0.09, "square", 0.08], [260, 130, 0.09, "square", 0.08, 0.13], [520, 780, 0.12, "triangle", 0.2, 0.3]],
+  wish: [[784, 784, 0.09, "triangle", 0.22], [988, 988, 0.09, "triangle", 0.22, 0.09], [1319, 1319, 0.3, "triangle", 0.22, 0.18]],
+  photo: [[2200, 900, 0.04, "square", 0.1], [1500, 500, 0.06, "square", 0.1, 0.09]],
   start: [[330, 330, 0.1, "triangle", 0.22], [494, 494, 0.2, "triangle", 0.22, 0.1]],
 };
 /** Ms the phone shakes, and rests between. */
-const SHAKES: Partial<Record<Event, number[]>> = { take: [12], put: [22], cut: [60, 40, 60], fix: [40], quick: [20, 40, 30], perfect: [25, 35, 25, 35, 50], done: [25], won: [40, 50, 40, 50, 120], lost: [200], hurt: [45], kill: [18], boss: [60, 40, 160], dodge: [15], seal: [30, 40, 30], loot: [15], seen: [60, 40, 60], saved: [25], blast: [120], star: [15], level: [30, 40, 30, 40, 80], relic: [20, 30, 60] };
+const SHAKES: Partial<Record<Event, number[]>> = { take: [12], put: [22], cut: [60, 40, 60], fix: [40], quick: [20, 40, 30], perfect: [25, 35, 25, 35, 50], done: [25], won: [40, 50, 40, 50, 120], lost: [200], hurt: [45], kill: [18], boss: [60, 40, 160], dodge: [15], seal: [30, 40, 30], loot: [15], seen: [60, 40, 60], saved: [25], blast: [120], star: [15], build: [18], wish: [20, 30, 40], photo: [30], level: [30, 40, 30, 40, 80], relic: [20, 30, 60] };
 
 export class Noise {
   on = true;

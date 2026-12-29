@@ -6,8 +6,9 @@
  * Alone, also for a phone of the same wifi:  deno task demo-dungeon  (port 8097; PORT overrides it)
  */
 import { defineWebApp, pathFrom } from "../../libs/server/webApp.ts";
-import { haulPack, researchKits } from "./kits.ts";
+import { haulPack, researchKits, townPack } from "./kits.ts";
 import { isHaul } from "./web/js/haul/places.ts";
+import { isTown } from "./web/js/town/towns.ts";
 
 export const DEMO_DUNGEON_MOUNT = "/demo-dungeon";
 
@@ -21,6 +22,11 @@ const app = defineWebApp(import.meta.url, {
     .get(`${DEMO_DUNGEON_MOUNT}/api/haul/:id`, async (ctx) => {
       const { id } = ctx.params;
       if (isHaul(id)) ctx.response.body = await haulPack(id, KITS, RULES);
+      else ctx.response.status = 404;
+    })
+    .get(`${DEMO_DUNGEON_MOUNT}/api/town/:id`, async (ctx) => {
+      const { id } = ctx.params;
+      if (isTown(id)) ctx.response.body = await townPack(id, KITS, RULES);
       else ctx.response.status = 404;
     }),
 });

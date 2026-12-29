@@ -19,16 +19,18 @@ import type { QuarterStage } from "./fire/stage.ts";
 import type { Book } from "./haul/book.ts";
 import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
 import type { HaulStage } from "./haul/stage.ts";
+import type { TownStage } from "./town/stage.ts";
+import { type TownId, TOWNS } from "./town/towns.ts";
 
 export interface Wanted {
-  /** A dungeon, an outpost (a mission), a research quarter (a fire), or workshops and stores (deliveries). */
-  id: DungeonId | OutpostPeople | QuarterId | HaulId;
+  /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), or a town to build. */
+  id: DungeonId | OutpostPeople | QuarterId | HaulId | TownId;
   seed: number;
   size: DungeonSize;
   relief: DungeonRelief;
 }
 export interface Packed {
-  /** The dungeon; null: an outpost, a mission, a quarter that burns, or one of deliveries. */
+  /** The dungeon; null: a place of another game. */
   id: DungeonId | null;
   seed: number;
   size: DungeonSize;
@@ -56,6 +58,10 @@ export interface Packed {
   fire?: Kindling;
   /** Of workshops and stores: what stands there, and what the workshops make. */
   haul?: Yard;
+  /** Of a town: the middles of the tiles that shine by night, and of those one strolls on. */
+  town?: { id: TownId; lights: { x: number; y: number }[]; ways: { x: number; y: number }[];
+    /** What there is to look at: its middle, how wide it is on the screen, how deep on the ground and how high, tiles. */
+    frame: { x: number; y: number; wide: number; deep: number; tall: number } };
   /** Of a dungeon that grows: its step, and the last one asked for. */
   grows?: { step: number; wanted: number };
 }
@@ -150,6 +156,17 @@ export function packHaul(id: HaulId, stage: HaulStage, seed: number, size: Dunge
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x, [a, b] = stage.out;
   const haul: Yard = { id, houses: stage.houses.map((h) => ({ kind: h.kind, top: h.top, cells: h.cells.map(at) })), ways: stage.ways.map(at), out: { x: (a.x + b.x + 1) / 2, y: a.y + 2.5 }, book };
   return { packed: { ...packed, grid: { ...g, climb: 2 }, haul }, stood };
+}
+
+/** Tiles seen about a town. */
+const EDGES = 2;
+/** The same of a town, as it stands. */
+export function packTown(id: TownId, stage: TownStage, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
+  const { age } = TOWNS[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was);
+  // it is looked at as far as it is built, not as far as its ground goes: across the screen, and up it
+  const { lights, ways } = stage, seen = lights.length ? lights : ways, us = seen.map((l) => l.x - l.y), vs = seen.map((l) => l.x + l.y + 1), u = [Math.min(...us) - EDGES, Math.max(...us) + EDGES], v = [Math.min(...vs) - EDGES, Math.max(...vs) + EDGES];
+  const frame = { x: (v[0] + v[1] + u[0] + u[1]) / 4, y: (v[0] + v[1] - u[0] - u[1]) / 4, wide: (u[1] - u[0]) * Math.SQRT1_2, deep: (v[1] - v[0]) * Math.SQRT1_2, tall: stage.tall };
+  return { packed: { ...packed, town: { id, lights, ways, frame } }, stood };
 }
 
 const isOver = (t: Tile, f: Tile["faces"][number]) => Math.max(...f.pts.map((p) => p[2])) > t.level * LEVEL_Z + OVER;

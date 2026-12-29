@@ -7,7 +7,7 @@
 import { h } from "../../../../../libs/web/dom.ts";
 import type { Book } from "./book.ts";
 import { MARKS } from "./draw.ts";
-import { type Act, type Kind, Round, type Site, timesOf } from "./round.ts";
+import { type Act, type Kind, type Round, type Site } from "./round.ts";
 
 /** Where a point of the place is on the page, css px. */
 export type Seen = (x: number, y: number, z: number) => [number, number];
@@ -23,8 +23,6 @@ export class HaulPanel {
   private pins = h("div", { class: "pins" });
   private clock = h("b", { class: "clock", attrs: { role: "timer", "aria-label": "Temps restant" } });
   private steps = h("div", { class: "steps" });
-  private score = h("span", { class: "sum-up" });
-  private times = h("span", { class: "times" });
   private task = h("div", { class: "task" });
   private shout = h("div", { class: "shout" });
   private act = h("button", { type: "button", class: "act" });
@@ -32,10 +30,9 @@ export class HaulPanel {
   private on = new Map<Site, HTMLElement>();
   private of: Round | null = null;
   private told = { prize: -9, task: -1 };
-  private counted = 0;
 
   constructor(press: (on: boolean) => void) {
-    this.el.append(this.pins, h("div", { class: "bar" }, h("div", { class: "tally" }, this.clock, this.steps, h("div", { class: "gain" }, this.score, this.times)), this.task), this.shout, this.act);
+    this.el.append(this.pins, h("div", { class: "bar" }, h("div", { class: "facts" }, h("span", { class: "fact" }, h("i", { class: "glyph timer" }), this.clock), h("span", { class: "fact" }, this.steps)), this.task), this.shout, this.act);
     this.act.addEventListener("pointerdown", (e) => (e.preventDefault(), press(true)));
     for (const off of ["pointerup", "pointercancel", "pointerleave"]) this.act.addEventListener(off, () => press(false));
   }
@@ -54,12 +51,10 @@ export class HaulPanel {
 
   show(r: Round, seen: Seen): void {
     const { book } = r, goal = r.goal(), can = r.can(), marks = r.marks(), task = r.tasks[r.done];
-    if (this.of !== r || r.time < 0.1) this.of = r, this.on.clear(), this.pins.replaceChildren(), this.shout.replaceChildren(), this.said.clear(), this.told = { prize: -9, task: -1 }, this.counted = 0;
-    const left = Math.max(0, Math.ceil(r.clock)), times = timesOf(r.row);
+    if (this.of !== r || r.time < 0.1) this.of = r, this.on.clear(), this.pins.replaceChildren(), this.shout.replaceChildren(), this.said.clear(), this.told = { prize: -9, task: -1 };
+    const left = Math.max(0, Math.ceil(r.clock));
     this.clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, this.clock.classList.toggle("low", left <= 10);
     this.write(this.steps, `${r.done}`, () => r.tasks.map((_, i) => h("i", { class: i < r.done ? "done" : i === r.done ? "now" : "" })));
-    this.counted = Math.min(r.score, this.counted + Math.max(1, Math.ceil((r.score - this.counted) * 0.14)));
-    this.score.textContent = this.counted.toLocaleString("fr-FR"), this.times.hidden = times < 2, this.times.textContent = `×${times}`;
 
     if (r.prize.at > this.told.prize) this.told.prize = r.prize.at, this.shouts("great", h("b", {}, r.prize.says), h("span", {}, `+${r.prize.points}${r.prize.seconds ? `   +${r.prize.seconds} s` : ""}`));
     else if (task && r.drops.length && this.told.task !== r.done && r.time - r.prize.at > 0.8) this.told.task = r.done, this.shouts("next", h("small", {}, r.done + 1 === r.count.goal ? "La dernière : points doublés !" : `Livraison ${r.done + 1} / ${r.count.goal}`), h("b", {}, SAYS[task.kind.kind](task.kind.n)));

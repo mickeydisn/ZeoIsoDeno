@@ -1,6 +1,6 @@
 /**
  * One game while it is played: its three goals as they stand, its score, what is to be counted, and what is to be heard.
- * It only reads the rules of the four games. Pure.
+ * It only reads the rules of the five games. Pure.
  */
 import type { Arena } from "../beasts/arena.ts";
 import type { Role } from "../beasts/catalog.ts";
@@ -10,7 +10,8 @@ import type { Blaze } from "../fire/blaze.ts";
 import { aheadOf, type Round } from "../haul/round.ts";
 import { PACE } from "../stealth/guards.ts";
 import type { Watch } from "../stealth/watch.ts";
-import type { Counts } from "./progress.ts";
+import type { Town } from "../town/town.ts";
+import { type Counts, WORTH } from "./progress.ts";
 import type { GameId } from "./places.ts";
 
 /** `sure`: it is reached if the game is won as it stands; `lost`: it no longer can be. */
@@ -22,7 +23,7 @@ const TAKEN = 500, UNSEEN = 1500, ALIVE = 300;
 /** Seconds within which time still gives points, and how many each. */
 const QUICK = { dungeon: { small: 240, medium: 330, large: 420 }, points: 5 };
 /** The numbers of the goals; seconds a dungeon may take. */
-export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 120, medium: 160, large: 210 } };
+export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 120, medium: 160, large: 210 }, wishes: 3, kinds: 7, bonus: 15 };
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** What each game asks, before it begins; the third changes from a place to the next. */
@@ -31,6 +32,8 @@ const ASKED: Record<GameId, [string, string, string[]]> = {
   mission: ["Prends tout et ressors", "Ne te fais jamais repérer", ["Bats le temps du lieu"]],
   fire: ["Éteins tous les feux", "Sauve tous ceux qui appellent", [`Garde ${Math.round(GOALS.stands * 100)} % du quartier debout`, `Éteins ${GOALS.row} flammes d’affilée`, `Noie ${GOALS.wave} flammes d’une grande vague`]],
   haul: ["Fais toutes les livraisons", "Jamais en retard", ["Finis avec de l’avance", `Monte les points à ×${GOALS.times}`]],
+  // (the towns go age after age, family after family)
+  town: ["Atteins les points demandés", "Finis sans aucun manque", [`Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Atteins +${GOALS.bonus} % de bonus`, `Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Comble ${GOALS.wishes} vœux du conseil`, `Atteins +${GOALS.bonus} % de bonus`]],
 };
 export const askedOf = (game: GameId, rank: number): [string, string, string] => { const [one, two, last] = ASKED[game]; return [one, two, last[rank % last.length]]; };
 
@@ -127,5 +130,12 @@ export class Tally {
     const ahead = aheadOf(r.level), ask = askedOf("haul", this.rank);
     this.time = r.time, this.score = r.score, this.counts = { parcels: r.done };
     this.set([ask[0], `${r.done}/${r.count.goal}`, r.won ? "sure" : r.lost ? "lost" : "open"], [ask[1], r.slow ? `${r.slow} en retard` : "", r.slow ? "lost" : "sure"], this.rank % 2 ? reach(ask[2], Math.min(r.longest, GOALS.times), GOALS.times, r.won || r.lost) : [`Finis avec ${ahead} s d’avance`, `${Math.max(0, Math.ceil(r.clock))} s`, r.clock >= ahead ? "sure" : r.won || r.lost ? "lost" : "open"]);
+  }
+
+  town(t: Town, time: number): void {
+    const { now: s, over } = t, ask = askedOf("town", this.rank), way = this.rank % 7, k = WORTH[t.level], shown = (n: number) => Math.round(n * k).toLocaleString("fr-FR");
+    this.time = time, this.score = s.score, this.counts = { wishes: t.wishes };
+    const third = way === 1 || way === 4 ? reach(ask[2], s.kinds, GOALS.kinds, over) : way === 2 || way === 6 ? [ask[2], `+${s.bonus} %`, s.bonus >= GOALS.bonus ? "sure" : over ? "lost" : "open"] as [string, string, Goal["state"]] : reach(ask[2], t.wishes, GOALS.wishes, over);
+    this.set([`Atteins ${shown(t.wants)} points`, shown(s.score), s.score >= t.wants ? "sure" : over ? "lost" : "open"], [ask[1], s.lack ? `−${s.lack} %` : "", s.lack ? over ? "lost" : "open" : "sure"], third);
   }
 }

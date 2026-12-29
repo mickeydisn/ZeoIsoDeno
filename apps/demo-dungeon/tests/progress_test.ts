@@ -1,7 +1,7 @@
 /** What the player wins: stars, medals, records, the challenges of a day; the goals of a game; the relic can be reached. */
 import { assert, assertEquals } from "@std/assert";
 import { FAR, fieldTo, tileAt } from "../web/js/beasts/field.ts";
-import { GAME_IDS, PLACES, placesOf } from "../web/js/meta/places.ts";
+import { GAME_IDS, keyOf, placeOf, PLACES, placesOf, RELICS } from "../web/js/meta/places.ts";
 import { dailyOf, levelOf, OPENS, OUTFITS, Progress, type Result, type Store, xpFor } from "../web/js/meta/progress.ts";
 import { relicSpot } from "../web/js/meta/relic.ts";
 import { parOf, Tally } from "../web/js/meta/tally.ts";
@@ -20,7 +20,18 @@ const dungeons = placesOf("dungeon"), first = dungeons[0].id;
 const run = (more: Partial<Result> = {}): Result => ({ place: first, level: "normal", size: "small", won: true, goals: [true, false, false], score: 1000, time: 60, relic: false, counts: {}, daily: false, ...more });
 
 Deno.test("each game can be opened to its end, and the first place always is", () => {
-  for (const g of GAME_IDS) placesOf(g).forEach((p, i) => assert(i ? OPENS[i] > OPENS[i - 1] && OPENS[i] <= 3 * i : !OPENS[p.rank], `${p.id}`));
+  for (const g of GAME_IDS) if (g !== "town") placesOf(g).forEach((p, i) => assert(i ? OPENS[i] > OPENS[i - 1] && OPENS[i] <= 3 * i : !OPENS[p.rank], `${p.id}`));
+});
+
+Deno.test("a town is opened by a star in the place of its age, in the game its family goes with", () => {
+  const p = new Progress(store()), [home1, home2] = placesOf("town");
+  assertEquals([keyOf(home1), keyOf(home2)?.id, keyOf(placeOf("research3"))?.id, keyOf(placeOf("store7"))?.game], [null, dungeons[1].id, "fire3", "mission"]);
+  assertEquals([p.shut(home1), p.shut(home2), p.shut(placeOf("research1"))], [0, 1, 1]);
+  const won = p.add(run({ place: "fire1" }), DAY);
+  assertEquals([won.opened.map((o) => o.id).sort(), p.shut(placeOf("research1"))], [["fire2", "research1"], 0]);
+  assertEquals([p.next("town").id, p.after(home1)?.id], ["home1", "home1"]);
+  p.add(run({ place: "home1" }), DAY);
+  assertEquals([p.after(home1)?.id, p.count("town")], ["research1", 1]);
 });
 
 Deno.test("stars add up over the runs and open places; a lost run gives none, but its points and its relic stay", () => {
@@ -77,7 +88,7 @@ Deno.test("it is kept over a reload; what cannot be read counts for nothing", ()
   assertEquals(new Progress(s).starsAt(first), 1);
   const broken: Store = { getItem: () => "{oops", setItem: () => { throw new Error("full"); } };
   assertEquals(new Progress(broken).add(run(), DAY).score, 1000);
-  assertEquals(PLACES.length, 29);
+  assertEquals([PLACES.length, RELICS.length], [57, 29]);
 });
 
 Deno.test("the relic of a place can be walked to, far from the gate; a mission can be done in the time asked", () => {

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The game page: one of the four games is chosen, its place appears, and one plays in it. What is won is kept (meta/progress.ts). */
+/** The game page: one of the five games is chosen, its place appears, and one plays in it. What is won is kept (meta/progress.ts). */
 import { definitionOf } from "@iso-game/page/definition.ts";
 import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
@@ -10,6 +10,7 @@ import { Noise } from "./noise.ts";
 import type { Packed, Wanted } from "./pack.ts";
 import { DungeonView } from "./scene.ts";
 import { Ui } from "./ui.ts";
+import type { TownAsk, TownTold } from "./town/townWorker.ts";
 
 const KEY = "demo-dungeon:choice", CONFIG = "demo-dungeon:config";
 
@@ -37,7 +38,13 @@ const MAKERS = {
   mission: () => new Worker(new URL("./packWorker.ts", import.meta.url), { type: "module" }),
   fire: () => new Worker(new URL("./fire/quarterWorker.ts", import.meta.url), { type: "module" }),
   haul: () => new Worker(new URL("./haul/haulWorker.ts", import.meta.url), { type: "module" }),
+  town: () => new Worker(new URL("./town/townWorker.ts", import.meta.url), { type: "module" }),
 };
+
+/** The tile of the flag of a town; blocks still on their way. */
+let flag: { x: number; y: number } | null = null, coming = 0;
+/** Ms from the last block to the photograph: the evening, the first fireworks. */
+const FEAST = 3300;
 
 const ui: Ui = new Ui(byId("ui"), {
   create({ id, game }, pick, seed) {
@@ -45,12 +52,22 @@ const ui: Ui = new Ui(byId("ui"), {
     view.show(null);
     view.night = pick.time === "night";
     maker = MAKERS[game]();
+    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: seed ?? 1 + Math.floor(Math.random() * 1e6) };
+    maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
+    if (game === "town") {
+      flag = null, coming = 0;
+      maker.onmessage = ({ data }: MessageEvent<TownTold>) => {
+        if ("book" in data) ui.rules(data.book, wanted.seed);
+        else if ("shot" in data) ui.shot(data.id, data.shot);
+        else if ("refused" in data) coming--, ui.refused(data.refused);
+        else coming = Math.max(0, coming - 1), view.then(data.packed, pick.level);
+      };
+      return maker.postMessage({ open: { ...wanted, from: new URL(`api/town/${id}`, document.baseURI).href } } satisfies TownAsk);
+    }
     maker.onmessage = ({ data }: MessageEvent<Packed>) => {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
       view.then(data, pick.level);
     };
-    maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
-    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: seed ?? 1 + Math.floor(Math.random() * 1e6) };
     maker.postMessage({ ...wanted, ...(game === "fire" && { kits: new URL("api/kits", document.baseURI).href }), ...(game === "haul" && { from: new URL(`api/haul/${id}`, document.baseURI).href }) });
   },
   keep: (pick) => writeLocal(KEY, pick),
@@ -61,6 +78,12 @@ const ui: Ui = new Ui(byId("ui"), {
   strike: (on) => (view.striking = on, on && (view.once = true)),
   dodge: () => view.duck(),
   wave: () => (view.wave = true),
+  build: (add) => (coming++, maker?.postMessage({ add, ...(flag ? { toward: [flag.x, flag.y] } : {}) } satisfies TownAsk)),
+  feast(then) {
+    const of = maker, wait = (ready: () => boolean, next: () => void) => { if (maker === of) ready() ? next() : setTimeout(() => wait(ready, next), 100); };
+    // (the last block may still be on its way)
+    wait(() => !coming && view.still, () => (view.celebrate(), setTimeout(() => maker === of && then(view.photo(480)), FEAST)));
+  },
   fast: () => (view.fast = !view.fast),
   define: (d) => (view.define(d.ratio), config({ definition: d.id })),
   sound: (on) => (noise.on = on, config({ sound: on })),
@@ -69,7 +92,13 @@ const ui: Ui = new Ui(byId("ui"), {
   tell: (e) => noise.tell(e),
 }, progress, saved(), { definition, sound: noise.on });
 view.shows = ({ grows }) => ui.grows(grows);
-view.whole = { made: () => ui.state("ready"), built: () => {} };
+view.whole = { made: () => ui.made(), built: () => {} };
+view.raised = () => (view.room.bottom = ui.deep, ui.raises());
+view.planted = (at) => {
+  // (once more on it: it is taken away)
+  flag = flag && Math.hypot(at.x - flag.x, at.y - flag.y) < 2 ? null : at;
+  view.flag(flag), noise.tell("put");
+};
 view.told = (fight) => ui.fight(fight);
 view.spied = (watch) => ui.spies(watch, view.fast);
 view.burnt = (blaze) => ui.burns(blaze);

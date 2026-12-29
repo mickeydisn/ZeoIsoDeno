@@ -1,6 +1,6 @@
 /**
  * What lies over the picture: the menus (meta/app.ts) until a place is chosen, then the place while it is built, what
- * each of the four games shows while it is played, the pause and the end.
+ * each of the five games shows while it is played, the pause and the end.
  */
 import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
 import { BOOST_TIME } from "./beasts/hero.ts";
@@ -10,7 +10,7 @@ import type { Watch } from "./stealth/watch.ts";
 import { type Blaze, KEEP, ROW, timesOf } from "./fire/blaze.ts";
 import { type GiftId, giftName, GIFTS } from "./fire/gifts.ts";
 import { HaulPanel, type Seen } from "./haul/panel.ts";
-import type { Round } from "./haul/round.ts";
+import { type Round, timesOf as timesOfRow } from "./haul/round.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { endCard, glyph, points } from "./ending.ts";
 import { howTo } from "./howto.ts";
@@ -19,6 +19,12 @@ import type { Place } from "./meta/places.ts";
 import { dailyOf, dayOf, type Progress, WORTH } from "./meta/progress.ts";
 import { type Goal, Tally } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
+import { Album } from "./meta/album.ts";
+import type { TownBook } from "./town/book.ts";
+import { postcard, rowsEl, rowsOf, TownPanel } from "./town/panel.ts";
+import type { Shot } from "./town/shots.ts";
+import { Town } from "./town/town.ts";
+import type { TownId } from "./town/towns.ts";
 
 const BOOST_NAMES: Record<Exclude<Boost, "life">, string> = { speed: "Vitesse", damage: "Dégâts", armor: "Armure", lance: "Lance", staff: "Bâton", hammer: "Marteau", boomerang: "Boomerang", fan: "Couteaux", dagger: "Dague", chain: "Foudre", bomb: "Bombes", frost: "Givre" };
 
@@ -36,13 +42,17 @@ export interface UiActions extends Omit<AppActions, "play"> {
   strike(on: boolean): void;
   dodge(): void;
   wave(): void;
+  /** Blocks are to be built in the town, by what the engine grows. */
+  build(targets: string[]): void;
+  /** The town is done: its feast, then its photograph. */
+  feast(then: (photo: string) => void): void;
   /** A mission goes faster, or as usual again. */
   fast(): void;
 }
 /** Runs of a game for which it says how one walks. */
 const TAUGHT = 2;
 const touch = () => matchMedia("(hover: none)").matches;
-const KEYS: Record<Place["game"], string> = { dungeon: "Espace : frapper · Maj : esquiver", mission: "Maj : s’accroupir · Espace : caillou · F : accélérer", fire: "Espace : arroser · E : grande vague", haul: "Espace : prendre et poser" };
+const KEYS: Record<Place["game"], string> = { dungeon: "Espace : frapper · Maj : esquiver", mission: "Maj : s’accroupir · Espace : caillou · F : accélérer", fire: "Espace : arroser · E : grande vague", haul: "Espace : prendre et poser", town: "1, 2, 3 : choisir une carte · A : d’autres cartes" };
 /** Why a fire is lost. */
 const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
   fell: ["Trop de fumée", "Garde tes distances : le jet va loin."],
@@ -53,6 +63,9 @@ const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
 /** What each seal is. */
 const ASKS: Record<Fight["seals"][number]["kind"], string> = { camp: "camp", altar: "autel", elite: "élite", run: "lumière" };
 const round = (look: string, sign: string, says: string) => h("button", { type: "button", class: `blow ${look}`, attrs: { "aria-label": says } }, glyph(sign));
+const short = (n: number) => `Il manquait ${points(n)} point${n > 1 ? "s" : ""}.`;
+/** A small fact at the top, the same in all the games: a sign and what is counted. */
+const fact = (sign: string, ...says: HTMLElement[]) => h("span", { class: "fact" }, glyph(sign), ...says);
 const meter = (look: string, says: string, bar: HTMLElement) => h("div", { class: `life ${look}`, attrs: { role: "meter", "aria-label": says } }, bar);
 
 export class Ui {
@@ -88,7 +101,7 @@ export class Ui {
   private lives = h("span", { class: "lives" });
   private taken = h("span", {});
   private shade = h("span", {});
-  private spy = h("div", { class: "spy" }, this.lives, this.taken, this.shade);
+  private spy = h("div", { class: "facts" }, fact("heart", this.lives), fact("box", this.taken), fact("eye", this.shade));
   private alert = h("div", { class: "alert" });
   private stone = round("", "stone", "Lancer un caillou");
   private low = round("roll", "sneak", "S’accroupir");
@@ -98,7 +111,7 @@ export class Ui {
   private kept = h("span", {});
   private saved = h("span", {});
   private wind = h("i", { class: "wind", attrs: { role: "img", "aria-label": "Le vent" } });
-  private fire = h("div", { class: "spy" }, this.hearts, this.kept, this.saved, this.wind);
+  private fire = h("div", { class: "facts" }, fact("heart", this.hearts), fact("house", this.kept), fact("people", this.saved), h("span", { class: "fact" }, this.wind));
   private news = h("div", { class: "alert news" });
   private water = h("i", {});
   private held = h("div", { class: "boosts" });
@@ -107,6 +120,18 @@ export class Ui {
   private jet = round("jet", "drop", "Arroser");
   private wave = round("wave", "wave", "Grande vague");
   private haul: HaulPanel;
+  /** Of a town: its rules, its cards, when it began. */
+  private album = new Album(localStorage);
+  private town: Town | null = null;
+  private book: { book: TownBook; seed: number } | null = null;
+  private panel: TownPanel;
+  private since = 0;
+  /** It is built anew: one starts at once. */
+  private anew = false;
+  /** Of a fight: the seals and the time. */
+  private broken = h("span", {});
+  private spent = h("span", {});
+  private bout = h("div", { class: "facts" }, fact("seal", this.broken), fact("timer", this.spent));
   /** What each game shows while it is played; and what all do. */
   private shown: Record<Place["game"], HTMLElement[]>;
   private common = [this.stars, this.gem, this.shout];
@@ -132,9 +157,10 @@ export class Ui {
   private wait: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: HTMLElement, private act: UiActions, private progress: Progress, pick: Choice, settings: Settings) {
-    this.app = new App(progress, pick, settings, { ...act, play: (place, pick, seed) => this.create(place, pick, seed) });
+    this.app = new App(progress, this.album, pick, settings, { ...act, play: (place, pick, seed) => this.create(place, pick, seed) });
     this.haul = new HaulPanel(act.strike);
-    this.shown = { dungeon: [this.hero, this.foes, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el] };
+    this.panel = new TownPanel({ pick: (i) => this.builds(i), again: () => this.redeals(), card: () => this.reads() });
+    this.shown = { dungeon: [this.bout, this.hero, this.foes, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.score], town: [this.panel.el, this.score] };
     this.world.append(this.hurt, this.stop, this.title, ...new Set(Object.values(this.shown).flat()), ...this.common, this.busy, this.hint, this.ready, this.rest, this.end);
     for (const el of [this.blow, this.jet]) {
       el.addEventListener("pointerdown", () => act.strike(true));
@@ -156,7 +182,9 @@ export class Ui {
   private create(place: Place, pick: Choice, seed?: number): void {
     this.place = place, this.pick = pick, this.seed = seed;
     this.app.hide(), this.world.hidden = false, this.world.dataset.kind = place.game;
+    this.sub.style.letterSpacing = place.game === "town" ? "0" : "";
     this.name.textContent = place.name, this.sub.textContent = seed === undefined ? `Âge ${place.age}` : "Carte du jour";
+    this.town = this.book = null, this.panel.clear();
     this.state("busy", "Construction…");
     this.act.create(place, pick, seed);
   }
@@ -166,26 +194,94 @@ export class Ui {
     this.app.show(this.place.game);
   }
   private start(): void {
+    // (a town that was begun is built from its first stone)
+    if (this.place.game === "town" && this.town?.turn) return this.anew = true, this.create(this.place, this.pick, this.seed);
     this.act.tell("start"), this.act.skip();
     this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0 };
     this.shout.replaceChildren();
     this.state("walk");
     clearTimeout(this.wait);
     if (this.progress.of(this.place.id).plays < TAUGHT) {
-      this.hint.textContent = touch() ? "Glisse ton doigt pour courir" : `Flèches ou ZQSD : courir · ${KEYS[this.place.game]}`;
+      this.hint.textContent = this.place.game === "town" ? touch() ? "Touche une carte pour la construire" : `Clique sur une carte pour la construire · ${KEYS.town}` : touch() ? "Glisse ton doigt pour courir" : `Flèches ou ZQSD : courir · ${KEYS[this.place.game]}`;
       this.hint.hidden = false, this.wait = setTimeout(() => (this.hint.hidden = true), 5000);
     }
+    if (this.place.game === "town" && this.book) this.town = new Town(this.book.book, this.pick.level, this.pick.size, this.book.seed), this.since = performance.now(), this.panel.show(this.town);
     this.act.start();
+  }
+  /** All the place is made: one may go in. A town goes on being made. */
+  made(): void {
+    if (this.walks || !this.end.hidden) return;
+    this.state("ready");
+    if (this.anew) this.anew = false, this.start();
+  }
+
+  // ---- a town
+  rules(book: TownBook, seed: number): void {
+    this.book = { book, seed };
+  }
+  shot = (id: string, s: Shot): void => this.panel.shot(id, s);
+  get deep(): number {
+    return this.walks ? this.panel.deep : 150;
+  }
+  private builds(i: number): void {
+    const { town } = this, card = this.walks && this.rest.hidden ? town?.pick(i) : null;
+    if (!town || !card) return;
+    this.act.build(Array(card.two ? 2 : 1).fill(town.piece(card.id).target));
+    const wished = town.events.includes("wish"), last = town.wishes;
+    this.act.tell(wished ? "wish" : town.events.includes("bonus") ? "seal" : "build");
+    if (wished) this.shouts("great", "Vœu comblé !", `+${100 + 40 * (last - 1)} · une carte de rechange`);
+    else if (card.two) this.shouts("next", "Coup double !");
+    town.events = [], this.panel.show(town);
+    if (town.over) this.finish(town);
+  }
+  /** What found no room is given back. */
+  refused(targets: readonly string[]): void {
+    const { town } = this;
+    if (!town || !this.walks || town.over) return;
+    town.undo(targets.map((t) => town.book.pieces.find((p) => p.target === t)!.id)), this.panel.show(town);
+    this.shouts("next", "Pas la place ici", "Choisis une autre carte");
+  }
+  private redeals(): void {
+    if (this.town?.redeal()) this.act.tell("dodge"), this.panel.show(this.town);
+  }
+  /** Each picture of a town: the points run after what it is worth. */
+  raises(): void {
+    if (!this.town || !this.walks || !this.end.hidden) return;
+    this.tally.town(this.town, (performance.now() - this.since) / 1000), this.keeps();
+  }
+  /** The card of the town: all it has, and why it is worth that. */
+  private reads(): void {
+    const { town } = this;
+    if (!town || !this.walks || town.over) return;
+    this.act.tell("tap");
+    const { makes, bonus, lack, beauty, score } = town.now, k = WORTH[this.pick.level], line = (says: string, n: string, look = "") => h("li", { class: look }, h("span", {}, says), h("b", {}, n));
+    const shut = h("button", { type: "button", class: "sq", attrs: { "aria-label": "Fermer" }, onclick: () => (this.rest.hidden = true) }, glyph("close"));
+    this.rest.replaceChildren(h("section", { class: "sheet rises", attrs: { role: "dialog", "aria-label": "La carte de la ville" } },
+      h("div", { class: "head" }, h("h1", {}, this.place.name), shut),
+      rowsEl(rowsOf(town, this.place.id as TownId)),
+      h("h2", {}, "Le compte"),
+      h("ul", { class: "bill" }, line("Ce que la ville produit", points(makes)), line("Bonus", `+${bonus} %`, "good"), ...(lack ? [line("Manques", `−${lack} %`, "bad")] : []), line("Beauté et vœux", `+${points(beauty)}`, "good"), ...(k === 1 ? [] : [line("Difficulté", `×${String(k).replace(".", ",")}`)]), line("Total", points(score * k), "all"))));
+    this.rest.hidden = false;
+  }
+  private finish(town: Town): void {
+    this.panel.el.classList.add("done"), this.shouts("great", "Ta ville est finie !");
+    this.act.feast((photo) => {
+      if (this.town !== town || !this.walks) return;
+      const { won } = town, rows = rowsOf(town, this.place.id as TownId), score = Math.round(town.now.score * WORTH[this.pick.level]);
+      this.act.tell("photo"), this.tally.town(town, this.tally.time);
+      const best = won && this.album.keep(this.place.id as TownId, { photo, score, rows });
+      this.ends(won, won ? "Quelle belle ville !" : "Presque !", won ? best ? "La photo rejoint ton album." : "Ta photo d’avant reste la meilleure." : short(Math.max(1, Math.round((town.wants - town.now.score) * WORTH[this.pick.level]))), h("div", { class: "shows" }, postcard(this.place.name, { photo }, `Âge ${this.place.age}`), rowsEl(rows)));
+    });
   }
 
   /** The step that begins to appear. */
   grows(at?: Packed["grows"]): void {
     this.busy.hidden = true;
-    if (at?.wanted) this.sub.textContent = `${"●".repeat(at.step + 1)}${"○".repeat(at.wanted - at.step)}`;
+    if (at?.wanted && this.place.game !== "town") this.sub.textContent = `${"●".repeat(at.step + 1)}${"○".repeat(at.wanted - at.step)}`;
   }
   /** `busy`: it is being made; `ready`: one may go in, though it still appears; `walk`: somebody is in it. */
   state(s: "busy" | "ready" | "walk", says = ""): void {
-    this.walks = s === "walk";
+    this.walks = s === "walk", this.panel.el.classList.remove("done");
     this.busy.hidden = s !== "busy", this.busy.lastElementChild!.textContent = says;
     this.hint.hidden = this.rest.hidden = this.end.hidden = true;
     this.title.hidden = this.walks, this.ready.hidden = s !== "ready";
@@ -257,6 +353,7 @@ export class Ui {
     this.blow.style.background = charge > 0.2 ? `conic-gradient(#ffe14d ${charge * 360}deg, var(--panel) 0)` : "";
     this.roll.style.opacity = dodge < 1 ? "0.45" : "";
     const shut = seals.filter((s) => !s.done), altar = shut.find((s) => s.kind === "altar" && s.share > 0), run = shut.find((s) => s.kind === "run" && s.waves > 0);
+    this.broken.textContent = `${seals.length - shut.length}/${seals.length}`, this.spent.textContent = `${Math.floor(this.tally.time / 60)}:${String(Math.floor(this.tally.time % 60)).padStart(2, "0")}`;
     this.count.textContent = over || boss ? "" : run ? `Cours vers la lumière ! ${run.waves}/${run.spots.length} · ${Math.ceil(run.left)} s` : altar ? `Tiens l’autel : ${Math.floor(altar.share * 100)} %` : shut.length ? `Sceaux à briser : ${shut.map((s) => ASKS[s.kind]).join(", ")}` : "Va battre le boss !";
     for (const { id, el } of this.boosts) {
       el.hidden = boosts[id] <= 0;
@@ -276,8 +373,8 @@ export class Ui {
     if (!this.end.hidden) return;
     this.tally.mission(w), this.keeps();
     const hero = w.hero!, got = w.loot.filter((l) => l.got >= 1).length, all = got === w.loot.length, { mood } = w;
-    this.lives.textContent = "♥".repeat(Math.max(0, hero.lives)) + "♡".repeat(w.lives - Math.max(0, hero.lives));
-    this.taken.textContent = `${got} / ${w.loot.length}`;
+    this.lives.textContent = String(Math.max(0, hero.lives));
+    this.taken.textContent = `${got}/${w.loot.length}`;
     this.shade.textContent = !w.night ? "Plein jour" : hero.lit ? "En lumière" : "Dans l’ombre";
     this.shade.classList.toggle("lit", hero.lit);
     this.low.classList.toggle("on", hero.sneaks);
@@ -296,9 +393,9 @@ export class Ui {
     if (!this.end.hidden) return;
     const hero = b.hero!, { news, folk } = b, safe = folk.filter((f) => f.state === "safe").length, lost = folk.filter((f) => f.state === "lost").length, calls = folk.filter((f) => f.state === "calls").length;
     this.tally.fire(b), this.keeps(hero.row < ROW && hero.combo > 1 ? timesOf(hero.combo) : 0, hero.row / ROW);
-    this.hearts.textContent = "♥".repeat(Math.max(0, hero.lives));
-    this.kept.textContent = `${Math.round(b.kept * 100)} % debout`, this.kept.classList.toggle("bad", b.kept < KEEP + 0.15);
-    this.saved.textContent = calls ? `${calls} à sauver` : `${safe} sauvé${safe > 1 ? "s" : ""}`, this.saved.classList.toggle("lit", calls > 0);
+    this.hearts.textContent = String(Math.max(0, hero.lives));
+    this.kept.textContent = `${Math.round(b.kept * 100)} %`, this.kept.classList.toggle("bad", b.kept < KEEP + 0.15);
+    this.saved.textContent = calls ? `${calls} à sauver` : String(safe), this.saved.classList.toggle("lit", calls > 0);
     // (the way it blows, turned as the ground is on the screen)
     const wx = Math.cos(b.wind.angle), wy = Math.sin(b.wind.angle);
     this.wind.style.transform = `rotate(${Math.atan2(-(wx + wy) * 0.5, wx - wy)}rad) scale(${0.55 + 0.45 * b.wind.force})`;
@@ -321,7 +418,7 @@ export class Ui {
   /** The same of the deliveries. */
   hauls(r: Round, seen: Seen): void {
     if (!this.end.hidden) return;
-    this.tally.haul(r), this.keeps(), this.haul.show(r, seen);
+    this.tally.haul(r), this.keeps(timesOfRow(r.row)), this.haul.show(r, seen);
     this.hurt.style.opacity = String(r.won || r.lost ? 0 : r.clock < 10 ? 0.25 + 0.2 * Math.sin(r.time * 8) : 0);
     // (the last one is seen to be whole before the card comes)
     if (!(r.won || r.lost) || (r.won && r.time - r.prize.at < 1.6)) return;
@@ -329,14 +426,15 @@ export class Ui {
   }
 
   /** The end of the game, whatever the game: what it brought is kept, and its card shown. */
-  private ends(won: boolean, name: string, says: string): void {
+  private ends(won: boolean, name: string, says: string, shows?: HTMLElement): void {
     const { tally, place, pick, seed, progress } = this, day = dayOf(new Date());
     // what was asked and was still open when it ended was not reached
     const goals: Goal[] = tally.goals.map((g) => ({ ...g, state: won && g.state === "sure" ? "sure" : "lost" }));
     const gains = progress.add({ place: place.id, level: pick.level, size: pick.size, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts, daily: seed !== undefined && seed === dailyOf(day).seed }, day);
     const next = won ? progress.after(place) : null;
+    this.end.dataset.game = place.game;
     if (place.game !== "haul") this.act.tell(won ? "won" : "lost");
-    this.end.replaceChildren(endCard({ won, name, says, goals, gains }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave(), next: next && (() => (this.leave(), this.app.open(next))) }));
+    this.end.replaceChildren(endCard({ won, name, says, goals, gains, shows }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave(), next: next && (() => (this.leave(), this.app.open(next))) }));
     for (const el of [...Object.values(this.shown).flat(), ...this.common, this.stop, this.hint]) el.hidden = true;
     this.walks = false, this.hurt.style.opacity = "0", this.end.hidden = false;
     // (a finger that still strikes presses no button of the card)
@@ -349,13 +447,16 @@ export class Ui {
     const here = !this.world.hidden, over = here && !this.end.hidden, waits = here && !this.rest.hidden;
     if (e.code === "Enter" && document.activeElement instanceof HTMLButtonElement) return;
     if (e.code === "Escape") {
-      if (this.walks) this.pause(!waits);
+      if (this.walks && this.place.game === "town" && waits && !this.rest.querySelector(".go")) this.rest.hidden = true;
+      else if (this.walks) this.pause(!waits);
       else if (here) this.leave();
       else if (!this.app.back()) return;
     } else if (e.code === "KeyR" && over) this.start();
     else if (e.code === "Enter" && waits) this.pause(false);
     else if (e.code === "Enter" && over) this.end.querySelector<HTMLButtonElement>("button.main")?.click();
     else if (e.code === "Enter" && here && !this.ready.hidden) this.start();
+    else if (/^Digit[1-3]$/.test(e.code) && this.walks && this.place.game === "town" && !waits) this.builds(Number(e.code.at(-1)) - 1);
+    else if (e.key.toLowerCase() === "a" && this.walks && this.place.game === "town" && !waits) this.redeals();
     else return;
     e.preventDefault();
   }

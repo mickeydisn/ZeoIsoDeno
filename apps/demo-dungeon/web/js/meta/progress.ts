@@ -4,13 +4,13 @@
  */
 import type { Level } from "../beasts/hero.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { type GameId, GAME_IDS, type Place, type PlaceId, placeOf, PLACES, placesOf } from "./places.ts";
+import { type GameId, GAME_IDS, keyOf, type Place, type PlaceId, placeOf, PLACES, placesOf, RELICS } from "./places.ts";
 
 /** As much of a browser's storage as is needed. */
 export type Store = Pick<Storage, "getItem" | "setItem">;
 export const PROGRESS = "demo-dungeon:progress";
 
-/** The stars of its game that open each place, the first first: always fewer than those before it can give. */
+/** The stars of its game that open each place, the first first: always fewer than those before it can give. A town is opened by a place of another game (keyOf). */
 export const OPENS = [0, 1, 3, 5, 8, 11, 14, 17];
 /** What the points of a run are worth, by difficulty; and the medal it gives. */
 export const WORTH: Record<Level, number> = { easy: 0.75, normal: 1, hard: 1.5 };
@@ -42,7 +42,7 @@ export const OUTFITS: readonly Outfit[] = [
 ];
 
 /** What is counted, run after run. */
-export type Stat = "plays" | "wins" | "dungeon" | "mission" | "fire" | "haul" | "stars" | "ghosts" | "beasts" | "dodges" | "loot" | "flames" | "people" | "parcels" | "relics" | "dailies";
+export type Stat = "plays" | "wins" | "dungeon" | "mission" | "fire" | "haul" | "town" | "stars" | "ghosts" | "beasts" | "dodges" | "loot" | "flames" | "people" | "parcels" | "relics" | "wishes" | "dailies";
 export type Counts = Partial<Record<Stat, number>>;
 
 export interface Trophy { id: string; name: string; says: (n: number) => string; tiers: [number, number, number]; glyph: string; now: (p: Progress) => number }
@@ -56,10 +56,12 @@ export const TROPHIES: readonly Trophy[] = [
   { id: "flames", name: "Soldat du feu", glyph: "flame", tiers: [50, 400, 1500], says: (n) => `Éteins ${many(n, "flamme")}`, now: (p) => p.count("flames") },
   { id: "people", name: "Sauveteur", glyph: "people", tiers: [3, 25, 80], says: (n) => `Sauve ${many(n, "habitant")}`, now: (p) => p.count("people") },
   { id: "parcels", name: "Livreur d’élite", glyph: "box", tiers: [6, 60, 200], says: (n) => `Fais ${many(n, "livraison")}`, now: (p) => p.count("parcels") },
-  { id: "relics", name: "Explorateur", glyph: "gem", tiers: [2, 12, PLACES.length], says: (n) => `Trouve ${many(n, "relique")}`, now: (p) => p.kept.relics.length },
+  { id: "towns", name: "Bâtisseur", glyph: "town", tiers: [1, 8, 28], says: (n) => `Réussis ${many(n, "ville différente", "villes différentes")}`, now: (p) => placesOf("town").filter((t) => p.of(t.id).medal).length },
+  { id: "wishes", name: "Bien-aimé", glyph: "heart", tiers: [3, 30, 100], says: (n) => `Comble ${many(n, "vœu", "vœux")} du conseil`, now: (p) => p.count("wishes") },
+  { id: "relics", name: "Explorateur", glyph: "gem", tiers: [2, 12, RELICS.length], says: (n) => `Trouve ${many(n, "relique")}`, now: (p) => p.kept.relics.length },
   { id: "gold", name: "Tout en or", glyph: "medal", tiers: [1, 8, PLACES.length], says: (n) => `Gagne ${many(n, "médaille")} d’or`, now: (p) => Object.values(p.kept.places).filter((o) => o.medal === 3).length },
   { id: "daily", name: "Défi relevé", glyph: "calendar", tiers: [1, 7, 30], says: (n) => `Gagne ${many(n, "carte")} du jour`, now: (p) => p.count("dailies") },
-  { id: "all", name: "Touche-à-tout", glyph: "grid", tiers: [1, 4, 12], says: (n) => `Gagne ${n} fois à chacun des 4 jeux`, now: (p) => Math.min(...GAME_IDS.map((g) => p.count(g))) },
+  { id: "all", name: "Touche-à-tout", glyph: "grid", tiers: [1, 4, 12], says: (n) => `Gagne ${n} fois à chacun des 5 jeux`, now: (p) => Math.min(...GAME_IDS.map((g) => p.count(g))) },
 ];
 
 /** The challenges a day may bring: one of each list. */
@@ -70,11 +72,11 @@ const ASKS: Ask[][] = [
     { stat: "stars", n: 2, says: "Réussis 2 objectifs", xp: 70 },
   ],
   [
-    { stat: "dungeon", n: 1, says: "Bats un boss", xp: 100 }, { stat: "mission", n: 1, says: "Réussis une mission", xp: 100 }, { stat: "fire", n: 1, says: "Sauve un quartier du feu", xp: 100 }, { stat: "haul", n: 1, says: "Finis une journée de livraisons", xp: 100 },
+    { stat: "dungeon", n: 1, says: "Bats un boss", xp: 100 }, { stat: "mission", n: 1, says: "Réussis une mission", xp: 100 }, { stat: "fire", n: 1, says: "Sauve un quartier du feu", xp: 100 }, { stat: "haul", n: 1, says: "Finis une journée de livraisons", xp: 100 }, { stat: "town", n: 1, says: "Réussis une ville", xp: 100 },
   ],
   [
     { stat: "beasts", n: 15, says: "Bats 15 monstres", xp: 110 }, { stat: "dodges", n: 5, says: "Réussis 5 esquives parfaites", xp: 120 }, { stat: "loot", n: 6, says: "Prends 6 objets en mission", xp: 110 },
-    { stat: "flames", n: 60, says: "Éteins 60 flammes", xp: 110 }, { stat: "people", n: 4, says: "Sauve 4 habitants", xp: 110 }, { stat: "parcels", n: 10, says: "Fais 10 livraisons", xp: 110 }, { stat: "relics", n: 1, says: "Ramasse une relique", xp: 120 },
+    { stat: "flames", n: 60, says: "Éteins 60 flammes", xp: 110 }, { stat: "people", n: 4, says: "Sauve 4 habitants", xp: 110 }, { stat: "parcels", n: 10, says: "Fais 10 livraisons", xp: 110 }, { stat: "relics", n: 1, says: "Ramasse une relique", xp: 120 }, { stat: "wishes", n: 4, says: "Comble 4 vœux du conseil", xp: 110 },
   ],
 ];
 export interface Quest extends Ask { had: number; taken: boolean }
@@ -186,8 +188,11 @@ export class Progress {
   starsAt = (id: PlaceId): number => ones(this.of(id).stars);
   /** Games of one kind played to their end. */
   plays = (game: GameId): number => placesOf(game).reduce((n, p) => n + this.of(p.id).plays, 0);
-  /** Stars its game still wants before it opens; 0: it is open. */
-  shut = ({ game, rank }: Place): number => this.all ? 0 : Math.max(0, OPENS[rank] - this.stars(game));
+  /** Stars still wanted before it opens, of its game, or of the place that opens a town; 0: it is open. */
+  shut = (p: Place): number => {
+    const key = keyOf(p);
+    return this.all ? 0 : p.game === "town" ? key && !this.starsAt(key.id) ? 1 : 0 : Math.max(0, OPENS[p.rank] - this.stars(p.game));
+  };
   /** The highest difficulty is for who won there at the middle one. */
   hardAt = (id: PlaceId): boolean => this.all || this.of(id).medal >= MEDALS.normal;
   /** What is worth playing next in a game: the first open place not won yet, else the first with a star left, else the last. */
@@ -197,6 +202,7 @@ export class Progress {
   }
   /** The next one after a place, if it is open. */
   after = ({ game, rank }: Place): Place | null => {
+    if (game === "town") return placesOf(game).find((p) => !this.shut(p) && !this.of(p.id).medal) ?? null;
     const p = placesOf(game)[rank + 1];
     return p && !this.shut(p) ? p : null;
   };
@@ -232,7 +238,7 @@ export class Progress {
 
   add(r: Result, day: string): Gains {
     const quests = this.quests(day), { kept } = this, place = placeOf(r.place), had = this.of(r.place), from = kept.xp, why: [string, number][] = [];
-    const opened = placesOf(place.game).filter((p) => this.shut(p) > 0), hard = this.hardAt(r.place), dressed = this.outfits();
+    const opened = PLACES.filter((p) => this.shut(p) > 0), hard = this.hardAt(r.place), dressed = this.outfits();
     const score = Math.round(r.score * WORTH[r.level]), was = had.best[0]?.score ?? 0, record = score > was;
     const stars = r.goals.map((g) => g && r.won), fresh = stars.map((g, i) => g && !(had.stars >> i & 1)), medal = r.won && MEDALS[r.level] > had.medal ? MEDALS[r.level] : 0;
     const relic = !r.relic ? "" : kept.relics.includes(r.place) ? "again" : "new", daily = r.daily && r.won && !this.won(day);

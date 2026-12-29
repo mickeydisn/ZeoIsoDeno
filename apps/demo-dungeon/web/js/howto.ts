@@ -38,6 +38,13 @@ const HOW: Record<Place["game"], Line[]> = {
     ["put", "Suis les flèches vertes : pose-les", MARKS.put],
     ["timer", "Chaque livraison te rend du temps. Sans traîner, les points montent jusqu’à ×5"],
   ],
+  town: [
+    ["cards", "Choisis une carte par tour : le bloc se construit pour de vrai", "#ffc94a"],
+    ["spot", "Chaque bâtiment prend un emplacement. Les cours en ajoutent", "#8fd0ff"],
+    ["up", "Les bonus multiplient tout ce que la ville produit", "#7dff9a"],
+    ["tree", "Un décor pour 6 blocs, un repos pour 8 : sinon la ville perd des points", "#ff8a7a"],
+    ["flag", "Touche le sol pour planter le drapeau : la ville pousse par là"],
+  ],
 };
 const DOES = { burst: "explose après un compte à rebours", embers: "sème des pages en feu", shock: "électrocute tant que le courant n’est pas coupé", again: "reprend feu : arrose deux fois" };
 
@@ -61,9 +68,10 @@ function own(p: Place, pick: Choice): Line[] {
     return [["flame", says, "#ff7a4a"], ...bad.map((s): Line => ["flame", `${STUFF[s].name} : ${DOES[STUFF[s].does!]}`, STUFF[s].color]), ["star", `À ramasser : ${gifts.map((g) => giftName(g, age).toLowerCase()).join(", ")}`, "#ffffff"]];
   }
   if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"]];
+  if (p.game === "town") return [["heart", "Comble les vœux du conseil : des points, et une carte de rechange", "#ff8ac6"], ["star", "Le chiffre jaune d’une carte dit ce qu’elle rapporte tout de suite", "#ffc94a"]];
   return [];
 }
 const line = ([sign, says, color]: Line): HTMLElement => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says));
 /** `all`: what is special to the place too. */
 export const howTo = (p: Place, pick: Choice, all: boolean): HTMLElement =>
-  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));
+  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), ...(p.game === "town" ? [] : [line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"])]));

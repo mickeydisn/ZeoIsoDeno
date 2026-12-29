@@ -1,8 +1,8 @@
 # Demo Dungeon
 
-Four games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
+Five games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
 about one of eight trading places without being seen), « Panique incendie » (save a research quarter and its people) and « Livraison chrono » (carry goods
-against the clock). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
+against the clock) and « Ma belle ville » (build one of twenty-eight towns, card by card, and keep its photograph). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
 
 ## Run
 
@@ -35,10 +35,12 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
   rules and by the picture; `draw.ts` what is drawn.
 - `web/js/fire/`: the fires. `quarters.ts` the config of the seven quarters, `stage.ts` grown and drawn, in `quarterWorker.ts`;
   `blaze.ts` the rules and their numbers, `gifts.ts` what is found, `draw.ts` what is drawn. `kits.ts` (server): the kits of the game, read only.
+- `web/js/town/`: the towns. `towns.ts` the twenty-eight (four families, seven ages), `book.ts` what the rules of the game say of each block, `town.ts` the
+  cards, the points and their numbers, `stage.ts` how it grows (in `townWorker.ts`), `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks, `panel.ts` the cards and the postcard.
 - `web/img/`: the pictures of the places, written by `tools/pictures.ts`.
 
-- `web/js/meta/`: what holds the four games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
-  `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `app.ts` the menus.
+- `web/js/meta/`: what holds the five games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
+  `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `album.ts` the photographs of the towns, `app.ts` the menus.
 - `web/js/ui.ts` what lies over a game, `ending.ts` the card at its end, `howto.ts` how each is played, `noise.ts` the sounds and the shaking of the phone.
 - `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `glyphs.css` the signs.
 
@@ -47,9 +49,20 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
 - Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs. The stars of a game open its next places (`OPENS`).
 - A medal by the highest difficulty won: bronze, silver, gold. The hard one opens once the place was won in normal, and its points count half as much again (`WORTH`).
 - The three best scores of each place are kept, and the best is to be beaten.
-- A relic is hidden in each place, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 29 to find.
+- A relic is hidden in each place but the towns, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 29 to find.
 - Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Twelve trophies in three steps (`TROPHIES`).
 - Each day three challenges (`ASKS`), whose reward is to be taken, and a map that is the same for all, open even where the path is shut.
+
+## The towns
+
+Each turn, three cards: a touch builds the block for good, by the growing of Iso game 2 and its own rules (read only, `/api/town/:id`). 10, 14 or 18 turns by the size.
+
+- Points: what the town makes, times its bonuses (at most as the rules cap them), less its lacks (`LACKS`: a decor for six blocks, a place of rest for eight), and its beauty: kinds, good neighbours, wishes.
+- A block takes a place; the courts give more. A wish of the council that is met pays and gives one more « Autres cartes ». A gold card builds twice.
+- A touch on the ground plants the flag: the town grows that way. A touch on the facts at the top opens the card of the town, with the whole count.
+- Points asked for: the median of quick players on the same seed, by the difficulty (`town.ts`).
+- At the end the evening falls, and the photograph goes to the album if the town is won and beats the one before.
+- Opened by the other games (`keyOf` in `places.ts`): homes by the dungeons, stores by the missions, workshops by the deliveries, knowledge by the fires, each age by a star in the place of that rank. The first is always open.
 
 ## The appearing
 
