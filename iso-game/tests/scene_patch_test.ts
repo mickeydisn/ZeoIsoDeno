@@ -44,7 +44,7 @@ function canvas() {
   return { px, ctx, fill };
 }
 
-function draw(on: ReturnType<typeof canvas>, men: Man[], far: boolean, hill: boolean) {
+function draw(on: ReturnType<typeof canvas>, men: Man[], far: boolean, hill: boolean, lamp?: { at: { x: number; y: number; r: number }; seen: string[] }) {
   Object.assign(globalThis, { OffscreenCanvas: class { getContext = () => ({ drawImage() {}, clearRect() {} }); } });
   const level = (x: number, y: number) => hill && x === 4 && y === 2 ? 4 : 0;
   const cell = (id: string, wide: number, high: number) => ({ box: { x0: 96 - wide / 2, y0: 300 - high, x1: 96 + wide / 2, y1: 300 }, shape: { cw: 192, ch: 308 }, image: { id }, sx: 0, sy: 0 });
@@ -59,8 +59,9 @@ function draw(on: ReturnType<typeof canvas>, men: Man[], far: boolean, hill: boo
     const px = screen.x(x, y), top = screen.y(x, y, level(x, y)) - 16;
     on.fill(px - 16, top, px + 16, top + 48, () => ({ id: "hill", sx: 0, sy: 0 }));
   };
-  const list = { sprites: new Map(men.map((m) => [m.id, { s: { kind: "sprite", ...m, label: m.id, w: 1, h: 1, dir: "NE" }, fade: 1, since: 0 }])), marks: new Map(), mood: { night: 0 } };
+  const list = { sprites: new Map(men.map((m) => [m.id, { s: { kind: "sprite", ...m, label: m.id, w: 1, h: 1, dir: "NE" }, fade: 1, since: 0 }])), marks: new Map(), mood: { night: lamp ? 1 : 0, lights: lamp ? [lamp.at] : [] } };
   const pass = new SpritePass(land as never, { far, holds: () => far, highest: HIGHEST, paintOver } as never, sheets as never);
+  if (lamp) pass.faces = { begin() {}, stand: (_s: unknown, c: { image: { id: string } }) => c.image, lay: (s: { id: string }) => void lamp.seen.push(s.id) } as never;
   // the pictures as the sheets have them
   (pass.atlas as unknown as { slot: () => null }).slot = () => null;
   pass.draw(on.ctx as never, screen as never, list as never, undefined, 0, 0);
@@ -108,4 +109,13 @@ Deno.test("the parts inside the patches: all of them, none over another", () => 
   for (let x = 0.75; x < 20; x += 0.5) for (let y = 0.25; y < 20; y += 0.5) assertEquals(holds(parts, x, y), Math.min(1, holds(patches, x, y)), `${x} ${y}`);
   assert(parts.every((p) => size(p) > 0));
   assertEquals(inside(of, [patches[3]]), []);
+});
+
+Deno.test("far away the lamps still see what is in the picture of the land, the far ones first", () => {
+  const near: string[] = [], away: string[] = [];
+  draw(canvas(), [], true, false, { at: { x: 4.5, y: 4.5, r: 5 }, seen: near });
+  assertEquals(new Set(near), new Set(walls.map((w) => w.key)));
+  assert(near.indexOf("wall_7_7") < near.indexOf("wall_0_0"));
+  draw(canvas(), [], true, false, { at: { x: -40, y: -40, r: 3 }, seen: away });
+  assertEquals(away, []);
 });

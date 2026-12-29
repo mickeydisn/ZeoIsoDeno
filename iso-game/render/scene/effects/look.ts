@@ -83,3 +83,18 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     wind: 0.045 * k * (1 - night * 0.6),
   };
 }
+
+/**
+ * Pixel art: the night is a pass of its own (nightPass.ts), so the effects get a scene not darkened and their soft things
+ * fade out as the night comes; at full night only the relief and the water stay, as at noon.
+ */
+export function pixelNightLook(mood: SceneMood, strength: EffectsStrength): Look {
+  const n = Math.min(1, Math.max(0, mood.night)), day = lookAt({ ...mood, night: 0 }, strength);
+  if (!n) return day;
+  const noon = lookAt({ ...mood, night: 0, hour: 13 }, strength);
+  const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, wind: 0 };
+  return Object.fromEntries((Object.keys(day) as (keyof Look)[]).map((k) => {
+    const a = day[k], b = dark[k];
+    return [k, typeof a === "number" ? mix(a, b as number, n) : mixed(a, b as Rgb, n)];
+  })) as unknown as Look;
+}

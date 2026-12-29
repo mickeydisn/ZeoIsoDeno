@@ -7,6 +7,8 @@
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import type { MsgOf, SceneToPage, SceneToWorker } from "@iso-game/protocol/sceneMessages.ts";
+import { log } from "@iso-engine/core/log.ts";
+import { readLightMasks } from "@iso-game/render/scene/lightFaces.ts";
 import type { LandSquare } from "@iso-game/render/scene/land.ts";
 import { SceneDrawer } from "@iso-game/render/scene/sceneDrawer.ts";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
@@ -74,6 +76,8 @@ class SceneWorker {
     this.drawer.onTurned = (turn) => send("turned", { turn });
     this.drawer.onGrown = (id) => send("grown", { id });
     this.drawer.onDrawn = (at) => send("drawn", at);
+    // the night does without them until they are there
+    readLightMasks(origin).then((masks) => (this.drawer?.lightBy(masks), this.loop.wake()), (e) => log.error("Light masks not loaded", e));
     for (const e of this.early) this.play(e, this.drawer);
     this.early = [];
     send("ready", { world: world || "default" });

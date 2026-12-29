@@ -1,0 +1,225 @@
+/**
+ * The scene at night as the lamps see it (effects/lampLight.ts): what each px of the picture faces and how high it is, in a
+ * small picture filled in the order things are drawn; and, for the shadows, how high things stand on each part of a
+ * tile. Both from the light masks of the buildings (@iso-engine/asset/lightMask.ts); people, plants and what has no mask
+ * are taken by their outline.
+ */
+import { HEIGHTS, LIGHT_MASKS_PATH, LightMasks, type Mask, MASK_PX, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
+import { cellAnchor } from "@iso-engine/iso/cell.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
+import type { SceneLand } from "./land.ts";
+import type { SceneScreen } from "./screen.ts";
+import type { Cell } from "./sheets.ts";
+
+/** Px of the scene for one of this picture, in pixel art. */
+export const FACE_PX = 2;
+/** Levels of the land in one unit of a model. */
+const UNIT_LEVELS = 3;
+/** Steps of a level in the picture. */
+export const LEVEL_STEPS = 16;
+
+/** A thing with its mask: where its first px is on the screen, the size of a mask px, the level it stands on. */
+export interface Stand {
+  mask: Mask;
+  x: number;
+  y: number;
+  px: number;
+  z: number;
+  /** An outline: where its foot is on the screen, its heights are counted from there. */
+  foot: number | null;
+}
+
+/** RGBA: what the px faces (0: the ground), then its level in LEVEL_STEPS (high byte, low byte). */
+export interface Faces {
+  /** Px of the scene for one of it. */
+  px: number;
+  tops: Tops | null;
+  w: number;
+  h: number;
+  data: Uint8Array<ArrayBuffer>;
+}
+
+/** What a thing is for the shadows: x, y (tiles) and level of its tops, from the point of the land it is drawn at. */
+type Pillars = Float32Array;
+
+/** The heights of what stands, seen from above: a square of the land. */
+export interface Tops {
+  /** Its corner and its side, tiles; the level its heights are counted from. */
+  x: number;
+  y: number;
+  side: number;
+  base: number;
+  /** The highest of all, a level. */
+  highest: number;
+  /** `n` x `n` parts of a tile, two numbers each: the height of what stands there, then 1; 0, 0: nothing. */
+  n: number;
+  heights: Float32Array<ArrayBuffer>;
+  /** The level of the ground, one number a tile. Another array when it changed. */
+  levels: Float32Array<ArrayBuffer>;
+}
+
+/** Parts of a tile across at most, and of the whole square; it moves by so many tiles. */
+const PARTS = 4, MOST_PARTS = 768, SNAP = 8;
+/** Levels a thing must rise to throw a shadow. */
+const LOW_THING = 1;
+
+/** The file of the masks. */
+export async function readLightMasks(origin: string): Promise<LightMasks> {
+  const reply = await fetch(`${origin}/${LIGHT_MASKS_PATH}`);
+  if (!reply.ok) throw new Error(`${LIGHT_MASKS_PATH}: status ${reply.status}`);
+  return new LightMasks(await zip(new Uint8Array(await reply.arrayBuffer()), new DecompressionStream("gzip")));
+}
+
+export class LightFaces {
+  readonly picture: Faces = { px: FACE_PX, tops: null, w: 0, h: 0, data: new Uint8Array(0) };
+  /** By name; null: no mask. */
+  private known = new Map<string, ReturnType<LightMasks["named"]>>();
+  private outlines = new WeakMap<Cell, Mask>();
+  /** By name and footprint; of the outlines, by cell. */
+  private pillars = new Map<string, Pillars>();
+  private round = new WeakMap<Cell, { tops: Pillars; up: number }>();
+  private bench = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+
+  constructor(private masks: LightMasks, private land: SceneLand) {}
+
+  /** The land changed: its levels are read again. */
+  landChanged(): void {
+    if (this.picture.tops) this.picture.tops.side = 0;
+  }
+
+  /** A new picture of the scene: all ground. `px`: of the scene for one of it. */
+  begin(screen: SceneScreen, px: number): void {
+    const p = this.picture, w = Math.ceil(screen.w / px), h = Math.ceil(screen.h / px);
+    p.px = px;
+    this.square(screen);
+    if (p.w !== w || p.h !== h) p.w = w, p.h = h, p.data = new Uint8Array(w * h * 4);
+    else p.data.fill(0);
+  }
+
+  /** The square of the land under the screen, empty. */
+  private square(screen: SceneScreen): void {
+    const base = Math.round(screen.view.z), deep = ((screen.oy - screen.h / 2) / screen.zoom - base * LEVEL_PX) / SY, across = (screen.w / 2 - screen.ox) / (SX * screen.zoom);
+    // the screen is a diamond on the land; what stands a little outside throws its shadow in
+    const half = (screen.w / SX + screen.h / SY) / screen.zoom / 4 + SNAP, side = Math.min(MOST_PARTS, Math.ceil(2 * half / SNAP) * SNAP + SNAP);
+    const x = Math.floor(((deep + across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2, y = Math.floor(((deep - across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2;
+    let parts = PARTS;
+    while (parts > 1 && side * parts > MOST_PARTS) parts /= 2;
+    const n = side * parts, old = this.picture.tops;
+    if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return void (old.heights.fill(0), old.highest = -Infinity);
+    const levels = new Float32Array(side * side);
+    for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) levels[j * side + i] = this.land.level(x + i, y + j) - base;
+    this.picture.tops = { x, y, side, base, highest: -Infinity, n, heights: old?.n === n ? old.heights.fill(0) : new Float32Array(n * n * 2), levels };
+  }
+
+  /** Puts a thing on the map of the tops. `x`, `y`: where it stands. */
+  private rise(pillars: Pillars, x: number, y: number, z: number): void {
+    const t = this.picture.tops!, parts = t.n / t.side, X = (x - t.x) * parts, Y = (y - t.y) * parts;
+    for (let k = 0; k < pillars.length; k += 3) {
+      const i = Math.floor(X + pillars[k] * parts), j = Math.floor(Y + pillars[k + 1] * parts);
+      if (i < 0 || j < 0 || i >= t.n || j >= t.n) continue;
+      const at = (j * t.n + i) * 2, top = z + pillars[k + 2];
+      if (t.heights[at + 1] && t.heights[at] >= top - t.base) continue;
+      t.heights[at] = top - t.base, t.heights[at + 1] = 1;
+      if (top > t.highest) t.highest = top;
+    }
+  }
+
+  /** The tops of a mask whose first px is at (`left`, `top`) from the point it is drawn at (zoom 1). */
+  private pillarsOf(mask: Mask, left: number, top: number): Pillars {
+    const best = new Map<string, [number, number, number]>(), px = MASK_PX / 2;
+    for (let j = 0; j < mask.h; j++) {
+      for (let i = 0; i < mask.w; i++) {
+        const v = mask.px[j * mask.w + i], up = (v >> 3) / HEIGHTS * UNIT_LEVELS;
+        if (!v || up < LOW_THING) continue;
+        const across = (left + (i + .5) * px) / SX, deep = (-(top + (j + .5) * px) - up * LEVEL_PX) / SY, x = (deep + across) / 2, y = (deep - across) / 2;
+        const key = `${Math.floor(x * PARTS)},${Math.floor(y * PARTS)}`, known = best.get(key);
+        if (!known || known[2] < up) best.set(key, [(Math.floor(x * PARTS) + .5) / PARTS, (Math.floor(y * PARTS) + .5) / PARTS, up]);
+      }
+    }
+    return Float32Array.from([...best.values()].flat());
+  }
+
+  /**
+   * Someone, a tree: a round pillar where its foot is drawn, which is not always the middle of its tile: a shadow that
+   * starts beside its thing seems to go to the lamp. Not as wide as a crown, or the ground would be dark on the side of
+   * the lamp too. `up`: px at zoom 1 its foot is above the point it is drawn at.
+   */
+  private pillarOf(mask: Mask, { box, shape }: Cell, w: number, h: number): { tops: Pillars; up: number } {
+    const px = MASK_PX / 2, tall = mask.h * px / LEVEL_PX, r = Math.min(.22, mask.w * px / (4 * SX)), out: number[] = [];
+    let x = w / 2, y = h / 2, up = (w + h) * SY / 2;
+    const [ax, ay] = cellAnchor(shape, w, h), low: number[] = [];
+    // the last rows of a picture may be empty
+    const last = Math.floor(mask.px.findLastIndex((v) => v > 0) / mask.w);
+    for (let k = Math.max(0, last - 1) * mask.w; k < (last + 1) * mask.w; k++) if (mask.px[k]) low.push(k % mask.w + .5);
+    if (w * h === 1 && low.length) {
+      const wide = Math.min(SX / 2, (Math.max(...low) - Math.min(...low) + 1) * px / 2), across = ((box.x0 - ax) / 2 + low.reduce((a, b) => a + b) / low.length * px) / SX;
+      // seen from above at a slant, a round foot is half as high as wide
+      up = (ay - box.y0) / 2 - (last + 1) * px + wide / 2;
+      x = (up / SY + across) / 2, y = (up / SY - across) / 2;
+    }
+    if (tall > LOW_THING + .2) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) out.push(x + i * r / 2, y + j * r / 2, tall * .85);
+    return { tops: Float32Array.from(out), up };
+  }
+
+  /** A cell drawn with its anchor at (x, y), standing on level `z`. Null: it is laid over another one (its lights, its sign). */
+  stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number): Stand | null {
+    const { name, box, shape } = cell;
+    if (!name || /^(lit|lvl|sign)_/.test(name)) return null;
+    const q = screen.zoom * MASK_PX / 2, sheet = screen.zoom / 2, [ax, ay] = cellAnchor(shape, w, h);
+    let at = this.known.get(name);
+    if (at === undefined) this.known.set(name, at = this.masks.named(name));
+    if (at) {
+      const [cx, cy] = shape.centre ?? [ax, ay];
+      const key = `${name} ${w} ${h}`, left = (cx - ax) / 2 + at.x * MASK_PX / 2, top = (cy - ay) / 2 + at.y * MASK_PX / 2;
+      let tops = this.pillars.get(key);
+      if (!tops) this.pillars.set(key, tops = this.pillarsOf(at, left, top));
+      this.stood(screen, tops, x, y, z);
+      return { mask: at, x: x + left * screen.zoom, y: y + top * screen.zoom, px: q, z, foot: null };
+    }
+    const mask = this.outline(cell);
+    let round = this.round.get(cell);
+    if (!round) this.round.set(cell, round = this.pillarOf(mask, cell, w, h));
+    this.stood(screen, round.tops, x, y, z);
+    return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
+  }
+
+  /** Drawn at (x, y) of the screen: where that is on the land, a little rounded or its shadow would tremble with the view. */
+  private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number): void {
+    const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY, near = (v: number) => Math.round(v * 8) / 8;
+    this.rise(tops, near((deep + across) / 2), near((deep - across) / 2), z);
+  }
+
+  private outline(cell: Cell): Mask {
+    let mask = this.outlines.get(cell);
+    if (mask) return mask;
+    const { box, image, sx, sy, scale: s = 1 } = cell, bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+    const w = Math.max(1, Math.round(bw / MASK_PX)), h = Math.max(1, Math.round(bh / MASK_PX)), { bench } = this;
+    if (bench.canvas.width < w) bench.canvas.width = w;
+    if (bench.canvas.height < h) bench.canvas.height = h;
+    bench.clearRect(0, 0, w, h);
+    bench.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, 0, 0, w, h);
+    const { data } = bench.getImageData(0, 0, w, h);
+    mask = { w, h, px: Uint8Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] > 110 ? WAYS.round : 0) };
+    this.outlines.set(cell, mask);
+    return mask;
+  }
+
+  /** Lays what is drawn of a thing in this rectangle of the screen, over what is there. */
+  lay({ mask, x, y, px, z, foot }: Stand, zoom: number, left: number, top: number, w: number, h: number): void {
+    const p = this.picture, F = p.px;
+    const x0 = Math.max(0, Math.floor(Math.max(left, x) / F)), x1 = Math.min(p.w, Math.ceil(Math.min(left + w, x + mask.w * px) / F));
+    const y0 = Math.max(0, Math.floor(Math.max(top, y) / F)), y1 = Math.min(p.h, Math.ceil(Math.min(top + h, y + mask.h * px) / F));
+    for (let j = y0; j < y1; j++) {
+      const row = Math.floor((j * F + F / 2 - y) / px) * mask.w;
+      if (row < 0 || row >= mask.px.length) continue;
+      const up = foot === null ? 0 : Math.max(0, foot - j * F) / (LEVEL_PX * zoom);
+      for (let i = x0; i < x1; i++) {
+        const u = Math.floor((i * F + F / 2 - x) / px), v = u < 0 || u >= mask.w ? 0 : mask.px[row + u];
+        if (!v) continue;
+        const at = (j * p.w + i) * 4, level = Math.max(0, Math.round((z + (foot === null ? (v >> 3) / HEIGHTS * UNIT_LEVELS : up)) * LEVEL_STEPS));
+        p.data[at] = v & 7, p.data[at + 1] = level >> 8, p.data[at + 2] = level & 255;
+      }
+    }
+  }
+}

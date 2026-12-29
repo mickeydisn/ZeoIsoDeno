@@ -86,7 +86,8 @@ function totemRows(id: string): SheetRow[] {
 /** The pictures of a monument while each of its stages is built. */
 const stageRows = (id: string): SheetRow[] => Array.from({ length: STAGED[id] ?? 0 }, (_, i) => ({ label: `stage_${id}_${i + 1}`, ...isoMonument(id, i + 1)! }));
 
-function modelRows(id: string, dress?: Dress): SheetRow[] {
+/** Every picture of the model as faces, nothing drawn yet. */
+export function modelRows(id: string, dress?: Dress): SheetRow[] {
   if (/^totem_(square|small|props)/.test(id)) return totemRows(id);
   const { w, h } = footprintSize(id === ROCKET ? PAD : id), at = (fill?: number) => facesOf(id, { fill });
   const built = monumentPicture(id, w);

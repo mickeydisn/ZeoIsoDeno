@@ -7,7 +7,7 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { firstStrip, isBehind, lastStrip, stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import type { MarkWire, SceneMark, SceneSprite } from "@iso-game/protocol/scene.ts";
+import type { MarkWire, SceneMark, SceneMood, SceneSprite } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import { Atlas } from "./atlas.ts";
 import type { GroundPictures } from "./groundPictures.ts";
@@ -16,6 +16,8 @@ import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
+import type { LightFaces, Stand } from "./lightFaces.ts";
+import { LAMP_WIDE } from "./mood.ts";
 import { Tints } from "./tints.ts";
 import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/engine/generator/building/growEffect/mod.ts";
 import { Growths } from "./growths.ts";
@@ -82,6 +84,8 @@ interface Job {
   wire: MarkWire | null;
   /** A cloud, a stake, a pile... of a building that grows, its ground point at (dx, dy). */
   shape: GrowShape | null;
+  /** For the lamps. */
+  stand: Stand | null;
 }
 
 export interface PlayerSpot {
@@ -121,6 +125,15 @@ export class SpritePass {
   private patches: Patch[] = [];
   /** The lit windows and fires of this picture: the night leaves them their light. */
   readonly glows: Glow[] = [];
+  /** Once the light masks are there: what the lamps light, made with the pictures of the night. */
+  faces: LightFaces | null = null;
+  /** Px of the scene for one of `faces`. */
+  facePx = 2;
+  /** `faces`, when this picture has a night. */
+  private lit: LightFaces | null = null;
+  /** The level of the thing being queued, and what it is for the lamps; null: nothing. */
+  private level: number | null = null;
+  private stand: Stand | null = null;
   /** Something moves by itself: the next frame is not the same. */
   moving = false;
   /** When a picture that stands still shows its next step (ms); Infinity: never. */
@@ -131,6 +144,7 @@ export class SpritePass {
 
   /** The level of a tile changed. */
   shapeChanged(): void {
+    this.faces?.landChanged();
     this.hills.clear();
   }
 
@@ -139,6 +153,8 @@ export class SpritePass {
     this.moving = false;
     this.wakeAt = Infinity;
     this.glows.length = 0;
+    this.lit = list.mood.night > 0.01 ? this.faces : null;
+    this.lit?.begin(screen, this.facePx);
     this.hillsNow.clear();
     this.before.clear();
     this.patches.length = 0;
@@ -153,6 +169,7 @@ export class SpritePass {
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen, spot);
+    if (this.lit && this.ground.far) this.lightHeld(screen, list.mood.lights);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     this.growths.begin();
     for (const m of list.marks.values()) {
@@ -166,6 +183,7 @@ export class SpritePass {
 
   /** One sprite by itself, nothing of the land with it (after `draw`, whose picture it belongs to). */
   alone(ctx: Ctx, screen: SceneScreen, t: SceneThingState, night: number, now: number): void {
+    this.lit = null;
     this.count = 0;
     this.sprite(screen, t, undefined, night, now, 0);
     // the hills queued with it are left out
@@ -193,6 +211,33 @@ export class SpritePass {
         if (this.ground.holds(cx, cy)) continue;
         for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t, player);
       }
+    }
+  }
+
+  /**
+   * Far away the plants are in the pictures of the land: the lamps must see them all the same, or a tree is lit as the
+   * grass behind it and throws no shadow. Those a lamp reaches only, the far ones first, under all that is drawn now.
+   */
+  private lightHeld(screen: SceneScreen, lights: SceneMood["lights"]): void {
+    // what stands before the light may cover it, the higher the further
+    const front = PLANT_REACH + Math.ceil(this.ground.highest / (2 * SY)), found = new Set<LandThing>();
+    for (const { x, y, r } of lights) {
+      const far = r * LAMP_WIDE + 1, square = (v: number) => Math.floor(v / LAND_SIDE);
+      if (!screen.sees(x - far, y - far, 2 * far, 2 * far, 40, 40)) continue;
+      for (let cx = square(x - far - front); cx <= square(x + far); cx++) {
+        for (let cy = square(y - far - front); cy <= square(y + far); cy++) {
+          if (!this.ground.holds(cx, cy)) continue;
+          for (const t of this.land.square(cx, cy)?.things ?? []) {
+            const a = x - t.x, b = y - t.y, s = Math.min(front, Math.max(0, (a + b) / 2));
+            if ((a - s) ** 2 + (b - s) ** 2 <= far * far) found.add(t);
+          }
+        }
+      }
+    }
+    for (const t of [...found].sort((a, b) => b.x + b.y - a.x - a.y)) {
+      const cell = this.sheets.named(t.key), z = t.z + t.up / LEVEL_PX;
+      const stand = cell && this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z);
+      if (stand) this.lit!.lay(stand, screen.zoom, 0, 0, screen.w, screen.h);
     }
   }
 
@@ -241,7 +286,7 @@ export class SpritePass {
       parts.forEach((p, k) => {
         const j = k ? this.next(0, 1) : this.jobs[i];
         if (k) this.order[this.count - 1] = place + this.count - 1;
-        j.image = image, j.alpha = alpha;
+        j.image = image, j.alpha = alpha, j.stand = this.jobs[i].stand;
         j.sx = sx + (p.l - dx) * kx, j.sy = sy + (p.t - dy) * ky, j.sw = (p.r - p.l) * kx, j.sh = (p.b - p.t) * ky;
         j.dx = p.l, j.dy = p.t, j.dw = p.r - p.l, j.dh = p.b - p.t;
       });
@@ -254,6 +299,7 @@ export class SpritePass {
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
+    this.level = t.z + t.up / LEVEL_PX;
     const tx = Math.round(t.x), ty = Math.round(t.y);
     if (t.full) {
       const alpha = player && this.covers(cell, t.x, t.y, t.z + t.up / LEVEL_PX, 1, 1, player) ? FADED : 1;
@@ -283,8 +329,10 @@ export class SpritePass {
       const j = this.jobs[this.count - 1], k = j.sh / (bottom - top);
       j.sy += (from - top) * k, j.sh = (to - from) * k;
     };
+    this.stand = this.standOf(screen, cell, x, y, 1, 1, alpha);
     if (!again) part(line, bottom, depth + 1, 0, 1);
     if (stands) part(top, line, depth, 1, alpha);
+    this.stand = null;
   }
 
   private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
@@ -314,7 +362,7 @@ export class SpritePass {
       }
     }
     if (s.tint) cell = this.tints.of(cell, s.tint);
-    const z = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
+    const z = this.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {
@@ -367,6 +415,7 @@ export class SpritePass {
     if (!cell) return;
     if (!g.ok) cell = this.tints.of(cell, "#ff3020");
     const z = this.groundLevel(g.x, g.y, g.w, g.h);
+    this.level = null;
     this.picture(screen, cell, screen.x(g.x, g.y), screen.y(g.x, g.y, z) - (g.up ?? 0) * screen.zoom, g.w, g.h, g.x + g.y, 0.75, true);
   }
 
@@ -463,9 +512,12 @@ export class SpritePass {
     const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return false;
     if (!cut || (w <= 1 && h <= 1)) {
+      this.stand = this.standOf(screen, cell, x, y, w, h, alpha);
       this.job(cell, box.x0, box.x1, left, right, top, bottom, depth, alpha);
+      this.stand = null;
       return true;
     }
+    this.stand = this.standOf(screen, cell, x, y, w, h, alpha);
     const first = firstStrip(h), last = lastStrip(w), half = SX * screen.zoom;
     let from = left;
     for (let i = first; i <= last; i++) {
@@ -476,7 +528,13 @@ export class SpritePass {
       if (to > 0 && from < screen.w) this.job(cell, a, b, from, to, top, bottom, depth + stripDepth(0, 0, i), alpha);
       from = to;
     }
+    this.stand = null;
     return true;
+  }
+
+  /** What the lamps see of a picture: nothing by day, nor of one seen through. */
+  private standOf(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number): Stand | null {
+    return this.lit && this.level !== null && alpha > 0.5 ? this.lit.stand(screen, cell, x, y, w, h, this.level) : null;
   }
 
   private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number, rank = 1): void {
@@ -546,7 +604,8 @@ export class SpritePass {
     }
     // an integer: the depth in 1/64 tile, the rank, the number of the job
     this.order[i] = ((0x400000 - Math.round(depth * 64)) * 2 + rank) * 0x100000 + i;
-    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null, shape: null };
+    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null, shape: null, stand: null };
+    job.stand = this.stand;
     job.wire = job.shape = null;
     return job;
   }
@@ -591,6 +650,7 @@ export class SpritePass {
       if (j.dw === 0) continue;
       if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
       ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+      if (j.stand) this.lit?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
     }
     ctx.globalAlpha = 1;
     this.drawn = this.count;

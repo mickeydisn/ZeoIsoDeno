@@ -1,6 +1,7 @@
 /**
  * One picture of game-iso2, layer after layer: ground, ground marks, pieces on the belts, sprites, night and weather,
- * signs. It draws again only when something changed or moves.
+ * signs. It draws again only when something changed or moves. In pixel art the night comes after the effects, under the
+ * signs (effects/nightPass.ts).
  */
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
@@ -9,9 +10,13 @@ import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
+import { SoftLamps } from "./effects/lampLight.ts";
+import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
+import { FACE_PX, LightFaces } from "./lightFaces.ts";
+import type { LightMasks } from "@iso-engine/asset/lightMask.ts";
 import { SceneLand } from "./land.ts";
 import { Marks } from "./marks.ts";
 import { darkOf, MoodPass } from "./mood.ts";
@@ -69,6 +74,8 @@ export class SceneDrawer {
   private wanted: [number, number, number] | null = null;
   /** The pixel-art colours, last pass over each picture; null: the colours as they are. */
   private palette: PalettePass | null = null;
+  /** The night of pixel art with its colours; null: the night is the mood's. */
+  private nights: NightPass | null = null;
   private marks: Marks;
   private mood: MoodPass;
   /** Null until the player first asks for them. */
@@ -137,6 +144,7 @@ export class SceneDrawer {
     this.still.pixel = this.pixel;
     if (sheets.art) this.sprites.art = this.marks.art = true, this.sprites.atlas.holds = false, this.ground.pixelArt(sheets.scale * SHEET_SCALE);
     if (palette) this.palette = new PalettePass();
+    if (sheets.art && this.palette) this.nights = new NightPass(this.palette.table), this.mood.pixel = true;
   }
 
   size(w: number, h: number, ratio: number): void {
@@ -221,7 +229,7 @@ export class SceneDrawer {
     this.pace = fps, this.rest = rest;
   }
   useEffects(wanted: EffectsWanted): void {
-    this.effects ??= new SceneEffects(this.tellEffects);
+    this.effects ??= new SceneEffects(this.tellEffects, undefined, !!this.nights);
     this.effects.set(wanted);
     this.at = 0;
   }
@@ -287,12 +295,17 @@ export class SceneDrawer {
     const hide = this.bare || this.turning.running ? this.player : undefined;
     const things = fx ? this.effects!.things() : ctx;
     if (this.pixel) things.imageSmoothingEnabled = false;
+    // as fine on the page whatever the px of its canvas
+    this.sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
     this.sprites.draw(things, screen, list, this.player, now, dt, hide);
     if (fx) this.effects!.join();
     lap("sprites");
-    this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
+    this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light }, now, wait);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low }, now, wait);
+    lap("marks");
+    this.night();
+    lap("night");
     if (!turning) this.signs(page, screen, now);
     lap("marks");
     this.pictures++;
@@ -318,6 +331,23 @@ export class SceneDrawer {
     const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     this.at = this.followed ? 0 : Math.min(later, this.due, this.sprites.atlas.due);
     return true;
+  }
+
+  /** The masks the lamps light the buildings by are there. Without a graphics card, their light stays a plain circle. */
+  lightBy(masks: LightMasks): void {
+    if (!this.nights) {
+      try {
+        this.mood.soft = new SoftLamps();
+      } catch (e) {
+        return console.info("Lamps without the card:", (e as Error).message);
+      }
+    } else if (!this.nights.onCard) return;
+    this.sprites.faces = new LightFaces(masks, this.land), this.at = 0;
+  }
+
+  /** Pixel art at night: laid on the finished scene, under the signs. */
+  private night(): void {
+    if (this.mood.held) this.nights?.apply(this.ctx, this.mood.held);
   }
 
   /** The screen of a picture of pixel art, in its buffer: the px halve when the view goes far, once the zoom is still. */
@@ -348,10 +378,10 @@ export class SceneDrawer {
 
   /** The last pass: the colours of pixel art and, its buffer, the enlargement over the page's canvas. */
   private present(): void {
-    const { window, page } = this;
-    if (!window) return this.palette?.apply(this.ctx);
+    const { window, page } = this, night = !!this.mood.held;
+    if (!window) return this.palette?.apply(this.ctx, night);
     const { from, span } = window;
-    if (this.palette) return this.palette.enlarge(this.ctx, page, from, span);
+    if (this.palette) return this.palette.enlarge(this.ctx, page, from, span, night);
     page.imageSmoothingEnabled = false;
     page.drawImage(this.ctx.canvas, from[0], from[1], span[0], span[1], 0, 0, page.canvas.width, page.canvas.height);
   }
@@ -397,6 +427,10 @@ export class SceneDrawer {
   private effectsOnly(now: number): boolean {
     const screen = this.effects?.again(this.ctx, now);
     if (!screen) return false;
+    // the effects redrew from the scene without its night
+    const start = performance.now();
+    this.night();
+    this.spent.night += performance.now() - start;
     this.marks.over(this.ctx, screen, this.list.marks.values(), now);
     this.present();
     this.pictures++;
@@ -436,7 +470,7 @@ export class SceneDrawer {
   /** What the picture itself takes: the page's canvas, the buffer of pixel art, what the last passes keep. */
   private get screenBytes(): number {
     const of = (c: { width: number; height: number }) => c.width * c.height * 4, { page, ctx } = this;
-    return of(page.canvas) + (ctx === page ? 0 : of(ctx.canvas)) + (this.palette?.bytes ?? 0) + (this.effects?.bytes ?? 0);
+    return of(page.canvas) + (ctx === page ? 0 : of(ctx.canvas)) + (this.palette?.bytes ?? 0) + (this.nights?.bytes ?? 0) + (this.effects?.bytes ?? 0);
   }
 
   private paintLabel(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {

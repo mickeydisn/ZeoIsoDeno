@@ -69,6 +69,8 @@ export interface Cell {
   box: { x0: number; y0: number; x1: number; y1: number };
   /** Px of `image` for one px of the sheet, when less than 1: `sx`, `sy` and `box` stay in sheet px. */
   scale?: number;
+  /** Its whole name (`named`), kept for its light mask. */
+  name?: string;
   /** `image` is its whole reduced sheet, which stays open: nothing was copied, and copying it to an atlas gains nothing. */
   shared?: boolean;
 }
@@ -156,7 +158,7 @@ export class SceneSheets {
     picture.data.set(reduced.data);
     ctx.putImageData(picture, 0, 0);
     const x0 = box.x0 - Math.round(dx / s), y0 = box.y0 - Math.round(dy / s);
-    small = { image: out.transferToImageBitmap(), sx: -x0, sy: -y0, shape: cell.shape, box: { x0, y0, x1: x0 + Math.round(W / s), y1: y0 + Math.round(H / s) }, scale: s / n };
+    small = { image: out.transferToImageBitmap(), sx: -x0, sy: -y0, shape: cell.shape, box: { x0, y0, x1: x0 + Math.round(W / s), y1: y0 + Math.round(H / s) }, scale: s / n, name: cell.name };
     known.set(n, small);
     return small;
   }
@@ -393,7 +395,7 @@ export class SceneSheets {
     const at = l!.cells.get(`${dir}_${frame}`) ?? l!.cells.get(dir) ?? l!.cells.get(NEXT[dir]) ?? [...l!.cells.values()][0];
     const { outline, ...cell } = this.cut(l!, at.col, at.row, filter);
     if (still) this.on.outline(label, dir, outline);
-    const kept: Kept = { ...cell, turn: this.turn, town: sheet.ahead.delete(name) };
+    const kept: Kept = { ...cell, name, turn: this.turn, town: sheet.ahead.delete(name) };
     this.cells.set(name, kept);
     this.cellBytes += room(kept);
     return kept;

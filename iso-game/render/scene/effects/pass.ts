@@ -3,7 +3,6 @@ import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/pl
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { SceneLand } from "../land.ts";
 import { LAND_SIDE } from "../land.ts";
-import { LOW } from "../mood.ts";
 import type { SceneScreen } from "../screen.ts";
 import { Program, Target, texture, type Uniform } from "./glKit.ts";
 import type { Detail } from "./governor.ts";
@@ -18,8 +17,9 @@ export interface PassInput {
   things: OffscreenCanvas;
   /** The marks of the hand on the ground, KEEP times smaller; null: none. */
   keep: OffscreenCanvas | null;
-  /** The small picture of the night (mood.ts), and the colour of its dark. */
+  /** The small picture of the night (mood.ts), the px of the scene for one of it, and the colour of its dark. */
   lamps: OffscreenCanvas;
+  low: number;
   ambient: [number, number, number];
   screen: SceneScreen;
   land: SceneLand;
@@ -105,7 +105,7 @@ export class EffectsPass {
       const [a, b] = this.soft;
       if (a.size(small.w, small.h)) b.size(small.w, small.h);
       this.shine.draw(a, small, { scene: t.scene, things: t.things, lamps: t.lamps }, {
-        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampScale: [w / LOW / o.lamps.width, h / LOW / o.lamps.height],
+        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height],
       });
       const step = Math.max(0.5, Math.min(2.2, screen.zoom * 0.8));
       this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });

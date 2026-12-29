@@ -1,6 +1,8 @@
 /**
  * The hour and the weather over the finished picture. The night is a small picture of the light (one px for LOW px of the
  * canvas): dark blue, the lamps added in it, then multiplied over the scene, so a lit wall keeps its colours.
+ * With the graphics card the lamps light the walls turned to them and throw shadows (effects/lampLight.ts).
+ * In pixel art the night is not drawn here: what it is made from is held for effects/nightPass.ts.
  */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { Weather } from "./weather.ts";
@@ -8,33 +10,53 @@ import type { Explored, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
 import type { Glow } from "./spritePass.ts";
 import type { SceneScreen } from "./screen.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import type { Faces } from "./lightFaces.ts";
+import type { SoftLamps } from "./effects/lampLight.ts";
+import type { NightLight } from "./effects/nightPass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-/** Px of the canvas for one of the picture of the light. */
-export const LOW = 6;
+/** Px of the canvas for one of the picture of the light, when the lamps are plain circles. */
+const LOW = 6;
 /** The same for the clouds over the unknown map (px at zoom 1), the px kept around them, and their colour. */
 const HAZE = 24, EDGE = 8, CLOUD = "rgba(38, 50, 62, .93)";
 /** Colour the scene is multiplied by at full night */
-const NIGHT = [132, 152, 208];
+const NIGHT = [106, 124, 186];
 const LAMP = "#ffc27a";
+/** On the card the light dies out more softly: its circles are larger. */
+const ON_CARD = 1.5;
+/** The light of a lamp goes so many times further than told, at most (pixel art). */
+export const LAMP_WIDE = 1.6;
 
 export class MoodPass {
   /** The light of the last night drawn: its dark is `darkOf(night)`, a lamp is brighter. */
   light = new OffscreenCanvas(1, 1);
+  /** Px of the canvas for one of `light`. */
+  low = LOW;
+  /** The lamps on the card; null: plain circles. */
+  soft: SoftLamps | null = null;
   private spots = new Map<string, OffscreenCanvas>();
   private clouds = new OffscreenCanvas(1, 1);
   private cloudsOf = "";
   moving = false;
+  /** Pixel art: the night is left to its own pass. */
+  pixel = false;
+  /** Pixel art: the night of the last picture drawn; null: day. */
+  held: NightLight | null = null;
   private weather = new Weather();
 
   constructor(private land: SceneLand) {}
 
-  /** `glows`: what shines by itself keeps its colours. */
-  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = []): void {
+  /** `glows`: what shines by itself keeps its colours. `faces`: what the lamps light. */
+  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = [], faces: Faces | null = null): void {
     this.moving = false;
+    this.held = null;
     if (mood.explored) this.unknown(ctx, screen, mood.explored);
-    if (mood.night > 0.01) this.night(ctx, screen, mood, glows);
+    if (mood.night > 0.01) {
+      if (this.pixel) this.held = this.hold(screen, mood, glows, faces);
+      else this.night(ctx, screen, mood, glows, faces);
+    }
     if (mood.dusk && mood.dusk.strength > 0.01) {
       ctx.globalCompositeOperation = "soft-light";
       cover(ctx, screen, mood.dusk.color, mood.dusk.strength);
@@ -87,30 +109,47 @@ export class MoodPass {
     c.fill(known);
   }
 
-  private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood, glows: readonly Glow[]): void {
-    const w = Math.ceil(screen.w / LOW), h = Math.ceil(screen.h / LOW);
+  private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood, glows: readonly Glow[], faces: Faces | null): void {
+    const dark = darkOf(mood.night), onCard = !!faces && !!this.soft?.draw(
+      { ox: screen.ox, oy: screen.oy, zoom: screen.zoom, lamps: this.lamps(screen, mood, ON_CARD, 0.6) }, faces,
+      { dark: dark.map((c) => c / 255) as [number, number, number], strength: Math.min(1, mood.night) },
+    );
+    const low = this.low = onCard ? faces.px : LOW, w = Math.ceil(screen.w / low), h = Math.ceil(screen.h / low);
     if (this.light.width !== w || this.light.height !== h) this.light = new OffscreenCanvas(w, h);
-    const l = this.light.getContext("2d")!, [r, g, b] = darkOf(mood.night);
+    const l = this.light.getContext("2d")!;
     l.globalCompositeOperation = "source-over";
     l.globalAlpha = 1;
-    l.fillStyle = `rgb(${r},${g},${b})`;
-    l.fillRect(0, 0, w, h);
+    if (onCard) l.drawImage(this.soft!.canvas, 0, 0);
+    else {
+      l.fillStyle = `rgb(${dark})`;
+      l.fillRect(0, 0, w, h);
+    }
     l.globalCompositeOperation = "lighter";
     l.globalAlpha = Math.min(1, mood.night);
-    for (const lamp of mood.lights) {
-      const z = this.land.level(Math.floor(lamp.x), Math.floor(lamp.y)), [x, y] = screen.at(lamp.x, lamp.y, z);
-      const rx = lamp.r * 45 * screen.zoom / LOW, ry = rx * 0.7, px = x / LOW, py = (y - (lamp.up ?? 0) * screen.zoom) / LOW;
-      if (px + rx < 0 || px - rx > w || py + ry < 0 || py - ry > h) continue;
-      l.drawImage(this.spot(lamp.color ?? LAMP), px - rx, py - ry, 2 * rx, 2 * ry);
-    }
+    for (const { x, y, rx, ry, color } of onCard ? [] : this.lamps(screen, mood, 1, 0.7)) l.drawImage(this.spot(color), (x - rx) / low, (y - ry) / low, 2 * rx / low, 2 * ry / low);
     for (const { cell: { image, sx, sy, box, scale: s = 1 }, x, y, q, alpha } of glows) {
       const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
       l.globalAlpha = Math.min(1, mood.night * alpha);
-      l.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, x / LOW, y / LOW, bw * q / LOW, bh * q / LOW);
+      l.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, x / low, y / low, bw * q / low, bh * q / low);
     }
     ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(this.light, 0, 0, w * LOW, h * LOW);
+    ctx.drawImage(this.light, 0, 0, w * low, h * low);
     ctx.globalCompositeOperation = "source-over";
+  }
+
+  /** What the night of pixel art is made from: its lamps, and a copy of what shines (its list is filled anew). */
+  private hold(screen: SceneScreen, mood: SceneMood, glows: readonly Glow[], faces: Faces | null): NightLight {
+    return { night: mood.night, ox: screen.ox, oy: screen.oy, zoom: screen.zoom, lamps: this.lamps(screen, mood, LAMP_WIDE, 0.5), faces, glows: glows.slice() };
+  }
+
+  /** The lamps on the screen as circles lying on the ground, `wide` times larger than told, `squash` times less high than wide. */
+  private lamps(screen: SceneScreen, mood: SceneMood, wide: number, squash: number) {
+    return mood.lights.flatMap((lamp) => {
+      const z = this.land.level(Math.floor(lamp.x), Math.floor(lamp.y)), [x, ground] = screen.at(lamp.x, lamp.y, z), y = ground - (lamp.up ?? 0) * screen.zoom;
+      const rx = lamp.r * 45 * wide * screen.zoom, ry = rx * squash, color = lamp.color ?? LAMP;
+      if (x + rx < 0 || x - rx > screen.w || y + ry < 0 || y - ry > screen.h) return [];
+      return [{ x, y, rx, ry, at: [lamp.x, lamp.y, z + (lamp.up ?? 0) / LEVEL_PX] as const, r: rx / (SX * Math.SQRT2 * screen.zoom), color, rgb: rgbOf(color) }];
+    });
   }
 
   private spot(color: string): OffscreenCanvas {
@@ -148,6 +187,9 @@ export function allKnown(screen: SceneScreen, e: Explored): boolean {
   }
   return true;
 }
+
+/** Of a "#rrggbb", 0..1 each. */
+const rgbOf = (color: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 /** What the scene is multiplied by, 0..255 each. */
 export const darkOf = (night: number): number[] => NIGHT.map((c) => Math.round(255 + (c - 255) * Math.min(1, night)));

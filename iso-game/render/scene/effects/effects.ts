@@ -11,7 +11,7 @@ import type { SceneLand } from "../land.ts";
 import { darkOf } from "../mood.ts";
 import type { SceneScreen } from "../screen.ts";
 import { type Detail, Governor } from "./governor.ts";
-import { type Look, lookAt } from "./look.ts";
+import { type Look, lookAt, pixelNightLook } from "./look.ts";
 import { EffectsPass, KEEP, type PassInput, THINGS } from "./pass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -19,7 +19,7 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
@@ -44,7 +44,8 @@ export class SceneEffects {
   spent = 0;
   pictures = 0;
 
-  constructor(private tell: Told = () => {}, private make: (lost: () => void) => Pass = (lost) => new EffectsPass(lost)) {}
+  /** `pixel`: pixel art, whose night is laid after the effects (nightPass.ts): they get the scene not darkened. */
+  constructor(private tell: Told = () => {}, private make: (lost: () => void) => Pass = (lost) => new EffectsPass(lost), private pixel = false) {}
 
   get on(): boolean {
     return this.pass !== null;
@@ -115,7 +116,7 @@ export class SceneEffects {
    */
   end(to: Ctx, drawn: Drawn, now: number, wait?: number): void {
     this.drawn = drawn;
-    this.look = lookAt(drawn.mood, this.wanted.strength);
+    this.look = (this.pixel ? pixelNightLook : lookAt)(drawn.mood, this.wanted.strength);
     this.present(to, now, true, wait);
   }
 
@@ -134,7 +135,7 @@ export class SceneEffects {
   private present(to: Ctx, now: number, whole: boolean, wait?: number): boolean {
     const { pass, scene, small, drawn, look } = this;
     if (!pass || !scene || !small || !drawn || !look) return false;
-    const start = performance.now(), dark = darkOf(drawn.mood.night).map((c) => c / 255) as [number, number, number];
+    const start = performance.now(), dark = darkOf(this.pixel ? 0 : drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
       pass.draw({ ...drawn, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
       if (pass.lost) throw new Error("the card was taken back");
