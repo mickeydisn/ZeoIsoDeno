@@ -2,30 +2,24 @@
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk } from "../../../game/growTypes.ts";
 import { grow } from "../grow/grow.ts";
-import { craft2Graph } from "../grow/families/crafts2Graph.ts";
-import { CRAFTS2, CRAFTS2_TRADES } from "../grow/families/crafts2Kinds.ts";
-import { craft3Graph } from "../grow/families/crafts3Graph.ts";
-import { CRAFTS3 } from "../grow/families/crafts3Kinds.ts";
-import { craft5Graph } from "../grow/families/crafts5Graph.ts";
-import { CRAFTS5 } from "../grow/families/crafts5Kinds.ts";
-import { craftGraph } from "../grow/families/craftsGraph.ts";
-import { CRAFT_KINDS, CRAFTS } from "../grow/families/craftsKinds.ts";
-import { quarterGraph } from "../grow/families/quarters6Graph.ts";
-import { CRAFTS6 } from "../grow/families/quarters6Kinds.ts";
-import { FARM2, FARM2_TRADES } from "../grow/families/farm2Kinds.ts";
-import { farm2Graph } from "../grow/families/farm2Graph.ts";
-import { HARVEST1, HARVEST1_TRADES } from "../grow/families/harvest1Kinds.ts";
-import { harvest1Graph } from "../grow/families/harvest1Graph.ts";
-import type { Family } from "../grow/families/researchKinds.ts";
+import { FAMILIES } from "../grow/quarters/quarters.ts";
+import { quarterGraph } from "../grow/quarters/siteGraph.ts";
+import type { Family } from "../grow/quarters/siteKinds.ts";
 import { cap, around, key } from "../grow/research/researchTiles.ts";
 import { shapeSlim, SLIM_PARTS, SLIM_UNITS, type SlimCell, slimFault, slimHouses, slimShape } from "../grow/research/slim.ts";
 import { graphConfig } from "../assemble/assemble.ts";
 import { LIBRARY } from "./buildings.ts";
 import { faultsOf } from "./quarterChecks.ts";
 
+const { harvest1: { family: HARVEST1 }, farm2: { family: FARM2 }, craft2: { family: CRAFTS2 }, craft3: { family: CRAFTS3 }, craft4: { family: CRAFTS, own: CRAFT_KINDS }, craft5: { family: CRAFTS5 }, craft6: { family: CRAFTS6 } } = FAMILIES;
+/** The trades of the age itself: the ends of slim houses that only the rules of a later age unlock are left out. */
+const HARVEST1_TRADES = ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker", "nursery"];
+const FARM2_TRADES = ["kitchen", "smokehouse", "henhouse", "stable", "goat", "sheep", "reaper"];
+const CRAFTS2_TRADES = Object.keys(CRAFTS2.kinds).filter((k) => CRAFTS2.kinds[k].how === "slim");
+
 type Ok = GrowAnswer & { ok: true };
 // the graphs as the code writes them (the files of iso-config are written from these)
-const GRAPHS = { grow_harvest1: harvest1Graph(), grow_farm2: farm2Graph(), grow_craft2: craft2Graph(), grow_craft3: craft3Graph(), grow_craft4: craftGraph(), grow_craft5: craft5Graph(), grow_craft6: quarterGraph("grow_craft6") } as Record<string, ReturnType<typeof farm2Graph>>;
+const GRAPHS = Object.fromEntries(["harvest1", "farm2", "craft2", "craft3", "craft4", "craft5", "craft6"].map((q) => [`grow_${q}`, quarterGraph(`grow_${q}`)]));
 const CONFIGS = Object.fromEntries(Object.entries(GRAPHS).map(([id, g]) => [id, graphConfig(id, { ...LIBRARY.parts.graphs, [id]: g }[id])]));
 const unit = (target: string, steps: number) => ({ target, bias: "radial" as const, targetFirst: true, steps });
 /** A building grown order after order, at the reach of the rules. */

@@ -1,14 +1,12 @@
-/** The growing works of age 4: their files are what the code writes, their halls join, every way leads somewhere. */
+/** The growing works of age 4: their halls join, every way leads somewhere (its files, its pictures: quarters_test.ts). */
 import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/courts.ts";
-import { formatBuilding, formatGraph } from "../assemble/conf.ts";
-import { craftGraph, craftRecipe } from "../grow/families/craftsGraph.ts";
-import { CRAFT_KINDS, CRAFTS } from "../grow/families/craftsKinds.ts";
+import { FAMILIES } from "../grow/quarters/quarters.ts";
 import { grow } from "../grow/grow.ts";
 import { isSail, SAILS, sailsOver } from "../grow/sails.ts";
 import { BUILDINGS, FILES } from "./buildings.ts";
 
-const root = new URL("../../../../../iso-config/", import.meta.url);
+const { family: CRAFTS, own: CRAFT_KINDS } = FAMILIES.craft4;
 type Pieces = Record<string, { variants: { assets: { key: string; h: number }[] }[] }>;
 const pictures = (kit: string) => Object.values((FILES.kits[`3d-${kit}`] as { pieces: Pieces }).pieces).flatMap((p) => p.variants).flatMap((v) => v.assets);
 
@@ -23,21 +21,12 @@ function works(seed: number) {
   return new Map([...a!.grown, ...a!.closed].map(([x, y, t]) => [`${x},${y}`, a!.names[t]]));
 }
 
-Deno.test("works of age 4: the files are what the code writes, and no sheet is higher than 8000 px", async () => {
-  const levels = (kit: string, tile: string) => pictures(kit).filter((a) => a.key.startsWith(`3d-${kit}_${tile}_`)).map((a) => a.h);
-  assertEquals(await Deno.readTextFile(new URL("generator-building-graph/grow_craft4.json", root)), formatGraph(craftGraph()));
-  assertEquals(await Deno.readTextFile(new URL("building-config/grow_craft4.json", root)), formatBuilding(craftRecipe(levels)));
+Deno.test("works of age 4: no sheet is higher than 8000 px", () => {
   for (const kit of Object.keys(FILES.kits).filter((k) => k.startsWith("3d-craft4_"))) assert(pictures(kit.slice(3)).length * 224 <= 8000, kit);
 });
 
-Deno.test("works of age 4: every tile has its pictures, those of the older trades too", () => {
-  const known = new Set(Object.values(FILES.kits).flatMap((k) => Object.values((k as { pieces: Pieces }).pieces)).flatMap((p) => p.variants).flatMap((v) => v.assets).map((a) => a.key));
-  const { startTileOptions, listFaceKey } = BUILDINGS.grow_craft4;
-  for (const t of [...startTileOptions, ...listFaceKey]) {
-    if (/^(X\d|Grass)/.test(t.name!)) continue;
-    const keys = t.variants?.[0]?.assets.map((a) => a.key!) ?? [];
-    assert(keys.length && keys.every((k) => known.has(k)), `${t.name}: ${keys}`);
-  }
+Deno.test("works of age 4: the older trades have all their tiles", () => {
+  const { listFaceKey } = BUILDINGS.grow_craft4;
   // the workshops of ages 2 and 3: the eight parts of a slim house; the flat stones and the hearth: a block of four
   for (const [kind, k] of Object.entries(CRAFT_KINDS)) if (k.age < 4) assertEquals(listFaceKey.filter((t) => new RegExp(`^${kind}(Lone\\d|Head[01]|Tail[01]|Line|Door|Bend|Notch)$`, "i").test(t.name!)).length, k.how === "slim" ? 8 : 4, kind);
 });

@@ -249,8 +249,15 @@
       "look3d": { "kit": "research3_garth", "overrides": { "cell": 23 } }
     },
     "Workyard3Lone24": {
-      "draw": { "variants": [{ "weight": 1, "assets": [] }] },
-      "look3d": { "kit": "research3_garth", "overrides": { "cell": 24 } }
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_garth_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_garth_b_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_garth_b", "overrides": { "cell": 24 } }
     },
     "Core3Lone": {
       "draw": {

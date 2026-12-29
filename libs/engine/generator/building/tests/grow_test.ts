@@ -3,8 +3,7 @@ import { isGardenTile } from "../../../game/courts.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
 import { grow } from "../grow/grow.ts";
-import { RESEARCH_KINDS } from "../grow/families/researchKinds.ts";
-import { familyOf } from "../grow/families/siteFamilies.ts";
+import { familyOf } from "../grow/quarters/quarters.ts";
 import { layoutOf, walkableOf } from "../grow/layout.ts";
 import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
@@ -225,7 +224,7 @@ Deno.test("grow: court and paths are walkable, the parts are not", () => {
     for (const [x, y, kept] of a.grown) {
       const name = over.get(`${x},${y}`) ?? kept, l = layer.get(a.names[name])!;
       // the court is walked on, and so are a garden and a gallery (it covers the way round the court)
-      if (l === "FP" || isGardenTile(a.names[name]) || l === "path" || RESEARCH_KINDS[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
+      if (l === "FP" || isGardenTile(a.names[name]) || l === "path" || siteOf(id)?.family.kinds[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
       else if (l !== "F") assert(!walk.has(`${x},${y}`), `${id}: ${l} at ${x},${y}`);
     }
   }

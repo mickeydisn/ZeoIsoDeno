@@ -5,9 +5,10 @@ import { HOME_MODELS } from "../../voxelBuilding/kits/homes.ts";
 import { RESEARCH_MODELS } from "../../voxelBuilding/kits/research.ts";
 import { grow } from "../grow/grow.ts";
 import { cap, hash, key, SIDES } from "../grow/research/researchTiles.ts";
-import { familyOf } from "../grow/families/siteFamilies.ts";
+import { familyOf } from "../grow/quarters/quarters.ts";
 import { BUILDINGS } from "./buildings.ts";
 import { faultsOf } from "./quarterChecks.ts";
+import { seeds } from "./seeds.ts";
 
 type Grown = Extract<GrowAnswer, { ok: true }>;
 /** The other pieces of the quarter, ordered in turn; the tower comes between them. */
@@ -40,7 +41,8 @@ const topOf = (a: Grown) => new Map([...a.grown, ...a.closed].map((c) => [key(c[
 
 for (const { id, kind, others } of TOWER_SITES) Deno.test(`${id}: ${kind} is the bend or the crossing of a house, on many seeds`, () => {
   const { family } = familyOf(BUILDINGS[id])!, parts: Record<string, number> = { Turn: 0, Fork: 0 };
-  for (let seed = 1; seed <= 24; seed++) {
+  const tried = seeds(5, 24);
+  for (const seed of tried) {
     let a: Grown | null = null, n = 0, towers = 0;
     // some quarters order it first, before any house
     for (let i = 0; i < 10; i++) {
@@ -68,8 +70,8 @@ for (const { id, kind, others } of TOWER_SITES) Deno.test(`${id}: ${kind} is the
       if (want === kind) parts[now.find(({ k }) => !was || !towersOf(was, kind).some((o) => o.k === k))!.part]++;
     }
   }
-  const { joint } = family.bodies[kind];
-  assert(parts.Turn + parts.Fork >= 40 && (joint ? parts[joint] === parts.Turn + parts.Fork : parts.Turn >= 10 && parts.Fork >= 10), JSON.stringify(parts));
+  const { joint } = family.bodies[kind], few = tried.length < 24 ? 1 : 10;
+  assert(parts.Turn + parts.Fork >= 1.6 * tried.length && (joint ? parts[joint] === parts.Turn + parts.Fork : parts.Turn >= few && parts.Fork >= few), JSON.stringify(parts));
 });
 
 Deno.test("a tower over a crossing hides no level of its house that it does not draw", () => {

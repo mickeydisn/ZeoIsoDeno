@@ -121,8 +121,8 @@
       "look3d": { "kit": "research2_garden", "overrides": { "cell": 23 } }
     },
     "WorkyardLone24": {
-      "draw": { "variants": [{ "weight": 1, "assets": [] }] },
-      "look3d": { "kit": "research2_garden", "overrides": { "cell": 24 } }
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_garden_b_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_garden_b", "overrides": { "cell": 24 } }
     },
     "Core2Lone": {
       "draw": {
