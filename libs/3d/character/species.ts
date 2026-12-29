@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
 import { D2R } from "./constants.ts";
+import { BOSSES } from "./bosses.ts";
 import { MONSTERS } from "./monsters.ts";
 import type { Pose, Quat, Vec3 } from "./types.ts";
 
@@ -76,10 +77,10 @@ export interface SpeciesDef {
   move?: Record<string, Vec3>;
   /** Free blocks: horns, wings, plates... */
   blocks?: AddedBlock[];
-  /** Monsters: the dungeon they live in (id of dungeonCatalogue.ts). */
+  /** Monsters and bosses: the dungeon they live in (id of dungeonCatalogue.ts). */
   dungeon?: string;
-  /** "human", "animal" (default) or "monster": groups the species menu */
-  kind?: "human" | "animal" | "monster";
+  /** Groups the species menu; default "animal". */
+  kind?: "human" | "animal" | "monster" | "boss";
   hideHair?: boolean;
   hidePack?: boolean;
   /** Default edge rounding of every part, 0 (blocky) to 1 */
@@ -538,7 +539,7 @@ for (const [name, def] of Object.entries(HUMANS)) {
   SPECIES[name] = { ...def, kind: "human" };
 }
 
-Object.assign(SPECIES, MONSTERS);
+Object.assign(SPECIES, MONSTERS, BOSSES);
 
 /** Animals get softly rounded parts by default; humans only a little. */
 export const SPECIES_ROUND = 0.3;

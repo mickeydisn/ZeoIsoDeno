@@ -15,7 +15,7 @@ const BARE: Shape = Object.fromEntries(
 );
 
 /** Arms hung at `x`, `y` of the chest; `side`: one arm only. */
-function arms(x: number, y: number, thick: number, upper: number, fore: number, hand: [number, number, number], side: "" | "L" | "R" = ""): Limb {
+export function arms(x: number, y: number, thick: number, upper: number, fore: number, hand: [number, number, number], side: "" | "L" | "R" = ""): Limb {
   const s = side === "L" ? -1 : 1;
   return {
     shape: {
@@ -28,7 +28,7 @@ function arms(x: number, y: number, thick: number, upper: number, fore: number, 
 }
 
 /** Legs at `x` of the hips, which are set at the height the legs give: the soles stay on the ground. */
-function legs(x: number, thick: number, thigh: number, shin: number, foot: number): Limb {
+export function legs(x: number, thick: number, thigh: number, shin: number, foot: number): Limb {
   return {
     shape: {
       "hp.0": [thick, thigh, thick, 0, -thigh / 2, 0],
@@ -40,16 +40,16 @@ function legs(x: number, thick: number, thigh: number, shin: number, foot: numbe
   };
 }
 
-const NO_LEGS: Shape = { "hp.0": null, "kn.0": null, "an.0": null, "toe.0": null };
+export const NO_LEGS: Shape = { "hp.0": null, "kn.0": null, "an.0": null, "toe.0": null };
 
 /** An upright ring of `n` blocks round (0, y), without those of `gone`. */
-const ring = (joint: string, role: string, r: number, n: number, gone: number[], y: number, z: number, thick: number): AddedBlock[] =>
+export const ring = (joint: string, role: string, r: number, n: number, gone: number[], y: number, z: number, thick: number): AddedBlock[] =>
   Array.from({ length: n }, (_, i) => i).filter((i) => !gone.includes(i)).map((i) => {
     const a = (i / n) * Math.PI * 2;
     return [joint, role, 2 * r * Math.tan(Math.PI / n) + 0.15, thick, thick, r * Math.sin(a), y + r * Math.cos(a), z, [0, 0, -(i / n) * 360]];
   });
 
-function monster(dungeon: string, round: number, palette: Record<string, string>, limbs: Limb[], shape: Shape, move: Record<string, Vec3>, blocks: AddedBlock[]): SpeciesDef {
+export function monster(dungeon: string, round: number, palette: Record<string, string>, limbs: Limb[], shape: Shape, move: Record<string, Vec3>, blocks: AddedBlock[]): SpeciesDef {
   return {
     kind: "monster", dungeon, round, palette, blocks, hideHair: true, hidePack: true,
     shape: Object.assign({}, BARE, ...limbs.map((l) => l.shape), shape),

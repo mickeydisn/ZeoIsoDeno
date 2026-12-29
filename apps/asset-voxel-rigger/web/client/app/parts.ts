@@ -56,7 +56,7 @@ export function setSpecies(name: string) {
 export const speciesSel = $("#species") as HTMLSelectElement;
 
 /** The menu's group. */
-const KINDS = { human: "Humans", animal: "Animals", monster: "Monsters" } as const;
+const KINDS = { human: "Humans", animal: "Animals", monster: "Monsters", boss: "Bosses" } as const;
 export const speciesGroup = (n: string) => KINDS[species.kindOf(n)];
 
 // ── parts panel: show / color / size / round edges, per group or part ──
