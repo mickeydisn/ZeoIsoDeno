@@ -20,4 +20,17 @@ export const HABITS = {
   emptyPlaces: 3,
   /** Nurseries for each place that cuts what they plant, when it lacks. */
   nurseries: 0.5,
+  /** The same when those who cut wait for it to grow again. */
+  replant: 1.5,
+  /** Reviews without a step before a street is idle, and the least tiles of a stretch worth taking away. */
+  quiet: 3,
+  stretch: 12,
+  /** A walk counted gets longer by this share at most when a street goes. */
+  longer: 0.04,
+  /** Reviews in a row a quarter serves nothing before it goes, and the seconds of work at a review that count as none. */
+  stillReviews: 3,
+  stillWork: 30,
+  /** A quarter is moved when it saves this share of the time of all, and pays for itself in so many seconds. */
+  moveGain: 0.02,
+  payback: 3 * 3600,
 };

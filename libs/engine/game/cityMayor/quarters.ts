@@ -101,10 +101,10 @@ export interface City {
   patches?: PatchPlan;
 }
 
-/** The places for a quarter of this build, the best first; `tight`: on less than its full ground. `road`: the street to lay first, toward its patch; `shut`: those that cannot be begun. */
-export function placesFor(build: string, { ask, plan, ground, joined, worth, patches }: City, tight = false, shut: ReadonlySet<number> = new Set()): { sections: Section[]; road?: number } {
+/** The places for a quarter of this build, the best first; `tight`: on less than its full ground. `road`: the street to lay first, toward its patch; `shut`: those that cannot be begun; `along`: with the doors on these new tiles of street only. */
+export function placesFor(build: string, { ask, plan, ground, joined, worth, patches }: City, tight = false, shut: ReadonlySet<number> = new Set(), along?: readonly Tile[]): { sections: Section[]; road?: number } {
   const lands = landsOf(ask), out: Section[] = [], alone = ask.want.do === "auto", mines = isMine(build);
-  for (const [i, road] of plan.roads.entries()) {
+  for (const [i, road] of along ? [] : plan.roads.entries()) {
     if (road.patch.need.quarter !== build || !road.camp.plot) continue;
     // a long road to a far patch: only when he is asked
     if (alone && road.away > FAR || shut.has(i)) continue;
@@ -115,7 +115,7 @@ export function placesFor(build: string, { ask, plan, ground, joined, worth, pat
   const next = new Set(plan.streets.slice(0, SOON).flatMap((s) => s.tiles).map((t) => keyOf(t.x, t.y)));
   // the ways out of the city stay open, unless nothing else is left
   const open = new Set([...plan.ways.flatMap((w) => w.corridor), ...plan.kept].map((t) => keyOf(t.x, t.y)));
-  const standing = new Set(ask.paths.map(([k]) => k)), reserved = new Set(plan.reserved.map((t) => keyOf(t.x, t.y))), camps = plan.roads.flatMap((r) => r.camp.plot ? [r.camp.plot.land] : []);
+  const standing = new Set([...ask.paths.map(([k]) => k), ...(along ?? []).map((t) => keyOf(t.x, t.y))]), reserved = new Set(plan.reserved.map((t) => keyOf(t.x, t.y))), camps = plan.roads.flatMap((r) => r.camp.plot ? [r.camp.plot.land] : []);
   // room is left about the deposits for the mines to come
   const off = alone && !mines ? groundOf(offSeams(ask).land).free : ground.free;
   const free = (x: number, y: number) => off(x, y) && ground.free(x, y) && !reserved.has(keyOf(x, y));
@@ -131,7 +131,7 @@ export function placesFor(build: string, { ask, plan, ground, joined, worth, pat
   };
   const rich: { plot: Plot; value: number }[] = [];
   for (const laid of [[standing, next, open], [standing]]) for (const p of out.length ? [] : plotsAlong({
-    size: edged(tight ? TIGHT : BOXES[build] ?? BIG), along: [...joined].map(tile), street: (x, y) => laid.some((k) => k.has(keyOf(x, y))),
+    size: edged(tight ? TIGHT : BOXES[build] ?? BIG), along: along ?? [...joined].map(tile), street: (x, y) => laid.some((k) => k.has(keyOf(x, y))),
     kept: [...lands, ...camps], ground: { ...ground, free }, worth, climb: followsGround(build) ? undefined : GROW_GAP,
   })) {
     if (mines) {

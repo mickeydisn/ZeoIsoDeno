@@ -10,6 +10,7 @@ import { RESEARCH5_TOWERS } from "./annexes5.ts";
 import { turnSides } from "../edges.ts";
 import { turnPrim } from "../parts.ts";
 import { BONUS_MODELS } from "./bonus.ts";
+import { CARTER_MODELS } from "./carters.ts";
 import { KITS4_NEW, KITS4_PALETTE } from "./kits4New.ts";
 import { MINE2_MODELS } from "./mine2.ts";
 import { MONUMENT_MODELS, MONUMENTS_MATERIALS, MONUMENTS_PALETTE } from "./monuments.ts";
@@ -28,7 +29,7 @@ import { groundModel, TREES } from "./researchGrounds.ts";
 import { RESEARCH_TOWERS, TOWERS_PALETTE } from "./researchTowers.ts";
 import { type Model, PALETTE, type Primitive, tilesFrom } from "./researchTools.ts";
 
-export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH5_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
+export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH5_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, ...CARTER_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
 
 /** The pieces of a house kit by their sides, in the order of the album. */
 const ORDER: [piece: string, sides: string][] = [

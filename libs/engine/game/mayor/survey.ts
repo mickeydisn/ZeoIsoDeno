@@ -49,7 +49,7 @@ export function survey(p: Hands, raws: string[], span = spans(p)): Survey {
   const quarters = p.s.placed.filter((q) => !q.part && q.built && !p.land.isOutpost(q)).flatMap((q) => {
     const mine = [q, ...parts.get(q.id) ?? []], defs = mine.map((x) => p.def(x.build));
     const is: Sort[] = [
-      ...defs.some((d) => d.role === "depot") ? ["store" as const] : [], ...defs.some((d) => d.role === "relay") ? ["relay" as const] : [],
+      ...defs.some((d) => d.role === "depot") ? ["store" as const] : [], ...defs.some((d) => d.role === "relay" && !d.carry) ? ["relay" as const] : [],
       ...defs.some((d) => d.workshop || d.extractor) ? ["shop" as const] : [], ...mine.some((x) => lodged.has(x.id)) ? ["home" as const] : [],
     ];
     return q.grow || is.length ? [{ q, is }] : [];

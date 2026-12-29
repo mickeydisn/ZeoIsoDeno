@@ -38,6 +38,7 @@ import { waitLine } from "./improve.ts";
 import { inventoryTab } from "./inventoryTab.ts";
 import { note, title } from "./squares.ts";
 import { postAmong, TRADE_TAB, tradeTab } from "./tradeTab.ts";
+import { hasTransport, transportTab } from "./transportTab.ts";
 import { type Tab, Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
 
@@ -299,6 +300,7 @@ export class GrowDialog {
     } else if (work.length || !home && !teaches) {
       out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(work) : [note("Aucun atelier : ajoutes-en dans l'onglet Amélioration.")])] });
     }
+    if (hasTransport(v)) out.push({ id: "transport", label: "Transport", body: () => transportTab(v) });
     if (!def.archive) out.push(...research);
     if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
     out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait, this.flag) });

@@ -130,6 +130,11 @@ export function checkBuilds(ctx: RulesCtx): void {
         speed: r.num(x.speed, `${w}.haul.speed`, 0.25, 0, 10),
       };
     }
+    if (e.carry !== undefined) {
+      const x = isObject(e.carry) ? e.carry : {};
+      if (!isObject(e.carry) || role !== "relay") r.bad(`${w}.carry`, "`carry` is an object, of the role \"relay\"");
+      b.carry = { speed: r.num(x.speed, `${w}.carry.speed`, 1, 0.1, 20), load: r.num(x.load, `${w}.carry.load`, 1, 0.1, 20) };
+    }
     if (e.boost !== undefined) {
       const x = isObject(e.boost) ? e.boost : {};
       if (!isObject(e.boost)) r.bad(`${w}.boost`, "expected an object");

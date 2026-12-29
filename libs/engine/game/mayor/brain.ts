@@ -86,6 +86,8 @@ export class Brain {
   private asked: Stack[] = [];
   /** What the next research waits for when none runs. */
   private held?: string;
+  /** The last quarter that found no place, and what it is for. */
+  private homeless: { trade: string; item?: string } | null = null;
   private studies: UnlockDef[] = [];
   readonly visited = new Map<string, number>();
   private out = new Outposts(this);
@@ -101,6 +103,7 @@ export class Brain {
     this.daily = new Daily(p, () => this.bill ? this.raws() : [], () => this.review());
     p.seen = (s) => this.daily.look(s);
     p.quarters.pulls = (def) => this.pulls(def);
+    p.land.plan.closed = () => this.daily.note.moves.closed;
   }
 
   /** What the mayor knows, to keep with a game that is taken up again. */
@@ -155,7 +158,7 @@ export class Brain {
     } finally {
       const time = p.s.time - before, known = (id?: string) => !!id && p.rules.items.some((x) => x.id === id);
       if (known(item)) this.daily.waited({ kind: "site", item }, time);
-      else if (item === "no place") this.daily.waited({ kind: "place", trade: lack.split(": ")[0] }, time);
+      else if (item === "no place") this.daily.waited({ kind: "place", trade: lack.split(": ")[0], ...this.homeless }, time);
       if (!p.s.research && known(this.held)) this.daily.waited({ kind: "study", item: this.held }, time);
     }
   }
@@ -419,7 +422,9 @@ export class Brain {
     const stores = ways.flatMap((w) => p.quarters.of(w.grow.id).map((q) => ({ w, q }))), close = at && stores.find((x) => near(x.q));
     if (close) return p.quarters.within(close.q, [close.w.kind.id]) ?? p.quarters.more(ways, 8, at);
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0).sort((a, b) => b.grow.age - a.grow.age)[0];
-    return at && live && stores.length && stores.length < HABITS.relayPlaces ? p.quarters.place(live.grow, undefined, at) : p.quarters.more(ways, 8, at);
+    // one still without its carriers comes first: the next one goes where they do not reach
+    const waits = stores.some(({ w, q }) => !p.quarters.count(q, w.kind.id));
+    return at && live && stores.length && !waits && stores.length < HABITS.relayPlaces ? p.quarters.place(live.grow, undefined, at) : p.quarters.more(ways, 8, at);
   }
 
   /** The things wanted, each with what it is worth to the town: `build` begins with the one worth the most. */
@@ -450,7 +455,7 @@ export class Brain {
     for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, 4)) yield { why: `room for ${item}`, worth: 0.04 + 0.08 * (1 - p.roomOf(item) / (40 + 10 * age)), act: this.store(item) };
     for (const { need, act } of this.answers.all()) yield { why: need.kind, worth: need.share, act };
     const shops = p.s.placed.filter((q) => (p.def(q.build).workshop || p.def(q.build).extractor) && !q.conf?.off && !p.land.isOutpost(q)).length;
-    const porters = p.s.placed.reduce((k, q) => k + (p.def(q.build).role === "relay" && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
+    const porters = p.s.placed.reduce((k, q) => k + (p.def(q.build).role === "relay" && !p.def(q.build).carry && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
     const crewed = Math.max(2, Math.min(shops * this.porters, people * HABITS.porterShare));
     x.carriers = Math.max(0, crewed - porters) / crewed;
     if (age > 1 && shops && (x.carriers || (p.s.age >= 5 && this.starved() > porters / 6 && porters < people / 2 && !this.rests("carriers", 90)))) {
@@ -518,20 +523,42 @@ export class Brain {
   /** What a nursery makes grow. */
   private grown = (def: BuildDef) => harvestRuleFor(this.p.rules, def.planter!.sheet, def.planter!.label)?.gives?.id;
 
-  /** Nurseries where the city cuts: more of them while the reserves lack what they plant. */
-  private *trees(): Generator<Wish> {
-    const { p } = this;
+  /** One more nursery of what `item` grows on, or its research (`share`: nurseries for each place that cuts); null: enough of them, or no hands for those there are. */
+  nursery(item: string, study = true, share = HABITS.nurseries): Act | null {
+    const { p } = this, cut = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).extractor?.item === item);
+    const there = p.s.placed.filter((q) => p.def(q.build).planter && this.grown(p.def(q.build)) === item);
+    if (!cut.length || there.length >= Math.max(1, Math.ceil(cut.length * share)) || there.some((q) => !q.built || !this.crew(q))) return null;
     for (const def of p.rules.builds) {
-      const item = def.planter && def.age <= this.age ? this.grown(def) : undefined;
-      if (!item) continue;
-      const cut = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).extractor?.item === item);
-      const there = p.s.placed.filter((q) => p.def(q.build).planter && this.grown(p.def(q.build)) === item);
-      const wanted = Math.max(1, Math.ceil(cut.length * HABITS.nurseries));
-      // hands first: one more nursery would stay as empty as those there are
-      if (!cut.length || !this.low(item) || there.length >= wanted || there.some((q) => !q.built || !this.crew(q))) continue;
-      const act = this.trade(def);
-      if (act?.do !== "study") yield { why: `nursery for ${item}`, worth: WORTH.trees(1 - p.have(item) / (60 + 25 * this.age)), act };
+      const act = def.planter && def.age <= this.age && this.grown(def) === item ? this.trade(def, 4) : null;
+      if (act && (study || act.do !== "study")) return act;
     }
+    return null;
+  }
+
+  /**
+   * No ground is rich enough in `item` for a new quarter: a post in the quarter that has the most of it about, and the
+   * nursery that plants round it (`trees`), its research first. Null: nothing plants it, or no quarter has room.
+   */
+  sown(item: string): Act | null {
+    const { p } = this, post = p.rules.builds.find((b) => b.extractor?.item === item && b.hidden && b.age <= this.age);
+    const def = p.rules.builds.find((b) => b.planter && b.age <= this.age && this.grown(b) === item);
+    if (!post || !def) return null;
+    const gates = waysTo(p.rules, def).map((w) => gatesOf(p, w)).find((g) => g);
+    if (!gates) return null;
+    if (gates.length) return { do: "study", gates };
+    const about = (q: Placed) => p.land.standing(q, def.planter!.radius, item);
+    const homes = waysTo(p.rules, post).flatMap((w) => p.quarters.of(w.grow.id).map((q) => ({ q, kind: w.kind.id, n: about(q) }))).sort((a, b) => b.n - a.n);
+    for (const { q, kind } of homes) {
+      const act = p.quarters.within(q, [kind]);
+      if (act?.do === "pay") return act;
+    }
+    return null;
+  }
+
+  /** Nurseries where the city cuts what its reserves lack. */
+  private *trees(): Generator<Wish> {
+    const items = new Set(this.p.rules.builds.flatMap((def) => def.planter && def.age <= this.age ? this.grown(def) ?? [] : []));
+    for (const item of items) if (this.low(item)) yield { why: `nursery for ${item}`, worth: WORTH.trees(1 - this.p.have(item) / (60 + 25 * this.age)), act: this.nursery(item, false) };
   }
 
   private *build(): Steps<boolean> {
@@ -557,6 +584,7 @@ export class Brain {
           return true;
         }
         this.visited.set(`no ${act.what}`, p.s.time);
+        if (!this.lack) this.homeless = { trade: act.what, ...(act.item ? { item: act.item } : {}) };
         this.lack ||= `${act.what}: no place`;
         continue;
       }

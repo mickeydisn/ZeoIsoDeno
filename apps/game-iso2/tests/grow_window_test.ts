@@ -365,3 +365,14 @@ Deno.test("a piece is taken down only once the generator said the building close
   assert(cards().every((b) => b.disabled));
   assert(cards().some((b) => b.textContent.includes(say(rules, "grow_cut_shape"))));
 });
+
+Deno.test("a mine quarter has its tab of transport, with the block to build", () => {
+  const { s, d, find, tab } = setup();
+  s.age = 3;
+  s.placed.push({ id: 200, build: "grow_mine2", x: 20, y: 0, r: 0, cells: [{ x: 20, y: 0 }], age: 3, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done: [] } });
+  d.id = 200;
+  d.render(s);
+  tab("transport");
+  assert(find((e) => e.textContent.includes("À porter")).length);
+  assertEquals(find((e) => e.dataset.kind === "carter3").length, 1);
+});

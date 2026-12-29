@@ -93,7 +93,8 @@ export abstract class Hands {
     return this.defs.get(id)!;
   };
   all = (id: string) => this.s.placed.filter((p) => p.build === id);
-  role = (role: string) => this.s.placed.filter((p) => p.built && this.def(p.build).role === role);
+  /** The carters of a mine or a harvest serve their quarter alone: they are no relays of the city. */
+  role = (role: string) => this.s.placed.filter((p) => p.built && this.def(p.build).role === role && !this.def(p.build).carry);
   /** The reserves of the city, or those within `r` tiles of a place. */
   depots = (at?: Point, r = 30) => this.role("depot").filter((p) => at ? dist(p, at) <= r : !this.land.isOutpost(p) && this.land.linked(p));
   held = (item: string) => count(this.bag, item);

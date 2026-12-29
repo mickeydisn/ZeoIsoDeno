@@ -60,6 +60,11 @@ Le maire ne suit pas une liste écrite d'avance. Il pèse les besoins du moment.
 - Les besoins et les objectifs de l'âge se mesurent pareil : en part du temps de tous. Le plus lourd passe d'abord. Un projet long à payer pèse moins.
 - Quand une matière manque, il remonte la chaîne : qui la fabrique, ce que cet atelier attend, où est le gisement.
 - Si des ateliers attendent des porteurs, il rapproche les réserves et les relais. S'il reste des places de porteurs vides, il attire plutôt des habitants.
+- Il ne fonde pas une nouvelle réserve de porteurs tant que la précédente n'a pas son relais : la suivante va là où les premiers porteurs n'arrivent pas.
+- Une rue n'est tracée que si elle donne vraiment une place au quartier qui en cherche une. Avant de tracer, il essaie un terrain plus petit.
+- Si aucun terrain n'est assez riche en une plante (le lin en montagne), il met un cueilleur dans le camp qui en a le plus autour, puis une pépinière qui en plante.
+- Si les cueilleurs attendent la repousse, il ajoute des pépinières, jusqu'à trois pour deux postes.
+- À partir de l'âge 3, si les récolteurs ou les mineurs marchent trop pour livrer, il ajoute un transporteur dans leur quartier.
 - Il juge chaque réponse deux revues plus tard. Si elle n'a pas aidé, il en essaie une autre.
 - S'il n'a pas de réponse, il écrit « je ne sais pas quoi faire », avec la cause.
 

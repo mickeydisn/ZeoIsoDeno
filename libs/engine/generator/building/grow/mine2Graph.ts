@@ -6,7 +6,7 @@ import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 const SITES: SiteNames = {
   family: MINE2, kit: "mine", id: "grow_mine",
   ages: { 2: { name: "Le camp de mineurs", text: "Age 2: a mining camp the player grows: the mines, the pit head and the miners' shelter.", does: "ironmine" } },
-  art: { pump5: "pump5", belt6: "belt6", winch3: "winch", track5: "minetrack" },
+  art: { pump5: "pump5", belt6: "belt6", winch3: "winch", carter3: "orecart", track5: "minetrack" },
   hues: { work: "#b5623c", seats: "#6fae5a", thing: "#8a6a50" },
   borrow: {
     oilwell: { kit: "outdoor7_oilwell" }, drill7: { kit: "outdoor7_drill" }, smith4: { kit: "atelier4_smith4" }, crusher6: { kit: "atelier6_crusher6" },

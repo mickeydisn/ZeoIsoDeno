@@ -89,6 +89,7 @@ export function formatRules(rules: Rules): string {
       boost: b.boost,
       herd: b.herd,
       haul: b.haul,
+      carry: b.carry,
       stages: b.stages,
       choice: b.choice,
       near: b.near,

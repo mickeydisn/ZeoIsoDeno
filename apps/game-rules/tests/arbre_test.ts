@@ -170,5 +170,5 @@ Deno.test("places : 3 aux postes de l'âge 1, du lin et de la résine, 4 aux min
   assertEquals(places("relay"), undefined); // its `porters` is its places
   for (const t of ["post_full", "crew_too_big", "crew_short"]) assert(R.texts[t], t);
   // une seule personne garde le débit d'aujourd'hui : l'équipe voulue par défaut est 1 (un relais : toutes ses places)
-  assertEquals(R.builds.filter((b) => b.role === "relay" && !b.robots).map((b) => b.porters), [2]);
+  assertEquals(R.builds.filter((b) => b.role === "relay" && !b.robots && !b.carry).map((b) => b.porters), [2]);
 });

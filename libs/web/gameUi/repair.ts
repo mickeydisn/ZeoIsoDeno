@@ -125,12 +125,12 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   if (code === "no_path_home" && homeAway(s, rules, p) > FAR_POST) return place("Poser une hutte à côté", (b) => !!b.houses) ?? trail;
   if (/^no_path|not_linked/.test(code)) return trail;
   if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot" && !b.archive);
-  const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay");
+  const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay" && !rules.builds.find((b) => b.id === q.build)?.carry);
   if (code === "no_porter" && relay) {
     const its = rules.builds.find((b) => b.id === relay.build)!;
     return free ? { label: "Ajouter un porteur", fix: { do: "set", id: relay.id, set: { crew: wantedOf(its, relay) + 1 } } } : hut();
   }
-  if (code === "no_relay" || code === "no_porter") return place("Poser un relais", (b) => b.role === "relay");
+  if (code === "no_relay" || code === "no_porter") return place("Poser un relais", (b) => b.role === "relay" && !b.carry);
   // the bag fills a building only from close by (the rules refuse from further): no button from far
   if (code === "input_empty" && (!s.player || reachTo(p, s.player) <= rules.settings.tableReach)) {
     const i = def.workshop?.in.find((x) => count(s.inventory, x.id) > 0 && (p.input.find((y) => y.id === x.id)?.n ?? 0) < x.n);

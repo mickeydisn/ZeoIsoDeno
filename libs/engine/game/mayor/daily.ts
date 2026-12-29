@@ -8,6 +8,8 @@ import { stateOf } from "../crewShown.ts";
 import { quarterLacks, quarterOfPlaced } from "../quarterBonus.ts";
 import type { Citizen, GameState, Placed, Stack } from "../types.ts";
 import type { Hands } from "./hands.ts";
+import { type Occupancy, occupancy } from "./occupancy.ts";
+import { type Moves, noMoves } from "./rearrange.ts";
 import { spans, type Survey, survey } from "./survey.ts";
 
 /** Seconds of game between two looks, and between two reviews. */
@@ -20,22 +22,28 @@ const WAITING = 0.25;
 const DECOR = 0.1, REST = 0.15;
 /** A way this much longer than the straight line is as good as it gets. */
 const STRAIGHT = 1.2;
+/** The age of the carters of the mines and harvests. */
+const CARTERS = 3;
 /** Pieces in a second of a thing the city did not make lately. */
 const SLOW = 0.02;
 /** Reviews before an answer is judged, reviews one that changed nothing is left aside; a need helped is under this share of what it was. */
 const JUDGED = 2, ASIDE = 3, HELPED = 0.9;
+/** A street nobody walked on for so many reviews is idle. */
+export const IDLE = 2;
 
 /**
  * - `site`: what the mayor builds waits for `item`; `study`: no research runs, the next one waits for `item`;
- * - `place`: the building `trade` finds no place;
+ * - `place`: the building `trade` finds no place (a quarter for `item`);
  * - `input`: the workshops `trade` wait for `item`; `glut`: the workers of `trade` have made enough;
  * - `full`: the workshops `trade` stop because nobody takes away what they made;
+ * - `plants`: the posts `trade` wait until `item` grows again; `haul`: those of the quarter `id` carry far what they dug or cut;
  * - `carriers`: they have nothing to carry;
  * - `comfort`: the quarter `id` lacks decor or seats;
- * - `far`: the people walk long to the quarter `id`; `detour`: the way from `id` to `to` is much longer than the straight line.
+ * - `far`: the people walk long to the quarter `id`; `detour`: the way from `id` to `to` is much longer than the straight line;
+ * - `move`, `useless`, `idle`: a quarter to put up elsewhere or to take down, a street nobody walks on (rearrange.ts).
  */
 export interface Need {
-  kind: "site" | "study" | "place" | "input" | "full" | "glut" | "carriers" | "comfort" | "far" | "detour";
+  kind: "site" | "plants" | "haul" | "study" | "place" | "input" | "full" | "glut" | "carriers" | "comfort" | "far" | "detour" | "move" | "useless" | "idle";
   trade?: string;
   item?: string;
   id?: number;
@@ -62,6 +70,10 @@ export interface DailyNote {
   /** Time of all, by what they did. */
   doing: Record<Doing, number>;
   survey: Survey | null;
+  /** What is built, kept and empty inside the streets. */
+  ground: Occupancy | null;
+  /** The last review at which somebody walked on each tile of path. */
+  steps: Record<string, number>;
   /** The longest walks between two places: their ids, and the time walked (shortcuts.ts). */
   trips: [number, number, number][];
   trades: Record<string, TradeTime>;
@@ -69,6 +81,10 @@ export interface DailyNote {
   flow: Record<string, number>;
   /** Seconds the people of each quarter waited for carriers. */
   held: Record<number, number>;
+  /** Seconds the people of each quarter worked at their posts. */
+  worked: Record<number, number>;
+  /** What is being taken away, and what was (rearrange.ts). */
+  moves: Moves;
   /** What was done since: the need, how much it cost then, at which review, and what for it. */
   given: Record<string, { share: number; turn: number; what: string }>;
   /** The answers that did not help a need: another one is tried next. */
@@ -84,12 +100,13 @@ export const needKey = (n: Need): string => [n.kind, n.trade ?? "", n.item ?? ""
 const nothing = (): Record<Doing, number> => ({ work: 0, walk: 0, wait: 0, rest: 0, free: 0 });
 
 export class Daily {
-  note: DailyNote = { at: 0, turn: 0, needs: [], doing: nothing(), survey: null, trips: [], trades: {}, flow: {}, held: {}, given: {}, tried: {}, aside: {}, unsure: {} };
+  note: DailyNote = { at: 0, turn: 0, needs: [], doing: nothing(), survey: null, ground: null, steps: {}, trips: [], trades: {}, flow: {}, held: {}, worked: {}, moves: noMoves(), given: {}, tried: {}, aside: {}, unsure: {} };
   private next = -1;
   private costs = new Map<string, Need>();
   private doing = nothing();
   private trades: Record<string, TradeTime> = {};
   private held: Record<number, number> = {};
+  private worked: Record<number, number> = {};
   /** What was made at the last review. */
   private made: Record<string, number> | null = null;
   /** Time walked between two places, there and back. */
@@ -140,13 +157,20 @@ export class Daily {
       const q = id == null ? undefined : placed.get(id);
       return q?.part ? placed.get(q.part.of) : q;
     };
+    const { steps, turn } = this.note, step = ({ x, y }: { x: number; y: number }) => {
+      const k = `${Math.floor(x)},${Math.floor(y)}`;
+      if (s.paths[k]) steps[k] = turn + 1;
+    };
+    step(this.p.pos);
     for (const z of s.citizens) {
+      step(z);
       const state = stateOf(z), job = z.job === null ? undefined : placed.get(z.job);
       const doing: Doing = state === "rest" ? "rest" : !job && state !== "walk" && state !== "work" ? "free" : state === "stuck" ? "wait" : state;
       this.doing[doing] += dt;
       if (!job) continue;
       if (doing === "work") this.trade(job.build).work += dt;
       const work = root(z.job);
+      if (doing === "work" && work) this.worked[work.id] = (this.worked[work.id] ?? 0) + dt;
       if (doing === "wait") {
         this.idle(z, job, dt);
         if (work && ["input_empty", "no_relay", "output_full"].includes(z.why?.code ?? "")) this.held[work.id] = (this.held[work.id] ?? 0) + dt;
@@ -154,7 +178,10 @@ export class Daily {
       if (z.phase === "toPost" || z.phase === "home") {
         if (work?.grow) this.add({ kind: "far", id: work.id, share: dt });
         this.walk(root(z.home), work, dt);
-      } else if (doing === "walk" && ["toDepot", "toSource", "toStore", "toWork"].includes(z.phase)) this.walk(work, root(z.depot), dt);
+      } else if (doing === "walk" && ["toDepot", "toSource", "toStore", "toWork"].includes(z.phase)) {
+        this.walk(work, root(z.depot), dt);
+        if (s.age >= CARTERS && z.phase === "toDepot" && work && this.p.def(job.build).extractor) this.add({ kind: "haul", id: work.id, share: dt });
+      }
     }
   }
 
@@ -182,6 +209,7 @@ export class Daily {
 
   private idle(z: Citizen, job: Placed, dt: number): void {
     const code = z.why?.code, trade = job.build;
+    if (code === "plants_regrow") return this.add({ kind: "plants", trade, item: this.p.def(trade).extractor?.item, share: dt });
     if (this.p.def(trade).role === "relay") return this.add({ kind: "carriers", share: dt });
     if (code === "input_empty" || code === "reserve_not_linked" || code === "no_relay") {
       // the reason carries the name the player reads
@@ -227,14 +255,19 @@ export class Daily {
       delete given[k];
     }
     for (const [k, until] of Object.entries(aside)) if (until <= turn) delete aside[k];
+    const { steps } = this.note;
+    // a street just laid has its chance
+    for (const k of Object.keys(s.paths)) steps[k] ??= turn;
+    for (const k of Object.keys(steps)) if (!s.paths[k]) delete steps[k];
     this.note = {
       at: s.time, turn, needs: needs.filter((n) => n.share >= LEAST).sort((a, b) => b.share - a.share).slice(0, MOST),
-      doing: this.doing, survey: survey(p, this.raws(), span), trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, given, tried, aside, unsure: {},
+      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - IDLE), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, given, tried, aside, unsure: {},
     };
     this.costs.clear();
     this.walked.clear();
     this.trades = {};
     this.held = {};
+    this.worked = {};
     this.doing = nothing();
     this.reviewed();
   }

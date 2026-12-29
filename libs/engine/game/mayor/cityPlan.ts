@@ -13,7 +13,7 @@ import type { BuildDef, GameState, Placed, Point } from "../types.ts";
 import type { Hands } from "./hands.ts";
 
 /** Streets laid at most before a quarter finds its place; pieces of old paths made wide after it. */
-const STREETS = 6, MENDS = 4;
+const STREETS = 3, MENDS = 4;
 /** Plans read again at most when the rules refuse all their places. */
 const TRIES = 3;
 /** The side of the square of the camp. */
@@ -42,6 +42,8 @@ export class CityPlan {
   private skipped: Skipped[] = [];
   /** The last place given: asked again just before the quarter is put up. */
   private last?: { id: string; item?: string; pull?: Point; at: Point };
+  /** The tiles of street the mayor took away (rearrange.ts). */
+  closed: () => readonly string[] = () => [];
   /** The next quarter comes rather there than near the centre. */
   pull?: Point;
 
@@ -122,11 +124,14 @@ export class CityPlan {
     keepFree(ask.land, this.shut());
     // the streets nearest to the centre first: the city fills before it spreads
     ask.pull = this.pull ?? camp;
+    ask.compact = true;
     return ask;
   }
 
   private lay(s: Section): boolean {
-    const done = this.path(s.roads.flatMap((road) => s.width === 2 ? streetTiles(road) : road));
+    const closed = new Set(this.closed()), fresh = s.roads.flat().filter((t) => !this.p.s.paths[`${t.x},${t.y}`]);
+    // taken away because nobody walked there: not laid again
+    const vain = fresh.filter((t) => closed.has(`${t.x},${t.y}`)).length > fresh.length / 2, done = !vain && this.path(s.roads.flatMap((road) => s.width === 2 ? streetTiles(road) : road));
     if (!done) this.skip(s);
     return done;
   }

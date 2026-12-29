@@ -20,6 +20,8 @@ export const MINE2_KINDS: Readonly<Record<string, SiteKind>> = {
   pump5: lone(3, 3, "work"),
   // bonus blocks (voxelBuilding/kits/bonus.ts)
   winch3: lone(2, 2, "work"),
+  // the loading quay of the transporter, of age 3 in the rules (voxelBuilding/kits/carters.ts)
+  carter3: lone(2, 2, "work"),
   smith4: works("works4"),
   track5: lone(2, 1, "work"),
   crusher6: works("vault6"),

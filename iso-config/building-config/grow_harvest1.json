@@ -24,6 +24,7 @@
     "racks": { "kit3d": { "kit": "home1_racks" } },
     "school1": { "kit3d": { "kit": "age1court_school" } },
     "sharp3": { "kit3d": { "kit": "atelier3_sharp3" } },
+    "carter3": { "kit3d": { "kit": "harvest1_haycart" } },
     "seed4": { "kit3d": { "kit": "atelier4_seed4" } },
     "power6": { "kit3d": { "kit": "atelier6_power6" } },
     "pine_nursery": { "kit3d": { "kit": "harvest1_pines" } },
@@ -1539,6 +1540,36 @@
         ]
       },
       "look3d": { "kit": "atelier3_sharp3", "overrides": { "cell": 7 } }
+    },
+    "Carter3Lone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_haycart_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "harvest1_haycart", "overrides": { "cell": 0 } }
+    },
+    "Carter3Lone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_haycart_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "harvest1_haycart", "overrides": { "cell": 1 } }
+    },
+    "Carter3Lone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-harvest1_haycart_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest1_haycart_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "harvest1_haycart", "overrides": { "cell": 2 } }
+    },
+    "Carter3Lone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-harvest1_haycart_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest1_haycart_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "harvest1_haycart", "overrides": { "cell": 3 } }
     },
     "Seed4Head0": {
       "draw": {

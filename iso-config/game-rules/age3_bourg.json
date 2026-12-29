@@ -150,6 +150,19 @@
       "hidden": true
     },
     {
+      "id": "carter3",
+      "name": "Charretier",
+      "building": "relais",
+      "look": "relais",
+      "role": "relay",
+      "age": 3,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
+      "porters": 1,
+      "carry": { "speed": 2, "load": 1 },
+      "hidden": true
+    },
+    {
       "id": "coppermine",
       "name": "Mine de cuivre",
       "building": "mine_cuivre",
@@ -1520,6 +1533,20 @@
       "grows": {
         "kinds": [
           {
+            "id": "carter3",
+            "name": "Quai de chargement",
+            "text": "Un charretier emporte le minerai à la réserve la plus proche, deux fois plus vite qu’un porteur.",
+            "target": "carter3",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
+            "seconds": 20,
+            "unlock": "charrette",
+            "gives": { "work": { "build": "carter3", "porters": 1 } },
+            "dearer": 0.15
+          },
+          {
             "id": "coppermine",
             "name": "Mine de cuivre",
             "text": "Se pose sur un gisement et en tire du minerai de cuivre. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
@@ -1561,6 +1588,20 @@
       "id": "grow_harvest1",
       "grows": {
         "kinds": [
+          {
+            "id": "carter3",
+            "name": "Remise à charrette",
+            "text": "Un charretier emporte les récoltes à la réserve la plus proche, deux fois plus vite qu’un porteur.",
+            "target": "carter3",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
+            "seconds": 20,
+            "unlock": "charrette",
+            "gives": { "work": { "build": "carter3", "porters": 1 } },
+            "dearer": 0.15
+          },
           {
             "id": "grainpicker",
             "name": "Cueilleur de blé",
@@ -1902,7 +1943,7 @@
     {
       "id": "charrette",
       "name": "La charrette",
-      "text": "Les porteurs prennent 40 pièces par trajet.",
+      "text": "Les porteurs prennent 40 pièces par trajet. Ouvre le charretier des mines et des récoltes.",
       "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
       "needs": ["route_pavee"],
       "seconds": 3,

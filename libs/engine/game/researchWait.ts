@@ -86,7 +86,7 @@ export function researchWait(s: GameState, rules: Rules): ResearchWait | null {
   if (!teaching.length) return out(schools.every(isOff) ? "off" : "nobody");
   if (!sources.length) return out(hands.length ? "coming" : "none");
   const relays = new Set(carriers(s).flatMap((z) => z.job === null ? [] : [z.job]));
-  const staffed = s.placed.filter((p) => relays.has(p.id) && !isOff(p) && (buildOf(rules, p.build)?.role === "relay" || !!buildOf(rules, p.build)?.robots));
+  const staffed = s.placed.filter((p) => relays.has(p.id) && !isOff(p) && (buildOf(rules, p.build)?.role === "relay" && !buildOf(rules, p.build)?.carry || !!buildOf(rules, p.build)?.robots));
   if (!staffed.length) return out("no_carrier");
   const reached = teaching.filter((p) => !isOff(p) && carriersReach(s, rules, p));
   if (!reached.length) return out("no_path_school");

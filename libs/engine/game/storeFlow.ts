@@ -166,7 +166,7 @@ export function carriersReach(s: GameState, rules: Rules, p: Placed): boolean {
   const relays = new Set(carriers(s).flatMap((z) => z.job === null ? [] : [z.job]));
   return s.placed.some((r) => {
     const def = relays.has(r.id) && !isOff(r) ? buildOf(rules, r.build) : undefined;
-    return !!def && (def.role === "relay" || !!def.robots) && !!route(s, r.id, p.id, rules);
+    return !!def && (def.role === "relay" && !def.carry || !!def.robots) && !!route(s, r.id, p.id, rules);
   });
 }
 

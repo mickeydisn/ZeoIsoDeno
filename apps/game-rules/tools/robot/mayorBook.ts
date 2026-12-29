@@ -1,12 +1,15 @@
 /** The book of the mayor in words, for the council: its needs at each review, what it did, what it has no answer to, and the city in distances. */
 import type { Mind } from "../../../../libs/engine/game/mayor/brain.ts";
 import type { Need } from "../../../../libs/engine/game/mayor/daily.ts";
+import type { Occupancy } from "../../../../libs/engine/game/mayor/occupancy.ts";
+import type { Moves } from "../../../../libs/engine/game/mayor/rearrange.ts";
 import type { Survey } from "../../../../libs/engine/game/mayor/survey.ts";
 import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
 
 const KIND: Record<Need["kind"], string> = {
-  site: "un chantier attend", study: "aucune recherche ne tourne, il manque", place: "pas de place pour", input: "un atelier attend", full: "personne n'emporte ce que produit", glut: "a assez produit", carriers: "porteurs sans rien à porter",
+  site: "un chantier attend", study: "aucune recherche ne tourne, il manque", place: "pas de place pour", input: "un atelier attend", full: "personne n'emporte ce que produit", glut: "a assez produit", plants: "les plantes repoussent trop lentement pour", haul: "longue marche pour livrer la récolte du quartier", carriers: "porteurs sans rien à porter",
   comfort: "décor ou bancs manquants au quartier", far: "longue marche jusqu'au quartier", detour: "détour entre les quartiers",
+  move: "quartier trop loin", useless: "quartier qui ne sert plus", idle: "rue où personne ne passe",
 };
 const pct = (n: number) => `${(100 * n).toFixed(1)} %`;
 const tiles = (n: number | null) => n === null ? "aucun relié" : `${n}`;
@@ -25,8 +28,26 @@ export function mayorBook(minds: Mind[], s: GameState, rules: Rules): string[] {
     if (unsure.length) out.push(`- NE SAIT PAS QUOI FAIRE : ${unsure.map(([k, why]) => `${words(k)} (${why})`).join(" ; ")}.`);
     out.push("");
   }
-  const last = minds.at(-1)?.daily.survey;
-  return last ? [...out, ...distances(last, s, name)] : out;
+  const { survey, ground, moves } = minds.at(-1)?.daily ?? {};
+  return [...out, ...moves?.log.length ? tidied(moves, s) : [], ...ground ? voids(ground, minds.map((m) => m.daily.ground).filter((g) => !!g)) : [], ...survey ? distances(survey, s, name) : []];
+}
+
+/** What the mayor took away or moved. */
+function tidied(m: Moves, s: GameState): string[] {
+  const again = m.closed.filter((k) => s.paths[k]).length;
+  return ["## Ce que le maire a rangé", "", ...m.log.map((x) => `- ${x}`), "", `Cases de rue enlevées : ${m.closed.length}, dont reposées depuis : ${again}.`, ""];
+}
+
+/** What the streets close, and what is in it. */
+function voids(v: Occupancy, all: Occupancy[]): string[] {
+  const share = (g: Occupancy, k: "built" | "paths" | "kept" | "empty" | "shut") => pct(g.town[k] / Math.max(1, g.town.tiles));
+  return [
+    "## Le sol de la ville (dans la boucle des rues)", "",
+    `- ${v.town.tiles} cases : bâti ${share(v, "built")}, chemins ${share(v, "paths")}, gardé pour grandir ${share(v, "kept")}, VIDE ${share(v, "empty")}, eau ou filon ${share(v, "shut")}. Vide à chaque revue : ${all.map((g) => share(g, "empty")).join(", ")}.`,
+    `- Chemins où personne n'est passé depuis 40 minutes de jeu : ${v.idle} cases sur ${v.paths}.`, "",
+    "| Îlot (milieu du vide) | cases | bâti | gardé | vide | place pour un quartier | quartiers |", "|---|---|---|---|---|---|---|",
+    ...v.blocks.slice(0, 10).map((b) => `| ${b.at.x},${b.at.y} | ${b.tiles} | ${b.built} | ${b.kept} | ${b.empty} | ${b.room ? "oui" : "non"} | ${b.quarters.map((id) => `n°${id}`).join(", ") || "aucun"} |`), "",
+  ];
 }
 
 function distances(v: Survey, s: GameState, name: (id: string) => string): string[] {

@@ -1712,6 +1712,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-harvest1_haycart.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-harvest1_hunter.png": {
       "scale": 1,
       "offset_x": 0,
@@ -3483,6 +3489,12 @@
       "layout": "default"
     },
     "3d-mine2_minetrack.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-mine2_orecart.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -39397,6 +39409,41 @@
         {
           "file": "3d-harvest1_grove.png",
           "index": 14,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-harvest1_haycart",
+      "rows": [
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 5,
           "cells": []
         }
       ]
@@ -89771,6 +89818,51 @@
         },
         {
           "file": "3d-mine2_minetrack.png",
+          "index": 7,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-mine2_orecart",
+      "rows": [
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
           "index": 7,
           "cells": []
         }

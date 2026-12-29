@@ -25,6 +25,7 @@ import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy } from "./destinatio
 import { go, goBack, loadStore, waitHere } from "./loading.ts";
 import { settle } from "./promised.ts";
 import { plan } from "./tripChoice.ts";
+import { carterSpeed, planCarter, takeAtPost } from "./transport.ts";
 import type { Citizen, Placed } from "./types.ts";
 
 /** One step of a carrier. */
@@ -60,11 +61,20 @@ function waiting(c: Ctx, cit: Citizen, dt: number) {
   cit.timer += dt;
   if (cit.timer < RETRY) return;
   cit.timer = 0;
+  choose(c, cit);
+}
+
+/** The next trip: that of a transporter, or of a carrier of the village. */
+function choose(c: Ctx, cit: Citizen) {
+  const relay = placedOf(c.s, cit.job!);
+  if (relay && buildOf(c.rules, relay.build)?.carry) return planCarter(c, cit, relay);
   plan(c, cit);
 }
 
 function walking(c: Ctx, cit: Citizen, relay: number, dt: number) {
-  if (!walk(c, cit, dt * haulIn(c, relay).speed)) return;
+  const base = placedOf(c.s, relay)!;
+  const pace = buildOf(c.rules, base.build)?.carry ? carterSpeed(c.s, c.rules, base, cit.depot === null ? undefined : placedOf(c.s, cit.depot)) : haulIn(c, relay).speed;
+  if (!walk(c, cit, dt * pace)) return;
   // it stands at the building it walked to
   if (cit.phase === "toSource") cit.at = cit.trip?.source ?? relay;
   else if (cit.phase === "toWork") cit.at = cit.trip?.work ?? relay;
@@ -79,6 +89,9 @@ function handling(c: Ctx, cit: Citizen, relay: number, dt: number) {
   if (cit.timer < c.rules.settings.dropSeconds) return;
   const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
   if (!here) return backToWait(cit, relay);
+  // a transporter at the post it came to empty
+  const base = placedOf(c.s, relay)!;
+  if (buildOf(c.rules, base.build)?.carry && !cit.carry && cit.trip?.work === here.id) return takeAtPost(c, cit, base, here);
   // at the storage an exchange starts from
   if (cit.trip?.store && !cit.carry && cit.trip.source === here.id) return loadStore(c, cit, here);
   // a growing reserve: what is brought for its order goes to the input
@@ -99,7 +112,7 @@ function backToWait(cit: Citizen, at: number) {
 /** Empty hands: the next trip. Where people have a day (dailyLife.ts) it stops a moment first: it may be time to eat or to sleep. */
 function next(c: Ctx, cit: Citizen) {
   if (c.rules.settings.lively?.day && !cit.robot && !cit.carry) return backToWait(cit, cit.at ?? cit.job!);
-  plan(c, cit);
+  choose(c, cit);
 }
 
 // ---------- at a reserve ----------

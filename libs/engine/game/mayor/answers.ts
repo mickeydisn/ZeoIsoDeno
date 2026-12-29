@@ -11,6 +11,7 @@ import { dist } from "./hands.ts";
 import { HABITS } from "./habits.ts";
 import { outs, wayTo } from "./plan.ts";
 import type { Act } from "./quarters.ts";
+import { Rearrange } from "./rearrange.ts";
 import { Shortcuts } from "./shortcuts.ts";
 
 /** An act; a text: why nothing can be done; null: it is in hand already, or it does not call for anything. */
@@ -22,9 +23,11 @@ export class Answers {
   /** What did not help the need in hand. */
   private used: string[] = [];
   private cuts: Shortcuts;
+  readonly rearrange: Rearrange;
 
   constructor(private brain: Brain) {
     this.cuts = new Shortcuts(brain);
+    this.rearrange = new Rearrange(brain);
   }
 
   /** Not one that did not help. */
@@ -42,6 +45,8 @@ export class Answers {
     }
     // the short cuts answer no single need: they are judged on all the walks together
     for (const { act, share } of this.cuts.next()) yield { need: { kind: "detour", share }, act };
+    // nor what is taken away
+    yield* this.rearrange.next();
   }
 
   private to(n: Need): Answer {
@@ -56,13 +61,24 @@ export class Answers {
         return this.serve(n.trade!) ?? "ses porteurs ne suffisent pas";
       case "comfort":
         return p.quarters.comfort(n.id) ?? "aucun décor ni banc ne trouve de place dans ce quartier";
+      case "plants":
+        return this.fresh(this.brain.nursery(n.item!, true, HABITS.replant)) ?? this.lacking(n.item!) ?? "les pépinières et les postes suffisent, il faut attendre";
+      case "haul":
+        return this.carter(n.id!);
       case "detour":
         return this.cuts.next().length ? null : "aucun raccourci assez net";
       case "place":
-        return "aucun terrain ne convient";
+        return (n.item ? this.fresh(this.brain.sown(n.item)) : null) ?? "aucun terrain ne convient, et rien ne peut l'y faire pousser";
       default:
         return null; // settings of the crews and of the next homes (brain.ts)
     }
+  }
+
+  /** Somebody who only carries what a mine or a harvest gives to the reserve. */
+  private carter(id: number): Answer {
+    const { p } = this.brain, q = p.s.placed.find((x) => x.id === id), kinds = q && p.def(q.build).grows?.kinds.filter((k) => k.gives?.work && p.def(k.gives.work.build).carry) || [];
+    if (!q || !kinds.length || kinds.every((k) => p.def(k.gives!.work!.build).age > p.s.age) || p.quarters.count(q, kinds[0].id)) return null;
+    return this.fresh(p.quarters.within(q, kinds.map((k) => k.id))) ?? "aucune place pour un transporteur dans ce quartier";
   }
 
   /** A workshop waits: carriers near it when the reserves hold the thing, else more of it. */

@@ -39,6 +39,8 @@ export interface PlanAsk {
   builds: { build: string; age: number }[];
   /** The reserves have the places the city needs (limits.ts): no more storage quarter for his liking. */
   stocked?: boolean;
+  /** The blocks that stand are filled first: a smaller plot before one more street. */
+  compact?: boolean;
   land: { x0: number; y0: number; levels: Int16Array; kinds: Uint8Array };
   /** What the quarters that may come take from the ground, and where it is known to be. */
   needs: Need[];

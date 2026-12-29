@@ -67,7 +67,10 @@ const run = playthrough(rules, world, {
   onRow: (r) => rows.push(r),
   stop: () => over,
   onStep: (p, brain) => {
-    if (brain.daily.note.turn !== turn && (turn = brain.daily.note.turn)) minds.push(brain.mind);
+    if (brain.daily.note.turn !== turn && (turn = brain.daily.note.turn)) minds.push({ ...brain.mind, daily: { ...brain.mind.daily, steps: {} } });
+    // what it has no answer to is known only after the review
+    const last = minds.at(-1);
+    if (last) last.daily.unsure = brain.daily.note.unsure;
     const now = census.day(p.s);
     if (day === undefined) spans.push({ day: day = now, census: new Census(rules) });
     if (now === day) return;

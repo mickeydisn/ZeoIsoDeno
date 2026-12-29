@@ -22,6 +22,8 @@ const WIDEN = 36, NEAR = 6;
 const CHOICE = 6;
 /** The least length of a street that a seam cuts. */
 const SHORT = 6;
+/** Streets tried for the place they would give, and tiles of walk one new tile of street is worth. */
+const TRIED = 10, TILE = 0.25;
 /** A section whose middle is this near to a refused one of the same sort is the same one. */
 const SAME = 4;
 
@@ -81,6 +83,14 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
       shut.add(road);
     }
   };
+  // the one street beside which this quarter has its place, near and short; else none: a street for nothing closes a void (the pickers go on toward their trees)
+  const leading = (build: string): Section[] => {
+    const list = plan.streets.filter((s) => s.road === undefined && touches(s)).sort((a, b) => city.worth(middleOf(a.line)) - city.worth(middleOf(b.line))).slice(0, TRIED).flatMap((s) => {
+      const fresh = lacks(s.tiles), place = fresh.length ? [false, true].flatMap((tight) => placesFor(build, city, tight, undefined, s.tiles).sections)[0]?.quarter : undefined;
+      return place ? [{ s, value: city.worth(place) + TILE * fresh.length }] : [];
+    });
+    return from(list.sort((a, b) => a.value - b.value).map(({ s }) => s));
+  };
   // the way to a door goes up to its building: planned without the tile kept, when one has no street
   const doors = () => {
     const alone = ask.buildings.some((cells) => !cells.some((c) => AROUND.some(([dx, dy]) => joined.has(keyOf(c.x + dx, c.y + dy)))));
@@ -89,8 +99,10 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
   const { want } = ask;
   if (want.do === "extend") return orElse(streets(), squeezed);
   if (want.do === "mend") return doors();
-  // no plot of its full size is left along the streets: one more street when it stays as near as the smaller plots are
   if (want.do === "quarter") {
+    // a compact city takes a smaller plot before it lays a street
+    if (ask.compact) return orElse(orElse(quarter(want.build), () => quarter(want.build, true)), () => leading(want.build));
+    // no plot of its full size is left along the streets: one more street when it stays as near as the smaller plots are
     const small = (): Section[] => {
       const list = quarter(want.build, true), most = list[0]?.quarter ? city.worth(list[0].quarter) : Infinity;
       return orElse(list.length ? from(plan.streets.filter(({ line }) => city.worth(line.at(-1)!) <= most)) : [], () => list);

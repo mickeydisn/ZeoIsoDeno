@@ -9,7 +9,7 @@ const kitName = (trade: string) => `harvest1_${trade === "gatherer" ? "lumber" :
 const SITES: SiteNames = {
   family: HARVEST1, kit: "harvest", id: "grow_harvest",
   ages: { 1: { name: "Harvest Camp", text: "Age 1: a camp the player grows: houses two tiles wide, each trade an end with its open corner, a tree nursery and its groves.", does: "gatherer" } },
-  art: { cart4: "cart4", pine_nursery: "pines", saw5: "steamsaw" },
+  art: { cart4: "cart4", carter3: "haycart", pine_nursery: "pines", saw5: "steamsaw" },
   hues: { work: "#b5623c", seats: "#6fae5a", thing: "#8a6a50" },
   borrow: {
     ...Object.fromEntries(HARVEST1_TRADES.map((t) => [t, { kit: kitName(t) }])),

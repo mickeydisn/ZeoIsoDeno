@@ -84,7 +84,7 @@ Deno.test("each type of building has its tabs: what it does, how it is set, how 
   };
   for (const [build, names] of Object.entries(expected)) assertEquals(tabsOf(build), names, build);
   assertEquals(tabsOf("grow_craft2", "carpenter"), ["Ateliers", "Amélioration"], "craft2");
-  assertEquals(tabsOf("grow_harvest1", "wood"), ["Ateliers", "Amélioration"], "harvest");
+  assertEquals(tabsOf("grow_harvest1", "wood"), ["Ateliers", "Transport", "Amélioration"], "harvest");
   assertEquals(tabsOf("grow_farm2", "kitchen"), ["Ateliers", "Amélioration"], "farm");
   assertEquals(tabsOf("launchpad")[0], "Capsule");
 });

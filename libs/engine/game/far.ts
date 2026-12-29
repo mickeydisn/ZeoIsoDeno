@@ -18,6 +18,7 @@ import { takesOf, speedOf } from "./effects.ts";
 import { fullWhy, why } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { routeBetween } from "./links.ts";
+import { postRoom } from "./transport.ts";
 import type { Citizen, ExtractorDef, Placed, Point } from "./types.ts";
 
 /** Seconds the walk loses at each change of phase (a step is never exact). Measured in far_test.ts. */
@@ -52,7 +53,7 @@ function walkSeconds(c: Ctx, route: Point[]): number {
 export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): boolean {
   const post = cit.job === null || !GATHERING.includes(cit.phase) || cit.quit ? undefined : placedOf(c.s, cit.job);
   const ex = post && c.rules.builds.find((b) => b.id === post.build)?.extractor;
-  if (!post || !ex || isOff(post) || !isFar(c, centerOf(post)) || (post.supply !== null && post.supply < ex.need)) {
+  if (!post || !ex || isOff(post) || !isFar(c, centerOf(post)) || (post.supply !== null && post.supply < ex.need) || postRoom(c, cit, post, ex.item) !== null) {
     if (cit.far) {
       delete cit.far; // near again (or its job changed): it walks from its post
       cit.timer = 0;

@@ -5,10 +5,12 @@ import { beltDrains } from "./belts.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { buildOf } from "./rules.ts";
 import { made } from "./stats.ts";
-import { addTo, stockTotal } from "./piles.ts";
+import { addTo, stockTotal, takeFrom } from "./piles.ts";
 import { goTo, RETRY, fullWhy, walk, why } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { release } from "./leaving.ts";
+import { postRoom } from "./transport.ts";
+import { takesOf } from "./effects.ts";
 import { routeBetween } from "./links.ts";
 import type { Citizen, ExtractorDef, Placed } from "./types.ts";
 
@@ -21,7 +23,12 @@ export function bringLoad(c: Ctx, cit: Citizen, post: Placed, ex: ExtractorDef, 
   if (cit.timer < RETRY) return;
   cit.timer = 0;
   // a line or an arm takes from the post: the load is left there, no walk to a reserve
-  if (beltDrains(c.s, c.rules, post)) return leaveAtPost(cit, post);
+  if (beltDrains(c.s, c.rules, post)) return leaveAtPost(cit, post, POST_HOLDS);
+  // a transporter serves the post: the load is left there while there is room, else (it does not keep up) it is carried as before
+  const holds = postRoom(c, cit, post, ex.item);
+  if (holds !== null && stockTotal(post) + cit.carry!.n <= holds) return leaveAtPost(cit, post, holds);
+  // nobody takes what a transporter left any more: it goes with this load
+  if (holds === null) topUp(c, cit, post, ex.item);
   const depot = bestDepot(c, post.id, ex.item);
   if (!depot) {
     cit.why = noDepotWhy(c, post.id, ex.item);
@@ -32,9 +39,17 @@ export function bringLoad(c: Ctx, cit: Citizen, post: Placed, ex: ExtractorDef, 
   goTo(c, cit, "toDepot", routeBetween(c, post.id, depot.id)!);
 }
 
-function leaveAtPost(cit: Citizen, post: Placed) {
+function topUp(c: Ctx, cit: Citizen, post: Placed, item: string) {
+  const carry = cit.carry!, left = post.store.find((x) => x.id === item);
+  const n = Math.min(left?.n ?? 0, takesOf(c.s, c.rules, cit, post) - carry.n);
+  if (n <= 0) return;
+  takeFrom(post.store, item, n);
+  carry.n += n;
+}
+
+function leaveAtPost(cit: Citizen, post: Placed, holds: number) {
   const carry = cit.carry!;
-  const put = Math.min(carry.n, Math.max(0, POST_HOLDS - stockTotal(post)));
+  const put = Math.min(carry.n, Math.max(0, holds - stockTotal(post)));
   if (put > 0) addTo(post.store, carry.id, put);
   carry.n -= put;
   cit.why = carry.n > 0 ? why("output_full") : null;

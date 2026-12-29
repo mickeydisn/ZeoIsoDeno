@@ -27,6 +27,7 @@
     "racks": "#8a6a50",
     "school1": "#b5623c",
     "sharp3": "#b5623c",
+    "carter3": "#b5623c",
     "seed4": "#b5623c",
     "power6": "#b5623c",
     "pine_nursery": "#b5623c",
@@ -76,6 +77,7 @@
     "iron3_r": 1,
     "iron3_outD": 1,
     "iron3_in": 1,
+    "carter3_out": 1,
     "works4_out": 1,
     "works4_l": 1,
     "works4_r": 1,
@@ -1596,6 +1598,42 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
+      "name": "Carter3Lone0",
+      "layer": "carter3",
+      "face": ["carter3_out", "carter3_out", "carter3_out", "carter3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Carter3Lone1",
+      "layer": "carter3",
+      "face": ["carter3_out", "carter3_out", "carter3_out", "carter3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Carter3Lone2",
+      "layer": "carter3",
+      "face": ["carter3_out", "carter3_out", "carter3_out", "carter3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "Carter3Lone3",
+      "layer": "carter3",
+      "face": ["carter3_out", "carter3_out", "carter3_out", "carter3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
       "name": "Seed4Head0",
       "layer": "seed4",
       "face": ["works4_out", "works4_l", "works4_r", "works4_out"],
@@ -2138,6 +2176,7 @@
     ["X", "iron3_r"],
     ["X", "iron3_outD"],
     ["X", "iron3_in"],
+    ["X", "carter3_out"],
     ["X", "works4_out"],
     ["X", "works4_l"],
     ["X", "works4_r"],

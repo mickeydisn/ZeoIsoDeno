@@ -24,9 +24,9 @@ export interface Way {
   kind: GrowKind;
 }
 
-/** The next thing to do for a piece: an act with its price, researches first, or nothing but time. */
+/** The next thing to do for a piece: an act with its price (`item`: what a new quarter is for), researches first, or nothing but time. */
 export type Act =
-  | { do: "pay"; cost: Stack[]; what: string; run: () => Steps<boolean> }
+  | { do: "pay"; cost: Stack[]; what: string; item?: string; run: () => Steps<boolean> }
   | { do: "study"; gates: UnlockDef[] }
   | { do: "wait"; what: string };
 
@@ -91,6 +91,9 @@ export class Quarters {
   /** The builds of the trades that stand nowhere yet and are wanted (brain.ts, from the bill). */
   wanted = new Set<string>();
 
+  /** The quarter on its way out (rearrange.ts): nothing more is ordered there. */
+  leaving?: number;
+
   constructor(private p: Hands) {}
 
   /**
@@ -112,7 +115,7 @@ export class Quarters {
   digs = (q: Placed): boolean => !!this.p.def(q.build).grows?.kinds.some((k) => k.near === "ore");
 
   /** The quarters of this build in the city, and those of mines beyond it (not those of the other outposts). */
-  of = (build: string): Placed[] => this.p.all(build).filter((q) => !this.p.land.isOutpost(q) || this.digs(q));
+  of = (build: string): Placed[] => this.p.all(build).filter((q) => q.id !== this.leaving && (!this.p.land.isOutpost(q) || this.digs(q)));
 
   units = (q: Placed): number => (q.grow?.done ?? []).reduce((n, u) => n + u.n, 0);
 
@@ -159,7 +162,7 @@ export class Quarters {
     const { p } = this;
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
-      if ((only !== undefined && q.id !== only) || !q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q)) continue;
+      if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q)) continue;
       const g = p.def(q.build).grows!, room = this.room(q), id = comfortUnit(p.s, p.rules, q, g, room);
       if (id && !this.noRoom(q, id)) return this.order(q, id);
       const lacks = quarterLacks(p.s, p.rules, q), role = lacks.decor > 0 ? "decor" : lacks.rest > 0 ? "rest" : null;
@@ -285,7 +288,7 @@ export class Quarters {
         p.land.plan.pull = undefined;
       }
     };
-    return { do: "pay", what: def.id, cost: p.cost(def), run };
+    return { do: "pay", what: def.id, item, cost: p.cost(def), run };
   }
 
   /** The quarter `build` with `n` units of `kind` (any kind when none is said) in one quarter: what the quests ask. */

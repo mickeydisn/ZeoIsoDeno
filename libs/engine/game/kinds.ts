@@ -10,7 +10,10 @@ import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
 const KINDS = {
   depot: (b: BuildDef) => b.role === "depot",
-  relay: (b: BuildDef) => b.role === "relay",
+  /** The base of the carriers who serve the whole village. */
+  relay: (b: BuildDef) => b.role === "relay" && !b.carry,
+  /** The base of a transporter (transport.ts). */
+  carter: (b: BuildDef) => !!b.carry,
   haul: (b: BuildDef) => !!b.haul,
   arm: (b: BuildDef) => !!b.arm,
   boost: (b: BuildDef) => !!b.boost,

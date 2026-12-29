@@ -51,7 +51,7 @@ export const BOXES: Record<string, Box> = {
 export const BIG = box(-12, 15, -2, 20);
 /** An outpost needs beds for its miners only. */
 export const HAMLET = box(-7, 7, -2, 11);
-const boxOf = (id: string, at: Point, out = false): Box => {
+export const boxOf = (id: string, at: Point, out = false): Box => {
   const b = out ? HAMLET : BOXES[id] ?? BIG;
   return box(at.x + b.x0, at.x + b.x1, at.y + b.y0, at.y + b.y1);
 };

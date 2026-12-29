@@ -1,10 +1,9 @@
 /**
  * The choice of the next trip of a carrier. It is simple and the same every time:
- *   1. a workshop whose output is full is emptied first (it is stopped);
- *   2. else the workshop that is the most short of an input is fed (the lowest stock compared
- *      with what a batch needs; the older building first on a tie), from the nearest reserve that
- *      holds the item;
- *   3. else a workshop with a load of finished pieces is emptied.
+ *   1. a workshop whose output is full is emptied first (it is stopped), the nearest to the carrier;
+ *   2. else a workshop short of an input is fed, from the reserve nearest to it that holds the item: the lowest stock
+ *      compared with what a batch needs, a batch counting as much as BATCH tiles to walk (the older building first on a tie);
+ *   3. else a workshop with a load of finished pieces is emptied, the nearest to the carrier.
  * Storages set to import or export are served by trips reserve -> reserve (storeFlow.ts), in the same order of
  * priority: at equal priority the workshops come first.
  */
@@ -28,6 +27,9 @@ import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy, roomLeft } from "./
 import { go, goBack, load, loadStore, waitHere } from "./loading.ts";
 import type { Citizen, Placed, Stack, Trip } from "./types.ts";
 
+/** A walk of this many tiles counts as much as one batch more in stock: a carrier serves those around it first. */
+const BATCH = 30;
+
 /** Chooses a trip from where the carrier stands, and starts it. Nothing to carry: it waits. */
 export function plan(c: Ctx, cit: Citizen) {
   if (cit.quit && !cit.carry) return release(c, cit); // the crew was cut: leaves once its hands are empty
@@ -44,7 +46,7 @@ export function plan(c: Ctx, cit: Citizen) {
 }
 
 /** The load it still holds goes to a reserve, else back where it came from; else it waits with it. */
-function putAway(c: Ctx, cit: Citizen, at: number) {
+export function putAway(c: Ctx, cit: Citizen, at: number) {
   const item = cit.carry!.id;
   const depot = bestStoreDepot(c, cit, at, item);
   if (depot && go(c, cit, "toStore", at, depot.id)) {
@@ -61,15 +63,18 @@ function putAway(c: Ctx, cit: Citizen, at: number) {
 interface Candidates {
   /** Workshops with something to collect or to take, by priority. */
   works: Placed[];
-  /** Buildings to feed, by priority then by how short they are. */
+  /** Buildings to feed, by priority then by how short they are, and how short: their stock in batches. */
   order: Placed[];
+  ratios: ReadonlyMap<Placed, number>;
   /** Where something can be loaded. */
   sources: Placed[];
 }
 
 function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
   // the buildings set to priority 2 come first, then 1, then 0
-  const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
+  const walks = new Map<Placed, number>(), walk = (p: Placed) => walks.get(p) ?? walks.set(p, distanceBetween(c, at, p.id)).get(p)!;
+  const closer = (a: Placed, b: Placed) => walk(a) === walk(b) ? 0 : walk(a) - walk(b);
+  const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a) || closer(a, b);
   const near = reachable(c, at), around = reachableAround(c, at); // the rest of the camp cannot be served from here
   const works = kindAmong(c.s, c.rules, near, "shop").filter((p) => (isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0))).sort(byPriority);
   const feeds = kindAmong(c.s, c.rules, around, "fed").filter((p) => isFeed(c, p));
@@ -81,13 +86,13 @@ function candidatesOf(c: Ctx, cit: Citizen, at: number): Candidates {
   });
   // where something can be loaded at all, picked once (in the order of the camp)
   const sources = kindAmong(c.s, c.rules, near, "source").filter((d) => (isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built)));
-  return { works, order, sources };
+  return { works, order, ratios, sources };
 }
 
 /** Goes down the priorities and starts the first trip found. True: started. */
 function startByPriority(c: Ctx, cit: Citizen, at: number): boolean {
   const carry = takesOf(c.s, c.rules, cit, placedOf(c.s, at));
-  const { works, order, sources } = candidatesOf(c, cit, at);
+  const { works, order, ratios, sources } = candidatesOf(c, cit, at);
   // the storages that import or export cut the work in bands of priority: those at this priority or above, then
   // their exchanges, then what is below. Nobody set: one band with everything.
   const levels = exchangeLevels(c);
@@ -95,7 +100,7 @@ function startByPriority(c: Ctx, cit: Citizen, at: number): boolean {
   let above = Infinity;
   for (const level of [...levels, -1]) {
     const inBand = (p: Placed) => priorityOf(p) >= level && priorityOf(p) < above;
-    if (serve(c, cit, at, carry, works.filter(inBand), order.filter(inBand), sources)) return true;
+    if (serve(c, cit, at, carry, works.filter(inBand), order.filter(inBand), ratios, sources)) return true;
     const x = level < 0 ? null : exchange!(level);
     if (x && startExchange(c, cit, at, x)) return true;
     above = level;
@@ -110,8 +115,8 @@ function nothingToCarry(c: Ctx, cit: Citizen, at: number) {
 }
 
 /** A trip for these workshops, in their order. True: started. */
-function serve(c: Ctx, cit: Citizen, at: number, carry: number, works: Placed[], order: Placed[], sources: Placed[]): boolean {
-  return emptyStopped(c, cit, at, works) || feedShortest(c, cit, at, carry, order, sources) || emptyLoaded(c, cit, at, carry, works);
+function serve(c: Ctx, cit: Citizen, at: number, carry: number, works: Placed[], order: Placed[], ratios: ReadonlyMap<Placed, number>, sources: Placed[]): boolean {
+  return emptyStopped(c, cit, at, works) || feedShortest(c, cit, at, carry, order, ratios, sources) || emptyLoaded(c, cit, at, carry, works);
 }
 
 /** What a workshop has at its output for this carrier, once those on their way have taken theirs. */
@@ -129,21 +134,28 @@ function emptyStopped(c: Ctx, cit: Citizen, at: number, works: Placed[]): boolea
 }
 
 /**
- * 2. The workshop (or school) most short of an input, fed from the reserve nearest to it that has the item
+ * 2. The workshop (or school) short of an input and near, fed from the reserve nearest to it that has the item
  * (where the carrier stands only breaks a tie) (or from a school that has more of it than this one: the schools
- * feed each other).
+ * feed each other). Among those of the highest priority that can be served.
  */
-function feedShortest(c: Ctx, cit: Citizen, at: number, carry: number, order: Placed[], sources: Placed[]): boolean {
+function feedShortest(c: Ctx, cit: Citizen, at: number, carry: number, order: Placed[], ratios: ReadonlyMap<Placed, number>, sources: Placed[]): boolean {
+  let best: { p: Placed; src: Placed; item: string } | null = null, least = Infinity;
   for (const p of order) {
+    const short = ratios.get(p)!;
+    // the shortest come first: those after this one cannot be worth more
+    if (best && (short >= least || priorityOf(p) < priorityOf(best.p))) break;
     const w = feedOf(c, p)!;
     for (const need of neededBy(c, cit, p, w)) {
       const room = inCapOf(c.s, c.rules, p, need.id, w) - stocked(c, p, need.id, cit);
       if (room < Math.min(carry, need.n)) continue;
       const src = nearestSource(c, cit, at, carry, p, need, sources);
-      if (src && startFeed(c, cit, at, p, src, need.id)) return true;
+      if (!src) continue;
+      const cost = short + (distanceBetween(c, at, src.id) + distanceBetween(c, src.id, p.id)) / BATCH;
+      if (cost < least) best = { p, src, item: need.id }, least = cost;
+      break;
     }
   }
-  return false;
+  return !!best && startFeed(c, cit, at, best.p, best.src, best.item);
 }
 
 /** The inputs of a building, the most short first. */

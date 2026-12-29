@@ -35,6 +35,8 @@ export const WORTH = {
   feast: () => 0.015,
   hands: () => 0.012,
   light: () => 0.01,
+  /** A street or a quarter that serves nothing: it frees ground and gives back its pieces. */
+  tidy: () => 0.012,
   /** `lack`: how empty the reserves are of what the nursery makes grow. */
   trees: (lack: number) => 0.005 + 0.045 * lack,
 };

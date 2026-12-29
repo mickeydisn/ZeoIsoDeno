@@ -58,7 +58,10 @@ export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain
   if (g.beds) out.push({ key: "beds", n: g.beds, text: bedsText(dwellerOf(def, k.id)?.kind ?? g.dweller, g.beds) });
   if (g.capacity) out.push({ key: "capacity", n: g.capacity, text: `${fmt(piles(g.capacity))} pile${s_(piles(g.capacity))}${def.archive ? " de savoir" : ""}${g.storeAge ? `, âge ${g.storeAge}` : ""} (${g.capacity} pièces)` });
   if (g.hands) out.push({ key: "hands", n: g.hands, text: `${g.hands} place${s_(g.hands)} pour tout atelier` });
-  if (w?.porters) out.push({ key: "porters", n: w.porters, text: `${w.porters} porteur${s_(w.porters)}` });
+  if (w?.porters) {
+    const who = v.rules.builds.find((b) => b.id === w.build)?.carry ? "transporteur" : "porteur";
+    out.push({ key: "porters", n: w.porters, text: `${w.porters} ${who}${s_(w.porters)}` });
+  }
   if (work) {
     const places = w!.porters ? 0 : placesOf(work, { part: { of: 0, kind: k.id, n: 1 } } as Placed);
     if (work.school) out.push({ key: "research", n: places, text: `${places} places de recherche, âge ${work.age}` });
@@ -92,7 +95,7 @@ function buildingGains(v: Ctx, def: BuildDef, p: Placed): Gain[] {
   const beds = def.houses ? bedsOf(v.s, v.rules, q, true) : 0, cap = capacityOf(def, q), places = placesOf(def, q);
   if (beds) out.push({ key: "beds", n: beds, text: bedsText(dwellerOf(def)?.kind, beds) });
   if (cap) out.push({ key: "capacity", n: cap, text: `${cap} pièces rangées` });
-  if (def.role === "relay") { if (places) out.push({ key: "porters", n: places, text: `${places} porteur${s_(places)}` }); }
+  if (def.role === "relay") { if (places) out.push({ key: "porters", n: places, text: `${places} ${def.carry ? "transporteur" : "porteur"}${s_(places)}` }); }
   else if (def.school) out.push({ key: "research", n: places, text: `${places} places de recherche` });
   else if (places) out.push({ key: "places", n: places, text: `${places} place${s_(places)} de travail` });
   const pace = def.school ? undefined : promised(v.s, v.rules, def)[0];
@@ -117,7 +120,7 @@ export function wholeGains(v: Ctx, p: Placed): Gain[] {
   const kind = (q: Placed) => def.grows!.kinds.find((k) => k.id === q.part!.kind);
   const work = (q: Placed) => v.rules.builds.find((b) => b.id === q.build)!;
   const beds = def.houses ? bedsOf(v.s, v.rules, p, true) : 0, cap = capacityOf(def, p);
-  const porters = parts.reduce((n, q) => n + (q.part!.porters ?? 0), 0);
+  const porters = parts.reduce((n, q) => n + (work(q).carry ? 0 : q.part!.porters ?? 0), 0);
   const places = (school: boolean) => parts.filter((q) => !!work(q).school === school && q.part!.porters === undefined).reduce((n, q) => n + placesOf(work(q), q), 0);
   const appeal = parts.reduce((n, q) => n + (work(q).appeal ?? 0) * q.part!.n, 0);
   const trades = parts.filter((q) => placesOf(work(q), q) > 0 && q.part!.porters === undefined).map((q) => kind(q)?.name ?? work(q).name);

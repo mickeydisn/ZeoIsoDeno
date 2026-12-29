@@ -201,6 +201,15 @@ export interface HaulDef {
   speed: number;
 }
 
+/**
+ * A transporter: a relay part of a growing building whose carrier only takes what the posts of that building got out
+ * to the nearest reserve. Both are times what a carrier of that reserve does (2 = twice as fast). See transport.ts.
+ */
+export interface CarryDef {
+  speed: number;
+  load: number;
+}
+
 /** A sign the town totem shows (totem.ts): a banner of this colour once one of these builds is open. */
 export interface TotemSign {
   id: string;
@@ -242,6 +251,8 @@ export interface BuildDef extends WorldBuildDef {
   school?: SchoolDef;
   herd?: HerdDef;
   haul?: HaulDef;
+  /** A relay that is a transporter (see CarryDef). */
+  carry?: CarryDef;
   /** Makes the workshops near it faster. */
   boost?: BoostDef;
   /** Once built, the camp is this many % more attractive: the next citizens arrive that much sooner. */
