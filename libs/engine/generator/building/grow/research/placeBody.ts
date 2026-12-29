@@ -167,10 +167,10 @@ function weigh(hunt: Hunt, cells: readonly string[], onto?: House, arm = 0, join
   // quickly: nothing stands where the line goes
   if (onto ? cells.some((c) => !now.has(c) && !beside(c)) : cells.some((c) => beside(c)?.length !== 0)) return;
   const rows = body.head ?? 0, more = cells.map((k, i): Cell => ({ k, ...((body.tower ? i === joint : body.passage ? i === (onto ? 1 : 3) : i >= cells.length - rows) ? mark : {}) }));
-  // the house as it would be (what stands clear of it cannot change its tiles); one alone is three tiles about its line
+  // the house as it would be (what stands clear of it cannot change its tiles); one alone is three tiles about its line, and nobody asks for more
   const house = new Map([...onto?.cells ?? []].map((c) => [c, line.get(c)!] as const));
   const host = onto ? shownKind(line.get(around(cells[0]).find((c) => onto.cells.has(c))!)!.kind, bodies) : body.roof;
-  more.forEach(({ k: c, pass, head }, i) => house.set(c, { kind: body.tower ? host : kind, unit: own.length, ...(pass ? { pass } : {}), ...(head ? { head: cells.length - 1 - i } : {}) }));
+  if (onto || body.tower) more.forEach(({ k: c, pass, head }, i) => house.set(c, { kind: body.tower ? host : kind, unit: own.length, ...(pass ? { pass } : {}), ...(head ? { head: cells.length - 1 - i } : {}) }));
   const added = onto || body.tower ? [...shapeBodies(house, bodies).tiles.keys()].filter((t) => !now.has(t)) : rect(cells);
   // one tile free about it, but for the house it goes on
   for (const t of added) {
@@ -178,7 +178,7 @@ function weigh(hunt: Hunt, cells: readonly string[], onto?: House, arm = 0, join
     if (!by) return;
     for (const r of by) if (!onto?.tiles.has(r)) return;
   }
-  if (onto && !lineFits(new Map([...line, ...house]), cells)) return;
+  if (onto && !lineFits({ has: (c) => house.has(c) || line.has(c), get: (c) => house.get(c) ?? line.get(c) }, cells)) return;
   const points = added.map(spot).map(([x, y]) => ({ x, y })), c = { x: points.reduce((a, p) => a + p.x, 0) / points.length, y: points.reduce((a, p) => a + p.y, 0) / points.length };
   const l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y)), start = spot(cells[0]);
   let cost = 0.35 * hash(ask.seed, ...start, n, cells.length) + 1.5 * hash(ask.seed, n, cells.length, 81);

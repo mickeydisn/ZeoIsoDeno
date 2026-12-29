@@ -212,7 +212,7 @@ export const planOf = (n: number, from: number): Plan => PLANS[DECK[(n + Math.fl
  * arm long enough for its gable, a way through in a straight row, a court two tiles wide at least, one tile free between
  * two houses.
  */
-export function lineFits(line: ReadonlyMap<string, Core>, added: readonly string[]): boolean {
+export function lineFits(line: Pick<ReadonlyMap<string, Core>, "has" | "get">, added: readonly string[]): boolean {
   const house = new Set(added);
   for (const k of house) for (const n of around(k)) if (line.has(n)) house.add(n);
   const joints = [...house].filter((k) => isJoint(openOf(line, k))).map(spot);

@@ -6,7 +6,7 @@ import { slimHouseEnds, slimHouses } from "./slim.ts";
 import { around, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { neededFor } from "./streets.ts";
 import type { Site } from "./site.ts";
-import { allReached, reach, standIn, stepsFrom } from "./stand.ts";
+import { allReached, reached, standIn, stepsFrom } from "./stand.ts";
 import { bodyDoors, slimCells } from "./standing.ts";
 import { FAR, type Found, HEART, type House, NEAR, PULL, type Shaped, type Stamp, TRIES } from "./types.ts";
 
@@ -153,7 +153,7 @@ export function cheapest(site: Site, found: Found[], more: (s: Stamp) => number 
 export function wayRoom(site: Site): ((doors: readonly string[]) => number | null) | null {
   const { ask, names, streets, ring, lane, stamps, hasDoor, doorsOf, wide, reserved } = site;
   if (!ask.ways) return null;
-  const ground = reach(site);
+  const ground = reached(site);
   if (!ground) return null;
   const laid = (ask.from?.closed ?? []).filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1])).filter((k) => ground.has(k));
   // of streets and walks only what leads to the doors counts: the walks that close loops give way
@@ -161,7 +161,7 @@ export function wayRoom(site: Site): ((doors: readonly string[]) => number | nul
   const used = laid.filter((k) => !ring.has(k) && !lane.has(k) && !wide.has(k) && (!must || (must.has(k) && !reserved.has(k)))).length, steps = stepsFrom([...ring.keys(), ...lane, ...wide.keys(), ...laid], ground), { now, most } = ask.ways;
   return (doors) => {
     const more = Math.min(...doors.map((d) => steps.get(d) ?? Infinity));
-    if (more === Infinity) return 0; // `reach` says whether somebody can come
+    if (more === Infinity) return 0; // `allReached` says whether somebody can come
     return more > FAR && used + more > most ? null : Math.max(0, used + more - now) * 0.5 * (more > 2 ? 1 : 0);
   };
 }

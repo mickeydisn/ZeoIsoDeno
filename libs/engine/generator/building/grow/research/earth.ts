@@ -4,7 +4,7 @@
  */
 import type { GrowAsk } from "../../../../game/growTypes.ts";
 import { CLIMB, CUT, heightsOf, landIndex, landSide, NO_GROUND, spread } from "../../../../game/quarterHeights.ts";
-import { around, key, type Spot, spot } from "./researchTiles.ts";
+import { key, type Spot, spot } from "./researchTiles.ts";
 
 /** What moving one tile by one level costs a place, by the square of the levels: a level under a small house is worth one step farther. */
 const EARTH = 0.08;
@@ -27,6 +27,12 @@ export class Held {
   copy(): Held {
     const out = new Held(this.reach, this.grid.slice(), this.ways.slice());
     return out.low = this.low, out.high = this.high, out;
+  }
+  /** The levels row by row; NaN: none. */
+  told(): Float64Array {
+    const { grid } = this, out = new Float64Array(grid.length);
+    for (let i = 0; i < out.length; i++) out[i] = grid[i] ? grid[i] - ZERO : NaN;
+    return out;
   }
   /** Is every level about this tile near enough to `up`, a level a step. `way`: beside a way it is level. */
   leaves(k: string, up: number, way: boolean): boolean {
@@ -84,15 +90,20 @@ export class Earth {
   /** What `fixed` leaves to the others. */
   room(fixed: Fixed): Room {
     if (this.flat) return { best: () => ({ up: 0, cost: 0 }), holds: () => true };
-    const { reach } = this.ask, side = landSide(reach), field = (of: Levels, sign: 1 | -1, wide: boolean) => {
-      const pins = new Float64Array(side * side).fill(NaN), pin = (i: number, v: number) => pins[i] = Number.isNaN(pins[i]) ? v : sign * Math.min(sign * pins[i], sign * v);
-      for (const [k, v] of of) for (const n of wide ? [k, ...around(k)] : [k]) pin(landIndex(reach, ...spot(n)), v);
+    const { reach } = this.ask, side = landSide(reach), told = fixed.told();
+    // beside a way too, the nearer to `sign` of those there are
+    const field = (of: Levels, sign: 1 | -1) => {
+      const pins = new Float64Array(side * side).fill(NaN);
+      for (const [k, v] of of) {
+        const i = landIndex(reach, ...spot(k));
+        for (const n of [i, i - side, i + 1, i + side, i - 1]) pins[n] = Number.isNaN(pins[n]) ? v : sign * Math.min(sign * pins[n], sign * v);
+      }
       return spread(pins, side, sign);
     };
-    const most = field(fixed.all, 1, false), least = field(fixed.all, -1, false);
+    const most = spread(told, side, 1), least = spread(told, side, -1);
     // those of the ways only when a way is asked about
     let ways: { most: Float64Array; least: Float64Array } | undefined;
-    const ofWays = () => ways ??= { most: field(fixed.walked, 1, true), least: field(fixed.walked, -1, true) };
+    const ofWays = () => ways ??= { most: field(fixed.walked, 1), least: field(fixed.walked, -1) };
     return {
       holds: (k, up) => {
         const i = landIndex(reach, ...spot(k)), way = ofWays();

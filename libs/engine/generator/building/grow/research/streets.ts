@@ -209,7 +209,7 @@ export function layStreets(ask: StreetAsk): Streets {
   function roundHouses(): void {
     let laid = 0;
     for (let i = 0; i < N; i++) if (way[i] && !keep[i] && !street[i]) laid++;
-    const left = new Int32Array(N);
+    const left = new Int32Array(N).fill(-1);
     // the tiles along the walls of each house, in the order of the grid
     const along: number[][] = size.map(() => []);
     for (let i = 0; i < N; i++) {
@@ -232,9 +232,10 @@ export function layStreets(ask: StreetAsk): Streets {
         if (run.length < BARE || laid + run.length > ask.most) continue;
         // its two ends: the farthest apart along it
         const run0 = new Set(run), farthest = (from: number) => {
-          left.fill(-1), left[from] = 0;
           const line = [from];
+          left[from] = 0;
           for (const c of line) for (const d of D) if (run0.has(c + d) && left[c + d] < 0) left[c + d] = left[c] + 1, line.push(c + d);
+          for (const c of line) left[c] = -1;
           return line[line.length - 1];
         };
         const a = farthest(start), b = farthest(a), had = way.slice(), goal = new Uint8Array(N);

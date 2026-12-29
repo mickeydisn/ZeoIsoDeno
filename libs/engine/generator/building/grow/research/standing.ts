@@ -4,7 +4,7 @@ import { type BodyTile, type Core, houses, planOf, shapeBodies, shapeName, shown
 import { Fixed, type Held } from "./earth.ts";
 import { shapeSlim, type SlimCell, slimHouses } from "./slim.ts";
 import { around, cap, key, type Placed, spot } from "./researchTiles.ts";
-import { point, type Site, unitsAt } from "./site.ts";
+import { changed, point, type Site, unitsAt } from "./site.ts";
 import type { House, HouseDoor, Shaped, Stamp } from "./types.ts";
 
 export const slimCells = (own: readonly Stamp[]): SlimCell[] => own.flatMap((s, unit) => s.cells!.map((p) => ({ x: p.x, y: p.y, kind: s.kind, unit })));
@@ -34,14 +34,29 @@ export function tilesOf(site: Site, s: Stamp): Placed[] {
   return c.map((p, i) => ({ ...p, name: `${cap(s.kind)}${s.look}${c.length > 1 ? i : ""}`, turn: s.turn }));
 }
 export function raise(site: Site, s: Stamp): void {
-  site.stand = undefined;
+  changed(site);
   for (const p of site.cellsOf(s)) site.ups.set(key(p.x, p.y), s.up);
+}
+interface Halls {
+  own: readonly Stamp[];
+  line: Map<string, Core>;
+  body: ReturnType<typeof shapeBodies>;
+}
+const latest = new WeakMap<Site, Halls>();
+/** The halls of these units. The last ones are kept: a place is tried, then taken, then read, each time the same units. */
+function hallsOf(site: Site, own: readonly Stamp[]): Halls {
+  let halls = latest.get(site);
+  if (!halls || halls.own.length !== own.length || halls.own.some((s, i) => s !== own[i])) {
+    const line = lineOf(site, own);
+    latest.set(site, halls = { own, line, body: shapeBodies(line, site.bodies) });
+  }
+  return halls;
 }
 /** Gives each unit of a body the tiles it now has; what a unit taken back leaves uncovered is bare. */
 export function reshape(site: Site): void {
   const own = site.stamps.filter(site.isBody);
   if (!own.length) return;
-  const { tiles } = shapeBodies(lineOf(site, own), site.bodies);
+  const { tiles } = hallsOf(site, own).body;
   for (const s of own) s.cells = [];
   for (const [k, t] of tiles) own[t.unit].cells!.push(point(k));
   for (const s of own) raise(site, s);
@@ -52,7 +67,7 @@ export function reshape(site: Site): void {
  */
 export function shapeOf(site: Site, all: readonly Stamp[]): Shaped {
   const { bodies } = site;
-  const own = all.filter(site.isBody), line = lineOf(site, own), body = shapeBodies(line, bodies);
+  const own = all.filter(site.isBody), { line, body } = hallsOf(site, own);
   const through = [...body.tiles].filter(([, t]) => bodies[own[t.unit].kind].passage && /Line[345]$/.test(t.name) && bodies[t.name.slice(0, t.name.indexOf("Line")).toLowerCase()]?.passage).map(([k]) => k);
   const slim = all.filter(site.isSlim), cells = slimCells(slim), made = shapeSlim(cells), n = own.length;
   return {

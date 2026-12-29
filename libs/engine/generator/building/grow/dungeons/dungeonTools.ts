@@ -2,6 +2,7 @@
  * What a walled place is made with: its tiles and things, and the tools that grow its floor and set things on it. Shared
  * by the layout of the dungeons (dungeonGraph.ts) and the city (cityGraph.ts). Pure.
  */
+import { key as tileKey, spot } from "../../../../game/tileKeys.ts";
 
 export type Cell = [number, number];
 /** A building or landmark: its corner of lowest x and y, its size, the tiles of it that stop a walker. */
@@ -36,8 +37,8 @@ export interface Landmark {
   solid?: Cell[];
 }
 export const rect = (x: number, y: number, w: number, h: number): Cell[] => Array.from({ length: w * h }, (_, i): Cell => [x + (i % w), y + Math.floor(i / w)]);
-export const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
-export const cell = (k: string) => k.split(",").map(Number) as unknown as Cell;
+export const key = ([x, y]: readonly [number, number]) => tileKey(x, y);
+export const cell = (k: string): Cell => { const [x, y] = spot(k); return [x, y]; };
 export const SIDES: Cell[] = [[0, 1], [1, 0], [-1, 0], [0, -1]];
 
 /** The side of a cell of a composed ruin, in tiles. */

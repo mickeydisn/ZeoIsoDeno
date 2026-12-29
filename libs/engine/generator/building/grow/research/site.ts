@@ -38,7 +38,7 @@ export const markOf = (bodies: Family["bodies"], kind: string): Omit<Cell, "k"> 
 /** Whose a cell of line is: its unit, and the tower that took it. */
 export const unitsAt = (c: Core) => c.by === undefined ? [c.unit] : [c.unit, c.by];
 
-/** Everything one run shares. `side`, `tight`, `planned` and `stand` change on the way; `stamps`, `kept`, `wide`, `beds`, `ups` and `reserved` grow. */
+/** Everything one run shares. `side`, `tight`, `planned`, `stand` and `trodden` change on the way; `stamps`, `kept`, `wide`, `beds`, `ups` and `reserved` grow. */
 export interface Site {
   age: number;
   ask: Ask;
@@ -110,6 +110,8 @@ export interface Site {
   tight: boolean;
   /** What is worked out of what stands (`standIn`): dropped as soon as something more stands. */
   stand?: Stand;
+  /** Where one could walk and where one walked to the last time it was asked, on the grid of the land. */
+  trodden?: { open: Uint8Array; walked: Uint8Array };
   planned: Street[];
   /** Where the streets go or will go: nothing is built there. */
   reserved: Set<string>;
@@ -188,7 +190,11 @@ export function readSite(age: number, ask: Ask, family: Family): Site {
     return { x: (c[0].x + c[c.length - 1].x) / 2, y: (c[0].y + c[c.length - 1].y) / 2 };
   };
   const names = [...ask.from?.names ?? []], kept: GrowCell[] = [...ask.from?.grown ?? []];
-  const nameId = (n: string) => names.indexOf(n) < 0 ? names.push(n) - 1 : names.indexOf(n);
+  const ids = new Map([...names].map((n, i) => [n, i] as const).reverse()), nameId = (n: string) => {
+    let id = ids.get(n);
+    if (id === undefined) ids.set(n, id = names.push(n) - 1);
+    return id;
+  };
   const encode = (t: Placed): GrowCell => [t.x, t.y, nameId(t.name), t.turn, 0]; // one picture for each tile
   const blocked = new Set(ask.blocked), roads = new Set(ask.roads ?? []);
   const seat = ask.on && new Set(ask.on), shore = ask.shore && new Set(ask.shore);
@@ -243,3 +249,7 @@ export function readSite(age: number, ask: Ask, family: Family): Site {
 
 /** The position of a key, as a point. */
 export const point = (k: string): Spot => ({ x: spot(k)[0], y: spot(k)[1] });
+/** Something more stands: what was worked out of what stood goes (but `trodden`, which the next walk starts from). */
+export function changed(site: Site): void {
+  site.stand = undefined;
+}

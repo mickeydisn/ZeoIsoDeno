@@ -55,11 +55,17 @@ export function findPiece(how: "wide" | "plaza", g: WayGround, long: number, rol
         const [x, y] = spot(start);
         for (const [ax, ay] of [[1, 0], [0, 1]]) {
           const cell = (i: number, line: number) => key(x + i * ax + line * ay, y + i * ay + line * ax);
+          // (most starts fall here, before anything is made)
+          if (!fresh) {
+            let i = 0;
+            while (i < size && g.ways.has(cell(i, 0)) && (g.along?.(cell(i, 0), start) ?? true)) i++;
+            if (i < size) continue;
+          }
           const run = (line: number) => Array.from({ length: size }, (_, i) => cell(i, line));
           const stretch = run(0);
           /** The way tile the piece hangs on. */
           const from = fresh ? stretch.flatMap(nextTo).find((k) => g.ways.has(k)) : start;
-          if (!from || !stretch.every((k) => g.ways.has(k) ? g.along?.(k, from) ?? true : fresh && g.open(k, from))) continue;
+          if (!from || (fresh && !stretch.every((k) => g.ways.has(k) ? g.along?.(k, from) ?? true : g.open(k, from)))) continue;
           for (const s of [1, -1]) {
             const strip = how === "plaza" ? run(s) : [], side = run(how === "plaza" ? 2 * s : s);
             if (![...strip, ...side].every((k) => g.open(k, from))) continue;

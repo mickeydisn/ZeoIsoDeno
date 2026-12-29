@@ -7,8 +7,10 @@ import { standIn } from "./stand.ts";
 import { passed, slimCells, thingCells } from "./standing.ts";
 import { BENDS, CROWD, type Found, PULL, SLIM_PLANS, type Stamp } from "./types.ts";
 
-/** Weighs a unit with these cells: `at`, the house it goes on; `bend`: round a bend. */
-type Weigh = (added: string[], at?: number, bend?: boolean) => void;
+/** Weighs a unit with these cells: `at`, the house it goes on; `bend`: round a bend; `way`: which of `SQUARES` a house of its own is. */
+type Weigh = (added: string[], at?: number, bend?: boolean, way?: number) => void;
+/** A house of its own, its end to the north, the east, the south, the west. */
+const SQUARES = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[1, 0], [1, 1], [0, 0], [0, 1]], [[0, 1], [1, 1], [0, 0], [1, 0]], [[0, 0], [0, 1], [1, 0], [1, 1]]] as const;
 
 /**
  * One more unit of a slim house (slim.ts), the first of these that has room: two rows more at the end its trade already
@@ -27,28 +29,33 @@ export function placeSlim(site: Site, kind: string, n: number, against?: Readonl
   const sows = (kind: string) => Object.values(KINDS).some((o) => o.how === "field" && o.with === kind);
   const later = built.map((house) => new Set(slimGrowth([...new Set(house.map((c) => own[c.unit]))])));
   const spread = wayRoom(site);
+  // a house of its own, two by two, is the same wherever it stands: the ground past its ends, from its first tile
+  const onward = SQUARES.map((square) => {
+    const [[x0, y0]] = square;
+    return slimGrowth([{ cells: square.map(([x, y]) => ({ x, y })) } as unknown as Stamp]).map(spot).map(([x, y]) => [x - x0, y - y0] as const);
+  });
   /** The best of the places weighed by `look`. */
   const best = (look: (weigh: Weigh) => void): Stamp | null => {
     const found: Found[] = [], ups = new Map<Stamp, number>();
-    look((added, at, bend) => {
+    look((added, at, bend, way = 0) => {
       if (added.some((t) => !beside(t))) return;
       const house = at === undefined ? [] : built[at], old = new Set(house.map((c) => key(c.x, c.y))), wet = sows(kind) || house.some((c) => sows(c.kind));
       // one tile free all round, but for the field of a sower
       if (added.some((t) => beside(t)!.some((r) => !old.has(r) && !(wet && fields.has(r))))) return;
       if (against && !added.some((t) => around(t).some((b) => against.has(b)))) return;
       const points = added.map(spot).map(([x, y]) => ({ x, y })), whole = [...house, ...points.map((p) => ({ ...p, kind, unit: own.length }))];
-      if (slimFault(whole)) return;
+      if (at !== undefined && slimFault(whole)) return;
       // the habit of the trade, else the plan of the house; a long straight one turns in the end
       const plan = SLIM_PLANS[((at ?? built.length) + Math.floor(deck * SLIM_PLANS.length)) % SLIM_PLANS.length];
       const want = k.habit ?? (plan === "I" && house.length >= 12 ? "L" : plan);
-      const set = new Set(whole.map((c) => key(c.x, c.y))), end = slimEnds(set).find((e) => e.cells.includes(added[0]) && e.cells.includes(added[1]));
-      if (!end) return;
+      const set = new Set(at === undefined ? [] : whole.map((c) => key(c.x, c.y))), side = at === undefined ? way : slimEnds(set).find((e) => e.cells.includes(added[0]) && e.cells.includes(added[1]))?.side;
+      if (side === undefined) return;
       const c = { x: points.reduce((a, p) => a + p.x, 0) / points.length, y: points.reduce((a, p) => a + p.y, 0) / points.length };
       const l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y));
-      let cost = 0.35 * hash(ask.seed, points[0].x, points[0].y, n, end.side) + larger(points) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
+      let cost = 0.35 * hash(ask.seed, points[0].x, points[0].y, n, side) + larger(points) + far * 0.7 + (Math.abs(l.u - MID.x) + Math.abs(l.v - MID.y)) * 0.12;
       if (flag) cost += PULL * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y));
       // low toward the camera, tall behind; its open corner toward the camera
-      cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075 + (end.side === 2 ? 1.5 : end.side ? 0.6 : 0);
+      cost += k.tall * ((court.x - c.x) + (court.y - c.y)) * 0.075 + (side === 2 ? 1.5 : side ? 0.6 : 0);
       if (later.some((g, i) => i !== at && added.some((t) => g.has(t)))) cost += CROWD;
       // nor on the ground a hall goes on to
       if (halls.some((g) => added.some((t) => g.has(t)))) cost += CROWD;
@@ -59,7 +66,7 @@ export function placeSlim(site: Site, kind: string, n: number, against?: Readonl
         else if (BENDS[was] < BENDS[want] && !bend && house.length >= 8) cost += 1.5;
       } else {
         // ground past its ends, to go on
-        for (const t of slimGrowth([{ cells: points } as Stamp])) if (beside(t)) cost -= 0.15;
+        for (const [i, j] of onward[way]) if (beside(key(points[0].x + i, points[0].y + j))) cost -= 0.15;
       }
       const s: Stamp = { kind, x: points[0].x, y: points[0].y, turn: 0, look: "Lone", up: 0, cells: points };
       if (at !== undefined) ups.set(s, own[house[0].unit].up);
@@ -90,9 +97,7 @@ export function placeSlim(site: Site, kind: string, n: number, against?: Readonl
     for (let x = x0; x <= x1; x++) {
       for (let y = y0; y <= y1; y++) {
         if (!beside(key(x, y))) continue;
-        const a = key(x, y), b = key(x + 1, y), c = key(x, y + 1), d = key(x + 1, y + 1);
-        // its end to the north, the east, the south, the west
-        for (const cells of [[a, b, c, d], [b, d, a, c], [c, d, a, b], [a, c, b, d]]) weigh(cells);
+        SQUARES.forEach((square, way) => weigh(square.map(([i, j]) => key(x + i, y + j)), undefined, false, way));
       }
     }
   });
