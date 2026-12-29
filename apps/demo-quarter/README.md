@@ -6,8 +6,7 @@ A phone demonstrator of the growing quarters: place a quarter, add its pieces, a
 
 - On this computer: `deno task start`, then open http://localhost:8090/demo-quarter/
 - On a phone of the same wifi: `deno task demo`, then open an address it prints (port 8095). Writes get 405.
-- On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-quarter/, written by `pages.ts` at each push on `noel-2026`
-  (`.github/workflows/pages.yml`, branch `gh-pages`).
+- No more on the web since 29/12/2026: the games of `apps/demo-dungeon` took its place. `pages.ts` still writes it as plain files.
 
 ## Files
 

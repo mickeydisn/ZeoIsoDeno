@@ -1,7 +1,7 @@
 name: pages
 
-# The demonstrator of the quarters as plain files, on the branch gh-pages:
-# https://mickeydisn.github.io/ZeoIsoDeno/demo-quarter/
+# The five games (apps/demo-dungeon) as plain files, on the branch gh-pages:
+# https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/
 # Once, in the settings of the repository: Pages, "Deploy from a branch", gh-pages, / (root).
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 jobs:
-  demo-quarter:
+  demo-dungeon:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,14 +29,13 @@ jobs:
             iso-config
             iso-game
             libs
-            img/asset-opti
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Write the site
         run: |
           export NO_COLOR=1
-          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/demo-quarter/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
+          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/demo-dungeon/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
           # it failed once on its first run, then never again: one more try
           write || { cat site.log; write; } || {
             cat site.log

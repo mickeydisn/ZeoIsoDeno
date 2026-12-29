@@ -18,13 +18,13 @@ const app = defineWebApp(import.meta.url, {
   mount: DEMO_DUNGEON_MOUNT,
   port: 8097,
   routes: (router) => router
-    .get(`${DEMO_DUNGEON_MOUNT}/api/kits`, async (ctx) => (ctx.response.body = await researchKits(KITS)))
-    .get(`${DEMO_DUNGEON_MOUNT}/api/haul/:id`, async (ctx) => {
+    .get(`${DEMO_DUNGEON_MOUNT}/api/kits.json`, async (ctx) => (ctx.response.body = await researchKits(KITS)))
+    .get(`${DEMO_DUNGEON_MOUNT}/api/haul/:id.json`, async (ctx) => {
       const { id } = ctx.params;
       if (isHaul(id)) ctx.response.body = await haulPack(id, KITS, RULES);
       else ctx.response.status = 404;
     })
-    .get(`${DEMO_DUNGEON_MOUNT}/api/town/:id`, async (ctx) => {
+    .get(`${DEMO_DUNGEON_MOUNT}/api/town/:id.json`, async (ctx) => {
       const { id } = ctx.params;
       if (isTown(id)) ctx.response.body = await townPack(id, KITS, RULES);
       else ctx.response.status = 404;

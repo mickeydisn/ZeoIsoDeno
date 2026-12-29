@@ -7,6 +7,8 @@ against the clock) and « Ma belle ville » (build one of twenty-eight towns, ca
 ## Run
 
 - On this computer: `deno task start`, then open http://localhost:8090/demo-dungeon/
+- On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/, written by `pages.ts` at each push on `noel-2026`
+  (`.github/workflows/pages.yml`, branch `gh-pages`).
 - Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
 
 Each creation throws another seed, but on the map of the day. « C’est parti » puts the player before the south gate, even while the place still appears.
@@ -55,7 +57,7 @@ Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the 
 
 ## The towns
 
-Each turn, three cards: a touch builds the block for good, by the growing of Iso game 2 and its own rules (read only, `/api/town/:id`). 10, 14 or 18 turns by the size.
+Each turn, three cards: a touch builds the block for good, by the growing of Iso game 2 and its own rules (read only, `/api/town/:id.json`). 10, 14 or 18 turns by the size.
 
 - Points: what the town makes, times its bonuses (at most as the rules cap them), less its lacks (`LACKS`: a decor for six blocks, a place of rest for eight), and its beauty: kinds, good neighbours, wishes.
 - A block takes a place; the courts give more. A wish of the council that is met pays and gives one more « Autres cartes ». A gold card builds twice.

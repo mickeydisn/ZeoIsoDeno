@@ -62,13 +62,13 @@ const ui: Ui = new Ui(byId("ui"), {
         else if ("refused" in data) coming--, ui.refused(data.refused);
         else coming = Math.max(0, coming - 1), view.then(data.packed, pick.level);
       };
-      return maker.postMessage({ open: { ...wanted, from: new URL(`api/town/${id}`, document.baseURI).href } } satisfies TownAsk);
+      return maker.postMessage({ open: { ...wanted, from: new URL(`api/town/${id}.json`, document.baseURI).href } } satisfies TownAsk);
     }
     maker.onmessage = ({ data }: MessageEvent<Packed>) => {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
       view.then(data, pick.level);
     };
-    maker.postMessage({ ...wanted, ...(game === "fire" && { kits: new URL("api/kits", document.baseURI).href }), ...(game === "haul" && { from: new URL(`api/haul/${id}`, document.baseURI).href }) });
+    maker.postMessage({ ...wanted, ...(game === "fire" && { kits: new URL("api/kits.json", document.baseURI).href }), ...(game === "haul" && { from: new URL(`api/haul/${id}.json`, document.baseURI).href }) });
   },
   keep: (pick) => writeLocal(KEY, pick),
   start: () => (controls.rest(), view.enter()),
