@@ -17,6 +17,8 @@ export const HABITS = {
   /** Days of food the mayor wants ahead, from the reserves and the posts; the share of its nominal rate a food post brings. */
   foodDays: 1.5,
   foodYield: 0.4,
+  /** Seconds an empty or ordered food post still counts, while somebody is free to take it. */
+  foodFill: 300,
   /** A wish whose price takes this many seconds to gather is worth half. */
   patience: 300,
   /** With this many empty places of carriers, one more relay would stay empty too. */

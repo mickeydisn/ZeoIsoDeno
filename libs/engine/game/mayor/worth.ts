@@ -21,6 +21,8 @@ export const WORTH = {
   fire: () => 1,
   quest: (x: Pressures) => 0.08 + 0.08 * upTo(x.told, HALF_HOUR),
   beds: (x: Pressures) => 0.05 + 0.3 * x.beds,
+  /** The beds a stage of a great work asks for: before comfort and new workshops. */
+  stage: () => 0.4,
   carriers: (x: Pressures) => 0.03 + 0.06 * x.carriers,
   power: () => 0.045,
   trade: () => 0.04,

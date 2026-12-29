@@ -14,7 +14,7 @@ import { peopleShort } from "../building.ts";
 import { stagesDone } from "../monuments.ts";
 import { groupSize } from "../settlers.ts";
 import { SHOP_BUILDS } from "./idle.ts";
-import { placesOf } from "../conf.ts";
+import { placesOf, wantedOf } from "../conf.ts";
 import { launchMissing } from "../ending.ts";
 import { growMissing } from "../growing.ts";
 import type { GrowKind } from "../growTypes.ts";
@@ -34,7 +34,7 @@ import { inCapOf } from "../workshopStock.ts";
 import { carrierWish } from "../carrierGear.ts";
 import { Answers } from "./answers.ts";
 import { joinQuarter } from "./crossing.ts";
-import { Daily, type DailyNote, feeds } from "./daily.ts";
+import { Daily, type DailyNote, feeds, supplied } from "./daily.ts";
 import { homesNow } from "../homes.ts";
 import { dressSquare } from "./square.ts";
 import { HABITS } from "./habits.ts";
@@ -220,10 +220,23 @@ export class Brain {
     return p.stored("grain") > before;
   }
 
-  /** While the food would not last, the free beds are closed: nobody more is drawn in. They open again after. */
+  /**
+   * No more people while the food would not last. A stage that waits for people is not held back by what is only
+   * foreseen: they come as long as no more than one in ten is hungry today.
+   */
+  private full(): boolean {
+    if (!this.daily.larder().share) return false;
+    return this.asksPeople() <= this.people() || this.p.s.citizens.filter((z) => z.day?.hungry).length > this.people() / 10;
+  }
+
+  /** While the city is full, the free beds are closed: nobody more is drawn in. They open again after. */
   private welcome(): void {
     const { p } = this, note = this.daily.note, open = (id: number, beds: number | null) => p.send({ type: "configure", id, set: { beds } });
-    if (!this.daily.larder().share) {
+    const full = this.full(), asked = this.asksPeople();
+    if (asked > this.people() && (full || (this.beds() <= this.people() && !this.homes()))) {
+      note.unsure.people = `je ne sais pas quoi faire : l'étage attend ${asked} habitants, ${this.people()} sont là, ${full ? "la nourriture manque" : "aucune maison de plus n'est possible"}`;
+    } else delete note.unsure.people;
+    if (!full) {
       for (const q of p.s.placed) if (note.shut[q.id] !== undefined && q.conf?.beds === note.shut[q.id]) open(q.id, null);
       note.shut = {};
       return;
@@ -266,6 +279,11 @@ export class Brain {
   private *connect(): Steps {
     const { p } = this;
     for (const q of p.s.placed) {
+      // joined, but far round the water: a bridge is tried again from time to time
+      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && !this.rests(`round ${q.id}`, 600)) {
+        this.visited.set(`round ${q.id}`, p.s.time);
+        yield* joinQuarter(p, q);
+      }
       if (q.part || (p.land.isOutpost(q) && !p.quarters.digs(q)) || p.def(q.build).salvage || p.def(q.build).pole || (q.grow && !q.grow.grown.length) || p.land.linked(q) || this.rests(`link ${q.id}`, 120)) continue;
       // its street first: two wide, along the plan of the city
       if (q.grow && p.land.plan.join(q)) p.land.plan.mend();
@@ -379,7 +397,9 @@ export class Brain {
   homes(near?: Point): Act | null {
     const { p } = this;
     // no more people while the food would not last, but those without a bed get theirs
-    if (this.daily.larder().share && !homesNow(p.s, p.rules).homeless.length) return null;
+    if (this.full() && !homesNow(p.s, p.rules).homeless.length) return null;
+    // nor a new wave of beds while those empty would not be fed
+    if (this.daily.larder().later && this.asksPeople() <= this.people() && !homesNow(p.s, p.rules).homeless.length) return null;
     // the best home the city can pay now: beds first, but nothing it cannot make
     const pay = (w: Way) => w.kind.cost.every((c) => p.have(c.id) >= c.n || p.recipe(c.id)) ? 1000 : 0;
     return this.kinds((k) => !!k.gives?.beds && k.gives.beds > 1, (w) => pay(w) + w.kind.gives!.beds!, this.asksPeople() > this.beds() ? 30 : p.s.age < 3 ? 1 : 2, true, near);
@@ -473,13 +493,13 @@ export class Brain {
     const x: Pressures = { told: p.s.time - this.told.since, beds: Math.max(0, wanted - beds) / wanted, aged: p.s.time - (p.s.ageAt?.[p.s.age] ?? 0), carriers: 0 };
     yield* quest(quests.slice(0, 1), WORTH.quest(x));
     // the families of a stage and the people the next one asks for wait for free beds
-    if (beds < people + coming || (asked && beds < asked + SPARE) || (people + 2 > beds && beds < goal && (this.idle() < 6 || age === 1))) yield { why: "beds", worth: WORTH.beds(x), act: this.homes(this.farthest()) };
+    if (beds < people + coming || (asked && beds < asked + SPARE) || (people + 2 > beds && beds < goal && (this.idle() < 6 || age === 1))) yield { why: "beds", worth: asked && beds < asked + SPARE ? WORTH.stage() : WORTH.beds(x), act: this.homes(this.farthest()) };
     // room for each thing the city makes: some blocks hold only what they list
     const full = [...this.bill.need.keys()].filter((item) => itemAge(p.rules, item) <= age && p.roomOf(item) < 40 + 10 * age);
     for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, 4)) yield { why: `room for ${item}`, worth: 0.04 + 0.08 * (1 - p.roomOf(item) / (40 + 10 * age)), act: this.store(item) };
     // food: looked ahead, weighed by the hunger to come or by the one of today
     const larder = this.daily.larder(), hunger = this.daily.note.needs.find((n) => n.kind === "hunger")?.share ?? 0;
-    if (larder.share) yield { why: "food", worth: Math.max(larder.share, hunger), act: this.answers.food() };
+    if (larder.share || larder.later) yield { why: "food", worth: Math.max(larder.share, hunger, larder.later ? WORTH.beds(x) : 0), act: this.answers.food() };
     for (const { need, act } of this.answers.all()) yield { why: need.kind, worth: need.share, act };
     const shops = p.s.placed.filter((q) => (p.def(q.build).workshop || p.def(q.build).extractor) && !q.conf?.off && !p.land.isOutpost(q)).length;
     const porters = p.s.placed.reduce((k, q) => k + (p.def(q.build).role === "relay" && !p.def(q.build).carry && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
@@ -654,7 +674,11 @@ export class Brain {
     const { p } = this, T = this.horizon();
     // the settings below change neither the paths nor the buildings: who is linked to whom is worked out once
     const linked = linkedIn(p.s, p.rules);
-    const wanted = this.lack.split(": ")[1], short = this.daily.larder().share > 0;
+    const wanted = this.lack.split(": ")[1], larder = this.daily.larder();
+    // the food posts are manned as long as the reserves alone do not hold the days wanted
+    const short = larder.share > 0 || larder.later || larder.stock < larder.mouths * HABITS.foodDays;
+    // what the sites waited for since the last review is made by all the hands that fit, as what the first wish lacks
+    const waited = [wanted, ...this.daily.note.needs.flatMap((n) => n.kind === "site" ? n.item! : [])].filter(Boolean);
     this.staffed = p.s.time;
     const byTrade = new Map<string, Placed[]>();
     for (const q of p.s.placed) {
@@ -668,18 +692,20 @@ export class Brain {
       const base = !table && ["wood", "stone", "fiber", "meat", "root", "plank", "cutstone", "rope"].includes(item) && this.low(item);
       let rest = Math.max(minutes / T, minutes > 0 || base ? 0.5 : 0);
       // what the first wish waits for is made by all the hands that fit
-      const first = !!wanted && list.some((q) => tableBuilds(p.rules, q).concat(def).some((b) => outs(b, wanted) > 0));
+      const first = list.some((q) => tableBuilds(p.rules, q).concat(def).some((b) => waited.some((id) => outs(b, id) > 0)));
       if (first) rest = Math.max(rest, table ? 1 : 3);
       // what the land gives and the reserves lack: everybody who has nothing else to do
       if (def.extractor && rest > 0 && this.low(item)) rest = Math.max(rest, near.reduce((n, q) => n + this.crew(q), 0) + this.idle() - HABITS.free);
       // the food would not last: every post that brings some is taken, by those with nothing better to do first
-      const feed = short && !table && feeds(p.rules, def);
+      // (one that stops for enough stock is let go while no hunger is foreseen)
+      const feed = short && !table && feeds(p.rules, def) && supplied(p, def) && !(this.eased.has(trade) && !larder.share && !larder.later);
       if (feed) rest = Math.max(rest, near.reduce((n, q) => n + placesOf(p.def(q.build), q), 0));
       // yesterday it had made enough: hands for the others
       if (this.eased.has(trade) && !feed && !first && !this.low(item)) rest = Math.min(rest, Math.max(0.5, near.reduce((n, q) => n + placesOf(p.def(q.build), q), 0) - 1));
       const priority = feed || first || (!table && stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
       for (const q of list) {
-        const far = p.land.isOutpost(q), places = placesOf(p.def(q.build), q);
+        // nothing left to take about it: one person stays to see it, the others go where they are of use
+        const far = p.land.isOutpost(q), places = q.empty === "plants_gone" ? 1 : placesOf(p.def(q.build), q);
         let crew = far ? (minutes > 0 || p.stored(item, p.depots(q, 20)) < 150 ? places : 0) : Math.min(places, Math.max(0, Math.ceil(rest - 0.15)));
         rest -= crew;
         // nobody asked for it, but it has what it needs: it goes on, up to a small stock
@@ -705,6 +731,22 @@ export class Brain {
       const def = p.def(q.build), item = q.built && def.planter && this.grown(def);
       const priority = item && this.low(item) ? 2 : 1;
       if (item && (q.conf?.priority ?? 1) !== priority) p.send({ type: "configure", id: q.id, set: { priority } });
+      // a full grove keeps one planter
+      if (item && q.part && priority === 1 && wantedOf(def, q) > 1 && p.s.citizens.some((z) => z.job === q.id && z.why?.code === "grove_full")) p.send({ type: "configure", id: q.id, set: { crew: 1 } });
+      else if (item && q.part && priority === 2 && q.conf?.crew === 1) p.send({ type: "configure", id: q.id, set: { crew: placesOf(def, q) } });
+    }
+    this.rest();
+  }
+
+  /** Carriers that had nothing to carry at the last review leave some of their places, and take them back after. */
+  private rest(): void {
+    const { p } = this, idle = this.daily.note.needs.find((n) => n.kind === "carriers")?.share ?? 0;
+    const kept = idle > 0.12 ? 0.6 : idle > 0.06 ? 0.75 : 1;
+    for (const q of p.role("relay")) {
+      const def = p.def(q.build);
+      if (!q.built || def.carry || p.land.isOutpost(q)) continue;
+      const places = placesOf(def, q), crew = Math.ceil(places * kept);
+      if (wantedOf(def, q) !== crew) p.send({ type: "configure", id: q.id, set: { crew } });
     }
   }
 

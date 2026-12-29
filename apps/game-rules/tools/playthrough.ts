@@ -53,13 +53,20 @@ export interface Checkpoint {
 const STUCK_MINUTES = 40;
 
 /** What moved: the same for long = stuck. */
-const progress = (s: GameState) => `${s.age} ${s.placed.length} ${s.unlocks.length} ${s.placed.map((q) => q.stage ?? 0).join("")} ${s.done.length}`;
+const progress = () => {
+  let people = 0;
+  // a city that still draws people in is not stuck
+  return (s: GameState) => {
+    people = Math.max(people, s.citizens.length);
+    return `${s.age} ${s.placed.length} ${s.unlocks.length} ${s.placed.map((q) => q.stage ?? 0).join("")} ${s.done.length} ${people}`;
+  };
+};
 
 export interface Options {
   difficulty?: GameState["difficulty"];
   lastAge?: number;
   from?: Checkpoint;
-  /** Gives up after this many minutes of game with no research, monument stage or new building (else STUCK_MINUTES). */
+  /** Gives up after this many minutes of game with no research, monument stage or new building (else STUCK_MINUTES, new people count too). */
   stuck?: number;
   /** Stops after this many minutes of game. */
   minutes?: number;
@@ -106,7 +113,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     if (o.from.mind) brain.mind = o.from.mind;
   } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
   else p.run(p.salvage());
-  const begin = p.s.time, moved = o.stuck ? reached() : progress;
+  const begin = p.s.time, moved = o.stuck ? reached() : progress();
   let seenDone = p.s.done.length, seenUnlocks = p.s.unlocks.length; // ids already there when the game was loaded
   let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {

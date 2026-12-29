@@ -17,12 +17,13 @@ import { revealed } from "../fog.ts";
 import type { BuildDef, Placed, Point } from "../types.ts";
 import { CityPlan } from "./cityPlan.ts";
 import { Islets } from "./islets.ts";
-import { crowded, familyOf, likely, livingLand, misfit, ofTown } from "../cityMayor/quarters.ts";
+import { crowded, familyOf, gap, likely, livingLand, misfit, ofTown } from "../cityMayor/quarters.ts";
 import { boundsOf, claimFor, MINES } from "../cityMayor/ground.ts";
 import { claimOf, leavesRoom, offStreets, reservedOf } from "../cityMayor/room.ts";
 import { countryRoad, SHORT } from "./countryRoad.ts";
 import type { Hands } from "./hands.ts";
 import { MONUMENTS, PLAZA } from "./square.ts";
+import { goesRound } from "./walkFar.ts";
 import { type Box, box, cross, landAt, within } from "../streets/plots.ts";
 
 const key = (x: number, y: number) => `${x},${y}`;
@@ -44,12 +45,16 @@ const CROWDED = 0.35;
 const TWICE = 15;
 /** At one search of a place: the growths tried in vain, and the answers of the generator, at most. */
 const TRIALS = 5, ANSWERS = 120;
+/** The same when all those were in vain: the search goes on rather than the city waits. */
+const ALL_TRIALS = 60, ALL_ANSWERS = 1500;
 /** Put up even where their medium size is not sure: the city cannot wait for them. */
 const VITAL = ["home", "store", "farm", "harvest"];
 /** What a lone building loses on the ground kept for a quarter, in tiles. */
 const KEPT = 300;
 /** How much worse a plot along a street may be than a box of the town without one, in tiles. */
 const BY_STREET = 20;
+/** A town quarter with more ground than this to the others is out of town: its street leads to a mine or a field. */
+const LINK = 8;
 /** The land a quarter takes from its start tile at its second size, measured with the generator on ten seeds (a street before its door, to the north). */
 export const BOXES: Record<string, Box> = {
   grow_home1: box(-11, 10, -2, 14), grow_research1: box(-11, 11, -2, 11), grow_harvest1: box(-11, 11, -2, 11), grow_craft1: box(-9, 9, -2, 11), grow_store1: box(-7, 3, -2, 7),
@@ -213,7 +218,14 @@ export class Land {
     const stamp = this.ground();
     if (this.waits.get(def.id) === stamp) return null;
     this.search = { failed: 0, answers: 0, best: undefined };
-    const spot = this.seek(def, from, held, outpost, asked), { failed, best } = this.search;
+    this.limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
+    let spot = this.seek(def, from, held, outpost, asked);
+    // no luck near: every place in turn, the nearest first, and farther than usual
+    if (!spot && this.search.best && !VITAL.includes(familyOf(def.id))) {
+      this.limit = { trials: ALL_TRIALS, answers: ALL_ANSWERS, more: SPREAD };
+      spot = this.seek(def, from, held, outpost, asked);
+    }
+    const { failed, best } = this.search;
     if (spot || !best) {
       if (spot) this.stuck.delete(def.id);
       return spot;
@@ -229,6 +241,7 @@ export class Land {
   readonly stuck = new Map<string, string>();
   private waits = new Map<string, string>();
   private search: { failed: number; answers: number; best?: Point } = { failed: 0, answers: 0 };
+  private limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
   private tried = { stamp: "", of: new Map<string, boolean>() };
   /** Changes when a street or a building does. */
   private ground = (): string => `${Object.keys(this.p.s.paths).length} ${this.stamp()}`;
@@ -239,7 +252,7 @@ export class Land {
     if (this.tried.stamp !== stamp) this.tried = { stamp, of: new Map() };
     let yes = this.tried.of.get(k);
     if (yes === undefined) {
-      const spent = this.search.failed >= TRIALS || this.search.answers >= ANSWERS;
+      const spent = this.search.failed >= this.limit.trials || this.search.answers >= this.limit.answers;
       if (!spent) this.tried.of.set(k, yes = this.grownThere(def, t));
       if (!yes) this.search.failed++;
     }
@@ -271,7 +284,7 @@ export class Land {
       let more = false;
       for (const kind of list) {
         // the limit of one search, not the ground: what has grown so far is trusted
-        if (this.search.answers >= ANSWERS) return true;
+        if (this.search.answers >= this.limit.answers) return true;
         q.grow!.order = { units: [{ kind: kind.id, n: 1 }], got: [] } as unknown as NonNullable<Placed["grow"]>["order"];
         const ask = askOf({ s: state, rules, view } as unknown as Ctx, q);
         this.search.answers++;
@@ -296,18 +309,25 @@ export class Land {
       const spot = this.boxSpot(def, from, held, outpost, asked, 0, QUARTERS);
       if (spot) return spot;
     }
+    const town = ofTown(def.id) && !outpost && from === this.camp;
+    const touches = (t: Point) => this.townLands().some((o) => gap(o, this.planned(def, t, false)) <= LINK);
     const islet = outpost || from !== this.camp ? null : this.islets.find(def);
-    if (islet) return { ...islet, cells: [islet], road: [] };
+    if (islet && (!town || touches(islet)) && !this.round(islet)) return { ...islet, cells: [islet], road: [] };
     const planned = outpost || from !== this.camp || def.grows!.kinds.some((k) => k.near === "ore") ? null : this.plan.quarter(def, asked);
     const along = planned && { ...planned, cells: [planned], road: [] };
-    if (along) {
+    // one far round the water is compared with the free ground instead
+    if (along && (!town || touches(along)) && !this.round(along)) {
       // a street far out is worth less than free ground against the town
-      const boxed = ofTown(def.id) ? this.boxSpot(def, from, held, outpost, asked, 0, QUARTERS) : null;
+      const boxed = town ? this.boxSpot(def, from, held, outpost, asked, 0, QUARTERS) : null;
       return boxed && this.scattered(def, boxed) + BY_STREET < this.scattered(def, along) ? boxed : along;
     }
-    const far = QUARTERS + this.spread(), at = (reach: number, lap: number) => this.boxSpot(def, from, held, outpost, asked, lap, reach);
+    // the places refused out of town do not count against those of the town
+    this.search.failed = 0;
+    const far = QUARTERS + this.spread() + this.limit.more, at = (reach: number, lap: number) => this.boxSpot(def, from, held, outpost, asked, lap, reach);
     // a mine has no choice: its deposit is where it is
-    return at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, def.grows!.kinds.some((k) => k.near === "ore") ? CROWDED : SQUEEZE);
+    const boxed = at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, def.grows!.kinds.some((k) => k.near === "ore") ? CROWDED : SQUEEZE);
+    // out of town along a road only when that is the nearer of the two
+    return along && (!boxed || this.scattered(def, along) < this.scattered(def, boxed)) ? along : boxed;
   }
 
   /** The land the city counts for a quarter that stands: far out all of it, else what it is likely to take and has grown on. */
@@ -342,8 +362,9 @@ export class Land {
   /** Tiles from the camp to the land of a town quarter there, and what it stands apart from the others. */
   private scattered(def: BuildDef, t: Point): number {
     const land = this.planned(def, t, false), mid = { x: (land.x0 + land.x1) / 2, y: (land.y0 + land.y1) / 2 };
-    return dist(mid, this.camp) + misfit(this.townLands(), land, this.unbridged);
+    return dist(mid, this.camp) + misfit(this.townLands(), land, this.unbridged) + this.round(t);
   }
+  private round = (t: Point): number => goesRound(this.p, this.camp, t);
   private unbridged = (x: number, y: number): boolean => this.p.world.water(x, y) && !this.p.s.paths[key(x, y)];
   private townLands = (): Box[] => [this.plaza(PLAZA), ...this.p.s.placed.filter((q) => q.grow && !q.part && ofTown(q.build) && !this.isOutpost(q)).map((q) => this.living(q))];
 
@@ -389,6 +410,8 @@ export class Land {
         let value = -dist({ x: (own.x0 + own.x1) / 2, y: (own.y0 + own.y1) / 2 }, from) - 70 * (1 - share) - 200 * over / all;
         for (const l of also) if (digs(l, { x, y })) value += TWICE;
         if (town) value -= misfit(town, own, this.unbridged);
+        // across the water it is as far as the walk there
+        if (!outpost && !mines) value -= this.round({ x, y });
         if (picks) {
           for (const [item, want, worth] of [["wood", 16, 2], ["stone", 9, 2.5], ["fiber", 10, 0.7], ["meat", 4, 1.5], ["hide", 3, 1]] as const) {
             const n = Math.min(want, this.standing({ x, y: y - 2 }, item === "meat" || item === "hide" ? 9 : 5, item));
@@ -414,7 +437,7 @@ export class Land {
       if (!this.allowed(def, t, held.cells)) continue;
       if (this.stands(def, t, outpost, held) && (!mines || this.reaches(def, t, asked ?? "stone"))) {
         if (!mines && !outpost && !this.reachesMedium(def, t)) {
-          if (this.search.failed >= TRIALS) return null;
+          if (this.search.failed >= this.limit.trials) return null;
           continue;
         }
         return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };

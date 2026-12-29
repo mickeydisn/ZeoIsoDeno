@@ -2,11 +2,11 @@
  * What the mayor does for each need of its city (daily.ts). For a thing that lacks it goes up the chain, who makes it,
  * what that one waits for, the deposit, the fog, until something can be done. With nothing it can do it says so.
  */
-import { placesOf } from "../conf.ts";
+import { placesOf, wantedOf } from "../conf.ts";
 import { missingInput } from "../workshops.ts";
 import type { BuildDef, Placed, UnlockDef } from "../types.ts";
 import { type Brain, noPlace } from "./brain.ts";
-import { feeds, type Need, needKey } from "./daily.ts";
+import { feeds, type Need, needKey, supplied } from "./daily.ts";
 import { dist } from "./hands.ts";
 import { HABITS } from "./habits.ts";
 import { outs, wayTo } from "./plan.ts";
@@ -36,7 +36,9 @@ export class Answers {
   /** What answers the open needs, the worst first, with what each one costs the town. */
   *all(): Generator<{ need: Need; act: Act }> {
     const { daily } = this.brain;
-    for (const need of daily.open()) {
+    // a thing a site waits for that nothing makes yet: the next step of its chain at once, not after two reviews
+    const { p } = this.brain, unmade = (n: Need) => n.kind === "site" && !p.s.placed.some((q) => outs(p.def(q.build), n.item!) > 0);
+    for (const need of daily.open(unmade)) {
       this.used = daily.note.tried[needKey(need)] ?? [];
       const act = this.to(need);
       if (typeof act === "string") daily.unsure(need, act);
@@ -80,7 +82,7 @@ export class Answers {
    */
   food(): Act | null {
     const { brain } = this, { p } = brain;
-    const list = p.rules.builds.filter((def) => def.age <= p.s.age && feeds(p.rules, def)).flatMap((def) => {
+    const list = p.rules.builds.filter((def) => def.age <= p.s.age && feeds(p.rules, def) && supplied(p, def)).flatMap((def) => {
       const act = brain.trade(def, 4) ?? (def.extractor ? brain.sown(def.extractor.item) : null);
       if (!act || act.do === "wait" || (act.do === "pay" && brain.rests(noPlace(act), 90))) return [];
       const price = act.do === "study" ? Infinity : p.lacks(act.cost) ? 1 + brain.daily.wait(act.cost) : 0;
@@ -104,7 +106,7 @@ export class Answers {
   /** Carriers for the workshops of a trade: beside the one farthest from them. Places of carriers that stay empty want people first. */
   private serve(trade: string): Act | null {
     const { brain } = this, { p } = brain, relays = p.role("relay").filter((q) => q.built && !p.land.isOutpost(q));
-    if (relays.reduce((n, q) => n + placesOf(p.def(q.build), q) - brain.crew(q), 0) >= HABITS.emptyPlaces) return brain.beds() <= brain.people() ? this.fresh(brain.homes(brain.farthest())) : { do: "wait", what: "people come" };
+    if (relays.reduce((n, q) => n + Math.max(0, wantedOf(p.def(q.build), q) - brain.crew(q)), 0) >= HABITS.emptyPlaces) return brain.beds() <= brain.people() ? this.fresh(brain.homes(brain.farthest())) : { do: "wait", what: "people come" };
     const away = (q: Placed) => Math.min(Infinity, ...p.role("relay").map((r) => dist(r, q)));
     const shop = p.s.placed.filter((q) => q.build === trade && q.built && !p.land.isOutpost(q)).sort((a, b) => away(b) - away(a))[0];
     return shop ? this.fresh(this.brain.relay(shop)) : null;

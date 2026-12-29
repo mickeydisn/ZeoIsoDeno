@@ -17,6 +17,7 @@ import { within } from "../streets/plots.ts";
 import { isBelt } from "../roads.ts";
 import type { GameState, Placed } from "../types.ts";
 import type { Brain } from "./brain.ts";
+import { ROUND, WIDELY } from "./crossing.ts";
 import { BIG, BOXES, CITY, HAMLET } from "./land.ts";
 import { type Act, chain } from "./quarters.ts";
 import type { Steps } from "./steps.ts";
@@ -91,6 +92,7 @@ function fieldFrom(g: Grid, doors: number[]): Field {
 /**
  * The walks that are not made: neighbours whose way goes so far round that a straight street would be a short cut. Each
  * person would walk as much as on average (since the last review), shared among the people within reach of his quarter.
+ * And the quarters far round from the heart (the other bank of a river), however far: their people walk there.
  */
 function roundabouts({ p, daily }: Brain, place: (id: number) => { doors: number[]; f: Field } | null): Trip[] {
   const { s } = p, people = new Map<number, number>();
@@ -114,6 +116,15 @@ function roundabouts({ p, daily }: Brain, place: (id: number) => { doors: number
       const time = each * people.get(a.id)! * people.get(b.id)! * (1 / reach.get(a.id)! + 1 / reach.get(b.id)!) / 2;
       out.push({ a: from.f, b: to.f, doors: from.doors, to: to.doors, d, time });
     }
+  }
+  const camp = p.land.camp, off = (q: Placed) => Math.hypot(q.x - camp.x, q.y - camp.y);
+  const [heart, ...rest] = s.placed.filter((q) => q.grow?.grown.length && !q.part && !p.land.isOutpost(q)).sort((a, b) => off(a) - off(b));
+  const from = heart && place(heart.id);
+  if (!from) return out;
+  for (const q of rest) {
+    const to = place(q.id), d = to ? Math.min(...to.doors.map((k) => at(from.f, k))) : Infinity, straight = line(heart, q);
+    if (!to || d === Infinity || d < ROUND * straight || d - straight < WIDELY) continue;
+    out.push({ a: from.f, b: to.f, doors: from.doors, to: to.doors, d, time: each * (people.get(q.id) ?? 1) });
   }
   return out;
 }

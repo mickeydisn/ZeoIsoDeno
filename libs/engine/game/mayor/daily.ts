@@ -4,6 +4,7 @@
  * decisions answer these needs (answers.ts). An answer that did not help is left aside for a while, and a need it has
  * no answer to is written down (`unsure`), for the council.
  */
+import { placesOf } from "../conf.ts";
 import { stateOf } from "../crewShown.ts";
 import { homesNow } from "../homes.ts";
 import { quarterLacks, quarterOfPlaced } from "../quarterBonus.ts";
@@ -71,6 +72,11 @@ export function feeds(rules: Rules, def: BuildDef): boolean {
   return (!!def.extractor || !!w && !w.in.some((c) => foods.includes(c.id))) && foods.some((id) => outs(def, id) > 0);
 }
 
+/** Can it work: the city holds what it takes, or somebody makes it? */
+export function supplied(p: Hands, def: BuildDef): boolean {
+  return (def.workshop?.in ?? []).every((c) => p.have(c.id) >= c.n || p.s.placed.some((q) => q.built && outs(p.def(q.build), c.id) > 0));
+}
+
 /** What the village eats against what it holds and makes, one piece for each mouth in a day. */
 export interface Larder {
   /** Those who live there and those who are about to come. */
@@ -80,6 +86,8 @@ export interface Larder {
   made: number;
   /** Share of the time of all that the hunger to come would cost; 0: the food holds. */
   share: number;
+  /** More beds stand empty than a day fills, and the food would not do for them. */
+  later: boolean;
 }
 
 /** What is kept with a game that is taken up again. */
@@ -106,6 +114,8 @@ export interface DailyNote {
   worked: Record<number, number>;
   /** What is being taken away, and what was (rearrange.ts). */
   moves: Moves;
+  /** Since when a food post stands or is ordered without its people. */
+  vacant: Record<string, number>;
   /** The homes whose free beds the mayor closed for lack of food: the beds left open. */
   shut: Record<number, number>;
   /** What was done since: the need, how much it cost then, at which review, and what for it. */
@@ -123,7 +133,7 @@ export const needKey = (n: Need): string => [n.kind, n.trade ?? "", n.item ?? ""
 const nothing = (): Record<Doing, number> => ({ work: 0, walk: 0, wait: 0, rest: 0, free: 0 });
 
 export class Daily {
-  note: DailyNote = { at: 0, turn: 0, needs: [], doing: nothing(), survey: null, ground: null, steps: {}, trips: [], trades: {}, flow: {}, held: {}, worked: {}, moves: noMoves(), shut: {}, given: {}, tried: {}, aside: {}, unsure: {} };
+  note: DailyNote = { at: 0, turn: 0, needs: [], doing: nothing(), survey: null, ground: null, steps: {}, trips: [], trades: {}, flow: {}, held: {}, worked: {}, moves: noMoves(), vacant: {}, shut: {}, given: {}, tried: {}, aside: {}, unsure: {} };
   private next = -1;
   private costs = new Map<string, Need>();
   private doing = nothing();
@@ -142,27 +152,43 @@ export class Daily {
   larder(): Larder {
     const { p } = this, { s, rules } = p, day = rules.settings.lively?.day, length = rules.settings.dayMinutes * 60;
     const foods = rules.settings.foods ?? [], stock = foods.reduce((n, id) => n + p.stored(id) + p.made(id).reduce((k, q) => k + (q.store.find((x) => x.id === id)?.n ?? 0), 0), 0);
-    if (!day || !foods.length) return { mouths: 0, stock, made: 0, share: 0 };
-    const rate = (def: BuildDef) => (def.extractor?.perMin ?? foods.reduce((n, id) => n + outs(def, id), 0) * 60 / def.workshop!.seconds) * HABITS.foodYield * length / 60;
-    let there = 0, coming = 0;
+    if (!day || !foods.length) return { mouths: 0, stock, made: 0, share: 0, later: false };
+    const rate = (def: BuildDef) => (def.extractor?.perMin ?? foods.reduce((n, id) => n + outs(def, id), 0)) * HABITS.foodYield * length / 60;
+    // an empty or ordered post counts only for a short while, and as far as somebody is free to take it
+    let there = 0, coming = 0, free = s.citizens.filter((z) => z.job === null && z.phase !== "arriving").length;
+    const filled = (key: string, empty: number) => {
+      if (!empty) return delete this.note.vacant[key], 0;
+      if (s.time - (this.note.vacant[key] ??= s.time) >= HABITS.foodFill) return 0;
+      const n = Math.min(empty, free);
+      free -= n;
+      return n;
+    };
     for (const q of s.placed) {
       const def = p.def(q.build);
-      if (!p.land.isOutpost(q) && feeds(rules, def)) {
-        const made = rate(def) * (q.part?.n ?? 1);
-        if (q.built) there += made;
-        else coming += made;
+      // a post with nothing left to take brings nothing, whoever stands there
+      if (!p.land.isOutpost(q) && q.empty !== "plants_gone" && feeds(rules, def) && supplied(p, def)) {
+        const places = Math.max(1, placesOf(def, q)), place = rate(def) * (q.part?.n ?? 1) / places;
+        const crew = q.built ? Math.min(places, s.citizens.filter((z) => z.job === q.id).length) : 0;
+        there += place * crew;
+        coming += place * filled(`${q.id}`, places - crew);
       }
       for (const u of q.grow?.order?.units ?? []) {
         const work = def.grows!.kinds.find((k) => k.id === u.kind)?.gives?.work?.build;
-        if (work && feeds(rules, p.def(work))) coming += rate(p.def(work)) * u.n;
+        if (work && feeds(rules, p.def(work))) coming += rate(p.def(work)) * filled(`${q.id} ${u.kind}`, u.n);
       }
     }
-    const homes = homesNow(s, rules), mouths = s.citizens.length + (s.families ?? 0) + Math.min(homes.freeBeds + homes.closed, Math.ceil(length / rules.settings.arrivalEvery));
+    const homes = homesNow(s, rules), empty = homes.freeBeds + homes.closed, daily = Math.ceil(length / rules.settings.arrivalEvery);
+    const living = s.citizens.length + (s.families ?? 0), mouths = living + Math.min(empty, daily);
+    // hungry today, or on the whole since the last review (at what each one loses)
+    const lost = day.hungryPace + 1 - day.vigourLow, seen = (this.note.needs.find((n) => n.kind === "hunger")?.share ?? 0) / lost;
+    const hungry = Math.max(s.citizens.filter((z) => z.day?.hungry).length / Math.max(1, s.citizens.length), seen), starving = hungry > 0.1 ? hungry : 0;
     // people go hungry: the posts bring no more than what was seen
-    const hungry = s.citizens.filter((z) => z.day?.hungry).length;
-    if (this.note.turn && hungry > s.citizens.length / 10 && stock < mouths) there = Math.min(there, foods.reduce((n, id) => n + (this.note.flow[id] ?? 0), 0) * length);
-    const made = there + coming, need = mouths * HABITS.foodDays, unfed = need ? Math.max(0, 1 - (stock + made * HABITS.foodDays) / need) : 0;
-    return { mouths, stock, made, share: unfed * (day.hungryPace + 1 - day.vigourLow) };
+    if (this.note.turn && starving && stock < mouths) there = Math.min(there, foods.reduce((n, id) => n + (this.note.flow[id] ?? 0), 0) * length);
+    const made = there + coming, need = mouths * HABITS.foodDays;
+    // with that many hungry today, nothing foreseen says that all is well
+    const unfed = Math.max(starving, need ? 1 - (stock + made * HABITS.foodDays) / need : 0);
+    const later = empty > daily && stock + made * HABITS.foodDays < (living + empty) * HABITS.foodDays;
+    return { mouths, stock, made, share: unfed * lost, later };
   }
 
   /** After each second of the game. */
@@ -179,11 +205,12 @@ export class Daily {
     if (seconds > 0) this.add({ ...why, share: seconds * this.p.s.citizens.length * WAITING });
   }
 
-  /** The needs still to answer. */
-  open = (): Need[] => this.note.needs.filter((n) => !this.note.given[needKey(n)] && !((this.note.aside[needKey(n)] ?? -1) > this.note.turn));
+  /** The needs still to answer; `again`: those answered that may take their next step already. */
+  open = (again: (n: Need) => boolean = () => false): Need[] => this.note.needs.filter((n) => (!this.note.given[needKey(n)] || again(n)) && !((this.note.aside[needKey(n)] ?? -1) > this.note.turn));
 
   given(n: Need, what: string): void {
-    this.note.given[needKey(n)] = { share: n.share, turn: this.note.turn, what };
+    // judged from the first step on
+    this.note.given[needKey(n)] ??= { share: n.share, turn: this.note.turn, what };
   }
 
   /** Nothing can be done, or nothing more: what was tried may be tried again later. */
@@ -313,7 +340,7 @@ export class Daily {
     for (const k of Object.keys(steps)) if (!s.paths[k]) delete steps[k];
     this.note = {
       at: s.time, turn, needs: needs.filter((n) => n.share >= LEAST).sort((a, b) => b.share - a.share).slice(0, MOST),
-      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - IDLE), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, shut: this.note.shut, given, tried, aside, unsure: {},
+      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - IDLE), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {},
     };
     this.costs.clear();
     this.walked.clear();
