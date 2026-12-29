@@ -263,6 +263,7 @@ vec3 carpet(vec2 u, float per, float t, float soft) {
   float clump = noise(on * 1.7) * .6 + noise(on * 4.3 + 9.) * .4, deep = 1. - pixel;
   vec3 tone = vec3(.86 - (.16 + .06 * pixel) * stepped(on, .5).x);
   tone *= mix(vec3(1.), vec3(.95, 1., 1.02), deep);
+  // in a small picture a blade alone does not tremble, only the gust bends them: each would be a px that blinks
   for (int j = -1; j <= 2; j++) for (int i = -1; i <= 1; i++) {
     vec2 cell = at + vec2(i, j);
     float h = hash(cell + 11.3), h2 = fract(h * 57.31);
@@ -272,7 +273,7 @@ vec3 carpet(vec2 u, float per, float t, float soft) {
     vec2 land = root / per / vec2(SX, -SY);
     vec2 p = vec2(land.y + land.x, land.y - land.x) * .5;
     vec4 s = stepped(p, h);
-    float sway = (fract(h * 23.7) - .5) * 2.6 + breeze * .5 * sin(t * 1.3 + h * 6.3 + p.x) + 2.4 * gust + s.y * 1.8;
+    float sway = (fract(h * 23.7) - .5) * 2.6 + breeze * (1. - coarse) * .5 * sin(t * 1.3 + h * 6.3 + p.x) + 2.4 * gust + s.y * 1.8;
     vec2 tip = mix(vec2(sway, -5.5 - 3. * fract(h * 13.1) + deep * (1.6 - 3.2 * clump)), s.zw * 5.4 + vec2(0., -.8), s.x), d = u - root;
     float k = clamp(dot(d, tip) / dot(tip, tip), 0., 1.);
     float out_ = length(d - tip * k) - mix(mix(1.25, .85, s.x), .45, k);
@@ -308,6 +309,8 @@ uniform float lit, moon;
 uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, pixel;
 /** The wind in the trees; the mist; how wet the ground is, how hard it rains, 1: the pools show what stands. */
 uniform float wind, mist, wetness, rain, mirror, flowers;
+/** 1: a small picture, enlarged on the page. */
+uniform float coarse;
 /** The fires: x, y, how wide (px of the canvas), how hot; and how many. */
 uniform vec4 heat[${HEATS}];
 uniform float heats;
@@ -341,7 +344,10 @@ bool crown(vec4 t, vec2 at, vec2 size) {
 }
 /** Px the crowns are pushed by here. */
 vec2 swayed(vec2 on, vec2 w, float t) {
-  float gust = gustAt(on, t), shiver = noise(w * .13 + vec2(t * 1.9, -t * 1.3)) - .5;
+  float gust = gustAt(on, t);
+  // px as large as the leaves: a crown leans as a whole, slowly; its shiver would only sparkle
+  if (coarse > .5) return vec2(wind * (.7 * sin(t * .8 + on.x * .5 + on.y * .3) + gust * 1.6), 0.);
+  float shiver = noise(w * .13 + vec2(t * 1.9, -t * 1.3)) - .5;
   return wind * vec2(.8 * sin(t * 1.15 + on.x * .8 + on.y * .5) + gust * (2.3 + sin(t * 3.1 + on.x * 2.)) + shiver * (1. + 3. * gust), shiver * (.6 + 1.6 * gust));
 }
 /** Px the hot air moves the picture by; px: of the canvas. */

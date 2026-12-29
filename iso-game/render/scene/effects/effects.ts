@@ -12,7 +12,7 @@ import { darkOf } from "../mood.ts";
 import type { SceneScreen } from "../screen.ts";
 import { type Detail, Governor } from "./governor.ts";
 import { type Look, lookAt, pixelNightLook } from "./look.ts";
-import { EffectsPass, KEEP, type PassInput, THINGS } from "./pass.ts";
+import { EffectsPass, KEEP, type PassInput, SMALL, THINGS } from "./pass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Told = (state: SceneToPage["effects"]) => void;
@@ -128,7 +128,7 @@ export class SceneEffects {
     this.keeps = [...marks.values()].some((m) => FLAT.has(m.shape));
     if (!this.keeps) return;
     // pixel art: small already, and coarser its edges would tremble as the view moves
-    const k = this.pixel ? 1 : KEEP, w = Math.ceil(screen.w / k), h = Math.ceil(screen.h / k), kept = this.kept = sized(this.kept, w, h, true);
+    const k = this.less === 1 ? 1 : KEEP, w = Math.ceil(screen.w / k), h = Math.ceil(screen.h / k), kept = this.kept = sized(this.kept, w, h, true);
     kept.clearRect(0, 0, w, h);
     draw(kept, screen.smaller(k, ratio));
   }
@@ -142,9 +142,9 @@ export class SceneEffects {
     this.stand.clearRect(0, 0, w, h);
     return this.stand;
   }
-  /** What stands is seen this much smaller. Pixel art: as it is, or the effects would bite the edge of each tree. */
+  /** What stands is seen this much smaller. A small picture (pixel art, the light version): as it is, or a thin trunk would come and go as the view moves. */
   private get less(): number {
-    return this.pixel ? 1 : THINGS;
+    return this.pixel || this.size.w * this.size.h < SMALL ? 1 : THINGS;
   }
   /** The plants held in the ground stand too. Drawn again only when `key` says the view or the land changed; "": none are held. */
   plants(key: string, draw: (ctx: Ctx) => void): void {

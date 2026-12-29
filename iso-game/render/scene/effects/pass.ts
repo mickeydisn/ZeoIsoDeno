@@ -47,6 +47,8 @@ export interface PassInput {
 }
 
 export const THINGS = 2, KEEP = 4;
+/** Px of a small picture (pixel art, the light version), at most. */
+export const SMALL = 800_000;
 /** The blurred pictures are this much smaller than the canvas. */
 const SOFT = 4;
 /** The mist drifts so slowly that it is drawn again only this often, while the view is still. */
@@ -170,7 +172,7 @@ export class EffectsPass {
     const near = o.trail && detail > 0 ? closeness(screen) : 0;
     values.grass = look.grass * near;
     if (near) values.tick = this.trodden(o.trail!, o.now), values.breeze = o.calm ? 0 : 1;
-    values.pixel = o.pixel ? 1 : 0;
+    values.pixel = o.pixel ? 1 : 0, values.coarse = o.pixel || w * h < SMALL ? 1 : 0;
     if (o.calm) values.wind = 0;
     values.wetness = o.wetness, values.rain = o.rain, values.mirror = detail === 2 ? 1 : 0;
     values.heats = detail === 2 && !o.calm ? Math.min(HEATS, o.heats.length / 4) : 0;
