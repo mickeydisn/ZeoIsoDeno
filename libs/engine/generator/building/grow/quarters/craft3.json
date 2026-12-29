@@ -1,0 +1,37 @@
+{
+  "about": "The manufacture of age 3: its five trades as houses two tiles wide, laid out as the yard of age 2. Its smelter is that of copper.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "3": { "court": "workyard3", "name": "La manufacture", "text": "Age 3: the workshops of the five trades about a gate tower, houses two tiles wide with a trade at each end, paved squares and winding paths.", "does": "framer" }
+  },
+  "manners": { "trees": 0.62, "winding": true, "everyDoor": true, "apart": 1.2, "open": 2.5 },
+  "kinds": {
+    "smelter": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "brick3", "gives": "work", "work": "smelter_copper" },
+    "alchemist": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "brick3", "gives": "work", "work": "scriptorium", "habit": "L" },
+    "forge": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "iron3", "gives": "work", "work": "forge", "habit": "U" },
+    "framer": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "iron3", "gives": "work", "work": "framer" },
+    "bakery": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "brick3", "gives": "work", "work": "bakery" },
+    "waterwheel": { "age": 3, "w": 2, "d": 3, "tall": 3, "gives": "boost" },
+    "patio3": { "age": 3, "w": 3, "d": 3, "tall": 1, "gives": "seats" },
+    "worker": { "age": 3, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "hues": { "work": "#b5623c", "seats": "#6fae5a", "thing": "#8a6a50" },
+  "borrow": {
+    "smelter": { "kit": "atelier3_smelter" },
+    "alchemist": { "kit": "atelier3_alchemist" },
+    "forge": { "kit": "atelier3_forge" },
+    "framer": { "kit": "atelier3_framer" },
+    "bakery": { "kit": "atelier3_bakery" },
+    "ground1": { "kit": "home3_ground" },
+    "ground2": { "kit": "home3_ground" },
+    "ground3": { "kit": "home3_ground" },
+    "plants1": { "kit": "home3_plants" },
+    "plants2": { "kit": "home3_plants" },
+    "plants3": { "kit": "home3_plants" },
+    "core3": { "kit": "craft3_base", "at": [0], "flat": true },
+    "sign": { "kit": "home3_sign" },
+    "patio3": { "kit": "research3_garth", "at": [6, 7, 8, 11, 12, 13, 16, 17, 18] },
+    "workyard3": { "kit": "research3_garth", "more": "research3_garth_b" }
+  }
+}

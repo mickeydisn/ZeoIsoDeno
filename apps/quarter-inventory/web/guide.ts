@@ -3,8 +3,8 @@
  * quarters, the quests, the monuments, the recipes. Pure: no DOM, no text of its own but names of types. Nothing here
  * names a block, a research or an item: what a rules file gains shows up by itself.
  */
-import { drawingsOf } from "@iso-engine/generator/building/grow/families/researchKinds.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
+import { drawingsOf } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";

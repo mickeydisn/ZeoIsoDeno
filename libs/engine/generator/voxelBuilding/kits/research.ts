@@ -1,5 +1,5 @@
 /**
- * The "research" kit: the buildings of knowledge of ages 1 to 4 (building/grow/families/researchGraph.ts): the elders' circle, the
+ * The "research" kit: the buildings of knowledge of ages 1 to 4 (building/grow/quarters/research1.json): the elders' circle, the
  * house of learning, the scriptorium, the academy. The parameter `kind` names a model (research1.ts to
  * research4.ts, researchGrounds.ts).
  *

@@ -2,7 +2,7 @@
 import type { GrowAnswer } from "../../../../game/growTypes.ts";
 import { jointAt } from "./bodies.ts";
 import { slimFault, slimHouses } from "./slim.ts";
-import { LOOKS } from "../families/researchKinds.ts";
+import { LOOKS } from "../quarters/siteKinds.ts";
 import { around, groundShape, key, type Spot, spot } from "./researchTiles.ts";
 import { pick, settle } from "./levels.ts";
 import type { Site } from "./site.ts";

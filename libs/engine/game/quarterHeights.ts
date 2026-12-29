@@ -16,7 +16,7 @@ export const CUT = 3;
 /** In `GrowAsk.land`: no dry ground there. */
 export const NO_GROUND = 999;
 
-/** The quarters laid out about a court (generator/building/grow/families/siteFamilies.ts) follow the ground; the others stand on one level,
+/** The quarters laid out about a court (generator/building/grow/quarters/quarters.ts) follow the ground; the others stand on one level,
  * and the first two storages too: the ways of so many small stores pass the allowance of a quarter. By config. */
 const FOLLOWS = /^grow_(harvest1|farm2|home[1-9]|research[1-9]|craft[1-9]|store[5-9])$/;
 export const followsGround = (config: string): boolean => FOLLOWS.test(config);

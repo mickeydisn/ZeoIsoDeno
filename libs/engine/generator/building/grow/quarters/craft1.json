@@ -1,0 +1,28 @@
+{
+  "about": "The craft camp of age 1: its tables and its school, blocks of two tiles by two, a yard and the decorations. The middle of its court is a garden of game/courts.ts.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "1": { "court": "workyard1", "name": "Growing Craft Camp", "text": "Age 1: the flat stones, the fire and the school, each a small open shop, yards of logs and winding paths.", "does": "slab1" }
+  },
+  "manners": { "trees": 0.62, "winding": true, "everyDoor": true, "apart": 1.2, "open": 2.5 },
+  "kinds": {
+    "slab1": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work", "work": "slab" },
+    "hearth1": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work", "work": "hearth" },
+    "school1": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work", "work": "school" },
+    "patio1": { "age": 1, "w": 3, "d": 3, "tall": 1, "gives": "seats" },
+    "worker": { "age": 1, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "hues": { "work": "#b5623c", "seats": "#6fae5a", "thing": "#8a6a50" },
+  "borrow": {
+    "ground1": { "kit": "home1_ground" },
+    "plants1": { "kit": "home1_plants" },
+    "core1": { "kit": "craft1_base", "at": [3], "flat": true },
+    "sign": { "kit": "craft1_base", "at": [0], "flat": true },
+    "patio1": { "kit": "age1court_patio" },
+    "hearth1": { "kit": "age1court_hearth", "faces": [["hearth1_out", "hearth1_l", "hearth1_l", "hearth1_out"], ["hearth1_outD", "hearth1_out", "hearth1_l", "hearth1_l"], ["hearth1_l", "hearth1_l", "hearth1_out", "hearth1_out"], ["hearth1_l", "hearth1_out", "hearth1_out", "hearth1_l"]] },
+    "slab1": { "kit": "age1court_slab", "faces": [["slab1_out", "slab1_l", "slab1_l", "slab1_out"], ["slab1_outD", "slab1_out", "slab1_l", "slab1_l"], ["slab1_l", "slab1_l", "slab1_out", "slab1_out"], ["slab1_l", "slab1_out", "slab1_out", "slab1_l"]] },
+    "school1": { "kit": "age1court_school", "faces": [["school1_out", "school1_l", "school1_l", "school1_out"], ["school1_outD", "school1_out", "school1_l", "school1_l"], ["school1_l", "school1_l", "school1_out", "school1_out"], ["school1_l", "school1_out", "school1_out", "school1_l"]] },
+    "workyard1": { "kit": "home1_hearth", "more": "home1_hearth_b" }
+  }
+}

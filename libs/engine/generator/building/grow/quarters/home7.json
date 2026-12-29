@@ -1,0 +1,23 @@
+{
+  "about": "The homes of age 7. The sail and the nacelle are both the clear tower of the rules, the canopy is the garden tower.",
+  "id": "grow_home",
+  "kit": "home",
+  "ages": {
+    "7": { "court": "lawn7", "name": "Les jardins du ciel", "text": "Age 7: the highest towers of the game, sails of blue glass between blades of steel, nacelles of steel and copper, canopies with their trees, about a great garden and its tree of steel; the hanging garden, the upright garden, the shuttle and the baths join them.", "does": "tower" }
+  },
+  "manners": { "trees": 0.7, "winding": true, "everyDoor": true, "network": 4 },
+  "alias": { "tower": ["tower", "pod7"], "garden_tower7": "leaf7" },
+  "kinds": {
+    "tower": { "age": 7, "w": 3, "d": 3, "tall": 11, "how": "hall", "gives": "beds", "plain": 1 },
+    "pod7": { "age": 7, "w": 3, "d": 3, "tall": 8, "how": "hall", "gives": "beds", "plain": 1 },
+    "leaf7": { "age": 7, "w": 3, "d": 3, "tall": 9, "how": "hall", "gives": "beds", "plain": 1 },
+    "court7": { "age": 7, "w": 3, "d": 3, "tall": 5, "how": "hall", "gives": "garden", "plain": 1, "roof": "leaf7", "between": true },
+    "greens7": { "age": 7, "w": 3, "d": 3, "tall": 9, "how": "hall", "gives": "boost", "plain": 1, "roof": "leaf7", "only": "Turn", "tower": { "leaf7": { "at": 0 } } },
+    "shuttle7": { "age": 7, "w": 3, "d": 5, "tall": 4, "how": "hall", "roof": "pod7", "head": 5, "gives": "link" },
+    "pool7": { "age": 7, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "tower", "head": 4, "gives": "seats" },
+    "thing7": { "age": 7, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "album": 6,
+  "ground": 7,
+  "pavedRim": true
+}

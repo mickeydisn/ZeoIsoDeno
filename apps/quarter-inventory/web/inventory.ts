@@ -9,9 +9,9 @@ import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/gen
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import { shapeSlim, SLIM_PARTS, type SlimCell, slimExample, slimMates, type SlimPart } from "@iso-engine/generator/building/grow/research/slim.ts";
-import { CORE_SIZES, coreOf, drawingsOf, HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/families/researchKinds.ts";
+import { CORE_SIZES, coreOf, drawingsOf, HALL_DOORS, HALL_PARTS, type SiteKind } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
 import { cap, key, spot } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowCell, GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";

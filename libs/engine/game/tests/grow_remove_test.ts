@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { readOldHousesText } from "./oldHouses.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { flawsOf } from "../../generator/building/grow/shrink.ts";
-import { familyOf } from "../../generator/building/grow/families/siteFamilies.ts";
+import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
 import { growCost, growRoom, growsOf, growSpent, merged, unitsOf } from "../growing.ts";

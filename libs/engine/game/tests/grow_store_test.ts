@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { STORE_KINDS } from "../../generator/building/grow/families/storeKinds.ts";
+import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
 import { growMissing, growRoom } from "../growing.ts";
@@ -179,7 +179,7 @@ function joined(all: ReadonlySet<string>, start: string): Set<string> {
 }
 
 type Answer = Extract<GrowAnswer, { ok: true }>;
-const TILES: Record<string, Readonly<Record<string, { w: number; d: number; how?: string }>>> = { grow_store1: STORE_KINDS[1], grow_store2: STORE_KINDS[2] };
+const TILES: Record<string, Readonly<Record<string, { w: number; d: number; how?: string }>>> = { grow_store1: FAMILIES.store1.own, grow_store2: FAMILIES.store2.own };
 
 /** Every unit stands whole, nothing on another, and each is walked to from the gate. */
 function sound(id: string, res: Answer, list: readonly string[], what: string) {

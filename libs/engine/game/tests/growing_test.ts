@@ -1,7 +1,7 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { drawingsOf } from "../../generator/building/grow/families/researchKinds.ts";
-import { familyOf } from "../../generator/building/grow/families/siteFamilies.ts";
+import { drawingsOf } from "../../generator/building/grow/quarters/siteKinds.ts";
+import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { buildingAt, partReach, growBlocked, growGround, growMissing, growQueue, growRoom, startAsk } from "../growing.ts";
 import { placesOf, wantedOf } from "../conf.ts";
 import { orderWhy } from "../workshops.ts";

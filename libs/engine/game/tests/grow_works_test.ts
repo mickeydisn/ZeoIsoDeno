@@ -1,6 +1,6 @@
 /** Les ateliers de la cité (grow_craft4): growth, trades, the places of the halls, the windmill, locks, save, removal. */
 import { assert, assertEquals } from "@std/assert";
-import { CRAFT_KINDS } from "../../generator/building/grow/families/craftsKinds.ts";
+import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
 import { growCost } from "../growing.ts";
 import { boostOf } from "../effects.ts";
@@ -36,13 +36,13 @@ Deno.test("works: every piece of the rules is one of the layout and works as the
   // and the great place of the age, where nobody works
   // the free ways are no pieces of the layout: exactly these two, on paths, with no price and nothing given
   assertEquals(kinds.filter((k) => k.way).map((k) => [k.id, k.way, k.target, k.cost, k.gives]), [["plaza4", "plaza", "path", [], undefined], ["wideway4", "wide", "path", [], undefined]]);
-  assertEquals(kinds.filter((k) => !k.way && k.id !== "works" && !CRAFT_KINDS[k.target]).map((k) => k.id), []);
+  assertEquals(kinds.filter((k) => !k.way && k.id !== "works" && !FAMILIES.craft4.own[k.target]).map((k) => k.id), []);
   // a block without a role is a trade; a court, a rest or a decor works for nobody
-  for (const k of kinds.filter((k) => !k.way && !k.role)) assertEquals(k.gives?.work?.build, CRAFT_KINDS[k.target].work, k.id);
+  for (const k of kinds.filter((k) => !k.way && !k.role)) assertEquals(k.gives?.work?.build, FAMILIES.craft4.own[k.target].work, k.id);
   assertEquals([works.age, works.grows!.max, works.grows!.reach, works.grows!.first], [4, 36, 21, "hall4"]);
   // the trades of the ages before cost and wait as in their own building
-  for (const k of kinds.filter((k) => !k.role && CRAFT_KINDS[k.id]?.age < 4)) {
-    const own = def(`grow_craft${CRAFT_KINDS[k.id].age}`).grows!.kinds.find((q) => q.id === k.id.slice(0, -1))!;
+  for (const k of kinds.filter((k) => !k.role && FAMILIES.craft4.own[k.id]?.age < 4)) {
+    const own = def(`grow_craft${FAMILIES.craft4.own[k.id].age}`).grows!.kinds.find((q) => q.id === k.id.slice(0, -1))!;
     assertEquals([k.cost, k.unlock, k.gives, k.name], [own.cost, own.unlock, own.gives, own.name], k.id);
   }
 });

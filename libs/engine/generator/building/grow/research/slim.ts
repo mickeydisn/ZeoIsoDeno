@@ -4,7 +4,7 @@
  * come only from the cells and whose they are. Cells of a unit are given with those of its end first. A house holds two
  * trades at most, and few units of each. Pure.
  */
-import type { Family } from "../families/researchKinds.ts";
+import type { Family } from "../quarters/siteKinds.ts";
 import { around, cap, key, SIDES } from "./researchTiles.ts";
 
 /** The most units of one trade in one house; past it, a new house. */

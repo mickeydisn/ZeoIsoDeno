@@ -4,7 +4,7 @@
  * horseshoe on its drum, in a bend; `bistro6`, a terrace under a giant parasol, and `bulb6`, the great lamp in its screw,
  * over a crossing. `winter6`, a glasshouse that opens like a lotus, is the round end of a wing. Pure.
  */
-import { CRAFT6_KINDS, HOME6_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
+import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { apron, beam, box, cyl, disc, drawn, hedge, insulator, layer, type Model, moved, planter, portal, type Primitive, Q, ribbon, rock, rod, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { hall6 } from "./halls6New.ts";
 import { hallRows, head } from "./headTools.ts";
@@ -128,7 +128,7 @@ const bulb: Tower<null> = {
 
 // ---------- winter6: a glasshouse that opens like a lotus, its palms out of it ----------
 function winter(rng: Rng): Primitive[] {
-  const n = 8, C = -0.12, P = HOME6_KINDS.lift6.tower!.ring6.flat!, out: Primitive[] = [];
+  const n = 8, C = -0.12, P = FAMILIES.home6.own.lift6.tower!.ring6.flat!, out: Primitive[] = [];
   const row: Model = { w: 3, d: 3, parts: { Line: (g) => [...terraces("Line", g, 3, "cor6").body, ...roofOf("Line", P, 0.62, "leafB")] } };
   out.push(...apron([-1.46, 1.46, -1.48, 0.6], 0.7, "slab6C", "min6"), ...hallRows(row, [1], 0.5, "Line", rng), box("glass6", 2.3, 0.1, P - 0.05, 0, 0.5, 0), ...[0.06, 0.78, 1.46].flatMap((z) => ribbon(-1.15, 1.15, 0.44, z, 0.6, 0.3, 0.45, z * 10)), ...[0.68, 1.36].flatMap((z) => [box("shell6C", 2.42, 0.24, 0.1, 0, 0.46, z), ...hedge(-1.12, 1.12, 0.4, z + 0.08, rng, 0.11)]));
   /** Where a petal stands at the height t (0..1), `u` across it. */
@@ -154,7 +154,7 @@ function winter(rng: Rng): Primitive[] {
 const { ring6, wave6, prow6 } = HOMES6_TOWERS;
 /** The houses of the residence, the round corners of their podiums. */
 const RESIDENCE: Record<string, [Model, number]> = { ring6: [ring6, 0.62], wave6: [wave6, 0.62], prow6: [prow6, 1.05] };
-const on = <D>(kinds: typeof HOME6_KINDS, kind: string, houses: Record<string, [Model, D]>, joint: "Turn" | "Fork", tower: Tower<D>, dress: D) => towerModels(kind, hostsOf(kinds[kind].tower!, houses), { [joint]: tower }, [dress]);
-export const HOMES6_ANNEXES: Record<string, Model> = { ...on(HOME6_KINDS, "lift6", RESIDENCE, "Turn", lift, 0), ...on(HOME6_KINDS, "bistro6", RESIDENCE, "Fork", bistro, 0), winter6: head(3, winter) };
+const on = <D>(quarter: "home6" | "craft6", kind: string, houses: Record<string, [Model, D]>, joint: "Turn" | "Fork", tower: Tower<D>, dress: D) => towerModels(kind, hostsOf(FAMILIES[quarter].own[kind].tower!, houses), { [joint]: tower }, [dress]);
+export const HOMES6_ANNEXES: Record<string, Model> = { ...on("home6", "lift6", RESIDENCE, "Turn", lift, 0), ...on("home6", "bistro6", RESIDENCE, "Fork", bistro, 0), winter6: head(3, winter) };
 const WORKS: Record<string, [Model, null]> = { hall6: [hall6, null] };
-export const CRAFTS6_ANNEXES: Record<string, Model> = { ...on(CRAFT6_KINDS, "magnet6", WORKS, "Turn", magnet, null), ...on(CRAFT6_KINDS, "bulb6", WORKS, "Fork", bulb, null) };
+export const CRAFTS6_ANNEXES: Record<string, Model> = { ...on("craft6", "magnet6", WORKS, "Turn", magnet, null), ...on("craft6", "bulb6", WORKS, "Fork", bulb, null) };

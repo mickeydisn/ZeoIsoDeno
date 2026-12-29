@@ -1,5 +1,5 @@
 /** A free piece of way asked for (wayPieces.ts). Pure. */
-import { LOOKS } from "../families/researchKinds.ts";
+import { LOOKS } from "../quarters/siteKinds.ts";
 import { hash, key, type Placed, spot } from "./researchTiles.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "../wayPieces.ts";
 import { point, type Site } from "./site.ts";

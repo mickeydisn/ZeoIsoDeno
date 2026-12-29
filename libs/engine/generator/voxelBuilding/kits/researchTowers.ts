@@ -4,7 +4,7 @@
  * crossing, the scrolls in their holes all round, the louvres that air them, a roof like a bell. Pure.
  */
 import { ELECTRIC_PALETTE } from "./electricTools.ts";
-import { RESEARCH_KINDS } from "../../building/grow/families/researchKinds.ts";
+import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { hostsOf, round, stones, type Tower, towerModels } from "./houseTower.ts";
 import { RESEARCH2 } from "./research2.ts";
 import { RESEARCH3 } from "./research3.ts";
@@ -99,6 +99,6 @@ const HOSTS: Record<string, [Model, Dress]> = {
   script: [RESEARCH3.script, DRESS], long: [RESEARCH2.long, { ...DRESS, wall: ["stone1C", "stone1B", "bone"], tiles: ["shake", "shakeC"] }],
   wing: [RESEARCH4.wing, { ...DRESS, wall: ["marbleB", "marbleC", "marble"], tiles: ["lead", "leadB"] }], study5: [RESEARCH5.study5, { ...DRESS, wall: ["cem", "cemB", "lime"], tiles: ["ind6", "slateC"] }],
 };
-export const RESEARCH_TOWERS: Record<string, Model> = { ...towerModels("alchemy", hostsOf(RESEARCH_KINDS.alchemy.tower!, HOSTS), { Turn: alchemy }, [DRESS]), ...towerModels("loft", hostsOf(RESEARCH_KINDS.loft.tower!, HOSTS), { Fork: loft }, [DRESS]) };
+export const RESEARCH_TOWERS: Record<string, Model> = { ...towerModels("alchemy", hostsOf(FAMILIES.research1.own.alchemy.tower!, HOSTS), { Turn: alchemy }, [DRESS]), ...towerModels("loft", hostsOf(FAMILIES.research1.own.loft.tower!, HOSTS), { Fork: loft }, [DRESS]) };
 /** The colours of the halls of age 5 beside those of research. */
 export const TOWERS_PALETTE: Record<string, string> = { ...ELECTRIC_PALETTE, ...PALETTE };

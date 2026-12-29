@@ -3,7 +3,7 @@
  * hall modules. A bend or a T of the line keeps its whole 3x3 `Turn` or `Fork`, a free end is the gable row of `End`,
  * and between them the rows of `Line` follow one another, so a house has any length, inner corners and courts. Pure.
  */
-import { HALL_DOORS, HALL_PARTS } from "../families/researchKinds.ts";
+import { HALL_DOORS, HALL_PARTS } from "../quarters/siteKinds.ts";
 import { around, cap, key, SIDES, spot } from "./researchTiles.ts";
 
 /** How a kind is laid as a body. */

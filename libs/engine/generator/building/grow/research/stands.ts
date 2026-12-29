@@ -2,7 +2,7 @@
  * How each kind of piece stands (`SiteKind.how`), as the layout asks about it. A new way of standing is a line here and its
  * search in place.ts. Pure.
  */
-import type { SiteKind } from "../families/researchKinds.ts";
+import type { SiteKind } from "../quarters/siteKinds.ts";
 
 /** `block`: a whole building on its rectangle, what a kind without `how` is. */
 export type How = NonNullable<SiteKind["how"]> | "block";

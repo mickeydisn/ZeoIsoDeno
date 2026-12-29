@@ -1,7 +1,7 @@
 /** The homes about a court (grow_home1 to 4), and the huts, timber houses and longères of before: real rules, real generator. */
 import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { HOME_COURT, HOME_KINDS, homesUpTo } from "../../generator/building/grow/families/homesKinds.ts";
+import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { guide } from "../../../web/gameUi/tutorial.ts";
 import { courtOf, isWayTile } from "../courts.ts";
@@ -40,16 +40,16 @@ Deno.test("the rules name the pieces the generator knows, with their beds and wh
     const d = def(`grow_home${n}`);
     for (const k of d.grows!.kinds) {
       // the great place of the age is one more piece, with no beds
-      if (k.id === HOME_COURT[n] || k.way) continue; // nor do the free pieces of way
-      const own = HOME_KINDS[k.id];
-      assert(homesUpTo(n).includes(k.id), k.id);
+      if (k.id === FAMILIES.home1.family.courts[n] || k.way) continue; // nor do the free pieces of way
+      const own = FAMILIES.home1.own[k.id];
+      assert(FAMILIES.home1.own[k.id]?.age <= n, k.id);
       // a court, a rest, a decor or a bonus of a quarter lodges nobody (a porch of old keeps no bed either)
       const role = k.role && k.role !== "key";
       assertEquals([!!k.gives?.beds, k.target], [!role && !!own.beds, k.id], k.id); // how many is the rules' own
       if (k.gives?.beds) assertEquals([k.gives!.dweller, k.gives!.dwellerAge], [WHO[own.age], own.age], k.id);
     }
     assertEquals([d.dweller, d.dwellerAge], [WHO[n], n]);
-    assert(BUILDINGS[d.grows!.config].startTileOptions[0].name!.length && HOME_COURT[n]);
+    assert(BUILDINGS[d.grows!.config].startTileOptions[0].name!.length && FAMILIES.home1.family.courts[n]);
   }
 });
 

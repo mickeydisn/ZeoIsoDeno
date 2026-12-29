@@ -6,7 +6,7 @@ import { standOf } from "./stands.ts";
 import type { GrowCell } from "../../../../game/growTypes.ts";
 import type { Core } from "./bodies.ts";
 import { Earth, Fixed } from "./earth.ts";
-import { CORE_SIZES, coreOf, COURT_SIZE, type Family } from "../families/researchKinds.ts";
+import { CORE_SIZES, coreOf, COURT_SIZE, type Family } from "../quarters/siteKinds.ts";
 import { around, cap, hash, key, type Placed, SIDES, type Spot, spot } from "./researchTiles.ts";
 import type { Street } from "./streets.ts";
 import { type Ask, AVENUE, type Cell, LANE_U, NONE, type Stamp, START_V } from "./types.ts";

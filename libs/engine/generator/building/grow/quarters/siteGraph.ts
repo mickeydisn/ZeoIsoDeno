@@ -1,7 +1,6 @@
 /**
- * The sites laid out by research.ts, written once: the graph and the building of age N hold the kinds of ages 1 to N of
- * their family. The research buildings are named here. The files of iso-config are written
- * from here. Pure.
+ * The graph and the building of a quarter laid out by research.ts, written from its file (quarters.ts): those of age N hold
+ * the kinds of ages 1 to N of their family. The files of iso-config are written from here. Pure.
  */
 import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../../assemble/types.ts";
 import type { Face, Phase } from "../../types.ts";
@@ -11,49 +10,14 @@ import { pieceFace } from "../../assemble/pieces.ts";
 import { turnSides } from "../../../voxelBuilding/edges.ts";
 import { FIELD_SHAPES } from "../../../voxelBuilding/kits/blockCells.ts";
 import { cap, GROUND_SHAPES, SIDES } from "../research/researchTiles.ts";
-import { CORE_SIZES, coreOf, COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge, type SiteKind } from "./researchKinds.ts";
+import { QUARTERS } from "./quarters.ts";
+import { CORE_SIZES, coreOf, COURT_SIZE, HALL_PARTS, LOOKS, type SiteKind, type SiteNames } from "./siteKinds.ts";
 
-/** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
-export interface SiteNames {
-  family: Family;
-  kit: string;
-  id: string;
-  /** `does`: the kind its growth aims at by itself. */
-  ages: Readonly<Record<number, { name: string; text: string; does: string }>>;
-  /** The colour of what a kind gives, in the graph. */
-  hues: Readonly<Record<string, string>>;
-  /** Tiles in one kit, when its sheets would be too high with all an album holds; or that number for the kits of an age. */
-  album?: number | ((age: number) => number);
-  /** Kinds whose own kit has another name than theirs. */
-  art?: Readonly<Record<string, string>>;
-  /** The tiles of the court that are walked. */
-  paved?: readonly number[];
-  /** The age whose paving and plants are laid whatever the age of what stands there. */
-  ground?: number;
-  /** A kind drawn with the pieces of older kits: for each of its tiles the kit, the piece and its turn. */
-  old?: (kind: string) => readonly { kit: string; piece: string; turn: number }[] | null;
-  /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
-  over?: Readonly<Record<string, readonly [string, number]>>;
-  /**
-   * Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: `at`, the place in it
-   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell. `more`: the
-   * kit of its tiles from the 25th on, a kit holding 24. `album`: its tiles go on in the sheets `_b`, `_c`... of the kit,
-   * that many in each.
-   */
-  borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true; faces?: readonly Face[]; more?: string; album?: number }>>;
-}
-const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> = {
-  1: { name: "Le cercle des anciens", text: "Age 1: standing stones about a fire, the elder's hut, painted hides and drying herbs.", does: "elder" },
-  2: { name: "La maison du savoir", text: "Age 2: carved halls and a covered gallery about a garden of simples, a tower to watch the stars.", does: "long" },
-  3: { name: "Le scriptorium", text: "Age 3: a cloister, writing halls with tall windows, the library and its bell, the alchemist's tower.", does: "script" },
-  4: { name: "L'académie", text: "Age 4: a paved court with colonnades, the domed library, lecture wings, the amphitheatre and the glasshouse.", does: "wing" },
-};
-const SITES: SiteNames = { family: RESEARCH, kit: "research", id: "grow_research", ages: NAMES, hues: { place: "#4a3fa0", archive: "#d9b05a", garden: "#6fae5a", study: "#8a7fd0", link: "#a59478", thing: "#8a6a50" } };
 /** The joints a tower is drawn for. */
 const jointsOf = (k: SiteKind): string[] => k.only ? [k.only] : ["Turn", "Fork"];
 /** Tiles in one kit (voxelBuilding/kits/research.ts), and its pieces in order. */
 const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
-const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number, kind = "") => of.family.kinds[kind]?.tower ? 9 * jointsOf(of.family.kinds[kind]).length : (typeof of.album === "function" ? of.album(age) : of.album) ?? ALBUM;
+const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number, kind = "") => of.family.kinds[kind]?.tower ? 9 * jointsOf(of.family.kinds[kind]).length : (typeof of.album === "object" ? of.album[age] : of.album) ?? ALBUM;
 const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${of.art?.[kind] ?? kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of, age, kind))]}`;
 
 const phases = (target: string): Phase[] => [{ kind: "grow", count: 0, target, bias: "reach", targetFirst: true }, { kind: "close", maxSteps: 750, select: "nearestToNull", margin: 3, repairs: 50, repairRadius: 4 }];
@@ -100,7 +64,7 @@ const laid = (body: Body, part: string, i: number) => body.passage ? part === "L
 function models(site: SiteNames, age: number): One[] {
   const { kinds, courts } = site.family, out: One[] = [], add = (kind: string, of: number, w: number, d: number, parts: string[]) => {
     // a lent picture stands for the whole model: the older tiles are not asked for
-    const older = site.borrow?.[kind] ? null : site.old?.(kind);
+    const older = site.borrow?.[kind] ? null : site.old?.[kind];
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
     const body = site.family.bodies[kind], lent = site.borrow?.[kind];
@@ -136,7 +100,7 @@ function models(site: SiteNames, age: number): One[] {
 }
 
 /** The graph of the site of this age. */
-export function siteGraph(site: SiteNames, age: number): BuildingGraph {
+function siteGraph(site: SiteNames, age: number): BuildingGraph {
   const own = models(site, age), { name, text, does } = site.ages[age];
   const listFaceKey: GraphTile[] = [
     { ...tile("X1", "X", ["X", null, null, null], 4), isFrise: false }, { ...tile("X4", "X", all("X"), 1), isFrise: false },
@@ -161,7 +125,7 @@ export function siteGraph(site: SiteNames, age: number): BuildingGraph {
 }
 
 /** The building of this age: the picture of each tile. `levels`: the levels a tile of a 2D kit has pictures of ("wall_0"). */
-export function siteRecipe(site: SiteNames, age: number, levels: (kit: string, tile: string) => number[] = () => [0]): BuildingRecipe {
+function siteRecipe(site: SiteNames, age: number, levels: (kit: string, tile: string) => number[] = () => [0]): BuildingRecipe {
   const { name, text, does } = site.ages[age], layers: Record<string, BuildingLayer> = {}, tiles: Record<string, BuildingTile> = {};
   const draw = (kit: string, pieces: string[]) => ({ variants: pieces.map((p) => ({ weight: 1, assets: levels(kit, p).map((h) => ({ key: `3d-${kit}_${p}_${h}`, keyR: 0, h })) })) });
   const one = (kit: string, at: number, cell = at + albumOf(site, Number(/\d/.exec(kit)?.[0])) * Math.max(0, SHEETS.indexOf(kit.slice(-2)))): BuildingTile => ({ draw: draw(kit, [`${PIECES[Math.floor(at / 3)]}_${at % 3}`]), look3d: { kit, overrides: { cell } } });
@@ -184,8 +148,15 @@ export function siteRecipe(site: SiteNames, age: number, levels: (kit: string, t
   tiles.HouseStart = sign?.flat ? { draw: start.draw } : start;
   layers.path = { kit3d: { kit: site.borrow?.[`ground${age}`]?.kit ?? `${site.kit}${age}_ground` } }, layers.H = { kit3d: { kit: signKit } };
   layers.grove = { kit3d: { kit: "research1_trees" } };
-  return { version: ASSEMBLE_VERSION, name, description: text, graph: `${site.id}${age}`, layers, tiles, growth: { phases: phases(does), sizes: [{ name: "small", grow: 1 }] }, seed3d: 1 };
+  return { version: ASSEMBLE_VERSION, name, description: text, graph: site.ages[age].graph ?? `${site.id}${age}`, layers, tiles, growth: { phases: phases(does), sizes: [{ name: "small", grow: 1 }] }, seed3d: 1 };
 }
 
-export const researchGraph = (age: ResearchAge): BuildingGraph => siteGraph(SITES, age);
-export const researchRecipe = (age: ResearchAge, levels?: (kit: string, tile: string) => number[]): BuildingRecipe => siteRecipe(SITES, age, levels);
+/** The graph of a quarter, by its id (`grow_craft5`). */
+export const quarterGraph = (id: string): BuildingGraph => siteGraph(QUARTERS[id].site, QUARTERS[id].age);
+/** Its building. */
+export function quarterRecipe(id: string, levels?: (kit: string, tile: string) => number[]): BuildingRecipe {
+  const { site, age } = QUARTERS[id], recipe = siteRecipe(site, age, levels), tiles = recipe.tiles ?? {};
+  // one ground for every age: the earlier ages take the tiles of this one, whose kits hold fewer tiles than theirs
+  if (site.ground === age) for (const name of Object.keys(tiles)) if (/^Ground\d/.test(name)) tiles[name] = structuredClone(tiles[name.replace(/\d/, String(age))]);
+  return recipe;
+}

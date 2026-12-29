@@ -1,6 +1,6 @@
 /**
  * The layout of a growing site: a court with a way round it, and buildings about them. The research buildings and the
- * homes share it, each with its own `Family` (researchKinds.ts, homesKinds.ts): its kinds, its courts, its manners.
+ * homes share it, each with its own `Family` (quarters/<name>.json): its kinds, its courts, its manners.
  *
  *   start      a sign at the gate, the way in and the core of the building's age (one to four tiles), the walk round it. A
  *              quarter of an older save stands about its court of five by five, and goes on as it did
@@ -40,7 +40,7 @@
  *   levels.ts     the levels of the ground, ways narrowed or gone round where they cannot be level
  */
 import type { GrowAnswer } from "../../../game/growTypes.ts";
-import { type Family, RESEARCH } from "./families/researchKinds.ts";
+import type { Family } from "./quarters/siteKinds.ts";
 import { close } from "./research/close.ts";
 import { readSite } from "./research/site.ts";
 import { reshape } from "./research/standing.ts";
@@ -52,7 +52,7 @@ import { layWays, streetPlan } from "./research/ways.ts";
 export type { Stamp } from "./research/types.ts";
 
 /** `heart` (a dungeon grown place by place, dungeonTown.ts): what is asked for stands about this tile rather than about the court. */
-export function researchGrow(age: number, ask: Ask, family: Family = RESEARCH): GrowAnswer {
+export function researchGrow(age: number, ask: Ask, family: Family): GrowAnswer {
   const site = readSite(age, ask, family);
   if (!ask.from && !layStart(site)) return { ok: false, why: "no_room" };
   site.side = site.stamps.find((s) => s.kind === site.startKind)!;

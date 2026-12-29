@@ -1,0 +1,44 @@
+{
+  "about": "The mining camp of age 2: the mines, all of one size, each on a deposit of its ore, the pit head, the miners' shelter and the small decorations. Pieces of the later ages are told as of age 2: the rules unlock them.",
+  "id": "grow_mine",
+  "kit": "mine",
+  "ages": {
+    "2": { "court": "pitcourt2", "name": "Le camp de mineurs", "text": "Age 2: a mining camp the player grows: the mines, the pit head and the miners' shelter.", "does": "ironmine" }
+  },
+  "manners": { "trees": 0.4, "winding": true, "everyDoor": true, "around": true },
+  "alias": { "yard": "pithead" },
+  "kinds": {
+    "pithead": { "age": 2, "w": 2, "d": 2, "tall": 1, "gives": "seats" },
+    "quarry": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "ironmine": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "coalmine": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "claypit": { "age": 2, "w": 3, "d": 3, "tall": 1, "gives": "work" },
+    "coppermine": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "miners": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "seats" },
+    "pump5": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "winch3": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work" },
+    "carter3": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "quay3" },
+    "smith4": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "works4" },
+    "track5": { "age": 2, "w": 2, "d": 2, "tall": 1, "gives": "work" },
+    "crusher6": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "vault6" },
+    "oilwell": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "drill7": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
+    "belt6": { "age": 2, "w": 1, "d": 1, "tall": 1, "gives": "thing" },
+    "wagons": { "age": 2, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "hues": { "work": "#b5623c", "seats": "#6fae5a", "thing": "#8a6a50" },
+  "art": { "pump5": "pump5", "belt6": "belt6", "winch3": "winch", "carter3": "orecart", "track5": "minetrack" },
+  "borrow": {
+    "oilwell": { "kit": "outdoor7_oilwell" },
+    "drill7": { "kit": "outdoor7_drill" },
+    "smith4": { "kit": "atelier4_smith4" },
+    "crusher6": { "kit": "atelier6_crusher6" },
+    "ground1": { "kit": "home2_ground" },
+    "ground2": { "kit": "home2_ground" },
+    "plants1": { "kit": "home2_plants" },
+    "plants2": { "kit": "home2_plants" },
+    "core2": { "kit": "home2_core", "at": [0] },
+    "sign": { "kit": "home2_sign", "at": [0] },
+    "pitcourt2": { "kit": "home2_well", "more": "home2_well_b" }
+  }
+}

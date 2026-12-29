@@ -1,6 +1,6 @@
 /**
  * The "quarters" kit: the growing works and homes of age 6, the research and the storage that go from age 5 to age 6
- * (building/grow/families/quarters6Kinds.ts). An album of tiles as the "research" kit, by quarter and kind. Pure.
+ * (building/grow/quarters/). An album of tiles as the "research" kit, by quarter and kind. Pure.
  */
 import { RESEARCH5_ANNEXES, STORE5_ANNEXES } from "./annexes5.ts";
 import { CRAFTS6_ANNEXES, HOMES6_ANNEXES } from "./annexes6.ts";

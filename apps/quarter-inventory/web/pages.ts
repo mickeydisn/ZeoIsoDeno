@@ -1,6 +1,6 @@
 /** The pages: the whole game, one page an age with its tabs, the rules of the quarters, every block. */
 import { h } from "../../../libs/web/dom.ts";
-import { familyOf } from "@iso-engine/generator/building/grow/families/siteFamilies.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import type { QuarterFamily } from "@iso-engine/game/quarterTypes.ts";
 import type { ObjectiveDef } from "@iso-engine/game/types.ts";
 import { chainView } from "./chain.ts";

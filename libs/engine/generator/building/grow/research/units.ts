@@ -1,6 +1,6 @@
 /** The units asked for, one after the other: which drawing, how many, what comes with them. Pure. */
 import { standOf } from "./stands.ts";
-import { drawingsOf } from "../families/researchKinds.ts";
+import { drawingsOf } from "../quarters/siteKinds.ts";
 import { hash, key, SIDES } from "./researchTiles.ts";
 import { addPiece } from "./pieces.ts";
 import { place } from "./place.ts";

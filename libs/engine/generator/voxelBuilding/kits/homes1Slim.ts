@@ -2,7 +2,7 @@
  * The homes of age 1 as houses two tiles wide: four kinds of huts, each drawn on the 8 tiles of a house (blockCells.ts,
  * `slimShape`). Two kinds of one group share the section
  * of every joint, so they may share a house. The kinds `hut`, `oval`, `twin` and
- * `longhut` of the growing homes (homesKinds.ts), in this order. Pure.
+ * `longhut` of the growing homes (quarters/home1.json), in this order. Pure.
  */
 import type { TileShape } from "../types.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";

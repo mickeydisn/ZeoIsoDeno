@@ -1,19 +1,17 @@
 /**
- * What a research building may grow, age by age (research.ts lays it out, researchGraph.ts writes its graph). As in the
- * storages, the kinds have an age, not the building: the one of age N knows the kinds of every age before. The kinds are
- * the models of voxelBuilding/kits/research<age>.ts, of the same size. Pure.
+ * The shapes of what a growing quarter is told by (quarters/<name>.json, read by quarters.ts): its kinds, its courts, its
+ * manners, its kits; and the few constants its layout (research.ts) and its graph (siteGraph.ts) share. Pure.
  */
+import type { Face } from "../../types.ts";
 import type { Body, Joint } from "../research/bodies.ts";
 
-export type ResearchAge = 1 | 2 | 3 | 4;
-
-/** One thing a site laid out by research.ts may grow. */
 /** How a tower stands on a house: the level its top begins at, over the ridge, the same drawing for each house (0: it is drawn whole), and which top. `flat`: the house is a podium with its flat roof at this height, and the tower stands there in place of what the house has on it. */
 export interface TowerHost {
   at: number;
   top?: number;
   flat?: number;
 }
+/** One thing a site laid out by research.ts may grow. */
 export interface SiteKind {
   age: number;
   /** Tiles along its front, and from its front to its back. */
@@ -51,6 +49,11 @@ export interface SiteKind {
   onto?: { kind: string; at: readonly [number, number] };
   /** What it gives, for the colours of the graph. */
   gives: string;
+  /** For the tests and who reads the file, the layout asks for none: the single building of the rules whose work it does, those it is drawn from, the age it is learnt at when its quarter goes on for two, its beds. */
+  work?: string;
+  from?: string;
+  opens?: number;
+  beds?: number;
 }
 /** The buildings laid out alike: their kinds, the court each age starts with, and how they stand. */
 export interface Family {
@@ -84,55 +87,8 @@ export interface Family {
 /** The drawings of a target of the rules. */
 export const drawingsOf = (family: Family | undefined, target: string): readonly string[] => [family?.alias?.[target] ?? target].flat();
 
-export interface ResearchKind extends SiteKind {
-  age: ResearchAge;
-  gives: "place" | "archive" | "garden" | "study" | "link" | "thing";
-}
-
-/** The halls the towers of age 3 are drawn with. */
-const HALLS = { script: { at: 3 }, long: { at: 3 }, wing: { at: 3 }, study5: { at: 4 } } satisfies Readonly<Record<string, TowerHost>>;
-export const RESEARCH_KINDS: Readonly<Record<string, ResearchKind>> = {
-  elder: { age: 1, w: 3, d: 3, tall: 2, gives: "place" },
-  stars: { age: 1, w: 3, d: 3, tall: 1, gives: "study" },
-  rack: { age: 1, w: 2, d: 2, tall: 1, gives: "garden" },
-  niche: { age: 1, w: 2, d: 2, tall: 1, gives: "archive" },
-  hides: { age: 1, w: 2, d: 2, tall: 1, gives: "study" },
-  totem: { age: 1, w: 5, d: 5, tall: 3, gives: "study" },
-  thing1: { age: 1, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  // a monument: one in a quarter, a free tile all round (voxelBuilding/kits/placed.ts)
-  hall: { age: 2, w: 6, d: 6, tall: 3, gives: "study" },
-  long: { age: 2, w: 3, d: 3, tall: 2, how: "hall", gives: "place" },
-  tower: { age: 2, w: 3, d: 3, tall: 4, how: "hall", roof: "long", tower: { long: { at: 0 } }, gives: "study" },
-  tablets: { age: 2, w: 2, d: 2, tall: 1, gives: "archive" },
-  inks: { age: 2, w: 2, d: 2, tall: 1, gives: "place" },
-  hives: { age: 2, w: 2, d: 2, tall: 1, gives: "garden" },
-  gallery2: { age: 2, w: 1, d: 1, tall: 1, how: "side", gives: "link" },
-  thing2: { age: 2, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  // a monument: one in a quarter, a free tile all round (voxelBuilding/kits/placed.ts)
-  belfry: { age: 3, w: 5, d: 5, tall: 6, gives: "study" },
-  script: { age: 3, w: 3, d: 3, tall: 3, how: "hall", plain: 2, gives: "place" },
-  library: { age: 3, w: 3, d: 4, tall: 4, how: "hall", roof: "script", head: 4, gives: "archive" },
-  alchemy: { age: 3, w: 3, d: 3, tall: 4, how: "hall", roof: "script", tower: HALLS, only: "Turn", gives: "place" },
-  loft: { age: 3, w: 3, d: 3, tall: 4, how: "hall", roof: "script", tower: HALLS, only: "Fork", gives: "archive" },
-  desks: { age: 3, w: 2, d: 2, tall: 1, gives: "study" },
-  herbs: { age: 3, w: 2, d: 2, tall: 1, gives: "garden" },
-  gallery3: { age: 3, w: 1, d: 1, tall: 1, how: "side", gives: "link" },
-  thing3: { age: 3, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-  // a monument: one in a quarter, a free tile all round (voxelBuilding/kits/placed.ts)
-  observatory: { age: 4, w: 5, d: 5, tall: 4, gives: "study" },
-  wing: { age: 4, w: 3, d: 3, tall: 2, how: "hall", plain: 2, gives: "place" },
-  dome: { age: 4, w: 5, d: 5, tall: 5, gives: "archive" },
-  scope: { age: 4, w: 3, d: 3, tall: 4, gives: "study" },
-  theatre: { age: 4, w: 4, d: 4, tall: 1, gives: "study" },
-  glass: { age: 4, w: 3, d: 4, tall: 2, gives: "garden" },
-  gallery4: { age: 4, w: 1, d: 1, tall: 1, how: "side", gives: "link" },
-  thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
-};
-
 /** The side of a court. */
 export const COURT_SIZE = 5;
-/** The court of a research building of before, five tiles by five. */
-export const COURT: Readonly<Record<ResearchAge, string>> = { 1: "circle", 2: "garden", 3: "garth", 4: "court" };
 /** The great court of each age as one more piece: five tiles by five, apart and low. Its tiles are those of the court. */
 export const plazas = (courts: Readonly<Record<number, string>>): Record<string, SiteKind> =>
   Object.fromEntries(Object.entries(courts).map(([age, court]) => [court, { age: +age, w: COURT_SIZE, d: COURT_SIZE, tall: 1, gives: "seats" }]));
@@ -143,7 +99,6 @@ export const familyWith = (own: Readonly<Record<string, SiteKind>>, courts: Read
   manners,
   bodies: Object.fromEntries(Object.entries(own).filter(([, k]) => k.how === "hall").map(([kind, k]): [string, Body] => [kind, { roof: k.roof ?? kind, plain: k.plain ?? 0, ...(k.between ? { passage: true } : {}), ...(k.head ? { head: k.head } : {}), ...(k.tower ? { tower: Object.keys(k.tower) } : {}), ...(k.side ? { side: true } : {}), ...(k.only ? { joint: k.only } : {}) }])),
 });
-export const RESEARCH: Family = familyWith(RESEARCH_KINDS, COURT, { trees: 0.4, network: 4 });
 /** What a new building starts with instead: a small core of its age, the walk round it. */
 export const coreOf = (age: number): string => `core${age}`;
 /** Its tiles along the front and from front to back, by age. */
@@ -155,4 +110,32 @@ export const HALL_DOORS: Readonly<Record<string, number>> = { Lone: 0, End: 0, L
 /** The looks of a thing and of a plant. */
 export const LOOKS = ["A", "B", "C"];
 
-export const researchUpTo = (age: number): string[] => Object.keys(RESEARCH_KINDS).filter((k) => RESEARCH_KINDS[k].age <= age);
+/** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
+export interface SiteNames {
+  family: Family;
+  kit: string;
+  id: string;
+  /** `does`: the kind its growth aims at by itself. `graph`: the file of its graph, when that is not its own name. */
+  ages: Readonly<Record<number, { name: string; text: string; does: string; graph?: string }>>;
+  /** The colour of what a kind gives, in the graph. */
+  hues: Readonly<Record<string, string>>;
+  /** Tiles in one kit, when its sheets would be too high with all an album holds; or that number for the kits of each age. */
+  album?: number | Readonly<Record<number, number>>;
+  /** Kinds whose own kit has another name than theirs. */
+  art?: Readonly<Record<string, string>>;
+  /** The tiles of the court that are walked. */
+  paved?: readonly number[];
+  /** The age whose paving and plants are laid whatever the age of what stands there. */
+  ground?: number;
+  /** A kind drawn with the pieces of older kits: for each of its tiles the kit, the piece and its turn. */
+  old?: Readonly<Record<string, readonly { kit: string; piece: string; turn: number }[]>>;
+  /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
+  over?: Readonly<Record<string, readonly [string, number]>>;
+  /**
+   * Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: `at`, the place in it
+   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell. `more`: the
+   * kit of its tiles from the 25th on, a kit holding 24. `album`: its tiles go on in the sheets `_b`, `_c`... of the kit,
+   * that many in each.
+   */
+  borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true; faces?: readonly Face[]; more?: string; album?: number }>>;
+}

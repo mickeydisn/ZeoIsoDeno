@@ -9,7 +9,7 @@ import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growTypes.t
 import type { Body } from "../research/bodies.ts";
 import { type DungeonId, LAYOUT, type Place, PLACES, type Range } from "./dungeonConfig.ts";
 import { researchGrow } from "../research.ts";
-import { type Family, familyWith, type SiteKind } from "../families/researchKinds.ts";
+import { type Family, familyWith, type SiteKind } from "../quarters/siteKinds.ts";
 import { cap } from "../research/researchTiles.ts";
 
 type Spot = [number, number];

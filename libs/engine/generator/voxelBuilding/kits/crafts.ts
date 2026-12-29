@@ -1,5 +1,5 @@
 /**
- * The "crafts" kit: the growing works of age 5 (building/grow/families/crafts5Kinds.ts, crafts5.ts) and of age 4 (craftsKinds.ts): halls under copper and glass, the
+ * The "crafts" kit: the growing works of age 5 (building/grow/quarters/craft5.json, crafts5.ts) and of age 4 (craft4.json): halls under copper and glass, the
  * trades, the windmill, the court of the clock tower. An album of tiles as the "research" kit. Pure.
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";

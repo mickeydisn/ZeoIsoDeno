@@ -1,0 +1,44 @@
+{
+  "about": "The storage of age 3. Its relay is a block of its own, one corner signed.",
+  "id": "grow_store",
+  "kit": "store",
+  "ages": {
+    "3": { "court": "storeyard3", "name": "Growing Warehouses", "text": "Age 3: timber halls, stone vaults and great barns two tiles wide, beside the stores of ages 1 and 2, with a carriers’ relay, yards, benches, lamps and a well.", "does": "timber" }
+  },
+  "manners": { "trees": 0.4, "winding": true, "everyDoor": true, "apart": 1.2, "around": true },
+  "alias": { "FP": "patio3" },
+  "takes": { "from": "store2", "first": true, "without": ["patio2"] },
+  "kinds": {
+    "relay": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "porters" },
+    "trade": { "age": 3, "w": 3, "d": 3, "tall": 4, "gives": "trade" },
+    "timber": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "hall3", "gives": "room" },
+    "strong": { "age": 3, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "vault3", "gives": "room" },
+    "barn": { "age": 3, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "hall3", "gives": "room" },
+    "patio3": { "age": 3, "w": 3, "d": 3, "tall": 1, "gives": "seats" }
+  },
+  "hues": { "room": "#c9a06a", "porters": "#6f9fc9", "trade": "#d9b03a", "seats": "#d8b97f", "thing": "#8a6a50" },
+  "borrow": {
+    "ground1": { "kit": "home3_ground" },
+    "plants1": { "kit": "home3_plants" },
+    "ground2": { "kit": "home3_ground" },
+    "plants2": { "kit": "home3_plants" },
+    "ground3": { "kit": "home3_ground" },
+    "plants3": { "kit": "home3_plants" },
+    "core3": { "kit": "warehouse3_base", "at": [3], "flat": true },
+    "patio3": { "kit": "warehouse3_yard", "at": [12, 14, 12, 14, 13, 14, 12, 14, 12], "flat": true },
+    "storeyard3": { "kit": "warehouse3_yard", "at": [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], "flat": true },
+    "sign": { "kit": "warehouse3_base", "at": [0], "flat": true },
+    "bench": { "kit": "warehouse3_bench", "at": [15, 16, 17], "flat": true },
+    "lamp": { "kit": "warehouse3_lamp", "at": [15, 16, 17], "flat": true },
+    "well": { "kit": "warehouse3_well", "at": [15, 16, 17], "flat": true },
+    "timber": { "kit": "storehouse3_timber" },
+    "strong": { "kit": "storehouse3_strong" },
+    "barn": { "kit": "storehouse3_barn" },
+    "trade": { "kit": "tradepost3_trade" },
+    "core2": null,
+    "relay": null
+  },
+  "old": {
+    "relay": [{ "kit": "warehouse3_relay", "piece": "corner", "turn": 1 }, { "kit": "warehouse3_relay", "piece": "corner-door", "turn": 2 }, { "kit": "warehouse3_relay", "piece": "corner", "turn": 0 }, { "kit": "warehouse3_relay_sign", "piece": "corner", "turn": 3 }]
+  }
+}

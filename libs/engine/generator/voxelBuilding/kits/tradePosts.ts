@@ -6,7 +6,7 @@
  * Age 3 (three by three): the gabled house of a guild, blond stone below, timber above, its hoist and its horse cart.
  * Age 4 (four by three): a guildhall of brick and ochre stone with a belfry, stalls on both sides, a covered wagon.
  * Age 5 (four by three): an exchange under a vault of zinc and glass between two pavilions, wagons on their rails.
- * One album a kind, as "age1court"; the kit of each age is named in storeGraph.ts. Pure.
+ * One album a kind, as "age1court"; the kit of each age is named in grow/quarters/store*.json. Pure.
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import type { ParamTree, TileShape } from "../types.ts";

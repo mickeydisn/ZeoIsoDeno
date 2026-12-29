@@ -1,0 +1,38 @@
+{
+  "about": "The works of age 6. `from`: the single buildings of the rules each piece is made from; `opens`: the age it is learnt at. Tar, silos and steam stand away from the halls.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "6": { "court": "loop", "name": "La cité électrique", "text": "Age 6: halls under shells of ivory enamel ribbed with copper about a railcar on its loop, the makers of locomotives, wagons, dynamos, wire, magnets, bulbs and batteries against them, the mill, the cannery, the crystals and the ink apart.", "does": "hall6" }
+  },
+  "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
+  "takes": { "from": "craft5" },
+  "kinds": {
+    "hall6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 6, "how": "hall", "plain": 2, "gives": "hall" },
+    "hangar6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 6.5, "how": "hall", "plain": 2, "gives": "hall", "from": "locoworks, wagonworks" },
+    "gate6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 5.5, "how": "hall", "gives": "hall", "roof": "hall6", "between": true },
+    "loco6": { "age": 6, "opens": 6, "w": 3, "d": 7, "tall": 2.5, "how": "hall", "roof": "hangar6", "head": 7, "gives": "work", "from": "locoworks" },
+    "wagon6": { "age": 6, "opens": 6, "w": 3, "d": 5, "tall": 3, "how": "hall", "roof": "hangar6", "head": 5, "gives": "work", "from": "wagonworks" },
+    "dynamo6": { "age": 6, "opens": 6, "w": 3, "d": 5, "tall": 2.5, "how": "hall", "roof": "hall6", "head": 5, "gives": "work", "from": "dynamoworks" },
+    "wire6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 5.5, "how": "hall", "roof": "hall6", "head": 4, "gives": "work", "from": "wiremill" },
+    "can6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 5, "how": "hall", "roof": "hall6", "head": 4, "gives": "work", "from": "canworks" },
+    "magnet6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 3, "how": "hall", "gives": "work", "from": "magnetworks", "roof": "hall6", "tower": { "hall6": { "at": 3, "flat": 2.6 } }, "only": "Turn" },
+    "bulb6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 3.5, "how": "hall", "gives": "work", "from": "bulbworks", "roof": "hall6", "tower": { "hall6": { "at": 3, "flat": 2.2 } }, "only": "Fork" },
+    "battery6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 5, "how": "hall", "roof": "hall6", "head": 3, "gives": "work", "from": "batteryworks" },
+    "mill6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 6, "how": "hall", "roof": "hall6", "head": 4, "gives": "work", "from": "steammill" },
+    "cannery6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 5.5, "how": "hall", "roof": "hall6", "head": 4, "gives": "work", "from": "cannery" },
+    "sleeper6": { "age": 6, "opens": 6, "w": 4, "d": 3, "tall": 5, "gives": "work", "from": "sleeperyard" },
+    "crystal6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall6", "head": 3, "gives": "work", "from": "crystalgrower", "side": true },
+    "ink6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 3.5, "how": "hall", "roof": "hall6", "head": 3, "gives": "work", "from": "inkmaker", "side": true },
+    "silos6": { "age": 6, "opens": 6, "w": 4, "d": 3, "tall": 5.5, "gives": "work", "from": "steammill" },
+    "cool6": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "work", "from": "powerplant" },
+    "powerplant": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 5, "gives": "boost" },
+    "power6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "thing", "from": "powerplant, pole" },
+    "canteen6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "seats" },
+    "signal6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 3, "gives": "thing", "from": "station" },
+    "thing6": { "age": 6, "opens": 6, "w": 1, "d": 1, "tall": 1.5, "how": "thing", "gives": "thing" }
+  },
+  "album": { "1": 12, "2": 12, "3": 12, "4": 12, "5": 12, "6": 6, "7": 6 },
+  "ground": 6,
+  "pavedRim": true
+}

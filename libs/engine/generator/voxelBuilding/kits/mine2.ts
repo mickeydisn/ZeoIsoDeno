@@ -1,5 +1,5 @@
 /**
- * The mining camp of age 2 (grow/mine2Kinds.ts): what is not a mine of the game already (placed.ts). The pit head where
+ * The mining camp of age 2 (grow/quarters/mine2.json): what is not a mine of the game already (placed.ts). The pit head where
  * the ore is sorted, the miners' shelter, lanterns and wagons. The front is -y. Pure.
  */
 import { colours } from "./placed.ts";

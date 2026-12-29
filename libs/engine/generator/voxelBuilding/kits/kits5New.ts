@@ -1,6 +1,6 @@
 /**
  * The drawings of age 5 redone, by quarter (documents/refonte-ages/kits-age5.html says how). `ATTACHED5`: they
- * stood apart and end a wing of a house now, so their line in crafts5Kinds.ts or quarters6Kinds.ts changes too. Pure.
+ * stood apart and end a wing of a house now, so their line in quarters/craft5.json or craft6.json changes too. Pure.
  */
 import { HOMES5_NEW } from "./homes5New.ts";
 import { RESEARCH_STYLE } from "./labs6New.ts";

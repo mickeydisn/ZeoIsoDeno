@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
-import { familyOf } from "../../generator/building/grow/families/siteFamilies.ts";
+import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { faultsOf } from "../../generator/building/tests/quarterChecks.ts";
 import type { Ctx } from "../ctx.ts";

@@ -3,7 +3,7 @@
  * house, a field), else it is a whole building or a small thing, placed here. Pure.
  */
 import { type How, howOf } from "./stands.ts";
-import { LOOKS, type SiteKind } from "../families/researchKinds.ts";
+import { LOOKS, type SiteKind } from "../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { placeBody } from "./placeBody.ts";
 import { placeField } from "./placeField.ts";

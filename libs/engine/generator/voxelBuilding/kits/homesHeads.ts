@@ -7,7 +7,7 @@ import { door3, HOMES3 } from "./homes3.ts";
 import { HOMES4 } from "./homes4.ts";
 import { HOMES5 } from "./homes5.ts";
 import { archN, beam, box, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, roofY, spun, TAU, turned } from "./homesTools.ts";
-import { HOME_KINDS } from "../../building/grow/families/homesKinds.ts";
+import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { hostsOf, round, stones, type Tower, towerModels } from "./houseTower.ts";
 
 /** What a tower takes from its house: the tiles of its roof (with their `B` and `D`), the infill of its timber, its stones. */
@@ -121,6 +121,6 @@ const HOSTS: Record<string, [Model, Dress]> = {
   step4: [HOMES4.step4, SLATE], tall4: [HOMES4.tall4, SLATE], brick5: [HOMES5.brick5, { ...SLATE, stone: PALE }], block5: [HOMES5.block5, { ...SLATE, stone: PALE }],
 };
 export const HOMES_HEADS: Record<string, Model> = {
-  ...towerModels("turret3", hostsOf(HOME_KINDS.turret3.tower!, HOSTS), { Turn: roundTurret, Fork: belfryTurret }, [RED, SLATE]),
-  ...towerModels("turret4", hostsOf(HOME_KINDS.turret4.tower!, HOSTS), { Turn: pepperPot }, [SLATE]),
+  ...towerModels("turret3", hostsOf(FAMILIES.home1.own.turret3.tower!, HOSTS), { Turn: roundTurret, Fork: belfryTurret }, [RED, SLATE]),
+  ...towerModels("turret4", hostsOf(FAMILIES.home1.own.turret4.tower!, HOSTS), { Turn: pepperPot }, [SLATE]),
 };

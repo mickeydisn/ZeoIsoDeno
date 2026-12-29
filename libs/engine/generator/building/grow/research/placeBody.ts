@@ -3,7 +3,7 @@
  * weighed by `weigh`, then the cheapest.
  */
 import { type Body, type BodyTile, type Core, type Joint, jointAt, lineFits, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
-import type { SiteKind } from "../families/researchKinds.ts";
+import type { SiteKind } from "../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { beforeHeads, bounds, cheapest, growthOf, openGround, search, sizeOfHouse, wayRoom } from "./search.ts";
 import { markOf, type Site } from "./site.ts";

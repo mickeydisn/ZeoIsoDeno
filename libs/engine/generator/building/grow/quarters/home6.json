@@ -1,0 +1,31 @@
+{
+  "about": "The homes of age 6: houses that are podiums (`flat`) for what stands on their bends and crossings, the towers and the gardens apart.",
+  "id": "grow_home",
+  "kit": "home",
+  "ages": {
+    "6": { "court": "lagoon", "name": "Les jardins suspendus", "text": "Age 6: round houses whose floors are gardens about a lagoon of light, a tower of capsules, a spire of glass, the aerial tram, a winter garden and an open-air screen.", "does": "ring6" }
+  },
+  "manners": { "trees": 0.7, "winding": true, "everyDoor": true, "network": 4 },
+  "takes": { "from": "home5" },
+  "kinds": {
+    "ring6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "beds" },
+    "wave6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 5.5, "how": "hall", "gives": "beds" },
+    "prow6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 9, "how": "hall", "gives": "beds" },
+    "gate6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 5, "how": "hall", "gives": "beds", "roof": "ring6", "between": true },
+    "lift6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "link", "roof": "ring6", "tower": { "ring6": { "at": 3, "flat": 2.14 }, "wave6": { "at": 3, "flat": 2.14 }, "prow6": { "at": 3, "flat": 2.14 } }, "only": "Turn" },
+    "winter6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 2, "how": "hall", "roof": "ring6", "head": 3, "gives": "garden", "from": "crystalgrower", "side": true },
+    "bistro6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "gives": "seats", "roof": "ring6", "tower": { "ring6": { "at": 3, "flat": 2.14 }, "wave6": { "at": 3, "flat": 2.14 }, "prow6": { "at": 3, "flat": 2.14 } }, "only": "Fork" },
+    "pods6": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "beds", "from": "antenna" },
+    "spire6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 8, "gives": "beds", "from": "bulbworks" },
+    "twin6": { "age": 6, "opens": 6, "w": 4, "d": 3, "tall": 9, "gives": "beds" },
+    "hive6": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 5, "gives": "beds" },
+    "bubble6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 1.5, "gives": "beds" },
+    "tram6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "ring6", "head": 4, "gives": "link", "from": "station" },
+    "garden6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 1.5, "gives": "garden" },
+    "play6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "garden" },
+    "cinema6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 1.5, "gives": "seats" },
+    "thing6": { "age": 6, "opens": 6, "w": 1, "d": 1, "tall": 1.5, "how": "thing", "gives": "thing" }
+  },
+  "album": { "5": 12, "6": 6, "7": 6 },
+  "pavedRim": true
+}

@@ -1,7 +1,7 @@
 /**
  * The redrawn drawings of age 6, by quarter (documents/refonte-ages/kits-age6.html). Each group is spread last in
  * its quarter of QUARTER_MODELS (quarters.ts). Names and parts are those of the drawings they replace, but for the
- * `ATTACHED6`: they stood apart and end a wing of a house now, so their line in quarters6Kinds.ts changes too. Pure.
+ * `ATTACHED6`: they stood apart and end a wing of a house now, so their line in grow/quarters/*6.json changes too. Pure.
  */
 import { ANNEXES6_NEW } from "./annexes6New.ts";
 import { HALLS6_NEW } from "./halls6New.ts";
@@ -19,7 +19,7 @@ export const ATTACHED6: Readonly<Record<string, { of: string; roof: string; rows
   mill6: { of: "craft6", roof: "hall6", rows: 4 }, cannery6: { of: "craft6", roof: "hall6", rows: 4 }, ink6: { of: "craft6", roof: "hall6", rows: 3, side: true }, crystal6: { of: "craft6", roof: "hall6", rows: 3, side: true },
   tram6: { of: "home6", roof: "ring6", rows: 4 }, sky6: { of: "research5", roof: "lab6", rows: 3 }, volt6: { of: "research5", roof: "lab6", rows: 3, side: true }, wire6: { of: "research5", roof: "lab6", rows: 3, side: true },
 };
-/** The storage takes its silos, its cooling tower and its signal box from the kits of the works (quarters6Graph.ts, `borrow`). */
+/** The storage takes its silos, its cooling tower and its signal box from the kits of the works (grow/quarters/store5.json, `borrow`). */
 export const KITS6_NEW: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
   craft6: { ...HALLS6_NEW, ...CANS6_NEW, ...WORKS6_NEW, ...VATS6_NEW, ...ANNEXES6_NEW.craft6 }, home6: { ...TOWERS6_NEW, ...ANNEXES6_NEW.home6, ...HOMES6_NEW }, research5: { ...RESEARCH_STYLE, ...RESEARCH6_NEW },
 };

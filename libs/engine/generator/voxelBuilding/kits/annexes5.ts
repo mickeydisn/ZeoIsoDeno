@@ -4,8 +4,7 @@
  * Ends of a wing (`Head`), round, that leave from the side of a hall: `wire6` under its mast, `cellar5` under grass,
  * `jar5` and its giant jar. Pure.
  */
-import { HOME5_KINDS } from "../../building/grow/families/homes5Kinds.ts";
-import { RESEARCH5_KINDS, STORE5_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
+import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { ball, barrel, jar, post } from "./store5Old.ts";
 import { beam, box, cable, curve, cyl, disc, drawn, insulator, type Model, moved, portal, type Primitive, Q, rock, rod, round as rounded, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { gableY, hallRows, head } from "./headTools.ts";
@@ -59,7 +58,7 @@ const lift: Tower<string> = {
   },
 };
 const LIFT_HOSTS: Record<string, [Model, string]> = { town4: [HOMES4.town4, "roofT"], step4: [HOMES4.step4, "slate"], tall4: [HOMES4.tall4, "slate"], brick5: [HOMES5.brick5, "lagoon5"], block5: [HOMES5.block5, "mans5"] };
-export const HOMES5_ANNEXES: Record<string, Model> = towerModels("lift5", hostsOf(HOME5_KINDS.lift5.tower!, LIFT_HOSTS), { Fork: lift }, ["slate"]);
+export const HOMES5_ANNEXES: Record<string, Model> = towerModels("lift5", hostsOf(FAMILIES.home5.own.lift5.tower!, LIFT_HOSTS), { Fork: lift }, ["slate"]);
 
 // ---------- tape6: in a bend, a rotunda of ivory and glass, the great reels turning all round its head ----------
 /** A great reel seen along N, its back at y: flange, three windows on the tape, rim of brass, hub. */
@@ -195,6 +194,6 @@ function jars(): Primitive[] {
   return [...yard("cemB", "och6"), ...hallRows(DOCK5, [1], 0.5), ...brickEnd(0.46), ...about(drum, C), ...roller(0, C - a - 0.02, 0.42, 0.72, 0.12), ...jar(-1.2, -1.2, 0.02, 0.2, "red5"), ...jar(1.2, -1.2, 0.02, 0.22, "crate5"), ...jar(0.92, -1.32, 0.02, 0.12, "cem")];
 }
 
-export const RESEARCH5_TOWERS: Record<string, Model> = towerModels("tape6", hostsOf(RESEARCH5_KINDS.tape6.tower!, TAPE_HOSTS), { Turn: tape }, [null]);
+export const RESEARCH5_TOWERS: Record<string, Model> = towerModels("tape6", hostsOf(FAMILIES.research5.own.tape6.tower!, TAPE_HOSTS), { Turn: tape }, [null]);
 export const RESEARCH5_ANNEXES: Record<string, Model> = { wire6: head(3, wire) };
-export const STORE5_ANNEXES: Record<string, Model> = { ...towerModels("vault6", hostsOf(STORE5_KINDS.vault6.tower!, { dock5: [DOCK5, null] as [Model, null] }), { Turn: vault }, [null]), cellar5: head(3, cellar), jar5: head(3, jars) };
+export const STORE5_ANNEXES: Record<string, Model> = { ...towerModels("vault6", hostsOf(FAMILIES.store5.own.vault6.tower!, { dock5: [DOCK5, null] as [Model, null] }), { Turn: vault }, [null]), cellar5: head(3, cellar), jar5: head(3, jars) };

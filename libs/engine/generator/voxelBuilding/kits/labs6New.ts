@@ -6,7 +6,7 @@
 import { polyNormal } from "../../../asset/voxelEnv/primitives.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import { tape, telegraph, yard } from "./annexes5.ts";
-import { RESEARCH5_KINDS } from "../../building/grow/families/quarters6Kinds.ts";
+import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { brickFloor, dress6, window6 } from "./dress6New.ts";
 import { hostsOf, round as faces, type Tower, towerModels } from "./houseTower.ts";
 import { RESEARCH3 } from "./research3.ts";
@@ -100,4 +100,4 @@ function brainFoot(prims: Primitive[]): Primitive[] {
   return out;
 }
 /** Its models are in RESEARCH_MODELS (research.ts). */
-export const RESEARCH_TOWERS_STYLE: Readonly<Record<string, Model>> = towerModels("tape6", hostsOf(RESEARCH5_KINDS.tape6.tower!, { study5: [inSlate(study5), null], wing: [RESEARCH4.wing, null], script: [RESEARCH3.script, null] }), { Turn: reels }, [null]);
+export const RESEARCH_TOWERS_STYLE: Readonly<Record<string, Model>> = towerModels("tape6", hostsOf(FAMILIES.research5.own.tape6.tower!, { study5: [inSlate(study5), null], wing: [RESEARCH4.wing, null], script: [RESEARCH3.script, null] }), { Turn: reels }, [null]);
