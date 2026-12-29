@@ -19,7 +19,7 @@ import { Touch } from "./touch.ts";
 import { type Choice, Ui } from "./ui.ts";
 import { tempo } from "./tempo.ts";
 
-/** The map of the game: its meadow is the ground here. The one world of the demonstrator. */
+/** The map of the game: its meadow is the ground here. The one world of the demonstrator. The keys keep the old name of the app: what is saved stays. */
 const MAP = "bois-vallee", KEY = "quarter-demo:ground", CONFIG = "quarter-demo:config", WORLD = "one";
 
 /** The browser's store under a prefix of its own: the games of the game are never seen nor written. */

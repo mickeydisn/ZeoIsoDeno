@@ -15,6 +15,10 @@ import necropolis from "./necropolis.json" with { type: "json" };
 import { type Landmark, rect } from "./dungeonTools.ts";
 
 export type DungeonId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";
+/** How much of a dungeon is grown; "large" is the whole of it. */
+export type DungeonSize = "small" | "medium" | "large";
+/** How uneven its ground is; "gentle" is the ground of the game. */
+export type DungeonRelief = "flat" | "gentle" | "rough" | "steep";
 export interface DungeonDef {
   age: number;
   name: string;
@@ -92,12 +96,20 @@ const dungeonShape = shape({
   city: shape({ reach: num, grow: num, ruins: num }),
 });
 const range = shape({ min: num, max: num });
+const size = shape({ centres: num, far: num, greats: num, masses: num });
+// the middle height, how much it climbs to the back, its waves along x and along y (height, turn a tile), and how
+// many levels a terrace is high: slopes of one step a tile join them;
+// `soft`: how many times the ground is smoothed, what must be flat then at its mean height (0: at its lowest)
+const relief = shape({ rise: num, tilt: num, waves: list(pair), terrace: num, soft: num });
 const layoutShape = shape({
   retries: num,
   // six centres: the layout names them by their place in the list
   centres: shape({ angles: list(num, 6), angleSpread: num, distance: range }),
   farCentre: shape({ distance: range }),
   courtRadius: shape({ middle: num, centre: range, side: range }),
+  // how many of the centres, whether the far one too, the most great works at the ends, the share of the masses of rock
+  sizes: shape({ small: size, medium: size, large: size }),
+  reliefs: shape({ flat: relief, gentle: relief, rough: relief, steep: relief }),
 });
 
 interface DungeonFile {

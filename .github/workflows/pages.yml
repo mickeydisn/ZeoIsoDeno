@@ -1,7 +1,7 @@
 name: pages
 
 # The demonstrator of the quarters as plain files, on the branch gh-pages:
-# https://mickeydisn.github.io/ZeoIsoDeno/quarter-demo/
+# https://mickeydisn.github.io/ZeoIsoDeno/demo-quarter/
 # Once, in the settings of the repository: Pages, "Deploy from a branch", gh-pages, / (root).
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 jobs:
-  quarter-demo:
+  demo-quarter:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,7 +36,7 @@ jobs:
       - name: Write the site
         run: |
           export NO_COLOR=1
-          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/quarter-demo/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
+          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/demo-quarter/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
           # it failed once on its first run, then never again: one more try
           write || { cat site.log; write; } || {
             cat site.log

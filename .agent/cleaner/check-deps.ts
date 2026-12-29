@@ -16,7 +16,7 @@ const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
   "@iso-engine/": "libs/engine/",
 };
-const GAME_PAGES = ["apps/game-iso2", "apps/quarter-demo"];
+const GAME_PAGES = ["apps/game-iso2", "apps/demo-quarter", "apps/demo-dungeon"];
 const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent", ".claude"];
 
 const files: string[] = [];
@@ -52,8 +52,8 @@ const isTest = (f: string) => /(^|\/)tests\//.test(f) || /_test\.ts$/.test(f);
 
 /** The 2D apps that may show a 3D preview, through libs/3d only (owner's choice, 19/12/2026). */
 const VOXEL_APPS = ["apps/asset-voxel-env", "apps/asset-voxel-building-kit", "apps/asset-voxel-rigger", "apps/building-config"];
-/** The page of the 3D: the editor of the single buildings. */
-const APPS_3D = ["apps/asset-voxel-building"];
+/** The pages of the 3D: the editor of the single buildings, the walk in the dungeons. */
+const APPS_3D = ["apps/asset-voxel-building", "apps/demo-dungeon"];
 /** The 3D: what only the 3D needs is in a `3d/` folder of libs and iso-game, and in its page. */
 const is3d = (m: string) => m === "libs/3d" || m === "iso-game/3d" || APPS_3D.includes(m);
 

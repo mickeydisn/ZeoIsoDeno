@@ -6,7 +6,7 @@ import { reduceSheets } from "../reduce.ts";
 /** What a script of a site at this address really asks for, once the shim has run before it. */
 function askedFrom(site: string, urls: string[]): string[] {
   const asked: string[] = [], page = { fetch: (u: string) => void asked.push(u) as unknown };
-  new Function("globalThis", SHIM.replace("import.meta.url", JSON.stringify(`${site}quarter-demo/js/main.js`)))(page);
+  new Function("globalThis", SHIM.replace("import.meta.url", JSON.stringify(`${site}demo-quarter/js/main.js`)))(page);
   for (const u of urls) page.fetch(u);
   return asked;
 }

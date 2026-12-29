@@ -49,7 +49,7 @@ The full target tree, folder by folder, and where each feature lives:
 | **libs/web**         | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **libs/server**      | ✓ | ✗ | ✓ | ✗ | ✗ (reads files at run time) | ✗ |
 | **iso-game**         | ✓ | ✗ | ✗ | ✓ (its layers) | ✗ (fetch at run time) | ✗ |
-| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso2` and `apps/quarter-demo`, only `protocol/`, `runtime/` + `page/` | ✗ (reads through the store) | ✗ **never another app** |
+| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso2` and `apps/demo-quarter`, only `protocol/`, `runtime/` + `page/` | ✗ (reads through the store) | ✗ **never another app** |
 | **webServer.ts**     | `config/paths` | ✗ | ✓ | ✗ | ✗ | ✓ (`serve.ts` only) |
 
 Nothing in this table may import the 3D side (`libs/3d/`, `iso-game/3d/`), with
@@ -114,7 +114,7 @@ What is 2D and what is 3D:
 | **R2** | `libs/engine/` imports nothing outside `libs/engine/` and stays pure (no `Deno.`, DOM, `fetch`, canvas). |
 | **R3** | `iso-game/` imports only `iso-game/` and `libs/engine/`. |
 | **R4** | An app never imports another app. Code two apps need moves to `libs/`. |
-| **R5** | Only the game pages reach the game: `apps/game-iso2` and `apps/quarter-demo` (relative imports only, never `@game-page/`) through `iso-game/protocol/`, `iso-game/runtime/` and `iso-game/page/`, Voxel Building through `iso-game/3d/`. An editor that needs game code means that code belongs in `libs/engine/`. |
+| **R5** | Only the game pages reach the game: `apps/game-iso2` and `apps/demo-quarter` (relative imports only, never `@game-page/`) through `iso-game/protocol/`, `iso-game/runtime/` and `iso-game/page/`, Voxel Building through `iso-game/3d/`. An editor that needs game code means that code belongs in `libs/engine/`. |
 | **R6** | No code `import`s a file of `iso-config/`. Configs are read at run time (config store on the server, `fetch` in the page or the worker). Only an app's own tests may read real configs. |
 | **R7** | `libs/web/` and `libs/server/` never import each other. |
 | **R8** | Inside `libs/engine/`, the layer order of 2.2. |

@@ -6,11 +6,11 @@
  * in the rules, not in the game yet. What a dungeon is made of is said in dungeons/*.json (dungeonConfig.ts).
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
-import { type DungeonId, DUNGEONS, LAYOUT } from "./dungeonConfig.ts";
+import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, LAYOUT } from "./dungeonConfig.ts";
 import { type Cell, CELL, cell, type Decor, type DungeonThing, forecourts, furnisher, grower, key, rect, SIDES } from "./dungeonTools.ts";
 import { growTown } from "./dungeonTown.ts";
 
-export { type DungeonId, DUNGEONS };
+export { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize };
 export * from "./dungeonTools.ts";
 
 export interface DungeonLayout {
@@ -37,12 +37,12 @@ export interface DungeonLayout {
   level: number[];
 }
 
-export function dungeonLayout(id: DungeonId, seed: number): DungeonLayout {
+export function dungeonLayout(id: DungeonId, seed: number, size: DungeonSize = "large", relief: DungeonRelief = "gentle"): DungeonLayout {
   const def = DUNGEONS[id];
   if (!def) throw new Error(`no dungeon ${id}`);
   // the larger ones may shut a way with a great work: then another throw of the same seed
   for (let n = 0; ; n++) {
-    const o = throwLayout(id, seed, n ? `dungeon ${id} ${n}` : `dungeon ${id}`);
+    const o = throwLayout(id, seed, n ? `dungeon ${id} ${n}` : `dungeon ${id}`, size, relief);
     if (n === LAYOUT.retries || open(o)) return o;
   }
 }
@@ -63,13 +63,13 @@ function open(o: DungeonLayout): boolean {
   return true;
 }
 
-function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
+function throwLayout(id: DungeonId, seed: number, salt: string, size: DungeonSize, relief: DungeonRelief): DungeonLayout {
   const def = DUNGEONS[id];
   const rng = subRng(seed, salt);
   const { floor, paths, add, court, way } = grower(rng);
 
   // the town grows of itself, centre after centre: its ground is what was laid for it
-  const town = growTown(id, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way });
+  const town = growTown(id, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way }, size);
   // (one throw kept, so that a seed still gives the same place)
   rng();
 
@@ -177,7 +177,7 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   add(things.flatMap((t) => t.solid), taken);
 
   // full masses of rock along the ways
-  for (let i = 0; i < def.masses; i++) {
+  for (let i = 0; i < Math.round(def.masses * LAYOUT.sizes[size].masses); i++) {
     const w = i < 5 ? 4 : 3, p = room(w);
     if (p) put("mass", p[0], p[1], w, w, 0, rect(0, 0, w, w), false);
   }
@@ -215,12 +215,38 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   const courts = front.courts.map(move), decor = front.decor.map((d) => ({ kind: d.kind, cells: d.cells.map(move) }));
   const stops = new Set(things.flatMap((t) => t.solid).map(key));
   const yards = [...yard].map(cell).map(move), around = [...round].map(cell).map(move);
-  const level = levels(ground, things, entries, yards, w, h, rng);
+  const level = levels(ground, things, entries, yards, w, h, rng, relief);
   return { id, w, h, ground, wall: walls, entrances, gates: entries, paths: [...paths].map(cell).filter((c) => floor.has(key(c))).map(move).filter((c) => !stops.has(key(c))), yards, ring: around, things, courts, decor, level };
 }
 
+/** The heights smoothed `times` over, each group of tiles at its mean: hills and hollows about what is flat, no cliffs. */
+function softened(ground: Cell[], group: Map<string, string>, raw: (x: number, y: number) => number, times: number): (x: number, y: number) => number {
+  let at = new Map(ground.map(([x, y]) => [key([x, y]), raw(x, y)]));
+  const level = () => {
+    const sums = new Map<string, [number, number]>();
+    for (const [k, z] of at) {
+      const s = sums.get(group.get(k)!) ?? [0, 0];
+      sums.set(group.get(k)!, [s[0] + z, s[1] + 1]);
+    }
+    for (const k of at.keys()) { const [z, n] = sums.get(group.get(k)!)!; at.set(k, z / n); }
+  };
+  level();
+  for (let t = 0; t < times; t++) {
+    // over five tiles, along x then along y
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      at = new Map(ground.map(([x, y]) => {
+        const near = [-2, -1, 0, 1, 2].map((d) => at.get(key([x + dx * d, y + dy * d]))).filter((z) => z !== undefined) as number[];
+        return [key([x, y]), near.reduce((s, z) => s + z, 0) / near.length];
+      }));
+    }
+    level();
+  }
+  return (x, y) => at.get(key([x, y]))!;
+}
+
 /** Terraces rising to the back; a thing and a gate stand flat; one step at most between neighbours. */
-function levels(ground: Cell[], things: DungeonThing[], gates: DungeonLayout["gates"], yards: Cell[], w: number, h: number, rng: () => number): number[] {
+function levels(ground: Cell[], things: DungeonThing[], gates: DungeonLayout["gates"], yards: Cell[], w: number, h: number, rng: () => number, relief: DungeonRelief): number[] {
+  const { rise, tilt, waves: [across = [0, 0], along = [0, 0]], terrace, soft } = LAYOUT.reliefs[relief];
   const a = rng() * 6.283, b = rng() * 6.283, group = new Map<string, string>(ground.map((c) => [key(c), key(c)]));
   const flat = (cells: Cell[], name: string) => cells.forEach((c) => group.has(key(c)) && group.set(key(c), name));
   things.forEach((t, i) => flat(t.kind === "mass" ? [] : t.tiles ? t.solid : rect(t.x, t.y, t.w, t.h), `t${i}`));
@@ -233,10 +259,11 @@ function levels(ground: Cell[], things: DungeonThing[], gates: DungeonLayout["ga
     for (const [x, y] of part) for (const [dx, dy] of SIDES) if (left.delete(key([x + dx, y + dy]))) part.push([x + dx, y + dy]);
     flat(part, `y${n}`);
   }
-  const value = new Map<string, number>();
+  const value = new Map<string, number>(), raw = (x: number, y: number) =>
+    rise + (x + y - (w + h) / 2) * tilt + across[0] * Math.sin(x * across[1] + a) + along[0] * Math.sin(y * along[1] + b);
+  const height = soft ? softened(ground, group, raw, soft) : raw;
   for (const [x, y] of ground) {
-    const v = Math.max(0, Math.round(1.8 + (x + y - (w + h) / 2) * 0.045 + 1.2 * Math.sin(x * 0.1 + a) + 1.1 * Math.sin(y * 0.09 + b)));
-    const g = group.get(key([x, y]))!;
+    const v = Math.max(0, Math.round(height(x, y) / terrace) * terrace), g = group.get(key([x, y]))!;
     value.set(g, Math.min(v, value.get(g) ?? v));
   }
   for (let again = true; again;) {

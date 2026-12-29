@@ -1,6 +1,6 @@
-/** The Quarter Demo: its page and scripts are served, and the phone server only reads (writes get 405). */
+/** The Demo Quarter: its page and scripts are served, and the phone server only reads (writes get 405). */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { QUARTER_DEMO_MOUNT } from "../serve.ts";
+import { DEMO_QUARTER_MOUNT } from "../serve.ts";
 import { servePhone } from "../phone.ts";
 
 const freePort = (): number => {
@@ -36,10 +36,10 @@ Deno.test("the page is served as html with a viewport, and / leads to it", () =>
   withPhone(async (base) => {
     const root = await fetch(`${base}/`, { redirect: "manual" });
     assertEquals(root.status, 302);
-    assertEquals(new URL(root.headers.get("location")!, base).pathname, `${QUARTER_DEMO_MOUNT}/`);
+    assertEquals(new URL(root.headers.get("location")!, base).pathname, `${DEMO_QUARTER_MOUNT}/`);
     await root.body?.cancel();
 
-    const page = await fetch(`${base}${QUARTER_DEMO_MOUNT}/`);
+    const page = await fetch(`${base}${DEMO_QUARTER_MOUNT}/`);
     assertEquals(page.status, 200);
     assertStringIncludes(page.headers.get("content-type") ?? "", "text/html");
     assertStringIncludes(await page.text(), 'name="viewport"');
@@ -48,7 +48,7 @@ Deno.test("the page is served as html with a viewport, and / leads to it", () =>
 Deno.test("the scripts of the page compile and are served", () =>
   withPhone(async (base) => {
     for (const file of ["js/main.ts", "js/sceneWorker.ts", "js/growWorker.ts"]) {
-      const res = await fetch(`${base}${QUARTER_DEMO_MOUNT}/${file}`);
+      const res = await fetch(`${base}${DEMO_QUARTER_MOUNT}/${file}`);
       assertEquals(res.status, 200, file);
       await res.body?.cancel();
     }
@@ -76,7 +76,7 @@ Deno.test("only GET and HEAD: every write gets 405", () =>
       ["PUT", `${base}/game-rules/api/state`],
       ["POST", `${base}/building-config/api/kit2d`],
       ["PUT", `${base}/asset-voxel-env/api/sheets/x`],
-      ["DELETE", `${base}${QUARTER_DEMO_MOUNT}/`],
+      ["DELETE", `${base}${DEMO_QUARTER_MOUNT}/`],
     ] as const;
     for (const [method, url] of writes) {
       const res = await fetch(url, { method, body: method === "PUT" || method === "POST" ? "{}" : undefined });

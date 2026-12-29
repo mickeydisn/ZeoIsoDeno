@@ -10,12 +10,13 @@ import { projectModel, renderMesh } from "../../asset/voxelEnv/render.ts";
 import { facesToMesh, modelFaces } from "../../asset/voxelEnv/stylize.ts";
 import { GROUND_SETS, groundAround, SET_FIRST } from "../../game/groundSets.ts";
 import type { Raster } from "../../raster/raster.ts";
-import { CELL, type DungeonId, type DungeonLayout, dungeonLayout } from "../building/grow/dungeons/dungeonGraph.ts";
+import { CELL, type DungeonId, type DungeonLayout, dungeonLayout, type DungeonRelief, type DungeonSize } from "../building/grow/dungeons/dungeonGraph.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS, turnedThing } from "./kits/dungeons.ts";
 import { LATE_TALL } from "./kits/dungeonsLate.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";
 import { cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
 import { rock } from "./kits/homesTools.ts";
+import { tone } from "./tone.ts";
 import type { ColoredFace } from "./types.ts";
 
 type V = [number, number, number];
@@ -42,7 +43,7 @@ export interface DungeonScene {
 /** The height of one step of the relief. */
 export const LEVEL_Z = 0.32;
 
-export const tone = (hex: string, k: number): V => [1, 3, 5].map((i) => Math.min(1, (parseInt(hex.slice(i, i + 2), 16) / 255) * k)) as V;
+export { tone };
 
 /** The faces of these primitives, coloured from the dungeon palette, darker near the ground. */
 export function paint(prims: Prims, rng: () => number, place: (p: V) => V): ColoredFace[] {
@@ -197,14 +198,14 @@ function drop(x: number, y: number, [dx, dy]: readonly [number, number], z0: num
 
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-export function dungeonScene(id: string, seed: number): DungeonScene {
-  const { tiles, entrances } = build(id, seed);
+export function dungeonScene(id: string, seed: number, size?: DungeonSize, relief?: DungeonRelief): DungeonScene {
+  const { tiles, entrances } = build(id, seed, size, relief);
   return { tiles, entrances };
 }
 
 /** The scene, and which of its tiles (of the layout) are only ground spread past the fence. */
-function build(id: string, seed: number): DungeonScene & { spread: Set<string> } {
-  const o = dungeonLayout(id as DungeonId, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
+function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRelief): DungeonScene & { spread: Set<string> } {
+  const o = dungeonLayout(id as DungeonId, seed, size, relief), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
   const style = DUNGEON_STYLES[o.id], rng = subRng(seed, `drop ${o.id}`), inside = new Set(o.ground.map(key));
   // past the dungeon, the level of its nearest tile: no step at the fence
   const levelAt = (x: number, y: number): number => {
@@ -283,9 +284,9 @@ function build(id: string, seed: number): DungeonScene & { spread: Set<string> }
 /**
  * The whole dungeon in the mountain about it, seen in the game's iso view, `width` px wide at most; its size in tiles.
  */
-export function dungeonPicture(id: string, seed: number, width = 1600): { raster: Raster; w: number; h: number; gates: number } {
-  const o = dungeonLayout(id as DungeonId, seed), style = DUNGEON_STYLES[o.id], rng = subRng(seed, `land ${o.id}`);
-  const scene = build(id, seed), inside = new Set(o.ground.map(key)), coat = coats(o, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
+export function dungeonPicture(id: string, seed: number, width = 1600, size?: DungeonSize): { raster: Raster; w: number; h: number; gates: number } {
+  const o = dungeonLayout(id as DungeonId, seed, size), style = DUNGEON_STYLES[o.id], rng = subRng(seed, `land ${o.id}`);
+  const scene = build(id, seed, size), inside = new Set(o.ground.map(key)), coat = coats(o, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
   const faces: ColoredFace[] = [];
   const height = new Map<string, number>();
   for (const t of scene.tiles) {

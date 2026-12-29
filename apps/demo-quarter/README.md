@@ -1,12 +1,12 @@
-# Quarter Demo
+# Demo Quarter
 
 A phone demonstrator of the growing quarters: place a quarter, add its pieces, and see what they give.
 
 ## Run
 
-- On this computer: `deno task start`, then open http://localhost:8090/quarter-demo/
+- On this computer: `deno task start`, then open http://localhost:8090/demo-quarter/
 - On a phone of the same wifi: `deno task demo`, then open an address it prints (port 8095). Writes get 405.
-- On the web: https://mickeydisn.github.io/ZeoIsoDeno/quarter-demo/, written by `pages.ts` at each push on `noel-2026`
+- On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-quarter/, written by `pages.ts` at each push on `noel-2026`
   (`.github/workflows/pages.yml`, branch `gh-pages`).
 
 ## Files

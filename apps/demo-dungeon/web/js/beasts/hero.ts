@@ -1,0 +1,101 @@
+/** What the player is in a fight: its life, its blow, the boosts it carries. Numbers of the fight are here and in LIFE. Pure. */
+import type { Arm, Boost } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import type { Role } from "./catalog.ts";
+
+export type Level = "easy" | "normal" | "hard";
+/** What a level of difficulty changes: the life of the beasts, the harm they do, how soon they strike again. */
+export const LEVELS: Record<Level, { name: string; life: number; harm: number; haste: number }> = {
+  easy: { name: "Facile", life: 0.7, harm: 0.5, haste: 0.8 },
+  normal: { name: "Normal", life: 1, harm: 0.75, haste: 1 },
+  hard: { name: "Difficile", life: 1.25, harm: 1, haste: 1.2 },
+};
+/** The life of each beast, at the normal level; a blow of the player takes HIT. */
+export const LIFE: Record<Role, number> = { hunter: 30, brute: 70, caster: 40, boss: 620 };
+export const HERO_LIFE = 100, HIT = 10;
+/** Its weapons: the sword it always has; the others are found, two in each dungeon (catalog.ts), and held for a while. */
+export type Weapon = "sword" | Arm;
+export interface Blow {
+  /** Seconds of a blow, when in it it lands; tiles it reaches; what it takes from a life. */
+  long: number;
+  lands: number;
+  reach: number;
+  harm: number;
+  /** A part of a turn (radians), all a line of so many tiles, something thrown, a bomb, a lightning from one to the next. */
+  shape: { open: number } | { wide: number } | { throws: number; speed: number; fan?: number; back?: boolean } | { blast: number } | { links: number };
+  /** The animation of the rigger, and how long the stick in it is (0: none). */
+  pose: string;
+  stick: number;
+  /** Seconds it stuns a beast that is not a boss, or slows any; what it gives back of life; a shield does not stop it. */
+  stuns?: number;
+  slows?: number;
+  drains?: number;
+  breaks?: boolean;
+}
+export const WEAPONS: Record<Weapon, Blow> = {
+  sword: { long: 0.38, lands: 0.13, reach: 1.7, harm: HIT, shape: { open: 2.4 }, pose: "Attack horizontal", stick: 1 },
+  // through all that stands in its line
+  lance: { long: 0.5, lands: 0.18, reach: 6, harm: 14, shape: { wide: 1.1 }, pose: "Jab", stick: 2 },
+  staff: { long: 0.34, lands: 0.1, reach: 11, harm: 9, shape: { throws: 1, speed: 15 }, pose: "Cast", stick: 1 },
+  // slow, all round, and what it strikes sees stars
+  hammer: { long: 0.72, lands: 0.3, reach: 2.4, harm: 21, shape: { open: 7 }, pose: "Attack vertical", stick: 1.5, stuns: 0.9, breaks: true },
+  // goes through, and comes back through
+  boomerang: { long: 0.62, lands: 0.16, reach: 7, harm: 9, shape: { throws: 1, speed: 13, back: true }, pose: "Throw", stick: 0 },
+  fan: { long: 0.44, lands: 0.14, reach: 6, harm: 5, shape: { throws: 5, speed: 14, fan: 0.8 }, pose: "Throw", stick: 0 },
+  // quick and close; it gives life back
+  dagger: { long: 0.2, lands: 0.07, reach: 1.6, harm: 6.5, shape: { open: 1.6 }, pose: "Jab", stick: 0.5, drains: 0.6 },
+  chain: { long: 0.46, lands: 0.16, reach: 6.5, harm: 10, shape: { links: 3 }, pose: "Cast", stick: 1 },
+  bomb: { long: 0.75, lands: 0.22, reach: 7, harm: 21, shape: { blast: 1.9 }, pose: "Throw", stick: 0, breaks: true },
+  frost: { long: 0.26, lands: 0.08, reach: 9, harm: 6, shape: { throws: 1, speed: 16 }, pose: "Aim", stick: 1, slows: 1.6 },
+};
+export const ARMS = Object.keys(WEAPONS).filter((w) => w !== "sword") as Arm[];
+const each = (seconds: number) => Object.fromEntries(ARMS.map((a) => [a, seconds])) as Record<Arm, number>;
+/** Seconds a boost lasts, what it does; life is given at once. */
+export const BOOST_TIME: Record<Boost, number> = { speed: 12, damage: 12, armor: 15, life: 0, ...each(15) };
+export const FASTER = 1.35, STRONGER = 2, TOUGHER = 0.5, CARE = 50;
+/** Seconds before a boost is back in its court (as long as it lasts, or more), and tiles from which it is taken. */
+export const BACK: Record<Boost, number> = { speed: 14, damage: 16, armor: 18, life: 20, ...each(18) }, TAKE = 1.3;
+
+export class Hero {
+  life = HERO_LIFE;
+  /** Seconds each boost still lasts. */
+  boosts: Record<Boost, number> = { speed: 0, damage: 0, armor: 0, life: 0, ...each(0) };
+  /** Seconds since its blow began, or null; the way it goes. */
+  swing: number | null = null;
+  angle = 0;
+  /** What it strikes with in this blow. */
+  held: Weapon = "sword";
+  /** Seconds since it was last struck. */
+  struck = 9;
+
+  get dead(): boolean {
+    return this.life <= 0;
+  }
+  has = (b: Boost): boolean => this.boosts[b] > 0;
+  get pace(): number {
+    return this.has("speed") ? FASTER : 1;
+  }
+  /** What the next blow is struck with. */
+  get weapon(): Weapon {
+    return ARMS.find(this.has) ?? "sword";
+  }
+  give(b: Boost): void {
+    // one weapon at a time: the last taken
+    if (b in WEAPONS) for (const a of ARMS) this.boosts[a] = 0;
+    this.boosts[b] = BOOST_TIME[b];
+    if (b === "life") this.heal(CARE);
+  }
+  heal(life: number): void {
+    this.life = Math.min(HERO_LIFE, this.life + life);
+  }
+  /** Loses life; how much. */
+  suffer(harm: number): number {
+    const lost = harm * (this.has("armor") ? TOUGHER : 1);
+    this.life = Math.max(0, this.life - lost), this.struck = 0;
+    return lost;
+  }
+  update(dt: number): void {
+    this.struck += dt;
+    for (const b of Object.keys(this.boosts) as Boost[]) this.boosts[b] = Math.max(0, this.boosts[b] - dt);
+    if (this.swing !== null && (this.swing += dt) >= WEAPONS[this.held].long) this.swing = null;
+  }
+}

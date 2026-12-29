@@ -16,7 +16,8 @@ import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
 import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
 import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
 import { buildingConfigRouter } from "./apps/building-config/serve.ts";
-import { quarterDemoRouter } from "./apps/quarter-demo/serve.ts";
+import { demoDungeonRouter } from "./apps/demo-dungeon/serve.ts";
+import { demoQuarterRouter } from "./apps/demo-quarter/serve.ts";
 import { quarterInventoryRouter } from "./apps/quarter-inventory/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
@@ -135,9 +136,12 @@ for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter,
   app.use(r.routes());
   app.use(r.allowedMethods());
 }
-// /quarter-demo/  (the growing quarters on a phone: a demonstrator; `deno task demo` serves it on the wifi)
-app.use(quarterDemoRouter.routes());
-app.use(quarterDemoRouter.allowedMethods());
+// /demo-quarter/  (the growing quarters on a phone: a demonstrator; `deno task demo` serves it on the wifi)
+app.use(demoQuarterRouter.routes());
+app.use(demoQuarterRouter.allowedMethods());
+// /demo-dungeon/  (a dungeon is chosen, it appears, one walks in it; `deno task demo-dungeon` serves it on the wifi)
+app.use(demoDungeonRouter.routes());
+app.use(demoDungeonRouter.allowedMethods());
 // /quarter-inventory/  (the game age by age: researches, story, quarters and blocks, computed in the page)
 app.use(quarterInventoryRouter.routes());
 app.use(quarterInventoryRouter.allowedMethods());

@@ -1,10 +1,11 @@
 /**
  * Writes the demonstrator as plain files, for a host that only serves files (GitHub Pages):
  *
- *   deno run -A apps/quarter-demo/pages.ts <folder>      (a new or empty one)
+ *   deno run -A apps/demo-quarter/pages.ts <folder>      (a new or empty one)
  *
  *   index.html                 leads to the demonstrator
- *   quarter-demo/              its page, its styles, and its three scripts in one file each
+ *   quarter-demo/              the old address: leads to the new one
+ *   demo-quarter/              its page, its styles, and its three scripts in one file each
  *   data/*.json                what the server answers, asked once here of the read-only server (phone.ts)
  *   img/asset-opti/            the sheets the quarters and their ground may draw, no other
  *   img/asset-reduced/4, 6/    the same made smaller for pixel art (reduce.ts); data/api_asset-config.json says which
@@ -51,8 +52,8 @@ export function sheetsOf(all: TypeAssetGroupConfig[], configs: BuildingConfig[])
 }
 
 async function bundle(name: string, out: string): Promise<void> {
-  const to = `${out}/quarter-demo/js/${name}.js`;
-  const done = await new Deno.Command(Deno.execPath(), { cwd: ROOT, args: ["bundle", "--no-lock", "--minify", "--platform=browser", "-o", to, `apps/quarter-demo/web/js/${name}.ts`], stderr: "piped" }).output();
+  const to = `${out}/demo-quarter/js/${name}.js`;
+  const done = await new Deno.Command(Deno.execPath(), { cwd: ROOT, args: ["bundle", "--no-lock", "--minify", "--platform=browser", "-o", to, `apps/demo-quarter/web/js/${name}.ts`], stderr: "piped" }).output();
   if (!done.success) throw new Error(new TextDecoder().decode(done.stderr));
   let text = await Deno.readTextFile(to);
   for (const s of SCRIPTS) text = text.replaceAll(`"./${s}.ts"`, `"./${s}.js"`);
@@ -90,12 +91,15 @@ async function answers(): Promise<{ files: Map<string, unknown>; groups: TypeAss
 }
 
 export async function writePages(out: string): Promise<{ sheets: number; mb: number; reduced: Reduced }> {
-  for (const d of ["quarter-demo/js", "quarter-demo/styles", "data"]) await Deno.mkdir(`${out}/${d}`, { recursive: true });
+  for (const d of ["demo-quarter/js", "demo-quarter/styles", "data"]) await Deno.mkdir(`${out}/${d}`, { recursive: true });
   const [{ files, groups }] = await Promise.all([answers(), ...SCRIPTS.map((s) => bundle(s, out))]);
-  const web = `${ROOT}apps/quarter-demo/web`, page = await Deno.readTextFile(`${web}/index.html`);
-  await Deno.writeTextFile(`${out}/quarter-demo/index.html`, page.replace("./js/main.ts", "./js/main.js"));
-  await Deno.copyFile(`${web}/styles/demo.css`, `${out}/quarter-demo/styles/demo.css`);
-  await Deno.writeTextFile(`${out}/index.html`, `<!DOCTYPE html><html lang="fr"><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=quarter-demo/"><title>ZeoIso</title><a href="quarter-demo/">Les quartiers</a></html>\n`);
+  const web = `${ROOT}apps/demo-quarter/web`, page = await Deno.readTextFile(`${web}/index.html`);
+  await Deno.writeTextFile(`${out}/demo-quarter/index.html`, page.replace("./js/main.ts", "./js/main.js"));
+  await Deno.copyFile(`${web}/styles/demo.css`, `${out}/demo-quarter/styles/demo.css`);
+  await Deno.writeTextFile(`${out}/index.html`, `<!DOCTYPE html><html lang="fr"><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=demo-quarter/"><title>ZeoIso</title><a href="demo-quarter/">Les quartiers</a></html>\n`);
+  // its address until 29/12/2026
+  await Deno.mkdir(`${out}/quarter-demo`);
+  await Deno.writeTextFile(`${out}/quarter-demo/index.html`, `<!DOCTYPE html><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=../demo-quarter/"><a href="../demo-quarter/">Les quartiers</a>\n`);
   await Deno.writeTextFile(`${out}/.nojekyll`, "");
   const sheets = new Set(groups.flatMap((g) => (g.images ?? []).map((i) => assetSrcPath(assetImageSrc(g, i)))));
   let bytes = 0;
@@ -112,7 +116,7 @@ export async function writePages(out: string): Promise<{ sheets: number; mb: num
 
 if (import.meta.main) {
   const [out] = Deno.args;
-  if (!out) throw new Error("Which folder? deno run -A apps/quarter-demo/pages.ts <folder>");
+  if (!out) throw new Error("Which folder? deno run -A apps/demo-quarter/pages.ts <folder>");
   try {
     if ([...Deno.readDirSync(out)].length) throw new Error(`${out} is not empty`);
   } catch (e) {

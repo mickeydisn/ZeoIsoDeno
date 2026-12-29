@@ -7,7 +7,7 @@
  */
 import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growTypes.ts";
 import type { Body } from "../research/bodies.ts";
-import { type DungeonId, LAYOUT, type Place, PLACES, type Range } from "./dungeonConfig.ts";
+import { type DungeonId, type DungeonSize, LAYOUT, type Place, PLACES, type Range } from "./dungeonConfig.ts";
 import { researchGrow } from "../research.ts";
 import { type Family, familyWith, type SiteKind } from "../quarters/siteKinds.ts";
 import { cap } from "../research/researchTiles.ts";
@@ -100,7 +100,7 @@ function fill(floor: Set<string>, box: readonly string[]): void {
  * Grows the place about one centre after the other: ways and courts for room, then the engine sets about that centre what
  * stands alone and the buildings, from what it had. Null: there is no room even to start.
  */
-export function growTown(id: DungeonId, seed: number, rng: () => number, ground: Ground): Town | null {
+export function growTown(id: DungeonId, seed: number, rng: () => number, ground: Ground, size: DungeonSize = "large"): Town | null {
   const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.greats, ...place.pieces];
   const { floor, paths, court, way } = ground, at = (x: number, y: number) => `${x},${y}`;
   const box = Array.from({ length: (2 * REACH + 1) ** 2 }, (_, i) => at(i % (2 * REACH + 1) - REACH, Math.floor(i / (2 * REACH + 1)) - REACH));
@@ -137,7 +137,7 @@ export function growTown(id: DungeonId, seed: number, rng: () => number, ground:
     done.push(...units.map((kind) => ({ kind, n: 1 })));
     return true;
   };
-  const greats = [...place.greats], stands = (stamp: string) => made.grown.some(([, , n]) => made.names[n] === `${cap(stamp)}Lone0`);
+  const wanted = LAYOUT.sizes[size], greats = place.greats.slice(0, wanted.greats), stands = (stamp: string) => made.grown.some(([, , n]) => made.names[n] === `${cap(stamp)}Lone0`);
   grow(middleOf(place));
 
   const within = ({ min, max }: Range) => min + Math.floor(rng() * (max - min + 1));
@@ -167,11 +167,13 @@ export function growTown(id: DungeonId, seed: number, rng: () => number, ground:
     }
     grow(unitsOf(place, i), to);
   };
-  const angles = centres.angles.map((a) => (a + (rng() - 0.5) * centres.angleSpread) * Math.PI / 180);
+  const angles = centres.angles.slice(0, wanted.centres).map((a) => (a + (rng() - 0.5) * centres.angleSpread) * Math.PI / 180);
   angles.forEach((a, i) => centre(polar([0, 0], a, 13), polar([0, 0], a, within(centres.distance)), a, i));
   // one more, farther out past one of those that are no gate's
-  const past = [1, 3, 4, 5][Math.floor(rng() * 4)], far = angles[past] + (rng() < 0.5 ? -0.35 : 0.35);
-  centre(hearts[past], polar(hearts[past], far, within(farCentre.distance)), far, angles.length);
+  if (wanted.far) {
+    const past = [1, 3, 4, 5][Math.floor(rng() * 4)], far = angles[past] + (rng() < 0.5 ? -0.35 : 0.35);
+    centre(hearts[past], polar(hearts[past], far, within(farCentre.distance)), far, angles.length);
+  }
   // a great work that found no room: about the earlier centres again
   for (const h of hearts) {
     if (!greats.length) break;

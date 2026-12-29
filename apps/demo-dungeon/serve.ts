@@ -1,0 +1,15 @@
+/**
+ * Serve the Demo Dungeon: /demo-dungeon/* -> apps/demo-dungeon/web/* (TS bundled on request). It reads no config: the
+ * dungeons are made in the page.
+ *
+ * In webServer.ts:  app.use(demoDungeonRouter.routes());
+ * Alone, also for a phone of the same wifi:  deno task demo-dungeon  (port 8097; PORT overrides it)
+ */
+import { defineWebApp } from "../../libs/server/webApp.ts";
+
+export const DEMO_DUNGEON_MOUNT = "/demo-dungeon";
+
+const app = defineWebApp(import.meta.url, { mount: DEMO_DUNGEON_MOUNT, port: 8097 });
+export const demoDungeonRouter = app.router;
+
+if (import.meta.main) await app.serve();

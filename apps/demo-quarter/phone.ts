@@ -1,5 +1,5 @@
 /**
- * A small READ ONLY server for a phone of the same wifi: the page of the Quarter Demo, and the
+ * A small READ ONLY server for a phone of the same wifi: the page of the Demo Quarter, and the
  * configs it reads (rules, buildings, map, plants, asset configs), gzipped when large.
  * Only GET and HEAD are answered; every other method gets 405.
  *
@@ -11,7 +11,7 @@ import { addVoxelEnvStateRoute } from "../../libs/server/voxel/voxelFiles.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
 import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
-import { quarterDemoRouter } from "./serve.ts";
+import { demoQuarterRouter } from "./serve.ts";
 
 const REPO_ROOT = pathFrom(import.meta.url, "../../");
 const GZIP_OVER = 50_000;
@@ -36,7 +36,7 @@ function jsonBytes(ctx: Context): Uint8Array | null {
 /** The address of every IPv4 that is not loopback, to open from a phone. */
 function addresses(port: number): string[] {
   const ips = Deno.networkInterfaces().filter((i) => i.family === "IPv4" && !i.address.startsWith("127."));
-  return [`http://localhost:${port}/quarter-demo/`, ...ips.map((i) => `http://${i.address}:${port}/quarter-demo/`)];
+  return [`http://localhost:${port}/demo-quarter/`, ...ips.map((i) => `http://${i.address}:${port}/demo-quarter/`)];
 }
 
 /** Listens until `signal` aborts. Prints the addresses to open (localhost, then the wifi ones). */
@@ -53,7 +53,7 @@ export async function servePhone(port: number, options: { hostname?: string; sig
     await next();
   });
   app.use(async (ctx, next) => {
-    if (ctx.request.url.pathname === "/") return void ctx.response.redirect("/quarter-demo/");
+    if (ctx.request.url.pathname === "/") return void ctx.response.redirect("/demo-quarter/");
     ctx.response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     ctx.response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
     await next();
@@ -84,7 +84,7 @@ export async function servePhone(port: number, options: { hostname?: string; sig
     }
   });
 
-  app.use(quarterDemoRouter.routes());
+  app.use(demoQuarterRouter.routes());
   app.use(api.routes());
   app.use(assetConfigRouter.routes());
 

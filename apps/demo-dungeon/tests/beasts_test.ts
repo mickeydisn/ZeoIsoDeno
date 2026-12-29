@@ -1,0 +1,245 @@
+/** The beasts of the Demo Dungeon: the field they all follow, what each role does, the two phases of the boss, their figures. */
+import { assert, assertEquals, assertNotEquals } from "@std/assert";
+import { SPECIES } from "../../../libs/3d/character/species.ts";
+import { Arena, type Beast } from "../web/js/beasts/arena.ts";
+import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
+import { type MoveId, MOVES } from "../web/js/beasts/moves.ts";
+import { FOLK, type Kind, type Role } from "../web/js/beasts/catalog.ts";
+import { fieldTo, follow, wayLeft } from "../web/js/beasts/field.ts";
+import { Figure } from "../web/js/beasts/figure.ts";
+import { ARMS, BACK, BOOST_TIME, HIT, type Level, type Weapon, WEAPONS } from "../web/js/beasts/hero.ts";
+import { RAGE } from "../web/js/beasts/minds.ts";
+import { type Grid, stands } from "../web/js/walk.ts";
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+
+/** Rows of a plan, the first the farthest along y: `#` stops, a number is a level. */
+function plan(...rows: string[]): Grid {
+  const w = rows[0].length, h = rows.length, all = rows.toReversed().join("");
+  return { x: 0, y: 0, w, h, level: Int16Array.from(all, (c) => Number(c) || 0), solid: Uint8Array.from(all, (c) => c === "#" ? 1 : 0) };
+}
+const court = (n: number) => plan("#".repeat(n), ...Array.from({ length: n - 2 }, () => `#${".".repeat(n - 2)}#`), "#".repeat(n));
+
+/** An arena with these beasts only. */
+function arena(grid: Grid, ...beasts: [Role, number, number][]): Arena {
+  const w = new Arena({ id: "camp", seed: 1, size: "small", grid, start: { x: 1.5, y: 1.5 }, boosts: [] });
+  w.beasts = [];
+  for (const [role, x, y] of beasts) w.add(role, { x, y }, 1);
+  return w;
+}
+/** Plays `seconds` with a player that stands there; the states each beast went through. */
+function play(w: Arena, seconds: number, x: number, y: number, each: (b: Beast) => void = () => {}): Set<string> {
+  const seen = new Set<string>();
+  for (let t = 0; t < seconds; t += 1 / 60) {
+    w.update(1 / 60, { x, y, z: 0, vx: 0, vy: 0 });
+    for (const b of w.beasts) seen.add(b.state), each(b);
+  }
+  return seen;
+}
+
+Deno.test("the field goes round walls and cliffs, and up it is away", () => {
+  const g = plan(".....", ".###.", ".....", "33333", "....."), f = fieldTo(g, 2.5, 2.5);
+  assertEquals(wayLeft(g, f, 2.5, 2.5), 0);
+  assertEquals(wayLeft(g, f, 2.5, 0.5), Infinity, "the cliff");
+  assert(wayLeft(g, f, 2.5, 4.5) >= 5, "through the wall");
+  const near = follow(g, f, 1.5, 4.5)!, far = follow(g, f, 1.5, 2.5, true)!;
+  assert(wayLeft(g, f, near.x, near.y) < wayLeft(g, f, 1.5, 4.5) && wayLeft(g, f, far.x, far.y) > wayLeft(g, f, 1.5, 2.5));
+});
+
+Deno.test("a pack circles, and leaps one at a time", () => {
+  const w = arena(court(24), ["hunter", 12, 15], ["hunter", 11, 15], ["hunter", 13, 15]);
+  let most = 0, touched = 0;
+  const seen = play(w, 12, 12, 9, () => (most = Math.max(most, w.beasts.filter((b) => b.state === "leap" && b.step < 2).length), touched += w.taken() ? 1 : 0, w.hero.life = 100));
+  assert(seen.has("leap"), [...seen].join());
+  assertEquals(most, 1);
+  assert(touched > 1, "nobody was hit");
+});
+
+/** One beast that has this move only, before a player that stands still. */
+function alone(role: Role, id: MoveId, x = 15, y = 19): [Arena, Beast] {
+  const w = arena(court(30), [role, x, y]), b = w.beasts[0];
+  b.kind = { ...b.kind, moves: [[id, "Cast"]], rage: undefined, stance: id === "dive" ? "hover" : "stalk", shield: false, trail: false };
+  return [w, b];
+}
+Deno.test("every move of the library is made, ends, and strikes one who stands still, by a monster and by a boss", () => {
+  for (const id of Object.keys(MOVES) as MoveId[]) {
+    if (id === "heal" || id === "revive") continue;
+    for (const role of ["brute", "boss"] as Role[]) {
+      // what bursts, bursts once
+      if (role === "boss" && ["fuse", "dive"].includes(id)) continue;
+      const [w, b] = alone(role, id);
+      let struck = 0, made = 0, was = "";
+      play(w, 14, 15, 14, () => (w.hero.life = 100, struck += w.taken() ? 1 : 0, made += b.state === id && was !== id ? 1 : 0, was = b.state));
+      // (one that needs a run-up is made once only: the beast is then beside the player)
+      assert(made > (id === "fuse" || MOVES[id].near > 0 ? 0 : 1) && b.last === id && struck > 0, `${role} ${id}: made ${made} times, struck ${struck}`);
+      assert([b.x, b.y, b.z, b.lift].every(Number.isFinite), id);
+    }
+  }
+});
+
+Deno.test("each dungeon has another boss, other monsters and other weapons", () => {
+  const all = Object.values(FOLK), ids = (k: Kind) => [...k.moves, "|", ...(k.rage ?? [])].map((m) => m[0]).join();
+  for (const role of ["hunter", "brute", "caster", "boss"] as Role[]) assertEquals(new Set(all.map((f) => ids(f[role]))).size, 7, role);
+  assertEquals(new Set(all.map((f) => f.arms.toSorted().join())).size, 7);
+  assertEquals(new Set(all.flatMap((f) => f.arms)).size, ARMS.length, "a weapon nobody finds");
+  const used = new Set(all.flatMap((f) => (["hunter", "brute", "caster", "boss"] as Role[]).flatMap((r) => [...f[r].moves, ...(f[r].rage ?? [])].map((m) => m[0]))));
+  assertEquals(Object.keys(MOVES).filter((m) => !used.has(m as MoveId)), []);
+});
+
+Deno.test("what fell is raised once, the wounded are healed, and what bursts strikes the others", () => {
+  const [w, b] = alone("caster", "revive"), o = w.add("brute", { x: 16, y: 21 }, 1);
+  w.wound(o, 9999);
+  play(w, 6, 15, 14, () => (w.hero.life = 100));
+  assert(o.risen && o.life > 0);
+  w.wound(o, 9999), play(w, 8, 15, 14, () => (w.hero.life = 100));
+  assertEquals(o.life, 0);
+  b.kind = { ...b.kind, moves: [["heal", "Cast"]] };
+  const hurt = w.add("brute", { x: 14, y: 22 }, 2);
+  hurt.life = 10, hurt.state = "stunned", hurt.daze = 99;
+  play(w, 3, 15, 14, () => (w.hero.life = 100));
+  assert(hurt.life > 15, `${hurt.life}`);
+  const [v, hound] = alone("hunter", "fuse", 15, 15.3), near = v.add("brute", { x: 16, y: 15.5 }, 9);
+  near.state = "stunned", near.daze = 99;
+  play(v, 3, 15, 14, () => (v.hero.life = 100));
+  assert(hound.life === 0 && near.life < near.whole);
+});
+
+Deno.test("a shield stops blows from before, not from behind, nor the hammer", () => {
+  const lost = (heading: number, held: Weapon) => {
+    const w = arena(court(16), ["brute", 8, 9.5]), b = w.beasts[0];
+    b.kind = { ...b.kind, shield: true };
+    w.update(0.001, { x: 8, y: 8, z: 0, vx: 0, vy: 0 });
+    b.heading = heading, w.wound(b, 10, held);
+    return b.whole - b.life;
+  };
+  assertEquals([lost(-Math.PI / 2, "sword"), lost(Math.PI / 2, "sword"), lost(-Math.PI / 2, "hammer")], [1, 10, 10]);
+});
+
+Deno.test("every weapon strikes what stands before the player; the cold slows, the dagger heals, the boomerang comes back", () => {
+  for (const arm of ARMS) {
+    const w = arena(court(20), ["brute", 7.2, 10]), b = w.beasts[0], prey = { x: 5.5, y: 10, z: 0, vx: 0, vy: 0 };
+    w.hero.give(arm), w.hero.life = 50, w.update(0.001, prey);
+    w.hero.struck = 9, assert(w.swing(0));
+    let slow = false, met = 0, life = b.life;
+    for (let t = 0; t < 90; t++) b.state = "stunned", b.clock = 0, b.daze = 9, w.update(1 / 60, prey), slow ||= b.slow > 0, met += b.life < life ? 1 : 0, life = b.life;
+    assert(b.life < b.whole, arm);
+    assertEquals([slow, w.hero.life > 50, met], [arm === "frost", arm === "dagger", arm === "boomerang" ? 2 : arm === "fan" ? met : 1], arm);
+    assertEquals(w.shots.length, 0, arm);
+  }
+});
+
+Deno.test("a blow takes life from what is before it, twice as much with the boost; the last ends it", () => {
+  const w = arena(court(16), ["brute", 8, 9.6], ["brute", 8, 5]), [front, back] = w.beasts, prey = { x: 8, y: 8, z: 0, vx: 0, vy: 0 };
+  const strike = () => (w.hero.life = 100, assert(w.swing(Math.PI / 2)), [...Array(30)].forEach(() => w.update(1 / 60, prey)));
+  w.update(1 / 60, prey);
+  strike();
+  assertEquals([front.whole - front.life, back.whole - back.life], [HIT, 0]);
+  w.hero.give("damage"), Object.assign(front, { x: 8, y: 9.6 }), strike();
+  assertEquals(front.whole - front.life, HIT * 3);
+  w.wound(front, 999);
+  assertEquals([front.state, front.life], ["dead", 0]);
+});
+
+Deno.test("the player falls, sooner without armour and at the hard level", () => {
+  const left = (level: Level, armor: boolean) => {
+    const w = new Arena({ id: "camp", seed: 1, size: "small", grid: court(10), start: { x: 1.5, y: 1.5 }, boosts: [] }, level);
+    if (armor) w.hero.give("armor");
+    w.update(0.01, { x: 5, y: 5, z: 0, vx: 0, vy: 0 });
+    assert(w.strike({ x: 4, y: 5 }, [5, 20]) && !w.strike({ x: 4, y: 5 }, [5, 20]), "struck twice at once");
+    return w.hero.life;
+  };
+  assertEquals([left("easy", false), left("normal", false), left("hard", false), left("normal", true)], [90, 85, 80, 92.5]);
+});
+
+Deno.test("a boost is taken in passing and comes back; it ends when the boss and all the others fell", () => {
+  const w = new Arena({ id: "camp", seed: 1, size: "small", grid: court(12), start: { x: 1.5, y: 1.5 }, boosts: [{ boost: "speed", x: 5, y: 5 }] }), at = { x: 6.4, y: 5.5, z: 0, vx: 0, vy: 0 };
+  w.beasts = [];
+  w.update(0.1, at);
+  assert(w.hero.pace === 1, "taken before it came");
+  w.update(9, null), w.update(0.1, at);
+  assert(w.hero.pace > 1 && w.gifts[0].away > 0);
+  for (let t = 0; t < BACK.speed - 1; t++) w.update(1, null);
+  assert(w.hero.pace === 1 && w.gifts[0].away > 0);
+  w.update(2, null);
+  assert(w.gifts[0].away <= 0);
+  const boss = w.add("boss", { x: 3, y: 3 }, 0), other = w.add("caster", { x: 9, y: 9 }, 1);
+  w.wound(boss, 9999);
+  assert(!w.won && other.life > 0, "won with a beast left");
+  w.wound(other, 9999);
+  assert(w.won);
+});
+
+Deno.test("a charge goes on past the player, and a wall stuns it", () => {
+  const [w, b] = alone("brute", "charge", 15, 20);
+  assert(play(w, 5, 15, 13).has("charge"));
+  // the player stepped aside: the wall is behind where it was
+  Object.assign(b, { state: "charge", last: "charge", step: 1, clock: 0, x: 8, y: 6, from: { x: 8, y: 6 }, aim: { x: 8, y: -3 } });
+  assert(play(w, 1.2, 20, 20).has("stunned"));
+});
+
+Deno.test("one who casts keeps away", () => {
+  const w = arena(court(26), ["caster", 13, 16]), b = w.beasts[0];
+  b.kind = { ...b.kind, stance: "keep", moves: [["bolt", "Cast"]] };
+  let shots = 0, close = 0;
+  play(w, 15, 13, 13, () => (w.hero.life = 100, shots = Math.max(shots, w.shots.length), close += w.time > 6 && b.near < 3 ? 1 : 0));
+  assert(shots > 0 && close < 120, `${shots} shots, ${close} times close`);
+});
+
+Deno.test("each boss goes into its rage once, with other moves, and forgets it when it is left", () => {
+  for (const id of Object.keys(FOLK) as DungeonId[]) {
+    const w = arena(court(30), ["boss", 15, 20]), b = w.beasts[0], { moves, rage } = FOLK[id].boss, keep = () => (w.hero.life = 100);
+    b.kind = FOLK[id].boss;
+    const first = play(w, 25, 15, 12, keep), calm = moves.map((m) => m[0]), wild = rage!.map((m) => m[0]);
+    assert(b.phase === 1 && first.has("breath") && calm.some((m) => first.has(m)) && !wild.some((m) => !calm.includes(m) && first.has(m)), `${id}: ${[...first].join()}`);
+    w.wound(b, b.life - b.whole * RAGE + 1);
+    const then = play(w, 25, 15, 12, keep);
+    assert((b.phase as number) === 2 && then.has("roar") && then.has("breath") && wild.some((m) => !calm.includes(m) && then.has(m)), `${id}: ${[...then].join()}`);
+    w.reset();
+    assertEquals([b.phase as number, b.state, b.x, b.y, b.life], [1, "rest", 15, 20, b.whole]);
+    for (let t = 0; t < 5; t += 1 / 60) w.update(1 / 60, null);
+    assert(b.state === "rest" && stands(w.grid, b, b.x, b.y, b.half));
+  }
+});
+
+Deno.test("each dungeon has its own four, and their figures play all their animations", () => {
+  const all = Object.values(FOLK).flatMap((f) => [f.hunter, f.brute, f.caster, f.boss]);
+  assertEquals(new Set(all.map((k) => k.species)).size, 28);
+  const w = arena(court(8)), glow = new THREE.Color("#ffffff");
+  for (const [id, folk] of Object.entries(FOLK)) {
+    for (const role of ["hunter", "brute", "caster", "boss"] as Role[]) {
+      const kind = folk[role], b = Object.assign(w.add(role, { x: 4, y: 4 }, 1), { kind }), figure = new Figure(b, glow);
+      assertEquals([SPECIES[kind.species].dungeon, SPECIES[kind.species].kind], [id, role === "boss" ? "boss" : "monster"], kind.species);
+      assertEquals(new Set(kind.emojis).size, role === "boss" ? 3 : 2, kind.species);
+      assert(figure.tall > 0.2 && figure.tall < 1.7, `${kind.species}: ${figure.tall} tall`);
+      const poses = new Set<string>();
+      for (const name of ["Idle", "Walk", "Run", "Dizzy", "Angry", "Tired", "Crouch", ...[...kind.moves, ...(kind.rage ?? [])].map((m) => m[1])]) {
+        b.pose = { name, at: 1.5 };
+        figure.update(99);
+        poses.add(figure.body.getObjectByName("chest")!.quaternion.toArray().map((v) => v.toFixed(2)).join() + figure.body.getObjectByName("shR")!.quaternion.toArray().map((v) => v.toFixed(2)).join());
+      }
+      assertNotEquals(poses.size, 1, kind.species);
+    }
+  }
+});
+
+Deno.test("the lance goes through all in its line, the staff strikes one from afar; a wall stops both; they do not last", () => {
+  const row = (weapon: "lance" | "staff", g: Grid) => {
+    const w = arena(g, ["brute", 5, 8], ["brute", 7, 8], ["brute", 5, 12]), prey = { x: 2.5, y: 8, z: 0, vx: 0, vy: 0 };
+    w.hero.give(weapon), w.update(0.001, prey);
+    assert(w.swing(0));
+    // the beasts stand still: only the blow is looked at
+    for (let t = 0; t < 30; t++) w.hero.life = 100, w.beasts.forEach((b) => (b.state = "stunned", b.clock = 0)), w.update(1 / 60, prey);
+    return w.beasts.map((b) => b.life < b.whole);
+  };
+  assertEquals(row("lance", court(16)), [true, true, false]);
+  assertEquals(row("staff", court(16)), [true, false, false]);
+  const wall = court(16);
+  for (let y = 0; y < 16; y++) wall.solid[y * 16 + 3] = 1;
+  assertEquals([row("lance", wall), row("staff", wall)], [[false, false, false], [false, false, false]]);
+  const w = arena(court(8));
+  w.hero.give("lance"), w.hero.give("staff");
+  assertEquals([w.hero.weapon, w.hero.has("lance")], ["staff", false]);
+  w.hero.update(BOOST_TIME.staff + 0.1);
+  assertEquals(w.hero.weapon, "sword");
+  assert(WEAPONS.lance.reach > WEAPONS.sword.reach);
+});

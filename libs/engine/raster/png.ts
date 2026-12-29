@@ -344,7 +344,7 @@ export async function encodePng(image: Raster): Promise<Uint8Array> {
   return out;
 }
 
-/** The chunk of a reduced sheet that holds the alpha map of the full one (quarter-demo/reduce.ts). */
+/** The chunk of a reduced sheet that holds the alpha map of the full one (demo-quarter/reduce.ts). */
 export const SOLID_CHUNK = "soLd";
 
 /** The PNG with one more chunk, before its end. */
