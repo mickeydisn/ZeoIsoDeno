@@ -2,7 +2,6 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { assert, assertEquals } from "@std/assert";
-import { DUNGEONS } from "../../../libs/engine/generator/building/grow/dungeonGraph.ts";
 import { buildCharacter } from "../../../libs/3d/character/buildCharacter.ts";
 import { ROLE_COLORS } from "../../../libs/3d/character/constants.ts";
 import { BOSSES } from "../../../libs/3d/character/bosses.ts";
@@ -11,12 +10,14 @@ import { loadRaw } from "../../../libs/3d/character/pose.ts";
 import { buildPresets } from "../../../libs/3d/character/presets.ts";
 import { createSpecies } from "../../../libs/3d/character/species.ts";
 
+/** dungeonGraph.ts: DungeonId. */
+const DUNGEONS = ["barrows", "camp", "necropolis", "cathedral", "foundry", "junction", "launchsite"];
 const ALL = { ...MONSTERS, ...BOSSES };
 
 Deno.test("two monsters and a boss for each dungeon, in colours that exist", () => {
   const homes = Object.values(MONSTERS).map((m) => m.dungeon!);
-  assertEquals([...homes].sort(), Object.keys(DUNGEONS).flatMap((d) => [d, d]).sort());
-  assertEquals(Object.values(BOSSES).map((b) => b.dungeon!).sort(), Object.keys(DUNGEONS).sort());
+  assertEquals(homes.sort(), DUNGEONS.flatMap((d) => [d, d]).sort());
+  assertEquals(Object.values(BOSSES).map((b) => b.dungeon!).sort(), DUNGEONS.toSorted());
   for (const [name, m] of Object.entries(ALL)) for (const [, role] of m.blocks!) assert(role in ROLE_COLORS && role in m.palette, `${name}: ${role}`);
 });
 
@@ -25,7 +26,7 @@ Deno.test("each monster plays every animation, and the human comes back whole af
   const presets = buildPresets(rig.joints, rig.jointNames);
   const look = () => JSON.stringify([
     rig.parts.map((m) => [m.userData.part, m.visible, m.position.toArray(), (m.geometry as THREE.BoxGeometry).parameters.width]),
-    rig.jointNames.map((n) => rig.joints[n].userData.base),
+    rig.jointNames.map((n) => rig.joints[n].userData.base), rig.stick.scale.x, rig.stick.position.y,
   ]);
   const size = () => {
     loadRaw(rig.joints, rig.jointNames, presets.Idle()[0]);
@@ -44,6 +45,7 @@ Deno.test("each monster plays every animation, and the human comes back whole af
     }
     const box = size();
     assert(box.max.y <= tallest && box.max.x - box.min.x <= tallest, `${name} is more than twice the player`);
+    if (name in BOSSES) assert(rig.stick.scale.x >= 1.5, `${name}: its weapon is a human's`);
     assert(Math.abs(box.min.y) < 1.6, `${name} stands at ${box.min.y}`);
     species.apply("Human");
     loadRaw(rig.joints, rig.jointNames, presets.Idle()[0]);

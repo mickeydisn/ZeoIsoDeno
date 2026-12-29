@@ -10,6 +10,7 @@ import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
 import { D2R } from "./constants.ts";
 import { BOSSES } from "./bosses.ts";
+import { CRITTERS } from "./critters.ts";
 import { MONSTERS } from "./monsters.ts";
 import type { Pose, Quat, Vec3 } from "./types.ts";
 
@@ -77,6 +78,8 @@ export interface SpeciesDef {
   move?: Record<string, Vec3>;
   /** Free blocks: horns, wings, plates... */
   blocks?: AddedBlock[];
+  /** Size of the stick (1: a human's), and so of its trail; by default it follows the right arm and hand. */
+  stick?: number;
   /** Monsters and bosses: the dungeon they live in (id of dungeonCatalogue.ts). */
   dungeon?: string;
   /** Groups the species menu; default "animal". */
@@ -539,7 +542,7 @@ for (const [name, def] of Object.entries(HUMANS)) {
   SPECIES[name] = { ...def, kind: "human" };
 }
 
-Object.assign(SPECIES, MONSTERS, BOSSES);
+Object.assign(SPECIES, MONSTERS, CRITTERS, BOSSES);
 
 /** Animals get softly rounded parts by default; humans only a little. */
 export const SPECIES_ROUND = 0.3;
@@ -581,6 +584,17 @@ export function createSpecies(
     return [m.userData.part as string, { mesh: m, block: [width, height, depth, ...m.position.toArray()] as Block }];
   }));
   const reshaped = new Set<string>();
+  const STICK_Y = rig.stick.position.y;
+
+  /** The stick in the middle of the right hand, as big as the arm that swings it. */
+  function fitStick(d: SpeciesDef) {
+    const long = (n: string) => Math.abs((joints[n].userData.base as number[])[1]);
+    const [handW, handH] = d.shape?.["wrR.0"] ?? d.shape?.["wr.0"] ?? base.get("wrR.0")!.block;
+    const human = Math.abs(defaults.elR[1]) + Math.abs(defaults.wrR[1]);
+    const size = d.stick ?? ((long("elR") + long("wrR")) / human + handW / base.get("wrR.0")!.block[0]) / 2;
+    rig.stick.scale.setScalar(size);
+    rig.stick.position.y = -handH / 2;
+  }
 
   /** Gives a block of the base body a size and a place; null hides it. applyStyles works from these. */
   function reshape(part: string, block: Block | null) {
@@ -652,6 +666,8 @@ export function createSpecies(
     for (const n of rig.jointNames) setBase(n, defaults[n]);
     for (const part of reshaped) reshape(part, base.get(part)!.block);
     reshaped.clear();
+    rig.stick.scale.setScalar(1);
+    rig.stick.position.y = STICK_Y;
   }
 
   function ear(
@@ -914,6 +930,7 @@ export function createSpecies(
     for (const [joint, [x, y, z]] of Object.entries(d.move ?? {})) {
       for (const [n, s] of sidesOf(joint)) setBase(n, [x * s, y, z]);
     }
+    if (d.shape) fitStick(d);
     for (const [joint, role, w, h, depth, x, y, z, turn] of d.blocks ?? []) {
       for (const [n, s] of sidesOf(joint)) {
         const m = add(joints[n], role, w, h, depth, x * s, y, z);

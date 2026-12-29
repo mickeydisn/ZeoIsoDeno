@@ -18,7 +18,8 @@ games that use it, and the choice is in the address (`?game=game-iso2`). It is w
 (`libs/engine/registry/gameUse.ts`, read from disk by `libs/server/asset/gameUse.ts`), never typed by hand.
 
 ## Monsters and bosses
-Two for each of the seven dungeons, group "Monsters" of the menu and of the list: `libs/3d/character/monsters.ts`.
+Three for each of the seven dungeons, group "Monsters" of the menu and of the list: two in
+`libs/3d/character/monsters.ts` and a small beast in `libs/3d/character/critters.ts`.
 One boss each, up to twice as high, group "Bosses": `libs/3d/character/bosses.ts`.
 Same joints as everybody, so every animation works; limb lengths, base blocks and free blocks make the body.
 

@@ -2,7 +2,7 @@
  * The bosses, one a dungeon (dungeonCatalogue.ts): built as the monsters are (monsters.ts).
  * Never more than twice the player, horns and tools included, up nor across: 34 units (the test measures it).
  */
-import { arms, legs, monster, NO_LEGS, ring } from "./monsters.ts";
+import { arms, legs, monster, NO_LEGS, OWN_WEAPON, ring } from "./monsters.ts";
 import type { AddedBlock, SpeciesDef } from "./species.ts";
 
 /** A flat ring round the joint, `slope`: how much it climbs towards x > 0. */
@@ -22,80 +22,73 @@ const batWing: AddedBlock[] = [
 
 /** A cooling tower: wide, narrow, wide; its steam. */
 const tower: AddedBlock[] = [
-  ...[[5, 2, 0], [4.2, 2, 1.9], [3.5, 2.4, 4], [4.1, 1.8, 6]].map(([w, h, y]): AddedBlock => ["2chest", y === 4 ? "metal" : "orange", w, h, w, 7.4, 4 + y, -4.6]),
-  ["2chest", "trim", 3, 0.4, 3, 7.4, 11, -4.6], ["2chest", "cloth", 2.4, 1.8, 2.4, 7.6, 12.4, -4.8, [0, 25, 0]], ["2chest", "cloth", 3.2, 2.2, 3, 8.4, 14.6, -5.2, [0, 50, 0]],
+  ...[[4.9, 0], [4.3, 1.4], [3.8, 2.8], [3.5, 4.2], [3.7, 5.6], [4.1, 6.6]].map(([w, y]): AddedBlock => ["2chest", y === 5.6 ? "shell" : "orange", w, 1.5, w, 7.4, 3.4 + y, -4.6]),
+  ["2chest", "trim", 3.2, 0.4, 3.2, 7.4, 10.8, -4.6], ["2chest", "cloth", 2.4, 1.8, 2.4, 7.6, 12.4, -4.8, [0, 25, 0]], ["2chest", "cloth", 3.2, 2.2, 3, 8.4, 14.6, -5.2, [0, 50, 0]],
 ];
 
-const boss = (...of: Parameters<typeof monster>): SpeciesDef => ({ ...monster(...of), kind: "boss" });
+/** `stick`: how long its weapon is, against the stick of a human (see SpeciesDef). */
+const boss = (stick: number, ...of: Parameters<typeof monster>): SpeciesDef => ({ ...monster(...of), kind: "boss", stick });
 
 export const BOSSES: Record<string, SpeciesDef> = {
   // ── Les Tertres des Premiers ──
-  /** The eldest of the mounds: a mammoth's skull and tusks on a mountain of fur, a totem for a staff. */
-  "Mammoth Shaman": boss("barrows", 0.12, {
-    skin: "#ece3c8", orange: "#6b4a30", belly: "#7d5a3c", grey: "#4a3323", sleeve: "#7d5a3c", glove: "#b08a68", dark: "#33241a",
-    eye: "#8dff7a", bone: "#f4ecd6", muzzle: "#d8ccaa", nose: "#1c1814", shell: "#6f8440", shellD: "#4f6230", hair: "#5a3d28", wood: "#8a6a48", cloth: "#a8442f", metal: "#8b8d88", hat: "#8a6446",
-  }, [arms(7.4, 4.8, 3.4, 4.2, 3.8, [3.4, 2.8, 3.6]), legs(2.8, 4, 3, 2.4, 4.4)], {
-    "hips.0": [9, 3, 6.6, 0, 0.5, 0], "waist.0": [10.4, 3.4, 7.6, 0, 1.2, 0.3], "chest.0": null, "chest.1": [12, 6, 8, 0, 3, -0.6], "neck.0": null,
-    "head.0": [6, 5.6, 5.2, 0, 2.6, 0], "head.4": [1, 1, 0.3, -2, 2.8, 2.85], "head.5": [1, 1, 0.3, 2, 2.8, 2.85],
-  }, { chest: [0, 2.6, 0], neck: [0, 4.4, 4.6] }, [
-    ["head", "skin", 5, 2.2, 4.4, 0, 6.2, -0.4], ["head", "muzzle", 3.4, 1, 3.2, 0, 7.6, -0.6], ["2head", "nose", 1.8, 2, 0.3, 1.9, 2.8, 2.6], ["head", "nose", 1.7, 1.7, 0.3, 0, 4.4, 2.65],
-    ["head", "muzzle", 3, 3.4, 1.6, 0, 0.6, 3], ["2head", "nose", 0.5, 2, 0.3, 0.6, 0.4, 3.8],
-    ["2head", "bone", 1.7, 3.6, 1.7, 2.6, -1.2, 3.2, [-30, 0, 12]], ["2head", "bone", 1.5, 1.5, 4.4, 3.7, -3.2, 6, [-8, 14, 0]], ["2head", "bone", 1.3, 4, 1.3, 4, -1.4, 8.3, [12, 0, 8]], ["2head", "bone", 0.9, 3, 0.9, 3, 1.6, 8.6, [-6, 0, 32]],
-    ["2head", "cloth", 0.4, 3.8, 1.4, 3.2, 2.4, -0.6],
-    // the hump, turf on top, fur in uneven locks
-    ["chest", "hair", 10.4, 3, 7, 0, 7, -1.8], ["chest", "orange", 7.4, 2.4, 5.4, 0, 9.4, -2.6], ["chest", "shell", 5.4, 1.2, 4.2, 0, 11, -2.8], ["chest", "shellD", 11, 0.9, 6, 0, 8.6, -2],
-    ...[-5, -3, -1, 1, 3, 5].flatMap((x, i): AddedBlock[] => [
-      ["chest", i % 2 ? "hat" : "hair", 2.1, 5 + (i * 7) % 4, 0.9, x, 1.8 - (i * 3) % 2, -5], ["waist", i % 2 ? "hair" : "hat", 2, 4 + (i * 5) % 3, 0.8, x * 0.9, -0.6, 4.4],
-    ]),
-    ["2chest", "hat", 0.8, 6, 6, 6.2, 1.4, -0.8, [0, 0, 6]],
-    // a necklace of small skulls
-    ...[-3, 0, 3].flatMap((x): AddedBlock[] => [["chest", "bone", 1.7, 1.7, 1, x, 1 - Math.abs(x) * -0.4, 4], ["chest", "nose", 1.1, 0.5, 0.3, x, 1.2 - Math.abs(x) * -0.4, 4.5]]),
-    ["sh", "hair", 4.6, 2.8, 4.8, 0.3, 0.6, 0, [0, 0, -12]], ["sh", "shell", 4, 0.8, 4.2, 0.4, 2.2, 0, [0, 0, -12]], ["el", "hat", 4, 2, 4, 0, -1, 0], ["el", "cloth", 3.5, 0.8, 3.5, 0, -3, 0], ["hp", "hair", 4.5, 2, 4.5, 0, -1.6, 0],
+  /** The eldest of the mounds: a mammoth on its hind legs, trunk, ears and tusks, a cape of turf, a totem for a staff. */
+  "Mammoth Shaman": boss(1.8, "barrows", 0.12, {
+    skin: "#dba873", orange: "#6e4328", belly: "#c48f5e", grey: "#6e4328", sleeve: "#7d4e30", glove: "#dba873", dark: "#dba873",
+    eye: "#8dff7a", bone: "#fff8e4", nose: "#1c1814", shell: "#6fa034", shellD: "#4f7a28", hair: "#4c2c1a", wood: "#7a5636", cloth: "#d8402e", earIn: "#e0a88a", metal: "#e8dcc0",
+  }, [arms(6.8, 4.8, 3, 4.6, 4.2, [3.4, 2.8, 3.6]), legs(2.7, 3.8, 3.4, 2.8, 4.4)], {
+    "hips.0": [8.4, 3, 6.2, 0, 0.5, 0], "waist.0": [9, 3.4, 7, 0, 1.2, 0.3], "chest.0": null, "chest.1": [10.8, 6, 7, 0, 3, -0.6], "neck.0": null,
+    "head.0": [6.6, 6.4, 5.6, 0, 3.2, 0], "head.4": [1.3, 1.5, 0.4, -2.2, 3.6, 2.9], "head.5": [1.3, 1.5, 0.4, 2.2, 3.6, 2.9],
+  }, { chest: [0, 2.6, 0], neck: [0, 6, 4] }, [
+    // the two domes and their tuft
+    ["head", "skin", 5.6, 1.8, 4.6, 0, 7.2, -0.3], ["head", "hair", 4, 1.8, 3.6, 0, 8.8, -0.4], ["head", "hair", 2.2, 1.6, 2, 0, 10.2, -0.6], ["head", "cloth", 1.4, 3, 0.4, 0, 5.6, 2.8],
+    ["2head", "nose", 0.6, 0.8, 0.2, 2, 3.4, 3.1],
+    // the ears
+    ["2head", "skin", 5.6, 6.4, 1, 5.8, 3.8, 0.6, [0, -12, 8]], ["2head", "earIn", 4, 4.6, 0.4, 5.9, 3.7, 1.2, [0, -12, 8]],
+    // the trunk, down to the belt, its end turned up
+    ["head", "skin", 3, 3.4, 2.8, 0, 1.6, 3.8], ["head", "belly", 2.6, 3, 2.6, 0, -1.4, 4.6], ["head", "skin", 2.3, 3, 2.3, 0, -4.2, 5], ["head", "belly", 2, 2, 3.4, 0, -6.2, 5.8], ["head", "skin", 1.8, 2, 1.8, 0, -5, 7.6],
+    // the tusks
+    ["2head", "bone", 1.7, 3.4, 1.7, 2.8, -0.8, 3.2, [-25, 0, 10]], ["2head", "bone", 1.6, 1.6, 5.4, 3.6, -2.4, 6, [0, 8, 0]], ["2head", "bone", 1.4, 4.4, 1.4, 4, -0.6, 8.8, [10, 0, 0]], ["2head", "bone", 1, 2.6, 1, 3.5, 2.4, 8.9, [-6, 0, 24]],
+    // the cape of turf, a fringe of fur under it
+    ["chest", "shell", 11.6, 1.8, 7.8, 0, 6.4, -1], ["chest", "shell", 10.4, 8.4, 1.2, 0, 2, -4.8], ["chest", "shellD", 10.6, 1.4, 1.4, 0, -2.6, -4.8], ["waist", "hair", 9.4, 1.6, 7.4, 0, -0.4, 0.3],
+    ["sh", "shell", 4.2, 2, 4.4, 0.3, 0.9, 0], ["el", "hair", 3.6, 1.6, 3.6, 0, -3.6, 0], ["hp", "hair", 4.2, 1.4, 4.2, 0, -2.8, 0], ["toe", "metal", 3.8, 0.8, 0.4, 0, -0.4, 1.5],
     // the totem
-    ["wrL", "wood", 1.1, 25, 1.1, 0, 5.6, 2.8], ["wrL", "bone", 3.4, 3, 3, 0, 18, 2.8], ["wrL", "nose", 0.8, 0.9, 0.3, 0.8, 18.2, 4.4], ["wrL", "nose", 0.8, 0.9, 0.3, -0.8, 18.2, 4.4], ["wrL", "bone", 1.8, 1, 1.4, 0, 16.2, 3.6],
-    ["wrL", "bone", 0.8, 4, 0.8, 2.6, 20, 2.6, [0, 0, -35]], ["wrL", "bone", 0.8, 4, 0.8, -2.6, 20, 2.6, [0, 0, 35]], ["wrL", "eye", 1.2, 1.2, 1.2, 0, 20.6, 2.8, [0, 45, 0]],
-    ["wrL", "wood", 5.4, 0.8, 0.8, 0, 13.8, 2.8], ["wrL", "cloth", 0.9, 4.4, 0.3, 2, 11.4, 2.8], ["wrL", "shell", 0.9, 3.4, 0.3, -2, 11.9, 2.8], ["wrL", "bone", 1.4, 1.4, 1.2, -2, 9.8, 2.8],
+    ["wrL", "wood", 1.3, 25, 1.3, 0, 5.6, 3], ["wrL", "bone", 4, 3.6, 3.4, 0, 18, 3], ["2head", "metal", 1.75, 0.6, 1.75, 2.8, -0.8, 3.2, [-25, 0, 10]], ["wrL", "nose", 1.1, 1.3, 0.3, 0.95, 18.3, 4.8], ["wrL", "nose", 1.1, 1.3, 0.3, -0.95, 18.3, 4.8], ["wrL", "bone", 2.4, 1.2, 2, 0, 15.8, 3.4],
+    ["wrL", "bone", 1, 3.6, 1, 2.8, 20.2, 3, [0, 0, -35]], ["wrL", "bone", 1, 3.6, 1, -2.8, 20.2, 3, [0, 0, 35]], ["wrL", "cloth", 1.4, 4.4, 0.4, 1.4, 12.6, 3.4], ["wrL", "shell", 1.4, 3.4, 0.4, -1.4, 13, 3.4],
   ]),
 
   // ── Le Camp des sables ──
-  /** What lives in the bottomless pit: no legs, no eyes, a round mouth with its rings of teeth. */
-  "Pit Worm": boss("camp", 0.2, {
-    skin: "#d98f6c", orange: "#d98f6c", belly: "#e6ad84", grey: "#c97a58", sleeve: "#713b27", glove: "#f4ead0", dark: "#4a2018",
-    eye: "#ffb03a", mouth: "#5a1420", nose: "#2a0a12", bone: "#f8f0dc", shell: "#8a4a30", shellD: "#5e2f20", hat: "#e6bc77", cloth: "#f0cf94", tail: "#d98f6c", tailB: "#8a4a30", accent: "#b03a4a", metal: "#c99c62",
-  }, [arms(5, 4.4, 1.8, 4.4, 3.6, [1.4, 4, 2.2])], {
-    ...NO_LEGS, "hips.0": [8.6, 4.6, 8.6, 0, 0, -1], "waist.0": [8, 4, 8, 0, 2, -2], "chest.0": [8.2, 3.6, 8, 0, 1, -1.4], "chest.1": [7.8, 4.4, 7.8, 0, 4.6, -1.2], "neck.0": [7.6, 4.4, 6, 0, -0.6, -1.4],
-    "head.0": [8.6, 8.6, 4.6, 0, 2.8, 1.4], "head.4": null, "head.5": null,
-  }, { hips: [0, 4, 0], waist: [0, 1.4, 0], chest: [0, 4.4, 0], neck: [0, 8.2, 0.4], tail1: [6.4, -2.4, -4.6], tail2: [0.8, 6, -0.4], tail3: [-1.4, 4.4, 0.4] }, [
-    // the mouth, one ring inside the other
-    ["head", "skin", 6.6, 1.4, 4.6, 0, 7.4, 1], ["head", "skin", 6.6, 1.4, 4.6, 0, -1.8, 1], ["2head", "skin", 1.4, 6.6, 4.6, 4.7, 2.8, 1],
-    ...ring("head", "orange", 4.4, 12, [], 2.8, 4.6, 1.8), ...ring("head", "accent", 3.3, 12, [], 2.8, 4.4, 1.2), ["head", "mouth", 5.6, 5.6, 0.4, 0, 2.8, 3.8], ["head", "nose", 2.4, 2.4, 0.3, 0, 2.8, 4.1, [0, 0, 45]], ["head", "eye", 1, 1, 0.3, 0, 2.8, 4.3, [0, 0, 45]],
-    ...Array.from({ length: 10 }, (_, i): AddedBlock => {
-      const a = i * Math.PI / 5;
-      return ["head", "bone", 0.8, 1.9, 0.8, 3.1 * Math.sin(a), 2.8 + 3.1 * Math.cos(a), 5.4, [0, 0, -i * 36]];
+  /** What lives in the bottomless pit: a striped worm out of the sand, all mouth, two scythes. */
+  "Pit Worm": boss(1.5, "camp", 0.15, {
+    skin: "#f0b48c", orange: "#f0b48c", belly: "#f0b48c", grey: "#f0b48c", sleeve: "#9c3b34", glove: "#7a2a28", dark: "#7a2a28",
+    eye: "#ffb03a", mouth: "#c02a3c", nose: "#24060c", bone: "#fffbe8", shell: "#b5524a", shellD: "#7a2a28", hat: "#e6c377", cloth: "#f6dc9c", tail: "#f0b48c", tailB: "#b5524a",
+  }, [arms(4.8, 7, 1.7, 2.4, 2.4, [2.1, 1.9, 2.1])], {
+    ...NO_LEGS, ...OWN_WEAPON, "hips.0": [9, 3, 9, 0, 0, -1], "waist.0": [7.6, 2.4, 7.6, 0, 1.8, -1.8], "chest.0": [7, 2.4, 7, 0, 1.4, -2.4], "chest.1": [6.8, 2.4, 6.8, 0, 6, -2], "neck.0": [7, 2.6, 6, 0, -0.4, -1],
+    "head.0": [7.6, 7.6, 4, 0, 3, 0.4], "head.4": null, "head.5": null,
+  }, { hips: [0, 4, 0], waist: [0, 1.4, 0], chest: [0, 4.4, 0], neck: [0, 9, 0], tail1: [7.4, -3.4, -5], tail2: [0, 5, 0], tail3: [0, 4, 0] }, [
+    // the dark rings, between the pale ones
+    ["hips", "shell", 9.8, 1.8, 9.8, 0, 2, -1.2], ["waist", "shell", 8.4, 1.8, 8.4, 0, 3.8, -2.1], ["chest", "shell", 7.8, 2.2, 7.8, 0, 3.7, -2.3], ["chest", "shell", 7.6, 1.6, 7.4, 0, 7.8, -1.6],
+    ...[-1.6, 3.7, 7.8].map((y): AddedBlock => ["chest", "bone", 1.4, 1.4, 3, 0, y + 0.6, -6.6, [30, 0, 0]]),
+    // the mouth: thick lips, the red, the black, eight great teeth
+    ...ring("head", "skin", 4.2, 12, [], 3, 0.6, 2.8), ...ring("head", "skin", 4.6, 12, [], 3, 3.6, 1.8), ...ring("head", "mouth", 3.5, 12, [], 3, 3.2, 1.4), ["head", "nose", 5.8, 5.8, 0.6, 0, 3, 2.4], ["head", "nose", 5.2, 5.2, 0.6, 0, 3, 2.4, [0, 0, 45]],
+    ...Array.from({ length: 8 }, (_, i): AddedBlock => {
+      const a = i * Math.PI / 4;
+      return ["head", "bone", 1.4, 1.8, 1.4, 2.9 * Math.sin(a), 3 + 2.9 * Math.cos(a), 4.4, [0, 0, -i * 45]];
     }),
-    ...Array.from({ length: 6 }, (_, i): AddedBlock => {
-      const a = (i + 0.5) * Math.PI / 3;
-      return ["head", "bone", 0.6, 1.2, 0.6, 1.9 * Math.sin(a), 2.8 + 1.9 * Math.cos(a), 4.6, [0, 0, -(i + 0.5) * 60]];
-    }),
-    // four hooks round it
-    ["2head", "shellD", 1.6, 1.6, 4, 4.6, 7, 5.4, [0, 20, 0]], ["2head", "bone", 1, 1, 2.8, 4.6, 6.6, 8, [20, -30, 0]], ["2head", "shellD", 1.6, 1.6, 4, 4.6, -1.4, 5.4, [0, 20, 0]], ["2head", "bone", 1, 1, 2.8, 4.6, -1, 8, [-20, -30, 0]],
-    // plates down the back, a paler belly, folds between the rings of the body
-    ...[[-3.4, -5], [0.6, -5.4], [4.6, -5.2], [8.4, -4]].flatMap(([y, z], i): AddedBlock[] => [["chest", i % 2 ? "shell" : "shellD", 7, 3.4, 1.4, 0, y, z, [-12, 0, 0]], ["chest", "shellD", 1.4, 3, 1.6, 0, y + 1, z - 1.2, [-35, 0, 0]], ["2chest", "shell", 1.2, 2.2, 1.2, 2.8, y + 0.8, z - 0.6, [-30, 0, -15]]]),
-    ["chest", "belly", 5, 7.4, 0.6, 0, 3, 2.8], ...[0.4, 3, 5.6].map((y): AddedBlock => ["chest", "accent", 5.2, 0.4, 0.7, 0, y, 2.85]), ["chest", "grey", 8.5, 0.7, 8.3, 0, 2.7, -1.3], ["waist", "grey", 8.6, 0.7, 8.6, 0, 3.8, -1.8],
     // the sand it comes out of
-    ["hips", "hat", 14, 1.6, 13, 0, -3.2, -0.6], ["hips", "cloth", 11.4, 1.4, 11, 0, -2, -0.8, [0, 12, 0]], ["hips", "metal", 5, 1.2, 4, 6, -3.4, 5.4, [0, 25, 0]], ["hips", "bone", 0.9, 4.6, 0.9, -6, -1.2, 3.6, [15, 0, 25]], ["hips", "bone", 0.9, 3.6, 0.9, -6.4, -1.8, 1, [0, 0, 30]], ["hips", "bone", 0.9, 5, 0.9, -4.6, -1, 5.2, [20, 0, 15]],
-    // its tail comes up behind
-    ["tail1", "tail", 3.4, 7, 3.4, 0.3, 2.4, 0, [0, 0, -8]], ["tail2", "tailB", 3, 1, 3, -0.2, 0.2, 0], ["tail2", "tail", 2.6, 4.6, 2.6, -0.6, 2.4, 0.2, [0, 0, 16]], ["tail3", "tailB", 1.8, 2.2, 1.8, -0.4, 0.8, 0.2, [0, 0, 30]], ["tail3", "bone", 1, 2.6, 1, -1.6, 2.4, 0.4, [0, 0, 45]],
-    ["sh", "shell", 3, 2.4, 3, 0, 0, 0], ["el", "shellD", 2.6, 1.6, 2.6, 0, 0, 0], ["wr", "bone", 0.9, 2.4, 1.6, 0, -4.6, 0.7, [-20, 0, 0]],
+    ["hips", "hat", 15, 1.6, 14, 0, -3.2, -0.6], ["hips", "cloth", 12, 1.6, 12, 0, -1.8, -0.8],
+    // the end of its tail comes up behind
+    ["tail1", "tail", 3.4, 3, 3.4, 0, 1.6, 0], ["tail1", "tailB", 3.7, 1.4, 3.7, 0, 3.8, 0], ["tail2", "tail", 2.8, 2.6, 2.8, 0, 0.8, 0], ["tail2", "tailB", 3, 1.2, 3, 0, 2.6, 0], ["tail3", "tail", 2, 2, 2, 0, 0, 0], ["tail3", "bone", 1.1, 2.8, 1.1, 0, 2.2, 0],
+    // the scythes, forward like a mantis
+    ["wr", "bone", 1.2, 2, 5, 0, -1.2, 2.6, [-12, 0, 0]], ["wr", "bone", 1, 1.6, 4.6, 0, -0.8, 6.8, [12, 0, 0]], ["wr", "bone", 0.8, 1.1, 3.4, 0, -2.2, 10.2, [35, 0, 0]],
   ]),
 
   // ── La Nécropole engloutie ──
   /** The jackal of black stone: a blade in one hand, in the other the scales, a heart against a feather. */
-  "Judge of the Dead": boss("necropolis", 0, {
+  "Judge of the Dead": boss(1.7, "necropolis", 0, {
     skin: "#35394a", orange: "#35394a", belly: "#2b2f3e", grey: "#2b2f3e", sleeve: "#35394a", glove: "#454a5e", dark: "#e3b13f",
     eye: "#5cf0d8", metal: "#e3b13f", accent: "#2f5a9a", cloth: "#f4ecd8", hat: "#2f5a9a", nose: "#1a1c26", bone: "#e8dfc6", mouth: "#c0303a", prop: "#b8862c", shell: "#454a5e",
   }, [arms(6, 4.8, 2.2, 5.2, 4.8, [2.2, 2, 2.4]), legs(2, 2.6, 6, 5, 2.8)], {
-    "hips.0": [6, 2.4, 4, 0, 0.2, 0], "waist.0": [4.6, 3.4, 3.4, 0, 1, 0], "chest.0": [6.4, 1.6, 4, 0, 0.6, 0], "chest.1": [9.4, 4.6, 4.8, 0, 3.4, 0], "neck.0": [2.4, 2.6, 2.4, 0, 0.6, 0],
+    ...OWN_WEAPON, "hips.0": [6, 2.4, 4, 0, 0.2, 0], "waist.0": [4.6, 3.4, 3.4, 0, 1, 0], "chest.0": [6.4, 1.6, 4, 0, 0.6, 0], "chest.1": [9.4, 4.6, 4.8, 0, 3.4, 0], "neck.0": [2.4, 2.6, 2.4, 0, 0.6, 0],
     "head.0": [4, 4, 4.4, 0, 3, 0], "head.4": [0.4, 0.7, 1.2, -2, 3.8, 1.2], "head.5": [0.4, 0.7, 1.2, 2, 3.8, 1.2],
   }, { chest: [0, 2.6, 0], neck: [0, 5.6, 0.4] }, [
     ["head", "skin", 2.6, 2, 3.6, 0, 2.4, 3.8], ["head", "shell", 1.9, 1.5, 1.8, 0, 2.2, 6.2], ["head", "nose", 1.4, 0.8, 0.5, 0, 2.7, 7.2], ["2head", "metal", 0.3, 0.3, 4.4, 1.35, 1.8, 3.8],
@@ -110,14 +103,14 @@ export const BOSSES: Record<string, SpeciesDef> = {
     ["wrL", "prop", 0.25, 5.4, 0.25, -6.4, 15, 2.2], ["wrL", "metal", 3.4, 0.5, 3.4, -6.4, 12.2, 2.2], ["wrL", "mouth", 1.6, 1.6, 1.4, -6.4, 13.2, 2.2, [0, 0, 45]],
     ["wrL", "prop", 0.25, 5.4, 0.25, 2.4, 15.8, 2.2], ["wrL", "metal", 3.4, 0.5, 3.4, 2.4, 13, 2.2], ["wrL", "cloth", 0.8, 3, 0.3, 2.4, 14.7, 3, [0, 0, -15]],
     // the hooked blade
-    ["wrR", "prop", 0.8, 0.8, 5, 0, -1, 1.4], ["wrR", "metal", 0.6, 1.4, 4, 0, -1, 5.6], ["wrR", "metal", 0.6, 3, 1.6, 0, 0.6, 8, [20, 0, 0]], ["wrR", "metal", 0.6, 1.6, 4, 0, 2.6, 10.2, [-25, 0, 0]], ["wrR", "eye", 0.7, 0.5, 3.4, 0, 3.4, 10.4, [-25, 0, 0]],
+    ["wrR", "prop", 1.1, 1.1, 8, 0, -1, 1.4], ["wrR", "metal", 1.6, 1.6, 1, 0, -1, -2.8], ["wrR", "metal", 2.6, 1.2, 0.9, 0, -1, 5.4], ["wrR", "metal", 0.8, 1.9, 5, 0, -1, 8.2], ["wrR", "metal", 0.8, 3.6, 2.2, 0, 0.6, 11, [20, 0, 0]], ["wrR", "metal", 0.8, 2.4, 5.4, 0, 2.8, 13.6, [-25, 0, 0]], ["wrR", "eye", 0.9, 0.6, 5, 0, 4, 13.9, [-25, 0, 0]], ["wrR", "accent", 1.2, 1.2, 2, 0, -1, 1],
   ]),
 
   // ── La Cathédrale noyée ──
   /** The cathedral itself, come down from its roof: spires for a spine, the rose window lit in the chest. */
-  "Rose Gargoyle": boss("cathedral", 0, {
-    skin: "#7d8794", orange: "#6d7680", belly: "#626c79", grey: "#545d6a", sleeve: "#6d7680", glove: "#7d8794", dark: "#404653",
-    eye: "#c6fff2", metal: "#545d6a", bone: "#d9d0b2", shell: "#963440", shellD: "#74262f", accent: "#5cf0d8", cloth: "#ffd76a", mouth: "#c0406a", hat: "#404653", nose: "#0b0c11", trim: "#a3a999", tail: "#6d7680", tailB: "#545d6a", pad: "#56723a",
+  "Rose Gargoyle": boss(1.8, "cathedral", 0, {
+    skin: "#b9c2ca", orange: "#8f9aa8", belly: "#7c8796", grey: "#7c8796", sleeve: "#a3adb9", glove: "#b9c2ca", dark: "#404653",
+    eye: "#c6fff2", metal: "#545d6a", bone: "#d9d0b2", shell: "#cf4452", shellD: "#a3323f", accent: "#5cf0d8", cloth: "#ffd76a", mouth: "#c0406a", hat: "#404653", nose: "#0b0c11", trim: "#e6e0cc", tail: "#8f9aa8", tailB: "#7c8796", pad: "#56723a",
   }, [arms(7, 5, 2.9, 4.4, 4, [3.4, 2.4, 3.6]), legs(3, 3.4, 3, 2.6, 4.4)], {
     "hips.0": [7.4, 3, 6, 0, 0.4, 0], "waist.0": [7, 3.4, 6, 0, 1.2, 0], "chest.0": [8.6, 1.6, 6.6, 0, 0.4, 0], "chest.1": [10.6, 7, 7, 0, 4, 0], "neck.0": [3.4, 2, 3, 0, 0.4, -1],
     "head.0": [4.6, 3.6, 4.4, 0, 1.8, 0], "head.4": [1.1, 0.7, 0.3, -1.2, 2.4, 2.3], "head.5": [1.1, 0.7, 0.3, 1.2, 2.4, 2.3],
@@ -132,7 +125,6 @@ export const BOSSES: Record<string, SpeciesDef> = {
     }), ["chest", "cloth", 1.3, 1.3, 0.5, 0, 3.8, 3.9, [0, 0, 45]],
     // the spires
     ["chest", "metal", 3.2, 6, 3.2, 0, 9.4, -2.4], ["chest", "skin", 3.8, 0.8, 3.8, 0, 12.2, -2.4], ["chest", "hat", 2.4, 3, 2.4, 0, 14, -2.4], ["chest", "hat", 1.4, 3, 1.4, 0, 16.6, -2.4], ["chest", "cloth", 0.5, 2.2, 0.5, 0, 19, -2.4], ["chest", "cloth", 1.6, 0.5, 0.5, 0, 19, -2.4], ["chest", "accent", 1, 3, 0.3, 0, 9.6, -0.75],
-    ["2chest", "metal", 2.2, 3.6, 2.2, 3.8, 9, -1.8], ["2chest", "skin", 2.7, 0.6, 2.7, 3.8, 10.8, -1.8], ["2chest", "hat", 1.5, 2.4, 1.5, 3.8, 12.2, -1.8], ["2chest", "hat", 0.7, 2, 0.7, 3.8, 14.2, -1.8], ["2chest", "accent", 0.7, 1.8, 0.3, 3.8, 9, -0.65],
     ...batWing,
     ["sh", "skin", 4, 2, 4, 0.3, 0.8, 0], ["sh", "hat", 1.4, 2, 1.4, 1, 2.6, 0], ["sh", "pad", 2, 0.4, 3, 0, 1.9, 0.4], ["el", "trim", 3.2, 0.8, 3.2, 0, -0.6, 0], ["el", "metal", 1, 1, 2.4, 0, -1, -2, [25, 0, 0]],
     ...[-1.1, 0, 1.1].map((x): AddedBlock => ["wr", "bone", 0.7, 2, 0.8, x, -3, 1, [-15, 0, 0]]), ["hp", "skin", 4, 2.6, 4.4, 0.2, -1.2, 0.2], ["kn", "trim", 3.6, 0.8, 3.6, 0, -0.4, 0], ["toe", "bone", 0.8, 0.8, 1.4, 1.2, -0.4, 1.8], ["toe", "bone", 0.8, 0.8, 1.4, -1.2, -0.4, 1.8],
@@ -142,11 +134,11 @@ export const BOSSES: Record<string, SpeciesDef> = {
 
   // ── La Forge du colosse ──
   /** The metal giant on its feet again: the furnace in its chest, a hammer, a ladle that runs over. */
-  "Forge Colossus": boss("foundry", 0.06, {
+  "Forge Colossus": boss(1.5, "foundry", 0.06, {
     skin: "#8b8f93", orange: "#8b8f93", belly: "#3a3436", grey: "#5d6064", sleeve: "#a3512d", glove: "#5d6064", dark: "#3a3436",
     eye: "#fff0a0", metal: "#a9adb1", trim: "#e8b325", accent: "#ff6a1a", bone: "#ffc03a", shell: "#a3512d", shellD: "#8a3f24", hat: "#2b2628", cloth: "#b8b0ae", prop: "#bd6a38", pad: "#5d6064",
   }, [arms(8.6, 6, 3.4, 5, 4.4, [4, 3.2, 4]), legs(3.2, 3.8, 5, 4.2, 5)], {
-    "hips.0": [8.6, 3, 5.6, 0, 0.2, 0], "waist.0": [6, 3.8, 5, 0, 1.4, 0], "chest.0": [9, 1.8, 6.6, 0, 0.6, 0], "chest.1": [13, 6.4, 8, 0, 4.4, 0], "neck.0": [3.4, 2, 3.4, 0, 0, 0],
+    ...OWN_WEAPON, "hips.0": [8.6, 3, 5.6, 0, 0.2, 0], "waist.0": [6, 3.8, 5, 0, 1.4, 0], "chest.0": [9, 1.8, 6.6, 0, 0.6, 0], "chest.1": [13, 6.4, 8, 0, 4.4, 0], "neck.0": [3.4, 2, 3.4, 0, 0, 0],
     "head.0": [4.2, 4, 4.4, 0, 2.4, 0], "head.4": [3.2, 0.7, 0.4, 0, 2.8, 2.25], "head.5": null,
   }, { chest: [0, 3.2, 0], neck: [0, 7.6, 1.4] }, [
     ["head", "shell", 4.8, 1.2, 5, 0, 4.4, 0], ["head", "trim", 0.9, 2.4, 4.6, 0, 5.6, -0.2], ["head", "hat", 3.4, 1.4, 0.4, 0, 1.2, 2.3], ...[-1, 0, 1].map((x): AddedBlock => ["head", "metal", 0.4, 1.6, 0.4, x, 1.2, 2.5]), ["2head", "metal", 1, 1.8, 1.8, 2.4, 2.6, 0], ["2head", "shellD", 0.7, 2.6, 0.7, 2.8, 4.6, 0, [0, 0, -15]],
@@ -167,8 +159,8 @@ export const BOSSES: Record<string, SpeciesDef> = {
 
   // ── La Cité du réacteur mort ──
   /** The reactor walking off with its cooling towers: a lit core in a cage, on eight legs. */
-  "Core Crawler": boss("junction", 0.08, {
-    skin: "#343c4e", orange: "#c3bcae", belly: "#a86cff", grey: "#343c4e", sleeve: "#c2703d", glove: "#343c4e", dark: "#1d212c",
+  "Core Crawler": boss(1.7, "junction", 0.08, {
+    skin: "#343c4e", orange: "#e6dfd2", belly: "#a86cff", grey: "#343c4e", sleeve: "#c2703d", glove: "#343c4e", dark: "#1d212c",
     eye: "#dcc4ff", accent: "#a86cff", bone: "#dcc4ff", metal: "#8f887e", trim: "#1d212c", cloth: "#e9e4f2", shell: "#c2703d", shellD: "#8a4a28", hat: "#c3bcae", mouth: "#e8b325", prop: "#4a5570",
   }, [arms(6, 3, 1.5, 4.6, 4.6, [2.4, 1.6, 2.4]), legs(3.2, 1.9, 4, 4, 2.4)], {
     "hips.0": [8.4, 2.6, 8.4, 0, 0.4, 0], "waist.0": [5.8, 1.6, 5.8, 0, 1.4, 0], "chest.0": [6, 5.6, 6, 0, 2.6, 0], "chest.1": [9, 1.8, 9, 0, 6.2, 0], "neck.0": null,
@@ -196,12 +188,12 @@ export const BOSSES: Record<string, SpeciesDef> = {
 
   // ── La Porte du ciel ──
   /** What came through the ring: a piece of night with a sun going round its waist, a rocket in its fist. */
-  "Star Eater": boss("launchsite", 0.1, {
-    skin: "#22264a", orange: "#22264a", belly: "#171a36", grey: "#171a36", sleeve: "#2c3166", glove: "#4a3a86", dark: "#171a36",
-    eye: "#9ffcff", accent: "#ff8a2c", bone: "#ffd76a", cloth: "#ffffff", metal: "#eef1ec", shell: "#e8742c", nose: "#07081a", trim: "#4fe0e0", hat: "#5a48a8", prop: "#6e7c80", mouth: "#e8742c",
+  "Star Eater": boss(1.5, "launchsite", 0.1, {
+    skin: "#3f45a0", orange: "#363b8c", belly: "#282c6c", grey: "#282c6c", sleeve: "#4d55b8", glove: "#7a62cc", dark: "#171a36",
+    eye: "#9ffcff", accent: "#ff8a2c", bone: "#ffd76a", cloth: "#ffffff", metal: "#eef1ec", shell: "#e8742c", nose: "#07081a", trim: "#4fe0e0", hat: "#7a62cc", prop: "#6e7c80", mouth: "#e8742c",
   }, [arms(6, 4.8, 1.8, 6.4, 6, [2, 2, 2.2])], {
-    ...NO_LEGS, "hips.0": [4.6, 3, 3.4, 0, 0, 0], "waist.0": [3.4, 3.4, 2.8, 0, 1.2, 0], "chest.0": [5.4, 1.8, 3.6, 0, 0.6, 0], "chest.1": [9, 4.6, 4.8, 0, 3.6, 0], "neck.0": [1.8, 3, 1.8, 0, 0.4, 0],
-    "head.0": [4, 5.4, 4, 0, 3.6, 0], "head.4": [0.6, 1.8, 0.3, -1, 4.2, 2.1], "head.5": [0.6, 1.8, 0.3, 1, 4.2, 2.1],
+    ...NO_LEGS, ...OWN_WEAPON, "hips.0": [4.6, 3, 3.4, 0, 0, 0], "waist.0": [3.4, 3.4, 2.8, 0, 1.2, 0], "chest.0": [5.4, 1.8, 3.6, 0, 0.6, 0], "chest.1": [9, 4.6, 4.8, 0, 3.6, 0], "neck.0": [1.8, 3, 1.8, 0, 0.4, 0],
+    "head.0": [4, 5.4, 4, 0, 3.6, 0], "head.4": [1.1, 1.8, 0.3, -1, 4.2, 2.1], "head.5": [1.1, 1.8, 0.3, 1, 4.2, 2.1],
   }, { hips: [0, 12, 0], chest: [0, 2.8, 0], neck: [0, 5.8, 0.6] }, [
     ["2head", "eye", 0.5, 1, 0.3, 1.7, 2.4, 2.1], ["head", "nose", 2.8, 1.2, 1, 0, 0.9, 1.4], ["head", "skin", 2.6, 1.6, 3.2, 0, 6.8, -0.2],
     // the crown: pieces of the launch ring
@@ -221,7 +213,7 @@ export const BOSSES: Record<string, SpeciesDef> = {
     ["sh", "hat", 3.4, 2.6, 3.4, 0.2, 0.4, 0, [0, 0, -20]], ["sh", "trim", 1, 2.6, 1, 1.2, 2.6, 0, [0, 0, -25]], ["sh", "cloth", 0.35, 0.35, 0.2, 0.3, -3, 0.95], ["el", "cloth", 0.35, 0.35, 0.2, -0.3, -1.8, 0.9], ["el", "hat", 2, 2.4, 2, 0, -5, 0], ["el", "trim", 0.5, 2.6, 0.5, 0, 0.4, -1.2, [25, 0, 0]],
     ...[-0.8, 0, 0.8].map((x): AddedBlock => ["wrL", "trim", 0.5, 3.6, 0.6, x, -3.4, 0.3, [-10, 0, x * 14]]),
     // the rocket
-    ["wrR", "metal", 3, 11, 3, 0.4, 0.8, 2.6], ["wrR", "metal", 2.4, 1.8, 2.4, 0.4, 7, 2.6], ["wrR", "shell", 1.6, 2, 1.6, 0.4, 8.8, 2.6], ["wrR", "prop", 0.5, 1.6, 0.5, 0.4, 10.4, 2.6], ["wrR", "shell", 3.1, 1, 3.1, 0.4, 3.6, 2.6], ["wrR", "nose", 1.2, 1.2, 0.3, 0.4, 5, 4.1], ["wrR", "prop", 2.2, 1.4, 2.2, 0.4, -5.2, 2.6], ["wrR", "bone", 1.5, 2, 1.5, 0.4, -6.6, 2.6],
-    ["wrR", "shell", 5.6, 3, 0.5, 0.4, -3.4, 2.6], ["wrR", "shell", 0.5, 3, 5.6, 0.4, -3.4, 2.6], ["wrR", "glove", 3.6, 1, 3.6, 0.4, -1, 2.6],
+    ["wrR", "metal", 3.2, 3.2, 11, 0, -1, 4], ["wrR", "metal", 2.5, 2.5, 2, 0, -1, 10.4], ["wrR", "shell", 1.6, 1.6, 2, 0, -1, 12.3], ["wrR", "prop", 0.5, 0.5, 1.6, 0, -1, 14], ["wrR", "shell", 3.3, 3.3, 1.1, 0, -1, 7.2], ["wrR", "nose", 0.3, 1.2, 1.2, 1.6, -1, 5.2], ["wrR", "nose", 0.3, 1.2, 1.2, -1.6, -1, 5.2], ["wrR", "prop", 2.3, 2.3, 1.4, 0, -1, -2.2], ["wrR", "accent", 1.8, 1.8, 1.4, 0, -1, -3.5], ["wrR", "bone", 1.1, 1.1, 2, 0, -1, -5],
+    ["wrR", "shell", 6, 0.5, 3, 0, -1, -0.4], ["wrR", "shell", 0.5, 6, 3, 0, -1, -0.4], ["wrR", "glove", 3.8, 3.8, 1, 0, -1, 1.8],
   ]),
 };

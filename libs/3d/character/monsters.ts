@@ -42,6 +42,9 @@ export function legs(x: number, thick: number, thigh: number, shin: number, foot
 
 export const NO_LEGS: Shape = { "hp.0": null, "kn.0": null, "an.0": null, "toe.0": null };
 
+/** The stick is not drawn, for who strikes with a weapon or claws of its own; its trail stays, `stick` long. */
+export const OWN_WEAPON: Shape = { "stick.0": null, "stick.1": null, "stick.2": null };
+
 /** An upright ring of `n` blocks round (0, y), without those of `gone`. */
 export const ring = (joint: string, role: string, r: number, n: number, gone: number[], y: number, z: number, thick: number): AddedBlock[] =>
   Array.from({ length: n }, (_, i) => i).filter((i) => !gone.includes(i)).map((i) => {
@@ -79,22 +82,22 @@ export const MONSTERS: Record<string, SpeciesDef> = {
     ["wr", "bone", 0.4, 1.8, 0.4, 0.5, -1.6, 0.4], ["wr", "bone", 0.4, 2, 0.4, 0, -1.7, 0.5], ["wr", "bone", 0.4, 1.8, 0.4, -0.5, -1.6, 0.4],
   ]),
 
-  /** A hill that woke up: the head in front of a turf hump with its dolmen, the knuckles on the ground. */
+  /** A troll with a big nose and big ears, a pale belly; its back is a turf mound with its dolmen. */
   "Mound Troll": monster("barrows", 0.2, {
-    skin: "#8d9a86", orange: "#7b8874", belly: "#8d9a86", grey: "#5b4a3a", sleeve: "#7b8874", glove: "#6b7765", dark: "#4d5648",
-    eye: "#ffd23f", bone: "#ece3c8", shell: "#7f9a45", shellD: "#5f7a35", metal: "#8b8d88", nose: "#6b7765", mouth: "#33291f", prop: "#5b4a3a",
-  }, [arms(6, 3.2, 2.9, 4, 3.6, [3.6, 2.6, 3.6]), legs(2.3, 3.2, 1.8, 1.2, 3.4)], {
-    "hips.0": [7.4, 2.2, 5, 0, 0.2, 0], "waist.0": [8, 2, 5.6, 0, 0.8, 0.3], "chest.0": null, "chest.1": [9, 4.8, 5.8, 0, 2.2, -0.2], "neck.0": null,
-    "head.0": [4, 3.2, 3.2, 0, 1.5, 0], "head.4": [0.7, 0.7, 0.3, -1.1, 1.9, 1.65], "head.5": [0.7, 0.7, 0.3, 1.1, 1.9, 1.65],
-  }, { neck: [0, 1.5, 3.6] }, [
-    ["head", "skin", 4.6, 1, 1, 0, 2.8, 1.4], ["head", "nose", 1.5, 1.9, 1.6, 0, 1.2, 2.2], ["head", "skin", 4.8, 1.3, 3.4, 0, -0.3, 0.6], ["head", "mouth", 3.4, 0.4, 0.3, 0, 0.35, 1.7],
-    ["2head", "bone", 0.7, 1.8, 0.7, 1.6, 0.9, 2.3, [0, 0, -10]], ["2head", "skin", 1.8, 1, 0.5, 2.7, 1.8, -0.2, [0, 0, 20]],
-    ["chest", "shellD", 9.8, 1.6, 7, 0, 4.7, -1], ["chest", "shell", 8.6, 1.4, 6, 0, 6, -1.3], ["chest", "shellD", 6.4, 1.2, 4.6, 0, 7.2, -1.5], ["chest", "shell", 9.4, 4.6, 1.2, 0, 2.2, -3.6],
-    ["chest", "prop", 8.6, 2, 1, 0, -0.8, -3.3],
-    ["chest", "metal", 1.9, 2.6, 2.4, -2, 8.9, -1.2, [0, 12, -5]], ["chest", "metal", 1.6, 2.2, 2.2, 2.1, 8.8, -1.6, [0, -15, 6]], ["chest", "metal", 1.8, 2.2, 1.2, 0.1, 8.8, -3], ["chest", "metal", 7.2, 1.5, 4.2, 0.2, 10.7, -1.6, [4, 8, -6]], ["chest", "shell", 3.6, 0.5, 2.6, -0.8, 11.6, -1.7, [4, 8, -6]],
-    ["2chest", "shell", 0.4, 1.2, 0.4, 3.4, 7.2, 0.6], ["chest", "shell", 0.4, 1.5, 0.4, -2.6, 7.4, 1], ["chest", "eye", 0.6, 0.6, 0.6, 2.7, 7, 1.1], ["chest", "bone", 0.6, 0.6, 0.6, -3.6, 6.9, 0.7],
-    ["sh", "shell", 3.5, 1.2, 3.5, 0.1, 0.5, 0], ["el", "shellD", 3, 1.4, 3, 0, -1, 0],
-    ["hips", "prop", 4.4, 3, 0.4, 0, -0.8, 2.8],
+    skin: "#a3bda6", orange: "#a3bda6", belly: "#dcdcb8", grey: "#6b4a30", sleeve: "#a3bda6", glove: "#8aa58e", dark: "#6f8a74",
+    eye: "#ffe45c", bone: "#fbf3dc", shell: "#6fa034", shellD: "#4f7a28", metal: "#8f9296", nose: "#e0957c", mouth: "#33201c", prop: "#6b4a30", trim: "#1c1814",
+  }, [arms(4.9, 3.2, 2.4, 4, 3.6, [3.2, 2.6, 3.2]), legs(2, 2.8, 2.2, 1.8, 3.2)], {
+    "hips.0": [6.6, 2.6, 5, 0, 0.2, 0], "waist.0": [7.4, 2.6, 5.8, 0, 1, 0.4], "chest.0": null, "chest.1": [7.6, 4.2, 5, 0, 2.1, -0.3], "neck.0": null,
+    "head.0": [5.2, 4.4, 4.4, 0, 2.2, 0], "head.4": [1.3, 1.2, 0.3, -1.5, 2.9, 2.25], "head.5": [1.3, 1.2, 0.3, 1.5, 2.9, 2.25],
+  }, { neck: [0, 2.8, 2.6] }, [
+    ["2head", "trim", 0.55, 0.7, 0.2, 1.3, 2.8, 2.42], ["head", "skin", 5.6, 0.9, 1.2, 0, 3.9, 2.1],
+    ["head", "nose", 2, 2.8, 2.6, 0, 1.7, 3.2], ["head", "skin", 5.6, 1.5, 4.8, 0, -0.5, 0.6], ["head", "mouth", 4.4, 0.6, 0.4, 0, 0.4, 2.3], ["2head", "bone", 0.9, 2, 0.9, 1.9, 0.9, 2.9],
+    ["2head", "skin", 3.2, 2, 0.8, 4, 2.8, -0.2, [0, 0, 22]], ["2head", "nose", 2, 1.1, 0.3, 4, 2.8, 0.25, [0, 0, 22]],
+    ["head", "shell", 5.6, 1.2, 4.6, 0, 4.8, -0.3], ["head", "shellD", 1.2, 1.4, 1, -1.2, 5.8, 0.4, [0, 0, 12]], ["head", "shell", 1.2, 1.8, 1, 0.6, 6, 0, [0, 0, -10]],
+    // the mound and its dolmen: two stones, a slab
+    ["chest", "shell", 8.4, 5, 2.2, 0, 2.8, -3.2], ["chest", "shell", 8, 1.6, 5, 0, 5, -1.8], ["chest", "shellD", 8.6, 1, 2.4, 0, 0.6, -3.2],
+    ["2chest", "metal", 1.8, 5.6, 2.2, 2.3, 8.2, -2.6], ["chest", "metal", 8.2, 1.7, 3.8, 0, 11.6, -2.6, [0, 0, -4]],
+    ["hips", "prop", 7, 2.6, 0.5, 0, -1, 2.7],
   ]),
 
   // ── Le Camp des sables ──
@@ -112,7 +115,7 @@ export const MONSTERS: Record<string, SpeciesDef> = {
       ["2hips", "shell", 3.6, 0.8, 0.8, 4.4, 1, z, [0, -turn, 25]], ["2hips", "shellD", 0.7, 4.6, 0.7, 6.3, -0.7, z + turn / 20, [0, 0, 15]],
     ]),
     // the pincers: a palm and two claws
-    ["wr", "shell", 3, 2.4, 2.6, 0.2, -1.4, 0.4], ["wr", "shellD", 1.1, 2.8, 1.7, 1.4, -3.5, 0.5, [0, 0, 8]], ["wr", "shellD", 0.8, 2.2, 1.3, -0.7, -3.3, 0.5, [0, 0, -10]],
+    ["wr", "tailB", 3.2, 2.4, 3, 0.3, -1, 1], ["wr", "shell", 1.4, 1.8, 4, 1.5, -1, 4, [0, -10, 0]], ["wr", "shell", 1.1, 1.6, 3.4, -0.7, -1, 3.8, [0, 12, 0]],
     ["tail1", "tail", 3, 2.4, 2.8, 0, 0.3, -1.2, [20, 0, 0]], ["tail1", "tailB", 2.6, 2.6, 2.4, 0, 2, -2.8, [40, 0, 0]],
     ["tail2", "tail", 2.4, 2.8, 2.4, 0, 1, 0], ["tail2", "tailB", 2.1, 2.6, 2.1, 0, 3.5, 0.2, [12, 0, 0]],
     ["tail3", "tail", 2.1, 2, 2.8, 0, 0.7, 0.9, [-25, 0, 0]], ["tail3", "shellD", 2.6, 2.4, 2.6, 0, 1.2, 3.2], ["tail3", "metal", 0.9, 2.6, 0.9, 0, -0.5, 4.8, [-25, 0, 0]],
@@ -140,114 +143,110 @@ export const MONSTERS: Record<string, SpeciesDef> = {
   ]),
 
   // ── La Nécropole engloutie ──
-  /** Straight and tall under a high crown, a crook in hand, the bandages coming off. */
-  "Drowned Pharaoh": monster("necropolis", 0.08, {
-    skin: "#7fa89a", orange: "#e8dfc6", belly: "#d8ccae", grey: "#e8dfc6", sleeve: "#d8ccae", glove: "#7fa89a", dark: "#c9bc98",
-    eye: "#5cf0d8", hat: "#2f5a9a", metal: "#e3b13f", cloth: "#f4ecd8", accent: "#2f5a9a", shell: "#4f7a5a", trim: "#b8ab88", prop: "#e3b13f",
-  }, [arms(3.4, 2.4, 1.4, 3.2, 2.8, [1.4, 1.4, 1.5]), legs(1.2, 1.9, 3.4, 2.4, 2)], {
-    "hips.0": [4.2, 1.8, 2.6, 0, 0.2, 0], "waist.0": [3.6, 1.8, 2.4, 0, 0.8, 0], "chest.0": [4.2, 0.6, 2.6, 0, 0.3, 0], "chest.1": [5, 2.6, 2.8, 0, 1.9, 0],
-    "neck.0": [1.4, 1, 1.4, 0, 0.2, 0], "head.0": [3.4, 3.8, 3.4, 0, 2.2, 0], "head.4": [0.9, 0.5, 0.3, -0.85, 2.5, 1.75], "head.5": [0.9, 0.5, 0.3, 0.85, 2.5, 1.75],
+  /** The mask of a sarcophagus on a mummy: the striped headcloth wider than the shoulders, a crook in hand. */
+  "Drowned Pharaoh": monster("necropolis", 0.05, {
+    skin: "#5fc0ac", orange: "#efe6cc", belly: "#efe6cc", grey: "#efe6cc", sleeve: "#efe6cc", glove: "#5fc0ac", dark: "#d2c4a0",
+    eye: "#ffffff", hat: "#2456a6", metal: "#f2b933", cloth: "#fdf8ea", trim: "#a8966c", nose: "#12243f", prop: "#f2b933", accent: "#2456a6",
+  }, [arms(3.6, 2.4, 1.7, 3.2, 2.8, [1.7, 1.6, 1.8]), legs(1.3, 2.1, 3.6, 2.8, 2.3)], {
+    "hips.0": [4.6, 1.8, 3, 0, 0.2, 0], "waist.0": [4, 1.8, 2.7, 0, 0.8, 0], "chest.0": [4.4, 0.6, 2.8, 0, 0.3, 0], "chest.1": [5.4, 2.6, 3, 0, 1.9, 0],
+    "neck.0": [1.8, 1, 1.8, 0, 0.2, 0], "head.0": [4, 4.6, 3.8, 0, 2.6, 0.2], "head.4": [1.2, 0.8, 0.3, -1, 3, 2.15], "head.5": [1.2, 0.8, 0.3, 1, 3, 2.15],
   }, {}, [
-    // the striped headcloth, wide at the neck, then the two crowns
-    ["head", "hat", 4.4, 1.2, 4, 0, 4, -0.2], ["head", "metal", 4.5, 0.5, 4.1, 0, 3.4, -0.2],
-    ["2head", "hat", 1.2, 1, 3.6, 2.3, 2.7, -0.3], ["2head", "metal", 1.5, 0.6, 3.5, 2.5, 1.9, -0.3], ["2head", "hat", 1.9, 1, 3.4, 2.7, 1.1, -0.3], ["2head", "metal", 2.1, 0.6, 3.2, 2.8, 0.3, -0.3],
-    ["2head", "hat", 1.1, 2.4, 0.6, 1.9, -1, 1.5], ["2head", "metal", 1.15, 0.5, 0.65, 1.9, -1, 1.5], ["head", "hat", 4.6, 4.2, 0.8, 0, 2, -2.1], ["head", "metal", 1.2, 3.4, 1.2, 0, -0.9, -2.2],
-    ["head", "cloth", 3.4, 3, 3.2, 0, 5.8, -0.4, [-8, 0, 0]], ["head", "cloth", 2.6, 2, 2.4, 0, 7.8, -0.7, [-8, 0, 0]], ["head", "cloth", 1.3, 1, 1.3, 0, 9.1, -0.9], ["head", "metal", 1.8, 1.2, 1.8, 0, 9.9, -0.9],
-    ["head", "metal", 0.6, 2, 0.6, 0, 4.6, 2.1], ["head", "eye", 0.7, 0.6, 0.4, 0, 5.3, 2.4],
-    ["head", "hat", 0.8, 2.2, 0.8, 0, -0.5, 1.6], ["head", "metal", 0.9, 0.4, 0.9, 0, -1.4, 1.7],
-    ["chest", "metal", 5.6, 0.6, 3.6, 0, 3, 0], ["chest", "accent", 5.3, 0.6, 3.3, 0, 2.4, 0], ["chest", "metal", 5.1, 0.4, 3.1, 0, 1.9, 0], ["chest", "eye", 1, 1, 0.3, 0, 1.4, 1.5],
-    ["chest", "trim", 4.4, 0.25, 2.75, 0, 0.4, 0], ["waist", "trim", 3.8, 0.25, 2.6, 0, 0.7, 0, [0, 0, 8]], ["hp", "trim", 2.05, 0.25, 2.05, 0, -2.6, 0, [0, 0, 10]], ["kn", "trim", 1.9, 0.25, 1.9, 0, -1, 0, [0, 0, -10]],
-    ["hips", "metal", 4.6, 0.7, 3, 0, 0.9, 0], ["hips", "accent", 1.6, 4.4, 0.4, 0, -1.6, 1.6], ["hips", "metal", 1.7, 0.4, 0.45, 0, -3.8, 1.6], ["hips", "cloth", 4.5, 2.4, 2.9, 0, -0.6, 0],
-    ["sh", "metal", 1.7, 0.6, 1.7, 0, -2.2, 0], ["el", "metal", 1.6, 0.6, 1.6, 0, -2.2, 0], ["elR", "cloth", 0.3, 3.6, 0.9, 0.7, -2.6, -0.5], ["shL", "cloth", 0.3, 3, 0.8, -0.8, -2.6, -0.4],
-    ["chest", "shell", 0.7, 3.4, 0.4, -1.8, 1.6, 1.8, [0, 0, 10]], ["2head", "shell", 0.5, 2.6, 0.4, 3.2, 0.2, 1],
-    ["wrL", "prop", 0.5, 11, 0.5, 0, 1.4, 1.1], ["wrL", "accent", 0.6, 1, 0.6, 0, 4.6, 1.1], ["wrL", "prop", 0.5, 0.5, 2.2, 0, 7.1, 1.9], ["wrL", "prop", 0.5, 1.6, 0.5, 0, 6.4, 2.9],
+    ["2head", "nose", 0.6, 0.8, 0.2, 0.9, 3, 2.3], ["2head", "nose", 1.6, 0.3, 0.2, 1.1, 3.75, 2.2], ["head", "nose", 1.4, 0.35, 0.2, 0, 1.2, 2.15],
+    // the headcloth: broad stripes, blue and gold
+    ["head", "hat", 5.6, 1.5, 4.8, 0, 5.4, -0.2], ["head", "metal", 5.2, 0.8, 4.6, 0, 4.5, 0], ["head", "hat", 5.8, 6, 1, 0, 2, -2.2],
+    ...([["hat", 1.2, 3.5], ["metal", 1.6, 2.3], ["hat", 2, 1.1], ["metal", 2.4, -0.1], ["hat", 2.4, -1.3]] as const).map(([role, w, y]): AddedBlock => ["2head", role, w, 1.25, 3.6, 2 + w / 2, y, 0]),
+    ["head", "metal", 0.8, 2.4, 0.9, 0, 5.4, 2.5], ["head", "metal", 1.2, 2.4, 1.2, 0, -0.6, 2],
+    ["chest", "metal", 5.8, 1, 3.4, 0, 2.4, 0],
+    // a few wide bandages
+    ["chest", "trim", 5.5, 0.35, 3.1, 0, 1, 0, [0, 0, 8]], ["waist", "trim", 4.1, 0.35, 2.8, 0, 0.7, 0, [0, 0, -8]], ["hp", "trim", 2.2, 0.35, 2.2, 0, -2.4, 0, [0, 0, 10]], ["kn", "trim", 2, 0.35, 2, 0, -1.2, 0, [0, 0, -10]], ["el", "trim", 1.7, 0.35, 1.7, 0, -1.4, 0, [0, 0, 10]],
+    ["hips", "metal", 5, 0.9, 3.4, 0, 0.9, 0], ["hips", "accent", 2.2, 4.4, 0.5, 0, -1.6, 1.8], ["elR", "cloth", 0.4, 4, 1.1, 0.9, -2.6, -0.5],
+    ["wrL", "prop", 0.7, 14, 0.7, 0, 1.6, 1.3], ["wrL", "accent", 0.8, 1.6, 0.8, 0, 5.4, 1.3], ["wrL", "prop", 0.7, 0.8, 2.8, 0, 8.8, 2.3], ["wrL", "prop", 0.7, 2, 0.8, 0, 7.8, 3.6],
   ]),
 
-  /** A beetle on its hind legs: all wing case, four arms, the horn. */
-  "Scarab Guard": monster("necropolis", 0.35, {
-    skin: "#1f6f78", orange: "#e3b13f", belly: "#c08f2c", grey: "#35394a", sleeve: "#35394a", glove: "#e3b13f", dark: "#22263a",
-    eye: "#ff8a3a", shell: "#1f8a8a", shellD: "#176066", metal: "#e3b13f", accent: "#2f5a9a", hat: "#35394a",
-  }, [arms(4.5, 2.8, 1.4, 2.4, 2.4, [1.7, 1.3, 1.9]), legs(2, 1.7, 1.6, 1.6, 2)], {
-    "hips.0": [5.4, 2.2, 4, 0, 0.2, 0], "waist.0": [6.4, 2, 4.6, 0, 0.8, 0], "chest.0": [6.8, 1, 4.8, 0, 0.3, 0], "chest.1": [6.8, 2.8, 4.6, 0, 1.9, 0], "neck.0": null,
-    "head.0": [4, 2.6, 3, 0, 1.2, 0], "head.4": [1, 1, 0.8, -1.7, 1.4, 1.2], "head.5": [1, 1, 0.8, 1.7, 1.4, 1.2],
-  }, { neck: [0, 2.6, 2.2] }, [
-    // the horn, one long curve ending in a fork
-    ["head", "metal", 1.4, 1.4, 2.4, 0, 2, 2.4, [-20, 0, 0]], ["head", "metal", 1.2, 3, 1.2, 0, 3.8, 3.7, [20, 0, 0]], ["head", "metal", 1, 2.8, 1, 0, 6.2, 3.8, [-15, 0, 0]], ["2head", "metal", 0.7, 1.8, 0.7, 0.8, 8, 3.4, [-15, 0, -35]],
-    ["2head", "hat", 0.6, 0.6, 1.6, 0.8, 0.1, 2], ["head", "shellD", 4.8, 0.9, 3.2, 0, 2.7, -0.3],
-    // the wing cases, a dome in three steps, split down the middle
-    ["2chest", "shell", 4, 8, 2.4, 2.1, 0.4, -3.2, [0, 0, 3]], ["2chest", "shell", 3.2, 6.6, 1.6, 1.8, 0.4, -4.9, [0, 0, 3]], ["2chest", "shellD", 2.2, 4.6, 0.9, 1.5, 0.4, -5.9],
-    ["chest", "metal", 0.5, 8.4, 3.4, 0, 0.4, -3.7], ["2chest", "metal", 0.5, 7.6, 2.8, 4.2, 0.4, -3, [0, 0, 3]], ["chest", "metal", 8, 1, 3.2, 0, 4.5, -2.7], ["chest", "shellD", 7, 1.2, 4.4, 0, 3.9, -0.4],
-    ["2chest", "accent", 1, 1, 0.3, 1.8, 1.6, -6.4],
-    ["chest", "accent", 2, 2, 0.4, 0, 1.9, 2.4, [0, 0, 45]], ["waist", "metal", 6.6, 0.3, 4.8, 0, 0.3, 0], ["waist", "metal", 6.6, 0.3, 4.8, 0, 1.3, 0],
-    // the second pair of arms, folded
-    ["2waist", "hat", 2.4, 0.9, 0.9, 4, 0.6, 1.2, [0, -20, -25]], ["2waist", "hat", 0.8, 0.8, 3, 4.7, -0.1, 2.8, [0, -25, 0]], ["2waist", "metal", 0.7, 0.7, 1.2, 4, -0.1, 4.6, [0, -25, 0]],
-    ["sh", "metal", 2, 1, 2, 0, 0.3, 0], ["el", "metal", 0.5, 2, 0.5, 0.8, -1, 0, [0, 0, -15]], ["wr", "metal", 0.6, 1.6, 0.6, 0.6, -1.6, 0.4], ["wr", "metal", 0.6, 1.6, 0.6, -0.5, -1.6, 0.4],
+  /** A stag beetle on its hind legs, wing cases ajar, the sun held between its horns. */
+  "Scarab Guard": monster("necropolis", 0.3, {
+    skin: "#2b3050", orange: "#2b3050", belly: "#e3b13f", grey: "#2b3050", sleeve: "#2b3050", glove: "#e3b13f", dark: "#1a1e36",
+    eye: "#ff5a3a", shell: "#1fa89e", shellD: "#12756f", metal: "#f2b933", accent: "#7ee8d8", cloth: "#ff8a2c", hat: "#3d4470", bone: "#ffe08a",
+  }, [arms(3.8, 2.6, 1.2, 2.8, 2.6, [1.6, 1.5, 1.8]), legs(1.6, 1.4, 2.4, 2, 2)], {
+    "hips.0": [3.8, 2, 3.2, 0, 0.2, 0], "waist.0": [4.4, 2, 3.4, 0, 0.8, 0], "chest.0": null, "chest.1": [5.4, 3.4, 3.8, 0, 1.6, 0], "neck.0": null,
+    "head.0": [4.4, 2.8, 3.2, 0, 1.4, 0], "head.4": [1.4, 1.5, 1.2, -1.9, 1.6, 1.3], "head.5": [1.4, 1.5, 1.2, 1.9, 1.6, 1.3],
+  }, { neck: [0, 3.2, 1.8] }, [
+    // the horns and the sun
+    ["2head", "metal", 1, 3.6, 1, 2, 4.2, 0.8, [0, 0, -28]], ["2head", "metal", 0.9, 3.4, 0.9, 2.3, 7.2, 0.8, [0, 0, 22]], ["2head", "metal", 0.7, 1.4, 0.7, 1.9, 5.8, 0.8, [0, 0, 55]],
+    ["head", "cloth", 2.7, 2.7, 1, 0, 6.2, 0.8], ["head", "cloth", 2.7, 2.7, 0.9, 0, 6.2, 0.8, [0, 0, 45]], ["head", "bone", 1.5, 1.5, 1.2, 0, 6.2, 0.8],
+    ["2head", "metal", 0.7, 0.7, 1.4, 0.7, 0.2, 2],
+    // the wing cases: two smooth halves, open at the bottom
+    ["chest", "shellD", 6.6, 2, 4.8, 0, 3.8, -0.8], ["chest", "metal", 6.8, 0.6, 5, 0, 2.7, -0.8],
+    ["2chest", "shell", 4, 8.6, 1.8, 2.9, -0.8, -3, [0, 0, 14]], ["2chest", "shell", 3.2, 7.2, 1.4, 2.8, -0.7, -4.4, [0, 0, 14]], ["2chest", "accent", 0.8, 5, 0.4, 3.3, -0.4, -5.2, [0, 0, 14]], ["2chest", "metal", 0.6, 8.8, 2, 4.9, -1.2, -3, [0, 0, 14]],
+    ["chest", "bone", 3.4, 7.4, 0.5, 0, -1.8, -2.3],
+    ["waist", "skin", 4.5, 0.5, 3.5, 0, 0.8, 0],
+    // the second pair of arms
+    ["2waist", "hat", 2.8, 1, 1, 3.4, 0.8, 0.6, [0, -15, -25]], ["2waist", "metal", 0.8, 0.8, 2.6, 4.6, 0.2, 1.9],
+    ["sh", "shell", 2, 1.4, 2, 0, 0.2, 0], ["wr", "metal", 0.6, 1.6, 0.6, 0.5, -1.9, 0.4], ["wr", "metal", 0.6, 1.6, 0.6, -0.5, -1.9, 0.4],
   ]),
 
   // ── La Cathédrale noyée ──
-  /** The statue of the chapel, off its base: one great wing, a stump, the skirt broken into floating stones. */
+  /** The statue of the chapel, off its base: white marble in a blue robe, a gold halo, one wing whole, the other broken off. */
   "Broken Angel": monster("cathedral", 0, {
-    skin: "#dfe3dc", orange: "#cdd3cc", belly: "#c0c7c1", grey: "#cdd3cc", sleeve: "#dfe3dc", glove: "#dfe3dc", dark: "#8d9894",
-    eye: "#5cf0d8", bone: "#eef1ea", cloth: "#b3bcb7", accent: "#5cf0d8", shell: "#56723a", metal: "#e3c46a", hair: "#aab3ae", trim: "#8d9894",
-  }, [arms(3.2, 2.5, 1.4, 3, 2.8, [1.3, 1.5, 1.4])], {
-    ...NO_LEGS, "hips.0": [4.2, 2, 3, 0, 0.2, 0], "waist.0": [3.6, 1.8, 2.6, 0, 0.8, 0], "chest.0": [4.2, 0.6, 2.8, 0, 0.3, 0], "chest.1": [4.8, 2.6, 3, 0, 1.9, 0],
-    "neck.0": [1.4, 1.2, 1.4, 0, 0.2, 0], "head.0": [3.2, 3.6, 3.2, 0, 2.2, 0], "head.4": [0.9, 0.5, 0.3, -0.8, 2.3, 1.65], "head.5": [0.9, 0.5, 0.3, 0.8, 2.3, 1.65],
-  }, { hips: [0, 8, 0] }, [
-    ["head", "hair", 3.8, 1.2, 3.8, 0, 4, -0.2], ["2head", "hair", 0.7, 3.6, 2.8, 1.8, 2.2, -0.7], ["head", "hair", 3.8, 4.6, 0.9, 0, 1.6, -1.9],
-    ["head", "accent", 0.25, 1.6, 0.2, 0.9, 1.1, 1.65], ["head", "accent", 0.25, 1.1, 0.2, -0.7, 1.3, 1.65],
-    ...ring("head", "metal", 3, 10, [2, 3], 3.6, -2.8, 0.5),
-    // the skirt, then what is left of it
-    ["hips", "orange", 4.8, 2.4, 3.6, 0, -1.8, 0], ["hips", "cloth", 1, 4.4, 0.4, 0.9, -1.4, 1.9], ["hips", "bone", 5.4, 1.4, 4, -0.2, -3.5, 0, [0, 8, 4]],
-    ["hips", "cloth", 2.2, 1.4, 2, -1.4, -5, 0.6, [10, 25, 15]], ["hips", "orange", 1.6, 1.2, 1.6, 1.4, -5.2, -0.4, [20, 40, -10]], ["hips", "bone", 1.1, 0.9, 1.1, 0.1, -6.6, 0.3, [30, 20, 30]], ["hips", "accent", 1.6, 0.4, 1.6, 0, -4.4, 0],
-    ["waist", "metal", 4, 0.6, 3, 0, 0.3, 0], ["chest", "accent", 0.3, 2.4, 0.2, -1.1, 1.8, 1.55, [0, 0, 20]], ["chest", "accent", 0.3, 1.4, 0.2, -0.5, 1.2, 1.55, [0, 0, -35]],
-    // the whole wing: an arm, then its feathers, longer and longer
-    ["chest", "bone", 5.6, 1.4, 1.1, 3.6, 4.4, -2.4, [0, 0, 40]], ["chest", "bone", 3.6, 1.3, 1, 7, 6.9, -2.4, [0, 0, 15]],
-    ...[[2.4, 1.2, 4.2, 4], [3.9, 1.4, 6.2, 8], [5.4, 1.9, 7.8, 12], [6.9, 2.6, 8.6, 17], [8.4, 3.6, 8, 23]].map(([x, y, h, turn], i): AddedBlock => ["chest", i % 2 ? "cloth" : "bone", 1.5, h, 0.6, x, y, -2.4 - i * 0.12, [0, 0, turn]]),
-    ["chest", "shell", 1.6, 0.5, 1.3, 3.4, 5.2, -2.4, [0, 0, 40]],
-    // the stump
-    ["chest", "bone", 2.8, 1.4, 1.1, -2.8, 3.6, -2.4, [0, 0, -35]], ["chest", "trim", 0.8, 1.6, 1.2, -4, 4.5, -2.4, [0, 0, -20]], ["chest", "cloth", 1.3, 2, 0.6, -2.4, 1.8, -2.4, [0, 0, -8]], ["chest", "bone", 1, 1.3, 0.6, -6, 3.2, -2.6, [20, 0, 35]],
-    ["sh", "cloth", 2, 1.6, 2, 0, -0.4, 0],
+    skin: "#f4f1e6", orange: "#6f93ab", belly: "#6f93ab", grey: "#6f93ab", sleeve: "#6f93ab", glove: "#f4f1e6", dark: "#4d6d84",
+    eye: "#1fb8c4", bone: "#ffffff", cloth: "#c3ced4", accent: "#5cf0e0", metal: "#f2c23f", hair: "#c9a066", trim: "#4d6d84",
+  }, [arms(3, 2.5, 1.7, 3, 2.8, [1.4, 1.5, 1.5])], {
+    ...NO_LEGS, "hips.0": [4.4, 2, 3.2, 0, 0.2, 0], "waist.0": [3.6, 1.8, 2.6, 0, 0.8, 0], "chest.0": [4, 0.6, 2.8, 0, 0.3, 0], "chest.1": [4.6, 2.6, 3, 0, 1.9, 0],
+    "neck.0": [1.4, 1.2, 1.4, 0, 0.2, 0], "head.0": [3.6, 3.8, 3.4, 0, 2.3, 0], "head.4": [0.9, 1, 0.3, -0.9, 2.4, 1.7], "head.5": [0.9, 1, 0.3, 0.9, 2.4, 1.7],
+  }, { hips: [0, 8.4, 0] }, [
+    ["head", "hair", 4.2, 1.3, 4, 0, 4.4, -0.2], ["2head", "hair", 0.8, 4, 2.6, 2, 2.4, -0.7], ["head", "hair", 4.2, 5, 1, 0, 1.8, -2],
+    ["2head", "accent", 0.35, 1.4, 0.2, 0.9, 1.2, 1.75],
+    // the halo, flat over the head
+    ["head", "metal", 4.8, 0.6, 0.8, 0, 6.6, 2], ["head", "metal", 4.8, 0.6, 0.8, 0, 6.6, -2.4], ["2head", "metal", 0.8, 0.6, 3.8, 2.4, 6.6, -0.2],
+    // the robe, wider and wider, then the break: loose stones over a light
+    ["hips", "orange", 5, 2.4, 3.8, 0, -1.8, 0], ["hips", "orange", 6, 2, 4.6, 0, -3.8, 0], ["hips", "bone", 1.4, 5.6, 0.4, 0, -2, 2.3],
+    ["hips", "accent", 3.6, 0.8, 2.8, 0, -5.2, 0], ["hips", "trim", 2.4, 1.4, 2.2, -1.6, -6.2, 0.6, [0, 20, 12]], ["hips", "orange", 1.8, 1.2, 1.8, 1.6, -6.3, -0.4, [0, 35, -10]], ["hips", "trim", 1.1, 0.9, 1.1, 0.3, -7.7, 0.4, [0, 20, 20]],
+    ["waist", "metal", 4, 0.8, 3, 0, 0.4, 0],
+    // the whole wing, wide open: five feathers under its arm
+    ["chest", "bone", 5, 1.8, 1.2, 3.4, 5, -2.4, [0, 0, 42]], ["chest", "bone", 6, 1.8, 1.2, 7.6, 7.6, -2.4, [0, 0, 14]],
+    ...[[2.6, 1.8, 5], [4.5, 2.4, 7], [6.4, 3, 8.4], [8.3, 3.6, 9], [10.2, 4.6, 8.4]].map(([x, y, h], i): AddedBlock => ["chest", i % 2 ? "cloth" : "bone", 1.9, h, 0.7, x, y, -2.5 - i * 0.12, [0, 0, 5 + i * 3]]),
+    // the other, snapped after two
+    ["chest", "bone", 5, 1.8, 1.2, -3.4, 5, -2.4, [0, 0, -42]], ["chest", "trim", 0.7, 2, 1.3, -5.3, 6.8, -2.4, [0, 0, -30]],
+    ["chest", "bone", 1.9, 5, 0.7, -2.6, 1.8, -2.5, [0, 0, -5]], ["chest", "cloth", 1.9, 3.4, 0.7, -4.5, 3.9, -2.6, [0, 0, -8]], ["chest", "bone", 1.6, 2, 0.7, -7.4, 5, -2.6, [0, 0, -40]],
   ]),
 
-  /** A bell of wet cloth, nobody in the hood; a lantern on a long hook. */
-  "Marsh Monk": monster("cathedral", 0.12, {
-    skin: "#0b0c11", orange: "#3f5247", belly: "#3f5247", grey: "#364740", sleeve: "#364740", glove: "#7fae8a", dark: "#242832",
-    eye: "#c6fff2", hat: "#3f5247", cloth: "#2c3a35", shell: "#7fae8a", shellD: "#5f8f70", accent: "#ffd76a", trim: "#963440", prop: "#5a4632", metal: "#242832", bone: "#d9d0b2",
-  }, [arms(3.4, 1.8, 2, 2.4, 2.2, [1.4, 1.4, 1.4])], {
-    ...NO_LEGS, "hips.0": [6.4, 2.4, 5, 0, 0.2, 0], "waist.0": [6, 1.8, 4.6, 0, 0.8, 0], "chest.0": null, "chest.1": [5.4, 3, 4.4, 0, 1.4, -0.2], "neck.0": null,
-    "head.0": [3.8, 4, 3, 0, 1.8, -0.2], "head.4": [0.6, 1.1, 0.3, -0.85, 2.2, 1.4], "head.5": [0.6, 1.1, 0.3, 0.85, 2.2, 1.4],
-  }, { hips: [0, 5, 0], neck: [0, 1.8, 1.8] }, [
-    ["hips", "orange", 7.4, 2, 5.8, 0, -1.6, 0], ["hips", "hat", 8.6, 1.8, 6.8, 0, -3.2, 0], ["2hips", "cloth", 1.8, 1.2, 7.2, 3, -4.3, 0], ["hips", "cloth", 2.2, 1.2, 7.2, 0, -4.3, 0],
-    ["head", "hat", 5.2, 1, 4.6, 0, 4.2, -0.3], ["2head", "hat", 0.8, 4.4, 4.4, 2.3, 1.9, -0.3], ["head", "hat", 5, 4.6, 1, 0, 1.9, -2.2], ["head", "hat", 3.4, 1.2, 3.2, 0, 5.2, -1.2], ["head", "cloth", 2, 1.6, 2, 0, 5.8, -2.8, [-35, 0, 0]], ["head", "cloth", 1.2, 2.4, 1.2, 0, 5.3, -4.3, [-10, 0, 0]],
-    ["head", "trim", 5.4, 0.5, 0.5, 0, 4, 2.1],
-    // what comes out of the hood
-    ...[[-1.4, 3, "shell"], [-0.5, 4.4, "shellD"], [0.5, 3.6, "shell"], [1.4, 4.8, "shellD"]].map(([x, h, role], i): AddedBlock => ["head", role as string, 0.75, h as number, 0.75, x as number, 0.6 - (h as number) / 2, 1.5 + (i % 2) * 0.4, [-8, 0, (x as number) * 4]]),
-    ["head", "shell", 0.7, 0.7, 1.4, 1.6, -4.1, 2.8], ["head", "shell", 0.7, 0.7, 1.2, -0.7, -3.7, 2.8],
-    ["chest", "cloth", 6.2, 1.2, 5, 0, 3, -0.6], ["chest", "cloth", 5, 2, 3.2, 0, 4, -1.8],
-    ["waist", "trim", 6.4, 0.7, 5, 0, 0.2, 0], ["hips", "trim", 1.2, 4, 0.4, -1.6, -1.6, 3.1], ["hips", "bone", 1.1, 1.1, 0.7, 1.6, -0.4, 2.9], ["hips", "bone", 0.8, 0.8, 0.6, 2.3, -1.4, 3.1],
-    ["el", "orange", 2.8, 1.6, 2.8, 0, -1.6, 0], ["wr", "shell", 0.4, 1.2, 0.4, 0.4, -1.7, 0.3], ["wr", "shell", 0.4, 1.4, 0.4, -0.3, -1.8, 0.3],
-    ["wrL", "prop", 0.6, 15, 0.6, 0, 3.2, 1], ["wrL", "prop", 4, 0.5, 0.5, -1.8, 10.6, 1], ["wrL", "metal", 0.2, 1.4, 0.2, -3.6, 9.8, 1], ["wrL", "metal", 2.3, 0.6, 2.3, -3.6, 9, 1], ["wrL", "accent", 1.8, 2, 1.8, -3.6, 7.8, 1], ["wrL", "metal", 2.3, 0.4, 2.3, -3.6, 6.7, 1],
+  /** A monk in his brown habit and rope belt; in the pointed hood two lights and a beard of tentacles. A lantern on a hook. */
+  "Marsh Monk": monster("cathedral", 0.1, {
+    skin: "#0b0c11", orange: "#8a5f3c", belly: "#8a5f3c", grey: "#8a5f3c", sleeve: "#8a5f3c", glove: "#7fe0a4", dark: "#5e3f28",
+    eye: "#f4ff9a", hat: "#a06f46", cloth: "#6b482d", shell: "#7fe0a4", shellD: "#4fae7c", accent: "#ffd23f", trim: "#f0e2b8", prop: "#4a3a2c", metal: "#2a2e38",
+  }, [arms(3, 2, 2, 2.8, 2.4, [1.5, 1.5, 1.5])], {
+    ...NO_LEGS, "hips.0": [5, 2.4, 4.2, 0, 0.2, 0], "waist.0": [4.8, 1.8, 3.8, 0, 0.8, 0], "chest.0": null, "chest.1": [5, 3.4, 4, 0, 1.4, 0], "neck.0": null,
+    "head.0": [3.8, 4.2, 3, 0, 2.2, 0], "head.4": [1, 1.2, 0.3, -0.95, 2.7, 1.6], "head.5": [1, 1.2, 0.3, 0.95, 2.7, 1.6],
+  }, { hips: [0, 6.4, 0], neck: [0, 2.8, 0.8] }, [
+    ["hips", "orange", 5.8, 2.4, 4.8, 0, -1.8, 0], ["hips", "orange", 6.8, 2.2, 5.6, 0, -3.8, 0], ["hips", "cloth", 7.2, 1.2, 6, 0, -5.4, 0],
+    // the hood
+    ["head", "hat", 5.8, 1.2, 4.4, 0, 4.8, 0], ["2head", "hat", 1, 5.2, 4.4, 2.4, 2.2, 0], ["head", "hat", 5.6, 5.2, 1.2, 0, 2.2, -2], ["head", "hat", 4, 1.4, 3.6, 0, 6, -0.6], ["head", "hat", 2.4, 1.6, 2.4, 0, 7.3, -1.4], ["head", "cloth", 1.3, 1.6, 1.3, 0, 8.6, -2.2],
+    ...([[-1.5, 3, "shell"], [-0.5, 4.6, "shellD"], [0.5, 3.8, "shell"], [1.5, 5, "shellD"]] as const).map(([x, h, role], i): AddedBlock => ["head", role, 0.95, h, 0.95, x, 1.2 - h / 2, 2 + (i % 2) * 0.3]),
+    ["chest", "cloth", 6.2, 1.4, 4.8, 0, 2.9, 0],
+    // the rope and its end
+    ["waist", "trim", 5.2, 0.9, 4.2, 0, 0.3, 0], ["hips", "trim", 0.7, 4, 0.5, 1.4, -1.6, 2.6], ["hips", "trim", 1.1, 0.9, 0.8, 1.4, -3.8, 2.8],
+    ["el", "orange", 2.8, 1.8, 2.8, 0, -1.7, 0], ["el", "cloth", 3, 0.5, 3, 0, -2.6, 0],
+    ["wrL", "prop", 0.7, 16, 0.7, 0, 2.4, 1.2], ["wrL", "prop", 4.4, 0.7, 0.7, -1.8, 10, 1.2], ["wrL", "metal", 3, 0.7, 3, -3.6, 8.6, 1.2], ["wrL", "accent", 2.4, 2.6, 2.4, -3.6, 7, 1.2], ["wrL", "metal", 3, 0.6, 3, -3.6, 5.5, 1.2],
   ]),
 
   // ── La Forge du colosse ──
-  /** A slide of slag on two short legs, one arm far too big; the fire shows between the rocks. */
+  /** A small volcano that walks: a crater for a skull, slabs of grey rock on a body of fire, one arm far too big. */
   "Slag Golem": monster("foundry", 0, {
-    skin: "#3b3336", orange: "#ff6a1a", belly: "#ff6a1a", grey: "#3b3336", sleeve: "#4a4043", glove: "#3b3336", dark: "#2b2628",
-    eye: "#ffe08a", accent: "#ff6a1a", bone: "#ffc03a", shell: "#4a4043", shellD: "#2b2628", metal: "#5a4e50", prop: "#8a3f24",
-  }, [arms(6, 3.8, 3, 3.4, 3, [5.4, 4.6, 5.4], "L"), arms(5.2, 3.6, 1.8, 3, 2.4, [2.2, 2, 2.2], "R"), legs(2, 2.6, 2, 1.6, 3)], {
-    "hips.0": [5.6, 2.2, 4, 0, 0.2, 0], "waist.0": [4.4, 2, 3.4, 0, 0.8, 0], "chest.0": [5.4, 1.4, 4, 0, 0.3, 0], "chest.1": [8, 4.4, 5, 0, 2.6, 0], "neck.0": null,
-    "head.0": [3.4, 2.4, 3, 0, 1, 0], "head.4": [1, 0.5, 0.3, -0.8, 1, 1.55], "head.5": [1, 0.5, 0.3, 0.8, 1, 1.55],
-  }, { neck: [0, 4.2, 1.8] }, [
-    ["head", "metal", 3.9, 0.9, 2, 0, 1.9, 0.9], ["head", "bone", 1.8, 0.35, 0.3, 0, 0.1, 1.55],
-    // rocks set round the burning core
-    ["chest", "shell", 4.2, 3, 2, -2.2, 3.6, 2.2, [0, 0, 8]], ["chest", "shellD", 3.6, 2.2, 1.6, 2.4, 3.8, 2.3, [0, 0, -10]], ["chest", "metal", 2.4, 1.8, 1.4, 2.9, 1.5, 2.2, [0, 0, 12]], ["chest", "shellD", 2.6, 1.6, 1.4, -2.6, 1.3, 2.2, [0, 0, -8]], ["chest", "bone", 1.1, 1.3, 0.4, 0.2, 2, 2.5, [0, 0, 45]],
-    ["chest", "shell", 4.6, 4, 2.4, -2.2, 3, -2.4, [0, 0, -6]], ["chest", "metal", 3.8, 3.4, 2.2, 2.4, 3.2, -2.4, [0, 0, 9]], ["chest", "shellD", 5, 1.6, 1.6, 0, 0.5, -2], ["2chest", "shellD", 1.4, 3.6, 4.2, 4, 2.8, 0, [0, 0, -5]],
-    ["chest", "shell", 3.4, 3, 3.2, -3.4, 6, -0.8, [0, 15, 14]], ["chest", "metal", 2, 3.6, 2, -1.2, 6.8, -2, [-15, 0, 10]], ["chest", "shellD", 2.4, 2.2, 2.6, 2.6, 5.7, -1, [0, -20, -12]], ["chest", "accent", 2.4, 0.8, 2.4, 0.6, 5, -1.2],
-    ["2waist", "shellD", 1.6, 1.8, 3.8, 2, 0.8, 0, [0, 0, 8]], ["hips", "prop", 6, 0.6, 4.4, 0, 1.2, 0],
-    ["shL", "shell", 4.8, 3, 4.6, -0.6, 0.4, 0, [0, 10, 12]], ["shL", "metal", 2.2, 2.6, 2.2, -1.6, 2.4, -0.6, [0, 0, 25]], ["shL", "bone", 3.1, 0.4, 3.1, 0, -2.2, 0],
-    ["elL", "shellD", 3.8, 2, 3.8, 0, -1.4, 0, [0, 12, 0]], ["wrL", "accent", 5.5, 0.4, 5.5, 0, -1.5, 0], ["wrL", "accent", 0.4, 3, 5.5, 0.9, -3, 0], ["wrL", "metal", 4.4, 1, 1.2, 0, -3.6, 2.8], ["wrL", "shell", 4.4, 1.2, 1, 0, -2.4, 2.8],
-    ["shR", "metal", 2.8, 1.8, 2.8, 0.2, 0.3, 0, [0, 0, -12]], ["elR", "accent", 1.75, 0.4, 1.75, 0, -1.2, 0], ["wrR", "bone", 2.3, 0.3, 2.3, 0, -1, 0],
-    ["hp", "accent", 2.7, 0.3, 2.7, 0, -1.6, 0], ["kn", "shell", 3, 1.2, 3, 0, -0.9, 0, [0, 12, 0]],
+    skin: "#6f686e", orange: "#ff6a1a", belly: "#ff6a1a", grey: "#6f686e", sleeve: "#6f686e", glove: "#857d83", dark: "#4a4449",
+    eye: "#ffe65c", accent: "#ff6a1a", bone: "#ffc52e", shell: "#857d83", shellD: "#4a4449", metal: "#6f686e",
+  }, [arms(5.4, 3.8, 2.2, 3.6, 3.2, [4.8, 4.4, 4.8], "L"), arms(4.8, 3.8, 1.5, 3.2, 2.8, [2.4, 2.2, 2.4], "R"), legs(1.9, 2.4, 2.4, 2, 3)], {
+    "hips.0": [5.4, 2.2, 4, 0, 0.2, 0], "waist.0": [3.6, 2, 2.8, 0, 0.8, 0], "chest.0": null, "chest.1": [6.4, 4.4, 3.6, 0, 2.2, 0], "neck.0": null,
+    "head.0": [4.4, 3.2, 4, 0, 1.6, 0], "head.4": [1.2, 0.9, 0.3, -1.1, 2, 2.05], "head.5": [1.2, 0.9, 0.3, 1.1, 2, 2.05],
+  }, { neck: [0, 4.6, 0.8] }, [
+    // the crater, and what runs over
+    ["head", "bone", 2.6, 0.6, 2.4, 0, 4.5, 0], ["2head", "shell", 1, 1.6, 3.6, 1.6, 4, 0], ["head", "shell", 3.6, 1.6, 0.9, 0, 4, -1.4], ["head", "shell", 3.6, 0.9, 0.9, 0, 3.6, 1.4],
+    ["head", "accent", 0.9, 2, 0.4, 0.2, 3.6, 2], ["head", "accent", 0.4, 2.6, 0.9, -2.2, 3.4, 0.4], ["head", "accent", 2.6, 0.7, 0.3, 0, 0.6, 2.05], ["2head", "shellD", 1.7, 0.5, 0.5, 1.2, 2.75, 2.2, [0, 0, 14]],
+    // the slabs, well apart: the fire shows as a cross
+    ["2chest", "shell", 3, 2.4, 1.2, 1.95, 3.4, 2.1], ["2chest", "metal", 2.6, 1.5, 1.2, 1.7, 0.9, 2.1], ["chest", "metal", 7, 2.4, 1.6, 0, 3.6, -2.3], ["chest", "shellD", 6.2, 1.6, 1.6, 0, 1, -2.3], ["2chest", "metal", 1, 3.6, 3, 3.4, 2.6, 0],
+    ["shL", "shell", 4.6, 2.8, 4.4, -0.6, 0.6, 0], ["shL", "shellD", 2.4, 1.6, 2.6, -1, 2.6, 0], ["shR", "shell", 2.8, 2, 2.8, 0.3, 0.6, 0],
+    ["elL", "metal", 3.6, 2.2, 3.6, 0, -1.8, 0], ["elR", "metal", 2.2, 1.8, 2.2, 0, -1.6, 0],
+    ["wrL", "accent", 5, 0.6, 5, 0, -1.4, 0], ["wrR", "accent", 2.6, 0.4, 2.6, 0, -0.9, 0],
+    ["hp", "accent", 2.5, 0.5, 2.5, 0, -2, 0],
   ]),
 
   /** Knee high: a stove with legs, ears wider than itself, a pipe that smokes. */
