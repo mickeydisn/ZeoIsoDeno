@@ -1,0 +1,6 @@
+{
+  "retries": 30,
+  "centres": { "angles": [-90, 90, 180, 0, 135, -40], "angleSpread": 24, "distance": { "min": 27, "max": 37 } },
+  "farCentre": { "distance": { "min": 19, "max": 23 } },
+  "courtRadius": { "middle": 23, "centre": { "min": 10, "max": 12 }, "side": { "min": 5, "max": 7 } }
+}

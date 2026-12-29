@@ -1,0 +1,16 @@
+{
+  "age": 7,
+  "name": "La Porte du ciel",
+  "text": "Un centre de recherche rasé sous un anneau brisé plus haut que tout : quartiers éventrés, casemates fendues, paraboles tombées et carcasses de fusées.",
+  "size": [128, 128],
+  "masses": 5,
+  "work": { "thing": "skyring", "stamp": "dskyring", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "labs": { "row": "dllab", "head": "dlwreck", "bend": "dldome", "fork": "dlring" },
+    "casemates": { "row": "dlcasemate", "head": "dlmast", "bend": "dlradar", "fork": "dlsilo" },
+    "fieldarray": { "row": "dlfield", "head": "dlcapsule", "bend": "dlgantry", "fork": "dlneedle" }
+  },
+  "pieces": [{ "thing": "shard", "stamp": "dshard" }, { "thing": "rover", "stamp": "drover" }],
+  "city": { "reach": 20, "grow": 5, "ruins": 0 }
+}

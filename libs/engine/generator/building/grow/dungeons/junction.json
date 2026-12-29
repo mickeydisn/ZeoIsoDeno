@@ -1,0 +1,16 @@
+{
+  "age": 6,
+  "name": "La Cité du réacteur mort",
+  "text": "Une ville d’avant évacuée en une nuit : salles des turbines, caveaux d’alliage et tours de bureaux effondrées autour d’un réacteur dont la lueur violette ne s’éteint pas.",
+  "size": [118, 118],
+  "masses": 5,
+  "work": { "thing": "reactor", "stamp": "dreactor", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "turbinehall": { "row": "djturb", "head": "djcoil", "bend": "djcooler", "fork": "djpylon" },
+    "alloyvault": { "row": "djvault", "head": "djhorn", "bend": "djtank", "fork": "djsignal" },
+    "officeblock": { "row": "djoffice", "head": "djcore", "bend": "djshaft", "fork": "djatrium" }
+  },
+  "pieces": [{ "thing": "railcar", "stamp": "drailcar" }, { "thing": "semaphore", "stamp": "dsemaphore" }],
+  "city": { "reach": 16, "grow": 4, "ruins": 0 }
+}

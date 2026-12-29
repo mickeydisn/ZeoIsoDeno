@@ -3,31 +3,16 @@
  * quarters (dungeonTown.ts): from a middle court, ways to one centre after the other, courts made of blocks of 2x2 and
  * 3x3 tiles, so the outline is ragged and the wall follows it. Every tile has a level: terraces, one small step at most
  * between neighbours. Tiles only; drawn by voxelBuilding/dungeonScene.ts. Pure, the same for the same (id, seed). Not
- * in the rules, not in the game yet. `grower`, `furnisher` and what goes with them also grow the city (cityGraph.ts).
+ * in the rules, not in the game yet. What a dungeon is made of is said in dungeons/*.json (dungeonConfig.ts).
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
-import { growTown, type TownId } from "./dungeonTown.ts";
+import { type DungeonId, DUNGEONS, LAYOUT } from "./dungeonConfig.ts";
+import { type Cell, CELL, cell, type Decor, type DungeonThing, forecourts, furnisher, grower, key, rect, SIDES } from "./dungeonTools.ts";
+import { growTown } from "./dungeonTown.ts";
 
-export type DungeonId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";
-export type Cell = [number, number];
-/** A building or landmark: its corner of lowest x and y, its size, the tiles of it that stop a walker. */
-export interface DungeonThing {
-  kind: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** 0: the front to -y; 3: to -x. Both face the eye. */
-  turn: 0 | 3;
-  solid: Cell[];
-  landmark: boolean;
-  /** Drawn larger than it was made (the city only). */
-  scale?: number;
-  /** A composed ruin: its cells of CELL by CELL tiles (corner), the sides joined to another (+x, +y, -x, -y). */
-  parts?: { x: number; y: number; joined: boolean[]; addon?: string }[];
-  /** A house of a town: its cut tiles as the quarter engine laid them (dungeonTown.ts). */
-  tiles?: { x: number; y: number; name: string; turn: number }[];
-}
+export { type DungeonId, DUNGEONS };
+export * from "./dungeonTools.ts";
+
 export interface DungeonLayout {
   id: DungeonId;
   w: number;
@@ -52,146 +37,13 @@ export interface DungeonLayout {
   level: number[];
 }
 
-export interface Decor {
-  kind: 0 | 1;
-  cells: Cell[];
-}
-
-interface Landmark {
-  kind: string;
-  w: number;
-  h: number;
-  /** Its solid tiles; all of it when not said. */
-  solid?: Cell[];
-}
-export interface DungeonDef {
-  age: number;
-  name: string;
-  text: string;
-  /** About how wide and deep it comes out. */
-  w: number;
-  h: number;
-  /** The great work of the middle court, then those at the ends of the arms. */
-  middle: Landmark;
-  ends: Landmark[];
-  /** How much longer the arms are than the plain star; and the masses of rock. */
-  reach: number;
-  masses: number;
-  /** How much wider the courts are. */
-  grow: number;
-  /** The composed ruins of the courts: their kinds, what plugs into them, how many. */
-  ruins: { types: string[]; addons: string[]; n: number };
-}
-
-export const rect = (x: number, y: number, w: number, h: number): Cell[] => Array.from({ length: w * h }, (_, i): Cell => [x + (i % w), y + Math.floor(i / w)]);
-const blocks = (at: Cell[]): Cell[] => at.flatMap(([x, y]) => rect(x, y, 2, 2));
-/** Four pairs of stones and the eldest in the middle of the ten by ten; four plinths and the tomb of the eight by eight. */
-const RING: Cell[] = blocks([[4, 0], [4, 8], [0, 4], [8, 4], [4, 4]]);
-const TOMB: Cell[] = blocks([[0, 0], [6, 0], [0, 6], [6, 6], [3, 3]]);
-
-export const DUNGEONS: Record<DungeonId, DungeonDef> = {
-  barrows: {
-    age: 1, name: "Les Tertres des Premiers", w: 80, h: 80, reach: 4, grow: 1, masses: 4,
-    text: "Un cimetière d’avant la mémoire : tertres herbus, dolmens et totems d’os autour d’un grand cercle de pierres. Au fond, la gueule d’une grotte.",
-    middle: { kind: "circle", w: 10, h: 10, solid: RING },
-    // the cave stands alone among what the engine grows, as the great totems do
-    ends: [{ kind: "cave", w: 10, h: 6 }],
-    ruins: { types: ["mounds", "elders", "stones"], addons: ["greatTotem"], n: 6 },
-  },
-  camp: {
-    age: 2, name: "Le Camp des sables", w: 86, h: 86, reach: 5, grow: 1, masses: 4,
-    text: "Un camp abandonné dans les dunes : tentes déchirées, tours de guet, chariots brisés, les os d’une bête immense et une fosse sans fond.",
-    middle: { kind: "pit", w: 10, h: 10 },
-    // the great bones stand alone among what the engine grows (the pavilion is now the store's annex)
-    ends: [{ kind: "beast", w: 14, h: 6 }],
-    ruins: { types: ["barracks", "depot", "bivouac"], addons: ["cart", "bones"], n: 0 },
-  },
-  necropolis: {
-    age: 3, name: "La Nécropole engloutie", w: 90, h: 90, reach: 6, grow: 1, masses: 4,
-    text: "Des ruines pâles rendues au désert : mausolées, colonnes brisées, obélisques, une pyramide à degrés et un temple qui s’enfonce dans l’eau.",
-    middle: { kind: "court", w: 8, h: 8, solid: TOMB },
-    // the old great works stand alone among what the engine grows
-    ends: [{ kind: "temple", w: 14, h: 12 }, { kind: "pyramid", w: 11, h: 11 }, { kind: "colossus", w: 5, h: 5 }],
-    ruins: { types: ["colonnade", "kingtombs", "tablets"], addons: ["shrine", "columns", "sarcophagi"], n: 0 },
-  },
-  cathedral: {
-    age: 4, name: "La Cathédrale noyée", w: 100, h: 100, reach: 9, grow: 2, masses: 5,
-    text: "Une ville sainte rendue aux marais, bâtie sur des machines plus vieilles qu’elle : une aiguille noire aux anneaux luisants domine des nefs crevées, des cloîtres et des cryptes à ciel ouvert.",
-    middle: { kind: "needle", w: 10, h: 10 },
-    // the pieces that the cut buildings do not take the place of
-    ends: [],
-    ruins: { types: ["nave", "cloister", "crypt"], addons: ["relic"], n: 0 },
-  },
-  foundry: {
-    age: 5, name: "La Forge du colosse", w: 110, h: 110, reach: 13, grow: 3, masses: 5,
-    text: "Les caravanes venaient y dépecer les restes d’un géant de métal à genoux : halles crevées, fours éventrés et hangars réduits à leurs poutres autour d’un cœur encore chaud.",
-    middle: { kind: "automaton", w: 10, h: 10 },
-    ends: [],
-    ruins: { types: ["casthall", "firekilns", "beamshed"], addons: ["gears", "limb"], n: 0 },
-  },
-  junction: {
-    age: 6, name: "La Cité du réacteur mort", w: 118, h: 118, reach: 16, grow: 4, masses: 5,
-    text: "Une ville d’avant évacuée en une nuit : salles des turbines, caveaux d’alliage et tours de bureaux effondrées autour d’un réacteur dont la lueur violette ne s’éteint pas.",
-    middle: { kind: "reactor", w: 10, h: 10 },
-    ends: [],
-    ruins: { types: ["turbinehall", "alloyvault", "officeblock"], addons: ["railcar", "semaphore"], n: 0 },
-  },
-  launchsite: {
-    age: 7, name: "La Porte du ciel", w: 128, h: 128, reach: 20, grow: 5, masses: 5,
-    text: "Un centre de recherche rasé sous un anneau brisé plus haut que tout : quartiers éventrés, casemates fendues, paraboles tombées et carcasses de fusées.",
-    middle: { kind: "skyring", w: 10, h: 10 },
-    ends: [],
-    ruins: { types: ["labs", "casemates", "fieldarray"], addons: ["shard", "rover"], n: 0 },
-  },
-};
-
-export const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
-export const cell = (k: string) => k.split(",").map(Number) as unknown as Cell;
-export const SIDES: Cell[] = [[0, 1], [1, 0], [-1, 0], [0, -1]];
-
-/** The side of a cell of a composed ruin, in tiles. */
-export const CELL = 3;
-/** The clusters of the courts, in cells: great crosses first, then crosses, T and L; the last three where room lacks. */
-export const SHAPES: Cell[][] = [
-  [[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]],
-  [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]],
-  [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]],
-  [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1], [2, 2]],
-  [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [1, 0]],
-  [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]],
-  [[0, 0], [1, 0], [2, 0], [1, 1]],
-  [[0, 0], [1, 0], [0, 1]],
-];
-export const turnCells = (cells: Cell[], n: number): Cell[] => {
-  let out = cells;
-  for (let i = 0; i < n; i++) {
-    const top = Math.max(...out.map((c) => c[1]));
-    out = out.map(([x, y]): Cell => [top - y, x]);
-  }
-  return out;
-};
-export const cellTiles = (blocks: Cell[]): Cell[] => blocks.flatMap(([x, y]) => rect(x * CELL, y * CELL, CELL, CELL));
-/** The cells of a ruin at (x, y): their joined sides, the addon on the last end of a wing. */
-export const partsOf = (blocks: Cell[], x: number, y: number, addon?: string): NonNullable<DungeonThing["parts"]> => {
-  const has = new Set(blocks.map(key));
-  const out: NonNullable<DungeonThing["parts"]> = blocks.map(([a, b]) => ({ x: x + a * CELL, y: y + b * CELL, joined: [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => has.has(key([a + dx, b + dy]))) }));
-  const end = [...out].reverse().find((p) => p.joined.filter(Boolean).length === 1);
-  if (end && addon) {
-    end.addon = addon;
-    // the annex takes the place of that cell: the module beside it closes its own end
-    const s = end.joined.indexOf(true), next = out.find((p) => p.x === end.x + [CELL, 0, -CELL, 0][s] && p.y === end.y + [0, CELL, 0, -CELL][s])!;
-    next.joined[(s + 2) % 4] = false;
-  }
-  return out;
-};
-
 export function dungeonLayout(id: DungeonId, seed: number): DungeonLayout {
   const def = DUNGEONS[id];
   if (!def) throw new Error(`no dungeon ${id}`);
   // the larger ones may shut a way with a great work: then another throw of the same seed
   for (let n = 0; ; n++) {
     const o = throwLayout(id, seed, n ? `dungeon ${id} ${n}` : `dungeon ${id}`);
-    if (n === 30 || open(o)) return o;
+    if (n === LAYOUT.retries || open(o)) return o;
   }
 }
 
@@ -211,153 +63,13 @@ function open(o: DungeonLayout): boolean {
   return true;
 }
 
-/** The tools a place grows with, over its floor and its ways: courts, ways three wide, the ground of a great work. */
-export function grower(rng: () => number) {
-  const int = (n: number) => Math.floor(rng() * n);
-  const floor = new Set<string>(), paths = new Set<string>();
-  const add = (cells: Cell[], to = floor) => cells.forEach((c) => to.add(key(c)));
-  const stamp = (x: number, y: number, n: number) => add(rect(Math.round(x - n / 2), Math.round(y - n / 2), n, n));
-  /** A court: blocks thrown about a place, so its edge is ragged. */
-  const court = (x: number, y: number, r: number) => {
-    stamp(x, y, 3);
-    for (let i = 0; i < r * r * 0.55 + 4; i++) {
-      const a = rng() * 6.283, d = Math.sqrt(rng()) * r;
-      stamp(x + Math.cos(a) * d, y + Math.sin(a) * d, rng() < 0.6 ? 3 : 2);
-    }
-  };
-  /** A way three wide from one place to another, its middle kept as path. */
-  const way = ([x0, y0]: Cell, [x1, y1]: Cell) => {
-    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
-    for (let i = 0; i <= n; i++) {
-      const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
-      stamp(x, y, i % 7 === 3 ? 4 : 3);
-      add(rect(Math.round(x - 1), Math.round(y - 1), 2, 2), paths);
-    }
-  };
-
-  // the great works first: each claims its ground, with a walk of three about it
-  const works: { l: Landmark; x: number; y: number }[] = [];
-  const clear = (x: number, y: number, w: number, h: number) => works.every((o) => x + w + 3 <= o.x || o.x + o.l.w + 3 <= x || y + h + 3 <= o.y || o.y + o.l.h + 3 <= y);
-  const claim = (l: Landmark, x: number, y: number) => {
-    works.push({ l, x, y });
-    add(rect(x - 2, y - 2, l.w + 4, l.h + 4));
-    // bays and juts about it
-    for (let i = 0; i < l.w + l.h; i++) {
-      const u = rng() * 2 - 1, side = int(4);
-      const px = side < 2 ? x + l.w / 2 + u * (l.w / 2 + 2) : side === 2 ? x - 2 : x + l.w + 2;
-      const py = side >= 2 ? y + l.h / 2 + u * (l.h / 2 + 2) : side ? y - 2 : y + l.h + 2;
-      stamp(px, py, rng() < 0.6 ? 3 : 2);
-    }
-  };
-  return { floor, paths, add, stamp, court, way, works, clear, claim };
-}
-
-/** What sets things on a floor: `put` one, and find `room` for one, off the ways and off what is `taken`. */
-export function furnisher(rng: () => number, floor: Set<string>, paths: Set<string>, round: Set<string>, things: DungeonThing[], taken: Set<string>) {
-  const int = (n: number) => Math.floor(rng() * n), add = (cells: Cell[], to: Set<string>) => cells.forEach((c) => to.add(key(c)));
-  /** `loose`: keep only the solid tiles and their walk, not the whole box. */
-  const put = (kind: string, x: number, y: number, w: number, h: number, turn: 0 | 3, solid: Cell[], landmark: boolean, loose = false) => {
-    things.push({ kind, x, y, w, h, turn, solid: solid.map(([a, b]): Cell => [x + a, y + b]), landmark });
-    if (loose) for (const [a, b] of solid) add(rect(x + a - 1, y + b - 1, 3, 3), taken);
-    else add(rect(x - 1, y - 1, w + 2, h + 2), taken);
-  };
-  /** A free place for a square: a walk all about it, off the ways; the farthest from what stands, of a few tries. */
-  let floors: Cell[] | undefined;
-  const room = (w: number, d = w, shape = rect(0, 0, w, d)): Cell | null => {
-    floors ??= [...floor].map(cell);
-    let best: Cell | null = null, far = -1, found = 0;
-    for (let t = 0; floors.length && t < 1500 && found < 14; t++) {
-      const [x, y] = floors[int(floors.length)];
-      if (!shape.every(([a, b]) => rect(x + a - 1, y + b - 1, 3, 3).every((c) => floor.has(key(c)))) || shape.some(([a, b]) => taken.has(key([x + a, y + b])) || paths.has(key([x + a, y + b])) || round.has(key([x + a, y + b])))) continue;
-      found++;
-      const gap = Math.min(...things.map((o) => Math.hypot(o.x + o.w / 2 - x - w / 2, o.y + o.h / 2 - y - d / 2) - (o.w + o.h) / 4));
-      if (gap > far) best = [x, y], far = gap;
-    }
-    return best;
-  };
-  return { put, room };
-}
-
-/** Whether the floor still holds together about these tiles once they stop a walker (looked at close by them). */
-function passes(cells: Cell[], walk: Set<string>): boolean {
-  const gone = new Set(cells.map(key)), xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]);
-  const x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5;
-  const open = (k: string) => walk.has(k) && !gone.has(k);
-  const beside = [...new Set(cells.flatMap(([x, y]) => SIDES.map(([dx, dy]) => key([x + dx, y + dy]))).filter(open))];
-  if (!beside.length) return false;
-  const seen = new Set([beside[0]]), queue = [cell(beside[0])];
-  for (const [x, y] of queue) {
-    for (const [dx, dy] of SIDES) {
-      const n: Cell = [x + dx, y + dy], k = key(n);
-      if (n[0] >= x0 && n[0] <= x1 && n[1] >= y0 && n[1] <= y1 && !seen.has(k) && open(k)) seen.add(k), queue.push(n);
-    }
-  }
-  return beside.every((k) => seen.has(k));
-}
-
-/**
- * The forecourts: against each free side of each cell of the composed buildings, a band one or two tiles wide, off the
- * ways. Most are plaza; some are decor, never before a door nor where it would cut the floor, two tiles long at least.
- * `floor`: what may be walked but for the things; `ways`: the paths and the way round; `shut`: the gates and about.
- */
-export function forecourts(rng: () => number, things: DungeonThing[], floor: Set<string>, ways: Set<string>, shut: Set<string>): { courts: Cell[]; decor: Decor[] } {
-  const solid = new Set(things.flatMap((t) => t.solid).map(key)), walk = new Set([...floor].filter((k) => !solid.has(k)));
-  const free = new Set([...walk].filter((k) => !ways.has(k) && !shut.has(k))), courts: Cell[] = [], decor: Decor[] = [];
-  /** What a walker must still come to: each thing by a tile beside it. */
-  const reach = things.map((t) => t.solid.flatMap(([x, y]) => SIDES.map(([dx, dy]) => key([x + dx, y + dy]))).filter((k) => walk.has(k)));
-  const sides: Cell[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  /** A band before a front, `dx, dy` out of it; `door`: never decor there. */
-  const front = (edge: Cell[], [dx, dy]: Cell, door: boolean, share = 0.3) => {
-    const deep = rng() < 0.55 ? 2 : 1, band: Cell[] = [];
-    for (const [x, y] of edge) {
-      for (let d = 1; d <= deep; d++) {
-        const c: Cell = [x + dx * d, y + dy * d];
-        if (!free.has(key(c))) break;
-        band.push(c);
-      }
-    }
-    if (!band.length) return;
-    band.forEach((c) => free.delete(key(c)));
-    const along = new Set(band.map((c) => c[dx ? 1 : 0])).size;
-    const gone = new Set(band.map(key));
-    if (!door && along >= 2 && rng() < share && passes(band, walk) && reach.every((r) => !r.length || r.some((k) => walk.has(k) && !gone.has(k)))) {
-      gone.forEach((k) => walk.delete(k));
-      decor.push({ kind: rng() < 0.5 ? 0 : 1, cells: band });
-    } else courts.push(...band);
-  };
-  for (const t of things) {
-    if (t.tiles) {
-      // a grown building: its sides in stretches of three tiles
-      const own = new Set(t.solid.map(key));
-      for (const [dx, dy] of sides) {
-        const edge = t.solid.filter(([x, y]) => !own.has(key([x + dx, y + dy]))).sort((a, b) => dx ? a[0] - b[0] || a[1] - b[1] : a[1] - b[1] || a[0] - b[0]);
-        for (let i = 0; i < edge.length; i += CELL) {
-          const part = edge.slice(i, i + CELL);
-          front(part, [dx, dy], false, 0.15);
-        }
-      }
-      continue;
-    }
-    if (!t.parts) continue;
-    const built = new Set(t.parts.map((p) => key([p.x, p.y])));
-    for (const p of t.parts) {
-      const door = p.addon ? -1 : !p.joined[3] ? 3 : !p.joined[2] ? 2 : -1;
-      sides.forEach(([dx, dy], s) => {
-        if (built.has(key([p.x + dx * CELL, p.y + dy * CELL]))) return;
-        front(Array.from({ length: CELL }, (_, i): Cell => dx ? [p.x + (dx > 0 ? CELL - 1 : 0), p.y + i] : [p.x + i, p.y + (dy > 0 ? CELL - 1 : 0)]), [dx, dy], s === door);
-      });
-    }
-  }
-  return { courts, decor };
-}
-
 function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   const def = DUNGEONS[id];
   const rng = subRng(seed, salt);
   const { floor, paths, add, court, way } = grower(rng);
 
   // the town grows of itself, centre after centre: its ground is what was laid for it
-  const town = growTown(id as TownId, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way });
+  const town = growTown(id, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way });
   // (one throw kept, so that a seed still gives the same place)
   rng();
 

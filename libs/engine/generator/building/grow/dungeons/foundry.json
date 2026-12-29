@@ -1,0 +1,16 @@
+{
+  "age": 5,
+  "name": "La Forge du colosse",
+  "text": "Les caravanes venaient y dépecer les restes d’un géant de métal à genoux : halles crevées, fours éventrés et hangars réduits à leurs poutres autour d’un cœur encore chaud.",
+  "size": [110, 110],
+  "masses": 5,
+  "work": { "thing": "automaton", "stamp": "dgiant", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "casthall": { "row": "dfhall", "head": "dfurnace", "bend": "dstack", "fork": "dcrucible" },
+    "firekilns": { "row": "dfkiln", "head": "dboiler", "bend": "dbottle", "fork": "dhoist" },
+    "beamshed": { "row": "dfshed", "head": "dhammer", "bend": "dderrick", "fork": "dwheel" }
+  },
+  "pieces": [{ "thing": "gears", "stamp": "dgears" }, { "thing": "limb", "stamp": "dlimb" }],
+  "city": { "reach": 13, "grow": 3, "ruins": 0 }
+}

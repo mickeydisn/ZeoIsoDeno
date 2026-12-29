@@ -1,0 +1,16 @@
+{
+  "age": 2,
+  "name": "Le Camp des sables",
+  "text": "Un camp abandonné dans les dunes : tentes déchirées, tours de guet, chariots brisés, les os d’une bête immense et une fosse sans fond.",
+  "size": [86, 86],
+  "masses": 4,
+  "work": { "thing": "pit", "stamp": "dpit", "size": [10, 10] },
+  "greats": [{ "thing": "beast", "stamp": "dbeast", "size": [14, 6] }],
+  "halls": {
+    "barracks": { "row": "dbarracks", "head": "dpens", "bend": "dfort", "fork": "dbigtower" },
+    "depot": { "row": "ddepot", "head": "dstock", "bend": "drotunda", "fork": "dbeacon" },
+    "bivouac": { "row": "dbivouac", "head": "dwartent", "bend": "dyurt", "fork": "dlookout" }
+  },
+  "pieces": [{ "thing": "cart", "stamp": "dcart" }, { "thing": "bones", "stamp": "dbones" }],
+  "city": { "reach": 5, "grow": 1, "ruins": 0 }
+}

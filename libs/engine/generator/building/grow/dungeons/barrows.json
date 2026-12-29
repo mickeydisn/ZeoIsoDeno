@@ -1,0 +1,16 @@
+{
+  "age": 1,
+  "name": "Les Tertres des Premiers",
+  "text": "Un cimetière d’avant la mémoire : tertres herbus, dolmens et totems d’os autour d’un grand cercle de pierres. Au fond, la gueule d’une grotte.",
+  "size": [80, 80],
+  "masses": 4,
+  "work": { "thing": "circle", "stamp": "dcircle", "size": [10, 10], "solidBlocks": [[4, 0], [4, 8], [0, 4], [8, 4], [4, 4]] },
+  "greats": [{ "thing": "cave", "stamp": "dcave", "size": [10, 6] }],
+  "halls": {
+    "mounds": { "row": "dbhowe", "head": "dbbarrow", "bend": "dbcairn", "fork": "dbdolmen" },
+    "elders": { "row": "dblodge", "head": "dbbonehut", "bend": "dbtotem", "fork": "dbsmoke" },
+    "stones": { "row": "dbhenge", "head": "dbmenhirs", "bend": "dbcharnel", "fork": "dbskygate" }
+  },
+  "pieces": [{ "thing": "greatTotem", "stamp": "dgreattotem" }],
+  "city": { "reach": 4, "grow": 1, "ruins": 6 }
+}

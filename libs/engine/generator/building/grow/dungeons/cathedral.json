@@ -1,0 +1,16 @@
+{
+  "age": 4,
+  "name": "La Cathédrale noyée",
+  "text": "Une ville sainte rendue aux marais, bâtie sur des machines plus vieilles qu’elle : une aiguille noire aux anneaux luisants domine des nefs crevées, des cloîtres et des cryptes à ciel ouvert.",
+  "size": [100, 100],
+  "masses": 5,
+  "work": { "thing": "needle", "stamp": "dneedle", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "nave": { "row": "dnave", "head": "dchapel", "bend": "dapse", "fork": "dsteeple" },
+    "cloister": { "row": "dcloister", "head": "dchapter", "bend": "dlavabo", "fork": "dlibrary" },
+    "crypt": { "row": "dcrypt", "head": "dossuary", "bend": "dlantern", "fork": "ddeep" }
+  },
+  "pieces": [{ "thing": "relic", "stamp": "drelic" }],
+  "city": { "reach": 9, "grow": 2, "ruins": 0 }
+}
