@@ -77,12 +77,18 @@ const NOOK = 5;
 function smooth(floor: Set<string>): void {
   const all = [...floor].map(cell), xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
   const x0 = Math.min(...xs) - NOOK, y0 = Math.min(...ys) - NOOK, w = Math.max(...xs) + NOOK + 1 - x0, h = Math.max(...ys) + NOOK + 1 - y0;
-  const bare = new Set(rect(x0, y0, w - NOOK + 1, h - NOOK + 1).filter(([x, y]) => rect(x, y, NOOK, NOOK).every((c) => !floor.has(key(c)))).map(key));
+  // on a grid: how many tiles of floor lie above and to the left of each, so that a square is told by its corners
+  const sums = new Int32Array((w + 1) * (h + 1)), out = new Uint8Array(w * h), left = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) sums[(y + 1) * (w + 1) + x + 1] = +floor.has(key([x0 + x, y0 + y])) + sums[y * (w + 1) + x + 1] + sums[(y + 1) * (w + 1) + x] - sums[y * (w + 1) + x];
+  const bare = (x: number, y: number) => x >= 0 && y >= 0 && x + NOOK <= w && y + NOOK <= h && sums[(y + NOOK) * (w + 1) + x + NOOK] - sums[y * (w + 1) + x + NOOK] - sums[(y + NOOK) * (w + 1) + x] + sums[y * (w + 1) + x] === 0;
   // the squares joined to the corner, step by step
-  const out = new Set([key([x0, y0])]);
-  for (const k of out) for (const n of near(cell(k))) if (bare.has(key(n))) out.add(key(n));
-  const left = new Set([...out].flatMap((k) => rect(...cell(k), NOOK, NOOK)).map(key));
-  for (const c of rect(x0, y0, w, h)) if (!left.has(key(c))) floor.add(key(c));
+  const squares: Tile[] = [[0, 0]];
+  out[0] = 1;
+  for (const s of squares) {
+    for (let y = 0; y < NOOK; y++) for (let x = 0; x < NOOK; x++) left[(s[1] + y) * w + s[0] + x] = 1;
+    for (const [x, y] of near(s)) if (bare(x, y) && !out[y * w + x]) out[y * w + x] = 1, squares.push([x, y]);
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!left[y * w + x]) floor.add(key([x0 + x, y0 + y]));
 }
 
 /** The outpost about what the engine laid; null: no gate can be had, or something is cut off. */
@@ -114,7 +120,7 @@ function closed(people: OutpostPeople, made: Made, skipped: string[]): Outpost |
   if (!reach) return null;
   const gate: Tile = [reach.x, reach.low - 1];
   for (const c of rect(gate[0] - 1, gate[1], 4, 2)) floor.add(key(c));
-  for (const c of rect(...gate, 2, reach.y - gate[1] + 1)) paths.add(key(c));
+  for (const c of rect(...gate, 2, reach.y - gate[1] + 1)) paths.add(key(c)), floor.add(key(c));
   smooth(floor);
 
   // all of it is walked to from the gate

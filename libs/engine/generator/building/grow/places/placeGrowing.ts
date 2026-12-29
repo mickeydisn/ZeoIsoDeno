@@ -14,7 +14,7 @@ import { type Growth, growWords, type Place } from "./placeConfig.ts";
 
 type Spot = [number, number];
 /** Streets two wide and walks round the houses from the age the engine is asked at (streets.ts). */
-export const STREETS: Family["manners"] = { trees: 0, around: true, network: 4, winding: true, everyDoor: true };
+export const STREETS: Family["manners"] = { trees: 0, around: true, network: 4, winding: true, everyDoor: true, sparse: true };
 
 export type Made = Extract<GrowAnswer, { ok: true }>;
 /** What a step keeps for the next, all about the middle. */

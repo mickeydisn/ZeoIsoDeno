@@ -5,7 +5,7 @@
 import { type Body, type BodyTile, type Core, type Joint, jointAt, lineFits, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
 import type { SiteKind } from "../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
-import { beforeHeads, bounds, cheapest, growthOf, laterOf, openGround, search, sizeOfHouse, wayRoom, whereCost } from "./search.ts";
+import { beforeHeads, bounds, cheapestOf, growthOf, laterOf, type Lie, openGround, search, sizeOfHouse, wayRoom, whereCost } from "./search.ts";
 import { markOf, type Site } from "./site.ts";
 import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
 import { ALONE, BEFORE, type Cell, CROWD, type Found, FRONT, HAS, HIDDEN, HIDES, type House, LAID, MORE, NEW, OUT, PULL, SIDE, type Stamp, WINGS } from "./types.ts";
@@ -58,15 +58,17 @@ export function placeBody(site: Site, kind: string, n: number): Stamp | null {
   // a house of its own has a tile free about each cell of its line
   const clear = (x: number, y: number) => beside(key(x, y))?.length === 0;
   for (const house of all) goOn(hunt, house);
-  // a house of its own; `off`: how far its middle is from its first cell, `least`: what `shapeCost` and `weigh` take off at most
-  const fresh = (off: number, least: number, each: (x: number, y: number) => void) => laterOf(site, search(site, box), k.tall, off, least - (site.wide.size ? BY_WIDE : 0), (x, y) => { if (clear(x, y)) each(x, y); });
+  // a house of its own; `least`: what `shapeCost` and `weigh` take off at most
+  const fresh = (half: number | undefined, lies: readonly Lie[], each: (x: number, y: number, lie: number) => void) => laterOf(site, search(site, box), k.tall, lies.map((l) => ({ ...l, least: l.least - (site.wide.size ? BY_WIDE : 0) })), (x, y, lie) => { if (clear(x, y)) each(x, y, lie); }, half);
+  const straight = (half: number | undefined, runs: readonly (readonly [number, number])[], least: number) => fresh(half, runs.map(([d, long]) => ({ x: SIDES[d][0] * (long - 1) / 2, y: SIDES[d][1] * (long - 1) / 2, least })), (x, y, lie) => weigh(hunt, span(x, y, runs[lie][0], 0, runs[lie][1])));
   // no house shows the head to the camera: one more may begin with it
-  const later = body.tower ? fresh(4.5, ALONE * all.length - 8, (x, y) => towerMoves(hunt, x, y))
-    : !body.head ? fresh(3, -2 - 8 * GABLE, (x, y) => { for (const d of [1, 2]) for (const long of body.passage ? [7] : [3, 4, 5]) weigh(hunt, span(x, y, d, 0, long)); })
-    : site.tight || !hunt.found.some((f) => f.shown) ? fresh((2 + body.head) / 2, NEW, (x, y) => { for (const d of [0, 1, 2, 3]) weigh(hunt, span(x, y, d, 0, 3 + body.head!)); })
+  const begins = !!body.head && (site.tight || !hunt.found.some((f) => f.shown));
+  const later = (half?: number) => body.tower ? fresh(half, [{ x: 0, y: 0, off: 4.5, least: ALONE * all.length - 8 }], (x, y) => towerMoves(hunt, x, y))
+    : !body.head ? straight(half, [1, 2].flatMap((d) => (body.passage ? [7] : [3, 4, 5]).map((long) => [d, long] as const)), -2 - 8 * GABLE)
+    : begins ? straight(half, [0, 1, 2, 3].map((d) => [d, 3 + body.head!] as const), NEW)
     : undefined;
   const room = earth.room(pins(site)), spread = wayRoom(site);
-  return cheapest(site, hunt.found, (s) => {
+  return cheapestOf(site, hunt.found, (s) => {
     const best = room.best(s.cells!, [], hunt.ups.get(s));
     if (!best) return null;
     s.up = best.up;

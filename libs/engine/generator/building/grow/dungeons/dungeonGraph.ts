@@ -178,43 +178,36 @@ export function connected(floor: Set<string>): void {
 
 /** Fills the floor out to a clean outline: what is outside of it, the way round just inside, the wall, the box looked at. */
 export function outlined(floor: Set<string>): { outside: Set<string>; round: Set<string>; wall: Cell[]; X0: number; X1: number; Y0: number; Y1: number } {
-  const add = (cells: Cell[], to = floor) => cells.forEach((c) => to.add(key(c)));
-  // no slit and no nook: what is not floor holds a square of three, else it is floor
   const all = [...floor].map(cell), xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
-  const X0 = Math.min(...xs) - 4, X1 = Math.max(...xs) + 4, Y0 = Math.min(...ys) - 4, Y1 = Math.max(...ys) + 4, covered = new Set<string>();
-  for (let x = X0; x <= X1 - 2; x++) for (let y = Y0; y <= Y1 - 2; y++) {
-    const sq = rect(x, y, 3, 3);
-    if (sq.every((c) => !floor.has(key(c)))) add(sq, covered);
-  }
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!covered.has(key(c))) floor.add(key(c));
+  const X0 = Math.min(...xs) - 4, X1 = Math.max(...xs) + 4, Y0 = Math.min(...ys) - 4, Y1 = Math.max(...ys) + 4;
+  // on a grid, with a rim of two so that what is about a tile is always in it
+  const w = X1 - X0 + 5, size = w * (Y1 - Y0 + 5), at = ([x, y]: Cell) => (y - Y0 + 2) * w + x - X0 + 2, tile = (i: number): Cell => [i % w + X0 - 2, Math.floor(i / w) + Y0 - 2];
+  const about = (r: number) => rect(-r, -r, 2 * r + 1, 2 * r + 1).map(([x, y]) => y * w + x), by = SIDES.map(([x, y]) => y * w + x), box: number[] = [];
+  for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) box.push(at([x, y]));
+  const inBox = new Uint8Array(size), laid = new Uint8Array(size), covered = new Uint8Array(size), out = new Uint8Array(size), near = new Uint8Array(size);
+  for (const i of box) inBox[i] = 1;
+  for (const c of all) laid[at(c)] = 1;
+  const add = (i: number) => { if (!laid[i]) laid[i] = 1, floor.add(key(tile(i))); };
+  // no slit and no nook: what is not floor holds a square of three, else it is floor
+  const three = about(1), five = about(2);
+  for (const i of box) if (three.every((d) => inBox[i + d] && !laid[i + d])) for (const d of three) covered[i + d] = 1;
+  for (const i of box) if (!covered[i]) add(i);
   // the corners of the box were never floor: what they reach is the outside, the rest are holes
-  const outside = new Set<string>([key([X0, Y0])]), queue: Cell[] = [[X0, Y0]];
-  for (const [x, y] of queue) {
-    for (const [dx, dy] of SIDES) {
-      const n: Cell = [x + dx, y + dy];
-      if (n[0] < X0 || n[0] > X1 || n[1] < Y0 || n[1] > Y1 || floor.has(key(n)) || outside.has(key(n))) continue;
-      outside.add(key(n)), queue.push(n);
-    }
-  }
+  const beyond = [at([X0, Y0])];
+  out[beyond[0]] = 1;
+  for (const i of beyond) for (const d of by) if (inBox[i + d] && !laid[i + d] && !out[i + d]) out[i + d] = 1, beyond.push(i + d);
   // nothing but floor within two of the outside: there goes the way round
-  const nearOut = ([x, y]: Cell) => rect(x - 2, y - 2, 5, 5).some((n) => outside.has(key(n)));
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!outside.has(key(c)) && nearOut(c)) floor.add(key(c));
-  const round = new Set([...floor].filter((k) => nearOut(cell(k))));
+  for (const i of beyond) for (const d of five) near[i + d] = 1;
+  for (const i of box) if (!out[i] && near[i]) add(i);
+  const round = new Set([...floor].filter((k) => near[at(cell(k))]));
   // the holes are floor, to be paved
-  const holed = new Set<string>();
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) {
-    if (floor.has(key(c)) || outside.has(key(c)) || holed.has(key(c))) continue;
+  for (const c of box) {
+    if (laid[c] || out[c]) continue;
     const hole = [c];
-    holed.add(key(c));
-    for (const [x, y] of hole) {
-      for (const [dx, dy] of SIDES) {
-        const n: Cell = [x + dx, y + dy];
-        if (!floor.has(key(n)) && !holed.has(key(n))) holed.add(key(n)), hole.push(n);
-      }
-    }
-    add(hole);
+    add(c);
+    for (const i of hole) for (const d of by) if (!laid[i + d]) add(i + d), hole.push(i + d);
   }
-  const wall = [...outside].map(cell).filter(([x, y]) => rect(x - 1, y - 1, 3, 3).some((n) => floor.has(key(n))));
+  const outside = new Set(beyond.map((i) => key(tile(i)))), wall = beyond.filter((i) => three.some((d) => laid[i + d])).map(tile);
   return { outside, round, wall, X0, X1, Y0, Y1 };
 }
 

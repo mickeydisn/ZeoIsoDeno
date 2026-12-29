@@ -77,22 +77,43 @@ export function whereCost({ local, MID, court, flag }: Site, c: Spot, tall: numb
   const pull = flag ? PULL * (Math.hypot(c.x - flag.x, c.y - flag.y) - Math.hypot(court.x - flag.x, court.y - flag.y)) : 0;
   return pull + Math.max(u, v) * 0.7 + (u + v) * 0.12 + tall * ((court.x - c.x) + (court.y - c.y)) * 0.075;
 }
-/** Tiles where a search has still to look, each with the least a place that begins there can cost; `find` adds those there are to what was found. */
+/** One way a place may lie from its first tile: where its middle is from there, give or take `off` tiles, and the least it costs besides `whereCost`. */
+export interface Lie {
+  x: number;
+  y: number;
+  off?: number;
+  least: number;
+}
+/** Where a search has still to look, by the least a place there can cost: `rows[n]` from `low + n * ROW` on. `find` adds those there are to what was found. */
 export interface Later {
-  tiles: { x: number; y: number; least: number }[];
-  find(x: number, y: number): void;
+  low: number;
+  rows: number[][];
+  find(n: number): void;
 }
-/**
- * The tiles from one corner to the other. A place that begins there has its middle at `off` tiles at most, and costs
- * `least` at least besides `whereCost`, which a tile farther changes by its slope at most.
- */
-export function laterOf(site: Site, [x0, y0, x1, y1]: readonly number[], tall: number, off: number, least: number, find: Later["find"]): Later {
-  const slope = (site.flag ? PULL : 0) + 0.7 + (0.12 + tall * 0.075) * Math.SQRT2, tiles: Later["tiles"] = [];
-  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) tiles.push({ x, y, least: whereCost(site, { x, y }, tall) - off * slope + least - 1e-6 });
-  return { tiles, find };
+const ROW = 0.5;
+/** The tiles from one corner to the other, each with every way to lie there; `find` is given the tile and which way. `half`: only the light (0) or the dark (1) tiles, as on a chessboard. */
+export function laterOf(site: Site, [x0, y0, x1, y1]: readonly number[], tall: number, lies: readonly Lie[], find: (x: number, y: number, lie: number) => void, half?: number): Later {
+  const slope = (site.flag ? PULL : 0) + 0.7 + (0.12 + tall * 0.075) * Math.SQRT2, w = x1 - x0 + 1, all = Math.max(0, w * (y1 - y0 + 1) * lies.length), least = new Float64Array(all);
+  let low = Infinity;
+  for (let n = 0; n < all; n++) {
+    const { x, y, off = 0, least: more } = lies[n % lies.length], tile = Math.floor(n / lies.length);
+    if (half !== undefined && ((x0 + tile % w + y0 + Math.floor(tile / w)) & 1) !== half) {
+      least[n] = Infinity;
+      continue;
+    }
+    least[n] = whereCost(site, { x: x0 + tile % w + x, y: y0 + Math.floor(tile / w) + y }, tall) - off * slope + more - 1e-6;
+    if (least[n] < low) low = least[n];
+  }
+  const rows: number[][] = [];
+  for (let n = 0; n < all; n++) if (least[n] < Infinity) (rows[Math.floor((least[n] - low) / ROW)] ??= []).push(n);
+  return { low, rows, find: (n) => { const tile = Math.floor(n / lies.length); find(x0 + tile % w, y0 + Math.floor(tile / w), n % lies.length); } };
 }
-/** Tiles looked at in one go. */
-const GO = 48;
+/** The cheapest of what was found and of what is `later`, given a half of the tiles; where the places are many (`manners.sparse`) one half is enough, unless none of it will do. */
+export function cheapestOf(site: Site, found: Found[], more: (s: Stamp) => number | null, later: (half?: number) => Later | undefined): Stamp | null {
+  if (!site.manners.sparse) return cheapest(site, found, more, later());
+  const first = cheapest(site, found, more, later(0));
+  return first ?? (found.length = 0, cheapest(site, found, more, later(1)));
+}
 /**
  * The first of these places, the cheapest first, that shuts nothing in. `more`: what a place costs besides, worked out only
  * when its turn comes; null: it cannot be. `later`: looked at from the most promising tile on, and no farther than a
@@ -100,12 +121,12 @@ const GO = 48;
  */
 export function cheapest(site: Site, found: Found[], more: (s: Stamp) => number | null, later?: Later): Stamp | null {
   found.sort((a, b) => a.cost - b.cost);
-  const known: Found[] = [], tiles = later?.tiles.sort((a, b) => a.least - b.least) ?? [];
-  for (let i = 0, next = 0, tries = 0; (i < found.length || known.length || next < tiles.length) && tries < TRIES;) {
+  const known: Found[] = [], rows = later?.rows ?? [];
+  for (let i = 0, next = 0, tries = 0; (i < found.length || known.length || next < rows.length) && tries < TRIES;) {
     const best = known.reduce<Found | null>((a, b) => a && a.cost <= b.cost ? a : b, null);
-    if (next < tiles.length && tiles[next].least <= Math.min(best?.cost ?? Infinity, found[i]?.cost ?? Infinity)) {
+    if (next < rows.length && later!.low + next * ROW <= Math.min(best?.cost ?? Infinity, found[i]?.cost ?? Infinity)) {
       found.splice(0, i), i = 0;
-      for (const { x, y } of tiles.slice(next, next += GO)) later!.find(x, y);
+      for (const n of rows[next++] ?? []) later!.find(n);
       found.sort((a, b) => a.cost - b.cost);
       continue;
     }

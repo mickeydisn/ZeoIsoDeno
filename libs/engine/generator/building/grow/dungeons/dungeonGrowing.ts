@@ -95,8 +95,11 @@ export function closeDungeon(id: DungeonId, seed: number, made: Made, land: read
         return { side, cells: old.map(flip) };
       }
     }
+    // the outermost tile of each line
+    const outer = new Map<number, number>();
+    for (const [x, y] of all) outer.set(x, Math.min(y, outer.get(x) ?? Infinity));
     const reach = [...paths].map((k) => flip(cell(k))).flatMap(([a, b]) => {
-      const low = Math.min(...all.filter(([x]) => x >= a - 3 && x <= a + 4).map(([, y]) => y));
+      const low = Math.min(...[-3, -2, -1, 0, 1, 2, 3, 4].map((i) => outer.get(a + i) ?? Infinity));
       const clear = rect(a - 2, low - 4, 6, b - low + 5).every((c) => !solid.has(key(flip(c))));
       return clear ? [{ a, b, long: b - low, aside: Number(Math.abs(a) > Math.abs(low)) }] : [];
     }).sort((p, q) => p.aside - q.aside || p.long - q.long || Math.abs(p.a) - Math.abs(q.a) || p.a - q.a || p.b - q.b)[0];

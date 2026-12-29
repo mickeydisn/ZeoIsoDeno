@@ -8,8 +8,8 @@ import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { placeBody } from "./placeBody.ts";
 import { placeField } from "./placeField.ts";
 import { placeSlim } from "./placeSlim.ts";
-import { beforeHeads, bounds, cheapest, growthOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
-import type { Site } from "./site.ts";
+import { beforeHeads, bounds, cheapestOf, growthOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
+import { type Site, turned } from "./site.ts";
 import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
 import { CROWD, type Found, LANE_U, PULL, type Stamp } from "./types.ts";
 
@@ -57,22 +57,22 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
   const far0 = [...on ?? [], ...wet ?? []].map(spot);
   const [x0, y0, x1, y1] = search(site, box).map((v, i) => i < 2 ? Math.max(-ask.reach, Math.min(v, ...far0.map((c) => c[i] - 3))) : Math.min(ask.reach, Math.max(v, ...far0.map((c) => c[i - 2] + 1))));
   const about: Surroundings = { k, n, group, full, things, same, later, larger };
-  const find = (x: number, y: number) => {
-    if (beside(key(x, y))) for (let turn = 0; turn < 4; turn++) {
-      const s: Stamp = { kind, x, y, turn, look: thing ? look : "Lone", up: 0 }, cells = cellsOf(s);
-      const rim = new Set<string>();
-      if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) continue;
-      if (against && !cells.some((p) => around(key(p.x, p.y)).some((b) => against.has(b)))) continue;
-      if (on && !cells.some((p) => on.has(key(p.x, p.y)))) continue;
-      if (wet && !cells.some((p) => around(key(p.x, p.y)).some((b) => wet.has(b)))) continue;
-      const cost = thing ? thingCost(site, about, s) : buildingCost(site, about, s, cells, rim);
-      if (cost !== null) found.push({ s, cost });
-    }
+  const find = (x: number, y: number, turn: number) => {
+    if (!beside(key(x, y))) return;
+    const s: Stamp = { kind, x, y, turn, look: thing ? look : "Lone", up: 0 }, cells = cellsOf(s);
+    const rim = new Set<string>();
+    if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) return;
+    if (against && !cells.some((p) => around(key(p.x, p.y)).some((b) => against.has(b)))) return;
+    if (on && !cells.some((p) => on.has(key(p.x, p.y)))) return;
+    if (wet && !cells.some((p) => around(key(p.x, p.y)).some((b) => wet.has(b)))) return;
+    const cost = thing ? thingCost(site, about, s) : buildingCost(site, about, s, cells, rim);
+    if (cost !== null) found.push({ s, cost });
   };
-  const further = thing ? undefined : laterOf(site, [x0, y0, x1, y1], k.tall, Math.hypot(k.w - 1, k.d - 1) / 2, -BY_WIDE, find);
-  if (thing) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) find(x, y);
+  const TURNS = [0, 1, 2, 3];
+  const further = (half?: number) => thing ? undefined : laterOf(site, [x0, y0, x1, y1], k.tall, TURNS.map((q) => { const [x, y] = turned((k.w - 1) / 2, (k.d - 1) / 2, q); return { x, y, least: -BY_WIDE }; }), find, half);
+  if (thing) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (const turn of TURNS) find(x, y, turn);
   const room = earth.room(pins(site)), spread = thing ? null : wayRoom(site);
-  return cheapest(site, found, (s) => {
+  return cheapestOf(site, found, (s) => {
     const doors = doorsOf(s).slice(0, 2), best = room.best(cellsOf(s), hasDoor(s) ? doors.filter((k) => free(...spot(k))) : []);
     if (!best) return null;
     s.up = best.up;
