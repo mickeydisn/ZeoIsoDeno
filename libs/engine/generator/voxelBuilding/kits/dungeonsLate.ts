@@ -8,7 +8,7 @@ import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turn
 import type { DungeonStyle } from "./dungeons.ts";
 import { RICH_PALETTE } from "./dungeonsRich.ts";
 import { RICH_STYLE, RICH_THINGS } from "./dungeonsRichThings.ts";
-import { gableWall, hallPart, type HallStyle, type Roof } from "./researchTools.ts";
+import { type Roof } from "./researchTools.ts";
 
 export const LATE_PALETTE: Record<string, string> = {
   ...RICH_PALETTE,
@@ -128,12 +128,6 @@ const dome = (x: number, y: number, z: number, r: number, broken: number): P => 
   out.push(cyl("whiteD", r * 0.16, r * 0.14, x, y, z + r * 0.97, 10), cyl("cyan", r * 0.07, r * 0.2, x, y, z + r * 1.05, 8));
   return out;
 };
-const module_: Draw = (rng, w) => {
-  const R = w / 2 - 0.4, r = 0.2 + w * 0.12, out: P = [...curb(w, w, "pad", "burnt")];
-  for (const [x0, x1, y] of [[-R, R * 0.2, -R * 0.35], [-R * 0.1, R, R * 0.5]]) out.push(rod([x0, y, r + 0.2], [x1, y, r + 0.2], r, r, "white", 12), rod([x0 - 0.02, y, r + 0.2], [x0 + 0.14, y, r + 0.2], r * 1.08, r * 1.08, "orange7", 12), rod([x1 - 0.14, y, r + 0.2], [x1 + 0.02, y, r + 0.2], r * 1.08, r * 1.08, "burnt", 12), ...[0.35, 0.65].map((t) => box("cyanB", 0.2, 0.05, 0.2, x0 + (x1 - x0) * t, y - r, r + 0.15)));
-  for (let i = 0; i < w * 4; i++) out.push(rock(pick(rng, ["whiteD", "burnt", "orange7", "pad"]), (rng() - 0.5) * R * 2, (rng() - 0.5) * R * 2, 0.22, 0.14, 0.1, 0.09, rng, 0.4, 0));
-  return out;
-};
 /** A needle of white and light, with rings that float about it. */
 const spire7: Draw = (_rng, w) => {
   const R = w / 2 - 0.4, H = 1.8 + w * 0.95, out: P = [...curb(w, w, "pad", "concB"), frustum("navy", R, R * 0.7, 0.5, 8, 0, 0, 0.2), frustum("white", R * 0.55, 0.04, H, 6, 0, 0, 0.7), frustum("cyan", R * 0.57, R * 0.46, H * 0.05, 6, 0, 0, 0.7 + H * 0.15)];
@@ -155,38 +149,7 @@ const skyring: Draw = (rng) => {
   return out;
 };
 
-// ---------- composed ruins ----------
-
-export interface Ruin {
-  /** A module drawn its own way, the rest unread. */
-  cell?(joined: readonly boolean[], rng: Rng): P;
-  wall: string;
-  trim: string;
-  floor: string;
-  roof: string;
-  /** The height of a whole wall, and how much of it is gone, 0 to 1. */
-  h: number;
-  broken: number;
-  /** A window in a whole stretch of wall. */
-  glass: string;
-  inside(rng: Rng): P;
-  /** A stretch of wall of its own (stakes, stones, columns) in place of the plain one; `along`: the side runs along x. */
-  seg?(rng: Rng, x: number, y: number, h: number, along: boolean): P;
-}
-
-export const RUINS: Record<string, Ruin> = {
-  // age 4
-  // age 5
-  // age 7
-  hab: { wall: "white", trim: "orange7", floor: "navy", roof: "whiteB", h: 1.9, broken: 0.65, glass: "cyanB", inside: (rng) => [box("whiteD", 0.9, 0.5, 0.35, (rng() - 0.5), (rng() - 0.5), 0.2, rng() * 3), box("cyan", 0.3, 0.3, 0.05, (rng() - 0.5), (rng() - 0.5), 0.56)] },
-  bunker: { wall: "padB", trim: "burnt", floor: "burnt", roof: "pad", h: 1.3, broken: 0.6, glass: "cyan", inside: (rng) => [box("concC", 1.6, 1.2, 0.16, 0, 0, 0.45, rng() * 3, 0.35), rod([-0.8, 0.5, 0.2], [0.3, -0.2, 1.3], 0.04, 0.04, "burnt", 4)] },
-  array: { wall: "whiteD", trim: "gantry", floor: "pad", roof: "navyB", h: 1.8, broken: 0.85, glass: "navy", inside: (rng) => [rod([0, 0, 0.2], [0, 0, 1], 0.1, 0.1, "whiteD", 6), ...face(rng() < 0.4 ? "burnt" : "navyB", [[-1, -0.7, 0.3 + rng() * 0.5], [1, -0.7, 0.7], [1, 0.7, 1.2], [-1, 0.7, rng()]])] },
-};
-
-// The cells of a composed building are built as the halls of the quarters are (researchTools.ts `hallPart`): one module
-// of three tiles by three a cell, an end, a straight run, a corner or a T (and here a cross), walls only on the sides
-// that are not joined, a roof of two slopes along each way it goes on, a gable at the end of a ridge. Only the walls and
-// the fallen courses are a ruin's own.
+// ---------- what the tall ruins are built with (dungeonsTall.ts) ----------
 
 /** Half the side of a module, and half the width between the faces of its walls. */
 export const MID = 1.5, HALF = 1.36;
@@ -214,63 +177,25 @@ export function innerAngles(role: string, open: readonly boolean[], z: number, h
   return out;
 }
 
-/** One module of a composed ruin, about its middle. */
-export function ruinCell(r: Ruin, joined: readonly boolean[], rng: Rng): P {
-  if (r.cell) return r.cell(joined, rng);
-  const open = waysOf(joined), many = open.filter(Boolean).length, H = r.h, top = 0.14 + H, rise = 0.85;
-  const lo = (s: number) => joined[s] ? -MID : -1.3, hi = (s: number) => joined[s] ? MID : 1.3;
-  const out: P = [box(r.trim, 3, 3, 0.14, 0, 0, 0), box(r.floor, hi(0) - lo(2), hi(1) - lo(3), 0.05, (hi(0) + lo(2)) / 2, (hi(1) + lo(3)) / 2, 0.14)];
-  // the closed sides, in the order hallPart draws their walls
-  const closed = [0, 1, 2, 3].filter((s) => !open[s]);
-  // a door at an end and in the long front of a T, on a side to the eye (N or W)
-  const door = many % 2 === 1 || many === 0 ? (!open[0] ? 0 : !open[3] ? 3 : -1) : -1;
-  let n = 0;
-  const y = -HALF + 0.13;
-  const style: HallStyle = {
-    roof: ruinRoof(rng, r.roof, r.trim, r.floor, top + 0.1, rise, r.broken),
-    body: () => [],
-    wall: (x0, x1, _door, gable) => {
-      const s = closed[n++], w: P = [];
-      stretches(x0, x1).forEach(([x, wide], i) => {
-        const inner = i > 0 && i < 4;
-        if (s === door && i === 2) {
-          const tall = Math.min(H * 0.8, 1.1);
-          w.push(box("alloyD", wide, 0.3, tall, x, y, 0.14), box(r.wall, wide, 0.26, H - tall, x, y, 0.14 + tall), box(r.trim, wide + 0.2, 0.34, 0.12, x, y, 0.14 + tall), box(r.trim, wide + 0.2, 0.3, 0.08, x, y - 0.03, 0.14));
-          w.push(box(r.trim, wide, 0.32, 0.1, x, y, top));
-          return;
-        }
-        // a breach takes the head of a stretch, never the whole: the outline holds
-        const gone = inner && rng() < r.broken * 0.2;
-        const h = gone ? H * (0.5 + rng() * 0.25) : H;
-        if (r.seg) w.push(...r.seg(rng, x, y, h, true));
-        else {
-          w.push(box(r.wall, wide, 0.26, h, x, y, 0.14));
-          if (!gone && (i === 1 || i === 3) && H > 0.8) w.push(box(r.glass, 0.26, 0.3, H * 0.4, x, y, 0.14 + H * 0.35));
-        }
-        if (!gone) w.push(box(r.trim, wide, r.seg ? 0.22 : 0.32, 0.1, x, y, top));
-      });
-      if (gable) w.push(gableWall(r.wall, HALF, top + 0.1, rise - 0.06, -HALF, 0.2));
-      return w;
-    },
-  };
-  out.push(...hallPart(style, many ? "ruin" : "Lone", open), ...innerAngles(r.wall, open, 0.14, H), ...innerAngles(r.trim, open, top, 0.1));
-  out.push(...r.inside(rng));
-  for (let i = 0; i < 2 + r.broken * 6; i++) out.push(rock(pick(rng, [r.wall, r.trim, r.roof]), (rng() - 0.5) * 2.3, (rng() - 0.5) * 2.3, 0.22, 0.12 + rng() * 0.2, 0.1 + rng() * 0.16, 0.1 + rng() * 0.12, rng, 0.45, 0));
-  return out;
-}
-
 // ---------- what plugs into a ruin, on three tiles ----------
 
-/** A rocket stage stuck nose first. */
-const wreck: Draw = (rng) => [...curb(3, 3, "pad", "burnt"), rod([0.4, 0.2, 0.2], [-0.5, -0.2, 3.2], 0.8, 0.75, "white", 12), rod([0.1, 0.06, 1.2], [0, 0, 1.55], 0.83, 0.83, "orange7", 12), rod([-0.5, -0.2, 3.2], [-0.62, -0.25, 3.6], 0.6, 0.75, "burnt", 10), ...range(6).map(() => rock(pick(rng, ["whiteD", "burnt", "orange7"]), (rng() - 0.5) * 2.4, (rng() - 0.5) * 2.4, 0.3, 0.3, 0.25, 0.2, rng, 0.45, 0))];
-const mast: Draw = (rng) => [...curb(3, 3, "pad", "concB"), rod([0, 0, 0.2], [0.1, 0, 2.6], 0.16, 0.12, "whiteD", 6), rod([0.1, 0, 2.6], [0.75, -0.6, 1.7], 0.09, 0.05, "gantry", 4), ...ring(0.75, -0.6, 1.7, 0.65, 0.07, "white", "cyan", 0, 4.5 + rng(), false, 12), ...[0.3, 2.2, 4].map((a) => rod([0.75, -0.6, 1.7], [0.75 + Math.cos(a) * 0.65, -0.6, 1.7 + Math.sin(a) * 0.65], 0.03, 0.03, "gantry", 4)), orb("cyan", 0.1, 0, 2.75, 0.13)];
+/** A piece of the sky ring come down, standing on its broken end, on three tiles. */
+const shard: Draw = (rng) => [...curb(3, 3, "pad", "burnt"), ...ring(0.55, 0, 0.35, 1.45, 0.24, "white", "cyan", 1.45, 3.35, false, 10),
+  rod([-0.95, -0.7, 0.35], [0.1, -0.95, 0.35], 0.2, 0.2, "whiteB", 8), rod([-0.5, -0.8, 0.35], [-0.35, -0.84, 0.35], 0.22, 0.22, "orange7", 8),
+  ...range(5).map(() => rock(pick(rng, ["whiteD", "burnt", "pad"]), 0.2 + rng() * 0.9, -0.9 + rng() * 1.8, 0.28, 0.18, 0.15, 0.12, rng, 0.45, 0))];
+/** A survey rover stopped on its tracks, its mast still up, on three tiles. */
+const rover: Draw = (rng) => [...curb(3, 3, "pad", "concB"),
+  ...[-0.6, 0.6].flatMap((y) => [box("burnt", 1.9, 0.34, 0.4, 0, y, 0.2), ...[-0.65, 0, 0.65].map((x) => rod([x, y - 0.19, 0.4], [x, y + 0.19, 0.4], 0.16, 0.16, "pad", 8))]),
+  box("white", 1.6, 0.95, 0.45, 0, 0, 0.55), box("orange7", 1.64, 0.99, 0.12, 0, 0, 0.62), box("navyB", 0.55, 0.8, 0.35, 0.45, 0, 1), box("cyan", 0.05, 0.6, 0.14, 0.74, 0, 1.12),
+  rod([-0.45, 0, 1], [-0.45, 0, 2], 0.07, 0.05, "whiteD", 6), box("navy", 0.35, 0.5, 0.22, -0.45, 0, 1.95), orb("cyan", -0.27, 0, 2.06, 0.1),
+  rock(pick(rng, ["whiteD", "orange7"]), -1.05, -0.1, 0.3, 0.2, 0.18, 0.14, rng, 0.45, 0)];
 
 /** How much taller than drawn the colossus of each is, so that it is seen from afar. */
 export const LATE_TALL: Record<string, number> = { needle: 1.35, automaton: 1.5, reactor: 1.45, skyring: 1.35 };
 
 export const LATE_THINGS: Record<string, Draw> = {
   ...RICH_THINGS, automaton, reactor, skyring,
-  gears, limb, railcar, semaphore, wreck, mast, module: module_,
+  gears, limb, railcar, semaphore, shard, rover,
 };
 
 // ---------- walls and gates ----------

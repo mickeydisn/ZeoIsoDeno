@@ -6,7 +6,7 @@
  * lapis, gold, green water). Ages 4 to 7 are in dungeonsLate.ts. Pure.
  */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "./homesTools.ts";
-import { LATE_PALETTE, LATE_STYLES, LATE_THINGS, type Ruin, RUINS } from "./dungeonsLate.ts";
+import { LATE_PALETTE, LATE_STYLES, LATE_THINGS } from "./dungeonsLate.ts";
 import type { DungeonId } from "../../building/grow/dungeonGraph.ts";
 
 export const DUNGEON_PALETTE: Record<string, string> = {
@@ -303,6 +303,16 @@ const fire: Draw = (rng, w) => {
   return out;
 };
 
+/** A chariot left where it broke down, alone on the sand. */
+const lostCart: Draw = (rng, w) => [...footing(w, "rust", "track"), ...moved(cart(rng, 2), -0.1, 0.1, 0.2), rock("creamB", 0.75, -0.75, 0.3, 0.24, 0.18, 0.15, rng, 0.15, 1), ...moved(boneLie(0, 0, rng), -0.5, -0.8, 0.2)];
+/** What is left of a beast of burden: its spine, its ribs, its skull. */
+const remains: Draw = (rng, w) => {
+  const out: Turned = [...footing(w, "rust", "track")];
+  for (let x = -0.9; x < 0.5; x += 0.3) out.push(rock("bone", x, 0, 0.55, 0.14, 0.15, 0.12, rng, 0.25, 0), ...[-1, 1].flatMap((s) => tusk([[x, s * 0.1, 0.55], [x, s * 0.5, 0.75], [x, s * 0.72, 0.2]], 0.07)));
+  out.push(...skull(0.85, -0.1, 0.2, 2.2, true), ...moved(boneLie(0, 0, rng), -0.4, -0.95, 0.2), ...moved(boneLie(0, 0, rng), 0.6, 0.85, 0.2));
+  return out;
+};
+
 /** The great pit, 10 by 10: rings of earth going down, a rim of stakes, ladders and a hoist. Flat: the dark says how deep. */
 const pit: Draw = (rng) => {
   const out: Turned = [];
@@ -375,16 +385,6 @@ const fallenHead: Draw = (rng) => {
 };
 /** Three great steps of stone: the footing of the works of the dead. Its top is at 0.48. */
 const stepped = (w: number): Turned => [box("limeD", w - 0.06, w - 0.06, 0.16, 0, 0, 0), box("limeB", w - 0.36, w - 0.36, 0.16, 0, 0, 0.16), box("lime", w - 0.66, w - 0.66, 0.16, 0, 0, 0.32)];
-/** A house of the dead: a cella in its colonnade under a drum and a dome of lapis. */
-const mausoleum: Draw = (rng, w) => {
-  const R = w / 2 - 0.55, H = 0.8 + w * 0.2, out: Turned = [...stepped(w), box("lime", R * 1.4, R * 1.4, H, 0, 0.1, 0.48), box("void", R * 0.45, 0.08, H * 0.7, 0, 0.1 - R * 0.7, 0.48)];
-  for (const [x, y] of around(R, Math.max(2, w - 2))) if (!(y < -R * 0.9 && Math.abs(x) < R * 0.3)) out.push(...moved(column(0, 0, H - 0.34, rng, true, 0.09 + w * 0.012), x, y, 0.48));
-  out.push(box("limeC", R * 2 + 0.55, R * 2 + 0.55, 0.22, 0, 0, H + 0.48), box("lapis", R * 2 + 0.6, R * 2 + 0.6, 0.07, 0, 0, H + 0.52), box("limeB", R * 1.3, R * 1.3, 0.35, 0, 0, H + 0.7));
-  const r = R * 0.72, z = H + 1.05;
-  for (const [a, b, dz, h] of [[1, 0.92, 0, 0.32], [0.92, 0.68, 0.32, 0.36], [0.68, 0.24, 0.68, 0.28]]) out.push(cyl("lapis", r * a, r * h, 0, 0, z + r * dz, 14, r * b));
-  out.push(cyl("gold", 0.11, 0.6, 0, 0, z + r * 0.95, 7, 0.01), ...fallen(R, -R - 0.2, rng, 3));
-  return out;
-};
 /** A small temple: columns all about, a pediment of gold, a part of its roof fallen. */
 const shrine: Draw = (rng, w) => {
   const R = w / 2 - 0.55, H = 1 + w * 0.17, out: Turned = [...stepped(w), box("limeB", R * 1.3, R * 1.3, H, 0, 0.15, 0.48), box("void", R * 0.4, 0.08, H * 0.72, 0, 0.15 - R * 0.65, 0.48)];
@@ -405,15 +405,6 @@ const columns: Draw = (rng, w) => {
   out.push(box("limeC", R * 2 + 0.5, 0.45, 0.24, 0, R, H + 0.86), box("lapis", R * 2 + 0.52, 0.48, 0.06, 0, R, H + 0.9), box("limeC", 0.45, R * 2 + 0.5, 0.24, -R, 0, H + 0.86), rod([-R * 0.3, -R * 0.5, 0.68], [R * 0.9, -R * 0.1, 0.68], 0.2, 0.2, "lime", 10), ...fallen(R * 0.4, R * 0.2, rng, 6), ...fallen(-R * 0.4, -R * 0.6, rng, 4));
   return out;
 };
-/** A stele of kings: a great obelisk, four lesser ones about it. */
-const obelisk: Draw = (rng, w) => {
-  const R = w / 2 - 0.55, h = 1.6 + w * 0.55, out: Turned = [...stepped(w), box("limeB", w * 0.34, w * 0.34, 0.35, 0, 0, 0.48)];
-  const one = (x: number, y: number, z: number, h: number, r: number) => out.push({ shape: "frustum", r0: r, r1: r * 0.62, h, sides: 4, role: "limeC", pos: [x, y, z], phase: Math.PI / 4 }, { shape: "frustum", r0: r * 0.62, r1: 0.004, h: r * 1.2, sides: 4, role: "gold", pos: [x, y, z + h], phase: Math.PI / 4 }, box("lapis", r * 1.45, r * 1.45, 0.14, x, y, z + h * 0.18), box("lapis", r * 1.25, r * 1.25, 0.1, x, y, z + h * 0.55));
-  one(0, 0, 0.83, h, 0.18 + w * 0.05);
-  for (const [x, y] of [[-R, -R], [R, -R], [-R, R], [R, R]]) one(x, y, 0.48, h * (0.3 + rng() * 0.15), 0.17);
-  out.push(...fallen(0, -R, rng, 4));
-  return out;
-};
 /** A crypt open to the sky: low walls, rows of tombs. */
 const sarcophagi: Draw = (rng, w) => {
   const R = w / 2 - 0.25, out: Turned = [...footing(w, "limeD", "ash")], n = w - 1;
@@ -423,23 +414,6 @@ const sarcophagi: Draw = (rng, w) => {
     out.push(box("limeC", 0.6, d, 0.45, x, 0.1, 0.2), box("lapis", 0.63, 0.14, 0.14, x, -d * 0.3, 0.36), ...(open ? [box("void", 0.46, d * 0.85, 0.02, x, 0.1, 0.65), ...skull(x, -d * 0.25, 0.62, 1.1)] : [box("lime", 0.68, d + 0.08, 0.14, x, 0.1, 0.65), box("gold", 0.24, d * 0.55, 0.1, x, 0.1, 0.79), rock("goldB", x, 0.1 + d * 0.34, 0.86, 0.15, 0.15, 0.12, rng, 0.05, 1)]));
   }
   for (const x of [-R, R]) out.push(...column(x, -R, 1.3, rng, true, 0.17), ...column(x, R, 1.5, rng, true, 0.17));
-  return out;
-};
-/** A gate of triumph that leads nowhere now: two massive piers and their vault. */
-const arch: Draw = (rng, w) => {
-  const R = w / 2 - 0.3, pw = R * 0.7, H = 0.9 + w * 0.28, out: Turned = [...footing(w, "limeD", "flagB"), box("void", w * 0.4, R * 0.7, 0.03, 0, 0, 0.2)];
-  for (const s of [-1, 1]) out.push(box("lime", pw, R * 1.1, H, s * (R - pw / 2), 0, 0.2), box("limeC", pw + 0.14, R * 1.1 + 0.14, 0.14, s * (R - pw / 2), 0, H * 0.72), box("gold", pw * 0.3, 0.04, H * 0.45, s * (R - pw / 2), -R * 0.55 - 0.02, 0.45), ...column(s * (R - pw / 2), -R * 0.8, H * 0.75, rng, true, 0.16));
-  out.push(box("limeB", R * 2, R * 1.1, 0.45, 0, 0, H + 0.2), box("lapis", R * 2 + 0.06, R * 1.16, 0.12, 0, 0, H + 0.34), box("limeC", R * 1.6, R * 0.95, 0.4, -R * 0.2, 0, H + 0.65), box("goldB", R * 0.7, 0.05, 0.22, -R * 0.2, -R * 0.49, H + 0.74), ...fallen(R * 0.55, -R * 0.75, rng, 4), ...fallen(-R * 0.4, R * 0.75, rng, 3));
-  return out;
-};
-/** The head of a fallen king, on the steps where it came to rest, its hand beside it. */
-const head: Draw = (rng, w) => {
-  const k = w * 0.5, t = 0.14, y = w * 0.06, out: Turned = [...stepped(w)];
-  out.push(box("lime", k, k * 0.9, k * 1.05, 0, y, 0.48, 0, 0, t), box("lapis", k * 1.18, k * 1.06, k * 0.24, k * 0.08, y, 0.48 + k * 1.02, 0, 0, t), box("gold", k * 1.2, k * 1.08, k * 0.07, k * 0.08, y, 0.48 + k, 0, 0, t));
-  for (const s of [-1, 1]) out.push(box("lapisB", k * 0.17, k * 0.85, k, s * k * 0.58, y + k * 0.06, 0.48, 0, 0, t), box("limeC", k * 0.26, 0.05, k * 0.14, s * k * 0.22, y - k * 0.47, 0.48 + k * 0.68, 0, 0, t), box("void", k * 0.18, 0.06, k * 0.08, s * k * 0.22, y - k * 0.49, 0.48 + k * 0.7, 0, 0, t));
-  out.push(box("limeB", k * 0.17, k * 0.2, k * 0.34, 0, y - k * 0.5, 0.48 + k * 0.38, 0, 0, t), box("limeD", k * 0.4, 0.06, k * 0.08, 0, y - k * 0.47, 0.48 + k * 0.22, 0, 0, t));
-  for (let i = 0; i < 4; i++) out.push(rod([w * 0.2 + i * w * 0.07, -w * 0.38, 0.6], [w * 0.23 + i * w * 0.07, -w * 0.2, 0.6], w * 0.028, w * 0.022, "limeC", 6));
-  out.push(box("limeC", w * 0.3, w * 0.12, 0.2, w * 0.31, -w * 0.17, 0.48), ...fallen(-w * 0.3, -w * 0.32, rng, 5));
   return out;
 };
 
@@ -492,36 +466,10 @@ const colossus: Draw = (rng) => [box("limeD", 3.8, 3.8, 0.3, 0, 0, 0), box("lime
 
 export const DUNGEON_THINGS: Record<string, Draw> = {
   barrow, dolmen, totem, cairn, ossuary, bonehut, menhirs, cave, circle, greatTotem,
-  tent, roundTent, tower, greatTower, wagon, cage, crates, fire, pit, beast, pavilion,
-  mausoleum, shrine, columns, obelisk, sarcophagi, arch, head, temple, pyramid, court, colossus,
+  tent, roundTent, tower, greatTower, wagon, cage, crates, fire, pit, beast, pavilion, cart: lostCart, bones: remains,
+  shrine, columns, sarcophagi, temple, pyramid, court, colossus,
   ...LATE_THINGS,
 };
-
-// ---------- composed ruins of ages 1 to 3 (cells as in dungeonsLate.ts) ----------
-
-const EARLY_RUINS: Record<string, Ruin> = {
-  // age 1: the long barrow broken open, the lodge of hides, the round of stones
-  howe: { wall: "lichenB", trim: "turfB", floor: "peat", roof: "turf", h: 1.3, broken: 0.35, glass: "void", inside: (rng) => [...skull(-0.5, 0.3, 0.2, 1.6, rng() < 0.3), ...boneLie(0.4, -0.3, rng), ...boneLie(0.1, 0.5, rng), ...(rng() < 0.4 ? menhir(0.5, 0.4, 1.2, 0.2, rng) : [])] },
-  lodge: {
-    wall: "hide", trim: "woodB", floor: "trod", roof: "hideB", h: 1.6, broken: 0.35, glass: "void",
-    inside: (rng) => rng() < 0.5 ? [cyl("lichenB", 0.45, 0.12, 0, 0, 0.2, 9), cyl("ember", 0.2, 0.4, 0, 0, 0.3, 6, 0.02)] : [box("hideB", 0.9, 0.55, 0.1, 0.2, 0.2, 0.2, rng() * 3), ...skull(-0.5, -0.3, 0.2, 1.4, true)],
-    seg: (rng, x, y, h, along) => [rod([x, y, 0.14], [x, y, h + 0.35], 0.09, 0.05, "wood", 6), box(rng() < 0.3 ? "hideB" : "hide", along ? 0.56 : 0.14, along ? 0.14 : 0.56, h * 0.85, x, y, 0.14)],
-  },
-  henge: {
-    wall: "lichen", trim: "granite", floor: "trodB", roof: "lichenB", h: 1.8, broken: 0.3, glass: "void",
-    inside: (rng) => rng() < 0.5 ? [flat("ochre", 0.7, 0.2, 0.01, 14), box("lichenC", 0.8, 0.5, 0.35, 0, 0, 0.2, rng())] : totemPole(0, 0, 1.4 + rng(), rng),
-    seg: (rng, x, y, h) => menhir(x, y, h, 0.24, rng, rng() < 0.5 ? "lichen" : "lichenB"),
-  },
-  // age 3: the colonnade, the hall of tombs, the house of the tablets
-  peristyle: {
-    wall: "lime", trim: "limeD", floor: "flagB", roof: "lapis", h: 2.1, broken: 0.4, glass: "void",
-    inside: (rng) => rng() < 0.5 ? [box("limeC", 1.3, 1.3, 0.2, 0, 0, 0.2), box("water", 1, 1, 0.04, 0, 0, 0.38)] : fallen(0, 0, rng, 4),
-    seg: (rng, x, y, h) => moved(column(0, 0, h - 0.3, rng, h > 1, 0.13), x, y, 0.14),
-  },
-  tombhall: { wall: "limeB", trim: "lapis", floor: "flag", roof: "limeD", h: 1.5, broken: 0.35, glass: "lapisB", inside: (rng) => [box("limeD", 0.75, 1.5, 0.45, 0, 0, 0.2), box("lapis", 0.8, 0.2, 0.14, 0, -0.4, 0.4), ...(rng() < 0.35 ? [box("void", 0.55, 1.2, 0.02, 0, 0, 0.66), ...skull(0, -0.3, 0.64, 1.3)] : [box("gold", 0.35, 0.9, 0.14, 0, 0, 0.65)])] },
-  archive: { wall: "lime", trim: "gold", floor: "basaltB", roof: "lapisB", h: 1.8, broken: 0.45, glass: "lapis", inside: (rng) => rng() < 0.5 ? [box("limeC", 0.3, 1.6, 0.9, -0.5, 0, 0.2), box("limeC", 0.3, 1.6, 0.6, 0.45, 0, 0.2), box("lapis", 0.34, 1.62, 0.08, -0.5, 0, 0.75)] : [...column(0.3, 0.2, 0.6 + rng(), rng, false, 0.2), ...fallen(-0.3, -0.3, rng, 3)] },
-};
-export const DUNGEON_RUINS: Record<string, Ruin> = { ...RUINS, ...EARLY_RUINS };
 
 // ---------- walls and gates ----------
 

@@ -1,7 +1,7 @@
 /**
  * The ruins of the age-4 dungeon as cut shapes: a centre line widened to three tiles and laid tile by tile, as the
  * homes are (`shapeBodies`). The nave is drawn here, the cloister in dungeonsCloister.ts, the crypt in dungeonsCrypt.ts, the
- * halls, kilns and sheds of the age-5 foundry in dungeonsFoundry.ts, the buildings of the age-6 junction in dungeonsJunction.ts. Each part is drawn on 3x3 tiles about its middle and cut into its tiles (`cutPolys`).
+ * halls, kilns and sheds of the age-5 foundry in dungeonsFoundry.ts, the buildings of the age-6 junction in dungeonsJunction.ts, of the age-7 launch site in dungeonsLaunch.ts, those of the age-3 necropolis in dungeonsNecropolis.ts, of the age-1 barrows in dungeonsBarrows.ts. Each part is drawn on 3x3 tiles about its middle and cut into its tiles (`cutPolys`).
  * So that any tile meets any other: the walls stand at x or y = ±H, a full `TALL` at every edge of a tile, and are
  * built one tile long, so a block never crosses a seam. A chapel ends a wing (`Head`), a round chevet takes a bend
  * and a bell tower a T (`tower`), of the same stone as the great annexes (dungeonsRichThings.ts). Pure.
@@ -13,11 +13,14 @@ import type { DungeonId } from "../../building/grow/dungeonGraph.ts";
 import { tone } from "../dungeonScene.ts";
 import type { ColoredFace } from "../types.ts";
 import { DUNGEON_PALETTE } from "./dungeons.ts";
+import { BARROWS_JOINED, HENGE_PARTS, HOWE_PARTS, LODGE_PARTS } from "./dungeonsBarrows.ts";
 import { CAMP_BUILDINGS } from "./dungeonsCutCamp.ts";
 import { CLOISTER_JOINED, CLOISTER_PARTS } from "./dungeonsCloister.ts";
 import { CRYPT_JOINED, CRYPT_PARTS } from "./dungeonsCrypt.ts";
 import { FOUNDRY_JOINED, FOUNDRY_PARTS, KILN_PARTS, SHED_PARTS } from "./dungeonsFoundry.ts";
 import { JUNCTION_JOINED, OFFICE_PARTS, TURBINE_PARTS, VAULT_PARTS } from "./dungeonsJunction.ts";
+import { CASEMATE_PARTS, FIELD_PARTS, LAB_PARTS, LAUNCH_JOINED } from "./dungeonsLaunch.ts";
+import { ARCHIVE_PARTS, NECRO_JOINED, PERI_PARTS, TOMB_PARTS } from "./dungeonsNecropolis.ts";
 import { arch, brazier, COURSE, face, H, type Hole, heap, lancet, masonry, mossAt, move, pick, range, roots, skull, STONES, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
 import { cutPolys, polysOf, slabOf } from "./researchTools.ts";
@@ -39,9 +42,15 @@ export interface CutRuin {
   looks: readonly string[];
 }
 export const CUT_RUINS: Readonly<Record<string, CutRuin>> = {
+  mounds: { dungeon: "barrows", kind: "dbhowe", head: "dbbarrow", bend: "dbcairn", fork: "dbdolmen", name: "La galerie du tertre", looks: ["sous son tertre", "effondrée", "à la chambre ouverte"] },
+  elders: { dungeon: "barrows", kind: "dblodge", head: "dbbonehut", bend: "dbtotem", fork: "dbsmoke", name: "La loge des anciens", looks: ["sous ses peaux", "aux côtes nues", "au trou de fumée"] },
+  stones: { dungeon: "barrows", kind: "dbhenge", head: "dbmenhirs", bend: "dbcharnel", fork: "dbskygate", name: "L’enclos de pierres", looks: ["à l’autel", "à la pierre tombée", "au râtelier à crânes"] },
   nave: { dungeon: "cathedral", kind: "dnave", head: "dchapel", bend: "dapse", fork: "dsteeple", name: "La nef", looks: ["intacte", "crevée", "avec passage"] },
   cloister: { dungeon: "cathedral", kind: "dcloister", head: "dchapter", bend: "dlavabo", fork: "dlibrary", name: "Le cloître", looks: ["à arcades", "crevée", "à la fontaine"] },
   crypt: { dungeon: "cathedral", kind: "dcrypt", head: "dossuary", bend: "dlantern", fork: "ddeep", name: "La crypte", looks: ["voûtée", "crevée", "à la descente"] },
+  colonnade: { dungeon: "necropolis", kind: "dnperi", head: "dnmauso", bend: "dnpylon", fork: "dngate", name: "Le péristyle", looks: ["au long bassin", "noyé", "au palmier"] },
+  kingtombs: { dungeon: "necropolis", kind: "dntomb", head: "dnking", bend: "dnpyramid", fork: "dncolossus", name: "La salle des tombes", looks: ["à encorbellements", "inondée", "à la descente"] },
+  tablets: { dungeon: "necropolis", kind: "dnarch", head: "dnstele", bend: "dndome", fork: "dnstars", name: "Les archives", looks: ["sous leur voûte", "effondrées", "aux rayonnages"] },
   // (keys apart from the composed ruins "hall", "kiln", "shed", which the scene would otherwise lay as these)
   casthall: { dungeon: "foundry", kind: "dfhall", head: "dfurnace", bend: "dstack", fork: "dcrucible", name: "La halle de fonte", looks: ["sous sa ferme", "crevée", "au chariot"] },
   firekilns: { dungeon: "foundry", kind: "dfkiln", head: "dboiler", bend: "dbottle", fork: "dhoist", name: "Les fours", looks: ["à coupole", "éventrés", "au wagonnet"] },
@@ -49,6 +58,9 @@ export const CUT_RUINS: Readonly<Record<string, CutRuin>> = {
   turbinehall: { dungeon: "junction", kind: "djturb", head: "djcoil", bend: "djcooler", fork: "djpylon", name: "La salle des turbines", looks: ["à la turbine", "effondrée", "aux conduites"] },
   alloyvault: { dungeon: "junction", kind: "djvault", head: "djhorn", bend: "djtank", fork: "djsignal", name: "Le caveau d’alliage", looks: ["aux fûts", "fissuré", "au wagonnet"] },
   officeblock: { dungeon: "junction", kind: "djoffice", head: "djcore", bend: "djshaft", fork: "djatrium", name: "La tour de bureaux", looks: ["aux bureaux", "effondrée", "aux archives"] },
+  labs: { dungeon: "launchsite", kind: "dllab", head: "dlwreck", bend: "dldome", fork: "dlring", name: "Les laboratoires", looks: ["sous leur coque", "soufflés", "au tube"] },
+  casemates: { dungeon: "launchsite", kind: "dlcasemate", head: "dlmast", bend: "dlradar", fork: "dlsilo", name: "Les casemates", looks: ["aux réserves", "percées", "à la fusée"] },
+  fieldarray: { dungeon: "launchsite", kind: "dlfield", head: "dlcapsule", bend: "dlgantry", fork: "dlneedle", name: "Le champ d’instruments", looks: ["au panneau", "au panneau tombé", "aux baies"] },
   ...Object.fromEntries(Object.entries(CAMP_BUILDINGS).map(([id, b]) => [id, b.ruin])),
 };
 const camp = Object.values(CAMP_BUILDINGS);
@@ -59,15 +71,24 @@ export const CUT_BODIES: Readonly<Record<string, Body>> = Object.fromEntries(Obj
   [r.fork, { roof: r.kind, plain: 0, tower: [r.kind], joint: "Fork" }],
 ]));
 export const CUT_NAMES: Readonly<Record<string, string>> = {
+  dbhowe: "Galerie du tertre", dbbarrow: "Long tumulus", dbcairn: "Cairn à degrés", dbdolmen: "Grand dolmen",
+  dblodge: "Loge des anciens", dbbonehut: "Hutte d’os", dbtotem: "Autel des idoles", dbsmoke: "Maison des fumées",
+  dbhenge: "Enclos de pierres", dbmenhirs: "Assemblée de menhirs", dbcharnel: "Charnier", dbskygate: "Porte des astres",
   dnave: "Nef", dchapel: "Chapelle de l’ange", dapse: "Abside", dsteeple: "Clocher",
   dcloister: "Cloître", dchapter: "Salle capitulaire", dlavabo: "Lavabo", dlibrary: "Tour des livres",
   dcrypt: "Crypte", dossuary: "Ossuaire", dlantern: "Lanterne des morts", ddeep: "Puits des profondeurs",
+  dnperi: "Péristyle", dnmauso: "Mausolée", dnpylon: "Pylône des rois", dngate: "Porte triomphale",
+  dntomb: "Salle des tombes", dnking: "Tête du roi", dnpyramid: "Pyramide d’angle", dncolossus: "Roi assis",
+  dnarch: "Archives", dnstele: "Stèle des rois", dndome: "Tour des livres des morts", dnstars: "Tour des étoiles",
   dfhall: "Halle de fonte", dfurnace: "Haut fourneau", dstack: "Grande cheminée", dcrucible: "Creuset",
   dfkiln: "Fours", dboiler: "Chaufferie", dbottle: "Four-bouteille", dhoist: "Monte-charge",
   dfshed: "Hangar", dhammer: "Marteau-pilon", dderrick: "Grue", dwheel: "Grande roue",
   djturb: "Salle des turbines", djcoil: "Bobine", djcooler: "Tour de refroidissement", djpylon: "Pylône électrique",
   djvault: "Caveau d’alliage", djhorn: "Corne de refroidissement", djtank: "Sphère de confinement", djsignal: "Poste d’aiguillage",
   djoffice: "Bureaux", djcore: "Cœur fendu", djshaft: "Cage d’ascenseur", djatrium: "Tour éventrée",
+  dllab: "Laboratoire", dlwreck: "Épave", dldome: "Observatoire", dlring: "Petit anneau",
+  dlcasemate: "Casemate", dlmast: "Mât", dlradar: "Tour radar", dlsilo: "Silo",
+  dlfield: "Champ d’instruments", dlcapsule: "Capsule", dlgantry: "Portique", dlneedle: "Aiguille",
   ...Object.fromEntries(camp.flatMap((b) => Object.entries(b.names))),
 };
 
@@ -299,8 +320,8 @@ const PARTS: Readonly<Record<string, (rng: Rng, at: number) => Primitive[]>> = {
   Fork: fork,
 };
 /** The parts of what joins a ruin: the whole 3x3 each. */
-const JOINED: Readonly<Record<string, Record<string, (rng: Rng) => Primitive[]>>> = { dchapel: { Head: chapel }, dapse: { Turn: chevet }, dsteeple: { Fork: belfry }, ...CLOISTER_JOINED, ...CRYPT_JOINED, ...FOUNDRY_JOINED, ...JUNCTION_JOINED, ...Object.assign({}, ...camp.map((b) => b.joined)) };
-const OWN: Readonly<Record<string, typeof PARTS>> = { dnave: PARTS, dcloister: CLOISTER_PARTS, dcrypt: CRYPT_PARTS, dfhall: FOUNDRY_PARTS, dfkiln: KILN_PARTS, dfshed: SHED_PARTS, djturb: TURBINE_PARTS, djvault: VAULT_PARTS, djoffice: OFFICE_PARTS, ...Object.assign({}, ...camp.map((b) => b.own)) };
+const JOINED: Readonly<Record<string, Record<string, (rng: Rng) => Primitive[]>>> = { dchapel: { Head: chapel }, dapse: { Turn: chevet }, dsteeple: { Fork: belfry }, ...CLOISTER_JOINED, ...CRYPT_JOINED, ...FOUNDRY_JOINED, ...JUNCTION_JOINED, ...LAUNCH_JOINED, ...NECRO_JOINED, ...BARROWS_JOINED, ...Object.assign({}, ...camp.map((b) => b.joined)) };
+const OWN: Readonly<Record<string, typeof PARTS>> = { dnave: PARTS, dcloister: CLOISTER_PARTS, dcrypt: CRYPT_PARTS, dfhall: FOUNDRY_PARTS, dfkiln: KILN_PARTS, dfshed: SHED_PARTS, djturb: TURBINE_PARTS, djvault: VAULT_PARTS, djoffice: OFFICE_PARTS, dllab: LAB_PARTS, dlcasemate: CASEMATE_PARTS, dlfield: FIELD_PARTS, dnperi: PERI_PARTS, dntomb: TOMB_PARTS, dnarch: ARCHIVE_PARTS, dbhowe: HOWE_PARTS, dblodge: LODGE_PARTS, dbhenge: HENGE_PARTS, ...Object.assign({}, ...camp.map((b) => b.own)) };
 /** Every tile there is, ruin by ruin. */
 export const CUT_TILES: readonly { name: string; ruin: string; kind: string; part: string; index: number }[] = Object.entries(CUT_RUINS)
   .flatMap(([ruin, r]) => [r.kind, r.head, r.bend, r.fork].flatMap((kind) => Object.keys(OWN[kind] ?? JOINED[kind]).flatMap((part) => range(part === "End" ? 3 : 9).map((index) => ({ name: `${cap(kind)}${part}${index}`, ruin, kind, part, index })))));
@@ -388,9 +409,6 @@ function lay(r: CutRuin, line: Spot[], head: Spot[], annexed: (p: Spot) => boole
     return { x, y, name: t.name, turn: t.turn };
   });
 }
-
-/** A grown building of the camp: an annex on every joint of its line, `head` the three cells of its wing end. */
-export const cutHouse = (ruin: string, line: readonly Spot[], head: readonly Spot[]) => lay(CUT_RUINS[ruin], [...line], [...head], () => true);
 
 /** A shape of a ruin laid: its tiles and all their faces. */
 export function cutShape(ruin: string, shape: CutShape): { laid: { x: number; y: number; name: string; turn: number }[]; tiles: Spot[]; faces: ColoredFace[] } {

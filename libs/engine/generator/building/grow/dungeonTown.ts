@@ -1,5 +1,5 @@
 /**
- * The dungeons of ages 4 to 6 built up by the engine of the quarters (research.ts), as the knowledge quarter: a family of
+ * The dungeons built up by the engine of the quarters (research.ts), as the knowledge quarter: a family of
  * its own for each, whose buildings are its three cut ones (voxelBuilding/kits/dungeonsCut.ts) with their wing ends and
  * angle annexes, and whose other kinds are places and pieces that stand alone. The engine is asked as the game asks it:
  * once for the start, once for the units, the ways of the dungeon given as ways already laid. Only the ground is the
@@ -13,16 +13,36 @@ import { cap } from "./researchTiles.ts";
 
 type Spot = [number, number];
 
-export type TownId = "cathedral" | "foundry" | "junction";
+export type TownId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";
 interface Place {
   /** The cut buildings: their rows, what ends a wing, takes a bend, takes a T (as CUT_RUINS). */
   halls: Record<string, readonly [row: string, head: string, bend: string, fork: string]>;
-  /** The great work of the middle: its kind for the engine, and the thing that stands there. */
-  work: { stamp: string; thing: string };
+  /** The great work of the middle: its kind for the engine, and the thing that stands there; 10 by 10 if not said. */
+  work: { stamp: string; thing: string; size?: Spot };
+  /** Other great works, each about a centre of its own, at the back first. */
+  greats?: { stamp: string; thing: string; size: Spot }[];
   /** What stands alone, taken in turn about the centres. */
   pieces: { stamp: string; thing: string }[];
 }
 const PLACES: Record<TownId, Place> = {
+  barrows: {
+    halls: { mounds: ["dbhowe", "dbbarrow", "dbcairn", "dbdolmen"], elders: ["dblodge", "dbbonehut", "dbtotem", "dbsmoke"], stones: ["dbhenge", "dbmenhirs", "dbcharnel", "dbskygate"] },
+    work: { stamp: "dcircle", thing: "circle" },
+    greats: [{ stamp: "dcave", thing: "cave", size: [10, 6] }],
+    pieces: [{ stamp: "dgreattotem", thing: "greatTotem" }],
+  },
+  camp: {
+    halls: { barracks: ["dbarracks", "dpens", "dfort", "dbigtower"], depot: ["ddepot", "dstock", "drotunda", "dbeacon"], bivouac: ["dbivouac", "dwartent", "dyurt", "dlookout"] },
+    work: { stamp: "dpit", thing: "pit" },
+    greats: [{ stamp: "dbeast", thing: "beast", size: [14, 6] }],
+    pieces: [{ stamp: "dcart", thing: "cart" }, { stamp: "dbones", thing: "bones" }],
+  },
+  necropolis: {
+    halls: { colonnade: ["dnperi", "dnmauso", "dnpylon", "dngate"], kingtombs: ["dntomb", "dnking", "dnpyramid", "dncolossus"], tablets: ["dnarch", "dnstele", "dndome", "dnstars"] },
+    work: { stamp: "dtombcourt", thing: "court", size: [8, 8] },
+    greats: [{ stamp: "dsunken", thing: "temple", size: [14, 12] }, { stamp: "dsteps", thing: "pyramid", size: [11, 11] }, { stamp: "dlegs", thing: "colossus", size: [5, 5] }],
+    pieces: [{ stamp: "dshrine", thing: "shrine" }, { stamp: "dcolumns", thing: "columns" }, { stamp: "dopencrypt", thing: "sarcophagi" }],
+  },
   cathedral: {
     halls: { nave: ["dnave", "dchapel", "dapse", "dsteeple"], cloister: ["dcloister", "dchapter", "dlavabo", "dlibrary"], crypt: ["dcrypt", "dossuary", "dlantern", "ddeep"] },
     work: { stamp: "dneedle", thing: "needle" },
@@ -38,15 +58,21 @@ const PLACES: Record<TownId, Place> = {
     work: { stamp: "dreactor", thing: "reactor" },
     pieces: [{ stamp: "drailcar", thing: "railcar" }, { stamp: "dsemaphore", thing: "semaphore" }],
   },
+  launchsite: {
+    halls: { labs: ["dllab", "dlwreck", "dldome", "dlring"], casemates: ["dlcasemate", "dlmast", "dlradar", "dlsilo"], fieldarray: ["dlfield", "dlcapsule", "dlgantry", "dlneedle"] },
+    work: { stamp: "dskyring", thing: "skyring" },
+    pieces: [{ stamp: "dshard", thing: "shard" }, { stamp: "drover", thing: "rover" }],
+  },
 };
 
 const hall = (more: Partial<SiteKind>): SiteKind => ({ age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "place", ...more });
 const whole = (w: number, d: number, tall: number): SiteKind => ({ age: 4, w, d, tall, gives: "study" });
 
 /** The family of a place (the engine is asked at its age 4 for all: only the drawings differ). */
-function familyOf({ halls, work, pieces }: Place): Family {
+function familyOf({ halls, work, greats = [], pieces }: Place): Family {
   const kinds: Record<string, SiteKind> = {
-    [work.stamp]: whole(10, 10, 6),
+    [work.stamp]: whole(...work.size ?? [10, 10] as Spot, 6),
+    ...Object.fromEntries(greats.map((g) => [g.stamp, whole(...g.size, 6)])),
     dplace: whole(9, 9, 0),
     dcour: whole(7, 6, 0),
     ...Object.fromEntries(pieces.map((p) => [p.stamp, whole(3, 3, 1)])),
@@ -64,7 +90,7 @@ function familyOf({ halls, work, pieces }: Place): Family {
   }
   return { ...familyWith(kinds, { 4: "dparvis" }, { trees: 0, around: true }), bodies };
 }
-const FAMILIES: Record<TownId, Family> = { cathedral: familyOf(PLACES.cathedral), foundry: familyOf(PLACES.foundry), junction: familyOf(PLACES.junction) };
+const FAMILIES: Record<TownId, Family> = { barrows: familyOf(PLACES.barrows), camp: familyOf(PLACES.camp), necropolis: familyOf(PLACES.necropolis), cathedral: familyOf(PLACES.cathedral), foundry: familyOf(PLACES.foundry), junction: familyOf(PLACES.junction), launchsite: familyOf(PLACES.launchsite) };
 
 /** What is asked for about the middle: the great work and its place first. */
 function middleOf({ halls, work }: Place): string[] {
@@ -128,7 +154,7 @@ function fill(floor: Set<string>, box: readonly string[]): void {
  * stands alone and the buildings, from what it had. Null: there is no room even to start.
  */
 export function growTown(id: TownId, seed: number, rng: () => number, ground: Ground): Town | null {
-  const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.pieces];
+  const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.greats ?? [], ...place.pieces];
   const { floor, paths, court, way } = ground, at = (x: number, y: number) => `${x},${y}`;
   const box = Array.from({ length: (2 * REACH + 1) ** 2 }, (_, i) => at(i % (2 * REACH + 1) - REACH, Math.floor(i / (2 * REACH + 1)) - REACH));
   const ask: GrowAsk = { config: "", seed, reach: REACH, blocked: [], units: [] };
@@ -159,10 +185,12 @@ export function growTown(id: TownId, seed: number, rng: () => number, ground: Gr
       }
     }
     const next = researchGrow(4, { ...ask, blocked: off(), heart, units: units.map((target) => ({ target, bias: "reach", targetFirst: true, steps: 1 })), from: { names, grown: [...made.grown, ...laid], done: [...done] } }, family);
-    if (!next.ok) return;
+    if (!next.ok) return false;
     made = next;
     done.push(...units.map((kind) => ({ kind, n: 1 })));
+    return true;
   };
+  const greats = [...place.greats ?? []], stands = (stamp: string) => made.grown.some(([, , n]) => made.names[n] === `${cap(stamp)}Lone0`);
   grow(middleOf(place));
 
   const hearts: Spot[] = [], polar = ([x, y]: Spot, a: number, d: number): Spot => [Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d)];
@@ -182,6 +210,12 @@ export function growTown(id: TownId, seed: number, rng: () => number, ground: Gr
       court(q[0], q[1], 5 + Math.floor(rng() * 3));
     }
     hearts.push(to);
+    // a great work first, on a wide court: not on the arms toward the eye
+    if (greats.length && ![0, 2].includes(i)) {
+      court(to[0], to[1], 17);
+      grow([greats[0].stamp], to);
+      if (stands(greats[0].stamp)) greats.shift();
+    }
     grow(unitsOf(place, i), to);
   };
   const angles = AROUND.map((a) => (a + (rng() - 0.5) * 24) * Math.PI / 180);
@@ -189,6 +223,13 @@ export function growTown(id: TownId, seed: number, rng: () => number, ground: Gr
   // one more, farther out past one of those that are no gate's
   const past = [1, 3, 4, 5][Math.floor(rng() * 4)], far = angles[past] + (rng() < 0.5 ? -0.35 : 0.35);
   centre(hearts[past], polar(hearts[past], far, 19 + Math.floor(rng() * 5)), far, angles.length);
+  // a great work that found no room: about the earlier centres again
+  for (const h of hearts) {
+    if (!greats.length) break;
+    court(h[0], h[1], 20);
+    grow([greats[0].stamp], h);
+    if (stands(greats[0].stamp)) greats.shift();
+  }
 
   const tiles = new Map<string, TownTile>(), paved = new Map<string, Spot>(), stamps: Town["stamps"] = [];
   for (const [x, y, n, turn] of made.closed) {

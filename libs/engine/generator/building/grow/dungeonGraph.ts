@@ -1,13 +1,11 @@
 /**
- * The layout of a dungeon, one an age: a great walled place in the mountains. Ways go out as a star from a middle
- * court, arms of unlike lengths with forks, and on them courts made of blocks of 2x2 and 3x3 tiles, so the outline is
- * ragged and the wall follows it. Great structures and full masses of rock (3x3 at least) stand in the courts with a
- * walk about each; nothing solid is a single tile. Every tile has a level: terraces, one small step at most between
- * neighbours. Tiles only; drawn by voxelBuilding/dungeonScene.ts. Pure, the same for the same (id, seed). Not in the
- * rules, not in the game yet.
+ * The layout of a dungeon, one an age: a great walled place in the mountains, grown as a town by the engine of the
+ * quarters (dungeonTown.ts): from a middle court, ways to one centre after the other, courts made of blocks of 2x2 and
+ * 3x3 tiles, so the outline is ragged and the wall follows it. Every tile has a level: terraces, one small step at most
+ * between neighbours. Tiles only; drawn by voxelBuilding/dungeonScene.ts. Pure, the same for the same (id, seed). Not
+ * in the rules, not in the game yet. `grower`, `furnisher` and what goes with them also grow the city (cityGraph.ts).
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
-import { CAMP_PLANS, type CampPlan, growHouse } from "./dungeonCamp.ts";
 import { growTown, type TownId } from "./dungeonTown.ts";
 
 export type DungeonId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";
@@ -27,10 +25,7 @@ export interface DungeonThing {
   scale?: number;
   /** A composed ruin: its cells of CELL by CELL tiles (corner), the sides joined to another (+x, +y, -x, -y). */
   parts?: { x: number; y: number; joined: boolean[]; addon?: string }[];
-  /** A grown building (age 2): the cells of its centre line and of its wing end (dungeonCamp.ts). */
-  line?: Cell[];
-  head?: Cell[];
-  /** A house of a town (ages 4 to 6): its cut tiles as the quarter engine laid them (dungeonTown.ts). */
+  /** A house of a town: its cut tiles as the quarter engine laid them (dungeonTown.ts). */
   tiles?: { x: number; y: number; name: string; turn: number }[];
 }
 export interface DungeonLayout {
@@ -71,8 +66,6 @@ interface Landmark {
   /** A composed ruin: its cells, in cells; `addon`: what is plugged at the end of a wing. */
   blocks?: Cell[];
   addon?: string;
-  /** A grown building: the box it grows in. */
-  grown?: true;
 }
 export interface DungeonDef {
   age: number;
@@ -89,8 +82,6 @@ export interface DungeonDef {
   masses: number;
   /** How much wider the courts are. */
   grow: number;
-  /** Built up by the engine of the quarters (dungeonTown.ts): no great works, ruins nor tall ruins of its own. */
-  town?: true;
   /** The composed ruins of the courts: their kinds, what plugs into them, how many. */
   ruins: { types: string[]; addons: string[]; n: number };
   /** From age 3, the tall ruins: their kind, the two annexes of their angles, how many. */
@@ -103,67 +94,59 @@ const blocks = (at: Cell[]): Cell[] => at.flatMap(([x, y]) => rect(x, y, 2, 2));
 const RING: Cell[] = blocks([[4, 0], [4, 8], [0, 4], [8, 4], [4, 4]]);
 const TOMB: Cell[] = blocks([[0, 0], [6, 0], [0, 6], [6, 6], [3, 3]]);
 
-/** The cuts of a composed great ruin, in cells. */
-const GREAT: Cell[][] = [
-  [[0, 0], [3, 0], [0, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2]],
-  [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1], [2, 2], [1, 2], [3, 2]],
-  [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2], [3, 1]],
-  [[0, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [0, 2], [2, 2], [3, 2]],
-];
-
 export const DUNGEONS: Record<DungeonId, DungeonDef> = {
   barrows: {
     age: 1, name: "Les Tertres des Premiers", w: 80, h: 80, reach: 4, grow: 1, masses: 4,
     text: "Un cimetière d’avant la mémoire : tertres herbus, dolmens et totems d’os autour d’un grand cercle de pierres. Au fond, la gueule d’une grotte.",
     middle: { kind: "circle", w: 10, h: 10, solid: RING },
-    ends: [{ kind: "cave", w: 10, h: 6 }, { kind: "howe", w: 12, h: 9, blocks: GREAT[0], addon: "greatTotem" }, { kind: "lodge", w: 12, h: 9, blocks: GREAT[2], addon: "barrow" }, { kind: "henge", w: 12, h: 9, blocks: GREAT[3], addon: "greatTotem" }],
-    ruins: { types: ["howe", "lodge", "henge"], addons: ["barrow", "dolmen", "totem", "cairn", "bonehut", "menhirs", "ossuary"], n: 6 },
+    // the cave stands alone among what the engine grows, as the great totems do
+    ends: [{ kind: "cave", w: 10, h: 6 }],
+    ruins: { types: ["mounds", "elders", "stones"], addons: ["greatTotem"], n: 6 },
   },
   camp: {
     age: 2, name: "Le Camp des sables", w: 86, h: 86, reach: 5, grow: 1, masses: 4,
     text: "Un camp abandonné dans les dunes : tentes déchirées, tours de guet, chariots brisés, les os d’une bête immense et une fosse sans fond.",
     middle: { kind: "pit", w: 10, h: 10 },
-    ends: [{ kind: "beast", w: 14, h: 6 }, { kind: "pavilion", w: 7, h: 7 }, { kind: "barracks", w: 19, h: 17, grown: true }, { kind: "depot", w: 19, h: 17, grown: true }],
-    // grown buildings, and the blocks that stand alone among them
-    ruins: { types: ["barracks", "depot", "bivouac"], addons: ["wagon", "fire"], n: 7 },
+    // the great bones stand alone among what the engine grows (the pavilion is now the store's annex)
+    ends: [{ kind: "beast", w: 14, h: 6 }],
+    ruins: { types: ["barracks", "depot", "bivouac"], addons: ["cart", "bones"], n: 0 },
   },
   necropolis: {
     age: 3, name: "La Nécropole engloutie", w: 90, h: 90, reach: 6, grow: 1, masses: 4,
     text: "Des ruines pâles rendues au désert : mausolées, colonnes brisées, obélisques, une pyramide à degrés et un temple qui s’enfonce dans l’eau.",
     middle: { kind: "court", w: 8, h: 8, solid: TOMB },
-    ends: [{ kind: "temple", w: 14, h: 12 }, { kind: "pyramid", w: 11, h: 11 }, { kind: "colossus", w: 5, h: 5 }, { kind: "peristyle", w: 15, h: 9, blocks: GREAT[1], addon: "mausoleum" }],
-    tall: { kind: "sepulchre", annexes: ["pylon", "domeTomb"], n: 1 },
-    ruins: { types: ["peristyle", "tombhall", "archive"], addons: ["mausoleum", "obelisk", "shrine", "head", "columns", "arch", "sarcophagi"], n: 7 },
+    // the old great works stand alone among what the engine grows
+    ends: [{ kind: "temple", w: 14, h: 12 }, { kind: "pyramid", w: 11, h: 11 }, { kind: "colossus", w: 5, h: 5 }],
+    ruins: { types: ["colonnade", "kingtombs", "tablets"], addons: ["shrine", "columns", "sarcophagi"], n: 0 },
   },
   cathedral: {
     age: 4, name: "La Cathédrale noyée", w: 100, h: 100, reach: 9, grow: 2, masses: 5,
     text: "Une ville sainte rendue aux marais, bâtie sur des machines plus vieilles qu’elle : une aiguille noire aux anneaux luisants domine des nefs crevées, des cloîtres et des cryptes à ciel ouvert.",
     middle: { kind: "needle", w: 10, h: 10 },
     // the pieces that the cut buildings do not take the place of
-    town: true, ends: [],
+    ends: [],
     ruins: { types: ["nave", "cloister", "crypt"], addons: ["relic"], n: 0 },
   },
   foundry: {
     age: 5, name: "La Forge du colosse", w: 110, h: 110, reach: 13, grow: 3, masses: 5,
     text: "Les caravanes venaient y dépecer les restes d’un géant de métal à genoux : halles crevées, fours éventrés et hangars réduits à leurs poutres autour d’un cœur encore chaud.",
     middle: { kind: "automaton", w: 10, h: 10 },
-    town: true, ends: [],
+    ends: [],
     ruins: { types: ["casthall", "firekilns", "beamshed"], addons: ["gears", "limb"], n: 0 },
   },
   junction: {
     age: 6, name: "La Cité du réacteur mort", w: 118, h: 118, reach: 16, grow: 4, masses: 5,
     text: "Une ville d’avant évacuée en une nuit : salles des turbines, caveaux d’alliage et tours de bureaux effondrées autour d’un réacteur dont la lueur violette ne s’éteint pas.",
     middle: { kind: "reactor", w: 10, h: 10 },
-    town: true, ends: [],
+    ends: [],
     ruins: { types: ["turbinehall", "alloyvault", "officeblock"], addons: ["railcar", "semaphore"], n: 0 },
   },
   launchsite: {
     age: 7, name: "La Porte du ciel", w: 128, h: 128, reach: 20, grow: 5, masses: 5,
     text: "Un centre de recherche rasé sous un anneau brisé plus haut que tout : quartiers éventrés, casemates fendues, paraboles tombées et carcasses de fusées.",
     middle: { kind: "skyring", w: 10, h: 10 },
-    ends: [{ kind: "hab", w: 12, h: 9, blocks: GREAT[0], addon: "wreck" }, { kind: "bunker", w: 15, h: 9, blocks: GREAT[1], addon: "mast" }, { kind: "array", w: 12, h: 9, blocks: GREAT[2], addon: "module" }, { kind: "hab", w: 12, h: 9, blocks: GREAT[3], addon: "wreck" }],
-    tall: { kind: "control", annexes: ["radar", "gantryTower"], n: 3 },
-    ruins: { types: ["hab", "bunker", "array"], addons: ["wreck", "mast", "module"], n: 12 },
+    ends: [],
+    ruins: { types: ["labs", "casemates", "fieldarray"], addons: ["shard", "rover"], n: 0 },
   },
 };
 
@@ -214,24 +197,6 @@ export const partsOf = (blocks: Cell[], x: number, y: number, addon?: string): N
   }
   return out;
 };
-
-/**
- * The ruins laid tile by tile (voxelBuilding/kits/dungeonsCut.ts): no addon in their cells, their wing ends and angles
- * are of the cut shape; and no crossing of four ways, for which there is no tile.
- */
-export const CUT_KINDS: ReadonlySet<string> = new Set(["nave", "cloister", "crypt", "casthall", "firekilns", "beamshed", "turbinehall", "alloyvault", "officeblock", "barracks", "depot", "bivouac"]);
-/** The cells without their crossings: one arm of each is dropped. */
-function uncross(cells: Cell[]): Cell[] {
-  const next = ([x, y]: Cell, has: Set<string>) => SIDES.map(([dx, dy]): Cell => [x + dx, y + dy]).filter((c) => has.has(key(c)));
-  for (;;) {
-    const has = new Set(cells.map(key)), cross = cells.find((c) => next(c, has).length > 3);
-    if (!cross) return cells;
-    has.delete(key(next(cross, has)[0]));
-    const kept = new Set([key(cross)]), queue = [cross];
-    for (const c of queue) for (const n of next(c, has)) if (!kept.has(key(n))) kept.add(key(n)), queue.push(n);
-    cells = cells.filter((c) => kept.has(key(c)));
-  }
-}
 
 export function dungeonLayout(id: DungeonId, seed: number): DungeonLayout {
   const def = DUNGEONS[id];
@@ -421,18 +386,14 @@ export function forecourts(rng: () => number, things: DungeonThing[], floor: Set
     } else courts.push(...band);
   };
   for (const t of things) {
-    if (t.line || t.tiles) {
-      // a grown building: its sides in stretches of three tiles; its doors are at the ends of the line
-      const own = new Set(t.solid.map(key)), line = new Set((t.line ?? []).map(key));
-      const doors = new Set((t.line ?? []).flatMap(([x, y]) => {
-        const out = sides.filter(([dx, dy]) => line.has(key([x - dx, y - dy])));
-        return out.length === 1 && sides.filter(([dx, dy]) => line.has(key([x + dx, y + dy]))).length === 1 ? [key([x + out[0][0], y + out[0][1]])] : [];
-      }));
+    if (t.tiles) {
+      // a grown building: its sides in stretches of three tiles
+      const own = new Set(t.solid.map(key));
       for (const [dx, dy] of sides) {
         const edge = t.solid.filter(([x, y]) => !own.has(key([x + dx, y + dy]))).sort((a, b) => dx ? a[0] - b[0] || a[1] - b[1] : a[1] - b[1] || a[0] - b[0]);
         for (let i = 0; i < edge.length; i += CELL) {
           const part = edge.slice(i, i + CELL);
-          front(part, [dx, dy], part.some((c) => doors.has(key(c))), 0.15);
+          front(part, [dx, dy], false, 0.15);
         }
       }
       continue;
@@ -452,82 +413,13 @@ export function forecourts(rng: () => number, things: DungeonThing[], floor: Set
 
 function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   const def = DUNGEONS[id];
-  const rng = subRng(seed, salt), int = (n: number) => Math.floor(rng() * n), wide = (a: number) => (rng() - 0.5) * 2 * a;
-  const { floor, paths, add, stamp, court, way, works, clear, claim } = grower(rng);
+  const rng = subRng(seed, salt);
+  const { floor, paths, add, court, way } = grower(rng);
 
-  // a town grows of itself, centre after centre: its ground is what was laid for it
-  const town = def.town ? growTown(id as TownId, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way }) : null;
-  if (!def.town) claim(def.middle, -Math.floor(def.middle.w / 2), -Math.floor(def.middle.h / 2)), court(0, 0, 10);
-
-  // the arms of the star: the first two bear the gates, south and west
-  const count = def.town ? 0 : 6 + int(2), step = 6.283 / count;
-  const angles = Array.from({ length: count }, (_, i) => -Math.PI / 2 + i * step + wide(step * 0.22));
-  const south = 0, west = angles.reduce((best, a, i) => Math.abs(Math.cos(a) + 1) + Math.abs(Math.sin(a)) * 0.3 < Math.abs(Math.cos(angles[best]) + 1) + Math.abs(Math.sin(angles[best])) * 0.3 ? i : best, 1);
-  // the great works to the far arms, where they hide the least
-  const others = angles.map((_, i) => i).filter((i) => i !== south && i !== west).sort((a, b) => Math.cos(angles[b] - 0.785) - Math.cos(angles[a] - 0.785));
-  const ends: Cell[] = [], forkable: { mid: Cell; angle: number }[] = [];
-  const arm = (i: number, l?: Landmark) => {
-    const a = angles[i], c = Math.cos(a), s = Math.sin(a);
-    let d = (i === south || i === west ? 21 : 18) + int(11) + def.reach + (l ? Math.max(l.w, l.h) / 2 : 0);
-    const corner = (): Cell => l ? [Math.round(c * d - l.w / 2), Math.round(s * d - l.h / 2)] : [Math.round(c * d), Math.round(s * d)];
-    if (l) while (!clear(...corner(), l.w, l.h)) d++;
-    const end: Cell = [Math.round(c * d), Math.round(s * d)], bend = wide(5);
-    const mid: Cell = [Math.round(c * d * 0.55 - s * bend), Math.round(s * d * 0.55 + c * bend)];
-    way([0, 0], mid);
-    way(mid, end);
-    if (l) claim(l, ...corner());
-    else court(end[0], end[1], 5 + int(2) + def.grow);
-    court(mid[0], mid[1], 4 + int(3) + def.grow);
-    ends[i] = end;
-    forkable.push({ mid, angle: a });
-  };
-  if (!def.town) {
-    others.forEach((i, n) => arm(i, def.ends[n]));
-    arm(south);
-    arm(west);
-  }
-  // forks off some arms, each to a court of its own
-  for (let n = def.town ? 0 : 3, i = int(forkable.length); n > 0; n--, i = (i + 2) % forkable.length) {
-    const f = forkable[i], a = f.angle + (rng() < 0.5 ? -1 : 1) * (0.9 + rng() * 0.5), d = 11 + int(7) + def.reach / 2;
-    const end: Cell = [Math.round(f.mid[0] + Math.cos(a) * d), Math.round(f.mid[1] + Math.sin(a) * d)];
-    way(f.mid, end);
-    court(end[0], end[1], 4 + int(2) + def.grow);
-  }
-
-  // the hollows between the arms are filled, in blocks of three: a fuller outline that keeps its inner corners
-  const filled = new Set<string>();
-  if (!def.town) {
-    const at = (v: number) => Math.floor(v / CELL), full = new Set([...floor].map((k) => key(cell(k).map(at) as unknown as Cell)));
-    const r = 4, disc = rect(-r, -r, 2 * r + 1, 2 * r + 1).filter(([x, y]) => x * x + y * y <= r * r + 1);
-    const wide = new Set([...full].flatMap((k) => disc.map(([x, y]) => key([cell(k)[0] + x, cell(k)[1] + y]))));
-    // from age 4 only the hollows open to the outside: what the arms shut in stays, a great raised mass
-    const xy = [...floor].map(cell), lo = [Math.min(...xy.map((c) => c[0])) - 2, Math.min(...xy.map((c) => c[1])) - 2], hi = [Math.max(...xy.map((c) => c[0])) + 2, Math.max(...xy.map((c) => c[1])) + 2];
-    const beyond = new Set([key([lo[0], lo[1]])]), from: Cell[] = [[lo[0], lo[1]]];
-    for (const [x, y] of from) {
-      for (const [dx, dy] of SIDES) {
-        const n: Cell = [x + dx, y + dy];
-        if (n[0] < lo[0] || n[0] > hi[0] || n[1] < lo[1] || n[1] > hi[1] || floor.has(key(n)) || beyond.has(key(n))) continue;
-        beyond.add(key(n)), from.push(n);
-      }
-    }
-    const out = ([x, y]: Cell) => x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || beyond.has(key([x, y]));
-    for (const k of wide) {
-      const [x, y] = cell(k);
-      if (full.has(k) || !disc.every(([a, b]) => wide.has(key([x + a, y + b])))) continue;
-      const tiles = rect(x * CELL, y * CELL, CELL, CELL).filter((c) => def.age < 4 || out(c));
-      add(tiles);
-      add(tiles, filled);
-    }
-  }
-
-  // more ways two wide: a loop about the middle and another farther out, and links from arm to arm
-  const web = (x: number, y: number) => add(rect(Math.round(x - 1), Math.round(y - 1), 2, 2).filter((c) => floor.has(key(c))), paths);
-  for (const r of def.town ? [] : [13, 24 + def.reach / 2]) for (let a = 0; a < 6.283; a += 0.6 / r) web(Math.cos(a) * r, Math.sin(a) * r);
-  const mids = [...forkable].sort((a, b) => a.angle - b.angle).map((f) => f.mid);
-  if (!def.town) mids.forEach(([x0, y0], i) => {
-    const [x1, y1] = mids[(i + 1) % mids.length], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
-    for (let t = 0; t <= n; t++) web(x0 + (x1 - x0) * t / n, y0 + (y1 - y0) * t / n);
-  });
+  // the town grows of itself, centre after centre: its ground is what was laid for it
+  const town = growTown(id as TownId, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way });
+  // (one throw kept, so that a seed still gives the same place)
+  rng();
 
   // a porch at each gate, past all else on its side: a straight piece of wall
   const porch = (side: "south" | "west", [ex, ey]: Cell) => {
@@ -538,8 +430,8 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
     add(rect(a, low - 4, 2, Math.max(1, b - low + 4)).map(flip), paths);
     return { side, cells: [flip([a, low - 4]), flip([a + 1, low - 4])] };
   };
-  // the closing of a town: all that was grown, its hollows and corners rounded, and the room of the walk about it
-  if (def.town) {
+  // the closing of the town: all that was grown, its hollows and corners rounded, and the room of the walk about it
+  {
     const disc = (r: number) => rect(-r, -r, 2 * r + 1, 2 * r + 1).filter(([x, y]) => x * x + y * y <= r * r + 1);
     const grown = new Set(floor), wide = new Set<string>(), far = disc(9), near = disc(5);
     for (const k of grown) {
@@ -551,9 +443,9 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
       if (near.every(([a, b]) => wide.has(key([x + a, y + b])))) floor.add(k);
     }
   }
-  // the gates: at the ends of two arms, or by the centre the farthest south and the farthest west
+  // the gates: by the centre the farthest south and the farthest west
   const least = (i: 0 | 1) => [...town?.hearts ?? [[0, 0] as Cell]].sort((a, b) => a[i] - b[i])[0];
-  const gates = [porch("south", def.town ? least(1) : ends[south]), porch("west", def.town ? least(0) : ends[west])];
+  const gates = [porch("south", least(1)), porch("west", least(0))];
 
   // the wider courts may throw a block off on its own: it goes
   {
@@ -590,7 +482,8 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   const nearOut = ([x, y]: Cell) => rect(x - 2, y - 2, 5, 5).some((n) => outside.has(key(n)));
   for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!outside.has(key(c)) && nearOut(c)) floor.add(key(c));
   const round = new Set([...floor].filter((k) => nearOut(cell(k))));
-  const holes: Cell[][] = [], holed = new Set<string>();
+  // the holes are floor, to be paved
+  const holed = new Set<string>();
   for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) {
     if (floor.has(key(c)) || outside.has(key(c)) || holed.has(key(c))) continue;
     const hole = [c];
@@ -601,107 +494,36 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
         if (!floor.has(key(n)) && !holed.has(key(n))) holed.add(key(n)), hole.push(n);
       }
     }
-    // a raised mass of middle size stays; the small and the great are floor, to be paved
-    if (def.town || hole.length < 9 || (def.age < 4 && hole.length > 30)) {
-      add(hole);
-      if (hole.length > 30) add(hole, filled);
-    } else holes.push(hole);
+    add(hole);
   }
   const wall = [...outside].map(cell).filter(([x, y]) => rect(x - 1, y - 1, 3, 3).some((n) => floor.has(key(n))));
 
   const things: DungeonThing[] = [], taken = new Set<string>();
   const { put, room } = furnisher(rng, floor, paths, round, things, taken);
-  /** Sets a grown building among the things. */
-  const raise = (kind: string, house: NonNullable<ReturnType<typeof growHouse>>, landmark: boolean) => {
-    const xs = house.tiles.map((c) => c[0]), ys = house.tiles.map((c) => c[1]), x = Math.min(...xs), y = Math.min(...ys);
-    put(kind, x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, house.tiles.map(([a, b]): Cell => [a - x, b - y]), landmark, true);
-    Object.assign(things[things.length - 1], { line: house.line, head: house.head });
-  };
-  const own = subRng(seed, `grow ${salt}`);
-  for (const { l, x, y } of works) {
-    if (l.grown) {
-      // the two great buildings, each in the box it claimed: the largest of a few throws
-      const inside = (tiles: Cell[]) => tiles.every(([a, b]) => a >= x && b >= y && a < x + l.w && b < y + l.h);
-      const throws = Array.from({ length: 40 }, () => growHouse(own, l.kind === "barracks" ? "X" : "U", [x + (l.w >> 1) + Math.floor(own() * 5) - 2, y + (l.h >> 1) + Math.floor(own() * 5) - 2], inside));
-      raise(l.kind, throws.flatMap((h) => h ?? []).sort((a, b) => b.tiles.length - a.tiles.length)[0], true);
-      continue;
-    }
-    put(l.kind, x, y, l.w, l.h, 0, l.blocks ? cellTiles(l.blocks) : l.solid ?? rect(0, 0, l.w, l.h), true);
-    if (l.blocks) things[things.length - 1].parts = partsOf(l.blocks, x, y, l.addon);
-  }
-  for (const hole of holes) {
-    const xs = hole.map((c) => c[0]), ys = hole.map((c) => c[1]), x = Math.min(...xs), y = Math.min(...ys);
-    put("mass", x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, hole.map(([a, b]): Cell => [a - x, b - y]), false, true);
-  }
   for (const g of gates) for (const [x, y] of g.cells) add(rect(x - 3, y - 3, 7, 7), taken);
 
   const places = new Set<string>();
-  if (def.town) {
-    for (const h of town?.houses ?? []) {
-      const xs = h.tiles.map((c) => c.x), ys = h.tiles.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
-      put(h.kind, x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, h.tiles.map((c): Cell => [c.x - x, c.y - y]), false, true);
-      things[things.length - 1].tiles = h.tiles;
-    }
-    for (const s of town?.stamps ?? []) {
-      const tiles = rect(s.x, s.y, s.w, s.d);
-      if (s.thing) put(s.thing, s.x, s.y, s.w, s.d, 0, rect(0, 0, s.w, s.d), s.thing === def.middle.kind);
-      else add(tiles, places), add(tiles, taken);
-    }
-    // the ways to the doors, made two wide
-    const stops = new Set(things.flatMap((t) => t.solid).map(key)), open = (c: Cell) => floor.has(key(c)) && !stops.has(key(c));
-    for (const [x, y] of town?.ways ?? []) {
-      if (!open([x, y])) continue;
-      const squares = [[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([a, b]) => rect(x + a, y + b, 2, 2)).filter((sq) => sq.every(open));
-      add(squares.find((sq) => sq.every((c) => paths.has(key(c)))) ?? squares[0] ?? [[x, y]], paths);
-    }
-    add(things.flatMap((t) => t.solid), taken);
+  for (const h of town?.houses ?? []) {
+    const xs = h.tiles.map((c) => c.x), ys = h.tiles.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+    put(h.kind, x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, h.tiles.map((c): Cell => [c.x - x, c.y - y]), false, true);
+    things[things.length - 1].tiles = h.tiles;
   }
+  for (const s of town?.stamps ?? []) {
+    const tiles = rect(s.x, s.y, s.w, s.d);
+    const great = [def.middle, ...def.ends].find((l) => l.kind === s.thing);
+    // (turned when the engine set it the other way round)
+    if (s.thing) put(s.thing, s.x, s.y, s.w, s.d, great && great.w !== s.w ? 3 : 0, great?.solid ?? rect(0, 0, s.w, s.d), !!great);
+    else add(tiles, places), add(tiles, taken);
+  }
+  // the ways to the doors, made two wide
+  const stands = new Set(things.flatMap((t) => t.solid).map(key)), clear = (c: Cell) => floor.has(key(c)) && !stands.has(key(c));
+  for (const [x, y] of town?.ways ?? []) {
+    if (!clear([x, y])) continue;
+    const squares = [[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([a, b]) => rect(x + a, y + b, 2, 2)).filter((sq) => sq.every(clear));
+    add(squares.find((sq) => sq.every((c) => paths.has(key(c)))) ?? squares[0] ?? [[x, y]], paths);
+  }
+  add(things.flatMap((t) => t.solid), taken);
 
-  // the tall ruins first, on a throw of their own
-  raiseTall(subRng(seed, `tall ${salt}`), def, floor, paths, round, things, taken);
-  const ruins = def.ruins, grows = def.ends.some((l) => l.grown);
-  if (grows) {
-    // grown as the houses of a quarter, one after the other, off the ways; each the farthest from what stands of a few
-    const floors = [...floor].map(cell);
-    const fits = (tiles: Cell[]) => tiles.every(([a, b]) => !taken.has(key([a, b])) && !paths.has(key([a, b])) && !round.has(key([a, b])) && rect(a - 1, b - 1, 3, 3).every((c) => floor.has(key(c))));
-    const gap = (h: { tiles: Cell[] }) => {
-      const [x, y] = h.tiles.reduce((s, c) => [s[0] + c[0] / h.tiles.length, s[1] + c[1] / h.tiles.length], [0, 0]);
-      return Math.min(...things.map((o) => Math.hypot(o.x + o.w / 2 - x, o.y + o.h / 2 - y) - (o.w + o.h) / 4));
-    };
-    const first = Math.floor(own() * CAMP_PLANS.length);
-    for (let i = 0; i < ruins.n; i++) {
-      // a plainer plan when the large one finds no room
-      for (const plan of [CAMP_PLANS[(first + i) % CAMP_PLANS.length], "L", "I"] as CampPlan[]) {
-        const found: NonNullable<ReturnType<typeof growHouse>>[] = [];
-        for (let t = 0; t < 1500 && found.length < 8; t++) {
-          const h = growHouse(own, plan, floors[Math.floor(own() * floors.length)], fits);
-          // the whole plan only
-          if (h && h.line.length >= { I: 7, L: 11, T: 11, X: 17, U: 15 }[plan]) found.push(h);
-        }
-        if (!found.length) continue;
-        raise(ruins.types[i % ruins.types.length], found.sort((a, b) => gap(b) - gap(a))[0], false);
-        break;
-      }
-    }
-    // the blocks that stand alone
-    for (let i = 0; i < ruins.addons.length * 2; i++) {
-      const p = room(CELL);
-      if (p) put(ruins.addons[i % ruins.addons.length], p[0], p[1], CELL, CELL, 0, rect(0, 0, CELL, CELL), false);
-    }
-  }
-  for (let i = 0; i < (grows ? 0 : ruins.n); i++) {
-    // a smaller shape when the large one finds no room
-    for (const pick of [int(SHAPES.length - 3), SHAPES.length - 3, SHAPES.length - 2, SHAPES.length - 1]) {
-      const kind = ruins.types[i % ruins.types.length], turned = turnCells(SHAPES[pick], int(4));
-      const shape = CUT_KINDS.has(kind) ? uncross(turned) : turned, tiles = cellTiles(shape);
-      const w = Math.max(...tiles.map((c) => c[0])) + 1, d = Math.max(...tiles.map((c) => c[1])) + 1;
-      const p = room(w, d, tiles);
-      if (!p) continue;
-      put(kind, p[0], p[1], w, d, 0, tiles, false, true);
-      things[things.length - 1].parts = partsOf(shape, p[0], p[1], i % 3 === 2 || CUT_KINDS.has(kind) ? undefined : ruins.addons[i % ruins.addons.length]);
-      break;
-    }
-  }
   // full masses of rock along the ways
   for (let i = 0; i < def.masses; i++) {
     const w = i < 5 ? 4 : 3, p = room(w);
@@ -718,15 +540,15 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
     for (let y = Y0 - CELL; y <= Y1 + CELL; y += CELL) {
       const tiles = rect(x, y, CELL, CELL);
       if (tiles.some((c) => !floor.has(key(c)) || busy.has(key(c)) || round.has(key(c)))) continue;
-      // in a town only the places are paved, and the great court of the middle
-      if (def.town && !tiles.some((c) => places.has(key(c))) && Math.hypot(x, y) > 16) continue;
+      // only the places are paved, and the great court of the middle
+      if (!tiles.some((c) => places.has(key(c))) && Math.hypot(x, y) > 16) continue;
       add(tiles, yard);
     }
   }
   for (const c of front.courts) yard.delete(key(c));
 
   // shift to 0, then the levels
-  const all: Cell[] = [...floor].map(cell).concat(wall, holes.flat());
+  const all: Cell[] = [...floor].map(cell).concat(wall);
   const ox = Math.min(...all.map((c) => c[0])), oy = Math.min(...all.map((c) => c[1]));
   const move = ([x, y]: Cell): Cell => [x - ox, y - oy];
   const ground = all.map(move), w = Math.max(...ground.map((c) => c[0])) + 1, h = Math.max(...ground.map((c) => c[1])) + 1;
@@ -734,7 +556,6 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
     t.x -= ox, t.y -= oy, t.solid = t.solid.map(move);
     for (const p of t.parts ?? []) p.x -= ox, p.y -= oy;
     for (const c of t.tiles ?? []) c.x -= ox, c.y -= oy;
-    if (t.line) t.line = t.line.map(move), t.head = t.head!.map(move);
   }
   const entries = gates.map((g) => ({ side: g.side, cells: g.cells.map(move) }));
   const entrances = entries.flatMap((g) => g.cells);

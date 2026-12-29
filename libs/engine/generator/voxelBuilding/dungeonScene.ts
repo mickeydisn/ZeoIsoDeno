@@ -11,11 +11,11 @@ import { facesToMesh, modelFaces } from "../../asset/voxelEnv/stylize.ts";
 import { GROUND_SETS, groundAround, SET_FIRST } from "../../game/groundSets.ts";
 import type { Raster } from "../../raster/raster.ts";
 import { CELL, type DungeonId, type DungeonLayout, dungeonLayout } from "../building/grow/dungeonGraph.ts";
-import { DUNGEON_PALETTE, DUNGEON_RUINS, DUNGEON_STYLES, DUNGEON_THINGS, turnedThing } from "./kits/dungeons.ts";
-import { LATE_TALL, ruinCell } from "./kits/dungeonsLate.ts";
+import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS, turnedThing } from "./kits/dungeons.ts";
+import { LATE_TALL } from "./kits/dungeonsLate.ts";
 import { TALL_ANNEXES, tallCell, TALLS } from "./kits/dungeonsTall.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";
-import { CUT_RUINS, cutHouse, cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
+import { CUT_RUINS, cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
 import { rock } from "./kits/homesTools.ts";
 import type { ColoredFace } from "./types.ts";
 
@@ -123,10 +123,9 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
       for (const c of t.tiles) for (const f of cutTileFaces(c.name, c.turn, c.x, c.y)) faces.push(f);
       continue;
     }
-    if (t.line || (t.parts && t.kind in CUT_RUINS)) {
-      // laid tile by tile on its line or its cells; the lap of a tile over the next is left out, the scene cuts by itself
-      const near = ([x, y]: [number, number]): [number, number] => [x - t.x, y - t.y];
-      const laid = t.line ? cutHouse(t.kind, t.line.map(near), t.head!.map(near)) : cutRuin(t.kind, t.parts!.map((p): [number, number] => [(p.x - t.x) / CELL, (p.y - t.y) / CELL]));
+    if (t.parts && t.kind in CUT_RUINS) {
+      // laid tile by tile on its cells; the lap of a tile over the next is left out, the scene cuts by itself
+      const laid = cutRuin(t.kind, t.parts.map((p): [number, number] => [(p.x - t.x) / CELL, (p.y - t.y) / CELL]));
       for (const c of laid) {
         const x = t.x + c.x, y = t.y + c.y, snap = (v: number, lo: number) => v < lo && v > lo - 0.007 ? lo : v > lo + 1 && v < lo + 1.007 ? lo + 1 : v;
         for (const f of cutTileFaces(c.name, c.turn, x, y)) faces.push({ ...f, pts: f.pts.map(([a, b, h]): V => [snap(a, x), snap(b, y), h]) });
@@ -139,7 +138,7 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
         const tall = TALLS[t.kind];
         const great = p.addon ? TALL_ANNEXES[p.addon] : undefined;
         // the annexes of the tall ruins are drawn taller than made
-        put(great ? great(own, 3) : p.addon ? DUNGEON_THINGS[p.addon](own, 3) : tall ? tallCell(tall, p.joined, own) : ruinCell(DUNGEON_RUINS[t.kind], p.joined, own), p.x + 1.5, p.y + 1.5, 0, great ? ANNEX_TALL : 1);
+        put(great ? great(own, 3) : p.addon ? DUNGEON_THINGS[p.addon](own, 3) : tallCell(tall, p.joined, own), p.x + 1.5, p.y + 1.5, 0, great ? ANNEX_TALL : 1);
       }
       continue;
     }

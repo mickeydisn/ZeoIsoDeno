@@ -1,5 +1,5 @@
 /**
- * The tall ruins of the dungeons of ages 3 to 7: cells of three tiles by three, several storeys high (`tallCell`), and
+ * The tall ruins of the dungeons of ages 4 to 7: cells of three tiles by three, several storeys high (`tallCell`), and
  * the great corner annexes plugged into their angles, two a dungeon (front to -y, about the middle of their three
  * tiles). Their colours are those of DUNGEON_PALETTE. Pure.
  */
@@ -45,24 +45,12 @@ export interface Tall {
 }
 
 export const TALLS: Record<string, Tall> = {
-  // age 3: the house of a thousand dead, pale storeys banded in lapis
-  sepulchre: {
-    wall: "lime", trim: "limeD", floor: "flag", post: "limeC", hole: "void", lit: "lapisB", storeys: 3, h: 1.25, broken: 0.35,
-    roof: { flat: "limeB", band: "lapis" },
-    crown: (_rng, z) => [box("limeC", 2, 2, 0.35, 0, 0, z + 0.14), frustum("lapis", 1.25, 0.8, 0.5, 4, 0, 0, z + 0.49, 0.785), frustum("gold", 0.8, 0.02, 0.9, 4, 0, 0, z + 0.99, 0.785)],
-  },
   // age 4: the tower houses of the holy city, blue stone under verdigris
   clergy: {
     cell: RICH_CELLS.clergy,
     wall: "sl", trim: "pale", floor: "slD", post: "slB", hole: "black", lit: "glassB", storeys: 3, h: 1.35, broken: 0.35,
     roof: { pitched: "verd", rib: "verdD", rise: 1.2 },
     crown: (_rng, z) => [box("sl", 0.8, 0.8, 1.6, 0, 0, z), frustum("verd", 0.62, 0.02, 1.9, 4, 0, 0, z + 1.6, 0.785), rod([0, 0, z + 3.4], [0, 0, z + 3.9], 0.035, 0.035, "black", 4), rod([-0.18, 0, z + 3.7], [0.18, 0, z + 3.7], 0.03, 0.03, "black", 4)],
-  },
-  // age 7: the blocks of the research centre, white with orange bands
-  control: {
-    wall: "white", trim: "orange7", floor: "navy", post: "whiteD", hole: "navy", lit: "cyan", storeys: 4, h: 1.2, broken: 0.45,
-    roof: { flat: "whiteB", band: "orange7" },
-    crown: (_rng, z) => [box("navy", 1.8, 1.8, 0.8, 0, 0, z + 0.18), box("cyan", 1.84, 1.84, 0.14, 0, 0, z + 0.55), box("white", 2.1, 2.1, 0.14, 0, 0, z + 0.98), rod([0.5, 0.5, z + 1.1], [0.5, 0.5, z + 2.8], 0.06, 0.03, "whiteD", 5), orb("cyan", 0.5, 0.5, z + 2.85, 0.14)],
   },
 };
 
@@ -120,28 +108,4 @@ export function tallCell(r: Tall, joined: readonly boolean[], rng: Rng): P {
 
 // ---------- the corner annexes ----------
 
-/** Age 3: a pylon of kings, tapered, an obelisk on its head. */
-const pylon: Draw = (rng) => [...curb("limeD", "flag"), frustum("lime", 1.85, 1.35, 3.6, 4, 0, 0, 0.2, 0.785), box("lapis", 2.15, 2.15, 0.2, 0, 0, 2.5), box("limeC", 2.35, 2.35, 0.22, 0, 0, 3.8), box("gold", 0.35, 0.08, 1.6, 0, -1.19, 0.8),
-  frustum("limeC", 0.55, 0.34, 2.4, 4, 0, 0, 4.02, 0.785), frustum("gold", 0.34, 0.01, 0.6, 4, 0, 0, 6.42, 0.785), ...rubble(rng, ["limeB", "limeD"], 4)];
-/** Age 3: a round tomb tower under a dome of lapis. */
-const domeTomb: Draw = (rng) => [...curb("limeD", "flag"), cyl("limeB", 1.32, 2, 0, 0, 0.2, 14), cyl("limeC", 1.45, 0.18, 0, 0, 2.2, 14), cyl("lime", 1.05, 1.5, 0, 0, 2.38, 14), cyl("lapis", 1.2, 0.18, 0, 0, 3.88, 14),
-  ...range(8).map((i) => cyl("limeC", 0.11, 1.5, Math.cos(i * 0.785) * 1.15, Math.sin(i * 0.785) * 1.15, 2.38, 7)), cyl("lapis", 1.05, 0.55, 0, 0, 4.06, 14, 0.9), cyl("lapis", 0.9, 0.6, 0, 0, 4.61, 14, 0.45), cyl("lapisB", 0.45, 0.3, 0, 0, 5.21, 14, 0.14), cyl("gold", 0.11, 0.8, 0, 0, 5.5, 7, 0.01), box("void", 0.6, 0.12, 1.2, 0, -1.29, 0.2), ...rubble(rng, ["limeB", "limeD"], 3)];
-/** Age 7: a radar keep, a great dish on a drum. */
-const radar: Draw = (rng) => {
-  const out: P = [...curb("pad", "burnt"), cyl("whiteB", 1.25, 2.6, 0, 0, 0.2, 14), cyl("orange7", 1.3, 0.2, 0, 0, 1.9, 14), cyl("navy", 1.28, 0.35, 0, 0, 2.8, 14), cyl("cyan", 1.31, 0.1, 0, 0, 2.92, 14), cyl("white", 1.4, 0.18, 0, 0, 3.15, 14), box("whiteD", 0.6, 0.6, 1.1, 0, 0.3, 3.33), box("burnt", 0.5, 0.1, 1.1, 0, -1.25, 0.2)];
-  // the dish, turned to the eye and the sky
-  const N = 14, at = (i: number, r: number, d: number): Vec3 => { const a = i / N * 6.283, u = Math.cos(a) * r, v = Math.sin(a) * r; return [u, -v * 0.6 + d * -0.8, 4.8 + v * 0.8 + d * -0.6]; };
-  for (let i = 0; i < N; i++) out.push(...face("white", [at(i, 0.6, 0), at(i, 1.6, 0.45), at(i + 1, 1.6, 0.45), at(i + 1, 0.6, 0)]), ...face("whiteD", [at(0, 0, -0.15), at(i, 0.6, 0), at(i + 1, 0.6, 0)]), rod(at(i, 1.6, 0.45), at(i + 1, 1.6, 0.45), 0.05, 0.05, i % 2 ? "orange7" : "cyan", 4));
-  out.push(...[0, 5, 9].map((i) => rod(at(i, 1.5, 0.45), at(0, 0, 1.1), 0.035, 0.035, "burnt", 4)), orb("cyan", ...at(0, 0, 1.15), 0.15), ...rubble(rng, ["whiteD", "orange7"], 4));
-  return out;
-};
-/** Age 7: a launch gantry of red girders, a rocket still held. */
-const gantryTower: Draw = (rng) => {
-  const out: P = [...curb("pad", "concB")];
-  for (const [s, t] of [[-1, 0.2], [-0.35, 0.2], [-0.35, 1.1], [-1, 1.1]]) out.push(rod([s * 1.15, t, 0.2], [s * 1.15, t, 6.6], 0.1, 0.08, "gantry", 4));
-  for (let z = 0.4; z < 6; z += 0.8) out.push(rod([-1.15, 0.2, z], [-0.4, 0.2, z + 0.8], 0.04, 0.04, "gantry", 4), rod([-1.15, 1.1, z], [-1.15, 0.2, z + 0.8], 0.04, 0.04, "gantry", 4), box("pad", 0.95, 1.05, 0.07, -0.78, 0.65, z + 0.8));
-  out.push(cyl("white", 0.65, 4.2, 0.45, -0.2, 0.5, 12), cyl("orange7", 0.68, 0.3, 0.45, -0.2, 1.6, 12), cyl("navy", 0.68, 0.22, 0.45, -0.2, 3.8, 12), frustum("whiteB", 0.65, 0.05, 1.3, 12, 0.45, -0.2, 4.7), cyl("burnt", 0.5, 0.35, 0.45, -0.2, 0.2, 10), ...[0, 2.1, 4.2].map((a) => box("orange7", 0.6, 0.12, 0.9, 0.45 + Math.cos(a) * 0.75, -0.2 + Math.sin(a) * 0.75, 0.3, a)), ...[2.6, 4.6].map((z) => rod([-0.5, 0.2, z], [0.3, -0.1, z], 0.09, 0.09, "gantry", 4)), orb("cyan", -0.75, 0.65, 6.8, 0.15), ...rubble(rng, ["burnt", "whiteD"], 3));
-  return out;
-};
-
-export const TALL_ANNEXES: Record<string, Draw> = { pylon, domeTomb, ...RICH_ANNEXES, radar, gantryTower };
+export const TALL_ANNEXES: Record<string, Draw> = { ...RICH_ANNEXES };

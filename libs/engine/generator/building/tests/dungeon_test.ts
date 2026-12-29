@@ -22,8 +22,6 @@ function flood(from: P[], solid: Set<string>, box: number[]): Set<string> {
 Deno.test("dungeons: walled, in only by the gates, every building reached, seeded", () => {
   for (const id of Object.keys(DUNGEONS) as DungeonId[]) {
     assertNotEquals(JSON.stringify(dungeonLayout(id, 1).things), JSON.stringify(dungeonLayout(id, 2).things), id);
-    const annexed = new Set<string>(), tall = DUNGEONS[id].tall;
-    assertEquals(!!tall, DUNGEONS[id].age >= 3 && !DUNGEONS[id].town, `${id} tall`);
     for (let seed = 0; seed < 25; seed++) {
       const o = dungeonLayout(id, seed), at = `${id} ${seed}`;
       const solid = new Set([...o.wall.map(([x, y]) => key(x, y)), ...o.things.flatMap((t) => t.solid.map(([x, y]) => key(x, y))), ...o.decor.flatMap((d) => d.cells.map(([x, y]) => key(x, y)))]);
@@ -31,14 +29,6 @@ Deno.test("dungeons: walled, in only by the gates, every building reached, seede
       assertEquals(o.gates.length, 2, at);
       assertEquals(o.things.filter((t) => t.landmark).length, DUNGEONS[id].ends.length + 1, `${at} landmarks`);
       assert(o.things.filter((t) => !t.landmark && t.kind !== "mass").length >= 4, `${at} structures`);
-      // from age 3, tall ruins, each with an annex in an angle
-      const raised = o.things.filter((t) => t.kind === tall?.kind);
-      if (tall) assert(raised.length >= 1, `${at} no tall ruin`);
-      for (const t of raised) {
-        const annexes = t.parts!.filter((p) => p.addon);
-        assert(annexes.length && t.parts!.length >= annexes.length + 3, `${at} tall ruin without annex`);
-        annexes.forEach((p) => annexed.add(p.addon!));
-      }
       // with the gates shut, nothing of the ground is reached from outside
       const shut = flood([outside], new Set([...solid, ...doors.map((d) => key(d.x, d.y))]), box);
       const ground = new Set(o.ground.map(([x, y]) => key(x, y)));
@@ -89,7 +79,6 @@ Deno.test("dungeons: walled, in only by the gates, every building reached, seede
       }
       assert(Math.max(...o.level) >= 2, `${at} flat`);
     }
-    assertEquals([...annexed].sort(), [...tall?.annexes ?? []].sort(), `${id} annexes`);
   }
 });
 

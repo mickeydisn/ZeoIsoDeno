@@ -121,8 +121,18 @@ function hall(st: Style, open: readonly number[], rng: Rng): Primitive[] {
   return out;
 }
 
-/** A drawing of the camp off its footing, set on the floor. */
-const thing = (name: string, rng: Rng): Primitive[] => move(DUNGEON_THINGS[name](rng, 3).slice(2), 0, 0, -0.14);
+/** `prims` made `k` times as large on the ground and `up` times as high. */
+const sized = (prims: Primitive[], k: number, up: number): Primitive[] => prims.map((p) => {
+  const [x, y, z] = p.pos ?? [0, 0, 0], [a, b, c] = p.scale ?? [1, 1, 1];
+  return { ...p, pos: [x * k, y * k, z * up], scale: [a * k, b * k, c * up] };
+});
+/** A drawing of the camp off its footing, set on the floor. The chief's pavilion, 7 by 7 on the sand, is brought down to the 3 by 3. */
+const thing = (name: string, rng: Rng): Primitive[] => {
+  if (name === "pavilion") return sized(DUNGEON_THINGS.pavilion(rng, 7).slice(1), 0.48, 1.05);
+  const out = move(DUNGEON_THINGS[name](rng, 3).slice(2), 0, 0, -0.14);
+  // the chiefs' tent stands over the roofs about it
+  return name === "roundTent" ? sized(out, 1, 1.3) : out;
+};
 /** The end of a wing: the drawing over the whole 3x3, its front to -y, the walls of the wing coming to it. */
 const headed = (st: Style, name: string) => (rng: Rng): Primitive[] => [
   box(st.floor, 2.9, 2.9, 0.06, 0, 0, 0), ...wall(st, W, -1.5, -1.05, "whole", rng), ...wall(st, E, 1.05, 1.5, "whole", rng), ...thing(name, rng),
@@ -155,6 +165,6 @@ function building(id: keyof typeof STYLES, title: string, head: [string, string,
 /** Each: what ends a wing, takes a bend, takes a T or a cross, as [kind, drawing, name]. */
 export const CAMP_BUILDINGS = {
   barracks: building("barracks", "La caserne", ["dpens", "cage", "Cage aux captifs"], ["dfort", "tower", "Fortin de guet"], ["dbigtower", "greatTower", "Grande tour de guet"]),
-  depot: building("depot", "Le dépôt", ["dstock", "crates", "Réserves"], ["drotunda", "roundTent", "Tente ronde"], ["dbeacon", "greatTower", "Tour du dépôt"]),
-  bivouac: building("bivouac", "Le bivouac", ["dwartent", "tent", "Grande tente"], ["dyurt", "roundTent", "Tente des chefs"], ["dlookout", "tower", "Poste de guet"]),
+  depot: building("depot", "Le dépôt", ["dstock", "crates", "Réserves"], ["drotunda", "wagon", "Rond de chariots"], ["dbeacon", "pavilion", "Pavillon du butin"]),
+  bivouac: building("bivouac", "Le bivouac", ["dwartent", "tent", "Grande tente"], ["dyurt", "fire", "Cuisines"], ["dlookout", "roundTent", "Tente des chefs"]),
 };

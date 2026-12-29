@@ -6,11 +6,11 @@ import { subRng } from "../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../asset/voxelEnv/stylize.ts";
 import { GROUND_SETS } from "../../game/groundSets.ts";
 import type { Raster } from "../../raster/raster.ts";
-import { type Cell, CELL, cellTiles, CUT_KINDS, DUNGEONS, type DungeonId, partsOf, rect, TALL_SHAPES, turnCells } from "../building/grow/dungeonGraph.ts";
+import { type Cell, CELL, cellTiles, DUNGEONS, type DungeonId, partsOf, rect, TALL_SHAPES, turnCells } from "../building/grow/dungeonGraph.ts";
 import { ANNEX_TALL, paint, tone } from "./dungeonScene.ts";
-import { DUNGEON_PALETTE, DUNGEON_RUINS, DUNGEON_STYLES, DUNGEON_THINGS } from "./kits/dungeons.ts";
+import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS } from "./kits/dungeons.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";
-import { LATE_TALL, ruinCell } from "./kits/dungeonsLate.ts";
+import { LATE_TALL } from "./kits/dungeonsLate.ts";
 import { TALL_ANNEXES, tallCell, TALLS } from "./kits/dungeonsTall.ts";
 import { framedPicture } from "./pieceFrame.ts";
 import type { ColoredFace } from "./types.ts";
@@ -53,22 +53,18 @@ export interface Piece {
 
 const NAMES: Record<string, string> = {
   // great works
-  circle: "Grand cercle de pierres", cave: "Gueule de la grotte", pit: "Grande fosse", beast: "Ossements de la bête", pavilion: "Pavillon", court: "Tombeau et ses socles",
+  circle: "Grand cercle de pierres", cave: "Gueule de la grotte", pit: "Grande fosse", beast: "Ossements de la bête", court: "Tombeau et ses socles",
   temple: "Temple englouti", pyramid: "Pyramide à degrés", colossus: "Colosse", needle: "Aiguille noire", automaton: "Colosse de métal", reactor: "Réacteur mort", skyring: "Anneau brisé",
-  // composed buildings
-  howe: "Tertre habité", lodge: "Loge des anciens", henge: "Enclos de pierres", peristyle: "Péristyle", tombhall: "Salle des tombes", archive: "Archives",
-  hab: "Quartier d’habitation", bunker: "Casemate", array: "Station d’antennes",
   // tall buildings and their annexes
-  sepulchre: "Maison des mille morts", clergy: "Maison forte du clergé", control: "Centre de contrôle",
-  pylon: "Pylône des rois", domeTomb: "Tour tombeau à coupole", steeple: "Grand clocher", apse: "Chapelle ronde",
-  radar: "Donjon radar", gantryTower: "Portique de lancement",
+  clergy: "Maison forte du clergé",
+  steeple: "Grand clocher", apse: "Chapelle ronde",
 };
 const ADDON_NAMES: Record<string, string> = {
-  barrow: "Long tumulus", dolmen: "Grand dolmen", totem: "Autel des idoles", cairn: "Cairn à degrés", bonehut: "Hutte d’os", menhirs: "Assemblée de menhirs", ossuary: "Charnier", greatTotem: "Grand totem",
-  wagon: "Cercle de chariots", fire: "Cuisines",
-  mausoleum: "Mausolée", obelisk: "Obélisques", shrine: "Sanctuaire", head: "Tête tombée", columns: "Colonnes brisées", arch: "Arche", sarcophagi: "Sarcophages",
+  greatTotem: "Grand totem",
+  cart: "Chariot abandonné", bones: "Os d’une bête de somme",
+  shrine: "Sanctuaire", columns: "Colonnes brisées", sarcophagi: "Sarcophages",
   relic: "Machine enfouie", gears: "Rouages du colosse", limb: "Main du colosse", railcar: "Wagon renversé", semaphore: "Sémaphores",
-  wreck: "Étage de fusée", mast: "Antenne tombée", module: "Modules",
+  shard: "Éclat de l’anneau", rover: "Chenillard",
 };
 const DECOR_NAMES: Record<DungeonId, [string, string]> = {
   barrows: ["Perches à crânes", "Parterre aux pierres levées"], camp: ["Ballots et jarres", "Étendoir"], necropolis: ["Bassin", "Palmier"], cathedral: ["Stèles", "Bassin clos"],
@@ -117,8 +113,7 @@ export function dungeonPieces(id: DungeonId): Piece[] {
     add(type, `${kind}-l`, `${NAMES[kind]} : assemblé en L`, spread(ELL), (seed) => assembled(ELL, cell, parts(seed)));
     add(type, `${kind}-cross`, `${NAMES[kind]} : assemblé en croix`, spread(CROSS), (seed) => assembled(CROSS, cell, parts(seed)));
   };
-  // (the cut ruins are shown tile by tile, on their own)
-  for (const kind of new Set([...def.ruins.types, ...great.filter((l) => l.blocks || l.grown).map((l) => l.kind)].filter((k) => !CUT_KINDS.has(k)))) building("composed", kind, (joined, r) => ruinCell(DUNGEON_RUINS[kind], joined, r));
+  // (the composed buildings are cut ones, shown tile by tile on their own: dungeonsCut.ts)
   if (def.tall) {
     const { kind, annexes } = def.tall, shape = TALL_SHAPES[0], turned = turnCells([...shape.wings, ...shape.corners], 2);
     const wings = turned.slice(0, shape.wings.length), corners = turned.slice(shape.wings.length);
@@ -129,8 +124,8 @@ export function dungeonPieces(id: DungeonId): Piece[] {
     ]);
     for (const a of annexes) add("annex", a, NAMES[a], box(CELL, CELL), (seed) => [at(TALL_ANNEXES[a](rng(seed, a), CELL), CELL, CELL, ANNEX_TALL)]);
   }
-  for (const a of new Set([...def.ruins.addons, ...great.flatMap((l) => l.addon ?? [])])) add(great.some((l) => l.grown) ? "isolated" : "addon", a, ADDON_NAMES[a], box(CELL, CELL), (seed) => [at(DUNGEON_THINGS[a](rng(seed, a), CELL), CELL, CELL)]);
-  for (const l of great.filter((l) => !l.blocks && !l.grown)) add("work", l.kind, NAMES[l.kind], box(l.w, l.h), (seed) => [at(DUNGEON_THINGS[l.kind](rng(seed, l.kind), l.w), l.w, l.h, LATE_TALL[l.kind])]);
+  for (const a of new Set([...def.ruins.addons, ...great.flatMap((l) => l.addon ?? [])])) add(id === "camp" || id === "barrows" ? "isolated" : "addon", a, ADDON_NAMES[a], box(CELL, CELL), (seed) => [at(DUNGEON_THINGS[a](rng(seed, a), CELL), CELL, CELL)]);
+  for (const l of great.filter((l) => !l.blocks)) add("work", l.kind, NAMES[l.kind], box(l.w, l.h), (seed) => [at(DUNGEON_THINGS[l.kind](rng(seed, l.kind), l.w), l.w, l.h, LATE_TALL[l.kind])]);
 
   // a forecourt, three tiles by two, as dungeonScene lays it
   const m = (1 - front.wide) / 2;
