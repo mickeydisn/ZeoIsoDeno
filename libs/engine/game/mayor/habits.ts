@@ -14,6 +14,9 @@ export const HABITS = {
   /** Tiles from a workshop to its carriers beyond which a new relay is put up near it, and how many places of relays at most. */
   relayReach: 45,
   relayPlaces: 4,
+  /** Days of food the mayor wants ahead, from the reserves and the posts; the share of its nominal rate a food post brings. */
+  foodDays: 1.5,
+  foodYield: 0.4,
   /** A wish whose price takes this many seconds to gather is worth half. */
   patience: 300,
   /** With this many empty places of carriers, one more relay would stay empty too. */

@@ -196,7 +196,8 @@ Deno.test("a save of before, its whole order paid and its seconds running, or ha
 Deno.test("the ground: flat under the building, eased around, and its own again without it", () => {
   const { s } = house(), far = () => 7;
   const ground = growGround(s.placed, far, () => true);
-  assertEquals([ground.get("0,0"), ground.get("2,0"), ground.get("9,9")], [0, 2, undefined]);
+  // the land is moved less the further from the building: here four levels at most
+  assertEquals([ground.get("0,0"), ground.get("2,0"), ground.get("9,9")], [0, 3, undefined]);
   assertEquals(growGround([], far, () => true).size, 0);
 });
 

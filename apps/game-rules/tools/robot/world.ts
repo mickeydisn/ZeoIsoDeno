@@ -9,7 +9,7 @@ import { compileMap, generateRegion, oreAmountAt } from "../../../../libs/engine
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
 import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
 import { tileKey } from "../../../../libs/engine/game/field.ts";
-import { growGround, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
+import { growShape, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
 import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import type { Plant, Sight } from "../../../../libs/engine/game/mayor/sight.ts";
 import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
@@ -76,13 +76,14 @@ export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code 
     }
     return list;
   };
-  // the ground the quarters hold, their sides eased, as the land of the page does (generator/map/land.ts); a path lies on it
+  // the ground the quarters hold, as the land of the page does (generator/map/land.ts)
   const natural = (x: number, y: number) => Math.round(land.fields.lvl[at(x, y)] ?? 0);
-  let stamp = "", eased = new Map<string, number>();
+  // the slopes drawn about the quarters keep nothing: a quarter holds its own tiles, the rest is the map's
+  let stamp = "", own: ReadonlyMap<string, number> = new Map();
   const level = (s: GameState) => {
     const now = growStamp(s.placed);
-    if (now !== stamp) [stamp, eased] = [now, growGround(s.placed, natural, (x, y) => !water(x, y))];
-    return (x: number, y: number) => eased.get(tileKey(x, y)) ?? natural(x, y);
+    if (now !== stamp) [stamp, own] = [now, growShape(s.placed).own];
+    return (x: number, y: number) => own.get(tileKey(x, y)) ?? natural(x, y);
   };
   return {
     view: {

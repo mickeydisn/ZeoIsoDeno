@@ -9,7 +9,7 @@ import type { PlanThing, TownPlan } from "./townPlan.ts";
 import type { Point } from "./types.ts";
 
 /** A wall between a plot and what cannot be moved holds this many levels at most. */
-export const MAX_WALL = 2;
+export const MAX_WALL = 3;
 /** Tiles eased round a plot: further, a hut on a hillside would raise a whole pyramid of terraces. */
 export const EASE_REACH = 2;
 

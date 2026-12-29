@@ -29,6 +29,8 @@ export interface CountryAsk {
   /** The tiles under the buildings, and the land the quarters keep. */
   taken: ReadonlySet<string>;
   boxes: Box[];
+  /** The tiles kept for the quarters that grow: round them first, as round their land. */
+  saved: ReadonlySet<string>;
   centre: Tile;
   bridge: boolean;
 }
@@ -38,7 +40,7 @@ export function countryRoad(p: Hands, ask: CountryAsk): Tile[] | null {
   // round the land of the quarters when it can, across it when it must
   for (const smooth of SMOOTH) {
     for (const boxes of ask.boxes.length ? [ask.boxes, []] : [[]]) {
-      const road = trace(p, ask, boxes, smooth);
+      const road = trace(p, boxes.length ? { ...ask, taken: new Set([...ask.taken, ...ask.saved]) } : ask, boxes, smooth);
       if (road) return road;
     }
   }

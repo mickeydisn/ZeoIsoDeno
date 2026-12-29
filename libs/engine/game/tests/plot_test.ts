@@ -46,7 +46,7 @@ Deno.test("on a shore the water is never filled", () => {
   }
 });
 
-Deno.test("beside a building, a path and a rail: they do not move; a wall of two levels at most", () => {
+Deno.test("beside a building, a path and a rail: they do not move; a wall of three levels at most", () => {
   const cases: Partial<GameState>[] = [
     { placed: [{ cells: rect(1, 3, 2, 0) }] as GameState["placed"] },
     { paths: { "2,0": "stone", "2,1": "stone" } },
@@ -55,7 +55,7 @@ Deno.test("beside a building, a path and a rail: they do not move; a wall of two
   for (const state of cases) {
     const two = plot(rect(2, 2), land((x) => x >= 2 ? 2 : 0, { state }));
     assertEquals(two.refused, undefined);
-    assertEquals(plot(rect(2, 2), land((x) => x >= 2 ? 6 : 0, { state })).refused, "grade_edge");
+    assertEquals(plot(rect(2, 2), land((x) => x >= 2 ? 8 : 0, { state })).refused, "grade_edge");
   }
   // before the front, one step only
   const front = land((_, y) => y >= 2 ? 2 : 0, { state: { paths: { "0,2": "stone", "1,2": "stone" } } });
@@ -64,7 +64,7 @@ Deno.test("beside a building, a path and a rail: they do not move; a wall of two
 });
 
 /** The rules with a land of one function that grades. */
-const graded = (s0: GameState, level: (x: number, y: number) => number): WorldView => ({
+const graded = (_s0: GameState, level: (x: number, y: number) => number): WorldView => ({
   plot: (cells, s, r) => gradePlot(cells, gradeLandOf(s, { level, water: () => false }), { r }),
 });
 

@@ -25,43 +25,48 @@ const easeOf = (p: Placed): readonly number[] => p.grow!.relief ? FOLLOWS : FLAT
 const squareOf = (n: number): [number, number][] => Array.from({ length: (2 * n + 1) ** 2 }, (_, i) => [i % (2 * n + 1) - n, Math.floor(i / (2 * n + 1)) - n]);
 const AROUND = squareOf(1);
 
-/** What the grown buildings ask of the ground: the levels of their own tiles, and by tile about them the levels it may keep. */
+/** The lowest and highest level a tile about a quarter may keep, and how far it may be moved to get there. */
+type Ask = [number, number, number];
+
+/** What the grown buildings ask of the ground: the levels of their own tiles, and by tile about them what is asked of it. */
 export interface GrowShape {
   own: Map<string, number>;
-  range: Map<string, [number, number]>;
+  range: Map<string, Ask>;
 }
 
 export function growShape(placed: readonly Placed[]): GrowShape {
   const own = new Map<string, number>(), mine = placed.filter((p) => p.grow?.grown.length);
   for (const p of mine) for (const [k, level] of levelsOf(p)) own.set(k, level);
-  const built = builtTiles(placed), range = new Map<string, [number, number]>();
+  const built = builtTiles(placed), range = new Map<string, Ask>();
   for (const p of mine) {
-    for (const [k, [lo, hi]] of asked(p)) {
+    for (const [k, [lo, hi, move]] of asked(p)) {
       if (built.has(k)) continue;
       const was = range.get(k);
-      range.set(k, was ? [Math.max(was[0], lo), Math.min(was[1], hi)] : [lo, hi]);
+      range.set(k, was ? [Math.max(was[0], lo), Math.min(was[1], hi), Math.max(was[2], move)] : [lo, hi, move]);
     }
   }
   return { own, range };
 }
 
 /** What one building asks of the tiles about it, built on or not: by its levels, a new map each time it grows or moves. */
-const ASKED = new WeakMap<ReadonlyMap<string, number>, { cells: Point[]; ease: readonly number[]; of: Map<string, [number, number]> }>();
-function asked(p: Placed): ReadonlyMap<string, [number, number]> {
+const ASKED = new WeakMap<ReadonlyMap<string, number>, { cells: Point[]; ease: readonly number[]; of: Map<string, Ask> }>();
+function asked(p: Placed): ReadonlyMap<string, Ask> {
   const levels = levelsOf(p), ease = easeOf(p), was = ASKED.get(levels);
   if (was && was.cells === p.cells && was.ease === ease) return was.of;
-  const of = new Map<string, [number, number]>(), about = squareOf(ease.length);
+  const of = new Map<string, Ask>(), about = squareOf(ease.length);
   for (const c of p.cells) {
     // inside the building there is nothing to ease
     if (AROUND.every(([a, b]) => levels.has(tileKey(c.x + a, c.y + b)))) continue;
     const at = levels.get(tileKey(c.x, c.y))!;
     for (const [dx, dy] of about) {
-      const gap = ease[Math.max(Math.abs(dx), Math.abs(dy)) - 1];
+      const far = Math.max(Math.abs(dx), Math.abs(dy)), gap = ease[far - 1];
       // the middle of the square is the cell itself, built on
       if (gap === undefined) continue;
       const k = tileKey(c.x + dx, c.y + dy), had = of.get(k);
-      if (had) had[0] = Math.max(had[0], at - gap), had[1] = Math.min(had[1], at + gap);
-      else of.set(k, [at - gap, at + gap]);
+      // the further from the quarter, the less the land is moved: its outer edge never stands as a wall on a hillside
+      const move = ease.length + 1 - far;
+      if (had) had[0] = Math.max(had[0], at - gap), had[1] = Math.min(had[1], at + gap), had[2] = Math.max(had[2], move);
+      else of.set(k, [at - gap, at + gap, move]);
     }
   }
   ASKED.set(levels, { cells: p.cells, ease, of });
@@ -73,17 +78,19 @@ export function shapeChanges(a: GrowShape, b: GrowShape): string[] {
   const out: string[] = [];
   const differs = (k: string) => {
     const x = a.range.get(k), y = b.range.get(k);
-    return a.own.get(k) !== b.own.get(k) || x?.[0] !== y?.[0] || x?.[1] !== y?.[1];
+    return a.own.get(k) !== b.own.get(k) || x?.[0] !== y?.[0] || x?.[1] !== y?.[1] || x?.[2] !== y?.[2];
   };
   for (const of of [a, b]) for (const tiles of [of.own, of.range]) for (const k of tiles.keys()) if (differs(k)) out.push(k);
   return out;
 }
 
 /** The level the buildings give the tile `k` of `range`, when it is not the one it has `under` them. */
-function eased(k: string, [lo, hi]: [number, number], under: (x: number, y: number) => number, free: (x: number, y: number) => boolean): number | undefined {
+function eased(k: string, [lo, hi, move]: Ask, under: (x: number, y: number) => number, free: (x: number, y: number) => boolean): number | undefined {
   const [x, y] = k.split(",").map(Number);
   if (!free(x, y)) return;
-  const now = under(x, y), to = Math.max(lo, Math.min(hi, now));
+  // two buildings that cannot both be met: halfway, the drop is shared between them
+  const now = under(x, y), want = lo > hi ? Math.round((lo + hi) / 2) : Math.max(lo, Math.min(hi, now));
+  const to = Math.max(now - move, Math.min(now + move, want));
   return to === now ? undefined : to;
 }
 

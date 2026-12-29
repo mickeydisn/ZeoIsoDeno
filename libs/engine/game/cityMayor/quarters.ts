@@ -14,6 +14,7 @@ import { far, keyOf, type StreetGround, type Tile } from "../streets/tiles.ts";
 import { chains } from "./chains.ts";
 import { PAVING } from "./free.ts";
 import { groundOf, offSeams, type PlanAsk } from "./ground.ts";
+import { claimOf, leavesRoom, offStreets } from "./room.ts";
 import type { Section } from "./types.ts";
 
 /** How far a family may be ahead of the one that lacks most, in shares. */
@@ -22,6 +23,12 @@ const AHEAD = 1.5;
 const START = box(-4, 2, -1, 6);
 /** The least ground a quarter may have, when no plot of its full size is left. */
 const TIGHT = box(-9, 8, -1, 12);
+/** What a quarter is likely to take of its full land: a compact city keeps no more for one, but what it has grown on. */
+const LIKELY = box(-8, 8, -2, 12);
+/** Tiles kept about what a quarter has grown on. */
+const ROOM = 2;
+/** The side of the smallest ground of a quarter: a strip narrower than that stays empty. */
+const PLOT = 14;
 /** For pickers: the times what a post asks that make a place full, what each full one is worth in tiles, and the places compared. */
 const FULL = 4, TAKES = 25, LOOKED = 60;
 /** Tiles from the start of a quarter of mines: to the deposit it is founded for, and to those it counts as its own. */
@@ -30,13 +37,58 @@ const DIGS = 16, REACHED = 23;
 const FAR = 75;
 /** Streets to come whose ground is kept free: the next ones. */
 const SOON = 4;
+/** A compact city: a plot this near to the town touches it, each tile farther counts this many times; what less than the full ground costs, and how far from the best a plot is still as good; tiles of walk. */
+const TOUCH = 4, APART = 2, SHORT_OF = 14, ALIKE = 6;
+/** And there: how far the lands kept may lie on one another; the tiles of side against a neighbour that are worth one of walk, those counted at most; the tiles of ground lost in a strip that cost one; what water with no way over costs. */
+const LAP = 3, SIDE_WORTH = 2, SIDES_MOST = 36, STRIP_COST = 8, WET = 100;
 /** Plots given at once: the rules may refuse the first ones. */
 const PLOTS = 6;
 /** What a city wants, for one of the others: the first of the list comes first. */
 const SHARES: [family: string, share: number][] = [["home", 3], ["harvest", 1], ["store", 1], ["craft", 1.5], ["farm", 1], ["mine", 1], ["research", 1], ["stone", 0.5]];
 
 export const familyOf = (build: string): string => build.replace(/^grow_/, "").replace(/\d+$/, "");
+/** Is it of the town itself? Pickers and mines stand by what they take. */
+export const ofTown = (build: string): boolean => !["harvest", "mine"].includes(familyOf(build));
+/** Tiles of free ground between two lands. */
+export const gap = (a: Box, b: Box): number => Math.max(0, a.x0 - b.x1 - 1, b.x0 - a.x1 - 1, a.y0 - b.y1 - 1, b.y0 - a.y1 - 1);
+/** A land as its neighbours may crowd it: a quarter rarely grows to the edge of what it keeps. */
+export const crowded = ({ x0, x1, y0, y1 }: Box): Box => box(x0 + LAP, x1 - LAP, y0 + LAP, y1 - LAP);
+/**
+ * How badly a land fits the town, in tiles of walk, less than nothing when it fits well: away from all, leaving strips too
+ * narrow for another quarter, or across water; against its neighbours is good. `wet`: water nobody can cross.
+ */
+export function misfit(town: readonly Box[], land: Box, wet: (x: number, y: number) => boolean): number {
+  let nearest = Infinity, sides = 0, lost = 0, dry = false;
+  for (const t of town) {
+    const g = gap(t, land), side = Math.max(Math.min(t.x1, land.x1) - Math.max(t.x0, land.x0), Math.min(t.y1, land.y1) - Math.max(t.y0, land.y0)) + 1;
+    nearest = Math.min(nearest, g);
+    if (side > 0 && g <= TOUCH) sides += side;
+    else if (side > 0 && g < PLOT) lost += side * (g - TOUCH);
+    dry ||= g < PLOT && !crosses(t, land, wet);
+  }
+  // none near: the closest one tells whether water lies between
+  if (!dry && nearest >= PLOT) dry = !crosses(town.reduce((a, b) => gap(a, land) <= gap(b, land) ? a : b), land, wet);
+  return APART * Math.max(0, nearest - TOUCH) - Math.min(SIDES_MOST, sides) / SIDE_WORTH + lost / STRIP_COST + (dry ? 0 : WET);
+}
+/** Is there water on the straight line between the middles of two lands? */
+function crosses(a: Box, b: Box, wet: (x: number, y: number) => boolean): boolean {
+  const ax = (a.x0 + a.x1) / 2, ay = (a.y0 + a.y1) / 2, dx = (b.x0 + b.x1) / 2 - ax, dy = (b.y0 + b.y1) / 2 - ay, n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+  for (let i = 1; i < n; i++) if (wet(Math.round(ax + dx * i / n), Math.round(ay + dy * i / n))) return true;
+  return false;
+}
 const landOf = (q: Tile & { build: string; side?: number }): Box => landAt(BOXES[q.build] ?? BIG, q, q.side ?? 0);
+
+/** The part of its full land a compact city plans a quarter on; a quarter of mines has its deposits all over it. */
+export const likely = (build: string, size: Box): Box => isMine(build) ? size : box(Math.max(size.x0, LIKELY.x0), Math.min(size.x1, LIKELY.x1), Math.max(size.y0, LIKELY.y0), Math.min(size.y1, LIKELY.y1));
+/** The land a compact city keeps for a quarter that stands: the likely one, and as it grows, some room about its tiles. */
+export function livingLand(q: Tile & { build: string; side?: number; grown?: Box }): Box {
+  const size = BOXES[q.build] ?? BIG, full = landAt(size, q, q.side ?? 0), core = landAt(likely(q.build, size), q, q.side ?? 0), g = q.grown;
+  if (!g) return core;
+  return box(
+    Math.max(full.x0, Math.min(core.x0, g.x0 - ROOM)), Math.min(full.x1, Math.max(core.x1, g.x1 + ROOM)),
+    Math.max(full.y0, Math.min(core.y0, g.y0 - ROOM)), Math.min(full.y1, Math.max(core.y1, g.y1 + ROOM)),
+  );
+}
 
 /** One tile more all round: a quarter does not grow against a street, its gate alone is joined. */
 const edged = ({ x0, x1, y0, y1 }: Box): Box => box(x0 - 1, x1 + 1, y0 - 1, y1 + 1);
@@ -103,7 +155,7 @@ export interface City {
 
 /** The places for a quarter of this build, the best first; `tight`: on less than its full ground. `road`: the street to lay first, toward its patch; `shut`: those that cannot be begun; `along`: with the doors on these new tiles of street only. */
 export function placesFor(build: string, { ask, plan, ground, joined, worth, patches }: City, tight = false, shut: ReadonlySet<number> = new Set(), along?: readonly Tile[]): { sections: Section[]; road?: number } {
-  const lands = landsOf(ask), out: Section[] = [], alone = ask.want.do === "auto", mines = isMine(build);
+  const lands = ask.compact ? ask.quarters.map(livingLand) : landsOf(ask), out: Section[] = [], alone = ask.want.do === "auto", mines = isMine(build);
   for (const [i, road] of along ? [] : plan.roads.entries()) {
     if (road.patch.need.quarter !== build || !road.camp.plot) continue;
     // a long road to a far patch: only when he is asked
@@ -129,9 +181,45 @@ export function placesFor(build: string, { ask, plan, ground, joined, worth, pat
       return sum + Math.min(1, n / (FULL * need.n));
     }, 0);
   };
+  // a compact city: no quarter is shut in before its medium size
+  const claims = ask.compact ? ask.quarters.flatMap((q) => q.claim ? [q.claim] : []) : [];
+  const built = new Set([...claims.flatMap((c) => c.from.map((t) => keyOf(t.x, t.y))), ...standing]);
+  const room = (p: Plot): boolean => !ask.compact || mines || leavesRoom(claims, claimOf(build, p), (x, y, c) =>
+    !built.has(keyOf(x, y)) && offStreets((k) => standing.has(k), x, y) && ground.free(x, y) && Math.abs(ground.level(x, y) - ground.level(c.x, c.y)) <= GROW_GAP);
+  // the town is one piece: a full plot far from it is worth less than a smaller one against it
+  if (ask.compact && !along && !needs.length && !mines) {
+    const mine = ask.quarters.filter((q) => ofTown(q.build)).map(livingLand), [first] = ask.hall;
+    // the square round the camp counts as a neighbour (mayor/land.ts, `PLAZA`)
+    const town = [box(first.x - 13, first.x + 7, first.y - 13, first.y + 7), ...mine];
+    const kept = [...mine.map(crowded), ...ask.quarters.filter((q) => !ofTown(q.build)).map(livingLand), ...camps];
+    const laidOn = new Set(ask.paths.map(([k]) => k)), wet = (x: number, y: number) => !!ground.water?.(x, y) && !laidOn.has(keyOf(x, y));
+    for (const laid of [[standing, next, open], [standing]]) {
+      const found = (tight ? [TIGHT] : [likely(build, BOXES[build] ?? BIG), TIGHT]).flatMap((size) => {
+        const list: { plot: Plot; value: number }[] = [];
+        for (const plot of plotsAlong({
+          size: edged(size), along: [...joined].map(tile), street: (x, y) => laid.some((k) => k.has(keyOf(x, y))),
+          kept, ground: { ...ground, free }, worth, climb: followsGround(build) ? undefined : GROW_GAP,
+        })) {
+          const land = landAt(size, plot, plot.side), mid = { x: (land.x0 + land.x1) / 2, y: (land.y0 + land.y1) / 2 };
+          list.push({ plot, value: worth(mid) + misfit(town, land, wet) + (size === TIGHT ? SHORT_OF : 0) });
+          if (list.length >= LOOKED) break;
+        }
+        return list;
+      }).sort((a, b) => a.value - b.value);
+      let best: number | undefined;
+      for (const { plot, value } of found) {
+        if (out.length >= PLOTS || value > (best ?? value) + ALIKE) break;
+        if (!room(plot)) continue;
+        best ??= value;
+        if (!out.some((s) => within(landAt(START, s.quarter!), plot.x, plot.y))) out.push(sectionOf(build, plot));
+      }
+      if (out.length) break;
+    }
+    return { sections: out };
+  }
   const rich: { plot: Plot; value: number }[] = [];
   for (const laid of [[standing, next, open], [standing]]) for (const p of out.length ? [] : plotsAlong({
-    size: edged(tight ? TIGHT : BOXES[build] ?? BIG), along: along ?? [...joined].map(tile), street: (x, y) => laid.some((k) => k.has(keyOf(x, y))),
+    size: edged(tight ? TIGHT : ask.compact ? likely(build, BOXES[build] ?? BIG) : BOXES[build] ?? BIG), along: along ?? [...joined].map(tile), street: (x, y) => laid.some((k) => k.has(keyOf(x, y))),
     kept: [...lands, ...camps], ground: { ...ground, free }, worth, climb: followsGround(build) ? undefined : GROW_GAP,
   })) {
     if (mines) {
@@ -148,11 +236,11 @@ export function placesFor(build: string, { ask, plan, ground, joined, worth, pat
       continue;
     }
     if (out.length >= PLOTS) break;
-    if (!out.some((s) => within(landAt(START, s.quarter!), p.x, p.y))) out.push(sectionOf(build, p));
+    if (!out.some((s) => within(landAt(START, s.quarter!), p.x, p.y)) && room(p)) out.push(sectionOf(build, p));
   }
   for (const { plot } of rich.sort((a, b) => b.value - a.value)) {
     if (out.length >= PLOTS) break;
-    if (!out.some((s) => within(landAt(START, s.quarter!), plot.x, plot.y))) out.push(sectionOf(build, plot));
+    if (!out.some((s) => within(landAt(START, s.quarter!), plot.x, plot.y)) && room(plot)) out.push(sectionOf(build, plot));
   }
   return { sections: out };
 }

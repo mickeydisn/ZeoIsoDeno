@@ -29,7 +29,6 @@ export const WORTH = {
   work: (x: Pressures) => 0.02 + 0.08 * upTo(x.aged, 2 * HALF_HOUR),
   comfort: () => 0.028,
   studies: () => 0.02,
-  food: () => 0.018,
   more: () => 0.016,
   transport: () => 0.026,
   feast: () => 0.015,

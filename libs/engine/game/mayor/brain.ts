@@ -33,7 +33,10 @@ import { missingInput } from "../workshops.ts";
 import { inCapOf } from "../workshopStock.ts";
 import { carrierWish } from "../carrierGear.ts";
 import { Answers } from "./answers.ts";
-import { Daily, type DailyNote } from "./daily.ts";
+import { joinQuarter } from "./crossing.ts";
+import { Daily, type DailyNote, feeds } from "./daily.ts";
+import { homesNow } from "../homes.ts";
+import { dressSquare } from "./square.ts";
 import { HABITS } from "./habits.ts";
 import { Outposts } from "./outposts.ts";
 import { type Bill, billOf, outs, wayTo } from "./plan.ts";
@@ -68,6 +71,9 @@ interface Wish {
 
 /** Tiles of a stretch of road, about: what is made for the next one. */
 const STRETCH = 45;
+
+/** The name under which an act that found no place rests. */
+export const noPlace = (act: { what: string; item?: string }): string => `no ${act.what} ${act.item ?? ""}`;
 
 /** Kept with a game that is taken up again. */
 export interface Mind {
@@ -148,7 +154,7 @@ export class Brain {
   private early = (u: UnlockDef) => !!u.stage && stagesDone(this.p.s, this.p.rules, u.stage.build) < u.stage.n;
   open = (id: string) => availableBuilds(this.p.s, this.p.rules).some((b) => b.id === id);
   /** Is something of this kind of answer known to fail for now? */
-  private rests = (k: string, seconds: number) => this.p.s.time - (this.visited.get(k) ?? -1e9) < seconds;
+  rests = (k: string, seconds: number) => this.p.s.time - (this.visited.get(k) ?? -1e9) < seconds;
 
   /** One decision. Gives what was missing, or "" when something was done. */
   *step(): Steps<string> {
@@ -173,6 +179,7 @@ export class Brain {
     if (p.s.time - this.staffed > 20) this.staff();
     // a monument is done: the first bonus it offers
     for (const c of openChoices(p.s, p.rules)) p.send({ type: "chooseBonus", build: c.build, option: c.options[0].id });
+    this.welcome();
     yield* this.research();
     yield* this.connect();
     this.commerce();
@@ -213,6 +220,23 @@ export class Brain {
     return p.stored("grain") > before;
   }
 
+  /** While the food would not last, the free beds are closed: nobody more is drawn in. They open again after. */
+  private welcome(): void {
+    const { p } = this, note = this.daily.note, open = (id: number, beds: number | null) => p.send({ type: "configure", id, set: { beds } });
+    if (!this.daily.larder().share) {
+      for (const q of p.s.placed) if (note.shut[q.id] !== undefined && q.conf?.beds === note.shut[q.id]) open(q.id, null);
+      note.shut = {};
+      return;
+    }
+    for (const [id, free] of homesNow(p.s, p.rules).free) {
+      const q = p.s.placed.find((x) => x.id === id)!;
+      // (beds somebody else closed stay as they are)
+      if (p.land.isOutpost(q) || (q.conf?.beds !== undefined && q.conf.beds !== note.shut[id])) continue;
+      note.shut[id] = bedsOf(p.s, p.rules, q) - free;
+      open(id, note.shut[id]);
+    }
+  }
+
   /** The villages: a road, a trading post, a route, one move at a time (../tradeAdvice.ts). */
   private commerce(): void {
     const { p } = this;
@@ -243,14 +267,12 @@ export class Brain {
     const { p } = this;
     for (const q of p.s.placed) {
       if (q.part || (p.land.isOutpost(q) && !p.quarters.digs(q)) || p.def(q.build).salvage || p.def(q.build).pole || (q.grow && !q.grow.grown.length) || p.land.linked(q) || this.rests(`link ${q.id}`, 120)) continue;
-      const wood = p.s.unlocks.includes("pont");
       // its street first: two wide, along the plan of the city
       if (q.grow && p.land.plan.join(q)) p.land.plan.mend();
       if (p.land.linked(q)) continue;
-      const way = p.land.link(q) ?? (wood ? p.land.link(q, true) : null);
       this.visited.set(`link ${q.id}`, p.s.time);
-      if (!way || (way.wet && (p.lacks([{ id: "wood", n: way.wet * 2 }]) || !(yield* p.fetch("wood", way.wet * 2))))) continue;
-      p.send({ type: "path", tiles: way.tiles, on: true });
+      const why = yield* joinQuarter(p, q);
+      if (why) this.daily.note.unsure[`link ${q.id}`] = why;
     }
   }
 
@@ -356,6 +378,8 @@ export class Brain {
   /** Homes; a garden or a court they lack may ask for a research first. */
   homes(near?: Point): Act | null {
     const { p } = this;
+    // no more people while the food would not last, but those without a bed get theirs
+    if (this.daily.larder().share && !homesNow(p.s, p.rules).homeless.length) return null;
     // the best home the city can pay now: beds first, but nothing it cannot make
     const pay = (w: Way) => w.kind.cost.every((c) => p.have(c.id) >= c.n || p.recipe(c.id)) ? 1000 : 0;
     return this.kinds((k) => !!k.gives?.beds && k.gives.beds > 1, (w) => pay(w) + w.kind.gives!.beds!, this.asksPeople() > this.beds() ? 30 : p.s.age < 3 ? 1 : 2, true, near);
@@ -453,6 +477,9 @@ export class Brain {
     // room for each thing the city makes: some blocks hold only what they list
     const full = [...this.bill.need.keys()].filter((item) => itemAge(p.rules, item) <= age && p.roomOf(item) < 40 + 10 * age);
     for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, 4)) yield { why: `room for ${item}`, worth: 0.04 + 0.08 * (1 - p.roomOf(item) / (40 + 10 * age)), act: this.store(item) };
+    // food: looked ahead, weighed by the hunger to come or by the one of today
+    const larder = this.daily.larder(), hunger = this.daily.note.needs.find((n) => n.kind === "hunger")?.share ?? 0;
+    if (larder.share) yield { why: "food", worth: Math.max(larder.share, hunger), act: this.answers.food() };
     for (const { need, act } of this.answers.all()) yield { why: need.kind, worth: need.share, act };
     const shops = p.s.placed.filter((q) => (p.def(q.build).workshop || p.def(q.build).extractor) && !q.conf?.off && !p.land.isOutpost(q)).length;
     const porters = p.s.placed.reduce((k, q) => k + (p.def(q.build).role === "relay" && !p.def(q.build).carry && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
@@ -493,11 +520,6 @@ export class Brain {
     if (!quests[0] || !this.ofAge(quests[0]) || p.s.time - this.told.since > 900) for (const m of this.bill.monuments) if (!n(m.id)) yield { why: "great work", worth: WORTH.work(x), act: this.great(m) };
     const studies = p.s.placed.reduce((k, q) => k + (p.def(q.build).school && !q.build.startsWith("school") ? q.part?.n ?? 1 : 0), 0);
     if (studies < Math.min(STUDIES[age - 1], people / 7)) yield { why: "studies", worth: WORTH.studies(), act: this.kinds((k) => /^study/.test(k.gives?.work?.build ?? ""), (w) => Number(w.kind.gives!.work!.build.slice(5)), 1) };
-    // food, once people ask for it
-    if (age >= 2) {
-      const eaten = people / 3, made = ["meat", "cooked_meat", "bread", "root"].reduce((k, i) => k + p.have(i), 0);
-      if (made < people * 2 && p.s.placed.reduce((k, q) => k + (q.build === "hunter" || q.build === "rootpicker" ? (q.part?.n ?? 1) * 5 : 0), 0) < eaten * 1.6) yield { why: "food", worth: WORTH.food(), act: this.trade(p.def("hunter"), 4) };
-    }
     // more of the trades that have too much to do
     const T = Math.max(4, this.horizon());
     const heavy = [...this.bill.minutes].flatMap(([trade, m]) => {
@@ -518,6 +540,9 @@ export class Brain {
       if (dark && this.open("campfire")) yield { why: "light", worth: WORTH.light(), act: this.single(p.def("campfire"), { x: dark.x, y: dark.y - 4 }) };
       yield* this.trees();
     }
+    // the square of the town, last of all: never while somebody has no bed
+    const dress = beds >= people && dressSquare(p, p.quarters);
+    if (dress) yield { why: "square", worth: WORTH.light(), act: dress };
   }
 
   /** What a nursery makes grow. */
@@ -566,7 +591,7 @@ export class Brain {
     this.asked = [];
     this.studies = [];
     this.lack = "";
-    let k = 0;
+    let k = 0, first: Stack[] | undefined;
     // worth less when the city has to wait long to pay for it
     const rank = ({ worth, act }: Wish) => worth / (1 + (act?.do === "pay" ? this.daily.wait(act.cost) / HABITS.patience : 0));
     for (const { why, act } of [...this.wishes()].map((w) => ({ ...w, rank: rank(w) })).sort((a, b) => b.rank - a.rank)) {
@@ -575,7 +600,7 @@ export class Brain {
         for (const u of act.gates) if (!this.studies.includes(u)) this.studies.push(u);
         continue;
       }
-      if (this.rests(`no ${act.what}`, 90)) continue;
+      if (this.rests(noPlace(act), 90)) continue;
       const no = p.lacks(act.cost, short);
       if (!no) {
         if (yield* act.run()) {
@@ -583,17 +608,24 @@ export class Brain {
           this.billed = -1e9;
           return true;
         }
-        this.visited.set(`no ${act.what}`, p.s.time);
+        this.visited.set(noPlace(act), p.s.time);
         if (!this.lack) this.homeless = { trade: act.what, ...(act.item ? { item: act.item } : {}) };
         this.lack ||= `${act.what}: no place`;
         continue;
       }
       this.lack ||= `${act.what} (${why}): ${no}`;
+      first ??= act.cost;
       // what the first ones wait for is not spent on the next ones
       if (k++ < 6) for (const c of act.cost) if (p.lacks([c])) short.add(c.id);
       if (this.asked.length < 40) this.asked.push(...act.cost);
     }
     this.asked.push(...this.paving());
+    // nothing could be paid: what the first one waits for may be held in a full workshop
+    if (first && (yield* p.relieve(first))) return true;
+    for (const q of p.s.placed) {
+      if (q.built && q.grow && !q.grow.grown.length && q.grow.order?.asked) this.daily.note.unsure[`quartier ${q.id}`] = "je ne sais pas quoi faire : son départ n'a pas de place, rien n'y pousse";
+    }
+    for (const [id, why] of p.land.stuck) this.daily.note.unsure[`place ${id}`] = why;
     return false;
   }
 
@@ -622,7 +654,7 @@ export class Brain {
     const { p } = this, T = this.horizon();
     // the settings below change neither the paths nor the buildings: who is linked to whom is worked out once
     const linked = linkedIn(p.s, p.rules);
-    const wanted = this.lack.split(": ")[1];
+    const wanted = this.lack.split(": ")[1], short = this.daily.larder().share > 0;
     this.staffed = p.s.time;
     const byTrade = new Map<string, Placed[]>();
     for (const q of p.s.placed) {
@@ -640,9 +672,12 @@ export class Brain {
       if (first) rest = Math.max(rest, table ? 1 : 3);
       // what the land gives and the reserves lack: everybody who has nothing else to do
       if (def.extractor && rest > 0 && this.low(item)) rest = Math.max(rest, near.reduce((n, q) => n + this.crew(q), 0) + this.idle() - HABITS.free);
+      // the food would not last: every post that brings some is taken, by those with nothing better to do first
+      const feed = short && !table && feeds(p.rules, def);
+      if (feed) rest = Math.max(rest, near.reduce((n, q) => n + placesOf(p.def(q.build), q), 0));
       // yesterday it had made enough: hands for the others
-      if (this.eased.has(trade) && !first && !this.low(item)) rest = Math.min(rest, Math.max(0.5, near.reduce((n, q) => n + placesOf(p.def(q.build), q), 0) - 1));
-      const priority = first || (!table && stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
+      if (this.eased.has(trade) && !feed && !first && !this.low(item)) rest = Math.min(rest, Math.max(0.5, near.reduce((n, q) => n + placesOf(p.def(q.build), q), 0) - 1));
+      const priority = feed || first || (!table && stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
       for (const q of list) {
         const far = p.land.isOutpost(q), places = placesOf(p.def(q.build), q);
         let crew = far ? (minutes > 0 || p.stored(item, p.depots(q, 20)) < 150 ? places : 0) : Math.min(places, Math.max(0, Math.ceil(rest - 0.15)));

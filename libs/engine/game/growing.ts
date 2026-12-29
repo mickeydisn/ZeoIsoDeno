@@ -39,7 +39,9 @@ import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorldView } from
 export { growGround, growRange, growStamp, levelsOf } from "./quarterGround.ts";
 
 /** The difference of level a building that stands on one level accepts between its own and the ground it spreads on. */
-export const GROW_GAP = 2;
+export const GROW_GAP = 3;
+/** The highest clean wall a growing quarter leaves against a street or another building. */
+export const WALL_MOST = 3;
 /** The front of the start building at turn 0 to 3 (as arms.ts). */
 const FRONT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 /** N, E, S, W: the sides a gate may be on (`GrowState.gate`). */
@@ -374,7 +376,13 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   const ground = slope ?? landAsk(land, g, p), climbs = ground && tooSteep(ground, g.reach);
   // a camp of miners is there for the seams: its mines stand on them (`seatOf`)
   const digs = g.kinds.some((k) => k.near === "ore");
-  const steep = (x: number, y: number) => climbs ? climbs(x - p.x, y - p.y) : Math.abs(land!.level(x, y) - p.grow!.level) > GROW_GAP;
+  // the slopes drawn about the quarters keep nothing: a tile is judged on the ground of the map under them
+  const under = (x: number, y: number) => (land!.under ?? land!.level)(x, y);
+  const walled = (x: number, y: number) => SIDES.some(([a, b]) => {
+    const k = tileKey(x + a, y + b), other = taken.has(k) ? land!.level(x + a, y + b) : s.paths[k] ? under(x + a, y + b) : undefined;
+    return other !== undefined && Math.abs(other - (climbs ? under(x, y) : p.grow!.level)) > WALL_MOST;
+  });
+  const steep = (x: number, y: number) => walled(x, y) || (climbs ? climbs(x - p.x, y - p.y) : Math.abs(under(x, y) - p.grow!.level) > GROW_GAP);
   for (let dx = -g.reach; dx <= g.reach; dx++) {
     for (let dy = -g.reach; dy <= g.reach; dy++) {
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);

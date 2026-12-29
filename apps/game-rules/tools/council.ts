@@ -3,13 +3,13 @@
  * game ends with the age LAST. There every inhabitant writes its report (robot/census.ts), the council reads them, the mayor changes one
  * habit, goes back 3 days, plays them again, and the two plays are compared at the barrier. The better one goes on.
  *
- *   deno run -A apps/game-rules/tools/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>]
+ *   deno run -A apps/game-rules/tools/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>] [--last=<age>]
  *   deno run -A apps/game-rules/tools/council.ts <folder> --keep
  *
  * In the folder: jour-N.json (the last 7 days, the game at the start of day N), barriere.json (the game at the barrier),
  * rapport.md, carte.png (cityMap.ts), bilan.json. `--to`: another day where it stops. `--against`: the table of both plays. `--show`: the saves of the
  * player follow the game (robot/councilSaves.ts). `--keep`: no play, the barrier of this folder is the one kept, shown to the player.
- * `--site`: the name of the place in those saves, for several games at once.
+ * `--site`: the name of the place in those saves, for several games at once. `--last`: another age that ends the game.
  */
 import { HABITS } from "../../../libs/engine/game/mayor/habits.ts";
 import type { Mind } from "../../../libs/engine/game/mayor/brain.ts";
@@ -55,7 +55,7 @@ const numbers = (s: GameState) => ({
 });
 const run = playthrough(rules, world, {
   from,
-  lastAge: LAST,
+  lastAge: Number(o.last ?? LAST),
   watch: (s) => {
     census.look(s);
     for (const x of spans) x.census.look(s);

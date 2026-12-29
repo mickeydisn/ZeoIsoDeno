@@ -5,8 +5,8 @@
 import { placesOf } from "../conf.ts";
 import { missingInput } from "../workshops.ts";
 import type { BuildDef, Placed, UnlockDef } from "../types.ts";
-import type { Brain } from "./brain.ts";
-import { type Need, needKey } from "./daily.ts";
+import { type Brain, noPlace } from "./brain.ts";
+import { feeds, type Need, needKey } from "./daily.ts";
 import { dist } from "./hands.ts";
 import { HABITS } from "./habits.ts";
 import { outs, wayTo } from "./plan.ts";
@@ -72,6 +72,21 @@ export class Answers {
       default:
         return null; // settings of the crews and of the next homes (brain.ts)
     }
+  }
+
+  /**
+   * One more source of food, among all those the age knows: the one the city can pay now, else the one it waits the
+   * least for, then the one that brings the most; a research only when nothing can be built.
+   */
+  food(): Act | null {
+    const { brain } = this, { p } = brain;
+    const list = p.rules.builds.filter((def) => def.age <= p.s.age && feeds(p.rules, def)).flatMap((def) => {
+      const act = brain.trade(def, 4) ?? (def.extractor ? brain.sown(def.extractor.item) : null);
+      if (!act || act.do === "wait" || (act.do === "pay" && brain.rests(noPlace(act), 90))) return [];
+      const price = act.do === "study" ? Infinity : p.lacks(act.cost) ? 1 + brain.daily.wait(act.cost) : 0;
+      return [{ act, price, brings: def.extractor?.perMin ?? 0 }];
+    });
+    return list.sort((a, b) => a.price === b.price ? b.brings - a.brings : a.price - b.price)[0]?.act ?? null;
   }
 
   /** Somebody who only carries what a mine or a harvest gives to the reserve. */

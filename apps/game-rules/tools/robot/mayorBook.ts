@@ -8,7 +8,7 @@ import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
 
 const KIND: Record<Need["kind"], string> = {
   site: "un chantier attend", study: "aucune recherche ne tourne, il manque", place: "pas de place pour", input: "un atelier attend", full: "personne n'emporte ce que produit", glut: "a assez produit", plants: "les plantes repoussent trop lentement pour", haul: "longue marche pour livrer la récolte du quartier", carriers: "porteurs sans rien à porter",
-  comfort: "décor ou bancs manquants au quartier", far: "longue marche jusqu'au quartier", detour: "détour entre les quartiers",
+  comfort: "décor ou bancs manquants au quartier", hunger: "des habitants n'ont rien à manger", far: "longue marche jusqu'au quartier", detour: "détour entre les quartiers",
   move: "quartier trop loin", useless: "quartier qui ne sert plus", idle: "rue où personne ne passe",
 };
 const pct = (n: number) => `${(100 * n).toFixed(1)} %`;
@@ -38,13 +38,14 @@ function tidied(m: Moves, s: GameState): string[] {
   return ["## Ce que le maire a rangé", "", ...m.log.map((x) => `- ${x}`), "", `Cases de rue enlevées : ${m.closed.length}, dont reposées depuis : ${again}.`, ""];
 }
 
-/** What the streets close, and what is in it. */
+/** What is in the hull of the town quarters, and in the blocks the streets close. */
 function voids(v: Occupancy, all: Occupancy[]): string[] {
   const share = (g: Occupancy, k: "built" | "paths" | "kept" | "empty" | "shut") => pct(g.town[k] / Math.max(1, g.town.tiles));
   return [
-    "## Le sol de la ville (dans la boucle des rues)", "",
-    `- ${v.town.tiles} cases : bâti ${share(v, "built")}, chemins ${share(v, "paths")}, gardé pour grandir ${share(v, "kept")}, VIDE ${share(v, "empty")}, eau ou filon ${share(v, "shut")}. Vide à chaque revue : ${all.map((g) => share(g, "empty")).join(", ")}.`,
-    `- Chemins où personne n'est passé depuis 40 minutes de jeu : ${v.idle} cases sur ${v.paths}.`, "",
+    "## Le sol de la ville (dans l'enveloppe des quartiers, récoltes et mines lointaines à part)", "",
+    `- ${v.town.tiles} cases examinées : bâti ${share(v, "built")}, chemins ${share(v, "paths")}, gardé pour grandir ${share(v, "kept")}, VIDE ${share(v, "empty")}, eau, filon ou relief ${share(v, "shut")}. Vide à chaque revue : ${all.map((g) => share(g, "empty")).join(", ")}.`,
+    `- Chemins où personne n'est passé depuis 40 minutes de jeu : ${v.idle} cases sur ${v.paths}.`,
+    ...v.spread ? [`- Ville éparpillée ? (récoltes et mines à part) ${v.spread.apart} quartiers sur ${v.spread.quarters} hors du groupe principal, à ${v.spread.far} cases du centre en moyenne (selon leur taille), ${v.spread.bare} cases de chemin sur ${v.paths} sans rien au bord. Hors groupe à chaque revue : ${all.map((g) => g.spread?.apart ?? "-").join(", ")}.`] : [], "",
     "| Îlot (milieu du vide) | cases | bâti | gardé | vide | place pour un quartier | quartiers |", "|---|---|---|---|---|---|---|",
     ...v.blocks.slice(0, 10).map((b) => `| ${b.at.x},${b.at.y} | ${b.tiles} | ${b.built} | ${b.kept} | ${b.empty} | ${b.room ? "oui" : "non"} | ${b.quarters.map((id) => `n°${id}`).join(", ") || "aucun"} |`), "",
   ];

@@ -9,12 +9,13 @@ import { bridgeLimit } from "../effects.ts";
 import { type Field, type Grid, grow, newField, newGrid } from "../field.ts";
 import { revealed } from "../fog.ts";
 import { bridgeCost } from "../paths.ts";
+import { quarterOfPlaced } from "../quarterBonus.ts";
 import { routeStreet, SQUARE, streetTiles } from "../streets/route.ts";
 import { Terrain } from "../streets/terrain.ts";
-import { far, keyOf, type Tile, tileOf } from "../streets/tiles.ts";
+import { AROUND, far, keyOf, type Tile, tileOf } from "../streets/tiles.ts";
 import { within } from "../streets/plots.ts";
 import { isBelt } from "../roads.ts";
-import type { GameState } from "../types.ts";
+import type { GameState, Placed } from "../types.ts";
 import type { Brain } from "./brain.ts";
 import { BIG, BOXES, CITY, HAMLET } from "./land.ts";
 import { type Act, chain } from "./quarters.ts";
@@ -26,8 +27,11 @@ const SHORTER = 0.6, LEAST = 0.004;
 const CELL = 5, NEAREST = 5, FARTHEST = 45;
 /** Streets drawn and tried at most, and short cuts kept, at one review. */
 const TRIES = 30, KEPT = 3;
-/** A new street is on a path only this near its ends, and this near to another street only this near them. */
-const END = 5, FORK = 9, CLEAR = 3;
+/**
+ * A new street may cross the others, but runs beside one (CLEAR tiles of it, farther than FORK from its ends) for
+ * BESIDE tiles at most: no street twice. It may take ROOM tiles from the edge of what a quarter keeps for its growth.
+ */
+const FORK = 9, CLEAR = 3, BESIDE = 10, ROOM = 3;
 
 export interface Cut {
   what: string;
@@ -53,6 +57,20 @@ interface Trip {
 }
 
 const at = (f: Field, i: number) => f.rank[i] < 0 ? Infinity : f.len[i];
+/** The length of the longest piece in one block among these tiles. */
+function longest(tiles: Tile[]): number {
+  const left = new Set(tiles.map((t) => keyOf(t.x, t.y)));
+  let most = 0;
+  for (const k of left) {
+    left.delete(k);
+    const block = [tileOf(k)];
+    for (const t of block) for (const [x, y] of AROUND) if (left.delete(keyOf(t.x + x, t.y + y))) block.push({ x: t.x + x, y: t.y + y });
+    const span = (c: "x" | "y") => Math.max(...block.map((t) => t[c])) - Math.min(...block.map((t) => t[c])) + 1;
+    most = Math.max(most, span("x"), span("y"));
+  }
+  return most;
+}
+
 /** The way of a trip with a link of `long` tiles between `u` and `v`. */
 const by = (t: Trip, u: number, v: number, long: number) => Math.min(t.d, at(t.a, u) + long + at(t.b, v), at(t.a, v) + long + at(t.b, u));
 const saved = (trips: Trip[], u: number, v: number, long: number) => trips.reduce((n, t) => n + t.time * (t.d - by(t, u, v, long)) / t.d, 0);
@@ -71,12 +89,42 @@ function fieldFrom(g: Grid, doors: number[]): Field {
 }
 
 /**
+ * The walks that are not made: neighbours whose way goes so far round that a straight street would be a short cut. Each
+ * person would walk as much as on average (since the last review), shared among the people within reach of his quarter.
+ */
+function roundabouts({ p, daily }: Brain, place: (id: number) => { doors: number[]; f: Field } | null): Trip[] {
+  const { s } = p, people = new Map<number, number>();
+  if (!s.citizens.length) return [];
+  for (const z of s.citizens) {
+    for (const id of [z.home, z.job]) {
+      const q = quarterOfPlaced(s, s.placed.find((x) => x.id === id));
+      if (q) people.set(q.id, (people.get(q.id) ?? 0) + 0.5);
+    }
+  }
+  const town = s.placed.filter((q) => people.has(q.id) && !p.land.isOutpost(q)), line = (a: Placed, b: Placed) => Math.hypot(a.x - b.x, a.y - b.y);
+  const reach = new Map(town.map((a) => [a.id, town.reduce((n, b) => n + (line(a, b) <= FARTHEST ? people.get(b.id)! : 0), 0)]));
+  const walked = new Set(daily.note.trips.map(([i, j]) => `${Math.min(i, j)} ${Math.max(i, j)}`)), each = daily.note.doing.walk / s.citizens.length;
+  const out: Trip[] = [];
+  for (let n = 0; n < town.length; n++) {
+    for (const b of town.slice(n + 1)) {
+      const a = town[n], straight = line(a, b);
+      if (straight < NEAREST || straight > FARTHEST || walked.has(`${Math.min(a.id, b.id)} ${Math.max(a.id, b.id)}`)) continue;
+      const from = place(a.id), to = place(b.id), d = from && to ? Math.min(...to.doors.map((k) => at(from.f, k))) : Infinity;
+      if (!from || !to || d === Infinity || straight > SHORTER * d) continue;
+      const time = each * people.get(a.id)! * people.get(b.id)! * (1 / reach.get(a.id)! + 1 / reach.get(b.id)!) / 2;
+      out.push({ a: from.f, b: to.f, doors: from.doors, to: to.doors, d, time });
+    }
+  }
+  return out;
+}
+
+/**
  * The short cuts worth laying, the best first; `bridge`: may they cross the water? `shut`: those the rules refused.
  */
 export function shortcuts(brain: Brain, bridge: boolean, shut: ReadonlySet<string> = new Set()): Cut[] {
   const { p, daily } = brain, { s, rules, world } = p, note = daily.note;
   const all = Object.values(note.doing).reduce((a, b) => a + b, 0);
-  if (!all || !note.trips.length) return [];
+  if (!all) return [];
   const courts = courtTiles(s, () => pathLevels(s, world.view)), grid = gridOf(brain, courts);
   const placed = new Map(s.placed.map((q) => [q.id, q])), fields = new Map<number, { doors: number[]; f: Field } | null>();
   const place = (id: number) => {
@@ -91,6 +139,7 @@ export function shortcuts(brain: Brain, bridge: boolean, shut: ReadonlySet<strin
     const a = place(i), b = place(j), d = a && b ? Math.min(...b.doors.map((k) => at(a.f, k))) : Infinity;
     return a && b && d > 0 && d < Infinity ? [{ a: a.f, b: b.f, doors: a.doors, to: b.doors, d, time }] : [];
   });
+  trips.push(...roundabouts(brain, place));
   if (!trips.length) return [];
 
   // one end of path in each small square
@@ -123,9 +172,10 @@ export function shortcuts(brain: Brain, bridge: boolean, shut: ReadonlySet<strin
   const boxes = s.placed.flatMap((q) => {
     if (!q.grow) return [];
     const b = p.land.isOutpost(q) ? HAMLET : BOXES[q.build] ?? BIG;
-    return [{ x0: q.x + b.x0, x1: q.x + b.x1, y0: q.y + b.y0, y1: q.y + b.y1 }];
+    return [{ x0: q.x + b.x0 + ROOM, x1: q.x + b.x1 - ROOM, y0: q.y + b.y0 + ROOM, y1: q.y + b.y1 - ROOM }];
   });
-  const kept = (x: number, y: number) => boxes.some((b) => within(b, x, y));
+  const taking = p.land.reserved();
+  const kept = (x: number, y: number) => taking.has(keyOf(x, y)) || boxes.some((b) => within(b, x, y));
   const from = new Map<number, Field>();
   const found: (Cut & { u: number; v: number; value: number })[] = [], tried: [Tile, Tile][] = [];
   const cost = rules.unlocks.find((x) => x.effects.bridge !== undefined)?.effects.bridge ?? 0, price = bridgeCost(s, rules) ?? cost;
@@ -138,10 +188,10 @@ export function shortcuts(brain: Brain, bridge: boolean, shut: ReadonlySet<strin
     if (line > SHORTER * was) continue;
     tried.push([a, b]);
     const open = (x: number, y: number) => {
-      const k = keyOf(x, y), end = Math.min(Math.hypot(x - a.x, y - a.y), Math.hypot(x - b.x, y - b.y));
-      if (s.paths[k]) return end <= END && !built.has(k);
+      const k = keyOf(x, y);
+      if (s.paths[k]) return !built.has(k);
       // the room a quarter keeps for its growth is crossed only to reach the path
-      return land.free(x, y) && (end <= FORK || (!near.has(k) && !kept(x, y)));
+      return land.free(x, y) && (!kept(x, y) || Math.min(Math.hypot(x - a.x, y - a.y), Math.hypot(x - b.x, y - b.y)) <= FORK);
     };
     const corner = (t: Tile) =>
       SQUARE.map(([dx, dy]) => ({ x: t.x - dx, y: t.y - dy })).filter((q) => SQUARE.every(([dx, dy]) => open(q.x + dx, q.y + dy)))
@@ -149,6 +199,7 @@ export function shortcuts(brain: Brain, bridge: boolean, shut: ReadonlySet<strin
     const start = corner(a), goal = corner(b), way = start && goal && routeStreet(start, goal, land, { open, bridge });
     if (!way) continue;
     const tiles = streetTiles(way).filter((t) => !s.paths[keyOf(t.x, t.y)] && !built.has(keyOf(t.x, t.y)));
+    if (longest(tiles.filter((t) => near.has(keyOf(t.x, t.y)) && Math.min(far(t, a), far(t, b)) > FORK)) > BESIDE) continue;
     const wet = tiles.filter((t) => world.water(t.x, t.y)).length;
     if (!tiles.length || wet > bridgeLimit(s, rules)) continue;
     const next = gridOf(brain, courts, tiles), i = next.id.get(keyOf(a.x, a.y))!, j = next.id.get(keyOf(b.x, b.y))!;

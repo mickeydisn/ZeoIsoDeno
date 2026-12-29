@@ -9,8 +9,9 @@ import { bridgeCost } from "../paths.ts";
 import { isBelt } from "../roads.ts";
 import { buildOf, givesItem, harvestRuleFor } from "../rules.ts";
 import { type Need, needsOf, patchView } from "../streets/patches.ts";
-import type { BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
+import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
+import { type Claim, claimOf } from "./room.ts";
 import type { MayorOrder } from "./types.ts";
 
 /** Tiles from the totem, each way: nothing is planned farther. */
@@ -35,7 +36,8 @@ export interface PlanAsk {
   paths: [string, PathTile][];
   buildings: Point[][];
   /** The quarters that stand, with the side of their door, and those that may come. */
-  quarters: (Point & { build: string; side?: number })[];
+  /** `grown`: the rectangle about its tiles, those of its parts included. */
+  quarters: (Point & { build: string; side?: number; grown?: { x0: number; x1: number; y0: number; y1: number }; claim?: Claim })[];
   builds: { build: string; age: number }[];
   /** The reserves have the places the city needs (limits.ts): no more storage quarter for his liking. */
   stocked?: boolean;
@@ -114,11 +116,23 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
     want, seed: m.seed, age: s.age, hall, ...(m.pull ? { pull: m.pull } : {}),
     paths: ways.filter(([, v]) => !ridden(v)),
     buildings: s.placed.filter((p) => (own || p !== totem) && p.built && !p.part && p.cells.length && wantsStreet(buildOf(rules, p.build)?.role)).map((p) => p.cells),
-    quarters: s.placed.filter((p) => !p.part && p.grow).map((p) => ({ build: p.build, x: p.x, y: p.y, ...(p.grow!.gate !== undefined ? { side: p.grow!.gate } : {}) })),
+    quarters: s.placed.filter((p) => !p.part && p.grow).map((p) => ({ build: p.build, x: p.x, y: p.y, grown: boundsOf(s, p), claim: claimFor(s, rules, p), ...(p.grow!.gate !== undefined ? { side: p.grow!.gate } : {}) })),
     builds: builds.map((b) => ({ build: b.id, age: b.age })),
     land: { x0, y0, levels, kinds }, needs, found,
     ...(m.mode === "auto" && stocked(s, rules) ? { stocked: true } : {}),
   };
+}
+
+/** What a quarter that stands still needs to reach its medium size. */
+export function claimFor(s: GameState, rules: Rules, p: Placed): Claim {
+  const g = buildOf(rules, p.build)?.grows, units = p.grow!.done.reduce((n, u) => n + (g?.kinds.find((k) => k.id === u.kind)?.way ? 0 : u.n), 0);
+  return claimOf(p.build, p, [...p.cells, ...s.placed.flatMap((q) => q.part?.of === p.id ? q.cells : [])], units >= (g?.sizes?.[1] ?? Infinity));
+}
+
+/** The rectangle about the tiles of a quarter and of its parts. */
+export function boundsOf(s: GameState, p: Placed): { x0: number; x1: number; y0: number; y1: number } {
+  const cells = [...p.cells, ...s.placed.flatMap((q) => q.part?.of === p.id ? q.cells : [])], xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
+  return { x0: Math.min(p.x, ...xs), x1: Math.max(p.x, ...xs), y0: Math.min(p.y, ...ys), y1: Math.max(p.y, ...ys) };
 }
 
 /** The same at once. */

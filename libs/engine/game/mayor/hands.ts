@@ -3,10 +3,13 @@
  * player's actions, on the real map (sight.ts). Nothing is given and no state is edited. Two play with them: the mayor
  * of the town hall (mayor.ts) and the robot of the tests (apps/game-rules/tools/robot/player.ts).
  */
+import { joinQuarter } from "./crossing.ts";
 import { difficultyOf } from "../difficulty.ts";
 import { growMissing } from "../growing.ts";
 import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
 import { takesHands } from "../handHelp.ts";
+import { askOf } from "../growing.ts";
+import type { Ctx } from "../ctx.ts";
 import { centerOf } from "../graph.ts";
 import { count, room } from "../inventory.ts";
 import type { Action, BuildDef, Job, GameEvent, GameState, Inventory, Placed, Point, Rules, Stack } from "../types.ts";
@@ -23,6 +26,8 @@ import type { Steps } from "./steps.ts";
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. These hands run on the long ways only, a little slower than the best. */
 const WALK = 4.2;
 const RUN = 6;
+/** A quarter whose way to the streets is this short is joined once grown, by a street two wide (../cityMayor/join.ts). */
+const NEAR_STREET = 8;
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export abstract class Hands {
@@ -145,6 +150,33 @@ export abstract class Hands {
       this.send({ type: "take", id: near.id, item, n: Math.min(got, Hands.in(this.s.placed.find((p) => p.id === near.id)?.store ?? [], item)) });
       if (this.held(item) === before) return;
     }
+  }
+
+  /**
+   * A quarter that has not grown yet: would its start still find room with `tiles` made into streets? A street laid
+   * over it leaves it empty for good: it gives nothing and holds the place of the next one.
+   */
+  startFits(q: Placed, tiles: Point[]): boolean {
+    if (!q.grow || q.grow.grown.length) return true;
+    if (!this.answer) return false;
+    const s = { ...this.s, paths: { ...this.s.paths, ...Object.fromEntries(tiles.map((t) => [`${t.x},${t.y}`, true as const])) } };
+    return this.answer(this.def(q.build), askOf({ s, rules: this.rules, view: this.world.view } as unknown as Ctx, q)).ok;
+  }
+
+  /**
+   * With no carrier, a workshop full of what `cost` lacks makes no more until the hands take it, and a price above what
+   * it holds would never be met: they keep it in the bag. True: something was taken.
+   */
+  *relieve(cost: Stack[]): Steps<boolean> {
+    if (this.role("relay").length) return false;
+    for (const c of cost) {
+      if (this.have(c.id) >= c.n || !this.bagRoom(c.id)) continue;
+      const full = this.made(c.id).filter((q) => q.store.reduce((n, x) => n + x.n, 0) >= this.def(q.build).workshop!.outCap);
+      const before = this.held(c.id);
+      if (full.length) yield* this.take(c.id, c.n, full);
+      if (this.held(c.id) > before) return true;
+    }
+    return false;
   }
 
   recipe = (item: string) => this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette" && !r.optional);
@@ -278,7 +310,13 @@ export abstract class Hands {
       // refused: the small path, so that nothing stands alone
       if (laid.some((e) => e.type === "refused")) this.send({ type: "path", tiles: spot.road, on: true });
     }
+    // a street far off is traced before the quarter grows: it then opens its door on the side the street comes from
+    const q = def.grows && this.s.placed.find((x) => x.id === placed.id);
+    // between the streets that stand: three ways in once its court stands
+    const block = !!q && this.land.islets.close(q);
+    if (q && !this.land.isOutpost(q)) yield* joinQuarter(this, q, NEAR_STREET);
     yield* this.work(placed.id);
+    if (block) this.land.islets.enter(placed.id);
     return true;
   }
 

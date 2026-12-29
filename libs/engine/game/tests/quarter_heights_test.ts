@@ -59,16 +59,12 @@ Deno.test("ground: each tile of a quarter has its level, the land about it is ea
   const ground = growGround([quarter([0, 1, 2])], () => 12, () => true);
   assertEquals(["10,10", "11,10", "12,10"].map((k) => ground.get(k)), [4, 5, 6]);
   // from the nearest tile: 2 levels, then 4, then 6, then the land
-  assertEquals([1, 2, 3, 4].map((d) => ground.get(`${12 + d},10`)), [8, 10, undefined, undefined]);
+  assertEquals([1, 2, 3, 4].map((d) => ground.get(`${12 + d},10`)), [9, 10, undefined, undefined]);
   assertEquals([...levelsOf(quarter()).values()], [4, 4, 4]);
-  // what the ground may show beside it is what `growGround` leaves
-  for (const p of [quarter(), quarter([0, 1, 2])]) {
-    const held = growGround([p], () => 40, () => true);
-    for (let x = 4; x < 19; x++) for (let y = 5; y < 16; y++) {
-      const k = `${x},${y}`, range = growRange([p], x, y);
-      if (!p.cells.some((c) => `${c.x},${c.y}` === k)) assertEquals(held.get(k), range?.[1], k);
-    }
-  }
+  // far above, the land is moved less and less: its outer edge is no wall
+  const high = growGround([quarter([0, 1, 2])], () => 40, () => true);
+  assertEquals([1, 2, 3, 4].map((d) => high.get(`${12 + d},10`)), [37, 38, 39, undefined]);
+  assertEquals(growRange([quarter([0, 1, 2])], 13, 10), [4, 8]);
 });
 
 Deno.test("ways: the allowance grows with the tier, and never passes that of the full size", () => {

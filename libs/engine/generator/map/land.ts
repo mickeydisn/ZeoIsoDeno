@@ -121,8 +121,9 @@ export class GameLand {
         return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, range: (x, y) => growRange(s.placed, x, y), kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
       };
       this.view.growLand = (s) => {
-        const town = this.townTiles(s), land = this.gradeLand(s);
-        return { level: (x, y) => land.level(x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
+        const town = this.townTiles(s), own = growShape(s.placed).own;
+        // the slopes drawn about the quarters keep nothing: another one may come on them
+        return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
