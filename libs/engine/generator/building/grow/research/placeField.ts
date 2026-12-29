@@ -3,7 +3,8 @@ import { slimHouses } from "./slim.ts";
 import { around, hash, key, type Spot } from "./researchTiles.ts";
 import { beforeHeads, bounds, cheapest, openGround, search, slimGrowth } from "./search.ts";
 import type { Site } from "./site.ts";
-import { passed, pins, shapeOf, slimCells, solids, thingCells } from "./standing.ts";
+import { standIn } from "./stand.ts";
+import { passed, slimCells, thingCells } from "./standing.ts";
 import { CROWD, type Found, PULL, type Stamp } from "./types.ts";
 
 /** The sides of these cells against what stands, the small things apart. */
@@ -13,8 +14,8 @@ function shared(cells: readonly Spot[], full: ReadonlyMap<string, string>, thing
 }
 /** The best place of one more piece of a field: against what stands, or with a tile free all round (`alone`). */
 export function placeField(site: Site, kind: string, n: number, group: readonly Stamp[], alone: boolean): Stamp | null {
-  const { KINDS, ask, stamps, cellsOf, doorsOf, hasDoor, before, MID, court, flag, local, middle, earth } = site;
-  const full = solids(site), standing = shapeOf(site, stamps);
+  const { KINDS, ask, stamps, cellsOf, doorsOf, hasDoor, before, MID, court, flag, local, middle } = site;
+  const { full, shape: standing, room } = standIn(site);
   const things = thingCells(site);
   const kept = new Set([...passed(standing), ...beforeHeads(site, standing), ...standing.doors.filter((d) => d.slim).map((d) => d.front), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
   // a field keeps a tile off the slim houses, but for the one of its sower
@@ -42,7 +43,6 @@ export function placeField(site: Site, kind: string, n: number, group: readonly 
       found.push({ s, cost });
     }
   }
-  const room = earth.room(pins(site));
   return cheapest(site, found, (s) => {
     const best = room.best(cellsOf(s), []);
     if (!best) return null;

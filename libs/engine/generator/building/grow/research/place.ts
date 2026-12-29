@@ -8,9 +8,10 @@ import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { placeBody } from "./placeBody.ts";
 import { placeField } from "./placeField.ts";
 import { placeSlim } from "./placeSlim.ts";
-import { beforeHeads, bounds, cheapestOf, growthOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
+import { beforeHeads, bounds, cheapestOf, groundOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
 import { type Site, turned } from "./site.ts";
-import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
+import { standIn } from "./stand.ts";
+import { passed, thingCells } from "./standing.ts";
 import { CROWD, type Found, LANE_U, PULL, type Stamp } from "./types.ts";
 
 /** The best place of one more `kind`. */
@@ -46,12 +47,12 @@ function placeOnto(site: Site, kind: string): Stamp | null {
 
 /** A whole building, or a small thing: its drawing turned any way, on its rectangle. */
 function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[], against?: ReadonlySet<string>): Stamp | null {
-  const { KINDS, ask, stamps, cellsOf, doorsOf, hasDoor, seat, shore, first, before, free, earth } = site;
-  const k = KINDS[kind], full = solids(site), thing = k.how === "thing", standing = shapeOf(site, stamps);
+  const { KINDS, ask, stamps, cellsOf, doorsOf, hasDoor, seat, shore, first, before, free } = site;
+  const k = KINDS[kind], { full, shape: standing, houses, room } = standIn(site), thing = k.how === "thing";
   const things = thingCells(site);
   const kept = new Set([...passed(standing), ...beforeHeads(site, standing), ...standing.doors.filter((d) => thing || d.slim).map((d) => d.front), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
   const { box, larger } = bounds(site, full), same = stamps.filter((s) => s.kind === kind), look = LOOKS[(Math.floor(3 * hash(ask.seed, n, 9)) + group.length) % 3], found: Found[] = [];
-  const all = thing ? [] : housesOf(site, standing), later = new Set([...all.flatMap((h) => [...growthOf(h)]), ...(thing ? [] : slimGrowth(standing.own.filter(site.isSlim)))]);
+  const all = thing ? [] : houses, later = new Set([...all.flatMap((h) => [...groundOf(h)]), ...(thing ? [] : slimGrowth(standing.own.filter(site.isSlim)))]);
   const on = thing ? undefined : seat, wet = thing ? undefined : shore, beside = openGround(site, full, things, kept, thing ? first : before ? -Infinity : 1, on);
   // the deposit and the shore may lie past the ground looked at about what stands
   const far0 = [...on ?? [], ...wet ?? []].map(spot);
@@ -71,7 +72,7 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
   const TURNS = [0, 1, 2, 3];
   const further = (half?: number) => thing ? undefined : laterOf(site, [x0, y0, x1, y1], k.tall, TURNS.map((q) => { const [x, y] = turned((k.w - 1) / 2, (k.d - 1) / 2, q); return { x, y, least: -BY_WIDE }; }), find, half);
   if (thing) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (const turn of TURNS) find(x, y, turn);
-  const room = earth.room(pins(site)), spread = thing ? null : wayRoom(site);
+  const spread = thing ? null : wayRoom(site);
   return cheapestOf(site, found, (s) => {
     const doors = doorsOf(s).slice(0, 2), best = room.best(cellsOf(s), hasDoor(s) ? doors.filter((k) => free(...spot(k))) : []);
     if (!best) return null;

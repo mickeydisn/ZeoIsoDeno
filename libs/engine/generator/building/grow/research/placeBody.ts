@@ -5,9 +5,10 @@
 import { type Body, type BodyTile, type Core, type Joint, jointAt, lineFits, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
 import type { SiteKind } from "../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
-import { beforeHeads, bounds, cheapestOf, growthOf, laterOf, type Lie, openGround, search, sizeOfHouse, wayRoom, whereCost } from "./search.ts";
+import { beforeHeads, bounds, cheapestOf, groundOf, laterOf, type Lie, openGround, search, sizeOfHouse, wayRoom, whereCost } from "./search.ts";
 import { markOf, type Site } from "./site.ts";
-import { housesOf, passed, pins, shapeOf, solids, thingCells } from "./standing.ts";
+import { standIn } from "./stand.ts";
+import { passed, thingCells } from "./standing.ts";
 import { ALONE, BEFORE, type Cell, CROWD, type Found, FRONT, HAS, HIDDEN, HIDES, type House, LAID, MORE, NEW, OUT, PULL, SIDE, type Stamp, WINGS } from "./types.ts";
 
 /** One search for the place of a unit of a house. */
@@ -23,9 +24,9 @@ interface Hunt {
   things: ReadonlySet<string>;
   own: readonly Stamp[];
   line: ReadonlyMap<string, Core>;
-  /** The houses that stand, and the ground each goes on to. */
+  /** The houses that stand, and by tile those that go on to it. */
   all: readonly House[];
-  grounds: ReadonlyMap<House, Set<string>>;
+  grounds: ReadonlyMap<string, readonly House[]>;
   /** The tiles of the halls: a line never goes over those of a slim house. */
   now: ReadonlyMap<string, BodyTile>;
   beside: (t: string) => readonly string[] | null;
@@ -43,14 +44,16 @@ interface Hunt {
  * head is its rows at a free end of a house of its roof; where none has room that shows it, it begins one with three rows of that roof.
  */
 export function placeBody(site: Site, kind: string, n: number): Stamp | null {
-  const { KINDS, ask, bodies, stamps, doorsOf, hasDoor, before, earth } = site;
+  const { KINDS, ask, bodies, stamps, doorsOf, hasDoor, before } = site;
   // a tower rather makes a bend, or rather a crossing, in turn
   const crossing = hash(ask.seed, n, 83) < 0.5;
-  const k = KINDS[kind], body = bodies[kind], full = solids(site), standing = shapeOf(site, stamps), { own, line, tiles } = standing, all = housesOf(site, standing);
+  const k = KINDS[kind], body = bodies[kind], { full, shape: standing, houses: all, room } = standIn(site), { own, line, tiles } = standing;
   const now = new Map([...tiles].filter(([, t]) => bodies[own[t.unit].kind]));
   const things = thingCells(site);
   const kept = new Set([...passed(standing), ...beforeHeads(site, standing), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
-  const grounds = new Map(all.map((h) => [h, growthOf(h)] as const));
+  // whose later ground each tile is
+  const grounds = new Map<string, House[]>();
+  for (const h of all) for (const t of groundOf(h)) grounds.get(t)?.push(h) ?? grounds.set(t, [h]);
   const { box, larger } = bounds(site, full);
   const beside = openGround(site, full, things, kept, before ? -Infinity : 1);
   const towers = body.tower ? [...line].flatMap(([k, c]) => c.tower ? [spot(k)] : []) : [];
@@ -67,7 +70,7 @@ export function placeBody(site: Site, kind: string, n: number): Stamp | null {
     : !body.head ? straight(half, [1, 2].flatMap((d) => (body.passage ? [7] : [3, 4, 5]).map((long) => [d, long] as const)), -2 - 8 * GABLE)
     : begins ? straight(half, [0, 1, 2, 3].map((d) => [d, 3 + body.head!] as const), NEW)
     : undefined;
-  const room = earth.room(pins(site)), spread = wayRoom(site);
+  const spread = wayRoom(site);
   return cheapestOf(site, hunt.found, (s) => {
     const best = room.best(s.cells!, [], hunt.ups.get(s));
     if (!best) return null;
@@ -180,7 +183,7 @@ function weigh(hunt: Hunt, cells: readonly string[], onto?: House, arm = 0, join
   const l = local(c), far = Math.max(Math.abs(l.u - MID.x), Math.abs(l.v - MID.y)), start = spot(cells[0]);
   let cost = 0.35 * hash(ask.seed, ...start, n, cells.length) + 1.5 * hash(ask.seed, n, cells.length, 81);
   const up = onto?.up;
-  for (const [h, later] of grounds) if (h !== onto && added.some((t) => later.has(t))) cost += CROWD;
+  for (const _ of new Set(added.flatMap((t) => grounds.get(t) ?? []).filter((h) => h !== onto))) cost += CROWD;
   cost += larger(points) + whereCost(site, c, k.tall);
   // the houses line up along the ways of the little squares and the wide ones
   if (wide.size && added.some((t) => around(t).some((b) => wide.has(b)))) cost -= BY_WIDE;

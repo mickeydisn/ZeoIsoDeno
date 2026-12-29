@@ -9,9 +9,9 @@ import type { Ways } from "./ways.ts";
 export const pick = (site: Site, k: string, n: number) => hash(site.ask.seed, ...spot(k), n);
 
 /** The ground of every tile: what is fixed, and between it as near the land as whole levels go. */
-function levels({ kept, roads, earth }: Site, { closed, way, fixed, out }: Ways): Levels {
+function levels({ ask, kept, roads, earth }: Site, { closed, way, fixed, out }: Ways): Levels {
   const tiles = new Set([...kept.map(([x, y]) => key(x, y)), ...closed.map((c) => key(c.x, c.y)), ...way.keys()]);
-  const held = new Fixed();
+  const held = new Fixed(ask.reach);
   for (const [k, v] of fixed.all) if (tiles.has(k)) held.set(k, v);
   // the way in meets the road it comes to
   const road = tiles.has(out) && around(out).filter((k) => roads.has(k)).map((k) => earth.at(...spot(k))).find((v) => v !== undefined);
@@ -36,19 +36,31 @@ const reached = (ways: Ways, walk: () => Set<string>) => {
   return ways.goals.filter((g) => g.doors.some((d) => on.has(d))).length;
 };
 
+/** The eight tiles about one, one after the other round it. */
+const ROUND = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+/** Do the walked tiles beside this one hang together about it: then nothing is cut off without it. */
+function holdsWithout({ way, roofs, through }: Ways, k: string): boolean {
+  const [x, y] = spot(k), on = ROUND.map(([a, b]) => { const n = key(x + a, y + b); return way.has(n) || roofs.has(n) || through.has(n); });
+  const sides = [0, 2, 4, 6].filter((i) => on[i]), seen = new Set(sides.slice(0, 1));
+  for (const i of seen) for (const j of [(i + 1) % 8, (i + 7) % 8]) if (on[j]) seen.add(j);
+  return sides.every((i) => seen.has(i));
+}
 /** Where the two halves of a way cannot be level, it is one tile wide. */
 function narrowWays(site: Site, ways: Ways, walk: () => Set<string>, ground: Levels): Levels {
-  const { lane } = site, { way, fixed, out, inner, closed } = ways;
+  const { lane } = site, { way, fixed, out, inner, closed } = ways, doors = new Set(ways.goals.flatMap((g) => g.doors));
   /** Takes a tile of the way off, unless something needs it. */
   const narrow = (k: string): boolean => {
     if (fixed.all.has(k) || lane.has(k) || k === out) return false;
-    const was = way.get(k)!, all = reached(ways, walk);
-    way.delete(k);
-    if (reached(ways, walk) < all) return way.set(k, was), false;
+    if (site.big || doors.has(k) || !holdsWithout(ways, k)) {
+      const was = way.get(k)!, all = reached(ways, walk);
+      way.delete(k);
+      if (reached(ways, walk) < all) return way.set(k, was), false;
+    } else way.delete(k);
     return inner.delete(k), closed.push({ x: spot(k)[0], y: spot(k)[1], name: "Grass", turn: Math.floor(4 * pick(site, k, 33)) }), true;
   };
   // each tile that goes moves the ground about it: looked at again
-  for (let again = 0, gone = true; again < 4 && gone; again++) {
+  let gone = true;
+  for (let again = 0; again < 4 && gone; again++) {
     if (again) ground = levels(site, ways);
     gone = false;
     for (const pair of halves(new Set(way.keys()))) {
@@ -58,7 +70,7 @@ function narrowWays(site: Site, ways: Ways, walk: () => Set<string>, ground: Lev
       if ([...pair, ...beside].some(narrow)) gone = true;
     }
   }
-  return levels(site, ways);
+  return gone ? levels(site, ways) : ground;
 }
 /** Lays the shortest way, never over `gone`, to each door the way from the gate no longer comes to. */
 function mend(ways: Ways, walk: () => Set<string>, gone: string): void {

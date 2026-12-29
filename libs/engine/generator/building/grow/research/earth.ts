@@ -10,16 +10,48 @@ import { around, key, type Spot, spot } from "./researchTiles.ts";
 const EARTH = 0.08;
 
 export type Levels = ReadonlyMap<string, number>;
-/** The levels nothing may change any more. `walked`: those of them on a way: two side by side are level, as the halves of a way. */
-export class Fixed {
-  readonly walked = new Map<string, number>();
-  readonly all = new Map<string, number>();
+/** On the grids of `Held`, a level is told from this one; 0: none. */
+const ZERO = 64;
+/** Levels nothing may change, on a grid of the land: quick to copy, and to look about a tile. `ways`: those of them on a way. */
+export class Held {
   /** The lowest and the highest of them. */
   low = Infinity;
   high = -Infinity;
+  constructor(readonly reach: number, private readonly grid = new Int8Array(landSide(reach) ** 2), private readonly ways = new Int8Array(landSide(reach) ** 2)) {}
   /** `way`: the tile before a door, or of the walk round the court. */
   set(k: string, up: number, way = false): void {
-    this.all.set(k, up), this.low = Math.min(this.low, up), this.high = Math.max(this.high, up);
+    const i = landIndex(this.reach, ...spot(k));
+    this.low = Math.min(this.low, up), this.high = Math.max(this.high, up), this.grid[i] = up + ZERO;
+    if (way) this.ways[i] = up + ZERO;
+  }
+  copy(): Held {
+    const out = new Held(this.reach, this.grid.slice(), this.ways.slice());
+    return out.low = this.low, out.high = this.high, out;
+  }
+  /** Is every level about this tile near enough to `up`, a level a step. `way`: beside a way it is level. */
+  leaves(k: string, up: number, way: boolean): boolean {
+    // only what is nearer than the levels between them could be in the way
+    const most = Math.max(this.high - up, up - this.low);
+    return this.far(this.grid, k, up, most, 0) && (!way || this.far(this.ways, k, up, most, 1));
+  }
+  private far(of: Int8Array, k: string, up: number, most: number, less: number): boolean {
+    const [x, y] = spot(k), r = most + less - 1, edge = this.reach + 1, own = up + ZERO;
+    for (let j = Math.max(-r, -edge - y); j <= Math.min(r, edge - y); j++) {
+      const w = r - Math.abs(j), row = landIndex(this.reach, x, y + j);
+      for (let i = Math.max(-w, -edge - x); i <= Math.min(w, edge - x); i++) {
+        const v = of[row + i];
+        if (v && v !== own && Math.abs(v - own) > Math.max(0, Math.abs(i) + Math.abs(j) - less)) return false;
+      }
+    }
+    return true;
+  }
+}
+/** The levels nothing may change any more, told tile by tile too. `walked`: those of them on a way: two side by side are level, as the halves of a way. */
+export class Fixed extends Held {
+  readonly walked = new Map<string, number>();
+  readonly all = new Map<string, number>();
+  override set(k: string, up: number, way = false): void {
+    super.set(k, up, way), this.all.set(k, up);
     if (way) this.walked.set(k, up);
   }
 }
@@ -87,18 +119,8 @@ export class Earth {
   }
 
   /** May this tile have this level beside what is fixed. `way`: it is the tile before a door. */
-  holds(fixed: Fixed, k: string, up: number, way = false): boolean {
-    if (this.flat) return true;
-    // only what is nearer than the levels between them could be in the way
-    const [x, y] = spot(k), most = Math.max(fixed.high - up, up - fixed.low), far = (of: Levels, less: number) => {
-      const r = most + less - 1;
-      for (let i = -r; i <= r; i++) for (let j = Math.abs(i) - r; j <= r - Math.abs(i); j++) {
-        const v = of.get(key(x + i, y + j));
-        if (v !== undefined && v !== up && Math.abs(v - up) > Math.max(0, Math.abs(i) + Math.abs(j) - less)) return false;
-      }
-      return true;
-    };
-    return far(fixed.all, 0) && (!way || far(fixed.walked, 1));
+  holds(fixed: Held, k: string, up: number, way = false): boolean {
+    return this.flat || fixed.leaves(k, up, way);
   }
 
   /** The ground of all the tiles `cells`; `pairs` stay level two by two, as many as can. */

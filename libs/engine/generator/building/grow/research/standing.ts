@@ -1,8 +1,7 @@
-/** What stands: its tiles, its houses and their doors, the levels that are held, where somebody can walk. Pure. */
-import { landIndex, landSide } from "../../../../game/quarterHeights.ts";
+/** What stands: its tiles, its houses and their doors, the levels that are held. Pure. */
 import { standOf } from "./stands.ts";
 import { type BodyTile, type Core, houses, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
-import { Fixed } from "./earth.ts";
+import { Fixed, type Held } from "./earth.ts";
 import { shapeSlim, type SlimCell, slimHouses } from "./slim.ts";
 import { around, cap, key, type Placed, spot } from "./researchTiles.ts";
 import { point, type Site, unitsAt } from "./site.ts";
@@ -35,6 +34,7 @@ export function tilesOf(site: Site, s: Stamp): Placed[] {
   return c.map((p, i) => ({ ...p, name: `${cap(s.kind)}${s.look}${c.length > 1 ? i : ""}`, turn: s.turn }));
 }
 export function raise(site: Site, s: Stamp): void {
+  site.stand = undefined;
   for (const p of site.cellsOf(s)) site.ups.set(key(p.x, p.y), s.up);
 }
 /** Gives each unit of a body the tiles it now has; what a unit taken back leaves uncovered is bare. */
@@ -79,27 +79,26 @@ export function housesOf(site: Site, { own, line, tiles }: Shaped): House[] {
   return out;
 }
 /** The levels nothing may change any more: what stands, the tiles before the doors that never move, the walk round the court. */
-export function pins(site: Site, more: readonly Stamp[] = []): Fixed {
-  const { earth, ring, stamps, hasDoor, doorsOf, free, ups, cellsOf } = site;
-  const out = new Fixed();
+export function pins(site: Site): Fixed {
+  const { earth, ring, stamps, hasDoor, doorsOf, free, ups } = site;
+  const out = new Fixed(site.ask.reach);
   if (earth.flat) return out;
   const yard = site.side?.up ?? 0;
   for (const k of ring.keys()) out.set(k, yard, true);
-  for (const s of [...stamps, ...more]) if (hasDoor(s)) for (const k of doorsOf(s).slice(0, 2)) if (free(...spot(k))) out.set(k, s.up, true);
+  for (const s of stamps) if (hasDoor(s)) for (const k of doorsOf(s).slice(0, 2)) if (free(...spot(k))) out.set(k, s.up, true);
   for (const [k, v] of ups) out.set(k, v);
-  for (const s of more) for (const p of cellsOf(s)) out.set(key(p.x, p.y), s.up);
   return out;
 }
 /**
  * The doors drawn on the houses that somebody can come to, those the camera sees first, at least one for each house; each
  * is held at the level of its house in `fixed`. Null: a house has none.
  */
-export function bodyDoors(site: Site, { own, tiles, doors, groups }: Shaped, from: { has(k: string): boolean }, fixed: Fixed): { door: string; unit: Stamp }[] | null {
+export function bodyDoors(site: Site, { own, tiles, doors, groups }: Shaped, from: { has(k: string): boolean }, fixed: Held, solid: ReadonlyMap<string, string> = solids(site)): { door: string; unit: Stamp }[] | null {
   const { court, earth } = site;
-  const out: { door: string; unit: Stamp }[] = [], solid = solids(site), has = new Set<number>();
+  const out: { door: string; unit: Stamp }[] = [], has = new Set<number>();
   if (!own.length) return out;
   const rank = (d: (typeof doors)[number]) => (d.seen ? 0 : 3) + Math.hypot(spot(d.front)[0] - court.x, spot(d.front)[1] - court.y);
-  for (const d of [...doors].sort((a, b) => rank(a) - rank(b))) {
+  for (const [, d] of doors.map((d) => [rank(d), d] as const).sort((a, b) => a[0] - b[0])) {
     const s = own[d.unit];
     if (!from.has(d.front) || tiles.has(d.front) || solid.has(d.front) || !earth.holds(fixed, d.front, s.up, true)) continue;
     has.add(d.unit), fixed.set(d.front, s.up, true), out.push({ door: d.front, unit: s });
@@ -114,64 +113,4 @@ export function solids(site: Site): Map<string, string> {
 /** The tiles of the small things and of the planted squares. */
 export function thingCells(site: Site): Set<string> {
   return new Set([...site.beds, ...site.stamps.filter(site.isThing).flatMap((s) => site.cellsOf(s).map((p) => key(p.x, p.y)))]);
-}
-/** The land of a run as a grid, one tile more than its reach all round: where one may walk at all, and the key of each tile. Nothing changes it. */
-interface Land {
-  side: number;
-  dry: Uint8Array;
-  names: string[];
-}
-const lands = new WeakMap<Site, Land>();
-function landOf(site: Site): Land {
-  let land = lands.get(site);
-  if (!land) {
-    const { ask, free, local, first } = site, side = landSide(ask.reach), dry = new Uint8Array(side * side), names: string[] = [];
-    for (let i = 0; i < side * side; i++) {
-      const x = i % side - ask.reach - 1, y = Math.floor(i / side) - ask.reach - 1;
-      names.push(key(x, y)), dry[i] = +(free(x, y) && local({ x, y }).v >= first);
-    }
-    lands.set(site, land = { side, dry, names });
-  }
-  return land;
-}
-/** The ground walked to: the tiles in the order the walk comes to them, and from which each. */
-interface Walk {
-  has(k: string): boolean;
-  order: number[];
-  from: Int32Array;
-}
-/** The walk from the gate once `more` stand too; null: something is shut in. */
-function walkOf(site: Site, more: readonly Stamp[]): Walk | null {
-  const { stamps, cellsOf, lane, KINDS, doorsOf, ring, wide, ask } = site, { side, dry } = landOf(site);
-  const all = [...stamps, ...more], full = solids(site), shape = shapeOf(site, all);
-  for (const s of more) for (const p of cellsOf(s)) full.set(key(p.x, p.y), "+");
-  for (const k of shape.through) full.delete(k);
-  const inside = ([x, y]: readonly number[]) => Math.max(Math.abs(x), Math.abs(y)) <= ask.reach + 1, at = (k: string) => landIndex(ask.reach, ...spot(k));
-  // -2: nobody came there, -1: the start
-  const from = new Int32Array(side * side).fill(-2), open = dry.slice(), start = [...lane][0], order = full.has(start) ? [] : [at(start)], beside = [-side, 1, side, -1];
-  for (const k of full.keys()) if (inside(spot(k))) open[at(k)] = 0;
-  for (const i of order) from[i] = -1;
-  for (const i of order) for (const d of beside) if (open[i + d] && from[i + d] === -2) from[i + d] = i, order.push(i + d);
-  const seen = (k: string) => inside(spot(k)) && from[at(k)] !== -2;
-  for (const s of all) {
-    // (a hall that is no unit of a house is a module of an old save: it stands, and nothing more)
-    const { touch } = standOf(KINDS[s.kind]);
-    if (!touch || s === site.side || KINDS[s.kind]?.onto) continue;
-    if (!(touch === "side" ? cellsOf(s).flatMap((p) => around(key(p.x, p.y))) : doorsOf(s).slice(0, 2)).some(seen)) return null;
-  }
-  if (![...ring.keys(), ...lane, ...wide.keys(), ...passed(shape)].every(seen)) return null;
-  return bodyDoors(site, shape, { has: seen }, pins(site, more)) ? { has: seen, order, from } : null;
-}
-/** Can everything still be walked to from the gate, once `more` stand too. */
-export const allReached = (site: Site, more: readonly Stamp[] = []): boolean => !!walkOf(site, more);
-/** The ground somebody can walk to from the gate, each tile with the one before it; null: something is shut in. */
-export function reach(site: Site): Map<string, string> | null {
-  const walk = walkOf(site, []), { names } = landOf(site);
-  return walk && new Map(walk.order.map((i) => [names[i], walk.from[i] < 0 ? "" : names[walk.from[i]]]));
-}
-/** The steps to each cell of `ground` from the nearest of these, no farther than `most`. */
-export function stepsFrom(start: Iterable<string>, ground: ReadonlyMap<string, string>, most = Infinity): Map<string, number> {
-  const steps = new Map([...start].map((k) => [k, 0]));
-  for (const [k, n] of steps) if (n < most) for (const b of around(k)) if (!steps.has(b) && ground.has(b)) steps.set(b, n + 1);
-  return steps;
 }

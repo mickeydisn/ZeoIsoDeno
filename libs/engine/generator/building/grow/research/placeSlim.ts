@@ -1,9 +1,10 @@
 /** Where one more unit of a house two tiles wide stands (slim.ts). Pure. */
 import { slimEnds, slimFault, slimHouseEnds, slimHouses, slimMates, slimMoves, slimShape } from "./slim.ts";
 import { around, hash, key, spot } from "./researchTiles.ts";
-import { beforeHeads, bounds, cheapest, growthOf, openGround, search, slimGrowth, wayRoom } from "./search.ts";
+import { beforeHeads, bounds, cheapest, groundOf, openGround, search, slimGrowth, wayRoom } from "./search.ts";
 import type { Site } from "./site.ts";
-import { housesOf, passed, pins, shapeOf, slimCells, solids, thingCells } from "./standing.ts";
+import { standIn } from "./stand.ts";
+import { passed, slimCells, thingCells } from "./standing.ts";
 import { BENDS, CROWD, type Found, PULL, SLIM_PLANS, type Stamp } from "./types.ts";
 
 /** Weighs a unit with these cells: `at`, the house it goes on; `bend`: round a bend. */
@@ -16,16 +17,16 @@ type Weigh = (added: string[], at?: number, bend?: boolean) => void;
  * (`against`) stands against it.
  */
 export function placeSlim(site: Site, kind: string, n: number, against?: ReadonlySet<string>): Stamp | null {
-  const { KINDS, ask, family, stamps, cellsOf, doorsOf, hasDoor, before, MID, court, flag, local, earth, deck } = site;
-  const k = KINDS[kind], full = solids(site), standing = shapeOf(site, stamps), own = standing.own.filter(site.isSlim), built = slimHouses(slimCells(own));
+  const { KINDS, ask, family, stamps, cellsOf, doorsOf, hasDoor, before, MID, court, flag, local, deck } = site;
+  const k = KINDS[kind], { full, shape: standing, houses, room } = standIn(site), own = standing.own.filter(site.isSlim), built = slimHouses(slimCells(own));
   const things = thingCells(site);
   const kept = new Set([...passed(standing), ...beforeHeads(site, standing), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
-  const halls = housesOf(site, standing).map((h) => growthOf(h));
+  const halls = houses.map(groundOf);
   const { box, larger } = bounds(site, full), beside = openGround(site, full, things, kept, before ? -Infinity : 1);
   const fields = new Set(stamps.filter(site.isField).flatMap((s) => cellsOf(s).map((p) => key(p.x, p.y))));
   const sows = (kind: string) => Object.values(KINDS).some((o) => o.how === "field" && o.with === kind);
   const later = built.map((house) => new Set(slimGrowth([...new Set(house.map((c) => own[c.unit]))])));
-  const room = earth.room(pins(site)), spread = wayRoom(site);
+  const spread = wayRoom(site);
   /** The best of the places weighed by `look`. */
   const best = (look: (weigh: Weigh) => void): Stamp | null => {
     const found: Found[] = [], ups = new Map<Stamp, number>();

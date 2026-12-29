@@ -8,6 +8,7 @@ import type { Core } from "./bodies.ts";
 import { Earth, Fixed } from "./earth.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family } from "../quarters/siteKinds.ts";
 import { around, cap, hash, key, type Placed, SIDES, type Spot, spot } from "./researchTiles.ts";
+import type { Stand } from "./stand.ts";
 import type { Street } from "./streets.ts";
 import { type Ask, AVENUE, type Cell, LANE_U, NONE, type Stamp, START_V } from "./types.ts";
 
@@ -37,7 +38,7 @@ export const markOf = (bodies: Family["bodies"], kind: string): Omit<Cell, "k"> 
 /** Whose a cell of line is: its unit, and the tower that took it. */
 export const unitsAt = (c: Core) => c.by === undefined ? [c.unit] : [c.unit, c.by];
 
-/** Everything one run shares. `side`, `tight` and `planned` change on the way; `stamps`, `kept`, `wide`, `beds`, `ups` and `reserved` grow. */
+/** Everything one run shares. `side`, `tight`, `planned` and `stand` change on the way; `stamps`, `kept`, `wide`, `beds`, `ups` and `reserved` grow. */
 export interface Site {
   age: number;
   ask: Ask;
@@ -107,13 +108,15 @@ export interface Site {
   side: Stamp | undefined;
   /** No room was found any more: what is only for the look gives way. */
   tight: boolean;
+  /** What is worked out of what stands (`standIn`): dropped as soon as something more stands. */
+  stand?: Stand;
   planned: Street[];
   /** Where the streets go or will go: nothing is built there. */
   reserved: Set<string>;
 }
 
-export const atStart = () => {
-  const f = new Fixed();
+export const atStart = (reach: number) => {
+  const f = new Fixed(reach);
   f.set("0,0", 0);
   return f;
 };
@@ -165,7 +168,7 @@ function frontOf(site: Pick<Site, "ask" | "free" | "roads" | "earth" | "us" | "v
   // where the court and the walk round it can stand, then where the least earth moves
   const moved = new Map(camera.map((d) => {
     const [fx, fy] = SIDES[d], [sx, sy] = SIDES[(d + 1) % 4], cells = frame.map((q): Spot => ({ x: q.x * sx - q.y * fx, y: q.x * sy - q.y * fy }));
-    return [d, earth.room(atStart()).best(cells)?.cost ?? NONE];
+    return [d, earth.room(atStart(ask.reach)).best(cells)?.cost ?? NONE];
   }));
   return camera.sort((a, b) => +(moved.get(a) === NONE) - +(moved.get(b) === NONE) || room(a) - room(b) || near(b) - near(a) || moved.get(a)! - moved.get(b)!)[0];
 }

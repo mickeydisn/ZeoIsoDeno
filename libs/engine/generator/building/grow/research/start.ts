@@ -10,7 +10,7 @@ export function layStart(site: Site): boolean {
   const { at, u0, v0, startKind, front, cellsOf, ring, lane, free, earth, kept, encode, ups, stamps } = site;
   const c = at(u0, v0), s: Stamp = { kind: startKind, x: c.x, y: c.y, turn: front, look: "Lone", up: 0 };
   if ([...cellsOf(s), ...[...ring.keys(), ...lane].map(point)].some((p) => !free(p.x, p.y))) return false;
-  const flat = earth.room(atStart()).best(spots([...cellsOf(s).map((p) => key(p.x, p.y)), ...ring.keys()]));
+  const flat = earth.room(atStart(site.ask.reach)).best(spots([...cellsOf(s).map((p) => key(p.x, p.y)), ...ring.keys()]));
   if (!flat) return false;
   s.up = flat.up;
   kept.push(encode({ x: 0, y: 0, name: "HouseStart", turn: front })), ups.set("0,0", 0);

@@ -26,7 +26,8 @@
  * The files, in research/:
  *   types.ts      the shapes, and the settings (costs, limits, distances)
  *   site.ts       the state of one run (`Site`): what stands read back, the side of the gate, local places, the flag
- *   standing.ts   what stands: tiles, houses, doors, held levels, where one can walk
+ *   standing.ts   what stands: tiles, houses, doors, held levels
+ *   stand.ts      the same kept until something more stands, and where one can walk
  *   start.ts      the start of a new quarter
  *   units.ts      the units asked for, one after the other
  *   place.ts      where one unit stands: the dispatcher, whole buildings and small things

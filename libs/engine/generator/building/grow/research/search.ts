@@ -6,7 +6,8 @@ import { slimHouseEnds, slimHouses } from "./slim.ts";
 import { around, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { neededFor } from "./streets.ts";
 import type { Site } from "./site.ts";
-import { allReached, bodyDoors, pins, reach, shapeOf, slimCells, stepsFrom } from "./standing.ts";
+import { allReached, reach, standIn, stepsFrom } from "./stand.ts";
+import { bodyDoors, slimCells } from "./standing.ts";
 import { FAR, type Found, HEART, type House, NEAR, PULL, type Shaped, type Stamp, TRIES } from "./types.ts";
 
 /** Before each head, two tiles nothing is built on: it is seen, and a way comes to it. */
@@ -30,6 +31,12 @@ export function growthOf(house: House): Set<string> {
     for (const side of [d, d + 2]) strip(key(...mid), side, 2);
   }
   return out;
+}
+const growths = new WeakMap<House, ReadonlySet<string>>();
+/** `growthOf` for a house of `standIn`, worked out once. */
+export function groundOf(house: House): ReadonlySet<string> {
+  const known = growths.get(house) ?? growthOf(house);
+  return growths.set(house, known), known;
 }
 /** The ground the slim houses go on to, past their ends. */
 export function slimGrowth(own: readonly Stamp[]): string[] {
@@ -150,7 +157,7 @@ export function wayRoom(site: Site): ((doors: readonly string[]) => number | nul
   if (!ground) return null;
   const laid = (ask.from?.closed ?? []).filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1])).filter((k) => ground.has(k));
   // of streets and walks only what leads to the doors counts: the walks that close loops give way
-  const must = streets && neededFor(new Set(laid), [...ring.keys(), ...lane], [...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : []), ...(bodyDoors(site, shapeOf(site, stamps), ground, pins(site)) ?? []).map((d) => d.door)]);
+  const must = streets && neededFor(new Set(laid), [...ring.keys(), ...lane], [...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : []), ...(bodyDoors(site, standIn(site).shape, ground, standIn(site).fixed.copy()) ?? []).map((d) => d.door)]);
   const used = laid.filter((k) => !ring.has(k) && !lane.has(k) && !wide.has(k) && (!must || (must.has(k) && !reserved.has(k)))).length, steps = stepsFrom([...ring.keys(), ...lane, ...wide.keys(), ...laid], ground), { now, most } = ask.ways;
   return (doors) => {
     const more = Math.min(...doors.map((d) => steps.get(d) ?? Infinity));

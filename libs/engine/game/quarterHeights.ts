@@ -8,6 +8,7 @@
  * `quarterLand` is the ground as the generator is asked for it, `tooSteep` what of it no earthwork makes usable,
  * `solveHeights` the ground of the tiles between what is fixed: as near as it can to the land. Pure.
  */
+import { around, key, spot } from "./tileKeys.ts";
 
 /** Levels a quarter may climb or go down from its start tile. */
 export const CLIMB = 6;
@@ -106,9 +107,14 @@ const BESIDE = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /** Null: what is fixed leaves no such ground. */
 export function heightsOf(land: ReadonlyMap<string, number>, fixed: ReadonlyMap<string, number>): Heights | null {
   const keys = [...land.keys()], id = new Map(keys.map((k, i) => [k, i])), n = keys.length, beside = new Int32Array(4 * n);
-  keys.forEach((k, i) => {
-    const cut = k.indexOf(","), x = +k.slice(0, cut), y = +k.slice(cut + 1);
-    BESIDE.forEach(([a, b], d) => beside[4 * i + d] = id.get(`${x + a},${y + b}`) ?? -1);
+  // who stands beside whom, read off a grid with a rim of its own
+  const at = keys.map(spot);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of at) x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
+  const wide = n ? x1 - x0 + 3 : 0, grid = new Int32Array(n ? wide * (y1 - y0 + 3) : 0).fill(-1), cell = ([x, y]: readonly number[]) => (y - y0 + 1) * wide + x - x0 + 1;
+  at.forEach((c, i) => grid[cell(c)] = i);
+  at.forEach((c, i) => {
+    for (let d = 0, on = cell(c); d < 4; d++) beside[4 * i + d] = grid[on + BESIDE[d][0] + BESIDE[d][1] * wide];
   });
   const flat = new Map<number, number[]>(), waits = new Uint8Array(n);
   /** Brings `out` down, from the tiles of `todo` on, to what a climb of one a step allows; `was` is told what it changes. */
@@ -168,11 +174,12 @@ export function solveHeights({ land, fixed, level = [] }: HeightsAsk): Map<strin
 export function halves(ways: ReadonlySet<string>): [string, string][] {
   const out: [string, string][] = [];
   for (const k of ways) {
-    const [x, y] = k.split(",").map(Number);
+    const [x, y] = spot(k), [, east, south] = around(k);
+    if (!ways.has(east) && !ways.has(south)) continue;
     for (const [a, b] of [[1, 0], [0, 1]]) {
-      const has = (i: number, j: number) => ways.has(`${x + i * a + j * b},${y + i * b + j * a}`);
+      const has = (i: number, j: number) => ways.has(key(x + i * a + j * b, y + i * b + j * a));
       // just two across, and two more beside them along the way
-      if (has(1, 0) && !has(-1, 0) && !has(2, 0) && [1, -1].some((j) => has(0, j) && has(1, j))) out.push([k, `${x + a},${y + b}`]);
+      if (has(1, 0) && !has(-1, 0) && !has(2, 0) && [1, -1].some((j) => has(0, j) && has(1, j))) out.push([k, key(x + a, y + b)]);
     }
   }
   return out;

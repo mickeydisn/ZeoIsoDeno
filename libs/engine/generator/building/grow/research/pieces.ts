@@ -3,7 +3,8 @@ import { LOOKS } from "../quarters/siteKinds.ts";
 import { hash, key, type Placed, spot } from "./researchTiles.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "../wayPieces.ts";
 import { point, type Site } from "./site.ts";
-import { allReached, pins, raise, reach, solids, thingCells, tilesOf } from "./standing.ts";
+import { allReached, reached, standIn } from "./stand.ts";
+import { raise, thingCells, tilesOf } from "./standing.ts";
 import type { Stamp } from "./types.ts";
 
 /**
@@ -12,25 +13,20 @@ import type { Stamp } from "./types.ts";
  */
 export function addPiece(site: Site, how: "wide" | "plaza", long: number, n: number, put: (t: Placed) => void): void {
   const { age, ask, names, KINDS, ring, lane, wide, ups, beds, free, local, first, reserved, earth, court, MID, stamps } = site;
-  const ground = reach(site);
+  const ground = reached(site);
   if (!ground) return;
-  const shut = ask.from?.closed ?? [], full = solids(site);
+  const shut = ask.from?.closed ?? [], { full, room: held } = standIn(site);
   const ways = new Set([...ring.keys(), ...lane, ...wide.keys(), ...shut.filter((c) => names[c[2]].startsWith("Ground")).map((c) => key(c[0], c[1]))].filter((k) => ground.has(k)));
   const upOf = new Map(shut.map((c, i) => [key(c[0], c[1]), ask.from?.relief?.[(ask.from?.grown.length ?? 0) + i] ?? 0]));
   for (const [k, v] of ups) upOf.set(k, v);
-  const held = earth.room(pins(site)), at0 = (k: string) => upOf.get(k) ?? 0, things0 = thingCells(site);
+  const at0 = (k: string) => upOf.get(k) ?? 0, things0 = thingCells(site);
   const open = (k: string, from: string) => ground.has(k) && free(...spot(k)) && local(point(k)).v >= first && !full.has(k) && !wide.has(k) && !lane.has(k) && !ring.has(k) && !reserved.has(k) && (how === "plaza" || !ways.has(k)) && held.holds(k, at0(from));
   const piece = findPiece(how, {
     ways,
     along: (k, first) => !wide.has(k) && (earth.flat || (at0(k) === at0(first) && held.holds(k, at0(first)))),
     open,
     // a square must not cut the quarter in two
-    keeps: (p) => how !== "plaza" || (() => {
-      for (const k of p.strip) full.set(k, "+"), beds.add(k);
-      const good = allReached(site);
-      for (const k of p.strip) full.delete(k), beds.delete(k);
-      return good;
-    })(),
+    keeps: (p) => how !== "plaza" || allReached(site, [], p.strip),
     // between what stands and ground still free, near the court, away from the other pieces
     worth: (p) => {
       const c = middleOf([...p.strip, ...p.side]), [behind, ahead] = flanks(p);
@@ -62,4 +58,5 @@ export function addPiece(site: Site, how: "wide" | "plaza", long: number, n: num
     } else lay(k, Math.max(1, age - 2));
   });
   for (const k of [...piece.stretch, ...piece.side, ...piece.link]) lay(k, age);
+  site.stand = undefined;
 }

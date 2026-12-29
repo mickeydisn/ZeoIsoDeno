@@ -8,7 +8,8 @@ import type { Fixed } from "./earth.ts";
 import { around, cap, hash, key, type Placed, spot } from "./researchTiles.ts";
 import { Heap, layStreets, planStreets, type Street } from "./streets.ts";
 import { point, type Site } from "./site.ts";
-import { bodyDoors, passed, pins, reach, shapeOf, solids, stepsFrom, tilesOf } from "./standing.ts";
+import { reach, stepsFrom } from "./stand.ts";
+import { bodyDoors, passed, pins, shapeOf, solids, tilesOf } from "./standing.ts";
 import { FAR, type Goal, LANE_U, NEARER, type Shaped, SPUR, type Stamp } from "./types.ts";
 
 /** What goes round what stands, as `layWays` leaves it for close.ts. */
@@ -230,7 +231,9 @@ export function layWays(site: Site): Ways {
   if (manners.winding && !streets) prune(site, way, goals);
   if (flag) spur(site, way, from);
   if (manners.trails && !streets) widenHere(site, goals, from, full, way);
+  const ages = new Set(stamps.filter((s) => KINDS[s.kind] && s !== site.side && !isThing(s)).map((s) => KINDS[s.kind].age));
   const ageAt = (x: number, y: number) => {
+    if (ages.size < 2) return [...ages][0] ?? age;
     let best = age, d = Infinity;
     for (const s of stamps) if (KINDS[s.kind] && s !== site.side && !isThing(s)) for (const p of cellsOf(s)) { const e = Math.abs(p.x - x) + Math.abs(p.y - y); if (e < d) d = e, best = KINDS[s.kind].age; }
     return best;

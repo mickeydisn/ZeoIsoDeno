@@ -3,7 +3,7 @@ import type { GrowAnswer } from "../../../../game/growTypes.ts";
 import { jointAt } from "./bodies.ts";
 import { slimFault, slimHouses } from "./slim.ts";
 import { LOOKS } from "../quarters/siteKinds.ts";
-import { around, groundShape, key, type Spot, spot } from "./researchTiles.ts";
+import { around, groundShape, key, nine, type Spot, spot } from "./researchTiles.ts";
 import { pick, settle } from "./levels.ts";
 import type { Site } from "./site.ts";
 import { housesOf, slimCells } from "./standing.ts";
@@ -13,8 +13,8 @@ import type { Ways } from "./ways.ts";
 /** The ground about it: one tile, what is shut in, and the trees a little farther, then the plants. */
 function plantAbout(site: Site, { from, closed, way, roofs, inner, ageAt, can }: Ways): void {
   const { manners, streets, stamps, isThing } = site;
-  const about = new Set<string>(), round = (k: string) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => key(spot(k)[0] + i, spot(k)[1] + j)));
-  for (const k of inner) for (const n of round(k)) if (!inner.has(n) && can(n)) about.add(n);
+  const about = new Set<string>();
+  for (const k of inner) for (const n of nine(k)) if (!inner.has(n) && can(n)) about.add(n);
   /** What the ground about it shuts in is ground too. */
   const shutIn = () => {
     const box = [...inner, ...about].map(spot), x0 = Math.min(...box.map((c) => c[0])) - 1, x1 = Math.max(...box.map((c) => c[0])) + 1, y0 = Math.min(...box.map((c) => c[1])) - 1, y1 = Math.max(...box.map((c) => c[1])) + 1;
@@ -34,9 +34,9 @@ function plantAbout(site: Site, { from, closed, way, roofs, inner, ageAt, can }:
     const by = around(key(s.x, s.y));
     if (!by.some((n) => way.has(n) || covered(n))) for (let k = by.find((n) => from.has(n)) ?? ""; k && !way.has(k) && !covered(k); k = from.get(k) ?? "") clear.add(k);
   }
-  for (const k of new Set([...about].flatMap(round))) {
+  if (manners.trees) for (const k of new Set([...about].flatMap(nine))) {
     const [x, y] = spot(k);
-    if (clear.has(k) || !can(k) || round(k).some((n) => inner.has(n)) || pick(site, k, 31) > manners.trees || trees.some((t) => Math.max(Math.abs(t.x - x), Math.abs(t.y - y)) < 3)) continue;
+    if (clear.has(k) || !can(k) || nine(k).some((n) => inner.has(n)) || pick(site, k, 31) > manners.trees || trees.some((t) => Math.max(Math.abs(t.x - x), Math.abs(t.y - y)) < 3)) continue;
     trees.push({ x, y }), about.add(k), plants.set(k, `Grove${LOOKS[Math.floor(3 * pick(site, k, 32))]}`);
   }
   if (streets) shutIn();

@@ -110,10 +110,12 @@ export function planStreets(s: Start): Street[] {
 export function layStreets(ask: StreetAsk): Streets {
   const S = 2 * ask.reach + 7, O = ask.reach + 3, N = S * S, D = [-S, 1, S, -1], ROUND = [-S, -S + 1, 1, S + 1, S, S - 1, -1, -S - 1];
   const at = (k: string) => { const [x, y] = spot(k); return (y + O) * S + x + O; };
-  const xOf = (i: number) => i % S - O, yOf = (i: number) => Math.floor(i / S) - O, name = (i: number) => `${xOf(i)},${yOf(i)}`;
+  const xOf = (i: number) => i % S - O, yOf = (i: number) => Math.floor(i / S) - O, name = (i: number) => key(xOf(i), yOf(i));
   const field = (cells: Iterable<string>) => { const f = new Uint8Array(N); for (const k of cells) f[at(k)] = 1; return f; };
   const ground = field(ask.ground), before = field(ask.before), keep = field([...ask.court, ...ask.gate, ...ask.kept]), way = keep.slice(), street = new Uint8Array(N);
   const near = new Float64Array(N);
+  // what `walk` writes in, cleaned after each: only the tiles it met
+  const cost = new Float64Array(N).fill(Infinity), back = new Int32Array(N).fill(-1);
 
   // the houses, and what lies along their walls
   const house = new Int16Array(N).fill(-1), size: number[] = [], solid = [...ask.built].map(at), stands = new Uint8Array(N);
@@ -147,8 +149,14 @@ export function layStreets(ask: StreetAsk): Streets {
   }
   /** Lays the cheapest walk from these tiles to a way (or to `goals`). `within`: gives up past this cost. */
   function walk(from: number[], goals?: Uint8Array, within = Infinity): number[] | null {
-    const cost = new Float64Array(N).fill(Infinity), back = new Int32Array(N).fill(-1), heap = new Heap();
-    for (const i of from) cost[i] = 0, heap.push(i, 0);
+    const met = [...from], path = search(met, goals, within);
+    for (const i of met) cost[i] = Infinity, back[i] = -1;
+    return path;
+  }
+  /** `walk` itself; every tile it comes to is told to `met`. */
+  function search(met: number[], goals: Uint8Array | undefined, within: number): number[] | null {
+    const heap = new Heap();
+    for (const i of met) cost[i] = 0, heap.push(i, 0);
     for (let i = heap.pop(); i >= 0; i = heap.pop()) {
       const c = cost[i];
       if (heap.last > c) continue;
@@ -164,7 +172,7 @@ export function layStreets(ask: StreetAsk): Streets {
         if (!ground[n] && !way[n]) continue;
         const on = back[i] >= 0 && i - back[i] === d;
         const next = c + (way[n] ? 0.2 : near[n] * (before[n] ? 0.55 : 1) + (block(n) ? 1.5 : 0) + (on ? 0 : 0.12));
-        if (next < cost[n]) cost[n] = next, back[n] = i, heap.push(n, next);
+        if (next < cost[n]) cost[n] = next, back[n] = i, met.push(n), heap.push(n, next);
       }
     }
     return null;
@@ -202,11 +210,20 @@ export function layStreets(ask: StreetAsk): Streets {
     let laid = 0;
     for (let i = 0; i < N; i++) if (way[i] && !keep[i] && !street[i]) laid++;
     const left = new Int32Array(N);
+    // the tiles along the walls of each house, in the order of the grid
+    const along: number[][] = size.map(() => []);
+    for (let i = 0; i < N; i++) {
+      if (!ground[i] || !wall[i]) continue;
+      for (const d of ROUND) {
+        const all = along[house[i + d]];
+        if (all && all[all.length - 1] !== i) all.push(i);
+      }
+    }
     for (let h = 0; h < size.length; h++) {
       if (size[h] < HOUSE) continue;
       // the tiles along its walls with no way on them or beside them
       const bare = new Set<number>();
-      for (let i = 0; i < N; i++) if (ground[i] && wall[i] && !way[i] && !D.some((d) => way[i + d]) && ROUND.some((d) => house[i + d] === h)) bare.add(i);
+      for (const i of along[h]) if (!way[i] && !D.some((d) => way[i + d])) bare.add(i);
       for (const start of [...bare]) {
         if (!bare.has(start)) continue;
         const run = [start];
