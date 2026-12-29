@@ -11,6 +11,7 @@ import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage 
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
 import { sunny } from "./effects/look.ts";
+import { Trail } from "./effects/trail.ts";
 import { SoftLamps } from "./effects/lampLight.ts";
 import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
@@ -18,6 +19,7 @@ import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { FACE_PX, LightFaces } from "./lightFaces.ts";
 import type { LightMasks } from "@iso-engine/asset/lightMask.ts";
+import type { Volumes } from "@iso-engine/asset/plantVolume.ts";
 import { SceneLand } from "./land.ts";
 import { Marks } from "./marks.ts";
 import { darkOf, MoodPass } from "./mood.ts";
@@ -81,6 +83,10 @@ export class SceneDrawer {
   private mood: MoodPass;
   /** Null until the player first asks for them. */
   private effects: SceneEffects | null = null;
+  /** The steps in the grass, made with the first picture that shows them. */
+  private trail: Trail | null = null;
+  private calm = false;
+  private volumes: Volumes | null = null;
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
   private turn = 0;
@@ -165,6 +171,7 @@ export class SceneDrawer {
   /** `calm`: the player wants no moves on the screen. */
   look(view: IsoView & { player?: string; calm?: boolean }): void {
     const turn = view.turn ?? 0;
+    this.calm = !!view.calm;
     if (turn !== this.turn) this.turnTo(turn, !view.calm);
     // from here on everything is in the turned view
     const [x, y] = turnPoint(turn, view.x, view.y);
@@ -188,6 +195,7 @@ export class SceneDrawer {
     }
     this.back = null;
     this.turn = turn;
+    this.trail?.clear();
     this.land.setTurn(turn);
     this.sheets.turned();
     this.sheets.expect(this.land.names());
@@ -237,6 +245,7 @@ export class SceneDrawer {
   /** Another land: its squares are asked again, from the new one. */
   newLand(): void {
     this.turning.stop();
+    this.trail?.clear();
     this.shown = false;
     this.land.reset();
     this.sheets.turned();
@@ -299,12 +308,18 @@ export class SceneDrawer {
     // as fine on the page whatever the px of its canvas
     this.sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
     this.sprites.sun = !!fx && sunny(list.mood) && this.effects!.sunShadows;
+    this.sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
     this.sprites.draw(things, screen, list, this.player, now, dt, hide);
-    if (fx) this.effects!.join();
+    if (fx) {
+      const key = this.ground.far ? `${screen.ox} ${screen.oy} ${screen.zoom} ${screen.w} ${screen.h} ${this.ground.version}` : "";
+      this.effects!.plants(key, (ctx) => this.sprites.plants(ctx, screen));
+      this.effects!.join();
+    }
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null }, now, wait);
+    if (fx) this.effects!.pace = this.pace;
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm }, now, wait);
     lap("marks");
     this.night();
     lap("night");
@@ -344,7 +359,13 @@ export class SceneDrawer {
         return console.info("Lamps without the card:", (e as Error).message);
       }
     } else if (!this.nights.onCard) return;
-    this.sprites.faces = new LightFaces(masks, this.land), this.at = 0;
+    this.sprites.faces = new LightFaces(masks, this.land), this.sprites.faces.volumes = this.volumes, this.at = 0;
+  }
+
+  /** The true volumes of the plants and rocks are there: the sun throws their shadows by them. */
+  growBy(volumes: Volumes): void {
+    this.volumes = volumes, this.at = 0;
+    if (this.sprites.faces) this.sprites.faces.volumes = volumes;
   }
 
   /** Pixel art at night: laid on the finished scene, under the signs. */

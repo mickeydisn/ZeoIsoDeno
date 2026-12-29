@@ -2,6 +2,9 @@
 import { assert, assertEquals } from "@std/assert";
 import { HEIGHTS, LightMasks, maskOf, MaskShapes, packMasks, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
 import { LightFaces } from "@iso-game/render/scene/lightFaces.ts";
+import { tree } from "@iso-engine/asset/isoLife/trees.ts";
+import { PX_LEVEL, PX_TILE } from "@iso-engine/asset/isoLife/solid.ts";
+import { columnsOf, volumeOf } from "@iso-engine/asset/plantVolume.ts";
 import type { Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 
 /** A box of one unit a side. */
@@ -48,4 +51,33 @@ Deno.test("the shadow of a tree starts at its foot as it is drawn, not in the mi
   for (let k = 0; k < t.n * t.n; k++) if (t.heights[k * 2 + 1]) at.push([t.x + (k % t.n + .5) / parts, t.y + (Math.floor(k / t.n) + .5) / parts]);
   assert(at.length > 0);
   for (const [x, y] of at) assert(Math.hypot(x - 5, y - 5) < .6, `${x} ${y}`);
+});
+
+Deno.test("the volume of a tree: a trunk down to the ground, a wide crown the light passes under, turned as its picture", () => {
+  const oak = volumeOf(tree("oak", 0).map((f) => f.pts.map((p): Vec3 => [p[0] / PX_TILE, p[1] / PX_TILE, p[2] / PX_LEVEL])));
+  const all = columnsOf(oak, 0), four = Array.from({ length: all.length / 4 }, (_, i) => [...all.subarray(i * 4, i * 4 + 4)]);
+  const foot = four.filter((c) => c[2] < .1), high = four.filter((c) => c[2] > .5);
+  assert(foot.length > 2 && foot.every(([x, y]) => Math.hypot(x, y) < .6), "the trunk and its roots");
+  assert(high.length > foot.length && high.some(([x, y]) => Math.hypot(x, y) > .6), "the crown");
+  const turned = columnsOf(oak, 1);
+  for (let i = 0; i < all.length; i += 4) assertEquals([...turned.subarray(i, i + 4)], [-all[i + 1], all[i], all[i + 2], all[i + 3]]);
+  assert(columnsOf(oak, 0, 2).length < all.length / 2);
+});
+
+Deno.test("the sun knows the volumes, with or without a direction in the name; a flame throws no shadow", () => {
+  // one part, from 1 to 2 units up
+  const screen = { w: 640, h: 480, zoom: 1, ox: 320, oy: 400, view: { z: 0 } }, volumes = { bush: [0, 0, 16, 32] };
+  const alpha = new Uint8ClampedArray(6 * 14 * 4).fill(255);
+  Object.assign(globalThis, { OffscreenCanvas: class { width = 64; height = 64; getContext = () => ({ canvas: this, clearRect() {}, drawImage() {}, getImageData: () => ({ data: alpha }) }); } });
+  const parts = (name: string) => {
+    const own = new LightFaces({ named: () => null } as never, { level: () => 0 } as never);
+    own.volumes = volumes, own.sun = true, own.begin(screen as never, 2);
+    own.stand(screen as never, { name, box: { x0: 68, y0: 120, x1: 116, y1: 232 }, shape: { cw: 192, ch: 224 }, image: {}, sx: 0, sy: 0 } as never, 320, 240, 1, 1, 0);
+    const t = own.picture.tops!, out: number[][] = [];
+    for (let k = 0; k < t.n * t.n; k++) if (t.heights[k * 2 + 1]) out.push([t.feet[k], t.heights[k * 2]]);
+    return out;
+  };
+  for (const name of ["bush", "bush_NE", "bush_SW#H298_S52"]) assertEquals(parts(name), [[3, 6]], name);
+  assertEquals(parts("fx_fire"), []);
+  assert(parts("someone_S").length > 5, "the outline of who has no volume");
 });

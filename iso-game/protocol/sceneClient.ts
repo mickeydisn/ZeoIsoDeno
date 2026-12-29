@@ -104,10 +104,11 @@ export class SceneClient {
       this.camera.follow(at.x + 0.5, at.y + 0.5, softLevel(this.levelAt, at.x, at.y) + liftAt(p, now));
     }
     this.camera.step(dt, this.window);
-    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;
+    // asked by the system, or by the player in the settings of the game
+    const calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches || !!globalThis.document?.documentElement?.classList?.contains("calm");
+    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player} ${calm}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
-    const calm = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if ((v.turn ?? 0) !== this.turnSent) {
       this.turnSent = v.turn ?? 0;
       if (!calm) {

@@ -29,7 +29,7 @@ Deno.test("full night: darker than the day, a lamp brighter than the night, only
 Deno.test("pixelNightLook: the day look with a softer tint at night 0, no glow nor vignette at night 1", () => {
   const mood: SceneMood = { kind: "mood", night: 0, hour: 19, lights: [] };
   const day = pixelNightLook(mood, "normal"), other = lookAt(mood, "normal");
-  assertEquals({ ...day, dark: other.dark, light: other.light }, other);
+  assertEquals({ ...day, dark: other.dark, light: other.light }, { ...other, clouds: 0, rays: 0, vignette: 0 }, "nothing soft and wide in so few colours");
   assert(day.light[0] > 1 && day.light[0] < other.light[0], "the tint is softer in pixel art");
   const night = pixelNightLook({ ...mood, night: 1, hour: 23 }, "normal");
   assertEquals([night.glow, night.vignette, night.clouds, night.colour, night.dark], [0, 0, 0, 1, [1, 1, 1]]);

@@ -19,7 +19,7 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops" | "trail" | "calm"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
@@ -32,6 +32,9 @@ export class SceneEffects {
   /** What stands on the ground, drawn alone: its shape gives the shades. Then the same, smaller. */
   private stand: Ctx | null = null;
   private small: Ctx | null = null;
+  /** The plants that are in the pictures of the land, as small; `plantsOf`: the view they were drawn for, "" none. */
+  private grown: Ctx | null = null;
+  private plantsOf = "";
   private kept: Ctx | null = null;
   private keeps = false;
   private governor = new Governor();
@@ -41,6 +44,8 @@ export class SceneEffects {
   private drawn: Drawn | null = null;
   private look: Look | null = null;
   private size = { w: 0, h: 0 };
+  /** Pictures a second at most (0: no limit): slower, each may cost more. */
+  pace = 0;
   spent = 0;
   pictures = 0;
 
@@ -56,9 +61,14 @@ export class SceneEffects {
     return this.wanted.sunShadows !== false;
   }
 
+  /** The grass moves and keeps the trails (absent: yes). */
+  get liveGrass(): boolean {
+    return this.wanted.liveGrass !== false;
+  }
+
   /** Of its canvases (what the card keeps of its own is not known). */
   get bytes(): number {
-    return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
+    return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.grown?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
   }
 
   set(wanted: Wanted): void {
@@ -105,14 +115,35 @@ export class SceneEffects {
     this.stand.clearRect(0, 0, w, h);
     return this.stand;
   }
+  /** What stands is seen this much smaller. Pixel art: as it is, or the effects would bite the edge of each tree. */
+  private get less(): number {
+    return this.pixel ? 1 : THINGS;
+  }
+  /** The plants held in the ground stand too. Drawn again only when `key` says the view or the land changed; "": none are held. */
+  plants(key: string, draw: (ctx: Ctx) => void): void {
+    if (key === this.plantsOf) return;
+    this.plantsOf = key;
+    if (!key) return;
+    const { w, h } = this.size, k = this.less, g = this.grown = sized(this.grown, Math.ceil(w / k), Math.ceil(h / k), true);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+    g.imageSmoothingEnabled = !this.pixel;
+    g.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+    draw(g);
+  }
   /** What stands is drawn: it goes on the scene, and in small for its shape. */
   join(): void {
-    const { stand, size: { w, h } } = this, sw = Math.ceil(w / THINGS), sh = Math.ceil(h / THINGS);
+    const { stand, size: { w, h } } = this, k = this.less, sw = Math.ceil(w / k), sh = Math.ceil(h / k);
     this.scene!.globalAlpha = 1;
     this.scene!.drawImage(stand!.canvas, 0, 0);
     this.small = sized(this.small, sw, sh, true);
     this.small.globalCompositeOperation = "copy";
-    this.small.drawImage(stand!.canvas, 0, 0, w / THINGS, h / THINGS);
+    this.small.imageSmoothingEnabled = !this.pixel;
+    this.small.drawImage(stand!.canvas, 0, 0, w / k, h / k);
+    if (!this.plantsOf) return;
+    this.small.globalCompositeOperation = "source-over";
+    this.small.drawImage(this.grown!.canvas, 0, 0);
   }
 
   /**
@@ -142,7 +173,7 @@ export class SceneEffects {
     if (!pass || !scene || !small || !drawn || !look) return false;
     const start = performance.now(), dark = darkOf(this.pixel ? 0 : drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
-      pass.draw({ ...drawn, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
+      pass.draw({ ...drawn, pixel: this.pixel, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
       if (pass.lost) throw new Error("the card was taken back");
       to.drawImage(pass.canvas, 0, 0);
     } catch (e) {
@@ -153,6 +184,7 @@ export class SceneEffects {
     }
     const cost = performance.now() - start + (pass.cost ?? 0);
     this.spent += cost, this.pictures++;
+    this.governor.pace = this.pace;
     if (this.governor.picture(cost, wait)) this.say();
     this.last = now;
     return true;
@@ -168,9 +200,10 @@ export class SceneEffects {
   }
   private stop(): void {
     this.pass?.free();
-    for (const c of [this.scene, this.stand, this.small, this.kept]) if (c) c.canvas.width = c.canvas.height = 1;
-    this.pass = this.scene = this.stand = this.small = this.kept = this.drawn = this.look = null;
+    for (const c of [this.scene, this.stand, this.small, this.grown, this.kept]) if (c) c.canvas.width = c.canvas.height = 1;
+    this.pass = this.scene = this.stand = this.small = this.grown = this.kept = this.drawn = this.look = null;
     this.keeps = false;
+    this.plantsOf = "";
     this.last = this.spent = this.pictures = 0;
   }
 }

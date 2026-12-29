@@ -8,6 +8,7 @@ import { Program, Target, texture, type Uniform } from "./glKit.ts";
 import type { Detail } from "./governor.ts";
 import { LandTexture, SIDE } from "./landTexture.ts";
 import type { Look } from "./look.ts";
+import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
 import type { Tops } from "../lightFaces.ts";
 import { BLUR, FINAL, GUIDE, SHINE, SUN } from "./shaders.ts";
 
@@ -24,6 +25,12 @@ export interface PassInput {
   ambient: [number, number, number];
   /** What stands, for the shadows of the sun; null: none. */
   tops: Tops | null;
+  /** Where the grass was walked on; null: the grass is left as drawn. */
+  trail: Trail | null;
+  /** The grass stands still (the player wants fewer moves). */
+  calm: boolean;
+  /** Drawn px by px. */
+  pixel: boolean;
   screen: SceneScreen;
   land: SceneLand;
   look: Look;
@@ -37,6 +44,8 @@ export interface PassInput {
 export const THINGS = 2, KEEP = 4;
 /** The blurred pictures are this much smaller than the canvas. */
 const SOFT = 4;
+/** Px the shadows of the sun are looked for in, at most. */
+const CAST = 300_000;
 
 export class EffectsPass {
   readonly canvas = new OffscreenCanvas(1, 1);
@@ -45,7 +54,7 @@ export class EffectsPass {
   private guiding: Program;
   private shine: Program;
   private blur: Program;
-  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops", WebGLTexture>;
+  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail", WebGLTexture>;
   private sun: Program;
   private guide: Target;
   /** The shadows of the sun. */
@@ -54,6 +63,7 @@ export class EffectsPass {
   private wide: WebGLSampler;
   private lands: LandTexture | null = null;
   private landOf: SceneLand | null = null;
+  private trailOf: Trail | null = null;
   private guided = "";
   private clock: Clock;
 
@@ -77,6 +87,8 @@ export class EffectsPass {
       lamps: texture(gl, LINEAR, CLAMP_TO_EDGE),
       land: texture(gl, NEAREST, REPEAT),
       tops: texture(gl, LINEAR, CLAMP_TO_EDGE),
+      feet: texture(gl, LINEAR, CLAMP_TO_EDGE),
+      trail: texture(gl, NEAREST, REPEAT),
     };
     gl.bindTexture(gl.TEXTURE_2D, this.textures.land);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIDE, SIDE);
@@ -122,9 +134,12 @@ export class EffectsPass {
     if (o.whole && look.sun > 0 && o.tops) this.shadows(o, o.tops, view);
     const values: Record<string, Uniform> = { ...look, view, ambient: o.ambient, time: o.now / 1000 % 5000 };
     if (!o.tops) values.sun = 0;
-    if (detail < 2) values.clouds = values.rays = values.wind = 0;
+    const near = o.trail && detail > 0 ? closeness(screen) : 0;
+    values.grass = look.grass * near;
+    if (near) values.tick = this.trodden(o.trail!, o.now), values.pixel = o.pixel ? 1 : 0, values.breeze = o.calm ? 0 : 1;
+    if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
-    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture }, values);
+    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail }, values);
     this.clock.stop();
     gl.flush();
   }
@@ -135,13 +150,36 @@ export class EffectsPass {
     this.canvas.width = this.canvas.height = 1;
   }
 
+  /** Sends the new steps; the time they are told in. */
+  private trodden(trail: Trail, now: number): number {
+    const { gl } = this, tick = trail.tick(now);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.textures.trail);
+    if (trail !== this.trailOf) {
+      this.trailOf = trail;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, TRAIL_SIDE, TRAIL_SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, trail.bytes);
+      trail.flush(() => {});
+      return tick;
+    }
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, TRAIL_SIDE);
+    trail.flush((x, y) => gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, PIECE, PIECE, gl.RGBA, gl.UNSIGNED_BYTE, trail.bytes, (y * TRAIL_SIDE + x) * 4));
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    return tick;
+  }
+
   private shadows({ scene, screen, look }: PassInput, tops: Tops, view: number[]): void {
-    const { gl, textures: t } = this, lands = this.lands!, w = Math.ceil(scene.width / 2), h = Math.ceil(scene.height / 2);
+    const { gl, textures: t } = this, lands = this.lands!;
+    // on a big canvas one px in 3 or 4 is enough: they are soft, and dear when much land is seen
+    let k = 2;
+    while (scene.width * scene.height / (k * k) > CAST) k++;
+    const w = Math.ceil(scene.width / k), h = Math.ceil(scene.height / k);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t.tops);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, tops.n, tops.n, 0, gl.RG, gl.FLOAT, tops.heights);
+    gl.bindTexture(gl.TEXTURE_2D, t.feet);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, tops.n, tops.n, 0, gl.RED, gl.FLOAT, tops.feet);
     this.cast.size(w, h);
-    this.sun.draw(this.cast, { w, h }, { land: t.land, tops: t.tops }, {
+    this.sun.draw(this.cast, { w, h }, { land: t.land, tops: t.tops, feet: t.feet }, {
       view, size: [screen.w, screen.h], range: [lands.low, lands.high], sunTo: look.sunTo,
       map: [tops.x, tops.y, tops.side], heights: [tops.base, Math.max(tops.highest, -1000)],
     });
@@ -184,6 +222,12 @@ export class EffectsPass {
     gl.bindTexture(gl.TEXTURE_2D, to);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
+}
+
+/** 1 near the grass, 0 when so much land is seen that its blades would only be noise. */
+export function closeness({ w, h, zoom }: Pick<SceneScreen, "w" | "h" | "zoom">): number {
+  const tiles = (w / (SX * zoom) + h / (SY * zoom)) / 2;
+  return Math.min(1, Math.max(0, (118 - tiles) / 30));
 }
 
 /** The time the card takes, when it says it (EXT_disjoint_timer_query_webgl2): one picture measured at a time. */

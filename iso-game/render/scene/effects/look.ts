@@ -28,8 +28,8 @@ export interface Look {
   clouds: number;
   rays: number;
   ray: Rgb;
-  /** Gusts over the grass. */
-  wind: number;
+  /** The blades of the grass, and where they are crushed. */
+  grass: number;
   /** The shadows the sun throws, 0: none. */
   sun: number;
   /** Where the sun is, tiles; as long as the shadow of a thing one level high. */
@@ -106,7 +106,7 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     clouds: 0.16 * k * sun * (1 - night) * (1 - tone.gold * 0.4),
     rays: 0.1 * k * sun * tone.gold * (1 - night),
     ray: tone.ray,
-    wind: 0.045 * k * (1 - night * 0.6),
+    grass: Math.min(1.2, 0.35 + 0.65 * k) * (1 - night * 0.4),
     sun: Math.min(0.8, 0.62 * k) * sun * shines,
     sunTo,
   };
@@ -123,11 +123,13 @@ export function pixelNightLook(mood: SceneMood, strength: EffectsStrength): Look
   const n = Math.min(1, Math.max(0, mood.night)), day = lookAt({ ...mood, night: 0 }, strength);
   // few colours: a tint makes whole roads change at once, so a softer one is enough
   day.dark = mixed([1, 1, 1], day.dark, PIXEL_TINT), day.light = mixed([1, 1, 1], day.light, PIXEL_TINT);
+  // what is soft and wide becomes hard patches in so few colours, that crawl over the trees
+  day.clouds = day.rays = day.vignette = 0;
   if (!n) return day;
   // the orange of the sunset stays while the first steps of the night come
   const late = n ** 1.6;
   const noon = lookAt({ ...mood, night: 0, hour: 13 }, strength);
-  const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, wind: 0, sun: 0, sunTo: day.sunTo };
+  const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, sun: 0, sunTo: day.sunTo };
   return Object.fromEntries((Object.keys(day) as (keyof Look)[]).map((k) => {
     const a = day[k], b = dark[k];
     if (k === "sunTo") return [k, a];

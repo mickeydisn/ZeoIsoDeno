@@ -43,10 +43,12 @@ const ABOVE = 220, BELOW = 60;
 const GLOW = 0.55, SHADE = 0.52, SOFT_SHADE = 0.8;
 /** A shadow is as long as its thing is tall: tiles, and tiles for each level. */
 const REACH = 0.8, REACH_LEVEL = 0.45;
+/** Levels over its ground a lamp throws the shadow of a crown from. */
+const CROWN_LAMP = 9;
 const f = (v: number) => v.toFixed(4);
 
 const LAMP = `
-uniform highp sampler2D faces, tops, levels;
+uniform highp sampler2D faces, tops, feet, levels;
 uniform vec2 origin, size;
 uniform float zoom, radius, px, squash, soft, wide;
 uniform vec3 lamp, color;
@@ -88,9 +90,11 @@ float hidden(vec2 from, float z) {
     vec2 seen = texture(tops, on).rg;
     if (seen.g < .02) continue;
     // between a thing and the ground beside it: its edge is smooth
-    float top = seen.r + heights.x * seen.g + z * (1. - seen.g), up = top - mix(z, lamp.z + 3., t / far);
+    // a crown is lit from as high as a street lamp, or the light would always pass under it
+    float top = seen.r + heights.x * seen.g + z * (1. - seen.g), foot = texture(feet, on).r / seen.g + heights.x;
+    float ray = mix(z, lamp.z + mix(3., ${f(CROWN_LAMP)}, smoothstep(.5, 2., foot - z)), t / far), up = top - ray;
     if (up <= .3) continue;
-    most = max(most, min(1., up) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
+    most = max(most, min(1., up) * smoothstep(-.5, .1, ray - foot) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
   }
   return most;
 }
@@ -132,6 +136,7 @@ export class LampLight {
   private lamp: Program;
   private faces: WebGLTexture;
   private tops: WebGLTexture;
+  private feet: WebGLTexture;
   private levels: WebGLTexture;
   private levelsOf: Float32Array | null = null;
 
@@ -140,6 +145,7 @@ export class LampLight {
     this.lamp.check();
     this.faces = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
     this.tops = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    this.feet = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
     this.levels = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
   }
 
@@ -160,7 +166,7 @@ export class LampLight {
     if (soft) gl.blendFunc(gl.ONE, gl.ONE);
     else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
     gl.enable(gl.SCISSOR_TEST);
-    const textures = { faces: this.faces, tops: this.tops, levels: this.levels };
+    const textures = { faces: this.faces, tops: this.tops, feet: this.feet, levels: this.levels };
     const same = {
       origin: [scene.ox, scene.oy], size: [w, h], zoom, px, soft: soft ? 1 : 0,
       map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
@@ -177,10 +183,12 @@ export class LampLight {
     gl.disable(gl.BLEND);
   }
 
-  private give({ n, side, heights, levels }: Tops): void {
+  private give({ n, side, heights, feet, levels }: Tops): void {
     const { gl } = this;
     gl.bindTexture(gl.TEXTURE_2D, this.tops);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, n, n, 0, gl.RG, gl.FLOAT, heights);
+    gl.bindTexture(gl.TEXTURE_2D, this.feet);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, n, n, 0, gl.RED, gl.FLOAT, feet);
     if (levels === this.levelsOf) return;
     this.levelsOf = levels;
     gl.bindTexture(gl.TEXTURE_2D, this.levels);

@@ -89,7 +89,7 @@ Deno.test("definition: the point under a finger is the one drawn there, in px of
 
 Deno.test("definition: each ground colour stays close to its palette colour", () => {
   const table = paletteTable();
-  assertEquals([PALETTE.length, new Set(PALETTE).size], [128, 128]);
+  assertEquals([PALETTE.length, new Set(PALETTE).size], [133, 133]);
   for (const tones of [TONES.grass, TONES.dirt, TONES.sand, TONES.stone]) {
     // the steps of the demonstrator are of grass and earth
     const sides = tones === TONES.grass || tones === TONES.dirt ? [tones[0].map((v) => v * 0.92 | 0)] : [];

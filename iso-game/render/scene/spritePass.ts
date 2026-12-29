@@ -16,6 +16,7 @@ import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
+import type { Trail } from "./effects/trail.ts";
 import type { LightFaces, Stand } from "./lightFaces.ts";
 import { LAMP_WIDE } from "./mood.ts";
 import { Tints } from "./tints.ts";
@@ -131,6 +132,10 @@ export class SpritePass {
   facePx = 2;
   /** The sun throws shadows in this picture: what stands is laid on the map of the tops by day too. */
   sun = false;
+  /** The plants are drawn as the pictures of the land hold them: none is seen through. */
+  private whole = false;
+  /** Where the walkers leave their steps in this picture; null: nowhere. */
+  trail: Trail | null = null;
   /** `faces`, when this picture has a night or a sun. */
   private lit: LightFaces | null = null;
   private dark = false;
@@ -197,6 +202,22 @@ export class SpritePass {
     let n = 0;
     for (const o of order) if (this.jobs[o % 0x100000].image) order[n++] = o;
     this.count = n;
+    this.paint(ctx, screen);
+  }
+
+  /** The plants held in the pictures of the land, alone (after `draw`): their shape, for the effects. */
+  plants(ctx: Ctx, screen: SceneScreen): void {
+    this.lit = null;
+    this.count = 0;
+    this.whole = true;
+    const { from, to } = screen.squares(LAND_SIDE);
+    for (let cx = from.cx; cx <= to.cx; cx++) {
+      for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
+        if (!this.ground.holds(cx, cy) || !screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
+        for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t, undefined, true);
+      }
+    }
+    this.whole = false;
     this.paint(ctx, screen);
   }
 
@@ -329,7 +350,7 @@ export class SpritePass {
     }
     // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole
     const behind = this.sight(screen) >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
-    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, Math.min(behind, this.veil.alpha(tx, ty)), false);
+    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, this.whole ? 1 : Math.min(behind, this.veil.alpha(tx, ty)), false);
   }
 
   /**
@@ -383,6 +404,7 @@ export class SpritePass {
     }
     if (s.tint) cell = this.tints.of(cell, s.tint);
     const z = this.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
+    if (this.trail && s.w === 1 && s.h === 1 && !liftAt(t, now)) this.trail.walk(s.id, x + 0.5, y + 0.5, z, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {

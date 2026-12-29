@@ -9,14 +9,14 @@ const store = (text: string | null) => storeOf.last = storeOf(text);
 
 Deno.test("a choice never made or broken takes its first values", () => {
   for (const bad of [null, "{", "null", "[]", '{"on":"yes","strength":"huge"}']) assertEquals(readEffects(store(bad)), { ...DEFAULT_EFFECTS }, String(bad));
-  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong", sunShadows: true });
+  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong", sunShadows: true, liveGrass: true });
 });
 
 Deno.test("kept off, the drawing is not even told; the switch keeps the strength", () => {
   const s = store('{"on":false,"strength":"light"}'), sent: unknown[] = [], fx = new NiceEffects(s, (w) => sent.push(w));
   assertEquals([fx.on, sent], [false, []]);
   fx.toggle();
-  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light", sunShadows: true }], { on: true, strength: "light", sunShadows: true }]);
+  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light", sunShadows: true, liveGrass: true }], { on: true, strength: "light", sunShadows: true, liveGrass: true }]);
   fx.toggle();
   assertEquals([fx.on, sent.length], [false, 2]);
 });
@@ -44,4 +44,11 @@ Deno.test("the sun's shadows are kept, repaired when broken, and sent to the wor
 Deno.test("its key serves nothing else, and its name in the store is its own", () => {
   assertEquals(ACTIONS.filter((a) => a.code === SWITCH_KEY), []);
   assert(EFFECTS_KEY !== "zeoiso-reglages");
+});
+
+Deno.test("the live grass is kept apart from the rest", () => {
+  const s = store('{"liveGrass":"no"}'), sent: { on: boolean; liveGrass?: boolean }[] = [], fx = new NiceEffects(s, (w) => sent.push(w));
+  assertEquals(sent[0].liveGrass, true);
+  fx.set({ liveGrass: false });
+  assertEquals([sent[1].on, sent[1].liveGrass, readEffects(s).liveGrass], [true, false, false]);
 });

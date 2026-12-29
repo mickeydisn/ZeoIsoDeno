@@ -4,7 +4,7 @@
  *
  * By family, so that large surfaces do not take everything: the ground and plants (the exact colours of the ground and
  * their ramps), their night versions (the multiply of mood.ts), then the buildings and people. K-means in OKLab, fixed
- * seed; 128 colours.
+ * seed; 128 colours, and a few greens more for the grass.
  */
 import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
@@ -14,6 +14,8 @@ import { toOklab } from "@iso-engine/asset/pixelPalette.ts";
 const ROOT = new URL("../../", import.meta.url).pathname;
 const CONFIGS = `${ROOT}iso-config/asset-manager`;
 const PICTURES = `${ROOT}img/asset-opti`;
+/** Between the greens of the ground: the grass (effects/shaders.ts) would jump from one to the other. */
+const GREENS = [0x51813a, 0x5c8a37, 0x85b74f, 0x8cbd53, 0x92c257];
 const TOTAL = 128, GROUND = 38, NIGHT = 24, PER_SHEET = 500;
 
 let seed = 20261227;
@@ -120,6 +122,7 @@ add(ground.map((c) => hex(atNight(c))));
 const everything = [...built, ...green].filter(() => random() < 0.5);
 add(cluster(everything.map((c) => atNight(c, random() < 0.7 ? 1 : 0.5)), day + NIGHT - colours.length, colours));
 add(cluster(built, TOTAL - colours.length, colours));
+add(GREENS);
 
 const sorted = colours.toSorted((a, b) => {
   const [l1] = toOklab(a >> 16, (a >> 8) & 255, a & 255), [l2] = toOklab(b >> 16, (b >> 8) & 255, b & 255);

@@ -2,9 +2,11 @@
  * The scene at night as the lamps see it (effects/lampLight.ts): what each px of the picture faces and how high it is, in a
  * small picture filled in the order things are drawn; and, for the shadows, how high things stand on each part of a
  * tile. Both from the light masks of the buildings (@iso-engine/asset/lightMask.ts); people, plants and what has no mask
- * are taken by their outline.
+ * are taken by their outline, but the shadows know the true volume of the plants and rocks (@iso-engine/asset/plantVolume.ts).
  */
 import { HEIGHTS, LIGHT_MASKS_PATH, LightMasks, type Mask, MASK_PX, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
+import { columnsOf, VOLUME_PARTS, type Volumes, VOLUMES_PATH } from "@iso-engine/asset/plantVolume.ts";
+import { DIR_TURNS } from "@iso-engine/iso/tileForm.ts";
 import { cellAnchor } from "@iso-engine/iso/cell.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
@@ -40,8 +42,11 @@ export interface Faces {
   data: Uint8Array<ArrayBuffer>;
 }
 
-/** What a thing is for the shadows: x, y (tiles) and level of its tops, from the point of the land it is drawn at. */
-type Pillars = Float32Array;
+/** What a thing is for the shadows: x, y (tiles), then the levels it starts and ends at, from the point of the land it is drawn at. `wide`: of one of them, tiles. */
+interface Pillars {
+  wide: number;
+  at: Float32Array;
+}
 
 /** The heights of what stands, seen from above: a square of the land. */
 export interface Tops {
@@ -55,12 +60,16 @@ export interface Tops {
   /** `n` x `n` parts of a tile, two numbers each: the height of what stands there, then 1; 0, 0: nothing. */
   n: number;
   heights: Float32Array<ArrayBuffer>;
+  /** For each part, the height it is empty under: the light passes below a crown. */
+  feet: Float32Array<ArrayBuffer>;
   /** The level of the ground, one number a tile. Another array when it changed. */
   levels: Float32Array<ArrayBuffer>;
 }
 
 /** Parts of a tile across at most, and of the whole square; it moves by so many tiles. */
 const PARTS = 4, MOST_PARTS = 768, SNAP = 8;
+/** Under the foot of a building: nothing passes there. */
+const DEEP_FOOT = 4;
 /** Levels a thing must rise to throw a shadow. */
 const LOW_THING = 1;
 
@@ -71,6 +80,13 @@ export async function readLightMasks(origin: string): Promise<LightMasks> {
   return new LightMasks(await zip(new Uint8Array(await reply.arrayBuffer()), new DecompressionStream("gzip")));
 }
 
+/** The file of the volumes. */
+export async function readVolumes(origin: string): Promise<Volumes> {
+  const reply = await fetch(`${origin}/${VOLUMES_PATH}`);
+  if (!reply.ok) throw new Error(`${VOLUMES_PATH}: status ${reply.status}`);
+  return JSON.parse(new TextDecoder().decode(await zip(new Uint8Array(await reply.arrayBuffer()), new DecompressionStream("gzip"))));
+}
+
 export class LightFaces {
   readonly picture: Faces = { px: FACE_PX, tops: null, w: 0, h: 0, data: new Uint8Array(0) };
   /** By name; null: no mask. */
@@ -79,7 +95,11 @@ export class LightFaces {
   /** By name and footprint; of the outlines, by cell. */
   private pillars = new Map<string, Pillars>();
   private round = new WeakMap<Cell, { tops: Pillars; crown: Pillars; up: number }>();
-  /** The sun throws the shadow of the crowns; the lamps, under them, that of the trunks. */
+  /** By name and size of a part; null: no volume. */
+  private grown = new Map<string, Pillars | null>();
+  /** Of the plants and rocks, once their file is there. */
+  volumes: Volumes | null = null;
+  /** Of what has no volume, the sun throws the shadow of a crown, the lamps that of a trunk. */
   sun = false;
   private bench = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
 
@@ -105,41 +125,45 @@ export class LightFaces {
     // the screen is a diamond on the land; what stands a little outside throws its shadow in
     const half = (screen.w / SX + screen.h / SY) / screen.zoom / 4 + SNAP, side = Math.min(MOST_PARTS, Math.ceil(2 * half / SNAP) * SNAP + SNAP);
     const x = Math.floor(((deep + across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2, y = Math.floor(((deep - across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2;
-    let parts = PARTS;
+    let parts = this.volumes ? VOLUME_PARTS : PARTS;
     while (parts > 1 && side * parts > MOST_PARTS) parts /= 2;
     const n = side * parts, old = this.picture.tops;
-    if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return void (old.heights.fill(0), old.highest = -Infinity);
+    if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return void (old.heights.fill(0), old.feet.fill(0), old.highest = -Infinity);
     const levels = new Float32Array(side * side);
     for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) levels[j * side + i] = this.land.level(x + i, y + j) - base;
-    this.picture.tops = { x, y, side, base, highest: -Infinity, n, heights: old?.n === n ? old.heights.fill(0) : new Float32Array(n * n * 2), levels };
+    this.picture.tops = { x, y, side, base, highest: -Infinity, n, heights: old?.n === n ? old.heights.fill(0) : new Float32Array(n * n * 2), feet: old?.n === n ? old.feet.fill(0) : new Float32Array(n * n), levels };
   }
 
   /** Puts a thing on the map of the tops. `x`, `y`: where it stands. */
   private rise(pillars: Pillars, x: number, y: number, z: number): void {
-    const t = this.picture.tops!, parts = t.n / t.side, X = (x - t.x) * parts, Y = (y - t.y) * parts;
-    for (let k = 0; k < pillars.length; k += 3) {
-      const i = Math.floor(X + pillars[k] * parts), j = Math.floor(Y + pillars[k + 1] * parts);
-      if (i < 0 || j < 0 || i >= t.n || j >= t.n) continue;
-      const at = (j * t.n + i) * 2, top = z + pillars[k + 2];
-      if (t.heights[at + 1] && t.heights[at] >= top - t.base) continue;
-      t.heights[at] = top - t.base, t.heights[at + 1] = 1;
-      if (top > t.highest) t.highest = top;
+    const t = this.picture.tops!, parts = t.n / t.side, { wide, at: all } = pillars, more = Math.max(1, Math.round(wide * parts)), edge = more > 1 ? wide / 2 : 0;
+    const X = (x - edge - t.x) * parts, Y = (y - edge - t.y) * parts, up = z - t.base;
+    for (let k = 0; k < all.length; k += 4) {
+      const i0 = Math.floor(X + all[k] * parts + 1e-3), j0 = Math.floor(Y + all[k + 1] * parts + 1e-3), low = up + all[k + 2], top = up + all[k + 3];
+      if (top + t.base > t.highest) t.highest = top + t.base;
+      for (let j = Math.max(0, j0); j < Math.min(t.n, j0 + more); j++) {
+        for (let i = Math.max(0, i0); i < Math.min(t.n, i0 + more); i++) {
+          const at = j * t.n + i, high = at * 2;
+          if (!t.heights[high + 1]) t.heights[high] = top, t.heights[high + 1] = 1, t.feet[at] = low;
+          else t.heights[high] = Math.max(t.heights[high], top), t.feet[at] = Math.min(t.feet[at], low);
+        }
+      }
     }
   }
 
   /** The tops of a mask whose first px is at (`left`, `top`) from the point it is drawn at (zoom 1). */
   private pillarsOf(mask: Mask, left: number, top: number): Pillars {
-    const best = new Map<string, [number, number, number]>(), px = MASK_PX / 2;
+    const best = new Map<string, [number, number, number, number]>(), px = MASK_PX / 2;
     for (let j = 0; j < mask.h; j++) {
       for (let i = 0; i < mask.w; i++) {
         const v = mask.px[j * mask.w + i], up = (v >> 3) / HEIGHTS * UNIT_LEVELS;
         if (!v || up < LOW_THING) continue;
         const across = (left + (i + .5) * px) / SX, deep = (-(top + (j + .5) * px) - up * LEVEL_PX) / SY, x = (deep + across) / 2, y = (deep - across) / 2;
         const key = `${Math.floor(x * PARTS)},${Math.floor(y * PARTS)}`, known = best.get(key);
-        if (!known || known[2] < up) best.set(key, [(Math.floor(x * PARTS) + .5) / PARTS, (Math.floor(y * PARTS) + .5) / PARTS, up]);
+        if (!known || known[3] < up) best.set(key, [(Math.floor(x * PARTS) + .5) / PARTS, (Math.floor(y * PARTS) + .5) / PARTS, -DEEP_FOOT, up]);
       }
     }
-    return Float32Array.from([...best.values()].flat());
+    return { wide: 1 / PARTS, at: Float32Array.from([...best.values()].flat()) };
   }
 
   /**
@@ -160,12 +184,31 @@ export class LightFaces {
       up = (ay - box.y0) / 2 - (last + 1) * px + wide / 2;
       x = (up / SY + across) / 2, y = (up / SY - across) / 2;
     }
-    if (tall > LOW_THING + .2) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) out.push(x + i * r / 2, y + j * r / 2, tall * .85);
+    if (tall > LOW_THING + .2) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) out.push(x + i * r / 2, y + j * r / 2, -DEEP_FOOT, tall * .85);
     const crown: number[] = [], R = Math.min(.42, mask.w * px / (3 * SX));
     if (tall > LOW_THING + .2) {
-      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 10) crown.push(x + i * R / 3, y + j * R / 3, tall * .92 * (1 - .045 * (i * i + j * j)));
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 10) crown.push(x + i * R / 3, y + j * R / 3, -DEEP_FOOT, tall * .92 * (1 - .045 * (i * i + j * j)));
     }
-    return { tops: Float32Array.from(out), crown: Float32Array.from(crown), up };
+    return { tops: { wide: 1 / PARTS, at: Float32Array.from(out) }, crown: { wide: 1 / PARTS, at: Float32Array.from(crown) }, up };
+  }
+
+  /** The true volume of a plant or a rock, in parts as small as the map's. */
+  private volumeOf(name: string): Pillars | null {
+    // not kept: the file may come later
+    if (!this.volumes) return null;
+    const { n, side } = this.picture.tops!, by = Math.max(1, VOLUME_PARTS * side / n), key = `${name} ${by}`;
+    let known = this.grown.get(key);
+    if (known !== undefined) return known;
+    const [, label, dir] = name.replace(/#.*/, "").match(/^(.+?)(?:_([NS][EW]))?$/) ?? [], volume = this.volumes[label];
+    known = null;
+    if (volume) {
+      const at = columnsOf(volume, DIR_TURNS[dir] ?? 0, by);
+      // from the middle of the tile, in units
+      for (let k = 0; k < at.length; k += 4) at[k] += .5, at[k + 1] += .5, at[k + 2] *= UNIT_LEVELS, at[k + 3] *= UNIT_LEVELS;
+      known = { wide: by / VOLUME_PARTS, at };
+    }
+    this.grown.set(key, known);
+    return known;
   }
 
   /** A cell drawn with its anchor at (x, y), standing on level `z`. Null: it is laid over another one (its lights, its sign). */
@@ -186,7 +229,8 @@ export class LightFaces {
     const mask = this.outline(cell);
     let round = this.round.get(cell);
     if (!round) this.round.set(cell, round = this.pillarOf(mask, cell, w, h));
-    this.stood(screen, this.sun ? round.crown : round.tops, x, y, z);
+    // a flame or a smoke stops no light
+    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), x, y, z);
     return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
   }
 
