@@ -8,13 +8,15 @@ import { LEVELS, PALETTE, paletteTable, toOklab } from "./pixelPalette.ts";
 export const NIGHT_COLOURS: readonly number[] = [
   0xb3db45, 0x245ba1, 0x3b809a, 0xfff956, 0xc5e9b1, 0x97bc3c, 0x2b678e, 0xffb848, 0x3cf1a0, 0x243573, 0xf66434, 0x194995,
   0x345334, 0x1a3327, 0x45939d, 0xcded50, 0xffff8d, 0xa3ca3f, 0x8bad3c, 0x30b386, 0xed9f4f, 0x6a86c8, 0x4c6b2f, 0x54afae, 0x2c4f36, 0x173a7c,
+  // the lawns, the trees and the earth under the moon: with less, all the greens fell on three
+  0x1d3b34, 0x20432e, 0x2e5532, 0x345b3b, 0x396341, 0x3f6c47, 0x45714e, 0x292423, 0x333132, 0x423c3a, 0x504c4d, 0x525558, 0x5b5c65,
 ];
 
 /** The step of the most light: there are TOP + 1. */
 export const TOP = 12;
 type V3 = [number, number, number];
 /** At full night, what a colour is multiplied by: the blue of the night, then the amber of a lamp; the steps lie between. */
-const MAIN: V3[] = [[.31, .41, .72], [.62, .57, .59], [.93, .83, .69], [1.18, 1.06, .80], [1.42, 1.26, .92]];
+const MAIN: V3[] = [[.45, .57, .86], [.70, .66, .68], [.93, .83, .69], [1.18, 1.06, .80], [1.42, 1.26, .92]];
 const STEPS: V3[] = Array.from({ length: TOP + 1 }, (_, i) => {
   const t = i / TOP * (MAIN.length - 1), k = Math.min(MAIN.length - 2, Math.floor(t));
   return MAIN[k].map((v, n) => v + (MAIN[k + 1][n] - v) * (t - k)) as V3;

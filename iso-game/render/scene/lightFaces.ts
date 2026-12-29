@@ -46,6 +46,8 @@ export interface Faces {
 interface Pillars {
   wide: number;
   at: Float32Array;
+  /** A round thing instead: its foot, how wide, how high, how much lower at its edge. Laid by the part of each square it covers, so its shadow slides as it walks. */
+  disk?: { x: number; y: number; r: number; tall: number; falls: number };
 }
 
 /** The heights of what stands, seen from above: a square of the land. */
@@ -57,7 +59,7 @@ export interface Tops {
   base: number;
   /** The highest of all, a level. */
   highest: number;
-  /** `n` x `n` parts of a tile, two numbers each: the height of what stands there, then 1; 0, 0: nothing. */
+  /** `n` x `n` parts of a tile, two numbers each: how much of it is covered (0 to 1), after the height of what stands there times that. `feet` too is times that. */
   n: number;
   heights: Float32Array<ArrayBuffer>;
   /** For each part, the height it is empty under: the light passes below a crown. */
@@ -94,7 +96,7 @@ export class LightFaces {
   private outlines = new WeakMap<Cell, Mask>();
   /** By name and footprint; of the outlines, by cell. */
   private pillars = new Map<string, Pillars>();
-  private round = new WeakMap<Cell, { tops: Pillars; crown: Pillars; up: number }>();
+  private round = new Map<string, { tops: Pillars; crown: Pillars; up: number }>();
   /** By name and size of a part; null: no volume. */
   private grown = new Map<string, Pillars | null>();
   /** Of the plants and rocks, once their file is there. */
@@ -136,6 +138,7 @@ export class LightFaces {
 
   /** Puts a thing on the map of the tops. `x`, `y`: where it stands. */
   private rise(pillars: Pillars, x: number, y: number, z: number): void {
+    if (pillars.disk) return this.roundOne(pillars.disk, x, y, z);
     const t = this.picture.tops!, parts = t.n / t.side, { wide, at: all } = pillars, more = Math.max(1, Math.round(wide * parts)), edge = more > 1 ? wide / 2 : 0;
     const X = (x - edge - t.x) * parts, Y = (y - edge - t.y) * parts, up = z - t.base;
     for (let k = 0; k < all.length; k += 4) {
@@ -144,9 +147,22 @@ export class LightFaces {
       for (let j = Math.max(0, j0); j < Math.min(t.n, j0 + more); j++) {
         for (let i = Math.max(0, i0); i < Math.min(t.n, i0 + more); i++) {
           const at = j * t.n + i, high = at * 2;
-          if (!t.heights[high + 1]) t.heights[high] = top, t.heights[high + 1] = 1, t.feet[at] = low;
+          if (t.heights[high + 1] < 1) t.heights[high] = top, t.heights[high + 1] = 1, t.feet[at] = low;
           else t.heights[high] = Math.max(t.heights[high], top), t.feet[at] = Math.min(t.feet[at], low);
         }
+      }
+    }
+  }
+
+  private roundOne({ x: dx, y: dy, r, tall, falls }: NonNullable<Pillars["disk"]>, x: number, y: number, z: number): void {
+    const t = this.picture.tops!, parts = t.n / t.side, X = (x + dx - t.x) * parts, Y = (y + dy - t.y) * parts, R = r * parts, up = z - t.base;
+    if (!tall) return;
+    t.highest = Math.max(t.highest, z + tall);
+    for (let j = Math.max(0, Math.floor(Y - R - 1)); j <= Math.min(t.n - 1, Y + R + 1); j++) {
+      for (let i = Math.max(0, Math.floor(X - R - 1)); i <= Math.min(t.n - 1, X + R + 1); i++) {
+        const far = Math.hypot(i + .5 - X, j + .5 - Y), part = Math.min(1, R + .5 - far), at = j * t.n + i;
+        if (part <= t.heights[at * 2 + 1]) continue;
+        t.heights[at * 2] = (up + tall * (1 - falls * Math.min(1, far / R) ** 2)) * part, t.heights[at * 2 + 1] = part, t.feet[at] = (up - DEEP_FOOT) * part;
       }
     }
   }
@@ -172,7 +188,7 @@ export class LightFaces {
    * the lamp too. `up`: px at zoom 1 its foot is above the point it is drawn at.
    */
   private pillarOf(mask: Mask, { box, shape }: Cell, w: number, h: number): { tops: Pillars; crown: Pillars; up: number } {
-    const px = MASK_PX / 2, tall = mask.h * px / LEVEL_PX, r = Math.min(.22, mask.w * px / (4 * SX)), out: number[] = [];
+    const px = MASK_PX / 2, tall = mask.h * px / LEVEL_PX, r = Math.min(.22, mask.w * px / (4 * SX));
     let x = w / 2, y = h / 2, up = (w + h) * SY / 2;
     const [ax, ay] = cellAnchor(shape, w, h), low: number[] = [];
     // the last rows of a picture may be empty
@@ -184,12 +200,8 @@ export class LightFaces {
       up = (ay - box.y0) / 2 - (last + 1) * px + wide / 2;
       x = (up / SY + across) / 2, y = (up / SY - across) / 2;
     }
-    if (tall > LOW_THING + .2) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) out.push(x + i * r / 2, y + j * r / 2, -DEEP_FOOT, tall * .85);
-    const crown: number[] = [], R = Math.min(.42, mask.w * px / (3 * SX));
-    if (tall > LOW_THING + .2) {
-      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 10) crown.push(x + i * R / 3, y + j * R / 3, -DEEP_FOOT, tall * .92 * (1 - .045 * (i * i + j * j)));
-    }
-    return { tops: { wide: 1 / PARTS, at: Float32Array.from(out) }, crown: { wide: 1 / PARTS, at: Float32Array.from(crown) }, up };
+    const R = Math.min(.42, mask.w * px / (3 * SX)), high = tall > LOW_THING + .2 ? tall : 0, at = new Float32Array(0);
+    return { tops: { wide: 0, at, disk: { x, y, r: r + .06, tall: high * .85, falls: 0 } }, crown: { wide: 0, at, disk: { x, y, r: R + .04, tall: high * .92, falls: .4 } }, up };
   }
 
   /** The true volume of a plant or a rock, in parts as small as the map's. */
@@ -227,8 +239,10 @@ export class LightFaces {
       return { mask: at, x: x + left * screen.zoom, y: y + top * screen.zoom, px: q, z, foot: null };
     }
     const mask = this.outline(cell);
-    let round = this.round.get(cell);
-    if (!round) this.round.set(cell, round = this.pillarOf(mask, cell, w, h));
+    // one for all the steps of a walk: its feet move at each, not its shadow
+    const who = name.replace(/(_[NS][EW])_\d+/, "$1");
+    let round = this.round.get(who);
+    if (!round) this.round.set(who, round = this.pillarOf(mask, cell, w, h));
     // a flame or a smoke stops no light
     if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), X, Y, z);
     return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };

@@ -81,3 +81,20 @@ Deno.test("the sun knows the volumes, with or without a direction in the name; a
   assertEquals(parts("fx_fire"), []);
   assert(parts("someone_S").length > 5, "the outline of who has no volume");
 });
+
+Deno.test("the shadow of a walker slides with it, a little at each px, and does not jump from part to part of a tile", () => {
+  const screen = { w: 640, h: 480, zoom: 1, ox: 320, oy: 400, view: { z: 0 } }, alpha = new Uint8ClampedArray(6 * 14 * 4).fill(255);
+  Object.assign(globalThis, { OffscreenCanvas: class { width = 64; height = 64; getContext = () => ({ canvas: this, clearRect() {}, drawImage() {}, getImageData: () => ({ data: alpha }) }); } });
+  const faces = new LightFaces({ named: () => null } as never, { level: () => 0 } as never);
+  // the middle of what is covered, for a walk of one px at a time
+  const across = Array.from({ length: 12 }, (_, i) => {
+    faces.begin(screen as never, 2);
+    faces.stand(screen as never, { name: `man_NE_${i % 4}`, box: { x0: 68, y0: 120, x1: 116, y1: 232 }, shape: { cw: 192, ch: 224 }, image: {}, sx: 0, sy: 0 } as never, 320 + i, 240, 1, 1, 0);
+    const t = faces.picture.tops!;
+    let sum = 0, all = 0;
+    for (let k = 0; k < t.n * t.n; k++) sum += (k % t.n - Math.floor(k / t.n)) * t.heights[k * 2 + 1], all += t.heights[k * 2 + 1];
+    return sum / all * t.side / t.n;
+  });
+  const steps = across.slice(1).map((v, i) => v - across[i]), mean = (across[11] - across[0]) / 11;
+  assert(mean > 0 && steps.every((d) => Math.abs(d - mean) < mean * .6), steps.join(" "));
+});

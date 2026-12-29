@@ -35,3 +35,10 @@ Deno.test("pixelNightLook: the day look with a softer tint at night 0, no glow n
   assertEquals([night.glow, night.vignette, night.clouds, night.colour, night.dark], [0, 0, 0, 1, [1, 1, 1]]);
   assert(night.relief > 0 && night.water > 0 && night.moon === 1 && day.moon === 0);
 });
+
+Deno.test("full night: the greens of the lawns and the trees stay apart, and none is nearly black", () => {
+  const t = nightTable(1), greens = PALETTE.flatMap((c, i) => ((c >> 8) & 255) > (c >> 16) * 1.15 && ((c >> 8) & 255) > (c & 255) * 1.5 ? [i] : []);
+  const seen = new Set(greens.map((i) => colour(t, 0, i)));
+  assert(greens.length > 12 && seen.size >= 8, `${seen.size} of ${greens.length}`);
+  for (const c of seen) assert(((c >> 8) & 255) >= 0x33, c.toString(16));
+});

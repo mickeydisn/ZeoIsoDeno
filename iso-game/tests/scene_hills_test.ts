@@ -4,9 +4,9 @@ import { SpritePass } from "../render/scene/spritePass.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH } from "../render/scene/veil.ts";
 
 /** Draws one picture: the hill of 3 levels on tile (9, 9), a tree on (10, 10), and `sprites`. */
-function draw(sprites: Record<string, unknown>[]) {
-  const hills: number[] = [], pictures: number[] = [];
-  const ctx = { globalAlpha: 1, drawImage() { pictures.push(this.globalAlpha); } };
+function draw(sprites: Record<string, unknown>[], apart = false) {
+  const hills: number[] = [], pictures: number[] = [], how: string[] = [];
+  const ctx = { globalAlpha: 1, globalCompositeOperation: "source-over", drawImage() { pictures.push(this.globalAlpha); } };
   Object.assign(globalThis, {
     OffscreenCanvas: class {
       getContext() {
@@ -17,7 +17,7 @@ function draw(sprites: Record<string, unknown>[]) {
   const level = (x: number, y: number) => x === 9 && y === 9 ? 3 : 0;
   const plant = { key: "tree", x: 10, y: 10, z: 0, up: 0 };
   const land = { level, levelAt: level, square: () => ({ things: [plant] }) };
-  const ground = { far: false, holds: () => false, paintOver: () => hills.push(ctx.globalAlpha) };
+  const ground = { far: false, holds: () => false, paintOver: () => (how.push(ctx.globalCompositeOperation), hills.push(ctx.globalAlpha)) };
   const cell = { box: { x0: 0, y0: 0, x1: 40, y1: 60 }, shape: { w: 40, h: 60 }, image: {}, sx: 0, sy: 0 };
   const sheets = { named: () => cell, cell: () => cell, has: () => true, touch() {} };
   const screen = {
@@ -34,8 +34,8 @@ function draw(sprites: Record<string, unknown>[]) {
     marks: new Map(),
     mood: { night: 0 },
   };
-  new SpritePass(land as never, ground as never, sheets as never).draw(ctx as never, screen as never, list as never, undefined, 0, 0);
-  return { hills, pictures };
+  new SpritePass(land as never, ground as never, sheets as never).draw(ctx as never, screen as never, list as never, undefined, 0, 0, undefined, apart);
+  return { hills, pictures, how, after: ctx.globalCompositeOperation };
 }
 
 const sprite = (id: string, clear: boolean) => ({ kind: "sprite", id, label: "bld_hut", x: 10, y: 10, w: 1, h: 1, dir: "NE", clear });
@@ -51,4 +51,11 @@ Deno.test("the hill before a building is painted again, seen through when it mus
   assert(seen.length > 0);
   assertEquals(new Set(seen), new Set([HILL_SEEN_THROUGH]));
   assertEquals(new Set(hidden), new Set([1]));
+});
+
+Deno.test("on a canvas of its own what stands is hidden by the hill, which is not painted there as a thing", () => {
+  const { how, after } = draw([sprite("b", false)], true);
+  assert(how.length > 0);
+  assertEquals([new Set(how), after], [new Set(["destination-out"]), "source-over"]);
+  assertEquals(new Set(draw([sprite("b", false)]).how), new Set(["source-over"]));
 });

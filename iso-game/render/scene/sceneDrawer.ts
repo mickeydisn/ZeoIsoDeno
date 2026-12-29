@@ -6,7 +6,7 @@
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import { turnedName, turnPoint } from "@iso-engine/iso/turn.ts";
-import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
+import type { SceneMark, LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
@@ -40,6 +40,8 @@ const EMPTY = "#22303a";
 const SIGNS_BACK_MS = 120;
 /** Milliseconds between two looks at the pieces that move off the screen. */
 const LOOK_AWAY = 100;
+/** The marks painted on the ground. */
+const LYING = new Set(["tiles", "radius", "route", "ghost"]);
 /** Seconds a picture counts for after a rest: a fade goes on from where it was. */
 const LONG = 0.1, SHORT = 1 / 30;
 
@@ -126,6 +128,8 @@ export class SceneDrawer {
   /** The screen of the last picture. */
   private screen: SceneScreen | null = null;
   private rest = false;
+  /** The marks of the ground, before what stands is taken out of them. */
+  private layer = new OffscreenCanvas(1, 1).getContext("2d")!;
   private pace = 0;
   /** Milliseconds of all the pictures since the last `stats`. */
   private whole = 0;
@@ -308,12 +312,16 @@ export class SceneDrawer {
     let more = this.still.draw(ctx, screen);
     lap("ground");
     // in a turn, nothing that speaks of the mouse or stands over the world is part of the pictures
-    const turning = this.bare || this.turning.running, ground = () => turning ? [...list.marks.values()].filter((m) => m.id !== "aim") : list.marks.values();
-    this.marks.under(ctx, screen, ground());
-    if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, ground()));
-    lap("marks");
-    this.items.draw(ctx, screen, list, now);
-    lap("items");
+    const turning = this.bare || this.turning.running, ground = () => turning ? [...list.marks.values()].filter((m) => m.id !== "aim") : [...list.marks.values()];
+    const low = () => {
+      this.marksUnder(ctx, screen, ground(), !!fx);
+      if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, ground()));
+      lap("marks");
+      this.items.draw(ctx, screen, list, now);
+      lap("items");
+    };
+    // with the effects what stands has its own canvas: the marks wait for the shape of what the ground holds
+    if (!fx) low();
     const hide = this.bare || this.turning.running ? this.player : undefined;
     const things = fx ? this.effects!.things() : ctx;
     if (this.pixel) things.imageSmoothingEnabled = false;
@@ -321,10 +329,12 @@ export class SceneDrawer {
     this.sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
     this.sprites.sun = !!fx && sunny(list.mood) && this.effects!.sunShadows;
     this.sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
-    this.sprites.draw(things, screen, list, this.player, now, dt, hide);
+    this.sprites.draw(things, screen, list, this.player, now, dt, hide, !!fx);
     if (fx) {
       const key = this.ground.far ? `${screen.ox} ${screen.oy} ${screen.zoom} ${screen.w} ${screen.h} ${this.ground.version}` : "";
       this.effects!.plants(key, (ctx) => this.sprites.plants(ctx, screen));
+      lap("sprites");
+      low();
       this.effects!.join();
     }
     lap("sprites");
@@ -362,6 +372,24 @@ export class SceneDrawer {
     const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     this.at = this.followed ? 0 : Math.min(later, this.due, this.sprites.atlas.due);
     return true;
+  }
+
+  /** The marks lying on the ground. Far away plants and houses are in the picture of the ground: the marks go behind them all the same. */
+  private marksUnder(ctx: OffscreenCanvasRenderingContext2D, screen: SceneScreen, marks: SceneMark[], fx: boolean): void {
+    if (!this.ground.far || !marks.some((m) => LYING.has(m.shape))) return this.marks.under(ctx, screen, marks);
+    const { layer } = this, { w, h } = screen;
+    if (layer.canvas.width !== w || layer.canvas.height !== h) layer.canvas.width = w, layer.canvas.height = h;
+    else layer.clearRect(0, 0, w, h);
+    this.marks.under(layer, screen, marks);
+    if (fx) this.effects!.uncover(layer);
+    else {
+      layer.globalCompositeOperation = "destination-out";
+      if (this.pixel) layer.imageSmoothingEnabled = false;
+      // each picture is laid as it is: one after the other they take away what they cover
+      this.sprites.plants(layer, screen);
+      layer.globalCompositeOperation = "source-over";
+    }
+    ctx.drawImage(layer.canvas, 0, 0);
   }
 
   /** The masks the lamps light the buildings by are there. Without a graphics card, their light stays a plain circle. */

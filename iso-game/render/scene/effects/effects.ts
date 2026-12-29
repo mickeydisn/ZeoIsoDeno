@@ -127,9 +127,10 @@ export class SceneEffects {
   keep(screen: SceneScreen, ratio: number, marks: ReadonlyMap<string, SceneMark>, draw: (ctx: Ctx, screen: SceneScreen) => void): void {
     this.keeps = [...marks.values()].some((m) => FLAT.has(m.shape));
     if (!this.keeps) return;
-    const w = Math.ceil(screen.w / KEEP), h = Math.ceil(screen.h / KEEP), kept = this.kept = sized(this.kept, w, h, true);
+    // pixel art: small already, and coarser its edges would tremble as the view moves
+    const k = this.pixel ? 1 : KEEP, w = Math.ceil(screen.w / k), h = Math.ceil(screen.h / k), kept = this.kept = sized(this.kept, w, h, true);
     kept.clearRect(0, 0, w, h);
-    draw(kept, screen.smaller(KEEP, ratio));
+    draw(kept, screen.smaller(k, ratio));
   }
 
   /** Where to draw what stands on the ground, alone. */
@@ -157,6 +158,14 @@ export class SceneEffects {
     g.imageSmoothingEnabled = !this.pixel;
     g.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
     draw(g);
+  }
+  /** Takes the plants and houses held in the ground out of `layer`, as large as the scene. */
+  uncover(layer: Ctx): void {
+    if (!this.plantsOf) return;
+    layer.globalCompositeOperation = "destination-out";
+    layer.imageSmoothingEnabled = !this.pixel;
+    layer.drawImage(this.grown!.canvas, 0, 0, this.size.w, this.size.h);
+    layer.globalCompositeOperation = "source-over";
   }
   /** What stands is drawn: it goes on the scene, and in small for its shape. */
   join(): void {

@@ -87,6 +87,8 @@ interface Job {
   shape: GrowShape | null;
   /** For the lamps. */
   stand: Stand | null;
+  /** Held by the picture of the land already, drawn again before a sprite. */
+  held: boolean;
 }
 
 export interface PlayerSpot {
@@ -163,7 +165,7 @@ export class SpritePass {
     this.hills.clear();
   }
 
-  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string): void {
+  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string, apart = false): void {
     this.count = 0;
     this.moving = false;
     this.wakeAt = Infinity;
@@ -198,7 +200,7 @@ export class SpritePass {
       else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
     this.landAgain(screen, spot);
-    this.paint(ctx, screen);
+    this.paint(ctx, screen, apart);
   }
 
   /** One sprite by itself, nothing of the land with it (after `draw`, whose picture it belongs to). */
@@ -303,6 +305,7 @@ export class SpritePass {
         const patches = this.before.get(tileKey(Math.round(t.x), Math.round(t.y))), first = this.count;
         if (!patches) continue;
         this.landThing(screen, t, player, true);
+        for (let i = first; i < this.count; i++) this.jobs[i].held = true;
         this.keepInside(first, [...patches].map((i) => this.patches[i]));
       }
     }
@@ -336,7 +339,7 @@ export class SpritePass {
       parts.forEach((p, k) => {
         const j = k ? this.next(0, 1) : this.jobs[i];
         if (k) this.order[this.count - 1] = place + this.count - 1;
-        j.image = image, j.alpha = alpha, j.stand = this.jobs[i].stand;
+        j.image = image, j.alpha = alpha, j.stand = this.jobs[i].stand, j.held = true;
         j.sx = sx + (p.l - dx) * kx, j.sy = sy + (p.t - dy) * ky, j.sw = (p.r - p.l) * kx, j.sh = (p.b - p.t) * ky;
         j.dx = p.l, j.dy = p.t, j.dw = p.r - p.l, j.dh = p.b - p.t;
       });
@@ -667,9 +670,10 @@ export class SpritePass {
     }
     // an integer: the depth in 1/64 tile, the rank, the number of the job
     this.order[i] = ((0x400000 - Math.round(depth * 64)) * 2 + rank) * 0x100000 + i;
-    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null, shape: null, stand: null };
+    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null, shape: null, stand: null, held: false };
     job.stand = this.stand;
     job.wire = job.shape = null;
+    job.held = false;
     return job;
   }
 
@@ -686,11 +690,21 @@ export class SpritePass {
     ctx.restore();
   }
 
-  private paint(ctx: Ctx, screen: SceneScreen): void {
+  /**
+   * `apart`: on a canvas that holds only what stands, laid later on the picture of the land. The hills and the held plants
+   * before a sprite are in that picture already: they take away what they hide of it. Painted again they would be things
+   * too, a rectangle without shadow nor grass that follows the walker.
+   */
+  private paint(ctx: Ctx, screen: SceneScreen, apart = false): void {
+    let out = false;
+    const hides = (on: boolean) => {
+      if (on !== out) ctx.globalCompositeOperation = (out = on) ? "destination-out" : "source-over";
+    };
     const order = this.order.subarray(0, this.count).sort();
     let alpha = 1;
     for (let i = 0; i < order.length; i++) {
       const j = this.jobs[order[i] % 0x100000];
+      hides(apart && !j.wire && !j.shape && (!j.image || j.held));
       if (j.wire) {
         if (alpha !== 1) ctx.globalAlpha = alpha = 1;
         paintWire(ctx, screen, this.land, j.wire);
@@ -715,6 +729,7 @@ export class SpritePass {
       ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
       if (j.stand && this.dark) this.lit?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
     }
+    hides(false);
     ctx.globalAlpha = 1;
     this.drawn = this.count;
   }

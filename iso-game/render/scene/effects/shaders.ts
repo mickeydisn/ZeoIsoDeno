@@ -706,6 +706,6 @@ void main() {
   vec2 edge = (uv - .5) * vec2(1., .9);
   c *= 1. - vignette * smoothstep(.12, .5, dot(edge, edge) * 1.25);
 
-  // the marks of the hand on the ground stay as they are
-  color = vec4(mix(c, plain, texture(keep, uv).a), 1.);
+  // the marks of the hand on the ground stay as they are; what stands before them keeps its light
+  color = vec4(mix(c, plain, texture(keep, uv).a * (1. - stand.a)), 1.);
 }`;
