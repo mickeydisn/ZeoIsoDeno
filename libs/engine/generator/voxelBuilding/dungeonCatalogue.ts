@@ -57,19 +57,18 @@ const NAMES: Record<string, string> = {
   temple: "Temple englouti", pyramid: "Pyramide à degrés", colossus: "Colosse", needle: "Aiguille noire", automaton: "Colosse de métal", reactor: "Réacteur mort", skyring: "Anneau brisé",
   // composed buildings
   howe: "Tertre habité", lodge: "Loge des anciens", henge: "Enclos de pierres", peristyle: "Péristyle", tombhall: "Salle des tombes", archive: "Archives",
-  hall: "Halle", kiln: "Four", shed: "Hangar", turbine: "Salle des turbines", vault: "Caveau d’alliage", tower: "Tour de bureaux",
   hab: "Quartier d’habitation", bunker: "Casemate", array: "Station d’antennes",
   // tall buildings and their annexes
-  sepulchre: "Maison des mille morts", clergy: "Maison forte du clergé", millworks: "Manufacture", highrise: "Tour éventrée", control: "Centre de contrôle",
-  pylon: "Pylône des rois", domeTomb: "Tour tombeau à coupole", steeple: "Grand clocher", apse: "Chapelle ronde", crucible: "Creuset géant", derrick: "Tour-grue", liftShaft: "Cage d’ascenseur",
-  pylonGrid: "Pylône électrique", radar: "Donjon radar", gantryTower: "Portique de lancement",
+  sepulchre: "Maison des mille morts", clergy: "Maison forte du clergé", control: "Centre de contrôle",
+  pylon: "Pylône des rois", domeTomb: "Tour tombeau à coupole", steeple: "Grand clocher", apse: "Chapelle ronde",
+  radar: "Donjon radar", gantryTower: "Portique de lancement",
 };
 const ADDON_NAMES: Record<string, string> = {
   barrow: "Long tumulus", dolmen: "Grand dolmen", totem: "Autel des idoles", cairn: "Cairn à degrés", bonehut: "Hutte d’os", menhirs: "Assemblée de menhirs", ossuary: "Charnier", greatTotem: "Grand totem",
   wagon: "Cercle de chariots", fire: "Cuisines",
   mausoleum: "Mausolée", obelisk: "Obélisques", shrine: "Sanctuaire", head: "Tête tombée", columns: "Colonnes brisées", arch: "Arche", sarcophagi: "Sarcophages",
-  relic: "Machine enfouie", furnace: "Haut fourneau", chimney: "Cheminée", boiler: "Chaudières", coil: "Bobine", horn: "Tour de refroidissement",
-  core: "Cœur d’anneau", wreck: "Étage de fusée", mast: "Antenne tombée", module: "Modules",
+  relic: "Machine enfouie", gears: "Rouages du colosse", limb: "Main du colosse", railcar: "Wagon renversé", semaphore: "Sémaphores",
+  wreck: "Étage de fusée", mast: "Antenne tombée", module: "Modules",
 };
 const DECOR_NAMES: Record<DungeonId, [string, string]> = {
   barrows: ["Perches à crânes", "Parterre aux pierres levées"], camp: ["Ballots et jarres", "Étendoir"], necropolis: ["Bassin", "Palmier"], cathedral: ["Stèles", "Bassin clos"],

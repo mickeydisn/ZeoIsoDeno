@@ -58,18 +58,6 @@ export const TALLS: Record<string, Tall> = {
     roof: { pitched: "verd", rib: "verdD", rise: 1.2 },
     crown: (_rng, z) => [box("sl", 0.8, 0.8, 1.6, 0, 0, z), frustum("verd", 0.62, 0.02, 1.9, 4, 0, 0, z + 1.6, 0.785), rod([0, 0, z + 3.4], [0, 0, z + 3.9], 0.035, 0.035, "black", 4), rod([-0.18, 0, z + 3.7], [0.18, 0, z + 3.7], 0.03, 0.03, "black", 4)],
   },
-  // age 5: the works of the foundry, rust and soot, floor on floor
-  millworks: {
-    wall: "oxB", trim: "soot", floor: "sootB", post: "steelB", hole: "soot", lit: "moltenB", storeys: 3, h: 1.35, broken: 0.4,
-    roof: { pitched: "steelB", rib: "soot", rise: 0.8 },
-    crown: (_rng, z) => [frustum("ox", 0.55, 0.4, 2.2, 10, 0.3, 0.3, z), cyl("hazard", 0.43, 0.18, 0.3, 0.3, z + 1.8, 10), cyl("soot", 0.46, 0.14, 0.3, 0.3, z + 2.2, 10), cyl("molten", 0.3, 0.04, 0.3, 0.3, z + 2.34, 10)],
-  },
-  // age 6: the office towers, concrete and copper, their floors laid bare
-  highrise: {
-    wall: "cement", trim: "cementD", floor: "alloyD", post: "alloyB", hole: "glassV", lit: "violet", storeys: 4, h: 1.15, broken: 0.45,
-    roof: { flat: "cementD", band: "copper" },
-    crown: (_rng, z) => [box("alloy", 1.3, 1.3, 0.8, 0, 0, z + 0.14), rod([0, 0, z + 0.9], [0, 0, z + 2.9], 0.08, 0.03, "alloyC", 5), orb("violetB", 0, 0, z + 2.95, 0.16)],
-  },
   // age 7: the blocks of the research centre, white with orange bands
   control: {
     wall: "white", trim: "orange7", floor: "navy", post: "whiteD", hole: "navy", lit: "cyan", storeys: 4, h: 1.2, broken: 0.45,
@@ -138,27 +126,6 @@ const pylon: Draw = (rng) => [...curb("limeD", "flag"), frustum("lime", 1.85, 1.
 /** Age 3: a round tomb tower under a dome of lapis. */
 const domeTomb: Draw = (rng) => [...curb("limeD", "flag"), cyl("limeB", 1.32, 2, 0, 0, 0.2, 14), cyl("limeC", 1.45, 0.18, 0, 0, 2.2, 14), cyl("lime", 1.05, 1.5, 0, 0, 2.38, 14), cyl("lapis", 1.2, 0.18, 0, 0, 3.88, 14),
   ...range(8).map((i) => cyl("limeC", 0.11, 1.5, Math.cos(i * 0.785) * 1.15, Math.sin(i * 0.785) * 1.15, 2.38, 7)), cyl("lapis", 1.05, 0.55, 0, 0, 4.06, 14, 0.9), cyl("lapis", 0.9, 0.6, 0, 0, 4.61, 14, 0.45), cyl("lapisB", 0.45, 0.3, 0, 0, 5.21, 14, 0.14), cyl("gold", 0.11, 0.8, 0, 0, 5.5, 7, 0.01), box("void", 0.6, 0.12, 1.2, 0, -1.29, 0.2), ...rubble(rng, ["limeB", "limeD"], 3)];
-/** Age 5: a great tank of molten metal on its legs. */
-const crucible: Draw = (rng) => [...curb("soot", "sootB"), ...[-1, 1].flatMap((s) => [-1, 1].map((t) => box("steelB", 0.28, 0.28, 2, s * 0.95, t * 0.95, 0.2))), cyl("soot", 0.35, 1.8, 0, 0, 0.2, 10),
-  frustum("oxB", 0.8, 1.35, 0.7, 12, 0, 0, 1.6), cyl("ox", 1.35, 2.2, 0, 0, 2.3, 12), ...[2.55, 3.3, 4.1].map((z) => cyl("soot", 1.42, 0.14, 0, 0, z, 12)), frustum("steelB", 1.38, 0.5, 0.7, 12, 0, 0, 4.5), cyl("hazard", 0.55, 0.16, 0, 0, 5.1, 12), cyl("molten", 0.4, 0.05, 0, 0, 5.26, 12), box("molten", 0.3, 0.08, 1.1, 0, -1.38, 2.7), rod([1.3, 0, 3], [1.3, -1, 0.3], 0.14, 0.14, "steel", 8), ...rubble(rng, ["slag", "oxB"], 4)];
-/** Age 5: a crane tower of girders, its jib over the works, a ladle hung. */
-const derrick: Draw = (rng) => {
-  const out: P = [...curb("soot", "quarry")], at = (s: number, t: number, z: number): Vec3 => [s * (1.15 - z * 0.11), t * (1.15 - z * 0.11), z];
-  for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod(at(s, t, 0.2), at(s, t, 5), 0.12, 0.09, "hazard", 4));
-  for (let z = 0.4; z < 4.9; z += 0.9) for (const s of [-1, 1]) out.push(rod(at(-1, s, z), at(1, s, z + 0.9), 0.05, 0.05, "soot", 4), rod(at(s, -1, z), at(s, 1, z + 0.9), 0.05, 0.05, "soot", 4), rod(at(-1, s, z), at(1, s, z), 0.05, 0.05, "hazard", 4), rod(at(s, -1, z), at(s, 1, z), 0.05, 0.05, "hazard", 4));
-  out.push(box("oxB", 1.4, 1.4, 0.9, 0, 0, 5), box("amber", 0.6, 0.06, 0.35, 0, -0.72, 5.35), box("soot", 1.6, 1.6, 0.14, 0, 0, 5.9), rod([0.6, 0, 6.1], [-1.4, -0.3, 6.4], 0.16, 0.1, "hazard", 4), box("soot", 0.7, 0.7, 0.55, 1.05, 0, 5.95), rod([0, 0, 6], [0, 0, 7], 0.08, 0.05, "soot", 4), rod([0, 0, 7], [-1.4, -0.3, 6.4], 0.025, 0.025, "steel", 4), rod([-1.25, -0.3, 6.35], [-1.25, -0.3, 4.2], 0.025, 0.025, "steel", 4), frustum("soot", 0.3, 0.45, 0.55, 10, -1.25, -0.3, 3.65), cyl("molten", 0.38, 0.05, -1.25, -0.3, 4.18, 10), ...rubble(rng, ["quarry", "ox"], 3));
-  return out;
-};
-/** Age 6: the stair and lift shaft, the tallest thing left standing, its landings lit. */
-const liftShaft: Draw = (rng) => [...curb("alloyD", "cementD"), box("cementD", 1.9, 1.9, 6, 0, 0, 0.2), ...range(5).flatMap((i) => [box("cement", 2.15, 2.15, 0.14, 0, 0, 1.2 + i * 1.1), box(i === 3 ? "violet" : "glassV", 0.4, 0.08, 0.6, 0, -0.98, 0.5 + i * 1.1)]),
-  box("copper", 0.22, 0.22, 6.3, -1.02, -1.02, 0.2), box("copper", 0.22, 0.22, 6.3, 1.02, -1.02, 0.2), box("alloy", 2.2, 2.2, 0.7, 0, 0, 6.2), box("violet", 2.24, 2.24, 0.12, 0, 0, 6.5), box("alloyB", 1, 1, 0.6, 0.3, 0.3, 6.9, 0.3), rod([-0.5, -0.4, 6.9], [-0.7, -0.5, 8.4], 0.06, 0.03, "copper", 4), ...rubble(rng, ["cement", "cementD"], 4)];
-/** Age 6: a pylon of the grid, a great coil and its violet crown. */
-const pylonGrid: Draw = (rng) => {
-  const out: P = [...curb("alloyD", "alloyB"), cyl("alloy", 1.3, 1.1, 0, 0, 0.2, 12), cyl("violet", 1.34, 0.12, 0, 0, 0.9, 12), cyl("cementD", 0.5, 3.4, 0, 0, 1.3, 10), ...range(6).map((i) => cyl(i % 3 === 2 ? "violet" : "copper", 1.2 - i * 0.11, 0.2, 0, 0, 1.6 + i * 0.5, 14))];
-  for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([s * 1.2, t * 1.2, 0.2], [s * 0.35, t * 0.35, 5.2], 0.11, 0.07, "alloyC", 5));
-  out.push(orb("violet", 0, 0, 5.2, 0.6), orb("violetB", 0, -0.35, 5.2, 0.35), ...[-1, 1].flatMap((s) => [rod([0, 0, 4.7], [s * 1.4, 0, 5.8], 0.09, 0.05, "alloy", 5), orb("violetB", s * 1.4, 0, 5.85, 0.14)]), ...rubble(rng, ["alloyB", "copper"], 4));
-  return out;
-};
 /** Age 7: a radar keep, a great dish on a drum. */
 const radar: Draw = (rng) => {
   const out: P = [...curb("pad", "burnt"), cyl("whiteB", 1.25, 2.6, 0, 0, 0.2, 14), cyl("orange7", 1.3, 0.2, 0, 0, 1.9, 14), cyl("navy", 1.28, 0.35, 0, 0, 2.8, 14), cyl("cyan", 1.31, 0.1, 0, 0, 2.92, 14), cyl("white", 1.4, 0.18, 0, 0, 3.15, 14), box("whiteD", 0.6, 0.6, 1.1, 0, 0.3, 3.33), box("burnt", 0.5, 0.1, 1.1, 0, -1.25, 0.2)];
@@ -177,4 +144,4 @@ const gantryTower: Draw = (rng) => {
   return out;
 };
 
-export const TALL_ANNEXES: Record<string, Draw> = { pylon, domeTomb, ...RICH_ANNEXES, crucible, derrick, liftShaft, pylonGrid, radar, gantryTower };
+export const TALL_ANNEXES: Record<string, Draw> = { pylon, domeTomb, ...RICH_ANNEXES, radar, gantryTower };

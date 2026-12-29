@@ -8,7 +8,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { CAMP_PLANS, type CampPlan, growHouse } from "./dungeonCamp.ts";
-import { growTown } from "./dungeonTown.ts";
+import { growTown, type TownId } from "./dungeonTown.ts";
 
 export type DungeonId = "barrows" | "camp" | "necropolis" | "cathedral" | "foundry" | "junction" | "launchsite";
 export type Cell = [number, number];
@@ -30,7 +30,7 @@ export interface DungeonThing {
   /** A grown building (age 2): the cells of its centre line and of its wing end (dungeonCamp.ts). */
   line?: Cell[];
   head?: Cell[];
-  /** A house of the town (age 4): its cut tiles as the quarter engine laid them (dungeonTown.ts). */
+  /** A house of a town (ages 4 to 6): its cut tiles as the quarter engine laid them (dungeonTown.ts). */
   tiles?: { x: number; y: number; name: string; turn: number }[];
 }
 export interface DungeonLayout {
@@ -147,17 +147,15 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
     age: 5, name: "La Forge du colosse", w: 110, h: 110, reach: 13, grow: 3, masses: 5,
     text: "Les caravanes venaient y dépecer les restes d’un géant de métal à genoux : halles crevées, fours éventrés et hangars réduits à leurs poutres autour d’un cœur encore chaud.",
     middle: { kind: "automaton", w: 10, h: 10 },
-    ends: [{ kind: "hall", w: 12, h: 9, blocks: GREAT[0], addon: "furnace" }, { kind: "kiln", w: 15, h: 9, blocks: GREAT[1], addon: "chimney" }, { kind: "shed", w: 12, h: 9, blocks: GREAT[2], addon: "boiler" }, { kind: "hall", w: 12, h: 9, blocks: GREAT[3], addon: "furnace" }],
-    tall: { kind: "millworks", annexes: ["crucible", "derrick"], n: 2 },
-    ruins: { types: ["hall", "kiln", "shed"], addons: ["furnace", "chimney", "boiler"], n: 10 },
+    town: true, ends: [],
+    ruins: { types: ["casthall", "firekilns", "beamshed"], addons: ["gears", "limb"], n: 0 },
   },
   junction: {
     age: 6, name: "La Cité du réacteur mort", w: 118, h: 118, reach: 16, grow: 4, masses: 5,
     text: "Une ville d’avant évacuée en une nuit : salles des turbines, caveaux d’alliage et tours de bureaux effondrées autour d’un réacteur dont la lueur violette ne s’éteint pas.",
     middle: { kind: "reactor", w: 10, h: 10 },
-    ends: [{ kind: "turbine", w: 12, h: 9, blocks: GREAT[0], addon: "coil" }, { kind: "vault", w: 15, h: 9, blocks: GREAT[1], addon: "horn" }, { kind: "tower", w: 12, h: 9, blocks: GREAT[2], addon: "core" }, { kind: "turbine", w: 12, h: 9, blocks: GREAT[3], addon: "coil" }],
-    tall: { kind: "highrise", annexes: ["liftShaft", "pylonGrid"], n: 2 },
-    ruins: { types: ["turbine", "vault", "tower"], addons: ["coil", "horn", "core"], n: 11 },
+    town: true, ends: [],
+    ruins: { types: ["turbinehall", "alloyvault", "officeblock"], addons: ["railcar", "semaphore"], n: 0 },
   },
   launchsite: {
     age: 7, name: "La Porte du ciel", w: 128, h: 128, reach: 20, grow: 5, masses: 5,
@@ -221,7 +219,7 @@ export const partsOf = (blocks: Cell[], x: number, y: number, addon?: string): N
  * The ruins laid tile by tile (voxelBuilding/kits/dungeonsCut.ts): no addon in their cells, their wing ends and angles
  * are of the cut shape; and no crossing of four ways, for which there is no tile.
  */
-export const CUT_KINDS: ReadonlySet<string> = new Set(["nave", "cloister", "crypt", "barracks", "depot", "bivouac"]);
+export const CUT_KINDS: ReadonlySet<string> = new Set(["nave", "cloister", "crypt", "casthall", "firekilns", "beamshed", "turbinehall", "alloyvault", "officeblock", "barracks", "depot", "bivouac"]);
 /** The cells without their crossings: one arm of each is dropped. */
 function uncross(cells: Cell[]): Cell[] {
   const next = ([x, y]: Cell, has: Set<string>) => SIDES.map(([dx, dy]): Cell => [x + dx, y + dy]).filter((c) => has.has(key(c)));
@@ -458,7 +456,7 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
   const { floor, paths, add, stamp, court, way, works, clear, claim } = grower(rng);
 
   // a town grows of itself, centre after centre: its ground is what was laid for it
-  const town = def.town ? growTown(Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way }) : null;
+  const town = def.town ? growTown(id as TownId, Math.floor(subRng(seed, `town ${salt}`)() * 0x7fffffff), rng, { floor, paths, court, way }) : null;
   if (!def.town) claim(def.middle, -Math.floor(def.middle.w / 2), -Math.floor(def.middle.h / 2)), court(0, 0, 10);
 
   // the arms of the star: the first two bear the gates, south and west
@@ -646,8 +644,7 @@ function throwLayout(id: DungeonId, seed: number, salt: string): DungeonLayout {
     }
     for (const s of town?.stamps ?? []) {
       const tiles = rect(s.x, s.y, s.w, s.d);
-      if (s.kind === "dneedle") put(def.middle.kind, s.x, s.y, s.w, s.d, 0, rect(0, 0, s.w, s.d), true);
-      else if (s.kind === "drelic") put("relic", s.x, s.y, s.w, s.d, 0, rect(0, 0, s.w, s.d), false);
+      if (s.thing) put(s.thing, s.x, s.y, s.w, s.d, 0, rect(0, 0, s.w, s.d), s.thing === def.middle.kind);
       else add(tiles, places), add(tiles, taken);
     }
     // the ways to the doors, made two wide
