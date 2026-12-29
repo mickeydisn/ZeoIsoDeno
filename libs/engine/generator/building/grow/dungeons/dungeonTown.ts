@@ -6,39 +6,14 @@
  * dungeon's (dungeonGraph.ts). Its halls, works and pieces are those of its file (dungeons/*.json). Pure.
  */
 import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growTypes.ts";
-import type { Body } from "../research/bodies.ts";
 import { type DungeonId, type DungeonSize, LAYOUT, type Place, PLACES, type Range } from "./dungeonConfig.ts";
+import { familyOf, type Town as Grown, townOf } from "../places/placeGrowing.ts";
 import { researchGrow } from "../research.ts";
-import { type Family, familyWith, type SiteKind } from "../quarters/siteKinds.ts";
+import type { Family } from "../quarters/siteKinds.ts";
 import { cap } from "../research/researchTiles.ts";
 
 type Spot = [number, number];
 
-const hall = (more: Partial<SiteKind>): SiteKind => ({ age: 4, w: 3, d: 3, tall: 2, how: "hall", gives: "place", ...more });
-const whole = (w: number, d: number, tall: number): SiteKind => ({ age: 4, w, d, tall, gives: "study" });
-
-/** The family of a place (the engine is asked at its age 4 for all: only the drawings differ). */
-export function familyOf({ halls, work, greats, pieces }: Place, manners: Family["manners"] = { trees: 0, around: true }): Family {
-  const kinds: Record<string, SiteKind> = {
-    [work.stamp]: whole(...work.size, 6),
-    ...Object.fromEntries(greats.map((g) => [g.stamp, whole(...g.size, 6)])),
-    dplace: whole(9, 9, 0),
-    dcour: whole(7, 6, 0),
-    ...Object.fromEntries(pieces.map((p) => [p.stamp, whole(3, 3, 1)])),
-  };
-  const bodies: Record<string, Body> = {};
-  for (const [row, head, bend, fork] of Object.values(halls)) {
-    kinds[row] = hall({});
-    kinds[head] = hall({ roof: row, head: 3, tall: 3 });
-    kinds[bend] = hall({ roof: row, tower: { [row]: { at: 0 } }, only: "Turn", tall: 3 });
-    kinds[fork] = hall({ roof: row, tower: { [row]: { at: 0 } }, only: "Fork", tall: 4 });
-    bodies[row] = { roof: row, plain: 0, cycle: true };
-    bodies[head] = { roof: row, plain: 0, head: 3 };
-    bodies[bend] = { roof: row, plain: 0, tower: [row], joint: "Turn" };
-    bodies[fork] = { roof: row, plain: 0, tower: [row], joint: "Fork" };
-  }
-  return { ...familyWith(kinds, { 4: "dparvis" }, manners), bodies };
-}
 const FAMILIES = Object.fromEntries(Object.entries(PLACES).map(([id, place]) => [id, familyOf(place)])) as Record<DungeonId, Family>;
 
 /** What is asked for about the middle: the great work and its place first. */
@@ -54,19 +29,7 @@ function unitsOf({ halls, pieces }: Place, i: number): string[] {
 /** Tiles from the middle the place never passes. */
 const REACH = 64;
 
-export interface TownTile {
-  x: number;
-  y: number;
-  name: string;
-  turn: number;
-}
-export interface Town {
-  /** The houses: their cut tiles, those that hang together. */
-  houses: { kind: string; tiles: TownTile[] }[];
-  /** What stands whole: its kind, its tile of lowest x and y, its size; `thing`: what is drawn there (a place: none). */
-  stamps: { kind: string; thing?: string; x: number; y: number; w: number; d: number }[];
-  /** The ways the engine laid to the doors. */
-  ways: Spot[];
+export interface Town extends Grown {
   /** The centres it grew about, one after the other, the middle apart. */
   hearts: Spot[];
 }
@@ -101,7 +64,7 @@ function fill(floor: Set<string>, box: readonly string[]): void {
  * stands alone and the buildings, from what it had. Null: there is no room even to start.
  */
 export function growTown(id: DungeonId, seed: number, rng: () => number, ground: Ground, size: DungeonSize = "large"): Town | null {
-  const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.greats, ...place.pieces];
+  const place = PLACES[id], family = FAMILIES[id];
   const { floor, paths, court, way } = ground, at = (x: number, y: number) => `${x},${y}`;
   const box = Array.from({ length: (2 * REACH + 1) ** 2 }, (_, i) => at(i % (2 * REACH + 1) - REACH, Math.floor(i / (2 * REACH + 1)) - REACH));
   const ask: GrowAsk = { config: "", seed, reach: REACH, blocked: [], units: [] };
@@ -182,44 +145,5 @@ export function growTown(id: DungeonId, seed: number, rng: () => number, ground:
     if (stands(greats[0].stamp)) greats.shift();
   }
 
-  return { ...townOf(id, made), hearts };
-}
-
-/** The houses, what stands whole and the ways, read from what the engine has grown. */
-export function townOf(id: DungeonId, made: Extract<GrowAnswer, { ok: true }>): Omit<Town, "hearts"> {
-  const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.greats, ...place.pieces];
-  const at = (x: number, y: number) => `${x},${y}`;
-  const tiles = new Map<string, TownTile>(), paved = new Map<string, Spot>(), stamps: Town["stamps"] = [];
-  for (const [x, y, n, turn] of made.closed) {
-    if (/^D[a-z]+(End|Line|Turn|Fork|Head)\d$/.test(made.names[n])) tiles.set(at(x, y), { x, y, name: made.names[n], turn });
-    else if (/^Ground/.test(made.names[n])) paved.set(at(x, y), [x, y]);
-  }
-  // what stands whole is told by its tiles in order, the first marked 0
-  let last: { kind: string; cells: Spot[] } | undefined;
-  const flush = () => {
-    if (!last) return;
-    const xs = last.cells.map((c) => c[0]), ys = last.cells.map((c) => c[1]), x = Math.min(...xs), y = Math.min(...ys);
-    const thing = standing.find((s) => s.stamp === last!.kind)?.thing;
-    stamps.push({ kind: last.kind, thing, x, y, w: Math.max(...xs) - x + 1, d: Math.max(...ys) - y + 1 });
-  };
-  for (const [x, y, n] of made.grown) {
-    const m = made.names[n].match(/^([A-Z][a-z]+)Lone(\d+)$/), kind = m && Object.keys(family.kinds).find((k) => cap(k) === m[1]);
-    if (!kind) continue;
-    if (m[2] === "0") flush(), last = { kind, cells: [] };
-    last!.cells.push([x, y]);
-  }
-  flush();
-
-  const houses: Town["houses"] = [], seen = new Set<string>();
-  for (const [k, first] of tiles) {
-    if (seen.has(k)) continue;
-    const house = [first];
-    seen.add(k);
-    for (const { x, y } of house) {
-      for (const n of [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)]) if (tiles.has(n) && !seen.has(n)) seen.add(n), house.push(tiles.get(n)!);
-    }
-    const kind = Object.keys(place.halls).find((k) => house.some((t) => place.halls[k].some((hall) => t.name.startsWith(cap(hall)))))!;
-    houses.push({ kind, tiles: house });
-  }
-  return { houses, stamps, ways: [...paved.values()] };
+  return { ...townOf(place, made), hearts };
 }

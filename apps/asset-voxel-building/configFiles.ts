@@ -41,12 +41,11 @@ export async function readState() {
   // what the 2D sheet of each model holds depends on the rules (its age, its levels): as the bake tool says it
   const { rules } = checkRules(JSON.parse(await readGameText()));
   const sheets = rules ? ruleModels(rules.builds, rules.items) : [];
-  // the wave collapse buildings, and the villages of Iso game 2 where each stands
+  // the wave collapse buildings
   const waves = Object.entries((await readBuildings()).configs).map(([id, c]) => ({
     id,
     name: c.name,
     game: !!c.game,
-    villages: (rules?.neighbours ?? []).filter((n) => n.buildings?.some((b) => b.config === id)).map((n) => n.name),
   }));
   // the sheets Iso game 2 draws its buildings and things from
   const groups = (await readAssetConfFiles()).map((f) => f.config).filter((g) => /^(Single|life)_/.test(g.group));

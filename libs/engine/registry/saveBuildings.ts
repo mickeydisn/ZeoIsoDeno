@@ -1,6 +1,6 @@
 /**
  * The generated buildings of Iso game 2: which configs the rules name and who uses them, which of them stand in a
- * saved game (growing buildings and the buildings of the trade villages), and example and random orders for a growing one.
+ * saved game (the growing buildings), and example and random orders for a growing one.
  * Read only, pure.
  */
 import { createRng } from "../core/rng.ts";
@@ -8,9 +8,8 @@ import { growRoom } from "../game/growing.ts";
 import { isCourtTarget } from "../game/growTypes.ts";
 import type { GrowKind, GrowsDef } from "../game/growTypes.ts";
 import type { GameState, Placed, Rules } from "../game/types.ts";
-import type { NeighbourDef, VillageBuilding } from "../game/worldTypes.ts";
 
-export type ConfigUse = { by: "build"; id: string; name: string; age: number; grows: GrowsDef; decor: string[] } | { by: "village"; id: string; name: string; age: number; spec: VillageBuilding };
+export type ConfigUse = { id: string; name: string; age: number; grows: GrowsDef; decor: string[] };
 
 /** Config id -> the rules that name it. */
 export function buildingUses(rules: Rules): Map<string, ConfigUse[]> {
@@ -18,8 +17,7 @@ export function buildingUses(rules: Rules): Map<string, ConfigUse[]> {
   const add = (config: string, use: ConfigUse) => out.set(config, [...out.get(config) ?? [], use]);
   // the kinds that work as a decor build does
   const decor = new Set(rules.builds.flatMap((b) => b.role === "decor" ? [b.id] : []));
-  for (const b of rules.builds) if (b.grows) add(b.grows.config, { by: "build", id: b.id, name: b.name, age: b.age ?? 1, grows: b.grows, decor: b.grows.kinds.flatMap((k) => k.gives?.work && decor.has(k.gives.work.build) ? [k.id] : []) });
-  for (const n of rules.neighbours ?? []) for (const spec of n.buildings ?? []) add(spec.config, { by: "village", id: n.id, name: n.name, age: n.age, spec });
+  for (const b of rules.builds) if (b.grows) add(b.grows.config, { id: b.id, name: b.name, age: b.age ?? 1, grows: b.grows, decor: b.grows.kinds.flatMap((k) => k.gives?.work && decor.has(k.gives.work.build) ? [k.id] : []) });
   return out;
 }
 
@@ -45,8 +43,6 @@ export interface GrownBuilding {
 
 export interface SavedBuildings {
   grown: GrownBuilding[];
-  /** The villages of the age reached, with the buildings that stand there. */
-  villages: { def: NeighbourDef; choice?: string }[];
   /** The other buildings (no config: a picture each), how many of each. */
   others: { build: string; name: string; n: number }[];
 }
@@ -75,9 +71,7 @@ export function savedBuildings(save: Record<string, unknown>, rules: Rules): Sav
       units: [...count.values()].reduce((a, n) => a + n, 0), tiles: p.grow?.grown.length ?? 0, ...box(shown),
     });
   }
-  const villages = s.planet ? [] : (rules.neighbours ?? []).filter((n) => n.buildings?.length && n.age <= s.age)
-    .map((def) => ({ def, choice: s.neighbours?.[def.id]?.choice }));
-  return { grown, villages, others: [...others.values()].sort((a, b) => a.name.localeCompare(b.name)) };
+  return { grown, others: [...others.values()].sort((a, b) => a.name.localeCompare(b.name)) };
 }
 
 /**

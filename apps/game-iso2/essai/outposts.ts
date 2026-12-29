@@ -1,6 +1,6 @@
 /**
- * The picture of the outposts, every people on two seeds each, headless, in the game's iso view, drawn from the tiles of
- * outpostScene; with a list of peoples, one seed each, side by side:
+ * The picture of the outposts, every people small and large, headless, in the game's iso view, drawn from the tiles of
+ * outpostScene; with a list of peoples, large, side by side:
  *   deno run -A --no-check --config deno.json apps/game-iso2/essai/outposts.ts [out.png] [seed] [people,people]
  */
 import { subRng } from "../../../libs/engine/asset/voxelEnv/params.ts";
@@ -8,8 +8,8 @@ import type { modelFaces } from "../../../libs/engine/asset/voxelEnv/stylize.ts"
 import { projectModel, renderMesh } from "../../../libs/engine/asset/voxelEnv/render.ts";
 import { groundAround } from "../../../libs/engine/game/groundSets.ts";
 import { COATS } from "../../../libs/engine/game/terraform.ts";
-import { type Outpost, outpostLayout } from "../../../libs/engine/generator/building/grow/families/outpostGraph.ts";
-import type { OutpostPeople } from "../../../libs/engine/generator/building/grow/families/outpostKinds.ts";
+import { lastStep, type Outpost, outpostLayout } from "../../../libs/engine/generator/building/grow/outposts/outpostGraph.ts";
+import type { OutpostPeople } from "../../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { facesMesh } from "../../../libs/engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace } from "../../../libs/engine/generator/voxelBuilding/types.ts";
 import { rock } from "../../../libs/engine/generator/voxelBuilding/kits/homesTools.ts";
@@ -105,7 +105,7 @@ function draw(people: OutpostPeople, seed: number, size: number): Raster {
 
 const PEOPLES: OutpostPeople[] = ["forest_folk", "reed_fishers", "high_miners", "coast_salters", "dune_nomads", "foundry_hills", "relay_station", "hidden_lab"];
 const asked = Deno.args[2]?.split(",") as OutpostPeople[] | undefined;
-const rows = asked ? [asked.map((people) => draw(people, seed, 12))] : PEOPLES.map((people) => [0, 1].map((i) => draw(people, seed + i, [10, 12][i])));
+const rows = asked ? [asked.map((people) => draw(people, seed, lastStep(people)))] : PEOPLES.map((people) => [1, lastStep(people)].map((step) => draw(people, seed, step)));
 const W = Math.max(...rows.map((r) => r.reduce((n, p) => n + p.width, 0))), heights = rows.map((r) => Math.max(...r.map((p) => p.height)));
 const H = heights.reduce((a, b) => a + b, 0);
 const sheet = new Raster(W, H);

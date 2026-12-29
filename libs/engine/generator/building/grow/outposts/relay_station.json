@@ -1,0 +1,38 @@
+{
+  "age": 6,
+  "work": { "thing": "rlyEar", "size": [3, 3] },
+  "halls": {
+    "rlystation": { "row": "rhall", "head": "rdynamo", "bend": "rwatch", "fork": "rmast" },
+    "rlywire": { "row": "rwire", "head": "rdrums", "bend": "rwheel", "fork": "rcoil" },
+    "rlycrystal": { "row": "rgem", "head": "rprism", "bend": "rdisc", "fork": "rheart" }
+  },
+  "pieces": [
+    { "thing": "rlyFire", "size": [2, 2], "walked": true },
+    { "thing": "rlyBattery", "size": [2, 2] },
+    { "thing": "rlyWorkshop", "size": [2, 2] },
+    { "thing": "rlyPump", "size": [2, 2] },
+    { "thing": "rlyDishes", "size": [2, 2] },
+    { "thing": "rlyPines", "size": [2, 2] },
+    { "thing": "rlyPath", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "rlyFalseTree", "size": [1, 1] },
+    { "thing": "rlyPool", "size": [3, 2] },
+    { "thing": "rlyPods", "size": [3, 2] },
+    { "thing": "rlyTreePost", "size": [2, 2] },
+    { "thing": "rlyMail", "size": [3, 1] },
+    { "thing": "rlyShrooms", "size": [2, 2] },
+    { "thing": "rlyNet", "size": [2, 2] },
+    { "thing": "rlyBunker", "size": [2, 2] },
+    { "thing": "rlyLog", "size": [3, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["rlystation", "work", "rlyFire", "rlywire", "turret"]},
+      {"flag": {"angle": 180, "distance": 11, "spread": [14, 2]}, "units": ["way", "rlystation.head", "rlycrystal", "rlyBattery", "rlyPines", "rlyPath", "rlyFalseTree"]},
+      {"flag": {"angle": 70, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "rlywire", "rlywire.head", "rlyPool", "rlyWorkshop", "rlyLog"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "rlycrystal", "rlycrystal.head", "rlyDishes", "rlyNet", "rlyBunker", "rlyPump"]},
+      {"flag": {"angle": 125, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "rlystation", "rlystation.bend", "rlywire", "rlyPods", "rlyTreePost", "rlyMail", "rlyShrooms", "rlyFalseTree"]}
+    ]
+  }
+}

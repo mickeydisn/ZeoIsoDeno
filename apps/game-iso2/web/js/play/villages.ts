@@ -1,5 +1,5 @@
 /**
- * The neighbour villages that stand in buildings: grown and sited when the player comes near (a far one costs
+ * The outposts of the neighbour villages: grown and sited when the player comes near (a far one costs
  * nothing), then what of them is drawn, lit and walked into. Sited once for a game: nothing is saved.
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
@@ -24,7 +24,7 @@ const ITEM_PX = 39;
 const WALL_IN = 0.25, WALL_OUT = 0.45;
 
 type Parts = VillagePlan["parts"];
-/** Grows the parts of a village (its outpost, else its buildings); answers once, later. */
+/** Grows the parts of a village (its outpost); answers once, later. */
 export type Grow = (def: NeighbourDef, done: (parts: Parts) => void) => void;
 
 /** The worker that grows them, started with the first one asked for. */
@@ -37,7 +37,7 @@ export function growInWorker(): Grow {
       worker.onmessage = ({ data }: MessageEvent<{ id: string; parts: Parts }>) => waiting.get(data.id)?.(data.parts);
     }
     waiting.set(def.id, done);
-    worker.postMessage({ id: def.id, specs: def.buildings });
+    worker.postMessage({ id: def.id, spec: def.outpost });
   };
 }
 
@@ -68,7 +68,7 @@ export class Villages {
     let more = false;
     if (s.planet) return more;
     for (const def of rules.neighbours ?? []) {
-      if (!def.buildings?.length || def.age > s.age || this.done.has(def.id)) continue;
+      if (!def.outpost || def.age > s.age || this.done.has(def.id)) continue;
       const at = placeOf(s, rules, def);
       if (Math.hypot(at.x - me.x, at.y - me.y) > NEAR) continue;
       const parts = this.grown.get(def.id);
@@ -76,7 +76,7 @@ export class Villages {
         this.grown.set(def.id, "asked");
         this.grow(def, (made) => this.grown.set(def.id, made));
       } else if (parts !== "asked") {
-        const site = this.land().siteVillage({ id: def.id, name: def.name, at, parts }, s);
+        const site = this.land().siteVillage({ id: def.id, name: def.name, at, seed: def.outpost.seed, parts }, s);
         this.done.set(def.id, site);
         if (site) this.land().setVillages(this.sites), more = true;
       }

@@ -5,7 +5,7 @@ import type { BuildingRecipe } from "@iso-engine/generator/building/assemble/typ
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import { type LayoutTile, villageLayout } from "@iso-engine/generator/building/villageLayout.ts";
+import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
 import { exampleOrder, orderSizes, randomOrder } from "@iso-engine/registry/saveBuildings.ts";
 import type { SaveList, Standing } from "./saves.ts";
@@ -91,7 +91,6 @@ export class StageView {
   private standing(cfg: BuildingConfig, b: Standing): Made {
     return this.layout(cfg, b.key, () => {
       const normal = normalizeConfig(structuredClone(cfg));
-      if ("village" in b) return { tiles: villageLayout(normal, b.village), text: `${b.title}: seed ${b.village.seed}, size ${b.village.size ?? "own"}` };
       const g = b.grown.placed.grow;
       if (!g?.grown.length) return { tiles: [], text: `${b.title}: not grown yet` };
       return { tiles: layoutOf(normal, g.names, g.grown, g.closed), text: `${b.title} as saved: ${b.grown.units} units, ${b.grown.w}×${b.grown.h}` };
@@ -202,7 +201,7 @@ export class StageView {
     const sizes = flat.config ? buildingSizes(flat.config) : [];
     const size = sizes.find((s) => s.name === prefs.size) ?? sizes[Math.floor(sizes.length / 2)];
     const set = (p: Record<string, unknown>) => (studio.setPrefs(p), studio.renderStage());
-    const use = this.saves.uses.get(current)?.flatMap((u) => u.by === "build" ? [u] : [])[0], grows = use?.grows;
+    const use = this.saves.uses.get(current)?.[0], grows = use?.grows;
     const standing = this.saves.standing?.config === current ? this.saves.standing : null;
     if (this.modeFor !== current) {
       // another config: its own order and default view ("In the save" stays on the building picked there)

@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { reachable, type VillagePlan, villageSite } from "../villageSite.ts";
+import { type VillagePlan, villageSite } from "../villageSite.ts";
 import type { LayoutTile } from "../../building/villageLayout.ts";
 
 /** A house of 3 x 3 in a fence with one gate to the south. */
@@ -10,16 +10,15 @@ for (let x = -3; x <= 3; x++) {
     if (house || fence) layout.push({ x, y, items: [{ key: house ? "3d-house_a_NE" : "3d-fence_a_NE", up: 0, ox: 0, oy: 0 }], solid: house ? "house" : x === 0 && y === -3 ? null : "fence" });
   }
 }
-const plan: VillagePlan = { id: "v", name: "V", at: { x: 100, y: 100 }, parts: [{ spec: { config: "a", seed: 1, dx: 0, dy: 0, role: "trade" }, layout }] };
+const plan: VillagePlan = { id: "v", name: "V", at: { x: 100, y: 100 }, seed: 1, parts: [layout] };
 const none = () => ({ solid: new Set<string>(), paths: new Set<string>() });
 const flat = { level: () => 10, water: () => false };
 
-Deno.test("a village stands at its place on flat ground, with a way in to the trading house", () => {
+Deno.test("a village stands at its place on flat ground", () => {
   const site = villageSite(plan, flat, none())!;
   assertEquals(site.at, { x: 100, y: 100 });
   assertEquals(site.trade, { x: 100, y: 100 });
   assertEquals(site.earth, {});
-  assert(reachable(site.tiles, site.tiles.filter((t) => t.solid === "house")));
 });
 
 Deno.test("it goes round water and what is built, the same every time, and eases its ground", () => {

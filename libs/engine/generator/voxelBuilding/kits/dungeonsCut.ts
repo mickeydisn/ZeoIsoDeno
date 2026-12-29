@@ -6,12 +6,7 @@
  * built one tile long, so a block never crosses a seam. A chapel ends a wing (`Head`), a round chevet takes a bend
  * and a bell tower a T (`tower`), of the same stone as the great annexes (dungeonsRichThings.ts). Pure.
  */
-import { subRng } from "../../../asset/voxelEnv/params.ts";
-import { type Body, type Core, shapeBodies } from "../../building/grow/research/bodies.ts";
-import { cap } from "../../building/grow/research/researchTiles.ts";
 import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
-import { tone } from "../dungeonScene.ts";
-import type { ColoredFace } from "../types.ts";
 import { DUNGEON_PALETTE } from "./dungeons.ts";
 import { BARROWS_JOINED, HENGE_PARTS, HOWE_PARTS, LODGE_PARTS } from "./dungeonsBarrows.ts";
 import { CAMP_BUILDINGS } from "./dungeonsCutCamp.ts";
@@ -23,23 +18,14 @@ import { CASEMATE_PARTS, FIELD_PARTS, LAB_PARTS, LAUNCH_JOINED } from "./dungeon
 import { ARCHIVE_PARTS, NECRO_JOINED, PERI_PARTS, TOMB_PARTS } from "./dungeonsNecropolis.ts";
 import { arch, brazier, COURSE, face, H, type Hole, heap, lancet, masonry, mossAt, move, pick, range, roots, skull, STONES, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
-import { cutPolys, polysOf, slabOf } from "./researchTools.ts";
+import { slabOf } from "./researchTools.ts";
+import { at, bent, type CutBuilding, cutSet, type Spot, ways } from "./cutKit.ts";
+export type { CutShape } from "./cutKit.ts";
 
-/** A ruin laid as a cut shape: the kinds `shapeBodies` reads, and the words of the inventory. */
-export interface CutRuin {
+/** A ruin laid as a cut shape. */
+export interface CutRuin extends CutBuilding {
   /** The dungeon it stands in. */
   dungeon: DungeonId;
-  /** A cross of four ways has tiles too, drawn by the annex of the T. */
-  cross?: boolean;
-  /** Its own rows, ends, bends and Ts. */
-  kind: string;
-  /** What ends a wing, takes a bend, takes a T. */
-  head: string;
-  bend: string;
-  fork: string;
-  name: string;
-  /** The three rows of its `Line`. */
-  looks: readonly string[];
 }
 export const CUT_RUINS: Readonly<Record<string, CutRuin>> = {
   mounds: { dungeon: "barrows", kind: "dbhowe", head: "dbbarrow", bend: "dbcairn", fork: "dbdolmen", name: "La galerie du tertre", looks: ["sous son tertre", "effondrée", "à la chambre ouverte"] },
@@ -64,12 +50,6 @@ export const CUT_RUINS: Readonly<Record<string, CutRuin>> = {
   ...Object.fromEntries(Object.entries(CAMP_BUILDINGS).map(([id, b]) => [id, b.ruin])),
 };
 const camp = Object.values(CAMP_BUILDINGS);
-export const CUT_BODIES: Readonly<Record<string, Body>> = Object.fromEntries(Object.values(CUT_RUINS).flatMap((r): [string, Body][] => [
-  [r.kind, { roof: r.kind, plain: 0, cycle: true }],
-  [r.head, { roof: r.kind, plain: 0, head: 3 }],
-  [r.bend, { roof: r.kind, plain: 0, tower: [r.kind], joint: "Turn" }],
-  [r.fork, { roof: r.kind, plain: 0, tower: [r.kind], joint: "Fork" }],
-]));
 export const CUT_NAMES: Readonly<Record<string, string>> = {
   dbhowe: "Galerie du tertre", dbbarrow: "Long tumulus", dbcairn: "Cairn à degrés", dbdolmen: "Grand dolmen",
   dblodge: "Loge des anciens", dbbonehut: "Hutte d’os", dbtotem: "Autel des idoles", dbsmoke: "Maison des fumées",
@@ -322,101 +302,18 @@ const PARTS: Readonly<Record<string, (rng: Rng, at: number) => Primitive[]>> = {
 /** The parts of what joins a ruin: the whole 3x3 each. */
 const JOINED: Readonly<Record<string, Record<string, (rng: Rng) => Primitive[]>>> = { dchapel: { Head: chapel }, dapse: { Turn: chevet }, dsteeple: { Fork: belfry }, ...CLOISTER_JOINED, ...CRYPT_JOINED, ...FOUNDRY_JOINED, ...JUNCTION_JOINED, ...LAUNCH_JOINED, ...NECRO_JOINED, ...BARROWS_JOINED, ...Object.assign({}, ...camp.map((b) => b.joined)) };
 const OWN: Readonly<Record<string, typeof PARTS>> = { dnave: PARTS, dcloister: CLOISTER_PARTS, dcrypt: CRYPT_PARTS, dfhall: FOUNDRY_PARTS, dfkiln: KILN_PARTS, dfshed: SHED_PARTS, djturb: TURBINE_PARTS, djvault: VAULT_PARTS, djoffice: OFFICE_PARTS, dllab: LAB_PARTS, dlcasemate: CASEMATE_PARTS, dlfield: FIELD_PARTS, dnperi: PERI_PARTS, dntomb: TOMB_PARTS, dnarch: ARCHIVE_PARTS, dbhowe: HOWE_PARTS, dblodge: LODGE_PARTS, dbhenge: HENGE_PARTS, ...Object.assign({}, ...camp.map((b) => b.own)) };
-/** Every tile there is, ruin by ruin. */
-export const CUT_TILES: readonly { name: string; ruin: string; kind: string; part: string; index: number }[] = Object.entries(CUT_RUINS)
-  .flatMap(([ruin, r]) => [r.kind, r.head, r.bend, r.fork].flatMap((kind) => Object.keys(OWN[kind] ?? JOINED[kind]).flatMap((part) => range(part === "End" ? 3 : 9).map((index) => ({ name: `${cap(kind)}${part}${index}`, ruin, kind, part, index })))));
-
-type Polys = ReturnType<typeof polysOf>;
-const drawn = new Map<string, Polys>();
-/** Of the mortar behind the blocks only the long faces show, in their joints: the rest is left out, to stay light. */
-const lean = (polys: Polys): Polys => polys.filter(({ pts, role }) => {
-  if (role !== "dMortar") return true;
-  const span = (i: number) => Math.max(...pts.map((p) => p[i])) - Math.min(...pts.map((p) => p[i]));
-  return span(2) > 0.05 && Math.hypot(span(0), span(1)) > 0.31;
-});
+const CUT = cutSet({ ruins: CUT_RUINS, names: CUT_NAMES, own: OWN, joined: JOINED, palette: DUNGEON_PALETTE });
+export const CUT_BODIES = CUT.bodies;
+export const CUT_TILES = CUT.tiles;
 /** The faces of one tile ("DnaveLine4") at turn 0, about its middle. */
-export function cutTile(name: string): Polys {
-  const [, first, rest, part, n] = /^(D)([a-z]+)(End|Line|Turn|Fork|Head|Cross)(\d)$/.exec(name)!, kind = first.toLowerCase() + rest;
-  const i = +n, col = i % 3, at = Math.floor(i / 3), line = part === "Line";
-  // a row of a line is one tile long: the middle row of a module of its own
-  const id = `${kind} ${part}${line ? at : ""}`;
-  if (!drawn.has(id)) drawn.set(id, lean(polysOf(OWN[kind] ? OWN[kind][part](subRng(7, `cut ${id}`), at) : JOINED[kind][part](subRng(7, `cut ${id}`)))));
-  return cutPolys(drawn.get(id)!, 3, 3, col, line ? 1 : at);
-}
-
+export const cutTile = CUT.tile;
 /** The faces of a tile turned `q` quarters and set on the cell (x, y), in tiles from the corner of the picture. */
-export function cutTileFaces(name: string, q = 0, x = 0, y = 0): ColoredFace[] {
-  const c = [1, 0, -1, 0][q], s = [0, 1, 0, -1][q];
-  return cutTile(name).map(({ pts, role }, n) => {
-    const z = pts.reduce((a, p) => a + p[2], 0) / pts.length, k = (0.82 + 0.18 * Math.max(0, Math.min(1, z * 1.6))) * (0.97 + ((n * 7919) % 61) / 1000);
-    return { pts: pts.map(([a, b, h]): Vec3 => [a * c - b * s + x + 0.5, a * s + b * c + y + 0.5, h]), color: tone(DUNGEON_PALETTE[role] ?? "#ff00ff", k) };
-  });
-}
-
-export interface CutShape {
-  id: string;
-  name: string;
-  line: [number, number][];
-  /** Its first three cells are what ends the wing. */
-  head?: true;
-  /** An annex in each bend and on each T. */
-  annexes?: true;
-}
-/** `n` cells from (x, y), one step (dx, dy) at a time. */
-const go = (n: number, x: number, y: number, dx: number, dy: number): [number, number][] => range(n).map((i) => [x + i * dx, y + i * dy]);
-const ELL = [...go(5, 0, 0, 1, 0), ...go(4, 4, 1, 0, 1)], TEE = [...go(7, 0, 0, 1, 0), ...go(4, 3, 1, 0, 1)];
-const U = [...go(5, 0, 0, 0, 1), ...go(6, 1, 4, 1, 0), ...go(5, 7, 4, 0, -1)];
+export const cutTileFaces = CUT.tileFaces;
 /** The shapes shown for a ruin. */
-export function cutShapes(ruin: string): CutShape[] {
-  const r = CUT_RUINS[ruin], [head, bend, fork] = [r.head, r.bend, r.fork].map((k) => CUT_NAMES[k].toLowerCase());
-  return ([
-    { id: "I3", name: "Droit, 3 de long", line: go(3, 0, 0, 1, 0) },
-    { id: "I7", name: "Droit, 7 de long", line: go(7, 0, 0, 1, 0) },
-    { id: "L", name: "En L", line: ELL },
-    { id: "T", name: "En T", line: TEE },
-    { id: "head", name: `Aile finie : ${head}`, line: go(7, 0, 0, 1, 0), head: true },
-    { id: "bend", name: `En L, dans l’angle : ${bend}`, line: ELL, annexes: true },
-    { id: "fork", name: `En T : ${fork}`, line: TEE, annexes: true },
-    { id: "all", name: `En U : ${head}, deux fois ${bend}`, line: U, head: true, annexes: true },
-    ...r.cross ? [{ id: "cross", name: `En croix : ${fork}`, line: [...go(7, 0, 3, 1, 0), ...go(3, 3, 0, 0, 1), ...go(3, 3, 4, 0, 1)], annexes: true }] : [],
-  ] as CutShape[]).map((s) => ({ ...s, id: `${ruin}-${s.id}` }));
-}
-
-type Spot = [number, number];
-const at = ([x, y]: Spot) => `${x},${y}`;
-/** The ways that go on from a cell of a line, N, E, S, W. */
-const ways = (has: ReadonlySet<string>, [x, y]: Spot) => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => has.has(at([x + dx, y + dy])));
-const bent = ([n, e, s, w]: boolean[]) => +n + +e + +s + +w === 2 && !(n && s) && !(e && w);
-
-/** A house on a centre line, as the game would lay it: the tiles it stands on, each with its name and turn. */
-function lay(r: CutRuin, line: Spot[], head: Spot[], annexed: (p: Spot) => boolean): { x: number; y: number; name: string; turn: number }[] {
-  const has = new Set(line.map(at)), heads = head.map(at);
-  const cores = new Map<string, Core>(line.map((p) => {
-    const w = ways(has, p), many = w.filter(Boolean).length, row = heads.indexOf(at(p));
-    const tower = !annexed(p) ? undefined : many > 2 ? r.fork : bent(w) ? r.bend : undefined;
-    return [at(p), { kind: row < 0 ? r.kind : r.head, unit: row < 0 ? 0 : 1, ...(row < 0 ? {} : { head: row }), ...(tower ? { tower } : {}) }];
-  }));
-  const tiles = shapeBodies(cores, CUT_BODIES).tiles;
-  // a cross: laid as a T, its nine tiles then take those of the cross
-  if (r.cross) {
-    for (const [x, y] of line.filter((p) => ways(has, p).every(Boolean))) {
-      const unit = tiles.get(at([x, y]))!.unit;
-      for (let i = 0; i < 9; i++) tiles.set(at([x + i % 3 - 1, y + Math.floor(i / 3) - 1]), { name: `${cap(r.fork)}Cross${i}`, turn: 0, unit });
-    }
-  }
-  return [...tiles].map(([k, t]) => {
-    const [x, y] = k.split(",").map(Number);
-    return { x, y, name: t.name, turn: t.turn };
-  });
-}
-
+export const cutShapes = CUT.shapes;
 /** A shape of a ruin laid: its tiles and all their faces. */
-export function cutShape(ruin: string, shape: CutShape): { laid: { x: number; y: number; name: string; turn: number }[]; tiles: Spot[]; faces: ColoredFace[] } {
-  // one tile of room all round: the line is widened to three
-  const line = shape.line.map(([x, y]): Spot => [x + 1, y + 1]);
-  const laid = lay(CUT_RUINS[ruin], line, shape.head ? line.slice(0, 3) : [], () => !!shape.annexes);
-  return { laid, tiles: laid.map((t): Spot => [t.x, t.y]), faces: laid.flatMap((t) => cutTileFaces(t.name, t.turn, t.x, t.y)) };
-}
+export const cutShape = CUT.shape;
+export const DUNGEON_CUT = CUT;
 
 /**
  * A ruin of the dungeon on its cells of three by three (`cells`, in cells; no crossing of four ways): the line goes
@@ -438,5 +335,5 @@ export function cutRuin(ruin: string, cells: readonly Spot[]): { x: number; y: n
     }
     if (many > 2 || bent(w)) joints.push(at([x, y]));
   }
-  return lay(CUT_RUINS[ruin], line, head, (p) => joints.indexOf(at(p)) % 2 === 0);
+  return CUT.lay(ruin, line, head, (p) => joints.indexOf(at(p)) % 2 === 0);
 }

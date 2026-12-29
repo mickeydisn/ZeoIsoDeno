@@ -116,7 +116,6 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
     if (!config) return void ask(out.noConfig, id, from);
     for (const { tile } of tilesOf(config)) for (const v of tile.variants ?? []) for (const a of v.assets) need(itemAsset(a.key), `${from}: config "${id}"`);
   }
-  for (const n of rules.neighbours ?? []) for (const b of n.buildings ?? []) wave(b.config, `${fileOf("neighbours", n.id)}: village "${n.name}"`);
 
   // ---- goods and their icons
   for (const item of rules.items) {

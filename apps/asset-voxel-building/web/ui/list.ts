@@ -23,7 +23,6 @@ export class BuildingList {
   /** The kind (0, 1), the place of the sub-group in it, its name. */
   private heading(item: Item): [number, number, string] {
     if (item.kind === "wave") {
-      if (item.uses[0]?.startsWith("Trade")) return [1, 0, "Trade villages of Iso game 2"];
       return item.uses.length ? [1, 1, "Creation mode"] : [1, 2, "Not in a game"];
     }
     if (item.kind === "code") return [0, 2, `No 3D, drawn by code: ${item.heading.toLowerCase()}`];

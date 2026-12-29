@@ -21,8 +21,6 @@ export interface Wave {
   name: string;
   /** Placed by hand in the creation mode. */
   game: boolean;
-  /** The villages of Iso game 2 (rules `neighbours[].buildings`) where it stands. */
-  villages: string[];
 }
 
 export type Item = { id: string; label: string; games: GameId[]; /** Words the search finds too. */ words: string } & (
@@ -67,8 +65,8 @@ export function itemsOf(buildings: SingleBuilding[], use: GameUse, groups: TypeA
     ...models,
     ...drawn,
     ...waves.map((w): Item => ({
-      kind: "wave", id: waveId(w.id), label: w.name, games: w.game || w.villages.length ? ["game-iso2"] : [], words: w.villages.join(" "), config: w.id,
-      uses: [...w.villages.length ? [`Trade village of Iso game 2: ${w.villages.join(", ")}`] : [], ...w.game ? ["Creation mode"] : []],
+      kind: "wave", id: waveId(w.id), label: w.name, games: w.game ? ["game-iso2"] : [], words: "", config: w.id,
+      uses: w.game ? ["Creation mode"] : [],
     })),
   ];
 }

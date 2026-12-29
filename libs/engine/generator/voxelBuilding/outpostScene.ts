@@ -1,20 +1,22 @@
 /**
  * An outpost drawn tile by tile, so that the game can bake one sprite per tile: the layout of
- * building/grow/families/outpostGraph.ts in the blocks and the style of its people (kits/outposts.ts). Faces that cross the edge
- * of a tile are cut there. Pure, the same for the same (people, seed, size).
+ * building/grow/outposts/outpostGraph.ts, its buildings laid case by case (kits/outpostsCut.ts), its blocks and ornaments
+ * and the style of its people (kits/outposts.ts, outpostsDecor.ts). Faces that cross the edge of a tile are cut there.
+ * Pure, the same for the same (people, seed, step).
  */
 import { subRng } from "../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../asset/voxelEnv/stylize.ts";
-import { blockTiles, type Outpost, outpostLayout } from "../building/grow/families/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../building/grow/families/outpostKinds.ts";
-import { type CellHouse, cellHouseDraw } from "./kits/forestHouses.ts";
+import { type Outpost, outpostLayout, type OutpostPiece, pieceTiles } from "../building/grow/outposts/outpostGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "../building/grow/outposts/outpostConfig.ts";
 import { OUTPOST_BLOCKS, OUTPOST_PALETTE, OUTPOST_STYLES, outpostGround } from "./kits/outposts.ts";
+import { OUTPOST_CUTS } from "./kits/outpostsCut.ts";
+import { OUTPOST_DECOR } from "./kits/outpostsDecor.ts";
 import type { ColoredFace } from "./types.ts";
 
 type V = [number, number, number];
 type Prims = Parameters<typeof modelFaces>[0];
 
-/** What stops a walker: a house (with its add-ons and turrets) or the fence; null: open (ways, court, gate, yards). */
+/** What stops a walker: a house or a block ("house"), or the fence; null: open (ways, places, gate, the blocks one walks over). */
 export type OutpostSolid = "house" | "fence" | null;
 export interface OutpostSceneTile {
   /** The tile, from the outpost centre. */
@@ -28,14 +30,13 @@ export interface OutpostSceneTile {
 }
 
 /** The faces of these primitives, coloured from the outpost palette, darker near the ground. */
-export function outpostPaint(prims: Prims, rng: () => number, place: (p: V) => V = (p) => p, mirror = false, bare?: ReadonlySet<string>): ColoredFace[] {
+export function outpostPaint(prims: Prims, rng: () => number, place: (p: V) => V = (p) => p, bare?: ReadonlySet<string>): ColoredFace[] {
   // `bare`: the roles of the soil, not drawn when they lie flat on it: the ground of the place is under
   return modelFaces(prims).filter((f) => !bare?.has(f.role) || f.pts.some((p) => p[2] > 0.035)).map((f) => {
     const hex = OUTPOST_PALETTE[f.role] ?? "#ff00ff", z = f.pts.reduce((s, p) => s + p[2], 0) / f.pts.length;
     const k = (0.87 + 0.13 * Math.max(0, Math.min(1, z * 2))) * (0.97 + rng() * 0.06);
     const color = [1, 3, 5].map((i) => Math.min(1, (parseInt(hex.slice(i, i + 2), 16) / 255) * k)) as V;
-    const pts = f.pts.map((p) => place(p as V));
-    return { pts: mirror ? pts.reverse() : pts, color };
+    return { pts: f.pts.map((p) => place(p as V)), color };
   });
 }
 
@@ -45,48 +46,42 @@ export function outpostOrigin(o: Outpost): [number, number] {
   return [mid(0), mid(1)];
 }
 
-/** House `i` of an outpost: the ground under it, its footing and itself; `rng` shades its faces. */
-export function outpostHouse(people: OutpostPeople, h: CellHouse, i: number, seed: number, rng: () => number): ColoredFace[] {
-  const style = OUTPOST_STYLES[people];
-  const stains = new Set([style.soil, ...style.spots.filter((r) => r !== "earth" && r !== "roughB")]), bare = style.under === "open" ? stains : new Set([style.soil]);
-  return [
-    ...h.cells.flatMap(([x, y]) => outpostPaint(outpostGround(style, style.under, subRng(seed, `under ${x},${y}`)), rng, ([a, b, c]) => [a + x + 0.5, b + y + 0.5, c], false, bare)),
-    ...outpostPaint(style.base?.(h, subRng(seed, `base ${i}`)) ?? [], rng),
-    ...outpostPaint(style.hall?.(h, subRng(seed, `house ${i}`), i) ?? cellHouseDraw(h, subRng(seed, `house ${i}`), style.house), rng, ([a, b, c]) => [a, b, c + (style.floor ?? 0)]),
-  ];
+/** The drawing of a thing by its name, about the middle of its footprint, its front to -y. */
+export function outpostThing(people: OutpostPeople, kind: string): (rng: () => number) => Prims {
+  const draw = kind === "turret" ? OUTPOST_STYLES[people].turret : OUTPOST_BLOCKS[kind] ?? OUTPOST_DECOR[people]?.find((d) => d.id === kind)?.draw;
+  if (!draw) throw new Error(`no drawing of ${kind} for ${people}`);
+  return draw;
 }
+
+/** The roles of the ground of a people, which is laid under the outpost: its soil, and its stains. */
+const stainsOf = (people: OutpostPeople) => {
+  const { soil, spots } = OUTPOST_STYLES[people];
+  return { soil: new Set([soil]), stains: new Set([soil, ...spots.filter((r) => r !== "earth" && r !== "roughB")]) };
+};
+
+const pieceFaces = (people: OutpostPeople, p: OutpostPiece, seed: number, rng: () => number): ColoredFace[] =>
+  // turned, its front looks to -x
+  outpostPaint(outpostThing(people, p.kind)(subRng(seed, `${p.kind} ${p.x},${p.y}`)), rng, ([x, y, z]) => p.turn ? [y + p.x + p.w / 2, -x + p.y + p.h / 2, z] : [x + p.x + p.w / 2, y + p.y + p.h / 2, z], stainsOf(people).stains);
 
 /** The whole outpost in the tiles of the layout. */
 function wholeFaces(o: Outpost, seed: number): ColoredFace[] {
-  const faces: ColoredFace[] = [], rng = subRng(seed, `scene ${o.people}`), style = OUTPOST_STYLES[o.people];
+  const faces: ColoredFace[] = [], rng = subRng(seed, `scene ${o.people}`), style = OUTPOST_STYLES[o.people], cuts = OUTPOST_CUTS[o.people];
   const put = (list: ColoredFace[]) => { for (const f of list) faces.push(f); };
   const at = (dx: number, dy: number, dz = 0) => ([x, y, z]: V): V => [x + dx, y + dy, z + dz];
   const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
-  const built = new Set(o.blocks.flatMap((b) => blockTiles(b).map(key))), paths = new Set(o.paths.map(key)), square = new Set(o.square.map(key));
-  const walk = new Set([...paths, ...square]);
+  const paths = new Set(o.paths.map(key)), square = new Set(o.square.map(key)), walk = new Set([...paths, ...square]);
+  const built = new Set([...o.houses.flatMap((h) => h.tiles.map((t) => key([t.x, t.y]))), ...o.pieces.flatMap(pieceTiles).map(key)]);
+  for (const h of o.houses) for (const t of h.tiles) put(cuts.tileFaces(t.name, t.turn, t.x, t.y));
+  for (const p of o.pieces) put(pieceFaces(o.people, p, seed, rng));
   // the soil of the people, and its stains: the ways keep their own
-  const soil = new Set([style.soil]), stains = new Set([style.soil, ...style.spots.filter((r) => r !== "earth" && r !== "roughB")]);
-  o.houses.forEach((h, i) => {
-    for (const [x, y] of h.cells) built.add(`${x},${y}`);
-    put(outpostHouse(o.people, h, i, seed, rng));
-  });
-  o.turrets.forEach(([x, y]) => {
-    built.add(`${x},${y}`);
-    put(outpostPaint(outpostGround(style, style.under, subRng(seed, "turret")), rng, at(x + 0.5, y + 0.5), false, style.under === "open" ? stains : soil));
-    put(outpostPaint(style.turret(subRng(seed, "turret")), rng, at(x + 0.5, y + 0.5)));
-  });
+  const { soil, stains } = stainsOf(o.people);
   for (const [x, y] of o.ground) {
     const k = `${x},${y}`;
     if (built.has(k)) continue;
     const what = square.has(k) ? "square" : paths.has(k) ? "path" : "open";
     const alongX = (walk.has(`${x - 1},${y}`) || walk.has(`${x + 1},${y}`)) && !walk.has(`${x},${y - 1}`) && !walk.has(`${x},${y + 1}`);
-    put(outpostPaint(outpostGround(style, what, subRng(seed, `ground ${k}`), alongX), rng, at(x + 0.5, y + 0.5), false, what === "open" ? stains : soil));
+    put(outpostPaint(outpostGround(style, what, subRng(seed, `ground ${k}`), alongX), rng, at(x + 0.5, y + 0.5), what === "open" ? stains : soil));
   }
-  o.blocks.forEach((b, i) => {
-    // the same kind a second time is drawn anew
-    const prims = OUTPOST_BLOCKS[b.kind](subRng(7 + i, b.kind)), c = [1, 0, -1, 0][b.turn], s = [0, 1, 0, -1][b.turn];
-    put(outpostPaint(prims, rng, ([x, y, z]) => { const mx = b.mirror ? -x : x; return [mx * c - y * s + b.x + 1, mx * s + y * c + b.y + 1, z]; }, b.mirror, stains));
-  });
   // the fence, a little inside the edge: shorter at an outer corner, longer at an inner one, a post at each turn
   const IN = 0.14;
   const before = new Map(o.fence.map((r) => [key(r.b), r]));
@@ -103,7 +98,7 @@ function wholeFaces(o: Outpost, seed: number): ColoredFace[] {
       put(outpostPaint(style.post(subRng(seed, `post ${r.b}`)), rng, at(px, py)));
     }
   }
-  put(outpostPaint(style.gate(subRng(seed, "gate")), rng, at(0, IN)));
+  put(outpostPaint(style.gate(subRng(seed, "gate")), rng, at(o.gate[0] + 1, o.gate[1] + IN)));
   return faces;
 }
 
@@ -150,9 +145,9 @@ export function splitTiles(faces: ColoredFace[]): { x: number; y: number; faces:
   return [...tiles.values()];
 }
 
-export function outpostScene(people: string, seed: number, size: number): { tiles: OutpostSceneTile[] } {
+export function outpostScene(people: string, seed: number, step: number): { tiles: OutpostSceneTile[] } {
   if (!(people in OUTPOSTS)) throw new Error(`no outpost for ${people}`);
-  const o = outpostLayout(people as OutpostPeople, seed, size), [ox, oy] = outpostOrigin(o);
+  const o = outpostLayout(people as OutpostPeople, seed, step), [ox, oy] = outpostOrigin(o);
   const tiles = new Map<string, OutpostSceneTile>();
   const tile = (x: number, y: number): OutpostSceneTile => {
     const id = `${x},${y}`;
@@ -168,8 +163,8 @@ export function outpostScene(people: string, seed: number, size: number): { tile
     // outward is (uy, -ux): +x, +y, -x, -y
     t.walls = (t.walls ?? 0) | (uy > 0 ? 1 : ux < 0 ? 2 : uy < 0 ? 4 : 8);
   }
-  for (const [x, y] of [...o.paths, ...o.square, [-1, 0], [0, 0]]) tile(x, y).solid = null;
-  const houses = [...o.houses.flatMap((h) => h.cells), ...o.turrets, ...o.blocks.filter((b) => b.role === "annex").flatMap(blockTiles)];
-  for (const [x, y] of houses) tile(x, y).solid = "house";
+  for (const [x, y] of [...o.paths, ...o.square]) tile(x, y).solid = null;
+  for (const { x, y } of o.houses.flatMap((h) => h.tiles)) tile(x, y).solid = "house";
+  for (const [x, y] of o.pieces.filter((p) => !p.walked).flatMap(pieceTiles)) tile(x, y).solid = "house";
   return { tiles: [...tiles.values()].sort((a, b) => a.y - b.y || a.x - b.x) };
 }

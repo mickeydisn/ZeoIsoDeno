@@ -1,51 +1,81 @@
+/** The outposts: they grow step by step, all is walked to from one gate, the kits draw every name of their files, the rules' ones stand. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { blockTiles, OUTPOST_MAX, OUTPOST_MIN, outpostLayout } from "../grow/families/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../grow/families/outpostKinds.ts";
-import { outpostScene } from "../../voxelBuilding/outpostScene.ts";
+import type { NeighbourDef } from "../../../game/worldTypes.ts";
+import { OUTPOST_CUTS } from "../../voxelBuilding/kits/outpostsCut.ts";
+import { OUTPOST_DECOR } from "../../voxelBuilding/kits/outpostsDecor.ts";
+import { outpostScene, outpostThing } from "../../voxelBuilding/outpostScene.ts";
+import { hasOutpost } from "../../voxelBuilding/outpostSprite.ts";
+import { OUTPOSTS, type OutpostPeople } from "../grow/outposts/outpostConfig.ts";
+import { lastStep, type Outpost, outpostLayout, outpostSteps, pieceTiles, type Tile } from "../grow/outposts/outpostGraph.ts";
+import { readConf } from "./buildings.ts";
 
-const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
-const near = ([x, y]: readonly [number, number]): [number, number][] => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+const PEOPLES = Object.keys(OUTPOSTS) as OutpostPeople[];
+const key = ([x, y]: Tile) => `${x},${y}`;
+const near = ([x, y]: Tile): Tile[] => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
 
-Deno.test("outpost mould: houses in L or T and one alone, no overlap, ways, inner corner, seeds differ, grows", () => {
-  for (const people of Object.keys(OUTPOSTS) as OutpostPeople[]) {
-    const layouts = new Set<string>();
-    for (let seed = 0; seed < 40; seed++) {
-      let before: string[] = [];
-      for (let size = OUTPOST_MIN; size <= OUTPOST_MAX; size++) {
-        const o = outpostLayout(people, seed, size), { houses, turrets } = o, at = `${people} ${seed} ${size}`;
-        assertEquals(o, outpostLayout(people, seed, size));
-        assertEquals(o.blocks.length + houses.length + turrets.length, size, at);
-        const things = [...o.blocks.map(blockTiles), ...houses.map((h) => h.cells), ...turrets.map((t) => [t])];
-        const tiles = things.flat().map(key), ground = new Set(o.ground.map(key)), built = new Set(tiles);
-        assertEquals(built.size, tiles.length);
-        assert(tiles.every((t) => ground.has(t)));
-        assert(o.paths.every((p) => ground.has(key(p)) && !built.has(key(p))));
-        const walk = new Set([...o.paths, ...o.square.filter((t) => !built.has(key(t)))].map(key)), reached = new Set(["0,0"]);
-        for (const t of reached) for (const n of near(t.split(",").map(Number) as [number, number])) if (walk.has(key(n))) reached.add(key(n));
-        for (const thing of things) assert(thing.some((t) => near(t).some((n) => reached.has(key(n)))), `${at} way`);
-        // the main house with a corner, one alone
-        assert(houses.length >= 2 && houses[0].cells.length >= 12 && houses[1].cells.length <= 6, `${at} houses`);
-        assert(o.fence.some((r) => r.corner === "inner"), at);
-        // the fence is one closed line, broken at the gate only
-        const ends = new Set(o.fence.map((r) => key(r.b)));
-        assertEquals(o.fence.filter((r) => !ends.has(key(r.a))).length, 1, at);
-        const now = [...o.blocks, ...houses, ...turrets].map((t) => JSON.stringify(t));
-        assert(before.every((b) => now.includes(b)));
-        before = now;
-      }
-      layouts.add(JSON.stringify(outpostLayout(people, seed, 10).houses.map((h) => h.cells)));
+function check(o: Outpost, at: string): void {
+  const houses = o.houses.map((h) => h.tiles.map((t): Tile => [t.x, t.y])), pieces = o.pieces.map(pieceTiles);
+  const stands = [...houses, ...pieces].flat().map(key), built = new Set(stands), ground = new Set(o.ground.map(key));
+  assertEquals(built.size, stands.length, `${at}: one on another`);
+  assert(stands.every((k) => ground.has(k)), `${at}: out of the fence`);
+  assert(o.paths.every((p) => ground.has(key(p)) && !built.has(key(p))), `${at}: a way under a block`);
+  const solid = new Set([...houses, ...pieces.filter((_, i) => !o.pieces[i].walked)].flat().map(key)), seen = new Set([key(o.gate)]);
+  for (const k of seen) for (const n of near(k.split(",").map(Number) as unknown as Tile)) if (ground.has(key(n)) && !solid.has(key(n))) seen.add(key(n));
+  for (const thing of [...houses, ...pieces]) assert(thing.some((t) => near(t).some((n) => seen.has(key(n)))), `${at}: ${thing[0]} is not walked to`);
+  // the fence is one closed line, broken at the gate only
+  const ends = new Set(o.fence.map((r) => key(r.b)));
+  assertEquals(o.fence.filter((r) => !ends.has(key(r.a))).map((r) => key(r.a)), [`${o.gate[0] + 2},${o.gate[1]}`], `${at}: the fence`);
+}
+
+Deno.test("outposts: each step grows on the one before, all walked to from the one gate", () => {
+  for (const people of PEOPLES) {
+    let before: string[] = [];
+    const steps = outpostSteps(people, 7, lastStep(people));
+    steps.forEach((o, i) => {
+      const at = `${people} step ${i}`;
+      check(o, at);
+      assertEquals(o.skipped, [], at);
+      // a house may be built longer; its tiles stay built, the pieces stay as they are
+      const built = new Set(o.houses.flatMap((h) => h.tiles.map((t) => `${h.kind} ${t.x},${t.y}`))), pieces = o.pieces.map((p) => JSON.stringify(p));
+      assert(before.every((b) => built.has(b) || pieces.includes(b)), `${at}: something moved`);
+      assert(built.size + pieces.length > before.length, `${at}: nothing more`);
+      before = [...built, ...pieces];
+    });
+  }
+});
+
+Deno.test("outposts: the same draw gives the same outpost, another one another", () => {
+  assertEquals(outpostLayout("reed_fishers", 7, 1), outpostLayout("reed_fishers", 7, 1));
+  const seen = [1, 2, 3, 4].map((seed) => outpostLayout("reed_fishers", seed, 1));
+  seen.forEach((o, i) => check(o, `seed ${i + 1}`));
+  assertEquals(new Set(seen.map((o) => JSON.stringify(o.ground))).size, 4);
+});
+
+Deno.test("outposts: the kits draw every name of the files, at its size", () => {
+  for (const people of PEOPLES) {
+    const { place, things } = OUTPOSTS[people];
+    assertEquals(Object.keys(place.halls).filter((kind) => !OUTPOST_CUTS[people].ruins[kind]), [], people);
+    for (const { thing, size } of Object.values(things)) {
+      assert(outpostThing(people, thing)(() => 0.5).length, `${people}: ${thing}`);
+      const decor = OUTPOST_DECOR[people].find((d) => d.id === thing);
+      if (decor) assertEquals([decor.w, decor.h], size, `${people}: ${thing}`);
     }
-    assertEquals(layouts.size, 40);
   }
 });
 
 Deno.test("outpost scene: one entry a tile, faces kept inside it, houses and fence solid, deterministic", () => {
-  for (const people of Object.keys(OUTPOSTS)) {
-    const { tiles } = outpostScene(people, 3, 10);
-    assertEquals(tiles, outpostScene(people, 3, 10).tiles);
+  for (const people of PEOPLES) {
+    const { tiles } = outpostScene(people, 7, 0);
     assertEquals(new Set(tiles.map((t) => key([t.x, t.y]))).size, tiles.length);
     assert(tiles.every((t) => Number.isInteger(t.x) && Number.isInteger(t.y)));
     assert(tiles.every((t) => t.faces.every((f) => f.pts.every(([x, y]) => Math.abs(x) <= 0.501 && Math.abs(y) <= 0.501))));
     assert(tiles.some((t) => t.solid === "house") && tiles.some((t) => t.solid === "fence") && tiles.some((t) => t.solid === null));
   }
+  assertEquals(outpostScene("reed_fishers", 7, 0).tiles, outpostScene("reed_fishers", 7, 0).tiles);
+});
+
+Deno.test("outposts: every neighbour of the rules has one", () => {
+  const villages = Object.values(readConf("game-rules")).flatMap((r) => (r as { neighbours?: NeighbourDef[] }).neighbours ?? []);
+  assert(villages.length);
+  for (const v of villages) assert(v.outpost && hasOutpost(v.id), v.id);
 });

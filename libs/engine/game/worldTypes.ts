@@ -32,16 +32,10 @@ export interface RelicDef extends Spot {
   gives?: Stack[];
 }
 
-/** A generated building (iso-config/building-config) standing at a village: its centre is `dx`, `dy` tiles from the village. */
-export interface VillageBuilding {
-  config: string;
+/** The outpost of a village (building/grow/outposts/<id of the village>.json): the draw, and how far it has grown. */
+export interface OutpostSpec {
   seed: number;
-  /** The name of one of the config's sizes; absent: the config's own. */
-  size?: string;
-  dx: number;
-  dy: number;
-  /** "trade": where one trades with the village (one of them). */
-  role: "trade" | "house";
+  size: "small" | "medium" | "large";
 }
 
 /** A village: each trade takes `wants` and gives `gives`; every `trust` trades, someone comes to live with us. */
@@ -54,7 +48,7 @@ export interface NeighbourDef extends Spot {
   gives: Stack[];
   trust: number;
   /** What stands at its place (generator/map/villageSite.ts); absent: nothing. */
-  buildings?: VillageBuilding[];
+  outpost?: OutpostSpec;
 }
 
 /** A kind of land: what a town there produces each minute at level 1. `world`: another planet (a later extension). */

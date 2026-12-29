@@ -14,12 +14,11 @@ const grows: GrowsDef = {
 };
 const rules = {
   builds: [{ id: "house", name: "House", age: 2, grows }, { id: "hut", name: "Hut" }],
-  neighbours: [{ id: "v", name: "Vale", age: 2, buildings: [{ config: "village_x", seed: 1, dx: 0, dy: 0, role: "trade" }] }, { id: "far", name: "Far", age: 9, buildings: [{ config: "village_x", seed: 2, dx: 0, dy: 0, role: "house" }] }],
 } as unknown as Rules;
 
-Deno.test("the buildings of a save: growing ones with their units and size, villages of the age, the others counted", () => {
+Deno.test("the buildings of a save: growing ones with their units and size, the others counted", () => {
   const save = {
-    age: 3, neighbours: { v: { choice: "trade" } },
+    age: 3,
     placed: [
       { id: 1, build: "house", cells: [], built: true, grow: { level: 5, names: ["A", "Prop"], grown: [[0, 0, 0, 0, 0], [1, 0, 0, 0, 0]], closed: [[0, 1, 0, 0, 0], [5, 5, 1, 0, 0]], done: [{ kind: "room", n: 2 }, { kind: "yard", n: 1 }] } },
       { id: 2, build: "hut", cells: [] },
@@ -31,9 +30,8 @@ Deno.test("the buildings of a save: growing ones with their units and size, vill
   const [g] = found.grown;
   assertEquals([g.units, g.tiles, g.w, g.h, g.level], [3, 2, 2, 2, 5]);
   assertEquals(g.kinds.map((k) => [k.id, k.n, k.max]), [["room", 2, 4], ["yard", 1, undefined]]);
-  assertEquals(found.villages.map((v) => [v.def.id, v.choice]), [["v", "trade"]]);
   assertEquals(found.others, [{ build: "hut", name: "Hut", n: 2 }]);
-  assertEquals([...buildingUses(rules).keys()], ["grow_x", "village_x"]);
+  assertEquals([...buildingUses(rules).keys()], ["grow_x"]);
 });
 
 Deno.test("an example order follows the tiers", () => {
@@ -45,7 +43,6 @@ Deno.test("an example order follows the tiers", () => {
 Deno.test("random orders of every growing building: allowed, of the size asked, few main kinds, not all alike", async () => {
   const { rules } = checkRules(JSON.parse(await readGameText()));
   for (const use of [...buildingUses(rules!).values()].flat()) {
-    if (use.by !== "build") continue;
     const g = use.grows, unlocks = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
     const main = g.kinds.filter((k) => k.gives && !isCourtTarget(k.target) && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
     for (const size of [...orderSizes(g), undefined]) {

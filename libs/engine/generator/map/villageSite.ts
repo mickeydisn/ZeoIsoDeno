@@ -1,11 +1,10 @@
 /**
- * Where the buildings of a neighbour village stand: the nearest good ground round its place, one flat level for all,
+ * Where the outpost of a neighbour village stands: the nearest good ground round its place, one flat level for all,
  * with eased edges. Worked out from the rules, the map and what the player had built there: nothing is saved. Pure.
  */
 import { groundAround } from "../../game/groundSets.ts";
 import { type GradeLand, gradeLandOf, MAX_CUT, shoulders } from "../../game/grade.ts";
 import type { Point } from "../../game/types.ts";
-import type { VillageBuilding } from "../../game/worldTypes.ts";
 import type { LayoutTile } from "../building/villageLayout.ts";
 
 export interface VillagePlan {
@@ -13,7 +12,10 @@ export interface VillagePlan {
   name: string;
   /** The village's place on the map. */
   at: Point;
-  parts: { spec: VillageBuilding; layout: LayoutTile[] }[];
+  /** The draw of its outpost. */
+  seed: number;
+  /** Its tiles round its middle: the trading house first, the other houses, then the open tiles. */
+  parts: LayoutTile[][];
 }
 
 export interface SiteTile extends LayoutTile {
@@ -59,20 +61,11 @@ const REACH = 64, STEP = 4;
 const GREEN = 3;
 /** Levels between the lowest and the highest ground of a plot: taken at once, and at most. */
 const FLAT_ENOUGH = 3, ROUGHEST = MAX_CUT;
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const key = (x: number, y: number) => `${x},${y}`;
 
-/** The tiles of the plan round (cx, cy), the trading building first: a tile already taken is not built twice. */
+/** The tiles of the plan round (cx, cy). */
 function tilesAt(plan: VillagePlan, cx: number, cy: number): SiteTile[] {
-  const out = new Map<string, SiteTile>();
-  const order = plan.parts.map((p, part) => ({ ...p, part })).sort((a, b) => Number(b.spec.role === "trade") - Number(a.spec.role === "trade"));
-  for (const { spec, layout, part } of order) {
-    for (const t of layout) {
-      const x = cx + spec.dx + t.x, y = cy + spec.dy + t.y;
-      if (!out.has(key(x, y))) out.set(key(x, y), { ...t, x, y, part });
-    }
-  }
-  return [...out.values()];
+  return plan.parts.flatMap((layout, part) => layout.map((t) => ({ ...t, x: cx + t.x, y: cy + t.y, part })));
 }
 
 function plotOf(tiles: SiteTile[]): Map<string, Point> {
@@ -126,41 +119,15 @@ export function villageSite(plan: VillagePlan, ground: VillageGround, taken: Vil
   }
   if (!best) return null;
   const at = { x: plan.at.x + best.off.x, y: plan.at.y + best.off.y }, tiles = tilesAt(plan, at.x, at.y);
-  const own = tiles.filter((t) => plan.parts[t.part].spec.role === "trade"), walls = own.filter((t) => t.solid === "house"), front = walls.length ? walls : own;
+  const own = tiles.filter((t) => t.part === 0), walls = own.filter((t) => t.solid === "house"), front = walls.length ? walls : own;
   const mean = (v: number[]) => Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-  // a fence with walls (outposts) is never opened; the old villages give up theirs rather than shut the trade
-  if (!tiles.some((t) => t.walls) && !reachable(tiles, front)) { for (const t of tiles) if (t.solid === "fence") t.solid = null; }
   const coats: Record<string, number> = {};
-  if (tiles.some((t) => t.walls)) {
-    for (const [x, y, coat] of groundAround(plan.id, plan.parts[0].spec.seed, tiles.map((t) => [t.x - at.x, t.y - at.y] as const))) {
-      const k = key(at.x + x, at.y + y);
-      if (!ground.water(at.x + x, at.y + y) && !taken.solid.has(k)) coats[k] = coat;
-    }
+  for (const [x, y, coat] of groundAround(plan.id, plan.seed, tiles.map((t) => [t.x - at.x, t.y - at.y] as const))) {
+    const k = key(at.x + x, at.y + y);
+    if (!ground.water(at.x + x, at.y + y) && !taken.solid.has(k)) coats[k] = coat;
   }
   return {
     coats, id: plan.id, name: plan.name, at, level: best.level, tiles, plot: [...plotOf(tiles).keys()], earth: best.earth,
     trade: { x: mean(front.map((t) => t.x)), y: mean(front.map((t) => t.y)) }, tradeTiles: own.map((t) => key(t.x, t.y)),
   };
-}
-
-/** Can one walk from outside the village to a side of one of `goal`? */
-export function reachable(tiles: SiteTile[], goal: SiteTile[]): boolean {
-  const solid = new Set(tiles.filter((t) => t.solid === "house" || (t.solid && !t.walls)).map((t) => key(t.x, t.y)));
-  const walls = new Map(tiles.filter((t) => t.walls).map((t) => [key(t.x, t.y), t.walls!]));
-  /** A fence between a tile and its neighbour on side `i`. */
-  const fenced = (x: number, y: number, i: number) => !!((walls.get(key(x, y)) ?? 0) & (1 << i)) || !!((walls.get(key(x + SIDES[i][0], y + SIDES[i][1])) ?? 0) & (1 << (i + 2) % 4));
-  const wanted = new Set(goal.flatMap((t) => SIDES.flatMap(([dx, dy], i) => fenced(t.x, t.y, i) ? [] : [key(t.x + dx, t.y + dy)])).filter((k) => !solid.has(k)));
-  const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
-  const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
-  const seen = new Set([key(x0, y0)]), todo = [{ x: x0, y: y0 }];
-  for (let c = todo.pop(); c; c = todo.pop()) {
-    if (wanted.has(key(c.x, c.y))) return true;
-    for (const [i, [dx, dy]] of SIDES.entries()) {
-      const x = c.x + dx, y = c.y + dy, k = key(x, y);
-      if (x < x0 || x > x1 || y < y0 || y > y1 || seen.has(k) || solid.has(k) || fenced(c.x, c.y, i)) continue;
-      seen.add(k);
-      todo.push({ x, y });
-    }
-  }
-  return false;
 }

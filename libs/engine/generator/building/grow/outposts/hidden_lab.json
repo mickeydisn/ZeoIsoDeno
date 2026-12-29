@@ -1,0 +1,38 @@
+{
+  "age": 7,
+  "work": { "thing": "labMonoliths", "size": [3, 3] },
+  "halls": {
+    "labhall": { "row": "lhall", "head": "ldome", "bend": "ltower", "fork": "lmast" },
+    "labworks": { "row": "lforge", "head": "lcast", "bend": "lsilos", "fork": "larc" },
+    "labchips": { "row": "lchip", "head": "lcrystal", "bend": "lstack", "fork": "ldish" }
+  },
+  "pieces": [
+    { "thing": "labCore", "size": [2, 2], "walked": true },
+    { "thing": "labTanks", "size": [2, 2] },
+    { "thing": "labPod", "size": [2, 2] },
+    { "thing": "labServers", "size": [2, 2] },
+    { "thing": "labSolar", "size": [2, 2] },
+    { "thing": "labDish", "size": [2, 2] },
+    { "thing": "labWalk", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "labBiodome", "size": [2, 2] },
+    { "thing": "labCanal", "size": [2, 3] },
+    { "thing": "labAtom", "size": [2, 2] },
+    { "thing": "labTerrace", "size": [2, 2] },
+    { "thing": "labGarden", "size": [2, 2] },
+    { "thing": "labPad", "size": [2, 2] },
+    { "thing": "labRover", "size": [2, 2] },
+    { "thing": "labPortal", "size": [2, 1] },
+    { "thing": "labMaglev", "size": [1, 3] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["labhall", "work", "labCore", "labchips", "turret"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "labhall.head", "labworks", "labSolar", "labBiodome", "labWalk", "labAtom"]},
+      {"flag": {"angle": 0, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "labchips", "labchips.head", "labCanal", "labServers", "labTerrace"]},
+      {"flag": {"angle": 180, "distance": 14, "spread": [14, 2]}, "units": ["way", "labworks", "labworks.head", "labTanks", "labRover", "labPad", "labPortal"]},
+      {"flag": {"angle": 60, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "labhall", "labhall.bend", "labchips", "labPod", "labDish", "labGarden", "labMaglev"]}
+    ]
+  }
+}

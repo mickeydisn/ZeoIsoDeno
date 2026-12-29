@@ -3,7 +3,7 @@ import type { NeighbourDef } from "@iso-engine/game/worldTypes.ts";
 
 const planned = (id: string, name: string, age: number, biome: string, text: string, wants: NeighbourDef["wants"], gives: NeighbourDef["gives"], seed: number): NeighbourDef => ({
   id, name, age, biome, text, wants, gives, trust: 3, distance: [0, 0],
-  buildings: [{ config: "", seed, size: "large", dx: 0, dy: 0, role: "trade" }],
+  outpost: { seed, size: "large" },
 });
 
 export const PLANNED_OUTPOSTS: readonly NeighbourDef[] = [

@@ -1,58 +1,55 @@
 /**
- * The outposts as the game shows them, in place of the old village buildings: their tiles for siting and walls
+ * The outposts as the game shows them: their tiles for siting and walls
  * (`outpostParts`), and their pictures, drawn from outpostScene.ts when first shown, no sheet on disk. A tile's picture
- * is named `outpost:<people>:<seed>:<size>:<x>,<y>_<DIR>`, so the view turns it as any sheet label. Pure.
+ * is named `outpost:<people>:<seed>:<step>:<x>,<y>_<DIR>`, so the view turns it as any sheet label. Pure.
  */
 import { projectModel, renderMesh } from "../../asset/voxelEnv/render.ts";
 import { facesToMesh } from "../../asset/voxelEnv/stylize.ts";
 import { DIR_TURNS, TILE_ISO } from "../../iso/tileForm.ts";
-import type { VillageBuilding } from "../../game/worldTypes.ts";
+import type { OutpostSpec } from "../../game/worldTypes.ts";
 import { groundAround } from "../../game/groundSets.ts";
 import { COATS } from "../../game/terraform.ts";
 import type { Raster } from "../../raster/raster.ts";
-import { OUTPOST_MAX, OUTPOST_MIN, outpostLayout } from "../building/grow/families/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../building/grow/families/outpostKinds.ts";
+import { outpostLayout } from "../building/grow/outposts/outpostGraph.ts";
+import { OUTPOSTS, type OutpostPeople } from "../building/grow/outposts/outpostConfig.ts";
 import type { LayoutTile } from "../building/villageLayout.ts";
 import { outpostOrigin, outpostScene, type OutpostSceneTile } from "./outpostScene.ts";
 import type { ColoredFace } from "./types.ts";
 
 export const OUTPOST_SHEET = "outpost:";
-const SIZES: Record<string, number> = { small: 10, medium: 11, large: 12 };
 
 export const hasOutpost = (people: string): people is OutpostPeople => people in OUTPOSTS;
 
-/** The size of an outpost, from the size of the trading building it takes the place of. */
-export const outpostSize = (size: VillageBuilding["size"]): number =>
-  Math.min(OUTPOST_MAX, Math.max(OUTPOST_MIN, SIZES[String(size)] ?? (Number(size) || SIZES.small)));
+/** The step an outpost has grown to, from the size the rules give it. */
+export const outpostStep = (people: OutpostPeople, size: OutpostSpec["size"]): number => OUTPOSTS[people].growth.sizes[size];
 
 const scenes = new Map<string, Map<string, OutpostSceneTile>>();
-function sceneOf(people: string, seed: number, size: number): Map<string, OutpostSceneTile> {
-  const id = `${people}:${seed}:${size}`;
+function sceneOf(people: string, seed: number, step: number): Map<string, OutpostSceneTile> {
+  const id = `${people}:${seed}:${step}`;
   let scene = scenes.get(id);
-  if (!scene) scenes.set(id, scene = new Map(outpostScene(people, seed, size).tiles.map((t) => [`${t.x},${t.y}`, t])));
+  if (!scene) scenes.set(id, scene = new Map(outpostScene(people, seed, step).tiles.map((t) => [`${t.x},${t.y}`, t])));
   return scene;
 }
 
 /**
- * The outpost of a people in the place of its village buildings, or null when it has none. One part for each house with
- * what is built against it (a lamp each), the main house alone and in the "trade" role; a last part for the open tiles.
+ * The outpost of a people for siting (map/villageSite.ts). One part for each house with what is built near it (a lamp
+ * each), the trading house first and alone; a last part for the open tiles.
  */
-export function outpostParts(people: string, specs: readonly VillageBuilding[]): { spec: VillageBuilding; layout: LayoutTile[] }[] | null {
-  const trade = specs.find((s) => s.role === "trade") ?? specs[0];
-  if (!trade || !hasOutpost(people)) return null;
-  const size = outpostSize(trade.size), o = outpostLayout(people, trade.seed, size), [ox, oy] = outpostOrigin(o);
-  const houses = o.houses.map((h) => h.cells.map(([x, y]) => [x - ox, y - oy]));
+export function outpostParts(people: string, { seed, size }: OutpostSpec): LayoutTile[][] {
+  if (!hasOutpost(people)) throw new Error(`no outpost of ${people}`);
+  const step = outpostStep(people, size), o = outpostLayout(people, seed, step), [ox, oy] = outpostOrigin(o);
+  const houses = o.houses.map((h) => h.tiles.map(({ x, y }) => [x - ox, y - oy]));
   const near = (t: OutpostSceneTile, cells: number[][]) => Math.min(...cells.map(([x, y]) => Math.abs(x - t.x) + Math.abs(y - t.y)));
   const layouts: LayoutTile[][] = [...houses.map((): LayoutTile[] => []), []];
-  for (const t of sceneOf(people, trade.seed, size).values()) {
+  for (const t of sceneOf(people, seed, step).values()) {
     let part = houses.findIndex((cells) => !near(t, cells));
     // what is built against a house: with the nearest one but the main house, where only its own tiles trade
     if (part < 0 && t.solid === "house" && houses.length > 1) part = houses.slice(1).reduce((best, cells, i) => near(t, cells) < near(t, houses[best]) ? i + 1 : best, 1);
     if (part < 0) part = houses.length;
-    const key = `${OUTPOST_SHEET}${people}:${trade.seed}:${size}:${t.x},${t.y}_NE`;
+    const key = `${OUTPOST_SHEET}${people}:${seed}:${step}:${t.x},${t.y}_NE`;
     layouts[part].push({ x: t.x, y: t.y, solid: t.solid, walls: t.walls, items: t.faces.length ? [{ key, up: 0, ox: 0, oy: 0, full: true, floor: t.solid !== "house" }] : [] });
   }
-  return layouts.map((layout, i) => ({ spec: { ...trade, dx: 0, dy: 0, role: i ? "house" : "trade" }, layout }));
+  return layouts;
 }
 
 export interface OutpostCell {
@@ -86,8 +83,8 @@ export function outpostCell(name: string): OutpostCell | null {
 }
 
 /** The whole outpost in one picture, at the size of the sheets, and its width and depth in tiles. */
-export function outpostPicture(people: string, seed: number, size: number): { raster: Raster; w: number; h: number } {
-  const tiles = [...sceneOf(people, seed, size).values()];
+export function outpostPicture(people: string, seed: number, step: number): { raster: Raster; w: number; h: number } {
+  const tiles = [...sceneOf(people, seed, step).values()];
   const faces = tiles.flatMap((t) => t.faces.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): [number, number, number] => [x + t.x, y + t.y, z]) })));
   const span = (of: number[]) => Math.max(...of) - Math.min(...of) + 1;
   // the ground of the game, in the fence and round it: the tiles have no soil of their own

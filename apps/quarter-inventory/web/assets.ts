@@ -4,10 +4,12 @@
  */
 import { h } from "../../../libs/web/dom.ts";
 import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/families/outpostKinds.ts";
+import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { dungeonPieces, type Piece, pieceFaces, pieceSoil } from "@iso-engine/generator/voxelBuilding/dungeonCatalogue.ts";
-import { CUT_NAMES, CUT_RUINS, CUT_TILES, type CutShape, cutShape, cutShapes, cutTileFaces } from "@iso-engine/generator/voxelBuilding/kits/dungeonsCut.ts";
-import { HOUSE_SHAPES, type OutpostPiece, outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/outpostCatalogue.ts";
+import type { CutSet, CutShape } from "@iso-engine/generator/voxelBuilding/kits/cutKit.ts";
+import { CUT_RUINS, DUNGEON_CUT } from "@iso-engine/generator/voxelBuilding/kits/dungeonsCut.ts";
+import { OUTPOST_CUTS } from "@iso-engine/generator/voxelBuilding/kits/outpostsCut.ts";
+import { type OutpostPiece, outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/outpostCatalogue.ts";
 import { splitTiles } from "@iso-engine/generator/voxelBuilding/outpostScene.ts";
 import { outpostPicture } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
 import { framedPicture } from "@iso-engine/generator/voxelBuilding/pieceFrame.ts";
@@ -24,13 +26,13 @@ const SEED = 3, TURNS = ["De face", "Un quart de tour", "Demi-tour", "Trois quar
 
 /**
  * The places outside the town are made of plain blocks ("Bloc isolé"); only the blocks of the cut ruins
- * (kits/dungeonsCut.ts) are laid case by case, and take the words of the quarters. A block is one row, whatever the
+ * (kits/dungeonsCut.ts) and of the cut outposts (kits/outpostsCut.ts) are laid case by case, and take the words of the quarters. A block is one row, whatever the
  * shapes it is laid in: those are in its detail.
  */
 const USE = { building: ["home", "Bâtiment"], court: ["court", "Cour"], path: ["path", "Chemin"] } as const;
 type Use = keyof typeof USE;
 
-const OUTPOST_USE: Record<OutpostPiece["type"], Use> = { house: "building", turret: "building", addon: "building", outdoor: "court", yard: "court", court: "court", fence: "building", ground: "court" };
+const OUTPOST_USE: Record<OutpostPiece["type"], Use> = { turret: "building", block: "building", yard: "court", decor: "court", fence: "building", ground: "court" };
 const DUNGEON_USE: Record<Piece["type"], Use> = { addon: "building", isolated: "building", work: "building", court: "court", decor: "court", mass: "building", wall: "building", gate: "path", ground: "court" };
 
 const useCell = (use: Use): HTMLElement => h("span", { class: "fx" }, icon(USE[use][0]), USE[use][1]);
@@ -49,8 +51,8 @@ interface Asset {
   faces(seed: number): ColoredFace[];
   /** The other ways it is laid, itself among them: in the detail only. */
   shapes?: (Asset & { label: string })[];
-  /** A block of a cut ruin. */
-  cut?: { ruin: string; kind: string; shapes: CutShape[] };
+  /** A block of a cut ruin or of a cut outpost. */
+  cut?: { set: CutSet; ruin: string; kind: string; shapes: CutShape[] };
 }
 
 const dungeonAsset = (p: Piece): Asset => ({
@@ -81,14 +83,13 @@ function dungeonBlocks(list: Piece[]): Asset[] {
 
 /* ------------------------------------------------- the blocks of a cut ruin */
 
-const TILE = new Map(CUT_TILES.map((t) => [t.name, t]));
 /** What a tile is, as in the quarters; a ruin has no door. */
-function tileRole(name: string): Role {
-  const { part, index } = TILE.get(name)!;
+function tileRole(set: CutSet, name: string): Role {
+  const { part, index, ruin } = set.tiles.find((t) => t.name === name)!;
   if (part === "Cross") return [0, 2, 6, 8].includes(index) ? "notch" : "middle";
   // a line is drawn on its middle row, its three rows are three looks
   const role = hallRole(part === "Head" ? "End" : part, part === "Line" ? 3 + index % 3 : index);
-  return role === "door" ? "wall" : role;
+  return role === "door" && ruin in CUT_RUINS ? "wall" : role;
 }
 /** The faces under the colour of their role, when the switch is on. */
 function tinted(faces: ColoredFace[], role: Role): ColoredFace[] {
@@ -97,31 +98,39 @@ function tinted(faces: ColoredFace[], role: Role): ColoredFace[] {
   return faces.map((f) => ({ ...f, color: f.color.map((c, i) => c * (1 - a) + [r, g, b][i] / 255 * a) as ColoredFace["color"] }));
 }
 
-/** The blocks of the cut ruins of a dungeon: body, wing end, annex of a bend, annex of a T. */
-const cutAssets = (id: DungeonId): Asset[] =>
-  Object.keys(CUT_RUINS).filter((r) => CUT_RUINS[r].dungeon === id).flatMap((ruin) => {
-    const r = CUT_RUINS[ruin], all = cutShapes(ruin);
+/** Where the cut blocks of a place belong. */
+interface CutPlace {
+  /** The head of their ids. */
+  id: string;
+  owner: string;
+  age: number;
+  soil: string;
+}
+/** The blocks of the cut buildings of a place: body, wing end, annex of a bend, annex of a T. */
+const cutAssets = (set: CutSet, rows: string[], { id, owner, age, soil }: CutPlace): Asset[] =>
+  rows.flatMap((ruin) => {
+    const r = set.ruins[ruin], all = set.shapes(ruin);
     const of = (...ids: string[]) => ids.flatMap((i) => all.filter((s) => s.id === `${ruin}-${i}`));
-    const soil = pieceSoil(dungeonPieces(id)[0]);
     const block = (kind: string, sort: Sort, size: string, shapes: CutShape[], shown: CutShape, whole: boolean): Asset => {
       // (for the small picture: the whole of the shape, or the first block of this kind in it)
       let made: { tiles: [number, number][]; faces: ColoredFace[] } | undefined;
       const get = () => {
         if (made) return made;
-        const own = cutShape(ruin, shown).laid.filter((t) => whole || TILE.get(t.name)!.kind === kind).slice(0, whole ? undefined : 9);
+        const mine = new Set(set.tiles.filter((t) => t.kind === kind).map((t) => t.name));
+        const own = set.shape(ruin, shown).laid.filter((t) => whole || mine.has(t.name)).slice(0, whole ? undefined : 9);
         const x0 = Math.min(...own.map((t) => t.x)), y0 = Math.min(...own.map((t) => t.y));
-        return made = { tiles: own.map((t): [number, number] => [t.x - x0, t.y - y0]), faces: own.flatMap((t) => cutTileFaces(t.name, t.turn, t.x - x0, t.y - y0)) };
+        return made = { tiles: own.map((t): [number, number] => [t.x - x0, t.y - y0]), faces: own.flatMap((t) => set.tileFaces(t.name, t.turn, t.x - x0, t.y - y0)) };
       };
       return {
-        id: `p:d:${id}:cut:${kind}`, name: CUT_NAMES[kind], owner: DUNGEONS[id].name, use: "building", sort, age: DUNGEONS[id].age, size, soil,
+        id: `${id}:cut:${kind}`, name: set.names[kind], owner, use: "building", sort, age, size, soil,
         get tiles() {
           return get().tiles;
         },
-        faces: () => get().faces, cut: { ruin, kind, shapes },
+        faces: () => get().faces, cut: { set, ruin, kind, shapes },
       };
     };
     return [
-      block(r.kind, "body", "3 cases de large", of("I3", "I7", "L", "T"), of("L")[0], true),
+      block(r.kind, "body", "3 cases de large", of("lone", "I3", "I7", "L", "T"), of("L")[0], true),
       block(r.head, "head", "3 × 3 cases", of("head", "all"), of("head")[0], false),
       block(r.bend, "nook", "3 × 3 cases", of("bend", "all"), of("bend")[0], false),
       block(r.fork, "nook", "3 × 3 cases", of("fork", "cross"), of("fork")[0], false),
@@ -129,14 +138,22 @@ const cutAssets = (id: DungeonId): Asset[] =>
   });
 
 /** Every block of a dungeon, the cut ones first. */
-const dungeonList = (id: DungeonId): Asset[] => [...cutAssets(id), ...dungeonBlocks(dungeonPieces(id))];
-const outpostList = (people: OutpostPeople, name: string): Asset[] =>
-  gathered(
+const dungeonList = (id: DungeonId): Asset[] => {
+  const rows = Object.keys(CUT_RUINS).filter((r) => CUT_RUINS[r].dungeon === id), list = dungeonPieces(id);
+  const cut = rows.length ? cutAssets(DUNGEON_CUT, rows, { id: `p:d:${id}`, owner: DUNGEONS[id].name, age: DUNGEONS[id].age, soil: pieceSoil(list[0]) }) : [];
+  return [...cut, ...dungeonBlocks(list)];
+};
+/** Every block of an exchange building, its cut buildings first. */
+function outpostList(people: OutpostPeople, name: string): Asset[] {
+  const set = OUTPOST_CUTS[people];
+  const cut = cutAssets(set, Object.keys(set.ruins), { id: `p:o:${people}`, owner: name, age: OUTPOSTS[people].age, soil: outpostSoil(people) });
+  return [...cut, ...gathered(
     outpostPieces(people).map((p) => outpostAsset(p, name)),
-    (a) => a.id.replace(/:house-\w+$/, ":house").replace(/:(open|path|square)$/, ":ground"),
-    (a) => cap(HOUSE_SHAPES.find((s) => a.id.endsWith(`:house-${s.id}`))?.name ?? a.name.replace(/^Sol : /, "")),
-    (a) => a.id.endsWith(":open") ? "Sol" : "Maison",
-  );
+    (a) => a.id.replace(/:(open|path|square)$/, ":ground"),
+    (a) => cap(a.name.replace(/^Sol : /, "")),
+    () => "Sol",
+  )];
+}
 
 const picture = (a: Asset, seed: number, turns: number, [w, h_]: [number, number]) =>
   lazyShot(`${a.id}:${seed}:${turns}:${w}x${h_}`, a.name, () => framedPicture(a.faces(seed), a.tiles, a.soil, w, h_, turns), w, Math.min(h_, 300));
@@ -166,35 +183,35 @@ const figure = (pic: HTMLElement, name: string, more = "") => h("figure", {}, pi
 
 /** The whole exchange building, at the sizes it grows to. */
 function wholeDetail(people: OutpostPeople, name: string): AssetDetail {
-  const shot = (seed: number, size: number) => lazyShot(`all:${people}:${seed}:${size}`, name, () => outpostPicture(people, seed, size).raster, 340, 240);
+  const { sizes } = OUTPOSTS[people].growth, shot = (seed: number, step: number) => lazyShot(`all:${people}:${seed}:${step}`, name, () => outpostPicture(people, seed, step).raster, 340, 240);
   return {
     name: `${name} : l’avant-poste entier`,
     body: () => [
-      section("Ses trois tailles", "scene", ...[[10, "Petit"], [11, "Moyen"], [12, "Grand"]].map(([size, word]) => figure(shot(SEED, size as number), `${word} (taille ${size})`))),
-      section("D’autres tirages", "scene", ...[5, 7, 11].map((seed) => figure(shot(seed, 12), `Tirage ${seed}`))),
+      section("Ses trois tailles", "scene", ...([["Petit", sizes.small], ["Moyen", sizes.medium], ["Grand", sizes.large]] as const).map(([word, step]) => figure(shot(SEED, step), `${word} (étape ${step})`))),
+      section("D’autres tirages", "scene", ...[5, 7, 11].map((seed) => figure(shot(seed, sizes.large), `Tirage ${seed}`))),
     ],
   };
 }
 
 /** The shapes and tiles of a block of a cut ruin, as a cut block of a quarter. */
 function cutSections(a: Asset, redraw: () => void): Node[] {
-  const { ruin, kind, shapes } = a.cut!, colored = view.roles ? "c" : "n", looks = CUT_RUINS[ruin].looks;
-  const tiles = CUT_TILES.filter((t) => t.ruin === ruin && t.kind === kind);
+  const { set, ruin, kind, shapes } = a.cut!, colored = view.roles ? "c" : "n", looks = set.ruins[ruin].looks;
+  const tiles = set.tiles.filter((t) => t.ruin === ruin && t.kind === kind);
   return rolesFrame(
     redraw,
     "Les formes que le jeu pose",
     shapes.map((s) =>
       figure(lazyShot(`${a.id}:${s.id}:${colored}`, s.name, () => {
-        const cut = cutShape(ruin, s);
-        return framedPicture(cut.laid.flatMap((t) => tinted(cutTileFaces(t.name, t.turn, t.x, t.y), tileRole(t.name))), cut.tiles, a.soil, 460, 420);
+        const cut = set.shape(ruin, s);
+        return framedPicture(cut.laid.flatMap((t) => tinted(set.tileFaces(t.name, t.turn, t.x, t.y), tileRole(set, t.name))), cut.tiles, a.soil, 460, 420);
       }, 340, 280), s.name)
     ),
     tiles.map((t) => {
-      const role = tileRole(t.name), part = PART_NAMES[t.part] ?? "bout";
+      const role = tileRole(set, t.name), part = PART_NAMES[t.part] ?? "bout";
       const sub = `${part} ${t.index + 1}${t.part === "Line" ? `, ${looks[Math.floor(t.index / 3)]}` : ""}`;
-      return figure(lazyShot(`${a.id}:${t.name}:${colored}`, sub, () => framedPicture(tinted(cutTileFaces(t.name), role), [[0, 0]], a.soil, 110, 140), 90, 120), ROLES[role].name, sub);
+      return figure(lazyShot(`${a.id}:${t.name}:${colored}`, sub, () => framedPicture(tinted(set.tileFaces(t.name), role), [[0, 0]], a.soil, 110, 140), 90, 120), ROLES[role].name, sub);
     }),
-    new Set(tiles.map((t) => tileRole(t.name))),
+    new Set(tiles.map((t) => tileRole(set, t.name))),
   );
 }
 

@@ -4,9 +4,7 @@
  */
 import { parse } from "@iso-engine/game/save.ts";
 import { placeOf } from "@iso-engine/game/parts.ts";
-import { villageLayout } from "@iso-engine/generator/building/villageLayout.ts";
 import { outpostParts } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
-import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { checkCityConf } from "@iso-engine/generator/city/conf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
@@ -38,12 +36,8 @@ const HOME = "home";
 function standVillages(land: GameLand, s: GameState, config: Config): void {
   if (s.planet) return;
   for (const def of config.rules.neighbours ?? []) {
-    if (!def.buildings?.length || def.age > s.age) continue;
-    const parts = outpostParts(def.id, def.buildings) ?? def.buildings.map((spec) => {
-      const cfg = config.buildings.find((c) => c.id === spec.config);
-      return { spec, layout: cfg ? villageLayout(normalizeConfig(structuredClone(cfg)), spec) : [] };
-    });
-    const site = land.siteVillage({ id: def.id, name: def.name, at: placeOf(s, config.rules, def), parts }, s);
+    if (!def.outpost || def.age > s.age) continue;
+    const site = land.siteVillage({ id: def.id, name: def.name, at: placeOf(s, config.rules, def), seed: def.outpost.seed, parts: outpostParts(def.id, def.outpost) }, s);
     if (site) land.setVillages([...land.villages.values(), site]);
   }
 }

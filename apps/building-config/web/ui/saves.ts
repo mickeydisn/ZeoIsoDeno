@@ -6,7 +6,6 @@
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
-import type { VillageBuilding } from "@iso-engine/game/worldTypes.ts";
 import type { BuildingRecipe } from "@iso-engine/generator/building/assemble/types.ts";
 import { buildingUses, type ConfigUse, type GrownBuilding, type SavedBuildings, savedBuildings } from "@iso-engine/registry/saveBuildings.ts";
 import type { Iso2Content } from "@iso-engine/saves/format.ts";
@@ -22,7 +21,7 @@ const STORE_KEY = "building-config-save";
 type Scope = "save" | "game2" | "all";
 
 /** One building of the save, to be shown as it stands. */
-export type Standing = { key: string; config: string; title: string } & ({ grown: GrownBuilding } | { village: VillageBuilding });
+export type Standing = { key: string; config: string; title: string; grown: GrownBuilding };
 
 export class SaveList {
   private readonly select = h("select", { attrs: { "aria-label": "Buildings of a save" } });
@@ -108,9 +107,6 @@ export class SaveList {
   private standings(): Standing[] {
     const out: Standing[] = [];
     for (const g of this.found?.grown ?? []) out.push({ key: `g${g.placed.id}`, config: g.config, title: `${g.name} #${g.placed.id}`, grown: g });
-    for (const { def } of this.found?.villages ?? []) {
-      def.buildings!.forEach((v, i) => out.push({ key: `v${def.id}:${i}`, config: v.config, title: `${def.name}, ${v.role}`, village: v }));
-    }
     return out;
   }
 
@@ -133,20 +129,11 @@ export class SaveList {
       out.push(note("A world of Iso game keeps its tiles, not which building placed them: every graph and config of the game is listed, by graph."));
     }
     if (this.found && this.scope === "save") {
-      const all = this.standings(), grown = all.filter((b) => "grown" in b), { villages, others } = this.found;
+      const grown = this.standings(), { others } = this.found;
       out.push(h("h4", null, `Growing buildings (${grown.length})`), ...grown.map((b) => {
-        const g = (b as { grown: GrownBuilding }).grown;
+        const g = b.grown;
         return this.row(b, `${g.units}/${g.grows.max} units, ${g.w}×${g.h}, level ${g.level}`, `${g.config}, ${g.tiles} tiles kept`);
       }), grown.length ? null : note("None in this save."));
-      out.push(h("h4", null, `Trade villages (${villages.length})`));
-      for (const { def, choice } of villages) {
-        out.push(h("p", { class: "save-head" }, `${def.name}, age ${def.age}${choice ? `, chose ${choice}` : ""}`),
-          ...all.filter((b) => b.key.startsWith(`v${def.id}:`)).map((b) => {
-            const v = (b as { village: VillageBuilding }).village;
-            return this.row({ ...b, title: v.config }, `${v.role}, ${v.size ?? "own size"}`, `seed ${v.seed}`);
-          }));
-      }
-      if (!villages.length) out.push(note("None at the age of this save."));
       out.push(h("details", { class: "disclose" }, h("summary", null, `Other buildings, one picture each (${others.reduce((n, o) => n + o.n, 0)})`),
         h("ul", null, ...others.map((o) => h("li", null, `${o.name} ×${o.n}`))), link("Asset Manager", appHref("/asset-manager/"))));
     }
@@ -173,7 +160,6 @@ export class SaveList {
   useSection(): HTMLElement {
     const uses = this.uses.get(this.studio.current) ?? [];
     const lines = uses.map((u) => {
-      if (u.by === "village") return h("p", { class: "st-note" }, `Village "${u.name}" (age ${u.age}): ${u.spec.role}, size ${u.spec.size ?? "own"}, seed ${u.spec.seed}`);
       const tiers = (u.grows.tiers ?? []).map((t) => `up to ${t.upTo}: ${Object.entries(t.most).map(([k, n]) => `${k} ${n}`).join(", ") || "no limit"}${t.working !== undefined ? `, at work ${t.working}` : ""}`);
       return h("div", { class: "st-note" }, h("p", null, `${u.name} (age ${u.age}): grows to ${u.grows.max} units, reach ${u.grows.reach}`),
         h("p", { class: "hint" }, `Kinds: ${u.grows.kinds.map((k) => k.name).join(", ")}`),
@@ -181,7 +167,7 @@ export class SaveList {
         link("In the rules", appHref(`/game-rules/#${this.files.get(`builds/${u.id}`)}/builds/${u.id}`)));
     });
     const b = this.standing;
-    const here = b && "grown" in b && b.config === this.studio.current
+    const here = b && b.config === this.studio.current
       ? h("p", { class: "st-note" }, `${b.title}: ${b.grown.kinds.map((k) => `${k.name} ${k.n}${k.max === undefined ? "" : `/${k.max}`}`).join(", ")}; ${b.grown.tiles} tiles, ${b.grown.w}×${b.grown.h}`)
       : null;
     return section("secUses", "Iso game 2", uses.length ? `${uses.length} rule${uses.length > 1 ? "s" : ""}` : "not used", !!uses.length,

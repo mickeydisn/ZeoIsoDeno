@@ -1,0 +1,37 @@
+{
+  "age": 2,
+  "work": { "thing": "reedWeir", "size": [3, 3] },
+  "halls": {
+    "reedhall": { "row": "rmud", "head": "rporch", "bend": "rlook", "fork": "rpavil" },
+    "reedpotters": { "row": "rclay", "head": "rkiln", "bend": "rstore", "fork": "rstack" },
+    "reeddrying": { "row": "rdry", "head": "rboat", "bend": "rloft", "fork": "rflax" }
+  },
+  "pieces": [
+    { "thing": "reedFire", "size": [2, 2], "walked": true },
+    { "thing": "reedClay", "size": [2, 2] },
+    { "thing": "reedSheaves", "size": [2, 2] },
+    { "thing": "reedWood", "size": [2, 2] },
+    { "thing": "reedPit", "size": [2, 2], "walked": true },
+    { "thing": "reedJetty", "size": [2, 2], "walked": true },
+    { "thing": "reedWalk", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "reedBoat", "size": [3, 2] },
+    { "thing": "reedNets", "size": [3, 1] },
+    { "thing": "reedLanding", "size": [1, 3], "walked": true },
+    { "thing": "reedRaft", "size": [2, 2] },
+    { "thing": "reedWillow", "size": [2, 2] },
+    { "thing": "reedWallow", "size": [2, 2] },
+    { "thing": "reedTraps", "size": [1, 1] },
+    { "thing": "reedSmoke", "size": [1, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["reedhall", "work", "reedFire", "reedpotters", "reedPit"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "reedhall.head", "reeddrying", "reedSheaves", "reedWalk", "reedSmoke", "turret"]},
+      {"flag": {"angle": 180, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "reedpotters", "reedpotters.head", "reedClay", "reedWillow", "reedNets"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "reeddrying", "reeddrying.head", "reedBoat", "reedWallow", "reedJetty", "reedTraps"]},
+      {"flag": {"angle": 120, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "reedhall", "reedhall.bend", "reedpotters", "reedRaft", "reedWood", "reedLanding", "reedSmoke"]}
+    ]
+  }
+}

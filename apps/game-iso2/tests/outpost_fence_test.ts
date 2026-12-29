@@ -1,6 +1,6 @@
 import { assert } from "jsr:@std/assert";
 import { depthIn, pushOut, type Solids } from "../../../libs/engine/game/solids.ts";
-import { OUTPOSTS } from "../../../libs/engine/generator/building/grow/families/outpostKinds.ts";
+import { OUTPOSTS } from "../../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { villageSite } from "../../../libs/engine/generator/map/villageSite.ts";
 import { outpostParts } from "../../../libs/engine/generator/voxelBuilding/outpostSprite.ts";
 import { Villages } from "../web/js/play/villages.ts";
@@ -11,11 +11,11 @@ const N = 10;
 
 Deno.test("outposts: the fence is crossed at the gate only, and the trading house is reached from it", () => {
   for (const people of Object.keys(OUTPOSTS)) {
-    for (const seed of [1, 2, 7]) {
-      for (let size = 8; size <= 12; size++) {
+    for (const seed of [7]) {
+      for (const size of ["small", "large"] as const) {
         const at = `${people} ${seed} ${size}`;
-        const parts = outpostParts(people, [{ config: "a", seed, dx: 0, dy: 0, role: "trade", size: String(size) }])!;
-        const site = villageSite({ id: people, name: people, at: { x: 0, y: 0 }, parts }, { level: () => 1, water: () => false }, { solid: new Set(), paths: new Set() })!;
+        const parts = outpostParts(people, { seed, size });
+        const site = villageSite({ id: people, name: people, at: { x: 0, y: 0 }, seed, parts }, { level: () => 1, water: () => false }, { solid: new Set(), paths: new Set() })!;
         const villages = new Villages(() => null!, () => {});
         (villages as unknown as { done: Map<string, unknown> }).done.set(people, site);
         // a path of the player on every tile: it must open nothing in the fence

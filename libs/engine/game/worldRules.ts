@@ -6,7 +6,7 @@ import { isObject } from "../core/json.ts";
 import { originsOf } from "./origin.ts";
 import type { Reader } from "./rules.ts";
 import type { Rules, Stack } from "./types.ts";
-import type { VillageBuilding } from "./worldTypes.ts";
+import type { OutpostSpec } from "./worldTypes.ts";
 
 type Obj = Record<string, unknown>;
 
@@ -20,24 +20,15 @@ const entries = (r: Reader, v: unknown, where: string): { e: Obj; w: string; id:
     return [{ e, w, id: typeof e.id === "number" ? String(e.id) : r.str(e.id, `${w}.id`) }];
   });
 
-function villageBuildings(r: Reader, v: unknown, where: string): VillageBuilding[] {
-  const out = r.list(v, where).flatMap((e, i): VillageBuilding[] => {
-    const w = `${where}[${i}]`;
-    if (!isObject(e)) {
-      r.bad(w, "expected an object");
-      return [];
-    }
-    return [{
-      config: r.str(e.config, `${w}.config`),
-      seed: Math.floor(r.num(e.seed, `${w}.seed`, 1)),
-      ...(e.size !== undefined ? { size: r.str(e.size, `${w}.size`) } : {}),
-      dx: Math.floor(r.num(e.dx, `${w}.dx`, 0, -200, 200)),
-      dy: Math.floor(r.num(e.dy, `${w}.dy`, 0, -200, 200)),
-      role: e.role === "trade" ? "trade" : "house",
-    }];
-  });
-  if (out.length && out.filter((b) => b.role === "trade").length !== 1) r.bad(where, `exactly one building has the role "trade"`);
-  return out;
+const SIZES: readonly OutpostSpec["size"][] = ["small", "medium", "large"];
+function outpost(r: Reader, v: unknown, where: string): { outpost?: OutpostSpec } {
+  if (!isObject(v)) {
+    r.bad(where, "expected an object");
+    return {};
+  }
+  const size = SIZES.find((s) => s === (v.size ?? "small"));
+  if (!size) r.bad(`${where}.size`, `expected one of ${SIZES.join(", ")}`);
+  return { outpost: { seed: Math.floor(r.num(v.seed, `${where}.seed`, 1)), size: size ?? "small" } };
 }
 
 function spot(r: Reader, e: Obj, w: string): { distance: [number, number]; angle?: number } {
@@ -125,7 +116,7 @@ export function checkWorldRules(r: Reader, src: Obj, rules: Rules, itemIds: Set<
         wants: stacks(e.wants, `${w}.wants`),
         gives: stacks(e.gives, `${w}.gives`),
         trust: Math.floor(r.num(e.trust, `${w}.trust`, 3, 1, 1000)),
-        ...(e.buildings !== undefined ? { buildings: villageBuildings(r, e.buildings, `${w}.buildings`) } : {}),
+        ...(e.outpost !== undefined ? outpost(r, e.outpost, `${w}.outpost`) : {}),
       };
     });
   }

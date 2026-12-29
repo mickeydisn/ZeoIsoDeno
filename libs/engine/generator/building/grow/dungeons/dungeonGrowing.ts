@@ -8,13 +8,11 @@
  * A trial, not in the game.
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
-import type { GrowAnswer, GrowAsk } from "../../../../game/growTypes.ts";
 import { CLIMB, gentle, landSide, solveHeights } from "../../../../game/quarterHeights.ts";
-import { researchGrow } from "../research.ts";
-import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, type Growth, GROWTHS, growWords, LAYOUT, PLACES } from "./dungeonConfig.ts";
+import { familyOf, flagOf, growUnits, type Made, type Stood, STREETS, townOf } from "../places/placeGrowing.ts";
+import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, GROWTHS, LAYOUT, PLACES } from "./dungeonConfig.ts";
 import { closing, connected, type DungeonLayout, open, outlined, porch, townThings } from "./dungeonGraph.ts";
-import { type Cell, CELL, cell, type Decor, type DungeonThing, forecourts, furnisher, key, rect, SIDES } from "./dungeonTools.ts";
-import { familyOf, townOf } from "./dungeonTown.ts";
+import { type Cell, CELL, cell, type Decor, type DungeonThing, forecourts, furnisher, key, rect } from "./dungeonTools.ts";
 
 /** The side of the frame, and the middle of it. */
 const FRAME = 160, HALF = FRAME / 2;
@@ -22,22 +20,14 @@ const FRAME = 160, HALF = FRAME / 2;
 const REACH = 64;
 /** The levels are told from the middle: raised so much, none is under 0. */
 const BASE = CLIMB + 4;
-/** Streets two wide and walks round the houses from the age the engine is asked at (streets.ts). */
-const MANNERS = { trees: 0, around: true as const, network: 4, winding: true as const, everyDoor: true };
 /** Rocks: one place a block of so many tiles, this share of them taken. */
 const ROCKS = { block: 6, share: 0.5 };
+
+const FAMILIES = Object.fromEntries(Object.entries(PLACES).map(([id, place]) => [id, familyOf(place, STREETS)])) as Record<DungeonId, ReturnType<typeof familyOf>>;
 
 /** The step at which it is as large as each size; null: it does not grow. */
 export const growSteps = (id: DungeonId): Record<DungeonSize, number> | null => GROWTHS[id]?.sizes ?? null;
 
-type Made = Extract<GrowAnswer, { ok: true }>;
-/** What a step keeps for the next, all about the middle of the great court. */
-interface Stood {
-  seed: number;
-  land: number[];
-  made: Made;
-  done: { kind: string; n: number }[];
-}
 export interface GrowingDungeon {
   id: DungeonId;
   seed: number;
@@ -64,43 +54,6 @@ function landOf(id: DungeonId, seed: number, relief: DungeonRelief): number[] {
   return [...gentle(raw, side)];
 }
 
-/** The units of a step, in their order: what finds no room is left out. Null: no start. */
-function grown(id: DungeonId, was: Stood, units: string[], flag: Cell | undefined, start: boolean): { stood: Stood; skipped: string[] } | null {
-  const place = PLACES[id], family = familyOf(place, MANNERS), words = growWords(place), skipped: string[] = [];
-  const ask: GrowAsk = { config: "", seed: was.seed, reach: REACH, blocked: [], units: [], land: was.land };
-  let { made, done } = was;
-  if (start) {
-    const first = researchGrow(4, ask, family);
-    if (!first.ok) return null;
-    made = first;
-  }
-  const stands = (stamp: string) => made.grown.some(([, , n]) => made.names[n].toLowerCase() === `${stamp}lone0`);
-  /** Asks for these words at once; false: there is no room for all of them. */
-  const lay = (asked: string[]): boolean => {
-    const found: { word: string; unit: GrowAsk["units"][number] }[] = [];
-    for (const word of asked) {
-      const { way } = words[word], free = (stamp: string) => !stands(stamp) && !found.some((f) => f.unit.target === stamp);
-      const target = word === "great" ? place.greats.find((g) => free(g.stamp))?.stamp : words[word].target;
-      if (way || target) found.push({ word, unit: { target: target ?? "", bias: "reach", targetFirst: true, steps: 1, ...(way ? { way, group: way === "wide" ? 8 : 5 } : {}) } });
-    }
-    if (!found.length) return true;
-    const from = { names: made.names, grown: made.grown, closed: made.closed, relief: made.relief, done };
-    const next = researchGrow(4, { ...ask, units: found.map((f) => f.unit), from, ...(flag ? { flag } : {}) }, family);
-    if (!next.ok) return false;
-    made = next, done = [...done, ...found.map((f) => ({ kind: f.unit.target || f.word, n: 1 }))];
-    return true;
-  };
-  // the ways one by one, each on those there are; the buildings that follow each other at once (the ways and the levels
-  // are worked out anew at each call), or one by one when one of them finds no room
-  const runs: string[][] = [];
-  for (const word of units) {
-    if (words[word].way || !runs.length || words[runs.at(-1)![0]].way) runs.push([word]);
-    else runs.at(-1)!.push(word);
-  }
-  for (const run of runs) if (!lay(run)) for (const word of run) if (run.length === 1 || !lay([word])) skipped.push(word);
-  return { stood: { ...was, made, done }, skipped };
-}
-
 /** A draw in [0, 1) of its own for a place. */
 const at = (seed: number, what: string) => subRng(seed, what)();
 
@@ -113,7 +66,7 @@ const at = (seed: number, what: string) => subRng(seed, what)();
 export function closeDungeon(id: DungeonId, seed: number, made: Made, land: readonly number[], before?: DungeonLayout, stay = true): DungeonLayout | null {
   const def = DUNGEONS[id], cells = [...made.grown, ...made.closed];
   // the things, as the engine's tiles tell them
-  const things: DungeonThing[] = [], town = townOf(id, made);
+  const things: DungeonThing[] = [], town = townOf(PLACES[id], made);
   const places = townThings(town, id, furnisher(() => 0, new Set(), new Set(), new Set(), things, new Set()).put, things, () => {});
   const solid = new Set(things.flatMap((t) => t.solid).map(key));
 
@@ -245,21 +198,12 @@ export function closeDungeon(id: DungeonId, seed: number, made: Made, land: read
   return open(layout) && [...round].every((k) => !stops.has(k) && !decorated.has(k)) ? layout : null;
 }
 
-/** Where the flag of a step stands, from the middle: as the file says, off by the seed. */
-function flagOf(growth: Growth, id: DungeonId, seed: number, step: number, n: number): Cell | undefined {
-  const flag = growth.steps[step].flag;
-  if (!flag) return undefined;
-  const rng = subRng(seed, `grow ${id} ${step} ${n}`), off = (most: number) => (rng() * 2 - 1) * most;
-  const angle = (flag.angle + off(flag.spread[0])) * Math.PI / 180, far = flag.distance + off(flag.spread[1]);
-  return [Math.round(Math.cos(angle) * far), Math.round(Math.sin(angle) * far)];
-}
-
 /** A step, tried again (its flag a little elsewhere) while its closing fails. */
 function stepOf(id: DungeonId, seed: number, relief: DungeonRelief, step: number, from?: GrowingDungeon): GrowingDungeon {
   const growth = GROWTHS[id]!, was = from?.stood;
   for (let n = 0; n <= LAYOUT.retries; n++) {
-    const before = was ?? { seed: Math.floor(at(seed, `grow ${id} engine ${n}`) * 0x7fffffff), land: landOf(id, seed, relief), made: undefined as unknown as Made, done: [] };
-    const flag = flagOf(growth, id, seed, step, n), made = grown(id, before, growth.steps[step].units, flag, !was);
+    const before = was ?? { seed: Math.floor(at(seed, `grow ${id} engine ${n}`) * 0x7fffffff), reach: REACH, land: landOf(id, seed, relief), made: undefined as unknown as Made, done: [] };
+    const flag = flagOf(growth, id, seed, step, n), made = growUnits(PLACES[id], FAMILIES[id], before, growth.steps[step].units, flag, !was);
     const close = (stay: boolean) => made && closeDungeon(id, seed, made.stood.made, made.stood.land, from?.layout, stay);
     const layout = close(true) ?? (from ? close(false) : null);
     if (made && layout) {
