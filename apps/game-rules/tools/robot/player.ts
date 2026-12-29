@@ -19,6 +19,8 @@ export class Player extends Hands {
   launched = false;
   /** Every action sent, when asked for: played again from a new game, they must give the same game (no gift). */
   log?: Action[];
+  /** Looks at the game after each second. */
+  watch?: (s: GameState) => void;
   override answer = generate;
 
   constructor(rules: Rules, world: Sight, difficulty: GameState["difficulty"] = "normal", land?: (p: Hands) => Land) {
@@ -48,7 +50,11 @@ export class Player extends Hands {
     for (;;) {
       const step = work.next();
       if (step.done) return step.value;
-      for (let left = step.value; left > 1e-9; left -= 1) this.send({ type: "tick", dt: Math.min(1, left) });
+      for (let left = step.value; left > 1e-9; left -= 1) {
+        this.send({ type: "tick", dt: Math.min(1, left) });
+        this.seen?.(this.s);
+        this.watch?.(this.s);
+      }
     }
   }
 }

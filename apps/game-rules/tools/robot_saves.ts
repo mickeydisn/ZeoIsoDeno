@@ -13,10 +13,10 @@ import { LAND, playRules } from "./robot/playRules.ts";
 export const robotSaveName = (age: number) => `Robot - fin de l'âge ${age}`;
 
 /** The save of the player's game made of a game of the robot: it is played on the same land, under the land's name. */
-export function robotSave(text: string) {
-  const save = JSON.parse(text), id = `${ISO2_MAP}-${LAND}`;
+export function robotSave(text: string, code = LAND) {
+  const save = JSON.parse(text), id = `${ISO2_MAP}-${code}`;
   save.world = { ...save.world, id };
-  return { land: { id, map: ISO2_MAP, code: LAND }, content: { save } };
+  return { land: { id, map: ISO2_MAP, code }, content: { save } };
 }
 
 if (import.meta.main) {

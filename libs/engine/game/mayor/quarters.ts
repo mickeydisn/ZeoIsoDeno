@@ -13,7 +13,7 @@ import { nearSpots, roomContext } from "../quarterRoom.ts";
 import type { GrowKind } from "../growTypes.ts";
 import { ageOf } from "../research.ts";
 import { sizeOf } from "../levels.ts";
-import type { BuildDef, Placed, Rules, Stack, UnlockDef } from "../types.ts";
+import type { BuildDef, Placed, Point, Rules, Stack, UnlockDef } from "../types.ts";
 import { growSize } from "../upgrade.ts";
 import type { Hands } from "./hands.ts";
 import { done, type Steps } from "./steps.ts";
@@ -154,18 +154,19 @@ export class Quarters {
     return null;
   }
 
-  /** Decor and seats where the people lack them, and one bonus in each quarter (their researches first). */
-  comfort(): Act | null {
+  /** Decor and seats where the people lack them, and one bonus in each quarter (their researches first). `only`: in this quarter, made bigger when it is full. */
+  comfort(only?: number): Act | null {
     const { p } = this;
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
-      if (!q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q)) continue;
+      if ((only !== undefined && q.id !== only) || !q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q)) continue;
       const g = p.def(q.build).grows!, room = this.room(q), id = comfortUnit(p.s, p.rules, q, g, room);
       if (id && !this.noRoom(q, id)) return this.order(q, id);
       const lacks = quarterLacks(p.s, p.rules, q), role = lacks.decor > 0 ? "decor" : lacks.rest > 0 ? "rest" : null;
       const locked = !id && role ? g.kinds.find((k) => k.role === role && room.kinds.find((x) => x.id === k.id)!.why === "locked") : undefined;
       const gates = locked && chain(p, locked.unlock!);
       if (gates?.length) return { do: "study", gates };
+      if (only !== undefined && role && !id) return this.level(q);
     }
     return null;
   }
@@ -199,9 +200,9 @@ export class Quarters {
   }
 
   /**
-   * One more unit among `ways`, the best first. `most`: quarters of one sort, at most. Null: no way in this age.
+   * One more unit among `ways`, the best first. `most`: quarters of one sort, at most. `near`: rather beside this place. Null: no way in this age.
    */
-  more(ways: Way[], most = 1): Act | null {
+  more(ways: Way[], most = 1, near?: Point): Act | null {
     const { p } = this;
     let wait: Act | null = null, study: Act & { do: "study" } | null = null;
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0);
@@ -216,7 +217,8 @@ export class Quarters {
       const taken = this.room(q).quarter?.branches?.taken;
       return !w.kind.branch || taken?.includes(w.kind.branch) ? 0 : taken?.length ? 2 : 1;
     };
-    ready.sort((a, b) => apart(a) - apart(b));
+    const off = ({ q }: { q: Placed }) => near ? Math.hypot(q.x - near.x, q.y - near.y) : 0;
+    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b));
     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
     for (const direct of [true, false]) {
       for (const x of ready) {
@@ -269,9 +271,21 @@ export class Quarters {
     return this.p.land.standing(mid, ex.radius + (n ? (k.gives!.work!.radius ?? 0) * n : 2), ex.item) >= ex.need + 3 * n;
   }
 
-  /** A new quarter; `item`: what its first post takes, to stand beside it. */
-  place(def: BuildDef, item?: string): Act {
-    return { do: "pay", what: def.id, cost: this.p.cost(def), run: () => this.p.raise(def.id, undefined, false, undefined, item) };
+  /** Where a new quarter is wanted when nothing else says it. */
+  pulls?: (def: BuildDef) => Point | undefined;
+
+  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre. */
+  place(def: BuildDef, item?: string, pull = this.pulls?.(def)): Act {
+    const { p } = this;
+    const run = function* (): Steps<boolean> {
+      p.land.plan.pull = pull;
+      try {
+        return yield* p.raise(def.id, undefined, false, undefined, item);
+      } finally {
+        p.land.plan.pull = undefined;
+      }
+    };
+    return { do: "pay", what: def.id, cost: p.cost(def), run };
   }
 
   /** The quarter `build` with `n` units of `kind` (any kind when none is said) in one quarter: what the quests ask. */

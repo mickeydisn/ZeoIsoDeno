@@ -15,6 +15,7 @@ import { revealed } from "../fog.ts";
 import type { BuildDef, Placed, Point } from "../types.ts";
 import { MINES } from "../cityMayor/ground.ts";
 import { CityPlan } from "./cityPlan.ts";
+import { countryRoad, SHORT } from "./countryRoad.ts";
 import type { Hands } from "./hands.ts";
 import { type Box, box, cross, within } from "../streets/plots.ts";
 
@@ -243,7 +244,7 @@ export class Land {
           }
           if (asked) {
             const n = this.standing({ x, y: y - 2 }, asked === "meat" || asked === "hide" ? 9 : 5, asked);
-            if (n < (p.rules.builds.find((b) => b.extractor?.item === asked)?.extractor!.need ?? 3)) continue;
+            if (n < (p.rules.builds.find((b) => b.extractor?.item === asked)?.extractor?.need ?? 3)) continue;
             value += 10 * Math.min(12, n);
           }
         }
@@ -262,6 +263,12 @@ export class Land {
       if (++tries > 30) return null;
     }
     return null;
+  }
+
+  /** The deposit a quarter of mines would dig, when nobody has seen it yet. */
+  hidden(def: BuildDef, item = "stone"): Point | null {
+    const at = def.grows?.kinds.some((k) => k.near === "ore") ? this.source(item, true) : null;
+    return at && !revealed(this.p.s, this.p.rules, at.x, at.y) ? at : null;
   }
 
   /** May a quarter be founded on this tile? */
@@ -428,12 +435,11 @@ export class Land {
    * The tiles to lay from one of `starts` to the nearest path of the city (of the outpost). A first building gets a
    * path round it. Null: no way on dry land. `wet`: tiles of water a bridge may cross.
    */
-  private road(starts: Point[], taken: Set<string>, boxes: Box[], outpost: boolean, wet = 0): Point[] | null {
+  private road(starts: Point[], taken: Set<string>, boxes: Box[], outpost: boolean, wet = 0, to?: Set<string>): Point[] | null {
     const { p } = this, free = starts.filter((t) => !taken.has(key(t.x, t.y)));
-    const goal = outpost ? new Set(Object.keys(p.s.paths).filter((k) => {
-      const [x, y] = k.split(",").map(Number);
-      return dist({ x, y }, starts[0] ?? this.camp) < 30;
-    })) : this.streets();
+    // toward one place: a new tile costs little more than one that stands, else the way round would always win
+    const [old, fresh, crossed] = to ? [3, 4, 24] : [1, 2, 8];
+    const goal = to ?? this.ends(starts, outpost);
     if (!goal.size) return free;
     if (free.some((t) => goal.has(key(t.x, t.y)))) return [];
     const cost = new Map<string, number>(), from = new Map<string, Point>(), rows: Point[][] = [free];
@@ -451,7 +457,7 @@ export class Land {
           const q = { x: t.x + dx, y: t.y + dy }, kq = key(q.x, q.y), water = p.world.water(q.x, q.y);
           if (taken.has(kq) || (water && !wet) || dist(q, this.camp) > 260 || !revealed(p.s, p.rules, q.x, q.y)) continue;
           // a path across the land of a quarter would stop its growth
-          const next = c + (p.s.paths[kq] ? 1 : (water ? 7 : 2) + (boxes.some((b) => within(b, q.x, q.y)) ? 8 : 0));
+          const next = c + (p.s.paths[kq] ? old : (water ? 7 : fresh) + (boxes.some((b) => within(b, q.x, q.y)) ? crossed : 0));
           if (next >= (cost.get(kq) ?? Infinity)) continue;
           cost.set(kq, next);
           (rows[next] ??= []).push(q);
@@ -463,10 +469,40 @@ export class Land {
     return null;
   }
 
+  /** The paths a new building may be joined to: those of the city, or of its outpost. */
+  private ends(starts: Point[], outpost: boolean): Set<string> {
+    return outpost ? new Set(Object.keys(this.p.s.paths).filter((k) => {
+      const [x, y] = k.split(",").map(Number);
+      return dist({ x, y }, starts[0] ?? this.camp) < 30;
+    })) : this.streets();
+  }
+
+  /** A long way becomes a street of the city (countryRoad.ts); a short one, or none for a street: `way` as it is. */
+  private street(starts: Point[], way: Point[], held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, bridge = false): Point[] {
+    if (way.length < SHORT) return way;
+    const free = starts.filter((t) => !held.cells.has(key(t.x, t.y)));
+    return countryRoad(this.p, { starts: free, goal: this.ends(starts, outpost), taken: held.cells, boxes: held.boxes, centre: this.camp, bridge }) ?? way;
+  }
+
+  /** The path to lay for a building put up at `spot`: traced once the place is chosen, `spot.road` only finds it. */
+  roadTo(spot: Spot, outpost: boolean): Point[] {
+    const held = this.held();
+    for (const c of spot.cells) held.cells.add(key(c.x, c.y));
+    return this.street(this.around(spot.cells, held.cells), spot.road, held, outpost);
+  }
+
+  /** The tiles that make the way from `a` to `b` more direct; empty or null: nothing to gain, or no way on dry land. */
+  shortcut(a: Placed, b: Placed): Point[] | null {
+    const { p } = this, held = this.held(), goal = new Set(this.around(b.cells, held.cells).map((t) => key(t.x, t.y)).filter((k) => p.s.paths[k]));
+    return goal.size ? this.road(this.gates(a, held.cells), held.cells, held.boxes, false, 0, goal) : null;
+  }
+
   /** The path that joins a building to the city, with a bridge when it must be (`wet` tiles of water); null: joined already, or no way. */
   link(q: Placed, bridge = false): { tiles: Point[]; wet: number } | null {
     if (this.linked(q)) return null;
-    const held = this.held(), tiles = this.road(this.gates(q, held.cells), held.cells, held.boxes, false, bridge ? 1 : 0);
-    return tiles?.length ? { tiles, wet: tiles.filter((t) => this.p.world.water(t.x, t.y)).length } : null;
+    const held = this.held(), gates = this.gates(q, held.cells), way = this.road(gates, held.cells, held.boxes, false, bridge ? 1 : 0);
+    if (!way?.length) return null;
+    const tiles = this.street(gates, way, held, false, bridge);
+    return { tiles, wet: tiles.filter((t) => !this.p.s.paths[key(t.x, t.y)] && this.p.world.water(t.x, t.y)).length };
   }
 }

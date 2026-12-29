@@ -52,6 +52,17 @@ Il regarde ce dont la ville a besoin maintenant, dans l'âge où elle est.
 
 Il dit toujours ce qu'il fait, pourquoi, et ce qu'il attend.
 
+### Comment il choisit (robot des simulations)
+
+Le maire ne suit pas une liste écrite d'avance. Il pèse les besoins du moment.
+
+- Il regarde les habitants toute la journée. Toutes les 20 minutes de jeu, il compte ce qui leur a fait perdre le plus de temps : attendre une matière, attendre un porteur, marcher trop loin, manquer de confort.
+- Les besoins et les objectifs de l'âge se mesurent pareil : en part du temps de tous. Le plus lourd passe d'abord. Un projet long à payer pèse moins.
+- Quand une matière manque, il remonte la chaîne : qui la fabrique, ce que cet atelier attend, où est le gisement.
+- Si des ateliers attendent des porteurs, il rapproche les réserves et les relais. S'il reste des places de porteurs vides, il attire plutôt des habitants.
+- Il juge chaque réponse deux revues plus tard. Si elle n'a pas aidé, il en essaie une autre.
+- S'il n'a pas de réponse, il écrit « je ne sais pas quoi faire », avec la cause.
+
 ## La forme de la ville
 
 - Les rues partent du totem dans plusieurs directions. La ville n'est jamais un carré.
@@ -61,9 +72,16 @@ Il dit toujours ce qu'il fait, pourquoi, et ce qu'il attend.
 - Une mine se pose là où sa première galerie atteint vraiment le filon, si possible à portée de deux filons (robot).
 - Seul, le maire du jeu fonde une mine pour chaque matière que ses recherches permettent d'extraire et que la ville ne creuse pas encore, jusqu'à 75 cases du totem. Il trace d'abord la rue s'il le faut, ouvre une galerie par filon à portée, puis celles que les recherches suivantes permettent.
 - Quand une matière manque, les gens sans travail remplissent toutes les places de récolte ; si ça ne suffit pas, un autre camp s'ouvre (robot).
+- Pour les chantiers des quartiers, il charge toutes les matières d'un coup et sert jusqu'à trois quartiers voisins par tournée (robot ; réglages dans `mayor/habits.ts`, essayés par le conseil municipal `apps/game-rules/tools/council.ts`).
+- Il ne laisse partir un groupe vers un village que si les habitants qui restent suffisent encore pour toutes les étapes du monument (robot, `mayor/brain.ts`, `crowded`).
 - Les carrefours sont proches : un îlot tient d'un à trois quartiers. S'il ne reste qu'un petit terrain, le maire trace d'abord une rue de plus, si elle reste aussi près du centre.
 - Quand il n'a rien d'urgent, le maire automatique améliore le tronçon de chemin le plus fréquenté, avec le meilleur matériau que les réserves peuvent payer.
 - Il équipe aussi les porteurs des réserves (jusqu'au palier du bâtiment).
+- Une longue route vers une récolte ou un avant-poste est une vraie rue en terre : 2 cases de large, des virages qui suivent le terrain, et des nœuds d'où la ville peut continuer (robot).
+- Une pépinière n'a plus de champ à elle : son habitant part avec une graine et plante dans les cases libres autour, jusqu'à 14 cases. Ces plants poussent deux fois plus vite. Pareil pour le blé, le lin, les fibres et les racines.
+- Le maire pose une pépinière quand la matière manque, pour un poste de coupe sur deux environ, et sert d'abord en habitants celles qui manquent (robot).
+- À chaque revue, il ajoute jusqu'à trois raccourcis entre des chemins proches à vol d'oiseau mais loin à pied (robot).
+- Un raccourci ou une rue peut passer l'eau sur un pont, si la recherche est faite et le bois disponible (robot).
 - Il reste toujours des rues ouvertes vers l'extérieur : une ville n'est jamais finie.
 - Deux cartes différentes donnent deux villes différentes.
 

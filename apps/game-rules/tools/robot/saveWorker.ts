@@ -9,7 +9,10 @@ worker.onmessage = ({ data }) => {
   else {
     queue = queue.then(async () => {
       if (data.done) return worker.postMessage("done");
-      await store.create("iso2", data.input);
+      // `replace`: in the place of the one of this name
+      const old = data.replace && (await store.list()).saves.find((s) => s.game === "iso2" && s.name === data.input.name);
+      if (old) await store.update("iso2", old.id, { ...data.input, overwrite: true, base: old.hash });
+      else await store.create("iso2", data.input);
     }).catch((e) => console.error(`save not written: ${e.message}`));
   }
 };

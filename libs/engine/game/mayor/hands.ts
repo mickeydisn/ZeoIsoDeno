@@ -40,6 +40,8 @@ export abstract class Hands {
   /** Game seconds spent, by kind of work. */
   readonly spent: Record<string, number> = {};
   private doing = "other";
+  /** The mayor looks at the game after each second (daily.ts). */
+  seen?: (s: GameState) => void;
 
   constructor(readonly rules: Rules, readonly world: Sight, land?: (p: Hands) => Land) {
     this.land = land?.(this) ?? new Land(this);
@@ -256,6 +258,9 @@ export abstract class Hands {
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
   *raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point, item?: string): Steps<boolean> {
     const def = this.def(id), find = () => this.land.spot(def, at, outpost, to, item);
+    // a deposit still in the fog: the mayor goes and sees, nothing can be put up there before
+    const hidden = this.land.hidden(def, item);
+    if (hidden) yield* this.as("trip", () => this.walkTo(hidden, 12));
     let spot = find();
     if (!spot) return false;
     if (!outpost) yield* this.empty(this.cost(def));
@@ -267,7 +272,11 @@ export abstract class Hands {
       this.land.bad.add(`${id} ${spot.x},${spot.y}`);
       return false;
     }
-    if (spot.road.length) this.send({ type: "path", tiles: spot.road, on: true });
+    if (spot.road.length) {
+      const laid = this.send({ type: "path", tiles: this.land.roadTo(spot, outpost), on: true });
+      // refused: the small path, so that nothing stands alone
+      if (laid.some((e) => e.type === "refused")) this.send({ type: "path", tiles: spot.road, on: true });
+    }
     yield* this.work(placed.id);
     return true;
   }
@@ -279,6 +288,22 @@ export abstract class Hands {
       if (!this.held(m.id)) continue;
       yield* this.walkTo(q, 2);
       this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
+    }
+  }
+
+  /** The same for several at once: everything is loaded first, then each is served, the nearest first. */
+  *supplyRound(list: { q: Placed; missing: Stack[] }[]): Steps {
+    const all = new Map<string, number>();
+    for (const { missing } of list) for (const m of missing) all.set(m.id, (all.get(m.id) ?? 0) + Math.min(m.n, 240));
+    for (const [id, n] of all) yield* this.fetch(id, n);
+    for (const left = [...list]; left.length;) {
+      const { q, missing } = left.sort((a, b) => dist(b.q, this.pos) - dist(a.q, this.pos)).pop()!;
+      if (!missing.some((m) => this.held(m.id))) continue;
+      yield* this.walkTo(q, 2);
+      // the carriers may have brought some meanwhile
+      for (const m of growMissing(this.rules, this.s.placed.find((x) => x.id === q.id)!, this.s.placed.find((x) => x.id === q.id)!.input)) {
+        if (this.held(m.id)) this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
+      }
     }
   }
 

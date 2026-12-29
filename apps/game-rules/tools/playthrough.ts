@@ -14,7 +14,7 @@
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
-import { Brain } from "../../../libs/engine/game/mayor/brain.ts";
+import { Brain, type Mind } from "../../../libs/engine/game/mayor/brain.ts";
 import { clock, playerSaves } from "./robot/playerSaves.ts";
 import { colony } from "./robot/colony.ts";
 import { idlePeople } from "../../../libs/engine/game/mayor/idle.ts";
@@ -45,6 +45,8 @@ export interface Run {
 export interface Checkpoint {
   save: string;
   pos: { x: number; y: number };
+  /** What the mayor knew; without it, it learns again. */
+  mind?: Mind;
 }
 
 /** With nothing new for this long the robot gives up and says why. */
@@ -75,9 +77,13 @@ export interface Options {
   alone?: boolean;
   /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
   onStep?: (p: Player, brain: Brain) => void;
+  /** After each second of game: only to look (council.ts). */
+  watch?: (s: GameState) => void;
+  /** What was lacked at a decision, and the seconds it took. */
+  onLack?: (lack: string, seconds: number) => void;
 }
 
-export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), pos: p.pos });
+export const checkpointOf = (p: Player, brain?: Brain): Checkpoint => ({ save: serialize(p.s), pos: p.pos, mind: brain?.mind });
 
 /** The stricter count of `stuck`: only what was never reached before moves it (a building pulled down and made again does not). */
 function reached() {
@@ -90,13 +96,14 @@ function reached() {
 
 export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): Run {
   const p = new Player(rules, world, o.difficulty), brain = new Brain(p), rows: AgeRow[] = [];
-  p.log = o.log;
+  [p.log, p.watch] = [o.log, o.watch];
   if (Deno.env.get("ROBOT_LOG")) p.note = (text) => console.log(`    ${text}`);
   if (o.from) {
     const back = parse(o.from.save);
     if (!back.state) throw new Error(`the checkpoint cannot be read: ${back.problems?.join(", ")}`);
     p.s = back.state;
     p.pos = o.from.pos;
+    if (o.from.mind) brain.mind = o.from.mind;
   } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
   else p.run(p.salvage());
   const begin = p.s.time, moved = o.stuck ? reached() : progress;
@@ -120,6 +127,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
         for (const id of p.s.unlocks.slice(seenUnlocks)) console.log(`  + research ${id} at ${at} min`);
       }
       [seenDone, seenUnlocks] = [p.s.done.length, p.s.unlocks.length];
+      o.onLack?.(lack, p.s.time - before);
       if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);
       for (const z of p.s.citizens) {
         all++;
