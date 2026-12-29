@@ -8,7 +8,7 @@ import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { SceneGround } from "@iso-game/protocol/scene.ts";
 import { cartoonColor, paintCartoonTile } from "./cartoonGround.ts";
 import { paintPiece, paintTile, paintTileFast } from "./groundPaint.ts";
-import { LAND_SIDE, type LandSquare, type SceneLand, tileKey } from "./land.ts";
+import { EARTH_WAY, LAND_SIDE, type LandSquare, MADE_WAY, NO_WAY, type SceneLand, tileKey, type Way, type Ways } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -58,7 +58,9 @@ interface Picture {
   used: number;
 }
 
-export class GroundPictures {
+export class GroundPictures implements Ways {
+  /** Of each square of land: how many times its roads changed. */
+  private stamps = new Map<number, number>();
   private pictures = new Map<string, Picture>();
   private pieces = new Map<number, SceneGround[]>();
   private frame = 0;
@@ -117,12 +119,32 @@ export class GroundPictures {
 
   // ---------- what lies on the ground ----------
 
+  way(x: number, y: number): Way {
+    let way: Way = NO_WAY;
+    for (const { look, label } of this.pieces.get(tileKey(x, y)) ?? []) {
+      if (look !== "road") continue;
+      if (!label?.startsWith("path_earth_")) return MADE_WAY;
+      way = EARTH_WAY;
+    }
+    return way;
+  }
+  wayStamp(cx: number, cy: number): number {
+    return this.stamps.get(tileKey(cx, cy)) ?? 0;
+  }
+  private stamp(g: SceneGround): void {
+    if (g.look !== "road") return;
+    const key = tileKey(sq(g.x), sq(g.y));
+    this.stamps.set(key, (this.stamps.get(key) ?? 0) + 1);
+  }
+
   put(g: SceneGround): void {
+    this.stamp(g);
     const key = tileKey(g.x, g.y), list = this.pieces.get(key) ?? [];
     this.pieces.set(key, [...list.filter((p) => p.id !== g.id), g]);
     this.tileChanged(g.x, g.y, false);
   }
   drop(g: SceneGround): void {
+    this.stamp(g);
     const key = tileKey(g.x, g.y), list = (this.pieces.get(key) ?? []).filter((p) => p.id !== g.id);
     if (list.length) this.pieces.set(key, list);
     else this.pieces.delete(key);

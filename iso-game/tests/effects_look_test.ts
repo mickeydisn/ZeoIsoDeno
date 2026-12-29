@@ -5,6 +5,8 @@ import { DEEP, LandTexture, packSquare } from "../render/scene/effects/landTextu
 import { type Look, lookAt, toneAt } from "../render/scene/effects/look.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "../render/scene/land.ts";
 import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { grid } from "../render/scene/effects/pass.ts";
+import { GroundPictures } from "../render/scene/groundPictures.ts";
 import { SceneScreen } from "../render/scene/screen.ts";
 
 const at = (hour: number, more: Partial<SceneMood> = {}) => lookAt({ kind: "mood", lights: [], hour, night: hour < 5 || hour >= 21 ? 1 : 0, ...more }, "normal");
@@ -66,8 +68,20 @@ Deno.test("a tile goes to its own place in the texture: x across, y down", () =>
   const s = square(0, 0, 2);
   s.levels[3 * LAND_SIDE + 5] = -4, s.kinds[3 * LAND_SIDE + 5] = WATER;
   const bytes = packSquare(s), at = (5 * LAND_SIDE + 3) * 4;
-  assertEquals([...bytes.slice(at, at + 4)], [DEEP - 4, 255, WATER, 255]);
-  assertEquals([...bytes.slice(0, 4)], [DEEP + 2, 0, 3, 255]);
+  assertEquals([...bytes.slice(at, at + 4)], [DEEP - 4, 255, WATER, 0]);
+  assertEquals([...bytes.slice(0, 4)], [DEEP + 2, 0, 3, 0]);
+});
+
+Deno.test("the earth of a path is told from what is laid by hand, and a new road sends its square again", () => {
+  const ground = new GroundPictures({} as SceneLand, () => true), piece = (x: number, kind: string) => ({ kind: "ground" as const, id: `${x}`, x, y: -3, look: "road" as const, label: `path_${kind}_5` });
+  ground.put(piece(1, "earth")), ground.put(piece(2, "planks"));
+  const bytes = packSquare(square(0, -1, 0), ground), at = (x: number) => bytes[(13 * LAND_SIDE + x) * 4 + 3];
+  assertEquals([at(0), at(1), at(2)], [0, 1, 2]);
+  const land = { ways: ground, square: (s => () => s)(square(0, 0, 1)) } as unknown as SceneLand, sent: string[] = [];
+  const texture = new LandTexture(land, (x, y) => sent.push(`${x},${y}`)), screen = new SceneScreen({ x: 0, y: 0, z: 0, zoom: 1 }, 800, 600, 1);
+  texture.update(screen), sent.length = 0;
+  ground.drop(piece(1, "earth")), texture.update(screen);
+  assertEquals(sent, ["0,496"]);
 });
 
 Deno.test("a square is sent once, then again only when it changed", () => {
@@ -83,4 +97,15 @@ Deno.test("a square is sent once, then again only when it changed", () => {
   made.set("0,0", square(0, 0, 5));
   texture.update(screen);
   assertEquals([sent.length, sent.at(-1), texture.high], [first + 1, "0,0", 5]);
+});
+
+Deno.test("the coarse pictures keep their place on the land when the view moves", () => {
+  for (const k of [2, 3, 4]) {
+    for (let ox = -9; ox < 9; ox++) {
+      const g = grid({ scene: { width: 101, height: 60 } }, [ox, 2 * ox], k);
+      // a px of the grid starts on the origin of the land, and the whole scene is covered
+      assertEquals([(ox + g.lead[0]) % k, (2 * ox + g.lead[1]) % k].map(Math.abs), [0, 0]);
+      assertEquals(g.lead[0] >= 0 && g.span[0] - g.lead[0] >= 101 && g.span[1] - g.lead[1] >= 60, true);
+    }
+  }
 });

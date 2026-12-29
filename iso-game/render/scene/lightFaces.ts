@@ -211,8 +211,8 @@ export class LightFaces {
     return known;
   }
 
-  /** A cell drawn with its anchor at (x, y), standing on level `z`. Null: it is laid over another one (its lights, its sign). */
-  stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number): Stand | null {
+  /** A cell drawn with its anchor at (x, y), standing on level `z`. `X`, `Y`: the same before it was moved to a whole px. Null: it is laid over another one (its lights, its sign). */
+  stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number, X = x, Y = y): Stand | null {
     const { name, box, shape } = cell;
     if (!name || /^(lit|lvl|sign)_/.test(name)) return null;
     const q = screen.zoom * MASK_PX / 2, sheet = screen.zoom / 2, [ax, ay] = cellAnchor(shape, w, h);
@@ -223,21 +223,21 @@ export class LightFaces {
       const key = `${name} ${w} ${h}`, left = (cx - ax) / 2 + at.x * MASK_PX / 2, top = (cy - ay) / 2 + at.y * MASK_PX / 2;
       let tops = this.pillars.get(key);
       if (!tops) this.pillars.set(key, tops = this.pillarsOf(at, left, top));
-      this.stood(screen, tops, x, y, z);
+      this.stood(screen, tops, X, Y, z);
       return { mask: at, x: x + left * screen.zoom, y: y + top * screen.zoom, px: q, z, foot: null };
     }
     const mask = this.outline(cell);
     let round = this.round.get(cell);
     if (!round) this.round.set(cell, round = this.pillarOf(mask, cell, w, h));
     // a flame or a smoke stops no light
-    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), x, y, z);
+    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), X, Y, z);
     return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
   }
 
-  /** Drawn at (x, y) of the screen: where that is on the land, a little rounded or its shadow would tremble with the view. */
+  /** Drawn at (x, y) of the screen, not rounded to a px, or its shadow would tremble with the view: where that is on the land. */
   private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number): void {
-    const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY, near = (v: number) => Math.round(v * 8) / 8;
-    this.rise(tops, near((deep + across) / 2), near((deep - across) / 2), z);
+    const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY;
+    this.rise(tops, (deep + across) / 2, (deep - across) / 2, z);
   }
 
   private outline(cell: Cell): Mask {

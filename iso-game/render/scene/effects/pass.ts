@@ -54,6 +54,26 @@ const HAZE_MS = 130;
 /** Px the shadows of the sun are looked for in, at most. */
 const CAST = 300_000;
 
+/** A picture coarser than the scene, for what is soft. Its px keep their place on the land: laid from the corner of the screen, they would fall elsewhere at each step and the edges would flicker. */
+export interface Grid {
+  w: number;
+  h: number;
+  /** Px of the scene it covers, and those before the first one of the scene. */
+  span: [number, number];
+  lead: [number, number];
+}
+/** One px of it for `k` x `k` of the scene. `view`: where the origin of the land is on the scene. */
+export function grid({ scene }: { scene: { width: number; height: number } }, view: number[], k: number): Grid {
+  const lead = (v: number) => ((-Math.round(v)) % k + k) % k, x = lead(view[0]), y = lead(view[1]), w = Math.ceil((scene.width + k) / k), h = Math.ceil((scene.height + k) / k);
+  return { w, h, span: [w * k, h * k], lead: [x, y] };
+}
+/** On a big canvas one px in 3 or 4 is enough for the shadows of the sun: they are soft, and dear when much land is seen. */
+function coarse({ scene }: PassInput): number {
+  let k = 2;
+  while (scene.width * scene.height / (k * k) > CAST) k++;
+  return k;
+}
+
 export class EffectsPass {
   readonly canvas = new OffscreenCanvas(1, 1);
   private gl: WebGL2RenderingContext;
@@ -133,18 +153,18 @@ export class EffectsPass {
     if (o.whole && night) this.upload(t.lamps, o.lamps);
     if (o.whole) o.keep ? this.upload(t.keep, o.keep) : this.nothing(t.keep);
     this.guideOf(o, view);
-    const small = { w: Math.ceil(w / SOFT), h: Math.ceil(h / SOFT) };
+    const soft = grid(o, view, SOFT), cast = grid(o, view, coarse(o)), small = { w: soft.w, h: soft.h };
     if (o.whole) {
       const [a, b] = this.soft;
       if (a.size(small.w, small.h)) b.size(small.w, small.h);
       this.shine.draw(a, small, { scene: t.scene, things: t.things, lamps: t.lamps }, {
-        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height],
+        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height], span: soft.span, lead: soft.lead,
       });
       const step = Math.max(0.5, Math.min(2.2, screen.zoom * 0.8));
       this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });
       this.blur.draw(a, small, { from: b.texture }, { way: [0, step] });
     }
-    if (o.whole && look.sun > 0 && o.tops) this.shadows(o, o.tops, view);
+    if (o.whole && look.sun > 0 && o.tops) this.shadows(o, o.tops, view, cast);
     const values: Record<string, Uniform> = { ...look, view, ambient: o.ambient, time: o.now / 1000 % 5000 };
     if (!o.tops) values.sun = 0;
     const near = o.trail && detail > 0 ? closeness(screen) : 0;
@@ -156,9 +176,10 @@ export class EffectsPass {
     values.heats = detail === 2 && !o.calm ? Math.min(HEATS, o.heats.length / 4) : 0;
     if (values.heats) values["heat[0]"] = Array.from({ length: HEATS * 4 }, (_, i) => o.heats[i] ?? 0);
     if (detail < 1) values.mist = values.wind = values.flowers = 0;
-    if (Number(values.mist) > 0.01) this.hazed(o, view, small);
+    if (Number(values.mist) > 0.01) this.hazed(o, view, soft);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
+    values.castGrid = [...cast.span, ...cast.lead], values.softGrid = [...soft.span, ...soft.lead];
     values.lit = night ? 1 : 0, values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
     this.final.draw(null, { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture }, values);
     this.clock.stop();
@@ -188,12 +209,8 @@ export class EffectsPass {
     return tick;
   }
 
-  private shadows({ scene, screen, look }: PassInput, tops: Tops, view: number[]): void {
+  private shadows({ look }: PassInput, tops: Tops, view: number[], { w, h, span, lead }: Grid): void {
     const { gl, textures: t } = this, lands = this.lands!;
-    // on a big canvas one px in 3 or 4 is enough: they are soft, and dear when much land is seen
-    let k = 2;
-    while (scene.width * scene.height / (k * k) > CAST) k++;
-    const w = Math.ceil(scene.width / k), h = Math.ceil(scene.height / k);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t.tops);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, tops.n, tops.n, 0, gl.RG, gl.FLOAT, tops.heights);
@@ -201,25 +218,25 @@ export class EffectsPass {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, tops.n, tops.n, 0, gl.RED, gl.FLOAT, tops.feet);
     this.cast.size(w, h);
     this.sun.draw(this.cast, { w, h }, { land: t.land, tops: t.tops, feet: t.feet }, {
-      view, size: [screen.w, screen.h], range: [lands.low, lands.high], sunTo: look.sunTo,
+      view, size: span, lead, range: [lands.low, lands.high], sunTo: look.sunTo,
       map: [tops.x, tops.y, tops.side], heights: [tops.base, Math.max(tops.highest, -1000)],
     });
   }
 
-  private hazed({ screen, now, calm }: PassInput, view: number[], small: { w: number; h: number }): void {
+  private hazed({ screen, now, calm }: PassInput, view: number[], small: Grid): void {
     const { gl } = this, lands = this.lands!, key = `${view} ${small.w} ${small.h} ${lands.version}`;
     if (key === this.hazeOf && now - this.hazeAt < HAZE_MS) return;
     this.hazeOf = key, this.hazeAt = now;
     this.haze.size(small.w, small.h);
     gl.bindSampler(1, this.wide);
     this.mist.draw(this.haze, small, { land: this.textures.land, wide: this.textures.land }, {
-      view, size: [screen.w, screen.h], range: [lands.low, lands.high], middle: Math.round(screen.view.z), time: calm ? 0 : now / 1000 % 5000,
+      view, size: small.span, lead: small.lead, range: [lands.low, lands.high], middle: Math.round(screen.view.z), time: calm ? 0 : now / 1000 % 5000,
     });
     gl.bindSampler(1, null);
   }
 
   /** The tile under each pixel, looked for again only when the view or the land changed. */
-  private guideOf({ land, screen, scene, detail }: PassInput, view: number[]): void {
+  private guideOf({ land, screen, scene, detail, pixel }: PassInput, view: number[]): void {
     const { gl } = this;
     if (land !== this.landOf) {
       this.landOf = land;
@@ -231,7 +248,8 @@ export class EffectsPass {
     }
     const lands = this.lands!;
     lands.update(screen);
-    const k = detail === 2 ? 1 : 2, w = Math.ceil(scene.width / k), h = Math.ceil(scene.height / k);
+    // pixel art: small already, and half of it would tremble as the view moves
+    const k = detail === 2 || pixel ? 1 : 2, w = Math.ceil(scene.width / k), h = Math.ceil(scene.height / k);
     const key = `${view} ${w} ${h} ${lands.version} ${lands.low} ${lands.high}`;
     if (key === this.guided) return;
     this.guided = key;

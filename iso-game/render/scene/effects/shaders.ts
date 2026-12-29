@@ -59,7 +59,7 @@ bool lands(vec2 a, float high, out vec2 c, out float l) {
 /**
  * r: on water, how far the bank is (0: no water, .1 at the bank, 1 a tile away). On the side of a step, SIDES (6 to 9)
  * over 255: + 1 when it looks right, + 2 of water; then g, b: levels under its top over DEEPEST, and what a byte leaves of it; a: levels over its foot. g: shade. b: light, .5 is none.
- * a: grass, or on water how open it is.
+ * a: grass (1; less with a path on it: WAYS), or on water how open it is.
  */
 export const GUIDE = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform sampler2D wide;
@@ -103,7 +103,7 @@ void main() {
   float light = clamp(-hollow * .05, 0., .08) + clamp((l - middle) * .01, -.08, .07);
   // the edge the sun catches
   light += .2 * step(.5, se) * smoothstep(.13, .05, f.y) + .1 * step(.5, sw) * smoothstep(.11, .04, f.x);
-  float water = 0., open = step(2.5, t.b * 255.) * step(t.b * 255., 3.5);
+  float water = 0., open = step(2.5, t.b * 255.) * step(t.b * 255., 3.5) * (1. - t.a * 255. * .04);
   if (t.g > .5) {
     float d = 1.;
     // a higher water falls here: its foot foams as a bank
@@ -150,32 +150,35 @@ uniform sampler2D scene;
 uniform sampler2D things;
 uniform sampler2D lamps;
 uniform vec3 ambient;
-uniform vec2 lampScale;
+uniform vec2 lampScale, span, lead;
 uniform float lit;
 in vec2 uv;
 out vec4 color;
 void main() {
+  // the coarse grid is wider than the picture (pass.ts: grid)
+  vec2 at = (uv * span - lead) / vec2(textureSize(scene, 0));
   vec3 c = vec3(0.);
   if (lit > 0.) {
-    vec3 l = max(texture(lamps, uv * lampScale).rgb - ambient, 0.);
+    vec3 l = max(texture(lamps, at * lampScale).rgb - ambient, 0.);
     float more = max(l.r, max(l.g, l.b)) / max(.05, 1. - min(ambient.r, min(ambient.g, ambient.b)));
-    vec3 s = texture(scene, uv).rgb;
+    vec3 s = texture(scene, at).rgb;
     // the windows and the flames, not the grass they light
     float y = dot(s, vec3(.5, .42, .08));
     c = vec3(1., .74, .42) * y * smoothstep(.62, .95, y) * smoothstep(.3, .9, more) + vec3(.16, .1, .035) * smoothstep(.1, .8, more);
   }
-  color = vec4(c, texture(things, uv).a);
+  color = vec4(c, texture(things, at).a);
 }`;
 
 /** The shadows of the sun on the ground, r: how dark. `tops`: what stands, seen from above (lightFaces.ts). */
 export const SUN = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform highp sampler2D tops, feet;
-uniform vec2 size, range, sunTo, heights;
+/** lead: px of the coarse grid before the picture's first one (pass.ts: grid). */
+uniform vec2 size, range, sunTo, heights, lead;
 uniform vec3 map;
 in vec2 uv;
 out vec4 color;
 void main() {
-  vec2 a = across(uv * size);
+  vec2 a = across(uv * size - lead);
   vec2 c;
   float l;
   bool side = !lands(a, range.y, c, l);
@@ -203,13 +206,13 @@ void main() {
 /** The mist of the morning, r: how thick. It lies on the water and in the hollows, and drifts. Drawn small: it is soft. */
 export const MIST = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform sampler2D wide;
-uniform vec2 size, range;
+uniform vec2 size, range, lead;
 uniform float middle, time;
 in vec2 uv;
 out vec4 color;
 ${NOISE}
 void main() {
-  vec2 a = across(uv * size), c;
+  vec2 a = across(uv * size - lead), c;
   float l;
   lands(a, range.y, c, l);
   float sum = a.y - l * LEVEL / SY;
@@ -296,6 +299,9 @@ uniform sampler2D keep;
 uniform sampler2D thrown;
 uniform sampler2D haze;
 uniform sampler2D lamps;
+/** Of the shadows, and of the soft pictures: the px they span, and those before the first one. */
+uniform vec4 castGrid, softGrid;
+vec2 onGrid(vec2 uv, vec4 grid) { return (uv * vec2(textureSize(scene, 0)) + grid.zw) / grid.xy; }
 /** lit: the lamps shine; moon: its light on what the lamps leave dark. */
 uniform vec2 lampScale;
 uniform float lit, moon;
@@ -370,6 +376,19 @@ vec4 flower(vec2 w, vec2 on, float t) {
   vec3 c = mix(petal * (.86 + .14 * r / size), vec3(.93, .62, .13), smoothstep(.95, .6, r));
   return vec4(c, smoothstep(edge + .45, edge - .25, r));
 }
+/** What road lies on this tile of lawn, as land.ts says it: 0 none, 1 beaten earth, 2 laid by hand. */
+float way(vec4 g) { return g.a > .98 || g.a < .9 ? 0. : g.a > .94 ? 1. : 2.; }
+bool leafy(vec3 d) { return d.g > max(d.r, d.b) * 1.04; }
+/** Pixel art: two tiles of a road leave a thread of lawn between them; it takes the colour beside it. c: what is drawn there. */
+vec3 joined(vec2 at, vec3 c, vec2 size) {
+  if (!leafy(c)) return c;
+  for (float k = 0.; k < 4.; k++) {
+    vec2 to = (k < 2. ? vec2(2., 3.) : vec2(3., 5.)) * vec2(mod(k, 2.) * 2. - 1., 1.) / size;
+    vec3 one = texture(scene, at + to).rgb, two = texture(scene, at - to).rgb;
+    if (!leafy(one) && !leafy(two)) return one;
+  }
+  return c;
+}
 /** The ground of a path, not of a lawn nor of a pavement. */
 bool earthy(vec3 d) { return d.r > d.g * 1.1 && d.g > d.b * 1.15 && d.r > .3; }
 /** Rounded stones close to one another. x: how far the joint is, y: a number of the stone's own, z: how high in it. */
@@ -418,12 +437,13 @@ float bayer(ivec2 p) {
 
 void main() {
   vec2 size = vec2(textureSize(scene, 0));
-  ivec2 at = ivec2(uv * size);
+  // grain: the same px, counted on the land, so that it does not slide on it
+  ivec2 at = ivec2(uv * size), grain = at - ivec2(floor(view.xy + .5));
   vec2 a = across(uv * size), p = vec2(a.y + a.x, a.y - a.x) * .5, from = uv;
   // in pixel art things move by whole px, a few times a second
   float beat = pixel > .5 ? floor(time * 8.) / 8. : time;
   vec4 stand = texture(things, uv);
-  vec4 s = texture(soft, uv);
+  vec4 s = texture(soft, onGrid(uv, softGrid));
   // open ground, far from any crown, is left alone
   if (wind * view.z > .15 && stand.a + s.a > .01) {
     vec2 off = swayed(p, vec2(a.x * SX, -a.y * SY), beat) * view.z;
@@ -448,31 +468,31 @@ void main() {
   // ---- the edge of a path: the lawn bites it here and there
   bool lawn = g.r < .02 && g.a > .9 && stand.a < .05, trod = false;
   // most of the land has no path near: four looks around say so
-  vec2 near_ = 8. * view.z / size;
-  if (lawn && relief > .01 && view.z > .45 && (earthy(c / here) || earthy(texture(scene, uv + near_).rgb / here) || earthy(texture(scene, uv - near_).rgb / here)
-    || earthy(texture(scene, uv + near_ * vec2(1., -1.)).rgb / here) || earthy(texture(scene, uv - near_ * vec2(1., -1.)).rgb / here))) {
+  float own_ = way(g), roads = lawn ? own_ : 0.;
+  if (lawn && own_ < .5) for (float k = 0.; k < 4.; k++) {
+    vec2 to = uv + vec2(k < 2. ? 8. : -8., mod(k, 2.) < .5 ? 8. : -8.) * view.z / size;
+    vec4 g2 = texelFetch(guide, clamp(ivec2(to * vec2(cards)), ivec2(0), cards - 1), 0);
+    if (g2.r < .02) roads = max(roads, step(.5, way(g2)) * step(way(g2), 1.5));
+  }
+  if (pixel > .5 && own_ > .5 && lawn) c = joined(uv, c, size);
+  // only beaten earth is soft: what was laid by hand keeps its lines
+  if (roads > .5 && roads < 1.5 && relief > .01 && view.z > (pixel > .5 ? .2 : .45)) {
     vec2 w = vec2(a.x * SX, -a.y * SY);
     vec2 off = (vec2(noise(w * .11), noise(w * .11 + 40.)) - .5) * vec2(13., 8.) + vec2(0., (noise(vec2(w.x * .62, floor(w.y / 9.))) - .5) * 6.);
     off *= view.z;
     if (pixel > .5) off = floor(off + .5);
     vec2 to = uv + off / size;
     vec4 g2 = texelFetch(guide, clamp(ivec2(to * vec2(cards)), ivec2(0), cards - 1), 0);
-    if (g2.r < .02 && g2.a > .9 && texture(things, to).a < .02) {
+    if (g2.r < .02 && g2.a > .9 && way(g2) < 1.5 && texture(things, to).a < .02) {
       vec3 other = texture(scene, to).rgb;
+      if (pixel > .5 && way(g2) > .5) other = joined(to, other, size);
       if (earthy(c / here) || earthy(other / here)) c = other;
     }
     vec3 d = c / here;
     trod = earthy(d);
-    if (!trod && pixel > .5) {
-      // two tiles of a path leave a thread of lawn between them: it is trodden too
-      for (float k = -1.; k <= 1.; k += 2.) {
-        vec2 way = vec2(2. * k, 3.) / size;
-        if (earthy(texture(scene, uv + way).rgb) && earthy(texture(scene, uv - way).rgb)) trod = true;
-      }
-    }
     if (trod) {
       // beaten earth: its drawn lines nearly go, it is paler where feet went; pebbles
-      c = mix(c, (pixel > .5 ? vec3(.792, .635, .459) : vec3(.82, .635, .41)) * here, pixel > .5 ? 1. : .82);
+      c = mix(c, (pixel > .5 ? vec3(.78, .612, .447) : vec3(.82, .635, .41)) * here, pixel > .5 ? 1. : .82);
       if (grass > .01 && pixel < .5) c *= 1. + .13 * smoothstep(0., 1., stepped(p, .5).x);
       vec2 q = w / vec2(15., 10.), cell = floor(q);
       float h = hash(cell + 5.), r = length((q - cell - vec2(.3 + .4 * fract(h * 17.), .35 + .3 * fract(h * 41.))) * vec2(15., 14.)), wide = 1.3 + 1.3 * fract(h * 97.);
@@ -503,9 +523,9 @@ void main() {
     const vec3 MIDDLE = vec3(.247, .576, .776);
     vec3 tint;
     if (pixel > .5) {
-      float d = depth + (bayer(at) - .5) * .07;
+      float d = depth + (bayer(grain) - .5) * .07;
       // the night of pixel art comes after: blues that it makes deep, not bright
-      if (bayer(at) < moon) tint = d < .3 ? MIDDLE : vec3(.2, .502, .706);
+      if (bayer(grain) < moon) tint = d < .3 ? MIDDLE : vec3(.2, .502, .706);
       else tint = d < .13 ? vec3(.455, .718, .761) : d < .34 ? vec3(.31, .612, .686) : d < .86 ? MIDDLE : vec3(.2, .502, .706);
     } else {
       tint = mix(vec3(.33, .77, .80), MIDDLE, smoothstep(.12, .52, depth));
@@ -632,11 +652,11 @@ void main() {
 
   // ---- the relief
   float foot = ground * (1. - wet * .6);
-  float close = texture(soft, uv + vec2(5., 2.) * view.z / size).a;
+  float close = texture(soft, onGrid(uv + vec2(5., 2.) * view.z / size, softGrid)).a;
   float dim = clamp(g.g * foot + close * .65 * foot, 0., .85) * relief * mix(.5, 1., fine);
   c *= mix(vec3(1.), shade, min(.8, dim));
   c *= 1. + (g.b - .5) * foot * relief * mix(.35, 1., fine);
-  if (sun > 0.) c *= mix(vec3(1.), vec3(.4, .46, .68), sun * ground * (1. - wall) * (1. - wet * .5) * texture(thrown, uv).r);
+  if (sun > 0.) c *= mix(vec3(1.), vec3(.4, .46, .68), sun * ground * (1. - wall) * (1. - wet * .5) * texture(thrown, onGrid(uv, castGrid)).r);
   // the things take a little light on their upper right side
   c *= 1. + .1 * relief * thing * (1. - s.a);
 
@@ -658,7 +678,8 @@ void main() {
     // wide shadows with soft edges that cross the land
     vec2 q = p / 14. + time * vec2(.026, -.012);
     float over = noise(q) * .68 + noise(q * 2.3 + 5.) * .32;
-    over = pixel > .5 ? step(.55, over + (bayer(at) - .5) * .02) * .8 : smoothstep(.47, .66, over);
+    // a plain edge in pixel art: a grain would sparkle as the cloud goes
+    over = pixel > .5 ? step(.55, over) * .8 : smoothstep(.47, .66, over);
     c *= mix(vec3(1.), vec3(.66, .75, .93), min(1., clouds * 3. * over));
   }
   float y = luma(c);
@@ -669,12 +690,12 @@ void main() {
   c *= mix(vec3(1.), vec3(1.12, .98, .8), min(1., glow * s.r * 4.));
   c += s.rgb * glow;
   if (mist > .01) {
-    float thick = texture(haze, uv).r * mist;
+    float thick = texture(haze, onGrid(uv, softGrid)).r * mist;
     // what is high over its foot comes out of it: its foot is below on the screen
     vec2 low = vec2(0., view.z / size.y);
-    float up = (texture(soft, uv + low * 14.).a + texture(soft, uv + low * 30.).a + texture(soft, uv + low * 48.).a) / 3.;
+    float up = (texture(soft, onGrid(uv + low * 14., softGrid)).a + texture(soft, onGrid(uv + low * 30., softGrid)).a + texture(soft, onGrid(uv + low * 48., softGrid)).a) / 3.;
     thick *= mix(1., .1, smoothstep(.15, .95, up) * stand.a);
-    if (pixel > .5) thick = floor(thick * 5. + bayer(at)) / 5.;
+    if (pixel > .5) thick = floor(thick * 5. + bayer(grain)) / 5.;
     c = mix(c, (pixel > .5 ? mix(vec3(.93, 1., .86), vec3(.8, .95, 1.), step(.05, g.r)) : mix(sky, vec3(.95, .97, 1.), .62)) * mix(luma(ambient), 1., .12), min(.85, thick * (.8 - pixel * mix(.38, .15, step(.05, g.r)))));
   }
   if (rays > 0.) {

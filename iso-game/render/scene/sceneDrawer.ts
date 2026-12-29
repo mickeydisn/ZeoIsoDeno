@@ -155,6 +155,7 @@ export class SceneDrawer {
     this.mood = new MoodPass(this.land);
     this.fireflies = new Fireflies(this.land);
     this.butterflies = new Butterflies(this.land);
+    this.land.ways = this.ground;
     this.list = new SceneList(this.ground);
     this.pixel = sheets.scale < 1;
     this.pieces.scale = this.sprites.atlas.scale = sheets.scale;

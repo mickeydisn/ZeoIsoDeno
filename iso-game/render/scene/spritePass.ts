@@ -147,6 +147,8 @@ export class SpritePass {
   /** The level of the thing being queued, and what it is for the lamps; null: nothing. */
   private level: number | null = null;
   private stand: Stand | null = null;
+  /** The thing being queued is itself faint, a mere sign: no shadow. */
+  private faint = false;
   /** Something moves by itself: the next frame is not the same. */
   moving = false;
   /** When a picture that stands still shows its next step (ms); Infinity: never. */
@@ -347,7 +349,7 @@ export class SpritePass {
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
-    this.level = t.z + t.up / LEVEL_PX;
+    this.level = t.z + t.up / LEVEL_PX, this.faint = false;
     const tx = Math.round(t.x), ty = Math.round(t.y);
     if (t.full) {
       const alpha = player && this.covers(cell, t.x, t.y, t.z + t.up / LEVEL_PX, 1, 1, player) ? FADED : 1;
@@ -411,6 +413,7 @@ export class SpritePass {
     }
     if (s.tint) cell = this.tints.of(cell, s.tint);
     const z = this.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
+    this.faint = (s.alpha ?? 1) <= 0.5;
     if (this.trail && s.w === 1 && s.h === 1 && !liftAt(t, now)) this.trail.walk(s.id, x + 0.5, y + 0.5, z, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
     if (s.id === this.who) this.feet = { x: x + 0.5, y: y + 0.5, z };
@@ -560,21 +563,22 @@ export class SpritePass {
   private picture(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, depth: number, alpha: number, cut: boolean): boolean {
     if (this.half > 1) cell = this.halfOf(cell);
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
-    const [ax, ay] = cellAnchor(cell.shape, w, h);
+    const [ax, ay] = cellAnchor(cell.shape, w, h), X = x, Y = y;
     if (this.art) {
       // the whole picture moves to a whole px: its px stay those of the canvas, its strips are cut between them
       const l = x + (box.x0 - ax) * q, t = y + (box.y0 - ay) * q;
       x += Math.round(l) - l, y += Math.round(t) - t;
     }
     const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
+    // before what is out of the picture is left: its shadow may come in
+    const stand = this.standOf(screen, cell, x, y, w, h, alpha, X, Y);
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return false;
+    this.stand = stand;
     if (!cut || (w <= 1 && h <= 1)) {
-      this.stand = this.standOf(screen, cell, x, y, w, h, alpha);
       this.job(cell, box.x0, box.x1, left, right, top, bottom, depth, alpha);
       this.stand = null;
       return true;
     }
-    this.stand = this.standOf(screen, cell, x, y, w, h, alpha);
     const first = firstStrip(h), last = lastStrip(w), half = SX * screen.zoom;
     let from = left;
     for (let i = first; i <= last; i++) {
@@ -590,8 +594,10 @@ export class SpritePass {
   }
 
   /** What the lamps see of a picture: nothing by day, nor of one seen through. */
-  private standOf(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number): Stand | null {
-    return this.lit && this.level !== null && alpha > 0.5 ? this.lit.stand(screen, cell, x, y, w, h, this.level) : null;
+  /** What is seen through (before the player, behind a hill) keeps its shadow, or it would go and come as one walks. */
+  private standOf(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number, X = x, Y = y): Stand | null {
+    const stand = this.lit && this.level !== null && !this.faint ? this.lit.stand(screen, cell, x, y, w, h, this.level, X, Y) : null;
+    return alpha > 0.5 ? stand : null;
   }
 
   private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number, rank = 1): void {

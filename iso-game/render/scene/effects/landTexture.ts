@@ -1,8 +1,8 @@
 /**
- * The land under the picture, for the programs of the effects: one pixel per tile (its level, water or not, its kind),
+ * The land under the picture, for the programs of the effects: one pixel per tile (its level, water or not, its kind, its road),
  * in a square of SIDE tiles that repeats. Only the squares of land that changed are sent again. Pure but for `send`.
  */
-import type { LandSquare, SceneLand } from "../land.ts";
+import type { LandSquare, SceneLand, Ways } from "../land.ts";
 import { LAND_SIDE } from "../land.ts";
 import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
 import type { SceneScreen } from "../screen.ts";
@@ -14,7 +14,7 @@ export const DEEP = 60;
 const ROW = SIDE / LAND_SIDE;
 
 /** 4 bytes per tile, as WebGL reads them: line after line of y. */
-export function packSquare(s: Pick<LandSquare, "levels" | "kinds">): Uint8Array {
+export function packSquare(s: Pick<LandSquare, "levels" | "kinds" | "cx" | "cy">, ways: Ways | null = null): Uint8Array {
   const out = new Uint8Array(LAND_SIDE * LAND_SIDE * 4);
   for (let i = 0; i < LAND_SIDE; i++) {
     for (let j = 0; j < LAND_SIDE; j++) {
@@ -22,7 +22,7 @@ export function packSquare(s: Pick<LandSquare, "levels" | "kinds">): Uint8Array 
       out[to] = Math.max(0, Math.min(255, Math.round(s.levels[from]) + DEEP));
       out[to + 1] = s.kinds[from] === WATER ? 255 : 0;
       out[to + 2] = s.kinds[from];
-      out[to + 3] = 255;
+      out[to + 3] = ways?.way(s.cx * LAND_SIDE + i, s.cy * LAND_SIDE + j) ?? 0;
     }
   }
   return out;
@@ -30,6 +30,7 @@ export function packSquare(s: Pick<LandSquare, "levels" | "kinds">): Uint8Array 
 
 export class LandTexture {
   private held = new Map<number, LandSquare>();
+  private stamps = new Map<number, number>();
   /** The levels seen on the screen. */
   low = 0;
   high = 0;
@@ -48,11 +49,11 @@ export class LandTexture {
         const s = this.land.square(cx, cy);
         if (!s) continue;
         low = Math.min(low, s.low), high = Math.max(high, s.high);
-        const u = mod(cx), v = mod(cy), slot = u * ROW + v;
+        const u = mod(cx), v = mod(cy), slot = u * ROW + v, stamp = this.land.ways?.wayStamp(cx, cy) ?? 0;
         // a square that changed is another object (land.ts)
-        if (this.held.get(slot) === s) continue;
-        this.held.set(slot, s);
-        this.send(u * LAND_SIDE, v * LAND_SIDE, packSquare(s));
+        if (this.held.get(slot) === s && this.stamps.get(slot) === stamp) continue;
+        this.held.set(slot, s), this.stamps.set(slot, stamp);
+        this.send(u * LAND_SIDE, v * LAND_SIDE, packSquare(s, this.land.ways));
         this.version++;
       }
     }

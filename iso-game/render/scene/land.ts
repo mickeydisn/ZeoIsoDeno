@@ -53,7 +53,19 @@ export interface LandSquare {
 export const tileKey = (x: number, y: number): number => (x + 0x80000) * 0x100000 + (y + 0x80000);
 const squareOf = (v: number): number => Math.floor(v / LAND_SIDE);
 
+/** The roads laid on the land, in the turned view. */
+export interface Ways {
+  /** What the tile holds. */
+  way(x: number, y: number): Way;
+  /** Goes up when a road of this square of land changes. */
+  wayStamp(cx: number, cy: number): number;
+}
+export const NO_WAY = 0, EARTH_WAY = 1, MADE_WAY = 2;
+export type Way = typeof NO_WAY | typeof EARTH_WAY | typeof MADE_WAY;
+
 export class SceneLand {
+  /** Known by the pictures of the ground (groundPictures.ts); null: no road. */
+  ways: Ways | null = null;
   /** As made, and as seen in this game. */
   private made = new Map<number, LandSquare>();
   private seen = new Map<number, LandSquare>();
