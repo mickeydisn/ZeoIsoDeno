@@ -78,9 +78,9 @@ export const polysOf = (prims: Primitive[]): Poly[] => modelFaces(prims).filter(
 /** Two tiles share this much of their edge, so that no line shows between them. */
 const LAP = 0.006;
 
-/** What the tile (i, j) of a model `w` by `d` tiles shows, about its own middle. */
-export function cellPrims(polys: readonly Poly[], w: number, d: number, i: number, j: number, low = 0): Primitive[] {
-  const cx = i - (w - 1) / 2, cy = j - (d - 1) / 2, h = 0.5 + LAP, out: Primitive[] = [];
+/** The faces of a model `w` by `d` tiles that fall on its tile (i, j), about the middle of that tile. */
+export function cutPolys(polys: readonly Poly[], w: number, d: number, i: number, j: number, low = 0): Poly[] {
+  const cx = i - (w - 1) / 2, cy = j - (d - 1) / 2, h = 0.5 + LAP, out: Poly[] = [];
   for (const { pts, role } of polys) {
     let p = pts.map(([x, y, z]): Vec3 => [x - cx, y - cy, z]);
     if (i > 0) p = clip(p, (q) => q[0] + h);
@@ -89,10 +89,13 @@ export function cellPrims(polys: readonly Poly[], w: number, d: number, i: numbe
     if (j < d - 1) p = clip(p, (q) => h - q[1]);
     // (a hair over the level: a sheet is thick, and nothing of it may show in the one below)
     if (low) p = clip(p, (q) => q[2] - low - 0.01);
-    const s = p.length > 2 ? sheet(role, p) : null;
-    if (s) out.push(s);
+    if (p.length > 2) out.push({ pts: p, role });
   }
   return out;
+}
+/** What the tile (i, j) of a model `w` by `d` tiles shows, about its own middle. */
+export function cellPrims(polys: readonly Poly[], w: number, d: number, i: number, j: number, low = 0): Primitive[] {
+  return cutPolys(polys, w, d, i, j, low).flatMap(({ pts, role }) => sheet(role, pts) ?? []);
 }
 /** Draws the tiles of these models, each part once: tile `i` of the kind, `whole` as 3D shows it. */
 export function tilesFrom(models: Readonly<Record<string, Model>>) {
@@ -146,6 +149,8 @@ export interface Roof {
   board: string;
   courses?: number;
   thick?: number;
+  /** A ruin: the courses that have fallen, their battens left. */
+  skip?: (side: number, course: number) => boolean;
 }
 
 /** A roof of two slopes along y from y0 to y1; `n`, `s`: a gable board at that end. Laid in courses. */
@@ -154,6 +159,10 @@ export function roofY(r: Roof, y0: number, y1: number, n: boolean, s: boolean): 
   for (const side of [-1, 1]) {
     for (let i = 0; i < rows; i++) {
       const a = reach * (1 - i / rows), b = reach * (1 - (i + 1) / rows), za = r.z + r.rise - k * a, zb = r.z + r.rise - k * b, lift = 0.022;
+      if (r.skip?.(side, i)) {
+        for (const y of [y0 + 0.12, (y0 + y1) / 2, y1 - 0.12]) out.push(beam(r.board, [side * a, y, za], [side * b, y, zb], t));
+        continue;
+      }
       // each course laps over the one below
       const pts: Vec3[] = side > 0 ? [[a, y0, za + lift], [a, y1, za + lift], [b, y1, zb], [b, y0, zb]] : [[-a, y1, za + lift], [-a, y0, za + lift], [-b, y0, zb], [-b, y1, zb]];
       const c = sheet(r.tiles[i % r.tiles.length], pts, 0.03);
@@ -186,8 +195,8 @@ export interface HallStyle {
 }
 
 /** One module of a hall, three by three tiles: it goes on to its open sides and has a gable at each end of a ridge. */
-export function hallPart(style: HallStyle, part: string): Primitive[] {
-  const open = JOINS[part], { roof } = style, h = roof.half, over = h + roof.eave * 0.85, out: Primitive[] = [], lone = part === "Lone";
+export function hallPart(style: HallStyle, part: string, open: readonly boolean[] = JOINS[part]): Primitive[] {
+  const { roof } = style, h = roof.half, over = h + roof.eave * 0.85, out: Primitive[] = [], lone = part === "Lone";
   const gables = [0, 1, 2, 3].map((s) => !open[s] && (open[(s + 2) % 4] || (lone && s % 2 === 0)));
   const quarter = Math.PI / 2;
   // north to south

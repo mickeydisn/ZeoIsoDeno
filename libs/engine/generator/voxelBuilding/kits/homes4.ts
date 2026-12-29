@@ -28,7 +28,7 @@ const balcony = (x: number, z: number, w: number, y = -H): Primitive[] => [box("
 
 // ---------- two floors, honey stone and old tiles ----------
 const LOW = roof4(2, 1.05, "roofT");
-const low: HallStyle = {
+export const low: HallStyle = {
   roof: LOW, body: block("honey", 2 * F + 0.08),
   wall: (x0, x1, door, gable) => [
     ...bands(x0, x1, 2, "honeyD", "cream"), ...flecks(["honeyB", "honeyC", "cream"], x0, x1, -H - 0.004, 0.24, 1.6, 12), ...(x0 > -1.2 ? quoins(-H + 0.03, -H + 0.03, 0.16, 1.5, "cream", "creamB") : []),

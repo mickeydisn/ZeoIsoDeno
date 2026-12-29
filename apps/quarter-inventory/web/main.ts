@@ -12,6 +12,7 @@ import { quartersOf } from "./inventory.ts";
 import { type Page, pagesOf } from "./pages.ts";
 import { rebuildButton } from "./rebuild.ts";
 import { ageColor } from "./ui.ts";
+import { villageConfigs } from "./villages.ts";
 
 let pages: Page[] = [];
 /** What is drawn now, "page/tab". */
@@ -83,7 +84,7 @@ async function start() {
   mountAppNav("quarter-inventory");
   const { entries } = await configClient.list("game-rules"), files = Object.fromEntries(entries.map((e) => [e.name, e.value])), read = readFiles(files);
   if (read.problems.length) console.warn("Game rules:", read.problems);
-  const guide = makeGuide(files, await growConfigs(...quartersOf(read.rules).map((q) => q.config)));
+  const guide = makeGuide(files, await growConfigs(...quartersOf(read.rules).map((q) => q.config), ...villageConfigs(read.rules.neighbours ?? [])));
   pages = pagesOf(guide);
   useDetail(guide, ask);
   mountDetail();

@@ -113,6 +113,8 @@ const FAR = 6;
 const PULL = 0.9;
 /** Tiles past what stands where a place is looked for. */
 const NEAR = 10;
+/** Tiles about a heart where a place is looked for. */
+const HEART = 15;
 /** What a place costs on the ground a house may still go on to. */
 const CROWD = 5;
 /** Before the gate, the tiles kept free of buildings, along the front. */
@@ -135,7 +137,8 @@ const NONE = 1e9;
 /** The longest way laid toward the flag, and how near it must come to be worth laying. */
 const SPUR = 10, NEARER = 3;
 
-export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARCH): GrowAnswer {
+/** `heart` (a dungeon grown place by place, dungeonTown.ts): what is asked for stands about this tile rather than about the court. */
+export function researchGrow(age: number, ask: GrowAsk & { heart?: [x: number, y: number] }, family: Family = RESEARCH): GrowAnswer {
   const { kinds: KINDS, manners } = family, courtKind = family.courts[age], coreKind = coreOf(age);
   const { bodies } = family, streets = age >= (manners.network ?? Infinity);
   const cellsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn" | "cells">) => tilesUnder(KINDS, s), doorsOf = (s: Pick<Stamp, "kind" | "x" | "y" | "turn">) => sideOf(KINDS, s);
@@ -203,6 +206,10 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   /** Local places: u along the front, v from the gate inward. */
   const at = (u: number, v: number): Spot => ({ x: u * sx - v * fx, y: u * sy - v * fy });
   const local = (p: Spot) => ({ u: p.x * sx + p.y * sy, v: -(p.x * fx + p.y * fy) });
+  if (ask.heart) {
+    const l = local({ x: ask.heart[0], y: ask.heart[1] });
+    MID.x = l.u, MID.y = l.v;
+  }
   const court = at(MID.x, MID.y);
   // the flag gives a direction past the reach; the start is only a gate and a court
   const flag = ask.from && ask.flag && (() => {
@@ -412,6 +419,8 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
   function bounds(full: ReadonlyMap<string, string>) {
     const xs = [...full.keys(), ...ring.keys()].map(spot), box = [Math.min(...xs.map((c) => c[0])), Math.min(...xs.map((c) => c[1])), Math.max(...xs.map((c) => c[0])), Math.max(...xs.map((c) => c[1]))], area = (box[2] - box[0] + 1) * (box[3] - box[1] + 1);
     const larger = (cells: readonly Spot[]) => {
+      // (about a heart of its own, what widens the whole is what is wanted)
+      if (ask.heart) return 0;
       const w = [Math.min(box[0], ...cells.map((p) => p.x)), Math.min(box[1], ...cells.map((p) => p.y)), Math.max(box[2], ...cells.map((p) => p.x)), Math.max(box[3], ...cells.map((p) => p.y))];
       return ((w[2] - w[0] + 1) * (w[3] - w[1] + 1) - area) * 0.02;
     };
@@ -436,7 +445,7 @@ export function researchGrow(age: number, ask: GrowAsk, family: Family = RESEARC
     };
   }
   /** The ground looked at for a place: about what stands, farther is never worth it. */
-  const search = (box: readonly number[]) => box.map((v, i) => Math.max(-ask.reach, Math.min(ask.reach, v + (i < 2 ? -NEAR : NEAR))));
+  const search = (box: readonly number[]) => (ask.heart ? [...ask.heart, ...ask.heart] : box).map((v, i) => Math.max(-ask.reach, Math.min(ask.reach, v + (i < 2 ? -1 : 1) * (ask.heart ? HEART : NEAR))));
   /** The first of these places, the cheapest first, that shuts nothing in. `more`: what a place costs besides, worked out only when its turn comes; null: it cannot be. */
   function cheapest(found: Found[], more: (s: Stamp) => number | null): Stamp | null {
     found.sort((a, b) => a.cost - b.cost);

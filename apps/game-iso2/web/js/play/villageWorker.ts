@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
-/** Grows the buildings of the villages off the page: some take a tenth of a second or more each. */
+/** Grows the outposts, or the buildings of the villages, off the page: some take a tenth of a second or more each. */
+import { outpostParts } from "../../../../../libs/engine/generator/voxelBuilding/outpostSprite.ts";
 import { villageLayout } from "../../../../../libs/engine/generator/building/villageLayout.ts";
 import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
 import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
@@ -11,13 +12,16 @@ const configs: Promise<Map<string, BuildingConfig>> = fetch("/building-config/ap
 
 self.onmessage = async ({ data }: MessageEvent<{ id: string; specs: VillageBuilding[] }>) => {
   try {
-    const all = await configs;
-    const layouts = data.specs.map((spec) => {
-      const cfg = all.get(spec.config);
-      if (!cfg) console.warn(`Village ${data.id}: no building config "${spec.config}"`);
-      return cfg ? villageLayout(normalizeConfig(structuredClone(cfg)), spec) : [];
-    });
-    self.postMessage({ id: data.id, layouts });
+    let parts = outpostParts(data.id, data.specs);
+    if (!parts) {
+      const all = await configs;
+      parts = data.specs.map((spec) => {
+        const cfg = all.get(spec.config);
+        if (!cfg) console.warn(`Village ${data.id}: no building config "${spec.config}"`);
+        return { spec, layout: cfg ? villageLayout(normalizeConfig(structuredClone(cfg)), spec) : [] };
+      });
+    }
+    self.postMessage({ id: data.id, parts });
   } catch (e) {
     console.warn("Village buildings not made:", e);
   }

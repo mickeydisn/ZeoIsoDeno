@@ -14,6 +14,8 @@ export interface Body {
   plain: number;
   /** Its `Line` is a way through the house, never cut: three tiles, between rows of its roof. One for each unit. */
   passage?: true;
+  /** The rows of its `Line` follow one another in turn from the start of a run: none is the plain one. */
+  cycle?: true;
   /**
    * A trade that ends a wing: this many rows of its own (`Head`), from its front to where the house begins. It stands at
    * the free end of a house, and nothing goes on past it. Its cells before them are of the kind of its roof.
@@ -132,8 +134,8 @@ export function shapeBodies(line: ReadonlyMap<string, Core>, bodies: Readonly<Re
     });
     for (let from = 0, to = 0; from < cells.length; from = to + 1) {
       for (to = from; to < cells.length && rows[to] === undefined; to++);
-      const long = to - from, { plain } = bodies[shown(line.get(cells[from])!.kind)], fill = Array.from({ length: long - long % 3 }, (_, i) => i % 3);
-      fill.splice(plain === 1 && fill.length ? 1 : plain ? fill.length : 0, 0, ...Array(long % 3).fill(plain));
+      const long = to - from, { plain, cycle } = bodies[shown(line.get(cells[from])!.kind)], fill = Array.from({ length: long - (cycle ? 0 : long % 3) }, (_, i) => i % 3);
+      fill.splice(plain === 1 && fill.length ? 1 : plain ? fill.length : 0, 0, ...Array(cycle ? 0 : long % 3).fill(plain));
       if (long && from) fill[0] = 0;
       if (long && to < cells.length) fill[long - 1] = 2;
       fill.forEach((row, i) => rows[from + i] = row);

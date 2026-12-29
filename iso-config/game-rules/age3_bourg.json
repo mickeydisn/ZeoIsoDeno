@@ -2238,8 +2238,8 @@
       "age": 3,
       "biome": "mountain",
       "distance": [4, 5],
-      "wants": [{ "id": "bread", "n": 6 }, { "id": "beam", "n": 2 }],
-      "gives": [{ "id": "copper_ore", "n": 10 }, { "id": "stone", "n": 6 }],
+      "wants": [{"id": "bread", "n": 6}, {"id": "rope", "n": 2}],
+      "gives": [{"id": "stone", "n": 8}, {"id": "wood", "n": 8}, {"id": "copper_ore", "n": 6}],
       "trust": 3,
       "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
       "buildings": [

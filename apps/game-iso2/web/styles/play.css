@@ -523,6 +523,7 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-ops.edit [data-hand=copy] { grid-row: span 2; flex-direction: column; justify-content: center; gap: 4px; padding: 0 8px; }
 .i2-ops.edit [data-hand=copy] small { width: 66px; white-space: normal; line-height: 1.15; text-align: center; }
 .i2-ops.edit [data-hand=copy] .i2-ico { width: 34px; height: 34px; }
+.i2-palette { min-height: 36px; padding: 0 8px; border: 0; border-radius: 11px; background: var(--i2-raised); color: inherit; font: inherit; }
 /* every colour in sight, on two rows */
 .i2-paints { flex: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; min-height: 0; }
 .i2-card.paint, .i2-strip[data-strip=ground] .i2-card.paint { flex-direction: row; justify-content: flex-start; gap: 5px; width: auto; min-width: 92px; height: auto; padding: 0 8px 0 4px; border-radius: 11px; }

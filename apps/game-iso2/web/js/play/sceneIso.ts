@@ -192,6 +192,8 @@ export class SceneIso implements GameScene {
   private changed: Required<Omit<LandChange, "paint" | "things" | "coat" | "town">> = { hide: [], show: [], level: [], wet: [] };
   /** The paint of the ground as last sent. */
   private coats: Record<string, number> = {};
+  private paintSeen: GameState["paint"];
+  private sitesSeen = -1;
   private coatChanges: [number, number, number][] = [];
   /** The canals as last sent. */
   private canals: Record<string, number> = {};
@@ -263,6 +265,7 @@ export class SceneIso implements GameScene {
     this.flag.drop();
     this.canals = {};
     this.coats = {};
+    this.sitesSeen = -1;
     this.coatChanges = [];
     this.banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
     this.banksFor = "";
@@ -492,8 +495,11 @@ export class SceneIso implements GameScene {
       this.touched.clear();
     }
     this.drawVillages(s);
-    const coats = s.paint ?? {};
-    if (coats !== this.coats) {
+    const sites = this.villages.sites, paint = s.paint;
+    if (paint !== this.paintSeen || sites.length !== this.sitesSeen) {
+      this.paintSeen = paint, this.sitesSeen = sites.length;
+      // the ground of the outposts, under what the player painted: not saved
+      const coats: Record<string, number> = Object.assign({}, ...sites.map((v) => v.coats), paint);
       for (const k of new Set([...Object.keys(this.coats), ...Object.keys(coats)])) if (coats[k] !== this.coats[k]) this.coatChanges.push([...xy(k), coats[k] ?? 0]);
       this.coats = coats;
     }

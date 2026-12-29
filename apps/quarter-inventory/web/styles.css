@@ -245,3 +245,18 @@ body:has(#detail[open]) { overflow: hidden; }
   .shots.tiles { --box: 132px; }
   .shots.scene { --box: 260px; }
 }
+
+/* the levels of a quarter: the same columns from one table to the next */
+.levels table { width: 100%; max-width: 980px; min-width: 640px; table-layout: fixed; }
+.levels tr.now td { background: var(--surface); }
+.levels td small { display: block; }
+.quarter h4 { margin: 14px 0 6px; font-size: 15px; }
+.drawn { display: flex; align-items: center; justify-content: center; width: var(--w); max-width: 100%; }
+.drawn img { max-width: 100%; height: auto; }
+.shots .drawn { width: 100%; }
+.shots.tiles .drawn img { max-height: 120px; width: auto; }
+/* the lists of pieces: a small picture, the columns of the blocks */
+.blocks.assets table { min-width: 720px; width: 100%; table-layout: fixed; }
+.blocks.assets th:first-child { width: 128px; }
+.assets .drawn { width: 96px; min-height: 80px !important; }
+.assets .drawn img { max-width: 96px; max-height: 80px; width: auto; }

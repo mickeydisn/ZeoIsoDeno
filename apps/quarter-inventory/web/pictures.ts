@@ -120,6 +120,9 @@ const none = (title: string, cls: string) => h("span", { class: `pic failed ${cl
 export const entryPic = (g: Guide, e: Entry, cls = ""): HTMLElement =>
   thumb(e.id, e.name, () => ({ tiles: e.label ? entryLayout(g.configs, e, 0) : cardLayout(g.configs.get(e.quarter.config)!, e.quarter, e) }), cls);
 
+/** A picture of tiles already laid, at the size of a block's. */
+export const layoutPic = (key: string, title: string, tiles: () => Shot["tiles"], cls = ""): HTMLElement => thumb(key, title, () => ({ tiles: tiles() }), cls);
+
 export const blockPic = (g: Guide, b: GuideBlock | undefined, cls = ""): HTMLElement => b?.entry ? entryPic(g, b.entry, cls) : none(b?.name ?? "", cls);
 
 /** A monument while its stage `n` (from 1) is built, as the game shows it; null: it has no picture of its own for that. */

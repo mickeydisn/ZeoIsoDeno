@@ -31,6 +31,7 @@ export const gainLines = (g: Guide, list: Gain[], most = 99): HTMLElement => h("
 export interface Row {
   age?: number;
   cells: Part[][];
+  cls?: string;
   /** The block a click on the row opens. */
   block?: string;
 }
@@ -46,7 +47,7 @@ export function table(head: string[], rows: Row[], cls = ""): HTMLElement {
       h("tbody", {}, ...rows.map((r) =>
         h(
           "tr",
-          { class: `${r.age ? "aged" : ""}${r.block ? " opens" : ""}`, style: r.age ? { "--c": ageColor(r.age) } : undefined, dataset: r.block ? { block: r.block } : undefined, ...(r.block ? { tabIndex: 0 } : {}) },
+          { class: `${r.age ? "aged" : ""}${r.block ? " opens" : ""}${r.cls ? ` ${r.cls}` : ""}`, style: r.age ? { "--c": ageColor(r.age) } : undefined, dataset: r.block ? { block: r.block } : undefined, ...(r.block ? { tabIndex: 0 } : {}) },
           ...r.cells.map((c) => h("td", {}, ...c)),
         )
       )),

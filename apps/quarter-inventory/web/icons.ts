@@ -4,6 +4,10 @@
 const LINES: Record<string, string> = {
   // the sorts picture how a block is laid: shape, way through, end of a wing, against a wall, in a corner...
   body: "M4 4h7v9h9v7H4z",
+  // the footprints of the blocks of the places outside the town
+  bloc: "M5 5h14v14H5z",
+  bloct: "M3 4h18v7h-5.5v9h-7v-9H3z",
+  blocx: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
   passage: "M3 20V5h18v15h-6v-6a3 3 0 0 0-6 0v6z",
   head: "M4 6h9l6 6-6 6H4z",
   nook: "M3 3h6v12h12v6H3zM12 5h7v7h-7z",

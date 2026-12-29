@@ -20,6 +20,7 @@ import { decodePngStrips, readPngChunk, SOLID_CHUNK } from "@iso-engine/raster/p
 import type { CellShape } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, outlineOf } from "@iso-engine/iso/pick.ts";
 import { log } from "@iso-engine/core/log.ts";
+import { OUTPOST_SHEET, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
 import type { SceneDir } from "@iso-game/protocol/scene.ts";
 import { colorVariation } from "../asset/assetUtils.ts";
 
@@ -92,6 +93,8 @@ const AT_ONCE = PHONE ? 1 : 3, AT_ONCE_MB = 170;
 const SLICE = 4;
 /** Cells cut ahead at most from reduced sheets: a late quarter may draw 20 000, few of which it will; more are only opened. */
 const AHEAD = 2000;
+/** Milliseconds spent drawing outpost tiles between two pictures. */
+const DRAW_SLICE = 12;
 /** Px of a cell of people or beasts, at most: the vehicles are larger. */
 const PERSON = 32_000;
 
@@ -331,6 +334,7 @@ export class SceneSheets {
   named(name: string): Cell | null {
     const known = this.cells.get(name);
     if (known) return known.turn = this.turn, known;
+    if (name.startsWith(OUTPOST_SHEET)) return this.drawOutpost(name);
     const { label, l, dir, frame, filter } = this.read(name);
     if (!l) {
       if (!this.missing.has(label)) this.missing.add(label), this.on.missing(label);
@@ -342,6 +346,38 @@ export class SceneSheets {
     if (frame && !filter) for (const at of l.cells.keys()) if (/\d/.test(at) && (l.shape.cw * l.shape.ch <= PERSON || at.startsWith(`${dir}_`))) l.sheet.wanted.add(`${label}_${at}`);
     this.load(l.sheet);
     return null;
+  }
+
+  private drawn = 0;
+
+  /** A tile of an outpost has no sheet: it is drawn here, a few between two pictures; null: in a next one. */
+  private drawOutpost(name: string): Cell | null {
+    if (this.drawn > DRAW_SLICE) return null;
+    if (!this.drawn) {
+      setTimeout(() => {
+        const left = this.drawn > DRAW_SLICE;
+        this.drawn = 0;
+        if (left) this.on.loaded();
+      });
+    }
+    const start = performance.now(), made = outpostCell(name);
+    if (!made) return null;
+    const { raster: { width, height, data }, centre } = made, canvas = new OffscreenCanvas(width, height);
+    canvas.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+    const kept: Kept = {
+      image: this.scale < 1 ? this.shrink(canvas) : canvas.transferToImageBitmap(),
+      sx: 0,
+      sy: 0,
+      shape: { cw: width, ch: height, centre },
+      box: { x0: 0, y0: 0, x1: width, y1: height },
+      scale: this.scale < 1 ? this.scale : undefined,
+      turn: this.turn,
+      town: true,
+    };
+    this.cells.set(name, kept);
+    this.cellBytes += room(kept);
+    this.drawn += Math.max(0.1, performance.now() - start);
+    return kept;
   }
 
   /** A whole name: its label, its side, its frame and its filter. */

@@ -5,6 +5,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { COATS, groundItem, type GroundTool } from "@iso-engine/game/terraform.ts";
+import { GROUND_SETS } from "@iso-engine/game/groundSets.ts";
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { icon, type IconName } from "../icons.ts";
@@ -132,13 +133,23 @@ export const groundStrip: StripDef = {
       const ask = () => void (lack?.research ? globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: lack.research })) : v.makeTool?.());
       return card({ id: tool, name, picture: icon(pic), title: `${name} : ${what}`, on: now.tool === tool, ...(lack ? { closed: lack.why, ask } : {}), press: () => (shell.pickGround?.(tool), again()) });
     });
-    const paints = now.tool !== "paint" ? null : group("colour", "Couleur", h("div", { class: "i2-paints" }, ...[...COATS, { id: 0, name: "Gomme", color: "" }].map((c) => {
+    // the set shown is that of the colour in hand: the plain grounds, else one outpost's or dungeon's shades
+    const set = COATS.find((c) => c.id === now.coat)?.set;
+    const palettes = now.tool !== "paint" ? null : group("palette", "Palette", h("select", {
+      class: "i2-palette",
+      onchange: (e: Event) => {
+        const picked = (e.target as HTMLSelectElement).value || undefined;
+        shell.pickCoat?.(COATS.find((c) => c.set === picked)!.id), again();
+      },
+    }, ...[{ id: "", name: "Sols" }, ...GROUND_SETS].map((p) => h("option", { value: p.id, selected: p.id === (set ?? "") }, p.name))));
+    const paints = now.tool !== "paint" ? null : group("colour", "Couleur", h("div", { class: "i2-paints" }, ...[...COATS.filter((c) => c.set === set), { id: 0, name: "Gomme", color: "" }].map((c) => {
       const made = card({ id: `coat${c.id}`, name: c.name, picture: swatch(c.id, c.color), on: now.coat === c.id, press: () => (shell.pickCoat?.(c.id), again()) });
       made.className += " paint";
       return made;
     })));
     return [
       group("tool", "Outil", h("div", { class: "i2-bline" }, ...tools)),
+      palettes,
       paints,
       brush(v, now, again),
       group("edit", "Modifier", h("div", { class: "i2-ops" }, ...(shell.edits?.() ?? []).map((b) => op(b, again)))),

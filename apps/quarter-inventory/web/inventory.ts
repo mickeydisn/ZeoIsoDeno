@@ -505,7 +505,7 @@ export const ROLES = {
 } as const;
 export type Role = keyof typeof ROLES;
 
-export const PART_NAMES: Record<string, string> = { Lone: "seul", End: "bout", Line: "ligne", Turn: "angle", Fork: "T" };
+export const PART_NAMES: Record<string, string> = { Lone: "seul", End: "bout", Line: "ligne", Turn: "angle", Fork: "T", Cross: "croix" };
 
 /**
  * What tile `index` (row * 3 + column, at turn 0) of a part of a hall is: from the sides the part goes on by and the

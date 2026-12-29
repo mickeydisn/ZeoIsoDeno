@@ -5,6 +5,7 @@
 import { byId, h } from "../../../libs/web/dom.ts";
 import type { Shot } from "../../../libs/web/gameUi/growPictures.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+import { assetDetail } from "./assets.ts";
 import type { Guide, GuideBlock } from "./guide.ts";
 import { icon, sortIcon } from "./icons.ts";
 import {
@@ -33,11 +34,13 @@ import {
   typeName,
 } from "./inventory.ts";
 import { phone, picture, sheetScale } from "./pictures.ts";
+import { rolesFrame, view } from "./shots.ts";
 import { asksOf, gainLines, opener, price } from "./ui.ts";
+import { villagesOf } from "./villages.ts";
 import { blockGains, branchOf, reachOf, roleOf } from "./words.ts";
 
 /** `list`: the blocks the arrows go through, those of the page it was opened from. */
-const view = { roles: true, list: [] as string[], last: "" };
+const sheet = { list: [] as string[], last: "" };
 let g: Guide, entries: Entry[] = [], configs: Configs;
 /** Told when another block is asked for (its id), or none. */
 let go: (id: string) => void = () => {};
@@ -81,49 +84,21 @@ interface CutShot {
 /** A cut block with its role colours: the shapes the game lays, then their tiles one by one. */
 function rolesSections(e: Entry, title: string, shapes: CutShot[], tiles: CutShot[], roles: ReadonlySet<Role>): Node[] {
   const colored = view.roles ? "c" : "n";
-  const legend = h("div", { class: "legend" }, ...(Object.keys(ROLES) as Role[]).filter((r) => roles.has(r)).map((r) => h("span", {}, h("i", { style: { background: ROLES[r].color } }), ROLES[r].name)));
-  legend.hidden = !view.roles;
-  return [
-    h(
-      "div",
-      {},
-      h(
-        "label",
-        { class: "roles-switch" },
-        h("input", {
-          type: "checkbox",
-          id: "roles",
-          checked: view.roles,
-          attrs: { role: "switch" },
-          onchange: (ev: Event) => {
-            view.roles = (ev.target as HTMLInputElement).checked;
-            const at = dialog().scrollTop;
-            renderDetail(e);
-            dialog().scrollTop = at;
-            byId("roles").focus({ preventScroll: true });
-          },
-        }),
-        "Colorer les rôles",
-      ),
-      legend,
-    ),
-    h(
-      "section",
-      {},
-      h("h3", {}, title),
-      h("div", { class: "shots shapes" }, ...shapes.map((s) => figure("shape", `shape:${e.id}:${s.id}:${colored}`, s.name, s.sub, s.cut))),
-    ),
-    h(
-      "section",
-      {},
-      h("h3", {}, `Les tuiles, une par une (${tiles.length})`),
-      h(
-        "div",
-        { class: "shots tiles" },
-        ...tiles.map((t) => figure("tile", `tile:${e.id}:${t.id}:${colored}`, t.name, t.sub, t.cut)),
-      ),
-    ),
-  ];
+  return rolesFrame(
+    () => redrawn(() => renderDetail(e)),
+    title,
+    shapes.map((s) => figure("shape", `shape:${e.id}:${s.id}:${colored}`, s.name, s.sub, s.cut)),
+    tiles.map((t) => figure("tile", `tile:${e.id}:${t.id}:${colored}`, t.name, t.sub, t.cut)),
+    roles,
+  );
+}
+
+/** Draws again where the sheet stands, the switch still in hand. */
+function redrawn(draw: () => void) {
+  const at = dialog().scrollTop;
+  draw();
+  dialog().scrollTop = at;
+  byId("roles").focus({ preventScroll: true });
 }
 
 /** A cut shape: the shapes the game lays, then their tiles one by one. */
@@ -248,35 +223,38 @@ function renderDetail(e: Entry) {
   byId("d-drawing").replaceChildren(...drawing(e));
 }
 
+/** A piece of an exchange building or of a dungeon. */
+const asset = (id: string) => assetDetail(id, (people) => villagesOf(g).find((v) => v.id === people)?.name ?? people);
+
 function render(id: string) {
-  const x = found(id)!, at = view.list.indexOf(id);
+  const piece = asset(id), x = piece ? undefined : found(id)!, at = sheet.list.indexOf(id);
   const button = (name: string, label: string, run: () => void, off = false) => h("button", { type: "button", title: label, id: `d-${name}`, disabled: off, onclick: run, attrs: { "aria-label": label } }, icon(name));
   dialog().replaceChildren(
     h(
       "div",
       { class: "sheet-head" },
-      button("prev", "Bloc précédent", () => go(view.list[at - 1]), at <= 0),
-      button("next", "Bloc suivant", () => go(view.list[at + 1]), at < 0 || at >= view.list.length - 1),
-      h("h2", { id: "detail-name" }, x.name),
+      button("prev", "Bloc précédent", () => go(sheet.list[at - 1]), at <= 0),
+      button("next", "Bloc suivant", () => go(sheet.list[at + 1]), at < 0 || at >= sheet.list.length - 1),
+      h("h2", { id: "detail-name" }, piece?.name ?? x!.name),
       button("close", "Fermer", () => go("")),
     ),
-    h("div", { class: "sheet-body" }, x.b ? rulesSection(x.b) : h("p", { class: "placing" }, "Un dessin qu’aucune règle ne pose à lui seul : le départ d’un quartier, un second dessin d’un bloc, ou un dessin en réserve."), h("div", { id: "d-drawing" }, ...x.e ? drawing(x.e) : [])),
+    piece ? h("div", { class: "sheet-body" }, ...piece.body(() => redrawn(() => render(id)))) : h("div", { class: "sheet-body" }, x!.b ? rulesSection(x!.b) : h("p", { class: "placing" }, "Un dessin qu’aucune règle ne pose à lui seul : le départ d’un quartier, un second dessin d’un bloc, ou un dessin en réserve."), h("div", { id: "d-drawing" }, ...x!.e ? drawing(x!.e) : [])),
   );
 }
 
 /** Shows the block of this id, or closes ("", or a block that is gone). */
 export function showDetail(id: string): void {
-  const box = dialog(), was = view.last;
-  if (!id || !found(id)) {
-    view.last = "";
+  const box = dialog(), was = sheet.last;
+  if (!id || !found(id) && !asset(id)) {
+    sheet.last = "";
     if (box.open) box.close();
     if (was) document.querySelector<HTMLElement>(`[data-block="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
     return;
   }
   if (id === was && box.open) return;
   // the arrows follow the page, in its order; another block opened from the sheet itself is not on it
-  if (!box.open) view.list = [...new Set([...document.querySelectorAll<HTMLElement>("main [data-block]")].filter((x) => x.offsetParent).map((x) => x.dataset.block!))];
-  view.last = id;
+  if (!box.open) sheet.list = [...new Set([...document.querySelectorAll<HTMLElement>("main [data-block]")].filter((x) => x.offsetParent).map((x) => x.dataset.block!))];
+  sheet.last = id;
   const by = document.activeElement?.id;
   render(id);
   if (!box.open) box.showModal();
@@ -287,7 +265,7 @@ export function showDetail(id: string): void {
 
 /** The game it reads, and who changes the address. */
 export function useDetail(guide: Guide, ask: (id: string) => void): void {
-  g = guide, entries = guide.entries, configs = guide.configs, go = ask, view.last = "";
+  g = guide, entries = guide.entries, configs = guide.configs, go = ask, sheet.last = "";
   scenes.clear();
 }
 

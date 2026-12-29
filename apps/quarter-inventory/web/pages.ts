@@ -9,6 +9,9 @@ import { icon, sortIcon } from "./icons.ts";
 import { type Entry, type Quarter, type Sort, SORTS } from "./inventory.ts";
 import { blockPic, buildPic, entryPic, stagePic } from "./pictures.ts";
 import { researchView } from "./research.ts";
+import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeonGraph.ts";
+import { dungeonsAt, finale } from "./dungeons.ts";
+import { villagesAt, villagesOf } from "./villages.ts";
 import { ageColor, asksOf, badge, chip, chips, gainLines, itemPic, opener, type Part, price, quiet, type Row, small, table, thing, things, vialsOf } from "./ui.ts";
 import { blockGains, bonusLine, branchName, branchOf, isFaster, number, reachOf, roleOf, TYPE_WORDS } from "./words.ts";
 
@@ -54,15 +57,22 @@ const blockRow = (g: Guide, b: GuideBlock): Row => ({
 });
 const blockTable = (g: Guide, list: GuideBlock[]) => table(HEAD, list.map((b) => blockRow(g, b)), "blocks");
 
-/** The sizes of a quarter: how many blocks, how many of them useful, how varied. */
-function sizesTable(g: Guide, q: Quarter): HTMLElement {
+/**
+ * The levels of a quarter, one row each, the first being its founding: how many blocks, how many of them useful, how
+ * varied, and the price. `at`: the age looked at, whose rows stand out.
+ */
+function sizesTable(g: Guide, q: Quarter, at?: number): HTMLElement {
   const { sizes = [q.def.grows!.max], levels = [], family } = q.def.grows!, ups = (q.def.levels ?? []).filter((l) => l.gain === "size"), varied = levels.some((l) => l.trades), branches = levels.some((l) => l.branches);
   return table(
-    ["Niveau", "Dès", "Blocs en tout", "Blocs utiles sans cour", ...branches ? [family === "store" ? "Groupes d’objets" : "Branches"] : [], ...varied ? [family === "store" ? "Réserves différentes" : "Métiers différents"] : [], "Prix du niveau"],
-    sizes.slice(0, ups.length + 1).map((n, i): Row => ({
-      cells: [[`Niveau ${i + 1}`], [badge(i ? ups[i - 1].age : q.age)], [h("b", {}, String(n))], [String(levels[i]?.start ?? "—")], ...branches ? [[String(levels[i]?.branches ?? "—")]] : [], ...varied ? [[String(levels[i]?.trades ?? "—")]] : [], [i ? price(g, ups[i - 1].cost) : "—"]],
-    })),
-    "narrow",
+    ["Niveau", "Dès", "Blocs en tout", "Blocs utiles sans cour", ...branches ? [family === "store" ? "Groupes d’objets" : "Branches"] : [], ...varied ? [family === "store" ? "Réserves différentes" : "Métiers différents"] : [], "Prix"],
+    sizes.slice(0, ups.length + 1).map((n, i): Row => {
+      const age = i ? ups[i - 1].age : q.age;
+      return {
+        cls: age === at ? "now" : "",
+        cells: [[h("b", {}, `Niveau ${i + 1}`), age === at ? small(i ? "nouveau à cet âge" : "fondé à cet âge") : null], [badge(age)], [h("b", {}, String(n))], [String(levels[i]?.start ?? "—")], ...branches ? [[String(levels[i]?.branches ?? "—")]] : [], ...varied ? [[String(levels[i]?.trades ?? "—")]] : [], [price(g, i ? ups[i - 1].cost : q.def.cost)]],
+      };
+    }),
+    "levels",
   );
 }
 
@@ -70,21 +80,22 @@ function quartersTab(g: Guide, age: number): Node {
   return page(...TYPES.flatMap((type) => {
     const { fresh, kept, here, now } = blocksAt(g, type, age), ups = g.growths.filter((x) => x.age === age && x.quarter.type === type);
     if (!fresh.length && !here && !ups.length) return [];
-    const says = [
-      here ? h("li", {}, h("b", {}, "Fondé à cet âge : "), `${here.name}, `, price(g, here.def.cost)) : now ? h("li", {}, `Toujours ${now.name} `, badge(now.age)) : type === "lone" ? h("li", {}, "Posés seuls sur la carte.") : null,
-      ...ups.map((x) => h("li", {}, h("b", {}, `Niveau ${x.level} : `), `${x.quarter.name} passe de ${x.from} à ${x.to} blocs, `, price(g, x.cost))),
-    ];
+    // the quarter founded or standing at this age, and those that gain a level
+    const shown = [...new Set([here ?? now, ...ups.map((x) => x.quarter)])].filter((q): q is Quarter => !!q);
     return [h(
       "section",
       { class: "quarter", id: `q-${type}` },
       h("h3", {}, icon(type), TYPE_WORDS[type]),
-      h("ul", {}, ...says),
-      here ? sizesTable(g, here) : null,
+      type === "lone" ? p("Posés seuls sur la carte.") : null,
+      ...shown.flatMap((q) => [h("h4", {}, `${q.name} `, badge(q.age)), sizesTable(g, q, age)]),
       fresh.length ? blockTable(g, fresh) : null,
       kept.length ? h("details", {}, h("summary", {}, `Repris des âges d’avant : ${plural(kept.length, "bloc")}`), chips(...kept.map((b) => chip(g, b)))) : null,
     )];
   }));
 }
+
+/** What stands outside the town: the exchange buildings and the dungeon of an age; the last age ends on them all. */
+const othersTab = (g: Guide, age: number): Node => page(title("Autres quartiers"), ...villagesAt(g, age), ...dungeonsAt(age), ...age === g.ages.at(-1) ? finale() : []);
 
 /* ---------------------------------------------------------------- an age */
 
@@ -231,6 +242,7 @@ function agePage(g: Guide, age: number): Page {
       { id: "recherches", name: "Recherches", body: () => ordersTab(g, age) },
       { id: "histoire", name: "Histoire", body: () => storyTab(g, age) },
       { id: "quartiers", name: "Quartiers", body: () => page(title("Quartiers et bâtiments"), p("Clique sur un bloc pour voir comment la ville le pose, ses formes et ses tuiles."), quartersTab(g, age)) },
+      { id: "autres", name: "Autres quartiers", body: () => othersTab(g, age) },
       { id: "repos", name: "Repos", body: () => restTab(g, age) },
       { id: "recoltes", name: "Récoltes", body: () => landTab(g, age) },
       { id: "recettes", name: "Recettes", body: () => recipesTab(g, age) },
@@ -246,6 +258,7 @@ function overview(g: Guide): Page {
     const lines = [here ? h("b", {}, here.name) : null, fresh.length ? h("span", {}, here ? plural(fresh.length, "bloc") : h("b", {}, `+${plural(fresh.length, "bloc")}`)) : null, faster ? small(`${faster} pour produire plus`) : null, ...g.growths.filter((x) => x.age === age && x.quarter.type === type).map((x) => small(`${x.quarter.name} : ${x.from} → ${x.to}`))].filter((x) => x);
     return [lines.length ? h("a", { class: "cell", href: `?page=age${age}&onglet=quartiers`, style: { "--c": ageColor(age) } }, ...lines) : quiet("—")];
   };
+  const place = (age: number, names: string[]): Part[] => [names.length ? h("a", { class: "cell", href: `?page=age${age}&onglet=autres`, style: { "--c": ageColor(age) } }, ...names.map((n) => h("b", {}, n))) : quiet("—")];
   const makes = (item: string) => g.recipes.find((r) => r.out.some((o) => o.id === item));
   return {
     id: "jeu",
@@ -263,6 +276,11 @@ function overview(g: Guide): Page {
           title("Les quartiers d’âge en âge"),
           p("Un nom en gras : un quartier nouveau. « +2 blocs » : des blocs à ajouter dans un quartier qu’on a déjà."),
           table(["Quartier", ...g.ages.map((a) => `Âge ${a}`)], TYPES.map((t): Row => ({ cells: [[h("b", { class: "fx" }, icon(t), TYPE_WORDS[t])], ...g.ages.map((a) => cell(t, a))] }))),
+          title("Les autres quartiers d’âge en âge"),
+          table(["Lieu", ...g.ages.map((a) => `Âge ${a}`)], [
+            { cells: [[h("b", {}, "Bâtiments d’échange")], ...g.ages.map((a) => place(a, villagesOf(g).filter((v) => v.age === a).map((v) => v.name)))] },
+            { cells: [[h("b", {}, "Donjons")], ...g.ages.map((a) => place(a, Object.values(DUNGEONS).filter((d) => d.age === a).map((d) => d.name)))] },
+          ]),
         ),
       },
       {

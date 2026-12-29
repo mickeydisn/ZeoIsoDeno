@@ -15,6 +15,9 @@ export interface VillageItem {
   up: number;
   ox: number;
   oy: number;
+  /** As `LandThing.full` and `floor` (render/scene/land.ts): a built tile, a ground one walks on. */
+  full?: boolean;
+  floor?: boolean;
 }
 
 export interface LayoutTile {
@@ -23,6 +26,8 @@ export interface LayoutTile {
   items: VillageItem[];
   /** What stops who walks: a house, or a fence (not its gates). */
   solid: "house" | "fence" | null;
+  /** Sides nobody crosses (outpost fences), one bit each: +x, +y, -x, -y. A "fence" tile with them is walked on up to them. */
+  walls?: number;
   /** A person can walk on it (growing buildings: court and paths, grow/layout.ts). */
   walk?: boolean;
 }

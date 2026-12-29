@@ -5,6 +5,7 @@
 import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import { COATS } from "@iso-engine/game/terraform.ts";
 import type { PaintLabel } from "./groundPictures.ts";
 import type { SceneLand, TownPaint } from "./land.ts";
 import { VOID, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
@@ -27,14 +28,30 @@ const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map(shad
  * tufts, stones and soft joins. 2 is grass with flowers, 4 bare earth tinted ochre.
  */
 export const COAT_KINDS = [0, 3, 3, 1, 1, 2, 0, 4];
+/** The colours of the sets (engine/game/groundSets.ts), by paint number: flat, with a few pebbles of their own tone. */
+export const SET_COLORS: ReadonlyMap<number, string> = new Map(COATS.filter((c) => c.set).map((c) => [c.id, c.color]));
+// stone, the lowest land: no soft join of theirs spills over another ground
+for (const id of SET_COLORS.keys()) COAT_KINDS[id] = 0;
 const FLOWERS = ["#fff4a8", "#ffffff", "#f29ac0", "#c9a6f5"];
 const OCHRE = "#cc8438";
 
 /** What a paint adds over its land: flowers here and there, the warm tone of ochre. */
 function coatMarks(ctx: Ctx, coat: number, x: number, y: number, px: number, py: number, detail: boolean): void {
-  if ((coat !== 2 && coat !== 4) || !detail) return;
+  const own = SET_COLORS.get(coat);
+  if ((coat !== 2 && coat !== 4 && !own) || !detail) return;
   let seed = (x * 73856093 ^ y * 19349663) >>> 0;
   const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 0x100000000;
+  if (own) {
+    const rgb = [1, 3, 5].map((i) => parseInt(own.slice(i, i + 2), 16)) as Rgb;
+    for (let i = 0; i < 3; i++) {
+      const u = 0.15 + next() * 0.7, v = 0.15 + next() * 0.7;
+      ctx.fillStyle = css(rgb, i & 1 ? 1.08 : 0.9);
+      ctx.beginPath();
+      ctx.ellipse(px + (u - v) * SX, py - (u + v) * SY, 2 + next() * 2.5, 1 + next(), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
   if (coat === 4) {
     // pebbles of the earth, darker and lighter
     for (let i = 0; i < 5; i++) {
@@ -154,7 +171,7 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   const colors = town ? shades(town.color) : COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
   if (se > 0) side(ctx, sides(colors, se)[0], px, py, 1, se * LEVEL_PX);
   if (sw > 0) side(ctx, sides(colors, sw)[1], px, py, -1, sw * LEVEL_PX);
-  const own = land.painted(x, y) ?? (coat === 4 ? OCHRE : null);
+  const own = land.painted(x, y) ?? SET_COLORS.get(coat) ?? (coat === 4 ? OCHRE : null);
   ctx.beginPath();
   ctx.moveTo(px, py);
   ctx.lineTo(px + SX, py - SY);
@@ -166,6 +183,7 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   ctx.stroke();
   if (!detail) return coatMarks(ctx, coat, x, y, px, py, false), true;
   if (town && !own) return paintTown(ctx, land, paintLabel, town, x, y, z, px, py);
+  if (SET_COLORS.has(coat)) return coatMarks(ctx, coat, x, y, px, py, true), true;
   if ((own && coat !== 4) || kind === VOID) return true;
 
   const n = pick(x, y);

@@ -2,6 +2,7 @@
  * Where the buildings of a neighbour village stand: the nearest good ground round its place, one flat level for all,
  * with eased edges. Worked out from the rules, the map and what the player had built there: nothing is saved. Pure.
  */
+import { groundAround } from "../../game/groundSets.ts";
 import { type GradeLand, gradeLandOf, MAX_CUT, shoulders } from "../../game/grade.ts";
 import type { Point } from "../../game/types.ts";
 import type { VillageBuilding } from "../../game/worldTypes.ts";
@@ -36,6 +37,8 @@ export interface VillageSite {
   trade: Point;
   /** The tiles of the trading building. */
   tradeTiles: string[];
+  /** The ground of an outpost, in and round its fence: paint numbers (groundSets.ts). The player's paint wins. */
+  coats: Record<string, number>;
 }
 
 export interface VillageGround {
@@ -125,25 +128,36 @@ export function villageSite(plan: VillagePlan, ground: VillageGround, taken: Vil
   const at = { x: plan.at.x + best.off.x, y: plan.at.y + best.off.y }, tiles = tilesAt(plan, at.x, at.y);
   const own = tiles.filter((t) => plan.parts[t.part].spec.role === "trade"), walls = own.filter((t) => t.solid === "house"), front = walls.length ? walls : own;
   const mean = (v: number[]) => Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-  if (!reachable(tiles, front)) { for (const t of tiles) if (t.solid === "fence") t.solid = null; }
+  // a fence with walls (outposts) is never opened; the old villages give up theirs rather than shut the trade
+  if (!tiles.some((t) => t.walls) && !reachable(tiles, front)) { for (const t of tiles) if (t.solid === "fence") t.solid = null; }
+  const coats: Record<string, number> = {};
+  if (tiles.some((t) => t.walls)) {
+    for (const [x, y, coat] of groundAround(plan.id, plan.parts[0].spec.seed, tiles.map((t) => [t.x - at.x, t.y - at.y] as const))) {
+      const k = key(at.x + x, at.y + y);
+      if (!ground.water(at.x + x, at.y + y) && !taken.solid.has(k)) coats[k] = coat;
+    }
+  }
   return {
-    id: plan.id, name: plan.name, at, level: best.level, tiles, plot: [...plotOf(tiles).keys()], earth: best.earth,
+    coats, id: plan.id, name: plan.name, at, level: best.level, tiles, plot: [...plotOf(tiles).keys()], earth: best.earth,
     trade: { x: mean(front.map((t) => t.x)), y: mean(front.map((t) => t.y)) }, tradeTiles: own.map((t) => key(t.x, t.y)),
   };
 }
 
 /** Can one walk from outside the village to a side of one of `goal`? */
 export function reachable(tiles: SiteTile[], goal: SiteTile[]): boolean {
-  const solid = new Set(tiles.filter((t) => t.solid).map((t) => key(t.x, t.y)));
-  const wanted = new Set(goal.flatMap((t) => SIDES.map(([dx, dy]) => key(t.x + dx, t.y + dy))).filter((k) => !solid.has(k)));
+  const solid = new Set(tiles.filter((t) => t.solid === "house" || (t.solid && !t.walls)).map((t) => key(t.x, t.y)));
+  const walls = new Map(tiles.filter((t) => t.walls).map((t) => [key(t.x, t.y), t.walls!]));
+  /** A fence between a tile and its neighbour on side `i`. */
+  const fenced = (x: number, y: number, i: number) => !!((walls.get(key(x, y)) ?? 0) & (1 << i)) || !!((walls.get(key(x + SIDES[i][0], y + SIDES[i][1])) ?? 0) & (1 << (i + 2) % 4));
+  const wanted = new Set(goal.flatMap((t) => SIDES.flatMap(([dx, dy], i) => fenced(t.x, t.y, i) ? [] : [key(t.x + dx, t.y + dy)])).filter((k) => !solid.has(k)));
   const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
   const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
   const seen = new Set([key(x0, y0)]), todo = [{ x: x0, y: y0 }];
   for (let c = todo.pop(); c; c = todo.pop()) {
     if (wanted.has(key(c.x, c.y))) return true;
-    for (const [dx, dy] of SIDES) {
+    for (const [i, [dx, dy]] of SIDES.entries()) {
       const x = c.x + dx, y = c.y + dy, k = key(x, y);
-      if (x < x0 || x > x1 || y < y0 || y > y1 || seen.has(k) || solid.has(k)) continue;
+      if (x < x0 || x > x1 || y < y0 || y > y1 || seen.has(k) || solid.has(k) || fenced(c.x, c.y, i)) continue;
       seen.add(k);
       todo.push({ x, y });
     }

@@ -2512,10 +2512,10 @@
       "age": 4,
       "biome": "coast",
       "distance": [4, 6],
-      "wants": [{ "id": "cloth", "n": 4 }, { "id": "pot", "n": 2 }],
-      "gives": [{ "id": "salt", "n": 10 }],
+      "wants": [{"id": "smoked_fish", "n": 6}, {"id": "cloth", "n": 2}],
+      "gives": [{"id": "salt", "n": 10}, {"id": "wood", "n": 10}],
       "trust": 3,
-      "text": "Ils ont le sel de la mer et rien pour se vêtir.",
+      "text": "Ils ont le sel et le bois flotté, et rien pour se vêtir.",
       "buildings": [
         {
           "config": "village_trade_salt",
@@ -2557,8 +2557,8 @@
       "age": 4,
       "biome": "desert",
       "distance": [5, 6],
-      "wants": [{ "id": "bread", "n": 8 }, { "id": "rope", "n": 6 }],
-      "gives": [{ "id": "sand", "n": 14 }],
+      "wants": [{"id": "bread", "n": 8}, {"id": "pot", "n": 2}],
+      "gives": [{"id": "sand", "n": 14}, {"id": "stone", "n": 8}],
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
       "buildings": [

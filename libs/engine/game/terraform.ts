@@ -8,6 +8,7 @@ import { finite, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
 import { type Change, giveBack, type GradeLand } from "./grade.ts";
+import { GROUND_SETS, SET_FIRST } from "./groundSets.ts";
 import { tileKey } from "./graph.ts";
 import { placeOf } from "./parts.ts";
 import type { GameState, Point, Rules } from "./types.ts";
@@ -21,8 +22,16 @@ export const VILLAGE_KEEP = 10;
 /** Tiles one gesture may change at once. */
 export const MOST_TILES = 4000;
 
+export interface Coat {
+  id: number;
+  name: string;
+  color: string;
+  /** The set it belongs to (groundSets.ts); none: a plain ground. */
+  set?: string;
+}
+
 /** The grounds one can paint, by their number in `state.paint` (from 1; 0: the ground of the map again). */
-export const COATS = [
+export const COATS: readonly Coat[] = [
   { id: 1, name: "Herbe", color: "#7eae4b" },
   { id: 2, name: "Fleurs", color: "#8dbb55" },
   { id: 3, name: "Terre", color: "#b1855a" },
@@ -30,7 +39,8 @@ export const COATS = [
   { id: 5, name: "Sable", color: "#e8cd8a" },
   { id: 6, name: "Pierre", color: "#9aa0aa" },
   { id: 7, name: "Neige", color: "#eef3f8" },
-] as const;
+  ...GROUND_SETS.flatMap((set, i) => set.shades.map((color, j) => ({ id: SET_FIRST + i * 3 + j, name: `${set.name} ${j + 1}`, color, set: set.id }))),
+];
 
 /** The tiles of a brush `size` wide on `at`: a square, its corners rounded off from 5 up. */
 export function brushTiles(at: Point, size: number): Point[] {

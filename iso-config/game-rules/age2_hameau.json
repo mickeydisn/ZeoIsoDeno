@@ -3424,10 +3424,28 @@
       "age": 2,
       "biome": "marsh",
       "distance": [3, 4],
-      "wants": [{ "id": "rope", "n": 6 }, { "id": "plank", "n": 4 }],
-      "gives": [{ "id": "clay", "n": 8 }, { "id": "flax", "n": 4 }],
+      "wants": [
+        {
+          "id": "grain",
+          "n": 6
+        },
+        {
+          "id": "rope",
+          "n": 2
+        }
+      ],
+      "gives": [
+        {
+          "id": "clay",
+          "n": 8
+        },
+        {
+          "id": "wood",
+          "n": 8
+        }
+      ],
       "trust": 3,
-      "text": "Ils vivent sur l'eau et manquent de planches.",
+      "text": "Ils vivent sur l'eau, où rien ne pousse : ils échangent leur argile et leur bois flotté contre du blé.",
       "buildings": [
         {
           "config": "village_trade_reed",
@@ -3448,10 +3466,28 @@
       "age": 2,
       "biome": "forest",
       "distance": [3, 5],
-      "wants": [{ "id": "cutstone", "n": 4 }, { "id": "rope", "n": 4 }],
-      "gives": [{ "id": "resin", "n": 6 }, { "id": "meat", "n": 4 }],
+      "wants": [
+        {
+          "id": "smoked_fish",
+          "n": 6
+        },
+        {
+          "id": "rope",
+          "n": 2
+        }
+      ],
+      "gives": [
+        {
+          "id": "wood",
+          "n": 16
+        },
+        {
+          "id": "resin",
+          "n": 6
+        }
+      ],
       "trust": 3,
-      "text": "Ils connaissent chaque arbre, mais la pierre leur manque.",
+      "text": "Ils connaissent chaque arbre et manquent de poisson : un bon repas fumé vaut bien des troncs.",
       "buildings": [
         {
           "config": "village_trade_wood",

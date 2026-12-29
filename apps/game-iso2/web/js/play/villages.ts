@@ -6,9 +6,8 @@ import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import { placeOf } from "../../../../../libs/engine/game/parts.ts";
 import type { GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { NeighbourDef } from "../../../../../libs/engine/game/worldTypes.ts";
-import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
-import type { VillageSite } from "../../../../../libs/engine/generator/map/villageSite.ts";
+import type { VillagePlan, VillageSite } from "../../../../../libs/engine/generator/map/villageSite.ts";
 import type { LandChange, SceneLight, SceneMark } from "../../../../../iso-game/protocol/scene.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 
@@ -18,18 +17,24 @@ const NEAR = 110;
 const DOOR = 3;
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
+/**
+ * An outpost fence in collision, from the tile side: how far it reaches inside (a way one tile wide between two fences
+ * stays open) and outside (thick: a long frame must not jump it).
+ */
+const WALL_IN = 0.25, WALL_OUT = 0.45;
 
-/** Grows the layouts of a village; answers once, later. */
-export type Grow = (def: NeighbourDef, done: (layouts: LayoutTile[][]) => void) => void;
+type Parts = VillagePlan["parts"];
+/** Grows the parts of a village (its outpost, else its buildings); answers once, later. */
+export type Grow = (def: NeighbourDef, done: (parts: Parts) => void) => void;
 
 /** The worker that grows them, started with the first one asked for. */
 export function growInWorker(): Grow {
   let worker: Worker | null = null;
-  const waiting = new Map<string, (layouts: LayoutTile[][]) => void>();
+  const waiting = new Map<string, (parts: Parts) => void>();
   return (def, done) => {
     if (!worker) {
       worker = new Worker(new URL("./villageWorker.ts", import.meta.url), { type: "module" });
-      worker.onmessage = ({ data }: MessageEvent<{ id: string; layouts: LayoutTile[][] }>) => waiting.get(data.id)?.(data.layouts);
+      worker.onmessage = ({ data }: MessageEvent<{ id: string; parts: Parts }>) => waiting.get(data.id)?.(data.parts);
     }
     waiting.set(def.id, done);
     worker.postMessage({ id: def.id, specs: def.buildings });
@@ -37,7 +42,7 @@ export function growInWorker(): Grow {
 }
 
 export class Villages {
-  private layouts = new Map<string, LayoutTile[][] | "asked">();
+  private grown = new Map<string, Parts | "asked">();
   /** Sited, or found to have no ground. */
   private done = new Map<string, VillageSite | null>();
   /** What is drawn of each, as last sent. */
@@ -66,12 +71,11 @@ export class Villages {
       if (!def.buildings?.length || def.age > s.age || this.done.has(def.id)) continue;
       const at = placeOf(s, rules, def);
       if (Math.hypot(at.x - me.x, at.y - me.y) > NEAR) continue;
-      const made = this.layouts.get(def.id);
-      if (!made) {
-        this.layouts.set(def.id, "asked");
-        this.grow(def, (layouts) => this.layouts.set(def.id, layouts));
-      } else if (made !== "asked") {
-        const parts = def.buildings.map((spec, i) => ({ spec, layout: made[i] ?? [] }));
+      const parts = this.grown.get(def.id);
+      if (!parts) {
+        this.grown.set(def.id, "asked");
+        this.grow(def, (made) => this.grown.set(def.id, made));
+      } else if (parts !== "asked") {
         const site = this.land().siteVillage({ id: def.id, name: def.name, at, parts }, s);
         this.done.set(def.id, site);
         if (site) this.land().setVillages(this.sites), more = true;
@@ -80,29 +84,38 @@ export class Villages {
     return more;
   }
 
-  /** The pictures that changed since the last call: a tile a path runs on is left bare. */
+  /** The pictures that changed since the last call: a tile a path runs on is left bare, but for a fence. */
   things(s: GameState): LandChange["things"] {
     const out: NonNullable<LandChange["things"]> = [];
     for (const v of this.sites) {
       const paths = v.tiles.filter((t) => s.paths[tileKey(t.x, t.y)]).map((t) => tileKey(t.x, t.y)).join(";");
       if (this.shown.get(v.id) === paths) continue;
       this.shown.set(v.id, paths);
-      const things = v.tiles.filter((t) => !s.paths[tileKey(t.x, t.y)]).flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX })));
+      const things = v.tiles.filter((t) => t.walls || !s.paths[tileKey(t.x, t.y)]).flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: i.full, floor: i.floor })));
       out.push({ owner: v.id, things });
     }
     return out.length ? out : undefined;
   }
 
-  /** The walls near a point. */
+  /** The walls near a point. A house tile is taken whole, unless a path runs on it; an outpost fence stands whatever. */
   solids(x: number, y: number, paths: GameState["paths"]): Solids["boxes"] {
-    const out: Solids["boxes"] = [], m = 0.12;
+    const out: Solids["boxes"] = [], fences: Solids["boxes"] = [], m = 0.12, i = WALL_IN, o = WALL_OUT;
     for (const v of this.sites) {
       if (Math.abs(v.at.x - x) > 40 || Math.abs(v.at.y - y) > 40) continue;
       for (const t of v.tiles) {
-        if (t.solid && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2 && !paths[tileKey(t.x, t.y)]) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
+        if (Math.abs(t.x + 0.5 - x) >= 2 || Math.abs(t.y + 0.5 - y) >= 2) continue;
+        const whole = t.solid === "house" || (t.solid && !t.walls);
+        if (whole && !paths[tileKey(t.x, t.y)]) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
+        const w = t.walls ?? 0;
+        // a little past both ends, so that two sides close their corner
+        if (w & 1) fences.push({ x0: t.x + 1 - i, z0: t.y - i, x1: t.x + 1 + o, z1: t.y + 1 + i });
+        if (w & 2) fences.push({ x0: t.x - i, z0: t.y + 1 - i, x1: t.x + 1 + i, z1: t.y + 1 + o });
+        if (w & 4) fences.push({ x0: t.x - o, z0: t.y - i, x1: t.x + i, z1: t.y + 1 + i });
+        if (w & 8) fences.push({ x0: t.x - i, z0: t.y - o, x1: t.x + 1 + i, z1: t.y + i });
       }
     }
-    return out;
+    // the fences last: they have the last word in `pushOut`
+    return [...out, ...fences];
   }
 
   /** The village whose trading house the player (or a tile) is at, or null. */
