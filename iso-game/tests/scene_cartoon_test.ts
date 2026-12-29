@@ -11,7 +11,7 @@ const kind = (name: string) => name === "water" ? WATER : LANDS.indexOf(name as 
 /** Paints the tile (0,0) of `own`; `at`: what else is around it. The labels asked, and the colours of its sides. */
 function paint(own: string, at: Record<string, string> = {}, levels: Record<string, number> = {}) {
   const labels: string[] = [], fills: string[] = [];
-  const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, stroke() {}, fill() { fills.push(String(this.fillStyle)); }, fillStyle: "" };
+  const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, closePath() {}, stroke() {}, fill() { fills.push(String(this.fillStyle)); }, fillStyle: "" };
   const land = {
     kind: (x: number, y: number) => kind(at[`${x},${y}`] ?? own),
     level: (x: number, y: number) => levels[`${x},${y}`] ?? 5,

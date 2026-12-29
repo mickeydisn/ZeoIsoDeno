@@ -82,6 +82,16 @@ export class SceneEffects {
     return this.on && this.governor.detail > 0 && this.wanted.fireflies !== false;
   }
 
+  /** What flies up from the grass under the steps is wanted. */
+  get stepsStir(): boolean {
+    return this.on && this.governor.detail > 0 && this.wanted.stepsStir !== false;
+  }
+
+  /** The butterflies are wanted, with their flowers. */
+  get butterflies(): boolean {
+    return this.on && this.governor.detail > 0 && this.wanted.flowers !== false;
+  }
+
   /** Of its canvases (what the card keeps of its own is not known). */
   get bytes(): number {
     return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.grown?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
@@ -171,6 +181,7 @@ export class SceneEffects {
     this.look = (this.pixel ? pixelNightLook : lookAt)(drawn.mood, this.wanted.strength);
     if (this.wanted.treeWind === false) this.look.wind = 0;
     if (this.wanted.morningMist === false) this.look.mist = 0;
+    if (this.wanted.flowers === false) this.look.flowers = 0;
     this.present(to, now, true, wait);
   }
 

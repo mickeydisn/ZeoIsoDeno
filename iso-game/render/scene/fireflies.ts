@@ -23,7 +23,8 @@ const NEAR = 0.35;
 /** How dark it must be. */
 const DARK = 0.45;
 
-const chance = (x: number, y: number, k: number): number => {
+/** A number of a tile, always the same, 0 to 1; `k`: which one. */
+export const chance = (x: number, y: number, k: number): number => {
   let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k, 1274126177);
   n = Math.imul(n ^ (n >>> 13), 1103515245);
   return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
@@ -39,7 +40,8 @@ export function fliesOf(s: Pick<LandSquare, "cx" | "cy" | "levels" | "kinds" | "
   for (let i = 0; i < LAND_SIDE; i++) for (let j = 0; j < LAND_SIDE; j++) if (s.kinds[i * LAND_SIDE + j] === WATER) near(i, j);
   for (const at of by) {
     const i = Math.floor(at / LAND_SIDE), j = at % LAND_SIDE, x = x0 + i, y = y0 + j;
-    if (chance(x, y, 1) < FEW) out.push({ x: x + chance(x, y, 2), y: y + chance(x, y, 3), z: s.levels[at], h: chance(x, y, 4) });
+    // on the bank, not over the open water
+    if (s.kinds[at] !== WATER && chance(x, y, 1) < FEW) out.push({ x: x + chance(x, y, 2), y: y + chance(x, y, 3), z: s.levels[at], h: chance(x, y, 4) });
   }
   return out;
 }

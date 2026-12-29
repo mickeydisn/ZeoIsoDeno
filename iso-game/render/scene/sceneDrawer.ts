@@ -15,7 +15,10 @@ import { Trail } from "./effects/trail.ts";
 import { SoftLamps } from "./effects/lampLight.ts";
 import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
+import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { Butterflies } from "./butterflies.ts";
 import { Fireflies } from "./fireflies.ts";
+import { Flutter } from "./flutter.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { FACE_PX, LightFaces } from "./lightFaces.ts";
@@ -49,6 +52,8 @@ const MOST = 1, SLACK = 1.25, HARD = 1.5, STILL = 200;
 const NO_TIME = { all: 0, ground: 0, sprites: 0, items: 0, marks: 0, night: 0, end: 0 };
 
 type Layer = "ground" | "sprites" | "items" | "marks" | "night";
+
+const GRASS = LANDS.indexOf("grass");
 
 export class SceneDrawer {
   readonly land: SceneLand;
@@ -88,6 +93,8 @@ export class SceneDrawer {
   private trail: Trail | null = null;
   private calm = false;
   private fireflies: Fireflies;
+  private butterflies: Butterflies;
+  private flutter = new Flutter();
   private volumes: Volumes | null = null;
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
@@ -147,6 +154,7 @@ export class SceneDrawer {
     this.marks = new Marks(this.land, sheets);
     this.mood = new MoodPass(this.land);
     this.fireflies = new Fireflies(this.land);
+    this.butterflies = new Butterflies(this.land);
     this.list = new SceneList(this.ground);
     this.pixel = sheets.scale < 1;
     this.pieces.scale = this.sprites.atlas.scale = sheets.scale;
@@ -321,6 +329,7 @@ export class SceneDrawer {
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
+    if (fx && this.effects!.stepsStir && !this.calm) this.flutter.step(this.sprites.feet, list.mood, now, (x, y) => this.land.kind(x, y) === GRASS && !this.land.town(x, y) && !list.taken(x, y, this.player));
     if (fx) this.effects!.pace = this.pace;
     if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats }, now, wait);
     lap("marks");
@@ -377,9 +386,11 @@ export class SceneDrawer {
     if (this.mood.held) this.nights?.apply(this.ctx, this.mood.held);
   }
 
-  /** The fireflies shine by themselves: over the night. */
+  /** The fireflies shine by themselves: over the night. The butterflies of the day. */
   private flies(screen: SceneScreen, now: number): void {
     if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel);
+    if (this.effects?.butterflies && !this.calm) this.butterflies.draw(this.ctx, screen, this.list.mood, now, this.pixel);
+    if (this.effects?.stepsStir && !this.calm) this.flutter.draw(this.ctx, screen, now, this.pixel);
   }
 
   /** The screen of a picture of pixel art, in its buffer: the px halve when the view goes far, once the zoom is still. */

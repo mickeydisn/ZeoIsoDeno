@@ -155,7 +155,7 @@ export class EffectsPass {
     values.wetness = o.wetness, values.rain = o.rain, values.mirror = detail === 2 ? 1 : 0;
     values.heats = detail === 2 && !o.calm ? Math.min(HEATS, o.heats.length / 4) : 0;
     if (values.heats) values["heat[0]"] = Array.from({ length: HEATS * 4 }, (_, i) => o.heats[i] ?? 0);
-    if (detail < 1) values.mist = values.wind = 0;
+    if (detail < 1) values.mist = values.wind = values.flowers = 0;
     if (Number(values.mist) > 0.01) this.hazed(o, view, small);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;

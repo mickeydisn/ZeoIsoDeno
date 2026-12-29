@@ -2,7 +2,7 @@
  * The land in the cartoon look: the tiles of the sheet `life_ground` (@iso-engine/asset/isoLife/ground.ts), soft joins
  * between two lands and along the water, plain sides. The levels are whole steps, so a slope reads as wide terraces.
  */
-import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { FOAM, LANDS, reach, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { COATS } from "@iso-engine/game/terraform.ts";
@@ -145,6 +145,36 @@ const TURNS = ["NE", "NW", "SW", "SE"];
 /** Above this difference of level two lands do not join. */
 const JOIN_STEP = 1;
 
+/** How far from the middle of a bend the round join goes, tiles. */
+const BEND = 0.42;
+/** What a join is made of, from the outside in: a colour, and how wide it is where the join reaches `w`. */
+type Bands = [Rgb, (w: number) => number][];
+const SHORE: Bands = [[FOAM, (w) => w * 0.85 + 0.07], [TONES.sand[1], (w) => w * 0.85], [TONES.sand[0], (w) => w * 0.6]];
+const BORDERS: Record<string, Bands> = Object.fromEntries([["shore", SHORE], ...LANDS.map((l): [string, Bands] => [l, [[TONES[l][1], (w) => w], [TONES[l][0], (w) => w - 0.035]]])]);
+
+/**
+ * Two sides of the same join meet inside a tile: each is a picture of its own, and the edge of the second lies over the
+ * first. A round bend over both. `corner`: in AROUND.
+ */
+function bend(ctx: Ctx, bands: Bands, corner: number, px: number, py: number): void {
+  const [, cu, cv] = AROUND[corner], U = cu > 0 ? 1 : 0, V = cv > 0 ? 1 : 0;
+  // from the corner: `s` along u, `t` along v, both inwards
+  const at = (s: number, t: number): [number, number] => on(px, py, U ? 1 - s : s, V ? 1 - t : t);
+  const alongU = reach(U ? 1 - BEND : BEND), alongV = reach(V ? 1 - BEND : BEND);
+  for (const [color, wide] of bands) {
+    const a = wide(alongV), b = wide(alongU);
+    ctx.beginPath();
+    ctx.moveTo(...at(0, 0));
+    ctx.lineTo(...at(BEND, 0));
+    ctx.lineTo(...at(BEND, b));
+    ctx.quadraticCurveTo(...at(a, b), ...at(a, BEND));
+    ctx.lineTo(...at(0, BEND));
+    ctx.closePath();
+    ctx.fillStyle = css(color, 1);
+    ctx.fill();
+  }
+}
+
 /** The same number for a tile each time, 0 .. 15: which of the pictures it takes. */
 const pick = (x: number, y: number): number => ((x * 73856093 ^ y * 19349663) >>> 7) & 15;
 
@@ -197,7 +227,10 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
     for (let i = 0; i < 8; i++) {
       if (!isOver(near[i]) || BESIDE[i]?.some((s) => isOver(near[s]))) continue;
       whole = paintLabel(ctx, `ground_${name}_edge_${AROUND[i][0]}`, px, py) && whole;
+      // its picture stops at the edge of the tile: no thread of the ground under it is seen between the two
+      if (i < 4) quad(ctx, css(BORDERS[name].at(-1)![0], 1), px, py, EDGES[i](0.03));
     }
+    for (let i = 4; i < 8; i++) if (BESIDE[i].every((s) => isOver(near[s]))) bend(ctx, BORDERS[name], i, px, py);
   };
   if (kind === WATER) join("shore", (other) => other !== WATER);
   else for (let k = kind + 1; k < LANDS.length; k++) join(LANDS[k], (other) => other === k);

@@ -63,6 +63,13 @@ export class SceneList {
     }
   }
 
+  /** Does something still lie or stand on this tile, a road or a house? `but`: who is there. */
+  taken(x: number, y: number, but?: string): boolean {
+    for (const { s } of this.sprites.values()) if (s.id !== but && s.x <= x + 0.01 && s.y <= y + 0.01 && x < s.x + s.w - 0.01 && y < s.y + s.h - 0.01) return true;
+    for (const g of this.grounds.values()) if (Math.floor(g.x) === x && Math.floor(g.y) === y) return true;
+    return false;
+  }
+
   private drop(id: string): void {
     this.sprites.delete(id);
     this.marks.delete(id);

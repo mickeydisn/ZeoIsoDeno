@@ -21,6 +21,8 @@ export const PARTS: readonly [Part, label: string, note: string][] = [
   ["liveGrass", "Herbe vivante", "Elle bouge avec le vent et garde un moment la trace des pas."],
   ["treeWind", "Vent dans les arbres", "Les feuillages suivent les mêmes rafales que l'herbe."],
   ["morningMist", "Brume du matin", "Dans les creux et sur l'eau, jusqu'à ce que le soleil monte."],
+  ["flowers", "Fleurs et papillons", "Dans les prés, surtout au printemps et en été."],
+  ["stepsStir", "Surprises dans l'herbe", "En marchant, des pétales, un papillon ou des lucioles s'envolent parfois."],
   ["fireflies", "Lucioles", "Les nuits de printemps et d'été, près des arbres et de l'eau."],
   ["hotAir", "Air chaud", "L'image tremble un peu au-dessus des feux et des cheminées."],
   ["wetGround", "Sol mouillé", "Des flaques quand il pleut, qui sèchent ensuite."],

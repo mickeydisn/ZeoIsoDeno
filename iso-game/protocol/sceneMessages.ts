@@ -32,6 +32,10 @@ export interface SceneEffects {
   treeWind?: boolean;
   /** The mist in the hollows, at dawn; absent: on. */
   morningMist?: boolean;
+  /** The flowers of the meadows and their butterflies; absent: on. */
+  flowers?: boolean;
+  /** Now and then something flies up from the grass where the player walks; absent: on. */
+  stepsStir?: boolean;
   /** The fireflies of the warm nights; absent: on. */
   fireflies?: boolean;
   /** The air trembles over the fires; absent: on. */

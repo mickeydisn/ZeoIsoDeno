@@ -126,6 +126,8 @@ export class SpritePass {
   private patches: Patch[] = [];
   /** The lit windows and fires of this picture: the night leaves them their light. */
   readonly glows: Glow[] = [];
+  /** Where the player's feet are in this picture; null: nobody. */
+  feet: { x: number; y: number; z: number } | null = null;
   /** The fires and chimneys of this picture, four numbers each (effects/pass.ts, `heats`). */
   readonly heats: number[] = [];
   /** Once the light masks are there: what the lamps light, made with the pictures of the night. */
@@ -141,6 +143,7 @@ export class SpritePass {
   /** `faces`, when this picture has a night or a sun. */
   private lit: LightFaces | null = null;
   private dark = false;
+  private who: string | undefined;
   /** The level of the thing being queued, and what it is for the lamps; null: nothing. */
   private level: number | null = null;
   private stand: Stand | null = null;
@@ -163,6 +166,8 @@ export class SpritePass {
     this.moving = false;
     this.wakeAt = Infinity;
     this.glows.length = this.heats.length = 0;
+    this.feet = null;
+    this.who = player;
     this.dark = list.mood.night > 0.01;
     this.lit = this.dark || this.sun ? this.faces : null;
     if (this.lit) this.lit.sun = this.sun;
@@ -408,6 +413,7 @@ export class SpritePass {
     const z = this.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
     if (this.trail && s.w === 1 && s.h === 1 && !liftAt(t, now)) this.trail.walk(s.id, x + 0.5, y + 0.5, z, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
+    if (s.id === this.who) this.feet = { x: x + 0.5, y: y + 0.5, z };
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {

@@ -31,7 +31,7 @@ export const TONES: Record<Land | "water", [Rgb, Rgb, Rgb]> = {
   stone: [rgb(0x9aa0aa), rgb(0x7b818d), rgb(0xb5bac2)],
   water: [rgb(0x3f93c6), rgb(0x3380b4), rgb(0x86cbe6)],
 };
-const FOAM = rgb(0xeefaff);
+export const FOAM = rgb(0xeefaff);
 
 /** Where a pixel of the cell is on the tile: u towards NE, v towards NW, 0 to 1 inside. */
 export function tileAt(x: number, y: number): [number, number] {
@@ -90,7 +90,7 @@ export function landCell(land: Land, seed: number): Raster {
 }
 
 /** How far a join reaches, along its side (t 0 to 1): the same at both ends, so two sides meet. */
-const reach = (t: number): number => 0.17 + 0.05 * Math.sin(t * Math.PI * 4) + 0.03 * Math.sin(t * Math.PI * 6 + 1);
+export const reach = (t: number): number => 0.17 + 0.05 * Math.sin(t * Math.PI * 4) + 0.03 * Math.sin(t * Math.PI * 6 + 1);
 
 /** Distance to the side or corner `dir`, and how far a join reaches there. */
 function toward(dir: number, u: number, v: number): [number, number] {
