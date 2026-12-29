@@ -31,14 +31,14 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
   const kinds = new Map(Object.keys(family.kinds).map((k) => [cap(k), k])), solid = new Set<string>();
   const stamps: { kind: string; x: number; y: number; turn: number }[] = [];
   for (const [x, y, n, turn] of a.grown) {
-    const m = a.names[n].match(/^([A-Z][a-z]+\d?)(Lone|[ABC])(\d*)$/), kind = m && kinds.get(m[1]);
+    const m = a.names[n].match(/^([A-Z][a-z_]+\d?)(Lone|[ABC])(\d*)$/), kind = m && kinds.get(m[1]);
     if (kind && family.kinds[kind].how !== "side") solid.add(key(x, y));
     // a piece that stands on another (a stage of the rocket on its pad) has no door of its own
     if (kind && !+(m[3] || 0) && !family.kinds[kind].onto && !["hall", "side", "thing", "field", "slim"].includes(family.kinds[kind].how ?? "")) stamps.push({ kind, x, y, turn });
   }
   // the houses laid tile by tile: the tiles of their halls that hang together, open where a way goes through
   const hall = (k: string) => {
-    const m = top.get(k)?.name.match(/^([A-Z][a-z]+\d?)(End|Line|Turn|Fork|Head)(\d+)$/), kind = m && kinds.get(m[1]);
+    const m = top.get(k)?.name.match(/^([A-Z][a-z_]+\d?)(End|Line|Turn|Fork|Head)(\d+)$/), kind = m && kinds.get(m[1]);
     return kind && family.kinds[kind].how === "hall" ? { part: m[2], i: family.kinds[kind].tower ? +m[3] % 9 : +m[3], turn: top.get(k)!.turn, through: !!family.kinds[kind].between && m[2] === "Line" && +m[3] > 2 && +m[3] < 6 } : null;
   };
   const houses: Set<string>[] = [], done = new Set<string>();
@@ -51,7 +51,7 @@ export function faultsOf(a: Grown, family: Family, free: (x: number, y: number) 
   }
   // the slim houses: those of their tiles that hang together
   const slim = (k: string) => {
-    const m = top.get(k)?.name.match(/^([A-Z][a-z]+\d?)(Head0|Head1|Tail0|Tail1|Line|Door|Bend|Notch)$/), kind = m && kinds.get(m[1]);
+    const m = top.get(k)?.name.match(/^([A-Z][a-z_]+\d?)(Head0|Head1|Tail0|Tail1|Line|Door|Bend|Notch)$/), kind = m && kinds.get(m[1]);
     return kind && family.kinds[kind].how === "slim" ? { part: m![2], turn: top.get(k)!.turn } : null;
   };
   const narrow: Set<string>[] = [];

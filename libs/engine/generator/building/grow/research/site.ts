@@ -125,16 +125,16 @@ function readStamps(family: Family, courtKind: string, coreKind: string, names: 
   const { kinds: KINDS, bodies } = family, stamps: Stamp[] = [];
   const layers = new Map([...Object.keys(KINDS), courtKind, coreKind].map((k) => [cap(k), k]));
   for (const [x, y, n, turn] of kept) {
-    const m = names[n].match(/^([A-Z][a-z]+\d?)(Lone|[ABC])(\d*)$/), kind = m && layers.get(m[1]);
+    const m = names[n].match(/^([A-Z][a-z_]+\d?)(Lone|[ABC])(\d*)$/), kind = m && layers.get(m[1]);
     if (kind && !+(m[3] || 0)) stamps.push({ kind, x, y, turn, look: m[2], up: ups.get(key(x, y))! });
     // a unit of a slim house too: `Head0` its first cell, `Line` the others, in order (slim.ts tells their looks)
-    const p = names[n].match(/^([A-Z][a-z]+\d?)(Head0|Line)$/), slim = p && layers.get(p[1]);
+    const p = names[n].match(/^([A-Z][a-z_]+\d?)(Head0|Line)$/), slim = p && layers.get(p[1]);
     if (slim && KINDS[slim].how === "slim") {
       if (p[2] === "Head0") stamps.push({ kind: slim, x, y, turn: 0, look: "Lone", up: ups.get(key(x, y))!, cells: [] });
       stamps.findLast((s) => s.kind === slim)!.cells!.push({ x, y });
     }
     // a unit of a body is told tile by tile: 0 its first cell, 1 the others of its line, 2 and 7 (the first too) a way through or a head, 6 the rest
-    const b = names[n].match(/^([A-Z][a-z]+\d?)(?:Line|Head|Turn|Fork)([01267])$/), body = b && layers.get(b[1]);
+    const b = names[n].match(/^([A-Z][a-z_]+\d?)(?:Line|Head|Turn|Fork)([01267])$/), body = b && layers.get(b[1]);
     if (!body || !bodies[body]) continue;
     if (b[2] === "0" || b[2] === "7") stamps.push({ kind: body, x, y, turn: 0, look: "Lone", up: ups.get(key(x, y))!, cells: [], line: [] });
     const s = stamps.findLast((s) => s.kind === body && s.line)!;

@@ -154,7 +154,7 @@ function goalsOf(site: Site, from: ReadonlyMap<string, string>, full: ReadonlyMa
     }
     for (const k of new Set(passed(shape))) goals.push({ doors: [k], age, far: true });
     // the tiles of a unit taken back that no house covers any more
-    for (const [x, y, n] of kept) if (/^[A-Z][a-z]+\d?(Line|Head|Turn|Fork)[01267]$/.test(names[n]) && !full.has(key(x, y))) closed.push({ x, y, name: "Grass", turn: 0 });
+    for (const [x, y, n] of kept) if (/^[A-Z][a-z_]+\d?(Line|Head|Turn|Fork)[01267]$/.test(names[n]) && !full.has(key(x, y))) closed.push({ x, y, name: "Grass", turn: 0 });
   }
   return goals;
 }

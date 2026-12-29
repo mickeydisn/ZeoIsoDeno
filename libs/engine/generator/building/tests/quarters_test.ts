@@ -64,9 +64,7 @@ for (const [id, quarter] of Object.entries(QUARTERS)) {
         if (![10, 20, list.length].includes(n + 1)) continue;
         const say = `${seed}, ${n + 1} pieces`, cells = new Map([...a.grown, ...a.closed].map(([x, y, t]) => [`${x},${y}`, a.names[t]]));
         // (a tower that takes a joint marks its middle, which stood; a stage of the rocket stands over a tile of its pad)
-        // KNOWN FAULT: site.ts does not read back a kind with a `_` in its name (fishing_quay, pine_nursery, fish_smoker, pen_fence), so later
-        // pieces are laid on it; take `_` out of this line once it does
-        const laid = a.grown.filter(([, , t]) => !over.test(a.names[t]) && !a.names[t].includes("_")).map(([x, y]) => `${x},${y}`);
+        const laid = a.grown.filter(([, , t]) => !over.test(a.names[t])).map(([x, y]) => `${x},${y}`);
         assertEquals(laid.filter((k, i) => laid.indexOf(k) !== i), [], `${say}: a tile laid twice`);
         assertEquals(faultsOf(a, family), { steep: [], split: [], doors: [], halves: [] }, say);
         // from the way at the gate, whose sign is the first tile

@@ -44,7 +44,7 @@ function slimCells(a: Ok, family: Family): SlimCell[] {
   const kinds = new Map(Object.entries(family.kinds).filter(([, k]) => k.how === "slim").map(([k]) => [cap(k), k])), out: SlimCell[] = [];
   let unit = -1;
   for (const [x, y, n] of a.grown) {
-    const m = a.names[n].match(/^([A-Z][a-z]+\d?)(Head0|Line)$/), kind = m && kinds.get(m[1]);
+    const m = a.names[n].match(/^([A-Z][a-z_]+\d?)(Head0|Line)$/), kind = m && kinds.get(m[1]);
     if (kind) out.push({ x, y, kind, unit: m![2] === "Head0" ? ++unit : unit });
   }
   return out;
