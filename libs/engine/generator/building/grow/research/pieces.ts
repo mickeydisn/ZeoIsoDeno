@@ -3,7 +3,7 @@ import { LOOKS } from "../quarters/siteKinds.ts";
 import { hash, key, type Placed, spot } from "./researchTiles.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "../wayPieces.ts";
 import { point, type Site } from "./site.ts";
-import { pins, raise, reach, solids, thingCells, tilesOf } from "./standing.ts";
+import { allReached, pins, raise, reach, solids, thingCells, tilesOf } from "./standing.ts";
 import type { Stamp } from "./types.ts";
 
 /**
@@ -27,7 +27,7 @@ export function addPiece(site: Site, how: "wide" | "plaza", long: number, n: num
     // a square must not cut the quarter in two
     keeps: (p) => how !== "plaza" || (() => {
       for (const k of p.strip) full.set(k, "+"), beds.add(k);
-      const good = !!reach(site);
+      const good = allReached(site);
       for (const k of p.strip) full.delete(k), beds.delete(k);
       return good;
     })(),

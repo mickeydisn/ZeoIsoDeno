@@ -17,9 +17,14 @@ function plantAbout(site: Site, { from, closed, way, roofs, inner, ageAt, can }:
   for (const k of inner) for (const n of round(k)) if (!inner.has(n) && can(n)) about.add(n);
   /** What the ground about it shuts in is ground too. */
   const shutIn = () => {
-    const box = [...inner, ...about].map(spot), x0 = Math.min(...box.map((c) => c[0])) - 1, x1 = Math.max(...box.map((c) => c[0])) + 1, y0 = Math.min(...box.map((c) => c[1])) - 1, y1 = Math.max(...box.map((c) => c[1])) + 1, outside = new Set([key(x0, y0)]);
-    for (const k of outside) for (const n of around(k)) { const [x, y] = spot(n); if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && !inner.has(n) && !about.has(n)) outside.add(n); }
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const k = key(x, y); if (!outside.has(k) && !inner.has(k) && can(k)) about.add(k); }
+    const box = [...inner, ...about].map(spot), x0 = Math.min(...box.map((c) => c[0])) - 1, x1 = Math.max(...box.map((c) => c[0])) + 1, y0 = Math.min(...box.map((c) => c[1])) - 1, y1 = Math.max(...box.map((c) => c[1])) + 1;
+    // a grid with a rim of its own: 1 ground, or outside once the walk round has come there
+    const w = x1 - x0 + 3, met = new Uint8Array(w * (y1 - y0 + 3)).fill(1), at = (x: number, y: number) => (y - y0 + 1) * w + x - x0 + 1, outside = [at(x0, y0)];
+    for (let y = y0; y <= y1; y++) met.fill(0, at(x0, y), at(x1, y) + 1);
+    for (const [x, y] of box) met[at(x, y)] = 1;
+    met[outside[0]] = 1;
+    for (const i of outside) for (const d of [-w, 1, w, -1]) if (!met[i + d]) met[i + d] = 1, outside.push(i + d);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (!met[at(x, y)] && can(key(x, y))) about.add(key(x, y));
   };
   shutIn();
   // nothing grows on the walk to a thing

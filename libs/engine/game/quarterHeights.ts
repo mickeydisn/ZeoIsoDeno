@@ -42,16 +42,21 @@ export function quarterLand(reach: number, level: number, at: (dx: number, dy: n
  * least (-1) every other one plus its distance in steps: two sweeps are enough on a full square.
  */
 export function spread(v: ArrayLike<number>, side: number, sign: 1 | -1): Float64Array {
-  const out = Float64Array.from(v, (n) => Number.isFinite(n) ? n * sign : Infinity), n = out.length;
+  const n = v.length, out = new Float64Array(n);
   for (let i = 0; i < n; i++) {
-    if (i % side && out[i - 1] + 1 < out[i]) out[i] = out[i - 1] + 1;
-    if (i >= side && out[i - side] + 1 < out[i]) out[i] = out[i - side] + 1;
+    let low = Number.isFinite(v[i]) ? v[i] * sign : Infinity;
+    if (i % side && out[i - 1] + 1 < low) low = out[i - 1] + 1;
+    if (i >= side && out[i - side] + 1 < low) low = out[i - side] + 1;
+    out[i] = low;
   }
   for (let i = n - 1; i >= 0; i--) {
-    if ((i + 1) % side && out[i + 1] + 1 < out[i]) out[i] = out[i + 1] + 1;
-    if (i + side < n && out[i + side] + 1 < out[i]) out[i] = out[i + side] + 1;
+    let low = out[i];
+    if ((i + 1) % side && out[i + 1] + 1 < low) low = out[i + 1] + 1;
+    if (i + side < n && out[i + side] + 1 < low) low = out[i + side] + 1;
+    out[i] = low;
   }
-  return sign === 1 ? out : out.map((x) => -x);
+  if (sign < 0) for (let i = 0; i < n; i++) out[i] = -out[i];
+  return out;
 }
 
 /** The land with no step above one level: halfway between digging every bank away and filling up to it. */

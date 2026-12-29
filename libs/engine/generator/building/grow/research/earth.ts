@@ -14,9 +14,12 @@ export type Levels = ReadonlyMap<string, number>;
 export class Fixed {
   readonly walked = new Map<string, number>();
   readonly all = new Map<string, number>();
+  /** The lowest and the highest of them. */
+  low = Infinity;
+  high = -Infinity;
   /** `way`: the tile before a door, or of the walk round the court. */
   set(k: string, up: number, way = false): void {
-    this.all.set(k, up);
+    this.all.set(k, up), this.low = Math.min(this.low, up), this.high = Math.max(this.high, up);
     if (way) this.walked.set(k, up);
   }
 }
@@ -54,11 +57,14 @@ export class Earth {
       for (const [k, v] of of) for (const n of wide ? [k, ...around(k)] : [k]) pin(landIndex(reach, ...spot(n)), v);
       return spread(pins, side, sign);
     };
-    const most = field(fixed.all, 1, false), least = field(fixed.all, -1, false), wayMost = field(fixed.walked, 1, true), wayLeast = field(fixed.walked, -1, true);
+    const most = field(fixed.all, 1, false), least = field(fixed.all, -1, false);
+    // those of the ways only when a way is asked about
+    let ways: { most: Float64Array; least: Float64Array } | undefined;
+    const ofWays = () => ways ??= { most: field(fixed.walked, 1, true), least: field(fixed.walked, -1, true) };
     return {
       holds: (k, up) => {
-        const i = landIndex(reach, ...spot(k));
-        return least[i] <= up && up <= most[i] && wayLeast[i] <= up && up <= wayMost[i];
+        const i = landIndex(reach, ...spot(k)), way = ofWays();
+        return least[i] <= up && up <= most[i] && way.least[i] <= up && up <= way.most[i];
       },
       best: (cells, also = [], at) => {
         let lo = -CLIMB, hi = CLIMB, sum = 0, squares = 0, n = 0;
@@ -69,8 +75,8 @@ export class Earth {
           lo = Math.max(lo, v - CUT), hi = Math.min(hi, v + CUT);
         }
         for (const k of also) {
-          const i = landIndex(reach, ...spot(k));
-          hold(i), lo = Math.max(lo, wayLeast[i]), hi = Math.min(hi, wayMost[i]);
+          const i = landIndex(reach, ...spot(k)), way = ofWays();
+          hold(i), lo = Math.max(lo, way.least[i]), hi = Math.min(hi, way.most[i]);
         }
         if (at !== undefined) lo = Math.max(lo, at), hi = Math.min(hi, at);
         if (lo > hi) return null;
@@ -83,11 +89,12 @@ export class Earth {
   /** May this tile have this level beside what is fixed. `way`: it is the tile before a door. */
   holds(fixed: Fixed, k: string, up: number, way = false): boolean {
     if (this.flat) return true;
-    const [x, y] = spot(k), far = (of: Levels, less: number) => {
-      for (const [q, v] of of) {
-        if (v === up) continue;
-        const [a, b] = spot(q);
-        if (Math.abs(v - up) > Math.max(0, Math.abs(a - x) + Math.abs(b - y) - less)) return false;
+    // only what is nearer than the levels between them could be in the way
+    const [x, y] = spot(k), most = Math.max(fixed.high - up, up - fixed.low), far = (of: Levels, less: number) => {
+      const r = most + less - 1;
+      for (let i = -r; i <= r; i++) for (let j = Math.abs(i) - r; j <= r - Math.abs(i); j++) {
+        const v = of.get(key(x + i, y + j));
+        if (v !== undefined && v !== up && Math.abs(v - up) > Math.max(0, Math.abs(i) + Math.abs(j) - less)) return false;
       }
       return true;
     };

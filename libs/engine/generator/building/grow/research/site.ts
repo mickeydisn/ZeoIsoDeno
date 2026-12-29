@@ -20,11 +20,9 @@ const sizeOf = (kinds: Kinds, kind: string) => kinds[kind] ?? (/^core\d$/.test(k
 /** The cells of a stamp, in the order of its tiles. */
 function tilesUnder(kinds: Kinds, s: Pick<Stamp, "kind" | "x" | "y" | "turn" | "cells">): Spot[] {
   if (s.cells) return s.cells;
-  const { w, d } = sizeOf(kinds, s.kind);
-  return Array.from({ length: w * d }, (_, i) => {
-    const [a, b] = turned(i % w, Math.floor(i / w), s.turn);
-    return { x: s.x + a, y: s.y + b };
-  });
+  const { w, d } = sizeOf(kinds, s.kind), [ax, ay] = turned(1, 0, s.turn), [bx, by] = turned(0, 1, s.turn), out: Spot[] = [];
+  for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) out.push({ x: s.x + i * ax + j * bx, y: s.y + i * ay + j * by });
+  return out;
 }
 /** The cells before its front, those of the door first. */
 function sideOf(kinds: Kinds, s: Pick<Stamp, "kind" | "x" | "y" | "turn">, side = 0): string[] {
@@ -175,7 +173,13 @@ function frontOf(site: Pick<Site, "ask" | "free" | "roads" | "earth" | "us" | "v
 export function readSite(age: number, ask: Ask, family: Family): Site {
   const { kinds: KINDS, manners, bodies } = family, courtKind = family.courts[age], coreKind = coreOf(age);
   const streets = age >= (manners.network ?? Infinity);
-  const cellsOf: Site["cellsOf"] = (s) => tilesUnder(KINDS, s), doorsOf: Site["doorsOf"] = (s) => sideOf(KINDS, s);
+  // a stamp never moves: its rectangle is worked out once
+  const under = new WeakMap<object, Spot[]>();
+  const cellsOf: Site["cellsOf"] = (s) => {
+    let cells = s.cells ?? under.get(s);
+    if (!cells) under.set(s, cells = tilesUnder(KINDS, s));
+    return cells;
+  }, doorsOf: Site["doorsOf"] = (s) => sideOf(KINDS, s);
   const middle = (s: Stamp): Spot => {
     const c = cellsOf(s);
     return { x: (c[0].x + c[c.length - 1].x) / 2, y: (c[0].y + c[c.length - 1].y) / 2 };

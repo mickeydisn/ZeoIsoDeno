@@ -6,7 +6,7 @@ import { standOf } from "./stands.ts";
 import { fieldPlace } from "../../../voxelBuilding/kits/blockCells.ts";
 import type { Fixed } from "./earth.ts";
 import { around, cap, hash, key, type Placed, spot } from "./researchTiles.ts";
-import { layStreets, planStreets, type Street } from "./streets.ts";
+import { Heap, layStreets, planStreets, type Street } from "./streets.ts";
 import { point, type Site } from "./site.ts";
 import { bodyDoors, passed, pins, reach, shapeOf, solids, stepsFrom, tilesOf } from "./standing.ts";
 import { FAR, type Goal, LANE_U, NEARER, type Shaped, SPUR, type Stamp } from "./types.ts";
@@ -65,18 +65,21 @@ function network(site: Site, doors: readonly string[], ground: ReadonlyMap<strin
 }
 /** A worn way to a door: it wanders a little instead of turning square. None to a door far round the back. */
 function wind({ ask, manners }: Site, g: Goal, ground: ReadonlyMap<string, string>, way: Map<string, number>): void {
-  const cost = new Map([...way.keys()].map((k) => [k, 0])), back = new Map<string, string>(), todo = new Set(cost.keys()), goal = g.doors[0];
-  while (todo.size) {
-    let k = "", low = Infinity;
-    for (const t of todo) if (cost.get(t)! < low) low = cost.get(t)!, k = t;
-    todo.delete(k);
+  const cost = new Map([...way.keys()].map((k) => [k, 0])), back = new Map<string, string>(), goal = g.doors[0];
+  // the ways there are in their order, then the nearest tile first
+  const met = [...cost.keys()], starts = met.length, heap = new Heap();
+  for (let n = 0;; n++) {
+    const i = n < starts ? n : heap.pop();
+    if (i < 0) break;
+    const k = met[i], low = cost.get(k)!;
+    if (n >= starts && heap.last > low) continue;
     if (k === goal) break;
     for (const n of around(k)) {
       if (!ground.has(n)) continue;
       // straight on costs a little more than a bend, so that a slant goes in small steps
       const b = back.get(k), on = b && spot(b)[0] + spot(n)[0] === 2 * spot(k)[0] && spot(b)[1] + spot(n)[1] === 2 * spot(k)[1];
       const c = low + 1 + (on ? 0.25 : 0) + 0.5 * hash(ask.seed, ...spot(n), 41);
-      if (c < (cost.get(n) ?? Infinity)) cost.set(n, c), back.set(n, k), todo.add(n);
+      if (c < (cost.get(n) ?? Infinity)) cost.set(n, c), back.set(n, k), heap.push(met.push(n) - 1, c);
     }
   }
   const path: string[] = [];

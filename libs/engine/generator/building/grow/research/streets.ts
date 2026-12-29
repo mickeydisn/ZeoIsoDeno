@@ -283,7 +283,7 @@ export function neededFor(ways: ReadonlySet<string>, start: Iterable<string>, do
 }
 
 /** The tiles to look at, the cheapest first. */
-class Heap {
+export class Heap {
   private readonly items: number[] = [];
   private readonly costs: number[] = [];
   /** The cost of what was taken last. */

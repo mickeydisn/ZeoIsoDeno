@@ -143,15 +143,15 @@ function throwLayout(id: DungeonId, seed: number, salt: string, size: DungeonSiz
 /** The closing of the town: all that was grown, its hollows and corners rounded, and the room of the walk about it. */
 export function closing(floor: Set<string>): void {
   const disc = (r: number) => rect(-r, -r, 2 * r + 1, 2 * r + 1).filter(([x, y]) => x * x + y * y <= r * r + 1);
-  const grown = new Set(floor), wide = new Set<string>(), far = disc(9), near = disc(5);
-  for (const k of grown) {
-    const [x, y] = cell(k);
-    for (const [a, b] of far) wide.add(key([x + a, y + b]));
+  const grown = [...floor].map(cell), far = disc(9), near = disc(5), xs = grown.map((c) => c[0]), ys = grown.map((c) => c[1]);
+  // on a grid with room for both discs all round
+  const x0 = Math.min(...xs) - 15, y0 = Math.min(...ys) - 15, w = Math.max(...xs) + 16 - x0, wide = new Uint8Array(w * (Math.max(...ys) + 16 - y0)), met: number[] = [];
+  const steps = (cells: Cell[]) => cells.map(([a, b]) => b * w + a), farther = steps(far), nearer = steps(near);
+  for (const [x, y] of grown) {
+    const i = (y - y0) * w + x - x0;
+    for (const d of farther) if (!wide[i + d]) wide[i + d] = 1, met.push(i + d);
   }
-  for (const k of wide) {
-    const [x, y] = cell(k);
-    if (near.every(([a, b]) => wide.has(key([x + a, y + b])))) floor.add(k);
-  }
+  for (const i of met) if (nearer.every((d) => wide[i + d])) floor.add(key([i % w + x0, Math.floor(i / w) + y0]));
 }
 
 /** A porch at a gate, past all else on its side: a straight piece of wall. */

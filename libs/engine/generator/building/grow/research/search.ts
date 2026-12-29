@@ -6,7 +6,7 @@ import { slimHouseEnds, slimHouses } from "./slim.ts";
 import { around, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { neededFor } from "./streets.ts";
 import type { Site } from "./site.ts";
-import { bodyDoors, pins, reach, shapeOf, slimCells, stepsFrom } from "./standing.ts";
+import { allReached, bodyDoors, pins, reach, shapeOf, slimCells, stepsFrom } from "./standing.ts";
 import { FAR, type Found, HEART, type House, NEAR, PULL, type Shaped, type Stamp, TRIES } from "./types.ts";
 
 /** Before each head, two tiles nothing is built on: it is seen, and a way comes to it. */
@@ -110,9 +110,9 @@ export function cheapest(site: Site, found: Found[], more: (s: Stamp) => number 
       continue;
     }
     if (best && (i >= found.length || best.cost <= found[i].cost)) {
-      if (tries++, reach(site, [best.s])) return best.s;
+      if (tries++, allReached(site, [best.s])) return best.s;
       // something is shut in already, whatever is added: no other place will do
-      if (tries === 1 && !reach(site)) return null;
+      if (tries === 1 && !allReached(site)) return null;
       known.splice(known.indexOf(best), 1);
       continue;
     }
