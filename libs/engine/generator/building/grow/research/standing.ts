@@ -1,4 +1,5 @@
 /** What stands: its tiles, its houses and their doors, the levels that are held, where somebody can walk. Pure. */
+import { standOf } from "./stands.ts";
 import { type BodyTile, type Core, houses, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
 import { Fixed } from "./earth.ts";
 import { shapeSlim, type SlimCell, slimHouses } from "./slim.ts";
@@ -107,7 +108,7 @@ export function bodyDoors(site: Site, { own, tiles, doors, groups }: Shaped, fro
 /** The tiles taken, and by what. */
 export function solids(site: Site): Map<string, string> {
   const { beds, stamps, KINDS, cellsOf } = site;
-  return new Map([["0,0", ""], ...[...beds].map((k) => [k, "bed"] as [string, string]), ...stamps.filter((s) => KINDS[s.kind]?.how !== "side").flatMap((s, i) => cellsOf(s).map((p) => [key(p.x, p.y), `${s.kind} ${i}`] as [string, string]))]);
+  return new Map([["0,0", ""], ...[...beds].map((k) => [k, "bed"] as [string, string]), ...stamps.filter((s) => !standOf(KINDS[s.kind]).over).flatMap((s, i) => cellsOf(s).map((p) => [key(p.x, p.y), `${s.kind} ${i}`] as [string, string]))]);
 }
 /** The tiles of the small things and of the planted squares. */
 export function thingCells(site: Site): Set<string> {
@@ -115,7 +116,7 @@ export function thingCells(site: Site): Set<string> {
 }
 /** The ground somebody can walk to from the gate, once `more` stand too; null: something is shut in. */
 export function reach(site: Site, more: Stamp[] = []): Map<string, string> | null {
-  const { stamps, cellsOf, lane, free, local, first, KINDS, isThing, isField, doorsOf, ring, wide } = site;
+  const { stamps, cellsOf, lane, free, local, first, KINDS, doorsOf, ring, wide } = site;
   const all = [...stamps, ...more], full = solids(site), shape = shapeOf(site, all);
   for (const s of more) for (const p of cellsOf(s)) full.set(key(p.x, p.y), "+");
   for (const k of shape.through) full.delete(k);
@@ -129,8 +130,9 @@ export function reach(site: Site, more: Stamp[] = []): Map<string, string> | nul
   const seen = (k: string) => from.has(k);
   for (const s of all) {
     // (a hall that is no unit of a house is a module of an old save: it stands, and nothing more)
-    if (["side", "hall", "slim"].includes(KINDS[s.kind]?.how ?? "") || s === site.side || KINDS[s.kind]?.onto) continue;
-    if (!(isThing(s) || isField(s) ? cellsOf(s).flatMap((p) => around(key(p.x, p.y))) : doorsOf(s).slice(0, 2)).some(seen)) return null;
+    const { touch } = standOf(KINDS[s.kind]);
+    if (!touch || s === site.side || KINDS[s.kind]?.onto) continue;
+    if (!(touch === "side" ? cellsOf(s).flatMap((p) => around(key(p.x, p.y))) : doorsOf(s).slice(0, 2)).some(seen)) return null;
   }
   if (![...ring.keys(), ...lane, ...wide.keys(), ...passed(shape)].every(seen)) return null;
   return bodyDoors(site, shape, from, pins(site, more)) ? from : null;

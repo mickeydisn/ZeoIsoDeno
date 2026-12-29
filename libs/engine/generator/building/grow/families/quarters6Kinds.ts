@@ -147,7 +147,7 @@ export const STORE5_KINDS: Kinds = {
 /** Those of a quarter learnt by this age. */
 export const openedBy = (kinds: Kinds, age: number): string[] => Object.keys(kinds).filter((k) => kinds[k].opens <= age);
 
-const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, lean: 26, network: 4 };
+const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, network: 4 };
 /** With the pieces of the ages before, as at age 5: a quarter that goes on keeps what stands in it. */
 export const CRAFTS6: Family = familyWith({ ...CRAFT6_KINDS, ...CRAFTS5_KINDS }, { 6: "loop" }, manners);
 export const HOMES6: Family = familyWith({ ...HOME6_KINDS, ...HOMES5_KINDS }, { 6: "lagoon" }, { ...manners, trees: 0.7 });

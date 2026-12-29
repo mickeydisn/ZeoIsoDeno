@@ -37,4 +37,4 @@ export const CRAFT5_KINDS: Readonly<Record<string, CraftKind>> = {
 };
 /** With those of the ages before. */
 export const CRAFTS5_KINDS: Readonly<Record<string, CraftKind>> = { ...CRAFT5_KINDS, ...CRAFT_KINDS };
-export const CRAFTS5: Family = familyWith(CRAFTS5_KINDS, { 5: "turntable" }, { trees: 0.5, winding: true, everyDoor: true, lean: 17, network: 4 });
+export const CRAFTS5: Family = familyWith(CRAFTS5_KINDS, { 5: "turntable" }, { trees: 0.5, winding: true, everyDoor: true, network: 4 });

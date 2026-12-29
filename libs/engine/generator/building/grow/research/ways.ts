@@ -2,6 +2,7 @@
  * The ways, laid anew each time: they go round what stands and only read it. Streets and walks (streets.ts), or the
  * shortest way to each door, worn and winding for some. Pure: nothing here places a unit.
  */
+import { standOf } from "./stands.ts";
 import { fieldPlace } from "../../../voxelBuilding/kits/blockCells.ts";
 import type { Fixed } from "./earth.ts";
 import { around, cap, hash, key, type Placed, spot } from "./researchTiles.ts";
@@ -45,7 +46,7 @@ export function streetPlan(site: Site): Street[] {
 /** The streets and walks among what stands now (streets.ts). */
 function network(site: Site, doors: readonly string[], ground: ReadonlyMap<string, string>, through: ReadonlySet<string>) {
   const { stamps, KINDS, ask, cellsOf, ring, lane, gateSide, wide, names, planned } = site;
-  const built = stamps.filter((s) => s !== site.side && KINDS[s.kind] && !["side", "thing"].includes(KINDS[s.kind].how ?? ""));
+  const built = stamps.filter((s) => s !== site.side && KINDS[s.kind] && standOf(KINDS[s.kind]).built);
   return layStreets({
     seed: ask.seed,
     reach: ask.reach,
@@ -107,7 +108,7 @@ function prune(site: Site, way: Map<string, number>, goals: readonly { doors: st
 /** The tiles of what stands that are drawn by what is beside them: the covered walk, the pieces on others, the fields. */
 function drawStanding(site: Site, way: Map<string, number>, closed: Placed[]): Map<string, Stamp> {
   const { stamps, KINDS } = site;
-  const roofs = new Map(stamps.filter((s) => KINDS[s.kind]?.how === "side").map((s) => [key(s.x, s.y), s]));
+  const roofs = new Map(stamps.filter((s) => standOf(KINDS[s.kind]).over).map((s) => [key(s.x, s.y), s]));
   for (const [k, s] of roofs) {
     way.delete(k);
     const open = [0, 1, 2, 3].filter((d) => roofs.has(around(k)[d])), corner = open.find((d) => open.includes((d + 1) % 4));
@@ -134,11 +135,11 @@ function drawPieces(site: Site, closed: Placed[]): void {
 }
 /** What the ways lead to: the door of each building, and the houses laid tile by tile, whose tiles go over what is kept. */
 function goalsOf(site: Site, from: ReadonlyMap<string, string>, full: ReadonlyMap<string, string>, fixed: Fixed, shape: Shaped, closed: Placed[]): Goal[] {
-  const { stamps, KINDS, doorsOf, kept, names, age } = site;
+  const { stamps, KINDS, doorsOf, hasDoor, kept, names, age } = site;
   const goals: Goal[] = [];
   for (const s of stamps) {
     const k = KINDS[s.kind];
-    if (!k || s === site.side || k.onto || ["side", "thing", "hall", "field", "slim"].includes(k.how ?? "")) continue;
+    if (!k || !hasDoor(s)) continue;
     goals.push({ doors: doorsOf(s).slice(0, 2).filter((d) => from.has(d)).slice(0, 1), age: k.age });
   }
   // the houses laid tile by tile: their tiles over what is kept, a way to their doors and to both ends of a way through

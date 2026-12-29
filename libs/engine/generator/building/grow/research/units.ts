@@ -1,4 +1,5 @@
 /** The units asked for, one after the other: which drawing, how many, what comes with them. Pure. */
+import { standOf } from "./stands.ts";
 import { drawingsOf } from "../families/researchKinds.ts";
 import { hash, key, SIDES } from "./researchTiles.ts";
 import { addPiece } from "./pieces.ts";
@@ -21,7 +22,7 @@ function choices({ family, stamps, bodies, ask }: Site, target: string, n: numbe
 /** The next side of the ring to cover: never the front, those far from the camera first. */
 function coverSide(site: Site, kind: string): Stamp[] | null {
   const { stamps, KINDS, us, vs, at, u0, u1, v1, front } = site;
-  const had = new Set(stamps.filter((s) => KINDS[s.kind]?.how === "side").map((s) => key(s.x, s.y)));
+  const had = new Set(stamps.filter((s) => standOf(KINDS[s.kind]).over).map((s) => key(s.x, s.y)));
   // the walk behind the start, then on its two sides, each run one way round
   const sides = [2, 1, 3].map((q) => {
     const run = q === 2 ? [...us].reverse().map((u) => at(u, v1 + 1)) : (q === 1 ? vs : [...vs].reverse()).map((v) => at(q === 1 ? u1 + 1 : u0 - 1, v));
@@ -44,7 +45,7 @@ export function placeUnits(site: Site): Step[] | null {
       stamps.push(s), raise(site, s), tilesOf(site, s).forEach(put);
       if (s.line) reshape(site);
     };
-    if (kind.how === "side") return (coverSide(site, target) ?? []).forEach(add);
+    if (standOf(kind).over) return (coverSide(site, target) ?? []).forEach(add);
     // a small decoration comes several at a time, a field too: as many as find a place, at least one
     const group: Stamp[] = [], [few, many] = kind.patch ?? [1, 1];
     for (let j = 0; j < (kind.how === "thing" ? unit.group ?? 1 : few + Math.floor((many - few + 1) * hash(ask.seed, done + i, 91))); j++) {

@@ -21,8 +21,8 @@ export interface SiteKind {
   d: number;
   /** Levels it stands, about: what is tall goes behind, seen by the camera. */
   tall: number;
-  /** slim: a house two tiles wide laid tile by tile (slim.ts), `roof` says who may share it. hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. lean: may stand against a hall (no kind does now: research.ts lays none). side: one side of the walk round the court. thing: one tile, about the ways. */
-  how?: "slim" | "hall" | "lean" | "side" | "thing" | "field";
+  /** slim: a house two tiles wide laid tile by tile (slim.ts), `roof` says who may share it. hall: laid tile by tile, three wide and of any length (bodies.ts); w and d are those of its pictures. side: one side of the walk round the court. thing: one tile, about the ways. */
+  how?: "slim" | "hall" | "side" | "thing" | "field";
   /** Of a field: one unit is so many pieces of w by d, the fewest and the most. Its tiles are drawn by their neighbours. */
   patch?: readonly [number, number];
   /** Of a field: the kind it is grown for, whose cells it goes on against as against itself. */
@@ -37,8 +37,6 @@ export interface SiteKind {
   roof?: string;
   /** Told with `roof`: it stands between two others. */
   between?: true;
-  /** Where along its back its own passage goes into a hall, tiles from its middle: the only way it leans (`manners.lean`). */
-  joint?: number;
   /** A trade that ends a wing of a hall (`how` hall, its `roof`): so many rows from its front to the hall, its `d`. */
   head?: number;
   /** A tower that is the bend or the crossing of a house (`how` hall), for the kinds it is drawn with; `roof` is the first, which a house begun for it is of. */
@@ -67,8 +65,6 @@ export interface Family {
     loose?: true;
     /** The ways wander, and none goes round the back. */
     winding?: true;
-    /** How much a kind with a `joint` likes its back against a hall. */
-    lean?: number;
     /** From this age on, streets two tiles wide and walks round the houses (streets.ts), instead of the shortest way to each door. */
     network?: number;
     /** Only the ways that lead to a door, wider here and there; none round the court, none out of the gate without a road. */

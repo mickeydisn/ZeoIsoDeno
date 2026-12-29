@@ -2,6 +2,7 @@
  * Where one more unit stands: `place` sends a kind to its way of standing (a piece onto its host, a house of halls, a slim
  * house, a field), else it is a whole building or a small thing, placed here. Pure.
  */
+import { type How, howOf } from "./stands.ts";
 import { LOOKS, type SiteKind } from "../families/researchKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "./researchTiles.ts";
 import { placeBody } from "./placeBody.ts";
@@ -14,17 +15,23 @@ import { CROWD, type Found, LANE_U, PULL, type Stamp } from "./types.ts";
 
 /** The best place of one more `kind`. */
 export function place(site: Site, kind: string, n: number, group: readonly Stamp[] = [], against?: ReadonlySet<string>): Stamp | null {
-  const { KINDS, bodies } = site;
-  if (KINDS[kind].onto) return placeOnto(site, kind);
-  if (bodies[kind]) return placeBody(site, kind, n);
-  if (KINDS[kind].how === "slim") return placeSlim(site, kind, n, against);
-  if (KINDS[kind].how === "field") {
-    // the third piece of an order stands on its own, the others against something; the other way where there is no room
+  const k = site.KINDS[kind];
+  return k.onto ? placeOnto(site, kind) : PLACERS[howOf(k)](site, kind, n, group, against);
+}
+type Placer = (site: Site, kind: string, n: number, group: readonly Stamp[], against?: ReadonlySet<string>) => Stamp | null;
+/** The search of each way of standing. */
+const PLACERS: Readonly<Record<How, Placer>> = {
+  block: placeWhole,
+  thing: placeWhole,
+  side: placeWhole,
+  hall: (site, kind, n) => placeBody(site, kind, n),
+  slim: (site, kind, n, _, against) => placeSlim(site, kind, n, against),
+  // the third piece of an order stands on its own, the others against something; the other way where there is no room
+  field: (site, kind, n, group) => {
     const alone = group.length === 2;
     return placeField(site, kind, n, group, alone) ?? placeField(site, kind, n, group, !alone);
-  }
-  return placeWhole(site, kind, n, group, against);
-}
+  },
+};
 /** A piece on the first of its hosts that has none of its kind. */
 function placeOnto(site: Site, kind: string): Stamp | null {
   const { KINDS, stamps, cellsOf } = site;

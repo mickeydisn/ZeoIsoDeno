@@ -2,6 +2,7 @@
  * The state of one run (`Site`), read back from what is asked: what stands, the start and the side its gate is on, the
  * local places (u along the front, v from the gate inward), the flag. Pure.
  */
+import { standOf } from "./stands.ts";
 import type { GrowCell } from "../../../../game/growTypes.ts";
 import type { Core } from "./bodies.ts";
 import { Earth, Fixed } from "./earth.ts";
@@ -225,7 +226,7 @@ export function readSite(age: number, ask: Ask, family: Family): Site {
     isField: (s) => KINDS[s.kind]?.how === "field",
     isBody: (s) => !!s.line,
     isSlim: (s) => !!s.cells && !s.line,
-    hasDoor: (s) => s !== site.side && !KINDS[s.kind]?.onto && !["hall", "side", "thing", "field", "slim"].includes(KINDS[s.kind]?.how ?? ""),
+    hasDoor: (s) => s !== site.side && !KINDS[s.kind]?.onto && standOf(KINDS[s.kind]).touch === "door",
     names, kept, stamps, encode, blocked, roads, seat, shore, wide, beds, free, earth, ups, big, startKind, u0, u1, v0, v1, MID, us, vs, front, at, local, court, flag, before, first, inAvenue, gateSide, lane, ring,
     deck: hash(ask.seed, 90),
     side, tight: false, planned: [], reserved: new Set(),

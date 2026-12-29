@@ -74,7 +74,7 @@ export const RESEARCH7_KINDS: Kinds = {
   ...Object.fromEntries(["engines7", "body7", "cabin7", "tanks7"].map((k) => [k, { ...apart(3, 3, 9, "boost"), onto: { kind: "launchpad", at: [1, 1] } } satisfies SiteKind])),
   thing7: thing,
 };
-const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, lean: 26, network: 4 };
+const manners: Family["manners"] = { trees: 0.5, winding: true, everyDoor: true, network: 4 };
 export const CRAFTS7: Family = familyWith(CRAFT7_KINDS, { 7: "loop7" }, manners);
 export const HOMES7: Family = { ...familyWith(HOME7_KINDS, { 7: "lawn7" }, { ...manners, trees: 0.7 }), alias: { tower: ["tower", "pod7"], garden_tower7: "leaf7" } };
 /** No order asks for its court: it names the family (siteFamilies.ts). */

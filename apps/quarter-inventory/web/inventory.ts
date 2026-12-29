@@ -130,7 +130,6 @@ function sortOfKind(k: SiteKind & { beds?: number; work?: string }, court: boole
   if (k.how === "side") return "gallery";
   if (k.how === "hall") return "body";
   if (k.how === "slim") return "slim";
-  if (k.how === "lean") return "nook";
   if (k.how === "thing") return "path";
   if (!k.beds && !k.work) {
     const low = k.tall <= 1.5;
@@ -663,7 +662,7 @@ const kindOf = (cfg: BuildingConfig, target: string): SiteKind | undefined => fa
 
 /** One French sentence: how the generator lays this block. `nameOf`: the shown name of another target of its quarter. */
 export function placingOf(cfg: BuildingConfig, b: Placed, nameOf: (target: string) => string): string {
-  const k = kindOf(cfg, b.target), manners = familyOf(cfg)?.family.manners, named = (t: string) => `« ${nameOf(t)} »`;
+  const k = kindOf(cfg, b.target), named = (t: string) => `« ${nameOf(t)} »`;
   const shape = `une ${SORTS.body.name.toLowerCase()}`, size = k ? `${k.w} × ${k.d} cases` : "";
   if (!k) {
     if (b.target === "H" || b.sort === "court" && b.target !== "FP") return "Posé au départ, au milieu du quartier : le reste pousse autour.";
@@ -680,12 +679,8 @@ export function placingOf(cfg: BuildingConfig, b: Placed, nameOf: (target: strin
     case "head":
       return `Termine une aile de ${named(k.roof!)} (${shape}) sur ${k.head} rangées ; si aucune aile n’a de place, il en commence une courte.`;
     case "nook": {
-      if (k.tower) {
-        const joint = k.only === "Turn" ? "l’angle (L)" : k.only === "Fork" ? "la croisée (T)" : "l’angle (L) ou la croisée (T)", hosts = Object.keys(k.tower).filter((t) => familyTiles(cfg, t).length > 0);
-        return `C’est ${joint} d’${shape} de ${hosts.map(named).join(" ou ")} : la tour monte là où la maison tourne ou se croise déjà, ou la maison pousse une aile courte pour elle. Sans maison qui ait la place, elle en commence une petite.`;
-      }
-      const how = k.joint !== undefined ? "le dos contre le mur, son passage entrant dans" : manners?.lean ? "le dos contre le mur d’" : "un côté (jamais celui de la porte) contre le mur d’";
-      return `Bloc de ${size} posé ${how}${k.joint !== undefined ? " " : ""}${shape} ; seul si aucune n’a de place.`;
+      const joint = k.only === "Turn" ? "l’angle (L)" : k.only === "Fork" ? "la croisée (T)" : "l’angle (L) ou la croisée (T)", hosts = Object.keys(k.tower!).filter((t) => familyTiles(cfg, t).length > 0);
+      return `C’est ${joint} d’${shape} de ${hosts.map(named).join(" ou ")} : la tour monte là où la maison tourne ou se croise déjà, ou la maison pousse une aile courte pour elle. Sans maison qui ait la place, elle en commence une petite.`;
     }
     case "slim":
       return `Posé par bouts de maison de 2 cases de large : seul 2 × 2, puis il allonge sa maison à son bout (droit, en L ou en U), ou prend le bout libre d’une maison de même toit ; une case libre sépare les maisons.${also}`;
@@ -729,11 +724,6 @@ function neighboursOf(cfg: BuildingConfig, target: string): { before: string[]; 
     return { before: mates.slice(0, 1), with: mates };
   }
   if (k.roof) return { before: [k.roof, k.roof], with: [k.roof], ...(k.between ? { opposite: true } : {}) };
-  if (k.how === "lean") {
-    const halls = Object.entries(family.kinds).filter(([t, h]) => h.how === "hall" && !h.roof && h.age <= k.age && has(t)).sort(([, a], [, b]) => b.age - a.age);
-    // any hall it may lean on will do
-    return { before: halls.length ? [halls[0][0], halls[0][0], halls[0][0]] : [], with: halls.map(([t]) => t) };
-  }
   if (k.how === "field") return k.beside ? { before: [k.beside], with: [k.beside] } : { before: [], with: [] };
   return { before: [], with: [] };
 }
