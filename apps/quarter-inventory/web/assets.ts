@@ -31,7 +31,7 @@ const USE = { building: ["home", "Bâtiment"], court: ["court", "Cour"], path: [
 type Use = keyof typeof USE;
 
 const OUTPOST_USE: Record<OutpostPiece["type"], Use> = { house: "building", turret: "building", addon: "building", outdoor: "court", yard: "court", court: "court", fence: "building", ground: "court" };
-const DUNGEON_USE: Record<Piece["type"], Use> = { composed: "building", tall: "building", annex: "building", addon: "building", isolated: "building", work: "building", court: "court", decor: "court", mass: "building", wall: "building", gate: "path", ground: "court" };
+const DUNGEON_USE: Record<Piece["type"], Use> = { addon: "building", isolated: "building", work: "building", court: "court", decor: "court", mass: "building", wall: "building", gate: "path", ground: "court" };
 
 const useCell = (use: Use): HTMLElement => h("span", { class: "fx" }, icon(USE[use][0]), USE[use][1]);
 
@@ -70,12 +70,10 @@ function gathered(list: Asset[], keyOf: (a: Asset) => string, label: (a: Asset) 
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** The modules of a composed building were listed as its L, its cross and its strip: one block. */
 function dungeonBlocks(list: Piece[]): Asset[] {
-  const rank = (a: Asset) => a.id.endsWith("-l") ? 0 : a.id.endsWith("-cross") ? 1 : a.id.endsWith("-modules") ? 2 : 3;
   return gathered(
-    list.map(dungeonAsset).sort((a, b) => rank(a) - rank(b)),
-    (a) => a.id.replace(/-(l|cross|modules)$/, "").replace(/:ground:.*/, ":ground"),
+    list.map(dungeonAsset),
+    (a) => a.id.replace(/:ground:.*/, ":ground"),
     (a) => cap(a.name.replace(/^[^:]*: /, "")),
     (a) => a.name.replace(/ :.*/, ""),
   );

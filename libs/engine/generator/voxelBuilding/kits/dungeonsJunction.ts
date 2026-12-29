@@ -11,7 +11,7 @@ type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
-const N = 0, E = 1, S = 2, W = 3;
+const N = 0, E = 1, W = 3;
 type Look = "window" | "plain" | "breach" | "door" | "stub";
 
 /** What one of the three buildings is made of. */

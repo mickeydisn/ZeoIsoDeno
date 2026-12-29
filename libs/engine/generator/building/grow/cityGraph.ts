@@ -7,7 +7,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import {
-  type Cell, CELL, cell, cellTiles, type Decor, forecourts, type DungeonId, DUNGEONS, type DungeonThing, furnisher, grower, key, partsOf, raiseTall, rect, SHAPES, SIDES, turnCells,
+  type Cell, CELL, cell, cellTiles, type Decor, forecourts, type DungeonId, DUNGEONS, type DungeonThing, furnisher, grower, key, partsOf, rect, SHAPES, SIDES, turnCells,
 } from "./dungeonGraph.ts";
 
 export const CITY_IDS = (Object.keys(DUNGEONS) as DungeonId[]).sort((a, b) => DUNGEONS[a].age - DUNGEONS[b].age);
@@ -335,9 +335,8 @@ export function cityLayout(seed: number, salt = "city"): City {
   const { put } = furnisher(rng, open2, paths, round, things, taken);
   works.forEach(({ l, x, y }, n) => {
     const i = workOf[n];
-    put(l.kind, x, y, l.w, l.h, 0, l.blocks ? cellTiles(l.blocks) : l.solid ?? rect(0, 0, l.w, l.h), true);
+    put(l.kind, x, y, l.w, l.h, 0, l.solid ?? rect(0, 0, l.w, l.h), true);
     const t = things[things.length - 1];
-    if (l.blocks) t.parts = partsOf(l.blocks, x, y, l.addon);
     if (l.kind === DUNGEONS[CITY_IDS[i]].middle.kind && SIZE[i] !== 1) t.scale = SIZE[i];
     done(i);
   });
@@ -352,7 +351,6 @@ export function cityLayout(seed: number, salt = "city"): City {
   CITY_IDS.forEach((id, i) => {
     const def = DUNGEONS[id], here = new Set([...open2].filter((k) => owner.get(k) === i));
     const { put, room } = furnisher(rng, here, paths, round, things, taken);
-    raiseTall(subRng(seed, `tall ${salt} ${id}`), def, here, paths, round, things, taken);
     const ruins = def.ruins;
     for (let n = 0; n < ruins.n + 2; n++) {
       for (const pick of [int(SHAPES.length - 3), SHAPES.length - 3, SHAPES.length - 2, SHAPES.length - 1]) {

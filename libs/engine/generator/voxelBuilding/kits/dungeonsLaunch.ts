@@ -11,7 +11,7 @@ type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
-const N = 0, E = 1, S = 2, W = 3;
+const N = 0, E = 1, W = 3;
 type Look = "window" | "plain" | "breach" | "door" | "stub";
 
 /** What one of the three buildings is made of. */
@@ -306,7 +306,7 @@ export const LAB_PARTS = partsOf(LAB, labRow,
 export const CASEMATE_PARTS = partsOf(CASE, casemateRow,
   (rng) => [...lid(-1, -1.0, 0.4), ...crate(-0.1, -0.7, 0.06, 0.3), ...crate(0.3, -0.62, 0.06, -0.2, "whiteD"), ...crate(0.08, -0.66, 0.32, 0.8, "cyanB"), ...debris(0.3, 0.4, 0.4, 0.35, rng, 8, ["conc", "concC", "pad"])],
   // the map table of the command, its lamps
-  (rng) => [box("pad", 1.3, 1.3, 0.3, 0, 0, 0.06), box("concC", 1.45, 1.45, 0.09, 0, 0, 0.36), box("navy", 1.05, 1.05, 0.02, 0, 0, 0.45), ...[0.18, 0.36].flatMap((r) => hoop(0, 0, 0.49, r, 0.02, "cyan", 14)), orb("orange7", 0.18, 0.12, 0.54, 0.08), ...crate(-0.7, 0.9, 0.06, 0.4, "whiteD"), ...crate(0.8, -0.85, 0.06, -0.3)]);
+  () => [box("pad", 1.3, 1.3, 0.3, 0, 0, 0.06), box("concC", 1.45, 1.45, 0.09, 0, 0, 0.36), box("navy", 1.05, 1.05, 0.02, 0, 0, 0.45), ...[0.18, 0.36].flatMap((r) => hoop(0, 0, 0.49, r, 0.02, "cyan", 14)), orb("orange7", 0.18, 0.12, 0.54, 0.08), ...crate(-0.7, 0.9, 0.06, 0.4, "whiteD"), ...crate(0.8, -0.85, 0.06, -0.3)]);
 export const FIELD_PARTS = partsOf(FIELD, fieldRow,
   (rng) => [...solar(-0.4, -0.4, 1.0, -1, 0.95, 0.95), ...rack(0.5, -0.65, 0.65, 0.2), ...rack(-0.65, 0.5, 0.5, -0.3), ...debris(0.3, 0.3, 0.45, 0.45, rng, 6, ["whiteD", "navyB", "gantry", "conc"])],
   // where the cables of the array meet

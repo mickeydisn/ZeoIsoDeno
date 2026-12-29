@@ -13,9 +13,8 @@ import type { Raster } from "../../raster/raster.ts";
 import { CELL, type DungeonId, type DungeonLayout, dungeonLayout } from "../building/grow/dungeonGraph.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS, turnedThing } from "./kits/dungeons.ts";
 import { LATE_TALL } from "./kits/dungeonsLate.ts";
-import { TALL_ANNEXES, tallCell, TALLS } from "./kits/dungeonsTall.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";
-import { CUT_RUINS, cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
+import { cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
 import { rock } from "./kits/homesTools.ts";
 import type { ColoredFace } from "./types.ts";
 
@@ -40,7 +39,6 @@ export interface DungeonScene {
   entrances: { x: number; y: number }[];
 }
 
-export const ANNEX_TALL = 1.3;
 /** The height of one step of the relief. */
 export const LEVEL_Z = 0.32;
 
@@ -123,22 +121,12 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
       for (const c of t.tiles) for (const f of cutTileFaces(c.name, c.turn, c.x, c.y)) faces.push(f);
       continue;
     }
-    if (t.parts && t.kind in CUT_RUINS) {
+    if (t.parts) {
       // laid tile by tile on its cells; the lap of a tile over the next is left out, the scene cuts by itself
       const laid = cutRuin(t.kind, t.parts.map((p): [number, number] => [(p.x - t.x) / CELL, (p.y - t.y) / CELL]));
       for (const c of laid) {
         const x = t.x + c.x, y = t.y + c.y, snap = (v: number, lo: number) => v < lo && v > lo - 0.007 ? lo : v > lo + 1 && v < lo + 1.007 ? lo + 1 : v;
         for (const f of cutTileFaces(c.name, c.turn, x, y)) faces.push({ ...f, pts: f.pts.map(([a, b, h]): V => [snap(a, x), snap(b, y), h]) });
-      }
-      continue;
-    }
-    if (t.parts) {
-      for (const p of t.parts) {
-        const own = subRng(seed, `ruin ${p.x},${p.y}`);
-        const tall = TALLS[t.kind];
-        const great = p.addon ? TALL_ANNEXES[p.addon] : undefined;
-        // the annexes of the tall ruins are drawn taller than made
-        put(great ? great(own, 3) : p.addon ? DUNGEON_THINGS[p.addon](own, 3) : tallCell(tall, p.joined, own), p.x + 1.5, p.y + 1.5, 0, great ? ANNEX_TALL : 1);
       }
       continue;
     }

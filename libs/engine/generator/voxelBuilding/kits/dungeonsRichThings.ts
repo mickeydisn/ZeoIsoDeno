@@ -1,12 +1,12 @@
 /**
- * What stands alone in the age-4 dungeon, of the same stone as dungeonsRich.ts: the great annexes, what plugs into the
+ * What stands alone in the age-4 dungeon, of the same stone as dungeonsRich.ts: what plugs into the
  * ruins, the black needle, the wall, its gate, the rock, what lies on the ground and the forecourts. Front to -y, about
  * the middle of their place. Pure.
  */
 import type { DungeonStyle } from "./dungeons.ts";
 import type { Forecourt } from "./dungeonsCourts.ts";
-import { arch, brazier, COURSE, face, heap, lancet, masonry, mossAt, move, pick, range, roots, skull, STONES, stump, torn } from "./dungeonsRich.ts";
-import { box, cyl, flat, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
+import { arch, brazier, COURSE, heap, lancet, masonry, mossAt, move, pick, range, roots, skull, STONES, stump, torn } from "./dungeonsRich.ts";
+import { box, cyl, flat, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 
 type P = Primitive[];
 type Draw = (rng: Rng, w: number) => P;
@@ -21,48 +21,6 @@ function base(w: number, rng: Rng): P {
   for (let i = 0; i < w; i++) out.push(...mossAt((rng() - 0.5) * (w - 0.9), (rng() - 0.5) * (w - 0.9), 0.1, 0.35, 0.3, rng));
   return out;
 }
-
-// ---------- the great annexes ----------
-
-/** A great bell tower: one face torn down, the bell fallen at its foot, half its spire left. */
-const steeple: Draw = (rng) => {
-  const out: P = [...base(3, rng)], R = 0.95;
-  const faces = [torn(-R, R, 3.0, 0.5, rng), torn(-R, R, 4.9, 0.35, rng), torn(-R, R, 4.9, 0.3, rng), torn(-R, R, 4.0, 0.5, rng)];
-  faces.forEach((top, s) => {
-    const side: P = masonry(s % 2 ? -R + 0.15 : -R - 0.15, s % 2 ? R - 0.15 : R + 0.15, -R, 0.3, s ? top : (x) => x > -0.2 ? Math.min(top(x), 1.9 + Math.floor((0.9 - x) * 2) * COURSE) : top(x), rng);
-    for (const z of [2.5, 3.6]) if (s && z < top(0) - 0.8) side.push(...lancet(0, -R - 0.15, z, 0.46, 0.85));
-    if (!s) side.push(...lancet(0, -R - 0.15, 0.1, 0.62, 1.35));
-    out.push(...turned(side, s * Q));
-  });
-  // corner piers in two set-offs
-  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1]]) out.push(...move(masonry(-0.17, 0.17, 0, 0.34, () => x > 0 ? 1.5 : 2.4, rng), x * (R + 0.14), y * (R + 0.14)), box("dTrimB", 0.42, 0.42, 0.1, x * (R + 0.14), y * (R + 0.14), x > 0 ? 1.5 : 2.4));
-  // the point of its spire lies in the rubble
-  out.push(rod([-1.0, -1.02, 0.42], [-0.1, -1.3, 0.14], 0.42, 0.03, "dVerdB", 8));
-  // the bell lies where it fell, among the stones
-  out.push(rod([0.45, -1.08, 0.34], [0.95, -0.98, 0.4], 0.2, 0.32, "dVerd", 10), rod([0.94, -0.981, 0.4], [1.02, -0.965, 0.41], 0.33, 0.35, "dVerdB", 10), rod([1.021, -0.965, 0.41], [1.04, -0.961, 0.41], 0.25, 0.25, "dVoid", 10),
-    ...heap(0.3, -1.1, 0.7, 0.25, 0.45, rng, 16), ...heap(0.1, 0, 0.6, 0.6, 1.2, rng, 16), ...roots(-0.6, -R - 0.18, 2.9, rng, 3));
-  return out;
-};
-/** A round chapel, half fallen in: its curve of windows, the ribs of its dome, its flying buttresses. */
-const apse: Draw = (rng) => {
-  const out: P = [...base(3, rng), cyl("dFloor", 0.95, 0.04, 0, 0, 0.1, 12)], R = 1.08, side = 2 * R * Math.tan(Math.PI / 10);
-  // ten faces; the three to the eye are low
-  for (const i of range(10)) {
-    const a = i * (Math.PI / 5), gone = i === 0 || i === 9 || i === 1, h = gone ? 0.3 + (i === 1 ? 0.6 : 0) + rng() * 0.3 : 2.75;
-    const wall = masonry(-side / 2, side / 2, -R, 0.26, torn(-side / 2, side / 2, h, gone ? 0.9 : 0.25, rng), rng);
-    if (!gone && i % 2 === 0) wall.push(...lancet(0, -R - 0.13, 0.75, 0.3, 1.35));
-    out.push(...turned(wall, a));
-    if (!gone && i % 2 === 1) out.push(...turned([...masonry(-0.12, 0.12, -R - 0.27, 0.28, () => 1.8, rng), ...face("dTrimB", [[-0.12, -R - 0.41, 1.78], [0.12, -R - 0.41, 1.78], [0.12, -R - 0.12, 2.1], [-0.12, -R - 0.12, 2.1]], 0.06)], a));
-  }
-  // the ribs of the dome: the far ones meet, one stops in the air
-  const rib = (a: number, upTo: number): P => range(upTo).map((i) => {
-    const at = (u: number): Vec3 => { const t = (u / 6) * (Math.PI / 2); return [Math.sin(a) * R * Math.cos(t), -Math.cos(a) * R * Math.cos(t), 2.65 + 1.15 * Math.sin(t)]; };
-    return rod(at(i), at(i + 1), 0.09, 0.09, i % 2 ? "dTrim" : "dTrimB", 4);
-  });
-  out.push(...rib(Math.PI, 6), ...rib(Math.PI * 0.6, 6), ...rib(Math.PI * 1.4, 4), ...rib(Math.PI * 1.75, 2), rock("dVerd", 0, 0, 3.85, 0.14, 0.14, 0.18, () => 0.5, 0.1, 1));
-  out.push(box("dTrimB", 0.7, 0.45, 0.5, 0.1, 0.35, 0.14), box("dTrim", 0.82, 0.55, 0.1, 0.1, 0.35, 0.64), ...brazier(0.1, 0.35, 0.74, 1.1), ...heap(0, -0.75, 0.8, 0.45, 0.45, rng, 18), rod([-0.5, -1.2, 0.2], [0.55, -0.85, 0.55], 0.14, 0.14, "dTrimB", 8));
-  return out;
-};
 
 // ---------- what plugs into a ruin ----------
 
@@ -111,7 +69,6 @@ const needle: Draw = (rng) => {
   return out;
 };
 
-export const RICH_ANNEXES: Record<"steeple" | "apse", Draw> = { steeple, apse };
 export const RICH_THINGS: Record<"relic" | "needle", Draw> = { relic, needle };
 
 // ---------- the wall, the gate, the rock ----------

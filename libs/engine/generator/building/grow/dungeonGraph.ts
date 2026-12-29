@@ -63,9 +63,6 @@ interface Landmark {
   h: number;
   /** Its solid tiles; all of it when not said. */
   solid?: Cell[];
-  /** A composed ruin: its cells, in cells; `addon`: what is plugged at the end of a wing. */
-  blocks?: Cell[];
-  addon?: string;
 }
 export interface DungeonDef {
   age: number;
@@ -84,8 +81,6 @@ export interface DungeonDef {
   grow: number;
   /** The composed ruins of the courts: their kinds, what plugs into them, how many. */
   ruins: { types: string[]; addons: string[]; n: number };
-  /** From age 3, the tall ruins: their kind, the two annexes of their angles, how many. */
-  tall?: { kind: string; annexes: [string, string]; n: number };
 }
 
 export const rect = (x: number, y: number, w: number, h: number): Cell[] => Array.from({ length: w * h }, (_, i): Cell => [x + (i % w), y + Math.floor(i / w)]);
@@ -149,14 +144,6 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = {
     ruins: { types: ["labs", "casemates", "fieldarray"], addons: ["shard", "rover"], n: 0 },
   },
 };
-
-/** The tall ruins, in cells: T and L wings, and the angles where an annex is plugged; the smaller where room lacks. */
-export const TALL_SHAPES: { wings: Cell[]; corners: Cell[] }[] = [
-  { wings: [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2]], corners: [[0, 1], [2, 1]] },
-  { wings: [[0, 0], [1, 0], [2, 0], [1, 1]], corners: [[0, 1], [2, 1]] },
-  { wings: [[0, 0], [0, 1], [0, 2], [1, 0]], corners: [[1, 1]] },
-  { wings: [[0, 0], [1, 0], [0, 1]], corners: [[1, 1]] },
-];
 
 export const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
 export const cell = (k: string) => k.split(",").map(Number) as unknown as Cell;
@@ -289,53 +276,6 @@ export function furnisher(rng: () => number, floor: Set<string>, paths: Set<stri
     return best;
   };
   return { put, room };
-}
-
-/**
- * Raises the tall ruins of a dungeon: its wings and, in their angles, its two annexes, a walk all about them, off the
- * way round and if it can off the other ways; the farthest from what stands, the great T or L first.
- */
-export function raiseTall(rng: () => number, def: DungeonDef, floor: Set<string>, paths: Set<string>, round: Set<string>, things: DungeonThing[], taken: Set<string>) {
-  const tall = def.tall;
-  if (!tall) return;
-  const int = (n: number) => Math.floor(rng() * n);
-  const { put } = furnisher(rng, floor, paths, round, things, taken);
-  const floors = [...floor].map(cell);
-  const walked = floors.filter(([x, y]) => rect(x - 1, y - 1, 3, 3).every((c) => floor.has(key(c)))).map(key);
-  for (let i = 0, next = int(2); i < tall.n; i++) {
-    const clear = walked.filter((k) => !taken.has(k) && !round.has(k));
-    // over a lesser way only when there is no room beside them
-    const frees = [new Set(clear.filter((k) => !paths.has(k))), new Set(clear)];
-    const find = () => {
-      for (const free of frees) {
-        for (let pick = i % 3; pick < TALL_SHAPES.length; pick++) {
-          const { wings, corners } = TALL_SHAPES[pick];
-          // the turns with the annexes to the eye first (-x, -y), so that the wings do not hide them
-          const mean = (l: Cell[]) => l.reduce((n, [x, y]) => n + x + y, 0) / l.length;
-          const turns = [0, 1, 2, 3].map((t) => turnCells([...wings, ...corners], t))
-            .map((all) => ({ all, front: mean(all.slice(wings.length)) - mean(all.slice(0, wings.length)) + rng() * 0.6 })).sort((a, b) => a.front - b.front);
-          for (const { all } of turns) {
-            const tiles = cellTiles(all);
-            const at = floors.filter(([x, y]) => tiles.every(([a, b]) => free.has(`${x + a},${y + b}`)));
-            if (at.length) return { all, tiles, at, wings: wings.length };
-          }
-        }
-      }
-    };
-    const found = find();
-    if (!found) return;
-    const { all, tiles, at, wings } = found;
-    const w = Math.max(...tiles.map((c) => c[0])) + 1, d = Math.max(...tiles.map((c) => c[1])) + 1;
-    let p = at[0], far = -Infinity;
-    for (let t = 0; t < 14; t++) {
-      const [x, y] = at[int(at.length)];
-      const gap = Math.min(...things.map((o) => Math.hypot(o.x + o.w / 2 - x - w / 2, o.y + o.h / 2 - y - d / 2) - (o.w + o.h) / 4));
-      if (gap > far) p = [x, y], far = gap;
-    }
-    put(tall.kind, p[0], p[1], w, d, 0, tiles, false, true);
-    const annexes = all.slice(wings).map(([a, b]) => ({ x: p[0] + a * CELL, y: p[1] + b * CELL, joined: [false, false, false, false], addon: tall.annexes[next++ % 2] }));
-    things[things.length - 1].parts = [...partsOf(all.slice(0, wings), p[0], p[1]), ...annexes];
-  }
 }
 
 /** Whether the floor still holds together about these tiles once they stop a walker (looked at close by them). */

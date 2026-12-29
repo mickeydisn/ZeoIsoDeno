@@ -4,11 +4,10 @@
  * over buried machines. Age 5: a foundry about a fallen automaton. Age 6: a dead rail junction about a dead reactor.
  * Age 7: a launch site under a broken ring. Pure.
  */
-import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, flat, type Primitive, rock, rod, type Rng, sheet, type Vec3 } from "./homesTools.ts";
 import type { DungeonStyle } from "./dungeons.ts";
 import { RICH_PALETTE } from "./dungeonsRich.ts";
 import { RICH_STYLE, RICH_THINGS } from "./dungeonsRichThings.ts";
-import { type Roof } from "./researchTools.ts";
 
 export const LATE_PALETTE: Record<string, string> = {
   ...RICH_PALETTE,
@@ -40,17 +39,6 @@ const ring = (x: number, y: number, z: number, R: number, t: number, role: strin
   const at = (a: number, r: number): Vec3 => lie ? [x + Math.cos(a) * r, y + Math.sin(a) * r, z] : [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
   return range(n).flatMap((i) => { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n; return [rod(at(a, R), at(b, R), t, t, i % 4 ? role : "alloyC", 8), ...(i % 2 ? [rod(at(a, R - t * 1.05), at(b, R - t * 1.05), t * 0.2, t * 0.2, light, 4)] : [])]; });
 };
-// ---------- age 4: the drowned cathedral ----------
-
-const spire = (x: number, y: number, z: number, r: number, h: number): P => [frustum("verd", r, 0.03, h, 4, x, y, z, 0.785), frustum("verdD", r * 1.08, r * 0.9, h * 0.08, 4, x, y, z, 0.785), rod([x, y, z + h], [x, y, z + h + 0.45], 0.03, 0.03, "black", 4), rod([x - 0.14, y, z + h + 0.3], [x + 0.14, y, z + h + 0.3], 0.025, 0.025, "black", 4)];
-const lancet = (x: number, y: number, z: number, w: number, h: number, glass: string): P => [box("pale", w + 0.14, 0.04, h + 0.06, x, y + 0.02, z - 0.03), box(glass, w, 0.05, h, x, y, z), ...face(glass, [[x - w / 2, y - 0.02, z + h], [x + w / 2, y - 0.02, z + h], [x, y - 0.02, z + h + w]])];
-const belltower = (x: number, y: number, z: number, a: number, h: number): P => [
-  box("sl", a, a, h, x, y, z), box("pale", a + 0.14, a + 0.14, 0.12, x, y, z + h * 0.55), box("pale", a + 0.14, a + 0.14, 0.12, x, y, z + h),
-  ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([dx, dy]) => [box("slB", a * 0.2, a * 0.2, h * 1.05, x + dx * a / 2, y + dy * a / 2, z), ...spire(x + dx * a / 2, y + dy * a / 2, z + h * 1.05, a * 0.13, a * 0.4)]),
-  ...lancet(x, y - a / 2 - 0.01, z + h * 0.65, a * 0.26, h * 0.2, "black"), ...lancet(x, y - a / 2 - 0.01, z + h * 0.18, a * 0.22, h * 0.22, "glassB"), ...spire(x, y, z + h + 0.12, a * 0.62, a * 1.5),
-];
-/** A machine of the people before, half sunk in the marsh: a tilted hull, its wheel and its eye still lit. */
-
 // ---------- age 5: the foundry ----------
 
 const gear = (x: number, y: number, z: number, r: number, role: string): P => [cyl(role, r, r * 0.22, x, y, z, 14), cyl("soot", r * 0.32, r * 0.26, x, y, z, 10), ...range(10).map((i) => box(role, r * 0.3, r * 0.24, r * 0.22, x + Math.cos(i * 0.628) * r, y + Math.sin(i * 0.628) * r, z, i * 0.628))];
@@ -60,7 +48,6 @@ const cog = (x: number, y: number, z: number, r: number, t: number, role: string
   return [rod(at(i, r), at(i + 1, r), t, t, role, 6), rod(at(i + 0.5, r), at(i + 0.5, r + t * 2.2), t * 0.8, t * 0.55, role, 4), ...(i % 3 ? [] : [rod(at(0, 0), at(i, r), t * 0.55, t * 0.55, "oxB", 5)])];
 });
 const stack = (x: number, y: number, z: number, r: number, h: number): P => [frustum("oxB", r, r * 0.7, h, 10, x, y, z), cyl("soot", r * 0.92, 0.1, x, y, z + h * 0.4, 10), cyl("hazard", r * 0.75, 0.18, x, y, z + h - 0.3, 10), cyl("soot", r * 0.82, 0.14, x, y, z + h, 10), cyl("molten", r * 0.5, 0.03, x, y, z + h + 0.14, 10)];
-const tread = (x: number, y: number, z: number, l: number, h: number): P => [box("soot", l - h, h * 0.55, h, x, y, z), ...[-1, 1].map((s) => rod([x + s * (l - h) / 2, y - h * 0.28, z + h / 2], [x + s * (l - h) / 2, y + h * 0.28, z + h / 2], h / 2, h / 2, "soot", 10)), ...range(5).map((i) => rod([x - l * 0.36 + i * l * 0.18, y - h * 0.34, z + h * 0.45], [x - l * 0.36 + i * l * 0.18, y - h * 0.2, z + h * 0.45], h * 0.28, h * 0.28, "steelB", 9))];
 /** The fallen guardian, 10 by 10: a colossus of the people before, on its knees among its own wheels, its heart alight. */
 const automaton: Draw = (rng) => {
   const out: P = [...curb(10, 10, "soot", "quarry")];
@@ -128,14 +115,6 @@ const dome = (x: number, y: number, z: number, r: number, broken: number): P => 
   out.push(cyl("whiteD", r * 0.16, r * 0.14, x, y, z + r * 0.97, 10), cyl("cyan", r * 0.07, r * 0.2, x, y, z + r * 1.05, 8));
   return out;
 };
-/** A needle of white and light, with rings that float about it. */
-const spire7: Draw = (_rng, w) => {
-  const R = w / 2 - 0.4, H = 1.8 + w * 0.95, out: P = [...curb(w, w, "pad", "concB"), frustum("navy", R, R * 0.7, 0.5, 8, 0, 0, 0.2), frustum("white", R * 0.55, 0.04, H, 6, 0, 0, 0.7), frustum("cyan", R * 0.57, R * 0.46, H * 0.05, 6, 0, 0, 0.7 + H * 0.15)];
-  for (const [t, k] of [[0.4, 0.8], [0.62, 0.6], [0.8, 0.4]]) out.push(...ring(0, 0, 0.7 + H * t, R * k, 0.04 + w * 0.008, "alloyB", "cyan", 0, 6.283, true, 14));
-  out.push(orb("aetherB", 0, 0, H + 1, 0.1 + w * 0.04));
-  for (const [x, y] of [[-R, -R], [R, -R], [R, R], [-R, R]]) out.push(rod([x, y, 0.2], [x * 0.35, y * 0.35, H * 0.35], 0.1, 0.05, "white", 4));
-  return out;
-};
 /** The broken ring, 10 by 10 and higher than all: the gate of the sky, its core hung in the middle of it. */
 const skyring: Draw = (rng) => {
   const out: P = [...curb(10, 10, "pad", "concB"), flat("burnt", 3.6, 0.21, 0.01, 22), flat("cyan", 2.2, 0.23, 0.005, 20), flat("navy", 1.95, 0.235, 0.005, 20)];
@@ -148,34 +127,6 @@ const skyring: Draw = (rng) => {
   for (let i = 0; i < 14; i++) out.push(rock(pick(rng, ["white", "burnt", "orange7", "pad"]), -4.5 + rng() * 9, -4.6 + rng() * 3, 0.3, 0.35, 0.3, 0.2, rng, 0.4, 0));
   return out;
 };
-
-// ---------- what the tall ruins are built with (dungeonsTall.ts) ----------
-
-/** Half the side of a module, and half the width between the faces of its walls. */
-export const MID = 1.5, HALF = 1.36;
-/** The ways of `hallPart` (N -y, E +x, S +y, W -x) from the joined sides (+x, +y, -x, -y). */
-export const waysOf = (joined: readonly boolean[]): boolean[] => [joined[3], joined[0], joined[1], joined[2]];
-/** A wall from x0 to x1 cut in stretches, as [middle, width]: the same places on every module. */
-export const stretches = (x0: number, x1: number): [number, number][] => {
-  const at = [x0, -0.9, -0.3, 0.3, 0.9, x1];
-  return at.slice(1).map((b, i): [number, number] => [(at[i] + b) / 2, b - at[i]]);
-};
-/** The roof of a ruined hall: whole slopes lose their upper courses, more when more `broken`. */
-export function ruinRoof(rng: Rng, role: string, rib: string, line: string, z: number, rise: number, broken: number, courses = 4): Roof {
-  let gone = false;
-  return { half: HALF, z, rise, eave: 0.09, tiles: [role], line, ridge: rib, board: rib, courses, skip: (_side, i) => (i || (gone = rng() < broken * 0.55), gone && i > 0) };
-}
-/** The two short faces of the inner angle between two joined ways, to the edge of the module. */
-export function innerAngles(role: string, open: readonly boolean[], z: number, h: number): P {
-  const out: P = [];
-  // N and E, E and S, S and W, W and N
-  [[1, -1], [1, 1], [-1, 1], [-1, -1]].forEach(([sx, sy], s) => {
-    if (!open[s] || !open[(s + 1) % 4]) return;
-    const near = HALF - 0.13, far = (HALF + MID) / 2;
-    out.push(box(role, 0.26, MID - HALF + 0.02, h, sx * near, sy * far, z), box(role, MID - HALF + 0.02, 0.26, h, sx * far, sy * near, z), box(role, 0.26, 0.26, h, sx * near, sy * near, z));
-  });
-  return out;
-}
 
 // ---------- what plugs into a ruin, on three tiles ----------
 
