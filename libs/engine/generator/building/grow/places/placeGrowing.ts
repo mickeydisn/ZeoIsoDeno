@@ -64,29 +64,25 @@ export function growUnits(place: Place, family: Family, was: Stood, units: strin
     made = first;
   }
   const stands = (stamp: string) => made.grown.some(([, , n]) => made.names[n].toLowerCase() === `${stamp}lone0`);
-  /** Asks for these words at once; false: there is no room for all of them. */
-  const lay = (asked: string[]): boolean => {
+  /** Asks for these words at once; what found no room is given back. */
+  const lay = (asked: string[]): string[] => {
     const found: { word: string; unit: GrowAsk["units"][number] }[] = [];
     for (const word of asked) {
       const { way } = words[word], free = (stamp: string) => !stands(stamp) && !found.some((f) => f.unit.target === stamp);
       const target = word === "great" ? place.greats.find((g) => free(g.stamp))?.stamp : words[word].target;
       if (way || target) found.push({ word, unit: { target: target ?? "", bias: "reach", targetFirst: true, steps: 1, ...(way ? { way, group: way === "wide" ? 8 : 5 } : {}) } });
     }
-    if (!found.length) return true;
+    if (!found.length) return [];
     const from = { names: made.names, grown: made.grown, closed: made.closed, relief: made.relief, done };
     const next = researchGrow(4, { ...ask, units: found.map((f) => f.unit), from, ...(flag ? { flag } : {}) }, family);
-    if (!next.ok) return false;
-    made = next, done = [...done, ...found.map((f) => ({ kind: f.unit.target || f.word, n: 1 }))];
-    return true;
+    if (!next.ok) return asked;
+    const laid = new Set(next.steps.map((s) => s.unit));
+    made = next, done = [...done, ...found.filter((_, i) => laid.has(i)).map((f) => ({ kind: f.unit.target || f.word, n: 1 }))];
+    return found.filter((_, i) => !laid.has(i)).map((f) => f.word);
   };
-  // the ways one by one, each on those there are; the buildings that follow each other at once (the ways and the levels
-  // are worked out anew at each call), or one by one when one of them finds no room
-  const runs: string[][] = [];
-  for (const word of units) {
-    if (words[word].way || !runs.length || words[runs.at(-1)![0]].way) runs.push([word]);
-    else runs.at(-1)!.push(word);
-  }
-  for (const run of runs) if (!lay(run)) for (const word of run) if (run.length === 1 || !lay([word])) skipped.push(word);
+  // the whole step at once: the ways, the ground and the levels are worked out anew at each call. What found no room is
+  // asked for again one by one, now that the ways of the step are laid
+  for (const word of lay(units)) skipped.push(...lay([word]));
   return { stood: { ...was, made, done }, skipped };
 }
 
