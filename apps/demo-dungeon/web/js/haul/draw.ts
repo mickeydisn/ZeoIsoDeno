@@ -1,0 +1,257 @@
+/**
+ * The deliveries on the screen, in cubes: the two gates and their carts, the parcels where they wait and on the head of
+ * the player, and only one way on the ground: from the feet to what to do next. All else is there for the joy of it.
+ */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+import { Cubes } from "../beasts/effects.ts";
+import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
+
+/** The only colours that say something: where to take, where to leave, what to mend. The menus say the same. */
+export const MARKS: Record<Act, string> = { take: "#ffd23c", put: "#5dff8f", fix: "#ff7a4a" };
+const GATES = { in: "#3f9cff", out: "#7dff9a" };
+/** Tiles the light of a mark reaches by night, and that of the player. */
+const GLOW = 4;
+/** How large a crate is, and how high the first one is on the head. */
+const CRATE = 0.42, HEAD = 1.02;
+const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ffffff"];
+const chance = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+export class Freight {
+  readonly group = new THREE.Group();
+  /** Tile by tile, for the shader of the ground: the mud. */
+  readonly marks: THREE.DataTexture;
+  readonly light: THREE.DataTexture;
+  private solid = new Cubes(new THREE.MeshLambertMaterial());
+  private bright = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.86, depthWrite: false }));
+  private smoke = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false }));
+  /** Seen over and through all. */
+  private beacons = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  private named = new Map<string, THREE.Color>();
+  private lit = -1;
+  private was = 0;
+  /** The way to what is next, looked up a few times a second, and the one after it. */
+  private goal: ReturnType<Round["goal"]> = null;
+  private path: { x: number; y: number }[] = [];
+  private then: { x: number; y: number }[] = [];
+  /** When a parcel last came on the head. */
+  private took = -9;
+
+  constructor(readonly round: Round, private born: number) {
+    const { grid: { w, h, solid }, made, place } = round, map = (size: number, format: THREE.PixelFormat) => {
+      const t = new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format);
+      t.magFilter = t.minFilter = THREE.LinearFilter, t.unpackAlignment = 1, t.needsUpdate = true;
+      return t;
+    };
+    this.marks = map(4, THREE.RGBAFormat), this.light = map(1, THREE.LuminanceFormat);
+    if (place.twist === "mud") {
+      const m = this.marks.image.data as unknown as Uint8Array, dry = new Set(made.haul!.ways);
+      for (let i = 0; i < w * h; i++) if (!solid[i] && !dry.has(i)) m[i * 4] = 70 + 60 * chance(i, 3), m[i * 4 + 2] = 40;
+    }
+    this.bright.mesh.renderOrder = 3, this.smoke.mesh.renderOrder = 4, this.beacons.mesh.renderOrder = 8;
+    this.group.add(this.solid.mesh, this.bright.mesh, this.smoke.mesh, this.beacons.mesh);
+  }
+  private color(hex: string): THREE.Color {
+    const had = this.named.get(hex) ?? new THREE.Color(hex);
+    this.named.set(hex, had);
+    return had;
+  }
+  private tint = (item: string) => this.color(this.round.book.items[item]?.color ?? "#b9a98a");
+
+  draw(clock: number): void {
+    const { round: r, solid, bright, smoke, beacons } = this, dt = r.time - this.was;
+    this.was = r.time;
+    for (const c of [solid, bright, smoke, beacons]) c.start();
+    if (clock >= this.born) {
+      this.look(dt);
+      this.gate(r.gates.in, 1), this.gate(r.gates.out, -1);
+      this.cart(r.gates.in), this.cart(r.gates.out);
+      if (r.hero && !r.won && !r.lost) this.ways(), r.marks().forEach((m) => this.mark(m));
+      if (r.makes) this.works(r.makes.site, r.makes.done, !r.broken);
+      if (r.broken) this.sparks(r.broken);
+      for (const f of r.flashes) this.flash(f);
+      if (r.drone) this.drone();
+      if (r.hero) this.hero();
+      if (r.won) this.party();
+    }
+    for (const c of [solid, bright, smoke, beacons]) c.end();
+  }
+
+  /** A few times a second: the way, and the light by night. */
+  private look(dt: number): void {
+    const { round: r } = this, { hero } = r, goal = r.goal();
+    if ((this.lit -= Math.max(0, dt)) > 0 && goal?.site === this.goal?.site && goal?.act === this.goal?.act) return;
+    this.lit = 0.1, this.goal = goal;
+    this.path = hero && goal ? r.way(goal.site, hero) : [];
+    // where it goes afterwards, as long as there is but one thing to bring
+    const [drop, more] = r.drops;
+    this.then = goal?.act === "take" && drop && r.drops.every((d) => d.to === drop.to) && !(more && more.from !== drop.from) ? r.way(drop.to, drop.from) : [];
+    this.glow();
+  }
+  /** The light of the way, of the marks and of the player, by night. */
+  private glow(): void {
+    const { round: { grid: g, sites, hero }, light, goal } = this, l = light.image.data as unknown as Uint8Array;
+    const add = (x: number, y: number, k: number) => {
+      const cx = Math.floor(x) - g.x, cy = Math.floor(y) - g.y;
+      for (let dy = -GLOW; dy <= GLOW; dy++) for (let dx = -GLOW; dx <= GLOW; dx++) {
+        const u = cx + dx, v = cy + dy, far = Math.hypot(dx, dy) / (GLOW + 0.6);
+        if (u >= 0 && v >= 0 && u < g.w && v < g.h && far < 1) l[v * g.w + u] = Math.min(255, l[v * g.w + u] + 255 * k * (1 - far) ** 1.5);
+      }
+    };
+    l.fill(0);
+    for (const s of sites) add(s.x, s.y, goal?.site === s ? 1 : 0.45);
+    this.path.forEach((p, i) => i % 8 === 4 && add(p.x, p.y, 0.4));
+    if (hero) add(hero.x, hero.y, 0.8);
+    light.needsUpdate = true;
+  }
+
+  private ring(x: number, y: number, z: number, r: number, n: number, size: number, c: THREE.Color, share = 1, spin = 0): void {
+    for (let i = 0; i < n * share; i++) {
+      const a = spin + i / n * 2 * Math.PI;
+      this.bright.add(x + Math.cos(a) * r, y + Math.sin(a) * r, z + 0.08, size, 0.05, c, a);
+    }
+  }
+  private beacon(x: number, y: number, z: number, tall: number, hex: string, wide: number): void {
+    const { beacons, round: { time } } = this, c = this.color(hex), white = this.color("#ffffff"), top = z + tall + 0.5 + 0.12 * Math.sin(time * 2.5);
+    beacons.add(x, y, z + tall / 2, wide, tall, c), beacons.add(x, y, z + tall / 2, wide * 0.36, tall, white);
+    beacons.add(x, y, top, wide * 2, wide * 2, c, time * 1.6), beacons.add(x, y, top, wide, wide, white, time * 1.6);
+  }
+  /** A crate with its two dark bands, what is in it seen on top. */
+  private crate(item: string, x: number, y: number, z: number, size = CRATE, turn = 0): void {
+    const { solid } = this, c = this.tint(item), wood = this.color("#8a6238"), dark = this.color("#5b3f24");
+    solid.add(x, y, z + size * 0.45, size, size * 0.9, wood, turn), solid.add(x, y, z + size * 0.14, size * 1.07, size * 0.14, dark, turn), solid.add(x, y, z + size * 0.76, size * 1.07, size * 0.14, dark, turn);
+    solid.add(x, y, z + size * 0.98, size * 0.78, size * 0.24, c, turn);
+  }
+
+  /** Two posts and a beam in the colour of the gate, over the way. `into`: where the place is, along y. */
+  private gate(s: Site, into: 1 | -1): void {
+    const { solid, bright, round: { place, time } } = this, y = s.y + 2 * into, z = this.round.ground(s.x, y), c = this.color(s.sort === "in" ? GATES.in : GATES.out);
+    const post = this.color(place.age < 3 ? "#7a5636" : place.age < 5 ? "#8d8f98" : "#4a4f5c");
+    for (const x of [s.x - 1.45, s.x + 1.45]) solid.add(x, y, z + 1.35, 0.32, 2.7, post), solid.add(x, y, z + 2.8, 0.46, 0.3, c);
+    for (let i = -4; i <= 4; i++) solid.add(s.x + i * 0.3, y, z + 2.45, 0.32, 0.36, i % 2 ? c : post);
+  }
+
+  /** The cart that stands by a gate. */
+  private cart(s: Site): void {
+    const { solid, round: { place, ground } } = this, x = s.x - 2.3, y = s.y, z = ground(x, y), metal = place.age > 4;
+    const bed = this.color(metal ? "#5c6474" : "#8f6840"), dark = this.color("#33302e"), c = this.color(s.sort === "in" ? GATES.in : GATES.out);
+    for (const d of [-0.62, 0, 0.62]) solid.add(x + d * 0.85, y, z + 0.34, 0.66, 0.16, bed), solid.add(x + d * 0.85, y - 0.36, z + 0.46, 0.08, 0.12, c), solid.add(x + d * 0.85, y + 0.36, z + 0.46, 0.08, 0.12, c);
+    for (const dx of [-0.5, 0.5]) for (const dy of [-0.36, 0.36]) solid.add(x + dx, y + dy, z + 0.15, 0.24, 0.3, dark, 0);
+    if (metal) solid.add(x - 1.05, y, z + 0.55, 0.62, 0.66, c), solid.add(x - 1.12, y, z + 0.7, 0.66, 0.2, this.color("#cfe8f5"));
+    else solid.add(x - 1.05, y, z + 0.4, 0.1, 0.1, bed), solid.add(x - 1.25, y, z + 0.45, 0.34, 0.5, this.color("#a8835c")), solid.add(x - 1.5, y, z + 0.75, 0.22, 0.24, this.color("#a8835c"));
+  }
+
+  /** The way: wide arrows that run from the feet to what is next; then, pale, dots to where it goes. */
+  private ways(): void {
+    const { round: { time, ground }, bright, path, then, goal } = this, white = this.color("#ffffff");
+    if (goal) {
+      const c = this.color(MARKS[goal.act]), run = time * 6 % 4;
+      for (let i = run + 1.5; i < path.length - 1; i += 4) {
+        const k = Math.floor(i), p = path[k], q = path[k + 1], u = i - k, a = Math.atan2(q.y - p.y, q.x - p.x), x = p.x + (q.x - p.x) * u, y = p.y + (q.y - p.y) * u, z = ground(x, y) + 0.09, cs = Math.cos(a), sn = Math.sin(a);
+        const size = 0.36 * Math.min(1, (i - 1.2) / 2, (path.length - i) / 2);
+        for (const [f, v] of [[0.36, 0], [0.12, 0.26], [0.12, -0.26], [-0.12, 0.52], [-0.12, -0.52]]) bright.add(x + cs * f - sn * v, y + sn * f + cs * v, z, size, 0.06, c, a), this.beacons.add(x + cs * f - sn * v, y + sn * f + cs * v, z, size * 0.6, 0.05, c, a);
+      }
+    }
+    for (let i = 2; i < then.length - 2; i += 3) bright.add(then[i].x, then[i].y, ground(then[i].x, then[i].y) + 0.06, 0.15, 0.04, white, Math.PI / 4);
+  }
+
+  /** A place that matters: a ring that beats, a tall light, and the parcels that wait there. */
+  private mark({ site: s, act, items }: ReturnType<Round["marks"]>[number]): void {
+    const { round: r, bright } = this, { time } = r, c = this.color(MARKS[act]), here = r.can()?.site === s, beat = Math.sin(time * 6);
+    this.ring(s.x, s.y, s.z, PAD * (here ? 0.95 + 0.06 * beat : 0.85 + 0.03 * beat), 30, here ? 0.24 : 0.17, here ? this.color("#ffffff") : c, 1, time * 0.8);
+    // (seen through the walls too)
+    for (let i = 0; i < 24; i++) this.beacons.add(s.x + Math.cos(i * 0.2618) * PAD * 0.85, s.y + Math.sin(i * 0.2618) * PAD * 0.85, s.z + 0.08, 0.1, 0.04, c, i * 0.2618);
+    // a wave that goes out for who brings, that comes in for who takes
+    const u = time * 0.9 % 1, wide = act === "take" ? u : 1 - u;
+    this.ring(s.x, s.y, s.z, 0.3 + (PAD - 0.4) * wide, 18, 0.13 * Math.sin(u * Math.PI), c, 1, -time);
+    // (not over the player)
+    if (!here) this.beacon(s.x, s.y, s.z, 5, MARKS[act], 0.18);
+    if (act !== "take") return;
+    const all = items.flatMap((i) => Array<typeof i>(i.n).fill(i)).slice(0, 8);
+    all.forEach((i, k) => {
+      const a = k / all.length * 2 * Math.PI + 0.6, far = all.length > 1 ? 0.5 : 0, hop = Math.abs(Math.sin(time * 4 + k * 0.7)) * 0.2;
+      this.crate(i.id, s.x + Math.cos(a) * far, s.y + Math.sin(a) * far, s.z + hop, 0.5, time * 0.8);
+      if (i.gold) bright.add(s.x + Math.cos(a) * far, s.y + Math.sin(a) * far, s.z + hop + 0.25, 0.68, 0.68, this.color("#ffe14d"), time * 0.8);
+    });
+  }
+
+  /** The workshop at work: thick smoke, sparks, a ring that fills. */
+  private works(s: Site, done: number, on: boolean): void {
+    const { smoke, bright, round: { time } } = this;
+    this.ring(s.x, s.y, s.z, PAD, 34, 0.12, this.color("#6a6668")), this.ring(s.x, s.y, s.z + 0.03, PAD, 34, 0.24, this.color(on ? "#ffb04a" : "#ff5a4d"), done);
+    if (!on) return;
+    for (let i = 0; i < 14; i++) {
+      const u = (time * 0.9 + i / 14) % 1;
+      smoke.add(s.roof.x + (chance(i, 1) - 0.5) * 0.9 + u * 0.8, s.roof.y + (chance(i, 2) - 0.5) * 0.9, s.roof.z - 0.4 + u * 2.6, 0.3 + 0.7 * u, 0.3 + 0.7 * u, this.color(i % 3 ? "#ffffff" : "#8a8688"), u * 3 + i);
+      const v = (time * 1.6 + i / 14) % 1, a = chance(i, Math.floor(time * 1.6 + i / 14)) * 6.283;
+      bright.add(s.roof.x + Math.cos(a) * v * 1.4, s.roof.y + Math.sin(a) * v * 1.4, s.roof.z + 1.6 * v * (1.2 - v), 0.12 * (1 - v), 0.12 * (1 - v), this.color(i % 2 ? "#ffe14d" : "#ff9a2e"), i);
+    }
+  }
+  private sparks(s: Site): void {
+    const t = Math.floor(this.round.time * 12);
+    for (let i = 0; i < 14; i++) this.bright.add(s.roof.x + (chance(i, t) - 0.5) * 1.8, s.roof.y + (chance(i, t + 5) - 0.5) * 1.8, s.roof.z + chance(i, t + 9) * 1.2, 0.1, 0.4, this.color(i % 2 ? "#ffe14d" : "#ffffff"));
+  }
+
+  /** What the player carries, on its head; dust under its feet. */
+  private hero(): void {
+    const { round: r } = this, hero = r.hero!, { time } = r, z = r.ground(hero.x, hero.y), sway = Math.min(1, hero.goes / 6);
+    if (r.flashes.some((f) => f.kind === "moves" && f.age === 0 && f.tx === hero.x && f.ty === hero.y)) this.took = time;
+    const press = Math.max(0, 1 - (time - this.took) / 0.22);
+    hero.arms.forEach((d, i) => {
+      // the higher the more it swings, and it leans back; the pile gives when one more lands on it
+      const k = (i + 0.5) * 0.06 * sway, x = hero.x - Math.cos(hero.look) * k - Math.sin(hero.look) * k * Math.sin(time * 11), y = hero.y - Math.sin(hero.look) * k + Math.cos(hero.look) * k * Math.sin(time * 11), h = z + HEAD + i * 0.42 * (1 - 0.3 * press) + 0.04 * sway * Math.abs(Math.sin(time * 16));
+      this.crate(d.item, x, y, h, CRATE * (1 + 0.25 * press), hero.look);
+      if (d.gold) for (let n = 0; n < 3; n++) { const u = (time * 1.3 + n / 3) % 1, a = n * 2.1 + time * 3; this.bright.add(x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, h + u * 0.7, 0.09 * (1 - u), 0.09 * (1 - u), this.color("#ffe14d"), a); }
+      if (d.warm > 0) for (let n = 0; n < 2; n++) { const u = (time * 0.9 + n / 2 + i * 0.3) % 1; this.smoke.add(x, y, h + 0.4 + u * 0.8, 0.26 * (1 - u), 0.26 * (1 - u), this.color("#ffffff"), n); }
+    });
+    if (hero.goes > 2) for (let i = 0; i < 9; i++) {
+      const u = (time * 2.2 + i / 9) % 1, a = hero.look + Math.PI + (chance(i, 4) - 0.5) * (hero.muddy ? 2.4 : 1.2);
+      if (hero.muddy) this.solid.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.05 + 1.5 * u * (1 - u), 0.13 * (1 - u * 0.5), 0.12, this.color("#5e452f"), i);
+      else if (i < 6) this.smoke.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.1 + 0.25 * u, 0.24 * (1 - u), 0.2 * (1 - u), this.color("#e8dcc4"), i);
+    }
+  }
+
+  private drone(): void {
+    const { solid, bright, round: { drone, time } } = this, { x, y, z, drop, full } = drone!, dark = this.color("#3a3f4a");
+    solid.add(x, y, z, 0.56, 0.26, this.color("#e8e4da"), time * 0.4);
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) solid.add(x + a * 0.42, y + b * 0.42, z + 0.1, 0.12, 0.14, dark), bright.add(x + a * 0.42, y + b * 0.42, z + 0.2, 0.5, 0.03, this.color("#cfe8f5"), time * 22);
+    bright.add(x, y, z - 0.16, 0.16, 0.1, this.color(full ? "#7dff9a" : "#3f9cff"));
+    if (drop && full) this.crate(drop.item, x, y, z - 0.6);
+  }
+
+  private flash({ kind, item, x, y, z, tx, ty, tz, age, long }: Flash): void {
+    const u = age / long, { bright } = this, out = 1 - (1 - u) ** 3;
+    if (kind === "moves") {
+      const at = (v: number): [number, number, number] => [x + (tx - x) * v, y + (ty - y) * v, z + (tz - z) * v + 4 * v * (1 - v)];
+      this.crate(item, ...at(u), CRATE * (1 + 0.3 * Math.sin(u * Math.PI)), age * 12);
+      for (let i = 1; i < 4; i++) if (u - i * 0.12 > 0) bright.add(...at(u - i * 0.12), 0.24 - i * 0.05, 0.24 - i * 0.05, this.tint(item), age * 12);
+      return;
+    }
+    if (kind === "spawn") {
+      // it falls out of the sky
+      bright.add(x, y, z + 3 * (1 - u), 0.5 * (1 - u) + 0.1, 6 * (1 - u), this.color(MARKS.take));
+      this.ring(x, y, z - 0.5, 0.4 + 2.6 * out, 26, 0.24 * (1 - u), this.color(MARKS.take));
+      return;
+    }
+    const n = { lands: 16, made: 30, done: 90 }[kind], r = { lands: 1.3, made: 2, done: 3.6 }[kind], high = { lands: 3, made: 5, done: 9 }[kind];
+    this.ring(x, y, z - 0.5, 0.3 + r * out, 30, (kind === "done" ? 0.34 : 0.2) * (1 - u), this.color(kind === "done" ? "#ffffff" : MARKS.put));
+    for (let i = 0; i < n; i++) {
+      const a = chance(i, 1) * 6.283, d = r * out * (0.35 + 0.65 * chance(i, 2)), size = (kind === "done" ? 0.22 : 0.17) * (1 - u * u);
+      bright.add(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.max(this.round.ground(x, y) + 0.05, z + high * u * (0.9 - u) * (0.6 + chance(i, 3))), size, size, kind === "done" ? this.color(PARTY[i % 5]) : item ? i % 3 ? this.tint(item) : this.color("#ffffff") : this.color("#ffe14d"), i + age * 6);
+    }
+  }
+
+  /** All is delivered: it rains paper. */
+  private party(): void {
+    const { time, hero, ground } = this.round, z = ground(hero!.x, hero!.y);
+    for (let i = 0; i < 160; i++) {
+      const u = (time * 0.35 + chance(i, 1)) % 1;
+      this.beacons.add(hero!.x + (chance(i, 2) - 0.5) * 16 + 0.5 * Math.sin(time * 2 + i), hero!.y + (chance(i, 3) - 0.5) * 16, z + 8 * (1 - u), 0.15, 0.05, this.color(PARTY[i % 5]), time * 4 + i);
+    }
+  }
+
+  dispose(): void {
+    this.marks.dispose(), this.light.dispose();
+    for (const c of [this.solid, this.bright, this.smoke, this.beacons]) c.dispose();
+  }
+}

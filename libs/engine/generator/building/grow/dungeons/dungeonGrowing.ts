@@ -9,6 +9,7 @@
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import { CLIMB, gentle, landSide, solveHeights } from "../../../../game/quarterHeights.ts";
+import { type Growth } from "../places/placeConfig.ts";
 import { familyOf, flagOf, growUnits, type Made, type Stood, STREETS, townOf } from "../places/placeGrowing.ts";
 import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, GROWTHS, LAYOUT, PLACES } from "./dungeonConfig.ts";
 import { closing, connected, type DungeonLayout, open, outlined, porch, townThings } from "./dungeonGraph.ts";
@@ -42,15 +43,17 @@ export interface GrowingDungeon {
   /** The tries the step took. */
   tries: number;
   stood: Stood;
+  /** The file's growth when it was given in place of it (startDungeon); kept for growDungeon. */
+  growth?: Growth;
 }
 
 /** The land about the middle, in levels from it, one step a tile at most: what the engine is given, made once. */
-function landOf(id: DungeonId, seed: number, relief: DungeonRelief): number[] {
+export function landOf(id: string, seed: number, relief: DungeonRelief, reach = REACH): number[] {
   const { rise, tilt, waves: [across = [0, 0], along = [0, 0]], terrace } = LAYOUT.reliefs[relief];
   const phase = subRng(seed, `grow ${id} levels`), a = phase() * 6.283, b = phase() * 6.283;
   const height = (x: number, y: number) => Math.round((rise + (x + y) * tilt + across[0] * Math.sin(x * across[1] + a) + along[0] * Math.sin(y * along[1] + b)) / terrace) * terrace;
-  const side = landSide(REACH), middle = height(0, 0);
-  const raw = Array.from({ length: side * side }, (_, i) => Math.max(-CLIMB, Math.min(CLIMB, height(i % side - REACH - 1, Math.floor(i / side) - REACH - 1) - middle)));
+  const side = landSide(reach), middle = height(0, 0);
+  const raw = Array.from({ length: side * side }, (_, i) => Math.max(-CLIMB, Math.min(CLIMB, height(i % side - reach - 1, Math.floor(i / side) - reach - 1) - middle)));
   return [...gentle(raw, side)];
 }
 
@@ -202,27 +205,27 @@ export function closeDungeon(id: DungeonId, seed: number, made: Made, land: read
 }
 
 /** A step, tried again (its flag a little elsewhere) while its closing fails. */
-function stepOf(id: DungeonId, seed: number, relief: DungeonRelief, step: number, from?: GrowingDungeon): GrowingDungeon {
-  const growth = GROWTHS[id]!, was = from?.stood;
+function stepOf(id: DungeonId, seed: number, relief: DungeonRelief, step: number, from?: GrowingDungeon, given?: Growth): GrowingDungeon {
+  const growth = given ?? GROWTHS[id]!, was = from?.stood;
   for (let n = 0; n <= LAYOUT.retries; n++) {
     const before = was ?? { seed: Math.floor(at(seed, `grow ${id} engine ${n}`) * 0x7fffffff), reach: REACH, land: landOf(id, seed, relief), made: undefined as unknown as Made, done: [] };
     const flag = flagOf(growth, id, seed, step, n), made = growUnits(PLACES[id], FAMILIES[id], before, growth.steps[step].units, flag, !was);
     const close = (stay: boolean) => made && closeDungeon(id, seed, made.stood.made, made.stood.land, from?.layout, stay);
     const layout = close(true) ?? (from ? close(false) : null);
     if (made && layout) {
-      return { id, seed, relief, step, last: step === growth.sizes.large, layout, skipped: made.skipped, ...(flag ? { flag: [flag[0] + HALF, flag[1] + HALF] as Cell } : {}), tries: n + 1, stood: made.stood };
+      return { id, seed, relief, step, last: step === growth.sizes.large, layout, skipped: made.skipped, ...(flag ? { flag: [flag[0] + HALF, flag[1] + HALF] as Cell } : {}), tries: n + 1, stood: made.stood, ...(given ? { growth: given } : {}) };
     }
   }
   throw new Error(`dungeon ${id} ${seed}: step ${step} cannot be closed`);
 }
 
 /** Step 0: the middle court, its great work and first houses, walled, two gates. */
-export function startDungeon(id: DungeonId, seed: number, relief: DungeonRelief): GrowingDungeon {
-  if (!GROWTHS[id]) throw new Error(`dungeon ${id} does not grow`);
-  return stepOf(id, seed, relief, 0);
+export function startDungeon(id: DungeonId, seed: number, relief: DungeonRelief, growth?: Growth): GrowingDungeon {
+  if (!growth && !GROWTHS[id]) throw new Error(`dungeon ${id} does not grow`);
+  return stepOf(id, seed, relief, 0, undefined, growth);
 }
 
 /** One step more; null when the last one has grown. */
 export function growDungeon(g: GrowingDungeon): GrowingDungeon | null {
-  return g.last ? null : stepOf(g.id, g.seed, g.relief, g.step + 1, g);
+  return g.last ? null : stepOf(g.id, g.seed, g.relief, g.step + 1, g, g.growth);
 }

@@ -63,16 +63,25 @@ const pieceFaces = (people: OutpostPeople, p: OutpostPiece, seed: number, rng: (
   // turned, its front looks to -x
   outpostPaint(outpostThing(people, p.kind)(subRng(seed, `${p.kind} ${p.x},${p.y}`)), rng, ([x, y, z]) => p.turn ? [y + p.x + p.w / 2, -x + p.y + p.h / 2, z] : [x + p.x + p.w / 2, y + p.y + p.h / 2, z], stainsOf(people).stains);
 
-/** The whole outpost in the tiles of the layout. */
-function wholeFaces(o: Outpost, seed: number): ColoredFace[] {
-  const faces: ColoredFace[] = [], rng = subRng(seed, `scene ${o.people}`), style = OUTPOST_STYLES[o.people], cuts = OUTPOST_CUTS[o.people];
-  const put = (list: ColoredFace[]) => { for (const f of list) faces.push(f); };
+/** The tile a side of the fence stands on. */
+const fenced = ({ a, b }: Outpost["fence"][number]): [number, number] => [Math.floor((a[0] + b[0]) / 2 - (b[1] - a[1]) / 2), Math.floor((a[1] + b[1]) / 2 + (b[0] - a[0]) / 2)];
+
+/** The height of the ground of a tile of the layout. */
+export type Lift = (x: number, y: number) => number;
+/** The whole outpost in the tiles of the layout. `lift`: each thing on its own ground, and drawn from its place alone, so that it stays the same while the rest grows. */
+function wholeFaces(o: Outpost, seed: number, lift?: Lift): ColoredFace[] {
+  const faces: ColoredFace[] = [], all = subRng(seed, `scene ${o.people}`), style = OUTPOST_STYLES[o.people], cuts = OUTPOST_CUTS[o.people];
+  const own = (what: string) => lift ? subRng(seed, `scene ${o.people} ${what}`) : all;
+  const put = (list: ColoredFace[], on: readonly [number, number]) => {
+    const up = lift?.(...on) ?? 0;
+    for (const f of list) faces.push(up ? { ...f, pts: f.pts.map(([x, y, z]): V => [x, y, z + up]) } : f);
+  };
   const at = (dx: number, dy: number, dz = 0) => ([x, y, z]: V): V => [x + dx, y + dy, z + dz];
   const key = ([x, y]: readonly [number, number]) => `${x},${y}`;
   const paths = new Set(o.paths.map(key)), square = new Set(o.square.map(key)), walk = new Set([...paths, ...square]);
   const built = new Set([...o.houses.flatMap((h) => h.tiles.map((t) => key([t.x, t.y]))), ...o.pieces.flatMap(pieceTiles).map(key)]);
-  for (const h of o.houses) for (const t of h.tiles) put(cuts.tileFaces(t.name, t.turn, t.x, t.y));
-  for (const p of o.pieces) put(pieceFaces(o.people, p, seed, rng));
+  for (const h of o.houses) for (const t of h.tiles) put(cuts.tileFaces(t.name, t.turn, t.x, t.y), [t.x, t.y]);
+  for (const p of o.pieces) put(pieceFaces(o.people, p, seed, own(`${p.kind} ${p.x},${p.y}`)), [p.x, p.y]);
   // the soil of the people, and its stains: the ways keep their own
   const { soil, stains } = stainsOf(o.people);
   for (const [x, y] of o.ground) {
@@ -80,7 +89,7 @@ function wholeFaces(o: Outpost, seed: number): ColoredFace[] {
     if (built.has(k)) continue;
     const what = square.has(k) ? "square" : paths.has(k) ? "path" : "open";
     const alongX = (walk.has(`${x - 1},${y}`) || walk.has(`${x + 1},${y}`)) && !walk.has(`${x},${y - 1}`) && !walk.has(`${x},${y + 1}`);
-    put(outpostPaint(outpostGround(style, what, subRng(seed, `ground ${k}`), alongX), rng, at(x + 0.5, y + 0.5), what === "open" ? stains : soil));
+    put(outpostPaint(outpostGround(style, what, subRng(seed, `ground ${k}`), alongX), own(`ground ${k}`), at(x + 0.5, y + 0.5), what === "open" ? stains : soil), [x, y]);
   }
   // the fence, a little inside the edge: shorter at an outer corner, longer at an inner one, a post at each turn
   const IN = 0.14;
@@ -92,13 +101,14 @@ function wholeFaces(o: Outpost, seed: number): ColoredFace[] {
     // inward: to the left of the way along the side
     const mx = (r.a[0] + r.b[0]) / 2 - uy * IN, my = (r.a[1] + r.b[1]) / 2 + ux * IN;
     const place = ([x, y, z]: V): V => [mx + x * ux - y * uy, my + x * uy + y * ux, z];
-    put(outpostPaint(style.fence(subRng(seed, `fence ${r.a} ${r.b}`), start, end), rng, place));
+    const on = fenced(r);
+    put(outpostPaint(style.fence(subRng(seed, `fence ${r.a} ${r.b}`), start, end), own(`fence ${r.a} ${r.b}`), place), on);
     if (r.corner) {
       const [px, py] = place([end, 0, 0]);
-      put(outpostPaint(style.post(subRng(seed, `post ${r.b}`)), rng, at(px, py)));
+      put(outpostPaint(style.post(subRng(seed, `post ${r.b}`)), own(`post ${r.b}`), at(px, py)), on);
     }
   }
-  put(outpostPaint(style.gate(subRng(seed, "gate")), rng, at(o.gate[0] + 1, o.gate[1] + IN)));
+  put(outpostPaint(style.gate(subRng(seed, "gate")), own("gate"), at(o.gate[0] + 1, o.gate[1] + IN)), o.gate);
   return faces;
 }
 
@@ -147,18 +157,23 @@ export function splitTiles(faces: ColoredFace[]): { x: number; y: number; faces:
 
 export function outpostScene(people: string, seed: number, step: number): { tiles: OutpostSceneTile[] } {
   if (!(people in OUTPOSTS)) throw new Error(`no outpost for ${people}`);
-  const o = outpostLayout(people as OutpostPeople, seed, step), [ox, oy] = outpostOrigin(o);
+  const o = outpostLayout(people as OutpostPeople, seed, step);
+  return { tiles: outpostTiles(o, seed, outpostOrigin(o)) };
+}
+
+/** The drawing of a layout already made, told from this tile of it. */
+export function outpostTiles(o: Outpost, seed: number, [ox, oy]: readonly [number, number], lift?: Lift): OutpostSceneTile[] {
   const tiles = new Map<string, OutpostSceneTile>();
   const tile = (x: number, y: number): OutpostSceneTile => {
     const id = `${x},${y}`;
     if (!tiles.has(id)) tiles.set(id, { x: x - ox, y: y - oy, solid: null, faces: [] });
     return tiles.get(id)!;
   };
-  for (const part of splitTiles(wholeFaces(o, seed))) tile(part.x, part.y).faces = part.faces;
+  for (const part of splitTiles(wholeFaces(o, seed, lift))) tile(part.x, part.y).faces = part.faces;
   // the fence first, then the open tiles and the houses over it
   for (const r of o.fence) {
     const ux = r.b[0] - r.a[0], uy = r.b[1] - r.a[1];
-    const t = tile(Math.floor((r.a[0] + r.b[0]) / 2 - uy / 2), Math.floor((r.a[1] + r.b[1]) / 2 + ux / 2));
+    const t = tile(...fenced(r));
     t.solid = "fence";
     // outward is (uy, -ux): +x, +y, -x, -y
     t.walls = (t.walls ?? 0) | (uy > 0 ? 1 : ux < 0 ? 2 : uy < 0 ? 4 : 8);
@@ -166,5 +181,5 @@ export function outpostScene(people: string, seed: number, step: number): { tile
   for (const [x, y] of [...o.paths, ...o.square]) tile(x, y).solid = null;
   for (const { x, y } of o.houses.flatMap((h) => h.tiles)) tile(x, y).solid = "house";
   for (const [x, y] of o.pieces.filter((p) => !p.walked).flatMap(pieceTiles)) tile(x, y).solid = "house";
-  return { tiles: [...tiles.values()].sort((a, b) => a.y - b.y || a.x - b.x) };
+  return [...tiles.values()].sort((a, b) => a.y - b.y || a.x - b.x);
 }

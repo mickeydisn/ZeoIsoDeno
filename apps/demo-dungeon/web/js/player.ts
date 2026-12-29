@@ -22,7 +22,7 @@ export interface Held {
   stick?: number;
 }
 /** Turns of a gait a second, and how fast one turns about (1/s). */
-const GAIT: Record<string, number> = { Idle: 0.5, Run: 2.6 }, TURN = 14;
+const GAIT: Record<string, number> = { Idle: 0.5, Run: 2.6, Sneak: 1.7, Low: 0 }, TURN = 14;
 
 const STRUCK = new THREE.MeshBasicMaterial({ color: 0xff5a4d });
 
@@ -35,15 +35,16 @@ export class Player {
   private clock = 0;
   private heading = Math.PI;
 
-  constructor() {
+  /** `colors`: of somebody else, by the parts of its body. */
+  constructor(colors: Record<string, string> = {}) {
     const { rig } = this;
-    const palette: Record<string, string> = { ...Object.fromEntries(Object.entries(ROLE_COLORS).map(([role, c]) => [role, `#${c.toString(16).padStart(6, "0")}`])), ...SPECIES[PLAYER].palette };
+    const palette: Record<string, string> = { ...Object.fromEntries(Object.entries(ROLE_COLORS).map(([role, c]) => [role, `#${c.toString(16).padStart(6, "0")}`])), ...SPECIES[PLAYER].palette, ...colors };
     const species = createSpecies(rig, () => palette);
     species.apply(PLAYER);
     applyStyles({ palette, parts: {}, styles: {}, round: HUMAN_ROUND } as unknown as AppearanceConfig, rig.parts);
     for (const m of rig.marks) m.visible = false;
     const all = buildPresets(rig.joints, rig.jointNames);
-this.make = (name) => species.decorate(all[name]());
+    this.make = (name) => species.decorate(all[name]());
     // the rig has y up and looks along z: here z is up, and it looks along -y until it is turned
     rig.world.rotation.x = Math.PI / 2;
     rig.world.scale.setScalar(UNIT);
@@ -81,9 +82,9 @@ this.make = (name) => species.decorate(all[name]());
   get facing(): number {
     return this.heading - Math.PI / 2;
   }
-  /** (dx, dy): the way it goes on the ground, its length the share of its speed. */
-  update(dt: number, dx: number, dy: number, held?: Held): void {
-    const go = held ? 0 : Math.hypot(dx, dy), gait = held ? held.name : go > 0.05 ? "Run" : "Idle", { rig } = this;
+  /** (dx, dy): the way it goes on the ground, its length the share of its speed; `low`: crouched. */
+  update(dt: number, dx: number, dy: number, held?: Held, low = false): void {
+    const go = held ? 0 : Math.hypot(dx, dy), gait = held ? held.name : go > 0.05 ? low ? "Sneak" : "Run" : low ? "Low" : "Idle", { rig } = this;
     if (gait !== this.gait) this.gait = gait, this.clock = 0;
     rig.stick.visible = !!held?.stick;
     if (held?.stick) rig.stick.scale.z = held.stick;
@@ -92,7 +93,8 @@ this.make = (name) => species.decorate(all[name]());
       const to = Math.atan2(dy, dx) + Math.PI / 2, off = Math.atan2(Math.sin(to - this.heading), Math.cos(to - this.heading));
       this.heading += off * (1 - Math.exp(-TURN * dt));
     }
-    const poses = this.poses(gait), n = poses.length;
+    // crouched and still: the first frame of its walk
+    const poses = this.poses(gait === "Low" ? "Sneak" : gait), n = poses.length;
     this.clock = (this.clock + dt * (GAIT[gait] ?? 0) * n * (gait === "Run" ? Math.max(0.5, go) : 1)) % n;
     if (held) this.clock = Math.min(2.999, held.at);
     const i = Math.floor(this.clock);

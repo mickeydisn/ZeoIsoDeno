@@ -241,10 +241,16 @@ export function growFrame(plan: GrowPlan, t: number): GrowPiece[] {
     }
   }
   for (const [i, p] of (plan.puffs ?? []).entries()) {
-    const s = t - p.at, u = s / p.life;
-    if (u > 0 && u < 1) out.push(p.look === "chip" ? chipAt(p, i, s, u) : cloudAt(p, i, u));
+    const shape = puffAt(p, i, t);
+    if (shape) out.push(shape);
   }
   return out;
+}
+
+/** A cloud or a chip as it is at `t`; null: not yet, or no more. For who draws the buildings in another way. */
+export function puffAt(p: GrowPuff, i: number, t: number): GrowShape | null {
+  const s = t - p.at, u = s / p.life;
+  return u > 0 && u < 1 ? p.look === "chip" ? chipAt(p, i, s, u) : cloudAt(p, i, u) : null;
 }
 
 /** Up at once, then smaller while it goes up and falls to pieces (`dy`, 0..1). */

@@ -93,6 +93,9 @@ const SHADE = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity
 /** The animations that go round; the others stop at their last frame. */
 const ROUND = new Set(["Idle", "Walk", "Run", "Dizzy", "Angry", "Tired"]);
 
+/** What a figure shows of a beast. */
+export type Posed = Pick<Beast, "role" | "size" | "life" | "clock" | "born" | "struck" | "knock" | "pose" | "x" | "y" | "z" | "heading" | "lift" | "phase" | "fight"> & { kind: { species: string } };
+
 export class Figure {
   readonly body = new THREE.Group();
   readonly tall: number;
@@ -105,8 +108,8 @@ export class Figure {
   private meshes: THREE.Mesh[] = [];
   private lit = false;
 
-  constructor(readonly beast: Beast, private glow: THREE.Color) {
-    this.model = modelOf(beast.kind.species), this.tall = this.model.tall;
+  constructor(readonly beast: Posed, private glow: THREE.Color) {
+    this.model = modelOf(beast.kind.species), this.tall = this.model.tall * beast.size;
     this.rig = this.model.body.clone(true);
     // the boss changes colour in its rage: its own skin
     this.skin = beast.role === "boss" ? SKIN.clone() : SKIN;
@@ -133,14 +136,14 @@ export class Figure {
     // struck, it is pushed and flattened, then springs back
     const k = Math.max(0, 1 - b.struck / 0.28), push = b.role === "boss" ? 0.3 * k * k : 0.15 * k * k, flat = Math.sin(k * Math.PI * 1.5) * k * 0.28;
     body.position.set(b.x + Math.cos(b.knock) * push, b.y + Math.sin(b.knock) * push, b.z);
-    body.scale.x = body.scale.y = 1 - flat;
+    body.scale.x = body.scale.y = (1 - flat) * b.size;
     body.rotation.z = b.heading + Math.PI / 2;
-    body.scale.z = Math.max(0.01, grown(t) * (1 - gone) * (1 + flat));
+    body.scale.z = Math.max(0.01, grown(t) * (1 - gone) * (1 + flat) * b.size);
     if (lit !== this.lit) {
       this.lit = lit;
       for (const m of this.meshes) m.material = lit ? FLASH : this.skin;
     }
-    this.rig.position.z = b.lift;
+    this.rig.position.z = b.lift / b.size;
     this.shade.position.z = 0.03, this.shade.visible = b.lift > -0.5;
     if (this.skin !== SKIN) this.skin.emissive.copy(this.glow).multiplyScalar(b.phase === 2 ? 0.16 + 0.08 * Math.sin(b.fight * 6) : 0);
   }

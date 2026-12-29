@@ -18,12 +18,15 @@ export const tileAt = (g: Grid, x: number, y: number): number => {
 };
 export const middle = (g: Grid, i: number): { x: number; y: number } => ({ x: g.x + i % g.w + 0.5, y: g.y + Math.floor(i / g.w) + 0.5 });
 
-/** The tile one steps to from `i`, or -1: something solid, more than one level, or a corner in the way. */
+/** The tile one steps to from `i`, or -1: something solid, more levels than one climbs, or a corner in the way. */
 function step(g: Grid, i: number, dx: number, dy: number): number {
   const x = i % g.w + dx, y = Math.floor(i / g.w) + dy;
   if (x < 0 || y < 0 || x >= g.w || y >= g.h) return -1;
-  const to = y * g.w + x, near = (n: number, o: number) => !g.solid[n] && Math.abs(g.level[n] - g.level[o]) <= 1;
+  const to = y * g.w + x, near = (n: number, o: number) => !g.solid[n] && Math.abs(g.level[n] - g.level[o]) <= (g.climb ?? 1);
   if (!near(to, i)) return -1;
+  // a fence runs inside a tile, along one of its sides: it stops who leaves that way, and who comes in there
+  const { walls } = g, shut = (from: number, ax: number, ay: number) => !!walls && !!(walls[from] & (ax > 0 ? 1 : ax < 0 ? 4 : ay > 0 ? 2 : 8) || walls[from + ax + ay * g.w] & (ax > 0 ? 4 : ax < 0 ? 1 : ay > 0 ? 8 : 2));
+  if (walls && (dx && dy ? shut(i, dx, 0) || shut(i, 0, dy) || shut(i + dx, 0, dy) || shut(i + dy * g.w, dx, 0) : shut(i, dx, dy))) return -1;
   // across a corner: its two other tiles are walked over too, from both ends
   return dx && dy && ![i + dx, i + dy * g.w].every((n) => near(n, i) && near(n, to)) ? -1 : to;
 }

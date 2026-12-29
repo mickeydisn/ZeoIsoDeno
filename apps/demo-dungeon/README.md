@@ -1,22 +1,26 @@
 # Demo Dungeon
 
-A demonstrator of the seven dungeons: choose the ground (flat, uneven, very uneven), the size, the dungeon and the
-difficulty, see it appear, and fight in it against its monsters and its boss.
+Four games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
+about one of eight trading places without being seen), « Panique incendie » (save a research quarter and its people) and « Livraison chrono » (carry goods
+against the clock). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
 
 ## Run
 
 - On this computer: `deno task start`, then open http://localhost:8090/demo-dungeon/
 - Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
 
-Each creation throws another seed. « Démarrer », in the middle, puts the player before the south gate; « Reset »,
-at the bottom, puts it back there and the beasts at home. It runs as fast as the player of Iso game 2 does.
-Keys: arrows or ZQSD; or hold a finger (or the mouse) and pull. Space, J, a short touch or the round button: strike.
-Wheel or two fingers: zoom. Another ground, size or difficulty is chosen in the menu, where « Configuration » sets how
-fine the pictures are, by the definitions of the game (`iso-game/page/definition.ts`).
+Each creation throws another seed, but on the map of the day. « C’est parti » puts the player before the south gate, even while the place still appears.
+The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
+Keys: arrows or ZQSD; or hold a finger (or the mouse) and pull. Space, J, a short touch or the round button: strike; held, a charged
+blow. Shift, K, the right button of the mouse or « Esquive »: dodge.
+Wheel or two fingers: zoom. Ground, size, time and difficulty are chosen on the sheet of a place; how fine the pictures are, the sounds, and
+« Tout débloquer » in the settings (the gear). « Tout débloquer » opens all and changes nothing of what was won.
 
 ## Files
 
 - `web/js/pack.ts`: a dungeon of `libs/engine` made into one mesh and the grid one walks on (in `packWorker.ts`, seconds).
+- `web/js/outpost.ts`: an outpost of `libs/engine` as such a scene, on its ground and its relief; its fence stops along a side of a tile (`Grid.walls`).
+- `web/js/sites.ts` when each thing is built and its smoke, `web/js/clouds.ts` the smoke drawn: see « The appearing ».
 - `web/js/walk.ts`: what stops a walker.
 - `web/js/scene.ts`: the picture, by the graphics card (the dungeons are in no sheet of the game), the appearing, what is
   seen through before the player.
@@ -25,8 +29,102 @@ fine the pictures are, by the definitions of the game (`iso-game/page/definition
   distances to the player from every tile, spread once for all of them; `minds.ts` when and
   how each fights, `moves.ts` the library of what they do, `tools.ts` what both share; `arena.ts` where
   they are, shots, raised ground, blows; `hero.ts` the player in
-  the fight, and the numbers of it (life, harm, difficulty, boosts); `figure.ts` and `effects.ts` what is drawn; `herd.ts` ties them to the scene.
-- `web/img/`: the pictures of the home panel, written by `tools/pictures.ts`.
+  the fight, and the numbers of it (life, harm, difficulty, boosts); `figure.ts` and `effects.ts` what is drawn; `seals.ts` what holds the boss; `herd.ts` ties them to the scene.
+- `web/js/stealth/`: the missions. `guards.ts` who keeps which place, how each notices the player, and all the numbers;
+  `watch.ts` where they are, what they notice and do, and the player there; `light.ts` the light of the lamps, read by the
+  rules and by the picture; `draw.ts` what is drawn.
+- `web/js/fire/`: the fires. `quarters.ts` the config of the seven quarters, `stage.ts` grown and drawn, in `quarterWorker.ts`;
+  `blaze.ts` the rules and their numbers, `gifts.ts` what is found, `draw.ts` what is drawn. `kits.ts` (server): the kits of the game, read only.
+- `web/img/`: the pictures of the places, written by `tools/pictures.ts`.
+
+- `web/js/meta/`: what holds the four games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
+  `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `app.ts` the menus.
+- `web/js/ui.ts` what lies over a game, `ending.ts` the card at its end, `howto.ts` how each is played, `noise.ts` the sounds and the shaking of the phone.
+- `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `glyphs.css` the signs.
+
+## The progress
+
+- Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs. The stars of a game open its next places (`OPENS`).
+- A medal by the highest difficulty won: bronze, silver, gold. The hard one opens once the place was won in normal, and its points count half as much again (`WORTH`).
+- The three best scores of each place are kept, and the best is to be beaten.
+- A relic is hidden in each place, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 29 to find.
+- Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Twelve trophies in three steps (`TROPHIES`).
+- Each day three challenges (`ASKS`), whose reward is to be taken, and a map that is the same for all, open even where the path is shut.
+
+## The appearing
+
+First the ground, tile by tile. A place grows step by step up to its size: at each, a tile that already lay there never moves: only new
+ones come. Once the ground lies, what is new or changed on it is built, site after site, in the beats and with the clouds of
+the game (`generator/building/growEffect`): walls in three jumps, the roof, the smoke; what was there goes under it. The beasts
+come last. All goes 1.3 times as fast as in the game (`PACE` in `scene.ts`). Once the last step is made one may start, and it is whole at once. A step that is ready too soon waits for the one before (`DungeonView.then`).
+
+## The fight
+
+- Dodge (`DODGE` in `hero.ts`): a short roll nothing touches. At the last moment, it stuns the one that struck and gives the
+  next dodge at once; a boss is caught so every seven seconds at most.
+- Charged blow (`CHARGED`, `HEAVY`): the strike held about half a second, then let go. All round with the sword, farther,
+  four times as strong; it breaks a shield and stuns all but a boss.
+- Seals hold the boss (`seals.ts`), in any order: a camp to clear, an altar to hold 16 seconds while three waves come,
+  an elite (a brute, larger, with a move of the boss) to bring down, a light to follow through four places before it goes out.
+  Each gives some life back. Each dungeon has its own (`seals` in `FOLK`), a medium one has a camp more, a large one two.
+- `harm` in `FOLK`: how hard they strike in that dungeon, to make one a bit harder than the one before.
+
+What stops a walker is darker on the ground, in a dungeon as in a mission, once one walks (`blockedMap` in `walk.ts`).
+
+## The missions
+
+One takes all that lies about the place, then goes back out by the gate. By day all see farther; by night there are lamps.
+What each guard covers is flat, at the height of its eyes, cut by walls and by higher ground (`sight.ts`: the rule and the picture are one), and fills as it gets sure. Then it runs after
+the player and calls the others. Caught or shot: a life less, and one is back at the gate with what one took.
+
+- Paler part of a view: one who is crouched is not seen there, unless a lamp lights it. Shift, K or « Discret »: crouched, slow, silent.
+- F or « ×2 »: twice as fast, until the alarm or the end.
+- Space, J, a short touch or « Caillou »: a pebble; all that hear it go and look.
+- Seven senses (`SENSES`): eyes, wide, a long beam, all round, ears (steps), the ground (what moves), a nose (it follows the trail).
+- Four ways to go about (`Gait`): a round, on the spot, in the air, asleep half of the time. All repeat the same at each try: the round
+  goes at right angles along the squares (`route.ts`) and is a plain line on the ground (`lines.ts`), with arrows and a disc where it stops, faint but for the part before the guard; one on the spot has an arrow for each way it looks. And look-outs, which turn and shoot.
+- Three animals of the rigger for each people (`POSTS`): change its line for another mission. How many: `COUNTS`; difficulty: `HARD`.
+
+All that is taken makes them warier (`WARY`): they go about faster, on the same lines, and are sure sooner. Later places have
+more guards and sharper ones (`RAMP`).
+
+Escape holds a game; in the menus it goes one step back. At the end R plays again.
+
+In all three games the player walks over the free corners of what stops it (`CUT` in `walk.ts`, marked so on the ground) and goes round posts by itself (`stroll`);
+the beasts, the guards and the people do not.
+
+## The fires
+
+« Panique incendie » is played in the research quarters of the seven ages. Their kinds and drawings are those of the game; what grows,
+in how many steps, the streets, drawn apart until they are four tiles wide (`fire/widen.ts`), and what everything is made of are in `fire/quarters.ts`, for this page
+only: nothing of the game reads it, and a test checks that its quarters are left as they are.
+
+All the fires must be out, those that start later too (a red light tells where, five seconds before).
+They start sooner and sooner, then the last three at once (`FINALE`); each quarter has more of them than the one before (`RAMP`). It is lost with half of the houses burnt, more than half
+of those who live there lost, or no life left. 
+
+- Space, J or « Eau », held: the player stands still and the jet goes from flame to flame by itself; the arrows turn it. A pointer held on a flame goes there and
+  sprays it, held beside one in reach it does too; the right button sprays where the mouse is. It wets too: what is wet does not catch for 16 seconds.
+- The tank is filled at the wells (blue).
+- Who calls (orange) comes out when one stands at the door, and follows to the gate (green), three at a time.
+- Each flame put out by hand fills the yellow bar: full, E or « Vague » sends a great wave that drowns all within seven tiles (`WAVE`).
+- Points (`POINTS`): each flame, up to five times as much in a row, each house saved, each person at the gate; then the quarter and the lives left.
+- Red barrels stand against the houses: near a fire they burst after seven seconds and set off each other, unless they are wet.
+- The wind (the arrow at the top) pushes the fire, and turns. Straw and grass burn faster than wood, wood faster than stone (`STUFF`).
+- Dangers by stuff: oils, domes, boilers burst after a countdown unless cooled; books throw burning pages; machines strike who sprays them
+  before the switch (yellow) is thrown; batteries start again unless sprayed twice; the rocket takes the whole quarter with it.
+- Each quarter has its own twist and three or four things to find among eleven (`GIFTS`). How many of all: `COUNTS`; difficulty: `HARD`.
+
+## Deliveries
+
+« Livraison chrono »: seven maps, one for each age, where workshops and stores of the game grow side by side (`web/js/haul/places.ts`).
+The recipes are those of the rules (`iso-config/game-rules`), read by the server with the pictures of the goods (`kits.ts`, `api/haul/<id>`).
+
+- One delivery after the other, each map in its own order (`order` in `places.ts`): parcels, a recipe (what it needs to the workshop, then what it made away), two at once. The last one counts double.
+- One picture shows where to go, with one way of arrows on the ground: yellow to take, green to leave. Out of sight, it stays at the edge of the screen.
+- One button for all (Space, Shift, a short touch, or the large round one): it takes or leaves after where one stands, all parcels at one press.
+- Each delivery gives back time after how far it was to walk (`HARD`), never more than `most`, and less from a map to the next (`RAMP`); a quick one raises the points up to ×5, a warm or a gold one gives seconds besides.
+- A twist by map: mud, warm goods, gold, coal besides, cuts of the current, a drone.
 
 ## The beasts
 
@@ -42,8 +140,7 @@ With half its life gone (`RAGE`) a boss roars and takes its second list of moves
 breath.
 
 Each gives up when the player is too far by the way, goes home and mends there. A beast that is stunned or out of breath
-loses half as much life again at each blow. It is won when the boss and all the others have fallen; the last three are
-pointed at by an arrow at the feet of the player. How many beasts there are goes by the size:
+loses half as much life again at each blow. It is won when the boss falls. An arrow at the feet of the player points at the nearest seal, then at the boss. How many beasts there are goes by the size:
 8, 13 or 20 with the boss (`GROUPS` in `catalog.ts`).
 
 ## Decorations and boosts

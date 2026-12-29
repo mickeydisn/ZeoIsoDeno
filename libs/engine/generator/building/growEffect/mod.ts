@@ -20,7 +20,7 @@
  *   drawShape(ctx, piece, sx, sy, zoom);
  */
 export type { GrowContext, GrowMaterial, GrowPicture, GrowPiece, GrowPlan, GrowPuff, GrowScene, GrowShape, GrowTurn, GrowView, GrowWait } from "./types.ts";
-export { earthTiles, growBeats, growFrame, newTiles, planGrowth } from "./frames.ts";
+export { earthTiles, growBeats, growFrame, newTiles, planGrowth, puffAt } from "./frames.ts";
 export { waitFrame } from "./wait.ts";
 export { depthOf, drawFrame, drawShape } from "./draw.ts";
-export { materialOf } from "./look.ts";
+export { materialOf, SMOKE } from "./look.ts";

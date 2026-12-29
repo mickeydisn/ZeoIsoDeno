@@ -7,7 +7,8 @@ import { type MoveId, MOVES } from "../web/js/beasts/moves.ts";
 import { FOLK, type Kind, type Role } from "../web/js/beasts/catalog.ts";
 import { fieldTo, follow, wayLeft } from "../web/js/beasts/field.ts";
 import { Figure } from "../web/js/beasts/figure.ts";
-import { ARMS, BACK, BOOST_TIME, HIT, type Level, type Weapon, WEAPONS } from "../web/js/beasts/hero.ts";
+import { ALTAR, RUN } from "../web/js/beasts/seals.ts";
+import { ARMS, BACK, BOOST_TIME, CHARGED, HEAVY, HIT, type Level, LEVELS, type Weapon, WEAPONS } from "../web/js/beasts/hero.ts";
 import { RAGE } from "../web/js/beasts/minds.ts";
 import { type Grid, stands } from "../web/js/walk.ts";
 // @ts-types="npm:@types/three@0.128.0"
@@ -23,7 +24,7 @@ const court = (n: number) => plan("#".repeat(n), ...Array.from({ length: n - 2 }
 /** An arena with these beasts only. */
 function arena(grid: Grid, ...beasts: [Role, number, number][]): Arena {
   const w = new Arena({ id: "camp", seed: 1, size: "small", grid, start: { x: 1.5, y: 1.5 }, boosts: [] });
-  w.beasts = [];
+  w.beasts = [], w.seals = [];
   for (const [role, x, y] of beasts) w.add(role, { x, y }, 1);
   return w;
 }
@@ -44,6 +45,17 @@ Deno.test("the field goes round walls and cliffs, and up it is away", () => {
   assert(wayLeft(g, f, 2.5, 4.5) >= 5, "through the wall");
   const near = follow(g, f, 1.5, 4.5)!, far = follow(g, f, 1.5, 2.5, true)!;
   assert(wayLeft(g, f, near.x, near.y) < wayLeft(g, f, 1.5, 4.5) && wayLeft(g, f, far.x, far.y) > wayLeft(g, f, 1.5, 2.5));
+});
+
+Deno.test("the field goes round a fence, whichever of the two tiles it stands in", () => {
+  for (const [row, side] of [[2, 2], [3, 8]]) {
+    const g = court(9), walls = new Uint8Array(81);
+    for (let x = 1; x < 7; x++) walls[row * 9 + x] = side;
+    g.walls = walls;
+    const f = fieldTo(g, 2.5, 5.5);
+    assert(wayLeft(g, f, 2.5, 1.5) > 9, `${side}`);
+    assert(follow(g, f, 2.5, 2.5)!.x > 3);
+  }
 });
 
 Deno.test("a pack circles, and leaps one at a time", () => {
@@ -69,9 +81,9 @@ Deno.test("every move of the library is made, ends, and strikes one who stands s
       if (role === "boss" && ["fuse", "dive"].includes(id)) continue;
       const [w, b] = alone(role, id);
       let struck = 0, made = 0, was = "";
-      play(w, 14, 15, 14, () => (w.hero.life = 100, struck += w.taken() ? 1 : 0, made += b.state === id && was !== id ? 1 : 0, was = b.state));
-      // (one that needs a run-up is made once only: the beast is then beside the player)
-      assert(made > (id === "fuse" || MOVES[id].near > 0 ? 0 : 1) && b.last === id && struck > 0, `${role} ${id}: made ${made} times, struck ${struck}`);
+      // (one that needs a run-up is put back where it has it)
+      play(w, 14, 15, 14, () => (w.hero.life = 100, struck += w.taken() ? 1 : 0, made += b.state === id && was !== id ? 1 : 0, b.state === "fight" && b.cool <= 0 && b.near < MOVES[id].near && Object.assign(b, b.home), was = b.state));
+      assert(made > (id === "fuse" ? 0 : 1) && b.last === id && struck > 0, `${role} ${id}: made ${made} times, struck ${struck}`);
       assert([b.x, b.y, b.z, b.lift].every(Number.isFinite), id);
     }
   }
@@ -148,12 +160,14 @@ Deno.test("the player falls, sooner without armour and at the hard level", () =>
     assert(w.strike({ x: 4, y: 5 }, [5, 20]) && !w.strike({ x: 4, y: 5 }, [5, 20]), "struck twice at once");
     return w.hero.life;
   };
-  assertEquals([left("easy", false), left("normal", false), left("hard", false), left("normal", true)], [90, 85, 80, 92.5]);
+  const lost = (level: Level) => 20 * LEVELS[level].harm * FOLK.camp.harm, round = (n: number) => Math.round(n * 100) / 100;
+  assertEquals([left("easy", false), left("normal", false), left("hard", false), left("normal", true)].map(round), [100 - lost("easy"), 100 - lost("normal"), 100 - lost("hard"), 100 - lost("normal") / 2].map(round));
+  assert(lost("easy") < lost("normal") && lost("normal") < lost("hard"));
 });
 
-Deno.test("a boost is taken in passing and comes back; it ends when the boss and all the others fell", () => {
+Deno.test("a boost is taken in passing and comes back; it ends when the boss falls, and the others with it", () => {
   const w = new Arena({ id: "camp", seed: 1, size: "small", grid: court(12), start: { x: 1.5, y: 1.5 }, boosts: [{ boost: "speed", x: 5, y: 5 }] }), at = { x: 6.4, y: 5.5, z: 0, vx: 0, vy: 0 };
-  w.beasts = [];
+  w.beasts = [], w.seals = [];
   w.update(0.1, at);
   assert(w.hero.pace === 1, "taken before it came");
   w.update(9, null), w.update(0.1, at);
@@ -163,10 +177,93 @@ Deno.test("a boost is taken in passing and comes back; it ends when the boss and
   w.update(2, null);
   assert(w.gifts[0].away <= 0);
   const boss = w.add("boss", { x: 3, y: 3 }, 0), other = w.add("caster", { x: 9, y: 9 }, 1);
+  w.wound(w.add("hunter", { x: 9, y: 3 }, 2), 9999);
+  assert(!w.won);
   w.wound(boss, 9999);
-  assert(!w.won && other.life > 0, "won with a beast left");
-  w.wound(other, 9999);
-  assert(w.won);
+  assert(w.won && other.life === 0);
+});
+
+Deno.test("three seals hold the boss: a camp, an altar that waves come to, an elite; the last lets it out", () => {
+  const grid = court(60), w = new Arena({ id: "camp", seed: 3, size: "small", grid, start: { x: 30, y: 1.5 }, boosts: [] });
+  const boss = w.beasts.find((b) => b.role === "boss")!, [camp, altar, elite] = w.seals, waves = w.beasts.filter((b) => b.wave);
+  const at = (s: { x: number; y: number }, seconds: number) => play(w, seconds, s.x, s.y, () => (w.hero.life = 100));
+  assertEquals([camp.kind, altar.kind, elite.kind, waves.length], ["camp", "altar", "elite", 6]);
+  w.wound(boss, 50);
+  assertEquals([boss.shut, boss.life], [true, boss.whole]);
+  for (const b of w.beasts) if (b.group === 1) w.wound(b, 9999);
+  at({ x: 30, y: 2 }, 0.1);
+  assertEquals([camp.done, altar.done, elite.done, boss.shut], [true, false, false, true]);
+  const big = w.beasts.find((b) => b.size > 1)!;
+  assert(big.whole > 150 && big.kind.moves.length > FOLK.camp.brute.moves.length);
+  w.wound(big, 9999), at({ x: 30, y: 2 }, 0.1);
+  assert(elite.done && boss.shut && waves.every((b) => b.state === "away"));
+  at(altar, ALTAR.seconds * 0.5);
+  const half = altar.share;
+  assert(half > 0.45 && half < 0.55 && waves.filter((b) => b.state !== "away").length === 4, `${half}`);
+  at({ x: 30, y: 2 }, 1), assertEquals(altar.share, half);
+  at(altar, ALTAR.seconds * 0.52);
+  assert(altar.done && !boss.shut && waves.every((b) => b.state !== "away"));
+  w.wound(boss, 50), assert(boss.life < boss.whole);
+  w.reset();
+  assert(boss.shut && w.seals.every((s) => !s.done && !s.share) && waves.every((b) => b.state === "away" && b.lift < -2));
+});
+
+Deno.test("the light is followed from place to place, and goes back to the first when one is too slow", () => {
+  const w = new Arena({ id: "foundry", seed: 3, size: "medium", grid: court(60), start: { x: 30, y: 1.5 }, boosts: [] }), s = w.seals.find((s) => s.kind === "run")!;
+  assertEquals(w.seals.map((s) => s.kind), [...FOLK.foundry.seals, "camp"], "a larger one has one camp more");
+  const at = (p: { x: number; y: number }, seconds: number) => play(w, seconds, p.x, p.y, () => (w.hero.life = 100));
+  at(s.first, 0.05);
+  assertEquals([s.waves, s.x, s.y], [1, s.spots[1].x, s.spots[1].y]);
+  at({ x: 30, y: 2 }, s.left + 0.1);
+  assertEquals([s.waves, s.x, s.y], [0, s.first.x, s.first.y]);
+  for (const p of s.spots) at(p, 0.05);
+  assert(s.done && s.spots.length === RUN.places);
+  w.reset();
+  assertEquals([s.done, s.waves, s.x], [false, 0, s.first.x]);
+});
+
+Deno.test("a dodge goes through blows, not twice at once; at the last moment it stuns the one that struck", () => {
+  const prey = { x: 8, y: 8, z: 0, vx: 0, vy: 0 };
+  for (const role of ["brute", "boss"] as Role[]) {
+    const w = arena(court(16), [role, 8, 9.6]), b = w.beasts[0];
+    b.kind = { ...b.kind, trail: false }, b.state = "stunned", b.daze = 99;
+    w.update(0.001, prey);
+    w.raise(b, prey, 1, () => true, 0.2, [5, 20]);
+    for (let t = 0; t < 6; t++) w.update(1 / 60, prey);
+    assert(w.dodge(0) && !w.dodge(0));
+    let fine = 0;
+    b.state = "fight", b.cool = 9;
+    // it has rolled out of the marks when they rise
+    for (let t = 0; t < 20; t++) w.update(1 / 60, { ...prey, x: Math.min(11, 8 + t * 0.25) }), fine += w.evaded ? 1 : 0;
+    assertEquals([w.hero.life, fine, b.state, b.daze < 2], [100, 1, "stunned", true], role);
+    assert(w.dodge(0), "a fine one gives the next at once");
+  }
+  const w = arena(court(16));
+  w.update(0.001, prey), w.dodge(0);
+  for (let t = 0; t < 30; t++) w.update(1 / 60, prey);
+  assert(!w.dodge(0) && w.strike({ x: 7, y: 8 }, [5, 20]), "it lasts too long");
+});
+
+Deno.test("held, the strike gathers: a charged blow all round, that breaks a shield and stuns the large ones", () => {
+  const w = arena(court(16), ["brute", 8, 9.6], ["brute", 8, 6.4]), [front, back] = w.beasts, prey = { x: 8, y: 8, z: 0, vx: 0, vy: 0 };
+  const still = () => w.beasts.forEach((b) => (b.state = "fight", b.cool = 9, b.clock = 0, Object.assign(b, b.home)));
+  const step = (held: boolean, once = false) => (w.hero.life = 100, w.hold(held, once, Math.PI / 2, 1 / 60), w.update(1 / 60, prey));
+  front.kind = { ...front.kind, shield: true }, back.kind = { ...back.kind, shield: false };
+  w.update(0.001, prey), step(true, true);
+  for (let t = 0; t < 70; t++) still(), front.heading = -Math.PI / 2, step(true);
+  // the first blow came at once, on the shield
+  assertEquals([front.whole - front.life, back.whole - back.life], [HIT * 0.1, 0]);
+  assert(w.hero.charge >= CHARGED);
+  still(), front.heading = -Math.PI / 2, step(false);
+  for (let t = 0; t < 12; t++) step(false);
+  assertEquals([front.whole - front.life, back.whole - back.life], [HIT * (0.1 + HEAVY.harm), HIT * HEAVY.harm]);
+  assertEquals([front.state, back.state], ["stunned", "stunned"]);
+  // let go too soon: nothing more
+  const life = front.life;
+  for (let t = 0; t < 40; t++) step(false);
+  for (let t = 0; t < 10; t++) step(true);
+  for (let t = 0; t < 30; t++) step(false);
+  assertEquals(front.life, life);
 });
 
 Deno.test("a charge goes on past the player, and a wall stuns it", () => {

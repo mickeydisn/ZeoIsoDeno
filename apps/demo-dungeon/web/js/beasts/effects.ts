@@ -6,6 +6,8 @@
 import * as THREE from "three";
 import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
 import { grown } from "../pack.ts";
+import { CHARGED } from "./hero.ts";
+import { ALTAR, type Seal } from "./seals.ts";
 import { type Arena, type Beast, type Gift, type Hit, RED, STAY, TOLD } from "./arena.ts";
 
 const MOST = 5000;
@@ -29,14 +31,14 @@ const SIGNS: Record<Boost, string[]> = {
 /** Seconds a boost takes to come out of the ground, and before that its court calls it. */
 const COMES = 0.6, CALLS = 1.5;
 /** The figures of the blows, three cubes by five. */
-const DIGITS = ["####.##.##.####", ".#.##..#..#.###", "###..#####..###", "###..####..####", "#.##.####..#..#", "####..###..####", "####..####.####", "###..#..#.#..#.", "####.#####.####", "####.####..####"];
+export const DIGITS = ["####.##.##.####", ".#.##..#..#.###", "###..#####..###", "###..####..####", "#.##.####..#..#", "####..###..####", "####..####.####", "###..#..#.#..#.", "####.#####.####", "####.####..####"];
 /** Along the screen, on the ground. */
 const SIDE = Math.SQRT1_2;
 const CUBE = new THREE.BoxGeometry(1, 1, 1);
 const FLAT = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
 
 /** Many cubes drawn at once, laid again for each picture. */
-class Cubes {
+export class Cubes {
   readonly mesh: THREE.InstancedMesh;
   private n = 0;
   private at = new THREE.Vector3();
@@ -92,7 +94,7 @@ export class Effects {
     this.group.add(this.solid.mesh, this.light.mesh);
   }
 
-  draw({ folk, zones, shots, bits, beasts, gifts, hits, hero, prey, time }: Arena): void {
+  draw({ folk, zones, shots, bits, beasts, gifts, hits, hero, prey, time, seals, ready, won }: Arena): void {
     const { solid, light, body, glow, white } = this;
     body.set(folk.colors[0]), glow.set(folk.colors[1]);
     solid.start(), light.start();
@@ -125,20 +127,55 @@ export class Effects {
     }
     for (const b of beasts) if (b.role === "boss" && b.phase === 2 && b.life > 0 && b.lift > -0.5) this.halo(b, time);
     for (const k of hits) this.hit(k);
+    const shut = seals.filter((s) => !s.done);
+    if (ready && !won) {
+      for (const s of shut) this.seal(s, time);
+      const boss = beasts.find((b) => b.shut);
+      if (boss) this.cage(boss, shut.length, time);
+    }
     if (prey) {
       // the weapon it holds for a while turns round its feet
       if (hero.weapon !== "sword") for (let i = 0; i < 6; i++) {
         const a = time * 4 + i / 6 * 2 * Math.PI;
         light.add(prey.x + Math.cos(a) * 0.5, prey.y + Math.sin(a) * 0.5, prey.z + 0.08, 0.1, 0.05, this.tints[hero.weapon], a);
       }
-      // the last ones are pointed at
-      const left = beasts.filter((b) => b.life > 0);
-      if (left.length && left.length <= 3) {
-        const to = left.reduce((a, b) => b.near < a.near ? b : a), a = Math.atan2(to.y - prey.y, to.x - prey.x), c = Math.cos(a), s = Math.sin(a), beat = 0.08 * Math.sin(time * 6);
+      // the strike is held: strength gathers, then it is all there
+      if (hero.charge > 0.12) {
+        const k = Math.min(1, hero.charge / CHARGED), full = k === 1, r = full ? 0.62 + 0.05 * Math.sin(time * 20) : 1.5 - 0.9 * k;
+        for (let i = 0; i < 10; i++) {
+          const a = time * (full ? 9 : 5) + i / 10 * 2 * Math.PI;
+          light.add(prey.x + Math.cos(a) * r, prey.y + Math.sin(a) * r, prey.z + 0.15 + 0.5 * k, 0.07 + 0.08 * k, 0.07 + 0.08 * k, full ? this.gold : this.pale, a);
+        }
+      }
+      // the nearest seal is pointed at, then the boss
+      const goals = won ? [] : (shut.length ? shut : beasts.filter((b) => b.role === "boss" && b.life > 0)).map((s) => ({ x: s.x, y: s.y, near: Math.hypot(s.x - prey.x, s.y - prey.y) }));
+      if (goals.length) {
+        const to = goals.reduce((a, b) => b.near < a.near ? b : a), a = Math.atan2(to.y - prey.y, to.x - prey.x), c = Math.cos(a), s = Math.sin(a), beat = 0.08 * Math.sin(time * 6);
         if (to.near > 5) for (const [u, v] of [[1.5, 0], [1.3, 0.15], [1.3, -0.15], [1.1, 0.3], [1.1, -0.3]]) light.add(prey.x + c * (u + beat) - s * v, prey.y + s * (u + beat) + c * v, prey.z + 0.12, 0.16, 0.06, this.gold, a);
       }
     }
     solid.end(), light.end();
+  }
+  /** Where a seal is, and how much of it is done: a light over it, and a ring that fills. */
+  private seal(s: Seal, time: number): void {
+    const { light } = this, r = s.kind === "altar" ? ALTAR.reach : s.kind === "camp" ? 1.6 : 0.95, n = Math.round(r * 14), beat = 0.5 + 0.5 * Math.sin(time * 4);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 2 * Math.PI, on = i / n < (s.kind === "run" && s.waves ? s.left * 0.25 : s.share);
+      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.06, on ? 0.26 : 0.15, on ? 0.12 : 0.04, on ? this.gold : this.pale, a);
+    }
+    // over the head of the elite, over the ground elsewhere
+    const low = s.kind === "elite" ? 1.9 : 0.7;
+    for (let i = 0; i < 9; i++) light.add(s.x, s.y, s.z + low + i * 0.3, (0.2 - i * 0.016) * (0.8 + 0.3 * beat), 0.2, this.gold, time * 2 + i * 0.5);
+    // the altar itself
+    if (s.kind === "altar") for (let i = 0; i < 3; i++) this.solid.add(s.x, s.y, s.z + 0.1 + i * 0.17, 0.9 - i * 0.22, 0.17, this.low, i % 2 ? Math.PI / 4 : 0);
+  }
+  /** The bars round the boss: a part of them goes with each seal. */
+  private cage(b: Beast, seals: number, time: number): void {
+    const n = seals * 5;
+    for (let i = 0; i < n; i++) {
+      const a = time * 0.35 + i / n * 2 * Math.PI, x = b.x + Math.cos(a) * 1.25, y = b.y + Math.sin(a) * 1.25;
+      for (let k = 0; k < 7; k++) this.light.add(x, y, b.z + 0.1 + k * 0.28, 0.13, 0.24, k === 6 ? this.pale : this.gold, a);
+    }
   }
   /** A blow that landed: a star of cubes that opens, and what it took, which rises. All along the screen. */
   private hit({ x, y, h, harm, age, on }: Hit): void {
@@ -243,7 +280,7 @@ export class Bubble {
   readonly sprite = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true }));
   private shown = "";
 
-  constructor(private beast: Beast, private tall: number) {
+  constructor(private beast: Pick<Beast, "x" | "y" | "z" | "lift" | "emoji" | "said" | "role">, private tall: number) {
     this.sprite.renderOrder = 10;
     this.sprite.visible = false;
   }

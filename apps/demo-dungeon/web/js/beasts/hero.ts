@@ -5,9 +5,9 @@ import type { Role } from "./catalog.ts";
 export type Level = "easy" | "normal" | "hard";
 /** What a level of difficulty changes: the life of the beasts, the harm they do, how soon they strike again. */
 export const LEVELS: Record<Level, { name: string; life: number; harm: number; haste: number }> = {
-  easy: { name: "Facile", life: 0.7, harm: 0.5, haste: 0.8 },
+  easy: { name: "Facile", life: 0.7, harm: 0.35, haste: 0.8 },
   normal: { name: "Normal", life: 1, harm: 0.75, haste: 1 },
-  hard: { name: "Difficile", life: 1.25, harm: 1, haste: 1.2 },
+  hard: { name: "Difficile", life: 1.15, harm: 0.85, haste: 1.2 },
 };
 /** The life of each beast, at the normal level; a blow of the player takes HIT. */
 export const LIFE: Record<Role, number> = { hunter: 30, brute: 70, caster: 40, boss: 620 };
@@ -55,6 +55,11 @@ export const FASTER = 1.35, STRONGER = 2, TOUGHER = 0.5, CARE = 50;
 /** Seconds before a boost is back in its court (as long as it lasts, or more), and tiles from which it is taken. */
 export const BACK: Record<Boost, number> = { speed: 14, damage: 16, armor: 18, life: 20, ...each(18) }, TAKE = 1.3;
 
+/** A dodge: seconds and tiles a second of the roll, seconds nothing touches the player, seconds until the next one. */
+export const DODGE = { time: 0.26, speed: 15, ghost: 0.32, rest: 0.9 };
+/** The strike held so many seconds makes a charged blow: it takes so much more, reaches farther, stuns, breaks a shield. */
+export const CHARGED = 0.55, HEAVY = { harm: 4, reach: 1.25, stuns: 1 };
+
 export class Hero {
   life = HERO_LIFE;
   /** Seconds each boost still lasts. */
@@ -64,11 +69,21 @@ export class Hero {
   angle = 0;
   /** What it strikes with in this blow. */
   held: Weapon = "sword";
+  /** Whether this blow is a charged one; seconds the strike has been held for the next. */
+  heavy = false;
+  charge = 0;
+  /** Seconds since its last dodge began, and which way it went. */
+  dodge = 9;
+  way = 0;
   /** Seconds since it was last struck. */
   struck = 9;
 
   get dead(): boolean {
     return this.life <= 0;
+  }
+  /** It rolls, and nothing touches it. */
+  get ghost(): boolean {
+    return this.dodge < DODGE.ghost;
   }
   has = (b: Boost): boolean => this.boosts[b] > 0;
   get pace(): number {
@@ -90,11 +105,11 @@ export class Hero {
   /** Loses life; how much. */
   suffer(harm: number): number {
     const lost = harm * (this.has("armor") ? TOUGHER : 1);
-    this.life = Math.max(0, this.life - lost), this.struck = 0;
+    this.life = Math.max(0, this.life - lost), this.struck = this.charge = 0;
     return lost;
   }
   update(dt: number): void {
-    this.struck += dt;
+    this.struck += dt, this.dodge += dt;
     for (const b of Object.keys(this.boosts) as Boost[]) this.boosts[b] = Math.max(0, this.boosts[b] - dt);
     if (this.swing !== null && (this.swing += dt) >= WEAPONS[this.held].long) this.swing = null;
   }

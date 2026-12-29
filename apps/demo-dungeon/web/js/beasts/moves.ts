@@ -122,7 +122,7 @@ const LIBRARY = {
       b.pose = { name: b.anim, at: 1.5 };
       const went = w.go(b, b.aim, 16, dt);
       w.puff(b, b.z + 0.2, 1, 1, true);
-      if (b.near < 0.8 + b.half * 0.4) w.strike(b.from, hurts(b, [6, 10], [8, 15]));
+      if (b.near < 0.8 + b.half * 0.4) w.strike(b.from, hurts(b, [6, 10], [8, 15]), b.id);
       if (went > 0.4 && Math.hypot(b.aim.x - b.x, b.aim.y - b.y) > 0.1 && b.clock < 0.8) return false;
       if (!big(b) || b.step >= 5 || !w.prey) return true;
       next(b), MOVES.dash.start(b, w);
@@ -237,7 +237,7 @@ const LIBRARY = {
       }
       const went = w.go(b, b.aim, 10.5, dt);
       loop(b, "Run", dt, 1.6), w.puff(b, b.z + 0.1, big(b) ? 2 : 1, 1);
-      if (b.near < (big(b) ? 1.3 : 0.95)) w.strike(b.from, hurts(b, [9, 18], [10, 22]));
+      if (b.near < (big(b) ? 1.3 : 0.95)) w.strike(b.from, hurts(b, [9, 18], [10, 22]), b.id);
       if (went < 0.4) return w.puff(b, b.z + 0.6, 18, 3.2), daze(b, 2), true;
       return Math.hypot(b.aim.x - b.x, b.aim.y - b.y) < 0.1 || b.clock > 1.4;
     },
@@ -300,7 +300,7 @@ const LIBRARY = {
       b.heading = b.clock * 17;
       const edge = point(b, b.heading, reach * 0.8);
       w.puff(edge, b.z + 0.5, 1, 0.8, true);
-      if (b.near < reach) w.strike(b, hurts(b, [8, 14], [9, 18]));
+      if (b.near < reach) w.strike(b, hurts(b, [8, 14], [9, 18]), b.id);
       if (b.clock < 2.6) return false;
       daze(b, big(b) ? 1.4 : 1.9);
       return true;

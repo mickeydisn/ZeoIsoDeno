@@ -1,0 +1,69 @@
+/// <reference lib="dom" />
+/** What there is to know of a game before one plays it: a sign and a line each, those of the buttons one will see. */
+import { COUNTS as GUARDS, POSTS, SENSES, TURRET } from "./stealth/guards.ts";
+import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
+import { FIRE_QUARTERS, type QuarterId, STUFF, type Stuff } from "./fire/quarters.ts";
+import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
+import { FOLK, type SealKind } from "./beasts/catalog.ts";
+import { giftName } from "./fire/gifts.ts";
+import { MARKS } from "./haul/draw.ts";
+import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
+import { h } from "../../../../libs/web/dom.ts";
+import { glyph } from "./ending.ts";
+import type { Choice } from "./meta/app.ts";
+import type { Place } from "./meta/places.ts";
+
+type Line = [sign: string, says: string, color?: string];
+const HOW: Record<Place["game"], Line[]> = {
+  dungeon: [
+    ["sword", "Frappe. Garde appuyé pour un coup chargé"],
+    ["roll", "Esquive au tout dernier moment : le monstre est sonné"],
+    ["seal", "Brise les sceaux, puis bats le boss. La flèche à tes pieds montre le chemin", "#b8a4ff"],
+  ],
+  mission: [
+    ["eye", "Reste hors des faisceaux. Dans la partie pâle, accroupi, on ne te voit pas", "#58e07a"],
+    ["sneak", "Accroupi : lent, mais silencieux"],
+    ["stone", "Un caillou attire ceux qui l’entendent"],
+    ["box", "À chaque objet pris, ils accélèrent", "#ffd23c"],
+  ],
+  fire: [
+    ["drop", "Garde appuyé près d’un feu : le jet vise tout seul. Remplis ta cuve aux puits bleus", "#5ab4ff"],
+    ["people", "Colonne orange : quelqu’un appelle. Ramène-le à la porte verte", "#ff9a3c"],
+    ["wave", "Barre jaune pleine : la grande vague éteint tout autour de toi", "#ffd23c"],
+    ["house", "Perdu si la moitié des maisons brûle, ou si trop d’habitants disparaissent", "#ff5a4d"],
+    ["flame", "Baril rouge près d’un feu : arrose-le ou recule, il explose", "#ff5a4d"],
+  ],
+  haul: [
+    ["take", "Suis les flèches jaunes : prends les colis", MARKS.take],
+    ["put", "Suis les flèches vertes : pose-les", MARKS.put],
+    ["timer", "Chaque livraison te rend du temps. Sans traîner, les points montent jusqu’à ×5"],
+  ],
+};
+const DOES = { burst: "explose après un compte à rebours", embers: "sème des pages en feu", shock: "électrocute tant que le courant n’est pas coupé", again: "reprend feu : arrose deux fois" };
+
+const SEALS: Record<SealKind, string> = {
+  camp: "Sceau du camp : bats tous ceux qui le gardent", altar: "Sceau de l’autel : reste dans le cercle pendant les vagues",
+  elite: "Sceau de l’élite : bats le grand monstre", run: "Sceau de lumière : touche-la, puis suis-la avant qu’elle s’éteigne",
+};
+
+/** The lines that only that place has. */
+function own(p: Place, pick: Choice): Line[] {
+  if (p.game === "dungeon") {
+    const { says, seals } = FOLK[p.id as DungeonId];
+    return [["sword", says, "#ff8a5a"], ...[...new Set(seals)].map((s): Line => ["seal", SEALS[s], "#b8a4ff"])];
+  }
+  if (p.game === "mission") {
+    const { guards, loot } = POSTS[p.id as OutpostPeople];
+    return [["box", `À prendre : ${GUARDS[pick.size].loot} ${loot}`, "#ffd23c"], ...guards.map((g): Line => ["eye", `${g.name} : ${SENSES[g.sense].says}`, SENSES[g.sense].color]), ["eye", `Tourelle : ${TURRET.says}`, TURRET.color]];
+  }
+  if (p.game === "fire") {
+    const { says, stuff, gifts, age } = FIRE_QUARTERS[p.id as QuarterId], bad = [...new Set(Object.values(stuff))].filter((s): s is Stuff => !!s && !!STUFF[s].does);
+    return [["flame", says, "#ff7a4a"], ...bad.map((s): Line => ["flame", `${STUFF[s].name} : ${DOES[STUFF[s].does!]}`, STUFF[s].color]), ["star", `À ramasser : ${gifts.map((g) => giftName(g, age).toLowerCase()).join(", ")}`, "#ffffff"]];
+  }
+  if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"]];
+  return [];
+}
+const line = ([sign, says, color]: Line): HTMLElement => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says));
+/** `all`: what is special to the place too. */
+export const howTo = (p: Place, pick: Choice, all: boolean): HTMLElement =>
+  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));

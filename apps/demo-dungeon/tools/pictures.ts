@@ -1,13 +1,47 @@
 /**
- * The pictures of the home panel, to make again when the drawings of the dungeons change:
+ * The pictures of the home panel, to make again when the drawings of the dungeons, of the outposts of the research quarters or of the workshops and stores change:
  *   deno run -A --no-check --no-lock --config deno.json apps/demo-dungeon/tools/pictures.ts [ids,…]
  */
 import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { dungeonPicture } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { dungeonPicture, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { projectModel, renderMesh } from "@iso-engine/asset/voxelEnv/render.ts";
+import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
+import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { encodePng } from "@iso-engine/raster/png.ts";
+import type { Raster } from "@iso-engine/raster/raster.ts";
+import { haulPack, researchKits } from "../kits.ts";
+import { isQuarter, QUARTER_IDS, type QuarterId } from "../web/js/fire/quarters.ts";
+import { drawings, growQuarter, type Kits, quarterStage } from "../web/js/fire/stage.ts";
+import { HAUL_IDS, isHaul } from "../web/js/haul/places.ts";
+import { growHaul, haulDrawings, haulStage } from "../web/js/haul/stage.ts";
+import { growOutpost, type OutpostStage, outpostStage, PEOPLES } from "../web/js/outpost.ts";
 
-for (const id of Deno.args[0]?.split(",") ?? Object.keys(DUNGEONS)) {
-  const { raster } = dungeonPicture(id, 3, 560, "small");
+const kits = await researchKits(new URL("../../../iso-config/asset-voxel-building-kit", import.meta.url).pathname) as Kits;
+const small: Record<"outpost" | "quarter", (id: string, seed: number) => OutpostStage> = {
+  outpost: (id, seed) => outpostStage([...growOutpost(id as OutpostPeople, seed, "small", "flat")].at(-1)!, seed),
+  quarter: (id, seed) => quarterStage(id as QuarterId, seed, [...growQuarter(id as QuarterId, seed, "small", "flat")].at(-1)!, drawings(id as QuarterId, kits)),
+};
+
+const rules = new URL("../../../iso-config/game-rules", import.meta.url).pathname, all = new URL("../../../iso-config/asset-voxel-building-kit", import.meta.url).pathname;
+
+/** A small place on level ground, `width` px wide. */
+function placePicture({ tiles }: OutpostStage, width: number): Raster {
+  type V = [number, number, number];
+  const low = tiles[0].level;
+  const all = tiles.flatMap((t) => t.faces.map((f) => ({ color: f.color, pts: f.pts.map(([x, y, z]): V => [x + t.x, y + t.y, z - low * LEVEL_Z]) })));
+  const box = (faces: typeof all) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const f of faces) for (const [x, y] of f.pts.map((p) => projectModel(p, 0))) x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
+    return { x0, y0, w: x1 - x0, h: y1 - y0 };
+  };
+  const k = (width - 24) / box(all).w, small = all.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): V => [x * k, y * k, z * k]) })), { x0, y0, w, h } = box(small);
+  return renderMesh(facesToMesh(small.map((f) => ({ pts: f.pts, role: "" })), (_f, i) => small[i].color), { supersample: 2 }, { w: Math.ceil(w) + 24, h: Math.ceil(h) + 24, dx: 12 - x0, dy: 12 - y0 });
+}
+
+for (const id of Deno.args[0]?.split(",") ?? [...Object.keys(DUNGEONS), ...PEOPLES, ...QUARTER_IDS, ...HAUL_IDS]) {
+  const raster = id in DUNGEONS ? dungeonPicture(id, 3, 560, "small").raster 
+    : isHaul(id) ? placePicture(haulStage(id, 3, growHaul(id, 3, "small", "flat").at(-1)!, haulDrawings(id, (await haulPack(id, all, rules)).kits as Kits)), 560)
+    : placePicture(small[isQuarter(id) ? "quarter" : "outpost"](id, 3), 560);
   await Deno.writeFile(new URL(`../web/img/${id}.png`, import.meta.url), await encodePng(raster));
   console.log(id, raster.width, raster.height);
 }

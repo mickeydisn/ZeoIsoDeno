@@ -14,7 +14,7 @@ export function state(b: Beast, name: string): void {
 export function daze(b: Beast, seconds: number): void {
   state(b, "stunned"), b.daze = seconds;
 }
-export function loop(b: Beast, name: string, dt: number, fast = 1): void {
+export function loop(b: Pick<Beast, "pose">, name: string, dt: number, fast = 1): void {
   if (b.pose.name !== name) b.pose = { name, at: 0 };
   b.pose.at = (b.pose.at + (PACE[name] ?? 5) * fast * dt) % 4;
 }
