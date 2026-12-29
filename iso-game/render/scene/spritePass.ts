@@ -16,6 +16,7 @@ import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
+import { SMALL } from "./effects/pass.ts";
 import type { Trail } from "./effects/trail.ts";
 import type { LightFaces, Stand } from "./lightFaces.ts";
 import { LAMP_WIDE } from "./mood.ts";
@@ -174,7 +175,7 @@ export class SpritePass {
     this.who = player;
     this.dark = list.mood.night > 0.01;
     this.lit = this.dark || this.sun ? this.faces : null;
-    if (this.lit) this.lit.sun = this.sun;
+    if (this.lit) this.lit.sun = this.sun, this.lit.day = !this.dark;
     this.lit?.begin(screen, this.facePx);
     this.hillsNow.clear();
     this.before.clear();
@@ -274,7 +275,7 @@ export class SpritePass {
     }
     for (const t of [...found].sort((a, b) => b.x + b.y - a.x - a.y)) {
       const cell = this.sheets.named(t.key), z = t.z + t.up / LEVEL_PX;
-      const stand = cell && this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z);
+      const stand = cell && this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z, undefined, undefined, t);
       if (stand) this.lit!.lay(stand, screen.zoom, 0, 0, screen.w, screen.h);
     }
   }
@@ -286,8 +287,9 @@ export class SpritePass {
       for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
         if (!this.ground.holds(cx, cy) || !screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
         for (const t of this.land.square(cx, cy)?.things ?? []) {
+          if (this.lit!.laid(t)) continue;
           const cell = this.sheets.named(t.key), z = t.z + t.up / LEVEL_PX;
-          if (cell) this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z);
+          if (cell) this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z, undefined, undefined, t);
         }
       }
     }
@@ -348,6 +350,11 @@ export class SpritePass {
 
   /** `again`: it is in the picture of the land already, drawn once more before a sprite. */
   private landThing(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined, again = false): void {
+    this.thing = t;
+    this.landOne(screen, t, player, again);
+    this.thing = null;
+  }
+  private landOne(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined, again: boolean): void {
     const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
@@ -422,6 +429,7 @@ export class SpritePass {
     if (s.id === this.who) this.feet = { x: x + 0.5, y: y + 0.5, z };
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
+    if (!this.art && screen.w * screen.h < SMALL && (x % 1 || y % 1)) this.snap = [Math.round(sx) - sx, Math.round(sy) - sy];
     if (s.outline) {
       const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
       for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
@@ -442,6 +450,7 @@ export class SpritePass {
       if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, seen);
       this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, seen, whole);
     }
+    this.snap = [0, 0];
     if (shown && this.ground.far) {
       this.patches[patch] = this.patchSince(first);
       this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h, patch);
@@ -556,6 +565,10 @@ export class SpritePass {
 
   /** Pixel art: every picture on whole px. */
   art = false;
+  /** Px the sprite being drawn is moved by. In a small picture who walks goes by whole px, or his px would melt into one another a little more, a little less, at each step. */
+  private snap: [number, number] = [0, 0];
+  /** The thing of the land being drawn. */
+  private thing: LandThing | null = null;
 
   /** The zoom as the eye sees it, for what is left out when small: in pixel art the buffer's does not tell. */
   private sight(screen: SceneScreen): number {
@@ -567,6 +580,7 @@ export class SpritePass {
     if (this.half > 1) cell = this.halfOf(cell);
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
     const [ax, ay] = cellAnchor(cell.shape, w, h), X = x, Y = y;
+    x += this.snap[0], y += this.snap[1];
     if (this.art) {
       // the whole picture moves to a whole px: its px stay those of the canvas, its strips are cut between them
       const l = x + (box.x0 - ax) * q, t = y + (box.y0 - ay) * q;
@@ -599,7 +613,7 @@ export class SpritePass {
   /** What the lamps see of a picture: nothing by day, nor of one seen through. */
   /** What is seen through (before the player, behind a hill) keeps its shadow, or it would go and come as one walks. */
   private standOf(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number, X = x, Y = y): Stand | null {
-    const stand = this.lit && this.level !== null && !this.faint ? this.lit.stand(screen, cell, x, y, w, h, this.level, X, Y) : null;
+    const stand = this.lit && this.level !== null && !this.faint ? this.lit.stand(screen, cell, x, y, w, h, this.level, X, Y, this.thing) : null;
     return alpha > 0.5 ? stand : null;
   }
 

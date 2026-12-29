@@ -49,7 +49,7 @@ const f = (v: number) => v.toFixed(4);
 
 const LAMP = `
 uniform highp sampler2D faces, tops, feet, levels;
-uniform vec2 origin, size;
+uniform vec2 origin, size, lead;
 uniform float zoom, radius, px, squash, soft, wide;
 uniform vec3 lamp, color;
 // the corner of the map of the tops, its side in tiles (0: none); its level, its highest
@@ -102,7 +102,7 @@ void main() {
   ivec2 p = ivec2(uv * size);
   vec3 face = floor(texelFetch(faces, p, 0).rgb * 255. + .5);
   int way = int(face.r);
-  vec2 at = (vec2(p) + .5) * px;
+  vec2 at = (vec2(p) + .5) * px - lead;
   float z = way == 0 ? lamp.z : (face.g * 256. + face.b) / ${f(LEVEL_STEPS)};
   if (way > 0 && behind(place(at, z), z)) way = 0, z = lamp.z;
   vec2 centre = origin + vec2((lamp.x - lamp.y) * ${f(SX)}, -(lamp.x + lamp.y) * ${f(SY)} - lamp.z * ${f(LEVEL_PX)}) * zoom;
@@ -151,7 +151,7 @@ export class LampLight {
 
   /** Over `to` (null: the canvas), `w` x `h`, one px for `px` of the scene. `soft` null: pixel art. */
   draw(to: Target | null, w: number, h: number, px: number, scene: LampScene, faces: Faces | null, soft: Soft | null): void {
-    const { gl } = this, { zoom } = scene, known = faces?.w === w && faces.h === h ? faces : null, tops = known?.tops ?? null;
+    const { gl } = this, { zoom } = scene, known = faces?.w === w && faces.h === h ? faces : null, tops = known?.tops ?? null, [X, Y] = faces?.lead ?? [0, 0];
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.faces);
     if (known) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, known.data);
@@ -168,12 +168,12 @@ export class LampLight {
     gl.enable(gl.SCISSOR_TEST);
     const textures = { faces: this.faces, tops: this.tops, feet: this.feet, levels: this.levels };
     const same = {
-      origin: [scene.ox, scene.oy], size: [w, h], zoom, px, soft: soft ? 1 : 0,
+      origin: [scene.ox, scene.oy], size: [w, h], lead: [X, Y], zoom, px, soft: soft ? 1 : 0,
       map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
     };
     for (const { x, y, rx, ry, at, r, rgb = WHITE } of scene.lamps) {
-      const left = Math.max(0, Math.floor((x - rx) / px)), right = Math.min(w, Math.ceil((x + rx) / px));
-      const top = Math.max(0, Math.floor((y - ry - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y + ry + BELOW * zoom) / px));
+      const left = Math.max(0, Math.floor((x + X - rx) / px)), right = Math.min(w, Math.ceil((x + X + rx) / px));
+      const top = Math.max(0, Math.floor((y + Y - ry - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y + Y + ry + BELOW * zoom) / px));
       if (right <= left || bottom <= top) continue;
       // the rows of the canvas are counted from its foot
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);

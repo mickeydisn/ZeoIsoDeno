@@ -43,7 +43,7 @@ Deno.test("on: drawn apart, then copied; at rest only the effects are drawn, 30 
     fx.set({ on: true, strength: "normal" });
     const ctx = fx.begin(800, 600)!;
     fx.things(), fx.join(), fx.end(page, DRAWN, 1000);
-    assertEquals([ctx.canvas.width, made()], [800, 3], "the scene, what stands, its shape");
+    assertEquals([ctx.canvas.width, made()], [800, 2], "the scene, and what stands: in a small picture it is its own shape");
     assertEquals([drawn, pass.draws], [["card"], 1]);
     assertEquals([fx.again(page, 1010), fx.again(page, 1040), pass.draws], [null, screen, 2]);
     assert(fx.begin(400, 300) === ctx && fx.again(page, 2000) === null, "a new size waits for the scene");

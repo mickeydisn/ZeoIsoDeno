@@ -19,7 +19,7 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops" | "trail" | "calm" | "heats"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "lampLead" | "tops" | "trail" | "calm" | "heats"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
@@ -172,6 +172,11 @@ export class SceneEffects {
     const { stand, size: { w, h } } = this, k = this.less, sw = Math.ceil(w / k), sh = Math.ceil(h / k);
     this.scene!.globalAlpha = 1;
     this.scene!.drawImage(stand!.canvas, 0, 0);
+    if (k === 1) {
+      // as large: it is its own shape, no copy is made
+      if (this.plantsOf) stand!.drawImage(this.grown!.canvas, 0, 0);
+      return;
+    }
     this.small = sized(this.small, sw, sh, true);
     this.small.globalCompositeOperation = "copy";
     this.small.imageSmoothingEnabled = !this.pixel;
@@ -208,7 +213,7 @@ export class SceneEffects {
   }
 
   private present(to: Ctx, now: number, whole: boolean, wait?: number): boolean {
-    const { pass, scene, small, drawn, look } = this;
+    const { pass, scene, drawn, look } = this, small = this.less === 1 ? this.stand : this.small;
     if (!pass || !scene || !small || !drawn || !look) return false;
     const rain = drawn.mood.rain ?? 0, heats = this.wanted.hotAir === false ? [] : drawn.heats;
     // a pause does not dry it at once

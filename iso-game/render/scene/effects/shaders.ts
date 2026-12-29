@@ -13,13 +13,28 @@ const DEEPEST = 16;
 export const HEATS = 12;
 
 /** The numbers of chance the programs share. */
+/** The soft grain comes again after so many of its cells. */
+export const GRAINS = 256;
 const NOISE = `
+uniform sampler2D grains;
 float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
-}`;
+  // the numbers of hash() held in a picture: one look, the card mixes the four itself
+  return texture(grains, (i + f * f * (3. - 2. * f) + .5) / GRAINS.).r;
+}`.replace("GRAINS", String(GRAINS));
+
+/** hash() of the shaders for each whole x, y under GRAINS. */
+export function grains(): Float32Array<ArrayBuffer> {
+  const part = (v: number) => v - Math.floor(v), out = new Float32Array(GRAINS * GRAINS);
+  for (let j = 0, k = 0; j < GRAINS; j++) {
+    for (let i = 0; i < GRAINS; i++, k++) {
+      const x = part(i * .1031), y = part(j * .1030), d = x * (y + 33.33) + y * (x + 33.33);
+      out[k] = part((x + d + y + d) * (x + d));
+    }
+  }
+  return out;
+}
 
 /** From px to the land: `view` is (origin x, origin y, zoom, width of the texture over the canvas). */
 const LAND = `
@@ -150,7 +165,7 @@ uniform sampler2D scene;
 uniform sampler2D things;
 uniform sampler2D lamps;
 uniform vec3 ambient;
-uniform vec2 lampScale, span, lead;
+uniform vec2 lampScale, lampLead, span, lead;
 uniform float lit;
 in vec2 uv;
 out vec4 color;
@@ -159,7 +174,7 @@ void main() {
   vec2 at = (uv * span - lead) / vec2(textureSize(scene, 0));
   vec3 c = vec3(0.);
   if (lit > 0.) {
-    vec3 l = max(texture(lamps, at * lampScale).rgb - ambient, 0.);
+    vec3 l = max(texture(lamps, (at + lampLead) * lampScale).rgb - ambient, 0.);
     float more = max(l.r, max(l.g, l.b)) / max(.05, 1. - min(ambient.r, min(ambient.g, ambient.b)));
     vec3 s = texture(scene, at).rgb;
     // the windows and the flames, not the grass they light
@@ -304,7 +319,7 @@ uniform sampler2D lamps;
 uniform vec4 castGrid, softGrid;
 vec2 onGrid(vec2 uv, vec4 grid) { return (uv * vec2(textureSize(scene, 0)) + grid.zw) / grid.xy; }
 /** lit: the lamps shine; moon: its light on what the lamps leave dark. */
-uniform vec2 lampScale;
+uniform vec2 lampScale, lampLead;
 uniform float lit, moon;
 uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, pixel;
 /** The wind in the trees; the mist; how wet the ground is, how hard it rains, 1: the pools show what stands. */
@@ -470,7 +485,7 @@ void main() {
   ivec2 cards = textureSize(guide, 0);
   vec4 g = texelFetch(guide, ivec2(uv * vec2(cards)), 0);
   // the light that falls here: the night, or a lamp
-  vec3 here = lit > 0. ? clamp(texture(lamps, uv * lampScale).rgb, ambient, vec3(1.)) : ambient;
+  vec3 here = lit > 0. ? clamp(texture(lamps, (uv + lampLead) * lampScale).rgb, ambient, vec3(1.)) : ambient;
   // ---- the edge of a path: the lawn bites it here and there
   bool lawn = g.r < .02 && g.a > .9 && stand.a < .05, trod = false;
   // most of the land has no path near: four looks around say so

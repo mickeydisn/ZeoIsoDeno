@@ -11,7 +11,7 @@ import type { SceneLand } from "./land.ts";
 import type { Glow } from "./spritePass.ts";
 import type { SceneScreen } from "./screen.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import type { Faces } from "./lightFaces.ts";
+import { type Faces, leadOf } from "./lightFaces.ts";
 import type { SoftLamps } from "./effects/lampLight.ts";
 import type { NightLight } from "./effects/nightPass.ts";
 
@@ -34,6 +34,8 @@ export class MoodPass {
   light = new OffscreenCanvas(1, 1);
   /** Px of the canvas for one of `light`. */
   low = LOW;
+  /** Px of the canvas before the first one of `light`: its px keep their place on the land. */
+  lead: [number, number] = [0, 0];
   /** The lamps on the card; null: plain circles. */
   soft: SoftLamps | null = null;
   private spots = new Map<string, OffscreenCanvas>();
@@ -114,7 +116,8 @@ export class MoodPass {
       { ox: screen.ox, oy: screen.oy, zoom: screen.zoom, lamps: this.lamps(screen, mood, ON_CARD, 0.6) }, faces,
       { dark: dark.map((c) => c / 255) as [number, number, number], strength: Math.min(1, mood.night) },
     );
-    const low = this.low = onCard ? faces.px : LOW, w = Math.ceil(screen.w / low), h = Math.ceil(screen.h / low);
+    const low = this.low = onCard ? faces.px : LOW, w = onCard ? faces.w : Math.ceil((screen.w + low - 1) / low), h = onCard ? faces.h : Math.ceil((screen.h + low - 1) / low);
+    const [X, Y] = this.lead = onCard ? faces.lead : [leadOf(screen.ox, low), leadOf(screen.oy, low)];
     if (this.light.width !== w || this.light.height !== h) this.light = new OffscreenCanvas(w, h);
     const l = this.light.getContext("2d")!;
     l.globalCompositeOperation = "source-over";
@@ -126,14 +129,14 @@ export class MoodPass {
     }
     l.globalCompositeOperation = "lighter";
     l.globalAlpha = Math.min(1, mood.night);
-    for (const { x, y, rx, ry, color } of onCard ? [] : this.lamps(screen, mood, 1, 0.7)) l.drawImage(this.spot(color), (x - rx) / low, (y - ry) / low, 2 * rx / low, 2 * ry / low);
+    for (const { x, y, rx, ry, color } of onCard ? [] : this.lamps(screen, mood, 1, 0.7)) l.drawImage(this.spot(color), (x + X - rx) / low, (y + Y - ry) / low, 2 * rx / low, 2 * ry / low);
     for (const { cell: { image, sx, sy, box, scale: s = 1 }, x, y, q, alpha } of glows) {
       const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
       l.globalAlpha = Math.min(1, mood.night * alpha);
-      l.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, x / low, y / low, bw * q / low, bh * q / low);
+      l.drawImage(image, (sx + box.x0) * s, (sy + box.y0) * s, bw * s, bh * s, (x + X) / low, (y + Y) / low, bw * q / low, bh * q / low);
     }
     ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(this.light, 0, 0, w * low, h * low);
+    ctx.drawImage(this.light, -X, -Y, w * low, h * low);
     ctx.globalCompositeOperation = "source-over";
   }
 

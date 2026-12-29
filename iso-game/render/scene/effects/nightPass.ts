@@ -36,7 +36,7 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => 
 
 const FRAGMENT = `
 uniform highp sampler2D scene, lamps, mask, days, steps;
-uniform vec2 origin;
+uniform vec2 origin, lead;
 uniform float shines;
 in vec2 uv;
 out vec4 color;
@@ -45,7 +45,7 @@ void main() {
   ivec2 p = ivec2(uv * vec2(textureSize(scene, 0)));
   ivec3 c = ivec3(texelFetch(scene, p, 0).rgb * ${N - 1}. + .5);
   int day = int(texelFetch(days, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).r * 255. + .5);
-  float f = 1. - texelFetch(lamps, p / ${FACE_PX}, 0).r;
+  float f = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).r;
   float soft = pow(f * f * (3. - 2. * f), .85);
   ivec2 q = (p - ivec2(origin)) & 3;
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] * 2.2 + .5), 0., ${TOP}.));
@@ -117,7 +117,7 @@ export class NightPass {
     };
     give(textures.scene, ctx.canvas);
     if (again && light.glows.length) give(textures.mask, this.mask!.canvas);
-    program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], shines: light.glows.length ? 1 : 0 });
+    program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], lead: light.faces?.lead ?? [0, 0], shines: light.glows.length ? 1 : 0 });
     ctx.drawImage(canvas, 0, 0);
   }
 
@@ -137,7 +137,7 @@ export class NightPass {
   }
 
   private light({ lamp, dark }: Card, light: NightLight, w: number, h: number): void {
-    const lw = Math.ceil(w / FACE_PX), lh = Math.ceil(h / FACE_PX);
+    const lw = light.faces?.w ?? Math.ceil(w / FACE_PX), lh = light.faces?.h ?? Math.ceil(h / FACE_PX);
     dark.size(lw, lh);
     lamp.draw(dark, lw, lh, FACE_PX, light, light.faces, null);
   }

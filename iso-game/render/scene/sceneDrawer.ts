@@ -145,6 +145,7 @@ export class SceneDrawer {
       ask: askLand,
       changed: (x, y, shape) => {
         this.ground.tileChanged(x, y, shape);
+        this.sprites.faces?.thingsChanged();
         if (shape) this.sprites.shapeChanged();
         this.at = 0;
       },
@@ -342,7 +343,7 @@ export class SceneDrawer {
     lap("night");
     if (fx && this.effects!.stepsStir && !this.calm) this.flutter.step(this.sprites.feet, list.mood, now, (x, y) => this.land.kind(x, y) === GRASS && !this.land.town(x, y) && !list.taken(x, y, this.player));
     if (fx) this.effects!.pace = this.pace;
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats }, now, wait);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, lampLead: this.mood.lead, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats }, now, wait);
     lap("marks");
     this.night();
     if (!this.bare) this.flies(screen, now);

@@ -36,11 +36,17 @@ export interface Stand {
 export interface Faces {
   /** Px of the scene for one of it. */
   px: number;
+  /** Px of the scene before its first one: its parts keep their place on the land, or what they light would flicker as the view moves. */
+  lead: [number, number];
   tops: Tops | null;
   w: number;
   h: number;
   data: Uint8Array<ArrayBuffer>;
+  /** The same, four numbers in one. */
+  all: Uint32Array<ArrayBuffer>;
 }
+/** Of `lay`: what is written for each number of a mask. */
+const WORDS = new Uint32Array((HEIGHTS + 1) * 8);
 
 /** What a thing is for the shadows: x, y (tiles), then the levels it starts and ends at, from the point of the land it is drawn at. `wide`: of one of them, tiles. */
 interface Pillars {
@@ -68,6 +74,9 @@ export interface Tops {
   levels: Float32Array<ArrayBuffer>;
 }
 
+/** Px before the first one of the screen in a picture of `px` for one, whose parts are counted from the land's origin. */
+export const leadOf = (origin: number, px: number): number => ((-Math.round(origin)) % px + px) % px;
+
 /** Parts of a tile across at most, and of the whole square; it moves by so many tiles. */
 const PARTS = 4, MOST_PARTS = 768, SNAP = 8;
 /** Under the foot of a building: nothing passes there. */
@@ -90,7 +99,7 @@ export async function readVolumes(origin: string): Promise<Volumes> {
 }
 
 export class LightFaces {
-  readonly picture: Faces = { px: FACE_PX, tops: null, w: 0, h: 0, data: new Uint8Array(0) };
+  readonly picture: Faces = { px: FACE_PX, lead: [0, 0], tops: null, w: 0, h: 0, data: new Uint8Array(0), all: new Uint32Array(0) };
   /** By name; null: no mask. */
   private known = new Map<string, ReturnType<LightMasks["named"]>>();
   private outlines = new WeakMap<Cell, Mask>();
@@ -99,6 +108,10 @@ export class LightFaces {
   private round = new Map<string, { tops: Pillars; crown: Pillars; up: number }>();
   /** By name and size of a part; null: no volume. */
   private grown = new Map<string, Pillars | null>();
+  /** What the things of the land put on the map: they stand still, so each is laid once for all, not at every picture. */
+  private still = { of: null as Tops | null, volumes: null as Volumes | null, sun: false, laid: new Set<object>(), heights: new Float32Array(0), feet: new Float32Array(0), highest: -Infinity };
+  /** No lamp shines: what each px faces is not asked. */
+  day = false;
   /** Of the plants and rocks, once their file is there. */
   volumes: Volumes | null = null;
   /** Of what has no volume, the sun throws the shadow of a crown, the lamps that of a trunk. */
@@ -112,13 +125,23 @@ export class LightFaces {
     if (this.picture.tops) this.picture.tops.side = 0;
   }
 
+  /** The things of the land changed: all are laid again. */
+  thingsChanged(): void {
+    this.still.of = null;
+  }
+
+  /** This thing of the land is on the map already. */
+  laid(thing: object): boolean {
+    return this.still.laid.has(thing);
+  }
+
   /** A new picture of the scene: all ground. `px`: of the scene for one of it. */
   begin(screen: SceneScreen, px: number): void {
-    const p = this.picture, w = Math.ceil(screen.w / px), h = Math.ceil(screen.h / px);
-    p.px = px;
+    const p = this.picture, w = Math.ceil((screen.w + px - 1) / px), h = Math.ceil((screen.h + px - 1) / px);
+    p.px = px, p.lead = [leadOf(screen.ox, px), leadOf(screen.oy, px)];
     this.square(screen);
-    if (p.w !== w || p.h !== h) p.w = w, p.h = h, p.data = new Uint8Array(w * h * 4);
-    else p.data.fill(0);
+    if (p.w !== w || p.h !== h) p.w = w, p.h = h, p.data = new Uint8Array(w * h * 4), p.all = new Uint32Array(p.data.buffer);
+    else if (!this.day) p.all.fill(0);
   }
 
   /** The square of the land under the screen, empty. */
@@ -130,16 +153,29 @@ export class LightFaces {
     let parts = this.volumes ? VOLUME_PARTS : PARTS;
     while (parts > 1 && side * parts > MOST_PARTS) parts /= 2;
     const n = side * parts, old = this.picture.tops;
-    if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return void (old.heights.fill(0), old.feet.fill(0), old.highest = -Infinity);
+    if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return this.again(old);
     const levels = new Float32Array(side * side);
     for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) levels[j * side + i] = this.land.level(x + i, y + j) - base;
     this.picture.tops = { x, y, side, base, highest: -Infinity, n, heights: old?.n === n ? old.heights.fill(0) : new Float32Array(n * n * 2), feet: old?.n === n ? old.feet.fill(0) : new Float32Array(n * n), levels };
+    this.again(this.picture.tops);
+  }
+
+  /** The map as the things of the land left it; empty when they are to be laid again. */
+  private again(t: Tops): void {
+    const s = this.still;
+    if (s.of !== t || s.volumes !== this.volumes || s.sun !== this.sun) {
+      s.of = t, s.volumes = this.volumes, s.sun = this.sun, s.highest = -Infinity;
+      s.laid.clear();
+      if (s.feet.length !== t.feet.length) s.heights = new Float32Array(t.heights.length), s.feet = new Float32Array(t.feet.length);
+      else s.heights.fill(0), s.feet.fill(0);
+    }
+    t.heights.set(s.heights), t.feet.set(s.feet), t.highest = s.highest;
   }
 
   /** Puts a thing on the map of the tops. `x`, `y`: where it stands. */
-  private rise(pillars: Pillars, x: number, y: number, z: number): void {
-    if (pillars.disk) return this.roundOne(pillars.disk, x, y, z);
-    const t = this.picture.tops!, parts = t.n / t.side, { wide, at: all } = pillars, more = Math.max(1, Math.round(wide * parts)), edge = more > 1 ? wide / 2 : 0;
+  private rise(t: Tops, pillars: Pillars, x: number, y: number, z: number): void {
+    if (pillars.disk) return this.roundOne(t, pillars.disk, x, y, z);
+    const parts = t.n / t.side, { wide, at: all } = pillars, more = Math.max(1, Math.round(wide * parts)), edge = more > 1 ? wide / 2 : 0;
     const X = (x - edge - t.x) * parts, Y = (y - edge - t.y) * parts, up = z - t.base;
     for (let k = 0; k < all.length; k += 4) {
       const i0 = Math.floor(X + all[k] * parts + 1e-3), j0 = Math.floor(Y + all[k + 1] * parts + 1e-3), low = up + all[k + 2], top = up + all[k + 3];
@@ -154,8 +190,8 @@ export class LightFaces {
     }
   }
 
-  private roundOne({ x: dx, y: dy, r, tall, falls }: NonNullable<Pillars["disk"]>, x: number, y: number, z: number): void {
-    const t = this.picture.tops!, parts = t.n / t.side, X = (x + dx - t.x) * parts, Y = (y + dy - t.y) * parts, R = r * parts, up = z - t.base;
+  private roundOne(t: Tops, { x: dx, y: dy, r, tall, falls }: NonNullable<Pillars["disk"]>, x: number, y: number, z: number): void {
+    const parts = t.n / t.side, X = (x + dx - t.x) * parts, Y = (y + dy - t.y) * parts, R = r * parts, up = z - t.base;
     if (!tall) return;
     t.highest = Math.max(t.highest, z + tall);
     for (let j = Math.max(0, Math.floor(Y - R - 1)); j <= Math.min(t.n - 1, Y + R + 1); j++) {
@@ -223,8 +259,9 @@ export class LightFaces {
     return known;
   }
 
-  /** A cell drawn with its anchor at (x, y), standing on level `z`. `X`, `Y`: the same before it was moved to a whole px. Null: it is laid over another one (its lights, its sign). */
-  stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number, X = x, Y = y): Stand | null {
+  /** A cell drawn with its anchor at (x, y), standing on level `z`. `X`, `Y`: the same before it was moved to a whole px. `thing`: it is this one of the land. Null: it is laid over another one (its lights, its sign), or by day it is on the map already. */
+  stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number, X = x, Y = y, thing: object | null = null): Stand | null {
+    if (thing && this.day && this.laid(thing)) return null;
     const { name, box, shape } = cell;
     if (!name || /^(lit|lvl|sign)_/.test(name)) return null;
     const q = screen.zoom * MASK_PX / 2, sheet = screen.zoom / 2, [ax, ay] = cellAnchor(shape, w, h);
@@ -235,7 +272,7 @@ export class LightFaces {
       const key = `${name} ${w} ${h}`, left = (cx - ax) / 2 + at.x * MASK_PX / 2, top = (cy - ay) / 2 + at.y * MASK_PX / 2;
       let tops = this.pillars.get(key);
       if (!tops) this.pillars.set(key, tops = this.pillarsOf(at, left, top));
-      this.stood(screen, tops, X, Y, z);
+      this.stood(screen, tops, X, Y, z, thing);
       return { mask: at, x: x + left * screen.zoom, y: y + top * screen.zoom, px: q, z, foot: null };
     }
     const mask = this.outline(cell);
@@ -244,14 +281,21 @@ export class LightFaces {
     let round = this.round.get(who);
     if (!round) this.round.set(who, round = this.pillarOf(mask, cell, w, h));
     // a flame or a smoke stops no light
-    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), X, Y, z);
+    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), X, Y, z, thing);
     return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
   }
 
   /** Drawn at (x, y) of the screen, not rounded to a px, or its shadow would tremble with the view: where that is on the land. */
-  private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number): void {
+  private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number, thing: object | null): void {
+    const { still } = this, t = this.picture.tops!;
+    if (thing && still.laid.has(thing)) return;
     const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY;
-    this.rise(tops, (deep + across) / 2, (deep - across) / 2, z);
+    this.rise(t, tops, (deep + across) / 2, (deep - across) / 2, z);
+    if (!thing) return;
+    still.laid.add(thing);
+    const kept = { ...t, heights: still.heights, feet: still.feet, highest: still.highest };
+    this.rise(kept, tops, (deep + across) / 2, (deep - across) / 2, z);
+    still.highest = kept.highest;
   }
 
   private outline(cell: Cell): Mask {
@@ -271,18 +315,27 @@ export class LightFaces {
 
   /** Lays what is drawn of a thing in this rectangle of the screen, over what is there. */
   lay({ mask, x, y, px, z, foot }: Stand, zoom: number, left: number, top: number, w: number, h: number): void {
-    const p = this.picture, F = p.px;
+    const p = this.picture, F = p.px, [X, Y] = p.lead;
+    x += X, left += X, y += Y, top += Y;
+    if (foot !== null) foot += Y;
     const x0 = Math.max(0, Math.floor(Math.max(left, x) / F)), x1 = Math.min(p.w, Math.ceil(Math.min(left + w, x + mask.w * px) / F));
     const y0 = Math.max(0, Math.floor(Math.max(top, y) / F)), y1 = Math.min(p.h, Math.ceil(Math.min(top + h, y + mask.h * px) / F));
+    if (x1 <= x0 || y1 <= y0) return;
+    // one number for the four of a px, and one a height of the mask: this is done for every px of every thing of the night
+    const all = p.all, per = F / px, word = (v: number, up: number) => {
+      const level = Math.max(0, Math.round((z + up) * LEVEL_STEPS));
+      return (v & 7) | (level >> 8 & 255) << 8 | (level & 255) << 16;
+    };
+    if (foot === null) for (let v = 1; v < WORDS.length; v++) WORDS[v] = word(v, (v >> 3) / HEIGHTS * UNIT_LEVELS);
     for (let j = y0; j < y1; j++) {
       const row = Math.floor((j * F + F / 2 - y) / px) * mask.w;
       if (row < 0 || row >= mask.px.length) continue;
-      const up = foot === null ? 0 : Math.max(0, foot - j * F) / (LEVEL_PX * zoom);
-      for (let i = x0; i < x1; i++) {
-        const u = Math.floor((i * F + F / 2 - x) / px), v = u < 0 || u >= mask.w ? 0 : mask.px[row + u];
-        if (!v) continue;
-        const at = (j * p.w + i) * 4, level = Math.max(0, Math.round((z + (foot === null ? (v >> 3) / HEIGHTS * UNIT_LEVELS : up)) * LEVEL_STEPS));
-        p.data[at] = v & 7, p.data[at + 1] = level >> 8, p.data[at + 2] = level & 255;
+      if (foot !== null) for (let v = 1, up = Math.max(0, foot - j * F) / (LEVEL_PX * zoom), at = word(0, up); v < 8; v++) WORDS[v] = at | v;
+      let u = (x0 * F + F / 2 - x) / px;
+      for (let i = x0, at = j * p.w + x0; i < x1; i++, at++, u += per) {
+        if (u < 0 || u >= mask.w) continue;
+        const v = mask.px[row + (u | 0)];
+        if (v) all[at] = WORDS[foot === null ? v : v & 7];
       }
     }
   }

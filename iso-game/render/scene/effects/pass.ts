@@ -10,7 +10,7 @@ import { LandTexture, SIDE } from "./landTexture.ts";
 import type { Look } from "./look.ts";
 import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
 import type { Tops } from "../lightFaces.ts";
-import { BLUR, FINAL, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
+import { BLUR, FINAL, GRAINS, grains, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
 
 /** What one picture is made from. */
 export interface PassInput {
@@ -22,6 +22,8 @@ export interface PassInput {
   /** The small picture of the night (mood.ts), the px of the scene for one of it, and the colour of its dark. */
   lamps: OffscreenCanvas;
   low: number;
+  /** Px of the scene before the first one of `lamps`. */
+  lampLead: [number, number];
   ambient: [number, number, number];
   /** What stands, for the shadows of the sun; null: none. */
   tops: Tops | null;
@@ -83,7 +85,7 @@ export class EffectsPass {
   private guiding: Program;
   private shine: Program;
   private blur: Program;
-  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail", WebGLTexture>;
+  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail" | "grains", WebGLTexture>;
   private sun: Program;
   private mist: Program;
   private guide: Target;
@@ -123,7 +125,9 @@ export class EffectsPass {
       tops: texture(gl, LINEAR, CLAMP_TO_EDGE),
       feet: texture(gl, LINEAR, CLAMP_TO_EDGE),
       trail: texture(gl, NEAREST, REPEAT),
+      grains: texture(gl, LINEAR, REPEAT),
     };
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, GRAINS, GRAINS, 0, gl.RED, gl.FLOAT, grains());
     gl.bindTexture(gl.TEXTURE_2D, this.textures.land);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIDE, SIDE);
     this.guide = new Target(gl, NEAREST);
@@ -160,7 +164,7 @@ export class EffectsPass {
       const [a, b] = this.soft;
       if (a.size(small.w, small.h)) b.size(small.w, small.h);
       this.shine.draw(a, small, { scene: t.scene, things: t.things, lamps: t.lamps }, {
-        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height], span: soft.span, lead: soft.lead,
+        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampLead: [o.lampLead[0] / w, o.lampLead[1] / h], lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height], span: soft.span, lead: soft.lead,
       });
       const step = Math.max(0.5, Math.min(2.2, screen.zoom * 0.8));
       this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });
@@ -182,8 +186,8 @@ export class EffectsPass {
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
     values.castGrid = [...cast.span, ...cast.lead], values.softGrid = [...soft.span, ...soft.lead];
-    values.lit = night ? 1 : 0, values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
-    this.final.draw(null, { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture }, values);
+    values.lit = night ? 1 : 0, values.lampLead = [o.lampLead[0] / w, o.lampLead[1] / h], values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
+    this.final.draw(null, { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture, grains: t.grains }, values);
     this.clock.stop();
     gl.flush();
   }
@@ -231,7 +235,7 @@ export class EffectsPass {
     this.hazeOf = key, this.hazeAt = now;
     this.haze.size(small.w, small.h);
     gl.bindSampler(1, this.wide);
-    this.mist.draw(this.haze, small, { land: this.textures.land, wide: this.textures.land }, {
+    this.mist.draw(this.haze, small, { land: this.textures.land, wide: this.textures.land, grains: this.textures.grains }, {
       view, size: small.span, lead: small.lead, range: [lands.low, lands.high], middle: Math.round(screen.view.z), time: calm ? 0 : now / 1000 % 5000,
     });
     gl.bindSampler(1, null);
