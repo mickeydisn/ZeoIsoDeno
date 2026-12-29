@@ -13,7 +13,8 @@ import { rock, rod } from "./camp.ts";
 import { disc, round, slab } from "./electricTools.ts";
 import { barrel, beam, box, cyl, gable, ladder, mirrored, moved, post, type Rng, stairs, trunk, turned } from "./hameauOutils.ts";
 import type { BuildingArchetype } from "./kit.ts";
-import type { Model } from "./researchTools.ts";
+import { round as faces } from "./houseTower.ts";
+import { gableWall, type Model, PALETTE as STUDY, roofY, starN } from "./researchTools.ts";
 
 type Draw = (rng: Rng) => Primitive[];
 interface Monument {
@@ -157,70 +158,107 @@ const lighthouse: Monument = {
 
 // ---------- the great hall ----------
 
-const NAVE_X = [-2.2, -1.1, 0, 1.1, 2.2], NORTH = -2.15, SOUTH = 0.75, FLOOR = 0.3, EAVE = 1.85, RIDGE = 3.35, MIDDLE = (NORTH + SOUTH) / 2, PORCH = 2.0;
+/** The hall of the house of knowledge: the dark planks, silver shakes, indigo and gold of its quarter (research, age 2), larger. */
+const FLOOR = 0.42, EAVE = 1.72, BACK = -0.75;
+const NAVE = { half: 1.3, len: 2.45, rise: 1.6 }, WING = { half: 1.08, end: 1.75, rise: 1.32 };
+const ROOF = (half: number, rise: number) => ({ half, z: EAVE, rise, eave: 0.2, tiles: ["shake", "shakeB", "shakeC", "shakeB"], line: "shakeD", ridge: "indigoD", board: "indigo", courses: 8 });
+/** The colours of the quarter, kept apart from those of the other monuments. */
+const inHall = (ps: Primitive[]): Primitive[] => ps.map((p) => ({ ...p, role: `h_${p.role}` }) as Primitive);
+const south = (p: Primitive[], y: number): Primitive[] => moved(p, 0, y);
+const east = (p: Primitive[], x: number, y: number, s: number): Primitive[] => moved(turned(p, (-s * TAU) / 4), x, y);
 
-/** A carved pole: its painted rings, its head with two eyes. */
-const totemPole = (x: number, y: number, z: number, h: number): Primitive[] => [
-  cyl("stoneTop", 0.27, 0.14, x, y, z, 10), cyl("logC", 0.19, h, x, y, z + 0.1, 10, 0.17), ...[["paintRed", 0.3], ["paintOchre", 0.55], ["paintCream", 0.68]].map(([role, at]) => cyl(role as string, 0.21, 0.1, x, y, z + h * (at as number), 10)),
-  box("woodDark", 0.44, 0.44, 0.36, x, y, z + h + 0.05), box("paintBlack", 0.16, 0.05, 0.1, x, y + 0.23, z + h + 0.1), ...[-1, 1].flatMap((s) => [box("paintCream", 0.09, 0.05, 0.09, x + s * 0.11, y + 0.23, z + h + 0.24), box("paintOchre", 0.1, 0.1, 0.24, x + s * 0.17, y, z + h + 0.4, 0, 0, s * 0.3)]),
-];
-/** A truss over the nave at `x`. */
-const truss = (x: number): Primitive[] => [
-  beam("woodNew", [x, NORTH - 0.25, EAVE - 0.05], [x, MIDDLE, RIDGE], 0.13), beam("woodNew", [x, SOUTH + 0.25, EAVE - 0.05], [x, MIDDLE, RIDGE], 0.13), beam("woodNewB", [x, NORTH, EAVE + 0.06], [x, SOUTH, EAVE + 0.06], 0.13),
-  beam("woodNewB", [x, MIDDLE, EAVE + 0.1], [x, MIDDLE, RIDGE - 0.05], 0.1), ...[-1, 1].map((s) => beam("woodNewB", [x, MIDDLE, EAVE + 0.25], [x, MIDDLE + s * 0.75, EAVE + 0.72], 0.08)),
-];
+/** Carved horns that cross over a gable facing +y, gold at the tips. */
+const horns = (z: number): Primitive[] => [-1, 1].flatMap((s) => [beam("indigo", [s * 0.02, 0, z - 0.1], [s * 0.34, 0.02, z + 0.4], 0.09), cyl("gold", 0.07, 0.1, s * 0.36, 0.02, z + 0.39, 7, 0.025)]);
+/** A wall facing +y at y = 0, `w` wide: planks upright on stones, posts, the belt of carved signs, lit windows at `at`. */
+function wall(w: number, at: number[]): Primitive[] {
+  const n = Math.round(w / 0.15), h = EAVE - FLOOR, out: Primitive[] = [];
+  for (let i = 0; i < n; i++) out.push(box(["wood2", "wood2B", "wood2C"][(i * 2) % 3], w / n - 0.012, 0.04, h, -w / 2 + ((i + 0.5) * w) / n, 0, FLOOR));
+  const posts = Math.max(1, Math.round(w / 0.75));
+  for (let i = 0; i <= posts; i++) out.push(box("wood2D", 0.12, 0.11, h, -w / 2 + (i * w) / posts, 0.02, FLOOR));
+  out.push(box("wood2D", w, 0.1, 0.11, 0, 0.03, EAVE - 0.11), box("indigo", w, 0.06, 0.15, 0, 0.04, FLOOR + 0.12));
+  for (let x = -w / 2 + 0.18; x < w / 2; x += 0.24) out.push(box("gold", 0.06, 0.02, 0.06, x, 0.075, FLOOR + 0.165, 0, 0, TAU / 8));
+  for (const x of at) out.push(box("plank2", 0.42, 0.08, 0.62, x, 0.04, FLOOR + 0.42), box("lit", 0.3, 0.09, 0.5, x, 0.045, FLOOR + 0.48), box("wood2D", 0.035, 0.1, 0.5, x, 0.048, FLOOR + 0.48), box("wood2D", 0.3, 0.1, 0.035, x, 0.048, FLOOR + 0.72), box("indigo", 0.5, 0.14, 0.05, x, 0.06, FLOOR + 1.04));
+  return out;
+}
+/** The end of a roof facing +y at y = 0: the triangle of planks, its braces, the round board of the sky, the horns. */
+function end(half: number, rise: number, board: number): Primitive[] {
+  const z = EAVE + rise * 0.4;
+  return [...turned([gableWall("wood2B", half, EAVE, rise, -0.02, 0.08)], Math.PI), box("wood2D", half * 2, 0.08, 0.11, 0, 0.04, EAVE - 0.02), box("wood2D", 0.11, 0.08, rise - 0.12, 0, 0.04, EAVE),
+    ...[-1, 1].map((s) => beam("wood2D", [s * half * 0.82, 0.04, EAVE + 0.1], [s * 0.08, 0.04, EAVE + rise * 0.72], 0.08)),
+    rod([0, 0.03, z], [0, 0.13, z], board, board, "gold", 18), rod([0, 0.06, z], [0, 0.15, z], board - 0.05, board - 0.05, "indigo", 18), ...starN(0, 0.165, z, board * 0.72), ...moved(horns(EAVE + rise + 0.02), 0, 0.24)];
+}
+/** The lantern over the crossing: a drum of eight sides lit all round, its skirt of shakes, the dome of indigo ribbed with gold, the star. */
+function lantern(): Primitive[] {
+  const { ring, each, apothem } = faces(8), z = EAVE + NAVE.rise - 0.55, top = z + 1.25, R = 0.7;
+  const dome: [number, number][] = [[R + 0.06, top + 0.12], [R, top + 0.26], [R * 0.88, top + 0.58], [R * 0.64, top + 0.83], [R * 0.34, top + 0.99], [0.02, top + 1.04]];
+  return moved([
+    ...ring([[R + 0.02, z], [R, top]], (i) => i % 2 ? "wood2B" : "wood2"), ...each(() => [box("plank2", 0.3, 0.06, 0.46, 0, -apothem(R) - 0.01, z + 0.68), box("lit", 0.21, 0.07, 0.36, 0, -apothem(R) - 0.014, z + 0.73)]),
+    ...ring([[R + 0.26, z + 0.42], [R + 0.02, z + 0.62]], (i) => i % 2 ? "shake" : "shakeB"), ...ring([[R + 0.04, top - 0.06], [R + 0.16, top + 0.02], [R + 0.16, top + 0.12], [0.02, top + 0.13]], (_, k) => k === 1 ? "indigo" : "plank2"),
+    ...ring(dome, (i) => i % 2 ? "indigo" : "indigoB"), ...Array.from({ length: 8 }, (_, i) => dome.slice(1).map(([r1, z1], k) => { const [r0, z0] = dome[k], a = TAU / 4 + Math.PI / 8 + (i * TAU) / 8; return rod([Math.cos(a) * r0, Math.sin(a) * r0, z0], [Math.cos(a) * r1, Math.sin(a) * r1, z1], 0.03, 0.03, "gold", 5); })).flat(),
+    cyl("gold", 0.09, 0.42, 0, 0, top + 1.0, 8, 0.02), ...starN(0, 0, top + 1.6, 0.26),
+  ], 0, BACK);
+}
+const lamp = (x: number, y: number): Primitive[] => moved([cyl("stone1", 0.18, 0.1, 0, 0, 0, 8), box("wood2C", 0.11, 0.11, 1.35, 0, 0, 0), box("indigo", 0.15, 0.15, 0.12, 0, 0, 0.75), box("gold", 0.16, 0.16, 0.035, 0, 0, 0.72), box("dark", 0.24, 0.24, 0.04, 0, 0, 1.33), box("glow", 0.18, 0.18, 0.22, 0, 0, 1.37), box("dark", 0.26, 0.26, 0.05, 0, 0, 1.59), cyl("gold", 0.05, 0.12, 0, 0, 1.63, 6, 0.01)], x, y);
+const tub = (x: number, y: number, rng: Rng): Primitive[] => [cyl("clay", 0.2, 0.28, x, y, 0.05, 10, 0.27), cyl("indigo", 0.26, 0.05, x, y, 0.2, 10), rock("leaf", x, y, 0.47, 0.24, 0.24, 0.24, rng, 0.2, 1), ...[0, 1, 2, 3].map((i) => rock(i % 2 ? "lav" : "yellow", x + Math.cos(i * 1.6) * 0.16, y + Math.sin(i * 1.6) * 0.16, 0.62, 0.065, 0.065, 0.065, rng, 0.1, 0))];
+const WY = BACK + NAVE.half, NY = BACK - NAVE.half;
+/** The posts of the frame: along the nave and the wing. */
+const POSTS: [number, number][] = [...[-2.45, -1.65, 1.65, 2.45].flatMap((x): [number, number][] => [[x, NY], [x, WY]]), [-0.55, NY], [0.55, NY], ...[-1, 1].flatMap((s): [number, number][] => [[s * WING.half, WY], [s * WING.half, 1.15], [s * WING.half, WING.end]])];
 
 const hall: Monument = {
   w: 6,
   d: 6,
   stages: [
-    // the yard, the base of stone and its steps
+    // the yard, the base of stone, its floor of planks and its steps
     (rng) => [
       slab("yardB", round([-2.9, 2.9, -2.9, 2.9], 0.7), 0, 0.03), slab("yard", round([-2.8, 2.8, -2.8, 2.8], 0.65), 0.03, 0.05),
-      ...Array.from({ length: 9 }, (_, i) => cyl(i % 2 ? "cutTop" : "cut", 0.17 + rng() * 0.07, 0.03, (rng() - 0.5) * 1.1, 2.68 - (i % 3) * 0.13, 0.045, 7)),
-      box("cutB", 5.1, 3.6, 0.2, 0, MIDDLE, 0.04), box("cutTop", 4.95, 3.45, 0.08, 0, MIDDLE, 0.22), box("cutB", 2.3, 1.2, 0.2, 0, 1.55, 0.04), box("cutTop", 2.2, 1.15, 0.08, 0, 1.5, 0.22), ...stairs("cut", "cutTop", 0, 2.15, 1.5, 3, 0.08, 0.17),
-      ...NAVE_X.flatMap((x) => [NORTH, SOUTH].map((y) => cyl("stoneTop", 0.23, 0.1, x, y, FLOOR, 10))),
+      ...inHall([
+        box("stone1B", NAVE.len * 2 + 0.3, NAVE.half * 2 + 0.3, 0.3, 0, BACK, 0.03), box("stone1", NAVE.len * 2 + 0.16, NAVE.half * 2 + 0.16, 0.06, 0, BACK, 0.31), box("plank2", NAVE.len * 2, NAVE.half * 2, 0.06, 0, BACK, 0.36),
+        box("stone1B", WING.half * 2 + 0.3, WING.end - WY + 0.15, 0.3, 0, (WY + WING.end + 0.15) / 2, 0.03), box("stone1", WING.half * 2 + 0.16, WING.end - WY + 0.08, 0.06, 0, (WY + WING.end + 0.08) / 2, 0.31), box("plank2", WING.half * 2, WING.end - WY, 0.06, 0, (WY + WING.end) / 2, 0.36),
+        ...Array.from({ length: 4 }, (_, i) => box(i % 2 ? "stone1" : "stone1C", 1.7 - i * 0.14, 0.19, 0.36 - i * 0.09, 0, WING.end + 0.22 + i * 0.18, 0.04)),
+        ...POSTS.map(([x, y]) => cyl("stone1C", 0.14, 0.08, x, y, FLOOR - 0.02, 8)),
+        ...Array.from({ length: 14 }, (_, i) => rock(i % 2 ? "stone1C" : "stone1B", -2.45 + i * 0.377, NY - 0.2, 0.12, 0.17, 0.14, 0.13, rng, 0.2, 0)),
+      ]),
     ],
-    // the frame: posts, plates, trusses, the ridge, and the frame of the porch
-    () => [
-      ...NAVE_X.flatMap((x) => [...[NORTH, SOUTH].map((y) => rod([x, y, FLOOR], [x, y, EAVE], 0.13, 0.11, "log", 8)), ...truss(x)]),
-      ...[NORTH, SOUTH].flatMap((y) => trunk([-2.55, y, EAVE], [2.55, y, EAVE], 0.09, "woodDark", "woodCut", 7, 2)), ...trunk([-2.6, MIDDLE, RIDGE], [2.6, MIDDLE, RIDGE], 0.09, "woodDark", "woodCut", 7, 2),
-      ...[-1, 1].flatMap((s) => [0.4, 0.72].map((t) => beam("woodNew", [-2.55, MIDDLE + s * 1.7 * t, RIDGE - 1.5 * t + 0.06], [2.55, MIDDLE + s * 1.7 * t, RIDGE - 1.5 * t + 0.06], 0.08))),
-      ...[-0.95, 0.95].flatMap((x) => trunk([x, SOUTH, 1.72], [x, 2.35, 1.72], 0.08, "woodDark", "woodCut", 7, 2)), ...trunk([-1.15, PORCH, 1.8], [1.15, PORCH, 1.8], 0.09, "woodDark", "woodCut", 7, 2), ...[-0.95, 0.95].flatMap((x) => totemPole(x, PORCH, FLOOR - 0.02, 1.25)),
-      ...[PORCH + 0.2].flatMap((y) => [-1, 1].map((s) => beam("woodNew", [s * 1.15, y, 1.75], [0, y, 2.72], 0.11))), ...trunk([0, MIDDLE, 2.72], [0, 2.4, 2.72], 0.08, "woodDark", "woodCut", 7, 2),
-    ],
-    // the planks of the roof, the low walls, the paint, the cloth, the fire
+    // the frame: posts, plates, the steep trusses, the ridges, the frame of the lantern
+    () => {
+      const truss = (half: number, rise: number): Primitive[] => [...[-1, 1].map((s) => beam("wood2B", [s * (half + 0.02), 0, EAVE - 0.14], [0, 0, EAVE + rise - 0.14], 0.11)), beam("wood2C", [-half, 0, EAVE], [half, 0, EAVE], 0.11), beam("wood2C", [0, 0, EAVE], [0, 0, EAVE + rise - 0.16], 0.09)];
+      const z = EAVE + NAVE.rise;
+      return inHall([
+        ...POSTS.flatMap(([x, y]) => [rod([x, y, FLOOR], [x, y, EAVE], 0.09, 0.08, "wood2C", 8)]),
+        ...[NY, WY].map((y) => beam("wood2D", [-NAVE.len, y, EAVE - 0.12], [NAVE.len, y, EAVE - 0.12], 0.1)), ...[-WING.half, WING.half].map((x) => beam("wood2D", [x, WY, EAVE - 0.12], [x, WING.end, EAVE - 0.12], 0.1)),
+        ...[-2.45, -1.65, -0.85, 0.85, 1.65, 2.45].flatMap((x) => moved(turned(truss(NAVE.half, NAVE.rise), TAU / 4), x, BACK)), ...[0.7, 1.2, WING.end].flatMap((y) => south(truss(WING.half, WING.rise), y)),
+        beam("wood2D", [-NAVE.len, BACK, z - 0.16], [NAVE.len, BACK, z - 0.16], 0.1), beam("wood2D", [0, BACK, EAVE + WING.rise - 0.16], [0, WING.end, EAVE + WING.rise - 0.16], 0.1),
+        ...[-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [rod([i * 0.4, BACK + j * 0.4, FLOOR], [i * 0.4, BACK + j * 0.4, z + 0.66], 0.09, 0.08, "wood2D", 8)])),
+        ...[z + 0.24, z + 0.66].flatMap((h) => [-1, 1].flatMap((s) => [beam("wood2B", [-0.45, BACK + s * 0.4, h], [0.45, BACK + s * 0.4, h], 0.08), beam("wood2B", [s * 0.4, BACK - 0.45, h], [s * 0.4, BACK + 0.45, h], 0.08)])),
+      ]);
+    },
+    // the walls, the roofs of silver shakes, the carved ends, the lantern and its dome, the lamps
     (rng) => {
-      const out: Primitive[] = [...gable("roofWood", "roofWoodB", "roofWoodB", 0, MIDDLE, EAVE - 0.02, 5.3, 3.75, 1.62, 8, 0.07, 1.0), ...moved(turned(gable("roofWoodB", "roofWood", "roofWoodB", 0, 0, 1.74, 2.3, 2.6, 1.05, 6, 0.06, 0.9), Math.PI / 2), 0, 1.32)];
-      // the lantern of the smoke, the horns along the ridge
-      out.push(box("woodDark", 0.9, 0.6, 0.3, 1.0, MIDDLE, 3.35), ...gable("roofWood", "roofWoodB", "roofWoodB", 1.0, MIDDLE, 3.62, 1.2, 0.95, 0.32, 3, 0.05, 0.6));
-      for (let i = 0; i < 10; i++) if (i < 6 || i > 7) out.push(box(["paintRed", "paintOchre", "paintCream"][i % 3], 0.42, 0.22, 0.14, -2.35 + i * 0.52, MIDDLE, RIDGE + 0.1));
-      for (const s of [-1, 1]) out.push(...[-1, 1].map((q) => beam("paintRed", [s * 2.68, MIDDLE, RIDGE + 0.05], [s * 2.68, MIDDLE + q * 0.45, RIDGE + 0.55], 0.1)));
-      // the walls: planks low, painted hides between the posts
-      out.push(box("plankB", 4.4, 0.1, 1.35, 0, NORTH, FLOOR), ...[-1, 1].map((s) => box("plankB", 0.1, 2.8, 0.75, s * 2.2, MIDDLE, FLOOR)));
-      for (const x of [-1.65, 1.65]) out.push(box("plank", 0.95, 0.08, 0.62, x, SOUTH, FLOOR), box("bannerO", 0.62, 0.05, 0.85, x, SOUTH + 0.16, 0.95), box("bannerR", 0.62, 0.06, 0.16, x, SOUTH + 0.16, 1.02), box("paintCream", 0.24, 0.07, 0.24, x, SOUTH + 0.16, 1.35, 0, 0, Math.PI / 4));
-      for (const s of [-1, 1]) out.push(box("bannerR", 0.05, 0.7, 0.85, s * 2.32, MIDDLE, 0.98), box("paintOchre", 0.06, 0.7, 0.12, s * 2.32, MIDDLE, 1.05), box("paintCream", 0.07, 0.26, 0.26, s * 2.32, MIDDLE, 1.38));
-      // the great painted sun over the door
-      const up: Vec3 = [Math.PI / 2, 0, 0], y = 2.5;
-      out.push(...[["paintRed", 0.4], ["paintOchre", 0.29], ["paintRed", 0.15]].map(([role, r], i): Primitive => ({ shape: "frustum", r0: r as number, r1: r as number, h: 0.05, sides: 16, role: role as string, pos: [0, y + i * 0.02, 2.13], rot: up })));
-      out.push(...Array.from({ length: 8 }, (_, i) => box("paintCream", 0.07, 0.04, 0.13, Math.cos((i / 8) * TAU) * 0.47, y - 0.02, 2.07 + Math.sin((i / 8) * TAU) * 0.47)));
-      // two braziers before the steps, the logs, the casks and the sacks of a rich hall
-      for (const x of [-1.75, 1.75]) out.push(cyl("stone", 0.26, 0.3, x, 2.2, 0.05, 9, 0.2), cyl("iron", 0.2, 0.14, x, 2.2, 0.35, 9, 0.28), { shape: "blob", role: "flame", pos: [x, 2.2, 0.62], scale: [0.17, 0.17, 0.26], detail: 0, jitter: 0.3, seed: 8 }, { shape: "blob", role: "fire", pos: [x, 2.2, 0.55], scale: [0.2, 0.2, 0.15], detail: 0, jitter: 0.3, seed: 5 });
-      for (let i = 0; i < 6; i++) out.push(...trunk([-2.55 + (i % 3) * 0.19 + (i > 2 ? 0.1 : 0), 1.15, i > 2 ? 0.3 : 0.14], [-2.55 + (i % 3) * 0.19 + (i > 2 ? 0.1 : 0), 1.85, i > 2 ? 0.3 : 0.14], 0.09, i % 2 ? "log" : "logB", "logCut", 7, 2));
-      return [...out, ...barrel(2.45, 1.2, 0.42, 0.17), ...barrel(2.15, 1.45, 0.36, 0.15), rock("fibre", 2.5, 1.65, 0.2, 0.18, 0.16, 0.2, rng, 0.12, 1)];
+      const nave = moved(turned(roofY(ROOF(NAVE.half, NAVE.rise), -NAVE.len - 0.2, NAVE.len + 0.2, true, true), TAU / 4), 0, BACK);
+      const wing = roofY(ROOF(WING.half, WING.rise), BACK, WING.end + 0.22, false, true);
+      const front = NAVE.len - WING.half, mid = WING.half + front / 2, deep = WING.end - WY;
+      const door = [box("plank2", 1.02, 0.1, 1.14, 0, 0.05, FLOOR), box("indigoD", 0.84, 0.13, 1.03, 0, 0.055, FLOOR), box("wood2D", 0.035, 0.15, 1.03, 0, 0.058, FLOOR),
+        ...[0.25, 0.72].map((h) => box("gold", 0.84, 0.14, 0.04, 0, 0.056, FLOOR + h)), ...[-0.13, 0.13].map((x) => box("gold", 0.07, 0.17, 0.07, x, 0.06, FLOOR + 0.48))];
+      const banner = (x: number): Primitive[] => [box("indigo", 0.26, 0.05, 0.86, x, 0.09, FLOOR + 0.36), box("gold", 0.3, 0.07, 0.05, x, 0.09, FLOOR + 1.2), ...starN(x, 0.13, FLOOR + 0.84, 0.1)];
+      return inHall([
+        box("dark", NAVE.len * 2 - 0.1, NAVE.half * 2 - 0.1, EAVE - FLOOR, 0, BACK, FLOOR), box("dark", WING.half * 2 - 0.1, deep, EAVE - FLOOR, 0, WY + deep / 2 - 0.05, FLOOR),
+        ...[-1, 1].flatMap((s) => moved(wall(front, [-0.34, 0.34]), s * mid, WY)), ...moved(turned(wall(NAVE.len * 2, [-1.8, -0.9, 0, 0.9, 1.8]), Math.PI), 0, NY),
+        ...[-1, 1].flatMap((s) => [...east(wall(NAVE.half * 2, [-0.55, 0.55]), s * NAVE.len, BACK, s), ...east(end(NAVE.half, NAVE.rise, 0.3), s * NAVE.len, BACK, s), ...east(wall(deep, [0]), s * WING.half, WY + deep / 2, s)]),
+        ...south([...wall(WING.half * 2, []), ...door, ...banner(-0.76), ...banner(0.76), ...end(WING.half, WING.rise, 0.42)], WING.end),
+        ...nave, ...wing, ...lantern(),
+        ...lamp(-1.3, 2.35), ...lamp(1.3, 2.35), ...[-2.2, 2.2].flatMap((x) => tub(x, 1.15, rng)), ...[-1.75, 1.75].flatMap((x) => tub(x, 1.55, rng)),
+      ]);
     },
   ],
   site: [
     () => [
       ...[[-2.55, 1.2], [-1.6, 2.5], [2.55, 1.2], [1.6, 2.5]].map(([x, y]) => post(x, y, 0.7, 0.04, "polePale")), rod([-1.6, 2.5, 0.6], [1.6, 2.5, 0.6], 0.012, 0.012, "rope", 4),
       ...stoneBlock(1.5, 2.5, 1.5, 2.0, 0.3, 0.05), ...stoneBlock(1.7, 2.3, 1.55, 1.95, 0.25, 0.35, "cutTop"), ...Array.from({ length: 5 }, (_, i) => trunk([-2.4 + (i % 3) * 0.24 + (i > 2 ? 0.12 : 0), 1.1, i > 2 ? 0.36 : 0.16], [-2.4 + (i % 3) * 0.24 + (i > 2 ? 0.12 : 0), 2.3, i > 2 ? 0.36 : 0.16], 0.11, "log", "logCut", 7, 2)).flat(),
-      ...[-1.1, 1.1].map((x) => rod([x, NORTH, FLOOR], [x, NORTH, EAVE], 0.13, 0.11, "log", 8)),
     ],
     () => [
-      ...ladder([-2.45, 1.45, 0.05], [-2.1, 0.75, EAVE + 0.1], 0.34, 8), ...Array.from({ length: 5 }, (_, i) => box(i % 2 ? "plankPale" : "plank", 0.26, 1.3, 0.05, 1.7 + (i % 3) * 0.28, 1.75, 0.05 + Math.floor(i / 3) * 0.06)),
-      ...[-0.5, 0.6].flatMap((x) => [post(-2.75, x - 1.0, 1.7, 0.045, "polePale")]), box("plankPale", 0.36, 1.5, 0.05, -2.7, -0.95, 1.4),
+      ...ladder([-2.3, 1.7, 0.05], [-1.7, 0.6, EAVE + 0.1], 0.34, 8), ...Array.from({ length: 5 }, (_, i) => box(i % 2 ? "plankPale" : "plank", 0.26, 1.3, 0.05, 1.7 + (i % 3) * 0.28, 1.75, 0.05 + Math.floor(i / 3) * 0.06)),
     ],
-    () => [...ladder([-2.45, 1.75, 0.05], [-2.0, 1.05, EAVE + 0.1], 0.34, 8), ...Array.from({ length: 4 }, (_, i) => box(i % 2 ? "roofWood" : "roofWoodB", 0.26, 1.0, 0.05, 1.9 + (i % 2) * 0.28, 2.3, 0.05 + Math.floor(i / 2) * 0.06))],
+    () => [...ladder([-2.3, 1.7, 0.05], [-1.7, 0.6, EAVE + 0.1], 0.34, 8), ...inHall(Array.from({ length: 6 }, (_, i) => box(i % 2 ? "shake" : "shakeB", 0.26, 0.8, 0.05, 1.9 + (i % 2) * 0.28, 2.3, 0.05 + Math.floor(i / 2) * 0.06)))],
   ],
 };
 
@@ -447,5 +485,5 @@ export function monumentStage(kind: string, n: number, site = false): Primitive[
 export const MONUMENT_MODELS: Record<string, Model> = Object.fromEntries(Object.entries(MONUMENTS).map(([kind, { w, d, stages }]) => [kind, { w, d, parts: { a: () => monumentStage(kind, stages.length) } }]));
 
 const named = <T>(of: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(of).map(([role, v]) => [`monument.${role}`, v]));
-export const MONUMENTS_PALETTE: Record<string, string> = named({ ...ages.palette as Record<string, string>, ...PALETTE });
-export const MONUMENTS_MATERIALS: NonNullable<BuildingArchetype["materials"]> = named({ ...ages.materials, lit: "lit", glass: "glass", flame: "fire", fire: "fire" });
+export const MONUMENTS_PALETTE: Record<string, string> = named({ ...ages.palette as Record<string, string>, ...PALETTE, ...Object.fromEntries(Object.entries(STUDY).map(([role, v]) => [`h_${role}`, v])) });
+export const MONUMENTS_MATERIALS: NonNullable<BuildingArchetype["materials"]> = named({ ...ages.materials, lit: "lit", h_lit: "lit", h_glow: "lit", glass: "glass", flame: "fire", fire: "fire" });

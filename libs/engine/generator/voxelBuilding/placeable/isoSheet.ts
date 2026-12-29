@@ -15,7 +15,7 @@ import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
-import { isoMonument, STAGED } from "./isoMonuments.ts";
+import { isoMonument, monumentPicture, STAGED } from "./isoMonuments.ts";
 import { isoViaduct } from "./isoViaduct.ts";
 import { isoBlock } from "./isoBlocks.ts";
 import { isoWork } from "./isoWorks.ts";
@@ -83,9 +83,14 @@ function totemRows(id: string): SheetRow[] {
   return [bld, ...BANNERS.map((c) => row(`sign_${c}`, `sign_${c}`, side, { over: `bld_${id}` })), ...stages];
 }
 
+/** The pictures of a monument while each of its stages is built. */
+const stageRows = (id: string): SheetRow[] => Array.from({ length: STAGED[id] ?? 0 }, (_, i) => ({ label: `stage_${id}_${i + 1}`, ...isoMonument(id, i + 1)! }));
+
 function modelRows(id: string, dress?: Dress): SheetRow[] {
   if (/^totem_(square|small|props)/.test(id)) return totemRows(id);
   const { w, h } = footprintSize(id === ROCKET ? PAD : id), at = (fill?: number) => facesOf(id, { fill });
+  const built = monumentPicture(id, w);
+  if (built) return [{ label: `bld_${id}`, faces: built, w, h }, ...stageRows(id)];
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;
   // as tall as the persons of the iso game want it: one stretch for all the pictures of the model
@@ -133,7 +138,7 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
-  else for (let n = 1; n <= (STAGED[id] ?? 0); n++) rows.push({ label: `stage_${id}_${n}`, ...isoMonument(id, n)! });
+  else rows.push(...stageRows(id));
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 
