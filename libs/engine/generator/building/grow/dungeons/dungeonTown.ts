@@ -18,7 +18,7 @@ const hall = (more: Partial<SiteKind>): SiteKind => ({ age: 4, w: 3, d: 3, tall:
 const whole = (w: number, d: number, tall: number): SiteKind => ({ age: 4, w, d, tall, gives: "study" });
 
 /** The family of a place (the engine is asked at its age 4 for all: only the drawings differ). */
-function familyOf({ halls, work, greats, pieces }: Place): Family {
+export function familyOf({ halls, work, greats, pieces }: Place, manners: Family["manners"] = { trees: 0, around: true }): Family {
   const kinds: Record<string, SiteKind> = {
     [work.stamp]: whole(...work.size, 6),
     ...Object.fromEntries(greats.map((g) => [g.stamp, whole(...g.size, 6)])),
@@ -37,7 +37,7 @@ function familyOf({ halls, work, greats, pieces }: Place): Family {
     bodies[bend] = { roof: row, plain: 0, tower: [row], joint: "Turn" };
     bodies[fork] = { roof: row, plain: 0, tower: [row], joint: "Fork" };
   }
-  return { ...familyWith(kinds, { 4: "dparvis" }, { trees: 0, around: true }), bodies };
+  return { ...familyWith(kinds, { 4: "dparvis" }, manners), bodies };
 }
 const FAMILIES = Object.fromEntries(Object.entries(PLACES).map(([id, place]) => [id, familyOf(place)])) as Record<DungeonId, Family>;
 
@@ -182,6 +182,13 @@ export function growTown(id: DungeonId, seed: number, rng: () => number, ground:
     if (stands(greats[0].stamp)) greats.shift();
   }
 
+  return { ...townOf(id, made), hearts };
+}
+
+/** The houses, what stands whole and the ways, read from what the engine has grown. */
+export function townOf(id: DungeonId, made: Extract<GrowAnswer, { ok: true }>): Omit<Town, "hearts"> {
+  const place = PLACES[id], family = FAMILIES[id], standing = [place.work, ...place.greats, ...place.pieces];
+  const at = (x: number, y: number) => `${x},${y}`;
   const tiles = new Map<string, TownTile>(), paved = new Map<string, Spot>(), stamps: Town["stamps"] = [];
   for (const [x, y, n, turn] of made.closed) {
     if (/^D[a-z]+(End|Line|Turn|Fork|Head)\d$/.test(made.names[n])) tiles.set(at(x, y), { x, y, name: made.names[n], turn });
@@ -214,5 +221,5 @@ export function growTown(id: DungeonId, seed: number, rng: () => number, ground:
     const kind = Object.keys(place.halls).find((k) => house.some((t) => place.halls[k].some((hall) => t.name.startsWith(cap(hall)))))!;
     houses.push({ kind, tiles: house });
   }
-  return { houses, stamps, ways: [...paved.values()], hearts };
+  return { houses, stamps, ways: [...paved.values()] };
 }

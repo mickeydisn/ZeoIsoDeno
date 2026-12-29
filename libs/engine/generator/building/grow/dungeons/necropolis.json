@@ -16,5 +16,18 @@
     "tablets": { "row": "dnarch", "head": "dnstele", "bend": "dndome", "fork": "dnstars" }
   },
   "pieces": [{ "thing": "shrine", "stamp": "dshrine" }, { "thing": "columns", "stamp": "dcolumns" }, { "thing": "sarcophagi", "stamp": "dopencrypt" }],
-  "city": { "reach": 6, "grow": 1, "ruins": 0 }
+  "city": { "reach": 6, "grow": 1, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "colonnade", "kingtombs", "colonnade", "tablets"]},
+      {"flag": {"angle": 0, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "colonnade", "colonnade.head", "kingtombs", "colonnade", "shrine"]},
+      {"flag": {"angle": -90, "distance": 24, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.head", "tablets", "kingtombs"]},
+      {"flag": {"angle": 120, "distance": 24, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "tablets", "tablets.head", "colonnade", "tablets.bend", "columns"]},
+      {"flag": {"angle": 180, "distance": 30, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.bend", "colonnade", "kingtombs"]},
+      {"flag": {"angle": 55, "distance": 32, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "colonnade", "colonnade.fork", "tablets", "colonnade.bend", "sarcophagi"]},
+      {"flag": {"angle": -45, "distance": 35, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.fork", "tablets", "kingtombs.head"]},
+      {"flag": {"angle": -135, "distance": 38, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "place", "colonnade", "colonnade.head", "tablets", "tablets.fork", "kingtombs", "shrine"]}
+    ]
+  }
 }

@@ -76,7 +76,9 @@ function coats(o: DungeonLayout, seed: number): Map<string, { x: number; y: numb
 /** The whole dungeon in the tiles of the layout; `joins`: wall tiles of a neighbour its wall runs on to. */
 export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (readonly [number, number])[] = []): ColoredFace[] {
   const faces: ColoredFace[] = [], rng = subRng(seed, `scene ${o.id}`), style = DUNGEON_STYLES[o.id];
-  const put = (prims: Prims, x: number, y: number, a = 0, tall = 1, size = 1) => {
+  // a dungeon that grows: a stream for each detail, so that what did not change is drawn the same
+  const own = (what: string) => o.steady ? subRng(seed, `scene ${o.id} ${what}`) : rng;
+  const put = (prims: Prims, x: number, y: number, rng: () => number, a = 0, tall = 1, size = 1) => {
     const c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a));
     for (const f of paint(prims, rng, ([px, py, pz]) => [(px * c - py * s) * size + x, (px * s + py * c) * size + y, pz * tall * size])) faces.push(f);
   };
@@ -84,10 +86,10 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
   const built = new Set(o.things.flatMap((t) => Array.from({ length: t.w * t.h }, (_, i) => key([t.x + (i % t.w), t.y + Math.floor(i / t.w)]))));
   const paved = new Set([...o.yards, ...o.courts, ...o.decor.flatMap((d) => d.cells)].map(key));
   for (const [x, y] of o.ground) {
-    const k = key([x, y]), path = paths.has(k);
+    const k = key([x, y]), path = paths.has(k), rng = own(`ground ${k}`);
     faces.push(flatTile(x, y, -0.02, path ? DUNGEON_PALETTE[style.path[(x * 7 + y * 3) % 5 ? 0 : 1]] : coat.get(k)!.hex, 0.99 + rng() * 0.02));
     if (path && rng() < 0.15) faces.push(flatTile(x + 0.1 + rng() * 0.4, y + 0.1 + rng() * 0.4, -0.01, DUNGEON_PALETTE[style.path[1]], 1, 0.35));
-    else if (!path && !paved.has(k) && !built.has(k) && !walls.has(k) && rng() < 0.06) put(style.litter(subRng(seed, `litter ${k}`)), x + 0.2 + rng() * 0.6, y + 0.2 + rng() * 0.6);
+    else if (!path && !paved.has(k) && !built.has(k) && !walls.has(k) && rng() < 0.06) put(style.litter(subRng(seed, `litter ${k}`)), x + 0.2 + rng() * 0.6, y + 0.2 + rng() * 0.6, rng);
   }
   // the flat plazas: paving of one plain light colour, its joints showing, a dark hem where they end
   const yards = new Set(o.yards.map(key));
@@ -105,7 +107,7 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
     const w = front.wide, m = (1 - w) / 2;
     faces.push(flatTile(x, y, -0.012, DUNGEON_PALETTE[front.joint], 1), flatTile(x + 0.08, y + 0.08, -0.01, DUNGEON_PALETTE[front.slab], (x + y) % 2 ? 1 : 0.93, 0.84), flatTile(x + m, y + m, -0.008, DUNGEON_PALETTE[front.mark], 1, w));
   }
-  for (const d of o.decor) for (const [x, y] of d.cells) put(front.decor[d.kind](subRng(seed, `decor ${x},${y}`)), x + 0.5, y + 0.5);
+  for (const d of o.decor) for (const [x, y] of d.cells) put(front.decor[d.kind](subRng(seed, `decor ${x},${y}`)), x + 0.5, y + 0.5, own(`decor ${x},${y}`));
   // the ways over the plazas: paved, their edges marked, two tiles wide
   for (const k of paths) {
     const [x, y] = k.split(",").map(Number);
@@ -132,29 +134,31 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
       continue;
     }
     if (t.kind === "mass") {
-      const own = new Set(t.solid.map(key));
+      const mass = new Set(t.solid.map(key));
       for (const [x, y] of t.solid) {
         // how far in from the rim, two at most
-        const deep = [1, 2].filter((r) => [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dy]) => own.has(key([x + dx, y + dy])))).length;
-        put(style.mass(subRng(seed, `mass ${x},${y}`), deep), x + 0.5, y + 0.5);
+        const deep = [1, 2].filter((r) => [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dy]) => mass.has(key([x + dx, y + dy])))).length;
+        put(style.mass(subRng(seed, `mass ${x},${y}`), deep), x + 0.5, y + 0.5, own(`mass ${x},${y}`));
       }
       continue;
     }
     const prims = turnedThing(DUNGEON_THINGS[t.kind](subRng(seed, `${t.kind} ${t.x},${t.y}`), Math.round(t.w / (t.scale ?? 1))), t.turn);
-    put(prims, t.x + t.w / 2, t.y + t.h / 2, 0, LATE_TALL[t.kind], t.scale);
+    put(prims, t.x + t.w / 2, t.y + t.h / 2, own(`${t.kind} ${t.x},${t.y}`), 0, LATE_TALL[t.kind], t.scale);
   }
   const gate = new Set(o.entrances.map(key));
   const beside = new Set(o.gates.flatMap((g) => g.cells.flatMap(([x, y]) => [-1, 1].map((s) => g.side === "south" ? key([x + s, y]) : key([x, y + s])))).filter((k) => !gate.has(k)));
-  [...o.wall].sort(([a, b], [c, d]) => Math.atan2(b - o.h / 2, a - o.w / 2) - Math.atan2(d - o.h / 2, c - o.w / 2)).forEach(([x, y], n) => {
-    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) if (walls.has(key([x + dx, y + dy]))) put(style.wall(subRng(seed, `wall ${x},${y},${dx},${dy}`), n), x + 0.5, y + 0.5, Math.atan2(dy, dx));
+  [...o.wall].sort(([a, b], [c, d]) => Math.atan2(b - o.h / 2, a - o.w / 2) - Math.atan2(d - o.h / 2, c - o.w / 2)).forEach(([x, y], i) => {
+    // (counted round the place, which changes as it grows: by the tile then)
+    const n = o.steady ? Math.abs(x + y) : i;
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) if (walls.has(key([x + dx, y + dy]))) put(style.wall(subRng(seed, `wall ${x},${y},${dx},${dy}`), n), x + 0.5, y + 0.5, own(`wall ${x},${y},${dx},${dy}`), Math.atan2(dy, dx));
     // the piers of a gate take the place of the posts
-    if (!beside.has(key([x, y]))) put(style.post(subRng(seed, `post ${x},${y}`), n), x + 0.5, y + 0.5);
+    if (!beside.has(key([x, y]))) put(style.post(subRng(seed, `post ${x},${y}`), n), x + 0.5, y + 0.5, own(`post ${x},${y}`));
   });
   for (const g of o.gates) {
     const [x, y] = g.cells[0];
     // the west gate is turned so that its face looks out
-    if (g.side === "south") put(style.gate(subRng(seed, "gate s")), x + 1, y + 0.5);
-    else put(style.gate(subRng(seed, "gate w")), x + 0.5, y + 1, -Math.PI / 2);
+    if (g.side === "south") put(style.gate(subRng(seed, "gate s")), x + 1, y + 0.5, own("gate s"));
+    else put(style.gate(subRng(seed, "gate w")), x + 0.5, y + 1, own("gate w"), -Math.PI / 2);
   }
   return faces;
 }
@@ -199,13 +203,18 @@ function drop(x: number, y: number, [dx, dy]: readonly [number, number], z0: num
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
 export function dungeonScene(id: string, seed: number, size?: DungeonSize, relief?: DungeonRelief): DungeonScene {
-  const { tiles, entrances } = build(id, seed, size, relief);
+  return sceneOf(dungeonLayout(id as DungeonId, seed, size, relief), seed);
+}
+
+/** The drawing of a layout already made. */
+export function sceneOf(layout: DungeonLayout, seed: number): DungeonScene {
+  const { tiles, entrances } = build(layout, seed);
   return { tiles, entrances };
 }
 
 /** The scene, and which of its tiles (of the layout) are only ground spread past the fence. */
-function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRelief): DungeonScene & { spread: Set<string> } {
-  const o = dungeonLayout(id as DungeonId, seed, size, relief), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
+function build(o: DungeonLayout, seed: number): DungeonScene & { spread: Set<string> } {
+  const ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
   const style = DUNGEON_STYLES[o.id], rng = subRng(seed, `drop ${o.id}`), inside = new Set(o.ground.map(key));
   // past the dungeon, the level of its nearest tile: no step at the fence
   const levelAt = (x: number, y: number): number => {
@@ -217,6 +226,7 @@ function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRel
     }
     return level;
   };
+  const fall = (x: number, y: number, [dx, dy]: readonly [number, number]) => o.steady ? subRng(seed, `drop ${o.id} ${x},${y},${dx},${dy}`) : rng;
   const tiles = new Map<string, DungeonSceneTile>();
   const tile = (x: number, y: number): DungeonSceneTile => {
     const k = `${x},${y}`;
@@ -256,11 +266,11 @@ function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRel
       if (n && t.solid === null && n.solid === null && t.level === n.level + 1) {
         t.faces.push(...edge(dx, dy, 0.16, z + 0.006, style.path[1], 1.16));
         n.faces.push(...edge(-dx, -dy, 0.3, z - LEVEL_Z / 2, style.path[1], 1.04));
-        for (const f of drop(x, y, [dx, dy], z - LEVEL_Z, z, [style.path[0], style.path[0], style.path[0]], rng)) t.faces.push(local(f, x, y, 0));
+        for (const f of drop(x, y, [dx, dy], z - LEVEL_Z, z, [style.path[0], style.path[0], style.path[0]], fall(x, y, [dx, dy]))) t.faces.push(local(f, x, y, 0));
         continue;
       }
       const low = levelAt(x + dx, y + dy) * LEVEL_Z;
-      if (low < z) for (const f of drop(x, y, [dx, dy], low, z, style.cliff, rng)) t.faces.push(local(f, x, y, 0));
+      if (low < z) for (const f of drop(x, y, [dx, dy], low, z, style.cliff, fall(x, y, [dx, dy]))) t.faces.push(local(f, x, y, 0));
     }
   }
   // past the fence, the ground of the set, also under what only overhangs from the dungeon
@@ -275,7 +285,7 @@ function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRel
     const [x, y] = k.split(",").map(Number);
     for (const [dx, dy] of AROUND) {
       const n = spread.get(key([x + dx, y + dy]));
-      if (n && n.level < t.level) for (const f of drop(x, y, [dx, dy], n.level * LEVEL_Z, t.level * LEVEL_Z - 0.02, style.cliff, rng)) t.faces.push(local(f, x, y, 0));
+      if (n && n.level < t.level) for (const f of drop(x, y, [dx, dy], n.level * LEVEL_Z, t.level * LEVEL_Z - 0.02, style.cliff, fall(x, y, [dx, dy]))) t.faces.push(local(f, x, y, 0));
     }
   }
   return { tiles: [...tiles.values()].sort((a, b) => a.y - b.y || a.x - b.x), spread: new Set(spread.keys()), entrances: o.entrances.map(([x, y]) => ({ x: x - ox, y: y - oy })) };
@@ -286,7 +296,7 @@ function build(id: string, seed: number, size?: DungeonSize, relief?: DungeonRel
  */
 export function dungeonPicture(id: string, seed: number, width = 1600, size?: DungeonSize): { raster: Raster; w: number; h: number; gates: number } {
   const o = dungeonLayout(id as DungeonId, seed, size), style = DUNGEON_STYLES[o.id], rng = subRng(seed, `land ${o.id}`);
-  const scene = build(id, seed, size), inside = new Set(o.ground.map(key)), coat = coats(o, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
+  const scene = build(o, seed), inside = new Set(o.ground.map(key)), coat = coats(o, seed), ox = Math.floor(o.w / 2), oy = Math.floor(o.h / 2);
   const faces: ColoredFace[] = [];
   const height = new Map<string, number>();
   for (const t of scene.tiles) {

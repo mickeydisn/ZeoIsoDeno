@@ -12,5 +12,18 @@
     "beamshed": { "row": "dfshed", "head": "dhammer", "bend": "dderrick", "fork": "dwheel" }
   },
   "pieces": [{ "thing": "gears", "stamp": "dgears" }, { "thing": "limb", "stamp": "dlimb" }],
-  "city": { "reach": 13, "grow": 3, "ruins": 0 }
+  "city": { "reach": 13, "grow": 3, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "casthall", "firekilns", "casthall", "beamshed"]},
+      {"flag": {"angle": 180, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "casthall", "casthall.head", "firekilns", "casthall", "gears"]},
+      {"flag": {"angle": 0, "distance": 22, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "beamshed", "beamshed.head", "casthall", "beamshed", "beamshed.bend", "limb"]},
+      {"flag": {"angle": 90, "distance": 25, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "firekilns", "firekilns.head", "beamshed", "firekilns", "firekilns.bend"]},
+      {"flag": {"angle": -120, "distance": 30, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "casthall", "casthall.fork", "firekilns", "casthall", "casthall.bend", "gears"]},
+      {"flag": {"angle": -50, "distance": 34, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "beamshed", "beamshed.fork", "casthall", "beamshed", "beamshed.head", "limb"]},
+      {"flag": {"angle": 50, "distance": 37, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "firekilns", "firekilns.fork", "beamshed", "firekilns", "casthall.head", "gears"]},
+      {"flag": {"angle": 140, "distance": 40, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "court", "casthall", "casthall.head", "firekilns", "beamshed", "beamshed.bend", "casthall", "limb"]}
+    ]
+  }
 }

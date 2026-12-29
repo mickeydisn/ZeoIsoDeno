@@ -12,5 +12,18 @@
     "bivouac": { "row": "dbivouac", "head": "dwartent", "bend": "dyurt", "fork": "dlookout" }
   },
   "pieces": [{ "thing": "cart", "stamp": "dcart" }, { "thing": "bones", "stamp": "dbones" }],
-  "city": { "reach": 5, "grow": 1, "ruins": 0 }
+  "city": { "reach": 5, "grow": 1, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "bivouac", "barracks", "bivouac", "depot"]},
+      {"flag": {"angle": -90, "distance": 18, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "barracks", "barracks.head", "bivouac", "barracks", "cart"]},
+      {"flag": {"angle": 180, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "bivouac", "bivouac.head", "bivouac", "depot", "bivouac.bend"]},
+      {"flag": {"angle": 30, "distance": 22, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "depot", "depot.head", "barracks", "depot", "bones"]},
+      {"flag": {"angle": 100, "distance": 28, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "bivouac", "bivouac.fork", "barracks", "bivouac.head", "cart"]},
+      {"flag": {"angle": -30, "distance": 31, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "depot", "depot.bend", "bivouac", "depot"]},
+      {"flag": {"angle": -145, "distance": 32, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "barracks", "barracks.fork", "depot", "barracks.bend", "bones"]},
+      {"flag": {"angle": 140, "distance": 36, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "place", "bivouac", "bivouac.head", "barracks", "depot", "depot.fork", "cart"]}
+    ]
+  }
 }

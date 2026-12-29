@@ -8,7 +8,7 @@
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, LAYOUT } from "./dungeonConfig.ts";
 import { type Cell, CELL, cell, type Decor, type DungeonThing, forecourts, furnisher, grower, key, rect, SIDES } from "./dungeonTools.ts";
-import { growTown } from "./dungeonTown.ts";
+import { growTown, type Town } from "./dungeonTown.ts";
 
 export { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize };
 export * from "./dungeonTools.ts";
@@ -35,6 +35,8 @@ export interface DungeonLayout {
   decor: Decor[];
   /** The level of each tile of the ground, at y * w + x; 0 outside it. */
   level: number[];
+  /** Set on a dungeon that grows (dungeonGrowing.ts): each detail of its drawing has a stream of its own. */
+  steady?: true;
 }
 
 export function dungeonLayout(id: DungeonId, seed: number, size: DungeonSize = "large", relief: DungeonRelief = "gentle"): DungeonLayout {
@@ -48,7 +50,7 @@ export function dungeonLayout(id: DungeonId, seed: number, size: DungeonSize = "
 }
 
 /** Whether every open tile is walked to from the gates. */
-function open(o: DungeonLayout): boolean {
+export function open(o: DungeonLayout): boolean {
   const solid = new Set([...o.wall, ...o.things.flatMap((t) => t.solid), ...o.decor.flatMap((d) => d.cells)].map(key)), floor = new Set(o.ground.map(key).filter((k) => !solid.has(k)));
   for (const gate of o.gates) {
     const seen = new Set(gate.cells.map(key)), queue = [...gate.cells];
@@ -73,100 +75,19 @@ function throwLayout(id: DungeonId, seed: number, salt: string, size: DungeonSiz
   // (one throw kept, so that a seed still gives the same place)
   rng();
 
-  // a porch at each gate, past all else on its side: a straight piece of wall
-  const porch = (side: "south" | "west", [ex, ey]: Cell) => {
-    const flip = (c: Cell): Cell => side === "south" ? c : [c[1], c[0]];
-    const [a, b] = flip([ex, ey]);
-    const low = Math.min(...[...floor].map((k) => flip(cell(k))).filter(([x]) => x >= a - 3 && x <= a + 4).map(([, y]) => y));
-    add(rect(a - 2, low - 3, 6, 4).map(flip));
-    add(rect(a, low - 4, 2, Math.max(1, b - low + 4)).map(flip), paths);
-    return { side, cells: [flip([a, low - 4]), flip([a + 1, low - 4])] };
-  };
-  // the closing of the town: all that was grown, its hollows and corners rounded, and the room of the walk about it
-  {
-    const disc = (r: number) => rect(-r, -r, 2 * r + 1, 2 * r + 1).filter(([x, y]) => x * x + y * y <= r * r + 1);
-    const grown = new Set(floor), wide = new Set<string>(), far = disc(9), near = disc(5);
-    for (const k of grown) {
-      const [x, y] = cell(k);
-      for (const [a, b] of far) wide.add(key([x + a, y + b]));
-    }
-    for (const k of wide) {
-      const [x, y] = cell(k);
-      if (near.every(([a, b]) => wide.has(key([x + a, y + b])))) floor.add(k);
-    }
-  }
+  closing(floor);
   // the gates: by the centre the farthest south and the farthest west
   const least = (i: 0 | 1) => [...town?.hearts ?? [[0, 0] as Cell]].sort((a, b) => a[i] - b[i])[0];
-  const gates = [porch("south", least(1)), porch("west", least(0))];
-
+  const gates = [porch(floor, paths, "south", least(1)), porch(floor, paths, "west", least(0))];
   // the wider courts may throw a block off on its own: it goes
-  {
-    const joined = new Set([key([0, 0])]), from: Cell[] = [[0, 0]];
-    for (const [x, y] of from) {
-      for (const [dx, dy] of SIDES) {
-        const k = key([x + dx, y + dy]);
-        if (floor.has(k) && !joined.has(k)) joined.add(k), from.push([x + dx, y + dy]);
-      }
-    }
-    for (const k of floor) if (!joined.has(k)) floor.delete(k);
-  }
-  // no slit and no nook: what is not floor holds a square of three, else it is floor
-  const span = () => {
-    const all = [...floor].map(cell), xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
-    return [Math.min(...xs) - 4, Math.max(...xs) + 4, Math.min(...ys) - 4, Math.max(...ys) + 4];
-  };
-  const [X0, X1, Y0, Y1] = span(), covered = new Set<string>();
-  for (let x = X0; x <= X1 - 2; x++) for (let y = Y0; y <= Y1 - 2; y++) {
-    const sq = rect(x, y, 3, 3);
-    if (sq.every((c) => !floor.has(key(c)))) add(sq, covered);
-  }
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!covered.has(key(c))) floor.add(key(c));
-  // the corners of the box were never floor: what they reach is the outside, the rest are holes
-  const outside = new Set<string>([key([X0, Y0])]), queue: Cell[] = [[X0, Y0]];
-  for (const [x, y] of queue) {
-    for (const [dx, dy] of SIDES) {
-      const n: Cell = [x + dx, y + dy];
-      if (n[0] < X0 || n[0] > X1 || n[1] < Y0 || n[1] > Y1 || floor.has(key(n)) || outside.has(key(n))) continue;
-      outside.add(key(n)), queue.push(n);
-    }
-  }
-  // nothing but floor within two of the outside: there goes the way round
-  const nearOut = ([x, y]: Cell) => rect(x - 2, y - 2, 5, 5).some((n) => outside.has(key(n)));
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!outside.has(key(c)) && nearOut(c)) floor.add(key(c));
-  const round = new Set([...floor].filter((k) => nearOut(cell(k))));
-  // the holes are floor, to be paved
-  const holed = new Set<string>();
-  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) {
-    if (floor.has(key(c)) || outside.has(key(c)) || holed.has(key(c))) continue;
-    const hole = [c];
-    holed.add(key(c));
-    for (const [x, y] of hole) {
-      for (const [dx, dy] of SIDES) {
-        const n: Cell = [x + dx, y + dy];
-        if (!floor.has(key(n)) && !holed.has(key(n))) holed.add(key(n)), hole.push(n);
-      }
-    }
-    add(hole);
-  }
-  const wall = [...outside].map(cell).filter(([x, y]) => rect(x - 1, y - 1, 3, 3).some((n) => floor.has(key(n))));
+  connected(floor);
+  const { outside, round, wall, X0, X1, Y0, Y1 } = outlined(floor);
 
   const things: DungeonThing[] = [], taken = new Set<string>();
   const { put, room } = furnisher(rng, floor, paths, round, things, taken);
   for (const g of gates) for (const [x, y] of g.cells) add(rect(x - 3, y - 3, 7, 7), taken);
 
-  const places = new Set<string>();
-  for (const h of town?.houses ?? []) {
-    const xs = h.tiles.map((c) => c.x), ys = h.tiles.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
-    put(h.kind, x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, h.tiles.map((c): Cell => [c.x - x, c.y - y]), false, true);
-    things[things.length - 1].tiles = h.tiles;
-  }
-  for (const s of town?.stamps ?? []) {
-    const tiles = rect(s.x, s.y, s.w, s.d);
-    const great = [def.middle, ...def.ends].find((l) => l.kind === s.thing);
-    // (turned when the engine set it the other way round)
-    if (s.thing) put(s.thing, s.x, s.y, s.w, s.d, great && great.w !== s.w ? 3 : 0, great?.solid ?? rect(0, 0, s.w, s.d), !!great);
-    else add(tiles, places), add(tiles, taken);
-  }
+  const places = townThings(town, id, put, things, (tiles) => add(tiles, taken));
   // the ways to the doors, made two wide
   const stands = new Set(things.flatMap((t) => t.solid).map(key)), clear = (c: Cell) => floor.has(key(c)) && !stands.has(key(c));
   for (const [x, y] of town?.ways ?? []) {
@@ -217,6 +138,102 @@ function throwLayout(id: DungeonId, seed: number, salt: string, size: DungeonSiz
   const yards = [...yard].map(cell).map(move), around = [...round].map(cell).map(move);
   const level = levels(ground, things, entries, yards, w, h, rng, relief);
   return { id, w, h, ground, wall: walls, entrances, gates: entries, paths: [...paths].map(cell).filter((c) => floor.has(key(c))).map(move).filter((c) => !stops.has(key(c))), yards, ring: around, things, courts, decor, level };
+}
+
+/** The closing of the town: all that was grown, its hollows and corners rounded, and the room of the walk about it. */
+export function closing(floor: Set<string>): void {
+  const disc = (r: number) => rect(-r, -r, 2 * r + 1, 2 * r + 1).filter(([x, y]) => x * x + y * y <= r * r + 1);
+  const grown = new Set(floor), wide = new Set<string>(), far = disc(9), near = disc(5);
+  for (const k of grown) {
+    const [x, y] = cell(k);
+    for (const [a, b] of far) wide.add(key([x + a, y + b]));
+  }
+  for (const k of wide) {
+    const [x, y] = cell(k);
+    if (near.every(([a, b]) => wide.has(key([x + a, y + b])))) floor.add(k);
+  }
+}
+
+/** A porch at a gate, past all else on its side: a straight piece of wall. */
+export function porch(floor: Set<string>, paths: Set<string>, side: "south" | "west", [ex, ey]: Cell): DungeonLayout["gates"][number] {
+  const flip = (c: Cell): Cell => side === "south" ? c : [c[1], c[0]];
+  const [a, b] = flip([ex, ey]);
+  const low = Math.min(...[...floor].map((k) => flip(cell(k))).filter(([x]) => x >= a - 3 && x <= a + 4).map(([, y]) => y));
+  for (const c of rect(a - 2, low - 3, 6, 4)) floor.add(key(flip(c)));
+  for (const c of rect(a, low - 4, 2, Math.max(1, b - low + 4))) paths.add(key(flip(c)));
+  return { side, cells: [flip([a, low - 4]), flip([a + 1, low - 4])] };
+}
+
+/** Only what holds to the middle stays. */
+export function connected(floor: Set<string>): void {
+  const joined = new Set([key([0, 0])]), from: Cell[] = [[0, 0]];
+  for (const [x, y] of from) {
+    for (const [dx, dy] of SIDES) {
+      const k = key([x + dx, y + dy]);
+      if (floor.has(k) && !joined.has(k)) joined.add(k), from.push([x + dx, y + dy]);
+    }
+  }
+  for (const k of floor) if (!joined.has(k)) floor.delete(k);
+}
+
+/** Fills the floor out to a clean outline: what is outside of it, the way round just inside, the wall, the box looked at. */
+export function outlined(floor: Set<string>): { outside: Set<string>; round: Set<string>; wall: Cell[]; X0: number; X1: number; Y0: number; Y1: number } {
+  const add = (cells: Cell[], to = floor) => cells.forEach((c) => to.add(key(c)));
+  // no slit and no nook: what is not floor holds a square of three, else it is floor
+  const all = [...floor].map(cell), xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
+  const X0 = Math.min(...xs) - 4, X1 = Math.max(...xs) + 4, Y0 = Math.min(...ys) - 4, Y1 = Math.max(...ys) + 4, covered = new Set<string>();
+  for (let x = X0; x <= X1 - 2; x++) for (let y = Y0; y <= Y1 - 2; y++) {
+    const sq = rect(x, y, 3, 3);
+    if (sq.every((c) => !floor.has(key(c)))) add(sq, covered);
+  }
+  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!covered.has(key(c))) floor.add(key(c));
+  // the corners of the box were never floor: what they reach is the outside, the rest are holes
+  const outside = new Set<string>([key([X0, Y0])]), queue: Cell[] = [[X0, Y0]];
+  for (const [x, y] of queue) {
+    for (const [dx, dy] of SIDES) {
+      const n: Cell = [x + dx, y + dy];
+      if (n[0] < X0 || n[0] > X1 || n[1] < Y0 || n[1] > Y1 || floor.has(key(n)) || outside.has(key(n))) continue;
+      outside.add(key(n)), queue.push(n);
+    }
+  }
+  // nothing but floor within two of the outside: there goes the way round
+  const nearOut = ([x, y]: Cell) => rect(x - 2, y - 2, 5, 5).some((n) => outside.has(key(n)));
+  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) if (!outside.has(key(c)) && nearOut(c)) floor.add(key(c));
+  const round = new Set([...floor].filter((k) => nearOut(cell(k))));
+  // the holes are floor, to be paved
+  const holed = new Set<string>();
+  for (const c of rect(X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1)) {
+    if (floor.has(key(c)) || outside.has(key(c)) || holed.has(key(c))) continue;
+    const hole = [c];
+    holed.add(key(c));
+    for (const [x, y] of hole) {
+      for (const [dx, dy] of SIDES) {
+        const n: Cell = [x + dx, y + dy];
+        if (!floor.has(key(n)) && !holed.has(key(n))) holed.add(key(n)), hole.push(n);
+      }
+    }
+    add(hole);
+  }
+  const wall = [...outside].map(cell).filter(([x, y]) => rect(x - 1, y - 1, 3, 3).some((n) => floor.has(key(n))));
+  return { outside, round, wall, X0, X1, Y0, Y1 };
+}
+
+/** Sets on the place what the town grew: its houses and great works as things; gives the tiles of its places. */
+export function townThings(town: Omit<Town, "hearts"> | null, id: DungeonId, put: ReturnType<typeof furnisher>["put"], things: DungeonThing[], take: (tiles: Cell[]) => void): Set<string> {
+  const def = DUNGEONS[id], places = new Set<string>();
+  for (const h of town?.houses ?? []) {
+    const xs = h.tiles.map((c) => c.x), ys = h.tiles.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+    put(h.kind, x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1, 0, h.tiles.map((c): Cell => [c.x - x, c.y - y]), false, true);
+    things[things.length - 1].tiles = h.tiles;
+  }
+  for (const s of town?.stamps ?? []) {
+    const tiles = rect(s.x, s.y, s.w, s.d);
+    const great = [def.middle, ...def.ends].find((l) => l.kind === s.thing);
+    // (turned when the engine set it the other way round)
+    if (s.thing) put(s.thing, s.x, s.y, s.w, s.d, great && great.w !== s.w ? 3 : 0, great?.solid ?? rect(0, 0, s.w, s.d), !!great);
+    else tiles.forEach((c) => places.add(key(c))), take(tiles);
+  }
+  return places;
 }
 
 /** The heights smoothed `times` over, each group of tiles at its mean: hills and hollows about what is flat, no cliffs. */

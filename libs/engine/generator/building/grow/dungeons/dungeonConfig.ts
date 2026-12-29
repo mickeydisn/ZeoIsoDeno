@@ -83,6 +83,28 @@ const shape = (fields: Record<string, Check>): Check => (v, at) => {
 };
 
 const pair = list(num, 2), stands = { thing: str, stamp: str }, great = { ...stands, size: pair };
+// how a dungeon grows (dungeonGrowing.ts): its steps in order, each what is grown toward a flag (an angle and a distance
+// from the middle court, `spread`: how far each may be off, by the seed; none for the start), and the step each size stops at
+const growthShape = shape({
+  sizes: shape({ small: num, medium: num, large: num }),
+  steps: list(shape({ "flag?": shape({ angle: num, distance: num, spread: pair }), units: list(str) })),
+});
+export interface Growth {
+  sizes: Record<DungeonSize, number>;
+  steps: { flag?: { angle: number; distance: number; spread: number[] }; units: string[] }[];
+}
+/** One thing to grow, as a word of `units` says it. */
+export interface GrowWord {
+  /** The kind of the engine; absent for a piece of way. */
+  target?: string;
+  way?: "wide" | "plaza";
+}
+/** What each word of a dungeon asks of the engine of the quarters; "great": those at the ends, taken in turn. */
+export function growWords({ halls, work, pieces }: Place): Record<string, GrowWord> {
+  const parts = Object.entries(halls).flatMap(([kind, [row, head, bend, fork]]) => [[kind, row], [`${kind}.head`, head], [`${kind}.bend`, bend], [`${kind}.fork`, fork]]);
+  const stamps = [["court", "dcour"], ["place", "dplace"], ["work", work.stamp], ...pieces.map((p) => [p.thing, p.stamp]), ...parts];
+  return { way: { way: "wide" }, square: { way: "plaza" }, great: {}, ...Object.fromEntries(stamps.map(([word, target]) => [word, { target }])) };
+}
 const dungeonShape = shape({
   age: num,
   name: str,
@@ -94,6 +116,7 @@ const dungeonShape = shape({
   halls: map(shape({ row: str, head: str, bend: str, fork: str })),
   pieces: list(shape(stands)),
   city: shape({ reach: num, grow: num, ruins: num }),
+  "growth?": growthShape,
 });
 const range = shape({ min: num, max: num });
 const size = shape({ centres: num, far: num, greats: num, masses: num });
@@ -123,6 +146,7 @@ interface DungeonFile {
   halls: Record<string, { row: string; head: string; bend: string; fork: string }>;
   pieces: Stands[];
   city: { reach: number; grow: number; ruins: number };
+  growth?: Growth;
 }
 const read = (id: DungeonId, file: unknown): DungeonFile => {
   dungeonShape(file, `${id}.json`);
@@ -165,3 +189,15 @@ export const DUNGEONS: Record<DungeonId, DungeonDef> = each(defOf);
 export const PLACES: Record<DungeonId, Place> = each(placeOf);
 layoutShape(sharedLayout, "_layout.json");
 export const LAYOUT = sharedLayout;
+/** How each dungeon grows step by step; null: it does not. */
+export const GROWTHS: Record<DungeonId, Growth | null> = each((file) => file.growth ?? null);
+for (const [id, growth] of Object.entries(GROWTHS)) {
+  if (!growth) continue;
+  const words = growWords(PLACES[id as DungeonId]), at = `${id}.json.growth`;
+  growth.steps.forEach((step, i) => {
+    check(!step.flag === !i, `${at}.steps[${i}].flag`, i ? "missing" : "the start has none");
+    for (const word of step.units) check(Object.hasOwn(words, word), `${at}.steps[${i}].units`, `unknown word ${word}`);
+  });
+  const { small, medium, large } = growth.sizes;
+  check(small <= medium && medium <= large && large === growth.steps.length - 1, `${at}.sizes`, "in order, large the last step");
+}

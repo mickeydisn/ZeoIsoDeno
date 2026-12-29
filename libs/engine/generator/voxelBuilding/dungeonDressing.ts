@@ -31,11 +31,13 @@ const square = (r: number) => Array.from({ length: (2 * r + 1) ** 2 }, (_, i): [
 const NEAR = square(1), WIDE = square(2);
 
 /** Adds the pieces and the courts to the tiles of the scene; where the boosts are. */
-export function dressDungeon(scene: DungeonScene, id: DungeonId, seed: number, size: DungeonSize, arms: readonly Arm[] = []): BoostSpot[] {
+/** `stood`: the boosts of the step before of a dungeon that grows: they stay, and each piece is drawn by its place. */
+export function dressDungeon(scene: DungeonScene, id: DungeonId, seed: number, size: DungeonSize, arms: readonly Arm[] = [], stood?: readonly BoostSpot[]): BoostSpot[] {
   const rng = subRng(seed, `dress ${id}`), at = new Map(scene.tiles.map((t) => [key(t.x, t.y), t])), props = DUNGEON_PROPS[id], [gate] = scene.entrances;
   const about = (t: DungeonSceneTile, cells: [number, number][]) => cells.map(([dx, dy]) => at.get(key(t.x + dx, t.y + dy)));
   const free = (t: DungeonSceneTile | undefined, level: number, off: number) => !!t && t.solid === null && Math.abs(t.level - level) <= off;
-  const put = (t: DungeonSceneTile, prims: Primitive[], turn = 0, dx = 0, dy = 0) => {
+  const own = (what: string, t: DungeonSceneTile) => stood ? subRng(seed, `dress ${id} ${what} ${t.x},${t.y}`) : rng;
+  const put = (t: DungeonSceneTile, prims: Primitive[], rng: () => number, turn = 0, dx = 0, dy = 0) => {
     const c = Math.cos(turn), s = Math.sin(turn), z = t.level * LEVEL_Z;
     t.faces.push(...paint(prims, rng, ([a, b, h]) => [a * c - b * s + dx, a * s + b * c + dy, h + z]));
   };
@@ -52,8 +54,9 @@ export function dressDungeon(scene: DungeonScene, id: DungeonId, seed: number, s
   const court = roomy.filter((t) => inside.has(key(t.x, t.y)) && about(t, NEAR).every((n) => free(n, t.level, 0)) && about(t, WIDE).every((n) => free(n, t.level, 1)));
   for (let n = 0; n < COURTS[size]; n++) {
     for (const boost of ["speed", "damage", "armor", "life", ...arms] as Boost[]) {
-      let best: DungeonSceneTile | null = null, value = 6;
-      for (const t of court) {
+      const kept = stood?.filter((s) => s.boost === boost)[n], place = kept && court.find((t) => t.x === kept.x && t.y === kept.y);
+      let best: DungeonSceneTile | null = place ?? null, value = 6;
+      if (!place) for (const t of court) {
         const least = Math.min(99, ...spots.map((s) => Math.hypot(s.x - t.x, s.y - t.y) * (s.boost === boost ? 0.6 : 1)));
         // among those about as good, any: not always the corners
         const v = Math.min(least, size === "small" ? 26 : 34) + rng() * 5;
@@ -68,20 +71,25 @@ export function dressDungeon(scene: DungeonScene, id: DungeonId, seed: number, s
         flat(t!, 0.45, 0.02, tone(slab, i % 2 ? 1 : 0.92));
         flat(t!, dx || dy ? 0.13 : 0.36, 0.028, tone(BOOSTS[boost], 0.95));
         taken.push(t!);
-        if (corner) put(t!, props.light(rng), Math.atan2(dy, dx)), t!.solid = "house";
+        if (corner) put(t!, props.light(own("light", t!)), own("lit", t!), Math.atan2(dy, dx)), t!.solid = "house";
       });
     }
   }
 
   // the pieces, no two near each other
-  const order = roomy.map((t) => ({ t, k: rng() })).sort((a, b) => a.k - b.k).map((o) => o.t), kinds = [props.tall, props.low, props.low, props.light, ...FORECOURTS[id].decor];
+  const order = roomy.map((t) => ({ t, k: own("order", t)() })).sort((a, b) => a.k - b.k).map((o) => o.t), kinds = [props.tall, props.low, props.low, props.light, ...FORECOURTS[id].decor];
   for (const t of order) {
     if (taken.some((o) => Math.hypot(o.x - t.x, o.y - t.y) < APART) || !about(t, NEAR).every((n) => free(n, t.level, 0))) continue;
     taken.push(t);
-    put(t, kinds[Math.floor(rng() * kinds.length)](rng), Math.floor(rng() * 4) * Math.PI / 2);
+    const rng = own("piece", t);
+    put(t, kinds[Math.floor(rng() * kinds.length)](rng), rng, Math.floor(rng() * 4) * Math.PI / 2);
     t.solid = "house";
   }
-  for (const t of roomy) if (t.solid === null && rng() < LITTER && !spots.some((s) => Math.hypot(s.x - t.x, s.y - t.y) < 2)) put(t, DUNGEON_STYLES[id].litter(rng), 0, (rng() - 0.5) * 0.4, (rng() - 0.5) * 0.4);
+  for (const t of roomy) {
+    if (t.solid !== null) continue;
+    const rng = own("litter", t);
+    if (rng() < LITTER && !spots.some((s) => Math.hypot(s.x - t.x, s.y - t.y) < 2)) put(t, DUNGEON_STYLES[id].litter(rng), rng, 0, (rng() - 0.5) * 0.4, (rng() - 0.5) * 0.4);
+  }
   return spots;
 }
 
