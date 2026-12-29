@@ -6,13 +6,15 @@
 import type { EffectsStrength, SceneEffects, SceneToPage } from "../../../../../iso-game/protocol/sceneMessages.ts";
 import type { SettingsStore } from "../../../../../libs/web/gameUi/settings.ts";
 import { h } from "../../../../../libs/web/dom.ts";
+import { onOffSwitch, setOnOff } from "../../../../../libs/web/gameUi/menus/onOffSwitch.ts";
 
 export const EFFECTS_KEY = "zeoiso-effets";
 /** The key that switches them, as the keyboard says it. It gives way to an action the player put on it. */
 export const SWITCH_KEY = "KeyI";
 export const SWITCH_NAME = "I";
 export const EFFECTS_LABEL = "Beaux effets";
-export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal" };
+export const SUN_LABEL = "Ombres du soleil";
+export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal", sunShadows: true };
 
 const STRENGTHS: [EffectsStrength, string][] = [["light", "Léger"], ["normal", "Normal"], ["strong", "Fort"]];
 
@@ -23,6 +25,7 @@ export function readEffects(store: Pick<SettingsStore, "getItem">): SceneEffects
     return {
       on: typeof raw?.on === "boolean" ? raw.on : DEFAULT_EFFECTS.on,
       strength: STRENGTHS.some(([s]) => s === raw?.strength) ? raw.strength : DEFAULT_EFFECTS.strength,
+      sunShadows: typeof raw?.sunShadows === "boolean" ? raw.sunShadows : DEFAULT_EFFECTS.sunShadows,
     };
   } catch {
     return { ...DEFAULT_EFFECTS };
@@ -37,12 +40,15 @@ export function effectsNote(wanted: SceneEffects, state: SceneToPage["effects"] 
   return "Couleurs selon l'heure, eau vivante, lumières, nuages.";
 }
 
+const SUN_NOTE = "Elles s'allongent matin et soir. À couper si le jeu ralentit.";
+
 export class NiceEffects {
   private wanted: SceneEffects;
   private state: SceneToPage["effects"] | null = null;
   /** Told of each change of the choice. */
   onChange: () => void = () => {};
-  private note: HTMLElement | null = null;
+  /** Shows the choice on the rows of the window now open (set by rows()). */
+  private paint: () => void = () => {};
 
   constructor(private store: SettingsStore, private send: (wanted: SceneEffects) => void) {
     this.wanted = readEffects(store);
@@ -77,21 +83,41 @@ export class NiceEffects {
     this.changed();
   }
   private changed(): void {
-    if (this.note) this.note.textContent = effectsNote(this.wanted, this.state);
+    this.paint();
     this.onChange();
   }
 
-  /** The rows of the window "Paramètres". */
+  /** The rows of the window "Paramètres": the switch, the strength, the sun's shadows. */
   rows(): HTMLElement[] {
-    const seg = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": EFFECTS_LABEL } });
-    const one = (label: string, on: boolean, press: () => void) =>
-      h("button", { type: "button", class: `zm-btn small${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, onclick: () => (press(), draw()) }, label);
-    const draw = () => seg.replaceChildren(
-      one("Éteints", !this.wanted.on, () => this.set({ on: false })),
-      ...STRENGTHS.map(([id, label]) => one(label, this.wanted.on && this.wanted.strength === id, () => this.set({ on: true, strength: id }))),
-    );
-    draw();
-    this.note = h("p", { class: "zs-note" }, effectsNote(this.wanted, this.state));
-    return [h("div", { class: "zs-row" }, h("label", {}, EFFECTS_LABEL), seg, this.note)];
+    const note = h("p", { class: "zs-note" });
+    const power = onOffSwitch(EFFECTS_LABEL, this.on, (on) => this.set({ on }));
+    const strength = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Force des effets" } },
+      ...STRENGTHS.map(([id, label]) => h("button", {
+        type: "button",
+        class: "zm-btn small",
+        attrs: { "aria-pressed": "false" },
+        onclick: () => this.set({ on: true, strength: id }),
+      }, label)));
+    const sun = onOffSwitch(SUN_LABEL, this.wanted.sunShadows !== false, (sunShadows) => this.set({ sunShadows }));
+    const rowStrength = h("div", { class: "zs-row" }, h("label", {}, "Force"), strength);
+    const rowSun = h("div", { class: "zs-row" }, h("label", {}, SUN_LABEL), sun, h("p", { class: "zs-note" }, SUN_NOTE));
+    const rowPower = h("div", { class: "zs-row" }, h("label", {}, EFFECTS_LABEL), power, note);
+    this.paint = () => {
+      const on = this.on;
+      note.textContent = effectsNote(this.wanted, this.state);
+      setOnOff(power, on);
+      setOnOff(sun, this.wanted.sunShadows !== false);
+      sun.disabled = !on;
+      rowSun.classList.toggle("off", !on);
+      rowStrength.classList.toggle("off", !on);
+      strength.querySelectorAll("button").forEach((b, i) => {
+        const picked = on && this.wanted.strength === STRENGTHS[i][0];
+        b.disabled = !on;
+        b.classList.toggle("on", picked);
+        b.setAttribute("aria-pressed", String(picked));
+      });
+    };
+    this.paint();
+    return [rowPower, rowStrength, rowSun];
   }
 }

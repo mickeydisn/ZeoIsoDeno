@@ -2,31 +2,32 @@ import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../../dom.ts";
 import { detailMode, ACTIONS, defaultSettings, describeQuality, keyLabel, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Quality, WOOD_STYLES, type VolumeKey } from "../settings.ts";
 import { type MenuCtx, btn } from "./context.ts";
+import { onOffSwitch } from "./onOffSwitch.ts";
+
+type Tab = "image" | "son" | "confort" | "touches";
+const TABS: [Tab, string][] = [["image", "Image"], ["son", "Son"], ["confort", "Confort"], ["touches", "Touches"]];
 
 export function installSettings(ctx: MenuCtx): void {
   // ---------- modals: settings and the book ----------
 
+  /** The tab open; kept while the window is drawn again. */
+  let tab: Tab = "image";
   const keysBox = h("div", { class: "zs-keys" });
-  /** Un curseur : il règle tout de suite, et dit sa valeur à côté. */
+  /** One row: the name on the left, the control on the right, a note under the name. */
+  const row = (name: string, control: Node, note: string | HTMLElement = "") => h("div", { class: "zs-row" }, h("label", {}, name), control, typeof note === "string" ? (note ? h("p", { class: "zs-note" }, note) : null) : note);
+  /** An on/off setting, kept in the settings at once. */
   function toggle(key: "calm" | "shapes", label: string): HTMLElement {
-    const b = h("button", { type: "button", class: `zm-btn small${ctx.settings[key] ? " on" : ""}`, attrs: { id: `zs-${key}`, "aria-pressed": String(ctx.settings[key]) }, onclick: () => {
-      ctx.settings = { ...ctx.settings, [key]: !ctx.settings[key] };
+    return row(label, onOffSwitch(label, ctx.settings[key], (on) => {
+      ctx.settings = { ...ctx.settings, [key]: on };
       ctx.commit();
-      b.classList.toggle("on", ctx.settings[key]);
-      b.setAttribute("aria-pressed", String(ctx.settings[key]));
-    } }, label);
-    return b;
+    }, `zs-${key}`));
   }
 
-  function muteButton(): HTMLElement {
-    const b = h("button", { type: "button", class: `zm-btn small${ctx.settings.muted ? " on" : ""}`, attrs: { id: "zs-muted", "aria-pressed": String(ctx.settings.muted) }, onclick: () => {
-      ctx.settings = { ...ctx.settings, muted: !ctx.settings.muted };
+  function muteRow(): HTMLElement {
+    return row("Couper le son", onOffSwitch("Couper le son", ctx.settings.muted, (muted) => {
+      ctx.settings = { ...ctx.settings, muted };
       ctx.commit();
-      b.classList.toggle("on", ctx.settings.muted);
-      b.setAttribute("aria-pressed", String(ctx.settings.muted));
-      b.textContent = ctx.settings.muted ? "Son coupé" : "Couper le son";
-    } }, ctx.settings.muted ? "Son coupé" : "Couper le son");
-    return b;
+    }, "zs-muted"));
   }
 
   function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | VolumeKey, say: (v: number) => string, note = ""): HTMLElement {
@@ -38,7 +39,8 @@ export function installSettings(ctx: MenuCtx): void {
       out.textContent = say(ctx.settings[key]);
       ctx.commit();
     });
-    return h("div", { class: "zs-row" }, h("label", { htmlFor: `zs-${key}` }, label), input, out, note ? h("p", { class: "zs-note" }, note) : null);
+    const ctl = h("div", { class: "zs-ctl" }, input, out);
+    return h("div", { class: "zs-row" }, h("label", { htmlFor: `zs-${key}` }, label), ctl, note ? h("p", { class: "zs-note" }, note) : null);
   }
 
   function settingsBody(): HTMLElement[] {
@@ -70,40 +72,62 @@ export function installSettings(ctx: MenuCtx): void {
     drawWoods();
     const note = h("p", { class: "zs-note ok", role: "status" });
     drawKeys();
-    return [
-      ctx.head("Paramètres"),
-      h("div", { class: "zs-scroll" },
-        h("h3", {}, "Image"),
-        ctx.stage.flat ? null : h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
-        h("div", { class: "zs-row" }, h("label", {}, "Images par seconde"), rate, h("p", { class: "zs-note" }, "Une limite fait moins chauffer l'ordinateur. Le jeu va à la même vitesse.")),
+    const pane = (...kids: (Node | null)[]) => h("div", { class: "zs-pane" }, ...kids);
+    const panes: Record<Tab, HTMLElement> = {
+      image: pane(
+        ctx.stage.flat ? null : row("Qualité", seg, desc),
+        row("Images par seconde", rate, "Une limite fait moins chauffer l'ordinateur. Le jeu va à la même vitesse."),
         ...(ctx.stage.flat ? [] : [
           slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
-          h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
+          row("Bois des chemins", woods),
         ]),
         ...(ctx.stage.own?.rows() ?? []),
-        h("h3", {}, "Confort"),
-        slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
-        slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
-        slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
-        h("h3", {}, "Son"),
+      ),
+      son: pane(
         slider("Musique", "musicVolume", (v) => `${Math.round(v * 100)} %`),
         slider("Ambiance", "ambienceVolume", (v) => `${Math.round(v * 100)} %`),
         slider("Bruitages", "effectsVolume", (v) => `${Math.round(v * 100)} %`),
         slider("Boutons et alertes", "uiVolume", (v) => `${Math.round(v * 100)} %`),
-        muteButton(),
-        h("h3", {}, "Confort"),
+        muteRow(),
+      ),
+      confort: pane(
+        slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
+        slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
+        slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
         toggle("calm", "Moins d'animations"),
         toggle("shapes", "Signes avec une forme en plus de la couleur"),
-        h("h3", {}, "Touches"),
+      ),
+      touches: pane(
         h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule."),
         keysBox,
-        h("div", { class: "zs-foot" }, btn("Remettre par défaut", () => {
-          ctx.settings = defaultSettings();
-          ctx.stage.own?.reset();
-          ctx.commit();
-          ctx.openModal("settings");
-          ctx.modalBox.querySelector(".zs-note.ok")!.textContent = "Réglages remis par défaut.";
-        }, "danger small"), note)),
+      ),
+    };
+    const bar = h("div", { class: "zs-tabs", attrs: { role: "tablist" } });
+    const scroll = h("div", { class: "zs-scroll" });
+    const show = (): void => {
+      bar.replaceChildren(...TABS.map(([id, label]) => h("button", {
+        type: "button",
+        class: `zs-tab${id === tab ? " on" : ""}`,
+        attrs: { role: "tab", id: `zs-tab-${id}`, "aria-selected": String(id === tab) },
+        onclick: () => {
+          tab = id;
+          show();
+        },
+      }, label)));
+      scroll.replaceChildren(panes[tab]);
+    };
+    show();
+    return [
+      ctx.head("Paramètres"),
+      bar,
+      scroll,
+      h("div", { class: "zs-foot" }, btn("Remettre par défaut", () => {
+        ctx.settings = defaultSettings();
+        ctx.stage.own?.reset();
+        ctx.commit();
+        ctx.openModal("settings");
+        ctx.modalBox.querySelector(".zs-note.ok")!.textContent = "Réglages remis par défaut.";
+      }, "danger small"), note),
     ];
   }
 

@@ -78,7 +78,9 @@ export class LightFaces {
   private outlines = new WeakMap<Cell, Mask>();
   /** By name and footprint; of the outlines, by cell. */
   private pillars = new Map<string, Pillars>();
-  private round = new WeakMap<Cell, { tops: Pillars; up: number }>();
+  private round = new WeakMap<Cell, { tops: Pillars; crown: Pillars; up: number }>();
+  /** The sun throws the shadow of the crowns; the lamps, under them, that of the trunks. */
+  sun = false;
   private bench = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
 
   constructor(private masks: LightMasks, private land: SceneLand) {}
@@ -145,7 +147,7 @@ export class LightFaces {
    * starts beside its thing seems to go to the lamp. Not as wide as a crown, or the ground would be dark on the side of
    * the lamp too. `up`: px at zoom 1 its foot is above the point it is drawn at.
    */
-  private pillarOf(mask: Mask, { box, shape }: Cell, w: number, h: number): { tops: Pillars; up: number } {
+  private pillarOf(mask: Mask, { box, shape }: Cell, w: number, h: number): { tops: Pillars; crown: Pillars; up: number } {
     const px = MASK_PX / 2, tall = mask.h * px / LEVEL_PX, r = Math.min(.22, mask.w * px / (4 * SX)), out: number[] = [];
     let x = w / 2, y = h / 2, up = (w + h) * SY / 2;
     const [ax, ay] = cellAnchor(shape, w, h), low: number[] = [];
@@ -159,7 +161,11 @@ export class LightFaces {
       x = (up / SY + across) / 2, y = (up / SY - across) / 2;
     }
     if (tall > LOW_THING + .2) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) out.push(x + i * r / 2, y + j * r / 2, tall * .85);
-    return { tops: Float32Array.from(out), up };
+    const crown: number[] = [], R = Math.min(.42, mask.w * px / (3 * SX));
+    if (tall > LOW_THING + .2) {
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 10) crown.push(x + i * R / 3, y + j * R / 3, tall * .92 * (1 - .045 * (i * i + j * j)));
+    }
+    return { tops: Float32Array.from(out), crown: Float32Array.from(crown), up };
   }
 
   /** A cell drawn with its anchor at (x, y), standing on level `z`. Null: it is laid over another one (its lights, its sign). */
@@ -180,7 +186,7 @@ export class LightFaces {
     const mask = this.outline(cell);
     let round = this.round.get(cell);
     if (!round) this.round.set(cell, round = this.pillarOf(mask, cell, w, h));
-    this.stood(screen, round.tops, x, y, z);
+    this.stood(screen, this.sun ? round.crown : round.tops, x, y, z);
     return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
   }
 

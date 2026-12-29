@@ -9,14 +9,14 @@ const store = (text: string | null) => storeOf.last = storeOf(text);
 
 Deno.test("a choice never made or broken takes its first values", () => {
   for (const bad of [null, "{", "null", "[]", '{"on":"yes","strength":"huge"}']) assertEquals(readEffects(store(bad)), { ...DEFAULT_EFFECTS }, String(bad));
-  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong" });
+  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong", sunShadows: true });
 });
 
 Deno.test("kept off, the drawing is not even told; the switch keeps the strength", () => {
   const s = store('{"on":false,"strength":"light"}'), sent: unknown[] = [], fx = new NiceEffects(s, (w) => sent.push(w));
   assertEquals([fx.on, sent], [false, []]);
   fx.toggle();
-  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light" }], { on: true, strength: "light" }]);
+  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light", sunShadows: true }], { on: true, strength: "light", sunShadows: true }]);
   fx.toggle();
   assertEquals([fx.on, sent.length], [false, 2]);
 });
@@ -29,6 +29,16 @@ Deno.test("a card that cannot: shown as off, said in a sentence, and one may try
   assert(effectsNote({ on: true, strength: "normal" }, { on: true, detail: 1 }).includes("allégés"));
   fx.toggle();
   assertEquals([fx.on, sent.length], [true, 2]);
+});
+
+Deno.test("the sun's shadows are kept, repaired when broken, and sent to the worker", () => {
+  assertEquals(readEffects(store('{"sunShadows":false}')).sunShadows, false);
+  assertEquals(readEffects(store('{"sunShadows":"no"}')).sunShadows, true);
+  const s = store('{"on":true,"strength":"normal","sunShadows":false}'), sent: { sunShadows?: boolean }[] = [];
+  const fx = new NiceEffects(s, (w) => sent.push(w));
+  assertEquals(sent[0].sunShadows, false);
+  fx.set({ sunShadows: true });
+  assertEquals([sent[1].sunShadows, JSON.parse(s.kept!).sunShadows], [true, true]);
 });
 
 Deno.test("its key serves nothing else, and its name in the store is its own", () => {

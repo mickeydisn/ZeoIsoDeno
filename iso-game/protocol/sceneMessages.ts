@@ -24,6 +24,8 @@ export interface GameLandWanted {
 export interface SceneEffects {
   on: boolean;
   strength: EffectsStrength;
+  /** The shadows the sun casts; absent: on. */
+  sunShadows?: boolean;
 }
 export type EffectsStrength = "light" | "normal" | "strong";
 

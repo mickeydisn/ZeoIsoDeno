@@ -30,6 +30,10 @@ export interface Look {
   ray: Rgb;
   /** Gusts over the grass. */
   wind: number;
+  /** The shadows the sun throws, 0: none. */
+  sun: number;
+  /** Where the sun is, tiles; as long as the shadow of a thing one level high. */
+  sunTo: [number, number];
 }
 
 export const STRENGTH: Record<EffectsStrength, number> = { light: 0.55, normal: 1, strong: 1.5 };
@@ -40,8 +44,30 @@ const DAWN: Tone = { dark: [0.98, 0.95, 1.08], light: [1.08, 1.01, 0.94], colour
 const DAY: Tone = { dark: [0.97, 0.99, 1.04], light: [1.04, 1.03, 1.015], colour: 1.03, sky: [0.66, 0.88, 1], ray: [1, 0.95, 0.8], gold: 0 };
 const DUSK: Tone = { dark: [1, 0.93, 1.07], light: [1.12, 0.99, 0.88], colour: 1.05, sky: [1, 0.66, 0.46], ray: [1, 0.7, 0.42], gold: 1 };
 
+/** The sun on the land: orange, the shades mauve. Stronger than it looks: the blue of the night has begun over it. */
+const SUNSET: Tone = { dark: [1.12, 0.84, 0.96], light: [1.36, 0.98, 0.72], colour: 1.1, sky: [1, 0.5, 0.3], ray: [1, 0.56, 0.28], gold: 1 };
+/** The last light, rose. */
+const EMBER: Tone = { dark: [1.12, 0.86, 1.04], light: [1.32, 0.92, 0.84], colour: 1.05, sky: [0.86, 0.42, 0.46], ray: [1, 0.5, 0.36], gold: 0.6 };
+
 /** The day, hour after hour: between two of them the tones melt. */
-const DAYS: [number, Tone][] = [[0, NIGHT], [4.8, NIGHT], [6.6, DAWN], [8, DAWN], [10.5, DAY], [15.5, DAY], [18, DUSK], [19.6, DUSK], [22, NIGHT], [24, NIGHT]];
+const DAYS: [number, Tone][] = [
+  [0, NIGHT], [4.8, NIGHT], [6.6, DAWN], [8, DAWN], [10.5, DAY], [15.5, DAY], [18, DUSK], [19.1, SUNSET], [19.6, SUNSET], [20.6, EMBER], [22, NIGHT], [24, NIGHT],
+];
+
+const step = (a: number, b: number, v: number): number => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** The sun of an hour: how strong its shadows are, and `sunTo`. It rises in front, is on the front right at noon, and sets on the right. */
+export function sunAt(hour: number): { strength: number; to: [number, number] } {
+  const h = ((hour % 24) + 24) % 24, side = Math.min(1, Math.max(-1, (h - 13) / 6)), long = 0.17 + 0.5 * Math.abs(side) ** 1.6;
+  const turn = side * 0.62;
+  return { strength: step(6, 7.6, h) * (1 - step(18.9, 20.2, h)), to: [Math.sin(turn) * long, -Math.cos(turn) * long] };
+}
+/** 0: the sky is clear, 1: no sun comes through. */
+const coveredBy = (mood: SceneMood): number => Math.min(1, (mood.rain ?? 0) + (mood.snow ?? 0) * 0.8 + (mood.fog ?? 0) * 0.8);
+/** Does the sun throw shadows in this picture? */
+export const sunny = (mood: SceneMood): boolean => mood.hour !== undefined && sunAt(mood.hour).strength * (1 - coveredBy(mood)) > 0.02;
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -63,7 +89,7 @@ export function toneAt(hour: number): Tone {
 export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
   const k = STRENGTH[strength], tone = toneAt(mood.hour ?? (mood.night > 0.5 ? 0 : 13)), { night } = mood;
   // under a covered sky the sun does nothing: no gold, no ray, no shadow of a cloud
-  const covered = Math.min(1, (mood.rain ?? 0) + (mood.snow ?? 0) * 0.8 + (mood.fog ?? 0) * 0.8), sun = 1 - covered;
+  const covered = coveredBy(mood), sun = 1 - covered, { strength: shines, to: sunTo } = sunAt(mood.hour ?? 0);
   const toward = (c: Rgb, to: number): Rgb => mixed([1, 1, 1], c, to);
   const warm = k * (1 - covered * 0.7);
   return {
@@ -81,8 +107,13 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     rays: 0.1 * k * sun * tone.gold * (1 - night),
     ray: tone.ray,
     wind: 0.045 * k * (1 - night * 0.6),
+    sun: Math.min(0.8, 0.62 * k) * sun * shines,
+    sunTo,
   };
 }
+
+/** Part of the tint of the hour that pixel art takes. */
+const PIXEL_TINT = 0.65;
 
 /**
  * Pixel art: the night is a pass of its own (nightPass.ts), so the effects get a scene not darkened and their soft things
@@ -90,11 +121,16 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
  */
 export function pixelNightLook(mood: SceneMood, strength: EffectsStrength): Look {
   const n = Math.min(1, Math.max(0, mood.night)), day = lookAt({ ...mood, night: 0 }, strength);
+  // few colours: a tint makes whole roads change at once, so a softer one is enough
+  day.dark = mixed([1, 1, 1], day.dark, PIXEL_TINT), day.light = mixed([1, 1, 1], day.light, PIXEL_TINT);
   if (!n) return day;
+  // the orange of the sunset stays while the first steps of the night come
+  const late = n ** 1.6;
   const noon = lookAt({ ...mood, night: 0, hour: 13 }, strength);
-  const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, wind: 0 };
+  const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, wind: 0, sun: 0, sunTo: day.sunTo };
   return Object.fromEntries((Object.keys(day) as (keyof Look)[]).map((k) => {
     const a = day[k], b = dark[k];
-    return [k, typeof a === "number" ? mix(a, b as number, n) : mixed(a, b as Rgb, n)];
+    if (k === "sunTo") return [k, a];
+    return [k, typeof a === "number" ? mix(a, b as number, late) : mixed(a as Rgb, b as Rgb, late)];
   })) as unknown as Look;
 }

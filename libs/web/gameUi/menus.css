@@ -87,19 +87,41 @@
 .zm-modal-layer { z-index: 3; }
 .zm-wide { width: min(980px, 96%); height: min(660px, 94%); }
 .zm-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--zm-line); }
-.zs-scroll { overflow: auto; padding: 4px 8px 4px 0; }
-.zs-row { display: grid; grid-template-columns: 300px 1fr 190px; gap: 4px 14px; align-items: center; padding: 6px 0; }
-.zs-row label { color: var(--zm-ink); }
+/* the tabs of the settings: one shown at a time, the open one underlined in gold */
+.zs-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--zm-line); }
+.zs-tab { flex: 1 1 0; min-width: 0; margin-bottom: -1px; padding: 8px 10px; border: 0; border-radius: 0; background: transparent; color: var(--zm-dim); font: inherit; cursor: pointer; text-align: center; }
+.zs-tab:hover { color: var(--zm-ink); }
+.zs-tab.on { color: #ffe6c0; box-shadow: inset 0 -3px 0 var(--zm-gold); }
+.zs-tab:focus-visible { outline: 2px solid var(--zm-gold); outline-offset: -2px; }
+.zs-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 8px 4px 0; }
+/* one line per setting: the name and its note on the left, the control on the right */
+.zs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; padding: 10px 2px; border-bottom: 1px solid #2d2923; }
+.zs-row > label { grid-column: 1; grid-row: 1; color: var(--zm-ink); }
+.zs-row > .zs-note { grid-column: 1; grid-row: 2; margin: 0; font-size: calc(16px * var(--zt, 1)); }
+.zs-row > :not(label):not(.zs-note) { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+.zs-row.off > label, .zs-row.off > .zs-note { opacity: .55; }
 .zs-row output { color: var(--zm-gold); }
-.zs-row .zs-note { grid-column: 2 / -1; margin: 0; }
-.zs-row input[type=range] { width: 100%; accent-color: var(--zm-gold); height: 24px; }
+.zs-ctl { display: flex; align-items: center; gap: 12px; width: min(400px, 52vw); }
+.zs-ctl output { min-width: 9.5em; text-align: right; }
+.zs-ctl input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--zm-gold); height: 24px; }
+/* an on/off setting: a square switch, and "Oui" or "Non" beside it */
+.zs-switch { display: inline-flex; align-items: center; gap: 10px; min-height: calc(34px * var(--zt, 1)); padding: 2px 4px; border: 0; background: transparent; color: var(--zm-ink); font: inherit; cursor: pointer; }
+.zs-switch:focus-visible { outline: 2px solid var(--zm-gold); outline-offset: 2px; }
+.zs-switch:disabled { opacity: .45; cursor: default; }
+.zs-sw-track { position: relative; display: block; box-sizing: border-box; width: 48px; height: 24px; border: 2px solid #161616; background: #14130f; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6); }
+.zs-sw-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #8a867e; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .35); }
+.zs-switch:hover:not(:disabled) .zs-sw-track { border-color: var(--zm-gold); }
+.zs-switch[aria-checked="true"] .zs-sw-track { background: #7a5522; }
+.zs-switch[aria-checked="true"] .zs-sw-track::after { left: 24px; background: #ffe6c0; }
+.zs-sw-txt { min-width: 2.6em; text-align: left; font-weight: 600; color: var(--zm-dim); }
+.zs-switch[aria-checked="true"] .zs-sw-txt { color: #ffe6c0; }
 .zs-seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .zs-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
 .zs-key { display: grid; grid-template-columns: 1fr 150px; gap: 0 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid #2d2923; }
 .zs-key .key { min-width: 0; padding: 4px 6px; }
 .zs-key em { grid-column: 1 / -1; font-style: normal; color: var(--zm-bad); font-size: calc(18px * var(--zt, 1)); }
 .zs-key.warn .key { border-color: var(--zm-bad); }
-.zs-foot { display: flex; gap: 16px; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--zm-line); }
+.zs-foot { display: flex; gap: 16px; align-items: center; flex: none; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--zm-line); }
 .zs-foot .zs-note { margin: 0; }
 .zs-note.pad { margin: 10px 0; }
 .zl-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(112px, auto); align-content: start; gap: 12px; flex: 1; min-height: 0; overflow: auto; padding: 4px; }

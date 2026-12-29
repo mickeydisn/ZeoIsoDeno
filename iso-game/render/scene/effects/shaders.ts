@@ -134,13 +134,57 @@ void main() {
   color = vec4(c, texture(things, uv).a);
 }`;
 
+/** The shadows of the sun on the ground, r: how dark. `tops`: what stands, seen from above (lightFaces.ts). */
+export const SUN = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
+uniform highp sampler2D tops;
+uniform vec2 size, range, sunTo, heights;
+uniform vec3 map;
+in vec2 uv;
+out vec4 color;
+void main() {
+  vec2 a = across(uv * size);
+  // the eye goes down along the picture's line, from tile to tile behind it, until it meets a top or a side
+  float sum = a.y - range.y * LEVEL / SY, l = 0.;
+  vec2 c = floor(vec2(sum + a.x, sum - a.x) * .5);
+  bool side = false;
+  for (int i = 0; i < 120; i++) {
+    vec2 ends = 2. * (c + 1.) + vec2(-a.x, a.x);
+    float end = min(ends.x, ends.y);
+    l = level(c);
+    if (l > (a.y - sum) * SY / LEVEL + .02) { side = true; break; }
+    if (l >= (a.y - end) * SY / LEVEL) break;
+    sum = end;
+    c += ends.x < ends.y ? vec2(1., 0.) : vec2(0., 1.);
+  }
+  color = vec4(0.);
+  if (side) return;
+  sum = a.y - l * LEVEL / SY;
+  vec2 p = c + clamp(vec2(sum + a.x, sum - a.x) * .5 - c, 0., .999);
+  float per = length(sunTo), end = min(9., (max(heights.y, range.y) - l) * per), most = 0.;
+  vec2 way = sunTo / per;
+  for (int i = 0; i < 64; i++) {
+    float t = .12 + float(i) * .15;
+    if (t >= end || most >= 1.) break;
+    vec2 q = p + way * t, on = (q - map.xy) / map.z;
+    float ray = l + t / per;
+    // a hill, then a thing
+    most = max(most, smoothstep(.5, 1.1, level(q) - ray));
+    if (on.x < 0. || on.y < 0. || on.x > 1. || on.y > 1.) continue;
+    vec2 seen = texture(tops, on).rg;
+    if (seen.g < .02) continue;
+    most = max(most, smoothstep(0., .6, seen.r / seen.g + heights.x - ray) * smoothstep(.25, .6, seen.g));
+  }
+  color = vec4(most, 0., 0., 1.);
+}`;
+
 export const FINAL = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform sampler2D scene;
 uniform sampler2D guide;
 uniform sampler2D things;
 uniform sampler2D soft;
 uniform sampler2D keep;
-uniform float time, colour, contrast, vignette, relief, water, glow, clouds, rays, wind;
+uniform sampler2D thrown;
+uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, wind;
 uniform vec3 dark, light, shade, sky, ray, ambient;
 in vec2 uv;
 out vec4 color;
@@ -199,6 +243,7 @@ void main() {
   float dim = clamp(g.g * foot + close * .65 * foot, 0., .85) * relief * mix(.5, 1., fine);
   c *= mix(vec3(1.), shade, min(.8, dim));
   c *= 1. + (g.b - .5) * foot * relief * mix(.35, 1., fine);
+  if (sun > 0.) c *= mix(vec3(1.), vec3(.4, .46, .68), sun * ground * (1. - wet * .5) * texture(thrown, uv).r);
   // the things take a little light on their upper right side
   c *= 1. + .1 * relief * thing * (1. - s.a);
 

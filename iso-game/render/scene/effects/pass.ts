@@ -8,7 +8,8 @@ import { Program, Target, texture, type Uniform } from "./glKit.ts";
 import type { Detail } from "./governor.ts";
 import { LandTexture, SIDE } from "./landTexture.ts";
 import type { Look } from "./look.ts";
-import { BLUR, FINAL, GUIDE, SHINE } from "./shaders.ts";
+import type { Tops } from "../lightFaces.ts";
+import { BLUR, FINAL, GUIDE, SHINE, SUN } from "./shaders.ts";
 
 /** What one picture is made from. */
 export interface PassInput {
@@ -21,6 +22,8 @@ export interface PassInput {
   lamps: OffscreenCanvas;
   low: number;
   ambient: [number, number, number];
+  /** What stands, for the shadows of the sun; null: none. */
+  tops: Tops | null;
   screen: SceneScreen;
   land: SceneLand;
   look: Look;
@@ -42,8 +45,11 @@ export class EffectsPass {
   private guiding: Program;
   private shine: Program;
   private blur: Program;
-  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land", WebGLTexture>;
+  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops", WebGLTexture>;
+  private sun: Program;
   private guide: Target;
+  /** The shadows of the sun. */
+  private cast: Target;
   private soft: [Target, Target];
   private wide: WebGLSampler;
   private lands: LandTexture | null = null;
@@ -60,9 +66,9 @@ export class EffectsPass {
     const card = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
     if (isSoftware(card)) throw new Error(`drawn without a card: ${card}`);
     this.canvas.addEventListener("webglcontextlost", (e) => (e.preventDefault(), lost()));
-    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX)].map((text) => new Program(gl, text));
+    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX)].map((text) => new Program(gl, text));
     for (const p of programs) p.check();
-    [this.guiding, this.shine, this.blur, this.final] = programs;
+    [this.guiding, this.shine, this.blur, this.final, this.sun] = programs;
     const { LINEAR, NEAREST, CLAMP_TO_EDGE, REPEAT } = gl;
     this.textures = {
       scene: texture(gl, LINEAR, CLAMP_TO_EDGE),
@@ -70,10 +76,12 @@ export class EffectsPass {
       keep: texture(gl, LINEAR, CLAMP_TO_EDGE),
       lamps: texture(gl, LINEAR, CLAMP_TO_EDGE),
       land: texture(gl, NEAREST, REPEAT),
+      tops: texture(gl, LINEAR, CLAMP_TO_EDGE),
     };
     gl.bindTexture(gl.TEXTURE_2D, this.textures.land);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIDE, SIDE);
     this.guide = new Target(gl, NEAREST);
+    this.cast = new Target(gl, LINEAR);
     this.soft = [new Target(gl, LINEAR), new Target(gl, LINEAR)];
     // the same land read softly, between its tiles
     this.wide = gl.createSampler()!;
@@ -111,10 +119,12 @@ export class EffectsPass {
       this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });
       this.blur.draw(a, small, { from: b.texture }, { way: [0, step] });
     }
+    if (o.whole && look.sun > 0 && o.tops) this.shadows(o, o.tops, view);
     const values: Record<string, Uniform> = { ...look, view, ambient: o.ambient, time: o.now / 1000 % 5000 };
+    if (!o.tops) values.sun = 0;
     if (detail < 2) values.clouds = values.rays = values.wind = 0;
     if (detail < 1) values.water = values.glow = 0;
-    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep }, values);
+    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture }, values);
     this.clock.stop();
     gl.flush();
   }
@@ -123,6 +133,18 @@ export class EffectsPass {
   free(): void {
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
     this.canvas.width = this.canvas.height = 1;
+  }
+
+  private shadows({ scene, screen, look }: PassInput, tops: Tops, view: number[]): void {
+    const { gl, textures: t } = this, lands = this.lands!, w = Math.ceil(scene.width / 2), h = Math.ceil(scene.height / 2);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, t.tops);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, tops.n, tops.n, 0, gl.RG, gl.FLOAT, tops.heights);
+    this.cast.size(w, h);
+    this.sun.draw(this.cast, { w, h }, { land: t.land, tops: t.tops }, {
+      view, size: [screen.w, screen.h], range: [lands.low, lands.high], sunTo: look.sunTo,
+      map: [tops.x, tops.y, tops.side], heights: [tops.base, Math.max(tops.highest, -1000)],
+    });
   }
 
   /** The tile under each pixel, looked for again only when the view or the land changed. */

@@ -129,8 +129,11 @@ export class SpritePass {
   faces: LightFaces | null = null;
   /** Px of the scene for one of `faces`. */
   facePx = 2;
-  /** `faces`, when this picture has a night. */
+  /** The sun throws shadows in this picture: what stands is laid on the map of the tops by day too. */
+  sun = false;
+  /** `faces`, when this picture has a night or a sun. */
   private lit: LightFaces | null = null;
+  private dark = false;
   /** The level of the thing being queued, and what it is for the lamps; null: nothing. */
   private level: number | null = null;
   private stand: Stand | null = null;
@@ -153,7 +156,9 @@ export class SpritePass {
     this.moving = false;
     this.wakeAt = Infinity;
     this.glows.length = 0;
-    this.lit = list.mood.night > 0.01 ? this.faces : null;
+    this.dark = list.mood.night > 0.01;
+    this.lit = this.dark || this.sun ? this.faces : null;
+    if (this.lit) this.lit.sun = this.sun;
     this.lit?.begin(screen, this.facePx);
     this.hillsNow.clear();
     this.before.clear();
@@ -169,7 +174,8 @@ export class SpritePass {
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen, spot);
-    if (this.lit && this.ground.far) this.lightHeld(screen, list.mood.lights);
+    if (this.sun && this.lit && this.ground.far) this.sunHeld(screen);
+    if (this.dark && this.lit && this.ground.far) this.lightHeld(screen, list.mood.lights);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     this.growths.begin();
     for (const m of list.marks.values()) {
@@ -238,6 +244,20 @@ export class SpritePass {
       const cell = this.sheets.named(t.key), z = t.z + t.up / LEVEL_PX;
       const stand = cell && this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z);
       if (stand) this.lit!.lay(stand, screen.zoom, 0, 0, screen.w, screen.h);
+    }
+  }
+
+  /** Far away: the plants kept in the pictures of the land throw their shadows too. */
+  private sunHeld(screen: SceneScreen): void {
+    const { from, to } = screen.squares(LAND_SIDE);
+    for (let cx = from.cx; cx <= to.cx; cx++) {
+      for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
+        if (!this.ground.holds(cx, cy) || !screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
+        for (const t of this.land.square(cx, cy)?.things ?? []) {
+          const cell = this.sheets.named(t.key), z = t.z + t.up / LEVEL_PX;
+          if (cell) this.lit!.stand(screen, cell, screen.x(t.x, t.y), screen.y(t.x, t.y, z), 1, 1, z);
+        }
+      }
     }
   }
 
@@ -650,7 +670,7 @@ export class SpritePass {
       if (j.dw === 0) continue;
       if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
       ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
-      if (j.stand) this.lit?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
+      if (j.stand && this.dark) this.lit?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
     }
     ctx.globalAlpha = 1;
     this.drawn = this.count;

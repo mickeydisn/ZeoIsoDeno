@@ -94,8 +94,11 @@
   .dk-panel .mp-left .mp-tabs button { text-align: center; }
   .dk-panel .mp-left canvas.mp-canvas { width: min(100%, 60cqh) !important; }
   .ng-cards { grid-template-columns: 1fr 1fr; }
-  .zs-row { grid-template-columns: 1fr; }
-  .zs-row .zs-note { grid-column: 1; }
+  .zs-row { grid-template-columns: minmax(0, 1fr); }
+  .zs-row > * { grid-column: 1 !important; grid-row: auto !important; justify-self: stretch !important; }
+  .zs-ctl { width: 100%; }
+  .zs-keys { grid-template-columns: 1fr; }
+  .zs-tab { font-size: .9em; padding: 8px 4px; }
 }
 
 /* a finger */
@@ -108,4 +111,6 @@
   .ng-swatch { width: 42px; height: 42px; }
   .zm-root input[type=range], #HeadMenuRoot .hm-param input[type="range"] { height: 42px; }
   .zm-root input[type=checkbox] { width: 26px; height: 26px; }
+  .zs-switch { min-height: 42px; }
+  .zs-tab { min-height: 42px; }
 }

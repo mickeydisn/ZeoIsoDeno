@@ -29,8 +29,9 @@ Deno.test("the picture stays readable: every value is a number, small, at every 
   for (const s of ["light", "normal", "strong"] as const) {
     for (let hour = 0; hour < 24; hour++) {
       const l = lookAt({ kind: "mood", lights: [], hour, night: hour < 6 || hour > 20 ? 1 : 0, rain: hour % 2, snow: hour % 3 ? 0 : 1 }, s);
-      assert(flat(l).every((n) => Number.isFinite(n) && n >= 0));
-      assert([...l.dark, ...l.light].every((n) => n > 0.7 && n < 1.3) && l.vignette < 0.3 && l.contrast < 0.4);
+      assert(flat({ ...l, sunTo: [0, 0] }).every((n) => Number.isFinite(n) && n >= 0) && l.sunTo.every(Number.isFinite));
+      // the sunset is the strongest: the blue of the night is laid over it
+      assert([...l.dark, ...l.light].every((n) => n > 0.45 && n < 1.65) && l.vignette < 0.3 && l.contrast < 0.4);
     }
   }
   assert(lookAt({ kind: "mood", lights: [], night: 0 }, "strong").relief > lookAt({ kind: "mood", lights: [], night: 0 }, "light").relief);
@@ -38,8 +39,17 @@ Deno.test("the picture stays readable: every value is a number, small, at every 
 
 Deno.test("under the rain the sun does nothing", () => {
   const wet = at(19, { rain: 1 }), dry = at(19);
-  assertEquals([wet.rays, wet.clouds], [0, 0]);
+  assertEquals([wet.rays, wet.clouds, wet.sun], [0, 0, 0]);
   assert(wet.light[0] < dry.light[0]);
+});
+
+Deno.test("the shadows of the sun are short at noon, long in the evening, gone at night", () => {
+  const long = (h: number) => Math.hypot(...at(h).sunTo);
+  assert(long(13) < long(16) && long(16) < long(19) && long(13) < long(8));
+  assert(at(13).sun > 0.4 && at(19).sun > 0.4 && at(22).sun === 0 && at(3).sun === 0);
+  for (let h = 6; h < 21; h += 0.05) {
+    assert(Math.abs(at(h).sun - at(h + 0.05).sun) < 0.06 && at(h).sunTo.every((v, i) => Math.abs(v - at(h + 0.05).sunTo[i]) < 0.02), `${h}`);
+  }
 });
 
 function square(cx: number, cy: number, level: number, kind = 3): LandSquare {

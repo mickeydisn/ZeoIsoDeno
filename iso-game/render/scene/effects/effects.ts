@@ -19,7 +19,7 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
@@ -49,6 +49,11 @@ export class SceneEffects {
 
   get on(): boolean {
     return this.pass !== null;
+  }
+
+  /** The sun's shadows are wanted (absent: yes). */
+  get sunShadows(): boolean {
+    return this.wanted.sunShadows !== false;
   }
 
   /** Of its canvases (what the card keeps of its own is not known). */

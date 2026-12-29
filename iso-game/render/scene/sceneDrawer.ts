@@ -10,6 +10,7 @@ import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { PictureAt, SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
 import { SceneEffects } from "./effects/effects.ts";
+import { sunny } from "./effects/look.ts";
 import { SoftLamps } from "./effects/lampLight.ts";
 import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
@@ -297,12 +298,13 @@ export class SceneDrawer {
     if (this.pixel) things.imageSmoothingEnabled = false;
     // as fine on the page whatever the px of its canvas
     this.sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
+    this.sprites.sun = !!fx && sunny(list.mood) && this.effects!.sunShadows;
     this.sprites.draw(things, screen, list, this.player, now, dt, hide);
     if (fx) this.effects!.join();
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low }, now, wait);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null }, now, wait);
     lap("marks");
     this.night();
     lap("night");
