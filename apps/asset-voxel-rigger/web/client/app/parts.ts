@@ -56,8 +56,8 @@ export function setSpecies(name: string) {
 export const speciesSel = $("#species") as HTMLSelectElement;
 
 /** The menu's group. */
-export const speciesGroup = (n: string) =>
-  species.kindOf(n) === "human" ? "Humans" : "Animals";
+const KINDS = { human: "Humans", animal: "Animals", monster: "Monsters" } as const;
+export const speciesGroup = (n: string) => KINDS[species.kindOf(n)];
 
 // ── parts panel: show / color / size / round edges, per group or part ──
 export const pgGroup = $("#pgGroup") as HTMLSelectElement;
@@ -129,7 +129,7 @@ export function setStyle(patch: Partial<PartStyle>) {
 }
 
 export function bindParts() {
-  for (const label of ["Humans", "Animals"]) {
+  for (const label of Object.values(KINDS)) {
     const og = document.createElement("optgroup");
     og.label = label;
     species.names

@@ -17,6 +17,10 @@ The buttons All / Iso game 2 filter the list, with counts; each item carries the
 games that use it, and the choice is in the address (`?game=game-iso2`). It is worked out from what each game reads
 (`libs/engine/registry/gameUse.ts`, read from disk by `libs/server/asset/gameUse.ts`), never typed by hand.
 
+## Monsters
+Two for each of the seven dungeons, group "Monsters" of the menu and of the list: `libs/3d/character/monsters.ts`.
+Same joints as everybody, so every animation works; limb lengths, base blocks and free blocks make the body.
+
 The list "Characters" shows, besides the species posed here:
 - people and animals of Iso game 2, drawn by that game's own code (`libs/engine/asset/isoLife`), each gesture, in 8
   directions. Clothes and gestures are changed in that code, not here.

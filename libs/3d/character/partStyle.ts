@@ -105,7 +105,7 @@ export function applyStyles(cfg: AppearanceConfig, parts: THREE.Mesh[]): void {
     m.position.set(u.basePos[0] * gs, u.basePos[1] * gs, u.basePos[2] * gs);
     m.scale.setScalar(gs * (p.scale ?? 1));
 
-    m.visible = g.visible !== false && p.visible !== false;
+    m.visible = !u.hidden && g.visible !== false && p.visible !== false;
 
     // round edges: rebuild the geometry only when the radius changes
     const round = Math.min(

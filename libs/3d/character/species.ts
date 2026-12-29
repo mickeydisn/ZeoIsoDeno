@@ -8,7 +8,9 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
-import type { Pose, Quat } from "./types.ts";
+import { D2R } from "./constants.ts";
+import { MONSTERS } from "./monsters.ts";
+import type { Pose, Quat, Vec3 } from "./types.ts";
 
 type OutfitItem =
   | "cap"
@@ -50,6 +52,15 @@ interface TailSeg {
   roles: string[];
 }
 
+/** Width, height, depth, then the place of the centre on the joint. */
+export type Block = [w: number, h: number, d: number, x: number, y: number, z: number];
+
+/**
+ * A block added on a joint, with an optional turn in degrees. Said once for both sides (the right one, x > 0, the
+ * left is its mirror) by a limb without its side ("sh", "wr", "an"...) or by "2" before a joint ("2head").
+ */
+export type AddedBlock = [joint: string, role: string, ...block: Block, turn?: Vec3];
+
 export interface SpeciesDef {
   /** Overrides on top of the default palette (role → hex) */
   palette: Record<string, string>;
@@ -59,8 +70,16 @@ export interface SpeciesDef {
   extras?: ("antlers" | "mask" | "stripe" | "shell")[];
   /** Human characters: clothes, hair, headgear and props (see OUTFIT) */
   outfit?: OutfitItem[];
-  /** "human" or "animal" (default): groups the species menu */
-  kind?: "human" | "animal";
+  /** Blocks of the base body given another size and place, or null: hidden. Key: part id; "sh.0" is both sides. */
+  shape?: Record<string, Block | null>;
+  /** Joints set elsewhere on their parent, for other proportions; "sh" is both sides. The presets follow. */
+  move?: Record<string, Vec3>;
+  /** Free blocks: horns, wings, plates... */
+  blocks?: AddedBlock[];
+  /** Monsters: the dungeon they live in (id of dungeonCatalogue.ts). */
+  dungeon?: string;
+  /** "human", "animal" (default) or "monster": groups the species menu */
+  kind?: "human" | "animal" | "monster";
   hideHair?: boolean;
   hidePack?: boolean;
   /** Default edge rounding of every part, 0 (blocky) to 1 */
@@ -519,6 +538,8 @@ for (const [name, def] of Object.entries(HUMANS)) {
   SPECIES[name] = { ...def, kind: "human" };
 }
 
+Object.assign(SPECIES, MONSTERS);
+
 /** Animals get softly rounded parts by default; humans only a little. */
 export const SPECIES_ROUND = 0.3;
 export const HUMAN_ROUND = 0.1;
@@ -532,6 +553,16 @@ for (const [name, def] of Object.entries(SPECIES)) {
   if (p.greyL) p.pad ??= p.greyL;
 }
 
+/** The limbs, one joint a side. */
+const LIMBS = ["clav", "sh", "el", "wr", "hp", "kn", "an", "toe", "ear"];
+const SIDES = [["L", -1], ["R", 1]] as const;
+
+/** "sh" -> shL and shR, "2head" -> head twice, "head" -> head; with the sign of x. */
+export function sidesOf(joint: string): [joint: string, side: number][] {
+  if (joint.startsWith("2")) return [[joint.slice(1), -1], [joint.slice(1), 1]];
+  return LIMBS.includes(joint) ? SIDES.map(([L, s]) => [joint + L, s]) : [[joint, 1]];
+}
+
 const EXTRA_JOINTS = ["earL", "earR", "tail1", "tail2", "tail3"];
 
 export function createSpecies(
@@ -542,8 +573,32 @@ export function createSpecies(
   const added: THREE.Mesh[] = [];
   const counters: Record<string, number> = {};
   const defaults = Object.fromEntries(
-    EXTRA_JOINTS.map((n) => [n, [...(joints[n].userData.base as number[])]]),
+    rig.jointNames.map((n) => [n, [...(joints[n].userData.base as number[])]]),
   );
+  const base = new Map(rig.parts.map((m) => {
+    const { width, height, depth } = (m.geometry as THREE.BoxGeometry).parameters;
+    return [m.userData.part as string, { mesh: m, block: [width, height, depth, ...m.position.toArray()] as Block }];
+  }));
+  const reshaped = new Set<string>();
+
+  /** Gives a block of the base body a size and a place; null hides it. applyStyles works from these. */
+  function reshape(part: string, block: Block | null) {
+    const { mesh } = base.get(part)!, u = mesh.userData;
+    u.hidden = !block;
+    mesh.visible = !!block;
+    if (!block) return;
+    const [w, h, d, x, y, z] = block;
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.BoxGeometry(w, h, d);
+    u.size = [w, h, d], u.basePos = [x, y, z], u.round = u.r = 0;
+    mesh.position.set(x, y, z);
+  }
+
+  function setBase(joint: string, at: number[]) {
+    joints[joint].userData.base = [...at];
+    joints[joint].position.set(at[0], at[1], at[2]);
+  }
+
   /** A mesh of any shape on a joint (or tool group); `add` below is the box version. */
   function addGeo(
     parent: THREE.Object3D,
@@ -593,10 +648,9 @@ export function createSpecies(
     added.length = 0;
     for (const k of Object.keys(counters)) delete counters[k];
     joints.hairF.visible = joints.hairB.visible = joints.pack.visible = true;
-    for (const n of EXTRA_JOINTS) {
-      joints[n].userData.base = [...defaults[n]];
-      joints[n].position.set(defaults[n][0], defaults[n][1], defaults[n][2]);
-    }
+    for (const n of rig.jointNames) setBase(n, defaults[n]);
+    for (const part of reshaped) reshape(part, base.get(part)!.block);
+    reshaped.clear();
   }
 
   function ear(
@@ -848,6 +902,23 @@ export function createSpecies(
       }
     }
     (d.outfit ?? []).forEach(outfit);
+    for (const [key, block] of Object.entries(d.shape ?? {})) {
+      const [joint, index] = key.split(".");
+      for (const [n, s] of sidesOf(joint)) {
+        const part = `${n}.${index}`;
+        reshaped.add(part);
+        reshape(part, block && [block[0], block[1], block[2], block[3] * s, block[4], block[5]]);
+      }
+    }
+    for (const [joint, [x, y, z]] of Object.entries(d.move ?? {})) {
+      for (const [n, s] of sidesOf(joint)) setBase(n, [x * s, y, z]);
+    }
+    for (const [joint, role, w, h, depth, x, y, z, turn] of d.blocks ?? []) {
+      for (const [n, s] of sidesOf(joint)) {
+        const m = add(joints[n], role, w, h, depth, x * s, y, z);
+        if (turn) m.rotation.set(turn[0] * D2R, turn[1] * s * D2R, turn[2] * s * D2R);
+      }
+    }
     return EXTRA_JOINTS;
   }
 
@@ -857,7 +928,10 @@ export function createSpecies(
 
   /** Add a looping tail / ear sway on top of any 4-frame preset. */
   function decorate(frames: Pose[]): Pose[] {
+    // shorter legs bend less far, longer ones further: the feet keep to the ground of the presets
+    const height = (joints.hips.userData.base as number[])[1], ratio = height / defaults.hips[1];
     frames.forEach((f, i) => {
+      if (ratio !== 1 && f.hips) f.hips.p[1] = height + (f.hips.p[1] - height) * ratio;
       const ph = (i / 4) * Math.PI * 2;
       const add2 = (n: string, x: number, y: number, z: number) => {
         if (!f[n]) return;
