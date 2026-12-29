@@ -26,12 +26,6 @@
       "offset_y": 0,
       "layout": "default"
     },
-    "3d-age1court_relay.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
     "3d-age1court_school.png": {
       "scale": 1,
       "offset_x": 0,
@@ -5600,6 +5594,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-storehouse2_relay.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-storehouse2_reserve.png": {
       "scale": 1,
       "offset_x": 0,
@@ -5984,41 +5984,6 @@
         {
           "file": "3d-age1court_patio.png",
           "index": 10,
-          "cells": []
-        }
-      ]
-    },
-    {
-      "name": "3d-age1court_relay",
-      "rows": [
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 0,
-          "cells": []
-        },
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 1,
-          "cells": []
-        },
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 2,
-          "cells": []
-        },
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 3,
-          "cells": []
-        },
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 4,
-          "cells": []
-        },
-        {
-          "file": "3d-age1court_relay.png",
-          "index": 5,
           "cells": []
         }
       ]
@@ -39444,6 +39409,101 @@
         {
           "file": "3d-harvest1_haycart.png",
           "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest1_haycart.png",
+          "index": 24,
           "cells": []
         }
       ]
@@ -89865,6 +89925,91 @@
           "file": "3d-mine2_orecart.png",
           "index": 7,
           "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-mine2_orecart.png",
+          "index": 24,
+          "cells": []
         }
       ]
     },
@@ -131394,6 +131539,136 @@
         {
           "file": "3d-storehouse2_granary.png",
           "index": 32,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-storehouse2_relay",
+      "rows": [
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-storehouse2_relay.png",
+          "index": 24,
           "cells": []
         }
       ]

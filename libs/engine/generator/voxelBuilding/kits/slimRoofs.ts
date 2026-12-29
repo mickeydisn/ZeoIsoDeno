@@ -14,7 +14,7 @@ import { hash } from "./harvestTrades/common.ts";
 
 export type RoofGroup =
   | "thatch" | "hide" | "nursery" | "hearth" | "barn" | "crop" | "timber2" | "stone2" | "fire2" | "brick3" | "iron3" | "works4" | "vault6"
-  | "cache1" | "shed2" | "grain2" | "hall3" | "vault3" | "trade4" | "salt4" | "deck6" | "drum6";
+  | "cache1" | "shed2" | "grain2" | "hall3" | "vault3" | "trade4" | "salt4" | "deck6" | "drum6" | "carry3" | "relay2";
 
 /** A cross-section, from the eave (d = 0) to the ridge (d = 1 + EAVE): the roof is under every line z = a d + b. */
 export interface RoofProfile {
@@ -61,6 +61,9 @@ export const PROFILE: Readonly<Record<RoofGroup, RoofProfile>> = {
   hall3: { lines: [[1.12, 0]], lift: 0.6 },
   vault3: { lines: [[1.5, 0], [0.75, 0.21], [0.2, 0.52]], lift: 0.42 },
   // age 4: two storeys more under slate or glass; low walls under a huge roof
+  // the posts of those who carry: the quay and the cart shed (age 3), the porters' relay (age 2), a little taller than a shed
+  carry3: { lines: [[0.86, 0]], lift: 0.34 },
+  relay2: { lines: [[0.76, 0]], lift: 0.22 },
   trade4: { lines: [[0.86, 0]], lift: 1.2 },
   salt4: { lines: [[1.9, 0]], lift: 0.06 },
   // age 6: flat decks with round corners, high or low
@@ -232,6 +235,7 @@ export const COVER: Record<RoofGroup, (t: RoofTile) => Primitive[]> = {
   iron3: (t) => ribs(t, "tileDark", 5),
   works4: (t) => rows(t, "verdD", [0.3, 0.62]), vault6: () => [],
   cache1: () => [], shed2: (t) => ribs(t, "woodDark", 6), grain2: (t) => ragged(t, ["shinglePale", "shingleDark"], 0.1, 0.9, 0.03), hall3: (t) => ragged(t, ["shinglePale", "shingleDark"], 0.1, 0.9, 0.03), vault3: (t) => ribs(t, "wIron", 2),
+  carry3: () => [], relay2: () => [],
   trade4: (t) => ribs(t, "tileDark", 5), salt4: (t) => ragged(t, ["shinglePale", "shingleDark"], 0.1, 0.9, 0.03), deck6: () => [], drum6: () => [],
   nursery: (t) => rows(t, "nurseryLine", [0.14, 0.39, 0.64, 0.84]),
   hearth: (t) => rows(t, "hearthLine", [0.12, 0.32, 0.52, 0.72]),

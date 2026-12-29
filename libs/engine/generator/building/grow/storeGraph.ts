@@ -1,6 +1,5 @@
 /** The growing storages of ages 1 to 4 (storeKinds.ts), written as the research buildings are (researchGraph.ts). Pure. */
 import type { BuildingGraph, BuildingRecipe } from "../assemble/types.ts";
-import { trade } from "./crafts1Graph.ts";
 import { OLD_TILES } from "./craftsKinds.ts";
 import { siteGraph, type SiteNames, siteRecipe } from "./researchGraph.ts";
 import { type StoreAge, STORES } from "./storeKinds.ts";
@@ -37,8 +36,8 @@ const borrow = (age: StoreAge): NonNullable<SiteNames["borrow"]> => ({
   ...(age > 3 ? houses(4, ["market", "salt", "ware"]) : {}),
   // the yard and the things of age 4, in stone and copper (voxelBuilding/kits/kits4New.ts)
   ...(age === 4 ? { patio4: { kit: "store4_yard" }, relay: { kit: "store4_relay" }, bench: { kit: "store4_bench" }, lamp: { kit: "store4_lamp" }, well: { kit: "store4_well" } } : {}),
-  // the relay of age 2 is one scene over the two tiles by two (voxelBuilding/kits/age1Court.ts)
-  ...(age === 2 ? { relay: { kit: "age1court_relay", faces: trade("relay") } } : {}),
+  // the relay of age 2 is a house two wide: its album of eight tiles (voxelBuilding/kits/carriers.ts)
+  ...(age === 2 ? { relay: { kit: "storehouse2_relay" } } : {}),
 });
 
 const NAMES: Record<StoreAge, { name: string; text: string; does: string }> = {

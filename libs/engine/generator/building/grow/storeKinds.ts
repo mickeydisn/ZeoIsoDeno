@@ -25,13 +25,16 @@ const AGE2: Kinds = {
   // the provision pit and the wood shed, drawn as in the homes (storeGraph.ts)
   pit: { age: 2, w: 2, d: 2, tall: 1, gives: "room" },
   shed2: { age: 2, w: 2, d: 2, tall: 1, gives: "room" },
-  relay: { age: 2, w: 2, d: 2, tall: 2, gives: "porters" },
+  // the porters' relay of age 2: a house two wide (voxelBuilding/kits/carriers.ts)
+  relay: { age: 2, w: 2, d: 2, tall: 2, how: "slim", roof: "porch2", gives: "porters" },
   trade: tradePost(2, 3, 2, 3),
   bench: thing(2),
   lamp: thing(2),
   well: thing(2),
 };
-const AGE3: Kinds = { ...AGE2, trade: tradePost(3, 3, 3, 4), timber: store(3, "hall3", 3), strong: store(3, "vault3", 2), barn: store(3, "hall3", 4) };
+/** The relay of the later ages: a block of its own, as it was. */
+const RELAY_BLOCK: SiteKind = { age: 2, w: 2, d: 2, tall: 2, gives: "porters" };
+const AGE3: Kinds = { ...AGE2, relay: RELAY_BLOCK, trade: tradePost(3, 3, 3, 4), timber: store(3, "hall3", 3), strong: store(3, "vault3", 2), barn: store(3, "hall3", 4) };
 const AGE4: Kinds = { ...AGE3, trade: tradePost(4, 4, 3, 4), crane4: { age: 4, w: 2, d: 2, tall: 2, gives: "porters" }, market: store(4, "trade4", 4), salt: store(4, "salt4", 3), ware: store(4, "trade4", 5) };
 
 export type StoreAge = 1 | 2 | 3 | 4;

@@ -814,49 +814,126 @@
       },
       "look3d": { "kit": "mine2_winch", "overrides": { "cell": 3 } }
     },
-    "Carter3Lone0": {
+    "Carter3Head0": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-mine2_orecart_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_orecart_wall_0_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-mine2_orecart_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-mine2_orecart_wall_0_3", "keyR": 0, "h": 3 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 0 } }
     },
-    "Carter3Lone1": {
+    "Carter3Head1": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-mine2_orecart_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_orecart_wall_1_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-mine2_orecart_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_wall_1_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 1 } }
     },
-    "Carter3Lone2": {
+    "Carter3Tail0": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-mine2_orecart_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_orecart_wall_2_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-mine2_orecart_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_wall_2_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 2 } }
     },
-    "Carter3Lone3": {
+    "Carter3Tail1": {
       "draw": {
         "variants": [
           {
             "weight": 1,
-            "assets": [{ "key": "3d-mine2_orecart_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_orecart_door_0_1", "keyR": 0, "h": 1 }]
+            "assets": [
+              { "key": "3d-mine2_orecart_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_door_0_2", "keyR": 0, "h": 2 }
+            ]
           }
         ]
       },
       "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 3 } }
+    },
+    "Carter3Line": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-mine2_orecart_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 4 } }
+    },
+    "Carter3Door": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-mine2_orecart_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 5 } }
+    },
+    "Carter3Bend": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-mine2_orecart_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 6 } }
+    },
+    "Carter3Notch": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-mine2_orecart_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-mine2_orecart_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-mine2_orecart_corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "mine2_orecart", "overrides": { "cell": 7 } }
     },
     "Smith4Head0": {
       "draw": {

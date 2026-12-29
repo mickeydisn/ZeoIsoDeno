@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "carriers",
+  "style": "lowpoly",
+  "description": "Growing storages, age 2: the porters' relay",
+  "palette": {},
+  "params": {
+    "kind": "relay",
+    "album": true
+  }
+}

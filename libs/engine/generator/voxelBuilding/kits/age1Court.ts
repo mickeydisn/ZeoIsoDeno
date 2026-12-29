@@ -1,6 +1,6 @@
 /**
  * The open-air pieces of age 1, redrawn: the fire of a quarter's centre (core1), its court (patio1, 3 by 3), a small court
- * (court1, 2 by 2), the hearth (hearth1), the flat stone (slab1), the school (school1) and the porters' relay of age 2 (relay), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
+ * (court1, 2 by 2), the hearth (hearth1), the flat stone (slab1) and the school (school1), 2 by 2. Trodden earth with a ragged edge, logs, thatch,
  * as the small houses of harvestHouses.ts. Every piece is open ground: the things stand near the edges, the ways stay free.
  * The "age1court" kit, an album of tiles as the "homes" kit; its own id, as its role names are those of the homes too. Pure.
  */
@@ -232,61 +232,10 @@ function school1(rng: Rng): Primitive[] {
   return [...out, ...tufts([[-0.82, 0.18], [0.82, 0.2], [-0.72, -0.76], [0.74, -0.76]], rng)];
 }
 
-/** A loaded hand cart, its shafts resting toward +x, turned by `a`. */
-function cart(x: number, y: number, a: number, rng: Rng): Primitive[] {
-  const R = 0.21, bed = 0.27, out: Primitive[] = [box("logA", 0.72, 0.44, 0.05, 0, 0, bed), box("logB", 0.035, 0.44, 0.13, -0.34, 0, bed + 0.05)];
-  for (const s of [-1, 1]) {
-    out.push(box("logB", 0.72, 0.035, 0.13, 0, s * 0.22, bed + 0.05));
-    const rim = (i: number): [number, number, number] => [Math.cos(i * Math.PI / 7) * R, s * 0.29, R + 0.02 + Math.sin(i * Math.PI / 7) * R];
-    for (let i = 0; i < 14; i++) out.push(rod(rim(i), rim(i + 1), 0.028, 0.028, "bark", 6), ...(i % 2 ? [] : [rod([0, s * 0.29, R + 0.02], rim(i), 0.014, 0.014, "cut", 5)]));
-    out.push(rod([0, s * 0.255, R + 0.02], [0, s * 0.325, R + 0.02], 0.05, 0.05, "iron", 9), rod([0.3, s * 0.15, bed + 0.02], [0.8, s * 0.15, 0.06], 0.026, 0.022, "logA", 6));
-  }
-  out.push(rod([0.78, -0.19, 0.075], [0.78, 0.19, 0.075], 0.02, 0.02, "logB", 5),
-    ...sack(-0.16, -0.1, bed + 0.05, "linen", rng), ...sack(-0.16, 0.11, bed + 0.05, "linenB", rng), ...sack(0.14, -0.1, bed + 0.05, "linenB", rng), ...sack(0.14, 0.11, bed + 0.05, "linen", rng), ...sack(-0.02, 0, bed + 0.19, "linen", rng));
-  return moved(turned(out, a), x, y);
-}
-
-/** A tied sack standing on `z`. */
-const sack = (x: number, y: number, z: number, role: string, rng: Rng, k = 1): Primitive[] => [
-  rock(role, x, y, z + 0.085 * k, 0.14 * k, 0.12 * k, 0.11 * k, rng, 0.08, 1), cyl(role, 0.045 * k, 0.07 * k, x, y, z + 0.17 * k, 7, 0.06 * k), cyl("rope", 0.052 * k, 0.018, x, y, z + 0.18 * k, 8),
-];
-
-/** A carrier's back basket, flaring up, its load over the rim and its two straps. */
-const hotte = (x: number, y: number, full: string, rng: Rng): Primitive[] => [
-  cyl("reed", 0.075, 0.25, x, y, 0, 9, 0.125), cyl("reedB", 0.132, 0.028, x, y, 0.24, 9), cyl("reedB", 0.1, 0.02, x, y, 0.1, 9),
-  rock(full, x, y, 0.28, 0.095, 0.095, 0.07, rng, 0.2, 0), ...[-0.06, 0.06].map((d) => box("hideB", 0.025, 0.02, 0.24, x + d, y - 0.115, 0.01)),
-];
-
-/** A coil of rope flat on the ground. */
-const coil = (x: number, y: number): Primitive[] => [0.14, 0.11, 0.08].map((r, i) => cyl(i % 2 ? "bark" : "rope", r, 0.02 + i * 0.022, x, y, 0, 12)).concat(rod([x + 0.13, y, 0.02], [x + 0.25, y - 0.1, 0.018], 0.018, 0.018, "rope", 5));
-
-/** The carriers' rack: two forked posts, a bar, the carrying yokes leaning on it. */
-const carriers = (x: number, y: number): Primitive[] => moved([
-  ...[-0.33, 0.33].flatMap((u) => [rod([u, 0, 0], [u, 0, 0.66], 0.032, 0.024, "logB", 6), rod([u, 0, 0.6], [u * 1.14, 0, 0.74], 0.018, 0.012, "bark", 5)]),
-  rod([-0.4, 0, 0.64], [0.4, 0, 0.64], 0.022, 0.022, "logA", 6),
-  ...[-0.2, -0.02, 0.17].map((u) => rod([u, -0.2, 0], [u + 0.05, 0.01, 0.82], 0.018, 0.016, "cut", 6)),
-], x, y);
-
-/** The porters' flag: a red cloth with a swallow tail. */
-function redFlag(x: number, y: number): Primitive[] {
-  const cloth = sheet("cloth", [[0, 0, 1.36], [0.38, -0.02, 1.33], [0.26, -0.02, 1.22], [0.38, -0.02, 1.11], [0, 0, 1.08]], 0.025);
-  return [rod([x, y, 0], [x, y, 1.42], 0.03, 0.022, "logB", 7), cyl("cut", 0.035, 0.04, x, y, 1.42, 7), ...(cloth ? moved([cloth], x, y) : [])];
-}
-
-/** relay, 2 by 2: the porters' halt. One loaded cart, one thatched shelter over the goods, their rack and baskets. */
-function relay(rng: Rng): Primitive[] {
-  return [...ground(2, 2, rng),
-    ...leanTo(0.4, 0.62, 0.78, rng), ...sack(0.26, 0.64, 0, "linen", rng), ...sack(0.56, 0.6, 0, "linenB", rng),
-    ...redFlag(-0.82, 0.78), ...carriers(-0.44, 0.64), ...hotte(-0.74, 0.14, "grain", rng), ...hotte(-0.46, 0.24, "stone", rng),
-    ...cart(-0.42, -0.52, -0.1, rng),
-    ...sack(0.72, -0.2, 0, "linenB", rng, 1.1), ...coil(0.6, -0.66),
-    ...tufts([[-0.82, -0.14], [0.82, 0.22], [0.1, -0.84], [-0.84, -0.8]], rng)];
-}
-
 const one = (draw: (rng: Rng) => Primitive[], n: number): Model => ({ w: n, d: n, parts: { Lone: draw } });
 /** The pieces by their name, footprint in tiles. */
-export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1" | "school1" | "relay", Model> = {
-  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2), school1: one(school1, 2), relay: one(relay, 2),
+export const AGE1_COURT: Record<"core1" | "patio1" | "court1" | "hearth1" | "slab1" | "school1", Model> = {
+  core1: one(core1, 1), patio1: one(patio1, 3), court1: one(court1, 2), hearth1: one(hearth1, 2), slab1: one(slab1, 2), school1: one(school1, 2),
 };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();

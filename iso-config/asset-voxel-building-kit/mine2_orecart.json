@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "archetype": "research",
+  "archetype": "carriers",
   "style": "lowpoly",
-  "description": "Le camp de mineurs: orecart",
+  "description": "Mining camp: the loading quay",
   "palette": {},
   "params": {
-    "kind": "orecart"
+    "kind": "orecart",
+    "album": true
   }
 }

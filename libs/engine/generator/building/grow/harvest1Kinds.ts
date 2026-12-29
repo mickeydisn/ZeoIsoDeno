@@ -26,8 +26,8 @@ export const HARVEST1_KINDS: Readonly<Record<string, SiteKind>> = {
   // the sharpener, of age 3 in the rules: built as the workshops of age 3, its roof group its own, so it shares no house
   // with the trades of age 1
   sharp3: trade("iron3"),
-  // the cart shed of the transporter, of age 3 in the rules (voxelBuilding/kits/carters.ts)
-  carter3: { age: 1, w: 2, d: 2, tall: 2, gives: "work" },
+  // the cart shed of the transporter, of age 3 in the rules: a house two wide (voxelBuilding/kits/carriers.ts)
+  carter3: trade("cartshed3"),
   // the seed house (age 4) and the electric tools (age 6), built as the workshops of their ages, each its own roof group
   seed4: trade("works4"),
   power6: trade("vault6"),
