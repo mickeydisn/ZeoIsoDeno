@@ -3,13 +3,14 @@
  * game ends with the age LAST. There every inhabitant writes its report (robot/census.ts), the council reads them, the mayor changes one
  * habit, goes back 3 days, plays them again, and the two plays are compared at the barrier. The better one goes on.
  *
- *   deno run -A apps/game-rules/tools/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>] [--last=<age>]
+ *   deno run -A apps/game-rules/tools/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>] [--last=<age>] [--real=<minutes>] [--stuck]
  *   deno run -A apps/game-rules/tools/council.ts <folder> --keep
  *
  * In the folder: jour-N.json (the last 7 days, the game at the start of day N), barriere.json (the game at the barrier),
  * rapport.md, carte.png (cityMap.ts), bilan.json. `--to`: another day where it stops. `--against`: the table of both plays. `--show`: the saves of the
  * player follow the game (robot/councilSaves.ts). `--keep`: no play, the barrier of this folder is the one kept, shown to the player.
  * `--site`: the name of the place in those saves, for several games at once. `--last`: another age that ends the game.
+ * `--real`: minutes of the clock after which it stops. `--stuck`: it stops when the same quest waits for the same thing for more than a day.
  */
 import { HABITS } from "../../../libs/engine/game/mayor/habits.ts";
 import type { Mind } from "../../../libs/engine/game/mayor/brain.ts";
@@ -18,6 +19,7 @@ import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "./playt
 import { Census } from "./robot/census.ts";
 import { cityMap } from "./robot/cityMap.ts";
 import { councilSaves } from "./robot/councilSaves.ts";
+import { Journal } from "./robot/journal.ts";
 import { mayorBook } from "./robot/mayorBook.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
 import { LAND, playRules } from "./robot/playRules.ts";
@@ -53,6 +55,7 @@ const numbers = (s: GameState) => ({
   age: s.age, people: s.citizens.length, buildings: s.placed.filter((q) => q.built).length, research: s.unlocks.length, goals: s.done.length, stages: s.placed.reduce((n, q) => n + (q.stage ?? 0), 0),
   made: Math.round(Object.values(s.stats.produced).reduce((a, b) => a + b, 0)), ...spans[0].census.town(s).share,
 });
+const journal = new Journal(rules, dir);
 const run = playthrough(rules, world, {
   from,
   lastAge: Number(o.last ?? LAST),
@@ -67,10 +70,13 @@ const run = playthrough(rules, world, {
   onRow: (r) => rows.push(r),
   stop: () => over,
   onStep: (p, brain) => {
+    journal.look(p, brain);
     if (brain.daily.note.turn !== turn && (turn = brain.daily.note.turn)) minds.push({ ...brain.mind, daily: { ...brain.mind.daily, steps: {} } });
     // what it has no answer to is known only after the review
     const last = minds.at(-1);
     if (last) last.daily.unsure = brain.daily.note.unsure;
+    if ("stuck" in o && journal.stuck) over = true;
+    if (o.real && performance.now() > Number(o.real) * 60000) over = true; // minutes of the clock
     const now = census.day(p.s);
     if (day === undefined) spans.push({ day: day = now, census: new Census(rules) });
     if (now === day) return;
@@ -86,6 +92,7 @@ const run = playthrough(rules, world, {
   },
 });
 const s = run.player.s, whole = spans[0].census, t = whole.town(s), made = Object.fromEntries(Object.entries(s.stats.produced).map(([k, n]) => [k, Math.round(n)]));
+journal.close(s);
 const end = checkpointOf(run.player, run.brain);
 saves?.council(census.day(s), end.save);
 write("rapport.md", [census.report(s), ...mayorBook(minds, s, rules)].join("\n"));
@@ -106,5 +113,6 @@ const table = (a: Sheet | null, b: Sheet) => {
   ];
   return [`| | ${a ? "avant | " : ""}après |`, `|---|${a ? "---|" : ""}---|`, ...lines.map(([name, of]) => `| ${name} | ${a ? `${of(a)} | ` : ""}${of(b)} |`)].join("\n");
 };
+if ("stuck" in o && journal.stuck) console.log(`BLOQUÉ : ${journal.stuck}`);
 console.log(`${run.result}, jour ${census.day(s)}, mesuré ${sheet.measured}, fins d'âge ${JSON.stringify(sheet.ageAt)}\nmanque ${JSON.stringify(sheet.lacks)}\n${table(o.against ? JSON.parse(Deno.readTextFileSync(`${o.against}/bilan.json`)) : null, sheet)}`);
 await saves?.end();

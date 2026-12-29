@@ -22,6 +22,8 @@ export class Player extends Hands {
   /** Looks at the game after each second. */
   watch?: (s: GameState) => void;
   override answer = generate;
+  /** Real milliseconds spent in the rules (`engine`) and in `watch`: the rest of a run is the mayor's and the robot's (journal.ts). */
+  readonly ms = { engine: 0, watch: 0 };
 
   constructor(rules: Rules, world: Sight, difficulty: GameState["difficulty"] = "normal", land?: (p: Hands) => Land) {
     super(rules, world, land);
@@ -30,7 +32,8 @@ export class Player extends Hands {
 
   send(a: Action): GameEvent[] {
     this.log?.push(a);
-    const r = reduce(this.s, a, this.rules, this.world.view);
+    const t = performance.now(), r = reduce(this.s, a, this.rules, this.world.view);
+    this.ms.engine += performance.now() - t;
     this.s = r.state;
     for (const e of r.events) {
       if (e.type === "refused") this.refusals.set(`${e.action}: ${e.reason}`, (this.refusals.get(`${e.action}: ${e.reason}`) ?? 0) + 1);
@@ -53,7 +56,9 @@ export class Player extends Hands {
       for (let left = step.value; left > 1e-9; left -= 1) {
         this.send({ type: "tick", dt: Math.min(1, left) });
         this.seen?.(this.s);
+        const t = performance.now();
         this.watch?.(this.s);
+        this.ms.watch += performance.now() - t;
       }
     }
   }

@@ -5,7 +5,8 @@
  * quarter allows it, else a small piece that makes it bigger, else its next level, else another quarter.
  */
 import { centerOf } from "../graph.ts";
-import { growCost, growRoom, type GrowWhy, kindOf, unitsOf } from "../growing.ts";
+import type { Ctx } from "../ctx.ts";
+import { askOf, growCost, growMissing, growRoom, type GrowWhy, kindOf, unitsOf } from "../growing.ts";
 import { stagesDone } from "../monuments.ts";
 import { comfortOf, quarterLacks } from "../quarterBonus.ts";
 import { comfortUnit, toward } from "../quarterPick.ts";
@@ -24,9 +25,9 @@ export interface Way {
   kind: GrowKind;
 }
 
-/** The next thing to do for a piece: an act with its price (`item`: what a new quarter is for), researches first, or nothing but time. */
+/** The next thing to do for a piece: an act with its price (`item`: what a new quarter is for; `order`: only said, the carriers bring its price), researches first, or nothing but time. */
 export type Act =
-  | { do: "pay"; cost: Stack[]; what: string; item?: string; run: () => Steps<boolean> }
+  | { do: "pay"; cost: Stack[]; what: string; item?: string; order?: true; run: () => Steps<boolean> }
   | { do: "study"; gates: UnlockDef[] }
   | { do: "wait"; what: string };
 
@@ -34,8 +35,16 @@ export type Act =
 const QUEUE = 3;
 /** Quarters of one sort, at most, for a piece no other has room for. */
 const SORTS = 6;
+/** Before this age new homes stand by the work they are for, no farther from the camp than this. */
+const YOUNG = 4, YOUNG_REACH = 60;
+/** The same for the quarters of mines: a deposit is dug out, the next one is farther. A quarter with fewer pieces left about it takes no new mine. */
+const PITS = 14, LEAN = 150;
 /** Seconds before a piece that found no room is tried again in the same quarter. */
 const AGAIN = 900;
+/** Quarters allowed from which many more pieces are wanted at once. */
+const SURGE = 30;
+/** As many sorts of homes refused within this time: the quarter has no ground left for homes. */
+const SORTS_TRIED = 3, PACKED = 7200;
 
 /** "grow_craft1.slab" for the workshops of a table that workers run, else the build itself. */
 export const tradeOf = (def: BuildDef): string => def.tableOf ? def.id.slice(0, def.id.indexOf("~")) : def.id;
@@ -111,6 +120,17 @@ export class Quarters {
     return has.size + kept.length <= max;
   }
 
+  /** A machine that would stand in the dark: no engine in this quarter, and no place left for one beside it. */
+  private dark(q: Placed, kind: GrowKind): boolean {
+    const { p } = this, build = kind.gives?.work?.build, needs = build ? p.def(build).power : undefined;
+    if (!needs?.needs || needs.grid !== "steam") return false;
+    const engine = p.def(q.build).grows!.kinds.find((k) => k.gives?.work && p.def(k.gives.work.build).power?.gives);
+    if (!engine || this.count(q, engine.id)) return false;
+    if (growSize(p.s, p.rules, q)?.next) return false; // larger, it has more trades
+    const trades = this.room(q).quarter?.trades, more = p.s.placed.some((x) => x.part?.of === q.id && x.build === build) ? 1 : 2;
+    return this.noRoom(q, engine.id) || (!!trades && trades.used + more > trades.max);
+  }
+
   /** Does it dig? Its deposits decide where it stands, however far. */
   digs = (q: Placed): boolean => !!this.p.def(q.build).grows?.kinds.some((k) => k.near === "ore");
 
@@ -122,7 +142,32 @@ export class Quarters {
   /** Units of this kind grown or ordered. */
   count = (q: Placed, kind: string): number => [...q.grow!.done, ...q.grow!.order?.units ?? []].reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
 
-  private noRoom = (q: Placed, kind: string) => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < AGAIN;
+  private noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < AGAIN || this.packed(q, kind);
+
+  /** Would it find its ground there? Asked of the generator before anything is paid; a no counts as a failure seen. */
+  private ground(q: Placed, kind: string): boolean {
+    const { p } = this, { answer } = p, key = `${q.id} ${kind}`, stamp = `${this.units(q)} ${q.level ?? 1}`;
+    // (what is ordered already changes the ground: seen when its turn comes)
+    if (!answer || q.grow!.order || this.grounds.get(key) === stamp) return true;
+    const alike = { ...q, grow: { ...q.grow!, order: { units: [{ kind, n: 1 }], got: [] } } } as unknown as Placed;
+    const a = answer.call(p, p.def(q.build), askOf({ s: p.s, rules: p.rules, view: p.world.view } as unknown as Ctx, alike));
+    if (a.ok && a.steps.length) return this.grounds.set(key, stamp), true;
+    this.failed.set(key, p.s.time);
+    return false;
+  }
+  private grounds = new Map<string, string>();
+
+  /** Several sorts of homes found no ground in this quarter: none of the others will, the next beds go to another quarter. */
+  private packed(q: Placed, kind: string): boolean {
+    const g = this.p.def(q.build).grows, beds = (id: string) => !!g && !!kindOf(g, id)?.gives?.beds;
+    if (!beds(kind)) return false;
+    let n = 0;
+    for (const [key, at] of this.failed) {
+      const [id, sort] = key.split(" ");
+      if (Number(id) === q.id && this.p.s.time - at < PACKED && beds(sort)) n++;
+    }
+    return n >= SORTS_TRIED;
+  }
 
   /** What the quarter could take after its order. */
   private room(q: Placed) {
@@ -142,7 +187,7 @@ export class Quarters {
       const gates = chain(p, step.study);
       return gates?.length ? { do: "study", gates } : null;
     }
-    if (step) return this.noRoom(q, step.order) || !this.spares(q, step.order) ? null : this.order(q, step.order);
+    if (step) return this.noRoom(q, step.order) || !this.spares(q, step.order) || !this.ground(q, step.order) ? null : this.order(q, step.order);
     return ["full", "places", "trades"].includes(this.why(q, kind)!) ? this.level(q) : null;
   }
 
@@ -163,8 +208,10 @@ export class Quarters {
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
       if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q)) continue;
-      const g = p.def(q.build).grows!, room = this.room(q), id = comfortUnit(p.s, p.rules, q, g, room);
-      if (id && !this.noRoom(q, id)) return this.order(q, id);
+      const g = p.def(q.build).grows!, room = this.room(q), unit = comfortUnit(p.s, p.rules, q, g, room);
+      // the bonuses are chosen for what the quarter does (bonuses.ts)
+      const id = unit && kindOf(g, unit)?.role === "bonus" ? null : unit;
+      if (id && !this.noRoom(q, id) && !this.keeps(q)) return this.order(q, id);
       const lacks = quarterLacks(p.s, p.rules, q), role = lacks.decor > 0 ? "decor" : lacks.rest > 0 ? "rest" : null;
       const locked = !id && role ? g.kinds.find((k) => k.role === role && room.kinds.find((x) => x.id === k.id)!.why === "locked") : undefined;
       const gates = locked && chain(p, locked.unlock!);
@@ -174,10 +221,20 @@ export class Quarters {
     return null;
   }
 
+  /** The last place of a quarter of homes is kept for what makes its people walk faster (bonuses.ts), until it has it. */
+  private keeps(q: Placed): boolean {
+    const g = this.p.def(q.build).grows!;
+    if (g.family !== "home") return false;
+    const quick = g.kinds.filter((k) => k.role === "bonus" && k.bonus?.some((b) => b.on === "walk"));
+    if (!quick.length || quick.some((k) => this.count(q, k.id))) return false;
+    return this.units(q) + (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= g.max - 1;
+  }
+
   private order(q: Placed, kind: string): Act {
     const { p } = this, g = p.def(q.build).grows!, units = q.grow!.order?.units ?? [];
     return {
       do: "pay",
+      order: true,
       what: `${q.build}.${kind}`,
       cost: growCost(g, [{ kind, n: 1 }], [...q.grow!.done, ...units]),
       run: () => done(p.send({ type: "growOrder", id: q.id, units: [...units.map((u) => ({ ...u })), { kind, n: 1 }] }).some((e) => e.type === "growOrdered")),
@@ -196,10 +253,10 @@ export class Quarters {
   }
 
   /** The next level of a quarter that is full. */
-  private level(q: Placed): Act | null {
+  level(q: Placed): Act | null {
     const { p } = this, size = growSize(p.s, p.rules, q);
     if (!size?.next || size.next.why || q.rise) return null;
-    return { do: "pay", what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
+    return { do: "pay", order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
   }
 
   /**
@@ -207,13 +264,15 @@ export class Quarters {
    */
   more(ways: Way[], most = 1, near?: Point): Act | null {
     const { p } = this;
-    let wait: Act | null = null, study: Act & { do: "study" } | null = null;
+    let wait: Act | null = null, study: Act & { do: "study" } | null = null, dear: Act | null = null;
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0);
     // where there is something to take; when there are quarters enough, wherever the kind has room
-    const all = live.flatMap((w) => this.of(w.grow.id).map((q) => ({ w, q }))), full = live.every((w) => this.of(w.grow.id).length >= most);
-    const stands = all.some(({ w, q }) => this.fed(q, w.kind)) || !full ? all.filter(({ w, q }) => this.fed(q, w.kind)) : all;
+    const all = live.flatMap((w) => this.of(w.grow.id).filter((q) => !this.dark(q, w.kind)).map((q) => ({ w, q }))), full = live.every((w) => this.of(w.grow.id).length >= most);
+    const stands = all.some(({ w, q }) => this.fed(q, w.kind)) || !full || live.some((w) => w.kind.near === "ore") ? all.filter(({ w, q }) => this.fed(q, w.kind)) : all;
     const ready = stands.filter(({ q }) => q.built && q.grow!.grown.length);
     for (const { w, q } of stands) if (!ready.some((r) => r.q === q)) wait ??= { do: "wait", what: `${w.grow.id} stands` };
+    // many more are wanted: one more quarter rather than to wait, unless one has just been founded
+    const surge = most >= SURGE, fresh = stands.length > ready.length || ready.some(({ q }) => this.units(q) < 3);
     const busy = ({ q }: { q: Placed }) => (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= QUEUE;
     // the quarters that have the branch of the piece first, then those with none: no second branch at random
     const apart = ({ w, q }: { w: Way; q: Placed }) => {
@@ -229,6 +288,7 @@ export class Quarters {
           wait ??= { do: "wait", what: `${x.w.grow.id} level` };
           continue;
         }
+        if (x.w.kind.gives?.beds && this.keeps(x.q)) continue;
         if (this.noRoom(x.q, x.w.kind.id) || direct !== this.room(x.q).next.includes(x.w.kind.id)) continue;
         const act = this.next(x.q, x.w.kind.id);
         if (!act) continue;
@@ -238,18 +298,30 @@ export class Quarters {
           continue;
         }
         if (act.do === "pay" && busy(x)) wait ??= { do: "wait", what: `${x.w.grow.id} grows` };
+        else if (act.do === "pay" && p.lacks(act.cost)) dear ??= act;
         else return act;
       }
-      if (wait) return wait;
+      if (wait && !surge) return wait;
     }
-    if (study && this.ready(study.gates)) return study;
+    // the first idea waits for its price or for a level that rises, and no other can be paid now
+    const later = wait ?? dear;
+    // (a camp or a mine costs little: a new one rather than a level nobody can pay)
+    const camps = (!wait || (wait.do === "wait" && wait.what.endsWith(" level"))) && ways.every((w) => /^grow_(harvest|mine)/.test(w.grow.id));
+    if (later && (camps ? false : !surge || fresh)) return later;
+    if (study && this.ready(study.gates) && !later) return study;
     // another quarter, the newest sort first
     for (const w of [...live].sort((a, b) => b.grow.age - a.grow.age)) {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
-      const mine = this.of(w.grow.id), closed = most > 0 && mine.every((q) => q.grow!.grown.length && !q.rise && (this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near"));
-      if (mine.length >= (closed ? Math.max(most, SORTS) : most)) continue;
-      return this.place(w.grow, this.takes(w.kind)?.item);
+      const mine = this.of(w.grow.id), closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && (this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind))));
+      // the camps that stand only wait for a level nobody can pay: one more, once the last has grown a little
+      const spread = camps && !!later && /^grow_harvest/.test(w.grow.id) && mine.length < 2 * SORTS && mine.every((q) => this.units(q) >= 4);
+      if (!spread && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? PITS : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * SORTS : SORTS) : most)) continue;
+      // homes in a young city: beside those who walk the most
+      const beside = near && w.kind.gives?.beds && p.s.age < YOUNG && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= YOUNG_REACH ? near : undefined;
+      const act = this.place(w.grow, this.takes(w.kind)?.item, beside);
+      return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
     }
+    if (later) return later;
     // a research opens another way: the shortest one
     const gated = ways.flatMap((w) => gatesOf(p, w) ?? []).length ? ways.map((w) => gatesOf(p, w)).filter((g): g is UnlockDef[] => !!g?.length) : [];
     const price = (g: UnlockDef[]) => g.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);
@@ -268,7 +340,10 @@ export class Quarters {
     const ex = this.takes(k);
     if (!ex || !q.grow!.grown.length || k.id === "reaper") return true;
     // a mine stands on its deposit, wherever it is in reach
-    if (k.near === "ore") return nearSpots(this.p.s, this.p.rules, this.p.world.view, q, this.p.def(q.build).grows!.reach, k)?.length !== 0;
+    if (k.near === "ore") {
+      const { s, rules, world: { view } } = this.p, spots = nearSpots(s, rules, view, q, this.p.def(q.build).grows!.reach, k);
+      return !spots || spots.reduce((n, t) => n + Math.max(0, (view.amount?.(t.x, t.y) ?? LEAN) - (s.hits[`${t.x},${t.y}`] ?? 0)), 0) >= LEAN;
+    }
     const mid = centerOf(q), n = this.count(q, k.id);
     // the first of them may grow on any side
     return this.p.land.standing(mid, ex.radius + (n ? (k.gives!.work!.radius ?? 0) * n : 2), ex.item) >= ex.need + 3 * n;
@@ -307,6 +382,24 @@ export class Quarters {
     }
     if (unitsOf(q.grow!.order?.units ?? []).length) return { do: "wait", what: `${build} grows` };
     return this.filler(q);
+  }
+
+  /** What the orders of the quarters will give once grown. */
+  coming(gives: (k: GrowKind) => number): number {
+    let n = 0;
+    for (const q of this.p.s.placed) for (const u of q.grow?.order?.units ?? []) n += u.n * gives(kindOf(this.p.def(q.build).grows!, u.kind)!);
+    return n;
+  }
+
+  /** What the orders and the sites still wait for: it is spent already. */
+  owed(): Map<string, number> {
+    const { p } = this, out = new Map<string, number>(), add = (list: Stack[]) => list.forEach((c) => out.set(c.id, (out.get(c.id) ?? 0) + c.n));
+    for (const q of p.s.placed) {
+      if (q.grow?.order) add(growMissing(p.rules, q, q.input));
+      add(q.rise?.due ?? []);
+      if (!q.built) add(q.due ?? []);
+    }
+    return out;
   }
 
   /** A unit found no room. */

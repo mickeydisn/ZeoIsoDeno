@@ -11,12 +11,48 @@ export const HABITS = {
   portersLeast: 0.4,
   portersMost: 1.2,
   porterShare: 1 / 3,
+  /** With more than this share of the carriers without a load, no more of them. */
+  unladen: 0.2,
   /** Tiles from a workshop to its carriers beyond which a new relay is put up near it, and how many places of relays at most. */
   relayReach: 45,
   relayPlaces: 4,
   /** Days of food the mayor wants ahead, from the reserves and the posts; the share of its nominal rate a food post brings. */
   foodDays: 1.5,
+  /** Pieces of food a day for each one in a city that eats together: the common meals empty the reserves, those who come after find nothing. */
+  foodEach: 4,
   foodYield: 0.4,
+  /** With posts that bring this many times what is eaten, no more hands go to the food, however empty the reserves. */
+  foodOver: 1.5,
+  /** The share of its nominal pace somebody brings at least, for what is looked ahead, and the minutes in which the city would like to have all that the age still asks for. */
+  realPace: 0.3,
+  /** The least share of it that is believed, however little was seen. */
+  leastPace: 0.03,
+  ahead: 15,
+  /** Minutes in which a home is ordered, built and filled: the beds wanted are those of the people who come meanwhile. */
+  homeLead: 12,
+  /** Stacks kept, instead of one, for each building that makes what the age waits for. */
+  slowPiles: 3,
+  /** Planks kept for a mine or a post, that what can wait does not take. */
+  planks: 16,
+  /** Nurseries and cutters come while the reserves hold still this many times what is low. */
+  treesAhead: 2,
+  /** The age from which pickers go to a rich field farther out before all else, how many of them in each quarter there, and how many such quarters for one thing. */
+  farFrom: 4,
+  /** Seconds between two such quarters for the same thing. */
+  farAgain: 900,
+  pickers: 8,
+  fields: 4,
+  /** Blocks of bonus in one quarter at most, and the trees each cutter wants about it. */
+  bonuses: 2,
+  treesEach: 4,
+  /** The same in a quarter of homes. With this many people free the city opens places before anything lacks, and for each as many more it looks as much nearer. */
+  homeBonuses: 3,
+  crowd: 30,
+  /** Posts or workshops of one trade in a quarter that a crowd may add. */
+  crowdPlaces: 6,
+  /** People at the nurseries, all together, at most before this age: the hands go to the carriers and the planks first. */
+  nurseryHands: 4,
+  nurseryFrom: 3,
   /** Seconds an empty or ordered food post still counts, while somebody is free to take it. */
   foodFill: 300,
   /** A wish whose price takes this many seconds to gather is worth half. */

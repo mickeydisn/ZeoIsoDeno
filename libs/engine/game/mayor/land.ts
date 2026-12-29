@@ -13,7 +13,9 @@ import { withFarm } from "../nourriture.ts";
 import { givesItem, harvestRuleFor } from "../rules.ts";
 import { footprintOf } from "../footprints.ts";
 import { campRefusal } from "../quarterRoom.ts";
+import { bridgeLimit } from "../effects.ts";
 import { revealed } from "../fog.ts";
+import { bridgeCost } from "../paths.ts";
 import type { BuildDef, Placed, Point } from "../types.ts";
 import { CityPlan } from "./cityPlan.ts";
 import { Islets } from "./islets.ts";
@@ -33,6 +35,12 @@ const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export const CITY = 88;
 /** A patch with this many plants is rich: more of them count no more. */
 const RICH = 30;
+/** A quarter of mines: it stands where its deposit is. */
+const digsOre = (def: BuildDef) => !!def.grows?.kinds.some((k) => k.near === "ore");
+/** Tiles from a deposit without room to the next one. */
+const NEXT_SEAM = 16;
+/** Deposits tried at one search. */
+const DEPOSITS = 3;
 /** Quarters start at this distance of the fire at most. */
 const QUARTERS = 80;
 /** From age 4 the city spreads: this many tiles more at each age, once nothing is left nearer. */
@@ -82,6 +90,8 @@ export class Land {
   readonly bad = new Set<string>();
   private sizes = new Map<string, { w: number; h: number }>();
   private far = new Map<string, Point | null>();
+  /** The deposits by which no quarter of mines finds its room: the next one, farther, is looked at. */
+  private shut = new Map<string, Point[]>();
   private turn = -1;
 
   /** The streets and the quarters follow the plan of the mayor. */
@@ -92,13 +102,13 @@ export class Land {
 
   constructor(private p: Hands) {
     this.islets = new Islets(p, {
-      ok: (def, at) => !this.isOutpost(at) && !this.bad.has(`${def.id} ${at.x},${at.y}`) && this.allowed(def, at, this.held().cells) && this.stands(def, at, false) && this.reachesMedium(def, at),
+      ok: (def, at) => !this.isOutpost(at) && !this.bad.has(`${def.id} ${at.x},${at.y}`) && !this.overOre(def, at) && this.allowed(def, at, this.held().cells) && this.stands(def, at, false) && this.reachesMedium(def, at),
       town: () => this.townLands(),
       plaza: () => this.plaza(PLAZA),
       reserved: (but) => this.reserved(but),
       centre: () => this.plan.pull ?? this.camp,
     });
-    this.plan = new CityPlan(p, (def, at) => !this.isOutpost(at) && !this.bad.has(`${def.id} ${at.x},${at.y}`) && this.allowed(def, at, this.held().cells) && this.stands(def, at, false) && this.reachesMedium(def, at), () => {
+    this.plan = new CityPlan(p, (def, at) => !this.isOutpost(at) && !this.bad.has(`${def.id} ${at.x},${at.y}`) && !this.overOre(def, at) && this.allowed(def, at, this.held().cells) && this.stands(def, at, false) && this.reachesMedium(def, at), () => {
       const square = this.plaza(MONUMENTS), edge = CITY + this.spread(), held = this.reserved();
       return (x, y) => within(square, x, y) || held.has(key(x, y)) || dist({ x, y }, this.camp) > edge;
     });
@@ -121,16 +131,20 @@ export class Land {
   /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). `seam`: a deposit only. */
   source(item: string, seam = false): Point | null {
     const { p } = this, name = seam ? `${item} seam` : item, turn = Math.floor(p.s.time / 600);
-    if (turn !== this.turn) [this.turn, this.far] = [turn, new Map()];
+    if (turn !== this.turn) {
+      [this.turn, this.far, this.shut] = [turn, new Map(), new Map()];
+      // the city has changed: what was refused by a deposit is tried again
+      for (const k of this.bad) if (k.startsWith("grow_mine")) this.bad.delete(k);
+    }
     let at = this.far.get(name);
     if (at !== undefined) return at;
     at = null;
     let best = -Infinity;
-    const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
+    const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y)))), shut = seam ? this.shut.get(item) ?? [] : [];
     for (const q of seam ? this.seams(item) : p.world.of(item)) {
       const d = dist(q, this.camp);
       // full of it, it would not be better than the best one: not looked at
-      if (d > 280 || (q.x + q.y) % 2 || RICH * 4 - d <= best) continue;
+      if (d > 280 || (q.x + q.y) % 2 || RICH * 4 - d <= best || shut.some((t) => dist(t, q) < NEXT_SEAM)) continue;
       const left = p.world.around(q.x, q.y, 5).filter((z) => (z.item === item || z.also === item) && p.s.harvested[key(z.x, z.y)] !== null && !built.has(key(z.x, z.y))).length;
       const worth = Math.min(RICH, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
@@ -139,6 +153,14 @@ export class Land {
     return at;
   }
   /** The deposits of `item`: what a mine digs, not the loose rocks. */
+  /** A mine found its deposit on the other side of the water: a bridge is worth its research. */
+  overWater = false;
+  /** Would this quarter stand over a deposit? What lies under it could not be dug any more. */
+  private overOre(def: BuildDef, at: Point): boolean {
+    if (digsOre(def)) return false;
+    const own = this.planned(def, at, false), items = new Set(this.p.rules.builds.filter(digsOre).flatMap((b) => b.grows!.kinds.flatMap((k) => k.near === "ore" ? this.p.def(k.gives!.work!.build).extractor?.item ?? [] : [])));
+    return [...items].some((item) => this.seams(item).some((q) => within(own, q.x, q.y)));
+  }
   private seams = (item: string) => this.p.world.of(item).filter((t) => this.p.world.view.amount?.(t.x, t.y) !== undefined);
   /** The plants giving `item` around, those the fields have grown included (as the rules count them). */
   standing(mid: Point, radius: number, item: string): number {
@@ -325,7 +347,16 @@ export class Land {
     this.search.failed = 0;
     const far = QUARTERS + this.spread() + this.limit.more, at = (reach: number, lap: number) => this.boxSpot(def, from, held, outpost, asked, lap, reach);
     // a mine has no choice: its deposit is where it is
-    const boxed = at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, def.grows!.kinds.some((k) => k.near === "ore") ? CROWDED : SQUEEZE);
+    const mines = def.grows!.kinds.some((k) => k.near === "ore"), item = asked ?? "stone";
+    let boxed = at(QUARTERS, 0) ?? (far > QUARTERS && !mines ? at(far, 0) : null) ?? at(far, mines ? CROWDED : SQUEEZE);
+    // no room by this deposit: the next one, farther, with its road (one still in the fog is seen first: `hidden`)
+    for (let k = 0; mines && !boxed && k < DEPOSITS; k++) {
+      const ore = this.source(item, true);
+      if (!ore || !revealed(this.p.s, this.p.rules, ore.x, ore.y)) break;
+      this.shut.set(item, [...this.shut.get(item) ?? [], ore]);
+      this.far.delete(`${item} seam`);
+      boxed = at(QUARTERS, 0) ?? at(far, CROWDED);
+    }
     // out of town along a road only when that is the nearer of the two
     return along && (!boxed || this.scattered(def, along) < this.scattered(def, boxed)) ? along : boxed;
   }
@@ -393,6 +424,7 @@ export class Land {
         if (d > reach || this.bad.has(`${def.id} ${x},${y}`) || (!outpost && cross(own, plaza))) continue;
         const others = keptBoxes.filter((b) => cross(own, b));
         if (others.length && !lap) continue;
+        if (!mines && !outpost && this.overOre(def, { x, y })) continue;
         if (keep.some((s) => within(box(own.x0 - MINES, own.x1 + MINES, own.y0 - MINES, own.y1 + MINES), s.x, s.y))) continue;
         const level = land.level(x, y);
         let good = 0, all = 0, over = 0;
@@ -466,7 +498,13 @@ export class Land {
     const start = this.startOf(def, t, this.p.world.view.growLand!(this.p.s));
     if (!start) return false;
     const mine = new Set([...held.cells, ...start.map((c) => key(c.x, c.y))]);
-    return outpost || !!this.road(this.around(start, mine), mine, held.boxes, false);
+    if (outpost || this.road(this.around(start, mine), mine, held.boxes, false)) return true;
+    if (!digsOre(def)) return false;
+    // a deposit over the water: its bridge, when the rules allow one that long, else the research of it (`overWater`)
+    const over = this.road(this.around(start, mine), mine, held.boxes, false, 1), { s, rules, world } = this.p;
+    if (!over || over.filter((c) => world.water(c.x, c.y)).length > bridgeLimit(s, rules)) return false;
+    this.overWater = true;
+    return bridgeCost(s, rules) !== undefined;
   }
 
   /** Would a quarter of mines founded at `t` grow a mine of `item`? Tried with the generator: the way to a deposit may be shut. */

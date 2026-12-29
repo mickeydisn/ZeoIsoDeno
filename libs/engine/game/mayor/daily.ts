@@ -6,6 +6,7 @@
  */
 import { placesOf } from "../conf.ts";
 import { stateOf } from "../crewShown.ts";
+import { fedEffect } from "../effects.ts";
 import { homesNow } from "../homes.ts";
 import { quarterLacks, quarterOfPlaced } from "../quarterBonus.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules, Stack } from "../types.ts";
@@ -48,7 +49,7 @@ export const IDLE = 2;
  * - `move`, `useless`, `idle`: a quarter to put up elsewhere or to take down, a street nobody walks on (rearrange.ts).
  */
 export interface Need {
-  kind: "site" | "plants" | "haul" | "study" | "place" | "input" | "full" | "glut" | "carriers" | "comfort" | "hunger" | "far" | "detour" | "move" | "useless" | "idle";
+  kind: "site" | "plants" | "haul" | "study" | "place" | "input" | "full" | "glut" | "stuffed" | "carriers" | "comfort" | "hunger" | "far" | "detour" | "move" | "useless" | "idle";
   trade?: string;
   item?: string;
   id?: number;
@@ -72,6 +73,12 @@ export function feeds(rules: Rules, def: BuildDef): boolean {
   return (!!def.extractor || !!w && !w.in.some((c) => foods.includes(c.id))) && foods.some((id) => outs(def, id) > 0);
 }
 
+/** Does it make more food of the food it takes (a smokehouse)? */
+export function stretches(rules: Rules, def: BuildDef): boolean {
+  const foods = rules.settings.foods ?? [], sum = (l: { id: string; n: number }[]) => l.reduce((n, c) => n + (foods.includes(c.id) ? c.n : 0), 0), w = def.workshop;
+  return !!w && !def.tableOf && sum(w.in) > 0 && sum(w.out) > sum(w.in);
+}
+
 /** Can it work: the city holds what it takes, or somebody makes it? */
 export function supplied(p: Hands, def: BuildDef): boolean {
   return (def.workshop?.in ?? []).every((c) => p.have(c.id) >= c.n || p.s.placed.some((q) => q.built && outs(p.def(q.build), c.id) > 0));
@@ -88,6 +95,8 @@ export interface Larder {
   share: number;
   /** More beds stand empty than a day fills, and the food would not do for them. */
   later: boolean;
+  /** What lacks, from 0 to 1, for the common meals to leave something to everybody: more food is made, nobody is kept out. */
+  thin: number;
 }
 
 /** What is kept with a game that is taken up again. */
@@ -152,7 +161,7 @@ export class Daily {
   larder(): Larder {
     const { p } = this, { s, rules } = p, day = rules.settings.lively?.day, length = rules.settings.dayMinutes * 60;
     const foods = rules.settings.foods ?? [], stock = foods.reduce((n, id) => n + p.stored(id) + p.made(id).reduce((k, q) => k + (q.store.find((x) => x.id === id)?.n ?? 0), 0), 0);
-    if (!day || !foods.length) return { mouths: 0, stock, made: 0, share: 0, later: false };
+    if (!day || !foods.length) return { mouths: 0, stock, made: 0, share: 0, later: false, thin: 0 };
     const rate = (def: BuildDef) => (def.extractor?.perMin ?? foods.reduce((n, id) => n + outs(def, id), 0)) * HABITS.foodYield * length / 60;
     // an empty or ordered post counts only for a short while, and as far as somebody is free to take it
     let there = 0, coming = 0, free = s.citizens.filter((z) => z.job === null && z.phase !== "arriving").length;
@@ -188,7 +197,11 @@ export class Daily {
     // with that many hungry today, nothing foreseen says that all is well
     const unfed = Math.max(starving, need ? 1 - (stock + made * HABITS.foodDays) / need : 0);
     const later = empty > daily && stock + made * HABITS.foodDays < (living + empty) * HABITS.foodDays;
-    return { mouths, stock, made, share: unfed * lost, later };
+    // what was made lately, not what the posts could make; the game and the roots of the land run out: half of it is counted
+    const wild = (id: string) => rules.builds.some((b) => b.extractor?.item === id);
+    const seenMade = this.note.turn ? foods.reduce((n, id) => n + (this.note.flow[id] ?? 0) * (wild(id) ? 0.5 : 1), 0) * length : made;
+    const thin = fedEffect(s, rules) ? Math.min(1, Math.max(0, 1 - (seenMade + coming) / (mouths * HABITS.foodEach))) : 0;
+    return { mouths, stock, made, share: unfed * lost, later, thin };
   }
 
   /** After each second of the game. */
@@ -298,7 +311,8 @@ export class Daily {
     } else if (code === "output_full") {
       this.trade(trade).full += dt;
       this.add({ kind: "full", trade, share: dt });
-    } else if (code === "enough_stock") this.add({ kind: "glut", trade, share: dt });
+    } else if (code === "reserve_full" || code === "store_kind_full" || code === "store_age_full") this.add({ kind: "stuffed", trade, share: dt });
+    else if (code === "enough_stock") this.add({ kind: "glut", trade, share: dt });
   }
 
   /** What people lose where they live. */

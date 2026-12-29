@@ -6,7 +6,7 @@
 import { difficultyOf } from "../difficulty.ts";
 import { launchMissing } from "../ending.ts";
 import { growCost, growMissing } from "../growing.ts";
-import type { BuildDef, Stack, UnlockDef } from "../types.ts";
+import type { BuildDef, ObjectiveDef, Stack, UnlockDef } from "../types.ts";
 import { postsFactor } from "../effects.ts";
 import type { Hands } from "./hands.ts";
 import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "./quarters.ts";
@@ -83,8 +83,8 @@ export function makerOf(p: Hands, item: string, trades = new Set(p.s.placed.map(
   return list.sort((a, b) => b.score - a.score)[0] ?? null;
 }
 
-/** `extra`: what is wanted now (stacks, beyond what is held); `studies`: researches wanted now. */
-export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = []): Bill {
+/** `extra`: what is wanted now (stacks, beyond what is held); `studies`: researches wanted now; `goals`: the quests of the age. */
+export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goals: ObjectiveDef[] = []): Bill {
   const { rules, s } = p, factor = difficultyOf(s, rules).cost, trades = new Set(s.placed.map((q) => tradeOf(p.def(q.build))));
   const built = (b: BuildDef) => p.all(b.id).some((q) => q.built);
   const all = rules.builds.filter((b) => b.ageUp === s.age + 1);
@@ -169,6 +169,20 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = []): Bil
     for (const c of growMissing(rules, q, q.input)) add(c.id, c.n);
   }
   for (const u of studies) study(u);
+  // the quests: their researches, their quarters and their blocks (what they want made is in `extra`)
+  for (const { when: w } of goals) {
+    if (w.type === "unlocked") for (const u of chain(p, w.unlock) ?? []) study(u);
+    if (w.type === "crafted") for (const c of rules.recipes.find((r) => r.id === w.recipe)?.in ?? []) add(c.id, c.n * w.n);
+    if ((w.type !== "built" && w.type !== "grown") || p.def(w.build).ageUp !== undefined) continue;
+    const def = p.def(w.build), kind = w.type === "grown" ? def.grows?.kinds.find((k) => k.id === w.kind) : undefined, work = kind?.gives?.work && p.def(kind.gives.work.build);
+    if (work?.ageUp !== undefined) continue; // the great work, below
+    if (work && !work.stages && !trades.has(tradeOf(work))) stand(work);
+    else if (kind) {
+      for (const u of gatesOf(p, { grow: def, kind }) ?? []) study(u);
+      for (const c of growCost(def.grows!, [{ kind: kind.id, n: 1 }])) add(c.id, c.n);
+    }
+    if (def.grows && !p.all(def.id).length) for (const c of times(def.cost)) add(c.id, c.n);
+  }
   for (const m of monuments) {
     for (const u of wayTo(p, m)?.gates ?? []) study(u);
     const site = p.all(m.id)[0], stages = m.stages?.map((x) => x.cost) ?? [m.cost];

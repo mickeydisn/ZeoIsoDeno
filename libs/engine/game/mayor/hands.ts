@@ -179,7 +179,12 @@ export abstract class Hands {
     return false;
   }
 
-  recipe = (item: string) => this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette" && !r.optional);
+  recipe = (item: string) => this.spare(item) ?? this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette" && !r.optional);
+  /** The other way to make it, when the usual one has nothing left to start from: a rope of hide where no fiber grows any more. */
+  private spare = (item: string) => {
+    if (item !== "rope" || this.have("fiber") + this.held("fiber") >= 3 || !(this.have("hide") + this.held("hide"))) return undefined;
+    return this.rules.recipes.find((r) => r.id === "hide_rope" && (!r.needs || this.s.unlocks.includes(r.needs)));
+  };
 
   /** Can `cost` be had now, with the reserves, the bag and the crafts by hand, without touching `kept`? The first thing that lacks, or null. */
   lacks(cost: Stack[], kept?: Set<string>): string | null {
