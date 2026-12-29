@@ -138,7 +138,7 @@ Deno.test("a train waits at a red signal, is stuck after a while, then goes", ()
   const m = line();
   m.signals["10,0"] = { side: 0, kind: "path" };
   train(m, 1, row(-6, 1), [2]);
-  train(m, 2, row(10, 15), []);
+  train(m, 2, row(10, 14), []);
   const c = ctx(m);
   play(c, 15);
   assertEquals([only(c).why, headTile(only(c)), signalFree(c.s.mono!, "10,0")], ["signal", "10,0", false]);
@@ -176,6 +176,16 @@ Deno.test("track taken away ahead or under a train stops it", () => {
   assertEquals(only(c).why, "no_way");
 });
 
+Deno.test("a train whose first stop is against a one-way signal leaves its depot for the next one", () => {
+  const m = line();
+  m.signals["10,0"] = { side: 0, kind: "path" };
+  lay(m, [12, 6], [12, 0]);
+  depot(m, 3, 12, 6, 3);
+  m.lines.push({ id: 50, name: "", colour: 0, orders: [1, 2].map((station) => ({ station, take: "none", drop: false, until: "time", seconds: 3 })) });
+  m.trains.push({ id: 1, name: "", wagons: 1, line: 50, depot: 3, tiles: [], at: 0, clear: 0, speed: 0, cargo: [], order: 0, waiting: false, waited: 0, acc: 0 });
+  assertEquals(play(ctx(m), 40)[1]?.[0], 2);
+});
+
 /** Two stations joined by a loop of two one-way tracks, each cut by signals, a depot on a branch, and `n` trains in it. */
 function network(n: number): Mono {
   const m = empty();
@@ -199,12 +209,12 @@ Deno.test("trains come out of the depot one after the other, run on one line, an
   assertEquals(c.s.mono!.trains.map((t) => [t.depot, t.tiles.length]), [[3, 0], [3, 0], [3, 0], [3, 0]]);
 });
 
-Deno.test("the cars of a train that comes out are under the roof up to the door", () => {
+Deno.test("the cars of a train that comes out are seen through the door, not at the far end", () => {
   const c = ctx(network(1));
   play(c, 1);
   const t = only(c), mono = c.s.mono!;
   assertEquals(t.depot, undefined);
-  assert(!inShed(mono, t, 2) && inShed(mono, t, 1) && inShed(mono, t, -3));
+  assert(!inShed(mono, t, 3) && !inShed(mono, t, 1) && inShed(mono, t, 0) && inShed(mono, t, -3));
 });
 
 Deno.test("two trains face to face name each other, and are said stuck", () => {

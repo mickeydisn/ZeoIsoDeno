@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Monorail: locomotives",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_wall_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_wall_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_door_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_door_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_inner-corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_inner-corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_inner-corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_locomotives_inner-corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_locomotives_inner-corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "monorail_locomotives" }
+}

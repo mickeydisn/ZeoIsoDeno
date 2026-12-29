@@ -3530,7 +3530,19 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-monorail_conteneur.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-monorail_conteneurs.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-monorail_cotes.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -3566,6 +3578,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-monorail_locomotives.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-monorail_pylones.png": {
       "scale": 1,
       "offset_x": 0,
@@ -3573,12 +3591,6 @@
       "layout": "default"
     },
     "3d-monorail_sol.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "3d-monorail_trains.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -90455,6 +90467,66 @@
       ]
     },
     {
+      "name": "3d-monorail_conteneur",
+      "rows": [
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_conteneur.png",
+          "index": 10,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-monorail_conteneurs",
       "rows": [
         {
@@ -90511,20 +90583,170 @@
           "file": "3d-monorail_conteneurs.png",
           "index": 10,
           "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-monorail_cotes",
+      "rows": [
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 0,
+          "cells": []
         },
         {
-          "file": "3d-monorail_conteneurs.png",
+          "file": "3d-monorail_cotes.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
           "index": 11,
           "cells": []
         },
         {
-          "file": "3d-monorail_conteneurs.png",
+          "file": "3d-monorail_cotes.png",
           "index": 12,
           "cells": []
         },
         {
-          "file": "3d-monorail_conteneurs.png",
+          "file": "3d-monorail_cotes.png",
           "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_cotes.png",
+          "index": 31,
           "cells": []
         }
       ]
@@ -90605,6 +90827,141 @@
         {
           "file": "3d-monorail_depots.png",
           "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_depots.png",
+          "index": 41,
           "cells": []
         }
       ]
@@ -91180,6 +91537,131 @@
       ]
     },
     {
+      "name": "3d-monorail_locomotives",
+      "rows": [
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-monorail_locomotives.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-monorail_pylones",
       "rows": [
         {
@@ -91371,31 +91853,6 @@
           "file": "3d-monorail_pylones.png",
           "index": 37,
           "cells": []
-        },
-        {
-          "file": "3d-monorail_pylones.png",
-          "index": 38,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_pylones.png",
-          "index": 39,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_pylones.png",
-          "index": 40,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_pylones.png",
-          "index": 41,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_pylones.png",
-          "index": 42,
-          "cells": []
         }
       ]
     },
@@ -91501,196 +91958,6 @@
           "file": "3d-monorail_sol.png",
           "index": 19,
           "cells": []
-        },
-        {
-          "file": "3d-monorail_sol.png",
-          "index": 20,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_sol.png",
-          "index": 21,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_sol.png",
-          "index": 22,
-          "cells": []
-        }
-      ]
-    },
-    {
-      "name": "3d-monorail_trains",
-      "rows": [
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 0,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 1,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 2,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 3,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 4,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 5,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 6,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 7,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 8,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 9,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 10,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 11,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 12,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 13,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 14,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 15,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 16,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 17,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 18,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 19,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 20,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 21,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 22,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 23,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 24,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 25,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 26,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 27,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 28,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 29,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 30,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 31,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 32,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_trains.png",
-          "index": 33,
-          "cells": []
         }
       ]
     },
@@ -91765,21 +92032,6 @@
         {
           "file": "3d-monorail_voie.png",
           "index": 13,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_voie.png",
-          "index": 14,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_voie.png",
-          "index": 15,
-          "cells": []
-        },
-        {
-          "file": "3d-monorail_voie.png",
-          "index": 16,
           "cells": []
         }
       ]

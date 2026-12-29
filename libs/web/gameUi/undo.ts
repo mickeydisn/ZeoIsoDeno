@@ -117,7 +117,7 @@ export class History {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
     if (line.road) return this.road(kind, line, line.road, from, to);
-    const events = this.send(line.mono ? off ? { type: "mono", op: "erase", tiles: line.mono.fresh } : { type: "mono", op: "track", steps: line.mono.steps } : line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const events = this.send(line.mono ? off ? { type: "mono", op: "erase", tiles: line.mono.fresh, earth: line.earth } : { type: "mono", op: "track", steps: line.mono.steps } : line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

@@ -2,9 +2,9 @@
   "version": 1,
   "archetype": "monorail",
   "style": "lowpoly",
-  "description": "Monorail : locomotive et wagon de voyageurs",
+  "description": "Monorail: wagons à un long conteneur",
   "palette": {},
   "params": {
-    "kind": "trains"
+    "kind": "conteneur"
   }
 }

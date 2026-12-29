@@ -8,6 +8,8 @@ import { isBelt } from "../roads.ts";
 import { nameOf } from "../rules.ts";
 import { lacking, spend, toReserves } from "../stock.ts";
 import type { Stack, Why } from "../types.ts";
+import { groundAfter, moveGround, onGround } from "./earth.ts";
+import { earthHeld, groundFor } from "./plan.ts";
 import { monoGround, monoTaken, roadMayPass } from "./look.ts";
 import { DECK_LEVELS, levelAt, nextKey, opposite, sidesOf, xyOf } from "./net.ts";
 import { holds } from "./run.ts";
@@ -96,13 +98,18 @@ function asked(step: MonoStep, old: MonoTile | undefined): MonoTile | null {
 export function layTrack(c: Ctx, mono: Mono, steps: MonoStep[]): Why | null {
   const { s, rules, view } = c, set = rules.settings.mono!;
   if (!Array.isArray(steps) || !steps.length || steps.length > MOST || new Set(steps.map((x) => x?.key)).size !== steps.length) return BAD;
-  const ground = monoGround(s, view), built = builtTiles(s.placed), taken = monoTaken(s), fresh: string[] = [];
+  const before = monoGround(s, view), ground = groundAfter(before, steps, mono.track), held = earthHeld(s), moved = new Map<string, number>(), built = builtTiles(s.placed), taken = monoTaken(s), fresh: string[] = [];
   for (const step of steps) {
     const old = mono.track[step?.key], tile = asked(step, old);
     if (!tile) return BAD;
     if (!old) {
       const [x, y] = xyOf(step.key);
       if (taken.has(step.key) || built.has(step.key) || !revealed(s, rules, x, y) || s.banks?.[step.key] !== undefined) return BAD;
+      const to = groundFor(tile, before(x, y));
+      if (to !== null) {
+        if (held(x, y) || view?.water?.([{ x, y }]).length) return BAD;
+        moved.set(step.key, to);
+      }
       fresh.push(step.key);
     }
     mono.track[step.key] = tile;
@@ -121,10 +128,11 @@ export function layTrack(c: Ctx, mono: Mono, steps: MonoStep[]): Why | null {
     if (tile.h - g < 1 && (s.canals?.[key] !== undefined || view?.water?.([{ x, y }]).length)) return BAD;
     const road = s.paths[key];
     if (road && (isBelt(road) ? tile.h - g < DECK_LEVELS : !roadMayPass(next, x, y, g))) return BAD;
-    if (isNew) tile.h === g && tile.up === undefined ? low++ : high++;
+    if (isNew) onGround(tile, g) ? low++ : high++;
   }
   const no = pay(c, bill([set.ground, low], [set.raised, high]));
   if (no) return no;
+  moveGround(c, mono, moved);
   clearGround(s, view, fresh.map((k) => ({ x: xyOf(k)[0], y: xyOf(k)[1] })));
   return null;
 }
@@ -138,7 +146,7 @@ export function eraseTrack(c: Ctx, mono: Mono, tiles: string[]): Why | null {
   if (keys.some((k) => mono.track[k].station !== undefined)) return BAD;
   const held = heldTiles(mono);
   if (keys.some((k) => held.has(k))) return { code: "mono_train_here" };
-  const low = keys.filter((k) => mono.track[k].h === ground(...xyOf(k)) && mono.track[k].up === undefined).length;
+  const low = keys.filter((k) => onGround(mono.track[k], ground(...xyOf(k)))).length;
   const signals = removeTiles(mono, keys);
   return refund(c, bill([set.ground, low], [set.raised, keys.length - low], [set.signal, signals]));
 }

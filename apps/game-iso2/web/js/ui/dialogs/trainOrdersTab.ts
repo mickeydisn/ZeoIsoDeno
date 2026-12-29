@@ -87,7 +87,7 @@ export function stopEditor(v: MonoView, line: MonoLine): HTMLElement[] {
     return [block(v, st, o, i, list.length, (next) => send(list.map((x, j) => j === i ? next : x)), move, () => send(list.filter((_, j) => j !== i)))];
   });
   const all = v.ui.adding
-    ? [cards(m.stations.filter((st) => st.kind !== "depot").map((st) => card({ name: st.name, picture: stationPicture(v, st), data: { mono: `stop:${st.id}` }, press: () => (v.ui.adding = false, send([...list, newOrder(st)]), v.redraw()) })))]
+    ? [cards(m.stations.filter((st) => st.kind !== "depot" && st.with === undefined).map((st) => card({ name: st.name, picture: stationPicture(v, st), data: { mono: `stop:${st.id}` }, press: () => (v.ui.adding = false, send([...list, newOrder(st)]), v.redraw()) })))]
     : [];
   return [
     title("Arrêts"),

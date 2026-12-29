@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : les côtes au-dessus d'un creux, contre un terrain plus haut, et les grands pylônes seuls",
+  "palette": {},
+  "params": {
+    "kind": "cotes"
+  }
+}

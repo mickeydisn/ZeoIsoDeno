@@ -3,12 +3,15 @@ import type { Ctx } from "../ctx.ts";
 import { clearGround } from "../clearing.ts";
 import type { GameState, Stack, Why } from "../types.ts";
 import { bill, eraseTrack, heldTiles, layTrack, pay, refund, removeTiles } from "./lay.ts";
-import { depotSpot, monoClosed, monoGround, stationKindFor, stationSpot } from "./look.ts";
+import { depotSpot, monoClosed, stationSpot } from "./look.ts";
 import { DECK_LEVELS, opposite, sidesOf, stationCells } from "./net.ts";
 import { holds } from "./run.ts";
 import { isOrder } from "./save.ts";
+import { moveGround } from "./earth.ts";
+import { giveBack } from "../grade.ts";
+import { frontOf, yardSpot } from "./yard.ts";
 import { LINE_COLOURS, type Mono, type MonoLine, type MonoOp, type MonoOrder, type MonoSignal, type MonoStation, type MonoTrain } from "./types.ts";
-import { lineOf } from "./way.ts";
+import { lineOf, platformsOf } from "./way.ts";
 
 export { cleanMono } from "./save.ts";
 
@@ -36,31 +39,42 @@ function signal(c: Ctx, mono: Mono, key: string, to: MonoSignal | null): Why | n
 }
 
 function station(c: Ctx, mono: Mono, a: Extract<MonoOp, { op: "station" }>): Why | null {
-  const no = stationSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn);
-  if (no) return no;
-  const set = c.rules.settings.mono!, kind = stationKindFor(c.rules, c.s.placed.find((p) => p.id === a.of)!)!;
-  const unpaid = pay(c, kind === "station" ? set.station : set.stop);
+  const yard = a.two === true ? yardSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn) : null;
+  if (yard && "code" in yard) return yard;
+  const at = yard ?? stationSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn);
+  if ("code" in at) return at;
+  const set = c.rules.settings.mono!, { kind, level } = at, name = label(a.name) || freeStation(mono);
+  const unpaid = pay(c, bill([set[kind], yard ? 2 : 1]));
   if (unpaid) return unpaid;
-  build(c, mono, { kind, name: label(a.name) || NAMES[mono.stations.length % NAMES.length], of: a.of, x: a.x, y: a.y, turn: a.turn });
-  return null;
+  const front = yard && frontOf(c.s, c.rules, c.view, yard, kind, level);
+  const first = build(c, mono, { kind, name, of: a.of, x: a.x, y: a.y, turn: a.turn }, level);
+  if (!yard) return null;
+  build(c, mono, { kind, name, of: a.of, ...yard.halls[1], with: first }, level);
+  moveGround(c, mono, front!);
+  const no = layTrack(c, mono, yard.steps.map(({ key, tile }) => ({ key, tile: { ...mono.track[key], ...tile } })));
+  return no ?? signals(c, mono, yard.signals);
 }
 
-/** Puts a station or a depot on the map, with its line. */
-function build(c: Ctx, mono: Mono, of: Omit<MonoStation, "id" | "level">): void {
-  const id = nextId(mono), level = monoGround(c.s, c.view)(of.x, of.y), st: MonoStation = { id, ...of, level };
+const freeStation = (mono: Mono) => NAMES.find((n) => !mono.stations.some((s) => s.name === n)) ?? freeName("Gare", mono.stations);
+
+/** Puts a station or a depot on the map, with its line, on ground made flat. */
+function build(c: Ctx, mono: Mono, of: Omit<MonoStation, "id" | "level">, level: number): number {
+  const id = nextId(mono), cells = stationCells(of.kind, of.x, of.y, of.turn), st: MonoStation = { id, ...of, level };
   const line = lineOf(st), h = st.kind === "depot" ? level : level + DECK_LEVELS;
   line.forEach((k, i) => {
     const links = (i < line.length - 1 ? 1 << st.turn : 0) | (i > 0 ? 1 << opposite(st.turn) : 0);
     mono.track[k] = { h, links, station: id };
   });
   mono.stations.push(st);
-  clearGround(c.s, c.view, stationCells(st.kind, st.x, st.y, st.turn));
+  moveGround(c, mono, new Map(cells.map((q) => [`${q.x},${q.y}`, level])));
+  clearGround(c.s, c.view, cells);
+  return id;
 }
 
 function depot(c: Ctx, mono: Mono, a: Extract<MonoOp, { op: "depot" }>): Why | null {
-  const no = depotSpot(c.s, c.rules, c.view, a.x, a.y, a.turn) ?? pay(c, c.rules.settings.mono!.depot);
-  if (no) return no;
-  build(c, mono, { kind: "depot", name: label(a.name) || freeName("Dépôt", mono.stations), of: 0, x: a.x, y: a.y, turn: a.turn });
+  const at = depotSpot(c.s, c.rules, c.view, a.x, a.y, a.turn), no = "code" in at ? at : pay(c, c.rules.settings.mono!.depot);
+  if (no || "code" in at) return no;
+  build(c, mono, { kind: "depot", name: label(a.name) || freeName("Dépôt", mono.stations), of: 0, x: a.x, y: a.y, turn: a.turn }, at.level);
   return null;
 }
 
@@ -92,12 +106,13 @@ function removeStation(c: Ctx, mono: Mono, id: number): Why | null {
   const st = mono.stations.find((x) => x.id === id), set = c.rules.settings.mono!;
   if (!st) return UNKNOWN;
   if (mono.trains.some((t) => t.depot === id)) return { code: "mono_depot_used" };
-  const line = lineOf(st), held = heldTiles(mono);
+  // a station goes with its second platform, which may go alone
+  const gone = platformsOf(mono, id), line = gone.flatMap(lineOf), held = heldTiles(mono);
   if (line.some((k) => held.has(k))) return { code: "mono_train_here" };
   const signals = removeTiles(mono, line);
-  mono.stations = mono.stations.filter((x) => x !== st);
+  mono.stations = mono.stations.filter((x) => !gone.includes(x));
   dropOrders(mono, new Set([id]));
-  return refund(c, bill([set[st.kind], 1], [set.signal, signals]));
+  return refund(c, bill([set[st.kind], gone.length], [set.signal, signals]));
 }
 
 const priceOf = (c: Ctx, wagons: number): Stack[] => bill([c.rules.settings.mono!.train, 1], [c.rules.settings.mono!.wagon, wagons]);
@@ -150,7 +165,7 @@ function onTrain(c: Ctx, mono: Mono, t: MonoTrain, a: Extract<MonoOp, { op: "rem
 /** The stops as asked, copied; null: something is wrong in them. */
 function ordersFrom(c: Ctx, mono: Mono, list: MonoOrder[]): MonoOrder[] | null {
   const ok = Array.isArray(list) && list.length <= 12 && list.every((o) =>
-    isOrder(o) && mono.stations.some((s) => s.id === o.station && s.kind !== "depot") && (!Array.isArray(o.take) || o.take.every((i) => c.rules.items.some((x) => x.id === i)))
+    isOrder(o) && mono.stations.some((s) => s.id === o.station && s.kind !== "depot" && s.with === undefined) && (!Array.isArray(o.take) || o.take.every((i) => c.rules.items.some((x) => x.id === i)))
   );
   return ok ? list.map((o) => ({ station: o.station, take: Array.isArray(o.take) ? [...o.take] : o.take, drop: o.drop, until: o.until, ...(o.seconds === undefined ? {} : { seconds: o.seconds }) })) : null;
 }
@@ -212,7 +227,9 @@ export function monoAction(c: Ctx, op: MonoOp): Why | null {
   if (closed) return closed;
   const mono = structuredClone(c.s.mono ?? empty());
   const no = apply(c, mono, op);
-  if (!no) c.s.mono = mono;
+  if (no) return no;
+  c.s.mono = mono;
+  if (op.op === "erase" && op.earth?.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y))) giveBack(c.s, op.earth);
   return no;
 }
 

@@ -87,12 +87,19 @@ Deno.test("trains stuck come first, with their count and the hint", () => {
   assert(t.text().includes("voie d'évitement"), t.text());
 });
 
-Deno.test("a train is put on a line; wagons change in a depot only", () => {
+Deno.test("a train is set in its depot only: wagons, line, stops", () => {
   const t = windowOf(mono({ trains: [train()] }), { train: 3 });
   assert(t.text().includes("Rappelle-le au dépôt"));
-  t.press("assign:none");
   t.press("home");
-  assertEquals(t.sent, [{ type: "mono", op: "assign", id: 3, line: null }, { type: "mono", op: "home", id: 3, home: true }]);
+  assertEquals(t.sent, [{ type: "mono", op: "home", id: 3, home: true }]);
+  // in the depot: the wagons, the line and its stops, in the tab of the depot
+  const d = windowOf(mono({ trains: [train({ depot: 9, tiles: [] })] }), { depot: 9 });
+  d.press("inside:3");
+  d.press("wagon-more");
+  d.press("assign:none");
+  d.press("add-stop");
+  d.press("stop:2");
+  assertEquals((d.sent as { op: string }[]).map((x) => x.op), ["wagons", "assign", "orders"]);
 });
 
 Deno.test("a new train is built in a depot, on a line", () => {

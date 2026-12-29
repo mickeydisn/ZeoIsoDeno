@@ -45,6 +45,8 @@ export interface MonoStation {
   turn: Side;
   /** The level of the ground under it; the line is `DECK_LEVELS` above, or on it in a depot. */
   level: number;
+  /** The second platform of the station of this number: it has no name of its own, no stop names it, and it goes with it. */
+  with?: number;
 }
 
 /** What a train does at a station, in this order: it leaves what the quarter takes, loads, waits, goes. */
@@ -155,12 +157,14 @@ export interface MonoStep {
 
 export type MonoOp =
   | { op: "track"; steps: MonoStep[] }
-  | { op: "erase"; tiles: string[] }
+  /** `earth`: the levels the ground had before the line moved it, given back (undo). */
+  | { op: "erase"; tiles: string[]; earth?: [number, number, number | null][] }
   | { op: "signal"; key: string; signal: MonoSignal | null }
   /** Several at once (a line of signals): all or none. */
   | { op: "signals"; set: { key: string; signal: MonoSignal }[] }
   | { op: "depot"; x: number; y: number; turn: Side; name?: string }
-  | { op: "station"; of: number; x: number; y: number; turn: Side; name?: string }
+  /** `two`: two platforms, their crossover, their signals, a way in and a way out (yard.ts). */
+  | { op: "station"; of: number; x: number; y: number; turn: Side; name?: string; two?: true }
   | { op: "removeStation"; id: number }
   | { op: "rename"; what: "station" | "train" | "line"; id: number; name: string }
   /** A new train, in a depot. */

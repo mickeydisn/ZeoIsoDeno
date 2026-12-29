@@ -24,6 +24,7 @@ import { Tints } from "./tints.ts";
 import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/engine/generator/building/growEffect/mod.ts";
 import { Growths } from "./growths.ts";
 import { inside, type Patch } from "./patches.ts";
+import type { Roofs } from "./roofs.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -147,6 +148,7 @@ export class SpritePass {
   private lit: LightFaces | null = null;
   private dark = false;
   private who: string | undefined;
+  private roofs: Roofs | undefined;
   /** The level of the thing being queued, and what it is for the lamps; null: nothing. */
   private level: number | null = null;
   private stand: Stand | null = null;
@@ -173,6 +175,7 @@ export class SpritePass {
     this.glows.length = this.heats.length = 0;
     this.feet = null;
     this.who = player;
+    this.roofs = list.roofs;
     this.dark = list.mood.night > 0.01;
     this.lit = this.dark || this.sun ? this.faces : null;
     if (this.lit) this.lit.sun = this.sun, this.lit.day = !this.dark;
@@ -430,11 +433,14 @@ export class SpritePass {
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (!this.art && screen.w * screen.h < SMALL && (x % 1 || y % 1)) this.snap = [Math.round(sx) - sx, Math.round(sy) - sy];
+    // who walks by a raised deck goes under its beam, with all he carries
+    const walks = this.roofs?.size && s.w === 1 && s.h === 1 && s.behind === undefined && s.depth === undefined && !s.roof && (s.move || x % 1 || y % 1) && liftAt(t, now) < 1;
+    const deep = walks ? this.roofs!.depth(x, y) : x + y, under = deep > x + y;
     if (s.outline) {
       const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
-      for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
+      for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, deep + 0.02, alpha, true);
     }
-    const far = s.behind ?? 0, shown = this.picture(screen, cell, sx, sy, s.w, s.h, x + y + far, alpha, true);
+    const far = s.behind ?? 0, shown = this.picture(screen, cell, sx, sy, s.w, s.h, s.depth ?? deep + far, alpha, true);
     if (shown) {
       for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z, patch);
       for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z, patch);
@@ -446,7 +452,7 @@ export class SpritePass {
       const top = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
       if (!top) continue;
       // a part of the whole building (its stock, its lit windows) is cut in strips like it
-      const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;
+      const whole = !part.dx && !part.dy, depth = (under ? deep : whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;
       if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, seen);
       this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, seen, whole);
     }

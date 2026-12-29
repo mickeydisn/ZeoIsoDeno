@@ -17,6 +17,8 @@ export interface PlanLand {
   track: Mono["track"];
   /** Among the buildings: there the line stays up, over the streets. Absent: nowhere. */
   town?(x: number, y: number): boolean;
+  /** The ground there does not move (absent: it may be dug and filled everywhere). */
+  fixed?(x: number, y: number): boolean;
   /** The shut ends of the depots: nothing joins there. */
   shut?: ReadonlySet<string>;
 }
@@ -43,6 +45,14 @@ function townOf(placed: GameState["placed"]): Set<string> {
   return town;
 }
 
+/** The ground that never moves: under the ways, and beside a road, a bridge end or the water, which stand on it. */
+export function earthHeld(state: GameState): (x: number, y: number) => boolean {
+  return (x, y) => {
+    const k = `${x},${y}`;
+    return !!state.paths[k] || state.canals?.[k] !== undefined || state.banks?.[k] !== undefined;
+  };
+}
+
 export function planLand(state: GameState & { mono?: Mono }, rules: Rules, view: WorldView | undefined): PlanLand {
   const ground = view?.growLand?.(state), built = builtTiles(state.placed), town = townOf(state.placed);
   // the platform beside the line of a station
@@ -57,11 +67,24 @@ export function planLand(state: GameState & { mono?: Mono }, rules: Rules, view:
     },
     water: (x, y) => state.canals?.[`${x},${y}`] !== undefined || !!view?.water?.([{ x, y }]).length,
     road: (x, y) => !!state.paths[`${x},${y}`] && !isBelt(state.paths[`${x},${y}`]),
+    fixed: earthHeld(state),
     track: state.mono?.track ?? {},
     town: (x, y) => town.has(`${Math.floor(x / BLOCK)},${Math.floor(y / BLOCK)}`),
     shut: new Set((state.mono?.stations ?? []).filter((st) => st.kind === "depot").map((st) => `${st.x},${st.y}`)),
   };
 }
+
+/**
+ * The ground a tile of line asks for: on the ground, dug or filled up to `EARTH` levels so that the line stays straight;
+ * a climb is dug only (over the ground it stands on its bank). Null: it stays as it is.
+ */
+export const EARTH = 2;
+export function groundFor(tile: Pick<MonoTile, "h" | "up">, ground: number): number | null {
+  const up = tile.h - ground;
+  return up !== 0 && up >= -EARTH && (up < 0 || (tile.up === undefined && up < DECK_LEVELS)) ? tile.h : null;
+}
+/** What a level of earth costs, a climb, the start of a bend, a bend that goes on, and a quarter turn within one tile. */
+const DIG = 0.7, CLIMB = 1.5, BEND = 0.3, BEND_ON = 0.05, TIGHT = 1.4;
 
 const FAR = 120;
 /** The searches, one after the other: how much it hurries to the goal, the tiles it may look at, the levels it may stand above the lowest deck. The hurried ones find the long ways round. */
@@ -74,6 +97,7 @@ interface Cell {
   water: boolean;
   road: boolean;
   town: boolean;
+  fixed: boolean;
 }
 
 interface Node {
@@ -84,6 +108,8 @@ interface Node {
   from?: Side;
   /** The turn of the tile before. */
   turn: number;
+  /** The tile before that one turned too. */
+  long?: boolean;
   /** The tile before climbed (1), went down (-1) or was flat: no climb turns straight into a descent. */
   slope?: number;
   cost: number;
@@ -189,7 +215,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
     let c = cells.get(n);
     if (c) return c;
     const k = `${x},${y}`;
-    cells.set(n, c = { old: land.track[k], g: land.level(x, y), blocked: !land.track[k] && (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) > 500 || !!land.blocked(x, y)), water: land.water(x, y), road: land.road(x, y), town: !!land.town?.(x, y) });
+    cells.set(n, c = { old: land.track[k], g: land.level(x, y), blocked: !land.track[k] && (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) > 500 || !!land.blocked(x, y)), water: land.water(x, y), road: land.road(x, y), town: !!land.town?.(x, y), fixed: !!land.fixed?.(x, y) });
     return c;
   };
   for (const at of [from, goal]) {
@@ -202,9 +228,11 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   const flat = (c: Cell, x: number, y: number, level: number, line: Side, turns: boolean, end: boolean): boolean => {
     const up = level - c.g;
     if (up >= DECK_LEVELS && up <= DECK_LEVELS + spare) return mode !== "ground";
-    if (up !== 0) return (sawSteep = true, false);
+    if (Math.abs(up) > EARTH) return (sawSteep = true, false);
     if (mode === "high") return false;
     if (c.water) return (sawWater = true, false);
+    // the ground is moved to the line, but under a road
+    if (up !== 0) return !c.road && !c.fixed || (sawSteep = true, false);
     if (!c.road) return true;
     // a level crossing: straight, the road going on at both sides
     const [ax, ay] = SIDE_STEP[(line + 1) % 4];
@@ -212,8 +240,8 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   };
   const climb = (c: Cell, low: number) => {
     const up = low - c.g;
-    if (up < 0 || up > DECK_LEVELS + spare - 1) return (sawSteep = true, false);
-    if (c.water && up === 0) return (sawWater = true, false);
+    if (up < -EARTH || up > DECK_LEVELS + spare - 1 || (up < 0 && c.fixed)) return (sawSteep = true, false);
+    if (c.water && (up <= 0 || mode === "ground")) return (sawWater = true, false);
     return !c.road || up >= DECK_LEVELS;
   };
 
@@ -224,7 +252,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
 
   const open = heap(), seen = new Map<number, number>();
   const push = (n: Node, ended = false) => {
-    const key = ((((place(n.x, n.y) * 256 + (n.level & 255)) * 5 + (n.from ?? 4)) * 4 + n.turn) * 3 + (n.slope ?? 0) + 1) * 2 + (ended ? 1 : 0);
+    const key = ((((place(n.x, n.y) * 256 + (n.level & 255)) * 5 + (n.from ?? 4)) * 8 + n.turn + (n.long ? 4 : 0)) * 3 + (n.slope ?? 0) + 1) * 2 + (ended ? 1 : 0);
     if ((seen.get(key) ?? Infinity) <= n.cost) return;
     seen.set(key, n.cost);
     open.push(n.cost + (ended ? 0 : heuristic(n.x, n.y)), n);
@@ -283,10 +311,11 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
       let turn = came === undefined ? 0 : turnDir(came, e);
       const next = (tile: MonoTile, out: number, more: number) =>
         push({
-          x: nx, y: ny, level: out, from: opposite(e), turn, slope: out - level, depth: n.depth + 1, back: n, made: { key, tile },
-          cost: n.cost + 1 + more + (slant ? off(nx, ny) * 0.04 : 0),
+          x: nx, y: ny, level: out, from: opposite(e), turn, long: !!turn && !!n.turn, slope: out - level, depth: n.depth + 1, back: n, made: { key, tile },
+          cost: n.cost + 1 + more + (!turn && n.turn && !n.long ? TIGHT : 0) + (slant ? off(nx, ny) * 0.04 : 0),
         });
-      const bent = () => !turn ? 0 : !slant ? 0.3 : n.turn && n.turn !== turn ? 0 : 0.6;
+      const bent = () => !turn ? 0 : !slant ? n.turn ? BEND_ON : BEND : n.turn && n.turn !== turn ? 0 : 2 * BEND;
+      const earth = (tile: MonoTile) => DIG * Math.abs((groundFor(tile, c.g) ?? c.g) - c.g);
       if (old) {
         // an existing tile: the start that branches off, or a line crossed at a right angle
         if (old.station !== undefined && came !== undefined) continue;
@@ -305,15 +334,17 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
       if (turn && turn === n.turn) continue;
       const links = (came === undefined ? 0 : 1 << came) | (1 << e);
       if (flat(c, x, y, level, e, turn !== 0, came === undefined)) {
-        const up = level - c.g;
-        next({ h: level, links }, level, bent() + extra(c, up > 0, mode));
+        const tile = { h: level, links };
+        next(tile, level, bent() + extra(c, level - c.g >= DECK_LEVELS, mode) + earth(tile));
       }
-      if (turn) continue;
+      // the first tile is flat: a climb has a line at both ends
+      if (turn || came === undefined) continue;
       const both = (1 << e) | (1 << opposite(e));
-      if (n.slope !== -1 && climb(c, level)) next({ h: level, links: both, up: e }, level + 1, 1.5);
+      const rise = (tile: MonoTile, out: number) => next(tile, out, CLIMB + earth(tile));
+      if (n.slope !== -1 && climb(c, level)) rise({ h: level, links: both, up: e }, level + 1);
       // a high line comes down only with the ground, or to a track
       if (mode === "high" && level - 1 - c.g < DECK_LEVELS && !land.track[`${goal.x},${goal.y}`]) continue;
-      if (n.slope !== 1 && climb(c, level - 1)) next({ h: level - 1, links: both, up: opposite(e) }, level - 1, 1.5);
+      if (n.slope !== 1 && climb(c, level - 1)) rise({ h: level - 1, links: both, up: opposite(e) }, level - 1);
     }
   }
   if (left <= 0) return null;

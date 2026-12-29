@@ -3,30 +3,34 @@
  * order of the album, each with the height units it is cut in ("droite:01": slices 0 and 1). Pure.
  */
 
-export type MonoKit = "sol" | "voie" | "pylones" | "feux" | "feux_diagonale" | "trains" | "conteneurs" | "gares" | "arrets" | "galerie" | "depots";
+import { DEPOT_DRAWINGS } from "./monoDepotLabels.ts";
+
+export type MonoKit = "sol" | "cotes" | "voie" | "pylones" | "feux" | "feux_diagonale" | "locomotives" | "conteneurs" | "conteneur" | "gares" | "arrets" | "galerie" | "depots";
 
 const LOOK = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
 
 const signals = (suffix: string): string =>
   ["bloc", "entree", "sortie", "chemin", "sens"].flatMap((k) => ["vert", "rouge"].map((c) => `${k}_${c}_sol${suffix}:0 ${k}_${c}_haut${suffix}:01`)).join(" ");
-const CARS = ["droit", "montee", "diagonale", "virage", "raccord_gauche", "raccord_droite"];
-const posed = (name: string, slices: (pose: string) => string): string => CARS.map((p) => `${name}_${p}:${slices(p)}`).join(" ");
-const engine = (): string =>
-  `${posed("locomotive", () => "12")} ${["descente", "diagonale_retour", "virage_retour", "raccord_gauche_retour", "raccord_droite_retour"].map((p) => `locomotive_${p}:12`).join(" ")}`;
+/** A car on every heading and climb; `down`: an engine also goes down nose first. */
+const cars = (name: string, flat: string, down = false): string =>
+  [...Array.from({ length: 8 }, (_, n) => `cap_${String(n).padStart(2, "0")}:${flat}`), ...["montee", "montee_douce", ...(down ? ["descente", "descente_douce"] : [])].map((p) => `${p}:${p === "montee_douce" ? flat : "12"}`)]
+    .map((p) => `${name}_${p}`).join(" ");
 const cells = (name: string, w: number, slices: string): string => slices.split(" ").map((s, k) => `${name}_${k % w}${Math.floor(k / w)}:${s}`).join(" ");
 
 export const MONO_DRAWINGS: Record<MonoKit, string> = {
-  sol: "droite:0 virage:0 diagonale:0 raccord_gauche:0 raccord_droite:0 pente_seule:0 pente_debut:0 pente_milieu:0 pente_fin:0 bifurcation:0 bifurcation_droite:0 croisement:0 terminus:0 virage_large_1:0 virage_large_2:0 virage_large_3:0 rampe_1:0 rampe_2:0 rampe_3:01 passage_ouvert:01 passage_ferme:0",
-  voie: "droite:1 virage:1 diagonale:1 raccord_gauche:1 raccord_droite:1 pente_seule:1 pente_debut:1 pente_milieu:1 pente_fin:1 bifurcation:1 croisement:1 terminus:01 virage_large_1:1 virage_large_2:1 virage_large_3:1 bifurcation_droite:1",
-  pylones: "droite:01 virage:01 diagonale:01 raccord_gauche:01 raccord_droite:01 pente_seule:01 pente_debut:01 pente_milieu:01 pente_fin:01 bifurcation:01 croisement:01 terminus:01 virage_large_1:01 virage_large_2:1 virage_large_3:01 droite_haute_1:01 virage_haut_1:01 diagonale_haute_1:01 droite_haute_2:01 virage_haut_2:01 diagonale_haute_2:01 bifurcation_droite:01",
+  sol: "droite:0 virage:0 diagonale:0 raccord_gauche:0 raccord_droite:0 pente_seule:0 pente_debut:0 pente_milieu:0 pente_fin:0 aiguille:0 aiguille_x:0 croisement:0 terminus:0 rampe_1:0 rampe_2:0 rampe_3:01 passage_ouvert:01 passage_ferme:0",
+  cotes: "pente_seule_cachee:0 pente_debut_cachee:0 pente_milieu_cachee:0 pente_fin_cachee:0 talus_seule_cache:0 talus_debut_cache:0 talus_milieu_cache:0 talus_fin_cache:0 talus_seule:0 talus_debut:0 talus_milieu:0 talus_fin:0 rampe_seule:01 rampe_debut:01 rampe_milieu:01 rampe_fin:01 pylone_droit_1:01 pylone_droit_2:01 pylone_gauche_1:01 pylone_gauche_2:01 pylone_droite_1:01 pylone_droite_2:01",
+  voie: "droite:1 virage:1 diagonale:1 raccord_gauche:1 raccord_droite:1 pente_seule:1 pente_debut:1 pente_milieu:1 pente_fin:1 aiguille:1 aiguille_x:1 croisement:1 terminus:01",
+  pylones: "droite:01 virage:01 diagonale:01 raccord_gauche:01 raccord_droite:01 pente_seule:01 pente_debut:01 pente_milieu:01 pente_fin:01 aiguille:01 aiguille_x:01 croisement:01 terminus:01 droite_haute_1:01 virage_haut_1:01 diagonale_haute_1:01 droite_haute_2:01 virage_haut_2:01 diagonale_haute_2:01",
   feux: signals(""),
   feux_diagonale: signals("_diagonale"),
-  trains: `${engine()} ${posed("wagon", () => "12")}`,
-  conteneurs: `${posed("conteneurs", (p) => p === "montee" ? "12" : "1")} ${posed("conteneur", (p) => p === "montee" ? "12" : "1")}`,
+  locomotives: cars("locomotive", "12", true),
+  conteneurs: cars("conteneurs", "1"),
+  conteneur: cars("conteneur", "1"),
   gares: `${cells("gare", 3, "012 012 012 0123 0123 0123")} ${cells("terminus", 3, "012 012 012 0123 0123 0123")}`,
   arrets: cells("arret", 2, "012 012 0123 012"),
   galerie: "poteau_3:0 poteau_4:01 poteau_5:01 cadre_3:0 cadre_4:1 cadre_5:1",
-  depots: cells("depot", 3, "012 012 012 01 01 01"),
+  depots: DEPOT_DRAWINGS,
 };
 
 const known = new Map<string, { label: string; slice: number }[]>();

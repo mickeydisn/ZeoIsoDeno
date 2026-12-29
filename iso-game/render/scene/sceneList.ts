@@ -4,6 +4,7 @@ import { turnedItems, turnedMood, turnedThing } from "./turned.ts";
 import type { Moving } from "@iso-game/protocol/sceneMotion.ts";
 import type { GroundPictures } from "./groundPictures.ts";
 import type { Cell } from "./sheets.ts";
+import { Roofs } from "./roofs.ts";
 
 export interface SceneThingState extends Moving {
   s: SceneSprite;
@@ -16,6 +17,8 @@ export interface SceneThingState extends Moving {
 export class SceneList {
   sprites = new Map<string, SceneThingState>();
   marks = new Map<string, SceneMark>();
+  /** The tiles of the sprites one passes under, as turned. */
+  readonly roofs = new Roofs();
   mood: SceneMood = { kind: "mood", night: 0, lights: [] };
   items: SceneItems = { labels: [], at: new Float32Array(0) };
   /** When the items were received: they move on from there. */
@@ -53,6 +56,8 @@ export class SceneList {
     // a thing may come back as another kind (the deck of a bridge turns sprite, then ground again): the first one goes
     if ((old && t.kind !== "sprite") || (this.grounds.has(t.id) && t.kind !== "ground")) this.drop(t.id);
     if (t.kind === "sprite") {
+      if (old) this.roofs.count(old.s, -1);
+      this.roofs.count(t, 1);
       this.sprites.set(t.id, { s: t, since: now, fade: old?.fade ?? 1, cell: old?.cell });
     } else if (t.kind === "mark") this.marks.set(t.id, t);
     else {
@@ -71,6 +76,8 @@ export class SceneList {
   }
 
   private drop(id: string): void {
+    const old = this.sprites.get(id);
+    if (old) this.roofs.count(old.s, -1);
     this.sprites.delete(id);
     this.marks.delete(id);
     const g = this.grounds.get(id);

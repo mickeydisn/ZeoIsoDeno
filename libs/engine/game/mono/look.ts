@@ -5,6 +5,7 @@ import { revealed } from "../fog.ts";
 import { buildOf, unlockOf } from "../rules.ts";
 import { isBelt } from "../roads.ts";
 import type { GameState, Placed, Rules, Why, WorldView } from "../types.ts";
+import { EARTH, earthHeld } from "./plan.ts";
 import { DECK_LEVELS, nextKey, opposite, pylonAt, sidesOf, stationCells, xyOf } from "./net.ts";
 import type { Mono, Side, StationKind } from "./types.ts";
 
@@ -50,14 +51,14 @@ function takenOf(mono: Mono | undefined): Taken {
 /** Every tile of track and of station: nothing is built or grown there. Cached: the rules replace `track`, never change it. */
 export const monoTaken = (state: State): Set<string> => takenOf(state.mono).all;
 
-/** Tiles nobody walks through: stations, and with the ground given, pylons and climbs 1 or 2 levels up. */
+/** Tiles nobody walks through: stations, and with the ground given, pylons and climbs lower than the deck. */
 export function monoWalls(state: State, ground?: (x: number, y: number) => number): ReadonlySet<string> {
   const { halls } = takenOf(state.mono);
   if (!state.mono || !ground) return halls;
   const out = new Set(halls);
   for (const [k, t] of Object.entries(state.mono.track)) {
     const g = ground(...xyOf(k)), up = t.h - g;
-    if (pylonAt(state, k, g) || (t.up !== undefined && (up === 1 || up === 2))) out.add(k);
+    if (pylonAt(state, k, g) || (t.up !== undefined && up < DECK_LEVELS)) out.add(k);
   }
   return out;
 }
@@ -87,39 +88,43 @@ export function roadMayPass(state: State, x: number, y: number, ground: number):
 /** The tiles of a quarter and of its parts. */
 const quarterCells = (s: GameState, id: number) => s.placed.filter((p) => p.id === id || p.part?.of === id).flatMap((p) => p.cells);
 
-/** Why nothing of the monorail may be built on these tiles, or null: seen, flat, dry, free. */
-function siteWhy(state: State, rules: Rules, view: WorldView | undefined, cells: { x: number; y: number }[]): Why | null {
+/** The level a hall may stand at on these tiles, the ground moved a little to be flat; or why not: seen, dry, free. */
+export function groundOk(state: State, rules: Rules, view: WorldView | undefined, cells: { x: number; y: number }[]): number | Why {
   if (!cells.every((c) => revealed(state, rules, c.x, c.y))) return { code: "in_fog" };
-  const ground = monoGround(state, view), level = ground(cells[0].x, cells[0].y);
-  if (cells.some((c) => ground(c.x, c.y) !== level || state.canals?.[`${c.x},${c.y}`] !== undefined) || view?.water?.(cells).length) return { code: "mono_station_ground" };
+  const ground = monoGround(state, view), held = earthHeld(state), levels = cells.map((c) => ground(c.x, c.y)).sort((a, b) => a - b), level = levels[levels.length >> 1];
+  const moves = (c: { x: number; y: number }) => ground(c.x, c.y) !== level;
+  if (cells.some((c) => Math.abs(ground(c.x, c.y) - level) > EARTH || (moves(c) && held(c.x, c.y)) || state.canals?.[`${c.x},${c.y}`] !== undefined) || view?.water?.(cells).length) return { code: "mono_station_ground" };
   const built = builtTiles(state.placed), taken = monoTaken(state);
   if (cells.some((c) => [`${c.x},${c.y}`].some((k) => built.has(k) || taken.has(k) || !!state.paths[k] || state.banks?.[k] !== undefined))) return { code: "ground_taken" };
   const why = siteRefused(view, cells);
-  return why ? { code: why } : null;
+  return why ? { code: why } : level;
 }
 
 const placeOk = (x: number, y: number, turn: number) => [x, y].every(Number.isInteger) && [0, 1, 2, 3].includes(turn);
 
-/** Why a station of the quarter `of` may not stand at (x, y) turned `turn`, or null. */
-export function stationSpot(state: State, rules: Rules, view: WorldView | undefined, of: number, x: number, y: number, turn: Side): Why | null {
+/** Why a station of the quarter `of` may not stand at (x, y) turned `turn`, or what it is and its level. */
+export function stationSpot(state: State, rules: Rules, view: WorldView | undefined, of: number, x: number, y: number, turn: Side): { kind: StationKind; level: number } | Why {
   const closed = monoClosed(state, rules);
   if (closed) return closed;
   const set = rules.settings.mono!, quarter = state.placed.find((p) => p.id === of);
   const kind = quarter && stationKindFor(rules, quarter);
   if (!kind) return { code: "mono_station_kind" };
   if (!placeOk(x, y, turn)) return { code: "unknown" };
-  if ((state.mono?.stations.filter((s) => s.of === of).length ?? 0) >= set.perQuarter) return { code: "mono_station_full" };
+  if ((state.mono?.stations.filter((s) => s.of === of && s.with === undefined).length ?? 0) >= set.perQuarter) return { code: "mono_station_full" };
   const cells = stationCells(kind, x, y, turn), own = quarterCells(state, of);
   if (!cells.some((c) => own.some((q) => Math.max(Math.abs(q.x - c.x), Math.abs(q.y - c.y)) <= set.reach))) return { code: "mono_station_far", vars: { n: set.reach } };
-  return siteWhy(state, rules, view, cells);
+  const level = groundOk(state, rules, view, cells);
+  return typeof level === "number" ? { kind, level } : level;
 }
 
-/** Why a depot may not stand at (x, y) turned `turn`, or null: away from every quarter. */
-export function depotSpot(state: State, rules: Rules, view: WorldView | undefined, x: number, y: number, turn: Side): Why | null {
+/** Why a depot may not stand at (x, y) turned `turn`, or its level: away from every quarter. */
+export function depotSpot(state: State, rules: Rules, view: WorldView | undefined, x: number, y: number, turn: Side): { level: number } | Why {
   const closed = monoClosed(state, rules);
   if (closed) return closed;
   if (!placeOk(x, y, turn)) return { code: "unknown" };
   const away = rules.settings.mono!.depotAway, cells = stationCells("depot", x, y, turn);
   const near = state.placed.some((p) => (p.grow || p.part) && p.cells.some((q) => cells.some((c) => Math.max(Math.abs(q.x - c.x), Math.abs(q.y - c.y)) < away)));
-  return near ? { code: "mono_depot_near", vars: { n: away } } : siteWhy(state, rules, view, cells);
+  if (near) return { code: "mono_depot_near", vars: { n: away } };
+  const level = groundOk(state, rules, view, cells);
+  return typeof level === "number" ? { level } : level;
 }

@@ -9,21 +9,28 @@ import { type MonoKit, monoSlices } from "../../../../../../libs/engine/registry
 import { LEVEL_PX } from "../../../../../../libs/engine/iso/view.ts";
 import { crossingAt, DECK_LEVELS, galleryAt, nextKey, opposite, pylonAt, sidesOf, stationCells, xyOf } from "../../../../../../libs/engine/game/mono/net.ts";
 import { holds, signalFree } from "../../../../../../libs/engine/game/mono/run.ts";
-import { climbName, piece } from "../../../../../../libs/engine/game/mono/shape.ts";
+import { climbName, facesSwitch, piece } from "../../../../../../libs/engine/game/mono/shape.ts";
 import type { Mono, MonoSignal, MonoStation, MonoStep, Side, StationKind } from "../../../../../../libs/engine/game/mono/types.ts";
+import { groundAfter } from "../../../../../../libs/engine/game/mono/earth.ts";
+import type { Yard } from "../../../../../../libs/engine/game/mono/yard.ts";
 import type { Box } from "../../../../../../libs/engine/game/solids.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import type { SceneGround, SceneMark, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
+import { deckView } from "./decks.ts";
 import { type Ground, key as keyOf, SIDES } from "./geo.ts";
 
 export type MonoState = GameState & { mono?: Mono };
 
-/** Sorted this many tiles farther: over who is on its tile or behind it, under who is nearer. A car goes over it. */
-const TRACK = -0.3, SIGNAL = -0.35, NEAR_SIGNAL = -0.95, CROSSING = 0.5;
-/** On a gallery: the beam and the frame under it go over the four posts, a car (-0.9) over them all. */
-const BEAM = -0.65, FRAME = -0.62, GALLERY_SIGNAL = -0.7;
-/** By quarter turn of the post (drawn at the +x, +y corner): the far one behind who is on the tile, the near one over. */
-const POSTS = [0.6, 0, -0.6, 0];
+/**
+ * Sorted this many tiles farther. A car lies over several tiles and goes 0.05 to 0.14 behind the nearest of them
+ * (monoTrains.ts): the track is farther than that on each tile, what stands beside it is nearer than 0. Who walks under
+ * the deck goes under it (`roof`). A signal on the side of the eye goes over the cars, a far one under them.
+ */
+const TRACK = 0.35, SIGNAL = 0.25, NEAR_SIGNAL = -0.97, CROSSING = 1;
+/** On a gallery the frame goes under the beam. */
+const FRAME = 0.4;
+/** Of a post in a corner of the tile: the far one behind who is on the tile, the near one over. */
+const postDepth = (r: number) => 0.3 * away(1, 1, r);
 
 /** A drawing on the tile (x, y), turned `r` quarters, its ground `up` levels above the ground of the tile. */
 export interface Drawing {
@@ -33,6 +40,8 @@ export interface Drawing {
   up: number;
   /** Lies flat on the ground, under everything. */
   flat?: boolean;
+  /** A deck: who walks under it is drawn under it. */
+  roof?: boolean;
   /** Its sort, when not the one of the track. */
   behind?: number;
 }
@@ -44,17 +53,29 @@ export function turned(x: number, y: number, r: number): [number, number] {
   return [x, y];
 }
 
+/** How far from the eye (x, y), turned `r` quarters, is in the view as it is turned: negative, nearer. */
+function away(x: number, y: number, r = 0): number {
+  const [a, b] = turned(x, y, r + deckView.turn);
+  return a + b;
+}
+
 /** What stands on a tile of track. `s`: the state that holds this track (roads: pylons, crossings). */
-export function tileDrawings(s: MonoState, key: string, ground: number, closed = false): Drawing[] {
+export function tileDrawings(s: MonoState, key: string, ground: number, closed = false, around?: Ground): Drawing[] {
   const track = s.mono!.track, tile = track[key];
   const over = tile.h - ground, links = sidesOf(tile.links);
   // the station brings its beam
   if (tile.station !== undefined) return [];
   if (tile.up !== undefined) {
     const name = climbName(track, key), r = tile.up;
-    if (over <= 0) return [{ kit: "sol", name: name === "debut" ? "rampe_1" : `pente_${name}`, r, up: over }];
-    if (over < DECK_LEVELS) return [{ kit: "sol", name: over === 1 ? "rampe_2" : "rampe_3", r, up: over - (over === 1 ? 1 : 2) }];
-    return [{ kit: pylonAt(s, key, ground) ? "pylones" : "voie", name: `pente_${name}`, r, up: over - DECK_LEVELS }];
+    // the ground at either end hides the end of the bank when it is on the side of the eye
+    const level = (side: Side) => around?.level(...xyOf(nextKey(key, side))) ?? -Infinity;
+    if (over <= 0) {
+      const hidden = away(1, 0, r) < 0 && level(r) >= tile.h + 1;
+      return [hidden ? { kit: "cotes", name: `pente_${name}_cachee`, r, up: over } : { kit: "sol", name: `pente_${name}`, r, up: over }];
+    }
+    if (over === 1) return [{ kit: "cotes", name: `talus_${name}${away(1, 0, r) > 0 && level(opposite(r)) >= tile.h ? "_cache" : ""}`, r, up: 0 }];
+    if (over < DECK_LEVELS) return [{ kit: "cotes", name: `rampe_${name}`, r, up: 0 }];
+    return [{ kit: pylonAt(s, key, ground) ? "pylones" : "voie", name: `pente_${name}`, r, up: over - DECK_LEVELS, roof: true }];
   }
   const flat = over <= 0;
   if (flat && links.length === 2 && links[1] === opposite(links[0]) && crossingAt(s, key, ground)) {
@@ -63,9 +84,9 @@ export function tileDrawings(s: MonoState, key: string, ground: number, closed =
   const shapes: [string, number][] = [];
   if (links.length === 4) shapes.push(["croisement", 0]);
   else if (links.length === 3) {
-    // the straight pair, and the turn from each of its ends to the third side
+    // the straight pair, and the turn from each of its ends to the third side; slanting when it faces another switch
     const third = links.find((l) => !links.includes(opposite(l)))!;
-    shapes.push(["bifurcation", quarter(third - 1)], ["bifurcation_droite", quarter(third + 1)]);
+    shapes.push([facesSwitch(track, key) === null ? "aiguille" : "aiguille_x", quarter(third - 1)]);
   } else if (links.length === 2) {
     const p = piece(track, key, links[0], links[1]);
     shapes.push([p.name, p.turn]);
@@ -75,19 +96,25 @@ export function tileDrawings(s: MonoState, key: string, ground: number, closed =
     if (flat) return { kit: "sol", name, r, up: over, flat: true };
     const tall = over - DECK_LEVELS;
     if (pylonAt(s, key, ground)) {
-      if (tall <= 0) return { kit: "pylones", name, r, up: tall };
+      if (tall <= 0) return { kit: "pylones", name, r, up: tall, roof: true };
       const high = name === "droite" || name === "diagonale" ? `${name}_haute_${tall}` : name === "virage" ? `virage_haut_${tall}` : null;
-      if (high && tall <= 2) return { kit: "pylones", name: high, r, up: 0 };
+      if (high && tall <= 2) return { kit: "pylones", name: high, r, up: 0, roof: true };
     }
-    return { kit: "voie", name, r, up: tall };
+    return { kit: "voie", name, r, up: tall, roof: true };
   });
+  // a switch, a crossing, an end or the way into a diagonal higher than usual: its beam, and a tall pylon under it
+  const tall = over - DECK_LEVELS;
+  if (tall > 0 && tall <= 2 && beams[0].kit === "voie" && pylonAt(s, key, ground)) {
+    const [name, r] = shapes[0], where = name === "raccord_gauche" ? "gauche" : name === "raccord_droite" ? "droite" : "droit";
+    beams.unshift({ kit: "cotes", name: `pylone_${where}_${tall}`, r, up: 0 });
+  }
   if (!galleryAt(s, key, ground)) return beams;
   // the four posts and their frame stand on the ground, the usual beam over them
   const high = Math.min(5, over);
   return [
-    ...POSTS.map((behind, r): Drawing => ({ kit: "galerie", name: `poteau_${high}`, r, up: 0, behind })),
-    { kit: "galerie", name: `cadre_${high}`, r: 0, up: 0, behind: FRAME },
-    ...beams.map((d): Drawing => ({ ...d, behind: BEAM })),
+    ...[0, 1, 2, 3].map((r): Drawing => ({ kit: "galerie", name: `poteau_${high}`, r, up: 0, behind: postDepth(r) })),
+    { kit: "galerie", name: `cadre_${high}`, r: 0, up: 0, behind: FRAME, roof: true },
+    ...beams,
   ];
 }
 
@@ -105,7 +132,7 @@ export function sprites(d: Placed): SceneSprite[] {
     const lift = d.up + DECK_LEVELS * slice;
     return {
       kind: "sprite", id: `${d.id}:${slice}`, label, x: d.x, y: d.y, w: 1, h: 1, dir: SIDES[quarter(d.r)].dir,
-      behind: d.behind - slice / 1000, ...(lift ? { lift } : {}), ...(d.fades ? { fades: true } : {}),
+      behind: d.behind - slice / 1000, ...(lift ? { lift } : {}), ...(d.fades ? { fades: true } : {}), ...(d.roof && lift >= DECK_LEVELS ? { roof: true as const } : {}),
     };
   });
 }
@@ -117,7 +144,7 @@ export function trackThings(s: MonoState, ground: Ground): SceneThing[] {
     const [x, y] = xyOf(key), z = ground.level(x, y);
     // the level crossings change with the trains: apart
     if (crossingAt(s, key, z)) continue;
-    tileDrawings(s, key, z).forEach((d, n) => {
+    tileDrawings(s, key, z, false, ground).forEach((d, n) => {
       const id = `net:mono:${key}:${n}`;
       if (!d.flat) return void out.push(...sprites({ ...d, id, x, y, behind: d.behind ?? TRACK }));
       const [slice] = monoSlices(d.kit, d.name);
@@ -157,7 +184,7 @@ export function signalThings(s: MonoState, key: string, signal: MonoSignal, grou
     }
     // a post on the side of the eye stays over the car that passes
     const [ax, ay] = turned(diagonal !== null ? 0.3 : 0, diagonal !== null ? -0.3 : -0.42, r);
-    const front = ax + ay < -0.1 ? NEAR_SIGNAL : SIGNAL, behind = galleryAt(s, key, ground) ? Math.min(front, GALLERY_SIGNAL) : front;
+    const behind = away(ax, ay) < -0.1 ? NEAR_SIGNAL : SIGNAL;
     const name = `${signal.kind === "block" ? "bloc" : "chemin"}_${free ? "vert" : "rouge"}_${high ? "haut" : "sol"}${diagonal !== null ? "_diagonale" : ""}`;
     return sprites({ kit: diagonal !== null ? "feux_diagonale" : "feux", name, r, up: high ? over - DECK_LEVELS : over, id: `net:mono:signal:${key}:${n}`, x: px, y: py, behind });
   });
@@ -174,19 +201,34 @@ function isTerminus(mono: Mono, st: MonoStation): boolean {
   return joined(line[0], opposite(st.turn)) && !joined(line[line.length - 1], st.turn);
 }
 
-const prefix = (kind: StationKind, closed: boolean) => kind === "stop" ? "arret" : kind === "depot" ? "depot" : closed ? "terminus" : "gare";
-const kitOf = (kind: StationKind): MonoKit => kind === "stop" ? "arrets" : kind === "depot" ? "depots" : "gares";
+const prefix = (kind: StationKind, closed: boolean) => kind === "stop" ? "arret" : closed ? "terminus" : "gare";
+const kitOf = (kind: StationKind): MonoKit => kind === "stop" ? "arrets" : "gares";
+
+/** The parts of the depot, and the side each one looks to (none: the floor and the roof). */
+const PARTS: [name: string, looks: [number, number] | null][] = [["sol", null], ["bout", [-1, 0]], ["avant", [1, 0]], ["droite", [0, -1]], ["gauche", [0, 1]], ["toit", null]];
+
+/** The drawings of a station or a depot, tile by tile. A train goes in the depot between the walls on the far side and those on the side of the eye, under the roof. */
+function hallDrawings(kind: StationKind, x: number, y: number, turn: Side, closed = false): (Drawing & { x: number; y: number; part: string; behind: number })[] {
+  return stationCells(kind, x, y, turn).flatMap((c) => {
+    const at = { x: c.x, y: c.y, r: turn, up: 0 };
+    if (kind !== "depot") return [{ ...at, kit: kitOf(kind), name: `${prefix(kind, closed)}_${c.i}${c.j}`, part: "", behind: c.j === 0 ? TRACK : 0 }];
+    return PARTS.flatMap(([part, looks], n) => {
+      const name = `depot_${part}_${c.i}${c.j}`, near = looks ? away(...looks, turn) < 0 : part === "toit";
+      return monoSlices("depots", name).length ? [{ ...at, kit: "depots" as const, name, part: `:${part}`, behind: (near ? 0 : part === "sol" ? TRACK : TRACK - 0.1) - n / 100 }] : [];
+    });
+  });
+}
 
 /** The buildings of the stations and depots, with their names. */
 export function stationThings(s: MonoState, ground: Ground): SceneThing[] {
   return (s.mono?.stations ?? []).flatMap((st): SceneThing[] => {
-    const cells = stationCells(st.kind, st.x, st.y, st.turn), name = prefix(st.kind, isTerminus(s.mono!, st));
+    const cells = stationCells(st.kind, st.x, st.y, st.turn), closed = isTerminus(s.mono!, st);
     const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
     return [
-      ...cells.flatMap((c) =>
-        sprites({ kit: kitOf(st.kind), name: `${name}_${c.i}${c.j}`, r: st.turn, up: st.level - ground.level(c.x, c.y), id: `net:mono:station:${st.id}:${c.i}${c.j}`, x: c.x, y: c.y, behind: 0, fades: true })
+      ...hallDrawings(st.kind, st.x, st.y, st.turn, closed).flatMap((d) =>
+        sprites({ ...d, up: st.level - ground.level(d.x, d.y), id: `net:mono:station:${st.id}:${d.x},${d.y}${d.part}`, fades: true })
       ),
-      { kind: "mark", id: `net:mono:station-name:${st.id}`, shape: "text", text: st.name, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, up: 9 * LEVEL_PX } satisfies SceneMark,
+      ...(st.with !== undefined ? [] : [{ kind: "mark", id: `net:mono:station-name:${st.id}`, shape: "text", text: st.name, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, up: 9 * LEVEL_PX } satisfies SceneMark]),
     ];
   });
 }
@@ -201,7 +243,7 @@ export class MonoThings {
   /** The owners of the draw list that changed. */
   update(s: MonoState, ground: Ground): Record<string, SceneThing[]> {
     const mono = s.mono, groups: Record<string, SceneThing[]> = {};
-    const from = [mono?.track, mono?.signals, mono?.stations, s.paths, s.earth, s.canals];
+    const from = [mono?.track, mono?.signals, mono?.stations, s.paths, s.earth, s.canals, deckView.turn];
     // nothing of it: only the empty lists, once
     if (!mono && !this.madeFrom[0]) return groups;
     const still = from.every((v, i) => v === this.madeFrom[i]);
@@ -235,21 +277,38 @@ const ghosts = (id: string, d: Drawing, x: number, y: number, ok: boolean): Scen
   }));
 
 /** A line being planned (plan.ts), over the track of `s`; the tiles of `bad` (or all, with true) are refused. */
-export function monoGhost(steps: MonoStep[], bad: boolean | ReadonlySet<string>, ground: Ground, s?: MonoState): SceneMark[] {
+export function monoGhost(steps: MonoStep[], bad: boolean | ReadonlySet<string>, land: Ground, s?: MonoState): SceneMark[] {
+  // the ground as the line will leave it
+  const ground: Ground = { level: groundAfter((x, y) => land.level(x, y), steps, s?.mono?.track) };
   const track = { ...s?.mono?.track };
   for (const step of steps) track[step.key] = step.tile;
   const planned = { ...s, paths: s?.paths ?? {}, mono: { signals: {}, stations: [], trains: [], ...s?.mono, track } } as MonoState;
   return steps.flatMap(({ key }) => {
     const [x, y] = xyOf(key), ok = typeof bad === "boolean" ? !bad : !bad.has(key);
-    return tileDrawings(planned, key, ground.level(x, y)).flatMap((d, n) => ghosts(`mono-ghost:${key}:${n}`, d, x, y, ok));
+    return tileDrawings(planned, key, ground.level(x, y), false, ground).flatMap((d, n) => ghosts(`mono-ghost:${key}:${n}`, { ...d, up: d.up + ground.level(x, y) - land.level(x, y) }, x, y, ok));
   });
 }
 
 /** A station or depot not built yet, on ground of level `level`. */
 export function stationGhost(kind: StationKind, x: number, y: number, turn: Side, level: number, ok: boolean, ground: Ground = { level: () => level }): SceneMark[] {
-  return stationCells(kind, x, y, turn).flatMap((c) =>
-    ghosts(`mono-ghost:station:${c.i}${c.j}`, { kit: kitOf(kind), name: `${prefix(kind, false)}_${c.i}${c.j}`, r: turn, up: level - ground.level(c.x, c.y) }, c.x, c.y, ok)
+  return hallDrawings(kind, x, y, turn).sort((a, b) => b.behind - a.behind).flatMap((d) =>
+    ghosts(`mono-ghost:station:${d.x},${d.y}${d.part}`, { ...d, up: level - ground.level(d.x, d.y) }, d.x, d.y, ok)
   );
+}
+
+/** The station of two platforms not built yet: its halls, the track in front of them, its signals. */
+export function yardGhost(kind: StationKind, yard: Yard, level: number, ok: boolean, ground: Ground, s?: MonoState): SceneMark[] {
+  const own = new Set(yard.halls.flatMap((p) => stationCells(kind, p.x, p.y, p.turn)).map((c) => keyOf(c.x, c.y))), front = yard.steps.filter((x) => !own.has(x.key));
+  const track = Object.fromEntries(yard.steps.map((x) => [x.key, x.tile])), flat: Ground = { level: (x, y) => Math.min(level, ground.level(x, y)) };
+  const planned = { ...s, paths: s?.paths ?? {}, mono: { signals: {}, stations: [], trains: [], lines: [], track } } as unknown as MonoState;
+  return [
+    ...yard.halls.flatMap((p, n) => stationGhost(kind, p.x, p.y, p.turn, level, ok, ground).map((m) => ({ ...m, id: `${m.id}:${n}` }))),
+    ...front.flatMap(({ key }) => {
+      const [x, y] = xyOf(key), z = flat.level(x, y);
+      return tileDrawings(planned, key, z, false, flat).flatMap((d, n) => ghosts(`mono-ghost:yard:${key}:${n}`, { ...d, up: d.up + z - ground.level(x, y) }, x, y, ok));
+    }),
+    ...yard.signals.flatMap(({ key, signal }) => signalThings(planned, key, signal, ground.level(...xyOf(key)), true)).map((x, i): SceneMark => ({ kind: "mark", id: `mono-ghost:yard-signal:${i}`, shape: "ghost", label: x.label, x: x.x, y: x.y, w: 1, h: 1, dir: x.dir!, ok, up: (x.lift ?? 0) * LEVEL_PX })),
+  ];
 }
 
 // ---------- what one does not walk through ----------

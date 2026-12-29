@@ -39,7 +39,7 @@ export const monoStrip: StripDef = {
       group("draw", "Tracer", h("div", { class: "i2-ops" }, ...(shell.monoWays?.() ?? []).map((b) => op(b, again)))),
       group("signals", "Feux", h("div", { class: "i2-bline" }, ...signals), h("small", { class: "i2-note" }, "Glisse le long d'une voie pour en poser plusieurs.")),
       group("edit", "Modifier", h("div", { class: "i2-ops edit" }, ...(shell.edits?.() ?? []).filter((b) => b.id !== "copy").map((b) => op(b, again)))),
-      group("stations", "Gares", h("small", { class: "i2-note" }, "Les gares se posent depuis un quartier de stockage, de mine, de récolte ou de ferme.")),
+      group("stations", "Gares", h("small", { class: "i2-note" }, "Les gares se posent depuis un quartier : stockage, mine, récolte, ferme ou atelier. Les trains se règlent dans leur dépôt.")),
       group("trains", "Trains", h("div", { class: "i2-bline" },
         card({ id: "depot", name: "Dépôt", picture: icon("depot"), under: price(s, rules, set.depot), poor: !!missing(s, rules, set.depot), title: missing(s, rules, set.depot) || "Les trains s'y construisent et y dorment. Il se pose hors des quartiers.", press: () => (shell.pickDepot?.(), again()) }),
         card({ id: "trains", name: "Mes trains", picture: icon("train"), title: "Où sont tes trains, et leurs lignes.", press: () => shell.openTrains?.() }),

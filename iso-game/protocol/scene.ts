@@ -87,6 +87,10 @@ export interface SceneSprite {
   lift?: number;
   /** Drawn as if it stood this many tiles farther (a deck under its train, a boat under the deck). */
   behind?: number;
+  /** A deck people pass under (a raised beam): who walks beside it, nearer its far side, is drawn under it. */
+  roof?: true;
+  /** Drawn as if it stood on a tile of this x + y in the view as it is turned, wherever it is (a car over the rails it covers). */
+  depth?: number;
   move?: SceneMove;
   /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
   fades?: boolean;

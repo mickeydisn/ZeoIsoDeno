@@ -19,18 +19,26 @@ export function bed(pts: readonly Vec3[], ends: Ends): Primitive[] {
   return out;
 }
 
+/** How fast the look goes up while it comes a tile nearer, both ways (a tile 32 px, a unit of height 39). */
+const SIGHT = 32 / 39;
+
 /** The stone embankment under a climbing beam, down to the ground: coping, pilasters, a blind arch. */
-export function bank(pts: readonly Vec3[], ends: Ends, niche: boolean): Primitive[] {
+/** `hidden`: the end that meets ground of its own height, nearer to the eye: what that ground hides is left out. */
+export function bank(pts: readonly Vec3[], ends: Ends, niche: boolean, hidden?: "high" | "low"): Primitive[] {
+  // the eye sees along (-1, -1, SIGHT): below this plane one would look through the edge of the higher ground
+  const top = pts[hidden === "high" ? pts.length - 1 : 0], way = hidden === "high" ? SIGHT : -SIGHT;
+  const cut: [number, number, number, number][] = hidden ? [[way, 0, -1, way * top[0] - top[2] + 0.004]] : [];
+  const seen = (list: Primitive[]) => list.map((p) => p.shape === "hull" ? { ...p, planes: [...p.planes, ...cut] } : p);
   const fill = (role: string, half: number, under: number): Primitive[] => band(role, pts, -half, half, -DECK - 0.2, under, ends)
     .map((p) => p.shape === "hull" ? { ...p, planes: [...p.planes, [0, 0, -1, 0] as [number, number, number, number]] } : p);
-  const out: Primitive[] = [...fill("stStone", 0.17, -0.03), ...band("stWoodB", pts, -0.19, 0.19, -0.05, -0.02, ends), ...band("stOrange", pts, -0.21, 0.21, -0.02, 0, ends)];
+  const out: Primitive[] = seen([...fill("stStone", 0.17, -0.03), ...band("stWoodB", pts, -0.19, 0.19, -0.05, -0.02, ends), ...band("stOrange", pts, -0.21, 0.21, -0.02, 0, ends)]);
   const n = pts.length - 1, height = (x: number) => { const i = Math.max(1, pts.findIndex((p) => p[0] >= x)), a = pts[i - 1], b = pts[i]; return a[2] + ((b[2] - a[2]) * (x - a[0])) / (b[0] - a[0]); };
   for (const x of [-0.42, 0, 0.42]) {
     const h = height(Math.max(pts[0][0], Math.min(pts[n][0], x))) - 0.045;
-    if (h < 0.06) continue;
+    if (h < 0.06 || (hidden && x * way > 0.3)) continue;
     for (const s of [-1, 1]) out.push(box("stWood", 0.08, 0.045, h, x, s * 0.175, 0), box("stStoneB", 0.12, 0.065, Math.min(0.07, h), x, s * 0.178, 0));
   }
-  if (niche) for (const x of [-0.21, 0.21]) {
+  if (niche) for (const x of hidden === "low" ? [0.21] : [-0.21, 0.21]) {
     const h = height(x) - 0.12;
     if (h < 0.14) continue;
     for (const s of [-1, 1]) out.push(box("iron", 0.16, 0.008, h * 0.62, x, s * 0.172, 0.03), { shape: "hull", role: "iron", planes: [[0, 1, 0, s > 0 ? 0.176 : -0.168], [0, -1, 0, s > 0 ? -0.168 : 0.176], [0, 0, -1, -(0.03 + h * 0.62)], [1, 0, 1.2, x + 1.2 * (h * 0.62 + 0.03) + 0.08], [-1, 0, 1.2, -x + 1.2 * (h * 0.62 + 0.03) + 0.08]], pos: [0, 0, 0] });

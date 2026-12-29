@@ -143,9 +143,9 @@ export class GrowDialog {
         if (no) this.redraw();
         return !no;
       },
-      arm: (of, kind) => {
+      arm: (of, kind, two) => {
         this.close();
-        this.station?.take(of, kind);
+        this.station?.take(of, kind, two);
       },
       look: (x, y) => this.look(x, y),
       trains: (at) => this.openTrains(at),

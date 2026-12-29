@@ -6,6 +6,7 @@ import { tileKey } from "@iso-engine/game/graph.ts";
 import { bill } from "@iso-engine/game/mono/lay.ts";
 import { monoGround } from "@iso-engine/game/mono/look.ts";
 import { nextKey, opposite, sections, SIDE_STEP, sidesOf, xyOf } from "@iso-engine/game/mono/net.ts";
+import { groundAfter, onGround } from "@iso-engine/game/mono/earth.ts";
 import { planLand, planLine } from "@iso-engine/game/mono/plan.ts";
 import { holds } from "@iso-engine/game/mono/run.ts";
 import type { Mono, MonoLevel, MonoSignal, MonoStep, MonoTile, Side } from "@iso-engine/game/mono/types.ts";
@@ -15,7 +16,7 @@ import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, Stack, WorldView } from "@iso-engine/game/types.ts";
 import { follow, straightLine } from "../routing.ts";
 import type { GameSession } from "../session.ts";
-import type { LaidLine } from "../undo.ts";
+import { earthBack, type LaidLine } from "../undo.ts";
 import type { RouteHand } from "./route.ts";
 import type { HudView } from "./screen.ts";
 
@@ -253,9 +254,9 @@ export class MonoTool implements RouteHand {
       const why = WHY[got.why] ?? say(rules, got.why);
       return { ...none, red: [got.at ?? tile], why, refused: true, tip: tip("Monorail", "", why) };
     }
-    const set = rules.settings.mono!, ground = monoGround(st, this.view);
+    const set = rules.settings.mono!, ground = groundAfter(monoGround(st, this.view), got.steps, st.mono?.track);
     const fresh = got.steps.filter((x) => !st.mono?.track[x.key]);
-    const low = fresh.filter((x) => x.tile.up === undefined && x.tile.h === ground(...x.key.split(",").map(Number) as [number, number])).length;
+    const low = fresh.filter((x) => onGround(x.tile, ground(...xyOf(x.key)))).length;
     const { gives, lacks } = this.price(rules, st, bill([set.ground, low], [set.raised, fresh.length - low]));
     // the rules have the last word: the hand never promises more
     const why = lacks || refusal(st, rules, this.view, got.steps);
@@ -333,8 +334,8 @@ export class MonoTool implements RouteHand {
     } else if (!p.steps.length) {
       if (p.why) hud.message(p.why, "bad");
     } else {
-      const events = s.dispatch({ type: "mono", op: "track", steps: p.steps }); // a refusal is said by the page
-      if (p.fresh.length && !events.some((e) => e.type === "refused")) this.onLaid({ tiles: [], kind: "earth", earth: [], mono: { steps: p.steps, fresh: p.fresh } });
+      const before = s.state.earth, events = s.dispatch({ type: "mono", op: "track", steps: p.steps }); // a refusal is said by the page
+      if (p.fresh.length && !events.some((e) => e.type === "refused")) this.onLaid({ tiles: [], kind: "earth", earth: earthBack(before, s.state.earth) ?? [], mono: { steps: p.steps, fresh: p.fresh } });
     }
   }
 }

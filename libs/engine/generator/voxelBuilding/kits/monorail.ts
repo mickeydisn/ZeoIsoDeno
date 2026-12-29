@@ -1,6 +1,6 @@
 /**
  * The monorail, in the colours of the glass house (age 4, researchTools.ts): the beam and its rounded bends and
- * climbs, its stone and iron pylons, the cars and the end of the line (the stations: monorailStation.ts).
+ * climbs, its stone and iron pylons, the engines and goods cars, the end of the line (the stations: monorailStation.ts).
  * A tile is one unit, a level of ground a third (26 px, as the paths climb). The under side of the beam stays
  * DECK above the ground: people and porters pass. Not yet an archetype. Pure.
  */
@@ -25,41 +25,7 @@ export function place(prims: Primitive[], at: Vec3, yaw = 0, pitch = 0): Primiti
   });
 }
 
-// ---------- the line: straight runs and bends, rounded in plan and in height ----------
-
-export type Run = { go: number } | { turn: 1 | -1; radius: number };
-
-/**
- * The line from `from` (heading +x), its under side following `rise` ([distance along the line, height]), the
- * breaks of that profile rounded over `soft` tiles. `frame(d)`: the place, the way and the slope at distance d.
- */
-export function route(from: [number, number], runs: Run[], rise: [number, number][], soft = 0.9) {
-  const flat: [number, number, number][] = [[from[0], from[1], 0]];
-  let [x, y] = from, way = 0, d = 0;
-  for (const r of runs) {
-    const len = "go" in r ? r.go : (r.radius * Math.PI) / 2, n = Math.ceil(len / 0.09), step = len / n;
-    for (let i = 0; i < n; i++) {
-      const turn = "go" in r ? 0 : (r.turn * step) / r.radius, chord = turn ? 2 * r_(r) * Math.sin(Math.abs(turn) / 2) : step;
-      x += Math.cos(way + turn / 2) * chord, y += Math.sin(way + turn / 2) * chord, way += turn, d += step;
-      flat.push([x, y, d]);
-    }
-  }
-  const line = (s: number) => {
-    const i = rise.findIndex(([a]) => a > s);
-    if (i < 0) return rise[rise.length - 1][1];
-    if (i === 0) return rise[0][1];
-    const [a, za] = rise[i - 1], [b, zb] = rise[i];
-    return za + ((zb - za) * (s - a)) / (b - a);
-  };
-  const height = (s: number) => Array.from({ length: 21 }, (_, i) => line(s + soft * (i / 20 - 0.5))).reduce((a, b) => a + b) / 21;
-  const points: Vec3[] = flat.map(([px, py, s]) => [px, py, height(s)]);
-  const frame = (s: number): { at: Vec3; yaw: number; pitch: number } => {
-    const i = Math.max(1, flat.findIndex((p) => p[2] >= s)), a = flat[i - 1], b = flat[i], k = (s - a[2]) / (b[2] - a[2]);
-    return { at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, height(s)], yaw: Math.atan2(b[1] - a[1], b[0] - a[0]), pitch: Math.atan(height(s + 0.3) / 0.6 - height(s - 0.3) / 0.6) };
-  };
-  return { points, frame, length: d };
-}
-const r_ = (r: Run) => "radius" in r ? r.radius : 0;
+// ---------- the line ----------
 
 /** A band along the line through `pts`: `u0` to `u1` across, `w0` to `w1` up, cut at the half angle at each point. */
 export type Ends = [[number, number], [number, number]];
@@ -154,6 +120,23 @@ export function buffer(x: number, y: number, z: number): Primitive[] {
 
 // ---------- the cars ----------
 
+/** The cars are drawn at this part of their size, about their origin: the top of the beam, under their middle. */
+const CAR_SCALE = 0.8;
+
+/** Primitives `k` times their size, about the origin. */
+export function scaled(prims: Primitive[], k: number): Primitive[] {
+  return prims.map((p): Primitive => {
+    const [x, y, z] = p.pos ?? [0, 0, 0], at = { pos: [x * k, y * k, z * k] as Vec3 };
+    switch (p.shape) {
+      case "box": return { ...p, ...at, size: [p.size[0] * k, p.size[1] * k, p.size[2] * k] };
+      case "frustum": return { ...p, ...at, r0: p.r0 * k, r1: p.r1 * k, h: p.h * k };
+      case "blob": { const [a, b, c] = p.scale ?? [1, 1, 1]; return { ...p, ...at, scale: [a * k, b * k, c * k] }; }
+      case "hull": return { ...p, ...at, planes: p.planes.map(([a, b, c, d]): Plane => [a, b, c, d * k]) };
+      case "lathe": return { ...p, ...at, profile: p.profile.map(([r, h]): [number, number] => [r * k, h * k]) };
+    }
+  });
+}
+
 /** A solid along x from `x0` to `x1`, its section the convex (y, z) `ring` counter-clockwise; `cuts`: more planes. */
 export function loft(role: string, x0: number, x1: number, ring: [number, number][], cuts: Plane[] = []): Primitive {
   const sides = ring.map(([y, z], i): Plane => { const [b, c] = ring[(i + 1) % ring.length], ny = c - z, nz = y - b; return [0, ny, nz, ny * y + nz * z]; });
@@ -185,13 +168,13 @@ function roofTiles(x0: number, x1: number, half: number, z: number, rise: number
 const lamp = (x: number, y: number, z: number): Primitive[] => [box("iron", 0.06, 0.06, 0.016, x, y, z), box("lit", 0.045, 0.045, 0.07, x, y, z + 0.016), box("iron", 0.068, 0.068, 0.022, x, y, z + 0.086)];
 
 /**
- * A passenger car around the origin, z = 0 at the top of the beam; `head`: a rounded nose that way. In the timber
+ * An engine around the origin, z = 0 at the top of the beam; `head`: its rounded nose goes that way. In the timber
  * of the workshops, its roof in tiles. See `place`.
  */
-export function car(head: 0 | 1 | -1 = 0): Primitive[] {
+export function car(head: 1 | -1): Primitive[] {
   const L = CAR.length / 2, half = CAR.half, a = 0.46;
   // the nose: the planes of an ellipsoid, cutting every layer of that end
-  const cuts: Plane[] = !head ? [] : [0, 14, 28, 43, 60].flatMap((up) => [-75, -60, -44, -29, -14, 0, 14, 29, 44, 60, 75].filter((t) => up === 0 || Math.abs(t) <= 45).map((t): Plane => {
+  const cuts: Plane[] = [0, 14, 28, 43, 60].flatMap((up) => [-75, -60, -44, -29, -14, 0, 14, 29, 44, 60, 75].filter((t) => up === 0 || Math.abs(t) <= 45).map((t): Plane => {
     const e = (up * Math.PI) / 180, q = (t * Math.PI) / 180, nx = Math.cos(e) * Math.cos(q), ny = Math.cos(e) * Math.sin(q), nz = Math.sin(e);
     return [head * nx, ny, nz, nx * (L - a) + nz * 0.3 + Math.hypot(a * nx, (half + 0.03) * ny, 0.92 * nz)];
   }));
@@ -202,39 +185,34 @@ export function car(head: 0 | 1 | -1 = 0): Primitive[] {
     part("stPlank", half + 0.003, 0.84, 0.92), part("stOrange", half + 0.022, 0.92, 0.985),
     part("stOrangeD", half + 0.012, 0.08, 0.12),
     ...roofTiles(-L, L, half + 0.005, 0.975, 0.21, cuts),
-    box("stOrange", CAR.length - (head ? 0.66 : 0.02), 0.07, 0.04, -head * 0.22, 0, 1.19),
+    box("stOrange", CAR.length - 0.66, 0.07, 0.04, -head * 0.22, 0, 1.19),
   ];
-  const flip = head || 1;
-  // the frames of the ends without a nose
-  for (const e of head ? [-head] : [-1, 1]) {
-    const x = e * (L + 0.004);
-    for (const s of [-1, 1]) out.push(box("stWoodB", 0.03, 0.06, 0.86, x, s * (half - 0.02), 0.1));
-    for (let i = 0; i < 8; i++) { const p = (k: number): Vec3 => [x, Math.cos((k / 8) * Math.PI) * half, 0.985 + Math.sin((k / 8) * Math.PI) * 0.215]; out.push(rod(p(i), p(i + 1), 0.026, 0.026, "stOrange", 4)); }
-  }
+  // the frame of the end without a nose
+  const x = -head * (L + 0.004);
+  for (const s of [-1, 1]) out.push(box("stWoodB", 0.03, 0.06, 0.86, x, s * (half - 0.02), 0.1));
+  for (let i = 0; i < 8; i++) { const p = (k: number): Vec3 => [x, Math.cos((k / 8) * Math.PI) * half, 0.985 + Math.sin((k / 8) * Math.PI) * 0.215]; out.push(rod(p(i), p(i + 1), 0.026, 0.026, "stOrange", 4)); }
   for (const s of [-1, 1]) {
     // the plank seams of the low wall and the rivets of its band
-    for (let k = -0.6; k <= 0.6; k += 0.1) if (!head || k * flip < 0.24) out.push(box("stWoodD", 0.008, 0.008, 0.28, k, s * half, 0.12));
+    for (let k = -0.6; k <= 0.6; k += 0.1) if (k * head < 0.24) out.push(box("stWoodD", 0.008, 0.008, 0.28, k, s * half, 0.12));
     // the posts of the windows
-    for (const k of head ? [-0.63, -0.43, 0.2] : [-0.645, -0.45, -0.1, 0.1, 0.45, 0.645]) {
-      out.push(box("stWoodB", 0.045, 0.024, 0.39, k * flip, s * (half - 0.002), 0.46), box("stOchre", 0.02, 0.012, 0.02, k * flip, s * (half + 0.014), 0.42));
-      out.push(box("stPlank", 0.09, 0.03, 0.022, k * flip, s * half, 0.46));
+    for (const k of [-0.63, -0.43, 0.2]) {
+      out.push(box("stWoodB", 0.045, 0.024, 0.39, k * head, s * (half - 0.002), 0.46), box("stOchre", 0.02, 0.012, 0.02, k * head, s * (half + 0.014), 0.42));
+      out.push(box("stPlank", 0.09, 0.03, 0.022, k * head, s * half, 0.46));
     }
-    for (const k of head ? [-0.53] : [-0.545, 0, 0.545]) out.push(box("lit", 0.1, 0.012, 0.2, k * flip, s * (half - 0.006), 0.52), box("stWoodD", 0.012, 0.016, 0.2, k * flip, s * (half - 0.004), 0.52));
+    out.push(box("lit", 0.1, 0.012, 0.2, -0.53 * head, s * (half - 0.006), 0.52), box("stWoodD", 0.012, 0.016, 0.2, -0.53 * head, s * (half - 0.004), 0.52));
     // the tall doors, a person's height
-    for (const k of head ? [-0.12] : [-0.28, 0.28]) {
-      const x = k * flip, w = 0.27;
-      out.push(box("stOrange", w + 0.05, 0.016, 0.82, x, s * half, 0.1), box("stWoodB", w, 0.022, 0.79, x, s * (half + 0.004), 0.1));
-      out.push(box("lit", 0.085, 0.012, 0.3, x - 0.062, s * (half + 0.012), 0.52), box("lit", 0.085, 0.012, 0.3, x + 0.062, s * (half + 0.012), 0.52), box("stWoodD", 0.012, 0.028, 0.79, x, s * (half + 0.008), 0.1), ball("stOchre", x + 0.03, s * (half + 0.024), 0.45, 0.018));
-      // the striped awning over the door
-      const n = 3, sw = (w + 0.06) / n;
-      for (let i = 0; i < n; i++) {
-        const cx = x - (w + 0.06) / 2 + sw * (i + 0.5), role = i % 2 ? "stWhite" : "stRed";
-        out.push(loft(role, cx - sw / 2, cx + sw / 2, s > 0 ? [[half, 0.93], [half + 0.11, 0.85], [half + 0.11, 0.875], [half, 0.955]] : [[-half - 0.11, 0.85], [-half, 0.93], [-half, 0.955], [-half - 0.11, 0.875]]), box(role, sw, 0.012, 0.04, cx, s * (half + 0.108), 0.815));
-      }
+    const x = -0.12 * head, w = 0.27;
+    out.push(box("stOrange", w + 0.05, 0.016, 0.82, x, s * half, 0.1), box("stWoodB", w, 0.022, 0.79, x, s * (half + 0.004), 0.1));
+    out.push(box("lit", 0.085, 0.012, 0.3, x - 0.062, s * (half + 0.012), 0.52), box("lit", 0.085, 0.012, 0.3, x + 0.062, s * (half + 0.012), 0.52), box("stWoodD", 0.012, 0.028, 0.79, x, s * (half + 0.008), 0.1), ball("stOchre", x + 0.03, s * (half + 0.024), 0.45, 0.018));
+    // the striped awning over the door
+    const n = 3, sw = (w + 0.06) / n;
+    for (let i = 0; i < n; i++) {
+      const cx = x - (w + 0.06) / 2 + sw * (i + 0.5), role = i % 2 ? "stWhite" : "stRed";
+      out.push(loft(role, cx - sw / 2, cx + sw / 2, s > 0 ? [[half, 0.93], [half + 0.11, 0.85], [half + 0.11, 0.875], [half, 0.955]] : [[-half - 0.11, 0.85], [-half, 0.93], [-half, 0.955], [-half - 0.11, 0.875]]), box(role, sw, 0.012, 0.04, cx, s * (half + 0.108), 0.815));
     }
   }
-  if (head) out.push(...[-0.14, 0.14].flatMap((d) => lamp(head * (L - 0.035), d, 0.2)), ball("stOchre", head * (L - 0.03), 0, 0.43, 0.035));
-  return out;
+  out.push(...[-0.14, 0.14].flatMap((d) => lamp(head * (L - 0.035), d, 0.2)), ball("stOchre", head * (L - 0.03), 0, 0.43, 0.035));
+  return scaled(out, CAR_SCALE);
 }
 
 // ---------- the goods cars ----------
@@ -278,5 +256,5 @@ export function freight(count: 1 | 2): Primitive[] {
   ];
   if (count === 2) out.push(...container(-0.315, 0.57, 0.163, ["stPlank", "stPlankB"]), ...container(0.315, 0.57, 0.163, ["stWood", "stWoodB"]));
   else out.push(...container(0, 1.18, 0.163, ["stPlank", "stPlankB"]));
-  return out;
+  return scaled(out, CAR_SCALE);
 }

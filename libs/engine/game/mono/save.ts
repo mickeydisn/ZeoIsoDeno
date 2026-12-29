@@ -16,7 +16,7 @@ export function cleanMono(raw: unknown): Mono | undefined {
   const track = Object.fromEntries(Object.entries(obj<MonoTile>(r.track)).filter(([k, t]) => /^-?\d+,-?\d+$/.test(k) && num(t?.h) && num(t.links) && (t.up === undefined || side(t.up))));
   const signals = Object.fromEntries(Object.entries(obj<MonoSignal>(r.signals)).filter(([k, s]) => track[k] && side(s?.side) && (s.kind === "block" || s.kind === "path")));
   const stations = list<MonoStation>(r.stations).filter((s) =>
-    num(s?.id) && (s.kind === "station" || s.kind === "stop" || s.kind === "depot") && typeof s.name === "string" && num(s.of) && num(s.x) && num(s.y) && side(s.turn) && num(s.level)
+    num(s?.id) && (s.kind === "station" || s.kind === "stop" || s.kind === "depot") && typeof s.name === "string" && num(s.of) && num(s.x) && num(s.y) && side(s.turn) && num(s.level) && (s.with === undefined || num(s.with))
   );
   const trains = list<MonoTrain>(r.trains).filter((t) =>
     num(t?.id) && typeof t.name === "string" && num(t.wagons) && num(t.at) && num(t.clear) && num(t.speed) && num(t.order) && num(t.waited) && num(t.acc) &&

@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "monorail",
   "style": "lowpoly",
-  "description": "Monorail: wagons à conteneurs",
+  "description": "Monorail: wagons à deux conteneurs",
   "palette": {},
   "params": {
     "kind": "conteneurs"

@@ -6,7 +6,7 @@
  */
 import { beam, BEAM, buffer, car, DECK, type Ends, freight, galleryFrame, galleryPost, place, pylon, STEP } from "./monorail.ts";
 import { station, stop } from "./monorailStation.ts";
-import { depot } from "./monorailDepot.ts";
+import { DEPOT_PARTS } from "./monorailDepot.ts";
 import { bank, bed, crossing, signal, SIGNALS } from "./monorailGround.ts";
 import { craft2, lookOf } from "./craft.ts";
 import { fromAlbum } from "./research.ts";
@@ -25,22 +25,21 @@ const hermite = (a: [number, number], u: [number, number], b: [number, number], 
   const t2 = t * t, t3 = t2 * t, k = [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, -2 * t3 + 3 * t2, t3 - t2];
   return [0, 1].map((i) => k[0] * a[i] + k[1] * u[i] + k[2] * b[i] + k[3] * v[i]) as [number, number];
 };
-/** A quarter circle of radius r from (x0, y0) heading +x, turning to +y: the part from angle a to angle b. */
-const bend = (x0: number, y0: number, r: number, a = 0, b = Math.PI / 2): Way => ({
-  pts: sample((t) => { const q = a + (b - a) * t; return [x0 + r * Math.sin(q), y0 + r - r * Math.cos(q)]; }, 14),
-  ends: [[Math.cos(a), Math.sin(a)], [Math.cos(b), Math.sin(b)]],
-});
 const STRAIGHT: Way = { pts: [[-0.5, 0], [0.5, 0]], ends: [[1, 0], [1, 0]] };
-const TURN = bend(-0.5, 0, 0.5);
+/** The quarter circle from the -x side to the +y side. */
+const TURN: Way = { pts: sample((t) => { const q = (Math.PI / 2) * t; return [-0.5 + 0.5 * Math.sin(q), 0.5 - 0.5 * Math.cos(q)]; }, 14), ends: [[1, 0], [0, 1]] };
 const mirror = (w: Way): Way => ({ pts: w.pts.map(([x, y]) => [x, -y]), ends: w.ends.map(([x, y]) => [x, -y]) as Ends });
 const TURN_R = mirror(TURN);
 const DIAGONAL: Way = { pts: [[-0.5, 0], [0, 0.5]], ends: [[1, 1], [1, 1]] };
 /** From the straight into the diagonal, to the left (+y) or the right. */
 const into = (s: 1 | -1): Way => ({ pts: sample(hermite([-0.5, 0], [0.7, 0], [0, s * 0.5], [0.7 * R2, s * 0.7 * R2])), ends: [[1, 0], [1, s]] });
-
-// the wide bend, 2 by 2 tiles: an arc of radius 1.5 cut where it leaves each tile
-const A1 = Math.asin(1 / 1.5), A2 = Math.acos(1 / 1.5);
-const WIDE: Way[] = [bend(-0.5, 0, 1.5, 0, A1), bend(-1.5, 0, 1.5, A1, A2), bend(-1.5, -1, 1.5, A2, Math.PI / 2)];
+/** The same way, the tile turned half a turn: it comes from +x. */
+const opposite = (w: Way): Way => ({ pts: w.pts.map(([x, y]) => [-x, -y]), ends: w.ends.map(([x, y]) => [-x, -y]) as Ends });
+/**
+ * The switches, both ways of the line to the +y side: by two turns, or by two slants that leave through that side.
+ * Two of the slanting ones face to face over it make the scissors crossover of a station.
+ */
+const SWITCHES: [string, Way[]][] = [["aiguille", [STRAIGHT, TURN, opposite(TURN_R)]], ["aiguille_x", [STRAIGHT, into(1), opposite(into(-1))]]];
 
 /** The under side of the beam along a climb of one level, t from 0 to 1: level or sloped at each end. */
 const CLIMB: Record<string, (t: number) => number> = {
@@ -62,9 +61,9 @@ const ground = (w: Way): Primitive[] => [...bed(line(w, 0), w.ends), ...track(w,
 
 /** A track tile: its beam and, if `post`, its pylon under the middle of the way. */
 interface Rail { name: string; draw: (post: boolean) => Primitive[] }
-const rail = (name: string, w: Way, post?: [number, number, number], lift = 0): Rail => ({
+const rail = (name: string, w: Way, post: [number, number, number], lift = 0): Rail => ({
   name,
-  draw: (p) => [...track(w, DECK + lift), ...(p && post ? pylon(post[0], post[1], 0, DECK + lift, post[2]) : [])],
+  draw: (p) => [...track(w, DECK + lift), ...(p ? pylon(post[0], post[1], 0, DECK + lift, post[2]) : [])],
 });
 const climb = (name: string): Rail => ({
   name: `pente_${name}`,
@@ -83,15 +82,12 @@ const ON_INTO = (s: 1 | -1): [number, number, number] => [...into(s).pts[5], s *
 export const RAILS: Rail[] = [
   rail("droite", STRAIGHT, MID), rail("virage", TURN, ON_TURN), rail("diagonale", DIAGONAL, ON_DIAGONAL), rail("raccord_gauche", into(1), ON_INTO(1)), rail("raccord_droite", into(-1), ON_INTO(-1)),
   climb("seule"), climb("debut"), climb("milieu"), climb("fin"),
-  { name: "bifurcation", draw: (p) => [...track(STRAIGHT), ...track(TURN), ...(p ? pylon(0, 0, 0, DECK) : [])] },
+  ...SWITCHES.map(([name, ways]): Rail => ({ name, draw: (p) => [...ways.flatMap((w) => track(w)), ...(p ? pylon(0, 0, 0, DECK) : [])] })),
   { name: "croisement", draw: (p) => [...track(STRAIGHT), ...place(track(STRAIGHT), [0, 0, 0], Math.PI / 2), ...(p ? pylon(0, 0, 0, DECK) : [])] },
   { name: "terminus", draw: (p) => [...track({ pts: [[-0.5, 0], [0.1, 0]], ends: STRAIGHT.ends }), ...buffer(0.06, 0, DECK), ...(p ? pylon(0, 0, 0, DECK) : [])] },
-  // the wide bend: pylons at its two ends only
-  rail("virage_large_1", WIDE[0], MID), rail("virage_large_2", WIDE[1]), rail("virage_large_3", WIDE[2], MID),
   // over ground one or two levels lower: the same beam on taller pylons
   rail("droite_haute_1", STRAIGHT, MID, STEP), rail("virage_haut_1", TURN, ON_TURN, STEP), rail("diagonale_haute_1", DIAGONAL, ON_DIAGONAL, STEP),
   rail("droite_haute_2", STRAIGHT, MID, 2 * STEP), rail("virage_haut_2", TURN, ON_TURN, 2 * STEP), rail("diagonale_haute_2", DIAGONAL, ON_DIAGONAL, 2 * STEP),
-  { name: "bifurcation_droite", draw: (p) => [...track(STRAIGHT), ...track(TURN_R), ...(p ? pylon(0, 0, 0, DECK) : [])] },
 ];
 
 // ---------- on the ground, and up to the pylons ----------
@@ -101,21 +97,33 @@ const SHORT: Way = { pts: [[-0.5, 0], [0.1, 0]], ends: STRAIGHT.ends };
 const flatWays: [string, Way][] = [["droite", STRAIGHT], ["virage", TURN], ["diagonale", DIAGONAL], ["raccord_gauche", into(1)], ["raccord_droite", into(-1)]];
 const along = (f: (t: number) => number, from = 0, by = STEP): Vec3[] => line({ pts: sample((t) => [t - 0.5, 0], 10), ends: STRAIGHT.ends }, (t) => from + by * f(t));
 /** A climb of one level on the ground, over its stone bank. */
-const slope = (f: (t: number) => number, from: number, niche: boolean): Primitive[] => [...bank(along(f, from), STRAIGHT.ends, niche), ...bed(along(f, from), STRAIGHT.ends), ...beam(along(f, from), STRAIGHT.ends)];
+const slope = (f: (t: number) => number, from: number, niche: boolean, hidden?: "high" | "low"): Primitive[] => [...bank(along(f, from), STRAIGHT.ends, niche, hidden), ...bed(along(f, from), STRAIGHT.ends), ...beam(along(f, from), STRAIGHT.ends)];
 export const GROUND: Drawing[] = [
   ...flatWays.map(([n, w]): Drawing => [n, () => ground(w)]),
   ...Object.keys(CLIMB).map((n): Drawing => [`pente_${n}`, () => slope(CLIMB[n], 0, false)]),
-  ["bifurcation", () => [...bed(line(TURN, 0), TURN.ends), ...ground(STRAIGHT), ...track(TURN, 0)]],
-  ["bifurcation_droite", () => [...bed(line(TURN_R, 0), TURN_R.ends), ...ground(STRAIGHT), ...track(TURN_R, 0)]],
+  // the beds first, then the beams: no bed covers a beam
+  ...SWITCHES.map(([n, ways]): Drawing => [n, () => [...ways.flatMap((w) => bed(line(w, 0), w.ends)), ...ways.flatMap((w) => track(w, 0))]]),
   ["croisement", () => [...ground(STRAIGHT), ...place(ground(STRAIGHT), [0, 0, 0], Math.PI / 2)]],
   ["terminus", () => [...ground(SHORT), ...buffer(0.06, 0, 0)]],
-  ...WIDE.map((w, i): Drawing => [`virage_large_${i + 1}`, () => ground(w)]),
   // from the ground to the deck: three tiles, a level each, the last one on a pylon
   ["rampe_1", () => slope(CLIMB.debut, 0, false)],
   ["rampe_2", () => slope(CLIMB.milieu, STEP, true)],
   ["rampe_3", () => [...beam(along(CLIMB.fin, 2 * STEP), STRAIGHT.ends), ...pylon(0, 0, 0, 2 * STEP + STEP * CLIMB.fin(0.5))]],
   ["passage_ouvert", () => [...ground(STRAIGHT), ...crossing(false)]],
   ["passage_ferme", () => [...ground(STRAIGHT), ...crossing(true)]],
+];
+
+/** The climbs that do not begin on their own ground, those that end against higher ground, the tall pylons alone. */
+export const SLOPES: Drawing[] = [
+  // up to ground that is nearer to the eye
+  ...Object.keys(CLIMB).map((n): Drawing => [`pente_${n}_cachee`, () => slope(CLIMB[n], 0, false, "high")]),
+  // from ground that is nearer to the eye, over a hollow
+  ...Object.keys(CLIMB).map((n): Drawing => [`talus_${n}_cache`, () => slope(CLIMB[n], STEP, true, "low")]),
+  // one level over the ground, on a bank; two levels over it, on a pylon
+  ...Object.keys(CLIMB).map((n): Drawing => [`talus_${n}`, () => slope(CLIMB[n], STEP, true)]),
+  ...Object.keys(CLIMB).map((n): Drawing => [`rampe_${n}`, () => [...beam(along(CLIMB[n], 2 * STEP), STRAIGHT.ends), ...pylon(0, 0, 0, 2 * STEP + STEP * CLIMB[n](0.5))]]),
+  // under a switch, a crossing, an end or the way into a diagonal, one or two levels over the usual deck
+  ...([["droit", MID], ["gauche", ON_INTO(1)], ["droite", ON_INTO(-1)]] as const).flatMap(([n, [x, y, yaw]]) => [1, 2].map((up): Drawing => [`pylone_${n}_${up}`, () => pylon(x, y, 0, DECK + up * STEP, yaw)])),
 ];
 
 // ---------- the signals ----------
@@ -134,25 +142,14 @@ const signals = (suffix: string, at: [number, number], yaw: number): Drawing[] =
 // ---------- the trains ----------
 
 const TOP = DECK + BEAM;
-/** Where a car stands on each kind of track; "_retour": it looks the other way. */
-const tilt = (s: 1 | -1) => ({ at: [ON_INTO(s)[0], ON_INTO(s)[1], TOP] as Vec3, yaw: s * Math.PI / 8, pitch: 0 });
-const POSES: Record<string, { at: Vec3; yaw: number; pitch: number }> = {
-  droit: { at: [0, 0, TOP], yaw: 0, pitch: 0 },
-  montee: { at: [0, 0, TOP + STEP / 2], yaw: 0, pitch: Math.atan(STEP) },
-  diagonale: { at: [ON_DIAGONAL[0], ON_DIAGONAL[1], TOP], yaw: Math.PI / 4, pitch: 0 },
-  virage: { at: [ON_TURN[0], ON_TURN[1], TOP], yaw: Math.PI / 4, pitch: 0 },
-  raccord_gauche: tilt(1),
-  raccord_droite: tilt(-1),
-};
-const posed = (name: string, prims: () => Primitive[]): Drawing[] =>
-  Object.entries(POSES).map(([k, p]) => [`${name}_${k}`, () => place(prims(), p.at, p.yaw, p.pitch)]);
-/** An engine on every piece, and its nose the other way where turning the tile would not give it. */
-const engines = (name: string, draw: (head: 1 | -1) => Primitive[]): Drawing[] => [
-  ...posed(name, () => draw(1)),
-  ...Object.entries(POSES).filter(([k]) => k !== "droit").map(([k, p]): Drawing => [`${name}_${k === "montee" ? "descente" : `${k}_retour`}`, () => place(draw(-1), p.at, p.yaw, p.pitch)]),
+/** A car in the middle of its tile, turned by `yaw`; `rise`: the levels the line climbs over a tile there. */
+const posed = (name: string, prims: () => Primitive[], yaw: number, rise = 0): Drawing => [name, () => place(prims(), [0, 0, TOP + rise / 2], yaw, Math.atan(rise))];
+/** 8 headings a quarter turn (the sheet turns them), then the climbs; "descente": the nose at the low end. */
+const cars = (name: string, prims: () => Primitive[], down?: () => Primitive[]): Drawing[] => [
+  ...Array.from({ length: 8 }, (_, n) => posed(`${name}_cap_${String(n).padStart(2, "0")}`, prims, (n * Math.PI) / 16)),
+  posed(`${name}_montee`, prims, 0, STEP), posed(`${name}_montee_douce`, prims, 0, STEP / 2),
+  ...(down ? [posed(`${name}_descente`, down, 0, STEP), posed(`${name}_descente_douce`, down, 0, STEP / 2)] : []),
 ];
-export const TRAINS: Drawing[] = [...engines("locomotive", (h) => car(h)), ...posed("wagon", () => car(0))];
-export const CONTAINERS: Drawing[] = [...posed("conteneurs", () => freight(2)), ...posed("conteneur", () => freight(1))];
 
 // ---------- the gallery ----------
 
@@ -169,8 +166,6 @@ const BUILDINGS: Record<string, { w: number; d: number; draw: () => Primitive[] 
   gare: { w: 3, d: 2, draw: () => [...station(0, -0.5, DECK), ...place(beam([[-1.5, 0, DECK], [1.5, 0, DECK]]), [0, -0.5, 0])] },
   terminus: { w: 3, d: 2, draw: () => [...station(0, -0.5, DECK, true), ...place(beam([[-1.5, 0, DECK], [1.18, 0, DECK]]), [0, -0.5, 0])] },
   arret: { w: 2, d: 2, draw: () => [...stop(-0.5, -0.5, 0, DECK), ...beam([[-1, -0.5, DECK], [1, -0.5, DECK]])] },
-  // the shed of the trains, on the ground: its track out of the +x end, along the first row
-  depot: { w: 3, d: 2, draw: () => [...depot(-0.5), ...place(ground({ pts: [[-1.35, 0], [1.5, 0]], ends: STRAIGHT.ends }), [0, -0.5, 0])] },
 };
 const cut = new Map<string, ReturnType<typeof polysOf>>();
 /** Tile (i, j) of a building: i along the line, j away from it. */
@@ -184,21 +179,31 @@ const cells = (name: string): [string, () => Primitive[]][] => {
   return Array.from({ length: w * d }, (_, k) => [`${name}_${k % w}${Math.floor(k / w)}`, () => cell(name, k % w, Math.floor(k / w))]);
 };
 
+// ---------- the depot ----------
+
+/** 3 by 2 tiles, in parts, so that a train goes in between them (monorailDepot.ts): "depot_<part>_<i><j>". */
+const DEPOTS: Drawing[] = DEPOT_PARTS.flatMap(({ name, cells, draw }) => {
+  let polys: ReturnType<typeof polysOf> | undefined;
+  return cells.map(([i, j]): Drawing => [`depot_${name}_${i}${j}`, () => cellPrims(polys ??= polysOf(draw()), 3, 2, i, j)]);
+});
+
 // ---------- the albums ----------
 
 /** Each list: the name of its drawings, in the order of the album (24 at most). */
 export const MONORAIL: Record<string, Drawing[]> = {
   sol: GROUND,
-  voie: [...RAILS.slice(0, 15), RAILS[RAILS.length - 1]].map((r) => [r.name, () => r.draw(false)]),
+  cotes: SLOPES,
+  voie: RAILS.slice(0, 13).map((r) => [r.name, () => r.draw(false)]),
   pylones: RAILS.map((r) => [r.name, () => r.draw(true)]),
   feux: signals("", [0, 0], 0),
   feux_diagonale: signals("_diagonale", [ON_DIAGONAL[0], ON_DIAGONAL[1]], Math.PI / 4),
-  trains: TRAINS,
-  conteneurs: CONTAINERS,
+  locomotives: cars("locomotive", () => car(1), () => car(-1)),
+  conteneurs: cars("conteneurs", () => freight(2)),
+  conteneur: cars("conteneur", () => freight(1)),
   gares: [...cells("gare"), ...cells("terminus")],
   arrets: cells("arret"),
   galerie: GALLERY,
-  depots: cells("depot"),
+  depots: DEPOTS,
 };
 
 /** The colours of the station: warm timber, orange boards, blue tiles, a striped stall. */

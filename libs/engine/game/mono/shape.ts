@@ -15,7 +15,7 @@ export interface Piece {
 type Track = Mono["track"];
 
 /** Tiles of true length a car takes. */
-export const CAR_SPACE = 1.4;
+export const CAR_SPACE = 1.12;
 
 // ---------- the curves, in the drawing's frame: from the -x side ----------
 
@@ -70,6 +70,16 @@ function stairs(track: Track, key: string, other: Side, s: Side): boolean {
 const side = (n: number) => (((n % 4) + 4) % 4) as Side;
 const made = (name: PieceName, turn: Side, mirrored: boolean): Piece => ({ name, turn, mirrored, length: CURVES[name].length });
 
+/** Does this switch face another one over its third side, the two lines side by side: half of a scissors crossover? */
+export function facesSwitch(track: Track, key: string): Side | null {
+  const third = (k: string) => {
+    const s = sidesOf(track[k]?.links ?? 0);
+    return s.length === 3 ? s.find((l) => !s.includes(opposite(l)))! : null;
+  };
+  const t = third(key);
+  return t !== null && third(nextKey(key, t)) === opposite(t) ? t : null;
+}
+
 /** The drawing that covers `from` -> `to` on this tile. It depends on the track only, not on the way one travels. */
 export function piece(track: Track, key: string, from: Side, to: Side): Piece {
   const tile = track[key];
@@ -81,7 +91,12 @@ export function piece(track: Track, key: string, from: Side, to: Side): Piece {
   // a quarter of a turn: the drawing goes from side 2 to side 1
   const mirrored = to !== side(from + 3), turn = side((mirrored ? to : from) - 2);
   const two = corner(tile);
-  if (!two) return made("virage", turn, mirrored);
+  if (!two) {
+    const bent = facesSwitch(track, key);
+    if (bent === null) return made("virage", turn, mirrored);
+    const straight = from === bent ? to : from;
+    return made(bent === side(straight + 3) ? "raccord_gauche" : "raccord_droite", side(straight - 2), from !== straight);
+  }
   const [a, b] = two, onA = stairs(track, key, b, a), onB = stairs(track, key, a, b);
   if (onA === onB) return made(onA ? "diagonale" : "virage", turn, mirrored);
   const straight = onA ? b : a, bent = onA ? a : b;
@@ -152,6 +167,25 @@ export function back(track: Track, tiles: string[], at: number, distance: number
     length = pieceAt(track, tiles, --i).length;
   }
   return i - 0.5 + u - distance / length;
+}
+
+/** Tiles of true length from the middle of a car to each of its two trucks. */
+const TRUCK = 0.34;
+/**
+ * A car whose middle is `distance` behind `at`: it rests on two trucks, so that it turns and leans little by little, and
+ * lies across a bend. `x`, `y`, `z`, `yaw`, `pitch` as in `pointOn`; `from`, `to`: the tiles (indexes) under it.
+ */
+export function carOn(track: Track, tiles: string[], at: number, distance: number, half: number): { x: number; y: number; z: number; yaw: number; pitch: number; from: number; to: number } {
+  const on = (d: number) => back(track, tiles, at, Math.max(0, d)), mid = pointOn(track, tiles, on(distance));
+  const a = pointOn(track, tiles, on(distance + TRUCK)), b = pointOn(track, tiles, on(distance - TRUCK));
+  const from = tileAt(tiles, on(distance + half)), to = tileAt(tiles, on(distance - half)), long = Math.hypot(b.x - a.x, b.y - a.y);
+  // at the shut end of a depot both trucks are on one point
+  if (long < TRUCK) return { ...mid, from, to };
+  // half way between the line and the middle of the trucks: in a tight bend neither the middle nor the ends stray far
+  return {
+    x: (2 * mid.x + a.x + b.x) / 4, y: (2 * mid.y + a.y + b.y) / 4, z: (2 * mid.z + a.z + b.z) / 4,
+    yaw: Math.atan2(b.y - a.y, b.x - a.x), pitch: Math.atan((b.z - a.z) / 3 / long), from, to,
+  };
 }
 
 /** True length of a train: its wagons and its two engines. */

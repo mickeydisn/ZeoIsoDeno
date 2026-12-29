@@ -82,7 +82,10 @@
           "weight": 1,
           "assets": [{ "key": "3d-monorail_pylones_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-monorail_pylones_inside_0_1", "keyR": 0, "h": 1 }]
         },
-        { "weight": 1, "assets": [{ "key": "3d-monorail_pylones_inside_1_1", "keyR": 0, "h": 1 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_pylones_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-monorail_pylones_inside_1_1", "keyR": 0, "h": 1 }]
+        },
         {
           "weight": 1,
           "assets": [{ "key": "3d-monorail_pylones_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-monorail_pylones_inside_2_1", "keyR": 0, "h": 1 }]
@@ -112,31 +115,6 @@
           "assets": [
             { "key": "3d-monorail_pylones_single-door_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-monorail_pylones_single-door_0_1", "keyR": 0, "h": 1 }
-          ]
-        },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-monorail_pylones_single-door_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-monorail_pylones_single-door_1_1", "keyR": 0, "h": 1 }
-          ]
-        },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-monorail_pylones_single-door_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-monorail_pylones_single-door_2_1", "keyR": 0, "h": 1 }
-          ]
-        }
-      ]
-    },
-    "corner-door": {
-      "variants": [
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-monorail_pylones_corner-door_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-monorail_pylones_corner-door_0_1", "keyR": 0, "h": 1 }
           ]
         }
       ]

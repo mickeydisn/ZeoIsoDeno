@@ -8,7 +8,7 @@ import { serveMono } from "./cargo.ts";
 import { nextKey, sections, sidesOf } from "./net.ts";
 import { back, lengthOf, tailOf } from "./shape.ts";
 import type { Mono, MonoOrder, MonoStation, MonoTrain } from "./types.ts";
-import { farEnd, findWay, lineOf, obeys, passable, platform, sideTo } from "./way.ts";
+import { farEnd, findWay, lineOf, obeys, passable, platform, platformsOf, sideTo } from "./way.ts";
 
 /** Longest step, seconds; acceleration and braking in tiles/s2; speed on climbs. */
 const STEP = 0.25, PULL = 1, BRAKE = 2, CLIMB = 0.7;
@@ -16,8 +16,8 @@ const STEP = 0.25, PULL = 1, BRAKE = 2, CLIMB = 0.7;
 const AGAIN = 5, STUCK = 45;
 /** A head stopped at a signal stays this much before the edge. */
 const EPS = 0.001;
-/** Tiles from the door of a depot to the end of its line (the shed covers the first two of three). */
-const SHED = 2;
+/** Tiles from the door of a depot to the end of its line; the cars are seen over the last ones, through the door. */
+const SHED = 3, SEEN = 2;
 
 type Track = Mono["track"];
 
@@ -58,7 +58,7 @@ export const headLimit = (mono: Mono, t: MonoTrain): number => entering(mono, t)
 export function inShed(mono: Mono, t: MonoTrain, s: number): boolean {
   if (s < -0.5 || s > t.tiles.length - 0.5) return true;
   const key = t.tiles[Math.max(0, Math.min(t.tiles.length - 1, Math.floor(s + 0.5)))], depot = depotAt(mono, key);
-  return !!depot && lineOf(depot).indexOf(key) < SHED;
+  return !!depot && lineOf(depot).indexOf(key) < SHED - SEEN;
 }
 
 /** Would a train be let through this signal now? */
@@ -139,7 +139,7 @@ function ring(mono: Mono, t: MonoTrain): boolean {
 /** In a depot: it leaves when it has a line and its way to the first signal is free. */
 function leave(mono: Mono, t: MonoTrain, dt: number): void {
   const order = orderOf(mono, t), station = mono.stations.find((x) => x.id === order?.station), depot = mono.stations.find((x) => x.id === t.depot);
-  if (!depot || t.home || t.held || !station) {
+  if (!depot || t.home || t.held || !station || !order) {
     t.waited = 0;
     delete t.by;
     if (t.held) t.why = "held";
@@ -151,7 +151,14 @@ function leave(mono: Mono, t: MonoTrain, dt: number): void {
   t.waited += dt;
   // it asks once a second
   if (before > 0 && Math.floor(t.waited) === Math.floor(before)) return;
-  const line = lineOf(depot), way = findWay(mono, line[SHED - 1], line[SHED - 2], station, heldByOthers(mono, t));
+  const line = lineOf(depot), others = heldByOthers(mono, t), orders = lineOfTrain(mono, t)!.orders;
+  const wayTo = (id: number) => platformsOf(mono, id).flatMap((st) => findWay(mono, line[SHED - 1], line[SHED - 2], st, others) ?? []).sort((a, b) => a.cost - b.cost)[0];
+  let way = wayTo(order.station);
+  // its stop is on the other side of a one-way track: it starts with the first stop it can go to
+  for (let n = 1; !way && n < orders.length; n++) {
+    const at = (t.order + n) % orders.length;
+    if ((way = wayTo(orders[at].station))) t.order = at;
+  }
   delete t.by;
   if (!way) return void (t.why = "no_way");
   const go: MonoTrain = { ...t, tiles: [...line.slice(0, SHED), ...way.path], at: SHED - 0.5 - EPS, clear: SHED - 1 }, inTheWay = heldByOthers(mono, t);
@@ -214,10 +221,10 @@ function stepTrain(c: Ctx, mono: Mono, t: MonoTrain, dt: number): void {
     t.why = "no_way";
     return;
   }
-  const order = orderOf(mono, t), station = mono.stations.find((s) => s.id === order?.station);
+  const order = orderOf(mono, t), station = mono.stations.find((s) => s.id === order?.station), platforms = platformsOf(mono, order?.station);
   // without a stop to go to: the nearest depot
   const into = entering(mono, t), depots = () => mono.stations.filter((s) => s.kind === "depot");
-  const to = into ? [into] : station && !t.turn ? [station] : depots();
+  const to = into ? [into] : station && !t.turn ? platforms : depots();
   if (!to.length) {
     t.why = lineOfTrain(mono, t) && !t.home ? "no_orders" : "no_line";
     t.waiting = false;
@@ -225,7 +232,7 @@ function stepTrain(c: Ctx, mono: Mono, t: MonoTrain, dt: number): void {
     roll(mono, t, t.speed ? t.clear + 0.5 - EPS : t.at, speed, dt);
     return;
   }
-  if (t.waiting && (!station || mono.track[t.tiles[headOf(t)]].station !== station.id)) t.waiting = false, t.waited = 0;
+  if (t.waiting && (!station || !platforms.some((p) => p.id === mono.track[t.tiles[headOf(t)]].station))) t.waiting = false, t.waited = 0;
   if (t.waiting) {
     delete t.by;
     t.waited += dt;
