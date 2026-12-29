@@ -71,7 +71,7 @@ export function givesOfKind(rules: Rules, k: GrowKind): Gives | undefined {
   // a porch that houses nothing is an improvement of the quarter, not a workshop
   if (isGate(k) && !g.capacity) return "quarter";
   const does = work && ofBuild(rules, work);
-  if (work ? does === "work" : g.hands || g.grove) return "work";
+  if (work ? does === "work" : g.hands) return "work";
   if (g.capacity) return "store";
   // a boost grown in a quarter is told by that quarter
   return does === "global" ? "quarter" : does;

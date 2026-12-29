@@ -193,7 +193,6 @@ function giftsOf(k: GrowKind | undefined, kind: (SiteKind & { beds?: number }) |
   if (g.hands) add("hands", g.hands, "place d’atelier", "places d’atelier");
   if (g.work?.porters) add("porters", g.work.porters, "porteur", "porteurs");
   else if (g.work) out.push({ what: "work", text: "travail" });
-  if (g.grove) out.push({ what: "grove", text: "plantation" });
   if (k?.seats?.n) add("seats", k.seats.n, "place assise", "places assises");
   if (out.length) return out;
   const plain = kind && kind.gives !== "beds" ? WORDS[kind.gives] ?? ["decor", kind.gives] : k ? WORDS.thing : null;

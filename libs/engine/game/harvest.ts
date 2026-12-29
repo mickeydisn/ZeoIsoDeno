@@ -4,7 +4,6 @@
  */
 import { paceFactor, walkFactor, yieldExtra } from "./quarterBonus.ts";
 import { wayFrom } from "./inside.ts";
-import { groveOf } from "./growing.ts";
 import { limitWhy } from "./limits.ts";
 import { mine } from "./cutPlants.ts";
 import type { Ctx } from "./ctx.ts";
@@ -73,13 +72,15 @@ function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef, mid: Point = centerOf(
   return { alive, coming };
 }
 
+/** Is there water on the straight way from `mid` to `p`? */
+export function crossesWater(c: Ctx, mid: Point, p: Point): boolean {
+  const n = Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y));
+  return !!c.view?.water?.(Array.from({ length: n }, (_, i) => ({ x: Math.round(mid.x + (p.x - mid.x) * (i + 1) / n), y: Math.round(mid.y + (p.y - mid.y) * (i + 1) / n) }))).length;
+}
+
 /** For a part that reaches far: true when the plant is close to its post, or no water lies on the straight way to it. */
 function dryWay(c: Ctx, post: Placed, own: number, mid: Point) {
-  return (p: Point) => !post.part || !c.view?.water || Math.hypot(p.x - mid.x, p.y - mid.y) <= own ||
-    !c.view.water(Array.from({ length: Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y)) }, (_, i) => {
-      const t = (i + 1) / Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y));
-      return { x: Math.round(mid.x + (p.x - mid.x) * t), y: Math.round(mid.y + (p.y - mid.y) * t) };
-    })).length;
+  return (p: Point) => !post.part || Math.hypot(p.x - mid.x, p.y - mid.y) <= own || !crossesWater(c, mid, p);
 }
 
 /**
@@ -93,12 +94,6 @@ function pickPlant(c: Ctx, post: Placed, ex: ExtractorDef, cit: Citizen) {
   const own = post.part ? buildOf(c.rules, post.build)!.extractor!.radius : ex.radius, mid = centerOf(post);
   const dry = dryWay(c, post, own, mid);
   let alive: Plant[] = [], coming = false, free: Plant | undefined;
-  // a part takes first what grows on the plantations of its own building
-  const of = post.part && c.s.placed.find((q) => q.id === post.part!.of), plots = of ? new Set(groveOf(of).map((t) => tileKey(t.x, t.y))) : null;
-  if (plots?.size) {
-    const own = plantsOf(c, post, ex).alive.find((p) => plots.has(tileKey(p.x, p.y)) && !taken.has(tileKey(p.x, p.y)));
-    if (own) return own;
-  }
   for (let radius = Math.min(own, ex.radius);; radius = Math.min(radius * 2, ex.radius)) {
     ({ alive, coming } = plantsOf(c, post, { ...ex, radius }));
     free = alive.find((p) => !taken.has(tileKey(p.x, p.y)) && dry(p));

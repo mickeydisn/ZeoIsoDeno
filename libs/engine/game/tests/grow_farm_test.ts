@@ -4,7 +4,7 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { groveOf, growMissing, growRoom } from "../growing.ts";
+import { growMissing, growRoom } from "../growing.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { haulOf } from "../herds.ts";
 import { parse, serialize } from "../save.ts";
@@ -137,20 +137,20 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   let grain = 0;
   for (let i = 0; i < 4 * 400 && !grain; i++) step(), grain += amount(part("reaper").store, "grain") + s.citizens.reduce((n, z) => n + (z.carry?.id === "grain" ? 1 : 0), 0);
   assert(grain > 0, "wheat reaped");
-  for (const k of KINDS) part(k).conf = undefined;
+  // the sower and the reaper only: a person each
+  for (const k of KINDS) part(k).conf = k === "field" || k === "reaper" ? undefined : { off: true };
   placed(pile).store = [{ id: "seed_tree", n: 20 }, { id: "grain", n: 20 }];
   for (let i = 0; i < 4 * 200; i++) step();
   assertEquals([...planted].sort(), ["vox_crops_wheatStageB"]);
 
-  // the wheat grows on the field's own tiles, and nowhere else
-  // not on the sower's house, which came with the field
-  const field = () => part("field"), tiles = () => new Set(groveOf(placed(id)).map((c) => `${c.x},${c.y}`));
-  const own = new Set(field().cells.map((c) => `${c.x},${c.y}`));
-  assert([...tiles()].every((k) => own.has(k)) && [16, 20].includes(own.size) && tiles().size === own.size - 4, `${own.size} ${tiles().size}`);
+  // the sower walks out to plant it on free tiles round its house, farther than the farm's walls
+  const field = () => part("field");
   const sown = () => Object.keys(s.planted ?? {});
-  assert(sown().length > 0 && sown().every((k) => tiles().has(k)), `sown ${sown()} on ${[...tiles()]}`);
-  assertEquals(zoneAt(s, rules, field())!.tiles!.length, tiles().size);
-  // it is cut where it stands, once ripe, then there again
+  const built = new Set(s.placed.flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`)));
+  const zone = zoneAt(s, rules, field())!;
+  assertEquals([zone.radius, field().build], [14, "field"]);
+  assert(sown().length > 0 && sown().every((k) => !built.has(k) && !s.paths[k]), `sown on free ground: ${sown()}`);
+  // the reaper reaches it: it is cut once ripe
   part("reaper").store = [];
   wheat.length = 0;
   const cut = new Set<string>();
@@ -158,15 +158,10 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
     step();
     for (const k of sown()) if (s.hits[k] || s.harvested[k] !== undefined) cut.add(k);
   }
-  assert(cut.size > 0, "cut on its tiles");
-  // a save keeps the plants and the plots; an old farm (no plots written) gets them back
+  assert(cut.size > 0, "planted wheat cut");
   const back = parse(serialize(s)).state!;
   assertEquals(back.planted, s.planted);
-  delete placed(id).grow!.grove;
-  step();
-  assertEquals(placed(id).grow!.grove!.length, field().cells.length - 4);
-  // grown again: the plants stay, and there is more to sow on
-  const had = sown(), before = tiles().size;
+  // grown again: one more sower, 3 tiles farther
   order("field");
-  assert(tiles().size >= before + 12 && had.every((k) => k in s.planted!), "growth keeps the wheat");
+  assertEquals([field().part!.n, zoneAt(s, rules, field())!.radius], [2, 17]);
 });

@@ -1,14 +1,11 @@
 /** The ground a building works: the one answer for the rules and for what the player is shown. Pure. */
 import { centerOf } from "./graph.ts";
-import { groveOf } from "./growing.ts";
 import { extractorOf, planterOf } from "./levels.ts";
 import type { GameState, Placed, Point, Rules } from "./types.ts";
 
 export interface WorkZone {
   mid: Point;
   radius: number;
-  /** The tiles themselves, when it is not the disc round `mid`: the plantations of a growing building. */
-  tiles?: Point[];
 }
 
 /** The tiles within `r` of `mid`. */
@@ -25,9 +22,8 @@ export function zoneAt(s: GameState, rules: Rules, p: Placed): WorkZone | null {
   const def = rules.builds.find((b) => b.id === p.build), mid = centerOf(p);
   const planter = planterOf(def, p);
   if (planter) {
-    // a growing building's nursery plants on its plantations only, however far
-    const of = p.part && s.placed.find((q) => q.id === p.part!.of), grove = of ? groveOf(of) : [];
-    return grove.length ? { mid, radius: Math.max(...grove.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y))), tiles: grove } : { mid, radius: planter.radius };
+    const more = planter.more && s.unlocks.includes(planter.more.needs) ? planter.more.radius : 0;
+    return { mid, radius: planter.radius + more };
   }
   const extractor = extractorOf(def, p);
   if (extractor) return { mid, radius: extractor.radius };

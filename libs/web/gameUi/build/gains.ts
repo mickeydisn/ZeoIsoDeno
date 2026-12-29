@@ -77,7 +77,6 @@ export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain
     if (!has) out.push(...presence(v, work).filter((x) => x.key !== "appeal"));
     out.push(...presence(v, work).filter((x) => x.key === "appeal"));
   }
-  if (g.grove) out.push({ key: "grove", text: "des cases de plantation" });
   const seats = (k.seats ?? work?.seats)?.n;
   if (seats) out.push({ key: "seats", n: seats, text: `${seats} place${s_(seats)} assise${s_(seats)}` });
   return out.length ? out : [{ key: "decor", text: "Décor" }];

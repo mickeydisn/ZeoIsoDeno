@@ -27,7 +27,7 @@ export function roleOf(g: Guide, b: GuideBlock): [icon: string, word: string] {
   if (k?.role) return ROLES[k.role];
   if (w?.workshop?.out.some((o) => g.vials.has(o.id))) return ["study", "Fabrique de fioles"];
   if (w?.extractor) return ["harvest", "Récolte"];
-  if (w?.planter || gives?.grove) return ["grove", "Culture"];
+  if (w?.planter) return ["grove", "Culture"];
   if (w?.workshop) return ["craft", "Atelier"];
   if (w?.school) return ["study", "Recherche"];
   if (gives?.beds || w?.houses) return ["bed", "Logement"];
@@ -103,7 +103,6 @@ export function blockGains(g: Guide, b: GuideBlock): Gain[] {
   if (v.beds) out.push({ icon: "bed", big: `+${v.beds}`, text: n(v.beds, "lit", "lits") });
   if (v.capacity) out.push({ icon: "store", big: `+${number(v.capacity)}`, text: k.accepts ? "places pour" : v.storeAge ? `places pour les objets de l’âge ${v.storeAge}` : "places de stock", items: k.accepts });
   out.push(...buildGains(g, b.work, true));
-  if (v.grove) out.push({ icon: "grove", big: "", text: "Terrain où l’on plante" });
   if (v.hands) out.push({ icon: "hands", big: `+${v.hands}`, text: n(v.hands, "place d’atelier", "places d’atelier") });
   if (v.work?.porters) out.push({ icon: "porters", big: `+${v.work.porters}`, text: n(v.work.porters, "porteur", "porteurs") });
   const seats = k.seats?.n ?? b.work?.seats?.n;

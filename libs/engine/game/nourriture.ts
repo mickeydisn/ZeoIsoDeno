@@ -3,23 +3,21 @@
  *
  *  - `regrowOf`      when a cut plant is back (a wild tree never; a planted one yes);
  *  - `animalsNear`   the wild game of the world, computed from the seed (never stored in the save);
- *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
- *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
+ *  - `withFarm`      the world view of the page plus the planted plants and the game animals.
+ * The nurseries themselves are in planting.ts.
  */
 import { roomFor as storeRoom } from "./stacks.ts";
-import { extractorOf, levelSpeed } from "./levels.ts";
+import { extractorOf } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
-import { fieldPace } from "./weather.ts";
 import { mine } from "./cutPlants.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff } from "./conf.ts";
+import { accepts } from "./conf.ts";
 import { builtTiles } from "./built.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { tilesWithin, zoneAt } from "./zones.ts";
 import { count } from "./inventory.ts";
 import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf } from "./piles.ts";
-import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
+import type { GameState, HarvestRule, Point, Rules, WorldView } from "./types.ts";
 
 /** How much faster planted trees come back at this age. */
 export function regrowPace(s: GameState, rules: Rules): number {
@@ -27,11 +25,15 @@ export function regrowPace(s: GameState, rules: Rules): number {
   return list?.[Math.min(s.age, list.length) - 1] || 1;
 }
 
+/** A planted plant grows, and comes back once cut, so many times faster than the rules say. */
+const PLANTED = 2;
+export const plantedPace = (s: GameState, rules: Rules): number => PLANTED * regrowPace(s, rules);
+
 /** Seconds before the plant at `key` is back, or null (never). Wild plants may follow `rule.wild`. */
 export function regrowOf(s: GameState, rule: HarvestRule, key: string, rules?: Rules): number | null {
   const planted = s.planted !== undefined && key in s.planted;
   if (!planted && rule.wild !== undefined) return rule.wild;
-  return planted && rules && rule.regrow !== null ? rule.regrow / regrowPace(s, rules) : rule.regrow;
+  return planted && rules && rule.regrow !== null ? rule.regrow / plantedPace(s, rules) : rule.regrow;
 }
 
 /** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, the research is not done, or the village has `most` of it). */
@@ -46,7 +48,7 @@ export function bonusOf(s: GameState, rule: HarvestRule): { id: string; n: numbe
 
 /** One chunk of the world is this many tiles wide (a herd lives in a chunk). */
 const CHUNK = 10;
-const SHEET_GAME = "Faune";
+export const GAME_SHEET = "Faune";
 export const GAME_MEAT = "faune_gibier";
 export const GAME_HIDE = "faune_peau";
 
@@ -69,7 +71,7 @@ export function herdAt(seed: number, cx: number, cy: number): Herd | null {
   const n = 3 + Math.floor(rnd() * 4), beasts: Herd["beasts"] = [];
   for (let i = 0; i < n; i++) {
     const x = cx * CHUNK + Math.floor(rnd() * CHUNK), y = cy * CHUNK + Math.floor(rnd() * CHUNK);
-    beasts.push({ x, y, sheet: SHEET_GAME, label: i % 3 === 2 ? GAME_HIDE : GAME_MEAT });
+    beasts.push({ x, y, sheet: GAME_SHEET, label: i % 3 === 2 ? GAME_HIDE : GAME_MEAT });
   }
   // its own draw: the places of the beasts stay the ones of the old saves
   const kind = WILD_KINDS[Math.floor(createRng((seed * 31 + cx * 7907 + cy * 6007) >>> 0)() * WILD_KINDS.length)];
@@ -164,81 +166,6 @@ export function seedComing(c: Ctx, mid: Point, radius: number, item: string): bo
     const [x, y] = k.split(",").map(Number);
     return Math.hypot(x - mid.x, y - mid.y) <= radius && givesItem(harvestRuleFor(c.rules, e.sheet, e.label), item);
   });
-}
-
-/** The free cells around a nursery, nearest first (then by place): nothing built, no path, no plant, not water or a slope. */
-function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
-  const { s } = c;
-  const mid = centerOf(p);
-  const zone = zoneAt(s, c.rules, p)!, r = zone.radius;
-  const taken = new Set<string>();
-  // (only those near enough to matter)
-  if (!zone.tiles) for (const q of s.placed) for (const cell of q.cells) if (Math.abs(cell.x - mid.x) <= r + 1 && Math.abs(cell.y - mid.y) <= r + 1) taken.add(tileKey(cell.x, cell.y));
-  const out: Point[] = [];
-  const open = ({ x, y }: Point) => {
-    const k = tileKey(x, y);
-    if (!(k in s.paths) && !(s.planted && k in s.planted) && !c.view?.blocked?.([{ x, y }])) out.push({ x, y });
-  };
-  // its plantations are inside its building; round it, nothing built is planted
-  if (zone.tiles) zone.tiles.forEach(open);
-  else tilesWithin(mid, r).filter((t) => !taken.has(tileKey(t.x, t.y))).forEach(open);
-  out.sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
-  // a cell holding a live plant (or one that is coming back) is not free; the stump of a wild tree cut for good is
-  const live = new Set<string>();
-  for (const pl of c.view?.near?.(mid.x, mid.y, r + 1) ?? []) {
-    if (pl.sheet === SHEET_GAME) continue;
-    const k = tileKey(pl.x, pl.y);
-    if (s.harvested[k] !== null) live.add(k);
-  }
-  return out.filter((q) => !live.has(tileKey(q.x, q.y)));
-}
-
-const hasSeed = (c: Ctx, item: string) => c.s.placed.some((p) => p.built && amountOf(p.store, item) > 0 && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
-
-/** Takes one `item` from the reserves (as the meal does). False: there is none. */
-function takeSeed(c: Ctx, item: string): boolean {
-  for (const p of c.s.placed) {
-    const def = c.rules.builds.find((b) => b.id === p.build);
-    if (!p.built || def?.role !== "depot" || amountOf(p.store, item) < 1) continue;
-    p.store = p.store.map((x) => x.id === item ? { id: x.id, n: x.n - 1 } : x).filter((x) => x.n > 0);
-    return true;
-  }
-  return false;
-}
-
-/**
- * The nurseries work while the village has people: every `60 / perMin` seconds (faster fed, like the posts)
- * one seed from the reserves goes into a free cell of the zone. The plant can be cut after `grow` seconds
- * (a wild plant under it that was cut for good is replaced). Nothing happens without a world view.
- */
-export function stepNurseries(c: Ctx, dt: number, speed: number) {
-  const { s, rules } = c;
-  if (!c.view?.near || !s.citizens.length) return;
-  for (const p of s.placed) {
-    const def = rules.builds.find((b) => b.id === p.build);
-    const pl = def?.planter;
-    if (!p.built || !pl || isOff(p)) continue;
-    // a nursery or a field made bigger plants faster, as a post made bigger cuts faster
-    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop) * (p.part?.n ?? 1);
-    const every = 60 / pl.perMin;
-    if (p.cycle < every) continue;
-    // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)
-    p.cycle = every;
-    if (!hasSeed(c, pl.item)) continue;
-    const cell = freeCells(c, p, def).at(0);
-    if (!cell) {
-      p.cycle = Math.max(0, every - 2); // no room: it looks again in 2 seconds
-      continue;
-    }
-    takeSeed(c, pl.item);
-    const grow = pl.grow / regrowPace(s, rules);
-    const k = tileKey(cell.x, cell.y);
-    s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + grow, sheet: pl.sheet, label: pl.label } };
-    delete mine(s, "harvested")[k];
-    delete mine(s, "hits")[k];
-    p.cycle = 0;
-    c.events.push({ type: "planted", x: cell.x, y: cell.y, sheet: pl.sheet, label: pl.label, t: s.time + grow });
-  }
 }
 
 /** Pieces in the pocket that opens again in a worked-out seam. */

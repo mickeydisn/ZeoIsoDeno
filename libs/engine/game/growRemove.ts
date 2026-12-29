@@ -14,7 +14,7 @@ import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowAsk, GrowsDef } from "./growTypes.ts";
 import { isWayKind } from "./growFree.ts";
-import { giveBack, askOf, askUnits, clearPlants, defOf, fits, growCost, type GrowGround, growRoom, growsOf, heldOf, kindOf, merged, settledOf, stowStacks, takeTiles, tuneParts, unitsOf, where, sown } from "./growing.ts";
+import { giveBack, askOf, askUnits, clearPlants, defOf, fits, growCost, type GrowGround, growRoom, growsOf, heldOf, kindOf, merged, settledOf, stowStacks, takeTiles, tuneParts, unitsOf, where } from "./growing.ts";
 import { lodgedAt } from "./homes.ts";
 import { nameOf } from "./rules.ts";
 import { type RoomContext, roomContext } from "./quarterRoom.ts";
@@ -299,7 +299,6 @@ export function cutDone(c: Ctx, p: Placed, answer: GrowAnswer): void {
   grow.cuts = (grow.cuts ?? 0) + 1;
   let from = answer.grown.length - u.tiles.reduce((a, n) => a + n, 0);
   const cells = u.tiles.map((n) => grow.grown.slice(from, from += n));
-  if (grow.grove) grow.grove = rest.flatMap((k, i) => kindOf(g, k)?.gives?.grove ? sown(grow, cells[i].map((t): [number, number] => [t[0], t[1]])) : []);
   if (seated) grow.seats = rest.flatMap((k, i): [string, number, number][] => kindOf(g, k)?.seats && cells[i].length ? [[k, cells[i][0][0], cells[i][0][1]]] : []);
   // a part closes: its people are free, with nothing in their hands
   // what was brought for the improvement of a part that closes

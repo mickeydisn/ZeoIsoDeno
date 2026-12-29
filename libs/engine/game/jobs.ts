@@ -15,6 +15,7 @@ import { putDown, release } from "./leaving.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
 import { seedComing } from "./nourriture.ts";
+import { hasSeed } from "./planting.ts";
 import { gradeOf, GRADE_SPEED, suits } from "./skills.ts";
 import { homeGift, tradeAge } from "./dwellers.ts";
 import type { Citizen, GameState, Placed, Rules, Why } from "./types.ts";
@@ -42,7 +43,7 @@ export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
 // ---------- jobs ----------
 
 /** The jobs of the camp: posts, workshops and relays (the carriers' base). */
-const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school", "trade"];
+const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school", "trade", "nursery"];
 
 export const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? "") || !!buildOf(c.rules, p.build)?.shop));
 
@@ -56,6 +57,7 @@ function isOpen(c: Ctx, p: Placed): boolean {
 export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
   if (!reachable(c, cit.home).has(post.id)) return { why: why("no_path_home", { build: def.name }) };
+  if (def.planter && !hasSeed(c, def.planter.item)) return { why: why("no_seed", { item: c.rules.items.find((i) => i.id === def.planter!.item)!.name }) };
   if (def.role !== "post") return { depot: null };
   const ex = extractorOf(def, post)!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };

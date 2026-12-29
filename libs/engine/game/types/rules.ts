@@ -100,12 +100,12 @@ export type BuildRole =
   | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
-  | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
+  | "nursery" // its people plant `planter.item` seeds on the free tiles around it (trees, wheat)
   | "launchpad"
   | "trade" // the trading post of a storage quarter (tradeRoutes.ts)
   | "other";
 
-/** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
+/** A nursery: its people take one `item` from the reserves per plant and plant it on a free tile of its zone (planting.ts). */
 export interface PlanterDef {
   /** The seed eaten (an item). */
   item: string;
@@ -115,7 +115,9 @@ export interface PlanterDef {
   /** Plants put in the ground per minute. */
   perMin: number;
   radius: number;
-  /** Seconds a seed takes to become a plant that can be cut (the seasons will change it later). */
+  /** A research that sends its people farther, and by how many tiles. */
+  more?: { needs: string; radius: number };
+  /** Seconds a seed takes to become a plant that can be cut, before the pace of planted plants (`plantedPace`). */
   grow: number;
   /** A field: it follows the weather and stops in winter (from `settings.needsFrom`). */
   winterStop?: boolean;

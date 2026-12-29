@@ -79,6 +79,6 @@ Deno.test("a price that asks for what it makes, or for a later age, is seen", ()
 
 Deno.test("no research is paid for nothing: the one that opens a workshop, or a single piece, closes a block somewhere", () => {
   const kinds = rules.builds.filter((b) => b.grows && !b.hidden).flatMap((b) => b.grows!.kinds), own = (id: string) => !rules.builds.find((b) => b.id === id)!.hidden;
-  const empty = rules.unlocks.filter((u) => !u.start && (u.id.startsWith("piece_") || u.effects.builds?.length) && !u.effects.builds?.some(own) && !kinds.some((k) => k.unlock === u.id));
+  const empty = rules.unlocks.filter((u) => !u.start && (u.id.startsWith("piece_") || u.effects.builds?.length) && !u.effects.builds?.some(own) && !kinds.some((k) => k.unlock === u.id) && !rules.builds.some((b) => b.planter?.more?.needs === u.id));
   assertEquals(empty.map((u) => u.id), []);
 });

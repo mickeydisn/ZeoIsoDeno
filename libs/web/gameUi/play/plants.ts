@@ -58,7 +58,7 @@ export class PlantKeeper {
   /** The plants under the buildings and the paths are hidden, and come back when these go. */
   syncCovered(s: GameState): void {
     // nothing built, dug nor paved since the last look (these lists are replaced, never changed in place)
-    const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells, p.grow?.grove])], at = performance.now();
+    const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells])], at = performance.now();
     if (at - this.lookedAt < Math.max(LOOK_AGAIN, this.lookCost * 200) && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
     this.seen = now, this.lookedAt = at;
     const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);

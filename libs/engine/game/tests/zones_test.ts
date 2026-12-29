@@ -22,9 +22,9 @@ Deno.test("every part with a zone: shown as the rules work it, and after an orde
       const work = k.gives?.work, of = work && rules.builds.find((q) => q.id === work.build);
       if (!of || !(of.extractor || of.planter || of.haul)) continue;
       seen.push(`${b.id}/${k.id}`);
-      for (const grove of [undefined, ...of.planter ? [[[5, 5], [6, 5]]] : []]) {
+      {
         let s: GameState = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
-        const grow = (n: number, order?: object) => ({ seed: 1, level: 0, names: ["x"], grown: [[0, 0, 0, 0, 0]], closed: [], done: [{ kind: k.id, n }], ...(grove ? { grove } : {}), ...(order ? { order } : {}) });
+        const grow = (n: number, order?: object) => ({ seed: 1, level: 0, names: ["x"], grown: [[0, 0, 0, 0, 0]], closed: [], done: [{ kind: k.id, n }], ...(order ? { order } : {}) });
         s.placed = [
           placed(1, b.id, [{ x: 0, y: 0 }], { grow: grow(1, { units: [{ kind: k.id, n: 1 }], got: [] }) }),
           placed(2, partBuild(rules, b.id, k.id, work!.build), square(3, 0), { part: { of: 1, kind: k.id, n: 1 } }),
@@ -32,7 +32,7 @@ Deno.test("every part with a zone: shown as the rules work it, and after an orde
         const check = () => {
           const zone = zoneAt(s, rules, s.placed[1])!, solid = growZones(s, rules, 1, k.id).filter((z) => !z.dashed);
           assertEquals(solid.length, 1, `${b.id} ${k.id}`);
-          assertEquals(keys(zoneTiles(solid[0])), keys(zone.tiles ?? tilesWithin(zone.mid, zone.radius)), `${b.id} ${k.id}`);
+          assertEquals(keys(zoneTiles(solid[0])), keys(tilesWithin(zone.mid, zone.radius)), `${b.id} ${k.id}`);
           return zone;
         };
         check();
@@ -42,9 +42,9 @@ Deno.test("every part with a zone: shown as the rules work it, and after an orde
         s.placed[1].part!.n = 2;
         s = reduce(s, { type: "tick", dt: 0.1 }, rules).state;
         const after = check();
-        if (!grove && work!.radius) assertEquals(after.radius, preview, `${b.id} ${k.id}: the preview`);
+        if (work!.radius) assertEquals(after.radius, preview, `${b.id} ${k.id}: the preview`);
         const spots = layerSpots("coverage", s, rules).filter((q) => !("square" in q));
-        if (!grove && spots.length) assert(spots.some((q) => q.x === after.mid.x + 0.5 && q.y === after.mid.y + 0.5 && q.r === after.radius), `${b.id} ${k.id}: the map`);
+        if (spots.length) assert(spots.some((q) => q.x === after.mid.x + 0.5 && q.y === after.mid.y + 0.5 && q.r === after.radius), `${b.id} ${k.id}: the map`);
       }
     }
   }

@@ -15,7 +15,7 @@
 import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowCell, GrowsDef, GrowState } from "./growTypes.ts";
-import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf, sown } from "./growing.ts";
+import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
 import { growSequence } from "./growRemove.ts";
 import { capacityOf, itemAge } from "./levels.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
@@ -187,8 +187,6 @@ export function redoDone(c: Ctx, p: Placed, answer: GrowAnswer): void {
   delete grow.tries;
   if (answer.gate !== undefined && answer.gate >= 0 && answer.gate < 4) grow.gate = answer.gate;
   takeTiles(c, p, answer);
-  const plots = kept.flatMap((k) => kindOf(g, k.kind)?.gives?.grove ? k.cells : []).map((t): [number, number] => [t[0], t[1]]);
-  if (plots.length) grow.grove = sown(grow, plots);
   reseat(c, p, kept);
   grow.done = merged(kept.map((k) => k.kind));
   grow.tiles = kept.map((k) => k.cells.length);

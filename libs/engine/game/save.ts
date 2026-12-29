@@ -511,7 +511,6 @@ function savedGrow(v: unknown): { grow?: GrowState } {
       ...savedRelief(v.relief, cells(v.grown).length + cells(v.closed).length),
       ...(isObject(v.flag) && Number.isInteger(v.flag.x) && Number.isInteger(v.flag.y) ? { flag: { x: v.flag.x as number, y: v.flag.y as number } } : {}),
       ...(Array.isArray(v.seats) ? { seats: v.seats.filter((k): k is [string, number, number] => Array.isArray(k) && k.length === 3 && typeof k[0] === "string" && Number.isInteger(k[1]) && Number.isInteger(k[2])) } : {}),
-      ...(Array.isArray(v.grove) ? { grove: v.grove.filter((k): k is [number, number] => Array.isArray(k) && k.length === 2 && k.every(Number.isInteger)) } : {}),
       done: counts(v.done),
       ...(Array.isArray(v.tiles) && v.tiles.every((n) => Number.isInteger(n) && n >= 0) ? { tiles: v.tiles as number[] } : {}),
       ...(Number.isInteger(v.cuts) ? { cuts: v.cuts as number } : {}),

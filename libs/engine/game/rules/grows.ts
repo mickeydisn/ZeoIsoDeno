@@ -73,7 +73,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         ...(v.most !== undefined ? { most: Math.floor(r.num(v.most, `${kw}.most`, 8, 1, 50)) } : {}),
         ...kindRule(r, v, kw, itemIds),
         ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
-        ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.hands !== undefined ? { hands: Math.floor(r.num(gives.hands, `${kw}.gives.hands`, 1, 1, 20)) } : {}), ...dwellerDef(r, gives, `${kw}.gives`), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
+        ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.hands !== undefined ? { hands: Math.floor(r.num(gives.hands, `${kw}.gives.hands`, 1, 1, 20)) } : {}), ...dwellerDef(r, gives, `${kw}.gives`), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}) } } : {}),
       }];
     }),
   };

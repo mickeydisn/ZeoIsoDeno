@@ -14,13 +14,13 @@ import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** The roles where a citizen works (they can be switched off and given a priority). */
-const WORKING = ["post", "workshop", "relay", "school", "trade"];
+const WORKING = ["post", "workshop", "relay", "school", "trade", "nursery"];
 
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef, p?: Placed): number => {
   // a trading post: the merchants its routes ask for
   if (def.role === "trade") return (p?.trade ?? []).reduce((n, r) => n + r.workers, 0);
-  const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
+  const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.role === "nursery" || def.workshop ? 1 : def.shop ? 2 : 0);
   // the carriers a relay part brings itself
   if (p?.part?.porters !== undefined) return p.part.porters;
   // a part of a growing building: one place for each unit grown (a school: the places of one school for each)

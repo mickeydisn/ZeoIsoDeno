@@ -747,13 +747,14 @@
         "sheet": "VoxTree",
         "label": "vox_tree_oak",
         "perMin": 4,
-        "radius": 6,
+        "radius": 14,
+        "more": { "needs": "piece_grove", "radius": 4 },
         "grow": 200
       }
     },
     {
       "id": "field",
-      "name": "Champ de blé",
+      "name": "Semeur de blé",
       "building": "cabane_a",
       "look": "cabane_a",
       "role": "nursery",
@@ -767,7 +768,7 @@
         "sheet": "VoxFlower",
         "label": "vox_crops_wheatStageB",
         "perMin": 4,
-        "radius": 4,
+        "radius": 14,
         "grow": 120
       }
     },
@@ -1536,16 +1537,16 @@
           },
           {
             "id": "field",
-            "name": "Champ de blé",
-            "text": "Le blé des réserves pousse sur ses cases. Chaque agrandissement ajoute des cases.",
-            "target": "field",
+            "name": "Semeur de blé",
+            "text": "Son semeur prend du blé aux réserves et va le planter sur une case libre des alentours. Chaque agrandissement : une personne de plus, 3 cases plus loin.",
+            "target": "sower",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "unlock": "semailles",
-            "gives": { "work": { "build": "field" }, "grove": true },
+            "gives": { "work": { "build": "field", "radius": 3 } },
             "branch": "crops"
           },
           {
@@ -1727,7 +1728,7 @@
           {
             "id": "nursery",
             "name": "Pépinière",
-            "text": "Plante des arbres pour tes bûcherons : dans les plantations du camp s’il en a, sinon autour de lui. Un arbre planté repousse après la coupe, un arbre sauvage non. Chaque agrandissement : plante plus vite, 3 tuiles plus loin.",
+            "text": "Son pépiniériste prend une graine aux réserves et va planter un arbre sur une case libre des alentours ; tes bûcherons le coupent. Un arbre planté repousse après la coupe. Chaque agrandissement : un pépiniériste de plus, 3 cases plus loin.",
             "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
@@ -1741,62 +1742,47 @@
             "asks": ["wood"]
           },
           {
-            "id": "grove",
-            "name": "Plantation d'arbres",
-            "text": "La pépinière du camp plante ses arbres ici, et nulle part ailleurs ; tes bûcherons les coupent. Sans plantation, elle plante autour du camp.",
-            "target": "grove",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
-            "seconds": 10,
-            "unlock": "piece_grove",
-            "gives": { "grove": true },
-            "branch": "forest",
-            "asks": ["nursery"]
-          },
-          {
             "id": "flax_field",
-            "name": "Linière",
-            "text": "Sème du lin sur ses parcelles ; les cueilleurs de lin le ramassent.",
-            "target": "grove",
+            "name": "Pépinière de lin",
+            "text": "Prend du lin aux réserves et va le planter pour les cueilleurs de lin, sur une case libre des alentours. Chaque agrandissement : une personne de plus, 3 cases plus loin.",
+            "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [{ "n": 4, "id": "wood" }, { "n": 1, "id": "rope" }],
             "seconds": 10,
             "unlock": "culture_flax_field",
-            "gives": { "work": { "build": "flax_field" }, "grove": true },
+            "gives": { "work": { "build": "flax_field", "radius": 3 } },
             "branch": "plants",
             "asks": ["flax"]
           },
           {
             "id": "fiber_field",
-            "name": "Fibraie",
-            "text": "Sème des herbes à fibres sur ses parcelles.",
-            "target": "grove",
+            "name": "Pépinière de fibres",
+            "text": "Va planter des herbes à fibres sur une case libre des alentours. Chaque agrandissement : une personne de plus, 3 cases plus loin.",
+            "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [{ "n": 4, "id": "wood" }, { "n": 1, "id": "rope" }],
             "seconds": 10,
             "unlock": "culture_fiber_field",
-            "gives": { "work": { "build": "fiber_field" }, "grove": true },
+            "gives": { "work": { "build": "fiber_field", "radius": 3 } },
             "branch": "plants",
             "asks": ["fibre"]
           },
           {
             "id": "root_field",
-            "name": "Carré de racines",
-            "text": "Sème des racines sur ses parcelles.",
-            "target": "grove",
+            "name": "Pépinière de racines",
+            "text": "Va planter des racines sur une case libre des alentours. Chaque agrandissement : une personne de plus, 3 cases plus loin.",
+            "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [{ "n": 4, "id": "wood" }, { "n": 1, "id": "rope" }],
             "seconds": 10,
             "unlock": "culture_root_field",
-            "gives": { "work": { "build": "root_field" }, "grove": true },
+            "gives": { "work": { "build": "root_field", "radius": 3 } },
             "branch": "plants",
             "asks": ["roots"]
           },
@@ -2325,7 +2311,7 @@
     { "id": "school", "upgrades": ["grow_research1", "grow_research2"] },
     {
       "id": "flax_field",
-      "name": "Linière",
+      "name": "Pépinière de lin",
       "building": "cabane_a",
       "look": "cabane_a",
       "role": "nursery",
@@ -2338,13 +2324,13 @@
         "sheet": "VoxFlower",
         "label": "vox_flower_purpleA",
         "perMin": 8,
-        "radius": 5,
+        "radius": 14,
         "grow": 60
       }
     },
     {
       "id": "fiber_field",
-      "name": "Fibraie",
+      "name": "Pépinière de fibres",
       "building": "cabane_a",
       "look": "cabane_a",
       "role": "nursery",
@@ -2357,13 +2343,13 @@
         "sheet": "VoxFlower",
         "label": "vox_plant_bushSmall",
         "perMin": 6,
-        "radius": 5,
+        "radius": 14,
         "grow": 90
       }
     },
     {
       "id": "root_field",
-      "name": "Carré de racines",
+      "name": "Pépinière de racines",
       "building": "cabane_a",
       "look": "cabane_a",
       "role": "nursery",
@@ -2376,7 +2362,7 @@
         "sheet": "VoxFlower",
         "label": "vox_mushroom_red",
         "perMin": 5,
-        "radius": 5,
+        "radius": 14,
         "grow": 120
       }
     },
@@ -2394,7 +2380,8 @@
         "sheet": "VoxTree",
         "label": "vox_tree_pineRoundA",
         "perMin": 4,
-        "radius": 5,
+        "radius": 14,
+        "more": { "needs": "piece_grove", "radius": 4 },
         "grow": 200
       },
       "hidden": true
@@ -2804,8 +2791,8 @@
     {
       "id": "m_grove",
       "line": "minute",
-      "text": "Recherche « Plantation d’arbres », puis donne deux plantations à ta pépinière.",
-      "when": { "type": "grown", "build": "grow_harvest1", "n": 2, "kind": "grove" },
+      "text": "Recherche « Les grandes tournées », puis agrandis ta pépinière : deux pépiniéristes.",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 2, "kind": "nursery" },
       "next": "g_house"
     },
     {
@@ -3022,7 +3009,7 @@
     {
       "id": "graines",
       "name": "Les graines",
-      "text": "Les arbres coupés laissent des graines. La pépinière de ton Camp de récolte les plante : les arbres ne repoussent que là.",
+      "text": "Les arbres coupés laissent des graines. Le pépiniériste de ton Camp de récolte va les planter autour.",
       "cost": [{ "id": "tablet", "n": 6 }],
       "needs": ["maison_savoir"],
       "age": 2,
@@ -3032,7 +3019,7 @@
     {
       "id": "semailles",
       "name": "Les semailles",
-      "text": "Un champ pour ta Ferme : le blé des réserves s'y sème.",
+      "text": "Un semeur pour ta Ferme : il va planter le blé des réserves autour d'elle.",
       "cost": [{ "id": "tablet", "n": 3 }],
       "needs": ["graines"],
       "age": 2,
@@ -3275,8 +3262,8 @@
     },
     {
       "id": "piece_grove",
-      "name": "Plantation d'arbres",
-      "text": "De jeunes arbres plantés près du camp.",
+      "name": "Les grandes tournées",
+      "text": "Les pépiniéristes partent plus loin : 4 cases de plus pour planter les arbres.",
       "cost": [{ "id": "bark", "n": 4 }],
       "needs": ["camp_recolte", "graines"],
       "age": 2,
@@ -3306,7 +3293,7 @@
     },
     {
       "id": "culture_flax_field",
-      "name": "La linière",
+      "name": "Semer le lin",
       "text": "Le lin se sème.",
       "cost": [{ "n": 3, "id": "tablet" }],
       "needs": ["graines", "camp_lin"],
@@ -3316,7 +3303,7 @@
     },
     {
       "id": "culture_fiber_field",
-      "name": "La fibraie",
+      "name": "Semer les fibres",
       "text": "Les herbes à fibres se sèment.",
       "cost": [{ "n": 3, "id": "tablet" }],
       "needs": ["graines"],
@@ -3326,7 +3313,7 @@
     },
     {
       "id": "culture_root_field",
-      "name": "Le carré de racines",
+      "name": "Semer les racines",
       "text": "Les racines se sèment.",
       "cost": [{ "n": 3, "id": "tablet" }],
       "needs": ["graines"],

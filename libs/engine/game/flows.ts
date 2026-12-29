@@ -7,7 +7,6 @@
  * Pure: it only reads the state. The numbers are measured over the last minute
  * (`settings.windowSeconds`), not promised by the rules.
  */
-import { groveOf } from "./growing.ts";
 import { limitWhy } from "./limits.ts";
 import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
@@ -187,6 +186,15 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, v
   return out;
 }
 
+/** The state of a place where people go out to work: stopped when nobody can. */
+function atWork(s: GameState, p: Placed, ok: BuildingFlow, stopped: (why: Why) => BuildingFlow): BuildingFlow {
+  const crew = s.citizens.filter((z) => z.job === p.id);
+  if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok;
+  // nobody works here: the first citizen without a job tells why, else nobody lives here yet
+  const idle = s.citizens.find((z) => z.job === null && z.why);
+  return stopped(idle?.why ?? { code: "no_citizen" });
+}
+
 function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
   const ex = extractorOf(def, p);
@@ -216,19 +224,12 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     if (p.empty && def.extractor && p.empty === goneCode(def.extractor)) return stopped(goneWhy(rules, def.extractor));
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
     if (p.enough) return stopped(limitWhy(rules, p, s));
-    const crew = s.citizens.filter((z) => z.job === p.id);
-    if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work
-    // nobody works here: the first citizen without a job tells why, else nobody lives here yet
-    const idle = s.citizens.find((z) => z.job === null && z.why);
-    return stopped(idle?.why ?? { code: "no_citizen" });
+    return atWork(s, p, ok, stopped);
   }
   if (def?.planter) {
-    // a field sows from the reserves: without a first seed it stays bare
+    // a nursery sows from the reserves: without a first seed it stays bare
     const seed = def.planter.item;
-    // a growing building's nursery plants on its plantations only: all taken, it waits
-    const of = p.part && s.placed.find((q) => q.id === p.part!.of), grove = of ? groveOf(of) : [];
-    if (grove.length && grove.every((t) => s.planted?.[tileKey(t.x, t.y)])) return stopped({ code: of && buildOf(rules, of.build)?.grows?.kinds.find((k) => k.id === p.part!.kind)?.gives?.grove ? "plot_full" : "grove_full" });
-    if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return ok;
+    if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return atWork(s, p, ok, stopped);
     return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
   }
   if (def?.role === "depot") {

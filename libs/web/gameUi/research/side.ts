@@ -182,7 +182,6 @@ function gives(rules: Rules, p: Piece): string[] {
     g.hands ? `${g.hands} place${g.hands > 1 ? "s" : ""} de travail` : "",
     g.capacity ? `${g.capacity} places de réserve en plus` : "",
     work ? `Travail : ${work.name}` : "",
-    g.grove ? "Des arbres à couper" : "",
     typeof n === "number" ? `${n} place${n > 1 ? "s" : ""} assise${n > 1 ? "s" : ""}` : "",
   ].filter(Boolean);
 }

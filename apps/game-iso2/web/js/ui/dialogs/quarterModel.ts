@@ -119,7 +119,7 @@ export function zones(v: GrowView): Zone[] {
     if (!k || !zone) return [];
     const [one, more] = k.near === "ore" ? ["gisement", "gisements"] : UNITS[ex?.item ?? ""] ?? ["plante", "plantes"], n = part.supply;
     const text = [
-      zone.tiles ? `${zone.tiles.length} cases de plantation` : `${Math.round(zone.radius)} cases de portée${zone.next > zone.radius ? `, ${Math.round(zone.next)} après la commande` : ""}`,
+      `${Math.round(zone.radius)} cases de portée${zone.next > zone.radius ? `, ${Math.round(zone.next)} après la commande` : ""}`,
       ex && n !== null ? `${n} ${n > 1 ? more : one} à prendre` : "",
       plants ? `plante ${plants.perMin * part.part!.n} fois par minute` : "",
     ].filter(Boolean).join(" · ");

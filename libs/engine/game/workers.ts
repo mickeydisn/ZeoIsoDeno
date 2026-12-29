@@ -37,6 +37,7 @@ import { release } from "./leaving.ts";
 import { reachable } from "./links.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
 import { cut, fromPlant, gather, pieceSeconds, takeFromGround, toPlant } from "./harvest.ts";
+import { sowsAt, stepPlanter } from "./planting.ts";
 import { drop, toDepot } from "./delivery.ts";
 import { build, callFirst, findSite, findWork, toSite } from "./siteHelp.ts";
 import type { Citizen, GameEvent, GameState, Rules } from "./types.ts";
@@ -143,11 +144,12 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "handle":
       return stepPorter(c, cit, dt);
     case "gather":
-      return gather(c, cit, dt);
     case "toPlant":
-      return toPlant(c, cit, dt);
-    case "cut":
-      return cut(c, cit, dt);
+    case "cut": {
+      const at = sowsAt(c, cit);
+      if (at) return stepPlanter(c, cit, at.post, at.pl, dt);
+      return (cit.phase === "gather" ? gather : cit.phase === "cut" ? cut : toPlant)(c, cit, dt);
+    }
     case "fromPlant":
       return fromPlant(c, cit, dt);
     case "toDepot":

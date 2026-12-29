@@ -76,6 +76,7 @@ export function checkBuilds(ctx: RulesCtx): void {
         perMin: r.num(x.perMin, `${w}.planter.perMin`, 3, 0.1, 600),
         radius: r.num(x.radius, `${w}.planter.radius`, 5, 1, 100),
         ...(x.winterStop === true ? { winterStop: true } : {}),
+        ...(isObject(x.more) ? { more: { needs: r.str(x.more.needs, `${w}.planter.more.needs`), radius: r.num(x.more.radius, `${w}.planter.more.radius`, 4, 1, 100) } } : {}),
         grow: r.num(x.grow, `${w}.planter.grow`, 180, 1, 1e7),
       };
     }

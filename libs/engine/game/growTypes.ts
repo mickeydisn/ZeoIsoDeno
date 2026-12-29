@@ -70,7 +70,7 @@ export interface GrowKind extends KindRule {
    * What one unit gives. `hands`: places for people at any workshop of the building, one crew or another (a hall).
    * `dweller`, `dwellerAge`: who lives in its beds, and of what age (absent: as in the building).
    */
-  gives?: { beds?: number; hands?: number; dweller?: Dweller; dwellerAge?: number; capacity?: number; storeAge?: number; work?: GrowWork; grove?: true };
+  gives?: { beds?: number; hands?: number; dweller?: Dweller; dwellerAge?: number; capacity?: number; storeAge?: number; work?: GrowWork };
   /** At most this many units for each yard grown (the kind whose target is "FP"), and this many without one. */
   perYard?: number;
   /**
@@ -182,8 +182,6 @@ export interface GrowState {
   asked?: true;
   /** Times the answer for `redo` met a neighbour that had just grown. Not read back from a save. */
   tries?: number;
-  /** The tiles of the plantations (`gives.grove`), x and y from its start tile. */
-  grove?: [number, number][];
   /** The tiles where people sit (a kind with `seats`): the kind, x and y from its start tile, one for each unit. Absent: grown before there were any. */
   seats?: [string, number, number][];
   /** What it was before it was turned into this one, until its first unit stands: it comes back when there is no room (growFrom.ts). */

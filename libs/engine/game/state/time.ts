@@ -11,12 +11,12 @@ import { stepWolves } from "../wolves.ts";
 import { stepRites } from "../building.ts";
 import { mine, nextDue } from "../cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
-import { stepNurseries, stepRegrowth } from "../nourriture.ts";
+import { stepRegrowth } from "../nourriture.ts";
+import { stepNurseries } from "../planting.ts";
 import { stepOrder } from "../objectives.ts";
 import { openBuilds } from "../rules.ts";
 import { prune } from "../stats.ts";
 import { pruneFlow } from "../conf.ts";
-import { fedFactor } from "../effects.ts";
 import { stepBelts } from "../belts.ts";
 import { stepArms } from "../arms.ts";
 import { stepPower } from "../power.ts";
@@ -66,7 +66,7 @@ export function tick(c: Ctx, dt: number) {
     });
     stepRites(c, step);
     stepPower(c, step); // machines: fuel, then belts and robots after the people
-    stepNurseries(c, step, fedFactor(s, rules));
+    stepNurseries(c, step);
     stepRegrowth(c, step);
     stepWolves(c);
     stepCitizens(c, step);

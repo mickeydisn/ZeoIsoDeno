@@ -88,7 +88,7 @@ export class Tips {
     } else if (def.planter || def.haul) {
       // the same ground the rules work (zones.ts); a part of a growing building is drawn by growZones.ts
       const at = p ?? { build: def.id, x: cells[0].x, y: cells[0].y, cells } as Placed, zone = zoneAt(s, rules, at);
-      if (!(p?.part && this.play.scene.draw.kindZones)) area.push(...zone?.tiles ?? tilesWithin(zone!.mid, zone!.radius));
+      if (!(p?.part && this.play.scene.draw.kindZones)) area.push(...tilesWithin(zone!.mid, zone!.radius));
     } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
       const near = this.linkedTo(s, rules, p);
       if (this.play.scene.draw.lightLinks) links.push(p.cells);

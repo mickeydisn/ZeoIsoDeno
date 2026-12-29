@@ -39,7 +39,7 @@ const folder = (dir: string): Record<string, unknown> =>
 
 /** The quarter grown unit by unit, as the game does it: the yard first, then its own pieces in turn. */
 function grown(g: GrowsDef, cfg: ReturnType<typeof normalizeConfig>, seed: number): { units: number; tiles: LayoutTile[] } | null {
-  const own = g.kinds.filter((k) => !k.way && !k.group && !k.gives?.grove && k.target !== "worker");
+  const own = g.kinds.filter((k) => !k.way && !k.group && k.target !== "worker");
   const yard = own.find((k) => k.id === "yard"), pieces = own.filter((k) => k !== yard).slice(0, SORTS);
   let at: Extract<GrowAnswer, { ok: true }>;
   const first = grow(cfg, { config: g.config, seed, units: [], blocked: [], reach: g.reach });

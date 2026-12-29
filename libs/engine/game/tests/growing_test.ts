@@ -358,7 +358,7 @@ Deno.test("the real working builds: every kind works as a building of its age", 
     assertEquals(ways.map((k) => [k.id, k.way, k.target, k.cost, k.gives]), free, id);
     for (const k of pieces) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
-      assert(k.role || k.id === "yard" || k.id === "worker" || k.gives?.grove || k.gives?.capacity || k.id === "fence" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
+      assert(k.role || k.id === "yard" || k.id === "worker" || k.gives?.capacity || k.id === "fence" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
     }
   }
 });

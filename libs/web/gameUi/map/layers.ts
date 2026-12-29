@@ -71,7 +71,7 @@ export function layerSpots(layer: LayerId, s: GameState, rules: Rules): Spot[] {
     return built.flatMap((p): Spot[] => {
       const zone = zoneAt(s, rules, p), color = "rgba(140, 230, 160, .25)";
       if (!zone) return [];
-      return zone.tiles ? zone.tiles.map((t) => ({ x: t.x + 0.5, y: t.y + 0.5, r: 0.5, square: true, color })) : [{ ...mid(p), r: zone.radius, color }];
+      return [{ ...mid(p), r: zone.radius, color }];
     });
   }
   return [];

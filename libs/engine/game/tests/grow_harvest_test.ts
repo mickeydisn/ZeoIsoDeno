@@ -7,6 +7,7 @@ import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growMissing, growRoom, partReach } from "../growing.ts";
 import { missingBuilds } from "../research.ts";
 import { parse, serialize } from "../save.ts";
+import { zoneAt } from "../zones.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -27,7 +28,7 @@ const view: WorldView = { near: (x, y, r) => flax.filter((p) => Math.hypot(p.x -
 Deno.test("flax and nursery: locked before their research, then the flax is picked and the camp's woodcutters cut what it planted", () => {
   const g = camp.grows!;
   const locked = growRoom(g, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id);
-  assert(["flax", "nursery", "grove"].every((k) => locked.includes(k)), `${locked}`);
+  assert(["flax", "nursery", "flax_field"].every((k) => locked.includes(k)), `${locked}`);
   let s: GameState = newGame(rules, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   Object.assign(s, { age: 2, unlocks: rules.unlocks.filter((u) => (u.age ?? 1) <= 2).map((u) => u.id), placed: [], paths: {} });
   const asks: GrowAsk[] = [], planted: { x: number; y: number }[] = [];
@@ -73,7 +74,9 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
   const nursery = part("nursery_tree"), single = rules.builds.find((b) => b.id === "nursery_tree")!.planter!;
   assertEquals([part("flaxpicker").part!.kind, nursery.part!.n, nursery.part!.radius], ["flax", 2, 3]);
   const reach = partReach(s, rules, nursery)!;
-  assertEquals(reach.radius, single.radius + 3);
+  assertEquals([single.radius, reach.radius], [14, 21]);
+  // the research sends its people farther
+  assertEquals(zoneAt({ ...s, unlocks: [] }, rules, nursery)!.radius + single.more!.radius, zoneAt({ ...s, unlocks: ["piece_grove"] }, rules, nursery)!.radius);
   for (let i = 0; i < 6; i++) {
     const n = s.nextId++;
     s.citizens.push({ id: n, name: `n${n}`, home: huts[i % 3], job: null, depot: null, phase: "idle", x: -(i % 3) * 2, y: -1, carry: null, route: [], leg: 0, timer: 0, why: null });
@@ -82,16 +85,24 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
   placed(pile).store = [{ id: "seed_tree", n: 20 }];
   act({ type: "move", x: 0, y: 3 });
   // the reserve is small: what comes in is noted and taken out
-  let flaxIn = 0, woodIn = 0;
+  let flaxIn = 0, woodIn = 0, walked = false;
+  const sowers = new Set<number>();
   for (let i = 0; i < 4 * 900; i++) {
     // two people for the whole camp: once the flax comes in, it is stopped and they go to the wood
     if (flaxIn && !part("flaxpicker").conf) part("flaxpicker").conf = { off: true };
     step();
+    for (const z of s.citizens) if (z.job === nursery.id) {
+      sowers.add(z.id);
+      if (z.phase === "toPlant" && z.carry?.id === "seed_tree") walked = true;
+    }
     flaxIn += amount(placed(pile).store, "flax"), woodIn += amount(placed(pile).store, "wood");
     placed(pile).store = placed(pile).store.filter((x) => x.id === "seed_tree");
   }
   assert(flaxIn > 0, "flax picked");
   assert(planted.length > 0, "trees planted");
+  assert(sowers.size > 0 && walked, "somebody walked out to plant them");
+  // twice as fast as the rules' seconds
+  assert(Object.values(s.planted!).every((e) => e.t <= s.time + single.grow / 2), "planted trees grow fast");
   const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`)), ...Object.keys(s.paths)]);
   for (const t of planted) {
     assert(Math.hypot(t.x - reach.x, t.y - reach.y) <= reach.radius, "inside its reach");

@@ -718,11 +718,10 @@ function tune(c: Ctx, p: Placed, crew = Infinity): void {
   if (w.worked && p.build === w.build) p.build = partBuild(c.rules, of!.build, p.part!.kind, w.build);
   if (w.porters) p.part!.porters = w.porters * p.part!.n;
   else delete p.part!.porters;
-  keepPlots(c, of!, g!, p);
   if (w.radius && more) p.part!.radius = w.radius * more;
   else delete p.part!.radius;
   reachWild(c, g!, p);
-  reachPlots(c, of!, g!, p);
+  reachPlanted(c, of!, p);
   reachDeposits(c, of!, g!, p);
   trim(c, p, crew);
 }
@@ -736,23 +735,6 @@ function trim(c: Ctx, p: Placed, crew = Infinity): void {
     if (!Object.keys(p.conf).length) delete p.conf;
   }
   if (crew > places) dismiss(c, p, places);
-}
-
-/** Of the tiles of a plantation's units, those sown: the yards are drawn over (`Plot`), not the house that came with them. */
-export function sown(g: GrowState, cells: [number, number][]): [number, number][] {
-  const yards = new Set(g.closed.filter((c) => /Plot\d+$/.test(g.names[c[2]])).map((c) => tileKey(c[0], c[1])));
-  return yards.size ? cells.filter(([x, y]) => yards.has(tileKey(x, y))) : cells;
-}
-
-/**
- * A part that sows on its own tiles (a field: a planter whose kind has `gives.grove`): they are plantations of the
- * building, as those a nursery is given. A farm grown before it was so gets them here.
- */
-function keepPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
-  if (!kindOf(g, p.part!.kind)?.gives?.grove) return;
-  const had = new Set(groveOf(of).map((t) => tileKey(t.x, t.y)));
-  const more = sown(of.grow!, p.cells.filter((t) => !had.has(tileKey(t.x, t.y))).map((t): [number, number] => [t.x - of.x, t.y - of.y]));
-  if (more.length) of.grow!.grove = [...of.grow!.grove ?? [], ...more];
 }
 
 /** A mine reaches from where it stands to the deposits that made it possible, as many as it needs. */
@@ -771,17 +753,17 @@ function reachWild(c: Ctx, g: GrowsDef, p: Placed): void {
   if (more && defOf(c.rules, p.build)?.extractor) p.part!.radius = (p.part!.radius ?? 0) + more;
 }
 
-/** A post of the building reaches every tile its plantations grow what it takes on (the reaper its fields). */
-function reachPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
-  const ex = defOf(c.rules, p.build)?.extractor, plots = ex ? groveOf(of) : [];
-  if (!ex || !plots.length) return;
-  // a field sows what the post takes on; a grove is sown by a kind of its own, the nursery
-  const sows = (k: GrowKind) => k.gives?.work && defOf(c.rules, k.gives.work.build)?.planter;
-  const reaped = g.kinds.some((k) => k.gives?.grove && sows(k) && sows(k)!.item === ex.item) ||
-    g.kinds.some((k) => k.gives?.grove && !k.gives.work) && g.kinds.some((k) => { const pl = sows(k); return !!pl && givesItem(harvestRuleFor(c.rules, pl.sheet, pl.label), ex.item); });
-  if (!reaped) return;
-  const mid = centerOf(p), far = Math.ceil(Math.max(...plots.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y)))) - ex!.radius;
-  if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
+/** A post of the building reaches all that its nurseries plant of what it takes on (the reaper the wheat). */
+function reachPlanted(c: Ctx, of: Placed, p: Placed): void {
+  const ex = defOf(c.rules, p.build)?.extractor;
+  if (!ex) return;
+  const mid = centerOf(p);
+  for (const q of c.s.placed) {
+    const pl = q.part?.of === of.id ? defOf(c.rules, q.build)?.planter : undefined;
+    if (!pl || !givesItem(harvestRuleFor(c.rules, pl.sheet, pl.label), ex.item)) continue;
+    const zone = zoneAt(c.s, c.rules, q)!, far = Math.ceil(Math.hypot(zone.mid.x - mid.x, zone.mid.y - mid.y) + zone.radius) - ex.radius;
+    if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
+  }
 }
 
 /**
@@ -790,10 +772,10 @@ function reachPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
 export function partReach(s: GameState, rules: Rules, part: Placed, units: { kind: string; n: number }[] = []): { x: number; y: number; radius: number; next: number; tiles?: Point[] } | null {
   const zone = zoneAt(s, rules, part), of = part.part && placedOf(s, part.part.of);
   if (!zone) return null;
-  const more = of && !zone.tiles ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
+  const more = of ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
   // a part not tuned yet has not got its reach past the camp: it comes with the order
   const past = more && !part.part!.radius ? AMID[growsOf(rules, of!)!.config] ?? 0 : 0;
-  return { ...zone.mid, radius: zone.radius, next: zone.radius + more + (extractorOf(defOf(rules, part.build), part) ? past : 0), ...(zone.tiles ? { tiles: zone.tiles } : {}) };
+  return { ...zone.mid, radius: zone.radius, next: zone.radius + more + (extractorOf(defOf(rules, part.build), part) ? past : 0) };
 }
 
 /** A post's plants are counted round its middle; with too few it stands all the same (and says so). */
@@ -879,7 +861,6 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
     g.tiles = [...g.tiles ?? [], answer.steps.length];
     shiftUnit(defs, o);
     const cells = answer.steps.map((t): [number, number] => [t.cell[0], t.cell[1]]);
-    if (kindOf(defs, unit)?.gives?.grove) g.grove = [...g.grove ?? [], ...sown(g, cells)];
     // where people will sit: the first tile of each unit (the older units first, as read from their tiles)
     if (kindOf(defs, unit)?.seats) g.seats = [...sat, [unit, ...cells[0]]];
     else if (g.seats) g.seats = sat;
@@ -916,16 +897,13 @@ export function setCells(p: Placed, base = baseCells(p)): void {
 
 /**
  * What stood where the building now is, is gone: the rocks, trees and bushes of the wild for good (nothing is given, and
- * they do not come back when a piece is taken down), what a nursery planted too, but on its plantations. A seam of ore
+ * they do not come back when a piece is taken down), what a nursery planted too. A seam of ore
  * stays under the floor, for the mines around.
  */
 export function clearPlants(c: Ctx, p: Placed): void {
-  clearGround(c.s, c.view, p.cells, new Set(groveOf(p).map((t) => tileKey(t.x, t.y))));
+  clearGround(c.s, c.view, p.cells);
   if (c.view?.near) p.grow!.cleared = true;
 }
-
-/** The tiles a growing building keeps for trees: its nursery plants there and nowhere else. */
-export const groveOf = (p: Placed): Point[] => (p.grow?.grove ?? []).map(([x, y]) => ({ x: p.x + x, y: p.y + y }));
 
 /** What a growing building took besides its own cost: given back when it is dismantled. */
 export function growSpent(rules: Rules, p: Placed): Stack[] {

@@ -35,7 +35,7 @@ import { Effects } from "./effects.ts";
 import { CLIMB } from "./launch/timeline.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
-import { aimThings, offGroves, ringOf, TILE_UP } from "./aim.ts";
+import { aimThings, ringOf, TILE_UP } from "./aim.ts";
 import { BeastsIso } from "./beasts.ts";
 import { boxOf, type Earth, ghostThings, quarterCover, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
@@ -431,7 +431,7 @@ export class SceneIso implements GameScene {
       this.slow = 0;
     },
     // no plant leans over what is built: a tile round it is cleared
-    covered: (s) => [...offGroves(s.placed, s.placed.flatMap((p) => ringOf(p.cells))), ...(this.rules ? this.towns.covered(s, this.rules) : [])],
+    covered: (s) => [...s.placed.flatMap((p) => ringOf(p.cells)), ...(this.rules ? this.towns.covered(s, this.rules) : [])],
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
