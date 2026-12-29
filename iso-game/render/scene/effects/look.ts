@@ -30,6 +30,10 @@ export interface Look {
   ray: Rgb;
   /** The blades of the grass, and where they are crushed. */
   grass: number;
+  /** The wind in the trees. */
+  wind: number;
+  /** The mist lying on the ground. */
+  mist: number;
   /** The shadows the sun throws, 0: none. */
   sun: number;
   /** Where the sun is, tiles; as long as the shadow of a thing one level high. */
@@ -69,6 +73,9 @@ const coveredBy = (mood: SceneMood): number => Math.min(1, (mood.rain ?? 0) + (m
 /** Does the sun throw shadows in this picture? */
 export const sunny = (mood: SceneMood): boolean => mood.hour !== undefined && sunAt(mood.hour).strength * (1 - coveredBy(mood)) > 0.02;
 
+/** The mist of an hour: it rises before dawn and the sun drinks it. */
+export const mistAt = (hour: number): number => step(4.4, 6, hour) * (1 - step(7.6, 9.6, hour));
+
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
@@ -107,6 +114,8 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     rays: 0.1 * k * sun * tone.gold * (1 - night),
     ray: tone.ray,
     grass: Math.min(1.2, 0.35 + 0.65 * k) * (1 - night * 0.4),
+    wind: Math.min(1.3, 0.4 + 0.6 * k) * (1 + 0.5 * (mood.rain ?? 0)),
+    mist: Math.min(1, (0.45 + 0.4 * k) * Math.max(mistAt(mood.hour ?? 13) * (1 - Math.max(mood.rain ?? 0, mood.snow ?? 0) * 0.8), (mood.fog ?? 0) * 0.8)),
     sun: Math.min(0.8, 0.62 * k) * sun * shines,
     sunTo,
   };

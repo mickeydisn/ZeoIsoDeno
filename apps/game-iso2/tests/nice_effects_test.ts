@@ -1,7 +1,7 @@
 /** The player's choice of the beautiful effects: kept, repaired, said in French; its key is free. */
 import { assert, assertEquals } from "@std/assert";
 import { ACTIONS } from "../../../libs/web/gameUi/settings.ts";
-import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, readEffects, SWITCH_KEY } from "../web/js/play/niceEffects.ts";
+import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, PARTS, readEffects, SWITCH_KEY } from "../web/js/play/niceEffects.ts";
 
 const storeOf = (text: string | null) => ({ kept: text, getItem: () => storeOf.last!.kept, setItem(_k: string, v: string) { this.kept = v; } });
 storeOf.last = null as null | { kept: string | null };
@@ -9,14 +9,14 @@ const store = (text: string | null) => storeOf.last = storeOf(text);
 
 Deno.test("a choice never made or broken takes its first values", () => {
   for (const bad of [null, "{", "null", "[]", '{"on":"yes","strength":"huge"}']) assertEquals(readEffects(store(bad)), { ...DEFAULT_EFFECTS }, String(bad));
-  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong", sunShadows: true, liveGrass: true });
+  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { ...DEFAULT_EFFECTS, on: false, strength: "strong" });
 });
 
 Deno.test("kept off, the drawing is not even told; the switch keeps the strength", () => {
   const s = store('{"on":false,"strength":"light"}'), sent: unknown[] = [], fx = new NiceEffects(s, (w) => sent.push(w));
   assertEquals([fx.on, sent], [false, []]);
   fx.toggle();
-  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light", sunShadows: true, liveGrass: true }], { on: true, strength: "light", sunShadows: true, liveGrass: true }]);
+  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ ...DEFAULT_EFFECTS, strength: "light" }], { ...DEFAULT_EFFECTS, strength: "light" }]);
   fx.toggle();
   assertEquals([fx.on, sent.length], [false, 2]);
 });
@@ -51,4 +51,13 @@ Deno.test("the live grass is kept apart from the rest", () => {
   assertEquals(sent[0].liveGrass, true);
   fx.set({ liveGrass: false });
   assertEquals([sent[1].on, sent[1].liveGrass, readEffects(s).liveGrass], [true, false, false]);
+});
+
+Deno.test("each part may be switched off alone, and says what it does", () => {
+  for (const [id, label, note] of PARTS) {
+    assert(label && note, id);
+    const s = store(null), sent: Record<string, unknown>[] = [], fx = new NiceEffects(s, (w) => sent.push({ ...w }));
+    fx.set({ [id]: false });
+    assertEquals([sent[1], readEffects(s)], [{ ...DEFAULT_EFFECTS, [id]: false }, { ...DEFAULT_EFFECTS, [id]: false }]);
+  }
 });

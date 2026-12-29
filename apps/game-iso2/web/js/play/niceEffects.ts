@@ -13,9 +13,19 @@ export const EFFECTS_KEY = "zeoiso-effets";
 export const SWITCH_KEY = "KeyI";
 export const SWITCH_NAME = "I";
 export const EFFECTS_LABEL = "Beaux effets";
-export const SUN_LABEL = "Ombres du soleil";
-export const GRASS_LABEL = "Herbe vivante";
-export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal", sunShadows: true, liveGrass: true };
+
+/** The parts one may switch off alone: their name in SceneEffects, their label, their sentence. */
+type Part = Exclude<keyof SceneEffects, "on" | "strength">;
+export const PARTS: readonly [Part, label: string, note: string][] = [
+  ["sunShadows", "Ombres du soleil", "Elles s'allongent matin et soir. À couper si le jeu ralentit."],
+  ["liveGrass", "Herbe vivante", "Elle bouge avec le vent et garde un moment la trace des pas."],
+  ["treeWind", "Vent dans les arbres", "Les feuillages suivent les mêmes rafales que l'herbe."],
+  ["morningMist", "Brume du matin", "Dans les creux et sur l'eau, jusqu'à ce que le soleil monte."],
+  ["fireflies", "Lucioles", "Les nuits de printemps et d'été, près des arbres et de l'eau."],
+  ["hotAir", "Air chaud", "L'image tremble un peu au-dessus des feux et des cheminées."],
+  ["wetGround", "Sol mouillé", "Des flaques quand il pleut, qui sèchent ensuite."],
+];
+export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal", ...Object.fromEntries(PARTS.map(([id]) => [id, true])) };
 
 const STRENGTHS: [EffectsStrength, string][] = [["light", "Léger"], ["normal", "Normal"], ["strong", "Fort"]];
 
@@ -26,8 +36,7 @@ export function readEffects(store: Pick<SettingsStore, "getItem">): SceneEffects
     return {
       on: typeof raw?.on === "boolean" ? raw.on : DEFAULT_EFFECTS.on,
       strength: STRENGTHS.some(([s]) => s === raw?.strength) ? raw.strength : DEFAULT_EFFECTS.strength,
-      sunShadows: typeof raw?.sunShadows === "boolean" ? raw.sunShadows : DEFAULT_EFFECTS.sunShadows,
-      liveGrass: typeof raw?.liveGrass === "boolean" ? raw.liveGrass : DEFAULT_EFFECTS.liveGrass,
+      ...Object.fromEntries(PARTS.map(([id]) => [id, typeof raw?.[id] === "boolean" ? raw[id] : DEFAULT_EFFECTS[id]])),
     };
   } catch {
     return { ...DEFAULT_EFFECTS };
@@ -41,9 +50,6 @@ export function effectsNote(wanted: SceneEffects, state: SceneToPage["effects"] 
   if (state && state.detail < 2) return "Ils sont allégés pour que le jeu reste fluide.";
   return "Couleurs selon l'heure, eau vivante, lumières, nuages.";
 }
-
-const GRASS_NOTE = "Elle bouge avec le vent et garde un moment la trace des pas.";
-const SUN_NOTE = "Elles s'allongent matin et soir. À couper si le jeu ralentit.";
 
 export class NiceEffects {
   private wanted: SceneEffects;
@@ -101,20 +107,21 @@ export class NiceEffects {
         attrs: { "aria-pressed": "false" },
         onclick: () => this.set({ on: true, strength: id }),
       }, label)));
-    const sun = onOffSwitch(SUN_LABEL, this.wanted.sunShadows !== false, (sunShadows) => this.set({ sunShadows }));
-    const grass = onOffSwitch(GRASS_LABEL, this.wanted.liveGrass !== false, (liveGrass) => this.set({ liveGrass }));
+    const parts = PARTS.map(([id, label, note]) => {
+      const button = onOffSwitch(label, this.wanted[id] !== false, (on) => this.set({ [id]: on }));
+      return { id, button, row: h("div", { class: "zs-row" }, h("label", {}, label), button, h("p", { class: "zs-note" }, note)) };
+    });
     const rowStrength = h("div", { class: "zs-row" }, h("label", {}, "Force"), strength);
-    const rowSun = h("div", { class: "zs-row" }, h("label", {}, SUN_LABEL), sun, h("p", { class: "zs-note" }, SUN_NOTE));
-    const rowGrass = h("div", { class: "zs-row" }, h("label", {}, GRASS_LABEL), grass, h("p", { class: "zs-note" }, GRASS_NOTE));
     const rowPower = h("div", { class: "zs-row" }, h("label", {}, EFFECTS_LABEL), power, note);
     this.paint = () => {
       const on = this.on;
       note.textContent = effectsNote(this.wanted, this.state);
       setOnOff(power, on);
-      setOnOff(sun, this.wanted.sunShadows !== false);
-      setOnOff(grass, this.wanted.liveGrass !== false);
-      sun.disabled = grass.disabled = !on;
-      for (const row of [rowSun, rowGrass]) row.classList.toggle("off", !on);
+      for (const { id, button, row } of parts) {
+        setOnOff(button, this.wanted[id] !== false);
+        button.disabled = !on;
+        row.classList.toggle("off", !on);
+      }
       rowStrength.classList.toggle("off", !on);
       strength.querySelectorAll("button").forEach((b, i) => {
         const picked = on && this.wanted.strength === STRENGTHS[i][0];
@@ -124,6 +131,6 @@ export class NiceEffects {
       });
     };
     this.paint();
-    return [rowPower, rowStrength, rowSun, rowGrass];
+    return [rowPower, rowStrength, ...parts.map((p) => p.row)];
   }
 }

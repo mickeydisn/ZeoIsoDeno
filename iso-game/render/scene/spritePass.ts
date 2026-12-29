@@ -126,6 +126,8 @@ export class SpritePass {
   private patches: Patch[] = [];
   /** The lit windows and fires of this picture: the night leaves them their light. */
   readonly glows: Glow[] = [];
+  /** The fires and chimneys of this picture, four numbers each (effects/pass.ts, `heats`). */
+  readonly heats: number[] = [];
   /** Once the light masks are there: what the lamps light, made with the pictures of the night. */
   faces: LightFaces | null = null;
   /** Px of the scene for one of `faces`. */
@@ -160,7 +162,7 @@ export class SpritePass {
     this.count = 0;
     this.moving = false;
     this.wakeAt = Infinity;
-    this.glows.length = 0;
+    this.glows.length = this.heats.length = 0;
     this.dark = list.mood.night > 0.01;
     this.lit = this.dark || this.sun ? this.faces : null;
     if (this.lit) this.lit.sun = this.sun;
@@ -406,6 +408,7 @@ export class SpritePass {
     const z = this.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
     if (this.trail && s.w === 1 && s.h === 1 && !liftAt(t, now)) this.trail.walk(s.id, x + 0.5, y + 0.5, z, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
+    if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {
       const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
@@ -445,6 +448,12 @@ export class SpritePass {
   /** An animation of `fps` steps a second: the next picture is wanted at its next step, not before. */
   private steps(now: number, fps: number): void {
     this.wakeAt = Math.min(this.wakeAt, (Math.floor(now / 1000 * fps) + 1) * 1000 / fps);
+  }
+
+  /** `x`, `y`: the foot of the flame or of the smoke. */
+  private hot(label: string, x: number, y: number, zoom: number): void {
+    if (label.startsWith("fx_fire")) this.heats.push(x, y - 10 * zoom, 15 * zoom, 1);
+    else if (label.startsWith("fx_smoke")) this.heats.push(x, y, 10 * zoom, 0.7);
   }
 
   private glow(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number): void {

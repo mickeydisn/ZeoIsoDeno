@@ -28,6 +28,16 @@ export interface SceneEffects {
   sunShadows?: boolean;
   /** The grass moves and keeps the trail of who walks; absent: on. */
   liveGrass?: boolean;
+  /** The crowns move with the wind; absent: on. */
+  treeWind?: boolean;
+  /** The mist in the hollows, at dawn; absent: on. */
+  morningMist?: boolean;
+  /** The fireflies of the warm nights; absent: on. */
+  fireflies?: boolean;
+  /** The air trembles over the fires; absent: on. */
+  hotAir?: boolean;
+  /** The rain wets the ground, which dries slowly; absent: on. */
+  wetGround?: boolean;
 }
 export type EffectsStrength = "light" | "normal" | "strong";
 

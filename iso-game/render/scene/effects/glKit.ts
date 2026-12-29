@@ -53,7 +53,8 @@ export class Program {
       if (typeof v === "number") gl.uniform1f(at, v);
       else if (v.length === 2) gl.uniform2f(at, v[0], v[1]);
       else if (v.length === 3) gl.uniform3f(at, v[0], v[1], v[2]);
-      else gl.uniform4f(at, v[0], v[1], v[2], v[3]);
+      else if (v.length === 4) gl.uniform4f(at, v[0], v[1], v[2], v[3]);
+      else gl.uniform4fv(at, v);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

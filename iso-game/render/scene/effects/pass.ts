@@ -10,7 +10,7 @@ import { LandTexture, SIDE } from "./landTexture.ts";
 import type { Look } from "./look.ts";
 import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
 import type { Tops } from "../lightFaces.ts";
-import { BLUR, FINAL, GUIDE, SHINE, SUN } from "./shaders.ts";
+import { BLUR, FINAL, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
 
 /** What one picture is made from. */
 export interface PassInput {
@@ -27,7 +27,12 @@ export interface PassInput {
   tops: Tops | null;
   /** Where the grass was walked on; null: the grass is left as drawn. */
   trail: Trail | null;
-  /** The grass stands still (the player wants fewer moves). */
+  /** The fires, four numbers each: x, y, how wide (px of the scene), how hot (0 to 1). */
+  heats: readonly number[];
+  /** How wet the ground is, and how hard it rains, 0 to 1. */
+  wetness: number;
+  rain: number;
+  /** The grass and the trees stand still (the player wants fewer moves). */
   calm: boolean;
   /** Drawn px by px. */
   pixel: boolean;
@@ -44,6 +49,8 @@ export interface PassInput {
 export const THINGS = 2, KEEP = 4;
 /** The blurred pictures are this much smaller than the canvas. */
 const SOFT = 4;
+/** The mist drifts so slowly that it is drawn again only this often, while the view is still. */
+const HAZE_MS = 130;
 /** Px the shadows of the sun are looked for in, at most. */
 const CAST = 300_000;
 
@@ -56,10 +63,15 @@ export class EffectsPass {
   private blur: Program;
   private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail", WebGLTexture>;
   private sun: Program;
+  private mist: Program;
   private guide: Target;
   /** The shadows of the sun. */
   private cast: Target;
   private soft: [Target, Target];
+  /** The mist, and the view and the time it was drawn for. */
+  private haze: Target;
+  private hazeOf = "";
+  private hazeAt = 0;
   private wide: WebGLSampler;
   private lands: LandTexture | null = null;
   private landOf: SceneLand | null = null;
@@ -76,9 +88,9 @@ export class EffectsPass {
     const card = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
     if (isSoftware(card)) throw new Error(`drawn without a card: ${card}`);
     this.canvas.addEventListener("webglcontextlost", (e) => (e.preventDefault(), lost()));
-    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX)].map((text) => new Program(gl, text));
+    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX), MIST(LEVEL_PX)].map((text) => new Program(gl, text));
     for (const p of programs) p.check();
-    [this.guiding, this.shine, this.blur, this.final, this.sun] = programs;
+    [this.guiding, this.shine, this.blur, this.final, this.sun, this.mist] = programs;
     const { LINEAR, NEAREST, CLAMP_TO_EDGE, REPEAT } = gl;
     this.textures = {
       scene: texture(gl, LINEAR, CLAMP_TO_EDGE),
@@ -94,6 +106,7 @@ export class EffectsPass {
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIDE, SIDE);
     this.guide = new Target(gl, NEAREST);
     this.cast = new Target(gl, LINEAR);
+    this.haze = new Target(gl, LINEAR);
     this.soft = [new Target(gl, LINEAR), new Target(gl, LINEAR)];
     // the same land read softly, between its tiles
     this.wide = gl.createSampler()!;
@@ -136,10 +149,17 @@ export class EffectsPass {
     if (!o.tops) values.sun = 0;
     const near = o.trail && detail > 0 ? closeness(screen) : 0;
     values.grass = look.grass * near;
-    if (near) values.tick = this.trodden(o.trail!, o.now), values.pixel = o.pixel ? 1 : 0, values.breeze = o.calm ? 0 : 1;
+    if (near) values.tick = this.trodden(o.trail!, o.now), values.breeze = o.calm ? 0 : 1;
+    values.pixel = o.pixel ? 1 : 0;
+    if (o.calm) values.wind = 0;
+    values.wetness = o.wetness, values.rain = o.rain, values.mirror = detail === 2 ? 1 : 0;
+    values.heats = detail === 2 && !o.calm ? Math.min(HEATS, o.heats.length / 4) : 0;
+    if (values.heats) values["heat[0]"] = Array.from({ length: HEATS * 4 }, (_, i) => o.heats[i] ?? 0);
+    if (detail < 1) values.mist = values.wind = 0;
+    if (Number(values.mist) > 0.01) this.hazed(o, view, small);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
-    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail }, values);
+    this.final.draw(null, { w, h }, { scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture }, values);
     this.clock.stop();
     gl.flush();
   }
@@ -183,6 +203,18 @@ export class EffectsPass {
       view, size: [screen.w, screen.h], range: [lands.low, lands.high], sunTo: look.sunTo,
       map: [tops.x, tops.y, tops.side], heights: [tops.base, Math.max(tops.highest, -1000)],
     });
+  }
+
+  private hazed({ screen, now, calm }: PassInput, view: number[], small: { w: number; h: number }): void {
+    const { gl } = this, lands = this.lands!, key = `${view} ${small.w} ${small.h} ${lands.version}`;
+    if (key === this.hazeOf && now - this.hazeAt < HAZE_MS) return;
+    this.hazeOf = key, this.hazeAt = now;
+    this.haze.size(small.w, small.h);
+    gl.bindSampler(1, this.wide);
+    this.mist.draw(this.haze, small, { land: this.textures.land, wide: this.textures.land }, {
+      view, size: [screen.w, screen.h], range: [lands.low, lands.high], middle: Math.round(screen.view.z), time: calm ? 0 : now / 1000 % 5000,
+    });
+    gl.bindSampler(1, null);
   }
 
   /** The tile under each pixel, looked for again only when the view or the land changed. */

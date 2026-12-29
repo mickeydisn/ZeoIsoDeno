@@ -19,9 +19,18 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops" | "trail" | "calm"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "tops" | "trail" | "calm" | "heats"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
+
+/** Seconds the rain takes to wet the ground, and the ground to dry. */
+const SOAK = 20, DRY = 45;
+
+/** How wet the ground is `dt` seconds later, under a rain of this strength (0: none). Pure. */
+export function soaked(wet: number, rain: number, dt: number): number {
+  const most = rain > 0 ? 0.55 + 0.45 * Math.min(1, rain) : 0;
+  return wet < most ? Math.min(most, wet + dt / SOAK) : Math.max(most, wet - dt / DRY);
+}
 
 /** Milliseconds between two pictures when only the effects move. */
 const REST = 1000 / 31;
@@ -44,6 +53,8 @@ export class SceneEffects {
   private drawn: Drawn | null = null;
   private look: Look | null = null;
   private size = { w: 0, h: 0 };
+  /** How wet the ground is; -1: not known yet, as the sky is now. */
+  private wet = -1;
   /** Pictures a second at most (0: no limit): slower, each may cost more. */
   pace = 0;
   spent = 0;
@@ -64,6 +75,11 @@ export class SceneEffects {
   /** The grass moves and keeps the trails (absent: yes). */
   get liveGrass(): boolean {
     return this.wanted.liveGrass !== false;
+  }
+
+  /** The fireflies of this mood are wanted now. */
+  get fireflies(): boolean {
+    return this.on && this.governor.detail > 0 && this.wanted.fireflies !== false;
   }
 
   /** Of its canvases (what the card keeps of its own is not known). */
@@ -153,6 +169,8 @@ export class SceneEffects {
   end(to: Ctx, drawn: Drawn, now: number, wait?: number): void {
     this.drawn = drawn;
     this.look = (this.pixel ? pixelNightLook : lookAt)(drawn.mood, this.wanted.strength);
+    if (this.wanted.treeWind === false) this.look.wind = 0;
+    if (this.wanted.morningMist === false) this.look.mist = 0;
     this.present(to, now, true, wait);
   }
 
@@ -171,9 +189,12 @@ export class SceneEffects {
   private present(to: Ctx, now: number, whole: boolean, wait?: number): boolean {
     const { pass, scene, small, drawn, look } = this;
     if (!pass || !scene || !small || !drawn || !look) return false;
+    const rain = drawn.mood.rain ?? 0, heats = this.wanted.hotAir === false ? [] : drawn.heats;
+    // a pause does not dry it at once
+    this.wet = this.wanted.wetGround === false ? -1 : this.wet < 0 ? soaked(0, rain, Infinity) : soaked(this.wet, rain, Math.min(1, Math.max(0, now - this.last) / 1000));
     const start = performance.now(), dark = darkOf(this.pixel ? 0 : drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
-      pass.draw({ ...drawn, pixel: this.pixel, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
+      pass.draw({ ...drawn, heats, rain, wetness: Math.max(0, this.wet), pixel: this.pixel, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
       if (pass.lost) throw new Error("the card was taken back");
       to.drawImage(pass.canvas, 0, 0);
     } catch (e) {
@@ -204,6 +225,7 @@ export class SceneEffects {
     this.pass = this.scene = this.stand = this.small = this.grown = this.kept = this.drawn = this.look = null;
     this.keeps = false;
     this.plantsOf = "";
+    this.wet = -1;
     this.last = this.spent = this.pictures = 0;
   }
 }

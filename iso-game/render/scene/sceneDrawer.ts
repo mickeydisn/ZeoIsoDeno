@@ -15,6 +15,7 @@ import { Trail } from "./effects/trail.ts";
 import { SoftLamps } from "./effects/lampLight.ts";
 import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
+import { Fireflies } from "./fireflies.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { FACE_PX, LightFaces } from "./lightFaces.ts";
@@ -86,6 +87,7 @@ export class SceneDrawer {
   /** The steps in the grass, made with the first picture that shows them. */
   private trail: Trail | null = null;
   private calm = false;
+  private fireflies: Fireflies;
   private volumes: Volumes | null = null;
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
@@ -144,6 +146,7 @@ export class SceneDrawer {
     this.items = new ItemPass(this.land, sheets);
     this.marks = new Marks(this.land, sheets);
     this.mood = new MoodPass(this.land);
+    this.fireflies = new Fireflies(this.land);
     this.list = new SceneList(this.ground);
     this.pixel = sheets.scale < 1;
     this.pieces.scale = this.sprites.atlas.scale = sheets.scale;
@@ -319,9 +322,10 @@ export class SceneDrawer {
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
     if (fx) this.effects!.pace = this.pace;
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm }, now, wait);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats }, now, wait);
     lap("marks");
     this.night();
+    if (!this.bare) this.flies(screen, now);
     lap("night");
     if (!turning) this.signs(page, screen, now);
     lap("marks");
@@ -371,6 +375,11 @@ export class SceneDrawer {
   /** Pixel art at night: laid on the finished scene, under the signs. */
   private night(): void {
     if (this.mood.held) this.nights?.apply(this.ctx, this.mood.held);
+  }
+
+  /** The fireflies shine by themselves: over the night. */
+  private flies(screen: SceneScreen, now: number): void {
+    if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel);
   }
 
   /** The screen of a picture of pixel art, in its buffer: the px halve when the view goes far, once the zoom is still. */
@@ -453,6 +462,7 @@ export class SceneDrawer {
     // the effects redrew from the scene without its night
     const start = performance.now();
     this.night();
+    this.flies(screen, now);
     this.spent.night += performance.now() - start;
     this.marks.over(this.ctx, screen, this.list.marks.values(), now);
     this.present();
