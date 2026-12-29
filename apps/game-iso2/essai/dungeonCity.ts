@@ -20,7 +20,7 @@ import { Raster } from "../../../libs/engine/raster/raster.ts";
 
 type V = [number, number, number];
 
-const out = Deno.args[0] ?? new URL("../../quarter-inventory/web/donjons-cite.png", import.meta.url).pathname;
+const out = Deno.args[0] ?? "apps/quarter-inventory/web/donjons-cite.png";
 const seed = Number(Deno.args[1] ?? 3), width = Number(Deno.args[2] ?? 2760);
 
 /** The land the city stands on, the tile of its map under the middle of level 1, and the map levels of one step. */
@@ -28,7 +28,7 @@ const LAND = "M-ABCDEFG", AT: Cell = [62, 70], PER_STEP = 2.9;
 /** The height of one step. */
 const STEP = 1.05;
 
-const folder = new URL("../../../iso-config/generator-map/bois-vallee/", import.meta.url).pathname;
+const folder = "iso-config/generator-map/bois-vallee/";
 const conf = landConf(parseMapFiles(Object.fromEntries(["world", "noise", "relief", "biomes", "items"].map((n) => [n, Deno.readTextFileSync(`${folder}${n}.json`)]))).conf, LAND);
 const SPAN = 384, lvl = generateRegion(conf, { x: AT[0] - SPAN / 2, y: AT[1] - SPAN / 2, size: SPAN, step: 1 }).fields.lvl;
 /** The steps of the ground at a tile of the city: the map about it, its grain smoothed out. */

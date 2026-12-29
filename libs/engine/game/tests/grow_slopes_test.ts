@@ -45,8 +45,14 @@ function town(build: string, land: Land, units: number, flag?: { x: number; y: n
   const first = ask();
   take(first.a, first.q.blocked, `${build} start`);
   let refused = 0;
+  // a stage of the rocket stands on the launch pad, one of each: it is asked only when its place is there
+  const placed = (id: string) => {
+    const of = g.kinds.find((k) => k.id === id)!.target!, onto = family.kinds[[family.alias?.[of] ?? of].flat()[0]]?.onto;
+    const done = unitsOf(p.grow!.done);
+    return !onto || (done.includes(onto.kind) && !done.includes(id));
+  };
   for (let i = 0; i < units; i++) {
-    const next = growRoom(g, p.grow!.done, [], s.unlocks).next, kind = next[(i * 7 + 3) % next.length];
+    const next = growRoom(g, p.grow!.done, [], s.unlocks).next.filter(placed), kind = next[(i * 7 + 3) % next.length];
     if (!kind) break;
     p.grow!.order = { units: [{ kind, n: 1 }], got: [] };
     const was = levelsOf(p), { q, a } = ask();

@@ -61,7 +61,7 @@ export function panelOfBuild(rules: Rules, b: BuildDef): PanelId | undefined {
   if (b.planter) return feeds(rules, b.planter.item) ? "food" : "harvest";
   if (b.role === "post" || b.extractor) return "harvest";
   if (b.workshop) return b.workshop.out.some((o) => eaten(rules).has(o.id)) ? "food" : "work";
-  if (b.role === "depot" || b.role === "relay") return "store";
+  if (b.role === "depot" || b.role === "relay" || b.role === "trade") return "store";
   if (b.role === "table") return "work";
   if (b.role === "nursery") return "harvest";
   // an arm carries; what gives power or speeds the work is of the workshops; the rest is the town's great works

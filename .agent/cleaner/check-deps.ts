@@ -17,7 +17,7 @@ const ALIAS: Record<string, string> = {
   "@iso-engine/": "libs/engine/",
 };
 const GAME_PAGES = ["apps/game-iso2", "apps/quarter-demo"];
-const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent"];
+const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent", ".claude"];
 
 const files: string[] = [];
 async function walk(dir: string) {

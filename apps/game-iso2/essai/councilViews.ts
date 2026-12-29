@@ -9,12 +9,13 @@ import { phaseOf } from "../../../libs/engine/game/clock.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { weatherAt } from "../../../libs/engine/game/weather.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { robotSave } from "../../game-rules/tools/robot_saves.ts";
 import { ISO2_MAP, ISO2_PREFIX } from "../../../libs/web/saves/browserIso2.ts";
 import { Player, wait } from "./player.ts";
 
 const [port, game, code, folder, ...asked] = Deno.args;
-const { save } = JSON.parse(Deno.readTextFileSync(game)), { content } = robotSave(save, code), s = content.save;
+// the robot's game, told to be on the land of that code
+const s = JSON.parse(Deno.readTextFileSync(game)).save;
+s.world = { ...s.world, id: `${ISO2_MAP}-${code}` };
 Deno.mkdirSync(folder, { recursive: true });
 
 interface View {

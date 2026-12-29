@@ -21,8 +21,8 @@ const levels = (kit: string, tile: string) => pictures(kit).filter((a) => a.key.
 
 /** What a full one holds, in the order it is ordered: every kind of its age, and two of the ages before. */
 const SITES: { id: string; court: string; own: Readonly<Record<string, SiteKind>>; kinds: Readonly<Record<string, SiteKind>>; list: string[] }[] = [
-  { id: "grow_craft5", court: "Turntable", own: CRAFT5_KINDS, kinds: CRAFTS5_KINDS, list: "hall5,foundry5,hall5,draw5,hall5,rail5,gate5,engine5,hall5,saw5,crane5,boiler5,hall5,compass5,tool5,thing5,hall5,gear5,pulley5,canteen5,hall5,pipe5,map5,thing5,gate5,pot5,crate5,arm5,hall5,forge3,hall5,thing5,paper4".split(",") },
-  { id: "grow_home5", court: "Plaza", own: HOME5_KINDS, kinds: HOMES5_KINDS, list: "block5,brick5,gate5,corner5,cafe5,brick5,loft5,thing5,block5,lift5,winter5,brick5,garden5,gate5,block5,thing5,corner5,cab5,loft5,brick5,block5,thing5,corner5,gate5,brick5,block5,garden5,cafe5,loft5,town4,step4".split(",") },
+  { id: "grow_craft5", court: "Turntable", own: CRAFT5_KINDS, kinds: CRAFTS5_KINDS, list: "hall5,foundry5,hall5,draw5,hall5,rail5,gate5,engine5,hall5,saw5,crane5,boiler5,hall5,greatforge,compass5,tool5,thing5,hall5,gear5,pulley5,canteen5,hall5,pipe5,map5,thing5,gate5,pot5,crate5,arm5,hall5,forge3,hall5,thing5,paper4".split(",") },
+  { id: "grow_home5", court: "Plaza", own: HOME5_KINDS, kinds: HOMES5_KINDS, list: "block5,brick5,gate5,corner5,cafe5,kiosk,postercolumn,cafetables,brick5,loft5,thing5,block5,lift5,winter5,brick5,garden5,gate5,block5,thing5,corner5,cab5,loft5,brick5,block5,thing5,corner5,gate5,brick5,block5,garden5,cafe5,loft5,town4,step4".split(",") },
 ];
 const AT = [10, 20];
 

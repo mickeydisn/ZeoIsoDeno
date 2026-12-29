@@ -481,7 +481,7 @@
         "kinds": [
           {
             "id": "esplanade7",
-            "name": "Esplanade du compte à rebours",
+            "name": "Place du compte à rebours",
             "text": "La grande place autour du pas de tir.",
             "target": "esplanade7",
             "bias": "radial",

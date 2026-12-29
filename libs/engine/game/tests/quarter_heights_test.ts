@@ -47,7 +47,9 @@ Deno.test("heights: too steep is a cliff and what is too high, not a slope, nor 
 });
 
 Deno.test("heights: the quarters that follow the ground are those laid out about a court from their config", () => {
-  for (const [id, raw] of Object.entries(BUILDINGS)) if (id.startsWith("grow_")) assertEquals(followsGround(id), !!familyOf(normalizeConfig(structuredClone(raw))) && !/^grow_store[1-4]$/.test(id), id);
+  // on one level too: storages 1 to 4 (the ways of so many small stores pass the allowance of a quarter) and the mining
+  // camp (its mines stand on their seams, and following hills leaves a third of its pieces without room)
+  for (const [id, raw] of Object.entries(BUILDINGS)) if (id.startsWith("grow_")) assertEquals(followsGround(id), !!familyOf(normalizeConfig(structuredClone(raw))) && !/^grow_(store[1-4]|mine2)$/.test(id), id);
 });
 
 const quarter = (relief?: number[]): Placed => {

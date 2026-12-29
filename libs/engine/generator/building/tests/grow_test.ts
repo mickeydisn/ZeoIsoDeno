@@ -3,18 +3,8 @@ import { isGardenTile } from "../../../game/courts.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
 import { grow } from "../grow/grow.ts";
-import { STORE_KINDS } from "../grow/families/storeKinds.ts";
-import { CRAFTS1_KINDS } from "../grow/families/crafts1Kinds.ts";
-import { FARM2_KINDS } from "../grow/families/farm2Kinds.ts";
-import { HARVEST1_KINDS } from "../grow/families/harvest1Kinds.ts";
-import { CRAFTS2_KINDS } from "../grow/families/crafts2Kinds.ts";
-import { CRAFTS3_KINDS } from "../grow/families/crafts3Kinds.ts";
-import { CRAFTS5_KINDS } from "../grow/families/crafts5Kinds.ts";
-import { CRAFT_KINDS } from "../grow/families/craftsKinds.ts";
-import { HOMES5_KINDS } from "../grow/families/homes5Kinds.ts";
-import { HOME_KINDS } from "../grow/families/homesKinds.ts";
-import { QUARTERS } from "../grow/families/quarters6Graph.ts";
 import { RESEARCH_KINDS } from "../grow/families/researchKinds.ts";
+import { familyOf } from "../grow/families/siteFamilies.ts";
 import { layoutOf, walkableOf } from "../grow/layout.ts";
 import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
@@ -108,14 +98,14 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
 });
 
 /** The layers a building can be asked to grow: all but the court and what only closes it. */
-/** May the player order this layer? The storages, the research buildings and the homes about a court also have layers for their looks, their grounds and what lies about. */
-const research = (id: string) => /^grow_(harvest1|farm2|research|home|craft[1-6]|store)/.test(id);
-const FAMILIES: Record<string, object> = { grow_harvest1: HARVEST1_KINDS, grow_farm2: FARM2_KINDS, grow_craft1: CRAFTS1_KINDS, ...Object.fromEntries(Object.entries(STORE_KINDS).map(([age, kinds]) => [`grow_store${age}`, kinds])) };
-const ordered = (id: string, l: string) => research(id) ? l in (FAMILIES[id] ?? QUARTERS[id]?.site.family.kinds ?? (id === "grow_home5" ? HOMES5_KINDS : id === "grow_craft5" ? CRAFTS5_KINDS : id.startsWith("grow_home") ? HOME_KINDS : id === "grow_craft4" ? CRAFT_KINDS : id === "grow_craft3" ? CRAFTS3_KINDS : id === "grow_craft2" ? CRAFTS2_KINDS : RESEARCH_KINDS)) : true;
-/** A research building has no free part (FP): it starts with its court alone, and an order of no kind of its own is "no_room". */
-const opening = (id: string, units: GrowAsk["units"]) => research(id) ? [] : units;
-/** A research building holds more kinds: its reach is that of the rules (game-rules/, 12 to 21), and so is that of a home. */
-const reachOf = (id: string) => id === "grow_home1" ? 15 : research(id) ? 9 + 3 * Number(id.at(-1)) : 12;
+/** A quarter laid out about a court (grow/research/), told by its config as the engine does. */
+const siteOf = (id: string) => familyOf(BUILDINGS[id]);
+/** May the player order this layer? The quarters about a court also have layers for their looks, their grounds and what lies about. */
+const ordered = (id: string, l: string) => { const site = siteOf(id); return !site || l in site.family.kinds; };
+/** A quarter about a court has no free part (FP): it starts with its court alone, and an order of no kind of its own is "no_room". */
+const opening = (id: string, units: GrowAsk["units"]) => siteOf(id) ? [] : units;
+/** A quarter about a court holds more kinds: its reach is that of the rules (game-rules/), and so is that of a home. */
+const reachOf = (id: string) => id === "grow_home1" ? 15 : siteOf(id) ? 9 + 3 * Number(id.at(-1)) : 12;
 const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F", "path"].includes(l) && !l.endsWith("Sign") && ordered(id, l));
 const WORKING = Object.keys(BUILDINGS).filter((id) => id.startsWith("grow_"));
 
@@ -145,8 +135,8 @@ Deno.test("grow: an order that is taken builds a tile of its own kind, with a pi
         const u = layer === "FP" ? FP : unit(layer, 2);
         const lay = () => grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: reachOf(id), from: { ...saved(a, n + 2), closed: a.closed } }));
         let next = lay();
-        // one of each of all ages is twice what the game lets a quarter hold (30): a full one goes on in another
-        if (!next.ok && n >= 40) a = start(), n = 0, next = lay();
+        // one of each of all ages is more than the game lets a quarter hold (30 at most): a full one goes on in another
+        if (!next.ok && n >= 30) a = start(), n = 0, next = lay();
         assert(next.ok, `${id} ${seed}: no room for ${layer}`);
         const drawn = new Set(layoutOf(BUILDINGS[id], next.names, next.grown, next.closed).filter((t) => t.items.length).map((t) => `${t.x},${t.y}`));
         const own = next.steps.filter(({ cell }) => tileLayer(BUILDINGS[id].listFaceKey.find((t) => t.name === next.names[cell[2]])!) === layer);
@@ -200,11 +190,12 @@ Deno.test("grow: the sheets of the growing kits are as high as their last labell
 Deno.test("grow: where the graph has paths, parts of different kinds stand apart (unless blockGap is 0: one body) and a path joins them", () => {
   for (const id of WORKING.filter((id) => BUILDINGS[id].listFaceKey.some((t) => tileLayer(t) === "path"))) {
     const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
-    const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker");
+    // not a stage of the rocket: it stands on its pad only, never alone
+    const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker" && !siteOf(id)?.family.kinds[l]?.onto);
     for (let seed = 1; seed <= 10; seed++) {
       let a = ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP]), { config: id, reach: reachOf(id) })));
       for (let n = 0; n < 6; n++) {
-        const u = n === 3 && !research(id) ? FP : unit(parts[(seed + n) % parts.length], 1);
+        const u = n === 3 && !siteOf(id) ? FP : unit(parts[(seed + n) % parts.length], 1);
         a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: reachOf(id), from: { ...saved(a, n + 1), closed: a.closed } })));
       }
       const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!.replace(/Sign$/, "")]));
@@ -227,8 +218,9 @@ Deno.test("grow: court and paths are walkable, the parts are not", () => {
     const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
     const a = ok(grow(BUILDINGS[id], ask(3, [FP, FP, ...partsOf(id).map((l) => unit(l, 1))], { config: id, reach: 12 })));
     const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed), walk = walkableOf(layout);
-    // a way through a house lies over the tiles its unit is kept with
-    const over = new Map(a.closed.filter((c) => /^Gate\dLine/.test(a.names[c[2]])).map((c) => [`${c[0]},${c[1]}`, c[2]]));
+    // a way through a house (a passage) lies over the tiles its unit is kept with
+    const bodies = siteOf(id)?.family.bodies ?? {}, through = (n: string) => !!bodies[/^(\w+?)Line\d+$/.exec(n)?.[1].toLowerCase() ?? ""]?.passage;
+    const over = new Map(a.closed.filter((c) => through(a.names[c[2]])).map((c) => [`${c[0]},${c[1]}`, c[2]]));
     for (const [x, y, kept] of a.grown) {
       const name = over.get(`${x},${y}`) ?? kept, l = layer.get(a.names[name])!;
       // the court is walked on, and so are a garden and a gallery (it covers the way round the court)

@@ -2973,7 +2973,7 @@
         "kinds": [
           {
             "id": "power6",
-            "name": "Atelier des outils électriques",
+            "name": "Atelier électrique",
             "text": "Tronçonneuses et débroussailleuses : tout le camp produit plus.",
             "target": "power6",
             "bias": "radial",
