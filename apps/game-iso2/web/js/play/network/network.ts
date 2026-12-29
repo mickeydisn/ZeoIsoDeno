@@ -15,11 +15,11 @@ import { PathCache } from "./pathCache.ts";
 import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { key, xy } from "./geo.ts";
+import { type MonoState, MonoThings } from "./mono.ts";
+import { MonoTrainThings } from "./monoTrains.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { deckGround, type Earthworks, earthSides, type Land, type Ramp, rampsOf } from "./paths.ts";
-import { platformThings, type Tails } from "./platforms.ts";
-import { lineThings, TrainThings } from "./trains.ts";
+import { type Earthworks, earthSides, type Land, type Ramp, rampsOf } from "./paths.ts";
 
 /** Px at zoom 1 of the top of a pole. */
 const WIRE_UP = 50;
@@ -37,32 +37,23 @@ export function wireThings(s: GameState, rules: Rules): SceneMark[] {
   ));
 }
 
-/** One picture of each sheet a train may need: ask them before a train comes into sight, or its cars arrive late. */
-export const TRAIN_PICTURES = [
-  ...["locomotive", "tender", "wagon", "wagon_log", "wagon_tank", "electric", "electric_rear", "locomotive_up"].map((v) => `veh_${v}`),
-  ...["wagon_stone_1", "wagon_log_wood_1", "wagon_stone_1_up"].map((l) => `load_${l}`),
-];
-
 export class NetworkScene {
   private gliders: Gliders;
-  private trains: TrainThings;
   private movers: Movers;
+  private mono = new MonoThings();
+  private monoTrains: MonoTrainThings;
   private goods = new BeltGoods();
   private ramps = new Map<string, Ramp>();
   private laid = -1;
   private lines = "";
-  /** The land as drawn (the earth moved by the state applied), and the same with the bridge decks, for the rails. */
-  /** Where the train last stood at each station, for the length of its platform. */
-  private tails: Tails = new Map();
   private land: Land;
-  private line: Land;
   private state?: GameState;
 
   /** `natural`: the levels of the map itself, before any earthwork. `sides`: false when the page draws the banks of the graded land itself. */
   constructor(private natural: Land, private sides = true) {
-    this.land = this.line = natural;
+    this.land = natural;
     this.gliders = new Gliders(() => this.land);
-    this.trains = new TrainThings(this.gliders);
+    this.monoTrains = new MonoTrainThings(this.gliders);
     this.movers = new Movers(this.gliders, () => this.land, (x, y) => this.deck(x, y));
   }
 
@@ -78,13 +69,11 @@ export class NetworkScene {
   private graded(s: GameState): Earthworks {
     this.state = s;
     if (s.earth === this.madeFor[0] && s.canals === this.madeFor[1]) {
-      this.line = deckGround(s, this.land);
       return this.madeWorks;
     }
     this.madeFor = [s.earth, s.canals];
     const { earth, canals } = s, natural = this.natural;
     this.land = { ...natural, level: (x, y) => canals?.[key(x, y)] ?? earth?.[key(x, y)] ?? natural.level(x, y) };
-    this.line = deckGround(s, this.land);
     if (!this.sides) return this.madeWorks;
     return this.madeWorks = new Map(Object.entries({ ...earth, ...canals }).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
   }
@@ -115,17 +104,15 @@ export class NetworkScene {
       this.laid = laid;
       groups["net:paths"] = [...this.paths.things(), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
-    // stations, signals (red while a train holds them), poles and wires
-    const held = s.rail?.trains.map((t) => `${Math.floor(t.at)}:${t.clear}`).join() ?? "";
-    const stations = s.rail?.stations.map((st) => `${st.name}${st.x},${st.y}`).join() ?? "";
-    const rails = this.paths.rails;
-    const lines = `${laid}|${stations}|${rails ? held : ""}|${s.placed.filter((p) => p.built).length}`;
+    // the wires of the links between towns
+    const lines = `${laid}|${s.placed.filter((p) => p.built).length}`;
     if (lines !== this.lines) {
       this.lines = lines;
-      groups["net:lines"] = [...lineThings(s, this.ramps, rails), ...platformThings(s, this.ramps, this.land, this.tails), ...wireThings(s, rules)];
+      groups["net:lines"] = wireThings(s, rules);
     }
     groups["net:arms"] = armThings(s, rules);
-    const moving = [...this.trains.things(s, this.ramps, this.line, now), ...this.movers.things(s, rules, now)];
+    Object.assign(groups, this.mono.update(s as MonoState, this.land));
+    const moving = [...this.monoTrains.things(s as MonoState, now), ...this.movers.things(s, rules, now)];
     this.gliders.keep(moving.map((m) => m.id));
     groups["net:moving"] = moving;
     return { groups, items: this.goods.update(s, real, speed) };

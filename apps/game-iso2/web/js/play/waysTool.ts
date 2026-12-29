@@ -19,6 +19,7 @@ import { follow, straightLine } from "../../../../../libs/web/gameUi/routing.ts"
 import type { GameSession } from "../../../../../libs/web/gameUi/session.ts";
 import type { PathKind, PathTile } from "../../../../../libs/engine/game/types.ts";
 import { GroundHand } from "./groundHand.ts";
+import { type MonoShown, MonoTool } from "../../../../../libs/web/gameUi/play/monoTool.ts";
 
 const BLUE = 0x4aa8d8;
 const GOLD = 0xffd36b;
@@ -43,22 +44,38 @@ export class WaysTool extends RouteTool {
   readonly ground = new GroundHand();
   /** Set by the page: what the rules ask of its world. */
   view: WorldView = {};
+  /** The monorail tool is in hand, not a path. */
+  monoOn = false;
+  /** Set by the page: draws what the monorail tool shows, and says where the mouse is on the ground. */
+  monoShow: (shown: MonoShown | null) => void = () => {};
+  monoPoint: () => Point | null = () => null;
+  readonly mono = new MonoTool((shown) => this.monoShow(shown), () => this.monoPoint());
   private dug: { on: boolean; start: Point; trail: Point[] } | null = null;
   private tried: { key: string; tiles: Point[]; plan: CanalPlan; refused: string; price: { id: string; n: number }[] } | null = null;
 
   constructor(private shown: GameScene, streets: StreetWidths) {
     super(shown, streets);
+    this.mono.onLaid = (line) => this.onLaid(line);
   }
 
   override pick(tile: PathTile): void {
+    this.leaveMono();
     this.ground.tool = null;
     super.pick(tile);
   }
   override pickKind(kind: PathKind): void {
+    this.leaveMono();
     this.ground.tool = null;
     super.pickKind(kind);
   }
+  /** The hand goes back to the paths. */
+  leaveMono(): void {
+    if (this.monoOn) this.mono.cancel();
+    this.monoOn = false;
+  }
+
   override nextKind(rules: Rules, age: number, unlocks: readonly string[] = []): void {
+    if (this.monoOn) return this.leaveMono();
     if (this.ground.tool) this.ground.tool = null;
     else super.nextKind(rules, age, unlocks);
   }
@@ -102,12 +119,14 @@ export class WaysTool extends RouteTool {
   }
 
   override get drawing(): boolean {
+    if (this.monoOn) return this.mono.drawing;
     if (this.ground.tool) return this.ground.drawing;
     if (this.upgrading && !this.canal) return this.clicked;
     return this.canal ? !!this.dug : super.drawing;
   }
 
   override start(button: number, tile: Point | null): void {
+    if (this.monoOn) return this.mono.start(button, tile);
     if (this.ground.tool) return this.ground.start(button, tile);
     if (this.upgrading && !this.canal) return void (this.clicked = button === 0 && !!this.aimed);
     if (!this.canal) return super.start(button, tile);
@@ -119,10 +138,17 @@ export class WaysTool extends RouteTool {
     this.dug = this.tried = this.aimed = null;
     this.clicked = false;
     this.ground.cancel();
+    this.mono.cancel();
     super.cancel();
   }
 
   override update(rules: Rules, s: GameSession, hud: HudView, tile: Point | null, mx: number, my: number): void {
+    if (this.monoOn) {
+      this.shown.draw.squares([], BLUE);
+      this.mono.straight = this.straight;
+      this.mono.view = this.view;
+      return this.mono.update(rules, s, hud, tile, mx, my);
+    }
     if (this.ground.tool) {
       this.ground.view = this.view;
       this.shown.draw.squares([], BLUE);
@@ -163,6 +189,7 @@ export class WaysTool extends RouteTool {
   }
 
   override end(rules: Rules, s: GameSession, hud: HudView): void {
+    if (this.monoOn) return this.mono.end(rules, s, hud);
     if (this.ground.tool) return this.ground.end();
     if (this.upgrading && !this.canal) {
       const aimed = this.clicked ? this.aimed : null;

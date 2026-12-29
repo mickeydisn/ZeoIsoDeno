@@ -1,6 +1,6 @@
 /**
  * Browser trial of the great viaduct with the real mouse. SET BY SCRIPT: a kept game of age 8 without its viaduct, a full bag,
- * two villages that trade by boat on the river, the end of the building site, the stations and the train (asked of the rules).
+ * two villages that trade by boat on the river, the end of the building site.
  * Done by the hand of a player: the viaduct in hand over dry land then over the river, its window, the rails up to both ends.
  *   deno run -A --no-lock --no-check viaduct.ts <port> <shots folder> <kept age7 .json.gz>
  */
@@ -35,9 +35,9 @@ try {
     (g.unlocks as string[]).push("pont_pierre");
     Object.assign(g, {
       placed: [], nextId: 901,
-      paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, rail: undefined, citizens: [], robots: undefined, trips: undefined,
+      paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, citizens: [], robots: undefined, trips: undefined,
       towns: [town(1, "Amont", ports[0]), town(2, "Aval", ports[1])], links: [{ id: 1, a: 1, b: 2, kind: "boat", item: "wood", acc: 0 }],
-      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "locomotive", "wagon", "coal", "brick", "glass", "copper_ingot", "rope", "cutstone", "tool", "lime", "cement", "beam", "charcoal"].map((id) => ({ id, n: 600 })) },
+      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "coal", "brick", "glass", "copper_ingot", "rope", "cutstone", "tool", "lime", "cement", "beam", "charcoal"].map((id) => ({ id, n: 600 })) },
       player: { ...(g.player as object), x: at.x - 6, y: at.y - 6 }, noFog: true,
     });
   });
@@ -107,34 +107,15 @@ try {
   await away();
   await wait(1200);
   await p.shot("joined");
-  const send = (a: unknown) => p.ask(`__jeu.session.dispatch(${JSON.stringify(a)}).filter((e) => e.type === "refused").map((e) => e.text).join()`);
-  for (const ys of [[1, 2, 0, 3], [-1, -2, 0, -3]]) {
-    for (const dy of ys) {
-      const no = await send({ type: "rail", op: "station", x: (ys[0] > 0 ? west[0].x : east[0].x) + dy, y: at.y });
-      if (!no) break;
-      console.log("station", dy, no);
-    }
-  }
-  const st = await state("s.rail?.stations.map((x) => x.id)");
-  check("two stations", st?.length === 2);
-  console.log("train:", await send({ type: "rail", op: "train", station: st[0], wagons: 1 }));
-  const id = await state("s.rail.trains[0]?.id");
-  console.log("schedule:", await send({ type: "rail", op: "schedule", id, stops: st.map((station: number) => ({ station, until: "time", seconds: 2 })) }));
   await stand({ x: at.x - 5, y: at.y - 6 });
   await away();
-  const seen = () => p.ask(`(() => { const all = [...__iso.scene.list.wanted.values()]; const near = (t, r) => Math.abs(t.x - ${at.x}) < r && Math.abs(t.y - ${at.y}) < r;
-    return { train: all.filter((t) => /^net:train:.*:[0-9]+$/.test(t.id) && near(t, 3)).length, boat: all.filter((t) => /^net:mover:1:/.test(t.id) && near(t, 2.6)).length }; })()`);
-  let over = 0, under = 0, both = 0;
-  const end = Date.now() + 110_000;
-  while (Date.now() < end && both < 4) {
-    const n = await seen();
-    if (n.train >= 2 && n.boat) both++, await p.shot("train-and-boat");
-    else if (n.train >= 2 && over++ < 4) await p.shot("train-over");
-    else if (n.boat && under++ < 3) await p.shot("boat-under");
+  const boats = () => p.ask(`[...__iso.scene.list.wanted.values()].filter((t) => /^net:mover:1:/.test(t.id) && Math.abs(t.x - ${at.x}) < 2.6 && Math.abs(t.y - ${at.y}) < 2.6).length`);
+  let under = 0;
+  for (const end = Date.now() + 110_000; Date.now() < end && under < 3;) {
+    if (await boats()) under++, await p.shot("boat-under");
     await wait(120);
   }
-  check("a real train runs over the viaduct", over + both > 0, { over, under, both });
-  check("a real boat passes under it", under + both > 0);
+  check("a real boat passes under it", under > 0);
 } catch (e) {
   check("the trial ends", false, String((e as Error).stack ?? e).slice(0, 400));
   await p.shot("stopped").catch(() => {});

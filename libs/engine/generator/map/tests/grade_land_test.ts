@@ -13,7 +13,8 @@ const folder = (dir: string): Record<string, string> =>
 const plants = { models: folder("iso-config/asset-voxel-env/models"), sheets: folder("iso-config/asset-voxel-env/sheets") };
 const base = parseMapFiles(folder("iso-config/generator-map/bois-vallee")).conf;
 const CODES = ["vallee495", "V-4K7M2AB", "V-HJ28WQ", "B-QRSTUVW", "B-55MNPAA", "I-2345678", "I-KLMNPQ", "M-ABCDEFG", "M-77QWERT", "V-9XZRT"];
-const KINDS: PathKind[] = ["earth", "stone", "rail", "erail", "belt"];
+// the second rail keeps the draws of the seeded lines the same (it was the electric rail, graded as a rail)
+const KINDS: PathKind[] = ["earth", "stone", "rail", "rail", "belt"];
 const WAYS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
 /** A line of a few straight runs, as a player drags it. */

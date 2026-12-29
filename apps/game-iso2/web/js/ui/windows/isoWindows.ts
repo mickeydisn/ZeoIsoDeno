@@ -18,7 +18,6 @@ const LOOK: Record<string, { icon: IconName; w: number; h: number }> = {
   map: { icon: "map", w: 1000, h: 640 },
   book: { icon: "book", w: 760, h: 500 },
   city: { icon: "town", w: 960, h: 640 },
-  trains: { icon: "train", w: 470, h: 460 },
   launch: { icon: "rocket", w: 700, h: 480 },
   travel: { icon: "rocket", w: 760, h: 480 },
 };

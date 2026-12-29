@@ -348,11 +348,11 @@ export function forgetKindPictures(config: string, shown: ReadonlySet<string>): 
 }
 
 /** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */
-export function labelsPicture(tiles: readonly { label: string; x: number; y: number }[], arrived: () => void): string | null {
+export function labelsPicture(tiles: readonly { label: string; x: number; y: number; up?: number }[], arrived: () => void): string | null {
   const key = `labels:${JSON.stringify(tiles)}`;
   if (!pictures.has(key)) {
     pictures.set(key, null);
-    const made = last.catch(() => {}).then(() => draw(tiles.map(({ label, x, y }) => ({ x, y, items: [{ key: label, up: 0, ox: 0, oy: 0 }], solid: null }))));
+    const made = last.catch(() => {}).then(() => draw(tiles.map(({ label, x, y, up = 0 }) => ({ x, y, items: [{ key: label, up, ox: 0, oy: 0 }], solid: null }))));
     last = made;
     made.then((url) => {
       pictures.set(key, url);

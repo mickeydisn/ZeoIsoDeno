@@ -6,6 +6,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { monoClosed } from "@iso-engine/game/mono/look.ts";
 import { icon, type IconName } from "../icons.ts";
 
 export interface TabDef {
@@ -58,6 +59,7 @@ export class Tabs {
 export const TAB_DEFS: TabDef[] = [
   { id: "build", label: "Bâtir", icon: "build" },
   { id: "path", label: "Chemins", icon: "path" },
+  { id: "mono", label: "Monorail", icon: "train" },
   { id: "ground", label: "Terrain", icon: "terrain" },
   { id: "bag", label: "Sac", icon: "bag", window: "bag" },
   { id: "know", label: "Savoir", icon: "know", window: "research" },
@@ -71,6 +73,7 @@ export function openTabs(s: GameState, rules: Rules, map: boolean): string[] {
   const works = s.placed.some((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "post"), later = s.age > 1;
   const open: Record<string, boolean> = {
     path: later || works || Object.keys(s.paths).length > 0,
+    mono: !monoClosed(s, rules),
     know: later || s.unlocks.some((id) => !rules.unlocks.find((u) => u.id === id)?.start) || !!s.research,
     town: later || s.citizens.length > 0,
     // a tool of the ground, or a research about them: the bar then says what to make

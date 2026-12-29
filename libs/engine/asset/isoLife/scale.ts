@@ -1,7 +1,6 @@
 /**
  * The scale of Iso game 2, written once: every figure and picture takes its size from here (the sheets of
- * people, animals, carts, loads and trains, and whoever draws a train or a person elsewhere, a viaduct's
- * picture for one). Everything is counted in P, the height of an inhabitant. Sheet px, as the figures are
+ * people, animals, carts and loads, and whoever draws a person elsewhere, a viaduct's picture for one). Everything is counted in P, the height of an inhabitant. Sheet px, as the figures are
  * drawn: a tile is 128 by 64 on the ground, and 78 px high. The buildings and the plants keep their size.
  * (The 3D game has its own scale: generator/voxelBuilding/kits/scaleTable.ts.)
  */
@@ -18,12 +17,6 @@ export const ANIMAL_IN_P = { horse: 1.25, deer: 1.5, cow: 0.95, sheep: 0.65, wol
 export const ANIMAL_DRAWN = { horse: 93, deer: 113, cow: 75, sheep: 62, wolf: 67, boar: 54, hen: 41, rabbit: 47 } as const;
 /** The horse cart and the porter. */
 export const CART = 0.8, PORTER = 0.75;
-
-/**
- * The trains: the kits as they were first drawn (stretched `TRAIN_UP` in height), then `TRAIN` in every
- * direction, a car taking 3 tiles (the rules' `carTiles`). `TRAIN_WIDE` keeps two tracks side by side apart.
- */
-export const TRAIN = 1.45, TRAIN_UP = 1.35, TRAIN_WIDE = 1.06;
 
 /** The boats of the links and the plane, times their models: the steamer about 5 tiles long, the cargo ship 7,
  *  the sailing ship stays at its 4. */

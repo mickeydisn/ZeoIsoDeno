@@ -26,130 +26,122 @@
     },
     {
       "row": 2,
-      "label": "path_erail_ramp_low"
-    },
-    {
-      "row": 3,
-      "label": "path_erail_ramp_high"
-    },
-    {
-      "row": 4,
       "label": "path_earth_climb"
     },
     {
-      "row": 5,
+      "row": 3,
       "label": "path_earth_climb_half"
     },
     {
-      "row": 6,
+      "row": 4,
       "label": "path_earth_climb_fill"
     },
     {
-      "row": 7,
+      "row": 5,
       "label": "path_planks_climb"
     },
     {
-      "row": 8,
+      "row": 6,
       "label": "path_planks_climb_half"
     },
     {
-      "row": 9,
+      "row": 7,
       "label": "path_planks_climb_fill"
     },
     {
-      "row": 10,
+      "row": 8,
       "label": "path_gravel_climb"
     },
     {
-      "row": 11,
+      "row": 9,
       "label": "path_gravel_climb_half"
     },
     {
-      "row": 12,
+      "row": 10,
       "label": "path_gravel_climb_fill"
     },
     {
-      "row": 13,
+      "row": 11,
       "label": "path_stone_climb"
     },
     {
-      "row": 14,
+      "row": 12,
       "label": "path_stone_climb_half"
     },
     {
-      "row": 15,
+      "row": 13,
       "label": "path_stone_climb_fill"
     },
     {
-      "row": 16,
+      "row": 14,
       "label": "path_flagstone_climb"
     },
     {
-      "row": 17,
+      "row": 15,
       "label": "path_flagstone_climb_half"
     },
     {
-      "row": 18,
+      "row": 16,
       "label": "path_flagstone_climb_fill"
     },
     {
-      "row": 19,
+      "row": 17,
       "label": "path_asphalt_climb"
     },
     {
-      "row": 20,
+      "row": 18,
       "label": "path_asphalt_climb_half"
     },
     {
-      "row": 21,
+      "row": 19,
       "label": "path_asphalt_climb_fill"
     },
     {
-      "row": 22,
+      "row": 20,
       "label": "path_earth_climb_rim0"
     },
     {
-      "row": 23,
+      "row": 21,
       "label": "path_earth_climb_rim1"
     },
     {
-      "row": 24,
+      "row": 22,
       "label": "path_planks_climb_rim0"
     },
     {
-      "row": 25,
+      "row": 23,
       "label": "path_planks_climb_rim1"
     },
     {
-      "row": 26,
+      "row": 24,
       "label": "path_gravel_climb_rim0"
     },
     {
-      "row": 27,
+      "row": 25,
       "label": "path_gravel_climb_rim1"
     },
     {
-      "row": 28,
+      "row": 26,
       "label": "path_stone_climb_rim0"
     },
     {
-      "row": 29,
+      "row": 27,
       "label": "path_stone_climb_rim1"
     },
     {
-      "row": 30,
+      "row": 28,
       "label": "path_flagstone_climb_rim0"
     },
     {
-      "row": 31,
+      "row": 29,
       "label": "path_flagstone_climb_rim1"
     },
     {
-      "row": 32,
+      "row": 30,
       "label": "path_asphalt_climb_rim0"
     },
     {
-      "row": 33,
+      "row": 31,
       "label": "path_asphalt_climb_rim1"
     }
   ]

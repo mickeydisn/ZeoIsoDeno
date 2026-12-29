@@ -31,7 +31,7 @@ export const deckEnds = (p: Pick<Placed, "cells" | "r">): Point[] => outOf(p, de
 export const channelEnds = (p: Pick<Placed, "cells" | "r">): Point[] => outOf(p, !deckAlongX(p));
 
 const keyOf = (t: Point): string => tileKey(t.x, t.y);
-const isRail = (tile: unknown): boolean => tile === "rail" || tile === "erail";
+const isRail = (tile: unknown): boolean => tile === "rail";
 
 /** The viaducts whose deck is laid: known by the high deck in the middle of their plot, the only one a building has. */
 export const openViaducts = (s: Laid): Placed[] =>
@@ -78,12 +78,6 @@ export function meetsViaduct(s: Laid, line: Point[]): boolean {
   });
 }
 
-/** Does the way of a train go over a viaduct? `now`: is the train on it? */
-export function crosses(s: Laid, t: { tiles: string[]; at: number }, now = false): boolean {
-  const way = now ? [t.tiles[Math.floor(t.at)]] : t.tiles;
-  return openViaducts(s).some((p) => way.includes(keyOf(deckTiles(p)[MID])));
-}
-
 /** What is joined to a viaduct and what is missing, for its picture and its words. */
 export function viaductState(s: Laid & Pick<GameState, "canals">, p: Placed): ViaductState {
   const tiles = deckTiles(p), ends = deckEnds(p), rail = (t: Point) => isRail(s.paths[keyOf(t)]);
@@ -97,7 +91,7 @@ export function viaductState(s: Laid & Pick<GameState, "canals">, p: Placed): Vi
 
 /**
  * Lays the deck of each finished viaduct, and lets the water in. Asked at every step: a game kept from before gets it too.
- * An end where rails lie on the ground stays shut until they go: a train would jump up to the deck.
+ * An end where rails lie on the ground stays shut until they go.
  */
 export function stepViaducts(c: Ctx): void {
   const rule = c.rules.settings.viaduct, { s } = c;

@@ -119,7 +119,7 @@ One newcomer each 15 s while there is bread; a new house (10 planks) when all ar
 | Bourg | 32 |
 | Ville | 64 |
 
-It sends goods with the links of the map (porters, cart, boat, train) and takes planks and bread the same way.
+It sends goods with the links of the map (porters, cart, boat) and takes planks and bread the same way.
 The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.
 
 ### The place of a second town (nothing saved: a function of its land, homes and rank)

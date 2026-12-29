@@ -23,7 +23,6 @@ import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { RANKS } from "@iso-engine/game/cityRules.ts";
 import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
-import { cab } from "../build/trainsWindow.ts";
 import { dayInfo } from "../day/dayText.ts";
 import { Pacing } from "../day/speed.ts";
 import { freeRules, freeStore, unlockAll } from "../freePlay.ts";
@@ -439,9 +438,6 @@ export class PlayController implements PlayContext, GameHost {
     this.soundScape.village(dt, s.state, rules, me);
     this.syncBuilt(dt);
     scene.draw.update(dt, s.state, rules, me);
-    // a driven train carries the player, and the camera with him
-    const head = cab.driving === null ? undefined : scene.draw.trainHeads().get(cab.driving);
-    if (head) scene.player.spawn(head.x, head.y);
     this.gather.build(dt, s);
     this.point(dt, s, rules, me);
     this.openLeaves(s.state, rules);

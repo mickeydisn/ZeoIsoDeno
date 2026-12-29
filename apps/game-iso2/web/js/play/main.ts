@@ -32,7 +32,6 @@ import { FineChoice } from "./fineChoice.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
 import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
-import { TRAIN_PICTURES } from "./network/network.ts";
 import { PerfMeter } from "./perfMeter.ts";
 import { leaveNote } from "./saveMenu/note.ts";
 import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
@@ -109,7 +108,6 @@ async function start(): Promise<void> {
   addEventListener("resize", size);
   size();
 
-  client.preload(TRAIN_PICTURES);
   const scene = new SceneIso({ land, view: client, box, models: { modelOf: (def, n, age) => modelOf(def, n, age), size: footprintSize } });
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();

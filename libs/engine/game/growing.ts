@@ -35,6 +35,7 @@ import { flagAsk, waysOf } from "./quarterWays.ts";
 import { buildOf, givesItem, harvestRuleFor, itemOf, nameOf, unlockOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorldView } from "./types.ts";
+import { monoTaken } from "./mono/look.ts";
 
 export { growGround, growRange, growStamp, levelsOf } from "./quarterGround.ts";
 
@@ -370,6 +371,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   // built on by another: not by this building, nor by a part of it
   const built = builtTiles(s.placed), mine = new Set([id, ...s.placed.flatMap((q) => q.part?.of === id ? [q.id] : [])]);
   const taken = { has: (k: string) => !!built.get(k)?.some((o) => !mine.has(o)) };
+  const rails = monoTaken(s);
   const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
   // there is always a way to the door
   const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
@@ -392,7 +394,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       const edge = !!p.gift?.site && !own.has(k), beside = (is: (k: string) => boolean) => edge && SIDES.some(([a, b]) => is(tileKey(x + a, y + b)));
       if (taken.has(k) || beside((n) => taken.has(n))) why.push("building");
       if (lane.has(`${dx},${dy}`)) why.push("lane");
-      if (s.paths[k] || beside((n) => !!s.paths[n])) why.push("path");
+      if (s.paths[k] || beside((n) => !!s.paths[n]) || rails.has(k)) why.push("path");
       if (edge && !digs && land?.ore?.(x, y)) why.push("ore");
       if (s.canals?.[k] !== undefined || s.banks?.[k] !== undefined) why.push("canal");
       else if (land?.water(x, y)) why.push("water");

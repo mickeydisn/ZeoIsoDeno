@@ -71,13 +71,16 @@ import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
 import { deckView } from "./network/decks.ts";
+import { type MonoState, monoSolids } from "./network/mono.ts";
+import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
+import { StationPlace } from "./stationPlace.ts";
 import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn">> & { player: string | undefined };
+export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn" | "preload">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;
@@ -205,6 +208,7 @@ export class SceneIso implements GameScene {
   private levelled = new Map<string, unknown>();
   /** The flags toward which the quarters grow. */
   readonly flag = new GrowFlag();
+  readonly station = new StationPlace();
   private net = this.newNetwork();
   /** The buildings at work now. */
   private busy = new Set<number>();
@@ -363,6 +367,10 @@ export class SceneIso implements GameScene {
     boxes.push(...this.towns.solids(x, y));
     boxes.push(...this.villages.solids(x, y, s?.paths ?? {}));
     boxes.push(...this.growings.solids(x, y));
+    if (s) {
+      const rail = monoSolids(s, { level: (i, j) => s.canals?.[tileKey(i, j)] ?? s.earth?.[tileKey(i, j)] ?? land.naturalAt(i, j) }, x, y);
+      discs.push(...rail.discs), boxes.push(...rail.boxes);
+    }
     for (const p of this.people.places(this.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });
     return { discs, boxes };
   }
@@ -468,7 +476,6 @@ export class SceneIso implements GameScene {
       return { done, held: this.outing.held };
     },
     feast: (at) => this.effects.puff("star", Math.floor(at.x), Math.floor(at.y), 2),
-    trainHeads: () => new Map<number, Point>(),
     launch: ((seconds: () => number) => ({ get countdown() {
       return seconds();
     }, climb: CLIMB }))(() => this.rules?.launch?.seconds ?? 0),
@@ -549,6 +556,7 @@ export class SceneIso implements GameScene {
     const freed = this.choice.freed();
     this.list.set("freed", freed.length ? [{ kind: "mark", id: "grow-freed", shape: "tiles", tiles: freed, color: CHOICE_COLORS.gone, alpha: 0.3, edge: true, dashed: true }] : []);
     this.list.set("growflags", this.flag.marks(s));
+    this.list.set("monostation", this.station.marks(s, rules, this.gradedLand.view));
     const things = this.growings.things();
     if (things) this.parts.view.changeLand({ things }), this.freePlayer(s);
     this.list.set("growth", this.growings.sprites());
@@ -740,7 +748,11 @@ export class SceneIso implements GameScene {
   }
 
   /** The ways, the wires and all that runs on them, with the line in hand as it will be laid. */
+  private monoAsked = false;
+
   private network(s: GameState, rules: Rules, speed: number): void {
+    // the sheets of the monorail, only once a game has one
+    if (((s as MonoState).mono || this.station.waiting) && !this.monoAsked) this.monoAsked = true, this.parts.view.preload?.(MONO_PICTURES);
     const { groups, items } = this.net.update(withRoute(s, this.route), rules, this.gameNow, speed, this.now());
     for (const [owner, things] of Object.entries(groups)) this.list.set(owner, things);
     if (items) this.goods = items;

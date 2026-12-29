@@ -90,7 +90,7 @@ Deno.test("two pieces of way meet: the same pixels on the sides they share", () 
   const lit = (mask: number, x: number, y: number) => roadCell("stone", mask).data[(y * 144 + x) * 4 + 3] > 0;
   assert(lit(1, 103, 24) && lit(4, 40, 56));
   assert(!lit(4, 103, 24), "a piece does not reach a side it is not joined by");
-  for (const kind of ["rail", "erail"] as const) assert(railCell(kind, 5).data.some((v) => v > 0));
+  assert(railCell(5).data.some((v) => v > 0));
 });
 
 Deno.test("every join of a path covers the same 88 % of the sides it is joined by, for every kind", () => {
@@ -141,7 +141,7 @@ Deno.test("a rail climbs from one level to the next without a break, the 4 ways"
     const out = new Raster(640, 480), x0 = 320, y0 = 300;
     // flat, low half, high half, flat one level up: tile n along the way up
     const pieces = [-1, 0, 1, 2].map((n) => ({
-      cell: n === 0 || n === 1 ? rampCell("rail", n, up) : railCell("rail", up % 2 ? 10 : 5),
+      cell: n === 0 || n === 1 ? rampCell(n, up) : railCell(up % 2 ? 10 : 5),
       front: n === 0 || n === 1 ? RAMP_CELL.anchor : [72, 72],
       x: x0 + 64 * (dx - dy) * n,
       y: y0 - 32 * (dx + dy) * n - (n === 2 ? LEVEL : 0),

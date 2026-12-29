@@ -43,4 +43,3 @@ Not done: no mine wagonnet or sledge is drawn yet. Loads and tools in people's h
 | cabin (scale_test, chimney included) | 4.9 P | 2.6 P |
 | Paris blocks: ground floor / storey | 1.05 P / 0.7 P, 4 to 5 storeys | 1.6 P / 1.35 P, 2 or 3 storeys |
 | sawyer 3.2 P, forge 4.8 P, steam engine 4.3 P, power plant 4.5 P | works may be tall | each needs a true-size door and ladder |
-| engine 3.5 P long, wagon 3.4 P long | see the train's own round | |

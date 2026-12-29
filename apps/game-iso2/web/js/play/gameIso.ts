@@ -11,6 +11,8 @@ import { brushMax, COATS, GROUND_TOOLS, groundItem, type GroundTool } from "../.
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import { say, unlockOf } from "../../../../../libs/engine/game/rules.ts";
 import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
+import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
 import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
 import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
 import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
@@ -25,6 +27,13 @@ import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.t
 import { buildingAt } from "../../../../../libs/engine/game/growing.ts";
 import { growOwner } from "../../../../../libs/web/gameUi/growZones.ts";
 import { IsoHud } from "../ui/isoHud.ts";
+import { DrawList } from "../../../../../iso-game/page/drawList.ts";
+import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
+import { monoMarks } from "./monoMarks.ts";
+import { trainAt } from "./network/monoTrains.ts";
+import type { MonoState } from "./network/mono.ts";
+import { monoGround } from "../../../../../libs/engine/game/mono/look.ts";
+import { stationCells } from "../../../../../libs/engine/game/mono/net.ts";
 import type { HandButton, ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
 import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
@@ -63,6 +72,9 @@ export class GameIso extends PlayController {
   /** The ground tool the Terrain bar takes back. */
   private lastGround: GroundTool | null = null;
   private film: LaunchFilm;
+  /** What the monorail tool draws, apart from the scene's own list. */
+  private monoList = new DrawList();
+  private monoLoaded = false;
 
   constructor({ scene, client, host, canvas, store, worldId, effects }: GameIsoParts) {
     // Alt: one press shows the buildings' resources, another hides them (read by the controls as they are made)
@@ -118,6 +130,13 @@ export class GameIso extends PlayController {
       end: () => (client.camera.zoomTo(zoom), client.camera.back()),
     });
     this.trail = route;
+    route.monoPoint = () => this.aim.point;
+    route.monoShow = (shown) => {
+      if (shown && !this.monoLoaded) this.monoLoaded = true, client.preload(MONO_PICTURES);
+      this.monoList.set("mono-tool", shown ? monoMarks(shown) : []);
+      const change = this.monoList.flush();
+      if (change) client.change(change);
+    };
     this.hand.extending.join = true; // a new building gets its short path by itself
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
@@ -164,6 +183,8 @@ export class GameIso extends PlayController {
     };
     sound.high = () => Math.max(0, Math.min(0.8, (1 - client.camera.view.zoom) * 1.2));
     this.listenFlag(canvas);
+    this.listenStation(canvas);
+    this.listenMono(canvas);
     this.listenChoice(canvas);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
@@ -174,7 +195,7 @@ export class GameIso extends PlayController {
     });
     // the height of the bridges, with a path or a canal in hand
     document.addEventListener("keydown", (e) => {
-      if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
+      if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !route.monoOn && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
     });
     // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
     townAdvice.check = (at, kind, s, rules) =>
@@ -203,7 +224,7 @@ export class GameIso extends PlayController {
     });
     this.ready.then(() => {
       this.isoHud = hud;
-      if (hud) hud.growChoice = scene.choice, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;
+      if (hud) hud.growChoice = scene.choice, hud.growStation = scene.station, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;
       if (hud) hud.shell = this.shell(effects);
       // a building's window opens on the side of the screen the building is not
       if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth * 0.42 ? "left" : "right";
@@ -252,12 +273,60 @@ export class GameIso extends PlayController {
     }, { capture: true });
   }
 
+  /** While a station is in hand: the pointer carries it, R turns it, a click builds it, Escape or right click puts it away. */
+  private listenStation(canvas: HTMLElement): void {
+    const scene = this.scene as SceneIso, { station } = scene;
+    station.taken = () => this.hand.set(null);
+    station.told = (text) => this.screen.hud.message(text, "info");
+    station.send = (a) => {
+      const no = this.act(a).find((e) => e.type === "refused");
+      return no?.type === "refused" ? no.text : "";
+    };
+    const stop = (e: Event) => (e.stopImmediatePropagation(), e.preventDefault());
+    canvas.addEventListener("pointermove", (e) => {
+      if (station.waiting && e.pointerType !== "touch") station.over = scene.tileAt(e.clientX, e.clientY);
+    }, { capture: true });
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!station.waiting || e.button === 1) return;
+      stop(e);
+      const at = scene.tileAt(e.clientX, e.clientY), s = this.session?.state;
+      if (e.button !== 0) station.drop();
+      else if (at && s && this.rules) station.over = at, station.put(s, this.rules, scene.gradedLand.view, at);
+    }, { capture: true });
+    addEventListener("keydown", (event) => {
+      const e = event as KeyboardEvent;
+      if (!station.waiting || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement) return;
+      if (e.key === "Escape") stop(e), station.drop();
+      else if (actionOf(liveKeys(), e) === "tourner") stop(e), station.rotate();
+    }, { capture: true });
+  }
+
+  /** A click with empty hands on a train or a depot opens the trains; on a station, the window of its quarter. */
+  private listenMono(canvas: HTMLElement): void {
+    let down: { x: number; y: number } | null = null;
+    // after listenStation: the click that builds a station never comes here
+    canvas.addEventListener("pointerdown", (e) => down = e.button === 0 && !this.hand.tool ? { x: e.clientX, y: e.clientY } : null);
+    canvas.addEventListener("pointerup", (e) => {
+      const from = down, s = this.session?.state as MonoState | undefined, hud = this.isoHud;
+      down = null;
+      if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8 || this.hand.tool || this.scene.mode !== "player" || !s?.mono || !hud) return;
+      const box = canvas.getBoundingClientRect(), level = monoGround(s, this.view);
+      const train = trainAt(s.mono, level, (x, y, up) => this.client.screenOf(x, y, up), e.clientX - box.left, e.clientY - box.top);
+      if (train !== null) return hud.openTrains({ train });
+      const tile = this.aim.tile;
+      const st = tile && s.mono.stations.find((q) => stationCells(q.kind, q.x, q.y, q.turn).some((c) => c.x === tile.x && c.y === tile.y));
+      if (!st) return;
+      if (st.kind === "depot") hud.openTrains({ depot: st.id });
+      else hud.openDepot(st.of);
+    });
+  }
+
   /** What the interface can ask besides the handlers of the hud. */
   private shell(effects: NiceEffects): ShellHost {
     const { camera } = this.client;
     return {
       hand: () => this.handButtons(),
-      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
+      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
       pickGround: (tool) => this.pickGround(tool),
       pickCoat: (coat) => void (this.trail.ground.coat = coat),
@@ -268,6 +337,11 @@ export class GameIso extends PlayController {
       take: (bar) => this.take(bar),
       drop: () => this.hand.set(null),
       ways: () => this.wayButtons(),
+      mono: () => ({ on: this.hand.tool?.kind === "path" && this.trail.monoOn, use: this.trail.mono.use, level: this.trail.mono.level }),
+      pickMono: (pick) => this.pickMono(pick),
+      monoWays: () => this.monoButtons(),
+      pickDepot: () => (this.scene as SceneIso).station.takeDepot(),
+      openTrains: () => this.isoHud?.openTrains(),
       edits: () => this.editButtons(),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
@@ -306,16 +380,31 @@ export class GameIso extends PlayController {
   private pickGround(tool: GroundTool): void {
     if (!this.session || !this.rules || !groundItem(this.session.state, this.rules, tool)) return;
     this.trail.cancel();
-    this.trail.canal = false;
+    this.trail.canal = this.trail.monoOn = false;
     this.trail.erasing = this.trail.upgrading = false;
     this.trail.ground.tool = this.lastGround = tool;
     // the tool said first: the screen reads which bar the hand belongs to
     this.hand.set({ kind: "path" });
   }
 
-  /** A bar opens: the path tool on the last kind, or the last ground tool still owned. */
-  private take(bar: "path" | "ground"): void {
+  /** The monorail tool in hand, on what is asked (nothing asked: as it was). */
+  private pickMono({ use, level }: { use?: MonoUse; level?: MonoLevel } = {}): void {
+    const { trail } = this;
+    trail.cancel();
+    trail.canal = trail.erasing = trail.upgrading = false;
+    trail.ground.tool = null;
+    if (use) trail.mono.use = use, trail.mono.erasing = false;
+    if (level) trail.mono.level = level;
+    // said first: the screen reads which bar the hand belongs to
+    trail.monoOn = true;
+    if (this.hand.tool?.kind !== "path") this.hand.set({ kind: "path" });
+  }
+
+  /** A bar opens: the path tool on the last kind, the monorail's, or the last ground tool still owned. */
+  private take(bar: "path" | "ground" | "mono"): void {
+    if (bar === "mono") return this.pickMono();
     if (bar === "path") {
+      this.trail.leaveMono();
       this.trail.ground.tool = null;
       if (this.hand.tool?.kind !== "path") this.hand.pickPath();
       return;
@@ -333,6 +422,7 @@ export class GameIso extends PlayController {
   }
 
   private pickPath(kind: PathKind | "canal"): void {
+    this.trail.leaveMono();
     this.trail.ground.tool = null;
     this.trail.erasing = false;
     if (this.hand.tool?.kind !== "path") this.hand.pickPath();
@@ -380,6 +470,17 @@ export class GameIso extends PlayController {
     ];
   }
 
+  /** In the monorail bar: draw, straight, erase, with the keys and words of the path bar. */
+  private monoButtons(): HandButton[] {
+    const { trail, hand } = this, { mono } = trail, drawing = trail.monoOn && mono.use === "track";
+    const draw = (erasing: boolean) => (this.pickMono({ use: "track" }), void (mono.erasing = erasing));
+    return [
+      { id: "draw", icon: "path", label: "Tracer", on: drawing && !mono.erasing, press: () => draw(false) },
+      { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
+      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: drawing && mono.erasing, press: () => draw(true) },
+    ];
+  }
+
   /** In the path and ground bars: undo, redo, and for paths the pipette. */
   private editButtons(): HandButton[] {
     const { hand } = this;
@@ -401,7 +502,8 @@ export class GameIso extends PlayController {
   /** Each frame, after the controller: the work of the hands is seen on the body. */
   hands(): void {
     // the hand put away, or holding something else: the next path is a path again
-    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = this.trail.upgrading = false;
+    if (this.hand.tool) (this.scene as SceneIso).station.drop();
+    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = this.trail.upgrading = this.trail.monoOn = false;
     const id = this.gather.working, site = id === null ? null : this.session?.state.placed.find((p) => p.id === id);
     if (site) (this.scene as SceneIso).act("build", 0.25, { x: site.x + 0.5, y: site.y + 0.5 });
   }

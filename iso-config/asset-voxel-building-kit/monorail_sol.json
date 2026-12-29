@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail: voie au sol, rampes et passage à niveau",
+  "palette": {},
+  "params": {
+    "kind": "sol"
+  }
+}

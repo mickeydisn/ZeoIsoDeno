@@ -8,7 +8,7 @@ import type { SoundName } from "./effects.ts";
 export const LOOP_NAMES = [
   "wind", "river", "crickets", "rain", "downpour", "storm",
   "leaves", "insects", "village", "hull", "sail", "paddle", "boatEngine",
-  "workshop", "belt", "saw", "campfire", "furnace", "drill", "press", "generator", "train",
+  "workshop", "belt", "saw", "campfire", "furnace", "drill", "press", "generator",
 ] as const;
 export type LoopName = typeof LOOP_NAMES[number];
 export type ClipName = SoundName | LoopName;
@@ -19,7 +19,7 @@ export const RENDER_ORDER: readonly ClipName[] = [
   "place", "placeWood", "placeStone", "confirm", "error", "menu", "notify", "research", "alert", "dig", "flint", "treeFall", "bird",
   "river", "crickets", "placeSoft", "placeMetal", "buildWood", "buildStone", "buildSoft", "buildMetal", "demolish", "sort", "puff", "thud",
   "campfire", "workshop", "saw", "rain", "downpour", "thunderFar", "thunderNear", "storm", "stepSnow",
-  "forge", "furnace", "belt", "drill", "press", "steam", "train", "whistle", "generator", "robot", "countdown", "rocket", "orbit",
+  "forge", "furnace", "belt", "drill", "press", "steam", "whistle", "generator", "robot", "countdown", "rocket", "orbit",
   "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "blackbird", "warbler", "insects", "village", "talk", "knock", "owl", "frog", "crow", "gull", "animal", "wolf",
   "hull", "sail", "paddle", "boatEngine", "bell",
 ];

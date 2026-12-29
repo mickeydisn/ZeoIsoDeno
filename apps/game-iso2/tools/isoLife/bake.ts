@@ -15,7 +15,6 @@ import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/tr
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
 import { borderImages } from "@iso-engine/asset/isoLife/pathBorders.ts";
 import { climbImages, climbRimImages } from "@iso-engine/asset/isoLife/climbs.ts";
-import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
 import { FAR_HEADS, overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
@@ -142,12 +141,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   ...Object.fromEntries((Object.keys(BRIDGE_PARTS) as BridgeLook[]).map((look) => [`bridge_${look}`, rows(`life_bridge_${look}`, WORK_CELL, () => bridgeRows(look))])),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
-    await rows("life_ramps", RAMP_CELL, () => [...rampImages(), ...climbImages(), ...climbRimImages()], RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
-    await rows("life_ramp_poles", WORK_CELL, () => stills(rampPoles(), WORK_CELL))(),
-  rampCars: async () => {
-    const { cell, anchor, bodies, cargo } = rampCars();
-    return await writeRows("life_ramp_cars", bodies(), cell, PNG_DIR, CONF_DIR, anchor) + await writeRows("life_ramp_loads", cargo(), cell, PNG_DIR, CONF_DIR, anchor);
-  },
+    await rows("life_ramps", RAMP_CELL, () => [...rampImages(), ...climbImages(), ...climbRimImages()], RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)(),
 };
 
 if (import.meta.main) {

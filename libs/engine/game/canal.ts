@@ -17,6 +17,7 @@ import { recheckLinks } from "./towns.ts";
 import type { GameState, PathTile, Point, Stack } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
 import { bridgeLimit } from "./effects.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** Two waters that a canal joins, or the ground beside it: this many levels apart at most. */
 const FALL = 2;
@@ -59,7 +60,7 @@ function straight(s: Pick<GameState, "paths" | "ramps">, p: Point): boolean {
 /** The middle or the edge of a wide street: straight along one of its ways, on every tile of its width. */
 function street(s: Pick<GameState, "paths">, p: Point, on: boolean[]): boolean {
   const go = (a: number, b: number) => on[a] && on[b];
-  return kindOf(s.paths[keyOf(p)]) !== "rail" && kindOf(s.paths[keyOf(p)]) !== "erail" && (go(0, 2) || go(1, 3));
+  return kindOf(s.paths[keyOf(p)]) !== "rail" && (go(0, 2) || go(1, 3));
 }
 
 /** The canal along `tiles`, in the order they were drawn. Tiles that are water already are passed over. */
@@ -201,6 +202,8 @@ export function canal(c: Ctx, tiles: Point[], on: boolean, high = false): void {
   if (on && !tiles.every((t) => revealed(s, rules, t.x, t.y))) throw new Refusal("in_fog");
   const plan = c.view.canal(tiles, s, on);
   if (plan.refused) throw new Refusal(plan.refused, { n: MAX_CUT });
+  // no ground moves under the monorail
+  if ([...plan.dug, ...plan.banks].some((t) => monoTaken(s).has(keyOf(t)))) throw new Refusal("ground_taken");
   if (on) dig(c, plan, high);
   else fill(c, plan);
   recheckLinks(c, on ? undefined : new Set(plan.dug.filter((t) => s.canals?.[keyOf(t)] === undefined).map(keyOf)));

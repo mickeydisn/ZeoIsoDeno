@@ -13,6 +13,7 @@ import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } f
 import { hallOf, quarterBuilds } from "./hall.ts";
 import { type Claim, claimOf } from "./room.ts";
 import type { MayorOrder } from "./types.ts";
+import { monoTaken } from "../mono/look.ts";
 
 /** Tiles from the totem, each way: nothing is planned farther. */
 export const REACH = 128;
@@ -49,7 +50,7 @@ export interface PlanAsk {
   found: Record<string, (Point & { sheet: string; label: string; pieces?: number })[]>;
 }
 
-const ridden = (v: PathTile): boolean => v === "rail" || v === "erail" || isBelt(v);
+const ridden = (v: PathTile): boolean => v === "rail" || isBelt(v);
 /** A building one goes to by a street: not a decoration. */
 const wantsStreet = (role: string | undefined): boolean => role !== "decor" && role !== "fire" && role !== "totem" && role !== "table";
 
@@ -66,7 +67,7 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
   const x0 = hall[0].x - REACH, y0 = hall[0].y - REACH, levels = new Int16Array(SIDE * SIDE), kinds = new Uint8Array(SIDE * SIDE);
   const known = sight(s, rules), ground = view?.growLand?.(s), ways = Object.entries(s.paths);
   yield;
-  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...ways.filter(([, v]) => ridden(v)).map(([k]) => k), ...Object.keys(s.canals ?? {})]);
+  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...ways.filter(([, v]) => ridden(v)).map(([k]) => k), ...Object.keys(s.canals ?? {}), ...monoTaken(s)]);
   for (const p of s.placed) for (const k of Object.keys(p.over ?? {})) taken.add(k);
   // a street goes over the water once the bridges are known
   const crosses = bridgeCost(s, rules) !== undefined;

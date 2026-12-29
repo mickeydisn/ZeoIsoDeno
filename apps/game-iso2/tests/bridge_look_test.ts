@@ -6,11 +6,11 @@ import { bridgeLook, type Carried } from "../../../libs/engine/asset/isoLife/bri
 import { liftDecks } from "../web/js/play/network/decks.ts";
 import { deckBeyond, pathThings } from "../web/js/play/network/paths.ts";
 
-const way = (kind: string, age: number, more: Partial<Carried> = {}) => bridgeLook({ kind, age, rail: kind === "rail" || kind === "erail", hollow: false, wide: false, long: false, ...more });
+const way = (kind: string, age: number, more: Partial<Carried> = {}) => bridgeLook({ kind, age, rail: kind === "rail", hollow: false, wide: false, long: false, ...more });
 
 Deno.test("the family of a bridge follows the kind of way, then the age", () => {
   assertEquals([way("earth", 1), way("planks", 2), way("gravel", 3), way("gravel", 4), way("stone", 3), way("flagstone", 4), way("flagstone", 5), way("asphalt", 7)], ["log", "wood", "wood", "covered", "stone", "stone", "hump", "concrete"]);
-  assertEquals([way("rail", 4), way("rail", 5), way("rail", 6), way("erail", 6), way("erail", 7)], ["wood", "lattice", "steel", "steel", "concrete"]);
+  assertEquals([way("rail", 4), way("rail", 5), way("rail", 6)], ["wood", "lattice", "steel"]);
   assertEquals([way("earth", 2, { hollow: true }), way("planks", 2, { long: true }), way("rail", 4, { long: true }), way("rail", 5, { long: true })], ["rope", "viaduct", "viaduct", "lattice"]);
 });
 

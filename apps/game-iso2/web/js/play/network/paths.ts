@@ -31,7 +31,7 @@ export type Earthworks = Map<string, { from: number; to: number }>;
 
 type Family = "road" | "rail" | "belt";
 export const kindOf = (tile: PathTile): string => tile === true ? "planks" : tile;
-export const familyOf = (tile: PathTile): Family => tile === "rail" || tile === "erail" ? "rail" : tile === "belt" || tile === "strap" ? "belt" : "road";
+export const familyOf = (tile: PathTile): Family => tile === "rail" ? "rail" : tile === "belt" || tile === "strap" ? "belt" : "road";
 
 type Paths = GameState["paths"];
 const family = (paths: Paths, x: number, y: number): Family | undefined => {

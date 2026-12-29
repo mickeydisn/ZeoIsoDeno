@@ -78,7 +78,7 @@ function photo(def: BuildDef, age = def.age): string | null {
 export const growKindPicture = (def: BuildDef, target: string): string | null => kindPicture(def.grows!.config, target, () => changes++);
 
 /** The picture of things of the world by their labels, or null (not made yet). */
-export const worldPicture = (tiles: readonly { label: string; x: number; y: number }[]): string | null => labelsPicture(tiles, () => changes++);
+export const worldPicture = (tiles: readonly { label: string; x: number; y: number; up?: number }[]): string | null => labelsPicture(tiles, () => changes++);
 
 /** Can one walk on a piece grown in a composed building; null while its config is read. */
 export const growKindWalk = (def: BuildDef, target: string): boolean | null => kindWalk(def.grows!.config, target, () => changes++);

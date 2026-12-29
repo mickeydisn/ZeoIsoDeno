@@ -15,6 +15,7 @@ import { buildOf } from "./rules.ts";
 import { type Spot, spotsOf, standAround, takenSeats } from "./seats.ts";
 import type { Citizen, Placed, Point } from "./types.ts";
 import { goTo } from "./walking.ts";
+import { monoGround, monoWalls } from "./mono/look.ts";
 
 const SOLID = new WeakMap<Ctx, { solid: ReadonlySet<string>; spots: Spot[] }>();
 /** The built tiles, kept from a step to the next while no building changed (its cells are replaced, never changed in place). */
@@ -27,7 +28,7 @@ export function solidOf(placed: Placed[]): ReadonlySet<string> {
 }
 const seatsNow = (c: Ctx) => {
   let k = SOLID.get(c);
-  if (!k) SOLID.set(c, k = { solid: solidOf(c.s.placed), spots: spotsOf(c.s, c.rules) });
+  if (!k) SOLID.set(c, k = { solid: c.s.mono ? new Set([...solidOf(c.s.placed), ...monoWalls(c.s, monoGround(c.s, c.view))]) : solidOf(c.s.placed), spots: spotsOf(c.s, c.rules) });
   return k;
 };
 

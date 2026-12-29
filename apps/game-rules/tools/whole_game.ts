@@ -4,7 +4,7 @@
  *
  *   deno run -A --no-lock apps/game-rules/tools/whole_game.ts [land code] [iso] [last age]
  *
- * `iso` plays with the rules of Iso game 2 (its isoRules.ts, without its quests of the water and of the viaduct train:
+ * `iso` plays with the rules of Iso game 2 (its isoRules.ts, without its quests of the water:
  * they give nothing, and the robot digs no canal), a last age stops there (no replay then).
  *
  * In pieces: with PIECE=900 it stops after 900 s, keeps its actions in GAME_FILE and goes on at the next run

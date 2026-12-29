@@ -23,19 +23,7 @@
       "fish",
       "cooked_fish",
       "smoked_fish"
-    ],
-    "pathKinds": {
-      "erail": {
-        "speed": 4,
-        "load": 5,
-        "item": "rail",
-        "n": 1,
-        "also": [{ "id": "wire", "n": 1 }],
-        "age": 6,
-        "needs": "rail_electrique",
-        "name": "Rails électriques"
-      }
-    }
+    ]
   },
   "items": [
     { "id": "sleeper", "name": "Traverse", "stack": 20, "color": "#7C5A3A" },
@@ -2882,7 +2870,7 @@
           {
             "id": "viaduct",
             "name": "Viaduc",
-            "text": "Il ouvre les liaisons en train par-dessus la vallée.",
+            "text": "Un pont de pierre par-dessus la vallée.",
             "target": "viaduct",
             "bias": "radial",
             "targetFirst": true,
@@ -2902,7 +2890,7 @@
           {
             "id": "station",
             "name": "Gare",
-            "text": "Les trains s’arrêtent ici : elle ouvre les liaisons en train.",
+            "text": "Un quai couvert et de grandes halles : une très grande réserve.",
             "target": "station",
             "bias": "radial",
             "targetFirst": true,
@@ -3147,14 +3135,14 @@
     {
       "id": "m_station",
       "line": "minute",
-      "text": "Recherche « La gare », puis ajoute-la aux grands entrepôts : les trains s’y arrêtent.",
+      "text": "Recherche « La gare », puis ajoute-la aux grands entrepôts : une très grande réserve.",
       "when": { "type": "grown", "build": "grow_store5", "n": 1, "kind": "station" },
       "next": "m_viaduct"
     },
     {
       "id": "m_viaduct",
       "line": "minute",
-      "text": "Recherche « Le viaduc », puis ajoute-le aux grands entrepôts : le train passe la vallée.",
+      "text": "Recherche « Le viaduc », puis ajoute-le aux grands entrepôts : il enjambe la vallée.",
       "when": { "type": "grown", "build": "grow_store5", "n": 1, "kind": "viaduct" },
       "next": "m_fil_res"
     },
@@ -3528,17 +3516,6 @@
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["coldroom"] },
-      "stage": { "build": "antenna", "n": 3 }
-    },
-    {
-      "id": "rail_electrique",
-      "name": "Le rail électrique",
-      "text": "Des rails électriques : les porteurs y vont encore plus vite.",
-      "cost": [{ "id": "tape", "n": 20 }],
-      "age": 6,
-      "seconds": 3,
-      "effects": {},
-      "needs": ["studio"],
       "stage": { "build": "antenna", "n": 3 }
     },
     {
@@ -3916,28 +3893,10 @@
       "item": "wire",
       "perMin": 12,
       "seconds": 120,
-      "plans": ["eclairage", "batteries", "rail_electrique"]
+      "plans": ["eclairage", "batteries"]
     }
   ],
   "texts": { "item_use_drill": "Monte les chantiers 3 fois plus vite, atteint 3 cases plus loin." },
-  "links": [
-    {
-      "id": "train",
-      "name": "Train",
-      "cost": [{ "id": "rail", "n": 2 }],
-      "load": 60,
-      "tripSeconds": 2,
-      "needs": "locomotive"
-    },
-    {
-      "id": "etrain",
-      "name": "Train électrique",
-      "cost": [{ "id": "rail", "n": 2 }, { "id": "wire", "n": 1 }],
-      "load": 90,
-      "tripSeconds": 1.5,
-      "needs": "rail_electrique"
-    }
-  ],
   "townLevels": [
     {
       "id": 5,

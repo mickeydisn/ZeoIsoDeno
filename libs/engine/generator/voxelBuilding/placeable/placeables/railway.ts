@@ -11,5 +11,5 @@ export const RAILWAY = specs("railway", [
   ["bureau_depeches", "Bureau des dépêches", 2, "Telegraph office", "Age 7: a brick office, a pole with wires, a great envelope, dispatches (fill). 2 x 2."],
   ["gare", "Gare", 4, "Station", "Age 7: a brick station with a clock tower, a glass canopy, a train at the platform, crates (fill). 4 x 4."],
   ["moulin_vapeur", "Moulin à vapeur", 3, "Steam mill", "Age 7: a tall brick silo, a great millstone, flour sacks and loaves (fill). 3 x 3."],
-  ["viaduc", "Viaduc", 5, "Viaduct", "Age 7 monument: three stone arches over a river, a train on top. 5 x 5."],
+  ["viaduc", "Viaduc", 5, "Viaduct", "Age 7 monument: three stone arches over a river, its track on top. 5 x 5."],
 ]);

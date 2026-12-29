@@ -75,34 +75,6 @@
     {
       "row": 14,
       "label": "belt_end"
-    },
-    {
-      "row": 15,
-      "label": "rail_buffer"
-    },
-    {
-      "row": 16,
-      "label": "rail_signal_red"
-    },
-    {
-      "row": 17,
-      "label": "rail_signal_green"
-    },
-    {
-      "row": 18,
-      "label": "station"
-    },
-    {
-      "row": 19,
-      "label": "station_platform"
-    },
-    {
-      "row": 20,
-      "label": "pole_electric"
-    },
-    {
-      "row": 21,
-      "label": "pole_wire_end"
     }
   ]
 }

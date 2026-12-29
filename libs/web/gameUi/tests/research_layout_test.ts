@@ -161,7 +161,7 @@ Deno.test("every building and every research has a panel told by what it is, nev
   // the granary is now a block of its quarter: it opens no building, it stands where its quarter does
   assertEquals(placeOf(rules, unlock("grenier")), "store");
   assertEquals(placeOf(rules, unlock("lampes")), "store");
-  assertEquals(of(["hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis", "rail_electrique"]), Array(8).fill("store"));
+  assertEquals(of(["hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis"]), Array(7).fill("store"));
   assertEquals(of(["charpente", "jardins", "toits_goudron", "kiosque", "affiches", "terrasse"]), Array(6).fill("home"));
   // the port, the station and the airport are now stores (role "depot"): their panel is a store's
   assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), ["town", "town", "store", "store", "store", "town", "town", "town"]);
@@ -179,7 +179,7 @@ Deno.test("a research is a building or an improvement, and apart from that part 
   // the sign says whether one walks on it, as the game does: a gallery yes, a garden or a lamp no
   assertEquals(["piece_gallery2", "piece_garden2", "lampes"].map((id) => kindOf(rules, unlock(id))), ["path", "path", "building"]);
   // ways laid: bridges, the belts a path kind waits for; else an effect alone, walking faster too
-  for (const id of ["pont", "pont_pierre", "tapis", "rail_electrique"]) assertEquals(kindOf(rules, unlock(id)), "path", id);
+  for (const id of ["pont", "pont_pierre", "tapis"]) assertEquals(kindOf(rules, unlock(id)), "path", id);
   for (const id of ["hotte", "sentier_dame", "route_pavee", "boussole"]) assertEquals(kindOf(rules, unlock(id)), "better", id);
   // the composed building itself
   assertEquals(of("greniers"), ["building", true]);

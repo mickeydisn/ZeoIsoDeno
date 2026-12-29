@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : la voie, sans pylône",
+  "palette": {},
+  "params": {
+    "kind": "voie"
+  }
+}

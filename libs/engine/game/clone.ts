@@ -45,7 +45,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
+  "mono", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -79,6 +79,8 @@ export function cloneForTick(s: GameState): GameState {
   // machines: the lines of belt are replaced, never changed
   if (s.belts) out.belts = [...s.belts];
   if (s.wear) out.wear = { ...s.wear };
+  // the trains move; track, signals and stations are replaced, never changed (their readings are cached on them)
+  if (s.mono) out.mono = { ...s.mono, trains: structuredClone(s.mono.trains) };
   if (s.robots) out.robots = s.robots.map(citizen);
   // World systems: these entries are replaced, never changed in place (towns and links are copied whole below)
   // a field added later and not listed here: copied whole, so it can never be shared by mistake

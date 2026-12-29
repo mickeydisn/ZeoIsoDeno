@@ -25,6 +25,7 @@ import { wayFrom } from "./inside.ts";
 import { goTo, walk, why } from "./walking.ts";
 import { fieldPace } from "./weather.ts";
 import { tilesWithin, zoneAt } from "./zones.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** Seconds on the knees for one plant. */
 const PLANT_SECONDS = 3;
@@ -95,7 +96,7 @@ function setOut(c: Ctx, cit: Citizen, post: Placed, pl: PlanterDef) {
 function plant(c: Ctx, cit: Citizen, post: Placed, pl: PlanterDef) {
   const { s } = c, at = cit.target, k = at && tileKey(at.x, at.y);
   delete cit.target;
-  if (at && k && !(k in s.paths) && !(s.planted && k in s.planted) && !builtTiles(s.placed).has(k)) {
+  if (at && k && !(k in s.paths) && !(s.planted && k in s.planted) && !builtTiles(s.placed).has(k) && !monoTaken(s).has(k)) {
     const t = s.time + pl.grow / plantedPace(s, c.rules);
     s.planted = { ...(s.planted ?? {}), [k]: { t, sheet: pl.sheet, label: pl.label } };
     delete mine(s, "harvested")[k];
@@ -122,6 +123,7 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
   const { mid, radius } = zoneAt(s, rules, p)!;
   const built = builtTiles(s.placed), village = villageKeep(s, rules), no = new Set<string>();
   for (const b of s.belts ?? []) for (const k of b.tiles) no.add(k);
+  for (const k of monoTaken(s)) no.add(k);
   for (const z of s.citizens) if (z.target) no.add(tileKey(z.target.x, z.target.y));
   for (const q of s.placed) {
     if (!q.grow) continue;

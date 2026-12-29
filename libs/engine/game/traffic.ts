@@ -9,6 +9,7 @@ import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
 import { kindOf } from "./roads.ts";
 import type { GameState, Point, Rules } from "./types.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** A jam never slows the carriers below this share of their pace. */
 export const JAM_MIN = 0.4;
@@ -45,7 +46,7 @@ export function wearStep(c: Ctx, at: Point) {
   const steps = rules.settings.trailSteps;
   if (!steps) return;
   const x = Math.round(at.x), y = Math.round(at.y), key = tileKey(x, y);
-  if (s.paths[key] || s.placed.some((p) => p.cells.some((k) => k.x === x && k.y === y))) return;
+  if (s.paths[key] || monoTaken(s).has(key) || s.placed.some((p) => p.cells.some((k) => k.x === x && k.y === y))) return;
   const wear = s.wear ??= {};
   wear[key] = (wear[key] ?? 0) + 1;
   if (wear[key] < steps) return;

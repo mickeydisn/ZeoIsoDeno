@@ -11,7 +11,7 @@
 import { Raster } from "../../raster/raster.ts";
 import { type Land, LANDS, rgb, type Rgb, TONES } from "./ground.ts";
 import { linesOf } from "./lines.ts";
-import { BELTS, type Belt, type Image, LOOKS, type Rail, RAILS, type Road, ROADS, ROAD_HALF, RIM, BED, track } from "./track.ts";
+import { BELTS, type Belt, type Image, LOOKS, type Road, ROADS, ROAD_HALF, RIM, BED, track } from "./track.ts";
 
 /** Sheet px of one level. */
 export const LEVEL = 26;
@@ -50,7 +50,7 @@ const BANK = BED - 0.04;
 const SPREAD = 0.09 / LEVEL;
 
 /** One half of a ramp; `up`: 0 NE, 1 NW, 2 SW, 3 SE; `half`: 0 the low one, 1 the high one. */
-export function rampCell(kind: Rail, half: 0 | 1, up: number): Raster {
+export function rampCell(half: 0 | 1, up: number): Raster {
   const rise = LEVEL / RAMP_TILES, from = half * rise, along = up % 2, back = up >= 2;
   // the height of the rail at (u, v): c0 + slope * the coordinate along the line
   const c0 = back ? from + rise : from, slope = back ? -rise : rise, lines = linesOf(along ? 10 : 5);
@@ -59,7 +59,7 @@ export function rampCell(kind: Rail, half: 0 | 1, up: number): Raster {
     const a = (x - 72) / 64, b = front - y, cu = along ? 0 : slope, cv = along ? slope : 0;
     const u = (b - c0 + (32 + cv) * a) / (64 + cu + cv), v = u - a;
     if (inside(u) && inside(v)) {
-      const on = track(kind, lines, u, v);
+      const on = track(lines, u, v);
       if (on) return on;
     }
     // the near side of the bank: s along the line, n = BANK the edge of the ballast on top
@@ -74,9 +74,9 @@ export function rampCell(kind: Rail, half: 0 | 1, up: number): Raster {
   });
 }
 
-/** `path_<rail|erail>_ramp_<low|high>`. */
+/** `path_rail_ramp_<low|high>`. */
 export const rampImages = (): Image[] =>
-  RAILS.flatMap((kind) => ([0, 1] as const).map((half) => ({ label: `path_${kind}_ramp_${half ? "high" : "low"}`, cells: [0, 1, 2, 3].map((up) => rampCell(kind, half, up)) })));
+  ([0, 1] as const).map((half) => ({ label: `path_rail_ramp_${half ? "high" : "low"}`, cells: [0, 1, 2, 3].map((up) => rampCell(half, up)) }));
 
 // ---------- the sides ----------
 

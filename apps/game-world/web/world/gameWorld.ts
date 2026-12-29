@@ -67,15 +67,6 @@ export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain:
   for (const c of [...s.citizens, ...(s.robots ?? [])]) entities.push(person(c, s, rules));
   entities.push(...beasts(s, rules));
   entities.push(...villageEntities(villages));
-  for (const t of s.rail?.trains ?? []) {
-    const tile = t.tiles[Math.round(t.at)] ?? t.tiles.at(-1);
-    if (!tile) continue;
-    const [x, y] = tile.split(",").map(Number);
-    entities.push({ id: `train:${t.id}`, layer: "vehicles", type: "train", typeName: "Train", name: `Train ${t.id}`, x, y, w: 1, h: 1, color: "#e8dfc8", facts: [["Position", `${x}, ${y}`], ["Wagons", String(t.wagons)], ["Cargo", stacks(rules, t.cargo) || "empty"], ["State", t.why?.replaceAll("_", " ") ?? (t.waiting ? "waiting" : "running")]], links: [] });
-  }
-  for (const st of s.rail?.stations ?? []) {
-    entities.push({ id: `station:${st.id}`, layer: "places", type: "station", typeName: "Station", name: st.name, x: st.x, y: st.y, w: 1, h: 1, color: "#e09a35", facts: [["Position", `${st.x}, ${st.y}`]], links: [] });
-  }
   const data = mapData(s, rules);
   entities.push({ id: "camp", layer: "places", type: "camp", typeName: "Camp", name: "Le camp", ...dot({ x: data.home.x + 0.5, y: data.home.y + 0.5 }), color: "#ffd36b", facts: [["Position", at(data.home)]], links: [] });
   for (const t of s.towns ?? []) {

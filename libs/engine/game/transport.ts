@@ -18,6 +18,7 @@ import { stockTotal, takeFrom } from "./piles.ts";
 import { pickedAt } from "./promised.ts";
 import { partBonus } from "./quarterBonus.ts";
 import { routeSpan } from "./graph.ts";
+import { trainRoom } from "./mono/waits.ts";
 import { buildOf } from "./rules.ts";
 import { made } from "./stats.ts";
 import { putAway } from "./tripChoice.ts";
@@ -53,8 +54,14 @@ export function carterLoad(s: GameState, rules: Rules, relay: Placed, depot?: Pl
   return Math.max(1, Math.round(depotLoad(s, rules, relay, depot) * carryDef(rules, relay).load * (z ? vigourOf(rules, z) : 1)));
 }
 
-/** The pieces that may wait at `post` for its transporter; null: none serves it (nobody there, no way, no room). */
+/** The pieces that may wait at `post` for a train and for its transporter; null: neither serves it. */
 export function postRoom(c: Ctx, worker: Citizen, post: Placed, item: string): number | null {
+  const train = trainRoom(c.s, c.rules, post, item), carter = carterRoom(c, worker, post, item);
+  return train || carter !== null ? train + (carter ?? 0) : null;
+}
+
+/** Those that wait for its transporter; null: none serves it (nobody there, no way, no room). */
+function carterRoom(c: Ctx, worker: Citizen, post: Placed, item: string): number | null {
   if (!post.part) return null;
   const carters = ofKind(c.s, c.rules, "carter").filter((p) => p.built && !isOff(p) && p.part?.of === post.part!.of);
   if (!carters.length) return null;
@@ -76,9 +83,10 @@ export function planCarter(c: Ctx, cit: Citizen, relay: Placed): void {
   if (cit.carry) return putAway(c, cit, at);
   let blocked: { post: number; item: string } | null = null;
   for (const post of postsOf(c.s, c.rules, relay)) {
-    const left = stockTotal(post) - pickedAt(c, cit, post.id);
+    // what waits for a train is left to it
+    const item = post.store[0]?.id, left = item ? stockTotal(post) - pickedAt(c, cit, post.id) - trainRoom(c.s, c.rules, post, item) : 0;
     if (left <= 0 || beltDrains(c.s, c.rules, post)) continue;
-    const item = post.store[0].id, depot = bestStoreDepot(c, cit, post.id, item);
+    const depot = bestStoreDepot(c, cit, post.id, item);
     if (!depot) {
       blocked = { post: post.id, item };
       continue;
@@ -108,7 +116,8 @@ export function takeAtPost(c: Ctx, cit: Citizen, relay: Placed, post: Placed): v
     cit.why = st ? noStoreWhy(c, post.id, st.id) : null;
     return;
   }
-  const id = st.id, n = Math.min(st.n, carterLoad(c.s, c.rules, relay, depot, cit));
+  const id = st.id, n = Math.min(st.n - trainRoom(c.s, c.rules, post, st.id), carterLoad(c.s, c.rules, relay, depot, cit));
+  if (n <= 0) return waitHere(cit, post.id);
   takeFrom(post.store, id, n);
   cit.carry = { id, n };
   cit.from = post.id;

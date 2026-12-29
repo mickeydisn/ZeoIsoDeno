@@ -674,3 +674,37 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-win .i2-trade-card .back { min-height: 28px; padding: 0 8px; border-radius: 8px; background: var(--i2-raised); font-size: 12px; }
 .i2-win .i2-trade-trace { align-self: flex-start; min-height: 36px; padding: 3px 14px; border-radius: 12px; background: var(--i2-green); }
 .i2-trade-linked { color: var(--i2-green-light); }
+
+/* the trains: a quarter's tab and the window "Trains" */
+.i2-mono-row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.i2-mono-row > .i2-ico, .i2-mono-row > img { width: 32px; height: 32px; }
+.i2-win .i2-mono-name { flex: 1; min-width: 90px; max-width: 200px; padding: 5px 8px; border: 0; border-radius: 9px; background: var(--i2-raised); color: var(--i2-ink); font: inherit; font-weight: 700; }
+.i2-win .i2-mono-btn { padding: 5px 11px; border-radius: 9px; background: var(--i2-raised-hover); font-weight: 700; }
+.i2-win .i2-mono-btn:disabled { opacity: .45; }
+.i2-win .i2-mono-btn.on { background: var(--i2-gold); color: #26262b; }
+.i2-mono-sel { box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-mono-step.on { color: var(--i2-green-light); font-weight: 700; }
+.i2-dlg-body.i2-mono-win { display: flex; flex-direction: column; overflow: hidden; }
+.i2-mono-map { flex: none; height: 34%; min-height: 150px; display: grid; place-items: center; background: var(--i2-well); }
+.i2-mono-tabs { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
+.i2-mono-plan { width: 100%; height: 100%; min-height: 0; }
+.i2-mono-plan .track { fill: none; stroke: #a89f7c; stroke-linecap: round; stroke-linejoin: round; }
+.i2-mono-plan .track.busy { stroke: #ee6a3c; }
+.i2-mono-plan .place, .i2-mono-plan .train { cursor: pointer; }
+.i2-mono-plan .place rect { fill: rgba(143, 208, 255, .22); stroke: none; }
+.i2-mono-plan .place.depot rect { fill: rgba(255, 201, 74, .25); }
+.i2-mono-plan .place rect.ring, .i2-mono-plan .train circle.ring { fill: none; }
+.i2-mono-plan .train circle.ring { stroke: #fff; }
+.i2-mono-plan text { fill: #fff; text-anchor: middle; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, .55); stroke-width: .12em; pointer-events: none; }
+.i2-mono-plan .lamp.free { fill: #5fd06f; }
+.i2-mono-plan .lamp.red { fill: #ff4f3a; }
+.i2-win .i2-mono-item { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; min-height: 38px; padding: 4px 10px; border-radius: 10px; background: var(--i2-raised); text-align: left; }
+.i2-win .i2-mono-item:hover { background: var(--i2-raised-hover); }
+.i2-win .i2-mono-item.on { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-win .i2-mono-item.stuck .state { color: var(--i2-red); }
+.i2-mono-item > b { white-space: nowrap; }
+.i2-mono-item > .state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--i2-gold); }
+.i2-mono-dot { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.i2-win .i2-mono-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 9px; background: var(--i2-raised); }
+.i2-win .i2-mono-chip.on { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-mono-sheet { display: flex; flex-direction: column; gap: 8px; }

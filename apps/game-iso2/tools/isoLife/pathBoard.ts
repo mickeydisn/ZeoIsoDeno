@@ -89,7 +89,7 @@ for (const [n, kind] of ROADS.entries()) {
   lay(cells, kind, [...run(12, 2, 12, 5), [13, 4]]);
   lay(cells, kind, run(7, 7, 13, 7));
   lay(cells, kind, run(3, 2, 5, 2));
-  await view(cells, new Set(["11,7", "12,7", "13,7"]), new Set(), [["station", 5, 2, 0], ["man_none_m_stand", 4, 0, 3], ["man_miner_m_walk", 2, 4, 1], ["man_none_m_stand", 8, 4, 3], ["man_farmer_f_walk", 9, 7, 1]]);
+  await view(cells, new Set(["11,7", "12,7", "13,7"]), new Set(), [["man_none_m_stand", 4, 0, 3], ["man_miner_m_walk", 2, 4, 1], ["man_none_m_stand", 8, 4, 3], ["man_farmer_f_walk", 9, 7, 1]]);
 }
 
 // level crossings (the rail runs towards NW), and bridges over a river

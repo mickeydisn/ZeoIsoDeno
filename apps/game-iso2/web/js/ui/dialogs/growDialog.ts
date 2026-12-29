@@ -22,6 +22,7 @@ import type { Frames } from "../windows/frames.ts";
 import type { GrowBlocks } from "../../play/growBlocks.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
+import type { StationPlace } from "../../play/stationPlace.ts";
 import { buttonClick } from "./clicks.ts";
 import { Delayed } from "./delayed.ts";
 import { filtersTab } from "./filtersTab.ts";
@@ -38,6 +39,9 @@ import { waitLine } from "./improve.ts";
 import { inventoryTab } from "./inventoryTab.ts";
 import { note, title } from "./squares.ts";
 import { postAmong, TRADE_TAB, tradeTab } from "./tradeTab.ts";
+import { monoSend, monoStamp } from "./monoShared.ts";
+import type { TrainsAt } from "./monoWindow.ts";
+import { hasTrains, type TrainsHost, trainsTab } from "./trainsTab.ts";
 import { hasTransport, transportTab } from "./transportTab.ts";
 import { type Tab, Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
@@ -60,6 +64,12 @@ export class GrowDialog {
   choice: GrowChoice | null = null;
   /** The flag toward which it grows; set by the page that draws the map. */
   flag: GrowFlag | null = null;
+  /** The monorail station in hand; set by the page that draws the map. */
+  station: StationPlace | null = null;
+  /** The window "Trains"; set by the screen. */
+  openTrains: (at?: TrainsAt) => void = () => {};
+  /** The camera on a tile; set by the page. */
+  look: (x: number, y: number) => void = () => {};
   /** Which pieces the ground leaves no room for; set by the page that knows the ground. */
   blocks: GrowBlocks | null = null;
   /** The whole building, about to be taken down. */
@@ -98,7 +108,8 @@ export class GrowDialog {
       return;
     }
     if (right) e.preventDefault();
-    this.failed = "";
+    // the buttons of the trains say their own refusals
+    if (!b.dataset.mono) this.failed = "";
     const host = { s, rules: this.rules, on: this.on, limit: (anchor: HTMLElement, id: number, item: string) => {
       const within = this.frames.get(ID)!.body;
       this.pop.show({ anchor, within, id, item, s, rules: this.rules, on: this.on, redraw: () => this.redraw() });
@@ -122,6 +133,23 @@ export class GrowDialog {
       this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? more : what === "less" ? dropUnit(units, Number(arg)) : [] });
     }
     this.redraw();
+  }
+
+  private trains(): TrainsHost {
+    return {
+      send: (op) => {
+        const no = monoSend(this.station, this.on, op);
+        this.failed = no, this.key = "";
+        if (no) this.redraw();
+        return !no;
+      },
+      arm: (of, kind) => {
+        this.close();
+        this.station?.take(of, kind);
+      },
+      look: (x, y) => this.look(x, y),
+      trains: (at) => this.openTrains(at),
+    };
   }
 
   private redraw(): void {
@@ -229,7 +257,7 @@ export class GrowDialog {
     // while the player looks at what to take down, a click on the building chooses a piece
     const picking = ui.tab === "amelioration" && ui.mode === "down" && this.choice?.id === p.id;
     if (this.choice && this.choice.picking !== picking) this.choice.pick(picking);
-    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, parts.map((q) => q.trade), p.grow.cut, p.grow.flag, this.flag?.version, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, s.plans, p.plan, s.choices, s.age, ui, picturesStamp()]);
+    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, parts.map((q) => q.trade), p.grow.cut, p.grow.flag, this.flag?.version, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, s.plans, p.plan, s.choices, s.age, ui, picturesStamp(), monoStamp(s)]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
     const held = busy(frame.root);
     if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
@@ -302,6 +330,7 @@ export class GrowDialog {
     }
     if (hasTransport(v)) out.push({ id: "transport", label: "Transport", body: () => transportTab(v) });
     if (!def.archive) out.push(...research);
+    if (hasTrains(s, rules, p)) out.push({ id: "trains", label: "Trains", body: () => trainsTab(v, this.trains()) });
     if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
     out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait, this.flag) });
     if (v.room.quarter && monumentsHere(v).length) out.splice(1, 0, { id: "monument", label: "Monument", body: () => monumentTab(v) });

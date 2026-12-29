@@ -2,7 +2,7 @@
  * What runs between places: carts and the plane of the links, boats on their way of water, the fishers' boats,
  * the porter robots with their loads, the carts of the groups sent away. Pure.
  */
-import { CART, goodLabel, LINK_LOAD, PLANE, ROAD_LOAD, ROBOT, vehicleLabel, wagonFor } from "../../../../../../libs/engine/registry/drawnLabels.ts";
+import { CART, goodLabel, LINK_LOAD, PLANE, ROAD_LOAD, ROBOT, vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
 import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
@@ -75,8 +75,7 @@ export class Movers {
     const level = (id: number) => s.towns?.find((t) => t.id === id)?.level ?? 1;
     for (const link of townTransport(rules) ? s.links ?? [] : []) {
       const a = place(link.a), b = place(link.b), def = rules.links?.find((l) => l.id === link.kind);
-      // the trains of a link are drawn by the rails when laid: not as movers
-      if (!a || !b || /train/.test(link.kind)) continue;
+      if (!a || !b) continue;
       if (def?.water) {
         const way = this.ways.way(a, b, lowBridges(s), quayReach(s.placed));
         if (!way || way.length < 2) continue;
@@ -118,8 +117,7 @@ export class Movers {
       if (g.kind !== "cart") return;
       add(`road:${i}`, (ahead) => {
         const c = onRoad({ ...s, time: time(ahead) }, rules)[i] ?? g, x = c.x - 0.5, y = c.y - 0.5;
-        const load = c.loaded ? wagonFor({ id: "crate", n: 1 }).load : null;
-        return { x, y, z: road(x, y), label: CART, dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(load ? { over: [{ label: ROAD_LOAD, dx: 0, dy: 0 }] } : {}) };
+        return { x, y, z: road(x, y), label: CART, dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(c.loaded ? { over: [{ label: ROAD_LOAD, dx: 0, dy: 0 }] } : {}) };
       });
     });
     return out;

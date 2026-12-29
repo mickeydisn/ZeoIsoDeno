@@ -12,6 +12,7 @@
  */
 
 import { STORE_TEXTS } from "./stacks.ts";
+import { MONO_TEXTS } from "./mono/texts.ts";
 import { GROW_TEXTS } from "./growTexts.ts";
 import { QUARTER_TEXTS } from "./quarterTexts.ts";
 import { FLOW_TEXTS } from "./storeFlow.ts";
@@ -208,6 +209,6 @@ function searchHarvest(rules: Rules, sheet: string, label: string): HarvestRule 
 
 /** The text of a code with its `{name}` holes filled. A code the file lacks shows as itself. */
 export function say(rules: Rules, code: string, vars: Record<string, string | number> = {}): string {
-  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS, ...STORE_TEXTS, ...FLOW_TEXTS, ...GROW_TEXTS, ...QUARTER_TEXTS } as Record<string, string>)[code] ?? code;
+  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS, ...STORE_TEXTS, ...MONO_TEXTS, ...FLOW_TEXTS, ...GROW_TEXTS, ...QUARTER_TEXTS } as Record<string, string>)[code] ?? code;
   return fillFrench(text, vars);
 }

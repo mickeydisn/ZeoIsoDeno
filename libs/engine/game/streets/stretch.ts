@@ -10,7 +10,7 @@ import type { GameState, PathKind, PathTile, Point, Rules } from "../types.ts";
 /** How far the arms of a crossing are looked for: enough for streets two or three wide. */
 const R = 3;
 
-export const isRoad = (v: PathTile | undefined): boolean => !!v && !isBelt(v) && kindOf(v) !== "rail" && kindOf(v) !== "erail";
+export const isRoad = (v: PathTile | undefined): boolean => !!v && !isBelt(v) && kindOf(v) !== "rail";
 
 /** The ring `R` tiles away, in order. */
 const RING: readonly (readonly [number, number])[] = (() => {

@@ -1,5 +1,5 @@
 /**
- * The labels Iso game 2 chooses in its code (ways, bridges, canals, trains, carts, boats, effects, outings): the
+ * The labels Iso game 2 chooses in its code (ways, bridges, canals, carts, boats, effects, outings): the
  * names the page builds them with, and every one it can ask for with these rules. The page draws with these same
  * functions, so what the Asset Manager looks for cannot drift from what is drawn. Pure.
  */
@@ -8,7 +8,6 @@ import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/bridge
 import { BOAT_LOOKS_AGES, boatOf } from "../game/boatWays.ts";
 import type { Outing } from "../game/outings.ts";
 import { PATH_KINDS } from "../game/roads.ts";
-import { WAGON_CAP } from "../game/trainCargo.ts";
 import type { Rules, Stack } from "../game/types.ts";
 import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
 import { voxLabel } from "./castLabels.ts";
@@ -53,27 +52,7 @@ export const viaductFoot = (name: string): string => `viaduct_${name}`;
 export const canalLabel = (bank: string, part: "edge" | "in" | "out"): string => `canal_${bank}_${part}`;
 export const CANAL_REEDS = "canal_reeds", WATER_FOAM = "water_foam";
 
-// ---------- trains ----------
-
-const WOOD = /wood|plank|beam|peg|sleeper|bark/, STONE = /stone|brick|sand|gravel|lime|clay|concrete|salt|ash/;
-const ORE = /ore|coal|ingot|steel|alloy|bronze|crystal|selenite|coral|soot/, LIQUID = /oil|fuel|tar|resin|water/;
-
-/** The car that carries a stack, and the drawing of its load. */
-export function wagonFor(stack: Stack | undefined): { car: string; load: string | null } {
-  if (!stack?.n) return { car: "wagon", load: null };
-  const level = Math.max(1, Math.min(3, Math.ceil((stack.n / WAGON_CAP) * 3)));
-  if (WOOD.test(stack.id)) return { car: "wagon_log", load: `load_wagon_log_wood_${level}` };
-  if (LIQUID.test(stack.id)) return { car: "wagon_tank", load: null };
-  const family = ORE.test(stack.id) ? "ore" : STONE.test(stack.id) ? "stone" : "crate";
-  return { car: "wagon", load: `load_wagon_${family}_${level}` };
-}
-export const STEAM_CARS = ["locomotive", "tender"], ELECTRIC_CARS = ["electric", "electric_rear"];
-/** A car and its load turned half a heading, or leaning up or down a ramp. */
-export const TAILS = ["", "_half", "_up", "_down"] as const;
 export const vehicleLabel = (id: string): string => `veh_${id}`;
-export const STATION = "station", PLATFORM = "station_platform";
-export const signalLabel = (held: boolean): string => `rail_signal_${held ? "red" : "green"}`;
-export const poleLabel = (ramp?: { half: 0 | 1 }): string => ramp ? `pole_electric_ramp_${ramp.half ? "high" : "low"}` : "pole_electric";
 
 // ---------- carts, robots, effects, outings ----------
 
@@ -109,7 +88,7 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   const lastAge = Math.max(1, ...(rules.ages ?? []).map((a) => a.id));
 
   for (const [kind, def] of Object.entries(PATH_KINDS)) {
-    const rail = kind === "rail" || kind === "erail", belt = kind === "belt" || kind === "strap";
+    const rail = kind === "rail", belt = kind === "belt" || kind === "strap";
     if (belt) {
       for (const turn of ["straight", "left", "right"] as const) add(beltLabel(kind, turn), `${kind}, ${turn}`);
       for (const down of [1, 2]) add(stepLabel(kind, down, false), `${kind}, stairs ${down} down`);
@@ -158,23 +137,10 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
     for (const name of Object.keys(VIADUCT_FEET)) add(viaductFoot(name), `viaduct, at its foot: ${name}`);
   }
 
-  // trains: the cars, and the load each item of the rules makes
-  for (const car of [...STEAM_CARS, ...ELECTRIC_CARS, "wagon"]) for (const tail of TAILS) add(vehicleLabel(car + tail), `train, ${car}${tail.replace("_", ", ")}`);
   for (const item of rules.items) {
     if (item.tool) continue;
-    for (const n of [1, WAGON_CAP / 2, WAGON_CAP]) {
-      const { car, load } = wagonFor({ id: item.id, n });
-      for (const tail of TAILS) {
-        add(vehicleLabel(car + tail), `train wagon for ${item.id}${tail.replace("_", ", ")}`);
-        if (load) add(load + tail, `train wagon, load of ${item.id}${tail.replace("_", ", ")}`);
-      }
-    }
     for (const age of BOAT_LOOKS_AGES) add(vehicleLabel(boatOf(age, item.id)), `boat of a water link carrying ${item.id}`);
   }
-  add(STATION, "station");
-  add(PLATFORM, "station platform");
-  for (const held of [false, true]) add(signalLabel(held), `rail signal, ${held ? "red" : "green"}`);
-  for (const ramp of [undefined, { half: 0 as const }, { half: 1 as const }]) add(poleLabel(ramp), ramp ? "electric line pole on a ramp" : "electric line pole");
 
   add(CART, "carts");
   add(PLANE, "plane link");

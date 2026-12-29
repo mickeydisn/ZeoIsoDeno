@@ -1,5 +1,6 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts (moved from types.ts). */
 
+import type { MonoSettings } from "../mono/types.ts";
 import type { QuarterSettings } from "../quarterTypes.ts";
 import type { TradeSettings } from "../tradeTypes.ts";
 import type { DayRules } from "../dayRules.ts";
@@ -32,8 +33,6 @@ export type Condition =
   | { type: "highBridge"; n: number }
   /** A beacon stands on `n` other worlds (planets.ts). */
   | { type: "flags"; n: number }
-  /** A train passes over the great viaduct. Nobody waits for it: true too from `age` on, or once the objective `past` is done (an older save). */
-  | { type: "viaductTrain"; age: number; past?: string }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -145,10 +144,10 @@ export interface Settings extends WorldSettings, LifeSettings {
   quarters?: QuarterSettings;
   /** Trade with the villages (tradeTypes.ts). Absent: they send gifts. */
   trade?: TradeSettings;
-  /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
-  carTiles?: number;
-  /** Second towns, links between towns and trains (off when absent: the state of old saves is kept frozen, see townTransport.ts). */
+  /** Second towns, links between towns (off when absent: the state of old saves is kept frozen, see townTransport.ts). */
   townTransport?: boolean;
+  /** The monorail (mono/MONORAIL.md). Absent: none. */
+  mono?: MonoSettings;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
   lively?: { sites: number; reach: number; walk: number; day?: DayRules };
   /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */
@@ -184,8 +183,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
-  /** The building whose middle row is a rail bridge, this many levels over its plot; a train whose way goes over it runs faster by the share `trains` (viaduct.ts). */
-  viaduct?: { build: string; deck: number; trains?: number };
+  /** The building whose middle row is a rail bridge, this many levels over its plot (viaduct.ts). */
+  viaduct?: { build: string; deck: number };
   canal?: {
     age: number;
     /** From this age a canal may be 2 or 3 tiles wide. */

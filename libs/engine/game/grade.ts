@@ -10,6 +10,7 @@ import { tileKey } from "./graph.ts";
 import { gradeRoad } from "./roadProfile.ts";
 import type { GameState, PathKind, Point } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
+import { monoTaken } from "./mono/look.ts";
 
 export const RAMP_TILES = 2;
 /** A line cuts or fills this many levels at most. */
@@ -123,7 +124,7 @@ export interface GradeLand {
   viaduct?(x: number, y: number): "deck" | "channel" | "plot" | undefined;
 }
 
-export const isRail = (kind: PathKind): boolean => kind === "rail" || kind === "erail";
+export const isRail = (kind: PathKind): boolean => kind === "rail";
 
 const WAYS: Record<string, Way> = { "1,0": "NE", "0,1": "NW", "-1,0": "SW", "0,-1": "SE" };
 const STEP: Record<Way, [number, number]> = { NE: [1, 0], NW: [0, 1], SW: [-1, 0], SE: [0, -1] };
@@ -131,7 +132,7 @@ const SIDES = Object.values(STEP);
 const AROUND = [...SIDES, [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 /** The land of a game as the grading reads it: the ground of the map, the earth already moved, the buildings and lines. */
-export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
+export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"]; mono?: GameState["mono"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
   // read only when asked: in a big city they are long to make, and who asks the levels needs neither
   let cells: Set<string> | undefined, parts: ReturnType<typeof viaductParts> | undefined;
   const taken = () => cells ??= new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
@@ -151,6 +152,8 @@ export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "r
   let fixed: Set<string> | undefined;
   const ends = () => fixed ??= new Set(banksOf(Object.keys(s.bridges ?? {}).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }))).map((b) => tileKey(b.x, b.y)));
   return {
+    // the ground under the monorail never moves (a road may still run over it)
+    ...(s.mono ? { kept: (x: number, y: number) => monoTaken(s as GameState).has(tileKey(x, y)) } : {}),
     banks: banksOf,
     bank: (x, y) => ends().has(tileKey(x, y)),
     viaduct: (x, y) => viaducts().get(tileKey(x, y)),
@@ -162,7 +165,7 @@ export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "r
     line: (x, y) => {
       const v = s.paths[tileKey(x, y)], r = s.ramps?.[tileKey(x, y)];
       if (!v) return null;
-      return { rail: v === "rail" || v === "erail", ramp: r ? { half: r[0] === "l" ? "low" : "high", up: r.slice(1) as Way } : undefined };
+      return { rail: v === "rail", ramp: r ? { half: r[0] === "l" ? "low" : "high", up: r.slice(1) as Way } : undefined };
     },
   };
 }
@@ -739,7 +742,7 @@ export function giveBack(s: GameState, tiles: [number, number, number | null][])
   const earth = { ...s.earth };
   for (const [x, y, level] of tiles) {
     const k = tileKey(x, y);
-    if (built.has(k) || s.paths[k]) continue;
+    if (built.has(k) || s.paths[k] || monoTaken(s).has(k)) continue;
     if (level === null) delete earth[k];
     else earth[k] = level;
   }

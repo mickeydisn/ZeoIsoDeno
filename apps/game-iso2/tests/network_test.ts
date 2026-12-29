@@ -1,16 +1,14 @@
 /** The living network of game-iso2: what a state gives to draw. */
 import { quayRoom } from "../web/js/play/network/movers.ts";
 import { assert, assertEquals, assertStrictEquals } from "jsr:@std/assert@1";
-import type { SceneGround, SceneSprite } from "../../../iso-game/protocol/scene.ts";
+import type { SceneGround } from "../../../iso-game/protocol/scene.ts";
 import { levelAt as workerStyle } from "../web/js/play/network/geo.ts";
 import { Gliders, type Pose } from "../web/js/play/network/motion.ts";
 import type { Ground } from "../web/js/play/network/geo.ts";
 import { deckLevel, deckLift, earthSides, kindOf, type Land, pathThings, rampsOf } from "../web/js/play/network/paths.ts";
 import { BeltGoods, beltThings } from "../web/js/play/network/belts.ts";
-import { carPose, carsOf, railLevel, wagonFor } from "../web/js/play/network/trains.ts";
-import { NetworkScene, TRAIN_PICTURES } from "../web/js/play/network/network.ts";
+import { NetworkScene } from "../web/js/play/network/network.ts";
 import type { GameState, PathTile } from "../../../libs/engine/game/types.ts";
-import type { Train } from "../../../libs/engine/game/trainTypes.ts";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
 
 const flat: Land = { level: () => 0 };
@@ -25,11 +23,6 @@ Deno.test("a rail going up one level gets its two ramp halves on the lower land"
   assertEquals([...rampsOf(paths, land)], [["3,0", { up: 0, half: 1 }], ["2,0", { up: 0, half: 0 }]]);
   const got = labels(pathThings(state(paths), land));
   assertEquals([got["net:2,0"], got["net:3,0"], got["net:4,0"]], ["path_rail_ramp_low NE", "path_rail_ramp_high NE", "path_rail_5 NE"]);
-  // the height of the rail: flat, then half a level a tile, the same as the pictures
-  const tiles = Array.from({ length: 7 }, (_, x) => `${x},0`), at = (s: number) => railLevel(tiles, s, rampsOf(paths, land), land);
-  assertEquals([at(1), at(1.5), at(2), at(3), at(3.4999), at(4)].map((v) => Math.round(v * 100) / 100), [0, 0, 0.25, 0.75, 1, 1]);
-  // downhill for a train that comes the other way, the same rail
-  assertEquals(Math.round(railLevel([...tiles].reverse(), 4, rampsOf(paths, land), land) * 100) / 100, 0.25);
 });
 
 Deno.test("streets, crossings, steps, bridges and the sides of the graded land", () => {
@@ -79,24 +72,6 @@ Deno.test("a motion is sent once, and again when it ends or its picture changes"
   assertEquals([up.move, up.lift], [undefined, 1 - workerStyle(flat, 0.5, 0)]);
 });
 
-Deno.test("a car leans on the ramp, turns to 16 headings and carries its load", () => {
-  const land: Land = { level: (x) => x >= 7 ? 1 : 0 }, tiles = Array.from({ length: 14 }, (_, x) => `${x},0`);
-  const ramps = rampsOf(line("rail", 14), land);
-  const train = { id: 1, wagons: 1, tiles, at: 7, speed: 1, cargo: [{ id: "stone", n: 20 }] } as unknown as Train;
-  assertEquals(carsOf(train).map((c) => c.car), ["locomotive", "tender", "wagon"]);
-  const up = carPose(train, 0, 7, ramps, land);
-  assertEquals([up.label, up.dir, Math.abs(up.z - 0.7) < 0.01], ["veh_locomotive_up", "NE", true]);
-  const flatCar = carPose(train, 2, 7, ramps, land);
-  assertEquals([flatCar.label, flatCar.over?.[0].label], ["veh_wagon", "load_wagon_stone_3"]);
-  const down = carPose({ ...train, tiles: [...tiles].reverse() }, 0, 8, ramps, land);
-  assertEquals([down.label, down.dir], ["veh_locomotive_down", "SW"]);
-  assertEquals([wagonFor({ id: "plank", n: 3 }).load, wagonFor({ id: "fuel", n: 3 }).car], ["load_wagon_log_wood_1", "wagon_tank"]);
-  // on a bend the picture between two directions
-  const bend = ["0,0", "1,0", "2,0", "2,1", "2,2", "2,3", "2,4"];
-  const turning = carPose({ ...train, tiles: bend, cargo: [] }, 0, 3, new Map(), flat);
-  assert(turning.label === "veh_locomotive_half" || turning.dir === "N", `${turning.label} ${turning.dir}`);
-});
-
 Deno.test("belts: their pieces, the goods with their speed, still when jammed", () => {
   const tiles = ["0,0", "1,0", "2,0", "2,1"];
   const s = state(Object.fromEntries(tiles.map((k) => [k, "belt" as PathTile])), { belts: [{ tiles, acc: 0, line: [["wood", 1], ["wood", 0.75]] }] });
@@ -108,17 +83,11 @@ Deno.test("belts: their pieces, the goods with their speed, still when jammed", 
   assertEquals(goods.update(s, 1000), null);
 });
 
-Deno.test("the whole network: the ways sent once, the trains as motions", () => {
-  const paths = line("rail", 12);
-  const train = { id: 1, wagons: 0, tiles: Object.keys(paths), at: 5, clear: 11, speed: 2, cargo: [] } as unknown as Train;
-  const s = state(paths, { rail: { stations: [{ id: 1, name: "Gare", x: 8, y: 0 }], trains: [train] } });
+Deno.test("the whole network: the ways and the lines sent once", () => {
+  const s = state(line("stone", 12));
   const net = new NetworkScene(flat), first = net.update(s, rules, 1000), second = net.update(s, rules, 1016);
   assertEquals(first.groups["net:paths"].length, 12);
   assert(!("net:paths" in second.groups) && !("net:lines" in second.groups));
-  assert(first.groups["net:lines"].some((t) => (t as SceneSprite).label === "station"));
-  const moving = first.groups["net:moving"] as SceneSprite[];
-  assertEquals(moving.map((m) => m.label), ["veh_locomotive", "veh_tender", "fx_smoke"]);
-  assertStrictEquals(second.groups["net:moving"][0], moving[0]);
 });
 
 Deno.test("the ramps and the earth of the state are followed; a bridge deck meets its banks", () => {
@@ -140,14 +109,6 @@ Deno.test("who stands on a road bridge walks on its planks; a rail bridge is flu
   assertEquals([0, 1, 2, 3, 5].map((x) => deckLift(s, hollow, x, 0)), [0, 0, 2.4, 2.4, 0]);
   assert(deckLift(s, hollow, 1.5, 0) > 1 && deckLift(s, hollow, 1.5, 0) < 1.4);
   assertEquals(deckLift(state(line("rail", 6), { bridges: s.bridges }), hollow, 2, 0), 2);
-});
-
-Deno.test("the pictures asked before the trains come are all in the sheets", async () => {
-  const known = new Set<string>(), folder = new URL("../../../iso-config/asset-manager/", import.meta.url);
-  for await (const f of Deno.readDir(folder)) {
-    if (f.name.startsWith("life_")) for (const i of JSON.parse(await Deno.readTextFile(new URL(f.name, folder))).images) known.add(i.label);
-  }
-  assertEquals(TRAIN_PICTURES.filter((l) => !known.has(l)), []);
 });
 
 Deno.test("a square of earth is painted with its border; over two levels it keeps its pieces and steps", () => {

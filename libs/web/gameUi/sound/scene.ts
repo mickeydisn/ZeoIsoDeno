@@ -5,7 +5,7 @@
 import type { Mix } from "./ambience.ts";
 import type { LoopName } from "./catalog.ts";
 
-export type MachineKind = "workshop" | "belt" | "saw" | "campfire" | "furnace" | "drill" | "press" | "generator" | "train" | "forge" | "steam" | "robot";
+export type MachineKind = "workshop" | "belt" | "saw" | "campfire" | "furnace" | "drill" | "press" | "generator" | "forge" | "steam" | "robot";
 
 /** Kinds heard now and then instead of all the time, with their chances per second when next to them. */
 export const NOW_AND_THEN = { forge: 0.7, steam: 0.3, robot: 0.4 } as const;
@@ -49,6 +49,5 @@ export function loopLevels(mix: Mix, power: number, near: Partial<Record<Machine
     drill: n("drill"),
     press: n("press"),
     generator: n("generator"),
-    train: n("train"),
   };
 }

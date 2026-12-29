@@ -1,8 +1,8 @@
 /**
  * Browser trial of the works on the water with the real mouse, one part a run (a browser run lasts 5 minutes at most).
  * SET BY SCRIPT: a kept game of age 8 with a full bag and nothing laid (canalSite.ts says where).
- *   canal: a canal 3 wide across a path, Ctrl Z, Ctrl Y, filled again. rail: a high rail bridge, Ctrl Z, Ctrl Y, a train
- *   on its slopes. road: a high road bridge and the cart that takes it; low bridges of each kind of way.
+ *   canal: a canal 3 wide across a path, Ctrl Z, Ctrl Y, filled again. rail: a high rail bridge, Ctrl Z, Ctrl Y.
+ *   road: a high road bridge and the cart that takes it; low bridges of each kind of way.
  *   deno run -A --no-lock --no-check ouvrages.ts <part> <port> <shots folder>
  */
 import { findSite } from "./canalSite.ts";
@@ -15,7 +15,7 @@ const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, c
 const site = findSite({} as GameState)!, p = await openGame(port, shots);
 const { rail, path, canal, ports } = site;
 const state = (what: string) => p.ask(`(() => { const s = __jeu.session.state; return ${what}; })()`);
-const send = (a: unknown) => p.ask(`__jeu.session.dispatch(${JSON.stringify(a)}).filter((e) => e.type === "refused").map((e) => e.text).join()`);
+
 async function drag(a: At, b: At, button: "left" | "right" = "left", shot = "") {
   await p.mouse(a.x + 0.5, a.y + 0.5);
   await p.page.mouse.down({ button });
@@ -50,10 +50,10 @@ try {
   await p.importGame(kept, (g) => {
     (g.unlocks as string[]).push("pont_pierre");
     Object.assign(g, {
-      placed: [], paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, rail: undefined, citizens: [], robots: undefined, trips: undefined,
+      placed: [], paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, citizens: [], robots: undefined, trips: undefined,
       towns: part === "road" ? [town(1, "Ouest", rail[0]), town(2, "Est", rail[1])] : [],
       links: part === "road" ? [{ id: 1, a: 1, b: 2, kind: "cart", item: "wood", acc: 0 }] : [],
-      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "locomotive", "wagon", "coal", "cutstone", "concrete"].map((id) => ({ id, n: 500 })) },
+      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "coal", "cutstone", "concrete"].map((id) => ({ id, n: 500 })) },
       player: { ...(g.player as object), x: path[0].x - 2.5, y: path[0].y + 4.5 }, noFog: true,
     });
   });
@@ -104,27 +104,6 @@ try {
     const again = await works();
     check("Ctrl Y lays it again", again.decks === made.decks && again.earth === made.earth, { made, again, said: await said() });
     await p.click('[data-hand="drop"]').catch(() => {});
-    for (const xs of [[4, 5, 6, 3, 7, 8, 2], [-1, -2, -3, -4, 0]]) {
-      for (const dx of xs) if (!await send({ type: "rail", op: "station", x: (dx > 1 ? rail[0].x : rail[1].x) + dx, y: rail[0].y })) break;
-    }
-    const st = await state("s.rail?.stations.map((x) => x.id)");
-    check("two stations", st?.length === 2);
-    await send({ type: "rail", op: "train", station: st[0], wagons: 1 });
-    const id = await state("s.rail.trains[0]?.id");
-    await send({ type: "rail", op: "schedule", id, stops: st.map((station: number) => ({ station, until: "time", seconds: 2 })) });
-    await stand({ x: mid - 9, y: rail[0].y - 3 });
-    await p.page.mouse.move(800, 860);
-    const ramps: string[] = await state("Object.keys(s.ramps)"), deck: string[] = await state("Object.keys(s.decks)");
-    const cars = () => p.ask("[...__iso.scene.list.wanted.values()].filter((t) => /^net:train:.*:[0-9]+$/.test(t.id)).map((t) => ({ x: t.x, y: t.y }))");
-    const on = (list: string[], c: At) => list.includes(`${Math.round(c.x)},${Math.round(c.y)}`);
-    let slope = 0, over = 0;
-    for (const end = Date.now() + 100_000; Date.now() < end && (slope < 3 || over < 1);) {
-      const now: At[] = await cars();
-      if (slope < 3 && now.filter((c) => on(ramps, c) && c.x < mid).length >= 2) slope++, await p.shot("train-on-slope"), await wait(500);
-      else if (over < 1 && now.filter((c) => on(deck, c)).length >= 2) over++, await p.shot("train-on-deck");
-      await wait(120);
-    }
-    check("a train runs on the slope", slope > 0, { slope, over });
   }
   if (part === "road") {
     await stand({ x: mid, y: rail[0].y - 3 });

@@ -17,6 +17,7 @@ import { stow } from "./takeDown.ts";
 import type { Action, BuildDef, Citizen, GameState, Placed, Point, Rules } from "./types.ts";
 import { spanned, standing } from "./viaduct.ts";
 import { release } from "./leaving.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /**
  * What `def` may go near (`def.near`), built, and the name said of it. When that is a fire of the camp, any fire will
@@ -65,7 +66,7 @@ export function moveMonument(c: Ctx, a: Extract<Action, { type: "moveMonument" }
   const others = s.placed.filter((q) => q !== p);
   if (!cells.every((k) => revealed(s, rules, k.x, k.y))) throw new Refusal("in_fog");
   const taken = new Set(others.flatMap((q) => q.cells.map((k) => tileKey(k.x, k.y))));
-  if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)])) throw new Refusal("ground_taken");
+  if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)] || monoTaken(s).has(tileKey(k.x, k.y)))) throw new Refusal("ground_taken");
   const blocked = siteRefused(c.view, c.view ? standing(rules, def.id, cells, c.view) : cells);
   if (blocked) throw new Refusal(blocked);
   const plot = c.view?.plot?.(cells, { ...s, placed: others }, a.r);

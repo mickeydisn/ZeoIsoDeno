@@ -23,7 +23,7 @@ import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
 import { cleanSail } from "./sailing.ts";
-import { cleanRail } from "./trainActions.ts";
+import { cleanMono } from "./mono/actions.ts";
 import { loadMachines } from "./saveMachines.ts";
 import { STATE_VERSION } from "./state.ts";
 import { cleanWorld, savedTrade } from "./worldSave.ts";
@@ -407,7 +407,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
-    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "strap" || e === "belt", (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "strap" || e === "belt", (k) => TILE_KEY.test(k)),
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
@@ -424,7 +424,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
-    ...(isObject(r.rail) ? { rail: cleanRail(r.rail) } : {}),
+    ...(isObject(r.mono) ? { mono: cleanMono(r.mono) } : {}),
     ...(isObject(r.sail) ? { sail: cleanSail(r.sail) } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),

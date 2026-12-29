@@ -36,7 +36,7 @@ interface Kept {
 /** By the ground of the quarter, replaced when it grows or moves. */
 const KEPT = new WeakMap<JointGround, Kept>();
 
-const road = (v: PathTile | undefined): boolean => !!v && !isBelt(v) && v !== "rail" && v !== "erail";
+const road = (v: PathTile | undefined): boolean => !!v && !isBelt(v) && v !== "rail";
 /** As `opensOn` of courts.ts, for the path beside the edge tile. */
 const opens = (path: number | undefined, court: number): boolean => path === undefined || (path - court >= -1 && path - court <= 2);
 

@@ -18,6 +18,7 @@ import { stepViaducts, viaductParts } from "./viaduct.ts";
 import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types.ts";
 
 // ---------- paths ----------
+import { monoGround, roadMayPass } from "./mono/look.ts";
 
 /** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
 export function bridgeCost(s: GameState, rules: Rules): number | undefined {
@@ -59,7 +60,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     if (tall.needs && !s.unlocks.includes(tall.needs)) throw new Refusal("bridge_high_needs", { need: unlockOf(rules, tall.needs)?.name ?? tall.needs });
   }
   if (on) stepViaducts(c);
-  const deck = new Set([...viaductParts(s)].filter(([, part]) => part === "deck").map(([k]) => k)), rail = kind === "rail" || kind === "erail";
+  const deck = new Set([...viaductParts(s)].filter(([, part]) => part === "deck").map(([k]) => k)), rail = kind === "rail";
   const taken: { has(k: string): boolean } = on ? builtTiles(s.placed) : new Set<string>();
   const wet = new Set<string>();
   if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
@@ -77,8 +78,11 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const open = (k: string) => !taken.has(k) && (!s.paths[k] || !!s.belts?.some((b) => b.tiles[b.tiles.length - 1] === k));
   const hidden = on && isBelt(kind) ? hiddenTiles(tiles, open, (k) => taken.has(k) || !!s.paths[k], rules.settings.underMax) : new Set<string>();
   paid += hidden.size;
+  // the monorail: a road goes under a raised line, or across a flat one on the ground
+  const level = on && s.mono ? monoGround(s, c.view) : undefined;
+  const shut = (t: Point) => !!level && !roadMayPass(s, t.x, t.y, level(t.x, t.y));
   // a page that grades its land: the line is levelled, a deep hollow is bridged like water
-  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => (!taken.has(tileKey(t.x, t.y)) || (rail && deck.has(tileKey(t.x, t.y)))) && !hidden.has(tileKey(t.x, t.y))), s, high ? { high } : undefined) : undefined;
+  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => (!taken.has(tileKey(t.x, t.y)) || (rail && deck.has(tileKey(t.x, t.y)))) && !hidden.has(tileKey(t.x, t.y)) && !shut(t)), s, high ? { high } : undefined) : undefined;
   if (grade?.refused) throw new Refusal(grade.refused);
   if (on && high && !grade?.decks?.length && !grade?.viaduct) throw new Refusal("bridge_high_water");
   for (const b of grade?.bridges ?? []) wet.add(tileKey(b.x, b.y));
@@ -86,7 +90,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     const k = tileKey(t.x, t.y);
     if (on) {
       const old = s.paths[k];
-      if (hidden.has(k) || (taken.has(k) && !(rail && deck.has(k))) || !improves(old, kind)) continue;
+      if (hidden.has(k) || (taken.has(k) && !(rail && deck.has(k))) || !improves(old, kind) || shut(t)) continue;
       if (old) back(old, k);
       s.paths[k] = tileOf(kind);
       if (!old && wet.has(k)) {

@@ -159,8 +159,6 @@ export interface SceneDrawing {
   outing(o: Outing | null, me: Point, dt: number): { done: boolean; held: number };
   /** The village gathers round a place with its lanterns (a new rank). */
   feast(at: Point, villagers: { trade: Trade; id: number }[]): void;
-  /** Where each locomotive is now, by train id, as points (the player drives it). */
-  trainHeads(): ReadonlyMap<number, Point>;
   /** The film of the rocket, in seconds: before it leaves, then until it is gone (the sound follows). */
   readonly launch: { countdown: number; climb: number };
 }

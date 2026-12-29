@@ -66,14 +66,6 @@ export function arm(power: boolean, frame: number): Poly[] {
 export const ARM_CELL: Cell = { w: 144, h: 160 };
 export const armAnims = (): Anim[] => [false, true].map((power) => ({ label: `arm_${power ? "power" : "hand"}`, frames: 4, draw: (f) => arm(power, f) }));
 
-const pole = (): Poly[] => [...bar([0, 0, 0], [0, 0, 104], 4.4, 3, WOOD_DARK, 6), ...box([0, 0, 2], [13, 13, 5], STONE_DARK), ...bar([0, 0, 92], [0, 34, 92], 2, 2, IRON, 4), ...flat(ball([0, 34, 88], 3.2, 0x58c8e8, 0))];
-/** Beside the track, not on it. */
-const aside = (faces: Poly[]): Poly[] => move(faces, (p) => [p[0], p[1] - 44, p[2]]);
-/** `k` times as high: what stands by a track, beside the big trains. */
-const high = (faces: Poly[], k: number): Poly[] => move(faces, (p) => [p[0], p[1], p[2] * k]);
-
-const signal = (lamp: number, z: number): Poly[] =>
-  high(aside([...box([0, 0, 3], [14, 14, 6], STONE_DARK), ...bar([0, 0, 0], [0, 0, 56], 2.8, 2.4, IRON, 6), ...box([0, 0, 66], [12, 14, 24], DARK), ...both((s) => flat(ball([s * 7, 0, z], [2, 4.6, 4.6], lamp)))]), 1.7);
 
 /** The standing pieces, seen NE NW SW SE; a bridge end names where the land is. */
 export const WORKS: Record<string, () => Poly[]> = {
@@ -94,27 +86,6 @@ export const WORKS: Record<string, () => Poly[]> = {
   belt_tunnel_in: () => hood(18, -1),
   belt_tunnel_out: () => hood(-18, 1),
   belt_end: () => [...both((s) => box([30, s * 25, 6], [14, 6, 12], IRON)), ...bar([30, -26, 9], [30, 26, 9], 8, 8, DARK, 8), ...both((s) => ball([30, s * 29, 9], 3.4, ORANGE, 0))],
-  // DIR is the side the rail comes from: its two buffers at the height of the cars'
-  rail_buffer: () => [
-    ...both((s) => [...box([-3, s * 26, 30], [9, 8, 60], DARK), ...bar([-3, s * 26, 40], [-26, s * 26, 1], 3.4, 3.4, DARK, 4), ...ball([7, s * 26, 55], [5, 7, 7], IRON, 0)]),
-    ...box([0, 0, 55], [9, 74, 14], 0xd8402f), ...box([4.9, 0, 55], [1, 18, 14], 0xf6efd8),
-  ],
-  rail_signal_red: () => signal(0xff4a3d, 71),
-  rail_signal_green: () => signal(0x54e06a, 61),
-  // a platform on the far side of a track that runs along x (dir SE for a track along y), its roof over a car's door
-  station: () => move([
-    ...box([0, 46, 12], [88, 30, 24], STONE_DARK), ...box([0, 46, 25], [86, 28, 3], STONE),
-    ...both((s) => bar([s * 26, 56, 26], [s * 26, 56, 164], 3.2, 2.8, WOOD_DARK, 4)),
-    ...box([0, 53, 168], [72, 26, 8], 0xd8402f), ...box([0, 53, 175], [56, 14, 7], 0xb53226),
-    ...box([0, 59, 96], [36, 3, 24], 0xf6efd8), ...box([-18, 42, 38], [24, 9, 4], WOOD), ...box([28, 46, 36], [15, 15, 19], 0xc88a45),
-  ], (p) => [p[0], p[1] + 9, p[2]]),
-  // the same platform going on along the rail, one tile a piece, so that a whole train stands at it
-  station_platform: () => [
-    ...box([0, 55, 12], [91, 30, 24], STONE_DARK), ...box([0, 55, 25], [91, 28, 3], STONE), ...box([0, 41.5, 26], [91, 3, 3], 0xffcf3d),
-  ],
-  // the arm at the height of the electric engine's pantograph (262 px)
-  pole_electric: () => aside([...high(pole(), 2.9), ...bar([0, 0, 232], [0, 44, 264], 2.2, 2.2, IRON, 4)]),
-  pole_wire_end: () => aside([...high(pole(), 2.9), ...bar([0, 0, 284], [-30, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 90], [7, 7, 34], STONE_DARK)]),
 };
 
 /** The bridges drawn 1 to 5 levels higher (`_up1`...): laid on the water or in a hollow, they meet the banks.

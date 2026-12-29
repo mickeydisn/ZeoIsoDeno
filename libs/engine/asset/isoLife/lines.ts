@@ -1,6 +1,6 @@
 /**
  * The centre lines of a path tile, in tile coordinates (u towards NE, v towards NW, 0 to 1):
- * from the middle of one side to the middle of another, bent at the centre, as the trains run.
+ * from the middle of one side to the middle of another, bent at the centre.
  * Sides: 0 NE, 1 NW, 2 SW, 3 SE, the bits of `SceneGround.joins`. Pure.
  */
 export type Point2 = [number, number];

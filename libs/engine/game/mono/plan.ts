@@ -1,0 +1,333 @@
+/** The route of a new line drawn by the player: an A* over tile, line level, side come from and last turn. Pure. */
+import { builtTiles } from "../built.ts";
+import { revealed } from "../fog.ts";
+import { isBelt } from "../roads.ts";
+import type { GameState, Point, Rules, WorldView } from "../types.ts";
+import { DECK_LEVELS, opposite, SIDE_STEP, sidesOf, stationCells } from "./net.ts";
+import { turnDir } from "./shape.ts";
+import type { Mono, MonoLevel, MonoStep, MonoTile, Side } from "./types.ts";
+
+/** The land as the planner reads it. */
+export interface PlanLand {
+  level(x: number, y: number): number;
+  /** Why no track may be on this tile, at any height (water and roads are said apart), or null. */
+  blocked(x: number, y: number): string | null;
+  water(x: number, y: number): boolean;
+  road(x: number, y: number): boolean;
+  track: Mono["track"];
+  /** Among the buildings: there the line stays up, over the streets. Absent: nowhere. */
+  town?(x: number, y: number): boolean;
+  /** The shut ends of the depots: nothing joins there. */
+  shut?: ReadonlySet<string>;
+}
+
+type XY = Point;
+export type PlanResult = { steps: MonoStep[] } | { why: string; at?: XY };
+
+/** What the ground itself says of a tile: steepness is the line's own matter, plants are cut, water is asked apart. */
+const HARMLESS = ["plant_in_way", "too_steep", "water_here"];
+
+/** Side of the squares, in tiles, by which one reads where the town is. */
+const BLOCK = 4;
+const TOWNS = new WeakMap<GameState["placed"], Set<string>>();
+/** The squares with a building in them or next to them. Cached by the list of buildings. */
+function townOf(placed: GameState["placed"]): Set<string> {
+  let town = TOWNS.get(placed);
+  if (town) return town;
+  TOWNS.set(placed, town = new Set());
+  const full = new Set(placed.flatMap((p) => p.cells.map((c) => `${Math.floor(c.x / BLOCK)},${Math.floor(c.y / BLOCK)}`)));
+  for (const k of full) {
+    const [x, y] = k.split(",").map(Number);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) town.add(`${x + i},${y + j}`);
+  }
+  return town;
+}
+
+export function planLand(state: GameState & { mono?: Mono }, rules: Rules, view: WorldView | undefined): PlanLand {
+  const ground = view?.growLand?.(state), built = builtTiles(state.placed), town = townOf(state.placed);
+  // the platform beside the line of a station
+  const platforms = new Set((state.mono?.stations ?? []).flatMap((st) => stationCells(st.kind, st.x, st.y, st.turn)).filter((c) => c.j).map((c) => `${c.x},${c.y}`));
+  return {
+    level: (x, y) => ground?.level(x, y) ?? state.earth?.[`${x},${y}`] ?? 0,
+    blocked: (x, y) => {
+      const k = `${x},${y}`;
+      if (built.has(k) || platforms.has(k) || isBelt(state.paths[k]) || !revealed(state, rules, x, y)) return "blocked";
+      const why = view?.blocked?.([{ x, y }]) ?? null;
+      return why && !HARMLESS.includes(why) ? "blocked" : null;
+    },
+    water: (x, y) => state.canals?.[`${x},${y}`] !== undefined || !!view?.water?.([{ x, y }]).length,
+    road: (x, y) => !!state.paths[`${x},${y}`] && !isBelt(state.paths[`${x},${y}`]),
+    track: state.mono?.track ?? {},
+    town: (x, y) => town.has(`${Math.floor(x / BLOCK)},${Math.floor(y / BLOCK)}`),
+    shut: new Set((state.mono?.stations ?? []).filter((st) => st.kind === "depot").map((st) => `${st.x},${st.y}`)),
+  };
+}
+
+const FAR = 120;
+/** The searches, one after the other: how much it hurries to the goal, the tiles it may look at, the levels it may stand above the lowest deck. The hurried ones find the long ways round. */
+const TRIES: [hurry: number, budget: number, spare: number][] = [[1.001, 3000, 2], [1.5, 10000, 0], [2.5, 12000, 2]];
+
+interface Cell {
+  old?: MonoTile;
+  g: number;
+  blocked: boolean;
+  water: boolean;
+  road: boolean;
+  town: boolean;
+}
+
+interface Node {
+  x: number;
+  y: number;
+  /** The level of the line at the edge come in by, and that side (none at the start). */
+  level: number;
+  from?: Side;
+  /** The turn of the tile before. */
+  turn: number;
+  /** The tile before climbed (1), went down (-1) or was flat: no climb turns straight into a descent. */
+  slope?: number;
+  cost: number;
+  depth: number;
+  back?: Node;
+  /** The tile before, as it will be. */
+  made?: MonoStep;
+  done?: boolean;
+}
+
+/** A small binary heap. */
+function heap() {
+  const list: [number, Node][] = [];
+  return {
+    push(f: number, n: Node) {
+      let i = list.push([f, n]) - 1;
+      for (let p = (i - 1) >> 1; i > 0 && list[p][0] > f; i = p, p = (i - 1) >> 1) list[i] = list[p];
+      list[i] = [f, n];
+    },
+    pop(): Node | undefined {
+      const top = list[0]?.[1], last = list.pop();
+      if (last && list.length) {
+        let i = 0;
+        for (let c = 1; c < list.length; i = c, c = 2 * i + 1) {
+          if (c + 1 < list.length && list[c + 1][0] < list[c][0]) c++;
+          if (list[c][0] >= last[0]) break;
+          list[i] = list[c];
+        }
+        list[i] = last;
+      }
+      return top;
+    },
+  };
+}
+
+/** The end and the only tiles of a straight drag: the axis, or the exact staircase, nearest to the pointer. */
+function straightCells(from: XY, to: XY): XY[] {
+  const dx = to.x - from.x, dy = to.y - from.y, ax = Math.abs(dx), ay = Math.abs(dy), sx = Math.sign(dx), sy = Math.sign(dy);
+  const out = [{ ...from }];
+  const slant = Math.min(ax, ay) > Math.max(ax, ay) * Math.tan(Math.PI / 8);
+  const n = slant ? 2 * Math.round((ax + ay) / 2) : Math.max(ax, ay);
+  for (let i = 0; i < n; i++) {
+    const alongX = slant ? (i % 2 === 0) === (ax >= ay) : ax >= ay, last = out[out.length - 1];
+    out.push(alongX ? { x: last.x + sx, y: last.y } : { x: last.x, y: last.y + sy });
+  }
+  return out;
+}
+
+/** A tile of a station stands for the ends of its line that nothing joins yet, the nearest to `other` first. */
+function endsAt({ track, shut }: PlanLand, at: XY, other: XY): XY[] {
+  const id = track[`${at.x},${at.y}`]?.station;
+  if (id === undefined) return [at];
+  const open = Object.entries(track).filter(([k, t]) => t.station === id && sidesOf(t.links).length === 1 && !shut?.has(k)).map(([k]) => {
+    const [x, y] = k.split(",").map(Number);
+    return { x, y };
+  });
+  const far = (p: XY) => Math.abs(p.x - other.x) + Math.abs(p.y - other.y);
+  return open.length ? open.sort((a, b) => far(a) - far(b)) : [at];
+}
+
+/** The line from `from` to `to`: the final tile of each tile it changes, or why there is none. On a station, any of its tiles will do. */
+export function planLine(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; straight?: boolean }): PlanResult {
+  let no: PlanResult | undefined;
+  for (const a of endsAt(land, from, to)) {
+    for (const b of endsAt(land, to, from)) {
+      const got = lineBetween(land, a, b, how);
+      if ("steps" in got) return got;
+      no ??= got;
+    }
+  }
+  return no!;
+}
+
+function lineBetween(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; straight?: boolean }): PlanResult {
+  for (const [hurry, budget, spare] of TRIES) {
+    const found = search(land, from, to, how, hurry, budget, spare);
+    if (found && ("steps" in found || spare)) return found;
+  }
+  return { why: "no_way" };
+}
+
+/**
+ * What a flat tile costs more than its length. In town the line goes up over the streets, else over what is free, and on
+ * the ground only when there is nothing better; outside it runs on the ground.
+ */
+function extra(c: Cell, up: boolean, mode: MonoLevel): number {
+  if (mode === "ground") return c.road ? 0.3 : 0;
+  if (c.town) return up ? c.road ? 0 : 0.6 : mode === "auto" ? 2 : 0;
+  return mode === "high" ? 0 : up ? 0.4 : c.road ? 0.3 : 0;
+}
+
+/** One search; null when it ran out of budget. */
+function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; straight?: boolean }, hurry: number, budget: number, spare: number): PlanResult | null {
+  const only = how.straight ? straightCells(from, to) : undefined;
+  const goal = only ? only[only.length - 1] : to, mode = how.level;
+  const dx = goal.x - from.x, dy = goal.y - from.y, span = Math.abs(dx) + Math.abs(dy);
+  if (span === 0) return { why: "no_way" };
+  if (span > FAR) return { why: "too_far" };
+  // by numbers, not names: this is the hot part
+  const cells = new Map<number, Cell>(), place = (x: number, y: number) => (x - from.x + 512) * 1024 + (y - from.y + 512);
+  const cell = (x: number, y: number): Cell => {
+    const n = place(x, y);
+    let c = cells.get(n);
+    if (c) return c;
+    const k = `${x},${y}`;
+    cells.set(n, c = { old: land.track[k], g: land.level(x, y), blocked: !land.track[k] && (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) > 500 || !!land.blocked(x, y)), water: land.water(x, y), road: land.road(x, y), town: !!land.town?.(x, y) });
+    return c;
+  };
+  for (const at of [from, goal]) {
+    if (cell(at.x, at.y).blocked) return { why: "blocked", at };
+    if (mode === "ground" && !land.track[`${at.x},${at.y}`] && cell(at.x, at.y).water) return { why: "water", at };
+  }
+  let sawWater = false, sawSteep = false;
+
+  /** May a flat tile stand at this level? `line`: the side the line goes by, to cross a road; `end`: a terminus. */
+  const flat = (c: Cell, x: number, y: number, level: number, line: Side, turns: boolean, end: boolean): boolean => {
+    const up = level - c.g;
+    if (up >= DECK_LEVELS && up <= DECK_LEVELS + spare) return mode !== "ground";
+    if (up !== 0) return (sawSteep = true, false);
+    if (mode === "high") return false;
+    if (c.water) return (sawWater = true, false);
+    if (!c.road) return true;
+    // a level crossing: straight, the road going on at both sides
+    const [ax, ay] = SIDE_STEP[(line + 1) % 4];
+    return !turns && !end && land.road(x + ax, y + ay) && land.road(x - ax, y - ay);
+  };
+  const climb = (c: Cell, low: number) => {
+    const up = low - c.g;
+    if (up < 0 || up > DECK_LEVELS + spare - 1) return (sawSteep = true, false);
+    if (c.water && up === 0) return (sawWater = true, false);
+    return !c.road || up >= DECK_LEVELS;
+  };
+
+  // a diagonal asked for: the alternate turns of a staircase are free, and it stays on its line
+  const slant = Math.min(Math.abs(dx), Math.abs(dy)) >= 2 && Math.min(Math.abs(dx), Math.abs(dy)) > 0.8 * Math.max(Math.abs(dx), Math.abs(dy));
+  const off = (x: number, y: number) => Math.abs((x - from.x) * dy - (y - from.y) * dx) / Math.hypot(dx, dy);
+  const heuristic = (x: number, y: number) => (Math.abs(goal.x - x) + Math.abs(goal.y - y)) * hurry;
+
+  const open = heap(), seen = new Map<number, number>();
+  const push = (n: Node, ended = false) => {
+    const key = ((((place(n.x, n.y) * 256 + (n.level & 255)) * 5 + (n.from ?? 4)) * 4 + n.turn) * 3 + (n.slope ?? 0) + 1) * 2 + (ended ? 1 : 0);
+    if ((seen.get(key) ?? Infinity) <= n.cost) return;
+    seen.set(key, n.cost);
+    open.push(n.cost + (ended ? 0 : heuristic(n.x, n.y)), n);
+  };
+
+  /** The turn of an existing tile `k` when one goes in by `side`, if it is a plain bend. */
+  const bendOf = (k: string, side: Side) => {
+    const s = sidesOf(land.track[k]?.links ?? 0);
+    return s.length === 2 && s.includes(side) ? turnDir(side, s[0] === side ? s[1] : s[0]) : 0;
+  };
+  /** May the existing tile `old` take one more link at `side`? Gives the turn of the tile as one passes it. */
+  const joins = (old: MonoTile, key: string, side: Side): number | null => {
+    const has = sidesOf(old.links);
+    if (old.up !== undefined || old.links & (1 << side) || land.shut?.has(key)) return null;
+    // a level crossing stays a straight line
+    const [kx, ky] = key.split(",").map(Number);
+    if (old.h === cell(kx, ky).g && land.road(kx, ky)) return null;
+    if (old.station !== undefined && !(has.length === 1 && side === opposite(has[0]))) return null;
+    // four links: a crossing, whose two lines are straight
+    if (has.length === 3 && !has.includes(opposite(side))) return null;
+    if (has.length !== 1) return 0;
+    const turn = turnDir(has[0], side);
+    // no U-turn with the bend beyond the old link
+    const [ax, ay] = SIDE_STEP[has[0]];
+    return turn && bendOf(`${kx + ax},${ky + ay}`, opposite(has[0])) === (turn + 2) % 4 ? null : turn;
+  };
+
+  const here = cell(from.x, from.y), startKey = `${from.x},${from.y}`, started = land.track[startKey];
+  const starts = started ? [started.h] : mode === "high" ? [here.g + DECK_LEVELS] : [here.g, ...(mode === "auto" ? [here.g + DECK_LEVELS] : [])];
+  for (const level of starts) push({ x: from.x, y: from.y, level, turn: 0, cost: level > here.g && !started ? (here.water || here.road ? 0 : 1) : 0, depth: 0 });
+
+  let left = budget;
+  for (let n = open.pop(); n && left > 0; n = open.pop()) {
+    if (n.done) return { steps: trace(n) };
+    left--;
+    const { x, y, level, from: came } = n, c = cell(x, y), old = c.old, key = `${x},${y}`;
+    const last = x === goal.x && y === goal.y;
+    if (last) {
+      // the last tile: it joins the track there, or stops
+      if (came === undefined) continue;
+      if (old) {
+        const turn = joins(old, key, came);
+        // seen from our side the turn of the old tile goes the other way round
+        if (old.h !== level || turn === null || (turn && (4 - turn) % 4 === n.turn)) continue;
+        push({ ...n, back: n, made: { key, tile: { ...old, links: old.links | (1 << came) } }, done: true }, true);
+      } else if (flat(c, x, y, level, came, false, true)) {
+        push({ ...n, back: n, made: { key, tile: { h: level, links: 1 << came } }, done: true }, true);
+      }
+      continue;
+    }
+    for (let e = 0 as Side; e < 4; e = (e + 1) as Side) {
+      if (e === came) continue;
+      const [ax, ay] = SIDE_STEP[e], nx = x + ax, ny = y + ay;
+      if (only && (only[n.depth + 1]?.x !== nx || only[n.depth + 1]?.y !== ny)) continue;
+      if (cell(nx, ny).blocked || visited(n, nx, ny)) continue;
+      let turn = came === undefined ? 0 : turnDir(came, e);
+      const next = (tile: MonoTile, out: number, more: number) =>
+        push({
+          x: nx, y: ny, level: out, from: opposite(e), turn, slope: out - level, depth: n.depth + 1, back: n, made: { key, tile },
+          cost: n.cost + 1 + more + (slant ? off(nx, ny) * 0.04 : 0),
+        });
+      const bent = () => !turn ? 0 : !slant ? 0.3 : n.turn && n.turn !== turn ? 0 : 0.6;
+      if (old) {
+        // an existing tile: the start that branches off, or a line crossed at a right angle
+        if (old.station !== undefined && came !== undefined) continue;
+        if (came === undefined) {
+          const t = joins(old, key, e);
+          if (t === null || old.h !== level) continue;
+          turn = t;
+          next({ ...old, links: old.links | (1 << e) }, level, 0);
+        } else {
+          const has = sidesOf(old.links);
+          if (turn || old.up !== undefined || old.h !== level || has.length !== 2 || has.includes(e) || has.includes(came) || has[1] !== opposite(has[0])) continue;
+          next({ ...old, links: 15 }, level, 0.5);
+        }
+        continue;
+      }
+      if (turn && turn === n.turn) continue;
+      const links = (came === undefined ? 0 : 1 << came) | (1 << e);
+      if (flat(c, x, y, level, e, turn !== 0, came === undefined)) {
+        const up = level - c.g;
+        next({ h: level, links }, level, bent() + extra(c, up > 0, mode));
+      }
+      if (turn) continue;
+      const both = (1 << e) | (1 << opposite(e));
+      if (n.slope !== -1 && climb(c, level)) next({ h: level, links: both, up: e }, level + 1, 1.5);
+      // a high line comes down only with the ground, or to a track
+      if (mode === "high" && level - 1 - c.g < DECK_LEVELS && !land.track[`${goal.x},${goal.y}`]) continue;
+      if (n.slope !== 1 && climb(c, level - 1)) next({ h: level - 1, links: both, up: opposite(e) }, level - 1, 1.5);
+    }
+  }
+  if (left <= 0) return null;
+  return { why: sawWater && mode === "ground" ? "water" : sawSteep && mode !== "auto" ? "steep" : "no_way" };
+}
+
+/** Is this tile already part of the way to `n`? */
+function visited(n: Node | undefined, x: number, y: number): boolean {
+  for (; n; n = n.back) if (n.x === x && n.y === y) return true;
+  return false;
+}
+
+function trace(end: Node): MonoStep[] {
+  const out: MonoStep[] = [];
+  for (let n: Node | undefined = end; n?.made; n = n.back) out.push(n.made);
+  return out.reverse();
+}

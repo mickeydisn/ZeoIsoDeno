@@ -22,7 +22,6 @@ const GROUND: Record<PathKind, [string, string, string]> = {
   flagstone: ["#d9d3c4", "#a8a292", "M14 24 L34 36 M34 24 L14 36"],
   asphalt: ["#6a6e76", "#44474e", "M15 34 L33 23"],
   rail: ["#c9b48c", "#97835d", "M11 33 L31 20.500 M17 38 L37 25.500"],
-  erail: ["#a9cbe0", "#6d95ad", "M11 33 L31 20.500 M17 38 L37 25.500"],
   strap: ["#b9773f", "#80502a", "M13 35 L35 22"],
   belt: ["#7d8794", "#525b66", "M16 29 L23 28 L22 33 M26 23 L33 22 L32 27"],
 };
@@ -33,11 +32,11 @@ function pathPicture(kind: PathKind): HTMLElement {
   return box;
 }
 
-const group = (id: string, label: string, ...body: (HTMLElement | null)[]) =>
+export const group = (id: string, label: string, ...body: (HTMLElement | null)[]) =>
   h("section", { class: "i2-bgroup", dataset: { group: id } }, h("h3", { class: "i2-bhead" }, label), ...body.filter((e): e is HTMLElement => !!e));
 
 /** A switch or a gesture of a group. Grey: it says why when pointed at. */
-function op(b: HandButton, again: () => void): HTMLElement {
+export function op(b: HandButton, again: () => void): HTMLElement {
   const title = [b.off ? `${b.label} : ${b.off}` : b.label, b.key ? `(${b.key})` : ""].join(" ").trim();
   return h("button", {
     type: "button",
@@ -49,7 +48,7 @@ function op(b: HandButton, again: () => void): HTMLElement {
 }
 
 /** What the buttons of the page say now: the bar is drawn again when it changes. */
-const said = (list: HandButton[] = []) => list.map((b) => [b.id, b.label, b.on, b.off]);
+export const said = (list: HandButton[] = []) => list.map((b) => [b.id, b.label, b.on, b.off]);
 
 export const pathStrip: StripDef = {
   id: "path",

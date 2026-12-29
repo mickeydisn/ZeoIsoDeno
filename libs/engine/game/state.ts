@@ -48,7 +48,7 @@ import { repave } from "./streets/repave.ts";
 import { paths } from "./paths.ts";
 import { cancelRoad, orderRoad } from "./roadWorks.ts";
 import { embark, land } from "./sailing.ts";
-import { railAction } from "./trainActions.ts";
+import { monoAction } from "./mono/actions.ts";
 import { moveMonument } from "./move.ts";
 import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
@@ -149,6 +149,9 @@ const KEEPS_ROUTES = new Set<Action["type"]>([
   "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst", "chooseBonus", "planSave", "planUse", "planDrop", "mayor", "mayorPlan", "road", "roadCancel",
 ]);
 
+/** The ops of the monorail that leave the track, the signals and the stations as they are. */
+const monoKeepsRoutes = (a: Action) => a.type === "mono" && ["train", "removeTrain", "orders", "hold", "rename"].includes(a.op);
+
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
 export const TICK_CLONE = { fast: true };
 
@@ -190,7 +193,7 @@ export function reduce(
   }
   updateObjectives(c);
   shareBack(state, c.s, action);
-  if (KEEPS_ROUTES.has(action.type) && (c.routes || c.graph)) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
+  if ((KEEPS_ROUTES.has(action.type) || monoKeepsRoutes(action)) && (c.routes || c.graph)) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };
 }
 
@@ -344,8 +347,8 @@ function handle(c: Ctx, a: Action) {
     }
     case "skill":
       return takeSkill(c, a.id);
-    case "rail": {
-      const no = railAction(c, a);
+    case "mono": {
+      const no = monoAction(c, a);
       if (no) throw new Refusal(no.code, no.vars);
       return;
     }

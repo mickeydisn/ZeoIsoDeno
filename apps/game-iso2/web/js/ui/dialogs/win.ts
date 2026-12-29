@@ -19,9 +19,13 @@ export interface Ui {
   /** The blocks of a quarter shown, and how many one gesture orders. */
   filter: "" | "u" | "c" | "b" | "d";
   lot: number;
+  /** The trains: the one chosen, the wagons of a new one, the stops offered. */
+  train: number | null;
+  wagons: number;
+  adding: boolean;
 }
 
-export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, filter: "", lot: 1 });
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, filter: "", lot: 1, train: null, wagons: 2, adding: false });
 
 export interface Win {
   s: GameState;

@@ -15,7 +15,7 @@ import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plate
 const KEPT = 260;
 /** Px of a tile: sharp on a close map of a screen with 2 px for one. */
 const SCALE = 8;
-export const PATH: Record<string, string> = { gravel: "#cfc4ae", stone: "#c9ced6", flagstone: "#d8dbe0", asphalt: "#5b5e66", rail: "#3a2f2a", erail: "#3a2f2a", strap: "#7c5a36", belt: "#4a4d57" };
+export const PATH: Record<string, string> = { gravel: "#cfc4ae", stone: "#c9ced6", flagstone: "#d8dbe0", asphalt: "#5b5e66", rail: "#3a2f2a", strap: "#7c5a36", belt: "#4a4d57" };
 const EARTH = "#f0d7a0", PLANKS = "#a8713d", EDGE = "#2b2622";
 
 type Ctx = CanvasRenderingContext2D;

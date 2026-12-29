@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : l'arrêt de 2 par 2",
+  "palette": {},
+  "params": {
+    "kind": "arrets"
+  }
+}

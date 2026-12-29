@@ -50,12 +50,12 @@ async function draw(p: Piece, px: number, py: number, col: number) {
 
 /** The label, where it stands along the line, the column (direction). */
 const LINE: [string, number, number][] = [
-  ["man_astronaut_stand", 60, 0], ["beast_horse_stand", 140, 0], ["veh_locomotive", 290, 1], ["veh_wagon_coach", 500, 1],
+  ["man_astronaut_stand", 60, 0], ["beast_horse_stand", 140, 0],
   ["bld_hutte", 700, 0], ["bld_maison_colombages", 930, 0], ["vox_tree_oak", 1140, 0], ["man_astronaut_stand", 1240, 0],
 ];
 const builds = await pieces(repo, /^(Single_hutte|Single_maison_colombages|VoxTree)\./);
 for (const [row, root] of [before, repo].entries()) {
-  const life = await pieces(root, /^life_(man_astronaut|beast_horse|veh_locomotive|veh_wagon_coach)\./);
+  const life = await pieces(root, /^life_(man_astronaut|beast_horse)\./);
   for (const [label, x, col] of LINE) {
     const p = life.get(label) ?? builds.get(label);
     if (p) await draw(p, x, row * ROW + 290, col);

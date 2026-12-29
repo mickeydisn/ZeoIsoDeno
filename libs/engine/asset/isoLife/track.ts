@@ -9,8 +9,7 @@ import { between, type Line, linesOf, MIDDLE, type Near, near, sidesOf } from ".
 /** The kinds of roads.ts laid flat (a test compares them). */
 export const ROADS = ["earth", "planks", "gravel", "stone", "flagstone", "asphalt"] as const;
 export type Road = typeof ROADS[number];
-export const RAILS = ["rail", "erail"] as const;
-export type Rail = typeof RAILS[number];
+export const RAILS = ["rail"] as const;
 export const BELTS = ["belt", "strap"] as const;
 export type Belt = typeof BELTS[number];
 export const TURNS = ["straight", "left", "right"] as const;
@@ -114,33 +113,32 @@ export function roadCell(kind: Road, mask: number): Raster {
 /** The whole tile, for the inside of a wide street. */
 export const roadFill = (kind: Road): Raster => cell((_x, _y, u, v) => LOOKS[kind].paint(u, v, { d: 0.3, s: u, off: 0, past: false, length: 1 }));
 
-const STEEL = rgb(0xe4e9f0), STEEL_SIDE = rgb(0x6a7080), BALLAST = rgb(0xa89d8c), BALLAST_DARK = rgb(0x8d8272);
+const STEEL = rgb(0xe4e9f0), STEEL_SIDE = rgb(0x6a7080), BALLAST = rgb(0xa89d8c), BALLAST_DARK = rgb(0x8d8272), SLEEPER_WOOD = rgb(0x7a4e30);
 
-/** The middle of each rail from the middle of the track, in tiles: the wheels of the trains (trainFigures.ts). */
+/** The middle of each rail from the middle of the track, in tiles. */
 export const GAUGE = 0.29;
 /** Half the width of the sleepers and of the ballast bed. */
 const SLEEPER = 0.4;
 export const BED = 0.45;
 
 /** Rails over their sleepers; `lines` may hold several ways through the tile (a switch). */
-export function track(kind: Rail, lines: Line[], u: number, v: number): Rgb | undefined {
+export function track(lines: Line[], u: number, v: number): Rgb | undefined {
   const all = lines.map((l) => near(u, v, l)).filter((at) => !at.past);
   if (!all.length) return undefined;
   if (all.some((at) => Math.abs(at.d - GAUGE) < 0.03)) return STEEL;
   if (all.some((at) => Math.abs(at.d - GAUGE) < 0.058)) return STEEL_SIDE;
-  const sleeper = kind === "rail" ? rgb(0x7a4e30) : rgb(0xc9c6bd);
-  if (all.some((at) => at.d < SLEEPER && frac((at.s / at.length) * Math.round(at.length * 4) + 0.28) < 0.48)) return sleeper;
+  if (all.some((at) => at.d < SLEEPER && frac((at.s / at.length) * Math.round(at.length * 4) + 0.28) < 0.48)) return SLEEPER_WOOD;
   if (all.some((at) => at.d < BED)) return noise(Math.floor(u * 24), Math.floor(v * 24)) > 0.6 ? BALLAST_DARK : BALLAST;
   return undefined;
 }
 
-export const railCell = (kind: Rail, mask: number): Raster => cell((_x, _y, u, v) => track(kind, linesOf(mask || 5), u, v));
+export const railCell = (mask: number): Raster => cell((_x, _y, u, v) => track(linesOf(mask || 5), u, v));
 
 /** A road of planks over the rails; `axis` 0: the rails run NE to SW, 1: NW to SE. */
 export function crossingCell(axis: number): Raster {
   const rails = [between(axis, axis + 2)], road = [between(1 - axis, 3 - axis)];
   return cell((_x, _y, u, v) => {
-    const at = closest(u, v, road), on = track("rail", rails, u, v);
+    const at = closest(u, v, road), on = track(rails, u, v);
     if (on === STEEL || on === STEEL_SIDE) return on;
     if (at.d < ROAD_HALF - RIM) return LOOKS.planks.paint(u, v, at);
     return at.d < ROAD_HALF ? LOOKS.planks.rim : on;
@@ -175,7 +173,7 @@ export const pathImages = (): Image[] => [
 ];
 
 export const railImages = (): Image[] => [
-  ...RAILS.flatMap((k) => masks.map((m) => same(`path_${k}_${m}`, railCell(k, m)))),
+  ...masks.map((m) => same(`path_rail_${m}`, railCell(m))),
   { label: "rail_crossing", cells: four.map((col) => crossingCell(col % 2)) },
 ];
 

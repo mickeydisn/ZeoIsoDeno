@@ -56,7 +56,7 @@ One job each; the file says more at its top.
 | Optional, set by Iso game 2 only | `lively.ts` (people help by themselves), `pace.ts` (a shorter game), `handHelp.ts` (`settings.handHelp`: `work` on a built workshop makes it go faster), `landings.ts` (`PlanetDef.landing`: where the rocket lands), condition `flags` (beacons on `n` worlds) |
 | Near the village | `outings.ts` (one thing to go and do at a time) |
 | Belts and arms | `belts.ts`, `beltLine.ts` (pieces on a line), `beltLayout.ts` (what stands where), `beltEnds.ts` (what a building gives and takes), `arms.ts` (one-tile arms, turned with R); tests `tests/belt_line_test.ts`, `tests/arms_test.ts` |
-| City | `growth.ts` (homes rise where they stand); the rest in `CITY.md`, trains in `TRAINS.md` |
+| City | `growth.ts` (homes rise where they stand); the rest in `CITY.md` |
 
 ## Tools, materials, paths
 
@@ -75,15 +75,14 @@ One module each; a rules file that gives none of these numbers plays as before.
   `build.pole { radius }`. Steam: linked by paths, at most `radius` (12) steps from the generator. Electric: in the radius of
   poles that touch. Factor = min(1, given/needed); no grid = 0 (`no_power`), short = slower (`power_low`). Fuel burns only
   while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
-- **Path kinds**: `rail` and `erail` (faster, `load` times the carried load when the whole trip is on them), `belt`.
+- **Path kinds**: `rail` (laid by the viaduct; faster, `load` times the carried load when the whole trip is on them), `belt`.
   A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
 - **Kinds by age**: a later age file may give `settings.pathKinds` for its own kind only (`phases.ts` completes the
-  kinds one by one). `also` is a second cost per tile (electric rail: a rail and a wire).
+  kinds one by one). `also` is a second cost per tile (a wire with a path).
 - **Ages 4 to 9**: `apps/game-rules/tests/ages_test.ts` checks that each age is finished with itself and the ages
   before, with no orphan item; `apps/game-rules/tools/balance.ts` prints the raw cost and the minutes of each age.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
-- **Trains** (`trains.ts`, age 7, after `rail_mine`): real locomotives on the rail tiles, stations, schedules, automatic sections; see `TRAINS.md`. Costs in `trainActions.ts` (station 10 wood 2 iron, locomotive 12 iron, wagon 6 iron), one coal for 60 tiles. Test: `tests/trains_test.ts`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
 - **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
   minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view

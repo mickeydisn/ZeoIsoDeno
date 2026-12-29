@@ -18,6 +18,7 @@ import { isBelt } from "./roads.ts";
 import { AROUND, type Courts, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
 import { PATH_KINDS } from "./roads.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+import { monoGround, monoWalls } from "./mono/look.ts";
 
 export { tileKey };
 
@@ -78,6 +79,9 @@ export interface GraphIndex {
   water?: WorldView["water"];
   buildings: Map<number, Placed>;
   courts?: Courts;
+  /** The monorail the grid was made with: its stations and pylons are not walked through. */
+  mono?: object;
+  walls?: ReadonlySet<string>;
   grid?: Grid;
   doors: Map<number, number[]>;
   fields: Map<number, Field>;
@@ -99,15 +103,15 @@ function courtsOf(s: GameState, view: WorldView | undefined): Courts {
 
 function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, view: WorldView | undefined) {
   const water = view?.water;
-  if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water) return;
-  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view) });
+  if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water && g.mono === s.mono?.track) return;
+  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view), mono: s.mono?.track, walls: s.mono ? monoWalls(s, monoGround(s, view)) : undefined });
   for (const p of s.placed) g.buildings.set(p.id, p);
 }
 
 function gridOf(g: GraphIndex): Grid {
   if (g.grid) return g.grid;
-  const built = builtTiles([...g.buildings.values()]);
-  return g.grid = newGrid(g.paths!, built, g.kinds!, g.water, g.courts);
+  const built = builtTiles([...g.buildings.values()]), walls = g.walls;
+  return g.grid = newGrid(g.paths!, walls ? { has: (k: string) => built.has(k) || walls.has(k) } : built, g.kinds!, g.water, g.courts);
 }
 
 function doorsAt(g: GraphIndex, p: Placed): number[] {

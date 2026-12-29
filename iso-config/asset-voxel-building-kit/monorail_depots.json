@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : le dépôt des trains, 3 par 2",
+  "palette": {},
+  "params": {
+    "kind": "depots"
+  }
+}

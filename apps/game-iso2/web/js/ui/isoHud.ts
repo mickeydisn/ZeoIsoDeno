@@ -18,9 +18,11 @@ import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
 import { ChoiceWindow } from "./dialogs/choiceWindow.ts";
+import { MonoWindow, type TrainsAt } from "./dialogs/monoWindow.ts";
 import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
+import type { StationPlace } from "../play/stationPlace.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
 import { usePictures } from "../../../../../libs/web/gameUi/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
@@ -36,6 +38,7 @@ import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
 import { BuildStrip } from "./strips/buildStrip.ts";
 import { viewStrip } from "./strips/otherStrips.ts";
 import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
+import { monoStrip } from "./strips/monoStrip.ts";
 import type { Say, ShellHost, StripView } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
 import type { PerfSample } from "../play/perfSpikes.ts";
@@ -82,6 +85,7 @@ export class IsoHud implements HudFace {
   private journal: QuestDialog;
   private grow: GrowDialog;
   private choices: ChoiceWindow;
+  private trains: MonoWindow;
   private town: TownWindow;
   private pinned = new PinnedGoal();
   private windows: IsoWindows | null = null;
@@ -104,7 +108,10 @@ export class IsoHud implements HudFace {
     this.building.onBuilt = (id) => this.openDepot(id);
     this.journal = new QuestDialog(this.frames, rules, say);
     this.grow = new GrowDialog(this.frames, rules, say, on);
+    this.grow.look = (x, y) => this.shell.look?.(x, y);
     this.choices = new ChoiceWindow(this.frames, rules, (a) => on.act(a));
+    this.trains = new MonoWindow(this.frames, rules, on, () => this.grow.station, (x, y) => this.shell.look?.(x, y));
+    this.grow.openTrains = (at) => this.openTrains(at);
     globalThis.addEventListener("zeoiso-choice", (e) => this.choices.open((e as CustomEvent<string | undefined>).detail));
     globalThis.addEventListener("zeoiso-monument", (e) => this.openMonument((e as CustomEvent<string>).detail));
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
@@ -121,7 +128,7 @@ export class IsoHud implements HudFace {
       close: () => void this.frames.close("city"),
     });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
-    this.strips = { build: new BuildStrip(), path: pathStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
+    this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
     this.frames.changed = (id, open) => this.shown(id, open);
     globalThis.addEventListener("zeoiso-research-shown", (e) => this.shown("research", !!(e as CustomEvent<boolean>).detail));
     globalThis.addEventListener("zeoiso-building", (e) => this.openDepot((e as CustomEvent<number>).detail));
@@ -229,7 +236,7 @@ export class IsoHud implements HudFace {
     if (id === "know") return void globalThis.dispatchEvent(new Event("zeoiso-research"));
     this.only(id);
     this.showStrip(id);
-    if (id === "path" || id === "ground") this.shell.take?.(id);
+    if (id === "path" || id === "ground" || id === "mono") this.shell.take?.(id);
   }
 
   private closeTab(): void {
@@ -275,11 +282,12 @@ export class IsoHud implements HudFace {
 
   /** The path and ground bars go with their tool: taken another way (pipette...) they open, put away they close. */
   private follow(): void {
-    const held = this.tool === "path" ? (this.shell.pathKind?.() === "ground" ? "ground" : "path") : this.tool ? "build" : null;
+    const kind = this.tool === "path" ? this.shell.pathKind?.() : null;
+    const held = this.tool === "path" ? (kind === "ground" || kind === "mono" ? kind : "path") : this.tool ? "build" : null;
     if (held === this.held) return;
     this.held = held;
-    const tooled = this.bar === "path" || this.bar === "ground";
-    if (held === "path" || held === "ground") {
+    const tooled = this.bar === "path" || this.bar === "ground" || this.bar === "mono";
+    if (held === "path" || held === "ground" || held === "mono") {
       if (this.bar === held) return;
       this.only(held);
       this.showStrip(held);
@@ -377,6 +385,9 @@ export class IsoHud implements HudFace {
   set growChoice(choice: GrowChoice) {
     this.grow.choice = choice;
   }
+  set growStation(station: StationPlace) {
+    this.grow.station = station;
+  }
   set growFlag(flag: GrowFlag) {
     this.grow.flag = flag;
   }
@@ -400,6 +411,11 @@ export class IsoHud implements HudFace {
     this.bag.close();
     this.building.close();
     this.grow.close();
+    this.trains.close();
+  }
+  /** The window "Trains": the plan of the network, on a train, a depot or a line. */
+  openTrains(at?: TrainsAt): void {
+    this.trains.open(at);
   }
   /** Escape: the dialog in front, else the bar. False when nothing was open. */
   closeTop(): boolean {
@@ -489,6 +505,7 @@ export class IsoHud implements HudFace {
     this.bag.render(s);
     this.building.render(s);
     this.grow.render(s);
+    this.trains.render(s);
     this.choices.render(s);
     if (this.slowT < SLOW) return;
     this.slowT = 0;

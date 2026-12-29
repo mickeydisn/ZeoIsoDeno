@@ -35,9 +35,9 @@ try {
     const town = (id: number, name: string, at: At) => ({ id, name, biome: "forest", x: at.x, y: at.y, level: 1, stock: [], grows: [], acc: 0 });
     (g.unlocks as string[]).push("pont_pierre");
     Object.assign(g, {
-      placed: [], paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, rail: undefined, citizens: [], robots: undefined, trips: undefined,
+      placed: [], paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, citizens: [], robots: undefined, trips: undefined,
       towns: [town(1, "Amont", ports[0]), town(2, "Aval", ports[1])], links: [{ id: 1, a: 1, b: 2, kind: "boat", item: "wood", acc: 0 }],
-      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "locomotive", "wagon", "coal"].map((id) => ({ id, n: 400 })) },
+      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "coal"].map((id) => ({ id, n: 400 })) },
       player: { ...(g.player as object), x: path[0].x - 2.5, y: path[0].y + 4.5 }, noFog: true,
     });
   });

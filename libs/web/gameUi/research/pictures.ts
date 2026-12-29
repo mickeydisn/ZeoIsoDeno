@@ -3,6 +3,7 @@ import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { buildPicture, growKindPicture, worldPicture } from "../buildPictures.ts";
 import { hasPicture, iconUrl } from "../../itemIcons.ts";
+import { monoSlices } from "@iso-engine/registry/monoLabels.ts";
 import type { PanelId } from "./panels.ts";
 import { isYard, type Piece, researchPiece } from "./pieces.ts";
 
@@ -40,9 +41,10 @@ export const ABOUT: Readonly<Record<string, string>> = {
 };
 const row = (...labels: string[]) => labels.map((label, x) => ({ label, x, y: 0 }));
 /** The same, drawn as it is in the world: the labels of its sheets. */
-export const IN_WORLD: Readonly<Record<string, readonly { label: string; x: number; y: number }[]>> = {
+export const IN_WORLD: Readonly<Record<string, readonly { label: string; x: number; y: number; up?: number }[]>> = {
   route_pavee: row("path_stone_5", "path_stone_5", "path_stone_5"), pont_pierre: row("bridge_stone_end", "bridge_stone_deck", "bridge_stone_end"),
-  charrette: row("veh_charrette"), rail_electrique: row("path_erail_5", "path_erail_5", "path_erail_5"), tapis: row("belt_straight_0", "belt_straight_0", "belt_straight_0"),
+  charrette: row("veh_charrette"), tapis: row("belt_straight_0", "belt_straight_0", "belt_straight_0"),
+  monorail: monoSlices("trains", "locomotive_droit").map(({ label, slice }) => ({ label, x: 0, y: 0, up: slice })),
 };
 
 function emblem(u: UnlockDef): string {

@@ -1,22 +1,18 @@
 /**
  * The vehicles of the 3D game as iso sheets: the looks of iso-game/3d/moverLooks.ts
- * (their placeable models) in 8 directions, the trains (trainFigures.ts) in 16:
- * `veh_<look>` and `veh_<look>_half`, turned half a step clockwise.
+ * (their placeable models) in 8 directions: `veh_<look>`.
  */
 import { footprintSize, placeableFaces, variantOf } from "@iso-game/3d/placeable.ts";
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
 import type { Vec3 } from "@iso-engine/asset/voxelEnv/types.ts";
 import { PX_LEVEL, PX_TILE, type Poly, yaw } from "@iso-engine/asset/isoLife/solid.ts";
-import { type Cell, HALF_TURN, headingOf } from "@iso-engine/asset/isoLife/sheet.ts";
+import { type Cell, headingOf } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
 import { beast, beastScale } from "@iso-engine/asset/isoLife/animals.ts";
 import { cargoPlane, porter } from "@iso-engine/asset/isoLife/machines.ts";
 import { vivid } from "@iso-engine/generator/voxelBuilding/placeable/kitPolys.ts";
-import { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 import { CARGO_SHIP, CART, PLANE, PORTER, STEAMER } from "@iso-engine/asset/isoLife/scale.ts";
-
-export { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 
 export function toPolys(faces: ReturnType<typeof placeableFaces>, k = 1): Poly[] {
   return faces.map((f) => ({ pts: f.pts.map((p): Vec3 => [p[0] * PX_TILE * k, -p[1] * PX_TILE * k, p[2] * PX_LEVEL * k]).reverse(), color: vivid(f.color) }));
@@ -28,7 +24,7 @@ export function placedPolys(id: string, k = 1, o: { seed?: number; fill?: number
   return toPolys(placeableFaces(id, { x: 0, y: 0, r: 0, seed: o.seed ?? 1, fill: o.fill }).filter((f) => f.material !== "fire" && f.part !== SMOKE_PART), k);
 }
 
-/** The looks of moverLooks.ts that are not trains. */
+/** The looks of moverLooks.ts. */
 export const ROAD_AND_WATER = ["charrette", "robot_porteur", "avion", "radeau", "pirogue", "barque_peche", "voilier", "peniche", "vapeur", "cargo"];
 
 /** The steamer, its two paddle wheels turned an eighth of a blade step a frame. */
@@ -80,22 +76,19 @@ export function fitCell(faces: Poly[], turns: number[]): Cell {
 }
 
 const EIGHT = Array.from({ length: 8 }, (_, r) => headingOf(r));
-const SIXTEEN = [...EIGHT, ...EIGHT.map((h) => h + HALF_TURN)];
 
-export function job(name: string, frames: number, draw: (frame: number) => Poly[], half: boolean): Job {
+export function job(name: string, frames: number, draw: (frame: number) => Poly[]): Job {
   const faces = Array.from({ length: frames }, (_, f) => draw(f)), label = `veh_${name}`, at = (f: number) => faces[f];
   return {
     group: `life_${label}`,
-    cell: fitCell(faces.flat(), half ? SIXTEEN : EIGHT),
-    anims: () => [{ label, frames, draw: at }, ...(half ? [{ label: `${label}_half`, frames, draw: at }] : [])],
-    turn: (l) => l.endsWith("_half") ? HALF_TURN : 0,
+    cell: fitCell(faces.flat(), EIGHT),
+    anims: () => [{ label, frames, draw: at }],
   };
 }
 
 export const vehicleJobs = (): Job[] => [
   ...ROAD_AND_WATER.map((id) => {
     const own = OWN[id], still = () => placedPolys(id);
-    return job(id, own?.[0] ?? 1, own?.[1] ?? still, false);
+    return job(id, own?.[0] ?? 1, own?.[1] ?? still);
   }),
-  ...Object.entries(TRAINS).map(([name, draw]) => job(name, name === "locomotive" ? 4 : 1, draw, true)),
 ];

@@ -1,6 +1,6 @@
 /** What the player reads of the great viaduct (game/viaduct.ts): what it gives, what is missing, and where it goes best. Pure. */
 import type { GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
-import { channelEnds, crosses, deckAlongX, deckEnds, viaductState } from "@iso-engine/game/viaduct.ts";
+import { channelEnds, deckAlongX, deckEnds, viaductState } from "@iso-engine/game/viaduct.ts";
 import { townTransport } from "@iso-engine/game/townTransport.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)} %`;
@@ -8,9 +8,8 @@ export const isViaduct = (rules: Rules, build: string): boolean => rules.setting
 
 /** What it is for, with the numbers of the rules. */
 export function viaductGives(rules: Rules): string[] {
-  const def = rules.builds.find((b) => b.id === rules.settings.viaduct?.build), { trains } = rules.settings.viaduct ?? {};
+  const def = rules.builds.find((b) => b.id === rules.settings.viaduct?.build);
   return [
-    ...(trains && townTransport(rules) ? [`Les trains qui passent dessus roulent ${percent(trains)} plus vite.`] : []),
     ...(def?.aura ? [`Autour, à ${def.aura.radius} cases, on travaille ${percent(def.aura.bonus)} plus vite.`] : []),
   ];
 }
@@ -24,13 +23,10 @@ export function viaductLines(s: GameState, rules: Rules, p: Placed): string[] {
   if (low.some(Boolean)) out.push("Des rails touchent un bout sans monter : efface-les, puis retrace-les vers le viaduc.");
   else if (ends === 0) out.push("À faire : relie des rails aux deux bouts. Ils montent tout seuls.");
   else if (ends === 1) out.push("À faire : relie des rails à l'autre bout.");
-  else out.push(crossed(s) ? "Un train est dessus." : "Les rails sont reliés aux deux bouts : un train peut passer.");
+  else out.push("Les rails sont reliés aux deux bouts.");
   out.push(water ? "L'eau passe sous l'arche du milieu, les bateaux aussi." : "Un canal peut passer sous l'arche du milieu.");
   return out;
 }
-
-/** A train stands on a viaduct now. */
-export const crossed = (s: GameState): boolean => !!s.rail?.trains.some((t) => crosses(s, t, true));
 
 /** The turn that lets the most water under it, when the player has not turned it. */
 export function viaductTurn(cells: Point[], view: WorldView): number {

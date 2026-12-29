@@ -5,6 +5,7 @@
  * Une ligne tirée à la souris compte pour un seul geste.
  */
 import type { Action, GameEvent, PathKind, Point } from "@iso-engine/game/types.ts";
+import type { MonoStep } from "@iso-engine/game/mono/types.ts";
 
 export const HISTORY_SIZE = 20;
 
@@ -50,6 +51,8 @@ export interface LaidLine {
   filled?: boolean;
   /** A stroke of a ground tool, not a line: the levels and paints before it and after it. */
   ground?: Record<"before" | "after", { earth: GroundSteps; paint: GroundSteps }>;
+  /** Monorail track (play/monoTool.ts): the plan laid, and its new tiles, erased to undo. */
+  mono?: { steps: MonoStep[]; fresh: string[] };
 }
 
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
@@ -114,7 +117,7 @@ export class History {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
     if (line.road) return this.road(kind, line, line.road, from, to);
-    const events = this.send(line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const events = this.send(line.mono ? off ? { type: "mono", op: "erase", tiles: line.mono.fresh } : { type: "mono", op: "track", steps: line.mono.steps } : line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

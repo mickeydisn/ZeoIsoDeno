@@ -11,6 +11,24 @@
     }
   ],
   "settings": {
+    "mono": {
+      "needs": "monorail",
+      "ground": [{ "id": "iron_ingot", "n": 1 }],
+      "raised": [{ "id": "iron_ingot", "n": 1 }, { "id": "plank", "n": 1 }],
+      "signal": [{ "id": "iron_ingot", "n": 1 }],
+      "station": [{ "id": "plank", "n": 20 }, { "id": "iron_ingot", "n": 4 }],
+      "stop": [{ "id": "plank", "n": 10 }, { "id": "iron_ingot", "n": 2 }],
+      "depot": [{ "id": "plank", "n": 30 }, { "id": "iron_ingot", "n": 6 }],
+      "train": [{ "id": "iron_ingot", "n": 12 }, { "id": "plank", "n": 10 }],
+      "wagon": [{ "id": "iron_ingot", "n": 4 }, { "id": "plank", "n": 6 }],
+      "maxWagons": 4,
+      "wagonCap": 20,
+      "loadRate": 4,
+      "speed": 3,
+      "reach": 6,
+      "perQuarter": 2,
+      "depotAway": 3
+    },
     "pathKinds": { "flagstone": { "speed": 2.1, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
   },
   "items": [
@@ -2453,6 +2471,16 @@
       "seconds": 3,
       "effects": {},
       "stage": { "build": "observatory", "n": 2 }
+    },
+    {
+      "id": "monorail",
+      "name": "Le monorail",
+      "text": "Des trains entre tes mines, tes fermes, tes ateliers et tes magasins. Ouvre les lignes, les gares, les feux et les dépôts.",
+      "cost": [{ "id": "book", "n": 10 }],
+      "needs": ["ateliers_cite", "magasins_cite"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
     }
   ],
   "orders": [

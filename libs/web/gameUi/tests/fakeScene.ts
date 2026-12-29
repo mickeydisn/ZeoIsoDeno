@@ -61,7 +61,6 @@ export function fakeScene(plants: PlantSeen[], water: (x: number, y: number) => 
       route: note("route"),
       outing: () => ({ done: false, held: 0 }),
       feast: note("feast"),
-      trainHeads: () => new Map(),
       launch: { countdown: 0, climb: 0 },
     },
     mood: { clock() {}, night: () => 0, storm() {}, fog() {} },

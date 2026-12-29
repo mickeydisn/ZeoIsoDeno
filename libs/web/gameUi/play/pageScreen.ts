@@ -9,7 +9,6 @@ import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { bookWindow } from "../book/bookWindow.ts";
 import { cityWindow } from "../build/cityWindow.ts";
-import { trainsWindow } from "../build/trainsWindow.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { showChoice } from "../choiceCard.ts";
 import { DayStrip } from "../day/dayStrip.ts";
@@ -59,7 +58,7 @@ export interface ScreenLook {
 }
 export type MakeLook = (host: HTMLElement, rules: Rules, words: Say, on: HudHandlers, windows: WindowDef[]) => ScreenLook;
 
-const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow];
+const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow, cityWindow];
 
 export class PageScreen implements PlayScreen {
   hud!: Face<Hud>;

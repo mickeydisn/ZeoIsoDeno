@@ -2,6 +2,8 @@
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/hud.ts";
 import type { IconName } from "./icons.ts";
+import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
+import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
 
 export type { Say };
 
@@ -29,11 +31,18 @@ export interface ShellHost {
   /** In the path and ground bars: copy a path, undo, redo. */
   edits?(): HandButton[];
   /** A bar opens: its tool in hand, the last one used. */
-  take?(bar: "path" | "ground"): void;
+  take?(bar: "path" | "ground" | "mono"): void;
   /** Empties the hand. */
   drop?(): void;
   /** The kind of path in hand, and another one. */
-  pathKind?(): PathKind | "canal" | "ground" | null;
+  pathKind?(): PathKind | "canal" | "ground" | "mono" | null;
+  /** The monorail tool: in hand, what it does and at which level; another choice; its drawing buttons. */
+  mono?(): { on: boolean; use: MonoUse; level: MonoLevel };
+  pickMono?(pick: { use?: MonoUse; level?: MonoLevel }): void;
+  monoWays?(): HandButton[];
+  /** The monorail depot in hand, to be put on the map; the window of the trains. */
+  pickDepot?(): void;
+  openTrains?(): void;
   /** The ground tools: the one in hand, the paint, the brush and the widest known. */
   ground?(): { tool: GroundTool | null; coat: number; size: number; max: number };
   pickGround?(tool: GroundTool): void;

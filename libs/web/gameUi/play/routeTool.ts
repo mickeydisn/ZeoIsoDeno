@@ -17,6 +17,7 @@ import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
 import type { RouteHand, StreetWidths } from "./route.ts";
 import type { GameScene } from "./scene.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
+import { monoGround, monoTaken, roadMayPass } from "@iso-engine/game/mono/look.ts";
 import { meetsViaduct } from "@iso-engine/game/viaduct.ts";
 import { bridgeLimit } from "@iso-engine/game/effects.ts";
 
@@ -116,7 +117,7 @@ export class RouteTool implements RouteHand {
   }
 
   /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
-  private routeWorld(rules: Rules, st: GameSession["state"]) {
+  private routeWorld(rules: Rules, st: GameSession["state"], barred = new Set<string>()) {
     const water = (p: Point) => this.scene.land.dryTiles([p]) === false;
     const bridge = (() => {
       let cost: number | undefined;
@@ -130,6 +131,8 @@ export class RouteTool implements RouteHand {
       buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells, ...(p.grow ? { doors: openingsOf(p) ?? undefined } : {}) })),
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
+        // the monorail: a way goes under a raised line, or straight across one on the ground
+        if (barred.has(tileKey(p.x, p.y)) || !this.passes(st, st, p)) return "ground_taken";
         // no way is laid on a deposit (a belt is not a way)
         if (isRoadKind(this.kind) && isOre(this.scene.land.plantAt(p.x, p.y)?.label ?? "")) return "grade_deposit";
         const r = this.scene.land.blocked([p]);
@@ -139,6 +142,26 @@ export class RouteTool implements RouteHand {
       isWater: water,
       bridge,
     };
+  }
+
+  private passes(st: GameSession["state"], ahead: GameSession["state"], p: Point): boolean {
+    if (!monoTaken(st).has(tileKey(p.x, p.y))) return true;
+    return roadMayPass(ahead, p.x, p.y, this.heights?.(st)(p.x, p.y) ?? monoGround(st)(p.x, p.y));
+  }
+
+  /** The route, found again round the line where it would run along it (a tile alone cannot tell that). */
+  private clearOfMono(rules: Rules, input: RouteInput, st: GameSession["state"]): Route {
+    const barred = new Set<string>();
+    for (let n = 0;; n++) {
+      const world = this.routeWorld(rules, st, barred), found = this.routeFor({ ...input, ...world }, st);
+      if (!(st as { mono?: unknown }).mono) return found;
+      const paths = { ...st.paths };
+      for (const t of found.all) paths[tileKey(t.x, t.y)] ??= tileOf(this.kind);
+      const along = found.all.filter((t) => !st.paths[tileKey(t.x, t.y)] && !this.passes(st, { ...st, paths }, t));
+      if (!along.length) return found;
+      if (n === 3) return { ...found, ok: false, bad: [...found.bad, ...along.map((tile) => ({ tile, reason: "ground_taken" }))] };
+      for (const t of along) barred.add(tileKey(t.x, t.y));
+    }
   }
 
   /** May the path in hand be laid with `flatten`? Not the rails nor the belts. It is laid two tiles wide. */
@@ -193,7 +216,7 @@ export class RouteTool implements RouteHand {
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
     const flat = this.flattening(st) && on;
     const trail = this.bend === "hand" && !this.straight && !flat ? this.stroke.trail : undefined;
-    const key = JSON.stringify([flat, this.kind, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const key = JSON.stringify([flat, this.kind, !!(st as { mono?: unknown }).mono, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const compute = () => {
       const under = on && isBelt(this.kind) ? rules.settings.underMax : undefined;
@@ -201,7 +224,7 @@ export class RouteTool implements RouteHand {
       const began = performance.now();
       let shape: ReturnType<typeof roadShape> | undefined;
       if (on) {
-        const found = this.routeFor(input, st);
+        const found = this.clearOfMono(rules, input, st);
         if (flat) shape = roadShape(st, found.line ?? found.all, 2);
         this.plan = { route: this.widened(found, this.width(st), world, shape?.road), erase: [], key };
       } else this.plan = { route: null, erase: planErase(input), key };

@@ -68,7 +68,7 @@ Deno.test("each drawn sheet of Iso game 2 says what it is and names a file that 
     await Deno.stat(`${REPO_ROOT}/${what.source}`);
     assert(use.sheets[group]?.includes("game-iso2"), group);
   }
-  assert(lifeNature(reads.sheets).includes("life_rocks") && use.life.includes("life_veh_locomotive"));
+  assert(lifeNature(reads.sheets).includes("life_rocks") && use.life.includes("life_veh_charrette"));
 });
 
 if (Deno.env.get("COUNTS")) {

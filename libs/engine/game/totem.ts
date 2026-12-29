@@ -9,6 +9,7 @@ import { keepGrade } from "./grade.ts";
 import { tileKey } from "./graph.ts";
 import { openBuilds } from "./rules.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, TotemSign, WorldView } from "./types.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** The model of each stage, by the end of its name: the age 1 post, timber, brick and copper, stone and steel. */
 export const TOTEM_STAGES = ["", "_timber", "_brick", "_stone"] as const;
@@ -135,7 +136,7 @@ function free(s: GameState, p: Placed, cells: Point[]): boolean {
   const taken = new Set(s.placed.filter((q) => q !== p).flatMap((q) => [...q.cells.map((c) => tileKey(c.x, c.y)), ...Object.keys(q.over ?? {})]));
   return cells.every((c) => {
     const k = tileKey(c.x, c.y);
-    return !taken.has(k) && !s.paths[k] && !s.bridges[k] && s.canals?.[k] === undefined && !s.paint?.[k] && !s.planted?.[k] && !s.ramps?.[k] && s.banks?.[k] === undefined;
+    return !taken.has(k) && !monoTaken(s).has(k) && !s.paths[k] && !s.bridges[k] && s.canals?.[k] === undefined && !s.paint?.[k] && !s.planted?.[k] && !s.ramps?.[k] && s.banks?.[k] === undefined;
   });
 }
 

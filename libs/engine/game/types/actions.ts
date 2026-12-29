@@ -2,7 +2,7 @@
 
 import type { GroundBack, GroundTool } from "../terraform.ts";
 import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
-import type { RailOp } from "../trainTypes.ts";
+import type { MonoOp } from "../mono/types.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
 import type { LifeAction, LifeEvent } from "../lifeTypes.ts";
 import type { WorldAction, WorldEvent } from "../worldTypes.ts";
@@ -64,8 +64,7 @@ export type Action =
   | { type: "sendAway"; id: number; kind?: Dweller; n?: number }
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number; earth?: [number, number, number | null][]; remote?: boolean; lose?: boolean } // earth: ground given back (undo); remote, lose: takeDown.ts
-  /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
-  | ({ type: "rail" } & RailOp)
+  | ({ type: "mono" } & MonoOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
   | { type: "repave"; tiles: Point[]; kind: PathKind; back?: PathKind[] } // a better kind over roads that stand (streets/repave.ts); back: undo
   | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges

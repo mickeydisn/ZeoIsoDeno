@@ -1,5 +1,6 @@
 /** Types of the game state, and the world view the page gives the rules (moved from types.ts). */
 
+import type { Mono } from "../mono/types.ts";
 import type { Past } from "../memory.ts";
 import type { GroundPlan, GroundTool } from "../terraform.ts";
 import type { GrowPart, GrowState } from "../growTypes.ts";
@@ -9,7 +10,6 @@ import type { Grade, GradeOptions } from "../grade.ts";
 import type { Plot } from "../plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
 import type { RoadWorks } from "../roadWorks.ts";
-import type { Rail } from "../trainTypes.ts";
 import type { Sailing } from "../sailing.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
 import type { TradeRoute } from "../tradeTypes.ts";
@@ -409,8 +409,8 @@ export interface GameState extends WorldState, LifeState {
   trips?: { t: number; relay: number; n: number }[];
   // machines: all absent until the game has one
   belts?: Belt[];
-  /** Stations and trains. */
-  rail?: Rail;
+  /** The monorail: track, signals, stations, trains (mono/MONORAIL.md). */
+  mono?: Mono;
   /** Tiles "x,y" painted by the player: a number of COATS (terraform.ts). Looks only. */
   paint?: Record<string, number>;
   /** Ground moved under paths and rails (game version 2, grade.ts): "x,y" -> whole level. Absent: the map as it is. */

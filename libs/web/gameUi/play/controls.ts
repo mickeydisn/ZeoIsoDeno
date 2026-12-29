@@ -6,15 +6,12 @@ import type { Placed, Point } from "@iso-engine/game/types.ts";
 import { hasExtras, padGoods } from "../build/buildingExtras.ts";
 import { hasWindow } from "../machine.ts";
 import { gameStore } from "../packedStore.ts";
-import type { GameSession } from "../session.ts";
 import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys } from "../settings.ts";
 import { boardBoat } from "./boarding.ts";
 import { COMMANDS } from "./commands.ts";
 import { hovered } from "./context.ts";
 import { buildingAt } from "@iso-engine/game/growing.ts";
 import type { PlayController } from "./controller.ts";
-import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
-import { townTransport } from "@iso-engine/game/townTransport.ts";
 
 /** A key pressed, as the browser tells it. */
 export type PlayKey = KeyPress & { shiftKey?: boolean; altKey?: boolean; repeat?: boolean };
@@ -122,7 +119,6 @@ export class Controls {
     if (!action || !this.play.rules) return false;
     if (action === "recolter") this.play.gather.holding = true;
     if (e.repeat || e.ctrlKey || e.metaKey) return false;
-    if (this.play.session && driveKey(action, this.cab(this.play.session))) return false;
     COMMANDS[action]?.(this.play, { shift, alt: !!e.altKey });
     return false;
   }
@@ -137,21 +133,10 @@ export class Controls {
     return true;
   }
 
-  /** The boat key: gets in or off a train beside the player, else a boat. */
+  /** The boat key: gets in or off a boat beside the player. */
   board(): void {
     const s = this.play.session, tell = (text: string) => this.play.screen.hud.message(text, "info");
-    if (s && !boardTrain(this.cab(s))) boardBoat(this.play.scene, s, tell);
-  }
-
-  private cab(s: GameSession): Cab {
-    return {
-      state: s.state,
-      on: !!this.play.rules && townTransport(this.play.rules),
-      act: (a) => void s.dispatch(a),
-      heads: this.play.scene.draw.trainHeads(),
-      player: this.play.scene.player,
-      say: (text) => this.play.screen.hud.message(text, "info"),
-    };
+    if (s) boardBoat(this.play.scene, s, tell);
   }
 
   /** A building not built yet (not a wreck to search, not a piece of another): a click opens its window. */

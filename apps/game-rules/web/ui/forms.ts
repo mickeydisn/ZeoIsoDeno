@@ -294,7 +294,7 @@ export function settingsForm(ctx: Ctx): HTMLElement {
   });
   grid.append(field("Citizen names", names, "Separated by commas."));
   const transport = checkField(ctx, "Oui", s.townTransport === true, (on) => { s.townTransport = on; });
-  grid.append(field("Transport entre les villes", transport, "Off: no second town, link or train; old saves keep theirs, frozen."));
+  grid.append(field("Transport entre les villes", transport, "Off: no second town nor link; old saves keep theirs, frozen."));
   const known = ["names", "townTransport", ...SETTINGS.map((d) => d.key)];
   return h("div", { class: "settings" }, grid, moreFields(ctx, s, known, ["settings"]));
 }

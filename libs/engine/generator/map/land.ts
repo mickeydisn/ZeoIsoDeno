@@ -6,6 +6,7 @@
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
+import { monoTaken } from "../../game/mono/look.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
 import { growRange, growStamp } from "../../game/growing.ts";
@@ -113,7 +114,7 @@ export class GameLand {
       // a line runs over a town's streets and houses at their level, and moves none of them
       this.view.grade = (kind, tiles, s, o) => {
         const town = this.townTiles(s);
-        return gradeLine(kind, tiles, { ...this.gradeLand(s), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) }, o);
+        return gradeLine(kind, tiles, { ...this.gradeLand(s), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || !!s.mono && monoTaken(s).has(key(x, y)) }, o);
       };
       // a ground tool moves neither a town, a canal bank, nor what the rules keep besides
       this.view.ground = (tool, tiles, s, level, keep) => {
@@ -372,7 +373,7 @@ export class GameLand {
       const k = key(x, y), over = s.paths[k] ? undefined : this.village.flat.get(k) ?? this.grownGround.get(k);
       return s.canals?.[k] ?? over ?? land.level(x, y);
     };
-    return { ...land, level, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) };
+    return { ...land, level, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) || !!land.kept?.(x, y) };
   }
 
   // ---------- the neighbour villages ----------

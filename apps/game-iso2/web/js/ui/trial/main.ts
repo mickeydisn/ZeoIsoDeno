@@ -15,7 +15,6 @@ import { sortBag } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { bookWindow } from "../../../../../../libs/web/gameUi/book/bookWindow.ts";
 import { cityWindow } from "../../../../../../libs/web/gameUi/build/cityWindow.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
-import { trainsWindow } from "../../../../../../libs/web/gameUi/build/trainsWindow.ts";
 import { dayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
 import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
@@ -97,7 +96,7 @@ class TrialGame {
       slot: () => {},
       clearSlot: () => {},
     });
-    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow]), this.hud.frames);
+    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, bookWindow, launchWindow, travelWindow, cityWindow]), this.hud.frames);
     this.hud.useWindows(this.windows);
     this.mini = new MiniMap(() => this.windows.toggle("map"));
     this.tutorial = new TutorialView(rules, say, this.store, { go: () => this.hud.message("La caméra y va"), visit: () => {} });

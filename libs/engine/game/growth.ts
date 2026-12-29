@@ -12,6 +12,7 @@ import { count } from "./inventory.ts";
 import { buildOf } from "./rules.ts";
 import type { BuildDef, Placed, Point } from "./types.ts";
 import { change, changeCheck, tooFar, upgradeBill } from "./upgrade.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** Seconds between two houses, seconds the scaffold stays, reach of the fountain a Paris block asks for. */
 export const GROW_EVERY = 45, SCAFFOLD = 40, FOUNTAIN_REACH = 14;
@@ -28,7 +29,7 @@ function room(c: Ctx, p: Placed, into: BuildDef): Point[] | null {
     for (const dx of [0, -1]) {
       const cells: Point[] = [];
       for (let j = 0; j < size.h; j++) for (let i = 0; i < size.w; i++) cells.push({ x: p.x + dx + i, y: p.y + dy + j });
-      if (!cells.every((k) => !taken.has(tileKey(k.x, k.y)) && !c.s.paths[tileKey(k.x, k.y)])) continue;
+      if (!cells.every((k) => !taken.has(tileKey(k.x, k.y)) && !c.s.paths[tileKey(k.x, k.y)] && !monoTaken(c.s).has(tileKey(k.x, k.y)))) continue;
       // where the land is graded, a house does not grow onto too steep a plot
       if (!c.view?.plot?.(cells, { ...c.s, placed: c.s.placed.filter((q) => q.id !== p.id) }, p.r).refused) return cells;
     }

@@ -34,7 +34,7 @@ ends of the tile along the deck. The deck and its pillars come as two pictures w
 | label | what | DIR | fallback |
 |---|---|---|---|
 | `path_<kind>_step`, `_step2` | the steps of a path (exist) | down | - |
-| `path_rail_ramp_low`, `_high` (and `erail`) | the slope of a rail (exist) | up | - |
+| `path_rail_ramp_low`, `_high` | the slope of a rail (exist) | up | - |
 | `ground_fill` | the side of an earth bank (exists) | the open side | - |
 | `stairs_wood`, `stairs_stone` | one level of stairs on a path tile beside a high bridge | down | `path_<kind>_step` |
 | `ramp_block` | the same for carts, in blocks | down | `path_<kind>_step` |

@@ -84,10 +84,6 @@ export class SoundScape {
       return { x, y };
     };
     for (const belt of state.belts ?? []) for (const t of belt.tiles) add("belt", tile(t));
-    // the trains run where the rails are
-    for (const [key, kind] of Object.entries(state.paths)) {
-      if ((kind === "rail" || kind === "erail") && townTransport(rules) && state.links?.length) add("train", tile(key));
-    }
     this.sound.setMachines(Object.fromEntries(Object.entries(places).map(([kind, at]) => [kind, workshopLoudness(me, at)])));
   }
 

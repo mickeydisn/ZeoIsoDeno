@@ -5,8 +5,7 @@
 import { dispatchHouse, inkHouse } from "./forgedWords.ts";
 import { railStation } from "./forgedRoads.ts";
 import { cannery as forgedCannery, tinWorks } from "./forgedWorkshops.ts";
-import { locomotive, wagon } from "./vehicles.ts";
-import { box, cyl, lumps, type Piece, pieceArchetype, sized, tank, yard } from "./worksParts.ts";
+import { box, cyl, lumps, type Piece, pieceArchetype, tank, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { sleeperYard, steamMill, locoWorks, wagonShop } from "./forgedRails.ts";
 
@@ -31,7 +30,7 @@ function arch(x0: number, x1: number, width: number, z: number): Primitive[] {
   return out;
 }
 
-/** The viaduct (5 x 5): three stone arches over a river, the track and a train on top. */
+/** The viaduct (5 x 5): three stone arches over a river, the track on top. */
 const viaduct: Piece = (rng) => {
   const out: Primitive[] = [...yard(5, "grass", 0.03), box("ballast", 1.9, 4.9, 0.012, 0, 0, 0.03), box("water", 1.5, 4.9, 0.02, 0, 0, 0.032)];
   const top = 1.75;
@@ -42,7 +41,6 @@ const viaduct: Piece = (rng) => {
     out.push(box("cut", 4.9, 0.08, 0.14, 0, s * 0.47, top + 0.14));
     for (const x of [-2.25, -0.75, 0.75, 2.25]) out.push(box("cutB", 0.16, 0.12, 0.3, x, s * 0.47, top + 0.14));
   }
-  out.push(...sized(locomotive(rng), 1.15, 0.95, 0, top + 0.17), ...sized(wagon(rng), 1.05, -0.15, 0, top + 0.17), ...sized(wagon(rng), 1.05, -1.2, 0, top + 0.17));
   // the banks
   out.push(...lumps(["stone", "stoneDark"], -1.2, 1.5, 0.3, 0.7, 7, 0.12, rng), ...lumps(["leaf", "grass"], 1.7, -1.6, 0.55, 0.55, 8, 0.2, rng), ...lumps(["leaf", "grass"], -1.8, -1.6, 0.4, 0.4, 5, 0.18, rng));
   out.push(cyl("frame", 0.02, 0.9, 1.9, 1.7, 0, 5), box("red", 0.35, 0.02, 0.22, 2.08, 1.7, 0.66), ...tank(-1.9, 1.7, 0.22, 0.4, "wood", "iron"));

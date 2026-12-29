@@ -184,7 +184,6 @@ export const CONDITIONS: { type: string; label: string; fields: CondField[] }[] 
   { type: "canal", label: "Canal tiles dug", fields: [{ key: "n", kind: "number" }] },
   { type: "highBridge", label: "High bridge over water (tiles)", fields: [{ key: "n", kind: "number" }] },
   { type: "flags", label: "Beacons on other worlds", fields: [{ key: "n", kind: "number" }] },
-  { type: "viaductTrain", label: "A train crosses the viaduct", fields: [{ key: "age", kind: "number" }, { key: "past", kind: "objective", optional: true }] },
   { type: "rate", label: "Production rate", fields: [{ key: "item", kind: "item" }, { key: "perMin", kind: "number" }] },
   { type: "automated", label: "Items brought in automatically", fields: [{ key: "items", kind: "items" }, { key: "perMin", kind: "number" }] },
 ];

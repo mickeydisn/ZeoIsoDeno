@@ -258,8 +258,6 @@ export function conditionNeeds(rules: Rules, c: Condition, ask: Ask): string[] {
       const flags = [...new Set(rules.builds.filter((b) => b.flag && b.planet).map((b) => b.id))];
       return c.n > (rules.planets?.length ?? 0) || !flags.length ? never(`asks for ${c.n} beacons`) : flags.slice(0, c.n).map((b) => key("build", b));
     }
-    case "viaductTrain":
-      return [];
   }
 }
 

@@ -7,6 +7,7 @@ import { standing } from "./viaduct.ts";
 import { tileKey } from "./field.ts";
 import { reduce } from "./state.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "./types.ts";
+import { monoTaken } from "./mono/look.ts";
 
 export type PlaceAction = Extract<Action, { type: "place" }>;
 
@@ -23,7 +24,7 @@ SHIFTS.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y) || a.y - b.y |
 
 /** `a` moved to the nearest place the rules accept, or null (nowhere near, or something else is missing). */
 export function freeSpot(s: GameState, rules: Rules, a: PlaceAction, view?: WorldView): PlaceAction | null {
-  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...Object.keys(s.paths)]);
+  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...Object.keys(s.paths), ...monoTaken(s)]);
   const from = a.cells?.length ? a.cells : [{ x: a.x, y: a.y }];
   for (const d of SHIFTS) {
     const cells = from.map((c) => ({ x: c.x + d.x, y: c.y + d.y }));

@@ -72,7 +72,7 @@ export interface Iso2Assets {
 }
 
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const familyOf = (t: PathTile) => t === "rail" || t === "erail" ? "rail" : t === "belt" || t === "strap" ? "belt" : "road";
+const familyOf = (t: PathTile) => t === "rail" ? "rail" : t === "belt" || t === "strap" ? "belt" : "road";
 
 /** The roads and rails on flat ground: the label of each tile by its joins. */
 function ways(s: GameState, out: Iso2Assets): void {

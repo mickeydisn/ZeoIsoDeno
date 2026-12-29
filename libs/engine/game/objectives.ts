@@ -9,7 +9,6 @@
  * a past event: a loaded game finds the same objectives as the one that was saved.
  */
 import { counted } from "./growFree.ts";
-import { crosses } from "./viaduct.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
 import { ageOf, missingBuilds } from "./research.ts";
@@ -75,8 +74,6 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: [s, ...Object.values(s.worlds ?? {})].filter((w) => w.flag).length, need: cond.n };
     case "highBridge":
       return { have: Object.keys(s.decks ?? {}).length, need: cond.n };
-    case "viaductTrain":
-      return { have: s.age >= cond.age || (cond.past && s.done.includes(cond.past)) || s.rail?.trains.some((t) => crosses(s, t, true)) ? 1 : 0, need: 1 };
     case "age":
       return { have: s.age, need: cond.n };
     case "rate":

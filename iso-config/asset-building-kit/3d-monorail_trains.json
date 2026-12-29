@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Monorail : locomotive et wagon de voyageurs",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_wall_0_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_wall_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_wall_1_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_wall_1_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_wall_2_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_wall_2_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_door_0_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_door_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_door_1_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_door_1_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_door_2_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_door_2_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_corner_0_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_corner_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_corner_1_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_corner_1_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_corner_2_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_corner_2_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_trains_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_trains_inner-corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_trains_inner-corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_trains_inner-corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-monorail_trains_inner-corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-monorail_trains_inner-corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_inside_0_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_inside_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_inside_1_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_inside_1_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_inside_2_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_inside_2_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_single_0_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_single_0_2", "keyR": 0, "h": 2 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_trains_single_1_1", "keyR": 0, "h": 1 }, { "key": "3d-monorail_trains_single_1_2", "keyR": 0, "h": 2 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "monorail_trains" }
+}

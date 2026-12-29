@@ -85,7 +85,7 @@ try {
   await p.ask(`(() => { const s = __jeu.session.state, me = __iso.scene.walk.pos; s.towns = [1, 2].map((id) => ({ id, name: "Ville " + id, biome: "forest", x: 70 * id, y: -20, level: 1, homes: 3, people: 6, stock: [], grows: [], acc: 0 }));
     s.links = [{ id: 999, a: 1, b: 2, kind: "porters", item: "wood" }];
     for (let i = 0; i < 6; i++) s.paths[(Math.floor(me.x) + i) + "," + (Math.floor(me.y) + 2)] = "rail"; })()`);
-  await near("by the rails", "(() => { const k = Object.entries(__jeu.session.state.paths).find(([, v]) => v === 'rail' || v === 'erail')?.[0]; if (!k) return null; const [x, y] = k.split(',').map(Number); return { x, y }; })()");
+  await near("by the rails", "(() => { const k = Object.entries(__jeu.session.state.paths).find(([, v]) => v === 'rail')?.[0]; if (!k) return null; const [x, y] = k.split(',').map(Number); return { x, y }; })()");
   await near("by the water (boats)", `(() => { const l = __iso.land().land, me = __iso.scene.walk.pos;
     for (let r = 4; r < 120; r += 2) for (let a = 0; a < 64; a++) { const x = Math.round(me.x + Math.cos(a / 64 * 6.283) * r), y = Math.round(me.y + Math.sin(a / 64 * 6.283) * r);
       if (l.wetTile(x, y) && !l.wetTile(x + 2, y)) return { x: x + 2, y }; } return null; })()`);

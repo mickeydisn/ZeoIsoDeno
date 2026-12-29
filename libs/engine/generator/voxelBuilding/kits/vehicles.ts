@@ -1,6 +1,6 @@
 /**
  * The "vehicle" kit: the small things that move on the map (decor, one cell, heading
- * east), and the drawings the buildings reuse (locomotive, wagon, robot, plane).
+ * east), and the drawings the buildings reuse (robot, plane).
  */
 import { grown, moved } from "./hameauOutils.ts";
 import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./worksParts.ts";
@@ -9,29 +9,6 @@ import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 /** Wheels on both sides, at the given x. */
 const wheels = (xs: number[], y: number, r: number, role = "ironB", hub = "red"): Primitive[] =>
   xs.flatMap((x, i) => part(i + 1, [-y, y].flatMap((s) => [disc(role, x, s, r, r, 0.05, 10), disc(hub, x, s + Math.sign(s) * 0.028, r, r * 0.35, 0.012, 8), box(hub, r * 1.6, 0.012, r * 0.18, x, s + Math.sign(s) * 0.026, r * 0.91)])));
-
-/** A small steam locomotive, about one cell long. */
-export function locomotive(rng: Rng): Primitive[] {
-  return [
-    box("ironB", 0.9, 0.22, 0.08, 0, 0, 0.11), ...wheels([-0.26, 0.02], 0.15, 0.11), ...part(3, wheels([0.3], 0.15, 0.08)),
-    rod([-0.05, 0, 0.32], [0.4, 0, 0.32], 0.14, 0.14, "iron", 12), rod([0.4, 0, 0.32], [0.46, 0, 0.32], 0.145, 0.145, "ironB", 12),
-    rod([0.12, 0, 0.32], [0.16, 0, 0.32], 0.147, 0.147, "brass", 12), rod([0.3, 0, 0.32], [0.33, 0, 0.32], 0.147, 0.147, "brass", 12),
-    cyl("ironB", 0.045, 0.2, 0.34, 0, 0.43, 8, 0.07), cyl("brass", 0.055, 0.1, 0.12, 0, 0.44, 8),
-    box("ironB", 0.34, 0.32, 0.36, -0.24, 0, 0.19), box("dark", 0.42, 0.38, 0.05, -0.24, 0, 0.55),
-    box("dark", 0.14, 0.33, 0.14, -0.22, 0, 0.36), box("brickB", 0.06, 0.34, 0.09, 0.44, 0, 0.1), box("yellow", 0.03, 0.06, 0.06, 0.47, 0, 0.36),
-    ...smoke(0.33, 0, 0.72, 2, rng, 0.07),
-  ];
-}
-
-/** A railway wagon with a load of coal. */
-export function wagon(rng: Rng, load = true): Primitive[] {
-  return [
-    box("ironB", 0.82, 0.24, 0.06, 0, 0, 0.12), ...wheels([-0.25, 0.25], 0.15, 0.1),
-    box("wood", 0.78, 0.36, 0.22, 0, 0, 0.18), box("iron", 0.06, 0.38, 0.23, -0.36, 0, 0.18), box("iron", 0.06, 0.38, 0.23, 0.36, 0, 0.18), box("iron", 0.06, 0.38, 0.23, 0, 0, 0.18),
-    box("dark", 0.68, 0.28, 0.01, 0, 0, 0.4), rod([0.41, 0, 0.16], [0.49, 0, 0.16], 0.025, 0.025, "iron", 6),
-    ...(load ? lumps(["coal", "coalHi"], 0, 0, 0.26, 0.09, 9, 0.07, rng).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] * 0.5 + 0.39] as [number, number, number] })) : []),
-  ];
-}
 
 /** A round little robot, carrying a crate when `loaded`. */
 export function robot(loaded = true): Primitive[] {
@@ -73,8 +50,6 @@ const cart: Piece = (rng) => moved(grown([
 
 export const VEHICLE_PIECES: Record<string, Piece> = {
   charrette: cart,
-  locomotive: (rng) => locomotive(rng),
-  wagon: (rng) => wagon(rng),
   robot_porteur: () => robot(),
   avion: () => plane(),
 };

@@ -3,7 +3,7 @@ import { PATH } from "../../../../libs/web/gameUi/map/followPlates.ts";
 import type { Way } from "./model.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 
-const NAMES: Record<string, string> = { earth: "Dirt path", planks: "Plank path", gravel: "Gravel road", stone: "Stone road", flagstone: "Flagstone road", asphalt: "Asphalt road", rail: "Rail", erail: "Electric rail", strap: "Strap rail", belt: "Belt" };
+const NAMES: Record<string, string> = { earth: "Dirt path", planks: "Plank path", gravel: "Gravel road", stone: "Stone road", flagstone: "Flagstone road", asphalt: "Asphalt road", rail: "Rail", strap: "Strap rail", belt: "Belt" };
 const way = (type: string, color: string): Way => ({ type, color });
 
 export function gameWays(s: Pick<GameState, "paths" | "bridges" | "canals" | "belts">, townPaths: GameState["paths"] = {}): Map<string, Way> {

@@ -6,7 +6,7 @@ import { viaductPlace, viaductTurn } from "../build/viaductText.ts";
 
 const cells: Point[] = Array.from({ length: 25 }, (_, i) => ({ x: i % 5, y: Math.floor(i / 5) }));
 const p = { id: 1, build: "viaduct", x: 0, y: 0, r: 0, cells, built: true } as Placed;
-const rules = { builds: [{ id: "viaduct", aura: { radius: 24, bonus: 0.25 } }], settings: { townTransport: true, viaduct: { build: "viaduct", deck: 6, trains: 0.25 } } } as unknown as Rules;
+const rules = { builds: [{ id: "viaduct", aura: { radius: 24, bonus: 0.25 } }], settings: { townTransport: true, viaduct: { build: "viaduct", deck: 6 } } } as unknown as Rules;
 const deck = Object.fromEntries([0, 1, 2, 3, 4].map((x) => [`${x},2`, 6]));
 const state = (rails: string[]) => ({ placed: [p], paths: Object.fromEntries([...Object.keys(deck), ...rails].map((k) => [k, "rail"])), bridges: {}, decks: deck }) as unknown as GameState;
 
@@ -14,7 +14,7 @@ Deno.test("its window says what it gives and what is missing", () => {
   const none = extrasLines(state([]), rules, p).join(" ");
   assert(/25 % plus vite/.test(none) && /24 cases/.test(none) && /relie des rails aux deux bouts/.test(none), none);
   assert(/l'autre bout/.test(extrasLines(state(["-1,2"]), rules, p).join(" ")));
-  assert(/un train peut passer/.test(extrasLines(state(["-1,2", "5,2"]), rules, p).join(" ")));
+  assert(/reliés aux deux bouts\./.test(extrasLines(state(["-1,2", "5,2"]), rules, p).join(" ")));
   assertEquals(extrasLines(state([]), { ...rules, settings: {} } as Rules, p), []);
 });
 

@@ -79,7 +79,7 @@ export type RoadEvent =
   | { type: "roadDone"; id: number; by: RoadBy; laid: number; refused: number; text: string };
 
 /** The paths a road can be: what is walked, not the rails nor the belts (their ramps are graded in one piece). */
-export const isRoadKind = (kind: PathKind): boolean => !isBelt(kind) && kind !== "rail" && kind !== "erail";
+export const isRoadKind = (kind: PathKind): boolean => !isBelt(kind) && kind !== "rail";
 
 // ---------- the order ----------
 

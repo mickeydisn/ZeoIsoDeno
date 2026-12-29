@@ -237,7 +237,6 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
     case "seen": return { ...parts(`Marche jusqu'à : ${wordOf(rules, c.item)}`, " (", "suis la flèche", ")"), icon: c.item, item: c.item, marks: [] };
     case "flags": return { line: "Repars avec la fusée : Ville, puis Partir", marks: [] };
     case "canal": return { line: "Chemins, puis Canal : pars de l'eau et tire", marks: [] };
-    case "viaductTrain": return { line: "Relie des rails aux deux bouts du viaduc, puis fais partir un train", marks: [] };
     case "highBridge": return { line: "Chemins, puis Pont haut : trace d'une rive à l'autre", marks: [] };
     default: return null;
   }

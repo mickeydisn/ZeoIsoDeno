@@ -1,6 +1,6 @@
 /**
  * A board of a small network laid out with the sheets as the game would:
- * ground, streets and paths, bridges, a belt loop, a railway curve with a train.
+ * ground, streets and paths, bridges, a belt loop, a curve of rails.
  * `deno run -A --no-lock apps/game-iso2/tools/isoLife/network.ts <out.png>`
  */
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
@@ -117,10 +117,6 @@ const up: Up[] = [
     return [["bridge_stone_side", i, 4, 0], ["bridge_stone_side", i, 3, 2], ["bridge_wood_mid", i, 8], ["bridge_wood_rail", i, 11]];
   }),
   ["belt_tunnel_in", 6, 15, 2], ["belt_tunnel_out", 7, 15, 2], ["arm_hand", 7, 14, 3, 2], ["arm_power", 4, 14, 1, 2], ["belt_end", 2, 14, 0],
-  ["rail_buffer", 8, 12, 3], ["rail_signal_green", 13, 11, 0], ["pole_electric", 5, 11, 0], ["pole_electric", 9, 11, 0], ["pole_wire_end", 1, 11, 0],
-  // the train: the engine leads towards +x (row 1, NE)
-  ["veh_locomotive", 13, 11, 1], ["veh_wagon", 10.8, 11, 1], ["load_wagon_stone_3", 10.8, 11, 1], ["veh_wagon_log", 8.7, 11, 1], ["load_wagon_log_wood_2", 8.7, 11, 1],
-  ["veh_wagon_coach", 15, 14.5, 7],
   ["veh_charrette", 6, 3, 1], ["load_charrette_crate_3", 6, 3, 1], ["veh_robot_porteur", 3, 7, 7], ["man_astronaut_stand", 4, 6, 3], ["man_farmer_f_walk", 3, 2, 7], ["man_miner_m_walk", 9, 8, 1], ["man_cook_f_stand", 8, 3, 3],
   ["vox_tree_oak", 1, 16], ["vox_tree_pineTallB", 14, 15], ["vox_tree_oak", 17, 1], ["vox_tree_pineRoundB", 0, 1], ["beast_cow_eat", 1, 1, 3], ["beast_sheep_stand", 6, 1, 1], ["veh_pirogue", 11.5, 14, 3],
 ];

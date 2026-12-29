@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Monorail : la galerie au-dessus d'une rue, poteaux de coin et cadre",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-monorail_galerie_wall_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_galerie_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-monorail_galerie_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-monorail_galerie_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-monorail_galerie_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-monorail_galerie_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-monorail_galerie_door_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-monorail_galerie_door_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    }
+  },
+  "from": { "kit": "monorail_galerie" }
+}

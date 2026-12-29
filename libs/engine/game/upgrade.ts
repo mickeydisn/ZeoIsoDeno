@@ -22,6 +22,7 @@ import { used } from "./stats.ts";
 import { addTo, stockTotal } from "./piles.ts";
 import { release } from "./leaving.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack, Why } from "./types.ts";
+import { monoTaken } from "./mono/look.ts";
 
 /** What changing `from` into `to` costs: the new cost minus a share of the old; `back` is what returns. */
 export function upgradeBill(rules: Rules, from: BuildDef, to: BuildDef): { pay: Stack[]; back: Stack[] } {
@@ -53,7 +54,7 @@ export function changeCheck(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | 
   if (cells?.length) {
     const taken = new Set<string>();
     for (const q of s.placed) if (q !== p) for (const k of q.cells) taken.add(tileKey(k.x, k.y));
-    if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)])) throw new Refusal("ground_taken");
+    if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)] || monoTaken(s).has(tileKey(k.x, k.y)))) throw new Refusal("ground_taken");
     const blocked = siteRefused(c.view, cells);
     if (blocked) throw new Refusal(blocked);
   }

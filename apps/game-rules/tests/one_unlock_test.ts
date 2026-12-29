@@ -15,7 +15,7 @@ const unlock = (id: string) => R.unlocks.find((u) => u.id === id)!;
 const opener = (build: string) => R.unlocks.find((u) => u.effects.builds?.includes(build))?.id;
 
 /** Researches that open nothing themselves: a path or a link of the raw file asks for them by name. */
-const BY_NAME = ["rail_electrique", "tapis"];
+const BY_NAME = ["tapis"];
 /** Decorations with nothing to do: they open with their age, no research. */
 const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
 

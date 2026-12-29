@@ -1,6 +1,6 @@
 /**
  * The drawing order round a high bridge: water, boat, deck, then who passes on the deck. The deck of a high bridge is a
- * sprite sorted a little farther than it is, so the trains stay over it; a boat that is under it is sorted farther still.
+ * sprite sorted a little farther than it is, so what passes on it stays over it; a boat that is under it is sorted farther still.
  * Pure.
  */
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
