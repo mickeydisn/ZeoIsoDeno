@@ -3,9 +3,8 @@ name: pages
 # The five games (apps/demo-dungeon) as plain files, on the branch gh-pages:
 # https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/
 # Once, in the settings of the repository: Pages, "Deploy from a branch", gh-pages, / (root).
+# By hand only, when the user asks: agent-tools/skills/publish-dungeon-page.md
 on:
-  push:
-    branches: [noel-2026]
   workflow_dispatch:
 
 concurrency:

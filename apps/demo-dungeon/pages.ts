@@ -8,7 +8,7 @@
  *   demo-dungeon/api/**.json         what the server answers (serve.ts), written once
  *   demo-quarter/, quarter-demo/     what was there until 29/12/2026: lead to the games
  *
- * .github/workflows/pages.yml runs this at each push.
+ * Published only when the user asks: agent-tools/skills/publish-dungeon-page.md.
  */
 import { deckPack, feastPack, haulPack, researchKits } from "./kits.ts";
 import { DECK_IDS } from "./web/js/decks/decks.ts";

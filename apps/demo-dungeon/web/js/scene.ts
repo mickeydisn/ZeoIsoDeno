@@ -156,6 +156,9 @@ export interface Fight {
 /** The step asked for, not one on the way to it. */
 const isLast = ({ grows }: Packed) => !grows || grows.step >= grows.wanted;
 
+/** Ms between two pictures, at least. */
+const FASTEST = 10;
+
 export class DungeonView {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -584,8 +587,17 @@ export class DungeonView {
     this.dirty = true;
   }
 
-  frame = (now: number): void => {
-    requestAnimationFrame(this.frame);
+  /** The picture asked for; 0: none, the page is not seen. */
+  private asked = 0;
+  /** Pictures are made one after the other, or no more at all. */
+  runs(on: boolean): void {
+    cancelAnimationFrame(this.asked);
+    this.asked = on ? requestAnimationFrame(this.frame) : 0;
+  }
+  private frame = (now: number): void => {
+    this.asked = requestAnimationFrame(this.frame);
+    // (a screen of 120 pictures a second gets 60: half the heat)
+    if (now - this.was < FASTEST) return;
     const real = Math.min(0.05, (now - this.was) / 1000), dt = this.at && this.stop > 0 ? real * 0.12 : real, { made, at, uniforms } = this;
     this.was = now;
     if (this.paused && (this.at || this.life)) {

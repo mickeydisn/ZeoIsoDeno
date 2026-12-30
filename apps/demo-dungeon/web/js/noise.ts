@@ -65,10 +65,16 @@ export class Noise {
 
   /** To be called from a touch or a key: a page may not sound before. */
   wake(): void {
+    if (!this.on || document.hidden) return;
     try {
       this.ctx ??= new AudioContext();
-      if (this.ctx.state === "suspended") void this.ctx.resume();
+      // (an iPhone also has "interrupted": a call, another application)
+      if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
     } catch { /* no sound there */ }
+  }
+  /** The sound is given back to the phone: one that is left open keeps the page alive once it is put away. The next touch opens another. */
+  rest(): void {
+    void this.ctx?.close().catch(() => {}), this.ctx = null;
   }
   tell(e: Event): void {
     if (!this.on) return;

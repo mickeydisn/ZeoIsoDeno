@@ -38,6 +38,7 @@ root of the repo.
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `agent-tools/pictures/building.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/browser-trials/serveur.ts .` |
+| put the dungeon page on the web (only when asked) | [publish-dungeon-page](publish-dungeon-page.md) | read the skill first: it pushes on `gh-pages` |
 | design of the seven ages | [refonte-ages](refonte-ages.md) | read the skill first: the scripts write |
 
 Elsewhere: module docs `apps/home/.agent/doc/SKILL-refrech-doc.md`, big plan

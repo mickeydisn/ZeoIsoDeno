@@ -128,7 +128,7 @@ const ui: Ui = new Ui(byId("ui"), {
   night: (c) => view.play(c),
   fast: () => (view.fast = !view.fast),
   define: (d) => (view.define(d.ratio), config({ definition: d.id })),
-  sound: (on) => (noise.on = on, config({ sound: on })),
+  sound: (on) => (noise.on = on, on ? noise.wake() : noise.rest(), config({ sound: on })),
   all: (on) => (config({ all: on }), dress(progress.outfit)),
   dress,
   tell: (e) => noise.tell(e),
@@ -157,4 +157,9 @@ for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => noise.wake
 const controls = new Controls(view, canvas, ui.stick);
 // the trial script (?trial only) reads the page from here
 if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).trial = { view, ui, progress };
-requestAnimationFrame(view.frame);
+/** Put away, the page does nothing: no picture, no sound. */
+const seen = (on: boolean) => (view.runs(on), on || noise.rest());
+document.addEventListener("visibilitychange", () => seen(!document.hidden));
+addEventListener("pagehide", () => seen(false));
+addEventListener("pageshow", () => seen(!document.hidden));
+seen(!document.hidden);

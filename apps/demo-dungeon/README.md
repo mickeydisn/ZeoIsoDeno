@@ -7,8 +7,8 @@ against the clock), « La grande fête » (wake a quarter at night and lead it t
 ## Run
 
 - On this computer: `deno task start`, then open http://localhost:8090/demo-dungeon/
-- On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/, written by `pages.ts` at each push on `noel-2026`
-  (`.github/workflows/pages.yml`, branch `gh-pages`).
+- On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/, written by `pages.ts` on the branch `gh-pages`,
+  only when the user asks: [how](../../agent-tools/skills/publish-dungeon-page.md).
 - Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
 
 Each creation throws another seed. « C’est parti » puts the player before the south gate, even while the place still appears.
