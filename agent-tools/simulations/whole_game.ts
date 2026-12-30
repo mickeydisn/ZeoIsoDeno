@@ -20,10 +20,10 @@ import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { withHandHelp } from "../../libs/engine/game/work/handHelp.ts";
 import { livelyRules } from "../../libs/engine/game/people/lively.ts";
 import { shorterGame } from "../../libs/engine/game/day/pace.ts";
-import { type AgeRow, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { type AgeRow, playthrough } from "../../libs/server/play/playthrough.ts";
 import { replay, type ReplayMark, worst } from "../../apps/game-rules/tools/robot/proof.ts";
 import { freeShare, longest, watch, type Watched, watching } from "../../apps/game-rules/tools/robot/watch.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 interface Piece {
   log: Action[];

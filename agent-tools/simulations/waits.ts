@@ -11,7 +11,7 @@
  */
 import { tradeOf } from "../../libs/engine/game/mayor/place/gates.ts";
 import { outs } from "../../libs/engine/game/rules/lookup.ts";
-import { playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
+import { playRules } from "../../libs/server/play/playRules.ts";
 
 interface Step {
   sort: string;

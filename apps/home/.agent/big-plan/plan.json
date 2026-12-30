@@ -3398,7 +3398,7 @@
       ],
       "nextStep": "Jouer de l'âge 9 jusqu'à la fusée.",
       "where": [
-        "apps/game-rules/tools/playthrough.ts",
+        "libs/server/play/playthrough.ts",
         "apps/game-rules/tools/robot",
         "apps/game-rules/tests/full_game_test.ts"
       ],

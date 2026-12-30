@@ -7,7 +7,7 @@ import { HABITS } from "../../../libs/engine/game/mayor/know/habits.ts";
 import { RULES } from "../../../libs/engine/game/mayor/choose/rules.ts";
 import { SAYS } from "../../../libs/engine/game/mayor/lever/means.ts";
 import { WISHERS } from "../../../libs/engine/game/mayor/wish/list.ts";
-import { KIND } from "../../game-rules/tools/robot/mayorBook.ts";
+import { KIND } from "../../../libs/server/play/mayorBook.ts";
 
 /** The steps of one decision, in their order; `mark`: what calls it in brain.ts. */
 export const STEPS: { mark: string; title: string; text: string }[] = [

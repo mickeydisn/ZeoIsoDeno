@@ -7,8 +7,8 @@ import { rulesOn } from "../../../../libs/engine/game/land/planets.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import { KIT } from "../../../../libs/engine/game/mayor/know/plan.ts";
-import { Player } from "./player.ts";
-import type { RobotWorld } from "./world.ts";
+import { Player } from "../../../../libs/server/play/player.ts";
+import type { RobotWorld } from "../../../../libs/server/play/world.ts";
 
 /** What each planet has of its own: the vein, its post, its oven and what comes out of it. */
 const OWN: Record<string, { ore: string; post: string; oven: string; made: string }> = {

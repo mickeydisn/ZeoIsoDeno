@@ -8,7 +8,7 @@
 import { ISO2_MAP } from "../../../libs/web/saves/browserIso2.ts";
 import { SaveStore } from "../../../libs/server/saves/store.ts";
 import { recall } from "./robot/checkpoints.ts";
-import { LAND, playRules } from "./robot/playRules.ts";
+import { LAND, playRules } from "../../../libs/server/play/playRules.ts";
 
 export const robotSaveName = (age: number) => `Robot - fin de l'âge ${age}`;
 

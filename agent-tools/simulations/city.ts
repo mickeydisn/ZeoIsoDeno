@@ -8,9 +8,9 @@ import { peopleByKind } from "../../libs/engine/game/towns/cityNeeds.ts";
 import { RANKS } from "../../libs/engine/game/towns/cityRules.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { playthrough } from "../../libs/server/play/playthrough.ts";
 import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const world = realWorld(rules);

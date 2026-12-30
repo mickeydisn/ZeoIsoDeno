@@ -6,11 +6,11 @@
  */
 import { Brain } from "../../../libs/engine/game/mayor/brain.ts";
 import { SAYS } from "../../../libs/engine/game/mayor/lever/means.ts";
-import { Player } from "../../game-rules/tools/robot/player.ts";
-import { playthrough } from "../../game-rules/tools/playthrough.ts";
-import { KIND } from "../../game-rules/tools/robot/mayorBook.ts";
-import { realWorld } from "../../game-rules/tools/robot/world.ts";
-import { playRules } from "../../game-rules/tools/robot/playRules.ts";
+import { Player } from "../../../libs/server/play/player.ts";
+import { playthrough } from "../../../libs/server/play/playthrough.ts";
+import { KIND } from "../../../libs/server/play/mayorBook.ts";
+import { realWorld } from "../../../libs/server/play/world.ts";
+import { playRules } from "../../../libs/server/play/playRules.ts";
 import { WISHERS } from "../../../libs/engine/game/mayor/wish/list.ts";
 import { WISH_WORDS } from "../analysis/mayorGuide.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";

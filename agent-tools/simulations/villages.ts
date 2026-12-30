@@ -8,11 +8,11 @@
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { destinations, jobless } from "../../libs/engine/game/towns/settlers.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { playthrough } from "../../libs/server/play/playthrough.ts";
 import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
 import { shopClosed } from "../../libs/engine/game/roads/street.ts";
 import { SHOP_BUILDS } from "../../libs/engine/game/mayor/act/idle.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 const age = Number(Deno.args[0] ?? 5), alone = Deno.args[1] === "alone";
 const { rules } = checkRules(JSON.parse(await readGameText()));

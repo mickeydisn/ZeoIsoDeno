@@ -8,10 +8,10 @@
  */
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { type Checkpoint, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { type Checkpoint, playthrough } from "../../libs/server/play/playthrough.ts";
 import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
-import type { Player } from "../../apps/game-rules/tools/robot/player.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
+import type { Player } from "../../libs/server/play/player.ts";
 
 const [seed = "", first = "1", last = "9"] = Deno.args, LONG = 5 * 60;
 const { rules } = checkRules(JSON.parse(await readGameText()));

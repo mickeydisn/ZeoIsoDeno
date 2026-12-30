@@ -4,7 +4,7 @@
  * the next (plain data).
  */
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
-import type { Player } from "./player.ts";
+import type { Player } from "../../../../libs/server/play/player.ts";
 
 /** A moment without anything: when it began (minutes of the game), its length, what the robot lacked. */
 export interface Moment {

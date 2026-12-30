@@ -1,7 +1,7 @@
 /**
  * The hands of whoever plays by himself: they walk, pick, take from reserves, craft, place and build, only with the
  * player's actions, on the real map (sight.ts). Nothing is given and no state is edited. Two play with them: the mayor
- * of the town hall (mayor.ts) and the robot of the tests (apps/game-rules/tools/robot/player.ts).
+ * of the town hall (mayor.ts) and the robot of the tests (libs/server/play/player.ts).
  */
 import { joinQuarter } from "./crossing.ts";
 import { outputRoom } from "../../work/workshops.ts";

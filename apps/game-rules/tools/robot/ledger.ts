@@ -9,7 +9,7 @@ import { onBreak } from "../../../../libs/engine/game/day/rules.ts";
 import { carryOf } from "../../../../libs/engine/game/research/effects.ts";
 import { idealOf, sources, wantsOfStudy } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
-import type { Player } from "./player.ts";
+import type { Player } from "../../../../libs/server/play/player.ts";
 
 export type Count = Record<string, number>;
 /** Loads, pieces, seconds from pick-up to put-down, tiles in a straight line. */

@@ -9,11 +9,11 @@
  * ("idle": the player only waits) and without anything new ("dull"), with what was waited for.
  */
 import { parse } from "../../libs/engine/game/saves/save.ts";
-import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts";
 import { keep, recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
 import { freeShare, longest, watch, type Watched, watching } from "../../apps/game-rules/tools/robot/watch.ts";
-import { LAND, playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { LAND, playRules } from "../../libs/server/play/playRules.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 interface Piece {
   at: Checkpoint;

@@ -7,8 +7,8 @@
 import { TextLineStream } from "jsr:@std/streams@1/text-line-stream";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { Player } from "../../apps/game-rules/tools/robot/player.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { Player } from "../../libs/server/play/player.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText())), robot = new Player(rules, realWorld(rules));
 for await (const line of Deno.stdin.readable.pipeThrough(new TextDecoderStream()).pipeThrough(new TextLineStream())) {

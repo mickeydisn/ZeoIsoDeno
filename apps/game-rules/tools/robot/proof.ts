@@ -4,8 +4,8 @@
  */
 import { reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, GameState, Rules } from "../../../../libs/engine/game/types.ts";
-import { Player } from "./player.ts";
-import type { RobotWorld } from "./world.ts";
+import { Player } from "../../../../libs/server/play/player.ts";
+import type { RobotWorld } from "../../../../libs/server/play/world.ts";
 
 /** A stretch of game without anything, in seconds, and the age it started in. */
 export interface Gap {

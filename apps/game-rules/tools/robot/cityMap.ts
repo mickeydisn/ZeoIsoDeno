@@ -9,8 +9,8 @@ import { parse } from "../../../../libs/engine/game/saves/save.ts";
 import type { BuildDef, GameState, PathTile, Placed, Point, Rules } from "../../../../libs/engine/game/types.ts";
 import { encodePng } from "../../../../libs/engine/raster/png.ts";
 import { Raster } from "../../../../libs/engine/raster/raster.ts";
-import { LAND, playRules } from "./playRules.ts";
-import { realWorld } from "./world.ts";
+import { LAND, playRules } from "../../../../libs/server/play/playRules.ts";
+import { realWorld } from "../../../../libs/server/play/world.ts";
 
 type Rgb = readonly [number, number, number];
 

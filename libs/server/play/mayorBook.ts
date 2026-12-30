@@ -1,10 +1,10 @@
 /** The book of the mayor in words, for the council: its needs at each review, what it did, what it has no answer to, and the city in distances. */
-import type { Mind } from "../../../../libs/engine/game/mayor/brain.ts";
-import type { Need } from "../../../../libs/engine/game/mayor/know/daily.ts";
-import type { Occupancy } from "../../../../libs/engine/game/mayor/see/occupancy.ts";
-import type { Moves } from "../../../../libs/engine/game/mayor/lever/rearrange.ts";
-import type { Survey } from "../../../../libs/engine/game/mayor/see/survey.ts";
-import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
+import type { Mind } from "../../engine/game/mayor/brain.ts";
+import type { Need } from "../../engine/game/mayor/know/daily.ts";
+import type { Occupancy } from "../../engine/game/mayor/see/occupancy.ts";
+import type { Moves } from "../../engine/game/mayor/lever/rearrange.ts";
+import type { Survey } from "../../engine/game/mayor/see/survey.ts";
+import type { GameState, Rules } from "../../engine/game/types.ts";
 
 export const KIND: Record<Need["kind"], string> = {
   site: "un chantier attend", study: "aucune recherche ne tourne, il manque", place: "pas de place pour", input: "un atelier attend", full: "personne n'emporte ce que produit", glut: "a assez produit", stuffed: "la réserve d'à côté est pleine pour", plants: "les plantes repoussent trop lentement pour", haul: "longue marche pour livrer la récolte du quartier", carriers: "porteurs sans rien à porter",

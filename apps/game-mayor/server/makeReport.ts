@@ -1,5 +1,5 @@
 /** The report of one save: the game read, the latest observation of the mayor, the latest run of each test. */
-import { playRules } from "../../game-rules/tools/robot/playRules.ts";
+import { playRules } from "../../../libs/server/play/playRules.ts";
 import { readGame } from "../analysis/readGame.ts";
 import { buildReport } from "../analysis/report.ts";
 import type { GameView, Observation, RunInfo } from "../analysis/types.ts";

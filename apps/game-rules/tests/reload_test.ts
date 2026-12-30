@@ -8,9 +8,9 @@ import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
-import { playthrough } from "../tools/playthrough.ts";
-import { realWorld } from "../tools/robot/world.ts";
-import { LAND, playRules } from "../tools/robot/playRules.ts";
+import { playthrough } from "../../../libs/server/play/playthrough.ts";
+import { realWorld } from "../../../libs/server/play/world.ts";
+import { LAND, playRules } from "../../../libs/server/play/playRules.ts";
 
 const real = await playRules();
 const rules = { ...real, settings: { ...real.settings, townTransport: true } };

@@ -1,10 +1,10 @@
 /** The rules the robot plays with: those of the game the player opens (Iso game 2: life of the town, help of the hands, lighter costs). */
-import { withHandHelp } from "../../../../libs/engine/game/work/handHelp.ts";
-import { livelyRules } from "../../../../libs/engine/game/people/lively.ts";
-import { shorterGame } from "../../../../libs/engine/game/day/pace.ts";
-import { checkRules } from "../../../../libs/engine/game/rules.ts";
-import type { Rules } from "../../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../../libs/server/rules/gameRules.ts";
+import { withHandHelp } from "../../engine/game/work/handHelp.ts";
+import { livelyRules } from "../../engine/game/people/lively.ts";
+import { shorterGame } from "../../engine/game/day/pace.ts";
+import { checkRules } from "../../engine/game/rules.ts";
+import type { Rules } from "../../engine/game/types.ts";
+import { readGameText } from "../rules/gameRules.ts";
 
 export const played = (rules: Rules): Rules => shorterGame(withHandHelp(livelyRules(rules)));
 

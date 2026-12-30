@@ -32,41 +32,11 @@ interface SectionInfo {
 }
 
 const SECTION_INFO: Record<AppSection, SectionInfo> = {
-  Game: {
-    id: "game",
-    glyph: "game",
-    lead: "The map itself: the 2D game and the saved worlds.",
-  },
-  "Game Engine Config": {
-    id: "engine",
-    glyph: "generator",
-    lead: "The rules of the game and of its world, tried on a preview before the game uses them.",
-  },
-  Asset: {
-    id: "asset",
-    glyph: "asset",
-    lead: "Every sheet and sound of the game, with its config.",
-  },
-  "Asset Creator": {
-    id: "asset-creator",
-    glyph: "asset",
-    lead: "From images and voxel models to game sprites.",
-  },
-  Building: {
-    id: "building",
-    glyph: "generator",
-    lead: "A building from its config to its assets and its voxel model.",
-  },
-  City: {
-    id: "city",
-    glyph: "generator",
-    lead: "Cities of the world: their roads and buildings.",
-  },
-  Other: {
-    id: "other",
-    glyph: "tools",
-    lead: "Other views, animation variants and earlier sprite sheet tools.",
-  },
+  Jouer: { id: "game", glyph: "game", lead: "Le jeu et ses donjons." },
+  Voir: { id: "see", glyph: "game", lead: "Ce qu'il y a dans le jeu et dans les parties." },
+  "Bâtiments": { id: "building", glyph: "generator", lead: "La fabrique d'un bâtiment : son graphe, ses kits, sa croissance." },
+  "Régler": { id: "engine", glyph: "tools", lead: "Les règles, la carte et les villes." },
+  Images: { id: "asset", glyph: "asset", lead: "Les planches d'images du jeu." },
 };
 
 // ---------------------------------------------------------------- hero diorama
@@ -173,7 +143,7 @@ function card(app: AppLink, index: number, section: AppSection): HTMLAnchorEleme
       h("span", { class: "card-hint" }, app.hint),
       h("span", { class: "card-path mono" }, app.path),
     ),
-    key <= MAX_KEYS && h("kbd", { class: "card-key", title: `Press ${key}` }, String(key)),
+    key <= MAX_KEYS && h("kbd", { class: "card-key", title: `Touche ${key}` }, String(key)),
   );
 }
 
@@ -215,20 +185,20 @@ function heroButtons(links: readonly AppLink[]): void {
   const play = links.find((a) => a.id === PLAY_ID);
   const hero = byId("heroActions");
   if (play) {
-    hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play Iso game 2"));
-    byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
+    hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Jouer"));
+    byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Jouer"));
   }
   hero.append(
-    h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
-    h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
-    h("a", { class: "btn big", href: "/home/big-plan-iso.html" }, "The big plan ISO"),
-    h("a", { class: "btn big", href: "/home/big-plan-equilibre.html" }, "The big plan balance"),
-    h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
+    h("a", { class: "btn big", href: "/home/docs.html" }, "Documentation des modules"),
+    h("a", { class: "btn big", href: "/home/big-plan.html" }, "Le grand plan"),
+    h("a", { class: "btn big", href: "/home/big-plan-iso.html" }, "Le grand plan ISO"),
+    h("a", { class: "btn big", href: "/home/big-plan-equilibre.html" }, "Le grand plan équilibre"),
+    h("a", { class: "btn big ghost", href: "#sections" }, "Tous les outils ↓"),
   );
 }
 
 async function start(): Promise<void> {
-  byId("serverLine").textContent = `Dev server · ${location.hostname}:${location.port || SERVER_PORT}`;
+  byId("serverLine").textContent = `Serveur local · ${location.hostname}:${location.port || SERVER_PORT}`;
   byId("heroArt").append(diorama());
   await askServer();
   const links = APP_LINKS;

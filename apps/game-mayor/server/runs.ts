@@ -44,7 +44,7 @@ export async function commandOf(kind: string, save: string, amount: number, dir:
       return { args: [...DENO, "apps/game-mayor/tools/observe.ts", save, `--minutes=${amount}`, `--out=${rel}/observation.json`] };
     case "council": {
       const day = read!.state.time / 60;
-      const { playRules } = await import("../../game-rules/tools/robot/playRules.ts");
+      const { playRules } = await import("../../../libs/server/play/playRules.ts");
       const to = Math.floor(day / (await playRules()).settings.dayMinutes) + amount;
       await Deno.writeTextFile(`${dir}/from.json`, JSON.stringify(checkpointFrom(read!)));
       return { args: [...DENO, `${SIM}/council.ts`, `${rel}/conseil`, `--from=${rel}/from.json`, `--to=${to}`, `--land=${read!.land}`, "--last=9", "--real=40"] };
@@ -58,6 +58,22 @@ export async function commandOf(kind: string, save: string, amount: number, dir:
     default:
       return { args: ["run", "--no-lock", "--allow-read", "agent-tools/reports/analyze.ts"] };
   }
+}
+
+/** The lines of the rules analysis (in English, with ids) in short French for the screen; log.txt keeps them as written. */
+async function frenchRules(lines: string[]): Promise<string[]> {
+  const { playRules } = await import("../../../libs/server/play/playRules.ts");
+  const texts = new Map((await playRules()).objectives.map((o) => [o.id, o.text ?? o.id]));
+  const goal = (id: string) => {
+    const text = texts.get(id) ?? id;
+    return `« ${text.length > 60 ? `${text.slice(0, 60)}…` : text} »`;
+  };
+  return lines.map((line) =>
+    line
+      .replace(/^warning goal_age_order .*?objective "([^"]+)".*needs age (\d+) but holds back "([^"]+)", which needs age (\d+) only$/, (_, a, x, b, y) => `À voir : un objectif d'âge ${x} ${goal(a)} retarde le suivant, d'âge ${y} ${goal(b)}.`)
+      .replace(/^warning tutorial_order .*?follow "([^"]+)" in the chain$/, (_, id) => `À voir : une étape du tutoriel arrive trop tard, celle de l'objectif ${goal(id)}.`)
+      .replace(/^items=.*?errors=(\d+) +warnings=(\d+).*$/, "Bilan : $1 erreur(s), $2 avertissement(s).")
+  );
 }
 
 let current: { info: RunInfo; child: Deno.ChildProcess; stopped: boolean; done: Promise<void> } | null = null;
@@ -75,7 +91,7 @@ export async function start(kind: string, file: string, amount: number): Promise
   const child = new Deno.Command("nice", { args: ["-n", "15", Deno.execPath(), ...args], cwd: ROOT, env, stdout: "piped", stderr: "piped" }).spawn();
   const info: RunInfo = {
     id, kind, title: k.title + (k.amounts ? ` (${amount} ${k.unit})` : ""), save: k.needsSave ? file : "",
-    command: `${env ? "GAME_FILE=<fichier hors dépôt> " : ""}deno ${args.join(" ")}`, started: new Date().toISOString(), seconds: 0, status: "en cours", tail: [],
+    command: `${env ? "GAME_FILE=/tmp/partie-maire.json " : ""}deno ${args.join(" ")}`, started: new Date().toISOString(), seconds: 0, status: "en cours", tail: [],
   };
   const began = Date.now(), run = { info, child, stopped: false, done: Promise.resolve() };
   current = run;
@@ -98,22 +114,31 @@ export async function start(kind: string, file: string, amount: number): Promise
     info.seconds = Math.round((Date.now() - began) / 1000);
     info.status = run.stopped ? "arrêté" : status.success ? "ok" : status.code === 1 && k.verdict ? "à regarder" : "erreur";
     await writer.close();
+    if (kind === "rules") info.tail = await frenchRules(info.tail).catch(() => info.tail);
     await save(info);
     current = null;
   });
   return info;
 }
 
-/** Stops the run in hand and the processes it started itself. */
+/** The processes started by `pid`, and those they started in turn. */
+async function descendants(pid: number): Promise<number[]> {
+  const { stdout } = await new Deno.Command("pgrep", { args: ["-P", String(pid)] }).output();
+  const sons = new TextDecoder().decode(stdout).split("\n").filter(Boolean).map(Number);
+  return [...sons, ...(await Promise.all(sons.map(descendants))).flat()];
+}
+
+/** Stops the run in hand and its whole process tree, nothing else. */
 export async function stop(): Promise<void> {
   if (!current) return;
   current.stopped = true;
   const { child, done } = current;
-  await new Deno.Command("pkill", { args: ["-P", String(child.pid)] }).output();
-  try {
-    child.kill();
-  } catch {
-    // it has just ended
+  for (const pid of [...await descendants(child.pid), child.pid]) {
+    try {
+      Deno.kill(pid, "SIGTERM");
+    } catch {
+      // it has just ended
+    }
   }
   await done;
 }

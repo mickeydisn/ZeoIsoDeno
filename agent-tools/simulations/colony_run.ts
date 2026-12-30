@@ -12,11 +12,11 @@ import { shorterGame } from "../../libs/engine/game/day/pace.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { parse } from "../../libs/engine/game/saves/save.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts";
 import { Brain } from "../../libs/engine/game/mayor/brain.ts";
 import { colony } from "../../apps/game-rules/tools/robot/colony.ts";
-import { Player } from "../../apps/game-rules/tools/robot/player.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { Player } from "../../libs/server/play/player.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 const [file, ...planets] = Deno.args, rules = withLandings(shorterGame(withHandHelp(livelyRules(checkRules(JSON.parse(await readGameText())).rules))));
 const { save, pos } = JSON.parse(Deno.readTextFileSync(file)), home = realWorld(rules);

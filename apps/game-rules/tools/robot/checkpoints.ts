@@ -5,7 +5,7 @@
 import { gunzipSync, gzipSync } from "node:zlib";
 import { RENAMED } from "../../../../libs/engine/game/saves/save.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
-import type { Checkpoint } from "../playthrough.ts";
+import type { Checkpoint } from "../../../../libs/server/play/playthrough.ts";
 
 export const FOLDER = new URL("../../tests/checkpoints/", import.meta.url);
 

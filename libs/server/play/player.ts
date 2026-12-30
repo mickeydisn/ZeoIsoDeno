@@ -2,15 +2,15 @@
  * The robot of the tests: the hands of the mayor (libs/engine/game/mayor/hands.ts) as the player of a game of its own.
  * What takes time is played at once, second by second.
  */
-import { Hands } from "../../../../libs/engine/game/mayor/act/hands.ts";
-import type { Land } from "../../../../libs/engine/game/mayor/place/land.ts";
-import type { Sight } from "../../../../libs/engine/game/mayor/see/sight.ts";
-import type { Steps } from "../../../../libs/engine/game/mayor/act/steps.ts";
-import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
-import type { Action, GameEvent, GameState, Rules } from "../../../../libs/engine/game/types.ts";
+import { Hands } from "../../engine/game/mayor/act/hands.ts";
+import type { Land } from "../../engine/game/mayor/place/land.ts";
+import type { Sight } from "../../engine/game/mayor/see/sight.ts";
+import type { Steps } from "../../engine/game/mayor/act/steps.ts";
+import { newGame, reduce } from "../../engine/game/state.ts";
+import type { Action, GameEvent, GameState, Rules } from "../../engine/game/types.ts";
 import { generate } from "./generate.ts";
 
-export { dist } from "../../../../libs/engine/game/common.ts";
+export { dist } from "../../engine/game/common.ts";
 
 export class Player extends Hands {
   s: GameState;

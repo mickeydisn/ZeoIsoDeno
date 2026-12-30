@@ -37,7 +37,7 @@ age, `robot_saves`, and the browser trials that load a kept game.
   Never touch the player's own saves.
 
 ## Memory
-- Robot code: `apps/game-rules/tools/robot/` (`playRules.ts`: rules and land `V-YC8FEY3H`).
+- Robot code: `libs/server/play/` (the game played, `playRules.ts`: rules and land `V-YC8FEY3H`) and `apps/game-rules/tools/robot/`.
 - Past results: `iso-game/.agent/BALANCE.md` (add new whole-game findings there, with the date).
 - Rules notes: `libs/engine/game/RULES.md`, `libs/engine/game/CITY.md`.
 

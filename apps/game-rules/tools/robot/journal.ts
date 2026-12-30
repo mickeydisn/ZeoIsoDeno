@@ -10,7 +10,7 @@ import type { Choice, Link, Outlook } from "../../../../libs/engine/game/mayor/k
 import { currentObjective } from "../../../../libs/engine/game/goals/objectives.ts";
 import { bedsOf } from "../../../../libs/engine/game/research/effects.ts";
 import type { Citizen, GameState, Rules } from "../../../../libs/engine/game/types.ts";
-import type { Player } from "./player.ts";
+import type { Player } from "../../../../libs/server/play/player.ts";
 
 /** Seconds of game between two lines. */
 const EVERY = 60;

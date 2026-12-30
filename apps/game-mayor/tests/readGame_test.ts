@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { playRules } from "../../game-rules/tools/robot/playRules.ts";
+import { playRules } from "../../../libs/server/play/playRules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { readGame } from "../analysis/readGame.ts";
 import { guide, LEVERS, RULE_WORDS, STEPS, WISH_WORDS } from "../analysis/mayorGuide.ts";

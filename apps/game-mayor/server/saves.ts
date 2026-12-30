@@ -1,7 +1,7 @@
 /** The saved games of Iso game 2 (iso-saves/iso2), read only. A name from outside is only ever one of the files listed. */
 import { parse } from "../../../libs/engine/game/saves/save.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
-import type { Checkpoint } from "../../game-rules/tools/playthrough.ts";
+import type { Checkpoint } from "../../../libs/server/play/playthrough.ts";
 
 export const ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname);
 const DIR = `${ROOT}iso-saves/iso2`;

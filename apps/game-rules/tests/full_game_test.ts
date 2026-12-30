@@ -7,10 +7,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { serialize } from "@iso-engine/game/saves/save.ts";
 import type { Action } from "@iso-engine/game/types.ts";
-import { playthrough } from "../tools/playthrough.ts";
+import { playthrough } from "../../../libs/server/play/playthrough.ts";
 import { replay } from "../tools/robot/proof.ts";
-import { realWorld } from "../tools/robot/world.ts";
-import { LAND, playRules } from "../tools/robot/playRules.ts";
+import { realWorld } from "../../../libs/server/play/world.ts";
+import { LAND, playRules } from "../../../libs/server/play/playRules.ts";
 
 const rules = await playRules();
 const world = realWorld(rules, undefined, undefined, LAND);

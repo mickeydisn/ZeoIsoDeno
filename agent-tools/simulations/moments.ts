@@ -11,9 +11,9 @@
  */
 import type { Action, GameState } from "../../libs/engine/game/types.ts";
 import { tryHabits } from "../../libs/engine/game/mayor/know/habits.ts";
-import { type Checkpoint, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
-import { playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { type Checkpoint, playthrough } from "../../libs/server/play/playthrough.ts";
+import { playRules } from "../../libs/server/play/playRules.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 const MINUTES = 3, JOBS = 8;
 const DIR = new URL("../../apps/game-rules/tests/moments/", import.meta.url).pathname, PRINTS = `${DIR}empreintes.json`;

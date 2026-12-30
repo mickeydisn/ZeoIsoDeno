@@ -3,18 +3,18 @@
  * browser. The square around the start is generated once (about 5 s) and answers the questions of the
  * rules the way the page does (gameView.ts, works.ts): plants, ore amounts, water, ground to build on.
  */
-import { landConf } from "../../../../libs/engine/generator/map/lands/lands.ts";
-import { parseMapFiles } from "../../../../libs/engine/generator/map/conf.ts";
-import { compileMap } from "../../../../libs/engine/generator/map/terrain/compile.ts";
-import { generateRegion } from "../../../../libs/engine/generator/map/generate.ts";
-import { oreAmountAt } from "../../../../libs/engine/generator/map/terrain/tiles.ts";
-import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
-import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
-import { tileKey } from "../../../../libs/engine/game/roads/field.ts";
-import { growShape, growStamp } from "../../../../libs/engine/game/quarters/ground.ts";
-import { harvestRuleFor } from "../../../../libs/engine/game/rules/lookup.ts";
-import type { Plant, Sight } from "../../../../libs/engine/game/mayor/see/sight.ts";
-import type { GameState, Point, Rules } from "../../../../libs/engine/game/types.ts";
+import { landConf } from "../../engine/generator/map/lands/lands.ts";
+import { parseMapFiles } from "../../engine/generator/map/conf.ts";
+import { compileMap } from "../../engine/generator/map/terrain/compile.ts";
+import { generateRegion } from "../../engine/generator/map/generate.ts";
+import { oreAmountAt } from "../../engine/generator/map/terrain/tiles.ts";
+import { MAP_FILES } from "../../engine/generator/map/types.ts";
+import { MAP_CONFIG_DIR } from "../map/mapConfigs.ts";
+import { tileKey } from "../../engine/game/roads/field.ts";
+import { growShape, growStamp } from "../../engine/game/quarters/ground.ts";
+import { harvestRuleFor } from "../../engine/game/rules/lookup.ts";
+import type { Plant, Sight } from "../../engine/game/mayor/see/sight.ts";
+import type { GameState, Point, Rules } from "../../engine/game/types.ts";
 
 export interface RobotWorld extends Sight {
   /** How many plants give `item` within `r` tiles (all of them, taken or not). */

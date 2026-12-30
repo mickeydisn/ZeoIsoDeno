@@ -27,10 +27,10 @@ import { tryHabits } from "../../libs/engine/game/mayor/know/habits.ts";
 import { currentObjective } from "../../libs/engine/game/goals/objectives.ts";
 import { placesOf } from "../../libs/engine/game/conf.ts";
 import type { GameState, Stack } from "../../libs/engine/game/types.ts";
-import { checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
-import { playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
+import { checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts";
+import { playRules } from "../../libs/server/play/playRules.ts";
 import type { Hands as Player } from "../../libs/engine/game/mayor/act/hands.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 import { Archive, type Blocked, chainOf, jobsOf, WORK_EVERY } from "../../apps/game-rules/tools/robot/archive.ts";
 
 const flag = (name: string) => Deno.args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);

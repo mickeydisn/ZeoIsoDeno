@@ -16,16 +16,16 @@
 import { tryHabits } from "../../libs/engine/game/mayor/know/habits.ts";
 import type { Mind } from "../../libs/engine/game/mayor/brain.ts";
 import type { GameState } from "../../libs/engine/game/types.ts";
-import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
+import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts";
 import { Census } from "../../apps/game-rules/tools/robot/census.ts";
 import { cityMap } from "../../apps/game-rules/tools/robot/cityMap.ts";
 import { councilSaves } from "../../apps/game-rules/tools/robot/councilSaves.ts";
 import { Journal } from "../../apps/game-rules/tools/robot/journal.ts";
-import { mayorBook } from "../../apps/game-rules/tools/robot/mayorBook.ts";
+import { mayorBook } from "../../libs/server/play/mayorBook.ts";
 import { parse } from "../../libs/engine/game/saves/save.ts";
 import { Ledger } from "../../apps/game-rules/tools/robot/ledger.ts";
-import { LAND, playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
-import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
+import { LAND, playRules } from "../../libs/server/play/playRules.ts";
+import { realWorld } from "../../libs/server/play/world.ts";
 
 /** Days between two councils; days kept; days played again, the same ones measured in both plays; the age that ends the game. */
 const EVERY = 5, KEPT = 7, BACK = 3, LAST = 3;
