@@ -18,12 +18,9 @@ import {
   isAssetFolderSrc,
   type TypeAssetGroupConfig,
 } from "@iso-engine/asset/sheetConfig.ts";
+import { jsonNames, readJsonTexts, REPO_ROOT } from "../files.ts";
 
-/** The repository root (absolute, no trailing slash). */
-export const REPO_ROOT = decodeURIComponent(
-  new URL("../../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"),
-)
-  .replace(/\/$/, "");
+export { REPO_ROOT };
 /** Absolute path of iso-config/asset-manager. */
 export const ASSET_CONF_ABS = `${REPO_ROOT}/${ASSET_CONF_DIR}`;
 /** Absolute path of the asset PNG folder. */
@@ -34,29 +31,16 @@ export const assetConfPath = (name: string): string | null =>
   ASSET_CONF_NAME.test(name) ? `${ASSET_CONF_ABS}/${name}.json` : null;
 
 /** Names (no .json) of the config files. */
-export async function listAssetConfNames(): Promise<string[]> {
-  const names: string[] = [];
-  try {
-    for await (const e of Deno.readDir(ASSET_CONF_ABS)) {
-      if (e.isFile && e.name.endsWith(".json")) names.push(e.name.slice(0, -5));
-    }
-  } catch (e) {
-    if (!(e instanceof Deno.errors.NotFound)) throw e;
-  }
-  return names.sort();
-}
+export const listAssetConfNames = (): Promise<string[]> => jsonNames(ASSET_CONF_ABS);
 
 export type AssetConfFile = { name: string; config: TypeAssetGroupConfig };
 
 /** Every config file, parsed. A file that does not parse is logged and skipped. */
 export async function readAssetConfFiles(): Promise<AssetConfFile[]> {
   const files: AssetConfFile[] = [];
-  for (const name of await listAssetConfNames()) {
+  for (const [name, text] of Object.entries(await readJsonTexts(ASSET_CONF_ABS))) {
     try {
-      const config = JSON.parse(
-        await Deno.readTextFile(`${ASSET_CONF_ABS}/${name}.json`),
-      );
-      files.push({ name, config });
+      files.push({ name, config: JSON.parse(text) });
     } catch (e) {
       console.error(`${ASSET_CONF_DIR}/${name}.json:`, (e as Error).message);
     }

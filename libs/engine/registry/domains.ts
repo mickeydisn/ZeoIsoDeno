@@ -14,10 +14,13 @@ import {
   BUILDING_CONF_DIR,
   BUILDING_GRAPH_DIR,
   BUILDING_KIT_DIR,
+  BUILDING_RECIPE_DIR,
+  BUILDING_THEME_DIR,
   CITY_CONF_DIR,
   COMPOSER_CONF_DIR,
   GAME_RULES_CONF_DIR,
   MAP_CONF_DIR,
+  RIG_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
   SOUND_CONF_DIR,
   VOXEL_BUILDING_KITS_DIR,
@@ -37,8 +40,11 @@ export const CONFIG_DOMAIN_IDS = [
   "asset-sheet-editor",
   "asset-composer",
   "asset-manager",
+  "3d-rig",
   "generator-animation",
   "generator-map",
+  "generator-building-theme",
+  "generator-building-recipe",
   "generator-building-graph",
   "asset-building-kit",
   "building-config",
@@ -60,6 +66,7 @@ export const CONFIG_DOMAINS: Record<DomainId, ConfigDomainInfo> = {
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
+  "3d-rig": { dir: RIG_CONF_DIR, label: "Voxel Rigger look", dependsOn: [] },
   "generator-animation": { dir: ANIM_CONF_DIR, label: "Animation Variants", dependsOn: [] },
   "generator-map": {
     dir: MAP_CONF_DIR,
@@ -67,6 +74,9 @@ export const CONFIG_DOMAINS: Record<DomainId, ConfigDomainInfo> = {
     dependsOn: ["asset-manager"],
     parts: ["world", "noise", "relief", "biomes", "items"],
   },
+  // Recipe compiler: inputs of the tool that writes buildings (not buildings themselves).
+  "generator-building-theme": { dir: BUILDING_THEME_DIR, label: "Building Themes", dependsOn: [] },
+  "generator-building-recipe": { dir: BUILDING_RECIPE_DIR, label: "Building Recipes", dependsOn: [] },
   // A building: a graph (what may grow) + a 2D and a 3D kit per layer + colours + growth steps. Nothing is copied:
   // the game gets them assembled (@iso-engine/generator/building/assemble).
   "generator-building-graph": { dir: BUILDING_GRAPH_DIR, label: "Building Graphs", dependsOn: [] },

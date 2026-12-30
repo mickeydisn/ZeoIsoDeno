@@ -31,6 +31,10 @@ export const BUILDING_CONF_DIR = `${CONF_DIR}/building-config`;
  * out of BUILDING_CONF_DIR, whose every file is a building.
  */
 export const BUILDING_RECIPE_DIR = `${CONF_DIR}/generator-building-recipe`;
+/** The themes of the recipe compiler: one <id>.json per look. */
+export const BUILDING_THEME_DIR = `${BUILDING_RECIPE_DIR}/themes`;
+/** The look of the Voxel Sprite Rigger (appearance.json). */
+export const RIG_CONF_DIR = `${CONF_DIR}/3d-rig`;
 /** Row Composer configs. */
 export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
 /** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */

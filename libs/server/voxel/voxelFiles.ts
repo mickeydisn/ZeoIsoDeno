@@ -6,23 +6,15 @@
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../webApp.ts";
 import { ASSET_CONF_NAME, VOXEL_ENV_MODELS_DIR, VOXEL_ENV_SHEETS_DIR } from "@iso-engine/config/paths.ts";
+import { readJsonTexts } from "../files.ts";
 import { readAssetConfFiles } from "../asset/assetConfigFiles.ts";
 
 export const VOXEL_ENV_API = "/asset-voxel-env/api";
 const MODELS_ABS = pathFrom(import.meta.url, `../../../${VOXEL_ENV_MODELS_DIR}`);
 const SHEETS_ABS = pathFrom(import.meta.url, `../../../${VOXEL_ENV_SHEETS_DIR}`);
 
-/** Every JSON config of a folder as text, by name, sorted. */
-export async function readFolder(dir: string): Promise<Record<string, string>> {
-  await Deno.mkdir(dir, { recursive: true });
-  const names: string[] = [];
-  for await (const e of Deno.readDir(dir)) {
-    if (e.isFile && e.name.endsWith(".json") && ASSET_CONF_NAME.test(e.name.slice(0, -5))) names.push(e.name.slice(0, -5));
-  }
-  const out: Record<string, string> = {};
-  for (const n of names.sort()) out[n] = await Deno.readTextFile(`${dir}/${n}.json`);
-  return out;
-}
+/** Every JSON config of a folder as text, by name, sorted; none for a missing folder. */
+export const readFolder = (dir: string): Promise<Record<string, string>> => readJsonTexts(dir, ASSET_CONF_NAME);
 
 /** The old assets, by label: their sheet (relative to img/asset-opti) and row. */
 export async function readOldAssets(): Promise<Record<string, { src: string; row: number }>> {

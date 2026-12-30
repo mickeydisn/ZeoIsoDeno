@@ -5,6 +5,8 @@ import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "@iso-engine/asset/sheet/model.ts";
 import { folderOf } from "@iso-engine/asset/composer/summary.ts";
+import { cellCount, parseConfig as parseComposerConfig } from "@iso-engine/asset/composer/config.ts";
+import { isLayout } from "@iso-engine/asset/composer/layout.ts";
 import { formatAssetConf, validateAssetConf } from "./assetConfigFiles.ts";
 import { joinErrors, jsonText } from "../config/handler.ts";
 import type { DomainHandler } from "../config/store.ts";
@@ -18,11 +20,44 @@ const sheetEditor: DomainHandler = {
   },
 };
 
+/**
+ * A conf-composer.json plus `folder`. The editor drops silently the groups and rows it cannot read and repairs
+ * the cells: here they are problems (no cells at all is fine: nothing is tuned).
+ */
+export function composerProblems(value: unknown): string[] {
+  if (!isObject(value)) return ["not a JSON object"];
+  if (!folderOf(value)) return [`"folder" is missing`];
+  const raw = value as Record<string, unknown>, errors: string[] = [];
+  if (raw.version !== undefined && raw.version !== 2) errors.push(`"version" must be 2`);
+  if (raw.sheets !== undefined && !isObject(raw.sheets)) errors.push(`"sheets" must be an object`);
+  for (const [file, sheet] of Object.entries(isObject(raw.sheets) ? raw.sheets as Record<string, { layout?: unknown }> : {})) {
+    if (!isObject(sheet)) errors.push(`sheets["${file}"]: not an object`);
+    else if (sheet.layout !== undefined && !isLayout(sheet.layout)) errors.push(`sheets["${file}"]: unknown layout`);
+  }
+  if (raw.groups === undefined) return errors;
+  if (!Array.isArray(raw.groups)) return [...errors, `"groups" must be an array`];
+  const state = parseComposerConfig(value)!, names = new Set<string>();
+  raw.groups.forEach((g: { name?: unknown; rows?: unknown }, i: number) => {
+    const name = String(g?.name ?? "").trim();
+    if (!name || /[\\/]/.test(name) || names.has(name)) return errors.push(`groups[${i}]: no name, a bad one or twice`);
+    names.add(name);
+    if (!Array.isArray(g.rows)) return errors.push(`groups[${i}]: "rows" must be an array`);
+    g.rows.forEach((r: { file?: unknown; index?: unknown; cells?: unknown }, j: number) => {
+      const at = `groups["${name}"].rows[${j}]`;
+      if (typeof r?.file !== "string" || !Number.isInteger(r.index) || (r.index as number) < 0) {
+        errors.push(`${at}: needs "file" and "index"`);
+      } else if (r.cells !== undefined && (!Array.isArray(r.cells) || (r.cells.length > 0 && r.cells.length !== cellCount(state, r.file)))) {
+        errors.push(`${at}: ${cellCount(state, r.file)} cells expected`);
+      }
+    });
+  });
+  return errors;
+}
+
 const composer: DomainHandler = {
   prepare(_name, value) {
-    if (!isObject(value)) return { error: "not a JSON object" };
-    if (!folderOf(value)) return { error: `"folder" is missing` };
-    return { text: jsonText(value) };
+    const errors = composerProblems(value);
+    return errors.length ? { error: joinErrors(errors) } : { text: jsonText(value) };
   },
 };
 

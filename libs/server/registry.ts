@@ -9,12 +9,14 @@ import { ASSET_BUILDERS } from "./asset/builders.ts";
 import { ASSET_HANDLERS } from "./asset/configHandler.ts";
 import { BUILDING_BUILDERS } from "./building/builders.ts";
 import { BUILDING_HANDLERS } from "./building/configHandler.ts";
+import { RECIPE_HANDLERS } from "./building/recipeHandler.ts";
 import { addUsageRoutes } from "./building/usageRoutes.ts";
 import { CITY_HANDLERS } from "./city/configHandler.ts";
 import type { Builder } from "./config/builder.ts";
 import type { DomainRoutes } from "./config/routes.ts";
 import type { DomainHandlers } from "./config/store.ts";
 import { MAP_HANDLERS } from "./map/configHandler.ts";
+import { RIG_HANDLERS } from "./rig/configHandler.ts";
 import { RULES_HANDLERS } from "./rules/configHandler.ts";
 import { SOUND_HANDLERS } from "./sound/configHandler.ts";
 import { VOXEL_BUILDERS } from "./voxel/builders.ts";
@@ -26,6 +28,8 @@ export const CONFIG_HANDLERS: DomainHandlers = {
   ...VOXEL_HANDLERS,
   ...ASSET_HANDLERS,
   ...ANIM_HANDLERS,
+  ...RIG_HANDLERS,
+  ...RECIPE_HANDLERS,
   ...MAP_HANDLERS,
   ...BUILDING_HANDLERS,
   ...CITY_HANDLERS,

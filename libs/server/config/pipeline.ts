@@ -247,6 +247,7 @@ export class ConfigPipeline {
     const decoded = new Map<string, Promise<Raster>>();
     return {
       root: this.root,
+      text: async (domain, name) => await this.store.text(domain, name) as string | null,
       state,
       configs: this.entries,
       hashFile: async (abs) => {

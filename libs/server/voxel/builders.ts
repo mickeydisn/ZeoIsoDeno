@@ -37,7 +37,8 @@ const voxelEnvBuilder: Builder = {
     for (const m of new Set(sheet.rows.map((r) => r.model))) {
       const abs = `${ctx.root}/${VOXEL_ENV_MODELS_DIR}/${m}.json`;
       try {
-        const checked = checkModel(JSON.parse(await Deno.readTextFile(abs)));
+        const text = await ctx.text("asset-voxel-model", m);
+        const checked = checkModel(JSON.parse(text!));
         if (checked.problems.length) out.issues.push(`model ${m}: ${checked.problems[0]}`);
         else models[m] = checked.conf, inputs.push(abs);
       } catch {
@@ -73,7 +74,8 @@ const voxelKitBuilder: Builder = {
     for (const m of new Set(kitEnvModels(kit))) {
       const abs = `${ctx.root}/${VOXEL_ENV_MODELS_DIR}/${m}.json`;
       try {
-        const checked = checkModel(JSON.parse(await Deno.readTextFile(abs)));
+        const text = await ctx.text("asset-voxel-model", m);
+        const checked = checkModel(JSON.parse(text!));
         if (checked.problems.length) out.issues.push(`model ${m}: ${checked.problems[0]}`);
         else models[m] = checked.conf, inputs.push(abs);
       } catch {

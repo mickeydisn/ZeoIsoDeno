@@ -10,7 +10,7 @@
  * images (the browser rendered it from them), or when it shows the same
  * picture as the render (samePicture); else it is written again.
  */
-import { exists } from "../files.ts";
+import { atomicWrite, exists } from "../files.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { encodePng } from "@iso-engine/raster/png.ts";
 import type { ConfigEntry } from "@iso-engine/config/types.ts";
@@ -29,6 +29,8 @@ export interface BuildResult {
 export interface BuildContext {
   /** Repository root, absolute. */
   root: string;
+  /** The text of a config of the store, null when there is none. */
+  text(domain: string, name: string): Promise<string | null>;
   state: BuildState;
   /** Hash of a file's bytes (cached by size and time). */
   hashFile(abs: string): Promise<string>;
@@ -95,16 +97,6 @@ export function samePicture(a: Raster, b: Raster): boolean {
   return diff <= a.width * a.height * 0.02;
 }
 
-export async function atomicWriteFile(abs: string, bytes: Uint8Array): Promise<void> {
-  const cut = abs.lastIndexOf("/");
-  await Deno.mkdir(abs.slice(0, cut), { recursive: true });
-  const tmp = `${abs.slice(0, cut)}/.${abs.slice(cut + 1)}.${
-    crypto.randomUUID().slice(0, 8)
-  }.tmp`;
-  await Deno.writeFile(tmp, bytes);
-  await Deno.rename(tmp, abs);
-}
-
 const mtime = (abs: string) =>
   Deno.stat(abs).then((s) => s.mtime?.getTime() ?? 0, () => 0);
 
@@ -139,7 +131,7 @@ export async function output(
       return false;
     }
   }
-  await atomicWriteFile(abs, await encodePng(image));
+  await atomicWrite(abs, await encodePng(image));
   ctx.state.set(rel, signature);
   return true;
 }

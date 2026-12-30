@@ -22,12 +22,10 @@ import {
   ASSET_GEN_DIRECTORY_PATH,
 } from "@iso-engine/config/paths.ts";
 import {
-  DEFAULT_VARIANT,
-  defaultVariant,
-  formatVariant,
   normalizeVariant,
 } from "@iso-engine/generator/anim/model.ts";
 import type { ServerState, SourceSheet, Variant } from "./web/types.ts";
+import { configStore } from "../../libs/server/config/index.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 
 export const API = "/generator-animation/api";
@@ -52,39 +50,15 @@ export async function readSources(dir = REF_ABS): Promise<SourceSheet[]> {
   );
 }
 
-/** Every variant of the config folder (default.json written first if missing). */
+/** Every variant of the config folder, default first (the store writes it when missing). */
 export async function readVariants(): Promise<
   { variants: Record<string, Variant>; errors: string[] }
 > {
-  await Deno.mkdir(CONF_ABS, { recursive: true });
-  const defaultPath = `${CONF_ABS}/${DEFAULT_VARIANT}.json`;
-  if (!(await exists(defaultPath))) {
-    await Deno.writeTextFile(defaultPath, formatVariant(defaultVariant()));
-  }
   const variants: Record<string, Variant> = {};
   const errors: string[] = [];
-  const names: string[] = [];
-  for await (const e of Deno.readDir(CONF_ABS)) {
-    const name = e.name.replace(/\.json$/, "");
-    if (e.isFile && e.name.endsWith(".json") && ASSET_CONF_NAME.test(name)) {
-      names.push(name);
-    }
-  }
-  names.sort((
-    a,
-    b,
-  ) => (a === DEFAULT_VARIANT
-    ? -1
-    : b === DEFAULT_VARIANT
-    ? 1
-    : a.localeCompare(b))
-  );
-  for (const name of names) {
+  for (const [name, text] of Object.entries(await configStore.texts("generator-animation"))) {
     try {
-      variants[name] = normalizeVariant(
-        JSON.parse(await Deno.readTextFile(`${CONF_ABS}/${name}.json`)),
-        name,
-      );
+      variants[name] = normalizeVariant(JSON.parse(text), name);
       variants[name].name = name;
     } catch (error) {
       errors.push(`${name}.json: ${(error as Error).message}`);

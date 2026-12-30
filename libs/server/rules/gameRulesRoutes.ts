@@ -10,41 +10,25 @@
  * `game` (tous les âges mis ensemble, dans l'ordre de `needs`) est lu par le jeu au démarrage : ne pas changer ce champ.
  * Un âge est toujours contrôlé avec les autres : ce qui manquerait à un âge qui en dépend est refusé.
  * Écrire passe par le magasin de configs (domaine « game-rules ») : un fichier faux est refusé.
- * Avant lui, la route refuse avec une phrase en anglais (objet inconnu...) et refuse un champ que le code ne connaît
- * pas (le magasin l'effacerait sans rien dire).
+ * Le magasin refuse avec une phrase en anglais (objet inconnu...) et refuse un champ que le code ne connaît pas
+ * (configHandler.ts) : la même chose par /api/config.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { fail } from "../files.ts";
-import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
 import { gameText } from "./gameRules.ts";
 import { configStore } from "../config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../config/http.ts";
 import { ConfigError, type ConfigStore } from "../config/store.ts";
 import { readBuildings } from "../building/buildings.ts";
-import { lostFields, plainProblem } from "../../engine/game/rulesProblems.ts";
+import { plainProblem } from "../../engine/game/rulesProblems.ts";
 import { PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
+
+export { checkBeforeWrite } from "./configHandler.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
 /** Les bâtiments posables du jeu (plans et aspects), pris dans le code : ce n'est pas un domaine du magasin. */
 export const POSABLES = { buildings: Object.keys(PLACEABLE_DATA.buildings), looks: Object.keys(PLACEABLE_DATA.looks) };
-
-/** Refuse un ensemble d'âges qui ne tient pas : les problèmes en français, puis les champs qui seraient perdus. */
-export function checkBeforeWrite(files: PhaseFiles): void {
-  const { problems, phase, value } = checkPhases(files);
-  if (problems.length) {
-    const lines = problems.slice(0, 6).map((p) => plainProblem(p, value));
-    const more = problems.length > 6 ? ` (and ${problems.length - 6} more)` : "";
-    throw new ConfigError(400, `Save refused${phase ? ` (${phase})` : ""}. ${lines.join(" ")}${more}`);
-  }
-  const lost = lostFields(value, JSON.parse(formatRules(checkRules(value).rules)));
-  if (lost.length) {
-    throw new ConfigError(
-      400,
-      `Save refused: the game does not know these fields yet and would erase them: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? "…" : ""}.`,
-    );
-  }
-}
 
 /** Tous les âges, lus par le magasin. */
 async function readPhases(store: ConfigStore): Promise<PhaseFiles> {
@@ -92,7 +76,6 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
       } catch (e) {
         throw new ConfigError(400, `Unreadable JSON: ${(e as Error).message}`);
       }
-      checkBeforeWrite({ ...await readPhases(store), [name]: body });
       const create = ctx.request.url.searchParams.has("new");
       const result = await store.write("game-rules", name, body, { create, expect: create ? undefined : ifMatch(ctx), by: writerOf(ctx) });
       ctx.response.body = { saved: name, changed: result.changed, rev: result.entry.rev, value: result.entry.value };
@@ -105,8 +88,6 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const name = nameParam(ctx);
     if (!name) return;
     try {
-      const { [name]: _gone, ...rest } = await readPhases(store);
-      if (Object.keys(rest).length) checkBeforeWrite(rest);
       await store.remove("game-rules", name, { by: writerOf(ctx) });
       ctx.response.body = { deleted: name };
     } catch (error) {

@@ -108,13 +108,7 @@ export async function syncConfig(
   dir: string,
   files: string[],
 ): Promise<Omit<SourceDir, "files">> {
-  const path = `${CONF_ABS}/${dir}.json`;
-  let text: string | null = null;
-  try {
-    text = await Deno.readTextFile(path);
-  } catch (error) {
-    if (!(error instanceof Deno.errors.NotFound)) throw error;
-  }
+  const text = await configStore.text("asset-sheet-editor", dir) as string | null;
   let raw: unknown = null;
   try {
     raw = text === null ? null : JSON.parse(text);

@@ -33,11 +33,10 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { exists, fail, readPngSize, REPO_ROOT } from "../../libs/server/files.ts";
 import {
   ASSET_GEN_DIRECTORY_PATH,
   COMPOSER_CONF_DIR,
-  SHEET_EDITOR_CONF_DIR,
 } from "@iso-engine/config/paths.ts";
 import {
   CELL_H,
@@ -65,31 +64,29 @@ import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
-export { assetPaths, type ConfigSummary, summarize };
+export { assetPaths, type ConfigSummary, REPO_ROOT, summarize };
 
 export const CONFIG_DIR = pathFrom(
   import.meta.url,
   `../../${COMPOSER_CONF_DIR}`,
 );
-/** The repository root: `folder` is relative to it. */
-export const REPO_ROOT = pathFrom(import.meta.url, "../..").replace(/\/$/, "");
 
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
 
 export async function listConfigs(): Promise<ConfigSummary[]> {
-  const list: ConfigSummary[] = [];
-  for await (const e of Deno.readDir(CONFIG_DIR)) {
-    if (!e.isFile || !e.name.endsWith(".json")) continue;
-    const name = e.name.slice(0, -5);
+  return Object.entries(await configStore.texts("asset-composer")).map(([name, text]) => {
     let parsed: unknown = null;
     try {
-      parsed = JSON.parse(await Deno.readTextFile(pathOf(name)));
+      parsed = JSON.parse(text);
     } catch { /* listed with no folder and no group */ }
-    list.push(summarize(name, parsed));
-  }
-  return list.sort((a, b) => a.name.localeCompare(b.name));
+    return summarize(name, parsed);
+  });
 }
+
+/** A config of the store, as text. */
+const confText = async (domain: "asset-composer" | "asset-sheet-editor", name: string) =>
+  await configStore.text(domain, name) as string | null;
 
 // ---------- asset configs (img/asset-gen/<dir>) ----------
 
@@ -229,11 +226,8 @@ export interface SourceDirSummary {
 async function sheetTiles(dir: string): Promise<SourceDirSummary["tiles"]> {
   let raw: unknown;
   try {
-    raw = JSON.parse(
-      await Deno.readTextFile(
-        join(REPO_ROOT, cleanRel(SHEET_EDITOR_CONF_DIR), `${dir}.json`),
-      ),
-    );
+    raw = JSON.parse(await confText("asset-sheet-editor", dir) ?? "null");
+    if (raw === null) return {};
   } catch {
     return {};
   }
@@ -333,7 +327,7 @@ async function nameParam(ctx: NamedContext): Promise<string | null> {
 async function folderPath(ctx: NamedContext): Promise<string | null> {
   const name = await nameParam(ctx);
   if (!name) return null;
-  const folder = folderOf(JSON.parse(await Deno.readTextFile(pathOf(name))));
+  const folder = folderOf(JSON.parse((await confText("asset-composer", name))!));
   if (!folder) {
     fail(ctx, 400, `${name}.json has no "folder"`);
     return null;
@@ -375,7 +369,7 @@ export function addConfigRoutes(router: Router): void {
     const name = await nameParam(ctx);
     if (!name) return;
     ctx.response.type = "application/json";
-    ctx.response.body = await Deno.readTextFile(pathOf(name));
+    ctx.response.body = await confText("asset-composer", name);
   });
 
   router.put("/asset-composer/api/configs/:name", async (ctx) => {

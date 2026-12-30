@@ -19,7 +19,8 @@ import { cutRows, exportJobs, exportNames, exportSignatures, isAnimGroup, render
 import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { isAnimFileName } from "@iso-engine/asset/animFolder.ts";
 import { readPngSize } from "../files.ts";
-import { atomicWriteFile, type Builder, type BuildResult, output, pngNames, removeOutput, RENDER_VERSION } from "../config/builder.ts";
+import { type Builder, type BuildResult, output, pngNames, removeOutput, RENDER_VERSION } from "../config/builder.ts";
+import { atomicWrite } from "../files.ts";
 
 // ---------- asset-sheet-editor ----------
 
@@ -46,7 +47,7 @@ const sheetBuilder: Builder = {
         const height = n && fixed.height - n * CELL_H >= CELL_H
           ? fixed.height - n * CELL_H
           : fixed.height;
-        await atomicWriteFile(
+        await atomicWrite(
           `${absDir}/${source}`,
           await encodePng(fixed.crop(0, 0, fixed.width, height)),
         );

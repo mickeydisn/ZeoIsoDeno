@@ -7,6 +7,7 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { Application, Router } from "https://deno.land/x/oak/mod.ts";
 import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
+import { configRoutes } from "../../../libs/server/config/routes.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { addGameRulesRoutes } from "../../../libs/server/rules/gameRulesRoutes.ts";
@@ -121,6 +122,31 @@ Deno.test("un âge qui dépend d'un autre : accepté, mais l'inverse et la suppr
   assertStringIncludes((await t.put("essai", { ...got.body.value, needs: ["suite"] }, got.body.rev)).body.error, "loop");
   assertStringIncludes((await t.put("suite", { ...next, needs: ["rien"] })).body.error, '"rien"');
   assertEquals((await t.call("/configs/essai", { method: "DELETE" })).status, 400);
+});
+
+Deno.test("le magasin contrôle les âges ensemble, quel que soit le chemin (PUT /api/config compris)", async () => {
+  await using t = await sandbox();
+  const router = new Router();
+  configRoutes(t.store, undefined, router);
+  const app = new Application();
+  app.use(router.routes());
+  const call = async (name: string, init: RequestInit) => {
+    const res = (await app.handle(new Request(`http://x/api/config/game-rules/${name}`, init)))!;
+    return { status: res.status, body: await res.json() };
+  };
+  const v = JSON.parse(rulesText);
+  v.builds[2].cost = [{ id: "fantome", n: 3 }];
+  const bad = await call("essai", { method: "PUT", body: JSON.stringify(v) });
+  assertEquals(bad.status, 400);
+  assertStringIncludes(bad.body.error, "Save refused");
+  assertStringIncludes(bad.body.error, '"fantome"');
+  const lost = JSON.parse(rulesText);
+  lost.builds[0].futur = 1;
+  assertStringIncludes((await call("essai", { method: "PUT", body: JSON.stringify(lost) })).body.error, "builds[0].futur");
+  assertEquals(await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`), rulesText);
+  // supprimer un âge dont un autre dépend
+  await t.store.write("game-rules", "suite", { version: 1, needs: ["essai"], items: [{ id: "perle", name: "Perle", stack: 20 }] });
+  assertEquals((await call("essai", { method: "DELETE" })).status, 400);
 });
 
 Deno.test("plainProblem et lostFields", () => {
