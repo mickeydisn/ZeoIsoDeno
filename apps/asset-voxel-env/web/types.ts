@@ -52,3 +52,6 @@ export interface Prefs {
   /** Seed shown for a model alone (a row has its own). */
   seeds: Record<string, number>;
 }
+
+/** localStorage key of the view preferences. */
+export const PREFS_KEY = "asset-voxel-env";

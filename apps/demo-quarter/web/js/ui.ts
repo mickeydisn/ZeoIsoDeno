@@ -8,11 +8,13 @@ import { growConfigs } from "../../../../libs/web/growConfigs.ts";
 import { kindPicture } from "../../../../libs/web/gameUi/growPictures.ts";
 import { iconUrl } from "../../../../libs/web/itemIcons.ts";
 import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page/definition.ts";
-import { type Addition, AGES, type CutPlan, type Demo, FAMILIES, type Family, type Removal, type Say } from "./demo.ts";
+import { type Addition, type CutPlan, type Demo, type Removal, type Say } from "./demo.ts";
+import { AGES, FAMILIES, type Family } from "./catalog.ts";
 import { type Ground, GROUNDS } from "./ground.ts";
-import { givesOf, PIECE_SORTS, type PieceSort, type Says, sortOf } from "./gives.ts";
+import { givesOf, PIECE_SORTS, type Says, sortOf } from "./gives.ts";
+import { type Glyph, badge, button, flip, square, tileIcon, wayArt } from "./parts.ts";
 import type { DemoScene, Free } from "./scene.ts";
-import { type SheetIcon, sheetOf, type SheetPart, type SheetRow } from "./sheet.ts";
+import { sheetOf, type SheetPart, type SheetRow } from "./sheet.ts";
 
 /** What the home panel chose. */
 export interface Choice {
@@ -39,8 +41,6 @@ interface Cut {
   /** null while demo.cutPlan answers. */
   plan: CutPlan | null;
 }
-type Press = (e: Event) => void;
-type Glyph = "close" | "bin" | "back" | "house" | "lock" | "help" | "gear" | "hammer" | SheetIcon | Says["icon"] | `is-${PieceSort | "building" | "decor"}`;
 /** What a card of the list shows besides its piece: free to go (red), locked, asking, not built. */
 const WRECK = ["red", "held", "asking", "off"] as const;
 
@@ -54,36 +54,6 @@ const SORTS: { id: Sort; name: string; none: string }[] = [{ id: "building", nam
 /** The two panels, one at a time, or none. */
 type Mode = "build" | "wreck";
 const MODES: { id: Mode; name: string; icon: Glyph }[] = [{ id: "build", name: "Construction", icon: "hammer" }, { id: "wreck", name: "Déconstruction", icon: "bin" }];
-/** The pictures of the pieces of way, which have no tile of their own: the ways on the ground, seen as the map is. */
-const WAY_ART: Record<"plaza" | "wide", string> = {
-  plaza: '<path fill="#8cbf5a" d="M32 8l30 24-30 24L2 32z"/><path fill="#e8d8b4" d="M32 13l23 19-23 19L9 32z"/><path fill="#8cbf5a" d="M32 23l11 9-11 9-11-9z"/><circle cx="32" cy="29" r="6" fill="#3f7a33"/>',
-  wide: '<path fill="#8cbf5a" d="M32 8l30 24-30 24L2 32z"/><path fill="#e8d8b4" d="M42 16l12 9.600-32 25.600-12-9.600z"/><path fill="none" stroke="#a98d5f" stroke-width="1.500" stroke-dasharray="4 3" d="M48 20.800L16 46.400"/>',
-};
-const wayArt = (how: "plaza" | "wide") => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${WAY_ART[how]}</svg>`)}")`;
-/** A small picture that says something: its name for a finger held or a reader. */
-const badge = (glyph: Glyph, name: string) => h("i", { class: `glyph ${glyph}`, attrs: { role: "img", "aria-label": name, title: name } });
-
-/** A tile of each ground, for the home panel: its top and its two sides, seen as the map is. */
-const SIDES = '<path fill="#8a6a45" d="M2 11l18 9v6L2 17z"/><path fill="#6b5036" d="M38 11l-18 9v6l18-9z"/>';
-const TILES: Record<Ground, string> = {
-  flat: `${SIDES}<path fill="#8cbf5a" d="M20 2l18 9-18 9-18-9z"/>`,
-  slope: '<path fill="#8a6a45" d="M2 17l18 4v5L2 22z"/><path fill="#6b5036" d="M38 7l-18 14v5l18-14z"/><path fill="#a4d06c" d="M20 3l18 4-18 14-18-4z"/>',
-  void: '<path fill="#fff" fill-opacity=".45" d="M11 6.5l9 4.500-9 4.500-9-4.500zM29 6.500l9 4.500-9 4.500-9-4.500z"/><path fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2" d="M20 2l18 9-18 9-18-9zM2 11v6l18 9 18-9v-6M20 20v6"/>',
-};
-const tileIcon = (g: Ground) => {
-  const i = h("i", { class: "tileicon", attrs: { "aria-hidden": "true" } });
-  i.innerHTML = `<svg viewBox="0 0 40 28">${TILES[g]}</svg>`;
-  return i;
-};
-
-const button = (act: string, cls: string, press: Press, text: string, glyph?: Glyph, disabled = false) =>
-  h("button", { type: "button", class: cls, disabled, dataset: { act }, onclick: press }, glyph ? h("i", { class: `glyph ${glyph}` }) : null, h("span", {}, text));
-/** A button that says what is on, and changes it at a touch. */
-const flip = (act: string, press: Press) => h("button", { type: "button", dataset: { act }, onclick: press }, h("span", {}), h("i", { class: "glyph swap" }));
-/** A square button with only its glyph, centred. */
-const square = (act: string, label: string, press: Press, glyph: Glyph, cls = "sq") =>
-  h("button", { type: "button", class: cls, dataset: { act }, attrs: { "aria-label": label }, onclick: press }, h("i", { class: `glyph ${glyph}` }));
-
 export class Ui {
   private homeEl = h("section", { class: "home" });
   private world = h("div", { class: "world" });
@@ -378,8 +348,7 @@ export class Ui {
     if (!p && demo.making) return this.markSizes();
     this.world.hidden = !p;
     if (!p) return;
-    const built = demo.agesIn(p.build), def = demo.def(p.build), { done, coming, max } = demo.size(p);
-    const lucky = demo.lucky(p.id);
+    const built = demo.agesIn(p.build), def = demo.def(p.build), { done, max } = demo.size(p);
     const view = this.age(built);
     if (this.cardsOf !== p.id) this.build(demo, p, def);
     // the title: the name, then the age and the count
