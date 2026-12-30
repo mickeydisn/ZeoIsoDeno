@@ -34,8 +34,9 @@ export function* power(p: Hands): Generator<Act | null> {
 }
 
 /**
- * Current for machines whose quarter makes none (`build`: a laboratory): a pole and a plant in the quarter beside one of
- * theirs; else one of theirs beside a pole; else a new quarter with its plant by them. Null: it is under way, or there is no way.
+ * Current for machines whose quarter makes none (`build`: a laboratory). First a dark quarter that would take the
+ * machine gets a pole and a plant within reach; when none of theirs takes it any more, one more quarter, by a pole with
+ * current to spare if it can, else where it fits and lit afterwards. Null: it is under way, or there is nothing to do.
  */
 export function current(p: Hands, build: string): Act | null {
   const ways = makers(p, "electric").filter((w) => poleOf(p, w.grow)), users = p.quarters.of(build), way = ways[0];
@@ -43,28 +44,41 @@ export function current(p: Hands, build: string): Act | null {
   const gates = gatesOf(p, way)!, pole = poleOf(p, way.grow)!, poles = gatesOf(p, { grow: way.grow, kind: pole });
   if (gates.length) return { do: "study", gates };
   if (!poles || poles.length) return poles ? { do: "study", gates: poles } : null;
-  const plants = p.quarters.of(way.grow.id), gap = (a: Placed) => Math.min(Infinity, ...users.map((q) => dist(a, q)));
-  // one that has just been founded first: nothing else is decided before it has its pole
-  for (const q of [...plants].sort((a, b) => gap(a) - gap(b))) {
-    if (!q.built || !q.grow?.grown.length) return { do: "wait", what: `${way.grow.id} stands` };
-    for (const kind of [pole.id, way.kind.id]) {
-      if (p.quarters.count(q, kind)) continue;
-      const act = p.quarters.within(q, [kind]);
-      if (act) return act;
+  const plants = p.quarters.of(way.grow.id);
+  const needy = p.def(build).grows!.kinds.filter((k) => powerOf(p, k)?.needs && powerOf(p, k)!.grid === "electric");
+  // the only workshop the age waits for is not stopped by the number of quarters
+  const awaited = needy.filter((k) => p.quarters.wanted.has(k.gives!.work!.build) && !users.some((q) => p.quarters.count(q, k.id)));
+  const kinds = awaited.length ? awaited : needy, radius = p.def(pole.gives!.work!.build).pole!.radius;
+  const dark = (q: Placed) => kinds.every((k) => source(p, q, k) === "dark");
+  const by = (a: Placed, q: Placed) => a.cells.some((c) => q.cells.some((d) => dist(c, d) <= radius));
+  // a plant only for a quarter its pole reaches; where one stands there and still does not light it, no more
+  const near = (q: Placed) => plants.filter((x) => by(x, q));
+  const hosted = (q: Placed) => nets(p).some((n) => n.hosts.has(q.id));
+  const ground = (q: Placed) => !q.cells.every((c) => p.quarters.unlit.has(`${way.grow.id} ${c.x},${c.y}`));
+  const lightable = (q: Placed) => near(q).filter((x) => p.quarters.count(x, way.kind.id)).length < (hosted(q) ? HABITS.lever.plants : 1) || near(q).some((x) => !p.quarters.count(x, way.kind.id)) || (!near(q).length && ground(q));
+  const unpowered = short(p).filter((x) => x.grid === "electric").map((x) => x.q.id), waiting = users.filter((q) => unpowered.includes(q.id));
+  const hosts = users.filter((q) => kinds.some((k) => p.quarters.accepts(q, k.id)) && (!dark(q) || lightable(q))).sort((a, b) => p.quarters.units(a) - p.quarters.units(b));
+  const shut = [...waiting, ...hosts].find((q) => dark(q) && lightable(q));
+  if (!waiting.length && hosts.some((q) => !dark(q))) return null;
+  if (shut) {
+    for (const x of near(shut)) {
+      // nothing else is decided before it stands with its pole
+      if (!x.built || !x.grow?.grown.length) return { do: "wait", what: `${way.grow.id} stands` };
+      for (const kind of [pole.id, way.kind.id]) {
+        const act = p.quarters.count(x, kind) ? null : p.quarters.within(x, [kind]);
+        if (act) return act;
+      }
+      if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
     }
+    return ground(shut) ? p.quarters.place(way.grow, undefined, shut, { poles: shut.cells, radius, kinds: [pole.id] }) : null;
   }
-  // (nor before that pole stands: until then the city looks as dark as before, and would found plant after plant)
-  const rising = plants.find((q) => p.quarters.count(q, pole.id) && (q.grow!.order || p.s.placed.some((x) => x.part?.of === q.id && !x.built)) && !p.s.placed.some((x) => x.part?.of === q.id && x.built && p.def(x.build).pole));
-  if (rising) return { do: "wait", what: `${way.grow.id} grows` };
-  const lit = nets(p).filter((n) => n.spare > 0);
+  if (hosts.length || (!awaited.length && users.length >= 2 * HABITS.lever.plants)) return null;
+  const all = nets(p).flatMap((n) => n.poles);
+  if (!users.length && !all.length) return p.quarters.place(way.grow);
   // (a pole reaches a few tiles only: the new quarter starts within them)
-  const all = lit.flatMap((n) => n.poles), fresh = all.filter((at) => !p.quarters.unlit.has(`${build} ${at.x},${at.y}`));
-  if (fresh.length && users.length < 2 * HABITS.lever.plants && users.every((q) => q.built && p.quarters.units(q) >= 2 && !q.rise)) return p.quarters.place(p.def(build), undefined, fresh[0], { poles: fresh, radius: p.def(pole.gives!.work!.build).pole!.radius, kinds: p.def(build).grows!.kinds.filter((k) => powerOf(p, k)?.needs && powerOf(p, k)!.grid === "electric").map((k) => k.id) });
-  if (fresh.length || !all.length) return plants.length < 2 * HABITS.lever.plants ? p.quarters.place(way.grow, undefined, users[0]) : null;
-  // power enough, but no room by any pole: the next plant goes where the ground is open, not beside those that are shut in
-  if (plants.length >= 3 * HABITS.lever.plants) return null;
-  if (p.quarters.open?.build !== build || p.quarters.open.poles !== all.length) p.quarters.open = { build, poles: all.length, at: p.land.spot(p.def(build), p.land.camp) ?? undefined };
-  return p.quarters.place(way.grow, undefined, p.quarters.open.at ?? users[0]);
+  const fresh = nets(p).filter((n) => n.spare > 0).flatMap((n) => n.poles).filter((at) => !p.quarters.unlit.has(`${build} ${at.x},${at.y}`));
+  // no such place: the quarter goes where it fits, its plant beside it afterwards
+  return p.quarters.place(p.def(build), undefined, fresh[0], fresh.length ? { poles: fresh, radius, kinds: kinds.map((k) => k.id) } : undefined);
 }
 
 /** A quarter with the power this machine needs and room for it, when none that stands has any. */

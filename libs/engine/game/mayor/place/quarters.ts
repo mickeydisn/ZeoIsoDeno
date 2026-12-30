@@ -48,12 +48,12 @@ export class Quarters extends Next {
       return !w.kind.branch || taken?.includes(w.kind.branch) ? 0 : taken?.length ? 2 : 1;
     };
     const off = ({ q }: { q: Placed }) => near ? Math.hypot(q.x - near.x, q.y - near.y) : 0;
-    // then the one that leaves the others their place, then the one with the least trades to spare
-    const fit = new Map(ready.map(({ w, q }) => {
+    // then the one with the least trades to spare
+    const spare = new Map(ready.map(({ q }) => {
       const trades = this.room(q).quarter?.trades;
-      return [q, { takes: w.kind.gives?.work ? this.takesFrom(q, w.kind.id) : 0, spare: trades ? trades.max - trades.used : 0 }];
+      return [q, trades ? trades.max - trades.used : 0];
     }));
-    ready.sort((a, b) => apart(a) - apart(b) || fit.get(a.q)!.takes - fit.get(b.q)!.takes || off(a) - off(b) || fit.get(a.q)!.spare - fit.get(b.q)!.spare);
+    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b) || spare.get(a.q)! - spare.get(b.q)!);
     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
     for (const direct of [true, false]) {
       for (const x of ready) {
@@ -153,9 +153,6 @@ export class Quarters extends Next {
 
   /** The poles by which a quarter of this build found no room ("build x,y"): not looked at again. */
   readonly unlit = new Set<string>();
-
-  /** Open ground for this build, and how many poles stood when it was looked for (lever/power.ts). */
-  open?: { build: string; poles: number; at?: Point };
 
   /** Is its ground kept for a machine that can stand by few poles only (a laboratory), and that it does not have yet? */
   saves(q: Placed): boolean {

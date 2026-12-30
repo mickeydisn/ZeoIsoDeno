@@ -36,6 +36,7 @@ export abstract class Next extends Fit {
     }
     const bigger = () => ["full", "places", "trades"].includes(this.why(q, kind)!) ? this.level(q) : null;
     if ("why" in line) return bigger() ?? this.refuse(q, kind, line.why);
+    if (this.crowds(q, line.units)) return this.refuse(q, kind, "kept for an awaited trade");
     const [step] = line.units;
     if (!line.units.some((u) => this.noRoom(q, u))) {
       // the ground is only known once what is ordered already has grown: the first of its trade waits for that
@@ -97,7 +98,7 @@ export abstract class Next extends Fit {
       const g = p.def(q.build).grows!, room = this.room(q), unit = comfortUnit(p.s, p.rules, q, g, room);
       // the bonuses are chosen for what the quarter does (bonuses.ts)
       const id = unit && kindOf(g, unit)?.role === "bonus" ? null : unit;
-      if (id && !this.noRoom(q, id) && !this.keeps(q)) return this.order(q, [id]);
+      if (id && !this.noRoom(q, id) && !this.keeps(q) && !this.crowds(q, [id])) return this.order(q, [id]);
       const lacks = quarterLacks(p.s, p.rules, q), role = lacks.decor > 0 ? "decor" : lacks.rest > 0 ? "rest" : null;
       const locked = !id && role ? g.kinds.find((k) => k.role === role && room.kinds.find((x) => x.id === k.id)!.why === "locked") : undefined;
       const gates = locked && chain(p, locked.unlock!);
@@ -158,11 +159,11 @@ export abstract class Next extends Fit {
   /** The cheapest small piece that makes the quarter bigger: a hall for the hands, a yard, then what costs least. */
   protected filler(q: Placed): Act | null {
     const g = this.p.def(q.build).grows!, room = this.room(q);
-    const list = room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id) && !k.gives?.work && k.role !== "key" && k.role !== "monument");
+    const list = room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id) && !k.gives?.work && k.role !== "key" && k.role !== "monument" && !this.crowds(q, [k.id]));
     const price = (k: GrowKind) => k.cost.reduce((n, s) => n + s.n * (this.p.have(s.id) >= s.n ? 1 : 3), 0) - (k.gives?.hands ? 12 : 0) - (k.gives?.beds ? 6 : 0) - (k.gives?.capacity ? 6 : 0);
     list.sort((a, b) => price(a) - price(b));
     // nothing but trades may come: one more of the cheapest
-    const any = list[0] ?? room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id)).sort((a, b) => price(a) - price(b))[0];
+    const any = list[0] ?? room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id) && !this.crowds(q, [k.id])).sort((a, b) => price(a) - price(b))[0];
     return any ? this.order(q, [any.id]) : null;
   }
 

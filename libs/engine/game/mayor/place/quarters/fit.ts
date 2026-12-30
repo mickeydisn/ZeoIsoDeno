@@ -70,11 +70,50 @@ export abstract class Fit {
     return list.length <= room.max && (!pairs || list.every((a, i) => list.slice(i + 1).every((b) => pairs.some((x) => x.includes(a) && x.includes(b)))));
   }
 
-  /** Wanted blocks, made nowhere yet, that find their line in this quarter only and no longer would beside `kind`: a preference, never a refusal. */
-  protected takesFrom(q: Placed, kind: string): number {
-    const g = this.p.def(q.build).grows!;
-    return g.kinds.filter((k) => k.id !== kind && !k.role && this.wanted.has(k.gives?.work?.build ?? "") && !this.of(q.build).some((x) => this.count(x, k.id)) &&
-      this.hosts(q, k.id) && !this.hosts(q, k.id, kind) && !this.of(q.build).some((x) => x !== q && this.hosts(x, k.id))).length;
+  /** A block of a trade the city waits for, made nowhere yet, that no other sort of quarter hosts. */
+  protected awaited(build: string, k: GrowKind): boolean {
+    const id = k.gives?.work?.build;
+    return !k.role && !!id && this.wanted.has(id) && !this.p.rules.builds.some((b) => b.id !== build && b.grows?.kinds.some((x) => x.gives?.work?.build === id)) &&
+      !this.of(build).some((x) => this.count(x, k.id));
+  }
+
+  /** Would these stand here, one after the other, after `before` (researches taken as done)? */
+  private holds(q: Placed, before: string[], kinds: string[]): boolean {
+    const g = this.p.def(q.build).grows!, all = this.p.rules.unlocks.map((u) => u.id), units = [...before];
+    for (const kind of kinds) {
+      while (!units.slice(before.length).includes(kind)) {
+        const step = toward(g, this.room(q, units, all), kind);
+        if (!step || "study" in step || units.length > before.length + g.kinds.length) return false;
+        units.push(step.order);
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Would these blocks take the last room of an awaited one? A quarter with the current (or the only one that can host
+   * it) keeps its unit, its place and its trade, as long as no level is open to it.
+   */
+  protected crowds(q: Placed, units: string[]): boolean {
+    const g = this.p.def(q.build).grows!, size = growSize(this.p.s, this.p.rules, q);
+    if ((size?.next && !size.next.why) || units.some((u) => kindOf(g, u)?.role === "monument" || this.awaited(q.build, kindOf(g, u)!))) return false;
+    const kept: string[] = [];
+    for (const k of g.kinds) {
+      if (!this.awaited(q.build, k) || !this.holds(q, [], [...kept, k.id])) continue;
+      if (source(this.p, q, k) !== "dark" || !this.of(q.build).some((x) => x !== q && this.holds(x, [], [k.id]))) kept.push(k.id);
+    }
+    return kept.length > 0 && !this.holds(q, units, kept);
+  }
+
+  /** May this block still come here: the quarter rises or is not there yet, or has (or can open) the room and the ground. */
+  accepts(q: Placed, kind: string): boolean {
+    if (!q.built || !q.grow?.grown.length || q.rise) return true;
+    if (this.noRoom(q, kind)) return false;
+    const line = this.blocks(q, [kind]);
+    if ("study" in line) return true;
+    if ("units" in line) return !this.crowds(q, line.units) && this.ground(q, line.units[0]);
+    const size = growSize(this.p.s, this.p.rules, q);
+    return ["full", "places", "trades"].includes(this.why(q, kind)!) && !!size?.next && !size.next.why;
   }
 
   /** A machine that would stand in the dark: no power for it here, and no place left for what makes it. */
@@ -159,9 +198,9 @@ export abstract class Fit {
   }
 
   /** What the quarter could take after its order. */
-  protected room(q: Placed, more: string[] = []) {
+  protected room(q: Placed, more: string[] = [], unlocks = this.p.s.unlocks) {
     const { p } = this, def = p.def(q.build);
-    return growRoom(def.grows!, q.grow!.done, [...q.grow!.order?.units ?? [], ...more.map((kind) => ({ kind, n: 1 }))], p.s.unlocks, sizeOf(def, q), roomContext(p.s, p.rules, q, p.world.view));
+    return growRoom(def.grows!, q.grow!.done, [...q.grow!.order?.units ?? [], ...more.map((kind) => ({ kind, n: 1 }))], unlocks, sizeOf(def, q), roomContext(p.s, p.rules, q, p.world.view));
   }
 
   protected why = (q: Placed, kind: string): GrowWhy | undefined => this.room(q).kinds.find((k) => k.id === kind)?.why;
