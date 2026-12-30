@@ -9,3 +9,8 @@ iso-game/map/tests/building_actions.json
 libs/engine/generator/city/tests/city_golden.json
 apps/home/.agent/**/*.json
 deno.lock
+# The 58 quarter files a script writes from libs/engine/generator/building/grow/quarters (the 4 house files are made by hand).
+iso-config/building-config/grow_*.json
+iso-config/generator-building-graph/grow_*.json
+!iso-config/building-config/grow_house*.json
+!iso-config/generator-building-graph/grow_house*.json
