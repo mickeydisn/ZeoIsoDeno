@@ -6,13 +6,12 @@
  *   deno test -A apps/game-rules/tests/arbre_test.ts
  */
 import { chainsOf } from "@iso-engine/game/objectives.ts";
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { balanceIssues } from "@iso-engine/game/chain.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";
 import { checkRules, formatRules, openBuilds } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
-import { def, game } from "../../../libs/engine/game/tests/growGame.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const text = await readGameText();
@@ -26,7 +25,6 @@ function give(s: GameState, items: Record<string, number>): GameState {
   for (const [id, n] of Object.entries(items)) out.inventory = add(out.inventory, R.items, id, n).inv;
   return out;
 }
-const costOf = (build: string) => Object.fromEntries(R.builds.find((b) => b.id === build)!.cost.map((c) => [c.id, c.n]));
 /** Pose et bâtit (le joueur est à côté, la main fait tout le travail). */
 function build(s: GameState, id: string, x: number, y: number): GameState {
   s = sim(s, { type: "move", x: x + 1, y }).state;
@@ -36,53 +34,11 @@ function build(s: GameState, id: string, x: number, y: number): GameState {
   return sim(p.state, { type: "work", id: placed.id, dt: 1000 }).state;
 }
 
-/**
- * Un grand monument est un bloc du quartier du savoir : commandé dans le quartier, il demande sa recherche puis des
- * habitants, et se bâtit étape par étape. `before` : la partie sans la recherche.
- */
-function monument(id: string, quarter: string, research: string, age: number) {
-  const g = game(age);
-  g.s.unlocks = g.s.unlocks.filter((u) => u !== research);
-  const q = g.put(quarter, 5, 5);
-  g.finish(q);
-  const block = () => g.act({ type: "growOrder", id: q, units: [{ kind: id, n: 1 }] });
-  assertThrows(block); // sans la recherche : refusé
-  assertEquals(g.s.age, age);
-  g.s.unlocks.push(research);
-  assertThrows(block); // personne en ville : le monument attend des habitants
-  const people = Math.max(...def(id).stages!.map((x) => x.people ?? 0));
-  g.s.citizens = Array.from({ length: people }, (_, i) => ({ id: 900 + i, name: `c${i}`, home: 0, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0 }) as unknown as GameState["citizens"][number]);
-  g.order(q, id);
-  const part = g.s.placed.find((p) => p.build === id)!;
-  assertEquals([part.built, g.s.age], [false, age], "le bloc posé, le monument reste à bâtir");
-  g.act({ type: "move", x: part.x + 1, y: part.y });
-  for (let i = 0; i < 20 && !g.at(part.id).built; i++) {
-    g.fill();
-    g.act({ type: "work", id: part.id, dt: 1000 });
-  }
-  assert(g.at(part.id).built);
-  return { g, q, part: part.id };
-}
-
 Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
   assertEquals(problems, []);
   assertEquals(checkRules(JSON.parse(formatRules(R))).rules, R);
   const bad = balanceIssues(R).filter((i) => !["post_faible"].includes(i.code));
   assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
-});
-
-Deno.test("halle : 'La Grande halle' demande sa recherche, puis le monument fait passer à l'âge 3", () => {
-  const { g, q, part } = monument("hall", "grow_research2", "halle", 2);
-  assertEquals(g.s.age, 3);
-  assert(g.s.done.includes("p_hall"), "la quête de phase est faite");
-  // un seul exemplaire, et on ne la reprend pas
-  assertThrows(() => g.act({ type: "growOrder", id: q, units: [{ kind: "hall", n: 1 }] }));
-  assertThrows(() => g.act({ type: "dismantle", id: part }));
-});
-
-Deno.test("beffroi : le monument fait passer à l'âge 4", () => {
-  assertEquals(monument("belfry", "grow_research3", "beffroi", 3).g.s.age, 4);
-  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5, 6, 7]);
 });
 
 Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {

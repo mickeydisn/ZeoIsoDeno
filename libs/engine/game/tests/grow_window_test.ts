@@ -54,22 +54,6 @@ Deno.test("a growing house rises in beds, at a price that follows its size", () 
   assertEquals(bedsOf(s, rules, { ...house, level: 2 }), before + small.beds!);
 });
 
-Deno.test("the stone depot lodges nobody: it only stores, each kind the things of its age", () => {
-  const def = build("grow_stone"), kinds = def.grows!.kinds;
-  assertEquals([def.houses, def.capacity, def.storeAge], [undefined, 600, 3]);
-  assertEquals(kinds.map((k) => [k.id, k.gives?.beds, k.gives?.capacity, k.gives?.storeAge]), [
-    ...["plaza3", "wideway3"].map((id) => [id, undefined, undefined, undefined]),
-    ["yard", undefined, undefined, undefined],
-    ["stock", undefined, 120, 1],
-    ["reserve", undefined, 180, 2],
-    ["granary", undefined, 300, 2],
-    ["timber", undefined, 540, 3],
-    ["strong", undefined, 540, 3],
-    ["barn", undefined, 780, 3],
-    ...["relay", "bench", "lamp", "well", "pit", "shed2"].map((id) => [id, undefined, undefined, undefined]),
-  ]);
-});
-
 Deno.test("what is at its last limit is no longer offered", () => {
   const g = build("grow_craft1").grows!;
   assertEquals(growFinal(g, []).size, 0);

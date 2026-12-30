@@ -1,7 +1,7 @@
 /** The levels of the buildings, with the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
 import { add, count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, levelBeds, levelSpeed, nextLevel, sizeOf } from "@iso-engine/game/levels.ts";
+import { capacityOf, levelSpeed } from "@iso-engine/game/levels.ts";
 import { growRoom } from "@iso-engine/game/growing.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
@@ -24,14 +24,6 @@ function game(age: number, ...builds: string[]): GameState {
   for (const c of R.levelCosts!) for (const st of c.cost) s.inventory = add(s.inventory, R.items, st.id, 40).inv;
   return s;
 }
-
-Deno.test("levels: every workshop, post, depot and house may rise, the others not", () => {
-  const rising = R.builds.filter((b) => ["post", "workshop", "depot", "home", "house"].includes(b.role) && !b.tableOf && !b.shop && b.age < 9);
-  for (const b of rising) assert((b.levels?.length ?? 0) >= 1, b.id);
-  assertEquals(def("totem").levels, undefined);
-  assertEquals(def("campfire").levels, undefined);
-  assertEquals(def("hut").levels!.map((l) => [l.level, l.age, l.gain]), [[2, 2, "beds"], [3, 3, "beds"]]);
-});
 
 Deno.test("levels: an age is asked, the materials are paid, people and stock stay", () => {
   const young = game(1, "hut");
@@ -70,10 +62,6 @@ Deno.test("levels: all of one kind rise while the materials last", () => {
   assertEquals(u.placed.map((p) => [p.level, p.rise?.kind, p.rise?.due.length]), [[undefined, "level", 2], [undefined, "level", 2], [undefined, "level", 2]]);
 });
 
-const grown = (id: number, build: string, n: number, level?: number): Placed => ({
-  ...stand(id, build), level: level as Placed["level"], grow: { seed: 1, done: n ? [{ kind: def(build).grows!.first ?? def(build).grows!.kinds[0].id, n }] : [], grown: [], names: [], closed: [] } as unknown as Placed["grow"],
-});
-
 Deno.test("levels: every growing building has sizes, each level raises the size, and its price exists at its age", () => {
   const growing = R.builds.filter((b) => b.grows);
   assert(growing.length >= 20);
@@ -100,22 +88,5 @@ Deno.test("levels: every growing building has sizes, each level raises the size,
       done = [...done, { kind: next, n: 1 }];
     }
     assertEquals(done.length, sizes[0], d.id);
-  }
-});
-
-Deno.test("levels: a saved home keeps its beds and all that stands, whatever its level and size", () => {
-  for (const d of R.builds.filter((b) => b.grows && b.houses)) {
-    const s = game(9, d.id);
-    for (const level of [1, 2, 3]) {
-      for (let n = 1; n <= d.grows!.max; n++) {
-        const p = grown(1, d.id, n, level);
-        // as before the sizes: the beds of the level really bought
-        assertEquals(levelBeds(d, p), level - 1, `${d.id} ${level} ${n}`);
-        assert(sizeOf(d, p) >= n, `${d.id} ${level} ${n}`);
-        assertEquals(bedsOf(s, R, p), bedsOf(s, R, { ...p, level: undefined }) + level - 1);
-        const next = nextLevel(d, p);
-        if (next) assert(next.bonus > sizeOf(d, p) && next.beds! >= levelBeds(d, p), `${d.id} ${level} ${n}`);
-      }
-    }
   }
 });

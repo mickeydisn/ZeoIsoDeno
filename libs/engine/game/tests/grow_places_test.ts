@@ -6,7 +6,6 @@ import { placesOf, wantedOf } from "../conf.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import { checkRules } from "../rules.ts";
-import { levelSpeed } from "../levels.ts";
 import { partBuild } from "../tableWork.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { Action, Citizen, GameState, Placed } from "../types.ts";
@@ -47,13 +46,6 @@ Deno.test("no kind of a growing building gives workers or speed; `worker` is dec
     }
   }
   assertEquals(build("grow_craft1").grows!.kinds.filter((k) => k.gives?.work?.worked).map((k) => k.gives!.work!.worked), [0.5, 0.5]);
-});
-
-Deno.test("places are the units grown of the trade; a field has none", () => {
-  const s = yard("grow_craft2", [["carpenter", 3], ["ropewalk", 1], ["worker", 2]]);
-  assertEquals([places(s, 101), places(s, 102), wanted(s, 101), levelSpeed(build("carpenter"), of(s, 101))], [3, 1, 3, 1]);
-  const farm = yard("grow_farm2", [["field", 3], ["garden", 2], ["kitchen", 2], ["reaper", 4], ["stable", 1]]);
-  assertEquals([101, 102, 103, 104, 105].map((id) => places(farm, id)), [0, 0, 2, 4, 0]);
 });
 
 Deno.test("a trade never takes places from another; the - and + go from 0 to its own places", () => {

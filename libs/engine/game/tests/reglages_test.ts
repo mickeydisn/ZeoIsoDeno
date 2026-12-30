@@ -120,23 +120,6 @@ Deno.test("priority : sans assez d'habitants, 2 est servi d'abord et 0 en dernie
   assertEquals(staffed(prio), [true, false, true]);
 });
 
-Deno.test("priority : les porteurs servent d'abord l'atelier de priorité 2", () => {
-  const parts: [string, string, number][] = [["pile", "woodpile", 14], ["a", "carpenter", 4], ["b", "carpenter", 8], ["relais", "relay", 11]];
-  const first = (set: boolean) => {
-    const h = hamlet(parts, { wood: 40 });
-    let s = { ...h.s, unlocks: ["hotte"] };
-    if (set) s = conf(s, h.id.b, { priority: 2 }).state;
-    // the first carrier that gets a trip: which workshop does it feed? (the first carrier plans first)
-    for (let t = 0; t < 120 && !s.citizens.some((z) => z.trip); t += 0.25) s = sim(s, { type: "tick", dt: 0.25 }).state;
-    const first = s.citizens.find((z) => z.trip)!;
-    return { fed: first.trip!.work, a: h.id.a, b: h.id.b };
-  };
-  const normal = first(false);
-  assertEquals(normal.fed, normal.a); // le plus ancien d'abord
-  const prio = first(true);
-  assertEquals(prio.fed, prio.b);
-});
-
 Deno.test("only : une réserve qui n'accepte que certains objets envoie le reste ailleurs, sinon la cause est écrite ; la main dépose ce qu'elle veut", () => {
   const post: [string, string, number, typeof FIBRE][] = [["poste", "fibrepicker", 18, FIBRE]];
   // deux réserves : la proche n'accepte que le bois

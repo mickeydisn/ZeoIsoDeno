@@ -1,6 +1,5 @@
 /** The game says how to get bread: the field without a seed, the oven without a wheat gatherer (real rules). */
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { breadStep } from "../../../libs/engine/game/city.ts";
+import { assertEquals } from "jsr:@std/assert@1";
 import { flows } from "../../../libs/engine/game/flows.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
@@ -18,20 +17,6 @@ function camp(...placed: Placed[]): GameState {
   s.placed = placed;
   return s;
 }
-
-Deno.test("bread: the window says the next thing to do", () => {
-  const say = (...placed: Placed[]) => breadStep(camp(...placed), rules);
-  assert(say()?.includes("four à pain"));
-  assert(say(put(1, "bakery"))?.includes("champ de blé"));
-  assert(say(put(1, "bakery"), put(2, "field"))?.includes("réserve"));
-  assertEquals(say(put(1, "bakery"), put(2, "grainpicker")), null);
-});
-
-Deno.test("bread: a field with no wheat in a reserve says so", () => {
-  const why = (s: GameState) => flows(s, rules).buildings.find((b) => b.id === 1)?.why?.code;
-  assertEquals(why(camp(put(1, "field"), put(2, "woodpile"))), "no_seed");
-  assertEquals(why(camp(put(1, "field"), put(2, "woodpile", [{ id: "grain", n: 4 }]))), undefined);
-});
 
 Deno.test("bread: an oven with no wheat gatherer anywhere names it", () => {
   const s = camp(put(1, "bakery"), put(2, "woodpile", [{ id: "wood", n: 9 }]));

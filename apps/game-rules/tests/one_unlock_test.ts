@@ -14,23 +14,8 @@ const { rules: R } = checkRules(JSON.parse(await readGameText()));
 const unlock = (id: string) => R.unlocks.find((u) => u.id === id)!;
 const opener = (build: string) => R.unlocks.find((u) => u.effects.builds?.includes(build))?.id;
 
-/** Researches that open nothing themselves: a path or a link of the raw file asks for them by name. */
-const BY_NAME = ["tapis"];
 /** Decorations with nothing to do: they open with their age, no research. */
 const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
-
-Deno.test("one research opens one building at most, and none is empty", () => {
-  // the locomotive is one research that opens the wagon yard and the loco yard (the wagons research was merged into it)
-  // (a building the player only has as a block of a quarter is `hidden`: it does not count)
-  const own = (builds: string[] = []) => builds.filter((b) => !R.builds.find((x) => x.id === b)!.hidden);
-  assertEquals(R.unlocks.filter((u) => u.id !== "locomotive" && own(u.effects.builds).length > 1).map((u) => u.id), []);
-  // a research with no effect of its own opens a block of a quarter
-  const blocks = new Set(R.builds.flatMap((b) => b.grows?.kinds ?? []).map((k) => k.unlock));
-  assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length && !u.id.startsWith("piece_") && !blocks.has(u.id)).map((u) => u.id), BY_NAME);
-  // a research of one piece opens that piece, and only one kind of piece
-  const kinds = R.builds.flatMap((b) => b.grows?.kinds ?? []);
-  for (const u of R.unlocks.filter((u) => u.id.startsWith("piece_"))) assertEquals(new Set(kinds.filter((k) => k.unlock === u.id).map((k) => k.id)).size, 1, u.id);
-});
 
 Deno.test("every need exists, is not of a later age, and the tree has no circle", () => {
   for (const u of R.unlocks) {

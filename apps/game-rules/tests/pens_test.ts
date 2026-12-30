@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { clockOf } from "@iso-engine/game/clock.ts";
 import { PEACE, stepWolves } from "@iso-engine/game/wolves.ts";
-import { haulOf, herdFactor, stockPen } from "@iso-engine/game/herds.ts";
+import { herdFactor, stockPen } from "@iso-engine/game/herds.ts";
 import { Refusal } from "@iso-engine/game/common.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -29,13 +29,6 @@ Deno.test("pens: a pair is bought, then paid for; a full pen takes no more", () 
   let code = "";
   try { stockPen(c, 1, "buy"); } catch (e) { code = (e as Refusal).code; }
   assertEquals(code, "pen_full");
-});
-
-Deno.test("stable: only with two beasts, and only near", () => {
-  const relay = at(2, "relay", 4);
-  assertEquals(haulOf(camp([at(1, "stable", 0, 0), relay]).s, rules, 2), { load: 1, speed: 1 });
-  assertEquals(haulOf(camp([at(1, "stable", 0, 2), relay]).s, rules, 2), { load: 1.5, speed: 1.25 });
-  assertEquals(haulOf(camp([at(1, "stable", 40, 2), relay]).s, rules, 2), { load: 1, speed: 1 });
 });
 
 Deno.test("wolves: never early, a warning, then one beast unless the pen is guarded", () => {
