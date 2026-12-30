@@ -197,9 +197,6 @@
 .build-ui .veil { pointer-events: auto; z-index: 3; }
 @media (max-height: 700px) { .front { min-height: 196px; } .piece-card { min-height: 104px; } .piece-card .shot { height: 40px; } .piece-card .shot canvas { max-height: 40px; } .zone { min-height: 126px; } }
 @media (max-height: 480px) {
-  .build-ui::before, .build-ui::after { content: none; }
-  .build-ui footer { left: auto; width: min(360px, 48vw); }
-  .build-ui header { right: auto; width: min(360px, 44vw); }
   .piece-card .shot, .lead { display: none; }
   .piece-card { min-height: 60px; }
   .zone { min-height: 60px; }

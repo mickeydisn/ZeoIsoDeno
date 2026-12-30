@@ -38,11 +38,11 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 
 .world { position: absolute; inset: 0; pointer-events: none; }
 .busy { display: flex; align-items: center; gap: 10px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; padding: 10px 18px; border-radius: 16px; background: var(--panel); color: var(--gold); font-size: 16px; text-align: center; }
-.hint { top: auto; bottom: calc(var(--bottom) + 226px); transform: translateX(-50%); font-size: 14px; color: var(--ink); }
+.hint { top: auto; bottom: calc(var(--bottom) + var(--free) + 48px); transform: translateX(-50%); font-size: 14px; color: var(--ink); }
 /* the same in all the games: the colour of the game, the points, a row of small facts under them, one line that says what to do */
 .world[data-kind="dungeon"] { --own: var(--dungeon); --low: #3f3070; } .world[data-kind="mission"] { --own: var(--mission); --low: #17522f; } .world[data-kind="fire"] { --own: var(--fire); --low: #7f2c0e; } .world[data-kind="haul"] { --own: var(--haul); --low: #173f73; } .world[data-kind="feast"] { --own: var(--feast); --low: #6e2146; } .world[data-kind="arena"] { --own: var(--arena); --low: #7a5008; }
-.facts { position: absolute; top: calc(var(--top) + 60px); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; padding: 0; min-height: 0; background: none; font-size: 14px; white-space: nowrap; }
-.fact { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px 0 9px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--own); font-weight: 800; font-variant-numeric: tabular-nums; }
+.facts { display: flex; gap: 5px; font-size: 14px; white-space: nowrap; }
+.fact { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px 0 7px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--own); font-weight: 800; font-variant-numeric: tabular-nums; }
 .fact .glyph { width: 17px; height: 17px; color: var(--dim); }
 .fact .glyph.heart { color: #ff6a5d; }
 .fact:has(.lit), .fact.warm { color: var(--gold); }
@@ -51,27 +51,35 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 /* the finger that leads the player: where it was put down, and where it is */
 .stick { position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
 .stick i { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
-/* the top of a game: the pause on the left, the points in the middle, the stars as they stand and the relic on the right */
+/* the top of a game, one thin line: the pause, the points, how it stands; the relic and the stars at the right. Upright, how it stands comes under it */
+.top-line { position: absolute; top: var(--top); left: var(--left); right: var(--right); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.top-line .facts, .top-line .aims { order: 1; flex: 0 0 100%; }
+.top-line .goals, .dawn { margin-left: auto; }
+.scent ~ .goals { margin-left: 0; }
+.scent { margin-left: auto; }
+/* what to do now: over the thumbs, where nothing of the way is hidden */
+.world { --free: 226px; } .world[data-kind="haul"] { --free: 150px; } .world[data-kind="feast"] { --free: 24px; }
+.now-line { position: absolute; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + var(--free)); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .back, .quick { background: var(--panel); box-shadow: 0 3px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
-.back { position: absolute; top: var(--top); left: var(--left); }
+.top-line .back { width: 48px; height: 48px; min-width: 0; min-height: 48px; border-radius: 16px; }
 .title { position: absolute; top: var(--top); left: 86px; right: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; text-align: center; text-shadow: 0 2px 6px #000; }
 .title b { font-size: 19px; line-height: 1.15; }
 .title small { color: var(--gold); letter-spacing: 2px; }
-.goals { position: absolute; top: var(--top); right: var(--right); display: flex; flex-direction: column; gap: 5px; padding: 7px 6px; border-radius: 16px; background: var(--panel); }
+.goals { display: flex; gap: 3px; padding: 6px 8px; border-radius: 16px; background: var(--panel); }
 .goals i { width: 20px; height: 20px; color: #615c74; transition: color .3s; }
 .goals i.sure { color: var(--gold); }
 .goals i.lost { color: #000; opacity: .55; }
-.scent { position: absolute; top: calc(var(--top) + 94px); right: var(--right); width: 32px; height: 38px; border-radius: 14px; background: var(--panel); }
-.scent i { position: absolute; left: 6px; top: 9px; width: 20px; height: 20px; color: #615c74; }
+.scent { position: relative; flex: none; width: 32px; height: 32px; border-radius: 16px; background: var(--panel); }
+.scent i { position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; color: #615c74; }
 .scent i + i { color: #ffd24a; clip-path: inset(var(--near, 100%) 0 0 0); }
 .scent.hot { animation: ready .4s ease-in-out infinite alternate; }
 .scent.got { background: #8a6410; }
-.score { position: absolute; top: var(--top); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; min-width: 122px; padding: 0 18px; border-radius: 25px; background: linear-gradient(var(--own), var(--low)); box-shadow: 0 3px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); pointer-events: none; }
-.score b { font-size: 28px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 2px rgba(0, 0, 0, .4); transition: transform .12s, color .12s; }
+.score { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; min-width: 76px; padding: 0 14px; border-radius: 20px; background: linear-gradient(var(--own), var(--low)); box-shadow: 0 3px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); pointer-events: none; }
+.score b { font-size: 23px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 2px rgba(0, 0, 0, .4); transition: transform .12s, color .12s; }
 .score.up b { color: #ffe14d; transform: scale(1.14); }
-.score .times { padding: 1px 9px; border-radius: 10px; background: #ffd23c; color: #1d1d1f; font-size: 18px; font-weight: 800; }
+.score .times { padding: 1px 7px; border-radius: 10px; background: #ffd23c; color: #1d1d1f; font-size: 16px; font-weight: 800; }
 .score .times.top { background: #ff7a2e; color: #fff; }
-.quick { position: absolute; top: calc(var(--top) + 76px); left: var(--left); }
+.quick { position: absolute; top: calc(var(--top) + 90px); right: var(--right); }
 .quick.on { background: var(--gold); color: #1d1d1f; }
 /* before a game: what it is, and one large button */
 .ready { position: absolute; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 8px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -91,7 +99,7 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .boost { padding: 3px 9px 5px; border-radius: 10px; background: var(--panel); font-size: 12px; }
 .boost em { font-style: normal; }
 .boost i { display: block; height: 3px; margin-top: 2px; border-radius: 2px; }
-.foes { position: absolute; top: calc(var(--top) + 98px); left: 50%; width: min(420px, 100vw - 180px); transform: translateX(-50%); text-align: center; pointer-events: none; font-size: 15px; text-shadow: 0 1px 4px #000; }
+.boss { position: absolute; top: calc(var(--top) + 88px); left: 50%; width: min(420px, 100vw - 28px); transform: translateX(-50%); text-align: center; pointer-events: none; font-size: 15px; text-shadow: 0 1px 4px #000; }
 .boss .life { height: 20px; margin-top: 4px; }
 .boss .life i { background: #e0523f; }
 .boss.wild .life i { background: #ff9a2e; }
@@ -108,9 +116,8 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .blow .glyph { width: 44px; height: 44px; }
 .blow.roll .glyph { width: 36px; height: 36px; }
 /* a mission: what one has under the title, how the guards are; before it, who they are */
-.alert { position: absolute; top: calc(var(--top) + 100px); left: 50%; transform: translateX(-50%); }
-.alert, .count { width: max-content; max-width: calc(100vw - 172px); margin: 0 auto; padding: 5px 14px; border-radius: 14px; background: rgba(20, 19, 26, .78); font-size: 14px; font-weight: 700; color: #9dffb4; text-shadow: none; }
-.count { margin-top: 2px; color: var(--ink); }
+.alert, .count { width: max-content; max-width: 100%; padding: 5px 14px; border-radius: 14px; background: rgba(20, 19, 26, .78); font-size: 14px; font-weight: 700; text-align: center; color: #9dffb4; text-shadow: none; }
+.count { color: var(--ink); }
 .alert:empty, .count:empty { display: none; }
 .alert.curious { color: #ffd23c; }
 .alert.alarm { background: #c9372a; color: #fff; font-size: 15px; text-shadow: none; }
@@ -130,16 +137,13 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .freight { position: absolute; inset: 0; pointer-events: none; }
 .shout .bad b { color: #ff9a8a; }
 .shout .bad span { color: #fff; }
-.feast-ui .task { white-space: nowrap; font-size: 15px; }
-.freight .bar { position: absolute; top: calc(var(--top) + 60px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.freight .facts { position: static; transform: none; }
 .clock { min-width: 42px; font-size: 19px; line-height: 1; text-align: center; }
 .clock.low { color: #ff6a5d; animation: ready .4s ease-in-out infinite alternate; }
 .steps { display: flex; gap: 4px; }
 .steps i { width: 9px; height: 9px; border-radius: 50%; background: #1d1d1f; }
 .steps .done { background: #5dff8f; }
 .steps .now { background: var(--gold); transform: scale(1.35); }
-.task { display: flex; align-items: center; gap: 8px; max-width: 94vw; padding: 5px 16px; border-radius: 18px; background: rgba(20, 19, 26, .86); color: #ffd23c; font-size: 16px; font-weight: 700; animation: rises .25s; }
+.task { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 14px; border-radius: 18px; background: rgba(20, 19, 26, .86); color: #ffd23c; font-size: 15px; font-weight: 700; animation: rises .25s; }
 .task.put { color: #5dff8f; }
 .task.fix { color: #ff9a7a; }
 .task.makes { color: #ffb04a; }
@@ -172,14 +176,12 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .act:active, .act.can:active { transform: translateY(5px) scale(.96); animation: none; box-shadow: none; }
 @keyframes pops { from { opacity: 0; scale: .2; } }
 @keyframes shouts { 0% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; transform: scale(1.12); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
-.world[data-kind="haul"] .hint { bottom: calc(var(--bottom) + 160px); }
 @media (max-width: 420px) { .steps { gap: 3px; } .steps i { width: 7px; height: 7px; } }
-/* a narrow or a low screen: « Recommencer » leaves the thumb its buttons */
 /* a narrow screen: the life and the water beside the round buttons, not under them */
-@media (max-width: 560px) { .hero, .tank.wide { left: calc(var(--left) + 4px); width: calc(100vw - 172px); max-width: 260px; transform: none; } .boosts { justify-content: flex-start; } .fact { padding: 0 8px 0 6px; font-size: 13px; } }
+@media (max-width: 560px) { .hero, .tank.wide { left: calc(var(--left) + 4px); width: calc(100vw - 172px); max-width: 260px; transform: none; } .boosts { justify-content: flex-start; } .fact { font-size: 13px; } }
+/* a small phone: how one walks is told over the player */
+@media (max-height: 700px) { .hint { top: calc(var(--top) + 98px); bottom: auto; } }
 @media (max-height: 480px) {
-  .world[data-kind="haul"] .hint { display: none; }
-  .hint { bottom: calc(var(--bottom) + 52px); }
   .blow { width: 86px; height: 86px; } .blow.roll { width: 74px; height: 74px; bottom: calc(var(--bottom) + 112px); } .blow.wave { bottom: calc(var(--bottom) + 114px); }
   .shout { top: 24%; }
   .brief { max-height: calc(100vh - 170px); }

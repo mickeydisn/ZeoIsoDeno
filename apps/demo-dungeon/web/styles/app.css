@@ -262,18 +262,10 @@ summary { padding: 18px 8px; text-align: center; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .final, .final .postcard, .late, .medals .late, .rises, .quest .main { animation: none; } }
 /* what starts the game is always in sight */
 .sheet > .go { position: sticky; bottom: 0; box-shadow: 0 5px 0 var(--deep), 0 -3px 8px 3px #2a2834; }
-/* a low screen: the six games in one row */
+/* a low screen */
 @media (max-height: 480px) {
-  .col { max-width: 720px; }
-  .games { grid-template-columns: repeat(6, 1fr); }
-  .game b { font-size: 14px; }
-  .game small { display: none; }
-  .ways { max-width: 720px; } .chip { min-height: 56px; flex-direction: row; gap: 6px; }
-  .tabs button { min-height: 50px; flex-direction: row; gap: 8px; }
-  .tabs em { left: auto; right: 6px; }
   .sheet, .final { width: min(620px, 100%); }
   .sheet > .go { position: sticky; bottom: -4px; min-height: 54px; }
-  .game { aspect-ratio: 4 / 3; }
   .col { gap: 10px; }
   .acts { grid-template-columns: 2fr 1fr 1fr; }
   .acts .main, .acts button:last-child:nth-child(even) { grid-column: auto; }

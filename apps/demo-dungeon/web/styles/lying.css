@@ -1,0 +1,65 @@
+/* A window that lies (a phone on its side, a computer): what is over and under the page upright goes to its sides here, so that all of the height is left. After the other styles. The view knows it too: `before` in main.ts, `room` in decks/panel.ts. */
+@media (orientation: landscape) {
+  /* a game: all of the top is one line, from the left */
+  .world { --free: 78px; } .world[data-kind="mission"], .world[data-kind="haul"], .world[data-kind="feast"] { --free: 4px; }
+  .top-line { flex-wrap: nowrap; }
+  .top-line .facts, .top-line .aims { order: 0; flex: 0 1 auto; }
+  .now-line { left: 190px; right: 190px; }
+  /* (how one walks is told over the player, who is nearer to the bottom here) */
+  .hint { top: calc(var(--top) + 54px); bottom: auto; }
+  .quick { top: calc(var(--top) + 50px); }
+  .boss { top: calc(var(--top) + 54px); left: var(--left); width: 280px; transform: none; text-align: left; }
+  .grand-hud .body { bottom: calc(var(--bottom) + 4px); }
+  /* before a game: the place on the left, the card and the button on the right */
+  .title { left: calc(var(--left) + 62px); right: auto; align-items: flex-start; min-height: 48px; text-align: left; }
+  .ready { left: auto; width: min(400px, 46vw - 28px); }
+  .brief { max-height: calc(100vh - 150px); }
+  .intro section { width: min(760px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+  .intro section > div:only-of-type, .intro p, .intro .go { grid-column: 1 / -1; }
+
+  /* the menus: a column on the left with what is at the top and at the bottom upright, the page beside it */
+  .app { display: grid; grid-template: auto auto 1fr / calc(var(--left) + 204px) minmax(0, 1fr); }
+  .topbar { flex-wrap: wrap; gap: 10px; padding: var(--top) 14px 8px var(--left); }
+  .topbar .me { flex: 1 0 100%; }
+  .topbar .purse { margin-right: auto; }
+  .topbar h1 { flex: 1 0 calc(100% - 70px); font-size: 20px; }
+  .ways { grid-area: 2 / 1; flex-direction: column; padding: 0 14px 0 var(--left); }
+  .chip { flex: none; min-height: 52px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 4px 12px; text-align: left; }
+  .tabs { grid-area: 2 / 1; flex-direction: column; justify-content: flex-start; padding: 0 14px 0 var(--left); background: none; }
+  .tabs button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 52px; font-size: 16px; }
+  .tabs em { left: auto; right: 10px; top: 16px; }
+  .page { grid-area: 1 / 2 / -1 / 3; padding: max(14px, var(--top)) var(--right) 18px 8px; background: rgba(0, 0, 0, .16); }
+  .col, .app:not([data-game=""]) .col { max-width: 860px; }
+  /* the first page is seen whole: the arena on the left, the games on the right */
+  .col:has(> .games) { height: 100%; max-height: 640px; min-height: 300px; margin: auto; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px 14px; }
+  .front { grid-row: 1 / -1; min-height: 0; }
+  .col h2.win { margin: 0; font-size: 14px; }
+  .games, .front ~ .games { grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr; gap: 10px; min-height: 0; }
+  .game, .front ~ .games .game { aspect-ratio: auto; min-height: 0; }
+  .ways.sight { grid-area: auto; flex-direction: row; } .sight .chip { flex: 1 1 0; }
+  .toast { top: var(--top); }
+
+  /* an arena being built: all of its menus on the right */
+  .build-ui { --wide: min(400px, 46vw); }
+  .build-ui::before { inset: 0 0 0 auto; width: calc(var(--wide) + var(--right) + 14px); height: auto; background: rgba(20, 18, 28, .82); }
+  .build-ui::after { content: none; }
+  .build-ui header, .build-ui footer { left: auto; width: var(--wide); }
+}
+/* the same on a phone: smaller, for all of it to be seen */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root { --bottom: max(14px, env(safe-area-inset-bottom)); }
+  .topbar .sq, .build-ui .sq { width: 46px; height: 46px; min-height: 46px; }
+  .front h1 { font-size: 22px; } .front p { font-size: 13px; }
+  .game small, .game.mine .share { display: none; }
+  .game b, .game.mine b { font-size: 15px; }
+  .game .sign { top: 6px; left: 6px; padding: 5px; border-radius: 10px; }
+  .front ~ .games .game { padding: 4px 9px 7px; }
+  .ready .sq { width: 58px; height: 58px; min-height: 58px; } .ready .go { min-height: 58px; font-size: 19px; }
+  .brief { max-height: calc(100vh - 110px); padding: 10px 12px; }
+  .sheet { max-height: calc(100% - 12px); } .sheet .sq { width: 46px; height: 46px; min-height: 46px; } .switch { min-height: 54px; }
+  .intro { padding: 10px; } .intro section { gap: 8px 16px; padding: 12px 14px; } .intro .go { min-height: 50px; }
+  .intro section > div, .intro ul { gap: 6px; } .intro li { min-height: 40px; padding-block: 3px; } .intro h2 { font-size: 17px; }
+  .build-ui header, .build-ui footer { gap: 6px; }
+  .meets > div { min-height: 0; padding: 5px 2px; } .meets span { display: none; }
+  .deeds > *, .build-ui .says, .modes button { min-height: 46px; }
+}

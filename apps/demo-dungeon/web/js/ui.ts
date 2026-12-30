@@ -105,7 +105,6 @@ export class Ui {
   private bossBar = h("i", {});
   private boss = h("div", { class: "boss" }, this.bossName, h("div", { class: "life" }, this.bossBar));
   private count = h("div", { class: "count" });
-  private foes = h("div", { class: "foes" }, this.boss, this.count);
   private blow = round("", "sword", "Frapper");
   private roll = round("roll", "roll", "Esquiver");
   /** The edges of the screen, red when the player is struck. */
@@ -181,9 +180,11 @@ export class Ui {
     });
     this.haul = new HaulPanel(act.strike);
     this.hud = new GrandPanel(act.strike, act.dodge);
-    this.shown = { dungeon: [this.bout, this.hero, this.foes, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.score], feast: [this.feast.el, this.score] };
-    this.world.append(this.hurt, this.stop, this.title, ...new Set(Object.values(this.shown).flat()), ...this.common, this.busy, this.hint, this.ready, this.rest, this.end, this.building.panel.el);
-    this.world.insertBefore(this.hud.el, this.stop);
+    this.shown = { dungeon: [this.bout, this.hero, this.boss, this.count, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.haul.facts, this.haul.task, this.score], feast: [this.feast.el, this.feast.facts, this.feast.task, this.score] };
+    // one line at the top: the pause, the points, how it stands; and one at the bottom: what to do now
+    const top = h("div", { class: "top-line" }, this.stop, this.score, this.bout, this.spy, this.fire, this.haul.facts, this.feast.facts, ...this.hud.top, this.gem, this.stars);
+    const now = h("div", { class: "now-line" }, this.count, this.alert, this.news, this.haul.task, this.feast.task), placed = [...top.children, ...now.children];
+    this.world.append(this.hurt, this.hud.el, top, now, this.title, ...[...new Set(Object.values(this.shown).flat()), ...this.common].filter((el) => !placed.includes(el)), this.busy, this.hint, this.ready, this.rest, this.end, this.building.panel.el);
     this.building.panel.el.hidden = true;
     for (const el of [this.blow, this.jet]) {
       el.addEventListener("pointerdown", () => act.strike(true));
@@ -209,7 +210,7 @@ export class Ui {
 
   /** The place chosen is made, in another way each time. */
   private create(place: Place, pick: Choice): void {
-    this.great = null, this.hud.el.hidden = true;
+    this.great = null, this.hud.hidden = true;
     this.place = place, this.pick = pick;
     this.app.hide(), this.world.hidden = false, this.world.dataset.kind = place.game;
     if (place.game === "dungeon") for (const { id, el } of this.boosts) el.firstElementChild!.textContent = boostName(id, place.id as DungeonId);
@@ -225,7 +226,7 @@ export class Ui {
   /** Out of the place, back on the path it is on. */
   private leave(): void {
     this.act.home(), this.walks = false, this.world.hidden = true;
-    this.hud.close(), this.hud.el.hidden = true;
+    this.hud.close(), this.hud.hidden = true;
     const great = !!this.great;
     this.great = null;
     this.app.show(great ? "arena" : this.place.game);
@@ -286,7 +287,8 @@ export class Ui {
   }
   /** The card is there: nothing else is pressed. */
   private over(): void {
-    for (const el of [...Object.values(this.shown).flat(), ...this.common, this.hud.el, this.stop, this.hint]) el.hidden = true;
+    for (const el of [...Object.values(this.shown).flat(), ...this.common, this.stop, this.hint]) el.hidden = true;
+    this.hud.hidden = true;
     this.walks = false, this.hurt.style.opacity = "0", this.end.hidden = false;
     // (a finger that still strikes presses no button of the card)
     this.end.classList.add("fresh"), setTimeout(() => this.end.classList.remove("fresh"), 500);
@@ -313,7 +315,7 @@ export class Ui {
 
   // ---- an arena being built (decks/build.ts)
   private builds(save: ArenaSave): void {
-    this.great = null, this.hud.el.hidden = true;
+    this.great = null, this.hud.hidden = true;
     this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "arena";
     for (const el of [...Object.values(this.shown).flat(), ...this.common, this.busy, this.hint, this.ready, this.rest, this.end, this.stop, this.title]) el.hidden = true;
     this.walks = false, this.building.panel.el.hidden = false;
@@ -347,8 +349,9 @@ export class Ui {
     this.hint.hidden = this.rest.hidden = this.end.hidden = true;
     this.title.hidden = this.walks, this.ready.hidden = s !== "ready";
     this.stop.replaceChildren(glyph(this.walks ? "pause" : "close")), this.stop.hidden = false, this.stop.setAttribute("aria-label", this.walks ? "Pause" : "Quitter");
-    for (const el of [...Object.values(this.shown).flat(), ...this.common, this.hud.el]) el.hidden = true;
-    if (this.walks) for (const el of this.great ? [this.hud.el] : [...this.shown[this.place.game], ...this.common]) el.hidden = false;
+    for (const el of [...Object.values(this.shown).flat(), ...this.common]) el.hidden = true;
+    this.hud.hidden = !(this.walks && this.great);
+    if (this.walks && !this.great) for (const el of [...this.shown[this.place.game], ...this.common]) el.hidden = false;
     this.boss.hidden = true, this.hurt.style.opacity = "0";
     if (s === "ready") {
       this.rises(true);

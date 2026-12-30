@@ -3,6 +3,7 @@
  * What lies over an arena while one builds it (screen C): how large it is and what one will meet there at the top; under the
  * thumbs the ways of building, and what throws the rest at once; the signs of what comes from where, over the ground. It only shows: build.ts decides.
  */
+import type { Room } from "../scene.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { glyph } from "../ending.ts";
 import { type Counts, countOf, NONE } from "../grand/counts.ts";
@@ -65,9 +66,10 @@ export class BuildPanel {
     this.veil.addEventListener("click", (e) => e.target === this.veil && this.close());
     this.el.append(this.marks, this.top, this.bottom, this.veil);
   }
-  /** Css px taken above and below the arena. */
-  get room(): { top: number; bottom: number } {
-    return { top: this.top.offsetHeight + 24, bottom: this.bottom.offsetHeight + 24 };
+  /** Css px taken over the arena: above and below it, or on its right when the window lies (styles/lying.css). */
+  get room(): Room {
+    if (innerWidth > innerHeight) return { top: 16, bottom: 16, right: this.bottom.offsetWidth + 24 };
+    return { top: this.top.offsetHeight + 24, bottom: this.bottom.offsetHeight + 24, right: 0 };
   }
   /** Another arena. */
   open(name: string, decks: DeckId[]): void {

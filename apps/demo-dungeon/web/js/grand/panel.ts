@@ -53,8 +53,13 @@ export class GrandPanel {
   private act = button("", "sword", "Frapper");
   private roll = button("roll", "roll", "Esquiver");
   private intro = h("div", { class: "intro", hidden: true });
-  readonly el = h("div", { class: "grand-hud", hidden: true }, h("div", { class: "score" }, this.points, this.chain), this.clock, h("div", { class: "aims" }, this.asked, this.helps, this.way), this.won,
-    h("div", { class: "body" }, this.news, h("div", { class: "boosts" }, ...this.boosts.map((b) => b.el)), h("div", { class: "hearts" }, glyph("heart"), this.meter, this.left)), this.act, this.roll, this.intro);
+  readonly el = h("div", { class: "grand-hud", hidden: true }, this.won,
+    h("div", { class: "body" }, this.way, this.news, h("div", { class: "boosts" }, ...this.boosts.map((b) => b.el)), h("div", { class: "hearts" }, glyph("heart"), this.meter, this.left)), this.act, this.roll, this.intro);
+  /** For the line at the top: the points, the goals, the time left. */
+  readonly top = [h("div", { class: "score" }, this.points, this.chain), h("div", { class: "aims" }, this.asked, this.helps), this.clock];
+  set hidden(on: boolean) {
+    for (const el of [this.el, ...this.top]) el.hidden = on;
+  }
   private shown = "";
   private does = "";
   private until = 0;
@@ -75,8 +80,8 @@ export class GrandPanel {
     const line = (g: Goal, says: string, more: string) => h("li", { style: { "--sign": GAME_SIGNS[g.game].color } }, glyph(GOAL_SIGNS[g.id]), h("span", {}, says, more ? h("small", {}, more) : null), g.id === "boss" ? null : h("b", {}, String(g.need)));
     const asked = c.goals.filter((g) => g.main), helps = c.goals.filter((g) => !g.main), gives = (g: Goal) => isHelp(g.id) ? g.id === "orders" && !c.awake.dungeon ? "de la vitesse à chaque commande" : GIVES[g.id].says : "";
     this.intro.replaceChildren(h("section", {},
-      h("h2", {}, "Tes objectifs"), h("ul", {}, ...asked.map((g) => line(g, g.says, g.id === "vault" ? `Il faut ${c.vault!.locks.map((l) => LOCK_SAYS[l.game]).join(", ")}` : helps.length ? "" : gives(g)))),
-      ...(helps.length ? [h("h2", {}, "Pour devenir plus fort"), h("ul", { class: "more" }, ...helps.map((g) => line(g, g.says, `Donne ${gives(g)}`)))] : []),
+      h("div", {}, h("h2", {}, "Tes objectifs"), h("ul", {}, ...asked.map((g) => line(g, g.says, g.id === "vault" ? `Il faut ${c.vault!.locks.map((l) => LOCK_SAYS[l.game]).join(", ")}` : helps.length ? "" : gives(g))))),
+      ...(helps.length ? [h("div", {}, h("h2", {}, "Pour devenir plus fort"), h("ul", { class: "more" }, ...helps.map((g) => line(g, g.says, `Donne ${gives(g)}`))))] : []),
       h("p", {}, c.awake.dungeon ? "Des cœurs et des armes t’attendent aussi près des bâtiments." : "Des cœurs t’attendent aussi près des bâtiments."),
       h("button", { type: "button", class: "main go", onclick: () => this.begin() }, glyph("play"), h("span", {}, "J’y vais"))));
     this.intro.hidden = false;

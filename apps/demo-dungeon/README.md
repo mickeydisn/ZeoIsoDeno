@@ -24,6 +24,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/outpost.ts`: an outpost of `libs/engine` as such a scene, on its ground and its relief; its fence stops along a side of a tile (`Grid.walls`).
 - `web/js/sites.ts` when each thing is built and its smoke, `web/js/clouds.ts` the smoke drawn: see « The appearing ».
 - `web/js/walk.ts`: what stops a walker.
+- `web/styles/`: the window that stands first; `lying.css` moves the menus to the sides when it lies (phone on its side, computer). In a game: one thin line at the top (`.top-line`), what to do now at the bottom (`.now-line`).
 - `web/js/scene.ts`: the picture, by the graphics card (the dungeons are in no sheet of the game), the appearing, what is
   seen through before the player.
 - `web/js/player.ts`: the player of the game, from the Voxel Rigger. `web/js/controls.ts`: keys and fingers.

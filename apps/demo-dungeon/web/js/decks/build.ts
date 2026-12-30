@@ -3,6 +3,7 @@
  * Screen C of « Ma belle arène »: one arena being built. It asks the worker for blocks, keeps the save up to date, and
  * once it is complete has it photographed and named. The page is panel.ts, its rules hand.ts.
  */
+import type { Room } from "../scene.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { glyph } from "../ending.ts";
 import { type Arenas } from "../meta/arenas.ts";
@@ -62,7 +63,7 @@ export class Building {
     this.mode = "cards", this.hand = [], this.state = { ...EMPTY, most: mostOf(save.most) };
     this.panel.open(save.name, save.decks), this.panel.say("Construction…"), this.draw();
   }
-  get room(): { top: number; bottom: number } {
+  get room(): Room {
     return this.panel.room;
   }
   seen(seen: Seen): void {

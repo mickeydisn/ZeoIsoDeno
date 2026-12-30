@@ -1,24 +1,19 @@
 /* « La Grande Arène »: what lies over it while it is played, the card at its end, and its square on the first page. */
 .world[data-kind="grand"] { --own: var(--arena); --low: #6b4a0c; }
 .grand-hud { position: absolute; inset: 0; pointer-events: none; }
-.grand-hud .score { min-width: 112px; }
-.grand-hud .score b { font-size: 30px; }
-.dawn { position: absolute; top: var(--top); right: var(--right); display: grid; place-items: center; width: 70px; height: 50px; border-radius: 18px; background: var(--panel); font-size: 19px; font-variant-numeric: tabular-nums; }
+.dawn { display: grid; place-items: center; height: 40px; padding: 0 12px; border-radius: 16px; background: var(--panel); font-size: 18px; font-variant-numeric: tabular-nums; }
 .dawn[hidden] { display: none; }
 .dawn.soon { color: #ff7a6a; }
-.aims { position: absolute; top: calc(var(--top) + 62px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.asked, .helps { display: flex; justify-content: center; gap: 6px; }
-/* (five goals, on the narrowest phones too) */
-.asked:has(> :nth-child(5)) { gap: 4px; }
-.asked:has(> :nth-child(5)) .aim { padding-inline: 6px; gap: 4px; font-size: 14px; }
+.aims { display: flex; flex-wrap: wrap; gap: 5px; }
+.asked, .helps { display: contents; }
 /* a goal: filled as it is done; a press leads there */
-.aim { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 11px 0 9px; border-radius: 14px; pointer-events: auto; font-size: 15px; white-space: nowrap; color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--sign) 42%, transparent) var(--had), transparent 0), var(--panel); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
-.aim > .glyph { width: 20px; height: 20px; color: var(--sign); }
+.aim { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 32px; padding: 0 9px 0 7px; border-radius: 12px; pointer-events: auto; font-size: 14px; white-space: nowrap; color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--sign) 42%, transparent) var(--had), transparent 0), var(--panel); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
+.aim > .glyph { width: 18px; height: 18px; color: var(--sign); }
+/* (the names were told before the night) */
+.aim > span { display: none; }
 .aim b { font-variant-numeric: tabular-nums; }
 .aim .gives { display: grid; padding-left: 6px; border-left: 2px solid rgba(255, 255, 255, .2); }
 .aim .gives .glyph { width: 16px; height: 16px; }
-.helps .aim { min-height: 34px; padding: 0 8px; border-radius: 12px; font-size: 13px; }
-.helps .aim > .glyph { width: 16px; height: 16px; }
 .aim.aimed { box-shadow: inset 0 0 0 3px var(--sign); }
 .aim.chosen { box-shadow: inset 0 0 0 3px #fff; }
 .aim.done { opacity: .6; }
@@ -31,7 +26,6 @@
 @media (prefers-reduced-motion: reduce) { .gains b { animation: none; } }
 /* the life and the shield: in the middle, under the hero, over the buttons */
 .grand-hud .body { position: absolute; left: 50%; bottom: calc(var(--bottom) + 228px); width: min(320px, 100vw - 32px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
-@media (min-width: 620px) { .grand-hud .body { bottom: calc(var(--bottom) + 24px); } }
 .grand-hud .boosts { margin: 0; }
 .grand-news { max-width: 100%; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
 .hearts { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; color: #ff6a5d; }
@@ -51,6 +45,7 @@
 .intro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; overflow: auto; pointer-events: auto; background: rgba(10, 9, 14, .6); }
 .intro[hidden] { display: none; }
 .intro section { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; border-radius: 26px; background: #2a2834; box-shadow: 0 6px 0 #0f0e14; }
+.intro section > div { display: flex; flex-direction: column; gap: 10px; }
 .intro h2 { font-size: 20px; font-weight: 900; color: #fff; text-transform: none; letter-spacing: 0; }
 .intro ul { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
 .intro li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px 6px 10px; border-radius: 15px; background: color-mix(in srgb, var(--sign) 24%, #1d1b26); font-weight: 800; }

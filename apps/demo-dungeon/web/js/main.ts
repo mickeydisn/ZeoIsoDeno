@@ -8,7 +8,7 @@ import { LEVEL_IDS, RELIEFS, SIZES } from "./meta/badges.ts";
 import { type Outfit, Progress } from "./meta/progress.ts";
 import { Noise } from "./noise.ts";
 import type { Packed, Wanted } from "./pack.ts";
-import { DungeonView } from "./scene.ts";
+import { DungeonView, type Room } from "./scene.ts";
 import { Ui } from "./ui.ts";
 import { wheels } from "./wheel.ts";
 import type { ArenaAsk, ArenaTold } from "./decks/arenaWorker.ts";
@@ -48,6 +48,8 @@ const MAKERS = {
   arena: () => new Worker(new URL("./decks/arenaWorker.ts", import.meta.url), { type: "module" }),
 };
 
+/** What the button and the card take before one goes in: the bottom of a window that stands, the right of one that lies (styles/lying.css). */
+const before = (): Room => innerWidth > innerHeight ? { top: 24, bottom: 24, right: Math.min(400, innerWidth * 0.46) } : { top: 90, bottom: Math.min(360, innerHeight * 0.45), right: 0 };
 /** Ms from « Finir » to the photograph: the evening, the first fireworks. */
 const FEAST = 3300, PHOTO = 320;
 
@@ -63,7 +65,7 @@ function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: str
 function arena(save: ArenaSave): void {
   stop();
   view.show(null);
-  view.night = false, view.room = ui.arena!.room;
+  view.night = false, view.room = () => ui.arena?.room ?? before();
   grower(save, (data) => {
     if ("packed" in data) view.then(data.packed, "normal");
     ui.arena?.told(data);
@@ -73,11 +75,10 @@ function arena(save: ArenaSave): void {
 function playArena(save: ArenaSave, level: Level): void {
   stop();
   view.show(null);
-  view.night = true, view.room = { top: 130, bottom: 130 };
+  // (upright, the card with the rules takes the lower half)
+  view.night = true, view.room = before;
   let book: Book | undefined;
   const failed = (why: string) => (stop(), ui.state("busy", `Rien n’a pu se construire : ${why}`));
-  // (the card with the rules takes the lower half)
-  view.room = { top: 90, bottom: Math.min(360, innerHeight * 0.45) };
   grower(save, (data) => {
     if ("book" in data) book = data.book;
     // (an arena that was thrown just now: it is known from here on)
@@ -99,7 +100,7 @@ const ui: Ui = new Ui(byId("ui"), {
   create({ id, game }, pick) {
     stop();
     view.show(null);
-    view.night = pick.time === "night" || game === "feast";
+    view.night = pick.time === "night" || game === "feast", view.room = before;
     maker = MAKERS[game]();
     const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: 1 + Math.floor(Math.random() * 1e6) };
     maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
@@ -138,7 +139,7 @@ const ui: Ui = new Ui(byId("ui"), {
 view.shows = ({ grows }) => ui.grows(grows);
 view.whole = { made: () => ui.made(), built: () => ui.built() };
 view.raised = (seen) => {
-  if (ui.arena) view.room = ui.arena.room, ui.arena.seen(seen);
+  ui.arena?.seen(seen);
 };
 view.planted = (at) => ui.arena?.planted(at);
 view.told = (fight) => ui.fight(fight);

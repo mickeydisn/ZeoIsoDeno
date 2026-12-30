@@ -8,22 +8,23 @@ import { GIFTS, type Parade, worth } from "./parade.ts";
 import { PAIR, pairs } from "./rules.ts";
 
 /** Px kept free about the sign: at the sides, at the top, at the bottom. */
-const EDGE = { side: 50, top: 180, bottom: 80 };
+const EDGE = { side: 50, top: 134, bottom: 120 };
 
 export class FeastPanel {
   readonly el = h("div", { class: "freight feast-ui", hidden: true });
   private clock = h("b", { class: "clock", attrs: { role: "timer", "aria-label": "Temps restant" } });
   private guests = h("span", {});
   private shy = h("span", {});
-  private task = h("div", { class: "task" });
+  /** How it stands, for the line at the top; what to do now, for the one at the bottom. */
+  readonly facts = h("div", { class: "facts" }, ...([["timer", this.clock], ["people", this.guests], ["eye", this.shy]] as const).map(([sign, says]) => h("span", { class: "fact" }, glyph(sign), says)));
+  readonly task = h("div", { class: "task" });
   private count = h("b", {});
   private tip = h("i", { class: "tip" });
   private pin = h("div", { class: "pin first", hidden: true, style: { "--own": HUES.square } }, h("div", { class: "face" }, glyph("feast"), this.count), this.tip);
   private said = "";
 
   constructor() {
-    const fact = (sign: string, says: HTMLElement) => h("span", { class: "fact" }, glyph(sign), says);
-    this.el.append(h("div", { class: "pins" }, this.pin), h("div", { class: "bar" }, h("div", { class: "facts" }, fact("timer", this.clock), fact("people", this.guests), fact("eye", this.shy)), this.task));
+    this.el.append(h("div", { class: "pins" }, this.pin));
   }
   show(p: Parade, scale: number, seen: Seen): void {
     const left = Math.max(0, Math.ceil(p.clock)), n = p.line.length, sleeps = p.homes.some((d) => d.folk);

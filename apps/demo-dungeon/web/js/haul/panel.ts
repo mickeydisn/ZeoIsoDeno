@@ -17,14 +17,16 @@ const parcels = (n: number) => `${n} colis`;
 const SAYS: Record<Kind["kind"], (n: number) => string> = { carry: parcels, make: () => "Une recette !", two: () => "Deux livraisons à la fois",
   round: (n) => `Une tournée : ${parcels(n)}`, gather: () => "À rassembler", choice: () => "Vite, ou en or ?", fragile: (n) => `Fragile ! ${parcels(n)}` };
 /** Px kept free about a picture: at the sides, at the top, at the bottom. */
-const EDGE = { side: 46, top: 150, bottom: 160 };
+const EDGE = { side: 46, top: 124, bottom: 160 };
 
 export class HaulPanel {
   readonly el = h("div", { class: "freight", hidden: true });
   private pins = h("div", { class: "pins" });
   private clock = h("b", { class: "clock", attrs: { role: "timer", "aria-label": "Temps restant" } });
   private steps = h("div", { class: "steps" });
-  private task = h("div", { class: "task" });
+  /** How it stands, for the line at the top; what to do now, for the one at the bottom. */
+  readonly facts = h("div", { class: "facts" }, h("span", { class: "fact" }, h("i", { class: "glyph timer" }), this.clock), h("span", { class: "fact" }, this.steps));
+  readonly task = h("div", { class: "task" });
   private shout = h("div", { class: "shout" });
   private act = h("button", { type: "button", class: "act" });
   private said = new Map<HTMLElement, string>();
@@ -33,7 +35,7 @@ export class HaulPanel {
   private told = { prize: -9, task: -1 };
 
   constructor(press: (on: boolean) => void) {
-    this.el.append(this.pins, h("div", { class: "bar" }, h("div", { class: "facts" }, h("span", { class: "fact" }, h("i", { class: "glyph timer" }), this.clock), h("span", { class: "fact" }, this.steps)), this.task), this.shout, this.act);
+    this.el.append(this.pins, this.shout, this.act);
     this.act.addEventListener("pointerdown", (e) => (e.preventDefault(), press(true)));
     for (const off of ["pointerup", "pointercancel", "pointerleave"]) this.act.addEventListener(off, () => press(false));
   }

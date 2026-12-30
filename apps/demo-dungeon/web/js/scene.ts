@@ -160,6 +160,9 @@ const isLast = ({ grows }: Packed) => !grows || grows.step >= grows.wanted;
 /** Ms between two pictures, at least. */
 const FASTEST = 10;
 
+/** Css px the menus take on the sides of the window. */
+export interface Room { top: number; bottom: number; right: number }
+
 export class DungeonView {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -203,8 +206,8 @@ export class DungeonView {
   raised: (seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
   /** Told of the tile that was pressed, as long as an arena is built. */
   planted: ((at: { x: number; y: number }) => void) | null = null;
-  /** Css px the menus take over an arena, above and below. */
-  room = { top: 150, bottom: 150 };
+  /** Css px the menus take: over an arena, and over a place before one goes in. */
+  room = (): Room => ({ top: 85, bottom: 85, right: 0 });
   /** Ms until which the view stays where a finger put it. */
   private mine = 0;
   /** What is hidden there; told when it is taken. */
@@ -486,14 +489,12 @@ export class DungeonView {
     if (!this.made) return;
     const { x0, x1, y0, y1 } = this.made.box, wide = (x1 - x0 + y1 - y0) * Math.SQRT1_2;
     if (this.made.arena) {
-      const { x, y, wide, deep, tall } = this.made.arena.frame, { top, bottom } = this.room, free = Math.max(120, innerHeight - top - bottom), zoom = Math.max(ZOOM_MIN, Math.min(NEAR, innerWidth / wide, free / (deep * OUT.z + tall * FLAT)));
-      this.aim = { at: new THREE.Vector3(x, y, tall * 0.5).addScaledVector(UP, (top - bottom) / 2 / zoom), zoom };
+      const { x, y, wide, deep, tall } = this.made.arena.frame, { top, bottom, right } = this.room(), free = Math.max(120, innerHeight - top - bottom), zoom = Math.max(ZOOM_MIN, Math.min(NEAR, (innerWidth - right) / wide, free / (deep * OUT.z + tall * FLAT)));
+      this.aim = { at: new THREE.Vector3(x, y, tall * 0.5).addScaledVector(UP, (top - bottom) / 2 / zoom).addScaledVector(RIGHT, right / 2 / zoom), zoom };
       return;
     }
-    // the menus take the top and the bottom
-    const zoom = Math.max(ZOOM_MIN, Math.min(innerWidth / (wide + 2), (innerHeight - 170) / (wide * OUT.z + 6)));
-    // (the large button is lower than the title is high)
-    this.aim = { at: new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0.6).addScaledVector(UP, -30 / zoom), zoom };
+    const { top, bottom, right } = this.room(), zoom = Math.max(ZOOM_MIN, Math.min((innerWidth - right) / (wide + 2), (innerHeight - top - bottom) / (wide * OUT.z + 6)));
+    this.aim = { at: new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0.6).addScaledVector(UP, (top - bottom) / 2 / zoom).addScaledVector(RIGHT, right / 2 / zoom), zoom };
   }
   private jump(): void {
     if (this.aim) this.look.copy(this.aim.at), this.zoom = this.aim.zoom, this.aim = null;
