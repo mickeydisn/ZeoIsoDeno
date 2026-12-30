@@ -1,8 +1,8 @@
 /**
  * The court and the yard of the works, age 6: the loop of the railcar, the gallery, the transformer, the canteen, the
- * signal cabin, small things, the sign and the plants. Pure.
+ * small things, the sign and the plants. Pure.
  */
-import { beam, box, cable, coil, cyl, disc, drawn, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, ribbon, rock, rod, round, type Rng, slab, TAU, turned, type Vec3, vault } from "../../quarters/electricTools.ts";
+import { beam, box, cable, coil, cyl, disc, drawn, insulator, type Model, one, planter, type Primitive, ribbon, rock, rod, round, type Rng, slab, TAU, turned, type Vec3, vault } from "../../quarters/electricTools.ts";
 import { leaf } from "../../drawing/shapes.ts";
 
 const pt = (r: number, a: number, z = 0): Vec3 => [Math.cos(a) * r, Math.sin(a) * r, z];
@@ -98,41 +98,6 @@ function canteen(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- the signal cabin ----------
-/** A slim control tower: an ivory shaft with rings of enamel, a glass room near its top, a lamp on the cap; `h` high. */
-const controlTower = (x: number, y: number, h: number): Primitive[] => [cyl("slab6D", 0.3, 0.08, x, y, 0, 12), cyl("shell6", 0.22, h - 0.7, x, y, 0.08, 12), ...[0.9, 1.7].map((z) => cyl("tea6", 0.24, 0.08, x, y, z, 12)), cyl("shell6C", 0.4, 0.1, x, y, h - 0.9, 12), cyl("glass6", 0.37, 0.5, x, y, h - 0.8, 12), cyl("glow6", 0.38, 0.04, x, y, h - 0.8, 12), cyl("shell6C", 0.36, 0.1, x, y, h - 0.3, 12), rod([x, y, h - 0.2], [x, y, h + 0.15], 0.02, 0.015, "cop6", 5), rock("amb6", x, y, h + 0.17, 0.07, 0.07, 0.07, () => 0.5, 0, 1)];
-function signalCabin(rng: Rng): Primitive[] {
-  const out: Primitive[] = [slab("slab6D", round([-0.97, 0.97, -0.97, 0.97], 0.4), 0, 0.012), slab("slab6", round([-0.9, 0.9, -0.9, 0.9], 0.36), 0, 0.022)];
-  // the rails at the front
-  for (let x = -0.78; x < 0.8; x += 0.2) out.push(box("nav6", 0.08, 0.34, 0.02, x, -0.7, 0.02));
-  for (const d of [-0.11, 0.11]) out.push(box("chr6B", 1.66, 0.035, 0.045, 0, -0.7 + d, 0.03));
-  // the round cabin on its stem, glass all round
-  const [x, y] = [0.18, 0.18];
-  out.push(cyl("slab6D", 0.4, 0.1, x, y, 0, 16), cyl("shell6", 0.26, 1.1, x, y, 0.1, 14, 0.2), cyl("tea6", 0.27, 0.09, x, y, 0.42, 14), cyl("shell6C", 0.3, 0.16, x, y, 1.1, 16, 0.62), cyl("shell6B", 0.66, 0.1, x, y, 1.26, 18), cyl("glass6", 0.56, 0.5, x, y, 1.36, 18), cyl("glow6", 0.58, 0.03, x, y, 1.36, 18), cyl("shell6C", 0.68, 0.09, x, y, 1.86, 18), cyl("tea6", 0.62, 0.1, x, y, 1.95, 18, 0.4), cyl("shell6", 0.4, 0.09, x, y, 2.05, 18, 0.16), rod([x, y, 2.14], [x, y, 2.42], 0.02, 0.015, "cop6", 6), rock("amb6", x, y, 2.46, 0.07, 0.07, 0.07, rng, 0, 1));
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; out.push(box("chr6", 0.035, 0.035, 0.5, x + Math.cos(a) * 0.565, y + Math.sin(a) * 0.565, 1.36, a)); if (i % 3 === 0) out.push(box("lit6", 0.02, 0.2, 0.44, x + Math.cos(a + TAU / 28) * 0.555, y + Math.sin(a + TAU / 28) * 0.555, 1.38, a + TAU / 28)); }
-  out.push(...moved(portal(0, 0, 0.24, 0.42), x, y - 0.27));
-  for (let i = 0; i < 20; i++) { const at = (j: number, z: number): Vec3 => [x + Math.cos((j / 20) * TAU) * 0.64, y + Math.sin((j / 20) * TAU) * 0.64, z]; out.push(rod(at(i, 1.36), at(i, 1.56), 0.012, 0.012, "cop6", 4), beam("cop6", at(i, 1.56), at(i + 1, 1.56), 0.022)); }
-  // the levers of the points
-  out.push(box("nav6", 0.5, 0.16, 0.07, -0.18, -0.38, 0.02));
-  for (let i = 0; i < 4; i++) { const lx = -0.36 + i * 0.12, t = i % 2 ? 0.07 : -0.07; out.push(rod([lx, -0.38, 0.08], [lx, -0.38 + t, 0.4], 0.016, 0.014, "chr6", 5), rock(["red6", "amb6", "glow6", "och6"][i], lx, -0.38 + t, 0.41, 0.035, 0.035, 0.035, rng, 0, 0)); }
-  out.push(...lamp(-0.72, 0.62, 1.0, 0.2));
-  // a control tower of 5.5 behind the cabin, at the back right
-  out.push(...controlTower(0.62, 0.62, 2.6));
-  // the ladder
-  for (const d of [-0.09, 0.09]) out.push(rod([x - 0.66, y + d, 0], [x - 0.6, y + d, 1.42], 0.018, 0.018, "chr6", 5));
-  for (let z = 0.14; z < 1.3; z += 0.16) out.push(box("chr6B", 0.03, 0.18, 0.025, x - 0.66 + z * 0.042, y, z));
-  // the semaphore: two arms and their lights
-  const [sx, sy] = [-0.68, -0.33];
-  out.push(cyl("shell6B", 0.11, 0.12, sx, sy, 0, 8), rod([sx, sy, 0], [sx, sy, 2.3], 0.042, 0.032, "nav6", 8), rock("cop6", sx, sy, 2.34, 0.06, 0.06, 0.06, rng, 0, 1));
-  for (const [z, up, side] of [[2.12, 0.3, 1], [1.62, -0.04, 1]] as const) {
-    const at = (t: number): Vec3 => [sx + side * t * 0.56, sy - 0.05 - t * 0.2, z + up * t];
-    for (let i = 0; i < 4; i++) out.push(beam(i === 2 ? "shell6C" : "red6", at(i / 4), at((i + 1) / 4), 0.14));
-    out.push(rod([sx, sy - 0.02, z], [sx - 0.02, sy - 0.09, z], 0.09, 0.09, "cop6", 10), rod([sx - 0.02, sy - 0.09, z], [sx - 0.028, sy - 0.11, z], 0.055, 0.055, z > 2 ? "glow6" : "amb6", 10));
-  }
-  out.push(box("nav6", 0.14, 0.12, 0.2, 0.7, -0.42, 0.02), rock("amb6", 0.7, -0.42, 0.28, 0.065, 0.065, 0.065, rng, 0, 1), ...planter(0.72, 0.72, 0, 0.14, rng));
-  return out;
-}
-
 // ---------- small things ----------
 /** A lamp of one disc on its stem, a bench by it. */
 function thingA(_rng: Rng): Primitive[] {
@@ -189,6 +154,6 @@ function plantC(rng: Rng): Primitive[] {
 }
 
 export const CRAFTS6_YARD: Record<string, Model> = {
-  loop: one(5, 5, loop), gallery6: one(1, 1, gallery), power6: one(2, 2, power), canteen6: one(2, 2, canteen), signal6: one(2, 2, signalCabin),
+  loop: one(5, 5, loop), gallery6: one(1, 1, gallery), power6: one(2, 2, power), canteen6: one(2, 2, canteen),
   thing6, sign6: one(1, 1, sign), plants6: { w: 1, d: 1, parts: { A: plantA, B: plantB, C: plantC } },
 };

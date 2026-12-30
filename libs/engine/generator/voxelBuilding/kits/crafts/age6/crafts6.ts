@@ -4,8 +4,7 @@
  * court and the yard in crafts6Yard.ts. Pure.
  */
 import { CRAFTS6_APART } from "./crafts6Apart.ts";
-import { CRAFTS6_HALLS } from "./crafts6Halls.ts";
 import { CRAFTS6_YARD } from "./crafts6Yard.ts";
 import { type Model, smoothGround } from "../../quarters/electricTools.ts";
 
-export const CRAFTS6: Record<string, Model> = { ...CRAFTS6_HALLS, ...CRAFTS6_APART, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };
+export const CRAFTS6: Record<string, Model> = { ...CRAFTS6_APART, ...CRAFTS6_YARD, ground6: smoothGround(["slab6", "slab6C", "slab6B"], "glow6") };

@@ -1,87 +1,20 @@
 /**
  * Works of age 6 redrawn to say what their text says (documents/refonte-ages/kits-age6.html): the engine that runs on steam,
- * the wagon that is a big crate on four wheels, the passage under a true hall, the yard of tarred sleepers, the steam mill
+ * the passage under a true hall, the yard of tarred sleepers, the steam mill
  * and its oven. The mill, the cannery, the ink and the crystals are ends of wings now: their kinds change with them (kits6New.ts). Pure.
  */
-import { back, floor, gateway, quay, skeleton, track, wheel } from "./crafts6RailHeads.ts";
+import { wheel } from "./crafts6RailHeads.ts";
 import { bigCan, CRAFTS6_APART, tin } from "./crafts6Apart.ts";
 import { sheds } from "./crafts6Halls.ts";
-import { hall6, hangar6 } from "./halls6New.ts";
+import { hall6 } from "./halls6New.ts";
 import { above } from "../../quarters/redraw6Tools.ts";
-import { apron, archway, beam, box, cable, coil, crate, cyl, disc, drawn, drum, flywheel, insulator, type Model, moved, neck6, one, pipes, portal, type Primitive, Q, ribbon, rock, rod, type Rng, slab, spun, turned, type Vec3, works6 } from "../../quarters/electricTools.ts";
-import { hallRows, head } from "../../drawing/headTools.ts";
+import { apron, archway, beam, box, cable, coil, crate, cyl, disc, drum, flywheel, insulator, type Model, moved, neck6, one, pipes, portal, type Primitive, Q, ribbon, rock, rod, type Rng, slab, spun, turned, type Vec3, works6 } from "../../quarters/electricTools.ts";
+import { head } from "../../drawing/headTools.ts";
 import { ball } from "../../drawing/shapes.ts";
 
 /** White steam rising from x, y, z, `k` big, leaning to the east. */
 export const puffs = (x: number, y: number, z: number, k: number): Primitive[] => ([[0, 0, 0, 0.5], [0.35, 0.1, 0.5, 0.68], [0.1, -0.2, 0.95, 0.6], [0.75, 0.05, 1.15, 0.8], [1.3, 0.1, 1.55, 0.55]] as const)
   .map(([a, b, c, r], i) => rock(i % 2 ? "shell6C" : "ivory", x + a * k, y + b * k, z + c * k, r * k, r * k, r * k * 0.85, () => 0.5, 0, 1));
-
-// ---------- loco6: a steam engine and its tender leave the hangar ----------
-const X = -0.2;
-/** Coal: a black heap in a tray. */
-const coal = (x: number, y: number, z: number, a: number, b: number, rng: Rng): Primitive[] => Array.from({ length: 9 }, (_, i) => rock(i % 3 ? "soot" : "coalB", x + ((i % 3) - 1) * a * 0.55, y + (Math.floor(i / 3) - 1) * b * 0.55, z, a * 0.4, b * 0.4, 0.13, rng, 0.25, 0));
-function steamEngine(rng: Rng): Primitive[] {
-  const Z = 0.92, along = (role: string, y0: number, y1: number, r: number, z = Z, x = X, n = 16) => rod([x, y0, z], [x, y1, z], r, r, role, n), out: Primitive[] = [];
-  // the frame, four great wheels a side with their rod, two small ones in front
-  out.push(box("nav6", 0.5, 2.5, 0.1, X, -1.75, 0.42), box("red6", 0.86, 0.1, 0.17, X, -3.02, 0.36));
-  for (const s of [-1, 1]) {
-    for (const y of [-2.2, -1.68, -1.16]) out.push(...wheel(X + s * 0.36, y, 0.36, 0.25, "x", 0.08), rod([X + s * 0.41, y, 0.36], [X + s * 0.415, y, 0.36], 0.2, 0.2, "red6", 12), ball("chr6", X + s * 0.43, y, 0.42, 0.045));
-    out.push(...wheel(X + s * 0.34, -2.68, 0.26, 0.15, "x"), beam("chr6", [X + s * 0.46, -2.2, 0.42], [X + s * 0.46, -1.16, 0.42], 0.055), beam("chr6", [X + s * 0.46, -2.62, 0.5], [X + s * 0.46, -1.68, 0.42], 0.045), rod([X + s * 0.4, -2.85, 0.52], [X + s * 0.4, -2.5, 0.52], 0.13, 0.13, "red6B", 10), rod([X + s * 0.4, -2.87, 0.52], [X + s * 0.4, -2.85, 0.52], 0.1, 0.1, "chr6", 10));
-    out.push(box("nav6B", 0.2, 1.75, 0.04, X + s * 0.38, -1.75, 0.66), rod([X + s * 0.26, -3.05, 0.45], [X + s * 0.26, -3.18, 0.45], 0.07, 0.07, "chr6", 10));
-  }
-  // the boiler, its hoops of copper, the smoke box and its round door
-  out.push(along("tea6B", -2.62, -0.95, 0.38), along("nav6", -2.98, -2.6, 0.4), along("nav6B", -3.02, -2.97, 0.34), along("cop6", -3.05, -3.02, 0.09));
-  for (const y of [-2.58, -2.15, -1.7, -1.25]) out.push(along("cop6C", y - 0.03, y + 0.03, 0.4));
-  // the funnel, the dome of copper, the whistle, the lamp
-  out.push(cyl("nav6", 0.13, 0.42, X, -2.8, 1.24, 12), cyl("nav6", 0.14, 0.18, X, -2.8, 1.62, 12, 0.24), cyl("cop6", 0.25, 0.05, X, -2.8, 1.8, 12), ...puffs(X, -2.8, 1.98, 0.3));
-  out.push(cyl("cop6C", 0.19, 0.18, X, -1.95, 1.22, 12), ball("cop6C", X, -1.95, 1.4, 0.19), cyl("cop6", 0.05, 0.24, X, -1.45, 1.26, 8), ball("cop6C", X, -1.45, 1.52, 0.06));
-  out.push(rod([X, -3.0, 1.36], [X, -3.12, 1.36], 0.11, 0.11, "cop6", 12), rod([X, -3.12, 1.36], [X, -3.14, 1.36], 0.085, 0.085, "lit6", 12));
-  // the cab, its window, its bowed roof, the glow of the fire
-  out.push(box("tea6", 0.9, 0.62, 0.86, X, -0.66, 0.62), box("shell6C", 0.92, 0.64, 0.05, X, -0.66, 1.0), box("lit6", 0.93, 0.34, 0.26, X, -0.66, 1.12), box("lit6", 0.6, 0.64, 0.2, X, -0.66, 1.16), drawn("nav6", [[X - 0.54, 1.48], [X + 0.54, 1.48], [X + 0.3, 1.64], [X - 0.3, 1.64]], "y", -1.06, -0.26));
-  // the tender: a tank of the same green, its coal
-  out.push(box("nav6", 0.7, 0.86, 0.1, X, 0.1, 0.42), box("tea6", 0.88, 0.8, 0.52, X, 0.1, 0.52), box("cop6C", 0.9, 0.82, 0.05, X, 0.1, 0.9), ...coal(X, 0.1, 1.08, 0.7, 0.66, rng));
-  for (const s of [-1, 1]) for (const y of [-0.15, 0.32]) out.push(...wheel(X + s * 0.36, y, 0.3, 0.18, "x", 0.08));
-  return out;
-}
-function loco(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...floor(-3.46, 0.5), ...track(-3.4, 0.5, X), ...quay(), ...steamEngine(rng), ...gateway()];
-  // the water crane and the coal bin on the open side
-  out.push(cyl("cop6", 0.08, 1.75, -1.02, 0.12, 0.05, 10), cyl("shell6C", 0.14, 0.1, -1.02, 0.12, 0.05, 10), ball("cop6C", -1.02, 0.12, 1.86, 0.12), rod([-1.02, 0.12, 1.8], [-0.36, 0.12, 1.8], 0.055, 0.055, "cop6", 8), cyl("azu6", 0.08, 0.3, -0.36, 0.12, 1.5, 8));
-  out.push(box("wood6B", 0.3, 0.5, 0.16, -1.02, -0.5, 0.05), ...coal(-1.02, -0.5, 0.22, 0.26, 0.42, rng));
-  return [...out, ...hallRows(hangar6, [0, 1, 2], 0.5)];
-}
-
-// ---------- wagon6: a big crate of planks hung over its four wheels ----------
-const C = -1.0;
-function crateWagon(): Primitive[] {
-  const L = 1.1, W = 0.5, z = 1.75, h = 0.92, out: Primitive[] = [];
-  // the body: planks between posts of iron, a cross brace a side, a sliding door ajar on what it carries
-  out.push(box("nav6", 2 * W + 0.02, 2 * L + 0.02, 0.1, 0, C, z), box("wood6", 2 * W, 2 * L, h, 0, C, z + 0.1));
-  for (let i = 1; i < 6; i++) out.push(box("wood6B", 2 * W + 0.012, 2 * L + 0.012, 0.022, 0, C, z + 0.1 + i * 0.153));
-  for (const s of [-1, 1]) {
-    for (const y of [-L, -0.38, 0.38, L]) out.push(box("nav6", 0.05, 0.08, h, s * (W + 0.02), C + y * 0.98, z + 0.1));
-    for (const t of [-1, 1]) out.push(beam("nav6", [s * (W + 0.025), C + t * 0.42, z + 0.14], [s * (W + 0.025), C + t * 1.03, z + h + 0.05], 0.045));
-    out.push(box("red6B", 0.05, 0.5, h - 0.1, s * (W + 0.03), C + 0.1, z + 0.14), box("nav6", 0.03, 0.22, h - 0.14, s * (W + 0.01), C - 0.24, z + 0.16), box("shell6C", 0.06, 0.24, 0.05, s * (W + 0.035), C + 0.1, z + 0.55));
-  }
-  for (const x of [-W, -0.18, 0.18, W]) out.push(box("nav6", 0.08, 0.05, h, x * 0.96, C - L - 0.02, z + 0.1));
-  out.push(beam("nav6", [-0.46, C - L - 0.025, z + 0.14], [0.46, C - L - 0.025, z + h + 0.05], 0.045), drawn("shell6B", [[-W - 0.08, z + h + 0.1], [W + 0.08, z + h + 0.1], [0.3, z + h + 0.27], [-0.3, z + h + 0.27]], "y", C - L - 0.08, C + L + 0.08));
-  // the crane that holds it
-  for (const y of [C - 0.62, C + 0.62]) {
-    out.push(box("nav6", 0.3, 0.3, 0.14, 0, y, 4.38), rod([0, y, 4.4], [0, y, 3.5], 0.02, 0.02, "nav6", 6), box("och6B", 0.2, 0.2, 0.12, 0, y, 3.42), box("och6", 1.14, 0.1, 0.1, 0, y, 3.34));
-    for (const s of [-1, 1]) out.push(rod([s * 0.53, y, 3.34], [s * 0.53, y, z + 0.05], 0.018, 0.018, "chr6B", 6), box("cop6", 0.08, 0.12, 0.08, s * 0.54, y, z));
-  }
-  // its four wheels wait on the track, the frame of springs over them
-  out.push(box("nav6", 0.62, 1.9, 0.08, 0, C, 0.52), box("azu6", 0.5, 1.7, 0.06, 0, C, 0.6));
-  for (const y of [C - 0.62, C + 0.62]) { out.push(rod([-0.36, y, 0.36], [0.36, y, 0.36], 0.04, 0.04, "chr6", 8)); for (const s of [-1, 1]) out.push(...wheel(s * 0.3, y, 0.36, 0.25, "x", 0.08), box("cop6", 0.06, 0.4, 0.06, s * 0.38, y, 0.46)); }
-  return out;
-}
-function wagon(): Primitive[] {
-  const out: Primitive[] = [...floor(-2.46, 0.5), ...track(-2.4, 0.45, 0), ...skeleton(), ...crateWagon(), ...back()];
-  // planks to nail and spare wheels
-  for (let i = 0; i < 4; i++) out.push(box(i % 2 ? "wood6B" : "wood6", 0.36 - i * 0.03, 1.1, 0.06, 0.82, -1.7, 0.055 + i * 0.065));
-  for (const v of [-0.55, -0.1]) out.push(rod([-0.95, v, 0.3], [-0.6, v, 0.3], 0.03, 0.03, "chr6", 8), ...wheel(-0.93, v, 0.3, 0.23, "x"), ...wheel(-0.62, v, 0.3, 0.23, "x"));
-  return [...out, ...hallRows(hangar6, [0, 2], 0.5)];
-}
 
 // ---------- gate6: the hall itself goes on over the arch ----------
 /** Where the second floor of the hall starts. */
@@ -178,4 +111,4 @@ const ink = (rng: Rng): Primitive[] => [...ink6.parts.Lone(rng), ...neck6(0, 0.9
 const crystals = (rng: Rng): Primitive[] => [...crystal6.parts.Lone(rng), ...neck6(0, 1.1, 3), ...[-1, 1].flatMap((s) => [box("nav6", 0.3, 0.3, 0.5, s * 1.18, 0.95, 0.02), box("amb6", 0.31, 0.31, 0.06, s * 1.18, 0.95, 0.36), ...insulator(s * 1.18, 0.95, 0.52, 1.4, "amb6"), ...cable([s * 1.18, 0.95, 1.05], [s * 0.3, 0.2, 2.72], 0.12, "cop6D", 0.028), ...coil(s * 1.2, 0.45, 0.02, 0.15, 0.5)])];
 
 /** The redrawn works, by the names they replace. */
-export const WORKS6_NEW: Record<string, Model> = { loco6: head(7, loco), wagon6: head(5, wagon), gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, sleeper6: one(4, 3, sleepers), mill6: head(4, mill), cannery6: head(4, cannery), ink6: head(3, ink), crystal6: head(3, crystals) };
+export const WORKS6_NEW: Record<string, Model> = { gate6: { ...hall6, parts: { ...hall6.parts, Line: through } }, sleeper6: one(4, 3, sleepers), mill6: head(4, mill), cannery6: head(4, cannery), ink6: head(3, ink), crystal6: head(3, crystals) };

@@ -1,5 +1,5 @@
 /**
- * The buildings of the age-6 dungeon (the dead junction about its reactor) as cut shapes, laid as the nave is
+ * The buildings of the age-6 dungeon (the dead district about its reactor) as cut shapes, laid as the nave is
  * (dungeonsCut.ts): turbine halls of pale concrete under the ribs of their vaults, low alloy vaults with a violet seam,
  * office blocks with their floors laid bare. Walls at x or y = ±H, the same height at every edge of a tile. Each has
  * its wing end and two tall annexes. Pure.
@@ -112,11 +112,16 @@ function pier(st: Shell, x: number, y: number, rng: Rng): P {
 
 const floor = plates;
 
-/** A rail on its sleepers along y. */
-const rails = (x: number, y0: number, y1: number): P => [
-  ...range(Math.round((y1 - y0) / 0.25)).map((i) => box("alloyB", 0.52, 0.1, 0.025, x, y0 + 0.12 + i * 0.25, 0.07)),
-  ...[-1, 1].map((s) => box("cement", 0.05, y1 - y0, 0.05, x + s * 0.17, (y0 + y1) / 2, 0.09)),
-];
+/** A channel of violet light in the paving along y, between its lips of alloy. */
+const channel = (y0: number, y1: number): P => {
+  const d = y1 - y0, y = (y0 + y1) / 2;
+  return [box("alloyD", 0.5, d, 0.04, 0, y, 0.06), box("violet", 0.24, d, 0.02, 0, y, 0.1), box("violetB", 0.08, d, 0.006, 0, y, 0.12), ...[-1, 1].map((s) => box("alloyC", 0.1, d, 0.12, s * 0.23, y, 0.06))];
+};
+/** Violet crystals grown out of one root, `k` the height of the middle one. */
+const crystals = (x: number, y: number, k: number, rng: Rng): P => range(6).map((i) => {
+  const a = i * 1.256 + rng() * 0.4, d = i ? 0.13 * k : 0, h = k * (i ? 0.35 + rng() * 0.3 : 0.95);
+  return rod([x + Math.cos(a) * d, y + Math.sin(a) * d, 0.06], [x + Math.cos(a) * d * 2.6, y + Math.sin(a) * d * 2.6, h], k * (i ? 0.1 : 0.16), 0.01, i % 3 === 1 ? "violetB" : "violet", 5);
+});
 /** What is left of a rib of the turbine vault at `y`: `to` of its ten pieces from each side. */
 const rib = (y: number, to: number, from = to): P => {
   const at = (i: number): Vec3 => [-H * Math.cos(i * 0.314), y, TURB.h + 0.95 * Math.sin(i * 0.314)];
@@ -149,7 +154,7 @@ function turbineRow(look: number, rng: Rng): P {
   return out;
 }
 
-/** The vault: 0 its casks under half a lid, 1 cracked and leaking, 2 the cask wagon on its rail. */
+/** The vault: 0 its casks under half a lid, 1 cracked and leaking, 2 its conduit broken open, crystals through it. */
 function vaultRow(look: number, rng: Rng): P {
   const out: P = [
     ...floor(VAULT, -H, H, -0.5, 0.5, rng),
@@ -159,7 +164,8 @@ function vaultRow(look: number, rng: Rng): P {
   if (look === 0) out.push(...[-0.27, 0.22].flatMap((y) => [-0.3, 0.25].flatMap((x) => cask(x, y, 0.06, 0.19, 0.52))), ...lid(-1, rng));
   if (look === 1) out.push(cyl("violet", 0.38, 0.02, 0.12, 0, 0.08, 9), cyl("violetB", 0.17, 0.025, 0.18, -0.03, 0.085, 8), rod([-0.65, -0.3, 0.22], [-0.05, 0.05, 0.22], 0.17, 0.17, "alloyC", 10), rod([-0.14, 0, 0.22], [-0.02, 0.07, 0.22], 0.185, 0.185, "violet", 10),
     box("alloy", 0.6, 0.55, 0.07, 0.55, 0.2, 0.18, 0.7, 0.35), ...debris(0, 0, 0.75, 0.38, rng, 7, ["alloy", "alloyB", "alloyC"]));
-  if (look === 2) out.push(...rails(0, -0.5, 0.5), box("alloyD", 0.56, 0.72, 0.13, 0, 0, 0.15), rod([0, -0.32, 0.57], [0, 0.32, 0.57], 0.27, 0.27, "alloyC", 12), ...[-0.18, 0.18].map((y) => rod([0, y - 0.04, 0.57], [0, y + 0.04, 0.57], 0.3, 0.3, "violet", 12)), ...lid(1, rng));
+  if (look === 2) out.push(...channel(-0.5, 0.5), ...[-1, 1].flatMap((s) => [rod([0.62, s * 0.5, 0.25], [0.62, s * 0.2, 0.25], 0.18, 0.18, "copper", 8), rod([0.62, s * 0.26, 0.25], [0.62, s * 0.17, 0.25], 0.22, 0.22, "alloyD", 8)]),
+    ...crystals(0.62, 0, 1.35, rng), box("copper", 0.3, 0.24, 0.05, 0.36, 0.3, 0.07, 0.6), ...lid(-1, rng));
   return out;
 }
 
@@ -221,8 +227,9 @@ export const TURBINE_PARTS = partsOf(TURB, end, turbineRow,
   (rng) => [box("alloyD", 1.2, 1.2, 0.1, 0, 0, 0.06), cyl("alloyB", 0.5, 0.7, 0, 0, 0.16, 12), cyl("copper", 0.55, 0.1, 0, 0, 0.6, 12), cyl("cementD", 0.3, 0.14, 0, 0, 0.86, 10), ...[[1, 0], [0, 1], [0, -1]].map(([x, y]) => rod([x * 0.4, y * 0.4, 0.35], [x * 1.5, y * 1.5, 0.35], 0.12, 0.12, "copper", 8)), ...debris(-0.6, 0.6, 0.2, 0.2, rng, 4)]);
 export const VAULT_PARTS = partsOf(VAULT, end, vaultRow,
   (rng) => [...cask(-0.45, -0.45, 0.06, 0.34, 0.8), ...cask(0.3, -0.55, 0.06, 0.22, 0.55), ...cask(-0.55, 0.3, 0.06, 0.22, 0.55), ...debris(0.3, 0.3, 0.35, 0.35, rng, 5, ["alloy", "alloyB", "alloyC"])],
-  // the turning plate where the rails meet
-  (rng) => [cyl("alloyB", 0.85, 0.05, 0, 0, 0.06, 16), ...hoop(0, 0, 0.13, 0.85, 0.04, "violet", 16), ...rails(0, -1.5, 1.5), ...cask(0.62, 0.55, 0.1, 0.2, 0.5), ...debris(-0.65, -0.55, 0.2, 0.2, rng, 4)]);
+  // the basin where the channels of light meet, a great crystal in it
+  (rng) => [cyl("alloyB", 0.78, 0.1, 0, 0, 0.06, 16), ...hoop(0, 0, 0.17, 0.78, 0.055, "alloyC", 16), cyl("violet", 0.6, 0.02, 0, 0, 0.16, 16), ...channel(-1.5, -0.78), ...channel(0.78, 1.5), ...turned(channel(-1.5, -0.78), Q),
+    ...crystals(0, 0, 1.45, rng), ...cask(0.62, 0.62, 0.1, 0.2, 0.5), ...debris(-0.65, -0.55, 0.2, 0.2, rng, 4)]);
 export const OFFICE_PARTS = partsOf(OFFICE, end, officeRow,
   (rng) => [box("slab6", 0.95, 1.9, 0.09, -0.65, -0.15, UP - 0.02), box("slab6", 0.95, 0.95, 0.09, 0.3, -0.65, UP - 0.02), box("alloyB", 0.14, 0.14, UP, -0.2, -0.2, 0), ...desk(-0.55, -0.4, 0.8), ...desk(0.45, 0.3, -0.5), ...debris(0.2, 0.3, 0.45, 0.4, rng, 6)],
   // the stair about its well
@@ -316,15 +323,14 @@ function pylon(rng: Rng): P {
   out.push(orb("violet", 0, 0, 4.2, 0.36), ...[-1, 1].flatMap((s) => [rod([0, 0, 3.85], [s * 1.25, 0, 4.55], 0.07, 0.045, "alloy", 5), orb("violetB", s * 1.25, 0, 4.6, 0.13)]), ...debris(0.8, 0.8, 0.2, 0.2, rng, 4));
   return out;
 }
-/** The signal box of the junction: its cabin on stilts over the ways, the arms of its semaphores. */
-function signalBox(rng: Rng): P {
-  const out: P = [...tee(VAULT, rng), ...rails(0, -1.5, 1.5)];
-  for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([s * 0.7, t * 0.7, 0.06], [s * 0.55, t * 0.55, 2.1], 0.085, 0.085, "cementD", 6));
-  for (const s of [-1, 1]) out.push(rod([-0.68, s * 0.68, 0.3], [0.58, s * 0.58, 1.9], 0.03, 0.03, "alloyC", 4), rod([s * 0.68, -0.68, 0.3], [s * 0.58, 0.58, 1.9], 0.03, 0.03, "alloyC", 4));
-  out.push(box("cement", 1.55, 1.55, 0.12, 0, 0, 2.1), box("copper", 1.35, 1.35, 0.8, 0, 0, 2.22), box("glassV", 1.39, 1.0, 0.34, 0, 0, 2.55), box("glassV", 1.0, 1.39, 0.34, 0, 0, 2.55),
-    frustum("alloy", 1.12, 0.45, 0.45, 4, 0, 0, 3.02, 0.785), rod([0, 0, 3.45], [0, 0, 4.7], 0.06, 0.045, "cement", 6));
-  for (const [z, s, droop] of [[4.55, 1, 0], [4.1, -1, 0.35]]) out.push(rod([0, 0, z], [s * 0.85, 0, z - droop], 0.075, 0.075, "slab6", 4), rod([s * 0.62, 0, z - droop * 0.73], [s * 0.85, 0, z - droop], 0.085, 0.085, "copper", 4));
-  out.push(orb("violet", 0, 0, 4.75, 0.15), ...debris(0.75, -0.8, 0.2, 0.2, rng, 4));
+/** The control obelisk of the vaults, its ring held about it, the channels of light running from its foot. */
+function obelisk(rng: Rng): P {
+  const out: P = [...tee(VAULT, rng), ...channel(-1.5, -0.8), ...channel(0.8, 1.5), ...turned(channel(-1.5, -0.8), Q),
+    box("alloyD", 1.6, 1.6, 0.18, 0, 0, 0.06), box("alloy", 1.2, 1.2, 0.2, 0, 0, 0.24), frustum("alloyB", 0.62, 0.34, 3.0, 4, 0, 0, 0.44, 0.785), frustum("alloyC", 0.42, 0.02, 0.6, 4, 0, 0, 3.44, 0.785)];
+  for (const [z, w] of [[1.1, 0.8], [2.2, 0.66]]) out.push(box("violet", w, w, 0.08, 0, 0, z));
+  out.push(box("violet", 0.1, 0.06, 0.7, 0, -0.38, 1.28), ...hoop(0, 0, 2.75, 0.8, 0.075, "copper", 16),
+    ...[0.5, 2.6, 4.7].map((a) => rod([Math.cos(a) * 0.3, Math.sin(a) * 0.3, 2.75], [Math.cos(a) * 0.8, Math.sin(a) * 0.8, 2.75], 0.04, 0.04, "alloyC", 4)),
+    orb("violetB", 0, 0, 4.22, 0.17), ...[-0.5, 0.5].flatMap((x) => [box("alloyC", 0.36, 0.22, 0.3, x, -0.72, 0.24), box("glassV", 0.26, 0.16, 0.05, x, -0.72, 0.54)]), ...debris(0.75, -0.8, 0.2, 0.2, rng, 4));
   return out;
 }
 /** The tower left over the meeting of the wings: its floors laid bare on their posts, leaner as they go. */
@@ -341,6 +347,6 @@ function atrium(rng: Rng): P {
 
 export const JUNCTION_JOINED: Readonly<Record<string, Record<string, (rng: Rng) => P>>> = {
   djcoil: { Head: coil }, djcooler: { Turn: cooler }, djpylon: { Fork: pylon },
-  djhorn: { Head: horn }, djtank: { Turn: tank }, djsignal: { Fork: signalBox },
+  djhorn: { Head: horn }, djtank: { Turn: tank }, djsignal: { Fork: obelisk },
   djcore: { Head: core }, djshaft: { Turn: liftShaft }, djatrium: { Fork: atrium },
 };

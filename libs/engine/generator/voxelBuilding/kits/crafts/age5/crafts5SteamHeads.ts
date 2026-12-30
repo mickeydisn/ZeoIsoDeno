@@ -1,9 +1,9 @@
 /**
  * Works, age 5: the trades of steam and fire that end a wing of the halls (`Body.head`), three tiles wide: the engine
- * house, the rolling train, the cupola. The front looks to N; the last row is the hall's own, so that it joins. Pure.
+ * house, the cupola. The front looks to N; the last row is the hall's own, so that it joins. Pure.
  */
-import { beam, box, cyl, drum, dressed, embers, flags, flywheel, girder, type Model, moved, onSide, pipes, type Primitive, Q, rails, rock, rod, type Rng, sawtooth, spun, stack, steam, turned, vent, wagon } from "./crafts5Tools.ts";
-import { archFace, head, hallRows } from "../../drawing/headTools.ts";
+import { beam, box, cyl, drum, dressed, embers, flags, flywheel, girder, type Model, moved, onSide, pipes, type Primitive, Q, rails, rock, rod, type Rng, spun, steam, vent } from "./crafts5Tools.ts";
+import { head, hallRows } from "../../drawing/headTools.ts";
 import { CRAFTS5 } from "./crafts5.ts";
 
 const H = 1.2, TOP = 1.62;
@@ -66,42 +66,6 @@ function engine(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- the rolling train: the violet roof on steel, two stands in line, the white-hot bar out of the furnace ----------
-function rail(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...hallRows(CRAFTS5.hall5, [0], 1.5)];
-  out.push(box("gro5D", 2.44, 3.9, 0.012, 0, -0.5, 0), ...flags(-1.15, 1.15, -2.42, -0.6, 5, rng));
-  // the saw-tooth roof on its steel columns
-  out.push(...sawtooth(-H, H, -0.5, 1.5, TOP, 0.66, 2, "vio5"));
-  for (const s of [-1, 1]) {
-    const x = s * 1.15;
-    for (const y of [-0.46, 0.5, 1.4]) out.push(box("base5", 0.17, 0.17, 0.16, x, y, 0), box("steel5", 0.1, 0.1, TOP - 0.01, x, y, 0.01), box("steel5B", 0.17, 0.17, 0.05, x, y, TOP - 0.19), beam("steel5", [x, y, TOP - 0.45], [x - s * 0.32, y, TOP - 0.04], 0.05), ...[-1, 1].map((d) => beam("steel5", [x, y, TOP - 0.45], [x, y + (y < -0.4 && d < 0 ? 0 : d * 0.3), TOP - 0.1], 0.045)));
-    out.push(...girder("steel5B", [x, -0.5, TOP - 0.15], [x, 1.46, TOP - 0.15], 0.13));
-  }
-  out.push(box("steel5", 2.34, 0.08, 0.09, 0, -0.46, TOP - 0.09), box("vio5B", 2.46, 0.1, 0.07, 0, -0.55, TOP - 0.02));
-  // the furnace wall and its glowing mouth
-  const mx = -0.25;
-  out.push(box("red5", 2 * H, 0.11, TOP, 0, 1.515, 0), box("base5", 2.42, 0.14, 0.18, 0, 1.51, 0), ...archFace("cem", 0.5, 0.7, 1.442, 0, mx), ...archFace("steel5D", 0.42, 0.7, 1.428, 0, mx), ...archFace("fire", 0.33, 0.68, 1.414, 0.2, mx), ...archFace("hot", 0.18, 0.64, 1.4, 0.4, mx));
-  // the two stands: violet cheeks, the rolls, the red screws
-  for (const y of [-1.3, 0.4]) {
-    out.push(box("steel5D", 1.06, 0.64, 0.1, mx, y, 0));
-    for (const e of [-0.37, 0.37]) out.push(box("vio5B", 0.22, 0.48, 1.36, mx + e, y, 0.08), box("vio5", 0.26, 0.54, 0.1, mx + e, y, 0.085), ...[-0.15, 0.15].map((a) => rod([mx + e - 0.125, y + a, 1.24], [mx + e + 0.125, y + a, 1.24], 0.035, 0.035, "steel5C", 6)), cyl("steel5C", 0.05, 0.16, mx + e, y, 1.6, 8), cyl("sig5", 0.13, 0.17, mx + e, y, 1.72, 10), cyl("sig5B", 0.16, 0.05, mx + e, y, 1.87, 10), box("sig5", 0.36, 0.05, 0.035, mx + e, y, 1.915));
-    for (const z of [0.36, 0.8]) out.push(rod([mx - 0.3, y, z], [mx + 0.3, y, z], 0.17, 0.17, "vio5", 12), rod([mx - 0.52, y, z], [mx + 0.52, y, z], 0.06, 0.06, "steel5C", 8));
-    out.push(box("vio5", 0.96, 0.56, 0.18, mx, y, 1.4), box("yel5", 0.98, 0.58, 0.05, mx, y, 1.43), box("vio5B", 1.0, 0.6, 0.045, mx, y, 1.575));
-  }
-  // the roller table and the bar, white-hot at the mouth, red at the end
-  for (let i = 0; i < 17; i++) { const y = -2.36 + i * 0.23; if (Math.abs(y + 1.3) > 0.36 && Math.abs(y - 0.4) > 0.36) out.push(rod([mx - 0.23, y, 0.47], [mx + 0.23, y, 0.47], 0.055, 0.055, "steel5D", 8), ...[-0.24, 0.24].map((e) => box("steel5", 0.05, 0.07, 0.48, mx + e, y, 0))); }
-  for (const [role, y0, y1] of [["fire", -2.4, -1.3], ["fireB", -1.3, 0.4], ["hot", 0.4, 1.44]] as [string, number, number][]) out.push(box(role, 0.2, y1 - y0, 0.11, mx, (y0 + y1) / 2, 0.52), box("hot", 0.08, y1 - y0 - 0.02, 0.02, mx, (y0 + y1) / 2, 0.63));
-  // the wagon of finished rails on its way
-  out.push(...rails(-2.45, 0.5, 0.85, "y"), ...turned(wagon(-1.4, -0.85, "vio5", 1.2), Q));
-  for (let i = 0; i < 3; i++) out.push(box("zinc5C", 0.08, 1.32, 0.07, 0.73 + i * 0.12, -1.4, 0.412), ...(i < 2 ? [box("steel5C", 0.08, 1.32, 0.07, 0.79 + i * 0.12, -1.4, 0.48)] : []));
-  // the low stacks of rails
-  for (const y of [-2.12, -1.45, -0.8]) out.push(box("crate5D", 0.5, 0.1, 0.07, -1.1, y, 0));
-  for (let i = 0; i < 4; i++) out.push(box("steel5B", 0.07, 1.62, 0.07, -1.29 + i * 0.125, -1.45, 0.07), box("zinc5C", 0.085, 1.6, 0.025, -1.29 + i * 0.125, -1.45, 0.138), ...(i < 3 ? [box("steel5C", 0.075, 1.5, 0.08, -1.228 + i * 0.125, -1.45, 0.162)] : []));
-  // the two chimneys on the hall
-  for (const [x, y, h, r] of [[0.8, 1.9, 2.25, 0.16], [0.3, 2.1, 1.7, 0.14]]) out.push(...stack(x, y, TOP - 0.05, h, r, true), ...steam(x, y, TOP + h, 0.5, rng));
-  return out;
-}
-
 // ---------- the cupola: black and copper over the casting court, fed by its bridge from the hall roof ----------
 function foundry(rng: Rng): Primitive[] {
   const out: Primitive[] = [...hallRows(CRAFTS5.hall5, [0, 0], 0.5)];
@@ -147,4 +111,4 @@ function foundry(rng: Rng): Primitive[] {
   return out;
 }
 
-export const CRAFTS5_STEAM_HEADS: Record<string, Model> = Object.fromEntries(Object.entries({ engine5: head(4, engine), rail5: head(5, rail), foundry5: head(5, foundry) }).map(([k, m]) => [k, dressed(m)]));
+export const CRAFTS5_STEAM_HEADS: Record<string, Model> = Object.fromEntries(Object.entries({ engine5: head(4, engine), foundry5: head(5, foundry) }).map(([k, m]) => [k, dressed(m)]));

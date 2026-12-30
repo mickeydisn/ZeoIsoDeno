@@ -1,13 +1,10 @@
 /**
  * Homes and leisure of age 6 redrawn (documents/refonte-ages/kits-age6.html): true cubes piled up to five levels, a garden on
- * each roof; and the stop of the aerial tram, its platform up in the air beside a tram that hangs from its rail. The
- * stop ends a wing of a house now (kits6New.ts). Also the twin towers and their bridges, the spire of light, the spiral
+ * each roof. Also the twin towers and their bridges, the spire of light, the spiral
  * garden. Pure.
  */
 import { apron, beam, box, cyl, disc, hedge, lamp, type Model, moved, one, planter, portal, type Primitive, Q, type Rect, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "../../quarters/electricTools.ts";
-import { head } from "../../drawing/headTools.ts";
 import { stepped } from "./homes6Towers.ts";
-import { remap, without } from "../../quarters/redraw6Tools.ts";
 import { tree } from "./homes6Apart.ts";
 
 // ---------- hive6 ----------
@@ -46,51 +43,6 @@ function hive(rng: Rng): Primitive[] {
   }));
   return out;
 }
-
-// ---------- tram6 ----------
-const RAIL = 3.35, DECK = 1.55, TY = 0.75;
-/** The tram: a rounded car of ivory and mint, lit, hung from the rail by two arms. */
-function car(x: number): Primitive[] {
-  const z = 1.62, plan = (l: number, w: number, r = 0.3) => round([x - l, x + l, TY - w, TY + w], r), out: Primitive[] = [slab("nav6", plan(0.95, 0.34), z, z + 0.08), slab("min6", plan(1.08, 0.44), z + 0.08, z + 0.42), slab("cor6", plan(1.095, 0.455), z + 0.42, z + 0.49), slab("glass6B", plan(1.04, 0.4), z + 0.49, z + 0.86), slab("shell6C", plan(1.08, 0.44), z + 0.86, z + 1.0), slab("shell6", plan(0.95, 0.32), z + 1.0, z + 1.08)];
-  for (let i = 0; i < 6; i++) out.push(box(i % 3 === 2 ? "glass6C" : "lit6", 0.24, 0.02, 0.29, x - 0.75 + i * 0.3, TY - 0.405, z + 0.53), box("shell6C", 0.05, 0.04, 0.37, x - 0.9 + i * 0.3, TY - 0.41, z + 0.49));
-  out.push(box("lit6", 0.02, 0.44, 0.27, x - 1.045, TY, z + 0.54), rod([x - 1.08, TY, z + 0.26], [x - 1.11, TY, z + 0.26], 0.09, 0.09, "lit6", 10));
-  for (const d of [-0.55, 0.55]) out.push(box("nav6", 0.13, 0.13, RAIL - z - 1.0, x + d, TY, z + 1.04), box("cop6", 0.4, 0.26, 0.16, x + d, TY, RAIL - 0.14));
-  return out;
-}
-/** Somebody who waits. */
-const who = (x: number, y: number, role: string): Primitive[] => [cyl(role, 0.1, 0.38, x, y, DECK, 8, 0.075), rock("ros6", x, y, DECK + 0.48, 0.085, 0.085, 0.09, () => 0.5, 0, 1)];
-function tram(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...apron([-1.94, 1.94, -1.44, 1.44], 0.45)];
-  // the rail on its two bent posts
-  out.push(box("shell6C", 3.9, 0.2, 0.22, 0, TY, RAIL), box("glow6", 3.9, 0.215, 0.04, 0, TY, RAIL + 0.08), box("cor6", 3.9, 0.22, 0.05, 0, TY, RAIL + 0.2));
-  for (const x of [-1.65, 1.65]) out.push(cyl("shell6B", 0.24, 0.16, x, 1.28, 0.02, 14), rod([x, 1.28, 0.1], [x, 1.28, 2.95], 0.13, 0.11, "shell6C", 12), rod([x, 1.28, 2.93], [x, TY, RAIL + 0.1], 0.11, 0.1, "shell6C", 12));
-  out.push(...car(-0.35));
-  // the platform in the air: its deck on two posts, its yellow edge towards the tram, its railing
-  const y0 = -0.95, y1 = 0.22, x0 = -0.75, x1 = 1.8, ym = (y0 + y1) / 2, xm = (x0 + x1) / 2;
-  for (const x of [-0.3, 1.35]) out.push(cyl("shell6B", 0.24, 0.12, x, ym, 0.02, 14), cyl("shell6C", 0.15, 1.1, x, ym, 0.1, 12), cyl("shell6C", 0.15, 0.3, x, ym, 1.14, 12, 0.42));
-  out.push(slab("shell6B", round([x0, x1, y0, y1], 0.16), DECK - 0.16, DECK - 0.03), slab("min6", round([x0, x1, y0, y1], 0.16, -0.05), DECK - 0.03, DECK), slab("glow6", round([x0, x1, y0, y1], 0.16, 0.012), DECK - 0.11, DECK - 0.07), box("och6", x1 - x0 - 0.3, 0.09, 0.012, xm, y1 - 0.1, DECK));
-  for (let i = 0; i <= 6; i++) out.push(box("chr6", 0.035, 0.035, 0.36, x0 + 0.1 + (i * (x1 - x0 - 0.2)) / 6, y0 + 0.05, DECK));
-  out.push(box("cor6", x1 - x0 - 0.14, 0.05, 0.05, xm, y0 + 0.05, DECK + 0.35), box("glass6C", x1 - x0 - 0.2, 0.015, 0.26, xm, y0 + 0.05, DECK + 0.05), box("cor6", 0.05, y1 - y0 - 0.2, 0.05, x1 - 0.06, ym, DECK + 0.35), box("glass6C", 0.015, y1 - y0 - 0.2, 0.26, x1 - 0.06, ym, DECK + 0.05));
-  // a light roof at its far end, a bench, the clock, those who wait and chat
-  for (const y of [-0.7, 0.0]) out.push(box("chr6", 0.05, 0.05, 1.05, 1.5, y, DECK));
-  out.push(slab("glass6C", round([0.75, 1.85, -0.95, 0.2], 0.2), DECK + 1.05, DECK + 1.09), slab("cor6", round([0.75, 1.85, -0.95, 0.2], 0.2, 0.03), DECK + 1.02, DECK + 1.05));
-  out.push(box("wood6", 0.7, 0.2, 0.05, 1.15, -0.65, DECK + 0.17), box("chr6", 0.6, 0.06, 0.17, 1.15, -0.65, DECK), ...who(1.0, -0.2, "azu6"), ...who(0.7, -0.35, "och6"), ...who(-0.1, -0.1, "red6"));
-  out.push(box("chr6", 0.05, 0.05, 0.95, 0.3, -0.72, DECK), rod([0.3, -0.77, DECK + 1.05], [0.3, -0.67, DECK + 1.05], 0.2, 0.2, "cor6", 16), rod([0.3, -0.79, DECK + 1.05], [0.3, -0.76, DECK + 1.05], 0.16, 0.16, "ivory", 16), box("nav6", 0.02, 0.02, 0.12, 0.3, -0.795, DECK + 1.05), box("nav6", 0.09, 0.02, 0.02, 0.34, -0.795, DECK + 1.05));
-  // the stair that climbs to it from the street
-  const n = 9, sx = -1.85, run = (x0 - sx) / n;
-  for (let i = 0; i < n; i++) out.push(box("shell6C", run + 0.02, 0.56, 0.07, sx + (i + 0.5) * run, -0.62, ((i + 1) * DECK) / n - 0.07));
-  for (const s of [-1, 1]) out.push(beam("cor6", [sx, -0.62 + s * 0.29, 0.06], [x0, -0.62 + s * 0.29, DECK - 0.08], 0.09), beam("chr6", [sx, -0.62 + s * 0.29, 0.5], [x0, -0.62 + s * 0.29, DECK + 0.35], 0.04), box("chr6", 0.04, 0.04, 0.46, sx, -0.62 + s * 0.29, 0.04));
-  // the ground: planters, a tree, a lamp
-  return [...out, ...planter(0.5, -1.2, 0.03, 0.17, rng), ...planter(1.0, -1.2, 0.03, 0.17, rng, "amb6"), ...tree(1.65, -1.1, 0.03, 0.26, 0.45, rng), ...lamp(-0.55, -1.2, 1.0)];
-}
-
-/** The stop as the end of a wing: its platform goes into the first floor of the house, the stair comes down to the street, the tram hangs on the far side. */
-const stop = (rng: Rng): Primitive[] => [
-  ...apron([-1.46, 1.46, -1.96, 1.96], 0.3), ...remap(without(tram(rng), (s) => s.high < 0.03 || Math.abs(s.x) < 0.8 && s.y < -1.1 && s.high < 1.2), ([x, y, z]) => [y, x, z], true),
-  // the deck goes on to the door of the house
-  slab("shell6B", [[-0.9, 1.6], [0.2, 1.6], [0.2, 2.06], [-0.9, 2.06]], DECK - 0.16, DECK - 0.03), slab("min6", [[-0.88, 1.6], [0.18, 1.6], [0.18, 2.06], [-0.88, 2.06]], DECK - 0.03, DECK), box("cor6", 1.0, 0.06, 0.95, -0.35, 1.99, DECK), box("lit6", 0.84, 0.08, 0.82, -0.35, 1.98, DECK),
-  ...planter(-1.2, 1.5, 0.03, 0.17, rng), ...planter(-1.2, 1.0, 0.03, 0.15, rng, "amb6"), ...lamp(-1.25, -0.3, 1.0),
-];
 
 // ---------- twin6 ----------
 const T0 = 1.68, TF = 0.6;
@@ -158,4 +110,4 @@ function garden(rng: Rng): Primitive[] {
 }
 
 /** The redrawn homes, by the names they replace. */
-export const HOMES6_NEW: Record<string, Model> = { hive6: one(4, 4, hive), tram6: head(4, stop), twin6: one(4, 3, twin), spire6: one(3, 3, spire), garden6: one(2, 2, garden) };
+export const HOMES6_NEW: Record<string, Model> = { hive6: one(4, 4, hive), twin6: one(4, 3, twin), spire6: one(3, 3, spire), garden6: one(2, 2, garden) };

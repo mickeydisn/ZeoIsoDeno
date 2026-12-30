@@ -25,7 +25,7 @@ import { WAYS7 } from "./ways7.ts";
 /** A tower holds the one joint it is drawn for. */
 const only = (m: Model, part: string): Model => ({ ...m, parts: { [part]: m.parts[part] } });
 const { hall7, gate7, melt7, arms7, fab7 } = CRAFT7, { thrust7, skin7, mold7, meal7 } = CRAFT7_HEADS, { crack7, cryo7, solar7, ...yard } = CRAFT7_APART;
-const { greens7, bench7, ...garden } = HOMES7_ANNEXES, { robot7, airport7, air7, ...port } = STORE7_ANNEXES, { study7, arch7, radar7, calc7, memory7 } = LORE7, { launch7, count7, stars7, thing7 } = LORE7_APART;
+const { greens7, bench7, ...garden } = HOMES7_ANNEXES, { robot7, air7, ...port } = STORE7_ANNEXES, { study7, arch7, radar7, calc7, memory7 } = LORE7, { launch7, count7, stars7, thing7 } = LORE7_APART;
 
 export const QUARTER7_MODELS: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
   craft7: {
@@ -35,7 +35,7 @@ export const QUARTER7_MODELS: Readonly<Record<string, Readonly<Record<string, Mo
   },
   // `tower` has two drawings, the sail and the nacelle
   home7: { tower: HOMES7.sail7, pod7: HOMES7.pod7, leaf7: HOMES7.leaf7, greens7: only(greens7, "Turn"), ...garden, thing7: bench7, ...HOME7_YARD, ground7: WAYS7.home7 },
-  store7: { hangar7: STORE7.bay7, port7: STORE7.port7, sphere7: STORE7.tank7, hive7: STORE7.hive7, robothub: robot7, airport: airport7, ...port, thing7: air7, ...STORE7_YARD, ground7: WAYS7.store7 },
+  store7: { hangar7: STORE7.bay7, port7: STORE7.port7, sphere7: STORE7.tank7, hive7: STORE7.hive7, robothub: robot7, ...port, thing7: air7, ...STORE7_YARD, ground7: WAYS7.store7 },
   research7: {
     study7, arch7, chiplab: calc7, memory7, radar7: only(radar7, "Turn"), ...LORE7_HEADS, esplanade7: count7, garden7: stars7, thing7,
     launchpad: only(launch7, "Stage5"), ...ROCKET7, ...RESEARCH7_YARD, ground7: WAYS7.research7,

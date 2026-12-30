@@ -1,4 +1,4 @@
-/** The great places of the roads (4 x 4): the station, the harbour, the caravanserai. */
+/** The great places of the roads (4 x 4): the harbour, the caravanserai. */
 import { count } from "../industry/worksParts.ts";
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
 import { rod } from "../camp/camp.ts";

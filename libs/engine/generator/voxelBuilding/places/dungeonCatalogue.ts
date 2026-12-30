@@ -52,7 +52,7 @@ const ADDON_NAMES: Record<string, string> = {
   greatTotem: "Grand totem",
   cart: "Chariot abandonné", bones: "Os d’une bête de somme",
   shrine: "Sanctuaire", columns: "Colonnes brisées", sarcophagi: "Sarcophages",
-  relic: "Machine enfouie", gears: "Rouages du colosse", limb: "Main du colosse", railcar: "Wagon renversé", semaphore: "Sémaphores",
+  relic: "Machine enfouie", gears: "Rouages du colosse", limb: "Main du colosse", railcar: "Pylône de cristal abattu", semaphore: "Anneau de confinement",
   shard: "Éclat de l’anneau", rover: "Chenillard",
 };
 const DECOR_NAMES: Record<DungeonId, [string, string]> = {

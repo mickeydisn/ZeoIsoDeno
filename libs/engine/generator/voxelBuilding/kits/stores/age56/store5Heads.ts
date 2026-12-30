@@ -1,12 +1,12 @@
 /**
  * Storage, ages 5 and 6: the goods trades as the end of a wing. The sorting market under the striped canvas of the
- * warehouse, the iron yard in its bare steel frame, the covered quay at the foot of the high-bay rack. Pure.
+ * warehouse, the iron yard in its bare steel frame. Pure.
  */
 import { gableY, head, hallRows } from "../../drawing/headTools.ts";
 import { DOCK5 } from "./store5Halls.ts";
-import { roller, STORE5 } from "./store5.ts";
+import { roller } from "./store5.ts";
 import { crate, flywheel } from "../../crafts/age5/crafts5Tools.ts";
-import { beam, box, cyl, type Model, moved, type Primitive, Q, rod, round, type Rng, sheet, slab, spun, turned, type Vec3, vault } from "../../quarters/electricTools.ts";
+import { beam, box, cyl, type Model, type Primitive, Q, rod, type Rng, sheet, spun, type Vec3 } from "../../quarters/electricTools.ts";
 import { ball } from "../../drawing/shapes.ts";
 
 const thin = (role: string, pts: Vec3[]): Primitive[] => { const s = sheet(role, pts, 0.02); return s ? [s] : []; };
@@ -138,53 +138,4 @@ function iron(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- freight6: the covered quay at the foot of the high-bay rack ----------
-const wheel = (x: number, y: number, z: number, r: number): Primitive[] => [-1, 1].flatMap((s) => [rod([x, y + s * 0.23, z], [x, y + s * 0.31, z], r, r, "nav6", 12), rod([x, y + s * 0.31, z], [x, y + s * 0.33, z], r * 0.45, r * 0.45, "chr6", 8)]);
-/** A container along x, its ribs and doors. */
-const cargo = (x: number, l: number, role: string): Primitive[] => [box(role, l, 0.44, 0.38, x, 0, 0.43), box("nav6", l + 0.02, 0.46, 0.03, x, 0, 0.43), box("shell6C", l + 0.02, 0.46, 0.035, x, 0, 0.79), ...Array.from({ length: Math.round(l / 0.13) - 1 }, (_, i) => box("chr6", 0.022, 0.465, 0.29, x - l / 2 + 0.13 * (i + 1), 0, 0.48))];
-/** A flat wagon and its containers, along x. */
-const flat = (l: number, roles: string[]): Primitive[] => [box("nav6", l, 0.48, 0.1, 0, 0, 0.27), box("och6", l + 0.03, 0.5, 0.05, 0, 0, 0.37), ...[-l / 2 + 0.17, l / 2 - 0.17].flatMap((x) => wheel(x, 0, 0.21, 0.13)), ...roles.flatMap((r, i) => cargo((i - (roles.length - 1) / 2) * (l / roles.length), l / roles.length - 0.05, r))];
-/** The shunter, its round nose to +x, centred. */
-function engine(): Primitive[] {
-  const P = (x0: number, x1: number, hw: number, r: number) => round([x0, x1, -hw, hw], [r, r, 0.08, 0.08]);
-  const out: Primitive[] = [...wheel(0.55, 0, 0.21, 0.13), ...wheel(1.55, 0, 0.21, 0.13)];
-  out.push(slab("nav6", P(0.2, 1.98, 0.26, 0.24), 0.24, 0.36), slab("och6", P(0.18, 2.1, 0.32, 0.31), 0.36, 0.64), slab("shell6C", P(0.17, 2.12, 0.33, 0.32), 0.64, 0.72), slab("gre6", P(0.18, 2.0, 0.31, 0.29), 0.72, 0.8));
-  out.push(slab("glass6B", round([0.24, 1.14, -0.28, 0.28], 0.18), 0.8, 1.14), slab("shell6C", round([0.2, 1.18, -0.32, 0.32], 0.2), 1.14, 1.22), slab("gre6", round([0.3, 1.08, -0.25, 0.25], 0.16), 1.22, 1.28), ...[0.42, 0.7, 0.98].flatMap((x) => [-1, 1].map((s) => box("chr6", 0.035, 0.03, 0.34, x, s * 0.285, 0.8))));
-  out.push(rod([2.08, 0, 0.52], [2.16, 0, 0.52], 0.11, 0.1, "chr6", 12), rod([2.14, 0, 0.52], [2.19, 0, 0.52], 0.07, 0.06, "lit6", 10), ball("amb6", 0.7, 0, 1.32, 0.055), box("gre6", 0.55, 0.02, 0.16, 1.55, -0.33, 0.43), box("shell6C", 0.2, 0.015, 0.05, 1.55, -0.347, 0.485));
-  out.push(...[1.4, 1.55, 1.7].map((x) => box("nav6", 0.05, 0.4, 0.035, x, 0, 0.8)));
-  return moved(out, -1.18, 0);
-}
-function freight(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...hallRows(STORE5.rack6, [0], 0.5, "End", rng), ...hallRows(STORE5.rack6, [0, 1], 1.5, "Line", rng)];
-  // the track on the west, into the dark mouth of the tower's foot
-  const X = -0.75;
-  out.push(box("slab6D", 0.72, 3.94, 0.012, X, -1.47, 0), ...Array.from({ length: 16 }, (_, i) => box("wood6B", 0.66, 0.09, 0.025, X, -3.35 + i * 0.25, 0.012)), ...[-0.27, 0.27].map((d) => box("chr6B", 0.045, 3.94, 0.045, X + d, -1.47, 0.037)));
-  out.push(box("nav6", 0.95, 0.04, 1.3, X, 0.5, 0.085), ...[-1, 1].map((s) => box("och6", 0.11, 0.24, 1.42, X + s * 0.52, 0.44, 0)), box("och6", 1.15, 0.26, 0.14, X, 0.43, 1.38), box("glow6", 0.7, 0.02, 0.04, X, 0.29, 1.43), box("shell6C", 1.2, 0.3, 0.04, X, 0.43, 1.52), ball("amb6", X, 0.29, 1.62, 0.055));
-  // the engine in front, then the two flat wagons
-  out.push(...moved(turned(engine(), 3 * Q), X, -2.42));
-  out.push(...moved(turned(flat(0.86, ["gre6", "azu6"]), Q), X, -0.9), ...moved(turned(flat(0.7, ["red6"]), Q), X, 0.02), ...[-1.37, -0.38].map((y) => box("chr6", 0.06, 0.14, 0.05, X, y, 0.3)));
-  // the platform: the rack's ochre and ivory plinth runs on
-  out.push(box("shell6", 1.45, 3.95, 0.2, 0.475, -1.47, 0), box("och6", 1.49, 3.97, 0.04, 0.475, -1.47, 0.2), box("slab6C", 1.34, 3.86, 0.014, 0.475, -1.47, 0.238), box("glow6", 0.02, 3.7, 0.025, -0.27, -1.5, 0.09));
-  // the barrel canopy on its two rows of ivory columns with green capitals
-  for (const x of [0.04, 1.24]) {
-    out.push(box("chr6B", 0.08, 3.6, 0.08, x, -1.12, 1.82));
-    for (const y of [-2.8, -1.9, -1.0, -0.1]) out.push(cyl("gre6", 0.1, 0.1, x, y, 0.245, 10, 0.075), cyl("shell6C", 0.055, 1.42, x, y, 0.33, 10), cyl("gre6", 0.06, 0.12, x, y, 1.72, 10, 0.12));
-  }
-  out.push(...vault({ half: 0.68, z: 1.9, rise: 0.46, b0: -2.95, b1: 0.7, axis: "y", c: 0.65, role: "shell6", rib: "och6", stripe: "glass6", ribs: 5 }));
-  // crates and parcels, the small lift truck
-  out.push(...crate(0.95, -2.6, 0.25, 0.36), ...crate(0.95, -2.18, 0.25, 0.32), ...crate(0.95, -2.6, 0.54, 0.24, 0.2, 0.2), ...crate(0.45, -2.75, 0.25, 0.24), ...crate(0.95, -0.35, 0.25, 0.34), ...crate(0.95, 0.05, 0.25, 0.3), ...crate(0.95, -0.15, 0.52, 0.26));
-  for (const [x, y, s, role] of [[0.3, -2.3, 0.2, "cor6"], [0.3, -0.2, 0.22, "min6"], [0.52, 0.1, 0.18, "azu6"], [0.6, -3.15, 0.2, "min6"], [0.34, -3.05, 0.16, "cor6"]] as [number, number, number, string][]) out.push(box(role, s, s * 1.2, s * 0.8, x, y, 0.25), box("shell6C", s + 0.012, 0.035, s * 0.8 + 0.012, x, y, 0.25));
-  const tx = 0.75, ty = -1.25;
-  out.push(slab("och6", round([tx - 0.21, tx + 0.21, ty - 0.12, ty + 0.36], 0.14), 0.33, 0.56), cyl("shell6C", 0.15, 0.18, tx, ty + 0.14, 0.56, 12, 0.08), box("gre6", 0.2, 0.04, 0.09, tx, ty - 0.03, 0.6), ball("amb6", tx, ty + 0.14, 0.79, 0.05), box("nav6", 0.32, 0.06, 0.74, tx, ty - 0.15, 0.27),
-    ...[-0.11, 0.11].map((d) => box("chr6", 0.05, 0.36, 0.03, tx + d, ty - 0.36, 0.34)), box("crate5", 0.3, 0.28, 0.26, tx, ty - 0.37, 0.37), box("och6B", 0.06, 0.29, 0.27, tx, ty - 0.37, 0.37), ...[-0.2, 0.2].flatMap((a) => [-0.04, 0.28].map((b) => rod([tx + a - 0.04, ty + b, 0.34], [tx + a + 0.04, ty + b, 0.34], 0.09, 0.09, "nav6", 10))));
-  // the ochre clock column at the front east corner
-  const cx = 1.1, cy = -3.25, face = (y: number, r: number, t: number, role: string) => rod([cx, y - t / 2, 2.34], [cx, y + t / 2, 2.34], r, r, role, 20);
-  out.push(cyl("och6B", 0.19, 0.2, cx, cy, 0.25, 14), cyl("shell6", 0.11, 1.6, cx, cy, 0.45, 14), cyl("glow6", 0.13, 0.04, cx, cy, 1.7, 14), face(cy, 0.3, 0.24, "och6"), face(cy - 0.13, 0.24, 0.03, "shell6C"), face(cy + 0.13, 0.24, 0.03, "shell6C"),
-    beam("nav6", [cx, cy - 0.155, 2.34], [cx, cy - 0.155, 2.53], 0.035), beam("nav6", [cx, cy - 0.155, 2.34], [cx + 0.13, cy - 0.155, 2.3], 0.035), cyl("gre6", 0.14, 0.12, cx, cy, 2.62, 12, 0.04), ball("amb6", cx, cy, 2.79, 0.05));
-  // the signal arm on top of the tower
-  const sx = 0.9, sy = 1.0;
-  out.push(box("nav6", 0.24, 0.24, 0.1, sx, sy, 3.73), box("shell6C", 0.075, 0.075, 1.15, sx, sy, 3.8), beam("red6", [sx, sy - 0.05, 4.68], [sx - 0.72, sy - 0.05, 4.92], 0.12), box("shell6C", 0.09, 0.14, 0.13, sx - 0.5, sy - 0.05, 4.775), box("och6", 0.16, 0.14, 0.16, sx + 0.08, sy - 0.02, 4.55), ball("glow6", sx + 0.08, sy - 0.1, 4.63, 0.05), ball("amb6", sx, sy, 4.99, 0.06));
-  return out;
-}
-
-export const STORE5_HEADS: Record<string, Model> = { sort5: head(5, sort), iron5: head(4, iron), freight6: head(7, freight) };
+export const STORE5_HEADS: Record<string, Model> = { sort5: head(5, sort), iron5: head(4, iron) };

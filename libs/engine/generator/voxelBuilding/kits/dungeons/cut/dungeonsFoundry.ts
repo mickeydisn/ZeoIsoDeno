@@ -94,11 +94,13 @@ function pier(st: Shell, x: number, y: number, rng: Rng, broken = false): P {
 
 const floor = (st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P => plates(st, x0, x1, y0, y1, rng, 1.2);
 
-/** A rail on its sleepers along y. */
-const rails = (x: number, y0: number, y1: number): P => [
-  ...range(Math.round((y1 - y0) / 0.25)).map((i) => box("sootB", 0.52, 0.1, 0.025, x, y0 + 0.12 + i * 0.25, 0.07)),
-  ...[-1, 1].map((s) => box("steel", 0.05, y1 - y0, 0.05, x + s * 0.17, (y0 + y1) / 2, 0.09)),
-];
+/** A casting channel in the floor along y: metal running between its lips of firestone. */
+const runner = (x: number, y0: number, y1: number): P => {
+  const d = y1 - y0, y = (y0 + y1) / 2;
+  return [box("soot", 0.46, d, 0.04, x, y, 0.06), box("molten", 0.22, d, 0.02, x, y, 0.1), box("moltenB", 0.08, d, 0.006, x, y, 0.12), ...[-1, 1].map((s) => box("quarryB", 0.11, d, 0.13, x + s * 0.22, y, 0.06))];
+};
+/** A mould of iron beside a runner, `hot` or set cold. */
+const mould = (x: number, y: number, hot: boolean): P => [box("steelB", 0.36, 0.24, 0.16, x, y, 0.06), box(hot ? "molten" : "soot", 0.25, 0.13, 0.02, x, y, 0.22)];
 /** The ends of an iron truss of the roof at `y`, its middle gone; `z` its springing. */
 const truss = (y: number, z: number, long = 0.7, role = "soot"): P => [-1, 1].flatMap((s) => {
   const x = s * H, tip = x - s * long, rise = z + long * 0.42;
@@ -138,7 +140,7 @@ const dome = (x: number, y: number, r: number, open: boolean, rng: Rng): P => [
 
 // ---------- the straight rows, one tile long about y = 0 ----------
 
-/** The hall: 0 under its truss, 1 burst, 2 the way of the ladle cart. */
+/** The hall: 0 under its truss, 1 burst, 2 its casting channel. */
 function hallRow(look: number, rng: Rng): P {
   const out: P = [
     ...floor(HALL, -H, H, -0.5, 0.5, rng),
@@ -149,11 +151,11 @@ function hallRow(look: number, rng: Rng): P {
   ];
   if (look === 0) out.push(...truss(0, 1.92, 0.75), ...sheets(1, 1.98, -0.5, 0.5, rng), ...range(3).map((i) => box(i === 1 ? "molten" : "slagC", 0.24, 0.42, 0.14, -0.4 + i * 0.34, -0.02, 0.07)), ...debris(0.1, 0.35, 0.4, 0.1, rng, 3));
   if (look === 1) out.push(...truss(0.1, 1.92, 0.4), rod([-0.9, -0.3, 0.2], [0.75, 0.25, 1.15], 0.07, 0.07, "soot", 4), rod([-0.5, 0.35, 0.12], [0.5, -0.3, 0.2], 0.06, 0.06, "steelB", 4), ...heap(-0.2, 0, 0.4, 0.28, 0.25, rng, 4, false), ...debris(0, 0, 0.6, 0.35, rng, 9), box("oxB", 0.6, 0.55, 0.035, 0.5, -0.1, 0.25, 0.3, 0.35));
-  if (look === 2) out.push(...rails(0, -0.5, 0.5), box("steelB", 0.6, 0.6, 0.1, 0, 0, 0.2), ...[-1, 1].flatMap((s) => [-0.2, 0.2].map((y) => rod([s * 0.2, y, 0.17], [s * 0.3, y, 0.17], 0.09, 0.09, "soot", 8))), ...ladle(0, 0, 0.3, 1.1), ...truss(0.3, 1.92, 0.55), ...sheets(-1, 1.98, -0.5, 0.5, rng));
+  if (look === 2) out.push(...runner(0, -0.5, 0.5), ...ladle(0.66, -0.18, 0.06, 1.2), ...mould(0.66, 0.3, true), ...mould(-0.62, 0.1, false), ...truss(0.3, 1.92, 0.55), ...sheets(-1, 1.98, -0.5, 0.5, rng));
   return out;
 }
 
-/** The kilns: 0 a dome kiln whole, 1 gutted, 2 the wagon of the kiln on its rail. */
+/** The kilns: 0 a dome kiln whole, 1 gutted, 2 the pouring floor of the kiln. */
 function kilnRow(look: number, rng: Rng): P {
   const out: P = [
     ...floor(KILN, -H, H, -0.5, 0.5, rng),
@@ -162,7 +164,7 @@ function kilnRow(look: number, rng: Rng): P {
   ];
   if (look === 0) out.push(...dome(-0.35, 0, 0.48, false, rng), rod([-0.35, 0, 0.8], [-0.35, 0, 1.55], 0.1, 0.09, "soot", 8), ...range(6).map((i) => box(i % 2 ? "ox" : "cinder", 0.22, 0.13, 0.1, 0.55 + (i % 2) * 0.05, -0.3 + Math.floor(i / 2) * 0.28, 0.07 + (i > 3 ? 0.1 : 0))));
   if (look === 1) out.push(...dome(0.28, 0, 0.48, true, rng), ...debris(-0.55, 0, 0.3, 0.35, rng, 8), rod([-0.9, 0.3, 0.15], [-0.3, -0.25, 0.1], 0.08, 0.08, "soot", 8));
-  if (look === 2) out.push(...rails(0.15, -0.5, 0.5), box("soot", 0.56, 0.7, 0.14, 0.15, 0, 0.14), ...range(6).map((i) => box(i === 2 || i === 3 ? "molten" : "oxB", 0.24, 0.2, 0.16, 0.02 + (i % 2) * 0.27, -0.23 + Math.floor(i / 2) * 0.23, 0.28)), ...debris(-0.65, 0.1, 0.2, 0.3, rng, 4));
+  if (look === 2) out.push(...runner(0.1, -0.5, 0.5), ...[-0.3, 0, 0.3].flatMap((y, i) => [...mould(0.68, y, i < 2), box("molten", 0.22, 0.07, 0.02, 0.42, y, 0.11)]), ...debris(-0.65, 0.1, 0.2, 0.3, rng, 4));
   return out;
 }
 
@@ -333,7 +335,7 @@ function crucible(rng: Rng): P {
 
 /** The hoist that fed the kilns: a square tower of brick and iron, its bucket, its wheel on the head. */
 function hoist(rng: Rng): P {
-  const out: P = [...tee(KILN, rng), ...rails(0, -1.5, 1.5)];
+  const out: P = [...tee(KILN, rng), ...runner(0, -1.5, 1.5)];
   for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(box("quarryB", 0.32, 0.32, 1.3, s * 0.62, t * 0.62, 0), box("soot", 0.15, 0.15, 2.5, s * 0.62, t * 0.62, 1.3));
   for (const z of [1.9, 3.0]) for (const s of [-1, 1]) out.push(rod([-0.62, s * 0.62, z], [0.62, s * 0.62, z], 0.045, 0.045, "steelB", 4), rod([s * 0.62, -0.62, z], [s * 0.62, 0.62, z], 0.045, 0.045, "steelB", 4));
   for (const s of [-1, 1]) out.push(rod([-0.62, s * 0.62, 1.9], [0.62, s * 0.62, 3.0], 0.03, 0.03, "soot", 4), rod([s * 0.62, -0.62, 3.0], [s * 0.62, 0.62, 1.9], 0.03, 0.03, "soot", 4));

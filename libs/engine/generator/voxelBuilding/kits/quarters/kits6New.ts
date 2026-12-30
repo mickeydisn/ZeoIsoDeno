@@ -14,7 +14,7 @@ import { TOWERS6_NEW } from "../homes/age6/towers6New.ts";
 import { VATS6_NEW } from "../crafts/age6/vats6New.ts";
 import { WORKS6_NEW } from "../crafts/age6/works6New.ts";
 
-/** The storage takes its silos, its cooling tower and its signal box from the kits of the works (grow/quarters/store5.json, `borrow`). */
+/** The storage takes its silos and its cooling tower from the kits of the works (grow/quarters/store5.json, `borrow`). */
 export const KITS6_NEW: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
-  craft6: { ...HALLS6_NEW, ...CANS6_NEW, ...WORKS6_NEW, ...VATS6_NEW, ...ANNEXES6_NEW.craft6 }, home6: { ...TOWERS6_NEW, ...ANNEXES6_NEW.home6, ...HOMES6_NEW }, research5: { ...RESEARCH_STYLE, ...RESEARCH6_NEW },
+  craft6: { ...HALLS6_NEW, ...CANS6_NEW, ...WORKS6_NEW, ...VATS6_NEW }, home6: { ...TOWERS6_NEW, ...ANNEXES6_NEW.home6, ...HOMES6_NEW }, research5: { ...RESEARCH_STYLE, ...RESEARCH6_NEW },
 };

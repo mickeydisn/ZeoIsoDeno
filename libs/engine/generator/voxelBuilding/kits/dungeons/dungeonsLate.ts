@@ -1,7 +1,7 @@
 /**
  * The drawings of the dungeons of ages 4 to 7, as kits/dungeons/dungeons.ts (front to -y, about the middle of their place).
  * Each has relics of the people before: dark alloy and glowing seams, higher with each age. Age 4: a drowned holy city
- * over buried machines. Age 5: a foundry about a fallen automaton. Age 6: a dead rail junction about a dead reactor.
+ * over buried machines. Age 5: a foundry about a fallen automaton. Age 6: a dead district about a dead reactor.
  * Age 7: a launch site under a broken ring. Pure.
  */
 import { box, cyl, flat, type Primitive, rock, rod, type Rng, type Vec3 } from "../homes/homesTools.ts";
@@ -68,10 +68,8 @@ const limb: Draw = (rng) => [...curb(3, 3, "soot", "sootB"), box("alloy", 1.3, 1
   ...[-0.45, -0.05, 0.35].flatMap((x, i) => [rod([x, -0.4, 0.5], [x + 0.12, -0.9, 0.75 + i * 0.12], 0.17, 0.15, "alloyC", 6), rod([x + 0.12, -0.9, 0.75 + i * 0.12], [x + 0.2, -1.15, 0.3], 0.14, 0.09, "alloyB", 6)]),
   rod([0.5, 0.2, 0.45], [1.1, -0.25, 0.3], 0.18, 0.1, "alloyC", 6), ...gear(0.75, 0.75, 0.2, 0.4, "oxB"), rock(pick(rng, ["ox", "slag"]), -1, -0.8, 0.3, 0.22, 0.2, 0.18, rng, 0.45, 0)];
 
-// ---------- age 6: the dead junction ----------
+// ---------- age 6: the dead reactor ----------
 
-/** A semaphore: its mast, its arm and its lamp. */
-const signal = (x: number, y: number, z: number, h: number, rng: Rng): P => [rod([x, y, z], [x, y, z + h], 0.07, 0.05, "cement", 6), box(rng() < 0.5 ? "copper" : "copper", 0.55, 0.05, 0.16, x + 0.3, y, z + h - 0.25, 0, rng() < 0.5 ? 0.6 : 0), box("alloyD", 0.18, 0.14, 0.34, x, y - 0.06, z + h - 0.4), box("violet", 0.09, 0.03, 0.09, x, y - 0.14, z + h - 0.2)];
 /** The dead reactor, 10 by 10: a split sphere in three rings, four cooling horns, its heart still violet. */
 const reactor: Draw = (rng) => {
   const out: P = [...curb(10, 10, "alloyD", "alloyC"), cyl("alloyD", 3.6, 0.9, 0, 0, 0.2, 20), cyl("violet", 3.65, 0.14, 0, 0, 0.75, 20), cyl("alloy", 2.6, 1.3, 0, 0, 1.1, 16)];
@@ -85,19 +83,20 @@ const reactor: Draw = (rng) => {
   return out;
 };
 
-/** A wagon thrown off its rails, its casks spilt, on three tiles. */
+/** A pylon of crystal fallen across its broken foot, on three tiles. */
 const railcar: Draw = (rng) => [...curb(3, 3, "alloyD", "cementD"),
-  ...[-0.3, 0.3].map((y) => rod([-1.25, y - 0.35, 0.25], [1.25, y - 0.35, 0.25], 0.04, 0.04, "alloyC", 4)), ...range(5).map((i) => box("alloyD", 0.16, 0.9, 0.05, -1 + i * 0.5, -0.35, 0.2)),
-  box("alloyD", 1.7, 0.95, 0.18, 0.05, 0.25, 0.5, 0.35), box("copper", 1.6, 0.85, 0.55, 0.05, 0.25, 0.68, 0.35), box("alloyB", 1.68, 0.93, 0.1, 0.05, 0.25, 1.23, 0.35),
-  ...[-0.55, 0.55].map((x) => rod([x, -0.3, 0.45], [x + 0.25, 0.65, 0.45], 0.24, 0.24, "alloy", 10)),
-  rod([-0.95, -0.85, 0.4], [-0.45, -0.95, 0.4], 0.2, 0.2, "alloyC", 10), rod([-0.75, -0.89, 0.4], [-0.65, -0.91, 0.4], 0.22, 0.22, "violet", 10), cyl("violet", 0.3, 0.02, 0.6, -0.8, 0.21, 9),
-  rock(pick(rng, ["cement", "cementD"]), 0.95, 0.9, 0.3, 0.25, 0.22, 0.18, rng, 0.45, 0)];
-/** The signals of a siding and their levers, on three tiles. */
+  frustum("alloy", 0.5, 0.36, 0.55, 4, -0.8, 0.4, 0.2, 0.785), ...[-0.15, 0.12].map((d, i) => rod([-0.8 + d, 0.4, 0.7], [-0.8 + d * 1.8, 0.4 - d, 1.15 - i * 0.2], 0.09, 0.01, "violet", 5)),
+  rod([-0.55, 0.3, 1.0], [0.75, -0.3, 0.45], 0.3, 0.22, "alloyB", 4), rod([-0.5, 0.28, 1.04], [0.7, -0.28, 0.69], 0.06, 0.05, "violet", 4),
+  ...[0.25, 0.75].map((t) => rod([-0.55 + 1.3 * t, 0.3 - 0.6 * t, 1.0 - 0.55 * t], [-0.42 + 1.3 * t, 0.24 - 0.6 * t, 0.95 - 0.55 * t], 0.34 - 0.07 * t, 0.34 - 0.07 * t, "copper", 8)),
+  ...[[1.3, -0.65, 1.35], [0.8, -1.1, 0.75], [1.35, -0.15, 0.8], [0.4, -0.85, 0.55], [1.2, -1.0, 0.45]].map(([x, y, z], i) => rod([0.75, -0.35, 0.35], [x, y, z], i ? 0.17 : 0.24, 0.01, i % 2 ? "violetB" : "violet", 5)),
+  rock(pick(rng, ["cement", "cementD"]), -0.5, -0.85, 0.3, 0.25, 0.22, 0.18, rng, 0.45, 0)];
+/** A ring of containment burst open in its cradle, crystals grown inside, on three tiles. */
 const semaphore: Draw = (rng) => [...curb(3, 3, "alloyD", "cementD"),
-  ...signal(-0.55, 0.3, 0.2, 2.4, rng), ...signal(0.55, 0.55, 0.2, 1.6, rng), box("cement", 0.5, 0.5, 0.2, -0.55, 0.3, 0.2), box("cement", 0.4, 0.4, 0.18, 0.55, 0.55, 0.2),
-  box("alloy", 1.2, 0.4, 0.14, 0.2, -0.65, 0.2), ...[-0.2, 0.2, 0.6].flatMap((x, i) => [rod([x, -0.65, 0.34], [x + 0.08, -0.65 - (i % 2 ? 0.25 : -0.2), 0.95], 0.035, 0.035, "copper", 4), orb("alloyC", x + 0.08, -0.65 - (i % 2 ? 0.25 : -0.2), 0.98, 0.07)]),
-  box("alloyB", 0.45, 0.3, 0.6, -0.9, -0.7, 0.2), box("violet", 0.2, 0.03, 0.14, -0.9, -0.86, 0.55),
-  rock(pick(rng, ["cement", "cementD"]), 1, -0.1, 0.3, 0.2, 0.18, 0.15, rng, 0.45, 0)];
+  box("alloy", 1.7, 0.7, 0.2, 0, 0.15, 0.2), ...[-0.62, 0.62].map((x) => box("alloyC", 0.3, 0.5, 0.3, x, 0.15, 0.4)),
+  ...ring(0, 0.15, 1.45, 1.0, 0.16, "alloyB", "violet", 2.3, 7.5, false, 16), ...ring(0.35, -0.75, 0.32, 0.75, 0.12, "copper", "violet", 3.5, 5.3, true, 6),
+  ...[[0, 1.55], [-0.45, 0.95], [0.42, 1.1], [-0.2, 1.2], [0.2, 0.8]].map(([x, z], i) => rod([x * 0.4, 0.15, 0.4], [x, 0.15 - (i % 2) * 0.2, z], i ? 0.1 : 0.17, 0.01, i % 2 ? "violetB" : "violet", 5)),
+  box("alloyB", 0.45, 0.3, 0.45, -0.9, -0.75, 0.2), box("violet", 0.2, 0.03, 0.12, -0.9, -0.91, 0.45),
+  rock(pick(rng, ["cement", "cementD"]), 1, -0.3, 0.3, 0.2, 0.18, 0.15, rng, 0.45, 0)];
 
 // ---------- age 7: the launch site ----------
 

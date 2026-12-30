@@ -2,11 +2,11 @@
  * The stores of age 7, what comes with the three bodies of store7.ts: `robot7` the base of the robots, the end of a wing of the
  * hive (`robotbay7`, `robottank7`: of the two others), their stalls open on the ramp; `lounge7` the pilots' lounge, a ring of glass on
  * a stem at a bend, one drawing for each body: the hall of parts, the tanks, the hive;
- * apart, `airport7` with its plane that rises upright, `apron7` the tarmac, `air7` the small things. Drafts. Pure.
+ * apart, `apron7` the tarmac, `air7` the small things. Drafts. Pure.
  */
 import { ground7, orbit, pipe } from "./craft7Apart.ts";
 import { deck } from "./craft7Heads.ts";
-import { beam, box, cyl, disc, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "../quarters/electricTools.ts";
+import { beam, box, cyl, disc, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, slab, spun, TAU, turned, type Vec3 } from "../quarters/electricTools.ts";
 import { modelFaces } from "../../../../asset/voxelEnv/stylize.ts";
 import { hallRows, head } from "../drawing/headTools.ts";
 import { Z0 } from "./homes7.ts";
@@ -49,35 +49,6 @@ const loungeOn = (body: Model, z: number) => (rng: Rng): Primitive[] => [...body
 export const LOUNGE7_ON = ["bay7", "tank7", "hive7"] as const;
 const AT: Record<(typeof LOUNGE7_ON)[number], number> = { bay7: 3.94, tank7: 4.36, hive7: 4.62 };
 
-// ---------- the airport ----------
-/** A plane that rises upright: a leaf of steel, two rings that carry it, a cabin of dark glass, its nose to N. */
-function plane(z: number): Primitive[] {
-  const out: Primitive[] = [], L: [number, number, number][] = [[-1.75, 0.03, 0.0], [-1.45, 0.17, 0.0], [-1.0, 0.27, 0.02], [-0.3, 0.32, 0.04], [0.6, 0.29, 0.05], [1.3, 0.17, 0.09], [1.7, 0.05, 0.14]], n = 14;
-  const p = (i: number, j: number): Vec3 => { const a = (j / n) * TAU, [y, r, u] = L[i]; return [Math.cos(a) * r, y, z + 0.62 + u + Math.sin(a) * r * 0.86]; };
-  for (let i = 0; i + 1 < L.length; i++) for (let j = 0; j < n; j++) { const up = Math.sin(((j + 0.5) / n) * TAU), s = sheet(i === 1 && up > 0.2 ? "glass7" : i === 4 ? "fuel7" : up > 0.55 ? "chr7" : up < -0.3 ? "hull7B" : "hull7", [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)].reverse(), 0.02); if (s) out.push(s); }
-  const flat = (role: string, q: [number, number][], h: number, t = 0.05): Primitive => slab(role, q, h, h + t);
-  for (const s of [-1, 1]) {
-    out.push(flat("hull7", [[s * 0.25, -0.45], [s * 1.7, 0.1], [s * 1.7, 0.5], [s * 0.25, 0.7]], z + 0.6), flat("fuel7", [[s * 1.52, 0.03], [s * 1.7, 0.1], [s * 1.7, 0.5], [s * 1.52, 0.54]], z + 0.61), flat("hull7B", [[s * 0.08, 1.15], [s * 0.6, 1.5], [s * 0.6, 1.68], [s * 0.08, 1.6]], z + 0.76));
-    // the ring in the wing, its blades
-    out.push(cyl("hull7C", 0.42, 0.17, s * 0.95, 0.2, z + 0.54, 20), cyl("hull7D", 0.36, 0.02, s * 0.95, 0.2, z + 0.71, 20), ...[0, 1, 2].map((i) => box("chr7", 0.66, 0.07, 0.02, s * 0.95, 0.2, z + 0.725, i * TAU / 6)), cyl("glow7", 0.07, 0.03, s * 0.95, 0.2, z + 0.73, 10));
-    out.push(rod([s * 0.3, 0.5, z], [s * 0.25, 0.4, z + 0.55], 0.03, 0.03, "hull7C", 6), rod([s * 0.3 - 0.04, 0.5, z + 0.07], [s * 0.3 + 0.04, 0.5, z + 0.07], 0.075, 0.075, "hull7D", 10));
-  }
-  for (const q of [[[0, 1.0, z + 0.84], [0, 1.62, z + 0.84], [0, 1.74, z + 1.4], [0, 1.45, z + 1.4]] as Vec3[]]) for (const w of [q, [...q].reverse()]) { const s = sheet("fuel7", w, 0.05); if (s) out.push(s); }
-  return [...out, rod([0, -1.1, z], [0, -1.0, z + 0.45], 0.03, 0.03, "hull7C", 6), rod([-0.04, -1.1, z + 0.07], [0.04, -1.1, z + 0.07], 0.07, 0.07, "hull7D", 10)];
-}
-function airport(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground7(6, 6, 0.8), slab("hull7C", round([-2.75, 2.75, -2.75, 2.75], 0.6), 0.1, 0.13)];
-  // the landing: a ring of light, its letter
-  out.push(...moved([slab("haz7", disc(2.05, 0, 0, 36), 0.13, 0.14), slab("hull7C", disc(1.96, 0, 0, 36), 0.13, 0.15), slab("chr7", disc(1.3, 0, 0, 32), 0.13, 0.155), slab("hull7C", disc(1.24, 0, 0, 32), 0.13, 0.16), ...Array.from({ length: 12 }, (_, i) => cyl("glow7", 0.07, 0.07, Math.cos((i / 12) * TAU) * 2.14, Math.sin((i / 12) * TAU) * 2.14, 0.13, 8)), ...turned(plane(0.16), -Q / 2)], -0.65, -0.65));
-  // the tower: its stem, its eye of glass all round
-  const [x, y] = [2.05, 2.05];
-  out.push(...moved([cyl("hull7D", 0.6, 0.16, 0, 0, 0.13, 20), ...spun([[0.46, 0.25], [0.3, 1.6], [0.27, 3.6], [0.36, 4.3]], 20, (i) => i % 5 === 0 ? "chr7" : "hull7"), ...[1.2, 2.2, 3.2].map((z) => cyl("fuel7", 0.36 - z * 0.015, 0.12, 0, 0, z, 20)), ...spun([[0.36, 4.3], [0.66, 4.5], [0.86, 5.15], [0.92, 5.24], [0.8, 5.36]], 24, (i, k) => k === 1 ? (i % 6 === 5 ? "lit7" : i % 2 ? "glass7B" : "glass7") : k ? "fuel7" : "hull7B"), slab("hull7", disc(0.82, 0, 0, 24), 5.3, 5.37), ...orbit("chr7", 5.62, 0.3, 0.6, 0.7, 0.06, 18), rod([0, 0, 5.3], [0, 0, 6.3], 0.04, 0.015, "hull7", 6), rock("fuel7", 0, 0, 6.33, 0.07, 0.07, 0.07, rng, 0, 1)], x, y));
-  // the hall where one waits, under a wing of steel; what goes in the hold
-  out.push(...moved([box("hull7", 2.5, 1.0, 0.14, 0, 0, 0.13), box("glass7B", 2.4, 0.86, 0.8, 0, 0, 0.27), ...[-0.9, -0.3, 0.3, 0.9].map((u) => box(u < 0 ? "lit7" : "glass7C", 0.44, 0.04, 0.62, u, -0.43, 0.3)), ...[-1.2, -0.6, 0, 0.6, 1.2].map((u) => box("chr7", 0.07, 1.0, 0.86, u, 0, 0.25))], -0.2, 2.3));
-  for (const [i, w] of [[0, "hull7"], [1, "chr7"], [2, "hull7"], [3, "hull7B"]] as const) out.push(box(w, 0.72, 1.35, 0.08, -1.28 + i * 0.72, 2.22, 1.16 + [0, 0.1, 0.1, 0][i], 0, 0));
-  out.push(...carrier(2.2, -0.9, 0.13, "chip7", -Q), ...carrier(2.2, -0.15, 0.13, "plast7", -Q), box("fuel7", 0.5, 0.5, 0.42, 2.25, 0.65, 0.13), box("hull7", 0.4, 0.4, 0.34, 2.25, 0.65, 0.55));
-  return out;
-}
 /** A slab where one lands and stacks: marks of paint, lamps at its corners, a sledge and its load. Low: one walks on it. */
 function tarmac(): Primitive[] {
   const out: Primitive[] = [...ground7(4, 4, 0.45), slab("hull7C", round([-1.72, 1.72, -1.72, 1.72], 0.34), 0.1, 0.115), slab("haz7", disc(1.12, 0, 0, 32), 0.115, 0.125), slab("hull7C", disc(1.03, 0, 0, 32), 0.115, 0.13)];
@@ -98,5 +69,5 @@ const air7: Model = { w: 1, d: 1, parts: {
 export const STORE7_ANNEXES: Record<string, Model> = {
   robot7: head(4, robots(STORE7.hive7)), robotbay7: head(4, robots(STORE7.bay7)), robottank7: head(4, robots(STORE7.tank7)),
   lounge7: { w: 3, d: 3, parts: Object.fromEntries(LOUNGE7_ON.map((body) => [body, loungeOn(STORE7[body], AT[body])])) },
-  airport7: one(6, 6, airport), apron7: one(4, 4, tarmac), air7,
+  apron7: one(4, 4, tarmac), air7,
 };

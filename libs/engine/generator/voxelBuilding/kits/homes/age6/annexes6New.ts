@@ -1,11 +1,9 @@
 /**
  * What stands on or before a house of age 6, redrawn (documents/refonte-ages/kits-age6.html): `lift6` a slender cage of
- * glass, its saucer no wider than two beds ask; `bistro6` with tables in the street, at the foot of the towers; and the
- * signal box with the bench where one rests. Same names, same tiles, same parts. Pure.
+ * glass, its saucer no wider than two beds ask; `bistro6` with tables in the street, at the foot of the towers. Same names, same tiles, same parts. Pure.
  */
 import { HOMES6_ANNEXES } from "./annexes6.ts";
-import { CRAFTS6_YARD } from "../../crafts/age6/crafts6Yard.ts";
-import { box, cyl, type Model, one, type Primitive, Q, rock, type Rng, turned } from "../../quarters/electricTools.ts";
+import { box, cyl, type Model, type Primitive, Q, rock, type Rng, turned } from "../../quarters/electricTools.ts";
 import { remap } from "../../quarters/redraw6Tools.ts";
 
 const { lift6, lift6_top, bistro6 } = HOMES6_ANNEXES, STEM = -0.36;
@@ -30,7 +28,4 @@ const laid = each(bistro6, (prims) => [...prims, ...turned(street(), 3 * Q)]);
 /** Its own pictures start at the ground on the west tiles, where the tables are; elsewhere the house shows its own. */
 const tables: Model = { ...laid, low: (part, i) => i % 3 ? bistro6.low?.(part, i) ?? 0 : 0 };
 
-/** The signal box, and the bench of the one who rests between two rounds. */
-const signal = (rng: Rng): Primitive[] => [...CRAFTS6_YARD.signal6.parts.Lone(rng), box("wood6", 0.16, 0.5, 0.04, -0.8, 0.2, 0.17), box("wood6B", 0.035, 0.5, 0.15, -0.72, 0.2, 0.23), box("chr6", 0.1, 0.4, 0.15, -0.8, 0.2, 0.02), cyl("azu6", 0.075, 0.27, -0.8, 0.1, 0.21, 8, 0.055), rock("ros6", -0.8, 0.1, 0.55, 0.065, 0.065, 0.07, () => 0.5, 0, 1)];
-
-export const ANNEXES6_NEW: { home6: Record<string, Model>; craft6: Record<string, Model> } = { home6: { lift6: { ...lift6, ...(lift6.whole ? { whole: each(lift6.whole, slim(3)) } : {}) }, lift6_top: each(lift6_top, slim(0)), bistro6: tables }, craft6: { signal6: one(2, 2, signal) } };
+export const ANNEXES6_NEW: { home6: Record<string, Model> } = { home6: { lift6: { ...lift6, ...(lift6.whole ? { whole: each(lift6.whole, slim(3)) } : {}) }, lift6_top: each(lift6_top, slim(0)), bistro6: tables } };
