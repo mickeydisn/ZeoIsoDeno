@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   appealCap: 0.3,
   arrivalDistance: 24,
   windowSeconds: 60,
+  history: { step: 60, fine: 3600, group: 1800 },
   bridgeMax: 16,
   teachSeconds: 6,
   mealSeconds: 180,

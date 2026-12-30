@@ -45,6 +45,8 @@ export interface Part {
 /** The state in pieces small enough to be sent one by one. */
 export function* partsOf(s: GameState): Generator<Part> {
   for (const [key, value] of Object.entries(s)) {
+    // he does not read it, and it is long to send
+    if (key === "history") continue;
     const list = Array.isArray(value), size = list ? PIECE : PATHS;
     const all = list ? value : value && typeof value === "object" ? Object.entries(value) : [];
     if (all.length <= size) {

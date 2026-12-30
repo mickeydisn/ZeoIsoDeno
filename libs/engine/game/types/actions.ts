@@ -13,7 +13,8 @@ import type { BuildConfSet, Dweller, Why } from "./state.ts";
 import type { GroundTool } from "../work/toolKinds.ts";
 
 
-export type Action =
+/** `who`: set by the hands of a mayor who plays alone, for the history. */
+export type Action = { who?: "mayor" } & (
   | { type: "calm"; on: boolean }
   | { type: "stock"; id: number; how: "catch" | "buy" }
   | { type: "search"; n: number } // on the spot of an outing (outings.ts)
@@ -97,7 +98,8 @@ export type Action =
   | { type: "upgrade"; id: number; build: string; cells?: Point[] }
   /** A movable monument, set elsewhere. `back`: undone, with the earth to give back. */
   | { type: "moveMonument"; id: number; x: number; y: number; r: number; cells: Point[]; back?: boolean; earth?: [number, number, number | null][] }
-  | { type: "reconvert"; id: number; into: string; cells?: Point[] };
+  | { type: "reconvert"; id: number; into: string; cells?: Point[] }
+);
 
 export type GameEvent =
   | RoadEvent

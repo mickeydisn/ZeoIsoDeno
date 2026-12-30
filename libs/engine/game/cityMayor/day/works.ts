@@ -5,6 +5,7 @@
 import { buildOn } from "../../sites/building.ts";
 import { placedOf, Refusal } from "../../common.ts";
 import type { Ctx } from "../../ctx.ts";
+import { noted } from "../../history/record.ts";
 import { forgetKinds } from "../../kinds.ts";
 import { tileKey } from "../../roads/graph.ts";
 import { roadWorkOf } from "../../roads/works.ts";
@@ -133,6 +134,7 @@ function start(c: Ctx, m: MayorState, job: Job): void {
 }
 
 function takeAway(c: Ctx, p: Placed): void {
+  noted(c, "dismantle", p.build);
   c.s.placed = c.s.placed.filter((q) => q !== p);
   c.routes = c.graph = undefined;
   forgetKinds(c.s);

@@ -18,6 +18,7 @@ export abstract class CopyHands extends Hands {
   }
 
   send(a: Action): GameEvent[] {
+    a = { ...a, who: "mayor" };
     const t = performance.now(), before = this.s, r = reduce(this.s, a, this.rules, this.world.view);
     this.ms.engine += performance.now() - t;
     this.s = r.state;

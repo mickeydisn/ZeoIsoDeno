@@ -21,6 +21,7 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 | Path | Purpose | Command | State |
 |---|---|---|---|
 | `needs.ts` | what each research and monument takes | `needs.ts [--age=5]` | works |
+| `history.ts` | the history kept in a save: goods over time, stocks that rise, dips, built then removed | `history.ts <save.json> [--short|--log|--item=]` | works |
 | `waits.ts` | long waits of a long game | `waits.ts <folder>` | works |
 | `roundTable.ts` | the report table of a full round | `roundTable.ts <round> [<last round>]` | works |
 | `stages.ts` | a game against its graph (writes etapes.md) | `stages.ts <folder>...` | not tried |

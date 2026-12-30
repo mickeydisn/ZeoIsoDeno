@@ -56,6 +56,8 @@ import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts
 export { researchStatus, STUDY_LINE } from "./research/research.ts";
 // World systems (fog, parts, villages, towns, launch)
 import { worldAction } from "./world.ts";
+import { recorded } from "./history/record.ts";
+import { startHistory } from "./history/sample.ts";
 import { fogOn } from "./land/fog.ts";
 import type { Action, GameEvent, GameState, HarvestRule, Point, Rules, WorldView } from "./types.ts";
 
@@ -176,6 +178,7 @@ export function reduce(
   convertGrown(c.s, c.rules);
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
+  if (c.rules.settings.history.step) startHistory(c.s);
   try {
     handle(c, action);
   } catch (e) {
@@ -193,6 +196,7 @@ export function reduce(
     };
   }
   updateObjectives(c);
+  recorded(c, action, state);
   shareBack(state, c.s, action);
   if ((KEEPS_ROUTES.has(action.type) || monoKeepsRoutes(action)) && (c.routes || c.graph)) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };

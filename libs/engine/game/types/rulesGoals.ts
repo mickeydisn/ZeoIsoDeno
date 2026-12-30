@@ -1,5 +1,6 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts. */
 
+import type { HistorySettings } from "../history/types.ts";
 import type { MayorDef } from "../mayor/config.ts";
 import type { MonoSettings } from "../mono/types.ts";
 import type { QuarterSettings } from "../quarters/types.ts";
@@ -178,6 +179,7 @@ export interface Settings extends WorldSettings, LifeSettings {
   arrivalDistance: number;
   /** The "last minute" of the statistics. */
   windowSeconds: number;
+  history: HistorySettings;
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };

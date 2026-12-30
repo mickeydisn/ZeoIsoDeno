@@ -1,6 +1,7 @@
 /**
  * The first blocks of a rules file: settings, ages, items, recipes and harvest (checked in this order by rules.ts).
  */
+import type { HistorySettings } from "../history/types.ts";
 import { PATH_ORDER, type PathKinds } from "../roads/roads.ts";
 import type { RulesCtx } from "./context.ts";
 import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../work/toolKinds.ts";
@@ -44,6 +45,7 @@ export function checkSettings(ctx: RulesCtx): void {
       arrivalEvery: r.num(s.arrivalEvery, "settings.arrivalEvery", d.arrivalEvery, 0, 3600),
       arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
       windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
+      history: s.history === undefined ? d.history : historySettings(r, s.history),
       bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
       // these came later: a file without them takes the default quietly
       appealCap: s.appealCap === undefined ? d.appealCap : r.num(s.appealCap, "settings.appealCap", d.appealCap, 0, 0.3),
@@ -95,6 +97,11 @@ function monoSettings(r: RulesCtx["r"], raw: unknown, items: Set<string>): MonoS
     ...(s.stopStock === undefined ? {} : { stopStock: Math.floor(num("stopStock", 1, 10000)) }),
     ...(s.quayStock === undefined ? {} : { quayStock: Math.floor(num("quayStock", 1, 100)) }),
   };
+}
+
+function historySettings(r: RulesCtx["r"], raw: unknown): HistorySettings {
+  const s = isObject(raw) ? raw : {}, num = (key: string, min: number) => r.num(s[key], `settings.history.${key}`, min, min, 1e6);
+  return { step: num("step", 0), fine: num("fine", 0), group: num("group", 1) };
 }
 
 function stockSettings(r: RulesCtx["r"], raw: unknown): { perWorkshop: number; most: number } {

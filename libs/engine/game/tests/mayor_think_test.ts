@@ -22,7 +22,9 @@ Deno.test("the thread of the mayor: what he rehearses is done in the game with n
     // sent in parts, as the page does
     const sent: Record<string, unknown> = {};
     for (const part of partsOf(s)) joinPart(sent, structuredClone(part));
-    assertEquals(sent, structuredClone(s) as unknown as Record<string, unknown>);
+    // the history is not sent: he does not read it
+    const { history: _, ...read } = structuredClone(s);
+    assertEquals(sent, read as unknown as Record<string, unknown>);
     const { steps, span } = thinker.think(sent as unknown as GameState, s.player ?? pos, round === 0);
     let time = 0;
     const until = (t: number) => {

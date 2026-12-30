@@ -2,7 +2,7 @@
  * The archives of a long game (longGame.ts), to study why a city waits (waits.ts). One JSON line a sample, `t` in minutes:
  * - `reserves.jsonl`, every 5 minutes: where each thing is. `r` in the reserves of the city, `l` far (reserves and
  *   workshops of the outposts), `s` in workshop outputs, `e` in workshop inputs, `c` on sites and orders, `p` carried
- *   (people, trains, bag); `room` left in the reserves, `garde` what the mayor wants to keep, `faits`, `pris` since the last line.
+ *   (people, trains, belts, trade, bag); `room` left in the reserves, `garde` what the mayor wants to keep, `faits`, `pris` since the last line.
  * - `ateliers.jsonl`, every 5 minutes: each trade, and the workshops that made nothing for more than 5 minutes (the
  *   samples where all their people rest do not count).
  * - `commandes.jsonl`: the life of each ordered block (commande, payee, chantier, bati, rendue, disparue; effacee: the mayor gave it and no quarter ever had it); `depuis`: minutes since ordered.
@@ -17,6 +17,7 @@ import { makersOf, ordered } from "../../../../libs/engine/game/mayor/know/forec
 import { makerOf } from "../../../../libs/engine/game/mayor/know/plan.ts";
 import { City } from "../../../../libs/engine/game/mayor/see/city.ts";
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
+import { eachMoving } from "../../../../libs/engine/game/goods/holdings.ts";
 import { STORE_STACK, stacksTotal } from "../../../../libs/engine/game/goods/stacks.ts";
 import type { Citizen, Placed, Stack } from "../../../../libs/engine/game/types.ts";
 
@@ -206,9 +207,7 @@ function reservesOf(p: Hands, b: Brain, was: { made: Record<string, number>; use
     add("c", q.rise?.got);
     if (inCity.has(q.id)) for (const x of q.store) taken += Math.ceil(x.n / STORE_STACK);
   }
-  for (const z of [...p.s.citizens, ...p.s.robots ?? []]) if (z.carry) put(z.carry.id, "p", z.carry.n);
-  for (const t of p.s.mono?.trains ?? []) add("p", t.cargo);
-  add("p", p.s.inventory.slots);
+  eachMoving(p.s, (id, n) => put(id, "p", n));
   const { produced, consumed } = p.s.stats;
   for (const id in produced) put(id, "faits", produced[id] - (was.made[id] ?? 0));
   for (const id in consumed) put(id, "pris", consumed[id] - (was.used[id] ?? 0));

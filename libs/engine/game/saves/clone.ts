@@ -3,7 +3,7 @@
  * of the time of a step, and most of the state (the path tiles, the routes, the cells of a building)
  * is never changed by time. So a tick copies only what time changes and shares the rest:
  *
- *   - shared as they are: `paths`, `bridges`, `world`, `player`, `cells` of a building, `route` of a citizen,
+ *   - shared as they are: `history`, `paths`, `bridges`, `world`, `player`, `cells` of a building, `route` of a citizen,
  *     the cut plants (`harvested`, `hits`: thousands in an old village, copied by `mine` (cutPlants.ts) before the first change),
  *     the entries of the statistics log and the counters of the flow view (they are replaced, never changed);
  *   - copied one level deep: the lists and records that time adds to or removes from;
@@ -52,7 +52,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "mono", "mayor", "atlas", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
+  "mono", "mayor", "atlas", "history", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -120,9 +120,11 @@ export function cloneForHand(s: GameState): GameState {
     ...(s.robots ? { robots: s.robots.map(bare) } : {}),
     ...(s.mayor ? { mayor: undefined } : {}),
     ...(s.atlas ? { atlas: undefined } : {}),
+    ...(s.history ? { history: undefined } : {}),
   } as GameState);
   if (s.mayor) out.mayor = mayorCopy(s.mayor);
   if (s.atlas) out.atlas = s.atlas;
+  if (s.history) out.history = s.history;
   out.placed.forEach((q, i) => {
     const p = s.placed[i];
     q.cells = p.cells;

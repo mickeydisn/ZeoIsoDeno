@@ -5,6 +5,7 @@
 import { savedCitizen } from "./citizens.ts";
 import { savedLife, savedSite } from "./life.ts";
 import { savedMayor } from "../cityMayor/save.ts";
+import { savedHistory } from "./history.ts";
 import { savedAtlas } from "../mayor/see/atlas.ts";
 import { savedRoadWorks } from "../roads/works.ts";
 import { isObject, isNum } from "../../core/json.ts";
@@ -405,6 +406,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...savedLife(r), // difficulty, needs
     ...savedMayor(r.mayor),
     ...savedAtlas(r.atlas),
+    ...savedHistory(r.history),
     ...savedRoadWorks(r.roadWorks),
   };
   Object.assign(state, cleanWorld(r, bad));

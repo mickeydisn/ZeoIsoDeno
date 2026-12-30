@@ -25,9 +25,10 @@ import { stageLack } from "../../libs/engine/game/sites/building.ts";
 import type { Brain } from "../../libs/engine/game/mayor/brain.ts";
 import { hopeless } from "../../libs/engine/game/mayor/know/forecast.ts";
 import { tryHabits } from "../../libs/engine/game/mayor/know/habits.ts";
+import { eachMoving, eachStored } from "../../libs/engine/game/goods/holdings.ts";
 import { currentObjective } from "../../libs/engine/game/goals/objectives.ts";
 import { placesOf } from "../../libs/engine/game/conf.ts";
-import type { GameState, Stack } from "../../libs/engine/game/types.ts";
+import type { GameState } from "../../libs/engine/game/types.ts";
 import { checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts";
 import { playRules } from "../../libs/server/play/playRules.ts";
 import type { Hands as Player } from "../../libs/engine/game/mayor/act/hands.ts";
@@ -104,9 +105,8 @@ function porters(p: Player) {
 
 /** What was made, used, built in, and what is there, of each item: [made, used, built, stock]. */
 function goods(p: Player): Record<string, number[]> {
-  const { produced, consumed } = p.s.stats, there = new Map<string, number>(), add = (list?: readonly Stack[]) => list?.forEach((x) => there.set(x.id, (there.get(x.id) ?? 0) + x.n));
-  for (const q of p.s.placed) add(q.store), add(q.input), add(q.by);
-  add(p.s.inventory.slots.flatMap((x) => x ?? [])), add(p.s.citizens.flatMap((z) => z.carry ?? []));
+  const { produced, consumed } = p.s.stats, there = new Map<string, number>(), add = (id: string, n: number) => there.set(id, (there.get(id) ?? 0) + n);
+  eachStored(p.s, add), eachMoving(p.s, add);
   return Object.fromEntries(Object.keys(produced).map((id) => {
     const made = produced[id], used = consumed[id] ?? 0, stock = there.get(id) ?? 0;
     return [id, [made, used, Math.max(0, made - used - stock), stock]];

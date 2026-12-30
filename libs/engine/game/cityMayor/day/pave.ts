@@ -1,6 +1,7 @@
 /** The automatic mayor betters the roads when he has nothing else in hand: one stretch, from the reserves only. */
 import { Refusal } from "../../common.ts";
 import type { Ctx } from "../../ctx.ts";
+import { noted } from "../../history/record.ts";
 import { buildOf } from "../../rules/lookup.ts";
 import { busiestUpgrade, spareOf } from "../../streets/busiest.ts";
 import { repave } from "../../streets/repave.ts";
@@ -13,6 +14,7 @@ export function paveOne(c: Ctx): void {
   if (!next) return;
   try {
     repave(c, next.tiles, next.kind, undefined, true);
+    noted(c, "repave", next.kind, next.tiles.length);
   } catch (e) {
     if (!(e instanceof Refusal)) throw e;
   }

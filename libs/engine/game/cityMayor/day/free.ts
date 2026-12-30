@@ -3,6 +3,7 @@
  * taken, none are made (`Placed.gift`, ../growing/gift.ts). All of it is here, so that costs may come back.
  */
 import type { Ctx } from "../../ctx.ts";
+import { noted } from "../../history/record.ts";
 import { growRoom } from "../../growing/room.ts";
 import { sizeOf } from "../../sites/levels.ts";
 import { comfortUnit, plain, toward } from "../../quarters/pick.ts";
@@ -22,6 +23,7 @@ export function placeFree(c: Ctx, build: string, { x, y }: Point): Placed {
   const p = placeOne(c, { type: "place", build, x, y, r: 0, cells: [{ x, y }], plan: true }, false);
   delete p.due;
   p.gift = { site: true, units: [] };
+  noted(c, "place", build);
   return p;
 }
 
@@ -68,5 +70,6 @@ export function growFree(c: Ctx, p: Placed, n: number, list?: string[]): boolean
   const units = list ?? nextUnits(c, p, n);
   if (!units.length) return false;
   p.grow.order = { units: merged(units), got: [], paid: units.map(() => []) };
+  noted(c, "growOrder", `${p.build} ${units.join("+")}`, units.length);
   return true;
 }

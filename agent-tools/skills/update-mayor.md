@@ -83,6 +83,16 @@ A figure that is missing is written "–", never guessed. Complete the memory (p
 last round, the blocks he did not solve by himself (`agent-tools/simulations/waits.ts <folder>`), what comes next.
 Then delete the folders of older rounds; keep the last one.
 
+## The history of a game
+Each save holds what was made, used, stored and on the move by item, the actions (player `j`, mayor `m`) and the events
+since it began. Use it before reading journals, in phase 1 and in phase 4:
+`deno run -A --no-check agent-tools/simulations/history.ts <city>/fin.json [options]`
+- no option: town, `made/used stock+moving` by item, stocks that only rise, dips in the longest waits, built then removed;
+- `--item=a,b`: those items only; `--log`: every action and event;
+- `--around=<action or building> --item=<id>`: pieces a minute before and after each such action.
+
+In phase 4, add under the five lines at most 3 lines of history findings (`--short` prints the material, one per city).
+
 ## Pitfalls
 - One game more "to be sure" is how a task lasts an hour.
 - After each block solved, its town joins the frozen towns, with the invariant that would have shown it.

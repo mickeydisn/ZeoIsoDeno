@@ -1,5 +1,6 @@
 /** Types of the game state, and of the world view the page gives the rules. */
 
+import type { History } from "../history/types.ts";
 import type { Atlas } from "../mayor/see/atlas.ts";
 import type { Mono } from "../mono/types.ts";
 import type { Past } from "../people/memory.ts";
@@ -313,6 +314,8 @@ export interface GameState extends WorldState, LifeState {
   /** Researches put aside for another one: the pieces they had already used, by research. Nothing is lost. */
   kept?: Record<string, Record<string, number>>;
   stats: Stats;
+  /** What was done and made since the start (history/). Absent until the first step of an older save. */
+  history?: History;
   done: string[];
   // The orders of the capsule: these fields are absent until the player takes a first order.
   /** The order taken: how many seconds its pace has held in a row. */

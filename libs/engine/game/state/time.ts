@@ -9,6 +9,7 @@ import { stepGrowth } from "../growing/growth.ts";
 import { stepCity } from "../towns/city.ts";
 import { stepWolves } from "../day/wolves.ts";
 import { stepRites } from "../sites/building.ts";
+import { stepHistory } from "../history/sample.ts";
 import { nextDue, setCut } from "../land/cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
 import { stepRegrowth } from "../day/nourriture.ts";
@@ -79,6 +80,7 @@ export function tick(c: Ctx, dt: number) {
     stepWorld(c, step); // World systems
     if (s.roadWorks) stepRoadWorks(c, step);
     if (s.mayor) stepMayor(c, step); // after the works: he hears that his road is done
+    stepHistory(c);
     prune(s, rules);
     pruneFlow(s, rules);
   }
