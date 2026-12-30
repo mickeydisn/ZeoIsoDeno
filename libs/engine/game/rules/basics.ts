@@ -7,6 +7,7 @@ import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../work/toolKinds.
 import { isObject } from "../../core/json.ts";
 import { checkMachineSettings } from "./machines.ts";
 import { type AgeDef, type HarvestRule, type ItemDef, type Recipe, type Stack } from "../types.ts";
+import { habitProblems, type MayorSettings } from "../mayor/know/habits.ts";
 import { lifeSettings } from "./life.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { quarterSettings } from "./quarters.ts";
@@ -69,6 +70,10 @@ export function checkSettings(ctx: RulesCtx): void {
     if (s.trade !== undefined) rules.settings.trade = tradeSettings(r, s.trade);
     if (s.workshopStock !== undefined) rules.settings.workshopStock = stockSettings(r, s.workshopStock);
     if (s.carriers !== undefined) rules.settings.carriers = carrierSettings(r, s.carriers);
+    if (s.mayor !== undefined) {
+      for (const p of habitProblems(s.mayor)) r.bad(`settings.mayor.${p.split(":")[0]}`, p.slice(p.indexOf(":") + 2));
+      rules.settings.mayor = s.mayor as MayorSettings;
+    }
     if (s.mono !== undefined) rules.settings.mono = monoSettings(r, s.mono, new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : "")));
   } else r.bad("settings", "missing");
 }

@@ -27,22 +27,8 @@ import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
 import { growRoom, type GrowWhy } from "../../growing/room.ts";
 import { growMissing } from "../../growing/pay.ts";
 
-/** Units waiting in the order of one quarter, at most. */
-const QUEUE = 3;
-/** Quarters of one sort, at most, for a piece no other has room for. */
-const SORTS = 6;
-/** Before this age new homes stand by the work they are for, no farther from the camp than this. */
-const YOUNG = 4, YOUNG_REACH = 60;
-/** The same for the quarters of mines: a deposit is dug out, the next one is farther. A quarter with fewer pieces left about it takes no new mine. */
-const PITS = 14, LEAN = 150;
-/** Seconds before a piece that found no room is tried again in the same quarter. */
-const AGAIN = 900;
 /** Blocks given back that are remembered. */
 const LOST = 50;
-/** Quarters allowed from which many more pieces are wanted at once. */
-const SURGE = 30;
-/** As many sorts of homes refused within this time: the quarter has no ground left for homes. */
-const SORTS_TRIED = 3, PACKED = 7200;
 
 export class Quarters {
   /** Pieces that found no room: "id kind", and when. */
@@ -155,7 +141,7 @@ export class Quarters {
   /** Units of this kind grown or ordered. */
   count = (q: Placed, kind: string): number => [...q.grow!.done, ...q.grow!.order?.units ?? []].reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
 
-  private noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < AGAIN || this.dead(q, kind) || this.packed(q, kind);
+  private noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind);
   /** The posts of this kind give nothing any more: one more place there would stand empty as well. */
   private dead = (q: Placed, kind: string): boolean => this.p.parts(q.id).some((x) => x.part?.kind === kind && gone(this.p, x));
 
@@ -185,9 +171,9 @@ export class Quarters {
     let n = 0;
     for (const [key, at] of this.failed) {
       const [id, sort] = key.split(" ");
-      if (Number(id) === q.id && this.p.s.time - at < PACKED && beds(sort)) n++;
+      if (Number(id) === q.id && this.p.s.time - at < HABITS.every.packed && beds(sort)) n++;
     }
-    return n >= SORTS_TRIED;
+    return n >= HABITS.lever.sortsTried;
   }
 
   /**
@@ -354,8 +340,8 @@ export class Quarters {
     const ready = stands.filter(({ q }) => q.built && q.grow!.grown.length);
     for (const { w, q } of stands) if (!ready.some((r) => r.q === q)) wait ??= { do: "wait", what: `${w.grow.id} stands` };
     // many more are wanted: one more quarter rather than to wait, unless one has just been founded
-    const surge = most >= SURGE, fresh = stands.length > ready.length || ready.some(({ q }) => this.units(q) < 3);
-    const busy = ({ q }: { q: Placed }) => (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= QUEUE;
+    const surge = most >= HABITS.lever.surge, fresh = stands.length > ready.length || ready.some(({ q }) => this.units(q) < 3);
+    const busy = ({ q }: { q: Placed }) => (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= HABITS.lever.queue;
     // the quarters that have the branch of the piece first, then those with none: no second branch at random
     const apart = ({ w, q }: { w: Way; q: Placed }) => {
       const taken = this.room(q).quarter?.branches?.taken;
@@ -401,12 +387,12 @@ export class Quarters {
       if (mine.length && mine.every((q) => source(p, q, w.kind) === "dark")) continue;
       const closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && (this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind))));
       // the camps that stand only wait for a level nobody can pay: one more, once the last has grown a little
-      const spread = camps && !!later && w.grow.grows!.family === "harvest" && mine.length < 2 * SORTS && mine.every((q) => this.units(q) >= 4);
-      if (!spread && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? PITS : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * SORTS : SORTS) : most)) continue;
+      const spread = camps && !!later && w.grow.grows!.family === "harvest" && mine.length < 2 * HABITS.lever.quarterSorts && mine.every((q) => this.units(q) >= 4);
+      if (!spread && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? HABITS.lever.mineQuarters : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * HABITS.lever.quarterSorts : HABITS.lever.quarterSorts) : most)) continue;
       // no place for one a moment ago: what those that stand can do, a level that waits for its price, is worth more
       if (later && this.missed?.({ what: w.grow.id, item: this.takes(w.kind)?.item })) continue;
       // homes in a young city: beside those who walk the most
-      const beside = near && w.kind.gives?.beds && p.s.age < YOUNG && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= YOUNG_REACH ? near : undefined;
+      const beside = near && w.kind.gives?.beds && p.s.age < HABITS.from.young && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= HABITS.from.youngReach ? near : undefined;
       // a machine whose quarter makes no current: by a pole, never in the dark (lever/power.ts)
       if (this.lights && powerOf(p, w.kind)?.needs && powerOf(p, w.kind)!.grid === "electric" && !w.grow.grows!.kinds.some((k) => powerOf(p, k)?.gives)) return later ?? this.lights(w.grow.id);
       const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow), undefined, w.kind.gives?.work ? w.kind.id : undefined);
@@ -433,7 +419,7 @@ export class Quarters {
     // a mine stands on its deposit, wherever it is in reach
     if (k.near === "ore") {
       const { s, rules, world: { view } } = this.p, spots = nearSpots(s, rules, view, q, this.p.def(q.build).grows!.reach, k);
-      return !spots || spots.reduce((n, t) => n + Math.max(0, (view.amount?.(t.x, t.y) ?? LEAN) - (s.hits[`${t.x},${t.y}`] ?? 0)), 0) >= LEAN;
+      return !spots || spots.reduce((n, t) => n + Math.max(0, (view.amount?.(t.x, t.y) ?? HABITS.lever.lean) - (s.hits[`${t.x},${t.y}`] ?? 0)), 0) >= HABITS.lever.lean;
     }
     const mid = centerOf(q), n = this.count(q, k.id);
     // the first of them may grow on any side: about its start too, where the place was chosen for what lies there (land.ts)

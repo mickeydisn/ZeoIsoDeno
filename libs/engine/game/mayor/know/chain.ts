@@ -10,9 +10,6 @@ import { HABITS } from "./habits.ts";
 import type { Hands } from "../act/hands.ts";
 import { outs } from "../../rules/lookup.ts";
 
-/** With fewer pieces than this of a thing waited for, its makers are looked at too. */
-const DRY = 60;
-
 /** What walks or swims is not counted on the ground. */
 const MOVES = new Set(["meat", "hide", "fish"]);
 /** What was seen about each post, and for how long it holds. */
@@ -41,7 +38,7 @@ export const gone = (p: Hands, q: Placed): boolean => {
 export function upstream(brain: Knowledge): Set<string> {
   const { p } = brain, out = new Set<string>();
   const go = (item: string) => {
-    if (out.has(item) || p.have(item) >= DRY || !p.rules.items.some((x) => x.id === item)) return;
+    if (out.has(item) || p.have(item) >= HABITS.know.chainDry || !p.rules.items.some((x) => x.id === item)) return;
     out.add(item);
     const makers = p.s.placed.filter((q) => q.built && outs(p.def(q.build), item) > 0), maker = makers.find((q) => !p.def(q.build).tableOf) ?? makers[0];
     for (const c of (maker && p.def(maker.build).workshop?.in) ?? []) go(c.id);

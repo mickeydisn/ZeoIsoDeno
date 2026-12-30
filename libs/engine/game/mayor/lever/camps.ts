@@ -6,13 +6,8 @@ import { makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { gatesOf, waysTo } from "../place/gates.ts";
-import { mayPile, NEAR_PILE, pile } from "./posts.ts";
+import { mayPile, pile } from "./posts.ts";
 import { dist } from "../../common.ts";
-
-/** Tiles about a quarter of pickers, what makes a rich field of it (times what one post needs), a poorer one when all is bare, and how far from the camp each may be. */
-const FIELD = 12, RICH = 6, POOR = 2, FAR_OUT = 80, DRY_OUT = 128;
-/** Nearer than this the city has its own pickers; places tried every so many tiles; seconds before the same field is tried again. */
-const TOO_NEAR = 24, EVERY = 8, FIELD_AGAIN = 1800;
 
 /**
  * The land is bare about those who take `item`: a quarter of their own in the richest field in reach, its road
@@ -24,10 +19,10 @@ export function camp(k: Knowledge, item: string): Act | null {
   if (!way) return null;
   // (when all those who pick it stand on bare land, a poorer field is still worth the walk)
   const dry = makersOf(k, item).filter((q) => !p.def(q.build).extractor?.restPerMin).every((q) => q.built && spent(p, q));
-  const left = (t: Point) => p.land.standing(t, FIELD, item), rich = (dry ? POOR : RICH) * post.extractor!.need, all = p.quarters.of(way.grow.id);
+  const left = (t: Point) => p.land.standing(t, HABITS.lever.field, item), rich = (dry ? HABITS.lever.poorField : HABITS.lever.richField) * post.extractor!.need, all = p.quarters.of(way.grow.id);
   const mine = all.filter((q) => left(q) >= rich);
   for (const q of mine) {
-    if (p.quarters.count(q, way.kind.id) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < NEAR_PILE)) return pile(k, q);
+    if (p.quarters.count(q, way.kind.id) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < HABITS.lever.pileNear)) return pile(k, q);
     const act = p.quarters.count(q, way.kind.id) < HABITS.lever.pickers ? p.quarters.within(q, [way.kind.id]) : null;
     // (a level nobody can pay yet does not hold back a poorer field)
     if (act && !(dry && act.do === "pay" && act.sort === "level" && p.lacks(act.cost))) return act;
@@ -35,13 +30,13 @@ export function camp(k: Knowledge, item: string): Act | null {
   if (mine.filter((q) => p.quarters.count(q, way.kind.id)).length >= HABITS.lever.fields || all.some((q) => !q.built || !q.grow!.grown.length)) return null;
   // the way there takes the mayor from the city for minutes: the last one shows first what it brings
   if (memory.rests(`far ${item}`, HABITS.lever.farAgain)) return null;
-  const out = dry ? DRY_OUT : FAR_OUT, middle = { x: Math.round(camp.x), y: Math.round(camp.y) }, key = (x: number, y: number) => `field ${item} ${x} ${y}`;
+  const out = dry ? HABITS.lever.dryOut : HABITS.lever.farOut, middle = { x: Math.round(camp.x), y: Math.round(camp.y) }, key = (x: number, y: number) => `field ${item} ${x} ${y}`;
   let best = 0, at: Point | null = null;
-  for (let x = -out; x <= out; x += EVERY) {
-    for (let y = -out; y <= out; y += EVERY) {
+  for (let x = -out; x <= out; x += HABITS.lever.fieldStep) {
+    for (let y = -out; y <= out; y += HABITS.lever.fieldStep) {
       const t = { x: middle.x + x, y: middle.y + y }, d = Math.hypot(x, y);
-      if (d < TOO_NEAR || d > out || p.world.water(t.x, t.y) || all.some((q) => dist(q, t) < (dry ? 1 : 2) * FIELD) || memory.rests(key(x, y), FIELD_AGAIN)) continue;
-      const n = left(t), worth = dry ? n / (1 + d / FIELD) : n - d / 2;
+      if (d < HABITS.lever.fieldNearest || d > out || p.world.water(t.x, t.y) || all.some((q) => dist(q, t) < (dry ? 1 : 2) * HABITS.lever.field) || memory.rests(key(x, y), HABITS.every.fieldAgain)) continue;
+      const n = left(t), worth = dry ? n / (1 + d / HABITS.lever.field) : n - d / 2;
       if (n >= rich && worth > best) [best, at] = [worth, t];
     }
   }

@@ -9,11 +9,7 @@ import { joinQuarter } from "./crossing.ts";
 import { homesNow } from "../../people/homes.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-
-/** Tiles of a stretch of road, about: what is made for the next one. */
-const STRETCH = 45;
-/** Seconds a quarter may wait for the room of its first block: then its neighbours have closed it in for good. */
-const CLOSED_IN = 300;
+import { HABITS } from "../know/habits.ts";
 
 export class Upkeep {
   constructor(private b: Knowledge) {}
@@ -25,7 +21,7 @@ export class Upkeep {
       if (!q.built || !q.grow || q.grow.grown.length || !q.grow.order?.asked) continue;
       const key = `closed in ${q.id}`;
       if (memory.at(key) < 0) memory.mark(key);
-      if (memory.rests(key, CLOSED_IN)) continue;
+      if (memory.rests(key, HABITS.every.closedIn)) continue;
       yield* p.empty([]);
       yield* p.walkTo(q, 2);
       p.land.bad.add(`${q.build} ${q.x},${q.y}`);
@@ -58,7 +54,7 @@ export class Upkeep {
   /** The villages: a road, a trading post, a route, one move at a time (../tradeAdvice.ts). */
   commerce(): void {
     const { p } = this.b;
-    if (this.b.memory.rests("trade", 30)) return;
+    if (this.b.memory.rests("trade", HABITS.every.trade)) return;
     this.b.memory.mark("trade");
     const move = tradeMove(p.s, p.rules, p.world.view);
     if (move) p.send(move.type === "tradeRoute" ? { ...move, mayor: true } : move);
@@ -67,7 +63,7 @@ export class Upkeep {
   /** One stretch of road bettered at times. What the first wish waits for is left alone, and what the works in hand need. */
   pave(): void {
     const { p } = this.b;
-    if (this.b.memory.rests("pave", 90)) return;
+    if (this.b.memory.rests("pave", HABITS.every.pave)) return;
     this.b.memory.mark("pave");
     const free = spareOf(p.s, p.rules), wanted = this.b.lacking?.item;
     const next = busiestUpgrade(p.s, p.rules, (item) => item === wanted || (item === "wood" && this.b.low(item)) ? 0 : free(item), p.land.camp);
@@ -77,7 +73,7 @@ export class Upkeep {
   /** What the next stretch of road takes: made and kept beside the rest, so that the roads get better all along the game. */
   paving(): Stack[] {
     const kind = roadKinds(this.b.p.s, this.b.p.rules)[0], item = kind && this.b.p.rules.settings.pathKinds[kind].item;
-    return item ? [{ id: item, n: KEEP + STRETCH }] : [];
+    return item ? [{ id: item, n: KEEP + HABITS.act.stretch }] : [];
   }
 
   /** What stands apart from the paths of the city is joined to them. */
@@ -85,7 +81,7 @@ export class Upkeep {
     const { p } = this.b;
     for (const q of p.s.placed) {
       // joined, but far round the water: a bridge is tried again from time to time
-      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && !this.b.memory.rests(`round ${q.id}`, 600)) {
+      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && !this.b.memory.rests(`round ${q.id}`, HABITS.every.roundAgain)) {
         this.b.memory.mark(`round ${q.id}`);
         yield* joinQuarter(p, q);
       }

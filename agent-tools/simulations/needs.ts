@@ -8,7 +8,8 @@
  * Without `--of` it prints one line for each goal; with it, every resource of that goal. `--then`: goals one after the
  * other, with the minute from which each resource must be made and what must lie in the reserves today.
  */
-import { MAKERS, idealOf, sequenceOf, sources, wantsOfMonument, wantsOfQuest, wantsOfStudy } from "../../libs/engine/game/mayor/know/ideal.ts";
+import { HABITS, loadHabits } from "../../libs/engine/game/mayor/know/habits.ts";
+import { idealOf, sequenceOf, sources, wantsOfMonument, wantsOfQuest, wantsOfStudy } from "../../libs/engine/game/mayor/know/ideal.ts";
 import { studyAge, tradeOf } from "../../libs/engine/game/mayor/place/gates.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import type { Stack } from "../../libs/engine/game/types.ts";
@@ -18,6 +19,7 @@ import { readGameText } from "../../libs/server/rules/gameRules.ts";
 const TOWN = [0, 25, 40, 80, 140, 210, 310, 400];
 const arg = (k: string) => Deno.args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const { rules } = checkRules(JSON.parse(await readGameText()));
+loadHabits(rules);
 if (!rules) throw new Error("the rules do not read");
 const only = Number(arg("age") ?? 0), of = arg("of"), item = arg("item"), r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -56,6 +58,6 @@ if (Deno.args.includes("--json")) {
   console.log(JSON.stringify(list.map(({ ideal, wants: _, ...g }) => ({ ...g, minutes: r1(ideal.minutes), work: r1(ideal.work), needs: [...ideal.shares.values()].map((x) => ({ item: x.item, need: r1(x.need), perMin: r1(x.perMin), people: r1(x.people), stock: Math.ceil(x.stock), by: x.source.def ? tradeOf(x.source.def) : x.source.hand ? "hand" : "ground" })) }))));
 } else for (const g of list) {
   const all = [...g.ideal.shares.values()].sort((a, b) => b.people - a.people);
-  console.log(`age ${g.age} ${g.sort} ${g.id} (${g.name}): ${r1(g.ideal.minutes)} min with ${g.people} people, ${Math.round(100 * MAKERS)} % of them making things${of ? "" : " | " + (item ? all.filter((x) => x.item === item) : all.slice(0, 5)).map((x) => `${x.item} ${r1(x.perMin)}/min`).join(", ")}`);
+  console.log(`age ${g.age} ${g.sort} ${g.id} (${g.name}): ${r1(g.ideal.minutes)} min with ${g.people} people, ${Math.round(100 * HABITS.know.makers)} % of them making things${of ? "" : " | " + (item ? all.filter((x) => x.item === item) : all.slice(0, 5)).map((x) => `${x.item} ${r1(x.perMin)}/min`).join(", ")}`);
   if (of) for (const x of all) console.log(`  ${x.item.padEnd(16)} ${String(Math.ceil(x.need)).padStart(6)} pieces ${String(r1(x.perMin)).padStart(7)}/min ${String(r1(x.people)).padStart(6)} people  stock ${String(Math.ceil(x.stock)).padStart(4)}  ${x.source.def ? tradeOf(x.source.def) : x.source.hand ? "by hand" : "on the ground"}`);
 }

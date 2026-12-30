@@ -10,13 +10,8 @@ import type { BuildDef, GameState, ObjectiveDef, Rules, Stack, UnlockDef } from 
 import type { Lot } from "./plan.ts";
 import { studyAge, waysTo } from "../place/gates.ts";
 import { outs } from "../../rules/lookup.ts";
+import { HABITS } from "./habits.ts";
 
-/** Minutes of use the reserves hold ahead: the time a load takes to come from a far post and to be shared out. */
-export const COVER = 6;
-/** The share of the people who make things, the others carry and build. */
-export const MAKERS = 0.6;
-/** Minutes one goal is given at least: shorter, every trade would need a crowd for a moment. */
-export const LEAST = 5;
 /** Steps of a chain at most, and rounds to settle the by-products. */
 const DEEP = 24, ROUNDS = 12;
 
@@ -60,7 +55,7 @@ export interface Ask {
 }
 
 /** The coal a machine burns in a minute. */
-const burns = (def: BuildDef): number => !def.power?.needs ? 0 : def.power.grid === "steam" ? def.power.needs : def.power.grid === "electric" ? def.power.needs * 0.6 : 0;
+export const burns = (def: BuildDef): number => !def.power?.needs ? 0 : def.power.grid === "steam" ? def.power.needs : def.power.grid === "electric" ? def.power.needs * 0.6 : 0;
 
 /** The building that makes `item`, as a source; `faster`: what the researches add to the posts. */
 export function sourceBy(def: BuildDef, item: string, faster = 1): Source {
@@ -156,16 +151,13 @@ function walk(wants: (Stack & { early?: number })[], ask: Ask, pool = new Map<st
 /** What `wants` takes, down to the raw things. */
 export function idealOf(wants: Stack[], ask: Ask): Ideal {
   const { need, direct, done, work } = walk(wants, ask);
-  const minutes = ask.minutes ?? Math.max(LEAST, work / Math.max(1, (ask.people ?? 1) * MAKERS));
+  const minutes = ask.minutes ?? Math.max(HABITS.know.goalMinutes, work / Math.max(1, (ask.people ?? 1) * HABITS.know.makers));
   const shares = new Map([...need].map(([item, n]): [string, Share] => {
     const source = ask.source(item), perMin = n / minutes;
-    return [item, { item, need: n, perMin, people: (done.get(item) ?? 0) * source.minutes / minutes, stock: Math.min(n, Math.max(perMin * COVER, Math.min(direct.get(item) ?? 0, 2 * perMin * COVER))), source }];
+    return [item, { item, need: n, perMin, people: (done.get(item) ?? 0) * source.minutes / minutes, stock: Math.min(n, Math.max(perMin * HABITS.know.cover, Math.min(direct.get(item) ?? 0, 2 * perMin * HABITS.know.cover))), source }];
   }));
   return { minutes, work, shares };
 }
-
-/** Minutes between two workshops: a carrier comes, walks and puts down. The least minutes a goal takes, and a pace is counted on. */
-const HOP = 2, SHORT = 1, FLOOR = 4;
 
 export interface Ahead {
   item: string;
@@ -199,7 +191,7 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
   /** One batch, or one load, then the way to the next one. */
   const stage = (item: string): number => {
     const { def, minutes } = ask.source(item);
-    return def ? HOP + (def.workshop ? def.workshop.seconds / 60 : load * minutes) : minutes;
+    return def ? HABITS.know.hop + (def.workshop ? def.workshop.seconds / 60 : load * minutes) : minutes;
   };
   const lead = (item: string, path: string[] = []): number => {
     const was = leads.get(item);
@@ -209,13 +201,13 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
     return n;
   };
   const items = new Map<string, Ahead>(), whole = new Map<string, { at: number; n: number }[]>(), ends: number[] = [], pool = new Map<string, number>();
-  const none = { ...ask, held: undefined }, people = Math.max(1, (ask.people ?? 1) * MAKERS * speed);
+  const none = { ...ask, held: undefined }, people = Math.max(1, (ask.people ?? 1) * HABITS.know.makers * speed);
   let end = 0;
   for (const step of steps) {
     const wants = lots.filter((c) => c.step === step), told: [string, number, number][] = [];
     // (what is held serves the first goals first)
     const { work } = walk(wants, ask, pool, (item, n, down) => told.push([item, n, down]), stage);
-    ends.push(end += Math.max(SHORT, work / people));
+    ends.push(end += Math.max(HABITS.know.goalLeast, work / people));
     for (const [item, n, down] of told) {
       let x = items.get(item);
       if (!x) items.set(item, x = { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep: 0 });
@@ -227,7 +219,7 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
   }
   for (const x of items.values()) {
     let sum = 0;
-    for (const d of x.dues.sort((a, b) => a.at - b.at)) x.perMin = Math.max(x.perMin, (sum += d.n) / Math.max(FLOOR, d.at));
+    for (const d of x.dues.sort((a, b) => a.at - b.at)) x.perMin = Math.max(x.perMin, (sum += d.n) / Math.max(HABITS.know.paceLeast, d.at));
     x.people = x.perMin * x.source.minutes / speed;
   }
   for (const [item, dues] of whole) {

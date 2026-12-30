@@ -28,21 +28,12 @@ import { Knowledge, type Mind } from "./know/knowledge.ts";
 import type { Choice, Outlook } from "./know/outlook.ts";
 import type { Bill } from "./know/plan.ts";
 import { Needs } from "./lever/needs.ts";
-import { HABITS } from "./know/habits.ts";
+import { HABITS, loadHabits } from "./know/habits.ts";
 import { current } from "./lever/power.ts";
 import { feeds, pulls } from "./lever/stores.ts";
 import { siteOf } from "./place/site.ts";
 
 export type { Mind } from "./know/knowledge.ts";
-
-/** Seconds between two rounds of orders, while the hands are busy far away and at home. */
-const AFAR = 30, THINK = 20;
-/** Seconds between two looks at who works where. */
-const STAFFED = 20;
-/** Without carriers: seconds between two rounds of the full workshops. */
-const ALONE = 45;
-/** Seconds before the same far site, or the same herd, is gone to again. */
-const SITE_AGAIN = 120, HERD_AGAIN = 60;
 
 export class Brain {
   readonly know: Knowledge;
@@ -59,6 +50,7 @@ export class Brain {
   private founded = false;
 
   constructor(readonly p: Hands) {
+    loadHabits(p.rules);
     const know = this.know = new Knowledge(p);
     this.needs = new Needs(know);
     this.out = new Outposts(know);
@@ -129,7 +121,7 @@ export class Brain {
         const next = work.next();
         if (next.done) return next.value;
         yield next.value;
-        if (!know.memory.rests("think", AFAR)) this.afar();
+        if (!know.memory.rests("think", HABITS.every.afar)) this.afar();
       }
     } finally {
       const time = p.s.time - before, known = (id?: string) => !!id && p.rules.items.some((x) => x.id === id);
@@ -155,7 +147,7 @@ export class Brain {
   /** The count of what is left, what holds it back, who works where, and what the larders fetch. */
   private look(): void {
     this.know.look();
-    if (this.p.s.time - this.crews.staffed > STAFFED) this.crews.staff();
+    if (this.p.s.time - this.crews.staffed > HABITS.every.staff) this.crews.staff();
     this.needs.trains.retune();
     this.larders.serve();
   }
@@ -175,7 +167,7 @@ export class Brain {
     if (gear) p.send({ type: "equip", id: gear.id });
     upkeep.pave();
     // the head before the hands: all that is only an order is said at once, the carriers begin while the mayor walks
-    if (!memory.rests("think", THINK)) {
+    if (!memory.rests("think", HABITS.every.think)) {
       memory.mark("think");
       yield* this.arbiter.round(true);
     }
@@ -202,7 +194,7 @@ export class Brain {
       () => chores.grow(),
       () => this.hamlets.tend(),
       () => this.each((q) => !!q.rise?.due.length && !p.land.isOutpost(q), (q) => p.bringRise(q)),
-      () => this.each((q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HERD_AGAIN), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))),
+      () => this.each((q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HABITS.every.herdAgain), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))),
       () => out.haul(),
       () => chores.sow(),
       () => chores.rope(),
@@ -234,7 +226,7 @@ export class Brain {
       const before = `${site.progress} ${JSON.stringify(site.due)}`, key = `site ${site.id}`, far = p.land.isOutpost(site);
       yield* this.chores.monument(site);
       // far away: only with all it waits for
-      if (far && ((site.due && p.lacks(site.due)) || memory.rests(key, SITE_AGAIN))) continue;
+      if (far && ((site.due && p.lacks(site.due)) || memory.rests(key, HABITS.every.siteAgain))) continue;
       memory.mark(key);
       if (far) for (const c of site.due ?? []) yield* p.fetch(c.id, c.n);
       yield* p.work(site.id);
@@ -249,7 +241,7 @@ export class Brain {
 
   private *relieve(): Steps<boolean> {
     const { arbiter: { first }, know: { memory } } = this;
-    if (!first || memory.rests("relieve", ALONE) || !(yield* this.p.relieve(first, this.left))) return false;
+    if (!first || memory.rests("relieve", HABITS.every.relieve) || !(yield* this.p.relieve(first, this.left))) return false;
     memory.mark("relieve");
     return true;
   }

@@ -10,9 +10,6 @@ import { HABITS } from "../know/habits.ts";
 import { current } from "./power.ts";
 import { dist } from "../../common.ts";
 
-/** How near a reserve is to the post it serves. */
-export const NEAR_PILE = 18;
-
 /** One more of this trade: a piece of a quarter, or a building. */
 export function trade(k: Knowledge, def: BuildDef, most = 1): Act | null {
   const { p } = k;
@@ -62,6 +59,6 @@ export function pile(k: Knowledge, q: Point & { id: number }): Pay {
 
 /** A far mine with no reserve beside it: its people walk to the city with each load. The mayor brings what lies there (act/outposts.ts). */
 export function farPile(k: Knowledge, item: string): Act | null {
-  const { p } = k, far = makersOf(k, item).find((q) => q.built && p.land.isOutpost(q) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < NEAR_PILE && p.roomOf(item, [d]) > 0));
+  const { p } = k, far = makersOf(k, item).find((q) => q.built && p.land.isOutpost(q) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < HABITS.lever.pileNear && p.roomOf(item, [d]) > 0));
   return far ? pile(k, far) : null;
 }

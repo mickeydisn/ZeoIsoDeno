@@ -21,8 +21,6 @@ import type { Steps } from "./steps.ts";
 
 /** Steps down a chain at most. */
 const DEEP = 4;
-/** Seconds the hands help at one place. */
-const HELP = 30;
 
 /** One way out: `way` is its sort (what is learnt is learnt of the sort), `what` tells it, `gauge` rises when it helps. */
 interface Move {
@@ -146,7 +144,7 @@ export class Unstick {
     })[0];
     if (dry) yield { way: "feed", what: `nourrit ${p.def(dry.q.build).name}`, gauge: made, run: () => this.feed(dry.q, dry.no) };
     const slow = shops.find((q) => takesHands(p.rules, p.def(q.build), q) && !missingInput(q, p.def(q.build).workshop!));
-    if (slow) yield { way: "help", what: `aide ${p.def(slow.build).name}`, gauge: made, run: () => p.help(slow, HELP) };
+    if (slow) yield { way: "help", what: `aide ${p.def(slow.build).name}`, gauge: made, run: () => p.help(slow, HABITS.every.help) };
     // more people where it is made, before all the others
     const thin = live.filter((q) => q.conf?.off || b.crew(q) < placesOf(p.def(q.build), q) || q.enough);
     if (thin.length) yield this.hold("staff", `met du monde pour ${name}`, thin, (q) => ({ off: false, crew: placesOf(p.def(q.build), q), priority: 2, ...(p.def(q.build).workshop || p.def(q.build).extractor ? { stopAt: Math.max(q.conf?.stopAt ?? 0, 2 * have() + want) } : {}) }), HABITS.act.wayProof, made);

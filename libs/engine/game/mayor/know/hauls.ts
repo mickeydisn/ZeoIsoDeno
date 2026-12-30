@@ -5,6 +5,7 @@
 import { carryOf, speedOf } from "../../research/effects.ts";
 import type { GameEvent, GameState } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
+import { HABITS } from "./habits.ts";
 
 /** The two spans, as shares of a day. */
 export const EIGHTH = 1 / 8, QUARTER = 1 / 4;
@@ -27,11 +28,6 @@ export interface Leg {
   /** Loads put down: what the walks cost, however full the hands. */
   trips: number;
 }
-
-/** Seconds a load takes beside the walk; what a carrier walks for a load, in lengths of its way; the share of its day it carries. */
-const HANDLE = 8, WAYS = 1.7, AWAKE = 0.6;
-/** The share of what a carrier can hold that a load counts for at least: small loads are no reason for more carriers. */
-const LOADED = 0.5;
 
 export class Hauls {
   private marks: { at: number; by: Map<string, Moves>; legs: Map<string, Leg> }[] = [];
@@ -78,8 +74,8 @@ export class Hauls {
     const { p } = this, a = p.at(leg.from), b = p.at(leg.to);
     if (!a || !b) return 0;
     const tiles = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-    const loads = Math.min(leg.trips, [...leg.items.values()].reduce((n, x) => n + x, 0) / (LOADED * carryOf(p.s, p.rules)));
-    return loads * (WAYS * tiles / speedOf(p.s, p.rules) + HANDLE) / 60 / AWAKE;
+    const loads = Math.min(leg.trips, [...leg.items.values()].reduce((n, x) => n + x, 0) / (HABITS.know.loaded * carryOf(p.s, p.rules)));
+    return loads * (HABITS.know.ways * tiles / speedOf(p.s, p.rules) + HABITS.know.handle) / 60 / HABITS.know.awake;
   }
 
   /** The carriers the city needs for what it moves now, by the flow and the distance; undefined: not watched long enough. */

@@ -8,17 +8,16 @@ import { shopClosed } from "../../roads/street.ts";
 import { paved } from "../../towns/cityNeeds.ts";
 import type { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
+import { HABITS } from "../know/habits.ts";
 
 /** The shops it wants, once a great work asks a feast. */
 export const SHOP_BUILDS = ["cafetables", "kiosk", "postercolumn"];
 
-/** Seconds of game between two looks. */
-const EVERY = 10;
 const next = new WeakMap<Hands, number>();
 
 export function* idlePeople(p: Hands, alone = false): Steps {
   if (p.s.time < (next.get(p) ?? 0)) return;
-  next.set(p, p.s.time + EVERY);
+  next.set(p, p.s.time + HABITS.every.idle);
   // the shops are paved in both cases: keeping everybody at the camp must not keep the street unpaved
   if (!alone) for (const d of destinations(p.s, p.rules)) if (!cannotSend(p.s, p.rules, d.id)) p.send({ type: "sendPeople", id: d.id });
   for (const shop of p.s.placed.filter((q) => q.built && SHOP_BUILDS.includes(q.build) && shopClosed(p.s, q) && !paved(p.s, q))) {

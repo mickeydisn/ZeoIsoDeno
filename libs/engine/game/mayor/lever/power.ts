@@ -5,9 +5,7 @@ import type { Hands } from "../act/hands.ts";
 import { balance, nets, powerOf, source } from "../place/currents.ts";
 import { allWays, gatesOf, type Way, waysTo } from "../place/gates.ts";
 import { dist } from "../../common.ts";
-
-/** Quarters put up for the current of others, at most. */
-const PLANTS = 6;
+import { HABITS } from "../know/habits.ts";
 
 /** The blocks that make this power, the poles that carry it. */
 const makers = (p: Hands, grid: string): Way[] => allWays(p.rules).filter((w) => powerOf(p, w.kind)?.gives && powerOf(p, w.kind)!.grid === grid && gatesOf(p, w));
@@ -61,10 +59,10 @@ export function current(p: Hands, build: string): Act | null {
   const lit = nets(p).filter((n) => n.spare > 0);
   // (a pole reaches a few tiles only: the new quarter starts within them)
   const all = lit.flatMap((n) => n.poles), fresh = all.filter((at) => !p.quarters.unlit.has(`${build} ${at.x},${at.y}`));
-  if (fresh.length && users.length < 2 * PLANTS && users.every((q) => q.built && p.quarters.units(q) >= 2 && !q.rise)) return p.quarters.place(p.def(build), undefined, fresh[0], { poles: fresh, radius: p.def(pole.gives!.work!.build).pole!.radius, kinds: p.def(build).grows!.kinds.filter((k) => powerOf(p, k)?.needs && powerOf(p, k)!.grid === "electric").map((k) => k.id) });
-  if (fresh.length || !all.length) return plants.length < 2 * PLANTS ? p.quarters.place(way.grow, undefined, users[0]) : null;
+  if (fresh.length && users.length < 2 * HABITS.lever.plants && users.every((q) => q.built && p.quarters.units(q) >= 2 && !q.rise)) return p.quarters.place(p.def(build), undefined, fresh[0], { poles: fresh, radius: p.def(pole.gives!.work!.build).pole!.radius, kinds: p.def(build).grows!.kinds.filter((k) => powerOf(p, k)?.needs && powerOf(p, k)!.grid === "electric").map((k) => k.id) });
+  if (fresh.length || !all.length) return plants.length < 2 * HABITS.lever.plants ? p.quarters.place(way.grow, undefined, users[0]) : null;
   // power enough, but no room by any pole: the next plant goes where the ground is open, not beside those that are shut in
-  if (plants.length >= 3 * PLANTS) return null;
+  if (plants.length >= 3 * HABITS.lever.plants) return null;
   if (p.quarters.open?.build !== build || p.quarters.open.poles !== all.length) p.quarters.open = { build, poles: all.length, at: p.land.spot(p.def(build), p.land.camp) ?? undefined };
   return p.quarters.place(way.grow, undefined, p.quarters.open.at ?? users[0]);
 }

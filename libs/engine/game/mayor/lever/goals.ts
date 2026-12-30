@@ -8,9 +8,7 @@ import { wayTo } from "../know/plan.ts";
 import { chain, waysTo } from "../place/gates.ts";
 import { camp } from "./camps.ts";
 import { single, trade } from "./posts.ts";
-
-/** Seconds a post that found no place beside what it picks sends the mayor farther out. */
-const ELSEWHERE = 600;
+import { HABITS } from "../know/habits.ts";
 
 /** What the quest asks, as an act. */
 export function quest(k: Knowledge, o: ObjectiveDef): Act | null {
@@ -26,7 +24,7 @@ export function quest(k: Knowledge, o: ObjectiveDef): Act | null {
     const item = kind?.gives?.work && p.def(kind.gives.work.build).extractor?.item;
     // no place beside what it picks: where the land has the most of it, a little farther
     // (nor a level nobody can pay yet, for the sake of one post)
-    return (item && act?.do === "pay" && (k.memory.missedIn(act, ELSEWHERE) || (act.sort === "level" && p.lacks(act.cost))) && camp(k, item)) || act;
+    return (item && act?.do === "pay" && (k.memory.missedIn(act, HABITS.every.elsewhere) || (act.sort === "level" && p.lacks(act.cost))) && camp(k, item)) || act;
   }
   if (w.type === "built") {
     const def = p.def(w.build);

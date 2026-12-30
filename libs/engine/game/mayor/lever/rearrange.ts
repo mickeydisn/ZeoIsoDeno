@@ -7,10 +7,9 @@
 import { choose, middle } from "../../cityMayor/decide.ts";
 import { cityNow, keepFree } from "../../cityMayor/ground.ts";
 import { newMayor, type Skipped } from "../../cityMayor/types.ts";
-import { builtTiles, ringKeys } from "../../sites/built.ts";
-import { courtTiles, opensOn, pathLevels } from "../../people/courts.ts";
+import { courtTiles, pathLevels } from "../../people/courts.ts";
 import { bedsOf } from "../../research/effects.ts";
-import { type Field, type Grid, grow, newField, newGrid } from "../../roads/field.ts";
+import { type Field, type Grid, grow } from "../../roads/field.ts";
 import { growCost, kindOf } from "../../growing/lookup.ts";
 import { homesNow, lodgedAt } from "../../people/homes.ts";
 import { isBelt } from "../../roads/roads.ts";
@@ -28,6 +27,7 @@ import type { Steps } from "../act/steps.ts";
 import { WORTH } from "../wish/worth.ts";
 import { homes as moreHomes } from "./homes.ts";
 import { dist } from "../../common.ts";
+import { doorsOf, fieldFrom, gridOf } from "../place/walkGrid.ts";
 
 /** A quarter on its way out; `at`: where the one that replaces it goes, `to`: its number once it is founded. */
 export interface Move {
@@ -58,12 +58,8 @@ export interface Moves {
 
 export const noMoves = (): Moves => ({ from: -1, seen: -1, born: {}, still: {}, move: null, down: -1, left: {}, closed: [], log: [] });
 
-/** Reviews a quarter is too young to go, a move may take, and one that failed is left alone. */
-const YOUNG = 4, LONGEST = 6, ALONE = 8;
-/** Stretches of street offered at one review, and tried at most. */
-const STREETS = 2, TRIES = 20;
 /** A way from the middle of the city gets longer by this much at most; tiles cut off beside the stretch taken. */
-const LONGER = 1.08, STRANDED = 6;
+const STRANDED = 6;
 /** Tiles round a site where the streets stay, and the path tiles a new quarter would open on. */
 const SITE = 8, DOOR = 8;
 
@@ -111,7 +107,7 @@ export class Rearrange {
     if (first) m.from = turn;
     const quarters = p.s.placed.filter((q) => q.grow && !q.part);
     // those that stood before the mayor looked are old
-    for (const q of quarters) m.born[q.id] ??= first ? -YOUNG : turn;
+    for (const q of quarters) m.born[q.id] ??= first ? -HABITS.lever.youngReviews : turn;
     if (m.seen !== turn) {
       for (const q of quarters) m.still[q.id] = this.useless(q) ? (m.still[q.id] ?? 0) + 1 : 0;
       m.seen = turn;
@@ -134,7 +130,7 @@ export class Rearrange {
   /** Never an outpost, a site, a great work, the house of the studies, nor what the city has just put up. */
   private mayGo(q: Placed): boolean {
     const { p, daily } = this.brain, m = this.moves, turn = daily.note.turn, g = p.def(q.build).grows!;
-    if (!q.built || !q.grow!.grown.length || q.grow!.order || q.rise || p.land.isOutpost(q) || turn - m.born[q.id] < YOUNG || (m.left[q.id] ?? 0) > turn) return false;
+    if (!q.built || !q.grow!.grown.length || q.grow!.order || q.rise || p.land.isOutpost(q) || turn - m.born[q.id] < HABITS.lever.youngReviews || (m.left[q.id] ?? 0) > turn) return false;
     // the first homes: the paths start there
     if (dist(q, p.land.camp) < 30) return false;
     if (q.grow!.done.some((u) => kindOf(g, u.kind)?.role === "monument")) return false;
@@ -199,7 +195,7 @@ export class Rearrange {
       for (const [i, j, time] of trips) {
         const [mine, other] = root.get(i) === q.id ? [i, j] : [j, i], there = this.doors(grid, other), here = this.doors(grid, mine);
         if (!there.length || !here.length) continue;
-        const f = this.field(grid, there), now = Math.min(...here.map((k) => at(f, k)));
+        const f = fieldFrom(grid, there), now = Math.min(...here.map((k) => at(f, k)));
         const then = Math.min(...near.map((k) => at(f, k) + Math.hypot(grid.x[k] - spot.x, grid.y[k] - spot.y)));
         if (now > 0 && now < Infinity && then < Infinity) gain += time * (now - then) / now;
       }
@@ -221,7 +217,7 @@ export class Rearrange {
     const { p, daily } = this.brain, q = p.at(move.id);
     // the beds it closed open again
     if (q) for (const x of [q, ...this.parts(q)]) if (x.conf?.beds === 0) p.send({ type: "configure", id: x.id, set: { beds: bedsOf(p.s, p.rules, x, true) } });
-    this.moves.left[move.id] = daily.note.turn + ALONE;
+    this.moves.left[move.id] = daily.note.turn + HABITS.lever.failedReviews;
     this.moves.move = null;
     p.quarters.leaving = undefined;
     if (q) daily.unsure(this.need(move), why);
@@ -234,7 +230,7 @@ export class Rearrange {
     if (!q) return this.drop(move, "le quartier n'est plus là");
     const need = this.need(move), offer = (act: Act): Offer => ({ need, act });
     if (move.at) {
-      if (daily.note.turn - move.since > LONGEST) return this.drop(move, "le remplaçant n'est pas en marche à temps");
+      if (daily.note.turn - move.since > HABITS.lever.moveReviews) return this.drop(move, "le remplaçant n'est pas en marche à temps");
       const def = p.def(q.build);
       if (move.to === undefined) {
         const item = this.parts(q).flatMap((x) => p.def(x.build).extractor?.item ?? [])[0], found = p.quarters.place(def, item, move.at);
@@ -262,7 +258,7 @@ export class Rearrange {
       const free = [...homesNow(p.s, p.rules).free].reduce((n, [id, beds]) => n + (homes.some((x) => x.id === id) ? 0 : beds), 0);
       const open = homes.filter((x) => bedsOf(p.s, p.rules, x) > 0);
       if (free >= lodged) for (const x of open) p.send({ type: "configure", id: x.id, set: { beds: 0 } });
-      else if (open.length) return daily.note.turn - move.since > LONGEST ? this.drop(move, "pas assez de lits ailleurs") : offer(moreHomes(brain) ?? { do: "wait", what: "lits" });
+      else if (open.length) return daily.note.turn - move.since > HABITS.lever.moveReviews ? this.drop(move, "pas assez de lits ailleurs") : offer(moreHomes(brain) ?? { do: "wait", what: "lits" });
       return null;
     }
     const what = move.at ? `a déplacé ${this.title(q)}` : `a démonté ${this.title(q)}, qui ne servait plus`;
@@ -303,20 +299,12 @@ export class Rearrange {
   // ---------- the streets ----------
 
   private gridOf(paths: GameState["paths"]): Grid {
-    const { p } = this.brain, s = { ...p.s, paths }, { view } = p.world;
-    const courts = courtTiles(s, () => pathLevels(s, view));
-    return newGrid(paths, builtTiles(s.placed), p.rules.settings.pathKinds, view.water, { tiles: courts, level: courts.size ? pathLevels(s, view) : undefined, opens: opensOn });
+    const { p } = this.brain, s = { ...p.s, paths };
+    return gridOf(p, paths, courtTiles(s, () => pathLevels(s, p.world.view)), s);
   }
 
   private doors(g: Grid, id: number): number[] {
-    const q = this.brain.p.at(id);
-    return q ? [...ringKeys(q.cells), ...q.cells.map((c) => keyOf(c.x, c.y))].flatMap((k) => g.id.get(k) ?? []) : [];
-  }
-
-  private field(g: Grid, doors: number[]): Field {
-    const f = newField(g, { x: g.x[doors[0]], y: g.y[doors[0]] }, doors);
-    while (grow(g, f));
-    return f;
+    return doorsOf(g, this.brain.p.at(id));
   }
 
   /** The stretches nobody walked on lately that may go, the longest first. */
@@ -338,7 +326,7 @@ export class Rearrange {
     }
     list.sort((a, b) => b.length - a.length);
     const out: Tile[][] = [];
-    for (let n = 0; n < list.length && out.length < STREETS && n < TRIES; n++) {
+    for (let n = 0; n < list.length && out.length < HABITS.lever.streetsOffered && n < HABITS.lever.streetsTried; n++) {
       const tiles = list[n];
       if (this.spare(tiles)) out.push(tiles);
       // part of it leads somewhere: its two halves, along its length
@@ -359,19 +347,19 @@ export class Rearrange {
     // the middle of the city: the reserve nearest to the camp
     const heart = s.placed.filter((q) => q.built && p.def(q.build).role === "depot" && this.doors(before, q.id).length).sort((a, b) => dist(a, camp) - dist(b, camp))[0];
     if (!heart || !this.doors(after, heart.id).length) return false;
-    const a = this.field(before, this.doors(before, heart.id)), b = this.field(after, this.doors(after, heart.id));
+    const a = fieldFrom(before, this.doors(before, heart.id)), b = fieldFrom(after, this.doors(after, heart.id));
     const at = (f: Field, list: number[]) => Math.min(Infinity, ...list.map((k) => f.rank[k] < 0 ? Infinity : f.len[k]));
     for (const q of s.placed) {
       const old = this.doors(before, q.id), now = this.doors(after, q.id);
       if (old.length && !now.length) return false;
       const was = at(a, old);
-      if (was < Infinity && at(b, now) > was * LONGER + 2) return false;
+      if (was < Infinity && at(b, now) > was * HABITS.lever.wayLonger + 2) return false;
     }
     for (const [i, j] of daily.note.trips) {
       const from = this.doors(before, i), to = this.doors(before, j);
       if (!from.length || !to.length) continue;
-      const was = at(this.field(before, from), to), then = this.doors(after, i), there = this.doors(after, j);
-      if (was < Infinity && (!then.length || at(this.field(after, then), there) > was * (1 + HABITS.lever.longer) + 2)) return false;
+      const was = at(fieldFrom(before, from), to), then = this.doors(after, i), there = this.doors(after, j);
+      if (was < Infinity && (!then.length || at(fieldFrom(after, then), there) > was * (1 + HABITS.lever.longer) + 2)) return false;
     }
     // how far the streets go on each of the eight sides
     let stranded = 0;

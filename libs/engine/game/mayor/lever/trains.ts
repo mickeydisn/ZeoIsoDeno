@@ -18,18 +18,6 @@ import { allWays, chain, gatesOf } from "../place/gates.ts";
 import { dist } from "../../common.ts";
 import { ESWN } from "../../../core/sides.ts";
 
-/** Seconds a train loads at the mine; seconds a plan holds while the city saves for it; and before a way that failed is tried again. */
-const LOADS = 20, PLANNED = 300, AGAIN = 900;
-/** The largest a mine is made for its train; what a line of coal, and one of stone or clay, is worth against one of ore. */
-const LEVELS = 3, FUEL = 0.4, ROUGH = 0.05;
-/** A hamlet waits for its train: it comes before the lines that only spare steps. */
-const HAMLET = 10;
-/** Under this share of what the reserves should hold of a thing, its far mine goes before the rest. */
-const SHORT = 0.25;
-/** Pieces of one thing a line may cost at once. */
-const BIT = 300;
-/** Seconds between two looks at what the lines carry; pieces a minute still carried by hand that are worth a wagon. */
-const TUNED = 240, WORTHY = 4;
 /** The name of the lines between the quarters of the city. */
 const SHUTTLE = "navette";
 
@@ -110,7 +98,7 @@ export class Trains {
    */
   retune(): void {
     const { k } = this, { p } = k;
-    if (!HABITS.lever.trains || !p.s.mono?.lines.length || p.s.time - this.tuned < TUNED) return;
+    if (!HABITS.lever.trains || !p.s.mono?.lines.length || p.s.time - this.tuned < HABITS.trains.tuned) return;
     this.tuned = p.s.time;
     const legs = k.hauls.legs(), same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
     for (const line of p.s.mono.lines) {
@@ -125,7 +113,7 @@ export class Trains {
         // (what rides already is no longer seen on foot: it keeps its wagon)
         const more = (i: number, to: (number | undefined)[]) => {
           const flow = new Map<string, number>(), had = [...new Set(named(i))];
-          for (const leg of legs) if (leg.from === of[i] && to.includes(leg.to)) for (const [id, n] of leg.items) if (!had.includes(id) && n >= WORTHY) flow.set(id, (flow.get(id) ?? 0) + n);
+          for (const leg of legs) if (leg.from === of[i] && to.includes(leg.to)) for (const [id, n] of leg.items) if (!had.includes(id) && n >= HABITS.trains.worthy) flow.set(id, (flow.get(id) ?? 0) + n);
           return flow.size && had.length < SLOTS ? [...had, ...[...flow].sort((a, b) => b[1] - a[1]).map((x) => x[0])].slice(0, SLOTS) : named(i);
         };
         const next = line.orders.map((o, i): MonoOrder => {
@@ -155,14 +143,14 @@ export class Trains {
         // (each in its turn: a store in the middle of the city may have no way in)
         for (const store of stores) {
           const takes = this.sorted(items.filter((item) => holds(store, item)));
-          if (takes.length) out.push({ name: `train ${takes[0]} ${mine.id}-${store.id}`, quarters: [mine, store], items: takes, worth: HAMLET * (2000 - dist(mine, store)) * (new Set(takes).size + 3) / 4 });
+          if (takes.length) out.push({ name: `train ${takes[0]} ${mine.id}-${store.id}`, quarters: [mine, store], items: takes, worth: HABITS.trains.hamlet * (2000 - dist(mine, store)) * (new Set(takes).size + 3) / 4 });
         }
         continue;
       }
       for (const craft of crafts) {
         const far = dist(mine, craft);
         if (far < HABITS.lever.trainFar) continue;
-        const worthOf = (item: string) => eats(craft, item) * far * (item.endsWith("_ore") ? 1 : item === "coal" ? FUEL : ROUGH), eaten = items.filter((item) => worthOf(item) > 0).sort((a, b) => worthOf(b) - worthOf(a));
+        const worthOf = (item: string) => eats(craft, item) * far * (item.endsWith("_ore") ? 1 : item === "coal" ? HABITS.trains.fuel : HABITS.trains.rough), eaten = items.filter((item) => worthOf(item) > 0).sort((a, b) => worthOf(b) - worthOf(a));
         if (!eaten.length) continue;
         const store = stores.filter((q) => holds(q, eaten[0])).sort((a, b) => dist(a, craft) - dist(b, craft))[0], last = store && dist(store, craft) < HABITS.lever.trainFar * 2 ? store : undefined;
         const worth = eaten.reduce((n, item) => n + worthOf(item), 0);
@@ -241,7 +229,7 @@ export class Trains {
     const { k } = this, { p } = k, set = p.rules.settings.mono, out: { item: string; short: boolean; act: Act }[] = [];
     if (!HABITS.lever.trains || !set || p.s.age < HABITS.lever.trainFrom) return out;
     for (const link of k.outlook?.links ?? []) {
-      const { item } = link, short = link.have < SHORT * link.keep || !!k.outlook?.path.includes(item);
+      const { item } = link, short = link.have < HABITS.trains.short * link.keep || !!k.outlook?.path.includes(item);
       if (link.have >= link.keep || p.have(item) >= HABITS.lever.trainStock) continue;
       const way = allWays(p.rules).find((w) => w.grow.age <= p.s.age && w.kind.near === "ore" && p.def(w.kind.gives!.work!.build).extractor?.item === item && gatesOf(p, w)?.length === 0);
       // one that digs it stands, or is on its way
@@ -270,7 +258,7 @@ export class Trains {
       });
       if (!kinds.length) continue;
       // (a quarter with no room left for them is made larger)
-      const act = p.quarters.within(q, kinds.map((x) => x.id)) ?? (q.rise || (q.level ?? 1) >= LEVELS ? null : p.quarters.level(q));
+      const act = p.quarters.within(q, kinds.map((x) => x.id)) ?? (q.rise || (q.level ?? 1) >= HABITS.trains.levels ? null : p.quarters.level(q));
       if (act?.do === "pay") out.push(act);
     }
     return out;
@@ -298,7 +286,7 @@ export class Trains {
     if (p.travels) return [];
     for (const way of ways) {
       const had = this.plans.get(way.name);
-      let plan = had && p.s.time - had.at < (typeof had.plan === "string" ? AGAIN : PLANNED) ? had.plan : undefined;
+      let plan = had && p.s.time - had.at < (typeof had.plan === "string" ? HABITS.trains.again : HABITS.trains.planned) ? had.plan : undefined;
       if (!plan) {
         // a search takes long: one at each look, the others later
         if (this.searched === p.s.time) break;
@@ -311,7 +299,7 @@ export class Trains {
       }
       if (typeof plan === "string") continue;
       // dearer than what the reserves can hold at once: bit by bit
-      if (plan.cost.some((c) => c.n > BIT)) {
+      if (plan.cost.some((c) => c.n > HABITS.trains.bit)) {
         const { ops, prices, stations, depot } = plan, before = p.s.mono?.stations.map((x) => x.id) ?? [];
         this.plans.delete(way.name);
         this.k.memory.line = { name: way.name, items: way.items, backs: way.backs, ops, prices, done: 0, planned: [...stations, depot], got: [], before };
@@ -329,7 +317,7 @@ export class Trains {
     let to = line.done, cost: Stack[] = [];
     while (to < line.ops.length) {
       const more = bill([cost, 1], [line.prices[to], 1]);
-      if (to > line.done && more.some((c) => c.n > BIT)) break;
+      if (to > line.done && more.some((c) => c.n > HABITS.trains.bit)) break;
       cost = more, to++;
     }
     const last = to >= line.ops.length;
@@ -364,7 +352,7 @@ export class Trains {
 
   /** What the train does at each stop. */
   private orders = (stations: number[], way: { items: string[]; backs?: string[][] }): MonoOrder[] =>
-    stations.map((station, i): MonoOrder => i ? { station, take: way.backs?.[i - 1]?.length ? way.backs[i - 1] : "none", drop: true, until: "done" } : { station, take: way.items, drop: !!way.backs?.some((x) => x.length), until: "time", seconds: LOADS });
+    stations.map((station, i): MonoOrder => i ? { station, take: way.backs?.[i - 1]?.length ? way.backs[i - 1] : "none", drop: true, until: "done" } : { station, take: way.items, drop: !!way.backs?.some((x) => x.length), until: "time", seconds: HABITS.trains.load });
 
   /** Lays it, with the city as it stands now. */
   private build(way: Way, wagons: number): boolean {

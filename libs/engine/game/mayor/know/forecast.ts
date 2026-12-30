@@ -14,27 +14,16 @@ import type { Knowledge } from "./knowledge.ts";
 import { gone, pace, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import { QUARTER } from "./hauls.ts";
-import { COVER, MAKERS, sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
+import { sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
 import { type Cause, type Link, NEVER, type Outlook } from "./outlook.ts";
-import { type Lot, type Maker, makerOf, SETUP, wayTo } from "./plan.ts";
+import { type Lot, type Maker, makerOf, wayTo } from "./plan.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { cold } from "../place/currents.ts";
 import { chain, never, studyAge, tradeOf, waysTo } from "../place/gates.ts";
 import { outs } from "../../rules/lookup.ts";
 
-/** Minutes a research takes before the workshop it opens. */
-const STUDY = 5;
-/** Researches of the next age looked at, and the least and the most a town is believed to do of its ideal pace. */
-const NEXT = 8, SLOWEST = 0.1, FASTEST = 1;
-/** The people of a trade that wait for one reason, from this share of them on: that is the cause. */
-const MOST = 0.5;
-/** Pieces in the reserves with which a workshop that lacks them waits for carriers. */
-const HELD = 20;
 /** Steps of the path at most. */
 const DEEP = 8;
-
-/** Seconds between two marks of what was made, and how long they are kept. */
-const MARK = 60, WINDOW = 600;
 
 /** What the city really made these last minutes. */
 export class Gauge {
@@ -42,15 +31,15 @@ export class Gauge {
 
   look(s: GameState): void {
     const last = this.marks.at(-1);
-    if (last && s.time - last.at < MARK) return;
+    if (last && s.time - last.at < HABITS.every.mark) return;
     this.marks.push({ at: s.time, made: { ...s.stats.produced }, used: { ...s.stats.consumed } });
-    while (this.marks.length > 2 && s.time - this.marks[0].at > WINDOW) this.marks.shift();
+    while (this.marks.length > 2 && s.time - this.marks[0].at > HABITS.know.marksKept) this.marks.shift();
   }
 
   /** Pieces made in a minute, or used; undefined: not watched long enough. */
   rate(item: string, what: "made" | "used" = "made"): number | undefined {
     const a = this.marks[0], b = this.marks.at(-1);
-    return a && b && b.at - a.at >= 3 * MARK ? 60 * ((b[what][item] ?? 0) - (a[what][item] ?? 0)) / (b.at - a.at) : undefined;
+    return a && b && b.at - a.at >= 3 * HABITS.every.mark ? 60 * ((b[what][item] ?? 0) - (a[what][item] ?? 0)) / (b.at - a.at) : undefined;
   }
 }
 
@@ -132,20 +121,20 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
   if (!live.length) return { cause: "spent" };
   const crew = p.s.citizens.filter((z) => z.job !== null && ids.has(z.job)), codes = new Map<string, number>();
   for (const z of crew) if (z.why) codes.set(z.why.code, (codes.get(z.why.code) ?? 0) + 1);
-  const waits = (...list: string[]) => list.reduce((n, c) => n + (codes.get(c) ?? 0), 0) > MOST * crew.length;
+  const waits = (...list: string[]) => list.reduce((n, c) => n + (codes.get(c) ?? 0), 0) > HABITS.know.causeShare * crew.length;
   // (what each post says of its own plants: few_rocks, few_flax…)
   const bare = [...codes.keys()].filter((c) => c.startsWith("few_") || c.startsWith("plants_"));
   if (waits("no_power")) {
     // the engine stands without fuel: that is what lacks, not one more engine nor one more workshop
     const fuel = stand.map((q) => cold(p, q)).find((x) => x);
-    if (fuel) return p.stored(fuel) + brain.hauls.lying(fuel) > HELD ? { cause: "carriers", by: stand[0].build } : { cause: "input", by: fuel };
+    if (fuel) return p.stored(fuel) + brain.hauls.lying(fuel) > HABITS.know.held ? { cause: "carriers", by: stand[0].build } : { cause: "input", by: fuel };
     return { cause: "power", by: stand[0].build };
   }
   if (live.every((q) => q.enough)) return { cause: "enough" };
   // most of them stand empty and the reserves have none of it: that is what lacks, by night as by day, not one more workshop
   const bareOf = live.flatMap((q) => {
     const w = p.def(q.build).workshop, no = w && missingInput(q, w);
-    return no && p.stored(no) + brain.hauls.lying(no) <= HELD ? [no] : [];
+    return no && p.stored(no) + brain.hauls.lying(no) <= HABITS.know.held ? [no] : [];
   });
   if (bareOf.length > live.length / 2) return { cause: "input", by: bareOf[0] };
   if (waits(...bare)) return { cause: "spent" };
@@ -155,7 +144,7 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
   if (waits("output_full")) return p.roomOf(item) < STORE_STACK ? { cause: "room" } : { cause: "carriers", by: stand[0].build };
   if (waits("input_empty", "reserve_not_linked", "no_relay")) {
     const no = stand.map((q) => p.def(q.build).workshop && missingInput(q, p.def(q.build).workshop!)).find((x) => x);
-    if (no) return p.stored(no) + brain.hauls.lying(no) > HELD ? { cause: "carriers", by: stand[0].build } : { cause: "input", by: no };
+    if (no) return p.stored(no) + brain.hauls.lying(no) > HABITS.know.held ? { cause: "carriers", by: stand[0].build } : { cause: "input", by: no };
   }
   // half of what they can hold lies there, and an eighth of a day took less away
   const room = live.reduce((n, q) => n + (p.def(q.build).workshop?.outCap ?? 0), 0);
@@ -187,7 +176,7 @@ function speedOf(brain: Knowledge, source: (item: string) => Source): number {
     if (rate === undefined) return HABITS.know.realPace;
     done += rate * source(item).minutes;
   }
-  return Math.min(FASTEST, Math.max(SLOWEST, done / Math.max(1, brain.people() * MAKERS)));
+  return Math.min(HABITS.know.fastest, Math.max(HABITS.know.slowest, done / Math.max(1, brain.people() * HABITS.know.makers)));
 }
 
 /**
@@ -196,7 +185,7 @@ function speedOf(brain: Knowledge, source: (item: string) => Source): number {
  */
 function nextAge({ p, bill }: Knowledge): Lot[] {
   const last = bill.asks.reduce((n, c) => Math.max(n, c.step), 0), age = p.s.age + 1, trades = new Set(p.s.placed.map((q) => tradeOf(p.def(q.build))));
-  const list = p.rules.unlocks.filter((u) => !u.auto && studyAge(p.rules, u) === age && !u.id.startsWith("piece_") && u.cost.length).slice(0, NEXT);
+  const list = p.rules.unlocks.filter((u) => !u.auto && studyAge(p.rules, u) === age && !u.id.startsWith("piece_") && u.cost.length).slice(0, HABITS.know.nextStudies);
   const known = new Map<string, boolean>(), founded = new Set<string>(), out: Lot[] = [];
   const made = (id: string) => known.get(id) ?? (known.set(id, !!makerOf(p, id, trades)?.stands), known.get(id)!);
   const add = (id: string, n: number, step: number, depth = 0) => {
@@ -207,7 +196,7 @@ function nextAge({ p, bill }: Knowledge): Lot[] {
     if (founded.has(b.id)) return;
     founded.add(b.id);
     const quarter = way && !founded.has(way.grow.id) && !p.all(way.grow.id).length ? (founded.add(way.grow.id), p.cost(way.grow)) : [];
-    for (const c of [...quarter, ...way ? growCost(way.grow.grows!, [{ kind: way.kind.id, n: 1 }]) : p.cost(b)]) if (made(c.id)) out.push({ ...c, step, early: SETUP });
+    for (const c of [...quarter, ...way ? growCost(way.grow.grows!, [{ kind: way.kind.id, n: 1 }]) : p.cost(b)]) if (made(c.id)) out.push({ ...c, step, early: HABITS.know.setupMinutes });
   };
   list.forEach((u, i) => u.cost.forEach((c) => add(c.id, c.n, last + 1 + i)));
   return out;
@@ -240,10 +229,10 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   // what the graph says the town should make and hold, for the goal in hand and all those behind it (ideal.ts)
   const source = ways(brain), speed = speedOf(brain, source);
   const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item) });
-  const hands = new Map<string, number>(), asks = [...plan.items.values()].reduce((n, x) => n + x.people, 0), share = Math.min(1, brain.people() * MAKERS / Math.max(1, asks));
+  const hands = new Map<string, number>(), asks = [...plan.items.values()].reduce((n, x) => n + x.people, 0), share = Math.min(1, brain.people() * HABITS.know.makers / Math.max(1, asks));
   for (const { source: { def }, people } of plan.items.values()) if (def && people) hands.set(tradeOf(def), (hands.get(tradeOf(def)) ?? 0) + people * share);
   // (the homes, the meals and the paths use some too, that no goal says: what was really used counts when it is more)
-  const keep = new Map([...new Set([...plan.items.keys(), ...Object.keys(p.s.stats.consumed)])].map((item) => [item, Math.max(plan.items.get(item)?.keep ?? 0, COVER * (brain.gauge.rate(item, "used") ?? 0))]));
+  const keep = new Map([...new Set([...plan.items.keys(), ...Object.keys(p.s.stats.consumed)])].map((item) => [item, Math.max(plan.items.get(item)?.keep ?? 0, HABITS.know.cover * (brain.gauge.rate(item, "used") ?? 0))]));
   // what is ordered or saved for uses matter as well, that no quest says: steel lacked for days beside a hundred idle people
   const sites = new Map<string, number>();
   if (HABITS.know.sites) {
@@ -259,14 +248,14 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
     if (!def) return null;
     const live = stand.filter((q) => !spent(p, q) && !gone(p, q)), places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
     const why = causeOf(brain, item, makers), rate = ["power", "spent"].includes(why.cause) ? Math.max(0, brain.gauge.rate(item) ?? 0) : places * pace(brain, def, item);
-    let minutes = rate ? need / rate : SETUP + need / Math.max(0.1, 2 * outs(def, item) * HABITS.know.realPace);
-    if (!stand.length) minutes += STUDY * (wayTo(p, def)?.gates.length ?? 0);
+    let minutes = rate ? need / rate : HABITS.know.setupMinutes + need / Math.max(0.1, 2 * outs(def, item) * HABITS.know.realPace);
+    if (!stand.length) minutes += HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0);
     if (!rate && stand.length) minutes = NEVER;
     // a chain goes at the pace of its slowest part
     const first = (def.workshop?.in ?? []).map((c) => link(c.id, [...seen, item])).filter((x) => x).sort((a, b) => b!.minutes - a!.minutes)[0];
     if (first && first.minutes > minutes) minutes = first.minutes;
     const ahead = plan.items.get(item), real = brain.gauge.rate(item), moved = brain.hauls.moved(item);
-    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best) + (sites.get(item) ?? 0) / HABITS.know.siteMinutes, keep: keep.get(item) ?? 0, real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : SETUP + STUDY * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
+    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best) + (sites.get(item) ?? 0) / HABITS.know.siteMinutes, keep: keep.get(item) ?? 0, real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : HABITS.know.setupMinutes + HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
     known.set(item, out);
     return out;
   };

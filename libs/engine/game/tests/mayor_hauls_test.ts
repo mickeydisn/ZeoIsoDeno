@@ -3,6 +3,10 @@ import { assertEquals } from "@std/assert";
 import { Hauls, QUARTER } from "../mayor/know/hauls.ts";
 import type { Hands } from "../mayor/act/hands.ts";
 import type { GameEvent, GameState } from "../types.ts";
+import { loadHabits } from "../mayor/know/habits.ts";
+import { playRules } from "../../../server/play/playRules.ts";
+
+loadHabits(await playRules());
 
 /** A town of nothing but figures: 30 pieces in the workshops, 5 in the reserves, a day of 24 minutes. */
 function town() {

@@ -12,6 +12,8 @@ import type { Hands } from "../act/hands.ts";
 import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/gates.ts";
 import { outs } from "../../rules/lookup.ts";
 import { growCost } from "../../growing/lookup.ts";
+import { HABITS, byAge } from "./habits.ts";
+import { burns } from "./ideal.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
 export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
@@ -39,12 +41,7 @@ export interface Lot extends Stack {
   early?: number;
 }
 
-/** Minutes a new workshop takes before its first piece. */
-export const SETUP = 6;
-
 export const WILD = ["meat", "hide"]; // on the hunting ground, not on the map
-/** Under this many pieces a thing the hands know how to make is made by hand: no workshop is put up for it. */
-const BY_HAND = 60;
 
 export interface Maker {
   def: BuildDef;
@@ -123,7 +120,7 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
     if (!makers.has(id)) makers.set(id, makerOf(p, id, trades));
     let maker: Maker | null = makers.get(id) ?? null;
     // a few of them: by hand
-    if (maker && recipe && !maker.stands && (maker.def.tableOf || maker.gates.length || need.get(id)! < BY_HAND)) maker = null;
+    if (maker && recipe && !maker.stands && (maker.def.tableOf || maker.gates.length || need.get(id)! < HABITS.know.byHand)) maker = null;
     if (maker) {
       const { def, gates, way } = maker, w = def.workshop;
       for (const u of gates) study(u);
@@ -133,13 +130,13 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
         missing.set(tradeOf(def), def);
         if (def.power?.needs) power(def);
         for (const c of way ? growCost(way.grow.grows!, [{ kind: way.kind.id, n: 1 }]) : times(def.cost)) {
-          asks.push({ ...c, step, early: SETUP });
+          asks.push({ ...c, step, early: HABITS.know.setupMinutes });
           add(c.id, c.n, depth + 1);
         }
       }
       for (const c of w?.in ?? []) add(c.id, Math.ceil(c.n * n / w!.out[0].n), depth + 1);
-      if (def.power?.needs && def.power.grid === "steam") add("coal", Math.ceil(n / outs(def, id) * def.power.needs), depth + 1);
-      if (def.power?.needs && def.power.grid === "electric") add("coal", Math.ceil(n / outs(def, id) * def.power.needs * 0.6), depth + 1);
+      const coal = burns(def);
+      if (coal) add("coal", Math.ceil(n / outs(def, id) * coal), depth + 1);
       return;
     }
     if (recipe) {
@@ -214,7 +211,7 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
   // what makes everybody faster is worth its price; the rest is left for later
   for (const u of rules.unlocks) {
     const e = u.effects, n = u.cost.reduce((k, c) => k + c.n, 0);
-    if (!(e.carry || e.posts || e.bag || e.walk || e.houses || e.bridge) || studyAge(rules, u) > s.age || n > 20 + 20 * s.age) continue;
+    if (!(e.carry || e.posts || e.bag || e.walk || e.houses || e.bridge) || studyAge(rules, u) > s.age || n > byAge(HABITS.stock.study, s.age)) continue;
     if ((u.needs ?? []).every((id) => s.unlocks.includes(id) || unlocks.some((x) => x.id === id)) && u.cost.every((c) => need.has(c.id) || p.have(c.id) > 0 || p.recipe(c.id))) study(u);
   }
   if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);

@@ -3,10 +3,10 @@
  * get a street two wide between them, along the land, over the water when that is worth its wood. Each one is judged
  * by the time it saves on the walks counted since the last review (daily.ts), for each tile it lays.
  */
-import { builtTiles, ringKeys } from "../../sites/built.ts";
-import { courtTiles, opensOn, pathLevels } from "../../people/courts.ts";
+import { builtTiles } from "../../sites/built.ts";
+import { courtTiles, pathLevels } from "../../people/courts.ts";
 import { bridgeLimit } from "../../research/effects.ts";
-import { type Field, type Grid, grow, newField, newGrid } from "../../roads/field.ts";
+import { type Field, grow } from "../../roads/field.ts";
 import { revealed } from "../../land/fog.ts";
 import { bridgeCost } from "../../roads/paths.ts";
 import { quarterOfPlaced } from "../../quarters/bonus.ts";
@@ -23,6 +23,7 @@ import { chain } from "../place/gates.ts";
 import type { Steps } from "../act/steps.ts";
 import { HABITS } from "../know/habits.ts";
 import { BIG, BOXES, HAMLET, CITY } from "../place/landConfig.ts";
+import { doorsOf, fieldFrom, gridOf } from "../place/walkGrid.ts";
 
 /** One end of path is tried in each square of this side; the two ends of a short cut are this far apart. */
 const CELL = 5, NEAREST = 5, FARTHEST = 45;
@@ -77,18 +78,6 @@ const by = (t: Trip, u: number, v: number, long: number) => Math.min(t.d, at(t.a
 const saved = (trips: Trip[], u: number, v: number, long: number) => trips.reduce((n, t) => n + t.time * (t.d - by(t, u, v, long)) / t.d, 0);
 
 /** The grid of the ways as they stand, `more` tiles added. */
-function gridOf({ p }: Knowledge, courts: Map<string, number>, more: Tile[] = []): Grid {
-  const { s, world } = p, paths = more.length ? { ...s.paths, ...Object.fromEntries(more.map((t) => [keyOf(t.x, t.y), true as const])) } : s.paths;
-  const level = courts.size ? pathLevels(s, world.view) : undefined;
-  return newGrid(paths, builtTiles(s.placed), p.rules.settings.pathKinds, world.view.water, { tiles: courts, level, opens: opensOn });
-}
-
-function fieldFrom(g: Grid, doors: number[]): Field {
-  const f = newField(g, { x: g.x[doors[0]], y: g.y[doors[0]] }, doors);
-  while (grow(g, f));
-  return f;
-}
-
 /**
  * The walks that are not made: neighbours whose way goes so far round that a straight street would be a short cut. Each
  * person would walk as much as on average (since the last review), shared among the people within reach of his quarter.
@@ -136,12 +125,12 @@ export function shortcuts(brain: Knowledge, bridge: boolean, shut: ReadonlySet<s
   const { p, daily } = brain, { s, rules, world } = p, note = daily.note;
   const all = Object.values(note.doing).reduce((a, b) => a + b, 0);
   if (!all) return [];
-  const courts = courtTiles(s, () => pathLevels(s, world.view)), grid = gridOf(brain, courts);
+  const courts = courtTiles(s, () => pathLevels(s, world.view)), grid = gridOf(p, s.paths, courts);
   const placed = new Map(s.placed.map((q) => [q.id, q])), fields = new Map<number, { doors: number[]; f: Field } | null>();
   const place = (id: number) => {
     let got = fields.get(id);
     if (got === undefined) {
-      const q = placed.get(id), doors = q ? [...ringKeys(q.cells), ...q.cells.map((c) => keyOf(c.x, c.y))].flatMap((k) => grid.id.get(k) ?? []) : [];
+      const doors = doorsOf(grid, placed.get(id));
       fields.set(id, got = doors.length ? { doors, f: fieldFrom(grid, doors) } : null);
     }
     return got;
@@ -213,7 +202,7 @@ export function shortcuts(brain: Knowledge, bridge: boolean, shut: ReadonlySet<s
     if (longest(tiles.filter((t) => near.has(keyOf(t.x, t.y)) && Math.min(far(t, a), far(t, b)) > FORK)) > BESIDE) continue;
     const wet = tiles.filter((t) => world.water(t.x, t.y)).length;
     if (!tiles.length || wet > bridgeLimit(s, rules)) continue;
-    const next = gridOf(brain, courts, tiles), i = next.id.get(keyOf(a.x, a.y))!, j = next.id.get(keyOf(b.x, b.y))!;
+    const next = gridOf(p, { ...s.paths, ...Object.fromEntries(tiles.map((t) => [keyOf(t.x, t.y), true as const])) }, courts), i = next.id.get(keyOf(a.x, a.y))!, j = next.id.get(keyOf(b.x, b.y))!;
     const long = at(fieldFrom(next, [i]), j);
     if (long > HABITS.lever.shorter * was) continue;
     const gain = saved(trips, u, v, long);

@@ -14,12 +14,10 @@ import { nursery, sown } from "./nurseries.ts";
 import { trade } from "./posts.ts";
 import { dist } from "../../common.ts";
 
-/** A picker or a hunter that brings less than this share of its rate has nothing left about it; plants of a field for each picker; the shore looked for as far as this. */
-const PLANTS = 4, SHORE = 70;
-/** Tiles to the reserve of a field put up in a quarter, and the most that counts. */
-const BESIDE = 12, FAR = 120;
-/** Quarters of harvest with which none more is founded by the water. */
-const QUARTERS = 8;
+/** Places on rings about `camp`, 3 tiles apart, the nearest first. */
+function* rings(camp: Point, from: number, to: number): Generator<Point> {
+  for (let r = from; r <= to; r += 3) for (let a = 0; a < 6.28; a += 3 / r) yield { x: Math.round(camp.x + r * Math.cos(a)), y: Math.round(camp.y + r * Math.sin(a)) };
+}
 
 export class Food {
   /** The great work that opens the food the city waits for. */
@@ -58,20 +56,16 @@ export class Food {
     const rate = Math.min(HABITS.lever.foodPerPost, outs(def, item)), lasting = def.extractor && !sown ? 1 : HABITS.lever.foodLasting;
     const posts = p.s.placed.filter((q) => q.build === def.id && q.built && !p.land.isOutpost(q));
     if (posts.some((q) => k.crew(q)) && !sown) return Math.min(rate, pace(k, def, item)) * lasting;
-    const stores = p.depots(), away = (t: Point) => Math.min(FAR, ...stores.map((q) => dist(q, t)));
+    const stores = p.depots(), away = (t: Point) => Math.min(HABITS.lever.fieldPileMost, ...stores.map((q) => dist(q, t)));
     const at = posts[0] ?? (def.needWater ? this.water() : def.extractor && !sown ? p.land.source(item) : null);
-    const walk = 2 * (at ? away(at) : BESIDE) / (settings.citizenSpeed * settings.carry * 60);
+    const walk = 2 * (at ? away(at) : HABITS.lever.fieldPile) / (settings.citizenSpeed * settings.carry * 60);
     const sower = sown ? 1 / Math.max(1, p.rules.builds.find((b) => b.planter && k.grown(b) === item)!.planter!.perMin) : 0;
     return lasting / (1 / rate + walk + sower);
   }
 
   /** The water nearest to the camp. */
   private water(): Point | null {
-    const { x, y } = this.k.p.land.camp;
-    for (let r = 4; r <= SHORE; r += 3) for (let a = 0; a < 6.28; a += 3 / r) {
-      const at = { x: Math.round(x + r * Math.cos(a)), y: Math.round(y + r * Math.sin(a)) };
-      if (this.k.p.world.water(at.x, at.y)) return at;
-    }
+    for (const at of rings(this.k.p.land.camp, 4, HABITS.lever.shore)) if (this.k.p.world.water(at.x, at.y)) return at;
     return null;
   }
 
@@ -93,7 +87,7 @@ export class Food {
     // what it is made of first; what is sown takes seed: none in the land, none in the city, no field
     const dry = def.workshop!.in.find((c) => p.stored(c.id) < 10 && (posts.length > 0 || !supplied(p, def)));
     if (dry) {
-      if (!p.s.stats.produced[dry.id] && p.have(dry.id) < PLANTS && p.world.of(dry.id).length < 3 * PLANTS) return null;
+      if (!p.s.stats.produced[dry.id] && p.have(dry.id) < HABITS.lever.plantsEach && p.world.of(dry.id).length < 3 * HABITS.lever.plantsEach) return null;
       const more = nursery(k, dry.id) ?? (p.s.placed.some((q) => outs(p.def(q.build), dry.id) > 0) ? null : sown(k, dry.id)) ?? this.means.bring(dry.id);
       return more && typeof more !== "string" ? more : null;
     }
@@ -108,7 +102,7 @@ export class Food {
       const plant = f.built && f.part && p.def(f.build).planter, home = plant && p.at(f.part!.of);
       if (!home || this.k.grown(p.def(f.build)) !== item) continue;
       const places = p.s.placed.reduce((n, q) => n + (q.build === def.id && q.part?.of === home.id ? placesOf(def, q) : 0), 0);
-      const act = places * PLANTS < p.land.standing(f, plant.radius, item) ? p.quarters.within(home, kinds) : null;
+      const act = places * HABITS.lever.plantsEach < p.land.standing(f, plant.radius, item) ? p.quarters.within(home, kinds) : null;
       if (act?.do === "pay") return act;
     }
     return null;
@@ -117,16 +111,12 @@ export class Food {
   /** A quarter by the water for the fishers, when none that stands can take them. */
   private shore(def: BuildDef): Act | null {
     const { p } = this.k, way = waysTo(p.rules, def).find((w) => gatesOf(p, w)?.length === 0);
-    if (!way || p.quarters.of(way.grow.id).length >= QUARTERS || p.quarters.of(way.grow.id).some((q) => !q.built || !q.grow!.grown.length)) return null;
-    const { x, y } = p.land.camp;
-    for (let r = 16; r <= SHORE; r += 3) {
-      for (let a = 0; a < 6.28; a += 3 / r) {
-        const at = { x: Math.round(x + r * Math.cos(a)), y: Math.round(y + r * Math.sin(a)) };
-        if (!p.world.water(at.x, at.y) || this.k.memory.rests(`shore ${at.x} ${at.y}`, 1800)) continue;
-        // one place at a time: the next one if this one has no room
-        const run = () => (this.k.memory.mark(`shore ${at.x} ${at.y}`), p.raise(way.grow.id, at));
-        return { do: "pay", sort: "quarter", build: way.grow.id, what: `${way.grow.id} by the water`, cost: p.cost(way.grow), run };
-      }
+    if (!way || p.quarters.of(way.grow.id).length >= HABITS.lever.harvestQuarters || p.quarters.of(way.grow.id).some((q) => !q.built || !q.grow!.grown.length)) return null;
+    for (const at of rings(p.land.camp, 16, HABITS.lever.shore)) {
+      if (!p.world.water(at.x, at.y) || this.k.memory.rests(`shore ${at.x} ${at.y}`, HABITS.every.shoreAgain)) continue;
+      // one place at a time: the next one if this one has no room
+      const run = () => (this.k.memory.mark(`shore ${at.x} ${at.y}`), p.raise(way.grow.id, at));
+      return { do: "pay", sort: "quarter", build: way.grow.id, what: `${way.grow.id} by the water`, cost: p.cost(way.grow), run };
     }
     return null;
   }

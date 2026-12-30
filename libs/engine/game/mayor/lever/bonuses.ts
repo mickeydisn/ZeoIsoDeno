@@ -19,10 +19,6 @@ import { planted } from "./nurseries.ts";
 import { served } from "./trains.ts";
 import { dist } from "../../common.ts";
 
-/** What one % counts, beside the share of the people it helps: for the whole of their time. */
-const PART: Record<string, number> = { speed: 0.4, yield: 0.4, carry: 0.3, work: 0.4, workshops: 0.2, harvest: 0.2, walk: 0.3, food: 0.1, research: 0.05, capacity: 0.02 };
-
-
 export interface Better {
   act: Act;
   worth: number;
@@ -35,7 +31,7 @@ export interface Better {
 function* tools(brain: Knowledge): Generator<Better> {
   const { p } = brain;
   for (const u of p.rules.unlocks) {
-    const e = u.effects, share = (e.posts ?? 0) * PART.speed + (e.walk ?? 0) * PART.walk + (e.carry ? 0.05 : 0);
+    const e = u.effects, share = (e.posts ?? 0) * HABITS.bonus.speed + (e.walk ?? 0) * HABITS.bonus.walk + (e.carry ? 0.05 : 0);
     if (!share || u.auto || p.s.unlocks.includes(u.id) || studyAge(p.rules, u) > p.s.age) continue;
     const gates = chain(p, u.id);
     if (gates?.length && !gates.some(brain.early)) yield { why: `better ${u.id}`, worth: Math.min(HABITS.lever.bonusMost, share * 0.6), act: { do: "study", gates } };
@@ -48,7 +44,7 @@ function* blocks(brain: Knowledge, dry: ReadonlySet<string>): Generator<Better> 
   if (!set) return;
   // the time people really walk and work, as seen lately
   const { doing } = brain.daily.note, time = Object.entries(doing).reduce((n, [k, v]) => n + (k === "free" ? 0 : v), 0);
-  const part = (on: string) => time && on === "walk" ? doing.walk / time : PART[on] ?? 0;
+  const part = (on: string) => time && on === "walk" ? doing.walk / time : HABITS.bonus[on] ?? 0;
   // one carter holds a place: he is worth what he frees beyond himself
   const still = idleCarters(brain), rides = served(s); // (a train empties the mine already)
   /** What a research would open, for all the quarters together. */

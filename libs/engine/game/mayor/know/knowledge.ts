@@ -10,20 +10,13 @@ import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { Dry } from "./dry.ts";
 import { forecast, Gauge, goalsOf } from "./forecast.ts";
-import { HABITS } from "./habits.ts";
+import { HABITS, byAge } from "./habits.ts";
 import { Hauls } from "./hauls.ts";
 import { Lessons, type LessonsNote } from "./lessons.ts";
 import { Memory, type MemoryNote, type Try } from "./memory.ts";
 import type { Outlook } from "./outlook.ts";
 import { type Bill, billOf } from "./plan.ts";
 import { dist } from "../../common.ts";
-
-/** Seconds between two counts of what is left to make. */
-const COUNTED = 20;
-/** A group leaves for a village when more than this many have had no work for that many seconds. */
-const LEAVERS = 12, LEAVE_AFTER = 600;
-/** Tiles from a post to the reserves it brings to, and seconds before one more is founded for the same post. */
-export const STORE_NEAR = 45, BY_POST = 3600;
 
 /** What the mayor lacked at its last decision, in words, and the thing itself. `hand`: for a piece made by hand. */
 export interface Lack {
@@ -107,7 +100,7 @@ export class Knowledge extends City {
   look(): void {
     const { p } = this;
     this.dry.look();
-    if (p.s.time - this.billed <= COUNTED) return;
+    if (p.s.time - this.billed <= HABITS.every.count) return;
     this.goals = goalsOf(this);
     this.bill = billOf(p, this.asked, this.studies.list, this.goals);
     this.billed = p.s.time;
@@ -133,8 +126,8 @@ export class Knowledge extends City {
   /** For long, more people without a post than the city keeps at hand: a group may leave for a village. */
   crowded = (): boolean => {
     const { p } = this, free = this.free();
-    if (free <= LEAVERS) this.idleFrom = p.s.time;
-    return free > LEAVERS && p.s.time - this.idleFrom >= LEAVE_AFTER && free - groupSize(p.rules) >= HABITS.lever.fewFree;
+    if (free <= HABITS.know.leavers) this.idleFrom = p.s.time;
+    return free > HABITS.know.leavers && p.s.time - this.idleFrom >= HABITS.know.leaveAfter && free - groupSize(p.rules) >= HABITS.lever.fewFree;
   };
 
   /** No more people while the food would not last, nor while many have had no work for long (looked at each round: `crowded` keeps the time). */
@@ -147,7 +140,7 @@ export class Knowledge extends City {
 
   /** Is there too little of this raw thing in the reserves? Under half of what the graph says to keep (ideal.ts), between a floor and twice that floor. */
   low = (item: string): boolean => {
-    const floor = 60 + 25 * this.age;
+    const floor = byAge(HABITS.stock.floor, this.age);
     return this.hauls.ready(item) < Math.min(2 * floor, Math.max(floor, (this.outlook?.keep.get(item) ?? 0) / 2));
   };
 
@@ -156,7 +149,7 @@ export class Knowledge extends City {
     const { p } = this, posts = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).extractor?.item === item && !!p.def(q.build).extractor!.restPerMin);
     if (!posts.length || !this.low(item)) return false;
     const depots = this.reserves();
-    return posts.every((at) => !this.memory.rests(`store by ${at.id}`, BY_POST) && depots.filter((d) => dist(d, at) < STORE_NEAR).reduce((n, d) => n + p.roomOf(item, [d]), 0) < STORE_STACK / 3);
+    return posts.every((at) => !this.memory.rests(`store by ${at.id}`, HABITS.every.storeByPost) && depots.filter((d) => dist(d, at) < HABITS.lever.storeNear).reduce((n, d) => n + p.roomOf(item, [d]), 0) < STORE_STACK / 3);
   }
 
   /** Where the people walk the longest to work: the next homes are rather there. */

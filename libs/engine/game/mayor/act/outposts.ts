@@ -5,9 +5,10 @@ import type { BuildDef, Point, Stack } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
-import { HABITS } from "../know/habits.ts";
+import { HABITS, byAge } from "../know/habits.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
+import { addStacks } from "./stacks.ts";
 
 
 export class Outposts {
@@ -20,7 +21,7 @@ export class Outposts {
       const need = this.b.bill.need.get(item)!;
       const back = path.includes(item) && p.have(item) < Math.min(need, HABITS.act.outpostScarce);
       if ((held || need < 40) && !back) continue;
-      if (p.roomOf(item) < 60 || p.have(item) > Math.max(80, Math.min(400, need / 3)) || p.s.time - this.b.memory.at(`haul ${item}`) < 90) continue;
+      if (p.roomOf(item) < 60 || p.have(item) > Math.max(80, Math.min(400, need / 3)) || p.s.time - this.b.memory.at(`haul ${item}`) < HABITS.every.haulAgain) continue;
       // the outpost that holds the most, an old one too
       const far = p.role("depot").filter((q) => p.land.isOutpost(q) && Hands.in(q.store, item) > 0);
       const at = far.map((q) => ({ q, n: p.stored(item, p.depots(q, 20)) })).sort((a, b) => b.n - a.n)[0];
@@ -53,7 +54,7 @@ export class Outposts {
       const beds = here.reduce((k, q) => k + (q.build === "grow_home1" ? 2 : 0), 0);
       for (let k = beds; k < mines * placesOf(def); k += 2) list.push("grow_home1");
       const full = p.capacity(p.depots(src, 20));
-      for (let k = full; k < Math.min(need, 120 + 120 * this.b.age); k += 60) list.push("woodpile");
+      for (let k = full; k < Math.min(need, byAge(HABITS.stock.piles, this.b.age)); k += 60) list.push("woodpile");
     }
     // what can be paid now, within the bag
     const homes = () => p.s.placed.filter((q) => q.grow && dist(q, src) < 24);
@@ -63,11 +64,7 @@ export class Outposts {
     for (const id of list) {
       const next = [...load];
       const g = p.def(id).grows;
-      for (const c of [...p.cost(p.def(id)), ...(g ? growCost(g, [{ kind: g.first ?? "hut", n: 1 }]) : [])]) {
-        const k = next.findIndex((x) => x.id === c.id);
-        if (k < 0) next.push({ ...c });
-        else next[k] = { id: c.id, n: next[k].n + c.n };
-      }
+      addStacks(next, [...p.cost(p.def(id)), ...(g ? growCost(g, [{ kind: g.first ?? "hut", n: 1 }]) : [])]);
       if (p.lacks(next) || next.reduce((k, x) => k + Math.ceil(x.n / 20), 0) > p.s.inventory.size - 2) break;
       load.splice(0, load.length, ...next);
       go.push(id);
@@ -79,11 +76,7 @@ export class Outposts {
     for (const q of homes()) {
       for (let t = 0; t < 60 && !p.at(q.id)!.grow!.order; t++) yield* p.wait(1);
       const now = p.at(q.id)!;
-      for (const m of growMissing(p.rules, now, now.input)) {
-        if (!p.held(m.id)) continue;
-        yield* p.walkTo(now, 2);
-        p.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, p.held(m.id)) });
-      }
+      yield* p.deliver(now, growMissing(p.rules, now, now.input));
     }
     const depots = p.depots(src, 20), free = () => p.bagRoom(item), want = p.depots().length ? Math.min(need * 1.3 + 80, 20 * (p.s.inventory.size - 1)) : Math.min(need, HABITS.act.byBag);
     yield* p.take(item, Math.min(want, p.held(item) + free()), depots);

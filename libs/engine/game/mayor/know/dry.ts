@@ -6,9 +6,6 @@ import type { Placed } from "../../types.ts";
 import type { City } from "../see/city.ts";
 import { HABITS } from "./habits.ts";
 
-/** Seconds between two looks. */
-const EVERY = 10;
-
 export interface Want {
   shop: Placed;
   item: string;
@@ -27,8 +24,8 @@ export class Dry {
   constructor(private city: City) {}
 
   look(): void {
-    const { p } = this.city, now = p.s.time, dt = now - (this.at ?? now - EVERY);
-    if (dt < EVERY) return;
+    const { p } = this.city, now = p.s.time, dt = now - (this.at ?? now - HABITS.every.dry);
+    if (dt < HABITS.every.dry) return;
     this.at = now;
     const weight = Math.min(1, dt / HABITS.know.drySpan), held = new Map<string, boolean>();
     for (const q of p.s.placed) {

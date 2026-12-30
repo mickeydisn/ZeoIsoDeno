@@ -1,9 +1,12 @@
 import { assert, assertEquals } from "@std/assert";
-import { HABITS, tryHabits } from "../mayor/know/habits.ts";
+import { HABITS, loadHabits, tryHabits } from "../mayor/know/habits.ts";
 import { Blocked, byLuck } from "../mayor/know/blocked.ts";
 import { Lessons } from "../mayor/know/lessons.ts";
 import { Memory } from "../mayor/know/memory.ts";
 import { Quarters } from "../mayor/place/quarters.ts";
+import { playRules } from "../../../server/play/playRules.ts";
+
+loadHabits(await playRules());
 
 Deno.test("mayor: what relieves its wish is believed more, what changes nothing less", () => {
   const now = { time: 0, age: 2 }, lessons = new Lessons(() => now);

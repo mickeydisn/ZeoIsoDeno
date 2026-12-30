@@ -3,7 +3,8 @@
  * needs); this file only gives them words. tests/readGame_test.ts fails when the code gains a name without words,
  * or when the order of the steps in brain.ts changes.
  */
-import { HABITS } from "../../../libs/engine/game/mayor/know/habits.ts";
+import { HABITS, loadHabits } from "../../../libs/engine/game/mayor/know/habits.ts";
+import { playRules } from "../../../libs/server/play/playRules.ts";
 import { RULES } from "../../../libs/engine/game/mayor/choose/rules.ts";
 import { SAYS } from "../../../libs/engine/game/mayor/lever/means.ts";
 import { WISHERS } from "../../../libs/engine/game/mayor/wish/list.ts";
@@ -83,6 +84,8 @@ export const INFO = [
   { title: "Ce dont il se souvient", text: "Ce qu'il a fait, ce qui n'a pas trouvé de place, ce pour quoi il met de côté, et si ses actes ont aidé. Gardé avec ses propres parties, pas avec les vôtres : à l'observation d'une partie de joueur, il repart de zéro." },
   { title: "Deux maires", text: "Ce panneau parle du maire automatique (le « robot », libs/engine/game/mayor). Le maire du joueur dans le jeu (arrêté, sur ordre ou automatique, libs/engine/game/cityMayor) est un autre code, plus simple : il trace des rues et pose des quartiers. Le robot a été réglé jusqu'à l'âge 6 : à l'âge 7, ses choix sont à prendre avec prudence." },
 ];
+
+loadHabits(await playRules());
 
 export const guide = () => ({
   info: INFO,

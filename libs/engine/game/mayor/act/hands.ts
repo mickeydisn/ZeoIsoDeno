@@ -357,13 +357,18 @@ export abstract class Hands {
     return true;
   }
 
+  /** Puts down by a growing building what the bag holds of `list`, walking there first. */
+  *deliver(q: Placed, list: readonly Stack[]): Steps {
+    if (!list.some((m) => this.held(m.id))) return;
+    yield* this.walkTo(q, 2);
+    for (const m of list) if (this.held(m.id)) this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
+  }
+
   /** Brings to a growing building what its order still lacks. */
   *supplyGrow(q: Placed, list = growMissing(this.rules, q, q.input)): Steps {
     for (const m of list) {
       yield* this.fetch(m.id, Math.min(m.n, 240));
-      if (!this.held(m.id)) continue;
-      yield* this.walkTo(q, 2);
-      this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
+      yield* this.deliver(q, [m]);
     }
   }
 
@@ -377,9 +382,8 @@ export abstract class Hands {
       if (!missing.some((m) => this.held(m.id))) continue;
       yield* this.walkTo(q, 2);
       // the carriers may have brought some meanwhile
-      for (const m of growMissing(this.rules, this.at(q.id)!, this.at(q.id)!.input)) {
-        if (this.held(m.id)) this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
-      }
+      const now = this.at(q.id)!;
+      yield* this.deliver(now, growMissing(this.rules, now, now.input));
     }
   }
 

@@ -8,15 +8,12 @@ import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import { isLarder } from "../know/dry.ts";
 import { makersOf } from "../know/forecast.ts";
-import { BY_POST, type Knowledge, STORE_NEAR } from "../know/knowledge.ts";
+import { type Knowledge } from "../know/knowledge.ts";
 import { allWays, gatesOf } from "../place/gates.ts";
 import { kinds, single } from "./posts.ts";
 import { beside } from "./power.ts";
 import { HABITS } from "../know/habits.ts";
 import { dist } from "../../common.ts";
-
-/** Before this age the first reserves stand by those who walk the most, no farther out than this. */
-const YOUNG = 4, YOUNG_REACH = 60;
 
 /** Does this kind of block take `item`, a thing of this age? */
 const takesIt = (item: string, age: number) => (k: GrowKind): boolean => !!k.gives?.capacity && (k.accepts ? k.accepts.includes(item) : (k.gives.storeAge ?? age) === age);
@@ -39,7 +36,7 @@ export function store(k: Knowledge, item: string): Act | null {
 export function storeBy(k: Knowledge, item: string): Act | null {
   const { p } = k, age = itemAge(p.rules, item), depots = k.reserves(), takes = takesIt(item, age);
   for (const at of p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).extractor?.item === item)) {
-    const near = depots.filter((d) => dist(d, at) < STORE_NEAR).sort((a, b) => dist(a, at) - dist(b, at));
+    const near = depots.filter((d) => dist(d, at) < HABITS.lever.storeNear).sort((a, b) => dist(a, at) - dist(b, at));
     if (near.some((d) => p.roomOf(item, [d]) >= STORE_STACK)) continue;
     const homes = [...new Set(near.map((d) => p.at(d.part?.of ?? d.id)!))].filter((q) => q?.grow);
     if (homes.some((q) => q.grow!.order?.units.some((u) => p.def(q.build).grows!.kinds.some((k) => k.id === u.kind && takes(k))))) return null;
@@ -52,7 +49,7 @@ export function storeBy(k: Knowledge, item: string): Act | null {
     if (own && homes.length < 2 && !p.s.placed.some((q) => q.grow && !q.grow.grown.length && q.build === own.grow.id)) {
       // (the ground may only take it a little too far: it is not tried again and again)
       const act = p.quarters.place(own.grow, undefined, at), key = `store by ${at.id}`;
-      if (act.do === "pay" && !k.memory.rests(key, BY_POST)) return { ...act, run: () => (k.memory.mark(key), act.run()) };
+      if (act.do === "pay" && !k.memory.rests(key, HABITS.every.storeByPost)) return { ...act, run: () => (k.memory.mark(key), act.run()) };
     }
   }
   return null;
@@ -77,10 +74,10 @@ export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
   const holds = (id?: string) => !!id && ["depot", "relay"].includes(p.def(id).role);
   if (!def.grows?.kinds.some((k) => k.gives?.capacity || holds(k.gives?.work?.build))) return;
   const id = k.daily.worst(), worst = p.s.placed.find((q) => q.id === id && !p.land.isOutpost(q));
-  if (p.s.age >= YOUNG || (worst && dist(worst, p.land.camp) <= YOUNG_REACH)) return worst;
+  if (p.s.age >= HABITS.from.young || (worst && dist(worst, p.land.camp) <= HABITS.from.youngReach)) return worst;
   // young city: by the quarter that works the farthest from any reserve
   const stores = p.role("depot"), away = (q: Placed) => Math.min(Infinity, ...stores.map((d) => dist(d, q)));
-  return p.s.placed.filter((q) => q.grow?.grown.length && dist(q, p.land.camp) <= YOUNG_REACH && p.parts(q.id).some((x) => p.def(x.build).workshop || p.def(x.build).extractor)).sort((a, b) => away(b) - away(a))[0];
+  return p.s.placed.filter((q) => q.grow?.grown.length && dist(q, p.land.camp) <= HABITS.from.youngReach && p.parts(q.id).some((x) => p.def(x.build).workshop || p.def(x.build).extractor)).sort((a, b) => away(b) - away(a))[0];
 }
 
 /**

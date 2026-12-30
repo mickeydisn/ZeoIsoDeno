@@ -18,23 +18,6 @@ import { outs } from "../../rules/lookup.ts";
 import { type Moves, noMoves } from "../lever/rearrange.ts";
 import { spans, type Survey, survey } from "../see/survey.ts";
 
-/** Seconds of game between two looks, and between two reviews. */
-const LOOK = 5;
-/** Under this share of the time of all, a need is not one; how many are kept. */
-const MOST = 12;
-/** A site or a study that waits stops a part of the town. */
-const WAITING = 0.25;
-/** What the lack of decor takes from the work of those who live there, the lack of seats from their walks. */
-const DECOR = 0.1, REST = 0.15;
-/** A way this much longer than the straight line is as good as it gets. */
-const STRAIGHT = 1.2;
-/** The age of the carters of the mines and harvests. */
-const CARTERS = 3;
-/** Pieces in a second of a thing the city did not make lately. */
-const SLOW = 0.02;
-/** A street nobody walked on for so many reviews is idle. */
-export const IDLE = 2;
-
 /**
  * - `site`: what the mayor builds waits for `item`; `study`: no research runs, the next one waits for `item`;
  * - `place`: the building `trade` finds no place (a quarter for `item`);
@@ -136,6 +119,9 @@ export interface DailyNote {
   unsure: Record<string, string>;
 }
 
+/** The needs that are a thing that lacks. */
+export const THINGS: ReadonlySet<Need["kind"]> = new Set<Need["kind"]>(["site", "study", "input", "plants"]);
+
 export const needKey = (n: Need): string => [n.kind, n.trade ?? "", n.item ?? "", n.id ?? "", n.to ?? ""].join(" ").trim();
 
 const nothing = (): Record<Doing, number> => ({ work: 0, walk: 0, wait: 0, rest: 0, free: 0 });
@@ -206,15 +192,15 @@ export class Daily {
   /** After each second of the game. */
   look(s: GameState): void {
     if (s.time < this.next) return;
-    const dt = this.next < 0 ? 0 : LOOK + s.time - this.next;
-    this.next = s.time + LOOK;
+    const dt = this.next < 0 ? 0 : HABITS.every.needs + s.time - this.next;
+    this.next = s.time + HABITS.every.needs;
     if (dt) this.count(s, dt);
     if (Math.floor(s.time / HABITS.know.review) !== Math.floor(this.note.at / HABITS.know.review)) this.close(s);
   }
 
   /** The mayor waited this long, and why. */
   waited(why: Pick<Need, "kind" | "item" | "trade">, seconds: number): void {
-    if (seconds > 0) this.add({ ...why, share: seconds * this.p.s.citizens.length * WAITING });
+    if (seconds > 0) this.add({ ...why, share: seconds * this.p.s.citizens.length * HABITS.know.waiting });
   }
 
   /** The needs still to answer; `again`: those answered that may take their next step already. */
@@ -271,14 +257,14 @@ export class Daily {
         this.walk(root(z.home), work, dt);
       } else if (doing === "walk" && ["toDepot", "toSource", "toStore", "toWork"].includes(z.phase)) {
         this.walk(work, root(z.depot), dt);
-        if (s.age >= CARTERS && z.phase === "toDepot" && work && this.p.def(job.build).extractor) this.add({ kind: "haul", id: work.id, share: dt });
+        if (s.age >= HABITS.from.carters && z.phase === "toDepot" && work && this.p.def(job.build).extractor) this.add({ kind: "haul", id: work.id, share: dt });
       }
     }
   }
 
   /** Seconds before the city has all of this, as fast as it made it lately. */
   wait(cost: Stack[]): number {
-    return Math.max(0, ...cost.map((c) => Math.max(0, c.n - this.p.have(c.id)) / Math.max(SLOW, this.note.flow[c.id] ?? 0)));
+    return Math.max(0, ...cost.map((c) => Math.max(0, c.n - this.p.have(c.id)) / Math.max(HABITS.know.slow, this.note.flow[c.id] ?? 0)));
   }
 
   /** The quarter whose workshops wait for carriers the most, lately. */
@@ -322,7 +308,7 @@ export class Daily {
       if (q) home.set(q.id, { q, n: (home.get(q.id)?.n ?? 0) + 1 });
     }
     for (const { q, n } of home.values()) {
-      const lack = quarterLacks(s, this.p.rules, q), lost = n / Math.max(1, s.citizens.length) * (lack.decor * DECOR * this.doing.work + lack.rest * REST * this.doing.walk);
+      const lack = quarterLacks(s, this.p.rules, q), lost = n / Math.max(1, s.citizens.length) * (lack.decor * HABITS.know.decor * this.doing.work + lack.rest * HABITS.know.restless * this.doing.walk);
       if (lost > 0) this.add({ kind: "comfort", id: q.id, share: lost });
     }
   }
@@ -336,7 +322,7 @@ export class Daily {
     this.made = made;
     const walks = [...this.walked.values()].sort((x, y) => y.time - x.time).slice(0, 40);
     for (const { a, b, time } of walks) {
-      const way = span(a.id, b.id), line = Math.hypot(a.x - b.x, a.y - b.y) * STRAIGHT;
+      const way = span(a.id, b.id), line = Math.hypot(a.x - b.x, a.y - b.y) * HABITS.know.straight;
       if (way !== null && way > line) this.add({ kind: "detour", id: a.id, to: b.id, share: time * (1 - line / way) });
     }
     const needs = [...this.costs.values()].map((n) => ({ ...n, share: n.share / all })), { given, tried, aside } = this.note;
@@ -352,8 +338,8 @@ export class Daily {
     for (const k of Object.keys(s.paths)) steps[k] ??= turn;
     for (const k of Object.keys(steps)) if (!s.paths[k]) delete steps[k];
     this.note = {
-      at: s.time, turn, needs: needs.filter((n) => n.share >= HABITS.know.needLeast).sort((a, b) => b.share - a.share).slice(0, MOST),
-      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - IDLE), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {},
+      at: s.time, turn, needs: needs.filter((n) => n.share >= HABITS.know.needLeast).sort((a, b) => b.share - a.share).slice(0, HABITS.know.needsKept),
+      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - HABITS.know.idleStreet), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {},
     };
     this.costs.clear();
     this.walked.clear();

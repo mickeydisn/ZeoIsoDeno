@@ -8,23 +8,16 @@ import type { Placed } from "../../types.ts";
 import { gone, upstream, spent } from "../know/chain.ts";
 import { isLarder } from "../know/dry.ts";
 import { feeds, stretches, supplied } from "../know/daily.ts";
-import { HABITS } from "../know/habits.ts";
+import { HABITS, byAge } from "../know/habits.ts";
 import { outs } from "../../rules/lookup.ts";
 import { served } from "../lever/trains.ts";
 import { tradeOf } from "../place/gates.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { dist } from "../../common.ts";
+import { inTurn } from "./stacks.ts";
 
-/** People of a town so small that a crew too many holds it back; a larger one has its free hands. */
-export const SMALL = 60;
-/** A pile this near a post is where those who work there put down what they take; nearer the camp than the other it is the city's. */
-const BESIDE = 14, DOWNTOWN = 30;
-/** Seeds the fields find in the reserves before anything else is made of them. */
-const SEEDS = 15;
 /** Those who stand at a post with nothing to do there. */
 const STANDS = new Set(["input_empty", "output_full", "enough_stock", "plants_regrow", "no_seed", "grove_full", "nothing_to_carry"]);
-/** Weight of one look at them among the last ones, and seconds a post stays without those it had no work for. */
-const LOOK = 0.15;
 
 export class Crews {
   staffed = -1e9;
@@ -46,7 +39,7 @@ export class Crews {
   private busy(q: Placed, crew: number, here: { all: number; idle: number }): number {
     const now = this.b.p.s.time, x = this.stood.get(q.id) ?? { mean: 0, crew: 0, until: -1 };
     this.stood.set(q.id, x);
-    x.mean += LOOK * (here.idle - x.mean);
+    x.mean += HABITS.act.look * (here.idle - x.mean);
     if (here.all > 1 && x.mean >= 0.8) [x.crew, x.until, x.mean] = [Math.max(1, here.all - Math.max(1, Math.round(x.mean))), now + HABITS.act.spared, 0];
     return now < x.until ? Math.min(crew, x.crew) : crew;
   }
@@ -109,18 +102,18 @@ export class Crews {
     const { p } = this.b;
     for (const d of p.s.placed) {
       const def = p.def(d.build), total = stacksTotal(def, d);
-      if (d.build !== "woodpile" || !d.built || total < 2 || isLarder(d) || dist(d, p.land.camp) < DOWNTOWN) continue;
+      if (d.build !== "woodpile" || !d.built || total < 2 || isLarder(d) || dist(d, p.land.camp) < HABITS.act.downtown) continue;
       const dug = new Map<string, number>();
       for (const q of p.s.placed) {
         const item = p.def(q.build).extractor?.item;
-        if (item && q.built && !gone(p, q) && dist(q, d) < BESIDE) dug.set(item, (dug.get(item) ?? 0) + placesOf(p.def(q.build), q));
+        if (item && q.built && !gone(p, q) && dist(q, d) < HABITS.act.pileBeside) dug.set(item, (dug.get(item) ?? 0) + placesOf(p.def(q.build), q));
       }
       if (!dug.size) continue;
       const items = [...dug].sort((a, b) => b[1] - a[1]).slice(0, total).map(([id]) => id), stacks = Object.fromEntries(items.map((id) => [id, 1]));
       // one stack for the meal that lies there, the others for what most people take
       const meal = items.length < total && d.store.filter((x) => p.rules.settings.foods?.includes(x.id) && !stacks[x.id]).sort((a, b) => b.n - a.n)[0];
       if (meal) stacks[meal.id] = 1;
-      for (let i = 0, left = total - Object.keys(stacks).length; left > 0; i++, left--) stacks[items[i % items.length]]++;
+      inTurn(stacks, items, total - Object.keys(stacks).length);
       const had = Object.keys(d.conf?.stacks ?? {});
       if (had.length !== Object.keys(stacks).length || had.some((id) => !stacks[id])) p.send({ type: "configure", id: d.id, set: { stacks } });
     }
@@ -203,14 +196,14 @@ export class Crews {
         if (rides) crew = Math.max(crew, Math.min(places, this.b.crew(q) + idle));
         rest -= crew;
         // nobody asked for it, but it has what it needs: it goes on, up to a small stock
-        if (!crew && !far && !table && stock < 30 + 10 * this.b.age && (def.workshop?.in ?? []).every((c) => p.have(c.id) > 40)) crew = 1;
+        if (!crew && !far && !table && stock < byAge(HABITS.stock.idleCrew, this.b.age) && (def.workshop?.in ?? []).every((c) => p.have(c.id) > 40)) crew = 1;
         // the first wish waits for what this one eats, and there is enough of what it makes: it stops
         if (crew && !far && !table && wanted && def.workshop?.in.some((c) => c.id === wanted) && stock >= (this.b.bill.need.get(item) ?? 0) + stock / 2) crew = 0;
         if (!far && !gone(p, q)) crew = this.busy(q, this.steady(q.id, crew), here.get(q.id) ?? { all: 0, idle: 0 });
         // the quest asks for a piece made by hand: what it is made of goes to nobody else meanwhile
         if (byHand && tableBuilds(p.rules, q).concat(def).some((b) => b.workshop?.in.some((c) => c.id === wanted))) crew = 0;
         // a field waits for its seed: what eats the last of it stops, or nothing would grow again
-        if (def.workshop?.in.some((c) => unsown.has(c.id) && p.stored(c.id) < SEEDS)) crew = 0;
+        if (def.workshop?.in.some((c) => unsown.has(c.id) && p.stored(c.id) < HABITS.act.seedsKept)) crew = 0;
         // a day without one of them at work: it is closed, its people serve elsewhere, and it tries again later
         if (crew && !far && !rides && this.halted(q, here.get(q.id))) crew = 0;
         if (crew > 1 && def.extractor && stock < HABITS.act.callUnder && this.called(q)) crew = 1;
@@ -241,7 +234,7 @@ export class Crews {
         if (wantedOf(def, q) !== crew) this.b.setting(q.id, { crew });
       }
     }
-    if (this.b.people() < SMALL) this.lend(larder.share > 0);
+    if (this.b.people() < HABITS.act.smallTown) this.lend(larder.share > 0);
     this.rest();
   }
 

@@ -4,7 +4,7 @@
  */
 import type { Act } from "../act/option.ts";
 import { type Better, better } from "./bonuses.ts";
-import { type Need, needKey } from "../know/daily.ts";
+import { type Need, needKey, THINGS } from "../know/daily.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { carter, serve } from "./carriers.ts";
 import { Food } from "./food.ts";
@@ -13,11 +13,7 @@ import { sown } from "./nurseries.ts";
 import { Rearrange } from "./rearrange.ts";
 import { Shortcuts } from "./shortcuts.ts";
 import { Trains } from "./trains.ts";
-
-/** The needs that are a thing that lacks. */
-const THINGS = new Set<Need["kind"]>(["site", "study", "input", "plants"]);
-/** Seconds between two looks at the bonuses. */
-const BONUSES = 30;
+import { HABITS } from "../know/habits.ts";
 
 export class Needs {
   /** What did not help the need in hand. */
@@ -67,7 +63,7 @@ export class Needs {
   /** The bonuses, looked at again every half minute: they need no more (bonuses.ts). */
   bonuses(): Better[] {
     const now = this.k.p.s.time;
-    if (now - this.best.at >= BONUSES) this.best = { at: now, list: better(this.k) };
+    if (now - this.best.at >= HABITS.every.bonuses) this.best = { at: now, list: better(this.k) };
     return this.best.list;
   }
 

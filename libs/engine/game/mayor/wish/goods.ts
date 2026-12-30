@@ -2,7 +2,7 @@
 import { placesOf, wantedOf } from "../../conf.ts";
 import { itemAge } from "../../sites/levels.ts";
 import type { Act } from "../act/option.ts";
-import { HABITS } from "../know/habits.ts";
+import { HABITS, byAge } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Link } from "../know/outlook.ts";
 import { outs } from "../../rules/lookup.ts";
@@ -16,10 +16,11 @@ import { store } from "../lever/stores.ts";
 import { weighed, type Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";
 import { dist } from "../../common.ts";
+import { THINGS } from "../know/daily.ts";
 
 
 /** Places every city should have for each thing it makes. */
-const roomy = (k: Knowledge) => 40 + 10 * k.age;
+const roomy = (k: Knowledge) => byAge(HABITS.stock.roomy, k.age);
 
 /** Room for each thing the city makes: some blocks hold only what they list. */
 export const room: Wisher = function* ({ k }) {
@@ -33,7 +34,7 @@ export const late: Wisher = function* ({ k, needs }) {
   if (!outlook) return;
   const free = k.free(), costs = new Map<string, number>();
   // what somebody waits for today weighs as much as the time it costs them
-  for (const n of k.daily.note.needs) if (n.item && ["site", "study", "input", "plants"].includes(n.kind)) costs.set(n.item, Math.max(costs.get(n.item) ?? 0, n.share));
+  for (const n of k.daily.note.needs) if (n.item && THINGS.has(n.kind)) costs.set(n.item, Math.max(costs.get(n.item) ?? 0, n.share));
   // what a whole line waits for; what stands, has its people and gives nothing: neither may wait for its turn
   const still = (l: Link) => l.real === 0 && l.have < l.keep && ["input", "power", "carriers", "spent", "room"].includes(l.cause);
   const list = outlook.links.map((l) => ({ l, worth: Math.max(WORTH.late(Means.late(l, outlook.best, k.goals.length), l, free), l.cause === "enough" ? 0 : WORTH.key(l.holds ?? 0), still(l) ? WORTH.still() : 0, costs.get(l.item) ?? 0) }));
@@ -86,7 +87,7 @@ export const power: Wisher = function* ({ k }) {
 export const nurseries: Wisher = function* ({ k }) {
   const { p } = k;
   if (k.age < HABITS.wish.plantsFrom) return;
-  const items = new Set(p.rules.builds.flatMap((def) => def.planter && def.age <= k.age ? k.grown(def) ?? [] : [])), enough = (60 + 25 * k.age) * HABITS.wish.treesAhead;
+  const items = new Set(p.rules.builds.flatMap((def) => def.planter && def.age <= k.age ? k.grown(def) ?? [] : [])), enough = byAge(HABITS.stock.floor, k.age) * HABITS.wish.treesAhead;
   for (const item of items) if (p.have(item) < enough) yield { topic: "nursery", why: `nursery for ${item}`, worth: WORTH.trees(1 - p.have(item) / enough), act: (): Act | null => {
     const act = nursery(k, item, p.have("tablet") >= HABITS.wish.spareTablets);
     // no quarter takes a field before a level that may be long to pay: where there is none at all, another quarter

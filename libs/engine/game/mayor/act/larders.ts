@@ -9,6 +9,7 @@ import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { larderCap } from "../lever/larders.ts";
 import { dist } from "../../common.ts";
+import { inTurn } from "./stacks.ts";
 
 export class Larders {
   private at = -1e9;
@@ -54,7 +55,7 @@ export class Larders {
     const had = Object.keys(d.conf?.stacks ?? {});
     if (isLarder(d) && had.length === items.length && items.every((id) => had.includes(id))) return;
     const stacks: Record<string, number> = {};
-    for (let i = 0; i < total; i++) stacks[items[i % items.length]] = (stacks[items[i % items.length]] ?? 0) + 1;
+    inTurn(stacks, items, total);
     p.send({ type: "configure", id: d.id, set: { flow: "in", stacks, priority: HABITS.lever.larderPriority as 0 | 1 | 2 } });
   }
 }

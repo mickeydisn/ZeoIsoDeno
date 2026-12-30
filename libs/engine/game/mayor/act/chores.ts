@@ -25,7 +25,7 @@ export class Chores {
   /** A field sows from the reserves: the first wheat is picked by hand and put there. */
   *sow(): Steps<boolean> {
     const { p } = this.b;
-    if (!p.all("field").length || p.stored("grain") > 3 || !p.depots().length || !p.land.source("grain") || this.b.memory.rests("sow", 240)) return false;
+    if (!p.all("field").length || p.stored("grain") > 3 || !p.depots().length || !p.land.source("grain") || this.b.memory.rests("sow", HABITS.every.sowAgain)) return false;
     this.b.memory.mark("sow");
     const before = p.stored("grain");
     yield* p.pick("grain", 10, p.pos);
@@ -37,7 +37,7 @@ export class Chores {
   /** Not one rope nor what it is made of: nothing that grows could be put up any more. The mayor picks what makes a few, however far. */
   *rope(): Steps<boolean> {
     const { p } = this.b;
-    if (p.s.age < 2 || p.have("rope") + p.held("rope") > 0 || p.have("fiber") + p.held("fiber") >= 3 || !p.lacks([{ id: "rope", n: 1 }]) || this.b.memory.rests("rope", 300)) return false;
+    if (p.s.age < 2 || p.have("rope") + p.held("rope") > 0 || p.have("fiber") + p.held("fiber") >= 3 || !p.lacks([{ id: "rope", n: 1 }]) || this.b.memory.rests("rope", HABITS.every.ropeAgain)) return false;
     this.b.memory.mark("rope");
     if (!(yield* p.pick("fiber", 12, p.pos))) return false;
     yield* p.empty([]);
@@ -49,7 +49,7 @@ export class Chores {
     const { p } = this.b;
     for (const q of p.s.placed) {
       const def = p.def(q.build), item = q.built && def.planter && def.planter.sheet !== "VoxTree" ? this.b.grown(def) : undefined;
-      if (!item || p.stored(item) > 0 || p.land.isOutpost(q) || this.b.memory.rests(`seeds ${item}`, 180)) continue;
+      if (!item || p.stored(item) > 0 || p.land.isOutpost(q) || this.b.memory.rests(`seeds ${item}`, HABITS.every.seedsAgain)) continue;
       this.b.memory.mark(`seeds ${item}`);
       // (none in reach of the field: where the nearest ones stand, however far, and a full load for the way)
       const wild = p.wild(item, q), far = !!wild && dist(wild, q) > HABITS.act.seedsNear;
@@ -66,7 +66,7 @@ export class Chores {
     const { p } = this.b, path = this.b.outlook?.path ?? [];
     for (const item of this.b.raws()) {
       const posts = p.s.placed.filter((q) => q.built && p.def(q.build).extractor?.item === item);
-      if (!path.includes(item) || p.have(item) >= HABITS.act.scarce || !posts.length || this.b.memory.rests(`dig ${item}`, 240)) continue;
+      if (!path.includes(item) || p.have(item) >= HABITS.act.scarce || !posts.length || this.b.memory.rests(`dig ${item}`, HABITS.every.digAgain)) continue;
       if (posts.some((q) => !(q.supply !== null && q.supply < extractorOf(p.def(q.build), q)!.need) && !gone(p, q))) continue;
       this.b.memory.mark(`dig ${item}`);
       const seat = p.land.source(item), had = p.have(item);
@@ -81,7 +81,7 @@ export class Chores {
     const { p } = this.b, w = this.b.goals[0]?.when, r = w?.type === "crafted" ? p.rules.recipes.find((x) => x.id === w.recipe) : undefined;
     p.keeps = r?.in.filter((c) => !p.recipe(c.id)) ?? [];
     const next = p.keeps.find((c) => p.held(c.id) < c.n && p.stored(c.id) + p.made(c.id).reduce((n, q) => n + Hands.in(q.store, c.id), 0) > 0);
-    if (!r || !next || this.b.memory.rests("aside", 20)) return false;
+    if (!r || !next || this.b.memory.rests("aside", HABITS.every.aside)) return false;
     this.b.memory.mark("aside");
     const had = p.held(next.id);
     yield* p.take(next.id, next.n);
@@ -139,7 +139,7 @@ export class Chores {
       const rate = p.s.placed.filter((q) => q.built && !q.conf?.off && !p.land.isOutpost(q)).reduce((n, q) => n + outs(p.def(q.build), item) * Math.min(this.b.atWork(q), 3), 0);
       const since = far ? Math.min(1, (p.s.time - this.b.memory.at(item)) / 400) : 1;
       return { item, need, far, src, short: Math.max(0, need - rate * 4) / (stock + 25) * since };
-    }).filter((x) => x.short > 0 && !(x.far && this.b.memory.rests(x.item, 60)));
+    }).filter((x) => x.short > 0 && !(x.far && this.b.memory.rests(x.item, HABITS.every.farItem)));
     list.sort((a, b) => b.short * (b.far ? 0.8 : 1) - a.short * (a.far ? 0.8 : 1));
     const wanted = this.b.lacking?.item, near = wanted && (p.world.of(wanted).length > 0 || wanted === "hide" || wanted === "meat") ? p.land.source(wanted) ?? p.land.camp : null;
     const top = list.find((x) => x.item === wanted) ?? (wanted && near && !p.land.isOutpost(near) ? { item: wanted, need: 30, far: false, src: near, short: 0 } : list[0]);
@@ -160,7 +160,7 @@ export class Chores {
     const { p } = this.b;
     for (const q of p.s.placed) {
       const f = q.built && p.def(q.build).power?.fuel;
-      if (!f || Hands.in(q.input, f.item) > 2 || p.have(f.item) < 5 || this.b.memory.rests(`fuel ${q.id}`, 60)) continue;
+      if (!f || Hands.in(q.input, f.item) > 2 || p.have(f.item) < 5 || this.b.memory.rests(`fuel ${q.id}`, HABITS.every.fuelAgain)) continue;
       this.b.memory.mark(`fuel ${q.id}`);
       yield* p.take(f.item, 20);
       yield* p.walkTo(q, 2);
@@ -220,7 +220,7 @@ export class Chores {
     const { p } = this.b, { rules } = p;
     for (const part of rules.parts ?? []) {
       if (part.age > p.s.age || p.s.found?.[part.id] !== undefined || this.b.people() < 5 || !p.role("relay").length) continue;
-      if (p.s.time - this.b.memory.at(part.id) < 600) continue;
+      if (p.s.time - this.b.memory.at(part.id) < HABITS.every.partAgain) continue;
       this.b.memory.mark(part.id);
       yield* p.empty();
       yield* p.as("trip", () => p.walkTo(placeOf(p.s, rules, part), 4));

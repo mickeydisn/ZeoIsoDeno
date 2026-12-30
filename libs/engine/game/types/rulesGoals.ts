@@ -144,6 +144,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   townTransport?: boolean;
   /** The monorail (mono/MONORAIL.md). Absent: none. */
   mono?: MonoSettings;
+  /** The habits of the headless mayor, by floor (mayor/know/habits.ts). */
+  mayor?: Record<string, Record<string, number | number[]>>;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
   lively?: { sites: number; reach: number; walk: number; day?: DayRules };
   /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */

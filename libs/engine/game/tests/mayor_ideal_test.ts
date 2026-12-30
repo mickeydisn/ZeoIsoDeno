@@ -1,10 +1,14 @@
 /** The ideal count of the mayor (mayor/ideal.ts): pure sums on the graph of the rules. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { COVER, idealOf, sequenceOf, slackOf, type Source, sources, wantsOfStudy } from "../mayor/know/ideal.ts";
+import { idealOf, sequenceOf, slackOf, type Source, sources, wantsOfStudy } from "../mayor/know/ideal.ts";
 import { studyAge } from "../mayor/place/gates.ts";
 import { checkRules } from "../rules.ts";
 import type { BuildDef } from "../types.ts";
+import { HABITS, loadHabits } from "../mayor/know/habits.ts";
+import { playRules } from "../../../server/play/playRules.ts";
+
+loadHabits(await playRules());
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 
@@ -21,7 +25,7 @@ const source = (item: string) => graph[item];
 Deno.test("ideal: pieces, pace, people and stock down to the raw things", () => {
   const { shares, work } = idealOf([{ id: "plank", n: 30 }], { minutes: 10, source });
   const wood = shares.get("wood")!;
-  assertEquals([wood.need, wood.perMin, wood.people, wood.stock], [60, 6, 3, 6 * COVER]);
+  assertEquals([wood.need, wood.perMin, wood.people, wood.stock], [60, 6, 3, 6 * HABITS.know.cover]);
   assertEquals([shares.get("plank")!.perMin, shares.get("plank")!.people, work], [3, 3, 60]);
 });
 
