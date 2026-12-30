@@ -40,6 +40,8 @@ interface Trade {
   far: Placed[];
   /** People wanted in the city posts; the far ones are full while the trade is useful. */
   want: number;
+  /** An awaited good takes every useful place, with the people nothing else asks for. */
+  most: number;
   useful: boolean;
   rank: number;
   given: number;
@@ -165,9 +167,10 @@ export class Posts {
       const hungry = food > 0 && larder.share > 0;
       const want = !useful ? 0 : hungry ? places : Math.min(places, Math.max(1, Math.ceil(hands - away - 0.15)));
       const rank = hungry ? HUNGRY : first ? AWAITED : food ? FOOD : asked ? BILL : KEPT;
-      trades.push({ city, far, want, useful, rank, given: 0 });
-      this.trades.set(t, useful ? want + away : 0);
-      people += useful ? want + away : 0;
+      const most = made.some((x) => this.wanted().includes(x.item) && !k.full(x.item)) ? places : want;
+      trades.push({ city, far, want, most, useful, rank, given: 0 });
+      this.trades.set(t, useful ? most + away : 0);
+      people += useful ? most + away : 0;
     }
     trades.sort((a, b) => a.rank - b.rank);
 
@@ -191,9 +194,11 @@ export class Posts {
     let left = p.s.citizens.length - carried - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + placesOf(p.def(q.build), q), 0) : 0), 0);
     // one person for each trade first, then the rest
     for (const x of trades) if (x.want && left > 0) x.given = 1, left--;
-    for (const x of trades) {
-      const more = Math.max(0, Math.min(left, x.want - x.given));
-      x.given += more, left -= more;
+    for (const full of [false, true]) {
+      for (const x of trades) {
+        const more = Math.max(0, Math.min(left, (full ? x.most : x.want) - x.given));
+        x.given += more, left -= more;
+      }
     }
 
     for (const x of trades) {
@@ -225,7 +230,7 @@ export class Posts {
     const limits = made.map((m) => k.demand.leaves(q) ? Math.max(capOf(k, m.item), p.have(m.item) + STORE_STACK) : capOf(k, m.item));
     if (!review && was?.crew) crew = Math.max(crew, 1);
     // a field waits for its seed: what eats the last of it stops, or nothing would grow again
-    const seedless = !review && was?.why === SEED || !!def.workshop?.in.some((c) => this.unsown.has(c.id) && p.stored(c.id) < HABITS.act.seedsKept);
+    const seedless = !!def.workshop?.in.some((c) => (this.unsown.has(c.id) || was?.why === SEED) && p.stored(c.id) < HABITS.act.seedsKept);
     if (seedless) crew = 0;
     let priority: 1 | 2 = x.rank <= AWAITED || (!!q.part && !p.land.isOutpost(q) && x.far.includes(q)) ? 2 : 1;
     if (!review && was?.priority === 2) priority = 2;

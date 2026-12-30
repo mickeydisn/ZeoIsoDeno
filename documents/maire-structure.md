@@ -232,6 +232,8 @@ ce qui est attendu, les repas d'après le nombre de bouches, ce qu'on garde. Jam
 - **Gens** : un par métier utile d'abord, puis le reste, dans l'ordre faim, attendu, repas, buts, réserve. Un métier veut
   ce qui manque en `demand.minutes`, au rendement d'un poste qui a sa matière (moyenne des bilans). Postes lointains et
   mines d'un train : toutes les places.
+- **Attendu** : une fois chacun servi, les gens qui restent prennent toutes les places des métiers qui font un bien attendu.
+- **Graine** : un atelier fermé pour elle rouvre au plan suivant dès que les réserves en tiennent de nouveau assez.
 - **Porteurs** : d'après les gens prévus aux ateliers et leur distance à la réserve.
 - **Habitants voulus** : les gens du plan si tous les postes utiles étaient pourvus, plus la marge. Les lits et les départs le lisent.
 - **Un seul écrivain** : `act/crews.ts`, qui n'envoie que ce qui change. L'échelle ne règle plus rien : elle dit un bien
