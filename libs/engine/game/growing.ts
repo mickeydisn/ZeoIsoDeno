@@ -342,6 +342,8 @@ export const newGrow = (seed: number, level: number, base: number): GrowState =>
 export interface GrowGround {
   water(x: number, y: number): boolean;
   level(x: number, y: number): number;
+  /** The level on screen, eased ground about the grown buildings included: what a ground tool starts from. Absent: `level`. */
+  shown?(x: number, y: number): number;
   /** The level without the ground of the grown buildings: the map's, or that of the earthworks. Absent: `level`. */
   under?(x: number, y: number): number;
   /** Ground of a town or a village. */
