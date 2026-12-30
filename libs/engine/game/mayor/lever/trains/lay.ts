@@ -3,6 +3,7 @@ import { kindOf, type Way } from "./common.ts";
 import { Shuttles } from "./shuttles.ts";
 import { bill } from "../../../mono/lay.ts";
 import { type MonoOp, type MonoOrder } from "../../../mono/types.ts";
+import type { LineMemo } from "../../../mono/plan.ts";
 import type { Stack } from "../../../types.ts";
 import type { Pay } from "../../act/option.ts";
 import { done } from "../../act/steps.ts";
@@ -10,10 +11,24 @@ import { HABITS } from "../../know/habits.ts";
 import { type LinePlan, planTrain, trainCost } from "../../place/line.ts";
 import { ESWN } from "../../../../core/sides.ts";
 
+/** How much of what the searches read is kept (some tens of megabytes). */
+const KEPT = 8e6;
+
 export abstract class Lay extends Shuttles {
   protected plans = new Map<string, { at: number; plan: LinePlan | string }>();
 
   protected searched = -1;
+
+  /** The pieces of line already searched: each holds as long as the land it read answers the same. */
+  private pieces: LineMemo = new Map();
+
+  private drawn(quarters: Way["quarters"]): LinePlan | string {
+    const { p } = this.k;
+    let read = 0;
+    for (const list of this.pieces.values()) for (const x of list) read += x.reads.length;
+    if (read > KEPT) this.pieces.clear();
+    return planTrain(p.s, p.rules, p.world.view, quarters, this.pieces);
+  }
 
   /** The best line that finds a way. */
   protected lay(ways: Way[]): Pay[] {
@@ -27,8 +42,8 @@ export abstract class Lay extends Shuttles {
         if (this.searched === p.s.time) break;
         this.searched = p.s.time;
         // the store is a comfort: without a way there the line stops at the workshops
-        plan = planTrain(p.s, p.rules, p.world.view, way.quarters);
-        if (typeof plan === "string" && way.quarters.length > 2) plan = planTrain(p.s, p.rules, p.world.view, way.quarters.slice(0, 2));
+        plan = this.drawn(way.quarters);
+        if (typeof plan === "string" && way.quarters.length > 2) plan = this.drawn(way.quarters.slice(0, 2));
         this.plans.set(way.name, { at: p.s.time, plan });
         if (typeof plan === "string") p.note?.(`${way.name}: ${plan}`);
       }
@@ -106,7 +121,7 @@ export abstract class Lay extends Shuttles {
     };
     const before = new Set(p.s.mono?.stations.map((x) => x.id));
     // the ground may have changed since it was drawn: drawn again when it did
-    const plan = planTrain(p.s, p.rules, p.world.view, way.quarters.slice(0, held.stations.length));
+    const plan = this.drawn(way.quarters.slice(0, held.stations.length));
     if (typeof plan === "string") return false;
     plan.ops.forEach(send);
     const orders = this.orders(plan.stations, way);

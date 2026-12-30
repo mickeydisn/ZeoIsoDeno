@@ -44,9 +44,8 @@ class Trial {
   private stack: { s: GameState; n: number }[] = [];
   why = "";
   private had: Mono["track"];
-  private memo: LineMemo = new Map();
 
-  constructor(public s: GameState, rules: Rules, readonly view?: WorldView) {
+  constructor(public s: GameState, rules: Rules, readonly view: WorldView | undefined, private memo: LineMemo) {
     this.had = s.mono?.track ?? {};
     // no line asks anything of the people, and copying them is a third of the cost of a try
     this.s = { ...s, citizens: [] };
@@ -142,9 +141,9 @@ function openEnds(t: Trial, id: number): boolean {
   return free(st.x - step[0], st.y - step[1]) && free(st.x + step[0] * long, st.y + step[1] * long);
 }
 
-/** A line through these quarters, the depot behind the first; a text: why there is none. */
-export function planTrain(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[]): LinePlan | string {
-  const t = new Trial(s, rules, view), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells)));
+/** A line through these quarters, the depot behind the first; a text: why there is none. `memo`: the pieces already searched. */
+export function planTrain(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[], memo: LineMemo = new Map()): LinePlan | string {
+  const t = new Trial(s, rules, view, memo), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells)));
   const ids: number[] = [];
   /** The stop number `i`, joined to the one before; then the next ones. */
   const from = (i: number): boolean => {

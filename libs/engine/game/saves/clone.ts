@@ -52,7 +52,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "mono", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
+  "mono", "mayor", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -89,6 +89,7 @@ export function cloneForTick(s: GameState): GameState {
   // the trains move; track, signals and stations are replaced, never changed (their readings are cached on them)
   if (s.mono) out.mono = { ...s.mono, trains: structuredClone(s.mono.trains) };
   if (s.robots) out.robots = s.robots.map(citizen);
+  if (s.mayor) out.mayor = mayorCopy(s.mayor);
   // World systems: these entries are replaced, never changed in place (towns and links are copied whole below)
   // a field added later and not listed here: copied whole, so it can never be shared by mistake
   for (const k of Object.keys(s)) if (!KNOWN.has(k)) (out as unknown as Record<string, unknown>)[k] = structuredClone((s as unknown as Record<string, unknown>)[k]);
@@ -96,6 +97,14 @@ export function cloneForTick(s: GameState): GameState {
 }
 
 const NONE: never[] = [];
+
+/** The mayor, what he knows shared: it is replaced (cityMayor/orders.ts), never changed by a step, and weighs more than all the rest of him. */
+function mayorCopy(m: NonNullable<GameState["mayor"]>): NonNullable<GameState["mayor"]> {
+  if (!m.mind) return structuredClone(m);
+  const out: typeof m = structuredClone({ ...m, mind: undefined });
+  out.mind = m.mind;
+  return out;
+}
 
 /**
  * The copy for an action done by hand: the whole state, but for the tiles of the
@@ -109,7 +118,9 @@ export function cloneForHand(s: GameState): GameState {
     placed: s.placed.map((p) => ({ ...p, cells: NONE, ...(p.grow ? { grow: { ...p.grow, grown: NONE, closed: NONE } } : {}) })),
     citizens: s.citizens.map(bare),
     ...(s.robots ? { robots: s.robots.map(bare) } : {}),
+    ...(s.mayor ? { mayor: undefined } : {}),
   } as GameState);
+  if (s.mayor) out.mayor = mayorCopy(s.mayor);
   out.placed.forEach((q, i) => {
     const p = s.placed[i];
     q.cells = p.cells;

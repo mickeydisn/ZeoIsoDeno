@@ -197,8 +197,8 @@ export function reduce(
   return { state: c.s, events: c.events };
 }
 
-/** The actions that change no more than time does (people sent or freed, the stock and the work of a building): the light copy of a tick (clone.ts). */
-const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work"]);
+/** The actions that change no more than time does (people sent or freed, the stock and the work of a building, the monorail): the light copy of a tick (clone.ts). */
+const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work", "mono"]);
 
 function copyFor(s: GameState, type: Action["type"]): GameState {
   if (!TICK_CLONE.fast) return structuredClone(s);
