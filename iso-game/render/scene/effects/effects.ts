@@ -19,7 +19,7 @@ type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
-export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "lampLead" | "tops" | "trail" | "calm" | "heats"> & { mood: SceneMood };
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "lampLead" | "tops" | "trail" | "calm" | "heats" | "body"> & { mood: SceneMood };
 /** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
@@ -31,6 +31,9 @@ export function soaked(wet: number, rain: number, dt: number): number {
   const most = rain > 0 ? 0.55 + 0.45 * Math.min(1, rain) : 0;
   return wet < most ? Math.min(most, wet + dt / SOAK) : Math.max(most, wet - dt / DRY);
 }
+
+/** Px of a screen on which the effects are made half as large at once. */
+const MANY = 3_500_000;
 
 /** Milliseconds between two pictures when only the effects move. */
 const REST = 1000 / 31;
@@ -120,6 +123,10 @@ export class SceneEffects {
     this.scene = sized(this.scene, w, h, false);
     if (w !== this.size.w || h !== this.size.h) this.drawn = null;
     this.size = { w, h };
+    // small already, it stays as it is
+    this.governor.halves = !this.pixel && w * h >= SMALL;
+    // so many px would be too dear in any case: the effects do not start whole to change a moment later
+    if (this.governor.halves && w * h > MANY) this.governor.half = true;
     return this.scene;
   }
 
@@ -147,7 +154,7 @@ export class SceneEffects {
     return this.pixel || this.size.w * this.size.h < SMALL ? 1 : THINGS;
   }
   /** The plants held in the ground stand too. Drawn again only when `key` says the view or the land changed; "": none are held. */
-  plants(key: string, draw: (ctx: Ctx) => void): void {
+  plants(key: string, draw: (ctx: Ctx, less: number) => void): void {
     if (key === this.plantsOf) return;
     this.plantsOf = key;
     if (!key) return;
@@ -157,7 +164,7 @@ export class SceneEffects {
     g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     g.imageSmoothingEnabled = !this.pixel;
     g.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
-    draw(g);
+    draw(g, k);
   }
   /** Takes the plants and houses held in the ground out of `layer`, as large as the scene. */
   uncover(layer: Ctx): void {
@@ -220,7 +227,7 @@ export class SceneEffects {
     this.wet = this.wanted.wetGround === false ? -1 : this.wet < 0 ? soaked(0, rain, Infinity) : soaked(this.wet, rain, Math.min(1, Math.max(0, now - this.last) / 1000));
     const start = performance.now(), dark = darkOf(this.pixel ? 0 : drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
-      pass.draw({ ...drawn, heats, rain, wetness: Math.max(0, this.wet), pixel: this.pixel, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
+      pass.draw({ ...drawn, heats, rain, wetness: Math.max(0, this.wet), pixel: this.pixel, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, half: this.governor.half, now, whole });
       if (pass.lost) throw new Error("the card was taken back");
       to.drawImage(pass.canvas, 0, 0);
     } catch (e) {

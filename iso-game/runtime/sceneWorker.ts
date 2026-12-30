@@ -31,9 +31,10 @@ class SceneWorker {
   private loop = new DrawLoop(
     screenClock,
     () => this.drawer?.next ?? Infinity,
-    () => {
+    // the time of the screen's picture: what walks goes the same step from one to the next, however late the call
+    (at) => {
       try {
-        this.frame(this.drawer!);
+        this.frame(this.drawer!, Math.min(at, performance.now()));
       } catch (e) {
         failed(e);
       }
@@ -62,7 +63,7 @@ class SceneWorker {
   private async start(m: SceneToWorker["start"]): Promise<void> {
     const origin = self.location.origin, world = new URLSearchParams(self.location.search).get("world") ?? "";
     const receive = (square: LandSquare): void => (this.drawer?.land.receive(square), this.loop.wake());
-    if (m.game) (this.gameLand = askGameLand(receive, failed)).make(m.game), this.landing = true;
+    if (m.game) (this.gameLand = askGameLand(receive, failed, (name, made) => this.sheets?.outpostDrawn(name, made))).make(m.game), this.landing = true;
     const land = this.gameLand?.square ?? askLandFrom(m.map, receive, failed);
     const reply = await fetch(`${origin}${ASSET_CONFIG_URL}`);
     if (!reply.ok) throw new Error(`${ASSET_CONFIG_URL}: status ${reply.status}`);
@@ -72,6 +73,7 @@ class SceneWorker {
       missing: (label) => send("missing", { label }),
       outline: (label, dir, outline) => send("outline", { label, dir, outline }),
     }, m.pictures?.scale);
+    if (this.gameLand) sheets.askOutpost = this.gameLand.outpost;
     sheets.learn(m.groups ? configs.filter((g) => m.groups!.includes(g.group)) : configs);
     this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false, (state) => send("effects", state), m.pictures?.palette);
     this.drawer.onTurned = (turn) => send("turned", { turn });
@@ -121,8 +123,8 @@ class SceneWorker {
     }
   }
 
-  private frame(drawer: SceneDrawer): void {
-    const now = performance.now(), s = this.second;
+  private frame(drawer: SceneDrawer, now: number): void {
+    const s = this.second;
     if (drawer.frame(now)) {
       s.pictures++;
       if (s.last) s.worst = Math.max(s.worst, now - s.last);

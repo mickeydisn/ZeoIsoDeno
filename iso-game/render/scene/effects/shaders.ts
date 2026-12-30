@@ -78,14 +78,15 @@ bool lands(vec2 a, float high, out vec2 c, out float l) {
  */
 export const GUIDE = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform sampler2D wide;
-uniform vec2 size;
+/** The px it spans, and those before the first one of the scene (pass.ts: Grid). */
+uniform vec2 size, lead;
 uniform vec2 range;
 uniform float middle;
 in vec2 uv;
 out vec4 color;
 vec4 smoothTile(vec2 p) { return texture(wide, p / ${SIDE}.); }
 void main() {
-  vec2 a = across(uv * size);
+  vec2 a = across(uv * size - lead);
   vec2 c;
   float l;
   bool side = !lands(a, range.y, c, l);
@@ -310,6 +311,19 @@ vec3 carpet(vec2 u, float per, float t, float soft) {
   return tone;
 }`;
 
+/** What FINAL changed, made half as large, laid on the scene: its own px stay sharp. */
+export const ADD = `
+uniform sampler2D scene;
+uniform sampler2D change;
+uniform vec4 halfGrid;
+in vec2 uv;
+out vec4 color;
+void main() {
+  vec2 at = uv * vec2(textureSize(scene, 0));
+  vec4 to = texture(change, (at + halfGrid.zw) / halfGrid.xy);
+  color = vec4(texelFetch(scene, ivec2(at), 0).rgb * (1. - to.a) + (to.rgb - .5) * 2., 1.);
+}`;
+
 export const FINAL = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
 uniform sampler2D scene;
 uniform sampler2D guide;
@@ -320,11 +334,18 @@ uniform sampler2D thrown;
 uniform sampler2D haze;
 uniform sampler2D lamps;
 /** Of the shadows, and of the soft pictures: the px they span, and those before the first one. */
-uniform vec4 castGrid, softGrid;
+uniform vec4 castGrid, softGrid, guideGrid;
 vec2 onGrid(vec2 uv, vec4 grid) { return (uv * vec2(textureSize(scene, 0)) + grid.zw) / grid.xy; }
+/** What the land says at this place of the picture. */
+vec4 guided(vec2 uv) {
+  ivec2 cards = textureSize(guide, 0);
+  return texelFetch(guide, clamp(ivec2(onGrid(uv, guideGrid) * vec2(cards)), ivec2(0), cards - 1), 0);
+}
 /** lit: the lamps shine; moon: its light on what the lamps leave dark. */
 uniform vec2 lampScale, lampLead;
 uniform float lit, moon;
+/** Half as large: the px it spans and those before the first one, as castGrid; else 0. */
+uniform vec4 halfGrid;
 uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, pixel;
 /** The wind in the trees; the mist; how wet the ground is, how hard it rains, 1: the pools show what stands. */
 uniform float wind, mist, wetness, rain, mirror, flowers;
@@ -351,10 +372,15 @@ float glints(vec2 q, float speed, float few) {
 float gustAt(vec2 on, float t) { return smoothstep(.45, .8, noise(vec2(on.x * .32 - t * .42, on.y * .2 + 7.))); }
 ${GRASS}
 
+/** Where the player is: x, y, half as wide, half as high (px of the canvas). His tunic is green, but duller than a tree: the wind would twist it. */
+uniform vec4 body;
+float dull = 9.;
 /** Is it a leaf? A house is not green, or not that green. */
-bool leaf(vec4 t) { return t.a > .5 && t.g > t.r * 1.06 && t.g > t.b * 1.12; }
+bool leaf(vec4 t) { return t.a > .5 && t.g > t.r * 1.06 && t.g > t.b * 1.12 && min(t.r, t.b) < t.g * dull; }
 /** Is it of a crown: a leaf, or the dark line around the leaves? One px is 1 / size. */
 bool crown(vec4 t, vec2 at, vec2 size) {
+  vec2 off = abs(at * size - body.xy);
+  dull = off.x < body.z && off.y < body.w ? .5 : 9.;
   if (leaf(t)) return true;
   // the edge of the line is half seen
   if (t.a < .03 || max(t.r, max(t.g, t.b)) > .34) return false;
@@ -463,7 +489,8 @@ float bayer(ivec2 p) {
 void main() {
   vec2 size = vec2(textureSize(scene, 0));
   // grain: the same px, counted on the land, so that it does not slide on it
-  ivec2 at = ivec2(uv * size), grain = at - ivec2(floor(view.xy + .5));
+  vec2 uv = halfGrid.x > 0. ? clamp((uv * halfGrid.xy - halfGrid.zw) / size, vec2(0.), vec2(1.)) : uv;
+  ivec2 at = min(ivec2(uv * size), ivec2(size) - 1), grain = at - ivec2(floor(view.xy + .5));
   vec2 a = across(uv * size), p = vec2(a.y + a.x, a.y - a.x) * .5, from = uv;
   // in pixel art things move by whole px, a few times a second
   float beat = pixel > .5 ? floor(time * 8.) / 8. : time;
@@ -485,9 +512,9 @@ void main() {
     if (pixel > .5) off = floor(off + .5);
     if (abs(off.x) + abs(off.y) > .01) from += off / size, stand = texture(things, from);
   }
+  float instead = from == uv ? 0. : 1.;
   vec3 plain = texelFetch(scene, at, 0).rgb, c = from == uv ? plain : texture(scene, from).rgb;
-  ivec2 cards = textureSize(guide, 0);
-  vec4 g = texelFetch(guide, ivec2(uv * vec2(cards)), 0);
+  vec4 g = guided(uv);
   // the light that falls here: the night, or a lamp
   vec3 here = lit > 0. ? clamp(texture(lamps, (uv + lampLead) * lampScale).rgb, vec3(.2), vec3(1.)) : ambient;
   // ---- the edge of a path: the lawn bites it here and there
@@ -496,7 +523,7 @@ void main() {
   float own_ = way(g), roads = lawn ? own_ : 0.;
   if (lawn && own_ < .5) for (float k = 0.; k < 4.; k++) {
     vec2 to = uv + vec2(k < 2. ? 8. : -8., mod(k, 2.) < .5 ? 8. : -8.) * view.z / size;
-    vec4 g2 = texelFetch(guide, clamp(ivec2(to * vec2(cards)), ivec2(0), cards - 1), 0);
+    vec4 g2 = guided(to);
     if (g2.r < .02) roads = max(roads, step(.5, way(g2)) * step(way(g2), 1.5));
   }
   if (pixel > .5 && own_ > .5 && lawn) c = joined(uv, c, size);
@@ -507,15 +534,16 @@ void main() {
     off *= view.z;
     if (pixel > .5) off = floor(off + .5);
     vec2 to = uv + off / size;
-    vec4 g2 = texelFetch(guide, clamp(ivec2(to * vec2(cards)), ivec2(0), cards - 1), 0);
+    vec4 g2 = guided(to);
     if (g2.r < .02 && g2.a > .9 && way(g2) < 1.5 && texture(things, to).a < .02) {
       vec3 other = texture(scene, to).rgb;
       if (pixel > .5 && way(g2) > .5) other = joined(to, other, size);
-      if (earthy(c / here) || earthy(other / here)) c = other;
+      if (earthy(c / here) || earthy(other / here)) c = other, instead = 1.;
     }
     vec3 d = c / here;
     trod = earthy(d);
     if (trod) {
+      instead = 1.;
       // beaten earth: its drawn lines nearly go, it is paler where feet went; pebbles
       c = mix(c, (pixel > .5 ? vec3(.78, .612, .447) : vec3(.82, .635, .41)) * here, pixel > .5 ? 1. : .82);
       if (grass > .01 && pixel < .5) c *= 1. + .13 * smoothstep(0., 1., stepped(p, .5).x);
@@ -624,6 +652,7 @@ void main() {
         float blades = .16 + .34 * abs(fract(a.x * 7.3 + hash(vec2(floor(a.x * 7.3), 5.)) * .3) - .5) * 2. * hash(vec2(floor(a.x * 7.3), 8.));
         float naked = (1. - over) * (pixel > .5 ? step(blades, at_.y) : smoothstep(blades - .05, blades + .05, at_.y));
         c = mix(c, bare, naked * green * min(1., relief * 1.6));
+        instead = max(instead, step(.5, naked * green));
       }
       // on it a few tufts hold, each apart
       vec2 q = vec2(a.x * 1.5 + 40., at_.x / 1.7), cell = floor(q);
@@ -740,4 +769,6 @@ void main() {
 
   // the marks of the hand on the ground stay as they are; what stands before them keeps its light
   color = vec4(mix(c, plain, texture(keep, uv).a * (1. - stand.a)), 1.);
+  // what is another drawing (a crown that leans, the edge of a path, bare earth) takes the place of the scene; the rest changes it
+  if (halfGrid.x > 0.) color = vec4((color.rgb - plain * (1. - instead)) * .5 + .5, instead);
 }`;

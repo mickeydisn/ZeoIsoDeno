@@ -1,6 +1,7 @@
 /** Far away the buildings are in the picture of the land: mended round a passer-by, it is the picture where all is drawn. */
 import { assert, assertEquals } from "@std/assert";
-import { inside, type Patch } from "../render/scene/patches.ts";
+import { SceneScreen } from "@iso-game/render/scene/screen.ts";
+import { inside, lyingPart, type Patch } from "../render/scene/patches.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
 
 const W = 640, H = 480, ZOOM = 0.5;
@@ -118,4 +119,16 @@ Deno.test("far away the lamps still see what is in the picture of the land, the 
   assert(near.indexOf("wall_7_7") < near.indexOf("wall_0_0"));
   draw(canvas(), [], true, false, { at: { x: -40, y: -40, r: 3 }, seen: away });
   assertEquals(away, []);
+});
+
+Deno.test("the part of the picture the marks on the ground touch: around the tile under the mouse, nothing for one out of sight", () => {
+  const screen = new SceneScreen({ x: 0, y: 0, z: 0, zoom: 1 }, 800, 600, 1), land = { level: () => 0 };
+  const of = (x: number, y: number) => lyingPart(screen, land, [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[x, y]], color: "#fff" } as never]);
+  const p = of(2, 1)!;
+  for (const [x, y] of [[2, 1], [3, 1], [3, 2], [2, 2]]) {
+    const [sx, sy] = screen.at(x, y, 0);
+    assert(sx >= p.l && sx <= p.r && sy >= p.t && sy <= p.b);
+  }
+  assert(p.r - p.l < 100 && p.b - p.t < 60);
+  assertEquals([of(200, 200), lyingPart(screen, land, [])], [null, null]);
 });

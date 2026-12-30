@@ -98,3 +98,37 @@ Deno.test("the shadow of a walker slides with it, a little at each px, and does 
   const steps = across.slice(1).map((v, i) => v - across[i]), mean = (across[11] - across[0]) / 11;
   assert(mean > 0 && steps.every((d) => Math.abs(d - mean) < mean * .6), steps.join(" "));
 });
+
+Deno.test("a walk moves the map of the shadows, land coming on the way: the same as one made anew at its end", () => {
+  const alpha = new Uint8ClampedArray(6 * 14 * 4).fill(255);
+  Object.assign(globalThis, { OffscreenCanvas: class { width = 64; height = 64; getContext = () => ({ canvas: this, clearRect() {}, drawImage() {}, getImageData: () => ({ data: alpha }) }); } });
+  let come = false;
+  const land = { level: (x: number, y: number) => x >= 32 && !come ? 0 : (x * 7 + y * 3) % 5 }, zoom = 1;
+  const things = Array.from({ length: 900 }, (_, i) => ({ x: (i % 30) * 3 - 30, y: Math.floor(i / 30) * 3 - 30 }));
+  const cell = { name: "tree_NE", box: { x0: 68, y0: 120, x1: 116, y1: 232 }, shape: { cw: 192, ch: 224 }, image: {}, sx: 0, sy: 0 };
+  // seen from tile (x, y): the things on the screen are laid, as the scene does
+  const look = (faces: LightFaces, x: number, y: number, z = 0) => {
+    const screen = { w: 640, h: 480, zoom, ox: 320 - (x - y) * 32, oy: 240 + (x + y) * 16 + z * 13, view: { z } };
+    faces.begin(screen as never, 2);
+    for (const t of things) {
+      const sx = screen.ox + (t.x - t.y) * 32, sy = screen.oy - (t.x + t.y) * 16;
+      if (sx > -200 && sx < 840 && sy > -200 && sy < 680) faces.stand(screen as never, cell as never, sx, sy, 1, 1, 0, sx, sy, t);
+    }
+    return faces.picture.tops!;
+  };
+  const make = () => Object.assign(new LightFaces({ named: () => null } as never, land as never), { sun: true }), walker = make();
+  for (let i = 0; i <= 40; i++) {
+    if (i === 10) come = true, [-32, -16, 0, 16, 32, 48].forEach((y) => [32, 48, 64].forEach((x) => walker.arrived(x, y)));
+    look(walker, i * .8, i * .35);
+  }
+  // back the way he came: what left the map is laid again
+  for (let i = 40; i >= 12; i--) look(walker, i * .8, i * .35);
+  const own = look(walker, 9.6, 4.2), anew = look(make(), 9.6, 4.2), part = own.n / own.side;
+  assertEquals([own.x, own.y, own.side, own.base], [anew.x, anew.y, anew.side, anew.base]);
+  assertEquals(own.levels, anew.levels);
+  // all that is anew is there; the walker's may still hold more, seen before beside the screen
+  let covered = 0;
+  for (let k = 0; k < own.n * own.n; k++) if (anew.heights[k * 2 + 1]) covered++, assert(own.heights[k * 2 + 1] >= anew.heights[k * 2 + 1] && Math.abs(own.heights[k * 2] - anew.heights[k * 2]) < 1e-5, `${k % own.n / part} ${Math.floor(k / own.n) / part}`);
+  assert(covered > 100);
+  assertEquals([look(walker, 9.6, 4.2, 5).base, look(walker, 9.6, 4.2, 12).base], [0, 12], "a small climb keeps what is laid");
+});

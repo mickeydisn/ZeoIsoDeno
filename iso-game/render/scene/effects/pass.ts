@@ -10,7 +10,7 @@ import { LandTexture, SIDE } from "./landTexture.ts";
 import type { Look } from "./look.ts";
 import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
 import type { Tops } from "../lightFaces.ts";
-import { BLUR, FINAL, GRAINS, grains, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
+import { ADD, BLUR, FINAL, GRAINS, grains, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
 
 /** What one picture is made from. */
 export interface PassInput {
@@ -31,6 +31,8 @@ export interface PassInput {
   trail: Trail | null;
   /** The fires, four numbers each: x, y, how wide (px of the scene), how hot (0 to 1). */
   heats: readonly number[];
+  /** Where the player stands: x, y, half as wide, half as high (px of the scene); null: nobody. */
+  body: readonly [number, number, number, number] | null;
   /** How wet the ground is, and how hard it rains, 0 to 1. */
   wetness: number;
   rain: number;
@@ -42,6 +44,8 @@ export interface PassInput {
   land: SceneLand;
   look: Look;
   detail: Detail;
+  /** The effects are made half as large, and what they change is laid on the scene, whose own px stay. */
+  half: boolean;
   /** Milliseconds. */
   now: number;
   /** False: only the effects moved since the last picture. */
@@ -88,6 +92,9 @@ export class EffectsPass {
   private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail" | "grains", WebGLTexture>;
   private sun: Program;
   private mist: Program;
+  private adding: Program;
+  /** What the effects change, half as large. */
+  private change: Target;
   private guide: Target;
   /** The shadows of the sun. */
   private cast: Target;
@@ -112,9 +119,9 @@ export class EffectsPass {
     const card = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
     if (isSoftware(card)) throw new Error(`drawn without a card: ${card}`);
     this.canvas.addEventListener("webglcontextlost", (e) => (e.preventDefault(), lost()));
-    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX), MIST(LEVEL_PX)].map((text) => new Program(gl, text));
+    const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX), MIST(LEVEL_PX), ADD].map((text) => new Program(gl, text));
     for (const p of programs) p.check();
-    [this.guiding, this.shine, this.blur, this.final, this.sun, this.mist] = programs;
+    [this.guiding, this.shine, this.blur, this.final, this.sun, this.mist, this.adding] = programs;
     const { LINEAR, NEAREST, CLAMP_TO_EDGE, REPEAT } = gl;
     this.textures = {
       scene: texture(gl, LINEAR, CLAMP_TO_EDGE),
@@ -133,6 +140,7 @@ export class EffectsPass {
     this.guide = new Target(gl, NEAREST);
     this.cast = new Target(gl, LINEAR);
     this.haze = new Target(gl, LINEAR);
+    this.change = new Target(gl, LINEAR, true);
     this.soft = [new Target(gl, LINEAR), new Target(gl, LINEAR)];
     // the same land read softly, between its tiles
     this.wide = gl.createSampler()!;
@@ -158,7 +166,7 @@ export class EffectsPass {
     if (o.whole) this.upload(t.scene, o.scene), this.upload(t.things, o.things);
     if (o.whole && night) this.upload(t.lamps, o.lamps);
     if (o.whole) o.keep ? this.upload(t.keep, o.keep) : this.nothing(t.keep);
-    this.guideOf(o, view);
+    const guided = this.guideOf(o, view);
     const soft = grid(o, view, SOFT), cast = grid(o, view, coarse(o)), small = { w: soft.w, h: soft.h };
     if (o.whole) {
       const [a, b] = this.soft;
@@ -185,9 +193,15 @@ export class EffectsPass {
     if (Number(values.mist) > 0.01) this.hazed(o, view, soft);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
-    values.castGrid = [...cast.span, ...cast.lead], values.softGrid = [...soft.span, ...soft.lead];
+    values.castGrid = [...cast.span, ...cast.lead], values.softGrid = [...soft.span, ...soft.lead], values.guideGrid = [...guided.span, ...guided.lead];
+    values.body = o.body ?? [0, 0, 0, 0];
     values.lit = night ? 1 : 0, values.lampLead = [o.lampLead[0] / w, o.lampLead[1] / h], values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
-    this.final.draw(null, { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture, grains: t.grains }, values);
+    // its px keep their place on the land too (Grid)
+    const half = o.half ? grid(o, view, 2) : null, to = half ? this.change : null;
+    values.halfGrid = half ? [...half.span, ...half.lead] : [0, 0, 0, 0];
+    if (half) this.change.size(half.w, half.h);
+    this.final.draw(to, half ?? { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture, grains: t.grains }, values);
+    if (half) this.adding.draw(null, { w, h }, { scene: t.scene, change: this.change.texture }, { halfGrid: values.halfGrid });
     this.clock.stop();
     gl.flush();
   }
@@ -242,7 +256,7 @@ export class EffectsPass {
   }
 
   /** The tile under each pixel, looked for again only when the view or the land changed. */
-  private guideOf({ land, screen, scene, detail, pixel }: PassInput, view: number[]): void {
+  private guideOf({ land, screen, scene, detail, pixel, half }: PassInput, view: number[]): Grid {
     const { gl } = this;
     if (land !== this.landOf) {
       this.landOf = land;
@@ -254,17 +268,18 @@ export class EffectsPass {
     }
     const lands = this.lands!;
     lands.update(screen);
-    // pixel art: small already, and half of it would tremble as the view moves
-    const k = detail === 2 || pixel ? 1 : 2, w = Math.ceil(scene.width / k), h = Math.ceil(scene.height / k);
+    // pixel art: small already
+    const all: Grid = { w: scene.width, h: scene.height, span: [scene.width, scene.height], lead: [0, 0] }, to = (detail === 2 && !half) || pixel ? all : grid({ scene }, view, 2), { w, h } = to;
     const key = `${view} ${w} ${h} ${lands.version} ${lands.low} ${lands.high}`;
-    if (key === this.guided) return;
+    if (key === this.guided) return to;
     this.guided = key;
     this.guide.size(w, h);
     gl.bindSampler(1, this.wide);
     this.guiding.draw(this.guide, { w, h }, { land: this.textures.land, wide: this.textures.land }, {
-      view, size: [scene.width, scene.height], range: [lands.low, lands.high], middle: Math.round(screen.view.z),
+      view, size: to.span, lead: to.lead, range: [lands.low, lands.high], middle: Math.round(screen.view.z),
     });
     gl.bindSampler(1, null);
+    return to;
   }
 
   private upload(to: WebGLTexture, from: OffscreenCanvas): void {

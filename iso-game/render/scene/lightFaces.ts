@@ -10,7 +10,7 @@ import { DIR_TURNS } from "@iso-engine/iso/tileForm.ts";
 import { cellAnchor } from "@iso-engine/iso/cell.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
-import type { SceneLand } from "./land.ts";
+import { LAND_SIDE, type SceneLand } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 import type { Cell } from "./sheets.ts";
 
@@ -79,6 +79,10 @@ export const leadOf = (origin: number, px: number): number => ((-Math.round(orig
 
 /** Parts of a tile across at most, and of the whole square; it moves by so many tiles. */
 const PARTS = 4, MOST_PARTS = 768, SNAP = 8;
+/** Levels the view goes up or down before the heights are counted from another one: they are kept as half floats. */
+const SAME_BASE = 8;
+/** Tiles from the edge of the map where a thing may be cut by it. */
+const EDGE = 4;
 /** Under the foot of a building: nothing passes there. */
 const DEEP_FOOT = 4;
 /** Levels a thing must rise to throw a shadow. */
@@ -98,18 +102,43 @@ export async function readVolumes(origin: string): Promise<Volumes> {
   return JSON.parse(new TextDecoder().decode(await zip(new Uint8Array(await reply.arrayBuffer()), new DecompressionStream("gzip"))));
 }
 
+/** An `n` x `n` map of `each` numbers read (dx, dy) further, zero where nothing was. */
+function shifted(from: Float32Array<ArrayBuffer>, n: number, each: number, dx: number, dy: number): Float32Array<ArrayBuffer> {
+  const to = new Float32Array(from.length), a = Math.max(0, -dx), b = Math.min(n, n - dx);
+  for (let j = Math.max(0, -dy); j < Math.min(n, n - dy); j++) to.set(from.subarray(((j + dy) * n + a + dx) * each, ((j + dy) * n + b + dx) * each), (j * n + a) * each);
+  return to;
+}
+
+/** What `stand` found of a cell, for its footprint: names are read once, not at each picture. */
+interface Known {
+  w: number;
+  h: number;
+  /** Its lights, its sign: nothing. */
+  none: boolean;
+  at: ReturnType<LightMasks["named"]>;
+  left: number;
+  top: number;
+  tops: Pillars | null;
+  mask: Mask | null;
+  round: { tops: Pillars; crown: Pillars; up: number } | null;
+  flame: boolean;
+  /** Its volume, for this file and this size of the map. */
+  grown: { of: Volumes | null; n: number; side: number; pillars: Pillars | null } | null;
+}
+
 export class LightFaces {
   readonly picture: Faces = { px: FACE_PX, lead: [0, 0], tops: null, w: 0, h: 0, data: new Uint8Array(0), all: new Uint32Array(0) };
   /** By name; null: no mask. */
   private known = new Map<string, ReturnType<LightMasks["named"]>>();
   private outlines = new WeakMap<Cell, Mask>();
+  private ready = new WeakMap<Cell, Known>();
   /** By name and footprint; of the outlines, by cell. */
   private pillars = new Map<string, Pillars>();
   private round = new Map<string, { tops: Pillars; crown: Pillars; up: number }>();
   /** By name and size of a part; null: no volume. */
   private grown = new Map<string, Pillars | null>();
   /** What the things of the land put on the map: they stand still, so each is laid once for all, not at every picture. */
-  private still = { of: null as Tops | null, volumes: null as Volumes | null, sun: false, laid: new Set<object>(), heights: new Float32Array(0), feet: new Float32Array(0), highest: -Infinity };
+  private still = { of: null as Tops | null, volumes: null as Volumes | null, sun: false, laid: new Map<object, [x: number, y: number]>(), heights: new Float32Array(0), feet: new Float32Array(0), highest: -Infinity };
   /** No lamp shines: what each px faces is not asked. */
   day = false;
   /** Of the plants and rocks, once their file is there. */
@@ -123,6 +152,17 @@ export class LightFaces {
   /** The land changed: its levels are read again. */
   landChanged(): void {
     if (this.picture.tops) this.picture.tops.side = 0;
+  }
+
+  /** Some land came with this tile, where nothing was known: what is laid stays, only its levels are read. */
+  arrived(x: number, y: number): void {
+    const t = this.picture.tops, x0 = Math.floor(x / LAND_SIDE) * LAND_SIDE, y0 = Math.floor(y / LAND_SIDE) * LAND_SIDE;
+    if (!t || x0 >= t.x + t.side || y0 >= t.y + t.side || x0 + LAND_SIDE <= t.x || y0 + LAND_SIDE <= t.y) return;
+    const levels = t.levels.slice();
+    for (let j = Math.max(y0, t.y); j < Math.min(y0 + LAND_SIDE, t.y + t.side); j++) {
+      for (let i = Math.max(x0, t.x); i < Math.min(x0 + LAND_SIDE, t.x + t.side); i++) levels[(j - t.y) * t.side + i - t.x] = this.land.level(i, j) - t.base;
+    }
+    t.levels = levels;
   }
 
   /** The things of the land changed: all are laid again. */
@@ -146,18 +186,39 @@ export class LightFaces {
 
   /** The square of the land under the screen, empty. */
   private square(screen: SceneScreen): void {
-    const base = Math.round(screen.view.z), deep = ((screen.oy - screen.h / 2) / screen.zoom - base * LEVEL_PX) / SY, across = (screen.w / 2 - screen.ox) / (SX * screen.zoom);
+    const eye = Math.round(screen.view.z), deep = ((screen.oy - screen.h / 2) / screen.zoom - eye * LEVEL_PX) / SY, across = (screen.w / 2 - screen.ox) / (SX * screen.zoom);
     // the screen is a diamond on the land; what stands a little outside throws its shadow in
     const half = (screen.w / SX + screen.h / SY) / screen.zoom / 4 + SNAP, side = Math.min(MOST_PARTS, Math.ceil(2 * half / SNAP) * SNAP + SNAP);
     const x = Math.floor(((deep + across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2, y = Math.floor(((deep - across) / 2 - side / 2) / SNAP) * SNAP + SNAP / 2;
     let parts = this.volumes ? VOLUME_PARTS : PARTS;
     while (parts > 1 && side * parts > MOST_PARTS) parts /= 2;
     const n = side * parts, old = this.picture.tops;
+    // the same for a whole hill: with another one all is laid again, at each step of a climb
+    const base = old && Math.abs(old.base - eye) <= SAME_BASE ? old.base : eye;
     if (old && old.side === side && old.n === n && old.x === x && old.y === y && old.base === base) return this.again(old);
+    if (old && old.side === side && old.n === n && old.base === base && Math.abs(x - old.x) < side && Math.abs(y - old.y) < side) return this.slide(old, x, y);
     const levels = new Float32Array(side * side);
     for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) levels[j * side + i] = this.land.level(x + i, y + j) - base;
     this.picture.tops = { x, y, side, base, highest: -Infinity, n, heights: old?.n === n ? old.heights.fill(0) : new Float32Array(n * n * 2), feet: old?.n === n ? old.feet.fill(0) : new Float32Array(n * n), levels };
     this.again(this.picture.tops);
+  }
+
+  /** The view moved: what is laid moves with the map, but for what stands at its edges, laid again. */
+  private slide(old: Tops, x: number, y: number): void {
+    const { side, n, base } = old, parts = n / side, dx = x - old.x, dy = y - old.y, s = this.still, levels = new Float32Array(side * side);
+    for (let j = 0; j < side; j++) {
+      const J = j + dy, known = J >= 0 && J < side, a = Math.max(0, -dx), b = known ? Math.min(side, side - dx) : a;
+      if (known) levels.set(old.levels.subarray(J * side + a + dx, J * side + b + dx), j * side + a);
+      for (let i = 0; i < side; i++) if (i < a || i >= b) levels[j * side + i] = this.land.level(x + i, y + j) - base;
+    }
+    const t = this.picture.tops = { ...old, x, y, levels };
+    if (s.of === old) {
+      s.of = t;
+      s.heights = shifted(s.heights, n, 2, dx * parts, dy * parts), s.feet = shifted(s.feet, n, 1, dx * parts, dy * parts);
+      const whole = (at: [number, number], X: number, Y: number) => at[0] >= X + EDGE && at[1] >= Y + EDGE && at[0] <= X + side - EDGE && at[1] <= Y + side - EDGE;
+      for (const [thing, at] of s.laid) if (!whole(at, x, y) || !whole(at, old.x, old.y)) s.laid.delete(thing);
+    }
+    this.again(t);
   }
 
   /** The map as the things of the land left it; empty when they are to be laid again. */
@@ -262,27 +323,46 @@ export class LightFaces {
   /** A cell drawn with its anchor at (x, y), standing on level `z`. `X`, `Y`: the same before it was moved to a whole px. `thing`: it is this one of the land. Null: it is laid over another one (its lights, its sign), or by day it is on the map already. */
   stand(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, z: number, X = x, Y = y, thing: object | null = null): Stand | null {
     if (thing && this.day && this.laid(thing)) return null;
-    const { name, box, shape } = cell;
-    if (!name || /^(lit|lvl|sign)_/.test(name)) return null;
-    const q = screen.zoom * MASK_PX / 2, sheet = screen.zoom / 2, [ax, ay] = cellAnchor(shape, w, h);
+    let k = this.ready.get(cell);
+    if (!k || k.w !== w || k.h !== h) this.ready.set(cell, k = this.know(cell, w, h));
+    if (k.none) return null;
+    const q = screen.zoom * MASK_PX / 2;
+    if (k.at) {
+      this.stood(screen, k.tops!, X, Y, z, thing);
+      return { mask: k.at, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: null };
+    }
+    const round = k.round!;
+    if (!k.flame) {
+      const { n, side } = this.picture.tops!;
+      if (!k.grown || k.grown.of !== this.volumes || k.grown.n !== n || k.grown.side !== side) k.grown = { of: this.volumes, n, side, pillars: this.volumeOf(cell.name!) };
+      this.stood(screen, k.grown.pillars ?? (this.sun ? round.crown : round.tops), X, Y, z, thing);
+    }
+    return { mask: k.mask!, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: y - round.up * screen.zoom };
+  }
+
+  private know(cell: Cell, w: number, h: number): Known {
+    const { name, box, shape } = cell, [ax, ay] = cellAnchor(shape, w, h);
+    const k: Known = { w, h, none: !name || /^(lit|lvl|sign)_/.test(name), at: null, left: 0, top: 0, tops: null, mask: null, round: null, flame: false, grown: null };
+    if (!name || k.none) return k;
     let at = this.known.get(name);
     if (at === undefined) this.known.set(name, at = this.masks.named(name));
     if (at) {
-      const [cx, cy] = shape.centre ?? [ax, ay];
-      const key = `${name} ${w} ${h}`, left = (cx - ax) / 2 + at.x * MASK_PX / 2, top = (cy - ay) / 2 + at.y * MASK_PX / 2;
+      const [cx, cy] = shape.centre ?? [ax, ay], key = `${name} ${w} ${h}`;
+      k.at = at, k.left = (cx - ax) / 2 + at.x * MASK_PX / 2, k.top = (cy - ay) / 2 + at.y * MASK_PX / 2;
       let tops = this.pillars.get(key);
-      if (!tops) this.pillars.set(key, tops = this.pillarsOf(at, left, top));
-      this.stood(screen, tops, X, Y, z, thing);
-      return { mask: at, x: x + left * screen.zoom, y: y + top * screen.zoom, px: q, z, foot: null };
+      if (!tops) this.pillars.set(key, tops = this.pillarsOf(at, k.left, k.top));
+      k.tops = tops;
+      return k;
     }
-    const mask = this.outline(cell);
+    const mask = k.mask = this.outline(cell);
     // one for all the steps of a walk: its feet move at each, not its shadow
     const who = name.replace(/(_[NS][EW])_\d+/, "$1");
     let round = this.round.get(who);
     if (!round) this.round.set(who, round = this.pillarOf(mask, cell, w, h));
+    k.round = round, k.left = (box.x0 - ax) / 2, k.top = (box.y0 - ay) / 2;
     // a flame or a smoke stops no light
-    if (!name.startsWith("fx_")) this.stood(screen, this.volumeOf(name) ?? (this.sun ? round.crown : round.tops), X, Y, z, thing);
-    return { mask, x: x + (box.x0 - ax) * sheet, y: y + (box.y0 - ay) * sheet, px: q, z, foot: y - round.up * screen.zoom };
+    k.flame = name.startsWith("fx_");
+    return k;
   }
 
   /** Drawn at (x, y) of the screen, not rounded to a px, or its shadow would tremble with the view: where that is on the land. */
@@ -292,7 +372,7 @@ export class LightFaces {
     const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY;
     this.rise(t, tops, (deep + across) / 2, (deep - across) / 2, z);
     if (!thing) return;
-    still.laid.add(thing);
+    still.laid.set(thing, [(deep + across) / 2, (deep - across) / 2]);
     const kept = { ...t, heights: still.heights, feet: still.feet, highest: still.highest };
     this.rise(kept, tops, (deep + across) / 2, (deep - across) / 2, z);
     still.highest = kept.highest;

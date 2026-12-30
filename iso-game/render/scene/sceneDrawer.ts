@@ -29,6 +29,7 @@ import { SceneLand } from "./land.ts";
 import { Marks } from "./marks.ts";
 import { darkOf, MoodPass } from "./mood.ts";
 import { SceneList } from "./sceneList.ts";
+import { lyingPart } from "./patches.ts";
 import { type ArtWindow, artWindow, SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
 import { onWay, SpritePass } from "./spritePass.ts";
@@ -45,6 +46,8 @@ const LOOK_AWAY = 100;
 const LYING = new Set(["tiles", "radius", "route", "ghost"]);
 /** Seconds a picture counts for after a rest: a fade goes on from where it was. */
 const LONG = 0.1, SHORT = 1 / 30;
+/** Milliseconds a picture without its ground counts for at most. */
+const LONGEST = 30;
 
 /**
  * Pixel art seen from far: px of the buffer for one of the page's canvas before the cells are halved, the margin kept
@@ -146,9 +149,11 @@ export class SceneDrawer {
       ask: askLand,
       changed: (x, y, shape) => {
         this.ground.tileChanged(x, y, shape);
+        this.at = 0;
+        // what is known of the rest stays: on a walk some land comes at each moment
+        if (this.land.arriving) return this.sprites.faces?.arrived(x, y);
         this.sprites.faces?.thingsChanged();
         if (shape) this.sprites.shapeChanged();
-        this.at = 0;
       },
     });
     this.land.terraced = cartoon;
@@ -276,7 +281,7 @@ export class SceneDrawer {
     if (change.things) this.sheets.expect(new Set(change.things.flatMap((o) => o.things.map((t) => turnedName(this.turn, t.key)))));
   }
   sheetsLoaded(): void {
-    this.ground.sheetsLoaded();
+    this.ground.sheetsLoaded((label) => this.sheets.there(label));
     this.items.sheetsLoaded();
     this.at = 0;
   }
@@ -334,10 +339,10 @@ export class SceneDrawer {
     // what shines on its way is where it is now
     const beams = list.mood.night > 0.01 ? beamLights(list.sprites.values(), now, (s, x, y) => this.sprites.groundLevel(x, y, s.w, s.h)) : [];
     const mood = beams.length ? { ...list.mood, lights: [...list.mood.lights, ...beams] } : list.mood;
-    this.sprites.draw(things, screen, list, this.player, now, dt, hide, !!fx, mood.lights);
+    this.sprites.draw(things, screen, list, this.player, now, dt, hide, !!fx, list.mood.lights, beams);
     if (fx) {
       const key = this.ground.far ? `${screen.ox} ${screen.oy} ${screen.zoom} ${screen.w} ${screen.h} ${this.ground.version}` : "";
-      this.effects!.plants(key, (ctx) => this.sprites.plants(ctx, screen));
+      this.effects!.plants(key, (ctx, less) => this.sprites.plantsHeld(ctx, screen, less));
       lap("sprites");
       low();
       this.effects!.join();
@@ -347,7 +352,8 @@ export class SceneDrawer {
     lap("night");
     if (fx && this.effects!.stepsStir && !this.calm) this.flutter.step(this.sprites.feet, list.mood, now, (x, y) => this.land.kind(x, y) === GRASS && !this.land.town(x, y) && !list.taken(x, y, this.player));
     if (fx) this.effects!.pace = this.pace;
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, lampLead: this.mood.lead, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats }, now, wait);
+    // while land comes the pictures are late, but not by the effects
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light, low: this.mood.low, lampLead: this.mood.lead, tops: this.sprites.sun ? this.sprites.faces?.picture.tops ?? null : null, trail: this.sprites.trail, calm: this.calm, heats: this.sprites.heats, body: this.body(screen) }, now, more ? undefined : wait);
     lap("marks");
     this.night();
     if (!this.bare) this.flies(screen, now);
@@ -367,6 +373,8 @@ export class SceneDrawer {
     t = performance.now();
     this.present();
     const end = performance.now();
+    // softly: one long picture must not stop the land from coming
+    this.ground.others += (Math.min(LONGEST, end - start - (spent.ground - before.ground)) - this.ground.others) * 0.2;
     if (end - start > this.slow.all) {
       const of = (l: Layer) => Math.round(spent[l] - before[l]);
       this.slow = { all: Math.round(end - start), ground: of("ground"), sprites: of("sprites"), items: of("items"), marks: of("marks"), night: of("night"), end: Math.round(end - t) };
@@ -380,22 +388,39 @@ export class SceneDrawer {
     return true;
   }
 
+  /** Where the player is drawn. */
+  private body(screen: SceneScreen): [number, number, number, number] | null {
+    const { feet } = this.sprites, q = screen.zoom;
+    if (!feet) return null;
+    const [x, y] = screen.at(feet.x, feet.y, feet.z);
+    return [x, y - 26 * q, 22 * q, 38 * q];
+  }
+
   /** The marks lying on the ground. Far away plants and houses are in the picture of the ground: the marks go behind them all the same. */
   private marksUnder(ctx: OffscreenCanvasRenderingContext2D, screen: SceneScreen, marks: SceneMark[], fx: boolean): void {
     if (!this.ground.far || !marks.some((m) => LYING.has(m.shape))) return this.marks.under(ctx, screen, marks);
+    // often one tile under the mouse: only there are the plants drawn again
+    const part = fx ? { l: 0, t: 0, r: screen.w, b: screen.h } : lyingPart(screen, this.land, marks);
+    if (!part) return;
     const { layer } = this, { w, h } = screen;
     if (layer.canvas.width !== w || layer.canvas.height !== h) layer.canvas.width = w, layer.canvas.height = h;
-    else layer.clearRect(0, 0, w, h);
+    const { l, t } = part, wide = part.r - l, high = part.b - t;
+    layer.save();
+    layer.beginPath();
+    layer.rect(l, t, wide, high);
+    layer.clip();
+    layer.clearRect(l, t, wide, high);
     this.marks.under(layer, screen, marks);
     if (fx) this.effects!.uncover(layer);
     else {
       layer.globalCompositeOperation = "destination-out";
       if (this.pixel) layer.imageSmoothingEnabled = false;
       // each picture is laid as it is: one after the other they take away what they cover
-      this.sprites.plants(layer, screen);
+      this.sprites.plants(layer, screen, part);
       layer.globalCompositeOperation = "source-over";
     }
-    ctx.drawImage(layer.canvas, 0, 0);
+    layer.restore();
+    ctx.drawImage(layer.canvas, l, t, wide, high, l, t, wide, high);
   }
 
   /** The masks the lamps light the buildings by are there. Without a graphics card, their light stays a plain circle. */

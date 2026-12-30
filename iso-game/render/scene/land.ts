@@ -91,6 +91,11 @@ export class SceneLand {
   /** The level answered while a square is not there yet. */
   unknown = 0;
 
+  /** A square asked for comes in: nothing known changed, `changed` tells of its edges. */
+  arriving = false;
+  /** How many levels were asked of squares not there yet. */
+  misses = 0;
+
   constructor(private on: {
     /** Make this square, and give it to `receive`. Asked once. */
     ask: (cx: number, cy: number) => void;
@@ -136,13 +141,18 @@ export class SceneLand {
     this.made.set(tileKey(s.cx, s.cy), s);
     this.last = null;
     const [cx, cy] = turnTile(this.turn, s.cx, s.cy);
+    this.arriving = true;
     this.on.changed(cx * LAND_SIDE, cy * LAND_SIDE, true);
     // the walls of the squares behind go down to this one
     this.on.changed((cx + 1) * LAND_SIDE - 1, (cy + 1) * LAND_SIDE - 1, true);
+    this.arriving = false;
+    // made ready between two pictures, not in one
+    this.square(cx, cy);
   }
 
   level(x: number, y: number): number {
-    return this.square(squareOf(x), squareOf(y))?.levels[index(x, y)] ?? this.unknown;
+    const square = this.square(squareOf(x), squareOf(y));
+    return square ? square.levels[index(x, y)] : (this.misses++, this.unknown);
   }
   color(x: number, y: number): number {
     return this.square(squareOf(x), squareOf(y))?.colors[index(x, y)] ?? 0;

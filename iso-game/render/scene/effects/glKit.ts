@@ -83,7 +83,8 @@ export class Target {
   w = 0;
   h = 0;
 
-  constructor(private gl: WebGL2RenderingContext, filter: number) {
+  /** `fine`: ten bits a colour, for what is added to another picture. */
+  constructor(private gl: WebGL2RenderingContext, filter: number, private fine = false) {
     this.texture = texture(gl, filter, gl.CLAMP_TO_EDGE);
     this.frame = gl.createFramebuffer()!;
   }
@@ -93,7 +94,8 @@ export class Target {
     if (w === this.w && h === this.h) return false;
     this.w = w, this.h = h;
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (this.fine) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB10_A2, w, h, 0, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0);
     return true;

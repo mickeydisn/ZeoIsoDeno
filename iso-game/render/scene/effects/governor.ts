@@ -18,6 +18,9 @@ const PAUSE = 250;
 
 export class Governor {
   detail: Detail = 2;
+  /** The effects are made half as wide and half as high, then laid on the scene, which stays whole (pass.ts): before any of them goes. `halves`: they may be. */
+  half = false;
+  halves = false;
   /** Pictures a second at most, as the player set it (0: no limit). */
   pace = 0;
   private costs: number[] = [];
@@ -34,6 +37,7 @@ export class Governor {
     this.slow = dear || late ? this.slow + 1 : 0;
     if (this.slow < ROWS || this.detail === 0) return false;
     this.slow = 0;
+    if (this.halves && !this.half) return this.half = true, false;
     this.detail--;
     return true;
   }

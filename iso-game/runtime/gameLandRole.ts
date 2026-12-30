@@ -6,12 +6,13 @@
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
 import type { GameLandWanted } from "@iso-game/protocol/sceneMessages.ts";
 import { landKind } from "@iso-engine/asset/isoLife/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 
-type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] };
-type Answer = { turn: number; square: LandSquare } | { failed: string };
+type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] } | { outpost: string };
+type Answer = { turn: number; square: LandSquare } | { outpost: string; made: OutpostCell | null } | { failed: string };
 
 /** Snow is where the map is white: a pale biome is grass. */
 const kindAt = (biome: string, wet: boolean, rgb: number[]): number => wet || !isSnowy(rgb) ? landKind(biome, wet, true) : landKind("Glacier", false);
@@ -52,10 +53,17 @@ const KEPT = 64;
 export function gameLandRole(): void {
   const scope = self as unknown as { postMessage(m: Answer, transfer?: Transferable[]): void };
   let land: GameLand | null = null, turn = 0, todo: [number, number][] = [], running = false;
+  const outposts: string[] = [];
   const step = (): void => {
     const at = todo.shift();
-    if (!at || !land) return void (running = false);
+    if ((!at || !land) && !outposts.length) return void (running = false);
     try {
+      // the land first
+      if (!at || !land) {
+        const outpost = outposts.shift()!, made = outpostCell(outpost);
+        scope.postMessage({ outpost, made }, made ? [made.raster.data.buffer as ArrayBuffer] : []);
+        return void setTimeout(step);
+      }
       const square = packGameSquare(land, at[0], at[1]);
       scope.postMessage({ turn, square }, [square.levels.buffer, square.colors.buffer, square.kinds.buffer]);
       land.trim(KEPT, 0);
@@ -65,7 +73,10 @@ export function gameLandRole(): void {
     setTimeout(step);
   };
   self.onmessage = ({ data }: MessageEvent<Asked>) => {
-    if ("make" in data) {
+    if ("outpost" in data) {
+      outposts.push(data.outpost);
+      if (!running) running = true, setTimeout(step);
+    } else if ("make" in data) {
       turn = data.turn;
       todo = [];
       land = new GameLand(data.make.conf, data.make.files, { town: data.make.town, mountains: 5 });
@@ -80,10 +91,12 @@ export interface GameLandAsk {
   /** This land from now on. */
   make(wanted: GameLandWanted): void;
   square(cx: number, cy: number): void;
+  /** The picture of a tile of an outpost, by its whole name. */
+  outpost(name: string): void;
 }
 
 /** Starts the second worker. */
-export function askGameLand(receive: (s: LandSquare) => void, failed: (message: string) => void): GameLandAsk {
+export function askGameLand(receive: (s: LandSquare) => void, failed: (message: string) => void, drawn: (name: string, made: OutpostCell | null) => void): GameLandAsk {
   const url = new URL(self.location.href);
   url.searchParams.set("role", "land");
   url.searchParams.set("game", "1");
@@ -91,11 +104,13 @@ export function askGameLand(receive: (s: LandSquare) => void, failed: (message: 
   let turn = 0;
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if ("failed" in data) failed(data.failed);
+    else if ("outpost" in data) drawn(data.outpost, data.made);
     else if (data.turn === turn) receive(data.square);
   };
   worker.onerror = (e) => failed(`land: ${e.message}`);
   return {
     make: (make) => worker.postMessage({ turn: ++turn, make } satisfies Asked),
+    outpost: (outpost) => worker.postMessage({ outpost } satisfies Asked),
     square: (cx, cy) => worker.postMessage({ turn, at: [cx, cy] } satisfies Asked),
   };
 }

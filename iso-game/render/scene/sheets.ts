@@ -20,7 +20,7 @@ import { decodePngStrips, readPngChunk, SOLID_CHUNK } from "@iso-engine/raster/p
 import type { CellShape } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, outlineOf } from "@iso-engine/iso/pick.ts";
 import { log } from "@iso-engine/core/log.ts";
-import { OUTPOST_SHEET, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { OUTPOST_SHEET, type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
 import type { SceneDir } from "@iso-game/protocol/scene.ts";
 import { colorVariation } from "../asset/assetUtils.ts";
 
@@ -97,6 +97,8 @@ const SLICE = 4;
 const AHEAD = 2000;
 /** Milliseconds spent drawing outpost tiles between two pictures. */
 const DRAW_SLICE = 12;
+/** Milliseconds between two looks at the outpost tiles another worker sends. */
+const TOLD = 250;
 /** Px of a cell of people or beasts, at most: the vehicles are larger. */
 const PERSON = 32_000;
 
@@ -351,9 +353,34 @@ export class SceneSheets {
   }
 
   private drawn = 0;
+  /** Another worker draws the tiles of the outposts (its answer: `outpostDrawn`): the first of one takes 200 ms. Without it they are drawn here. */
+  askOutpost: ((name: string) => void) | null = null;
+  private outposts = new Set<string>();
+  private toldAt = 0;
+
+  /** The cell of a whole name is there: nothing is asked. */
+  there(name: string): boolean {
+    return this.cells.has(name);
+  }
+
+  /** The other worker drew it; null: there is no such tile, it is not asked again. */
+  outpostDrawn(name: string, made: OutpostCell | null): void {
+    if (!made) return;
+    this.outposts.delete(name);
+    this.keepOutpost(name, made);
+    // some at a time: the land is painted again for them
+    const now = performance.now();
+    if (this.outposts.size && now - this.toldAt < TOLD) return;
+    this.toldAt = now;
+    this.on.loaded();
+  }
 
   /** A tile of an outpost has no sheet: it is drawn here, a few between two pictures; null: in a next one. */
   private drawOutpost(name: string): Cell | null {
+    if (this.askOutpost) {
+      if (!this.outposts.has(name)) this.outposts.add(name), this.askOutpost(name);
+      return null;
+    }
     if (this.drawn > DRAW_SLICE) return null;
     if (!this.drawn) {
       setTimeout(() => {
@@ -364,6 +391,12 @@ export class SceneSheets {
     }
     const start = performance.now(), made = outpostCell(name);
     if (!made) return null;
+    const kept = this.keepOutpost(name, made);
+    this.drawn += Math.max(0.1, performance.now() - start);
+    return kept;
+  }
+
+  private keepOutpost(name: string, made: OutpostCell): Cell {
     const { raster: { width, height, data }, centre } = made, canvas = new OffscreenCanvas(width, height);
     canvas.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
     const kept: Kept = {
@@ -378,7 +411,6 @@ export class SceneSheets {
     };
     this.cells.set(name, kept);
     this.cellBytes += room(kept);
-    this.drawn += Math.max(0.1, performance.now() - start);
     return kept;
   }
 

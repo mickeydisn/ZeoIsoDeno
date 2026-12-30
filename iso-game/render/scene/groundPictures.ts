@@ -27,7 +27,9 @@ export type PaintLabel = (ctx: Ctx, label: string, px: number, py: number) => bo
 /** The scales the pictures are made at; the nearest above the zoom is shown. */
 const SCALES = [0.25, 0.5, 0.75, 1, 2];
 /** Milliseconds per frame for new pictures, when something can already be shown. */
-const BUDGET = 5;
+const BUDGET = 5, LEAST_BUDGET = 1;
+/** Milliseconds a whole picture may take, for sixty a second. */
+const PICTURE = 13;
 /** Milliseconds without a change of zoom before the pictures of the new scale are made. */
 const SETTLE = 120;
 /** How far around the screen the land is painted ahead, px. */
@@ -41,7 +43,7 @@ const LEAST = 0.25;
 /** More changed tiles than this: the whole picture is made again. */
 const MAX_PATCH = 40;
 
-interface Picture {
+export interface Picture {
   canvas: OffscreenCanvas;
   cx: number;
   cy: number;
@@ -53,9 +55,11 @@ interface Picture {
   up: number;
   /** Tiles to paint again; null: everything. */
   stale: Set<number> | null;
-  /** A piece waits for its sheet. */
-  incomplete: boolean;
+  /** The pieces that wait for their sheet, by name. */
+  lacks: Set<string>;
   used: number;
+  /** What stands in it alone, `less` times smaller (spritePass.ts, `plantsHeld`): made when asked for, gone when the picture is painted. */
+  standing: { canvas: OffscreenCanvas; less: number } | null;
 }
 
 export class GroundPictures implements Ways {
@@ -65,7 +69,7 @@ export class GroundPictures implements Ways {
   private pieces = new Map<number, SceneGround[]>();
   private frame = 0;
   /** The squares whose picture, as last drawn, holds their plants. */
-  private held = new Set<number>();
+  private held = new Map<number, Picture>();
   /** How far the highest tower of these pictures rises over a plant, px at zoom 1. */
   highest = 0;
   /** The scales of these pictures: pixel art has its own too (see `pixelArt`). */
@@ -86,10 +90,18 @@ export class GroundPictures implements Ways {
   bytes = 0;
   /** Goes up when what lies on the ground may look different (stillGround.ts). */
   version = 0;
+  /** What the rest of a picture takes (ms): the ground made anew has what is left of it, or the walk would jerk each time some land comes. */
+  others = 0;
+  /** The pieces the picture being painted lacks. */
+  private lacks = new Set<string>();
   /** Said before each picture is painted: device px for one px of a sheet. */
   onScale?: (q: number) => void;
 
-  constructor(private land: SceneLand, private paintLabel: PaintLabel, private cartoon = false) {}
+  private paintLabel: PaintLabel;
+
+  constructor(private land: SceneLand, paintLabel: PaintLabel, private cartoon = false) {
+    this.paintLabel = (ctx, label, px, py) => paintLabel(ctx, label, px, py) || (this.lacks.add(label), false);
+  }
 
   /** Pixel art, `q` px of the canvas for one at zoom 1: pictures at that size and its halves, on whole px. */
   pixelArt(q: number): void {
@@ -113,6 +125,7 @@ export class GroundPictures implements Ways {
 
   /** Gives the pixels back now: a canvas only dropped keeps them until the browser cleans up, and they pile up on a phone. */
   private free(p: Picture): void {
+    this.stood(p, null);
     this.bytes -= p.canvas.width * p.canvas.height * 4;
     p.canvas.width = p.canvas.height = 0;
   }
@@ -164,9 +177,9 @@ export class GroundPictures implements Ways {
     }
   }
 
-  /** Pieces that waited for a sheet are tried again. */
-  sheetsLoaded(): void {
-    for (const p of this.pictures.values()) if (p.incomplete) p.stale = null, this.version++;
+  /** Pieces that waited for a sheet are tried again: only the pictures `there` has something for, or all would be painted again at each sheet that comes. */
+  sheetsLoaded(there: (label: string) => boolean = () => true): void {
+    for (const p of this.pictures.values()) if (p.stale && [...p.lacks].some(there)) p.stale = null, this.version++;
   }
 
   // ---------- the frame ----------
@@ -213,6 +226,11 @@ export class GroundPictures implements Ways {
     return all;
   }
 
+  /** Milliseconds for new pictures in this frame. */
+  private get budget(): number {
+    return Math.max(LEAST_BUDGET, Math.min(BUDGET, PICTURE - this.others));
+  }
+
   /** Paints ahead what a screen of another scale will show (pixel art about to halve). True when it is all there. */
   prepare(screen: SceneScreen): boolean {
     const start = performance.now();
@@ -225,7 +243,7 @@ export class GroundPictures implements Ways {
     const start = performance.now(), q = screen.zoom, scale = this.scaleFor(q);
     if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
     const zooming = !this.rush && start - this.zoomedAt < SETTLE;
-    const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
+    const { rush, budget } = this, inTime = () => rush || performance.now() - start < budget;
     // another scale comes all at once; too much memory to hold both: square by square
     if (!this.scale || rush || this.bytes > this.mostBytes || (this.scale !== scale && this.ready(screen, scale, () => !zooming && inTime()))) this.scale = scale;
     const held = this.scale;
@@ -254,11 +272,8 @@ export class GroundPictures implements Ways {
         }
       }
       p.used = this.frame;
-      if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy)), this.highest = Math.max(this.highest, p.up - PLANT_UP);
-      const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
-      let dx = px - p.ox * q, dy = py - p.oy * q, dw = p.canvas.width * q / p.scale, dh = p.canvas.height * q / p.scale;
-      if (this.art) dx = Math.round(dx), dy = Math.round(dy), dw = Math.round(dw), dh = Math.round(dh);
-      ctx.drawImage(p.canvas, dx, dy, dw, dh);
+      if (p.scale <= FAR_SCALE) this.held.set(tileKey(cx, cy), p), this.highest = Math.max(this.highest, p.up - PLANT_UP);
+      ctx.drawImage(p.canvas, ...this.placeOf(p, screen));
     }
     // the land around, asked and painted before it comes on the screen
     for (let cx = from.cx - 1; cx <= to.cx + 1; cx++) {
@@ -280,6 +295,21 @@ export class GroundPictures implements Ways {
   /** The picture of this square, as last drawn, held its plants: they are not to be drawn again. */
   holds(cx: number, cy: number): boolean {
     return this.held.has(tileKey(cx, cy));
+  }
+  /** The pictures last drawn that hold their plants, the far ones first. */
+  get heldPictures(): Iterable<Picture> {
+    return this.held.values();
+  }
+  /** Where a picture lies on this screen: x, y, w, h. */
+  placeOf(p: Picture, screen: SceneScreen): [number, number, number, number] {
+    const q = screen.zoom, [px, py] = screen.at(p.cx * LAND_SIDE, p.cy * LAND_SIDE, 0);
+    const at: [number, number, number, number] = [px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale];
+    return this.art ? at.map(Math.round) as typeof at : at;
+  }
+  stood(p: Picture, standing: Picture["standing"]): void {
+    if (p.standing) this.bytes -= p.standing.canvas.width * p.standing.canvas.height * 4, p.standing.canvas.width = p.standing.canvas.height = 0;
+    p.standing = standing;
+    if (standing) this.bytes += standing.canvas.width * standing.canvas.height * 4;
   }
   /** Some of the last pictures held their plants. */
   get far(): boolean {
@@ -344,7 +374,7 @@ export class GroundPictures implements Ways {
     if (this.art) ox = Math.ceil(ox * scale) / scale, oy = Math.ceil(oy * scale) / scale;
     const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
     if (old) this.free(old);
-    const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, up, stale: new Set(), incomplete: false, used: this.frame };
+    const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, up, stale: new Set(), lacks: new Set(), used: this.frame, standing: null };
     this.bytes += w * h * 4;
     this.paint(p, x0, y0, null);
     this.pictures.set(`${cx},${cy},${scale}`, p);
@@ -353,12 +383,14 @@ export class GroundPictures implements Ways {
 
   /** `only`: just these tiles, inside their own small rectangles. */
   private paint(p: Picture, x0: number, y0: number, only: Set<number> | null): void {
+    this.stood(p, null);
     const ctx = p.canvas.getContext("2d")!;
     this.onScale?.(p.scale / 2);
     ctx.setTransform(p.scale, 0, 0, p.scale, p.ox * p.scale, p.oy * p.scale);
     // wide enough to cover the edge shared with the next picture, half transparent in both
     ctx.lineWidth = 1.6 / p.scale;
-    p.incomplete = false;
+    // a part of it only: what the rest lacked is still to come
+    this.lacks = only ? new Set(p.lacks) : new Set();
     const clips: number[][] = [];
     if (only) {
       for (let i = 0; i < LAND_SIDE; i++) {
@@ -383,11 +415,13 @@ export class GroundPictures implements Ways {
         const j = sum - i, z = this.land.level(x0 + i, y0 + j);
         const px = (i - j) * SX, py = -sum * SY - z * LEVEL_PX;
         if (only && !clips.some(([x, y, w, h]) => px + SX > x && px - SX < x + w && py - 70 < y + h && py + 400 > y)) continue;
-        if (!this.tile(ctx, x0 + i, y0 + j, z, px, py, p.scale > 0.25)) p.incomplete = true;
+        this.tile(ctx, x0 + i, y0 + j, z, px, py, p.scale > 0.25);
       }
     }
     if (p.scale <= FAR_SCALE) this.plants(ctx, p, x0, y0, only && clips);
     if (only) ctx.restore();
+    p.lacks = this.lacks;
+    this.lacks = new Set();
   }
 
   private plants(ctx: Ctx, p: Picture, x0: number, y0: number, clips: number[][] | null): void {
@@ -395,7 +429,7 @@ export class GroundPictures implements Ways {
     for (const t of things) {
       const x = t.x - x0, y = t.y - y0, px = (x - y) * SX, py = -(x + y) * SY - t.z * LEVEL_PX - t.up;
       if (clips && !clips.some(([x, y, w, h]) => px + PLANT_SIDE > x && px - PLANT_SIDE < x + w && py - PLANT_UP < y + h && py + 40 > y)) continue;
-      if (!this.paintLabel(ctx, t.key, px, py)) p.incomplete = true;
+      this.paintLabel(ctx, t.key, px, py);
     }
   }
 

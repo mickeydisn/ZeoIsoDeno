@@ -11,9 +11,9 @@ import type { MarkWire, SceneMark, SceneMood, SceneSprite } from "@iso-game/prot
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import { Atlas } from "./atlas.ts";
 import type { GroundPictures } from "./groundPictures.ts";
-import { LAND_SIDE, type LandThing, type SceneLand, tileKey } from "./land.ts";
+import { LAND_SIDE, type LandSquare, type LandThing, type SceneLand, tileKey } from "./land.ts";
 import type { SceneList, SceneThingState } from "./sceneList.ts";
-import type { SceneScreen } from "./screen.ts";
+import { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 import { SMALL } from "./effects/pass.ts";
@@ -48,6 +48,23 @@ const FADED = 0.4, FADE_SPEED = 5;
 
 /** Px of the line round a sprite at zoom 1, and where its shape is drawn (the corners too, for a wider line). */
 const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const, ROUND = [...SIDES, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
+
+const inSquare = (x: number, y: number): number => (x & (LAND_SIDE - 1)) * LAND_SIDE + (y & (LAND_SIDE - 1));
+
+const sameLights = (a: SceneMood["lights"], b: SceneMood["lights"]): boolean => a === b || (a.length === b.length && a.every((l, i) => l.x === b[i].x && l.y === b[i].y && l.r === b[i].r));
+
+/** What these lamps reach in a square; `front`: tiles before a lamp a thing may still hide it from. */
+function litIn(things: LandThing[], cx: number, cy: number, lights: SceneMood["lights"], front: number): LandThing[] {
+  const x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE, near: { x: number; y: number; far: number }[] = [];
+  for (const { x, y, r } of lights) {
+    const far = r * LAMP_WIDE + 1;
+    if (x + far >= x0 && y + far >= y0 && x - far - front <= x0 + LAND_SIDE && y - far - front <= y0 + LAND_SIDE) near.push({ x, y, far });
+  }
+  return near.length ? things.filter((t) => near.some(({ x, y, far }) => {
+    const a = x - t.x, b = y - t.y, s = Math.min(front, Math.max(0, (a + b) / 2));
+    return (a - s) ** 2 + (b - s) ** 2 <= far * far;
+  })) : [];
+}
 
 /** Adds a patch to those of a tile; true when the tile had some already. */
 function mark(tiles: Map<number, number[]>, key: number, patch: number): boolean {
@@ -113,6 +130,12 @@ export class SpritePass {
   private order = new Float64Array(4096);
   private count = 0;
   private hills = new Map<number, number[] | null>();
+  /** Of `lightHeld`: the lamps of the last picture, how far before one a thing may hide it, and what they reach of each square. */
+  private lamps: SceneMood["lights"] = [];
+  private front = 0;
+  private reached = new WeakMap<LandSquare, LandThing[]>();
+  /** The tiles of a square something stands on. */
+  private taken = new WeakMap<LandSquare, Uint8Array>();
   /** The hills painted again, and far away the patches they are painted in. */
   private hillsNow = new Map<number, number[]>();
   /** The least rise that counts at this zoom, by steps: the known hills are searched again when it changes. */
@@ -169,7 +192,7 @@ export class SpritePass {
     this.hills.clear();
   }
 
-  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string, apart = false, lights: SceneMood["lights"] = list.mood.lights): void {
+  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string, apart = false, lights: SceneMood["lights"] = list.mood.lights, beams: SceneMood["lights"] = []): void {
     this.count = 0;
     this.moving = false;
     this.wakeAt = Infinity;
@@ -196,7 +219,7 @@ export class SpritePass {
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen, spot);
     if (this.sun && this.lit && this.ground.far) this.sunHeld(screen);
-    if (this.dark && this.lit && this.ground.far) this.lightHeld(screen, lights);
+    if (this.dark && this.lit && this.ground.far) this.lightHeld(screen, lights, beams);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     this.growths.begin();
     for (const m of list.marks.values()) {
@@ -221,8 +244,8 @@ export class SpritePass {
     this.paint(ctx, screen);
   }
 
-  /** The plants held in the pictures of the land, alone (after `draw`): their shape, for the effects. */
-  plants(ctx: Ctx, screen: SceneScreen): void {
+  /** The plants held in the pictures of the land, alone (after `draw`): their shape, for the effects. `part`: only those that touch this part of the canvas. */
+  plants(ctx: Ctx, screen: SceneScreen, part?: Patch): void {
     this.lit = null;
     this.count = 0;
     this.whole = true;
@@ -234,7 +257,34 @@ export class SpritePass {
       }
     }
     this.whole = false;
+    for (let i = 0; part && i < this.count; i++) {
+      const j = this.jobs[i];
+      if (j.dx >= part.r || j.dx + j.dw <= part.l || j.dy >= part.b || j.dy + j.dh <= part.t) j.dw = 0;
+    }
     this.paint(ctx, screen);
+  }
+
+  /**
+   * The same `plants`, `less` times smaller, from a picture kept beside each one of the land: on a walk far away the
+   * thousands of them were drawn twice at each picture.
+   */
+  plantsHeld(ctx: Ctx, screen: SceneScreen, less: number): void {
+    for (const p of this.ground.heldPictures) {
+      if (p.standing?.less !== less) {
+        const canvas = new OffscreenCanvas(Math.ceil(p.canvas.width / less), Math.ceil(p.canvas.height / less)), on = canvas.getContext("2d")! as Ctx, q = p.scale / less;
+        if (this.art) on.imageSmoothingEnabled = false;
+        const x0 = p.cx * LAND_SIDE, y0 = p.cy * LAND_SIDE, at = { zoom: q, ox: p.ox * q - (x0 - y0) * SX * q, oy: p.oy * q + (x0 + y0) * SY * q };
+        const own = new SceneScreen(screen.view, canvas.width, canvas.height, 1, at);
+        this.lit = null, this.count = 0, this.whole = true, this.halfUntil = Infinity;
+        for (const t of this.land.square(p.cx, p.cy)?.things ?? []) this.landThing(own, t, undefined, true);
+        this.whole = false;
+        this.paint(on, own);
+        this.ground.stood(p, { canvas, less });
+      }
+      const [x, y, w, h] = this.ground.placeOf(p, screen), { canvas } = p.standing!;
+      // the last px of the smaller one may be a part of a px of the other
+      ctx.drawImage(canvas, x, y, w * canvas.width * less / p.canvas.width, h * canvas.height * less / p.canvas.height);
+    }
   }
 
   /** The cell made smaller, or as it is until there is time to: the next picture makes some more. */
@@ -261,20 +311,21 @@ export class SpritePass {
    * Far away the plants are in the pictures of the land: the lamps must see them all the same, or a tree is lit as the
    * grass behind it and throws no shadow. Those a lamp reaches only, the far ones first, under all that is drawn now.
    */
-  private lightHeld(screen: SceneScreen, lights: SceneMood["lights"]): void {
+  private lightHeld(screen: SceneScreen, lights: SceneMood["lights"], beams: SceneMood["lights"]): void {
     // what stands before the light may cover it, the higher the further
-    const front = PLANT_REACH + Math.ceil(this.ground.highest / (2 * SY)), found = new Set<LandThing>();
-    for (const { x, y, r } of lights) {
-      const far = r * LAMP_WIDE + 1, square = (v: number) => Math.floor(v / LAND_SIDE);
-      if (!screen.sees(x - far, y - far, 2 * far, 2 * far, 40, 40)) continue;
-      for (let cx = square(x - far - front); cx <= square(x + far); cx++) {
-        for (let cy = square(y - far - front); cy <= square(y + far); cy++) {
-          if (!this.ground.holds(cx, cy)) continue;
-          for (const t of this.land.square(cx, cy)?.things ?? []) {
-            const a = x - t.x, b = y - t.y, s = Math.min(front, Math.max(0, (a + b) / 2));
-            if ((a - s) ** 2 + (b - s) ** 2 <= far * far) found.add(t);
-          }
-        }
+    const front = Math.max(this.front, PLANT_REACH + Math.ceil(this.ground.highest / (2 * SY))), found = new Set<LandThing>();
+    // the lamps stand still, and so does the land: what they reach is looked for once a square
+    if (front !== this.front || !sameLights(lights, this.lamps)) this.front = front, this.reached = new WeakMap();
+    this.lamps = lights;
+    const { from, to } = screen.squares(LAND_SIDE);
+    for (let cx = from.cx; cx <= to.cx; cx++) {
+      for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
+        const square = this.ground.holds(cx, cy) ? this.land.square(cx, cy) : null;
+        if (!square) continue;
+        let all = this.reached.get(square);
+        if (!all) this.reached.set(square, all = litIn(square.things, cx, cy, lights, front));
+        for (const t of all) found.add(t);
+        if (beams.length) for (const t of litIn(square.things, cx, cy, beams, front)) found.add(t);
       }
     }
     for (const t of [...found].sort((a, b) => b.x + b.y - a.x - a.y)) {
@@ -322,8 +373,19 @@ export class SpritePass {
     // a tower is seen over what stands far behind it
     const reach = PLANT_REACH + Math.ceil(this.ground.highest / (2 * SY));
     for (let i = -reach; i < w; i++) {
-      for (let j = -reach; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) mark(this.before, tileKey(x + i, y + j), patch);
+      for (let j = -reach; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1 && this.stands(x + i, y + j)) mark(this.before, tileKey(x + i, y + j), patch);
     }
+  }
+  /** Does something of the land stand on this tile? */
+  private stands(x: number, y: number): boolean {
+    const square = this.land.square(Math.floor(x / LAND_SIDE), Math.floor(y / LAND_SIDE));
+    if (!square) return false;
+    let taken = this.taken.get(square);
+    if (!taken) {
+      this.taken.set(square, taken = new Uint8Array(LAND_SIDE * LAND_SIDE));
+      for (const t of square.things) taken[inSquare(Math.round(t.x), Math.round(t.y))] = 1;
+    }
+    return taken[inSquare(x, y)] > 0;
   }
 
   /** The rectangle of the pictures queued since `first`. */
@@ -661,7 +723,7 @@ export class SpritePass {
   private hillsOf(x: number, y: number, z: number): number[] | null {
     const own = tileKey(x, y), known = this.hills.get(own);
     if (known !== undefined) return known;
-    const found = new Set<number>(), todo: [number, number, number][] = [[x, y, z]];
+    const found = new Set<number>(), todo: [number, number, number][] = [[x, y, z]], { misses } = this.land;
     for (let next = todo.pop(); next; next = todo.pop()) {
       const [tx, ty, tz] = next;
       for (let a = 0; a <= HILL_REACH; a++) {
@@ -675,7 +737,8 @@ export class SpritePass {
       }
     }
     const tiles = found.size ? [...found] : null;
-    this.hills.set(own, tiles);
+    // some of the land is still to come: looked for again
+    if (this.land.misses === misses) this.hills.set(own, tiles);
     return tiles;
   }
 

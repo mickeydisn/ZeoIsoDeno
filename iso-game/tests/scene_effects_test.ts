@@ -88,6 +88,9 @@ Deno.test("too dear or too slow for long: the detail goes down, never for a paus
     return g.detail;
   };
   assertEquals([jerks(4), jerks(40)], [1, 2]);
+  // on a large screen they are made half as large before one of them goes
+  const large = Object.assign(new Governor(), { halves: true });
+  assertEquals([run(COST + 2, 16.7, 180, large).detail, large.half, run(COST + 2, 16.7, 180, large).detail], [2, true, 1]);
 });
 
 Deno.test("a drawing without a card is known by its name", () => {
