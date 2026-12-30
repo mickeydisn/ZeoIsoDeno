@@ -24,7 +24,7 @@ Deno.test("mayor: the reserve of a line is kept from an ordinary purchase, not f
     lacks: (cost: { id: string; n: number }[]) => cost.reduce((n, c) => n + c.n, 0) > 100 ? "wood" : null,
     have: () => 100,
   };
-  const k = { p, memory: { savings: new Map() } }, price = [{ id: "wood", n: 10 }], act = { do: "pay", sort: "building", cost: price };
+  const k = { p, memory: { savings: new Map() }, coin: { pieces: new Map(), chain: new Map() } }, price = [{ id: "wood", n: 10 }], act = { do: "pay", sort: "building", cost: price };
   const purse = new Purse(k as never, [{ id: "wood", n: 95 }]);
   const lack = (topic: string) => purse.lacks(price, topic, 1, { founds: false, mine: false, vital: mayTake(k as never, { topic }, act as never, new Set()) });
   assertEquals(lack("comfort"), "wood");

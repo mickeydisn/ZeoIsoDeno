@@ -254,3 +254,4 @@ Retirés : `busy`, `halted`, `steady`, `held`, `lately`, les `holds`, les levier
 - **Habitants voulus** (`know/demand.ts`) : les porteurs viennent du plan, tout autre poste tenu compte, charretiers compris ; les lits fermés rouvrent quand ce nombre dépasse les habitants.
 - **Train plein** (`lever/trains/lines.ts`, `keepRoom`) : si aucun arrêt ne prend le chargement, la réserve au bout de la ligne ne garde de places que pour lui, sauf si ses piles sont déjà choisies.
 - **Terrain inconnu** (`place/quarters.ts`) : attendre derrière une commande ne vaut qu'après les autres quartiers et la fondation d'un neuf.
+- **Monnaie des recherches** (`know/coin.ts`) : ce qui manque aux trois prochaines recherches du monument, et la chaîne qui le fabrique ; lu par `arbiter`, `purse`, `posts` et `jobs`.

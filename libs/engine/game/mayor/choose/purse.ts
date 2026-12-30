@@ -45,7 +45,8 @@ export class Purse {
   lacks(cost: Stack[], key: string, worth: number, how: { founds: boolean; mine: boolean; vital?: boolean; first?: boolean }): string | null {
     if (how.first) return this.k.p.lacks(cost);
     if (how.founds) return this.k.p.lacks(cost, this.short);
-    const saved = [...this.saved(key, worth), ...how.vital ? [] : this.reserve];
+    const coin = [...this.k.coin.chain].map(([id, n]) => ({ id, n }));
+    const saved = [...this.saved(key, worth), ...coin, ...how.vital ? [] : this.reserve];
     return how.mine ? this.beside(cost, saved) : this.beside(cost, [...[...this.owed].map(([id, n]) => ({ id, n })), ...saved], this.short);
   }
 
