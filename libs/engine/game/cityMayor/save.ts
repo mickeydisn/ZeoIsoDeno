@@ -39,7 +39,7 @@ export function savedMayor(v: unknown): { mayor?: MayorState } {
       ...newMayor(isNum(v.seed) ? v.seed : 1),
       mode: MODES.includes(v.mode as MayorMode) ? v.mode as MayorMode : "off",
       ...(typeof v.config === "string" ? { config: v.config } : {}),
-      ...(isObject(v.mind) && isObject(v.mind.daily) && isNum(v.mind.porters) ? { mind: v.mind as unknown as MayorState["mind"] } : {}),
+      ...(isObject(v.mind) && isObject(v.mind.daily) ? { mind: v.mind as unknown as MayorState["mind"] } : {}),
       ...(v.taken === true ? { taken: true } : {}),
       ...(point(v.pull) ? { pull: { x: v.pull.x, y: v.pull.y } } : {}),
       ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}),

@@ -20,9 +20,9 @@ export function mayorBook(minds: Mind[], s: GameState, rules: Rules): string[] {
   const words = (key: string) => key.split(" ").map((w, i) => i ? name(w) : KIND[w as Need["kind"]] ?? w).join(" ");
   const say = (n: Need) => [KIND[n.kind], n.id === undefined ? "" : `n°${n.id}${n.to === undefined ? "" : ` et n°${n.to}`}`, n.item ? name(n.item) : "", n.trade ? `(${name(n.trade)})` : "", pct(n.share)].filter(Boolean).join(" ");
   const out = ["## Le carnet du maire", "", "Une revue toutes les 20 minutes de jeu. Les pourcentages sont en part du temps de tous.", ""];
-  for (const { daily: d, porters } of minds) {
+  for (const { daily: d } of minds) {
     const all = Math.max(1, Object.values(d.doing).reduce((a, b) => a + b, 0)), done = Object.entries(d.given), left = Object.entries(d.tried ?? {}), unsure = Object.entries(d.unsure);
-    out.push(`### Minute ${Math.round(d.at / 60)}`, `- Temps : travaille ${pct(d.doing.work / all)}, marche ${pct(d.doing.walk / all)}, attend ${pct(d.doing.wait / all)}, sans métier ${pct(d.doing.free / all)}. Porteurs voulus par atelier : ${porters.toFixed(1)}.`);
+    out.push(`### Minute ${Math.round(d.at / 60)}`, `- Temps : travaille ${pct(d.doing.work / all)}, marche ${pct(d.doing.walk / all)}, attend ${pct(d.doing.wait / all)}, sans métier ${pct(d.doing.free / all)}.`);
     out.push(`- Besoins : ${d.needs.map(say).join(" ; ") || "rien d'important"}.`);
     if (done.length) out.push(`- A répondu : ${done.map(([k, g]) => `${words(k)} -> ${g.what}`).join(" ; ")}.`);
     if (left.length) out.push(`- Sans effet, autre réponse à trouver : ${left.map(([k, what]) => `${words(k)} -> ${what.join(", ")}`).join(" ; ")}.`);

@@ -4,13 +4,14 @@
  */
 import { groupSize } from "../../towns/settlers.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
-import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
+import type { ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
 import { Demand } from "./demand.ts";
+import { Posts } from "./posts.ts";
 import { capOf, keepOf } from "./keep.ts";
 import { Hauls } from "./hauls.ts";
 import { Lessons, type LessonsNote } from "./lessons.ts";
@@ -30,7 +31,6 @@ export interface Lack {
 /** Kept with a game that is taken up again. */
 export interface Mind {
   daily: DailyNote;
-  porters: number;
   /** What it remembers of its own acts, and what was done for each thing that lacked. */
   memory?: MemoryNote;
   tries?: Record<string, Try[]>;
@@ -53,8 +53,7 @@ export class Knowledge extends City {
   readonly hauls: Hauls;
   readonly daily: Daily;
   readonly demand = new Demand(this);
-  /** Called once the needs of a review are known. */
-  reviewed?: () => void;
+  readonly posts = new Posts(this);
 
   /** What is left to make in this age, its quests, and what the mayor foresees. */
   bill!: Bill;
@@ -72,8 +71,6 @@ export class Knowledge extends City {
   planned?: Stack[];
   /** The last quarter that found no place, and what it is for. */
   homeless: { trade: string; item?: string } | null = null;
-  /** Carriers wanted for each workshop (act/crews.ts sets it at each review). */
-  porters = HABITS.act.porters;
   /** The quest in hand, and since when. */
   private quest: { id?: string; since: number } = { since: 0 };
   /** Since when there are more people than wanted: a moment of it does not count. */
@@ -82,21 +79,8 @@ export class Knowledge extends City {
   constructor(p: Hands) {
     super(p);
     this.hauls = new Hauls(p);
-    this.daily = new Daily(p, () => this.bill ? this.raws() : [], () => this.reviewed?.());
+    this.daily = new Daily(p, () => this.bill ? this.raws() : []);
     p.seen = (s, events) => (this.gauge.look(s), this.hauls.look(s, events), this.daily.look(s));
-  }
-
-  // ---------- its settings ----------
-
-  /** Settings that nobody changes for a while (act/unstick.ts). */
-  readonly holds = new Map<number, { set: BuildConfSet; until: number }>();
-
-  /** Sets a building; what is held for now comes before what is asked. */
-  setting(id: number, set: BuildConfSet): void {
-    const hold = this.holds.get(id);
-    if (hold && hold.until <= this.p.s.time) this.holds.delete(id);
-    const all = { ...set, ...(this.holds.get(id)?.set ?? {}) };
-    if (Object.keys(all).length) this.p.send({ type: "configure", id, set: all });
   }
 
   // ---------- the count ----------
@@ -151,7 +135,7 @@ export class Knowledge extends City {
 
   /** For long, a group more than the city wants or has places for, and as many without a post: it may leave for a village. */
   crowded = (): boolean => {
-    const { p } = this, group = groupSize(p.rules), over = this.free() >= group && this.people() - Math.max(this.demand.wanted(), this.demand.seats()) >= group;
+    const { p } = this, group = groupSize(p.rules), over = this.free() >= group && this.people() - this.demand.wanted() >= group;
     if (!over) this.idleFrom = p.s.time;
     return over && p.s.time - this.idleFrom >= HABITS.know.leaveAfter;
   };
@@ -187,12 +171,11 @@ export class Knowledge extends City {
 
   get mind(): Mind {
     const { land } = this.p;
-    return structuredClone({ daily: this.daily.note, porters: this.porters, memory: this.memory.note, tries: this.memory.tries, lessons: this.lessons.note, camp: land.camp, wide: land.wide });
+    return structuredClone({ daily: this.daily.note, memory: this.memory.note, tries: this.memory.tries, lessons: this.lessons.note, camp: land.camp, wide: land.wide });
   }
   set mind(m: Mind) {
-    const { land } = this.p, { daily, porters, memory, tries, lessons, camp, wide } = structuredClone(m);
+    const { land } = this.p, { daily, memory, tries, lessons, camp, wide } = structuredClone(m);
     this.daily.note = { ...this.daily.note, ...daily };
-    this.porters = porters;
     if (camp) land.camp = camp;
     land.wide = wide ?? 0;
     this.memory.tries = tries ?? {};

@@ -1,23 +1,19 @@
 /**
- * Who has work to do. A post counts only if it can work now: matter there, something to pick, a place for what it makes,
- * less of it than the city keeps (keep.ts). The people wanted are these posts, each trade sized so that what is lacking
- * comes in a fixed time, whatever the number of people there are. The carriers are those the flow asks for, not the places.
+ * Who has work to do, as the plan of the posts says it (posts.ts): the people wanted are all its useful posts filled,
+ * and a margin; the carriers are those its posts ask for.
  */
-import { placesOf, wantedOf } from "../../conf.ts";
+import { placesOf } from "../../conf.ts";
 import { extractorOf } from "../../sites/levels.ts";
-import { outs } from "../../rules/lookup.ts";
 import { tableBuilds } from "../../work/tableWork.ts";
 import { peopleShort } from "../../sites/building.ts";
 import type { BuildDef, Placed } from "../../types.ts";
 import { Hands } from "../act/hands.ts";
-import { gone, pace, spent } from "./chain.ts";
+import { gone, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import type { Knowledge } from "./knowledge.ts";
+import { tradeOf } from "../place/gates.ts";
 
 export class Demand {
-  /** The most its posts asked, minute by minute: work that stops a moment sends nobody away to be called back. */
-  private lately: { at: number; n: number }[] = [];
-
   constructor(private k: Knowledge) {}
 
   /** What a post makes, each thing with the build that says how (a table: one for each recipe). */
@@ -52,23 +48,10 @@ export class Demand {
     });
   }
 
-  /** People the trade of these posts needs: what lacks of each thing, in the fixed time, and what is used meanwhile. */
+  /** People the plan wants at the trades of these posts. */
   hands(posts: Placed[]): number {
-    const { k } = this, made = new Map(posts.flatMap((q) => this.makes(q)).map((x) => [x.item, x.def]));
-    let n = 0;
-    for (const [item, def] of made) {
-      if (k.full(item)) continue;
-      const lack = Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - k.p.have(item));
-      const flow = lack / HABITS.demand.minutes + (k.gauge.rate(item, "used") ?? 0);
-      if (flow) n += flow / Math.max(pace(k, def, item), outs(def, item) * HABITS.know.realPace);
-    }
-    return n;
-  }
-
-  /** The places of all that stands in the city, shut for now or not: nobody is sent away while they could be filled. */
-  seats(): number {
-    const { p } = this.k;
-    return p.s.placed.reduce((n, q) => n + (q.built && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
+    this.k.posts.look();
+    return [...new Set(posts.map((q) => tradeOf(this.k.p.def(q.build))))].reduce((n, t) => n + this.k.posts.hands(t), 0);
   }
 
   /** The relays of the city where carriers take their places. */
@@ -77,47 +60,24 @@ export class Demand {
     return p.role("relay").filter((q) => q.built && !q.conf?.off && !p.def(q.build).carry && !p.land.isOutpost(q));
   }
 
-  /** What the last review said: workshops that wait for what the reserves hold, and carriers that wait for a load. */
-  waiting(): { unserved: number; idle: number } {
-    const { p, daily } = this.k, needs = daily.note.needs;
-    const unserved = needs.reduce((n, x) => n + (x.kind === "full" || (x.kind === "input" && p.stored(x.item!) > 20) ? x.share : 0), 0);
-    return { unserved, idle: needs.find((x) => x.kind === "carriers")?.share ?? 0 };
-  }
-
-  /** Carriers wanted: what the flow and the distances ask for (hauls.ts) and a margin; all the places until it was watched. */
+  /** Carriers the plan asks for. */
   carriers(): number {
-    const { k } = this, { p } = k, relays = this.relays(), places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-    const flow = k.hauls.needed();
-    if (flow === undefined) return places;
-    let n = Math.max(2, flow * HABITS.act.porterRoom);
-    // all of them have a load and workshops still wait: the flow measured is what they could do, not what is asked
-    const crew = relays.flatMap((q) => p.crew(q.id)), free = crew.filter((z) => z.why?.code === "nothing_to_carry").length, { unserved, idle } = this.waiting();
-    if (unserved > idle && free <= HABITS.act.slack * crew.length) n = Math.max(n, crew.length * HABITS.act.porterRoom);
-    return Math.min(places, Math.ceil(n));
-  }
-
-  private held(n: number): number {
-    const at = Math.floor(this.k.p.s.time / 60), last = this.lately.at(-1);
-    if (last?.at === at) last.n = Math.max(last.n, n);
-    else this.lately.push({ at, n });
-    while (this.lately[0].at < at - HABITS.know.leaveAfter / 60) this.lately.shift();
-    return Math.max(...this.lately.map((x) => x.n));
+    this.k.posts.look();
+    return this.k.posts.carriers;
   }
 
   /** The people the city wants: its posts and a margin, never fewer than a quest or the next stage of a great work asks. */
   wanted(): number {
     const { k } = this, { p } = k;
-    let posts = p.s.citizens.filter((z) => z.job === null && z.at !== undefined).length, asked = 0;
-    const relays = new Set(this.relays());
-    posts += this.carriers();
+    k.posts.look();
+    let posts = k.posts.people + p.s.citizens.filter((z) => z.job === null && z.at !== undefined).length, asked = 0;
     for (const q of p.s.placed) {
-      if (relays.has(q)) continue;
-      const def = p.def(q.build), places = q.built ? placesOf(def, q) : 0;
-      if (places) posts += def.workshop || def.extractor || def.planter || def.role === "relay" ? (q.conf?.off ? 0 : wantedOf(def, q)) : k.crew(q);
+      const def = p.def(q.build);
+      if (q.built && placesOf(def, q) && !(def.workshop || def.extractor || def.planter || def.role === "relay")) posts += k.crew(q);
       if (def.stages && !q.built) asked = Math.max(asked, peopleShort(p.s, def, q)?.need ?? 0);
     }
     for (const { when: w } of k.goals) if (w.type === "population") asked = Math.max(asked, w.n);
-    let n = this.held(posts + Math.ceil(Math.max(HABITS.demand.spare, HABITS.demand.share * posts)));
+    let n = posts + Math.ceil(Math.max(HABITS.demand.spare, HABITS.demand.share * posts));
     // no more mouths while the food would not last
     if (k.daily.larder().share > HABITS.know.unfedMost) n = Math.min(n, k.people());
     return Math.max(asked, n);

@@ -166,13 +166,12 @@ Joué ensuite dans les deux parties neuves : la vallée a terminé l'H6 avec ces
 ## Hameaux lointains et navettes (30 décembre 2026, suite)
 
 - **Quartier bloqué** (`place/quarters/fit.ts`, `stalled`) : un quartier n'est plus gardé pour un atelier dont une pièce manque et que personne ne fabrique encore.
-- **Tables pleines** (`act/crews.ts`) : quand beaucoup de gens sont libres, toutes les places des tables qui manquent de monde sont ouvertes.
 - **Chacun son tour** (`choose/arbiter.ts`, `overdue`, réglage `act.turn`) : dans une grande ville les livraisons du maire ne finissent jamais, et ce qu'il devait fonder lui-même attendait toujours. Au bout de 2 minutes, la fondation passe devant.
 - **Hameau** (`act/hamlets.ts`, `lever/trains.ts` `afar`) : dès l'âge 4, quand une matière manque et qu'aucun gisement n'est à portée des rues, le maire en choisit un au loin, celui dont la voie est la plus courte. Il charge tout avant de partir, puis pose une mine, des logements, un chemin et des réserves. Il rentre par les cols pour découvrir le terrain de la ligne.
 - **Longue voie** (`place/farWay.ts`, `place/line.ts`) : le tracé cherche d'abord les cols et contourne les lacs, puis se pose morceau par morceau.
 - **Payée par morceaux** (`lengthen`, gardée dans la mémoire du maire) : une ligne qui coûte plus de 300 pièces d'une même matière se pose bout par bout. Si le terrain a changé entre-temps, tout est repris et remboursé.
 - **Navettes** (`lever/trains/shuttles.ts`) : ce qui compte est le débit multiplié par la distance, pas le nombre de porteurs occupés. `know/hauls.ts` `hands` en fait un nombre de porteurs épargnés. Une ligne est posée dès qu'elle en épargne 2 (`shuttleSpares`), à plus de 40 cases. Une réserve et ses deux meilleurs partenaires partagent une ligne quand le tracé existe. Six navettes au plus.
-- **Moins de porteurs** (`hauls.needed`, `wish/goods.ts`, `act/crews.ts`) : le maire garde 1,4 fois ce que demandent les débits et les distances, avec des charges au moins à moitié pleines. Les places en trop ferment quand des porteurs n'ont rien à porter.
+- **Moins de porteurs** : le nombre vient du plan des postes (plus bas).
 - **Moins d'habitants** (`wish/life.ts`) : au-delà de 30 personnes libres, les familles en route ne font plus construire de lits. Ceux qui sont déjà là sans lit en reçoivent un.
 - **Trains ×4** (règles `mono`) : 80 pièces par wagon, chargement ×4, 160 pièces aux ateliers d'un arrêt, un train plein (320) en attente à la mine.
 - **Le train d'abord** (`mono/pickup.ts`, `tripChoice.ts`) : sur un trajet de plus de 40 cases, les porteurs laissent au train une pleine charge et ne prennent que le surplus. Au-delà de 60 cases, chaque case compte double dans le choix d'un trajet.
@@ -198,7 +197,7 @@ Les plus gros trajets entre deux quartiers portent 10 à 70 pièces par minute, 
 - **Ce que tout attend** (`know/forecast.ts`, `holding`) : chaque chose compte combien d'autres ne peuvent pas commencer sans elle, par une recherche, le prix d'un atelier ou une matière. À partir de 3, elle passe presque aussi haut que la quête en cours (`WORTH.key`). En H5, les plans ouvrent tuyaux, chaudières, machines et rails.
 - **Ateliers debout qui ne donnent rien depuis 10 minutes** : leur manque passe devant (`WORTH.still`).
 - **Préparer l'âge suivant** (`nextAge`) : les 8 premières recherches de l'âge suivant et les ateliers qui font leur monnaie sont décomposés jusqu'à ce que la ville sait déjà faire (papier, engrenages, encre) : les réserves se remplissent avant le changement d'âge.
-- **Places** (`act/crews.ts`) : ce que la première quête attend prend toutes ses places, tant qu'il y a des gens libres. Un atelier où tout le monde a seulement attendu pendant un jour ferme 12 minutes, puis réessaie (`act.halted`) ; c'est écrit dans `unsure`.
+- **Places** : voir le plan des postes, plus bas.
 - **Tout ce qui est en retard** prend aussi les places vides, tant qu'il y a des gens libres.
 - **Moteur sans charbon** (`cold`) : le manque est le charbon, plus « pas de courant ». Avant, le maire commandait des ateliers et des moteurs de plus.
 - **Moteurs (règle du 30 décembre)** : un moteur ne brûle du charbon que si une machine de son réseau travaille (un lot en cours avec quelqu'un, un bras ou un tapis qui porte). Le maire n'a plus à fermer les machines pour l'épargner.
@@ -222,3 +221,21 @@ Les plus gros trajets entre deux quartiers portent 10 à 70 pièces par minute, 
 - **Journal** : quand tout a échoué, « bloqué … : il manque …, et pourquoi chaque marche a raté ».
 - Aucune ressource ni aucun bâtiment n'y a de règle à lui.
 - **Gisement suivant** (`raise`) : si le premier gisement n'a pas de place, le maire va voir le suivant tout de suite, même dans le brouillard.
+
+## Le plan des postes (`know/posts.ts`, 30 décembre 2026)
+
+Un tableau, poste → gens, arrêt, priorité, recettes, raison. Il vient des buts : ce que la ville doit faire, la chaîne de
+ce qui est attendu, les repas d'après le nombre de bouches, ce qu'on garde. Jamais de ce que les postes font à l'instant.
+
+- **Refait** au bilan, ou sur un événement : quête, âge, recherche, bâtiment, gisement vidé, nourriture qui tombe, graine
+  qui manque, bien attendu dont aucun poste n'est ouvert. Entre deux, un poste ouvert le reste et aucun chiffre ne baisse.
+- **Gens** : un par métier utile d'abord, puis le reste, dans l'ordre faim, attendu, repas, buts, réserve. Un métier veut
+  ce qui manque en `demand.minutes`, au rendement d'un poste qui a sa matière (moyenne des bilans). Postes lointains et
+  mines d'un train : toutes les places.
+- **Porteurs** : d'après les gens prévus aux ateliers et leur distance à la réserve.
+- **Habitants voulus** : les gens du plan si tous les postes utiles étaient pourvus, plus la marge. Les lits et les départs le lisent.
+- **Un seul écrivain** : `act/crews.ts`, qui n'envoie que ce qui change. L'échelle ne règle plus rien : elle dit un bien
+  « attendu » (`posts.await`), qui passe devant au plan suivant, fait aussitôt.
+
+Retirés : `busy`, `halted`, `steady`, `held`, `lately`, les `holds`, les leviers `closed`, `gluts`, `rivals`, `call` et
+`shut`, les porteurs réglés par pas de 0,1, l'usage mesuré dans le chiffre à garder et la cadence mesurée dans le compte.

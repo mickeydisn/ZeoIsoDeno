@@ -171,17 +171,6 @@ function ways({ p }: Knowledge): (item: string) => Source {
   };
 }
 
-/** The share of its ideal pace the town works at: what was made lately, against what all its makers could make. */
-function speedOf(brain: Knowledge, source: (item: string) => Source): number {
-  let done = 0;
-  for (const item of Object.keys(brain.p.s.stats.produced)) {
-    const rate = brain.gauge.rate(item);
-    if (rate === undefined) return HABITS.know.realPace;
-    done += rate * source(item).minutes;
-  }
-  return Math.min(HABITS.know.fastest, Math.max(HABITS.know.slowest, done / Math.max(1, brain.people() * HABITS.know.makers)));
-}
-
 /**
  * The first researches of the next age and the workshops that make what they cost, down to what this age makes already:
  * paper and gears lie ready when the age turns, instead of half an hour later.
@@ -230,7 +219,7 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   const { p, bill } = brain, asked = askedBy(brain, goals), known = new Map<string, Link>();
   const best = Math.max(HABITS.know.ahead, [...bill.minutes.values()].reduce((n, m) => n + m, 0) / Math.max(1, brain.people() * 0.7));
   // what the graph says the town should make and hold, for the goal in hand and all those behind it (ideal.ts)
-  const source = ways(brain), speed = speedOf(brain, source);
+  const source = ways(brain), speed = HABITS.know.realPace;
   const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item), ahead: HABITS.stock.ahead });
   const keep = keeps(brain, new Map([...plan.items].map(([item, x]) => [item, x.keep])));
   const link = (item: string, seen: string[]): Link | null => {

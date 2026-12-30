@@ -52,8 +52,7 @@ export const carriers: Wisher = function* ({ k, x, people }) {
   // the places that stand want people first: one more would stay empty too
   const empty = p.role("relay").filter((q) => q.built && !p.def(q.build).carry && !p.land.isOutpost(q)).reduce((n, q) => n + Math.max(0, wantedOf(p.def(q.build), q) - k.crew(q)), 0);
   if (empty >= HABITS.lever.emptyPlaces) return;
-  // by what the city moves and how far (hauls.ts), as soon as it was watched; an army that walks about serves nothing
-  const flow = k.hauls.needed(), crewed = Math.max(2, Math.min(shops * k.porters, people * HABITS.act.porterShare, flow === undefined ? Infinity : Math.max(4, flow * HABITS.act.porterRoom)));
+  const crewed = Math.max(2, k.demand.carriers());
   // what the goals wait for lies in the workshops, more than was carried in an eighth of a day: too few carriers
   const stuck = k.outlook?.links.filter((l) => l.have < l.keep && l.shops > 0) ?? [], jam = stuck.reduce((n, l) => n + k.hauls.jam(l.item), 0) / Math.max(1, stuck.length);
   x.carriers = Math.max(0, crewed - porters, jam > HABITS.wish.jammed && porters < people * HABITS.wish.jamShare && !k.memory.rests("carriers", HABITS.wish.jamAgain) ? crewed * jam : 0) / crewed;

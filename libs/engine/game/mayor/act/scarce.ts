@@ -3,10 +3,9 @@
  * to get it from farther. The same table says who holds something for nothing (act/unstick.ts). More of a thing is
  * asked of the levers (means.ts, ways.ts): there is no second list of answers. No thing and no building has a rule here.
  */
-import { placesOf } from "../../conf.ts";
 import { inCapOf } from "../../goods/workshopStock.ts";
 import { outs } from "../../rules/lookup.ts";
-import type { BuildConfSet, Placed, Stack } from "../../types.ts";
+import type { Placed, Stack } from "../../types.ts";
 import { takesHands } from "../../work/handHelp.ts";
 import { missingInput } from "../../work/workshops.ts";
 import { spent } from "../know/chain.ts";
@@ -64,20 +63,6 @@ function* now(done: boolean): Steps<boolean> {
   return done;
 }
 
-/** The settings of these buildings for a while: who shares the people (crews.ts) respects them. */
-function hold({ b }: Ways, key: string, what: string, list: Placed[], set: (q: Placed) => BuildConfSet, seconds: number, gauge: () => number): Move {
-  return {
-    key,
-    what,
-    on: list.map((q) => q.id).join(),
-    gauge,
-    run: () => {
-      for (const q of list) b.holds.set(q.id, { set: set(q), until: b.p.s.time + seconds }), b.setting(q.id, {});
-      return now(true);
-    },
-  };
-}
-
 /** What was found stays in the bag until what waits for it is paid. */
 function* keep({ b }: Ways, item: string, n: number, work: () => Steps<unknown>): Steps<boolean> {
   const { p } = b, before = p.held(item);
@@ -90,23 +75,12 @@ function* keep({ b }: Ways, item: string, n: number, work: () => Steps<unknown>)
 
 // ---------- 1. free it ----------
 
-/** A place of it he shut himself: opened before anything else. */
-const closed: Lever = function* (w, { item }) {
-  const { b } = w, { p } = b;
-  if (!item || !w.free()) return;
-  const list = makersOf(b, item).filter((q) => q.built && q.conf?.off && !b.demand.full(q));
-  const there = () => list.reduce((n, q) => n + b.atWork(q), 0);
-  if (list.length) yield hold(w, `open ${item}`, `rouvre ce qui fait ${name(w, item)}`, list, (q) => ({ off: false, crew: placesOf(p.def(q.build), q), priority: 2 }), HABITS.act.wayProof, there);
-};
-
 /** It lies somewhere, somebody holds it far away, it is promised to others, others eat it. */
 const holders: Lever = function* (w, { item, n }) {
   if (!item) return;
   const { b } = w, { p } = b, have = () => p.have(item), want = Math.max(n, 2);
   const lies = p.s.placed.filter((q) => q.built && Hands.in(q.store, item) > 0 && !p.depots().includes(q));
   if (lies.length) yield { key: `fetch ${item}`, what: `va chercher ${name(w, item)}`, on: lies.map((q) => q.id).join(), gauge: () => Math.max(p.held(item), have()), run: () => keep(w, item, want, () => p.take(item, want, lies)) };
-  const pickers = makersOf(b, item).filter((q) => q.built && p.def(q.build).extractor && p.crew(q.id).some((z) => z.carry?.id === item));
-  if (pickers.length) yield hold(w, `call ${item}`, `rappelle ceux qui portent ${name(w, item)}`, pickers, () => ({ off: true }), HABITS.act.wayCall, have);
   const orders = p.s.placed.filter((q) => q.grow?.order && !q.grow.order.paid?.length && q.grow.grown.length > 0 && owes(w, q, item));
   const saved = [...b.memory.savings].filter(([, s]) => s.cost.some((c) => c.id === item));
   if (orders.length || saved.length) {
@@ -122,19 +96,11 @@ const holders: Lever = function* (w, { item, n }) {
       },
     };
   }
-  const rivals = p.s.placed.filter((q) => q.built && !q.conf?.off && p.def(q.build).workshop?.in.some((c) => c.id === item) && !outs(p.def(q.build), item));
-  if (rivals.length) yield hold(w, `rivals ${item}`, `arrête ceux qui prennent ${name(w, item)}`, rivals, () => ({ off: true }), HABITS.act.wayProof, have);
 };
 
 /** Does the order of this quarter wait for it? */
 const owes = ({ b }: Ways, q: Placed, item: string): boolean =>
   q.grow!.order!.units.some((u) => b.p.def(q.build).grows!.kinds.find((k) => k.id === u.kind)?.cost?.some((c) => c.id === item));
-
-/** Posts that go on although the city keeps all it may of what they make: their hands, room, power and carriers are held for nothing. */
-const gluts: Lever = function* (w) {
-  const { b } = w, list = b.p.s.placed.filter((q) => q.built && !q.conf?.off && b.p.crew(q.id).length > 0 && b.demand.full(q));
-  if (list.length) yield hold(w, "gluts", "arrête ceux qui font ce qui déborde", list, () => ({ off: true }), HABITS.know.review, () => b.free());
-};
 
 /** Quarters that never started and have nothing on order: their ground is held for nothing. */
 const hollow: Lever = function* (w) {
@@ -143,12 +109,6 @@ const hollow: Lever = function* (w) {
   for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part && !p.quarters.state(x).started && !p.quarters.state(x).ordered && !p.land.isOutpost(x))) {
     yield { key: `hollow ${q.id}`, what: `enlève un quartier qui ne sert à rien (${p.def(q.build).name})`, on: `${q.id}`, gauge: () => -p.s.placed.length, run: () => now(!p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) };
   }
-};
-
-/** Beds the mayor closed. */
-const shut: Lever = function* (w) {
-  const { b } = w, { p } = b, list = p.s.placed.filter((q) => b.daily.note.shut[q.id] !== undefined);
-  if (list.length) yield hold(w, "beds", "rouvre les lits fermés", list, () => ({ beds: null }), HABITS.know.review, () => b.beds());
 };
 
 // ---------- 2. more of it ----------
@@ -187,9 +147,8 @@ const hands: Lever = function* (w, { item, n }) {
   if (dry) yield { key: `feed ${item}`, what: `nourrit ${p.def(dry.q.build).name}`, on: `${dry.q.id} ${dry.no}`, gauge: made, run: () => feed(w, dry.q, dry.no) };
   const slow = shops.find((q) => takesHands(p.rules, p.def(q.build), q) && !missingInput(q, p.def(q.build).workshop!));
   if (slow) yield { key: `help ${item}`, what: `aide ${p.def(slow.build).name}`, on: `${slow.id}`, gauge: made, run: () => p.help(slow, HABITS.every.help) };
-  const thin = live.filter((q) => q.conf?.off || b.crew(q) < placesOf(p.def(q.build), q) || q.enough);
-  const stop = (q: Placed) => p.def(q.build).workshop || p.def(q.build).extractor ? { stopAt: Math.max(q.conf?.stopAt ?? 0, 2 * have() + want) } : {};
-  if (thin.length) yield hold(w, `staff ${item}`, `met du monde pour ${name(w, item)}`, thin, (q) => ({ off: false, crew: placesOf(p.def(q.build), q), priority: 2, ...stop(q) }), HABITS.act.wayProof, made);
+  // the plan of the posts puts its chain first at once
+  if (live.length && !b.posts.awaits(item)) yield { key: `staff ${item}`, what: `met du monde pour ${name(w, item)}`, on: live.map((q) => q.id).join(), gauge: made, run: () => (b.posts.await(item), now(true)) };
 };
 
 function* feed({ b }: Ways, q: Placed, item: string): Steps<boolean> {
@@ -234,14 +193,14 @@ const wider: Lever = function* ({ b }) {
 
 /** For each sort: free it, more of it, from farther. */
 export const SCARCE: Record<Scarce, { name: string; ladder: [Lever[], Lever[], Lever[]] }> = {
-  goods: { name: "matière", ladder: [[closed, holders], [hands, answer], [patch]] },
-  room: { name: "place en réserve", ladder: [[gluts], [answer], [wider]] },
-  shop: { name: "place d'atelier", ladder: [[closed, hollow], [answer], [wider]] },
-  hands: { name: "bras", ladder: [[closed, gluts], [hands, answer], []] },
-  beds: { name: "lits", ladder: [[shut], [answer], [wider]] },
+  goods: { name: "matière", ladder: [[holders], [hands, answer], [patch]] },
+  room: { name: "place en réserve", ladder: [[], [answer], [wider]] },
+  shop: { name: "place d'atelier", ladder: [[hollow], [answer], [wider]] },
+  hands: { name: "bras", ladder: [[], [hands, answer], []] },
+  beds: { name: "lits", ladder: [[], [answer], [wider]] },
   ground: { name: "terrain", ladder: [[hollow], [], [wider]] },
   ore: { name: "gisement", ladder: [[], [answer], [seat, patch]] },
-  power: { name: "courant", ladder: [[gluts], [answer], [wider]] },
-  carriers: { name: "porteurs", ladder: [[gluts], [answer], []] },
+  power: { name: "courant", ladder: [[], [answer], [wider]] },
+  carriers: { name: "porteurs", ladder: [[], [answer], []] },
   knowledge: { name: "savoir", ladder: [[holders], [answer], []] },
 };

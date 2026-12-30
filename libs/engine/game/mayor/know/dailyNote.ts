@@ -66,6 +66,8 @@ export interface DailyNote {
   /** The longest walks between two places: their ids, and the time walked (shortcuts.ts). */
   trips: [number, number, number][];
   trades: Record<string, TradeTime>;
+  /** Pieces one person brought in a minute, at a post that had its matter, averaged over the reviews. */
+  yields?: Record<string, number>;
   /** Pieces of each thing the city made in a second. */
   flow: Record<string, number>;
   /** Seconds the people of each quarter waited for carriers. */

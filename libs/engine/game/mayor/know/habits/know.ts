@@ -57,10 +57,8 @@ export const KNOW = {
   idleStreet: N,
   /** Minutes a research takes before the workshop it opens. */
   studyMinutes: N,
-  /** Researches of the next age looked at, and the least and the most a town is believed to do of its ideal pace. */
+  /** Researches of the next age looked at. */
   nextStudies: N,
-  slowest: N,
-  fastest: N,
   /** The people of a trade that wait for one reason, from this share of them on: that is the cause. */
   causeShare: N,
   /** Pieces in the reserves with which a workshop that lacks them waits for carriers. */

@@ -18,7 +18,7 @@ Verdict : gain, perte, mixte, non prouvé.
 | Vitesse | longues recherches coupées (0eb41f529) | jusqu'à 12 s de réflexion | 1,2 à 2,4 s | gain |
 | Postes | ce que l'objectif attend reste ouvert (f7d42b33d) | tournée 4 | vallée et mer à l'âge 6, montagne bloquée, gens sans travail de retour | mixte |
 | Lieux | un seul état par quartier ; un refus ne vaut que pour un minerai ; pas de quartier de mines sans sa mine | montagne bloquée au charbon (tournées 3 et 5) | petite tournée : le charbon passe dans les deux parties bloquées, le cuivre dans celle de la tournée 5 | gain en petite tournée |
-| Postes | le plan des postes, tiré des buts (`maire-plan-des-postes.md`) | tout ce qui balance | attendu : plus aucun va-et-vient, plus d'atelier attendu fermé | en cours |
+| Postes | un plan des postes tiré des buts, un seul écrivain (`know/posts.ts`) | réglages qui balancent, postes attendus fermés | banc 12 → 0 ; 6 reprises de 24 min : retours A-B-A d'arrêt, de fermeture et de priorité divisés par 5 environ ; quêtes mieux sur 4, pareil sur 1, moins sur 1 | gain sur reprises courtes, grande tournée à faire |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

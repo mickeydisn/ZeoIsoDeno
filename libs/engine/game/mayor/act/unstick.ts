@@ -3,7 +3,7 @@
  * wish lacks, what holds the age back) and no more of it for minutes: the chain is walked down to what runs short
  * (scarce.ts), and for each sort, in order: free it, have more of it, get it from farther, and at last change goal. A
  * step that failed is tried again only when what it depended on has changed (know/aside.ts). At each review the same
- * table takes back what is held for nothing, and tells which ore will lack.
+ * table takes back the ground held for nothing, and tells which ore will lack.
  */
 import { kindOf, unitsOf } from "../../growing/lookup.ts";
 import type { ObjectiveDef, Stack } from "../../types.ts";
@@ -194,7 +194,6 @@ export class Unstick {
     const last = shorts[0], act = x.act?.replace(/ \(.*\)$/, "");
     if (act) memory.leave(act, last.item);
     for (const [key] of memory.savings) if (act && key.endsWith(`|${act}`)) memory.savings.delete(key);
-    b.holds.clear();
     p.saves = [];
     why.push(act ? `changer : ${act} laissé de côté` : "changer : c'est la quête, les autres souhaits passent devant");
     const what = last.item ? `${SCARCE[last.kind].name} (${last.item})` : SCARCE[last.kind].name;
@@ -214,7 +213,7 @@ export class Unstick {
     if (moved) b.memory.failed.drop(trial.move.key), this.moved(trial.name);
     else {
       b.memory.failed.put(trial.move.key, trial.move.on);
-      if (trial.move.gauge() <= trial.before) b.holds.clear(), b.p.saves = [];
+      if (trial.move.gauge() <= trial.before) b.p.saves = [];
     }
     this.trial = null;
   }
@@ -224,13 +223,11 @@ export class Unstick {
   /** One thing held for nothing is taken back at each review. */
   private *waste(): Steps<boolean> {
     const { b } = this;
-    for (const kind of ["hands", "shop"] as const) {
-      for (const lever of SCARCE[kind].ladder[0]) {
-        for (const move of lever(this.w, { kind, n: 1 })) {
-          if (b.memory.failed.holds(move.key, move.on) || !(yield* move.run())) continue;
-          this.tell({ at: b.p.s.time, why: "gaspillage", what: move.what, worth: 0, done: true });
-          return true;
-        }
+    for (const lever of SCARCE.shop.ladder[0]) {
+      for (const move of lever(this.w, { kind: "shop", n: 1 })) {
+        if (b.memory.failed.holds(move.key, move.on) || !(yield* move.run())) continue;
+        this.tell({ at: b.p.s.time, why: "gaspillage", what: move.what, worth: 0, done: true });
+        return true;
       }
     }
     return false;

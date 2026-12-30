@@ -71,7 +71,6 @@ export class Brain {
     this.wishes = config?.wishes && new Set(config.wishes);
     this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), this.wishes);
     this.unstick = new Unstick({ b: know, means: this.needs.means, out: this.out, free: () => !this.ordered }, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
-    know.reviewed = () => this.crews.review();
     p.quarters.pulls = (def) => pulls(know, def);
     p.quarters.feeds = (kind) => feeds(know, kind);
     p.quarters.missed = (act) => know.memory.missed(act);

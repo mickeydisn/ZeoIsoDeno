@@ -54,8 +54,11 @@ export class Daily {
   /** Time walked between two places, there and back. */
   private walked = new Map<string, { a: Placed; b: Placed; time: number }>();
 
-  /** `raws`: the raw things the city needs; `reviewed`: called once the needs are known. */
-  constructor(private p: Hands, private raws: () => string[], private reviewed: () => void) {
+  /** Seconds the people of each thing were at their posts with their matter (posts.ts reads the yield). */
+  private had: Record<string, number> = {};
+
+  /** `raws`: the raw things the city needs. */
+  constructor(private p: Hands, private raws: () => string[]) {
     this.asides = new Asides(() => p.s.time, () => this.note.unsure);
   }
 
@@ -162,6 +165,8 @@ export class Daily {
       const doing: Doing = state === "rest" ? "rest" : !job && state !== "walk" && state !== "work" ? "free" : state === "stuck" ? "wait" : state;
       this.doing[doing] += dt;
       if (!job) continue;
+      const def = this.p.def(job.build), item = def.tableOf ? undefined : def.extractor?.item ?? def.workshop?.out[0].id;
+      if (item && doing !== "wait" && doing !== "free") this.had[item] = (this.had[item] ?? 0) + dt;
       if (doing === "work") this.trade(job.build).work += dt;
       const work = root(z.job);
       if (doing === "work" && work) this.worked[work.id] = (this.worked[work.id] ?? 0) + dt;
@@ -237,6 +242,11 @@ export class Daily {
     const made = { ...s.stats.produced }, since = Math.max(1, s.time - this.note.at), before = this.made;
     const flow = before ? Object.fromEntries(Object.entries(made).map(([k, n]) => [k, (n - (before[k] ?? 0)) / since])) : this.note.flow;
     this.made = made;
+    const yields = { ...this.note.yields };
+    for (const [item, seconds] of Object.entries(this.had)) {
+      const seen = before ? 60 * ((made[item] ?? 0) - (before[item] ?? 0)) / seconds : 0;
+      if (seen > 0 && seconds > 60) yields[item] = (yields[item] ?? seen) + 0.3 * (seen - (yields[item] ?? seen));
+    }
     const walks = [...this.walked.values()].sort((x, y) => y.time - x.time).slice(0, 40);
     for (const { a, b, time } of walks) {
       const way = span(a.id, b.id), line = Math.hypot(a.x - b.x, a.y - b.y) * HABITS.know.straight;
@@ -257,7 +267,7 @@ export class Daily {
     this.asides.before = this.note.unsure;
     this.note = {
       at: s.time, turn, needs: needs.filter((n) => n.share >= HABITS.know.needLeast).sort((a, b) => b.share - a.share).slice(0, HABITS.know.needsKept),
-      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - HABITS.know.idleStreet), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {},
+      doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - HABITS.know.idleStreet), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {}, yields,
     };
     this.costs.clear();
     this.walked.clear();
@@ -265,6 +275,6 @@ export class Daily {
     this.held = {};
     this.worked = {};
     this.doing = nothing();
-    this.reviewed();
+    this.had = {};
   }
 }
