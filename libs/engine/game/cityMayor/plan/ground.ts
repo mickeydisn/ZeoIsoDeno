@@ -73,7 +73,6 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
   const known = sight(s, rules), ground = view?.growLand?.(s), ways = Object.entries(s.paths);
   yield;
   const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...ways.filter(([, v]) => ridden(v)).map(([k]) => k), ...Object.keys(s.canals ?? {}), ...monoTaken(s)]);
-  for (const p of s.placed) for (const k of Object.keys(p.over ?? {})) taken.add(k);
   // a street goes over the water once the bridges are known
   const crosses = bridgeCost(s, rules) !== undefined;
   yield;
