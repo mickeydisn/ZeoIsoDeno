@@ -8,6 +8,8 @@ import { byId, h } from "../../../libs/web/dom.ts";
 import { growConfigs } from "../../../libs/web/growConfigs.ts";
 import { mountDetail, showDetail, useDetail } from "./pages/detail.ts";
 import { makeGuide, readFiles } from "./pages/guide.ts";
+import { useSoundFiles } from "./inventory/all.ts";
+import { useSheets } from "./inventory/sprite.ts";
 import { quartersOf } from "./blocks/inventory.ts";
 import { type Page, pagesOf } from "./pages/pages.ts";
 import { rebuildButton } from "./pages/rebuild.ts";
@@ -83,6 +85,9 @@ async function start() {
   mountAppNav("quarter-inventory");
   const { entries } = await configClient.list("game-rules"), files = Object.fromEntries(entries.map((e) => [e.name, e.value])), read = readFiles(files);
   if (read.problems.length) console.warn("Game rules:", read.problems);
+  const [sheets, sounds] = await Promise.all([configClient.list("asset-manager"), configClient.list("game-sounds")]);
+  useSheets(Object.fromEntries(sheets.entries.map((e) => [e.name, e.value])));
+  useSoundFiles(Object.fromEntries(sounds.entries.map((e) => [e.name, e.value])));
   const guide = makeGuide(files, await growConfigs(...quartersOf(read.rules).map((q) => q.config)));
   pages = pagesOf(guide);
   useDetail(guide, ask);

@@ -39,7 +39,7 @@ export function itemsOf(rules: Rules, ages: ReadonlyMap<string, number>): ItemEn
 
   for (const i of found) {
     for (const s of i.sources) {
-      if (s.kind === "hand") add("made", i.id, { kind: "hand", label: s.label.includes(" · ") ? `Récolte : ${s.label.split(" · ").slice(1).join(" · ")}` : s.label.includes("(à trouver)") ? s.label : "Récolte à la main" });
+      if (s.kind === "hand") add("made", i.id, { kind: "hand", label: s.label.includes(" · ") && !s.label.includes("vox_") ? `Récolte : ${s.label.split(" · ").slice(1).join(" · ")}` : s.label.includes("(à trouver)") ? s.label : "Récolte à la main" });
       else if (s.kind === "recipe") add("made", i.id, { kind: "recipe", label: s.label, ref: s.ref, items: recipes.get(s.ref!)?.in });
       else add("made", i.id, { kind: "build", label: s.label, ref: s.ref, items: s.kind === "workshop" ? builds.get(s.ref!)?.workshop?.in : [] });
     }

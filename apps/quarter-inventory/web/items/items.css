@@ -31,3 +31,7 @@ button.ref:hover, a.ref:hover { border-color: var(--accent); }
 .col-head { top: 0; color: var(--muted); font-size: 12px; text-align: center; }
 .more-note { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
 .more-note.none { border: 1px dashed var(--out); border-radius: 8px; color: var(--out); }
+.item-card .sprite, .ref .sprite { flex: none; }
+.sprites { display: flex; flex-wrap: wrap; gap: 8px; }
+.refs.wrap { flex-direction: row; flex-wrap: wrap; }
+button.play { align-self: flex-start; min-width: 140px; }

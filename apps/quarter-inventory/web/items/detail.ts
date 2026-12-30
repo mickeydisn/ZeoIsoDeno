@@ -1,5 +1,6 @@
 /** The sheet of one item: its chain, who makes it, what it serves, who waits for it. */
 import { h } from "../../../../libs/web/dom.ts";
+import { ofItem } from "../inventory/sheet.ts";
 import type { Guide } from "../pages/guide.ts";
 import { badge, quiet } from "../pages/ui.ts";
 import type { ItemEntry, Link } from "./analysis.ts";
@@ -29,7 +30,8 @@ function about(g: Guide, e: ItemEntry, go: (id: string) => void) {
     part("Recherches", research, "", "Aucune recherche."),
     part("Autres usages", e.used.filter((l) => l.kind === "other"), "", "Aucun autre."),
     part("Villages, commandes et objectifs", e.asked, "contre", "Personne ne le demande."),
-  ];
+    ofItem(g, e.id, go),
+  ].filter((x) => x !== null);
 }
 
 export function itemSheet(g: Guide, id: string, go: (id: string) => void): { name: string; body: () => Node[] } | undefined {

@@ -165,6 +165,8 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
       }
     }
   }
+  // a research may hand tools over at once (ownedTools of land/terraform.ts)
+  for (const u of rules.unlocks) for (const tool of u.effects.tools ?? []) gives(tool, { needs: [key("unlock", u.id)] });
   // a plan of the capsule gives a research at once
   for (const o of rules.orders ?? []) {
     add(key("order", o.id), { needs: [`auto:${o.item}`], age: o.age });
