@@ -31,21 +31,23 @@ async function start(name: string, ended: () => void): Promise<() => void> {
   return () => (clearInterval(timer), stage.stop(0.5));
 }
 
-export function playButton(name: string): HTMLElement {
+/** `small`: the round button of a card, a sign only. */
+export function playButton(name: string, small = false): HTMLElement {
   let mine: (() => void) | null = null;
-  const button = h("button", { type: "button", class: "play" }, "Écouter");
-  const rest = () => (button.textContent = "Écouter", mine = null);
+  const [play, halt_, wait, bad] = small ? ["▶", "■", "…", "!"] : ["▶ Écouter", "■ Arrêter", "Préparation…", "Lecture impossible"];
+  const button = h("button", { type: "button", class: small ? "play small" : "play", title: "Écouter", attrs: { "aria-label": "Écouter" } }, play);
+  const rest = () => (button.textContent = play, mine = null);
   button.onclick = async () => {
     const was = mine;
     stop?.(), stop = null;
     if (was) return rest();
-    button.textContent = "Préparation…";
+    button.textContent = wait;
     const halt = await start(name, rest).catch((e) => void console.warn(e));
-    if (!halt) return button.textContent = "Lecture impossible";
-    button.textContent = "Arrêter";
+    if (!halt) return button.textContent = bad;
+    button.textContent = halt_;
     stop = mine = () => (halt(), rest());
-    // the sheet closed: silence
-    const watch = setInterval(() => button.isConnected && button.closest("dialog")?.open ? 0 : (clearInterval(watch), mine?.()), 300);
+    // the card gone or its sheet closed: silence
+    const watch = setInterval(() => button.isConnected && button.closest("dialog")?.open !== false ? 0 : (clearInterval(watch), mine?.()), 300);
   };
   return button;
 }

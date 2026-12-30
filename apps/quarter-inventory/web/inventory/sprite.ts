@@ -1,4 +1,5 @@
 /** A drawing of a sheet of the game, moving when the sheet has several frames of it. */
+import { applySufix } from "@iso-engine/asset/sufix.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import type { Pic } from "./thing.ts";
 
@@ -30,13 +31,19 @@ export function sprite(p: Pic | undefined, size: number): HTMLElement {
   if (!cfg || !image) return canvas;
   const { imgWidth: w, imgHeight: hh } = cfg, frames = image.frames ?? 1, y = ((image.row ?? 0) + (cfg.imgType === "anim" ? FACING : 0)) * hh;
   void load(cfg.src).then((img) => {
-    const x = (f: number) => ((image.col ?? 0) + f) * w;
-    // the empty margin round the drawing is left out, the same for every frame
+    // the frames side by side, in the colours of the land; then the empty margin round the drawing is left out, the same for every frame
+    const strip = document.createElement("canvas");
+    strip.width = w * frames, strip.height = hh;
+    const a = strip.getContext("2d", { willReadFrequently: true })!;
+    for (let f = 0; f < frames; f++) a.drawImage(img, ((image.col ?? 0) + f) * w, y, w, hh, f * w, 0, w, hh);
+    const tinted = a.getImageData(0, 0, strip.width, hh);
+    if (applySufix(tinted.data, p!.filter)) a.putImageData(tinted, 0, 0);
+    // one picture of them all, for the margin
     const all = document.createElement("canvas");
     all.width = w, all.height = hh;
-    const a = all.getContext("2d")!;
-    for (let f = 0; f < frames; f++) a.drawImage(img, x(f), y, w, hh, 0, 0, w, hh);
-    const data = a.getImageData(0, 0, w, hh).data;
+    const o = all.getContext("2d")!;
+    for (let f = 0; f < frames; f++) o.drawImage(strip, f * w, 0, w, hh, 0, 0, w, hh);
+    const data = o.getImageData(0, 0, w, hh).data;
     let x0 = w, y0 = hh, x1 = 0, y1 = 0;
     for (let i = 3; i < data.length; i += 4) {
       if (data[i] < 20) continue;
@@ -45,7 +52,7 @@ export function sprite(p: Pic | undefined, size: number): HTMLElement {
     }
     if (x1 <= x0) return;
     const k = Math.min(1, size / (x1 - x0), size / (y1 - y0)), dw = (x1 - x0) * k, dh = (y1 - y0) * k, ctx = canvas.getContext("2d")!;
-    const draw = (f: number) => (ctx.clearRect(0, 0, size, size), ctx.drawImage(img, x(f) + x0, y + y0, x1 - x0, y1 - y0, (size - dw) / 2, size - dh, dw, dh));
+    const draw = (f: number) => (ctx.clearRect(0, 0, size, size), ctx.drawImage(strip, f * w + x0, y0, x1 - x0, y1 - y0, (size - dw) / 2, size - dh, dw, dh));
     draw(0);
     if (frames < 2) return;
     let f = 0, seen = false;

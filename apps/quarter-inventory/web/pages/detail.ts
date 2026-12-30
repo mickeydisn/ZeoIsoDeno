@@ -8,6 +8,11 @@ import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts
 import { assetDetail } from "../blocks/assets.ts";
 import { thingSheet } from "../inventory/sheet.ts";
 import { itemSheet } from "../items/detail.ts";
+import { itemRef, linkRef, refView } from "../items/links.ts";
+import { entriesOf } from "../items/page.ts";
+import { seeIn, type SeeLink, thingLinks } from "../../../../libs/web/view/links.ts";
+import { allTiles } from "../blocks/tiles.ts";
+import { tileLayer } from "@iso-engine/generator/building/config/model.ts";
 import type { Guide, GuideBlock } from "./guide.ts";
 import { icon, sortIcon } from "./icons.ts";
 import {
@@ -209,6 +214,37 @@ function facts(e: Entry): HTMLElement {
   );
 }
 
+/** The building-config files as written: the kit of each tile. */
+let files: Record<string, { layers?: Record<string, { kit3d?: { kit: string } }> } | undefined> = {};
+export const useKits = (all: Record<string, unknown>) => void (files = all as typeof files);
+
+/** The objects the block asks, makes or is paid with: each opens its sheet of the inventory. */
+function itemsSection(b: GuideBlock): Node | null {
+  const mine = (list: Parameters<typeof linkRef>[1][]) => list.some((l) => (l.kind === "build" || l.kind === "recipe") && linkRef(g, l).open === b.id);
+  const cost = new Set((b.kind?.cost ?? b.work?.cost ?? []).map((s) => s.id));
+  const part = (title: string, ids: string[]) => ids.length ? [h("h4", {}, title), h("div", { class: "refs wrap" }, ...ids.map((id) => refView(itemRef(g, id), go)))] : [];
+  const all = entriesOf(g);
+  const parts = [
+    ...part("Fabrique", all.filter((e) => mine(e.made)).map((e) => e.id)),
+    ...part("Utilise", all.filter((e) => !cost.has(e.id) && mine(e.used)).map((e) => e.id)),
+    ...part("Coûte", all.filter((e) => cost.has(e.id)).map((e) => e.id)),
+  ];
+  return parts.length ? section("Objets", ...parts) : null;
+}
+
+/** The other apps that show this block. */
+function elsewhere(e: Entry): Node | null {
+  if (e.label) return seeIn([["Voxel Building", thingLinks.voxel(e.label.replace(/^bld_/, ""))]]);
+  const name = e.quarter.config, layers = files[name]?.layers ?? {}, cfg = configs.get(name), mine = new Set(e.tiles);
+  const tiles = cfg ? allTiles(cfg).filter((t) => mine.has(t.name!)).map(tileLayer) : [];
+  const kits = [...new Set(tiles.flatMap((t) => layers[t]?.kit3d?.kit ?? []))];
+  return seeIn([
+    ["Building Config (le quartier)", thingLinks.config(name)],
+    ["Voxel Building (le quartier)", thingLinks.wave(name)],
+    ...kits.map((k): SeeLink => [`Kit ${k}`, thingLinks.kit(k)]),
+  ]);
+}
+
 /** The block or the drawing an address names. */
 const found = (id: string): { id: string; name: string; b?: GuideBlock; e?: Entry } | undefined => {
   const b = g.blocks.find((x) => x.id === id), e = b?.entry ?? entries.find((x) => x.id === id);
@@ -240,7 +276,7 @@ function render(id: string) {
       h("h2", { id: "detail-name" }, piece?.name ?? x!.name),
       button("close", "Fermer", () => go("")),
     ),
-    piece ? h("div", { class: "sheet-body" }, ...piece.body(() => redrawn(() => render(id)))) : h("div", { class: "sheet-body" }, x!.b ? rulesSection(x!.b) : h("p", { class: "placing" }, "Un dessin qu’aucune règle ne pose à lui seul : le départ d’un quartier, un second dessin d’un bloc, ou un dessin en réserve."), h("div", { id: "d-drawing" }, ...x!.e ? drawing(x!.e) : [])),
+    piece ? h("div", { class: "sheet-body" }, ...piece.body(() => redrawn(() => render(id)))) : h("div", { class: "sheet-body" }, ...[x!.b ? rulesSection(x!.b) : h("p", { class: "placing" }, "Un dessin qu’aucune règle ne pose à lui seul : le départ d’un quartier, un second dessin d’un bloc, ou un dessin en réserve."), x!.b ? itemsSection(x!.b) : null, x!.e ? elsewhere(x!.e) : null, h("div", { id: "d-drawing" }, ...x!.e ? drawing(x!.e) : [])].filter((n) => n !== null)),
   );
 }
 

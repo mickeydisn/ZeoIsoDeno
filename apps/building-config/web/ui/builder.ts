@@ -4,6 +4,7 @@
  * unit per action, each with an optional place). An outpost or a dungeon is drawn as the game draws it, step by step, grown
  * from its actions too. The list is a try: it is not saved, and another building starts from its preset.
  */
+import { seeIn, thingLinks } from "../../../../libs/web/view/links.ts";
 import { assembleBuilding } from "@iso-engine/generator/building/assemble/assemble.ts";
 import type { BuildingRecipe } from "@iso-engine/generator/building/assemble/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
@@ -84,7 +85,9 @@ export class Builder {
   settings(): (Node | null)[] {
     const out = this.outcome();
     if (out.kind === "none") return [];
-    return [growSection(this)];
+    const name = this.studio.current;
+    const links = out.kind === "quarter" ? seeIn([["Le jeu, âge par âge", thingLinks.quarter(name)], ["Voxel Building", thingLinks.wave(name)]]) : null;
+    return [links, growSection(this)];
   }
 
   /** The picture of the open building or place, with its one-line message. */

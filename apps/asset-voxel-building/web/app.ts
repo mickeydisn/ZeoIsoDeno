@@ -22,6 +22,7 @@ type SheetWish = ReturnType<typeof ruleModels>[number];
 export class VoxelBuildingApp {
   /** The voxel models, and everything the list shows: them and what the games draw another way. */
   buildings: SingleBuilding[] = [];
+  rules: RulesFiles = {};
   items: Item[] = [];
   /** The game chosen: it filters the list. */
   readonly filter = new GameFilter(() => this.gameChanged());
@@ -41,6 +42,7 @@ export class VoxelBuildingApp {
       const state = await fetchJson<{ rules: RulesFiles; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[]; groups: TypeAssetGroupConfig[]; waves: Wave[] }>("./api/state", { cache: "no-store" });
       // the colours and numbers on disk, so the drawing is the one the export writes
       for (const [id, value] of Object.entries(state.edits)) setEdit(id, checkEdit(value).conf);
+      this.rules = state.rules;
       this.buildings = singleBuildings(state.rules);
       this.exported = new Map(Object.entries(state.exported));
       this.sheets = new Map(state.sheets.map((s) => [s.model, s]));
@@ -107,6 +109,8 @@ export class VoxelBuildingApp {
     this.list.render();
     this.stage.show(this.item());
     this.refresh();
+    // a link to what the game chosen does not use: every game, so the list has it
+    if (!this.filter.shows(this.item().games)) this.filter.set("all");
   }
 
   /** The panel on the right, again. */

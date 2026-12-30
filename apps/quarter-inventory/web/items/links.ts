@@ -33,7 +33,7 @@ export function linkRef(g: Guide, l: Link): Ref {
   }
   if (l.kind === "research") {
     const r = g.researches.get(l.ref ?? "");
-    return { key, name, pic: () => r?.blocks[0] ? blockPic(g, r.blocks[0], "mini") : sign("research")(), href: r ? page(r.age, "recherches") : undefined };
+    return { key, name, pic: () => r?.blocks[0] ? blockPic(g, r.blocks[0], "mini") : sign("research")(), href: r ? `${page(r.age, "recherches")}&savoir=${encodeURIComponent(r.u.id)}` : undefined };
   }
   if (l.kind === "village") {
     const v = villagesOf(g).find((x) => x.id === l.ref);

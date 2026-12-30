@@ -5,6 +5,8 @@ import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 export interface Pic {
   sheet: string;
   label: string;
+  /** The colours the land gives it: the text after "#" of its key. */
+  filter?: string;
 }
 
 export interface Thing {

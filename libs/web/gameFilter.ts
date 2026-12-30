@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The game selector of the asset tools, and the badges that say which games use an asset. The choice is kept in the
- * address (?game=game-iso2), so a link opens the tool on one game. What each game uses comes from the server of the
+ * address (?game=all: every asset; nothing: Iso game 2, what the game really uses). What each game uses comes from the server of the
  * tool (<api>/games: libs/server/asset/gameUse.ts).
  *
  *   const filter = new GameFilter(() => list.render());
@@ -20,14 +20,15 @@ const names = new Map<string, string>(APP_LINKS.map((a) => [a.id, a.name]));
 export const gameName = (id: GameId): string => names.get(id) ?? id;
 
 const PARAM = "game";
+const DEFAULT: GameChoice = "game-iso2";
 export function choiceIn(search: string): GameChoice {
   const asked = new URLSearchParams(search).get(PARAM);
-  return GAMES.find((g) => g === asked) ?? "all";
+  return asked === "all" ? "all" : GAMES.find((g) => g === asked) ?? DEFAULT;
 }
-/** `href` with the choice written in it ("all": nothing), the rest of the address kept. */
+/** `href` with the choice written in it (the default: nothing), the rest of the address kept. */
 export function withChoice(href: string, choice: GameChoice): string {
   const url = new URL(href);
-  if (choice === "all") url.searchParams.delete(PARAM);
+  if (choice === DEFAULT) url.searchParams.delete(PARAM);
   else url.searchParams.set(PARAM, choice);
   return url.href;
 }

@@ -6,15 +6,30 @@ import { thing, type Thing } from "../inventory/thing.ts";
 type HarvestDef = Rules["harvest"][number];
 const TREES: Record<Species, string> = { oak: "Chêne", birch: "Bouleau", pine: "Pin", palm: "Palmier", dead: "Arbre mort", fruit: "Arbre fruitier" };
 const PLANTS: Record<string, string> = { "vox_tree_bush*": "Buisson", vox_tree_fern: "Fougère", vox_tree_reed: "Roseau", "vox_cactus*": "Cactus", "vox_plant_bush*": "Arbuste", "vox_crops_bamboo*": "Bambou", "vox_crops_wheat*": "Blé sauvage", "vox_mushroom*": "Champignons", "vox_flower_*": "Fleurs", "": "Herbes" };
+/** A harvest rule without a label takes any plant of the sheet: the grass stands for it. */
+const ANY = "vox_grass*";
 const ORES: Record<string, string> = { stone: "pierre", coal: "charbon", iron: "fer", copper: "cuivre", clay: "argile", oil: "pétrole" };
 const LANDS: [string, string][] = [["grass", "Herbe"], ["dirt", "Terre"], ["sand", "Sable"], ["stone", "Pierre"], ["snow", "Neige"], ["water", "Eau"]];
 const FX: [id: string, name: string, when: string][] = [["smoke", "Fumée", "Sur les cheminées et les épaves."], ["fire", "Flammes", "Sur les feux."], ["dust", "Poussière", "Quand on casse de la pierre ou nivelle."], ["leaves", "Feuilles", "Quand on coupe une plante."], ["star", "Étoiles", "Fêtes et trouvailles."], ["steam", "Vapeur", ""], ["sparks", "Étincelles", ""], ["splash", "Éclaboussure", ""], ["rain", "Goutte de pluie", ""]];
 const SKY: Record<string, string> = { rain: "Pluie", fog: "Brouillard", snow: "Neige qui tombe" };
 const percent = (n: number) => `${Math.round(n * 100)} %`;
 
-export function nature(rules: Rules, itemAge: ReadonlyMap<string, number>, labelsOf: (sheet: string) => string[]): Thing[] {
+/** The labels the land of the game sows: how often, and in which colours. */
+function sown(items: readonly { key: string }[]) {
+  const out = new Map<string, Map<string, number>>();
+  for (const { key } of items) {
+    const [name, filter = ""] = key.split("#"), label = name.replace(/_(NE|NW|SE|SW)$/, ""), tints = out.get(label) ?? new Map<string, number>();
+    out.set(label, tints.set(filter, (tints.get(filter) ?? 0) + 1));
+  }
+  const n = (label: string) => [...out.get(label)?.values() ?? []].reduce((a, b) => a + b, 0);
+  return { n, tint: (label: string) => [...out.get(label) ?? []].sort((a, b) => b[1] - a[1])[0]?.[0] };
+}
+
+export function nature(rules: Rules, itemAge: ReadonlyMap<string, number>, labelsOf: (sheet: string) => string[], land: readonly { key: string }[] = []): Thing[] {
+  const map = sown(land);
   const name = (id: string) => rules.items.find((i) => i.id === id)?.name ?? id;
-  const match = (sheet: string, glob = "") => labelsOf(sheet).find((l) => glob.endsWith("*") ? l.startsWith(glob.slice(0, -1)) : glob ? l === glob : true);
+  // of the pictures a rule takes, the one the land sows the most
+  const match = (sheet: string, glob = ANY) => labelsOf(sheet).filter((l) => glob.endsWith("*") ? l.startsWith(glob.slice(0, -1)) : l === glob).sort((a, b) => map.n(b) - map.n(a))[0];
   const gives = (h: HarvestDef) => [h.gives, h.also, h.find, h.bonus].flatMap((s) => s ? [s.id] : []);
   const said = (h: HarvestDef) => [
     h.gives ? `Donne ${h.gives.n} ${name(h.gives.id)} en ${h.hits} coups.` : "Ne donne rien.",
@@ -39,7 +54,7 @@ export function nature(rules: Rules, itemAge: ReadonlyMap<string, number>, label
   });
   const plants = rules.harvest.filter((h) => (h.sheet === "VoxFlower" || (h.sheet === "VoxTree" && h.label && !h.label.startsWith("vox_tree_pine"))) && (h.label ?? "") in PLANTS).map((h) => {
     const label = match(h.sheet, h.label);
-    return harvested(`plante_${h.label ?? "herbe"}`, PLANTS[h.label ?? ""], "Plantes", h, "Sur les terres.", label ? [{ sheet: h.sheet, label }] : []);
+    return harvested(`plante_${h.label ?? "herbe"}`, PLANTS[h.label ?? ""], "Plantes", h, "Sur les terres.", label ? [{ sheet: h.sheet, label, filter: map.tint(label) }] : []);
   });
   const worlds = (rules.planets ?? []).map((p) => {
     const list = [...new Set((p.harvest ?? []).flatMap((h) => h.gives ? [h.gives.id] : []))];

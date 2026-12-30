@@ -36,9 +36,9 @@ Deno.test("what Iso game 2 shows has its sheet on disk: its models, its own vehi
 
 Deno.test("the game chosen is in the address, and nothing else of it is lost", () => {
   const href = withChoice("http://localhost/asset-voxel-building/#gare", "game-iso2");
-  assertEquals(href, "http://localhost/asset-voxel-building/?game=game-iso2#gare");
-  assertEquals([choiceIn(new URL(href).search), choiceIn("?game=other"), choiceIn("")], ["game-iso2", "all", "all"]);
-  assertEquals(withChoice(href, "all"), "http://localhost/asset-voxel-building/#gare");
+  assertEquals(href, "http://localhost/asset-voxel-building/#gare");
+  assertEquals([choiceIn(new URL(href).search), choiceIn("?game=other"), choiceIn("")], ["game-iso2", "game-iso2", "game-iso2"]);
+  assertEquals(withChoice(href, "all"), "http://localhost/asset-voxel-building/?game=all#gare");
 });
 
 Deno.test("an overlay is shown over its building", () => {

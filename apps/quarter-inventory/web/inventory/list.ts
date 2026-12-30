@@ -11,6 +11,8 @@ export interface Listed {
   age: number;
   pic: () => Node;
   flags: string[];
+  /** A button laid on the card, out of it: it does not open the sheet. */
+  act?: () => HTMLElement;
 }
 
 /** `word`: what one entry is called; `only`: the extra filters, by the flag they keep. */
@@ -19,9 +21,10 @@ export function inventory(g: Guide, all: Listed[], word: [string, string], only:
   const many = (n: number) => `${n} ${word[n > 1 ? 1 : 0]}`;
   const groups = [...new Set(all.map((e) => e.group))].map((name) => {
     const mine = all.filter((e) => e.group === name), count = h("small", {});
-    const cards = mine.map((e) =>
-      h("button", { type: "button", class: "item-card", dataset: { block: e.id } }, e.pic(), h("span", { class: "ref-text" }, h("span", {}, e.name), ...e.flags.map((f) => h("small", { class: "flag" }, f))))
-    );
+    const cards = mine.map((e) => {
+      const card = h("button", { type: "button", class: "item-card", dataset: { block: e.id } }, e.pic(), h("span", { class: "ref-text" }, h("span", {}, e.name), ...e.flags.map((f) => h("small", { class: "flag" }, f))));
+      return e.act ? h("div", { class: "item-acted" }, card, e.act()) : card;
+    });
     return { mine, cards, count, box: h("section", {}, h("h2", {}, name, " ", count), h("div", { class: "item-grid" }, ...cards)) };
   });
   const ages = [...new Set(all.map((e) => e.age).filter(Boolean))].sort((a, b) => a - b);

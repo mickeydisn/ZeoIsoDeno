@@ -11,10 +11,10 @@ import { thingsOf } from "./all.ts";
 
 export const UNUSED = "pas dans le jeu";
 
-const pic = (t: Thing, size: number): Node => t.sound ? h("span", { class: "sign-mini" }, icon("bonus")) : t.pics.length ? sprite(t.pics[0], size) : h("span", { class: "sign-mini" }, icon("map"));
+const pic = (t: Thing, size: number): Node => t.sound ? h("span", { class: "sign-mini" }, "▶") : t.pics.length ? sprite(t.pics[0], size) : h("span", { class: "sign-mini" }, icon("map"));
 
 export const thingList = (g: Guide, list: Thing[], word: [string, string]): Node =>
-  inventory(g, list.map((t) => ({ id: t.id, name: t.name, group: t.group, age: t.age, pic: () => pic(t, 56), flags: t.unused ? [UNUSED] : [] })), word, [UNUSED]);
+  inventory(g, list.map((t) => ({ id: t.id, name: t.name, group: t.group, age: t.age, pic: () => pic(t, 56), flags: t.unused ? [UNUSED] : [], act: t.sound ? () => playButton(t.sound!, true) : undefined })), word, [UNUSED]);
 
 function about(g: Guide, t: Thing, go: (id: string) => void): Node[] {
   const part = (title: string, list: Node[]) => list.length ? h("section", {}, h("h3", {}, title), h("div", { class: "refs wrap" }, ...list)) : null;

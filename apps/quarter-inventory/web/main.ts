@@ -6,9 +6,9 @@ import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { type ConfigChange, configClient } from "../../../libs/web/configClient.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
 import { growConfigs } from "../../../libs/web/growConfigs.ts";
-import { mountDetail, showDetail, useDetail } from "./pages/detail.ts";
+import { mountDetail, showDetail, useDetail, useKits } from "./pages/detail.ts";
 import { makeGuide, readFiles } from "./pages/guide.ts";
-import { useSoundFiles } from "./inventory/all.ts";
+import { useMapItems, useSoundFiles } from "./inventory/all.ts";
 import { useSheets } from "./inventory/sprite.ts";
 import { quartersOf } from "./blocks/inventory.ts";
 import { type Page, pagesOf } from "./pages/pages.ts";
@@ -28,6 +28,18 @@ function where(): { page: Page; tab: string; block: string } {
 }
 const address = (page: string, tab: string, block = "") => `?page=${page}&onglet=${tab}${block ? `&bloc=${encodeURIComponent(block)}` : ""}`;
 
+/** The savoir an address names, lit once. */
+let lit = "";
+function lightAsked() {
+  const id = at().get("savoir") ?? "";
+  if (id === lit) return;
+  lit = id;
+  const card = id ? document.querySelector<HTMLElement>(`.card[data-id="${CSS.escape(id)}"]`) : null;
+  if (!card) return;
+  card.scrollIntoView({ block: "center" });
+  if (card.getAttribute("aria-pressed") !== "true") card.click();
+}
+
 /** Draws what the address says; the page is made again only when it, or its tab, is another one. */
 function follow() {
   const { page, tab, block } = where(), key = `${page.id}/${tab}`;
@@ -44,6 +56,7 @@ function follow() {
     scrollTo(0, top);
   }
   showDetail(block);
+  lightAsked();
 }
 function visit(to: string) {
   history.pushState({ inside: true }, "", to);
@@ -85,13 +98,19 @@ async function start() {
   mountAppNav("quarter-inventory");
   const { entries } = await configClient.list("game-rules"), files = Object.fromEntries(entries.map((e) => [e.name, e.value])), read = readFiles(files);
   if (read.problems.length) console.warn("Game rules:", read.problems);
-  const [sheets, sounds] = await Promise.all([configClient.list("asset-manager"), configClient.list("game-sounds")]);
+  const [sheets, sounds, lands, buildings] = await Promise.all([configClient.list("asset-manager"), configClient.list("game-sounds"), configClient.list("generator-map"), configClient.list("building-config")]);
+  useKits(Object.fromEntries(buildings.entries.map((e) => [e.name, e.value])));
+  // the land of the game (game-iso2/web/js/play/main.ts)
+  useMapItems((lands.entries.find((e) => e.name === "bois-vallee")?.value as { items?: { items: { key: string }[] } } | undefined)?.items?.items ?? []);
   useSheets(Object.fromEntries(sheets.entries.map((e) => [e.name, e.value])));
   useSoundFiles(Object.fromEntries(sounds.entries.map((e) => [e.name, e.value])));
   const guide = makeGuide(files, await growConfigs(...quartersOf(read.rules).map((q) => q.config)));
   pages = pagesOf(guide);
   useDetail(guide, ask);
   mountDetail();
+  // a link from another app names a quarter by its config
+  const quarter = guide.quarters.find((q) => q.config === at().get("quartier"));
+  if (quarter) history.replaceState(null, "", address(`age${quarter.age}`, "quartiers"));
   follow();
   const back = sessionStorage.getItem("again");
   sessionStorage.removeItem("again");

@@ -7,7 +7,7 @@ import { ageColor, gainLine, itemPic, type Part, small } from "./ui.ts";
 import { blockGains, growthGains, number, researchGains, TYPE_WORDS } from "./words.ts";
 
 const cost = (g: Guide, list: readonly { id: string; n: number }[]) =>
-  h("span", { class: "cost" }, ...list.map((s) => h("span", { style: { "border-color": g.vials.has(s.id) ? ageColor(g.vials.get(s.id)!) : "var(--line)" }, title: `${s.n} ${g.item(s.id)}` }, itemPic(g, s.id), number(s.n))), list.length ? null : "offert");
+  h("span", { class: "cost" }, ...list.map((s) => h("span", { dataset: { block: `obj:${s.id}` }, style: { "border-color": g.vials.has(s.id) ? ageColor(g.vials.get(s.id)!) : "var(--line)" }, title: `${s.n} ${g.item(s.id)}` }, itemPic(g, s.id), number(s.n))), list.length ? null : "offert");
 
 /** The quarter a research goes into, or where else it counts. */
 function place(r: Research): [icon: string, text: string] {
@@ -87,6 +87,8 @@ export function researchView(g: Guide, age: number): HTMLElement {
   );
   let pinned: string | null = null;
   root.addEventListener("click", (e) => {
+    // an object of a price opens its sheet, the card stays as it was
+    if ((e.target as Element).closest("[data-block]")) return;
     const id = (e.target as Element).closest<HTMLElement>(".card[data-id]")?.dataset.id ?? null;
     light(root, svg, pinned = id === pinned ? null : id);
   });
