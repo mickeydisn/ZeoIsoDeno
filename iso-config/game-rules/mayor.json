@@ -110,6 +110,7 @@
         "nurseryFrom": 3,
         "patience": 300,
         "emptyPlaces": 3,
+        "shortPlaces": 4,
         "nurseries": 0.5,
         "replant": 1.5,
         "quiet": 3,

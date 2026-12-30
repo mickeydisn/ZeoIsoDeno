@@ -173,7 +173,6 @@ Joué ensuite dans les deux parties neuves : la vallée a terminé l'H6 avec ces
 - **Payée par morceaux** (`lengthen`, gardée dans la mémoire du maire) : une ligne qui coûte plus de 300 pièces d'une même matière se pose bout par bout. Si le terrain a changé entre-temps, tout est repris et remboursé.
 - **Navettes** (`lever/trains/shuttles.ts`) : ce qui compte est le débit multiplié par la distance, pas le nombre de porteurs occupés. `know/hauls.ts` `hands` en fait un nombre de porteurs épargnés. Une ligne est posée dès qu'elle en épargne 2 (`shuttleSpares`), à plus de 40 cases. Une réserve et ses deux meilleurs partenaires partagent une ligne quand le tracé existe. Six navettes au plus.
 - **Moins de porteurs** : le nombre vient du plan des postes (plus bas).
-- **Gens libres et porteurs** (`know/posts.ts`) : après tous les postes, ceux qui restent portent tant qu'un bien de la chaîne s'entasse ; sans place, un entrepôt de plus est souhaité.
 - **Moins d'habitants** (`wish/life.ts`) : au-delà de 30 personnes libres, les familles en route ne font plus construire de lits. Ceux qui sont déjà là sans lit en reçoivent un.
 - **Trains ×4** (règles `mono`) : 80 pièces par wagon, chargement ×4, 160 pièces aux ateliers d'un arrêt, un train plein (320) en attente à la mine.
 - **Le train d'abord** (`mono/pickup.ts`, `tripChoice.ts`) : sur un trajet de plus de 40 cases, les porteurs laissent au train une pleine charge et ne prennent que le surplus. Au-delà de 60 cases, chaque case compte double dans le choix d'un trajet.

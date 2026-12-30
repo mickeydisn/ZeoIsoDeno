@@ -96,7 +96,7 @@ export class Arbiter {
         continue;
       }
       const vital = mayTake(k, w, act, goods), mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
-      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital }));
+      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital, first: act.first }));
       if (!no && orders && !act.order && (!mine || this.away)) {
         // for the hands, later: its price is kept
         hands = true;

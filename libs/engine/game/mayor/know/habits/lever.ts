@@ -55,6 +55,8 @@ export const LEVER = {
   patience: N,
   /** With this many empty places of carriers, one more relay would stay empty too. */
   emptyPlaces: N,
+  /** With this many places of carriers lacking and people idle, those that stand are made bigger before all else. */
+  shortPlaces: N,
   /** Nurseries for each place that cuts what they plant, when it lacks. */
   nurseries: N,
   /** The same when those who cut wait for it to grow again. */

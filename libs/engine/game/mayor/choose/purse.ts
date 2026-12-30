@@ -40,9 +40,10 @@ export class Purse {
 
   /**
    * What lacks to pay this. `founds`: it founds the trade another wish waits for, and may take from all; `mine`: the
-   * quest in hand and what the city saves for come before the orders in hand; `vital`: it may take from the reserve.
+   * quest in hand and what the city saves for come before the orders in hand; `vital`: it may take from the reserve; `first`: nothing is kept from it.
    */
-  lacks(cost: Stack[], key: string, worth: number, how: { founds: boolean; mine: boolean; vital?: boolean }): string | null {
+  lacks(cost: Stack[], key: string, worth: number, how: { founds: boolean; mine: boolean; vital?: boolean; first?: boolean }): string | null {
+    if (how.first) return this.k.p.lacks(cost);
     if (how.founds) return this.k.p.lacks(cost, this.short);
     const saved = [...this.saved(key, worth), ...how.vital ? [] : this.reserve];
     return how.mine ? this.beside(cost, saved) : this.beside(cost, [...[...this.owed].map(([id, n]) => ({ id, n })), ...saved], this.short);

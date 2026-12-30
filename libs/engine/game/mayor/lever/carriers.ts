@@ -1,5 +1,6 @@
 /** Those who carry: relays in reach of the workshops, carters at the mines and the harvests. */
 import type { Placed, Point } from "../../types.ts";
+import { placesOf } from "../../conf.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
@@ -15,11 +16,22 @@ export function relay(k: Knowledge, at?: Placed): Act | null {
   if (k.open("relay")) return single(k, def, at && { x: at.x, y: at.y });
   const ways = waysTo(p.rules, def), near = (q: Point) => !at || dist(q, at) < HABITS.lever.relayReach;
   const stores = ways.flatMap((w) => p.quarters.of(w.grow.id).map((q) => ({ w, q }))), close = at && stores.find((x) => near(x.q));
+  // all waits on carrying: the part in a storehouse that stands comes before a new quarter, and is paid before what is kept
+  for (const { w, q } of short(k) ? [...stores].sort((a, b) => at ? dist(a.q, at) - dist(b.q, at) : 0) : []) {
+    const act = p.quarters.within(q, [w.kind.id]);
+    if (act?.do === "pay") return { ...act, first: true };
+  }
   if (close) return p.quarters.within(close.q, [close.w.kind.id]) ?? p.quarters.more(ways, HABITS.lever.carriersMost, at);
   const live = ways.filter((w) => gatesOf(p, w)?.length === 0).sort((a, b) => b.grow.age - a.grow.age)[0];
   // one still without its carriers comes first: the next one goes where they do not reach
   const waits = stores.some(({ w, q }) => !p.quarters.count(q, w.kind.id));
   return at && live && stores.length && !waits && stores.length < HABITS.lever.relayPlaces ? p.quarters.place(live.grow, undefined, at) : p.quarters.more(ways, HABITS.lever.carriersMost, at);
+}
+
+/** Clearly more carriers wanted than there are places, and as many people idle. */
+function short(k: Knowledge): boolean {
+  const { p } = k, places = p.role("relay").filter((q) => !p.def(q.build).carry && !p.land.isOutpost(q)).reduce((n, q) => n + placesOf(p.def(q.build), q), 0) + p.quarters.coming((kind) => kind.gives?.work && p.def(kind.gives.work.build).role === "relay" ? 1 : 0);
+  return Math.min(k.demand.carriers() - places, p.s.citizens.filter((z) => z.job === null).length) >= HABITS.lever.shortPlaces;
 }
 
 /**

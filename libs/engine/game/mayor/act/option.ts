@@ -27,6 +27,8 @@ export interface Pay {
   line?: LineKind;
   /** Only said: the carriers bring its price. */
   order?: true;
+  /** Paid before what is kept for the goals. */
+  first?: true;
   run: () => Steps<boolean>;
 }
 

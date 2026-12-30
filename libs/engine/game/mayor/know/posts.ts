@@ -187,7 +187,8 @@ export class Posts {
       people += useful ? most + away : 0;
     }
     trades.sort((a, b) => a.rank - b.rank);
-    const relays = k.demand.relays(), hauled = this.haul([...was], relays);
+    const relays = k.demand.relays(), carried = this.haul([...was], relays);
+    this.carriers = carried;
     let others = 0, fixed = 0;
     for (const q of p.s.placed) {
       const def = p.def(q.build);
@@ -203,7 +204,7 @@ export class Posts {
       } else others += k.crew(q);
     }
 
-    let left = p.s.citizens.length - hauled - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + roomOf(p, q), 0) : 0), 0);
+    let left = p.s.citizens.length - carried - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + roomOf(p, q), 0) : 0), 0);
     // one for each trade first
     for (const x of trades) if (x.want && left > 0) x.given = 1, left--;
     for (const full of [false, true]) {
@@ -212,11 +213,6 @@ export class Posts {
         x.given += more, left -= more;
       }
     }
-
-    // the people left over carry too while something waits: beyond the places, the wish of a storehouse sees them
-    const waits = left > 0 && !!relays.length && !k.unladen() && [...chain].some((item) => k.hauls.jam(item) > HABITS.wish.jammed);
-    const more = waits ? Math.max(0, Math.min(left, Math.floor(p.s.citizens.length * HABITS.act.porterShare) - hauled)) : 0;
-    const carried = this.carriers = Math.max(hauled + more, review ? 0 : this.carriers);
 
     for (const x of trades) {
       const crews = x.city.map(() => 0);
@@ -236,7 +232,7 @@ export class Posts {
       given += share;
       table.set(q.id, { crew: Math.max(share, review ? 0 : was.get(q.id)?.crew ?? 0), why: "porteurs" });
     }
-    this.people = people + hauled;
+    this.people = people + carried;
     this.table = table;
   }
 
