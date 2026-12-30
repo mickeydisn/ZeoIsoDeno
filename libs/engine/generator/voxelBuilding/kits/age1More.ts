@@ -6,7 +6,7 @@
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
-import { at, binding, mix, type Piece, quad, skin, pen } from "./age1.ts";
+import { at, binding, type Piece, pen } from "./age1.ts";
 import { quarry } from "./forgedPits.ts";
 import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
 

@@ -10,9 +10,6 @@ import type { ParamTree } from "../types.ts";
 import { rock, rod } from "./camp.ts";
 import { earthHull } from "./dessinOutils.ts";
 
-/** Where the thin smoke rises from, in the frame above (the page draws it). */
-export const CAPSULE_SMOKE: Vec3 = [0.1, -0.1, 0.95];
-
 type Plane = [number, number, number, number];
 
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];

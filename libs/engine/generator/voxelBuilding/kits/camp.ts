@@ -413,9 +413,6 @@ const PIECES: Record<string, (p: ParamTree, rng: Rng) => Primitive[]> = {
   totem, site, log_seats: logSeats, basket, quern, spear_rack: spearRack, capsule,
 };
 
-/** Les noms des pièces que le kit sait dessiner. */
-export const CAMP_PIECES = Object.keys(PIECES);
-
 export const camp: BuildingArchetype = {
   id: "camp",
   label: "Camp: the age 1 buildings (stone slab, fire, wood pile, posts, totem, site) and small camp props",

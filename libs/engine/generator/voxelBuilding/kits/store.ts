@@ -321,12 +321,6 @@ const handcart = (x: number, y: number, rng: Rng): Primitive[] => [
   sack("linen", x - 0.1, y, 0.25, 0.17, rng), sack("fibre", x + 0.1, y, 0.25, 0.14, rng),
 ];
 
-const barrow = (x: number, y: number, rng: Rng): Primitive[] => [
-  box("wSawn", 0.26, 0.22, 0.13, x, y, 0.14), box("wPit", 0.21, 0.17, 0.01, x, y, 0.27), ...wheelDisc(x - 0.2, y, 0.1),
-  ...[-0.11, 0.11].flatMap((d) => [rod([x - 0.2, y + d * 0.4, 0.1], [x + 0.34, y + d, 0.25], 0.018, 0.018, "wTimber", 5), box("woodDark", 0.035, 0.035, 0.14, x + 0.1, y + d, 0)]),
-  rock("stonePale", x, y, 0.3, 0.09, 0.08, 0.05, rng),
-];
-
 /** The carriers' covered stop: a shingled pent roof on four posts over a bench. */
 const stop = (): Primitive[] => [
   ...[-0.33, 0.33].flatMap((x) => [box("wTimber", 0.06, 0.06, 0.74, x, 0.02, 0), box("wTimber", 0.06, 0.06, 0.9, x, 0.36, 0)]),

@@ -25,7 +25,7 @@ import { bar, plate } from "./slimParts.ts";
 import { GRANARY, RESERVE2 } from "./storeTrades/age2.ts";
 import { BARN, cartwheel, TIMBER } from "./storeTrades/age3.ts";
 import { MARKET, WARE } from "./storeTrades/age4.ts";
-import { boards, cask, crate, lying, roll, sackOf } from "./storeTrades/common.ts";
+import { cask, crate, lying, roll, sackOf } from "./storeTrades/common.ts";
 
 /** The roles of the later ages first: where two ages share a name, that of age 2 stays. */
 const PALETTE: Record<string, string> = {
@@ -365,7 +365,7 @@ function post3(rng: Rng): Primitive[] {
 
 // ---------- age 4: the guildhall and its belfry ----------
 
-const BRICK = ["brick4", "brick4B", "brick4", "brick4C"], OCHRE = ["ochS", "ochSB", "ochS"];
+const BRICK = ["brick4", "brick4B", "brick4", "brick4C"];
 const slate4 = (i: number, k: number): string => ["slate4", "slate4B", "slate4C", "slate4"][(i * 3 + k * 2 + ((i * k) % 3)) % 4];
 /** A tall window of small panes in its frame of ochre stone, along N. */
 const tall4 = (x: number, z: number, w = 0.24, h = 0.5, lit = false): Primitive[] => [box("ochS", w + 0.1, 0.06, h + 0.1, x, 0, z - 0.05), box(lit ? "lit4" : "pane4", w, 0.07, h, x, -0.003, z), box("cream4", 0.022, 0.09, h, x, -0.003, z), ...[0.36, 0.68].map((t) => box("cream4", w, 0.09, 0.02, x, -0.003, z + h * t)), box("ochS", w + 0.16, 0.12, 0.045, x, -0.015, z - 0.08), box("ochSB", w + 0.14, 0.1, 0.05, x, -0.015, z + h + 0.04)];

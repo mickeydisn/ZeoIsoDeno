@@ -303,16 +303,8 @@ const PARTS: Readonly<Record<string, (rng: Rng, at: number) => Primitive[]>> = {
 const JOINED: Readonly<Record<string, Record<string, (rng: Rng) => Primitive[]>>> = { dchapel: { Head: chapel }, dapse: { Turn: chevet }, dsteeple: { Fork: belfry }, ...CLOISTER_JOINED, ...CRYPT_JOINED, ...FOUNDRY_JOINED, ...JUNCTION_JOINED, ...LAUNCH_JOINED, ...NECRO_JOINED, ...BARROWS_JOINED, ...Object.assign({}, ...camp.map((b) => b.joined)) };
 const OWN: Readonly<Record<string, typeof PARTS>> = { dnave: PARTS, dcloister: CLOISTER_PARTS, dcrypt: CRYPT_PARTS, dfhall: FOUNDRY_PARTS, dfkiln: KILN_PARTS, dfshed: SHED_PARTS, djturb: TURBINE_PARTS, djvault: VAULT_PARTS, djoffice: OFFICE_PARTS, dllab: LAB_PARTS, dlcasemate: CASEMATE_PARTS, dlfield: FIELD_PARTS, dnperi: PERI_PARTS, dntomb: TOMB_PARTS, dnarch: ARCHIVE_PARTS, dbhowe: HOWE_PARTS, dblodge: LODGE_PARTS, dbhenge: HENGE_PARTS, ...Object.assign({}, ...camp.map((b) => b.own)) };
 const CUT = cutSet({ ruins: CUT_RUINS, names: CUT_NAMES, own: OWN, joined: JOINED, palette: DUNGEON_PALETTE });
-export const CUT_BODIES = CUT.bodies;
-export const CUT_TILES = CUT.tiles;
-/** The faces of one tile ("DnaveLine4") at turn 0, about its middle. */
-export const cutTile = CUT.tile;
 /** The faces of a tile turned `q` quarters and set on the cell (x, y), in tiles from the corner of the picture. */
 export const cutTileFaces = CUT.tileFaces;
-/** The shapes shown for a ruin. */
-export const cutShapes = CUT.shapes;
-/** A shape of a ruin laid: its tiles and all their faces. */
-export const cutShape = CUT.shape;
 export const DUNGEON_CUT = CUT;
 
 /**

@@ -2,7 +2,7 @@
 import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
-import { bay, beam, block, courses, foot, lampPost, pipe, rivets, stain, tagged, wheel } from "./forgedParts.ts";
+import { bay, beam, block, courses, foot, lampPost, pipe, stain, tagged, wheel } from "./forgedParts.ts";
 import { bag, chest, dial, house, keg } from "./forgedCraftParts.ts";
 import { HARBOR_WHEEL, ROCK, TURN, WATER_ARM, WELL } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";

@@ -4,7 +4,7 @@
  * Pure.
  */
 import { lantern, bay } from "./crafts5Tools.ts";
-import { archway, beam, box, bush, cyl, disc, dome, drawn, H, JOINS, layer, M, moved, planter, portal, Q, type Plan, type Primitive, type Rect, ribbon, rock, rod, round, runs, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { archway, beam, box, bush, cyl, disc, dome, drawn, H, JOINS, layer, M, moved, planter, portal, Q, type Primitive, type Rect, ribbon, rock, rod, round, runs, type Rng, sheet, sides, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
 
 export type Ax = "x" | "y";
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);

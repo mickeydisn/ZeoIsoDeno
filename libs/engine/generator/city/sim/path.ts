@@ -5,7 +5,7 @@
  * its open list at each step; this uses a heap ordered by (score, order),
  * which picks the same tile, and sets instead of array lookups.
  */
-import type { CityTile, PathWorld } from "./world.ts";
+import type { CityTile } from "./world.ts";
 
 interface Open {
   score: number;

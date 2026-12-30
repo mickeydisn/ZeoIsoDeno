@@ -14,11 +14,6 @@ import { TOWERS6_NEW } from "./towers6New.ts";
 import { VATS6_NEW } from "./vats6New.ts";
 import { WORKS6_NEW } from "./works6New.ts";
 
-/** What joins a house now: its quarter, the house, its rows, whether it rather leaves from a side. */
-export const ATTACHED6: Readonly<Record<string, { of: string; roof: string; rows: number; side?: true }>> = {
-  mill6: { of: "craft6", roof: "hall6", rows: 4 }, cannery6: { of: "craft6", roof: "hall6", rows: 4 }, ink6: { of: "craft6", roof: "hall6", rows: 3, side: true }, crystal6: { of: "craft6", roof: "hall6", rows: 3, side: true },
-  tram6: { of: "home6", roof: "ring6", rows: 4 }, sky6: { of: "research5", roof: "lab6", rows: 3 }, volt6: { of: "research5", roof: "lab6", rows: 3, side: true }, wire6: { of: "research5", roof: "lab6", rows: 3, side: true },
-};
 /** The storage takes its silos, its cooling tower and its signal box from the kits of the works (grow/quarters/store5.json, `borrow`). */
 export const KITS6_NEW: Readonly<Record<string, Readonly<Record<string, Model>>>> = {
   craft6: { ...HALLS6_NEW, ...CANS6_NEW, ...WORKS6_NEW, ...VATS6_NEW, ...ANNEXES6_NEW.craft6 }, home6: { ...TOWERS6_NEW, ...ANNEXES6_NEW.home6, ...HOMES6_NEW }, research5: { ...RESEARCH_STYLE, ...RESEARCH6_NEW },

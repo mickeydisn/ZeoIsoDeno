@@ -187,8 +187,6 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
 
 // ---------- la table (pierre plate) ----------
 
-type Plane4 = [number, number, number, number];
-
 /** A stone block with straight, slightly leaning sides: half sizes (hx, hy), from z0 to z1, the top a little tilted. */
 const PIECES: Record<string, (p: ParamTree, rng: Rng) => Primitive[]> = { totem };
 

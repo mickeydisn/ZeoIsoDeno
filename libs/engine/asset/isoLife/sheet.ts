@@ -38,9 +38,6 @@ export interface Cell {
 
 const centreOf = (size: Cell): number => size.cy ?? size.h - 40;
 
-/** Turn added to the first direction: 0 the 8 of the game, -22.5 the ones between them. */
-export const HALF_TURN = -22.5;
-
 /** Heading of row `r` of an image (N = up the screen): N NE E SE S SW W NW. */
 export const headingOf = (r: number): number => 45 - 45 * r;
 

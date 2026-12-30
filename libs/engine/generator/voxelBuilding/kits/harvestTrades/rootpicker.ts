@@ -7,10 +7,7 @@ import { rock, rod } from "../camp.ts";
 import { box, cyl, type Rng } from "../hameauOutils.ts";
 import { blade, floor, type HarvestTrade, logWall, mast } from "./common.ts";
 import { bar, plate, roundel } from "../slimParts.ts";
-import { ragged, roofPatch, surfaceZ } from "../slimRoofs.ts";
-
-/** A point of the sign's plane (x = -y): u to the right, z up. */
-const p = (u: number, z: number): Vec3 => [u * Math.SQRT1_2, -u * Math.SQRT1_2, z];
+import { ragged, surfaceZ } from "../slimRoofs.ts";
 
 /** A basket of wicker, its rim and its bands. */
 function basket(x: number, y: number, r: number, h: number, inside: string): Primitive[] {

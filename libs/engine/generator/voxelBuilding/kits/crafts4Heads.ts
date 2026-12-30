@@ -4,7 +4,7 @@
  * gable of the paper mill, the bookshelf gable of the binders, the steaming bay of the salt house. Pure.
  */
 import { CRAFTS4 } from "./crafts4.ts";
-import { beam, block, box, cone, cyl, door, embers, moved, onSide, type Primitive, quad, rock, rod, type Rng, SKYLIGHT, stack, steam, type Vec3, win } from "./crafts4Tools.ts";
+import { beam, block, box, cone, door, embers, moved, onSide, type Primitive, quad, rock, rod, type Rng, SKYLIGHT, stack, steam, type Vec3, win } from "./crafts4Tools.ts";
 import { roofY } from "./homesTools.ts";
 import { gableY, hallRows, head } from "./headTools.ts";
 import type { Model } from "./researchTools.ts";

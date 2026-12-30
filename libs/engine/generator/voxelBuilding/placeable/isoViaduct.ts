@@ -9,7 +9,7 @@ import { tradeAnims, type Trade } from "../../../asset/isoLife/people.ts";
 import { type Poly, PX_LEVEL, PX_TILE, yaw } from "../../../asset/isoLife/solid.ts";
 import { hexColor, modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
-import { box, cyl } from "../kits/hameauOutils.ts";
+import { box } from "../kits/hameauOutils.ts";
 import { ISO_PERSON } from "./isoHeights.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 

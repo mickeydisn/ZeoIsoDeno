@@ -6,7 +6,6 @@
  * A model is larger than a tile, so a kit is an album: piece p, look v is tile number 3p + v of the model, its drawings
  * one after another; `from` is the number of the first one (a kit holds ALBUM of them). In 3D a tile says its number itself: `cell`. Pure.
  */
-import { RESEARCH5_TOWERS } from "./annexes5.ts";
 import { turnSides } from "../edges.ts";
 import { turnPrim } from "../parts.ts";
 import { BONUS_MODELS } from "./bonus.ts";
@@ -28,7 +27,7 @@ import { groundModel, TREES } from "./researchGrounds.ts";
 import { RESEARCH_TOWERS, TOWERS_PALETTE } from "./researchTowers.ts";
 import { type Model, PALETTE, type Primitive, tilesFrom } from "./researchTools.ts";
 
-export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH5_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
+export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
 
 /** The pieces of a house kit by their sides, in the order of the album. */
 const ORDER: [piece: string, sides: string][] = [
@@ -37,8 +36,6 @@ const ORDER: [piece: string, sides: string][] = [
 ];
 /** Tiles in one kit. */
 export const ALBUM = ORDER.length * 3;
-/** The piece and the look that show tile `i` of an album. */
-export const albumPlace = (i: number): { piece: string; look: number } => ({ piece: ORDER[Math.floor(i / 3)][0], look: i % 3 });
 
 /** The drawing of the album place these sides ask for. It holds each piece one way round: another way is that piece turned. */
 export function fromAlbum(sides: readonly string[], draw: (i: number) => Primitive[]): Primitive[] {
@@ -48,12 +45,6 @@ export function fromAlbum(sides: readonly string[], draw: (i: number) => Primiti
   }
   return [];
 }
-
-/** How many tiles a model has, over all its drawings. */
-export const tilesOf = (kind: string): number => {
-  const m = RESEARCH_MODELS[kind];
-  return m.w * m.d * Object.keys(m.parts).length;
-};
 
 /** Tile `i` of a model. */
 export const modelTile = tilesFrom(RESEARCH_MODELS);

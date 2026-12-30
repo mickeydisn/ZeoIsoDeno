@@ -14,10 +14,6 @@ type V = [number, number, number];
 type Tile = [number, number];
 
 export type OutpostPieceType = "turret" | "block" | "yard" | "decor" | "fence" | "ground";
-export const OUTPOST_PIECE_TYPES: Record<OutpostPieceType, string> = {
-  turret: "tourelle", block: "bloc", yard: "bloc où l’on marche", decor: "cour et décor",
-  fence: "clôture et porte", ground: "sol",
-};
 
 export interface OutpostPiece {
   id: string;

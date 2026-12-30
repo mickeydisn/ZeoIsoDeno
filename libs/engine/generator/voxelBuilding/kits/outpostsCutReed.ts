@@ -243,7 +243,7 @@ function punt(x: number, y0: number, y1: number, z: number): P {
 }
 /** The end of a wing: the boat shed, a tall gabled mouth, the punt drawn up on its rollers. */
 function boatShed(): P {
-  const z = DRYING.h, out: P = [...dry.wing("plain")];
+  const out: P = [...dry.wing("plain")];
   out.push(box("dark", 0.86, 0.06, 0.74, 0, F - 0.04, 0), ...[-1, 1].map((k) => rod([k * 0.49, F - 0.09, 0], [k * 0.49, F - 0.09, 0.82], 0.075, 0.065, "greyD", 8)), rod([-0.62, F - 0.09, 0.8], [0.62, F - 0.09, 0.8], 0.065, 0.065, "greyD", 8), ...punt(0, -1.95, -1.05, 0.08),
     ...[-1.7, -1.35].map((y) => rod([-0.34, y, 0.04], [0.34, y, 0.04], 0.045, 0.045, "greyD", 7)), rod([0.26, -1.25, 0.2], [0.55, -1.75, 0.55], 0.018, 0.018, "grey", 5), ...sheaf(-0.82, -1.36, 0, 0.72), ...sheaf(0.84, -1.36, 0, 0.66, "reed"));
   // the net loft on the ridge, under 0.96 wide and in front of the middle tile

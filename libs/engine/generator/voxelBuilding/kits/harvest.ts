@@ -7,7 +7,7 @@
  * middle stays a work area: what is not an outer side reaches the edge of the tile.
  */
 import { modelPrims } from "../../../asset/voxelEnv/generate.ts";
-import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import { hashName, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";

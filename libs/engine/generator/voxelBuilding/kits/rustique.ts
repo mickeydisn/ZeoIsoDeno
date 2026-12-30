@@ -256,19 +256,6 @@ export function lash(x: number, y: number, z: number, r: number, axis: "x" | "y"
   return out;
 }
 
-/** A rough boulder: a convex hull of unequal planes (angular like broken rock), half sizes rx, ry, height h, base at z. */
-export function crag(role: string, x: number, y: number, z: number, rx: number, ry: number, h: number, seed = 1, n = 12): Primitive {
-  const planes: [number, number, number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    const a = ((i + noise(seed + i * 3) * 0.6) * Math.PI * 2) / n, c = Math.cos(a), s2 = Math.sin(a), e = 1 / Math.hypot(c / rx, s2 / ry);
-    planes.push([c, s2, 0, e * (0.82 + 0.3 * noise(seed * 5 + i))]);
-  }
-  // a rounded, tilted top: four slanted planes under the flat one
-  for (let k = 0; k < 4; k++) { const a = noise(seed + 80 + k) * 6.28; planes.push([Math.cos(a) * 0.7, Math.sin(a) * 0.7, 1, h * (0.86 + 0.1 * noise(seed + 95 + k))]); }
-  planes.push([(noise(seed + 90) - 0.5) * 0.5, (noise(seed + 91) - 0.5) * 0.5, 1, h], [0, 0, -1, 0.03]);
-  return { shape: "hull", planes, role, pos: [x, y, z], rot: [0, 0, noise(seed + 7) * 6.28] };
-}
-
 /**
  * A thick straw roof made of rolled courses: 4 rounded bolsters per slope (each cut in three uneven pieces), lying along the
  * ridge, each lower one overlapping the next; a long ragged fringe under the eave; a fat rolled ridge; crossed perches tied
@@ -403,11 +390,6 @@ export function stoneChimney(x: number, y: number, z0: number, h: number, w = 0.
   }
   out.push(box("chimTop", w + 0.05, w + 0.05, 0.06, x, y, z0 + h - 0.06), box("dark", w * 0.62, w * 0.62, 0.02, x, y, z0 + h + 0.0));
   return out;
-}
-
-/** A rounded boulder: a stretched icosphere (blob), flatter on top, a little uneven; base at z. */
-export function boulder(role: string, x: number, y: number, z: number, rx: number, ry: number, h: number, seed = 1, detail = 1): Primitive {
-  return { shape: "blob", detail, role, jitter: 0.1, seed, pos: [x, y, z + h * 0.45], rot: [0, 0, noise(seed + 3) * 6.28], scale: [rx, ry, h * 0.55] };
 }
 
 /**

@@ -13,7 +13,7 @@ import { rock, rod } from "./camp.ts";
 import { craft2, lookOf } from "./craft.ts";
 import { bigLog, crate, houseCell, mug, openingFrame, pad, stool, vat, wellCanopy } from "./craftHouse.ts";
 import { fence, goat, hay, hen, horse, scarecrow, sheep, stook, trough } from "./farmThings.ts";
-import { beam, stack, wheel } from "./forgedParts.ts";
+import { beam, stack } from "./forgedParts.ts";
 import { barrel, box, cyl, grown, moved, sack, turned, type Rng } from "./hameauOutils.ts";
 import { coldFrame, wateringCan } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";

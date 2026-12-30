@@ -4,11 +4,10 @@
  * stone yard (squared blocks under pitched ochre tiles). Each has a house alone, ends, rows, bends and Ts, a wing end and
  * two different annexes (cutKit.ts, the shell in outpostsCutShell.ts). Fronts to -y. Pure.
  */
-import { box, cyl, rock, rod, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, rod, turned, type Vec3 } from "./homesTools.ts";
 import { cone, dome, dot, F, face, H, type P, pennant, pyramid, range, ribs, shellOf, type Style } from "./outpostsCutShell.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
 
-const rng = () => 0.5;
 const jar = (x: number, y: number, z: number, k = 1, role = "brickB"): P => [
   { shape: "lathe", sides: 10, role, pos: [x, y, z], profile: [[0.09 * k, 0], [0.16 * k, 0.12 * k], [0.15 * k, 0.24 * k], [0.08 * k, 0.31 * k], [0.1 * k, 0.36 * k], [0, 0.34 * k]] }, cyl("indigo", 0.166 * k, 0.035 * k, x, y, z + 0.13 * k, 10),
 ];

@@ -1,5 +1,5 @@
 /**
- * The court and the garden things of the residence, age 6: the lagoon, the covered way, the spiral garden, the
+ * The court and the garden things of the residence, age 6: the lagoon, the covered way, the
  * playground, the open-air cinema, small things, the sign and the plants. Pure.
  */
 import { beam, box, cyl, disc, dome, drawn, type Model, one, planter, type Primitive, rock, rod, round, type Rng, sheet, slab, spun, TAU, type Vec3 } from "./electricTools.ts";
@@ -65,28 +65,6 @@ function gallery(rng: Rng): Primitive[] {
   out.push(...flowers(-0.02, -0.08, 1.17, 0.28, 12, rng), ...dome(-0.1, -0.02, 1.16, 0.11, 0.09, ["lit6", "glass6C"], "chr6", 10));
   for (const [x, y] of [[-0.42, -0.2], [-0.18, -0.43]]) out.push(rod([x, y, 0.82], [x, y, 0.99], 0.008, 0.008, "leafB", 4), ball("leaf", x, y, 0.9, 0.035, 0, 0.07), ball("leafC", x, y, 0.82, 0.03, 0));
   out.push(...bench(0.34, 100, 170, 0.02, -0.02, "min6"));
-  return out;
-}
-
-// ---------- the spiral garden ----------
-function garden(rng: Rng): Primitive[] {
-  const out: Primitive[] = [slab("slab6D", disc(0.98, 0, 0, 36), 0, 0.012), slab("slab6C", disc(0.93, 0, 0, 36), 0, 0.022), ...ring("glow6", 0.87, 0.89, 0, 0.026)];
-  // the bed that climbs as it turns inwards
-  const n = 30, step = 21;
-  for (let i = 0; i < n; i++) {
-    const a = -90 + i * step, r = 0.82 - i * 0.02, z = 0.05 + i * 0.014, inner = Math.max(0.05, r - 0.22);
-    out.push(...ring("shell6B", inner, r - 0.04, 0, z, a, a + step, 2), ...ring("soil6", inner, r - 0.04, z, z + 0.012, a, a + step, 2), ...ring(i % 2 ? "shell6" : "shell6C", r - 0.04, r + 0.015, 0, z + 0.05, a, a + step, 2), ...ring("cor6", r - 0.04, r + 0.025, z + 0.05, z + 0.075, a, a + step, 2));
-    const [x, y] = xy(r - 0.12, a + step / 2);
-    out.push(rock(i % 2 ? "leaf" : "leafC", x, y, z + 0.035, 0.075, 0.075, 0.055, rng, 0.25, 0));
-    if (i < 27) out.push(...flowers(x, y, z + 0.085, 0.075, 4, rng, Math.floor(i / 4)));
-  }
-  // the tree at the top
-  out.push(cyl("shell6B", 0.19, 0.48, 0, 0, 0, 16), cyl("shell6C", 0.22, 0.05, 0, 0, 0.46, 16), rod([0, 0, 0.45], [0.02, 0.02, 1.14], 0.055, 0.035, "wood6B", 7), beam("wood6B", [0, 0, 0.9], [-0.18, -0.06, 1.14], 0.035));
-  for (const [x, y, z, k, role] of [[0.02, 0.02, 1.2, 0.27, "leaf"], [-0.19, -0.08, 1.07, 0.16, "leafC"], [0.17, -0.08, 1.27, 0.16, "leafB"], [-0.03, 0.04, 1.42, 0.16, "leafC"]] as const) out.push(rock(role, x, y, z, k, k, k * 0.85, rng, 0.15, 1));
-  for (let i = 0; i < 9; i++) out.push(ball(i % 2 ? "rose" : "ros6", ...at(0.24 - (i % 3) * 0.04, i * 80 + 190, 1.12 + (i % 4) * 0.1), 0.042, 0));
-  // the curved bench, lamps of light by the path
-  out.push(...bench(0.87, 190, 240, 0, 0, "cor6"), ...bench(0.87, 20, 70, 0, 0, "min6"));
-  for (const a of [100, 160, 285, 345]) out.push(cyl("chr6", 0.022, 0.24, ...xy(0.87, a), 0, 6), ball("lit6", ...at(0.87, a, 0.28), 0.05));
   return out;
 }
 
@@ -250,6 +228,6 @@ function plantC(rng: Rng): Primitive[] {
 }
 
 export const HOMES6_YARD: Record<string, Model> = {
-  lagoon: one(5, 5, lagoon), gallery6: one(1, 1, gallery), garden6: one(2, 2, garden), play6: one(2, 2, play), cinema6: one(2, 2, cinema),
+  lagoon: one(5, 5, lagoon), gallery6: one(1, 1, gallery), play6: one(2, 2, play), cinema6: one(2, 2, cinema),
   thing6, sign6: one(1, 1, sign), plants6: { w: 1, d: 1, parts: { A: plantA, B: plantB, C: plantC } },
 };

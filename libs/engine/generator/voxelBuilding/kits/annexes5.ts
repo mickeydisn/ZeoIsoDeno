@@ -1,19 +1,15 @@
 /**
  * The annexes of age 5 that are a part of their house. Towers at a joint (houseTower.ts): `lift5`, the lift in its cage
  * of iron and glass over a crossing; `tape6`, the rotunda of the great reels, and `vault6`, the armoured drum, in a bend.
- * Ends of a wing (`Head`), round, that leave from the side of a hall: `wire6` under its mast, `cellar5` under grass,
- * `jar5` and its giant jar. Pure.
+ * Ends of a wing (`Head`), round, that leave from the side of a hall: `cellar5` under grass, `jar5` and its giant jar. Pure.
  */
 import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
 import { ball, barrel, jar, post } from "./store5Old.ts";
 import { beam, box, cable, curve, cyl, disc, drawn, insulator, type Model, moved, portal, type Primitive, Q, rock, rod, round as rounded, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
-import { gableY, hallRows, head } from "./headTools.ts";
+import { hallRows, head } from "./headTools.ts";
 import { HOMES4 } from "./homes4.ts";
 import { HOMES5 } from "./homes5.ts";
 import { hostsOf, round, type Tower, towerModels } from "./houseTower.ts";
-import { RESEARCH3 } from "./research3.ts";
-import { RESEARCH4 } from "./research4.ts";
-import { RESEARCH5 } from "./research5.ts";
 import { archN, sheet } from "./researchTools.ts";
 import { roller } from "./store5.ts";
 import { brickEnd } from "./store5Heads.ts";
@@ -92,7 +88,6 @@ export const tape: Tower<null> = {
     ];
   },
 };
-const TAPE_HOSTS: Record<string, [Model, null]> = { study5: [RESEARCH5.study5, null], wing: [RESEARCH4.wing, null], script: [RESEARCH3.script, null] };
 
 // ---------- vault6: in a bend, a drum of armour plates, the round door of the safe, crystals that glow in a crown of ribs ----------
 const vault: Tower<null> = {
@@ -152,7 +147,6 @@ export function telegraph(): Primitive[] {
   drum.push(...cable([0, 0.6, 4.58], [0, 1.5, 3.36], 0.12, "cop6D", 0.018));
   return [...about(drum, C), ...about(portal(0, -0.05, 0.44, 0.8, "brass5"), C - a)];
 }
-const wire = (): Primitive[] => [...yard("slab6", "brass5"), ...hallRows(RESEARCH5.study5, [1], 0.5), gableY("red5", 1.2, 0.46, 0.58, 1.9, 3.25), ...[-1, 1].map((s) => beam("cem", [s * 1.28, 0.48, 1.86], [0, 0.48, 3.31], 0.09)), ...telegraph()];
 
 /** The cool cellar: a mound of grass, its mouth of stone and its round door, the turret that airs it, the cheeses. */
 function cellar(rng: Parameters<Model["parts"][string]>[0]): Primitive[] {
@@ -194,6 +188,4 @@ function jars(): Primitive[] {
   return [...yard("cemB", "och6"), ...hallRows(DOCK5, [1], 0.5), ...brickEnd(0.46), ...about(drum, C), ...roller(0, C - a - 0.02, 0.42, 0.72, 0.12), ...jar(-1.2, -1.2, 0.02, 0.2, "red5"), ...jar(1.2, -1.2, 0.02, 0.22, "crate5"), ...jar(0.92, -1.32, 0.02, 0.12, "cem")];
 }
 
-export const RESEARCH5_TOWERS: Record<string, Model> = towerModels("tape6", hostsOf(FAMILIES.research5.own.tape6.tower!, TAPE_HOSTS), { Turn: tape }, [null]);
-export const RESEARCH5_ANNEXES: Record<string, Model> = { wire6: head(3, wire) };
 export const STORE5_ANNEXES: Record<string, Model> = { ...towerModels("vault6", hostsOf(FAMILIES.store5.own.vault6.tower!, { dock5: [DOCK5, null] as [Model, null] }), { Turn: vault }, [null]), cellar5: head(3, cellar), jar5: head(3, jars) };

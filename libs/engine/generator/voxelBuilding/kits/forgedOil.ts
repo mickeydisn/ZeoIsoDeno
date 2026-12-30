@@ -2,7 +2,7 @@
  * The worked places of oil (age 9, 3 x 3): the pumpjack over its well and the
  * refinery with its columns, its furnace and its flare. Dull iron, rust, faded paint.
  */
-import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, boiler, foot, fumes, gauge, glowWindow, ladder, lampPost, pipe, rivets, stack, stain, streaks, tagged, wheel } from "./forgedParts.ts";
 import { BEAM, CRANK, GLOW, PUMP, ROCK, TURN } from "./forgedMoving.ts";

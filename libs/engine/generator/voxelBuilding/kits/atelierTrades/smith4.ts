@@ -4,9 +4,9 @@
  * the gable.
  */
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
-import { rock, rod } from "../camp.ts";
+import { rock } from "../camp.ts";
 import { embers, stack } from "../crafts4Tools.ts";
-import { box, cyl, type Rng } from "../hameauOutils.ts";
+import { box, type Rng } from "../hameauOutils.ts";
 import { bar, plate, roundel } from "../slimParts.ts";
 import { hash } from "../harvestTrades/common.ts";
 import { city4 } from "./city4.ts";

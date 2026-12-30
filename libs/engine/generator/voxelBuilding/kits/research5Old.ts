@@ -13,7 +13,6 @@ const face = (role: string, pts: Vec3[], t = 0.02): Primitive[] => { const s = s
 const old = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => one(w, d, (rng) => draw(rng).map((p) => p.role.startsWith("glow6") ? { ...p, role: "brass5" } : p));
 const ground = (w: number, d: number, r = 0.55): Primitive[] => apron([-w / 2 + 0.04, w / 2 - 0.04, -d / 2 + 0.04, d / 2 - 0.04], r, "slab6", "brass5");
 
-interface House { x?: number; y?: number; w: number; d: number; wall?: number; rise?: number; role?: string; doors?: number[] }
 const barrel = (x: number, y: number, z = 0, k = 1): Primitive[] => [...spun([[0.11 * k, z], [0.14 * k, z + 0.14 * k], [0.11 * k, z + 0.28 * k]], 10, (i) => i % 2 ? "crate5" : "crate5B", x, y), cyl("crate5D", 0.11 * k, 0.02, x, y, z + 0.27 * k, 10), cyl("brass5", 0.137 * k, 0.025, x, y, z + 0.08 * k, 10), cyl("brass5", 0.137 * k, 0.025, x, y, z + 0.18 * k, 10)];
 
 // ---------- press5: the great rotary press and its map ----------

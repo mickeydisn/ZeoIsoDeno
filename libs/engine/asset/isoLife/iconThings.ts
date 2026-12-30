@@ -1,6 +1,6 @@
 /** The shapes of the icons that are made things: tools, parts, devices and vehicles. Pure. */
 import type { Vec3 } from "../voxelEnv/types.ts";
-import { add, ball, bar, box, flat, move, type Poly } from "./solid.ts";
+import { ball, bar, box, flat, move, type Poly } from "./solid.ts";
 import { BRASS, both, CREAM, DARK, IRON, many, RED, WOOD, WOOD_DARK } from "./iconShapes.ts";
 
 /** A drawing made in the y-z plane, turned to face the eye: y to the screen's right, x towards us, z up. */

@@ -94,7 +94,6 @@ interface Figure {
   presets: (name: string, smooth?: number) => Pose[];
 }
 
-const hex = (c: string | number) => typeof c === "number" ? c : parseInt(c.slice(1), 16);
 const figures = new Map<string, Figure>();
 
 function figure(species: string): Figure {

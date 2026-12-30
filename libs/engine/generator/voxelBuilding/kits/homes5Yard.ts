@@ -1,7 +1,7 @@
 /**
  * Decor of the homes of age 5 (kits/homes5.ts): the street things of the big quarter, each the single object of the town
  * made anew at the same scale and in its colours: the lamp of iron, the newspaper kiosk, the poster column, the terrace
- * of the cafe, the carriage and its horse, a small bandstand garden, planters, the stone pier of the gate. Pure.
+ * of the cafe, the carriage and its horse, planters, the stone pier of the gate. Pure.
  */
 import { box, cyl, type Model, one5, type Primitive, type Rng, rock, rod, spun } from "./homes5Tools.ts";
 
@@ -113,30 +113,6 @@ const caleche = (r: Rng): Primitive[] => {
   return out;
 };
 
-// garden5: a small round bandstand of iron among clipped hedges and flower beds, a path of gravel, no fence
-const bed = (x: number, y: number, r: Rng): Primitive[] => [
-  box("pale5", 0.32, 0.32, 0.1, x, y, 0), box("soil", 0.26, 0.26, 0.02, x, y, 0.1),
-  ...Array.from({ length: 9 }, (_, i) => { const u = x + ((i % 3) - 1) * 0.09, v = y + (Math.floor(i / 3) - 1) * 0.09; return [rock("leaf", u, v, 0.14, 0.05, 0.05, 0.05, r, 0.1, 0), rock(["rose", "ivory", "yellow", "red5"][i % 4], u, v, 0.19, 0.045, 0.045, 0.045, r, 0.1, 0)]; }).flat(),
-];
-const garden = (r: Rng): Primitive[] => {
-  const out: Primitive[] = [
-    // gravel ground and its path to the front
-    cyl("stone1C", 0.7, 0.02, 0, 0, 0, 16), box("stone1C", 0.24, 0.56, 0.025, 0, -0.75, 0),
-    // round bandstand: a step, a floor, eight green posts, a rail between them
-    cyl("creamB", 0.52, 0.04, 0, 0, 0, 12), cyl("cream", 0.44, 0.04, 0, 0, 0.04, 12),
-  ];
-  for (let k = 0; k < 8; k++) { const [x, y] = at(0.4, (k * TAU) / 8), [u, v] = at(0.4, ((k + 1) * TAU) / 8); out.push(rod([x, y, 0.08], [x, y, 0.92], 0.03, 0.025, "green5", 5), rod([x, y, 0.5], [u, v, 0.5], 0.012, 0.012, "green5B", 4)); }
-  out.push(
-    // lagoon roof, its eaves, its finial
-    cyl("green5", 0.54, 0.04, 0, 0, 0.88, 8), ...spun([[0.52, 0.9], [0.5, 0.96], [0.36, 1.1], [0.16, 1.26], [0, 1.32]], 8, (i) => (i % 2 ? "lagoon5" : "lagoon5B")),
-    rod([0, 0, 1.32], [0, 0, 1.42], 0.018, 0.01, "brass5", 5), rock("brass5", 0, 0, 1.44, 0.04, 0.04, 0.04, r, 0, 1),
-  );
-  // clipped hedges at the corners
-  for (const [x, y] of [[-0.76, -0.76], [0.76, -0.76], [-0.76, 0.76], [0.76, 0.76]]) out.push(rock("hedge", x, y, 0.2, 0.2, 0.2, 0.2, r, 0.04, 1), rock("hedgeB", x + 0.04, y, 0.36, 0.14, 0.14, 0.12, r, 0.04, 1));
-  // flower beds at the sides
-  return [...out, ...bed(-0.8, 0, r), ...bed(0.8, 0, r), ...bed(0, 0.8, r)];
-};
-
 // plants5: A a clipped round hedge in a stone tub, B a flower bed, C a small orange tree in a green box
 const plants: Model = { w: 1, d: 1, parts: {
   A: (r) => [cyl("pale5", 0.3, 0.32, 0, 0, 0, 12, 0.26), cyl("trim5", 0.31, 0.04, 0, 0, 0.32, 12, 0.3), cyl("soil", 0.25, 0.02, 0, 0, 0.33, 10), rock("hedge", 0, 0, 0.6, 0.26, 0.26, 0.26, r, 0.05, 1), rock("hedgeB", 0.08, -0.06, 0.72, 0.14, 0.14, 0.14, r, 0.05, 1)],
@@ -154,5 +130,5 @@ const sign = (): Primitive[] => [
 const thing5: Model = { w: 1, d: 1, parts: { A: lampA, B: kiosk, C: column } };
 
 export const HOMES5_YARD: Record<string, Model> = {
-  thing5, cafe5: one5(2, 2, terrace), cab5: one5(2, 2, caleche), garden5: one5(2, 2, garden), plants5: plants, sign5: one5(1, 1, sign),
+  thing5, cafe5: one5(2, 2, terrace), cab5: one5(2, 2, caleche), plants5: plants, sign5: one5(1, 1, sign),
 };

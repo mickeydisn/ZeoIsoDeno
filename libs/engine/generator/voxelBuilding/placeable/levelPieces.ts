@@ -103,20 +103,6 @@ const garden: Piece = {
   },
 };
 
-/** Level 3 of a reserve: a second bay full of goods, `w` cells wide, along the front (y). */
-export function goodsBay(w: number, y: number): Primitive[] {
-  const n = Math.max(3, Math.floor((w - 0.14) / 0.22)), step = (w - 0.14) / n, left = -0.5 + 0.07;
-  return [
-    box("board", (w - 1) / 2, y, 0, w - 0.08, 0.32, 0.035),
-    ...Array.from({ length: n }, (_, i) => {
-      const x = left + (i + 0.5) * step, high = i % 2 ? 1 : 2;
-      return Array.from({ length: high }, (_, k) => [
-        box("plank", x, y, 0.035 + k * 0.17, step * 0.9, 0.26, 0.14), box("goods", x, y, 0.175 + k * 0.17, step * 0.68, 0.19, 0.035),
-      ]).flat();
-    }).flat(),
-  ];
-}
-
 /** By family: what level 2 adds, then what level 3 adds (its strong piece first, so it gets the room). */
 export const BY_FAMILY: Record<Family, [Piece[], Piece[]]> = {
   post: [[doorstep, stock, barrels, light], [cart]],

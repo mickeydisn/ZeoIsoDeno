@@ -1,9 +1,4 @@
-/**
- * Storage, age 5: each single building of the goods trades, its own object big and in front, rebuilt with a stone foot,
- * red brick piers, round zinc vaults, wood and cloth. Ochre enamel and green doors on every piece. Pure.
- */
-import { shed } from "./store5Halls.ts";
-import { beam, box, crate, curve, cyl, drawn, flywheel, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault, type Vec3 } from "./electricTools.ts";
+import { beam, box, crate, curve, cyl, drawn, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault } from "./electricTools.ts";
 
 const even = () => 0.5;
 export const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -37,89 +32,8 @@ const wheel = (x: number, y: number, z: number, r: number): Primitive[] => [rod(
 const cart = (x: number, y: number, rng: Rng, load = true): Primitive[] => [box("crate5B", 0.34, 0.46, 0.07, x, y, 0.2), ...[-1, 1].flatMap((s) => [box("crate5", 0.03, 0.46, 0.1, x + s * 0.17, y, 0.27), ...wheel(x + s * 0.22, y + 0.06, 0.16, 0.16), beam("crate5D", [x + s * 0.13, y - 0.2, 0.23], [x + s * 0.13, y - 0.5, 0.12], 0.03)]), box("crate5D", 0.03, 0.03, 0.2, x, y - 0.22, 0), ...(load ? [...sack(x - 0.05, y + 0.1, 0.27, 0.11, rng), ...crate(x + 0.02, y - 0.11, 0.27, 0.17)] : [])];
 /** A lamp of iron, its lantern. */
 export const post = (x: number, y: number, h = 0.9): Primitive[] => [cyl("base5", 0.08, 0.08, x, y, 0, 8), rod([x, y, 0], [x, y, h], 0.025, 0.02, "steel5", 6), box("lit4", 0.11, 0.11, 0.13, x, y, h), cyl("och6", 0.11, 0.07, x, y, h + 0.13, 4, 0.02)];
-/** A house of brick under a round zinc vault along x: stone foot, piers, arched windows, green doors, glazed ends. */
-function house(x: number, y: number, w: number, d: number, wall: number, rise: number, doors: number[] = [0], glass = true): Primitive[] {
-  const r: [number, number, number, number] = [-w / 2, w / 2, -d / 2, d / 2], out: Primitive[] = [slab("base5", round(r, 0, 0.04), 0, 0.1), slab("cemB", round(r, 0, 0.02), 0.1, 0.2), slab("red5", round(r, 0), 0.2, wall - 0.08), slab("cem", round(r, 0, 0.035), wall - 0.08, wall)];
-  out.push(...shed([-w / 2 - 0.05, w / 2 + 0.05, -d / 2, d / 2], wall, rise, "x", "zinc5C", "red5"));
-  for (let s = 0; s < 4; s++) {
-    const end = s % 2 === 1, long = (s % 2 ? d : w) / 2, off = (s % 2 ? w : d) / 2, at: Primitive[] = [-long + 0.05, long - 0.05].map((u) => box("red5B", 0.11, 0.07, wall - 0.28, u, -off, 0.2));
-    const n = Math.max(1, Math.floor((2 * long) / 0.52)), step = (2 * long - 0.1) / n;
-    for (let i = 0; i < n; i++) {
-      const u = -long + 0.05 + (i + 0.5) * step;
-      if (doors.includes(s) && i === Math.floor((n - 1) / 2)) at.push(...roller(u, -off - 0.01, Math.min(0.42, step - 0.14), wall - 0.34, 0.12));
-      else at.push(...win(u, -off - 0.01, 0.3, Math.min(0.26, step - 0.16), wall - 0.45, (i + s) % 3 ? "pane5" : "lit4"));
-    }
-    // the glazed tympanum of the vault, its rays of ochre
-    if (end) {
-      // the gable end: a triangle of glass under its brick, a stone course
-      const f = -off - 0.06, g = 0.5 * long;
-      at.push(drawn("cem", [[-g - 0.05, wall], [g + 0.05, wall], [0, wall + rise - 0.1]], "y", f - 0.01, f + 0.02), drawn("pane5", [[-g, wall + 0.03], [g, wall + 0.03], [0, wall + rise - 0.16]], "y", f - 0.025, f));
-      at.push(box("cem", 2 * long - 0.1, 0.07, 0.05, 0, f, wall - 0.01));
-    }
-    out.push(...turned(at, s * Q));
-  }
-  return moved(out, x, y);
-}
 /** Ground: paving of stone with its edge. */
 const ground = (hw: number, hd: number, r = 0.4): Primitive[] => [slab("base5B", round([-hw, hw, -hd, hd], r), 0, 0.012), slab("och6", round([-hw, hw, -hd, hd], r, -0.08), 0, 0.018), slab("cemB", round([-hw, hw, -hd, hd], r, -0.13), 0, 0.028)];
-
-// ---------- load5: the tall jib crane of the quay, its treadwheel, the boat ----------
-function load(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(1.96, 1.46)];
-  // the water and its stone quay
-  out.push(box("blue5", 3.8, 0.78, 0.035, 0, -1.04, 0), box("cem", 3.8, 0.1, 0.12, 0, -0.6, 0), box("och6", 3.8, 0.02, 0.04, 0, -0.66, 0.06));
-  for (let i = 0; i < 12; i++) out.push(box("sky5B", 0.22, 0.025, 0.01, -1.7 + i * 0.31, -0.78 - (i % 3) * 0.22, 0.032));
-  // the boat with its sail, loaded
-  const hull = (role: string, x0: number, x1: number, hw: number, z0: number, z1: number) => slab(role, [[x0 - 0.3, -1.04], [x0, -1.04 - hw], [x1, -1.04 - hw], [x1 + 0.34, -1.04], [x1, -1.04 + hw], [x0, -1.04 + hw]], z0, z1);
-  out.push(hull("crate5D", -1.25, 0.2, 0.22, 0.03, 0.14), hull("crate5", -1.3, 0.25, 0.3, 0.14, 0.27), hull("och6", -1.31, 0.26, 0.31, 0.27, 0.31), hull("crate5B", -1.22, 0.18, 0.21, 0.31, 0.32));
-  out.push(rod([-1.0, -1.04, 0.3], [-1.0, -1.04, 1.5], 0.028, 0.022, "crate5D", 6), box("cem", 0.04, 0.5, 0.68, -1.0, -1.04, 0.66), box("sig5", 0.045, 0.5, 0.13, -1.0, -1.04, 0.92), box("sig5", 0.18, 0.02, 0.1, -0.91, -1.04, 1.48));
-  out.push(...crate(-0.55, -1.08, 0.32, 0.24), ...barrel(-0.2, -1.0, 0.32, 0.12, 0.27), ...sack(0.12, -1.06, 0.32, 0.12, rng));
-  // the crane: round stone base, ochre mast, long jib over the boat, the treadwheel
-  const C: Vec3 = [-0.3, 0.05, 0];
-  out.push(cyl("base5", 0.52, 0.16, C[0], C[1], 0, 14), cyl("cem", 0.44, 0.2, C[0], C[1], 0.16, 14), cyl("och6", 0.45, 0.04, C[0], C[1], 0.29, 14));
-  out.push(beam("och6", [C[0], C[1], 0.3], [C[0], C[1], 2.3], 0.17), ...[-1, 1].map((s) => beam("och6B", [C[0] + s * 0.36, C[1], 0.36], [C[0], C[1], 1.5], 0.08)), cyl("zinc5C", 0.22, 0.2, C[0], C[1], 2.3, 8, 0.02), ball("sig5", C[0], C[1], 2.55, 0.06));
-  const tip: Vec3 = [-0.95, -1.0, 2.5];
-  out.push(beam("och6", [C[0], C[1], 1.1], tip, 0.11), beam("och6B", [C[0], C[1], 2.25], tip, 0.045), beam("och6B", [C[0], C[1], 1.7], [-0.66, -0.46, 1.8], 0.05), beam("och6", [C[0], C[1], 1.95], [0.25, 0.66, 1.75], 0.09), box("base5", 0.3, 0.3, 0.3, 0.25, 0.66, 1.45));
-  out.push(cyl("steel5", 0.09, 0.08, tip[0], tip[1], tip[2] - 0.08, 8), rod([tip[0], tip[1], tip[2]], [tip[0], tip[1], 1.25], 0.012, 0.012, "steel5D", 4), ...[[-0.17, -0.17], [0.17, -0.17], [0.17, 0.17], [-0.17, 0.17]].map(([a, b]) => rod([tip[0], tip[1], 1.25], [tip[0] + a, tip[1] + b, 0.98], 0.008, 0.008, "steel5D", 4)), ...crate(tip[0], tip[1], 0.64, 0.34));
-  out.push(...flywheel([0.16, 0.05, 0.86], 0.52, 0.16, "x", "crate5D", "crate5", 8), rod([-0.3, 0.05, 0.86], [0.3, 0.05, 0.86], 0.05, 0.05, "steel5", 8), box("crate5D", 0.08, 0.1, 0.55, 0.3, 0.05, 0.3), box("crate5D", 0.3, 0.4, 0.08, 0.16, 0.05, 0.27));
-  // the cabin of brick at the back, goods on the quay
-  out.push(...house(1.36, 0.78, 1.0, 0.86, 0.78, 0.5, [0]), ...awning(0.9, 1.82, 0.34, 0.82, 0.26, 6));
-  for (const [x, y, z] of [[-1.55, -0.18, 0.02], [-1.12, -0.18, 0.02], [-1.34, -0.18, 0.3]]) out.push(box("cemB", 0.36, 0.36, 0.28, x, y, z), box("och6", 0.05, 0.37, 0.29, x - 0.08, y, z), box("crate5D", 0.37, 0.03, 0.29, x, y, z));
-  for (const [x, y] of [[-1.62, 0.42], [-1.3, 0.48], [-1.58, 0.74], [-0.98, 0.42]]) out.push(...barrel(x, y, 0.02, 0.15, 0.36));
-  out.push(...crate(-0.45, 0.85, 0.02, 0.42), ...crate(0.02, 0.92, 0.02, 0.32), ...crate(-0.42, 0.86, 0.44, 0.28), ...sack(1.6, -0.3, 0.02, 0.15, rng), ...sack(1.35, -0.38, 0.02, 0.12, rng));
-  for (const x of [-1.75, 0.75, 1.75]) out.push(cyl("crate5D", 0.06, 0.24, x, -0.56, 0, 8), cyl("och6", 0.075, 0.04, x, -0.56, 0.22, 8));
-  out.push(...post(-1.75, 1.25), box("red5", 1.7, 0.12, 0.4, -0.95, 1.36, 0), box("cem", 1.76, 0.16, 0.06, -0.95, 1.36, 0.4), ...turned(roller(0.6, -1.43, 0.3, 0.26, 0.05), 2 * Q), ...turned(roller(1.35, -1.43, 0.3, 0.26, 0.05), 2 * Q));
-  return out;
-}
-
-// ---------- relay5: the porters' relay, arcades round a yard, the bright tent ----------
-function relay(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(1.46, 1.46)];
-  // the back wing: a brick house with arcades toward the yard; the side wing
-  out.push(...house(0, 0.95, 2.6, 0.72, 0.86, 0.5, []), ...roller(0, 0.56, 0.4, 0.56, 0.1));
-  for (let i = -2; i <= 2; i++) if (i) { const x = i * 0.5; out.push(drawn("cem", curve(0.21, 0.55, 0.26, 8, x), "y", 0.52, 0.56), drawn("red5D", curve(0.16, 0.55, 0.19, 8, x), "y", 0.5, 0.53), box("red5D", 0.32, 0.03, 0.45, x, 0.52, 0.1)); }
-  for (let i = 0; i <= 5; i++) out.push(box("cem", 0.08, 0.14, 0.55, -1.25 + i * 0.5, 0.52, 0));
-  // the corner turrets with their red caps
-  for (const [x, y] of [[-1.26, -1.26], [1.26, -1.26], [1.3, 0.42], [-1.3, 0.42]]) {
-    const h = y < 0 ? 0.78 : 1.28;
-    out.push(box("base5", 0.32, 0.32, 0.1, x, y, 0), box("cem", 0.26, 0.26, h, x, y, 0.1), box("och6", 0.3, 0.3, 0.07, x, y, h - 0.04), box("red5D", 0.09, 0.02, 0.18, x, y - 0.135, h - 0.3), cyl("sig5", 0.24, 0.26, x, y, h + 0.1, 4, 0.01), ball("och6", x, y, h + 0.39, 0.045));
-  }
-  // low walls of the yard, a gap at the front for the carts
-  for (const s of [-1, 1]) out.push(box("red5", 0.14, 1.4, 0.34, s * 1.3, -0.42, 0), box("cem", 0.18, 1.4, 0.06, s * 1.3, -0.42, 0.34), box("red5", 0.62, 0.14, 0.34, s * 0.82, -1.3, 0), box("cem", 0.62, 0.18, 0.06, s * 0.82, -1.3, 0.34));
-  // the tent: a cone of stripes high on its pole
-  const T: [number, number] = [0.45, -0.05], n = 12;
-  out.push(...spun([[0.78, 1.28], [0.42, 1.56], [0.04, 1.96]], n, (i) => i % 2 ? "cem" : "sig5", T[0], T[1]), ...spun([[0.76, 1.19], [0.79, 1.29]], n, (i) => i % 2 ? "och6" : "cem", T[0], T[1]), rod([T[0], T[1], 0], [T[0], T[1], 2.14], 0.035, 0.028, "crate5D", 7), box("och6", 0.22, 0.02, 0.13, T[0] + 0.11, T[1], 2.0));
-  for (const a of [0.8, 2.4, 3.9, 5.5]) out.push(rod([T[0] + Math.cos(a) * 0.72, T[1] + Math.sin(a) * 0.72, 0], [T[0] + Math.cos(a) * 0.74, T[1] + Math.sin(a) * 0.74, 1.27], 0.022, 0.022, "crate5D", 6));
-  // under it, a table and stools
-  out.push(cyl("crate5", 0.26, 0.05, T[0], T[1], 0.34, 12), ...[0.3, 2.4, 4.5].map((a) => cyl("crate5D", 0.09, 0.2, T[0] + Math.cos(a) * 0.45, T[1] + Math.sin(a) * 0.45, 0.02, 8)), ...jar(T[0] + 0.14, T[1] - 0.06, 0.39, 0.07));
-  // the trough with its water and the wheel that lifts it
-  out.push(box("cemB", 0.82, 0.46, 0.26, -0.68, -0.35, 0), box("blue5", 0.7, 0.34, 0.02, -0.68, -0.35, 0.25), box("sky5", 0.3, 0.1, 0.025, -0.74, -0.4, 0.255), ...[-1, 1].map((s) => box("crate5D", 0.07, 0.07, 0.8, -0.68 + s * 0.44, -0.3, 0)), beam("crate5D", [-1.12, -0.3, 0.78], [-0.24, -0.3, 0.78], 0.05), ...flywheel([-0.68, -0.34, 0.78], 0.33, 0.08, "y", "crate5D", "och6", 6));
-  // handcarts, sacks, the bench, jars of the travellers
-  out.push(...cart(-0.2, -1.0, rng), ...turned(cart(0, 0, rng), 0.9).map((p) => moved([p], 0.85, -0.9)[0]));
-  out.push(...sack(-0.95, -0.95, 0.02, 0.18, rng), ...sack(-0.66, -1.03, 0.02, 0.15, rng), ...sack(-0.86, -0.9, 0.3, 0.13, rng), ...sack(-1.02, 0.15, 0.02, 0.15, rng, "crate5"));
-  out.push(box("crate5", 0.16, 0.62, 0.05, 1.14, -0.15, 0.2), box("crate5B", 0.05, 0.62, 0.14, 1.21, -0.15, 0.3), box("crate5D", 0.14, 0.06, 0.2, 1.14, -0.4, 0), box("crate5D", 0.14, 0.06, 0.2, 1.14, 0.1, 0), ...jar(-1.08, 0.38, 0.02, 0.13), ...jar(1.06, 0.34, 0.02, 0.15, "red5"), ...post(0.45, -1.3, 0.75));
-  return out;
-}
 
 // ---------- scale5: the weighbridge and its great dial ----------
 function scale(rng: Rng): Primitive[] {
@@ -150,6 +64,6 @@ const thingB = (rng: Rng): Primitive[] => [...cart(0, 0.06, rng, false), ...crat
 const thingC = (_rng: Rng): Primitive[] => [...post(0, 0.06, 0.95), box("cem", 0.36, 0.04, 0.28, 0, 0, 0.46), box("gre6", 0.31, 0.05, 0.23, 0, -0.005, 0.485), box("och6", 0.04, 0.06, 0.15, 0.06, -0.01, 0.525), box("och6", 0.09, 0.06, 0.035, -0.055, -0.01, 0.64), box("och6", 0.04, 0.06, 0.1, -0.03, -0.01, 0.54), ...crate(0.24, 0.1, 0, 0.18), ...barrel(-0.24, 0.08, 0, 0.1, 0.24)];
 
 export const STORE5_OLD: Record<string, Model> = {
-  load5: one(4, 3, load), relay5: one(3, 3, relay), scale5: one(2, 2, scale),
+  scale5: one(2, 2, scale),
   thing5: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
 };

@@ -6,7 +6,7 @@
 import { rock, rod } from "../camp.ts";
 import { box, cyl, ladder, moved, turned } from "../hameauOutils.ts";
 import { bar, plate } from "../slimParts.ts";
-import { ribs, surfaceZ } from "../slimRoofs.ts";
+import { surfaceZ } from "../slimRoofs.ts";
 import { bays, boards, cask, crate, type Primitive, type Rng, roll, sackOf, sized, type StoreTrade, tiles } from "./common.ts";
 
 const POT: [number, number][] = [[0.09, 0], [0.16, 0.12], [0.15, 0.24], [0.08, 0.31], [0.1, 0.36], [0, 0.36]];

@@ -25,7 +25,6 @@ import {
 } from "../assets/model.ts";
 import { formatBuildingConfig } from "../config/format.ts";
 import { applySufix, formatSufix, parseSufix, SUFIX_NEUTRAL, sufixFilter } from "../../../asset/sufix.ts";
-import type { BuildingConfig } from "../types.ts";
 
 import { building as read, BUILDINGS } from "./buildings.ts";
 

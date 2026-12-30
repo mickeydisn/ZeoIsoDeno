@@ -86,7 +86,6 @@ function kitOf(config: BuildingConfig): Kit | null {
   const starts = expandRotations(cfg.startTileOptions);
   kit = null;
   if (close && starts.length) {
-    const tileset = new Tileset(cfg, [ALL_X, ...starts.map((c) => c.face)]);
     const defs = new Map([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => [t.name!, t]));
     const rulesOf = (c: BuildingConfig): Rules => {
       const tileset = new Tileset(c, [ALL_X, ...starts.map((s) => s.face)]);

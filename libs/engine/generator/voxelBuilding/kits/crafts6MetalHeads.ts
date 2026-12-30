@@ -5,7 +5,7 @@
  */
 import { head, hallRows } from "./headTools.ts";
 import { hall6 } from "./halls6New.ts";
-import { beam, box, cyl, insulator, layer, type Model, moved, portal, type Primitive, Q, ribbon, rock, rod, sheet, turned, type Vec3 } from "./electricTools.ts";
+import { beam, box, cyl, insulator, type Model, moved, portal, type Primitive, Q, ribbon, rock, rod, turned, type Vec3 } from "./electricTools.ts";
 
 const even = () => 0.5;
 

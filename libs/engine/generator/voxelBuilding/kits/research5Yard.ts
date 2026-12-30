@@ -2,7 +2,7 @@
  * The yard of the quarter of research (seen from age 5 on): the great orrery of the central square, a covered way, the
  * sign, planters. Stone and brass, indigo, a little light. Pure.
  */
-import { beam, box, cyl, disc, dome, curve, drawn, lamp, type Model, moved, one, type Primitive, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { beam, box, cyl, disc, curve, drawn, type Model, moved, one, type Primitive, rock, rod, round, type Rng, slab, spun, TAU, type Vec3, vault } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);

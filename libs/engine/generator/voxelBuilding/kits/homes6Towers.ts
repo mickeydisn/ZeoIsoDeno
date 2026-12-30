@@ -3,7 +3,7 @@
  * bodies stepped back (tower), wide blocks of floors (stack, stepped), gardens on stairs and hills, a dome over a
  * winter park. Pure.
  */
-import { archway, band, beam, box, cyl, disc, dome, drawn, hedge, JOINS, joined, layer, type Model, moved, planter, portal, type Primitive, Q, type Rect, ribbon, rock, round, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { band, beam, box, cyl, disc, dome, drawn, hedge, JOINS, joined, layer, type Model, moved, planter, portal, type Primitive, Q, type Rect, ribbon, rock, round, type Rng, sheet, sides, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 
 /** The podium of a house: its ground, its glass and its terraces, gardens along the front; `top` is its roof. */
 export function terraces(part: string, rng: Rng, floors: number, role: string, r = 0.62): { body: Primitive[]; top: number } {
@@ -270,32 +270,5 @@ function sunPanels(cx: number, cy: number, zt: number): Primitive[] {
   }
   return out;
 }
-/** The passage: an arch, two floors over it, a gap of posts and plants, then a two-storey glass bridge building. */
-function through(rng: Rng): Primitive[] {
-  const z = 1.24, F = 0.68, out: Primitive[] = [...archway(z, "shell6", "cor6")];
-  for (const d of [1, 3]) for (const t of [-1, 1]) out.push(...turned([box("pane6", 0.68, 0.04, 0.8, t * 1.06, -1.2, 0.12), ...ribbon(t * 1.06 - 0.33, t * 1.06 + 0.33, -1.22, 0.13, 0.78, 0.22, 0.6, d + t)], d * Q));
-  // two floors over the arch
-  for (let f = 0; f < 2; f++) {
-    const y = z + f * F;
-    out.push(...layer("Line", f ? "glass6B" : "glass6", y, y + F - 0.12, -0.14, 0), ...layer("Line", "shell6", y + F - 0.12, y + F, 0.04, 0), ...layer("Line", f ? "shell6C" : "ros6", y, y + 0.13, 0.05, 0), ...layer("Line", "soil6", y + 0.1, y + 0.135, 0, 0));
-    for (const d of [0, 1, 2, 3]) out.push(...turned(d % 2 ? [...ribbon(-1.45, 1.45, -1.06, y + 0.13, F - 0.25, 0.3, 0.45, f * 3 + d), ...(f ? [] : hedge(-1.4, 1.4, -1.17, y + 0.12, rng, 0.11))] : ribbon(-1, 1, -1.49, y + 0.13, F - 0.25, 0.3, 0.45, f * 3 + d), d * Q));
-  }
-  // the gap: a floor of slabs, four slim posts, plants and lights
-  const g = z + 2 * F;
-  out.push(slab("slab6D", round([-1.2, 1.2, -0.8, 0.8], 0.1), g, g + 0.08));
-  for (const x of [-1.1, 1.1]) for (const y of [-0.6, 0.6]) out.push(cyl("chr6", 0.05, 0.6, x, y, g, 8));
-  out.push(...planter(-0.6, 0.1, g + 0.08, 0.14, rng), ...planter(0.6, -0.2, g + 0.08, 0.13, rng, "cor6"), rock("leaf", -1.1, -0.6, g + 0.5, 0.14, 0.14, 0.14, rng, 0.2, 0), rock("leafC", 1.1, 0.6, g + 0.5, 0.14, 0.14, 0.14, rng, 0.2, 0));
-  // the two-storey glass bridge building on the posts
-  const b = g + 0.6;
-  for (let f = 0; f < 2; f++) {
-    const y = b + f * F;
-    out.push(...layer("Line", f ? "glass6B" : "glass6", y, y + F - 0.12, -0.14, 0), ...layer("Line", "shell6", y + F - 0.12, y + F, 0.04, 0));
-    for (const d of [0, 1, 2, 3]) out.push(...turned(d % 2 ? ribbon(-1.45, 1.45, -1.06, y + 0.13, F - 0.25, 0.3, 0.45, f * 5 + d) : ribbon(-1, 1, -1.49, y + 0.13, F - 0.25, 0.3, 0.45, f * 5 + d), d * Q));
-  }
-  const top = b + 2 * F;
-  out.push(...layer("Line", "soil6", top - 0.02, top + 0.02, 0, 0), ...lawn("Line", top, 0));
-  for (const x of [-0.8, 0.8]) for (let i = 0; i < 4; i++) out.push(rock(i % 2 ? "leaf" : "leafC", x + rng() * 0.1, -0.9 + i * 0.6, top + 0.2, 0.17, 0.17, 0.14, rng, 0.2, 0));
-  return out;
-}
 /** The coral and mint and blue and the gate, as the models of the residence. */
-export const HOMES6_TOWERS: Record<string, Model> = { ring6, wave6, prow6, gate6: { ...ring6, parts: { ...ring6.parts, Line: through } } };
+export const HOMES6_TOWERS: Record<string, Model> = { ring6, wave6, prow6 };

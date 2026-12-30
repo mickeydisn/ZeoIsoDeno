@@ -232,10 +232,3 @@ export const crate = (x: number, y: number, z: number, s: number, role = "plank"
   box(role, s, s, s * 0.8, x, y, z), box("iron", s * 1.04, s * 0.12, s * 0.82, x, y - s * 0.25, z), box("iron", s * 1.04, s * 0.12, s * 0.82, x, y + s * 0.25, z),
 ];
 
-/** A drawing made `k` times bigger and moved to (x, y, z). */
-export function sized(prims: Primitive[], k: number, x = 0, y = 0, z = 0): Primitive[] {
-  return prims.map((p) => {
-    const a = p.pos ?? [0, 0, 0], sc = p.scale ?? [1, 1, 1];
-    return { ...p, pos: [a[0] * k + x, a[1] * k + y, a[2] * k + z] as Vec3, scale: [sc[0] * k, sc[1] * k, sc[2] * k] as Vec3 };
-  });
-}

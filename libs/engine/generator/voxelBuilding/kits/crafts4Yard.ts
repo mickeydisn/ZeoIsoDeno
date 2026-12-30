@@ -6,7 +6,7 @@ import { gallery } from "./homes3.ts";
 import { homeGround } from "./homesGrounds.ts";
 import type { Model } from "./homesTools.ts";
 import { archN, bush, flat, polar, TAU } from "./homesTools.ts";
-import { beam, box, cyl, moved, onSide, patch, type Primitive, Q, rock, rod, type Rng, spun, turned, win } from "./crafts4Tools.ts";
+import { beam, box, cyl, moved, onSide, type Primitive, Q, rock, rod, type Rng, spun, turned, win } from "./crafts4Tools.ts";
 
 /** An ore cart on its rails along x, `load` heaped in it. */
 const cart = (x: number, y: number, load: string, rng: Rng): Primitive[] => [box("rust", 0.42, 0.3, 0.2, x, y, 0.11), box("iron4", 0.46, 0.34, 0.035, x, y, 0.29), ...[-0.12, 0.12].flatMap((a) => [-0.15, 0.15].map((b) => rod([x + a, y + b - 0.02, 0.08], [x + a, y + b + 0.02, 0.08], 0.07, 0.07, "iron4", 9))), ...[-0.1, 0.02, 0.12].map((a, i) => rock(load, x + a, y + (i - 1) * 0.05, 0.34, 0.1, 0.1, 0.07, rng, 0.2, 0))];

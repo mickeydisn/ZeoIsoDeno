@@ -223,5 +223,3 @@ export const craft2: BuildingArchetype = {
   materials: { ...yard2.materials },
 };
 
-/** The kinds drawn, "base" apart. */
-export const CRAFT_KINDS = Object.keys(KINDS);

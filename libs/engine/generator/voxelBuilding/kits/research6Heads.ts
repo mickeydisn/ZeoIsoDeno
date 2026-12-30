@@ -1,10 +1,10 @@
 /**
- * Research, age 6: the thinking machine as the end of a wing of the laboratory (`Body.head`, `brain6`). The tower comes
+ * Research, age 6: the thinking machine as the end of a wing of the laboratory (`brain`). The tower comes
  * down with its rounded front; before it a low glass hall holds the computer cabinets, and the giant sphere sits in the
  * round opening of its roof. Pure.
  */
 import { beam, box, bush, cable, cyl, moved, planter, portal, type Primitive, rock, rod, type Rng, round, type Plan, slab, spun, TAU, turned, type Vec3, Q } from "./electricTools.ts";
-import { head, hallRows } from "./headTools.ts";
+import { hallRows } from "./headTools.ts";
 import type { Model } from "./researchTools.ts";
 import { RESEARCH5 } from "./research5.ts";
 
@@ -111,4 +111,3 @@ export function brain(rng: Rng, LAB: Model = RESEARCH5.lab6): Primitive[] {
   return out;
 }
 
-export const RESEARCH6_HEADS: Record<string, Model> = { brain6: head(4, (rng) => brain(rng)) };

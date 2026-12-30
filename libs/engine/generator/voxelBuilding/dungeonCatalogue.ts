@@ -5,16 +5,13 @@
 import { subRng } from "../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../asset/voxelEnv/stylize.ts";
 import { GROUND_SETS } from "../../game/groundSets.ts";
-import type { Raster } from "../../raster/raster.ts";
 import { type Cell, CELL, DUNGEONS, type DungeonId, rect } from "../building/grow/dungeons/dungeonGraph.ts";
 import { paint, tone } from "./dungeonScene.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS } from "./kits/dungeons.ts";
 import { FORECOURTS } from "./kits/dungeonsCourts.ts";
 import { LATE_TALL } from "./kits/dungeonsLate.ts";
-import { framedPicture } from "./pieceFrame.ts";
 import type { ColoredFace } from "./types.ts";
 
-type V = [number, number, number];
 type Prims = Parameters<typeof modelFaces>[0];
 
 export type PieceType = "addon" | "isolated" | "work" | "court" | "decor" | "mass" | "wall" | "gate" | "ground";
@@ -109,11 +106,6 @@ export function pieceFaces(p: Piece, seed: number): ColoredFace[] {
     for (const f of paint(prims, rng, ([px, py, pz]) => [px * c - py * s + x, px * s + py * c + y, pz * tall])) out.push(f);
   }
   return out;
-}
-
-/** The piece on its ground, the grid of its tiles under it and its footprint outlined; `width` by `height` at most. */
-export function piecePicture(p: Piece, seed: number, width = 460, height = 460, turns = 0): Raster {
-  return framedPicture(pieceFaces(p, seed), p.tiles, pieceSoil(p), width, height, turns);
 }
 
 /** The colour of the ground a piece stands on. */

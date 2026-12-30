@@ -2,10 +2,10 @@
  * The worked buildings of the hand ages (3 x 3): the sawyer's frame saw (age 2) and
  * the great hearth forge (age 3). Tarred beams, stone, forged iron, big wooden wheels.
  */
-import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
 import { beam, block, courses, foot, glowWindow, lampPost, pipe, rivets, stain, streaks, tagged, wheel } from "./forgedParts.ts";
-import { BELLOWS, GLOW, ROCK, SASH, TURN, WHEEL } from "./forgedMoving.ts";
+import { BELLOWS, GLOW, ROCK, TURN, WHEEL } from "./forgedMoving.ts";
 import { box, cyl, smoke, type Rng } from "./hameauOutils.ts";
 import { SMOKE_PART } from "./worksMoving.ts";
 

@@ -3,7 +3,7 @@
  * east), and the drawings the buildings reuse (robot, plane).
  */
 import { grown, moved } from "./hameauOutils.ts";
-import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./worksParts.ts";
+import { box, disc, lumps, part, type Piece, pieceArchetype, rod } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** Wheels on both sides, at the given x. */

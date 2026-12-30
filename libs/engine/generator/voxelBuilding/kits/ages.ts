@@ -20,9 +20,6 @@ import { RELICS } from "./relics.ts";
 
 const PIECES: Record<string, AgePiece> = { ...CITY, ...CITY_FIRE, ...CARAVANS, ...HARBOUR, ...RELICS };
 
-/** The names of the pieces the kit can draw. */
-export const AGES_PIECES = Object.keys(PIECES);
-
 /** New colours of these ages (the others come from the town kit). */
 const PALETTE: Record<string, string> = {
   paper: "#efe8d4", ink: "#3a3340", bookRed: "#a23d2c", bookBlue: "#3f5f86", bookGreen: "#4f7349", bookOchre: "#c0903a",

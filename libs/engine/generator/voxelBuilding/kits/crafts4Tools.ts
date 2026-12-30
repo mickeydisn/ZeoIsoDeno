@@ -65,8 +65,6 @@ export function stack(x: number, y: number, z: number, h: number, r: number, glo
   out.push(...spun([[(r + t) / 2 + 0.03, z + h * 0.5], [(r + t) / 2 + 0.03, z + h * 0.5 + 0.06]], 8, () => "ochreS", x, y), ...spun([[t, z + h * 0.9], [t + 0.07, z + h * 0.95], [t + 0.07, z + h]], 8, (_i, k) => k ? "ochreS" : "clinkerB", x, y));
   return [...out, cyl(glow ? "fire" : "coal", t, 0.012, x, y, z + h - 0.01, 8)];
 }
-/** The passage from the back of a trade (its wall at y) into the hall behind it. */
-export const neck = (x: number, y: number): Primitive[] => [box("clinkerB", 0.6, 1.95 - y, 0.66, x, (y + 1.95) / 2, 0), box("lit4", 0.62, 0.2, 0.26, x, (y + 1.95) / 2, 0.24), box("basalt", 0.64, 1.95 - y, 0.12, x, (y + 1.95) / 2, 0), ...moved(roofY({ half: 0.3, z: 0.66, rise: 0.24, eave: 0.06, tiles: ["skyG", "skyGB"], line: "verdD", ridge: "verdD", board: "timberD", courses: 2, thick: 0.04 }, y, 1.95, false, true), x, 0)];
 /** Fire heaped in a mouth of a wall at y = 0: lumps, so that it shines from every side. */
 export const embers = (w: number, h: number, rng: Rng): Primitive[] => [
   ...[-0.3, 0, 0.3].map((t, i) => rock(i === 1 ? "fire" : "fireB", w * t, -0.05, h * 0.16, w * 0.22, 0.1, h * 0.2, rng, 0.2, 1)), rock("fire", -w * 0.12, -0.04, h * 0.4, w * 0.17, 0.08, h * 0.26, rng, 0.2, 1), rock("fireB", w * 0.17, -0.04, h * 0.36, w * 0.14, 0.08, h * 0.2, rng, 0.2, 1), rock("hot", 0, -0.09, h * 0.2, w * 0.16, 0.08, h * 0.16, rng, 0.2, 1),

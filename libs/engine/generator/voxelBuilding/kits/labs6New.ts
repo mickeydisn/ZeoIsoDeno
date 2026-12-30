@@ -76,7 +76,7 @@ function lab(part: string, rng: Rng): Primitive[] {
   for (const { d, x0, x1 } of sides(part)) out.push(...turned([x0 === -1.5 ? -1.1 : -0.62, x1 === 1.5 ? 0.62 : 0.3].flatMap((x) => vent(x, -0.98, zt, 1.1)), d * Q));
   return [...dress6(out), ...(part === "Line" ? [beam("cop6", [0.95, -1.4, zt + 0.1], [0.95, 1.4, zt + 0.1], 0.06)] : [])];
 }
-const { study5, gate5 } = RESEARCH5, { calc5, press5, basin5 } = RESEARCH5_HEADS;
+const { study5 } = RESEARCH5, { calc5, press5, basin5 } = RESEARCH5_HEADS;
 const lab6 = joined(lab);
 /** A round foot of brick about the middle, `R` its wall: windows, a belt of stone, the light. */
 function roundFoot(n: number, R: number, top: number, door = 0): Primitive[] {
@@ -91,7 +91,7 @@ const telegraph6 = (): Primitive[] => [
 /** The recording studio, the hinge between the two ages: in a bend of the brick halls, on their brick, ivory over it. */
 const reels: Tower<null> = { base: (house, dress) => [...dress6(tape.base(house, dress)), ...roundFoot(16, 1.17, 1.02), ...portal(0, -1.27, 0.46, 0.8, "cop6")], top: (rng, dress) => dress6(tape.top(rng, dress), { och6: "glow6" }) };
 /** The slate roofs of age 5, and the pieces of age 6 in the dress of theirs. */
-export const RESEARCH_STYLE: Readonly<Record<string, Model>> = { study5: inSlate(study5), gate5: inSlate(gate5), calc5: inSlate(calc5), press5: inSlate(press5), basin5: inSlate(basin5), wire6: head(3, telegraph6), brain6: head(4, (rng) => brainFoot(dress6(brain(rng, lab6)))), lab6 };
+export const RESEARCH_STYLE: Readonly<Record<string, Model>> = { study5: inSlate(study5), calc5: inSlate(calc5), press5: inSlate(press5), basin5: inSlate(basin5), wire6: head(3, telegraph6), brain6: head(4, (rng) => brainFoot(dress6(brain(rng, lab6)))), lab6 };
 /** The thinking machine: bricks at the foot of its glass hall, open before the door. */
 function brainFoot(prims: Primitive[]): Primitive[] {
   const out = [...prims];

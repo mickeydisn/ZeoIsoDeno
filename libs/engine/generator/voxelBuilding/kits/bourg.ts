@@ -14,7 +14,7 @@ import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bundle, ground, rock, rod } from "./camp.ts";
 import { hearthForge } from "./forgedWorks.ts";
 import { hameau, variantOfSeed } from "./hameau.ts";
-import { barrel, barrow, beam, board, box, clamp01, cyl, heap, ladder, mirrored, moved, post, sack, shed, smoke, stairs, trestle, trunk, turned, type Rng } from "./hameauOutils.ts";
+import { barrel, barrow, beam, board, box, clamp01, cyl, ladder, mirrored, moved, post, sack, shed, smoke, stairs, trestle, trunk, turned, type Rng } from "./hameauOutils.ts";
 import { vial, VIALS } from "./hameauLot3.ts";
 
 export const BOURG_DEFAULTS: ParamTree = {
@@ -398,9 +398,6 @@ const alchimiste: Piece = (_p, rng, hr, fill) => {
 const PIECES: Record<string, Piece> = {
   maison_colombages: maison, forge: (_p, rng, _hr, fill) => hearthForge(rng, fill), charpenterie, cueilleur_ble: cueilleurBle, four_pain: fourAPain, entrepot, roue_eau: roueAEau, beffroi, alchimiste,
 };
-
-/** Les noms des pièces que le kit sait dessiner. */
-export const BOURG_PIECES = Object.keys(PIECES);
 
 export const bourg: BuildingArchetype = {
   id: "bourg",

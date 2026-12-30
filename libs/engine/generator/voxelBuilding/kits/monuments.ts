@@ -10,7 +10,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { ages } from "./ages.ts";
 import { crate, stoneBlock } from "./ageTools.ts";
 import { rock, rod } from "./camp.ts";
-import { disc, round, slab } from "./electricTools.ts";
+import { round, slab } from "./electricTools.ts";
 import { barrel, beam, box, cyl, gable, ladder, mirrored, moved, post, type Rng, stairs, trunk, turned } from "./hameauOutils.ts";
 import type { BuildingArchetype } from "./kit.ts";
 import { round as faces } from "./houseTower.ts";

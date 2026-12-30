@@ -3,7 +3,7 @@
  * ribbons of glass and lines of light. Indigo enamel and brass on every piece. Pure.
  */
 import { floorRound } from "./research5Halls.ts";
-import { apron, beam, box, cable, coil, curve, cyl, disc, drawn, fan, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, Q, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { apron, beam, box, cable, coil, cyl, disc, fan, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, Q, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
 
 const even = () => 0.5;
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
@@ -99,43 +99,6 @@ function volt(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- sky6: the planetarium ----------
-function sky(rng: Rng): Primitive[] {
-  const out: Primitive[] = [...ground(4, 4, 1.0)], R = 1.18, Z = 2.72, rise = 2.4;
-  out.push(slab("slab6D", disc(R + 0.2), 0, 0.1), slab("ind6B", disc(R + 0.1), 0.1, 0.24));
-  // three floors of glass round the planetarium, a lid of brass under the dome
-  for (let f = 0; f < 3; f++) out.push(...floorRound(0, 0, R, 0.24 + f * 0.8, 0.8, f % 2 ? "shell6" : "ind6B", f));
-  out.push(slab("brass5", disc(R + 0.08), 2.64, 2.72));
-  // the dome of indigo, its slit open toward the front
-  const n = 24, k = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t): [number, number] => [R * Math.cos(t * Q * 0.97), Z + rise * Math.sin(t * Q * 0.97)]), at = (j: number, i: number, g = 1): Vec3 => [Math.cos((i / n) * TAU) * k[j][0] * g, Math.sin((i / n) * TAU) * k[j][0] * g, k[j][1]];
-  const slit = (i: number) => i >= 14 && i <= 16;
-  for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) if (!slit(i) || j === 0) out.push(...face((i >> 1) % 2 ? "ind6" : "ind6C", [at(j, i), at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)]));
-  for (const i of [14, 17]) for (let j = 1; j < 5; j++) out.push(beam("brass5", at(j, i, 1.02), at(j + 1, i, 1.02), 0.09), beam("glow6", at(j, i, 1.06), at(j + 1, i, 1.06), 0.022));
-  for (const i of [2, 6, 10, 20]) for (let j = 0; j < 5; j++) out.push(beam("brass5", at(j, i, 1.01), at(j + 1, i, 1.01), 0.03));
-  out.push(slab("nav6", disc(R - 0.12), Z - 0.06, Z), cyl("brass5", 0.3, 0.07, 0, 0, Z + rise - 0.06, 14), ...ring("brass5", 0, 0, Z + rise + 0.2, 0.26, 0.05, 16), rod([0, 0, Z + rise], [0, 0, Z + rise + 0.34], 0.025, 0.012, "brass5", 6), ball("glow6", 0, 0, Z + rise + 0.38, 0.07));
-  // the great telescope out of the slit, over the crystals that light it
-  const a = (15.5 / n) * TAU, ux = Math.cos(a), uy = Math.sin(a), t = (l: number, z: number): Vec3 => [ux * l, uy * l, z + 1.74];
-  out.push(rod(t(0.12, 1.3), t(1.02, 2.18), 0.17, 0.17, "brass5", 14), rod(t(0.94, 2.1), t(1.3, 2.45), 0.22, 0.22, "shell6C", 14), rod(t(1.28, 2.43), t(1.34, 2.49), 0.17, 0.17, "glass6C", 14), rod(t(0.55, 1.72), t(0.66, 1.83), 0.2, 0.2, "ind6", 14), rod(t(0.3, 1.0), t(0.45, 1.55), 0.06, 0.05, "chr6", 8));
-  for (const [dx, h, role] of [[-0.2, 0.5, "glow6"], [0.02, 0.7, "azu6"], [0.22, 0.44, "glass6C"]] as const) { const x = ux * 0.82 - uy * dx, y = uy * 0.82 + ux * dx; out.push(cyl(role, 0.085, h, x, y, 2.74, 6, 0.07), cyl(role, 0.07, 0.14, x, y, 2.74 + h, 6, 0.005)); }
-  // stars of brass on the dome
-  for (const [i, j, s] of [[3, 2, 0.09], [5, 3, 0.06], [8, 1, 0.07], [12, 2, 0.08], [19, 2, 0.1], [21, 3, 0.06], [23, 1, 0.07], [11, 4, 0.05], [1, 1, 0.06]]) {
-    const c = at(j, i + 0.5, 1.02), d = Math.atan2(c[1], c[0]), side = (l: number, up: number): Vec3 => [c[0] - Math.sin(d) * l, c[1] + Math.cos(d) * l, c[2] + up];
-    out.push(beam("brass5", side(-s, 0), side(s, 0), 0.028), beam("brass5", side(0, -s), side(0, s), 0.028), ball("lit6", ...side(0, 0), s * 0.36));
-  }
-  // the entrance
-  out.push(...moved(turned([drawn("ind6", curve(0.4, 0.5, 0.42, 8), "y", -0.24, 0.12), box("shell6", 0.8, 0.36, 0.5, 0, -0.06, 0), ...portal(0, -0.26, 0.46, 0.72, "brass5")], -0.32), Math.sin(-0.32) * -R, -Math.cos(0.32) * R));
-  // the ring of planets on arms round it
-  const planets: [number, string, number, number][] = [[0.35, "cor6", 0.18, 2.36], [1.4, "min6", 0.13, 2.06], [2.45, "och6", 0.22, 2.5], [3.4, "azu6", 0.17, 2.28], [4.35, "ros6", 0.12, 1.94], [5.45, "amb6", 0.19, 2.4]];
-  out.push(...ring("brass5", 0, 0, 2.0, 1.66, 0.035, 36));
-  for (const [p, role, r, z] of planets) {
-    const x = Math.cos(p) * 1.66, y = Math.sin(p) * 1.66;
-    out.push(beam("brass5", [Math.cos(p) * R, Math.sin(p) * R, 2.06], [x, y, 2.0], 0.05), rod([x, y, 2.0], [x, y, z], 0.022, 0.022, "brass5", 6), ball(role, x, y, z, r));
-    if (role === "och6") out.push(...ring("shell6C", x, y, z, r * 1.5, 0.035, 14));
-  }
-  out.push(...planter(-1.55, 1.55, 0, 0.19, rng), ...planter(1.55, 1.55, 0, 0.19, rng), ...planter(-1.55, -1.55, 0, 0.16, rng), ...lamp(1.76, -1.3, 1.1, -0.22));
-  return out;
-}
-
 // ---------- the small things ----------
 const foot = (): Primitive[] => [cyl("slab6D", 0.34, 0.03, 0, 0, 0, 14), cyl("brass5", 0.3, 0.02, 0, 0, 0.03, 14), cyl("ind6", 0.24, 0.05, 0, 0, 0.05, 14)];
 function thingA(_rng: Rng): Primitive[] {
@@ -159,5 +122,5 @@ function thingC(_rng: Rng): Primitive[] {
 
 export const RESEARCH5_NEW: Record<string, Model> = {
   radio6: one(4, 4, radio),
-  volt6: one(3, 3, volt), sky6: one(4, 4, sky), gadget6: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
+  volt6: one(3, 3, volt), gadget6: { w: 1, d: 1, parts: { A: thingA, B: thingB, C: thingC } },
 };

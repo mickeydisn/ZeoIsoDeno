@@ -3,7 +3,7 @@ import type { GrowAnswer } from "../../../game/growTypes.ts";
 import { halves } from "../../../game/quarterHeights.ts";
 import { HALL_DOORS } from "../grow/quarters/siteKinds.ts";
 import type { Family } from "../grow/quarters/siteKinds.ts";
-import { around, cap, key, SIDES } from "../grow/research/researchTiles.ts";
+import { around, cap, key } from "../grow/research/researchTiles.ts";
 import { SLIM_PARTS } from "../grow/research/slim.ts";
 
 type Grown = Extract<GrowAnswer, { ok: true }>;

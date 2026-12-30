@@ -9,7 +9,7 @@
  */
 import type { HullPrim, Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
-import { turnPrim, wallAlongN, wallParams } from "../parts.ts";
+import { wallAlongN, wallParams } from "../parts.ts";
 import { sub, subRng } from "../../../asset/voxelEnv/params.ts";
 import { albumCell, FIELD_SHAPES, fieldShape, SLIM_CELL_COUNT, slimShape } from "./blockCells.ts";
 import type { ParamTree, TileShape } from "../types.ts";
@@ -23,9 +23,6 @@ import { wateringCan } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { FARM_OWN, FARM_OWN_PALETTE } from "./farmTrades.ts";
 import { GROUP_PALETTE, slimCell, type SlimTrade } from "./slimHouse.ts";
-
-/** The cells of the two yard pieces. */
-export const YARD_PIECES = { square: [[0, 0], [1, 0], [0, 1], [1, 1]], strip: [[0, 0], [1, 0]] } as const;
 
 const rngOf = (seed: number): Rng => {
   let s = seed | 0;

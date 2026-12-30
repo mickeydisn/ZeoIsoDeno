@@ -8,7 +8,7 @@ import { block, type Block, CRAFTS4_PALETTE } from "./crafts4Tools.ts";
 import { beam, box, cyl, type Model, moved, type Primitive, Q, rock, rod, type Rng, sheet, spun, turned, type Vec3 } from "./homesTools.ts";
 
 export { beam, box, cyl, moved, Q, rock, rod, sheet, spun, turned };
-export { cone, door, dress, embers, flags, legs, neck, onSide, patch, quad, stack, steam, win } from "./crafts4Tools.ts";
+export { cone, door, dress, embers, flags, legs, onSide, patch, quad, stack, steam, win } from "./crafts4Tools.ts";
 export type { Model, Primitive, Rng, Vec3 };
 
 export const CRAFTS5_PALETTE: Record<string, string> = {
@@ -104,12 +104,6 @@ export const board = (x: number, z: number, w: number, h = 0.2, role = "steel5",
 export function girder(role: string, a: Vec3, b: Vec3, h = 0.16, w = 0.045): Primitive[] {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(2, Math.round(l / (h * 1.1))), at = (t: number, up: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + up];
   return [beam(role, at(0, 0), at(1, 0), w), beam(role, at(0, h), at(1, h), w), ...Array.from({ length: n }, (_, i) => beam(role, at(i / n, i % 2 ? h : 0), at((i + 1) / n, i % 2 ? 0 : h), w * 0.6))];
-}
-/** A gantry over y0..y1 at x (its beam along y), height z: two legs each side, a trolley and its hook at `t`. */
-export function gantry(x: number, y0: number, y1: number, z: number, t = 0.5, drop = 0.4, role = "yel5"): Primitive[] {
-  const y = y0 + (y1 - y0) * t, out: Primitive[] = [box(role, 0.13, y1 - y0 + 0.24, 0.13, x, (y0 + y1) / 2, z), box(`${role}B`, 0.17, y1 - y0 + 0.24, 0.03, x, (y0 + y1) / 2, z + 0.13)];
-  for (const e of [y0, y1]) out.push(...[-0.24, 0.24].flatMap((d) => [beam(role, [x + d, e, 0.03], [x + d * 0.2, e, z + 0.02], 0.06), box("steel5", 0.14, 0.12, 0.05, x + d, e, 0)]), box(role, 0.32, 0.05, 0.05, x, e, z * 0.42));
-  return [...out, box("steel5", 0.24, 0.24, 0.12, x, y, z - 0.07), rod([x, y, z - 0.06], [x, y, z - drop], 0.014, 0.014, "steel5D", 5), rod([x - 0.05, y, z - drop], [x + 0.05, y, z - drop], 0.045, 0.045, "sig5", 8)];
 }
 /** A spoked wheel about `at` (axis along `axis`), its rim `w` wide; `teeth`: a gear. */
 export function flywheel(at: Vec3, r: number, w: number, axis: "x" | "y", rim = "steel5B", spoke = "sig5", spokes = 6, teeth = 0): Primitive[] {

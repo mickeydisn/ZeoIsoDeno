@@ -8,7 +8,7 @@ import { bigCan, CRAFTS6_APART, tin } from "./crafts6Apart.ts";
 import { sheds } from "./crafts6Halls.ts";
 import { hall6, hangar6 } from "./halls6New.ts";
 import { above } from "./redraw6Tools.ts";
-import { apron, archway, beam, box, cable, coil, crate, cyl, disc, drawn, drum, flywheel, insulator, type Model, moved, neck6, one, pipes, portal, type Primitive, Q, ribbon, rock, rod, type Rng, sheet, slab, spun, turned, type Vec3, works6 } from "./electricTools.ts";
+import { apron, archway, beam, box, cable, coil, crate, cyl, disc, drawn, drum, flywheel, insulator, type Model, moved, neck6, one, pipes, portal, type Primitive, Q, ribbon, rock, rod, type Rng, slab, spun, turned, type Vec3, works6 } from "./electricTools.ts";
 import { hallRows, head } from "./headTools.ts";
 
 const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);

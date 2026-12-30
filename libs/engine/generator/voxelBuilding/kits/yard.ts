@@ -29,10 +29,6 @@ export const YARD_DEFAULTS: ParamTree = {
 export const yardItems = (params: ParamTree): string[] =>
   String(params.items ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
-/** The Voxel Environment models a yard kit cites. */
-export const yardEnvModels = (params: ParamTree): string[] =>
-  yardItems(params).filter((s) => s.startsWith("env:")).map((s) => s.slice(4));
-
 /** `prims` scaled by `k`, turned `a` radians about z, moved to (x, y). */
 function moved(prims: Primitive[], k: number, a: number, x: number, y: number): Primitive[] {
   const c = Math.cos(a), s = Math.sin(a);

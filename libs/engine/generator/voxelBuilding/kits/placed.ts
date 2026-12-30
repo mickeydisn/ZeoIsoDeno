@@ -17,7 +17,7 @@ import { town } from "./town.ts";
 import { hameau } from "./hameau.ts";
 import { grown } from "./hameauOutils.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { box, type Model, type Primitive } from "./researchTools.ts";
+import { type Model, type Primitive } from "./researchTools.ts";
 import { totemKit } from "./totem.ts";
 
 /** The archetypes a drawing may come from: add yours here. */

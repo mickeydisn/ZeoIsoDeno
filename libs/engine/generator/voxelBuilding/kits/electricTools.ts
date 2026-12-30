@@ -151,54 +151,6 @@ export const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Mode
 /** A module that joins its neighbours: one drawing for each of its shapes. */
 export const joined = (draw: (part: string, rng: Rng) => Primitive[]): Model => ({ w: 3, d: 3, parts: Object.fromEntries(Object.keys(JOINS).map((p) => [p, (g: Rng) => draw(p, g)])) });
 
-// ---------- the houses of the trades ----------
-export interface Shell { x?: number; y?: number; w: number; d: number; wall?: number; rise?: number; axis?: "x" | "y"; role?: string; stripe?: string; rib?: string; glass?: boolean; doors?: number[]; ribs?: number }
-/** A house under a shell, `w` by `d` tiles with its middle at x, y: ribbons of glass on every side, a fan at both ends; `doors`: the sides (0 N, 1 E, 2 S, 3 W) that have one. */
-export function shellHouse({ x = 0, y = 0, w, d, wall = 0.62, rise = 0.95, axis = "x", role = "shell6", stripe = "tea6", rib = "cop6", glass = true, doors = [0], ribs = 3 }: Shell): Primitive[] {
-  const r: Rect = [-w / 2, w / 2, -d / 2, d / 2], out: Primitive[] = [slab("slab6D", round(r, 0, 0.03), 0, 0.09), slab("shell6B", round(r, 0), 0.09, 0.24), slab("glass6B", round(r, 0, -0.05), 0.24, wall - 0.12), slab("shell6C", round(r, 0, 0.02), wall - 0.12, wall)];
-  const half = (axis === "x" ? d : w) / 2, b = (axis === "x" ? w : d) / 2;
-  out.push(...vault({ half, z: wall, rise, b0: -b - 0.05, b1: b + 0.05, axis, role, rib, stripe, glass, ribs }));
-  for (let s = 0; s < 4; s++) {
-    const end = (axis === "x") === (s % 2 === 1), long = (s % 2 ? d : w) / 2, off = (s % 2 ? w : d) / 2, at: Primitive[] = ribbon(-long + 0.05, long - 0.05, -off + 0.04, 0.24, wall - 0.36, 0.28, 0.4, s + 2);
-    if (end) at.push(...fan(half, wall, rise, -off - 0.08));
-    if (doors.includes(s)) at.push(...portal(0, -off - (end ? 0.09 : 0), 0.46, end ? 0.74 : wall - 0.08, rib));
-    out.push(...turned(at, s * Q));
-  }
-  return moved(out, x, y);
-}
-/** A round house of `floors` with ribbons of glass, its bands in `role`, under a dome (or `lid`: a flat disc with its edge). */
-export function roundHouse(x: number, y: number, r: number, floors: number, role = "tea6", lid = false, F = 0.62): Primitive[] {
-  const out: Primitive[] = [slab("slab6D", disc(r + 0.08, x, y), 0, 0.06)];
-  for (let f = 0; f < floors; f++) {
-    const z = 0.06 + f * F;
-    out.push(slab(f % 2 ? "shell6" : role, disc(r, x, y), z, z + 0.14), slab(f % 2 ? "glass6" : "glass6B", disc(r - 0.07, x, y), z + 0.14, z + F - 0.12), slab("shell6C", disc(r + 0.03, x, y), z + F - 0.12, z + F));
-    const n = Math.round(r * 16);
-    for (let i = 0; i < n; i++) { const a = (i / n) * TAU; out.push(box("chr6", 0.03, 0.03, F - 0.26, x + Math.cos(a) * (r - 0.05), y + Math.sin(a) * (r - 0.05), z + 0.14, a)); if ((i * 7 + f * 5) % 10 < 4) out.push(box("lit6", 0.03, (TAU * r) / n - 0.05, F - 0.28, x + Math.cos(a + Math.PI / n) * (r - 0.085), y + Math.sin(a + Math.PI / n) * (r - 0.085), z + 0.15, a + Math.PI / n)); }
-  }
-  const z = 0.06 + floors * F;
-  return [...out, slab("glow6", disc(r + 0.045, x, y), z - 0.05, z - 0.02), ...(lid ? [slab(role, disc(r + 0.12, x, y), z, z + 0.08), slab("shell6C", disc(r - 0.02, x, y), z + 0.08, z + 0.12)] : dome(x, y, z + 0.02, r - 0.04, r * 0.75))];
-}
-
-// ---------- halls that join ----------
-export interface HallLook { wall: number; rise: number; role: string; rib: string; stripe?: string; foot: string; door: string; /** The wall from the foot to the shell, seen along N from x0 to x1, its face at y = -1.2. */ front: (x0: number, x1: number, d: number, end: boolean, door: boolean) => Primitive[]; body: (part: string) => Primitive[]; ridge?: (at: (b: number, z: number) => [number, number, number]) => Primitive[]; glass?: string }
-/** Is this free side of a module the end of a shell (else it runs along it)? */
-export const endOf = (part: string, d: number): boolean => part === "Fork" ? d === 3 : part === "Turn" ? d === 0 || d === 3 : d % 2 === 0;
-/** A module under crossing shells: its walls, an end of glass where a shell stops, what stands on the ridge. */
-export function shellHall(part: string, k: HallLook): Primitive[] {
-  const out: Primitive[] = [...layer(part, k.foot, 0, 0.1, 0.03, 0), ...k.body(part)];
-  for (const { rect: [x0, x1, y0, y1], along } of runs(part, 0)) {
-    const [b0, b1] = along === "y" ? [y0, y1] : [x0, x1];
-    out.push(...vault({ half: H, z: k.wall, rise: k.rise, b0: b0 === -H ? b0 - 0.08 : b0, b1: b1 === H ? b1 + 0.08 : b1, axis: along, role: k.role, rib: k.rib, stripe: k.stripe }));
-    if (k.ridge) out.push(...k.ridge((b, z) => along === "y" ? [0, Math.max(b0, Math.min(b1, b)), z] : [Math.max(b0, Math.min(b1, b)), 0, z]));
-  }
-  for (const { d, x0, x1, door } of sides(part)) {
-    const end = endOf(part, d), s = k.front(x0, x1, d, end, door);
-    if (end) s.push(...fan(H, k.wall, k.rise, -1.28, k.glass));
-    if (door) s.push(...portal(0, end ? -1.29 : -H, 0.62, end ? Math.max(0.9, k.wall) : k.wall - 0.02, k.door));
-    out.push(...turned(s, d * Q));
-  }
-  return out;
-}
 /** The passage through a row that runs along y: one walks along x under an arch; its body is solid up to `z`. */
 export function archway(z: number, role: string, trim: string, line = "glow6", w = 0.52): Primitive[] {
   const out: Primitive[] = [slab("slab6D", round([-1.42, 1.42, -w, w], 0), 0, 0.012), slab(line, round([-1.42, 1.42, -w + 0.05, w - 0.05], 0), 0, 0.018), slab("slab6", round([-1.42, 1.42, -w + 0.08, w - 0.08], 0), 0, 0.024)], n = 10, h = z - 0.16 - w;

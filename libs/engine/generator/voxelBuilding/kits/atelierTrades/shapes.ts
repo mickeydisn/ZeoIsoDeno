@@ -16,11 +16,6 @@ export function saddle(role: string, x: number, w: number, y0: number, y1: numbe
   const k = rise / w;
   return { shape: "hull", role, pos: [x, 0, z0], planes: [[k, 0, 1, rise], [-k, 0, 1, rise], [0, 1, 0, y1], [0, -1, 0, -y0], [0, 0, -1, 0]] };
 }
-/** The same, its ridge along x. */
-export function saddleX(role: string, y: number, w: number, x0: number, x1: number, z0: number, rise: number): HullPrim {
-  const k = rise / w;
-  return { shape: "hull", role, pos: [0, y, z0], planes: [[0, k, 1, rise], [0, -k, 1, rise], [1, 0, 0, x1], [-1, 0, 0, -x0], [0, 0, -1, 0]] };
-}
 
 /** A wall of uneven stones along N, up to `top`. */
 export function rubble(roles: string[], top = 1, seed = 0, core = roles[0]): Primitive[] {

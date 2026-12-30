@@ -56,13 +56,6 @@ export const hay = (x: number, y: number, r: number, h: number, rng: Rng): Primi
   rock("hay", x, y, h * 0.4, r, r, h * 0.55, rng, 0.18, 1), rock("hayPale", x, y, h * 0.85, r * 0.55, r * 0.55, h * 0.3, rng, 0.2, 0),
 ];
 
-/** Wheat standing: a tuft of stalks and their ears. */
-export const wheatTuft = (x: number, y: number, rng: Rng, k = 1): Primitive[] =>
-  [[-0.035, 0], [0.03, 0.025], [0.01, -0.03]].flatMap(([dx, dy]) => {
-    const h = (0.2 + rng() * 0.07) * k, px = x + dx, py = y + dy;
-    return [box("stalk", 0.016, 0.016, h, px, py, 0), box("ear", 0.038, 0.038, 0.09 * k, px, py, h)];
-  });
-
 /** A bound sheaf standing on its foot. */
 export const stook = (x: number, y: number, s = 1): Primitive[] => [
   cyl("stalk", 0.1 * s, 0.17 * s, x, y, 0, 8, 0.05 * s), cyl("rope", 0.058 * s, 0.035 * s, x, y, 0.16 * s, 8),

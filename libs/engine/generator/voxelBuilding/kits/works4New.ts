@@ -3,7 +3,7 @@
  * sand washer, the glass cone, the steel furnace and the windmill. The front looks to N, the last rows are the hall. Pure.
  */
 import { coneAt, CRAFTS4, millTower, sandYard } from "./crafts4.ts";
-import { beam, block, box, cone, cyl, door, embers, flags, legs, moved, onSide, patch, type Primitive, quad, rock, rod, type Rng, spun, stack, type Vec3, win } from "./crafts4Tools.ts";
+import { beam, box, cone, cyl, door, embers, flags, legs, moved, onSide, patch, type Primitive, quad, rock, rod, type Rng, spun, stack, type Vec3, win } from "./crafts4Tools.ts";
 import { hallRows, head } from "./headTools.ts";
 import type { Model } from "./researchTools.ts";
 

@@ -71,13 +71,6 @@ export function thatch(r: number, z: number, rise: number, long: number, half: n
   return out;
 }
 
-/** A wall of a hut: mud on wattle or bark, a post now and then. */
-export function hutWall(r: number, h: number, long: number, half: number, roles: string[], posts = true): Primitive[] {
-  const out = drawnOut([[r + 0.02, 0], [r, h]], long, half, (s) => roles[(s * 3 + (s >> 1)) % roles.length]);
-  if (posts) for (let i = 0; i < half * 2; i += 2) { const [x, y] = polar(r + 0.02, -Q + ((i + 0.5) / half) * Math.PI); out.push(rod([x + Math.sign(x) * long, y, 0], [x + Math.sign(x) * long, y, h], 0.04, 0.035, i % 4 ? "bark" : "barkB", 6)); }
-  return out;
-}
-
 export const stump = (x: number, y: number, r: number, h: number): Primitive[] => [cyl("bark", r, h, x, y, 0, 9, r * 0.92), cyl("cut", r * 0.82, 0.012, x, y, h, 9)];
 export const jar = (x: number, y: number, k: number, role = "clay"): Primitive[] => spun([[0.07 * k, 0], [0.14 * k, 0.12 * k], [0.12 * k, 0.24 * k], [0.06 * k, 0.29 * k], [0.08 * k, 0.33 * k]], 9, (i, j) => (i + j) % 4 ? role : `${role}B`, x, y);
 export const basket = (x: number, y: number, k: number, full?: string): Primitive[] => [cyl("reed", 0.1 * k, 0.16 * k, x, y, 0, 9, 0.14 * k), cyl("reedB", 0.145 * k, 0.025, x, y, 0.15 * k, 9), ...(full ? [cyl(full, 0.12 * k, 0.03, x, y, 0.16 * k, 8, 0.05 * k)] : [])];

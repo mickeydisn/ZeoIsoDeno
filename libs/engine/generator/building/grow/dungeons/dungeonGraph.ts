@@ -81,7 +81,7 @@ function throwLayout(id: DungeonId, seed: number, salt: string, size: DungeonSiz
   const gates = [porch(floor, paths, "south", least(1)), porch(floor, paths, "west", least(0))];
   // the wider courts may throw a block off on its own: it goes
   connected(floor);
-  const { outside, round, wall, X0, X1, Y0, Y1 } = outlined(floor);
+  const { round, wall, X0, X1, Y0, Y1 } = outlined(floor);
 
   const things: DungeonThing[] = [], taken = new Set<string>();
   const { put, room } = furnisher(rng, floor, paths, round, things, taken);

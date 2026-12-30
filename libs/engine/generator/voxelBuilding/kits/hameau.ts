@@ -25,16 +25,12 @@ import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { bundle, ground, log, rock, rod, rope } from "./camp.ts";
-import {
-  barrel, barrow, board, box, clamp01, cyl, gable, grown, heap, ladder, mirrored, moved, pad, post, sack, shed, smoke, trestle, trunk, turned, type Rng,
-} from "./hameauOutils.ts";
+import { bundle, ground, rock, rod, rope } from "./camp.ts";
+import { barrel, barrow, box, clamp01, cyl, gable, grown, heap, ladder, mirrored, moved, post, sack, shed, smoke, trunk, turned, type Rng } from "./hameauOutils.ts";
 import { LOT2 } from "./hameauLot2.ts";
 import { LOT3 } from "./hameauLot3.ts";
 import { MILL_HUB } from "./cityFire.ts";
-import {
-  boulder, crag, gableBoards, lash, logWalls, logWallsFull, oreBlock, plankDoor, RUSTIQUE_MATERIALS, RUSTIQUE_PALETTE, shadeHollows, shingleRoof, southDoor, southWindow, stoneChimney, strawRoof, thatchRoof,
-} from "./rustique.ts";
+import { gableBoards, lash, logWalls, logWallsFull, plankDoor, RUSTIQUE_MATERIALS, RUSTIQUE_PALETTE, shadeHollows, shingleRoof, southDoor, southWindow, stoneChimney, strawRoof, thatchRoof } from "./rustique.ts";
 
 export const HAMEAU_DEFAULTS: ParamTree = {
   piece: "cordier",
@@ -365,9 +361,6 @@ export function variantOfSeed(seed: number): number {
   const base = (Math.imul(1, 7919) + (hashName("Piece") % 100000)) | 0, v = Math.round((seed - base) / 104729);
   return v >= 0 && v <= 2 ? v : (seed >>> 0) % 3;
 }
-
-/** Les noms des pièces que le kit sait dessiner. */
-export const HAMEAU_PIECES = Object.keys(PIECES);
 
 export const hameau: BuildingArchetype = {
   id: "hameau",

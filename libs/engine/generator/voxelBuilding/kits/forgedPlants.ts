@@ -2,10 +2,10 @@
  * The worked machines of the steam and electric ages: the steam engine (3 x 3, age 6)
  * and the power plant (4 x 4, age 8). One great machine each, seen whole from above.
  */
-import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { block, boiler, foot, gauge, glowWindow, lampPost, pipe, rivets, stack, stain, streaks, tagged, wheel } from "./forgedParts.ts";
-import { CROSS, FLY, GLOW, ROCK, TURBINE, TURN } from "./forgedMoving.ts";
+import { CROSS, FLY, ROCK, TURBINE, TURN } from "./forgedMoving.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** The steam engine: a great riveted boiler on its brick firebox, a piston and a flywheel taller than a man. */

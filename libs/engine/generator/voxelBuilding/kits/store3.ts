@@ -9,7 +9,7 @@ import { isOuter } from "../edges.ts";
 import { turnPrim } from "../parts.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { bourg } from "./bourg.ts";
-import { rock, rod } from "./camp.ts";
+import { rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
 import { barrel, beam, box, moved, sack, type Rng } from "./hameauOutils.ts";
 import { courses, crest, type Ends, endsOf, notchCorners, outerSides, ridgeLine, rngOf, roofOver, slab } from "./house3.ts";

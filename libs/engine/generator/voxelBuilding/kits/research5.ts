@@ -8,10 +8,8 @@ import { RESEARCH5_NEW } from "./research5New.ts";
 import { RESEARCH5_OLD } from "./research5Old.ts";
 import { RESEARCH5_YARD } from "./research5Yard.ts";
 import { labTower, passage5, studyHall } from "./research5Halls.ts";
-import { band, box, JOINS, joined, layer, type Model, type Primitive, Q, ribbon, type Rng, rock, rod, smoothGround, spun, turned, portal, sides } from "./electricTools.ts";
+import { band, box, JOINS, joined, layer, type Model, type Primitive, Q, ribbon, type Rng, smoothGround, turned, portal, sides } from "./electricTools.ts";
 
-/** A ball of brass on its stem: the mark of the quarter. */
-export const globe = (x: number, y: number, z: number, k = 1): Primitive[] => [rod([x, y, z], [x, y, z + 0.2 * k], 0.03 * k, 0.02 * k, "brass5", 6), rock("ind6C", x, y, z + 0.28 * k, 0.1 * k, 0.1 * k, 0.1 * k, () => 0.5, 0, 1), ...spun([[0.15 * k, z + 0.265 * k], [0.15 * k, z + 0.3 * k]], 12, () => "brass5", x, y)];
 // ---------- age 5: the study hall ----------
 const study5 = joined(studyHall);
 // ---------- age 6: the laboratory on its podium, its tower by part ----------

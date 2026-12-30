@@ -61,16 +61,6 @@ export function awning(x0: number, x1: number, y0: number, y1: number, zLow: num
   return out;
 }
 
-/** A pointed tent of sailcloth: a cone with a pole tip and a dark door on the south. */
-export function tent(x: number, y: number, r: number, h: number, role = "sail", stripe = "sailStripe"): Primitive[] {
-  return [
-    { shape: "lathe", sides: 8, role, pos: [x, y, 0], profile: [[r, 0], [r * 0.9, h * 0.35], [0.04, h], [0, h]] },
-    { shape: "lathe", sides: 8, role: stripe, pos: [x, y, 0.001], profile: [[r * 1.02, 0], [r * 0.97, h * 0.16], [0, h * 0.16]] },
-    box("dark", r * 0.45, 0.04, h * 0.4, x, y + r * 0.9, 0),
-    cyl("pole", 0.025, 0.2, x, y, h - 0.03, 5),
-  ];
-}
-
 /** A lantern hung at the arm of its post (the owner refuses flags). */
 export const hangingLamp = (x: number, y: number, z: number, h: number, role = "flagRed"): Primitive[] => [
   cyl("pole", 0.025, h, x, y, z, 4), box("pole", 0.2, 0.03, 0.03, x + 0.08, y, z + h - 0.04),

@@ -17,8 +17,6 @@ import { BELTS, type Belt, type Image, LOOKS, type Road, ROADS, ROAD_HALF, RIM, 
 export const LEVEL = 26;
 /** A rail climbs one level over this many tiles. */
 export const RAMP_TILES = 2;
-/** Degrees of the only slope there is: what a car leans on a ramp. */
-export const RAMP_DEG = (Math.atan(LEVEL / RAMP_TILES / 90.5) * 180) / Math.PI;
 
 /** The ramp stands on its lower land: the front vertex of the tile, 104 px down. */
 export const RAMP_CELL = { w: 144, h: 112, anchor: [72, 104] as [number, number] };

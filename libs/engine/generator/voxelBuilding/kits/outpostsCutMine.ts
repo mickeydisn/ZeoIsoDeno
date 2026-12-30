@@ -6,7 +6,7 @@
  * the ids of outposts.ts (an add-on joins its house on +x). Fronts to -y. Pure.
  */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, turned, type Vec3 } from "./homesTools.ts";
-import { cone, dome, dot, F, face, H, type P, pennant, pyramid, range, shellOf, type Style } from "./outpostsCutShell.ts";
+import { dome, dot, F, face, H, type P, pennant, pyramid, range, shellOf, type Style } from "./outpostsCutShell.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
 
 /** A small steady chance of its own, for the lumps of the annexes. */
