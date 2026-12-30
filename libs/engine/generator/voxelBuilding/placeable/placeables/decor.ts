@@ -13,6 +13,7 @@ export interface DecorSpec {
   name: string;
   kit: string;
   params: ParamTree;
+  palette?: KitConf["palette"];
   materials?: KitConf["materials"];
   shine?: [number, number, number];
 }
@@ -33,6 +34,20 @@ const row = (id: string, label: string, name: string, kit: string, params: Param
 const tile = (kind: string, cell: number): ParamTree => ({ kind, cell, fixed: 1 });
 const of = (of: string, kind: string, cell: number): ParamTree => ({ of, kind, cell });
 
+/** The small crystals, in the order of the rainbow: French (its id too) and English names, the colour of its faces and of their shade. */
+const CRYSTALS: [string, string, string, string][] = [
+  ["rouge", "Red", "#ff5a55", "#d23a44"],
+  ["orange", "Orange", "#ff9a3d", "#de7226"],
+  ["jaune", "Yellow", "#ffe04a", "#e0b42c"],
+  ["vert", "Green", "#5fe87a", "#34b85e"],
+  ["turquoise", "Turquoise", "#4fe8d4", "#2bb5ae"],
+  ["bleu", "Blue", "#5aa2ff", "#3a74dc"],
+  ["violet", "Violet", "#a97bff", "#7d52d6"],
+  ["rose", "Pink", "#ff86cf", "#dc58a8"],
+  ["blanc", "White", "#f4f8ff", "#cfd9ea"],
+];
+const shineOf = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as [number, number, number];
+
 export const DECOR: DecorSpec[] = [
   // ---- lights, from the fire to the white lamp
   row("bol_feu", "Pierre à feu", "Fire stone", "props", of("barrows", "light", 0), { fire: ["ember", "emberB"] }),
@@ -52,6 +67,9 @@ export const DECOR: DecorSpec[] = [
   row("mat_blanc", "Mât blanc", "White mast", "quarters7", of("craft7", "thing7", 3), { lit: ["lit7", "glow7"], shine: WHITE }),
   row("balise", "Balise bleue", "Blue beacon", "quarters7", of("store7", "thing7", 1), { lit: ["glow7"], shine: BLUE }),
   row("cristaux", "Cristaux lumineux", "Glowing crystals", "props", of("junction", "tall", 0), { lit: ["violet", "violetB"], shine: VIOLET }),
+  ...CRYSTALS.map(([id, name, light, dark]) => ({
+    ...row(`cristal_${id}`, `Cristal ${id}`, `${name} crystal`, "props", { kind: "crystal" }, { lit: ["crystal", "crystalB"], shine: shineOf(light) }), palette: { crystal: light, crystalB: dark },
+  })),
   // ---- seats
   row("banc_fleuri", "Banc de rondins fleuri", "Flowered log bench", "homes", { ...tile("thing2", 2), fit: 0.88 }),
   row("banc_pot", "Banc et son pot", "Bench and its pot", "homes", tile("thing3", 1)),

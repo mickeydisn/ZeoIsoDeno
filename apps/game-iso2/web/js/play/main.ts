@@ -29,6 +29,7 @@ import { icon } from "../ui/icons.ts";
 import { GameIso } from "./gameIso.ts";
 import { canvasRatio, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./fineChoice.ts";
+import { SkyChoice } from "./skyChoice.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
 import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
@@ -109,10 +110,12 @@ async function start(): Promise<void> {
   size();
 
   const scene = new SceneIso({ land, view: client, box, models: { modelOf: (def, n, age) => modelOf(def, n, age), size: footprintSize } });
+  const sky = new SkyChoice(store, (s) => (scene.sky = s));
+  scene.sky = sky.now;
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
-  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...fine.rows()], reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
+  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...sky.rows(), ...fine.rows()], reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
 
   /** Another land under the game, in the page and in the worker. */
   const show = (next: MapConf, town: CityConf | null): void => {

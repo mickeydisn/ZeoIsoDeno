@@ -40,6 +40,7 @@ import { aimThings, ringOf, TILE_UP } from "./aim.ts";
 import { BeastsIso } from "./beasts.ts";
 import { boxOf, type Earth, ghostThings, quarterCover, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
+import { type Sky, skyHour } from "./skyChoice.ts";
 import { OutingIso } from "./outing.ts";
 import { NetworkScene } from "./network/network.ts";
 import { canalThings } from "./network/canals.ts";
@@ -115,6 +116,8 @@ export class SceneIso implements GameScene {
   readonly shift = 0.5;
   /** The beautiful effects follow the hour; without them it is not sent. */
   tellHour = false;
+  /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
+  sky: Sky = "normal";
   onFrame: (dt: number) => void = () => {};
 
   readonly walk: Walk;
@@ -814,7 +817,10 @@ export class SceneIso implements GameScene {
   // ---------- the hours ----------
 
   readonly mood: SceneMood = {
-    clock: (hour) => void (this.shown = { ...this.shown, night: Math.round(nightAt(hour) * 50) / 50, ...(this.tellHour ? { hour: Math.round(hour * 20) / 20 } : { hour: undefined }) }),
+    clock: (hour) => {
+      const lit = skyHour(this.sky, hour);
+      this.shown = { ...this.shown, night: Math.round(nightAt(lit) * 50) / 50, ...(this.tellHour ? { hour: Math.round(lit * 20) / 20 } : { hour: undefined }) };
+    },
     night: (hour) => nightAt(hour),
     storm: (on) => void (this.storm = on),
     fog: (key, seen) => this.explore(key, seen),

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_cristal_orange",
+  "description": "Decor: orange crystal. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_cristal_orange",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

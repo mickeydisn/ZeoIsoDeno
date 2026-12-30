@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_cristal_turquoise",
+  "description": "Decor: turquoise crystal. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_cristal_turquoise",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

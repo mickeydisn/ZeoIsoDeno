@@ -16,6 +16,8 @@ import type { SoftLamps } from "./effects/lampLight.ts";
 import type { NightLight } from "./effects/nightPass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
+/** Lamps shine wide and not too bright: the shadows of the trees show in their light. */
+const SPREAD = 1.4;
 
 /** Px of the canvas for one of the picture of the light, when the lamps are plain circles. */
 const LOW = 6;
@@ -149,7 +151,7 @@ export class MoodPass {
   private lamps(screen: SceneScreen, mood: SceneMood, wide: number, squash: number) {
     return mood.lights.flatMap((lamp) => {
       const z = this.land.level(Math.floor(lamp.x), Math.floor(lamp.y)), [x, ground] = screen.at(lamp.x, lamp.y, z), y = ground - (lamp.up ?? 0) * screen.zoom;
-      const rx = lamp.r * 45 * wide * screen.zoom, ry = rx * squash, color = lamp.color ?? LAMP;
+      const rx = lamp.r * 45 * SPREAD * wide * screen.zoom, ry = rx * squash, color = lamp.color ?? LAMP;
       if (x + rx < 0 || x - rx > screen.w || y + ry < 0 || y - ry > screen.h) return [];
       return [{ x, y, rx, ry, at: [lamp.x, lamp.y, z + (lamp.up ?? 0) / LEVEL_PX] as const, r: rx / (SX * Math.SQRT2 * screen.zoom), color, rgb: rgbOf(color) }];
     });

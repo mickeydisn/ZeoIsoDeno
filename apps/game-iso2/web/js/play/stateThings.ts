@@ -112,7 +112,9 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
     if (def && isTownTotem(def)) return [...totemThings(s, rules, p), ...siteBar(p)];
     // finished, its start not there yet: still a site, never the model of the rules
     if (p.built && def?.grows) return [{ kind: "sprite", id: `bld-${p.id}`, label: "site_2_4", ...boxOf(p.cells), dir: "NE" }];
-    const thing = def && buildingThing(p, def, busy.has(p.id));
+    const drawn = def && buildingThing(p, def, busy.has(p.id));
+    // the trees before a small decor stay whole: they take its light and throw their shadow
+    const thing = drawn && def.deco && p.built ? { ...drawn, clear: false } : drawn;
     return thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];
 }

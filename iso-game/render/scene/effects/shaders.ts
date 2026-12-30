@@ -712,6 +712,12 @@ void main() {
   c = mix(c, c * c * (3. - 2. * c), contrast);
   c *= mix(dark, light, smoothstep(.1, .75, y));
   // what a lamp falls on shines a little, in its own colour
+  // a blue or a violet light would only be green on the grass: near it, its colour takes the place of the ground's
+  if (lit > 0. && pixel < .5) {
+    vec3 more = here - ambient, own = here * here;
+    float close_ = clamp(max(more.r, max(more.g, more.b)) / max(.05, 1. - min(ambient.r, ambient.g)), 0., 1.);
+    c = mix(c, luma(c) * own / max(.001, max(own.r, max(own.g, own.b))) * 1.4, .7 * smoothstep(.05, .7, close_) * smoothstep(.06, .32, here.b - here.r));
+  }
   float shone = max(s.r, max(s.g, s.b)), near_ = min(1., glow * shone * 4.);
   c = mix(c, luma(c) * s.rgb / max(.001, shone) * 1.25, .3 * near_) * (1. + .1 * near_);
   c += s.rgb * glow;

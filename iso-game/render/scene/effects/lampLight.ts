@@ -5,7 +5,6 @@
  * In pixel art the picture says what stays dark, the lamps multiplied (nightPass.ts); else it is the light itself, their
  * colours over the dark of the night (`SoftLamps`, for mood.ts): orange round a fire, white under a cold lamp.
  */
-import { toneOf } from "@iso-engine/asset/pixelNight.ts";
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -22,7 +21,7 @@ export interface Lamp {
   /** Its place on the land (x, y, level), and its radius in tiles. */
   at: readonly [number, number, number];
   r: number;
-  /** 0..1 each; pixel art only knows a fire, a warm lamp and a cold one (toneOf). */
+  /** 0..1 each; pixel art takes the nearest light it knows (pixelNight.ts: TONES). */
   rgb?: readonly [number, number, number];
 }
 export interface LampScene {
@@ -41,11 +40,15 @@ export interface Soft {
 /** Px above a lamp that what stands before it may be lit at, and below it (zoom 1). */
 const ABOVE = 220, BELOW = 60;
 /** Of the light of a lamp: what a building before it takes whatever it faces, and what a shadow takes away (in pixel art, else). */
-const GLOW = 0.55, SHADE = 0.52, SOFT_SHADE = 0.8;
+const GLOW = 0.55, SHADE = 0.85, SOFT_SHADE = 0.92;
 /** A shadow is as long as its thing is tall: tiles, and tiles for each level. */
-const REACH = 0.8, REACH_LEVEL = 0.45;
+const REACH = 1, REACH_LEVEL = 0.6;
 /** Levels over its ground a lamp throws the shadow of a crown from. */
 const CROWN_LAMP = 9;
+/** How bright a lamp is at its brightest. */
+export const LAMP_POWER = 0.7;
+/** More for a blue lamp, or it would be lost in the blue of the night. */
+const COLD = 0.45;
 const f = (v: number) => v.toFixed(4);
 
 const LAMP = `
@@ -62,7 +65,7 @@ out vec4 light;
 float fall(float d) {
   float near = 1. - min(d, 1.);
   // pixel art bends it later (nightPass.ts); no edge may show around a lone fire
-  return soft < .5 ? near : pow(near * near * (3. - 2. * near), 1.25);
+  return soft < .5 ? near : pow(near * near * (3. - 2. * near), .8);
 }
 vec2 place(vec2 at, float z) {
   float across = (at.x - origin.x) / (${f(SX)} * zoom), deep = ((origin.y - at.y) / zoom - z * ${f(LEVEL_PX)}) / ${f(SY)};
@@ -79,8 +82,8 @@ bool behind(vec2 from, float z) {
   }
   return false;
 }
-/** How much of the lamp is hidden from here. */
-float hidden(vec2 from, float z) {
+/** How much of the lamp is hidden from here. own: a px of a tree, whose crown must not hide the lamp from itself. */
+float hidden(vec2 from, float z, bool own) {
   vec2 way = lamp.xy - from;
   float far = length(way), end = min(far - .7, ${f(REACH)} + (heights.y - z) * ${f(REACH_LEVEL)}), most = 0.;
   for (int i = 0; i < 48; i++) {
@@ -89,13 +92,15 @@ float hidden(vec2 from, float z) {
     vec2 on = (from + way * t / far - map.xy) / map.z;
     if (on.x < 0. || on.y < 0. || on.x > 1. || on.y > 1.) break;
     vec2 seen = texture(tops, on).rg;
-    if (seen.g < .02) continue;
+    if (seen.g < .02) { own = false; continue; }
+    if (own && t < 1.3) continue;
+    // the light of a low lamp goes under a crown: its shadow is thrown all the same, but on the side of the lamp
     // between a thing and the ground beside it: its edge is smooth
     // a crown is lit from as high as a street lamp, or the light would always pass under it
     float top = seen.r + heights.x * seen.g + z * (1. - seen.g), foot = texture(feet, on).r / seen.g + heights.x;
     float ray = mix(z, lamp.z + mix(3., ${f(CROWN_LAMP)}, smoothstep(.5, 2., foot - z)), t / far), up = top - ray;
     if (up <= .3) continue;
-    most = max(most, min(1., up) * smoothstep(-.5, .1, ray - foot) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
+    most = max(most, min(1., up) * max(smoothstep(-.5, .1, ray - foot), .85 * smoothstep(.5, 1.5, foot - z) * smoothstep(.35, .9, t)) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
   }
   return most;
 }
@@ -110,7 +115,7 @@ void main() {
   vec2 from = place(at, z);
   // the flame burns a little over the ground; three levels are as high as a tile is wide
   vec3 to = vec3(lamp.xy - from, (lamp.z + 1.5 - z) / 3.), dir = to / max(length(to), .001);
-  float flat_ = length((at - centre) / vec2(1., squash)) / wide, far = way == 0 ? flat_ : length(vec2(length(to.xy), max(0., -to.z))) / radius;
+  float flat_ = length((at - centre) / vec2(1., squash)) / wide, far = way == 0 ? flat_ : length(vec2(length(to.xy), max(0., -to.z) * (way == ${WAYS.round} ? .35 : 1.))) / radius;
   if (min(far, flat_) >= 1.) discard;
   float facing = 1.;
   // what looks away still gets what the ground gives back
@@ -119,15 +124,16 @@ void main() {
   else if (way == ${WAYS.right}) facing = clamp(.55 - dir.y * 1.1, .7, 1.);
   else if (way == ${WAYS.roofLeft}) facing = clamp(.7 + (dir.z - dir.x) * .566, .7, 1.);
   else if (way == ${WAYS.roofRight}) facing = clamp(.7 + (dir.z - dir.y) * .566, .7, 1.);
-  else if (way == ${WAYS.round}) facing = .85;
+  // round: we see its lit side when the lamp is before it; when the lamp is behind, its dark side
+  else if (way == ${WAYS.round}) facing = mix(1., .06, smoothstep(-.35, .75, (to.x + to.y) / max(length(to.xy), .8)));
   // a wall that looks away is in its own shadow already
-  if (map.z > 0. && far < 1. && (way < 2 || facing > .72)) {
+  if (map.z > 0. && far < 1. && (way < 2 || way == ${WAYS.round} || facing > .72)) {
     // the ground is at the level of its tile, not of the lamp's
     if (way == 0) for (int i = 0; i < 3; i++) z = heights.x + texelFetch(levels, ivec2(floor(from - map.xy)), 0).r, from = place(at, z);
-    facing *= 1. - (soft < .5 ? ${f(SHADE)} : ${f(SOFT_SHADE)}) * hidden(from, z);
+    facing *= 1. - (soft < .5 ? ${f(SHADE)} : ${f(SOFT_SHADE)}) * hidden(from, z, way == ${WAYS.round});
   }
   // what stands before a fire takes some of its glow, however far it is on the ground
-  float lit = max(fall(far) * facing, way == 0 ? 0. : ${f(GLOW)} * fall(flat_));
+  float lit = max(fall(far) * facing, way == 0 ? 0. : ${f(GLOW)} * fall(flat_) * (way == ${WAYS.round} ? facing : 1.));
   // close to a lamp its colour takes the place of the blue of the night: added to it, every lamp would end white
   light = soft < .5 ? vec4(1. - color * lit, 1.) : vec4(color * lit, lit * lit) * power;
 }`;
@@ -179,10 +185,10 @@ export class LampLight {
       const left = Math.max(0, Math.floor((x + X - rx) / px)), right = Math.min(w, Math.ceil((x + X + rx) / px));
       const top = Math.max(0, Math.floor((y + Y - ry - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y + Y + ry + BELOW * zoom) / px));
       if (right <= left || bottom <= top) continue;
-      const tone = toneOf(rgb);
+      const most = Math.max(...rgb, .001);
       // the rows of the canvas are counted from its foot
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, power: soft?.strength ?? 1, color: soft ? rgb.map((c) => c + (1 - c) * PALE) : [1, tone.fire, tone.cold] });
+      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, power: soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * PALE) : rgb.map((c) => c / most) });
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);

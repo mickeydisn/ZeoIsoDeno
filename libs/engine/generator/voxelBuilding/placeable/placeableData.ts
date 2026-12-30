@@ -352,7 +352,7 @@ const ENTRIES: Entry[] = [
   settlement("load_crate", "Crates", "Town: two plank crates, a load of a ship. 1 x 1."),
   settlement("load_sacks", "Sacks", "Town: a small pile of sacks, a load of a ship. 1 x 1."),
   settlement("load_cask", "Barrels", "Town: two barrels, a load of a ship. 1 x 1."),
-  ...DECOR.map((d) => entry(d.id, d.name, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.id, { ...kit(d.kit, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.params), ...(d.materials && { materials: d.materials }) })),
+  ...DECOR.map((d) => entry(d.id, d.name, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.id, { ...kit(d.kit, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.params), ...(d.palette && { palette: d.palette }), ...(d.materials && { materials: d.materials }) })),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

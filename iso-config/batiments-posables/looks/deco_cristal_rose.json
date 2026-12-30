@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_cristal_rose",
+  "description": "Decor: pink crystal. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_cristal_rose",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

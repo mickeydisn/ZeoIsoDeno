@@ -7,11 +7,11 @@
  */
 import { Program, Target, texture } from "./glKit.ts";
 import { FACE_PX, type Faces } from "../lightFaces.ts";
-import { LampLight, type LampScene } from "./lampLight.ts";
+import { LAMP_POWER, LampLight, type LampScene } from "./lampLight.ts";
 import { isSoftware } from "./pass.ts";
 import type { Glow } from "../spritePass.ts";
 import { LEVELS, PALETTE, paletteIndex } from "@iso-engine/asset/pixelPalette.ts";
-import { dayIndexes, nightTable, TONES, TOP } from "@iso-engine/asset/pixelNight.ts";
+import { dayIndexes, nightTable, type Tone, TONES, TOP } from "@iso-engine/asset/pixelNight.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -34,6 +34,8 @@ const SIDE = 512;
 const NIGHTS = 16;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16 - .5);
 
+const COLOURS = Object.values(TONES);
+
 const FRAGMENT = `
 uniform highp sampler2D scene, lamps, mask, days, steps;
 uniform vec2 origin, lead;
@@ -41,19 +43,27 @@ uniform float shines;
 in vec2 uv;
 out vec4 color;
 const float BAYER[16] = float[16](${BAYER.map((v) => v.toFixed(8)).join(", ")});
+const vec3 TONES[${COLOURS.length}] = vec3[${COLOURS.length}](${COLOURS.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join(", ")})`).join(", ")});
 void main() {
   ivec2 p = ivec2(uv * vec2(textureSize(scene, 0)));
   ivec3 c = ivec3(texelFetch(scene, p, 0).rgb * ${N - 1}. + .5);
   int day = int(texelFetch(days, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).r * 255. + .5);
-  // of the light that falls here: how much of it is a fire's, and a cold lamp's
   vec3 lit = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).rgb;
-  float f = lit.r;
-  float soft = pow(f * f * (3. - 2. * f), .85);
+  float f = max(lit.r, max(lit.g, lit.b));
+  float soft = pow(f * f * (3. - 2. * f), .7) * ${LAMP_POWER.toFixed(2)};
   ivec2 q = (p - ivec2(origin)) & 3;
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] * 2.2 + .5), 0., ${TOP}.));
   if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
-  vec2 of = lit.gb / max(f, .01) + BAYER[q.y * 4 + q.x] * .6;
-  int tone = max(of.x, of.y) < .5 ? 0 : of.x > of.y ? 1 : 2;
+  // the nearest of the lights known; between two, one or the other in the same pattern
+  vec3 hue = lit / max(f, .01);
+  int tone = 0, next = 0;
+  float least = 9., second = 9.;
+  for (int i = 0; i < ${COLOURS.length}; i++) {
+    float d = distance(hue, TONES[i]);
+    if (d < least) second = least, next = tone, least = d, tone = i;
+    else if (d < second) second = d, next = i;
+  }
+  if (least / max(.001, least + second) > .5 - max(0., BAYER[q.y * 4 + q.x]) * .4) tone = next;
   color = vec4(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, 1.);
 }`;
 
@@ -125,9 +135,9 @@ export class NightPass {
     ctx.drawImage(canvas, 0, 0);
   }
 
-  /** The tables of a warm lamp, of a fire and of a cold lamp, one under the other. By hand only the first is read. */
+  /** The tables of the lights (TONES), one under the other. By hand only the first is read. */
   private tables(night: number): Uint8Array<ArrayBuffer> {
-    const all = TONES.map((t) => nightTable(night / NIGHTS, t)), out = new Uint8Array(all[0].length * all.length);
+    const all = (Object.keys(TONES) as Tone[]).map((t) => nightTable(night / NIGHTS, t)), out = new Uint8Array(all[0].length * all.length);
     all.forEach((t, i) => out.set(t, i * t.length));
     return out;
   }
@@ -167,7 +177,7 @@ export class NightPass {
   private giveSteps({ gl, textures }: Card): void {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.steps);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, PALETTE.length, (TOP + 1) * TONES.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.steps);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, PALETTE.length, (TOP + 1) * COLOURS.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.steps);
   }
 
   private start(): Card {
@@ -207,7 +217,7 @@ export class NightPass {
       for (let i = 0; i < w; i++, k++) {
         const [x0, x1, u] = across[i];
         const top = dark[(y0 * lw + x0) * 4] * (1 - u) + dark[(y0 * lw + x1) * 4] * u, foot = dark[(y1 * lw + x0) * 4] * (1 - u) + dark[(y1 * lw + x1) * 4] * u;
-        const f = 1 - (top * (1 - v) + foot * v) / 255, soft = (f * f * (3 - 2 * f)) ** .85;
+        const f = 1 - (top * (1 - v) + foot * v) / 255, soft = (f * f * (3 - 2 * f)) ** .7 * LAMP_POWER;
         let step = soft < .004 ? 0 : Math.max(0, Math.min(TOP, Math.round(soft * TOP + BAYER[(((j - oy) & 3) << 2) + ((i - ox) & 3)] * 2.2)));
         if (lit && lit[k * 4 + 3] > 127) step = TOP;
         px[k] = steps[step * PALETTE.length + this.days[paletteIndex(data[k * 4], data[k * 4 + 1], data[k * 4 + 2])]];
