@@ -1,5 +1,6 @@
 /** The lines from a mine to those who eat what it digs, and what they carry as the city changes. */
 import { kindOf, served, share, type Way } from "./common.ts";
+import { roomFor } from "../../../machines/beltEnds.ts";
 import { stationKindFor } from "../../../mono/look.ts";
 import { type MonoOrder, SLOTS } from "../../../mono/types.ts";
 import type { Placed } from "../../../types.ts";
@@ -49,6 +50,7 @@ export abstract class Lines {
       const kind = kindOf(line.name);
       if (kind === "train") {
         const takes = this.sorted(this.dug(first).filter((item) => p.land.beyond(first) || this.wanted(first, item, true) || (named(0).includes(item) && !k.full(item))));
+        this.keepRoom(line.id, line.orders);
         if (takes.length && !same(takes, named(0))) orders = line.orders.map((o, i) => i ? o : { ...o, take: takes });
       } else if (kind === "shuttle") {
         // (what rides already is no longer seen on foot: it keeps its wagon)
@@ -65,6 +67,21 @@ export abstract class Lines {
       }
       if (orders) p.send({ type: "mono", op: "orders", id: line.id, orders });
     }
+  }
+
+  /**
+   * A load that no stop of its line can leave is not in the city yet, however much of it there is: the reserve where
+   * the line ends is kept for what it brings, and takes it as the other goods are used up (stacks chosen: left alone).
+   */
+  private keepRoom(id: number, orders: MonoOrder[]): void {
+    const { p } = this.k, mono = p.s.mono!, full = p.rules.settings.mono!.wagonCap, brought = orders[0].take;
+    if (!Array.isArray(brought)) return;
+    const ends = orders.flatMap((o) => o.drop ? p.at(mono.stations.find((x) => x.id === o.station)?.of) ?? [] : []);
+    const takes = (q: Placed, item: string) => [q, ...p.parts(q.id)].reduce((n, x) => n + (x.built ? Math.max(0, roomFor(p.s, p.rules, x, item)) : 0), 0) >= full;
+    const aboard = (item: string) => mono.trains.reduce((n, t) => n + (t.line === id ? t.cargo.reduce((m, c) => m + (c.id === item ? c.n : 0), 0) : 0), 0);
+    const stuck = brought.some((item) => aboard(item) >= full && !ends.some((q) => takes(q, item)));
+    const store = stuck && ends.find((q) => p.def(q.build).role === "depot" && !q.conf?.stacks);
+    if (store) p.send({ type: "configure", id: store.id, set: { only: [...new Set(brought)] } });
   }
 
   /** The lines worth having, the best first. */
