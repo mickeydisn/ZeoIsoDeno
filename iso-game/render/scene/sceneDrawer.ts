@@ -235,6 +235,11 @@ export class SceneDrawer {
     // sprites that stay off the screen ask for no picture
     if (before || change.mood || change.items || ground.version !== version || ids.some((id) => this.shows(id))) this.at = 0;
   }
+  /** Now and then: lets go of what was not used for a while. */
+  tidy(): void {
+    this.sheets.tidy();
+    this.labels.tidy();
+  }
   /** Lets go of what was brought ahead, but for what stands in the scene. */
   release(): void {
     const shown = this.land.names();

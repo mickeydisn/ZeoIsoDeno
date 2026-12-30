@@ -114,6 +114,12 @@ Deno.test("a cell the new size has no room for yet is taken from another one, an
     atlas.begin(1, 1), atlas.slot(b);
     atlas.begin(0.5, 1000);
     assertEquals([atlas.slot(a)!.level, atlas.slot(b)!.level, atlas.due], [0.5, 1, 0]);
+    // what is not used any more gives its pixels back at once
+    const { canvas } = atlas.slot(a)!;
+    atlas.tidy(5000);
+    assert(atlas.bytes > 0);
+    atlas.tidy(7000);
+    assertEquals([atlas.bytes, canvas.width], [0, 0]);
   }));
 
 interface Fake { width: number; height: number; close(): void }

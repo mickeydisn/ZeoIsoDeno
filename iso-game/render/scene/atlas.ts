@@ -16,7 +16,7 @@ const GAP = 1;
 /** The sizes kept, part of the sheet's. */
 const LEVELS = [0.125, 0.25, 0.5, 1];
 /** Seconds after which the canvas of a size no longer used is let go. */
-const IDLE = 15;
+const IDLE = 5;
 /** Milliseconds before a full set may be made again. */
 const RENEW = 4000;
 /** New cells per picture: the others are drawn from their sheet meanwhile, or a change of zoom would stop the game. */
@@ -80,6 +80,11 @@ class Shelf {
     else this.full = true;
     return slot;
   }
+
+  /** Gives the pixels back now: canvases only dropped keep them until the browser cleans up. */
+  free(): void {
+    for (const { canvas } of this.pages) canvas.width = canvas.height = 0;
+  }
 }
 
 export class Atlas {
@@ -99,8 +104,14 @@ export class Atlas {
 
   /** Its canvases are let go: the cells are put again as they are drawn. */
   clear(): void {
+    for (const s of this.shelves.values()) s.free();
     this.shelves.clear();
     this.shelf = new Shelf(1);
+  }
+
+  /** Nothing was asked of it for a while: all is let go. */
+  tidy(now: number): void {
+    if (this.shelves.size && now - this.shelf.used > IDLE * 1000) this.clear();
   }
 
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
@@ -118,9 +129,9 @@ export class Atlas {
     }
     let shelf = this.shelves.get(level);
     // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
-    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale, this.scale <= 0.25 ? ART_SIDE : SIDE));
+    if (!shelf || (shelf.full && now - shelf.made > RENEW)) shelf?.free(), this.shelves.set(level, shelf = new Shelf(level, now, this.scale < 1 && level >= this.scale, this.scale <= 0.25 ? ART_SIDE : SIDE));
     shelf.used = now;
-    for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
+    for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) s.free(), this.shelves.delete(l);
     this.shelf = shelf;
     this.added = 0;
   }

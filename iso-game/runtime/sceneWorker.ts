@@ -134,7 +134,7 @@ class SceneWorker {
       if (left !== this.left) send("sheets", { left: this.left = left });
       if (this.landing && drawer.land.whole) this.landing = false, send("landed", {});
     }
-    if (now - this.tidied > 1000) this.tidied = now, this.sheets?.tidy();
+    if (now - this.tidied > 1000) this.tidied = now, drawer.tidy();
   }
 
   private tell(drawer: SceneDrawer): void {

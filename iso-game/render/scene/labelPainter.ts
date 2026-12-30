@@ -20,6 +20,11 @@ export class LabelPainter {
     this.pieces.begin(q, performance.now());
   }
 
+  /** No ground was painted for a while: its pieces are let go. */
+  tidy(): void {
+    this.pieces.tidy(performance.now());
+  }
+
   /** As `PaintLabel` (squarePainter.ts). */
   paint(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {
     let cell = this.sheets.named(name);
