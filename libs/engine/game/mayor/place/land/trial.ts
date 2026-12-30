@@ -104,7 +104,7 @@ export class Trial extends Far {
   /** Would a quarter of mines founded at `t` grow a mine of `item`? Tried with the generator: the way to a deposit may be shut. */
   protected reaches(def: BuildDef, t: Point, item: string): boolean {
     const { p } = this, { s, rules, world: { view } } = p;
-    const kind = def.grows!.kinds.find((k) => k.near === "ore" && p.def(k.gives!.work!.build).extractor?.item === item);
+    const kind = p.quarters.digger(def, item);
     if (!p.answer || !kind) return true;
     const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
     return start.ok && p.answer(def, firstAsk(s, rules, view, def.id, t, start, kind.id)).ok;

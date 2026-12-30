@@ -22,8 +22,6 @@ const SPARE: Stack[] = [{ id: "wood", n: 20 }, { id: "stone", n: 20 }, { id: "pl
 export class Hamlets {
   constructor(private k: Knowledge) {}
 
-  /** The post that digs `item`, among the blocks of this quarter. */
-  private digger = (def: BuildDef, item: string) => def.grows!.kinds.find((x) => x.near === "ore" && this.k.p.def(x.gives!.work!.build).extractor?.item === item);
   private near = (at: Point): Placed[] => this.k.p.s.placed.filter((q) => dist(q, at) < HABITS.act.hamletReach);
   private beds = (at: Point): number => this.near(at).reduce((n, q) => n + (q.built ? bedsOf(this.k.p.s, this.k.p.rules, q) : 0), 0);
   private room = (at: Point): number => this.near(at).reduce((n, q) => n + (this.k.p.def(q.build).role === "depot" ? capacityOf(this.k.p.def(q.build), q) : 0), 0);
@@ -44,7 +42,7 @@ export class Hamlets {
 
   /** All that founding one takes, counted before it is wished for. */
   price(def: BuildDef, item: string): Stack[] {
-    const { p } = this.k, kind = this.digger(def, item), cost: Stack[] = [];
+    const { p } = this.k, kind = p.quarters.digger(def, item), cost: Stack[] = [];
     addStacks(cost, p.cost(def));
     if (!kind) return cost;
     addStacks(cost, growCost(def.grows!, [{ kind: kind.id, n: HABITS.lever.hamletPosts }]));
@@ -64,24 +62,17 @@ export class Hamlets {
     const { p, memory } = this.k;
     for (const q of p.s.placed) {
       if (!q.grow || q.part || !p.quarters.digs(q) || !p.land.beyond(q) || memory.rests(`hamlet ${q.id}`, HABITS.every.hamletAgain)) continue;
-      const def = p.def(q.build), item = this.takes(q);
+      const def = p.def(q.build), [item] = p.quarters.state(q).ores;
       if (!item) continue;
-      const kind = this.digger(def, item)!, posts = p.parts(q.id).filter((x) => x.part!.kind === kind.id).reduce((n, x) => n + x.part!.n, 0);
-      if (q.built && posts >= HABITS.lever.hamletPosts && this.beds(q) >= this.hands(kind.gives!.work!.build) && this.room(q) >= HABITS.act.hamletPile / 2 && this.joined(q)) continue;
+      const kind = p.quarters.digger(def, item)!, posts = p.parts(q.id).filter((x) => x.part!.kind === kind.id).reduce((n, x) => n + x.part!.n, 0);
+      // (a deposit that takes no more posts is no reason to go back)
+      const short = posts < HABITS.lever.hamletPosts && !!p.quarters.within(q, [kind.id]);
+      if (q.built && !short && this.beds(q) >= this.hands(kind.gives!.work!.build) && this.room(q) >= HABITS.act.hamletPile / 2 && this.joined(q)) continue;
       return yield* this.go(def, item, q, q);
     }
     return false;
   }
 
-  /** What this mine is for: what it digs or has ordered, or the richest thing beside it. */
-  private takes(q: Placed): string | undefined {
-    const { p } = this.k, dug = p.parts(q.id).map((x) => p.def(x.build).extractor?.item).find((x) => x), ordered = q.grow?.order?.units[0]?.kind;
-    const kinds = p.def(q.build).grows!.kinds, of = (id?: string) => p.def(kinds.find((k) => k.id === id)?.gives?.work?.build ?? "")?.extractor?.item;
-    return dug ?? of(ordered) ?? kinds.flatMap((k) => k.near === "ore" ? of(k.id) ?? [] : []).sort((a, b) => count(b) - count(a))[0];
-    function count(item: string) {
-      return p.world.around(q.x, q.y, 24).filter((z) => z.item === item && p.world.view.amount?.(z.x, z.y) !== undefined).length;
-    }
-  }
   private hands = (build: string): number => HABITS.lever.hamletPosts * placesOf(this.k.p.def(build));
   private joined = (q: Placed): boolean => this.near(q).every((h) => h === q || !h.grow?.grown.length || h.part || this.k.p.land.meets(h, q));
 
@@ -97,7 +88,7 @@ export class Hamlets {
   }
 
   private *trip(def: BuildDef, item: string, at: Point, mine?: Placed): Steps<boolean> {
-    const { k } = this, { p } = k, kind = this.digger(def, item);
+    const { k } = this, { p } = k, kind = p.quarters.digger(def, item);
     if (!kind) return false;
     const posts = HABITS.lever.hamletPosts - (mine ? p.quarters.count(mine, kind.id) : 0), beds = this.hands(kind.gives!.work!.build) - this.beds(at);
     const piles = Math.max(0, Math.ceil((HABITS.act.hamletPile - this.room(at)) / 180)), home = beds > 0 ? this.home(beds) : null;

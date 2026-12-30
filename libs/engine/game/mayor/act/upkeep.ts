@@ -15,6 +15,12 @@ const ROUNDS = 8;
 export class Upkeep {
   constructor(private b: Knowledge) {}
 
+  /** A quarter of mines with nothing in it nor on order gets its mine, or goes. */
+  *shells(): Steps {
+    const { p } = this.b;
+    for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part && p.quarters.mine(p.def(x.build)))) yield* p.quarters.commission(q.id);
+  }
+
   /** A quarter whose first block finds no room, its neighbours having grown about it: taken down, it is founded elsewhere. */
   *restart(): Steps<boolean> {
     const { p, memory } = this.b;

@@ -13,7 +13,8 @@ import type { Hands } from "../act/hands.ts";
 import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
 import { type Steps } from "../act/steps.ts";
-import { kindOf, unitsOf } from "../../growing/lookup.ts";
+import { growCost, kindOf, unitsOf } from "../../growing/lookup.ts";
+import { addStacks } from "../act/stacks.ts";
 import { type Way, chain, gatesOfBuild, gatesOf, waysTo } from "./gates.ts";
 import { growMissing } from "../../growing/pay.ts";
 
@@ -167,25 +168,42 @@ export class Quarters extends Next {
   /** A mine too far for any street (act/hamlets.ts). */
   afar?: { price: (def: BuildDef, item: string) => Stack[]; found: (def: BuildDef, item: string) => Steps<boolean> };
 
-  /** Does this quarter dig it well enough that no other is wanted? A far one that is full and whose train runs is not: another deposit. */
+  /**
+   * Does this quarter dig it well enough that no other is wanted? Only what it digs or has on order. A far one that is
+   * full and whose train runs is not: another deposit.
+   */
   enough(q: Placed, kind: string): boolean {
     const n = this.count(q, kind);
-    // (one just founded far away, with nothing in it yet: its people are on their way)
-    if (!n) return this.p.land.beyond(q) && !this.units(q);
-    return !this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id);
+    return n > 0 && (!this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id));
   }
 
   /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. */
   place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"]): Act {
-    const { p } = this;
+    const { p } = this, cost = p.cost(def);
+    // a quarter of mines comes with its mine: one price, one order
+    const ore = this.mine(def) ? item ?? "stone" : undefined, kind = ore ? this.digger(def, ore) : undefined;
+    if (kind) {
+      const gates = gatesOf(p, { grow: def, kind });
+      if (gates?.length) return { do: "study", gates };
+      addStacks(cost, growCost(def.grows!, [{ kind: kind.id, n: 1 }]));
+      // its deposit is still in the fog: first go and see it (a far one is seen on the way of its hamlet)
+      const dark = p.land.hidden(def, ore);
+      if (dark && !p.land.beyond(dark)) {
+        const look = function* (): Steps<boolean> {
+          yield* p.as("trip", () => p.walkTo(dark, 12));
+          return true;
+        };
+        return { do: "pay", sort: "quarter", build: def.id, what: `voir ${def.id}`, item, cost: [], run: look };
+      }
+    }
     const run = function* (): Steps<boolean> {
       // nothing left of it round the city: far away, with its homes and all it needs
-      const seat = item && def.grows!.kinds.some((k) => k.near === "ore") ? p.land.source(item, true) : null;
-      if (seat && p.land.beyond(seat) && p.quarters.afar) return yield* p.quarters.afar.found(def, item!);
+      const seat = ore ? p.land.source(ore, true) : null;
+      if (seat && p.land.beyond(seat) && p.quarters.afar) return yield* p.quarters.afar.found(def, ore!);
       p.land.plan.pull = pull;
       p.land.lit = lit;
       try {
-        const ok = yield* p.raise(def.id, undefined, false, undefined, item);
+        const ok = yield* p.raise(def.id, undefined, false, undefined, ore ?? item);
         if (lit && !ok) for (const at of lit.poles) p.quarters.unlit.add(`${def.id} ${at.x},${at.y}`);
         return ok;
       } finally {
@@ -193,7 +211,7 @@ export class Quarters extends Next {
         p.land.lit = undefined;
       }
     };
-    return { do: "pay", sort: "quarter", build: def.id, what: def.id, item, cost: p.cost(def), run };
+    return { do: "pay", sort: "quarter", build: def.id, what: def.id, item, cost, run };
   }
 
   /** The quarter `build` with `n` units of `kind` (any kind when none is said) in one quarter: what the quests ask. */
@@ -217,7 +235,7 @@ export class Quarters extends Next {
         if (here && here.do !== "wait") return here;
       }
       // (one still empty takes it first)
-      return list.some((x) => !this.units(x)) ? { do: "wait", what: `${build} stands` } : this.place(def);
+      return list.some((x) => this.state(x).empty) ? { do: "wait", what: `${build} stands` } : this.place(def);
     }
     if (unitsOf(q.grow!.order?.units ?? []).length) return { do: "wait", what: `${build} grows` };
     return this.filler(q);

@@ -89,7 +89,7 @@ export abstract class Hands extends Gather {
     if (q && !this.land.isOutpost(q)) yield* joinQuarter(this, q, NEAR_STREET);
     yield* this.work(placed.id);
     if (block) this.land.islets.enter(placed.id);
-    return true;
+    return !item || !this.quarters.mine(def) || (yield* this.quarters.commission(placed.id, item));
   }
 
   /** Puts down by a growing building what the bag holds of `list`, walking there first. */

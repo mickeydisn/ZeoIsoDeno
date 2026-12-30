@@ -17,6 +17,8 @@ Verdict : gain, perte, mixte, non prouvé.
 | Échecs | se débloquer par quatre pas (0eb41f529) | blocages réparés un par un | tournée 4 : 72 min sans rien proposer ; fonde des quartiers vides au loin | non prouvé |
 | Vitesse | longues recherches coupées (0eb41f529) | jusqu'à 12 s de réflexion | 1,2 à 2,4 s | gain |
 | Postes | ce que l'objectif attend reste ouvert (f7d42b33d) | tournée 4 | vallée et mer à l'âge 6, montagne bloquée, gens sans travail de retour | mixte |
+| Lieux | un seul état par quartier ; un refus ne vaut que pour un minerai ; pas de quartier de mines sans sa mine | montagne bloquée au charbon (tournées 3 et 5) | petite tournée : le charbon passe dans les deux parties bloquées, le cuivre dans celle de la tournée 5 | gain en petite tournée |
+| Postes | le plan des postes, tiré des buts (`maire-plan-des-postes.md`) | tout ce qui balance | attendu : plus aucun va-et-vient, plus d'atelier attendu fermé | en cours |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

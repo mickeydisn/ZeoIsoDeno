@@ -195,7 +195,10 @@ export class Brain {
     if (this.does("welcome")) upkeep.welcome();
     if (this.does("research")) yield* this.studies.research();
     if (this.does("connect")) yield* upkeep.connect();
-    if (this.does("restart") && (yield* upkeep.restart())) return "";
+    if (this.does("restart")) {
+      yield* upkeep.shells();
+      if (yield* upkeep.restart()) return "";
+    }
     if (this.does("trade")) upkeep.commerce();
     const gear = this.does("gear") && carrierWish(p.s, p.rules);
     if (gear) p.send({ type: "equip", id: gear.id });

@@ -8,7 +8,7 @@ import { growSize } from "../../../sites/upgrade.ts";
 import { HABITS } from "../../know/habits.ts";
 import { source } from "../currents.ts";
 import type { Act } from "../../act/option.ts";
-import { done } from "../../act/steps.ts";
+import { done, type Steps } from "../../act/steps.ts";
 import { growCost, kindOf } from "../../../growing/lookup.ts";
 import { chain } from "../gates.ts";
 
@@ -45,6 +45,30 @@ export abstract class Next extends Fit {
     }
     // the court that would make room finds no ground: a level gives the places all the same
     return bigger() ?? this.refuse(q, kind, "no room");
+  }
+
+  /**
+   * A quarter of mines is founded with its mine on order (`item`, else what its ground holds and the city has least
+   * of). False: it can have none, it is taken down.
+   */
+  *commission(id: number, item?: string): Steps<boolean> {
+    const { p } = this;
+    // (its start comes a moment after the last blow of the hammer)
+    for (let t = 0; t < HABITS.act.pieceSeconds && p.at(id)?.built && !p.at(id)!.grow!.grown.length; t++) yield* p.wait(1);
+    const q = p.at(id);
+    if (!q?.built || !this.state(q).started || !this.state(q).empty) return true;
+    const least = (k: GrowKind) => (this.wanted.has(k.gives!.work!.build) ? 0 : 1e6) + p.have(this.takes(k)!.item);
+    const kinds = p.def(q.build).grows!.kinds.filter((k) => k.near === "ore" && (!item || this.takes(k)!.item === item) && this.fed(q, k));
+    for (const k of kinds.sort((a, b) => least(a) - least(b))) {
+      const line = this.blocks(q, [k.id]);
+      if (!("units" in line) || !this.ground(q, line.units[0])) continue;
+      if (p.send({ type: "growOrder", id, units: this.queued(q, line.units) }).some((e) => e.type === "growOrdered")) return true;
+    }
+    // (a quarter is only taken down from beside it, as in `Upkeep.restart`)
+    yield* p.walkTo(q, 2);
+    p.land.bad.add(`${q.build} ${q.x},${q.y}`);
+    p.note?.(`${q.build} q${id}: no mine can grow there, taken down`);
+    return p.send({ type: "dismantle", id }).some((e) => e.type === "refused");
   }
 
   /** One of these pieces in this quarter and no other, or null when it has no room for it. */

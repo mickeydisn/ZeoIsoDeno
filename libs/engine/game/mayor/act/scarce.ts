@@ -136,11 +136,11 @@ const gluts: Lever = function* (w) {
   if (list.length) yield hold(w, "gluts", "arrête ceux qui font ce qui déborde", list, () => ({ off: true }), HABITS.know.review, () => b.free());
 };
 
-/** Quarters in which nothing grew and nothing is ordered: their ground is held for nothing. */
+/** Quarters that never started and have nothing on order: their ground is held for nothing. */
 const hollow: Lever = function* (w) {
   const { b } = w, { p } = b;
   if (!w.free()) return;
-  for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.grow.grown.length && !x.grow.order && !x.part && !p.land.isOutpost(x))) {
+  for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part && !p.quarters.state(x).started && !p.quarters.state(x).ordered && !p.land.isOutpost(x))) {
     yield { key: `hollow ${q.id}`, what: `enlève un quartier qui ne sert à rien (${p.def(q.build).name})`, on: `${q.id}`, gauge: () => -p.s.placed.length, run: () => now(!p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) };
   }
 };

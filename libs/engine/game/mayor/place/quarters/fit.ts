@@ -8,7 +8,7 @@ import { stagesDone } from "../../../goals/monuments.ts";
 import { nearSpots, roomContext } from "../../../quarters/room.ts";
 import type { GrowKind, GrowsDef } from "../../../growing/types.ts";
 import { sizeOf } from "../../../sites/levels.ts";
-import type { Placed, Point, UnlockDef } from "../../../types.ts";
+import type { BuildDef, Placed, Point, UnlockDef } from "../../../types.ts";
 import { growSize } from "../../../sites/upgrade.ts";
 import { gone } from "../../know/chain.ts";
 import { HABITS } from "../../know/habits.ts";
@@ -95,6 +95,22 @@ export abstract class Fit {
   of = (build: string): Placed[] => this.p.all(build).filter((q) => q.id !== this.leaving && (!this.p.land.isOutpost(q) || this.digs(q)));
 
   units = (q: Placed): number => (q.grow?.done ?? []).reduce((n, u) => n + u.n, 0);
+
+  /**
+   * What a quarter is now: the one place where "empty, digs, on order" is read. `ores`: what its posts, grown or
+   * ordered, take from the land; `empty`: nothing grown in it and nothing on order.
+   */
+  state(q: Placed): { started: boolean; ordered: number; empty: boolean; ores: Set<string> } {
+    const g = this.p.def(q.build).grows!, order = q.grow!.order?.units ?? [], ordered = order.reduce((n, u) => n + u.n, 0);
+    const ores = new Set([...q.grow!.done, ...order].flatMap((u) => this.takes(kindOf(g, u.kind)!)?.item ?? []));
+    return { started: q.grow!.grown.length > 0, ordered, empty: !ordered && !this.units(q), ores };
+  }
+
+  /** Is this a sort of quarter that digs? */
+  mine = (def: BuildDef): boolean => !!def.grows?.kinds.some((k) => k.near === "ore");
+
+  /** Its post that digs `item`. */
+  digger = (def: BuildDef, item: string): GrowKind | undefined => def.grows!.kinds.find((k) => k.near === "ore" && this.takes(k)?.item === item);
 
   /** Units of this kind grown or ordered. */
   count = (q: Placed, kind: string): number => [...q.grow!.done, ...q.grow!.order?.units ?? []].reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
