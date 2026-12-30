@@ -39,8 +39,8 @@
           "detail": "Fichiers d’âge, quartiers, rythme, stockage, gisements. Mystère et pièces retirés, buts corrigés.",
           "effort": "L",
           "where": [
-            "documents/refonte-ages/outils/modifier.ts",
-            "documents/refonte-ages/outils/generer.ts"
+            "agent-tools/refonte-ages/modifier.ts",
+            "agent-tools/refonte-ages/generer.ts"
           ]
         },
         {
@@ -50,7 +50,7 @@
           "detail": "Environ 5 h, avec les prix actuels. L’équilibre se règle au lot 6.",
           "effort": "S",
           "where": [
-            "documents/refonte-ages/outils/modele.js",
+            "agent-tools/refonte-ages/modele.js",
             "documents/refonte-ages/boucle.html"
           ]
         },
@@ -61,7 +61,7 @@
           "detail": "Refaire la copie depuis les règles actuelles, donner une place aux quartiers, au rythme, au stockage et aux choix, puis ajouter un réglage pour lancer une partie avec. Sans lui, le jeu se comporte comme avant.",
           "effort": "M",
           "where": [
-            "documents/refonte-ages/outils/modifier.ts",
+            "agent-tools/refonte-ages/modifier.ts",
             "iso-config/game-rules",
             "libs/engine/game/rulesFormat.ts",
             "libs/engine/game/rulesChecks.ts",
@@ -246,7 +246,7 @@
         "documents/refonte-ages/regles/accueil.json",
         "documents/refonte-ages/regles/references.json",
         "iso-config/generator-building-graph",
-        "apps/generator-building-graph/tools/quarters.ts",
+        "agent-tools/checks/quarters.ts",
         "documents/refonte-ages/references.html"
       ],
       "tasks": [
@@ -420,9 +420,9 @@
       "ideas": [],
       "nextStep": "Lancer une partie complète du robot.",
       "where": [
-        "documents/refonte-ages/outils/robot.json",
-        "documents/refonte-ages/outils/simuler.ts",
-        "apps/game-rules/tools/age_run.ts"
+        "agent-tools/refonte-ages/robot.json",
+        "agent-tools/refonte-ages/simuler.ts",
+        "agent-tools/simulations/age_run.ts"
       ],
       "tasks": [
         {
@@ -433,7 +433,7 @@
           "effort": "L",
           "where": [
             "libs/engine/game/mayor",
-            "apps/game-rules/tools/age_run.ts",
+            "agent-tools/simulations/age_run.ts",
             "documents/refonte-ages/boucle.html"
           ]
         },
@@ -445,9 +445,9 @@
           "effort": "M",
           "where": [
             "documents/refonte-ages/regles/age1_prehistoire.json",
-            "documents/refonte-ages/outils/generer.ts",
-            "documents/refonte-ages/outils/modifier.ts",
-            "documents/refonte-ages/outils/simuler.ts"
+            "agent-tools/refonte-ages/generer.ts",
+            "agent-tools/refonte-ages/modifier.ts",
+            "agent-tools/refonte-ages/simuler.ts"
           ]
         },
         {
@@ -571,7 +571,7 @@
           "detail": "Caravanes à l’âge 5, rail et courant partagé à l’âge 6. À décider ensemble.",
           "effort": "M",
           "where": [
-            "documents/refonte-ages/outils/mecaniques.ts"
+            "agent-tools/refonte-ages/mecaniques.ts"
           ]
         },
         {
@@ -581,7 +581,7 @@
           "detail": "Âge 7. À décider ensemble.",
           "effort": "M",
           "where": [
-            "documents/refonte-ages/outils/mecaniques.ts"
+            "agent-tools/refonte-ages/mecaniques.ts"
           ]
         }
       ]
@@ -624,7 +624,7 @@
           "detail": "Pas de menace pour l’instant.",
           "effort": "M",
           "where": [
-            "documents/refonte-ages/outils/mecaniques.ts"
+            "agent-tools/refonte-ages/mecaniques.ts"
           ]
         }
       ]

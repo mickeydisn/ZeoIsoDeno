@@ -905,7 +905,7 @@
           "effort": "S",
           "detail": "Images par seconde, mémoire, temps par couche. Preuve : essai keptSpeed.ts (images par seconde, temps, mémoire).",
           "where": [
-            "apps/game-iso2/essai/keptSpeed.ts"
+            "agent-tools/browser-trials/keptSpeed.ts"
           ]
         },
         {
@@ -1170,7 +1170,7 @@
           "detail": "Preuve : ponts posés, franchis, bateau dessous (reunion16/extra.log).",
           "where": [
             "apps/game-iso2/web/js/play/network/paths.ts",
-            "apps/game-iso2/essai/canal.ts"
+            "agent-tools/browser-trials/canal.ts"
           ]
         },
         {
@@ -1317,7 +1317,7 @@
           "effort": "S",
           "detail": "Un chemin et une voie ferrée traversent les trois, dans les 4 directions, sans trou ni image coupée. Reste : planches des chemins en pente faites (captures/iso2/life/climb) ; il manque colline + vallée + rivière avec une voie ferrée, 4 sens.",
           "where": [
-            "apps/game-iso2/essai/stepBoard.ts"
+            "agent-tools/pictures/stepBoard.ts"
           ]
         },
         {
@@ -1445,7 +1445,7 @@
           "effort": "S",
           "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions. Reste : images partielles (refus, village) ; pas de planche pente, falaise, bord de l'eau, village dans les 4 sens.",
           "where": [
-            "apps/game-iso2/essai/relief.ts"
+            "agent-tools/browser-trials/relief.ts"
           ]
         }
       ]
@@ -1558,7 +1558,7 @@
           "detail": "Le joueur choisit pont bas ou pont haut ; le prix et la place se voient avant. Preuve : posé à la souris, prix visible, bateau dessous (reunion16/extra.log).",
           "where": [
             "libs/engine/game/tests/high_bridge_test.ts",
-            "apps/game-iso2/essai/canal.ts"
+            "agent-tools/browser-trials/canal.ts"
           ]
         },
         {
@@ -2355,7 +2355,7 @@
           "detail": "Preuve : « Sauvegardes » puis « Oui, charger » essayé : âge 8 relu identique (reunion16/kept.log).",
           "where": [
             "libs/web/gameUi/menus.ts",
-            "apps/game-iso2/essai/kept.ts"
+            "agent-tools/browser-trials/kept.ts"
           ]
         },
         {
@@ -2444,7 +2444,7 @@
           "effort": "S",
           "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran. Reste : âge 1 joué à la souris (essai age1), mais le tuto entier avec ses flèches n'a pas été suivi du début à la fin ; blocage vu sur « Faire une corde ».",
           "where": [
-            "apps/game-iso2/essai/age1.ts"
+            "agent-tools/browser-trials/age1.ts"
           ]
         },
         {
@@ -2561,7 +2561,7 @@
           "effort": "S",
           "detail": "Reste : ateliers et réserves joués à la souris (âge 2) ; relais jamais joués.",
           "where": [
-            "apps/game-iso2/essai/age2.ts"
+            "agent-tools/browser-trials/age2.ts"
           ]
         },
         {
@@ -2571,7 +2571,7 @@
           "effort": "S",
           "detail": "Preuve : pont posé et traversé à la souris (WIRE) ; essai canal.",
           "where": [
-            "apps/game-iso2/essai/canal.ts"
+            "agent-tools/browser-trials/canal.ts"
           ]
         },
         {
@@ -2581,7 +2581,7 @@
           "effort": "S",
           "detail": "Reste : champ posé à la souris ; saisons et repas non vérifiés à l'image.",
           "where": [
-            "apps/game-iso2/essai/age2.ts"
+            "agent-tools/browser-trials/age2.ts"
           ]
         },
         {
@@ -2612,7 +2612,7 @@
           "effort": "S",
           "detail": "Reste : âge 2 atteint à la souris ; âge 3 pas atteint (wire/b2-11).",
           "where": [
-            "apps/game-iso2/essai/age2.ts"
+            "agent-tools/browser-trials/age2.ts"
           ]
         }
       ]
@@ -2749,7 +2749,7 @@
           "effort": "S",
           "detail": "Reste : personne n'a joué les âges 4 et 5 à la souris (les parties du robot se chargent seulement).",
           "where": [
-            "apps/game-iso2/essai/kept.ts"
+            "agent-tools/browser-trials/kept.ts"
           ]
         }
       ]
@@ -2795,7 +2795,7 @@
           "effort": "S",
           "detail": "Reste : machines et pièces mobiles dessinées (posées par script), pas jouées.",
           "where": [
-            "apps/game-iso2/essai/batiments.ts"
+            "agent-tools/browser-trials/batiments.ts"
           ]
         },
         {
@@ -2805,7 +2805,7 @@
           "effort": "M",
           "detail": "Reste : immeubles et ville dessinés ; quartiers pas joués.",
           "where": [
-            "apps/game-iso2/essai/city.ts"
+            "agent-tools/browser-trials/city.ts"
           ]
         },
         {
@@ -2835,7 +2835,7 @@
           "effort": "S",
           "detail": "Mesurée avec une vieille partie bien remplie. Reste : âge 6 à 83-95 images/s mais à-coups non remesurés.",
           "where": [
-            "apps/game-iso2/essai/keptSpeed.ts"
+            "agent-tools/browser-trials/keptSpeed.ts"
           ]
         },
         {
@@ -2845,7 +2845,7 @@
           "effort": "S",
           "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
           "where": [
-            "apps/game-iso2/essai/kept.ts"
+            "agent-tools/browser-trials/kept.ts"
           ]
         }
       ]
@@ -2878,7 +2878,7 @@
           "effort": "M",
           "detail": "Reste : rails, gares et trains dessinés ; ordres et chargement jamais joués à la souris.",
           "where": [
-            "apps/game-iso2/web/js/ui/trial/main.ts"
+            "agent-tools/browser-trials/ui-trial/main.ts"
           ]
         },
         {
@@ -2915,7 +2915,7 @@
           "effort": "S",
           "detail": "Fait à la souris : le viaduc jusqu'au bout, matériaux donnés, fête de 4 minutes dite sur le chantier, passage à l'âge 8 (essai/newInAge.ts, captures/iso2/pace/1-viaduc-attend-la-fete.png). Reste : l'âge 8 joué jusqu'à l'antenne.",
           "where": [
-            "apps/game-iso2/essai/kept.ts"
+            "agent-tools/browser-trials/kept.ts"
           ]
         }
       ]
@@ -2998,7 +2998,7 @@
           "effort": "S",
           "detail": "Fait à la souris : le puits de pétrole et ses gens (âge 9), les premiers pas sur la lune (âge 10). Reste : l'âge 9 entier.",
           "where": [
-            "apps/game-iso2/essai/kept.ts"
+            "agent-tools/browser-trials/kept.ts"
           ]
         }
       ]
@@ -3075,7 +3075,7 @@
           "effort": "S",
           "detail": "Preuve : essai/fenetres.ts (barres, onglets, fenêtres, menu Vue, portes) en 1280x720 et 1366x768 : tout tient ; seul défaut réparé : la pastille du moment sous une fenêtre ouverte (cachée) ; écran de fin réparé et vérifié (essai/endScreen.ts).",
           "where": [
-            "apps/game-iso2/web/js/ui/trial/main.ts"
+            "agent-tools/browser-trials/ui-trial/main.ts"
           ]
         }
       ]
@@ -3098,7 +3098,7 @@
       "ideas": [],
       "nextStep": "Donner à la page iso la même prise que la 3D et relancer l'essai des sauvegardes.",
       "where": [
-        "apps/game-iso2/essai"
+        "agent-tools/browser-trials"
       ],
       "tasks": [
         {
@@ -3108,7 +3108,7 @@
           "effort": "S",
           "detail": "Preuve : player.ts : souris et clavier vrais, lit l'état.",
           "where": [
-            "apps/game-iso2/essai/player.ts"
+            "agent-tools/browser-trials/player.ts"
           ]
         },
         {
@@ -3118,7 +3118,7 @@
           "effort": "M",
           "detail": "Sauvegardes, fenêtres, routes, villages, trains. Reste : essais iso pour sauvegardes, fenêtres, routes, villages, trains ; ce ne sont pas les mêmes scripts que la 3D.",
           "where": [
-            "apps/game-iso2/essai"
+            "agent-tools/browser-trials"
           ]
         },
         {
@@ -3128,7 +3128,7 @@
           "effort": "S",
           "detail": "Reste : une seule image côte à côte (page/side_by_side.png), pas à chaque âge.",
           "where": [
-            "apps/game-iso2/essai"
+            "agent-tools/browser-trials"
           ]
         },
         {
@@ -3173,9 +3173,7 @@
           "state": "done",
           "effort": "S",
           "detail": "Preuve : age2 à age9 gardés dans tests/checkpoints (l'âge 1 est la partie neuve).",
-          "where": [
-            "apps/game-rules/tests/checkpoints"
-          ]
+          "where": []
         },
         {
           "id": "robot",
@@ -3194,7 +3192,7 @@
           "effort": "M",
           "detail": "Pour chacun : ce qui marche, ce qui bloque, ce qui ennuie. Reste : seuls les âges 1 et 2 ont été joués à l'écran.",
           "where": [
-            "apps/game-iso2/essai"
+            "agent-tools/browser-trials"
           ]
         },
         {
@@ -3214,7 +3212,7 @@
           "effort": "M",
           "detail": "Reste : à faire après les dix âges.",
           "where": [
-            "apps/game-iso2/essai"
+            "agent-tools/browser-trials"
           ]
         },
         {
