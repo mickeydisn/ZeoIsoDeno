@@ -89,7 +89,7 @@ for (const [n, kind] of ROADS.entries()) {
   lay(cells, kind, [...run(12, 2, 12, 5), [13, 4]]);
   lay(cells, kind, run(7, 7, 13, 7));
   lay(cells, kind, run(3, 2, 5, 2));
-  await view(cells, new Set(["11,7", "12,7", "13,7"]), new Set(), [["man_none_m_stand", 4, 0, 3], ["man_miner_m_walk", 2, 4, 1], ["man_none_m_stand", 8, 4, 3], ["man_farmer_f_walk", 9, 7, 1]]);
+  await view(cells, new Set(["11,7", "12,7", "13,7"]), new Set(), [["vox_none_stand", 4, 0, 3], ["vox_miner_walk", 2, 4, 1], ["vox_none_stand", 8, 4, 3], ["vox_farmer_walk", 9, 7, 1]]);
 }
 
 // level crossings (the rail runs towards NW), and bridges over a river
@@ -97,7 +97,7 @@ panel = [0, 3 * PH];
 let cells = new Map<string, string>();
 for (const [j, kind] of ROADS.entries()) lay(cells, kind, run(0, j + Math.floor(j / 3), 13, j + Math.floor(j / 3)));
 for (let j = 0; j < NJ; j++) cells.set(`7,${j}`, j % 4 === 3 ? "path_rail_10" : "rail_crossing@1");
-await view(cells, new Set(), new Set(), [["man_none_m_stand", 7, 1, 3], ["man_miner_m_walk", 5, 4, 1]]);
+await view(cells, new Set(), new Set(), [["vox_none_stand", 7, 1, 3], ["vox_miner_walk", 5, 4, 1]]);
 panel = [PW, 3 * PH];
 cells = new Map();
 const river = new Set(run(6, -3, 6, 10).concat(run(7, -3, 7, 10)).map(([i, j]) => `${i},${j}`));
@@ -105,7 +105,7 @@ for (const [kind, j] of [["earth", 0], ["planks", 2], ["stone", 4], ["asphalt", 
   lay(cells, kind, run(0, j, 13, j));
   for (const i of [6, 7]) cells.set(`${i},${j}`, `bridge_${j < 3 ? "wood" : "stone"}_mid`);
 }
-await view(cells, new Set(), river, [["man_none_m_stand", 6, 2, 3], ["man_farmer_f_walk", 7, 4, 1]]);
+await view(cells, new Set(), river, [["vox_none_stand", 6, 2, 3], ["vox_farmer_walk", 7, 4, 1]]);
 
 await Deno.writeFile(Deno.args[0], await encodePng(out));
 const half = new Raster(W / 2, H / 2);

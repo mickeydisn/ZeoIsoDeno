@@ -8,7 +8,6 @@ import { encodePng } from "@iso-engine/raster/png.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/living/animals.ts";
 import { GROUND_CELL, GROUND_GROUP, groundImages } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { NATURE, NATURE_GROUP } from "@iso-engine/asset/isoLife/land/nature.ts";
-import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso-engine/asset/isoLife/living/people.ts";
 import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { pathEndImages } from "@iso-engine/asset/isoLife/ways/pathEnds.ts";
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/ways/track.ts";
@@ -95,8 +94,6 @@ async function trees(): Promise<number> {
 }
 
 export const FAMILIES: Record<string, () => Promise<number>> = {
-  player: jobs(() => [{ group: `life_man_${ASTRONAUT.hat === "helmetSpace" ? "astronaut" : "player"}`, cell: PERSON_CELL, anims: astronautAnims }]),
-  people: jobs(() => TRADES.flatMap((t) => [true, false].map((f) => ({ group: `life_man_${t}_${f ? "f" : "m"}`, cell: PERSON_CELL, anims: () => tradeAnims(t, f) })))),
   vox: jobs(voxJobs),
   animals: jobs(() => BEASTS.map((b) => ({ group: `life_beast_${b}`, cell: BEAST_CELL, anims: () => beastAnims(b) }))),
   vehicles: jobs(vehicleJobs),

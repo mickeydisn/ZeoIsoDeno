@@ -27,11 +27,11 @@ Deno.test("each figure of Iso game 2 has its gestures from the code, the ones of
     assertEquals([code.cell.w, code.cell.h], [sheet.imgWidth, sheet.imgHeight], f.id);
     assert(code.anims.some((a) => gestureOf(a.label, f.group) === "walk"), f.id);
   }
-  assertEquals(lifeAnims("life_man_nobody_f"), undefined);
+  assertEquals(lifeAnims("life_vox_nobody"), undefined);
 });
 
 Deno.test("what the page draws is the picture the game shows, in the 8 directions", async () => {
-  for (const group of ["life_man_miner_f", "life_beast_cow", "life_man_astronaut", "life_vox_cook"]) {
+  for (const group of ["life_beast_cow", "life_vox_cook"]) {
     const { cell, anims } = lifeAnims(group)!, png = await decodePng(await Deno.readFile(`${ASSET_IMG_ABS}/life/${group}.png`));
     const row = anims.findIndex((a) => gestureOf(a.label, group) === "walk"), frame = 2;
     for (let d = 0; d < DIRS.length; d++) {

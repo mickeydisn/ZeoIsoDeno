@@ -37,7 +37,7 @@ Deno.test("chimneys smoke while someone works", () => {
 Deno.test("the pictures of every trade have their five gestures", async () => {
   const folder = new URL("../../../iso-config/asset-manager/", import.meta.url), bad: string[] = [];
   for await (const f of Deno.readDir(folder)) {
-    if (!f.name.startsWith("life_man_") || /astronaut|player/.test(f.name)) continue;
+    if (!f.name.startsWith("life_vox_") || /astronaut/.test(f.name)) continue;
     const labels = (JSON.parse(await Deno.readTextFile(new URL(f.name, folder))).images as { label: string }[]).map((i) => i.label.split("_").at(-1));
     if (["stand", "walk", "carry", "work", "sit"].some((g) => !labels.includes(g))) bad.push(f.name);
   }

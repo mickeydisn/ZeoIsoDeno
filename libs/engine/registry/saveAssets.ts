@@ -54,7 +54,7 @@ export function matchAssets(asked: AssetCounts, groups: readonly TypeAssetGroupC
     countAsset(counts, label, n);
     const { anim } = found.image;
     if (anim) { for (const part of [anim.base, ...Array.from({ length: anim.frames }, (_, i) => `${anim.part}_${i}`)]) if (images.has(part)) countAsset(counts, part, n); }
-    if (/^life_(man|beast)_/.test(found.g.group)) figures.set(found.g, Math.max(figures.get(found.g) ?? 0, n));
+    if (/^life_beast_/.test(found.g.group)) figures.set(found.g, Math.max(figures.get(found.g) ?? 0, n));
   }
   for (const [start, n] of kinds) for (const label of images.keys()) if (label.startsWith(start)) countAsset(counts, label, n);
   for (const [g, n] of figures) for (const { label } of g.images) if (!counts.has(label)) counts.set(label, n);

@@ -137,7 +137,7 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   for (const kind of ["star", "dust", "leaves", "smoke", "fire"] as const) add(fxLabel(kind), `effect ${kind}`);
   for (const kind of Object.keys(OUTING)) {
     const look = outingLook({ kind: kind as Outing["kind"], reward: { id: "", n: 1 } });
-    add(look, `outing "${kind}"`), add(voxLabel(look), `outing "${kind}"`);
+    add(voxLabel(look), `outing "${kind}"`);
   }
   for (const item of rules.items) add(outingLook({ kind: "seam", reward: { id: item.id, n: 1 } }), `outing "seam" of ${item.id}`);
   add(OUTING_RUN, "outing, the deer running");

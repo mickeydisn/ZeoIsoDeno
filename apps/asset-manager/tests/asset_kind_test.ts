@@ -7,6 +7,6 @@ Deno.test("every sheet with a config has a kind; few are Other", async () => {
   const other = (await readAssetConfFiles()).map((f) => f.config).filter((c) => assetKind(c.src, c).kind === "other").map((c) => c.group);
   console.log("Other:", other.join(" "));
   assert(other.length <= 5, other.join(" "));
-  assertEquals(assetKind("life/life_man_cook_f.png", { group: "life_man_cook_f", mgroup: "life" }), { kind: "animated", sub: "People" });
+  assertEquals(assetKind("life/life_vox_cook.png", { group: "life_vox_cook", mgroup: "life" }), { kind: "animated", sub: "People" });
   assertEquals(assetKind("items/new.png"), { kind: "items", sub: "Items" });
 });

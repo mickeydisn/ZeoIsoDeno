@@ -5,12 +5,12 @@
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { astronautAnims } from "@iso-engine/asset/isoLife/living/people.ts";
+import { castAnims } from "../../../../libs/3d/character/isoCast.ts";
 import { renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { box, type Poly, shift } from "@iso-engine/asset/isoLife/solid.ts";
 import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/ways/waysUp.ts";
 
-const person = astronautAnims()[0].draw(0), CELL = { w: 256, h: 340, cy: 120 };
+const person = castAnims("astronaut")[0].draw(0), CELL = { w: 256, h: 340, cy: 120 };
 const W = 1800, H = 1500, out = new Raster(W, H);
 for (let i = 0; i < W * H; i++) out.data.set([96, 168, 200, 255], i * 4);
 

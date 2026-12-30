@@ -14,9 +14,9 @@ export function beings(rules: Rules): Thing[] {
   const life = (name: string, gesture: string) => ({ sheet: `life_${name}`, label: `${name}_${gesture}` });
   const people = TRADES.map((t) => {
     const builds = t === "none" || t === "builder" ? [] : rules.builds.filter((b) => tradeOf(b, rules.settings.foods) === t);
-    return thing({ id: `etre:${t}`, name: PEOPLE[t][0], group: "Habitants", age: firstAge(builds) || 1, text: [PEOPLE[t][1]], builds: builds.map((b) => b.id), pics: ["f", "m"].map((s) => life(`man_${t}_${s}`, "walk")) });
+    return thing({ id: `etre:${t}`, name: PEOPLE[t][0], group: "Habitants", age: firstAge(builds) || 1, text: [PEOPLE[t][1]], builds: builds.map((b) => b.id), pics: [life(`vox_${t}`, "walk")] });
   });
-  const hero = thing({ id: "etre:astronaut", name: "Le naufragé", group: "Habitants", age: 1, text: ["Le personnage du joueur."], pics: [life("man_astronaut", "walk")] });
+  const hero = thing({ id: "etre:astronaut", name: "Le naufragé", group: "Habitants", age: 1, text: ["Le personnage du joueur."], pics: [life("vox_astronaut", "walk")] });
   const animals = BEASTS.map((b) => {
     const pens = rules.builds.filter((x) => x.herd && (x.herd.kind === "goat" ? "sheep" : x.herd.kind) === b);
     const text = b === "wolf" ? "Vient la nuit attaquer le village." : [pens.length ? "Élevé dans les enclos." : "", ANIMALS[b][1].length ? "Se chasse à l’état sauvage." : ""].join(" ").trim();

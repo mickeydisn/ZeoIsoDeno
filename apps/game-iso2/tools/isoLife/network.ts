@@ -117,7 +117,7 @@ const up: Up[] = [
     return [["bridge_stone_side", i, 4, 0], ["bridge_stone_side", i, 3, 2], ["bridge_wood_mid", i, 8], ["bridge_wood_rail", i, 11]];
   }),
   ["belt_tunnel_in", 6, 15, 2], ["belt_tunnel_out", 7, 15, 2], ["arm_hand", 7, 14, 3, 2], ["arm_power", 4, 14, 1, 2], ["belt_end", 2, 14, 0],
-  ["veh_charrette", 6, 3, 1], ["load_charrette_crate_3", 6, 3, 1], ["veh_robot_porteur", 3, 7, 7], ["man_astronaut_stand", 4, 6, 3], ["man_farmer_f_walk", 3, 2, 7], ["man_miner_m_walk", 9, 8, 1], ["man_cook_f_stand", 8, 3, 3],
+  ["veh_charrette", 6, 3, 1], ["load_charrette_crate_3", 6, 3, 1], ["veh_robot_porteur", 3, 7, 7], ["vox_astronaut_stand", 4, 6, 3], ["vox_farmer_walk", 3, 2, 7], ["vox_miner_walk", 9, 8, 1], ["vox_cook_stand", 8, 3, 3],
   ["vox_tree_oak", 1, 16], ["vox_tree_pineTallB", 14, 15], ["vox_tree_oak", 17, 1], ["vox_tree_pineRoundB", 0, 1], ["beast_cow_eat", 1, 1, 3], ["beast_sheep_stand", 6, 1, 1], ["veh_pirogue", 11.5, 14, 3],
 ];
 for (const [label, i, j, col = 0, frame = 0, lift = 0] of up.sort((a, b) => b[1] + b[2] - a[1] - a[2])) await draw(label, i, j, col, frame, lift);

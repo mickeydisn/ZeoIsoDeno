@@ -2,7 +2,7 @@
  * What a sheet of the asset folder shows: one kind and a sub-group of it, worked out from what is there (the life
  * sheets' own kinds, the config's mgroup and group, else the sheet's folder). No list of sheets by hand. Pure.
  *
- *   assetKind("life/life_man_cook_f.png", config)   { kind: "animated", sub: "People" }
+ *   assetKind("life/life_vox_cook.png", config)   { kind: "animated", sub: "People" }
  */
 import { lifeSheet, type LifeKind } from "./lifeSheets.ts";
 

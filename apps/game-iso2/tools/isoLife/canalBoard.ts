@@ -5,13 +5,13 @@
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { astronautAnims } from "@iso-engine/asset/isoLife/living/people.ts";
+import { castAnims } from "../../../../libs/3d/character/isoCast.ts";
 import { renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Poly } from "@iso-engine/asset/isoLife/solid.ts";
 import { type Bank, CANAL, waterAnims } from "@iso-engine/asset/isoLife/ways/canal.ts";
 
 const CELL = { w: 192, h: 224 }, W = 1800, H = 1200, out = new Raster(W, H);
-const [flow, foam] = waterAnims(), person = astronautAnims()[0].draw(0);
+const [flow, foam] = waterAnims(), person = castAnims("astronaut")[0].draw(0);
 for (let i = 0; i < W * H; i++) out.data.set([150, 196, 104, 255], i * 4);
 const put = (X: number, Y: number, c: ArrayLike<number>, a: number) => {
   if (X < 0 || Y < 0 || X >= W || Y >= H) return;

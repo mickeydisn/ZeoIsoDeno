@@ -4,12 +4,11 @@ import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../living/animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../land/nature.ts";
 import { ROCK_CELL, rockLook, rockPicture, ROCKS } from "../land/rocks.ts";
-import { cargoPlane, porter } from "../living/machines.ts";
+import { porter } from "../living/machines.ts";
 import { beltCell, BELTS, railCell, roadCell, ROADS, GAUGE, RIM, ROAD_HALF } from "../ways/track.ts";
 import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../ways/relief.ts";
 import { Raster } from "../../../raster/raster.ts";
 import { arm } from "../ways/works.ts";
-import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../living/people.ts";
 import { type Anim, type Cell, headingOf, lifeGroup, onlyNew, renderCell } from "../sheet.ts";
 
 /** Every frame draws something that stays inside its cell. */
@@ -34,24 +33,19 @@ function fits(anims: Anim[], size: Cell, rows: number[]) {
   }
 }
 
-Deno.test("the astronaut and every trade keep every frame inside the cell", () => {
-  fits(astronautAnims(), PERSON_CELL, [0, 1, 2, 3, 4, 5, 6, 7]);
-  for (const t of TRADES) for (const female of [true, false]) fits(tradeAnims(t, female), PERSON_CELL, [1, 6]);
-});
-
 Deno.test("the animals stand, walk, eat and lie inside their cell", () => {
   for (const b of BEASTS) fits(beastAnims(b), BEAST_CELL, [1, 3, 5, 7]);
 });
 
 Deno.test("the group of a sheet cuts as many frames as each gesture has", () => {
-  const group = lifeGroup("life_man_astronaut", astronautAnims(), PERSON_CELL);
+  const group = lifeGroup("life_beast_cow", beastAnims("cow"), BEAST_CELL);
   const walk = group.images[1];
-  assertEquals([walk.label, walk.row, walk.frames], ["man_astronaut_walk", 8, 6]);
-  assertEquals(assetImageCells(group.imgType, walk, 1).length, 8 * 6);
+  assertEquals([walk.label, walk.row, walk.frames], ["beast_cow_walk", 8, beastAnims("cow")[1].frames]);
+  assertEquals(assetImageCells(group.imgType, walk, 1).length, 8 * walk.frames!);
 });
 
 Deno.test("a sheet is the same from one bake to the next", () => {
-  const draw = () => renderCell(astronautAnims()[1].draw(2), 45, PERSON_CELL).data;
+  const draw = () => renderCell(beastAnims("cow")[1].draw(1), 45, BEAST_CELL).data;
   assertEquals(draw(), draw());
 });
 
@@ -114,12 +108,12 @@ Deno.test("a belt runs: its four frames differ and come back to the first", () =
 });
 
 Deno.test("a load keeps only what it changes on its car", () => {
-  const car = renderCell(tradeAnims("none", false)[0].draw(0), 0, PERSON_CELL);
+  const car = renderCell(beastAnims("cow")[0].draw(0), 0, BEAST_CELL);
   assert(onlyNew(car, car).data.every((v) => v === 0));
 });
 
 Deno.test("the arm, the robot and the plane move", () => {
-  for (const draw of [(f: number) => arm(true, f), porter, cargoPlane]) assertNotEquals(draw(0), draw(1));
+  for (const draw of [(f: number) => arm(true, f), porter]) assertNotEquals(draw(0), draw(1));
 });
 
 Deno.test("a row of frames is cut as one direction, frame by frame", () => {

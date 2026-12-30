@@ -1,10 +1,10 @@
-/** The voxel cast: every label the game asks has its picture, the figures stand P high on the ground, `?perso=ancien`. */
+/** The voxel cast: every label the game asks has its picture, the figures stand P high on the ground. */
 import { assert, assertEquals } from "@std/assert";
 import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures } from "../../../libs/3d/character/isoCast.ts";
-import { astronautAnims, tradeAnims, TRADES } from "../../../libs/engine/asset/isoLife/living/people.ts";
+import { TRADES } from "../../../libs/engine/asset/isoLife/living/people.ts";
 import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
-import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/people/cast.ts";
+import { castLabel, playerRim, VILLAGER_RIM, WALK } from "../web/js/play/people/cast.ts";
 import { resample } from "../../../libs/3d/character/pose.ts";
 import { CAST_TALLER, PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
 import type { Pose } from "../../../libs/3d/character/types.ts";
@@ -12,15 +12,18 @@ import type { Pose } from "../../../libs/3d/character/types.ts";
 const conf = async (group: string): Promise<{ images: { label: string; row: number; frames: number }[] }> =>
   JSON.parse(await Deno.readTextFile(new URL(`../../../iso-config/asset-manager/${group}.json`, import.meta.url)));
 
-Deno.test("every label the game asks of the old people is in a sheet of the voxel cast, 8 rows each", async () => {
+Deno.test("every label the game asks is in a sheet of the voxel cast, 8 rows each", async () => {
   const found = new Map<string, number>();
   for (const who of CAST) {
     const { images } = await conf(`life_vox_${who}`);
     assertEquals(images.map((i) => [i.label, i.frames]), castAnims(who).map((a) => [a.label, a.frames]), who);
     for (const [i, image] of images.entries()) assertEquals(image.row, i * 8, image.label), found.set(image.label, image.frames);
   }
-  const asked = [...astronautAnims(), ...TRADES.flatMap((t) => [true, false].flatMap((f) => tradeAnims(t, f)))];
-  for (const { label } of asked) assert(found.has(castLabel(label, true)), label);
+  const asked = [
+    ...["stand", "walk", "gather", "chop", "mine", "build"].map((g) => `man_astronaut_${g}`),
+    ...TRADES.flatMap((t) => ["f", "m"].flatMap((s) => ["stand", "walk", "carry", "work", "sit"].map((g) => `man_${t}_${s}_${g}`))),
+  ];
+  for (const label of asked) assert(found.has(castLabel(label)), label);
   for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : /_(walk|carry)$/.test(label) ? 6 : 4, label);
 });
 
@@ -50,14 +53,11 @@ Deno.test("no frame of the cast is cut by its cell, in any direction", () => {
 });
 
 Deno.test("the walk's stride is the one of the figure", () => {
-  assert(VOXEL);
   for (const t of TRADES) assert(Math.abs(strideOf(TRADE_ANIMAL[t], tradeGestures(t).walk) - WALK.stride) < 0.01, t);
 });
 
-Deno.test("?perso=ancien gives the old people back", () => {
-  assertEquals([isVoxel(""), isVoxel("?x=1"), isVoxel("?perso=ancien")], [true, true, false]);
-  assertEquals(castLabel("man_cook_f_walk", false), "man_cook_f_walk");
-  assertEquals([castLabel("man_cook_f_walk", true), castLabel("man_astronaut_chop", true), castLabel("beast_deer_walk", true)], ["vox_cook_walk", "vox_astronaut_chop", "beast_deer_walk"]);
+Deno.test("the game's man_ labels name the voxel sheets", () => {
+  assertEquals([castLabel("man_cook_f_walk"), castLabel("man_astronaut_chop"), castLabel("beast_deer_walk")], ["vox_cook_walk", "vox_astronaut_chop", "beast_deer_walk"]);
 });
 
 const every = (): [string, string, Gesture][] => [
@@ -87,13 +87,11 @@ Deno.test("the six frames go through the keys: the two contacts are exact", () =
   six.forEach((f, i) => assert(Math.abs(f.hip.p[1] - six[(i + 1) % 6].hip.p[1]) < 0.7));
 });
 
-Deno.test("the rims: white and wide for the voxel player, dark, soft and thinner for the villagers, the dark line for the old one", () => {
-  assertEquals(playerRim(true), { outline: "#ffffff", outlineWidth: 1 });
-  assertEquals(playerRim(false), { outline: "#22303a" });
+Deno.test("the rims: white and wide for the player, dark, soft and thinner for the villagers", () => {
+  assertEquals(playerRim(), { outline: "#ffffff", outlineWidth: 1 });
   assert(VILLAGER_RIM.width / 2 < 2);
   assertEquals(castAnims("astronaut")[0].rim, PLAYER_EDGE);
   assertEquals(castAnims("cook")[0].rim, VILLAGER_RIM);
-  assertEquals(astronautAnims()[0].rim, undefined);
   const { data } = renderCell(castAnims("cook")[0].draw(0), headingOf(3), CAST_CELL, false, VILLAGER_RIM);
   let rim = 0;
   for (let i = 0; i < data.length; i += 4) if (VILLAGER_RIM.color.every((c, k) => data[i + k] === c) && data[i + 3] === VILLAGER_RIM.alpha) rim++;

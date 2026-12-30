@@ -35,7 +35,7 @@ function sheets(): { buildings: string[]; plants: string[] } {
       for (const n of [main, others[Math.floor(others.length / 3)], others[Math.floor(others.length * 2 / 3)]]) if (n) buildings.push(n);
     }
   }
-  buildings.push(...["builder_m", "carrier_f", "farmer_m", "cook_f"].map((n) => `life_man_${n}`));
+  buildings.push(...["builder", "carrier", "farmer", "cook"].map((n) => `life_vox_${n}`));
   const plants = ["NatureTree", "NatureFlower", "NatureRock", "VoxTree", "VoxFlower", "VoxRock"].filter((n) => all.includes(n));
   return { buildings: [...new Set(buildings)].slice(0, 70), plants };
 }

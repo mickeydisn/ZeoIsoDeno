@@ -81,14 +81,12 @@ const GROUNDS = [[110, 150, 70], [225, 200, 140], [120, 120, 120], [250, 250, 25
 const keptByIso2 = (label: string): boolean =>
   GROUNDS.some((ground) => Array.from({ length: 24 }, (_, i) => plantPicture(label, i, i * 3, ground)).some((p) => p === label));
 
-const SEX: Record<string, string> = { m: "man", f: "woman" };
-
 function figures(r: GameReads): Figure[] {
   return r.sheets.flatMap((g): Figure[] => {
-    const [, kind, name, sex] = /^life_(man|beast|vox)_([a-z]+)(?:_([fm]))?$/.exec(g.group) ?? [];
+    const [, kind, name] = /^life_(beast|vox)_([a-z]+)$/.exec(g.group) ?? [];
     if (!kind) return [];
     const who = name === "none" ? "no trade" : name;
-    return [{ id: `iso2:${g.group.slice(5)}`, game: "game-iso2", kind: kind === "beast" ? "animals" : "people", label: sex ? `${nice(who)}, ${SEX[sex]}` : kind === "vox" ? `${nice(who)}, voxel` : nice(who), group: g.group }];
+    return [{ id: `iso2:${g.group.slice(5)}`, game: "game-iso2", kind: kind === "beast" ? "animals" : "people", label: kind === "vox" ? `${nice(who)}, voxel` : nice(who), group: g.group }];
   });
 }
 
