@@ -14,6 +14,7 @@ Browser: an installed Chrome or Edge is found on Windows, Mac and Linux (`browse
 | Command (from `agent-tools/browser-trials/`, with `deno run -A --no-lock --no-check`) | Does |
 |---|---|
 | `serveur.ts <repo root> [8105]` | server of game and editors; start it first |
+| `deno run ... serveur.ts` then `debut.ts <port> <shots>` | title, walk, gather, save, load |
 | `menus.ts desktop` or `phone` | every menu (server on 8105) |
 | `newInAge.ts <port> <shots> <age> [1/2] [ids]` | what an age brings, under 4 min (needs kept games) |
 | `effects.ts <port> <shots> shots\|stress\|same <age...>` | visual effects |
@@ -27,11 +28,10 @@ Other trials (one per subject) are listed in `agent-tools/browser-trials/README.
 
 ## Reads and writes
 Reads configs and `img/`. Pictures go to the folder you give (or `SHOTS`, default a temp folder).
-`serveur.ts` serves the editors too: the city editor can save configs, `sauvegarde.ts` and `boite.ts` write data.
+`serveur.ts` serves the editors too: the city editor can save configs.
 
 ## Memory
-`documents/` (approved mockups and `essai-*.png`), `iso-game/.agent/builder/STORY_001.md` (checks done by hand),
-auto-memory `no-browser-checks.md`.
+`../memory/interface.md`, `iso-game/.agent/builder/STORY_001.md` (checks done by hand),
 
 ## Pitfalls
 - `serveur.ts` reads the repo given as argument, not its own folder.

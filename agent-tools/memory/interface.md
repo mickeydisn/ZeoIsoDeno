@@ -12,9 +12,8 @@
   little people. French, short, nothing said twice.
 - Keep the `data-*` marks and aria labels that tests and `shell/steady.ts` use; no jump or lost focus on
   redraw (`morph`, `anchor`).
-- Mockup: `documents/maquette-interface.html`. Trial page without the engine:
-  `agent-tools/browser-trials/menuServer.ts` (page in `ui-trial/`; route changed on 12-30, untried: see
-  `agent-tools/skills/try-interface.md`).
+- Approved mockup: `agent-tools/archive/interface/`. Trial page without the engine:
+  `../skills/try-interface.md`.
 
 ## Building windows (12-26)
 - Same tabs everywhere: function, settings, then "Amélioration" (improve / build / demolish).
@@ -38,3 +37,5 @@
   left, details right; collapsible sections; explicit Save, never silent writes.
 - Phones: bigger, spaced buttons (action buttons about 98 px), icons over text.
 - A shared CSS class name between a menu button and an in-game element once broke a menu.
+- "The game age by age" is `apps/quarter-inventory`. Most pixel panels were checked on the trial page only,
+  not by the owner in play (2026-12-30, unsure).

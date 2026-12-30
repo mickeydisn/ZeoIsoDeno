@@ -9,10 +9,13 @@ description: Use to let the robot play the game without a page - prove an age ca
 - Not for drawing or interface work, nor to "check" a small change (use its test file, see check-code).
 
 ## Commands
+All arguments in brackets are optional (`whole_game.ts` alone plays the default land).
 | Command | Does | Time | State |
 |---|---|---|---|
 | `deno run -A --no-lock agent-tools/simulations/age_run.ts <age 1-9> [seconds] [keep]` | one age, in pieces; run again while exit code is 3 (0 reached, 1 stuck) | pieces of `seconds` (default 60) | not tried |
 | `deno run -A --no-lock agent-tools/simulations/whole_game.ts [land code] [iso] [last age]` | one game from wreck to rocket, replayed at the end | about 20 min (file header) | not tried |
+| `deno run -A --no-check agent-tools/simulations/longGame.ts <land> <folder> [--from=] [--lastAge=] [--minutes=] [--resume] [--set=]` | one long game of the mayor with journals; a file `stop` in the folder stops it | hours | not tried |
+| `deno run -A --no-lock --no-check agent-tools/simulations/journal.ts <folder>` | rebuilds the report of a cut run | short | not tried |
 | `deno task game:play [difficulty] [last] [first] [keep] [--saves]` | the older full run (`apps/game-rules/tools/playthrough.ts`) | long | not tried |
 | `deno run -A --no-lock agent-tools/simulations/colony_run.ts <file of whole_game> [planet...]` | colonies after the launch | long | not tried |
 | `deno run -A apps/game-rules/tools/robot_saves.ts` | kept games become player saves | short | not tried |
@@ -20,11 +23,11 @@ description: Use to let the robot play the game without a page - prove an age ca
 Env: `ROBOT_SAVES=<folder>` (default `$TEMP` or `/tmp`, then `zeoiso-robot`), `REGLES=<folder of rules>`,
 `PIECE=900` and `GAME_FILE=` (whole_game in pieces), `ROBOT_MINUTES=`.
 
-## Kept reference games (changing now)
-`apps/game-rules/tests/checkpoints/age*.json.gz` and the tests built on them are being removed (the folder is
-already gone). `age_run.ts` is the way to make them again, one age after the other, from age 1:
+## Kept reference games (none today)
+`apps/game-rules/tests/checkpoints/age*.json.gz` do not exist (removed 30/12).
+`age_run.ts` is the way to make them again, one age after the other, from age 1:
 `age_run.ts 1 1500 keep`, then `2 1500 keep`, and so on. Until then, anything that calls `recall()` for an age
-with no file in `ROBOT_SAVES` fails: age_run above age 1, `boredom`, `city`, `villages`, `gaps` beyond its first
+with no file in `ROBOT_SAVES` fails: age_run above age 1, `city`, `villages`, `gaps` beyond its first
 age, `robot_saves`, and the browser trials that load a kept game.
 
 ## Reads and writes

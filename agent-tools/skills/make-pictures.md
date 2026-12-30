@@ -8,6 +8,11 @@ description: Use to draw a board or a picture from the code, without a browser, 
 - A new or changed drawing the owner must judge: one example first, then wait for approval.
 - Not to verify code. Not for hundreds of variants.
 
+## A building
+No script writes one chosen building to a file of your choice. To look at one: the app `apps/building-config`
+(on `deno task start`). Pictures of the quarters of the mayor's window: `deno run -A --no-lock
+apps/game-iso2/tools/quarterThumbs.ts` (**writes** all of them in `apps/game-iso2/web/img/quarters/`).
+
 ## Commands (from the root)
 | Command (`deno run -A --no-check --config deno.json agent-tools/pictures/...`) | Does | State |
 |---|---|---|
@@ -17,7 +22,6 @@ description: Use to draw a board or a picture from the code, without a browser, 
 | `grid.py <out> <cols> <box> <png>...` (python3) | same box of several pictures side by side | tried |
 | `dungeonCity.ts <out.png> [seed] [width]` | seven dungeons as a city | not tried |
 | `demo-dungeon.ts [ids]` | **writes** `apps/demo-dungeon/web/img/` (shipped) | not tried |
-| `voxel-env/preview.ts <out.png>`, `voxel-env/compare.ts <Sheet> <out.png> [all]` | voxel engine, old against new | not tried |
 | `building-config/looks.ts [port] [folder]` | 3D looks of buildings (opens a browser) | not tried |
 
 Python (Pillow): `agent-tools/pictures/banana3/contact.py`, `silhouette.py`. Not tried.
@@ -28,7 +32,8 @@ Reads `iso-config/` and `img/asset-opti/`. Writes the file you name: **always gi
 (`dungeonCity.ts` without one overwrites `apps/quarter-inventory/web/donjons-cite.png`).
 
 ## Memory
-`documents/` (boards shown to the owner, `essai-*.png`), `documents/refonte-ages/kits-age*.html`,
+Looks wanted: `../memory/drawings.md`. Boards already shown: `agent-tools/picture-archive/index.html` (local);
+`documents/refonte-ages/kits-age*.html`,
 `/quarter-inventory/` page. After buildings are redrawn run `deno task lights` (changes shipped light masks).
 
 ## Hand back

@@ -10,6 +10,7 @@ description: Use before you report any code change - types, module imports, test
 ## Commands
 | Command | Does | State |
 |---|---|---|
+| `deno task configs:check` | **check the configs**: all of `iso-config/` | not tried |
 | `deno task check [app...]` | types of the server and of each app page | tried, about 3 min for all |
 | `deno check --no-lock <file.ts>` | one script (`agent-tools/` is not in `task check`) | tried |
 | `deno run --allow-read --no-lock .agent/cleaner/check-deps.ts` | module import rules (`--all`, `-v`) | tried, 0 s |

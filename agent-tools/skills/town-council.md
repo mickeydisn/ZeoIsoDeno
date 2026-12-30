@@ -19,6 +19,9 @@ description: Use to improve the simulated mayor - play one game, gather the inha
 Limits: the mayor's changes decide, they do not change the engine (carriers, rules, stocks). A rule change
 suggested by the council is named and measured. Age 7 untouched. A new drawing: one example, then wait.
 
+Saves: test saves appear in the world save; delete those of the previous test, never the player's own; keep the
+last 7 daily saves and one at each age end.
+
 ## Commands
 | Command | Does | State |
 |---|---|---|
@@ -38,7 +41,7 @@ In `<folder>`: `jour-N.json`, `barriere.json`, `etapes.jsonl`, `rapport.md`, `ca
 ## Memory
 - Read first: `documents/maire-structure.md` (floors of the mayor, what was tried and dropped). Add findings there.
 - Code: `libs/engine/game/mayor/` (`know/habits.ts`: settings). A new idea is a wish or a lever, never an exception.
-- Auto-memory: `town-council-loop.md`, `mayor-code-structure.md`.
+- Owner's wishes and lessons: `../memory/mayor.md`.
 
 ## Hand back
 The before/after table, the folders used, what was kept or dropped. Run folders stay outside the repo.

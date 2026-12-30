@@ -6,9 +6,10 @@
 - A new tool that makes files from a config adds a server builder (`libs/server/config/builder.ts`,
   `libs/server/*/builders.ts`) and its relation in `libs/engine/config/relations.ts`, never a browser export.
   New consumers declare `dependsOn` in `CONFIG_DOMAINS` (`libs/engine/registry/domains.ts`).
-- One command checks all configs: `deno task configs:check` (27ec63e30, 12-30).
 - `iso-config/asset-building-kit/` is generated from the voxel kit folder on save: do not edit by hand.
-- Never read in full `iso-saves/`, `iso-config/asset-composer/`, `grow_home4.json` (`CLAUDE.md`).
 - A missing-asset warning must come from the tool reading the configs, not from an agent listing them.
 - Keep paths in one constants file; check old URLs after a rename.
 - Opening an editor must write nothing.
+- Editor apps: how to build one `apps/.agent/app-builder/AGENT.md`; structure `.agent/cleaner/`.
+- Open (audit of 12-30, part may be fixed): some readers still go to disk; `batiments-posables` configs
+  duplicate engine data.

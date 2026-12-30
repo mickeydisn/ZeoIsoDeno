@@ -1,6 +1,8 @@
 # Mayor and town council
 
-Skill and commands: `agent-tools/skills/town-council.md`. Code map: `documents/maire-structure.md`.
+The loop and its commands: `../skills/town-council.md`. Code map and what was tried: `documents/maire-structure.md`.
+Rules of the automatic city: `documents/regles-ville-automatique.md`.
+Two codes: `libs/engine/game/mayor/` (the robot that plays), `cityMayor/` and `streets/` (the player's mayor).
 
 ## What the owner wants of the mayor
 - General intelligence, never a special case per blockage: a new idea is a wish or a lever, not an
@@ -20,20 +22,14 @@ Skill and commands: `agent-tools/skills/town-council.md`. Code map: `documents/m
 - No field blocks: nursery workers walk and plant in free tiles over a large zone.
 - Try a quarter in the middle of a square of main paths, 3 paths joined to its first shape.
 
-## The loop (latest)
-- Lead (Opus) only decides and checks. Sonnet plays; other Sonnets code, each in its own copy without
-  images; Haiku inhabitants (about ten, one trade each) hold the council with report, map and views.
-- 3 games on 3 lands (V-YC8FEY3H, V-QZPJASXJA, M-9DQQ3QGX), barrier every 5 game days, replay from 3 days
-  back.
-- Several changes allowed, all finished and checked (no run each), joined, then ONE common test.
-- Report a short table: what was said, what changed, better or not. No silent steps, no batch of hidden
-  variants.
-- Test saves appear in the world save; delete those of the previous test, never the player's own.
-- Keep the last 7 daily saves and one at each age end.
-
 ## Lessons
 - Changing the order of actions alone is not enough (quests-first lost researches; reverted).
 - Test from zero, one city to the end; do not keep testing cities already broken.
 - Compare on frozen cities (`agent-tools/simulations/moments.ts`): identical orders when only tidying,
   numbers when choices change. 2026-12-30: all 13 differ from the stored fingerprints.
 - Too many metrics slow the agents and the run. Log step times and write a log every minute of long runs.
+
+## State (2026-12-30)
+- Best measured valley run to the end of age 6: 564 min.
+- Age 6 slow (the mayor thinks while walking and skips turns); upgrades mostly ignored; learning
+  (`know/lessons.ts`) measured neutral over one day only.

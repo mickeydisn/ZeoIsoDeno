@@ -1,15 +1,6 @@
-# Rendering, night and speed
+# Display speed, night, effects
 
-## Measuring (12-30, smooth walking work)
-1. Mean fps hides jerks: look at the gaps between pictures (p95, count over 25 ms) and at the change of
-   step from one picture to the next.
-2. Measure page and worker apart: a worker on time still jerks if the page sends the camera late.
-3. Results vary with machine load: repeat, compare before and after in the same minute.
-4. A trial draws a save on the default land, not its own: compare with and without your change.
-5. Measure before rewriting: several guesses were wrong (a 120 ms freeze was the measuring tool; a
-   one-line string-key fix beat a rewrite in numbers).
-6. For speed work on rules or generators, compare a hash or the plan of the final state: results must not
-   change.
+How to measure and its pitfalls: `../skills/measure-speed.md`.
 
 ## How the picture is built
 - In light, medium and pixel art the picture is made of large px then slid by screen px. Anything snapped
@@ -38,3 +29,7 @@
 ## Dropped
 Water reflections (not needed), pixel-art clouds (blotchy with few colours), rotating the whole map in
 numbers for speed.
+
+## State (2026-12-30)
+Open: about 1 picture in 20 late on the age 7 save; tremble and lag at middle zoom with effects; pixel edges
+flicker slightly when walking; phone, rain, snow not checked.

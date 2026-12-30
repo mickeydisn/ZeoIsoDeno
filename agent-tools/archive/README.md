@@ -14,3 +14,4 @@ Their pictures, and heavy logs, are in `agent-tools/picture-archive/` (local, no
 | `histoire/` | early story notes |
 | `a-trier/` | unused or replaced scripts (former `agent-tools/to-sort/`) |
 | `a-decider/` | open questions on tools (former `agent-tools/to-decide/`) |
+| `scripts/` | scripts archived 2026-12-30 (one-time checks of a finished build, writers already run, a double of `gaps.ts`); their imports are not kept working |

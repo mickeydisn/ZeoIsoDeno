@@ -23,7 +23,7 @@ then `REGLES=<folder>` with the simulations.
 
 ## Memory
 `documents/refonte-ages/`: `index.html`, `contrat.md`, `commerce.md`, `regles/changements.json` (each change
-and why). Plan: `apps/home/.agent/big-plan-equilibre/plan.json`. Auto-memory: `refonte-ages-decisions.md`.
+and why). Plan: `apps/home/.agent/big-plan-equilibre/plan.json`. Decisions: `../memory/rules-and-balance.md`.
 
 ## Pitfalls
 - Hand edits of `iso-config/game-rules/` made since may be lost by `brancher.ts`: compare with `git diff`.

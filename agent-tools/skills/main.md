@@ -1,0 +1,32 @@
+---
+name: main
+description: Entry skill of agent-tools. Read first to pick the skill and the command for a job on this repo.
+---
+# Start here
+
+ZeoIsoDeno: an isometric tile game ("Iso game 2", `apps/game-iso2`, 2D) with seven ages, and its editor apps.
+Deno and TypeScript. Shared code `libs/`, configs `iso-config/`, saves `iso-saves/`. Run every command from the
+root of the repo.
+
+| Job | Skill | First command |
+|---|---|---|
+| check code, types, tests | [check-code](check-code.md) | `deno test -A --no-check --reporter=dot <test files>` |
+| check a config | [check-code](check-code.md) | `deno task configs:check` |
+| simulate a game, play an age | [simulate-game](simulate-game.md) | `deno run -A --no-lock agent-tools/simulations/whole_game.ts` |
+| judge the rules, find waits | [check-balance](check-balance.md) | `deno task rules:analyze` |
+| improve the automatic mayor | [town-council](town-council.md) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
+| measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
+| picture of a building, place or board | [make-pictures](make-pictures.md) | no one-building script: see the skill |
+| see the page in a browser (only when asked) | [try-interface](try-interface.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/browser-trials/serveur.ts .` |
+| design of the seven ages | [refonte-ages](refonte-ages.md) | read the skill first: the scripts write |
+
+Elsewhere: module docs `apps/home/.agent/doc/SKILL-refrech-doc.md`, big plan
+`apps/home/.agent/big-plan/SKILL-refrech-big-plan.md`, where a file goes `.agent/cleaner/SKILL-clean-structure.md`.
+
+## Rules
+- `CLAUDE.md` first: only what was asked, no browser or screenshot unless asked, short report.
+- One heavy run at a time, with `nice -n 15`; stop your own processes.
+- Outputs go outside the repo (scratchpad) unless the skill says otherwise.
+- Never read in full `iso-saves/`, `iso-config/asset-composer/`, `grow_home4.json`; never touch the player's saves.
+- No git command that undoes (`checkout`, `stash`, `reset`): other sessions share the tree.
+- Before the job, read its subject in [../memory/](../memory/README.md).

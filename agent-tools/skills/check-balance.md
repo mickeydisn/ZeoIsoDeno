@@ -16,25 +16,18 @@ description: Use to judge the rules - errors in the chains, what each goal asks,
 | `deno run -A --no-lock agent-tools/simulations/needs.ts [--age=] [--people=] [--of=id] [--item=id] [--json]` | what each goal takes, pure sums | tried, 1 s |
 | `deno run -A --no-lock apps/game-rules/tools/balance.ts` | raw cost and minutes per age | not tried |
 
-## From a long game
-| Command | Does | State |
-|---|---|---|
-| `deno run -A --no-check agent-tools/simulations/longGame.ts <land> <folder> [--from=] [--lastAge=] [--minutes=] [--resume] [--set=]` | one long game with journals; a file `stop` in the folder stops it | not tried (hours) |
-| `... simulations/waits.ts <folder> [--least=8]` | long waits and their first cause | tried, 0 s |
-| `... simulations/stages.ts <folder>...` | game against graph; **writes** `etapes.md` in each folder | not tried |
-| `... simulations/journal.ts <folder>` | rebuilds `suivi.md` of a cut run | not tried |
-
-## Played by the robot (need the kept games, see simulate-game)
-`gaps.ts [seed] [first] [last]`, `boredom.ts <age> [minutes]`, `city.ts [ages]` (`MINUTES=`),
-`villages.ts <age> [alone]`, all in `agent-tools/simulations/`, with `deno run -A --no-lock`. Not tried.
+## From a game
+Play it first (see [simulate-game](simulate-game.md)), then on its folder, in `agent-tools/simulations/`:
+`waits.ts <folder> [--least=8]` (long waits and their cause), `stages.ts <folder>...` (game against graph,
+**writes** `etapes.md`). `gaps.ts [seed] [first] [last]` (longest moments with nothing new, needs kept games).
 
 ## Reads and writes
-Reads `iso-config/game-rules/`. `longGame` writes its folder and `canal.log` beside it.
+Reads `iso-config/game-rules/`.
 
 ## Memory
 - `iso-game/.agent/BALANCE.md`: past measures (add yours there, dated).
 - `documents/maire-structure.md`: measured waits and transports.
-- Old long games: `agent-tools/to-sort/dist-parties/` (not in git; good to try `waits.ts`).
+- Old long games (local): `agent-tools/picture-archive/logs/agent-tools/to-sort/dist-parties/`.
 - Balance settings of 29/12: `agent-tools/refonte-ages/equilibre.ts`.
 
 ## Hand back
