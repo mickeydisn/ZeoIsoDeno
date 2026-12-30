@@ -62,7 +62,7 @@ export interface MonumentGoal {
   /** Placed: the stage being built, the progress of the whole, and whether it waits for materials. */
   stage?: { n: number; of: number; progress: number; waiting: boolean };
   block?: MonumentBlock;
-  /** The people the next stage to pay asks for, and the families it will bring. */
+  /** The people the next stage to pay asks for, and the people it may bring (into free beds only). */
   people?: { have: number; need: number };
   families?: number;
   /** It goes near a built one of these. */

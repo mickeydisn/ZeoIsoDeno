@@ -250,7 +250,7 @@ export interface BuildDef extends WorldBuildDef {
   /** A monument of an age that may still be taken down once built: the age stays (move.ts). */
   removable?: boolean;
   /** A monument: the work is cut in stages. Only the first stage is paid at the placing; the next ones when the work reaches them (`cost` is the total). */
-  /** `people`: those the town must have before the stage is paid; `families`: how many come when it is done (choices.ts, monuments.ts). */
+  /** `people`: those the town must have before the stage is paid; `families`: how many come at most when it is done, into the free beds only (newcomers.ts). */
   stages?: { name: string; cost: Stack[]; people?: number; families?: number }[];
   /** A monument: the bonuses to choose one of once it stands, kept for the whole game. */
   choice?: ChoiceDef[];

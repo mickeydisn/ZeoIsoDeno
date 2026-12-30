@@ -128,9 +128,9 @@ function doorTab(g: Guide, age: number): Node {
     ),
     table([...drawn ? [""] : [], "Étape", "Il faut apporter", "Habitants qu’il faut avoir", "Ce qu’elle donne"], stages.map((s, i): Row => {
       const opened = waits.filter((r) => r.u.stage!.n === i + 1), last = i === stages.length - 1;
-      return { cells: [...drawn ? [[stagePic(def, i + 1)]] : [], [h("b", {}, `${i + 1}. ${s.name}`)], [price(g, s.cost)], [s.people ? number(s.people) : "—"], [h("span", { class: "stack" }, last && def.ageUp ? h("b", {}, `L’âge ${def.ageUp}`) : null, s.families ? h("span", {}, `${plural(s.families, "habitant")} arrivent`) : null, opened.length ? h("span", { title: opened.map((r) => r.u.name).join(", ") }, `${plural(opened.length, "recherche")} de plus : ${opened.slice(0, 4).map((r) => r.u.name).join(", ")}${opened.length > 4 ? "…" : ""}`) : null)]] };
+      return { cells: [...drawn ? [[stagePic(def, i + 1)]] : [], [h("b", {}, `${i + 1}. ${s.name}`)], [price(g, s.cost)], [s.people ? number(s.people) : "—"], [h("span", { class: "stack" }, last && def.ageUp ? h("b", {}, `L’âge ${def.ageUp}`) : null, s.families ? h("span", {}, `Jusqu’à ${plural(s.families, "habitant")}, dans les lits libres`) : null, opened.length ? h("span", { title: opened.map((r) => r.u.name).join(", ") }, `${plural(opened.length, "recherche")} de plus : ${opened.slice(0, 4).map((r) => r.u.name).join(", ")}${opened.length > 4 ? "…" : ""}`) : null)]] };
     })),
-    stages.length ? p(h("b", {}, "En tout : "), price(g, [...all].map(([id, n]) => ({ id, n }))), `, ${number(def.seconds)} s de travail à un bâtisseur${come ? `, ${plural(come, "habitant")} qui arrivent` : ""}.`) : null,
+    stages.length ? p(h("b", {}, "En tout : "), price(g, [...all].map(([id, n]) => ({ id, n }))), `, ${number(def.seconds)} s de travail à un bâtisseur${come ? `, jusqu’à ${plural(come, "habitant")} qui arrivent dans les lits libres` : ""}.`) : null,
     tower.length ? page(h("h3", {}, "Puis la fusée"), blockTable(g, tower)) : null,
     def.choice?.length ? page(h("h3", {}, "Le choix du monument"), p("À la dernière étape, un panneau propose ces bonus. ", h("b", {}, "On en garde un pour toute la partie.")), table(["Choix", "Bonus permanent"], def.choice.map((c): Row => ({ cells: [[h("b", {}, c.name)], [c.text]] })), "narrow")) : null,
   );

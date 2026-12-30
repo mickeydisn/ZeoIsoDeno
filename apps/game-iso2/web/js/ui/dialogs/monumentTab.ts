@@ -5,6 +5,7 @@
  */
 import { peopleShort, waitingStage } from "@iso-engine/game/sites/building.ts";
 import { openChoices } from "@iso-engine/game/goals/choices.ts";
+import { broughtBy } from "@iso-engine/game/people/newcomers.ts";
 import { stagesDone } from "@iso-engine/game/goals/monuments.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { siteStatus, stagePrice } from "@iso-engine/game/sites/siteStatus.ts";
@@ -45,7 +46,7 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
   const list = stages.map((st, i) => {
     const over = i < done || complete;
     return say([h("b", { class: over ? "ok" : i === now ? "gold" : "dim" }, `${over ? "✓ " : ""}${st.name}`),
-      h("small", {}, over ? st.families ? `${plural(st.families, "habitant")} sont venus` : "Terminée" : st.people ? `Demande ${plural(st.people, "habitant")}` : "À venir")]);
+      h("small", {}, over ? "Terminée" : st.people ? `Demande ${plural(st.people, "habitant")}` : "À venir")]);
   });
   const out: (HTMLElement | null)[] = [hero, h("h3", {}, "Les étapes"), ...list];
 
@@ -70,7 +71,7 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
   // what this stage brings once finished
   const opens = rules.unlocks.filter((u) => u.stage?.build === def.id && u.stage.n === now + 1);
   const gifts: [string, string][] = [];
-  if (stage.families) gifts.push([`${plural(stage.families, "habitant")} arrivent`, "s’ils ont un lit"]);
+  if (stage.families) gifts.push([`Jusqu’à ${plural(broughtBy(s, rules, stage.families), "habitant")}`, "seulement dans les lits libres"]);
   if (opens.length) gifts.push([`${plural(opens.length, "recherche")} s’ouvrent`, `${opens.slice(0, 3).map((u) => u.name).join(", ")}${opens.length > 3 ? "…" : ""}`]);
   if (now === n - 1 && def.ageUp !== undefined) gifts.push([`L’âge ${def.ageUp} s’ouvre`, rules.ages.find((a) => a.id === def.ageUp)?.name ?? ""]);
   if (now === n - 1 && def.choice?.length) gifts.push(["Un bonus à choisir", "gardé toute la partie"]);

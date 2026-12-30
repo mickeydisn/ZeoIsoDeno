@@ -7,6 +7,7 @@ import { scaleCost } from "../day/difficulty.ts";
 import { count, remove } from "../goods/inventory.ts";
 import { buildOf, monumentsOf } from "../rules/lookup.ts";
 import { used } from "../goods/stats.ts";
+import { welcome } from "../people/newcomers.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "../types.ts";
 
 /** Reserves farther than this from a monument do not send it materials (the carriers' round trip). */
@@ -72,11 +73,6 @@ export function stageLack(s: GameState, rules: Rules, p: Placed): { items: Stack
   const near = reservesNear(s, p);
   const items = scaleCost(def.stages![p.stage!].cost, p.costFactor).map((st) => ({ id: st.id, n: st.n - held(s, near, st.id) })).filter((st) => st.n > 0);
   return { items, people: peopleShort(s, def, p) };
-}
-
-/** A stage is finished: its families are on their way (arrivals.ts). */
-function welcome(c: Ctx, families: number | undefined): void {
-  if (families) c.s.families = (c.s.families ?? 0) + Math.round(families * (1 + chosen(c.s, c.rules, "families")));
 }
 
 /** `seconds` of work on the site `p`. The last one finishes it, and opens the next age when it is a totem. */

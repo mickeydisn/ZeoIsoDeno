@@ -1,7 +1,9 @@
 /** Why the village grows or not (arrivals.ts), beds closed by the player, people who move, wait and leave (homes.ts), and taking buildings down (takeDown.ts). */
 import { assert, assertEquals } from "@std/assert";
+import type { Ctx } from "../ctx.ts";
 import { firesOf, growthOf } from "../people/arrivals.ts";
 import { evictions, HOMELESS, homesNow, lodgedAt } from "../people/homes.ts";
+import { welcome } from "../people/newcomers.ts";
 import { parse, serialize } from "../saves/save.ts";
 import { dismantleWhy } from "../sites/takeDown.ts";
 import type { GameEvent, GameState, Placed } from "../types.ts";
@@ -130,4 +132,15 @@ Deno.test("taking down: the goods go to the bag then to the reserves, or the rea
   const no = dismantleWhy(sim(s, { type: "move", x: 7, y: 1 }).state, R, s.placed.find((p) => p.id === work.id)!)!;
   assertEquals([no.code, no.vars.n], ["bag_full", 8]);
   assert(take(s, work.id).events.some((e) => e.type === "refused"));
+});
+
+Deno.test("a finished stage brings people into the free beds only: the others never come", () => {
+  const s = pass(camp().s, 60), full = s.citizens.length, c = { s, rules: R, events: [] } as unknown as Ctx;
+  welcome(c, 9);
+  assertEquals(s.citizens.length, full);
+  s.citizens.splice(0, 2);
+  welcome(c, 9);
+  assertEquals(s.citizens.length, full);
+  s.citizens.splice(0, 1);
+  assertEquals(pass(s, 1).citizens.length, full - 1);
 });

@@ -6,18 +6,13 @@
 import { chosen } from "../goals/choices.ts";
 import { rankOf } from "../towns/city.ts";
 import type { Ctx } from "../ctx.ts";
-import { random } from "../ctx.ts";
 import { difficultyOf } from "../day/difficulty.ts";
-import { centerOf } from "../roads/graph.ts";
 import { homesNow, type Homes } from "./homes.ts";
-import { placesOpen } from "./jobs.ts";
 import { quarterOf, WATER_ARRIVAL } from "../quarters/quarters.ts";
-import { pickName } from "../towns/townNames.ts";
 import { buildOf } from "../rules/lookup.ts";
-import type { BuildDef, Citizen, GameState, Placed, Rules } from "../types.ts";
+import { arrive, freeHome } from "./newcomers.ts";
+import type { BuildDef, GameState, Placed, Rules } from "../types.ts";
 import { bedsOf } from "../research/effects.ts";
-import { placedOf } from "../kinds.ts";
-import { spanBetween } from "../roads/links.ts";
 
 /** Do people gather round it? */
 export const isFire = (def: BuildDef | undefined): boolean => !!def && (def.role === "fire" || def.fire === true);
@@ -84,34 +79,7 @@ export function growthOf(s: GameState, rules: Rules, homes: Homes = homesNow(s, 
   return { people: s.citizens.length, beds: homes.beds, freeBeds: homes.freeBeds, homeless: homes.homeless.length, next, blocks };
 }
 
-/**
- * A home with a free bed. Preferably one that a path links to a building that lacks people (first one with nobody at
- * all), so the newcomer can work there; else the first free one.
- */
-function freeHome(c: Ctx, homes: Homes): Placed | null {
-  const free = [...homes.free.keys()].map((id) => placedOf(c.s, id)!);
-  if (free.length < 2) return free[0] ?? null;
-  for (const p of placesOpen(c)) {
-    const home = free.find((h) => spanBetween(c, h.id, p.id) !== null);
-    if (home) return home;
-  }
-  return free[0];
-}
-
-/** The families of a finished stage come all at once into the free beds; the others wait for a bed to open. */
-function stepFamilies(c: Ctx): void {
-  while (c.s.families) {
-    const homes = homesNow(c.s, c.rules);
-    if (homes.freeBeds <= 0 || homes.homeless.length + homes.over > 0) return;
-    const home = freeHome(c, homes);
-    if (!home) return;
-    arrive(c, home);
-    if (!--c.s.families) delete c.s.families;
-  }
-}
-
 export function stepArrivals(c: Ctx) {
-  stepFamilies(c);
   const s = c.s, fire = hasFire(s, c.rules), homes = homesNow(s, c.rules);
   // a village that has beds and no fire: the page warns after a while
   if (!fire && homes.freeBeds > 0 && s.citizens.length) s.noFire ??= s.time;
@@ -127,32 +95,4 @@ export function stepArrivals(c: Ctx) {
   const home = freeHome(c, homes);
   s.arrivalAt = null;
   if (home) arrive(c, home);
-}
-
-/** A newcomer walks in toward `home`. */
-function arrive(c: Ctx, home: Placed): void {
-  const s = c.s, set = c.rules.settings;
-  const h = centerOf(home);
-  const dx = s.world.arrival.x - h.x, dy = s.world.arrival.y - h.y;
-  const len = Math.hypot(dx, dy);
-  const d = Math.min(len, set.arrivalDistance);
-  const ux = len > 1e-6 ? dx / len : -1, uy = len > 1e-6 ? dy / len : 0;
-  const start = { x: h.x + ux * d, y: h.y + uy * d };
-  const cit: Citizen = {
-    id: s.nextId++,
-    name: pickName(set.names, s.citizens.map((z) => z.name), random(s)),
-    home: home.id,
-    job: null,
-    depot: null,
-    phase: "arriving",
-    x: start.x,
-    y: start.y,
-    carry: null,
-    route: [h],
-    leg: 0,
-    timer: 0,
-    why: null,
-  };
-  s.citizens.push(cit);
-  c.events.push({ type: "citizenArrived", id: cit.id, x: cit.x, y: cit.y });
 }
