@@ -72,7 +72,7 @@ export interface PatchView {
 }
 
 /** The map as the game holds it, with its wild game. */
-export function patchView(world: Sight, rules: Rules, seed: number): PatchView {
+export function patchView(world: Omit<Sight, "reader">, rules: Rules, seed: number): PatchView {
   return {
     water: world.water,
     *of(item, at, reach) {

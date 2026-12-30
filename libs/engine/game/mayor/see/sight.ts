@@ -1,5 +1,6 @@
 /** What the hands of the mayor see of the map (hands.ts): the ground and the plants round the city, whoever holds the map. */
 import type { Point, WorldView } from "../../types.ts";
+import type { LandReader } from "./atlas_read.ts";
 
 export interface Plant extends Point {
   sheet: string;
@@ -17,8 +18,6 @@ export interface Sight {
   water(x: number, y: number): boolean;
   /** Every plant that gives `item`. */
   of(item: string): readonly Plant[];
-  /** One tile of each deposit of `item` beyond that land, as far as a train goes; without it nobody looks that far. */
-  veins?(item: string): readonly Point[];
-  /** The same for the plants: one tile of each patch of `item` beyond that land. */
-  patches?(item: string): readonly Point[];
+  /** The land of the whole map, read in coarse steps for the atlas (atlas.ts). */
+  reader: LandReader;
 }

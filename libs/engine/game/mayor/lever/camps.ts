@@ -8,6 +8,8 @@ import type { Knowledge } from "../know/knowledge.ts";
 import { gatesOf, waysTo } from "../place/gates.ts";
 import { mayPile, pile } from "./posts.ts";
 import { dist } from "../../common.ts";
+import { patches } from "../see/atlas.ts";
+import { animalsNear } from "../../day/nourriture.ts";
 
 /**
  * The land is bare about those who take `item`: a quarter of their own in the richest field in reach, its road
@@ -32,13 +34,13 @@ export function camp(k: Knowledge, item: string): Act | null {
   if (memory.rests(`far ${item}`, HABITS.lever.farAgain)) return null;
   const out = dry ? HABITS.lever.dryOut : HABITS.lever.farOut, middle = { x: Math.round(camp.x), y: Math.round(camp.y) }, key = (x: number, y: number) => `field ${item} ${x} ${y}`;
   let best = 0, at: Point | null = null;
-  for (let x = -out; x <= out; x += HABITS.lever.fieldStep) {
-    for (let y = -out; y <= out; y += HABITS.lever.fieldStep) {
-      const t = { x: middle.x + x, y: middle.y + y }, d = Math.hypot(x, y);
-      if (d < HABITS.lever.fieldNearest || d > out || p.world.water(t.x, t.y) || all.some((q) => dist(q, t) < (dry ? 1 : 2) * HABITS.lever.field) || memory.rests(key(x, y), HABITS.every.fieldAgain)) continue;
-      const n = left(t), worth = dry ? n / (1 + d / HABITS.lever.field) : n - d / 2;
-      if (n >= rich && worth > best) [best, at] = [worth, t];
-    }
+  // the patches of the atlas; the game, which it does not hold, is looked for where it is
+  const wild = patches(p.s, item, middle);
+  for (const t of wild.length ? wild : animalsNear(p.s.seed, middle.x, middle.y, out)) {
+    const d = dist(t, middle);
+    if (d < HABITS.lever.fieldNearest || d > out || p.world.water(t.x, t.y) || all.some((q) => dist(q, t) < (dry ? 1 : 2) * HABITS.lever.field) || memory.rests(key(t.x - middle.x, t.y - middle.y), HABITS.every.fieldAgain)) continue;
+    const n = left(t), worth = dry ? n / (1 + d / HABITS.lever.field) : n - d / 2;
+    if (n >= rich && worth > best) [best, at] = [worth, { x: t.x, y: t.y }];
   }
   if (!at) return null;
   const to = at, run = () => (memory.mark(key(to.x - middle.x, to.y - middle.y)), memory.mark(`far ${item}`), p.raise(way.grow.id, to, false, undefined, item));

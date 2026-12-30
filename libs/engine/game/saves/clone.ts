@@ -52,7 +52,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "mono", "mayor", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
+  "mono", "mayor", "atlas", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -119,8 +119,10 @@ export function cloneForHand(s: GameState): GameState {
     citizens: s.citizens.map(bare),
     ...(s.robots ? { robots: s.robots.map(bare) } : {}),
     ...(s.mayor ? { mayor: undefined } : {}),
+    ...(s.atlas ? { atlas: undefined } : {}),
   } as GameState);
   if (s.mayor) out.mayor = mayorCopy(s.mayor);
+  if (s.atlas) out.atlas = s.atlas;
   out.placed.forEach((q, i) => {
     const p = s.placed[i];
     q.cells = p.cells;

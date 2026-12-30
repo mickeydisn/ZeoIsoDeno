@@ -48,6 +48,7 @@ import { repave } from "./streets/repave.ts";
 import { paths } from "./roads/paths.ts";
 import { cancelRoad, orderRoad } from "./roads/works.ts";
 import { monoAction } from "./mono/actions.ts";
+import { savedAtlas } from "./mayor/see/atlas.ts";
 import { moveMonument } from "./sites/move.ts";
 import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research/research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
@@ -146,7 +147,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes?: Ctx["routes"
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst", "chooseBonus", "planSave", "planUse", "planDrop", "mayor", "mayorPlan", "road", "roadCancel",
+  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst", "chooseBonus", "planSave", "planUse", "planDrop", "mayor", "mayorPlan", "road", "roadCancel", "atlas",
 ]);
 
 /** The ops of the monorail that leave the track, the signals and the stations as they are. */
@@ -198,7 +199,7 @@ export function reduce(
 }
 
 /** The actions that change no more than time does (people sent or freed, the stock and the work of a building, the monorail): the light copy of a tick (clone.ts). */
-const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work", "mono"]);
+const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work", "mono", "atlas"]);
 
 function copyFor(s: GameState, type: Action["type"]): GameState {
   if (!TICK_CLONE.fast) return structuredClone(s);
@@ -267,6 +268,12 @@ function handle(c: Ctx, a: Action) {
       return growFlag(c, a.id, a.at);
     case "mayor":
       return orderMayor(c, a);
+    case "atlas": {
+      const { atlas } = savedAtlas(a.atlas);
+      if (!atlas) throw new Refusal("unknown");
+      c.s.atlas = atlas;
+      return;
+    }
     case "mayorPlan":
       return planMayor(c, a);
     case "growRemove":

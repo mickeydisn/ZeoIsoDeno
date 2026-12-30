@@ -1,5 +1,6 @@
 /** Types of the game state, and of the world view the page gives the rules. */
 
+import type { Atlas } from "../mayor/see/atlas.ts";
 import type { Mono } from "../mono/types.ts";
 import type { Past } from "../people/memory.ts";
 import type { GroundPlan } from "../land/terraform.ts";
@@ -366,6 +367,8 @@ export interface GameState extends WorldState, LifeState {
   robots?: Citizen[];
   /** The mayor who lays the streets (cityMayor/); absent: never called. */
   mayor?: MayorState;
+  /** The land explored once (mayor/see/atlas.ts); absent: not yet. Replaced, never changed in place. */
+  atlas?: Atlas;
   /** The roads being laid tile after tile (roads/works.ts); absent: none. */
   roadWorks?: RoadWorks;
 }

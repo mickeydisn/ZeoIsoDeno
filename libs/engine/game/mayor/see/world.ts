@@ -8,7 +8,7 @@ import { oreAmountAt } from "../../../generator/map/terrain/tiles.ts";
 import type { MapConf } from "../../../generator/map/types.ts";
 import { tileKey } from "../../roads/field.ts";
 import { growShape, growStamp } from "../../quarters/ground.ts";
-import { harvestRuleFor } from "../../rules/lookup.ts";
+import { EDGE, kindsOf, landReader } from "./atlas_read.ts";
 import type { Plant, Sight } from "./sight.ts";
 import type { GameState, Point, Rules } from "../../types.ts";
 
@@ -18,8 +18,8 @@ export interface RobotWorld extends Sight {
 }
 
 const HALF = 288;
-/** How far the land goes, the side of a piece made on demand beyond the square, and how the far deposits and plants are looked for: one tile in `COARSE`, `SWEEP` tiles at once, those nearer than `APART` being one. */
-const EDGE = 1536, PIECE = 96, COARSE = 4, SWEEP = 512, APART = 30;
+/** The side of a piece made on demand beyond the square. */
+const PIECE = 96;
 interface Block {
   x0: number;
   y0: number;
@@ -33,13 +33,7 @@ const inTheWay = (p: Plant) => p.sheet === "VoxRock" && !p.label.startsWith("vox
 
 export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
   const map = compileMap(conf);
-  // the sheet of a label, as the page's flora has it (VoxTree, VoxRock, VoxFlower)
-  const kinds = conf.items.items.map((i) => {
-    const label = i.key.split("#")[0].replace(/_(NE|NW|SE|SW)$/, "");
-    const sheet = /^vox_(tree|cactus|log|stump)/.test(label) ? "VoxTree" : /^vox_(rock|stone|ore)/.test(label) ? "VoxRock" : "VoxFlower";
-    const rule = harvestRuleFor(rules, sheet, label);
-    return { sheet, label, item: rule?.gives?.id, also: rule?.also?.id };
-  });
+  const kinds = kindsOf(rules, conf);
   const block = (x0: number, y0: number, size: number): Block => {
     const land = generateRegion(conf, { x: x0, y: y0, size, step: 1 }, undefined, map), plants = new Map<number, Plant>();
     land.item.forEach((i, k) => i >= 0 && plants.set(k, { x: k % size + x0, y: Math.floor(k / size) + y0, ...kinds[i] }));
@@ -74,33 +68,6 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
     let n = b.ores.get(k);
     if (n === undefined) b.ores.set(k, n = oreAmountAt(map, x, y));
     return n || undefined;
-  };
-  // the deposits and the plants far away: looked for once, one tile in `COARSE`, about two seconds
-  let swept: { veins: Map<string, Point[]>; patches: Map<string, Point[]> } | undefined;
-  const sweep = () => {
-    if (swept) return swept;
-    const veins = new Map<string, Point[]>(), patches = new Map<string, Point[]>(), seen = new Set<string>();
-    const list = (of: Map<string, Point[]>, id: string) => of.get(id) ?? of.set(id, []).get(id)!;
-    for (let x0 = -EDGE; x0 < EDGE; x0 += SWEEP) {
-      for (let y0 = -EDGE; y0 < EDGE; y0 += SWEEP) {
-        const n = SWEEP / COARSE;
-        generateRegion(conf, { x: x0, y: y0, size: n, step: COARSE }, undefined, map).item.forEach((i, k) => {
-          if (i < 0) return;
-          const { item, also, label } = kinds[i], t = { x: x0 + k % n * COARSE, y: y0 + Math.floor(k / n) * COARSE };
-          if (whole(t.x, t.y)) return;
-          if (label.startsWith("vox_ore_")) {
-            if (item && !list(veins, item).some((q) => Math.hypot(q.x - t.x, q.y - t.y) < APART)) list(veins, item).push(t);
-            return;
-          }
-          // (far more plants than ores: one by square, not by distance)
-          for (const id of [item, also]) {
-            const cell = `${id},${Math.floor(t.x / APART)},${Math.floor(t.y / APART)}`;
-            if (id && !seen.has(cell)) seen.add(cell), list(patches, id).push(t);
-          }
-        });
-      }
-    }
-    return swept = { veins, patches };
   };
   const around = (x: number, y: number, r: number) => {
     const out: Plant[] = [];
@@ -147,7 +114,6 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
     density: (item, x, y, r) => around(x, y, r).filter((p) => p.item === item || p.also === item).length,
     water,
     of: (item) => byItem.get(item) ?? [],
-    veins: (item) => sweep().veins.get(item) ?? [],
-    patches: (item) => sweep().patches.get(item) ?? [],
+    reader: landReader(rules, conf),
   };
 }

@@ -5,6 +5,7 @@
 import { savedCitizen } from "./citizens.ts";
 import { savedLife, savedSite } from "./life.ts";
 import { savedMayor } from "../cityMayor/save.ts";
+import { savedAtlas } from "../mayor/see/atlas.ts";
 import { savedRoadWorks } from "../roads/works.ts";
 import { isObject, isNum } from "../../core/json.ts";
 import type { PathTile } from "../types.ts";
@@ -404,6 +405,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
     ...savedLife(r), // difficulty, needs
     ...savedMayor(r.mayor),
+    ...savedAtlas(r.atlas),
     ...savedRoadWorks(r.roadWorks),
   };
   Object.assign(state, cleanWorld(r, bad));

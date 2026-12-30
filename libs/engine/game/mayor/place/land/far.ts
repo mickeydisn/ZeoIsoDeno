@@ -7,6 +7,7 @@ import { farWay } from "../farWay.ts";
 import { HABITS } from "../../know/habits.ts";
 import { RICH, NEXT_SEAM, SPENT, DEPOSITS } from "../landConfig.ts";
 import { dist } from "../../../common.ts";
+import { patches } from "../../see/atlas.ts";
 
 export class Far extends Links {
   protected far = new Map<string, Point | null>();
@@ -50,19 +51,26 @@ export class Far extends Links {
     const { p } = this, { trains, trainFrom } = HABITS.lever;
     if (!trains || p.s.age < trainFrom || !p.rules.settings.mono) return null;
     const shut = this.shut.get(item) ?? [], left = (t: Point) => p.world.around(t.x, t.y, 6).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
-    const list = [...p.world.veins?.(item) ?? []].filter((t) => this.beyond(t) && !shut.some((q) => dist(q, t) < NEXT_SEAM) && !p.s.placed.some((q) => q.grow && !q.part && dist(q, t) < NEXT_SEAM)).sort((a, b) => dist(a, this.camp) - dist(b, this.camp));
+    // (one tile of each deposit, the nearest first)
+    const list: Point[] = [];
+    for (const t of patches(p.s, item, this.camp)) {
+      if (t.amount && this.beyond(t) && ![...shut, ...list].some((q) => dist(q, t) < NEXT_SEAM) && !p.s.placed.some((q) => q.grow && !q.part && dist(q, t) < NEXT_SEAM)) list.push({ x: t.x, y: t.y });
+    }
     return list.slice(0, DEPOSITS).filter((t) => left(t) >= 4 && this.pass(t)).sort((a, b) => this.pass(a)!.length - this.pass(b)!.length)[0] ?? null;
   }
 
-  /** The way a train would take from there to the city, by the passes; null: none. The land does not change: asked once for each place. */
+  /** The way a train would take from there to the city, by the passes; null: none. Kept with the atlas, searched again only when something is built on it, away from its two ends. */
   pass(from: Point): Point[] | null {
-    const k = key(from.x, from.y), { p } = this;
-    let way = this.passes.get(k);
-    if (way === undefined) this.passes.set(k, way = farWay({ level: p.world.view.growLand!(p.s).level, water: p.world.water, shut: () => false }, from, this.camp));
-    return way;
+    const k = key(from.x, from.y), { p } = this, had = p.s.atlas?.ways[k];
+    if (had === null) return null;
+    const way = had && Array.from({ length: had.length / 2 }, (_, i) => ({ x: had[2 * i], y: had[2 * i + 1] }));
+    const built = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
+    const taken = (t: Point) => this.beyond(t) && dist(t, from) > 2 * NEXT_SEAM && built.has(key(t.x, t.y));
+    if (way && !way.some(taken)) return way;
+    const found = farWay({ level: p.world.view.growLand!(p.s).level, water: p.world.water, shut: (x, y) => taken({ x, y }) }, from, this.camp);
+    if (p.s.atlas) p.send({ type: "atlas", atlas: { ...p.s.atlas, ways: { ...p.s.atlas.ways, [k]: found?.flatMap((t) => [t.x, t.y]) ?? null } } });
+    return found;
   }
-
-  protected passes = new Map<string, Point[] | null>();
 
   /** The deposit a quarter of mines would dig, when nobody has seen it yet. */
   hidden(def: BuildDef, item = "stone"): Point | null {

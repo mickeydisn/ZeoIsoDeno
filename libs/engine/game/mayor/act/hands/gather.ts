@@ -6,6 +6,10 @@ import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../../day/nourriture.ts";
 import type { Plant } from "../../see/sight.ts";
 import type { Steps } from "../steps.ts";
 import { dist } from "../../../common.ts";
+import { patches, without } from "../../see/atlas.ts";
+
+/** Tiles about the tile of a patch that hold the rest of it. */
+const PATCH = 48;
 
 export abstract class Gather extends State {
   // ---------- the bag ----------
@@ -147,10 +151,13 @@ export abstract class Gather extends State {
       if (d < far && this.stands(q)) [best, far] = [q, d];
     }
     if (best) return best;
-    const patches = [...this.world.patches?.(item) ?? [], ...this.world.veins?.(item) ?? []].sort((a, b) => dist(a, from) - dist(b, from));
-    for (const t of patches) {
+    for (const t of patches(this.s, item, from)) {
       const q = this.round(item, t, 6).find(this.stands);
       if (q) return q;
+      // (the whole patch, and it is forgotten when nothing of it will ever come back)
+      const all = this.round(item, t, PATCH), other = all.find(this.stands);
+      if (other) return other;
+      if (all.every((z) => this.s.harvested[`${z.x},${z.y}`] === null)) this.send({ type: "atlas", atlas: without(this.s.atlas!, item, t) });
     }
   }
 

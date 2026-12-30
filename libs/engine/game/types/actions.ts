@@ -1,5 +1,6 @@
 /** Types of the actions the player sends and the events the rules answer. */
 
+import type { Atlas } from "../mayor/see/atlas.ts";
 import type { GroundBack } from "../land/terraform.ts";
 import type { GrowAnswer, GrowAsk } from "../growing/types.ts";
 import type { MonoOp } from "../mono/types.ts";
@@ -21,6 +22,8 @@ export type Action =
   | WorldAction
   | LifeAction
   | MayorAction
+  /** All that the land holds, as the mayor explored it (mayor/see/atlas.ts). */
+  | { type: "atlas"; atlas: Atlas }
   | { type: "move"; x: number; y: number }
   /** A road laid as works, tile after tile (roads/works.ts). `tiles`: its line. */
   | { type: "road"; tiles: Point[]; kind?: PathKind; width?: 1 | 2; flat: boolean }

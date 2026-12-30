@@ -31,6 +31,7 @@ import { HABITS, loadHabits } from "./know/habits.ts";
 import { current } from "./lever/power.ts";
 import { feeds, pulls } from "./lever/stores.ts";
 import { siteOf } from "./place/site.ts";
+import { type Atlas, explore } from "./see/atlas.ts";
 
 export type { Mind } from "./know/knowledge.ts";
 
@@ -46,6 +47,7 @@ export class Brain {
   private studies: Studies;
   private unstick: Unstick;
   private founded = false;
+  private exploring?: Generator<void, Atlas>;
   private wishes?: ReadonlySet<string>;
 
   private only?: ReadonlySet<string>;
@@ -95,7 +97,6 @@ export class Brain {
   }
   set mind(m: Mind) {
     this.know.mind = m;
-    this.crews.ease();
   }
 
   /** What the first thing wanted lacked, in words. */
@@ -130,6 +131,7 @@ export class Brain {
   /** One decision. Gives what was missing, or "" when something was done. */
   *step(): Steps<string> {
     const { p, know } = this, before = p.s.time, { lacking } = know;
+    if (!p.s.atlas) return yield* this.explore();
     try {
       // the head goes on while the hands walk and dig: orders are given all along, from wherever the mayor is
       const work = this.decide();
@@ -145,6 +147,14 @@ export class Brain {
       else if (know.homeless && lacking?.item === NO_PLACE) know.daily.waited({ kind: "place", ...know.homeless }, time);
       if (!p.s.research && known(this.studies.held)) know.daily.waited({ kind: "study", item: this.studies.held }, time);
     }
+  }
+
+  /** The land explored once, a piece at each decision; nothing else until it is done. */
+  private *explore(): Steps<string> {
+    const { p } = this, next = this.timed(() => (this.exploring ??= explore(p.rules, p.world.reader, p.land.camp)).next());
+    if (next.done) this.exploring = undefined, p.send({ type: "atlas", atlas: next.value });
+    yield* p.wait(1);
+    return "j'explore la carte";
   }
 
   private timed<T>(think: () => T): T {
