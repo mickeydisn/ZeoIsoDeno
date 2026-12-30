@@ -18,7 +18,6 @@ import { Lessons, type LessonsNote } from "./lessons.ts";
 import { Memory, type MemoryNote, type Try } from "./memory.ts";
 import type { Outlook } from "./outlook.ts";
 import { type Bill, billOf } from "./plan.ts";
-import { type Coin, coinOf, noCoin } from "./coin.ts";
 import { dist } from "../../common.ts";
 import { patches } from "../see/atlas.ts";
 
@@ -58,7 +57,6 @@ export class Knowledge extends City {
 
   /** What is left to make in this age, its quests, and what the mayor foresees. */
   bill!: Bill;
-  coin: Coin = noCoin();
   goals: ObjectiveDef[] = [];
   outlook: Outlook | null = null;
   private billed = -1e9;
@@ -102,7 +100,6 @@ export class Knowledge extends City {
     this.goals = goalsOf(this);
     this.bill = billOf(p, this.asked, this.studies.list, this.goals);
     this.billed = p.s.time;
-    this.coin = coinOf(this);
     p.quarters.wanted = new Set([...this.bill.missing.values()].map((d) => d.id));
     this.outlook = forecast(this, this.goals);
   }

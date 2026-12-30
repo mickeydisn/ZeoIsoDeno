@@ -1,7 +1,5 @@
 /** The jobs of the hands, in their order: the first that does something is the decision, and its name goes to the journal. */
 import type { Placed } from "../../types.ts";
-import { inCapOf } from "../../goods/workshopStock.ts";
-import { Hands } from "./hands.ts";
 import type { Arbiter } from "../choose/arbiter.ts";
 import { EIGHTH } from "../know/hauls.ts";
 import { HABITS } from "../know/habits.ts";
@@ -33,8 +31,6 @@ export function jobs(c: Crew): Job[] {
     { name: "seeds", run: () => chores.seeds() },
     // what a workshop needs to start at all (its first beasts) passes before every other job
     { name: "herds", run: () => each(c, (q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HABITS.every.herdAgain), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))) },
-    // what the coin is made of is brought to its workshops before any site is served
-    { name: "coin", run: () => each(c, (q) => !!p.def(q.build).workshop && q.built && !p.land.isOutpost(q), (q) => coin(c, q)) },
     // what holds the age back and lies far away comes before the pieces of the quarters
     { name: "haul for the age", run: () => out.haul(true) },
     { name: "dig", run: () => chores.dig() },
@@ -57,18 +53,6 @@ export function jobs(c: Crew): Job[] {
 function* each({ know: { p } }: Crew, which: (q: Placed) => boolean, work: (q: Placed) => Steps<boolean>): Steps<boolean> {
   for (const q of p.s.placed) if (which(q) && (yield* work(q))) return true;
   return false;
-}
-
-/** A workshop on the way to the coin that waits for its matter is given a few rounds of it, when the city has it. */
-function* coin({ know }: Crew, q: Placed): Steps<boolean> {
-  const { p, coin } = know, w = p.def(q.build).workshop!, inside = (id: string) => Hands.in(p.at(q.id)!.input, id);
-  if (!w.out.some((o) => coin.pieces.has(o.id) || p.have(o.id) < (coin.chain.get(o.id) ?? 0))) return false;
-  const short = w.in.filter((c) => inside(c.id) < c.n).map((c) => ({ id: c.id, n: Math.min(c.n * HABITS.act.coinRounds, inCapOf(p.s, p.rules, q, c.id)) - inside(c.id) }));
-  if (!short.length || p.lacks(short)) return false;
-  const before = short.map((c) => inside(c.id));
-  for (const c of short) yield* p.fetch(c.id, c.n);
-  yield* p.deliver(q, short);
-  return short.some((c, i) => inside(c.id) > before[i]);
 }
 
 /** The buildings under work: what they wait for, then the work itself. */

@@ -76,12 +76,10 @@ export class Arbiter {
         continue;
       }
       const key = `${why}|${act.what}`, quest = w.topic === "quest";
-      // the first workshop of the coin, or of what it is made of, comes before all, and nothing is kept from it
-      const item = w.item ?? act.item, opens = !!item && (k.coin.pieces.has(item) || k.coin.chain.has(item)) && !makersOf(k, item).length;
       if (!w.found) {
         // (what others wait for costs nothing more to the age)
         const price = w.item && up.has(w.item) ? 0 : this.price(act.cost), wait = quest || memory.savings.has(key) ? 0 : k.daily.wait(act.cost) / HABITS.lever.patience;
-        const rank = opens ? 1e9 + w.rank : (w.rank * lessons.trust(act.what) - price) / (1 + wait);
+        const rank = (w.rank * lessons.trust(act.what) - price) / (1 + wait);
         if (rank <= 0) {
           this.aside(w, "price", `${act.what} coûte plus à l'âge qu'il ne rapporte`);
           continue;
@@ -98,7 +96,7 @@ export class Arbiter {
         continue;
       }
       const vital = mayTake(k, w, act, goods), mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
-      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital, first: act.first || opens }));
+      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital, first: act.first }));
       if (!no && orders && !act.order && (!mine || this.away)) {
         // for the hands, later: its price is kept
         hands = true;

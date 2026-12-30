@@ -22,8 +22,6 @@ export const ACT = {
   seedsNear: N,
   /** Seconds a research waits for a thing nobody has before another takes its turn. */
   studyStarved: N,
-  /** Rounds of its recipe brought by hand to a workshop on the way to the coin. */
-  coinRounds: N,
   /** With nowhere to put anything down yet, a run brings no more than this: a bag full of one thing has no room for the others, for ever. */
   byBag: N,
   /** Seconds what is wanted first lacks without one more of it before it is a block, and those a way out has to show that it helps. */

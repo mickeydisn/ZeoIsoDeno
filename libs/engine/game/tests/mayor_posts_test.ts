@@ -16,7 +16,7 @@ function town() {
   const s = { age: def.age, time: 0, unlocks: [], done: [], placed: [q], citizens: [worker, ...Array.from({ length: 9 }, () => ({ job: null }))] };
   const p = { s, rules, def: () => def, at: () => q, have: (id: string) => stock[id] ?? 0, stored: (id: string) => stock[id] ?? 0, heaped: () => 0, role: () => [], land: { isOutpost: () => false } };
   const k = {
-    p, coin: { pieces: new Map(), chain: new Map() }, goals: [], outlook: null, lacking: null, bill: { need: new Map([[output.id, 30]]), monuments: [], recipes: new Map() },
+    p, goals: [], outlook: null, lacking: null, bill: { need: new Map([[output.id, 30]]), monuments: [], recipes: new Map() },
     daily: { note: { turn: 1 }, larder: () => ({ share: 0, stock: 0, mouths: 0 }) },
     keep: () => 60, full: () => false, reserves: () => [], grown: () => undefined, crew: () => 1,
   } as unknown as Knowledge;

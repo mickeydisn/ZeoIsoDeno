@@ -5,7 +5,6 @@
   "settings": {
     "mayor": {
       "know": {
-        "coinAhead": 3,
         "dear": 100,
         "savedLeast": 500,
         "savedTop": 4,
@@ -183,7 +182,6 @@
       },
       "choose": { "orders": 6, "shut": 6, "hands": 20, "saved": 2, "kept": 1.5, "seedRopes": 4, "handful": 3 },
       "act": {
-        "coinRounds": 3,
         "turn": 120,
         "free": 2,
         "round": 3,

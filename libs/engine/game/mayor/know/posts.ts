@@ -45,7 +45,6 @@ interface Trade {
   most: number;
   useful: boolean;
   rank: number;
-  coin: boolean;
   given: number;
 }
 
@@ -93,7 +92,7 @@ export class Posts {
       stages += q.stage ?? 0;
       if (q.built && (def.workshop || def.extractor || def.planter || def.role === "relay") && !(def.extractor && (spent(p, q) || gone(p, q)))) posts++, places += placesOf(def, q);
     }
-    const on = [p.s.age, p.s.unlocks.length, p.s.done.length, k.goals[0]?.id, stages, posts, places, [...this.awaited.keys()], [...this.unsown], [...k.coin.pieces.keys()]].join();
+    const on = [p.s.age, p.s.unlocks.length, p.s.done.length, k.goals[0]?.id, stages, posts, places, [...this.awaited.keys()], [...this.unsown]].join();
     if (!review && on === this.made.on && !(hungry && !this.made.hungry) && !this.shut()) return;
     this.made = { turn, on, hungry: hungry || (!review && this.made.hungry) };
     this.plan(review);
@@ -102,7 +101,7 @@ export class Posts {
   /** What the goal waits for this moment. */
   private wanted(): string[] {
     const { k } = this;
-    return [...k.coin.pieces.keys(), ...this.awaited.keys(), ...k.outlook?.path ?? [], ...k.lacking?.item ? [k.lacking.item] : []];
+    return [...this.awaited.keys(), ...k.outlook?.path ?? [], ...k.lacking?.item ? [k.lacking.item] : []];
   }
 
   /** Is all that makes something awaited shut by the plan? */
@@ -172,8 +171,7 @@ export class Posts {
       }
       // the goals are served in goods too: what nothing waits for takes none of what they lack
       const spare = made.some((x) => !k.full(x.item)) && !made.some((x) => x.def.workshop?.in.some((c) => k.bill.need.has(c.id)));
-      const coin = made.some((x) => k.coin.pieces.has(x.item));
-      const useful = coin || first || asked || sides || food > 0 || spare;
+      const useful = first || asked || sides || food > 0 || spare;
       const far: Placed[] = [], city: Placed[] = [];
       for (const q of list) {
         const rides = !!q.part && !!p.def(q.build).extractor && !!trains.get(q.part.of)?.has(p.def(q.build).extractor!.item);
@@ -181,14 +179,14 @@ export class Posts {
       }
       const places = city.reduce((n, q) => n + roomOf(p, q), 0), away = far.reduce((n, q) => n + roomOf(p, q), 0);
       const hungry = food > 0 && larder.share > 0;
-      const want = !useful ? 0 : hungry || coin ? places : Math.min(places, Math.max(1, Math.ceil(hands - away - 0.15)));
+      const want = !useful ? 0 : hungry ? places : Math.min(places, Math.max(1, Math.ceil(hands - away - 0.15)));
       const rank = hungry ? HUNGRY : first ? AWAITED : food ? FOOD : asked ? BILL : KEPT;
       const most = made.some((x) => this.wanted().includes(x.item) && !k.full(x.item)) ? places : want;
-      trades.push({ city, far, want, most, useful, rank, coin, given: 0 });
+      trades.push({ city, far, want, most, useful, rank, given: 0 });
       this.trades.set(t, useful ? most + away : 0);
       people += useful ? most + away : 0;
     }
-    trades.sort((a, b) => a.rank - (a.coin ? 0.5 : 0) - (b.rank - (b.coin ? 0.5 : 0)));
+    trades.sort((a, b) => a.rank - b.rank);
     const relays = k.demand.relays(), carried = this.haul([...was], relays);
     this.carriers = carried;
     let others = 0, fixed = 0;
@@ -207,8 +205,8 @@ export class Posts {
     }
 
     let left = p.s.citizens.length - carried - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + roomOf(p, q), 0) : 0), 0);
-    // one for each trade first; the places of the coin are all filled at once
-    for (const x of trades) if (x.want && left > 0) x.given = x.coin ? Math.min(left, x.want) : 1, left -= x.given;
+    // one for each trade first
+    for (const x of trades) if (x.want && left > 0) x.given = 1, left--;
     for (const full of [false, true]) {
       for (const x of trades) {
         const more = Math.max(0, Math.min(left, (full ? x.most : x.want) - x.given));

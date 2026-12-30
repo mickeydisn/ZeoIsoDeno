@@ -91,6 +91,4 @@ export const KNOW = {
   dear: N,
   savedLeast: N,
   savedTop: N,
-  /** Researches ahead, on the way to the great work, whose lacking goods are the coin (coin.ts). */
-  coinAhead: N,
 };
