@@ -4,7 +4,6 @@ import type { Stack } from "../types.ts";
 /** A side of a tile: 0 +x, 1 +y, 2 -x, 3 -y. Its bit in `links` is `1 << side`. */
 export type Side = 0 | 1 | 2 | 3;
 
-/** One tile of track, by "x,y" in `Mono.track`. */
 export interface MonoTile {
   /** The level of the map the line stands at (its lower end, on a climb): the ground's own, or above it. */
   h: number;
@@ -16,21 +15,14 @@ export interface MonoTile {
   station?: number;
 }
 
-/**
- * A signal stands on the edge between its tile and the neighbour at `side`, which it cuts into two sections. A train
- * that leaves the tile by `side` obeys it; one that comes the other way is refused, or obeys it too with `both`.
- * `block`: the whole section behind it must be empty. `path`: only the way of the train through that section.
- */
+/** A signal stands on the edge between its tile and the neighbour at `side`, which it cuts into two sections. */
 export interface MonoSignal {
   side: Side;
   kind: "block" | "path";
   both?: true;
 }
 
-/**
- * `station`: 3 by 2 tiles, in a storage quarter. `stop`: 2 by 2, in a mine, a harvest, a farm or a craft quarter. `depot`: 3 by
- * 2, on the ground, away from the quarters: trains are built and kept there. Its line opens at i = 2 only.
- */
+/** `station`: 3 by 2 tiles, in a storage quarter. `stop`: 2 by 2, in a mine, a harvest, a farm or a craft quarter. */
 export type StationKind = "station" | "stop" | "depot";
 
 export interface MonoStation {
@@ -59,10 +51,7 @@ export const SLOTS = 4;
 /** What a train does at a station, in this order: it leaves what the quarter takes, loads, waits, goes. */
 export interface MonoOrder {
   station: number;
-  /**
-   * What it loads there: a thing (or `ANY`) for each place of the train, in order, at most as many as the longest train
-   * has; a shorter list starts again. Or all the quarter offers, or nothing.
-   */
+  /** What it loads there: a thing (or `ANY`) for each place of the train, in order, at most as many as the longest train has; a shorter list starts again. */
   take: string[] | "all" | "none";
   /** It leaves its load there (never what `take` names one by one). */
   drop: boolean;
@@ -75,7 +64,6 @@ export interface MonoOrder {
 export interface MonoLine {
   id: number;
   name: string;
-  /** Its colour: a number the page reads (`LINE_COLOURS` of them). */
   colour: number;
   orders: MonoOrder[];
 }
@@ -84,7 +72,6 @@ export const LINE_COLOURS = 8;
 export interface MonoTrain {
   id: number;
   name: string;
-  /** Freight wagons between its two engines. */
   wagons: number;
   /** The line it runs on. None: it goes back to a depot. */
   line?: number;
@@ -94,7 +81,6 @@ export interface MonoTrain {
   turn?: true;
   /** The depot it stands in: then `tiles` is empty. */
   depot?: number;
-  /** The tiles from behind its tail to the end of its way. */
   tiles: string[];
   /** Where its head is, in tiles along `tiles` (3.5: on the edge between tiles 3 and 4). Past the last tile while it goes into a depot. */
   at: number;
@@ -132,7 +118,6 @@ export interface Mono {
 
 /** `settings.mono` of the rules. Absent: no monorail. */
 export interface MonoSettings {
-  /** The research that opens it. */
   needs: string;
   /** Prices: a tile on the ground, one above it, a signal, a station, a stop, a depot, an engine pair, a wagon. */
   ground: Stack[];
@@ -147,7 +132,6 @@ export interface MonoSettings {
   /** Pieces a wagon holds; pieces moved a second at a station. */
   wagonCap: number;
   loadRate: number;
-  /** Tiles a second. */
   speed: number;
   /** Tiles between a quarter and its station, at most; stations a quarter may have. */
   reach: number;
@@ -181,7 +165,6 @@ export type MonoOp =
   | { op: "station"; of: number; x: number; y: number; turn: Side; name?: string; two?: true }
   | { op: "removeStation"; id: number }
   | { op: "rename"; what: "station" | "train" | "line"; id: number; name: string }
-  /** A new train, in a depot. */
   | { op: "train"; depot: number; wagons: number; line?: number }
   /** Another number of wagons: in a depot only. */
   | { op: "wagons"; id: number; wagons: number }
@@ -190,7 +173,6 @@ export type MonoOp =
   | { op: "removeLine"; id: number }
   /** The stops of a line, for all its trains. */
   | { op: "orders"; id: number; orders: MonoOrder[] }
-  /** Puts a train on a line; null: on none. */
   | { op: "assign"; id: number; line: number | null }
   /** Calls a train back to a depot, or sends it out again. */
   | { op: "home"; id: number; home: boolean }

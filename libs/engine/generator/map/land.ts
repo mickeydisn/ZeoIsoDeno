@@ -1,8 +1,6 @@
 /**
- * The land of a game held in memory, with no picture: made from the map config of the land code
- * (lands.ts `landConf`), one chunk at a time when asked, and read at once. `view` answers the five
- * questions of the rules (`WorldView`) as the 3D game answers them; the rest is what a game view asks
- * about a tile. Pure.
+ * The land of a game held in memory, with no picture: one chunk at a time from the map config. `view` answers
+ * the rules (`WorldView`); the rest answers a game view. Pure.
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
 import { gradeLandOf, gradeLine } from "../../game/land/grade.ts";
@@ -40,7 +38,6 @@ export interface LandPlant extends Point {
 export interface LandOptions {
   /** The city config of the map; its camp is laid at the centre. */
   town?: CityConf | null;
-  /** Display factor of the mountains, from the render config. */
   mountains?: number;
   /** Paths and rails level the ground (game version 2, game/land/grade.ts). Off: they follow it as it is. */
   earthworks?: boolean;
@@ -56,7 +53,6 @@ const townKey = (t: Town) => `${t.x},${t.y}:${t.biome}:${townRank(t)}:${townHome
 const STAGES = [[4, 5], [20, 10], [40, 14], [80, 20]];
 /** A village as it is founded, to try a site with. */
 const SITE: Town = { id: 0, name: "", biome: "forest", x: 0, y: 0, level: 1, stock: [], grows: [], acc: 0 };
-/** One number for chunk (cx, cy), quicker to look up than a text. */
 const chunkKey = (cx: number, cy: number) => (cx + 32768) * 65536 + cy + 32768;
 
 /** A plant or a rock of the map, taken by the game or not; `n`: the pieces of an ore. */
@@ -150,30 +146,23 @@ export class GameLand {
     this.relief = { min, unit: unitOf(min, max), mountLvl: conf.world.mountLvl, mountains: opts.mountains ?? 5, grain: 1 };
   }
 
-  // ---------- chunks ----------
 
-  /** The chunk of tile (x, y) and the index of the tile in it, made when first asked. */
   private at(x: number, y: number): [Held, number] {
     const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
     return [this.held(cx, cy), (y - cy * CHUNK_SIZE) * CHUNK_SIZE + x - cx * CHUNK_SIZE];
   }
 
-  /** Chunk (cx, cy): the region of its 32 × 32 tiles, the camp laid on it. */
   chunk(cx: number, cy: number): MapRegion {
     return this.held(cx, cy).region;
   }
 
-  /** Is chunk (cx, cy) there? It counts as read. */
   keep(cx: number, cy: number): boolean {
     const held = this.chunks.get(chunkKey(cx, cy));
     if (held) held.seen = this.round;
     return !!held;
   }
 
-  /**
-   * Starts a new round. Over `max` chunks, those not read in the last `spare` rounds are dropped, the oldest first: a
-   * chunk is only the map (and the earth moved, laid again when it is made again). Never call it while reading.
-   */
+  /** New round: over `max` chunks, the oldest unread are dropped. Never call while reading. */
   trim(max: number, spare = 3): void {
     this.round++;
     const over = this.chunks.size - max;
@@ -210,9 +199,7 @@ export class GameLand {
     return held;
   }
 
-  // ---------- the ground moved ----------
 
-  /** Writes a level on a tile of a chunk already made (null: the level of the map again). */
   private level(x: number, y: number, level: number | null): void {
     const k = key(x, y), [held, i] = this.at(x, y), lvl = held.region.fields.lvl;
     if (!this.natural.has(k)) this.natural.set(k, lvl[i]);
@@ -227,11 +214,7 @@ export class GameLand {
     }
   }
 
-  /**
-   * Makes the land that of this state (after an action, a save loaded, an undo): `earth` of the state is
-   * applied, with the terraces of its towns; what it no longer holds goes back to the map. Returns the
-   * tiles that changed, to draw again.
-   */
+  /** Applies the state's `earth` and town terraces; returns the tiles that changed. */
   sync(s: { earth?: Record<string, number>; towns?: Town[]; canals?: Record<string, number>; paths?: GameState["paths"]; placed?: GameState["placed"] }): Point[] {
     const towns = this.earthworks ? s.towns ?? [] : [];
     const keys = towns.map(townKey).join(";");
@@ -310,7 +293,6 @@ export class GameLand {
     return this.earth[key(x, y)];
   }
 
-  /** One tile of `works`, or undefined: not moved. */
   workAt(x: number, y: number): { from: number; to: number } | undefined {
     const k = key(x, y), to = this.earth[k];
     if (to === undefined) return;
@@ -355,7 +337,6 @@ export class GameLand {
     return null;
   }
 
-  /** The nearest place to `at` where a village can stand, looked for in the same order every time, or null. */
   townSite(at: Point, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">, reach = 64): Point | null {
     for (let r = 0; r <= reach; r += 8) {
       for (let dy = -r; dy <= r; dy += 8) {
@@ -379,8 +360,7 @@ export class GameLand {
     // no line crosses a village's walls, and no earthwork moves its ground
     const built = land.built;
     const ends = land.bank!;
-    // the level the player sees, in the order `sync` lays it: a village's walls, then the grown buildings' ground,
-    // over the earth moved
+    // the level the player sees, in the order `sync` lays it: a village's walls, then the grown buildings' ground, over the earth moved
     const level = (x: number, y: number) => {
       const k = key(x, y), over = s.paths[k] ? undefined : this.village.flat.get(k) ?? this.grownGround.get(k);
       return s.canals?.[k] ?? over ?? land.level(x, y);
@@ -388,9 +368,7 @@ export class GameLand {
     return { ...land, level, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) || !!land.kept?.(x, y) };
   }
 
-  // ---------- the neighbour villages ----------
 
-  /** Where a village would stand in this game, or null. */
   siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "canals">): VillageSite | null {
     const solid = new Set([...s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))), ...Object.keys(s.canals ?? {}), ...this.townTiles(s)]);
     for (const v of this.villages.values()) if (v.id !== plan.id) for (const k of v.plot) solid.add(k);
@@ -402,7 +380,6 @@ export class GameLand {
     return this.village.kept.has(key(x, y));
   }
 
-  /** These villages stand from now on (seen on the next `sync`). */
   setVillages(sites: VillageSite[]): void {
     this.villages.clear();
     const now = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
@@ -419,7 +396,6 @@ export class GameLand {
     this.villageRev++;
   }
 
-  /** The tiles of the houses and streets of the towns. */
   /** The moved tiles by chunk, and by tile in it: what a chunk made again is laid with. */
   private chunked = new Map<number, Map<string, [number, number, number]>>();
   private chunkEarth(x: number, y: number, k: string, to: number | undefined): void {
@@ -467,14 +443,12 @@ export class GameLand {
     return this.naturalAt(x, y);
   }
 
-  // ---------- a tile ----------
 
   /** The level of the map itself at (x, y), before any earthwork. */
   naturalAt(x: number, y: number): number {
     return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
   }
 
-  /** Level of sample (x, y), in map levels. */
   lvlAt(x: number, y: number): number {
     const [c, i] = this.at(x, y);
     return c.region.fields.lvl[i];
@@ -488,10 +462,7 @@ export class GameLand {
     return { y: h, dry: !isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl) };
   }
 
-  /**
-   * Height, slope (3D units) and dryness of these tiles. The 3D land slopes from corner to corner: a tile with one corner
-   * in the water is wet. A land in blocks (`earthworks`) is drawn tile by tile: the tile itself says it.
-   */
+  /** A tile with a corner in the water is wet, except on a land in blocks (`earthworks`). */
   groundOf(cells: Point[]): { y: number; slope: number; dry: boolean } {
     const ground = groundOfCells(cells, (x, y) => this.corner(x, y))!;
     return this.earthworks ? { ...ground, dry: cells.every((c) => !this.wetTile(c.x, c.y)) } : ground;
@@ -504,7 +475,6 @@ export class GameLand {
     return [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
   }
 
-  /** Is the sample of tile (x, y) itself water (what a boat sails on)? */
   wetTile(x: number, y: number): boolean {
     return (this.dug !== undefined && key(x, y) in this.dug) || this.wetOnMap(x, y);
   }
@@ -514,13 +484,11 @@ export class GameLand {
     return isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl);
   }
 
-  /** The name of the biome of tile (x, y) (biomes.json). */
   biomeName(x: number, y: number): string {
     const [c, i] = this.at(x, y);
     return this.conf.biomes.biomes[c.region.biome[i]]?.name ?? "";
   }
 
-  /** The plant or rock of tile (x, y), or null. One the game took is null unless `withTaken`. */
   plantAt(x: number, y: number, withTaken = false): LandPlant | null {
     if ((!withTaken && this.taken.has(key(x, y))) || this.village.kept.has(key(x, y)) || (!withTaken && this.grownTiles.has(key(x, y)))) return null;
     const [c, i] = this.at(x, y);
@@ -572,7 +540,6 @@ export class GameLand {
     return out;
   }
 
-  /** The plants of these tiles are gone until `showTiles`. */
   hideTiles(tiles: Point[]): void {
     for (const t of tiles) this.taken.add(key(t.x, t.y));
   }
@@ -581,7 +548,6 @@ export class GameLand {
     for (const t of tiles) this.taken.delete(key(t.x, t.y));
   }
 
-  // ---------- the rules ----------
 
   /** Why the ground refuses a building, as a text code of the rules, or null. */
   blocked(cells: Point[]): string | null {

@@ -1,8 +1,6 @@
 /**
- * Rustic wood parts for the age 2 hamlet: thick ragged thatch, grey shingles, real round log walls
- * with crossed corners and pale cut ends, gable-end boards, rope lashings.
- * Same frame as hameauOutils.ts (x east, y south, z up). Roofs have their ridge along x;
- * turn the result with `turned` for a ridge along y.
+ * Rustic wood parts of the age 2 hamlet. Frame of hameauOutils.ts (x east, y south, z up); roofs have their
+ * ridge along x (`turned` for y).
  */
 import { polyNormal, primFaces } from "../../../../asset/voxelEnv/primitives.ts";
 import { TONE_SEP } from "../../../../asset/voxelEnv/stylize.ts";
@@ -17,14 +15,7 @@ export const noise = (i: number): number => { const x = Math.sin(i * 12.9898 + 7
 /** Roles that must keep their own colour: light, flames, smoke, water, ground and the black of hollows. */
 const NO_SHADE = /^(fire|flame|ember|smoke|smokeB|water|river|riverHi|dark|pitDark|earth|earthDark|spoil|soil|mud|ash|sawdust|wDust|wSlab|wSlabB|wSlabHi)$/;
 
-/**
- * The common shading of the rustic models. A flat-lit low-poly model looks like plastic: this gives each
- * primitive a tone step (a "^n" suffix on its role, see TONE_SEP) from what is around it.
- *  - hollows: something close above it covers it (under an eave, between stacked logs, under a bench): darker, up to 3 steps;
- *  - the foot: touching the ground, one step darker (a contact shadow);
- *  - crests: nothing above it and it stands higher than its neighbours (a ridge, a log end, a rock top): one step lighter.
- * Flat faces cannot be shaded one by one here, so the cover is measured on the primitive's upward faces.
- */
+/** Tone step per primitive ("^n" on its role): darker under cover and at the foot, lighter on crests. */
 export function shadeHollows(prims: Primitive[], strength = 1): Primitive[] {
   type Box = { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
   type Up = { pts: Vec3[]; owner: number; n: Vec3; d: number; bb: Box };
@@ -68,8 +59,7 @@ export function shadeHollows(prims: Primitive[], strength = 1): Primitive[] {
   return prims.map((pr, k) => {
     if (NO_SHADE.test(pr.role) || pr.role.includes(TONE_SEP)) return pr;
     const b = boxes[k];
-    if (b.z1 - b.z0 < 1e-3 && b.z1 < 0.03) return pr; // a flat decal on the ground
-    // samples spread over the primitive's footprint
+    if (b.z1 - b.z0 < 1e-3 && b.z1 < 0.03) return pr;
     const nx = Math.max(1, Math.min(4, Math.round((b.x1 - b.x0) / 0.12))), ny = Math.max(1, Math.min(4, Math.round((b.y1 - b.y0) / 0.12)));
     let covered = 0, total = 0, gap = 0;
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
@@ -80,9 +70,8 @@ export function shadeHollows(prims: Primitive[], strength = 1): Primitive[] {
     }
     const cover = covered / total;
     let tone = -Math.round(cover * (2.2 - 1.2 * (gap / Math.max(1, covered)))) * strength;
-    if (b.z0 < 0.04 && cover < 0.5) tone -= 1; // contact shadow at the foot
+    if (b.z0 < 0.04 && cover < 0.5) tone -= 1;
     else if (cover === 0 && b.z1 - b.z0 < 0.4) {
-      // a crest: higher than every neighbour round about
       let hi = true;
       for (let m = 0; m < boxes.length && hi; m++) {
         const o = boxes[m];
@@ -124,14 +113,11 @@ export function thatchRoof(cx: number, cy: number, z0: number, len: number, wid:
       }
     }
   }
-  // the long shaggy fringe hanging at both eaves
   for (const s of [-1, 1]) for (let i = 0; i < Math.round(len / 0.1); i++) {
     const r1 = noise(seed * 11 + i * 3 + s * 7), r2 = noise(seed * 13 + i * 5 + s), x = cx - len / 2 + 0.04 + i * 0.1 + 0.03 * r2;
     out.push({ shape: "box", size: [0.04 + 0.03 * r1, 0.035, 0.16 + 0.2 * r1 * r2], role: r1 < 0.35 ? "thatchD" : r1 < 0.7 ? "thatchB" : "thatch", pos: [x, cy + s * (hw + 0.08 + 0.1 * r1), z0 - 0.15 - 0.12 * r1 * r2], rot: [-s * (0.35 + 0.35 * r1), 0, (r2 - 0.5) * 0.35] });
   }
-  // a dark seam under each course, like the bands of a real thatch
   for (const s of [-1, 1]) for (let j = 1; j < rows; j++) out.push({ shape: "box", size: [len + 0.06, 0.04, 0.025], role: "thatchD", pos: [cx, cy + s * hw * (1 - j / rows) + s * 0.04, z0 + H * (j / rows) + 0.03 * j + 0.0], rot: [-s * alpha, 0, 0] });
-  // the rolled ridge, thick and shaggy
   out.push(rod([cx - len / 2 - 0.03, cy, z0 + H + 0.03], [cx + len / 2 + 0.03, cy, z0 + H + 0.03], 0.16, 0.16, "thatchB", 8));
   for (let i = 0; i < Math.round(len / 0.3); i++) out.push({ shape: "blob", detail: 0, role: i % 3 ? "thatchC" : "thatch", jitter: 0.3, seed: seed + i, pos: [cx - len / 2 + 0.12 + i * 0.3, cy, z0 + H + 0.14], scale: [0.2, 0.17, 0.09] });
   // perches: a pole on each slope every 0.55, the two sides crossing over the ridge, lashed
@@ -144,10 +130,7 @@ export function thatchRoof(cx: number, cy: number, z0: number, len: number, wid:
   return out;
 }
 
-/**
- * A grey shingle roof: staggered rows of wide overlapping boards of mixed greys, each a little crooked,
- * with a plank on the ridge. Same placement as `thatchRoof`.
- */
+/** A grey shingle roof: staggered rows of wide overlapping boards of mixed greys, each a little crooked, with a plank on the ridge. */
 export function shingleRoof(cx: number, cy: number, z0: number, len: number, wid: number, H: number, seed = 1, rows = 8): Primitive[] {
   const out: Primitive[] = [], hw = wid / 2 - 0.045, alpha = Math.atan2(H, hw), seg = Math.hypot(H, hw) / rows;
   out.push({
@@ -176,11 +159,7 @@ export function shingleRoof(cx: number, cy: number, z0: number, len: number, wid
   return out;
 }
 
-/**
- * A log house body (ridge along x): round logs, a course along x then a course along y, crossed and
- * sticking out at the corners with pale cut ends. Half sizes hx, hy; `courses` rows high. Includes the dark
- * inside so the gaps between logs are dark. Returns the logs and the top height of the wall.
- */
+/** A log house body (ridge along x): round logs, a course along x then a course along y, crossed and sticking out at the corners with pale cut ends. */
 export function logWalls(hx: number, hy: number, courses: number, seed = 1, r = 0.1): { prims: Primitive[]; top: number } {
   const out: Primitive[] = [], pitch = r * 1.82, roles = ["log", "logB", "logC", "logGrey"];
   out.push(box("dark", hx * 2 - 0.1, hy * 2 - 0.1, courses * pitch + 0.1, 0, 0, 0));
@@ -192,7 +171,6 @@ export function logWalls(hx: number, hy: number, courses: number, seed = 1, r = 
       else out.push(...trunk([s * hx, -hy - over, z], [s * hx, hy + over, z], r, role, "logCut", 8, 2));
     }
   }
-  // a few lashings of rope round the corner logs
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) out.push(cyl("rope", r * 1.08, 0.03, sx * (hx + 0.06), sy * hy, 0.02 + r * 0.0 + (courses - 1) * pitch - 0.0 + 0.0, 8));
   return { prims: out, top: 0.02 + courses * pitch };
 }
@@ -208,10 +186,9 @@ export function gableBoards(x: number, side: number, z0: number, hw: number, H: 
   return out;
 }
 
-/** A plank door with frame, vertical boards, a crossbar and a rope handle, on a wall facing direction n (x or y), at (x, y), width w, height h. */
 export function plankDoor(x: number, y: number, z: number, n: [number, number], w = 0.5, h = 0.8): Primitive[] {
   const out: Primitive[] = [];
-  const alongX = n[1] !== 0; // wall runs along x when it faces y
+  const alongX = n[1] !== 0;
   const at = (u: number, v: number, depth: number): [number, number, number] => alongX ? [x + u, y + n[1] * depth, z + v] : [x + n[0] * depth, y + u, z + v];
   const b = (role: string, sw: number, sh: number, sd: number, u: number, v: number, d: number): Primitive => {
     const p = at(u, v, d);
@@ -223,12 +200,10 @@ export function plankDoor(x: number, y: number, z: number, n: [number, number], 
   return out;
 }
 
-/** The tint of split, weathered wood for new roles: kit palettes use these names. */
 export const RUSTIQUE_PALETTE: Record<string, string> = {
   thatch: "#7a6334", thatchB: "#6a5428", thatchC: "#8a7240", thatchD: "#4a3a1f", thatchCore: "#2a1f0e",
   shingle: "#716d65", shingleB: "#625e57", shingleC: "#7f7a70", shingleD: "#524e48", shingleCore: "#3b3834",
   logGrey: "#7a6b57", rockM: "#9b8a70", rockMB: "#7d6e58", rockMC: "#b09d80", rockMD: "#5e5244",
-  // golden-brown straw (strands drawn by the `straw` material), twisted rope, round beige and brown rocks, grey chimney stones, grey-blue ore
   straw: "#b4934d", strawB: "#9e7e43", strawC: "#c6a763", strawD: "#7a6035", strawCore: "#33270f",
   cord: "#a58c58", cordDark: "#6a5838",
   boulder: "#97835f", boulderB: "#7d6850", boulderC: "#aa987b", boulderD: "#62523f",
@@ -251,7 +226,6 @@ export function lash(x: number, y: number, z: number, r: number, axis: "x" | "y"
   const rot: Vec3 = axis === "z" ? [0, 0, 0] : axis === "x" ? [0, Math.PI / 2, 0] : [-Math.PI / 2, 0, 0];
   const d: Vec3 = axis === "z" ? [0, 0, -w / 2] : axis === "x" ? [-w / 2, 0, 0] : [0, -w / 2, 0];
   const out: Primitive[] = [{ shape: "frustum", r0: r * 1.14, r1: r * 1.14, h: w, sides: 8, role, pos: [x + d[0], y + d[1], z + d[2]], rot }];
-  // a second, darker turn slightly offset and a knot hanging below, so the tie reads from above
   out.push({ shape: "frustum", r0: r * 1.18, r1: r * 1.18, h: w * 0.35, sides: 8, role: dark, pos: [x + d[0] + (axis === "x" ? w * 0.3 : 0), y + d[1] + (axis === "y" ? w * 0.3 : 0), z + d[2] + (axis === "z" ? w * 0.3 : 0)], rot });
   return out;
 }
@@ -280,7 +254,6 @@ export function strawRoof(cx: number, cy: number, z0: number, len: number, wid: 
       }
     }
   }
-  // the ragged fringe under the eave: flat wisps of unequal length hanging and flaring out, long on the visible side
   for (const s of [1, -1]) {
     const step = s > 0 ? 0.062 : 0.2, n = Math.round(len / step);
     for (let i = 0; i < n; i++) {
@@ -289,7 +262,6 @@ export function strawRoof(cx: number, cy: number, z0: number, len: number, wid: 
       out.push({ shape: "box", size: [step * (0.9 + 0.5 * r3), 0.022, l], role: r1 < 0.3 ? "strawD" : r1 < 0.65 ? "strawB" : "straw", pos: [a[0], a[1] + s * (0.03 + 0.06 * r1 + l * 0.15), a[2] - l * 0.95], rot: [-s * (0.25 + 0.3 * r1), 0, (r2 - 0.5) * 0.3] });
     }
   }
-  // a short fringe along the foot of each higher row too, hanging over the row below
   for (const s of [1, -1]) for (let j = 1; j < rows; j++) {
     const t = 0.15 + (j * (L - 0.5)) / (rows - 1), step = s > 0 ? 0.12 : 0.18, n = Math.round(len / step);
     for (let i = 0; i < n; i++) {
@@ -302,7 +274,6 @@ export function strawRoof(cx: number, cy: number, z0: number, len: number, wid: 
     const r1 = noise(seed * 17 + j * 5 + e * 3 + s), a = at(s, cx + e * (len / 2 - 0.02), 0.2 + j * 0.28, 0.02);
     out.push(rod(a, [a[0] + e * (0.05 + 0.05 * r1), a[1] + s * 0.02, a[2] - 0.12 - 0.06 * r1], 0.035, 0.012, j % 2 ? "strawD" : "strawB", 4));
   }
-  // the rolled ridge: a fat bundle with lumps on top, ragged at both ends
   out.push(rod([cx - len / 2 - 0.04, cy, z0 + H + 0.1], [cx + len / 2 + 0.04, cy, z0 + H + 0.1], 0.19, 0.19, "strawB", 8));
   out.push(rod([cx - len / 2 - 0.02, cy - 0.04, z0 + H + 0.24], [cx + len / 2 + 0.02, cy + 0.03, z0 + H + 0.22], 0.12, 0.13, "strawC", 8));
   // perches: on each slope a pole every 0.55 resting on the crests, the two sides crossing over the ridge and tied
@@ -310,7 +281,7 @@ export function strawRoof(cx: number, cy: number, z0: number, len: number, wid: 
   for (let i = 0; i < nb; i++) {
     const x = cx - len / 2 + 0.2 + ((len - 0.4) * i) / (nb - 1);
     for (const s of [1, -1]) out.push(rod(at(s, x + s * 0.03, -0.1, 0.2), at(s, x + s * 0.03, L + 0.32, 0.2), 0.027, 0.024, "pole", 6));
-    const zc = z0 + H + 0.2 * (L / hw); // where the two poles cross, above the ridge
+    const zc = z0 + H + 0.2 * (L / hw);
     out.push(...lash(x, cy, zc, 0.05, "y", 0.06, "cord"));
   }
   return out;
@@ -330,7 +301,6 @@ export function logWallsFull(hx: number, hy: number, n: number, seed = 1, r = 0.
     for (const s of [-1, 1]) {
       const ox = 0.11 + 0.05 * noise(seed + k * 3 + s), oy = 0.11 + 0.05 * noise(seed + k * 5 + s * 2);
       const rx = r * (0.95 + 0.1 * noise(seed * 3 + k + s)), ry = r * (0.95 + 0.1 * noise(seed * 5 + k * 7 + s));
-      // tones set by hand: the generic hollow shading would darken every log that has another on top of it, so the whole wall goes black
       const tone = k === 0 ? "^-1" : k === n - 1 ? "^-1" : "^0";
       out.push(...trunk([-hx - ox, s * hy, zx], [hx + ox * (0.8 + 0.4 * noise(seed + k)), s * hy + 0.01 * noise(k), zx + 0.01], rx, roles[Math.floor(noise(seed * 7 + k * 5 + s * 3) * 5)] + tone, "logCut^0", 7, 2));
       out.push(...trunk([s * hx, -hy - oy, zy], [s * hx, hy + oy * (0.8 + 0.4 * noise(seed + k * 2)), zy + 0.01], ry, roles[Math.floor(noise(seed * 9 + k * 5 + s * 3) * 5)] + tone, "logCut^0", 7, 2));
@@ -362,7 +332,6 @@ export function southDoor(x: number, y: number, w = 0.5, h = 0.86): Primitive[] 
   return out;
 }
 
-/** A small window with a tilted shutter in a wall facing +y at (x, y), centre height zc. */
 export function southWindow(x: number, y: number, zc: number, w = 0.32, h = 0.26): Primitive[] {
   const out: Primitive[] = [box("dark", w, 0.05, h, x, y - 0.0, zc - h / 2)];
   out.push(box("woodDark", w + 0.12, 0.05, 0.05, x, y + 0.025, zc + h / 2), box("woodDark", w + 0.12, 0.06, 0.05, x, y + 0.03, zc - h / 2 - 0.05));
@@ -372,15 +341,11 @@ export function southWindow(x: number, y: number, zc: number, w = 0.32, h = 0.26
   return out;
 }
 
-/**
- * A stack of grey stones, a little narrower towards the top, with a dark mouth and a flat capstone: no moss. Footprint centre (x, y),
- * from z0 to z0 + h. Stones are small boxes in courses, each a little turned and of its own grey.
- */
+/** A stack of grey stones, a little narrower towards the top, with a dark mouth and a flat capstone: no moss. */
 export function stoneChimney(x: number, y: number, z0: number, h: number, w = 0.36, seed = 1): Primitive[] {
   const out: Primitive[] = [], n = Math.max(3, Math.round(h / 0.1)), roles = ["chim", "chimB", "chimTop", "chim", "chimB"];
   for (let k = 0; k < n; k++) {
     const t = k / (n - 1), ww = w * (1 - 0.1 * t), zk = z0 + (k * (h - 0.1)) / n;
-    // two stones per course, side by side, then the next course turned by a quarter so the joints cross
     const alongX = k % 2 === 0, a = noise(seed + k * 3), b = noise(seed + k * 7);
     const cut = ww * (0.4 + 0.2 * a);
     for (const half of [0, 1]) {

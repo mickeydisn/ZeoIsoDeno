@@ -1,8 +1,6 @@
 /**
- * Places a building on the shared map: runs the solver with the map's frise
- * tiles as blocked cells, and turns every placed cell into tile actions.
- * The caller applies the actions (`MapActions.doActions`), so the game, the
- * City editor and the Building editor draw the same result.
+ * Places a building on the shared map: solver with the frise tiles blocked, each cell turned into tile actions
+ * the caller applies (game, City editor and Building editor).
  */
 import type { MapStore } from "../../map/store.ts";
 import type { MapActions } from "../../map/actions/mapActions.ts";
@@ -44,15 +42,12 @@ export class BuildingMark {
   }
 }
 
-/** A tile the building covers. */
 export interface PlacedCell {
   x: number;
   y: number;
   type: string;
   face: (string | null)[];
-  /** The tile type (its `name`, "" when unnamed). */
   tile: string;
-  /** The variant the cell drew (index in the tile's `variants`), -1 when none. */
   variant: number;
 }
 
@@ -63,12 +58,7 @@ export type PlaceResult =
 const ATTEMPTS = 5;
 /** Extra seeds when a building grows with no house, even with no `retryUnresolved`. */
 const HOUSE_RETRIES = 8;
-/**
- * The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4),
- * counter-clockwise on screen, as the faces turn (`expandRotations`: N -> E -> S -> W, on
- * screen bottom-right -> top-right -> top-left -> bottom-left). Each picture is named by
- * where the asset points: a corner fence `_NE` closes the right corner, `_NW` the top one.
- */
+/** The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4), counter-clockwise on screen, as the faces turn (`expandRotations`: */
 const DIRECTIONS = ["_NE", "_NW", "_SW", "_SE"];
 
 type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
@@ -89,11 +79,7 @@ export function rotateOff(off: { x: number; y: number }, r: number): { x: number
   return { x: x + 0, y: y + 0 };
 }
 
-/**
- * An asset / function key turned for quarter turn `r` of its tile: `keyR` is the picture
- * shown at r0 (0 NE, 1 NW, 2 SW, 3 SE), each turn takes the next one; the sufix
- * appended, the offset turned with the tile. Shared with the Building Asset Editor's previews.
- */
+/** An asset / function key turned for quarter turn `r` of its tile: */
 export function rotated<T extends Keyed>(item: T, r: number): T {
   const out = { ...item };
   if (!out.key) return out;
@@ -141,11 +127,7 @@ function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, as
   return out;
 }
 
-/**
- * The config grown `grow` steps in all: its grow phases share them in their own ratio
- * (a phase of 0 stays 0; none above 0: the first one takes them all). `close`: the
- * steps of the first close phase (omitted: the config's).
- */
+/** The config grown `grow` steps in all: its grow phases share them in their own ratio (a phase of 0 stays 0; none above 0: the first one takes them all). */
 export function withSteps(cfg: BuildingConfig, grow: number, close?: number): BuildingConfig {
   const phases = structuredClone(cfg.phases);
   const grows = phases.filter((p): p is GrowPhase => p.kind === "grow");
@@ -177,10 +159,8 @@ export function mainLayer(cfg: BuildingConfig): string | null {
   return first?.target ?? null;
 }
 
-/** A tile with a side that opens outside (`outD`): a door, or a tunnel dock. */
 const opens = (t: TileDef) => t.face.some((label) => label !== null && edgeTypeOf(label).startsWith("outD"));
 
-/** True when `result` has a tile of `layer` that passes `test` (the close phase may remove them). */
 function hasTile(result: GenerationSuccess, layer: string, test: (t: TileDef) => boolean = () => true): boolean {
   for (const c of result.cells.values()) {
     const t = c.configured && !c.cleaned && !c.blocked ? c.conf?.t : null;
@@ -198,12 +178,7 @@ function houseScore(cfg: BuildingConfig, result: GenerationSuccess): number {
   return !doors || hasTile(result, main, opens) ? 2 : 1;
 }
 
-/**
- * Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start
- * tile may not fit next to a road: other seeds give other start rotations). Then more seeds while
- * the building has no house or no door (HOUSE_RETRIES) or has unresolved cells
- * (`cfg.retryUnresolved`), keeping the best one: the house first, then the fewest unresolved cells.
- */
+/** Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start tile may not fit next to a road: other seeds give other start rotations). */
 export function generateWithRetries(
   cfg: BuildingConfig,
   opts: Omit<GenerateOptions, "seed">,
@@ -235,10 +210,8 @@ export function generateWithRetries(
   return { result, seed };
 }
 
-/** A placed building as `placeBuilding` returns it. */
 export type Placement = Extract<PlaceResult, { ok: true }>;
 
-/** Draws a placed building on `map` and marks its tiles. */
 export function applyPlacement(map: MapStore, actions: MapActions, placed: Placement): void {
   actions.doActions(placed.actions);
   for (const c of placed.cells) {
@@ -246,21 +219,14 @@ export function applyPlacement(map: MapStore, actions: MapActions, placed: Place
   }
 }
 
-/**
- * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
- * Nothing is written: apply `actions` to the map and mark `cells` yourself.
- * `steps`: the grow steps in all (shared by the grow phases, `withSteps`) and the close steps.
- */
+/** Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free. */
 export function placeBuilding(
   cfg: BuildingConfig,
   map: MapStore,
   x: number,
   y: number,
   steps: { grow: number; close?: number } | null = null,
-  /**
-   * The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries).
-   * `variantSeed`: the seed of the variant rolls (default: the layout's seed), to re-roll the looks only.
-   */
+  /** The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries). */
   opts: { seed?: number; startTile?: StartTileChoice | null; variantSeed?: number } = {},
 ): PlaceResult {
   const start = map.getTile(x, y);

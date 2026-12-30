@@ -1,19 +1,9 @@
 /**
- * Saving a game: the state as text, and the text back as a state.
- *
- *   serialize(state)      -> text (JSON)
- *   parse(text)           -> { state, problems }
- *
- * `parse` never throws and never trusts the text. A damaged save gives `state: null` only
- * when nothing can be saved from it (not JSON, not an object, a newer format); otherwise it
- * keeps what is sound, repairs or drops the rest, and lists every repair in `problems`, so
- * the page can say "your game was loaded, but ... was lost".
- *
- * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
- * each time STATE_VERSION grows, and the old saves keep loading.
+ * Saving a game. `parse` never throws nor trusts the text: it repairs or drops and lists it in `problems`.
+ * Each STATE_VERSION step needs its `MIGRATIONS[v]`, so old saves keep loading.
  */
 import { savedCitizen } from "./citizens.ts";
-import { savedLife, savedSite } from "./life.ts"; // life systems
+import { savedLife, savedSite } from "./life.ts";
 import { savedMayor } from "../cityMayor/save.ts";
 import { savedRoadWorks } from "../roads/works.ts";
 import { isObject, isNum } from "../../core/json.ts";
@@ -40,10 +30,7 @@ import { savedPart, savedGrow, cleanCity } from "./growing.ts";
 
 type Obj = Record<string, unknown>;
 
-/**
- * A research cut in two: the id that stays, the new one, what the first half now costs, and whether the new one is
- * the first half (it then comes before the old id, which keeps the second).
- */
+/** A research cut in two: the id that stays, the new one, what the first half now costs, and whether the new one is the first half (it then comes before the old id, which keeps the second). */
 type Split = [old: string, more: string, price: Record<string, number>, before?: boolean];
 const SPLIT_7: Split[] = [
   ["terre_cuite", "four_briques", { bark: 5, tablet: 5 }],
@@ -54,11 +41,7 @@ const SPLIT_8: Split[] = [
   ["cuivre", "four_cuivre", { bark: 15, soot: 15 }],
   ["pain", "cueillette_ble", { bark: 10 }, true],
 ];
-/**
- * One research, one thing unlocked. A research cut in more than two has one line for each new one, and the price
- * is then what the line's first half still has to hold: the pieces beyond it go on to the new one. A later line
- * puts its new one nearer the old id in the queue: the one that needs another is written first.
- */
+/** One research, one thing unlocked. */
 const SPLIT_9: Split[] = [
   ["peche", "quai_peche", { tablet: 3 }], ["peche", "fumoir_poisson", { tablet: 2 }],
   ["grenier", "cloture", { bark: 7 }],
@@ -263,7 +246,6 @@ export function parse(text: string): { state: GameState | null; problems: string
     return out;
   };
 
-  // the bag
   const invRaw = isObject(r.inventory) ? r.inventory : {};
   if (!isObject(r.inventory)) bad("inventory: missing, emptied");
   const size = Math.max(1, Math.floor(num(invRaw.size, "inventory.size", 12)));
@@ -273,7 +255,6 @@ export function parse(text: string): { state: GameState | null; problems: string
     slots = slots.slice(0, size);
   }
 
-  // buildings
   const placed: Placed[] = [];
   for (const e of Array.isArray(r.placed) ? r.placed : []) {
     if (!isObject(e) || !isNum(e.id) || typeof e.build !== "string" || !isNum(e.x) || !isNum(e.y)) {
@@ -321,7 +302,6 @@ export function parse(text: string): { state: GameState | null; problems: string
   const placedIds = new Set(placed.map((p) => p.id));
   for (const p of placed) if (p.part && !placedIds.has(p.part.of)) delete p.part; // its building is gone: it stands alone
 
-  // citizens
   const citizens: Citizen[] = [];
   for (const e of Array.isArray(r.citizens) ? r.citizens : []) {
     const z = savedCitizen(e, placedIds);
@@ -340,7 +320,6 @@ export function parse(text: string): { state: GameState | null; problems: string
     if (post.worker === null && orphans.has(post.id)) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
   }
 
-  // the craft queue
   const queue: Job[] = [];
   for (const e of Array.isArray(r.queue) ? r.queue : []) {
     if (isObject(e) && typeof e.recipe === "string") {
@@ -454,7 +433,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...savedMayor(r.mayor),
     ...savedRoadWorks(r.roadWorks),
   };
-  Object.assign(state, cleanWorld(r, bad)); // World systems
+  Object.assign(state, cleanWorld(r, bad));
   if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;
   // the bridges are tiles of the paths (version 1 saves have none)
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
@@ -466,7 +445,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   if (r.decks !== undefined) state.decks = record(r.decks, "decks", whole, (k) => tile(k) && !!state.bridges[k]);
   if (r.canals !== undefined) state.canals = record(r.canals, "canals", whole, tile);
   if (r.banks !== undefined) state.banks = record(r.banks, "banks", (e): e is number | null => e === null || whole(e), tile);
-  loadMachines(r, state); // machines: belts, wear, fuel
+  loadMachines(r, state);
   if (isObject(r.worlds)) {
     // the other worlds, frozen: each is read like a save of its own
     state.worlds = {};

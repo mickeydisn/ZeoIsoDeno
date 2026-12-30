@@ -28,7 +28,7 @@ const WOOD = /^(bark|cut|wood|oak|log)/, STONE = /^(stone|foot|sett|honey|cream)
 export const homes: BuildingArchetype = {
   id: "homes",
   label: "Growing homes, ages 1 to 5 (kind)",
-  // `fixed`: `cell` is that drawing, whatever the look (placeables/decor.ts)
+  // `fixed`: `cell` is that drawing, whatever the look (core/placed/decor.ts)
   // `count`: the tiles its sheet holds, from `from` on (the tall houses of age 5: twelve)
   defaults: { kind: "hut", from: 0, count: 24, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
   palette: HOMES5_PALETTE,

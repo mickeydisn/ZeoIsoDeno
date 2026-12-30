@@ -629,7 +629,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Single buildings", what: "The list of every single building, its models and the top view.", where: ["iso-game/3d/singleBuildings.ts", "iso-game/3d/buildings.ts", "iso-game/3d/topview.ts"] },
           { name: "Placeable buildings", what: "The buildings the player can place.", where: ["libs/engine/generator/voxelBuilding/placeable/placeableData.ts", "iso-game/3d/placeable.ts"] },
           { name: "Ground and materials", what: "Shader patterns of ground and walls, night windows, the uniforms of the texture pack.", where: ["iso-game/3d/wallFx.ts", "iso-game/3d/wallFxPack.ts", "iso-game/3d/wallFxWorks.ts", "iso-game/3d/night.ts", "iso-game/3d/texturePack.ts"] },
-          { name: "Later ages", what: "Buildings of ages 6 to 9 and the things that move (one spec each).", where: ["libs/engine/generator/voxelBuilding/placeable/placeables/"] },
+          { name: "Later ages", what: "Buildings of ages 6 to 9 and the things that move (one spec each).", where: ["libs/engine/core/placed/"] },
         ],
       },
     ],
@@ -693,7 +693,7 @@ export const DOC_GROUPS: DocGroup[] = [
 
 /** Recipes: the edits that add something, from iso-game/.agent/AGENT.md. */
 export const RECIPES: { name: string; steps: string }[] = [
-  { name: "Add a building with its own shape", steps: "A builder (rng, fill) in libs/engine/generator/voxelBuilding/kits/forged*.ts, named in the pieces of the kit of its age (e.g. INDUSTRY_PIECES in industry.ts); its line in libs/engine/generator/voxelBuilding/placeable/placeables/ under the same id. fill goes from 0 to 1 (the game gives 0 to 100): show the output with the shared count(fill, n) or heaped() of worksParts.ts. 6000 triangles at most and inside its cells: iso-game/3d/tests/placeable*_test.ts. A moving part: tagged(part, ...) and its speed in forgedMoving.ts." },
+  { name: "Add a building with its own shape", steps: "A builder (rng, fill) in libs/engine/generator/voxelBuilding/kits/forged*.ts, named in the pieces of the kit of its age (e.g. INDUSTRY_PIECES in industry.ts); its line in libs/engine/core/placed/ under the same id. fill goes from 0 to 1 (the game gives 0 to 100): show the output with the shared count(fill, n) or heaped() of worksParts.ts. 6000 triangles at most and inside its cells: iso-game/3d/tests/placeable*_test.ts. A moving part: tagged(part, ...) and its speed in forgedMoving.ts." },
   { name: "Add a game rule", steps: "The number in the age file of iso-config/game-rules/, read and checked in libs/engine/game/rules.ts, a test first; see libs/engine/game/RULES.md." },
   { name: "Add a tool", steps: "In features/<feature>/<feature>.tools.ts: brushTool({ key, name, icon, category, action }) and add it to the feature's tool list." },
   { name: "Add a feature", steps: "features/<id>/index.ts with defineFeature({ id, tools, handlers, state }), then add it to FEATURES in features/index.ts." },

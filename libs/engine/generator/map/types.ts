@@ -21,7 +21,6 @@ export const MAP_FILES = [
 ] as const;
 export type MapFileKey = typeof MAP_FILES[number];
 
-// ---------- world ----------
 
 export interface WorldConf {
   version: number;
@@ -38,11 +37,8 @@ export interface WorldConf {
   grain: number;
   /** Level byte (fLvl) under which a tile is sea. */
   waterLvl: number;
-  /** Level byte (fLvl) over which a tile is mountain. */
   mountLvl: number;
-  /** Tiles per chunk side: smoothing is done chunk by chunk, like the game. */
   chunkSize: number;
-  /** Extra tiles generated around a chunk for its smoothing. */
   chunkBorder: number;
   /** Passes of the 8-neighbour level average (chunk smoothing). */
   smoothPasses: number;
@@ -50,7 +46,6 @@ export interface WorldConf {
   shape?: LandShape;
 }
 
-// ---------- noise ----------
 
 export const NOISE_KEYS = [
   "lvl",
@@ -97,19 +92,13 @@ export interface NoiseConf {
 
 // ---------- relief ----------
 
-/**
- * One point of a relief curve: at level byte `byte` (fLvl, 0-255) the tile
- * level is `lvl`. Between two points the level is a straight line; two points
- * at the same byte make a step. A pinned point gives its exact level to the
- * tiles of its own byte (the game does it at the coast and at the mountain foot).
- */
+/** Two points at one byte make a step; a pinned point gives its exact level to its byte. */
 export interface CurvePoint {
   byte: number;
   lvl: number;
   pin: boolean;
 }
 
-/** Points sorted by byte (stable: the order of points at one byte is kept). */
 export const sortedPoints = (points: readonly CurvePoint[]): CurvePoint[] =>
   points.map((p, i) => ({ p, i })).sort((a, b) =>
     a.p.byte - b.p.byte || a.i - b.i
@@ -149,7 +138,6 @@ export interface CurveConf {
   sea: number;
   land: number;
   base: number;
-  /** Taken off the sea level and the river beds. */
   waterGap: number;
 }
 
@@ -157,24 +145,18 @@ export interface ReliefConf {
   version: number;
   peak: PeakConf;
   curve: CurveConf;
-  /**
-   * Level scale per relief type (Hill, Plat, Coli, Plan, River): the curve
-   * from the level byte to the tile level, points sorted by byte.
-   */
+  /** Level scale per relief type (Hill, Plat, Coli, Plan, River): the curve from the level byte to the tile level, points sorted by byte. */
   types: Record<string, CurvePoint[]>;
   /** Added from the detail noise: over the mountain level (world.mountLvl), and on every tile. */
   ridgeMountain: number;
   ridgeAll: number;
-  /** Final level multiplier. */
   gain: number;
 }
 
-// ---------- biomes ----------
 
 export interface BiomeDef {
   id: string;
   name: string;
-  /** Key of relief.types. */
   lvlType: string;
   /** Red, green, blue expressions of lvl (the level byte) and flore; & 0xFF. */
   rgb: [string, string, string];
@@ -192,9 +174,7 @@ export type SpecialBiome = typeof SPECIAL_BIOMES[number];
 
 export interface BiomesConf {
   version: number;
-  /** Saturation kept in the tile colour (genColor). */
   saturation: number;
-  /** Level bytes over waterLvl that are beach. */
   beachBand: number;
   special: Record<SpecialBiome, string>;
   /** 8 rows (temperature / 32) x 8 columns (humidity / 32) of biome ids. */
@@ -215,17 +195,14 @@ export interface ClimateConf {
   /** Temperature lost every 10 levels over the water; humidity gained on a river bank. */
   cool: number;
   wet: number;
-  /** Added everywhere to temperature and humidity. */
   warm: number;
   damp: number;
   /** Size of the clearings (tiles), 0: none. */
   clearing: number;
 }
 
-// ---------- items ----------
 
 export interface ItemDef {
-  /** Biome ids the item grows in. */
   b: string[];
   /** Level byte range [min, max). */
   l: [number, number];
@@ -240,7 +217,6 @@ export interface ItemDef {
 export interface DepositKind {
   ore: string;
   b: string[];
-  /** Its share against the other sorts of the same biome. */
   weight: number;
   /** Its rarity: of the patches drawn for it, how many are kept (0 to 1; default 1). */
   chance?: number;
@@ -286,7 +262,6 @@ export interface ItemsConf {
   banks?: BanksConf;
 }
 
-// ---------- whole config ----------
 
 export interface MapConf {
   world: WorldConf;
@@ -296,10 +271,8 @@ export interface MapConf {
   items: ItemsConf;
 }
 
-/** The text of each file of a config folder. */
 export type MapFiles = Record<MapFileKey, string>;
 
-// ---------- generation ----------
 
 /** What to generate: `size` × `size` samples from world tile (x, y), one every `step` tiles. */
 export interface MapRegionRequest {
@@ -310,7 +283,6 @@ export interface MapRegionRequest {
   step: number;
 }
 
-/** Float fields of every sample, in the order of the steps. */
 export const FIELD_KEYS = [
   "rLvl",
   "rLvl2",
@@ -343,17 +315,12 @@ export interface MapRegion {
   step: number;
   /** Float layers, index row * size + col (world tile x + col * step, y + row * step). */
   fields: Record<FieldKey, Float32Array>;
-  /** Index in PEAK_TYPES. */
   peakType: Uint8Array;
   /** Biome from the climate matrix only (index in biomes.biomes). */
   climate: Uint8Array;
-  /** Final biome (index in biomes.biomes). */
   biome: Uint8Array;
-  /** Biome colour before the saturation (rgb, 3 per sample). */
   biomeRgb: Uint8Array;
-  /** Tile colour (rgb, 3 per sample). */
   rgb: Uint8Array;
-  /** Index in items.items, -1 = none. */
   item: Int16Array;
   ms: number;
 }

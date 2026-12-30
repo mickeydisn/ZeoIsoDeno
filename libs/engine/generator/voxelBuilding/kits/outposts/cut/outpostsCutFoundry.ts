@@ -1,10 +1,6 @@
 /**
- * The foundry folk of the hills (age 5) as cut shapes: three buildings of brick, soot and iron under pitched roofs. The
- * foundry, the tube mill and the pit head. Each stands on its cells tile by tile (cutKit.ts): a house alone, the ends,
- * rows, bends and Ts of its body, a wing end and two different annexes. Every body is one footprint (the middle square
- * and an arm to each open side), its walls at x or y = ±H up to the roof; the roof is one surface whose height only
- * follows the distance to the ridges, so that eaves and ridge are the same at every edge of a tile. Every tile is closed up
- * to the roof on its cut sides too, by walls hidden once the tiles stand together. Fronts to -y. Pure.
+ * Age 5 outpost of the hills as cut shapes (cutKit.ts). Fronts to -y; walls at +-H, one roof surface by distance
+ * to the ridges; cut sides are walled up to the roof. Pure.
  */
 import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "../../homes/homesTools.ts";
 import { crates, lampAt, lattice, pipe } from "../outpostsLate.ts";
@@ -17,20 +13,16 @@ const puffs = (x: number, y: number, z: number, rng: Rng, k = 1): P => range(4).
   const s = (0.09 + i * 0.04) * k;
   return rock(i % 2 ? "steam" : "steamB", x + i * 0.11 * k, y + i * 0.04 * k, z + 0.1 + i * 0.19 * k, s, s, s * 0.8, rng, 0.18, 1);
 });
-/** A round chimney from z, its iron bands, its soot mouth. */
 const chimney = (x: number, y: number, z: number, h: number, r: number, rng?: Rng, role = "fbrickC"): P => [
   box("fsoot", r * 2.4, r * 2.4, 0.1, x, y, z), cyl(role, r, h, x, y, z, 12, r * 0.72), ring("firon", r * 0.93, x, y, z + h * 0.45, 0.05, 12), ring("fsoot", r * 0.9, x, y, z + h - 0.08, 0.12, 12), cyl("coal", r * 0.55, 0.02, x, y, z + h + 0.04, 10),
   ...(rng ? puffs(x, y, z + h, rng, r / 0.16) : []),
 ];
-/** A square brick stack. */
 const flue = (x: number, y: number, z: number, h: number, w = 0.2): P => [box("fbrickB", w, w, h, x, y, z), box("fsoot", w + 0.07, w + 0.07, 0.07, x, y, z + h), box("coal", w - 0.07, w - 0.07, 0.02, x, y, z + h + 0.07)];
 
-/** A pyramid roof on a square of side w, closed. */
 function spire(role: string, x: number, y: number, z: number, w: number, rise: number, finial = true): P {
   const a = w / 2, c: Vec3[] = [[x - a, y - a, z], [x + a, y - a, z], [x + a, y + a, z], [x - a, y + a, z]], top: Vec3 = [x, y, z + rise];
   return [...range(4).flatMap((i) => [...face(role, [c[i], c[(i + 1) % 4], top]), rod(c[i], top, 0.022, 0.022, "firon", 4)]), box("fsoot", w, w, 0.04, x, y, z - 0.03), ...(finial ? [rod(top, [x, y, z + rise + 0.18], 0.018, 0.008, "firon", 4)] : [])];
 }
-/** A small gabled roof over w by d, its ridge along y (`alongX`: along x), its two gables walled. */
 function cap2(role: string, wallRole: string, x: number, y: number, z: number, w: number, d: number, rise: number, alongX = false): P {
   const p = (u: number, v: number, h: number): Vec3 => alongX ? [x + v, y + u, z + h] : [x + u, y + v, z + h];
   const a = (alongX ? d : w) / 2, b = (alongX ? w : d) / 2, o = 0.06;
@@ -42,18 +34,14 @@ function cap2(role: string, wallRole: string, x: number, y: number, z: number, w
   ];
 }
 
-// ---------- the three shells ----------
 
-/** Sides as quarter turns from the wall seen along -y (the front). */
 const N = 0, E = 1, S = 2, W = 3;
 const H = 1.13, T = 0.16, F = -H - T / 2;
-/** The half width of the roof, and the outer face of the walls, where the roof meets their top. */
 const EAVE = 1.33, FACE = H + 0.06;
 
 interface Shell {
   kind: "cast" | "mill" | "pit";
   h: number;
-  /** How far the roof rises from the wall to the ridge (over EAVE). */
   rise: number;
   wall: string;
   course: string;
@@ -68,7 +56,6 @@ const MILL: Shell = { kind: "mill", h: 1.02, rise: 0.62, wall: "fbrickB", course
 const PIT: Shell = { kind: "pit", h: 0.88, rise: 0.92, wall: "fbrickC", course: "fbrick", band: "fsoot", roof: "cinder", roofB: "firon", lath: "coal", post: "cinderB" };
 
 const DIRS: readonly (readonly [number, number])[] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-/** The distance to the ridges: the middle point, and a ray to each side of `ridged`. */
 const dist = (ridged: readonly number[], x: number, y: number): number => ridged.reduce((d, s) => {
   const [a, b] = DIRS[s];
   return x * a + y * b >= -1e-9 ? Math.min(d, Math.abs(a ? y : x)) : d;
@@ -76,13 +63,11 @@ const dist = (ridged: readonly number[], x: number, y: number): number => ridged
 const roofZ = (st: Shell, ridged: readonly number[], x: number, y: number): number => st.h + st.rise * (FACE - dist(ridged, x, y)) / EAVE;
 const ridgeZ = (st: Shell) => st.h + st.rise * FACE / EAVE;
 
-/** The one roof over a body: its slopes, the courses of its tiles, its hips and valleys, its ridges and rakes. */
 function roof(st: Shell, open: readonly number[], ridged: readonly number[]): P {
   const out: P = [], z = (x: number, y: number): Vec3 => [x, y, roofZ(st, ridged, x, y)];
   const tri = (a: Vec3, b: Vec3, c: Vec3) => {
     const steep = (i: 0 | 1) => Math.abs((b[2] - a[2]) * (c[1 - i] - a[1 - i]) - (c[2] - a[2]) * (b[1 - i] - a[1 - i]));
     out.push(...face(steep(1) > steep(0) ? st.roof : st.roofB, [a, b, c], 0.045));
-    // the courses: where the slope crosses a level
     for (const d of [0.34, 0.68, 1.02]) {
       const level = st.h + st.rise * (FACE - d) / EAVE, cuts: Vec3[] = [];
       for (const [p, q] of [[a, b], [b, c], [c, a]]) if ((p[2] - level) * (q[2] - level) < -1e-9) { const t = (level - p[2]) / (q[2] - p[2]); cuts.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, level + 0.006]); }
@@ -90,7 +75,6 @@ function roof(st: Shell, open: readonly number[], ridged: readonly number[]): P 
     }
   };
   const quad = (x0: number, x1: number, y0: number, y1: number) => { tri(z(x0, y0), z(x1, y0), z(x1, y1)); tri(z(x0, y0), z(x1, y1), z(x0, y1)); };
-  // the middle, each quarter cut on its diagonal
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     const o = z(0, 0), c = z(sx * EAVE, sy * EAVE), a = z(sx * EAVE, 0), b = z(0, sy * EAVE);
     tri(o, a, c);
@@ -113,18 +97,14 @@ function roof(st: Shell, open: readonly number[], ridged: readonly number[]): P 
   for (const s of ridged) {
     const [a, b] = DIRS[s], far = open.includes(s) ? 1.5 : EAVE, top = ridgeZ(st);
     out.push(rod([0, 0, top + 0.015], [a * far, b * far, top + 0.015], 0.038, 0.038, "firon", 6));
-    // the rake boards of a gable
     if (!open.includes(s)) for (const k of [-1, 1]) out.push(rod([a * EAVE + b * k * EAVE, b * EAVE + a * k * EAVE, roofZ(st, ridged, a * EAVE + b * k * EAVE, b * EAVE + a * k * EAVE) + 0.01], [a * EAVE, b * EAVE, top + 0.01], 0.03, 0.03, "fsoot", 4));
   }
   return out;
 }
 
-/** `glass`: the tall windows; `door`; `tech`: what each building hangs on its walls; `plain`; `stub`. */
 type Look = "glass" | "door" | "tech" | "plain" | "stub";
 
-/** What `make` draws on a wall, set on the two outer faces (at -`face`, north and west) of a block at the corner (c, c). */
 const onFaces = (make: (x: number) => P, c: number, face: number): P => [...moved(make(c), 0, face - F, 0), ...turned(moved(make(-c), 0, face - F, 0), 3 * Q)];
-/** An arched window, lit by the fires. */
 const arch = (x: number, z: number, w: number, h: number, bars = true): P => [
   box("fsoot", w + 0.09, 0.05, h, x, F, z), rod([x, F + 0.025, z + h], [x, F - 0.025, z + h], w / 2 + 0.045, w / 2 + 0.045, "fbrickC", 14),
   box("moltenB", w, 0.02, h - 0.04, x, F - 0.03, z + 0.03), rod([x, F - 0.02, z + h], [x, F - 0.038, z + h], w / 2, w / 2, "molten", 14),
@@ -136,11 +116,9 @@ function wall(st: Shell, s: number, u0: number, u1: number, look: Look): P {
   const [a, b] = s === S || s === W ? [-u1, -u0] : [u0, u1], mid = (a + b) / 2, len = b - a, h = st.h;
   const out: P = [box(st.wall, len, T, h, mid, -H, 0), box("fsoot", len, T + 0.03, 0.07, mid, -H, h - 0.11)];
   if (look !== "door") out.push(box("fsoot", len, T + 0.06, 0.16, mid, -H, 0), box(st.band, len, 0.025, 0.05, mid, F - 0.008, 0.17));
-  // the courses of the brick, and a few bricks of another firing
   for (const z of [0.29, 0.41, 0.53, 0.65, 0.77]) out.push(box(st.course, len, 0.012, 0.016, mid, F - 0.002, z));
   for (let i = 0; i < len * 5; i++) out.push(box(i % 2 ? st.course : st.band, 0.1, 0.016, 0.1, a + 0.07 + ((i * 0.618) % 1) * (len - 0.14), F - 0.004, 0.3 + 0.12 * (i % 4)));
   if (look === "stub") return turned(out, s * Q);
-  // half a buttress at each end: two lengths side by side make one
   for (const x of [a + 0.045, b - 0.045]) out.push(box(st.post, 0.09, 0.09, h - 0.16, x, F - 0.02, 0.1), box("fsoot", 0.09, 0.12, 0.07, x, F - 0.035, 0.1), box("fsoot", 0.09, 0.11, 0.05, x, F - 0.025, h - 0.11));
   if (st.kind === "cast") {
     if (look === "glass") out.push(...arch(mid - 0.2, 0.28, 0.22, 0.36), ...arch(mid + 0.2, 0.28, 0.22, 0.36));
@@ -151,14 +129,12 @@ function wall(st: Shell, s: number, u0: number, u1: number, look: Look): P {
       out.push(box("firon", len - 0.18, 0.04, 0.4, mid, F, 0.38), box("moltenB", len - 0.25, 0.03, 0.32, mid, F - 0.012, 0.42), box("firon", len - 0.2, 0.02, 0.025, mid, F - 0.03, 0.57), box("fsoot", len - 0.14, 0.11, 0.04, mid, F - 0.03, 0.8), box("fsoot", len - 0.14, 0.09, 0.035, mid, F - 0.02, 0.345));
       for (let i = 1; i < 6; i++) out.push(box("firon", 0.022, 0.02, 0.34, mid - (len - 0.25) / 2 + i * (len - 0.25) / 6, F - 0.032, 0.41));
     } else if (look === "tech") {
-      // tubes on their rack
       for (const x of [-0.3, 0.3]) out.push(box("firon", 0.05, 0.2, 0.6, mid + x, F - 0.09, 0));
       for (const [y, z, role] of [[-0.07, 0.2, "fironB"], [-0.15, 0.2, "frust"], [-0.11, 0.29, "fironB"], [-0.07, 0.43, "brass"], [-0.15, 0.43, "fironB"], [-0.11, 0.52, "frust"]] as const) out.push(rod([mid - 0.36, F + y, z], [mid + 0.36, F + y, z], 0.042, 0.042, role, 8), rod([mid - 0.362, F + y, z], [mid - 0.37, F + y, z], 0.025, 0.025, "coal", 8));
     } else if (look === "plain") {
       out.push(...arch(mid, 0.32, 0.26, 0.3), ...[-1, 1].map((k) => rod([mid + k * 0.4, F - 0.02, 0.2], [mid + k * 0.19, F - 0.02, h - 0.13], 0.018, 0.018, "firon", 4)));
     }
   } else {
-    // iron ties across the brick
     if (look === "plain" || look === "tech") out.push(rod([a + 0.1, F - 0.018, 0.2], [b - 0.1, F - 0.018, h - 0.13], 0.02, 0.02, "firon", 4), rod([a + 0.1, F - 0.018, h - 0.13], [b - 0.1, F - 0.018, 0.2], 0.02, 0.02, "firon", 4));
     if (look === "plain") out.push(cyl("brass", 0.035, 0.035, mid, F - 0.03, 0.5, 8));
     else if (look === "tech") {
@@ -179,10 +155,8 @@ function wall(st: Shell, s: number, u0: number, u1: number, look: Look): P {
   return turned(out, s * Q);
 }
 
-/** The wall of a side, above its top, wherever the roof rises over it: the gables. */
 function gable(st: Shell, ridged: readonly number[], s: number, lo: number, hi: number): P {
   const [c, k] = [[1, 0], [0, 1], [-1, 0], [0, -1]][s];
-  // u runs along the wall seen along -y, then turned to its side
   const z = (u: number) => roofZ(st, ridged, u * c + H * k, u * k - H * c) - 0.02;
   const out: P = [], us = [...new Set([lo, -H, -0.6, 0, 0.6, H, hi].filter((u) => u >= lo && u <= hi))].sort((a, b) => a - b);
   for (let i = 0; i + 1 < us.length; i++) {
@@ -192,7 +166,6 @@ function gable(st: Shell, ridged: readonly number[], s: number, lo: number, hi: 
   }
   const top = z(0);
   if (top > st.h + 0.4) {
-    // a bull's eye in the gable, its brick ring
     const zc = st.h + (top - st.h) * 0.4, r = st.kind === "mill" ? 0.13 : 0.16, y = -H - 0.09;
     out.push(rod([0, y + 0.06, zc], [0, y - 0.01, zc], r + 0.05, r + 0.05, st.band, 16), rod([0, y, zc], [0, y - 0.025, zc], r, r, "moltenB", 16), box("firon", r * 2, 0.02, 0.022, 0, y - 0.03, zc - 0.011), box("firon", 0.022, 0.02, r * 2, 0, y - 0.03, zc - r));
     out.push(box(st.course, H * 1.3, 0.02, 0.018, 0, -H - 0.05, st.h + 0.07));
@@ -200,10 +173,8 @@ function gable(st: Shell, ridged: readonly number[], s: number, lo: number, hi: 
   return turned(out, s * Q);
 }
 
-/** Where the walls turn. */
 const post = (st: Shell, x: number, y: number): P => [box("fsoot", 0.3, 0.3, 0.18, x, y, 0), box(st.post, 0.24, 0.24, st.h + 0.02, x, y, 0), box("fsoot", 0.28, 0.28, 0.05, x, y, st.h - 0.13), ...(st.kind === "cast" ? [] : [box("fironB", 0.27, 0.27, 0.04, x, y, 0.5)])];
 
-/** A wall on a cut side, along `axis` = c from a to b, its face turned to `out`: brick to the roof, its footing, its piers. */
 function inner(st: Shell, ridged: readonly number[], axis: "x" | "y", c: number, a: number, b: number, out: number): P {
   const at = (u: number, z: number, d = 0): Vec3 => axis === "x" ? [c + d * out, u, z] : [u, c + d * out, z];
   const top = (u: number) => (axis === "x" ? roofZ(st, ridged, c, u) : roofZ(st, ridged, u, c)) - 0.05;
@@ -219,7 +190,6 @@ function inner(st: Shell, ridged: readonly number[], axis: "x" | "y", c: number,
     bar(u, v, st.h - 0.11, st.h - 0.04, 0.028, "fsoot");
     list.push(rod(at(u, top(u)), at(v, top(v)), 0.02, 0.02, "fsoot", 4));
   }
-  // a lit window in the middle of each tile it spans
   for (const u of [-0.8, 0, 0.8].filter((u) => u - 0.2 > a && u + 0.2 < b)) { bar(u - 0.19, u + 0.19, 0.34, 0.76, 0.032, "fsoot"); bar(u - 0.13, u + 0.13, 0.4, 0.7, 0.04, "moltenB"); bar(u - 0.012, u + 0.012, 0.4, 0.7, 0.046, "firon"); bar(u - 0.13, u + 0.13, 0.54, 0.562, 0.046, "firon"); }
   for (const u of [a, -0.55, -0.45, 0.45, 0.55, b].filter((u) => u >= a && u <= b)) { const p = at(u, 0); list.push(box(st.post, 0.09, 0.09, top(u) - 0.02, p[0], p[1], 0)); }
   return list;
@@ -248,16 +218,13 @@ function body(st: Shell, open: readonly number[], looks: (side: number, tile: -1
   if (has(W)) floor(-1.5, -H, -H, H);
   if (has(E)) floor(H, 1.5, -H, H);
   for (const s of [N, E, S, W]) {
-    // the sides met at the low and at the high end of this one
     const [lo, hi] = s === N || s === S ? [W, E] : [N, S];
     if (!has(s)) {
       const from = has(lo) ? -1.5 : -H, to = has(hi) ? 1.5 : H;
       out.push(...wall(st, s, from, -0.5, has(lo) ? looks(s, -1) : "stub"), ...wall(st, s, -0.5, 0.5, looks(s, 0)), ...wall(st, s, 0.5, to, has(hi) ? looks(s, 1) : "stub"));
-      // the gable is drawn in the terms of the wall turned to its side
       const flip = s === S || s === W;
       out.push(...gable(st, ridged, s, flip ? -(has(hi) ? 1.5 : H) : from, flip ? (has(lo) ? 1.5 : H) : to));
     } else {
-      // the inner angles: a short return beside each other way that goes on
       if (has(lo)) out.push(...wall(st, s, -1.5, -H, "stub"));
       if (has(hi)) out.push(...wall(st, s, H, 1.5, "stub"));
     }
@@ -271,9 +238,7 @@ function body(st: Shell, open: readonly number[], looks: (side: number, tile: -1
   return out;
 }
 
-// ---------- what runs on a ridge, and the knots ----------
 
-/** Along -y from y = `from` to `to`: the lantern of the foundry, the main of the mill, the vents of the pit. */
 function crest(st: Shell, from: number, to: number): P {
   const len = to - from, y = (from + to) / 2, z = ridgeZ(st), n = Math.max(1, Math.round(len / 0.38));
   const ribs = range(n).map((i) => from + (i + 0.5) * len / n);
@@ -284,14 +249,12 @@ function crest(st: Shell, from: number, to: number): P {
   if (st.kind === "mill") return [rod([0, from, z + 0.14], [0, to, z + 0.14], 0.1, 0.1, "fironB", 10), ...ribs.flatMap((v) => [rod([0, v - 0.025, z + 0.14], [0, v + 0.025, z + 0.14], 0.122, 0.122, "fsoot", 10), box("firon", 0.14, 0.05, 0.1, 0, v, z)])];
   return ribs.flatMap((v) => [box("firon", 0.18, 0.18, 0.18, 0, v, z - 0.06), ...spire("froof", 0, v, z + 0.12, 0.26, 0.13, false)]);
 }
-/** The knot where the ridges of a bend or of a T meet: a little tower with its own pointed roof. */
 const hub = (st: Shell): P => {
   const z = ridgeZ(st);
   return [box(st.kind === "mill" ? "fbrick" : st.wall, 0.52, 0.52, 0.56, 0, 0, z - 0.3), box("fsoot", 0.58, 0.58, 0.05, 0, 0, z + 0.24), ...[0, 1, 2, 3].flatMap((q) => turned([box("moltenB", 0.18, 0.02, 0.14, 0, -0.267, z + 0.06), box("firon", 0.022, 0.02, 0.14, 0, -0.278, z + 0.06)], q * Q)),
     ...spire(st.roof === "frust" ? "frust" : "froof", 0, 0, z + 0.3, 0.66, st.kind === "pit" ? 0.56 : 0.4)];
 };
 
-// ---------- the body: a house alone, its ends, rows, bends and Ts ----------
 
 /** A dormer standing out of a slope, its window to the side `k` (-1 west, 1 east). */
 const dormer = (st: Shell, k: number, y: number): P => {
@@ -316,7 +279,6 @@ function onRow(st: Shell, at: number, rng: Rng): P {
   return [...chimney(0.74, 0.1, z, 0.85, 0.13, rng, "cinder"), ...dormer(st, -1, -0.1)];
 }
 
-/** The looks of the three rows: west, then east. */
 const ROWS: Record<Shell["kind"], readonly (readonly [Look, Look])[]> = {
   cast: [["glass", "tech"], ["door", "glass"], ["plain", "glass"]],
   mill: [["glass", "tech"], ["door", "glass"], ["tech", "plain"]],
@@ -327,37 +289,27 @@ const partsOf = (st: Shell): CutParts => ({
     ...body(st, [], (s) => s === N ? "door" : s === W ? "glass" : s === E ? "tech" : "plain", [N, S], false),
     ...(st.kind === "cast" ? [...chimney(0.68, 0.55, st.h, 1.35, 0.17, rng), ...dormer(st, -1, 0)] : st.kind === "mill" ? [...chimney(-0.72, 0.5, st.h, 1.2, 0.15, rng, "frust"), ...crest(st, -0.55, 0.55)] : [...flue(0.7, 0.55, st.h, 1.05, 0.26), ...crest(st, -0.55, 0.55)]),
   ],
-  // the gable end: its door and bull's eye to the front, the ridge running to it
   End: () => [...body(st, [S], (s) => s === N ? "door" : "glass", [N], false), ...turned(crest(st, -0.9, 0.55), 2 * Q), ...lampAt(-0.9, -1.38, 0.55, "firon", "moltenB")],
   Line: (rng, at) => [...body(st, [N, S], (s) => ROWS[st.kind][at][s === W ? 0 : 1]), ...onRow(st, at, rng)],
-  // open east and south: the door on the front
   Turn: () => [...body(st, [E, S], (s, t) => t === 0 ? (s === N ? "door" : "glass") : "tech"), ...hub(st)],
-  // open north, east and south
   Fork: () => [...body(st, [N, E, S], (_, t) => t === 0 ? "door" : "glass"), ...hub(st)],
 });
 
-/** The back and the sides of the end of a wing, its gable to the front. */
 const wing = (st: Shell, front: Look = "door"): P => body(st, [S], (s, t) => s === N ? (t ? "plain" : front) : t === 0 ? "glass" : "tech", [N], false);
 
-// ---------- the foundry: the casting bay, the blast furnace, the great chimney ----------
 
-/** The end of a wing: the great door open on the pour, the ladle on its gantry, the ingots. */
 function casting(rng: Rng): P {
   const z = CAST.h, out: P = [...wing(CAST, "plain"), ...turned(crest(CAST, -0.5, 0.55), 2 * Q), ...chimney(-0.78, -0.3, z, 1.25, 0.15, rng), ...chimney(0.78, -0.3, z, 1.25, 0.15, rng)];
-  // the mouth of the hall, its brick arch
   out.push(rod([0, F, 0.5], [0, F - 0.11, 0.5], 0.5, 0.5, "fbrickC", 18), box("fbrickC", 1.0, 0.11, 0.5, 0, F - 0.055, 0), rod([0, F - 0.09, 0.5], [0, F - 0.125, 0.5], 0.38, 0.38, "molten", 18), box("molten", 0.76, 0.035, 0.5, 0, F - 0.108, 0), box("moltenB", 0.46, 0.02, 0.38, 0, F - 0.13, 0), box("fsoot", 0.06, 0.04, 0.82, -0.2, F - 0.14, 0), box("fsoot", 0.06, 0.04, 0.82, 0.2, F - 0.14, 0));
-  // the ladle before it, on its beam
   out.push(...[-0.72, 0.72].map((x) => box("firon", 0.08, 0.08, 1.05, x, -1.42, 0)), box("fironB", 1.56, 0.09, 0.09, 0, -1.42, 1.05), rod([0, -1.42, 1.05], [0, -1.42, 0.52], 0.012, 0.012, "coal", 4), cyl("fsoot", 0.14, 0.26, 0, -1.42, 0.28, 10, 0.2), cyl("moltenB", 0.17, 0.02, 0, -1.42, 0.535, 10), box("molten", 0.5, 0.16, 0.015, 0, -1.4, 0.014));
   out.push(...range(5).map((i) => box(i % 2 ? "fironB" : "firon", 0.3, 0.1, 0.075, 0.98, -1.44 + (i % 3) * 0.11, Math.floor(i / 3) * 0.075)), ...crates(-1.15, -1.4, "frust", "firon", rng, 2));
   return out;
 }
-/** The bend: the blast furnace over the meeting of the ridges, its catwalk, the gas brought down, the tapping at the outer
- * corner. All that rises above the roof keeps within the middle tile, all that stands at the corner within its own. */
+/** The bend: the blast furnace over the meeting of the ridges, its catwalk, the gas brought down, the tapping at the outer corner. */
 function furnace(rng: Rng): P {
   const c = -1.0, base = ridgeZ(CAST) + 0.12, out: P = [...body(CAST, [E, S], (s, t) => t === 0 ? (s === N ? "door" : "glass") : "tech")];
   out.push(box("fbrickB", 0.96, 0.96, 0.62, c, c, 0), box("fsoot", 0.98, 0.98, 0.1, c, c, 0.62), box("fsoot", 0.98, 0.98, 0.14, c, c, 0));
   out.push(...onFaces(tap, c, -1.48));
-  // the brick hearth, its fire doors, then the iron shaft swelling and closing
   out.push(box("fbrickB", 0.9, 0.9, base, 0, 0, 0), box("fsoot", 0.96, 0.96, 0.09, 0, 0, base), ...[0, 1, 2, 3].flatMap((q) => turned([box("fsoot", 0.34, 0.03, 0.36, 0, -0.455, base - 0.48), box("molten", 0.24, 0.02, 0.28, 0, -0.472, base - 0.44), box("moltenB", 0.12, 0.02, 0.14, 0, -0.482, base - 0.44)], q * Q)));
   out.push(cyl("frust", 0.38, 0.8, 0, 0, base + 0.09, 16, 0.46), cyl("firon", 0.46, 1.0, 0, 0, base + 0.89, 16, 0.25));
   for (const [z, r] of [[0.3, 0.42], [0.89, 0.465], [1.3, 0.385], [1.7, 0.3]]) out.push(ring("fsoot", r, 0, 0, base + z, 0.07, 16));
@@ -365,29 +317,22 @@ function furnace(rng: Rng): P {
   const g = base + 1.89;
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, b = a + Math.PI / 6, p = (q: number, v: number): Vec3 => [Math.cos(q) * 0.45, Math.sin(q) * 0.45, v]; out.push(rod(p(a, g + 0.03), p(a, g + 0.23), 0.016, 0.016, "firon", 4), rod(p(a, g + 0.22), p(b, g + 0.22), 0.018, 0.018, "brass", 4)); }
   out.push(cyl("firon", 0.23, 0.36, 0, 0, g + 0.05, 12, 0.17), ...[-0.15, 0.15].flatMap((x) => [-0.15, 0.15].map((y) => rod([x, y, g + 0.4], [x, y, g + 0.62], 0.028, 0.028, "firon", 4))), cyl("molten", 0.13, 0.02, 0, 0, g + 0.43, 10), ...spire("froofB", 0, 0, g + 0.62, 0.5, 0.32));
-  // the gas main down the front, the hot blast up the side
   out.push(...pipe([[0.12, -0.12, g + 0.3], [0.12, -0.4, g + 0.3], [0.3, -0.4, g - 0.2], [0.34, -0.4, base + 0.1]], 0.065, "fironB"), ...pipe([[-0.4, 0.14, base + 0.1], [-0.4, 0.14, base + 1.3], [-0.2, 0.1, base + 1.55]], 0.055, "frust"), ...puffs(-0.12, 0, g + 1.0, rng, 1.05));
   return out;
 }
-/** A tapping mouth in the hearth of the furnace, on the face seen along -y, its middle at x. */
 const tap = (x: number): P => [box("fsoot", 0.4, 0.06, 0.36, x, F, 0), box("molten", 0.28, 0.02, 0.26, x, F - 0.035, 0), box("moltenB", 0.13, 0.02, 0.12, x, F - 0.048, 0), box("molten", 0.13, 0.14, 0.016, x, F - 0.08, 0.014)];
-/** The T: the great chimney over the meeting of the ways, square at its foot, ringed with iron; all within the middle tile. */
 function greatStack(rng: Rng): P {
   const z = CAST.h, out: P = [...body(CAST, [N, E, S], (_, t) => t === 0 ? "door" : "glass")];
   out.push(box("fbrick", 0.84, 0.84, 1.5, 0, 0, z), box("fsoot", 0.96, 0.96, 0.09, 0, 0, z + 1.5), ...[0, 1, 2, 3].flatMap((q) => turned([box("fsoot", 0.3, 0.03, 0.4, 0, -0.425, z + 0.98), box("moltenB", 0.22, 0.02, 0.33, 0, -0.445, z + 1.01), box("firon", 0.024, 0.02, 0.33, 0, -0.458, z + 1.01), box("fbrickB", 0.1, 0.1, 1.5, 0.41, -0.41, z)], q * Q)));
   for (const q of [0, 1, 2, 3]) out.push(...turned(spire("froof", 0.35, -0.35, z + 1.59, 0.24, 0.28), q * Q));
   out.push(cyl("fbrickC", 0.34, 2.1, 0, 0, z + 1.55, 14, 0.22), ...[1.95, 2.5, 3.05].map((v) => ring("firon", 0.34 - (v - 1.55) * 0.057 + 0.015, 0, 0, z + v, 0.08)), ring("molten", 0.245, 0, 0, z + 3.38, 0.07), ring("fsoot", 0.3, 0, 0, z + 3.5, 0.22), cyl("coal", 0.18, 0.02, 0, 0, z + 3.72, 12), ...puffs(-0.12, 0, z + 3.72, rng, 1.1));
-  // the two iron flues climbing its flanks
   out.push(...pipe([[-0.44, 0.14, z + 0.3], [-0.44, 0.14, z + 2.0], [-0.27, 0.08, z + 2.25]], 0.035, "fironB"), ...pipe([[0.14, -0.44, z + 0.3], [0.14, -0.44, z + 1.75], [0.08, -0.29, z + 1.95]], 0.035, "frust"));
   return out;
 }
 
-// ---------- the tube mill: the rolling bay, the boiler house, the water tower ----------
 
-/** The end of a wing: the rolls under their shelter at the front, the tubes hot from them, the stock. */
 function rolling(): P {
   const z = MILL.h, out: P = [...wing(MILL, "door"), ...turned(crest(MILL, -0.5, 0.55), 2 * Q)];
-  // the travelling crane along the front, over the stock
   for (const x of [-1.05, 1.05]) out.push(...[-1.46, -1.26].map((y) => rod([x, y, 0], [x, -1.36, 1.55], 0.045, 0.04, "firon", 4)));
   out.push(box("brass", 2.2, 0.1, 0.1, 0, -1.36, 1.52), box("fsoot", 0.2, 0.16, 0.12, 0.55, -1.36, 1.4), rod([0.55, -1.36, 1.4], [0.55, -1.36, 0.62], 0.01, 0.01, "coal", 4), rod([0.32, -1.36, 0.58], [0.82, -1.36, 0.58], 0.075, 0.075, "fironB", 10));
   for (const [x, v] of [[-0.82, 0.075], [-0.66, 0.075], [-0.5, 0.075], [-0.74, 0.21], [-0.58, 0.21], [-0.66, 0.345]] as const) out.push(rod([x, -1.5, v], [x, -1.24, v], 0.072, 0.072, "frust", 10), rod([x, -1.5, v], [x, -1.508, v], 0.045, 0.045, "coal", 10));
@@ -395,8 +340,7 @@ function rolling(): P {
   out.push(...[-0.76, 0.76].flatMap((x) => chimney(x, -0.4, z, 0.95, 0.12, undefined, "frust")));
   return out;
 }
-/** The bend: the boiler house, two boilers one over the other on a brick tower, the tall stack behind them; all above the
- * roof within the middle tile. */
+/** The bend: the boiler house, two boilers one over the other on a brick tower, the tall stack behind them; all above the roof within the middle tile. */
 function boilers(rng: Rng): P {
   const z = MILL.h, c = -1.0, base = ridgeZ(MILL) + 0.3, out: P = [...body(MILL, [E, S], (s, t) => t === 0 ? (s === N ? "door" : "glass") : "tech")];
   out.push(box("fbrick", 0.96, 0.96, z, c, c, 0), box("fsoot", 0.98, 0.98, 0.07, c, c, z), box("fsoot", 0.98, 0.98, 0.16, c, c, 0));
@@ -410,7 +354,6 @@ function boilers(rng: Rng): P {
   out.push(...chimney(0.06, 0.27, base, 2.5, 0.17, undefined, "fbrickC"), ...puffs(-0.15, 0.27, base + 2.5, rng, 1.05));
   return out;
 }
-/** The T: the water tower, an iron tank hooped on its brick shaft and legs under a pointed roof; all within the middle tile. */
 function waterTower(): P {
   const z = MILL.h, t = z + 1.9, out: P = [...body(MILL, [N, E, S], (_, t) => t === 0 ? "door" : "glass")];
   out.push(box("fbrick", 0.86, 0.86, z + 0.5, 0, 0, 0), box("fsoot", 0.96, 0.96, 0.08, 0, 0, z + 0.5), ...[0, 1, 2, 3].flatMap((q) => turned([rod([-0.4, -0.4, z + 0.55], [-0.33, -0.33, t], 0.05, 0.05, "firon", 5), rod([-0.39, -0.39, z + 0.6], [0.34, -0.34, t - 0.1], 0.022, 0.022, "firon", 4), rod([0.39, -0.39, z + 0.6], [-0.34, -0.34, t - 0.1], 0.022, 0.022, "firon", 4)], q * Q)));
@@ -419,9 +362,7 @@ function waterTower(): P {
   return out;
 }
 
-// ---------- the pit head: the ore hopper, the headframe, the coke ovens ----------
 
-/** The end of a wing: the hopper raised on the front under its own roof, the belt that feeds it, the wagon beneath. */
 function hopper(rng: Rng): P {
   const z = PIT.h, out: P = [...wing(PIT, "door"), ...turned(crest(PIT, -0.45, 0.55), 2 * Q), ...chimney(-0.76, -0.2, z, 0.9, 0.12, rng, "cinder")];
   out.push(box("fbrickB", 0.9, 0.42, 0.55, 0, -1.3, z + 0.35), box("fsoot", 0.98, 0.48, 0.07, 0, -1.3, z + 0.35), ...cap2("froof", "fbrickB", 0, -1.3, z + 0.9, 0.9, 0.42, 0.34), box("moltenB", 0.2, 0.02, 0.18, 0, -1.52, z + 0.55));
@@ -432,8 +373,7 @@ function hopper(rng: Rng): P {
   out.push(...face("fsoot", [[1.46, -1.45, 0.06], [1.46, -1.2, 0.06], [0.45, -1.2, z + 0.7], [0.45, -1.45, z + 0.7]], 0.05), ...range(5).map((i) => rock("coal", 1.36 - i * 0.2, -1.32, 0.18 + i * 0.3, 0.08, 0.08, 0.06, rng, 0.35, 0)), rod([1.0, -1.32, 0], [1.0, -1.32, 0.66], 0.035, 0.035, "firon", 4));
   return out;
 }
-/** The bend: the headframe over the meeting of the ridges, its two wheels under a little roof, the shaft house at the outer
- * corner; all above the roof within the middle tile. */
+/** The bend: the headframe over the meeting of the ridges, its two wheels under a little roof, the shaft house at the outer corner; all above the roof within the middle tile. */
 function headframe(): P {
   const c = -1.0, z = PIT.h, base = ridgeZ(PIT) + 0.1, top = base + 1.55, out: P = [...body(PIT, [E, S], (s, t) => t === 0 ? (s === N ? "door" : "glass") : "tech")];
   out.push(box("fbrick", 0.96, 0.96, z + 0.1, c, c, 0), box("fsoot", 0.98, 0.98, 0.16, c, c, 0), box("fsoot", 0.98, 0.98, 0.08, c, c, z + 0.1));
@@ -450,7 +390,6 @@ function headframe(): P {
   out.push(...spire("froof", 0, 0, top + 0.95, 0.94, 0.55));
   return out;
 }
-/** The T: the coke tower over the meeting of the ways, gabled, its ovens' glow and its two stacks; all within the middle tile. */
 function coke(rng: Rng): P {
   const z = PIT.h, h = 2.1, out: P = [...body(PIT, [N, E, S], (_, t) => t === 0 ? "door" : "glass")];
   out.push(box("cinder", 0.88, 0.88, h, 0, 0, z), ...[0.82, 1.46, h].map((v) => box("fsoot", 0.96, 0.96, 0.08, 0, 0, z + v)), ...cap2("froof", "cinder", 0, 0, z + h + 0.08, 0.8, 0.78, 0.5, true));

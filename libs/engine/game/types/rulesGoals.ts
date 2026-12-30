@@ -1,4 +1,4 @@
-/** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts (moved from types.ts). */
+/** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts. */
 
 import type { MonoSettings } from "../mono/types.ts";
 import type { QuarterSettings } from "../quarters/types.ts";
@@ -6,7 +6,6 @@ import type { TradeSettings } from "../trade/types.ts";
 import type { DayRules } from "../day/rules.ts";
 import type { LevelCost, LevelRules } from "../sites/levels.ts";
 import type { PathKinds } from "../roads/roads.ts";
-// life systems (difficulty, weather, night, needs, ghosts)
 import type { DifficultyDef, LifeSettings, SkillDef, WeatherRules } from "./life.ts";
 import type { WorldRules, WorldSettings } from "./world.ts";
 import type { BuildDef, HarvestRule, ItemDef, Recipe } from "./rules.ts";
@@ -37,7 +36,6 @@ export type Condition =
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
 
-/** The three lines of objectives. */
 export type ObjectiveLine = "minute" | "long" | "phase" | "grow";
 export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase", "grow"];
 
@@ -46,10 +44,8 @@ export interface ObjectiveDef {
   planet?: string;
   id: string;
   line: ObjectiveLine;
-  /** Shown to the player. */
   text: string;
   when: Condition;
-  /** The objective shown after this one, in the same line. */
   next?: string;
 }
 
@@ -59,13 +55,10 @@ export interface UnlockDef {
   stage?: { build: string; n: number };
   name: string;
   text: string;
-  /** The vials of the research: used one at a time while it runs (Ama takes them from the bag, a school from its stock). */
   cost: Stack[];
   /** Kept for the editors. The pace comes from `settings.teachSeconds` and from each school's `school.seconds`. */
   seconds: number;
-  /** The research may be started from this age on. */
   age?: number;
-  /** What it changes: the carrier's load, the player's bag, builds that become available. */
   effects: {
     /** The brush of the ground tools reaches this many tiles across. */
     brush?: number;
@@ -90,7 +83,6 @@ export interface UnlockDef {
     fed?: { item: string; bonus: number; slow?: number };
     /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
     bridgeMax?: number;
-    /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
     builders?: number;
   };
   /** Known from the start (no cost, nothing before it): what the player has on arrival. Never researched, no event. */
@@ -101,22 +93,15 @@ export interface UnlockDef {
   needsBuilds?: string[];
   /** One of `needsBuilds` is enough (a group of workshops); everything in `needs` is still asked. */
   needsAny?: boolean;
-  /**
-   * The researches drawn in its frame that it does not ask for: each one opens its pieces (`GrowKind.unlock`) or brings
-   * an upgrade, before or after. No rule waits for them.
-   */
+  /** The researches drawn in its frame that it does not ask for: each one opens its pieces (`GrowKind.unlock`) or brings an upgrade, before or after. */
   group?: string[];
   /** Life: a production milestone. The research is given by itself once this holds. */
   auto?: Condition;
 }
 
-/**
- * An order of the capsule, optional: keep making `perMin` of `item` a minute for `seconds` in a row.
- * The reward is one "plan of the future" out of three: a research given at once, drawn from `plans`.
- */
+/** Keep `perMin` of `item` for `seconds` in a row: one plan of three, drawn from `plans`, is given. */
 export interface OrderDef {
   id: string;
-  /** Shown to the player. */
   text: string;
   /** The order is offered from this age on. */
   age: number;
@@ -125,14 +110,12 @@ export interface OrderDef {
   perMin: number;
   /** How long the pace must hold without falling, in game seconds. */
   seconds: number;
-  /** The researches the three plans are drawn from. */
   plans: string[];
 }
 
 export interface AgeDef {
   id: number;
   name: string;
-  /** Shown when the age starts. */
   text: string;
   /** Radius in areas of the map revealed around the camp (fog.ts). */
   reveal?: number;
@@ -152,7 +135,6 @@ export interface IsoGameSettings {
   quests: IsoQuest[];
 }
 
-/** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
   /** The rules of the quarters: places, branches, bonuses and lacks (quarters/types.ts). Absent: none of them. */
   quarters?: QuarterSettings;
@@ -193,7 +175,6 @@ export interface Settings extends WorldSettings, LifeSettings {
   arrivalDistance: number;
   /** The "last minute" of the statistics. */
   windowSeconds: number;
-  /** A path laid in one go crosses at most this many tiles of water. */
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
@@ -211,7 +192,6 @@ export interface Settings extends WorldSettings, LifeSettings {
   isoGame?: IsoGameSettings;
   /** Ama takes one vial from the bag every this many seconds, even with no school. */
   teachSeconds: number;
-  /** A fed village eats once every this many seconds. */
   mealSeconds: number;
   /** Real minutes of one day, days of one month, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
   dayMinutes: number;
@@ -221,10 +201,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   startHour: number;
   winterRegrow: number;
   monthNames: string[];
-  /** Spring, summer, autumn, winter. */
   seasonNames: string[];
   names: string[];
-  // machines
   /** An upgrade or a reconversion gives back this share of the old cost. */
   upgradeBack: number;
   /** Pieces of fuel a generator holds; pieces a minute of a belt; the power a belt takes from its grid. */
@@ -255,17 +233,14 @@ export interface Belt {
 export type BeltPiece = [item: string, at: number];
 
 export interface Rules extends WorldRules {
-  // life systems
   difficulties?: DifficultyDef[];
   skills?: SkillDef[];
   levels?: LevelRules;
   levelCosts?: LevelCost[];
   weather?: WeatherRules;
-  /** The orders of the capsule (a file without them has none). */
   orders?: OrderDef[];
   version: number;
   description: string;
-  /** The age a new game starts in. */
   age: number;
   ages: AgeDef[];
   settings: Settings;
@@ -275,7 +250,6 @@ export interface Rules extends WorldRules {
   builds: BuildDef[];
   objectives: ObjectiveDef[];
   unlocks: UnlockDef[];
-  /** Text shown to the player, by code. `{item}`, `{need}`... are replaced. */
   texts: Record<string, string>;
   /** How a new game starts: a wreck beside the player (see `BuildDef.salvage`). Absent: nothing around. */
   start?: { wreck?: { build: string; dx: number; dy: number } };

@@ -1,13 +1,4 @@
-/**
- * The workshops at work. A workshop turns its inputs into its outputs while a citizen is at it:
- *
- *   idle -> (every input there, room in the output) -> a batch runs for `seconds` -> outputs
- *
- * The inputs are used when the batch starts, the outputs appear when it ends. The leftover time of
- * a step starts the next batch at once, so the pace does not depend on the size of the steps.
- * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
- * no carrier, nothing to work on, output full), or null when it works.
- */
+/** The workshops at work: inputs are used when a batch starts, outputs appear when it ends. */
 import { paceFactor, yieldExtra } from "../quarters/bonus.ts";
 import { ageWhy, roomFor as storeRoom, takes } from "../goods/stacks.ts";
 import { crewPace } from "../day/rules.ts";
@@ -28,7 +19,7 @@ import { carriers, crewFactor, isOff, keptOf } from "../conf.ts";
 import { growMissing } from "../growing/pay.ts";
 import { nextTurn, turnOrder } from "./tableWork.ts";
 import { limitWhy, pileLimit, stockFor, updateLimits } from "../goods/limits.ts";
-import { nightFactor } from "../day/light.ts"; // life: night work and needs
+import { nightFactor } from "../day/light.ts";
 import { needsFactor } from "../people/needs.ts";
 import { addTo, amountOf, stockTotal } from "../goods/piles.ts";
 import { auraOf, boostOf, fedFactor } from "../research/effects.ts";
@@ -67,7 +58,6 @@ export function missingInput(p: Placed, w: WorkshopDef): string | null {
   return null;
 }
 
-/** How many people work at the building now (at their place, not on their way). */
 export const workingCount = (s: GameState, p: Placed): number => s.citizens.filter((z) => z.job === p.id && z.phase === "work").length;
 
 /** A workshop (or school) that is built and has someone at work. */
@@ -87,7 +77,6 @@ function crewsOf(s: GameState): Map<number, Citizen[]> {
   return crews;
 }
 
-/** How fast the batch goes (1: its `seconds`). `people`: its crew, of which `crew` are at work; `hands`: the player helps. */
 function paceAt(c: Ctx, p: Placed, people: readonly Citizen[], crew: number, hands: boolean, cafes: number): number {
   const { s, rules } = c, hand = hands && crew ? rules.settings.handHelp?.times ?? 1 : 1;
   // a fed village and a water wheel near make the batch go faster
@@ -115,7 +104,6 @@ function startBatch(c: Ctx, p: Placed, w: WorkshopDef): WorkshopDef | null {
   return w;
 }
 
-/** The batch is done: its pieces go to the output, its by-products on their heaps. */
 function endBatch(c: Ctx, p: Placed, w: WorkshopDef, def: BuildDef) {
   delete p.cycle;
   bred(c, p, def);
@@ -137,7 +125,6 @@ function enoughOf(c: Ctx, p: Placed, item: string): boolean {
   return stockFor(c.s, c.rules, p, item, linked) >= pileLimit(c.s, c.rules, item, linked);
 }
 
-/** The workshops make what they can during `dt` seconds. */
 export function stepWorkshops(c: Ctx, dt: number) {
   // nobody comes or goes during this step: who is at work, and the cafés, are counted once for all the workshops
   const crews = crewsOf(c.s), cafes = c.s.city ? openShops(c.s, c.rules).cafe : 0;
@@ -153,7 +140,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
     if (p.helped !== undefined && !hands) delete p.helped;
     if (!def?.workshop || isOff(p) || (!crew && !hands)) continue;
     const herd = herdFactor(def, p), pace = paceAt(c, p, people, crew, hands, cafes) * herd;
-    let left = powerFactor(c.s, c.rules, p) > 0 && herd > 0 ? dt : 0; // machines: no power, no work
+    let left = powerFactor(c.s, c.rules, p) > 0 && herd > 0 ? dt : 0;
     let w = def.workshop;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
@@ -170,7 +157,6 @@ export function stepWorkshops(c: Ctx, dt: number) {
   }
 }
 
-/** Puts a by-product on its heap (what does not fit is lost) and warns once as it gets nearly full. */
 function heap(c: Ctx, p: Placed, w: WorkshopDef, out: Stack) {
   const held = amountOf(p.by ?? [], out.id);
   const put = Math.min(out.n, w.byCap! - held);
@@ -187,11 +173,7 @@ function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn):
 
 export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
 
-/**
- * Why a workshop does not work now, or null when it works (or is about to: its worker is on the way).
- * Same order as a person would look: someone to work, room for the output, then the inputs
- * (a path to a reserve, a relay, carriers, then the stock itself). `there`: one known to be at work in it.
- */
+/** Why a workshop does not work now, or null when it works (or is about to: its worker is on the way). */
 export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route, there?: Citizen): Why | null {
   let def: BuildDef | undefined = buildOf(rules, p.build);
   // a table part is judged on the ticked recipe it could make next
@@ -204,8 +186,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (isOff(p)) return why("switched_off");
   const worker = there ?? s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
   if (!worker) {
-    // a part of a growing building whose people are all at its other parts
-    // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
+    // a part of a growing building whose people are all at its other parts the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return idle?.why ?? why("no_citizen");
   }
@@ -262,10 +243,7 @@ function inputWhy(s: GameState, rules: Rules, p: Placed, def: BuildDef, lacking:
   return why("input_empty", { item });
 }
 
-/**
- * Why nothing comes to a growing building that waits for resources, null when the carriers bring them (or nothing
- * lacks): `no_depot_built`, `no_path_reserve`, `no_relay`, `no_porter`, `no_path_relay`, `not_stocked`.
- */
+/** Why nothing comes to a growing building that waits for resources, null when the carriers bring them (or nothing lacks): */
 export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = (s, a, b) => route(s, a, b, rules)): Why | null {
   const missing = growMissing(rules, p, p.input);
   if (!missing.length) return null;
@@ -282,7 +260,6 @@ export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn
 }
 
 const MAKERS = new WeakMap<Rules["builds"], Map<string, ReadonlySet<string>>>();
-/** The posts and the workshops that give this item. */
 function makersOf({ builds }: Rules, item: string): ReadonlySet<string> {
   let known = MAKERS.get(builds);
   if (!known) MAKERS.set(builds, known = new Map());

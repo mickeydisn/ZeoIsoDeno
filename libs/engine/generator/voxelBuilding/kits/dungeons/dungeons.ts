@@ -1,10 +1,4 @@
-/**
- * The drawings of the dungeons (building/grow/dungeons/dungeonGraph.ts): their palette, their small places of two tiles by two
- * (front to -y, x and y from -1 to 1), their landmarks (same, at their own size), their walls, gates and what lies on
- * the ground. Age 1: barrows and bone under a grey sky (dark heath, moss, lichen stone, bone, ochre). Age 2: a camp
- * left in the sand (orange sand, grey-brown wood, faded red and indigo cloth). Age 3: pale ruins (ivory limestone,
- * lapis, gold, green water). Ages 4 to 7 are in dungeonsLate.ts. Pure.
- */
+/** Drawings of the dungeons: palette, 2x2 places (front to -y), landmarks, walls, gates, ground things. */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, turned, type Vec3 } from "../homes/homesTools.ts";
 import { LATE_PALETTE, LATE_STYLES, LATE_THINGS } from "./dungeonsLate.ts";
 import type { DungeonId } from "../../../building/grow/dungeons/dungeonGraph.ts";
@@ -28,7 +22,6 @@ export const DUNGEON_PALETTE: Record<string, string> = {
 type Draw = (rng: Rng, w: number) => Primitive[];
 type Turned = Primitive[];
 
-// ---------- shared ----------
 
 const skull = (x: number, y: number, z: number, k = 1, horns = false): Turned => [
   { shape: "blob", detail: 1, role: "bone", jitter: 0.08, seed: 3, pos: [x, y, z + 0.09 * k], scale: [0.11 * k, 0.11 * k, 0.1 * k] },
@@ -36,13 +29,11 @@ const skull = (x: number, y: number, z: number, k = 1, horns = false): Turned =>
   box("void", 0.035 * k, 0.03, 0.035 * k, x - 0.05 * k, y - 0.11 * k, z + 0.08 * k), box("void", 0.035 * k, 0.03, 0.035 * k, x + 0.04 * k, y - 0.11 * k, z + 0.08 * k),
   ...(horns ? [-1, 1].flatMap((s) => [rod([x + s * 0.08 * k, y, z + 0.14 * k], [x + s * 0.3 * k, y, z + 0.26 * k], 0.04 * k, 0.028 * k, "boneB", 5), rod([x + s * 0.3 * k, y, z + 0.26 * k], [x + s * 0.36 * k, y, z + 0.48 * k], 0.028 * k, 0.004, "bone", 5)]) : []),
 ];
-/** A curved bone or tusk through some points, thinner to its end. */
 const tusk = (pts: Vec3[], r: number, role = "bone"): Turned => pts.slice(1).map((p, i) => rod(pts[i], p, r * (1 - i / pts.length), r * (1 - (i + 1) / pts.length), role, 6));
 const boneLie = (x: number, y: number, rng: Rng): Turned => {
   const a = rng() * 3.2, l = 0.1 + rng() * 0.1, c = Math.cos(a) * l, s = Math.sin(a) * l;
   return [rod([x - c, y - s, 0.02], [x + c, y + s, 0.02], 0.018, 0.018, "boneB", 5), rock("bone", x - c, y - s, 0.025, 0.03, 0.03, 0.025, rng, 0.1, 0), rock("bone", x + c, y + s, 0.025, 0.03, 0.03, 0.025, rng, 0.1, 0)];
 };
-/** A standing stone: a leaning, tapering slab. */
 function menhir(x: number, y: number, h: number, r: number, rng: Rng, role = "lichen"): Turned {
   const lx = (rng() - 0.5) * 0.12 * h, ly = (rng() - 0.5) * 0.12 * h, phase = rng() * 6;
   return [
@@ -54,12 +45,9 @@ function menhir(x: number, y: number, h: number, r: number, rng: Rng, role = "li
 
 /** The footing of a large piece: a dark curb over the whole of its place, so that one sees where one cannot go. */
 const footing = (w: number, edge: string, top: string): Turned => [box(edge, w - 0.06, w - 0.06, 0.16, 0, 0, 0), box(top, w - 0.34, w - 0.34, 0.04, 0, 0, 0.16)];
-/** Points along the four sides of a square of half side `r`, `n` steps a side. */
 const around = (r: number, n: number): [number, number][] => Array.from({ length: n * 4 }, (_, i): [number, number] => { const t = -r + (i % n) * 2 * r / n, k = Math.floor(i / n); return k === 0 ? [t, -r] : k === 1 ? [r, t] : k === 2 ? [-t, r] : [-r, -t]; });
 
-// ---------- age 1: barrows ----------
 
-/** A pole of skulls, horns and hides. */
 function totemPole(x: number, y: number, h: number, rng: Rng): Turned {
   const out: Turned = [rod([x, y, 0], [x, y, h], 0.08, 0.055, "wood", 7), rock("lichenB", x, y, 0.06, 0.18, 0.18, 0.11, rng, 0.3, 0)];
   for (let z = h * 0.42; z < h - 0.3; z += 0.34) out.push(...skull(x, y - 0.08, z, 1.05), box("ochre", 0.17, 0.17, 0.05, x, y, z - 0.06));
@@ -67,27 +55,23 @@ function totemPole(x: number, y: number, h: number, rng: Rng): Turned {
   for (const s of [-1, 1]) out.push(rod([x + s * 0.25, y, h - 0.2], [x + s * 0.25, y, h - 0.55], 0.008, 0.008, "rope", 4), ...tusk([[x + s * 0.25, y, h - 0.55], [x + s * 0.27, y, h - 0.7], [x + s * 0.2, y, h - 0.8]], 0.04));
   return out;
 }
-/** A long barrow: a mound as wide as its place, a kerb of stones, a passage of great slabs into the dark. */
 const barrow: Draw = (rng, w) => {
   const R = w / 2 - 0.08, H = 0.5 + w * 0.22, out: Turned = [...footing(w, "granite", "peat")];
   [[1, 0.9, 0, 0.3, "turfB"], [0.9, 0.72, 0.3, 0.3, "turf"], [0.72, 0.46, 0.6, 0.25, "turfC"], [0.46, 0.14, 0.85, 0.15, "turf"]].forEach(([a, b, z, h, role]) => out.push({ shape: "frustum", r0: R * (a as number), r1: R * (b as number), h: H * (h as number), sides: 16, role: role as string, pos: [0, R * 0.12, 0.2 + H * (z as number)], scale: [1, 0.86, 1], phase: 0.2 }));
   const n = w * 4;
   for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a) * R, y = R * 0.12 + Math.sin(a) * R * 0.86; if (y > -R * 0.55) out.push(rock(i % 2 ? "lichen" : "lichenB", x, y, 0.32, 0.2, 0.18, 0.24, rng, 0.25, 0)); }
-  // the passage
   const dw = w * 0.22, dh = 0.3 + w * 0.15, y0 = -R + 0.3;
   out.push(box("void", dw, 0.5, dh, 0, y0 + 0.3, 0.2), ...[-1, 1].flatMap((s) => [box("lichen", 0.28, 0.85, dh + 0.08, s * (dw / 2 + 0.14), y0 + 0.18, 0.2), box("lichenB", 0.32, 0.3, dh * 1.25, s * (dw / 2 + 0.52), y0 + 0.2, 0.2), ...menhir(s * (R - 0.22), -R + 0.24, dh + 0.55, 0.2, rng)]));
   out.push(box("lichenC", dw + 0.85, 0.75, 0.24, 0, y0 + 0.16, 0.26 + dh, 0.03), box("ochre", dw * 0.7, 0.03, 0.09, 0, y0 - 0.23, 0.33 + dh), ...skull(0, y0, 0.5 + dh, 0.45 + w * 0.3, true));
   if (w >= 4) out.push(...menhir(0, R * 0.12, H + 1.1, 0.24, rng, "lichenC"));
   return out;
 };
-/** A great dolmen: a ring of slabs under a capstone as broad as its place. */
 const dolmen: Draw = (rng, w) => {
   const R = w / 2 - 0.35, H = 0.55 + w * 0.2, out: Turned = [...footing(w, "granite", "peat"), box("void", R * 1.3, R * 1.3, H * 0.9, 0, 0.1, 0.2)];
   for (const [i, [x, y]] of around(R, Math.max(2, w - 2)).entries()) if (!(y < -R * 0.9 && Math.abs(x) < R * 0.6)) out.push(box(i % 2 ? "lichen" : "lichenB", 0.5 + rng() * 0.15, 0.5 + rng() * 0.15, H * (0.9 + rng() * 0.2), x * 0.9, y * 0.9, 0.16, rng() * 0.4));
   out.push({ shape: "blob", detail: 1, role: "lichen", jitter: 0.16, seed: Math.floor(rng() * 999), pos: [0, 0.1, H + 0.4], scale: [R * 1.2, R * 1.08, 0.24 + w * 0.05], rot: [0.06, -0.04, rng()] }, rock("turf", -R * 0.3, R * 0.2, H + 0.6 + w * 0.04, R * 0.5, R * 0.4, 0.14, rng, 0.3, 1), ...skull(0, -R * 0.75, 0.2, w * 0.55, true), ...boneLie(R * 0.6, -R, rng), ...boneLie(-R * 0.6, -R, rng));
   return out;
 };
-/** A shrine of idols: a stone terrace, a great horned post and lesser ones at its corners. */
 const totem: Draw = (rng, w) => {
   const R = w / 2 - 0.45, out: Turned = [...footing(w, "granite", "lichenB"), box("lichen", w * 0.62, w * 0.62, 0.3, 0, 0, 0.2), box("peat", w * 0.42, w * 0.42, 0.26, 0, 0, 0.5)];
   out.push(...moved(totemPole(0, 0, 1.3 + w * 0.45, rng), 0, 0, 0.76));
@@ -96,7 +80,6 @@ const totem: Draw = (rng, w) => {
   out.push(...skull(0, -w * 0.34, 0.5, w * 0.5, true), cyl("ember", 0.14, 0.3, -w * 0.18, -w * 0.34, 0.5, 6, 0.02), cyl("ember", 0.14, 0.3, w * 0.18, -w * 0.34, 0.5, 6, 0.02));
   return out;
 };
-/** A stepped cairn with its door. */
 const cairn: Draw = (rng, w) => {
   const R = w / 2 - 0.2, out: Turned = [...footing(w, "granite", "peat")], tiers = w >= 5 ? 4 : 3;
   for (let k = 0; k < tiers; k++) {
@@ -107,7 +90,6 @@ const cairn: Draw = (rng, w) => {
   out.push(box("void", 0.55, 0.16, 0.62, 0, -R - 0.02, 0.16), box("lichenC", 1, 0.34, 0.2, 0, -R + 0.02, 0.78), ...menhir(0, 0, 0.16 + tiers * 0.45 + 1.1, 0.24, rng), ...skull(0, -R * 0.45, 0.16 + tiers * 0.45, 2, true));
   return out;
 };
-/** The meeting of the standing stones: a raised round, tall stones and an altar. */
 const menhirs: Draw = (rng, w) => {
   const R = w / 2 - 0.4, out: Turned = [...footing(w, "granite", "peat"), flat("trodB", R + 0.2, 0.21, 0.04, 18), flat("ochre", R * 0.55, 0.25, 0.01, 16), flat("trodB", R * 0.45, 0.26, 0.01, 16)];
   const n = w * 2;
@@ -115,7 +97,6 @@ const menhirs: Draw = (rng, w) => {
   out.push(box("granite", w * 0.3, w * 0.18, 0.4, 0, 0, 0.24), box("lichenC", w * 0.36, w * 0.22, 0.14, 0, 0, 0.64), ...skull(0, 0, 0.78, w * 0.5, true));
   return out;
 };
-/** A charnel yard: a wall of stakes about a black pit, the ribs of a great beast over it. */
 const ossuary: Draw = (rng, w) => {
   const R = w / 2 - 0.2, out: Turned = [...footing(w, "granite", "trodB"), box("void", R * 1.45, R * 1.45, 0.02, 0, 0, 0.2)];
   for (const [i, [x, y]] of around(R, w * 3).entries()) out.push(rod([x, y, 0.16], [x * 1.03, y * 1.03, 0.9 + rng() * 0.35], 0.085, 0.015, i % 3 ? "wood" : "bone", 5));
@@ -124,7 +105,6 @@ const ossuary: Draw = (rng, w) => {
   out.push(rod([-R * 0.7, 0, 0.8 + w * 0.3], [R * 0.7, 0, 0.8 + w * 0.3], 0.1, 0.1, "boneB", 6), ...skull(R * 0.6, 0, 0.55 + w * 0.3, w * 0.65, true), ...skull(-R * 0.3, -R * 0.3, 0.22, 1.8), ...skull(R * 0.35, R * 0.1, 0.22, 1.5));
   return out;
 };
-/** The long house of the one who speaks to the dead: hides over the ribs of great beasts. */
 const bonehut: Draw = (rng, w) => {
   const L = w / 2 - 0.3, D = w / 2 - 0.35, H = 0.5 + w * 0.28, out: Turned = [...footing(w, "granite", "trod")];
   const prof: [number, number][] = [[1, 0.2], [0.9, 0.2 + H * 0.5], [0.55, 0.2 + H * 0.85], [0, 0.2 + H]];
@@ -164,7 +144,6 @@ const cave: Draw = (rng) => {
 /** The great round, 10 by 10: twelve stones with lintels here and there, the eldest stone in the middle. */
 const circle: Draw = (rng) => {
   const out: Turned = [flat("trod", 4.9, 0.004, 0.006, 30), flat("peat", 3.7, 0.011, 0.006, 26), flat("trodB", 2.1, 0.018, 0.006, 20), flat("ochre", 1.55, 0.025, 0.004, 18), flat("trodB", 1.35, 0.03, 0.004, 18)];
-  // four pairs of stones under a lintel, each on two tiles by two
   for (const [x, y] of [[0, -4], [0, 4], [-4, 0], [4, 0]]) {
     const [ux, uy] = x ? [0, 0.6] : [0.6, 0];
     out.push(flat("peat", 0.95, 0.04, 0.02, 10, x, y), ...menhir(x - ux, y - uy, 1.9, 0.42, rng), ...menhir(x + ux, y + uy, 1.9, 0.42, rng), rod([x - ux * 1.3, y - uy * 1.3, 1.95], [x + ux * 1.3, y + uy * 1.3, 1.95], 0.22, 0.22, "lichenB", 4));
@@ -175,9 +154,7 @@ const circle: Draw = (rng) => {
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; out.push(...skull(Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0.02, 0.9), cyl("ember", 0.06, 0.16, Math.cos(a + 0.39) * 0.95, Math.sin(a + 0.39) * 0.95, 0, 5, 0.01)); }
   return out;
 };
-// ---------- age 2: the camp ----------
 
-/** A lookout on four legs, a torn awning over it. */
 function towerAt(rng: Rng, h: number, k: number): Turned {
   const out: Turned = [], w = 0.62 * k, t = 0.4 * k;
   for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) out.push(rod([sx * w, sy * w, 0], [sx * t, sy * t, h], 0.07 * k, 0.055 * k, "stakeB", 6), rod([sx * t * 1.2, sy * t * 1.2, h], [sx * t * 1.2, sy * t * 1.2, h + 0.8 * k], 0.045, 0.04, "stake", 5));
@@ -201,7 +178,6 @@ const wheel = (x: number, y: number, z: number, r: number): Turned => {
 };
 const cart: Draw = (rng) => {
   const out: Turned = [box("stake", 1.55, 0.8, 0.12, 0, 0, 0.34, 0, 0, 0.1), box("stakeB", 1.55, 0.07, 0.3, 0, -0.4, 0.42, 0, 0, 0.1), box("stakeC", 1.55, 0.07, 0.3, 0, 0.4, 0.42, 0, 0, 0.1), ...wheel(-0.45, -0.52, 0.36, 0.34), ...wheel(-0.45, 0.52, 0.36, 0.34), ...wheel(0.5, 0.52, 0.34, 0.32)];
-  // the lost wheel flat on the sand
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, b = (i + 1) / 9 * 6.28; out.push(rod([0.6 + Math.cos(a) * 0.3, -0.65 + Math.sin(a) * 0.3, 0.04], [0.6 + Math.cos(b) * 0.3, -0.65 + Math.sin(b) * 0.3, 0.04], 0.04, 0.04, "stakeB", 4)); }
   for (const x of [-0.65, -0.15, 0.35]) {
     const arch: Vec3[] = [[x, -0.4, 0.5], [x, -0.36, 1], [x, 0, 1.22], [x, 0.36, 1], [x, 0.4, 0.5]];
@@ -218,7 +194,6 @@ const crateHeap: Draw = (rng) => {
   out.push(cyl("rust", 0.2, 0.42, -0.6, -0.4, 0, 10), cyl("iron", 0.21, 0.04, -0.6, -0.4, 0.1, 10), cyl("iron", 0.21, 0.04, -0.6, -0.4, 0.3, 10), rock("creamB", -0.1, -0.5, 0.14, 0.24, 0.18, 0.17, rng, 0.15, 1), rod([0.85, 0.7, 0], [0.85, 0.7, 1.1], 0.03, 0.025, "stakeB", 5), ...face("indigoF", [[0.85, 0.7, 1.1], [0.85, 0.2, 0.95], [0.85, 0.35, 0.8], [0.85, 0.15, 0.65], [0.85, 0.7, 0.62]]));
   return out;
 };
-/** A great war tent, torn: two rows of poles, the near slope holed, its guy ropes and its stores. */
 const tent: Draw = (rng, w) => {
   const L = w / 2 - 0.3, D = w / 2 - 0.45, E = 0.45, H = 0.6 + w * 0.3, out: Turned = [...footing(w, "rust", "track"), box("void", L * 1.7, D * 1.5, E, 0, 0, 0.2)];
   const [a, b] = pick(rng, [["redF", "red"], ["cream", "creamB"], ["indigoF", "indigo"]]);
@@ -234,7 +209,6 @@ const tent: Draw = (rng, w) => {
   for (const x of [-L, -L / 2, L / 2, L]) out.push(rod([x, -D - 0.1, E + 0.2], [x, -w / 2 + 0.08, 0.16], 0.02, 0.02, "rope", 4), cyl("stakeB", 0.06, 0.2, x, -w / 2 + 0.1, 0.16, 6));
   return out;
 };
-/** A great round tent: striped wall and cone, a part of its roof gone to the poles. */
 const roundTent: Draw = (rng, w) => {
   const R = w / 2 - 0.32, E = 0.4 + w * 0.08, H = E + 0.35 + w * 0.22, N = w * 3 + 2, a = pick(rng, ["red", "indigo", "rust"]), out: Turned = [...footing(w, "rust", "track"), flat("pitD", R * 0.92, 0.22, 0.02, N)];
   const at = (i: number, z: number, r: number): Vec3 => [Math.cos(i / N * 6.283 + 0.2) * r, Math.sin(i / N * 6.283 + 0.2) * r, z];
@@ -249,7 +223,6 @@ const roundTent: Draw = (rng, w) => {
   out.push(rod([0, 0, H], [0, 0, H + 1 + w * 0.15], 0.06, 0.04, "stakeB", 6), ...face("redF", [[0, 0, H + 1 + w * 0.15], [0.7, 0.05, H + 0.85 + w * 0.15], [0.45, 0.03, H + 0.72 + w * 0.15], [0.65, 0.05, H + 0.55 + w * 0.15], [0, 0, H + 0.62 + w * 0.15]]), box("void", w * 0.2, 0.2, E * 1.1, 0, -R - 0.02, 0.2), rod([-w * 0.14, -R - 0.14, 0.2], [-w * 0.14, -R - 0.14, E + 0.45], 0.06, 0.05, "stake", 5), rod([w * 0.14, -R - 0.14, 0.2], [w * 0.14, -R - 0.14, E + 0.45], 0.06, 0.05, "stake", 5), ...skull(0, -R - 0.18, E + 0.35, w * 0.4, true));
   return out;
 };
-/** A blockhouse of logs with a lookout on it. */
 const tower: Draw = (rng, w) => {
   const R = w / 2 - 0.2, out: Turned = [...footing(w, "rust", "track")];
   for (const [i, [x, y]] of around(R, w * 4).entries()) if (!(y < -R * 0.9 && Math.abs(x) < 0.4)) out.push(cyl(i % 2 ? "stake" : "stakeB", 0.13, 0.75 + rng() * 0.2, x, y, 0.16, 6, 0.11), cyl("stakeC", 0.11, 0.25, x, y, 0.95, 6, 0.005));
@@ -257,7 +230,6 @@ const tower: Draw = (rng, w) => {
   return out;
 };
 const greatTower: Draw = (rng, w) => [...footing(w, "rust", "track"), ...moved(towerAt(rng, 4.4, 1.9), 0, 0, 0.18), ...skull(0, -0.95, 4.5, 2.8, true), ...moved(crateHeap(rng, 2), 0, -0.2, 0.2)];
-/** The wagons drawn up in a ring about their fire: the last stand of the camp. */
 const wagon: Draw = (rng, w) => {
   const R = w / 2 - 0.55, out: Turned = [...footing(w, "rust", "track")];
   const k = w >= 4 ? 1 : 0.8;
@@ -267,7 +239,6 @@ const wagon: Draw = (rng, w) => {
   out.push(...moved(fire(rng, 2), 0, 0, 0.2), ...moved(crateHeap(rng, 2), R * 0.7, -R * 0.7, 0.2));
   return out;
 };
-/** The pens of the captives: a great cage of bone and wood, roofed with beams. */
 const cage: Draw = (rng, w) => {
   const R = w / 2 - 0.2, H = 1.25 + w * 0.08, out: Turned = [...footing(w, "rust", "stakeB")];
   for (const [i, [x, y]] of around(R, w * 4).entries()) if (!(y < -R * 0.9 && Math.abs(x) < R * 0.25)) out.push(rod([x, y, 0.16], [x + (rng() - 0.5) * 0.06, y, H], 0.055, 0.045, i % 3 ? "bone" : "boneB", 5));
@@ -279,7 +250,6 @@ const cage: Draw = (rng, w) => {
   out.push(...skull(-R * 0.45, -R * 0.2, 0.2, 1.8), ...skull(R * 0.5, R * 0.2, 0.2, 1.6));
   return out;
 };
-/** The stores: a plank floor piled with crates, barrels and jars under a torn awning. */
 const crates: Draw = (rng, w) => {
   const R = w / 2 - 0.45, out: Turned = [...footing(w, "rust", "stake")];
   for (let x = -R; x <= R + 0.01; x += 2 * R / (w - 1)) for (let y = -R; y <= R + 0.01; y += 2 * R / (w - 1)) out.push(...rng() < 0.6 ? [box("stake", 0.68, 0.68, 0.6, x, y, 0.2, (rng() - 0.5) * 0.3), box("stakeB", 0.72, 0.72, 0.07, x, y, 0.47), ...(rng() < 0.45 ? [box("stakeC", 0.5, 0.5, 0.45, x, y, 0.8, rng())] : [])] : [cyl("rust", 0.27, 0.6, x, y, 0.2, 10), cyl("iron", 0.29, 0.06, x, y, 0.34, 10), cyl("iron", 0.29, 0.06, x, y, 0.62, 10)]);
@@ -288,7 +258,6 @@ const crates: Draw = (rng, w) => {
   for (let i = 0; i < w * 2; i++) if (i !== 2) out.push(...face(i % 2 ? "cream" : roof, [[-R + i * R / w, 0, z], [-R + (i + 1) * R / w, 0, z], [-R + (i + 1) * R / w, R, z + 0.35], [-R + i * R / w, R, z + 0.35]]));
   return out;
 };
-/** The kitchens: a long hearth with its spits and cauldrons, log benches and a rack of hides. */
 const fire: Draw = (rng, w) => {
   if (w < 3) return [flat("pitD", 0.35, 0.012, 0.01, 10), ...Array.from({ length: 9 }, (_, i) => rock(i % 2 ? "iron" : "rust", Math.cos(i * 0.7) * 0.4, Math.sin(i * 0.7) * 0.4, 0.08, 0.11, 0.11, 0.1, rng, 0.2, 0)), cyl("ember", 0.22, 0.45, 0, 0, 0, 7, 0.02)];
   const R = w / 2 - 0.35, out: Turned = [...footing(w, "rust", "pitB"), box("iron", R * 1.5, 0.8, 0.14, 0, 0, 0.2), box("pitD", R * 1.4, 0.65, 0.04, 0, 0, 0.34)];
@@ -301,9 +270,7 @@ const fire: Draw = (rng, w) => {
   return out;
 };
 
-/** A chariot left where it broke down, alone on the sand. */
 const lostCart: Draw = (rng, w) => [...footing(w, "rust", "track"), ...moved(cart(rng, 2), -0.1, 0.1, 0.2), rock("creamB", 0.75, -0.75, 0.3, 0.24, 0.18, 0.15, rng, 0.15, 1), ...moved(boneLie(0, 0, rng), -0.5, -0.8, 0.2)];
-/** What is left of a beast of burden: its spine, its ribs, its skull. */
 const remains: Draw = (rng, w) => {
   const out: Turned = [...footing(w, "rust", "track")];
   for (let x = -0.9; x < 0.5; x += 0.3) out.push(rock("bone", x, 0, 0.55, 0.14, 0.15, 0.12, rng, 0.25, 0), ...[-1, 1].flatMap((s) => tusk([[x, s * 0.1, 0.55], [x, s * 0.5, 0.75], [x, s * 0.72, 0.2]], 0.07)));
@@ -340,7 +307,6 @@ const beast: Draw = (rng) => {
       out.push(...tusk(broke ? [[x, s * 0.2, top], [x, s * r * 0.55, top + 0.45], [x, s * r * 0.85, top + 0.1]] : [[x, s * 0.2, top], [x, s * r * 0.6, top + 0.5], [x, s * r, top * 0.75], [x, s * r * 1.05, top * 0.25], [x, s * r * 0.85, 0]], 0.2));
     }
   }
-  // the skull
   out.push({ shape: "blob", detail: 1, role: "bone", jitter: 0.1, seed: 11, pos: [4.9, 0, 1], scale: [1.35, 1.1, 0.9] }, box("boneB", 1.4, 0.9, 0.55, 5.9, 0, 0.15, 0, 0, 0.12), box("void", 0.45, 0.2, 0.42, 4.7, -1, 1.05), box("void", 0.2, 0.45, 0.42, 3.62, -0.45, 1.05));
   for (const s of [-1, 1]) out.push(...tusk([[4.5, s * 0.9, 1.5], [4.2, s * 2, 2.1], [4.8, s * 2.6, 3], [5.8, s * 2.3, 3.5]], 0.34), ...tusk([[5.9, s * 0.45, 0.5], [6.7, s * 0.8, 0.2], [7, s * 0.6, 0.8]], 0.16, "boneB"));
   for (let i = 0; i < 26; i++) out.push(rock(i % 2 ? "dune" : "duneC", -6 + rng() * 11, (rng() - 0.5) * 4.6, 0, 0.6, 0.45, 0.16, rng, 0.2, 1));
@@ -363,9 +329,7 @@ const pavilion: Draw = (rng) => {
   return out;
 };
 
-// ---------- age 3: the necropolis ----------
 
-/** A column of drums, whole with its capital or snapped. */
 function column(x: number, y: number, h: number, rng: Rng, whole = false, r = 0.14): Turned {
   const out: Turned = [box("limeD", r * 3, r * 3, 0.1, x, y, 0)];
   const n = Math.max(1, Math.round(h / 0.3));
@@ -375,7 +339,6 @@ function column(x: number, y: number, h: number, rng: Rng, whole = false, r = 0.
   return out;
 }
 const fallen = (x: number, y: number, rng: Rng, n = 4): Turned => Array.from({ length: n }, (_, i) => i % 2 ? box(pick(rng, ["lime", "limeB", "limeD"]), 0.14 + rng() * 0.18, 0.12 + rng() * 0.12, 0.1 + rng() * 0.08, x + (rng() - 0.5) * 0.6, y + (rng() - 0.5) * 0.4, 0, rng() * 3) : rod([x + (rng() - 0.5) * 0.6, y + (rng() - 0.5) * 0.4, 0.11], [x + (rng() - 0.5) * 0.6, y + (rng() - 0.5) * 0.4, 0.11], 0.11, 0.11, "limeB", 9));
-/** The fallen head of a great statue. */
 const fallenHead: Draw = (rng) => {
   const tilt = 0.18;
   return [box("limeD", 1.3, 1.2, 0.14, 0, 0.1, 0), box("lime", 0.95, 0.9, 1.05, 0, 0.1, 0.1, 0, 0, tilt), box("lapis", 1.1, 1.05, 0.22, 0.1, 0.12, 1.1, 0, 0, tilt), box("gold", 1.12, 1.07, 0.06, 0.09, 0.12, 1.08, 0, 0, tilt), box("lapisB", 0.14, 0.9, 0.95, -0.55, 0.15, 0.12, 0, 0, tilt), box("lapisB", 0.14, 0.9, 0.95, 0.55, 0.15, 0.12, 0, 0, tilt),
@@ -383,7 +346,6 @@ const fallenHead: Draw = (rng) => {
 };
 /** Three great steps of stone: the footing of the works of the dead. Its top is at 0.48. */
 const stepped = (w: number): Turned => [box("limeD", w - 0.06, w - 0.06, 0.16, 0, 0, 0), box("limeB", w - 0.36, w - 0.36, 0.16, 0, 0, 0.16), box("lime", w - 0.66, w - 0.66, 0.16, 0, 0, 0.32)];
-/** A small temple: columns all about, a pediment of gold, a part of its roof fallen. */
 const shrine: Draw = (rng, w) => {
   const R = w / 2 - 0.55, H = 1 + w * 0.17, out: Turned = [...stepped(w), box("limeB", R * 1.3, R * 1.3, H, 0, 0.15, 0.48), box("void", R * 0.4, 0.08, H * 0.72, 0, 0.15 - R * 0.65, 0.48)];
   for (const [x, y] of around(R, Math.max(2, w - 1))) if (!(y < -R * 0.9 && Math.abs(x) < R * 0.3)) out.push(...moved(column(0, 0, H - 0.34, rng, true, 0.09 + w * 0.012), x, y, 0.48));
@@ -393,7 +355,6 @@ const shrine: Draw = (rng, w) => {
   out.push(...face("limeC", [a, b, f], 0.14), ...face("gold", [[-e * 0.45, -e - 0.1, z + 0.34], [e * 0.45, -e - 0.1, z + 0.34], [0, -e - 0.1, z + 0.24 + (top - z) * 0.6]], 0.03), ...face("lime", [a, f, g, d]), ...face("limeD", [b, c, [0, e * 0.1, top], f]), ...face("limeD", [a, b, c, d]), ...fallen(R * 0.8, -e, rng, 4));
   return out;
 };
-/** A hall of columns, half down. */
 const columns: Draw = (rng, w) => {
   const R = w / 2 - 0.5, n = Math.max(2, w - 2), H = 1.2 + w * 0.2, out: Turned = [...stepped(w)];
   for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
@@ -403,7 +364,6 @@ const columns: Draw = (rng, w) => {
   out.push(box("limeC", R * 2 + 0.5, 0.45, 0.24, 0, R, H + 0.86), box("lapis", R * 2 + 0.52, 0.48, 0.06, 0, R, H + 0.9), box("limeC", 0.45, R * 2 + 0.5, 0.24, -R, 0, H + 0.86), rod([-R * 0.3, -R * 0.5, 0.68], [R * 0.9, -R * 0.1, 0.68], 0.2, 0.2, "lime", 10), ...fallen(R * 0.4, R * 0.2, rng, 6), ...fallen(-R * 0.4, -R * 0.6, rng, 4));
   return out;
 };
-/** A crypt open to the sky: low walls, rows of tombs. */
 const sarcophagi: Draw = (rng, w) => {
   const R = w / 2 - 0.25, out: Turned = [...footing(w, "limeD", "ash")], n = w - 1;
   out.push(box("limeB", w - 0.3, 0.26, 0.9, 0, R, 0.16), box("limeB", 0.26, w - 0.3, 0.7, -R, 0, 0.16), box("limeB", 0.26, w - 0.3, 0.5, R, 0, 0.16), box("lapis", w - 0.28, 0.3, 0.09, 0, R, 1.06));
@@ -419,7 +379,6 @@ const sarcophagi: Draw = (rng, w) => {
 const temple: Draw = (rng) => {
   const out: Turned = [box("waterD", 13.2, 11.2, 0.02, 0, 0, 0), box("water", 12.2, 10.2, 0.012, 0, 0, 0.02)];
   for (let i = 0; i < 30; i++) out.push(flat(i % 3 ? "waterB" : "weed", 0.18 + rng() * 0.5, 0.034 + i * 0.0002, 0.003, 9, (rng() - 0.5) * 11, (rng() - 0.5) * 9));
-  // the edge of the basin, broken
   for (let i = 0; i < 26; i++) { const x = -6.5 + i * 0.52; for (const y of [-5.7, 5.7]) if (rng() > 0.14) out.push(box(i % 2 ? "lime" : "limeB", 0.5, 0.42, 0.18 + rng() * 0.14, x, y, 0)); }
   for (let i = 0; i < 22; i++) { const y = -5.45 + i * 0.52; for (const x of [-6.7, 6.7]) if (rng() > 0.14) out.push(box(i % 2 ? "limeB" : "lime", 0.42, 0.5, 0.18 + rng() * 0.14, x, y, 0)); }
   for (let i = 0; i < 5; i++) out.push(box(i % 2 ? "lime" : "limeB", 2.6, 0.55, 0.4 - i * 0.08, 0, -1.9 - i * 0.55, 0));
@@ -458,7 +417,6 @@ const court: Draw = (rng) => {
   return out;
 };
 const colossus: Draw = (rng) => [box("limeD", 3.8, 3.8, 0.3, 0, 0, 0), box("limeB", 3, 3, 0.35, 0, 0, 0.3),
-  // the legs stand, the rest has fallen
   box("lime", 0.65, 0.7, 2.2, -0.55, 0.3, 0.65), box("lime", 0.65, 0.7, 1.5, 0.55, 0.3, 0.65), box("limeC", 0.75, 1.1, 0.3, -0.55, 0.05, 0.65), box("limeC", 0.75, 1.1, 0.3, 0.55, 0.05, 0.65), box("lapis", 1.9, 0.95, 0.5, -0.1, 0.3, 2.6, 0, 0, 0.14), box("gold", 1.92, 0.97, 0.1, -0.1, 0.3, 2.7, 0, 0, 0.14),
   ...moved(fallenHead(rng, 2), 0.9, -1.1, 0.4), rod([-1.6, -1.2, 0.85], [-0.4, -1.6, 0.85], 0.28, 0.22, "lime", 6), ...fallen(-1.4, 0.8, rng, 6), ...fallen(1.4, 1.1, rng, 5)];
 
@@ -469,23 +427,18 @@ export const DUNGEON_THINGS: Record<string, Draw> = {
   ...LATE_THINGS,
 };
 
-// ---------- walls and gates ----------
 
 export interface DungeonStyle {
-  /** The tones of the ground and of the ways. */
   ground: readonly [string, string, string];
   path: readonly [string, string];
-  /** The one colour of the flat plazas. */
   plaza: string;
   /** A piece of wall from the middle of its tile to the middle of the next, along +x (`to` 0.5), about (0, 0). */
   wall(rng: Rng, n: number): Primitive[];
-  /** What stands on the middle of a wall tile; `n` counts them. */
   post(rng: Rng, n: number): Primitive[];
   /** A gate across x, two tiles wide: its opening from -1 to 1, its piers beyond, on the wall tiles. */
   gate(rng: Rng): Primitive[];
   /** One tile of a full mass, edge to edge; `deep`: 0 at its rim, more towards its middle. */
   mass(rng: Rng, deep: number): Primitive[];
-  /** The tones of the rock of the slopes and of the land outside. */
   cliff: readonly [string, string, string];
   /** Small things lying on a free tile; they stop no one. */
   litter(rng: Rng): Primitive[];

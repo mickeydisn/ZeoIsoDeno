@@ -1,14 +1,6 @@
 /**
- * Voxel Building: the types of the 3D building generator. Pure: no DOM, no Deno.
- *
- * A building's layout comes from its config of iso-config/building-config
- * (read, never written). Its 3D drawing is a look (put together from the building's layers)
- * that gives each layer of the building a kit (iso-config/asset-voxel-building-kit/):
- * a parametric recipe (house, fence, corridor, yard) whose shape follows the
- * tile's edges.
- *
- * Frame: the map's own, as the Voxel Environment: x towards E, y towards S
- * (in tiles), z up (in levels); the origin is the centre of the tile, on the ground.
+ * Types of the 3D building generator. A look gives each layer of a building a kit; the layout comes from
+ * iso-config/building-config (read only). Pure.
  */
 import type { ParamTree, Vec3 } from "../../asset/voxelEnv/types.ts";
 import type { Material } from "./model/materials.ts";
@@ -30,13 +22,9 @@ export type SideKind = "out" | "door" | "along" | "open" | "none";
 
 /** A tile's shape, read from its 4 edges. */
 export interface TileShape {
-  /** The tile's layer (`H`, `F`, ...; "start" for a start tile). */
   layer: string;
   sides: [SideKind, SideKind, SideKind, SideKind];
-  /**
-   * Inner corners (a notch of the outline): 0 NE, 1 SE, 2 SW, 3 NW, the corner
-   * between side c and side c + 1. Only on a tile with no outside side.
-   */
+  /** Inner corners (a notch of the outline): 0 NE, 1 SE, 2 SW, 3 NW, the corner between side c and side c + 1. */
   notches: number[];
 }
 
@@ -49,10 +37,7 @@ export interface KitConf {
   palette: Record<string, string>;
   /** What the roles are made of (materials.ts), for the 3D world's patterns. */
   materials?: Record<string, Material>;
-  /**
-   * Named sets of colours, over the palette: the same shape in other colours. A colour may be a list:
-   * each building picks one of them.
-   */
+  /** Named sets of colours, over the palette: the same shape in other colours. */
   colors?: Record<string, LookPalette>;
   params: ParamTree;
 }
@@ -70,7 +55,6 @@ export type LookColor = string | string[];
 /** Colours by role (wall, roof, band, ...) over the kit's palette. */
 export type LookPalette = Record<string, LookColor>;
 
-/** What a layer of the building draws. */
 export interface LayerLook {
   kit: string;
   /** House and corridor kits: the height in levels ("auto": from the 2D drawing). */
@@ -79,11 +63,9 @@ export interface LayerLook {
   variants?: number;
   /** Parameters over the kit's, for this layer (wall style: windows, panels, ...; a range [min, max] varies by variant). */
   overrides?: ParamTree;
-  /** Colours over the kit's, for this layer. */
   palette?: LookPalette;
 }
 
-/** One tile type's own settings, over its layer's. */
 export interface TileLook {
   kit?: string;
   storeys?: Storeys;
@@ -91,7 +73,6 @@ export interface TileLook {
   overrides?: ParamTree;
   /** Colours over its layer's. */
   palette?: LookPalette;
-  /** Draw nothing for this tile type. */
   skip?: boolean;
 }
 
@@ -103,9 +84,7 @@ export interface LookConf {
   description: string;
   /** Base seed of every tile (variant v of a tile: seed + hash(tile) + v). */
   seed: number;
-  /** By layer name. A layer with no entry draws nothing. */
   layers: Record<string, LayerLook>;
-  /** By tile name (T1, HouseCorner, ...). */
   tiles: Record<string, TileLook>;
 }
 

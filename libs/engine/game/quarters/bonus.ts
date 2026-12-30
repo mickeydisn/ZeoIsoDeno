@@ -1,13 +1,6 @@
 /**
- * What the blocks of a quarter give (bonuses) and what their absence takes (lacks), and the choices of the monuments
- * on the same figures (`settings.quarters`, quarters/types.ts). Pure; without the settings everything is neutral.
- *
- *   workshops, harvest, mine, farm, storage: speed, yield, carry, capacity for the parts of the same quarter
- *   homes: walk, work, food for those who live there; a centre of knowledge: the same and research, harvest and
- *   workshops for the whole town, once for each kind of block
- *
- * A quarter is looked at again only when its blocks change; the town (its people, its centres of knowledge) once a
- * game second.
+ * Bonuses of the blocks of a quarter, lacks, and the choices of the monuments (`settings.quarters`).
+ * Without the settings everything is neutral. Pure.
  */
 import { chosen } from "../goals/choices.ts";
 import { placedOf } from "../kinds.ts";
@@ -120,10 +113,6 @@ function quarterFacts(town: Town, rules: Rules, q: Placed): Facts | null {
   return f;
 }
 
-/**
- * Whether the bonuses of the blocks `kind` leave with a demolition that keeps only the units `rest` of `p`: a kind counts
- * once in its quarter, and once in the town for a centre of knowledge.
- */
 export function bonusGone(s: GameState, rules: Rules, p: Placed, rest: readonly string[], kind: string): boolean {
   const holds = (f: Facts | null) => !!f?.bonus.some((b) => b.kind === kind);
   const after = factsOf(rules, { ...p, grow: { ...p.grow!, done: rest.map((k) => ({ kind: k, n: 1 })) } });
@@ -176,7 +165,6 @@ export function partBonus(s: GameState, rules: Rules, p: Placed, on: "speed" | "
 /** How much more a storage holds thanks to its quarter (1.2: a fifth more). For stacks and levels to read. */
 export const capacityFactor = (s: GameState, rules: Rules, p: Placed): number => 1 + partBonus(s, rules, p, "capacity");
 
-// ---------- the lacks ----------
 
 /** One lack of a citizen: how much of it is missing (0 to 1, or ages of delay). */
 export interface Lack {
@@ -235,7 +223,6 @@ function penalty(set: QuarterSettings, lacks: Lack[]): { work: number; walk: num
   return { work: Math.max(work, -set.caps.lack), walk: Math.max(walk, -set.caps.lack), food: Math.min(food, set.caps.food) };
 }
 
-// ---------- what a person does ----------
 
 function ofPerson(s: GameState, rules: Rules, z: Citizen, on: "work" | "walk"): number {
   const chosenShare = chosen(s, rules, on), set = comfortOf(s, rules);
@@ -270,15 +257,11 @@ export function foodFactor(s: GameState, rules: Rules): number {
   return n;
 }
 
-// ---------- the pace of the buildings ----------
 
 /** The vials of the last age (7): what its researches cost. */
 const vials = (s: GameState, rules: Rules) => overUnlocks(s, rules, "vials7", () => new Set(rules.unlocks.filter((u) => (u.age ?? 1) >= 7).flatMap((u) => u.cost.map((c) => c.id))));
 
-/**
- * How much faster the work at `p` goes: the blocks of its quarter, the centres of knowledge, the choices, and how its
- * people (`among`: where to look for them; `one`: the only one asked, whatever it is doing) live. 1 without the settings.
- */
+/** How much faster the work at `p` goes: the blocks of its quarter, the centres of knowledge, the choices, and how its people (`among`: where to look for them; */
 export function paceFactor(s: GameState, rules: Rules, p: Placed, among: readonly Citizen[] = s.citizens, one?: Citizen): number {
   if (!rules.settings.quarters) return 1;
   const def = buildOf(rules, p.build);
@@ -298,14 +281,10 @@ export function paceFactor(s: GameState, rules: Rules, p: Placed, among: readonl
   return f;
 }
 
-/** How much faster lessons are learnt. */
 export const researchFactor = (s: GameState, rules: Rules): number =>
   rules.settings.quarters ? (1 + Math.min(townN(s, rules, "research"), rules.settings.quarters.caps.bonus) / 100) * (1 + chosen(s, rules, "research")) : 1;
 
-/**
- * The pieces more that `n` pieces taken or made at `p` give (the yield bonus): whole ones, the rest is kept on the
- * building (`Placed.bits`).
- */
+/** The pieces more that `n` pieces taken or made at `p` give (the yield bonus): whole ones, the rest is kept on the building (`Placed.bits`). */
 export function yieldExtra(s: GameState, rules: Rules, p: Placed, n: number): number {
   const share = partBonus(s, rules, p, "yield");
   if (share <= 0) return 0;
@@ -314,7 +293,6 @@ export function yieldExtra(s: GameState, rules: Rules, p: Placed, n: number): nu
   return whole;
 }
 
-// ---------- what the windows say ----------
 
 export interface Reason {
   reason: string;

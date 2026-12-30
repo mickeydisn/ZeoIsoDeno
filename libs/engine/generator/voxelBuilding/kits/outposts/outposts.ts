@@ -1,10 +1,6 @@
 /**
- * What the outposts of the other peoples (building/grow/outposts/) have besides their cut buildings (outpostsCut.ts) and
- * their ornaments (outpostsDecor.ts): the palette roles, the blocks of two tiles by two (front to -y, x and y from -1 to
- * 1) and the `OutpostStyle` of each: turret, ground, fence and gate. Reed people (marsh): reed on stilts, grey wood, red
- * clay, teal cloth. Forest folk: dark logs, pale cut wood, amber resin. High miners (mountain): rough stone and timber,
- * slate, copper ore. Coast salters: bleached planks, sea blue roofs, white salt. Dune nomads (desert): mud brick, striped
- * cloth, sand. Pure.
+ * Outposts of the other peoples, besides their cut buildings and ornaments: palette roles, blocks of 2x2
+ * (front to -y, x and y from -1 to 1) and the `OutpostStyle` of each people. Pure.
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import type { ParamTree, TileShape } from "../../types.ts";
@@ -19,48 +15,37 @@ import { face04 as face, pick } from "../drawing/shapes.ts";
 
 export const OUTPOST_PALETTE: Record<string, string> = {
   ...LATE_PALETTE,
-  // reed people
   reed: "#d2b56a", reedB: "#bd9c55", reedC: "#e4cd88", reedD: "#8d7440", reedG: "#8fa050", reedGB: "#72863d",
   grey: "#a69c8a", greyB: "#8d8373", greyD: "#655d51", water: "#4f8a8c", waterB: "#7db4ae", mud: "#8e7456", mudB: "#7d654a",
   clay: "#c4643c", clayB: "#a94f2e", clayC: "#d98255", teal: "#2f7f86", tealB: "#e9dfc0", flax: "#e7d79a",
-  // forest folk
   log: "#7d5332", logB: "#6b4529", logD: "#46301f", cut: "#e6bd7c", cutB: "#c99a58", shake: "#5d7a45", shakeB: "#4c683a", shakeC: "#74904f", shakeD: "#38492c",
   moss: "#6f8a43", mossB: "#5b7637", earth: "#9a7650", earthB: "#866443", amber: "#f2a21e", amberB: "#ffc94a", pine: "#2f5b3c", pineB: "#3d6f47", pineC: "#4d8252",
   red: "#b5432f",
-  // high miners
   slate: "#bd5b38", slateB: "#a24a2d", slateC: "#d4744a", slateD: "#5e2a1c", rough: "#dccba6", roughB: "#bfa67c", roughC: "#f1e4c4",
   gravel: "#c6ad83", gravelB: "#b29770", timber: "#a56a37", timberB: "#77451f", copper: "#c9733a", copperB: "#e0954f", verdigris: "#4fae92",
-  // coast salters
   plank: "#b9b2a2", plankB: "#9c968a", plankC: "#d0c9b6", tar: "#4d4740", sea: "#3f7fa6", seaB: "#336a8e", seaC: "#5a98bb", seaD: "#24506e",
   salt: "#f4f3ee", saltB: "#dbe2e2", brine: "#8fc4c6", strand: "#d9cfae", strandB: "#c6ba98", drift: "#c9bba0", driftB: "#a8987e", marram: "#a9b06a",
-  // dune nomads
   brick: "#c98e58", brickB: "#b47a48", brickC: "#d9a46c", sand: "#e8c57c", sandB: "#d9b066", sandC: "#f2d696",
   cloth: "#b8452f", clothB: "#eadbb4", clothC: "#d8902f", indigo: "#3b4a8c", block: "#e0cba0", blockB: "#c9b186", palm: "#5c8a3e", hide: "#8a5f3c",
-  // both
   dark: "#231a14", stone: "#9d9a90", stoneB: "#827f77", flame: "#f59a2f", flameB: "#ffd45e", iron: "#4a4a4e", rope: "#c9ab74", fish: "#c3cdd0",
 };
 
 type Draw = (rng: Rng) => Primitive[];
 
-/** A stack of squared stones. */
 const blocksOf = (x: number, y: number, nx: number, nk: number, roles: readonly string[], rng: Rng, z = 0): Primitive[] =>
   Array.from({ length: nk }, (_, k) => Array.from({ length: nx - k }, (_, i) => box(pick(rng, roles), 0.2, 0.17, 0.13, x + (i - (nx - k - 1) / 2) * 0.22, y, z + k * 0.135, (rng() - 0.5) * 0.15))).flat();
 
-// ---------- shared ----------
 
-/** The ground of a block, mottled. */
 function ground(rng: Rng, base: string, spots: string[], n = 22): Primitive[] {
   const out: Primitive[] = [box(base, 2, 2, 0.02, 0, 0, -0.012)];
   for (let i = 0; i < n; i++) out.push(flat(pick(rng, spots), 0.07 + rng() * 0.14, 0.009 + i * 0.0001, 0.004, 8, (rng() - 0.5) * 1.7, (rng() - 0.5) * 1.7));
   return out;
 }
-/** A log lying from a to b, its cut ends pale. */
 function log(a: Vec3, b: Vec3, r: number, role = "log"): Primitive[] {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), u = d.map((v) => v / l);
   const end = (p: Vec3, s: number): Primitive => rod(p, [p[0] + u[0] * 0.014 * s, p[1] + u[1] * 0.014 * s, p[2] + u[2] * 0.014 * s], r * 0.78, r * 0.78, "cut", 8);
   return [rod(a, b, r, r, role, 8), end(a, -1), end(b, 1)];
 }
-/** Logs stacked in a heap: along x or y, `n` at the foot. */
 function pile(x: number, y: number, len: number, along: "x" | "y", n: number, r = 0.085, z = 0): Primitive[] {
   const out: Primitive[] = [];
   for (let k = 0; k < n; k++) for (let i = 0; i < n - k; i++) {
@@ -69,12 +54,10 @@ function pile(x: number, y: number, len: number, along: "x" | "y", n: number, r 
   }
   return out;
 }
-/** A bundle of reeds, standing or leaning. */
 function sheaf(x: number, y: number, z: number, h: number, rng: Rng, lean = 0): Primitive[] {
   const top: Vec3 = [x + lean, y, z + h], mid: Vec3 = [x + lean * 0.55, y, z + h * 0.55], role = pick(rng, ["reed", "reedB", "reedC"]);
   return [rod([x, y, z], mid, 0.11, 0.06, role, 7), rod(mid, top, 0.06, 0.12, role, 7), rod([mid[0], mid[1], mid[2] - 0.035], [mid[0] + lean * 0.05, mid[1], mid[2] + 0.035], 0.072, 0.072, "reedD", 7), rock("reedC", top[0], y, top[2], 0.1, 0.1, 0.06, rng, 0.3, 0)];
 }
-/** Living reeds with their brown heads. */
 function reeds(x: number, y: number, rng: Rng, n = 8, h = 0.5): Primitive[] {
   const out: Primitive[] = [];
   for (let i = 0; i < n; i++) {
@@ -96,29 +79,22 @@ function fire(x: number, y: number, z: number, rng: Rng): Primitive[] {
   return out;
 }
 
-/** A lantern on its post. */
 const lamp = (x: number, y: number, post = "logD"): Primitive[] => [rod([x, y, 0], [x, y, 0.78], 0.05, 0.04, post, 7), box("flameB", 0.12, 0.12, 0.14, x, y, 0.72), box(post, 0.18, 0.18, 0.05, x, y, 0.86)];
 
-// ---------- reed people ----------
 
 const FL = 0.24;
-/** A deck of grey planks on stilts, the planks along y. */
 function deck(x0: number, x1: number, y0: number, y1: number, rng: Rng, z = FL): Primitive[] {
   const out: Primitive[] = [], n = Math.max(1, Math.round((x1 - x0) / 0.17)), w = (x1 - x0) / n;
   for (let i = 0; i < n; i++) out.push(box(pick(rng, ["grey", "grey", "greyB"]), w - 0.014, y1 - y0, 0.055, x0 + (i + 0.5) * w, (y0 + y1) / 2, z - 0.055));
   for (const x of [x0 + 0.07, (x0 + x1) / 2, x1 - 0.07]) for (const y of [y0 + 0.07, y1 - 0.07]) out.push(cyl("greyD", 0.05, z - 0.03, x, y, 0, 7));
   return out;
 }
-/** A marsh floor: mud and pools of open water. */
 function marsh(rng: Rng, pools: [number, number, number][] = []): Primitive[] {
   const out = ground(rng, "mud", ["mud", "mudB", "mudB", "reedGB"]);
   for (const [x, y, r] of pools) out.push(flat("water", r, 0.016, 0.008, 11, x, y, rng() * 3), flat("waterB", r * 0.4, 0.026, 0.004, 9, x - r * 0.2, y + r * 0.1));
   return out;
 }
-/**
- * A vault of reeds, its ridge along y from y0 to y1, about x = cx: half width `w`, its springing at z, rising `h`;
- * thick bundled ribs over it.
- */
+/** A vault of reeds, its ridge along y from y0 to y1, about x = cx: half width `w`, its springing at z, rising `h`; thick bundled ribs over it. */
 function vault(cx: number, y0: number, y1: number, w: number, z: number, h: number, ribs: number): Primitive[] {
   const N = 8, at = (i: number, y: number, k = 1): Vec3 => { const a = (i / N) * Math.PI; return [cx - Math.cos(a) * w * k, y, z + Math.sin(a) ** 0.82 * h * k]; };
   const out: Primitive[] = [];
@@ -134,7 +110,6 @@ function vault(cx: number, y0: number, y1: number, w: number, z: number, h: numb
   for (const i of [2, 4, 6]) out.push(rod(at(i, y0 - 0.02, 1.05), at(i, y1 + 0.02, 1.05), 0.026, 0.026, "reedD", 5));
   return out;
 }
-/** A great standing column of bound reeds, tufted. */
 const column = (x: number, y: number, z: number, h: number, rng: Rng): Primitive[] => [
   rod([x, y, z], [x, y, z + h], 0.095, 0.065, "reed", 8), ...[0.18, 0.45, 0.72, 0.96].map((k) => cyl("reedD", 0.098 - k * 0.028, 0.04, x, y, z + h * k, 8)), rock("reedC", x, y, z + h + 0.09, 0.075, 0.075, 0.14, rng, 0.3, 1),
 ];
@@ -145,14 +120,12 @@ const lying = (x0: number, x1: number, cy: number, w: number, z: number, h: numb
   moved(turned(vault(0, -x1, -x0, w, z, h, 3), Math.PI / 2), 0, cy);
 const posts = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, role = "greyD"): Primitive[] => [x0, x1].flatMap((x) => [y0, y1].map((y) => rod([x, y, z0], [x, y, z1], 0.045, 0.038, role, 7)));
 
-/** Where clay is shaped: bricks drying, jars, under a reed vault. */
 const reedClay: Draw = (rng) => {
   const out = [...marsh(rng, [[-0.8, -0.8, 0.16]]), ...deck(-0.88, 1, -0.62, 0.72, rng), ...posts(-0.7, 0.5, -0.3, 0.5, FL, FL + 0.48), ...lying(-0.8, 1.32, 0.1, 0.52, FL + 0.44, 0.36)];
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) out.push(box((i + j) % 2 ? "clay" : "clayC", 0.14, 0.09, 0.07, -0.66 + i * 0.2, -0.5 + j * 0.13 - 0.04, FL));
   out.push(...jar(0.42, -0.45, FL, 0.95), ...jar(0.68, -0.42, FL, 0.7, "clayC"), ...jar(-0.45, 0.18, FL, 1), ...jar(-0.12, 0.3, FL, 0.8, "clayB"), rock("clayB", 0.3, 0.15, FL + 0.1, 0.24, 0.2, 0.14, rng, 0.2, 1));
   return out;
 };
-/** The reed store: sheaves stooked in great tepees, a long rail loaded with flax running to the house. */
 const reedSheaves: Draw = (rng) => {
   const out = marsh(rng, [[0.6, -0.82, 0.15]]);
   for (const [x, y, h] of [[-0.45, 0.35, 1.25], [0.35, 0.5, 0.95], [-0.5, -0.55, 0.8]]) {
@@ -164,7 +137,6 @@ const reedSheaves: Draw = (rng) => {
   for (let i = 0; i < 9; i++) out.push(box("flax", 0.09, 0.05, 0.36 + rng() * 0.14, 0.24 + i * 0.12, -0.2, 0.36));
   return out;
 };
-/** The wood shelter: driftwood and alder logs under a low flat roof of planks sloping from the house. */
 const reedWood: Draw = (rng) => {
   const out = [...marsh(rng, [[-0.78, 0.8, 0.18]]), ...deck(-0.88, 1, -0.6, 0.7, rng)];
   for (const [x, z] of [[-0.7, 0.36], [0.55, 0.5]]) out.push(...posts(x, x, -0.4, 0.52, FL, FL + z));
@@ -173,24 +145,20 @@ const reedWood: Draw = (rng) => {
   out.push(...pile(-0.35, 0.1, 0.7, "y", 3, 0.075, FL), ...pile(0.3, 0.1, 0.7, "y", 4, 0.075, FL), ...log([-0.8, -0.76, 0.08], [0.5, -0.8, 0.08], 0.07), ...log([-0.6, -0.9, 0.06], [0.7, -0.66, 0.2], 0.05, "logB"));
   return out;
 };
-/** The clay pit: cut terraces about a pool, blocks of clay, a spade, a barrow. */
 const reedPit: Draw = (rng) => {
   const out = marsh(rng);
   out.push(flat("clayB", 0.82, 0.016, 0.01, 12, 0, 0.02), flat("clay", 0.66, 0.03, 0.01, 11, 0.05, 0.05), flat("clayB", 0.46, 0.044, 0.008, 10, 0.1, 0.1), flat("water", 0.28, 0.055, 0.008, 9, 0.14, 0.12));
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; if (i % 4 !== 3) out.push(rock(i % 2 ? "clay" : "clayC", Math.cos(a) * 0.8, 0.02 + Math.sin(a) * 0.8, 0.07, 0.15, 0.13, 0.1, rng, 0.25, 0)); }
   for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) out.push(box(i % 2 ? "clayC" : "clay", 0.17, 0.14, 0.11, -0.62 + i * 0.19, -0.78, 0.02 + k * 0.115));
   out.push(rod([0.5, -0.45, 0.03], [0.68, -0.5, 0.66], 0.022, 0.022, "greyD", 5), box("iron", 0.12, 0.03, 0.16, 0.5, -0.45, 0.02, 0, 0, 0.27), ...reeds(-0.82, 0.78, rng, 10, 0.6), ...reeds(0.84, 0.82, rng, 8, 0.5));
-  // the planks down into the pit, the basket of dug clay, the moulds drying
   for (let i = 0; i < 4; i++) out.push(box(i % 2 ? "grey" : "greyB", 0.3, 0.11, 0.035, 0.05, -0.62 + i * 0.13, 0.11 - i * 0.012));
   out.push(cyl("reedB", 0.12, 0.18, 0.2, -0.82, 0, 10, 0.16), cyl("reedD", 0.165, 0.028, 0.2, -0.82, 0.17, 10), rock("clay", 0.2, -0.82, 0.2, 0.13, 0.12, 0.08, rng, 0.25, 1), ...jar(0.82, -0.72, 0.02, 0.8));
   for (let i = 0; i < 4; i++) out.push(box("greyD", 0.2, 0.14, 0.02, 0.86, -0.16 + i * 0.18, 0.02), box(i % 2 ? "clayC" : "clay", 0.15, 0.09, 0.06, 0.86, -0.16 + i * 0.18, 0.04));
   return out;
 };
-/** A pool with a jetty, a punt loaded with clay, fish traps. */
 const reedJetty: Draw = (rng) => {
   const out = [...ground(rng, "mud", ["mud", "mudB"]), flat("water", 0.95, 0.018, 0.01, 14, 0.02, 0), flat("water", 0.62, 0.02, 0.01, 10, 0.4, 0.34), flat("waterB", 0.24, 0.032, 0.004, 9, -0.4, 0.45), flat("waterB", 0.15, 0.032, 0.004, 9, 0.5, -0.5)];
   out.push(...deck(-0.98, 0.1, -0.2, 0.2, rng, 0.17));
-  // the punt
   out.push(box("logB", 0.82, 0.3, 0.07, 0.2, -0.52, 0.04), box("log", 0.88, 0.045, 0.14, 0.2, -0.675, 0.05), box("log", 0.88, 0.045, 0.14, 0.2, -0.365, 0.05), rod([-0.24, -0.52, 0.12], [-0.42, -0.52, 0.22], 0.11, 0.03, "log", 6), rod([0.64, -0.52, 0.12], [0.82, -0.52, 0.22], 0.11, 0.03, "log", 6));
   for (let i = 0; i < 3; i++) out.push(box(i % 2 ? "clay" : "clayC", 0.16, 0.2, 0.12, -0.02 + i * 0.2, -0.52, 0.11));
   for (const [x, y] of [[0.35, 0.35], [0.62, 0.12]]) {
@@ -200,7 +168,6 @@ const reedJetty: Draw = (rng) => {
   out.push(...reeds(-0.72, 0.72, rng, 12, 0.7), ...reeds(0.78, 0.68, rng, 9, 0.55), ...reeds(-0.82, -0.72, rng, 7, 0.45));
   return out;
 };
-/** The boardwalk from the gate, a frame of drying fish, baskets. */
 const reedWalk: Draw = (rng) => {
   const out = marsh(rng, [[-0.66, 0.5, 0.24], [0.68, -0.55, 0.2]]);
   for (let i = 0; i < 12; i++) out.push(box(pick(rng, ["grey", "greyB"]), 0.56, 0.15, 0.06, (rng() - 0.5) * 0.04, -0.92 + i * 0.167, 0.02));
@@ -208,7 +175,6 @@ const reedWalk: Draw = (rng) => {
   out.push(rod([-0.86, -0.3, 0.64], [-0.38, -0.3, 0.64], 0.018, 0.018, "greyD", 5));
   for (let i = 0; i < 4; i++) out.push(rock("fish", -0.77 + i * 0.11, -0.3, 0.5, 0.035, 0.025, 0.1, rng, 0.1, 1));
   out.push(cyl("reedB", 0.11, 0.2, 0.55, 0.38, 0.02, 10, 0.16), cyl("flax", 0.14, 0.03, 0.55, 0.38, 0.21, 10), cyl("reedB", 0.09, 0.16, 0.76, 0.16, 0.02, 10, 0.13), cyl("clay", 0.11, 0.03, 0.76, 0.16, 0.17, 10), ...reeds(0.78, 0.76, rng, 9, 0.5), ...lamp(-0.6, 0.45, "greyD"));
-  // mooring posts with their rope along the planks, fish on the frame, sheaves and jars
   for (const x of [-0.34, 0.34]) for (const y of [-0.8, -0.2, 0.4, 0.86]) out.push(cyl("greyD", 0.035, 0.2, x, y, 0, 7), cyl("rope", 0.042, 0.03, x, y, 0.14, 7));
   for (const x of [-0.34, 0.34]) for (const [a, b] of [[-0.8, -0.2], [0.4, 0.86]]) out.push(rod([x, a, 0.16], [x, b, 0.16], 0.01, 0.01, "rope", 4));
   for (const x of [-0.82, -0.42]) out.push(rod([x, -0.62, 0], [x, -0.62, 0.5], 0.024, 0.022, "greyD", 6));
@@ -217,21 +183,18 @@ const reedWalk: Draw = (rng) => {
   out.push(...sheaf(0.72, -0.14, 0, 0.5, rng, 0.05), ...sheaf(0.56, -0.02, 0, 0.42, rng, -0.04), ...jar(-0.62, 0.02, 0, 0.8), ...jar(-0.8, 0.14, 0, 0.6, "clayC"));
   return out;
 };
-/** The hearth: a round of planks, a pot, bundles to sit on. */
 const reedFire: Draw = (rng) => {
   const out = marsh(rng, [[0.74, 0.74, 0.18]]);
   for (let i = 0; i < 11; i++) { const x = -0.75 + i * 0.15, h = Math.sqrt(Math.max(0.05, 0.8 ** 2 - x * x)); out.push(box(pick(rng, ["grey", "greyB"]), 0.14, h * 2, 0.06, x, 0, 0.02)); }
   out.push(...fire(0, 0, 0.08, rng));
   for (const [x, y, a] of [[-0.52, 0, 0], [0.1, 0.52, 1], [0.52, -0.06, 0]]) out.push(rod(a ? [x - 0.2, y, 0.17] : [x, y - 0.2, 0.17], a ? [x + 0.2, y, 0.17] : [x, y + 0.2, 0.17], 0.09, 0.09, "reed", 9));
   out.push(...jar(-0.4, -0.45, 0.08, 0.7), ...reeds(-0.8, 0.8, rng, 8, 0.55));
-  // the pot on its crane, fish smoking, a mat, the stakes of the platform
   for (const s of [-1, 1]) out.push(rod([s * 0.3, -0.04, 0.08], [s * 0.27, 0, 0.66], 0.022, 0.02, "greyD", 5));
   out.push(rod([-0.32, 0, 0.64], [0.32, 0, 0.64], 0.016, 0.016, "greyD", 5), rod([0, 0, 0.64], [0, 0, 0.46], 0.006, 0.006, "rope", 4), ...jar(0, 0, 0.3, 0.45, "clayB"));
   for (const x of [-0.18, 0.18]) out.push(rock("fish", x, 0, 0.52, 0.03, 0.022, 0.09, rng, 0.05, 1));
   for (let i = 0; i < 6; i++) out.push(box(i % 2 ? "reed" : "reedB", 0.07, 0.34, 0.018, 0.18 + i * 0.072, -0.48, 0.08));
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.26; out.push(cyl("greyD", 0.036, 0.15, Math.cos(a) * 0.82, Math.sin(a) * 0.82, 0, 7)); }
   out.push(cyl("reedB", 0.09, 0.16, 0.6, 0.42, 0.08, 10, 0.13), cyl("flax", 0.11, 0.03, 0.6, 0.42, 0.23, 10), ...sheaf(0.82, -0.62, 0, 0.55, rng, 0.06));
-  // the windbreak of bound reeds round the back
   const arc = (i: number, z: number): Vec3 => [Math.cos((0.14 + i * 0.03) * Math.PI) * 0.9, Math.sin((0.14 + i * 0.03) * Math.PI) * 0.9, z];
   for (let i = 0; i <= 24; i++) out.push(rod(arc(i, 0), arc(i, 0.5 + Math.sin((i / 24) * Math.PI) * 0.22 + (i % 2) * 0.05), 0.04, 0.034, i % 2 ? "reed" : "reedC", 6));
   for (let i = 0; i < 24; i++) for (const z of [0.16, 0.4]) out.push(rod(arc(i, z), arc(i + 1, z), 0.05, 0.05, "reedD", 5));
@@ -239,10 +202,8 @@ const reedFire: Draw = (rng) => {
   return out;
 };
 
-// ---------- forest folk ----------
 
 const forestGround = (rng: Rng): Primitive[] => ground(rng, "moss", ["mossB", "mossB", "moss", "earth"]);
-/** Beaten earth where they work. */
 const beaten = (rng: Rng, rx: number, ry: number): Primitive[] => Array.from({ length: 14 }, (_, i) => flat(i % 4 ? "earth" : "earthB", 0.22 + rng() * 0.1, 0.014 + i * 0.0002, 0.004, 9, (rng() - 0.5) * 2 * (rx - 0.25), (rng() - 0.5) * 2 * (ry - 0.25)));
 /** A steep roof of mossy shakes, ridge along y from y0 to y1: half width `w`, eaves at z, ridge at z + h. */
 function steep(rng: Rng, y0: number, y1: number, w: number, z: number, h: number, nk = 6, tones: readonly string[] = ["shake", "shake", "shakeB", "shakeC"], barge = "logD"): Primitive[] {
@@ -273,13 +234,11 @@ const forestLogs: Draw = (rng) => {
 const forestResin: Draw = (rng) => {
   const out = [...forestGround(rng), ...beaten(rng, 0.95, 0.85), ...shelter(rng, -0.6, 1.3, 0.32, 0.48, 0.64, 0.32)];
   for (const [x, y] of [[-0.3, 0.3], [0.05, 0.4], [0.4, 0.28]]) out.push(cyl("log", 0.14, 0.3, x, y, 0, 11, 0.13), cyl("iron", 0.148, 0.025, x, y, 0.07, 11), cyl("iron", 0.142, 0.025, x, y, 0.22, 11), cyl("amber", 0.11, 0.015, x, y, 0.3, 11));
-  // the kettle on its fire
   out.push(...fire(-0.45, -0.48, 0.02, rng));
   for (const a of [0, 2.1, 4.2]) out.push(rod([-0.45 + Math.cos(a) * 0.32, -0.48 + Math.sin(a) * 0.32, 0], [-0.45, -0.48, 0.74], 0.024, 0.02, "logD", 5));
   out.push(cyl("iron", 0.11, 0.17, -0.45, -0.48, 0.3, 11, 0.16), cyl("amberB", 0.14, 0.02, -0.45, -0.48, 0.46, 11), ...bucket(0.2, -0.45, 0, 1.1), ...bucket(0.45, -0.55, 0, 1), ...bucket(0.38, -0.3, 0, 0.9, "amberB"));
   return out;
 };
-/** The splitting place: a trestle with a trunk and its saw, split wood, tools. */
 const forestSaw: Draw = (rng) => {
   const out = [...forestGround(rng), ...beaten(rng, 0.95, 0.85), ...shelter(rng, -0.55, 1.3, 0.34, 0.44, 0.62, 0.3)];
   for (const x of [-0.55, 0.3]) for (const s of [-1, 1]) out.push(beam("logD", [x, -0.42 + s * 0.2, 0], [x, -0.42 - s * 0.06, 0.36], 0.06));
@@ -287,7 +246,6 @@ const forestSaw: Draw = (rng) => {
   for (let i = 0; i < 14; i++) out.push(box(i % 2 ? "cut" : "cutB", 0.28, 0.09, 0.08, -0.14 + (rng() - 0.5) * 0.1 + (i % 4) * 0.17 - 0.2, 0.34 + (rng() - 0.5) * 0.12, Math.floor(i / 5) * 0.085, (rng() - 0.5) * 0.3));
   return out;
 };
-/** A pine; `tap`: its bark cut in chevrons, a bucket under them. */
 export function pine(x: number, y: number, s: number, rng: Rng, tap = false): Primitive[] {
   const out: Primitive[] = [rod([x, y, 0], [x, y, 1.2 * s], 0.11 * s, 0.05 * s, "logB", 8)];
   const low = tap ? 0.75 : 0.4;
@@ -299,11 +257,9 @@ export function pine(x: number, y: number, s: number, rng: Rng, tap = false): Pr
   return out;
 }
 const stump = (x: number, y: number, r: number): Primitive[] => [cyl("logB", r * 1.15, 0.1, x, y, 0, 9, r), cyl("logB", r, 0.1, x, y, 0.1, 9, r * 0.92), cyl("cut", r * 0.8, 0.012, x, y, 0.2, 9), cyl("cutB", r * 0.35, 0.004, x, y, 0.212, 9)];
-/** The cutting: stumps, a felled trunk, the axe in one. */
 const forestCut: Draw = (rng) => {
   const out = [...forestGround(rng), ...stump(-0.55, 0.45, 0.17), ...stump(0.6, 0.58, 0.14), ...stump(0.45, -0.55, 0.19), ...stump(-0.7, -0.62, 0.12)];
   out.push(...log([-0.75, -0.14, 0.13], [0.72, 0.1, 0.13], 0.13), rod([0.45, -0.55, 0.21], [0.66, -0.66, 0.52], 0.022, 0.022, "cut", 5), box("iron", 0.14, 0.04, 0.1, 0.44, -0.55, 0.21, -0.45), ...pine(-0.05, 0.68, 0.62, rng));
-  // the rounds just sawn, the two-man saw, brush, mossy stones
   for (const [x, y, z] of [[-0.22, -0.45, 0], [-0.02, -0.52, 0], [-0.12, -0.48, 0.14]]) out.push(cyl("logB", 0.11, 0.14, x, y, z, 10), cyl("cut", 0.085, 0.008, x, y, z + 0.14, 10), cyl("cutB", 0.035, 0.004, x, y, z + 0.148, 8));
   out.push(box("iron", 0.52, 0.02, 0.07, -0.2, 0.01, 0.25, 0.16), rod([-0.46, -0.03, 0.25], [-0.46, -0.03, 0.4], 0.018, 0.018, "cut", 5), rod([0.06, 0.05, 0.25], [0.06, 0.05, 0.4], 0.018, 0.018, "cut", 5));
   for (let i = 0; i < 9; i++) out.push(rod([0.66 + rng() * 0.16, 0.24 + rng() * 0.2, 0.02 + i * 0.012], [0.42 + rng() * 0.2, 0.5 + rng() * 0.2, 0.05 + i * 0.012], 0.014, 0.008, i % 3 ? "logD" : "pine", 4));
@@ -311,15 +267,12 @@ const forestCut: Draw = (rng) => {
   for (let i = 0; i < 16; i++) out.push(box("cut", 0.06, 0.035, 0.012, 0.3 + rng() * 0.45, -0.8 + rng() * 0.45, 0.012, rng() * 3));
   return out;
 };
-/** The tapped pines. */
 const forestTaps: Draw = (rng) => [...forestGround(rng), ...beaten(rng, 0.5, 0.6), ...pine(-0.45, 0.42, 0.82, rng, true), ...pine(0.5, 0.05, 0.72, rng, true), ...stump(0.45, -0.55, 0.14), ...bucket(-0.55, -0.55, 0, 1.1), ...bucket(-0.3, -0.62, 0, 0.9), rock("mossB", -0.7, -0.2, 0.06, 0.16, 0.13, 0.1, rng, 0.25, 1)];
-/** The yard from the gate: rounds of wood underfoot, a sled of logs. */
 const forestYard: Draw = (rng) => {
   const out = [...forestGround(rng), ...Array.from({ length: 12 }, (_, i) => flat(i % 3 ? "earth" : "earthB", 0.34, 0.014 + i * 0.0002, 0.004, 9, (rng() - 0.5) * 0.16, -0.82 + i * 0.15))];
   for (let i = 0; i < 9; i++) out.push(cyl("cutB", 0.09, 0.03, (i % 2 ? 0.11 : -0.11), -0.86 + i * 0.215, 0.012, 9), cyl("cut", 0.06, 0.008, (i % 2 ? 0.11 : -0.11), -0.86 + i * 0.215, 0.042, 9));
   for (const x of [0.5, 0.82]) out.push(beam("logD", [x, -0.35, 0.06], [x, 0.42, 0.06], 0.07), beam("logD", [x, -0.35, 0.06], [x, -0.5, 0.22], 0.07));
   out.push(...pile(0.66, 0.05, 0.66, "y", 2, 0.11, 0.1), ...lamp(-0.62, 0.45), ...stump(-0.62, -0.5, 0.14), ...bucket(-0.68, -0.2, 0));
-  // the ropes of the sled, a frame of hung pelts, split wood, a young pine
   for (const x of [0.5, 0.82]) out.push(rod([x, -0.5, 0.22], [0.66, -0.78, 0.04], 0.01, 0.01, "rope", 4));
   for (const y of [-0.06, 0.36]) out.push(rod([-0.86, y, 0], [-0.86, y, 0.56], 0.028, 0.024, "logD", 6));
   out.push(rod([-0.86, -0.1, 0.52], [-0.86, 0.4, 0.52], 0.018, 0.018, "logD", 5), box("cutB", 0.025, 0.28, 0.28, -0.86, 0.15, 0.2), box("earth", 0.035, 0.16, 0.18, -0.86, 0.15, 0.25));
@@ -331,7 +284,6 @@ const forestFire: Draw = (rng) => {
   out.push(...log([-0.56, -0.3, 0.11], [-0.56, 0.3, 0.11], 0.11), ...log([-0.28, 0.56, 0.11], [0.32, 0.56, 0.11], 0.11, "logB"), ...log([0.56, -0.26, 0.11], [0.56, 0.3, 0.11], 0.11));
   for (const s of [-1, 1]) out.push(rod([s * 0.3, -0.02, 0], [s * 0.26, 0, 0.56], 0.024, 0.022, "logD", 5));
   out.push(rod([-0.3, 0, 0.55], [0.3, 0, 0.55], 0.018, 0.018, "logD", 5), cyl("iron", 0.08, 0.13, 0, 0, 0.34, 10, 0.11), ...stump(0.7, 0.7, 0.14), ...pile(-0.55, 0.74, 0.4, "x", 2, 0.085));
-  // bark seats, the game smoking on its frame, the axe, bowls and a lantern
   for (const [x, y] of [[-0.56, 0], [0.56, 0.02]]) out.push(box("cutB", 0.12, 0.44, 0.025, x, y, 0.21));
   for (const x of [0.2, 0.7]) out.push(rod([x, -0.72, 0], [x, -0.72, 0.52], 0.022, 0.02, "logD", 5));
   out.push(rod([0.16, -0.72, 0.48], [0.74, -0.72, 0.48], 0.016, 0.016, "logD", 5));
@@ -354,7 +306,6 @@ function forestTurret(rng: Rng): Primitive[] {
   return out;
 }
 
-// ---------- shared by the last three ----------
 
 /** A lean-to roof on four posts, ridge along x from x0 past the edge. */
 function leanTo(rng: Rng, x0: number, x1: number, cy: number, w: number, z: number, h: number, tones: readonly string[], timber: string): Primitive[] {
@@ -362,27 +313,22 @@ function leanTo(rng: Rng, x0: number, x1: number, cy: number, w: number, z: numb
   for (const x of [x0 + 0.1, 0.55]) for (const s of [-1, 1]) out.push(rod([x, cy + s * (w - 0.09), 0], [x, cy + s * (w - 0.09), z + 0.1], 0.055, 0.048, timber, 6));
   return out;
 }
-/** A heap: a cone with a few lumps at its foot. */
 const heap = (x: number, y: number, r: number, h: number, role: string, rng: Rng, z = 0): Primitive[] => [
   cyl(role, r, h, x, y, z, 11, 0.015), ...Array.from({ length: 5 }, () => { const a = rng() * Math.PI * 2; return rock(role, x + Math.cos(a) * r, y + Math.sin(a) * r, z + 0.02, 0.05, 0.05, 0.04, rng, 0.3, 0); }),
 ];
 const sack = (x: number, y: number, z: number, role: string, rng: Rng, k = 1): Primitive[] => [rock(role, x, y, z + 0.11 * k, 0.12 * k, 0.11 * k, 0.13 * k, rng, 0.12, 1), cyl("rope", 0.05 * k, 0.05 * k, x, y, z + 0.22 * k, 7, 0.02)];
 const barrel = (x: number, y: number, z: number, k = 1, role = "driftB", top = "salt"): Primitive[] => [cyl(role, 0.11 * k, 0.28 * k, x, y, z, 10), cyl("iron", 0.117 * k, 0.025, x, y, z + 0.06 * k, 10), cyl("iron", 0.117 * k, 0.025, x, y, z + 0.2 * k, 10), cyl(top, 0.09 * k, 0.02, x, y, z + 0.28 * k, 10)];
 
-// ---------- high miners (their blocks: outpostsCutMine.ts) ----------
 
 const ore = (x: number, y: number, z: number, rng: Rng, k = 1): Primitive => rock(pick(rng, ["copper", "copper", "copperB", "verdigris"]), x, y, z, 0.075 * k, 0.07 * k, 0.06 * k, rng, 0.35, 0);
 
-// ---------- coast salters ----------
 
 const saltGround = (rng: Rng): Primitive[] => ground(rng, "strand", ["strandB", "strand", "strandB", "saltB"]);
 const SEAS = ["sea", "sea", "seaB", "seaC"] as const;
-/** A bleached branch or trunk. */
 const driftwood = (x: number, y: number, z: number, a: number, len: number, rng: Rng): Primitive[] => {
   const dx = (Math.cos(a) * len) / 2, dy = (Math.sin(a) * len) / 2, role = pick(rng, ["drift", "drift", "driftB"]);
   return [rod([x - dx, y - dy, z], [x + dx, y + dy, z + (rng() - 0.3) * 0.08], 0.065, 0.035, role, 7), rod([x + dx * 0.2, y + dy * 0.2, z], [x + dx * 0.5 - dy * 0.5, y + dy * 0.5 + dx * 0.5, z + 0.14], 0.03, 0.012, role, 5)];
 };
-/** The back of a salters' shed: bleached boards to the eaves and a boarded gable at the far end, under a lean-to roof. */
 function boards(x0: number, cy: number, w: number, z: number, h: number): Primitive[] {
   const y = cy + w - 0.09, x = x0 + 0.12, out: Primitive[] = [];
   for (let u = x + 0.07; u < 0.98; u += 0.14) out.push(box(Math.round(u * 7) % 2 ? "plank" : "plankC", 0.13, 0.06, z + 0.04, u, y, 0));
@@ -391,12 +337,10 @@ function boards(x0: number, cy: number, w: number, z: number, h: number): Primit
   out.push(box("flameB", 0.02, 0.14, 0.12, x - 0.035, cy, z * 0.55), box("salt", 0.02, 0.18, 0.03, x - 0.035, cy, z * 0.55 - 0.03), box("sea", 0.03, 0.05, 0.16, x - 0.035, cy + 0.14, z * 0.55 - 0.02), box("sea", 0.03, 0.05, 0.16, x - 0.035, cy - 0.14, z * 0.55 - 0.02));
   return out;
 }
-/** A tuft of marram. */
 const tuft = (x: number, y: number, rng: Rng, n = 9): Primitive[] => Array.from({ length: n }, () => {
   const u = x + (rng() - 0.5) * 0.18, v = y + (rng() - 0.5) * 0.18;
   return rod([u, v, 0], [u + (rng() - 0.5) * 0.14, v + (rng() - 0.5) * 0.14, 0.16 + rng() * 0.18], 0.013, 0.004, "marram", 4);
 });
-/** A rack of two poles with fish hung to dry. */
 const fishRack = (x: number, y: number, rng: Rng): Primitive[] => [-0.26, 0.26].flatMap((k) => [rod([x + k, y, 0], [x + k, y, 0.62], 0.028, 0.024, "driftB", 6)]).concat(
   rod([x - 0.3, y, 0.58], [x + 0.3, y, 0.58], 0.018, 0.018, "driftB", 5), ...[-0.17, -0.06, 0.05, 0.16].map((k) => rock("fish", x + k, y, 0.44, 0.035, 0.022, 0.1, rng, 0.08, 1)));
 const saltStore: Draw = (rng) => [...saltGround(rng), ...leanTo(rng, -0.7, 1.3, 0.28, 0.48, 0.62, 0.26, SEAS, "driftB"), ...boards(-0.7, 0.28, 0.48, 0.62, 0.26),
@@ -405,15 +349,12 @@ const saltStore: Draw = (rng) => [...saltGround(rng), ...leanTo(rng, -0.7, 1.3, 
   rod([0.66, -0.62, 0], [0.56, -0.3, 0.6], 0.018, 0.018, "driftB", 5), box("drift", 0.2, 0.05, 0.1, 0.66, -0.62, 0), ...lamp(-0.76, -0.66, "driftB"), ...tuft(0.82, -0.82, rng)];
 const saltDrift: Draw = (rng) => {
   const out = [...saltGround(rng), ...leanTo(rng, -0.75, 1.3, 0.3, 0.5, 0.62, 0.26, SEAS, "driftB"), ...boards(-0.75, 0.3, 0.5, 0.62, 0.26)];
-  // the stack of bleached wood under the roof
   for (let row = 0; row < 4; row++) for (let n = 0; n < 5 - row; n++) { const x = -0.18 + n * 0.19 + row * 0.095, z = 0.09 + row * 0.14; out.push(rod([x, 0.05, z], [x, 0.62, z], 0.085, 0.08, (n + row) % 2 ? "drift" : "plank", 7), rod([x, 0.05, z], [x, 0.035, z], 0.055, 0.055, "salt", 7)); }
-  // great roots set up to dry, the sawing horse and its log
   for (const [x, y, h] of [[0.66, -0.38, 1.0], [0.36, -0.68, 0.7]]) out.push(rod([x, y, 0], [x + 0.06, y, h], 0.09, 0.035, "drift", 7), rod([x + 0.02, y, h * 0.45], [x - 0.22, y - 0.04, h * 0.85], 0.045, 0.015, "drift", 6), rod([x + 0.04, y, h * 0.65], [x + 0.25, y, h * 0.95], 0.035, 0.012, "driftB", 5), cyl("driftB", 0.15, 0.08, x, y, 0, 8, 0.09));
   out.push(...[-0.66, -0.3].flatMap((x) => [rod([x - 0.09, -0.56, 0], [x + 0.09, -0.38, 0.28], 0.026, 0.026, "driftB", 5), rod([x + 0.09, -0.56, 0], [x - 0.09, -0.38, 0.28], 0.026, 0.026, "driftB", 5)]),
     rod([-0.84, -0.47, 0.28], [-0.14, -0.47, 0.28], 0.085, 0.075, "drift", 8), box("iron", 0.34, 0.012, 0.1, -0.46, -0.47, 0.38, 0.5), ...barrel(-0.8, -0.05, 0, 1), ...driftwood(-0.1, -0.8, 0.06, 0.2, 0.6, rng), ...tuft(-0.84, -0.84, rng));
   return out;
 };
-/** Where brine is boiled: flat pans on a stone hearth. */
 const saltBoil: Draw = (rng) => {
   const out = [...saltGround(rng), ...leanTo(rng, -0.6, 1.3, 0.32, 0.46, 0.66, 0.24, SEAS, "driftB"), ...boards(-0.6, 0.32, 0.46, 0.66, 0.24)];
   for (const x of [-0.24, 0.36]) out.push(box("stoneB", 0.5, 0.44, 0.16, x, 0.28, 0), box("dark", 0.18, 0.02, 0.09, x, 0.055, 0.02), box("flame", 0.1, 0.02, 0.06, x, 0.045, 0.02), box("iron", 0.54, 0.48, 0.06, x, 0.28, 0.16), box("salt", 0.46, 0.4, 0.015, x, 0.28, 0.215), ...heap(x, 0.28, 0.14, 0.11, "salt", rng, 0.22));
@@ -421,7 +362,6 @@ const saltBoil: Draw = (rng) => {
   out.push(...heap(-0.45, -0.48, 0.24, 0.26, "salt", rng), ...barrel(0.15, -0.5, 0, 1, "driftB", "brine"), ...barrel(-0.05, -0.66, 0, 0.8, "driftB", "brine"), ...pile(0.55, -0.5, 0.4, "x", 3, 0.06), rod([-0.75, -0.7, 0], [-0.62, -0.2, 0.5], 0.016, 0.016, "driftB", 5), box("iron", 0.1, 0.1, 0.03, -0.62, -0.2, 0.5), ...tuft(0.84, -0.84, rng));
   return out;
 };
-/** The salt pans: shallow basins between low walls, crusts, little heaps, a sluice fed by a little wheel, a barrow. */
 const saltPans: Draw = (rng) => {
   const out = saltGround(rng);
   for (const i of [-1, 1]) for (const j of [-1, 1]) {
@@ -432,16 +372,13 @@ const saltPans: Draw = (rng) => {
   }
   for (const v of [-0.91, 0, 0.91]) out.push(box("driftB", 0.07, 1.89, 0.075, v, 0, 0), box("driftB", 1.89, 0.07, 0.075, 0, v, 0));
   for (const x of [-0.91, -0.45, 0, 0.45, 0.91]) for (const y of [-0.91, 0.91]) out.push(rod([x, y, 0], [x, y, 0.15], 0.032, 0.026, "drift", 6), rod([y, x, 0], [y, x, 0.15], 0.032, 0.026, "drift", 6));
-  // the sluice and its wheel
   out.push(box("plankB", 0.1, 0.86, 0.04, -0.46, 0.46, 0.16), box("brine", 0.05, 0.86, 0.015, -0.46, 0.46, 0.2), ...[0.1, 0.8].map((y) => rod([-0.46, y, 0], [-0.46, y, 0.17], 0.02, 0.02, "driftB", 5)));
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; out.push(rod([-0.46, 0.93, 0.36], [-0.46 + Math.cos(a) * 0.3, 0.93, 0.36 + Math.sin(a) * 0.3], 0.018, 0.018, "driftB", 4), box("salt", 0.1, 0.03, 0.08, -0.46 + Math.cos(a) * 0.3, 0.93, 0.32 + Math.sin(a) * 0.3)); }
   out.push(rod([-0.46, 0.97, 0], [-0.46, 0.93, 0.36], 0.04, 0.035, "driftB", 6));
-  // the barrow and the rake
   out.push(box("plank", 0.34, 0.24, 0.13, 0.46, 0.02, 0.14), rock("salt", 0.46, 0.02, 0.29, 0.15, 0.1, 0.08, rng, 0.2, 1), rod([0.29, -0.07, 0.06], [0.29, 0.11, 0.06], 0.075, 0.075, "driftB", 10), rod([0.6, -0.06, 0.2], [0.84, -0.08, 0.24], 0.016, 0.016, "driftB", 5), rod([0.6, 0.1, 0.2], [0.84, 0.12, 0.24], 0.016, 0.016, "driftB", 5));
   out.push(rod([-0.8, -0.3, 0.06], [-0.1, -0.75, 0.36], 0.018, 0.018, "drift", 5), box("drift", 0.06, 0.3, 0.07, -0.8, -0.3, 0.04, 0.6));
   return out;
 };
-/** The strand: a boat keel up on its trestles, a net drying, driftwood, rocks and marram. */
 const saltBeach: Draw = (rng) => {
   const out = [...saltGround(rng), flat("brine", 0.55, 0.014, 0.006, 12, -0.45, -0.45), flat("salt", 0.6, 0.012, 0.004, 14, -0.44, -0.44)];
   const n = 8, at = (i: number, k: number): Vec3 => {
@@ -451,7 +388,6 @@ const saltBeach: Draw = (rng) => {
   for (let i = 0; i < n; i++) for (let k = 0; k < 6; k++) out.push(...face(k === 0 || k === 5 ? "salt" : k % 2 ? "seaD" : "seaB", [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], 0.03));
   for (let i = 0; i < n; i++) out.push(rod(at(i, 3), at(i + 1, 3), 0.03, 0.03, "plankC", 5), rod(at(i, 0), at(i + 1, 0), 0.022, 0.022, "driftB", 4));
   for (const x of [-0.62, 0.02]) out.push(box("driftB", 0.09, 0.66, 0.06, x, 0.4, 0.12), box("drift", 0.07, 0.07, 0.13, x, 0.18, 0), box("drift", 0.07, 0.07, 0.13, x, 0.62, 0));
-  // the net on its poles
   for (const x of [0.12, 0.86]) out.push(rod([x, -0.3, 0], [x, -0.3, 0.6], 0.026, 0.022, "driftB", 6));
   out.push(rod([0.12, -0.3, 0.57], [0.86, -0.3, 0.57], 0.014, 0.014, "drift", 5));
   for (let i = 0; i <= 7; i++) out.push(rod([0.15 + i * 0.1, -0.3, 0.57], [0.18 + i * 0.096, -0.38, 0.12], 0.006, 0.006, "rope", 4));
@@ -473,7 +409,6 @@ const saltWalk: Draw = (rng) => {
 };
 const saltFire: Draw = (rng) => {
   const out = [...saltGround(rng), flat("strandB", 0.72, 0.013, 0.004, 16), ...Array.from({ length: 12 }, (_, i) => rock(i % 2 ? "stone" : "stoneB", Math.cos(i * 0.524) * 0.34, Math.sin(i * 0.524) * 0.34, 0.05, 0.08, 0.08, 0.06, rng, 0.3, 0)), ...fire(0, 0, 0.02, rng), ...fire(0.06, 0.05, 0.1, rng)];
-  // three tall poles of driftwood and the great kettle of copper
   for (const a of [0.5, 2.6, 4.7]) out.push(rod([Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0], [-Math.cos(a) * 0.06, -Math.sin(a) * 0.06, 1.18], 0.034, 0.026, "driftB", 6));
   out.push(rod([0, 0, 1.08], [0, 0, 0.66], 0.01, 0.01, "iron", 4), cyl("copper", 0.13, 0.24, 0, 0, 0.42, 12, 0.19), cyl("iron", 0.2, 0.035, 0, 0, 0.64, 12), cyl("brine", 0.17, 0.012, 0, 0, 0.675, 12), ...[0, 1, 2].map((i) => rock("salt", i * 0.06, i * 0.04, 0.82 + i * 0.16, 0.07 + i * 0.02, 0.07 + i * 0.02, 0.06, rng, 0.15, 1)));
   out.push(...driftwood(-0.66, 0, 0.13, Math.PI / 2, 0.8, rng), ...driftwood(0.02, 0.66, 0.13, 0, 0.8, rng), ...driftwood(0.68, -0.05, 0.13, 1.7, 0.75, rng));
@@ -481,13 +416,10 @@ const saltFire: Draw = (rng) => {
   return out;
 };
 
-// ---------- dune nomads ----------
 
 const duneGround = (rng: Rng): Primitive[] => ground(rng, "sand", ["sandB", "sand", "sandC", "sandC"]);
 const rug = (x: number, y: number, w: number, d: number, a: string, b: string): Primitive[] => [box(a, w, d, 0.015, x, y, 0.004), box(b, w * 0.72, d * 0.72, 0.006, x, y, 0.019), box(a, w * 0.4, d * 0.4, 0.004, x, y, 0.025)];
-/** Pack loads: bales tied with rope, rolled cloth on top. */
 const bale = (x: number, y: number, z: number, role: string): Primitive[] => [box(role, 0.3, 0.22, 0.2, x, y, z), box("rope", 0.03, 0.235, 0.215, x - 0.07, y, z), box("rope", 0.03, 0.235, 0.215, x + 0.07, y, z)];
-/** A nomads' stall: a back of mud brick, a pitched striped cloth on four poles, its ridge along x past the house side. */
 function stall(x0: number, x1: number, cy: number, w: number, z: number, h: number, roles: readonly [string, string]): Primitive[] {
   const out: Primitive[] = [], n = Math.round((x1 - x0) / 0.2), dx = (x1 - x0) / n, y = cy + w - 0.1;
   for (let k = 0; k < 4; k++) for (let i = 0; i < 6; i++) out.push(box(BRICKS[(i + k) % 3], 0.245, 0.1, 0.125, x0 + 0.2 + i * 0.255 + (k % 2) * 0.05, y, k * 0.13));
@@ -506,7 +438,6 @@ function stall(x0: number, x1: number, cy: number, w: number, z: number, h: numb
   out.push(rod([x0 + 0.05, cy, 0], [x0 + 0.05, cy, z + h + 0.22], 0.028, 0.02, "hide", 6), ...face("cloth", [[x0 + 0.07, cy, z + h + 0.21], [x0 + 0.36, cy, z + h + 0.15], [x0 + 0.07, cy, z + h + 0.09]]));
   return out;
 }
-/** A young date palm. */
 function palm(x: number, y: number, h: number, rng: Rng): Primitive[] {
   const top: Vec3 = [x + 0.06, y, h], out: Primitive[] = [rod([x, y, 0], top, 0.065, 0.038, "hide", 7)];
   for (let i = 1; i < 6; i++) out.push(cyl("brickB", 0.072 - i * 0.005, 0.03, x + 0.01 * i, y, (h * i) / 6, 7));
@@ -523,19 +454,15 @@ const duneLoads: Draw = (rng) => [...duneGround(rng), ...stall(-0.78, 1.3, 0.22,
 const duneSacks: Draw = (rng) => [...duneGround(rng), ...stall(-0.74, 1.3, 0.24, 0.52, 0.62, 0.32, ["cloth", "clothB"]),
   ...heap(-0.35, 0.28, 0.34, 0.42, "sandB", rng), ...[[0.16, 0.42], [0.4, 0.28], [0.16, 0.12], [0.66, 0.4], [0.66, 0.12]].flatMap(([x, y]) => sack(x, y, 0, "hide", rng, 1.15)), ...sack(0.26, 0.28, 0.26, "clothB", rng), ...sack(0.62, 0.27, 0.26, "clothB", rng),
   cyl("rope", 0.12, 0.14, -0.55, -0.5, 0, 10, 0.17), cyl("sandC", 0.15, 0.03, -0.55, -0.5, 0.13, 10), cyl("rope", 0.1, 0.12, -0.24, -0.62, 0, 10, 0.14), cyl("sandC", 0.12, 0.03, -0.24, -0.62, 0.11, 10), ...bale(0.3, -0.55, 0, "clothC"),
-  // the steelyard on its tripod
   ...[0, 2.1, 4.2].map((a) => rod([0.7 + Math.cos(a) * 0.17, -0.62 + Math.sin(a) * 0.17, 0], [0.7, -0.62, 0.6], 0.018, 0.016, "hide", 5)), rod([0.52, -0.62, 0.6], [0.88, -0.62, 0.6], 0.012, 0.012, "iron", 4), ...[0.54, 0.86].flatMap((x) => [rod([x, -0.62, 0.6], [x, -0.62, 0.36], 0.006, 0.006, "rope", 4), cyl("copper", 0.08, 0.025, x, -0.62, 0.34, 9)])];
 const duneBricks: Draw = (rng) => {
   const out = [...duneGround(rng), ...stall(-0.72, 1.3, 0.34, 0.48, 0.6, 0.32, ["clothC", "clothB"]), ...blocksOf(-0.1, 0.42, 5, 3, ["brick", "brickB", "brickC"], rng), ...blocksOf(0.66, 0.2, 2, 2, ["brickC", "brick"], rng)];
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) out.push(box(pick(rng, ["brick", "brickC"]), 0.19, 0.12, 0.07, -0.66 + i * 0.24, -0.72 + j * 0.19, 0), box("brickB", 0.13, 0.015, 0.008, -0.66 + i * 0.24, -0.72 + j * 0.19, 0.07));
-  // the mould, the trough of mud and the shovel
   out.push(box("hide", 0.36, 0.28, 0.09, 0.66, -0.52, 0), box("brickB", 0.3, 0.22, 0.015, 0.66, -0.52, 0.09), box("water", 0.1, 0.09, 0.005, 0.7, -0.5, 0.105), rod([0.56, -0.78, 0.03], [0.8, -0.5, 0.34], 0.016, 0.016, "hide", 5), box("iron", 0.12, 0.09, 0.02, 0.55, -0.79, 0.02, 0.85), ...jar(-0.84, -0.4, 0, 0.9));
   return out;
 };
-/** The quarry: an outcrop cut in steps, squared blocks on rollers, the sheer legs lifting one. */
 const duneQuarry: Draw = (rng) => {
   const out = duneGround(rng);
-  // the face of the quarry: tall benches of warm rock in bands
   for (const [x, y, w, d, z] of [[-0.56, 0.68, 0.76, 0.5, 1.2], [0.14, 0.72, 0.62, 0.42, 0.86], [0.68, 0.68, 0.46, 0.48, 0.5], [-0.66, 0.26, 0.56, 0.34, 0.62], [-0.68, -0.08, 0.5, 0.3, 0.28]]) {
     out.push(box("brickC", w, d, z, x, y, 0), box("sandC", w - 0.04, d - 0.04, 0.04, x, y, z));
     for (let v = 0.2; v < z - 0.05; v += 0.24) out.push(box(Math.round(v * 10) % 4 ? "brick" : "brickB", w + 0.012, d + 0.012, 0.07, x, y, v));
@@ -543,20 +470,17 @@ const duneQuarry: Draw = (rng) => {
   for (const [x, y, z] of [[-0.72, 0.72, 1.3], [0.2, 0.82, 0.96], [0.8, 0.42, 0.1]]) out.push(rock("sandC", x, y, z, 0.2, 0.16, 0.14, rng, 0.3, 0));
   for (const y of [-0.64, -0.4, -0.16]) out.push(rod([-0.74, y, 0.05], [-0.14, y, 0.05], 0.05, 0.05, "hide", 8));
   out.push(box("sandC", 0.44, 0.6, 0.3, -0.45, -0.4, 0.1), box("cloth", 0.46, 0.05, 0.02, -0.45, -0.5, 0.39), rod([-0.45, -0.1, 0.25], [-0.05, 0.02, 0.06], 0.012, 0.012, "rope", 4), ...blocksOf(0.56, -0.66, 3, 3, ["sandC", "block"], rng));
-  // the sheer legs and the block on the hook, the hauler's shade
   for (const [x, y] of [[-0.02, -0.2], [0.72, -0.2], [0.35, 0.34]]) out.push(rod([x, y, 0], [0.35, -0.04, 1.4], 0.045, 0.034, "hide", 6));
   out.push(rod([0.28, -0.04, 1.32], [0.42, -0.04, 1.32], 0.085, 0.085, "brickB", 10), rod([0.35, -0.06, 1.3], [0.35, -0.1, 0.66], 0.012, 0.012, "rope", 4), box("sandC", 0.36, 0.3, 0.26, 0.35, -0.1, 0.4), box("rope", 0.04, 0.32, 0.27, 0.35, -0.1, 0.4), ...pennant(0.35, -0.04, 1.4, 0.3, "hide", "indigo"), ...jar(0.1, -0.74, 0, 0.75), box("iron", 0.14, 0.09, 0.09, -0.1, -0.64, 0.02), rod([-0.1, -0.64, 0.08], [0.02, -0.42, 0.04], 0.016, 0.016, "hide", 5));
   return out;
 };
 const dunePit: Draw = (rng) => {
   const out = [...duneGround(rng), ...heap(-0.52, 0.52, 0.44, 0.52, "sandB", rng), ...heap(0.56, 0.56, 0.34, 0.36, "clothC", rng), ...heap(0.66, -0.3, 0.26, 0.26, "sandC", rng)];
-  // the timbered pit, its ladder and windlass
   out.push(box("dark", 0.5, 0.42, 0.012, 0.06, 0.12, 0.012), ...[-1, 1].flatMap((k) => [box("hide", 0.62, 0.07, 0.09, 0.06, 0.12 + k * 0.245, 0), box("hide", 0.07, 0.5, 0.09, 0.06 + k * 0.28, 0.12, 0)]));
   for (const k of [-0.08, 0.08]) out.push(rod([-0.08 + k, 0.02, 0.01], [-0.08 + k, -0.06, 0.34], 0.015, 0.015, "brickB", 5));
   for (let i = 0; i < 3; i++) out.push(rod([-0.16, -0.005 - i * 0.022, 0.08 + i * 0.09], [0, -0.005 - i * 0.022, 0.08 + i * 0.09], 0.01, 0.01, "brickB", 4));
   for (const x of [-0.24, 0.38]) out.push(rod([x, 0.12, 0], [x, 0.12, 0.62], 0.035, 0.03, "hide", 6));
   out.push(rod([-0.24, 0.12, 0.58], [0.46, 0.12, 0.58], 0.04, 0.04, "brickB", 8), rod([0.46, 0.12, 0.58], [0.46, 0.12, 0.44], 0.012, 0.012, "iron", 4), rod([0.14, 0.12, 0.56], [0.14, 0.12, 0.28], 0.008, 0.008, "rope", 4), cyl("rope", 0.06, 0.1, 0.14, 0.12, 0.19, 9, 0.085), cyl("sandC", 0.075, 0.02, 0.14, 0.12, 0.28, 9));
-  // the sieve and the sledge of sacks
   for (const x of [0.24, 0.6]) out.push(beam("hide", [x, -0.76, 0], [x, -0.46, 0.42], 0.045));
   for (let i = 0; i < 5; i++) out.push(beam("rope", [0.24, -0.72 + i * 0.06, 0.06 + i * 0.084], [0.6, -0.72 + i * 0.06, 0.06 + i * 0.084], 0.018));
   out.push(...heap(0.42, -0.54, 0.2, 0.16, "sandC", rng), box("hide", 0.6, 0.34, 0.05, -0.52, -0.56, 0.05), ...[-1, 1].map((k) => rod([-0.86, -0.56 + k * 0.18, 0.03], [-0.18, -0.56 + k * 0.18, 0.03], 0.028, 0.028, "brickB", 6)), ...sack(-0.66, -0.56, 0.1, "clothB", rng), ...sack(-0.42, -0.56, 0.1, "hide", rng), ...sack(-0.54, -0.56, 0.3, "block", rng), rod([-0.2, -0.56, 0.08], [0.06, -0.62, 0.02], 0.009, 0.009, "rope", 4), ...jar(-0.84, -0.1, 0, 0.9));
@@ -564,7 +488,6 @@ const dunePit: Draw = (rng) => {
 };
 const duneWell: Draw = (rng) => {
   const out = [...duneGround(rng), flat("block", 0.56, 0.02, 0.014, 12, 0, 0.3), cyl("brickB", 0.34, 0.26, 0, 0.3, 0, 12), ...Array.from({ length: 12 }, (_, i) => box(i % 2 ? "brick" : "brickC", 0.19, 0.09, 0.07, Math.cos(i * 0.524) * 0.32, 0.3 + Math.sin(i * 0.524) * 0.32, 0.25, i * 0.524 + Math.PI / 2)), cyl("water", 0.26, 0.01, 0, 0.3, 0.29, 12)];
-  // its little tent roof on four posts
   for (const x of [-0.4, 0.4]) for (const y of [-0.1, 0.7]) out.push(rod([x, y, 0], [x, y, 0.8], 0.032, 0.028, "hide", 6));
   const c: Vec3 = [0, 0.3, 1.18], ring: Vec3[] = [[-0.52, -0.22, 0.78], [0, -0.22, 0.78], [0.52, -0.22, 0.78], [0.52, 0.3, 0.78], [0.52, 0.82, 0.78], [0, 0.82, 0.78], [-0.52, 0.82, 0.78], [-0.52, 0.3, 0.78]];
   ring.forEach((a, i) => { const b = ring[(i + 1) % 8]; out.push(...face(i % 2 ? "clothB" : "indigo", [a, b, c]), rod(a, b, 0.022, 0.022, "indigo", 4), rod(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.69], 0.006, 0.02, "clothC", 4)); });
@@ -575,7 +498,6 @@ const duneWell: Draw = (rng) => {
 const duneFire: Draw = (rng) => {
   const out = [...duneGround(rng), ...rug(-0.58, 0, 0.42, 0.9, "cloth", "clothC"), ...rug(0.58, 0, 0.42, 0.9, "indigo", "clothB"), ...rug(0, 0.62, 0.7, 0.4, "clothC", "cloth"), ...fire(0, 0, 0.02, rng)];
   for (const [x, y, r] of [[-0.64, 0.2, "clothB"], [-0.66, -0.2, "indigo"], [0.64, -0.16, "cloth"], [0.66, 0.24, "clothC"], [0.12, 0.68, "indigo"], [-0.2, 0.68, "clothB"]] as const) out.push(rock(r, x, y, 0.09, 0.14, 0.12, 0.07, rng, 0.1, 1));
-  // the wind screen of striped cloth, the tea on its low table, a palm
   for (let i = 0; i < 6; i++) out.push(...face(i % 2 ? "clothB" : "cloth", [[-0.72 + i * 0.22, 0.9, 0.06], [-0.5 + i * 0.22, 0.9, 0.06], [-0.5 + i * 0.22, 0.9, 0.48], [-0.72 + i * 0.22, 0.9, 0.48]], 0.02));
   for (let i = 0; i <= 3; i++) out.push(rod([-0.72 + i * 0.44, 0.91, 0], [-0.72 + i * 0.44, 0.91, 0.58], 0.022, 0.018, "hide", 5), rock("indigo", -0.72 + i * 0.44, 0.91, 0.6, 0.03, 0.03, 0.035, rng, 0.05, 0));
   out.push(cyl("hide", 0.04, 0.1, 0.34, -0.5, 0, 8), cyl("block", 0.17, 0.025, 0.34, -0.5, 0.1, 10), cyl("copper", 0.07, 0.1, 0.34, -0.5, 0.125, 9, 0.04), rod([0.36, -0.52, 0.2], [0.45, -0.58, 0.27], 0.012, 0.007, "copper", 5), cyl("copper", 0.025, 0.04, 0.23, -0.47, 0.125, 7), cyl("copper", 0.025, 0.04, 0.4, -0.4, 0.125, 7),
@@ -583,7 +505,6 @@ const duneFire: Draw = (rng) => {
   return out;
 };
 
-/** Every block of the outposts. */
 export const OUTPOST_BLOCKS: Readonly<Record<string, Draw>> = {
   reedClay, reedSheaves, reedWood, reedPit, reedJetty, reedWalk, reedFire,
   forestLogs, forestResin, forestSaw, forestCut, forestTaps, forestYard, forestFire,
@@ -593,7 +514,6 @@ export const OUTPOST_BLOCKS: Readonly<Record<string, Draw>> = {
   ...MINE_BLOCKS,
 };
 
-// ---------- what makes a people ----------
 
 export interface OutpostStyle {
   turret: Draw;
@@ -604,7 +524,6 @@ export interface OutpostStyle {
   way(rng: Rng, square: boolean, spot: () => number, alongX: boolean): Primitive[];
   /** A stretch of fence along x from x0 to x1 at y = 0, any length. */
   fence(rng: Rng, x0: number, x1: number): Primitive[];
-  /** The post where the fence turns, outward or inward. */
   post: Draw;
   /** The gate, two tiles wide about (0, 0). */
   gate: Draw;
@@ -620,18 +539,15 @@ export function outpostGround(style: OutpostStyle, what: "open" | "path" | "squa
   return out;
 }
 
-/** Stakes side by side, `step` apart. */
 function stakes(x0: number, x1: number, step: number, one: (x: number, i: number) => Primitive[]): Primitive[] {
   const n = Math.max(1, Math.round((x1 - x0) / step)), w = (x1 - x0) / n;
   return Array.from({ length: n }, (_, i) => one(x0 + (i + 0.5) * w, i)).flat();
 }
 
-// reed fishers
 
 
 const REED_STYLE: OutpostStyle = {
-  // a deck on stilts under the house, two steps down from its door
-  // a lookout on tall stilts: a woven store between its legs, the railed deck, two roofs of reed
+  // a deck on stilts under the house, two steps down from its door a lookout on tall stilts: a woven store between its legs, the railed deck, two roofs of reed
   turret(rng) {
     const out: Primitive[] = [];
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([i * 0.4, j * 0.4, 0], [i * 0.31, j * 0.31, 1.62], 0.065, 0.055, "greyD", 7), rod([i * 0.32, j * 0.32, 1.6], [i * 0.32, j * 0.32, 2.2], 0.038, 0.038, "greyD", 6));
@@ -651,7 +567,6 @@ const REED_STYLE: OutpostStyle = {
     if (roll < 0.12) return reeds(spot() * 0.6, spot() * 0.6, rng, 7, 0.4);
     return roll < 0.2 ? [flat("water", 0.3, 0.014, 0.008, 11, spot() * 0.4, spot() * 0.4), flat("waterB", 0.1, 0.025, 0.004, 9, 0, 0)] : [];
   },
-  // planks on the mud, across the way
   way(rng, square, spot, alongX) {
     const planks = Array.from({ length: 6 }, (_, i) => box(pick(rng, ["grey", "grey", "greyB"]), square ? 0.99 : 0.82, 0.145, 0.04, square ? 0 : spot() * 0.06, -0.417 + i * 0.167, 0.01));
     return alongX && !square ? turned(planks, Math.PI / 2) : planks;
@@ -671,7 +586,6 @@ const REED_STYLE: OutpostStyle = {
   },
 };
 
-// forest folk
 
 const FOREST_STYLE: OutpostStyle = {
   turret: forestTurret,
@@ -687,7 +601,6 @@ const FOREST_STYLE: OutpostStyle = {
     if (square) {
       for (let i = 0; i < 9; i++) { const x = ((i % 3) - 1) * 0.33 + spot() * 0.08, y = (Math.floor(i / 3) - 1) * 0.33 + spot() * 0.08; out.push(cyl("cutB", 0.13, 0.02, x, y, 0.012, 9), cyl("cut", 0.085, 0.006, x, y, 0.032, 9)); }
     } else {
-      // a continuous way of beaten earth, rounds of wood to step on
       for (let i = 0; i < 4; i++) out.push(flat("earthB", 0.1 + rng() * 0.08, 0.017 + i * 0.0002, 0.003, 8, spot(), spot()));
       for (let i = 0; i < 2; i++) out.push(cyl("cutB", 0.11, 0.02, (i - 0.5) * 0.3, -0.25 + i * 0.5, 0.018, 9), cyl("cut", 0.07, 0.006, (i - 0.5) * 0.3, -0.25 + i * 0.5, 0.038, 9));
     }
@@ -703,7 +616,6 @@ const FOREST_STYLE: OutpostStyle = {
   },
 };
 
-// high miners
 
 /** Courses of squared pieces along a side from s0 to s1, joints shifted every other course. */
 function courses(at: (s: number, z: number) => Vec3, s0: number, s1: number, z0: number, z1: number, h: number, len: number, roles: readonly string[], seed: number, r: number): Primitive[] {
@@ -717,7 +629,6 @@ function courses(at: (s: number, z: number) => Vec3, s0: number, s1: number, z0:
   return out;
 }
 const MINE_STYLE: OutpostStyle = {
-  // the headframe over the shaft: stone collar, four legs under the wheels and their slate cap, the bucket on its rope
   turret() {
     const out: Primitive[] = [box("roughB", 0.94, 0.94, 0.14, 0, 0, 0), box("roughC", 0.8, 0.8, 0.14, 0, 0, 0.14), box("dark", 0.56, 0.56, 0.02, 0, 0, 0.28),
       ...courses((s, z) => [s, -0.41, z], -0.4, 0.4, 0.14, 0.28, 0.14, 0.2, ["rough", "roughB"], 0, 0.07)];
@@ -748,7 +659,6 @@ const MINE_STYLE: OutpostStyle = {
     for (let i = 0; i < 9; i++) out.push(box(pick(rng, ["roughB", "rough"]), square ? 0.3 : 0.24, square ? 0.3 : 0.22, 0.015, ((i % 3) - 1) * (square ? 0.33 : 0.27) + spot() * 0.04, (Math.floor(i / 3) - 1) * 0.33 + spot() * 0.04, 0.01, (rng() - 0.5) * 0.3));
     return out;
   },
-  // a dry stone wall under a rail of timber
   fence(rng, x0, x1) {
     const out = courses((s, z) => [s, 0, z], x0, x1, 0, 0.3, 0.1, 0.19, ["rough", "roughB", "roughC", "rough"], Math.floor(rng() * 4), 0.085);
     out.push(rod([x0, 0, 0.42], [x1, 0, 0.42], 0.028, 0.028, "timberB", 5), ...stakes(x0, x1, 0.5, (x) => [rod([x, 0, 0.28], [x, 0, 0.46], 0.035, 0.035, "timber", 5)]));
@@ -763,17 +673,14 @@ const MINE_STYLE: OutpostStyle = {
         box("flameB", 0.09, 0.09, 0.11, x, -0.2, 0.5), box("iron", 0.14, 0.14, 0.03, x, -0.2, 0.61), box("iron", 0.06, 0.1, 0.03, x, -0.14, 0.64));
     }
     out.push(box("timberB", 1.72, 0.2, 0.15, 0, 0, 1.44), ...[-1, 1].flatMap((k) => range7.flatMap((i) => sheet(["slate", "slateB", "slateC"][(i + (k > 0 ? 1 : 0)) % 3], [[-0.98 + i * 0.28, k * 0.24, 1.57], [-0.71 + i * 0.28, k * 0.24, 1.57], [-0.71 + i * 0.28, 0, 1.8], [-0.98 + i * 0.28, 0, 1.8]], 0.045) ?? [])), rod([-1.02, 0, 1.82], [1.02, 0, 1.82], 0.04, 0.04, "slateD", 5),
-      // the sign of the crossed picks, hung under the beam
       ...[-0.2, 0.2].map((x) => rod([x, 0, 1.44], [x, 0, 1.3], 0.009, 0.009, "iron", 4)), box("timber", 0.56, 0.06, 0.34, 0, 0, 0.97), box("copperB", 0.48, 0.02, 0.27, 0, -0.035, 1.005),
       rod([-0.14, -0.06, 1.04], [0.14, -0.06, 1.24], 0.02, 0.02, "iron", 4), rod([0.14, -0.06, 1.04], [-0.14, -0.06, 1.24], 0.02, 0.02, "iron", 4), ore(0, 0, 1.9, rng, 1.4));
     return out;
   },
 };
 
-// coast salters
 
 const SALT_STYLE: OutpostStyle = {
-  // a wind mill drawing brine: a tower of boards, a blue cap, white sails
   turret() {
     const h = 1.75, out: Primitive[] = [box("tar", 0.8, 0.8, 0.08, 0, 0, 0), cyl("stoneB", 0.42, 0.24, 0, 0, 0.08, 8), cyl("plankC", 0.38, h, 0, 0, 0.3, 8, 0.27), ...[0.75, 1.3, 1.9].map((z) => cyl("driftB", 0.4 - z * 0.055, 0.07, 0, 0, z, 8)),
       box("sea", 0.2, 0.05, 0.4, 0, -0.38, 0.1), box("salt", 0.26, 0.04, 0.05, 0, -0.38, 0.5), box("flameB", 0.13, 0.05, 0.18, 0, -0.32, 1.02), cyl("plankB", 0.36, 0.08, 0, 0, h + 0.3, 8), ...cone(["sea", "seaB"], 0, 0, h + 0.38, 0.4, 0.55, 8, "salt")];
@@ -792,14 +699,11 @@ const SALT_STYLE: OutpostStyle = {
     if (roll < 0.16) return driftwood(spot() * 0.3, spot() * 0.3, 0.05, rng() * 3, 0.5, rng);
     return roll < 0.22 ? [flat("salt", 0.22, 0.012, 0.004, 9, spot() * 0.4, spot() * 0.4)] : [];
   },
-  // grey boards on the sand
   way(rng, square, spot, alongX) {
-    // the square is bare sand with a stepping stone, the ways two long boards
     if (square) return [box("strand", 1, 1, 0.01, 0, 0, 0.004), flat("strandB", 0.2 + rng() * 0.06, 0.016, 0.004, 10, spot() * 0.3, spot() * 0.3)];
     const planks = [-0.15, 0.15].map((x) => box("plank", 0.27, 1, 0.025, x, 0, 0.008));
     return alongX ? turned(planks, Math.PI / 2) : planks;
   },
-  // uneven bleached pickets with a rope along them
   fence(rng, x0, x1) {
     const out = stakes(x0, x1, 1 / 5, (x, i) => { const h = 0.34 + rng() * 0.2; return [rod([x, 0, 0], [x + (rng() - 0.5) * 0.06, 0, h], 0.045, 0.028, i % 3 ? "drift" : "driftB", 5)]; });
     out.push(rod([x0, -0.04, 0.24], [x1, -0.04, 0.24], 0.022, 0.022, "rope", 5));
@@ -815,11 +719,9 @@ const SALT_STYLE: OutpostStyle = {
   },
 };
 
-// dune nomads
 
 const BRICKS = ["brick", "brickB", "brickC"] as const;
 const DUNE_STYLE: OutpostStyle = {
-  // a tower of mud brick, its beam ends, a tent of striped cloth on top
   turret() {
     const out: Primitive[] = [cyl("brickB", 0.46, 0.14, 0, 0, 0, 12), cyl("brick", 0.38, 1.2, 0, 0, 0.12, 10, 0.31), cyl("brickC", 0.4, 0.07, 0, 0, 1.3, 10), cyl("indigo", 0.355, 0.07, 0, 0, 0.72, 10),
       box("dark", 0.2, 0.06, 0.4, 0, -0.37, 0.12), box("clothC", 0.27, 0.06, 0.06, 0, -0.38, 0.52), box("flameB", 0.11, 0.05, 0.18, 0, -0.33, 0.93)];
@@ -835,14 +737,12 @@ const DUNE_STYLE: OutpostStyle = {
     if (roll < 0.17) return [rock("blockB", spot(), spot(), 0.05, 0.13, 0.11, 0.1, rng, 0.35, 0)];
     return roll < 0.22 ? jar(spot(), spot(), 0, 0.7, "brickB") : [];
   },
-  // trodden sand, flat stones in the square
   way(rng, square, spot) {
     const out: Primitive[] = [box("sandB", 1, 1, 0.01, 0, 0, 0.004)];
     if (square) for (let i = 0; i < 4; i++) out.push(box(pick(rng, ["block", "blockB"]), 0.4, 0.4, 0.012, ((i % 2) - 0.5) * 0.48 + spot() * 0.04, (Math.floor(i / 2) - 0.5) * 0.48 + spot() * 0.04, 0.012, (rng() - 0.5) * 0.15));
     else for (let i = 0; i < 5; i++) out.push(flat("brickC", 0.07 + rng() * 0.07, 0.016 + i * 0.0002, 0.003, 8, spot(), spot()));
     return out;
   },
-  // a low mud wall with its round coping
   fence(_rng, x0, x1) {
     const len = x1 - x0, mid = (x0 + x1) / 2;
     return [box("brick", len, 0.13, 0.3, mid, 0, 0), rod([x0, 0, 0.3], [x1, 0, 0.3], 0.085, 0.085, "brickC", 8), ...stakes(x0, x1, 0.34, (x) => [rock("brickC", x, 0, 0.4, 0.07, 0.08, 0.06, () => 0.5, 0, 1)])];

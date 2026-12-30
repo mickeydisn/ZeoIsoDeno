@@ -1,14 +1,6 @@
 /**
- * The graph of the camp: buildings are the nodes, path tiles are the links.
- * Two buildings are linked when one chain of path tiles touches both. No path,
- * no worker, no production.
- *
- * A tile touches a building when it is next to one of its cells (sides or corners).
- * Path tiles are joined by their sides and corners too, so a path drawn with a
- * brush, with a few diagonal steps, stays in one piece. A step through a corner
- * is 1.41 times longer, and never squeezes between two obstacles (buildings, water).
- *
- * The courts of the growing buildings are ways too (courts.ts): what touches one is linked as by a path.
+ * Graph of the camp: buildings are linked by one chain of path tiles (sides or corners). No path, no worker,
+ * no production.
  */
 import { besideCells, builtTiles, cellKeys, ringKeys } from "../sites/built.ts";
 import { courtTiles, opensOn, pathLevels } from "../people/courts.ts";
@@ -67,11 +59,7 @@ function courtDoors(courts: Courts, p: Placed): string[] {
   return [...own, ...out];
 }
 
-/**
- * What the questions share while the paths and the buildings do not change: the grid of the path
- * tiles, the doors and the distance fields already worked out. It only saves time, a way found with
- * it is the same as without. It is rebuilt by itself when `paths` is replaced.
- */
+/** What the questions share while the paths and the buildings do not change: the grid of the path tiles, the doors and the distance fields already worked out. */
 export interface GraphIndex {
   paths?: GameState["paths"];
   count?: number;
@@ -101,7 +89,6 @@ function courtsOf(s: GameState, view: WorldView | undefined): Courts {
   return { tiles, ...(tiles.size ? { level: pathLevels(s, view) } : {}), opens: opensOn };
 }
 
-/** Without the rules every way is walked alike: who asks so only wants to know what is linked. */
 const NO_KINDS = {} as PathKinds;
 
 function refresh(g: GraphIndex, s: GameState, kinds: PathKinds, view: WorldView | undefined) {
@@ -167,10 +154,6 @@ function find(s: GameState, a: number, b: number, rules: Rules | undefined, view
   }
 }
 
-/**
- * Of the buildings `ids`, the one with the shortest way from `a` (the first of the list on a tie), null
- * when none is linked: one search for all of them, stopped when no farther one can be shorter.
- */
 export function nearest(s: GameState, a: number, ids: readonly number[], rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): number | null {
   const from = fieldOf(s, a, rules, view, index);
   if (!from || !ids.length) return null;
@@ -202,11 +185,7 @@ export function nearest(s: GameState, a: number, ids: readonly number[], rules?:
   return best < 0 ? null : ids[best];
 }
 
-/**
- * The way from building `a` to building `b` over the path tiles: the points to walk
- * through (the middle of `a`, the tiles, the middle of `b`), the fastest one. null when
- * they are not linked. `index`: kept by the caller to answer many questions about the same camp.
- */
+/** The way from building `a` to building `b` over the path tiles: the points to walk through (the middle of `a`, the tiles, the middle of `b`), the fastest one. null when they are not linked. */
 export function route(s: GameState, a: number, b: number, rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): Point[] | null {
   const way = find(s, a, b, rules, view, index);
   if (!way) return null;
@@ -218,10 +197,7 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
   return [...out ?? [centerOf(way.pa)], ...tiles, ...into?.reverse() ?? [centerOf(way.pb)]];
 }
 
-/**
- * From the tile `from` (or a way beside it) to the last way among the points `to`, then on by the points after it.
- * Null: it stands on no way, or none leads there. For a route that was cut (detour.ts).
- */
+/** From the tile `from` (or a way beside it) to the last way among the points `to`, then on by the points after it. */
 export function detour(s: GameState, from: Point, to: readonly Point[], rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): Point[] | null {
   refresh(index, s, rules?.settings.pathKinds ?? NO_KINDS, view);
   const grid = gridOf(index), at = (p: Point) => grid.id.get(tileKey(p.x, p.y)), end = to.findLastIndex((p) => at(p) !== undefined);
@@ -284,10 +260,8 @@ export function routeSpan(s: GameState, a: number, b: number, rules?: Rules, vie
   return way ? spanTo(way.grid, way.field, way.end, way.pb) : null;
 }
 
-/** True when a chain of path tiles touches both buildings. */
 export const linked = (s: GameState, a: number, b: number, rules?: Rules, view?: WorldView): boolean => route(s, a, b, rules, view) !== null;
 
-/** Length of a route, in tiles. */
 export function routeLength(points: readonly Point[]): number {
   let n = 0;
   for (let i = 1; i < points.length; i++) n += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);

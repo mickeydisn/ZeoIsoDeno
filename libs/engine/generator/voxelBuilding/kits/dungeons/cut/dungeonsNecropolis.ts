@@ -1,9 +1,4 @@
-/**
- * The buildings of the age-3 dungeon (the drowned necropolis, pale stone given back to the desert) as cut shapes, laid
- * as the nave is (dungeonsCut.ts): the peristyle, an open colonnade about its pools; the hall of tombs, low and thick
- * under its heavy cornice; the archive, tall and narrow walled under what is left of its blue vault. Walls at x or
- * y = ±H, the same height at every edge of a tile. Each has its wing end and two tall annexes. Pure.
- */
+/** Buildings of the age 3 dungeon (drowned necropolis) as cut shapes, laid as the nave of dungeonsCut.ts. */
 import { debrisOf, flagstones, frameOf } from "./dungeonsFrame.ts";
 import { H, pick, range, THICK } from "../dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "../../homes/homesTools.ts";
@@ -11,14 +6,11 @@ import { face05 as face, orb } from "../../drawing/shapes.ts";
 
 type P = Primitive[];
 
-/** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, W = 3;
 type Look = "window" | "plain" | "breach" | "door" | "stub";
 
-/** What one of the three buildings is made of. */
 interface Shell {
   kind: "peri" | "tomb" | "archive";
-  /** The height of its walls. */
   h: number;
   floor: string;
   slab: readonly string[];
@@ -30,14 +22,11 @@ const ARCH: Shell = { kind: "archive", h: 1.6, floor: "flagB", slab: ["flag", "l
 const frustum = (role: string, r0: number, r1: number, h: number, x: number, y: number, z: number, sides = 4, phase = Q / 2): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 const STONE = ["lime", "lime", "limeB", "limeC"] as const;
 const debris = debrisOf(["lime", "limeB", "limeD"], 6, 0.035, [0.08, 0.09, 0.07, 0.08, 0.06, 0.07]);
-/** Sand blown in, lying low. */
 const drift = (x: number, y: number, rx: number, ry: number, rng: Rng): P => [rock("duneC", x, y, 0.07, rx, ry, 0.13, rng, 0.2, 1), rock("ashC", x + rx * 0.3, y - ry * 0.3, 0.06, rx * 0.6, ry * 0.6, 0.09, rng, 0.2, 1)];
-/** A sheet of still water over the floor, weeds on it. */
 const pool = (x: number, y: number, sx: number, sy: number, rng: Rng, weeds = 3): P => [
   box("water", sx, sy, 0.025, x, y, 0.06),
   ...range(weeds).map((i) => cyl(i % 2 ? "weed" : "waterB", 0.06 + rng() * 0.07, 0.008, x + (rng() - 0.5) * (sx - 0.25), y + (rng() - 0.5) * (sy - 0.25), 0.085, 7)),
 ];
-/** A column of drums on its base: whole with its capital, or snapped. */
 function column(x: number, y: number, z: number, h: number, rng: Rng, whole = true, r = 0.11): P {
   const out: P = [box("limeD", r * 2.7, r * 2.7, 0.07, x, y, z)], n = Math.max(1, Math.round(h / 0.27));
   for (let i = 0; i < n; i++) out.push(cyl(i % 2 ? "lime" : "limeB", r - i * r * 0.025, h / n - 0.014, x + (rng() - 0.5) * 0.02, y + (rng() - 0.5) * 0.02, z + 0.07 + i * h / n, 9));
@@ -47,7 +36,6 @@ function column(x: number, y: number, z: number, h: number, rng: Rng, whole = tr
 }
 const drum = (x: number, y: number, a: number, r = 0.12, l = 0.3): Primitive => rod([x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2, 0.06 + r], [x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2, 0.06 + r], r, r, "limeB", 9);
 const jar = (x: number, y: number, z: number, k = 1): P => [cyl("clay", 0.08 * k, 0.17 * k, x, y, z, 8, 0.11 * k), cyl("clay", 0.11 * k, 0.07 * k, x, y, z + 0.17 * k, 8, 0.05 * k), cyl("boneB", 0.06 * k, 0.03, x, y, z + 0.24 * k, 8)];
-/** A tomb of stone, its lid in place or slid aside. */
 const coffin = (x: number, y: number, open: boolean, a = 0): P => [
   box("limeC", 0.4, 0.74, 0.3, x, y, 0.06, a), box("lapis", 0.43, 0.1, 0.09, x, y - 0.2, 0.17, a),
   ...(open ? [box("void", 0.28, 0.6, 0.012, x, y, 0.36, a), box("lime", 0.44, 0.78, 0.08, x + 0.2, y + 0.05, 0.3, a + 0.35, 0, 0.32)]
@@ -58,7 +46,6 @@ const palm = (x: number, y: number, h: number): P => [
   ...range(6).flatMap((i) => { const a = i * 1.047 + 0.3, c = Math.cos(a), s = Math.sin(a), bx = x + 0.08, by = y + 0.04; return face("palm", [[bx, by, h], [bx + c * 0.28 - s * 0.09, by + s * 0.28 + c * 0.09, h + 0.1], [bx + c * 0.55, by + s * 0.55, h - 0.17], [bx + c * 0.28 + s * 0.09, by + s * 0.28 - c * 0.09, h + 0.1]], 0.03); }),
 ];
 
-// ---------- walls ----------
 
 /** Courses of pale stone from x0 to x1, up to `top`, around one hole, on the face y = -H. */
 function courses(x0: number, x1: number, top: (x: number) => number, rng: Rng, thick = THICK, foot = 0.12, hole?: [number, number, number, number]): P {
@@ -81,12 +68,10 @@ function courses(x0: number, x1: number, top: (x: number) => number, rng: Rng, t
   return out;
 }
 
-/** One tile of wall on side `s`, from `a` to `b` along it (seen from outside, left to right). */
 function wall(st: Shell, s: number, a: number, b: number, look: Look, rng: Rng): P {
   const mid = (a + b) / 2, len = b - a, y = -H - THICK / 2, h = st.h, out: P = [];
   const flat = (_x: number) => h, gap = (x: number) => Math.min(h, 0.2 + Math.abs(x - mid) * 2.1);
   if (st.kind === "peri") {
-    // a low stylobate, two columns a tile, the architrave on them
     out.push(...courses(a, b, () => 0.19, rng, THICK, 0.14));
     const n = Math.max(1, Math.round(len / 0.5)), at = range(n).map((i) => a + (i + 0.5) * len / n);
     at.forEach((x, i) => {
@@ -99,7 +84,6 @@ function wall(st: Shell, s: number, a: number, b: number, look: Look, rng: Rng):
     if (look === "plain") out.push(box("limeB", len - 0.04, 0.12, 0.6, mid, -H, 0.19), box("limeC", len - 0.04, 0.17, 0.07, mid, -H, 0.79), box("lapis", len - 0.3, 0.13, 0.12, mid, -H - 0.005, 0.48));
     if (look === "door") out.push(...face("limeC", [[a + 0.04, -H - 0.1, h + 0.14], [b - 0.04, -H - 0.1, h + 0.14], [mid, -H - 0.1, h + 0.58]], 0.14), orb("gold", mid, y - 0.05, h + 0.28, 0.1), box("goldB", 0.3, 0.05, 0.07, mid, y - 0.03, h - 0.04));
   } else if (st.kind === "tomb") {
-    // thick courses, the wide foot, the flaring cornice
     const torne = look === "plain";
     const bitten = (x: number) => torne ? h - Math.max(0, 0.42 - Math.abs(x - mid) * 1.3) : h;
     const top = look === "breach" ? gap : bitten;
@@ -108,11 +92,9 @@ function wall(st: Shell, s: number, a: number, b: number, look: Look, rng: Rng):
     if (look === "breach") out.push(...debris(mid, -1.32, 0.3, 0.09, rng, 5), ...drift(mid, -0.85, 0.3, 0.2, rng));
     else out.push(...(torne ? [...cornice(a, mid - 0.24), ...cornice(mid + 0.24, b)] : cornice(a, b)));
     if (look === "door") out.push(box("void", 0.48, 0.1, 0.74, mid, -H + 0.08, 0), ...[-1, 1].map((k) => box("lapis", 0.09, THICK + 0.18, 0.76, mid + k * 0.29, -H, 0)), box("gold", 0.68, THICK + 0.2, 0.08, mid, -H, 0.76));
-    // a false door: frame in frame, painted
     if (look === "window") out.push(box("limeC", 0.56, 0.06, 0.74, mid, y - 0.06, 0.12), box("lapis", 0.4, 0.04, 0.62, mid, y - 0.1, 0.12), box("limeB", 0.25, 0.04, 0.5, mid, y - 0.12, 0.12), box("void", 0.09, 0.03, 0.4, mid, y - 0.14, 0.12), orb("gold", mid, y - 0.12, 0.69, 0.065));
     if (torne) out.push(...debris(mid, -1.34, 0.22, 0.08, rng, 3));
   } else {
-    // a tall thin wall between its buttresses, a blue frieze under the coping
     const top = look === "breach" ? gap : flat;
     const hole: [number, number, number, number] | undefined = look === "window" ? [mid - 0.13, mid + 0.13, 0.57, 1.14] : look === "door" ? [mid - 0.24, mid + 0.24, 0, 0.95] : undefined;
     out.push(...courses(a, b, top, rng, THICK - 0.08, 0.14, hole));
@@ -126,7 +108,6 @@ function wall(st: Shell, s: number, a: number, b: number, look: Look, rng: Rng):
   return turned(out, s * Q);
 }
 
-/** A pier at a corner. */
 function pier(st: Shell, x: number, y: number, rng: Rng): P {
   if (st.kind === "peri") return [box("limeD", 0.46, 0.46, 0.19, x, y, 0), ...column(x, y, 0.19, st.h - 0.36, rng, true, 0.16)];
   if (st.kind === "tomb") return [frustum("limeB", 0.44, 0.33, st.h + 0.12, x, y, 0), box("lapis", 0.5, 0.5, 0.07, x, y, st.h + 0.1), box("limeC", 0.6, 0.6, 0.11, x, y, st.h + 0.17), frustum("limeD", 0.27, 0.02, 0.2, x, y, st.h + 0.28)];
@@ -135,7 +116,6 @@ function pier(st: Shell, x: number, y: number, rng: Rng): P {
 
 const floor = flagstones;
 
-// ---------- the roofs that are left ----------
 
 /** Slabs corbelled out from one wall of the tombs (`side` -1 west, 1 east), from y = a to b. */
 const corbels = (side: number, a: number, b: number): P => [
@@ -154,14 +134,12 @@ const vault = (side: number, a: number, b: number, n = 3): P => {
     ...[a, (a + b) / 2].flatMap((y) => range(n).map((i) => { const [x0, z0] = at(i), [x1, z1] = at(i + 1); return rod([x0, y, z0 + 0.05], [x1, y, z1 + 0.05], 0.05, 0.05, "gold", 4); })),
   ];
 };
-/** Shelves of clay tablets, along y. */
 const shelves = (x: number, y: number, l: number, h: number, rng: Rng): P => [
   ...[-l / 2, l / 2].map((d) => box("woodB", 0.24, 0.05, h, x, y + d, 0.06)),
   ...range(Math.floor(h / 0.27)).flatMap((j) => [box("wood", 0.26, l, 0.035, x, y, 0.1 + j * 0.27), ...range(Math.floor(l / 0.12)).filter(() => rng() < 0.8).map((i) => box(pick(rng, ["clay", "boneB", "clay", "lapisB"]), 0.18, 0.07, 0.1 + rng() * 0.08, x, y - l / 2 + 0.09 + i * 0.12, 0.13 + j * 0.27))]),
 ];
 const tablets = (x: number, y: number, r: number, rng: Rng, n = 7): P => range(n).map(() => box(pick(rng, ["clay", "boneB", "clay"]), 0.17, 0.11, 0.035, x + (rng() - 0.5) * 2 * r, y + (rng() - 0.5) * 2 * r, 0.07 + rng() * 0.04, rng() * 3));
 
-// ---------- the straight rows, one tile long about y = 0 ----------
 
 /** The peristyle: 0 its long pool, 1 gone under the water, 2 the sand and a palm. */
 function periRow(look: number, rng: Rng): P {
@@ -204,27 +182,22 @@ function archiveRow(look: number, rng: Rng): P {
   return out;
 }
 
-// ---------- the frames of the other parts ----------
 
-/** The gable row that closes a wing. */
 function end(st: Shell, rng: Rng): P {
   const y = -H - THICK / 2, out: P = [
     ...floor(st, -H, H, -H, -0.5, rng),
     ...wall(st, W, 0.5, H - 0.1, "stub", rng), ...wall(st, E, 0.1 - H, -0.5, "stub", rng), ...pier(st, -H, -H, rng), ...pier(st, H, -H, rng),
   ];
   if (st.kind === "peri") {
-    // a temple front: four columns under a broken pediment
     out.push(...courses(-H, H, () => 0.19, rng, THICK, 0.14), ...[-0.55, -0.2, 0.2, 0.55].flatMap((x, i) => column(x * 1.15, -H, 0.19, i === 3 ? 0.6 : st.h - 0.43, rng, i !== 3)),
       box("limeC", 1.75, THICK + 0.02, 0.17, -0.38, -H, st.h - 0.06), box("lapis", 1.75, THICK + 0.04, 0.05, -0.38, -H, st.h - 0.01), box("limeD", 1.75, THICK + 0.1, 0.05, -0.38, -H, st.h + 0.11),
       ...face("limeC", [[-1.25, -H - 0.04, st.h + 0.15], [0.45, -H - 0.04, st.h + 0.15], [0.45, -H - 0.04, st.h + 0.53], [0, -H - 0.04, st.h + 0.75]], 0.16), orb("gold", -0.05, y - 0.03, st.h + 0.36, 0.14),
       drum(0.72, -1.33, 0.15, 0.13, 0.34), rock("limeC", 0.3, -1.33, 0.14, 0.2, 0.15, 0.12, rng, 0.4, 0));
   } else if (st.kind === "tomb") {
-    // two battered flanks and the sealed door between them
     out.push(...[-1, 1].flatMap((s) => [frustum("lime", 0.56, 0.4, 1.35, s * 0.62, -H, 0), box("lapis", 0.62, 0.62, 0.08, s * 0.62, -H, 1.2), box("limeC", 0.72, 0.72, 0.11, s * 0.62, -H, 1.35)]),
       box("limeB", 0.74, 0.3, 0.92, 0, -H, 0), box("void", 0.46, 0.06, 0.74, 0, -H - 0.15, 0), box("limeD", 0.5, 0.08, 0.44, 0.07, -H - 0.19, 0, 0, 0, 0.1), box("gold", 0.82, 0.38, 0.09, 0, -H, 0.92), box("limeC", 0.9, 0.44, 0.1, 0, -H, 1.01),
       orb("goldB", 0, -H - 0.22, 1.05, 0.11), ...drift(-0.55, -1.33, 0.4, 0.17, rng));
   } else {
-    // a tall pointed gable and its round blue window
     const high = (x: number) => st.h + 0.85 * Math.max(0, 1 - Math.abs(x) / 0.95);
     out.push(...courses(-H + 0.1, H - 0.1, high, rng, THICK - 0.06, 0.14, [-0.27, 0.27, 0, 0.95]),
       ...[-1, 1].map((s) => rod([s * 0.95, -H, st.h + 0.06], [0, -H, st.h + 0.93], 0.075, 0.075, "lapis", 4)), orb("gold", 0, -H, st.h + 1.04, 0.11),
@@ -235,34 +208,25 @@ function end(st: Shell, rng: Rng): P {
 }
 
 const { bend, tee, bay: wingBack, partsOf } = frameOf<Shell, Look>(wall, pier, floor, (st) => TEES[st.kind]);
-// the long wall of each T is its own: two screens about a pediment; false doors about a painted bite; a slit, a gap, a door
 const TEES: Record<Shell["kind"], readonly Look[]> = { peri: ["plain", "door", "plain"], tomb: ["window", "plain", "window"], archive: ["window", "breach", "door"] };
-/** The back of the end of a wing, what stands before it left to the caller. */
 const bay = (st: Shell, rng: Rng): P => wingBack(st, rng, () => [...courses(-H + 0.1, -0.7, () => 0.45, rng), ...courses(0.7, H - 0.1, () => 0.3, rng)]);
 
 export const PERI_PARTS = partsOf(PERI, end, periRow,
-  // a corner of the court: the basin, the palm in its sand
   (rng) => [...pool(0.1, 0.1, 1.0, 1.0, rng, 5), ...[-1, 1].flatMap((s) => [box("limeC", 1.2, 0.13, 0.11, 0.1, 0.1 + s * 0.55, 0.05), box("limeC", 0.13, 1.2, 0.11, 0.1 + s * 0.55, 0.1, 0.05)]), ...drift(-0.55, -0.55, 0.45, 0.42, rng), ...palm(-0.55, -0.55, 1.5), drum(0.75, -0.7, 0.4)],
-  // the round altar where the ways meet
   (rng) => [cyl("limeD", 0.7, 0.12, 0, 0, 0.06, 12), cyl("limeC", 0.55, 0.14, 0, 0, 0.18, 12), cyl("lapis", 0.36, 0.3, 0, 0, 0.32, 10), cyl("limeC", 0.44, 0.09, 0, 0, 0.62, 10), cyl("gold", 0.2, 0.12, 0, 0, 0.71, 10, 0.3), orb("ember", 0, 0, 0.9, 0.12), drum(0.75, 0.75, 2.3), ...debris(-0.6, 0.7, 0.25, 0.25, rng, 4)]);
 export const TOMB_PARTS = partsOf(TOMB, end, tombRow,
   (rng) => [...corbels(-1, -0.9, 0.45), ...coffin(-0.35, -0.3, false, Q), ...coffin(0.2, 0.35, true, 0.7), ...jar(-0.75, -0.75, 0.06), ...jar(-0.45, -0.8, 0.06, 0.8), ...drift(0.55, -0.7, 0.4, 0.3, rng)],
-  // the tomb of a prince on its step
   (rng) => [box("limeD", 1.3, 1.5, 0.13, 0, 0, 0.06), box("limeB", 1.05, 1.25, 0.11, 0, 0, 0.19), box("limeC", 0.6, 0.96, 0.34, 0, 0, 0.3), box("lapis", 0.64, 1.0, 0.09, 0, 0, 0.42), box("gold", 0.68, 1.04, 0.09, 0, 0, 0.64), box("goldB", 0.3, 0.7, 0.12, 0, -0.05, 0.73), orb("goldB", 0, 0.33, 0.88, 0.15),
     ...[-1, 1].flatMap((s) => [...jar(s * 0.5, -0.6, 0.3), ...jar(s * 0.5, 0.6, 0.3)]), ...debris(0.7, -0.8, 0.2, 0.2, rng, 3)]);
 export const ARCHIVE_PARTS = partsOf(ARCH, end, archiveRow,
   (rng) => [...vault(-1, -0.9, 0.45), ...shelves(-0.65, -0.15, 0.95, 1.1, rng), ...turned(shelves(-0.68, -0.25, 0.8, 0.82, rng), Q), ...box2Desk(0.3, 0.3), ...tablets(0.2, -0.1, 0.45, rng, 6)],
-  // the great table of the scribes, their lamp
   (rng) => [box("limeD", 0.14, 1.2, 0.34, -0.3, 0, 0.06), box("limeD", 0.14, 1.2, 0.34, 0.3, 0, 0.06), box("wood", 0.95, 1.45, 0.08, 0, 0, 0.4), ...range(9).map((i) => box(i % 4 === 1 ? "lapisB" : i % 2 ? "boneB" : "clay", 0.2, 0.14, 0.035, -0.28 + (i % 3) * 0.28, -0.45 + Math.floor(i / 3) * 0.42, 0.48, rng() - 0.5)),
     cyl("gold", 0.09, 0.3, 0, 0.2, 0.48, 8, 0.05), orb("emberB", 0, 0.2, 0.84, 0.07), ...jar(0.72, -0.72, 0.06), ...tablets(0.6, 0.75, 0.25, rng, 5)]);
-/** A low desk of the archive. */
 function box2Desk(x: number, y: number): P {
   return [box("woodB", 0.1, 0.34, 0.28, x - 0.2, y, 0.06), box("woodB", 0.1, 0.34, 0.28, x + 0.2, y, 0.06), box("wood", 0.6, 0.42, 0.06, x, y, 0.34), box("boneB", 0.22, 0.16, 0.03, x, y, 0.4, 0.3)];
 }
 
-// ---------- the ends of a wing (front to -y) ----------
 
-/** The mausoleum: a cella among columns under its drum and its dome of lapis. */
 function mausoleum(rng: Rng): P {
   const c = 0.15, out: P = [
     ...bay(PERI, rng),
@@ -274,7 +238,6 @@ function mausoleum(rng: Rng): P {
   out.push(cyl("gold", 0.09, 0.55, 0, c, 3.11, 7, 0.01), drum(-0.85, -1.25, 0.4), ...debris(0.6, -1.25, 0.3, 0.18, rng, 4));
   return out;
 }
-/** The head of a fallen king, sunk to the chin in the water, its hand beside it. */
 function kingHead(rng: Rng): P {
   const t = 0.2, k = 1.2, z = 0.02, y = 0.2;
   return [
@@ -283,12 +246,10 @@ function kingHead(rng: Rng): P {
     ...[-0.45, -0.15, 0.15, 0.45].map((d) => box("goldB", 0.11, k * 0.96, 0.03, k * 0.17 + d, y + 0.05, z + k * 1.25 - d * t, 0, 0, t)),
     ...[-1, 1].flatMap((s) => [box("lapisB", 0.16, 0.5, 1.05, s * 0.68, y + 0.25, z, 0, 0, t), box("limeC", 0.34, 0.07, 0.11, s * 0.27 + z, y - 0.54, z + 0.87 - s * 0.05, 0, 0, t), box("void", 0.23, 0.08, 0.1, s * 0.27, y - 0.56, z + 0.77 - s * 0.05, 0, 0, t)]),
     box("limeB", 0.21, 0.25, 0.4, 0.01, y - 0.6, z + 0.45, 0, 0, t), box("limeD", 0.46, 0.08, 0.09, 0, y - 0.55, z + 0.27, 0, 0, t),
-    // the fingers of a great hand
     ...range(4).map((i) => rod([0.3 + i * 0.17, -1.2, 0.17], [0.36 + i * 0.18, -0.74, 0.17], 0.085, 0.065, "limeC", 6)), box("limeC", 0.66, 0.26, 0.24, 0.55, -1.26, 0.04),
     ...debris(-0.75, -0.95, 0.25, 0.25, rng, 5),
   ];
 }
-/** The stele of the kings: a great obelisk on its steps, two lesser ones before it. */
 function obelisks(rng: Rng): P {
   const one = (x: number, y: number, z: number, h: number, r: number): P => [frustum("limeC", r, r * 0.66, h, x, y, z), frustum("gold", r * 0.66, 0.005, r * 1.15, x, y, z + h),
     ...[0.18, 0.55].map((f) => box("lapis", r * 1.45 * (1 - f * 0.34), r * 1.45 * (1 - f * 0.34), 0.11, x, y, z + h * f))];
@@ -301,21 +262,17 @@ function obelisks(rng: Rng): P {
   ];
 }
 
-// ---------- the annexes of the bends: where the two outer walls would meet ----------
 
-/** The pylon of kings: tapered, banded, an obelisk on its head. */
 function pylon(rng: Rng): P {
   const c = -0.46;
   return [
     ...bend(PERI, rng, false),
     box("limeD", 1.9, 1.9, 0.2, c, c, 0), frustum("lime", 1.28, 0.9, 2.55, c, c, 0.2), box("lapis", 1.5, 1.5, 0.17, c, c, 1.85), box("gold", 1.53, 1.53, 0.05, c, c, 2.02), box("limeC", 1.5, 1.5, 0.14, c, c, 2.75), box("limeC", 1.68, 1.68, 0.12, c, c, 2.89),
-    // its false door and banners of gold toward the eye
     box("void", 0.36, 0.2, 0.75, c, c - 0.82, 0.2), box("gold", 0.5, 0.24, 0.09, c, c - 0.8, 0.95), ...[-0.4, 0.4].map((d) => box("goldB", 0.11, 0.3, 0.85, c + d, c - 0.62, 1.05)),
     frustum("limeC", 0.36, 0.23, 1.45, c, c, 3.01), frustum("gold", 0.23, 0.005, 0.42, c, c, 4.46),
     ...debris(0.45, -0.85, 0.25, 0.2, rng, 4), ...drift(-1.15, 0.75, 0.3, 0.35, rng),
   ];
 }
-/** The stepped pyramid, its stair and its cap of gold. */
 function pyramid(rng: Rng): P {
   const c = -0.45, out: P = [...bend(TOMB, rng, false)];
   [1.95, 1.62, 1.29, 0.96, 0.66].forEach((s, i) => out.push(box(i % 2 ? "lime" : "limeB", s, s, 0.44, c, c, i * 0.5), box(i === 2 ? "lapis" : "limeC", s + 0.1, s + 0.1, 0.06, c, c, i * 0.5 + 0.44)));
@@ -323,7 +280,6 @@ function pyramid(rng: Rng): P {
     ...debris(0.55, -0.9, 0.3, 0.2, rng, 5), ...jar(0.7, 0.3, 0.06));
   return out;
 }
-/** The round tower of the books of the dead, its dome of lapis broken open. */
 function domeTower(rng: Rng): P {
   const c = -0.45, n = 14, r = 0.9;
   const at = (i: number, k: number): Vec3 => { const a = i / n * 6.283, b = k / 4 * 1.45; return [c + Math.cos(a) * Math.cos(b) * r, c + Math.sin(a) * Math.cos(b) * r, 2.82 + Math.sin(b) * r * 1.05]; };
@@ -334,7 +290,6 @@ function domeTower(rng: Rng): P {
     cyl("void", 0.62, 0.02, c, c, 2.82, n), ...shelves(c, c, 0.6, 0.55, rng).map((p) => ({ ...p, pos: p.pos ? [p.pos[0], p.pos[1], p.pos[2] + 2.76] as Vec3 : p.pos })),
     box("void", 0.4, 0.3, 0.95, c, c - 0.8, 0.28),
   ];
-  // the quarter of the dome toward the eye has fallen
   for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
     if ((i === 9 || i === 10) && k > 0 || i === 8 && k > 2 || i === 11 && k > 1) continue;
     out.push(...face(i % 2 ? "lapis" : "lapisB", [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], 0.07));
@@ -344,14 +299,11 @@ function domeTower(rng: Rng): P {
   return out;
 }
 
-// ---------- the annexes of the Ts ----------
 
-/** The gate of triumph astride the crossing: two piers, their vault, its attic fallen on one side. */
 function triumph(rng: Rng): P {
   const out: P = [...tee(PERI, rng), box("flagB", 1.2, 2.3, 0.03, 0, 0, 0.07)];
   for (const s of [-1, 1]) out.push(box("limeD", 0.86, 0.72, 0.2, 0, s * 0.92, 0.06), box("lime", 0.72, 0.56, 2.1, 0, s * 0.92, 0.26), box("limeC", 0.86, 0.68, 0.13, 0, s * 0.92, 1.6), box("lapis", 0.16, 0.6, 0.8, -0.34, s * 0.92, 0.6),
     ...column(-0.55, s * 0.92, 0.06, 1.25, rng, true, 0.11));
-  // the stones of the vault
   for (let i = 0; i < 7; i++) {
     const a = (i + 0.5) / 7 * 3.1416, y = Math.cos(a) * 0.72, z = 1.73 + Math.sin(a) * 0.6;
     out.push(box(i === 3 ? "gold" : i % 2 ? "limeC" : "limeB", 0.66, 0.36, 0.3, 0, y, z - 0.15, 0, 0, a - 1.5708));
@@ -361,10 +313,8 @@ function triumph(rng: Rng): P {
     rock("limeC", 0.6, -0.4, 0.2, 0.28, 0.24, 0.18, rng, 0.45, 0), ...debris(0.55, 0.15, 0.25, 0.45, rng, 5));
   return out;
 }
-/** The seated king over the crossing, one arm gone. */
 function colossus(rng: Rng): P {
   const out: P = [...tee(TOMB, rng), box("limeD", 1.8, 1.7, 0.22, 0, 0, 0.06), box("limeB", 1.55, 1.45, 0.2, 0, 0, 0.28)];
-  // he looks north, up the way that goes on; drawn small, then grown from the top of his steps
   const K = 1.3, up = (z: number) => 0.48 + (z - 0.48) * K;
   const slab = (role: string, sx: number, sy: number, sz: number, x: number, y: number, z: number) => box(role, sx * K, sy * K, sz * K, x * K, y * K, up(z));
   const king: P = [
@@ -379,7 +329,6 @@ function colossus(rng: Rng): P {
   out.push(...king, rod([0.5, 0.95, 0.2], [0.95, 0.55, 0.18], 0.14, 0.1, "limeC", 6), ...jar(0.95, -0.55, 0.06, 1.2), ...debris(0.5, -0.95, 0.35, 0.2, rng, 4));
   return out;
 }
-/** The tower of the stars: three stages of pale stone, the great golden rings on their head. */
 function starTower(rng: Rng): P {
   const out: P = [...tee(ARCH, rng), box("limeD", 1.75, 1.75, 0.2, 0, 0, 0.06)];
   [[1.4, 0.26, 1.35], [1.08, 1.75, 0.95], [0.8, 2.84, 0.7]].forEach(([s, z, h]) => {

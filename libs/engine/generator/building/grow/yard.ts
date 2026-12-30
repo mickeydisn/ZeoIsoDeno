@@ -1,15 +1,6 @@
 /**
- * A yard built up freely, like a hamlet (grow.ts), for a graph with a path tile and `blockGap`. Nothing here is drawn
- * by the solver and nothing is planned ahead: each order looks at what stands now (and at what is forbidden: roads, water, other buildings) and takes the best place there is.
- *
- *   heart      an irregular little square round the well: always open ground
- *   workshops  blocks, 2x2 then 3x2 or 2x3; `blockGap` free cells between two when there is room, one at least; the
- *              cell before the signed corner free and walked to; nobody is shut in
- *   paths      found again after each order: from each front the shortest natural way to the paths already there,
- *              in the order the workshops came, so the older ways stay; two ways out of the yard
- *   courts     what is left between: the grown yard, the workers, patches of trees
- *
- * What was grown stays where it is, whatever way it was laid out. Pure.
+ * A yard built up freely like a hamlet (graph with a path tile and `blockGap`): each order takes the best place
+ * then. What was grown stays; paths are found again, nobody is shut in. Pure.
  */
 import type { Placed, Spot } from "./blocks.ts";
 import { NESW } from "../../../core/sides.ts";
@@ -20,7 +11,6 @@ const GROUP = 4;
 const BEFORE: readonly [number, number][] = [[-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1], [-2, -1], [-1, -2], [-2, -2]];
 const SIDES: readonly [number, number][] = NESW;
 const ROUND: readonly [number, number][] = [...SIDES, [1, -1], [1, 1], [-1, 1], [-1, -1]];
-/** A way goes straight this far before it would rather turn. */
 const STRAIGHT = 4;
 /** Ways over one cell from this many on: the path is two wide there. */
 const BUSY = 4;
@@ -31,9 +21,7 @@ export interface Yard {
   isBlocked: (x: number, y: number) => boolean;
   reach: number;
   seed: number;
-  /** The layer of a grown tile. */
   layerOf: (t: Placed) => string;
-  /** The layers of the blocks. */
   parts: ReadonlySet<string>;
 }
 
@@ -66,7 +54,6 @@ interface Block {
   front: [number, number];
 }
 
-/** The grown tiles by what matters here. `blocks`: in the order their first tile came. */
 function survey(yard: Yard, grown: readonly Placed[]) {
   const all = new Map(grown.map((t) => [key(t.x, t.y), yard.layerOf(t)]));
   const of = (is: (l: string) => boolean) => new Set([...all].filter(([, l]) => is(l)).map(([k]) => k));
@@ -99,10 +86,7 @@ function reached(yard: Yard, s: Survey, taken: ReadonlySet<string>): Set<string>
   return out;
 }
 
-/**
- * May these cells be built on? Nobody is shut in: every way in that is reached now still is, the new block's too, and
- * the yard keeps a way out past everything that stands.
- */
+/** May these cells be built on? Every way in stays reached and the yard keeps a way out. */
 function leaves(yard: Yard, s: Survey, now: ReadonlySet<string>, add: readonly string[], doors: readonly string[]): boolean {
   const taken = new Set(add), after = reached(yard, s, taken);
   if (!doors.every((k) => after.has(k))) return false;
@@ -130,7 +114,6 @@ function placeWorth(yard: Yard, s: Survey, cells: readonly string[], random: () 
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const [fx, fy] = frontOf(cells);
-  // near the heart first
   let v = -1.1 * Math.hypot(cx, cy);
   let gap = Infinity;
   const doors = s.blocks.map(doorOf);
@@ -148,8 +131,6 @@ function placeWorth(yard: Yard, s: Survey, cells: readonly string[], random: () 
     if (x1 < u && y1 < w && u - x1 <= 3 && w - y1 <= 3) v -= 3;
     if (fx > Math.max(...bx) && fy > Math.max(...by) && fx - Math.max(...bx) <= 3 && fy - Math.max(...by) <= 3) v -= 3;
   }
-  // the wanted room between neighbours, and not strung out
-  // joined parts: one body, not islands
   if (!yard.gap && gap > 1) v -= 4;
   if (gap < Infinity) v += gap === yard.gap + 1 ? 2 : gap === yard.gap + 2 ? 1 : gap <= yard.gap ? -3 : -(gap - yard.gap - 1);
   // round a small court, facing it: the way in close to the heart or to another one's
@@ -163,10 +144,7 @@ function placeWorth(yard: Yard, s: Survey, cells: readonly string[], random: () 
 
 const SQUARE: readonly [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
 
-/**
- * The places for a new block, best first: every 2x2 (or `shapes`: the tiles of a part that is no block) round what stands, with the wanted room between blocks, then with
- * one cell only, then anywhere in reach. Each leaves everybody their way.
- */
+/** Places for a new block, best first, each leaving everybody their way. */
 export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => number, shapes: (readonly [number, number][])[] = [SQUARE]): Spot[][] {
   const s = survey(yard, grown), now = reached(yard, s, new Set());
   const taken = new Set(grown.filter((t) => yard.layerOf(t) !== "0" || t.name === "Prop").map((t) => key(t.x, t.y)));
@@ -181,7 +159,6 @@ export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => n
       if (!walked(yard, s, door)) continue;
       const gap = Math.min(Infinity, ...[...s.parts].flatMap((o) => cells.map((c) => cheb(c, o))));
       if (gap <= Math.min(1, yard.gap)) continue;
-      // room to grow by a unit on one side at least
       const grows = cells.length === 4 && [[[2, 0], [2, 1]], [[0, 2], [1, 2]]].some((side) => side.every(([i, j]) => {
         const k = key(x + i, y + j);
         return !taken.has(k) && !s.heart.has(k) && !yard.isBlocked(...spot(k)) && [...s.parts].every((o) => cheb(o, k) > Math.min(1, yard.gap));
@@ -211,7 +188,6 @@ export function yardKeeps(yard: Yard, grown: readonly Placed[], block: readonly 
   return walked(yard, s, door) && leaves(yard, others, reached(yard, s, new Set()), added, [door]);
 }
 
-/** A court cell may be grown here: open ground that is no path, no way in, not the heart. */
 function courtCells(yard: Yard, s: Survey, paths: ReadonlySet<string>): [number, number][] {
   const lived = [...s.parts, ...paths];
   const doors = new Set(s.blocks.map(doorOf)), out = new Map<string, [number, number]>();
@@ -232,7 +208,6 @@ function groupSize(court: ReadonlySet<string>, k: string): number {
   return run.length;
 }
 
-/** How far (x, y) is from the nearest block, or from the start when there is none. */
 const away = (s: Survey, x: number, y: number) => Math.min(...(s.parts.size ? [...s.parts] : ["0,0"]).map((k) => cheb(k, key(x, y))));
 
 const pathsOf = (yard: Yard, grown: readonly Placed[]) => new Set(yardPaths(yard, grown).map((t) => key(t.x, t.y)));
@@ -289,7 +264,6 @@ function way(yard: Yard, s: Survey, from: string, net: ReadonlySet<string>): str
     from: Step | null;
   }
   const open: Step[][] = [[{ k: from, dir: -1, run: 0, cost: 0, from: null }]], done = new Set<string>();
-  // costs are kept in quarters, a bucket each
   for (let at = 0; at < open.length; at++) {
     for (const step of open[at] ?? []) {
       if (net.has(step.k)) {
@@ -313,10 +287,7 @@ function way(yard: Yard, s: Survey, from: string, net: ReadonlySet<string>): str
   return null;
 }
 
-/**
- * The paths: the heart, two ways out of it, and from each workshop's front the way to what is there, in the order the
- * workshops came; two wide where many ways meet. `name` left empty: the caller's path tile.
- */
+/** The paths: the heart, two ways out of it, and from each workshop's front the way to what is there, in the order the workshops came; two wide where many ways meet. */
 export function yardPaths(yard: Yard, grown: readonly Placed[]): Placed[] {
   const s = survey(yard, grown);
   const net = new Set(s.heart), used = new Map<string, number>();
@@ -365,7 +336,6 @@ export function yardGroves(yard: Yard, grown: readonly Placed[], paths: readonly
   const order = [...free].sort(([, a], [, b]) => hash(seed, a[0], a[1]) - hash(seed, b[0], b[1]));
   for (const [k, [x, y]] of order) {
     if (green.has(k) || hash(seed, y, x) % 3 === 0) continue;
-    // a patch of its own, grown from here
     const group = [k], size = 2 + (hash(seed, x + 7, y) % 3);
     for (const c of group) {
       for (const n of sides(c)) if (group.length < size && free.has(n) && !green.has(n) && !group.includes(n)) group.push(n);
@@ -376,10 +346,7 @@ export function yardGroves(yard: Yard, grown: readonly Placed[], paths: readonly
   return out;
 }
 
-/**
- * The open ground the yard closes in: what no way out reaches between the workshops and the paths, and the notches
- * with three sides taken (so the outline does not spread). `drawn`: the paths and trees laid already. Drawn, not kept.
- */
+/** The open ground the yard closes in: what no way out reaches between the workshops and the paths, and the notches with three sides taken (so the outline does not spread). */
 export function yardFill(yard: Yard, grown: readonly Placed[], drawn: readonly Spot[]): Spot[] {
   const taken = new Set([...grown.filter((t) => yard.layerOf(t) !== "0"), ...drawn].map((t) => key(t.x, t.y))).add("0,0");
   const built = [...taken].map(spot);
@@ -420,11 +387,7 @@ export function fencePiece(inner: ReadonlySet<string>, k: string): { name: strin
   return !at.length && corners.length === 1 ? { name: "FenceCorner", turn: (corners[0] + 2) % 4 } : null;
 }
 
-/**
- * The fence round a free yard (a graph with the tiles FenceWall, FenceCorner, FenceCornerInner and FenceGate): a ring just
- * outside what stands, found again after each order. `drawn`: the trees and the open ground; `paths`: the ways, which go
- * through it by gates, as does a side along a road. `ground`: the cells taken in so that the ring has no notch.
- */
+/** Fence ring round a free yard, found again after each order, gated on ways and roads. */
 export function yardFence(yard: Yard, grown: readonly Placed[], drawn: readonly Spot[], paths: readonly Spot[], road: (x: number, y: number) => boolean): { ground: Spot[]; fence: Placed[] } {
   const built = new Set([...grown.filter((t) => yard.layerOf(t) !== "0"), ...drawn].map((t) => key(t.x, t.y))).add("0,0");
   const ways = new Set(paths.map((t) => key(t.x, t.y)));
@@ -442,7 +405,6 @@ export function yardFence(yard: Yard, grown: readonly Placed[], drawn: readonly 
   // gaps and notches up to two cells wide are taken in: no fences back to back
   const wide = new Set([...inner, ...around(inner)]), edge = around(wide);
   for (const k of wide) if (!inner.has(k) && !ROUND.some(([dx, dy]) => edge.has(key(spot(k)[0] + dx, spot(k)[1] + dy)))) add(k);
-  /** The piece of fence of a cell of the ring; null: no piece has that shape. */
   const piece = (k: string) => fencePiece(inner, k);
   for (let more = true; more;) {
     more = false;

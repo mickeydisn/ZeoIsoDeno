@@ -1,9 +1,6 @@
 /**
- * The roads in hand: a road ordered by the player or the mayor is not laid at once. The ground settles and the path
- * arrives tile after tile, as time passes. The relief is the one the path rule would give (grade.ts, worked out when
- * the road is ordered) row by row with a short verge (roads/profile.ts), each tile is laid and paid by the path rule (paths.ts), so the price is the one of a path
- * laid by hand. A tile that has become impossible is passed over, with its reason. Nothing in the state while no road
- * is ordered. Pure.
+ * Roads in hand: an ordered road is laid tile by tile as time passes, on the relief the path rule would give,
+ * worked out when it is ordered.
  */
 import { builtTiles, pathPoints } from "../sites/built.ts";
 import { cloneForTick } from "../saves/clone.ts";
@@ -20,7 +17,6 @@ import type { GameState, PathKind, Point, Rules, Stack } from "../types.ts";
 import { PATH_STEP } from "../land/gradeTypes.ts";
 import { ESWN } from "../../core/sides.ts";
 
-// ---------- the pace ----------
 
 /** Tiles laid a second of game time (the game speed makes it faster). */
 export const PACE = 5;
@@ -39,7 +35,6 @@ export interface RoadWork {
   by: RoadBy;
   kind: PathKind;
   paid: boolean;
-  /** The tiles of the road in the order they are laid: x, y, x, y... */
   tiles: number[];
   /** The ground still to move: x, y, level it had, level to reach, place in `tiles` of the road tile it goes with; by that place. */
   earth: number[];
@@ -83,7 +78,6 @@ export type RoadEvent =
 /** The paths a road can be: what is walked, not the rails nor the belts (their ramps are graded in one piece). */
 export const isRoadKind = (kind: PathKind): boolean => !isBelt(kind) && kind !== "rail";
 
-// ---------- the order ----------
 
 /** The line with no diagonal step: a corner is added, the one on the level nearest to where it comes from. */
 export function sideSteps(line: readonly Point[], level: (x: number, y: number) => number = () => 0): Point[] {
@@ -135,10 +129,7 @@ function trial(c: Ctx, tiles: Point[], kind: PathKind, paid: boolean): void {
   else unpaid(copy, itemsOf(c.rules, kind), lay);
 }
 
-/**
- * The tiles of a road `width` wide along `line` (two wide: the lowest corners of its squares, diagonal steps kept), those
- * built on left out. `road`: in the order they are laid; `read`: in the order the grading reads them; `middle`: its line.
- */
+/** The tiles of a road `width` wide along `line` (two wide: the lowest corners of its squares, diagonal steps kept), those built on left out. */
 export function roadShape(s: GameState, line: readonly Point[], width: 1 | 2 = 1, stepping = false): { middle: Point[]; road: Point[]; read: Point[] } {
   const level = (x: number, y: number) => s.earth?.[tileKey(x, y)] ?? 0, taken = builtTiles(s.placed);
   const free = (t: Point) => !taken.has(tileKey(t.x, t.y));
@@ -151,7 +142,6 @@ export function roadShape(s: GameState, line: readonly Point[], width: 1 | 2 = 1
   return { middle, road, read };
 }
 
-/** Orders a road; returns its id. Refused (nothing changes) as the same path laid by hand would be. */
 export function orderRoad(c: Ctx, order: RoadOrder): number {
   const { s } = c, kind = order.kind ?? "earth", line = order.tiles;
   if (!isRoadKind(kind) || !c.rules.settings.pathKinds[kind] || !Array.isArray(line) || !line.length || !line.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
@@ -188,10 +178,7 @@ export interface RoadBack {
   earth: [number, number, number | null][];
 }
 
-/**
- * Stops a road (nothing to do when it is finished): what is laid and levelled stays, the rest is forgotten, nothing of
- * it was paid. `back` (undo): what was laid is taken off too, as by hand, and the ground is given back.
- */
+/** Stops a road (nothing to do when it is finished): what is laid and levelled stays, the rest is forgotten, nothing of it was paid. */
 export function cancelRoad(c: Ctx, id: number, back?: RoadBack): void {
   if (roadWorkOf(c.s, id)) drop(c.s, id);
   if (!back) return;
@@ -207,7 +194,6 @@ function drop(s: GameState, id: number): void {
   else delete s.roadWorks;
 }
 
-// ---------- the works ----------
 
 /** Called by the tick. One road of the player and one of the mayor go on at once; the others wait their turn. */
 export function stepRoadWorks(c: Ctx, dt: number): void {
@@ -284,7 +270,6 @@ function tooSteep(c: Ctx, beat: Beat, t: Point): boolean {
   return beside.length > 0 && beside.every(([x, y]) => Math.abs(level(x, y) - level(t.x, t.y)) > PATH_STEP);
 }
 
-/** Lays one tile by the path rule; false when there is nothing to lay or it cannot be. */
 function lay(c: Ctx, w: RoadWork, beat: Beat, t: Point): boolean {
   const { s, view, events, rules } = c, k = tileKey(t.x, t.y), old = s.paths[k];
   const refuse = (reason: string) => {

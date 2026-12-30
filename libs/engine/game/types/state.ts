@@ -1,4 +1,4 @@
-/** Types of the game state, and the world view the page gives the rules (moved from types.ts). */
+/** Types of the game state, and of the world view the page gives the rules. */
 
 import type { Mono } from "../mono/types.ts";
 import type { Past } from "../people/memory.ts";
@@ -11,7 +11,6 @@ import type { Plot } from "../land/plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
 import type { RoadWorks } from "../roads/works.ts";
 import type { Sailing } from "../water/sailing.ts";
-// life systems (difficulty, weather, night, needs, ghosts)
 import type { TradeRoute } from "../trade/types.ts";
 import type { CitizenDay, LifePlaced, LifeState } from "./life.ts";
 import type { WorldState } from "./world.ts";
@@ -19,12 +18,9 @@ import type { Belt } from "./rulesGoals.ts";
 import type { PathKind, PathTile, Point, Stack } from "./shared.ts";
 import type { GroundTool } from "../work/toolKinds.ts";
 
-// ---------- the state ----------
 
 export interface Inventory {
-  /** Number of slots. */
   size: number;
-  /** At most `size` stacks, each no larger than its item's `stack`. */
   slots: Stack[];
 }
 
@@ -34,15 +30,7 @@ export interface Why {
   vars?: Record<string, string | number>;
 }
 
-/**
- * What the player set on a building (`configure`). Only what differs from the normal is kept:
- * a building with nothing set has no `conf`.
- *   off       the building stops: its citizen is freed, the carriers forget it
- *   priority  0 or 2 (1 is normal): citizens without a job and carriers serve 2 first, then 1, then 0
- *   only      reserve: the items it accepts (the others go to another linked reserve; the hands may always put anything)
- *   keep      reserve: the carriers do not take an item from it below this number
- *   stopAt    workshop: stops when the linked reserves hold this many of its product, and starts again 10 % lower
- */
+/** Only what differs from the normal is kept. priority 2 is served first; stopAt starts again 10 % lower. */
 export interface BuildConf {
   off?: true;
   priority?: 0 | 2;
@@ -61,13 +49,11 @@ export interface BuildConf {
   crew?: number;
   /** A building with beds: the places the player leaves open, from 0 (absent: all). Those above it move out (homes.ts). */
   beds?: number;
-  /** A worked table part: the recipes ticked (absent: the one of its build). */
   recipes?: string[];
 }
 
 /** What `configure` asks for: only what is given changes; null or the normal value clears it. */
 export interface BuildConfSet {
-  /** A worked table part: the recipes it makes in turn, at least one (tableWork.ts, `tableRecipes`). */
   recipes?: string[];
   off?: boolean;
   priority?: 0 | 1 | 2;
@@ -75,13 +61,10 @@ export interface BuildConfSet {
   flow?: "in" | "out" | null;
   only?: string[] | null;
   keep?: Record<string, number> | null;
-  /** A storage: the whole choice anew (null or empty: it takes anything again). */
   stacks?: Record<string, number> | null;
   stopAt?: number | null;
-  /** Only the items named change. */
   stopAts?: Record<string, number | null>;
   crew?: number | null;
-  /** The beds left open; null: all of them. */
   beds?: number | null;
 }
 
@@ -103,9 +86,7 @@ export interface Placed extends LifePlaced {
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
   gear?: string;
-  /** A worked table part: its products held back by their limit (limits.ts). */
   stopped?: string[];
-  /** 2 or 3 once it rose (levels.ts). */
   level?: number;
   /** A storage: the equipment of its carriers, 1 to 3 (carrierGear.ts). */
   equip?: number;
@@ -117,18 +98,14 @@ export interface Placed extends LifePlaced {
   cells: Point[];
   /** The age it was placed in: its look stays that one (absent: an old save). */
   age?: number;
-  /** 0..1, the hand work done. */
   progress: number;
   built: boolean;
   /** Depot: what it holds. Workshop: the output. */
   store: Stack[];
-  /** Workshop: the input waiting. */
   input: Stack[];
   /** The by-product heaps of a workshop with `byCap`. */
   by?: Stack[];
-  /** Post: the citizen that works there. */
   worker: number | null;
-  /** What the player set (see BuildConf). */
   conf?: BuildConf;
   /** Workshop with `stopAt`: it has stopped because the reserves hold enough of its product. */
   enough?: true;
@@ -140,12 +117,8 @@ export interface Placed extends LifePlaced {
   stage?: number;
   /** A house that just grew wears its scaffold until this game time. */
   scaffoldUntil?: number;
-  /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
-  /**
-   * Post: why no plant can be taken now, a text code ("plants_regrow": waiting for them to grow
-   * back; "plants_gone": none will ever come back, move the post). Absent: it can work.
-   */
+  /** Post: why no plant can be taken now ("plants_regrow" or "plants_gone"). Absent: it can work. */
   empty?: string;
   /** Generator: seconds left of the piece of fuel that burns. */
   burn?: number;
@@ -167,8 +140,7 @@ export type CitizenPhase =
   | "fromPlant" // walking back to the post with the piece
   | "toDepot"
   | "drop"
-  | "work" // a workshop's worker, at the workshop
-  // the carriers of a relay
+  | "work"
   | "wait" // at its station, looking for a trip
   | "toSource" // walking, empty, to the reserve it loads at
   | "toWork" // walking to a workshop (loaded with its input, or empty to collect)
@@ -180,7 +152,6 @@ export type CitizenPhase =
   // a builder who carries pieces from a reserve to a ghost site
   | "fetch"
   | "haul"
-  // the daily life (dailyLife.ts): the job is kept meanwhile
   | "toFood" // walking to a building that holds food
   | "take" // taking its piece there
   | "toSeat" // walking to a decoration
@@ -204,7 +175,6 @@ export type Dweller = typeof DWELLERS[number];
 /** The bed of an inhabitant. */
 export interface Lives {
   home: number;
-  /** The kind of growth it is in, "" for the building itself. */
   piece: string;
   kind: Dweller;
   age: number;
@@ -226,12 +196,9 @@ export interface Citizen {
   x: number;
   y: number;
   carry: Stack | null;
-  /** Points to walk through, and the index of the next one. */
   route: Point[];
   leg: number;
-  /** Seconds in the current phase (gathering: toward the next piece). */
   timer: number;
-  /** Why the citizen is not working, or null. */
   why: Why | null;
   /** Carrier: the building it stands at (or last reached), and the trip it is on. */
   at?: number | null;
@@ -276,18 +243,12 @@ export interface Stats {
   produced: Record<string, number>;
   consumed: Record<string, number>;
   crafted: Record<string, number>;
-  /** The last `windowSeconds` seconds. */
   recent: LogEntry[];
 }
 
-/**
- * A hand craft waiting or running. `paid`: the ingredients taken from the bag when it was queued
- * (given back if it is cancelled). `owed`: ingredients that an earlier craft of the queue makes;
- * they are taken from the bag when this craft starts.
- */
+/** `paid`: taken when queued, given back on cancel. `owed`: made by an earlier craft, taken when this one starts. */
 export interface Job {
   recipe: string;
-  /** Seconds done. */
   t: number;
   paid: Stack[];
   owed: Stack[];
@@ -295,7 +256,6 @@ export interface Job {
 
 export interface ResearchRun {
   unlock: string;
-  /** Vials used so far, by item. */
   fed: Record<string, number>;
   /** How far the vial being taught is (0 to 1; teachers add up). */
   acc: number;
@@ -316,7 +276,6 @@ export interface GameState extends WorldState, LifeState {
   families?: number;
   /** The quarter plans kept by the player (quarters/plans.ts). */
   plans?: QuarterPlan[];
-  /** A game without wolves (chosen at its start). */
   calm?: boolean;
   /** The pack of the evening (wolves.ts): the day, the pen it is heard near, `done` once the night has fallen. */
   wolves?: { day: number; pen: number; done?: boolean };
@@ -325,10 +284,8 @@ export interface GameState extends WorldState, LifeState {
   /** Progress of the current outing, and the last age a plan was found in one (outings.ts). */
   outing?: { n: number; done: number };
   plansFound?: number;
-  /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
-  /** Randomness: a seed and how many draws were made (see `random`). */
   seed: number;
   draws: number;
   /** Game seconds since the start. Moves only by `tick`. */
@@ -339,15 +296,12 @@ export interface GameState extends WorldState, LifeState {
   /** Where the player stands (sent by `move`), or null when unknown: distances are then not checked. */
   player: Point | null;
   inventory: Inventory;
-  /** Tools owned (items with `tool`). */
   tools: string[];
   placed: Placed[];
   nextId: number;
   /** Plants taken: "x,y" -> the game time they are back, or null: never. */
   harvested: Record<string, number | null>;
-  /** Pieces already taken from a plant not finished: "x,y" -> pieces. */
   hits: Record<string, number>;
-  /** Path tiles: "x,y" -> true. */
   paths: Record<string, PathTile>;
   /** The path tiles that are on water (a bridge was paid for them): "x,y" -> true. */
   bridges: Record<string, true>;
@@ -358,24 +312,19 @@ export interface GameState extends WorldState, LifeState {
   moveAt?: number;
   /** There are free beds and no fire since this game time (arrivals.ts). */
   noFire?: number;
-  /** The hand craft queue; the first is running. */
   queue: Job[];
   research: ResearchRun | null;
   /** Researches put aside for another one: the pieces they had already used, by research. Nothing is lost. */
   kept?: Record<string, Record<string, number>>;
   stats: Stats;
-  /** Objectives done. */
   done: string[];
   // The orders of the capsule: these fields are absent until the player takes a first order.
   /** The order taken: how many seconds its pace has held in a row. */
   order?: { id: string; held: number };
-  /** The plans (research ids) waiting for the player to choose one. */
   offer?: string[];
-  /** Orders fulfilled: none of them is offered twice. */
   ordersDone?: string[];
   /** Plans turned down (three for each offer refused): kept for a later "no plan at all" challenge. */
   plansRefused?: number;
-  /** Researches done. */
   unlocks: string[];
   /** Game time of the last gesture on a plant. */
   lastGesture: number;
@@ -387,7 +336,6 @@ export interface GameState extends WorldState, LifeState {
   fedUntil?: number;
   /** Pieces eaten one by one that the next meal of the village has not counted yet (dailyLife.ts). */
   lunches?: number;
-  /** The player stopped the houses from growing by themselves (growth.ts). */
   noGrowth?: boolean;
   /** The last meal had to take food that a workshop or the rocket was waiting for. */
   famine?: true;
@@ -400,21 +348,15 @@ export interface GameState extends WorldState, LifeState {
   sail?: Sailing;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
-  /**
-   * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
-   * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
-   * Only the tiles used in the last minutes are kept (the others fade out and go), so it stays small.
-   */
+  /** Pieces over each path tile, "x,y" -> [pieces, time], fading out over `windowSeconds`. */
   traffic?: Record<string, [number, number]>;
   /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
   trips?: { t: number; relay: number; n: number }[];
   // machines: all absent until the game has one
   belts?: Belt[];
-  /** The monorail: track, signals, stations, trains (mono/MONORAIL.md). */
   mono?: Mono;
   /** Tiles "x,y" painted by the player: a number of COATS (terraform.ts). Looks only. */
   paint?: Record<string, number>;
-  /** Ground moved under paths and rails (game version 2, grade.ts): "x,y" -> whole level. Absent: the map as it is. */
   earth?: Record<string, number>;
   /** The rail ramps: "x,y" -> "l" (low half) or "h" and the way up ("lNE"). */
   ramps?: Record<string, string>;
@@ -433,7 +375,6 @@ export interface GameState extends WorldState, LifeState {
   roadWorks?: RoadWorks;
 }
 
-// ---------- the world, as the page sees it ----------
 
 /** What the rules may ask the page's world. Optional: without it, the checks that need it pass. */
 export interface WorldView {
@@ -451,10 +392,7 @@ export interface WorldView {
   cold?(p: Point): boolean;
   /** The tiles among `tiles` a boat can sail, anywhere on the map (waterway.ts). */
   navigable?(tiles: Point[]): Point[];
-  /**
-   * The earthwork a line of `kind` needs along `tiles` (grade.ts). Only a page that grades its land gives it:
-   * without it a path follows the ground as it is.
-   */
+  /** Only a page that grades its land gives it (grade.ts). */
   grade?(kind: PathKind, tiles: Point[], s: GameState, opts?: GradeOptions): Grade;
   /** The land as a growing building reads it (growing.ts). */
   growLand?(s: GameState): GrowGround;

@@ -1,6 +1,6 @@
 /**
  * The kit "props": the lights and the stones of the dungeons (dungeonsProps.ts), each alone, for the decor the player
- * sets, and a small crystal out of the ground, its colour given by the palette (placeables/decor.ts). Pure.
+ * sets, and a small crystal out of the ground, its colour given by the palette (core/placed/decor.ts). Pure.
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";

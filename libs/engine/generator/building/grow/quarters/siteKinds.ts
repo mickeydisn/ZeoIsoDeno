@@ -1,7 +1,4 @@
-/**
- * The shapes of what a growing quarter is told by (quarters/<name>.json, read by quarters.ts): its kinds, its courts, its
- * manners, its kits; and the few constants its layout (research.ts) and its graph (siteGraph.ts) share. Pure.
- */
+/** Shapes of a quarter family (quarters/<name>.json), and the constants research.ts and siteGraph.ts share. Pure. */
 import type { Face } from "../../types.ts";
 import type { Body, Joint } from "../research/standing/bodies.ts";
 
@@ -11,10 +8,8 @@ export interface TowerHost {
   top?: number;
   flat?: number;
 }
-/** One thing a site laid out by research.ts may grow. */
 export interface SiteKind {
   age: number;
-  /** Tiles along its front, and from its front to its back. */
   w: number;
   d: number;
   /** Levels it stands, about: what is tall goes behind, seen by the camera. */
@@ -47,7 +42,6 @@ export interface SiteKind {
   only?: Joint;
   /** It stands on another kind, its tile 0 over that tile of it: a piece of a monument, one of each on one. */
   onto?: { kind: string; at: readonly [number, number] };
-  /** What it gives, for the colours of the graph. */
   gives: string;
   /** For the tests and who reads the file, the layout asks for none: the single building of the rules whose work it does, those it is drawn from, the age it is learnt at when its quarter goes on for two, its beds. */
   work?: string;
@@ -62,7 +56,6 @@ export interface Family {
   /** How its halls are laid (bodies.ts), as their kinds say. */
   bodies: Readonly<Record<string, Body>>;
   manners: {
-    /** Share of the places for a tree that have one. */
     trees: number;
     /** The small ones of age 1 stand apart, their door to the court. */
     loose?: true;
@@ -86,15 +79,12 @@ export interface Family {
   /** The targets of the rules that are no tile name: the kind each one asks for, or its several drawings, the plainest first. */
   alias?: Readonly<Record<string, string | readonly string[]>>;
 }
-/** The drawings of a target of the rules. */
 export const drawingsOf = (family: Family | undefined, target: string): readonly string[] => [family?.alias?.[target] ?? target].flat();
 
-/** The side of a court. */
 export const COURT_SIZE = 5;
 /** The great court of each age as one more piece: five tiles by five, apart and low. Its tiles are those of the court. */
 export const plazas = (courts: Readonly<Record<number, string>>): Record<string, SiteKind> =>
   Object.fromEntries(Object.entries(courts).map(([age, court]) => [court, { age: +age, w: COURT_SIZE, d: COURT_SIZE, tall: 1, gives: "seats" }]));
-/** A family from its kinds. */
 export const familyWith = (own: Readonly<Record<string, SiteKind>>, courts: Readonly<Record<number, string>>, manners: Family["manners"]): Family => ({
   kinds: { ...own, ...plazas(courts) },
   courts,
@@ -109,7 +99,6 @@ export const CORE_SIZES: Readonly<Record<number, { w: number; d: number }>> = { 
 export const HALL_PARTS: Readonly<Record<string, number[]>> = { Lone: [], End: [2], Line: [0, 2], Turn: [1, 2], Fork: [0, 1, 2] };
 /** The side of the door of each shape. */
 export const HALL_DOORS: Readonly<Record<string, number>> = { Lone: 0, End: 0, Line: 3, Turn: 0, Fork: 3, Head: 0 };
-/** The looks of a thing and of a plant. */
 export const LOOKS = ["A", "B", "C"];
 
 /** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
@@ -133,11 +122,6 @@ export interface SiteNames {
   old?: Readonly<Record<string, readonly { kit: string; piece: string; turn: number }[]>>;
   /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
   over?: Readonly<Record<string, readonly [string, number]>>;
-  /**
-   * Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: `at`, the place in it
-   * of each of their tiles (absent: the same). `flat`: a kit that has no model cell by cell. `more`: the
-   * kit of its tiles from the 25th on, a kit holding 24. `album`: its tiles go on in the sheets `_b`, `_c`... of the kit,
-   * that many in each.
-   */
+  /** Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: */
   borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true; faces?: readonly Face[]; more?: string; album?: number }>>;
 }

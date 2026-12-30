@@ -1,9 +1,8 @@
-/** Types of the actions the player sends and the events the rules answer (moved from types.ts). */
+/** Types of the actions the player sends and the events the rules answer. */
 
 import type { GroundBack } from "../land/terraform.ts";
 import type { GrowAnswer, GrowAsk } from "../growing/types.ts";
 import type { MonoOp } from "../mono/types.ts";
-// life systems (difficulty, weather, night, needs, ghosts)
 import type { LifeAction, LifeEvent } from "./life.ts";
 import type { WorldAction, WorldEvent } from "./world.ts";
 import type { MayorAction } from "../cityMayor/types.ts";
@@ -12,7 +11,6 @@ import type { PathKind, Point, Stack } from "./shared.ts";
 import type { BuildConfSet, Dweller, Why } from "./state.ts";
 import type { GroundTool } from "../work/toolKinds.ts";
 
-// ---------- actions and events ----------
 
 export type Action =
   | { type: "calm"; on: boolean }
@@ -23,9 +21,9 @@ export type Action =
   /** Take a boat at the shore, leave it (sailing.ts). */
   | { type: "embark" }
   | { type: "land" }
-  | WorldAction // fog, parts, villages, towns, launch (types/world.ts)
+  | WorldAction
   | LifeAction
-  | MayorAction // the mayor who lays the streets (cityMayor/)
+  | MayorAction
   | { type: "move"; x: number; y: number }
   /** A road laid as works, tile after tile (roads/works.ts). `tiles`: its line. */
   | { type: "road"; tiles: Point[]; kind?: PathKind; width?: 1 | 2; flat: boolean }
@@ -33,7 +31,6 @@ export type Action =
   /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
   | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
   | { type: "grown"; id: number; answer: GrowAnswer }
-  /** The flag of a growing building: the tile it rather grows toward (null: none) (quarters/ways.ts). */
   | { type: "growFlag"; id: number; at: Point | null }
   /** The units to take back together, by their places in the list of units grown (none: those not taken out yet stay). */
   | { type: "growRemove"; id: number; units: number[] }
@@ -66,22 +63,19 @@ export type Action =
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number; earth?: [number, number, number | null][]; remote?: boolean; lose?: boolean } // earth: ground given back (undo); remote, lose: takeDown.ts
   | ({ type: "mono" } & MonoOp)
-  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
+  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] }
   | { type: "repave"; tiles: Point[]; kind: PathKind; back?: PathKind[] } // a better kind over roads that stand (streets/repave.ts); back: undo
   | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges
   | { type: "research"; unlock: string }
-  /** Puts a research in the line of the next ones (at most 5). */
   | { type: "study"; unlock: string }
   /** Takes the research at `index` out of the line (nothing is lost: it had used nothing). */
   | { type: "unstudy"; index: number }
-  /** Moves a research of the line to another place of the line. */
   | { type: "restudy"; from: number; to: number }
   /** Stops the research running: the vials it had used come back to the bag. */
   | { type: "stopResearch" }
   | { type: "deposit"; id: number; item: string; n: number }
   | { type: "take"; id: number; item: string; n: number }
   | { type: "tick"; dt: number }
-  /** Takes an order of the capsule (one at a time). */
   | { type: "takeOrder"; order: string }
   /** Puts the order aside: the time held is lost, nothing else. */
   | { type: "dropOrder" }
@@ -118,7 +112,6 @@ export type GameEvent =
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */
   | { type: "found"; item: string }
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
-  /** Plants that came back. */
   | { type: "regrown"; tiles: Point[] }
   /** A nursery put a seed in the ground at (x, y): the plant can be cut from the game time `t`. */
   | { type: "planted"; x: number; y: number; sheet: string; label: string; t: number }
@@ -171,14 +164,12 @@ export type GameEvent =
   | { type: "orderDone"; order: string; plans: string[] }
   /** The village ate: `n` of `item`. */
   | { type: "ate"; item: string; n: number }
-  /** The settings of a building changed. */
   | { type: "configured"; id: number }
   | { type: "assigned"; citizen: number; post: number }
   | { type: "upgraded"; id: number; build: string }
   | { type: "leveled"; id: number; level: number }
   | { type: "graded"; id: number; grade: number; build: string }
   | { type: "reconverted"; id: number; build: string }
-  /** The grass wore into a dirt path. */
   | { type: "trail"; x: number; y: number }
   | { type: "freed"; citizen: number }
   | { type: "chosenBonus"; build: string; option: string }

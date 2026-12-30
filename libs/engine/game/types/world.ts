@@ -1,12 +1,7 @@
-/**
- * Types of the "World" systems (fog, parts and relics, neighbours, towns and links, the launch).
- * types.ts joins them to Rules, GameState, Action and GameEvent. Everything is optional: an older
- * rules file or save still loads.
- */
+/** Types of fog, parts and relics, neighbours, towns, links and the launch. All optional: older rules and saves load. */
 import type { TradeAction, TradeEvent } from "../trade/types.ts";
 import type { HarvestRule, Point, Stack } from "../types.ts";
 
-// ---------- rules ----------
 
 /** Something lying somewhere on the map: `distance` in areas from the camp ([min, max]), `angle` in degrees (else drawn from the seed). */
 export interface Spot {
@@ -82,7 +77,6 @@ export interface TownLevelDef {
 }
 
 export interface LaunchDef {
-  /** The countdown. */
   seconds: number;
   /** What the pad takes, besides every repaired part. */
   needs: Stack[];
@@ -154,10 +148,8 @@ export interface WorldBuildDef {
   trader?: true;
 }
 
-// ---------- state ----------
 
 export interface Town {
-  /** 1, 2... (0 is the camp in the links). */
   id: number;
   name: string;
   biome: string;
@@ -196,7 +188,6 @@ export interface Link {
 }
 
 export interface Figures {
-  /** Seconds spent in each age. */
   ages: Record<string, number>;
   time: number;
   made: number;
@@ -232,13 +223,11 @@ export interface NeighbourState {
 }
 
 export interface WorldState {
-  /** The camp: centre of the fog and of the distances. */
   home?: Point;
   /** Areas found, "cx,cy" (those of the age around the camp are not listed). */
   seen_areas?: Record<string, true>;
   /** Places of the story moved out of the water (parts.ts). */
   spots?: Record<string, { x: number; y: number }>;
-  /** Parts and relics picked: id -> game time. */
   found?: Record<string, number>;
   neighbours?: Record<string, NeighbourState>;
   /** The roads traced to the villages: the works that lay each one, and its nodes, where streets may start later. */
@@ -247,13 +236,11 @@ export interface WorldState {
   links?: Link[];
   launch?: { t: number };
   ended?: { time: number; figures: Figures };
-  /** Game time each age started. */
   ageAt?: Record<string, number>;
   bestPerMin?: number;
   film?: Snapshot[];
 }
 
-// ---------- actions and events ----------
 
 export type WorldAction =
   | { type: "findPart"; id: string }

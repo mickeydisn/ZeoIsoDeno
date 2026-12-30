@@ -1,15 +1,10 @@
 /**
- * Building Asset Editor model: the drawing of each tile type of a building
- * config (`variants`, `pick`, `empty`, `rgb`, `rgbT`), edited without touching
- * the layout (faces, layers, links, phases: the Building Config Editor's).
- *
- * Every edit returns a new value and leaves its input unchanged, so the app
- * keeps an undo history of plain JSON states.
+ * Building Asset Editor model: the drawing of each tile type, never its layout. Every edit returns a new value
+ * (the app's undo relies on it).
  */
 import type { BuildingConfig, BuildingSize, TileAsset, TileDef, TilePick, TileVariant } from "../types.ts";
 import { formatSufix, parseSufix } from "../../../asset/sufix.ts";
 
-/** The fields of a tile the Building Asset Editor owns. */
 export const DRAWING_KEYS = ["pick", "variants", "empty", "rgb", "rgbT"] as const;
 
 /** The fields of the config the Building Asset Editor owns: the sizes, the layer colours. */
@@ -29,7 +24,6 @@ export type TileList = "startTileOptions" | "listFaceKey";
 export interface TileRef {
   name: string;
   list: TileList;
-  /** Index in its list. */
   at: number;
   layer: string;
   tile: TileDef;
@@ -47,7 +41,6 @@ function withConfigDrawing<T extends Drawable>(to: T, from: Drawable): T {
   return out;
 }
 
-// ---------- tiles ----------
 
 /** Every tile type: the start tiles (layer "start"), then listFaceKey. */
 export function tilesOf(config: Drawable): TileRef[] {
@@ -64,7 +57,6 @@ export function tilesOf(config: Drawable): TileRef[] {
 export const tileByName = (config: Drawable, name: string): TileRef | undefined =>
   tilesOf(config).find((t) => t.name === name);
 
-/** The drawing fields of a tile (copies). */
 export function drawingOf(tile: Partial<TileDef>): TileDrawing {
   const out: TileDrawing = { variants: structuredClone(tile.variants ?? []) };
   if (tile.pick === "building") out.pick = "building";
@@ -74,7 +66,6 @@ export function drawingOf(tile: Partial<TileDef>): TileDrawing {
   return out;
 }
 
-/** `tile` with the drawing fields of `drawing` (the missing ones removed). */
 function withDrawing(tile: TileDef, drawing: TileDrawing): TileDef {
   const out = { ...tile } as TileDef & Record<string, unknown>;
   for (const k of DRAWING_KEYS) delete out[k];
@@ -87,7 +78,6 @@ function withDrawing(tile: TileDef, drawing: TileDrawing): TileDef {
   return out;
 }
 
-/** The config with tile `name`'s drawing replaced (nothing else changes). Unknown name: the same config. */
 export function setTileDrawing<T extends Drawable>(config: T, name: string, drawing: TileDrawing): T {
   const ref = tileByName(config, name);
   if (!ref) return config;
@@ -96,7 +86,6 @@ export function setTileDrawing<T extends Drawable>(config: T, name: string, draw
   return { ...config, [ref.list]: list };
 }
 
-/** The config with tile `name`'s drawing changed by `edit` (which gets a copy). */
 export function editTileDrawing<T extends Drawable>(config: T, name: string, edit: (d: TileDrawing) => TileDrawing | void): T {
   const ref = tileByName(config, name);
   if (!ref) return config;
@@ -117,11 +106,7 @@ export function applyDrawings<T extends Drawable>(stored: T, incoming: Drawable)
   return out;
 }
 
-/**
- * `incoming` with the drawing of each of its tiles taken from the tile of the same
- * name in `stored` (the Building Config Editor's save: it never changes the drawing).
- * A new tile keeps its own (empty) drawing; the sizes and layer colours stay `stored`'s.
- */
+/** `incoming` with the drawing of each of its tiles taken from the tile of the same name in `stored` (the Building Config Editor's save: it never changes the drawing). */
 export function keepDrawings<T extends Drawable>(incoming: T, stored: Drawable): T {
   let out = withConfigDrawing(incoming, stored);
   for (const t of tilesOf(stored)) {
@@ -130,7 +115,6 @@ export function keepDrawings<T extends Drawable>(incoming: T, stored: Drawable):
   return out;
 }
 
-// ---------- variants ----------
 
 export const newVariant = (copy?: TileVariant): TileVariant =>
   copy ? structuredClone(copy) : { weight: 1, assets: [] };
@@ -142,7 +126,6 @@ export function variantShares(variants: readonly TileVariant[]): number[] {
   return w.map((x) => (total > 0 ? x / total : 0));
 }
 
-/** A list with item `from` moved to index `to` (clamped). */
 export function moved<T>(list: readonly T[], from: number, to: number): T[] {
   const out = [...list];
   if (from < 0 || from >= out.length) return out;
@@ -200,7 +183,6 @@ function editStack(d: TileDrawing, vi: number, edit: (assets: TileAsset[]) => Ti
   return { ...d, variants };
 }
 
-/** Adds an asset on top of the stack (one level above the highest). */
 export function addAsset(d: TileDrawing, vi: number, asset?: Partial<TileAsset>): TileDrawing {
   return editStack(d, vi, (assets) => {
     const top = assets.reduce((m, a) => Math.max(m, a.h ?? 0), 0);
@@ -224,7 +206,6 @@ export function setAsset(d: TileDrawing, vi: number, ai: number, patch: Partial<
   });
 }
 
-// ---------- copy ----------
 
 /** `to` gets a copy of the variants and pick of `from` (its own ground colours and `empty` stay). */
 export function copyDrawing(from: TileDrawing, to: TileDrawing): TileDrawing {
@@ -242,10 +223,7 @@ export function tileCoverage(tile: Partial<TileDef>): "drawn" | "empty" | "none"
   return drawn ? "drawn" : tile.empty ? "empty" : "none";
 }
 
-/**
- * How much of a building is drawn: "all" (every tile type drawn or marked
- * empty), "some", "none" (no asset anywhere); with the counts.
- */
+/** How much of a building is drawn: "all" (every tile type drawn or marked empty), "some", "none" (no asset anywhere); with the counts. */
 export function coverage(config: Drawable): { mark: "all" | "some" | "none"; drawn: number; empty: number; total: number } {
   const tiles = tilesOf(config);
   let drawn = 0, empty = 0;
@@ -260,11 +238,9 @@ export function coverage(config: Drawable): { mark: "all" | "some" | "none"; dra
 
 // ---------- colours ----------
 
-/** A sufix value of the building and the assets that use it. */
 export interface BuildingColour {
   sufix: string;
   count: number;
-  /** Labels coloured by it. */
   labels: string[];
 }
 
@@ -310,9 +286,7 @@ export function normalSufix(text: string): string {
   return v ? formatSufix(v) : text;
 }
 
-// ---------- sizes ----------
 
-/** The grow steps of the config's phases, in all. */
 export const phaseGrowTotal = (config: Pick<BuildingConfig, "phases">): number =>
   (config.phases ?? []).reduce((n, p) => n + (p.kind === "grow" ? p.count : 0), 0);
 
@@ -338,9 +312,7 @@ export function setSizes<T extends Drawable>(config: T, sizes: readonly Building
   return out;
 }
 
-// ---------- layer colours ----------
 
-/** The config with layer `layer`'s colour (sufix text; "" removes it). */
 export function setLayerTint<T extends Drawable>(config: T, layer: string, sufix: string): T {
   const tint = { ...(config.layerTint ?? {}) };
   if (sufix) tint[layer] = sufix;
@@ -406,7 +378,6 @@ export function layerStoreys(config: Drawable, layer: string): number {
   return most;
 }
 
-// ---------- names ----------
 
 /** The layout part of a config name: `townhouse_b` -> `townhouse` (a name with no look letter is its own layout). */
 export const layoutOf = (name: string): string => name.replace(/_[a-z]$/, "");

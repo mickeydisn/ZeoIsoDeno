@@ -1,14 +1,4 @@
-/**
- * La chaîne de production : qui fabrique quoi, combien par minute, et ce qui cloche.
- *
- *   chain(rules)         -> les objets avec leurs sources et leurs usages, les rapports
- *                           (« 1 cordier = 3 cueilleurs »), le porteur, le coût en ressources brutes
- *   balanceIssues(rules) -> les avertissements d'équilibre (ils ne bloquent rien)
- *   rawCost(rules, pile) -> une liste d'objets dépliée en ressources brutes
- *
- * Pur : il ne lit que les règles. Il ne change aucun champ de types.ts : un champ qu'il ne
- * connaît pas est simplement ignoré.
- */
+/** La chaîne de production : qui fabrique quoi, à quel débit, et les avertissements d'équilibre (non bloquants). */
 import type { BuildDef, Rules, Stack } from "../types.ts";
 
 /** Combien de pièces par minute, arrondi au dixième. */
@@ -17,20 +7,17 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export type SourceKind = "hand" | "post" | "workshop" | "recipe";
 export type UseKind = "workshop" | "recipe" | "build" | "unlock";
 
-/** Ce qui fabrique un objet. */
 export interface Source {
   kind: SourceKind;
   /** Nom lisible : « Arbres », « Cueilleur de bois »... */
   label: string;
   /** Pièces par minute (pour une recette à la main : sans compter la marche). */
   perMin: number;
-  /** L'id du bâtiment ou de la recette, s'il y en a un. */
   ref?: string;
   /** Pour la main : l'objet est coupé plus vite avec cet outil. */
   note?: string;
 }
 
-/** Ce qui utilise un objet. */
 export interface Use {
   kind: UseKind;
   label: string;
@@ -99,7 +86,6 @@ export interface BalanceIssue {
   id: string;
 }
 
-// ---------- débits ----------
 
 /** Pièces par minute à la main sur une plante : gives.n × 60 / (coups × secondes du geste). */
 export function handRate(gives: Stack, hits: number, gestureSeconds: number, speed = 1): number {
@@ -141,7 +127,6 @@ export function rawCost(rules: Rules, stacks: Stack[]): Stack[] {
   return [...total].map(([id, n]) => ({ id, n: Math.ceil(n - 1e-9) }));
 }
 
-// ---------- la chaîne ----------
 
 export function chain(rules: Rules): ChainResult {
   const g = rules.settings.gestureSeconds;
@@ -149,7 +134,6 @@ export function chain(rules: Rules): ChainResult {
   for (const i of rules.items) byId.set(i.id, { id: i.id, name: i.name, tool: !!i.tool, sources: [], uses: [], level: "raw" });
   const get = (id: string) => byId.get(id);
 
-  // sources : la main
   for (const h of rules.harvest) {
     if (!h.gives) continue;
     const label = `${h.sheet}${h.label ? ` · ${h.label}` : ""}`;
@@ -177,7 +161,6 @@ export function chain(rules: Rules): ChainResult {
     if (!h.gives || !h.bonus) continue;
     get(h.bonus.id)?.sources.push({ kind: "hand", label: `${h.sheet}${h.label ? ` · ${h.label}` : ""} (graines)`, perMin: r1(handRate({ id: h.bonus.id, n: h.bonus.n }, h.hits, g)) });
   }
-  // sources : les postes, les ateliers, les recettes ; usages : ateliers, recettes, coûts
   for (const b of written(rules)) {
     if (b.extractor) get(b.extractor.item)?.sources.push({ kind: "post", label: b.name, perMin: b.extractor.perMin, ref: b.id });
     if (b.workshop) {
@@ -251,7 +234,6 @@ export function chain(rules: Rules): ChainResult {
   };
 }
 
-// ---------- les avertissements ----------
 
 /** Les 8 avertissements d'équilibre. Ils ne bloquent pas l'enregistrement. */
 export function balanceIssues(rules: Rules): BalanceIssue[] {
@@ -272,7 +254,6 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
       });
     }
   }
-  // 2. un objet jamais produit, ou jamais utilisé
   const given = new Set(rules.items.filter((i) => i.ground?.length).map((i) => i.id)); // les outils du terrain viennent avec leur recherche (terraform.ts)
   for (const i of c.items) {
     if (!i.sources.length && !given.has(i.id)) out.push({ code: "jamais_produit", section: "items", id: i.id, text: `${i.name} n'est jamais produit : rien ne le donne.` });
@@ -283,7 +264,6 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
     const only = c.items.find((i) => i.id === r.item)?.sources.every((s) => s.kind === "hand" || (s.kind === "recipe" && s.label.endsWith("(à la main)")));
     if (only) out.push({ code: "entree_main", section: "builds", id: r.workshop, text: `${r.workshopName} a besoin de ${itemName(r.item)}, mais seul le joueur à la main en fait : l'atelier ne tournera pas seul.` });
   }
-  // 4 et 5. les âges
   const ageUps = new Set(rules.builds.filter((b) => b.ageUp !== undefined).map((b) => b.ageUp));
   const opened = new Set(rules.unlocks.flatMap((u) => u.effects?.builds ?? []));
   for (const b of written(rules)) {
