@@ -11,14 +11,11 @@ import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { VIEW_SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import { renderDetails } from "./ui/details.ts";
 import { SingleExports } from "./exports.ts";
-import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
+import { checkEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
 import type { ruleModels } from "@iso-engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import type { GameUse } from "@iso-engine/registry/gameUse.ts";
 import { GameFilter } from "../../../libs/web/gameFilter.ts";
-import { SnapshotHistory } from "../../../libs/web/history.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
-import { jsonBody } from "../../../libs/web/http.ts";
 
 type SheetWish = ReturnType<typeof ruleModels>[number];
 
@@ -28,7 +25,6 @@ export class VoxelBuildingApp {
   items: Item[] = [];
   /** The game chosen: it filters the list. */
   readonly filter = new GameFilter(() => this.gameChanged());
-  sources: Record<string, string> = {};
   current = "";
   /** The buildings exported to 2D: their sheet in the Asset Manager. */
   exported = new Map<string, string>();
@@ -37,22 +33,15 @@ export class VoxelBuildingApp {
   private readonly exports = new SingleExports(this);
   private stage!: Stage;
   private list!: BuildingList;
-  /** The edits on disk (stable text) and as shown, by building; the history of each. */
-  private saved = new Map<string, string>();
-  private edits = new Map<string, BuildingEdit>();
-  private history = new Map<string, SnapshotHistory<BuildingEdit>>();
-
   async start(): Promise<void> {
     const status = byId("status");
     try {
       byId("games").append(this.filter.el);
       const use = fetchJson<GameUse>("./api/games", { cache: "no-store" });
-      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[]; groups: TypeAssetGroupConfig[]; waves: Wave[] }>("./api/state", { cache: "no-store" });
-      for (const [id, value] of Object.entries(state.edits)) {
-        const edit = checkEdit(value).conf;
-        this.edits.set(id, edit), this.saved.set(id, formatEdit(edit)), setEdit(id, edit);
-      }
-      this.buildings = singleBuildings(state.rules), this.sources = state.sources;
+      const state = await fetchJson<{ rules: RulesFiles; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[]; groups: TypeAssetGroupConfig[]; waves: Wave[] }>("./api/state", { cache: "no-store" });
+      // the colours and numbers on disk, so the drawing is the one the export writes
+      for (const [id, value] of Object.entries(state.edits)) setEdit(id, checkEdit(value).conf);
+      this.buildings = singleBuildings(state.rules);
       this.exported = new Map(Object.entries(state.exported));
       this.sheets = new Map(state.sheets.map((s) => [s.model, s]));
       this.items = itemsOf(this.buildings, await use, state.groups, state.waves);
@@ -117,61 +106,6 @@ export class VoxelBuildingApp {
     byId("stageTitle").textContent = `${this.item().label} (${id})`;
     this.list.render();
     this.stage.show(this.item());
-    this.refresh();
-  }
-
-  edit(id = this.current): BuildingEdit {
-    return this.edits.get(id) ?? emptyEdit();
-  }
-
-  dirty(id = this.current): boolean {
-    return formatEdit(this.edit(id)) !== (this.saved.get(id) ?? formatEdit(emptyEdit()));
-  }
-
-  private historyOf(id: string): SnapshotHistory<BuildingEdit> {
-    let h = this.history.get(id);
-    if (!h) this.history.set(id, h = new SnapshotHistory(this.edit(id)));
-    return h;
-  }
-
-  can(way: "undo" | "redo"): boolean {
-    const h = this.historyOf(this.current);
-    return way === "undo" ? h.canUndo : h.canRedo;
-  }
-
-  /** A change of the building shown: seen at once, written by save(). */
-  change(edit: BuildingEdit): void {
-    this.historyOf(this.current).commit(edit);
-    this.apply(edit);
-  }
-
-  step(way: "undo" | "redo"): void {
-    const edit = this.historyOf(this.current)[way]();
-    if (edit) this.apply(edit);
-  }
-
-  private apply(edit: BuildingEdit): void {
-    this.edits.set(this.current, edit);
-    setEdit(this.current, edit);
-    this.stage.edited();
-    this.refresh();
-  }
-
-  /** Writes the edit; an empty one removes the file. */
-  async save(): Promise<void> {
-    const id = this.current, edit = this.edit(id), url = `./api/edits/${id}`, status = byId("status");
-    try {
-      if (isEmptyEdit(edit)) {
-        if (this.saved.has(id)) await fetchJson(url, configClient.sign({ method: "DELETE" }));
-        this.saved.delete(id);
-      } else {
-        await fetchJson(url, configClient.sign(jsonBody("PUT", edit)));
-        this.saved.set(id, formatEdit(edit));
-      }
-      setStatusLine(status, `Saved ${id}. Export again to update its 2D sheet.`);
-    } catch (e) {
-      setStatusLine(status, `Save failed: ${(e as Error).message}`, "error");
-    }
     this.refresh();
   }
 

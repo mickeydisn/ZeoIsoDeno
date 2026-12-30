@@ -117,7 +117,7 @@ export class BuildingView {
     if (this.night.checked) this.night.checked = false, this.light();
   }
 
-  /** The mesh again (another building, another stock level, an edit). */
+  /** The mesh again (another building, another stock level). */
   build(): void {
     if (this.mesh) this.scene.remove(this.mesh), this.mesh.geometry.dispose();
     this.moving.add(1, new THREE.Vector3(), [], []);

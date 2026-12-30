@@ -124,7 +124,8 @@ export class Studio<T extends object> {
       await this.load();
       const [name, part] = location.hash.slice(1).split("/").map(decodeURIComponent);
       const last = String(this.prefs.last ?? "");
-      this.open([name, last].find((n) => n && this.docs.has(n)) ?? this.names()[0] ?? "", part ?? "");
+      const listed = (n: string) => this.docs.has(n) && tool.only?.(n) !== false;
+      this.open(this.docs.has(name) ? name : listed(last) ? last : this.names().find(listed) ?? "", part ?? "");
       this.say(name && !this.docs.has(name) ? `There is no ${tool.noun} "${name}".` : "", !!name && !this.docs.has(name));
     } catch (e) {
       this.say(`Cannot read the configs: ${(e as Error).message}`, true);
@@ -389,7 +390,7 @@ export class Studio<T extends object> {
     this.btnUndo.disabled = !history?.canUndo, this.btnRedo.disabled = !history?.canRedo;
     if (this.current) {
       const b = tool.badge(this.current, this.conf);
-      this.title.replaceChildren(h("h2", null, this.current), badge(b.label, b.kind, b.title), h("p", { class: "hint" }, dirty ? "Unsaved changes" : b.title));
+      this.title.replaceChildren(h("h2", null, this.tool.label?.(this.current, this.conf) ?? this.current), badge(b.label, b.kind, b.title), h("p", { class: "hint" }, dirty ? "Unsaved changes" : b.title));
     } else this.title.replaceChildren();
   }
 

@@ -59,8 +59,7 @@ export class SingleExports {
     const render = (v: typeof view) => (renderExportPanel(root, v), root.append(this.allButton()));
     render(view);
     try {
-      let state = await stateOf(id, sheet);
-      if (state === "exported" && this.app.dirty(id)) state = "changed";
+      const state = await stateOf(id, sheet);
       if (seq === this.seq) render({ ...view, state });
     } catch (e) {
       if (seq === this.seq) render({ ...view, error: (e as Error).message });
@@ -106,9 +105,6 @@ export class SingleExports {
     this.busy = true, this.error = "";
     void this.show();
     try {
-      // the saved edit is what counts: the sheet must show the same
-      if (this.app.dirty(id)) await this.app.save();
-      if (this.app.dirty(id)) throw new Error("the edit could not be saved (see the status line)");
       const sheet = this.sheet(id);
       await write(id, sheet);
       this.app.exported.set(id, sheet.config.src);

@@ -19,11 +19,6 @@ The assets are the Asset Manager's view of a sheet (`libs/web/asset/sheetRows.ts
 read only, each row a link to it there. "View" is the zoom of the cells, kept in this browser.
 The buttons All / Iso game 2 filter the list (`libs/engine/registry/gameUse.ts`).
 
-## Edit
-Colour and material of each part, and the numbers the kit already sets, with undo and "Back to the original".
-Saved in `iso-config/asset-voxel-building/<id>.json` (no file: the recipe as written), read by the 2D export (`libs/engine/generator/voxelBuilding/placeable/buildingEdits.ts`). Shapes, and drawings that do not go through
-`placeable()`, are not editable here.
-
 ## Export as 2D IsoAsset
 On demand only: one row, 4 columns NE NW SW SE, the game's tile (128 x 64). A 1 x 1 building takes the 192 x 224 cell,
 a larger one a larger cell (so it does not go through the Row Composer, whose cells are fixed). Writes
@@ -31,7 +26,7 @@ a larger one a larger cell (so it does not go through the Row Composer, whose ce
 
 ## Where things live
 - The list: `iso-game/3d/singleBuildings.ts`, made from what the game reads (`PLACEABLES`, the kits, the rules).
-- The shapes are code: `libs/engine/generator/voxelBuilding/kits/`. The page shows each recipe's file, it does not edit it.
-- Server: `configFiles.ts`, `sources.ts`. Page: `web/`.
+- The shapes are code: `libs/engine/generator/voxelBuilding/kits/`. The page only shows them.
+- Server: `configFiles.ts`. Page: `web/`.
 
 Characters are in Voxel Rigger, trees and rocks in Voxel Environment.

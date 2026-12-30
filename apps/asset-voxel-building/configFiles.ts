@@ -1,11 +1,9 @@
 /**
  * Voxel Building API.
  *
- *   GET /asset-voxel-building/api/state  -> { rules: { file: rules json }, sources: { family or piece: path }, edits: { id: edit },
+ *   GET /asset-voxel-building/api/state  -> { rules: { file: rules json }, edits: { id: edit },
  *                                            groups: the Single_ and life_ sheets, waves: the buildings of Building Config }
  *   GET /asset-voxel-building/api/wave/:id -> { config, sheets }: one of Building Config and the sheets it is made of
- *   PUT    /asset-voxel-building/api/edits/:id  -> through the config store (domain asset-voxel-building)
- *   DELETE /asset-voxel-building/api/edits/:id  -> back to the recipe
  *   POST   /asset-voxel-building/api/export/:id -> { png (base64), config }: the 2D sheet of one building
  *   GET /asset-voxel-building/api/games -> which game uses what (libs/server/asset/gameUse.ts)
  *   plus image and export-config (libs/server/asset/isoExportRoutes.ts)
@@ -14,7 +12,6 @@
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { configStore } from "../../libs/server/config/index.ts";
-import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { readBuildingEdits } from "../../libs/server/voxel/buildingEdits.ts";
 import { addGameUseRoute, sheetsDrawing } from "../../libs/server/asset/gameUse.ts";
 import { fail } from "../../libs/server/files.ts";
@@ -25,7 +22,6 @@ import { writeSingle } from "./exportFiles.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { ruleModels } from "../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { recipeSources } from "./sources.ts";
 
 export const VOXEL_BUILDING_API = "/asset-voxel-building/api";
 
@@ -49,7 +45,7 @@ export async function readState() {
   }));
   // the sheets Iso game 2 draws its buildings and things from
   const groups = (await readAssetConfFiles()).map((f) => f.config).filter((g) => /^(Single|life)_/.test(g.group));
-  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), sources: await recipeSources(), exported: await readExported(), edits: await readBuildingEdits(), sheets, groups, waves };
+  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), exported: await readExported(), edits: await readBuildingEdits(), sheets, groups, waves };
 }
 
 /** Adds the API routes. Register before mountWebApp's static route. */
@@ -75,5 +71,4 @@ export function addConfigRoutes(router: Router): void {
       fail(ctx, 400, (e as Error).message);
     }
   });
-  addStoreRoutes(router, { domain: "asset-voxel-building", path: `${VOXEL_BUILDING_API}/edits` });
 }

@@ -1,8 +1,7 @@
 /**
  * "Graph check" card: the instant checks of config/graphCheck.ts, refreshed
  * on every edit, and the on-demand link test of generator/linkTest.ts, which
- * names the links that cause unresolved cells. Blamed links get a "disable"
- * button.
+ * names the links that cause unresolved cells.
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
@@ -18,11 +17,7 @@ import {
   type SampleStats,
   testLinks,
 } from "@iso-engine/generator/building/generate/linkTest.ts";
-import {
-  findLink,
-  setLinkEnabled,
-} from "@iso-engine/generator/building/config/mutations.ts";
-import { byId, dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
+import { byId, delegate, esc } from "../../../../../libs/web/dom.ts";
 
 const ICON = { error: "✖", warn: "⚠", info: "ℹ" };
 const DEFAULT_SEEDS = 12;
@@ -34,8 +29,6 @@ export class CheckPanel {
   private reportJson = "";
   private running: { done: number; total: number; stop: boolean } | null = null;
   private seeds = DEFAULT_SEEDS;
-  /** Links behind the "disable" buttons of the last render. */
-  private buttons: Link[] = [];
 
   constructor(
     private readonly root: HTMLElement,
@@ -48,7 +41,6 @@ export class CheckPanel {
     delegate(this.root, "click", {
       "#ck-run": () => void this.run(),
       "#ck-stop": () => this.running && (this.running.stop = true),
-      "[data-cl]": (el) => this.disable(this.buttons[dataNum(el, "cl")]),
     });
     delegate(this.root, "change", {
       "#ck-seeds": (
@@ -60,9 +52,8 @@ export class CheckPanel {
     });
   }
 
-  /** Re-runs the instant checks (call after every edit). */
+  /** Runs the instant checks (call for every graph opened). */
   update(cfg: BuildingConfig): void {
-    this.buttons = [];
     const issues = checkGraph(cfg);
     this.summary(issues);
     const list = issues.length
@@ -71,7 +62,7 @@ export class CheckPanel {
       }</ul>`
       : `<div class="small">✔ No problem found in the link graph.</div>`;
     this.root.innerHTML = `${list}
-      <p class="help">Instant checks of the link graph, rerun after every edit; a link button in a row switches that link off.</p>
+      <p class="help">Instant checks of the link graph, run again for every graph opened.</p>
       <div class="row">
         ${
       this.running
@@ -105,23 +96,9 @@ export class CheckPanel {
   }
 
   private issueRow(issue: GraphIssue): string {
-    const buttons = (issue.links ?? []).map((l) => this.disableButton(l)).join(
-      "",
-    );
     return `<li class="ck-${issue.level}"><span class="ck-icon">${
       ICON[issue.level]
-    }</span> ${esc(issue.text)} ${buttons}</li>`;
-  }
-
-  private disableButton(link: Link): string {
-    const on = this.ctx.state.cfg.faceLinks.some(([a, b]) =>
-      (a === link[0] && b === link[1]) || (a === link[1] && b === link[0])
-    );
-    if (!on) return `<span class="small">(disabled)</span>`;
-    this.buttons.push(link);
-    return `<button data-cl="${this.buttons.length - 1}" title="move ${
-      esc(linkName(link))
-    } to the disabled links">disable</button>`;
+    }</span> ${esc(issue.text)}</li>`;
   }
 
   private renderReport(r: LinkTestReport, outdated: boolean): string {
@@ -129,7 +106,7 @@ export class CheckPanel {
       `${s.failedSeeds}/${r.seeds} seeds with unresolved cells (${s.unresolved} cells), ${s.building} building tiles`;
     const head = `<div class="small"><b>Link test</b>${
       outdated
-        ? ` <span class="ck-warn">(config changed since: run it again)</span>`
+        ? ` <span class="ck-warn">(another graph since: run it again)</span>`
         : ""
     }<br>
       As is: ${stats(r.base)}.</div>`;
@@ -143,9 +120,7 @@ export class CheckPanel {
         causes.map((x) =>
           `<li class="ck-error"><span class="ck-icon">✖</span> <b>${
             esc(linkName(x.link))
-          }</b> causes errors. Without it: ${stats(x.without)}. ${
-            this.disableButton(x.link)
-          }</li>`
+          }</b> causes errors. Without it: ${stats(x.without)}.</li>`
         ).join("")
       }</ul>`
       : `<div class="small">No single link explains them: they come from several links together, or from the phase settings.</div>`;
@@ -156,15 +131,6 @@ export class CheckPanel {
       }.</div>`
       : "";
     return head + causeList + neededList;
-  }
-
-  private disable(link: Link | undefined): void {
-    if (!link) return;
-    const ref = findLink(this.ctx.state.cfg, link[0], link[1]);
-    if (!ref) return;
-    setLinkEnabled(this.ctx.state.cfg, ref, false);
-    this.ctx.state.selectedLink = null;
-    this.ctx.rerender();
   }
 
   private async run(): Promise<void> {

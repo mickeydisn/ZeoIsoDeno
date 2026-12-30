@@ -22,7 +22,9 @@ await studio.start({
   check: checkBuilding,
   files: (lib) => lib.recipes,
   blank: () => defaultBuilding("default", structuredClone(studio.lib.parts.graphs.default?.phases ?? [])),
-  only: (name) => builder.family(name) !== null,
+  // only the buildings of the game; all of them when its rules cannot be read
+  only: (name) => builder.family(name) !== null && (!!error || uses.has(name)),
+  label: (name) => uses.get(name)?.[0]?.name ?? name,
   group: (name) => builder.family(name)?.group ?? "Other",
   groups: ["Home", "Research", "Craft", "Store", "Farm", "Harvest", "Mine"],
   badge: (name) => {

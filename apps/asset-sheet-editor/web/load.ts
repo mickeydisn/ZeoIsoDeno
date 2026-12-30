@@ -45,24 +45,12 @@ export async function load(app: SheetEditorApp): Promise<void> {
     const added = server.dirs.flatMap((d) => d.added.map((f) => `${d.dir}/${f}`));
     const missing = server.dirs.flatMap((d) => d.missing.map((f) => `${d.dir}/${f}`));
     const errors = server.dirs.flatMap((d) => (d.error ? [d.error] : []));
-    byId("brandHint").textContent =
-      `Modifiers on the sheets of ${server.root}/, by sheet, row or cell. Saves ${server.confDir}/<dir>.json; the server renders <name>_fixed.png.`;
-    byId("configDir").textContent = `${server.confDir}/`;
     app.render();
     void app.stage.show().then(() => app.stage.reveal());
     const sheets = app.state.dirs.reduce((n, d) => n + d.files.length, 0);
-    const list = (names: string[]) =>
-      names.slice(0, 4).join(", ") +
-      (names.length > 4 ? ` and ${names.length - 4} more` : "");
     const parts = [`${app.state.dirs.length} folders, ${sheets} sheets.`];
-    if (added.length) {
-      parts.push(
-        `New in ${server.root}: ${list(added)} (added to ${server.confDir}).`,
-      );
-    }
-    if (missing.length) {
-      parts.push(`PNG gone, kept in the config: ${list(missing)}.`);
-    }
+    if (added.length) parts.push(`${added.length} new.`);
+    if (missing.length) parts.push(`${missing.length} pictures missing, their settings are kept.`);
     if (errors.length) parts.push(`Not read: ${errors.join("; ")}.`);
     app.setStatus(parts.join(" "), errors.length ? "error" : undefined);
   } catch (error) {

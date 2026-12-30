@@ -32,11 +32,6 @@ export class Stage {
     this.look.addEventListener("change", () => this.show(app.item()));
   }
 
-  /** The model again, after an edit. */
-  edited(): void {
-    this.view.build();
-  }
-
   scale(scale: number): void {
     this.rows.setScale(scale);
   }

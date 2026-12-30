@@ -6,5 +6,5 @@ nothing; several buildings can share one.
 How the four building tools work together: `apps/building-config/README.md`.
 
 - Configs: `iso-config/generator-building-graph/`
-- Page: `web/` · ui/panels/ (settings), ui/graph/ (the graph), ui/replayPanel.ts (the result, step by step)
+- Page (read only): `web/` · ui/panels/ (graph picker, phases, check), ui/graph/ (the graph), ui/replayPanel.ts (the result, step by step)
 - Format and assembly: `libs/engine/generator/building/assemble/`
