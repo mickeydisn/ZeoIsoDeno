@@ -102,7 +102,7 @@ Deno.test("loading what the browser holds already makes no copy", async () => {
 /** libs does not import the games: the names and the schema they share are compared in their sources. */
 Deno.test("the keys and the database are the games' own", async () => {
   const root = new URL("../../", import.meta.url), read = (p: string) => Deno.readTextFile(new URL(p, root));
-  assert((await read("apps/game-iso2/web/js/play/saves.ts")).includes(`SAVE_PREFIX = "${ISO2_PREFIX}"`));
+  assert((await read("apps/game-iso2/web/js/play/saveMenu/saves.ts")).includes(`SAVE_PREFIX = "${ISO2_PREFIX}"`));
   assert((await read("apps/game-iso2/web/js/play/main.ts")).includes(`MAP = "${ISO2_MAP}"`));
   const db = await read("iso-game/map/persistence/db/mapWebDatabase.ts");
   assertEquals([...db.matchAll(/createObjectStore\(\s*"(\w+)"/g)].map((m) => m[1]), ISO1_STORES.map((s) => s.name));

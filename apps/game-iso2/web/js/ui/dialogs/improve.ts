@@ -1,18 +1,18 @@
 /// <reference lib="dom" />
 /** The cards that make a building better (its level, what it may become, the tool of its post) and the one that takes it down. */
-import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
+import { dismantleWhy, refundOf } from "@iso-engine/game/sites/takeDown.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { carrierOffer } from "@iso-engine/game/carrierGear.ts";
-import { carryOf } from "@iso-engine/game/effects.ts";
-import { standingLevel } from "@iso-engine/game/levels.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { postOffer } from "@iso-engine/game/tools.ts";
-import { actionsOf, levelOffer } from "@iso-engine/game/upgrade.ts";
+import { carrierOffer } from "@iso-engine/game/carriers/carrierGear.ts";
+import { carryOf } from "@iso-engine/game/research/effects.ts";
+import { standingLevel } from "@iso-engine/game/sites/levels.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { postOffer } from "@iso-engine/game/work/tools.ts";
+import { actionsOf, levelOffer } from "@iso-engine/game/sites/upgrade.ts";
 import type { Placed, Stack } from "@iso-engine/game/types.ts";
 import { BRING_NOTE, riseSaid } from "../../../../../../libs/web/gameUi/build/riseText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { levelStars, levelWhy } from "../../../../../../libs/web/gameUi/build/levelText.ts";
-import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { itemPicture, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, button, note, row, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
@@ -20,7 +20,7 @@ import { tile, type TileOptions } from "../../../../../../libs/web/gameUi/kit/ti
 import type { Delayed } from "./delayed.ts";
 import { intoLines, levelLines, wholeLoss } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import type { Win } from "./win.ts";
-import { openBuilds } from "@iso-engine/game/rulesLookup.ts";
+import { openBuilds } from "@iso-engine/game/rules/lookup.ts";
 
 /** What `q` can get now. Empty: it has nothing to get. */
 export const improveCards = (v: Win, q: Placed): HTMLElement[] => improvements(v, q).map((x) => x.card);

@@ -1,11 +1,11 @@
 import { limit } from "./calibrate.ts";
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
-import { nextVein } from "../flowsMachines.ts";
-import { powerFactor } from "../power.ts";
-import { jamFactor, loadFactor, wearStep } from "../traffic.ts";
+import { flows } from "../goods/flows.ts";
+import { nextVein } from "../goods/flowsMachines.ts";
+import { powerFactor } from "../machines/power.ts";
+import { jamFactor, loadFactor, wearStep } from "../roads/traffic.ts";
 import { checkRules, formatRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameEvent, GameState, Placed } from "../types.ts";
 

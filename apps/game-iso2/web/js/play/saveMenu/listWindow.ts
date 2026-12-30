@@ -6,7 +6,7 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import { button, note, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { remove } from "../../../../../../libs/web/saves/manage.ts";
-import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
+import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import { contentHash, type Iso2Content, type Land, type SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import { type Entry, iso2Rows } from "../../../../../../libs/web/saves/entries.ts";
 import { browserContext, type GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";

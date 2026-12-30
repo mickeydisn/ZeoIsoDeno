@@ -1,12 +1,12 @@
 /** High bridges over the rivers of the maps of the game: every rule of the relief holds, and most rivers can be crossed. */
 import { assert } from "@std/assert";
 import { checkGrade } from "../../../game/tests/gradeCheck.ts";
-import { gradeLine } from "../../../game/grade.ts";
+import { gradeLine } from "../../../game/land/grade.ts";
 import type { GameState, PathKind, Point } from "../../../game/types.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
 import { landConf } from "../lands/lands.ts";
-import { HIGH_DECK } from "../../../game/gradeTypes.ts";
+import { HIGH_DECK } from "../../../game/land/gradeTypes.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

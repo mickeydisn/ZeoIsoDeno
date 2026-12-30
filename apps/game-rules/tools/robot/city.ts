@@ -2,7 +2,7 @@
  * What the robot does for the next rank of its place, like a player who reads the window "Ville":
  * the research that opens the homes asked for, then enough of these homes.
  */
-import { RANKS } from "../../../../libs/engine/game/cityRules.ts";
+import { RANKS } from "../../../../libs/engine/game/towns/cityRules.ts";
 import type { GameState, Rules, Stack } from "../../../../libs/engine/game/types.ts";
 
 const HOME = { craftsman: "timberhouse", townsman: "townblock" } as const;

@@ -8,7 +8,7 @@
  * A trial, not in the game.
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
-import { CLIMB, gentle, landSide, solveHeights } from "../../../../game/quarterHeights.ts";
+import { CLIMB, gentle, landSide, solveHeights } from "../../../../game/quarters/heights.ts";
 import { type Growth } from "../places/placeConfig.ts";
 import { familyOf, flagOf, growUnits, type Made, type Stood, STREETS, townOf } from "../places/placeGrowing.ts";
 import { type DungeonId, type DungeonRelief, DUNGEONS, type DungeonSize, GROWTHS, LAYOUT, PLACES } from "./dungeonConfig.ts";

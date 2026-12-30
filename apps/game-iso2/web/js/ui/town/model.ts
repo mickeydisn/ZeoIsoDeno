@@ -2,28 +2,28 @@
  * What the window "Ville" says, in data only (no page, nothing is changed): the inhabitants, what to do now, the
  * goods of the town, the next rank and the other towns. townWindow.ts draws it.
  */
-import { askState, breadStep, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
-import { lacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
-import { orderNow } from "@iso-engine/game/cityOrders.ts";
-import { type Ask, type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
-import { type BuildingFlow } from "@iso-engine/game/flows.ts";
-import { homeOf } from "@iso-engine/game/fog.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { itemAge } from "@iso-engine/game/levels.ts";
-import { cannotSend, destinations } from "@iso-engine/game/settlers.ts";
+import { askState, breadStep, knowledgeRate, rankOf } from "@iso-engine/game/towns/city.ts";
+import { lacks, peopleByKind } from "@iso-engine/game/towns/cityNeeds.ts";
+import { orderNow } from "@iso-engine/game/towns/cityOrders.ts";
+import { type Ask, type Kind, RANKS } from "@iso-engine/game/towns/cityRules.ts";
+import { type BuildingFlow } from "@iso-engine/game/goods/flows.ts";
+import { homeOf } from "@iso-engine/game/land/fog.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { itemAge } from "@iso-engine/game/sites/levels.ts";
+import { cannotSend, destinations } from "@iso-engine/game/towns/settlers.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import { roomFor, takes } from "@iso-engine/game/stacks.ts";
-import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-engine/game/townLife.ts";
-import { amountOf } from "@iso-engine/game/piles.ts";
-import { bedsOf } from "@iso-engine/game/effects.ts";
+import { roomFor, takes } from "@iso-engine/game/goods/stacks.ts";
+import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-engine/game/towns/townLife.ts";
+import { amountOf } from "@iso-engine/game/goods/piles.ts";
+import { bedsOf } from "@iso-engine/game/research/effects.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { alertsOf } from "../../../../../../libs/web/gameUi/alerts.ts";
-import { rowsOf } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { bedFree, type Fix, type Repair, repairOf, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
-import { lookOf } from "../../../../../../libs/web/gameUi/status.ts";
-import { todoOf } from "../../../../../../libs/web/gameUi/todo.ts";
-import { townTransport } from "../../../../../../libs/engine/game/townTransport.ts";
+import { alertsOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
+import { rowsOf } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
+import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
+import { bedFree, type Fix, type Repair, repairOf, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
+import { lookOf } from "../../../../../../libs/web/gameUi/messages/status.ts";
+import { todoOf } from "../../../../../../libs/web/gameUi/messages/todo.ts";
+import { townTransport } from "../../../../../../libs/engine/game/towns/townTransport.ts";
 
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
 

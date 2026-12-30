@@ -3,18 +3,18 @@
  * get a street two wide between them, along the land, over the water when that is worth its wood. Each one is judged
  * by the time it saves on the walks counted since the last review (daily.ts), for each tile it lays.
  */
-import { builtTiles, ringKeys } from "../../built.ts";
-import { courtTiles, opensOn, pathLevels } from "../../courts.ts";
-import { bridgeLimit } from "../../effects.ts";
-import { type Field, type Grid, grow, newField, newGrid } from "../../field.ts";
-import { revealed } from "../../fog.ts";
-import { bridgeCost } from "../../paths.ts";
-import { quarterOfPlaced } from "../../quarterBonus.ts";
+import { builtTiles, ringKeys } from "../../sites/built.ts";
+import { courtTiles, opensOn, pathLevels } from "../../people/courts.ts";
+import { bridgeLimit } from "../../research/effects.ts";
+import { type Field, type Grid, grow, newField, newGrid } from "../../roads/field.ts";
+import { revealed } from "../../land/fog.ts";
+import { bridgeCost } from "../../roads/paths.ts";
+import { quarterOfPlaced } from "../../quarters/bonus.ts";
 import { routeStreet, SQUARE, streetTiles } from "../../streets/route.ts";
 import { Terrain } from "../../streets/terrain.ts";
 import { AROUND, far, keyOf, type Tile, tileOf } from "../../streets/tiles.ts";
 import { within } from "../../streets/plots.ts";
-import { isBelt } from "../../roads.ts";
+import { isBelt } from "../../roads/roads.ts";
 import type { GameState, Placed } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { ROUND, WIDELY } from "../act/crossing.ts";

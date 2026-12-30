@@ -6,7 +6,7 @@
 import { boxOf } from "../place/land.ts";
 import { gap, ofTown } from "../../cityMayor/quarters.ts";
 import type { Hands } from "../act/hands.ts";
-import { CLIMB, CUT, gentle, NO_GROUND } from "../../quarterHeights.ts";
+import { CLIMB, CUT, gentle, NO_GROUND } from "../../quarters/heights.ts";
 import type { Box } from "../../streets/plots.ts";
 import type { Point } from "../../types.ts";
 import { EWSN } from "../../../core/sides.ts";

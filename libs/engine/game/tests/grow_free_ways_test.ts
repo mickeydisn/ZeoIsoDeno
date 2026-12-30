@@ -1,8 +1,8 @@
 /** Les petits décors viennent à plusieurs (`GrowKind.group`) ; les petites places et les chemins larges sont gratuits (`GrowKind.way`). */
 import { assert, assertEquals } from "@std/assert";
-import { counted } from "../growFree.ts";
-import { growRoom } from "../growRoom.ts";
-import { parse, serialize } from "../save.ts";
+import { counted } from "../growing/free.ts";
+import { growRoom } from "../growing/room.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { def, game } from "./growGame.ts";
 
 const BUILD = "grow_home6", g = def(BUILD).grows!, lamps = g.kinds.find((k) => k.id === "thing6")!;

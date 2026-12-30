@@ -1,5 +1,5 @@
 /** A window of the later systems (map, book, town, launch, travel): each is one module giving a `WindowDef`. Types only. */
-import type { SceneLand } from "../play/scene.ts";
+import type { SceneLand } from "../play/world/scene.ts";
 import type { Action, GameState, PathKind, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** What a window may ask of the page. */

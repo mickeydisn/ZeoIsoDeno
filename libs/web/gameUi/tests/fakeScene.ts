@@ -4,11 +4,11 @@
  */
 import type { Point, Rules } from "@iso-engine/game/types.ts";
 import { PlayController, type PlayOptions } from "../play/controller.ts";
-import type { Said } from "../play/messages.ts";
-import { RouteTool } from "../play/routeTool.ts";
-import type { GameScene, PlantSeen } from "../play/scene.ts";
-import type { HudView, PlayScreen, ScreenAsks } from "../play/screen.ts";
-import type { StageMode } from "../stage.ts";
+import type { Said } from "../play/screen/messages.ts";
+import { RouteTool } from "../play/tools/routeTool.ts";
+import type { GameScene, PlantSeen } from "../play/world/scene.ts";
+import type { HudView, PlayScreen, ScreenAsks } from "../play/screen/screen.ts";
+import type { StageMode } from "../menus/stage.ts";
 
 /** The screen shows this many pixels for a tile, and starts at tile (0, 0). */
 const PX = 10;

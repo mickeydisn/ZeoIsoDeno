@@ -13,11 +13,11 @@ import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import {
   ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, actionOf, capture, refusal, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
   saveSettings, SETTINGS_KEY, type SettingsStore,
-} from "../../../libs/web/gameUi/settings.ts";
-import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
-import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
-import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
+} from "../../../libs/web/gameUi/games/settings.ts";
+import { keyText } from "../../../libs/web/gameUi/messages/keyTexts.ts";
+import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/research/window/researchTree.ts";
+import { foundIds, markFound } from "../../../libs/web/gameUi/book/livre.ts";
+import { TROUVAILLES } from "../../../libs/web/gameUi/book/livreDonnees.ts";
 
 const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
@@ -122,7 +122,7 @@ Deno.test("menus: the chosen key does the action, Ctrl shortcuts are read by the
 
 Deno.test("menus: no key is written by hand in the shared game controls and menus", async () => {
   const ui = "../../../libs/web/gameUi/";
-  for (const f of [...["controller", "controls", "commands", "input", "hand"].map((n) => `${ui}play/${n}.ts`), `${ui}menus.ts`, ...[...Deno.readDirSync(new URL(`${ui}menus/`, import.meta.url))].map((e) => `${ui}menus/${e.name}`), `${ui}tutorialView.ts`]) {
+  for (const f of [...["controller", "input/controls", "input/commands", "input/input", "tools/hand"].map((n) => `${ui}play/${n}.ts`), ...[...Deno.readDirSync(new URL(`${ui}menus/`, import.meta.url))].map((e) => `${ui}menus/${e.name}`), `${ui}messages/tutorialView.ts`]) {
     const text = await Deno.readTextFile(new URL(f, import.meta.url));
     const found = text.match(/["'](Key[A-Z]|Digit\d|Space|Escape|Shift(Left|Right))["']|e\.key\b[^\n]*===(?![^\n]*"Escape")|Digit\(/g);
     assertEquals(found, null, f);

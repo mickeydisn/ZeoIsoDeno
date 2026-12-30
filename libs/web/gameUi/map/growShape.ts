@@ -5,8 +5,8 @@
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { layoutOf, walkableOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import type { GrowCell } from "@iso-engine/game/growTypes.ts";
-import { madeBy, storeShown } from "@iso-engine/game/shownResources.ts";
+import type { GrowCell } from "@iso-engine/game/growing/types.ts";
+import { madeBy, storeShown } from "@iso-engine/game/goods/shownResources.ts";
 import { growConfigs } from "../../growConfigs.ts";
 import type { Placed, Point, Rules } from "@iso-engine/game/types.ts";
 

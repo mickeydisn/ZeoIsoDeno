@@ -6,9 +6,9 @@
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import { polyNormal } from "@iso-engine/asset/voxelEnv/primitives.ts";
 import { TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
-import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/groundSets.ts";
-import type { GrowAnswer, GrowAsk, GrowCell } from "@iso-engine/game/growTypes.ts";
-import { landIndex } from "@iso-engine/game/quarterHeights.ts";
+import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/land/groundSets.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "@iso-engine/game/growing/types.ts";
+import { landIndex } from "@iso-engine/game/quarters/heights.ts";
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
@@ -26,7 +26,7 @@ import { STEPS, stepsOf } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";
 import { widen } from "./widen.ts";
-import { key } from "@iso-engine/game/tileKeys.ts";
+import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 export type Kits = Record<string, KitConf>;
 type Made = Extract<GrowAnswer, { ok: true }>;

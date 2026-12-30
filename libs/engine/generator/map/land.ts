@@ -5,17 +5,17 @@
  * about a tile. Pure.
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
-import { gradeLandOf, gradeLine } from "../../game/grade.ts";
+import { gradeLandOf, gradeLine } from "../../game/land/grade.ts";
 import { monoTaken } from "../../game/mono/look.ts";
-import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
-import { planGround } from "../../game/terraform.ts";
-import { growRange, growStamp } from "../../game/growing.ts";
-import { growAt, growGround, grownLevels, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarterGround.ts";
-import { Seen } from "../../game/seen.ts";
-import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
-import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
-import { type SizeOf, townPlan } from "../../game/townPlan.ts";
-import type { Town } from "../../game/worldTypes.ts";
+import { type CanalLand, planCanal, planFill } from "../../game/water/canal.ts";
+import { planGround } from "../../game/land/terraform.ts";
+import { growRange, growStamp } from "../../game/growing/growing.ts";
+import { growAt, growGround, grownLevels, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarters/ground.ts";
+import { Seen } from "../../game/saves/seen.ts";
+import { gradePlot, gradeTown, type TownGrade } from "../../game/land/plot.ts";
+import { townHomes, townPeople, townRank } from "../../game/towns/townLife.ts";
+import { type SizeOf, townPlan } from "../../game/towns/townPlan.ts";
+import type { Town } from "../../game/types/world.ts";
 import type { GameState, Point, WorldView } from "../../game/types.ts";
 import { campPatch, type PatchedTile } from "../city/campPatch.ts";
 import type { CityConf } from "../city/conf.ts";
@@ -26,7 +26,7 @@ import { type Corner, groundOfCells, isWetSample, refusal, type Relief, smoothTo
 import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants/plants.ts";
 import type { MapConf, MapRegion } from "./types.ts";
 import { type VillagePlan, type VillageSite, villageSite } from "./lands/villageSite.ts";
-import type { GradeLand } from "../../game/gradeTypes.ts";
+import type { GradeLand } from "../../game/land/gradeTypes.ts";
 
 /** The 3D game measures the heights of the world over this window before it draws: side in tiles and samples per side. */
 const WINDOW = 512, SAMPLES = 128;
@@ -42,7 +42,7 @@ export interface LandOptions {
   town?: CityConf | null;
   /** Display factor of the mountains, from the render config. */
   mountains?: number;
-  /** Paths and rails level the ground (game version 2, game/grade.ts). Off: they follow it as it is. */
+  /** Paths and rails level the ground (game version 2, game/land/grade.ts). Off: they follow it as it is. */
   earthworks?: boolean;
   /** Tiles of each building of a town plan, by build id (from the rules' looks); unset: 2 x 2. */
   townSize?: SizeOf;
@@ -100,7 +100,7 @@ export class GameLand {
   readonly villages = new Map<string, VillageSite>();
   private village = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
   private villageRev = 0;
-  /** The flat ground under the grown buildings and round them (game/growing.ts), and their own tiles. */
+  /** The flat ground under the grown buildings and round them (game/growing/growing.ts), and their own tiles. */
   private grownGround = new Map<string, number>();
   private grownTiles = new Set<string>();
   private grownFor = "";
@@ -449,7 +449,7 @@ export class GameLand {
     return tiles;
   }
 
-  /** What a canal asks of the land besides (game/canal.ts). */
+  /** What a canal asks of the land besides (game/water/canal.ts). */
   private canalLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): CanalLand {
     const homes = this.townTiles(s);
     return {

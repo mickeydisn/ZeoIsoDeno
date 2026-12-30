@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The settings of the chosen track, and those of the whole piece, at the right of the tab Musique. */
-import { type Couche, JEUX, type Jeu, type Morceau } from "../../../libs/web/gameUi/sound/piece.ts";
+import { type Couche, JEUX, type Jeu, type Morceau } from "../../../libs/web/gameUi/sound/music/piece.ts";
 import { h, pick, type Range, slider } from "./dom.ts";
 
 export interface Edit {

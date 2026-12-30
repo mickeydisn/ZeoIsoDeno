@@ -1,16 +1,16 @@
 /** Rocks, trees and bushes under a growing building: never in the way, gone for good; a seam of ore stays. */
 import { assertEquals } from "@std/assert";
-import { growCauses } from "../growLand.ts";
-import type { GrowAnswer } from "../growTypes.ts";
+import { growCauses } from "../growing/land.ts";
+import type { GrowAnswer } from "../growing/types.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
 import { readOldHousesText } from "./oldHouses.ts";
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";
 import { landConf } from "../../generator/map/lands/lands.ts";
-import { newGrow } from "../growLookup.ts";
+import { newGrow } from "../growing/lookup.ts";
 
 const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 const WILD = [[-1, 0, "VoxRock", "vox_rockLarge"], [-2, 0, "VoxTree", "vox_tree_oak"], [-3, 0, "VoxRock", "vox_ore_stone"], [-1, 1, "VoxRock", "vox_rockLarge"], [-9, 0, "VoxRock", "vox_rockLarge"]] as const;

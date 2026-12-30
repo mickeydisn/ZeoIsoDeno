@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /** Beside the map "Le pays": the place picked, a new town, trade with the villages, the towns and their links. */
 import { h } from "../../dom.ts";
-import { townsOpen } from "@iso-engine/game/towns.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
+import { townsOpen } from "@iso-engine/game/towns/towns.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { price, square, squares } from "../kit/goods.ts";
 import { apart, button, fold, note, row, say, title, toggle, well } from "../kit/pieces.ts";
-import { gameStore } from "../packedStore.ts";
+import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { linkBlocked, linkOffer } from "./linkState.ts";
 import type { Thing } from "./mapThings.ts";

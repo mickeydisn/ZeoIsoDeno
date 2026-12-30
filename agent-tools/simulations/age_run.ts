@@ -8,7 +8,7 @@
  * game of the next age in tests/checkpoints/. The rules and the land are those of playRules.ts. It also prints the moments over 2 minutes without an action of the hands
  * ("idle": the player only waits) and without anything new ("dull"), with what was waited for.
  */
-import { parse } from "../../libs/engine/game/save.ts";
+import { parse } from "../../libs/engine/game/saves/save.ts";
 import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
 import { keep, recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
 import { freeShare, longest, watch, type Watched, watching } from "../../apps/game-rules/tools/robot/watch.ts";

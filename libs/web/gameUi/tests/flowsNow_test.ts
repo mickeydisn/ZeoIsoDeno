@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import type { flows } from "@iso-engine/game/flows.ts";
-import { flowsNow } from "../flowsNow.ts";
+import type { flows } from "@iso-engine/game/goods/flows.ts";
+import { flowsNow } from "../messages/flowsNow.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 
 /** A reading that takes `cost` ms on a clock of its own: a busy computer changes nothing. */

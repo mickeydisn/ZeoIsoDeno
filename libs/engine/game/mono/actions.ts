@@ -1,6 +1,6 @@
 /** The action `mono`: track, signals, stations, trains and their orders. Always on a copy of the monorail. */
 import type { Ctx } from "../ctx.ts";
-import { clearGround } from "../clearing.ts";
+import { clearGround } from "../land/clearing.ts";
 import type { GameState, Stack, Why } from "../types.ts";
 import { bill, eraseTrack, heldTiles, layTrack, pay, refund, removeTiles } from "./lay.ts";
 import { depotSpot, monoClosed, stationSpot } from "./look.ts";
@@ -8,7 +8,7 @@ import { DECK_LEVELS, opposite, sidesOf, stationCells } from "./net.ts";
 import { holds } from "./run.ts";
 import { isOrder } from "./save.ts";
 import { moveGround } from "./earth.ts";
-import { giveBack } from "../gradeEarth.ts";
+import { giveBack } from "../land/gradeEarth.ts";
 import { frontOf, yardSpot } from "./yard.ts";
 import { LINE_COLOURS, type Mono, type MonoLine, type MonoOp, type MonoOrder, type MonoSignal, type MonoStation, type MonoTrain, ANY, PLACES } from "./types.ts";
 import { lineOf, platformsOf } from "./way.ts";

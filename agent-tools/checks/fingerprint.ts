@@ -7,7 +7,7 @@
  */
 import { createHash } from "node:crypto";
 import { checkRules, formatRules } from "../../libs/engine/game/rules.ts";
-import { FOOTPRINTS } from "../../libs/engine/game/footprints.ts";
+import { FOOTPRINTS } from "../../libs/engine/game/sites/footprints.ts";
 import { subRng } from "../../libs/engine/asset/voxelEnv/params.ts";
 import { BUILDING_ARCHETYPES } from "../../libs/engine/generator/voxelBuilding/archetypes.ts";
 import { tileShape } from "../../libs/engine/generator/voxelBuilding/model/edges.ts";

@@ -1,13 +1,13 @@
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf, gradeLine } from "../grade.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
 import { routeHill } from "../streets/hillRoute.ts";
 import { streetTiles } from "../streets/route.ts";
-import { add, count } from "../inventory.ts";
-import { parse, serialize } from "../save.ts";
+import { add, count } from "../goods/inventory.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameEvent, GameState, Point, WorldView } from "../types.ts";
 import { R } from "./hameau.ts";
-import { PATH_STEP } from "../gradeTypes.ts";
+import { PATH_STEP } from "../land/gradeTypes.ts";
 
 /** A hill three levels high across the way. */
 const level = (x: number, _y: number) => x < 6 ? 0 : x < 14 ? 3 : 0;

@@ -1,6 +1,6 @@
 import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../../dom.ts";
-import { detailMode, ACTIONS, defaultSettings, describeQuality, keyLabel, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../settings.ts";
+import { detailMode, ACTIONS, defaultSettings, describeQuality, keyLabel, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, foot, segment, setting, switcher } from "./pieces.ts";
 import { button, cap, note, plural, table, tabBar, title } from "../kit/pieces.ts";

@@ -5,16 +5,16 @@
  * first the next time. No thing, no building and no cause has a rule of its own here: only the ways a hand can act.
  */
 import { placesOf } from "../../conf.ts";
-import { takesHands } from "../../handHelp.ts";
-import { inCapOf } from "../../workshopStock.ts";
+import { takesHands } from "../../work/handHelp.ts";
+import { inCapOf } from "../../goods/workshopStock.ts";
 import type { BuildConfSet, Placed, Stack } from "../../types.ts";
-import { missingInput } from "../../workshops.ts";
+import { missingInput } from "../../work/workshops.ts";
 import { Blocked, byLuck } from "../know/blocked.ts";
 import { spent } from "../know/chain.ts";
 import { causeOf, makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import type { Choice } from "../know/outlook.ts";
 import { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";

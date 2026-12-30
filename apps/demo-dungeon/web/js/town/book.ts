@@ -1,6 +1,6 @@
 /** What each block of a town is and gives, as the rules of the game say it, in the few words a card needs. Read by the server. Pure. */
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
-import type { BonusOn, KindRole } from "@iso-engine/game/quarterTypes.ts";
+import type { BonusOn, KindRole } from "@iso-engine/game/quarters/types.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { targetOf, type TownId, TOWNS } from "./towns.ts";
 

@@ -6,13 +6,13 @@
  * test of apps/game-iso2 compares the rest with what the game draws on flat ground). Not counted: what the map grows
  * by itself (nature, towns), goods, vehicles, bridges other than a viaduct's.
  */
-import { isTownTotem, totemParts } from "../game/totem.ts";
+import { isTownTotem, totemParts } from "../game/goals/totem.ts";
 import { itemAsset } from "../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
-import { haulOf } from "../game/herds.ts";
-import { citizenTrade } from "../game/trades.ts";
+import { haulOf } from "../game/work/herds.ts";
+import { citizenTrade } from "../game/people/trades.ts";
 import type { GameState, PathTile, Placed, Rules } from "../game/types.ts";
-import { openViaducts, viaductParts } from "../game/viaduct.ts";
+import { openViaducts, viaductParts } from "../game/water/viaduct.ts";
 import { buildingPicture, rocketOn } from "../generator/voxelBuilding/placeable/buildingPictures.ts";
 import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import type { Iso1Content } from "../saves/format.ts";

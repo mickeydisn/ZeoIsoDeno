@@ -3,12 +3,12 @@ import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { layoutOf } from "../../../libs/engine/generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
-import { growCost, merged, newGrow, unitsOf } from "../../../libs/engine/game/growLookup.ts";
+import { growCost, merged, newGrow, unitsOf } from "../../../libs/engine/game/growing/lookup.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameEvent, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
-import { CHOICE_COLORS, GrowChoice } from "../web/js/play/growChoice.ts";
+import { CHOICE_COLORS, GrowChoice } from "../web/js/play/growing/growChoice.ts";
 
 const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, seconds: 0.1, unlock: undefined })) } } : b) };

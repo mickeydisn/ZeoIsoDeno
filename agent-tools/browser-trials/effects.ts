@@ -5,9 +5,9 @@
  *   HOURS, ZOOMS (notches of the wheel), STRENGTH, AT=x,y or AT=river, BARE=1 (no interface), ON=1 (no picture off).
  * same: the picture off, and on with a pass that changes nothing (only right for a neutral pass).
  */
-import { clockOf, lightHour } from "../../libs/engine/game/clock.ts";
+import { clockOf, lightHour } from "../../libs/engine/game/day/clock.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { weatherAt } from "../../libs/engine/game/weather.ts";
+import { weatherAt } from "../../libs/engine/game/day/weather.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { openGame, wait } from "./player.ts";
 

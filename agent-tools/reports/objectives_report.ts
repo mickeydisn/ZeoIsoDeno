@@ -5,13 +5,13 @@
  * analysis of the chains, the quarters of each age no objective speaks of, and the texts that do not name what they ask.
  */
 import { analyzeFiles } from "../../libs/server/rules/analysisFiles.ts";
-import { STEPS } from "../../libs/web/gameUi/tutorial.ts";
+import { STEPS } from "../../libs/web/gameUi/messages/tutorial.ts";
 import { mergePhases } from "@iso-engine/game/phases.ts";
 import { conditionAge, minuteSteps, orderedObjectives, partsBeforeQuarter, partsFor, quartersOf, soloSteps, walk } from "@iso-engine/game/rulesAnalysis/quarters.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { ObjectiveDef, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
+import { unlockOf } from "@iso-engine/game/rules/lookup.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 const bare = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’]/g, "'").replace(/^(le |la |les |l')/, "");

@@ -1,5 +1,5 @@
 /**
- * The engine's chain (libs/engine/game/chain.ts) writes its labels and warnings in French. The editor is in
+ * The engine's chain (libs/engine/game/work/chain.ts) writes its labels and warnings in French. The editor is in
  * English: they are translated here. Names of the game (items, buildings) stay as they are.
  * A sentence with no rule is shown as it is.
  */

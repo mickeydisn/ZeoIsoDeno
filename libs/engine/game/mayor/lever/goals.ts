@@ -1,5 +1,5 @@
 /** What the age asks for as such: its quests, one by one, and its great work. */
-import { holds } from "../../objectives.ts";
+import { holds } from "../../goals/objectives.ts";
 import type { BuildDef, ObjectiveDef } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Steps } from "../act/steps.ts";

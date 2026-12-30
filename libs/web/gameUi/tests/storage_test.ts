@@ -1,10 +1,10 @@
 // The saves in the browser: packed, never lost when the browser is full, cut, or open in two tabs.
 import { assert, assertEquals } from "@std/assert";
-import { parse, serialize } from "@iso-engine/game/save.ts";
-import { MARK, pack, unpack } from "../pack.ts";
-import { type KeyedStore, packedStore, packOld } from "../packedStore.ts";
-import { GameSession, saveKey, type SaveTrouble } from "../session.ts";
-import { autoKey } from "../saves.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
+import { MARK, pack, unpack } from "../games/pack.ts";
+import { type KeyedStore, packedStore, packOld } from "../games/packedStore.ts";
+import { GameSession, saveKey, type SaveTrouble } from "../games/session.ts";
+import { autoKey } from "../games/saves.ts";
 import { rules } from "../../../engine/game/tests/helpers.ts";
 
 /** A browser storage with a limited room, counted in units. */

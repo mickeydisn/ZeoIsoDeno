@@ -1,12 +1,12 @@
 /** The city kept in order: beds closed while food is short, the villages, the roads bettered, what stands apart joined. */
 import { busiestUpgrade, KEEP, spareOf } from "../../streets/busiest.ts";
 import { roadKinds } from "../../streets/stretch.ts";
-import { tradeMove } from "../../tradeAdvice.ts";
+import { tradeMove } from "../../trade/advice.ts";
 import type { Stack } from "../../types.ts";
-import { bedsOf } from "../../effects.ts";
+import { bedsOf } from "../../research/effects.ts";
 import { homes } from "../lever/homes.ts";
 import { joinQuarter } from "./crossing.ts";
-import { homesNow } from "../../homes.ts";
+import { homesNow } from "../../people/homes.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 

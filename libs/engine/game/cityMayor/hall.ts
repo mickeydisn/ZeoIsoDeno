@@ -1,5 +1,5 @@
 /** The totem, which is the town hall of the mayor, and what of the city he looks at. Pure. */
-import { availableBuilds, buildOf } from "../rulesLookup.ts";
+import { availableBuilds, buildOf } from "../rules/lookup.ts";
 import type { BuildDef, GameState, Placed, Point, Rules } from "../types.ts";
 
 export const hallOf = (s: Pick<GameState, "placed">, rules: Rules): Placed | undefined => s.placed.find((p) => p.built && buildOf(rules, p.build)?.townHall);

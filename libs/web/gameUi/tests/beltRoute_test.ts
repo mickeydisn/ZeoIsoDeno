@@ -1,6 +1,6 @@
 /** A belt's route: straight across it goes under, at an angle it goes round, with no way round it goes under. */
 import { assert, assertEquals } from "@std/assert";
-import { planRoute, type RouteInput } from "../routing.ts";
+import { planRoute, type RouteInput } from "../paths/routing.ts";
 
 const route = (more: Partial<RouteInput>, paths: string[] = [], walls: string[] = []) =>
   planRoute({

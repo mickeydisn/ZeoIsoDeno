@@ -1,7 +1,7 @@
 /** Which quarter grows a piece, and the researches that open it. */
 
-import type { GrowKind } from "../../growTypes.ts";
-import { ageOf } from "../../research.ts";
+import type { GrowKind } from "../../growing/types.ts";
+import { ageOf } from "../../research/research.ts";
 import type { BuildDef, Rules, UnlockDef } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 

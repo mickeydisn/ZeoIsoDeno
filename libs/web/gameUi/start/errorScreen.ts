@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** A clear screen when something is wrong: what happened, reload, and keep the save in a file. */
 import { h } from "../../dom.ts";
-import { gameStore, type KeyedStore } from "../packedStore.ts";
+import { gameStore, type KeyedStore } from "../games/packedStore.ts";
 import { body, foot, head, sheet } from "../menus/pieces.ts";
 import { button, note } from "../kit/pieces.ts";
 

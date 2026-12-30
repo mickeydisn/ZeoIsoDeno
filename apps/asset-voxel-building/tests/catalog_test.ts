@@ -1,6 +1,6 @@
 /** Every build of the real rules draws models that Voxel Building lists, and each recipe has its source file. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
+import { modelsOfBuild } from "@iso-engine/game/sites/eraLook.ts";
 import { singleBuildings } from "../../../iso-game/3d/singleBuildings.ts";
 import { recipeSources } from "../sources.ts";
 import { readState } from "../configFiles.ts";

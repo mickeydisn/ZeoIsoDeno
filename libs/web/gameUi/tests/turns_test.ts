@@ -1,6 +1,6 @@
-/** One long work a frame (play/turns.ts). */
+/** One long work a frame (play/screen/turns.ts). */
 import { assertEquals } from "@std/assert";
-import { Turns } from "../play/turns.ts";
+import { Turns } from "../play/screen/turns.ts";
 
 Deno.test("one long work a frame, none put off for ever, and none at all where there are no frames", () => {
   const t = new Turns();

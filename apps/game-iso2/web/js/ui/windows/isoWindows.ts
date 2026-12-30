@@ -5,8 +5,8 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { WindowDef, WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
-import type { WindowsFace } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
-import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/settings.ts";
+import type { WindowsFace } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
+import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy } from "../shell/steady.ts";
 import type { Frames, FrameSize } from "./frames.ts";

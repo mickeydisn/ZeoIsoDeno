@@ -6,12 +6,12 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
-import { games } from "../../../libs/web/gameUi/games.ts";
-import { type KeyedStore, packedStore, packOld, prefixedStore } from "../../../libs/web/gameUi/packedStore.ts";
-import { autoKey, checkSave, dropOtherAuto, listAuto } from "../../../libs/web/gameUi/saves.ts";
+import { games } from "../../../libs/web/gameUi/games/games.ts";
+import { type KeyedStore, packedStore, packOld, prefixedStore } from "../../../libs/web/gameUi/games/packedStore.ts";
+import { autoKey, checkSave, dropOtherAuto, listAuto } from "../../../libs/web/gameUi/games/saves.ts";
 import { savesText } from "../../../libs/web/gameUi/start/errorScreen.ts";
-import { GameSession, saveKey } from "../../../libs/web/gameUi/session.ts";
-import { SAVE_PREFIX } from "../web/js/play/saves.ts";
+import { GameSession, saveKey } from "../../../libs/web/gameUi/games/session.ts";
+import { SAVE_PREFIX } from "../web/js/play/saveMenu/saves.ts";
 
 /** A browser storage. */
 function browser(): KeyedStore & { data: Map<string, string> } {

@@ -6,11 +6,11 @@ import { SOUND_CONF_DIR } from "@iso-engine/config/paths.ts";
 import type { GameEvent } from "@iso-engine/game/types.ts";
 import { fingerprint } from "../sound/atelier/atelier.ts";
 import { type ClipName, LOOP_NAMES, RENDER_ORDER } from "../sound/catalog.ts";
-import { type Clip, loudness, PEAK, readSoundFile, renderSound, soundProblems, TARGET_DB } from "../sound/render.ts";
-import { alike, bands } from "../sound/measure.ts";
-import { loopLevels, machineKind } from "../sound/scene.ts";
-import { RECIPES, Sound, type Synth } from "../sound.ts";
-import { ambienceMix, OPEN_PLACE } from "../sound/ambience.ts";
+import { type Clip, loudness, PEAK, readSoundFile, renderSound, soundProblems, TARGET_DB } from "../sound/render/render.ts";
+import { alike, bands } from "../sound/render/measure.ts";
+import { loopLevels, machineKind } from "../sound/effects/scene.ts";
+import { RECIPES, Sound, type Synth } from "../sound/sound.ts";
+import { ambienceMix, OPEN_PLACE } from "../sound/effects/ambience.ts";
 
 function check(ok: boolean, what: string): void {
   if (!ok) throw new Error(what);

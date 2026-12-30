@@ -4,7 +4,7 @@
  *   builders (les bâtisseurs).
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
+import { count } from "../goods/inventory.ts";
 import type { GameState } from "../types.ts";
 import { arbreRules, harness, waterAt } from "./arbre.ts";
 

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { contentHash, type SaveMeta } from "../../../libs/engine/saves/format.ts";
-import type { GameSession } from "../../../libs/web/gameUi/session.ts";
+import type { GameSession } from "../../../libs/web/gameUi/games/session.ts";
 import { ApiError } from "../../../libs/web/saves/client.ts";
 import { loadInto, NotWritten, type Running } from "../web/js/play/saveMenu/loadFlow.ts";
 import { leaveNote, takeNote } from "../web/js/play/saveMenu/note.ts";

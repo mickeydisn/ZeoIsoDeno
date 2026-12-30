@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import type { Action } from "@iso-engine/game/types.ts";
-import { History } from "../undo.ts";
+import { History } from "../paths/undo.ts";
 
 Deno.test("a graded line is one gesture: undone with its earth, then laid again", () => {
   const sent: Action[] = [];

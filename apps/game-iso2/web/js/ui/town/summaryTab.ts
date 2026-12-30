@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 /** The tab "Résumé": the town in four figures, what to do now, the totem, the age and the next rank. */
-import { growthOf } from "@iso-engine/game/arrivals.ts";
-import { openChoices } from "@iso-engine/game/choices.ts";
-import { removalWarning } from "@iso-engine/game/move.ts";
+import { growthOf } from "@iso-engine/game/people/arrivals.ts";
+import { openChoices } from "@iso-engine/game/goals/choices.ts";
+import { removalWarning } from "@iso-engine/game/sites/move.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";
+import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { bar, button, cols, figure, note, row, say, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";

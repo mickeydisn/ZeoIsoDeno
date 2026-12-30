@@ -1,10 +1,10 @@
 /** How the mayor walks: by the paths when they lead there, else straight, round the walls. */
 import type { Ctx } from "../ctx.ts";
-import { speedOf } from "../effects.ts";
-import { detour, newGraphIndex, tileKey } from "../graph.ts";
-import { paceAt } from "../roads.ts";
+import { speedOf } from "../research/effects.ts";
+import { detour, newGraphIndex, tileKey } from "../roads/graph.ts";
+import { paceAt } from "../roads/roads.ts";
 import type { Point } from "../types.ts";
-import { ledWay } from "../walls.ts";
+import { ledWay } from "../roads/walls.ts";
 import type { MayorState } from "./types.ts";
 
 /** By the paths when they are no longer than this many times the straight way, which is long enough. */

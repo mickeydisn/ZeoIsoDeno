@@ -1,12 +1,12 @@
 /** Buildings and towns on the maps of the game: every invariant of the relief, the time of the ghost, old against new. */
 import { assert, assertEquals } from "@std/assert";
 import { checkPlot } from "../../../game/tests/plotCheck.ts";
-import { keepGrade } from "../../../game/gradeEarth.ts";
-import { gradePlot } from "../../../game/plot.ts";
-import { FOOTPRINTS } from "../../../game/footprints.ts";
-import { townPlan } from "../../../game/townPlan.ts";
+import { keepGrade } from "../../../game/land/gradeEarth.ts";
+import { gradePlot } from "../../../game/land/plot.ts";
+import { FOOTPRINTS } from "../../../game/sites/footprints.ts";
+import { townPlan } from "../../../game/towns/townPlan.ts";
 import type { GameState, Point } from "../../../game/types.ts";
-import type { Town } from "../../../game/worldTypes.ts";
+import type { Town } from "../../../game/types/world.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
 import { landConf } from "../lands/lands.ts";

@@ -1,8 +1,8 @@
 /** The three starting skills of the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
-import { add, count } from "@iso-engine/game/inventory.ts";
+import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

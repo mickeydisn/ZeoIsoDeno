@@ -3,10 +3,10 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { placesOf, wantedOf } from "../conf.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import { checkRules } from "../rules.ts";
-import { partBuild } from "../tableWork.ts";
+import { partBuild } from "../work/tableWork.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { Action, Citizen, GameState, Placed } from "../types.ts";
 

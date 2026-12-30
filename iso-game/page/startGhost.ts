@@ -1,4 +1,4 @@
-import { tileKey } from "@iso-engine/game/graph.ts";
+import { tileKey } from "@iso-engine/game/roads/graph.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { Point } from "@iso-engine/game/types.ts";
 import type { SceneThing } from "@iso-game/protocol/scene.ts";

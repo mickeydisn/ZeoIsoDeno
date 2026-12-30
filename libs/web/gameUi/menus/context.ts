@@ -1,11 +1,11 @@
-import { type PageEntry, type PageMenus } from "../pageEntries.ts";
-import { type GameHost, type GameStage } from "../stage.ts";
+import { type PageEntry, type PageMenus } from "./pageEntries.ts";
+import { type GameHost, type GameStage } from "./stage.ts";
 import { type GameState } from "@iso-engine/game/types.ts";
-import { OrdersUi } from "../ordersWindow.ts";
-import { ResearchUi } from "../researchWindow.ts";
-import { type KeyedStore } from "../packedStore.ts";
-import { type Layout, type Settings } from "../settings.ts";
-import type { Store } from "../session.ts";
+import { OrdersUi } from "../windows/ordersWindow.ts";
+import { ResearchUi } from "../research/window/researchWindow.ts";
+import { type KeyedStore } from "../games/packedStore.ts";
+import { type Layout, type Settings } from "../games/settings.ts";
+import type { Store } from "../games/session.ts";
 
 /** The state and the functions the screens of the menus share (menus/*.ts). Filled by mountMenus. */
 export type View = "loading" | "title" | "story" | "pause" | "none";

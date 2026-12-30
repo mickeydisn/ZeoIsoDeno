@@ -1,10 +1,10 @@
 /**
- * `settings.isoGame`: what the ISO game adds to the rules of the land (apps/game-iso2/web/js/play/isoRules.ts puts it in
+ * `settings.isoGame`: what the ISO game adds to the rules of the land (apps/game-iso2/web/js/play/land/isoRules.ts puts it in
  * play; the other games and tools never read it). Read after the objectives, so that their conditions can be checked.
  */
 import type { RulesCtx } from "./context.ts";
 import { isObject } from "../../core/json.ts";
-import { checkCondition } from "../rulesChecks.ts";
+import { checkCondition } from "./checks.ts";
 import { type IsoGameSettings, type IsoQuest, OBJECTIVE_LINES, type ObjectiveLine } from "../types.ts";
 
 export function checkIsoGame(ctx: RulesCtx): void {

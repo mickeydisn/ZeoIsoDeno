@@ -1,5 +1,5 @@
 /** The checks on top of the fixpoint: references, items, what cannot be had, goals and tutorial. */
-import { monumentsOf } from "../rulesLookup.ts";
+import { monumentsOf } from "../rules/lookup.ts";
 import { isObject } from "../../core/json.ts";
 import { OBJECTIVE_LINES, type ObjectiveDef, type Stack } from "../types.ts";
 import { blockers, conditionNeeds, cycles, key, KINDS, type Model, publicId, rootFinder, said } from "./reach.ts";
@@ -207,7 +207,7 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
   }
 }
 
-/** The steps of the tutorial, which runs in the first age only (libs/web/gameUi/tutorial.ts). */
+/** The steps of the tutorial, which runs in the first age only (libs/web/gameUi/messages/tutorial.ts). */
 export function tutorialChecks(emit: Emit, rules: Rules, m: Model, opts: AnalyzeOptions, raw: unknown) {
   const steps = opts.tutorial ?? [];
   if (!steps.length) return;

@@ -1,10 +1,10 @@
 /**
  * The last tiles between a quarter that just came and its street: a path that touches one of its openings joins it by
- * itself (../joints.ts). Pure.
+ * itself (../roads/joints.ts). Pure.
  */
-import { openingsOf, opensOn, pathLevels } from "../courts.ts";
-import { tileKey } from "../graph.ts";
-import { levelsOf } from "../quarterGround.ts";
+import { openingsOf, opensOn, pathLevels } from "../people/courts.ts";
+import { tileKey } from "../roads/graph.ts";
+import { levelsOf } from "../quarters/ground.ts";
 import { streetTiles } from "../streets/route.ts";
 import type { GameState, Placed, Point, WorldView } from "../types.ts";
 import { ESWN } from "../../core/sides.ts";

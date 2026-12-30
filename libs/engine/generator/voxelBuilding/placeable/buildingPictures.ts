@@ -4,8 +4,8 @@
  * assets of a save. Pure.
  */
 import type { BuildDef, GameState, Placed, Rules } from "../../../game/types.ts";
-import { levelOf } from "../../../game/levels.ts";
-import { launchMissing } from "../../../game/ending.ts";
+import { levelOf } from "../../../game/sites/levels.ts";
+import { launchMissing } from "../../../game/goals/ending.ts";
 import { modelOf } from "./buildingModel.ts";
 import { ROCKET } from "./ruleModels.ts";
 import { STAGED } from "./iso/monuments.ts";

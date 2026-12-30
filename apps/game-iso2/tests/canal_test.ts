@@ -1,21 +1,21 @@
 /** The canals on the page: their banks, the water drawn, the high deck in the hand, the tool that digs and fills. */
 import { assert, assertEquals } from "@std/assert";
-import { planCanal, planFill } from "../../../libs/engine/game/canal.ts";
-import { gradeLandOf } from "../../../libs/engine/game/grade.ts";
+import { planCanal, planFill } from "../../../libs/engine/game/water/canal.ts";
+import { gradeLandOf } from "../../../libs/engine/game/land/grade.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "../../../libs/engine/game/types.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { R } from "../../../libs/engine/game/tests/hameau.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { History, type LaidLine } from "../../../libs/web/gameUi/undo.ts";
+import { History, type LaidLine } from "../../../libs/web/gameUi/paths/undo.ts";
 import { WATER } from "../../../libs/engine/asset/isoLife/land/landKinds.ts";
-import { SceneLand } from "../../../iso-game/render/scene/land.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { SceneLand } from "../../../iso-game/render/scene/ground/land.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 import { canalThings } from "../web/js/play/network/canals.ts";
 import { liftDecks, underDeck } from "../web/js/play/network/decks.ts";
 import { pathThings } from "../web/js/play/network/paths.ts";
-import { withRoute } from "../web/js/play/paths.ts";
-import { WaysTool } from "../web/js/play/waysTool.ts";
+import { withRoute } from "../web/js/play/hand/paths.ts";
+import { WaysTool } from "../web/js/play/hand/waysTool.ts";
 
 /** The canal and its price are those of the game (the fixture rules of these tests have none). */
 const GAME = checkRules(JSON.parse(await readGameText())).rules;

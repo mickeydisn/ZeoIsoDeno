@@ -5,7 +5,7 @@ import type { RulesCtx } from "./context.ts";
 import { REQUIRED_TEXTS } from "./context.ts";
 import { isObject } from "../../core/json.ts";
 import { type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine } from "../types.ts";
-import { checkCondition } from "../rulesChecks.ts";
+import { checkCondition } from "./checks.ts";
 
 /** The objectives: each one a line of the story, a condition, and the next step. */
 export function checkObjectives(ctx: RulesCtx): void {

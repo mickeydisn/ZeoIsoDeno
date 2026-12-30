@@ -7,8 +7,8 @@ import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { categoryOf } from "../build/category.ts";
 import { isShaped, lighter, openTiles, outlineOf, shapeVersion } from "./growShape.ts";
 import { mapTowns, type MapTown, townSizeKey } from "./followTowns.ts";
-import type { PlantSeen, SceneLand } from "../play/scene.ts";
-import { growStamp } from "@iso-engine/game/growing.ts";
+import type { PlantSeen, SceneLand } from "../play/world/scene.ts";
+import { growStamp } from "@iso-engine/game/growing/growing.ts";
 import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plateKey } from "./followMath.ts";
 
 /** Plates kept at most: more than the middle zoom shows. */

@@ -1,10 +1,10 @@
 /** What the next age asks for, on the real rules: its monument, the researches, the materials, the placing. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { ageGoal, researchesFor } from "../ageGoal.ts";
-import { add } from "../inventory.ts";
+import { ageGoal, researchesFor } from "../goals/ageGoal.ts";
+import { add } from "../goods/inventory.ts";
 import { checkRules } from "../rules.ts";
-import { ancestorsOf } from "../research.ts";
+import { ancestorsOf } from "../research/research.ts";
 import { newGame } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 

@@ -1,7 +1,7 @@
 /** The panel of the trains and the "Trains" tab of a quarter, over the stand-in page. */
 import { assert, assertEquals } from "@std/assert";
-import { newGrow } from "../../../libs/engine/game/growLookup.ts";
-import { add } from "../../../libs/engine/game/inventory.ts";
+import { newGrow } from "../../../libs/engine/game/growing/lookup.ts";
+import { add } from "../../../libs/engine/game/goods/inventory.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Mono, MonoTrain } from "../../../libs/engine/game/mono/types.ts";

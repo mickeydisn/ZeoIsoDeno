@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { Effects } from "../web/js/play/effects.ts";
+import { Effects } from "../web/js/play/scene/effects.ts";
 
 Deno.test("effects: a swaying stone keeps the name of its picture, the way it is turned apart", () => {
   const fx = new Effects();

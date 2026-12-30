@@ -1,8 +1,8 @@
 /** Every resource the real rules can harvest has a picture in the iso sheets. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { CROP_STAGES } from "@iso-engine/game/crops.ts";
-import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
-import { PATH_ORDER } from "@iso-engine/game/roads.ts";
+import { CROP_STAGES } from "@iso-engine/game/work/crops.ts";
+import { type Trade, tradeOf } from "@iso-engine/game/people/trades.ts";
+import { PATH_ORDER } from "@iso-engine/game/roads/roads.ts";
 import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/ways/track.ts";
 import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { ICONS } from "@iso-engine/asset/isoLife/icons/icons.ts";

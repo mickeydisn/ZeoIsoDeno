@@ -1,14 +1,14 @@
 /** The great viaduct: its deck is a piece of the rails, the water goes on under its middle arch. */
 import { assert, assertEquals } from "@std/assert";
-import { type CanalLand, planCanal, planFill } from "../canal.ts";
-import { gradeLandOf, gradeLine } from "../grade.ts";
-import { add } from "../inventory.ts";
-import { gradePlot } from "../plot.ts";
-import { parse, serialize } from "../save.ts";
+import { type CanalLand, planCanal, planFill } from "../water/canal.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
+import { add } from "../goods/inventory.ts";
+import { gradePlot } from "../land/plot.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Point, Rules, WorldView } from "../types.ts";
-import { meetsViaduct, spanned, standing, viaductState } from "../viaduct.ts";
-import { findWaterway, lowBridges } from "../waterway.ts";
+import { meetsViaduct, spanned, standing, viaductState } from "../water/viaduct.ts";
+import { findWaterway, lowBridges } from "../water/waterway.ts";
 import { R } from "./hameau.ts";
 
 const row = (x0: number, x1: number, y = 32): Point[] => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }));

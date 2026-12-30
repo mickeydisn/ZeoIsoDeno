@@ -1,7 +1,7 @@
 /** The "Mes parties" of Iso game 2 and the "Iso game 2" table of Game World hold the same rows. */
 import { assert, assertEquals } from "jsr:@std/assert";
 import { game, land } from "../server/saves/tests/fixtures.ts";
-import { writeAuto } from "../web/gameUi/saves.ts";
+import { writeAuto } from "../web/gameUi/games/saves.ts";
 import { collect, iso2Name, iso2Rows } from "../web/saves/entries.ts";
 import { gameSaves } from "../web/saves/gameSaves.ts";
 import { play, projectWorld } from "./saves_world.ts";

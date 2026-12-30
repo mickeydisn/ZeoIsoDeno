@@ -1,6 +1,6 @@
 /** Everything a building holds, group by group, for its card. Pure. */
-import { capacityOf } from "@iso-engine/game/levels.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { capacityOf } from "@iso-engine/game/sites/levels.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 
 export interface Holding {

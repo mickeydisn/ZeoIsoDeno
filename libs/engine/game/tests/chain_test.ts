@@ -3,7 +3,7 @@
  *   deno test -A libs/engine/game/tests/chain_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { balanceIssues, carrierRate, chain, handRate, rawCost } from "../chain.ts";
+import { balanceIssues, carrierRate, chain, handRate, rawCost } from "../work/chain.ts";
 import { checkRules } from "../rules.ts";
 import type { Rules } from "../types.ts";
 import { rules as base } from "./helpers.ts";

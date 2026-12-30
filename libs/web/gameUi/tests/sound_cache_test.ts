@@ -1,9 +1,9 @@
 /** The sounds are computed once in the life of their recipe: the second launch starts no worker. */
 import { assert, assertEquals } from "@std/assert";
-import { SoundBank } from "../sound/bank.ts";
-import { clipKey, type ClipStore, tooMany } from "../sound/clipCache.ts";
-import type { Clip } from "../sound/render.ts";
-import type { ToneAsk } from "../sound/tones.ts";
+import { SoundBank } from "../sound/render/bank.ts";
+import { clipKey, type ClipStore, tooMany } from "../sound/render/clipCache.ts";
+import type { Clip } from "../sound/render/render.ts";
+import type { ToneAsk } from "../sound/music/tones.ts";
 
 const clip = (n: number): Clip => ({ rate: 22050, loop: false, data: [new Float32Array(n)], right: [new Float32Array(n)] });
 const kept = (): ClipStore & { size: () => number } => {

@@ -3,9 +3,9 @@
  * that need others, and the log bridge over water.
  */
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
+import { flows } from "../goods/flows.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { Point, WorldView } from "../types.ts";
 import { flowOf, give, hamlet, pass, R, sim, why } from "./hameau.ts";
 

@@ -1,6 +1,6 @@
 /** The research: which one runs, and its vials brought to it. */
 import type { UnlockDef } from "../../types.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { HABITS } from "../know/habits.ts";

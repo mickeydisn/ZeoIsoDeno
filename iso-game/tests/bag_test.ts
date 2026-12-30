@@ -1,6 +1,6 @@
 /** The bag of the 2D page: box lines, stacks, potions as stacks. */
 import { assertEquals } from "@std/assert";
-import { count } from "@iso-engine/game/inventory.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import { drinkPotion, emptyBag, formatStacks, parseStacks, potionStock, readBag, takeStacks } from "../map/object/bag.ts";
 import type { Potion } from "../core/types.ts";
 

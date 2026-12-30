@@ -2,12 +2,12 @@
  * Where the outpost of a neighbour village stands: the nearest good ground round its place, one flat level for all,
  * with eased edges. Worked out from the rules, the map and what the player had built there: nothing is saved. Pure.
  */
-import { groundAround } from "../../../game/groundSets.ts";
-import { gradeLandOf } from "../../../game/grade.ts";
+import { groundAround } from "../../../game/land/groundSets.ts";
+import { gradeLandOf } from "../../../game/land/grade.ts";
 import type { Point } from "../../../game/types.ts";
 import type { LayoutTile } from "../../building/villageLayout.ts";
-import { type GradeLand, MAX_CUT } from "../../../game/gradeTypes.ts";
-import { shoulders } from "../../../game/gradeSolve.ts";
+import { type GradeLand, MAX_CUT } from "../../../game/land/gradeTypes.ts";
+import { shoulders } from "../../../game/land/gradeSolve.ts";
 
 export interface VillagePlan {
   id: string;

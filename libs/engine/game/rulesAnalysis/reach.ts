@@ -2,8 +2,8 @@
  * What can be had, age by age: a fixpoint from a new game. Each relation follows what the game code does
  * (state.ts, research.ts, objectives.ts, parts.ts, neighbours.ts, towns.ts, planets.ts).
  */
-import { monumentsOf } from "../rulesLookup.ts";
-import { ageOf } from "../research.ts";
+import { monumentsOf } from "../rules/lookup.ts";
+import { ageOf } from "../research/research.ts";
 import { partsFor } from "./quarters.ts";
 import type { BuildDef, Condition, Stack } from "../types.ts";
 import type { AnalyzeOptions, Kind, Reach, Rules } from "./types.ts";

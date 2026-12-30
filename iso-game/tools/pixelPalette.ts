@@ -8,7 +8,7 @@
  */
 import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
-import { darkOf } from "@iso-game/render/scene/mood.ts";
+import { darkOf } from "@iso-game/render/scene/light/mood.ts";
 import { toOklab } from "@iso-engine/asset/pixelPalette.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;

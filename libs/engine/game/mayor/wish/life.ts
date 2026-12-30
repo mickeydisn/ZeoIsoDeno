@@ -1,5 +1,5 @@
 /** What its people live on: a fire, beds just in time, food looked ahead, comfort, light, a feast. */
-import { feteAsked } from "../../street.ts";
+import { feteAsked } from "../../roads/street.ts";
 import { SHOP_BUILDS } from "../act/idle.ts";
 import { HABITS } from "../know/habits.ts";
 import { homes } from "../lever/homes.ts";

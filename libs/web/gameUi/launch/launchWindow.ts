@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The window "Lancement": the stages of the launch pad, the button (confirmed in the game) and the countdown. */
 import { h } from "../../dom.ts";
-import { launchMissing } from "@iso-engine/game/ending.ts";
+import { launchMissing } from "@iso-engine/game/goals/ending.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { pixelText } from "../kit/pixelText.ts";
 import { bar, button, note, say, title } from "../kit/pieces.ts";

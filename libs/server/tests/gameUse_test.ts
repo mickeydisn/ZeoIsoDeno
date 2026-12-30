@@ -6,7 +6,7 @@ import { gameUse, START_MAP } from "@iso-engine/registry/gameUse.ts";
 import { lifeNature, lifeSheet } from "@iso-engine/registry/lifeSheets.ts";
 import { TRADES } from "@iso-engine/asset/isoLife/living/people.ts";
 import { BEASTS } from "@iso-engine/asset/isoLife/living/animals.ts";
-import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
+import { modelsOfBuild } from "@iso-engine/game/sites/eraLook.ts";
 import { PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { readGameReads } from "../asset/gameUse.ts";
 import { REPO_ROOT } from "../asset/assetConfigFiles.ts";

@@ -1,5 +1,5 @@
 /** One more of a trade: a piece of a quarter, or a building of its own. */
-import type { GrowKind } from "../../growTypes.ts";
+import type { GrowKind } from "../../growing/types.ts";
 import type { BuildDef, Point } from "../../types.ts";
 import type { Act, Pay } from "../act/option.ts";
 import { makersOf } from "../know/forecast.ts";

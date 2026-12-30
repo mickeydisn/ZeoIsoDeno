@@ -3,9 +3,9 @@
  * other between the buildings, never through one, is doubled: all that is past it moves by one tile. The lines are found in the last step and are
  * the same for all of them, so that nothing moves as the quarter grows. Pure.
  */
-import type { GrowAnswer, GrowCell } from "@iso-engine/game/growTypes.ts";
+import type { GrowAnswer, GrowCell } from "@iso-engine/game/growing/types.ts";
 import { around, groundShape } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
-import { key } from "@iso-engine/game/tileKeys.ts";
+import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 type Made = Extract<GrowAnswer, { ok: true }>;
 /** Tiles there must be between two buildings, lines at most in each of the two directions, and tiles of narrow gap a line must widen. */

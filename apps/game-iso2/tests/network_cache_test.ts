@@ -1,6 +1,6 @@
 /** The ways worked out tile by tile as they change (network/pathCache.ts) and the engine's kept tiles: as all at once. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { builtTiles, pathPoints } from "../../../libs/engine/game/built.ts";
+import { builtTiles, pathPoints } from "../../../libs/engine/game/sites/built.ts";
 import type { SceneThing } from "../../../iso-game/protocol/scene.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { PathCache } from "../web/js/play/network/pathCache.ts";

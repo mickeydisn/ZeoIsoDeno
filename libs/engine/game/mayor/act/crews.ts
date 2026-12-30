@@ -1,15 +1,15 @@
 /** Who works where: the people shared between the trades and the carriers, from the work left and the last review. */
-import { linkedIn, pileLimit } from "../../limits.ts";
-import { stacksTotal } from "../../stacks.ts";
+import { linkedIn, pileLimit } from "../../goods/limits.ts";
+import { stacksTotal } from "../../goods/stacks.ts";
 import { placesOf, wantedOf } from "../../conf.ts";
-import { carryOf } from "../../effects.ts";
-import { tableBuilds } from "../../tableWork.ts";
+import { carryOf } from "../../research/effects.ts";
+import { tableBuilds } from "../../work/tableWork.ts";
 import type { Placed } from "../../types.ts";
 import { gone, upstream, spent } from "../know/chain.ts";
 import { isLarder } from "../know/dry.ts";
 import { feeds, stretches, supplied } from "../know/daily.ts";
 import { HABITS } from "../know/habits.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import { served } from "../lever/trains.ts";
 import { tradeOf } from "../place/gates.ts";
 import type { Knowledge } from "../know/knowledge.ts";

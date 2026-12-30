@@ -1,6 +1,6 @@
 /** The invariants of the relief contract, checked on a graded line. */
 import { assert, assertEquals } from "@std/assert";
-import { type Grade, type GradeLand, isRail, MAX_CUT, PATH_STEP, type Ramp } from "../gradeTypes.ts";
+import { type Grade, type GradeLand, isRail, MAX_CUT, PATH_STEP, type Ramp } from "../land/gradeTypes.ts";
 import type { PathKind, Point } from "../types.ts";
 
 const STEP = { NE: [1, 0], NW: [0, 1], SW: [-1, 0], SE: [0, -1] } as const;

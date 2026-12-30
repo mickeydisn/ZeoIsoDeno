@@ -3,13 +3,13 @@
  * today, and what holds it back. It is one count for everything, from the mines to the last piece of the great work: no
  * thing and no trade has a rule of its own. What is slowest comes first, and what to do for it is in means.ts.
  */
-import { carryOf, postsFactor } from "../../effects.ts";
-import { tableBuilds } from "../../tableWork.ts";
+import { carryOf, postsFactor } from "../../research/effects.ts";
+import { tableBuilds } from "../../work/tableWork.ts";
 import { placesOf } from "../../conf.ts";
-import { STORE_STACK } from "../../stacks.ts";
-import { currentObjective, holds } from "../../objectives.ts";
+import { STORE_STACK } from "../../goods/stacks.ts";
+import { currentObjective, holds } from "../../goals/objectives.ts";
 import type { BuildDef, GameState, ObjectiveDef, Placed } from "../../types.ts";
-import { missingInput } from "../../workshops.ts";
+import { missingInput } from "../../work/workshops.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { gone, pace, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
@@ -17,10 +17,10 @@ import { QUARTER } from "./hauls.ts";
 import { COVER, MAKERS, sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
 import { type Cause, type Link, NEVER, type Outlook } from "./outlook.ts";
 import { type Lot, type Maker, makerOf, SETUP, wayTo } from "./plan.ts";
-import { growCost } from "../../growLookup.ts";
+import { growCost } from "../../growing/lookup.ts";
 import { cold } from "../place/currents.ts";
 import { chain, never, studyAge, tradeOf, waysTo } from "../place/gates.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 
 /** Minutes a research takes before the workshop it opens. */
 const STUDY = 5;

@@ -1,8 +1,8 @@
 /** The music: the theme fits its scales, the pieces have the right length and voices, the silences, the scheduler. */
-import { BEATS_PER_BAR, CHORDS, MELODY, midiOf, type Mode, SCALES, triad } from "../sound/theme.ts";
-import { scoreOf, SCORES } from "../sound/scores.ts";
-import { arrange, launchPiece, type Note } from "../sound/arrange.ts";
-import { AHEAD, Conductor, FIRST_WAIT, SILENCE, TICK_MS } from "../sound/conductor.ts";
+import { BEATS_PER_BAR, CHORDS, MELODY, midiOf, type Mode, SCALES, triad } from "../sound/music/theme.ts";
+import { scoreOf, SCORES } from "../sound/music/scores.ts";
+import { arrange, launchPiece, type Note } from "../sound/music/arrange.ts";
+import { AHEAD, Conductor, FIRST_WAIT, SILENCE, TICK_MS } from "../sound/music/conductor.ts";
 
 function ok(v: unknown, what: string): void {
   if (!v) throw new Error(what);

@@ -2,7 +2,7 @@
  * What a walled place is made with: its tiles and things, and the tools that grow its floor and set things on it. Shared
  * by the layout of the dungeons (dungeonGraph.ts) and the city (cityGraph.ts). Pure.
  */
-import { key as tileKey, spot } from "../../../../game/tileKeys.ts";
+import { key as tileKey, spot } from "../../../../game/roads/tileKeys.ts";
 import { ESWN } from "../../../../core/sides.ts";
 
 export type Cell = [number, number];

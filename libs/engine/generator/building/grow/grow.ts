@@ -1,5 +1,5 @@
 /**
- * Growing buildings (game/growTypes.ts): what was grown is kept, what closes it is thrown away.
+ * Growing buildings (game/growing/types.ts): what was grown is kept, what closes it is thrown away.
  *
  *   for each unit: a fresh grid gets the grown tiles back through the solver -> one grow phase -> the new tiles are kept
  *                  only if a copy of the building can still be closed (else another draw)
@@ -9,7 +9,7 @@
  * are never kept: an empty place stays free for the next growth. The draws depend on the seed and the number of
  * the unit only: two orders give the same building as one. Pure.
  */
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growing/types.ts";
 import { createRng } from "../../../core/rng.ts";
 import { pickVariantIndex } from "../assets/pick.ts";
 import { tileLayer } from "../config/model.ts";

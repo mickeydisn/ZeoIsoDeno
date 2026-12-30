@@ -1,7 +1,7 @@
 /** The invariants of the relief under a building, checked on a plot. */
 import { assert, assertEquals } from "@std/assert";
-import { type GradeLand, MAX_CUT } from "../gradeTypes.ts";
-import { allowedGap, MAX_WALL, type Plot } from "../plot.ts";
+import { type GradeLand, MAX_CUT } from "../land/gradeTypes.ts";
+import { allowedGap, MAX_WALL, type Plot } from "../land/plot.ts";
 import type { Point } from "../types.ts";
 
 export function checkPlot(cells: Point[], land: GradeLand, p: Plot): void {

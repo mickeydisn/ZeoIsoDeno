@@ -2,10 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
-import { itemAge } from "../../../libs/engine/game/levels.ts";
+import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/stacks.ts";
+import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
 import { filtersTab } from "../web/js/ui/dialogs/filtersTab.ts";
 import { inventoryTab } from "../web/js/ui/dialogs/inventoryTab.ts";
 import { newUi, type Win } from "../web/js/ui/dialogs/win.ts";

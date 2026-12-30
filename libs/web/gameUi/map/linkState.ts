@@ -1,8 +1,8 @@
 /** Why a link between towns carries nothing right now, in the player's words. Pure. */
 import { ofThing } from "@iso-engine/game/french.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { levelOf } from "@iso-engine/game/towns.ts";
-import { SPECIALITY } from "@iso-engine/game/townLife.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { levelOf } from "@iso-engine/game/towns/towns.ts";
+import { SPECIALITY } from "@iso-engine/game/towns/townLife.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 type Link = NonNullable<GameState["links"]>[number];

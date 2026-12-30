@@ -1,7 +1,7 @@
 /** Why the research running waits: one hand-made village for each reason. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { researchWait, type WaitCode } from "../researchWait.ts";
+import { researchWait, type WaitCode } from "../research/researchWait.ts";
 import { checkRules } from "../rules.ts";
 import { newGame } from "../state.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";

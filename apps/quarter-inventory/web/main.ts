@@ -6,12 +6,12 @@ import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { type ConfigChange, configClient } from "../../../libs/web/configClient.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
 import { growConfigs } from "../../../libs/web/growConfigs.ts";
-import { mountDetail, showDetail, useDetail } from "./detail.ts";
-import { makeGuide, readFiles } from "./guide.ts";
-import { quartersOf } from "./inventory.ts";
-import { type Page, pagesOf } from "./pages.ts";
-import { rebuildButton } from "./rebuild.ts";
-import { ageColor } from "./ui.ts";
+import { mountDetail, showDetail, useDetail } from "./pages/detail.ts";
+import { makeGuide, readFiles } from "./pages/guide.ts";
+import { quartersOf } from "./blocks/inventory.ts";
+import { type Page, pagesOf } from "./pages/pages.ts";
+import { rebuildButton } from "./pages/rebuild.ts";
+import { ageColor } from "./pages/ui.ts";
 
 let pages: Page[] = [];
 /** What is drawn now, "page/tab". */

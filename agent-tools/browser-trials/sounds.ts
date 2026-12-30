@@ -4,8 +4,8 @@
  *   deno run -A --no-lock --no-check sounds.ts <port> <shots folder> <kept game .json.gz>
  */
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { phaseOf } from "../../libs/engine/game/clock.ts";
-import { weatherAt } from "../../libs/engine/game/weather.ts";
+import { phaseOf } from "../../libs/engine/game/day/clock.ts";
+import { weatherAt } from "../../libs/engine/game/day/weather.ts";
 import { RENDER_ORDER } from "../../libs/web/gameUi/sound/catalog.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { openGame, wait } from "./player.ts";

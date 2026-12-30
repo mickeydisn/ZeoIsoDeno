@@ -1,5 +1,5 @@
-import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, volumesOf } from "../settings.ts";
-import { sound } from "../sound.ts";
+import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, volumesOf } from "../games/settings.ts";
+import { sound } from "../sound/sound.ts";
 import { type MenuCtx, type View } from "./context.ts";
 
 export function installShell(ctx: MenuCtx): void {

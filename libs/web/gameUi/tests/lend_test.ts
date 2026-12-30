@@ -1,10 +1,10 @@
 /** The button on a workshop: a click opens its window, held it makes the workshop go faster, in a game that has it. */
 import { assertEquals } from "@std/assert";
-import { withHandHelp } from "@iso-engine/game/handHelp.ts";
+import { withHandHelp } from "@iso-engine/game/work/handHelp.ts";
 import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import type { PlayContext } from "../play/context.ts";
-import { Gather } from "../play/gather.ts";
-import type { GameSession } from "../session.ts";
+import { Gather } from "../play/tools/gather.ts";
+import type { GameSession } from "../games/session.ts";
 
 const plain = { settings: { workReach: 5 }, builds: [{ id: "oven", workshop: { in: [], out: [], seconds: 4 } }, { id: "hut" }] } as unknown as Rules;
 const oven = { id: 7, build: "oven", x: 0, y: 0, cells: [{ x: 0, y: 0 }], built: true, cycle: 1 } as unknown as Placed;

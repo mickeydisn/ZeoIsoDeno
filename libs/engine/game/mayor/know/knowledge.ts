@@ -2,8 +2,8 @@
  * All that the mayor knows: the city as it stands (see/city.ts), what it saw lately, what the age still asks for, what
  * it foresees, and what it remembers of its own acts. Everybody reads it; nothing here says what to do.
  */
-import { groupSize } from "../../settlers.ts";
-import { STORE_STACK } from "../../stacks.ts";
+import { groupSize } from "../../towns/settlers.ts";
+import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";

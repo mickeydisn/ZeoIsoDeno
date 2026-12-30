@@ -5,10 +5,10 @@
  * tile as wide as the panel, under the tiles it needs and over the others; under it its pieces, researches or not
  * (pieces.ts). At rest an arrow stays inside its panel. A card too high for the view is moved up and down. Pure.
  */
-import { ageOf } from "@iso-engine/game/research.ts";
+import { ageOf } from "@iso-engine/game/research/research.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
-import { directParents } from "../researchTree.ts";
-import { LEVELS, type Size } from "../treeView.ts";
+import { directParents } from "./window/researchTree.ts";
+import { LEVELS, type Size } from "./window/treeView.ts";
 import { homeOf, isMonument, placeOf, quarterBuild, quarterPieces } from "./pieces.ts";
 import { isCityWide } from "./kinds.ts";
 import { COLUMNS, type PanelId, PANELS } from "./panels.ts";

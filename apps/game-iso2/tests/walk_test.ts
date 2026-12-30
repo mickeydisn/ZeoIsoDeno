@@ -1,9 +1,9 @@
 /** The player's walk and the people drawn: the keys follow the screen, nobody walks through a trunk, a thing is sent only when it changes. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
-import { LandIso } from "../web/js/play/landIso.ts";
-import { People } from "../web/js/play/people.ts";
-import { dirOf, Walk, type WalkGround } from "../web/js/play/walk.ts";
+import { LandIso } from "../web/js/play/land/landIso.ts";
+import { People } from "../web/js/play/people/people.ts";
+import { dirOf, Walk, type WalkGround } from "../web/js/play/people/walk.ts";
 
 const ground = (over: Partial<WalkGround> = {}): WalkGround => ({ level: () => 0, wet: () => false, solids: () => ({ discs: [], boxes: [] }), ...over });
 function go(w: Walk, seconds: number, ...keys: string[]) {

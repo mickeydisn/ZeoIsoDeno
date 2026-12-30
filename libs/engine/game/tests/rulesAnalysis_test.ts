@@ -1,7 +1,7 @@
 /** The static analysis of the rules, one small rules file per check; the real files are only run through it. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules, DEFAULT_SETTINGS, REQUIRED_TEXTS } from "../rules.ts";
-import { STEPS } from "../../../web/gameUi/tutorial.ts";
+import { STEPS } from "../../../web/gameUi/messages/tutorial.ts";
 import { analyzeFiles, readPhaseFiles } from "../../../server/rules/analysisFiles.ts";
 import { analyzePhases, analyzeRules, type Analysis, type TutorialStepDef } from "../rulesAnalysis/mod.ts";
 

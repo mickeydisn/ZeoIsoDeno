@@ -4,7 +4,7 @@
  * `?direct` in the address walks in without the title screen (for the browser trials).
  */
 // first: the saves and settings of this game have their own prefix
-import { iso2Store } from "./saves.ts";
+import { iso2Store } from "./saveMenu/saves.ts";
 import { checkCityConf, type CityConf } from "../../../../../libs/engine/generator/city/conf.ts";
 import { parseMapFiles } from "../../../../../libs/engine/generator/map/conf.ts";
 import { dryAt, dryPoint } from "../../../../../libs/engine/generator/map/lands/dryPoint.ts";
@@ -15,30 +15,30 @@ import type { PlantFiles } from "../../../../../libs/engine/generator/map/plants
 import type { MapConf, MapFiles } from "../../../../../libs/engine/generator/map/types.ts";
 import { footprintSize } from "../../../../../libs/engine/generator/voxelBuilding/placeable/placeable.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
-import { games } from "../../../../../libs/web/gameUi/games.ts";
+import { games } from "../../../../../libs/web/gameUi/games/games.ts";
 import { setLand } from "../../../../../libs/web/gameUi/map/land.ts";
-import { mountMenus } from "../../../../../libs/web/gameUi/menus.ts";
-import { landDrawer } from "../../../../../libs/web/gameUi/play/landDraw.ts";
-import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/walkKeys.ts";
-import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
+import { mountMenus } from "../../../../../libs/web/gameUi/menus/menus.ts";
+import { landDrawer } from "../../../../../libs/web/gameUi/play/world/landDraw.ts";
+import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/input/walkKeys.ts";
+import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../../../libs/web/gameUi/games/settings.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
-import { sound } from "../../../../../libs/web/gameUi/sound.ts";
+import { sound } from "../../../../../libs/web/gameUi/sound/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";
 import { canvasRatio, finerThan, isSquare } from "../../../../../iso-game/page/definition.ts";
-import { FineChoice } from "./fineChoice.ts";
-import { SkyChoice } from "./skyChoice.ts";
-import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
-import { Curtain } from "./curtain.ts";
-import { LandIso } from "./landIso.ts";
-import { PerfMeter } from "./perfMeter.ts";
+import { FineChoice } from "./speed/fineChoice.ts";
+import { SkyChoice } from "./scene/skyChoice.ts";
+import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./speed/niceEffects.ts";
+import { Curtain } from "./scene/curtain.ts";
+import { LandIso } from "./land/landIso.ts";
+import { PerfMeter } from "./speed/perfMeter.ts";
 import { leaveNote } from "./saveMenu/note.ts";
 import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
-import { SceneIso } from "./sceneIso.ts";
-import { StageIso } from "./stageIso.ts";
+import { SceneIso } from "./scene/sceneIso.ts";
+import { StageIso } from "./scene/stageIso.ts";
 
 /** The map the game is played on: the one of the 3D game, so a game opens in both. */
 const MAP = "bois-vallee", MOUNTAINS = 5;
@@ -137,7 +137,7 @@ async function start(): Promise<void> {
     show(next.conf, next.town);
   };
   // a new land of this game always has wheat and flax: without them there is neither cloth nor bread
-  const drawn = landDrawer(base, () => new Worker(new URL("./landWorker.ts", import.meta.url), { type: "module" }), MEADOW_LETTERS);
+  const drawn = landDrawer(base, () => new Worker(new URL("./land/landWorker.ts", import.meta.url), { type: "module" }), MEADOW_LETTERS);
   jeu.lands = {
     draw: drawn,
     taken: lands.taken,

@@ -1,9 +1,9 @@
 /**
- * The bag of the 2D page, on the inventory model of the game rules (libs/engine/game/inventory.ts):
+ * The bag of the 2D page, on the inventory model of the game rules (libs/engine/game/goods/inventory.ts):
  * what the boxes of the map give, and the potions seen as stacks (one per potion, its uses).
  * Pure: every function returns a new value.
  */
-import { add, count, emptyInventory, remove } from "@iso-engine/game/inventory.ts";
+import { add, count, emptyInventory, remove } from "@iso-engine/game/goods/inventory.ts";
 import type { Inventory, Stack } from "@iso-engine/game/types.ts";
 import type { Potion } from "../../core/types.ts";
 

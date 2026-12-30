@@ -3,17 +3,17 @@
  * The window of a building site (BuildingDialog), on one screen: how far it is, what it waits for, who comes and why
  * nobody does, what the bag can give, and the way to take the order back. It asks siteStatus.ts, as the tooltip does.
  */
-import { siteGift, type SiteMaterial, type SiteStatus } from "@iso-engine/game/siteStatus.ts";
+import { siteGift, type SiteMaterial, type SiteStatus } from "@iso-engine/game/sites/siteStatus.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
+import { dismantleWhy, refundOf } from "@iso-engine/game/sites/takeDown.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { adviceLine, amount, helperDoes, peopleLine } from "../../../../../../libs/web/gameUi/build/siteWords.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar, button, note, say as line, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { siteText } from "../../../../../../libs/web/gameUi/play/tips.ts";
+import { siteText } from "../../../../../../libs/web/gameUi/play/screen/tips.ts";
 import type { Delayed } from "./delayed.ts";
 import type { Win } from "./win.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 
 export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
   const { rules, p, s } = v, n = Math.round(st.progress * 100);

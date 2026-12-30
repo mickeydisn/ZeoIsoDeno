@@ -1,12 +1,12 @@
 /** After the beacon of a world, in Iso game 2: people who live there, then the beacon of the other one; nothing of it in the other games. */
 import { assertEquals } from "@std/assert";
-import { currentObjective, progressOf } from "../../../libs/engine/game/objectives.ts";
-import { rulesOn } from "../../../libs/engine/game/planets.ts";
+import { currentObjective, progressOf } from "../../../libs/engine/game/goals/objectives.ts";
+import { rulesOn } from "../../../libs/engine/game/land/planets.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { nextLine, planetGoals } from "../../../libs/web/gameUi/travel/planetGoals.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 
 const base = checkRules(JSON.parse(await readGameText())).rules, rules = isoRules(base);
 /** On a planet with its beacon up: `people` there, and what the other worlds have. */

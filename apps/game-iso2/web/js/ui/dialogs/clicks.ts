@@ -4,11 +4,11 @@
  * bring; the rest as everywhere (buildingClicks.ts). Of the part whose row it is in, else of the building.
  */
 import { wantedOf } from "@iso-engine/game/conf.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { tableRecipes } from "@iso-engine/game/tableWork.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { tableRecipes } from "@iso-engine/game/work/tableWork.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { buildingClick } from "../../../../../../libs/web/gameUi/build/buildingClicks.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { crewClick, tickRecipe } from "./growOrder.ts";
 

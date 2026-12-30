@@ -1,10 +1,10 @@
 /** What a building site says of itself (siteStatus.ts), and the bag given to it (`siteBring`). */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
-import { parse, serialize } from "../save.ts";
-import { siteGift, siteStatus } from "../siteStatus.ts";
+import { count } from "../goods/inventory.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { siteGift, siteStatus } from "../sites/siteStatus.ts";
 import { reduce } from "../state.ts";
-import { stepCitizens } from "../workers.ts";
+import { stepCitizens } from "../people/workers.ts";
 import { def, game, rules } from "./growGame.ts";
 import type { Citizen, GameState, Placed, Stack } from "../types.ts";
 

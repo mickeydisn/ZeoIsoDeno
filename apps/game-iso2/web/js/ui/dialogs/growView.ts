@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** The window of a growing building: what its pieces (growImprove, growRows, growFoot) share. */
-import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
-import type { GrowRoom } from "@iso-engine/game/growRoom.ts";
+import type { GrowKind, GrowsDef } from "@iso-engine/game/growing/types.ts";
+import type { GrowRoom } from "@iso-engine/game/growing/room.ts";
 import type { BuildDef, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
-import type { BlockedBy } from "../../play/growBlocks.ts";
+import type { BlockedBy } from "../../play/growing/growBlocks.ts";
 import type { Unit } from "./growOrder.ts";
 import type { Win } from "./win.ts";
 
@@ -45,7 +45,7 @@ export function kindAge(rules: Rules, def: BuildDef, k: GrowKind): number {
   return Math.max(first, work ?? 0, g.storeAge ?? 0, g.dwellerAge ?? 0, study ?? 0);
 }
 
-/** What is in the way of one more piece (play/growBlocks.ts); `room`: no single thing. */
+/** What is in the way of one more piece (play/growing/growBlocks.ts); `room`: no single thing. */
 export const BLOCKED_TEXT: Record<BlockedBy, string> = {
   building: "Un autre bâtiment gêne",
   path: "Un sentier gêne",

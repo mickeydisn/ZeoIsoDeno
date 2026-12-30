@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 /** The pictures of the tab "Maire", all of the game: the mayor himself, the quarters, the city seen from above. */
 import type { BuildDef, Rules, GameState, Point } from "@iso-engine/game/types.ts";
-import { growStamp } from "@iso-engine/game/growing.ts";
+import { growStamp } from "@iso-engine/game/growing/growing.ts";
 import { hallOf, quartersOf } from "@iso-engine/game/cityMayor/hall.ts";
-import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
-import { worldPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
+import { worldPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { mapData } from "../../../../../../libs/web/gameUi/map/mapData.ts";
 import { basePicture } from "../../../../../../libs/web/gameUi/map/basePicture.ts";
-import { castLabel } from "../../play/cast.ts";
+import { castLabel } from "../../play/people/cast.ts";
 import thumbs from "./mayorThumbs.json" with { type: "json" };
 
 export interface MayorPictures {
@@ -18,7 +18,7 @@ export interface MayorPictures {
   city(s: GameState, rules: Rules): HTMLElement | null;
 }
 
-/** The scholar the scene shows as the mayor (play/mayorThings.ts), seen from the front. */
+/** The scholar the scene shows as the mayor (play/people/mayorThings.ts), seen from the front. */
 const portrait = (): string | null => worldPicture([{ label: `${castLabel("man_none_f_stand").replace(/_none_/, "_scholar_")}_SW`, x: 0, y: 0 }]);
 
 /** Px of the view, and the tiles seen at least above and under the totem. */

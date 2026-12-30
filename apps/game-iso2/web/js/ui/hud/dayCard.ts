@@ -5,7 +5,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { DayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
-import type { DayFace } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { DayFace } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { type Speed, SPEEDS } from "../../../../../../libs/web/gameUi/day/speed.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { grow, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** What stands on the tree: the card of an age with its panels, the tile of a research, of a quarter, of a piece. */
-import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
+import { unlockOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { itemPicture } from "../kit/goods.ts";

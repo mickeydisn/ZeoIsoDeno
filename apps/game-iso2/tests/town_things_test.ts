@@ -1,9 +1,9 @@
 /** The towns drawn: a village, a burg and a city from the state; far ones cost nothing. */
 import { assert, assertEquals } from "@std/assert";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
-import type { Town } from "../../../libs/engine/game/worldTypes.ts";
+import type { Town } from "../../../libs/engine/game/types/world.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { Towns } from "../web/js/play/townThings.ts";
+import { Towns } from "../web/js/play/things/townThings.ts";
 
 const real = JSON.parse(await readGameText()) as Rules;
 const rules = { ...real, settings: { ...real.settings, townTransport: true } } as Rules;

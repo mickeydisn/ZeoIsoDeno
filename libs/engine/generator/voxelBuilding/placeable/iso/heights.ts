@@ -4,7 +4,7 @@
  * unchanged. Inside such a model the round and known things keep their shape (wheels, moving parts, barrels,
  * vats, domes, the small things on the ground): they are only carried up with what bears them. Pure.
  */
-import { HUTS } from "../../../../game/eraLook.ts";
+import { HUTS } from "../../../../game/sites/eraLook.ts";
 import type { Vec3 } from "../../types.ts";
 import { footprintSize } from "../placeable.ts";
 

@@ -1,11 +1,11 @@
 /** Crafting by hand and the queue of crafts (moved from state.ts). */
 
 import type { Ctx } from "../ctx.ts";
-import { add, canAdd, count, pay, remove } from "../inventory.ts";
-import { centerOf } from "../graph.ts";
-import { buildOf, itemOf, nameOf, recipeOf, unlockOf } from "../rulesLookup.ts";
-import { workingCount } from "../workshops.ts";
-import { made, unused, used } from "../stats.ts";
+import { add, canAdd, count, pay, remove } from "../goods/inventory.ts";
+import { centerOf } from "../roads/graph.ts";
+import { buildOf, itemOf, nameOf, recipeOf, unlockOf } from "../rules/lookup.ts";
+import { workingCount } from "../work/workshops.ts";
+import { made, unused, used } from "../goods/stats.ts";
 import { dist, Refusal } from "../common.ts";
 import type { GameState, Job, Stack } from "../types.ts";
 

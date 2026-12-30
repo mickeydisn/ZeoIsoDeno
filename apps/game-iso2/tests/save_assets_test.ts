@@ -3,10 +3,10 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { iso2AssetCounts } from "../../../libs/engine/registry/saveAssets.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { buildingThings } from "../web/js/play/stateThings.ts";
+import { buildingThings } from "../web/js/play/things/stateThings.ts";
 import { pathThings } from "../web/js/play/network/paths.ts";
-import { People } from "../web/js/play/people.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { People } from "../web/js/play/people/people.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 
 const rules = isoRules(checkRules(JSON.parse(await readGameText())).rules);
 

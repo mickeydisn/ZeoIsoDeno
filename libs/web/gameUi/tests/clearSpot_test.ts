@@ -1,6 +1,6 @@
-/** A mark over the ground never stands on a card (play/clearSpot.ts). */
+/** A mark over the ground never stands on a card (play/world/clearSpot.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { clearSpot, overlap } from "../play/clearSpot.ts";
+import { clearSpot, overlap } from "../play/world/clearSpot.ts";
 
 const cards = [{ x: 10, y: 10, w: 280, h: 300 }, { x: 1354, y: 10, w: 236, h: 420 }, { x: 500, y: 0, w: 600, h: 70 }, { x: 500, y: 820, w: 600, h: 80 }];
 

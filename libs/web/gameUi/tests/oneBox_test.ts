@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { type Box, pickBox } from "../oneBox.ts";
+import { type Box, pickBox } from "../messages/oneBox.ts";
 
 const has = (...list: Box[]) => (b: Box) => list.includes(b);
 

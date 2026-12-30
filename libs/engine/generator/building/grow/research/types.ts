@@ -1,5 +1,5 @@
 /** The shapes a run of research.ts works with, and its settings. Pure. */
-import type { GrowAsk, GrowCell } from "../../../../game/growTypes.ts";
+import type { GrowAsk, GrowCell } from "../../../../game/growing/types.ts";
 import type { BodyDoor, BodyTile, Core, Plan, Shape } from "./standing/bodies.ts";
 import type { Spot } from "./researchTiles.ts";
 

@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
-import { armEnds } from "../arms.ts";
+import { armEnds } from "../machines/arms.ts";
 import { checkRules, formatRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 

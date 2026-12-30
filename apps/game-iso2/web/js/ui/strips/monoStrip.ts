@@ -3,7 +3,7 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { MonoLevel } from "@iso-engine/game/mono/types.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
-import type { MonoUse } from "../../../../../../libs/web/gameUi/play/monoTool.ts";
+import type { MonoUse } from "../../../../../../libs/web/gameUi/play/tools/monoTool.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

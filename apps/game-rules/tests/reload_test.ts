@@ -5,7 +5,7 @@
  *   deno test -A apps/game-rules/tests/reload_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { playthrough } from "../tools/playthrough.ts";

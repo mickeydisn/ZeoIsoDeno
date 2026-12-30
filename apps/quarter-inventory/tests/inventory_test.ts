@@ -5,7 +5,7 @@ import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildin
 import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
-import { blocksOfQuarter, bodyShape, cardLayout, catalog, GROUPS, isCut, isSlim, loneEntries, OLD_SORTS, quartersOf, sceneOf, shapesFor, slimCut, slimShapes, slimTiles, SORTS, turnedLayout } from "../web/inventory.ts";
+import { blocksOfQuarter, bodyShape, cardLayout, catalog, GROUPS, isCut, isSlim, loneEntries, OLD_SORTS, quartersOf, sceneOf, shapesFor, slimCut, slimShapes, slimTiles, SORTS, turnedLayout } from "../web/blocks/inventory.ts";
 
 Deno.test("inventory: each block of the growing buildings once, with its pictures and tiles", () => {
   const configs = new Map(Object.entries(BUILDINGS).map(([id, c]) => [id, normalizeConfig(structuredClone(c))]));

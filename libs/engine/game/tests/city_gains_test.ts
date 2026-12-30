@@ -1,8 +1,8 @@
 /** What a rank gives is something that happens: visitors bring more, the links carry more, orders come sooner. */
 import { assert, assertEquals } from "@std/assert";
-import { CARRY_BONUS, RANKS, VISIT_BONUS } from "../cityRules.ts";
-import { linkRate } from "../towns.ts";
-import { VISIT_FIRST, VISIT_EVERY, visitNow } from "../visits.ts";
+import { CARRY_BONUS, RANKS, VISIT_BONUS } from "../towns/cityRules.ts";
+import { linkRate } from "../towns/towns.ts";
+import { VISIT_FIRST, VISIT_EVERY, visitNow } from "../towns/visits.ts";
 import type { GameState } from "../types.ts";
 import { game, peopled, rules } from "./worldFixture.ts";
 

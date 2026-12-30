@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /** The inventory of a storage: what it holds in squares, the bag under it; a click moves a stack across. */
-import { count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, itemAge } from "@iso-engine/game/levels.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { capacityOf, itemAge } from "@iso-engine/game/sites/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, STORE_STACK } from "@iso-engine/game/stacks.ts";
+import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar, button, choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "./win.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 
 /** The order the items were first shown in, for each storage: a square keeps its place. */
 const places = new Map<number, string[]>();

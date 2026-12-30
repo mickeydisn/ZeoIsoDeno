@@ -3,12 +3,12 @@
  * holds it back and where the real time went. suivi.md is made from these lines alone (`writeReport`), so a run that
  * is cut keeps both.
  */
-import { clockOf } from "../../../../libs/engine/game/clock.ts";
-import { stateOf } from "../../../../libs/engine/game/crewShown.ts";
+import { clockOf } from "../../../../libs/engine/game/day/clock.ts";
+import { stateOf } from "../../../../libs/engine/game/people/crewShown.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import type { Choice, Link, Outlook } from "../../../../libs/engine/game/mayor/know/outlook.ts";
-import { currentObjective } from "../../../../libs/engine/game/objectives.ts";
-import { bedsOf } from "../../../../libs/engine/game/effects.ts";
+import { currentObjective } from "../../../../libs/engine/game/goals/objectives.ts";
+import { bedsOf } from "../../../../libs/engine/game/research/effects.ts";
 import type { Citizen, GameState, Rules } from "../../../../libs/engine/game/types.ts";
 import type { Player } from "./player.ts";
 

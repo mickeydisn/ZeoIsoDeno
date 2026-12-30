@@ -5,7 +5,7 @@
 import type { BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { isCityWide } from "./kinds.ts";
 import { pieceOf } from "./pieces.ts";
-import { asksOne, boxOf, frameRole, isGroup, layoutTree } from "../researchTree.ts";
+import { asksOne, boxOf, frameRole, isGroup, layoutTree } from "./window/researchTree.ts";
 
 export interface Member {
   /** A research, or `head:build` for a piece that needs none. */

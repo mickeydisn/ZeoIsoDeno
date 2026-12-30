@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf, gradeLine } from "../grade.ts";
-import { parse, serialize } from "../save.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { GameState, PathKind, Point } from "../types.ts";
 import { checkGrade } from "./gradeCheck.ts";
 import { hamlet, sim } from "./hameau.ts";
-import { dropRamps, earthOf, keepGrade } from "../gradeEarth.ts";
+import { dropRamps, earthOf, keepGrade } from "../land/gradeEarth.ts";
 
 const straight = (n: number, y = 0): Point[] => Array.from({ length: n }, (_, x) => ({ x, y }));
 

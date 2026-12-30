@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { GROW_EVERY } from "@iso-engine/game/growth.ts";
+import { GROW_EVERY } from "@iso-engine/game/growing/growth.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

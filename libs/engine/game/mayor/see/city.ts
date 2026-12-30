@@ -1,11 +1,11 @@
 /** The city as it stands: how many live there, who works, what is open. Counted from the state, nothing is decided here. */
 import { placesOf, wantedOf } from "../../conf.ts";
-import { bedsOf } from "../../effects.ts";
-import { stagesDone } from "../../monuments.ts";
+import { bedsOf } from "../../research/effects.ts";
+import { stagesDone } from "../../goals/monuments.ts";
 import { availableBuilds } from "../../state.ts";
-import { harvestRuleFor } from "../../rulesLookup.ts";
+import { harvestRuleFor } from "../../rules/lookup.ts";
 import type { BuildDef, Placed, UnlockDef } from "../../types.ts";
-import { missingInput } from "../../workshops.ts";
+import { missingInput } from "../../work/workshops.ts";
 import type { Hands } from "../act/hands.ts";
 import { HABITS } from "../know/habits.ts";
 

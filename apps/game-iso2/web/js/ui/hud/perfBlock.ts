@@ -4,7 +4,7 @@
  * spikes and "Copier", which gives them with the detailed figures (perfMeter.ts).
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { lineOf, type PerfSample, remember, type Spike, spikesOf } from "../../play/perfSpikes.ts";
+import { lineOf, type PerfSample, remember, type Spike, spikesOf } from "../../play/speed/perfSpikes.ts";
 import { fold, grow } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
 

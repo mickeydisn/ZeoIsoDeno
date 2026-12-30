@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** Plays a piece in the Workshop: the notes are computed in the worker, then the player of the game (stage.ts). */
-import { compose } from "../../../libs/web/gameUi/sound/compose.ts";
+import { compose } from "../../../libs/web/gameUi/sound/music/compose.ts";
 import { limitCurve, makeSynth, type Synth } from "../../../libs/web/gameUi/sound/engine.ts";
-import { lengthOf, type Morceau, type Plan, planOf } from "../../../libs/web/gameUi/sound/piece.ts";
-import { PieceStage } from "../../../libs/web/gameUi/sound/stage.ts";
-import { asksOf, type Tones } from "../../../libs/web/gameUi/sound/tones.ts";
+import { lengthOf, type Morceau, type Plan, planOf } from "../../../libs/web/gameUi/sound/music/piece.ts";
+import { PieceStage } from "../../../libs/web/gameUi/sound/music/stage.ts";
+import { asksOf, type Tones } from "../../../libs/web/gameUi/sound/music/tones.ts";
 import type { Answer, Ask } from "./soundWorker.ts";
 
 const WAV_RATE = 32000;

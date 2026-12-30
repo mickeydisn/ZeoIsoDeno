@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** La boîte « À corriger » (erreurs qui bloquent) et « À regarder » (avertissements). */
 import { h } from "../../../../libs/web/dom.ts";
-import type { BalanceIssue } from "../../../../libs/engine/game/chain.ts";
-import { plainProblem } from "../../../../libs/engine/game/rulesProblems.ts";
+import type { BalanceIssue } from "../../../../libs/engine/game/work/chain.ts";
+import { plainProblem } from "../../../../libs/engine/game/rules/problems.ts";
 import { englishWarning } from "./english.ts";
 import { sectionsFor } from "./labels.ts";
 import type { Doc, SectionId } from "../types.ts";

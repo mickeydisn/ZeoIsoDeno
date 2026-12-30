@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** "Travail": every work place, its state and its crew of little people, the places of one building together. */
-import { centerOf } from "@iso-engine/game/graph.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
+import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, button, choices, crew, note, row, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, fill, write } from "./common.ts";

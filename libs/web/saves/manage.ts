@@ -2,9 +2,9 @@
 import { homeId } from "../../engine/saves/check.ts";
 import { contentHash, SAVE_FORMAT, type SaveFile, type SaveMeta } from "../../engine/saves/format.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
-import { freeStore } from "../gameUi/freePlay.ts";
-import { games } from "../gameUi/games.ts";
-import { autoKey } from "../gameUi/saves.ts";
+import { freeStore } from "../gameUi/games/freePlay.ts";
+import { games } from "../gameUi/games/games.ts";
+import { autoKey } from "../gameUi/games/saves.ts";
 import { ISO2_MAP, landOfId } from "./browserIso2.ts";
 import { type Entry, labelKey, type PanelContext } from "./entries.ts";
 import type { SavesContext } from "./gameSaves.ts";

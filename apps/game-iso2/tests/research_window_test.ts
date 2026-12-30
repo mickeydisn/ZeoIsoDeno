@@ -1,19 +1,19 @@
 /** The research screens over the stand-in page: the window "Savoir", its queue, the states of the age's component. */
-import { newGrow } from "../../../libs/engine/game/growLookup.ts";
+import { newGrow } from "../../../libs/engine/game/growing/lookup.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readBuildings } from "../../../libs/server/building/buildings.ts";
-import { knowConfigs } from "../../../libs/web/gameUi/growPictures.ts";
+import { knowConfigs } from "../../../libs/web/gameUi/pictures/growPictures.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageView } from "../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../libs/web/gameUi/research/ageProgress.ts";
 import { kindOf } from "../../../libs/web/gameUi/research/kinds.ts";
 import { researchGroups } from "../../../libs/web/gameUi/research/groups.ts";
 import { sidePanel } from "../../../libs/web/gameUi/research/side.ts";
-import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
-import { ResearchUi } from "../../../libs/web/gameUi/researchWindow.ts";
+import { researchPanel } from "../../../libs/web/gameUi/research/window/researchPanel.ts";
+import { ResearchUi } from "../../../libs/web/gameUi/research/window/researchWindow.ts";
 import { El, page } from "./stand_in_page.ts";
 import { placeOf, quarterPieces } from "../../../libs/web/gameUi/research/pieces.ts";
 

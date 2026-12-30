@@ -1,5 +1,5 @@
 import { assert } from "jsr:@std/assert";
-import { groundAround, REACH } from "../../../game/groundSets.ts";
+import { groundAround, REACH } from "../../../game/land/groundSets.ts";
 import { dungeonLayout, DUNGEONS, type DungeonId } from "../grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS } from "../grow/outposts/outpostConfig.ts";
 import { dungeonScene } from "../../voxelBuilding/places/dungeonScene.ts";

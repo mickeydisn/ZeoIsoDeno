@@ -4,7 +4,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { ageOf } from "../research.ts";
+import { ageOf } from "../research/research.ts";
 import { checkRules } from "../rules.ts";
 import type { Rules, Stack } from "../types.ts";
 

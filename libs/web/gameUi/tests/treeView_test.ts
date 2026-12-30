@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { clampView, frameAge, nextLevel, zoomAt } from "../treeView.ts";
+import { clampView, frameAge, nextLevel, zoomAt } from "../research/window/treeView.ts";
 
 const port = { w: 800, h: 600 };
 

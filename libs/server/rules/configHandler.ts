@@ -2,7 +2,7 @@
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, formatPhase, type PhaseFiles, phaseShape } from "@iso-engine/game/phases.ts";
 import { isObject } from "@iso-engine/core/json.ts";
-import { lostFields, plainProblem } from "../../engine/game/rulesProblems.ts";
+import { lostFields, plainProblem } from "../../engine/game/rules/problems.ts";
 import { joinErrors } from "../config/handler.ts";
 import { ConfigError, type DomainHandler } from "../config/store.ts";
 

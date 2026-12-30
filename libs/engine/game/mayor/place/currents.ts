@@ -2,7 +2,7 @@
  * The power as the mayor counts it. Engines, power plants and poles are only pieces of quarters: steam stays in the
  * quarter that makes it, the current goes from pole to pole and to every quarter with a tile in reach of one.
  */
-import type { GrowKind } from "../../growTypes.ts";
+import type { GrowKind } from "../../growing/types.ts";
 import type { GameState, Placed, Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 import { dist } from "../../common.ts";

@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
 import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
-import { makeGuide } from "../web/guide.ts";
-import { blockGains, researchGains, roleOf } from "../web/words.ts";
+import { makeGuide } from "../web/pages/guide.ts";
+import { blockGains, researchGains, roleOf } from "../web/pages/words.ts";
 
 const DIR = new URL("../../../iso-config/game-rules/", import.meta.url);
 const files = Object.fromEntries([...Deno.readDirSync(DIR)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.slice(0, -5), JSON.parse(Deno.readTextFileSync(new URL(e.name, DIR)))]));

@@ -187,8 +187,8 @@
       ],
       "nextStep": "Écrire l'interface GameScene (terrain, dessin, ambiance, joueur) à côté de stage.ts, puis déplacer gameView par petits morceaux.",
       "where": [
-        "libs/web/gameUi/stage.ts",
-        "libs/web/gameUi/session.ts",
+        "libs/web/gameUi/menus/stage.ts",
+        "libs/web/gameUi/games/session.ts",
         "libs/web/gameUi/dock/windows.ts"
       ],
       "tasks": [
@@ -199,7 +199,7 @@
           "effort": "S",
           "detail": "Quatre groupes : terrain, dessin, ambiance (heure, météo, brouillard), joueur.",
           "where": [
-            "libs/web/gameUi/stage.ts"
+            "libs/web/gameUi/menus/stage.ts"
           ]
         },
         {
@@ -222,8 +222,8 @@
           "effort": "S",
           "detail": "Une seule liste, lue aussi par l'écran des touches.",
           "where": [
-            "libs/web/gameUi/settings.ts",
-            "libs/web/gameUi/keyTexts.ts"
+            "libs/web/gameUi/games/settings.ts",
+            "libs/web/gameUi/messages/keyTexts.ts"
           ]
         },
         {
@@ -233,7 +233,7 @@
           "effort": "M",
           "detail": "routeTool garde le calcul, chaque jeu dessine son aperçu.",
           "where": [
-            "libs/web/gameUi/routing.ts"
+            "libs/web/gameUi/paths/routing.ts"
           ]
         },
         {
@@ -369,7 +369,7 @@
           "detail": "C'est là qu'arriveront les niveaux 2 et 3. Preuve : buildingModel.ts répond pour la 3D, l'iso et les images (âge compris).",
           "where": [
             "libs/engine/generator/voxelBuilding/placeable/buildingModel.ts",
-            "libs/engine/game/eraLook.ts"
+            "libs/engine/game/sites/eraLook.ts"
           ]
         },
         {
@@ -471,9 +471,9 @@
       "ideas": [],
       "nextStep": "Écrire un rangement avec préfixe et le donner à la session, aux parties et aux réglages.",
       "where": [
-        "libs/web/gameUi/session.ts",
-        "libs/web/gameUi/saves.ts",
-        "libs/web/gameUi/packedStore.ts"
+        "libs/web/gameUi/games/session.ts",
+        "libs/web/gameUi/games/saves.ts",
+        "libs/web/gameUi/games/packedStore.ts"
       ],
       "tasks": [
         {
@@ -700,7 +700,7 @@
           "effort": "S",
           "detail": "Selon ce qui est à l'écran : forêt, eau, ville, machines. Preuve : soundScape.ts, partagé, lit la forêt, l'eau, le village et les machines par GameScene ; game-iso2 le branche (gameIso.ts).",
           "where": [
-            "libs/web/gameUi/play/soundScape.ts",
+            "libs/web/gameUi/play/world/soundScape.ts",
             "apps/game-iso2/web/js/play/gameIso.ts"
           ]
         },
@@ -711,7 +711,7 @@
           "effort": "S",
           "detail": "Reste : le volume suit la distance, pas encore le zoom de la vue 2D.",
           "where": [
-            "libs/web/gameUi/play/soundScape.ts"
+            "libs/web/gameUi/play/world/soundScape.ts"
           ]
         }
       ]
@@ -848,7 +848,7 @@
           "effort": "S",
           "detail": "Le bâtiment devient un peu transparent. Preuve : voile testé ; captures/iso2/render/behind.png.",
           "where": [
-            "iso-game/render/scene/veil.ts",
+            "iso-game/render/scene/light/veil.ts",
             "iso-game/tests/scene_veil_test.ts"
           ]
         },
@@ -925,7 +925,7 @@
           "effort": "M",
           "detail": "Refait seulement si une case change. Preuve : carrés de sol gardés, refaits au changement ; test.",
           "where": [
-            "iso-game/render/scene/land.ts",
+            "iso-game/render/scene/ground/land.ts",
             "iso-game/tests/scene_speed_test.ts"
           ]
         },
@@ -946,7 +946,7 @@
           "effort": "S",
           "detail": "Preuve : les feuilles inutiles sont fermées ; test.",
           "where": [
-            "iso-game/render/scene/sheets.ts",
+            "iso-game/render/scene/sheets/sheets.ts",
             "iso-game/tests/scene_speed_test.ts"
           ]
         },
@@ -957,7 +957,7 @@
           "effort": "S",
           "detail": "Preuve : les objets des tapis passent en un lot.",
           "where": [
-            "iso-game/render/scene/itemPass.ts",
+            "iso-game/render/scene/life/itemPass.ts",
             "apps/game-iso2/web/js/play/network/belts.ts"
           ]
         }
@@ -1013,8 +1013,8 @@
           "effort": "S",
           "detail": "Clic droit pour annuler ou effacer, comme en 3D. Preuve : lignes tirées à la souris, clic droit annule (essais chemins, canal).",
           "where": [
-            "libs/web/gameUi/play/routeTool.ts",
-            "apps/game-iso2/web/js/play/waysTool.ts"
+            "libs/web/gameUi/play/tools/routeTool.ts",
+            "apps/game-iso2/web/js/play/hand/waysTool.ts"
           ]
         },
         {
@@ -1024,7 +1024,7 @@
           "effort": "S",
           "detail": "Même sur une pente ou derrière un toit. Preuve : tests de visée (arbre couvert, case en hauteur) et essai viser (reunion5).",
           "where": [
-            "apps/game-iso2/web/js/play/aim.ts",
+            "apps/game-iso2/web/js/play/hand/aim.ts",
             "apps/game-iso2/tests/scene_test.ts"
           ]
         },
@@ -1083,7 +1083,7 @@
           "effort": "M",
           "detail": "Pièces dessinées (herbe, sable, terre, neige, pierre, raccords). Preuve : sol dessiné et raccords posés dans le jeu (captures reunion16).",
           "where": [
-            "iso-game/render/scene/cartoonGround.ts",
+            "iso-game/render/scene/ground/cartoonGround.ts",
             "iso-game/tests/scene_cartoon_test.ts"
           ]
         },
@@ -1094,7 +1094,7 @@
           "effort": "S",
           "detail": "Pièces dessinées (4 images d'eau, rives). Preuve : eau et rives dessinées ; elle s'anime avec les beaux effets (touche I), sinon elle est fixe.",
           "where": [
-            "iso-game/render/scene/cartoonGround.ts",
+            "iso-game/render/scene/ground/cartoonGround.ts",
             "iso-game/render/scene/effects/effects.ts"
           ]
         },
@@ -1144,8 +1144,8 @@
       "nextStep": "Dessiner le sentier et ses 16 raccords, puis réutiliser la même méthode pour les autres.",
       "where": [
         "iso-game/render",
-        "libs/engine/game/roads.ts",
-        "libs/engine/game/belts.ts"
+        "libs/engine/game/roads/roads.ts",
+        "libs/engine/game/machines/belts.ts"
       ],
       "tasks": [
         {
@@ -1229,7 +1229,7 @@
       "nextStep": "Écrire la règle de terrassement, puis dessiner la pente unique des rails.",
       "where": [
         "iso-game/features/terrain",
-        "libs/engine/game/roads.ts",
+        "libs/engine/game/roads/roads.ts",
         "libs/engine/game/mono/net.ts"
       ],
       "tasks": [
@@ -1254,7 +1254,7 @@
           "effort": "M",
           "detail": "Règle et images faites. Preuve : règle testée, rampes posées à la souris (reunion16/extra, 12 rampes).",
           "where": [
-            "libs/engine/game/grade.ts",
+            "libs/engine/game/land/grade.ts",
             "libs/engine/game/tests/grade_test.ts"
           ]
         },
@@ -1265,7 +1265,7 @@
           "effort": "M",
           "detail": "Remblai, tranchée ou pont : 200 tracés testés sur 10 cartes. Preuve : tests de tracés et rail tiré à la souris dans le jeu (essai canal).",
           "where": [
-            "libs/engine/game/grade.ts",
+            "libs/engine/game/land/grade.ts",
             "libs/engine/game/tests/grade_test.ts"
           ]
         },
@@ -1353,7 +1353,7 @@
       "ideas": [],
       "nextStep": "Écrire la règle d'aplatissement et ses limites, avec la même méthode que pour les chemins.",
       "where": [
-        "libs/engine/game/footprints.ts",
+        "libs/engine/game/sites/footprints.ts",
         "libs/engine/generator/map",
         "iso-game/features/terrain"
       ],
@@ -1386,7 +1386,7 @@
           "effort": "S",
           "detail": "Si le bord ne peut pas être adouci, un petit mur propre, ou un refus. Preuve : test : bâtiment, chemin et rail voisins ne bougent pas, mur de 2 au plus ou refus, eau jamais remplie.",
           "where": [
-            "libs/engine/game/plot.ts",
+            "libs/engine/game/land/plot.ts",
             "libs/engine/game/tests/plot_test.ts"
           ]
         },
@@ -1397,7 +1397,7 @@
           "effort": "S",
           "detail": "Le chemin arrive à la porte à la même hauteur, ou une marche plus haut ou plus bas. Preuve : devant la porte, une marche au plus (test).",
           "where": [
-            "libs/engine/game/plot.ts",
+            "libs/engine/game/land/plot.ts",
             "libs/engine/game/tests/plot_test.ts"
           ]
         },
@@ -1415,7 +1415,7 @@
           "effort": "M",
           "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs. Preuve : parcelles plates, rues d'une marche, site trop raide refusé (test).",
           "where": [
-            "libs/engine/game/plot.ts",
+            "libs/engine/game/land/plot.ts",
             "libs/engine/game/tests/plot_test.ts"
           ]
         },
@@ -1433,7 +1433,7 @@
           "effort": "S",
           "detail": "Annuler rend le terrain ; démolir le laisse plat. Preuve : test : démolir laisse plat, annuler rend le sol ; l'agrandissement repasse par la même règle (upgrade.ts).",
           "where": [
-            "libs/engine/game/upgrade.ts",
+            "libs/engine/game/sites/upgrade.ts",
             "libs/engine/game/tests/plot_test.ts",
             "libs/web/gameUi/tests/undoPlot_test.ts"
           ]
@@ -1545,8 +1545,8 @@
       "ideas": [],
       "nextStep": "Le pont haut et le canal dans les règles, puis leurs images.",
       "where": [
-        "libs/engine/game/paths.ts",
-        "libs/engine/game/waterway.ts",
+        "libs/engine/game/roads/paths.ts",
+        "libs/engine/game/water/waterway.ts",
         "libs/engine/asset/isoLife/ways/works.ts"
       ],
       "tasks": [
@@ -1579,7 +1579,7 @@
           "effort": "M",
           "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés. Preuve : à la souris, canal large de 3, Ctrl Z, Ctrl Y et remplir (essai/ouvrages.ts canal) ; le pont fantôme après remplissage est corrigé.",
           "where": [
-            "libs/engine/game/canal.ts",
+            "libs/engine/game/water/canal.ts",
             "libs/engine/game/tests/canal_test.ts"
           ]
         },
@@ -1590,7 +1590,7 @@
           "effort": "M",
           "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur. Preuve : essai/viaduct.ts à la souris (c080e7fe), arches dégagées (cc06397b), captures/iso2/viaduc/arches-apres.png.",
           "where": [
-            "libs/engine/game/waterway.ts"
+            "libs/engine/game/water/waterway.ts"
           ]
         },
         {
@@ -1622,7 +1622,7 @@
           "effort": "M",
           "detail": "Un premier canal, puis un bateau qui passe sous un train. Preuve : quêtes m_canal et m_high_bridge, testées.",
           "where": [
-            "apps/game-iso2/web/js/play/isoRules.ts",
+            "apps/game-iso2/web/js/play/land/isoRules.ts",
             "apps/game-iso2/tests/water_quests_test.ts"
           ]
         },
@@ -1730,9 +1730,9 @@
       "nextStep": "Poser un voile de nuit avec un trou de lumière autour du feu de camp.",
       "where": [
         "iso-game/features/clock",
-        "libs/engine/game/light.ts",
-        "libs/engine/game/weather.ts",
-        "libs/engine/game/fog.ts"
+        "libs/engine/game/day/light.ts",
+        "libs/engine/game/day/weather.ts",
+        "libs/engine/game/land/fog.ts"
       ],
       "tasks": [
         {
@@ -1761,7 +1761,7 @@
           "effort": "S",
           "detail": "Preuve : nuages sur les terres non vues ; test.",
           "where": [
-            "iso-game/render/scene/mood.ts",
+            "iso-game/render/scene/light/mood.ts",
             "apps/game-iso2/tests/scene_test.ts"
           ]
         },
@@ -1778,7 +1778,7 @@
           "effort": "M",
           "detail": "Demande du 23/12 : des effets jolis, coupés ou mis quand le joueur veut. Preuve : touche I, force réglable, gardée ; captures/iso2/effects/board.png.",
           "where": [
-            "apps/game-iso2/web/js/play/niceEffects.ts",
+            "apps/game-iso2/web/js/play/speed/niceEffects.ts",
             "apps/game-iso2/tests/nice_effects_test.ts"
           ]
         }
@@ -1869,7 +1869,7 @@
           "effort": "M",
           "detail": "Demande du 23/12 : retrouver les personnages, bâtiments et décors d'Iso game 2 dans Voxel Rigger, Building et Environment, avec le choix Iso, Iso 2 ou 3D. Preuve : captures/iso2/library/vb-iso2.png, vr-iso2.png, ve-iso2.png ; test.",
           "where": [
-            "libs/web/gameUi/games.ts",
+            "libs/web/gameUi/games/games.ts",
             "apps/asset-voxel-building/tests/games_test.ts"
           ]
         }
@@ -1930,8 +1930,8 @@
           "detail": "Sinon la version iso ne les aurait pas. Preuve : animaux et niveaux sont dans libs/engine/game.",
           "where": [
             "libs/engine/game",
-            "libs/engine/game/herds.ts",
-            "libs/engine/game/levels.ts"
+            "libs/engine/game/work/herds.ts",
+            "libs/engine/game/sites/levels.ts"
           ]
         }
       ]
@@ -2126,7 +2126,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/todo.ts"
+            "libs/web/gameUi/messages/todo.ts"
           ],
           "detail": "Preuve : carte « À faire » et quête ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png)."
         },
@@ -2267,7 +2267,7 @@
           "detail": "Preuve : réserve, relais, limites, niveaux.",
           "where": [
             "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
-            "libs/web/gameUi/machine.ts"
+            "libs/web/gameUi/windows/machine.ts"
           ]
         },
         {
@@ -2323,7 +2323,7 @@
           "effort": "S",
           "detail": "Preuve : captures/iso2/reunion16/debut/01-title.png.",
           "where": [
-            "libs/web/gameUi/menus.ts"
+            "libs/web/gameUi/menus/menus.ts"
           ]
         },
         {
@@ -2354,7 +2354,7 @@
           "effort": "S",
           "detail": "Preuve : « Sauvegardes » puis « Oui, charger » essayé : âge 8 relu identique (reunion16/kept.log).",
           "where": [
-            "libs/web/gameUi/menus.ts",
+            "libs/web/gameUi/menus/menus.ts",
             "agent-tools/browser-trials/kept.ts"
           ]
         },
@@ -2365,8 +2365,8 @@
           "effort": "S",
           "detail": "Preuve : Paramètres : options, touches, son.",
           "where": [
-            "libs/web/gameUi/settings.ts",
-            "libs/web/gameUi/menus.ts"
+            "libs/web/gameUi/games/settings.ts",
+            "libs/web/gameUi/menus/menus.ts"
           ]
         },
         {
@@ -2376,8 +2376,8 @@
           "effort": "S",
           "detail": "Preuve : écran de chargement avec avancement.",
           "where": [
-            "apps/game-iso2/web/js/play/stageIso.ts",
-            "libs/web/gameUi/menus.ts"
+            "apps/game-iso2/web/js/play/scene/stageIso.ts",
+            "libs/web/gameUi/menus/menus.ts"
           ]
         }
       ]
@@ -2404,7 +2404,7 @@
       "nextStep": "Fouiller l'épave, cueillir, fabriquer un outil et poser le premier bâtiment.",
       "where": [
         "iso-config/game-rules/age1_prehistoire.json",
-        "libs/web/gameUi/tutorial.ts"
+        "libs/web/gameUi/messages/tutorial.ts"
       ],
       "tasks": [
         {
@@ -2474,7 +2474,7 @@
       "ideas": [],
       "nextStep": "Faire l'écran Savoir avec les cases et les liens de l'arbre, aux couleurs de game-iso.",
       "where": [
-        "libs/web/gameUi/researchTree.ts",
+        "libs/web/gameUi/research/window/researchTree.ts",
         "libs/web/gameUi/map",
         "libs/web/gameUi/book"
       ],
@@ -2486,7 +2486,7 @@
           "effort": "M",
           "detail": "Une image par recherche, ce qu'elle ouvre, son prix. Preuve : bande Savoir et « Tout voir », utilisés à la souris (wire/b2).",
           "where": [
-            "libs/web/gameUi/researchWindow.ts"
+            "libs/web/gameUi/research/window/researchWindow.ts"
           ]
         },
         {
@@ -2592,7 +2592,7 @@
           "detail": "Quand les règles des animaux seront réunies. Reste : bêtes et chasse dessinées ; élevage et écurie jamais réussis à la souris (wire/b2-10 : enclos refusé).",
           "where": [
             "apps/game-iso2/tests/beasts_test.ts",
-            "apps/game-iso2/web/js/play/beasts.ts"
+            "apps/game-iso2/web/js/play/people/beasts.ts"
           ]
         },
         {
@@ -2711,7 +2711,7 @@
           "effort": "S",
           "detail": "Village, bourg et ville dessinés. Preuve : villages dessinés, maisons solides (27c127a6, villes/01-village.png).",
           "where": [
-            "apps/game-iso2/web/js/play/townThings.ts",
+            "apps/game-iso2/web/js/play/things/townThings.ts",
             "apps/game-iso2/tests/town_things_test.ts"
           ]
         },
@@ -2774,8 +2774,8 @@
       "nextStep": "Faire marcher un premier tapis entre deux ateliers.",
       "where": [
         "iso-config/game-rules/age5_caravanes_machines.json",
-        "libs/engine/game/quarters.ts",
-        "libs/engine/game/belts.ts"
+        "libs/engine/game/quarters/quarters.ts",
+        "libs/engine/game/machines/belts.ts"
       ],
       "tasks": [
         {
@@ -2825,7 +2825,7 @@
           "effort": "S",
           "detail": "Reste : rien vu ni essayé dans le jeu 2D.",
           "where": [
-            "apps/game-iso2/web/js/play/sceneIso.ts"
+            "apps/game-iso2/web/js/play/scene/sceneIso.ts"
           ]
         },
         {
@@ -2971,7 +2971,7 @@
           "effort": "M",
           "detail": "Preuve : play/launch/ (fusée, fumée, lumière, envol, puis écran de fin et « Continuer la partie »), launch_test.ts, essai/launch.ts vu en 1600 x 900 (pas de tir posé et rempli par le script, lancement par la règle).",
           "where": [
-            "apps/game-iso2/web/js/play/sceneIso.ts"
+            "apps/game-iso2/web/js/play/scene/sceneIso.ts"
           ]
         },
         {
@@ -3024,7 +3024,7 @@
       "nextStep": "Brancher les sons d'outils et la musique sur game-iso2.",
       "where": [
         "libs/web/gameUi/sound",
-        "libs/web/gameUi/freePlay.ts"
+        "libs/web/gameUi/games/freePlay.ts"
       ],
       "tasks": [
         {
@@ -3044,8 +3044,8 @@
           "effort": "S",
           "detail": "Preuve : Nouvelle partie propose « Tout débloqué », avec sa terre à part.",
           "where": [
-            "libs/web/gameUi/menus.ts",
-            "libs/web/gameUi/freePlay.ts"
+            "libs/web/gameUi/menus/menus.ts",
+            "libs/web/gameUi/games/freePlay.ts"
           ]
         },
         {
@@ -3287,7 +3287,7 @@
           "effort": "S",
           "detail": "La copie de game-iso perd ce qui ne sert plus. Reste : sceneIso.ts dépasse 400 lignes ; restes de la copie de game-iso pas retirés.",
           "where": [
-            "apps/game-iso2/web/js/play/sceneIso.ts"
+            "apps/game-iso2/web/js/play/scene/sceneIso.ts"
           ]
         },
         {

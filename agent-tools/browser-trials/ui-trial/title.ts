@@ -6,11 +6,11 @@
 import { drawLand, SIDE } from "@iso-engine/generator/map/lands/landPicture.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
-import { games } from "../../../libs/web/gameUi/games.ts";
-import { type Menus, mountMenus } from "../../../libs/web/gameUi/menus.ts";
-import type { KeyedStore } from "../../../libs/web/gameUi/packedStore.ts";
-import type { GameSession } from "../../../libs/web/gameUi/session.ts";
-import type { GameHost, GameStage, StageMode } from "../../../libs/web/gameUi/stage.ts";
+import { games } from "../../../libs/web/gameUi/games/games.ts";
+import { type Menus, mountMenus } from "../../../libs/web/gameUi/menus/menus.ts";
+import type { KeyedStore } from "../../../libs/web/gameUi/games/packedStore.ts";
+import type { GameSession } from "../../../libs/web/gameUi/games/session.ts";
+import type { GameHost, GameStage, StageMode } from "../../../libs/web/gameUi/menus/stage.ts";
 import type { LandPicture, LandWanted } from "../../../libs/web/gameUi/start/landPicker.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 

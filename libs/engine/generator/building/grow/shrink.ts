@@ -9,7 +9,7 @@
  * The first result with no flaw the building did not have already is taken. What is built again never takes a forbidden
  * tile. Pure.
  */
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../../../game/growing/types.ts";
 import { tileLayer } from "../config/model.ts";
 import type { BuildingConfig } from "../types.ts";
 import { SIGN } from "./blocks.ts";

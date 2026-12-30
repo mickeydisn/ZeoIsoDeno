@@ -1,13 +1,13 @@
 /** Difficulty, weather, night, needs, trades, ghosts and builders, milestones, save. */
 import { assert, assertEquals } from "@std/assert";
-import { phaseOf, lightAt } from "../clock.ts";
-import { countNeeds, needsFactor, stepNeeds } from "../needs.ts";
+import { phaseOf, lightAt } from "../day/clock.ts";
+import { countNeeds, needsFactor, stepNeeds } from "../people/needs.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { citizenTrade, tradeOf } from "../trades.ts";
-import { weatherAt, weatherFactor } from "../weather.ts";
-import { nightFactor } from "../light.ts";
+import { citizenTrade, tradeOf } from "../people/trades.ts";
+import { weatherAt, weatherFactor } from "../day/weather.ts";
+import { nightFactor } from "../day/light.ts";
 import type { Action, GameState, Rules } from "../types.ts";
 
 const raw = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/rules.json", import.meta.url)));

@@ -3,10 +3,10 @@
  * Used by state.ts and by the modules of the actions (paths.ts, research.ts, orderActions.ts...).
  */
 import type { Ctx } from "./ctx.ts";
-import { add, count, pay } from "./inventory.ts";
-import { buildOf } from "./rulesLookup.ts";
-import { used } from "./stats.ts";
-import { amountOf, takeFrom } from "./piles.ts";
+import { add, count, pay } from "./goods/inventory.ts";
+import { buildOf } from "./rules/lookup.ts";
+import { used } from "./goods/stats.ts";
+import { amountOf, takeFrom } from "./goods/piles.ts";
 import type { Point } from "./types.ts";
 
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);

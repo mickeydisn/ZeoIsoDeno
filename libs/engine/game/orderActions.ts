@@ -1,9 +1,9 @@
 /** The actions on the orders of the capsule: take one, drop it, choose a plan or refuse them. */
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
-import { offeredPlans, openOrders } from "./objectives.ts";
-import { learn, startNext } from "./research.ts";
-import { unlockOf } from "./rulesLookup.ts";
+import { offeredPlans, openOrders } from "./goals/objectives.ts";
+import { learn, startNext } from "./research/research.ts";
+import { unlockOf } from "./rules/lookup.ts";
 
 // ---------- orders of the capsule ----------
 

@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
+import { count } from "../goods/inventory.ts";
 import { reduce } from "../state.ts";
 import { act, game, rules } from "./helpers.ts";
 

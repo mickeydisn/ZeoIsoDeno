@@ -5,7 +5,7 @@
  */
 import { type GrowMaterial, type GrowPuff, planGrowth } from "@iso-engine/generator/building/growEffect/mod.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { key } from "@iso-engine/game/tileKeys.ts";
+import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 /** A tile where something is built, taken away, or both; `z`: the height of its ground. */
 export interface Change {

@@ -1,8 +1,8 @@
 /** The saves made by the clock, packed beside the page (session.ts, packedStore.ts). */
 import { assert, assertEquals } from "@std/assert";
 import { rules } from "../../../engine/game/tests/helpers.ts";
-import { type KeyedStore, packed, packedStore } from "../packedStore.ts";
-import { GameSession, SAVE_EVERY, saveKey } from "../session.ts";
+import { type KeyedStore, packed, packedStore } from "../games/packedStore.ts";
+import { GameSession, SAVE_EVERY, saveKey } from "../games/session.ts";
 
 function open(works = true) {
   const data = new Map<string, string>(), asked: (() => void)[] = [];

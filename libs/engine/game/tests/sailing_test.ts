@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { parse } from "../save.ts";
-import { add } from "../inventory.ts";
+import { parse } from "../saves/save.ts";
+import { add } from "../goods/inventory.ts";
 import { act, game, rules, why } from "./worldFixture.ts";
 import type { GameState, WorldView } from "../types.ts";
 

@@ -2,11 +2,11 @@
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { add, count } from "@iso-engine/game/inventory.ts";
+import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState } from "@iso-engine/game/types.ts";
 import { footprintSize, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
-import { lineTiles, pathStrength } from "../../../libs/web/gameUi/trails.ts";
+import { lineTiles, pathStrength } from "../../../libs/web/gameUi/paths/trails.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 

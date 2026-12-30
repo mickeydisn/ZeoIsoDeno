@@ -1,17 +1,17 @@
 /** The canals: dug from water, crossed by bridges made alone, given back when filled, kept in a save. */
 import { assert, assertEquals } from "@std/assert";
-import { type CanalLand, planCanal, planFill } from "../canal.ts";
+import { type CanalLand, planCanal, planFill } from "../water/canal.ts";
 import type { Ctx } from "../ctx.ts";
-import { gradeLandOf, gradeLine } from "../grade.ts";
-import { add, count } from "../inventory.ts";
-import { parse, serialize } from "../save.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
+import { add, count } from "../goods/inventory.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { recheckLinks } from "../towns.ts";
+import { recheckLinks } from "../towns/towns.ts";
 import type { Action, GameState, PathKind, Point, Rules, WorldView } from "../types.ts";
-import { findWaterway, lowBridges } from "../waterway.ts";
+import { findWaterway, lowBridges } from "../water/waterway.ts";
 import { R } from "./hameau.ts";
 import { game, rules as WORLD } from "./worldFixture.ts";
-import { HIGH_DECK } from "../gradeTypes.ts";
+import { HIGH_DECK } from "../land/gradeTypes.ts";
 
 const row = (x0: number, x1: number, y = 0): Point[] => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }));
 const col = (y0: number, y1: number, x = 0): Point[] => Array.from({ length: y1 - y0 + 1 }, (_, i) => ({ x, y: y0 + i }));

@@ -1,8 +1,8 @@
-/** The plants under what is built (play/plants.ts). */
+/** The plants under what is built (play/world/plants.ts). */
 import { assertEquals } from "@std/assert";
 import type { GameState } from "@iso-engine/game/types.ts";
-import { PlantKeeper } from "../play/plants.ts";
-import type { GameScene } from "../play/scene.ts";
+import { PlantKeeper } from "../play/world/plants.ts";
+import type { GameScene } from "../play/world/scene.ts";
 
 Deno.test("a bush that leans over a path is hidden once, and stays hidden while the path is there", () => {
   const hidden = new Set<string>(), asked: string[] = [];

@@ -1,7 +1,7 @@
 /** Growing buildings (grow/): what was grown stays, the close is thrown away, the same ask gives the same building. */
-import { isGardenTile } from "../../../game/courts.ts";
+import { isGardenTile } from "../../../game/people/courts.ts";
 import { assert, assertEquals } from "@std/assert";
-import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growing/types.ts";
 import { grow } from "../grow/grow.ts";
 import { familyOf } from "../grow/quarters/quarters.ts";
 import { layoutOf, walkableOf } from "../grow/layout.ts";

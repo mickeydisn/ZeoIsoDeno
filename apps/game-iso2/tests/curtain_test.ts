@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { Curtain } from "../web/js/play/curtain.ts";
+import { Curtain } from "../web/js/play/scene/curtain.ts";
 
 /** Just enough of an element for the curtain. */
 const element = () => ({ className: "", hidden: false, textContent: "", style: {} as Record<string, string>, append() {} });

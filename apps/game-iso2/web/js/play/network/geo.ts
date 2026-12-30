@@ -1,6 +1,6 @@
 /** Sides, headings and heights shared by what the network draws. Pure. */
 import { JOIN, type SceneDir } from "../../../../../../iso-game/protocol/scene.ts";
-import { tileKey } from "../../../../../../libs/engine/game/graph.ts";
+import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
 
 /** The level of a tile as the worker draws it: whole steps. */
 export interface Ground {

@@ -2,10 +2,10 @@
  * Objectives and the composed buildings ("quartiers": builds with `grows`). Pure, shared by
  * agent-tools/reports/objectives_report.ts and tests/objectives_test.ts.
  */
-import { chainsOf } from "../objectives.ts";
-import { growRoom } from "../growRoom.ts";
-import { standsAs, unlockOf, monumentsOf } from "../rulesLookup.ts";
-import type { GrowKind } from "../growTypes.ts";
+import { chainsOf } from "../goals/objectives.ts";
+import { growRoom } from "../growing/room.ts";
+import { standsAs, unlockOf, monumentsOf } from "../rules/lookup.ts";
+import type { GrowKind } from "../growing/types.ts";
 import { OBJECTIVE_LINES, type BuildDef, type Condition, type ObjectiveDef, type Rules, type Stack } from "../types.ts";
 
 export interface Part {

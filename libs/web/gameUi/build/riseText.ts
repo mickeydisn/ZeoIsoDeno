@@ -1,6 +1,6 @@
 /** What a window says of an improvement that waits for its materials (rise.ts). French: what the player reads. Pure. */
-import { count } from "@iso-engine/game/inventory.ts";
-import { buildOf, nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { buildOf, nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { levelWhy } from "./levelText.ts";
 

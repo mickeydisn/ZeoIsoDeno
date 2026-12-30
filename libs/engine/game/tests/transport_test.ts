@@ -1,11 +1,11 @@
 /** The transporter of a mining quarter (transport.ts): he empties the mine into the nearest reserve, faster than its carriers. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { carryOf } from "../effects.ts";
+import { carryOf } from "../research/effects.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { carterLoad, carterSpeed, transportOf } from "../transport.ts";
+import { carterLoad, carterSpeed, transportOf } from "../carriers/transport.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText())) as { rules: Rules };

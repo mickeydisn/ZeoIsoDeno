@@ -10,11 +10,11 @@ import type { GameLand } from "../../../libs/engine/generator/map/land.ts";
 import { SceneCamera } from "../../../libs/engine/iso/camera.ts";
 import { pickTile } from "../../../libs/engine/iso/pick.ts";
 import { toScreen } from "../../../libs/engine/iso/view.ts";
-import { LandIso } from "../web/js/play/landIso.ts";
-import { plantUnder } from "../web/js/play/aim.ts";
-import { ghostThings, routeThings, turnDir } from "../web/js/play/marks.ts";
-import { nightAt } from "../web/js/play/night.ts";
-import { SceneIso } from "../web/js/play/sceneIso.ts";
+import { LandIso } from "../web/js/play/land/landIso.ts";
+import { plantUnder } from "../web/js/play/hand/aim.ts";
+import { ghostThings, routeThings, turnDir } from "../web/js/play/hand/marks.ts";
+import { nightAt } from "../web/js/play/scene/night.ts";
+import { SceneIso } from "../web/js/play/scene/sceneIso.ts";
 
 /** A flat dry land with one tree at (8, 9). */
 function fakeLand(level = (_x: number, _y: number) => 0) {

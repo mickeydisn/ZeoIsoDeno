@@ -2,12 +2,12 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
-import { parse, serialize } from "../../../libs/engine/game/save.ts";
-import { VISIT_EVERY, VISIT_FIRST, visitNow } from "../../../libs/engine/game/visits.ts";
+import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
+import { VISIT_EVERY, VISIT_FIRST, visitNow } from "../../../libs/engine/game/towns/visits.ts";
 import type { Action, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/alerts.ts";
-import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
+import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/messages/alerts.ts";
+import { TutorialView } from "../../../libs/web/gameUi/messages/tutorialView.ts";
 import { COLUMN_KEY } from "../web/js/ui/hud/block.ts";
 import { LeftColumn } from "../web/js/ui/hud/leftColumn.ts";
 import { El, page } from "./stand_in_page.ts";

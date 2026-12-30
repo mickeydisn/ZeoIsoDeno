@@ -1,4 +1,4 @@
-/** Tiles put in roads the works can lay (../roadWorks.ts): each tile beside the one before. Pure. */
+/** Tiles put in roads the works can lay (../roads/works.ts): each tile beside the one before. Pure. */
 import { keyOf, type Tile } from "../streets/tiles.ts";
 import { ESWN } from "../../core/sides.ts";
 

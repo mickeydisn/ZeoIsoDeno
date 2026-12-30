@@ -1,14 +1,14 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts (moved from types.ts). */
 
 import type { MonoSettings } from "../mono/types.ts";
-import type { QuarterSettings } from "../quarterTypes.ts";
-import type { TradeSettings } from "../tradeTypes.ts";
-import type { DayRules } from "../dayRules.ts";
-import type { LevelCost, LevelRules } from "../levels.ts";
-import type { PathKinds } from "../roads.ts";
+import type { QuarterSettings } from "../quarters/types.ts";
+import type { TradeSettings } from "../trade/types.ts";
+import type { DayRules } from "../day/rules.ts";
+import type { LevelCost, LevelRules } from "../sites/levels.ts";
+import type { PathKinds } from "../roads/roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
-import type { DifficultyDef, LifeSettings, SkillDef, WeatherRules } from "../lifeTypes.ts";
-import type { WorldRules, WorldSettings } from "../worldTypes.ts";
+import type { DifficultyDef, LifeSettings, SkillDef, WeatherRules } from "./life.ts";
+import type { WorldRules, WorldSettings } from "./world.ts";
 import type { BuildDef, HarvestRule, ItemDef, Recipe } from "./rules.ts";
 import type { Stack } from "./shared.ts";
 

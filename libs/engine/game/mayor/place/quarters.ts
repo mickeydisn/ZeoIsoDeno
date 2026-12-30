@@ -4,28 +4,28 @@
  * which price) and orders it, like a player at the window of a quarter: the piece itself when the size of the
  * quarter allows it, else a small piece that makes it bigger, else its next level, else another quarter.
  */
-import { harvestRuleFor } from "../../rulesLookup.ts";
-import { centerOf } from "../../graph.ts";
+import { harvestRuleFor } from "../../rules/lookup.ts";
+import { centerOf } from "../../roads/graph.ts";
 import type { Ctx } from "../../ctx.ts";
-import { askOf } from "../../growLand.ts";
-import { stagesDone } from "../../monuments.ts";
-import { comfortOf, quarterLacks } from "../../quarterBonus.ts";
-import { comfortUnit, toward } from "../../quarterPick.ts";
-import { nearSpots, roomContext } from "../../quarterRoom.ts";
-import type { GrowKind, GrowsDef } from "../../growTypes.ts";
-import { sizeOf } from "../../levels.ts";
+import { askOf } from "../../growing/land.ts";
+import { stagesDone } from "../../goals/monuments.ts";
+import { comfortOf, quarterLacks } from "../../quarters/bonus.ts";
+import { comfortUnit, toward } from "../../quarters/pick.ts";
+import { nearSpots, roomContext } from "../../quarters/room.ts";
+import type { GrowKind, GrowsDef } from "../../growing/types.ts";
+import { sizeOf } from "../../sites/levels.ts";
 import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
-import { growSize } from "../../upgrade.ts";
+import { growSize } from "../../sites/upgrade.ts";
 import { gone } from "../know/chain.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Hands } from "../act/hands.ts";
 import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
 import { done, type Steps } from "../act/steps.ts";
-import { growCost, kindOf, unitsOf } from "../../growLookup.ts";
+import { growCost, kindOf, unitsOf } from "../../growing/lookup.ts";
 import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
-import { growRoom, type GrowWhy } from "../../growRoom.ts";
-import { growMissing } from "../../growPay.ts";
+import { growRoom, type GrowWhy } from "../../growing/room.ts";
+import { growMissing } from "../../growing/pay.ts";
 
 /** Units waiting in the order of one quarter, at most. */
 const QUEUE = 3;

@@ -1,7 +1,7 @@
 /** Where the rocket lands: (0, 0) as before, or the place of `withLandings`; an older colony stays where it is. */
 import { assert, assertEquals } from "@std/assert";
-import { withLandings } from "../landings.ts";
-import { rulesOn } from "../planets.ts";
+import { withLandings } from "../water/landings.ts";
+import { rulesOn } from "../land/planets.ts";
 import type { GameState, Rules } from "../types.ts";
 import { arbreRules, harness } from "./arbre.ts";
 

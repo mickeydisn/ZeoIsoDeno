@@ -2,8 +2,8 @@
 /** The tabs of a building that is not composed: only those that have something. */
 import { beastRows, buildingExtras, hasExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
-import { researchPanel } from "../../../../../../libs/web/gameUi/researchPanel.ts";
-import { hasWindow, sorterBody } from "../../../../../../libs/web/gameUi/machine.ts";
+import { researchPanel } from "../../../../../../libs/web/gameUi/research/window/researchPanel.ts";
+import { hasWindow, sorterBody } from "../../../../../../libs/web/gameUi/windows/machine.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { note } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";

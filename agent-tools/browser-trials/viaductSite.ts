@@ -1,9 +1,9 @@
 /** Where the browser trial of the viaduct plays (viaduct.ts): over a river, on the way of its boats, with room to climb on both banks. */
 import type { Ctx } from "../../libs/engine/game/ctx.ts";
-import { keepGrade } from "../../libs/engine/game/gradeEarth.ts";
+import { keepGrade } from "../../libs/engine/game/land/gradeEarth.ts";
 import type { GameState, Placed, Point } from "../../libs/engine/game/types.ts";
-import { spanned, standing, stepViaducts } from "../../libs/engine/game/viaduct.ts";
-import { findWaterway } from "../../libs/engine/game/waterway.ts";
+import { spanned, standing, stepViaducts } from "../../libs/engine/game/water/viaduct.ts";
+import { findWaterway } from "../../libs/engine/game/water/waterway.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { loadLand } from "./canalSite.ts";

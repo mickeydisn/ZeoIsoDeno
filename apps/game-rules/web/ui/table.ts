@@ -13,12 +13,16 @@ type Col = { title: string; cell: (r: Row, ctx: Ctx) => Node | string };
 
 const nameCell = (iconId?: string) => (r: Row) => h("span", { class: "name-cell" }, iconId !== undefined ? iconImg(iconId || String(r.id), 28) : null, h("b", {}, String(r.name ?? r.id)), h("small", {}, String(r.id)));
 
+/** The first three, then how many more; all of them on hover. */
+const short = (all: string[]): Node | string =>
+  all.length > 4 ? h("span", { title: all.join(", ") }, `${all.slice(0, 3).join(", ")} + ${all.length - 3} more`) : all.join(", ") || "—";
+
 const COLUMNS: Partial<Record<SectionId, Col[]>> = {
   items: [
     { title: "Item", cell: (r) => nameCell("")(r) },
     { title: "Stack", cell: (r) => (r.tool ? "tool" : String(r.stack)) },
     { title: "Made by", cell: (r, c) => shownSources(c.chain.items.find((i) => i.id === r.id)?.sources ?? []).map((s) => s.label).join(", ") || "—" },
-    { title: "Used for", cell: (r, c) => c.chain.items.find((i) => i.id === r.id)?.uses.map((u) => u.label).join(", ") || "—" },
+    { title: "Used for", cell: (r, c) => short(c.chain.items.find((i) => i.id === r.id)?.uses.map((u) => u.label) ?? []) },
   ],
   recipes: [
     { title: "Recipe", cell: (r) => nameCell(r.out?.id)(r) },

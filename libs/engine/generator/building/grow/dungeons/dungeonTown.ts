@@ -5,7 +5,7 @@
  * once for the start, once for the units, the ways of the dungeon given as ways already laid. Only the ground is the
  * dungeon's (dungeonGraph.ts). Its halls, works and pieces are those of its file (dungeons/*.json). Pure.
  */
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../game/growing/types.ts";
 import { type DungeonId, type DungeonSize, LAYOUT, type Place, PLACES, type Range } from "./dungeonConfig.ts";
 import { familyOf, type Town as Grown, townOf } from "../places/placeGrowing.ts";
 import { researchGrow } from "../research.ts";

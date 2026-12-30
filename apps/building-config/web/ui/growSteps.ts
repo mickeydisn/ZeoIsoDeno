@@ -1,13 +1,14 @@
 /**
  * A growing building tried unit by unit, as the game grows it: each unit is asked with the tiles that stand (`from`,
- * as `askOf` of libs/engine/game/growing.ts does), so a step only adds tiles and its close. Pure.
+ * as `askOf` of libs/engine/game/growing/growing.ts does), so a step only adds tiles and its close. Pure.
  */
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { growRoom } from "@iso-engine/game/growRoom.ts";
-import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growTypes.ts";
+import { askUnits } from "@iso-engine/game/growing/land.ts";
+import { growRoom } from "@iso-engine/game/growing/room.ts";
+import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growing/types.ts";
 
 type Grown = GrowAnswer & { ok: true };
 
@@ -46,7 +47,7 @@ export function growSteps(cfg: BuildingConfig, grows: GrowsDef, seed: number, un
       config: cfg.id,
       seed,
       ...(last ? { from: { names: last.answer.names, grown: last.answer.grown, closed: last.answer.closed, done: units.slice(0, n - 1).map((kind) => ({ kind, n: 1 })) } } : {}),
-      units: k ? [{ target: k.target, bias: k.bias ?? "radial", targetFirst: !!k.targetFirst, steps: k.steps }] : [],
+      units: k ? askUnits(grows, [k.id]) : [],
       blocked: [],
       reach: grows.reach,
       ...(flag ? { flag: [flag[0], flag[1]] as [number, number] } : {}),
@@ -83,10 +84,7 @@ export function takeOut(cfg: BuildingConfig, grows: GrowsDef, seed: number, step
     from: from(last.answer, there.length),
     undo: {
       out: places, ...(same ? { same: true as const } : {}), tiles: there.map((i) => steps[i].added.length),
-      units: there.map((i) => {
-        const k = grows.kinds.find((x) => x.id === steps[i].kind)!;
-        return { target: k.target, bias: k.bias ?? "radial", targetFirst: !!k.targetFirst, steps: k.steps };
-      }),
+      units: askUnits(grows, there.map((i) => steps[i].kind)),
     },
   });
   if (!a.ok || !a.undone) return null;

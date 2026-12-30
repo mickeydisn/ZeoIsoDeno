@@ -6,7 +6,7 @@
  */
 import { CUBE_SIDE, cubeAt } from "./cube.ts";
 import { context, Program, texture, type Uniform, upload } from "./glKit.ts";
-import type { Slipped } from "../slip.ts";
+import type { Slipped } from "../camera/slip.ts";
 import { LEVELS, PALETTE, paletteIndex, paletteTable } from "@iso-engine/asset/pixelPalette.ts";
 import { NIGHT_COLOURS } from "@iso-engine/asset/pixelNight.ts";
 

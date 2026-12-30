@@ -1,11 +1,11 @@
 /** What the city makes and keeps: what comes too slowly for the age, room for each thing, those who carry it, power, nurseries. */
 import { placesOf, wantedOf } from "../../conf.ts";
-import { itemAge } from "../../levels.ts";
+import { itemAge } from "../../sites/levels.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Link } from "../know/outlook.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import { relay } from "../lever/carriers.ts";
 import { larder, unserved } from "../lever/larders.ts";
 import { Means } from "../lever/means.ts";

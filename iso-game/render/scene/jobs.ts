@@ -1,12 +1,12 @@
 /** The queue of one picture: a job for a drawImage or for a tile of hill, sorted far to near, then painted. */
 import type { MarkWire } from "@iso-game/protocol/scene.ts";
 import { drawShape, type GrowShape } from "../../../libs/engine/generator/building/growEffect/mod.ts";
-import type { Hills } from "./hills.ts";
-import type { SceneLand } from "./land.ts";
-import type { LightFaces, Stand } from "./lightFaces.ts";
-import { inside, type Patch } from "./patches.ts";
-import type { SceneScreen } from "./screen.ts";
-import { paintWire } from "./wire.ts";
+import type { Hills } from "./light/hills.ts";
+import type { SceneLand } from "./ground/land.ts";
+import type { LightFaces, Stand } from "./light/lightFaces.ts";
+import { inside, type Patch } from "./ground/patches.ts";
+import type { SceneScreen } from "./camera/screen.ts";
+import { paintWire } from "./life/wire.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 

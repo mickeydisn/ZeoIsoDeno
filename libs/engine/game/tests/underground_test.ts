@@ -1,8 +1,8 @@
 /** An underground belt in the rules: drawn across a rail and a house, carried, saved, paid and taken off. */
 import { assert, assertEquals } from "@std/assert";
-import { beltState } from "../belts.ts";
+import { beltState } from "../machines/belts.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 

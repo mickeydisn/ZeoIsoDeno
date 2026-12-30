@@ -1,6 +1,6 @@
 /** Is this content a save of its game? Iso game 2 is read by the game's own `parse`. Gives its facts. Pure. */
 import { isNum, isObject } from "../core/json.ts";
-import { parse } from "../game/save.ts";
+import { parse } from "../game/saves/save.ts";
 import type { GameState } from "../game/types.ts";
 import type { Iso1Content, Iso2Content, Land, SaveContent, SaveFacts, SaveGame } from "./format.ts";
 

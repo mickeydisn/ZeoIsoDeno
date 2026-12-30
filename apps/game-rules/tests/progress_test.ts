@@ -1,10 +1,10 @@
 /** The trades of the inhabitants and the speciality of the villages, with the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
-import { gradeOf, GRADE_SECONDS, stepTrades } from "@iso-engine/game/skills.ts";
-import { choose, toChoose } from "@iso-engine/game/settlers.ts";
-import { specialityRate } from "@iso-engine/game/townLife.ts";
+import { gradeOf, GRADE_SECONDS, stepTrades } from "@iso-engine/game/research/skills.ts";
+import { choose, toChoose } from "@iso-engine/game/towns/settlers.ts";
+import { specialityRate } from "@iso-engine/game/towns/townLife.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { Ctx } from "@iso-engine/game/ctx.ts";
 import type { Citizen, GameState, Placed } from "@iso-engine/game/types.ts";

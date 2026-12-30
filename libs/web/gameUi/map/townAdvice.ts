@@ -1,5 +1,5 @@
 /** A page that knows its land may advise against founding here: it says why and where to go instead. */
-import { areaSize, homeOf, revealed } from "@iso-engine/game/fog.ts";
+import { areaSize, homeOf, revealed } from "@iso-engine/game/land/fog.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 
 export const townAdvice: { check?: (at: Point, kind: string, s: GameState, rules: Rules) => { why: string; at: Point } | null } = {};

@@ -1,7 +1,7 @@
 /** The well, the fence, the fishing quay and the market stall of the player, on the real rules: each has its use. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { boostOf } from "@iso-engine/game/effects.ts";
+import { boostOf } from "@iso-engine/game/research/effects.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));

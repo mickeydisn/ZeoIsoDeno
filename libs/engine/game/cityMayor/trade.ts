@@ -1,9 +1,9 @@
-/** The automatic mayor and the villages: what ../tradeAdvice.ts says, done every half minute. */
+/** The automatic mayor and the villages: what ../trade/advice.ts says, done every half minute. */
 import { Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { growOrder } from "../growing.ts";
-import { tradeMove } from "../tradeAdvice.ts";
-import { setRoute, traceRoad } from "../tradeRoutes.ts";
+import { growOrder } from "../growing/growing.ts";
+import { tradeMove } from "../trade/advice.ts";
+import { setRoute, traceRoad } from "../trade/routes.ts";
 
 const EVERY = 30;
 

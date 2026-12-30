@@ -1,9 +1,9 @@
 /** What the map shows: the camp, towns, links, what is found or seen, and one "?" for the next part. Pure. */
 import { linkBlocked } from "./linkState.ts";
-import { areaSize, fogOn, homeOf, revealed } from "@iso-engine/game/fog.ts";
-import { type Mark, partsAt } from "@iso-engine/game/parts.ts";
+import { areaSize, fogOn, homeOf, revealed } from "@iso-engine/game/land/fog.ts";
+import { type Mark, partsAt } from "@iso-engine/game/goals/parts.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
-import { townTransport } from "@iso-engine/game/townTransport.ts";
+import { townTransport } from "@iso-engine/game/towns/townTransport.ts";
 
 export interface MapData {
   home: Point;

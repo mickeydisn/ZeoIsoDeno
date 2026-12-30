@@ -1,10 +1,10 @@
 /** The ground tools: what moves, what never does, the steps left, paint, undo, and the save. */
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf } from "../grade.ts";
-import { tileKey } from "../graph.ts";
-import { parse, serialize } from "../save.ts";
+import { gradeLandOf } from "../land/grade.ts";
+import { tileKey } from "../roads/graph.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce, STATE_VERSION } from "../state.ts";
-import { brushMax, brushTiles, planGround, STEP } from "../terraform.ts";
+import { brushMax, brushTiles, planGround, STEP } from "../land/terraform.ts";
 import type { Action, GameState, Rules, WorldView } from "../types.ts";
 import { R } from "./hameau.ts";
 

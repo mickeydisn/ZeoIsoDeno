@@ -1,7 +1,7 @@
 /** The plants in front of what must stay in sight are half transparent, the others are not. */
 import { assertEquals } from "@std/assert";
 import type { SceneSprite } from "@iso-game/protocol/scene.ts";
-import { Veil, VEILED } from "@iso-game/render/scene/veil.ts";
+import { Veil, VEILED } from "@iso-game/render/scene/light/veil.ts";
 
 const hut = (more: Partial<SceneSprite> = {}): SceneSprite => ({ kind: "sprite", id: "hut", label: "bld_hut", x: 10, y: 10, w: 2, h: 2, dir: "NE", clear: true, ...more });
 

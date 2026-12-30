@@ -1,10 +1,10 @@
 import { assert, assertEquals, assertNotEquals } from "https://deno.land/std/assert/mod.ts";
-import { compose, PIECE_SECONDS } from "../sound/compose.ts";
-import { drawOf, SPREAD } from "../sound/draws.ts";
-import { toolHead } from "../sound/toolHeads.ts";
-import { moodOf } from "../sound/moods.ts";
-import { swell, wildCalls, wildLevels, NO_LIFE } from "../sound/wild.ts";
-import { ambienceMix, OPEN_PLACE } from "../sound/ambience.ts";
+import { compose, PIECE_SECONDS } from "../sound/music/compose.ts";
+import { drawOf, SPREAD } from "../sound/effects/draws.ts";
+import { toolHead } from "../sound/effects/toolHeads.ts";
+import { moodOf } from "../sound/music/moods.ts";
+import { swell, wildCalls, wildLevels, NO_LIFE } from "../sound/effects/wild.ts";
+import { ambienceMix, OPEN_PLACE } from "../sound/effects/ambience.ts";
 
 /** A seeded random, so a piece is the same at every run. */
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647;

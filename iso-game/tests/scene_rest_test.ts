@@ -1,14 +1,14 @@
 /** A scene where nothing visible changes draws nothing (render/scene/sceneDrawer.ts), and a still view copies its ground. */
 import { assert, assertEquals } from "@std/assert";
 import type { SceneSprite, SceneThing } from "../protocol/scene.ts";
-import { LAND_SIDE, type LandSquare } from "../render/scene/land.ts";
+import { LAND_SIDE, type LandSquare } from "../render/scene/ground/land.ts";
 import { SceneDrawer } from "../render/scene/sceneDrawer.ts";
-import { SceneSheets } from "../render/scene/sheets.ts";
-import { allKnown } from "../render/scene/mood.ts";
+import { SceneSheets } from "../render/scene/sheets/sheets.ts";
+import { allKnown } from "../render/scene/light/mood.ts";
 import { turnedName } from "@iso-engine/iso/turn.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import type { PictureAt } from "../protocol/sceneMessages.ts";
-import { SceneScreen } from "../render/scene/screen.ts";
+import { SceneScreen } from "../render/scene/camera/screen.ts";
 
 /** A canvas that draws nothing and counts its pictures. */
 class FakeCanvas {

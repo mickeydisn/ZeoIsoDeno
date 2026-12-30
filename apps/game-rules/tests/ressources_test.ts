@@ -4,15 +4,15 @@
  * et par un ramasseur de pierres. Les mondes sont de petits champs de cases posés à la main.
  */
 import { assert, assertEquals } from "@std/assert";
-import { add } from "@iso-engine/game/inventory.ts";
+import { add } from "@iso-engine/game/goods/inventory.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { flows } from "@iso-engine/game/flows.ts";
+import { flows } from "@iso-engine/game/goods/flows.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
-import { progressOf } from "@iso-engine/game/objectives.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
+import { progressOf } from "@iso-engine/game/goals/objectives.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
-import { harvestRuleFor } from "@iso-engine/game/rulesLookup.ts";
+import { harvestRuleFor } from "@iso-engine/game/rules/lookup.ts";
 
 // ---------- les vraies règles, avec des habitants qui arrivent vite ----------
 

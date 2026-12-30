@@ -5,15 +5,15 @@
  *
  *   deno test -A apps/game-rules/tests/arbre_test.ts
  */
-import { chainsOf } from "@iso-engine/game/objectives.ts";
+import { chainsOf } from "@iso-engine/game/goals/objectives.ts";
 import { assert, assertEquals } from "@std/assert";
-import { balanceIssues } from "@iso-engine/game/chain.ts";
-import { add, count } from "@iso-engine/game/inventory.ts";
+import { balanceIssues } from "@iso-engine/game/work/chain.ts";
+import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { openBuilds } from "@iso-engine/game/rulesLookup.ts";
+import { openBuilds } from "@iso-engine/game/rules/lookup.ts";
 
 const text = await readGameText();
 const { rules: R, problems } = checkRules(JSON.parse(text));

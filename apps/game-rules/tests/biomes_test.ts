@@ -1,7 +1,7 @@
 /** The biomes of the game's own rules: their resources, and the craft levels they make. Taking a building back. */
 import { assert, assertEquals } from "@std/assert";
-import { biomeLevel } from "@iso-engine/game/biomeTiers.ts";
-import { add, count } from "@iso-engine/game/inventory.ts";
+import { biomeLevel } from "@iso-engine/game/land/biomeTiers.ts";
+import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

@@ -1,8 +1,8 @@
 /** The ground tools on a real map: every one starts from the level the player sees. */
 import { assert, assertEquals } from "@std/assert";
-import { tileKey } from "../../../libs/engine/game/graph.ts";
+import { tileKey } from "../../../libs/engine/game/roads/graph.ts";
 import type { GameState, Point } from "../../../libs/engine/game/types.ts";
-import { GroundHand } from "../web/js/play/groundHand.ts";
+import { GroundHand } from "../web/js/play/hand/groundHand.ts";
 import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
 import { GameLand } from "../../../libs/engine/generator/map/land.ts";
 import { landConf } from "../../../libs/engine/generator/map/lands/lands.ts";

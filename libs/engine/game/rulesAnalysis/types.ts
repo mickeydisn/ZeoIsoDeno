@@ -27,7 +27,7 @@ export interface Reach {
 }
 
 /**
- * One step of the tutorial, as `STEPS` of libs/web/gameUi/tutorial.ts writes it. The tutorial lives in code,
+ * One step of the tutorial, as `STEPS` of libs/web/gameUi/messages/tutorial.ts writes it. The tutorial lives in code,
  * not in the rules, so whoever wants it checked passes it in (the engine does not import the web code).
  */
 export interface TutorialStepDef {

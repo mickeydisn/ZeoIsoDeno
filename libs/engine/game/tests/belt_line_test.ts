@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { advance, GAP, insert } from "../beltLine.ts";
+import { advance, GAP, insert } from "../machines/beltLine.ts";
 import type { BeltPiece } from "../types.ts";
 
 Deno.test("belt line: pieces move, stop behind each other at the end and never overlap", () => {

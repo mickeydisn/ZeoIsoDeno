@@ -1,7 +1,7 @@
 /** What the card is given to make one picture. */
-import type { SceneLand } from "../land.ts";
-import type { Tops } from "../lightFaces.ts";
-import type { SceneScreen } from "../screen.ts";
+import type { SceneLand } from "../ground/land.ts";
+import type { Tops } from "../light/lightFaces.ts";
+import type { SceneScreen } from "../camera/screen.ts";
 import type { Detail } from "./governor.ts";
 import type { Look } from "./look.ts";
 import type { Trail } from "./trail.ts";

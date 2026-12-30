@@ -1,13 +1,15 @@
 /** The clock of the growth effect in Try growth: wait, effect, next one; what is drawn at each moment. */
 import { assert, assertEquals } from "@std/assert";
-import { BUILDINGS, readConf } from "@iso-engine/generator/building/tests/buildings.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { BUILDINGS } from "@iso-engine/generator/building/tests/buildings.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
-import type { Rules } from "@iso-engine/game/types.ts";
+import { checkRules } from "@iso-engine/game/rules.ts";
 import { randomOrder } from "@iso-engine/registry/saveBuildings.ts";
 import { back, growSteps, lastUnits } from "../web/ui/growSteps.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { actAt, groundOf, piecesAt, rowsOf, timeline } from "../web/ui/growPlay.ts";
 
+const { rules } = checkRules(JSON.parse(await readGameText()));
 const house = (x: number, y: number): LayoutTile => ({ x, y, items: [{ key: "house_a_NE", up: 0, ox: 0, oy: 0 }, { key: "roof_a_NE", up: 1, ox: 0, oy: 0 }], solid: "house" });
 const one = [house(0, 0)], two = [...one, house(1, 0)];
 const grow = { from: one, to: two, units: 1, done: 1 }, start = { from: [], to: one, units: 0, done: 0 };
@@ -44,9 +46,8 @@ Deno.test("grow play: a picture is cut on its drawn rows, not on its empty cell"
 });
 
 Deno.test("grow play: many units of many kinds are one effect, that ends on the right tiles both ways", () => {
-  const builds = (Object.values(readConf("game-rules")) as Rules[]).flatMap((r) => r.builds ?? []);
   for (const id of ["grow_home2", "grow_craft2", "grow_farm2"]) {
-    const grows = builds.find((b) => b.grows?.config === id)!.grows!, steps = growSteps(normalizeConfig(structuredClone(BUILDINGS[id])), grows, 3, randomOrder(grows, 3))!;
+    const grows = rules.builds.find((b) => b.grows?.config === id)!.grows!, steps = growSteps(normalizeConfig(structuredClone(BUILDINGS[id])), grows, 3, randomOrder(grows, 3))!;
     for (const n of [5, Infinity]) {
       const c = lastUnits(steps, n)!;
       for (const change of [c, back(c)]) {

@@ -1,7 +1,7 @@
 /** The flag of a quarter: its line in the window, the click on the map, what is drawn; and who walks over a quarter on a slope. */
 import { assert, assertEquals } from "@std/assert";
-import { newGrow } from "../../../libs/engine/game/growLookup.ts";
-import type { GrowCell } from "../../../libs/engine/game/growTypes.ts";
+import { newGrow } from "../../../libs/engine/game/growing/lookup.ts";
+import type { GrowCell } from "../../../libs/engine/game/growing/types.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";

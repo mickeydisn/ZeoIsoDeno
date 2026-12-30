@@ -1,16 +1,16 @@
 /// <reference lib="dom" />
 /** What is won and what is lost, in short lines, for the cards of « Amélioration ». The numbers come from the rules. */
 import { placesOf } from "@iso-engine/game/conf.ts";
-import { dwellerOf } from "@iso-engine/game/dwellers.ts";
-import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/levels.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { STORE_STACK } from "@iso-engine/game/stacks.ts";
-import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { dwellerOf } from "@iso-engine/game/people/dwellers.ts";
+import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/sites/levels.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
+import { isCourtTarget } from "@iso-engine/game/growing/types.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { bedsOf } from "@iso-engine/game/effects.ts";
-import { bedsText } from "../dwellerText.ts";
-import { promised } from "../machine.ts";
+import { bedsOf } from "@iso-engine/game/research/effects.ts";
+import { bedsText } from "../messages/dwellerText.ts";
+import { promised } from "../windows/machine.ts";
 
 export interface Line {
   /** Said as it is, its sign included. */

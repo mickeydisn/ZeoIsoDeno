@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** "Sauvegarder sous…": a name, the saves already there (one may be picked to be replaced), and what happened. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
+import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import type { Land, SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import type { GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";
 import { button, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

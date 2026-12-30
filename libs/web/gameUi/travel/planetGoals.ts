@@ -1,6 +1,6 @@
 /** On another planet the tutorial is over: the goals of the planet, as the rules say them. */
-import { progressOf } from "@iso-engine/game/objectives.ts";
-import { planetTodo } from "../todo.ts";
+import { progressOf } from "@iso-engine/game/goals/objectives.ts";
+import { planetTodo } from "../messages/todo.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 export interface PlanetGoal {

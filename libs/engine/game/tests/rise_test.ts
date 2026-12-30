@@ -1,10 +1,10 @@
 /** Improvements ordered without their materials (rise.ts): brought by citizens or from the bag, made when all is there. */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
-import { capacityOf } from "../levels.ts";
-import { parse, serialize } from "../save.ts";
-import { stepCitizens } from "../workers.ts";
-import { levelOffer } from "../upgrade.ts";
+import { count } from "../goods/inventory.ts";
+import { capacityOf } from "../sites/levels.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { stepCitizens } from "../people/workers.ts";
+import { levelOffer } from "../sites/upgrade.ts";
 import { def, game, rules } from "./growGame.ts";
 import { reduce } from "../state.ts";
 import type { Action, GameState, Placed } from "../types.ts";

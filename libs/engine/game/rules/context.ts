@@ -1,11 +1,11 @@
 /**
  * The shared context of the checks of a rules file (rules.ts), and the readers that several blocks use.
  */
-import { SEAT_USES, type Seats, type SeatUse } from "../lifeTypes.ts";
-import type { GrowWork } from "../growTypes.ts";
+import { SEAT_USES, type Seats, type SeatUse } from "../types/life.ts";
+import type { GrowWork } from "../growing/types.ts";
 import { isObject } from "../../core/json.ts";
 import { DWELLERS, type Dweller, type Rules } from "../types.ts";
-import { Reader } from "../rulesReader.ts";
+import { Reader } from "./reader.ts";
 
 /** The state shared by the checks of one rules file: the reader, the file, the rules being built and the ids seen so far. */
 export interface RulesCtx {

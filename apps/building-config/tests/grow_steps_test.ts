@@ -1,16 +1,18 @@
 /** Try growth, unit by unit: each step keeps what stands, "before" is the same building with one unit less. */
 import { assert, assertEquals, assertStrictEquals } from "@std/assert";
-import { BUILDINGS, readConf } from "@iso-engine/generator/building/tests/buildings.ts";
+import { BUILDINGS } from "@iso-engine/generator/building/tests/buildings.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
-import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
-import type { Rules } from "@iso-engine/game/types.ts";
+import type { GrowsDef } from "@iso-engine/game/growing/types.ts";
+import { checkRules } from "@iso-engine/game/rules.ts";
 import { exampleOrder } from "@iso-engine/registry/saveBuildings.ts";
 import { back, between, construction, growSteps, type GrowStep, lastUnits, overOf, stepAt, takeOut, withCount } from "../web/ui/growSteps.ts";
 
-const ages = Object.values(readConf("game-rules")) as Rules[];
+// as the page reads them: the defaults of the quarters are filled in by the check
+const { rules } = checkRules(JSON.parse(await readGameText()));
 const tried = ["grow_home2", "grow_craft1", "grow_store2"].map((id) => ({
   cfg: normalizeConfig(structuredClone(BUILDINGS[id])),
-  grows: ages.flatMap((r) => r.builds ?? []).find((b) => b.grows?.config === id)!.grows as GrowsDef,
+  grows: rules.builds.find((b) => b.grows?.config === id)!.grows as GrowsDef,
 }));
 
 Deno.test("grow steps: each unit keeps the tiles that stand, and only its own are new", () => {

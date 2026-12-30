@@ -1,7 +1,7 @@
 /** Undoing a building placed on graded land gives the ground back; redoing moves it again. */
 import { assertEquals } from "@std/assert";
 import type { Action } from "../../../engine/game/types.ts";
-import { earthBack, History } from "../undo.ts";
+import { earthBack, History } from "../paths/undo.ts";
 
 Deno.test("undo of a building: the ground moved by its plot goes back with it", () => {
   const before = { "1,1": 2 }, after = { "1,1": 3, "2,1": 1 };

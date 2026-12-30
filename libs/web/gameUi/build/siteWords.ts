@@ -1,6 +1,6 @@
-/** What is said of a building site, in the tooltip (play/tips.ts) and in its window: the words of siteStatus.ts. */
-import { type SiteHelper, siteKey, type SiteStatus, siteStatus } from "@iso-engine/game/siteStatus.ts";
-import { wordOf } from "@iso-engine/game/rulesLookup.ts";
+/** What is said of a building site, in the tooltip (play/screen/tips.ts) and in its window: the words of siteStatus.ts. */
+import { type SiteHelper, siteKey, type SiteStatus, siteStatus } from "@iso-engine/game/sites/siteStatus.ts";
+import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 
 /** What is still to bring (a stage: what neither the bag nor the reserves near have). */

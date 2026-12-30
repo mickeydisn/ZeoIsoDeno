@@ -1,10 +1,10 @@
 /** Loading and unloading of a monorail train waiting at a station: it serves its quarter only. */
-import { offered, roomFor } from "../beltEnds.ts";
+import { offered, roomFor } from "../machines/beltEnds.ts";
 import { isOff } from "../conf.ts";
 import type { Ctx } from "../ctx.ts";
-import { addTo, takeFrom } from "../piles.ts";
-import { buildOf } from "../rulesLookup.ts";
-import { made } from "../stats.ts";
+import { addTo, takeFrom } from "../goods/piles.ts";
+import { buildOf } from "../rules/lookup.ts";
+import { made } from "../goods/stats.ts";
 import type { Placed } from "../types.ts";
 import { freeFor, placeCap, takes, takesAny } from "./slots.ts";
 import { type MonoOrder, type MonoStation, type MonoTrain, PLACES } from "./types.ts";

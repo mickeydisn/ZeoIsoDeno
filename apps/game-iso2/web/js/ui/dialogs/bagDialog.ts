@@ -4,13 +4,13 @@
  * open beside it takes what is clicked in the bag. It shows and asks; the rules decide.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { ownedTools } from "@iso-engine/game/terraform.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { ownedTools } from "@iso-engine/game/land/terraform.ts";
 import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
-import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/bagLogic.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
-import { toolLadder } from "../../../../../../libs/web/gameUi/toolLadder.ts";
+import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/windows/bagLogic.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
+import { toolLadder } from "../../../../../../libs/web/gameUi/pictures/toolLadder.ts";
 import { itemPicture, missing, price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { button, choices, facts, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, morph } from "../shell/steady.ts";

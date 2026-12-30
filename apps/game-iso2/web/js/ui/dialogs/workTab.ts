@@ -2,7 +2,7 @@
 /** A single workshop, post or relay: its people and its switch, then a line for each thing it makes. */
 import { wantedOf } from "@iso-engine/game/conf.ts";
 import { grow, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { statusLine } from "../../../../../../libs/web/gameUi/machine.ts";
+import { statusLine } from "../../../../../../libs/web/gameUi/windows/machine.ts";
 import { crewClick } from "./growOrder.ts";
 import { columns, partBody, partModel } from "./recipeLine.ts";
 import type { Win } from "./win.ts";

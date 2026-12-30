@@ -4,15 +4,15 @@
  * the reserves against its limit. The colour of the gauge says how it goes; words only when the player has to act.
  */
 import { isOff, placesOf } from "@iso-engine/game/conf.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { productLimits, type ProductLimit } from "@iso-engine/game/limits.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { tickedBuilds } from "@iso-engine/game/tableWork.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { productLimits, type ProductLimit } from "@iso-engine/game/goods/limits.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { tickedBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/types.ts";
-import { missingInput, outputRoom } from "@iso-engine/game/workshops.ts";
+import { missingInput, outputRoom } from "@iso-engine/game/work/workshops.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
+import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
+import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { limitText } from "./growOrder.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { bar, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

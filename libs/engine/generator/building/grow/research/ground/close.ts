@@ -1,5 +1,5 @@
 /** After the ways: the ground about the quarter and its plants, the levels, the paving, and the answer. Pure. */
-import type { GrowAnswer } from "../../../../../game/growTypes.ts";
+import type { GrowAnswer } from "../../../../../game/growing/types.ts";
 import { jointAt } from "../standing/bodies.ts";
 import { slimFault, slimHouses } from "../standing/slim.ts";
 import { LOOKS } from "../../quarters/siteKinds.ts";

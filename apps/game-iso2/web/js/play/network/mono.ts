@@ -13,7 +13,7 @@ import { climbName, facesSwitch, piece } from "../../../../../../libs/engine/gam
 import type { Mono, MonoSignal, MonoStation, MonoStep, Side, StationKind } from "../../../../../../libs/engine/game/mono/types.ts";
 import { groundAfter } from "../../../../../../libs/engine/game/mono/earth.ts";
 import type { Yard } from "../../../../../../libs/engine/game/mono/yard.ts";
-import type { Box } from "../../../../../../libs/engine/game/solids.ts";
+import type { Box } from "../../../../../../libs/engine/game/people/solids.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import type { SceneGround, SceneMark, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import { deckView } from "./decks.ts";

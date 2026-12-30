@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { repairOf, shortWhy } from "../repair.ts";
-import type { BuildingFlow } from "@iso-engine/game/flows.ts";
+import { repairOf, shortWhy } from "../messages/repair.ts";
+import type { BuildingFlow } from "@iso-engine/game/goods/flows.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 const rules = { items: [{ id: "stone", name: "Pierre" }] } as unknown as Rules;

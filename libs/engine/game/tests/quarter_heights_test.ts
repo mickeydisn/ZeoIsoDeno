@@ -3,11 +3,11 @@ import { assert, assertEquals } from "@std/assert";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growGround, growRange, levelsOf } from "../growing.ts";
-import type { GrowCell } from "../growTypes.ts";
-import { followsGround, halves, landIndex, NO_GROUND, quarterLand, solveHeights, tooSteep } from "../quarterHeights.ts";
-import { waysOf } from "../quarterWays.ts";
-import { parse, serialize } from "../save.ts";
+import { growGround, growRange, levelsOf } from "../growing/growing.ts";
+import type { GrowCell } from "../growing/types.ts";
+import { followsGround, halves, landIndex, NO_GROUND, quarterLand, solveHeights, tooSteep } from "../quarters/heights.ts";
+import { waysOf } from "../quarters/ways.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { Placed } from "../types.ts";
 import { game, rules } from "./growGame.ts";
 

@@ -1,15 +1,15 @@
 /** The action `repave`: a better kind over roads that stand, the ground left as it is; and back again (undo). */
 import { Refusal, finite, spend } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { tileKey } from "../graph.ts";
-import { add, count } from "../inventory.ts";
-import { kindOf, stockOf, tileOf } from "../roads.ts";
+import { tileKey } from "../roads/graph.ts";
+import { add, count } from "../goods/inventory.ts";
+import { kindOf, stockOf, tileOf } from "../roads/roads.ts";
 import { say } from "../rules.ts";
-import { unused, used } from "../stats.ts";
-import { addTo, amountIn, amountOf, takeFrom } from "../piles.ts";
+import { unused, used } from "../goods/stats.ts";
+import { addTo, amountIn, amountOf, takeFrom } from "../goods/piles.ts";
 import type { PathKind, Point } from "../types.ts";
 import { isRoad, stretchBill } from "./stretch.ts";
-import { buildOf, nameOf, unlockOf } from "../rulesLookup.ts";
+import { buildOf, nameOf, unlockOf } from "../rules/lookup.ts";
 
 const stores = (c: Ctx) => c.s.placed.filter((p) => p.built && buildOf(c.rules, p.build)?.role === "depot");
 

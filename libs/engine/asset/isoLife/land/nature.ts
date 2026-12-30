@@ -10,7 +10,7 @@ import { tree } from "./trees.ts";
 
 export const NATURE_GROUP = "life_nature";
 
-/** The stages of game/crops.ts, which this module may not import (a test compares them). */
+/** The stages of game/work/crops.ts, which this module may not import (a test compares them). */
 export const FIELD_STAGES = ["bare", "sprout", "green", "ripe", "stubble"] as const;
 type FieldStage = typeof FIELD_STAGES[number];
 

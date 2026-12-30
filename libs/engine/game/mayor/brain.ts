@@ -9,8 +9,8 @@
  * Each folder reads only those before it, but `act` and `place`, which serve them all. Everything is read from the
  * state, so a game can be taken up again from a save.
  */
-import { carrierWish } from "../carrierGear.ts";
-import { openChoices } from "../choices.ts";
+import { carrierWish } from "../carriers/carrierGear.ts";
+import { openChoices } from "../goals/choices.ts";
 import type { Placed } from "../types.ts";
 import { Chores } from "./act/chores.ts";
 import { Crews } from "./act/crews.ts";
@@ -31,6 +31,7 @@ import { Needs } from "./lever/needs.ts";
 import { HABITS } from "./know/habits.ts";
 import { current } from "./lever/power.ts";
 import { feeds, pulls } from "./lever/stores.ts";
+import { wishes } from "./wish/list.ts";
 import { siteOf } from "./place/site.ts";
 
 export type { Mind } from "./know/knowledge.ts";
@@ -112,6 +113,10 @@ export class Brain {
     return this.know.lessons.list;
   }
   crowded = (): boolean => this.know.crowded();
+  /** All it would like now and what each is worth, the most first (reads only: no act is looked for). */
+  wished(): { topic: string; why: string; item?: string; worth: number }[] {
+    return [...wishes(this.know, this.needs)].map(({ topic, why, item, worth }) => ({ topic, why, item, worth })).sort((a, b) => b.worth - a.worth);
+  }
 
   // ---------- one decision ----------
 

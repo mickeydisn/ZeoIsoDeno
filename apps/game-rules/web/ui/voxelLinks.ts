@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The links between a building of the rules and Voxel Building, both ways. */
-import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
+import { modelsOfBuild } from "@iso-engine/game/sites/eraLook.ts";
 import { appHref, askServer } from "../../../../libs/web/appNav.ts";
 import { h } from "../../../../libs/web/dom.ts";
 

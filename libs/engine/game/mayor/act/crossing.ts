@@ -4,13 +4,13 @@
  * a tile), gathered by hand, and one walk there and back of each person of the quarter. Laying takes no time.
  * A quarter joined already but far round (beside the road of a mine, over the river) gets its bridge all the same.
  */
-import { builtTiles, ringKeys } from "../../built.ts";
-import { courtTiles, opensOn, pathLevels } from "../../courts.ts";
-import { bridgeLimit, speedOf } from "../../effects.ts";
-import { revealed } from "../../fog.ts";
-import { type Field, type Grid, grow, newField, newGrid } from "../../field.ts";
-import { bridgeCost } from "../../paths.ts";
-import { quarterOfPlaced } from "../../quarterBonus.ts";
+import { builtTiles, ringKeys } from "../../sites/built.ts";
+import { courtTiles, opensOn, pathLevels } from "../../people/courts.ts";
+import { bridgeLimit, speedOf } from "../../research/effects.ts";
+import { revealed } from "../../land/fog.ts";
+import { type Field, type Grid, grow, newField, newGrid } from "../../roads/field.ts";
+import { bridgeCost } from "../../roads/paths.ts";
+import { quarterOfPlaced } from "../../quarters/bonus.ts";
 import { routeStreet, SQUARE, streetTiles } from "../../streets/route.ts";
 import { Terrain } from "../../streets/terrain.ts";
 import { keyOf } from "../../streets/tiles.ts";

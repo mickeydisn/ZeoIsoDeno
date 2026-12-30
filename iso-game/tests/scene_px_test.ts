@@ -1,7 +1,7 @@
 /** In a picture of large px (pixel art, light version) what stands keeps its place from the land, wherever the view is. */
 import { assertEquals } from "@std/assert";
 import { Jobs } from "../render/scene/jobs.ts";
-import { Pictures } from "../render/scene/pictures.ts";
+import { Pictures } from "../render/scene/sheets/pictures.ts";
 
 Deno.test("a picture set between two px goes the same way at every place of the view", () => {
   const jobs = new Jobs({} as never, {} as never), pictures = new Pictures(jobs, {} as never);

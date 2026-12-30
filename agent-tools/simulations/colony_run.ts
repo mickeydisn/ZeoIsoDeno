@@ -5,12 +5,12 @@
  *
  *   deno run -A --no-lock agent-tools/simulations/colony_run.ts <file of whole_game.ts> [planet...]
  */
-import { withHandHelp } from "../../libs/engine/game/handHelp.ts";
-import { withLandings } from "../../libs/engine/game/landings.ts";
-import { livelyRules } from "../../libs/engine/game/lively.ts";
-import { shorterGame } from "../../libs/engine/game/pace.ts";
+import { withHandHelp } from "../../libs/engine/game/work/handHelp.ts";
+import { withLandings } from "../../libs/engine/game/water/landings.ts";
+import { livelyRules } from "../../libs/engine/game/people/lively.ts";
+import { shorterGame } from "../../libs/engine/game/day/pace.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { parse } from "../../libs/engine/game/save.ts";
+import { parse } from "../../libs/engine/game/saves/save.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
 import { Brain } from "../../libs/engine/game/mayor/brain.ts";

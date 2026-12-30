@@ -1,6 +1,6 @@
 /**
  * The viaduct as Iso game 2 draws it (the 3D keeps its own): stone arches, the deck and its track, at the height of a rail
- * bridge 6 levels over its plot (game/viaduct.ts). The finished one is laid tile by tile (`viaductSpan`), so a real
+ * bridge 6 levels over its plot (game/water/viaduct.ts). The finished one is laid tile by tile (`viaductSpan`), so a real
  * boat passes under it, and a line drawn on goes on with the same arches; what stands at its foot is
  * apart (`VIADUCT_FEET`). `stage` 1 to 3 is the monument being built (Piles, Arches, Voie), 4 the whole one, for the
  * menus and the hand. 5 x 5 tiles. Pure.

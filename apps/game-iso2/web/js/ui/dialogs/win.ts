@@ -1,6 +1,6 @@
 /** What every tab of a building's window reads, and what the player is looking at in it. */
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import type { Say } from "../types.ts";
 
 /** Kept while the window is open, whatever the game redraws. */

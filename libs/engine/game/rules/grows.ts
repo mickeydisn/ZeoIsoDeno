@@ -3,9 +3,9 @@
  */
 import type { RulesCtx } from "./context.ts";
 import { dwellerDef, seatsDef, workDef } from "./context.ts";
-import { TOP_LEVEL } from "../levels.ts";
+import { TOP_LEVEL } from "../sites/levels.ts";
 import { checkAsks, kindRule, levelRules } from "./quarters.ts";
-import type { GrowKind } from "../growTypes.ts";
+import type { GrowKind } from "../growing/types.ts";
 import { isObject } from "../../core/json.ts";
 import { type BuildDef } from "../types.ts";
 

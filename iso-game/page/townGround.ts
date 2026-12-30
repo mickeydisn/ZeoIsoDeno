@@ -6,7 +6,7 @@
  */
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { rgb } from "@iso-engine/asset/isoLife/land/ground.ts";
-import { key, spot } from "@iso-engine/game/tileKeys.ts";
+import { key, spot } from "@iso-engine/game/roads/tileKeys.ts";
 
 export type TownKind = "path" | "building" | "garden";
 export interface TownTile {

@@ -1,10 +1,10 @@
 /** Footsteps, ambience, and the WebAudio part on a fake context: every source stops, every node is let go. */
-import { arrange } from "../sound/arrange.ts";
-import { ambienceMix, OPEN_PLACE, smallSounds } from "../sound/ambience.ts";
+import { arrange } from "../sound/music/arrange.ts";
+import { ambienceMix, OPEN_PLACE, smallSounds } from "../sound/effects/ambience.ts";
 import { limitCurve, makeSynth } from "../sound/engine.ts";
-import { RECIPES } from "../sound/effects.ts";
-import { groundKind, PITCH_SPREAD, STEP_RECIPES, StepMeter, stepTones, STRIDE, type Ground } from "../sound/steps.ts";
-import { VOICES } from "../sound/voices.ts";
+import { RECIPES } from "../sound/effects/effects.ts";
+import { groundKind, PITCH_SPREAD, STEP_RECIPES, StepMeter, stepTones, STRIDE, type Ground } from "../sound/effects/steps.ts";
+import { VOICES } from "../sound/music/voices.ts";
 import { fakeAudio } from "./fakeAudio.ts";
 
 function ok(v: unknown, what: string): void {

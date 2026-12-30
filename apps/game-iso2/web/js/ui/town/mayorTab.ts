@@ -5,9 +5,9 @@
  */
 import { type MayorQuarter, type MayorView, mayorView, type QuarterFamily } from "@iso-engine/game/cityMayor/say.ts";
 import type { MayorAction, MayorMode, MayorOrder } from "@iso-engine/game/cityMayor/types.ts";
-import { buildOf } from "@iso-engine/game/rulesLookup.ts";
+import { buildOf } from "@iso-engine/game/rules/lookup.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { button, choices, cols, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

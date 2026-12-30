@@ -2,10 +2,10 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { placesOf } from "../../../libs/engine/game/conf.ts";
 import type { Ctx } from "../../../libs/engine/game/ctx.ts";
-import { tileKey } from "../../../libs/engine/game/graph.ts";
+import { tileKey } from "../../../libs/engine/game/roads/graph.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
-import { feteAsked, openShops, shopClosed, stepShops } from "../../../libs/engine/game/street.ts";
+import { feteAsked, openShops, shopClosed, stepShops } from "../../../libs/engine/game/roads/street.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

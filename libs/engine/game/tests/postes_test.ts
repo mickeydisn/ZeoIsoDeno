@@ -5,8 +5,8 @@
  *   deno test -A libs/engine/game/tests/postes_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
-import { progressOf } from "../objectives.ts";
+import { flows } from "../goods/flows.ts";
+import { progressOf } from "../goals/objectives.ts";
 import { reduce } from "../state.ts";
 import type { Condition, GameState, WorldView } from "../types.ts";
 import { act, buildAt, give, game, pathTiles, rules } from "./helpers.ts";

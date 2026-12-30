@@ -2,9 +2,9 @@
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { serialize } from "@iso-engine/game/save.ts";
-import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/session.ts";
-import { AUTO_EVERY, autoKey, checkSave, fileName, listAuto, writeAuto } from "../../../libs/web/gameUi/saves.ts";
+import { serialize } from "@iso-engine/game/saves/save.ts";
+import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/games/session.ts";
+import { AUTO_EVERY, autoKey, checkSave, fileName, listAuto, writeAuto } from "../../../libs/web/gameUi/games/saves.ts";
 
 const json = await readGameText();
 const { rules } = checkRules(JSON.parse(json));

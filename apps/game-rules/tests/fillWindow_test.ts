@@ -1,11 +1,11 @@
 /** Everything the player's hands can fill opens a window on a click: without one the launch pad could never be loaded. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { launchMissing, launchNeeds } from "../../../libs/engine/game/ending.ts";
+import { launchMissing, launchNeeds } from "../../../libs/engine/game/goals/ending.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { hasExtras, padGoods } from "../../../libs/web/gameUi/build/buildingExtras.ts";
-import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
+import { hasWindow } from "../../../libs/web/gameUi/windows/machine.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules!;
 

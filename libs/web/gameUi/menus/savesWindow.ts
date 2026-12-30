@@ -1,8 +1,8 @@
 import { h } from "../../dom.ts";
-import { serialize } from "@iso-engine/game/save.ts";
+import { serialize } from "@iso-engine/game/saves/save.ts";
 import { type GameState } from "@iso-engine/game/types.ts";
-import { saveIdKey, saveKey } from "../session.ts";
-import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "../saves.ts";
+import { saveIdKey, saveKey } from "../games/session.ts";
+import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "../games/saves.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, question, wide } from "./pieces.ts";
 import { button, note, plural, row, say } from "../kit/pieces.ts";

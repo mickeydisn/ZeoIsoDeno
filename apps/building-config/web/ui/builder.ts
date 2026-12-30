@@ -8,7 +8,7 @@ import { assembleBuilding } from "@iso-engine/generator/building/assemble/assemb
 import type { BuildingRecipe } from "@iso-engine/generator/building/assemble/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { FAMILIES, familyOf, type QuarterName } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
-import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
+import type { GrowsDef } from "@iso-engine/game/growing/types.ts";
 import { type ConfigUse, exampleOrder } from "@iso-engine/registry/saveBuildings.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { badge, button, number } from "../../../../libs/web/ui/controls.ts";

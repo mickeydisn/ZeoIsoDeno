@@ -1,6 +1,6 @@
 /** A path is almost never refused: paths of 2 to 8 tiles from every side of a building, on 10 maps. */
 import { assert } from "@std/assert";
-import { gradeLine } from "../../../game/grade.ts";
+import { gradeLine } from "../../../game/land/grade.ts";
 import type { GameState, Point } from "../../../game/types.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";

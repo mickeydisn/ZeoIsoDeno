@@ -2,10 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
-import { growCost } from "../growLookup.ts";
-import { boostOf } from "../effects.ts";
-import { partBonus } from "../quarterBonus.ts";
-import { parse, serialize } from "../save.ts";
+import { growCost } from "../growing/lookup.ts";
+import { boostOf } from "../research/effects.ts";
+import { partBonus } from "../quarters/bonus.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
 import { def, game, problems, rules } from "./growGame.ts";

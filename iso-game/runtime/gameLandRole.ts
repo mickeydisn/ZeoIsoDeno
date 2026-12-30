@@ -9,7 +9,7 @@ import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { GameLandWanted } from "@iso-game/protocol/sceneMessages.ts";
 import { landKind } from "@iso-engine/asset/isoLife/land/landKinds.ts";
-import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
+import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/ground/land.ts";
 
 type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] } | { outpost: string };
 type Answer = { turn: number; square: LandSquare } | { outpost: string; made: OutpostCell | null } | { failed: string };

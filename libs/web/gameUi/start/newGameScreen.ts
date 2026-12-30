@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The screen of a new game: the difficulty (four cards), then the character (name, body, colours). */
 import { h } from "../../dom.ts";
-import type { DifficultyDef, DifficultyId, SkillDef } from "@iso-engine/game/lifeTypes.ts";
+import type { DifficultyDef, DifficultyId, SkillDef } from "@iso-engine/game/types/life.ts";
 import { ACCENT_COLORS, cleanName, type HeroLook, NAME_MAX, SUIT_COLORS } from "./heroLook.ts";
 import { body, foot, head, segment, setting, sheet, switcher } from "../menus/pieces.ts";
 import { button, row, stack, title } from "../kit/pieces.ts";

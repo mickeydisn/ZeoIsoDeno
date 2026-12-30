@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { animalsNear, herdAt, herdsNear, WILD_KINDS } from "../nourriture.ts";
+import { animalsNear, herdAt, herdsNear, WILD_KINDS } from "../day/nourriture.ts";
 
 Deno.test("herds: the land gives the same herds, of a known kind", () => {
   const a = herdsNear(12, 50, 50, 30), b = herdsNear(12, 50, 50, 30);

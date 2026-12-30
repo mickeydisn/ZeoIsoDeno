@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Pieces shared by the save window and "Mes parties". */
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
+import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import type { SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import { question, wide } from "../../../../../../libs/web/gameUi/menus/pieces.ts";
 import { note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

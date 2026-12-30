@@ -4,8 +4,8 @@
  * ways reaches every door. (Every piece finds room, in many seeds: grow_test.ts; on slopes: grow_slopes_test.ts.)
  */
 import { assert, assertEquals } from "@std/assert";
-import { isWayTile } from "../../../game/courts.ts";
-import type { GrowAnswer } from "../../../game/growTypes.ts";
+import { isWayTile } from "../../../game/people/courts.ts";
+import type { GrowAnswer } from "../../../game/growing/types.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
 import { FAMILIES, familyOf, type Quarter, QUARTERS } from "../grow/quarters/quarters.ts";

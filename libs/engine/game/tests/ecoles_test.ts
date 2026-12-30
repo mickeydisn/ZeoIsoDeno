@@ -4,12 +4,12 @@
  * a colour that is missing stops the lesson and says which. And the ores that a research keeps closed.
  */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
-import { count } from "../inventory.ts";
-import { balanceIssues } from "../chain.ts";
-import { holds } from "../objectives.ts";
+import { count } from "../goods/inventory.ts";
+import { balanceIssues } from "../work/chain.ts";
+import { holds } from "../goals/objectives.ts";
 import { checkRules } from "../rules.ts";
 import { researchStatus } from "../state.ts";
-import { flows } from "../flows.ts";
+import { flows } from "../goods/flows.ts";
 import { newGame } from "../state.ts";
 import { arbreRaw, arbreRules, harness } from "./arbre.ts";
 

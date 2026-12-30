@@ -3,9 +3,9 @@
  * rank reached, the people of each kind and what the next rank lacks.
  *   deno run -A --no-lock agent-tools/simulations/city.ts [ages...]     (MINUTES=120: a longer game)
  */
-import { askState } from "../../libs/engine/game/city.ts";
-import { peopleByKind } from "../../libs/engine/game/cityNeeds.ts";
-import { RANKS } from "../../libs/engine/game/cityRules.ts";
+import { askState } from "../../libs/engine/game/towns/city.ts";
+import { peopleByKind } from "../../libs/engine/game/towns/cityNeeds.ts";
+import { RANKS } from "../../libs/engine/game/towns/cityRules.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { playthrough } from "../../apps/game-rules/tools/playthrough.ts";

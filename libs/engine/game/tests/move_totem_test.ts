@@ -1,14 +1,14 @@
 /** Setting the town totem elsewhere (move.ts) or taking it down: the real game of age 2, refusals, save and reload. */
 import { assert, assertEquals } from "@std/assert";
-import { isFire } from "../arrivals.ts";
-import { parse, serialize } from "../save.ts";
+import { isFire } from "../people/arrivals.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { checkRules } from "../rules.ts";
-import { ageGoal } from "../ageGoal.ts";
-import { removalWarning } from "../move.ts";
-import { roomContext } from "../quarterRoom.ts";
+import { ageGoal } from "../goals/ageGoal.ts";
+import { removalWarning } from "../sites/move.ts";
+import { roomContext } from "../quarters/room.ts";
 import { reduce } from "../state.ts";
-import { refundOf, stow } from "../takeDown.ts";
-import { growTotem, SQUARE } from "../totem.ts";
+import { refundOf, stow } from "../sites/takeDown.ts";
+import { growTotem, SQUARE } from "../goals/totem.ts";
 import type { Action, GameState, Placed, Point } from "../types.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { refused } from "./helpers.ts";

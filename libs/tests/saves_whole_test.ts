@@ -2,7 +2,7 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { cleanName } from "../engine/saves/names.ts";
 import { land } from "../server/saves/tests/fixtures.ts";
-import type { KeyedStore } from "../web/gameUi/packedStore.ts";
+import type { KeyedStore } from "../web/gameUi/games/packedStore.ts";
 import { writeIso2 } from "../web/saves/browserIso2.ts";
 
 /** A store in memory that refuses to write `refused` the next time. */

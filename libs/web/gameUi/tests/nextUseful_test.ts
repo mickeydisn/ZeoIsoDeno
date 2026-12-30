@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { cardStatus, nextUseful } from "../researchTree.ts";
+import { cardStatus, nextUseful } from "../research/window/researchTree.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 const u = (id: string, cost: number, needs: string[] = []) => ({ id, name: id, cost: [{ id: "wood", n: cost }], needs, seconds: 1, effects: {} });

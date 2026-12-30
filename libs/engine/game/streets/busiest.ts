@@ -3,9 +3,9 @@
  * walked one, else the nearest to the town hall, with the best kind what is spare can pay. Pure.
  */
 import { trafficAt } from "../conf.ts";
-import { tileKey } from "../graph.ts";
-import { growMissing } from "../growPay.ts";
-import { stockOf } from "../roads.ts";
+import { tileKey } from "../roads/graph.ts";
+import { growMissing } from "../growing/pay.ts";
+import { stockOf } from "../roads/roads.ts";
 import type { GameState, PathKind, Point, Rules, Stack } from "../types.ts";
 import { roadKinds, stretchBill, stretches } from "./stretch.ts";
 

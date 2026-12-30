@@ -2,12 +2,12 @@
  * Refait les pages de ce dossier à partir de ../regles (à lancer après modifier.ts, ou après une retouche à la main).
  *   deno run -A --no-check --config deno.json agent-tools/refonte-ages/generer.ts
  */
-import { catalog, quartersOf } from "../../apps/quarter-inventory/web/inventory.ts";
+import { catalog, quartersOf } from "../../apps/quarter-inventory/web/blocks/inventory.ts";
 import { BUILDINGS } from "../../libs/engine/generator/building/tests/buildings.ts";
 import { normalizeConfig } from "../../libs/engine/generator/building/config/normalize.ts";
 import { patches } from "./gisements.ts";
 import pictures from "../../libs/web/itemIconsData.json" with { type: "json" };
-import { itemAge } from "../../libs/engine/game/levels.ts";
+import { itemAge } from "../../libs/engine/game/sites/levels.ts";
 import { BLOCS, type Bloc, BRANCHES, CHOIX, DEMANDE, DEMANDE_BLOC, GARDE, LIMITES, LITS_LIBRES, LOT, MALUS, MECANIQUES, MINEURS_PAR_SITE, MONUMENT, FOULE, PAR_DECO, PAR_REPOS, place, PAR_BONUS, PAR_BONUS_TERRE, PLAFOND, PLAFOND_TERRE, PLANS, REPOUSSE, RESERVES, STOCK_SPECIAL, TERRAIN, TERRE, VAGUES, VOISINES } from "./mecaniques.ts";
 import { type AgeInput, type Options, simulate, type Task } from "./simuler.ts";
 import { harvestRuleFor, modelInput, readRulesDir, researchOrder, TYPE, VIAL_AGE, VIALS } from "./regles.ts";
@@ -214,7 +214,7 @@ const centre = (q: any) => refs.find((r) => r.q === q.id && r.kind.startsWith("c
 const grow = quarterDefs.flatMap((q) => (q.def.levels ?? []).filter((l: any) => l.gain === "size").map((l: any) => ({ q, level: l.level, age: l.age, from: q.def.grows.sizes[l.level - 2], to: l.bonus, cost: l.cost, beds: l.beds, at: centre(q) }))) as any[];
 const plain = (r: any) => r.name.replace(/ \(.*\)$/, "");
 for (const g of grow) cards.push({ id: `taille_${g.q.id}_${g.level}`, age: g.age, step: 4, rank: 1e4 + g.age * 10 + g.level, key: false, row: g.q.type, name: `${g.q.def.name}, niveau ${g.level}`, what: "", where: "", whereAge: g.q.age, cost: g.cost, needs: [], img: [g.at.img].filter(Boolean), fresh: "", size: true, holds: "", fx: `<span class="fx"><i>📐</i>${g.from} → <b>${g.to} blocs</b></span>${g.beds ? ` <span class="fx"><i>🛏️</i>+${g.beds} par maison</span>` : ""}<br><small>Bâtiment à améliorer : ${esc(plain(g.at))}</small>` });
-// ------------------------------------------------ the room of a quarter, counted as libs/engine/game/growing.ts does
+// ------------------------------------------------ the room of a quarter, counted as libs/engine/game/growing/growing.ts does
 const sizesOf = (q: any): number[] => { const s = q.def.grows.sizes ?? [q.def.grows.max]; return s.slice(0, 1 + (q.def.levels ?? []).filter((l: any) => l.gain === "size").length); };
 const tierAt = (q: any, n: number) => q.def.grows.tiers?.find((t: any) => t.upTo >= n);
 const mostOf = (q: any, k: any): number[] => sizesOf(q).map((n) => Math.min(n, tierAt(q, n)?.most[k.id] ?? n));

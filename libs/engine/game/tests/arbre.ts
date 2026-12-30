@@ -4,7 +4,7 @@
  * and the same little street as hameau.ts, but for any set of rules.
  */
 import { assertEquals } from "@std/assert";
-import { add } from "../inventory.ts";
+import { add } from "../goods/inventory.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Point, Rules, Stack, WorldView } from "../types.ts";

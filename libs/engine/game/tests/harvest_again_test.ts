@@ -5,8 +5,8 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import type { Ctx } from "../ctx.ts";
-import { takeFromGround } from "../harvest.ts";
-import { extractorOf } from "../levels.ts";
+import { takeFromGround } from "../work/harvest.ts";
+import { extractorOf } from "../sites/levels.ts";
 import { reduce } from "../state.ts";
 import type { GameEvent, GameState, WorldView } from "../types.ts";
 import { act, buildAt, give, game, pathTiles, rules } from "./helpers.ts";

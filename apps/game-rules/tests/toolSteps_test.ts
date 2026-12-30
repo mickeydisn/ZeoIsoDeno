@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { newGame } from "@iso-engine/game/state.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { toolSteps } from "../../../libs/web/gameUi/toolSteps.ts";
+import { toolSteps } from "../../../libs/web/gameUi/pictures/toolSteps.ts";
 
 const R = checkRules(JSON.parse(await readGameText())).rules;
 

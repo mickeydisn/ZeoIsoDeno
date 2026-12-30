@@ -2,7 +2,7 @@
  * Puts a save file in the browser under the running game, without the game writing over it, and without
  * losing the game when that fails.
  */
-import { type GameSession, saveKey, type Store } from "../../../../../../libs/web/gameUi/session.ts";
+import { type GameSession, saveKey, type Store } from "../../../../../../libs/web/gameUi/games/session.ts";
 import type { GameSaves, Loaded } from "../../../../../../libs/web/saves/gameSaves.ts";
 
 /** The part of the game (GameIso) that is used. */

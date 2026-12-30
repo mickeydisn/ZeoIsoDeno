@@ -12,51 +12,51 @@
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
 
-import { convertFilters } from "./stacks.ts";
-import { ground, groundBack } from "./terraform.ts";
-import { growOrder, grown } from "./growing.ts";
-import { growRemove } from "./growRemove.ts";
-import { growFlag } from "./quarterWays.ts";
-import { chooseBonus } from "./choices.ts";
-import { planDrop, planSave, planUse } from "./quarterPlans.ts";
+import { convertFilters } from "./goods/stacks.ts";
+import { ground, groundBack } from "./land/terraform.ts";
+import { growOrder, grown } from "./growing/growing.ts";
+import { growRemove } from "./growing/remove.ts";
+import { growFlag } from "./quarters/ways.ts";
+import { chooseBonus } from "./goals/choices.ts";
+import { planDrop, planSave, planUse } from "./quarters/plans.ts";
 import { orderMayor, planMayor } from "./cityMayor/orders.ts";
-import { sendAway } from "./homes.ts";
-import { convertGrown } from "./growRedo.ts";
-import { takeSkill } from "./skills.ts";
+import { sendAway } from "./people/homes.ts";
+import { convertGrown } from "./growing/redo.ts";
+import { takeSkill } from "./research/skills.ts";
 // life systems
-import { bringSite, firstSite } from "./siteStatus.ts";
-import { bringRise, cancelRise } from "./rise.ts";
-import { rulesOn } from "./planets.ts";
-import { answerCity } from "./cityOrders.ts";
-import { stockPen } from "./herds.ts";
-import { cloneForHand, cloneForTick } from "./clone.ts";
+import { bringSite, firstSite } from "./sites/siteStatus.ts";
+import { bringRise, cancelRise } from "./sites/rise.ts";
+import { rulesOn } from "./land/planets.ts";
+import { answerCity } from "./towns/cityOrders.ts";
+import { stockPen } from "./work/herds.ts";
+import { cloneForHand, cloneForTick } from "./saves/clone.ts";
 import { reshare } from "./reshare.ts";
 import type { Ctx } from "./ctx.ts";
-import { emptyInventory } from "./inventory.ts";
-import { withFarm } from "./nourriture.ts";
-import { searchSpot } from "./outings.ts";
-import { answerVisit, declineVisit } from "./visits.ts";
-import { updateObjectives } from "./objectives.ts";
-import { gesture } from "./tools.ts";
+import { emptyInventory } from "./goods/inventory.ts";
+import { withFarm } from "./day/nourriture.ts";
+import { searchSpot } from "./towns/outings.ts";
+import { answerVisit, declineVisit } from "./towns/visits.ts";
+import { updateObjectives } from "./goals/objectives.ts";
+import { gesture } from "./work/tools.ts";
 import { say } from "./rules.ts";
-import { bestCrew } from "./jobs.ts";
+import { bestCrew } from "./people/jobs.ts";
 // machines
-import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
+import { levelUp, levelUpAll, reconvert, upgrade } from "./sites/upgrade.ts";
 import { finite, placedOf, Refusal } from "./common.ts";
-import { canal } from "./canal.ts";
+import { canal } from "./water/canal.ts";
 import { repave } from "./streets/repave.ts";
-import { paths } from "./paths.ts";
-import { cancelRoad, orderRoad } from "./roadWorks.ts";
-import { embark, land } from "./sailing.ts";
+import { paths } from "./roads/paths.ts";
+import { cancelRoad, orderRoad } from "./roads/works.ts";
+import { embark, land } from "./water/sailing.ts";
 import { monoAction } from "./mono/actions.ts";
-import { moveMonument } from "./move.ts";
-import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research.ts";
+import { moveMonument } from "./sites/move.ts";
+import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research/research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
-export { researchStatus, STUDY_LINE } from "./research.ts";
+export { researchStatus, STUDY_LINE } from "./research/research.ts";
 // World systems (fog, parts, villages, towns, launch)
 import { worldAction } from "./world.ts";
-import { fogOn } from "./fog.ts";
+import { fogOn } from "./land/fog.ts";
 import type { Action, GameEvent, GameState, HarvestRule, Point, Rules, WorldView } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
@@ -66,7 +66,7 @@ import { cancel, craft } from "./state/craft.ts";
 import { deposit, take } from "./state/depot.ts";
 import { harvest } from "./state/harvest.ts";
 import { tick } from "./state/time.ts";
-import { availableBuilds, buildOf, openBuilds } from "./rulesLookup.ts";
+import { availableBuilds, buildOf, openBuilds } from "./rules/lookup.ts";
 
 export const STATE_VERSION = 11;
 

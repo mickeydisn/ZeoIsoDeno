@@ -1,7 +1,7 @@
 /** The finished viaduct as it is drawn: slices of one tile, its pictures all on the baked sheet, stops only at a shut end. */
 import { assert, assertEquals } from "@std/assert";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
-import { viaductThings } from "../web/js/play/viaductThings.ts";
+import { viaductThings } from "../web/js/play/things/viaductThings.ts";
 
 const cells = Array.from({ length: 25 }, (_, i) => ({ x: i % 5, y: Math.floor(i / 5) }));
 const p = { id: 7, build: "viaduct", x: 0, y: 0, r: 0, cells, built: true } as Placed;

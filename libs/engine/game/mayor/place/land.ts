@@ -3,19 +3,19 @@
  * on ground flat enough for it, and the boxes do not overlap. The single buildings go between them, the monuments on
  * a square kept beside the fire. Everything is joined by paths to the paths of the fire.
  */
-import { newGraphIndex, routeSpan } from "../../graph.ts";
-import { courtOf, courtTiles, opensOn } from "../../courts.ts";
-import { growStamp, levelsOf } from "../../quarterGround.ts";
-import { setCells } from "../../growParts.ts";
-import { roomContext } from "../../quarterRoom.ts";
+import { newGraphIndex, routeSpan } from "../../roads/graph.ts";
+import { courtOf, courtTiles, opensOn } from "../../people/courts.ts";
+import { growStamp, levelsOf } from "../../quarters/ground.ts";
+import { setCells } from "../../growing/parts.ts";
+import { roomContext } from "../../quarters/room.ts";
 import type { Ctx } from "../../ctx.ts";
-import { withFarm } from "../../nourriture.ts";
-import { givesItem, harvestRuleFor } from "../../rulesLookup.ts";
-import { footprintOf } from "../../footprints.ts";
-import { campRefusal } from "../../quarterRoom.ts";
-import { bridgeLimit } from "../../effects.ts";
-import { revealed } from "../../fog.ts";
-import { bridgeCost } from "../../paths.ts";
+import { withFarm } from "../../day/nourriture.ts";
+import { givesItem, harvestRuleFor } from "../../rules/lookup.ts";
+import { footprintOf } from "../../sites/footprints.ts";
+import { campRefusal } from "../../quarters/room.ts";
+import { bridgeLimit } from "../../research/effects.ts";
+import { revealed } from "../../land/fog.ts";
+import { bridgeCost } from "../../roads/paths.ts";
 import type { BuildDef, Placed, Point } from "../../types.ts";
 import { CityPlan } from "./cityPlan.ts";
 import { Islets } from "./islets.ts";
@@ -30,7 +30,7 @@ import { monoTaken } from "../../mono/look.ts";
 import { MONUMENTS, PLAZA } from "./square.ts";
 import { goesRound } from "./walkFar.ts";
 import { type Box, box, cross, landAt, within } from "../../streets/plots.ts";
-import { growsOf, merged, newGrow, unitsOf } from "../../growLookup.ts";
+import { growsOf, merged, newGrow, unitsOf } from "../../growing/lookup.ts";
 import {
   BOXES,
   BIG,
@@ -58,8 +58,8 @@ import {
   BY_STREET,
   LINK,
 } from "./landConfig.ts";
-import { growRoom } from "../../growRoom.ts";
-import { askOf, firstAsk, GROW_GAP, type GrowGround, startAsk } from "../../growLand.ts";
+import { growRoom } from "../../growing/room.ts";
+import { askOf, firstAsk, GROW_GAP, type GrowGround, startAsk } from "../../growing/land.ts";
 import { dist } from "../../common.ts";
 import { EWSN } from "../../../core/sides.ts";
 

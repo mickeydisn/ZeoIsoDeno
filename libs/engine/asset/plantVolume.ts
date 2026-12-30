@@ -1,6 +1,6 @@
 /**
  * The volume of what grows and lies on the land (trees, bushes, rocks...), for the shadows of the sun
- * (iso-game/render/scene/lightFaces.ts): over each small part of its tile, from which height to which height it is
+ * (iso-game/render/scene/light/lightFaces.ts): over each small part of its tile, from which height to which height it is
  * solid. Taken from the models the sheets are drawn from; written by iso-game/tools/plantVolumes.ts. Pure.
  */
 import type { Vec3 } from "./voxelEnv/types.ts";

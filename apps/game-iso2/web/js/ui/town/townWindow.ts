@@ -4,12 +4,12 @@
  * "Production". It keeps its own elements and only writes what changed, once a game second: the focus, the scroll and
  * the line under the mouse stay. The data: model.ts.
  */
-import { centerOf } from "@iso-engine/game/graph.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { sendPeopleStamp } from "../../../../../../libs/web/gameUi/build/sendPeople.ts";
 import type { WindowDef, WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { button, row, tabBar } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { type Repair, runFix } from "../../../../../../libs/web/gameUi/repair.ts";
+import { type Repair, runFix } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { Keeper, type Town, type TownHooks } from "./common.ts";
 import { productionTab } from "./productionTab.ts";
 import { rankTab } from "./rankTab.ts";

@@ -3,16 +3,16 @@
  * the short sounds, the notes of the music and the continuous layers of the ambience.
  * Works with a live `AudioContext` and with an `OfflineAudioContext` (essai/son.ts).
  */
-import type { Note } from "./arrange.ts";
+import type { Note } from "./music/arrange.ts";
 import type { ClipName } from "./catalog.ts";
-import type { Plan } from "./piece.ts";
-import type { Tone } from "./effects.ts";
-import type { Clip } from "./render.ts";
-import { makeSamples } from "./samples.ts";
-import { PieceStage } from "./stage.ts";
-import { hertz } from "./theme.ts";
-import type { Tones } from "./tones.ts";
-import { playNote, VOICES } from "./voices.ts";
+import type { Plan } from "./music/piece.ts";
+import type { Tone } from "./effects/effects.ts";
+import type { Clip } from "./render/render.ts";
+import { makeSamples } from "./render/samples.ts";
+import { PieceStage } from "./music/stage.ts";
+import { hertz } from "./music/theme.ts";
+import type { Tones } from "./music/tones.ts";
+import { playNote, VOICES } from "./music/voices.ts";
 
 export type Bus = "music" | "ambience" | "effects" | "interface";
 export const BUSES: readonly Bus[] = ["music", "ambience", "effects", "interface"];

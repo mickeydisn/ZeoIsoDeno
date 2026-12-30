@@ -1,7 +1,7 @@
 /** People without work who help by themselves (lively.ts), and nothing of it in a game that does not ask for it. */
 import { assert, assertEquals } from "@std/assert";
-import { livelyRules } from "../lively.ts";
-import { parse, serialize } from "../save.ts";
+import { livelyRules } from "../people/lively.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { GameState } from "../types.ts";
 import { arbreRules, harness } from "./arbre.ts";
 import { plants } from "./hameau.ts";

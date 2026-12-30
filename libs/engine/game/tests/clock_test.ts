@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { clockOf, clockText, lightHour, regrowFactor, sunText, sunTimes } from "../clock.ts";
+import { clockOf, clockText, lightHour, regrowFactor, sunText, sunTimes } from "../day/clock.ts";
 import { DEFAULT_SETTINGS } from "../rules.ts";
-import { parse } from "../save.ts";
+import { parse } from "../saves/save.ts";
 
 const c = DEFAULT_SETTINGS;
 const day = c.dayMinutes * 60;

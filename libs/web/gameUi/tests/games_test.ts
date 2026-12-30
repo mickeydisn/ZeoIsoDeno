@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { games } from "../games.ts";
-import { GameSession, saveKey, type Store } from "../session.ts";
+import { games } from "../games/games.ts";
+import { GameSession, saveKey, type Store } from "../games/session.ts";
 import { rules } from "../../../engine/game/tests/helpers.ts";
 
 const memory = (): Store & { data: Map<string, string> } => {

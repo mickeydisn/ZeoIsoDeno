@@ -8,9 +8,9 @@
  * Pure and small: the reducer (state.ts) turns a refusal into the player's message, and frees the
  * citizen of a building that was switched off.
  */
-import { overAge, sharedStacks, STORE_STACK, stacksTotal, stacksUsed } from "./stacks.ts";
-import { buildOf } from "./rulesLookup.ts";
-import { tableBuilds } from "./tableWork.ts";
+import { overAge, sharedStacks, STORE_STACK, stacksTotal, stacksUsed } from "./goods/stacks.ts";
+import { buildOf } from "./rules/lookup.ts";
+import { tableBuilds } from "./work/tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** The roles where a citizen works (they can be switched off and given a priority). */

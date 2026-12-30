@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { recheckLinks, stepTowns } from "../towns.ts";
-import { parse } from "../save.ts";
+import { recheckLinks, stepTowns } from "../towns/towns.ts";
+import { parse } from "../saves/save.ts";
 import { game, rules } from "./worldFixture.ts";
 import type { Ctx } from "../ctx.ts";
 import type { GameState, WorldView } from "../types.ts";

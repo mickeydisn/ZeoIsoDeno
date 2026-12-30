@@ -1,8 +1,8 @@
 /** Every model a game of the real rules can show has its iso sheet (apps/asset-voxel-building/tools/bakeSheets.ts). */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { SPECIALITY } from "../../../libs/engine/game/townLife.ts";
-import { townPlan } from "../../../libs/engine/game/townPlan.ts";
+import { SPECIALITY } from "../../../libs/engine/game/towns/townLife.ts";
+import { townPlan } from "../../../libs/engine/game/towns/townPlan.ts";
 import { modelOf } from "../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { PLACEABLES } from "../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
@@ -24,7 +24,7 @@ const modelsOf = (def: (typeof rules & object)["builds"][number]): string[] => [
   ...(def.salvage && PLACEABLES.some((p) => p.id === def.id) ? [def.id] : []),
 ];
 
-/** Everything the towns put down, at every size, speciality and choice (libs/engine/game/townPlan.ts). */
+/** Everything the towns put down, at every size, speciality and choice (libs/engine/game/towns/townPlan.ts). */
 function townBuilds(): Set<string> {
   const out = new Set<string>();
   for (const biome of Object.keys(SPECIALITY)) {

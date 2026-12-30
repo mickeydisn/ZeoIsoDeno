@@ -1,5 +1,5 @@
 /** A pile put up beside a dry workshop, to be its larder (act/larders.ts gives it its orders). */
-import { STORE_STACK } from "../../stacks.ts";
+import { STORE_STACK } from "../../goods/stacks.ts";
 import type { Act } from "../act/option.ts";
 import { isLarder, type Want } from "../know/dry.ts";
 import { HABITS } from "../know/habits.ts";

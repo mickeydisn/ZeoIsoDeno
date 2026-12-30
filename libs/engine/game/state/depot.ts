@@ -1,16 +1,16 @@
 /** The depots: deposits and takes of the items of a building (moved from state.ts). */
 
-import { inCapOf } from "../workshopStock.ts";
-import { ageWhy, roomFor as storeRoom, takes } from "../stacks.ts";
-import { intakeOf } from "../tableWork.ts";
-import { growDeposit } from "../growing.ts";
+import { inCapOf } from "../goods/workshopStock.ts";
+import { ageWhy, roomFor as storeRoom, takes } from "../goods/stacks.ts";
+import { intakeOf } from "../work/tableWork.ts";
+import { growDeposit } from "../growing/growing.ts";
 import type { Ctx } from "../ctx.ts";
-import { add, count, remove, room } from "../inventory.ts";
-import { reachTo } from "../graph.ts";
-import { buildOf, itemOf, nameOf } from "../rulesLookup.ts";
-import { amountOf, depotRoom } from "../piles.ts";
+import { add, count, remove, room } from "../goods/inventory.ts";
+import { reachTo } from "../roads/graph.ts";
+import { buildOf, itemOf, nameOf } from "../rules/lookup.ts";
+import { amountOf, depotRoom } from "../goods/piles.ts";
 import { finite, placedOf, Refusal } from "../common.ts";
-import { padRoom } from "../ending.ts";
+import { padRoom } from "../goals/ending.ts";
 
 // ---------- depot ----------
 

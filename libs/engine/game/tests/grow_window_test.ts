@@ -2,13 +2,13 @@
 import { assert, assertEquals } from "@std/assert";
 import { readOldHousesText } from "./oldHouses.ts";
 import { wantedOf } from "../conf.ts";
-import { growMissing } from "../growPay.ts";
-import { growFinal } from "../growLimits.ts";
+import { growMissing } from "../growing/pay.ts";
+import { growFinal } from "../growing/limits.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { levelOffer } from "../upgrade.ts";
-import { bedsOf } from "../effects.ts";
+import { levelOffer } from "../sites/upgrade.ts";
+import { bedsOf } from "../research/effects.ts";
 import type { Action, GameState, Placed } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readOldHousesText()));

@@ -3,12 +3,12 @@
  * The small map that follows the player (the view, from the sky): he stays in the middle and the land slides under him
  * (landSheet.ts). Three zooms, kept. A click opens the big map.
  */
-import { homeOf } from "@iso-engine/game/fog.ts";
+import { homeOf } from "@iso-engine/game/land/fog.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { button as kitButton } from "../kit/pieces.ts";
-import { gameStore } from "../packedStore.ts";
-import type { GameScene } from "../play/scene.ts";
+import { gameStore } from "../games/packedStore.ts";
+import type { GameScene } from "../play/world/scene.ts";
 import { drawDots, drawFrame, drawPlace, drawPlayer, drawSign, TOWN_FOLK } from "./followMarks.ts";
 import { fit, groundUnder, nextZoom, toMap, ZOOMS, zoomOf } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";

@@ -1,5 +1,5 @@
 /**
- * Raw cost and estimated length of each age, from the real rules (libs/engine/game/chain.ts).
+ * Raw cost and estimated length of each age, from the real rules (libs/engine/game/work/chain.ts).
  *
  *   deno run -A --no-lock apps/game-rules/tools/balance.ts
  *
@@ -7,8 +7,8 @@
  * of each of its producing buildings (one for the others). The estimate is a simple one: 60 % of the
  * village produces, the rest carries and builds; then the monument is put up.
  */
-import { rawCost } from "../../../libs/engine/game/chain.ts";
-import { launchNeeds } from "../../../libs/engine/game/ending.ts";
+import { rawCost } from "../../../libs/engine/game/work/chain.ts";
+import { launchNeeds } from "../../../libs/engine/game/goals/ending.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { BuildDef, Rules, Stack } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** What the clicks of the window of a composed building ask of the game, and what its tab of trains asks of the page. */
 import type { Placed } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
-import type { GrowChoice } from "../../play/growChoice.ts";
-import type { StationPlace } from "../../play/stationPlace.ts";
+import type { GrowChoice } from "../../play/growing/growChoice.ts";
+import type { StationPlace } from "../../play/things/stationPlace.ts";
 import { buttonClick, type ClickHost } from "./clicks.ts";
 import { addUnit, dropUnit } from "./growOrder.ts";
 import { monoSend } from "../trains/shared.ts";

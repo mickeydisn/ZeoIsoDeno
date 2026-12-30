@@ -7,10 +7,10 @@
  *   deno test -A apps/game-rules/tests/pay_for_real_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "@iso-engine/game/inventory.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { CRAFTS } from "@iso-engine/game/sailing.ts";
+import { CRAFTS } from "@iso-engine/game/water/sailing.ts";
 import type { Action, Rules, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { reachAt } from "./reach.ts";

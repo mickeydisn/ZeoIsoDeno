@@ -1,5 +1,5 @@
 import { h } from "../../dom.ts";
-import { saveIdKey, saveKey } from "../session.ts";
+import { saveIdKey, saveKey } from "../games/session.ts";
 import { newGameScreen } from "../start/newGameScreen.ts";
 import { landPicker } from "../start/landPicker.ts";
 import { readLook, writeLook } from "../start/heroLook.ts";

@@ -2,12 +2,12 @@
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { Ctx } from "../ctx.ts";
-import { load } from "../loading.ts";
+import { load } from "../carriers/loading.ts";
 import { serveMono } from "../mono/cargo.ts";
 import type { Mono, MonoOrder, MonoTrain } from "../mono/types.ts";
 import { checkRules } from "../rules.ts";
 import { newGame } from "../state.ts";
-import { postRoom } from "../transport.ts";
+import { postRoom } from "../carriers/transport.ts";
 import type { Citizen, Placed } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));

@@ -6,9 +6,9 @@
 import { projectModel, renderMesh } from "../../../asset/voxelEnv/render.ts";
 import { facesToMesh } from "../../../asset/voxelEnv/stylize.ts";
 import { DIR_TURNS, TILE_ISO } from "../../../iso/tileForm.ts";
-import type { OutpostSpec } from "../../../game/worldTypes.ts";
-import { groundAround } from "../../../game/groundSets.ts";
-import { COATS } from "../../../game/terraform.ts";
+import type { OutpostSpec } from "../../../game/types/world.ts";
+import { groundAround } from "../../../game/land/groundSets.ts";
+import { COATS } from "../../../game/land/terraform.ts";
 import type { Raster } from "../../../raster/raster.ts";
 import { outpostLayout } from "../../building/grow/outposts/outpostGraph.ts";
 import { OUTPOSTS, type OutpostPeople } from "../../building/grow/outposts/outpostConfig.ts";

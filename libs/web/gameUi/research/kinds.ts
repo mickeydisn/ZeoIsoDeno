@@ -3,9 +3,9 @@
  * whether it is part of a quarter (groups.ts). And what it gives: beds, work, room for goods, or a boost of one quarter or
  * of the whole city, read from what its buildings, pieces and effects do, never by id. The same words on a tile, the legend and the panel.
  */
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
-import { growKindWalk } from "../buildPictures.ts";
+import { growKindWalk } from "../pictures/buildPictures.ts";
 import { homeOf, quarterBuild } from "./pieces.ts";
 
 export type Brings = "building" | "path" | "better";

@@ -1,9 +1,9 @@
 import { assert, assertEquals } from "@std/assert";
-import { ageOf } from "@iso-engine/game/research.ts";
+import { ageOf } from "@iso-engine/game/research/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readBuildings } from "../../../server/building/buildings.ts";
-import { knowConfigs } from "../growPictures.ts";
-import { openOf } from "@iso-engine/game/courts.ts";
+import { knowConfigs } from "../pictures/growPictures.ts";
+import { openOf } from "@iso-engine/game/people/courts.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
@@ -14,8 +14,8 @@ import { givesOf, givesOfKind, isCityWide, kindOf, kindOfPiece, MARKS } from "..
 import { homeOf, isMonument, isThing, isYard, pieceOf, placeOf, quarterPieces, researchPiece, sameKind } from "../research/pieces.ts";
 import { COLUMNS, panelOf, panelOfBuild, PANELS } from "../research/panels.ts";
 import { CARD_GAP, type Box, type Cards, quarterBuild, SIZES, treeCards, treePlan } from "../research/treeLayout.ts";
-import { boxOf, directParents, piecesOf, unlockedBy } from "../researchTree.ts";
-import { frameAge } from "../treeView.ts";
+import { boxOf, directParents, piecesOf, unlockedBy } from "../research/window/researchTree.ts";
+import { frameAge } from "../research/window/treeView.ts";
 import { shortName } from "../research/map.ts";
 import { cap } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 import { drawingsOf } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";

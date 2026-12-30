@@ -27,8 +27,8 @@
         "documents/refonte-ages/regles/stockage.json",
         "documents/refonte-ages/regles/choix_monuments.json",
         "libs/server/rules/gameRules.ts",
-        "libs/engine/game/rulesFormat.ts",
-        "libs/engine/game/rulesChecks.ts",
+        "libs/engine/game/rules/format.ts",
+        "libs/engine/game/rules/checks.ts",
         "iso-config/game-rules"
       ],
       "tasks": [
@@ -63,8 +63,8 @@
           "where": [
             "agent-tools/refonte-ages/modifier.ts",
             "iso-config/game-rules",
-            "libs/engine/game/rulesFormat.ts",
-            "libs/engine/game/rulesChecks.ts",
+            "libs/engine/game/rules/format.ts",
+            "libs/engine/game/rules/checks.ts",
             "libs/engine/game/types/rules.ts",
             "libs/server/rules/gameRules.ts"
           ]
@@ -99,16 +99,16 @@
       "ideas": [],
       "nextStep": "Faire passer d’âge avec un bloc fini. Une seule vérification, à la fin du lot.",
       "where": [
-        "libs/engine/game/building.ts",
-        "libs/engine/game/ageGoal.ts",
-        "libs/engine/game/growing.ts",
+        "libs/engine/game/sites/building.ts",
+        "libs/engine/game/goals/ageGoal.ts",
+        "libs/engine/game/growing/growing.ts",
         "documents/refonte-ages/regles/accueil.json",
         "documents/refonte-ages/regles/quartiers.json",
-        "libs/engine/game/growTypes.ts",
-        "libs/engine/game/growLimits.ts",
+        "libs/engine/game/growing/types.ts",
+        "libs/engine/game/growing/limits.ts",
         "documents/refonte-ages/quartiers.html",
         "documents/refonte-ages/regles/stockage.json",
-        "libs/engine/game/stacks.ts"
+        "libs/engine/game/goods/stacks.ts"
       ],
       "tasks": [
         {
@@ -118,9 +118,9 @@
           "detail": "Chaque étape a son prix. Le bloc fini fait changer d’âge, et le jeu dit ce qu’il manque.",
           "effort": "M",
           "where": [
-            "libs/engine/game/building.ts",
-            "libs/engine/game/growing.ts",
-            "libs/engine/game/ageGoal.ts"
+            "libs/engine/game/sites/building.ts",
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/goals/ageGoal.ts"
           ]
         },
         {
@@ -130,9 +130,9 @@
           "detail": "Une cour ouvre 2 blocs utiles, une grande place 4. Deux branches voisines par quartier ; dès l’âge 5, un porche ouvre la seconde. Un bloc peut en ouvrir un autre. Une mine se pose sur son gisement, un quai ou une roue au bord de l’eau.",
           "effort": "L",
           "where": [
-            "libs/engine/game/growing.ts",
-            "libs/engine/game/growLimits.ts",
-            "libs/engine/game/quarterGround.ts"
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/growing/limits.ts",
+            "libs/engine/game/quarters/ground.ts"
           ]
         },
         {
@@ -142,9 +142,9 @@
           "detail": "Bonus pour le quartier, ses habitants ou toute la ville, avec un plafond ; récolte, mines et ferme comprises. Maison en retard d’un âge, décor ou repos absents : jusqu’à −50 %.",
           "effort": "M",
           "where": [
-            "libs/engine/game/effects.ts",
-            "libs/engine/game/needs.ts",
-            "libs/engine/game/harvest.ts"
+            "libs/engine/game/research/effects.ts",
+            "libs/engine/game/people/needs.ts",
+            "libs/engine/game/work/harvest.ts"
           ]
         },
         {
@@ -154,7 +154,7 @@
           "detail": "Une liste d’objets par réserve. Quand rien n’accepte un objet, nommer la réserve à bâtir.",
           "effort": "S",
           "where": [
-            "libs/engine/game/stacks.ts"
+            "libs/engine/game/goods/stacks.ts"
           ]
         }
       ]
@@ -178,11 +178,11 @@
       "nextStep": "Faire arriver des familles à la fin d’une étape. Une seule vérification, à la fin du lot.",
       "where": [
         "documents/refonte-ages/regles/rythme.json",
-        "libs/engine/game/arrivals.ts",
-        "libs/engine/game/research.ts",
+        "libs/engine/game/people/arrivals.ts",
+        "libs/engine/game/research/research.ts",
         "documents/refonte-ages/boucle.html",
         "documents/refonte-ages/regles/choix_monuments.json",
-        "libs/engine/game/effects.ts",
+        "libs/engine/game/research/effects.ts",
         "documents/refonte-ages/index.html"
       ],
       "tasks": [
@@ -193,9 +193,9 @@
           "detail": "Elle demande de 12 % à 80 % des nouveaux habitants de l’âge. Elle amène 3 à 40 personnes et ouvre des recherches, jamais celles dont le monument a besoin.",
           "effort": "M",
           "where": [
-            "libs/engine/game/building.ts",
-            "libs/engine/game/arrivals.ts",
-            "libs/engine/game/research.ts"
+            "libs/engine/game/sites/building.ts",
+            "libs/engine/game/people/arrivals.ts",
+            "libs/engine/game/research/research.ts"
           ]
         },
         {
@@ -206,9 +206,9 @@
           "effort": "M",
           "where": [
             "documents/refonte-ages/regles/choix_monuments.json",
-            "libs/engine/game/save.ts",
+            "libs/engine/game/saves/save.ts",
             "libs/engine/game/types/state.ts",
-            "libs/engine/game/effects.ts"
+            "libs/engine/game/research/effects.ts"
           ]
         },
         {
@@ -218,8 +218,8 @@
           "detail": "Deux blocs d’un geste à l’âge 2, trois ensuite. À l’âge 4, un quartier s’enregistre et se recopie ; il se remplit après les commandes du joueur. Les arbres repoussent plus vite dès l’âge 5.",
           "effort": "M",
           "where": [
-            "libs/engine/game/growing.ts",
-            "libs/engine/game/nourriture.ts"
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/day/nourriture.ts"
           ]
         }
       ]
@@ -312,7 +312,7 @@
         "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
         "libs/web/gameUi/research/ageModel.ts",
         "libs/web/gameUi/research/ageProgress.ts",
-        "libs/web/gameUi/choiceCard.ts"
+        "libs/web/gameUi/windows/choiceCard.ts"
       ],
       "tasks": [
         {
@@ -324,7 +324,7 @@
           "where": [
             "apps/game-iso2/web/js/ui/dialogs/growImprove.ts",
             "apps/game-iso2/web/js/ui/dialogs/siteView.ts",
-            "libs/web/gameUi/choiceCard.ts"
+            "libs/web/gameUi/windows/choiceCard.ts"
           ]
         },
         {
@@ -354,7 +354,7 @@
             "apps/game-iso2/web/js/ui/dialogs/homeTab.ts",
             "apps/game-iso2/web/js/ui/dialogs/filtersTab.ts",
             "apps/game-iso2/web/js/ui/dialogs/inventoryTab.ts",
-            "libs/web/gameUi/alerts.ts",
+            "libs/web/gameUi/messages/alerts.ts",
             "apps/game-iso2/web/js/ui/hud/alertsBlock.ts"
           ]
         },
@@ -369,8 +369,8 @@
             "apps/game-iso2/web/js/ui/dialogs/siteView.ts",
             "libs/web/gameUi/research/ageModel.ts",
             "libs/web/gameUi/research/ageProgress.ts",
-            "libs/web/gameUi/researchWindow.ts",
-            "libs/web/gameUi/moments.ts"
+            "libs/web/gameUi/research/window/researchWindow.ts",
+            "libs/web/gameUi/messages/moments.ts"
           ]
         },
         {
@@ -380,7 +380,7 @@
           "detail": "Deux cartes, sans bloquer la partie. Les bonus déjà choisis se revoient dans la fenêtre Ville.",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/choiceCard.ts",
+            "libs/web/gameUi/windows/choiceCard.ts",
             "apps/game-iso2/web/js/ui/town/townWindow.ts"
           ]
         },
@@ -482,8 +482,8 @@
       "ideas": [],
       "nextStep": "Un quartier d’exemple de l’âge 7, à valider.",
       "where": [
-        "libs/engine/game/ending.ts",
-        "libs/engine/game/growing.ts",
+        "libs/engine/game/goals/ending.ts",
+        "libs/engine/game/growing/growing.ts",
         "documents/refonte-ages/regles/age7_contemporain.json",
         "libs/web/gameUi/launch/endScreen.ts",
         "libs/web/gameUi/menus/flow.ts",
@@ -508,8 +508,8 @@
           "detail": "Moteurs, coque, cabine, réservoirs : chacun demande le précédent. Elle part quand les réservoirs sont pleins.",
           "effort": "M",
           "where": [
-            "libs/engine/game/growing.ts",
-            "libs/engine/game/ending.ts"
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/goals/ending.ts"
           ]
         },
         {
@@ -519,9 +519,9 @@
           "detail": "Tu pars, la ville continue. Corriger les phrases d’ouverture de secours, retirer le code des pièces et leur dessin sur la carte.",
           "effort": "M",
           "where": [
-            "libs/engine/game/parts.ts",
-            "libs/engine/game/ending.ts",
-            "libs/engine/game/book.ts",
+            "libs/engine/game/goals/parts.ts",
+            "libs/engine/game/goals/ending.ts",
+            "libs/engine/game/goals/book.ts",
             "libs/web/gameUi/launch/endScreen.ts",
             "libs/web/gameUi/launch/launchData.ts",
             "libs/web/gameUi/menus/flow.ts",
@@ -548,9 +548,9 @@
       "ideas": [],
       "nextStep": "Rien pour l’instant.",
       "where": [
-        "libs/engine/game/townTransport.ts",
-        "libs/engine/game/links.ts",
-        "libs/engine/game/towns.ts"
+        "libs/engine/game/towns/townTransport.ts",
+        "libs/engine/game/roads/links.ts",
+        "libs/engine/game/towns/towns.ts"
       ],
       "tasks": [
         {
@@ -560,7 +560,7 @@
           "detail": "",
           "effort": "M",
           "where": [
-            "libs/engine/game/townTransport.ts",
+            "libs/engine/game/towns/townTransport.ts",
             "documents/refonte-ages/regles/age5_caravanes_machines.json"
           ]
         },

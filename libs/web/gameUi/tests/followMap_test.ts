@@ -1,7 +1,7 @@
 /** The numbers of the map that follows the player (map/followMath.ts). */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import type { Placed } from "@iso-engine/game/types.ts";
-import { areaSize, revealed, sight } from "@iso-engine/game/fog.ts";
+import { areaSize, revealed, sight } from "@iso-engine/game/land/fog.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 import { toLand, toScreen } from "@iso-engine/iso/view.ts";
 import { fit, footprint, fromMap, groundColor, groundUnder, landOf, marksOf, nextZoom, onEdge, oreColor, plateKey, toMap, zoomOf } from "../map/followMath.ts";

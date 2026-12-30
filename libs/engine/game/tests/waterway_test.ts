@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { findWaterway } from "../waterway.ts";
+import { findWaterway } from "../water/waterway.ts";
 import type { Point } from "../types.ts";
 
 /** A map drawn in text: "~" is water; `at` reads it. */

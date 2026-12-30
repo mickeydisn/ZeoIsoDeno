@@ -1,7 +1,7 @@
 /** A low bridge is one flat deck, over the water and level with its banks; a line that joins it digs nothing down to the river bed. */
 import { assertEquals } from "@std/assert";
-import { lowDeck } from "../deck.ts";
-import { gradeLandOf, gradeLine } from "../grade.ts";
+import { lowDeck } from "../water/deck.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
 import type { GameState, Point } from "../types.ts";
 
 const line = (x0: number, x1: number, y = 0): Point[] => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }));

@@ -1,10 +1,10 @@
 /** The tutorial played step by step by the engine: at each step the gesture it asks for is made, and it moves on. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { guide, STEPS, WALK } from "../../../libs/web/gameUi/tutorial.ts";
+import { guide, STEPS, WALK } from "../../../libs/web/gameUi/messages/tutorial.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
-import { growMissing } from "../../../libs/engine/game/growPay.ts";
+import { growMissing } from "../../../libs/engine/game/growing/pay.ts";
 import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";

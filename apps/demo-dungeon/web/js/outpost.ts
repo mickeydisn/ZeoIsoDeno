@@ -2,7 +2,7 @@
  * An outpost (a mission) as a scene the page can pack, like that of a dungeon: the drawing of the game
  * (voxelBuilding/places/outpostScene.ts) on a ground of its people, with its relief. Nobody fights there: one only walks. Pure.
  */
-import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/groundSets.ts";
+import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/land/groundSets.ts";
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import { outpostGrowthOf, STEPS, untilShut } from "./growths.ts";

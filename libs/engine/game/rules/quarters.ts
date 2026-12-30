@@ -1,8 +1,8 @@
 /** The rules of the quarters read from a rules file: blocks, sizes, stages and choices of the monuments (quarterTypes.ts). */
 import { isObject } from "../../core/json.ts";
-import type { GrowsDef } from "../growTypes.ts";
-import type { Reader } from "../rulesReader.ts";
-import type { ChoiceDef, KindBonus, KindRule, QuarterFamily, QuarterLevel, QuarterSettings } from "../quarterTypes.ts";
+import type { GrowsDef } from "../growing/types.ts";
+import type { Reader } from "./reader.ts";
+import type { ChoiceDef, KindBonus, KindRule, QuarterFamily, QuarterLevel, QuarterSettings } from "../quarters/types.ts";
 import type { Rules, UnlockDef } from "../types.ts";
 
 const ROLES = ["court", "bonus", "key", "decor", "rest", "monument"] as const;

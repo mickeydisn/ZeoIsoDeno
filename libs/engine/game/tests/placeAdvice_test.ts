@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { joinTiles, linkTiles, noPathNear } from "../placeAdvice.ts";
-import { route } from "../graph.ts";
+import { joinTiles, linkTiles, noPathNear } from "../sites/placeAdvice.ts";
+import { route } from "../roads/graph.ts";
 import type { BuildDef, GameState, Rules } from "../types.ts";
 
 const state = (paths: Record<string, string>) => ({ paths }) as unknown as GameState;

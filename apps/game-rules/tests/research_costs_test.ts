@@ -5,7 +5,7 @@
  *   deno test -A apps/game-rules/tests/research_costs_test.ts
  */
 import { assertEquals } from "@std/assert";
-import { ageOf, ancestorsOf } from "@iso-engine/game/research.ts";
+import { ageOf, ancestorsOf } from "@iso-engine/game/research/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { buildModel, key } from "@iso-engine/game/rulesAnalysis/reach.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";

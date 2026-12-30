@@ -7,7 +7,7 @@ import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type K
 import { AROUND, type OutpostStage } from "../outpost.ts";
 import { stepsOf } from "../growths.ts";
 import { HAUL_PLACES, haulFamily, lastOf, type HaulId } from "./places.ts";
-import { key } from "@iso-engine/game/tileKeys.ts";
+import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 /** Something one works with: all its tiles, how high it stands. */
 export interface House { kind: string; cells: { x: number; y: number }[]; top: number }

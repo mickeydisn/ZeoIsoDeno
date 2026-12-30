@@ -1,7 +1,7 @@
 /** What a home is now: its people, its beds, and who would have to leave. */
-import { evictions, lodgedAt } from "@iso-engine/game/homes.ts";
+import { evictions, lodgedAt } from "@iso-engine/game/people/homes.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { bedsOf } from "@iso-engine/game/effects.ts";
+import { bedsOf } from "@iso-engine/game/research/effects.ts";
 
 export interface HomeView {
   /** The people it houses, the beds left open, all its beds. */

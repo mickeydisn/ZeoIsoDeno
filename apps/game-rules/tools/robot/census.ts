@@ -3,15 +3,15 @@
  * waited for, what is around them), the round of the carriers, a sheet for each quarter, and what the town hall knows.
  * It only watches: a look every few seconds of the game, added to their own memory (memory.ts).
  */
-import { clockOf } from "../../../../libs/engine/game/clock.ts";
-import { stateOf, type WorkerState } from "../../../../libs/engine/game/crewShown.ts";
-import { routeBetween, spanBetween } from "../../../../libs/engine/game/links.ts";
+import { clockOf } from "../../../../libs/engine/game/day/clock.ts";
+import { stateOf, type WorkerState } from "../../../../libs/engine/game/people/crewShown.ts";
+import { routeBetween, spanBetween } from "../../../../libs/engine/game/roads/links.ts";
 import type { Ctx } from "../../../../libs/engine/game/ctx.ts";
-import { bedsOf } from "../../../../libs/engine/game/effects.ts";
-import { capacityOf } from "../../../../libs/engine/game/levels.ts";
+import { bedsOf } from "../../../../libs/engine/game/research/effects.ts";
+import { capacityOf } from "../../../../libs/engine/game/sites/levels.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
-import { explain, paceFactor, quarterLacks, quarterOfPlaced, walkFactor, workFactor } from "../../../../libs/engine/game/quarterBonus.ts";
-import { type ActionCode, meanTrip, moodOf } from "../../../../libs/engine/game/memory.ts";
+import { explain, paceFactor, quarterLacks, quarterOfPlaced, walkFactor, workFactor } from "../../../../libs/engine/game/quarters/bonus.ts";
+import { type ActionCode, meanTrip, moodOf } from "../../../../libs/engine/game/people/memory.ts";
 import type { BuildDef, Citizen, CitizenPhase, GameState, Placed, Point, Rules } from "../../../../libs/engine/game/types.ts";
 
 /** Seconds of game between two looks. */

@@ -110,7 +110,7 @@ Deno.test("cause : la réserve pleine dit de quoi elle est pleine (atelier, post
   assert(R.texts.reserve_full === undefined || !/Â(?!ge)/.test(R.texts.reserve_full));
 });
 
-import { flows } from "../flows.ts";
+import { flows } from "../goods/flows.ts";
 const await_flows = (s: GameState) => flows(s, R).buildings;
 
 Deno.test("cause : le stock est dans une réserve que rien ne relie à l'atelier, la cause le dit", () => {

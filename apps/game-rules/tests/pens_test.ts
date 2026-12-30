@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
-import { clockOf } from "@iso-engine/game/clock.ts";
-import { PEACE, stepWolves } from "@iso-engine/game/wolves.ts";
-import { herdFactor, stockPen } from "@iso-engine/game/herds.ts";
+import { clockOf } from "@iso-engine/game/day/clock.ts";
+import { PEACE, stepWolves } from "@iso-engine/game/day/wolves.ts";
+import { herdFactor, stockPen } from "@iso-engine/game/work/herds.ts";
 import { Refusal } from "@iso-engine/game/common.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

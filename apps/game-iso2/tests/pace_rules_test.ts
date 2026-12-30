@@ -1,9 +1,9 @@
 /** The shorter game of Iso game 2: every step is still there, the shared rules and age 1 do not change. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { PACE } from "../../../libs/engine/game/pace.ts";
+import { PACE } from "../../../libs/engine/game/day/pace.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 
 const text = await readGameText(), base = checkRules(JSON.parse(text)).rules, rules = isoRules(base);
 

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The wheel steps toward the pointer, a drag moves, two fingers pinch; the map behind hears none of it. */
-import type { View } from "../treeView.ts";
+import type { View } from "./window/treeView.ts";
 
 export interface Camera {
   readonly view: View;

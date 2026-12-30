@@ -4,9 +4,9 @@ import { lineOfTrain, orderOf } from "../../../../../../libs/engine/game/mono/ru
 import type { Mono, MonoLine, MonoOp, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import type { Action, GameState } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import type { StationPlace } from "../../play/stationPlace.ts";
+import type { StationPlace } from "../../play/things/stationPlace.ts";
 import { LINE_CSS, NO_LINE_CSS } from "./lineColours.ts";
 
 /** What a window of the trains asks of the page. */

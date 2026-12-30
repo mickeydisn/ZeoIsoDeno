@@ -5,7 +5,7 @@
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { serialize } from "@iso-engine/game/save.ts";
+import { serialize } from "@iso-engine/game/saves/save.ts";
 import type { Action } from "@iso-engine/game/types.ts";
 import { playthrough } from "../tools/playthrough.ts";
 import { replay } from "../tools/robot/proof.ts";

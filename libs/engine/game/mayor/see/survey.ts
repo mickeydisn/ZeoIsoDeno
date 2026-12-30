@@ -3,7 +3,7 @@
  * home, how near each raw thing is, and how much longer than a straight line the ways are. Read at each review
  * (daily.ts); the mayor's answers and the council's report use the same numbers.
  */
-import { newGraphIndex, routeSpan } from "../../graph.ts";
+import { newGraphIndex, routeSpan } from "../../roads/graph.ts";
 import type { Placed } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 

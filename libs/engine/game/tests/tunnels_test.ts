@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { cutUnder, hiddenTiles } from "../tunnels.ts";
+import { cutUnder, hiddenTiles } from "../roads/tunnels.ts";
 
 const line = (n: number) => Array.from({ length: n }, (_, x) => ({ x, y: 0 }));
 const under = (taken: number[], n = 8, max = 4) => {

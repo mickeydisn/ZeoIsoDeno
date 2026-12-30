@@ -2,12 +2,12 @@
  * What the plan is made from: the city as it stands and a copy of the land round the totem, taken piece by piece so that
  * the page may spread it over its pictures. It crosses to another thread as it is. Pure.
  */
-import { stocked } from "../limits.ts";
-import { sight } from "../fog.ts";
-import { tileKey } from "../graph.ts";
-import { bridgeCost } from "../paths.ts";
-import { isBelt } from "../roads.ts";
-import { buildOf, givesItem, harvestRuleFor } from "../rulesLookup.ts";
+import { stocked } from "../goods/limits.ts";
+import { sight } from "../land/fog.ts";
+import { tileKey } from "../roads/graph.ts";
+import { bridgeCost } from "../roads/paths.ts";
+import { isBelt } from "../roads/roads.ts";
+import { buildOf, givesItem, harvestRuleFor } from "../rules/lookup.ts";
 import { type Need, needsOf, patchView } from "../streets/patches.ts";
 import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";

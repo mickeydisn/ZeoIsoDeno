@@ -1,9 +1,9 @@
 import { h } from "../../dom.ts";
-import { type PageEntry, type PageWindow } from "../pageEntries.ts";
-import { foundIds } from "../livre.ts";
-import { TROUVAILLES } from "../livreDonnees.ts";
+import { type PageEntry, type PageWindow } from "./pageEntries.ts";
+import { foundIds } from "../book/livre.ts";
+import { TROUVAILLES } from "../book/livreDonnees.ts";
 import { gamesList } from "../start/gamesList.ts";
-import { autoKey } from "../saves.ts";
+import { autoKey } from "../games/saves.ts";
 import { type MenuCtx, type Modal } from "./context.ts";
 import { body, head } from "./pieces.ts";
 import { cols, note, plural } from "../kit/pieces.ts";

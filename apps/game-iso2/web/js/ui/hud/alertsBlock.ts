@@ -5,7 +5,7 @@
  * cause says its buildings and how to repair. A reached limit is no problem: amber, and alone it is no alarm.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { type Alert, alertDetail, alertsOf } from "../../../../../../libs/web/gameUi/alerts.ts";
+import { type Alert, alertDetail, alertsOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";

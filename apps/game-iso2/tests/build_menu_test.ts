@@ -5,7 +5,7 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { buildList } from "../../../libs/web/gameUi/build/buildList.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 import { type BuildMenu, buildModel, FAMILIES, lightSays } from "../web/js/ui/strips/buildModel.ts";
 import { BuildStrip, openBuilds, opener, wayTo } from "../web/js/ui/strips/buildStrip.ts";
 import { El, page } from "./stand_in_page.ts";

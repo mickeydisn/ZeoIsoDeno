@@ -1,6 +1,6 @@
 /** The player's hands at a workshop (handHelp.ts), and nothing of it in a game that does not ask for it. */
 import { assert, assertEquals } from "@std/assert";
-import { HAND_HELP, withHandHelp } from "../handHelp.ts";
+import { HAND_HELP, withHandHelp } from "../work/handHelp.ts";
 import type { GameState } from "../types.ts";
 import { arbreRules, harness } from "./arbre.ts";
 

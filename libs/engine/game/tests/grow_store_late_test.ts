@@ -4,12 +4,12 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
-import { growRoom } from "../growRoom.ts";
-import { capacityByAge, capacityOf } from "../levels.ts";
+import { growRoom } from "../growing/room.ts";
+import { capacityByAge, capacityOf } from "../sites/levels.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed } from "../types.ts";
-import { growCost, merged, unitsOf } from "../growLookup.ts";
+import { growCost, merged, unitsOf } from "../growing/lookup.ts";
 
 const real = checkRules(JSON.parse(await readGameText())).rules;
 // every kind in one storage, to grow and take back each: the places and branches of a quarter have their own tests

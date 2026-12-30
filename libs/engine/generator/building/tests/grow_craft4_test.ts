@@ -1,6 +1,6 @@
 /** The growing works of age 4: their halls join, every way leads somewhere (its files, its pictures: quarters_test.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { isWayTile } from "../../../game/courts.ts";
+import { isWayTile } from "../../../game/people/courts.ts";
 import { FAMILIES } from "../grow/quarters/quarters.ts";
 import { grow } from "../grow/grow.ts";
 import { isSail, SAILS, sailsOver } from "../grow/sails.ts";

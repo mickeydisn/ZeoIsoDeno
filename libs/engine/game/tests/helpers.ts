@@ -3,7 +3,7 @@
  * camp (hut, post, depot, a path) to test the citizens.
  * The tests read their own fixture (tests/fixtures/rules.json), never the real config (rule R1).
  */
-import { add } from "../inventory.ts";
+import { add } from "../goods/inventory.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameEvent, GameState, Point, WorldView } from "../types.ts";

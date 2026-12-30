@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
 import type { Action, GameState } from "../types.ts";
 import { act, camp, give, pass, refused, rules } from "./helpers.ts";

@@ -1,9 +1,9 @@
 /** What the iso interface asks of the page, on top of the handlers of gameUi's `Hud`. All optional: what is not given has no button. */
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import type { IconName } from "../../../../../libs/web/gameUi/kit/icons.ts";
 import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
-import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
+import type { MonoUse } from "../../../../../libs/web/gameUi/play/tools/monoTool.ts";
 
 export type { Say };
 
@@ -18,7 +18,7 @@ export interface TrainsShown {
 }
 
 /** One floating setting of the tool in hand. */
-import type { GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
+import type { GroundTool } from "../../../../../libs/engine/game/work/toolKinds.ts";
 
 export interface HandButton {
   id: string;

@@ -1,16 +1,16 @@
 /**
  * The first blocks of a rules file: settings, ages, items, recipes and harvest (checked in this order by rules.ts).
  */
-import { PATH_ORDER, type PathKinds } from "../roads.ts";
+import { PATH_ORDER, type PathKinds } from "../roads/roads.ts";
 import type { RulesCtx } from "./context.ts";
-import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../toolKinds.ts";
+import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../work/toolKinds.ts";
 import { isObject } from "../../core/json.ts";
-import { checkMachineSettings } from "../rulesMachines.ts";
+import { checkMachineSettings } from "./machines.ts";
 import { type AgeDef, type HarvestRule, type ItemDef, type Recipe, type Stack } from "../types.ts";
-import { lifeSettings } from "../lifeRules.ts";
-import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
+import { lifeSettings } from "./life.ts";
+import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { quarterSettings } from "./quarters.ts";
-import type { TradeSettings } from "../tradeTypes.ts";
+import type { TradeSettings } from "../trade/types.ts";
 import type { MonoSettings } from "../mono/types.ts";
 
 /** The kinds of path as listed (PATH_ORDER), whatever the order of the age files. */

@@ -2,14 +2,14 @@
  * The doors of the "World" systems for state.ts: one for the actions, one for the time.
  */
 import type { Ctx } from "./ctx.ts";
-import { launch, stepEnding } from "./ending.ts";
-import { fogOn, homeOf, stepFog } from "./fog.ts";
-import { cargoFlight, stepPlanet, travel } from "./planets.ts";
-import { trade } from "./neighbours.ts";
-import { choose, sendPeople, stepVillages } from "./settlers.ts";
-import { setRoute, stepTrade, traceRoad } from "./tradeRoutes.ts";
-import { findPart } from "./parts.ts";
-import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
+import { launch, stepEnding } from "./goals/ending.ts";
+import { fogOn, homeOf, stepFog } from "./land/fog.ts";
+import { cargoFlight, stepPlanet, travel } from "./land/planets.ts";
+import { trade } from "./trade/neighbours.ts";
+import { choose, sendPeople, stepVillages } from "./towns/settlers.ts";
+import { setRoute, stepTrade, traceRoad } from "./trade/routes.ts";
+import { findPart } from "./goals/parts.ts";
+import { foundTown, makeLink, stepTowns, unlink } from "./towns/towns.ts";
 import type { Action, Why } from "./types.ts";
 
 /** A refusal, null when done, or undefined when the action is not one of the world. */

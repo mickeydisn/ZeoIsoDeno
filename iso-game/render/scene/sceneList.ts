@@ -1,10 +1,10 @@
 /** The things the page asked to draw, kept by kind. */
 import type { SceneChange, SceneItems, SceneMark, SceneMood, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
-import { turnedItems, turnedMood, turnedThing } from "./turned.ts";
+import { turnedItems, turnedMood, turnedThing } from "./camera/turned.ts";
 import type { Moving } from "@iso-game/protocol/sceneMotion.ts";
-import type { GroundPictures } from "./groundPictures.ts";
-import type { Cell } from "./sheets.ts";
-import { Roofs } from "./roofs.ts";
+import type { GroundPictures } from "./ground/groundPictures.ts";
+import type { Cell } from "./sheets/sheets.ts";
+import { Roofs } from "./light/roofs.ts";
 
 export interface SceneThingState extends Moving {
   s: SceneSprite;

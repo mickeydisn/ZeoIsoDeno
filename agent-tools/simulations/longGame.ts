@@ -19,12 +19,12 @@
  * `--resume` goes on from the last save of the folder.
  */
 import { basename, dirname } from "jsr:@std/path";
-import { ageOf } from "../../libs/engine/game/research.ts";
-import { stageLack } from "../../libs/engine/game/building.ts";
+import { ageOf } from "../../libs/engine/game/research/research.ts";
+import { stageLack } from "../../libs/engine/game/sites/building.ts";
 import type { Brain } from "../../libs/engine/game/mayor/brain.ts";
 import { hopeless } from "../../libs/engine/game/mayor/know/forecast.ts";
 import { tryHabits } from "../../libs/engine/game/mayor/know/habits.ts";
-import { currentObjective } from "../../libs/engine/game/objectives.ts";
+import { currentObjective } from "../../libs/engine/game/goals/objectives.ts";
 import { placesOf } from "../../libs/engine/game/conf.ts";
 import type { GameState, Stack } from "../../libs/engine/game/types.ts";
 import { checkpointOf, playthrough } from "../../apps/game-rules/tools/playthrough.ts";

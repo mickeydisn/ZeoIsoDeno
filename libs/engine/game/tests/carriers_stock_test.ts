@@ -1,13 +1,13 @@
 /** Workshop stocks of a quarter, the equipment of the carriers of a storage, food and sleep in the load (real rules). */
 import { assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { paceOf, vigourOf } from "../dayRules.ts";
-import { carryOf, takesOf } from "../effects.ts";
-import { livelyRules } from "../lively.ts";
+import { paceOf, vigourOf } from "../day/rules.ts";
+import { carryOf, takesOf } from "../research/effects.ts";
+import { livelyRules } from "../people/lively.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
-import { inCapOf } from "../workshopStock.ts";
+import { inCapOf } from "../goods/workshopStock.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const relay = rules.builds.find((b) => b.role === "relay")!;

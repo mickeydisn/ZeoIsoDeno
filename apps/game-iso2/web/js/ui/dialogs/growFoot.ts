@@ -3,17 +3,17 @@
  * The fixed foot of the window of a composed building: what is about to be taken down, then the unit of now with its
  * pieces and seconds, and those to come.
  */
-import { counted } from "../../../../../../libs/engine/game/growFree.ts";
+import { counted } from "../../../../../../libs/engine/game/growing/free.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { growMissing, growQueue, heldOf } from "@iso-engine/game/growPay.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
-import { orderWhy } from "@iso-engine/game/workshops.ts";
-import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
+import { growMissing, growQueue, heldOf } from "@iso-engine/game/growing/pay.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { nameOf, unlockOf } from "@iso-engine/game/rules/lookup.ts";
+import { orderWhy } from "@iso-engine/game/work/workshops.ts";
+import { inQuarter, quarterSays } from "@iso-engine/game/quarters/open.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
-import { bedsText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
-import type { GrowChoice } from "../../play/growChoice.ts";
+import { bedsText } from "../../../../../../libs/web/gameUi/messages/dwellerText.ts";
+import type { GrowChoice } from "../../play/growing/growChoice.ts";
 import { itemPicture, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar, button, cap, note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { GrowView } from "./growView.ts";

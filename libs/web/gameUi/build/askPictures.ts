@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /** One condition of the next rank as pictures: a person, a building or an item. */
-import type { Ask } from "@iso-engine/game/cityRules.ts";
-import { dwellerOf } from "@iso-engine/game/dwellers.ts";
+import type { Ask } from "@iso-engine/game/towns/cityRules.ts";
+import { dwellerOf } from "@iso-engine/game/people/dwellers.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
-import { buildIconUrl } from "../buildIcons.ts";
+import { buildIconUrl } from "../pictures/buildIcons.ts";
 import { iconUrl } from "../../itemIcons.ts";
 
 /** The pictures of what is asked. */

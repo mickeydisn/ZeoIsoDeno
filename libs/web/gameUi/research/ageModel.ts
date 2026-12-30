@@ -2,10 +2,10 @@
  * The state of the current age as its component shows it: the steps (researches, materials, the monument) and the one
  * thing to do now. Drawn by ageProgress.ts, from the engine's `ageGoal`. Pure.
  */
-import { ageGoal, type AgeGoal, type NeededItem, type NeededResearch } from "@iso-engine/game/ageGoal.ts";
-import { researchWait } from "@iso-engine/game/researchWait.ts";
-import { availableBuilds, nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { stageLack } from "@iso-engine/game/building.ts";
+import { ageGoal, type AgeGoal, type NeededItem, type NeededResearch } from "@iso-engine/game/goals/ageGoal.ts";
+import { researchWait } from "@iso-engine/game/research/researchWait.ts";
+import { availableBuilds, nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { stageLack } from "@iso-engine/game/sites/building.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { placeText, relayWords, waitText } from "./text.ts";
 

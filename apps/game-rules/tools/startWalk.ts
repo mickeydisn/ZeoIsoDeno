@@ -3,8 +3,8 @@
  * (dry point, then startSpot), round the water, to the plants that give enough of each. Reads nothing: the map
  * and the rules are given.
  */
-import { startSpot } from "@iso-engine/game/startSpot.ts";
-import { harvestRuleFor } from "@iso-engine/game/rulesLookup.ts";
+import { startSpot } from "@iso-engine/game/land/startSpot.ts";
+import { harvestRuleFor } from "@iso-engine/game/rules/lookup.ts";
 import type { Point, Rules } from "@iso-engine/game/types.ts";
 import { dryAt, dryPoint } from "@iso-engine/generator/map/lands/dryPoint.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";

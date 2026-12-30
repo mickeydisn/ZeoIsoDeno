@@ -1,8 +1,8 @@
 /** The stacks of a storage: room, what carriers bring, what is refused, older saves, what is in excess. */
 import { assert, assertEquals } from "@std/assert";
-import { amountOf } from "../piles.ts";
-import { parse, serialize } from "../save.ts";
-import { roomFor, stacksTotal, stacksUsed, storeLines } from "../stacks.ts";
+import { amountOf } from "../goods/piles.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { roomFor, stacksTotal, stacksUsed, storeLines } from "../goods/stacks.ts";
 import type { GameState } from "../types.ts";
 import { FIBRE } from "./hameau.ts";
 import { arbreRules, harness } from "./arbre.ts";

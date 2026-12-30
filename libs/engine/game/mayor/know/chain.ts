@@ -1,14 +1,14 @@
 /** What the chains are made of today: the mines that are dug out, what is waited for down to the raw things, the real pace of a trade. */
-import { reachOf } from "../../flows.ts";
-import { centerOf } from "../../graph.ts";
-import { extractorOf } from "../../levels.ts";
-import { POCKET } from "../../nourriture.ts";
+import { reachOf } from "../../goods/flows.ts";
+import { centerOf } from "../../roads/graph.ts";
+import { extractorOf } from "../../sites/levels.ts";
+import { POCKET } from "../../day/nourriture.ts";
 import type { BuildDef, Placed } from "../../types.ts";
-import { seedComing } from "../../nourriture.ts";
+import { seedComing } from "../../day/nourriture.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { HABITS } from "./habits.ts";
 import type { Hands } from "../act/hands.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 
 /** With fewer pieces than this of a thing waited for, its makers are looked at too. */
 const DRY = 60;

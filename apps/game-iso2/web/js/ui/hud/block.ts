@@ -4,7 +4,7 @@
  * says changes, its elements staying (a click or the scroll is never lost). What is open is kept, as for the stocks.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { gameStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
+import { gameStore } from "../../../../../../libs/web/gameUi/games/packedStore.ts";
 import { type Bit, button, type ButtonOptions, cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, morph } from "../shell/steady.ts";
 

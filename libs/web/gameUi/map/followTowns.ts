@@ -1,9 +1,9 @@
 /** The second towns on the map that follows the player: their streets, buildings, cleared ground and people. Pure. */
-import { footprintOf } from "@iso-engine/game/footprints.ts";
-import { townHomes, townPeople, townRank } from "@iso-engine/game/townLife.ts";
-import { planCover, townPlan } from "@iso-engine/game/townPlan.ts";
-import { walkerAt } from "@iso-engine/game/townDay.ts";
-import { clockOf } from "@iso-engine/game/clock.ts";
+import { footprintOf } from "@iso-engine/game/sites/footprints.ts";
+import { townHomes, townPeople, townRank } from "@iso-engine/game/towns/townLife.ts";
+import { planCover, townPlan } from "@iso-engine/game/towns/townPlan.ts";
+import { walkerAt } from "@iso-engine/game/towns/townDay.ts";
+import { clockOf } from "@iso-engine/game/day/clock.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 
 export interface MapTown {

@@ -8,11 +8,11 @@
  */
 import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { courtStamp } from "../../../../../../libs/engine/game/courts.ts";
+import { courtStamp } from "../../../../../../libs/engine/game/people/courts.ts";
 import { footLift } from "./climb.ts";
 import { courtsOf } from "./courtSides.ts";
 import { PathCache } from "./pathCache.ts";
-import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
+import { polesOf, wiresOf } from "../../../../../../libs/engine/game/machines/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { key, xy } from "./geo.ts";
 import { type MonoState, MonoThings } from "./mono.ts";

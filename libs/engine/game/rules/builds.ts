@@ -7,7 +7,7 @@ import { dwellerDef, seatsDef } from "./context.ts";
 import { checkGrows } from "./grows.ts";
 import { choiceRule, stageRule } from "./quarters.ts";
 import { isObject } from "../../core/json.ts";
-import { checkMachines } from "../rulesMachines.ts";
+import { checkMachines } from "./machines.ts";
 import { type BuildDef, type BuildRole, DECO_KINDS, type DecoKind, type ExtractorDef, type WorkshopDef } from "../types.ts";
 
 const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "trade", "other"];

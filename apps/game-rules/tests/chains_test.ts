@@ -5,7 +5,7 @@
  *   deno test -A apps/game-rules/tests/chains_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "@iso-engine/game/flows.ts";
+import { flows } from "@iso-engine/game/goods/flows.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { GameState, PathTile, Placed, Rules } from "@iso-engine/game/types.ts";

@@ -1,6 +1,6 @@
 /**
  * What each px of a building's picture faces, and how high it is: read by the lamps of pixel art at night
- * (iso-game/render/scene/lightFaces.ts). One byte for a square of 2 x 2 px of pixel art; the pictures whose shapes are
+ * (iso-game/render/scene/light/lightFaces.ts). One byte for a square of 2 x 2 px of pixel art; the pictures whose shapes are
  * nearly the same share one mask, found by the name of the picture. Written by apps/game-iso2/tools/lightMasks.ts. Pure.
  */
 import { fnv1a } from "../core/hash.ts";

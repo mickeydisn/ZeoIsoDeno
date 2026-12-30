@@ -1,5 +1,5 @@
 /** What the parts of the page share: the open document and what is computed from it. */
-import type { ChainResult } from "../../../../libs/engine/game/chain.ts";
+import type { ChainResult } from "../../../../libs/engine/game/work/chain.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
 import type { Doc, SectionId, ServerState } from "../types.ts";
 
@@ -27,7 +27,7 @@ export interface Ctx {
 export const itemName = (ctx: Ctx, id: string): string => ctx.rules.items.find((i) => i.id === id)?.name ?? id;
 
 /** The sources of an item, for display: every hand harvest as one line (the best one). */
-export function shownSources(sources: import("../../../../libs/engine/game/chain.ts").Source[]) {
+export function shownSources(sources: import("../../../../libs/engine/game/work/chain.ts").Source[]) {
   const hands = sources.filter((s) => s.kind === "hand");
   const rest = sources.filter((s) => s.kind !== "hand");
   if (!hands.length) return rest;

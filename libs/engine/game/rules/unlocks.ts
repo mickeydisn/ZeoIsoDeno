@@ -4,7 +4,7 @@
 import type { RulesCtx } from "./context.ts";
 import { isObject } from "../../core/json.ts";
 import { type UnlockDef } from "../types.ts";
-import { checkCondition } from "../rulesChecks.ts";
+import { checkCondition } from "./checks.ts";
 import { stageWait } from "./quarters.ts";
 
 /** The researches: what each one costs, opens and needs, and its automatic milestone. */

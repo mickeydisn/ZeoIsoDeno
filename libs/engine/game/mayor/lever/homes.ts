@@ -1,5 +1,5 @@
 /** Beds: the best homes the city can pay, while those who come can be fed. */
-import { homesNow } from "../../homes.ts";
+import { homesNow } from "../../people/homes.ts";
 import type { Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Knowledge } from "../know/knowledge.ts";

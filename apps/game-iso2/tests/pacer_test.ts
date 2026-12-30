@@ -2,13 +2,13 @@
 import { assert, assertEquals } from "@std/assert";
 import type { LoopClock } from "../../../libs/engine/core/drawLoop.ts";
 import { SceneCamera } from "../../../libs/engine/iso/camera.ts";
-import { SETTINGS_KEY } from "../../../libs/web/gameUi/settings.ts";
+import { SETTINGS_KEY } from "../../../libs/web/gameUi/games/settings.ts";
 import { memory } from "../../../libs/web/gameUi/tests/fakeScene.ts";
-import { type Doing, paceOf } from "../web/js/play/pacer.ts";
-import { perfLines } from "../web/js/play/perfMeter.ts";
-import { lineOf, type PerfSample, remember, spikesOf } from "../web/js/play/perfSpikes.ts";
-import { firstFps } from "../web/js/play/saves.ts";
-import { StageIso } from "../web/js/play/stageIso.ts";
+import { type Doing, paceOf } from "../web/js/play/speed/pacer.ts";
+import { perfLines } from "../web/js/play/speed/perfMeter.ts";
+import { lineOf, type PerfSample, remember, spikesOf } from "../web/js/play/speed/perfSpikes.ts";
+import { firstFps } from "../web/js/play/saveMenu/saves.ts";
+import { StageIso } from "../web/js/play/scene/stageIso.ts";
 
 const calm: Doing = { paused: false, title: false, focused: true, swift: false, lively: false };
 

@@ -1,7 +1,7 @@
 /** What the player reads of the great viaduct (game/viaduct.ts): what it gives, what is missing, and where it goes best. Pure. */
 import type { GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
-import { channelEnds, deckAlongX, deckEnds, viaductState } from "@iso-engine/game/viaduct.ts";
-import { townTransport } from "@iso-engine/game/townTransport.ts";
+import { channelEnds, deckAlongX, deckEnds, viaductState } from "@iso-engine/game/water/viaduct.ts";
+import { townTransport } from "@iso-engine/game/towns/townTransport.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)} %`;
 export const isViaduct = (rules: Rules, build: string): boolean => rules.settings.viaduct?.build === build;

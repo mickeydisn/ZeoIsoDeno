@@ -3,11 +3,11 @@
  * The window of one building that is not composed, in tabs (classicTabs.ts): what it does, how it is set, how to
  * improve it. The clicks mean the same thing as in the 3D game (buildingClicks.ts).
  */
-import { siteKey, siteStatus } from "@iso-engine/game/siteStatus.ts";
+import { siteKey, siteStatus } from "@iso-engine/game/sites/siteStatus.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
-import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";

@@ -1,9 +1,9 @@
 import { assertEquals } from "@std/assert";
-import { stateOf } from "../crewShown.ts";
+import { stateOf } from "../people/crewShown.ts";
 import { outlineCentre, outlineOf } from "../../iso/pick.ts";
-import { evolutionOf, loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeLists, storeRows, storeShown } from "../shownResources.ts";
+import { evolutionOf, loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeLists, storeRows, storeShown } from "../goods/shownResources.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { game, rules } from "./helpers.ts";
 
 const building = (build: string, more: Partial<Placed> = {}) => ({ build, built: true, store: [], input: [], ...more }) as unknown as Placed;

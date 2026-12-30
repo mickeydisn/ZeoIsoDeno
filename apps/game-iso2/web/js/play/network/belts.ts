@@ -4,8 +4,8 @@
  */
 import { armLabel, beltLabel, goodLabel, TUNNEL_IN, TUNNEL_OUT } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { ITEM_STRIDE, type SceneGround, type SceneItems, type SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
-import { armEnds, armPower, armsOf } from "../../../../../../libs/engine/game/arms.ts";
-import { along } from "../../../../../../libs/engine/game/pathCurve.ts";
+import { armEnds, armPower, armsOf } from "../../../../../../libs/engine/game/machines/arms.ts";
+import { along } from "../../../../../../libs/engine/game/roads/pathCurve.ts";
 import type { Belt, GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { heading8, sideOf, SIDES, xy } from "./geo.ts";
 import { type Land, steps } from "./paths.ts";

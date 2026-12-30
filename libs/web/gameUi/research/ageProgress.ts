@@ -4,9 +4,9 @@
  * full (over the tree, in a research building's tab, in the town window): what is still missing, one line each, what is
  * done as a count.
  */
-import { ageGoal } from "@iso-engine/game/ageGoal.ts";
-import { monumentsOf, nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
-import type { AgeGoal } from "@iso-engine/game/ageGoal.ts";
+import { ageGoal } from "@iso-engine/game/goals/ageGoal.ts";
+import { monumentsOf, nameOf, unlockOf } from "@iso-engine/game/rules/lookup.ts";
+import type { AgeGoal } from "@iso-engine/game/goals/ageGoal.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";

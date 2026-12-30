@@ -3,9 +3,9 @@
 import type { Action, Placed } from "@iso-engine/game/types.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import { note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { researchPanel } from "../../../../../../libs/web/gameUi/researchPanel.ts";
+import { researchPanel } from "../../../../../../libs/web/gameUi/research/window/researchPanel.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
-import type { GrowChoice } from "../../play/growChoice.ts";
+import type { GrowChoice } from "../../play/growing/growChoice.ts";
 import type { Delayed } from "./delayed.ts";
 import { explainBlock } from "./explainBlock.ts";
 import { filtersTab } from "./filtersTab.ts";

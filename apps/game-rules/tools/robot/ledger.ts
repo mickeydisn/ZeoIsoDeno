@@ -4,9 +4,9 @@
  * uses take (`graph`), with the same numbers: minutes, pieces picked, made, carried from one place to another, used.
  */
 import type { Citizen, GameEvent, GameState, Placed, Stack } from "../../../../libs/engine/game/types.ts";
-import { clockOf } from "../../../../libs/engine/game/clock.ts";
-import { onBreak } from "../../../../libs/engine/game/dayRules.ts";
-import { carryOf } from "../../../../libs/engine/game/effects.ts";
+import { clockOf } from "../../../../libs/engine/game/day/clock.ts";
+import { onBreak } from "../../../../libs/engine/game/day/rules.ts";
+import { carryOf } from "../../../../libs/engine/game/research/effects.ts";
 import { idealOf, sources, wantsOfStudy } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import type { Player } from "./player.ts";

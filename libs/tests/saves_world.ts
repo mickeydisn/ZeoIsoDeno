@@ -5,7 +5,7 @@ import { SaveStore } from "../server/saves/store.ts";
 import { SavesClient } from "../web/saves/client.ts";
 import type { PanelContext } from "../web/saves/entries.ts";
 import { game, land } from "../server/saves/tests/fixtures.ts";
-import type { KeyedStore } from "../web/gameUi/packedStore.ts";
+import type { KeyedStore } from "../web/gameUi/games/packedStore.ts";
 import { type Iso1Source } from "../web/saves/browserIso1.ts";
 import { iso2BrowserStore, readIso2, writeIso2 } from "../web/saves/browserIso2.ts";
 import { type SavesContext } from "../web/saves/gameSaves.ts";

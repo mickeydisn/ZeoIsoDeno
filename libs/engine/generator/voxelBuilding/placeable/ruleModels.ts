@@ -5,8 +5,8 @@
 import type { BuildDef, ItemDef } from "../../../game/types.ts";
 import type { Dress } from "./levels/faces.ts";
 import { familyOf } from "./levels/place.ts";
-import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
-import { isTownTotem, TOTEM_STAGES, totemProps, totemSmall, totemSquare } from "../../../game/totem.ts";
+import { BLOCKS, HUTS } from "../../../game/sites/eraLook.ts";
+import { isTownTotem, TOTEM_STAGES, totemProps, totemSmall, totemSquare } from "../../../game/goals/totem.ts";
 import { modelOf } from "./buildingModel.ts";
 import { PLACEABLES } from "./placeableData.ts";
 
@@ -15,7 +15,7 @@ export const ROCKET = "fusee";
 
 /**
  * The small things of the town kit that no building of the rules shows, but a town or its port draws
- * (apps/game-iso2/web/js/play/townThings.ts). Those a rule already shows are not listed twice.
+ * (apps/game-iso2/web/js/play/things/townThings.ts). Those a rule already shows are not listed twice.
  */
 export const TOWN_KIT = [
   "bourgade_well", "bourgade_stall", "bourgade_fence", "bourgade_gate", "bourgade_scarecrow", "bourgade_quay", "bourgade_nets", "bourgade_crane",
@@ -39,7 +39,7 @@ export function ruleModels(builds: BuildDef[], items: ItemDef[] = []): { model: 
       const many = def.building === "campement_a" ? HUTS.length : def.building === "immeuble_a" ? BLOCKS.length : 1;
       for (let n = 0; n < many; n++) take(modelOf(def, n, age), age, def);
     }
-    // the town totem: every stage, its compact form and the things of its square (game/totem.ts)
+    // the town totem: every stage, its compact form and the things of its square (game/goals/totem.ts)
     if (isTownTotem(def)) {
       for (let stage = 1; stage <= TOTEM_STAGES.length; stage++) for (const m of [totemSquare(stage), totemSmall(stage), totemProps(stage)]) take(m, stage);
     }

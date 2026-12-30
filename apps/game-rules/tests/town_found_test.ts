@@ -1,10 +1,10 @@
 /** A second town can really be founded, with the real rules, on every land of the home world. */
 import { assert, assertEquals } from "@std/assert";
-import { areaSize, revealed } from "@iso-engine/game/fog.ts";
-import { add } from "@iso-engine/game/inventory.ts";
+import { areaSize, revealed } from "@iso-engine/game/land/fog.ts";
+import { add } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { SETTLERS, STAY } from "@iso-engine/game/townLife.ts";
+import { SETTLERS, STAY } from "@iso-engine/game/towns/townLife.ts";
 import type { GameState, WorldView } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

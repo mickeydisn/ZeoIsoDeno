@@ -4,8 +4,8 @@
  * Also the seeded randomness.
  */
 import { createRng } from "../core/rng.ts";
-import type { GraphIndex } from "./graph.ts";
-import type { Promised } from "./promised.ts";
+import type { GraphIndex } from "./roads/graph.ts";
+import type { Promised } from "./carriers/promised.ts";
 import type { GameEvent, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** The buildings with a free place, and all those that have somebody. */

@@ -4,7 +4,7 @@
  * lit openings on the homes that had none, and a totem on the small huts of level 3. Pure.
  */
 import { modelFaces } from "../../../../asset/voxelEnv/stylize.ts";
-import { HUTS } from "../../../../game/eraLook.ts";
+import { HUTS } from "../../../../game/sites/eraLook.ts";
 import { box } from "../../kits/drawing/hameauOutils.ts";
 import type { ColoredFace, Vec3 } from "../../types.ts";
 import { isoViaduct } from "./viaduct.ts";

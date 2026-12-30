@@ -2,8 +2,8 @@
  * After the rocket: ten minutes more at home to fill the hold, the flight to a planet, then its goals (the quarry, the
  * lenses or the lime, the beacon, and what isoRules.ts adds after it). The player's actions only, like the rest.
  */
-import { growMissing } from "../../../../libs/engine/game/growPay.ts";
-import { rulesOn } from "../../../../libs/engine/game/planets.ts";
+import { growMissing } from "../../../../libs/engine/game/growing/pay.ts";
+import { rulesOn } from "../../../../libs/engine/game/land/planets.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import { KIT } from "../../../../libs/engine/game/mayor/know/plan.ts";

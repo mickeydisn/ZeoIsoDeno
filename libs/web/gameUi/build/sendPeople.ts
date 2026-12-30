@@ -3,20 +3,20 @@
  * The part "Envoyer du monde" of the window "Ville" (engine: settlers.ts): one line a town or a neighbour
  * village, its rank, its people in a bar, what it sends back in squares, one button, and "Voir" the group.
  */
-import { inReserve } from "@iso-engine/game/cityNeeds.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { groupAt } from "@iso-engine/game/roadTrips.ts";
-import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/settlers.ts";
-import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";
-import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
+import { inReserve } from "@iso-engine/game/towns/cityNeeds.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { groupAt } from "@iso-engine/game/roads/trips.ts";
+import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/towns/settlers.ts";
+import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/towns/townLife.ts";
+import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/roads/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { square, squares } from "../kit/goods.ts";
 import { picture } from "../kit/icons.ts";
 import { bar, button, note, say, title } from "../kit/pieces.ts";
-import { buildIconUrl } from "../buildIcons.ts";
+import { buildIconUrl } from "../pictures/buildIcons.ts";
 import { traceControl } from "./tradeText.ts";
-import { canTrace, tradeViews } from "@iso-engine/game/tradeRoutes.ts";
+import { canTrace, tradeViews } from "@iso-engine/game/trade/routes.ts";
 
 /** What makes this part drawn again. */
 export const sendPeopleStamp = ({ state, rules }: WindowHost) => [

@@ -1,16 +1,16 @@
 /** A quarter in figures and words: its three gauges, its branches, why a block is closed. Pure (`GrowView`). */
-import { BONUS_WORDS } from "@iso-engine/game/quarterTexts.ts";
-import { counted } from "../../../../../../libs/engine/game/growFree.ts";
-import { partReach } from "@iso-engine/game/growParts.ts";
-import { roomContext } from "@iso-engine/game/quarterRoom.ts";
-import { sizeOf } from "@iso-engine/game/levels.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import type { BonusOn } from "@iso-engine/game/quarterTypes.ts";
+import { BONUS_WORDS } from "@iso-engine/game/quarters/texts.ts";
+import { counted } from "../../../../../../libs/engine/game/growing/free.ts";
+import { partReach } from "@iso-engine/game/growing/parts.ts";
+import { roomContext } from "@iso-engine/game/quarters/room.ts";
+import { sizeOf } from "@iso-engine/game/sites/levels.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
+import type { BonusOn } from "@iso-engine/game/quarters/types.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
-import { kindColor } from "../../../../../../libs/web/gameUi/growZones.ts";
+import { kindColor } from "../../../../../../libs/web/gameUi/pictures/growZones.ts";
 import type { GrowView } from "./growView.ts";
 import { addUnit } from "./growOrder.ts";
-import { growRoom } from "@iso-engine/game/growRoom.ts";
+import { growRoom } from "@iso-engine/game/growing/room.ts";
 
 export type Filter = "" | "u" | "c" | "b" | "d";
 export const FILTERS: [Filter, string][] = [["", "Tout"], ["u", "Métiers"], ["c", "Cours"], ["b", "Bonus"], ["d", "Décor et repos"]];

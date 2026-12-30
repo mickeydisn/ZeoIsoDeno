@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
-import { facing, rowPlaces , snap } from "../townLaying.ts";
-import { widen } from "../streetWidth.ts";
+import { facing, rowPlaces , snap } from "../towns/townLaying.ts";
+import { widen } from "../roads/streetWidth.ts";
 
 const block = [0, 1, 2].flatMap((x) => [0, 1, 2].map((y) => ({ x, y })));
 

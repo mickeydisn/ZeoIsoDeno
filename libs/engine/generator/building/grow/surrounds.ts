@@ -1,5 +1,5 @@
 /** Around the rooms of a growing building: paths, trees, the start court and its front, free pieces of way (grow.ts). Pure. */
-import type { GrowAsk } from "../../../game/growTypes.ts";
+import type { GrowAsk } from "../../../game/growing/types.ts";
 import { findPiece, flanks, freshOf, middleOf, nextTo } from "./wayPieces.ts";
 import { type Spot } from "./blocks.ts";
 import {

@@ -1,9 +1,9 @@
 /** Why the village grows or not (arrivals.ts), beds closed by the player, people who move, wait and leave (homes.ts), and taking buildings down (takeDown.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { firesOf, growthOf } from "../arrivals.ts";
-import { evictions, HOMELESS, homesNow, lodgedAt } from "../homes.ts";
-import { parse, serialize } from "../save.ts";
-import { dismantleWhy } from "../takeDown.ts";
+import { firesOf, growthOf } from "../people/arrivals.ts";
+import { evictions, HOMELESS, homesNow, lodgedAt } from "../people/homes.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { dismantleWhy } from "../sites/takeDown.ts";
 import type { GameEvent, GameState, Placed } from "../types.ts";
 import { hamlet, pass, put, R, sim } from "./hameau.ts";
 

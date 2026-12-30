@@ -1,13 +1,13 @@
 /** What the player is shown of a part's ground is what the rules work, before and after a growth order. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { growZones, zoneTiles } from "../../../web/gameUi/growZones.ts";
+import { growZones, zoneTiles } from "../../../web/gameUi/pictures/growZones.ts";
 import { layerSpots } from "../../../web/gameUi/map/layers.ts";
-import { partBuild } from "../tableWork.ts";
+import { partBuild } from "../work/tableWork.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
-import { tilesWithin, zoneAt } from "../zones.ts";
+import { tilesWithin, zoneAt } from "../work/zones.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const square = (x: number, y: number) => [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }];

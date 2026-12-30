@@ -3,7 +3,7 @@
  * The tab Musique: the pieces of the game (iso-config/game-sounds/morceau-*.json) as tracks and sections. It plays
  * them with the player of the game, compares with the music of before, and writes them back into the game.
  */
-import { type Couche, type Gamme, GAMMES, lengthOf, type Morceau, pieceProblems } from "../../../libs/web/gameUi/sound/piece.ts";
+import { type Couche, type Gamme, GAMMES, lengthOf, type Morceau, pieceProblems } from "../../../libs/web/gameUi/sound/music/piece.ts";
 import { curve, PALETTE } from "./courbe.ts";
 import { byId, h, pick } from "./dom.ts";
 import { GameFiles, screen, soundId } from "./jeu.ts";

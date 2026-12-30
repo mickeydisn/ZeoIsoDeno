@@ -1,6 +1,6 @@
 /** The goods the button "Charger un premier camp" puts in the hold. */
 import { assertEquals } from "@std/assert";
-import { copiedFrom, rulesOn } from "@iso-engine/game/planets.ts";
+import { copiedFrom, rulesOn } from "@iso-engine/game/land/planets.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { campLacks, firstCargo } from "../travel/travelData.ts";
 

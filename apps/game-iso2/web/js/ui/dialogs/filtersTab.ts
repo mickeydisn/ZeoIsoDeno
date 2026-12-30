@@ -1,16 +1,16 @@
 /// <reference lib="dom" />
 /** What a storage takes: the known items in squares, the quantities of the one picked, what the carriers do. */
 import { keptOf, priorityOf } from "@iso-engine/game/conf.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { itemAge } from "@iso-engine/game/levels.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/stacks.ts";
-import { carriersReach } from "@iso-engine/game/storeFlow.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { itemAge } from "@iso-engine/game/sites/levels.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/goods/stacks.ts";
+import { carriersReach } from "@iso-engine/game/goods/storeFlow.ts";
 import { relayWords } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { nextKeep } from "../../../../../../libs/web/gameUi/machine.ts";
+import { nextKeep } from "../../../../../../libs/web/gameUi/windows/machine.ts";
 import { stepper } from "./stepper.ts";
 import type { Win } from "./win.ts";
 

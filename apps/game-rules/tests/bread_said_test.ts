@@ -1,6 +1,6 @@
 /** The game says how to get bread: the field without a seed, the oven without a wheat gatherer (real rules). */
 import { assertEquals } from "jsr:@std/assert@1";
-import { flows } from "../../../libs/engine/game/flows.ts";
+import { flows } from "../../../libs/engine/game/goods/flows.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";

@@ -1,8 +1,8 @@
 /** The window "Ville": its models, its tabs drawn over a small stand-in for the page, and what opens it. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { formatRules } from "../../../libs/engine/game/rulesFormat.ts";
-import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import { formatRules } from "../../../libs/engine/game/rules/format.ts";
+import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

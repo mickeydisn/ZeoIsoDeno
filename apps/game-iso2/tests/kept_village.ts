@@ -2,7 +2,7 @@
  * The kept game of day 16 (tests/fixtures/, a copy of the saved game) as a village for the tests: 22 people who have eaten, free beds, food in
  * every woodpile.
  */
-import { parse } from "../../../libs/engine/game/save.ts";
+import { parse } from "../../../libs/engine/game/saves/save.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 
 const FILE = new URL("./fixtures/partie3-valee-age-2-day-16.json", import.meta.url);

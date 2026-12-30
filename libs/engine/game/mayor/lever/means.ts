@@ -19,7 +19,7 @@ import { homes } from "./homes.ts";
 import { nursery, paired, sown } from "./nurseries.ts";
 import { farPile, pit, trade } from "./posts.ts";
 import { halls, store, storeBy } from "./stores.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 
 /** An act; a text: why nothing can be done; null: it is in hand already. */
 export type Answer = Act | string | null;
@@ -28,7 +28,7 @@ export type Answer = Act | string | null;
 const DEEP = 8;
 
 /** What the player reads of each cause. */
-const SAYS: Record<Cause, string> = {
+export const SAYS: Record<Cause, string> = {
   nobody_makes: "rien ne le fabrique et aucun quartier ne peut accueillir son atelier",
   research: "sa recherche ne peut pas se faire",
   site: "son atelier est commandé mais ne sort pas de terre",

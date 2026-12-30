@@ -2,7 +2,7 @@ import { filmOf } from "../launch/endScreen.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { duration, launchLines, sourceOf } from "../launch/launchData.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 
 Deno.test("launch: each need says how much is in and where it comes from", () => {

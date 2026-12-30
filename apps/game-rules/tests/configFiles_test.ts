@@ -11,7 +11,7 @@ import { configRoutes } from "../../../libs/server/config/routes.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { addGameRulesRoutes } from "../../../libs/server/rules/gameRulesRoutes.ts";
-import { lostFields, plainProblem } from "../../../libs/engine/game/rulesProblems.ts";
+import { lostFields, plainProblem } from "../../../libs/engine/game/rules/problems.ts";
 
 const fixture = new URL("../../../libs/engine/game/tests/fixtures/rules.json", import.meta.url);
 const rulesText = formatRules(checkRules(JSON.parse(Deno.readTextFileSync(fixture))).rules);

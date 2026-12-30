@@ -3,20 +3,20 @@
  * The tab of improvement of a composed building: its size, then what it may get (only when it has something), what may
  * be added, and what may be taken down, all as cards. Taking down is one click; the order leaves a moment later.
  */
-import { counted } from "../../../../../../libs/engine/game/growFree.ts";
-import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
-import { settledOf } from "@iso-engine/game/growPay.ts";
-import { followsGround } from "@iso-engine/game/quarterHeights.ts";
-import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { counted } from "../../../../../../libs/engine/game/growing/free.ts";
+import { growRemovable, cutLoss } from "@iso-engine/game/growing/remove.ts";
+import { settledOf } from "@iso-engine/game/growing/pay.ts";
+import { followsGround } from "@iso-engine/game/quarters/heights.ts";
+import { isCourtTarget } from "@iso-engine/game/growing/types.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
-import { bonusGone } from "@iso-engine/game/quarterBonus.ts";
-import { sizeOf } from "@iso-engine/game/levels.ts";
+import { bonusGone } from "@iso-engine/game/quarters/bonus.ts";
+import { sizeOf } from "@iso-engine/game/sites/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import type { GrowChoice } from "../../play/growChoice.ts";
+import type { GrowChoice } from "../../play/growing/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar as gauge, button, choices, note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

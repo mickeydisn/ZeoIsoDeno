@@ -1,12 +1,12 @@
 /** Laying and taking off monorail track: the checks of the `track` op, the removal of tiles, prices paid and given back. */
-import { builtTiles } from "../built.ts";
-import { clearGround } from "../clearing.ts";
+import { builtTiles } from "../sites/built.ts";
+import { clearGround } from "../land/clearing.ts";
 import type { Ctx } from "../ctx.ts";
-import { revealed } from "../fog.ts";
-import { add } from "../inventory.ts";
-import { isBelt } from "../roads.ts";
-import { nameOf } from "../rulesLookup.ts";
-import { lacking, spend, toReserves } from "../stock.ts";
+import { revealed } from "../land/fog.ts";
+import { add } from "../goods/inventory.ts";
+import { isBelt } from "../roads/roads.ts";
+import { nameOf } from "../rules/lookup.ts";
+import { lacking, spend, toReserves } from "../goods/stock.ts";
 import type { Stack, Why } from "../types.ts";
 import { groundAfter, moveGround, onGround } from "./earth.ts";
 import { earthHeld, groundFor } from "./plan.ts";

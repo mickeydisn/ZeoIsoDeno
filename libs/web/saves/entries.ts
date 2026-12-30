@@ -5,8 +5,8 @@
 import { playedTime, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Land, type SaveContent, type SaveFacts, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
-import { freeStore } from "../gameUi/freePlay.ts";
-import { autoKey } from "../gameUi/saves.ts";
+import { freeStore } from "../gameUi/games/freePlay.ts";
+import { autoKey } from "../gameUi/games/saves.ts";
 import { readIso1 } from "./browserIso1.ts";
 import { iso2Key, iso2Lands, iso2SaveId, landName, landOfId, readIso2 } from "./browserIso2.ts";
 import { SavesClient } from "./client.ts";

@@ -4,9 +4,9 @@
  * Read only, pure.
  */
 import { createRng } from "../core/rng.ts";
-import { growRoom } from "../game/growRoom.ts";
-import { isCourtTarget } from "../game/growTypes.ts";
-import type { GrowKind, GrowsDef } from "../game/growTypes.ts";
+import { growRoom } from "../game/growing/room.ts";
+import { isCourtTarget } from "../game/growing/types.ts";
+import type { GrowKind, GrowsDef } from "../game/growing/types.ts";
 import type { GameState, Placed, Rules } from "../game/types.ts";
 
 export type ConfigUse = { id: string; name: string; age: number; grows: GrowsDef; decor: string[] };

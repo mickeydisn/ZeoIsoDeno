@@ -2,8 +2,8 @@
  * The one way into the map: `openSave(source, config)` reads a save's content and gives its worlds
  * (a game of Iso game 2 has one per planet). Nothing is written.
  */
-import { parse } from "@iso-engine/game/save.ts";
-import { placeOf } from "@iso-engine/game/parts.ts";
+import { parse } from "@iso-engine/game/saves/save.ts";
+import { placeOf } from "@iso-engine/game/goals/parts.ts";
 import { outpostParts } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import { checkCityConf } from "@iso-engine/generator/city/conf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";

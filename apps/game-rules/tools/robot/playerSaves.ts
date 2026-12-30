@@ -3,7 +3,7 @@
  * 7 days of the game, and one where it stops. A game from the start (`fresh`) first removes the robot's saves of an earlier run, no other.
  */
 import { SaveStore } from "../../../../libs/server/saves/store.ts";
-import { clockOf } from "../../../../libs/engine/game/clock.ts";
+import { clockOf } from "../../../../libs/engine/game/day/clock.ts";
 import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
 import { robotSave } from "../robot_saves.ts";
 

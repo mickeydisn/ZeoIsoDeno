@@ -1,6 +1,6 @@
 /** The farm, the harvest camp and the workshops of ages 2 and 3, houses two tiles wide (grow/slim.ts): what each order places, and how the houses stand. */
 import { assert, assertEquals } from "@std/assert";
-import type { GrowAnswer, GrowAsk } from "../../../game/growTypes.ts";
+import type { GrowAnswer, GrowAsk } from "../../../game/growing/types.ts";
 import { grow } from "../grow/grow.ts";
 import { FAMILIES } from "../grow/quarters/quarters.ts";
 import { quarterGraph } from "../grow/quarters/siteGraph.ts";

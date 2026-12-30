@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /** Computes the notes of a piece, or its WAV file, away from the page. */
-import { mixdown, wavOf } from "../../../libs/web/gameUi/sound/mixdown.ts";
-import type { Plan } from "../../../libs/web/gameUi/sound/piece.ts";
-import type { Clip } from "../../../libs/web/gameUi/sound/render.ts";
-import { renderTone, type ToneAsk, tonesFor } from "../../../libs/web/gameUi/sound/tones.ts";
+import { mixdown, wavOf } from "../../../libs/web/gameUi/sound/music/mixdown.ts";
+import type { Plan } from "../../../libs/web/gameUi/sound/music/piece.ts";
+import type { Clip } from "../../../libs/web/gameUi/sound/render/render.ts";
+import { renderTone, type ToneAsk, tonesFor } from "../../../libs/web/gameUi/sound/music/tones.ts";
 
 export type Ask = { tones: ToneAsk[] } | { plan: Plan; files: Record<string, unknown>; rate: number };
 export type Answer = { tone: string; clip: Clip } | { wav: Uint8Array<ArrayBuffer> } | { done: true } | { error: string };

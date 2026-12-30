@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** The window "Livre": parts, relics, neighbours, monuments, ages and district stars. Unknown = a silhouette. */
 import { h } from "../../dom.ts";
-import { biomeLevel, biomesLinked } from "@iso-engine/game/biomeTiers.ts";
-import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/book.ts";
+import { biomeLevel, biomesLinked } from "@iso-engine/game/land/biomeTiers.ts";
+import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/goals/book.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { fold, title } from "../kit/pieces.ts";

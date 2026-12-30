@@ -5,7 +5,7 @@
  * smaller one grown on: what stood stays. Pure, the same for the same (people, seed, step).
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
-import { landSide, solveHeights } from "../../../../game/quarterHeights.ts";
+import { landSide, solveHeights } from "../../../../game/quarters/heights.ts";
 import { type Growth } from "../places/placeConfig.ts";
 import { familyOf, flagOf, growUnits, type Made, type Stood, STREETS, townOf, type TownTile } from "../places/placeGrowing.ts";
 import { OUTPOSTS, type OutpostPeople } from "./outpostConfig.ts";
@@ -51,7 +51,7 @@ export interface Outpost {
 /** Tiles from the middle the engine never passes; the tries a step has, its flag a little elsewhere each time. */
 export const REACH = 40;
 const TRIES = 12;
-/** How far about the ground the levels are told: as far as its colour spreads (game/groundSets.ts). */
+/** How far about the ground the levels are told: as far as its colour spreads (game/land/groundSets.ts). */
 const ABOUT = 6;
 
 const key = ([x, y]: Tile) => `${x},${y}`;

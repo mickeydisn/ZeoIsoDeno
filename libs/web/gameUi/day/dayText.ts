@@ -1,8 +1,8 @@
 /** What the day strip says: weather, season and needs, with the reason of each. Pure. */
-import { clockOf, clockText, type Phase, PHASE_NAMES, phaseOf, TWILIGHT } from "@iso-engine/game/clock.ts";
-import { weatherAt } from "@iso-engine/game/weather.ts";
-import { mealSize } from "@iso-engine/game/needs.ts";
-import type { WeatherKind } from "@iso-engine/game/lifeTypes.ts";
+import { clockOf, clockText, type Phase, PHASE_NAMES, phaseOf, TWILIGHT } from "@iso-engine/game/day/clock.ts";
+import { weatherAt } from "@iso-engine/game/day/weather.ts";
+import { mealSize } from "@iso-engine/game/people/needs.ts";
+import type { WeatherKind } from "@iso-engine/game/types/life.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 export const WEATHER_TEXT: Record<WeatherKind, { sign: string; name: string }> = {

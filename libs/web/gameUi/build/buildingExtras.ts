@@ -3,14 +3,14 @@
 import { itemPicture } from "../kit/goods.ts";
 import { button, note, say as line } from "../kit/pieces.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/herds.ts";
-import { centerOf } from "@iso-engine/game/graph.ts";
-import { launchMissing, launchNeeds, padRoom } from "@iso-engine/game/ending.ts";
-import { count } from "@iso-engine/game/inventory.ts";
+import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/work/herds.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
+import { launchMissing, launchNeeds, padRoom } from "@iso-engine/game/goals/ending.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import type { Action, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { isViaduct } from "./viaductText.ts";
 import { extrasLines } from "./extrasInfo.ts";
-import { wordOf } from "@iso-engine/game/rulesLookup.ts";
+import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 
 /** What a building says of itself beyond its work: its power, what it holds, the launch pad. */
 export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {

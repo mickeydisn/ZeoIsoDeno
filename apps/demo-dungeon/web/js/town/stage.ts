@@ -1,5 +1,5 @@
 /** A town grown one block after the other, where the player asked, and made into a scene as the quarters of the fire (fire/stage.ts). Pure: the kits are given. */
-import type { GrowAnswer } from "@iso-engine/game/growTypes.ts";
+import type { GrowAnswer } from "@iso-engine/game/growing/types.ts";
 import type { DungeonRelief } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";

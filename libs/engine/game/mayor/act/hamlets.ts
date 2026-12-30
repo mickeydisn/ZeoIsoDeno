@@ -3,16 +3,16 @@
  * deposit, homes for its people joined to it by a path, a pile; then a train (lever/trains.ts) brings it home. All is
  * loaded before leaving, for the way there takes minutes: one trip founds it, others bring what was missing.
  */
-import { capacityOf } from "../../levels.ts";
-import { bedsOf } from "../../effects.ts";
+import { capacityOf } from "../../sites/levels.ts";
+import { bedsOf } from "../../research/effects.ts";
 import { placesOf } from "../../conf.ts";
-import { growMissing } from "../../growPay.ts";
+import { growMissing } from "../../growing/pay.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { allWays, gatesOf, type Way } from "../place/gates.ts";
 import type { Steps } from "./steps.ts";
-import { growCost } from "../../growLookup.ts";
+import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
 
 /** How far from its mine a hamlet goes; seconds a piece may take to grow; seconds between two trips to one hamlet; the least its piles hold. */

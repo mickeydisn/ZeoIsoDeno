@@ -1,23 +1,23 @@
 /** Types of the game state, and the world view the page gives the rules (moved from types.ts). */
 
 import type { Mono } from "../mono/types.ts";
-import type { Past } from "../memory.ts";
-import type { GroundPlan } from "../terraform.ts";
-import type { GrowPart, GrowState } from "../growTypes.ts";
-import type { GrowGround } from "../growLand.ts";
-import type { CanalPlan } from "../canal.ts";
-import type { Grade, GradeOptions } from "../gradeTypes.ts";
-import type { Plot } from "../plot.ts";
+import type { Past } from "../people/memory.ts";
+import type { GroundPlan } from "../land/terraform.ts";
+import type { GrowPart, GrowState } from "../growing/types.ts";
+import type { GrowGround } from "../growing/land.ts";
+import type { CanalPlan } from "../water/canal.ts";
+import type { Grade, GradeOptions } from "../land/gradeTypes.ts";
+import type { Plot } from "../land/plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
-import type { RoadWorks } from "../roadWorks.ts";
-import type { Sailing } from "../sailing.ts";
+import type { RoadWorks } from "../roads/works.ts";
+import type { Sailing } from "../water/sailing.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
-import type { TradeRoute } from "../tradeTypes.ts";
-import type { CitizenDay, LifePlaced, LifeState } from "../lifeTypes.ts";
-import type { WorldState } from "../worldTypes.ts";
+import type { TradeRoute } from "../trade/types.ts";
+import type { CitizenDay, LifePlaced, LifeState } from "./life.ts";
+import type { WorldState } from "./world.ts";
 import type { Belt } from "./rulesGoals.ts";
 import type { PathKind, PathTile, Point, Stack } from "./shared.ts";
-import type { GroundTool } from "../toolKinds.ts";
+import type { GroundTool } from "../work/toolKinds.ts";
 
 // ---------- the state ----------
 

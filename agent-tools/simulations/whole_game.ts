@@ -13,13 +13,13 @@
  * Fails when an age is not reached, when the rocket does not leave (the end screen) or when the replay gives
  * another game (something was given or edited). Also prints the empty moments of the game.
  */
-import { parse, serialize } from "../../libs/engine/game/save.ts";
+import { parse, serialize } from "../../libs/engine/game/saves/save.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import type { Action, Point } from "../../libs/engine/game/types.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
-import { withHandHelp } from "../../libs/engine/game/handHelp.ts";
-import { livelyRules } from "../../libs/engine/game/lively.ts";
-import { shorterGame } from "../../libs/engine/game/pace.ts";
+import { withHandHelp } from "../../libs/engine/game/work/handHelp.ts";
+import { livelyRules } from "../../libs/engine/game/people/lively.ts";
+import { shorterGame } from "../../libs/engine/game/day/pace.ts";
 import { type AgeRow, playthrough } from "../../apps/game-rules/tools/playthrough.ts";
 import { replay, type ReplayMark, worst } from "../../apps/game-rules/tools/robot/proof.ts";
 import { freeShare, longest, watch, type Watched, watching } from "../../apps/game-rules/tools/robot/watch.ts";

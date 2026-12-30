@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { startSpot } from "../startSpot.ts";
+import { startSpot } from "../land/startSpot.ts";
 import type { Point } from "../types.ts";
 
 /** A world with a river at x >= 30 and trees everywhere. */

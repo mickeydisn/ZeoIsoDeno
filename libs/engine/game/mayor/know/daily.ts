@@ -5,16 +5,16 @@
  * no answer to is written down (`unsure`), for the council.
  */
 import { placesOf } from "../../conf.ts";
-import { stateOf } from "../../crewShown.ts";
-import { fedEffect } from "../../effects.ts";
-import { homesNow } from "../../homes.ts";
-import { quarterLacks, quarterOfPlaced } from "../../quarterBonus.ts";
+import { stateOf } from "../../people/crewShown.ts";
+import { fedEffect } from "../../research/effects.ts";
+import { homesNow } from "../../people/homes.ts";
+import { quarterLacks, quarterOfPlaced } from "../../quarters/bonus.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules, Stack } from "../../types.ts";
 import { gone, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import type { Hands } from "../act/hands.ts";
 import { type Occupancy, occupancy } from "../see/occupancy.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import { type Moves, noMoves } from "../lever/rearrange.ts";
 import { spans, type Survey, survey } from "../see/survey.ts";
 

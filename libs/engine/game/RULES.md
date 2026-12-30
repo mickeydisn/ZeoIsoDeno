@@ -137,11 +137,11 @@ the pieces ride them, they feed and take nothing, and they are paid like any til
 and gives half back. A turn or a longer obstacle cuts the line as before.
 
 When the player draws: **a belt goes under when the drag is straight (same row or column, or Shift) or when there
-is no way round; else it goes round what is in its way, like a trail** (libs/web/gameUi/routing.ts).
+is no way round; else it goes round what is in its way, like a trail** (libs/web/gameUi/paths/routing.ts).
 
 ## Sorting arm, copy and paste, detail view
 
 `configure` with `only` also works on an arm: it then takes that item alone (picked by its picture in the arm's
 window). KeyX copies the settings of the aimed building, KeyZ pastes what the other one can take
 (libs/web/gameUi/build/copyConf.ts). Alt held shows over each building what it sorts or makes
-(libs/web/gameUi/play/detailView.ts).
+(libs/web/gameUi/play/screen/detailView.ts).

@@ -10,7 +10,7 @@
  * (Transport), empty places (Monde). Older folders lack those two files: only the path and the cause of suivi.jsonl then.
  */
 import { tradeOf } from "../../libs/engine/game/mayor/place/gates.ts";
-import { outs } from "../../libs/engine/game/rulesLookup.ts";
+import { outs } from "../../libs/engine/game/rules/lookup.ts";
 import { playRules } from "../../apps/game-rules/tools/robot/playRules.ts";
 
 interface Step {

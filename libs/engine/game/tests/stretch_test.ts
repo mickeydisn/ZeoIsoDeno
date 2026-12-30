@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { stretchAt, stretches } from "../streets/stretch.ts";
 import type { GameState, PathTile } from "../types.ts";
-import { count } from "../inventory.ts";
+import { count } from "../goods/inventory.ts";
 import { act, game, give } from "./helpers.ts";
 
 function map(rects: [number, number, number, number, PathTile?][]): GameState["paths"] {

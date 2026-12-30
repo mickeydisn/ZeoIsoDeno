@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "@std/assert";
 import type { BuildDef, GameState, Placed, Rules } from "../../../libs/engine/game/types.ts";
 import { pathThings } from "../web/js/play/network/paths.ts";
-import { withRoute } from "../web/js/play/paths.ts";
-import { buildingThing, buildingThings } from "../web/js/play/stateThings.ts";
+import { withRoute } from "../web/js/play/hand/paths.ts";
+import { buildingThing, buildingThings } from "../web/js/play/things/stateThings.ts";
 import { JOIN } from "../../../iso-game/protocol/scene.ts";
 
 const rules = {

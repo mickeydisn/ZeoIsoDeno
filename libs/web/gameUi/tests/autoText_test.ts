@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { autoText } from "../autoText.ts";
-import { cardStatus } from "../researchTree.ts";
+import { autoText } from "../messages/autoText.ts";
+import { cardStatus } from "../research/window/researchTree.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 
 Deno.test("auto research: says what it waits for and can never be started by hand", () => {

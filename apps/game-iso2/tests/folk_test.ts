@@ -2,9 +2,9 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { abed, held, resting, byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
-import { goodsAt } from "../web/js/play/cast.ts";
-import { People } from "../web/js/play/people.ts";
+import { abed, held, resting, byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/people/folk.ts";
+import { goodsAt } from "../web/js/play/people/cast.ts";
+import { People } from "../web/js/play/people/people.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const who = (more: Partial<Citizen>): Citizen => ({ id: 1, name: "A", home: 9, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null, ...more });

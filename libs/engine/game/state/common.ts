@@ -1,6 +1,6 @@
 /** Helpers the sections of the state share: the gestures a plant needs, an ore a research keeps closed (moved from state.ts). */
 
-import { gesture } from "../tools.ts";
+import { gesture } from "../work/tools.ts";
 import type { GameState, HarvestRule, Rules } from "../types.ts";
 
 /** Gestures a plant needs now: fewer with the tool. */

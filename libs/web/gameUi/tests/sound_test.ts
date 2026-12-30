@@ -2,10 +2,10 @@
 import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 import {
   MASTER_CEILING, MAX_SAME, MAX_SOUNDS, newCauses, RECIPES, Sound, soundFor, type Synth, type Tone, WORKSHOP_RANGE, workshopLoudness,
-} from "../sound.ts";
-import { materialOf } from "../sound/effects.ts";
+} from "../sound/sound.ts";
+import { materialOf } from "../sound/effects/effects.ts";
 import type { Bus, Levels } from "../sound/engine.ts";
-import { defaultSettings, normalizeSettings, volumesOf } from "../settings.ts";
+import { defaultSettings, normalizeSettings, volumesOf } from "../games/settings.ts";
 
 function same(a: unknown, b: unknown): void {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`attendu ${JSON.stringify(b)}, reçu ${JSON.stringify(a)}`);

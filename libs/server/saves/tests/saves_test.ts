@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert";
 import { Application } from "https://deno.land/x/oak/mod.ts";
-import { serialize } from "../../../engine/game/save.ts";
+import { serialize } from "../../../engine/game/saves/save.ts";
 import { contentHash, SAVE_HEADER } from "../../../engine/saves/format.ts";
 import { prettyJson } from "../../../engine/saves/text.ts";
 import { savesRouter } from "../routes.ts";

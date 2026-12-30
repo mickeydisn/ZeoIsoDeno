@@ -1,6 +1,6 @@
 /** Who walks in the courts and paths of a building is drawn over their ground, behind what stands there. */
 import { assertEquals } from "@std/assert";
-import { SceneScreen } from "../render/scene/screen.ts";
+import { SceneScreen } from "../render/scene/camera/screen.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
 
 /** The order in which one picture draws a ground on tile (9, 10), `tall` sheet px high, and a person at (x, y). */

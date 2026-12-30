@@ -1,10 +1,10 @@
 /** The action `sendAway` (homes.ts): the player empties a home, to take it down or to take a piece out. */
 import { assert, assertEquals } from "@std/assert";
-import { growRemovable } from "../growRemove.ts";
-import { homesNow, lodgedAt } from "../homes.ts";
-import { parse, serialize } from "../save.ts";
+import { growRemovable } from "../growing/remove.ts";
+import { homesNow, lodgedAt } from "../people/homes.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { Action, GameState } from "../types.ts";
-import { bedsOf } from "../effects.ts";
+import { bedsOf } from "../research/effects.ts";
 import { game, rules } from "./growGame.ts";
 import { hamlet, pass, R, sim } from "./hameau.ts";
 

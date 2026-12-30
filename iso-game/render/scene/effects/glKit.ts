@@ -1,5 +1,5 @@
 /** The few things WebGL2 needs, made short: a context, a program with its uniforms by name, pictures to read and to draw into. */
-import { piecesOf, type Tops, TOPS_PIECE } from "../tops.ts";
+import { piecesOf, type Tops, TOPS_PIECE } from "../light/tops.ts";
 
 /** The processor drawing in place of a card: far too slow for this. */
 export const isSoftware = (card: string): boolean => /swiftshader|llvmpipe|softpipe|basic render|software/i.test(card);

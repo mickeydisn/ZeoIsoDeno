@@ -1,7 +1,7 @@
 /** The lamps of a train: they go and turn with their sprite, in the world and in a turned view; the front one is white, the last one red. */
 import { assert, assertAlmostEquals, assertEquals } from "jsr:@std/assert@1";
-import { beamLights } from "@iso-game/render/scene/beams.ts";
-import { turnedThing } from "@iso-game/render/scene/turned.ts";
+import { beamLights } from "@iso-game/render/scene/light/beams.ts";
+import { turnedThing } from "@iso-game/render/scene/camera/turned.ts";
 import type { SceneSprite } from "@iso-game/protocol/scene.ts";
 import { carPose } from "../web/js/play/network/monoTrains.ts";
 import type { MonoTile, MonoTrain } from "@iso-engine/game/mono/types.ts";

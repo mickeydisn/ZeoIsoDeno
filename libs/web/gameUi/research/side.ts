@@ -3,18 +3,18 @@
  * The panel of the research chosen (or of a piece that needs none): picture, name, one sentence, why it is blocked,
  * its price, what it opens, one button. Its group and the rest are folded.
  */
-import { lessonSeconds, STUDY_LINE, waitsStage } from "@iso-engine/game/research.ts";
-import { researchWait } from "@iso-engine/game/researchWait.ts";
-import { availableBuilds, nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
-import { count } from "@iso-engine/game/inventory.ts";
+import { lessonSeconds, STUDY_LINE, waitsStage } from "@iso-engine/game/research/research.ts";
+import { researchWait } from "@iso-engine/game/research/researchWait.ts";
+import { availableBuilds, nameOf, unlockOf } from "@iso-engine/game/rules/lookup.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import type { Action, BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
-import { ageGoal } from "@iso-engine/game/ageGoal.ts";
+import { ageGoal } from "@iso-engine/game/goals/ageGoal.ts";
 import { h } from "../../dom.ts";
 import { itemPicture, square, squares } from "../kit/goods.ts";
 import { picture } from "../kit/icons.ts";
 import { bar, button, fold, note, row, stack, title } from "../kit/pieces.ts";
 import { tile, tiles } from "../kit/tile.ts";
-import { directParents, firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
+import { directParents, firstToDo, piecesOf, unlockedBy } from "./window/researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
 import { type Gives, givesName, givesOf, givesOfKind, kindOf, kindOfPiece, markName } from "./kinds.ts";
 import { shortName } from "./mapTiles.ts";

@@ -1,9 +1,9 @@
 /** The drawing of the effects on the graphics card: from the scene drawn in 2D to the finished picture. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import { LAND_SIDE, type SceneLand } from "../land.ts";
-import type { Tops } from "../lightFaces.ts";
-import type { SceneScreen } from "../screen.ts";
+import { LAND_SIDE, type SceneLand } from "../ground/land.ts";
+import type { Tops } from "../light/lightFaces.ts";
+import type { SceneScreen } from "../camera/screen.ts";
 import { Clock } from "./clock.ts";
 import { context, Program, Target, texture, type Uniform, TopsTexture, upload, uploadNothing } from "./glKit.ts";
 import { coarse, grid, type Grid } from "./grid.ts";

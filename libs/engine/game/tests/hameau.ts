@@ -3,8 +3,8 @@
  * file), and a small hamlet along one street where the workshops, posts and relay are put.
  */
 import { assertEquals } from "@std/assert";
-import { add } from "../inventory.ts";
-import { flows } from "../flows.ts";
+import { add } from "../goods/inventory.ts";
+import { flows } from "../goods/flows.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "../types.ts";

@@ -1,10 +1,10 @@
 /** The games of the trial, made on the real rules: the first minutes, a village of age 3, a large one. */
-import { add } from "@iso-engine/game/inventory.ts";
+import { add } from "@iso-engine/game/goods/inventory.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
-import { finishSites, welcome } from "../../../libs/web/gameUi/freePlay.ts";
-import { ageOf } from "../../../libs/web/gameUi/researchTree.ts";
-import type { GameSession } from "../../../libs/web/gameUi/session.ts";
+import { finishSites, welcome } from "../../../libs/web/gameUi/games/freePlay.ts";
+import { ageOf } from "../../../libs/web/gameUi/research/window/researchTree.ts";
+import type { GameSession } from "../../../libs/web/gameUi/games/session.ts";
 
 export type TrialState = "debut" | "village" | "ville";
 

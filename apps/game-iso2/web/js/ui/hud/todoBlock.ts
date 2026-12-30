@@ -4,10 +4,10 @@
  * and the way to the journal and the book.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { ACTIONS, keyName } from "../../../../../../libs/web/gameUi/settings.ts";
-import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/quests.ts";
-import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { ACTIONS, keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
+import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/windows/quests.ts";
+import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";

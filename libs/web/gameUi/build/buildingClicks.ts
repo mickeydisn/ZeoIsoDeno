@@ -3,11 +3,11 @@
  * the settings, what a reserve takes, what goes in and out. Shared by the bag of the 3D game and the dialog of the
  * iso game. Pure: it reads the state and calls `on`.
  */
-import { chosenItems } from "@iso-engine/game/stacks.ts";
-import { count } from "@iso-engine/game/inventory.ts";
+import { chosenItems } from "@iso-engine/game/goods/stacks.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import type { BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
-import { clickAmount } from "../bagLogic.ts";
-import { nextKeep } from "../machine.ts";
+import { clickAmount } from "../windows/bagLogic.ts";
+import { nextKeep } from "../windows/machine.ts";
 
 export interface BuildingHandlers {
   take(id: number, item: string, n: number): void;

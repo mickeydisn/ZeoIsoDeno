@@ -1,12 +1,12 @@
 /** What is dug far from the camp: outposts built and enlarged, their reserves carried home, roads to the near ones. */
 import { placesOf } from "../../conf.ts";
-import { growMissing } from "../../growPay.ts";
+import { growMissing } from "../../growing/pay.ts";
 import type { BuildDef, Point, Stack } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
 import { HABITS } from "../know/habits.ts";
-import { growCost } from "../../growLookup.ts";
+import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
 
 

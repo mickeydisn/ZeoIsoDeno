@@ -3,9 +3,9 @@
  * The tab "Commerce" of a storage quarter that has its trading post (engine: tradeRoutes.ts): one card a village,
  * what it wants and gives, the merchants sent, the limit of each good.
  */
-import { inReserve } from "@iso-engine/game/cityNeeds.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { isPost, type RouteView, tradeViews } from "@iso-engine/game/tradeRoutes.ts";
+import { inReserve } from "@iso-engine/game/towns/cityNeeds.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { isPost, type RouteView, tradeViews } from "@iso-engine/game/trade/routes.ts";
 import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";

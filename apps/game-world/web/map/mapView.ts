@@ -2,7 +2,7 @@
 import { sizeCanvas } from "../../../../libs/web/view/canvas.ts";
 import { type Camera, fit, type Size, toScreen, toWorld, zoomAt } from "./camera.ts";
 import { drawThings, drawWays, type Look, onPicture } from "./drawThings.ts";
-import { picturesStamp } from "../../../../libs/web/gameUi/buildPictures.ts";
+import { picturesStamp } from "../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { wheelDelta } from "../../../../libs/web/isoPointer.ts";
 import { TerrainCache } from "./terrainCache.ts";
 import type { Bounds, World } from "../world/model.ts";

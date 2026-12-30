@@ -4,26 +4,26 @@
  * controller in the place of the shared one (libs/web/gameUi/play/). `?state=debut|village|ville`, or `?save=<name>` for
  * a game of iso-saves/iso2; `?title` for the screens before the game. Its saves are in memory: it never touches the games of the player.
  */
-import "../../../apps/game-iso2/web/js/play/saves.ts";
+import "../../../apps/game-iso2/web/js/play/saveMenu/saves.ts";
 import { checkRules, say as sayRule } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
-import { pathBill } from "@iso-engine/game/roads.ts";
-import { rowPlaces } from "@iso-engine/game/townLaying.ts";
+import { pathBill } from "@iso-engine/game/roads/roads.ts";
+import { rowPlaces } from "@iso-engine/game/towns/townLaying.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
-import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
+import { sortBag } from "../../../libs/web/gameUi/windows/bagLogic.ts";
 import { bookWindow } from "../../../libs/web/gameUi/book/bookWindow.ts";
 import { KIND_NAME, openKinds } from "../../../libs/web/gameUi/build/pathKinds.ts";
 import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
-import type { Tip } from "../../../libs/web/gameUi/play/hudFace.ts";
+import type { Tip } from "../../../libs/web/gameUi/play/screen/hudFace.ts";
 import type { WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
-import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
+import { keyText } from "../../../libs/web/gameUi/messages/keyTexts.ts";
 import { launchWindow } from "../../../libs/web/gameUi/launch/launchWindow.ts";
 import { setLand } from "../../../libs/web/gameUi/map/land.ts";
 import { mapWindow } from "../../../libs/web/gameUi/map/mapWindow.ts";
-import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/session.ts";
-import { actionOf, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
+import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/games/session.ts";
+import { actionOf, keyName, liveKeys } from "../../../libs/web/gameUi/games/settings.ts";
 import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
-import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
+import { TutorialView } from "../../../libs/web/gameUi/messages/tutorialView.ts";
 import { initTooltips } from "../../../apps/game-iso2/web/js/hud/tooltip.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { IsoHud } from "../../../apps/game-iso2/web/js/ui/isoHud.ts";
@@ -32,10 +32,10 @@ import { IsoWindows } from "../../../apps/game-iso2/web/js/ui/windows/isoWindows
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
-import type { SceneLand } from "../../../libs/web/gameUi/play/scene.ts";
+import type { SceneLand } from "../../../libs/web/gameUi/play/world/scene.ts";
 import { FakeLand, treeAt } from "./fakeLand.ts";
 import { prepare, type TrialState } from "./states.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 
 const query = new URLSearchParams(location.search);
 const memory = (): Store => {
@@ -251,7 +251,7 @@ Object.assign(globalThis, { trial, trialNames: { KIND_NAME, openKinds, keyName }
 if (query.has("title")) {
   const { mountTitle } = await import("./title.ts");
   if (query.get("title") === "saved") {
-    const { serialize } = await import("@iso-engine/game/save.ts"), id = "bois-vallee-V-1";
+    const { serialize } = await import("@iso-engine/game/saves/save.ts"), id = "bois-vallee-V-1";
     trial.store.setItem(`zeoiso-partie-${id}-1`, serialize({ ...trial.session.state, world: { ...trial.session.state.world, id } }));
   }
   trial.hud.show(false);

@@ -1,16 +1,16 @@
 /** Types of the actions the player sends and the events the rules answer (moved from types.ts). */
 
-import type { GroundBack } from "../terraform.ts";
-import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
+import type { GroundBack } from "../land/terraform.ts";
+import type { GrowAnswer, GrowAsk } from "../growing/types.ts";
 import type { MonoOp } from "../mono/types.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
-import type { LifeAction, LifeEvent } from "../lifeTypes.ts";
-import type { WorldAction, WorldEvent } from "../worldTypes.ts";
+import type { LifeAction, LifeEvent } from "./life.ts";
+import type { WorldAction, WorldEvent } from "./world.ts";
 import type { MayorAction } from "../cityMayor/types.ts";
-import type { RoadBack, RoadEvent } from "../roadWorks.ts";
+import type { RoadBack, RoadEvent } from "../roads/works.ts";
 import type { PathKind, Point, Stack } from "./shared.ts";
 import type { BuildConfSet, Dweller, Why } from "./state.ts";
-import type { GroundTool } from "../toolKinds.ts";
+import type { GroundTool } from "../work/toolKinds.ts";
 
 // ---------- actions and events ----------
 

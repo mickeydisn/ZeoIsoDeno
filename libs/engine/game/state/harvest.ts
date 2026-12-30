@@ -1,14 +1,14 @@
 /** The harvest of plants and the gestures on them (moved from state.ts). */
 
-import { skillOf } from "../skills.ts";
-import { regrowFactor } from "../clock.ts";
+import { skillOf } from "../research/skills.ts";
+import { regrowFactor } from "../day/clock.ts";
 import type { Ctx } from "../ctx.ts";
-import { add } from "../inventory.ts";
-import { tileKey } from "../graph.ts";
-import { bonusOf, regrowOf } from "../nourriture.ts";
-import { gesture } from "../tools.ts";
-import { harvestRuleFor } from "../rulesLookup.ts";
-import { made } from "../stats.ts";
+import { add } from "../goods/inventory.ts";
+import { tileKey } from "../roads/graph.ts";
+import { bonusOf, regrowOf } from "../day/nourriture.ts";
+import { gesture } from "../work/tools.ts";
+import { harvestRuleFor } from "../rules/lookup.ts";
+import { made } from "../goods/stats.ts";
 import { dist, finite, Refusal } from "../common.ts";
 import type { Action, GameState, HarvestRule } from "../types.ts";
 import { hitsNeeded, oreLocked } from "./common.ts";

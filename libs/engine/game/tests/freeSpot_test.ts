@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { freeSpot, type PlaceAction } from "../freeSpot.ts";
+import { freeSpot, type PlaceAction } from "../sites/freeSpot.ts";
 import type { WorldView } from "../types.ts";
 import { act, game, give, refused, rules } from "./helpers.ts";
 

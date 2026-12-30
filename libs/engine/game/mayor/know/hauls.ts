@@ -2,7 +2,7 @@
  * Where the pieces are, and how they move: what lies in the workshops is not yet at hand, it comes at the pace of the
  * carriers. The mayor counts what was really carried lately, over an eighth and a quarter of a day.
  */
-import { carryOf, speedOf } from "../../effects.ts";
+import { carryOf, speedOf } from "../../research/effects.ts";
 import type { GameEvent, GameState } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 

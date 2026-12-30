@@ -11,7 +11,7 @@
  * Without a save there, the game kept in tests/checkpoints/ is taken; `now` is the last ten minutes played.
  * `keep` also writes them in tests/checkpoints/.
  */
-import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
 import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain, type Mind } from "../../../libs/engine/game/mayor/brain.ts";

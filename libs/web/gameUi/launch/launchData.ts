@@ -1,8 +1,8 @@
 /** The launch pad as the screen tells it: what is missing and where it comes from, and the end figures. Pure. */
-import { launchMissing, launchNeeds } from "@iso-engine/game/ending.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { launchMissing, launchNeeds } from "@iso-engine/game/goals/ending.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import type { Figures } from "@iso-engine/game/worldTypes.ts";
+import type { Figures } from "@iso-engine/game/types/world.ts";
 
 export const padBuilt = (s: GameState, rules: Rules): boolean => s.placed.some((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "launchpad");
 

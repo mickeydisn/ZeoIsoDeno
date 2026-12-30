@@ -1,7 +1,7 @@
 /** Balance of the quarters on the real rules: each one gives something one feels, none is needed to play. */
 import { assert } from "@std/assert";
-import { CITY_ORDERS, RANKS } from "@iso-engine/game/cityRules.ts";
-import { CRAFT_BONUS, GARDEN_KNOW, GARDEN_MOST, QUARTERS, WATER_ARRIVAL } from "@iso-engine/game/quarters.ts";
+import { CITY_ORDERS, RANKS } from "@iso-engine/game/towns/cityRules.ts";
+import { CRAFT_BONUS, GARDEN_KNOW, GARDEN_MOST, QUARTERS, WATER_ARRIVAL } from "@iso-engine/game/quarters/quarters.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

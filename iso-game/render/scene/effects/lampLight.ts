@@ -8,7 +8,7 @@
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import { type Faces, LEVEL_STEPS, type Tops } from "../lightFaces.ts";
+import { type Faces, LEVEL_STEPS, type Tops } from "../light/lightFaces.ts";
 import { context, Program, Target, texture, TopsTexture, uploadNothing } from "./glKit.ts";
 
 export interface Lamp {

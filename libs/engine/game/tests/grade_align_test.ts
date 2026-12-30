@@ -1,9 +1,9 @@
 /** A path climbing beside another puts its step on the same row, and the sides follow (grade.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf, gradeLine } from "../grade.ts";
-import { tileKey } from "../graph.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
+import { tileKey } from "../roads/graph.ts";
 import type { GameState, Point } from "../types.ts";
-import { giveBack, keepGrade } from "../gradeEarth.ts";
+import { giveBack, keepGrade } from "../land/gradeEarth.ts";
 
 const row = (y: number): Point[] => Array.from({ length: 14 }, (_, x) => ({ x, y }));
 /** The ground steps up at x = 5 along row 0 and above, at x = 8 below. */

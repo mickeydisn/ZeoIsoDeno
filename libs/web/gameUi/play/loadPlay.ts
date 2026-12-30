@@ -2,7 +2,7 @@
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { fetchJson } from "../../http.ts";
-import { sound } from "../sound.ts";
+import { sound } from "../sound/sound.ts";
 
 /** The rules of the game, checked; what is wrong in them is said in the console. */
 export async function readRules(url = "/game-rules/api/state"): Promise<Rules> {
@@ -12,7 +12,7 @@ export async function readRules(url = "/game-rules/api/state"): Promise<Rules> {
   return r.rules;
 }
 
-/** Reads the music and the sounds served under `mount` ("/game-iso2"). `worker`: where the sounds are computed (sound/renderWorker.ts). */
+/** Reads the music and the sounds served under `mount` ("/game-iso2"). `worker`: where the sounds are computed (sound/render/renderWorker.ts). */
 export function readSounds(mount: string, worker: () => Worker): void {
   void fetch(`${mount}/api/music`).then((r) => r.ok ? r.json() : { files: {} }).then((m) => sound.setRecorded(m.files)).catch(() => {});
   void sound.bank.load(`${mount}/api/sounds`, worker);

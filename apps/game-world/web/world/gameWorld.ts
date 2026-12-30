@@ -1,9 +1,9 @@
 /** A game of Iso game 2 as a world: buildings, ways, people, beasts, vehicles, places, player. Pure. */
 import { mapTowns } from "../../../../libs/web/gameUi/map/followTowns.ts";
 import { mapData, MARK_NAME } from "../../../../libs/web/gameUi/map/mapData.ts";
-import { townPeople, townRank, TOWN_RANKS } from "@iso-engine/game/townLife.ts";
-import { craftOf } from "@iso-engine/game/sailing.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
+import { townPeople, townRank, TOWN_RANKS } from "@iso-engine/game/towns/townLife.ts";
+import { craftOf } from "@iso-engine/game/water/sailing.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { buildingEntity, stacks } from "./gameBuildings.ts";
 import { gameWays } from "./gameWays.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";

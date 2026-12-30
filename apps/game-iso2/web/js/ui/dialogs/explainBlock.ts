@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Why a quarter goes faster or slower: its bonuses in green, its lacks in red (quarterBonus.ts). */
-import { explain } from "@iso-engine/game/quarterBonus.ts";
+import { explain } from "@iso-engine/game/quarters/bonus.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { facts } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

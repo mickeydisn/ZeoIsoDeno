@@ -64,7 +64,7 @@ func _preparer(lecteur, id: String, volume_db: float) -> void:
   zeoiso: `/// <reference lib="dom" />
 /**
  * The sounds made in the Atelier de sons, behind the game's own \`Synth\` interface.
- * Nothing else in the game changes: in libs/web/gameUi/sound.ts, the last lines become
+ * Nothing else in the game changes: in libs/web/gameUi/sound/sound.ts, the last lines become
  *     export const sound = new Sound(() => atelierSynth("/sons/"));
  * A sound that is missing or not loaded yet falls back to the built-in recipe.
  */

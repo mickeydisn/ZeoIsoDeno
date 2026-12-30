@@ -3,19 +3,19 @@
  * of the browser: it talks to a `Synth` (engine.ts), so it is tested alone.
  */
 import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
-import { ambienceMix, OPEN_PLACE, type Place, type Small, smallSounds, type Weather } from "./ambience.ts";
-import { SoundBank } from "./bank.ts";
+import { ambienceMix, OPEN_PLACE, type Place, type Small, smallSounds, type Weather } from "./effects/ambience.ts";
+import { SoundBank } from "./render/bank.ts";
 import { type ClipName, LOOP_NAMES, type LoopName } from "./catalog.ts";
-import { compose } from "./compose.ts";
-import { Conductor, LONG_SILENCE, TICK_MS } from "./conductor.ts";
-import { isPiece, type Morceau, piecesFor, planOf } from "./piece.ts";
-import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES } from "./effects.ts";
+import { compose } from "./music/compose.ts";
+import { Conductor, LONG_SILENCE, TICK_MS } from "./music/conductor.ts";
+import { isPiece, type Morceau, piecesFor, planOf } from "./music/piece.ts";
+import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES } from "./effects/effects.ts";
 import type { Bus, Levels, Synth } from "./engine.ts";
-import { loopLevels, type MachineKind, NOW_AND_THEN } from "./scene.ts";
-import { type Ground, MAX_STEPS, stepTones } from "./steps.ts";
-import { asksOf } from "./tones.ts";
-import { GESTURE_TOOLS, type ToolGesture, toolHead, type ToolTiers } from "./toolHeads.ts";
-import { type Life, muffleHz, NO_LIFE, SONG, wildCalls, wildLevels } from "./wild.ts";
+import { loopLevels, type MachineKind, NOW_AND_THEN } from "./effects/scene.ts";
+import { type Ground, MAX_STEPS, stepTones } from "./effects/steps.ts";
+import { asksOf } from "./music/tones.ts";
+import { GESTURE_TOOLS, type ToolGesture, toolHead, type ToolTiers } from "./effects/toolHeads.ts";
+import { type Life, muffleHz, NO_LIFE, SONG, wildCalls, wildLevels } from "./effects/wild.ts";
 
 /** Sounds at the same time, loops included, and at most this many of the same one. */
 export const MAX_SOUNDS = 24;

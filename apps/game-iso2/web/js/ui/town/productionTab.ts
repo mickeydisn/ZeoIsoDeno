@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The tab "Production": every good of the town, what it makes and takes, and who does it for the good picked. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
+import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { button, choices, cols, note, row, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

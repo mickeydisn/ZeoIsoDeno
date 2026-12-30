@@ -22,7 +22,7 @@ import { isoBlock } from "./blocks.ts";
 import { isoWork } from "./works.ts";
 import { heighten, stretched } from "./heights.ts";
 import { finished } from "./homes.ts";
-import { BANNERS } from "../../../../game/totem.ts";
+import { BANNERS } from "../../../../game/goals/totem.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "../placeable.ts";
 
 const SEED = 1;
@@ -63,7 +63,7 @@ function siteRows(): SheetRow[] {
 }
 
 /**
- * The pictures of the town totem (game/totem.ts), by the parts its kit draws: the square and the post on it, the small
+ * The pictures of the town totem (game/goals/totem.ts), by the parts its kit draws: the square and the post on it, the small
  * one and its pennants, or what stands round the square. Every part is centred on its own footprint.
  */
 function totemRows(id: string): SheetRow[] {

@@ -1,11 +1,11 @@
 /** The play controller without any picture: a whole beginning of game, then the hand, the keys and the messages. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { count } from "@iso-engine/game/inventory.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import { rules } from "../../../engine/game/tests/helpers.ts";
-import { COMMANDS } from "../play/commands.ts";
-import { saidOf } from "../play/messages.ts";
-import type { PlantSeen } from "../play/scene.ts";
-import { ACTIONS, detailMode, PLAYER_CODE } from "../settings.ts";
+import { COMMANDS } from "../play/input/commands.ts";
+import { saidOf } from "../play/screen/messages.ts";
+import type { PlantSeen } from "../play/world/scene.ts";
+import { ACTIONS, detailMode, PLAYER_CODE } from "../games/settings.ts";
 import { fakePlay, fakeScene, memory } from "./fakeScene.ts";
 
 const plant = (x: number, y: number, sheet: string, label: string): PlantSeen => ({ x, y, sheet, label, height: 2, tree: sheet === "VoxTree" });

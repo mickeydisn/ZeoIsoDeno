@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf } from "../grade.ts";
-import { gradePlot, gradeTown } from "../plot.ts";
+import { gradeLandOf } from "../land/grade.ts";
+import { gradePlot, gradeTown } from "../land/plot.ts";
 import type { GameState, Point, WorldView } from "../types.ts";
 import { give, hamlet, sim } from "./hameau.ts";
 import { checkPlot } from "./plotCheck.ts";

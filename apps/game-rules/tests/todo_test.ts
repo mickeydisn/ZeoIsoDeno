@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { chainsOf } from "@iso-engine/game/objectives.ts";
-import { todoOf } from "../../../libs/web/gameUi/todo.ts";
-import { guide } from "../../../libs/web/gameUi/tutorial.ts";
+import { chainsOf } from "@iso-engine/game/goals/objectives.ts";
+import { todoOf } from "../../../libs/web/gameUi/messages/todo.ts";
+import { guide } from "../../../libs/web/gameUi/messages/tutorial.ts";
 import { checkRules, say } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

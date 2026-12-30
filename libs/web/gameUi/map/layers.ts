@@ -1,9 +1,9 @@
 /** The layers of the map and the list of what stands still, the worst first. Pure. */
-import { centerOf } from "@iso-engine/game/graph.ts";
-import { zoneAt } from "@iso-engine/game/zones.ts";
-import { flows } from "@iso-engine/game/flows.ts";
-import { isLit } from "@iso-engine/game/light.ts";
-import { hasPower, powerFactor } from "@iso-engine/game/power.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
+import { zoneAt } from "@iso-engine/game/work/zones.ts";
+import { flows } from "@iso-engine/game/goods/flows.ts";
+import { isLit } from "@iso-engine/game/day/light.ts";
+import { hasPower, powerFactor } from "@iso-engine/game/machines/power.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 

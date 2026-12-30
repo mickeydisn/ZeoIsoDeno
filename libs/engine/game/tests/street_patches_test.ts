@@ -1,6 +1,6 @@
 /** The junctions with the patches of resources: every need of the age linked, slopes, the ground of its posts, nothing built on a seam, the next age that only adds. */
 import { assert, assertEquals } from "@std/assert";
-import { PATH_STEP } from "../gradeTypes.ts";
+import { PATH_STEP } from "../land/gradeTypes.ts";
 import { type Need, Patches } from "../streets/patches.ts";
 import { planStreets, type StreetAsk, type StreetPlan } from "../streets/plan.ts";
 import { box, landAt, plotsAlong, within } from "../streets/plots.ts";

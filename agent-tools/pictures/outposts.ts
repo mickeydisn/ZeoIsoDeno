@@ -6,8 +6,8 @@
 import { subRng } from "../../libs/engine/asset/voxelEnv/params.ts";
 import type { modelFaces } from "../../libs/engine/asset/voxelEnv/stylize.ts";
 import { projectModel, renderMesh } from "../../libs/engine/asset/voxelEnv/render.ts";
-import { groundAround } from "../../libs/engine/game/groundSets.ts";
-import { COATS } from "../../libs/engine/game/terraform.ts";
+import { groundAround } from "../../libs/engine/game/land/groundSets.ts";
+import { COATS } from "../../libs/engine/game/land/terraform.ts";
 import { lastStep, type Outpost, outpostLayout } from "../../libs/engine/generator/building/grow/outposts/outpostGraph.ts";
 import type { OutpostPeople } from "../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { facesMesh } from "../../libs/engine/generator/voxelBuilding/generate.ts";

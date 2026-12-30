@@ -1,12 +1,12 @@
 /**
- * How a joint of a quarter (libs/engine/game/joints.ts) is drawn: as the quarter's own ways. Its tiles are given the
+ * How a joint of a quarter (libs/engine/game/roads/joints.ts) is drawn: as the quarter's own ways. Its tiles are given the
  * paving of the courts in the place of what was planted there, and the courts beside them open their edge to it. Pure.
  */
-import { tileKey } from "@iso-engine/game/graph.ts";
-import { spot } from "@iso-engine/game/tileKeys.ts";
-import { courtOf } from "@iso-engine/game/courts.ts";
-import { isBelt } from "@iso-engine/game/roads.ts";
-import type { GrowCell } from "@iso-engine/game/growTypes.ts";
+import { tileKey } from "@iso-engine/game/roads/graph.ts";
+import { spot } from "@iso-engine/game/roads/tileKeys.ts";
+import { courtOf } from "@iso-engine/game/people/courts.ts";
+import { isBelt } from "@iso-engine/game/roads/roads.ts";
+import type { GrowCell } from "@iso-engine/game/growing/types.ts";
 import type { GameState, Placed } from "@iso-engine/game/types.ts";
 import { GROUND_SHAPES, groundShape, hash, SIDES } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 

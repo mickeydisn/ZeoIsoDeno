@@ -1,9 +1,9 @@
 import { assert, assertEquals } from "@std/assert";
-import { FILM_MAX, launchMissing, stepEnding } from "../ending.ts";
-import { originOf, originsOf } from "../origin.ts";
+import { FILM_MAX, launchMissing, stepEnding } from "../goals/ending.ts";
+import { originOf, originsOf } from "../goods/origin.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
-import { parseWorlds, serializeWorlds } from "../saveWorlds.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { parseWorlds, serializeWorlds } from "../saves/worlds.ts";
 import type { GameState } from "../types.ts";
 import { act, game, pass, raw, rules, why, peopled } from "./worldFixture.ts";
 

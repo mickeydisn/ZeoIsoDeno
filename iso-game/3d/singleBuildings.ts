@@ -2,7 +2,7 @@
  * The list of every single building the 3D game draws, for the Voxel Building app. Made from what the game
  * itself reads (PLACEABLES, its kits, the rules): never written by hand. Pure.
  */
-import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
+import { modelsOfBuild } from "@iso-engine/game/sites/eraLook.ts";
 import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
 import { LATER, PLACEABLE_DATA, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 

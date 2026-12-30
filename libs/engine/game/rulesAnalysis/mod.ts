@@ -4,7 +4,7 @@
  *
  *   analyzeRules(rules, opts?)  -> { ok, issues, stats, reachability }
  *     rules   one whole rules file: the phases put together (mergePhases), or a checked `Rules`
- *     opts    tutorial: the steps of libs/web/gameUi/tutorial.ts (`STEPS`), checked when given
+ *     opts    tutorial: the steps of libs/web/gameUi/messages/tutorial.ts (`STEPS`), checked when given
  *             wreck: false for a new game without the capsule (default true)
  *   analyzePhases(files, opts?) -> the same, from { age1_prehistoire: json, ... }; also reports a phase that
  *                                  uses something a later one defines (checkPhases)

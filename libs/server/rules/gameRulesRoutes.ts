@@ -22,7 +22,7 @@ import { answerStoreError, ifMatch, nameParam, writerOf } from "../config/http.t
 import { ConfigError, type ConfigStore } from "../config/store.ts";
 import { checkBeforeWrite, rulesWarnings } from "./configHandler.ts";
 import { readBuildings } from "../building/buildings.ts";
-import { plainProblem } from "../../engine/game/rulesProblems.ts";
+import { plainProblem } from "../../engine/game/rules/problems.ts";
 import { PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 
 export { checkBeforeWrite };

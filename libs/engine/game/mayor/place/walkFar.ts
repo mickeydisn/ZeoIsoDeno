@@ -3,7 +3,7 @@
  * are, by squares of STEP tiles. Once the rules allow bridges, water may be crossed too: a new bridge costs BANK, and its water SWIM times the price.
  * Worked out again only when a path changes, so that looking for a place stays as fast.
  */
-import { bridgeCost } from "../../paths.ts";
+import { bridgeCost } from "../../roads/paths.ts";
 import type { Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 

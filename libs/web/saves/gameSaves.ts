@@ -15,7 +15,7 @@
  */
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveContent, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
-import type { KeyedStore } from "../gameUi/packedStore.ts";
+import type { KeyedStore } from "../gameUi/games/packedStore.ts";
 import { type Iso1Source, iso1Source, readIso1, writeIso1 } from "./browserIso1.ts";
 import { hasIso2, iso2BrowserStore, landOfId, noteIso2SaveId, readIso2, writeIso2 } from "./browserIso2.ts";
 import { ApiError } from "./client.ts";

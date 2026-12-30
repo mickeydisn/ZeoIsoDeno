@@ -7,7 +7,7 @@
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { button, choices } from "../kit/pieces.ts";
-import { clampView, frameAge, LEVELS, nextLevel, type Size, type View, zoomAt } from "../treeView.ts";
+import { clampView, frameAge, LEVELS, nextLevel, type Size, type View, zoomAt } from "./window/treeView.ts";
 import { nodeAge } from "./groups.ts";
 import type { Mark } from "./kinds.ts";
 import { legend } from "./mapLegend.ts";

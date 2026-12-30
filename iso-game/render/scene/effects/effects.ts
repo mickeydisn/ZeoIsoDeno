@@ -7,8 +7,8 @@
  */
 import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";
-import { darkOf } from "../mood.ts";
-import type { SceneScreen } from "../screen.ts";
+import { darkOf } from "../light/mood.ts";
+import type { SceneScreen } from "../camera/screen.ts";
 import { type Detail, Governor } from "./governor.ts";
 import { type Look, lookAt, pixelNightLook } from "./look.ts";
 import { EffectsPass, KEEP, SMALL, THINGS } from "./pass.ts";

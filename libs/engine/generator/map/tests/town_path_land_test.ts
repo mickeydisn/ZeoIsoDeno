@@ -1,9 +1,9 @@
 /** A path laid across a town moves neither its streets nor the ground of its houses (land.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { gradeLine } from "../../../game/grade.ts";
-import { townPlan } from "../../../game/townPlan.ts";
+import { gradeLine } from "../../../game/land/grade.ts";
+import { townPlan } from "../../../game/towns/townPlan.ts";
 import type { GameState } from "../../../game/types.ts";
-import type { Town } from "../../../game/worldTypes.ts";
+import type { Town } from "../../../game/types/world.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
 import { landConf } from "../lands/lands.ts";

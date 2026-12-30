@@ -1,7 +1,7 @@
 /** The definition of the pictures: the finest at first, kept, and put back when the game could not be saved. */
 import { assert, assertEquals } from "@std/assert";
 import { DEFINITIONS } from "../../../iso-game/page/definition.ts";
-import { FINE_KEY, FineChoice } from "../web/js/play/fineChoice.ts";
+import { FINE_KEY, FineChoice } from "../web/js/play/speed/fineChoice.ts";
 
 const storeOf = (first: string | null) => {
   const kept = new Map(first === null ? [] : [[FINE_KEY, first]]);

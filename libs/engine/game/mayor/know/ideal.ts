@@ -4,12 +4,12 @@
  * on the graph of the rules: no walk, no map, no carrier. The mayor compares the town with it (forecast.ts), and
  * agent-tools/simulations/needs.ts prints it for every research.
  */
-import { difficultyOf } from "../../difficulty.ts";
-import { growCost } from "../../growLookup.ts";
+import { difficultyOf } from "../../day/difficulty.ts";
+import { growCost } from "../../growing/lookup.ts";
 import type { BuildDef, GameState, ObjectiveDef, Rules, Stack, UnlockDef } from "../../types.ts";
 import type { Lot } from "./plan.ts";
 import { studyAge, waysTo } from "../place/gates.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 
 /** Minutes of use the reserves hold ahead: the time a load takes to come from a far post and to be shared out. */
 export const COVER = 6;

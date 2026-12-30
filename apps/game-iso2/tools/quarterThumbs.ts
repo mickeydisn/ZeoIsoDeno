@@ -17,8 +17,8 @@ import { normalizeConfig } from "@iso-engine/generator/building/config/normalize
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { askUnits } from "@iso-engine/game/growLand.ts";
-import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growTypes.ts";
+import { askUnits } from "@iso-engine/game/growing/land.ts";
+import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growing/types.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readAssetConfFiles, REPO_ROOT } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -30,7 +30,7 @@ const W = 300, H = 188, MOST = 25_000;
 const UNITS = 12, SORTS = 6, SEEDS = [1, 2, 3, 4];
 /** The tall trees round the courts and the houses (generator/building/grow/layout.ts). */
 const TREES = /garden-colombage-essai_(wall_1_0|corner_1_0|corner_2_0)/;
-/** Half a tile at zoom 1, and one level of an item, px (as libs/web/gameUi/growPictures.ts). */
+/** Half a tile at zoom 1, and one level of an item, px (as libs/web/gameUi/pictures/growPictures.ts). */
 const SX = 32, SY = 16, UP = 39;
 
 const folder = (dir: string): Record<string, unknown> =>

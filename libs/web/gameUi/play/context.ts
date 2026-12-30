@@ -1,11 +1,11 @@
 /** What the parts of the controller (hand, gather, tips...) share: the game now, the world, the screen and the mouse. */
 import type { GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
-import type { GameSession } from "../session.ts";
-import type { RouteHand, TownLaying } from "./route.ts";
-import type { Aim, GameScene } from "./scene.ts";
-import type { PlayScreen } from "./screen.ts";
+import type { GameSession } from "../games/session.ts";
+import type { RouteHand, TownLaying } from "./tools/route.ts";
+import type { Aim, GameScene } from "./world/scene.ts";
+import type { PlayScreen } from "./screen/screen.ts";
 
-export type { HudView } from "./screen.ts";
+export type { HudView } from "./screen/screen.ts";
 
 export interface PlayContext {
   readonly scene: GameScene;

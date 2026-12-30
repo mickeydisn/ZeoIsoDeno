@@ -14,6 +14,7 @@ root of the repo.
 | check a config | [check-code](check-code.md) | `deno task configs:check` |
 | simulate a game, play an age | [simulate-game](simulate-game.md) | `deno run -A --no-lock agent-tools/simulations/whole_game.ts` |
 | judge the rules, find waits | [check-balance](check-balance.md) | `deno task rules:analyze` |
+| read a game report, find the cause, propose fixes | [read-game-report](read-game-report.md) | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save file> --observe` |
 | improve the automatic mayor | [town-council](town-council.md) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `pictures/building.ts` |

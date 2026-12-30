@@ -2,25 +2,25 @@
  * What the tab "Habitants" of the town window says, in data only: growth, needs, places to sit, work places and
  * people. peopleTab.ts draws it. Pure: nothing is changed.
  */
-import { growthOf } from "@iso-engine/game/arrivals.ts";
-import { lacks as kindLacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
+import { growthOf } from "@iso-engine/game/people/arrivals.ts";
+import { lacks as kindLacks, peopleByKind } from "@iso-engine/game/towns/cityNeeds.ts";
 import { askedOf, isOff, placesOf } from "@iso-engine/game/conf.ts";
-import { DAY, nowOf, onBreak, paceOf } from "@iso-engine/game/dayRules.ts";
-import { difficultyOf } from "@iso-engine/game/difficulty.ts";
-import { dwellerOf, homeGift, homeSpeed, HOME_SPEED } from "@iso-engine/game/dwellers.ts";
-import { betterCrew } from "@iso-engine/game/jobs.ts";
-import { centerOf } from "@iso-engine/game/graph.ts";
-import { dayShare, meanTrip, moodOf, type Past, townMemory } from "@iso-engine/game/memory.ts";
-import { lackSlowdown, mealOutlook } from "@iso-engine/game/needs.ts";
-import { spotsOf } from "@iso-engine/game/seats.ts";
-import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/skills.ts";
-import { shownNames } from "@iso-engine/game/townNames.ts";
+import { DAY, nowOf, onBreak, paceOf } from "@iso-engine/game/day/rules.ts";
+import { difficultyOf } from "@iso-engine/game/day/difficulty.ts";
+import { dwellerOf, homeGift, homeSpeed, HOME_SPEED } from "@iso-engine/game/people/dwellers.ts";
+import { betterCrew } from "@iso-engine/game/people/jobs.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
+import { dayShare, meanTrip, moodOf, type Past, townMemory } from "@iso-engine/game/people/memory.ts";
+import { lackSlowdown, mealOutlook } from "@iso-engine/game/people/needs.ts";
+import { spotsOf } from "@iso-engine/game/people/seats.ts";
+import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/research/skills.ts";
+import { shownNames } from "@iso-engine/game/towns/townNames.ts";
 import { type BuildDef, type Citizen, DWELLERS, type GameState, type Placed, type Rules } from "@iso-engine/game/types.ts";
-import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
-import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";
+import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/gameUi/messages/dwellerText.ts";
+import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
+import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
 import type { Say } from "./model.ts";
-import { tradeAge } from "@iso-engine/game/rulesLookup.ts";
+import { tradeAge } from "@iso-engine/game/rules/lookup.ts";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const comma = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");

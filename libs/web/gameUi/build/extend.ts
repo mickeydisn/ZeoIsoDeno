@@ -1,12 +1,12 @@
 /**
  * Placing with a little help, on the screen side: the warning "no path near", and "the same one next to it"
  * (the next building placed is linked to the one it comes from by a path, drawn by itself). The rules decide
- * (@iso-engine/game/placeAdvice.ts); here only what to send and what to say.
+ * (@iso-engine/game/sites/placeAdvice.ts); here only what to send and what to say.
  */
-import { tileKey } from "@iso-engine/game/graph.ts";
-import { BRIDGE_MAX, JOIN_MAX, joinTiles, linkTiles, noPathNear, postTiles } from "@iso-engine/game/placeAdvice.ts";
+import { tileKey } from "@iso-engine/game/roads/graph.ts";
+import { BRIDGE_MAX, JOIN_MAX, joinTiles, linkTiles, noPathNear, postTiles } from "@iso-engine/game/sites/placeAdvice.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { earthBack, type LaidLine } from "../undo.ts";
+import { earthBack, type LaidLine } from "../paths/undo.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 export interface Placing {

@@ -1,5 +1,5 @@
 /** Reading the monorail track: neighbours, sections, station cells, pylons, level crossings (MONORAIL.md). Pure. */
-import { isBelt } from "../roads.ts";
+import { isBelt } from "../roads/roads.ts";
 import type { GameState } from "../types.ts";
 import type { Mono, MonoTile, Side, StationKind } from "./types.ts";
 import { ESWN } from "../../core/sides.ts";

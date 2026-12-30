@@ -10,9 +10,9 @@ import { generateRegion } from "../../../../libs/engine/generator/map/generate.t
 import { oreAmountAt } from "../../../../libs/engine/generator/map/terrain/tiles.ts";
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
 import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
-import { tileKey } from "../../../../libs/engine/game/field.ts";
-import { growShape, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
-import { harvestRuleFor } from "../../../../libs/engine/game/rulesLookup.ts";
+import { tileKey } from "../../../../libs/engine/game/roads/field.ts";
+import { growShape, growStamp } from "../../../../libs/engine/game/quarters/ground.ts";
+import { harvestRuleFor } from "../../../../libs/engine/game/rules/lookup.ts";
 import type { Plant, Sight } from "../../../../libs/engine/game/mayor/see/sight.ts";
 import type { GameState, Point, Rules } from "../../../../libs/engine/game/types.ts";
 

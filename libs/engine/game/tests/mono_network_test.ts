@@ -5,7 +5,7 @@ import { trainRoom } from "../mono/waits.ts";
 import { holds, stepMono } from "../mono/run.ts";
 import type { MonoOp, MonoOrder, MonoStep, Side } from "../mono/types.ts";
 import { lineOf, sideTo } from "../mono/way.ts";
-import { amountOf } from "../piles.ts";
+import { amountOf } from "../goods/piles.ts";
 import { reduce } from "../state.ts";
 import type { Action, BuildDef, GameState, Placed, Rules } from "../types.ts";
 import { game, give, refused, rules as base } from "./helpers.ts";

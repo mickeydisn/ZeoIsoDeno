@@ -1,7 +1,7 @@
 /** Far away the buildings are in the picture of the land: mended round a passer-by, it is the picture where all is drawn. */
 import { assert, assertEquals } from "@std/assert";
-import { SceneScreen } from "@iso-game/render/scene/screen.ts";
-import { inside, lyingPart, type Patch } from "../render/scene/patches.ts";
+import { SceneScreen } from "@iso-game/render/scene/camera/screen.ts";
+import { inside, lyingPart, type Patch } from "../render/scene/ground/patches.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
 
 const W = 640, H = 480, ZOOM = 0.5;

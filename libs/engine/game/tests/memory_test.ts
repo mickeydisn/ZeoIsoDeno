@@ -1,8 +1,8 @@
 /** The small memory of the inhabitants (memory.ts). */
 import { assert, assertEquals } from "@std/assert";
 import { reduce } from "../state.ts";
-import { dayShare, moodOf, townMemory } from "../memory.ts";
-import { savedCitizen } from "../saveCitizens.ts";
+import { dayShare, moodOf, townMemory } from "../people/memory.ts";
+import { savedCitizen } from "../saves/citizens.ts";
 import type { GameState } from "../types.ts";
 import { FIBRE, plants } from "./hameau.ts";
 import { arbreRules, harness } from "./arbre.ts";

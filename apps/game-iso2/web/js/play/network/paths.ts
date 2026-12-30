@@ -5,9 +5,9 @@
 import { archLabel, bridgeLabel, climbLabel, climbRimLabel, CROSSING, DECK_MOST, endLabel, GROUND_FILL, groundCut, HIGH, LONG, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile } from "../../../../../../libs/engine/game/types.ts";
-import { builtTiles } from "../../../../../../libs/engine/game/built.ts";
-import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
-import { archTiles } from "../viaductThings.ts";
+import { builtTiles } from "../../../../../../libs/engine/game/sites/built.ts";
+import { viaductParts } from "../../../../../../libs/engine/game/water/viaduct.ts";
+import { archTiles } from "../things/viaductThings.ts";
 import { type BorderLand, borders, inWide, meeting } from "./borders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../../../../../../libs/engine/asset/isoLife/ways/bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";

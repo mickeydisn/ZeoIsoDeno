@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { limit } from "./calibrate.ts";
-import { linkedTo, routeSpan, newGraphIndex, route } from "../graph.ts";
+import { linkedTo, routeSpan, newGraphIndex, route } from "../roads/graph.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 import { R } from "./hameau.ts";

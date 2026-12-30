@@ -7,7 +7,7 @@ import type { GameState, Point } from "../../libs/engine/game/types.ts";
 import { GameLand } from "../../libs/engine/generator/map/land.ts";
 import { parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
 import { landConf } from "../../libs/engine/generator/map/lands/lands.ts";
-import { findWaterway } from "../../libs/engine/game/waterway.ts";
+import { findWaterway } from "../../libs/engine/game/water/waterway.ts";
 
 const folder = (dir: string) => Object.fromEntries([...Deno.readDirSync(dir)].filter((f) => f.name.endsWith(".json")).map((f) => [f.name.slice(0, -5), Deno.readTextFileSync(`${dir}/${f.name}`)]));
 export interface Site {

@@ -5,8 +5,8 @@
  * them for a quarter of a patch, not for one building). Where the land has no way without a step too high, it is
  * traced on a smoothed relief, and the path rule digs and fills under it as under the streets (../grade.ts). Pure.
  */
-import { sight } from "../../fog.ts";
-import { sideSteps } from "../../roadWorks.ts";
+import { sight } from "../../land/fog.ts";
+import { sideSteps } from "../../roads/works.ts";
 import { Field } from "../../streets/field.ts";
 import { LENGTH, Network, WAY_LINKS } from "../../streets/network.ts";
 import { type Box, within } from "../../streets/plots.ts";

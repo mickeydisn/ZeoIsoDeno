@@ -12,7 +12,7 @@ import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersisten
 import { webSync } from "@iso-game/map/persistence/map/webSync.ts";
 import { isWaterTile } from "@iso-engine/world/view.ts";
 import { landKind } from "@iso-engine/asset/isoLife/land/landKinds.ts";
-import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
+import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/ground/land.ts";
 import { gameLandRole } from "./gameLandRole.ts";
 
 type RawItem = { key?: string | string[]; off?: { x: number; y: number }; lvl?: number };

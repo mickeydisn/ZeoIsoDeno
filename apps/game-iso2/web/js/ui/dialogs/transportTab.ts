@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** The transporter of a mine or a harvest quarter (transport.ts): who, toward which reserve, how fast, what waits. */
-import { transportOf } from "@iso-engine/game/transport.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { transportOf } from "@iso-engine/game/carriers/transport.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { facts, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

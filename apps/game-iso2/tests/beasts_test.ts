@@ -1,9 +1,9 @@
 /** The wild herds of the rules in the iso world: they stroll near their tile, are aimed at where they stand, and lie down once hunted. */
 import { assert, assertEquals } from "@std/assert";
-import { animalsNear } from "../../../libs/engine/game/nourriture.ts";
-import { preyUnder } from "../web/js/play/aim.ts";
-import { BeastsIso } from "../web/js/play/beasts.ts";
-import { lookOf } from "../web/js/play/outing.ts";
+import { animalsNear } from "../../../libs/engine/game/day/nourriture.ts";
+import { preyUnder } from "../web/js/play/hand/aim.ts";
+import { BeastsIso } from "../web/js/play/people/beasts.ts";
+import { lookOf } from "../web/js/play/things/outing.ts";
 
 const game = (harvested: Record<string, number | null> = {}, pens: { id: number; x: number; y: number; kind: string; heads: number }[] = []) => ({ seed: 5, harvested, pens, carts: [] });
 const wild = animalsNear(5, 0, 0, 200)[0], me = { x: wild.x, y: wild.y };

@@ -1,12 +1,12 @@
 /** Types of the rules file: items, recipes, harvests, builds (moved from types.ts). */
 
-import type { GroundTool } from "../toolKinds.ts";
-import type { GrowsDef } from "../growTypes.ts";
-import type { ChoiceDef } from "../quarterTypes.ts";
-import type { BuildLevel } from "../levels.ts";
+import type { GroundTool } from "../work/toolKinds.ts";
+import type { GrowsDef } from "../growing/types.ts";
+import type { ChoiceDef } from "../quarters/types.ts";
+import type { BuildLevel } from "../sites/levels.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
-import type { Seats } from "../lifeTypes.ts";
-import type { WorldBuildDef } from "../worldTypes.ts";
+import type { Seats } from "./life.ts";
+import type { WorldBuildDef } from "./world.ts";
 import type { Stack } from "./shared.ts";
 import type { Dweller } from "./state.ts";
 

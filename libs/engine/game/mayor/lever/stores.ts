@@ -1,9 +1,9 @@
 /** Places for the things: reserves, where they go, and halls for more hands. */
 import { placesOf } from "../../conf.ts";
-import type { GrowKind } from "../../growTypes.ts";
-import { itemAge } from "../../levels.ts";
-import { stocked } from "../../limits.ts";
-import { STORE_STACK } from "../../stacks.ts";
+import type { GrowKind } from "../../growing/types.ts";
+import { itemAge } from "../../sites/levels.ts";
+import { stocked } from "../../goods/limits.ts";
+import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import { isLarder } from "../know/dry.ts";

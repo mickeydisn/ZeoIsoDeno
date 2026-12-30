@@ -11,23 +11,23 @@
  * Pure: the editor app, the server and the game share it.
  */
 
-import { STORE_TEXTS, FLOW_TEXTS } from "./storeTexts.ts";
+import { STORE_TEXTS, FLOW_TEXTS } from "./goods/storeTexts.ts";
 import { MONO_TEXTS } from "./mono/texts.ts";
-import { GROW_TEXTS } from "./growTexts.ts";
-import { QUARTER_TEXTS } from "./quarterTexts.ts";
-import { addTableWork } from "./tableWork.ts";
+import { GROW_TEXTS } from "./growing/texts.ts";
+import { QUARTER_TEXTS } from "./quarters/texts.ts";
+import { addTableWork } from "./work/tableWork.ts";
 import { fillFrench } from "./french.ts";
-import { CANAL_TEXTS } from "./canalTexts.ts";
-import { BRIDGE_TEXTS, GRADE_TEXTS } from "./gradeTypes.ts";
+import { CANAL_TEXTS } from "./water/canalTexts.ts";
+import { BRIDGE_TEXTS, GRADE_TEXTS } from "./land/gradeTypes.ts";
 import { isObject } from "../core/json.ts";
-import { checkMachineLinks } from "./rulesMachines.ts";
-import { checkPlanetRules } from "./planetRules.ts";
-import { checkWorldRules } from "./worldRules.ts";
+import { checkMachineLinks } from "./rules/machines.ts";
+import { checkPlanetRules } from "./rules/planets.ts";
+import { checkWorldRules } from "./rules/world.ts";
 import type { Rules } from "./types.ts";
-import { lifeRules } from "./lifeRules.ts";
-import { DEFAULT_SETTINGS } from "./rulesDefaults.ts";
-import { Reader } from "./rulesReader.ts";
-import { checkChains, checkNoDeadEnd, checkKnowledgeCircle } from "./rulesChecks.ts";
+import { lifeRules } from "./rules/life.ts";
+import { DEFAULT_SETTINGS } from "./rules/defaults.ts";
+import { Reader } from "./rules/reader.ts";
+import { checkChains, checkNoDeadEnd, checkKnowledgeCircle } from "./rules/checks.ts";
 import type { RulesCtx } from "./rules/context.ts";
 import { checkSettings, checkAges, checkItems, checkRecipes, checkHarvest } from "./rules/basics.ts";
 import { checkBuilds } from "./rules/builds.ts";
@@ -44,7 +44,7 @@ export const RULES_KEYS = ["version", "description", "age", "ages", "settings", 
 export { DEFAULT_SETTINGS };
 
 export { Reader };
-export { pretty, formatRules } from "./rulesFormat.ts";
+export { pretty, formatRules } from "./rules/format.ts";
 
 // ---------- check ----------
 

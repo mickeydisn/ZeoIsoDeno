@@ -1,6 +1,6 @@
 /** The quarry: it only takes from a stone vein (not from loose rocks), empties it and says so. */
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
+import { flows } from "../goods/flows.ts";
 import type { BuildDef, WorldView } from "../types.ts";
 import { give, hamlet, pass, put, R, why } from "./hameau.ts";
 

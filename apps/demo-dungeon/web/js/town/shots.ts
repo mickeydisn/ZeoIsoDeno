@@ -4,7 +4,7 @@ import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
 import { quarterGraph } from "@iso-engine/generator/building/grow/quarters/siteGraph.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { ColoredFace } from "@iso-engine/generator/voxelBuilding/types.ts";
-import { kindCells } from "../../../../../libs/web/gameUi/growPictures.ts";
+import { kindCells } from "../../../../../libs/web/gameUi/pictures/growPictures.ts";
 import type { Drawings } from "../fire/stage.ts";
 import { type TownId, TOWNS } from "./towns.ts";
 

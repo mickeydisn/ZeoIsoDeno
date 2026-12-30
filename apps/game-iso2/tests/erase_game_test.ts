@@ -1,9 +1,9 @@
 /** Erasing a game from "Mes parties": the game is put away first, then removed as Game World does. */
 import { assert, assertEquals } from "@std/assert";
-import { freeStore } from "../../../libs/web/gameUi/freePlay.ts";
-import { games } from "../../../libs/web/gameUi/games.ts";
-import { autoKey, writeAuto } from "../../../libs/web/gameUi/saves.ts";
-import { saveKey } from "../../../libs/web/gameUi/session.ts";
+import { freeStore } from "../../../libs/web/gameUi/games/freePlay.ts";
+import { games } from "../../../libs/web/gameUi/games/games.ts";
+import { autoKey, writeAuto } from "../../../libs/web/gameUi/games/saves.ts";
+import { saveKey } from "../../../libs/web/gameUi/games/session.ts";
 import { iso2Rows } from "../../../libs/web/saves/entries.ts";
 import { ISO2_MAP } from "../../../libs/web/saves/browserIso2.ts";
 import { remove } from "../../../libs/web/saves/manage.ts";

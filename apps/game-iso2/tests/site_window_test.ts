@@ -4,8 +4,8 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Citizen, GameState, Placed, Stack } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { Tips } from "../../../libs/web/gameUi/play/tips.ts";
-import { Gather } from "../../../libs/web/gameUi/play/gather.ts";
+import { Tips } from "../../../libs/web/gameUi/play/screen/tips.ts";
+import { Gather } from "../../../libs/web/gameUi/play/tools/gather.ts";
 import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
@@ -71,7 +71,7 @@ Deno.test("the tooltip of a site: at most its name, its state, its people and th
   const p = placed(1, "woodpile", { built: false, progress: 0, due: def("woodpile").cost });
   s.placed = [p];
   s.citizens = [];
-  const shown: (import("../../../libs/web/gameUi/play/hudFace.ts").Tip | null)[] = [];
+  const shown: (import("../../../libs/web/gameUi/play/screen/hudFace.ts").Tip | null)[] = [];
   const hud = { opensSites: true, tip: (t: never) => shown.push(t) };
   const play = { pointer: { x: 0, y: 0 }, view: { near: () => [] }, scene: { draw: { zone() {}, lightLinks: true } } };
   const tips = new Tips(play as never);

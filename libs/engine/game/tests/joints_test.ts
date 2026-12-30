@@ -1,8 +1,8 @@
 /** The joints: the small way a quarter opens by itself to a path of the player that touches a side (joints.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { courtTiles, jointTiles, openOf } from "../courts.ts";
-import { route } from "../graph.ts";
-import type { GrowCell } from "../growTypes.ts";
+import { courtTiles, jointTiles, openOf } from "../people/courts.ts";
+import { route } from "../roads/graph.ts";
+import type { GrowCell } from "../growing/types.ts";
 import type { GameState, Placed, Point, WorldView } from "../types.ts";
 import { game, rules } from "./helpers.ts";
 

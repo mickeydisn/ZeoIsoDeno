@@ -8,7 +8,7 @@ import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import { packGameSquare } from "@iso-game/runtime/gameLandRole.ts";
 import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
-import { LAND_SIDE } from "@iso-game/render/scene/land.ts";
+import { LAND_SIDE } from "@iso-game/render/scene/ground/land.ts";
 
 Deno.test("a square has the level, the colour and the plants of its tiles, taken ones included", () => {
   const land = {

@@ -6,11 +6,11 @@
  *   deno run -A --no-lock agent-tools/simulations/villages.ts <age> [alone]
  */
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { destinations, jobless } from "../../libs/engine/game/settlers.ts";
+import { destinations, jobless } from "../../libs/engine/game/towns/settlers.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { playthrough } from "../../apps/game-rules/tools/playthrough.ts";
 import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
-import { shopClosed } from "../../libs/engine/game/street.ts";
+import { shopClosed } from "../../libs/engine/game/roads/street.ts";
 import { SHOP_BUILDS } from "../../libs/engine/game/mayor/act/idle.ts";
 import { realWorld } from "../../apps/game-rules/tools/robot/world.ts";
 

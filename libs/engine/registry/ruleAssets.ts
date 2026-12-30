@@ -10,10 +10,10 @@ import type { SheetInfo } from "../asset/manager/types.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
 import { orePicture, regrowPicture } from "../asset/isoLife/land/nature.ts";
 import { plantPicture } from "../asset/isoLife/land/trees.ts";
-import { WILD_KINDS } from "../game/nourriture.ts";
+import { WILD_KINDS } from "../game/day/nourriture.ts";
 import { drawnLabels, vehicleLabel } from "./drawnLabels.ts";
-import { CRAFTS } from "../game/sailing.ts";
-import { tradeOf } from "../game/trades.ts";
+import { CRAFTS } from "../game/water/sailing.ts";
+import { tradeOf } from "../game/people/trades.ts";
 import type { Rules } from "../game/types.ts";
 import { tilesOf } from "../generator/building/assets/model.ts";
 import type { BuildingConfig } from "../generator/building/types.ts";
@@ -37,7 +37,7 @@ const ask = (out: Asks, label: string, from: string) => out.set(label, (out.get(
 /** Gestures the page draws: of a trade, of a beast. */
 const GESTURES = ["stand", "walk", "carry", "sit", "work"];
 const BEAST_GESTURES = ["stand", "walk", "eat", "lie"];
-/** Kinds drawn with the pictures of another (apps/game-iso2/web/js/play/beasts.ts). */
+/** Kinds drawn with the pictures of another (apps/game-iso2/web/js/play/people/beasts.ts). */
 const DRAWN_AS: Record<string, string> = { goat: "sheep" };
 
 /** A key the game would find no picture for: who asks for it, and why if known. */

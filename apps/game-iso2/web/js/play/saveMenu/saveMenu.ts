@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /** The entries Iso game 2 adds to the menus: save under a name, "Mes parties" (every game and save of this browser), and the creation page. */
-import type { PageMenus } from "../../../../../../libs/web/gameUi/pageEntries.ts";
-import { freeStore } from "../../../../../../libs/web/gameUi/freePlay.ts";
-import type { KeyedStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
-import type { Menus } from "../../../../../../libs/web/gameUi/menus.ts";
+import type { PageMenus } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
+import { freeStore } from "../../../../../../libs/web/gameUi/games/freePlay.ts";
+import type { KeyedStore } from "../../../../../../libs/web/gameUi/games/packedStore.ts";
+import type { Menus } from "../../../../../../libs/web/gameUi/menus/menus.ts";
 import { browserContext, gameSaves, iso2Land } from "../../../../../../libs/web/saves/gameSaves.ts";
 import { iso2Name } from "../../../../../../libs/web/saves/entries.ts";
 import type { GameIso } from "../gameIso.ts";

@@ -1,10 +1,10 @@
 /** The window of a growing building, drawn over a small stand-in for the page: rows, recipes, limits, crew. */
-import { itemAge } from "@iso-engine/game/levels.ts";
+import { itemAge } from "@iso-engine/game/sites/levels.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, say } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
-import { newGrow } from "../../../libs/engine/game/growLookup.ts";
-import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
+import { newGrow } from "../../../libs/engine/game/growing/lookup.ts";
+import { partBuild, tableBuilds } from "../../../libs/engine/game/work/tableWork.ts";
 import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { CHECKING, closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
@@ -14,8 +14,8 @@ import { bonusLines } from "../web/js/ui/dialogs/quarterTab.ts";
 import { improveCards } from "../web/js/ui/dialogs/improve.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
-import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts";
-import { GrowChoice } from "../web/js/play/growChoice.ts";
+import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growing/types.ts";
+import { GrowChoice } from "../web/js/play/growing/growChoice.ts";
 import { El, page } from "./stand_in_page.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 

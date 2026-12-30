@@ -1,12 +1,12 @@
 /** The living city: ranks, kinds, order. The fixture rules have no Paris: the state is written by hand. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { askState, cityBoost, knowledgeRate, stepCity } from "../city.ts";
-import { lacks, peopleByKind } from "../cityNeeds.ts";
-import { parse, serialize } from "../save.ts";
-import { quarterAt } from "../quarters.ts";
+import { askState, cityBoost, knowledgeRate, stepCity } from "../towns/city.ts";
+import { lacks, peopleByKind } from "../towns/cityNeeds.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { quarterAt } from "../quarters/quarters.ts";
 import { act, game, give, pass, rules } from "./helpers.ts";
 import type { Ctx } from "../ctx.ts";
-import { settleBeds } from "../dwellers.ts";
+import { settleBeds } from "../people/dwellers.ts";
 import type { BuildDef, GameState, Placed, Rules } from "../types.ts";
 
 const home = (id: number, build: string, x: number): Placed => ({ id, build, x, y: 0, r: 0, cells: [{ x, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });

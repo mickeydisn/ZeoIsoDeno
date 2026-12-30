@@ -1,7 +1,7 @@
 /** The sentences about research that several windows say: why it waits, where a material comes from, the monument. */
-import type { AgeGoal, NeededItem } from "@iso-engine/game/ageGoal.ts";
-import type { ResearchWait } from "@iso-engine/game/researchWait.ts";
-import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
+import type { AgeGoal, NeededItem } from "@iso-engine/game/goals/ageGoal.ts";
+import type { ResearchWait } from "@iso-engine/game/research/researchWait.ts";
+import { inQuarter, quarterSays } from "@iso-engine/game/quarters/open.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 /** The research window, on this research (menus.ts listens). */

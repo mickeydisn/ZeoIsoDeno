@@ -1,7 +1,7 @@
 /** The player's choice of the beautiful effects: kept, repaired, said in French; its key is free. */
 import { assert, assertEquals } from "@std/assert";
-import { ACTIONS } from "../../../libs/web/gameUi/settings.ts";
-import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, PARTS, readEffects, SWITCH_KEY } from "../web/js/play/niceEffects.ts";
+import { ACTIONS } from "../../../libs/web/gameUi/games/settings.ts";
+import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, PARTS, readEffects, SWITCH_KEY } from "../web/js/play/speed/niceEffects.ts";
 
 const storeOf = (text: string | null) => ({ kept: text, getItem: () => storeOf.last!.kept, setItem(_k: string, v: string) { this.kept = v; } });
 storeOf.last = null as null | { kept: string | null };

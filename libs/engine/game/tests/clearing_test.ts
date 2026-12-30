@@ -1,10 +1,10 @@
 /** Placing or moving a building destroys the rocks, trees and bushes under it; a seam stays; water, slope and paths as before. */
 import { assertEquals } from "@std/assert";
-import { rocksUnder, siteRefused } from "../clearing.ts";
-import { freeSpot } from "../freeSpot.ts";
-import { parse, serialize } from "../save.ts";
+import { rocksUnder, siteRefused } from "../land/clearing.ts";
+import { freeSpot } from "../sites/freeSpot.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { supplyAround } from "../supply.ts";
+import { supplyAround } from "../goods/supply.ts";
 import type { Action, GameState, WorldView } from "../types.ts";
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";

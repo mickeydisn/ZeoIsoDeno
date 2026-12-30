@@ -3,19 +3,19 @@
  * The improvement of a quarter (rules with `levels`): three gauges, its trades, a filter, the blocks to build and
  * those closed for now with one reason each, then its plans.
  */
-import { bonusHeld } from "@iso-engine/game/quarterBonus.ts";
-import { growCost, merged, unitsOf } from "@iso-engine/game/growLookup.ts";
-import { lotOf, planLeft, plansOpen } from "@iso-engine/game/quarterPlans.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { bonusHeld } from "@iso-engine/game/quarters/bonus.ts";
+import { growCost, merged, unitsOf } from "@iso-engine/game/growing/lookup.ts";
+import { lotOf, planLeft, plansOpen } from "@iso-engine/game/quarters/plans.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { growKindPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { growKindPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { gainLines, kindGains, type Line } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, bar, button, choices, cols, fold, grow, note, plural, row, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { CHECKING, type GrowView } from "./growView.ts";
-import { BONUS_WORDS } from "@iso-engine/game/quarterTexts.ts";
+import { BONUS_WORDS } from "@iso-engine/game/quarters/texts.ts";
 import { branches, closedReason, FILTERS, filterOf, lotFits, meters, size, type Why, zones } from "./quarterModel.ts";
 
 /** The places of a court and the bonuses of a block: what it brings, or (`gone`) what is lost when it is taken down. */

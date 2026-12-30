@@ -4,7 +4,7 @@ import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, P
 import { astronautAnims, tradeAnims, TRADES } from "../../../libs/engine/asset/isoLife/living/people.ts";
 import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
-import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/cast.ts";
+import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/people/cast.ts";
 import { resample } from "../../../libs/3d/character/pose.ts";
 import { CAST_TALLER, PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
 import type { Pose } from "../../../libs/3d/character/types.ts";

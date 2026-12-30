@@ -5,26 +5,26 @@
  */
 import { h } from "../../../../../libs/web/dom.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
-import { stockOf } from "@iso-engine/game/roads.ts";
-import type { HudFace, HudHandlers, Tip } from "../../../../../libs/web/gameUi/play/hudFace.ts";
-import { PinnedGoal } from "../../../../../libs/web/gameUi/pinned.ts";
-import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/settings.ts";
+import { stockOf } from "@iso-engine/game/roads/roads.ts";
+import type { HudFace, HudHandlers, Tip } from "../../../../../libs/web/gameUi/play/screen/hudFace.ts";
+import { PinnedGoal } from "../../../../../libs/web/gameUi/windows/pinned.ts";
+import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/games/settings.ts";
 import { mapOpen } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
-import { turns } from "../../../../../libs/web/gameUi/play/turns.ts";
+import { turns } from "../../../../../libs/web/gameUi/play/screen/turns.ts";
 import type { WindowDef } from "../../../../../libs/web/gameUi/dock/windows.ts";
-import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
+import { offeredPlans, openOrders } from "@iso-engine/game/goals/objectives.ts";
 import { TownWindow, type TownTab } from "./town/townWindow.ts";
 import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
 import { ChoiceWindow } from "./dialogs/choiceWindow.ts";
 import { MonoWindow, type TrainsAt } from "./trains/trainsWindow.ts";
-import type { GrowBlocks } from "../play/growBlocks.ts";
-import type { GrowChoice } from "../play/growChoice.ts";
+import type { GrowBlocks } from "../play/growing/growBlocks.ts";
+import type { GrowChoice } from "../play/growing/growChoice.ts";
 import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
-import type { StationPlace } from "../play/stationPlace.ts";
+import type { StationPlace } from "../play/things/stationPlace.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
-import { usePictures } from "../../../../../libs/web/gameUi/buildPictures.ts";
+import { usePictures } from "../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
 import { DayWindow } from "./hud/dayView.ts";
@@ -43,7 +43,7 @@ import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import { monoStrip } from "./strips/monoStrip.ts";
 import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
-import type { PerfSample } from "../play/perfSpikes.ts";
+import type { PerfSample } from "../play/speed/perfSpikes.ts";
 import type { IsoWindows } from "./windows/isoWindows.ts";
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */

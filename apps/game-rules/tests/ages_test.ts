@@ -6,9 +6,9 @@
  */
 import type { GameState } from "@iso-engine/game/types.ts";
 import { assert, assertEquals } from "@std/assert";
-import { launchNeeds } from "@iso-engine/game/ending.ts";
-import { add } from "@iso-engine/game/inventory.ts";
-import { rawCost } from "@iso-engine/game/chain.ts";
+import { launchNeeds } from "@iso-engine/game/goals/ending.ts";
+import { add } from "@iso-engine/game/goods/inventory.ts";
+import { rawCost } from "@iso-engine/game/work/chain.ts";
 import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";

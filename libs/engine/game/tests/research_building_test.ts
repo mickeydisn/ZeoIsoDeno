@@ -1,9 +1,9 @@
 /** The research buildings (grow_research1 to 4) and the school that becomes one: real rules, real generator. */
 import { assert, assertEquals } from "@std/assert";
-import { progressOf } from "../objectives.ts";
-import { researchWait } from "../researchWait.ts";
-import { availableBuilds, tradeAge } from "../rulesLookup.ts";
-import { roomFor, storageFor } from "../stacks.ts";
+import { progressOf } from "../goals/objectives.ts";
+import { researchWait } from "../research/researchWait.ts";
+import { availableBuilds, tradeAge } from "../rules/lookup.ts";
+import { roomFor, storageFor } from "../goods/stacks.ts";
 import type { Action, GameState, Point } from "../types.ts";
 import { def, game, problems, rules } from "./growGame.ts";
 

@@ -1,8 +1,8 @@
 /** What the trains pick up in a quarter: read by the posts and the carriers. Pure, worked out once per state. */
-import { offered } from "../beltEnds.ts";
+import { offered } from "../machines/beltEnds.ts";
 import type { Ctx } from "../ctx.ts";
-import { distanceBetween } from "../links.ts";
-import { amountOf } from "../piles.ts";
+import { distanceBetween } from "../roads/links.ts";
+import { amountOf } from "../goods/piles.ts";
 import { placedOf } from "../kinds.ts";
 import type { GameState, Placed, Rules } from "../types.ts";
 import { placeCap, placesFor } from "./slots.ts";

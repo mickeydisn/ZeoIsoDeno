@@ -1,7 +1,7 @@
 /** The light of the picture: a broken value means normal; each choice lights the right night; normal keeps the hour. */
 import { assertEquals } from "@std/assert";
-import { nightAt } from "../web/js/play/night.ts";
-import { SKY_KEY, SkyChoice, skyHour, skyOf } from "../web/js/play/skyChoice.ts";
+import { nightAt } from "../web/js/play/scene/night.ts";
+import { SKY_KEY, SkyChoice, skyHour, skyOf } from "../web/js/play/scene/skyChoice.ts";
 
 const storeOf = (first: string | null) => {
   const kept = new Map(first === null ? [] : [[SKY_KEY, first]]);

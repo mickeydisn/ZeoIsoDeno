@@ -1,9 +1,9 @@
-/** The land of the scene (render/scene/land.ts): asked once, then changed for this game only. deno test -A iso-game/tests */
+/** The land of the scene (render/scene/ground/land.ts): asked once, then changed for this game only. deno test -A iso-game/tests */
 import { assertAlmostEquals, assertEquals } from "@std/assert";
 import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import { SceneLand } from "../render/scene/land.ts";
+import { SceneLand } from "../render/scene/ground/land.ts";
 import { packSquare } from "../runtime/landRole.ts";
 
 const source = new GeneratorSource();

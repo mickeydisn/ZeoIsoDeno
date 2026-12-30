@@ -4,12 +4,12 @@
  */
 import { CART, goodLabel, LINK_LOAD, PLANE, ROAD_LOAD, ROBOT, vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
-import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
-import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
+import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/water/boatWays.ts";
+import { onRoad } from "../../../../../../libs/engine/game/roads/trips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { townTransport } from "../../../../../../libs/engine/game/townTransport.ts";
-import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
-import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/wires.ts";
+import { townTransport } from "../../../../../../libs/engine/game/towns/townTransport.ts";
+import { lowBridges, quayReach } from "../../../../../../libs/engine/game/water/waterway.ts";
+import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/machines/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { underDeck } from "./decks.ts";
 import { heading8, levelAt } from "./geo.ts";

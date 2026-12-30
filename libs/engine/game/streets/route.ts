@@ -3,8 +3,8 @@
  * climbs at an even pace and so follows the curves of the land. It crosses water only straight, by a bridge the rules
  * allow. A tile of the line is the lowest corner of the square. Pure.
  */
-import { BRIDGE_DEPTH, PATH_STEP } from "../gradeTypes.ts";
-import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
+import { BRIDGE_DEPTH, PATH_STEP } from "../land/gradeTypes.ts";
+import { DEFAULT_SETTINGS } from "../rules/defaults.ts";
 import type { Terrain } from "./terrain.ts";
 import { far, keyOf, type StreetGround, type Tile } from "./tiles.ts";
 

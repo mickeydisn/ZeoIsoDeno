@@ -6,17 +6,17 @@ import { flawsOf } from "../../generator/building/grow/shrink.ts";
 import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import type { BuildingConfig } from "../../generator/building/types.ts";
-import { growSpent } from "../growing.ts";
-import { cutAsk, cutLoss, cutWhy, growRemovable, growSequence, stillFits } from "../growRemove.ts";
-import { roomContext } from "../quarterRoom.ts";
-import type { GrowsDef } from "../growTypes.ts";
+import { growSpent } from "../growing/growing.ts";
+import { cutAsk, cutLoss, cutWhy, growRemovable, growSequence, stillFits } from "../growing/remove.ts";
+import { roomContext } from "../quarters/room.ts";
+import type { GrowsDef } from "../growing/types.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Stack } from "../types.ts";
-import { bedsOf } from "../effects.ts";
-import { growCost, growsOf, merged, unitsOf } from "../growLookup.ts";
-import { growRoom } from "../growRoom.ts";
+import { bedsOf } from "../research/effects.ts";
+import { growCost, growsOf, merged, unitsOf } from "../growing/lookup.ts";
+import { growRoom } from "../growing/room.ts";
 
 const real = checkRules(JSON.parse(await readOldHousesText())).rules;
 /** No seconds to wait, no level nor age in the way. */

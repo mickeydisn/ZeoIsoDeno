@@ -5,7 +5,7 @@
  * levels apart, and never moves held ground (roadGuard.ts). A tile of the line is the lowest corner of its square.
  * The same rules are those of the relief that follows (roadProfile.ts, `clean`). Pure.
  */
-import { MAX_CUT } from "../gradeTypes.ts";
+import { MAX_CUT } from "../land/gradeTypes.ts";
 import type { Tile } from "./tiles.ts";
 
 export interface HillGround {

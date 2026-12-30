@@ -2,23 +2,23 @@
 import { assert, assertEquals } from "@std/assert";
 import { drawingsOf } from "../../generator/building/grow/quarters/siteKinds.ts";
 import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
-import { growGround } from "../growing.ts";
+import { growGround } from "../growing/growing.ts";
 import { placesOf, wantedOf } from "../conf.ts";
-import { orderWhy } from "../workshops.ts";
-import { extractorOf } from "../levels.ts";
+import { orderWhy } from "../work/workshops.ts";
+import { extractorOf } from "../sites/levels.ts";
 import { checkRules } from "../rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { readOldHousesText } from "./oldHouses.ts";
-import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
-import { parse, serialize } from "../save.ts";
+import type { GrowAnswer, GrowAsk } from "../growing/types.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce, STATE_VERSION } from "../state.ts";
 import type { Action, GameState, Rules } from "../types.ts";
-import { bedsOf } from "../effects.ts";
+import { bedsOf } from "../research/effects.ts";
 import { hamlet, R } from "./hameau.ts";
-import { growRoom } from "../growRoom.ts";
-import { growMissing, growQueue } from "../growPay.ts";
-import { growBlocked, startAsk } from "../growLand.ts";
-import { buildingAt, partReach } from "../growParts.ts";
+import { growRoom } from "../growing/room.ts";
+import { growMissing, growQueue } from "../growing/pay.ts";
+import { growBlocked, startAsk } from "../growing/land.ts";
+import { buildingAt, partReach } from "../growing/parts.ts";
 
 const rules = {
   ...R,

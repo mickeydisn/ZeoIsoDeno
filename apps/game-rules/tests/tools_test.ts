@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
-import { parse, serialize } from "../../../libs/engine/game/save.ts";
-import { bestTool, gearFactor, gesture, hammerFactor, postFamily, postOffer } from "../../../libs/engine/game/tools.ts";
+import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
+import { bestTool, gearFactor, gesture, hammerFactor, postFamily, postOffer } from "../../../libs/engine/game/work/tools.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));

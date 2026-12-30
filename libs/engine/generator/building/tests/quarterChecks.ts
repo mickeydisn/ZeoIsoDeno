@@ -1,6 +1,6 @@
 /** What must hold of the ground of a quarter laid out by grow/research.ts, read from its tiles alone: for the tests. */
-import type { GrowAnswer } from "../../../game/growTypes.ts";
-import { halves } from "../../../game/quarterHeights.ts";
+import type { GrowAnswer } from "../../../game/growing/types.ts";
+import { halves } from "../../../game/quarters/heights.ts";
 import { HALL_DOORS } from "../grow/quarters/siteKinds.ts";
 import type { Family } from "../grow/quarters/siteKinds.ts";
 import { around, cap, key } from "../grow/research/researchTiles.ts";

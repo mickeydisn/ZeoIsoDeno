@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The left column of the play screen: the performance line, "À faire", the visitor's offer, the alerts, the help. */
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
-import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
+import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Say } from "../types.ts";
 import { AlertsBlock } from "./alertsBlock.ts";

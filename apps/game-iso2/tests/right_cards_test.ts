@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
-import { stockOf } from "../../../libs/engine/game/roads.ts";
+import { stockOf } from "../../../libs/engine/game/roads/roads.ts";
 import type { GameState, Placed, Stack } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { PeopleCard } from "../web/js/ui/hud/peopleCard.ts";

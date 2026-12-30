@@ -1,6 +1,6 @@
 /** The meal leaves to the workshops what they wait for; wild plants come back where a post ran out. */
 import { assert, assertEquals } from "@std/assert";
-import { needsWhy } from "../needs.ts";
+import { needsWhy } from "../people/needs.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";

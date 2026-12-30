@@ -5,7 +5,7 @@
  *   deno run -A --no-lock apps/game-rules/tools/robot/cityMap.ts <game.json> <out.png> [land code]
  */
 import { trafficAt } from "../../../../libs/engine/game/conf.ts";
-import { parse } from "../../../../libs/engine/game/save.ts";
+import { parse } from "../../../../libs/engine/game/saves/save.ts";
 import type { BuildDef, GameState, PathTile, Placed, Point, Rules } from "../../../../libs/engine/game/types.ts";
 import { encodePng } from "../../../../libs/engine/raster/png.ts";
 import { Raster } from "../../../../libs/engine/raster/raster.ts";

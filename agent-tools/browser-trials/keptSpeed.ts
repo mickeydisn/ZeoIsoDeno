@@ -6,8 +6,8 @@
  * EFFECTS=off|light|normal|strong: the beautiful effects (their cost, ms a picture, in brackets at the end).
  */
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { phaseOf } from "../../libs/engine/game/clock.ts";
-import { weatherAt } from "../../libs/engine/game/weather.ts";
+import { phaseOf } from "../../libs/engine/game/day/clock.ts";
+import { weatherAt } from "../../libs/engine/game/day/weather.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { openGame, wait } from "./player.ts";
 

@@ -1,5 +1,5 @@
 import { assert } from "@std/assert";
-import { Walk } from "../web/js/play/walk.ts";
+import { Walk } from "../web/js/play/people/walk.ts";
 
 /** A building of one tile, as sceneIso.ts makes it solid: a box a little inside its cells. */
 const house = (x: number, y: number) => ({ x0: x + 0.18, z0: y + 0.18, x1: x + 0.82, z1: y + 0.82 });

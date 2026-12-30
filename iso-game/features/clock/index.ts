@@ -1,6 +1,6 @@
 // The clock feature: moves the game time and announces each new day.
 import { emitNews, type TEmit } from "@iso-game/protocol/toScreen.ts";
-import { clockOf, type ClockSettings } from "@iso-engine/game/clock.ts";
+import { clockOf, type ClockSettings } from "@iso-engine/game/day/clock.ts";
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";

@@ -1,13 +1,13 @@
 import { assert, assertEquals } from "@std/assert";
 import { assetSrcPath } from "@iso-engine/asset/sheetConfig.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { ASSET_IMG_ABS, readAssetConfFiles, REPO_ROOT } from "../../../server/asset/assetConfigFiles.ts";
 import { readBuildings } from "../../../server/building/buildings.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { kindLayout } from "../growPictures.ts";
+import { kindLayout } from "../pictures/growPictures.ts";
 import { hasPicture } from "../../itemIcons.ts";
 import { homeOf, isYard, pieceOf, quarterPieces, researchPiece, sameKind } from "../research/pieces.ts";
 import { ABOUT, IN_WORLD, pieceBuild } from "../research/pictures.ts";

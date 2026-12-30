@@ -600,7 +600,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/objectives.ts"
+        "libs/engine/game/goals/objectives.ts"
       ],
       "tasks": [
         {
@@ -675,7 +675,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/clock.ts"
+        "libs/engine/game/day/clock.ts"
       ],
       "tasks": [
         {
@@ -940,8 +940,8 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/web/gameUi/bagLogic.ts",
-        "libs/engine/game/inventory.ts",
+        "libs/web/gameUi/windows/bagLogic.ts",
+        "libs/engine/game/goods/inventory.ts",
         "iso-game/features"
       ],
       "tasks": [
@@ -1024,8 +1024,8 @@
       ],
       "nextStep": "Écrire un test du refus sur pente ou dans l'eau.",
       "where": [
-        "libs/engine/game/building.ts",
-        "libs/web/gameUi/freePlay.ts"
+        "libs/engine/game/sites/building.ts",
+        "libs/web/gameUi/games/freePlay.ts"
       ],
       "tasks": [
         {
@@ -1107,8 +1107,8 @@
       "ideas": [],
       "nextStep": "Vérifier les métiers à l'écran avec les nouveaux personnages.",
       "where": [
-        "libs/engine/game/workers.ts",
-        "libs/engine/game/jobs.ts",
+        "libs/engine/game/people/workers.ts",
+        "libs/engine/game/people/jobs.ts",
         "iso-game/world/entity"
       ],
       "tasks": [
@@ -1198,8 +1198,8 @@
       "ideas": [],
       "nextStep": "Faire les contrôles à la main à l'écran.",
       "where": [
-        "libs/web/gameUi/saves.ts",
-        "libs/web/gameUi/session.ts",
+        "libs/web/gameUi/games/saves.ts",
+        "libs/web/gameUi/games/session.ts",
         "iso-game/map/persistence"
       ],
       "tasks": [
@@ -1209,8 +1209,8 @@
           "state": "done",
           "effort": "M",
           "where": [
-            "libs/web/gameUi/packedStore.ts",
-            "libs/web/gameUi/pack.ts",
+            "libs/web/gameUi/games/packedStore.ts",
+            "libs/web/gameUi/games/pack.ts",
             "libs/engine/generator/map/lands/lands.ts"
           ],
           "detail": "storage_test.ts et lands_test.ts : parties compressées, joueur prévenu, carte neuve."
@@ -1357,7 +1357,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/clock.ts"
+        "libs/engine/game/day/clock.ts"
       ],
       "tasks": [
         {
@@ -1873,8 +1873,8 @@
       "ideas": [],
       "nextStep": "Voir à l'écran l'écran d'erreur et le mode joueur.",
       "where": [
-        "libs/web/gameUi/menus.ts",
-        "libs/web/gameUi/settings.ts"
+        "libs/web/gameUi/menus/menus.ts",
+        "libs/web/gameUi/games/settings.ts"
       ],
       "tasks": [
         {
@@ -2071,7 +2071,7 @@
       "ideas": [],
       "nextStep": "Écouter le jeu et noter les sons à changer.",
       "where": [
-        "libs/web/gameUi/sound.ts"
+        "libs/web/gameUi/sound/sound.ts"
       ],
       "tasks": [
         {
@@ -2218,7 +2218,7 @@
       "ideas": [],
       "nextStep": "Vérifier les bulles d'aide à l'écran.",
       "where": [
-        "libs/web/gameUi/tutorial.ts",
+        "libs/web/gameUi/messages/tutorial.ts",
         "apps/game-iso2/web/js/ui/isoHud.ts"
       ],
       "tasks": [
@@ -2679,8 +2679,8 @@
       ],
       "nextStep": "Écrire les types nœud et lien si un besoin apparaît.",
       "where": [
-        "libs/engine/game/graph.ts",
-        "libs/engine/game/porters.ts",
+        "libs/engine/game/roads/graph.ts",
+        "libs/engine/game/carriers/porters.ts",
         "libs/engine/game/conf.ts"
       ],
       "tasks": [
@@ -2888,9 +2888,9 @@
       ],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/graph.ts",
-        "libs/engine/game/flows.ts",
-        "libs/web/gameUi/tutorial.ts"
+        "libs/engine/game/roads/graph.ts",
+        "libs/engine/game/goods/flows.ts",
+        "libs/web/gameUi/messages/tutorial.ts"
       ],
       "tasks": [
         {
@@ -2961,7 +2961,7 @@
       ],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/building.ts"
+        "libs/engine/game/sites/building.ts"
       ],
       "tasks": [
         {
@@ -3101,8 +3101,8 @@
       ],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/game/objectives.ts",
-        "libs/web/gameUi/livre.ts"
+        "libs/engine/game/goals/objectives.ts",
+        "libs/web/gameUi/book/livre.ts"
       ],
       "tasks": [
         {
@@ -3667,7 +3667,7 @@
       "nextStep": "Écouter les sons un par un sur la page des sons.",
       "where": [
         "libs/web/gameUi/sound",
-        "libs/web/gameUi/play/soundScape.ts"
+        "libs/web/gameUi/play/world/soundScape.ts"
       ],
       "tasks": [
         {
@@ -3844,8 +3844,8 @@
       ],
       "nextStep": "Jouer la lune jusqu'à son premier but.",
       "where": [
-        "libs/engine/game/planets.ts",
-        "libs/engine/game/planetRules.ts",
+        "libs/engine/game/land/planets.ts",
+        "libs/engine/game/rules/planets.ts",
         "iso-config/game-rules/age8_ailleurs.json"
       ],
       "tasks": [
@@ -3952,8 +3952,8 @@
       ],
       "nextStep": "Prouver la livraison à la souris et supprimer les blocages.",
       "where": [
-        "libs/engine/game/paths.ts",
-        "libs/engine/game/towns.ts",
+        "libs/engine/game/roads/paths.ts",
+        "libs/engine/game/towns/towns.ts",
         "iso-config/game-rules/age6_rail_signal.json"
       ],
       "tasks": [
@@ -4024,8 +4024,8 @@
       ],
       "nextStep": "La machine d'assemblage avec sa recette.",
       "where": [
-        "libs/engine/game/belts.ts",
-        "libs/engine/game/workshops.ts"
+        "libs/engine/game/machines/belts.ts",
+        "libs/engine/game/work/workshops.ts"
       ],
       "tasks": [
         {
@@ -4181,8 +4181,8 @@
       ],
       "nextStep": "Voir la pêche et le port à l'écran.",
       "where": [
-        "libs/engine/game/waterway.ts",
-        "libs/engine/game/sailing.ts"
+        "libs/engine/game/water/waterway.ts",
+        "libs/engine/game/water/sailing.ts"
       ],
       "tasks": [
         {
@@ -4245,10 +4245,10 @@
       ],
       "nextStep": "Faire jouer les 15 premières minutes par une vraie personne.",
       "where": [
-        "libs/web/gameUi/todo.ts",
-        "libs/web/gameUi/moments.ts",
-        "libs/engine/game/visits.ts",
-        "libs/engine/game/outings.ts"
+        "libs/web/gameUi/messages/todo.ts",
+        "libs/web/gameUi/messages/moments.ts",
+        "libs/engine/game/towns/visits.ts",
+        "libs/engine/game/towns/outings.ts"
       ],
       "tasks": [
         {
@@ -4325,7 +4325,7 @@
       ],
       "nextStep": "Dessiner les icônes qui manquent.",
       "where": [
-        "libs/engine/game/tools.ts"
+        "libs/engine/game/work/tools.ts"
       ],
       "tasks": [
         {

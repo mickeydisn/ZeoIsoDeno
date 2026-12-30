@@ -7,11 +7,11 @@
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { visibleObjectives } from "@iso-engine/game/objectives.ts";
-import { inReach, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
-import { kindOf, plantName } from "../../../libs/web/gameUi/names.ts";
-import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/session.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { visibleObjectives } from "@iso-engine/game/goals/objectives.ts";
+import { inReach, segmentDistance } from "../../../libs/web/gameUi/paths/aim.ts";
+import { kindOf, plantName } from "../../../libs/web/gameUi/messages/names.ts";
+import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/games/session.ts";
 
 const text = await readGameText();
 const { rules, problems } = checkRules(JSON.parse(text));

@@ -2,9 +2,9 @@
 /** After the launch: the figures of the game, the timelapse from the snapshots (`film`), and "continue". */
 import { h } from "../../dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import type { Snapshot } from "@iso-engine/game/worldTypes.ts";
+import type { Snapshot } from "@iso-engine/game/types/world.ts";
 import { duration, figureLines } from "./launchData.ts";
-import { gameStore } from "../packedStore.ts";
+import { gameStore } from "../games/packedStore.ts";
 import { button, cols, facts, figure, note, row } from "../kit/pieces.ts";
 import { pixelText } from "../kit/pixelText.ts";
 

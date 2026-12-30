@@ -1,10 +1,10 @@
 /** One short card the first time a system opens. Seen cards are remembered in the browser. */
-import { visitNow } from "@iso-engine/game/visits.ts";
-import { hasPower } from "@iso-engine/game/power.ts";
-import { townsOpen } from "@iso-engine/game/towns.ts";
+import { visitNow } from "@iso-engine/game/towns/visits.ts";
+import { hasPower } from "@iso-engine/game/machines/power.ts";
+import { townsOpen } from "@iso-engine/game/towns/towns.ts";
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import { openKinds } from "../build/pathKinds.ts";
-import { gameStore } from "../packedStore.ts";
+import { gameStore } from "../games/packedStore.ts";
 
 export const HELP_KEY = "zeoiso-aides-vues";
 

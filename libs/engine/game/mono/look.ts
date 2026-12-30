@@ -1,9 +1,9 @@
 /** What the page and the rules ask of the monorail: is it open, where a station may stand, which tiles it takes. Pure. */
-import { builtTiles } from "../built.ts";
-import { siteRefused } from "../clearing.ts";
-import { revealed } from "../fog.ts";
-import { buildOf, unlockOf } from "../rulesLookup.ts";
-import { isBelt } from "../roads.ts";
+import { builtTiles } from "../sites/built.ts";
+import { siteRefused } from "../land/clearing.ts";
+import { revealed } from "../land/fog.ts";
+import { buildOf, unlockOf } from "../rules/lookup.ts";
+import { isBelt } from "../roads/roads.ts";
 import type { GameState, Placed, Rules, Why, WorldView } from "../types.ts";
 import { EARTH, earthHeld } from "./plan.ts";
 import { DECK_LEVELS, nextKey, opposite, pylonAt, sidesOf, stationCells, xyOf } from "./net.ts";

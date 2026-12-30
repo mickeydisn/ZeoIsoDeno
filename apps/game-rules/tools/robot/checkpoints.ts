@@ -3,7 +3,7 @@
  * `deno run -A agent-tools/simulations/age_run.ts <age> 1500 keep`, one age after the other. A run can start from them, so it does not replay hours.
  */
 import { gunzipSync, gzipSync } from "node:zlib";
-import { RENAMED } from "../../../../libs/engine/game/save.ts";
+import { RENAMED } from "../../../../libs/engine/game/saves/save.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
 import type { Checkpoint } from "../playthrough.ts";
 

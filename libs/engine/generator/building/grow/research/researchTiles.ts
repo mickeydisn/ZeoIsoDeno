@@ -1,5 +1,5 @@
 /** Tiles and places, as the layout of the research buildings counts them (research.ts). Pure. */
-export { around, key, nine, SIDES, spot } from "../../../../game/tileKeys.ts";
+export { around, key, nine, SIDES, spot } from "../../../../game/roads/tileKeys.ts";
 export interface Spot {
   x: number;
   y: number;

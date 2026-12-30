@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { fold, grow, note } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { gameStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
+import { gameStore } from "../../../../../../libs/web/gameUi/games/packedStore.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemTitle, shortNumber, type StockGroup, stockGroups, type StockItem } from "./stockModel.ts";
 

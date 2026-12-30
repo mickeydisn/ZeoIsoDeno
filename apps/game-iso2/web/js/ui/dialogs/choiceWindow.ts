@@ -3,7 +3,7 @@
  * The bonus of a finished monument, two tiles side by side. It opens by itself once, never stops the game, may be shut:
  * an alert leads back to it until the choice is made. A click keeps a bonus a little later, so it can be taken back.
  */
-import { openChoices } from "@iso-engine/game/choices.ts";
+import { openChoices } from "@iso-engine/game/goals/choices.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { button, cols, note, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile } from "../../../../../../libs/web/gameUi/kit/tile.ts";

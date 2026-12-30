@@ -6,7 +6,7 @@
  *   deno test -A apps/game-rules/tests/belt_factory_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
+import { alertsOf } from "../../../libs/web/gameUi/messages/alerts.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, WorldView } from "@iso-engine/game/types.ts";

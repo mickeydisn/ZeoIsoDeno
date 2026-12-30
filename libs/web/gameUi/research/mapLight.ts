@@ -2,8 +2,8 @@
  * What the one looked at lights: its whole chain back ("in") and what it opens ("out"), a composed building its pieces
  * ("kin"), the rest dimmed; a filter of the legend puts off what has not its mark. Pure.
  */
-import { ancestorsOf } from "@iso-engine/game/research.ts";
-import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
+import { ancestorsOf } from "@iso-engine/game/research/research.ts";
+import { unlockOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { groupOf } from "./groups.ts";
 import { kindOf, kindOfPiece, type Mark } from "./kinds.ts";

@@ -3,8 +3,8 @@
  * stretch, full width: the tiles of a crossing go with a stretch beside it. A bend or a long run cuts nothing.
  * Rails and belts are no roads. Read from the map and kept while the road tiles stay the same. Pure.
  */
-import { tileKey } from "../graph.ts";
-import { isBelt, kindOf, PATH_ORDER, pathBill } from "../roads.ts";
+import { tileKey } from "../roads/graph.ts";
+import { isBelt, kindOf, PATH_ORDER, pathBill } from "../roads/roads.ts";
 import type { GameState, PathKind, PathTile, Point, Rules } from "../types.ts";
 
 /** How far the arms of a crossing are looked for: enough for streets two or three wide. */

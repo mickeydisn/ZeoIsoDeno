@@ -1,9 +1,9 @@
 /** The monorail in the rules (mono/): stations, track, roads, signals, goods carried, demolishing, saves. */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
+import { count } from "../goods/inventory.ts";
 import { stepMono } from "../mono/run.ts";
-import { amountOf } from "../piles.ts";
-import { parse, serialize } from "../save.ts";
+import { amountOf } from "../goods/piles.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
 import type { Ctx } from "../ctx.ts";
 import type { MonoOp, MonoStep } from "../mono/types.ts";

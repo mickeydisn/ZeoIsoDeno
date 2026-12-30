@@ -1,17 +1,17 @@
 /** Who lives in which piece of a home, what moving changes, and what the age of a home gives at work. On the real rules. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { readOldHousesText } from "./oldHouses.ts";
-import { lacks, peopleByKind } from "../cityNeeds.ts";
+import { lacks, peopleByKind } from "../towns/cityNeeds.ts";
 import type { Ctx } from "../ctx.ts";
-import { ageGap, agesOf, bedGroups, bedsByKind, homeSpeed, rise, settleBeds } from "../dwellers.ts";
-import { cutLoss } from "../growRemove.ts";
-import { betterCrew } from "../jobs.ts";
+import { ageGap, agesOf, bedGroups, bedsByKind, homeSpeed, rise, settleBeds } from "../people/dwellers.ts";
+import { cutLoss } from "../growing/remove.ts";
+import { betterCrew } from "../people/jobs.ts";
 import { checkRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
-import { crewSkill } from "../skills.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { crewSkill } from "../research/skills.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
-import { bedsOf } from "../effects.ts";
+import { bedsOf } from "../research/effects.ts";
 
 const { rules } = checkRules(JSON.parse(await readOldHousesText()));
 const put = (id: number, build: string, x: number, done?: { kind: string; n: number }[]): Placed => ({

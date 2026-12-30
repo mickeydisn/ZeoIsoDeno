@@ -1,26 +1,26 @@
 /// <reference lib="dom" />
 /**
- * The window of a composed building (libs/engine/game/growing.ts), in tabs: what it does and how it is set (its storage,
+ * The window of a composed building (libs/engine/game/growing/growing.ts), in tabs: what it does and how it is set (its storage,
  * its workshops, its people, its research), how to improve it. In the fixed foot the queue and what is about to be
  * taken down (growFoot.ts).
  */
-import { isWayKind } from "../../../../../../libs/engine/game/growFree.ts";
-import { growRoom } from "@iso-engine/game/growRoom.ts";
-import { roomContext } from "@iso-engine/game/quarterRoom.ts";
-import { growFinal } from "@iso-engine/game/growLimits.ts";
-import { sizeOf } from "@iso-engine/game/levels.ts";
+import { isWayKind } from "../../../../../../libs/engine/game/growing/free.ts";
+import { growRoom } from "@iso-engine/game/growing/room.ts";
+import { roomContext } from "@iso-engine/game/quarters/room.ts";
+import { growFinal } from "@iso-engine/game/growing/limits.ts";
+import { sizeOf } from "@iso-engine/game/sites/levels.ts";
 import type { Action, GameState, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
-import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
-import type { GrowBlocks } from "../../play/growBlocks.ts";
-import type { GrowChoice } from "../../play/growChoice.ts";
+import type { GrowBlocks } from "../../play/growing/growBlocks.ts";
+import type { GrowChoice } from "../../play/growing/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
-import type { StationPlace } from "../../play/stationPlace.ts";
+import type { StationPlace } from "../../play/things/stationPlace.ts";
 import { Delayed } from "./delayed.ts";
 import { cutLines, foot } from "./growFoot.ts";
 import { growClick, trainsHost } from "./growActions.ts";
@@ -33,7 +33,7 @@ import type { TrainsAt } from "../trains/trainsWindow.ts";
 import { postAmong, TRADE_TAB } from "./tradeTab.ts";
 import { Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
-import { growsOf } from "@iso-engine/game/growLookup.ts";
+import { growsOf } from "@iso-engine/game/growing/lookup.ts";
 
 const ID = "grow";
 

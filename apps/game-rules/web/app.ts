@@ -8,7 +8,7 @@
  */
 import { ruleAddress, voxelLinks } from "./ui/voxelLinks.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
-import { balanceIssues, chain } from "../../../libs/engine/game/chain.ts";
+import { balanceIssues, chain } from "../../../libs/engine/game/work/chain.ts";
 import { checkPhases, entryKey, mergePhases, needsOf, phaseClosure, type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { fetchRules, fetchState, saveRules } from "../../../libs/web/gameRulesApi.ts";

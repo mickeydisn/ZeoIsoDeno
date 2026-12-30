@@ -3,9 +3,9 @@
  * piece is (the build it works as), stands under that quarter in the piece's place; a piece no research tells has its
  * own small tile there. All of it is read from the kinds of the composed buildings (`grows.kinds`), nothing by id. Pure.
  */
-import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import { ageOf } from "@iso-engine/game/research.ts";
+import { isCourtTarget } from "@iso-engine/game/growing/types.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
+import { ageOf } from "@iso-engine/game/research/research.ts";
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { isCityWide } from "./kinds.ts";
 import { type PanelId, panelOf } from "./panels.ts";

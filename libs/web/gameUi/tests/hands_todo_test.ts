@@ -1,9 +1,9 @@
 /** The to-do line in front of a workshop that makes what is waited for: something to do, in a game where the hands help. */
 import { assertEquals } from "@std/assert";
-import { withHandHelp } from "@iso-engine/game/handHelp.ts";
+import { withHandHelp } from "@iso-engine/game/work/handHelp.ts";
 import { arbreRules, harness } from "../../../engine/game/tests/arbre.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { todoOf } from "../todo.ts";
+import { todoOf } from "../messages/todo.ts";
 
 const base = arbreRules((raw) => {
   raw.objectives = [{ id: "m", line: "minute", text: "Des planches.", when: { type: "produced", item: "plank", n: 500 } }];

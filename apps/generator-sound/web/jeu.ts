@@ -4,7 +4,7 @@
  * "Instruments" and "Dans le jeu"), and written back there by "Mettre dans le jeu". The game reads the same files.
  */
 import { configClient } from "../../../libs/web/configClient.ts";
-import { isPiece, type Morceau } from "../../../libs/web/gameUi/sound/piece.ts";
+import { isPiece, type Morceau } from "../../../libs/web/gameUi/sound/music/piece.ts";
 
 interface SoundOfGame {
   id: string;

@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { GuideSpot, hidden } from "../play/guideSpot.ts";
+import { GuideSpot, hidden } from "../play/world/guideSpot.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import type { GameScene } from "../play/scene.ts";
-import type { Guide } from "../tutorial.ts";
+import type { GameScene } from "../play/world/scene.ts";
+import type { Guide } from "../messages/tutorial.ts";
 
 Deno.test("arrow: a tree right beside a building is passed over", () => {
   const s = { placed: [{ cells: [{ x: 10, y: 10 }] }] } as unknown as GameState;

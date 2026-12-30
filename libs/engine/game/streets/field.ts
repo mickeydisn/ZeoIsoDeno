@@ -2,7 +2,7 @@
  * How far every place is from the city by streets that could be laid: tiles, the climb and the bridges counted as
  * route.ts counts them, read on a coarse grid. A road to a patch follows the way it finds. Pure.
  */
-import { BRIDGE_DEPTH, PATH_STEP } from "../gradeTypes.ts";
+import { BRIDGE_DEPTH, PATH_STEP } from "../land/gradeTypes.ts";
 import { BRIDGES_APART, type Network } from "./network.ts";
 import { BRIDGE, climbCost, SPAN, SQUARE, WET } from "./route.ts";
 import { far, type Tile } from "./tiles.ts";

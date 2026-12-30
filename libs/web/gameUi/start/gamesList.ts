@@ -3,7 +3,7 @@
 import { h } from "../../dom.ts";
 import { LAND_TYPES, typeOf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
-import type { GameLands } from "../stage.ts";
+import type { GameLands } from "../menus/stage.ts";
 import { button, say, stack } from "../kit/pieces.ts";
 
 export interface GamesListOptions {

@@ -1,10 +1,10 @@
 /** What keeps the scene of game-iso2 fast (render/scene): ground pictures repaired and not remade, sheets closed. deno test -A iso-game/tests */
 import { assert, assertEquals, assertStrictEquals } from "@std/assert";
-import { Atlas } from "../render/scene/atlas.ts";
-import { GroundPictures } from "../render/scene/groundPictures.ts";
-import { LAND_SIDE, SceneLand, type LandSquare } from "../render/scene/land.ts";
-import { SceneScreen } from "../render/scene/screen.ts";
-import { pngSize, SceneSheets } from "../render/scene/sheets.ts";
+import { Atlas } from "../render/scene/sheets/atlas.ts";
+import { GroundPictures } from "../render/scene/ground/groundPictures.ts";
+import { LAND_SIDE, SceneLand, type LandSquare } from "../render/scene/ground/land.ts";
+import { SceneScreen } from "../render/scene/camera/screen.ts";
+import { pngSize, SceneSheets } from "../render/scene/sheets/sheets.ts";
 
 /** A canvas that draws nothing and counts its calls. */
 class FakeCanvas {

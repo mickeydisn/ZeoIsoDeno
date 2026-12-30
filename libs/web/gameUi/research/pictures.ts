@@ -1,7 +1,7 @@
 /** The pictures of a research and of a building, as the window, the building tab and the tech tree app show them. */
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
-import { buildIconUrl } from "../buildIcons.ts";
-import { buildPicture, growKindPicture, worldPicture } from "../buildPictures.ts";
+import { buildIconUrl } from "../pictures/buildIcons.ts";
+import { buildPicture, growKindPicture, worldPicture } from "../pictures/buildPictures.ts";
 import { hasPicture, iconUrl } from "../../itemIcons.ts";
 import { monoSlices } from "@iso-engine/registry/monoLabels.ts";
 import { isYard, type Piece, researchPiece } from "./pieces.ts";

@@ -8,7 +8,7 @@ import type { Anim, Cell } from "../sheet.ts";
 import { PEOPLE } from "../scale.ts";
 import { move, type Poly, scale } from "../solid.ts";
 
-/** The trades of game/trades.ts, which this module may not import (a test compares them). */
+/** The trades of game/people/trades.ts, which this module may not import (a test compares them). */
 export const TRADES = ["miner", "carrier", "builder", "farmer", "cook", "smith", "scholar", "fisher", "none"] as const;
 export type Trade = typeof TRADES[number];
 

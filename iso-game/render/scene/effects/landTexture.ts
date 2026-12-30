@@ -2,10 +2,10 @@
  * The land under the picture, for the programs of the effects: one pixel per tile (its level, water or not, its kind, its road),
  * in a square of SIDE tiles that repeats. Only the squares of land that changed are sent again. Pure but for `send`.
  */
-import type { LandSquare, SceneLand, Ways } from "../land.ts";
-import { LAND_SIDE } from "../land.ts";
+import type { LandSquare, SceneLand, Ways } from "../ground/land.ts";
+import { LAND_SIDE } from "../ground/land.ts";
 import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
-import type { SceneScreen } from "../screen.ts";
+import type { SceneScreen } from "../camera/screen.ts";
 
 /** Tiles on a side: more than the widest view shows. */
 export const SIDE = 512;

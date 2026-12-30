@@ -1,7 +1,7 @@
 /** The research of the growing buildings: what it is made of; old saves; the "grown" objective. */
 import { assert, assertEquals } from "@std/assert";
-import { currentObjectives, progressOf } from "../objectives.ts";
-import { ancestorsOf, missingBuilds } from "../research.ts";
+import { currentObjectives, progressOf } from "../goals/objectives.ts";
+import { ancestorsOf, missingBuilds } from "../research/research.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Rules, UnlockDef } from "../types.ts";
 import { checkRules } from "../rules.ts";

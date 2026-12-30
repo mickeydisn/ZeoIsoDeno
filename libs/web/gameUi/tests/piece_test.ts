@@ -1,11 +1,11 @@
 /** The slow music of the Sound Workshop: its files, its notes, its mix. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { lufs, peakOf } from "../sound/measure.ts";
-import { mixdown, soften, wavOf } from "../sound/mixdown.ts";
-import { isPiece, lengthOf, type Morceau, pieceProblems, piecesFor, planOf } from "../sound/piece.ts";
-import { readSoundFile, soundProblems } from "../sound/render.ts";
-import { Sound, type Synth } from "../sound.ts";
-import { asksOf, renderTone, toneOf, tonesFor } from "../sound/tones.ts";
+import { lufs, peakOf } from "../sound/render/measure.ts";
+import { mixdown, soften, wavOf } from "../sound/music/mixdown.ts";
+import { isPiece, lengthOf, type Morceau, pieceProblems, piecesFor, planOf } from "../sound/music/piece.ts";
+import { readSoundFile, soundProblems } from "../sound/render/render.ts";
+import { Sound, type Synth } from "../sound/sound.ts";
+import { asksOf, renderTone, toneOf, tonesFor } from "../sound/music/tones.ts";
 
 const DIR = new URL("../../../../iso-config/game-sounds/", import.meta.url);
 const files: Record<string, unknown> = {};

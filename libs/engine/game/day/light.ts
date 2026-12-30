@@ -1,0 +1,35 @@
+/**
+ * Night work: from the age `settings.nightFrom`, a post or a workshop out of every light works at
+ * `settings.nightWork` of its pace during the night. Fires and lamps give light (`BuildDef.light`).
+ */
+import { phaseOf } from "./clock.ts";
+import type { Ctx } from "../ctx.ts";
+import { centerOf } from "../roads/graph.ts";
+import type { GameState, Placed, Rules } from "../types.ts";
+
+/** Is this building inside the light of a built fire or lamp? */
+export function isLit(s: GameState, rules: Rules, p: Placed): boolean {
+  const here = centerOf(p);
+  return s.placed.some((q) => {
+    if (!q.built) return false;
+    const light = rules.builds.find((b) => b.id === q.build)?.light;
+    if (!light) return false;
+    const there = centerOf(q);
+    // the lamps a growing building keeps as one part shine each where it stands, one for each unit (a unit may have several tiles)
+    const lamps = q.part ? Array.from({ length: Math.min(q.part.n, q.cells.length) }, (_, i) => q.cells[Math.floor(i * q.cells.length / q.part!.n)]) : [there];
+    return lamps.some((at) => Math.hypot(here.x - at.x, here.y - at.y) <= light.radius);
+  });
+}
+
+// the lights of a building are looked for once per action
+const LIT = new WeakMap<Ctx, Map<number, boolean>>();
+
+export function nightFactor(c: Ctx, p: Placed): number {
+  const { s, rules } = c;
+  if (s.age < (rules.settings.nightFrom ?? Infinity) || phaseOf(s.time, rules.settings, s.clockStart) !== "night") return 1;
+  let map = LIT.get(c);
+  if (!map) LIT.set(c, map = new Map());
+  let lit = map.get(p.id);
+  if (lit === undefined) map.set(p.id, lit = isLit(s, rules, p));
+  return lit ? 1 : rules.settings.nightWork ?? 0.5;
+}

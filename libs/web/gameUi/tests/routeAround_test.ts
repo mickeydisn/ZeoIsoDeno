@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { findAround } from "../routeAround.ts";
+import { findAround } from "../paths/routeAround.ts";
 
 const wall = (t: { x: number; y: number }) => t.x === 3 && t.y > -4 && t.y < 4 ? null : 1;
 

@@ -1,9 +1,9 @@
 /** What helps the player: tiles, circles and lines on the ground (under the sprites), then signs, bars and texts over everything. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import type { MarkBar, MarkDot, MarkLine, MarkRadius, MarkRoute, MarkSign, MarkText, MarkTiles, SceneMark } from "@iso-game/protocol/scene.ts";
-import { type SceneLand, tileKey } from "./land.ts";
-import type { SceneScreen } from "./screen.ts";
-import type { SceneSheets } from "./sheets.ts";
+import { type SceneLand, tileKey } from "./ground/land.ts";
+import type { SceneScreen } from "./camera/screen.ts";
+import type { SceneSheets } from "./sheets/sheets.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 const TAU = Math.PI * 2;

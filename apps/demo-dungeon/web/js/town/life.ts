@@ -5,7 +5,7 @@ import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene
 import type { Packed } from "../pack.ts";
 import { Player } from "../player.ts";
 import { levelAt } from "../walk.ts";
-import { key } from "@iso-engine/game/tileKeys.ts";
+import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 /** Tiles a second one strolls; one more of them for so many tiles of street, and how many at most. */
 const STROLL = 1.5, EACH = 14, MOST = 6;

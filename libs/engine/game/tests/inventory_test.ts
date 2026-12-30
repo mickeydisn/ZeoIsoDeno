@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { add, canAdd, canPay, count, emptyInventory, missing, pay, remove, resize, room } from "../inventory.ts";
+import { add, canAdd, canPay, count, emptyInventory, missing, pay, remove, resize, room } from "../goods/inventory.ts";
 import { rules } from "./helpers.ts";
 
 const items = rules.items;

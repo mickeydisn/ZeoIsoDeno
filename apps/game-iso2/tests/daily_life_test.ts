@@ -1,16 +1,16 @@
 /** The day of the inhabitants (dailyLife.ts, seats.ts) with the rules of this game, and the kept game of day 16. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { growthOf } from "../../../libs/engine/game/arrivals.ts";
-import { clockOf } from "../../../libs/engine/game/clock.ts";
-import { onBreak, paceOf } from "../../../libs/engine/game/dayRules.ts";
-import { homesNow, lodgedAt } from "../../../libs/engine/game/homes.ts";
+import { growthOf } from "../../../libs/engine/game/people/arrivals.ts";
+import { clockOf } from "../../../libs/engine/game/day/clock.ts";
+import { onBreak, paceOf } from "../../../libs/engine/game/day/rules.ts";
+import { homesNow, lodgedAt } from "../../../libs/engine/game/people/homes.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { parse, serialize } from "../../../libs/engine/game/save.ts";
-import { grownSeats, spotsOf, takenSeats } from "../../../libs/engine/game/seats.ts";
+import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
+import { grownSeats, spotsOf, takenSeats } from "../../../libs/engine/game/people/seats.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Citizen, GameEvent, GameState, Placed, WorldView } from "../../../libs/engine/game/types.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 import { keptVillage } from "./kept_village.ts";
 
 const base = checkRules(JSON.parse(await readOldHousesText())), rules = isoRules(base.rules);

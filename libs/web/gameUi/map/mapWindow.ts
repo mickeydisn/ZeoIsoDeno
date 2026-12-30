@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 /** The window "Carte" (M): the map and its layers; beside it trade, towns and links, or what is stuck. */
 import { h } from "../../dom.ts";
-import { partsAt } from "@iso-engine/game/parts.ts";
-import { townsOpen } from "@iso-engine/game/towns.ts";
-import { growStamp } from "@iso-engine/game/growing.ts";
+import { partsAt } from "@iso-engine/game/goals/parts.ts";
+import { townsOpen } from "@iso-engine/game/towns/towns.ts";
+import { growStamp } from "@iso-engine/game/growing/growing.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
 import { button, choices, key, say, title } from "../kit/pieces.ts";
-import { gameStore } from "../packedStore.ts";
+import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { shapeVersion } from "./growShape.ts";
 import { blockages, type LayerId, LAYERS } from "./layers.ts";

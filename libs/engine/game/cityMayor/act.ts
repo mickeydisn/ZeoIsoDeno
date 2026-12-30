@@ -1,15 +1,15 @@
 /**
  * The day of the mayor, step by step of the game time: he asks what to do, walks there, plants his stakes, has the road
- * laid (../roadWorks.ts), puts up the quarter and sees its first houses come. Nothing here plans: the page answers when
+ * laid (../roads/works.ts), puts up the quarter and sees its first houses come. Nothing here plans: the page answers when
  * `asked` is set (ground.ts, decide.ts). What the rules refuse is left aside with its reason.
  */
-import { buildOn } from "../building.ts";
-import { cloneForTick } from "../clone.ts";
+import { buildOn } from "../sites/building.ts";
+import { cloneForTick } from "../saves/clone.ts";
 import { placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { tileKey } from "../graph.ts";
+import { tileKey } from "../roads/graph.ts";
 import { forgetKinds } from "../kinds.ts";
-import { orderRoad, roadWorkOf } from "../roadWorks.ts";
+import { orderRoad, roadWorkOf } from "../roads/works.ts";
 import { say } from "../rules.ts";
 import { streetTiles } from "../streets/route.ts";
 import type { Placed, Point } from "../types.ts";
@@ -24,7 +24,7 @@ import { stepMayorGear } from "./gear.ts";
 import { doorOf, hallOf, quartersOf } from "./hall.ts";
 import { CITY, type Job, type MayorState, type Phase, type Section } from "./types.ts";
 import { apart, walk, wayTo } from "./walk.ts";
-import { buildOf } from "../rulesLookup.ts";
+import { buildOf } from "../rules/lookup.ts";
 
 /** Seconds of a stake, and of the site of a quarter; before he leaves a quarter whose start does not come. */
 const STAKE = 0.7, SITE = 8, LATE = 90;

@@ -1,10 +1,10 @@
 import { assert } from "jsr:@std/assert";
-import { depthIn, pushOut, type Solids } from "../../../libs/engine/game/solids.ts";
+import { depthIn, pushOut, type Solids } from "../../../libs/engine/game/people/solids.ts";
 import { OUTPOSTS } from "../../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { villageSite } from "../../../libs/engine/generator/map/lands/villageSite.ts";
 import { outpostParts } from "../../../libs/engine/generator/voxelBuilding/places/outpostSprite.ts";
-import { Villages } from "../web/js/play/villages.ts";
-import { BODY, Walk } from "../web/js/play/walk.ts";
+import { Villages } from "../web/js/play/things/villages.ts";
+import { BODY, Walk } from "../web/js/play/people/walk.ts";
 
 /** The grid of the flood: points a tenth of a tile apart. */
 const N = 10;

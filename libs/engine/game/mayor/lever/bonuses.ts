@@ -3,15 +3,15 @@
  * people do (tools by the cutters, a pump at the mine, a turret or a lift at home), the level that lets a reserve
  * equip its carriers better. Weighed by how many people it helps, and first where the city lacks what is made there.
  */
-import { carrierOffer } from "../../carrierGear.ts";
-import { carryOf, postsFactor, speedOf } from "../../effects.ts";
-import { comfortOf } from "../../quarterBonus.ts";
-import type { GrowKind } from "../../growTypes.ts";
+import { carrierOffer } from "../../carriers/carrierGear.ts";
+import { carryOf, postsFactor, speedOf } from "../../research/effects.ts";
+import { comfortOf } from "../../quarters/bonus.ts";
+import type { GrowKind } from "../../growing/types.ts";
 import type { Placed } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { upstream } from "../know/chain.ts";
 import { HABITS } from "../know/habits.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import type { Act } from "../act/option.ts";
 import { chain, studyAge } from "../place/gates.ts";
 import { idleCarters } from "./carriers.ts";

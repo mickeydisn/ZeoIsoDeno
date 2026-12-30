@@ -4,9 +4,9 @@
  * only move it. Close, it is made of the plates (followPlates.ts); far, of blocks of the map with a px for a tile
  * (farBlocks.ts). Plates and blocks are kept once for all the maps of a page.
  */
-import { ageRadius, areaSize, fogOn, homeOf, sight } from "@iso-engine/game/fog.ts";
+import { ageRadius, areaSize, fogOn, homeOf, sight } from "@iso-engine/game/land/fog.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
-import type { SceneLand } from "../play/scene.ts";
+import type { SceneLand } from "../play/world/scene.ts";
 import { FarBlocks } from "./farBlocks.ts";
 import { type Area, PLATE, toMap } from "./followMath.ts";
 import { drawBuilt, Plates } from "./followPlates.ts";

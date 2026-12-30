@@ -1,7 +1,7 @@
 /** The list of the page: every building the game shows is there, with a picture that exists. */
 import { assert, assertEquals } from "jsr:@std/assert";
 import { assetSrcPath, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
-import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
+import { modelsOfBuild } from "@iso-engine/game/sites/eraLook.ts";
 import { singleGroup } from "@iso-engine/generator/voxelBuilding/singleSheet.ts";
 import { singleBuildings } from "../../../iso-game/3d/singleBuildings.ts";
 import { readGameUse, sheetsDrawing } from "../../../libs/server/asset/gameUse.ts";

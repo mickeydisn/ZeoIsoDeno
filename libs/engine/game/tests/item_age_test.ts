@@ -1,7 +1,7 @@
 /** The age of each item, worked out from the real rules (`itemAge`), and a storage's places by age. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { capacityByAge, itemAge } from "../levels.ts";
+import { capacityByAge, itemAge } from "../sites/levels.ts";
 import { checkRules } from "../rules.ts";
 import type { Placed } from "../types.ts";
 

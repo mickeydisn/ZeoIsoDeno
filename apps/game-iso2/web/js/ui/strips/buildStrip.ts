@@ -2,14 +2,14 @@
 /** "Bâtir": one column a family (the chosen age large, every age under it); the special ones, the decor and the single ones apart. A search looks everywhere. */
 import { isViaduct, viaductGives } from "../../../../../../libs/web/gameUi/build/viaductText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { ageGoal } from "@iso-engine/game/ageGoal.ts";
-import { buildResearch } from "@iso-engine/game/rulesLookup.ts";
+import { ageGoal } from "@iso-engine/game/goals/ageGoal.ts";
+import { buildResearch } from "@iso-engine/game/rules/lookup.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
 import { type GroupPieces, groupPieces, piecesLine, studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
-import { canPlace } from "../../../../../../libs/web/gameUi/buildIcons.ts";
-import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { canPlace } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { button, choices, note, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

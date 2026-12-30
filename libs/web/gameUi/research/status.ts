@@ -1,8 +1,8 @@
 /** Where a research stands, in the words of the window: known, running, in the line, startable or blocked. Pure. */
-import { ageOf, missingBuilds, waitsAge } from "@iso-engine/game/research.ts";
+import { ageOf, missingBuilds, waitsAge } from "@iso-engine/game/research/research.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
-import { cardStatus } from "../researchTree.ts";
+import { cardStatus } from "./window/researchTree.ts";
 
 export type Kind = "known" | "running" | "line" | "possible" | "blocked";
 

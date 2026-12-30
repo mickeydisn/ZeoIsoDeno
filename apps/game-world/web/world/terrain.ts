@@ -5,7 +5,7 @@
 import { compileMap } from "@iso-engine/generator/map/terrain/compile.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
-import { COATS } from "../../../../libs/engine/game/terraform.ts";
+import { COATS } from "../../../../libs/engine/game/land/terraform.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { groundColor } from "../../../../libs/web/gameUi/map/followMath.ts";
 

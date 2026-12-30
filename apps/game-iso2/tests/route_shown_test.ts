@@ -1,7 +1,7 @@
 /** What the path tool shows while dragging: the line with its kind, or, when the ground cannot be made ready, only red tiles. */
 import { assertEquals } from "@std/assert";
-import type { RouteShown } from "../../../libs/web/gameUi/play/scene.ts";
-import { RouteTool } from "../../../libs/web/gameUi/play/routeTool.ts";
+import type { RouteShown } from "../../../libs/web/gameUi/play/world/scene.ts";
+import { RouteTool } from "../../../libs/web/gameUi/play/tools/routeTool.ts";
 
 function drag(refused?: string): RouteShown {
   let shown: RouteShown | null = null;

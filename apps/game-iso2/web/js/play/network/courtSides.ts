@@ -1,10 +1,10 @@
 /**
- * Where a path of the player opens on the court of a growing building (libs/engine/game/courts.ts): the sides it joins,
+ * Where a path of the player opens on the court of a growing building (libs/engine/game/people/courts.ts): the sides it joins,
  * with the climb or the stairs of one level apart. The rules join the same tiles (field.ts). Pure.
  */
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
-import { courtTiles, openOf, opensOn } from "../../../../../../libs/engine/game/courts.ts";
-import { levelsOf } from "../../../../../../libs/engine/game/growing.ts";
+import { courtTiles, openOf, opensOn } from "../../../../../../libs/engine/game/people/courts.ts";
+import { levelsOf } from "../../../../../../libs/engine/game/growing/growing.ts";
 import { endLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { type Ground, key, SIDES } from "./geo.ts";
@@ -16,7 +16,7 @@ let kept: { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unkn
 
 /**
  * The court tiles and their level, asked for each person at each frame: made again only when a building or a path changed.
- * `land`: where the paths lie, for the joints (libs/engine/game/joints.ts) that open by a height only.
+ * `land`: where the paths lie, for the joints (libs/engine/game/roads/joints.ts) that open by a height only.
  */
 export function courtsOf(s: Partial<Pick<GameState, "placed" | "bridges" | "decks">> & Pick<GameState, "paths">, land?: Ground): CourtLevels {
   const { placed, paths } = s;

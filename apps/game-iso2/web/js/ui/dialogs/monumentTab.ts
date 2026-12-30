@@ -3,15 +3,15 @@
  * The monument of a quarter (blocks with the role "monument"): its picture and stages, what the next one asks, what
  * comes after it, and the one button: order it, pay the stage, or choose the bonus.
  */
-import { peopleShort, waitingStage } from "@iso-engine/game/building.ts";
-import { openChoices } from "@iso-engine/game/choices.ts";
-import { stagesDone } from "@iso-engine/game/monuments.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { siteStatus, stagePrice } from "@iso-engine/game/siteStatus.ts";
-import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { peopleShort, waitingStage } from "@iso-engine/game/sites/building.ts";
+import { openChoices } from "@iso-engine/game/goals/choices.ts";
+import { stagesDone } from "@iso-engine/game/goals/monuments.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { siteStatus, stagePrice } from "@iso-engine/game/sites/siteStatus.ts";
+import type { GrowKind } from "@iso-engine/game/growing/types.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { bar, button, note, plural, say, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

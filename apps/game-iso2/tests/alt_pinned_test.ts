@@ -6,9 +6,9 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { DetailView } from "../../../libs/web/gameUi/play/detailView.ts";
-import type { Pinned } from "../../../libs/web/gameUi/play/scene.ts";
-import { detailMode } from "../../../libs/web/gameUi/settings.ts";
+import { DetailView } from "../../../libs/web/gameUi/play/screen/detailView.ts";
+import type { Pinned } from "../../../libs/web/gameUi/play/world/scene.ts";
+import { detailMode } from "../../../libs/web/gameUi/games/settings.ts";
 import { type El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

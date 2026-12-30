@@ -1,11 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { growRoom } from "../../game/growRoom.ts";
-import type { GrowsDef } from "../../game/growTypes.ts";
+import { growRoom } from "../../game/growing/room.ts";
+import type { GrowsDef } from "../../game/growing/types.ts";
 import { checkRules } from "../../game/rules.ts";
 import type { Rules } from "../../game/types.ts";
 import { buildingUses, exampleOrder, orderSizes, randomOrder, savedBuildings } from "../saveBuildings.ts";
-import { isCourtTarget } from "../../game/growTypes.ts";
+import { isCourtTarget } from "../../game/growing/types.ts";
 
 const grows: GrowsDef = {
   config: "grow_x", max: 6, reach: 4,

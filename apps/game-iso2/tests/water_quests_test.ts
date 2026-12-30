@@ -1,10 +1,10 @@
 /** The quests of the water: in the chain of the minutes, done by a canal, a high bridge; absent from the other games. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { currentObjective, progressOf } from "../../../libs/engine/game/objectives.ts";
+import { currentObjective, progressOf } from "../../../libs/engine/game/goals/objectives.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
-import { isoRules } from "../web/js/play/isoRules.ts";
+import { isoRules } from "../web/js/play/land/isoRules.ts";
 
 Deno.test("a first canal at age 3, a first high bridge after the lighthouse, and the chain goes on", async () => {
   const game = checkRules(JSON.parse(await readGameText())).rules, base = { ...game, settings: { ...game.settings, townTransport: true } }, rules = isoRules(base), of = (id: string) => rules.objectives.find((o) => o.id === id)!;

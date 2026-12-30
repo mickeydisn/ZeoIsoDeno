@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
-import { placeOf } from "../parts.ts";
-import { amountOf } from "../piles.ts";
-import { linkRate } from "../towns.ts";
+import { count } from "../goods/inventory.ts";
+import { placeOf } from "../goals/parts.ts";
+import { amountOf } from "../goods/piles.ts";
+import { linkRate } from "../towns/towns.ts";
 import type { GameState, Placed } from "../types.ts";
 import { act, game, pass, rules, why, peopled } from "./worldFixture.ts";
 

@@ -1,6 +1,6 @@
 /** A growing building as tiles to draw, x and y from its start tile (as `villageLayout`, not centred). Pure. */
-import { isGardenTile } from "../../../game/courts.ts";
-import type { GrowCell } from "../../../game/growTypes.ts";
+import { isGardenTile } from "../../../game/people/courts.ts";
+import type { GrowCell } from "../../../game/growing/types.ts";
 import { tileLayer } from "../config/model.ts";
 import { layerTintOf, rotated, tintedAssets } from "../place.ts";
 import type { BuildingConfig } from "../types.ts";

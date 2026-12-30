@@ -1,6 +1,6 @@
 /** The mayor read back from a save: what is not sound is dropped, and he then thinks again. Pure. */
 import { isNum, isObject } from "../../core/json.ts";
-import { PATH_ORDER } from "../roads.ts";
+import { PATH_ORDER } from "../roads/roads.ts";
 import type { PathKind, Point } from "../types/shared.ts";
 import { type Job, type MayorMode, type MayorOrder, type MayorState, MODES, newMayor, PHASES, type Phase, type Skipped, type Work } from "./types.ts";
 

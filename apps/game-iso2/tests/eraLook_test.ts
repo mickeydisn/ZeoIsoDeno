@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { eraModel } from "@iso-engine/game/eraLook.ts";
+import { eraModel } from "@iso-engine/game/sites/eraLook.ts";
 import { PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { camp } from "../../../libs/engine/game/tests/helpers.ts";
 
 const def = (id: string) => ({ id, building: "x" });

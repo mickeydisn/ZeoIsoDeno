@@ -4,23 +4,23 @@
  * of the town hall (mayor.ts) and the robot of the tests (apps/game-rules/tools/robot/player.ts).
  */
 import { joinQuarter } from "./crossing.ts";
-import { outputRoom } from "../../workshops.ts";
-import { difficultyOf } from "../../difficulty.ts";
-import { growMissing } from "../../growPay.ts";
-import type { GrowAnswer, GrowAsk } from "../../growTypes.ts";
-import { takesHands } from "../../handHelp.ts";
-import { askOf } from "../../growLand.ts";
+import { outputRoom } from "../../work/workshops.ts";
+import { difficultyOf } from "../../day/difficulty.ts";
+import { growMissing } from "../../growing/pay.ts";
+import type { GrowAnswer, GrowAsk } from "../../growing/types.ts";
+import { takesHands } from "../../work/handHelp.ts";
+import { askOf } from "../../growing/land.ts";
 import type { Ctx } from "../../ctx.ts";
-import { centerOf } from "../../graph.ts";
-import { count, room } from "../../inventory.ts";
+import { centerOf } from "../../roads/graph.ts";
+import { count, room } from "../../goods/inventory.ts";
 import type { Action, BuildDef, Citizen, Job, GameEvent, GameState, Inventory, Placed, Point, Rules, Stack } from "../../types.ts";
-import { capacityOf } from "../../levels.ts";
-import { roomFor } from "../../stacks.ts";
-import { depotRoom } from "../../piles.ts";
+import { capacityOf } from "../../sites/levels.ts";
+import { roomFor } from "../../goods/stacks.ts";
+import { depotRoom } from "../../goods/piles.ts";
 import { Land } from "../place/land.ts";
 import { Quarters } from "../place/quarters.ts";
-import { headsOf, PAIR } from "../../herds.ts";
-import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../nourriture.ts";
+import { headsOf, PAIR } from "../../work/herds.ts";
+import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../day/nourriture.ts";
 import { indexOf } from "../see/index.ts";
 import type { Plant, Sight } from "../see/sight.ts";
 import type { Steps } from "./steps.ts";

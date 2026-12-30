@@ -3,9 +3,9 @@
  * The orders are added here to the fixture rules (the fixture itself has none).
  */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { drawPlans, openOrders } from "../objectives.ts";
+import { drawPlans, openOrders } from "../goals/objectives.ts";
 import { checkRules, formatRules } from "../rules.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
 import { give } from "./helpers.ts";
 import type { Action, GameEvent, GameState } from "../types.ts";

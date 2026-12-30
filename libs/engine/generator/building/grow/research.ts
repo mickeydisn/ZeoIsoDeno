@@ -40,7 +40,7 @@
  *   close.ts      the ground about, the plants, the paving, the answer
  *   levels.ts     the levels of the ground, ways narrowed or gone round where they cannot be level
  */
-import type { GrowAnswer } from "../../../game/growTypes.ts";
+import type { GrowAnswer } from "../../../game/growing/types.ts";
 import type { Family } from "./quarters/siteKinds.ts";
 import { close } from "./research/ground/close.ts";
 import { readSite } from "./research/site.ts";

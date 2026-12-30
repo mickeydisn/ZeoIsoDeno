@@ -3,7 +3,7 @@
  * local places (u along the front, v from the gate inward), the flag. Pure.
  */
 import { standOf } from "./standing/stands.ts";
-import type { GrowCell } from "../../../../game/growTypes.ts";
+import type { GrowCell } from "../../../../game/growing/types.ts";
 import type { Core } from "./standing/bodies.ts";
 import { Earth, Fixed } from "./ground/earth.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family } from "../quarters/siteKinds.ts";

@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
-import { currentObjective, holds, progressOf, updateObjectives, visibleObjectives } from "../objectives.ts";
+import { currentObjective, holds, progressOf, updateObjectives, visibleObjectives } from "../goals/objectives.ts";
 import { checkRules } from "../rules.ts";
 import { founds, minuteSteps, orderedObjectives, partsBeforeQuarter, quartersOf, soloSteps, walk } from "../rulesAnalysis/quarters.ts";
-import { STEPS } from "../../../web/gameUi/tutorial.ts";
+import { STEPS } from "../../../web/gameUi/messages/tutorial.ts";
 import { newGame } from "../state.ts";
 import type { Ctx } from "../ctx.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";

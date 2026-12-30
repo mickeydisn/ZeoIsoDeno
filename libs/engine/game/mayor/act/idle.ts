@@ -2,10 +2,10 @@
  * What the mayor does with its people without work, like a player: groups sent to the villages and towns
  * (settlers.ts), and the shops of the paved street once the town asks a feast (street.ts).
  */
-import { tileKey } from "../../graph.ts";
-import { cannotSend, destinations } from "../../settlers.ts";
-import { shopClosed } from "../../street.ts";
-import { paved } from "../../cityNeeds.ts";
+import { tileKey } from "../../roads/graph.ts";
+import { cannotSend, destinations } from "../../towns/settlers.ts";
+import { shopClosed } from "../../roads/street.ts";
+import { paved } from "../../towns/cityNeeds.ts";
 import type { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
 

@@ -4,7 +4,7 @@
  * state drawn with their pictures. Not the drawing of the game (js/play/), only something true behind the menus.
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
-import { buildPicture } from "../../../libs/web/gameUi/buildPictures.ts";
+import { buildPicture } from "../../../libs/web/gameUi/pictures/buildPictures.ts";
 
 const TILE = { w: 64, h: 32 };
 const SIDE = 26;

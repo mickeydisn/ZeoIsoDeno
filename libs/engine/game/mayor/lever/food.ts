@@ -6,7 +6,7 @@ import { pace } from "../know/chain.ts";
 import { feeds, stretches, supplied } from "../know/daily.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { outs } from "../../rulesLookup.ts";
+import { outs } from "../../rules/lookup.ts";
 import { gatesOf, waysTo } from "../place/gates.ts";
 import { camp } from "./camps.ts";
 import type { Means } from "./means.ts";

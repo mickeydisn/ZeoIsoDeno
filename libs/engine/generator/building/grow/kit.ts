@@ -1,5 +1,5 @@
 /** What the steps of a growth share (grow.ts): the config compiled once, the kept tiles and the grid they are put back on. Pure. */
-import type { GrowAsk } from "../../../game/growTypes.ts";
+import type { GrowAsk } from "../../../game/growing/types.ts";
 import { pickVariantIndex } from "../assets/pick.ts";
 import { tileLayer } from "../config/model.ts";
 import { LayerGraph } from "../config/layerGraph.ts";

@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
-import { bookOf, districtStars } from "../book.ts";
-import { revealed, stepFog } from "../fog.ts";
-import { partsAt, placeOf } from "../parts.ts";
-import { count } from "../inventory.ts";
+import { bookOf, districtStars } from "../goals/book.ts";
+import { revealed, stepFog } from "../land/fog.ts";
+import { partsAt, placeOf } from "../goals/parts.ts";
+import { count } from "../goods/inventory.ts";
 import { act, game, pass, problems, rules, why } from "./worldFixture.ts";
 
 Deno.test("world fixture: no problem", () => assertEquals(problems, []));

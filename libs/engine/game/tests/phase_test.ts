@@ -1,6 +1,6 @@
 /** The four named moments of a day. */
 import { assertEquals } from "@std/assert";
-import { type ClockSettings, PHASE_NAMES, phaseOf, sunTimes } from "../clock.ts";
+import { type ClockSettings, PHASE_NAMES, phaseOf, sunTimes } from "../day/clock.ts";
 
 const set: ClockSettings = { dayMinutes: 24, monthDays: 1000, startMonth: 3, startHour: 0, winterRegrow: 2, seasonNames: [], monthNames: [] };
 

@@ -4,9 +4,9 @@
  * et les débits (relais, cases de sentier). Sauvegarde et anciennes parties.
  */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "../inventory.ts";
-import { flows } from "../flows.ts";
-import { parse, serialize } from "../save.ts";
+import { count } from "../goods/inventory.ts";
+import { flows } from "../goods/flows.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { newGame } from "../state.ts";
 import type { GameEvent, GameState } from "../types.ts";
 import { FIBRE } from "./hameau.ts";

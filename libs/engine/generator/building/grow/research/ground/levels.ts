@@ -1,5 +1,5 @@
 /** The levels of the ground once the ways are laid; on uneven land a way that cannot be level is narrowed, or goes round. Pure. */
-import { halves } from "../../../../../game/quarterHeights.ts";
+import { halves } from "../../../../../game/quarters/heights.ts";
 import { Fixed, type Levels } from "./earth.ts";
 import { around, hash, key, spot } from "../researchTiles.ts";
 import type { Site } from "../site.ts";

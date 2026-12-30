@@ -2,7 +2,7 @@
  * The plots along the streets: the land a quarter keeps for all it may grow, its door to the street. A plot never lies
  * on a street, planned ones included, nor on the land of another, and all of it is dry ground its quarter can level. Pure.
  */
-import { CLIMB, CUT } from "../quarterHeights.ts";
+import { CLIMB, CUT } from "../quarters/heights.ts";
 import { keyOf, type StreetGround, type Tile } from "./tiles.ts";
 import { NESW } from "../../core/sides.ts";
 

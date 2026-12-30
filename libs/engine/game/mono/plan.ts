@@ -1,8 +1,8 @@
 /** The route of a new line drawn by the player: an A* over tile, line level, side come from and last turn. Pure. */
 import { Heap } from "../../core/heap.ts";
-import { builtTiles } from "../built.ts";
-import { revealed } from "../fog.ts";
-import { isBelt } from "../roads.ts";
+import { builtTiles } from "../sites/built.ts";
+import { revealed } from "../land/fog.ts";
+import { isBelt } from "../roads/roads.ts";
 import type { GameState, Point, Rules, WorldView } from "../types.ts";
 import { DECK_LEVELS, opposite, SIDE_STEP, sidesOf, stationCells } from "./net.ts";
 import { turnDir } from "./shape.ts";

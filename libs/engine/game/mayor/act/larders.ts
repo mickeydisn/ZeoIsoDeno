@@ -2,7 +2,7 @@
  * The larders: a reserve beside a busy workshop, kept full of what that workshop eats. The carriers then bring it full
  * loads from far away, and the workshop is fed from next door.
  */
-import { stacksTotal } from "../../stacks.ts";
+import { stacksTotal } from "../../goods/stacks.ts";
 import type { Placed } from "../../types.ts";
 import { isLarder } from "../know/dry.ts";
 import { HABITS } from "../know/habits.ts";

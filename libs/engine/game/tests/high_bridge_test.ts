@@ -1,17 +1,17 @@
 /** The high bridge: it climbs on its banks, boats pass under it, and only a low one stops them. */
 import { assert, assertEquals } from "@std/assert";
-import { gradeLandOf, gradeLine } from "../grade.ts";
-import { parse, serialize } from "../save.ts";
-import { add, count } from "../inventory.ts";
+import { gradeLandOf, gradeLine } from "../land/grade.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { add, count } from "../goods/inventory.ts";
 import { newGame, reduce } from "../state.ts";
-import { makeLink, recheckLinks } from "../towns.ts";
+import { makeLink, recheckLinks } from "../towns/towns.ts";
 import type { Ctx } from "../ctx.ts";
 import type { GameState, PathKind, Point, Rules, WorldView } from "../types.ts";
-import { findWaterway, lowBridges } from "../waterway.ts";
+import { findWaterway, lowBridges } from "../water/waterway.ts";
 import { checkGrade } from "./gradeCheck.ts";
 import { R } from "./hameau.ts";
 import { game, rules as WORLD } from "./worldFixture.ts";
-import { type GradeLand, HIGH_DECK } from "../gradeTypes.ts";
+import { type GradeLand, HIGH_DECK } from "../land/gradeTypes.ts";
 
 const line = (x0: number, x1: number, y = 0): Point[] => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }));
 /** A river from x = 0 to 3, its water at 0, its banks at 1. */

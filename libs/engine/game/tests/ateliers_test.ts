@@ -3,11 +3,11 @@
  * outputs, the causes of a stop, and a save of the first age that still opens.
  */
 import { assert, assertEquals } from "@std/assert";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { STATE_VERSION } from "../state.ts";
 import { flowOf, give, hamlet, FIBRE, pass, perMin, put, R, sim, TREES, why } from "./hameau.ts";
-import { flows } from "../flows.ts";
-import { missingInput, outputRoom, workshopWhy } from "../workshops.ts";
+import { flows } from "../goods/flows.ts";
+import { missingInput, outputRoom, workshopWhy } from "../work/workshops.ts";
 
 // ---------- tests ----------
 

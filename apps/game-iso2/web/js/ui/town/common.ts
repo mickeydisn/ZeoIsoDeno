@@ -1,7 +1,7 @@
 /** What the tabs of the window "Ville" share: what the window gives them, and writing only what changed. */
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
-import type { Fixer, Repair } from "../../../../../../libs/web/gameUi/repair.ts";
+import type { Fixer, Repair } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import type { Say } from "./model.ts";
 
 /** What the screen gives to the window besides what every window has. */

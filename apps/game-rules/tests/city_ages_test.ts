@@ -1,9 +1,9 @@
 /** Every rank of the city can be reached with what its age allows, on the real rules. */
 import { assert, assertEquals } from "@std/assert";
-import { RANKS } from "@iso-engine/game/cityRules.ts";
+import { RANKS } from "@iso-engine/game/towns/cityRules.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { dwellerOf } from "@iso-engine/game/dwellers.ts";
+import { dwellerOf } from "@iso-engine/game/people/dwellers.ts";
 import type { Dweller, GameState, Placed } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

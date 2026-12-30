@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, formatRules, say } from "../rules.ts";
 import { rules } from "./helpers.ts";
-import { harvestRuleFor } from "../rulesLookup.ts";
+import { harvestRuleFor } from "../rules/lookup.ts";
 
 const raw = () => JSON.parse(Deno.readTextFileSync(new URL("./fixtures/rules.json", import.meta.url)));
 

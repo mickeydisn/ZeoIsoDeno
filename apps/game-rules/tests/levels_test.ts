@@ -1,12 +1,12 @@
 /** The levels of the buildings, with the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
-import { add, count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, levelSpeed } from "@iso-engine/game/levels.ts";
-import { growRoom } from "@iso-engine/game/growRoom.ts";
+import { add, count } from "@iso-engine/game/goods/inventory.ts";
+import { capacityOf, levelSpeed } from "@iso-engine/game/sites/levels.ts";
+import { growRoom } from "@iso-engine/game/growing/room.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { bedsOf } from "@iso-engine/game/effects.ts";
+import { bedsOf } from "@iso-engine/game/research/effects.ts";
 import type { GameState, Placed } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

@@ -1,5 +1,5 @@
 /**
- * The "totem" kit: the town totem and its square (game/totem.ts). `stage` is the age of the town: 1 the carved and
+ * The "totem" kit: the town totem and its square (game/goals/totem.ts). `stage` is the age of the town: 1 the carved and
  * painted post on beaten earth, 2 tall carved timber under a shingled roof, a plank edge, 3 the totem on a brick and
  * stone base with copper and a bell, paved ground, 4 a stone and steel column carved with the clan's animals, on
  * steps and slabs. Every stage keeps the great horns and the white skull: it is the same totem, grander. `part` names
@@ -262,7 +262,7 @@ const moved = (prims: Primitive[], x: number, y: number): Primitive[] => prims.m
   return { ...p, pos: [at[0] + x, at[1] + y, at[2]] as Vec3 };
 });
 
-/** Where the things stand, in tiles from the middle (as game/totem.ts: the entrance at -y, between the fires). */
+/** Where the things stand, in tiles from the middle (as game/goals/totem.ts: the entrance at -y, between the fires). */
 const ROUND: [kind: "seat" | "fire" | "thing", x: number, y: number][] = [
   ["fire", -1, -2], ["fire", 1, -2], ["seat", -2, -1], ["seat", 2, -1], ["thing", -2, 1], ["thing", 2, 1], ["seat", 0, 2],
 ];

@@ -4,9 +4,9 @@
  *   deno test -A apps/game-rules/tests/one_unlock_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { ageOf, ancestorsOf, parentsOf } from "@iso-engine/game/research.ts";
+import { ageOf, ancestorsOf, parentsOf } from "@iso-engine/game/research/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { newGame } from "@iso-engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 

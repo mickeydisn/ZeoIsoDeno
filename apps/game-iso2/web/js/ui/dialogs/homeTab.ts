@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 /** Who lives in a home: the beds, one line for each kind of inhabitant, who to send away. */
-import { lacks } from "@iso-engine/game/cityNeeds.ts";
-import { bedGroups } from "@iso-engine/game/dwellers.ts";
-import { HOMELESS, lodgedAt } from "@iso-engine/game/homes.ts";
+import { lacks } from "@iso-engine/game/towns/cityNeeds.ts";
+import { bedGroups } from "@iso-engine/game/people/dwellers.ts";
+import { HOMELESS, lodgedAt } from "@iso-engine/game/people/homes.ts";
 import type { Dweller } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
-import { DWELLER_NAMES, giftText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
-import { waitText } from "../../../../../../libs/web/gameUi/growthText.ts";
+import { DWELLER_NAMES, giftText } from "../../../../../../libs/web/gameUi/messages/dwellerText.ts";
+import { waitText } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
 import { apart, bar, button, cap, fold, grow, note, say, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { stepper } from "./stepper.ts";
 import type { Win } from "./win.ts";

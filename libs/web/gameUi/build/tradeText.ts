@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The words of trade with the villages (engine: tradeRoutes.ts), shared by the town hall and the trading post. */
-import { canTrace } from "@iso-engine/game/tradeRoutes.ts";
+import { canTrace } from "@iso-engine/game/trade/routes.ts";
 import type { Action, GameState, Rules, Why, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { button } from "../kit/pieces.ts";

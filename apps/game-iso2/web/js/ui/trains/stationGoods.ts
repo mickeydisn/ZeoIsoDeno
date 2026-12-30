@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 /** What the quarter of a station holds and makes, as squares. */
-import { offered } from "../../../../../../libs/engine/game/beltEnds.ts";
+import { offered } from "../../../../../../libs/engine/game/machines/beltEnds.ts";
 import { quarterStores } from "../../../../../../libs/engine/game/mono/cargo.ts";
 import { ANY, type MonoStation } from "../../../../../../libs/engine/game/mono/types.ts";
-import { amountOf } from "../../../../../../libs/engine/game/piles.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
+import { amountOf } from "../../../../../../libs/engine/game/goods/piles.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { Panel } from "./panel.ts";

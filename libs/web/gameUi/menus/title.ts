@@ -1,6 +1,6 @@
 import { h } from "../../dom.ts";
-import { saveIdKey, saveKey } from "../session.ts";
-import { freeStore } from "../freePlay.ts";
+import { saveIdKey, saveKey } from "../games/session.ts";
+import { freeStore } from "../games/freePlay.ts";
 import { readLook } from "../start/heroLook.ts";
 import { whereIWas } from "../start/summary.ts";
 import { showProblem } from "../start/errorScreen.ts";

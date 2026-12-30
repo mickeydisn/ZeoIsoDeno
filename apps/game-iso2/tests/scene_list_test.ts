@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import type { GroundPictures } from "../../../iso-game/render/scene/groundPictures.ts";
+import type { GroundPictures } from "../../../iso-game/render/scene/ground/groundPictures.ts";
 import { SceneList } from "../../../iso-game/render/scene/sceneList.ts";
 
 Deno.test("a bridge deck that turns from sprite to ground, or back, leaves nothing behind", () => {

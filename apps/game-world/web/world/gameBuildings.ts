@@ -2,9 +2,9 @@
 import { categoryOf } from "../../../../libs/web/gameUi/build/category.ts";
 import { FAMILY, footprint } from "../../../../libs/web/gameUi/map/followMath.ts";
 import { isShaped, lighter, openTiles } from "../../../../libs/web/gameUi/map/growShape.ts";
-import { buildPicture } from "../../../../libs/web/gameUi/buildPictures.ts";
-import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
+import { buildPicture } from "../../../../libs/web/gameUi/pictures/buildPictures.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { shownOrHeld } from "@iso-engine/game/goods/shownResources.ts";
 import { fitModel, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { contentsOf } from "./contents.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";

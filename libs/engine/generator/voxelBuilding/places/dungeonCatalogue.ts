@@ -4,7 +4,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
-import { GROUND_SETS } from "../../../game/groundSets.ts";
+import { GROUND_SETS } from "../../../game/land/groundSets.ts";
 import { type Cell, CELL, DUNGEONS, type DungeonId, rect } from "../../building/grow/dungeons/dungeonGraph.ts";
 import { paint, tone } from "./dungeonScene.ts";
 import { DUNGEON_PALETTE, DUNGEON_STYLES, DUNGEON_THINGS } from "../kits/dungeons/dungeons.ts";

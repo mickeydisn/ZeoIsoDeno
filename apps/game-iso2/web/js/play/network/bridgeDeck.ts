@@ -4,7 +4,7 @@
  */
 import { DECK_MOST } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { GameState, PathTile } from "../../../../../../libs/engine/game/types.ts";
-import { lowDeck } from "../../../../../../libs/engine/game/deck.ts";
+import { lowDeck } from "../../../../../../libs/engine/game/water/deck.ts";
 import { type Ground, key, levelAt, round3 } from "./geo.ts";
 
 export type Family = "road" | "rail" | "belt";

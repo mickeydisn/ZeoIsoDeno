@@ -1,6 +1,6 @@
 /** Houses that grow by themselves (growth.ts), on the real rules. */
 import { assertEquals } from "@std/assert";
-import { GROW_EVERY } from "../growth.ts";
+import { GROW_EVERY } from "../growing/growth.ts";
 import { game, rules } from "./growGame.ts";
 
 // les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors

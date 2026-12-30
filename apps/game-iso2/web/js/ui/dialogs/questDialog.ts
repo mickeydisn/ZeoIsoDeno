@@ -2,7 +2,7 @@
 /** The journal: the quests of each line, the ones of now, the next ones, those done. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, ObjectiveLine, Rules } from "@iso-engine/game/types.ts";
-import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/quests.ts";
+import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/windows/quests.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { bar, fold, grow, row, say, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { anchor, busy, morph } from "../shell/steady.ts";

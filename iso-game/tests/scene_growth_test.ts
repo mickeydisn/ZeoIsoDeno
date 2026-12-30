@@ -2,10 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { SceneMark } from "@iso-game/protocol/scene.ts";
-import { Growths } from "../render/scene/growths.ts";
-import { SceneScreen } from "../render/scene/screen.ts";
+import { Growths } from "../render/scene/life/growths.ts";
+import { SceneScreen } from "../render/scene/camera/screen.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
-import { turnedThing } from "../render/scene/turned.ts";
+import { turnedThing } from "../render/scene/camera/turned.ts";
 
 const tile = (x: number, y: number, key = "wall_NE"): LayoutTile => ({ x, y, solid: "house", items: [{ key, up: 0, ox: 0, oy: 0 }] });
 const growth = (id: string): SceneMark => ({ kind: "mark", id, shape: "growth", x: 0, y: 0, from: [tile(0, 0)], to: [tile(0, 0), tile(1, 0), tile(1, 1)], seed: 3 });

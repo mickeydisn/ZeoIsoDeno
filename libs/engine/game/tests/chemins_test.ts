@@ -1,10 +1,10 @@
 /** The three kinds of path: speed, cost, refund, the fastest way, and the diagonals. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { route } from "../graph.ts";
-import { pathBill } from "../roads.ts";
-import { parse } from "../save.ts";
+import { route } from "../roads/graph.ts";
+import { pathBill } from "../roads/roads.ts";
+import { parse } from "../saves/save.ts";
 import { STATE_VERSION } from "../state.ts";
-import { walk } from "../walking.ts";
+import { walk } from "../people/walking.ts";
 import type { Citizen, GameState, Point, WorldView } from "../types.ts";
 import { act, game, give, rules } from "./helpers.ts";
 

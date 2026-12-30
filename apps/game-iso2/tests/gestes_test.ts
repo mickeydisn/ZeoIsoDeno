@@ -7,16 +7,16 @@
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { count } from "@iso-engine/game/inventory.ts";
-import { flows } from "@iso-engine/game/flows.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { flows } from "@iso-engine/game/goods/flows.ts";
 import type { Action, WorldView } from "@iso-engine/game/types.ts";
-import { GameSession, type Store } from "../../../libs/web/gameUi/session.ts";
-import { lookOf } from "../../../libs/web/gameUi/status.ts";
-import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/alerts.ts";
-import { rowsOf } from "../../../libs/web/gameUi/flowsNow.ts";
-import { clickAmount, sortBag, tabOf, useCode } from "../../../libs/web/gameUi/bagLogic.ts";
-import { chainOf, isNextAge, questsOf } from "../../../libs/web/gameUi/quests.ts";
-import { History, HISTORY_SIZE, type Piece } from "../../../libs/web/gameUi/undo.ts";
+import { GameSession, type Store } from "../../../libs/web/gameUi/games/session.ts";
+import { lookOf } from "../../../libs/web/gameUi/messages/status.ts";
+import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/messages/alerts.ts";
+import { rowsOf } from "../../../libs/web/gameUi/messages/flowsNow.ts";
+import { clickAmount, sortBag, tabOf, useCode } from "../../../libs/web/gameUi/windows/bagLogic.ts";
+import { chainOf, isNextAge, questsOf } from "../../../libs/web/gameUi/windows/quests.ts";
+import { History, HISTORY_SIZE, type Piece } from "../../../libs/web/gameUi/paths/undo.ts";
 
 const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
@@ -225,7 +225,7 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
 });
 
 // ---------- le tracé des chemins ----------
-import { blockAt, edgeTile, elbow, follow, planErase, planRoute, straightLine, touches, type RouteInput } from "../../../libs/web/gameUi/routing.ts";
+import { blockAt, edgeTile, elbow, follow, planErase, planRoute, straightLine, touches, type RouteInput } from "../../../libs/web/gameUi/paths/routing.ts";
 
 const P = (x: number, y: number) => ({ x, y });
 const keys = (l: { x: number; y: number }[]) => l.map((p) => `${p.x},${p.y}`).join(" ");

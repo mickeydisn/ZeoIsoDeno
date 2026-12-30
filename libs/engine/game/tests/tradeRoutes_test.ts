@@ -1,9 +1,9 @@
 // deno test -A --no-check --reporter=dot libs/engine/game/tests/tradeRoutes_test.ts
 import { assert, assertEquals } from "jsr:@std/assert";
 import type { Ctx } from "../ctx.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
-import { asked, stepTrade, tradersAt, tradeViews } from "../tradeRoutes.ts";
+import { asked, stepTrade, tradersAt, tradeViews } from "../trade/routes.ts";
 import type { Action, Citizen, GameState, Placed, Rules, WorldView } from "../types.ts";
 import { game, rules as base } from "./helpers.ts";
 

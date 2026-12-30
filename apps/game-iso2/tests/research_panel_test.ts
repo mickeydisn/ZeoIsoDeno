@@ -1,13 +1,13 @@
 /** The research part of a school's window, drawn over the stand-in page. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { newGrow } from "../../../libs/engine/game/growLookup.ts";
+import { newGrow } from "../../../libs/engine/game/growing/lookup.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
-import { partBuild } from "../../../libs/engine/game/tableWork.ts";
+import { partBuild } from "../../../libs/engine/game/work/tableWork.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
-import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
+import { hasWindow } from "../../../libs/web/gameUi/windows/machine.ts";
+import { researchPanel } from "../../../libs/web/gameUi/research/window/researchPanel.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 

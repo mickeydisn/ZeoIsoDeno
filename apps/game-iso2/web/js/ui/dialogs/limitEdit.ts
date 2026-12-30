@@ -4,16 +4,16 @@
  * what can be taken or added. It stands outside the tab, so the game drawing again leaves what is being typed. One at a
  * time; Escape, a click outside or a choice shuts it.
  */
-import { count } from "@iso-engine/game/inventory.ts";
-import { limitSet, productLimits } from "@iso-engine/game/limits.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { STORE_STACK } from "@iso-engine/game/stacks.ts";
-import { tableBuilds } from "@iso-engine/game/tableWork.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
+import { limitSet, productLimits } from "@iso-engine/game/goods/limits.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
+import { tableBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { keyName } from "../../../../../../libs/web/gameUi/settings.ts";
+import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import { readLimit } from "./growOrder.ts";
 
 export const STEPS = [10, 20, STORE_STACK, 100, 200, 500];

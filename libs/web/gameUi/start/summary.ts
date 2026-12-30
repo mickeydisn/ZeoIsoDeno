@@ -1,6 +1,6 @@
 /** "Where I was": the lines shown before a saved game is taken up again. Pure. */
-import { wordOf } from "@iso-engine/game/rulesLookup.ts";
-import { difficultyOf } from "@iso-engine/game/difficulty.ts";
+import { wordOf } from "@iso-engine/game/rules/lookup.ts";
+import { difficultyOf } from "@iso-engine/game/day/difficulty.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 export function whereIWas(s: GameState, rules: Rules, name: string): string[] {

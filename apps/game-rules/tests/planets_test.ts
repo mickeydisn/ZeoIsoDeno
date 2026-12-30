@@ -1,10 +1,10 @@
 /** After the rocket, on the REAL rules: leaving, the cargo, coming back, the two planets, a save of three worlds. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { originsOf } from "@iso-engine/game/origin.ts";
-import { rulesOn } from "@iso-engine/game/planets.ts";
+import { originsOf } from "@iso-engine/game/goods/origin.ts";
+import { rulesOn } from "@iso-engine/game/land/planets.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { parse, serialize } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Placed, Stack } from "@iso-engine/game/types.ts";
 

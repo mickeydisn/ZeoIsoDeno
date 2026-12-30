@@ -1,8 +1,8 @@
 /** A second town becomes a village in 20 minutes of game and sends its speciality to the camp. */
 import { assert, assertEquals } from "@std/assert";
-import { parse, serialize } from "../save.ts";
-import { townLacks, townPeople, townRank } from "../townLife.ts";
-import { amountOf } from "../piles.ts";
+import { parse, serialize } from "../saves/save.ts";
+import { townLacks, townPeople, townRank } from "../towns/townLife.ts";
+import { amountOf } from "../goods/piles.ts";
 import type { GameState, Placed } from "../types.ts";
 import { act, game, pass, rules, peopled } from "./worldFixture.ts";
 

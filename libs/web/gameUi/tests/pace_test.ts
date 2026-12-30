@@ -1,5 +1,5 @@
 /** The frame limit: how many of the screen's frames are drawn. */
-import { autoQuality, defaultSettings, normalizeSettings } from "../settings.ts";
+import { autoQuality, defaultSettings, normalizeSettings } from "../games/settings.ts";
 import { nextFrame } from "@iso-engine/core/pace.ts";
 
 /** Frames drawn in one second on a screen of `hz`, limited to `fps`. */

@@ -1,13 +1,13 @@
 /** Two hundred lines drawn at random on ten maps of the game: every invariant of the relief holds. */
 import { assert, assertEquals } from "@std/assert";
 import { checkGrade } from "../../../game/tests/gradeCheck.ts";
-import { gradeLine } from "../../../game/grade.ts";
-import { tileOf } from "../../../game/roads.ts";
+import { gradeLine } from "../../../game/land/grade.ts";
+import { tileOf } from "../../../game/roads/roads.ts";
 import type { GameState, PathKind, Point } from "../../../game/types.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
 import { landConf } from "../lands/lands.ts";
-import { earthOf, keepGrade } from "../../../game/gradeEarth.ts";
+import { earthOf, keepGrade } from "../../../game/land/gradeEarth.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

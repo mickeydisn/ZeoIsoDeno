@@ -22,7 +22,7 @@ Browser: an installed Chrome or Edge is found on Windows, Mac and Linux (`browse
 | `ouvrages.ts <part> <port> <shots>` | works on water, 5 min per part |
 | `pageSteps.ts <url> <folder> name=js...` | any page: scripts, pictures, errors, overflows |
 | `menuServer.ts [8129]` | interface trial page `ui-trial/` (page route changed on 30/12, untried) |
-| `scene/server.ts [8123]`, `scene/measure.ts`, `scene/pictures.ts <folder>` | drawing alone on a false town; measure takes about 1 min |
+| `scene/server.ts [8123]`, `scene/measure.ts`, `scene/sheets/pictures.ts <folder>` | drawing alone on a false town; measure takes about 1 min |
 
 Other trials (one per subject) are listed in `agent-tools/browser-trials/README.md`; each file header gives its arguments.
 

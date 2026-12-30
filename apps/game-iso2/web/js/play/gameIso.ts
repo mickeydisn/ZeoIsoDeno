@@ -3,41 +3,41 @@
  * The game in the iso page: the play controller shared with the 3D (libs/web/gameUi/play/), with the iso world, the
  * screen of the page under the iso interface (js/ui/), and what this page adds: the buttons of the tool in hand.
  */
-import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
+import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/towns/townLaying.ts";
 import { kindRefused } from "../../../../../libs/engine/generator/map/lands/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
-import { WaysTool } from "./waysTool.ts";
-import { brushMax, groundItem } from "../../../../../libs/engine/game/terraform.ts";
-import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
+import { WaysTool } from "./hand/waysTool.ts";
+import { brushMax, groundItem } from "../../../../../libs/engine/game/land/terraform.ts";
+import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/roads/streetWidth.ts";
 import type { PathKind } from "../../../../../libs/engine/game/types.ts";
 import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
-import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
-import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
+import type { MonoUse } from "../../../../../libs/web/gameUi/play/tools/monoTool.ts";
+import type { KeyedStore } from "../../../../../libs/web/gameUi/games/packedStore.ts";
 import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
-import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
+import { listenPlay } from "../../../../../libs/web/gameUi/play/input/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
-import { isoRules } from "./isoRules.ts";
+import { isoRules } from "./land/isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
 import { townView, worldShot } from "./launch/townShot.ts";
-import { actionOf, detailMode, keyName, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
+import { actionOf, detailMode, keyName, liveKeys } from "../../../../../libs/web/gameUi/games/settings.ts";
 import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
-import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
+import { PageScreen } from "../../../../../libs/web/gameUi/play/screen/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
-import { buildingAt } from "../../../../../libs/engine/game/growParts.ts";
-import { growOwner } from "../../../../../libs/web/gameUi/growZones.ts";
+import { buildingAt } from "../../../../../libs/engine/game/growing/parts.ts";
+import { growOwner } from "../../../../../libs/web/gameUi/pictures/growZones.ts";
 import { IsoHud } from "../ui/isoHud.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
-import { monoMarks } from "./monoMarks.ts";
+import { monoMarks } from "./hand/monoMarks.ts";
 import type { ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
-import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
-import { listenBrush, listenChoice, listenFlag, listenMono, listenStation } from "./gameListeners.ts";
-import { editButtons, handButtons, highRefused, monoButtons, wayButtons } from "./handButtons.ts";
-import type { SceneIso } from "./sceneIso.ts";
+import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./speed/niceEffects.ts";
+import { listenBrush, listenChoice, listenFlag, listenMono, listenStation } from "./hand/gameListeners.ts";
+import { editButtons, handButtons, highRefused, monoButtons, wayButtons } from "./hand/handButtons.ts";
+import type { SceneIso } from "./scene/sceneIso.ts";
 import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
-import { sound } from "../../../../../libs/web/gameUi/sound.ts";
-import { GROUND_TOOLS, type GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
+import { sound } from "../../../../../libs/web/gameUi/sound/sound.ts";
+import { GROUND_TOOLS, type GroundTool } from "../../../../../libs/engine/game/work/toolKinds.ts";
 
 /** Tiles from the player where a building that grows is still heard. */
 const HEARD = 40;

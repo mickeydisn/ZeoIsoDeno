@@ -1,6 +1,6 @@
 /** What a chain gives besides its main piece never fills the village: seeds stop at `most`, and a reserve set to other things stays free of them. */
 import { assert, assertEquals } from "@std/assert";
-import { seedsOf } from "@iso-engine/game/nourriture.ts";
+import { seedsOf } from "@iso-engine/game/day/nourriture.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Ctx } from "@iso-engine/game/ctx.ts";

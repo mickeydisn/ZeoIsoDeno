@@ -9,15 +9,15 @@
  * It also says when a production is blocked (`stalled`): what `--blocked` of longGame.ts stops on.
  */
 import { placesOf, wantedOf } from "../../../../libs/engine/game/conf.ts";
-import { stateOf } from "../../../../libs/engine/game/crewShown.ts";
-import { unitsOf } from "../../../../libs/engine/game/growLookup.ts";
+import { stateOf } from "../../../../libs/engine/game/people/crewShown.ts";
+import { unitsOf } from "../../../../libs/engine/game/growing/lookup.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import type { Hands } from "../../../../libs/engine/game/mayor/act/hands.ts";
 import { makersOf, ordered } from "../../../../libs/engine/game/mayor/know/forecast.ts";
 import { makerOf } from "../../../../libs/engine/game/mayor/know/plan.ts";
 import { City } from "../../../../libs/engine/game/mayor/see/city.ts";
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
-import { STORE_STACK, stacksTotal } from "../../../../libs/engine/game/stacks.ts";
+import { STORE_STACK, stacksTotal } from "../../../../libs/engine/game/goods/stacks.ts";
 import type { Citizen, Placed, Stack } from "../../../../libs/engine/game/types.ts";
 
 export const WORK_EVERY = 10, SHEET_EVERY = 300, STALL_EVERY = 60, IDLE_LISTED = 300;

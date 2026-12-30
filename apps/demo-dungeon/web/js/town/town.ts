@@ -5,7 +5,7 @@
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import type { BonusOn, KindRole } from "@iso-engine/game/quarterTypes.ts";
+import type { BonusOn, KindRole } from "@iso-engine/game/quarters/types.ts";
 import type { Level } from "../beasts/hero.ts";
 import type { Piece, TownBook } from "./book.ts";
 import { TURNS } from "./towns.ts";

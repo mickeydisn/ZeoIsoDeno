@@ -5,10 +5,10 @@
  *   deno test -A apps/game-rules/tests/capsule_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
-import { count } from "@iso-engine/game/inventory.ts";
+import { count } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { holds } from "@iso-engine/game/objectives.ts";
+import { holds } from "@iso-engine/game/goals/objectives.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules: R } = checkRules(JSON.parse(await readGameText()));

@@ -5,9 +5,9 @@
  */
 import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/ways/pathBorders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/ways/bridgeLook.ts";
-import { BOAT_LOOKS_AGES, boatOf } from "../game/boatWays.ts";
-import type { Outing } from "../game/outings.ts";
-import { PATH_ORDER } from "../game/roads.ts";
+import { BOAT_LOOKS_AGES, boatOf } from "../game/water/boatWays.ts";
+import type { Outing } from "../game/towns/outings.ts";
+import { PATH_ORDER } from "../game/roads/roads.ts";
 import type { Rules, Stack } from "../game/types.ts";
 import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { voxLabel } from "./castLabels.ts";

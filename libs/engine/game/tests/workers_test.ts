@@ -1,11 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
-import { linked, route } from "../graph.ts";
-import { tickCitizens } from "../workers.ts";
-import { carryOf } from "../effects.ts";
-import { count } from "../inventory.ts";
+import { flows } from "../goods/flows.ts";
+import { linked, route } from "../roads/graph.ts";
+import { tickCitizens } from "../people/workers.ts";
+import { carryOf } from "../research/effects.ts";
+import { count } from "../goods/inventory.ts";
 import { act, buildAt, camp, give, game, pass, pathTiles, refused, rules } from "./helpers.ts";
-import { parse, serialize } from "../save.ts";
+import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
 import type { GameState, Rules } from "../types.ts";
 

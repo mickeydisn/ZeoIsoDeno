@@ -3,15 +3,15 @@
  * holds: the researches, the monuments, the workshops that lack, back to the raw resources; and how
  * many minutes of work that is for each trade (a trade is a piece of a quarter, or a single building).
  */
-import { difficultyOf } from "../../difficulty.ts";
-import { launchMissing } from "../../ending.ts";
-import { growMissing } from "../../growPay.ts";
+import { difficultyOf } from "../../day/difficulty.ts";
+import { launchMissing } from "../../goals/ending.ts";
+import { growMissing } from "../../growing/pay.ts";
 import type { BuildDef, ObjectiveDef, Stack, UnlockDef } from "../../types.ts";
-import { postsFactor } from "../../effects.ts";
+import { postsFactor } from "../../research/effects.ts";
 import type { Hands } from "../act/hands.ts";
 import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/gates.ts";
-import { outs } from "../../rulesLookup.ts";
-import { growCost } from "../../growLookup.ts";
+import { outs } from "../../rules/lookup.ts";
+import { growCost } from "../../growing/lookup.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
 export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));

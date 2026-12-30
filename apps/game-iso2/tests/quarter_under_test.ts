@@ -3,7 +3,7 @@ import { assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { GameState, Placed, Point } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { QuarterIndex, quarterUnder } from "../web/js/play/quarterUnder.ts";
+import { QuarterIndex, quarterUnder } from "../web/js/play/growing/quarterUnder.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 const grows = rules.builds.find((b) => b.grows)!, plain = rules.builds.find((b) => !b.grows)!;

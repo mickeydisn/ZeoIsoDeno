@@ -1,7 +1,7 @@
 /** What the mayor says of his work, in words, and the marks of it on the map. Pure. */
-import { growsOf } from "../growLookup.ts";
-import { roadWorkOf } from "../roadWorks.ts";
-import { buildOf, nameOf } from "../rulesLookup.ts";
+import { growsOf } from "../growing/lookup.ts";
+import { roadWorkOf } from "../roads/works.ts";
+import { buildOf, nameOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { hallOf, quarterBuilds, quartersOf } from "./hall.ts";
 import { CITY, type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";

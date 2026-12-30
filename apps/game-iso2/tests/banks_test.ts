@@ -1,6 +1,6 @@
 /** Reeds and foam: on water beside land only, sparse, the same at each opening, never beside what is built. */
 import { assert, assertEquals } from "@std/assert";
-import { Banks } from "../web/js/play/banks.ts";
+import { Banks } from "../web/js/play/land/banks.ts";
 
 /** A river along y, from x = 0 to 3, through land. */
 const river = (x: number) => x >= 0 && x <= 3;

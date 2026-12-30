@@ -5,10 +5,10 @@
  * (`launch`, then `ended`) and the clock: nothing waits for it, and a hidden page finds it over.
  */
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { padOf } from "../../../../../../libs/engine/game/ending.ts";
-import { boxOf } from "../marks.ts";
+import { padOf } from "../../../../../../libs/engine/game/goals/ending.ts";
+import { boxOf } from "../hand/marks.ts";
 import { duskAt, type FilmTime, filmTime, flameAt, heightAt, puffsAt, SHOT_AT, TOWN_UNTIL } from "./timeline.ts";
-import { turnDir } from "../marks.ts";
+import { turnDir } from "../hand/marks.ts";
 import { SmokeCloud } from "./smoke.ts";
 import { type RocketPicture, rocketPicture } from "./rocketPicture.ts";
 

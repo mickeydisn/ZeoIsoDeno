@@ -1,5 +1,5 @@
 /** The plants and rocks around the content, one thing each, gathered in small slices so the page stays alive. */
-import { plantName } from "../../../../libs/web/gameUi/names.ts";
+import { plantName } from "../../../../libs/web/gameUi/messages/names.ts";
 import { ruleLink, assetHref } from "./links.ts";
 import { itemKind } from "./itemKinds.ts";
 import type { Config } from "./config.ts";

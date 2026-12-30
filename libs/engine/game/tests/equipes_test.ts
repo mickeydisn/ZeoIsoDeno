@@ -4,8 +4,8 @@
  * attribution équitable, et les chiffres de flows (workers, wanted, crew_short).
  */
 import { assert, assertEquals } from "@std/assert";
-import { flows } from "../flows.ts";
-import { parse, serialize } from "../save.ts";
+import { flows } from "../goods/flows.ts";
+import { parse, serialize } from "../saves/save.ts";
 import type { GameEvent, GameState } from "../types.ts";
 import { plants } from "./hameau.ts";
 import { arbreRules, harness } from "./arbre.ts";

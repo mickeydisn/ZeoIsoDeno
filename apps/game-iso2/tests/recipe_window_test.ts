@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
-import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
+import { partBuild, tableBuilds } from "../../../libs/engine/game/work/tableWork.ts";
 import type { BuildConfSet, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
