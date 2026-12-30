@@ -244,8 +244,6 @@ export class PlayController implements PlayContext, GameHost {
     player.dress(look.species, look.suit, look.accent);
     player.goTop();
     if (s.state.player) {
-      // aboard: the boat first, or the player would be put ashore
-      player.sail(s.state);
       this.putPlayer(s.state.player);
     }
     this.syncAll();
@@ -311,10 +309,8 @@ export class PlayController implements PlayContext, GameHost {
   private events(events: GameEvent[]): void {
     const { screen, scene } = this, rules = this.rules;
     if (!this.session || !rules) return;
-    const isLink = (e: GameEvent) => e.type === "linkCut" || e.type === "linkOpen";
     const tell = (e: GameEvent) => saidOf(e, this.session!.state, rules).forEach((x) => screen.tell(x));
     sound.events(events, rules);
-    events.filter(isLink).forEach(tell);
     if (events.some((e) => e.type === "launching")) sound.liftoff(scene.draw.launch.countdown, scene.draw.launch.climb);
     scene.draw.events(events, this.session.state, rules);
     if (events.some((e) => e.type === "travelled")) {
@@ -323,7 +319,7 @@ export class PlayController implements PlayContext, GameHost {
     }
     for (const e of events) {
       this.plants.event(e);
-      if (!isLink(e)) tell(e);
+      tell(e);
       if (e.type === "gain") screen.fly(e.item, this.pointer);
       if (e.type === "rankUp") this.cheerRank(e.rank);
     }
@@ -373,7 +369,6 @@ export class PlayController implements PlayContext, GameHost {
     }
     scene.draw.frame(dt);
     if (s && rules) screen.detail(dt, this.controls.details, s.state, rules, (p) => this.overBuilding(p), scene.camera.pinned);
-    scene.player.sail(s && playing ? s.state : null);
     if (s && rules && playing) this.play(dt, s, rules);
   }
 

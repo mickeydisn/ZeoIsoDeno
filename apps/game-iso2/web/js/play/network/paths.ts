@@ -1,10 +1,8 @@
 /** The ways laid on the ground (roads, rails, streets, ramps, steps, crossings, bridges). Pure. */
-import { archLabel, bridgeLabel, climbLabel, climbRimLabel, CROSSING, DECK_MOST, endLabel, GROUND_FILL, groundCut, HIGH, LONG, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
+import { bridgeLabel, climbLabel, climbRimLabel, CROSSING, DECK_MOST, endLabel, GROUND_FILL, groundCut, HIGH, LONG, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile } from "../../../../../../libs/engine/game/types.ts";
 import { builtTiles } from "../../../../../../libs/engine/game/sites/built.ts";
-import { viaductParts } from "../../../../../../libs/engine/game/water/viaduct.ts";
-import { archTiles } from "../things/viaductThings.ts";
 import { type BorderLand, borders, inWide, meeting } from "./borders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../../../../../../libs/engine/asset/isoLife/ways/bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";
@@ -142,8 +140,6 @@ export const pathThings = (s: GameState, land: Land, ramps = rampsOf(s.paths, la
 
 export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, scope?: PathScope): Map<string, SceneGround[]> {
   const built = builtTiles(s.placed);
-  // the deck of a viaduct is drawn with it; the bridge that goes on from it wears its arches
-  const own = viaductParts(s), arches = archTiles(s);
   const courts = courtsOf(s, land), open = openGround(s), ground = deckGround(s, land);
   const around: BorderLand = {
     ground,
@@ -157,7 +153,7 @@ export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, sc
   const flats = new Map<string, string>(), tiles = scope?.tiles ?? Object.keys(s.paths);
   for (const k of tiles) {
     const tile = s.paths[k];
-    if (familyOf(tile) !== "road" || k in s.bridges || own.has(k)) continue;
+    if (familyOf(tile) !== "road" || k in s.bridges) continue;
     const [x, y] = xy(k), met = meets(k);
     if (met !== "narrow" && inWide(around, x, y) && !climbsOf(s.paths, ground, x, y, courts).length) flats.set(k, met ?? kindOf(tile));
   }
@@ -165,10 +161,8 @@ export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, sc
   const edged = borders(around, flats, narrow);
   const piecesAt = (k: string): SceneGround[] => {
     const tile = s.paths[k];
-    if (own.has(k)) return [];
     const of = familyOf(tile), [x, y] = xy(k), kind = kindOf(tile), id = `net:${k}`;
     if (of === "belt") return [];
-    if (arches.has(k)) return [piece(id, x, y, "rail", archLabel(arches.get(k)!, s.decks![k] - land.level(x, y)), joinsOf(s.paths, x, y, "rail") & 5 ? "NE" : "NW")];
     if (k in s.bridges) return bridge(s, land, x, y, tile);
     if (of === "rail") {
       const ramp = ramps.get(k), mask = joinsOf(s.paths, x, y, "rail");

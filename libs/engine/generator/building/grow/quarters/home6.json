@@ -20,7 +20,6 @@
     "twin6": { "age": 6, "opens": 6, "w": 4, "d": 3, "tall": 9, "gives": "beds" },
     "hive6": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 5, "gives": "beds" },
     "bubble6": { "age": 6, "opens": 6, "w": 3, "d": 3, "tall": 1.5, "gives": "beds" },
-    "tram6": { "age": 6, "opens": 6, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "ring6", "head": 4, "gives": "link", "from": "station" },
     "garden6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 1.5, "gives": "garden" },
     "play6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "garden" },
     "cinema6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 1.5, "gives": "seats" },

@@ -158,13 +158,12 @@ export class Towns {
     return out;
   }
 
-  /** The cart of each link by land, coming to the edge of the square and leaving (as the 3D). */
+  /** The cart of each link, coming to the edge of the square and leaving (as the 3D). */
   private carts(s: GameState, rules: Rules, t: Town, now: number): SceneSprite[] {
     const def = rules.builds.find((b) => b.id === "carriage"), model = def && modelOf(def, 1, Math.max(s.age, def.age));
     if (!model) return [];
     return (townTransport(rules) ? s.links ?? [] : []).flatMap((l): SceneSprite[] => {
-      // boats are drawn apart
-      if (l.cut || (l.a !== t.id && l.b !== t.id) || rules.links?.find((d) => d.id === l.kind)?.water) return [];
+      if (l.a !== t.id && l.b !== t.id) return [];
       const other = s.towns?.find((o) => o.id === (l.a === t.id ? l.b : l.a)), side = (other?.x ?? t.x - 1) > t.x ? 1 : -1, c = cartAt(now, l.id);
       if (c.away >= 30) return [];
       const x = Math.round((t.x + side * (3 + c.away)) * 10) / 10;

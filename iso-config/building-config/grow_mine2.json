@@ -17,7 +17,6 @@
     "winch3": { "kit3d": { "kit": "mine2_winch" } },
     "carter3": { "kit3d": { "kit": "mine2_orecart" } },
     "smith4": { "kit3d": { "kit": "atelier4_smith4" } },
-    "track5": { "kit3d": { "kit": "mine2_minetrack" } },
     "crusher6": { "kit3d": { "kit": "atelier6_crusher6" } },
     "oilwell": { "kit3d": { "kit": "outdoor7_oilwell" } },
     "drill7": { "kit3d": { "kit": "outdoor7_drill" } },
@@ -1055,47 +1054,6 @@
         ]
       },
       "look3d": { "kit": "atelier4_smith4", "overrides": { "cell": 7 } }
-    },
-    "Track5Lone0": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-mine2_minetrack_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_minetrack_wall_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "mine2_minetrack", "overrides": { "cell": 0 } }
-    },
-    "Track5Lone1": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-mine2_minetrack_wall_1_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "mine2_minetrack", "overrides": { "cell": 1 } }
-    },
-    "Track5Lone2": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-mine2_minetrack_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-mine2_minetrack_wall_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "mine2_minetrack", "overrides": { "cell": 2 } }
-    },
-    "Track5Lone3": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-mine2_minetrack_door_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-mine2_minetrack_door_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-mine2_minetrack_door_0_2", "keyR": 0, "h": 2 }
-            ]
-          }
-        ]
-      },
-      "look3d": { "kit": "mine2_minetrack", "overrides": { "cell": 3 } }
     },
     "Crusher6Head0": {
       "draw": {

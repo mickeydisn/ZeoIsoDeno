@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 /** "Bâtir": one column a family (the chosen age large, every age under it); the special ones, the decor and the single ones apart. A search looks everywhere. */
-import { isViaduct, viaductGives } from "../../../../../../libs/web/gameUi/build/viaductText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { ageGoal } from "@iso-engine/game/goals/ageGoal.ts";
 import { buildResearch } from "@iso-engine/game/rules/lookup.ts";
@@ -118,8 +117,7 @@ export class BuildStrip implements StripDef {
   /** An open building: what it asks, what it is for, all of it on hover. */
   private open(v: StripView, b: BuildDef, shape: "big" | "line", said: string | null, press = () => v.on.build(b.id)): HTMLElement {
     const { s, rules } = v, lacks = missing(s, rules, b.cost), pieces = groupPieces(b, s.unlocks), line = piecesLine(pieces);
-    const more = isViaduct(rules, b.id) ? viaductGives(rules) : [];
-    const about = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, monumentNote(b), line || null, line ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, ...more.map((t) => t.replace(/\.$/, "")), lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
+    const about = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, monumentNote(b), line || null, line ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
     return tile({ name: b.name, picture: picture(buildPicture(b, s.age)), note: line || said, cost: price(rules, b.cost, { s, most: 4 }), data: { card: b.id }, on: v.tool === b.id, title: about, shape, press });
   }
 

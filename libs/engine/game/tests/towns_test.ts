@@ -46,21 +46,6 @@ Deno.test("second town: needs the research, produces its biome, is paid from the
   assertEquals(why(act(r.state, { type: "foundTown", x: 80, y: 3, biome: "coast", name: "B" }).events), "town_near");
 });
 
-Deno.test("links: salt comes home, wood goes and the town grows", () => {
-  let s = found(rich()).state;
-  assertEquals(why(act(s, { type: "link", a: 0, b: 1, kind: "boat", item: "wood" }, { water: () => [] }).events), "need_water");
-  const linked = act(s, { type: "link", a: 0, b: 1, kind: "porters", item: "wood", back: "salt" });
-  assertEquals(count(linked.state.inventory, "rope"), 32); // 8 tens of tiles
-  assertEquals(linkRate(linked.state, rules, linked.state.links![0]), 75);
-  const r = pass(linked.state, 120);
-  s = r.state;
-  assert(r.events.some((e) => e.type === "townGrew" && e.level === 2));
-  assert(amountOf(s.placed[0].store, "salt") > 0);
-  assertEquals(act(s, { type: "unlink", id: 1 }).state.links, []);
-  // one big tick or many small ones give the same towns
-  assertEquals(pass(linked.state, 30, 30).state.towns, pass(linked.state, 30, 0.25).state.towns);
-});
-
 Deno.test("second town: its settlers leave the camp, and a camp too small cannot send any", () => {
   assertEquals(found(rich()).state.citizens.length, 4);
   const few = rich();

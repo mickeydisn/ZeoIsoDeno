@@ -7,7 +7,6 @@ import { modelFaces } from "../../../../asset/voxelEnv/stylize.ts";
 import { HUTS } from "../../../../game/sites/eraLook.ts";
 import { box } from "../../kits/drawing/hameauOutils.ts";
 import type { ColoredFace, Vec3 } from "../../types.ts";
-import { isoViaduct } from "./viaduct.ts";
 
 /** Flags of the kits, by the size of their little volume (x, y, z). */
 const FLAGS: Record<string, [number, number, number][]> = {
@@ -113,8 +112,6 @@ export function hutSign(id: string, level: number, w: number, h: number): Colore
 
 /** `faces` of model `id` (its footprint `w` x `h` starting on tile (0, 0)) as the iso sheet draws them. */
 export function isoDress(id: string, faces: ColoredFace[], w: number, h: number): ColoredFace[] {
-  // drawn anew at the scale of its train (iso/viaduct.ts)
-  if (id === "viaduc") return isoViaduct(4);
   // a small decor keeps all its lamps
   const gone = id.startsWith("deco_") ? new Set<number>() : unwanted(id, faces), big = BIGGER[id];
   const cx = (Math.max(1, w) - 1) / 2, cy = (Math.max(1, h) - 1) / 2;

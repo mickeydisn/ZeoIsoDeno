@@ -10,7 +10,6 @@ import type { Grade, GradeOptions } from "../land/gradeTypes.ts";
 import type { Plot } from "../land/plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
 import type { RoadWorks } from "../roads/works.ts";
-import type { Sailing } from "../water/sailing.ts";
 import type { TradeRoute } from "../trade/types.ts";
 import type { CitizenDay, LifePlaced, LifeState } from "./life.ts";
 import type { WorldState } from "./world.ts";
@@ -80,8 +79,6 @@ export interface Placed extends LifePlaced {
   part?: GrowPart;
   /** A trading post: its routes (trade/routes.ts). */
   trade?: TradeRoute[];
-  /** The river tiles under a viaduct, with their level: nothing stands on them. */
-  over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
@@ -344,8 +341,6 @@ export interface GameState extends WorldState, LifeState {
   worlds?: Record<string, GameState>;
   /** The second flag is planted on this world. */
   flag?: true;
-  /** The boats the player built, and the one he is in (sailing.ts). */
-  sail?: Sailing;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
   /** Pieces over each path tile, "x,y" -> [pieces, time], fading out over `windowSeconds`. */

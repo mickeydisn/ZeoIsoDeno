@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "description": "Âge 6 : le rail et le signal. Ajoute seulement ce qui arrive à cet âge.",
+  "description": "Âge 6 : la forge et le courant. Ajoute seulement ce qui arrive à cet âge.",
   "needs": ["age5_caravanes_machines"],
   "ages": [
     {
       "id": 6,
-      "name": "Âge 6 : le rail et le signal",
-      "text": "La forge rugit. Les rails veulent aller plus loin que les yeux.",
+      "name": "Âge 6 : la forge et le courant",
+      "text": "La forge rugit. Le courant veut aller plus loin que les yeux.",
       "reveal": 9
     }
   ],
@@ -27,8 +27,6 @@
   },
   "items": [
     { "id": "sleeper", "name": "Traverse", "stack": 20, "color": "#7C5A3A" },
-    { "id": "wagon", "name": "Wagon", "stack": 20, "color": "#9C4A38" },
-    { "id": "locomotive", "name": "Locomotive", "stack": 20, "color": "#3C4652" },
     { "id": "can", "name": "Boîte", "stack": 20, "color": "#B9C2CC" },
     { "id": "canned_food", "name": "Conserve", "stack": 20, "color": "#C26B3F" },
     { "id": "ink", "name": "Encre", "stack": 20, "color": "#2D2B55" },
@@ -124,54 +122,6 @@
       "hidden": true
     },
     {
-      "id": "wagonworks",
-      "name": "Wagonnerie",
-      "building": "wagonnerie",
-      "look": "wagonnerie",
-      "role": "workshop",
-      "age": 6,
-      "seconds": 8,
-      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 20 }],
-      "places": 2,
-      "workshop": {
-        "in": [{ "id": "steel", "n": 3 }, { "id": "wheel", "n": 4 }, { "id": "plank", "n": 6 }],
-        "out": [{ "id": "wagon", "n": 1 }],
-        "seconds": 30,
-        "inCap": 12,
-        "outCap": 8
-      },
-      "hidden": true
-    },
-    {
-      "id": "locoworks",
-      "name": "Atelier des locomotives",
-      "building": "atelier_locomotives",
-      "look": "atelier_locomotives",
-      "role": "workshop",
-      "age": 6,
-      "seconds": 8,
-      "cost": [
-        { "id": "brick", "n": 40 },
-        { "id": "steel", "n": 20 },
-        { "id": "machine_part", "n": 10 },
-        { "id": "gear", "n": 8 }
-      ],
-      "places": 2,
-      "workshop": {
-        "in": [
-          { "id": "boiler_part", "n": 2 },
-          { "id": "machine_part", "n": 6 },
-          { "id": "steel", "n": 6 }
-        ],
-        "out": [{ "id": "locomotive", "n": 1 }],
-        "seconds": 60,
-        "inCap": 12,
-        "outCap": 8
-      },
-      "power": { "needs": 3, "grid": "steam" },
-      "hidden": true
-    },
-    {
       "id": "canworks",
       "name": "Ferblanterie",
       "building": "ferblanterie",
@@ -239,42 +189,6 @@
         "outCap": 10
       },
       "power": { "needs": 2, "grid": "steam" },
-      "hidden": true
-    },
-    {
-      "id": "station",
-      "tags": ["market"],
-      "name": "Gare",
-      "building": "gare",
-      "look": "gare",
-      "role": "depot",
-      "capacity": 6000,
-      "age": 6,
-      "seconds": 20,
-      "cost": [
-        { "id": "brick", "n": 40 },
-        { "id": "steel", "n": 20 },
-        { "id": "rail", "n": 20 },
-        { "id": "sleeper", "n": 20 },
-        { "id": "wagon", "n": 1 },
-        { "id": "locomotive", "n": 1 }
-      ],
-      "hidden": true
-    },
-    {
-      "id": "viaduct",
-      "name": "Viaduc",
-      "building": "viaduc",
-      "look": "viaduc",
-      "role": "other",
-      "age": 6,
-      "seconds": 240,
-      "cost": [
-        { "n": 40, "id": "cutstone" },
-        { "n": 20, "id": "steel" },
-        { "n": 20, "id": "rail" },
-        { "n": 20, "id": "sleeper" }
-      ],
       "hidden": true
     },
     {
@@ -537,7 +451,7 @@
         { "id": "bulb", "n": 60 },
         { "id": "radio", "n": 50 },
         { "id": "crystal", "n": 50 },
-        { "id": "rail", "n": 60 },
+        { "id": "iron_ingot", "n": 60 },
         { "id": "sleeper", "n": 50 },
         { "id": "brick", "n": 40 }
       ],
@@ -559,8 +473,8 @@
           "families": 40
         },
         {
-          "name": "Relais du rail",
-          "cost": [{ "n": 60, "id": "rail" }, { "n": 50, "id": "sleeper" }, { "n": 40, "id": "brick" }],
+          "name": "Relais",
+          "cost": [{ "n": 60, "id": "iron_ingot" }, { "n": 50, "id": "sleeper" }, { "n": 40, "id": "brick" }],
           "families": 40
         }
       ],
@@ -642,21 +556,6 @@
             "places": 2
           },
           {
-            "id": "hangar6",
-            "name": "Grand hangar d’assemblage",
-            "text": "Un hangar très haut avec son pont roulant : deux places de plus pour les ateliers de ton choix. Il se relie aux halles.",
-            "cost": [
-              { "id": "brick", "n": 28 },
-              { "id": "steel", "n": 8 },
-              { "id": "glass", "n": 8 },
-              { "id": "beam", "n": 6 }
-            ],
-            "seconds": 70,
-            "unlock": "piece_hangar6",
-            "role": "key",
-            "most": 1
-          },
-          {
             "id": "gate6",
             "name": "Porche des coques",
             "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
@@ -679,7 +578,7 @@
           {
             "id": "sleeper6",
             "name": "Chantier des traverses",
-            "text": "Du bois goudronné pour porter les rails. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Du bois goudronné, dur et droit. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [{ "id": "brick", "n": 20 }, { "id": "plank", "n": 20 }, { "id": "beam", "n": 10 }],
             "seconds": 50,
             "unlock": "traverses",
@@ -696,33 +595,6 @@
             "unlock": "ferblanterie",
             "gives": { "work": { "build": "canworks" } },
             "branch": "food"
-          },
-          {
-            "id": "wagon6",
-            "name": "Wagonnerie",
-            "text": "De grandes caisses sur quatre roues. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "beam", "n": 20 }],
-            "seconds": 50,
-            "unlock": "locomotive",
-            "gives": { "work": { "build": "wagonworks" } },
-            "branch": "machines",
-            "asks": ["hangar6"]
-          },
-          {
-            "id": "loco6",
-            "name": "Atelier des locomotives",
-            "text": "La vapeur sur roues. Il lui faut de la vapeur. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [
-              { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 12 },
-              { "id": "machine_part", "n": 10 },
-              { "id": "gear", "n": 8 }
-            ],
-            "seconds": 60,
-            "unlock": "locomotive",
-            "gives": { "work": { "build": "locoworks" } },
-            "branch": "machines",
-            "asks": ["hangar6"]
           },
           {
             "id": "mill6",
@@ -838,7 +710,7 @@
           {
             "id": "canteen6",
             "name": "Cantine roulante",
-            "text": "Un wagon-cuisine et ses tables : on y mange et on y bavarde.",
+            "text": "Une cuisine et ses tables : on y mange et on y bavarde.",
             "cost": [{ "id": "plank", "n": 8 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 2 }],
             "seconds": 25,
             "unlock": "piece_canteen6",
@@ -887,22 +759,6 @@
             "seconds": 45,
             "unlock": "fonderie",
             "gives": { "work": { "build": "steamfoundry" } },
-            "branch": "metal",
-            "asks": ["engine5"]
-          },
-          {
-            "id": "rail5",
-            "name": "Laminoir",
-            "text": "Laminoir : chaque atelier de plus donne une place de travail de plus.",
-            "cost": [
-              { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 12 },
-              { "id": "gear", "n": 10 },
-              { "id": "pipe", "n": 8 }
-            ],
-            "seconds": 45,
-            "unlock": "rail_mine",
-            "gives": { "work": { "build": "railmill" } },
             "branch": "metal",
             "asks": ["engine5"]
           },
@@ -1581,18 +1437,6 @@
             "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 6 }
           },
           {
-            "id": "tram6",
-            "name": "Arrêt du tram aérien",
-            "text": "Un quai en l’air : on y attend en bavardant.",
-            "cost": [{ "id": "steel", "n": 6 }, { "id": "glass", "n": 6 }, { "id": "wire", "n": 4 }],
-            "seconds": 40,
-            "unlock": "piece_tram6",
-            "seats": { "n": 4, "does": ["sit", "chat"] },
-            "role": "bonus",
-            "most": 1,
-            "bonus": [{ "on": "walk", "n": 20 }]
-          },
-          {
             "id": "garden6",
             "name": "Jardin en spirale",
             "text": "Un chemin d’herbes qui tourne jusqu’au banc.",
@@ -2207,7 +2051,7 @@
               { "id": "bulb", "n": 60 },
               { "id": "radio", "n": 50 },
               { "id": "crystal", "n": 50 },
-              { "id": "rail", "n": 60 },
+              { "id": "iron_ingot", "n": 60 },
               { "id": "sleeper", "n": 50 },
               { "id": "brick", "n": 40 }
             ],
@@ -2276,23 +2120,6 @@
             "asks": ["silos6"]
           },
           {
-            "id": "freight6",
-            "name": "Quai de fret",
-            "text": "Les marchandises entrent droit dans la halle : 3000 pièces (50 piles) de plus pour les choses de l’âge 6.",
-            "cost": [
-              { "id": "brick", "n": 24 },
-              { "id": "steel", "n": 10 },
-              { "id": "rail", "n": 6 },
-              { "id": "sleeper", "n": 6 }
-            ],
-            "seconds": 90,
-            "unlock": "piece_freight6",
-            "gives": { "capacity": 3000, "storeAge": 6 },
-            "branch": "metals",
-            "accepts": ["sleeper", "wagon", "locomotive"],
-            "asks": ["signal6"]
-          },
-          {
             "id": "robot6",
             "name": "Garage des robots",
             "text": "Quatre porteurs de fer de plus qui partent d’ici.",
@@ -2313,40 +2140,6 @@
             "role": "decor"
           },
           {
-            "id": "viaduct",
-            "name": "Viaduc",
-            "text": "Un pont de pierre par-dessus la vallée.",
-            "cost": [
-              { "n": 40, "id": "cutstone" },
-              { "n": 20, "id": "steel" },
-              { "n": 20, "id": "rail" },
-              { "n": 20, "id": "sleeper" }
-            ],
-            "seconds": 20,
-            "unlock": "viaduc",
-            "gives": { "work": { "build": "viaduct" } },
-            "role": "key",
-            "most": 1
-          },
-          {
-            "id": "station",
-            "name": "Gare",
-            "text": "Un quai couvert et de grandes halles : une très grande réserve.",
-            "cost": [
-              { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 12 },
-              { "id": "rail", "n": 20 },
-              { "id": "sleeper", "n": 20 },
-              { "id": "wagon", "n": 1 },
-              { "id": "locomotive", "n": 1 }
-            ],
-            "seconds": 20,
-            "unlock": "gare",
-            "gives": { "work": { "build": "station" } },
-            "role": "key",
-            "most": 1
-          },
-          {
             "id": "silos6",
             "name": "Batterie de silos",
             "text": "De grands cylindres côte à côte : 2400 pièces (40 piles) à portée des ateliers, pour n’importe quelle chose.",
@@ -2364,16 +2157,6 @@
             "cost": [{ "id": "brick", "n": 10 }, { "id": "cutstone", "n": 6 }],
             "seconds": 25,
             "unlock": "piece_cool6",
-            "role": "key",
-            "most": 1
-          },
-          {
-            "id": "signal6",
-            "name": "Poste d’aiguillage",
-            "text": "Il veille sur la boucle de rails : on s’y repose entre deux tournées.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 2 }],
-            "seconds": 25,
-            "unlock": "piece_signal6",
             "role": "key",
             "most": 1
           }
@@ -2535,7 +2318,7 @@
   ],
   "objectives": [
     { "id": "m_phare_fin", "next": "m_lab6" },
-    { "id": "l_rail", "next": "l_sleeper" },
+    { "id": "l_gear", "next": "l_sleeper" },
     {
       "id": "m_inkmaker",
       "line": "minute",
@@ -2583,13 +2366,6 @@
       "line": "minute",
       "text": "Des boîtes qui gardent tout. Recherche la ferblanterie, ajoute-la à la cité avec de la vapeur et sors 15 boîtes de fer.",
       "when": { "type": "produced", "item": "can", "n": 15 },
-      "next": "m_wagon"
-    },
-    {
-      "id": "m_wagon",
-      "line": "minute",
-      "text": "Recherche « La locomotive », puis ajoute la wagonnerie à la cité et monte ton premier wagon.",
-      "when": { "type": "produced", "item": "wagon", "n": 1 },
       "next": "m_food_res"
     },
     {
@@ -2604,33 +2380,12 @@
       "line": "minute",
       "text": "Ajoute la conserverie à la cité, donne-lui de la vapeur et ferme 10 conserves.",
       "when": { "type": "produced", "item": "canned_food", "n": 10 },
-      "next": "m_loco"
-    },
-    {
-      "id": "m_loco",
-      "line": "minute",
-      "text": "Ajoute l’atelier des locomotives à la cité et construis ta première locomotive.",
-      "when": { "type": "produced", "item": "locomotive", "n": 1 },
-      "next": "m_station"
-    },
-    {
-      "id": "m_station",
-      "line": "minute",
-      "text": "Recherche « La gare », puis ajoute-la aux grands entrepôts : une très grande réserve.",
-      "when": { "type": "grown", "build": "grow_store5", "n": 1, "kind": "station" },
-      "next": "m_viaduct"
-    },
-    {
-      "id": "m_viaduct",
-      "line": "minute",
-      "text": "Recherche « Le viaduc », puis ajoute-le aux grands entrepôts : il enjambe la vallée.",
-      "when": { "type": "grown", "build": "grow_store5", "n": 1, "kind": "viaduct" },
       "next": "m_fil_res"
     },
     {
       "id": "l_sleeper",
       "line": "long",
-      "text": "Du bois pour le viaduc : 10 traverses par minute.",
+      "text": "Du bois pour les chantiers : 10 traverses par minute.",
       "when": { "type": "rate", "item": "sleeper", "perMin": 10 },
       "next": "l_canned"
     },
@@ -2850,26 +2605,6 @@
       "effects": { "walk": 0.15 }
     },
     {
-      "id": "locomotive",
-      "name": "La locomotive",
-      "text": "Des wagons, puis une machine à vapeur pour les tirer : deux métiers pour la cité électrique.",
-      "cost": [{ "id": "dispatch", "n": 25 }],
-      "age": 6,
-      "seconds": 3,
-      "effects": { "builds": ["wagonworks", "locoworks"] },
-      "needs": ["traverses", "piece_hangar6"]
-    },
-    {
-      "id": "gare",
-      "name": "La gare",
-      "text": "Un quai couvert et de grandes halles : une très grande réserve.",
-      "cost": [{ "id": "dispatch", "n": 15 }],
-      "needs": ["locomotive"],
-      "age": 6,
-      "seconds": 3,
-      "effects": { "builds": ["station"] }
-    },
-    {
       "id": "gros_porteurs",
       "name": "Le sac de voyage",
       "text": "Une malle solide sur le dos : ton sac s'agrandit.",
@@ -2877,18 +2612,8 @@
       "age": 6,
       "seconds": 3,
       "effects": { "bag": 60 },
-      "needs": ["locomotive"],
+      "needs": ["traverses"],
       "stage": { "build": "antenna", "n": 2 }
-    },
-    {
-      "id": "viaduc",
-      "name": "Le viaduc",
-      "text": "Un pont de pierre qui enjambe toute une vallée.",
-      "cost": [{ "n": 20, "id": "dispatch" }],
-      "age": 6,
-      "seconds": 3,
-      "effects": { "builds": ["viaduct"] },
-      "needs": ["telegraphe"]
     },
     {
       "id": "fil",
@@ -3032,7 +2757,7 @@
     {
       "id": "cite_electrique",
       "name": "La cité électrique",
-      "text": "Des halles d’émail autour d’une boucle de rails, pour les métiers du rail et du courant.",
+      "text": "Des halles d’émail pour les métiers du courant.",
       "cost": [{ "id": "blueprint", "n": 20 }],
       "needs": ["ateliers_vapeur", "piece_lab6"],
       "age": 6,
@@ -3055,16 +2780,6 @@
       "text": "Un repas chaud sur des roues.",
       "cost": [{ "id": "dispatch", "n": 4 }],
       "needs": ["cite_electrique"],
-      "age": 6,
-      "seconds": 3,
-      "effects": {}
-    },
-    {
-      "id": "piece_signal6",
-      "name": "Le poste d’aiguillage",
-      "text": "Veiller sur les rails du quai de fret.",
-      "cost": [{ "id": "dispatch", "n": 6 }],
-      "needs": ["grands_entrepots"],
       "age": 6,
       "seconds": 3,
       "effects": {}
@@ -3141,16 +2856,6 @@
       "stage": { "build": "antenna", "n": 2 }
     },
     {
-      "id": "piece_hangar6",
-      "name": "Le grand hangar",
-      "text": "Un toit assez haut pour monter une locomotive debout.",
-      "cost": [{ "id": "dispatch", "n": 8 }],
-      "needs": ["cite_electrique"],
-      "age": 6,
-      "seconds": 3,
-      "effects": {}
-    },
-    {
       "id": "piece_silos6",
       "name": "Les silos de la cité",
       "text": "Garder le grain et le charbon dans de grands cylindres.",
@@ -3210,17 +2915,6 @@
       "text": "Des chambres accrochées à un mât.",
       "cost": [{ "id": "dispatch", "n": 12 }],
       "needs": ["jardins_suspendus"],
-      "age": 6,
-      "seconds": 3,
-      "effects": {},
-      "stage": { "build": "antenna", "n": 2 }
-    },
-    {
-      "id": "piece_tram6",
-      "name": "Le tram aérien",
-      "text": "Un quai au-dessus des toits.",
-      "cost": [{ "id": "dispatch", "n": 10 }],
-      "needs": ["jardins_suspendus", "fil"],
       "age": 6,
       "seconds": 3,
       "effects": {},
@@ -3324,17 +3018,6 @@
       "stage": { "build": "antenna", "n": 2 }
     },
     {
-      "id": "piece_freight6",
-      "name": "Le quai de fret",
-      "text": "Les marchandises entrent droit dans la halle.",
-      "cost": [{ "id": "dispatch", "n": 12 }],
-      "needs": ["grands_entrepots", "traverses", "piece_signal6"],
-      "age": 6,
-      "seconds": 3,
-      "effects": {},
-      "stage": { "build": "antenna", "n": 2 }
-    },
-    {
       "id": "piece_robot6",
       "name": "Les robots porteurs",
       "text": "Des porteurs qui ne dorment pas.",
@@ -3381,7 +3064,7 @@
   "townLevels": [
     {
       "id": 5,
-      "wants": [{ "id": "canned_food", "n": 20 }, { "id": "rail", "n": 40 }],
+      "wants": [{ "id": "canned_food", "n": 20 }, { "id": "iron_ingot", "n": 40 }],
       "mult": 6,
       "cap": 500
     }

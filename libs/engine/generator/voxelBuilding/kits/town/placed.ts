@@ -39,7 +39,6 @@ const PLACED: Readonly<Record<string, readonly [building: string, side: number, 
   fishing_quay: ["bourgade_quay", 2],
   resintap: ["resinier", 2],
   grainpicker: ["cueilleur_ble", 2],
-  shipyard: ["chantier_naval", 3],
   pen_fence: ["bourgade_fence", 1],
   well3: ["bourgade_well", 1],
   dairy: ["fromagerie", 3],
@@ -53,10 +52,7 @@ const PLACED: Readonly<Record<string, readonly [building: string, side: number, 
   kiosk: ["kiosque", 1],
   postercolumn: ["colonne_affiches", 1],
   cafetables: ["cafe_terrasse", 1],
-  port: ["port", 4],
   caravanserai: ["caravanserail", 4],
-  viaduct: ["viaduc", 5],
-  station: ["gare", 4],
 };
 
 /** A drawing made bigger, to stand on more tiles than its building: the quarry is as large as the other mines. */

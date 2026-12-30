@@ -6,7 +6,6 @@ import { gradeLandOf, gradeLine } from "../land/grade.ts";
 import { add, count } from "../goods/inventory.ts";
 import { parse, serialize } from "../saves/save.ts";
 import { newGame, reduce } from "../state.ts";
-import { recheckLinks } from "../towns/towns.ts";
 import type { Action, GameState, PathKind, Point, Rules, WorldView } from "../types.ts";
 import { findWaterway, lowBridges } from "../water/waterway.ts";
 import { R } from "./hameau.ts";
@@ -55,20 +54,6 @@ const lay = (s: GameState, tiles: Point[], kind: PathKind = "earth") => {
 };
 const has = (s: GameState, id: string) => count(s.inventory, id);
 const LINE = row(0, 20);
-
-Deno.test("a canal joins two rivers: at the level of the water, its banks by steps of one, a boat goes through", () => {
-  const s0 = start(), { s, no, events } = dig(s0, LINE);
-  assertEquals(no, undefined);
-  assertEquals(Object.values(s.canals!), LINE.map(() => 0));
-  assert(events.some((e) => e.type === "canalChanged" && e.on && e.n === 21));
-  const land = landOf(s);
-  for (const { x } of LINE) for (let y = 1; y < 6; y++) assert(Math.abs(land.level(x, y) - land.level(x, y - 1)) <= 1, `a wall at ${x},${y}`);
-  // 21 tiles, and each level below the first: 2 x (3 x 0 + 3 x 1) + 9 x 2
-  assertEquals(has(s0, "stone") - has(s, "stone"), 21 + LINE.reduce((n, t) => n + hill(t.x) - 1, 0));
-  const nav = pageOf(() => s).navigable!;
-  assert(findWaterway({ x: -5, y: 0 }, { x: 25, y: 0 }, nav, new Set(), 3));
-  assertEquals(findWaterway({ x: -5, y: 0 }, { x: 25, y: 0 }, pageOf(() => s0).navigable!, new Set(), 3), null);
-});
 
 Deno.test("saved and read again; an old save has none; filled, the ground is that of before", () => {
   const { s } = dig(start(), LINE), back = parse(serialize(s)).state!;
@@ -137,21 +122,6 @@ Deno.test("the plan: uphill beyond the cut, down a slope, two waters apart", () 
   assertEquals(on((x) => wet(x) ? 0 : x === 10 ? 7 : 3), "canal_deep");
   assertEquals(on((x) => wet(x) ? 0 : x === 10 ? -3 : 1), "canal_low");
   assertEquals(on((x) => x > 20 ? 4 : wet(x) ? 0 : 3), "canal_fall");
-});
-
-Deno.test("a boat link opens with the canal, and is cut when it is filled", () => {
-  const s = game(), view: WorldView = { navigable: (tiles) => tiles.filter((t) => t.y === 0 && t.x >= 0 && t.x <= 40 && t.x !== 20) };
-  s.towns = [{ id: 1, name: "Port", biome: "coast", x: 40, y: 0, level: 1, stock: [], grows: [], acc: 0 }];
-  s.links = [{ id: 1, a: 1, b: 0, kind: "boat", item: "salt", acc: 0, cut: true }];
-  s.canals = { "20,0": 0 };
-  // the page still shows the land without the canal: the rules know better
-  const c = { s, rules: WORLD, view, events: [] } as unknown as Ctx;
-  recheckLinks(c);
-  assertEquals(s.links[0].cut, undefined);
-  s.canals = {};
-  const shown: WorldView = { navigable: (tiles) => tiles.filter((t) => t.y === 0 && t.x >= 0 && t.x <= 40) };
-  recheckLinks({ ...c, view: shown }, new Set(["20,0"]));
-  assertEquals(s.links[0].cut, true);
 });
 
 Deno.test("filled, a path crossed leaves no ground of the map written in the save", () => {

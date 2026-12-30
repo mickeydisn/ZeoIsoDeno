@@ -13,7 +13,6 @@ import { buildingPicture, rocketOn } from "../../../../../../libs/engine/generat
 import { movingOf } from "../../../../../../libs/engine/generator/voxelBuilding/kits/village/hameau.ts";
 import { STAGED } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/iso/monuments.ts";
 import { isTownTotem, totemParts } from "../../../../../../libs/engine/game/goals/totem.ts";
-import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "../hand/marks.ts";
 import { footprintOf } from "../../../../../../libs/engine/game/sites/footprints.ts";
 import { cutHomes } from "../../../../../../libs/web/gameUi/messages/cutHomes.ts";
@@ -104,7 +103,6 @@ function partSite(s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneTh
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
-    if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     // a grown building is drawn by its tiles (growings.ts)
     const def = defs.get(p.build);
     if (p.part && !p.built && def?.stages) return partSite(s, rules, p, def);

@@ -20,7 +20,6 @@
     "winch3": "#b5623c",
     "carter3": "#b5623c",
     "smith4": "#b5623c",
-    "track5": "#b5623c",
     "crusher6": "#b5623c",
     "oilwell": "#b5623c",
     "drill7": "#b5623c",
@@ -57,7 +56,6 @@
     "works4_r": 1,
     "works4_outD": 1,
     "works4_in": 1,
-    "track5_out": 1,
     "vault6_out": 1,
     "vault6_l": 1,
     "vault6_r": 1,
@@ -1114,42 +1112,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "Track5Lone0",
-      "layer": "track5",
-      "face": ["track5_out", "track5_out", "track5_out", "track5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Track5Lone1",
-      "layer": "track5",
-      "face": ["track5_out", "track5_out", "track5_out", "track5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Track5Lone2",
-      "layer": "track5",
-      "face": ["track5_out", "track5_out", "track5_out", "track5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "Track5Lone3",
-      "layer": "track5",
-      "face": ["track5_out", "track5_out", "track5_out", "track5_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Crusher6Head0",
       "layer": "crusher6",
       "face": ["vault6_out", "vault6_l", "vault6_r", "vault6_out"],
@@ -1824,7 +1786,6 @@
     ["X", "works4_r"],
     ["X", "works4_outD"],
     ["X", "works4_in"],
-    ["X", "track5_out"],
     ["X", "vault6_out"],
     ["X", "vault6_l"],
     ["X", "vault6_r"],

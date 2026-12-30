@@ -21,7 +21,6 @@
     "fishing_quay": { "age": 1, "w": 2, "d": 2, "tall": 1, "gives": "work" },
     "resintap": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work" },
     "grainpicker": { "age": 1, "w": 2, "d": 2, "tall": 1, "gives": "work" },
-    "shipyard": { "age": 1, "w": 3, "d": 3, "tall": 2, "gives": "work" },
     "cart4": { "age": 1, "w": 2, "d": 2, "tall": 1, "gives": "thing" },
     "racks": { "age": 1, "w": 2, "d": 2, "tall": 1, "gives": "thing" },
     "school1": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work" },

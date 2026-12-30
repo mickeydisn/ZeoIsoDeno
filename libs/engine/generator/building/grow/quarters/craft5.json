@@ -11,7 +11,6 @@
     "hall5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "gives": "hall" },
     "gate5": { "age": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall5", "between": true, "gives": "hall" },
     "foundry5": { "age": 5, "w": 3, "d": 5, "tall": 4, "how": "hall", "roof": "hall5", "head": 5, "gives": "work", "work": "steamfoundry" },
-    "rail5": { "age": 5, "w": 3, "d": 5, "tall": 3, "how": "hall", "roof": "hall5", "head": 5, "gives": "work", "work": "railmill" },
     "boiler5": { "age": 5, "w": 3, "d": 4, "tall": 3, "how": "hall", "roof": "hall5", "head": 4, "gives": "work", "work": "boilershop" },
     "tool5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "toolroom" },
     "gear5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "gearworks" },

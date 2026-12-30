@@ -19,7 +19,6 @@
     "winch3": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work" },
     "carter3": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "quay3" },
     "smith4": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "works4" },
-    "track5": { "age": 2, "w": 2, "d": 2, "tall": 1, "gives": "work" },
     "crusher6": { "age": 2, "w": 2, "d": 2, "tall": 2, "gives": "work", "how": "slim", "roof": "vault6" },
     "oilwell": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
     "drill7": { "age": 2, "w": 3, "d": 3, "tall": 3, "gives": "work" },
@@ -27,7 +26,7 @@
     "wagons": { "age": 2, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
   },
   "hues": { "work": "#b5623c", "seats": "#6fae5a", "thing": "#8a6a50" },
-  "art": { "pump5": "pump5", "belt6": "belt6", "winch3": "winch", "carter3": "orecart", "track5": "minetrack" },
+  "art": { "pump5": "pump5", "belt6": "belt6", "winch3": "winch", "carter3": "orecart" },
   "borrow": {
     "oilwell": { "kit": "outdoor7_oilwell" },
     "drill7": { "kit": "outdoor7_drill" },

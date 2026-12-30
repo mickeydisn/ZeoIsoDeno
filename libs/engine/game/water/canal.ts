@@ -13,9 +13,7 @@ import { tileKey } from "../roads/graph.ts";
 import { bridgeCost, payAll, paths } from "../roads/paths.ts";
 import { isBelt, kindOf } from "../roads/roads.ts";
 import { unused } from "../goods/stats.ts";
-import { recheckLinks } from "../towns/towns.ts";
 import type { GameState, PathTile, Point, Stack } from "../types.ts";
-import { viaductParts } from "./viaduct.ts";
 import { bridgeLimit } from "../research/effects.ts";
 import { monoTaken } from "../mono/look.ts";
 import { type Change, type GradeLand, HIGH_DECK, MAX_CUT } from "../land/gradeTypes.ts";
@@ -88,13 +86,9 @@ export function planCanal(tiles: Point[], s: Pick<GameState, "paths" | "ramps">,
   }
   if (dry.size) return no("canal_apart", [...dry.values()]);
 
-  // the middle arch of a viaduct lets the water through; its deck crosses that row on one tile
-  const part = (c: Point) => land.viaduct?.(c.x, c.y);
-  const under = (c: Point) => part(c) === "deck" && beside(c).filter((q) => part(q) === "channel").length === 2;
   const which = (test: (c: Point) => boolean) => cells.filter(test);
   const tries: [CanalRefused, (c: Point) => boolean][] = [
-    ["canal_arch", (c) => (part(c) ?? "channel") !== "channel" && !under(c)],
-    ["canal_built", (c) => land.built(c.x, c.y) && !part(c)],
+    ["canal_built", (c) => land.built(c.x, c.y)],
     ["canal_town", (c) => land.town(c.x, c.y)],
     ["canal_rock", (c) => land.rock(c.x, c.y)],
     ["canal_deep", (c) => land.level(c.x, c.y) - level > MAX_CUT],
@@ -103,7 +97,7 @@ export function planCanal(tiles: Point[], s: Pick<GameState, "paths" | "ramps">,
     ["canal_fall", (c) => waters(c).some((q) => Math.abs(land.level(q.x, q.y) - level) > FALL)],
     ["canal_line", (c) => !!land.line(c.x, c.y) && !straight(s, c)],
     // the water neither undermines a building nor runs into it
-    ["canal_edge", (c) => beside(c).some((q) => land.built(q.x, q.y) && !part(q) && (land.level(q.x, q.y) - level > WALL || land.level(q.x, q.y) < level))],
+    ["canal_edge", (c) => beside(c).some((q) => land.built(q.x, q.y) && (land.level(q.x, q.y) - level > WALL || land.level(q.x, q.y) < level))],
   ];
   for (const [refused, test] of tries) {
     const bad = which(test);
@@ -112,7 +106,7 @@ export function planCanal(tiles: Point[], s: Pick<GameState, "paths" | "ramps">,
 
   plan.dug = cells.map((c) => ({ x: c.x, y: c.y, from: land.level(c.x, c.y), to: level }));
   plan.banks = bankOf(cells, () => level, land);
-  plan.crossed = plan.dug.filter((c) => land.line(c.x, c.y) && !part(c)).map((c) => ({ x: c.x, y: c.y, level: c.from, high: c.from - level >= HIGH_DECK }));
+  plan.crossed = plan.dug.filter((c) => land.line(c.x, c.y)).map((c) => ({ x: c.x, y: c.y, level: c.from, high: c.from - level >= HIGH_DECK }));
   return plan;
 }
 
@@ -137,8 +131,7 @@ function lineLevel(s: Pick<GameState, "paths" | "bridges">, at: Point, land: Gra
 /** Filling `tiles`: each goes back to its ground, and so do the banks that no other canal needs. `landOf`: the land of a state. */
 export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" | "canals" | "banks" | "bridges" | "decks">>(tiles: Point[], s: S, landOf: (s: S) => CanalLand): CanalPlan {
   const plan: CanalPlan = { level: 0, dug: [], banks: [], crossed: [], bad: [] };
-  const viaducts = viaductParts(s); // the water under one goes with what feeds it
-  const gone = new Map(tiles.filter((t) => s.canals?.[keyOf(t)] !== undefined && !viaducts.has(keyOf(t))).map((t) => [keyOf(t), t]));
+  const gone = new Map(tiles.filter((t) => s.canals?.[keyOf(t)] !== undefined).map((t) => [keyOf(t), t]));
   if (!gone.size) return { ...plan, refused: "canal_nothing" };
   const near = (k: string, reach: number) => {
     const [x, y] = k.split(",").map(Number);
@@ -208,7 +201,6 @@ export function canal(c: Ctx, tiles: Point[], on: boolean, high = false): void {
   if ([...plan.dug, ...plan.banks].some((t) => monoTaken(s).has(keyOf(t)))) throw new Refusal("ground_taken");
   if (on) dig(c, plan, high);
   else fill(c, plan);
-  recheckLinks(c, on ? undefined : new Set(plan.dug.filter((t) => s.canals?.[keyOf(t)] === undefined).map(keyOf)));
   c.events.push({ type: "canalChanged", on, n: plan.dug.length });
 }
 

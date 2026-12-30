@@ -22,7 +22,6 @@
     "fishing_quay": "#b5623c",
     "resintap": "#b5623c",
     "grainpicker": "#b5623c",
-    "shipyard": "#b5623c",
     "cart4": "#8a6a50",
     "racks": "#8a6a50",
     "school1": "#b5623c",
@@ -66,7 +65,6 @@
     "fishing_quay_out": 1,
     "resintap_out": 1,
     "grainpicker_out": 1,
-    "shipyard_out": 1,
     "cart4_out": 1,
     "racks_out": 1,
     "school1_out": 1,
@@ -1341,87 +1339,6 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
-      "name": "ShipyardLone0",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone1",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone2",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone3",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone4",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone5",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone6",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone7",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
-      "name": "ShipyardLone8",
-      "layer": "shipyard",
-      "face": ["shipyard_out", "shipyard_out", "shipyard_out", "shipyard_out"],
-      "weight": 0,
-      "allowMove": true,
-      "isFrise": true,
-      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
-    },
-    {
       "name": "Cart4Lone0",
       "layer": "cart4",
       "face": ["cart4_out", "cart4_out", "cart4_out", "cart4_out"],
@@ -2205,7 +2122,6 @@
     ["X", "fishing_quay_out"],
     ["X", "resintap_out"],
     ["X", "grainpicker_out"],
-    ["X", "shipyard_out"],
     ["X", "cart4_out"],
     ["X", "racks_out"],
     ["X", "school1_out"],

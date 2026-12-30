@@ -18,7 +18,6 @@ import type { RouteHand, StreetWidths } from "./route.ts";
 import type { GameScene } from "../world/scene.ts";
 import { isBelt } from "@iso-engine/game/roads/roads.ts";
 import { monoGround, monoTaken, roadMayPass } from "@iso-engine/game/mono/look.ts";
-import { meetsViaduct } from "@iso-engine/game/water/viaduct.ts";
 import { bridgeLimit } from "@iso-engine/game/research/effects.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Grade } from "@iso-engine/game/land/gradeTypes.ts";
@@ -211,7 +210,7 @@ export class RouteTool implements RouteHand {
         this.plan = { route: this.widened(found, this.width(st), world, shape?.road), erase: [], key };
       } else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
-      const high = !!r && !r.bad.length && !!this.earthworks && this.lifts(rules, r, st, world.isWater);
+      const high = !!r && !r.bad.length && !!this.earthworks && this.lifts(r, st, world.isWater);
       this.grade = !r || r.bad.length || !this.earthworks ? null : shape && !high ? this.earthworks(this.kind, shape.read, st, { road: shape.middle, clean: true }) : this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, high ? { high } : undefined);
       const room = this.grade?.room; // no room to climb: the tiles missing, or what stands there
       const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
@@ -276,7 +275,7 @@ export class RouteTool implements RouteHand {
       return;
     }
     const r = p.route;
-    const high = !!r && this.lifts(rules, r, s.state, (t) => this.scene.land.dryTiles([t]) === false);
+    const high = !!r && this.lifts(r, s.state, (t) => this.scene.land.dryTiles([t]) === false);
     if (!r || (!r.tiles.length && !high)) return;
     if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
@@ -304,14 +303,8 @@ export class RouteTool implements RouteHand {
     this.onLaid({ tiles: laid, kind: this.kind, earth, road: { id: work.id, line: r.line ?? r.all, width: 2 } });
   }
 
-  /** Rails coming to a viaduct go on on its arches, asked or not, if the player has the high bridge and stone. */
-  private lifts(rules: Rules, r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
-    if (isBelt(this.kind)) return false;
-    const line = this.line(r, st), tall = rules.settings.highBridge;
-    if (tall && /rail$/.test(this.kind) && meetsViaduct(st, line)) {
-      return this.high || ((!tall.needs || st.unlocks.includes(tall.needs)) && tall.cost.every((c) => stockOf(st, rules, c.id) >= c.n * line.length));
-    }
-    return this.high && line.some(wet);
+  private lifts(r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
+    return !isBelt(this.kind) && this.high && this.line(r, st).some(wet);
   }
 
   private line(r: Route, st: GameSession["state"]): Point[] {

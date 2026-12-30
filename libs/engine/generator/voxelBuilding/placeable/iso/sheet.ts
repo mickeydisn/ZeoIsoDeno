@@ -17,7 +17,6 @@ import type { ColoredFace, Vec3 } from "../../types.ts";
 import { hutSign, isoDress } from "./dress.ts";
 import { type Dress, levelFaces } from "../levels/faces.ts";
 import { isoMonument, monumentPicture, STAGED } from "./monuments.ts";
-import { isoViaduct } from "./viaduct.ts";
 import { isoBlock } from "./blocks.ts";
 import { isoWork } from "./works.ts";
 import { heighten, stretched } from "./heights.ts";
@@ -138,9 +137,8 @@ export function modelRows(id: string, dress?: Dress): SheetRow[] {
     // the awnings of a level would bar the mouth of the engine shed: its levels add nothing
     for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...(id === "atelier_locomotives" ? faces as ColoredFace[] : levelFaces(faces as ColoredFace[], level, w, h, dress)), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
   }
-  // a monument with pictures of its stages (Piles, Arches, Voie)
-  if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
-  else rows.push(...stageRows(id));
+  // a monument with pictures of its stages
+  rows.push(...stageRows(id));
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 

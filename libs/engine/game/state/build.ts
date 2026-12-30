@@ -32,7 +32,6 @@ import { bedsOf } from "../research/effects.ts";
 import { release } from "../people/leaving.ts";
 import { dist, finite, give, placedOf, Refusal } from "../common.ts";
 import { nearOk, nearsOf } from "../sites/move.ts";
-import { closeViaduct, spanned, standing } from "../water/viaduct.ts";
 import { revealed } from "../land/fog.ts";
 import type { Action, BuildConfSet, BuildDef, Placed, Point } from "../types.ts";
 import { oreLocked } from "./common.ts";
@@ -81,7 +80,7 @@ export function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: b
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   if (!cells.every((p) => revealed(s, rules, p.x, p.y))) throw new Refusal("in_fog");
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)] || monoTaken(s).has(tileKey(p.x, p.y)))) throw new Refusal("ground_taken");
-  const blocked = siteRefused(c.view, c.view ? standing(rules, def.id, cells, c.view) : cells);
+  const blocked = siteRefused(c.view, cells);
   if (blocked) throw new Refusal(blocked);
   // a page that grades its land: the building gets a flat plot, or the place is refused
   const plot = c.view?.plot?.(cells, s, a.r);
@@ -146,8 +145,6 @@ export function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: b
     ...(owed.length ? { due: owed } : {}),
   };
   if (def.houses && c.view?.water?.(shoreTiles(cells[0] ?? a)).length) p.shore = true;
-  const over = c.view && spanned(rules, def.id, cells, s, c.view);
-  if (over) p.over = over;
   if (plot) keepGrade(s, plot);
   if (def.grows) p.grow = newGrow((s.seed + p.id * 7919) >>> 0, plot?.level ?? c.view?.growLand?.(s).level(p.x, p.y) ?? 0, cells.length);
   startLimit(rules, p);
@@ -314,7 +311,6 @@ export function dismantle(c: Ctx, { id, earth, remote, lose }: Extract<Action, {
     if (n > 0) c.events.push({ type: "gain", item: st.id, n });
   }
   const fire = p.built && isFire(def);
-  closeViaduct(s, p);
   refundStations(c, p.id); // its monorail stations go with it
   dropQuarter(s, p.id);
   s.placed = s.placed.filter((q) => !parts.includes(q)); // its worker sees that the post is gone and walks home

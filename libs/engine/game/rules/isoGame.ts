@@ -14,7 +14,7 @@ export function checkIsoGame(ctx: RulesCtx): void {
   const where = "settings.isoGame";
   const obj = (v: unknown, w: string): Record<string, unknown> => isObject(v) ? v : (r.bad(w, "expected an object"), {});
   const whole = (v: unknown, w: string, def: number, min: number, max: number) => Math.floor(r.num(v, w, def, min, max));
-  const s = obj(raw, where), high = obj(s.highBridge, `${where}.highBridge`), canal = obj(s.canal, `${where}.canal`), viaduct = obj(s.viaduct, `${where}.viaduct`);
+  const s = obj(raw, where), high = obj(s.highBridge, `${where}.highBridge`), canal = obj(s.canal, `${where}.canal`);
   const price = (v: unknown, w: string) => r.stacks(v, w, itemIds);
   const condCtx = { itemIds, recipeIds, buildIds, unlockIds };
   const ids = new Set<string>();
@@ -32,7 +32,6 @@ export function checkIsoGame(ctx: RulesCtx): void {
     quests.push({
       // the objective it comes after may be absent (rules of fewer ages): the quest is then left out
       after: r.str(e.after, `${w}.after`),
-      ...(e.transport === undefined ? {} : { transport: e.transport === true }),
       id, line, text: r.str(e.text, `${w}.text`, id), when,
       ...(e.planet === undefined ? {} : { planet: r.str(e.planet, `${w}.planet`) }),
     });
@@ -45,7 +44,6 @@ export function checkIsoGame(ctx: RulesCtx): void {
       cost: price(canal.cost, `${where}.canal.cost`),
       deep: price(canal.deep, `${where}.canal.deep`),
     },
-    viaduct: { build: r.str(viaduct.build, `${where}.viaduct.build`), deck: whole(viaduct.deck, `${where}.viaduct.deck`, 1, 1, 100) },
     quests,
   } satisfies IsoGameSettings;
 }

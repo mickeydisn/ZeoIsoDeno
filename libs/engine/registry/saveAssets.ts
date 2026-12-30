@@ -4,7 +4,7 @@
  * An Iso game world holds them itself: the items of its changed tiles. A game of Iso game 2 holds buildings, ways
  * and people: their pictures are chosen here by the same rules as the game's (buildingPictures.ts for buildings; a
  * test of apps/game-iso2 compares the rest with what the game draws on flat ground). Not counted: what the map grows
- * by itself (nature, towns), goods, vehicles, bridges other than a viaduct's.
+ * by itself (nature, towns), goods, vehicles, bridges.
  */
 import { isTownTotem, totemParts } from "../game/goals/totem.ts";
 import { itemAsset } from "../asset/assetLabel.ts";
@@ -12,9 +12,7 @@ import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
 import { haulOf } from "../game/work/herds.ts";
 import { citizenTrade } from "../game/people/trades.ts";
 import type { GameState, PathTile, Placed, Rules } from "../game/types.ts";
-import { openViaducts, viaductParts } from "../game/water/viaduct.ts";
 import { buildingPicture, rocketOn } from "../generator/voxelBuilding/placeable/buildingPictures.ts";
-import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import type { Iso1Content } from "../saves/format.ts";
 import { voxLabel } from "./castLabels.ts";
 import { BORDER_PARTS } from "../asset/isoLife/ways/pathBorders.ts";
@@ -76,7 +74,7 @@ const familyOf = (t: PathTile) => t === "rail" ? "rail" : t === "belt" || t === 
 
 /** The roads and rails on flat ground: the label of each tile by its joins. */
 function ways(s: GameState, out: Iso2Assets): void {
-  const own = viaductParts(s), built = new Set(s.placed.flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`)));
+  const built = new Set(s.placed.flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`)));
   const family = (x: number, y: number) => {
     const t = s.paths[`${x},${y}`];
     return t === undefined ? undefined : familyOf(t);
@@ -90,7 +88,7 @@ function ways(s: GameState, out: Iso2Assets): void {
   const wide = (x: number, y: number) =>
     [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([i, j]) => [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => family(x + i + a, y + j + b) === "road"));
   for (const [k, tile] of Object.entries(s.paths)) {
-    if (own.has(k) || k in s.bridges) continue;
+    if (k in s.bridges) continue;
     const of = familyOf(tile), kind = tile === true ? "planks" : tile, [x, y] = k.split(",").map(Number);
     if (of === "belt") {
       out.kinds.set(`${kind}_`, (out.kinds.get(`${kind}_`) ?? 0) + 1);
@@ -119,10 +117,6 @@ export function iso2AssetCounts(save: Record<string, unknown>, rules: Rules): Is
   for (const p of s.placed) {
     const def = defs.get(p.build);
     if (!def || !p.cells.length) continue;
-    if (p.built && p.build === rules.settings.viaduct?.build && p.cells.length === 25) {
-      viaduct(s, p, out.counts);
-      continue;
-    }
     if (isTownTotem(def)) {
       for (const t of totemParts(s, rules, p)) {
         countAsset(out.counts, t.label);
@@ -154,10 +148,3 @@ export function iso2AssetCounts(save: Record<string, unknown>, rules: Rules): Is
   return out;
 }
 
-/** The finished viaduct: its spans, a stop at its ends, what stands at its foot. */
-function viaduct(s: GameState, p: Placed, counts: AssetCounts): void {
-  if (!openViaducts(s).some((v) => v.id === p.id)) return;
-  for (let k = 0; k < 5; k++) countAsset(counts, `bridge_arches_${k}_up${VIADUCT_UP}`);
-  countAsset(counts, "bridge_arches_stop", 2);
-  for (const name of Object.keys(VIADUCT_FEET)) countAsset(counts, `viaduct_${name}`);
-}

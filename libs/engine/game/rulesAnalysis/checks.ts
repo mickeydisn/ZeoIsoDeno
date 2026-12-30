@@ -41,7 +41,6 @@ export function extraReferences(emit: Emit, rules: Rules, raw: unknown) {
       emit("error", "dangling_reference", `build ${b.id} plants "${b.planter.label}", which no harvest rule takes`, [b.id], b.age);
     }
   }
-  need("build", rules.settings.viaduct?.build, "settings.viaduct.build", String(rules.settings.viaduct?.build));
   need("unlock", rules.settings.highBridge?.needs, "settings.highBridge.needs", String(rules.settings.highBridge?.needs));
   // only what the file itself writes: the default kinds name items a small set of rules may not have
   const settings = isObject(raw) && isObject(raw.settings) ? raw.settings : {};

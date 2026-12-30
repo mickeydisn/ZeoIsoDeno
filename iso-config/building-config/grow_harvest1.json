@@ -19,7 +19,6 @@
     "fishing_quay": { "kit3d": { "kit": "harvest1_fishing_quay" } },
     "resintap": { "kit3d": { "kit": "harvest1_resintap" } },
     "grainpicker": { "kit3d": { "kit": "harvest1_grainpicker" } },
-    "shipyard": { "kit3d": { "kit": "harvest1_shipyard" } },
     "cart4": { "kit3d": { "kit": "harvest1_cart4" } },
     "racks": { "kit3d": { "kit": "home1_racks" } },
     "school1": { "kit3d": { "kit": "age1court_school" } },
@@ -1271,63 +1270,6 @@
     "GrainpickerLone3": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_grainpicker_door_0_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "harvest1_grainpicker", "overrides": { "cell": 3 } }
-    },
-    "ShipyardLone0": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_wall_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 0 } }
-    },
-    "ShipyardLone1": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_wall_1_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 1 } }
-    },
-    "ShipyardLone2": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-harvest1_shipyard_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest1_shipyard_wall_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 2 } }
-    },
-    "ShipyardLone3": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_door_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 3 } }
-    },
-    "ShipyardLone4": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-harvest1_shipyard_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest1_shipyard_door_1_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 4 } }
-    },
-    "ShipyardLone5": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-harvest1_shipyard_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest1_shipyard_door_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 5 } }
-    },
-    "ShipyardLone6": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_corner_0_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 6 } }
-    },
-    "ShipyardLone7": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_corner_1_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 7 } }
-    },
-    "ShipyardLone8": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_shipyard_corner_2_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "harvest1_shipyard", "overrides": { "cell": 8 } }
     },
     "Cart4Lone0": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-harvest1_cart4_wall_0_0", "keyR": 0, "h": 0 }] }] },

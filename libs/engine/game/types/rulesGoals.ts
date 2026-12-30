@@ -125,14 +125,12 @@ export interface AgeDef {
 /** A quest the ISO game adds to a line, just after the objective `after` (`transport`: only with `townTransport`). */
 export interface IsoQuest extends Omit<ObjectiveDef, "next"> {
   after: string;
-  transport?: boolean;
 }
 
 /** What the ISO game adds to the rules (rules/isoGame.ts); the other games never read it. */
 export interface IsoGameSettings {
   highBridge: NonNullable<Settings["highBridge"]>;
   canal: NonNullable<Settings["canal"]>;
-  viaduct: NonNullable<Settings["viaduct"]>;
   quests: IsoQuest[];
 }
 
@@ -183,8 +181,6 @@ export interface Settings extends WorldSettings, LifeSettings {
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
-  /** The building whose middle row is a rail bridge, this many levels over its plot (viaduct.ts). */
-  viaduct?: { build: string; deck: number };
   canal?: {
     age: number;
     /** From this age a canal may be 2 or 3 tiles wide. */

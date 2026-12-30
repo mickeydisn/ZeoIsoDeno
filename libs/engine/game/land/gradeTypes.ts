@@ -17,8 +17,6 @@ export const PATH_STEP = 2;
 /** A high bridge stands this many levels over the water: the boats pass under. */
 export const HIGH_DECK = 3;
 
-/** The earth bank up to a viaduct is this high at most. */
-export const CLIMB = 8;
 
 /** A high line is lengthened by this many tiles at most on each bank, to climb. */
 export const ROOM = 16;
@@ -47,7 +45,7 @@ export interface Change extends Point {
   to: number;
 }
 
-export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town" | "bridge_room" | "bridge_steep" | "viaduct_room" | "viaduct_steep" | "bridge_bank" | "grade_clean" | "grade_deposit";
+export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town" | "bridge_room" | "bridge_steep" | "bridge_bank" | "grade_clean" | "grade_deposit";
 
 /** The words of the player for a refusal (a text of the rules with the same code wins). */
 export const GRADE_TEXTS: Record<Refused, string> = {
@@ -63,15 +61,12 @@ export const GRADE_TEXTS: Record<Refused, string> = {
   grade_town: "Le terrain est trop accidenté pour un village ici.",
   bridge_room: "Il faut plus de place sur la rive pour monter au pont haut.",
   bridge_steep: "Les rives ne vont pas pour un pont haut ici : essaie un peu plus loin.",
-  viaduct_room: "Les rails doivent monter au viaduc : tire-les plus loin, tout droit.",
-  viaduct_steep: "Les rails ne peuvent pas monter au viaduc par ici : arrive bien en face, sur un sol plus plat.",
 };
 
 /** What the rules answer about high bridges (paths.ts, towns.ts). */
 export const BRIDGE_TEXTS = {
   bridge_high_needs: "Pour un pont haut, cherche d'abord « {need} ».",
   bridge_high_water: "Un pont haut passe au-dessus de l'eau : trace-le d'une rive à l'autre.",
-  bridge_low: "Un pont bas barre la route des bateaux. Remplace-le par un pont haut.",
 };
 
 export interface Grade {
@@ -87,8 +82,6 @@ export interface Grade {
   decks?: { x: number; y: number; level: number }[];
   /** A high bridge: the tiles of the line already laid whose level and ramp are given anew. */
   freed?: Point[];
-  /** The line comes up to the deck of a viaduct. */
-  viaduct?: true;
   /** The banks of low bridges are set with it. */
   banks?: true;
   /** A high bridge refused for want of room: the whole line it needs, the tiles to add to it, those that something occupies. */
@@ -125,8 +118,6 @@ export interface GradeLand {
   bank?(x: number, y: number): boolean;
   /** A low bridge that no way comes to yet: its level asks nothing of the line that does. */
   afloat?(x: number, y: number): boolean;
-  /** What a finished viaduct is there (viaduct.ts). */
-  viaduct?(x: number, y: number): "deck" | "channel" | "plot" | undefined;
 }
 
 export const isRail = (kind: PathKind): boolean => kind === "rail";

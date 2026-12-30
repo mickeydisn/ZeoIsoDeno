@@ -1,8 +1,7 @@
 /**
- * The boats of the links, apart from their drawing: the way of water between two places (found once), the
- * open water a fishing hut sails to, which boat carries a link and where it is in its round. Pure.
+ * The fishing boats, apart from their drawing: the way of water from a hut to the open water (found once),
+ * and where the boat is in its round. Pure.
  */
-import { cargoOf } from "../carriers/cargoShape.ts";
 import type { Point } from "../types.ts";
 import { findWaterway, type Navigable } from "./waterway.ts";
 
@@ -10,21 +9,6 @@ import { findWaterway, type Navigable } from "./waterway.ts";
 export const DWELL = 4;
 /** A fishing hut is on the shore: its boat leaves from right there. */
 export const FISH_REACH = 5;
-
-export type BoatLook = "voilier" | "peniche" | "vapeur" | "cargo";
-
-/** Tiles a second: a speed that looks right, whatever the goods the link moves. */
-export const BOAT_SPEED: Record<BoatLook, number> = { voilier: 1.6, peniche: 1.2, vapeur: 2.2, cargo: 2.4 };
-
-/** The boat of a link: of its age, and the barge for what is heavy until the cargo ships. */
-/** The ages at which `boatOf` changes its mind. */
-export const BOAT_LOOKS_AGES = [1, 5, 6];
-
-export function boatOf(age: number, item: string): BoatLook {
-  if (age >= 6) return "cargo";
-  if (cargoOf(item).shape === "lumps" || cargoOf(item).shape === "logs") return "peniche";
-  return age >= 5 ? "vapeur" : "voilier";
-}
 
 /**
  * Where a boat is in its round (quay, there, quay, back) at `time`: share of the way from the first

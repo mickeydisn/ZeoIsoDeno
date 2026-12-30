@@ -2,7 +2,6 @@
 import { mapTowns } from "../../../../libs/web/gameUi/map/followTowns.ts";
 import { mapData, MARK_NAME } from "../../../../libs/web/gameUi/map/mapData.ts";
 import { townPeople, townRank, TOWN_RANKS } from "@iso-engine/game/towns/townLife.ts";
-import { craftOf } from "@iso-engine/game/water/sailing.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { buildingEntity, stacks } from "./gameBuildings.ts";
 import { gameWays } from "./gameWays.ts";
@@ -77,9 +76,7 @@ export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain:
     entities.push({ id: `mark:${m.id}`, layer: "places", type: m.kind, typeName: MARK_NAME[m.kind], name: m.name, x: Math.floor(m.x), y: Math.floor(m.y), w: 1, h: 1, color: m.found ? "#bfe79a" : "#ffad94", facts: [["Position", at(m)], ["State", m.found ? "Found" : "Not found yet"]], links: ruleLink(files, section, m.id, "Definition in Game Rules") });
   }
   if (s.player) {
-    const craft = craftOf(s.sail?.aboard);
-    entities.push({ id: "player", layer: "player", type: "player", typeName: "Player", name: "Player", ...dot(s.player), color: "#ff5a3c", facts: [["Position", at(s.player)], ["Bag", stacks(rules, s.inventory.slots) || "empty"], ["Tools", s.tools.map((t) => nameOf(rules, t)).join(", ")], ["Aboard", craft?.name ?? ""]].filter((f) => f[1]) as [string, string][], links: [] });
-    if (craft) entities.push({ id: "boat", layer: "vehicles", type: craft.id, typeName: craft.name, name: craft.name, ...dot(s.player), color: "#a8713d", facts: [["Position", at(s.player)]], links: [] });
+    entities.push({ id: "player", layer: "player", type: "player", typeName: "Player", name: "Player", ...dot(s.player), color: "#ff5a3c", facts: [["Position", at(s.player)], ["Bag", stacks(rules, s.inventory.slots) || "empty"], ["Tools", s.tools.map((t) => nameOf(rules, t)).join(", ")]].filter((f) => f[1]) as [string, string][], links: [] });
   }
   const ways = gameWays(s, towns.paths);
   return { entities, ways, terrain, bounds: contentBounds(entities, ways) };

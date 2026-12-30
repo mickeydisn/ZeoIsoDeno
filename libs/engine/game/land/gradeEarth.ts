@@ -96,26 +96,8 @@ export function noDip(read: Cell[], found: { level: number }[]): void {
   });
 }
 
-/** A line of rails that comes up to the deck of a viaduct: like a high bridge, it starts on the ground and has its ramps. */
-export function gradeClimb(line: Point[], land: GradeLand, high: boolean): Grade {
-  const climb = high ? "arches" : "bank", deck = (c: Point) => land.viaduct?.(c.x, c.y) === "deck";
-  // read with the tile of the deck it comes to: its last ramp may touch it
-  const before = deck(line[0]) ? [] : deckBeside(line.slice(0, 1), deck), after = line.length === 1 && before.length || deck(line[line.length - 1]) ? [] : deckBeside(line.slice(-1), deck);
-  const all = [...before, ...line, ...after], read = readCells(true, all, land, true, high, climb), found = solve(true, read);
-  if (found) {
-    const made = finish(all, all, read, found, land, high, true, true);
-    return { ...made, levels: made.levels.slice(before.length, before.length + line.length), viaduct: true };
-  }
-  const room = roomFor(true, all, land, high, climb), missing = room?.missing.filter((c) => !deck(c)) ?? [];
-  return { levels: [], ramps: [], change: [], bridges: [], refused: missing.length ? "viaduct_room" : "viaduct_steep", viaduct: true, ...(missing.length ? { room: { ...room!, missing } } : {}) };
-}
-
-/** The tile of a deck beside one of `cells`. */
-export const deckBeside = (cells: Point[], deck: (c: Point) => boolean): Point[] =>
-  cells.flatMap((c) => SIDES.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }))).filter(deck).slice(0, 1);
-
 /** The levels found, as what is to be laid and moved. */
-export function finish(cells: Point[], line: Point[], read: Cell[], found: { level: number; phase: number }[], land: GradeLand, high: boolean, climbs = false, rail = false, off: { at: Point; level: number; ground: number }[] = []): Grade {
+export function finish(cells: Point[], line: Point[], read: Cell[], found: { level: number; phase: number }[], land: GradeLand, high: boolean, rail = false, off: { at: Point; level: number; ground: number }[] = []): Grade {
   const n = line.length;
   const levels = found.map((f) => f.level), ramps: Ramp[] = [], bridges: Point[] = [], change: Change[] = [];
   const moved: { x: number; y: number; lo: number; hi: number; far?: number }[] = [], kept = new Set(cells.map((c) => tileKey(c.x, c.y)));
@@ -132,7 +114,7 @@ export function finish(cells: Point[], line: Point[], read: Cell[], found: { lev
       const climbs = f.phase === UP_LOW || f.phase === UP_HIGH, up = WAYS[climbs ? `${dx},${dy}` : `${-dx},${-dy}`];
       ramps.push({ x: c.at.x, y: c.at.y, half: f.phase === UP_LOW || f.phase === DOWN_LOW ? "low" : "high", up });
     }
-    if (isBridge(c, f.level, i === 0 || i === n - 1, f.phase)) bridges.push(c.at);
+    if (isBridge(c, f.level, i === 0 || i === n - 1)) bridges.push(c.at);
     else if (!c.water && (!c.held || c.fixed !== undefined)) put(c.at, f.level, f.phase === UP_HIGH || f.phase === DOWN_HIGH ? f.level + 1 : f.level, c.ground);
   });
   // the sides of a wide street
@@ -162,9 +144,9 @@ export function finish(cells: Point[], line: Point[], read: Cell[], found: { lev
     put(o.at, o.level, o.level, o.ground);
   }
   // the arches of a high line are looked at from the near side: no earth is heaped up there
-  const open = high || climbs ? nearSide(line) : undefined;
+  const open = high ? nearSide(line) : undefined;
   const out: Grade = { levels, ramps, bridges, change: [...change, ...shoulders(moved, kept, land, MAX_CUT, open)] };
-  if (!high && !climbs) return out;
+  if (!high) return out;
   const at = new Map(cells.map((c, i) => [tileKey(c.x, c.y), levels[i]]));
   return { ...out, decks: bridges.map((b) => ({ ...b, level: at.get(tileKey(b.x, b.y))! })).filter((b) => high || b.level - land.level(b.x, b.y) >= HIGH_DECK), freed: line.filter((c, i) => !read[i].held && land.line(c.x, c.y)) };
 }

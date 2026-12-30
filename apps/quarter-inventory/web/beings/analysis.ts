@@ -1,6 +1,5 @@
 /** The inhabitants, animals, carriers, boats and trains the game draws. Pure. */
 import { tradeOf } from "@iso-engine/game/people/trades.ts";
-import { CRAFTS } from "@iso-engine/game/water/sailing.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { type Trade, TRADES } from "@iso-engine/asset/isoLife/living/people.ts";
 import { type Beast, BEASTS } from "@iso-engine/asset/isoLife/living/animals.ts";
@@ -26,7 +25,6 @@ export function beings(rules: Rules): Thing[] {
   });
   const veh = (id: string, name: string, age: number, group: string, text: string, items: string[] = []) => thing({ id: `etre:${id}`, name, group, age, text: [text], items, pics: [{ sheet: `life_veh_${id}`, label: `veh_${id}` }] });
   const boats = [
-    ...CRAFTS.map((c) => veh(c.id, c.name, c.age, "Bateaux", `Bateau du joueur, cale de ${c.hold}.${c.id === "voilier" ? " Porte aussi des marchandises." : ""}`, c.cost.map((s) => s.id))),
     ...BOATS.map(([id, name, age]) => veh(id, name, age, "Bateaux", "Porte les marchandises sur l’eau.")),
   ];
   const gear = [...new Set(rules.settings.carriers?.flatMap((c) => c.cost.map((s) => s.id)) ?? [])];

@@ -2326,17 +2326,6 @@
       "outpost": { "seed": 7, "size": "small" }
     }
   ],
-  "links": [
-    {
-      "id": "boat",
-      "name": "Bateau",
-      "cost": [{ "id": "plank", "n": 3 }],
-      "load": 30,
-      "tripSeconds": 5,
-      "needs": "pont_pierre",
-      "water": true
-    }
-  ],
   "townLevels": [
     {
       "id": 1,

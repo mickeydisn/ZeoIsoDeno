@@ -50,14 +50,6 @@ function biggestLoad(kind: PathTile): number {
   return most;
 }
 
-Deno.test("chains: on rail a carrier takes four times its load", () => {
-  const onFoot = biggestLoad("earth"), onRail = biggestLoad("rail");
-  assert(onFoot > 0, "nothing was carried");
-  // the mill holds 12 of each: the load on rail is also limited by the room there
-  assertEquals(onRail, Math.min(onFoot * R.settings.pathKinds.rail.load!, R.builds.find((b) => b.id === "kiln")!.workshop!.inCap));
-  assert(onRail > onFoot, `rail ${onRail}, earth ${onFoot}`);
-});
-
 Deno.test("chains: a crowded path is told as a jam by the flow view", () => {
   const set = R.settings;
   const narrow: Rules = { ...R, settings: { ...set, pathKinds: { ...set.pathKinds, earth: { speed: 1, cap: 5 } } } };

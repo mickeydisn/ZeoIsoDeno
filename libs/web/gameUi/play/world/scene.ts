@@ -157,9 +157,6 @@ export interface ScenePlayer {
   goTop(): void;
   /** The body and the colours chosen in "Nouvelle partie". */
   dress(species: string, suit: string, accent: string): void;
-  /** Every frame: the boat under it, read in the state (null: no game played). Aboard, it moves on water only. */
-  sail(s: GameState | null): void;
-  ashore(): void;
 }
 
 /** The view: from the screen to the ground and back. */

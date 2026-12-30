@@ -8,7 +8,6 @@ import { KITS4_PALETTE, observatoryStage } from "../../kits/quarters/kits4New.ts
 import { MONUMENTS, MONUMENTS_MATERIALS, MONUMENTS_PALETTE, monumentStage } from "../../kits/town/monuments.ts";
 import { PALETTE } from "../../kits/research/researchTools.ts";
 import type { ColoredFace, Vec3 } from "../../types.ts";
-import { STAGED_MODELS as VIADUCTS } from "./viaduct.ts";
 
 interface Works {
   w: number;
@@ -43,7 +42,6 @@ export function monumentPicture(id: string, w: number): ColoredFace[] | null {
 
 /** How many stages have their picture, by model. */
 export const STAGED: Readonly<Record<string, number>> = {
-  ...Object.fromEntries(VIADUCTS.map((id) => [id, 3])),
   ...Object.fromEntries(Object.entries(DRAWN).map(([id, works]) => [id, works.count])),
 };
 

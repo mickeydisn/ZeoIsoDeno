@@ -10,7 +10,6 @@ import { assert, assertEquals } from "@std/assert";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { CRAFTS } from "@iso-engine/game/water/sailing.ts";
 import type { Action, Rules, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { reachAt } from "./reach.ts";
@@ -79,7 +78,6 @@ Deno.test("real costs: what a build, a path or a boat asks can be had when it op
   };
   for (const b of rules.builds.filter((b) => !b.tableOf)) check(b.id, b.age, [...b.cost, ...(b.stages ?? []).flatMap((s) => s.cost), ...(b.workshop?.in ?? [])]);
   for (const [kind, d] of Object.entries(rules.settings.pathKinds)) check(kind, d.age ?? 1, [...(d.item ? [{ id: d.item, n: 1 }] : []), ...(d.also ?? [])]);
-  for (const b of CRAFTS) check(b.id, b.age, b.cost);
   assertEquals(lack, []);
   assertEquals(rules.unlocks.filter((u) => !ages.at(-1)!.unlocks.has(u.id)).map((u) => u.id), []);
 });

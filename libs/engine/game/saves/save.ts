@@ -10,7 +10,6 @@ import { isObject, isNum } from "../../core/json.ts";
 import type { PathTile } from "../types.ts";
 import { cleanConf } from "../conf.ts";
 import { emptyInventory } from "../goods/inventory.ts";
-import { cleanSail } from "../water/sailing.ts";
 import { cleanMono } from "../mono/actions.ts";
 import { loadMachines } from "./machines.ts";
 import { STATE_VERSION } from "../state.ts";
@@ -52,12 +51,10 @@ const SPLIT_9: Split[] = [
   ["verrerie", "lavoir_sable", { book: 5 }, true], ["verrerie", "saunerie", { book: 5 }, true],
   ["caisses", "entrepot_tri", { chart: 10 }], ["caisses", "poulies", { chart: 5 }],
   ["conserves", "fromagerie", { chart: 10 }],
-  ["caravane", "port", { chart: 13 }],
   ["ville_pierre", "immeuble_angle", { blueprint: 8 }], ["ville_pierre", "kiosque", { blueprint: 6 }], ["ville_pierre", "affiches", { blueprint: 4 }], ["ville_pierre", "terrasse", { blueprint: 3 }],
   ["vapeur", "tuyauterie", { blueprint: 3 }, true], ["vapeur", "chaudronnerie", { blueprint: 3 }, true],
   ["machines_outils", "scierie_vapeur", { blueprint: 8 }],
   ["conserverie", "moulin_vapeur", { dispatch: 10 }, true],
-  ["locomotive", "gare", { dispatch: 15 }],
   ["fil", "dynamos", { dispatch: 7 }], ["fil", "aimants", { dispatch: 4 }],
   ["electricite", "poteaux", { dispatch: 10 }],
   ["radio", "studio", { dispatch: 10 }],
@@ -403,7 +400,6 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
     ...(isObject(r.mono) ? { mono: cleanMono(r.mono) } : {}),
-    ...(isObject(r.sail) ? { sail: cleanSail(r.sail) } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),

@@ -47,7 +47,6 @@ import { canal } from "./water/canal.ts";
 import { repave } from "./streets/repave.ts";
 import { paths } from "./roads/paths.ts";
 import { cancelRoad, orderRoad } from "./roads/works.ts";
-import { embark, land } from "./water/sailing.ts";
 import { monoAction } from "./mono/actions.ts";
 import { moveMonument } from "./sites/move.ts";
 import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research/research.ts";
@@ -350,12 +349,6 @@ function handle(c: Ctx, a: Action) {
       return takeSkill(c, a.id);
     case "mono": {
       const no = monoAction(c, a);
-      if (no) throw new Refusal(no.code, no.vars);
-      return;
-    }
-    case "embark":
-    case "land": {
-      const no = a.type === "embark" ? embark(c) : land(c);
       if (no) throw new Refusal(no.code, no.vars);
       return;
     }

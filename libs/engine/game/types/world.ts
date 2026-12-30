@@ -65,7 +65,6 @@ export interface LinkDef {
   tripSeconds: number;
   /** A research id. */
   needs?: string;
-  water?: true;
 }
 
 /** Level `id` of a town: what the links must bring to reach it (level 1: paid to found it), its pace and its stock cap. */
@@ -276,8 +275,6 @@ export type WorldEvent =
   | { type: "townRank"; id: number; rank: number }
   | { type: "linked"; id: number }
   | { type: "linkArrived"; id: number; item: string; n: number; to: number }
-  | { type: "linkCut"; id: number }
-  | { type: "linkOpen"; id: number }
   | { type: "unlinked"; id: number }
   | { type: "launching"; seconds: number }
   | { type: "launched"; time: number }

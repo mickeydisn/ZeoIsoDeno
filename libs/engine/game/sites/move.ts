@@ -15,7 +15,6 @@ import { small } from "../french.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
 import { stow } from "./takeDown.ts";
 import type { Action, BuildDef, Citizen, GameState, Placed, Point, Rules } from "../types.ts";
-import { spanned, standing } from "../water/viaduct.ts";
 import { release } from "../people/leaving.ts";
 import { monoTaken } from "../mono/look.ts";
 
@@ -67,7 +66,7 @@ export function moveMonument(c: Ctx, a: Extract<Action, { type: "moveMonument" }
   if (!cells.every((k) => revealed(s, rules, k.x, k.y))) throw new Refusal("in_fog");
   const taken = new Set(others.flatMap((q) => q.cells.map((k) => tileKey(k.x, k.y))));
   if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)] || monoTaken(s).has(tileKey(k.x, k.y)))) throw new Refusal("ground_taken");
-  const blocked = siteRefused(c.view, c.view ? standing(rules, def.id, cells, c.view) : cells);
+  const blocked = siteRefused(c.view, cells);
   if (blocked) throw new Refusal(blocked);
   const plot = c.view?.plot?.(cells, { ...s, placed: others }, a.r);
   if (plot?.refused) throw new Refusal(plot.refused, { gap: plot.gap, allowed: plot.allowed });
@@ -76,9 +75,6 @@ export function moveMonument(c: Ctx, a: Extract<Action, { type: "moveMonument" }
   }
   const old = p.cells;
   Object.assign(p, { x: a.x, y: a.y, r: ((Math.round(a.r) % 4) + 4) % 4, cells });
-  const over = c.view && spanned(rules, def.id, cells, s, c.view);
-  if (over) p.over = over;
-  else delete p.over;
   clearGround(s, c.view, cells);
   if (plot) keepGrade(s, plot);
   if (a.back && a.earth?.every(([x, y]) => finite(x, y))) giveBack(s, a.earth);

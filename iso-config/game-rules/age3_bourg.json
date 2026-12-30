@@ -132,25 +132,6 @@
   ],
   "builds": [
     {
-      "id": "shipyard",
-      "tags": ["shore"],
-      "name": "Chantier naval",
-      "building": "chantier_naval",
-      "look": "chantier_naval",
-      "role": "decor",
-      "age": 3,
-      "seconds": 6,
-      "cost": [
-        { "id": "plank", "n": 20 },
-        { "id": "rope", "n": 8 },
-        { "id": "cooked_fish", "n": 6 },
-        { "id": "smoked_fish", "n": 6 }
-      ],
-      "needWater": true,
-      "max": 1,
-      "hidden": true
-    },
-    {
       "id": "carter3",
       "name": "Charretier",
       "building": "relais",
@@ -1378,24 +1359,6 @@
             "branch": "plants"
           },
           {
-            "id": "shipyard",
-            "name": "Chantier naval",
-            "text": "Se pose au bord de l’eau : les barques sortent plus loin.",
-            "cost": [
-              { "id": "plank", "n": 20 },
-              { "id": "rope", "n": 8 },
-              { "id": "cooked_fish", "n": 6 },
-              { "id": "smoked_fish", "n": 6 }
-            ],
-            "seconds": 20,
-            "unlock": "chantier_naval",
-            "gives": { "work": { "build": "shipyard" } },
-            "role": "bonus",
-            "most": 1,
-            "bonus": [{ "on": "yield", "n": 15, "for": ["hunt"] }],
-            "near": "water"
-          },
-          {
             "id": "sharp3",
             "name": "Affûtoir",
             "text": "Des lames toujours neuves : tous les métiers du camp vont plus vite.",
@@ -1673,16 +1636,6 @@
     }
   ],
   "unlocks": [
-    {
-      "id": "chantier_naval",
-      "name": "Le chantier naval",
-      "text": "Les bateaux coûtent moitié prix.",
-      "cost": [{ "id": "tablet", "n": 4 }],
-      "needs": ["fumoir_poisson", "grand_scriptorium"],
-      "age": 3,
-      "seconds": 3,
-      "effects": { "builds": ["shipyard"] }
-    },
     {
       "id": "cuivre",
       "name": "Le cuivre",

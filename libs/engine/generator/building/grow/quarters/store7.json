@@ -16,7 +16,6 @@
     "robotbay7": { "age": 7, "w": 3, "d": 4, "tall": 5, "how": "hall", "roof": "hangar7", "head": 4, "gives": "porters" },
     "robottank7": { "age": 7, "w": 3, "d": 4, "tall": 5, "how": "hall", "roof": "sphere7", "head": 4, "gives": "porters" },
     "lounge7": { "age": 7, "w": 3, "d": 3, "tall": 7, "how": "hall", "gives": "seats", "plain": 1, "roof": "hangar7", "only": "Turn", "tower": { "hangar7": { "at": 0 }, "sphere7": { "at": 0 }, "hive7": { "at": 0 } } },
-    "airport": { "age": 7, "w": 6, "d": 6, "tall": 6, "gives": "link" },
     "apron7": { "age": 7, "w": 4, "d": 4, "tall": 1, "gives": "seats" },
     "thing7": { "age": 7, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
   },

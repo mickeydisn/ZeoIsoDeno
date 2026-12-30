@@ -381,23 +381,6 @@
       "hidden": true
     },
     {
-      "id": "airport",
-      "name": "Aéroport",
-      "building": "aeroport",
-      "look": "aeroport",
-      "role": "depot",
-      "capacity": 6000,
-      "age": 7,
-      "seconds": 25,
-      "cost": [
-        { "id": "cutstone", "n": 60 },
-        { "id": "steel", "n": 30 },
-        { "id": "alloy", "n": 20 },
-        { "id": "plastic", "n": 20 }
-      ],
-      "hidden": true
-    },
-    {
       "id": "tower",
       "name": "Immeuble",
       "building": "immeuble",
@@ -837,7 +820,7 @@
       "building": "campement_a",
       "look": "hutte_a",
       "age": 7,
-      "name": "Le port du ciel",
+      "name": "Les magasins du ciel",
       "text": "l’âge n’avait pas de réserve pour ses pièces",
       "role": "other",
       "seconds": 25,
@@ -850,7 +833,7 @@
         "kinds": [
           {
             "id": "apron7",
-            "name": "Tarmac",
+            "name": "Grande dalle",
             "text": "Une grande dalle : elle fait de la place.",
             "cost": [{ "n": 20, "id": "cutstone" }, { "n": 4, "id": "steel" }],
             "seconds": 20,
@@ -859,7 +842,7 @@
           },
           {
             "id": "hangar7",
-            "name": "Hangar des pièces",
+            "name": "Halle des pièces",
             "text": "3 000 places pour la coque, les moteurs et les alliages.",
             "cost": [{ "n": 16, "id": "steel" }, { "n": 8, "id": "glass" }],
             "seconds": 20,
@@ -905,25 +888,9 @@
             "bonus": [{ "on": "carry", "n": 50 }]
           },
           {
-            "id": "airport",
-            "name": "Aéroport",
-            "text": "Il ouvre les liaisons en avion.",
-            "cost": [
-              { "id": "cutstone", "n": 60 },
-              { "id": "steel", "n": 30 },
-              { "id": "alloy", "n": 20 },
-              { "id": "plastic", "n": 20 }
-            ],
-            "seconds": 20,
-            "unlock": "avion",
-            "gives": { "work": { "build": "airport" } },
-            "role": "key",
-            "most": 1
-          },
-          {
             "id": "lounge7",
-            "name": "Salon des pilotes",
-            "text": "On s’y repose entre deux vols.",
+            "name": "Salon des équipes",
+            "text": "On s’y repose entre deux tournées.",
             "cost": [{ "n": 8, "id": "brick" }, { "n": 4, "id": "plastic" }],
             "seconds": 20,
             "seats": { "n": 5, "does": ["sit", "rest", "eat"] },
@@ -931,7 +898,7 @@
           },
           {
             "id": "thing7",
-            "name": "Balises et manches à air",
+            "name": "Balises et mâts",
             "text": "Le décor de l’âge.",
             "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }],
             "seconds": 20,
@@ -1429,7 +1396,7 @@
     {
       "id": "m_portciel",
       "line": "minute",
-      "text": "Recherche « Le port du ciel » : les pièces de la fusée prennent de la place.",
+      "text": "Recherche « Les magasins du ciel » : les pièces de la fusée prennent de la place.",
       "when": { "type": "grown", "build": "grow_store7", "n": 1 },
       "next": "m_oil_res"
     },
@@ -1569,17 +1536,6 @@
       "needs": ["alliages"]
     },
     {
-      "id": "avion",
-      "name": "L'avion",
-      "text": "Un aéroport et ses hangars : une grande réserve de plus.",
-      "cost": [{ "id": "chip", "n": 15 }],
-      "age": 7,
-      "seconds": 3,
-      "effects": { "builds": ["airport"] },
-      "needs": ["alliages"],
-      "stage": { "build": "launchpad", "n": 3 }
-    },
-    {
       "id": "coque",
       "name": "La coque",
       "text": "La peau de la fusée, plaque après plaque.",
@@ -1650,7 +1606,7 @@
     },
     {
       "id": "port_ciel",
-      "name": "Le port du ciel",
+      "name": "Les magasins du ciel",
       "text": "De la place pour les pièces de la fusée.",
       "cost": [{ "n": 8, "id": "tape" }],
       "needs": ["cite_fusee"],
@@ -1689,16 +1645,6 @@
     "item_use_brushcutter": "Coupe les plantes 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
     "item_use_concrete": "Routes d’asphalte, et parpaings à la place de la pierre taillée."
   },
-  "links": [
-    {
-      "id": "plane",
-      "name": "Avion",
-      "cost": [{ "id": "alloy", "n": 1 }],
-      "load": 60,
-      "tripSeconds": 0.5,
-      "needs": "avion"
-    }
-  ],
   "launch": {
     "seconds": 30,
     "needs": [

@@ -41,8 +41,7 @@ const SIDES: [Way, number, number][] = [["NE", 1, 0], ["NW", 0, 1], ["SW", -1, 0
 const fixed = (land: GradeLand, x: number, y: number): boolean => land.built(x, y) || !!land.line(x, y);
 
 /**
- * The plot of a building on `cells`, its front to the side of turn `r`. Water under it is refused by the ground itself, but for
- * the great viaduct: its tiles on the river stay as they are, the others are graded.
+ * The plot of a building on `cells`, its front to the side of turn `r`. Water under it is refused by the ground itself.
  */
 export function gradePlot(all: Point[], land: GradeLand, opts: { r?: number } = {}): Plot {
   const own = new Set(all.map((c) => tileKey(c.x, c.y))), banks = all.filter((c) => !land.water(c.x, c.y)), cells = banks.length ? banks : all;

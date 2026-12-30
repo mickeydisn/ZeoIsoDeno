@@ -8,7 +8,6 @@ import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { launchMissing, launchNeeds, padRoom } from "@iso-engine/game/goals/ending.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import type { Action, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
-import { isViaduct } from "./viaductText.ts";
 import { extrasLines } from "./extrasInfo.ts";
 import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 
@@ -67,5 +66,5 @@ export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action
 /** A building with something to show here, even without a post or a store. */
 export const hasExtras = (rules: Rules, build: string): boolean => {
   const d = rules.builds.find((b) => b.id === build);
-  return !!d && !!(isViaduct(rules, build) || d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay" || d.role === "launchpad");
+  return !!d && !!(d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay" || d.role === "launchpad");
 };

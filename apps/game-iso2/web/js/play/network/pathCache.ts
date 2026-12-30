@@ -6,8 +6,6 @@
 import type { SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import { builtTiles } from "../../../../../../libs/engine/game/sites/built.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
-import { viaductParts } from "../../../../../../libs/engine/game/water/viaduct.ts";
-import { archTiles } from "../things/viaductThings.ts";
 import { courtsOf, openGround } from "./courtSides.ts";
 import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
@@ -51,8 +49,6 @@ export class PathCache {
       builtTiles(s.placed),
       courtsOf(s, land),
       openGround(s),
-      viaductParts(s),
-      archTiles(s),
       new Map([...ramps].map(([k, r]) => [k, r.up * 2 + r.half])),
     ];
     changed.push(...maps.map((m, i) => {

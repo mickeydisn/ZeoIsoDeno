@@ -12,7 +12,6 @@ import { orePicture, regrowPicture } from "../asset/isoLife/land/nature.ts";
 import { plantPicture } from "../asset/isoLife/land/trees.ts";
 import { WILD_KINDS } from "../game/day/nourriture.ts";
 import { drawnLabels, vehicleLabel } from "./drawnLabels.ts";
-import { CRAFTS } from "../game/water/sailing.ts";
 import { tradeOf } from "../game/people/trades.ts";
 import type { Rules } from "../game/types.ts";
 import { tilesOf } from "../generator/building/assets/model.ts";
@@ -141,7 +140,6 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
   for (const kind of WILD_KINDS) for (const g of BEAST_GESTURES) need(`beast_${DRAWN_AS[kind] ?? kind}_${g}`, `wild herds (${kind})`);
 
   // ---- what the game draws whatever the file: each label its code can choose
-  for (const c of CRAFTS) need(vehicleLabel(c.id), `boat "${c.name}" (game code)`);
   for (const [label, from] of drawnLabels(rules)) need(label, from);
   return out;
 }

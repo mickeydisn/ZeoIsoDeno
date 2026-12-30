@@ -22,18 +22,13 @@
     "cold6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "deck6", "gives": "room", "from": "coldroom" },
     "vault6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 3.5, "how": "hall", "gives": "room", "from": "batteryworks, crystalgrower", "roof": "dock5", "tower": { "dock5": { "at": 3 } }, "only": "Turn" },
     "silo6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "drum6", "gives": "room", "from": "steammill" },
-    "freight6": { "age": 5, "opens": 6, "w": 3, "d": 7, "tall": 3.5, "how": "hall", "roof": "bay6", "head": 7, "gives": "room", "from": "station, wagonworks" },
     "bay6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 6.5, "how": "hall", "plain": 1, "gives": "room" },
     "robot6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "porters", "from": "beltarm" },
     "gadget6": { "age": 5, "opens": 6, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
-    "port": { "age": 5, "opens": 5, "w": 4, "d": 4, "tall": 2.5, "gives": "room" },
     "caravanserai": { "age": 5, "opens": 5, "w": 4, "d": 4, "tall": 2, "gives": "porters" },
-    "viaduct": { "age": 5, "opens": 6, "w": 5, "d": 5, "tall": 3, "gives": "porters" },
-    "station": { "age": 5, "opens": 6, "w": 4, "d": 4, "tall": 4, "gives": "room" },
     "crane5": { "age": 5, "opens": 5, "w": 2, "d": 2, "tall": 2, "gives": "thing" },
     "silos6": { "age": 5, "opens": 6, "w": 4, "d": 3, "tall": 5.5, "gives": "room" },
-    "cool6": { "age": 5, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "thing" },
-    "signal6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 3, "gives": "thing" }
+    "cool6": { "age": 5, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "thing" }
   },
   "album": 6,
   "ground": 5,
@@ -46,7 +41,6 @@
     "trade": { "kit": "tradepost5_trade" },
     "crane5": { "kit": "craft5_crane" },
     "silos6": { "kit": "craft6_silos", "album": 6 },
-    "cool6": { "kit": "craft6_cool", "album": 6 },
-    "signal6": { "kit": "craft6_signal" }
+    "cool6": { "kit": "craft6_cool", "album": 6 }
   }
 }

@@ -29,9 +29,9 @@ Deno.test("every need exists, is not of a later age, and the tree has no circle"
 Deno.test("the buildings the split researches opened still have theirs; the pure decorations have none", () => {
   const builds = [
     "fisher", "fish_smoker", "fishing_quay", "pen_fence", "kiln", "grinder", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable",
-    "forge", "framer", "sandwasher", "saltworks", "glassworks", "pulleyworks", "crateworks", "sortinghouse", "stoneware", "dairy", "port", "caravanserai",
+    "forge", "framer", "sandwasher", "saltworks", "glassworks", "pulleyworks", "crateworks", "sortinghouse", "stoneware", "dairy", "caravanserai",
     "townblock", "cornerblock", "kiosk", "postercolumn", "cafetables", "pipeworks", "boilershop", "steamengine", "toolroom", "steamsaw",
-    "cannery", "steammill", "locoworks", "station", "wiremill", "magnetworks", "dynamoworks", "powerplant", "pole", "bulbworks", "radiolab", "tapeworks",
+    "cannery", "steammill", "wiremill", "magnetworks", "dynamoworks", "powerplant", "pole", "bulbworks", "radiolab", "tapeworks",
     "batteryworks", "coldroom", "oilwell", "refinery", "circuitfab", "chiplab", "engineworks", "fuelplant",
   ];
   assertEquals(builds.filter((b) => !opener(b)), []);

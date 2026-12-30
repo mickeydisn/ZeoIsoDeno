@@ -7,7 +7,6 @@ import { hasExtras, padGoods } from "../../build/buildingExtras.ts";
 import { hasWindow } from "../../windows/machine.ts";
 import { gameStore } from "../../games/packedStore.ts";
 import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys } from "../../games/settings.ts";
-import { boardBoat } from "../tools/boarding.ts";
 import { COMMANDS } from "./commands.ts";
 import { hovered } from "../context.ts";
 import { buildingAt } from "@iso-engine/game/growing/parts.ts";
@@ -131,12 +130,6 @@ export class Controls {
     else if (this.altAlone) this.turnDetails();
     this.altAlone = false;
     return true;
-  }
-
-  /** The boat key: gets in or off a boat beside the player. */
-  board(): void {
-    const s = this.play.session, tell = (text: string) => this.play.screen.hud.message(text, "info");
-    if (s) boardBoat(this.play.scene, s, tell);
   }
 
   /** A building not built yet (not a wreck to search, not a piece of another): a click opens its window. */

@@ -25,15 +25,6 @@
     ],
     "townTransport": false,
     "pathKinds": {
-      "rail": {
-        "speed": 3,
-        "load": 4,
-        "item": "rail",
-        "n": 1,
-        "age": 5,
-        "needs": "rail_mine",
-        "name": "Rails"
-      },
       "strap": {
         "speed": 1,
         "item": "iron_ingot",
@@ -57,7 +48,6 @@
     { "id": "boiler_part", "name": "Chaudière", "stack": 20, "color": "#7A5A52" },
     { "id": "piston", "name": "Piston", "stack": 20, "color": "#98A2AD" },
     { "id": "machine_part", "name": "Pièce de machine", "stack": 20, "color": "#5E7388" },
-    { "id": "rail", "name": "Rail", "stack": 20, "color": "#6B6F78" },
     { "id": "blueprint", "name": "Plan de machine", "stack": 20, "color": "#4E7FB5" }
   ],
   "recipes": [
@@ -229,25 +219,6 @@
       "hidden": true
     },
     {
-      "id": "port",
-      "tags": ["shore"],
-      "name": "Port",
-      "building": "port",
-      "look": "port",
-      "role": "depot",
-      "capacity": 3000,
-      "age": 5,
-      "seconds": 15,
-      "cost": [
-        { "id": "beam", "n": 20 },
-        { "id": "cutstone", "n": 20 },
-        { "id": "crate", "n": 8 },
-        { "id": "pulley", "n": 4 }
-      ],
-      "needWater": true,
-      "hidden": true
-    },
-    {
       "id": "caravanserai",
       "tags": ["market"],
       "name": "Caravansérail",
@@ -303,7 +274,7 @@
         { "id": "brick", "n": 80 },
         { "id": "steel", "n": 40 },
         { "id": "gear", "n": 40 },
-        { "id": "rail", "n": 40 },
+        { "id": "iron_ingot", "n": 40 },
         { "id": "machine_part", "n": 24 }
       ],
       "max": 1,
@@ -334,8 +305,8 @@
           "families": 16
         },
         {
-          "name": "Rails et treuils",
-          "cost": [{ "n": 40, "id": "rail" }, { "n": 24, "id": "machine_part" }],
+          "name": "Treuils",
+          "cost": [{ "n": 40, "id": "iron_ingot" }, { "n": 24, "id": "machine_part" }],
           "families": 16
         }
       ],
@@ -552,32 +523,6 @@
       "hidden": true
     },
     {
-      "id": "railmill",
-      "tags": ["smoke"],
-      "name": "Laminoir",
-      "building": "laminoir",
-      "look": "laminoir",
-      "role": "workshop",
-      "age": 5,
-      "seconds": 8,
-      "cost": [
-        { "id": "brick", "n": 40 },
-        { "id": "steel", "n": 20 },
-        { "id": "gear", "n": 10 },
-        { "id": "pipe", "n": 8 }
-      ],
-      "places": 2,
-      "workshop": {
-        "in": [{ "id": "steel", "n": 2 }, { "id": "tar", "n": 1 }],
-        "out": [{ "id": "rail", "n": 4 }],
-        "seconds": 15,
-        "inCap": 12,
-        "outCap": 8
-      },
-      "power": { "needs": 2, "grid": "steam" },
-      "hidden": true
-    },
-    {
       "id": "brickhouse",
       "name": "Maison de brique",
       "building": "maison_brique",
@@ -776,22 +721,6 @@
             "seconds": 45,
             "unlock": "fonderie",
             "gives": { "work": { "build": "steamfoundry" } },
-            "branch": "metal",
-            "asks": ["engine5"]
-          },
-          {
-            "id": "rail5",
-            "name": "Laminoir",
-            "text": "Laminoir : chaque atelier de plus donne une place de travail de plus.",
-            "cost": [
-              { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 20 },
-              { "id": "gear", "n": 10 },
-              { "id": "pipe", "n": 8 }
-            ],
-            "seconds": 45,
-            "unlock": "rail_mine",
-            "gives": { "work": { "build": "railmill" } },
             "branch": "metal",
             "asks": ["engine5"]
           },
@@ -2186,7 +2115,7 @@
               { "id": "brick", "n": 80 },
               { "id": "steel", "n": 40 },
               { "id": "gear", "n": 40 },
-              { "id": "rail", "n": 40 },
+              { "id": "iron_ingot", "n": 40 },
               { "id": "machine_part", "n": 24 }
             ],
             "seconds": 20,
@@ -2258,8 +2187,8 @@
           },
           {
             "id": "dock5",
-            "name": "Halle à quais",
-            "text": "Une halle de brique et ses quais : 1200 pièces (20 piles) de plus pour les choses de l’âge 5. Deux halles voisines se rejoignent.",
+            "name": "Grande halle",
+            "text": "Une grande halle de brique : 1200 pièces (20 piles) de plus pour les choses de l’âge 5. Deux halles voisines se rejoignent.",
             "cost": [{ "id": "brick", "n": 20 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 8 }],
             "seconds": 55,
             "gives": { "capacity": 1200, "storeAge": 5 },
@@ -2305,13 +2234,13 @@
           {
             "id": "iron5",
             "name": "Parc à fers",
-            "text": "Des râteliers pour les rails et les tuyaux : 1800 pièces (30 piles) de plus pour les choses de l’âge 5.",
+            "text": "Des râteliers pour les tuyaux : 1800 pièces (30 piles) de plus pour les choses de l’âge 5.",
             "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 8 }, { "id": "beam", "n": 6 }],
             "seconds": 60,
             "unlock": "piece_iron5",
             "gives": { "capacity": 1800, "storeAge": 5 },
             "branch": "metals",
-            "accepts": ["rail", "pipe"],
+            "accepts": ["pipe"],
             "asks": ["crane5"]
           },
           {
@@ -2381,23 +2310,6 @@
             "role": "court",
             "places": 4,
             "most": 1
-          },
-          {
-            "id": "port",
-            "name": "Port",
-            "text": "Se pose au bord de l’eau : il ouvre les liaisons en bateau.",
-            "cost": [
-              { "id": "beam", "n": 20 },
-              { "id": "cutstone", "n": 20 },
-              { "id": "crate", "n": 8 },
-              { "id": "pulley", "n": 4 }
-            ],
-            "seconds": 20,
-            "unlock": "port",
-            "gives": { "work": { "build": "port" } },
-            "role": "key",
-            "most": 1,
-            "near": "water"
           },
           {
             "id": "caravanserai",
@@ -2515,17 +2427,6 @@
             "role": "bonus",
             "most": 1,
             "bonus": [{ "on": "yield", "n": 20 }]
-          },
-          {
-            "id": "track5",
-            "name": "Voie de mine",
-            "text": "Des wagonnets sur rails : les porteurs emportent plus.",
-            "cost": [{ "n": 10, "id": "rail" }, { "n": 6, "id": "plank" }],
-            "seconds": 20,
-            "unlock": "rail_mine",
-            "role": "bonus",
-            "most": 1,
-            "bonus": [{ "on": "carry", "n": 60 }]
           }
         ]
       }
@@ -2887,13 +2788,6 @@
       "line": "minute",
       "text": "Fabrique 6 pièces de machine.",
       "when": { "type": "produced", "item": "machine_part", "n": 6 },
-      "next": "m_rail"
-    },
-    {
-      "id": "m_rail",
-      "line": "minute",
-      "text": "Recherche « Le rail de mine », puis lamine 20 rails : posés comme un chemin, ils font courir les porteurs.",
-      "when": { "type": "produced", "item": "rail", "n": 20 },
       "next": "m_forge_res"
     },
     {
@@ -2914,14 +2808,7 @@
       "id": "l_gear",
       "line": "long",
       "text": "Que les roues tournent : 8 engrenages par minute.",
-      "when": { "type": "rate", "item": "gear", "perMin": 8 },
-      "next": "l_rail"
-    },
-    {
-      "id": "l_rail",
-      "line": "long",
-      "text": "Des voies partout : 8 rails par minute.",
-      "when": { "type": "rate", "item": "rail", "perMin": 8 }
+      "when": { "type": "rate", "item": "gear", "perMin": 8 }
     },
     {
       "id": "m_poulies_res",
@@ -2940,7 +2827,7 @@
     {
       "id": "m_phare_fin",
       "line": "minute",
-      "text": "Finis le phare : sa machinerie et ses rails. L’allumer ouvre l’âge 6.",
+      "text": "Finis le phare et sa machinerie. L’allumer ouvre l’âge 6.",
       "when": { "type": "grown", "build": "grow_research5", "n": 1, "kind": "lighthouse" }
     }
   ],
@@ -3012,17 +2899,6 @@
       "seconds": 3,
       "effects": { "builds": ["caravanserai"] },
       "needs": ["caisses", "conserves"]
-    },
-    {
-      "id": "port",
-      "name": "Le port",
-      "text": "Un quai et ses hangars : une grande réserve au bord de l'eau.",
-      "cost": [{ "id": "chart", "n": 12 }],
-      "needs": ["caisses", "poulies"],
-      "age": 5,
-      "seconds": 3,
-      "effects": { "builds": ["port"] },
-      "stage": { "build": "lighthouse", "n": 2 }
     },
     {
       "id": "guet",
@@ -3209,16 +3085,6 @@
       "stage": { "build": "lighthouse", "n": 4 }
     },
     {
-      "id": "rail_mine",
-      "name": "Le rail de mine",
-      "text": "Deux lignes de fer : sur les rails, les porteurs vont bien plus vite.",
-      "cost": [{ "id": "blueprint", "n": 20 }],
-      "age": 5,
-      "seconds": 3,
-      "effects": { "builds": ["railmill"] },
-      "needs": ["vapeur"]
-    },
-    {
       "id": "grande_forge",
       "name": "La grande forge",
       "text": "Un feu assez grand pour forger tout un âge.",
@@ -3343,7 +3209,7 @@
     {
       "id": "grands_entrepots",
       "name": "Les grands entrepôts",
-      "text": "De vraies halles à quais autour d’une grue, pour les choses des âges 5 et 6.",
+      "text": "De vraies halles autour d’une grue, pour les choses des âges 5 et 6.",
       "cost": [{ "id": "book", "n": 16 }],
       "needs": ["magasins_cite", "quartier_sciences"],
       "age": 5,

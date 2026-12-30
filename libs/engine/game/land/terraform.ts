@@ -91,7 +91,7 @@ export function planGround(tool: GroundTool, tiles: Point[], land: GradeLand, le
   const refused: Point[] = [], want = new Map<string, { at: Point; from: number; to: number }>();
   for (const at of tiles) {
     const { x, y } = at, key = tileKey(x, y);
-    if (land.water(x, y) || (tool !== "paint" && (land.built(x, y) || land.kept?.(x, y) || land.line(x, y) || land.viaduct?.(x, y)))) {
+    if (land.water(x, y) || (tool !== "paint" && (land.built(x, y) || land.kept?.(x, y) || land.line(x, y)))) {
       refused.push(at);
       continue;
     }

@@ -5,11 +5,9 @@
  */
 import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/ways/pathBorders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/ways/bridgeLook.ts";
-import { BOAT_LOOKS_AGES, boatOf } from "../game/water/boatWays.ts";
 import type { Outing } from "../game/towns/outings.ts";
 import { PATH_ORDER } from "../game/roads/roads.ts";
 import type { Rules, Stack } from "../game/types.ts";
-import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { voxLabel } from "./castLabels.ts";
 
 // ---------- roads, rails, belts ----------
@@ -44,11 +42,6 @@ export const DECK_MOST = 5;
 export const LONG = 4, HIGH = 2;
 /** The newer families keep their pillars apart, so that a boat goes between them and the deck. */
 export const pillarsApart = (look: string, up: number): boolean => up > 0 && !["wood", "stone", "viaduct", "rope"].includes(look);
-/** The heights of the viaduct's arches that have a picture. */
-const ARCH_LOW = 3, ARCH_HIGH = 9;
-export const archLabel = (k: number, up: number): string => `bridge_arches_${k}_up${Math.max(ARCH_LOW, Math.min(ARCH_HIGH, up))}`;
-export const ARCH_STOP = "bridge_arches_stop";
-export const viaductFoot = (name: string): string => `viaduct_${name}`;
 export const canalLabel = (bank: string, part: "edge" | "in" | "out"): string => `canal_${bank}_${part}`;
 export const CANAL_REEDS = "canal_reeds", WATER_FOAM = "water_foam";
 
@@ -56,7 +49,7 @@ export const vehicleLabel = (id: string): string => `veh_${id}`;
 
 // ---------- carts, robots, effects, outings ----------
 
-export const CART = "veh_charrette", PLANE = "veh_avion", ROBOT = "veh_robot_porteur";
+export const CART = "veh_charrette", ROBOT = "veh_robot_porteur";
 /** The load of a cart: a link's, then one on the road. */
 export const LINK_LOAD = "load_charrette_crate_2", ROAD_LOAD = "load_charrette_crate_1";
 export const goodLabel = (item: string): string => `good_${item}`;
@@ -132,19 +125,12 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   for (const part of ["edge", "in", "out"] as const) add(canalLabel("stone", part), `canal bank, ${part}`);
   add(CANAL_REEDS, "water banks, reeds");
   add(WATER_FOAM, "water banks, foam");
-  if (rules.settings.viaduct) {
-    for (let k = 0; k < 5; k++) for (let up = ARCH_LOW; up <= ARCH_HIGH; up++) add(archLabel(k, up), `viaduct, span ${k + 1}, ${up} up`);
-    add(ARCH_STOP, "viaduct, end stop");
-    for (const name of Object.keys(VIADUCT_FEET)) add(viaductFoot(name), `viaduct, at its foot: ${name}`);
-  }
 
   for (const item of rules.items) {
     if (item.tool) continue;
-    for (const age of BOAT_LOOKS_AGES) add(vehicleLabel(boatOf(age, item.id)), `boat of a water link carrying ${item.id}`);
   }
 
   add(CART, "carts");
-  add(PLANE, "plane link");
   add(ROBOT, "porter robot");
   add(LINK_LOAD, "cart of a link, load");
   add(ROAD_LOAD, "cart on the road, load");

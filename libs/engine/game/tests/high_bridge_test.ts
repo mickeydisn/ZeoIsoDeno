@@ -4,10 +4,9 @@ import { gradeLandOf, gradeLine } from "../land/grade.ts";
 import { parse, serialize } from "../saves/save.ts";
 import { add, count } from "../goods/inventory.ts";
 import { newGame, reduce } from "../state.ts";
-import { makeLink, recheckLinks } from "../towns/towns.ts";
+import { makeLink } from "../towns/towns.ts";
 import type { Ctx } from "../ctx.ts";
 import type { GameState, PathKind, Point, Rules, WorldView } from "../types.ts";
-import { findWaterway, lowBridges } from "../water/waterway.ts";
 import { checkGrade } from "./gradeCheck.ts";
 import { R } from "./hameau.ts";
 import { game, rules as WORLD } from "./worldFixture.ts";
@@ -104,25 +103,3 @@ Deno.test("refused in the player's words, and a game without high bridges has no
   assertEquals(lay({ ...start(), unlocks: [] }, LINE, true).no?.reason, "bridge_high_needs");
 });
 
-Deno.test("a boat passes under a high bridge, not under a low one", () => {
-  const low = lay(start(), LINE, false).s, high = lay(low, LINE, true).s, a = { x: 1, y: -15 }, b = { x: 1, y: 15 };
-  // the river is 4 wide and the bridge crosses all of it
-  assertEquals(findWaterway(a, b, view.navigable!, lowBridges(low), 5), null);
-  assert(findWaterway(a, b, view.navigable!, lowBridges(high), 5));
-});
-
-Deno.test("a link cut by a low bridge opens again when it is raised", () => {
-  const s = game(), channel: WorldView = { navigable: (tiles) => tiles.filter((t) => t.y === 0 && t.x >= 0 && t.x <= 40) };
-  s.towns = [{ id: 1, name: "Port", biome: "coast", x: 40, y: 0, level: 1, stock: [], grows: [], acc: 0 }];
-  s.links = [{ id: 1, a: 1, b: 0, kind: "boat", item: "salt", acc: 0 }];
-  s.bridges["20,0"] = true;
-  const c = { s, rules: { ...WORLD, settings: { ...WORLD.settings, highBridge: rules.settings.highBridge } }, view: channel, events: [] } as unknown as Ctx;
-  recheckLinks(c);
-  assertEquals(s.links[0].cut, true);
-  const def = WORLD.links!.find((l) => l.water)!;
-  s.unlocks.push(def.needs!);
-  assertEquals(makeLink(c, { type: "link", a: 0, b: 1, kind: def.id, item: "salt" })?.code, "bridge_low");
-  s.decks = { "20,0": 3 };
-  recheckLinks(c);
-  assertEquals(s.links[0].cut, undefined);
-});

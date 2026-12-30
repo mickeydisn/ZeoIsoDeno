@@ -2,7 +2,6 @@
 import { vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { DrawList } from "../../../../../../iso-game/page/drawList.ts";
-import { craftOf } from "../../../../../../libs/engine/game/water/sailing.ts";
 import type { GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { harvestRuleFor } from "../../../../../../libs/engine/game/rules/lookup.ts";
 import { gesture } from "../../../../../../libs/engine/game/work/tools.ts";
@@ -56,9 +55,9 @@ export class PlayerBody {
   }
 
   sprite(): SceneSprite {
-    const { pos, dir, moving, running, boat } = this.walk, gesture = boat !== null ? "stand" : moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
+    const { pos, dir, moving, running } = this.walk, gesture = moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
     const round = (v: number) => Math.round(v * 1000) / 1000;
-    const lift = boat === null ? this.deck(pos.x - 0.5, pos.y - 0.5) : 0;
+    const lift = this.deck(pos.x - 0.5, pos.y - 0.5);
     return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: castLabel(`man_astronaut_${gesture}`), x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, ...playerRim(), fps: FPS[gesture] * (moving && running ? 1.3 : 1) };
   }
 
@@ -81,12 +80,5 @@ export class PlayerBody {
     goTop: () => body.parts.view.camera.back(),
     // the astronaut has one drawing: the colours of the suit are not shown in iso
     dress: () => {},
-    sail: (s: GameState | null) => {
-      const craft = craftOf(s?.sail?.aboard);
-      body.walk.boat = craft ? craft.pace : null;
-      const { pos, dir } = body.walk;
-      body.list.set("boat", craft ? [{ kind: "sprite", id: "boat", label: vehicleLabel(craft.id), x: pos.x - 0.5, y: pos.y - 0.5, w: 1, h: 1, dir }] : []);
-    },
-    ashore: () => void (body.walk.boat = null),
   }))(this);
 }

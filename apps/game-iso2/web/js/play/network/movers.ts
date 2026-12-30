@@ -2,13 +2,13 @@
  * What runs between places: carts and the plane of the links, boats on their way of water, the fishers' boats,
  * the porter robots with their loads, the carts of the groups sent away. Pure.
  */
-import { CART, goodLabel, LINK_LOAD, PLANE, ROAD_LOAD, ROBOT, vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
+import { CART, goodLabel, LINK_LOAD, ROAD_LOAD, ROBOT, vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
-import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/water/boatWays.ts";
+import { BoatWays, sailing } from "../../../../../../libs/engine/game/water/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roads/trips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { townTransport } from "../../../../../../libs/engine/game/towns/townTransport.ts";
-import { lowBridges, quayReach } from "../../../../../../libs/engine/game/water/waterway.ts";
+import { lowBridges } from "../../../../../../libs/engine/game/water/waterway.ts";
 import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/machines/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { underDeck } from "./decks.ts";
@@ -19,7 +19,6 @@ import type { Land } from "./paths.ts";
 /** Seconds of a trip of 10 tiles when the rules say nothing. */
 const TRIP = 20;
 /** Levels the plane flies above the land. */
-const PLANE_UP = 5;
 
 /** The point at `t` (0..1) of a line of tiles, and its direction. */
 export function onLine(points: Point[], t: number): { x: number; y: number; dx: number; dy: number } {
@@ -62,7 +61,7 @@ export class Movers {
     const ground = (x: number, y: number) => levelAt(land, x, y);
     // who goes by road takes the deck of a bridge; a boat passes under it
     const road = (x: number, y: number) => ground(x, y) + this.deck(x, y);
-    const boat = (id: string, look: BoatLook | "barque_peche", way: Point[], sail: number, offset: number, item: string | ((back: boolean) => string | undefined)) =>
+    const boat = (id: string, look: "barque_peche", way: Point[], sail: number, offset: number, item: string | ((back: boolean) => string | undefined)) =>
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
         // a long boat turns round off the quay: it keeps half its length from each end of its way
@@ -76,20 +75,11 @@ export class Movers {
     for (const link of townTransport(rules) ? s.links ?? [] : []) {
       const a = place(link.a), b = place(link.b), def = rules.links?.find((l) => l.id === link.kind);
       if (!a || !b) continue;
-      if (def?.water) {
-        const way = this.ways.way(a, b, lowBridges(s), quayReach(s.placed));
-        if (!way || way.length < 2) continue;
-        const count = Math.min(3, Math.max(level(link.a), level(link.b))) + Number(s.placed.some((p) => p.built && p.build === "shipyard"));
-        const look = boatOf(s.age, link.item), sail = way.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - way[i].x, p.y - way[i].y), 0) / BOAT_SPEED[look];
-        for (let i = 0; i < count; i++) boat(`${link.id}:${i}`, look, way, sail, link.id * 5 + (i * 2 * (DWELL + sail)) / count, (back) => back ? link.back : link.item);
-        continue;
-      }
-      const length = Math.hypot(b.x - a.x, b.y - a.y), trip = (def?.tripSeconds ?? TRIP) * Math.max(1, length / 10), plane = /plane/.test(link.kind);
+      const length = Math.hypot(b.x - a.x, b.y - a.y), trip = (def?.tripSeconds ?? TRIP) * Math.max(1, length / 10);
       add(`${link.id}`, (ahead) => {
         const t = time(ahead) + link.id * 7, { back } = shuttleLeg(t, trip), k = shuttle(t, trip);
         const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, way = back ? -1 : 1;
         const dir = heading8((b.x - a.x) * way, (b.y - a.y) * way);
-        if (plane) return { x, y, z: ground(x, y) + PLANE_UP, label: PLANE, dir, fps: 8 };
         return { x, y, z: road(x, y), label: CART, dir, fps: 8, over: [{ label: LINK_LOAD, dx: 0, dy: 0 }] };
       });
     }

@@ -3,7 +3,6 @@
  * place where the rules accept it, so that one click still sets it down.
  */
 import { siteRefused } from "../land/clearing.ts";
-import { standing } from "../water/viaduct.ts";
 import { tileKey } from "../roads/field.ts";
 import { reduce } from "../state.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "../types.ts";
@@ -29,7 +28,7 @@ export function freeSpot(s: GameState, rules: Rules, a: PlaceAction, view?: Worl
   for (const d of SHIFTS) {
     const cells = from.map((c) => ({ x: c.x + d.x, y: c.y + d.y }));
     // the cheap checks first: the rules copy the whole game to answer
-    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || (view && siteRefused(view, standing(rules, a.build, cells, view))) || view?.plot?.(cells, s, a.r).refused) continue;
+    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || (view && siteRefused(view, cells)) || view?.plot?.(cells, s, a.r).refused) continue;
     const moved = { ...a, x: a.x + d.x, y: a.y + d.y, cells };
     const no = reduce(s, moved, rules, view).events.find((e) => e.type === "refused");
     if (!no) return moved;

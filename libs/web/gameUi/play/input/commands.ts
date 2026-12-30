@@ -24,7 +24,6 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   etendre: (p) => p.hand.extend(),
   copier: (p) => p.hand.copyConf(false),
   coller: (p) => p.hand.copyConf(true),
-  bateau: (p) => p.controls.board(),
   sac: (p) => p.screen.hud.togglePanel(),
   production: (p) => p.screen.hud.toggleFlows(),
   journal: (p) => p.screen.hud.toggleJournal(),

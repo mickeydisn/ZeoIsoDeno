@@ -5,7 +5,6 @@
 import { clockOf } from "@iso-engine/game/day/clock.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { bestTool } from "@iso-engine/game/work/tools.ts";
-import { townTransport } from "@iso-engine/game/towns/townTransport.ts";
 import { alertsOf } from "../../messages/alerts.ts";
 import { flowsNow } from "../../messages/flowsNow.ts";
 import { GESTURE_TOOLS, type ToolTiers } from "../../sound/effects/toolHeads.ts";
@@ -49,7 +48,7 @@ export class SoundScape {
     this.sound.setAge(state.age);
     const place = { ...this.around(state, feet.x, feet.y, me), height: Math.max(height, this.sound.high()) };
     this.sound.setPlace(place);
-    this.sound.setLife(this.life(state, rules, place, me, k.season));
+    this.sound.setLife(this.life(state, place, me, k.season));
     this.sound.setTools(this.tools(state, rules));
   }
 
@@ -88,26 +87,16 @@ export class SoundScape {
     this.sound.setMachines(Object.fromEntries(Object.entries(places).map(([kind, at]) => [kind, workshopLoudness(me, at)])));
   }
 
-  /** People and beasts around, and the boats on the water (the player's, and those of the links). */
-  private life(state: GameState, rules: Rules, place: { forest: number; water: number; height: number }, me: { x: number; y: number }, season: number): Life {
+  /** People and beasts around. */
+  private life(state: GameState, place: { forest: number; water: number; height: number }, me: { x: number; y: number }, season: number): Life {
     const near = state.citizens.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) < 16).length;
-    const aboard = state.sail?.aboard;
     const beasts = state.placed.filter((p) => p.built && /pasture|stable|barn|coop|sheepfold|farm/.test(p.build));
-    const boats = { hull: aboard ? 1 : 0, sail: aboard === "voilier" ? 0.8 : 0, paddle: 0, engine: 0 };
-    // the cargo boats of the links pass when there is water around: sails, then paddle wheels, then engines
-    if (place.water > 0 && townTransport(rules) && state.links?.length) {
-      const loud = 0.6 * place.water;
-      if (state.age >= 6) boats.engine = loud;
-      else if (state.age >= 5) boats.paddle = loud;
-      else boats.sail = Math.max(boats.sail, loud);
-    }
     return {
       people: Math.min(1, near / 10),
       cattle: workshopLoudness(me, beasts.flatMap((p) => p.cells[0] ?? [])),
       forest: place.forest,
       water: place.water,
       height: place.height,
-      boats,
       season,
     };
   }

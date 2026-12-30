@@ -1,5 +1,4 @@
 /** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
-import { recheckLinks } from "../towns/towns.ts";
 import { builtTiles } from "../sites/built.ts";
 import { beltStroke } from "../machines/belts.ts";
 import { finite, give, Refusal, spend } from "../common.ts";
@@ -14,7 +13,6 @@ import { say } from "../rules.ts";
 import { unused, used } from "../goods/stats.ts";
 import { addTo } from "../goods/piles.ts";
 import { bridgeLimit } from "../research/effects.ts";
-import { stepViaducts, viaductParts } from "../water/viaduct.ts";
 import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "../types.ts";
 
 // ---------- paths ----------
@@ -60,8 +58,6 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     if (!tall || !c.view?.grade || isBelt(kind)) throw new Refusal("unknown");
     if (tall.needs && !s.unlocks.includes(tall.needs)) throw new Refusal("bridge_high_needs", { need: unlockOf(rules, tall.needs)?.name ?? tall.needs });
   }
-  if (on) stepViaducts(c);
-  const deck = new Set([...viaductParts(s)].filter(([, part]) => part === "deck").map(([k]) => k)), rail = kind === "rail";
   const taken: { has(k: string): boolean } = on ? builtTiles(s.placed) : new Set<string>();
   const wet = new Set<string>();
   if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
@@ -83,15 +79,15 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const level = on && s.mono ? monoGround(s, c.view) : undefined;
   const shut = (t: Point) => !!level && !roadMayPass(s, t.x, t.y, level(t.x, t.y));
   // a page that grades its land: the line is levelled, a deep hollow is bridged like water
-  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => (!taken.has(tileKey(t.x, t.y)) || (rail && deck.has(tileKey(t.x, t.y)))) && !hidden.has(tileKey(t.x, t.y)) && !shut(t)), s, high ? { high } : undefined) : undefined;
+  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !hidden.has(tileKey(t.x, t.y)) && !shut(t)), s, high ? { high } : undefined) : undefined;
   if (grade?.refused) throw new Refusal(grade.refused);
-  if (on && high && !grade?.decks?.length && !grade?.viaduct) throw new Refusal("bridge_high_water");
+  if (on && high && !grade?.decks?.length) throw new Refusal("bridge_high_water");
   for (const b of grade?.bridges ?? []) wet.add(tileKey(b.x, b.y));
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
     if (on) {
       const old = s.paths[k];
-      if (hidden.has(k) || (taken.has(k) && !(rail && deck.has(k))) || !improves(old, kind) || shut(t)) continue;
+      if (hidden.has(k) || taken.has(k) || !improves(old, kind) || shut(t)) continue;
       if (old) back(old, k);
       s.paths[k] = tileOf(kind);
       if (!old && wet.has(k)) {
@@ -100,7 +96,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       }
       if (!s.bridges[k]) paid++;
     } else {
-      if (!s.paths[k] || deck.has(k)) continue; // the deck of a viaduct goes with it
+      if (!s.paths[k]) continue;
       back(s.paths[k], k);
       delete s.paths[k];
       if (s.bridges[k]) {
@@ -174,6 +170,5 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     dropRamps(s, tiles.map((t) => tileKey(t.x, t.y)).filter((k) => !s.paths[k]));
     if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   }
-  if (water || lifted) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }

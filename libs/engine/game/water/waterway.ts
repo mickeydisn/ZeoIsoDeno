@@ -5,11 +5,8 @@
 import { Heap } from "../../core/heap.ts";
 import type { GameState, Point } from "../types.ts";
 
-/** How far from a town its quay may be, and how far round the two towns the way may go. */
+/** How far round the two ends the way may go. */
 export const QUAY_REACH = 20;
-/** With a lighthouse the boats come in from farther, and find their way at night. */
-export const LIT_REACH = 35;
-export const quayReach = (placed: { build: string; built: boolean }[]): number => placed.some((p) => p.built && p.build === "lighthouse") ? LIT_REACH : QUAY_REACH;
 const MARGIN = 40, MAX_SIDE = 240;
 const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 

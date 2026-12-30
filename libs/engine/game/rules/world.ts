@@ -131,7 +131,6 @@ export function checkWorldRules(r: Reader, src: Obj, rules: Rules, itemIds: Set<
         load: Math.floor(r.num(e.load, `${w}.load`, 4, 1, 100000)),
         tripSeconds: r.num(e.tripSeconds, `${w}.tripSeconds`, 10, 0.1, 3600),
         ...(needs ? { needs } : {}),
-        ...(e.water === true ? { water: true as const } : {}),
       };
     });
   }

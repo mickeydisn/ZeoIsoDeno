@@ -1,7 +1,6 @@
 /** What a building's window says of the machines: power, pole, light, robots, pieces still to bring. Pure. */
 import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import { powerFactor } from "@iso-engine/game/machines/power.ts";
-import { viaductLines } from "./viaductText.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
 export const GRID_NAME = { steam: "vapeur", electric: "électricité" } as const;
@@ -17,6 +16,5 @@ export function extrasLines(s: GameState, rules: Rules, p: Placed): string[] {
   if (def.light) out.push(`Éclaire à ${def.light.radius} cases (on y travaille la nuit).`);
   if (def.robots) out.push(`Relais à robots : ${def.robots} porteurs qui ne sont pas des habitants.`);
   if (p.due?.length) out.push(`Chantier : il reste à apporter ${p.due.map((d) => `${d.n} ${wordOf(rules, d.id)}`).join(", ")}.`);
-  out.push(...viaductLines(s, rules, p));
   return out;
 }
