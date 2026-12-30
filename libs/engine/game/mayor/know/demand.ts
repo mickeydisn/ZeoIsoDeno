@@ -73,7 +73,8 @@ export class Demand {
     let posts = k.posts.people + p.s.citizens.filter((z) => z.job === null && z.at !== undefined).length, asked = 0;
     for (const q of p.s.placed) {
       const def = p.def(q.build);
-      if (q.built && placesOf(def, q) && !(def.workshop || def.extractor || def.planter || def.role === "relay")) posts += k.crew(q);
+      // the porters are the plan's (posts.ts); whoever else holds a post is wanted, the carters too
+      if (q.built && placesOf(def, q) && !(def.workshop || def.extractor || def.planter || (def.role === "relay" && !def.carry))) posts += k.crew(q);
       if (def.stages && !q.built) asked = Math.max(asked, peopleShort(p.s, def, q)?.need ?? 0);
     }
     for (const { when: w } of k.goals) if (w.type === "population") asked = Math.max(asked, w.n);

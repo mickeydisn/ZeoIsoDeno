@@ -10,7 +10,7 @@ in the game and in simulations. **An agent does one phase, then hands back.**
 | Phase | Who | Does | Never |
 |---|---|---|---|
 | 0. Circle check | the lead | the check below, before any change | skips it because the fix looks small |
-| 1. Diagnose | one agent, reads only | from the last round, the costliest block and its cause; first question: why did the mayor not get out of it by himself? | plays, edits |
+| 1. Diagnose | the lead, by script | `diagnose.ts` on the last three rounds (below); picks what comes back in every round, not the last spectacular block | sends an agent to search |
 | 2. Code | one agent | one general rule, a wish, a lever or a setting; never an exception for one material, land or age | plays a full game |
 | 3. Round | the lead, by command | plays the round below, once | edits the mayor, adds a game |
 | 4. Report and decide | the lead | the table below, then keep, undo, or phase 1 again | |
@@ -31,6 +31,22 @@ problem aimed at, effect seen, verdict). Before a change:
 
 Every 5 changes, or when the user asks: one agent reads the history, one reads the present code (who writes what, swings
 counted in the journals, duplicates, time spent), both without editing; the lead crosses them.
+
+## Phase 1: the diagnosis is a script
+`deno run -A --no-check agent-tools/simulations/diagnose.ts <last round> <round before> <the one before>` prints what
+comes back, why, the five largest blocks and the anomalies, in 45 lines; `--block=<n>` details one.
+- **First what is marked "jamais réglé"**, then what costs the most minutes over all the rounds. The block that stopped one
+  town last time comes after: repairing only that one is how we went in circles from round 2 to round 9.
+- A cause the script cannot name: extend the script (one more check), do not send an agent to dig by hand.
+- A refusal that says "nothing" or "nothing more to do" is itself a fault: the lever must say what it tried and what lacked.
+
+## Phase 2: the brief and the cost of an agent
+An agent starts with about 54 000 tokens of context and reads all of it again at each call: 18 calls cost 1.8 million.
+What counts is the number of calls, not the length of the files.
+- The brief holds the block as printed by `diagnose.ts --block`, the files to open and the rule wanted. The agent does not
+  search for the cause again; if the printed cause is wrong, it stops and says so.
+- 10 calls at most: one to read, one or two to write, one for all the checks together. Written in every brief.
+- Two fixes in the same files: one agent, one brief.
 
 ## Phase 2: checks while coding
 - **The frozen towns first**: `deno run -A --no-check agent-tools/simulations/frozen.ts` asks the invariants on towns that

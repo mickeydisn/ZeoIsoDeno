@@ -23,9 +23,10 @@ Verdict : gain, perte, mixte, non prouvé.
 | Lieux | un quartier vide sans terrain pour l'attendu est démonté ; une mine rendue faute de place n'est pas recommandée (`cramped`, `scrap`) | mer arrêtée à l'âge 6 : radio sans place 73 min, mine de charbon rendue 175 fois | reprise de 30 min : radio commandée et bâtie, 27 radios ; une réflexion de 38 s à la refondation | gain : tournée 8, vallée 639 → 514, mer bloquée → 490, bois brûlé divisé par deux ; montagne arrêtée par un enclos vide |
 | Postes | la façon la moins chère : coût en matière de base (`know/ways.ts`) ; la chère ferme quand la moins chère tient et couvre l'attendu ; recherche ou bâtiment proposé si l'économie est grande | bois brûlé en briquettes, planches du charpentier | pas encore joué | gain : tournée 8, vallée 639 → 514, mer bloquée → 490, bois brûlé divisé par deux ; montagne arrêtée par un enclos vide |
 | Stocks | le chiffre à garder d'un bien fabriqué est borné par ce que les buts prennent encore (rien = 0) | surplus de caisses, poulies, pistons | pas encore joué | gain : tournée 8, vallée 639 → 514, mer bloquée → 490, bois brûlé divisé par deux ; montagne arrêtée par un enclos vide |
-| Démarrage | ce qu'un atelier attend pour démarrer (premières bêtes) passe avant les autres travaux des mains ; sans paire : 1 personne au plus, pas d'agrandissement (`beastless`) | montagne arrêtée au fromage (tournées 6 et 8) : enclos à chèvres vide, 18 personnes, le travail « herds » jamais atteint | rejeu de 3 min : 4 bêtes, 27 laits | à juger en tournée 9 |
+| Démarrage | ce qu'un atelier attend pour démarrer (premières bêtes) passe avant les autres travaux des mains ; sans paire : 1 personne au plus, pas d'agrandissement (`beastless`) | montagne arrêtée au fromage (tournées 6 et 8) : enclos à chèvres vide, 18 personnes, le travail « herds » jamais atteint | rejeu de 3 min : 4 bêtes, 27 laits | gain sur le fromage : tournée 9, la montagne passe à l'âge 7, mais en 880 min |
 | Porteurs | les gens encore libres après tous les postes portent tant qu'un bien de la chaîne s'entasse (`jammed`) ; au-delà des places, l'envie d'un entrepôt les voit (`know/posts.ts`) | âge 2 en 206 min : 4 places de porteurs pleines, 9 à 31 libres (mer t7, montagne t8) | pas rejoué | sans effet en tournée 9, retirée : les places manquent, pas les gens voulus |
 | Porteurs | quand il manque 4 places de porteurs et que 4 personnes sont libres (`shortPlaces`), le bloc relais d'un entrepôt debout passe avant un nouveau quartier et se paie sur ce qui est gardé (`lever/carriers.ts`) | montagne t9, âge 2 : l'envie demandait surtout un quartier neuf (60 « sans place », 80 planches ou pierres taillées) au lieu du bloc à 6 bois et 2 cordes | rejeu de 5 min : 4 à 8 places (partie d’origine : 6 à 125 min, 8 à 165) | à juger en tournée 10 |
+| Habitants | tout porteur d'un poste est voulu, charretiers compris (`know/demand.ts`) | mer t9 : charretiers oubliés, 10 départs puis lits fermés, 114 habitants pendant deux heures | rejeu de 5 min : 114 → 120 | à juger en tournée 10 |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 
@@ -38,3 +39,9 @@ Verdict : gain, perte, mixte, non prouvé.
 
 À retenir : trois gros changements sans petite tournée pour chacun (avant la tournée 4), et plus personne ne sait lequel a
 cassé. Chaque changement passe d'abord seul une petite tournée d'un ou deux jours ; la grande tournée les essaie tous ensemble.
+
+### Tournées 7 à 9 : ce qui revient sans avoir été réglé
+Attentes de 8 min et plus sur neuf parties : bois 261 min (8 parties sur 9), cristal 214 (8), radio 208 (6), minerai de cuivre
+127 (8, mêmes durées à la minute près en tournées 8 et 9), pièce de machine 114 (6). Deux tiers des minutes viennent de deux causes :
+commencé trop tard (recherche ou atelier absent quand le but arrive) et atelier debout qui tourne mal. Les corrections ont visé à
+chaque fois le blocage qui avait arrêté une ville, pas ces deux causes.
