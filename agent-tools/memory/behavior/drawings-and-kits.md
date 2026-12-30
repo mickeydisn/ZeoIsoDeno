@@ -1,0 +1,39 @@
+# Drawings and kits
+
+## Rules of the job
+- Drawings follow the rules' texts and uses, never the reverse (12-28). No rule or balance change.
+- One example, approval, then the variants. Show before/after. If a redraw is judged worse, put the old
+  one back.
+- Four variants asked means four (12-28: too many drawn). One picture per look.
+- Keep a written page for the agent who owns the rules (`documents/refonte-ages/kits-age*.html`).
+
+## Variety
+- Villages look alike when everything is a fixed block: build bodies tile by tile with real inner corners
+  (L, T, U, courtyards), halls joined but not all (12-25, 12-27).
+- Two trades sharing a house share the roof cut and nothing else: cover, walls, tower and roof objects
+  belong to the trade (`documents/refonte-kits-2-de-large.md`).
+- Objects on a roof must be readable at game size; a roof point shows a worker or a bonus.
+- At most 2 blocks joined per side; longer shapes come from L and U.
+- Never the same decor 20 times.
+- Each age keeps its own style (age 3: industrial, chimneys, storeys, arches). Tipis and domes judged ugly.
+
+## Looks the owner liked or refused
+- No big flat bright blue roofs; library dome slate blue. A research building must not read as housing;
+  a storehouse must not read as a house.
+- Age 4: every trade ends a wing of the glazed halls, none stands alone.
+- Ages 5 and 6 share one research quarter: age 5 brick, slate, brass, indigo; age 6 on a foot of the same
+  brick, then ivory, glass, copper, cyan light.
+- Age 6 homes: tall wide lower floors carry the height, very few small top floors. Balconies, plants,
+  round and stepped shapes, light facades liked. Workshops are real buildings with floors showing the
+  trade, few lone machines.
+- Age 7: more metal, true scale beside people; stylised, must read as the final age.
+- Storage: tiles tell kind and age by colour and look like warehouses of their time.
+- No fence rings around storage or research (12-25: "super square").
+- Monuments: finest building of the quarter, same style, on the whole footprint, seen rising stage by
+  stage. Antenna: Eiffel-tower feel, one floor per stage.
+- Dungeons must look like dungeons, not houses: tile-cut rooms, ruin detail.
+- Creatures: different silhouettes, readable by eye; boss at most twice the player's height.
+- Trains: wooden tram style, never OpenTTD-shaped cars; sized to the characters.
+
+## Judged but waiting (2026-12-28, unsure if settled since)
+Age 7 knowledge place, annexes, bonuses, harvest, mine and farm blocks; the raised age 7 works.
