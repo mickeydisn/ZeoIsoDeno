@@ -1,6 +1,6 @@
 /** The launch pad as the screen tells it: what is missing and where it comes from, and the end figures. Pure. */
 import { launchMissing, launchNeeds } from "@iso-engine/game/ending.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Figures } from "@iso-engine/game/worldTypes.ts";
 

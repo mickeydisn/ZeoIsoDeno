@@ -7,11 +7,12 @@ import { assert, assertEquals } from "@std/assert";
 import { add } from "@iso-engine/game/inventory.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
-import { checkRules, harvestRuleFor } from "@iso-engine/game/rules.ts";
+import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { progressOf } from "@iso-engine/game/objectives.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
+import { harvestRuleFor } from "@iso-engine/game/rulesLookup.ts";
 
 // ---------- les vraies règles, avec des habitants qui arrivent vite ----------
 

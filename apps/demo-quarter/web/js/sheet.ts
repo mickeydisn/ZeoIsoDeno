@@ -1,5 +1,5 @@
 /** What the open quarter gives, all its pieces together, for its sheet: homes, storage, trades, knowledge and bonuses. The numbers are those of the rules. Pure. */
-import { growsOf } from "@iso-engine/game/growing.ts";
+import { growsOf } from "@iso-engine/game/growLookup.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { type Gain, kindGains } from "../../../../libs/web/gameUi/build/gains.ts";

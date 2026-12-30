@@ -8,7 +8,7 @@ import { createRng } from "../core/rng.ts";
 import { VISIT_BONUS } from "./cityRules.ts";
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
-import { nameOf } from "./rules.ts";
+import { nameOf } from "./rulesLookup.ts";
 import { lacking, receive, spend } from "./stock.ts";
 import type { GameState, Stack } from "./types.ts";
 

@@ -5,7 +5,7 @@ import {
   sheetFileName,
   sheetNameError,
 } from "@iso-engine/asset/sheet/rename.ts";
-import { parseConfig } from "@iso-engine/asset/sheet/model.ts";
+import { parseConfig } from "@iso-engine/asset/sheet/format.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 

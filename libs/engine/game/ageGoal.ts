@@ -4,15 +4,16 @@
  */
 import { nearsOf } from "./move.ts";
 import { costFactorOf, held, priceFactor, reservesNear, waitingStage } from "./building.ts";
-import { growRoom, growsOf, type GrowWhy } from "./growing.ts";
+import { growRoom, type GrowWhy } from "./growRoom.ts";
 import { sizeOf } from "./levels.ts";
 import { roomContext } from "./quarterRoom.ts";
 import { chain, type ChainResult } from "./chain.ts";
 import { scaleCost } from "./difficulty.ts";
 import { count, missing } from "./inventory.ts";
 import { ancestorsOf, missingBuilds, waitsAge, waitsStage } from "./research.ts";
-import { availableBuilds, buildOf, monumentsOf, nameOf, unlockOf } from "./rules.ts";
+import { availableBuilds, buildOf, monumentsOf, nameOf, unlockOf } from "./rulesLookup.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, UnlockDef } from "./types.ts";
+import { growsOf } from "./growLookup.ts";
 
 export type NeededState = "done" | "running" | "line" | "startable" | "waiting";
 

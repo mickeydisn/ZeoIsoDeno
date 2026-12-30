@@ -7,7 +7,7 @@ import { lacks as kindLacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts"
 import { askedOf, isOff, placesOf } from "@iso-engine/game/conf.ts";
 import { DAY, nowOf, onBreak, paceOf } from "@iso-engine/game/dayRules.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
-import { dwellerOf, homeGift, homeSpeed, HOME_SPEED, tradeAge } from "@iso-engine/game/dwellers.ts";
+import { dwellerOf, homeGift, homeSpeed, HOME_SPEED } from "@iso-engine/game/dwellers.ts";
 import { betterCrew } from "@iso-engine/game/jobs.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { dayShare, meanTrip, moodOf, type Past, townMemory } from "@iso-engine/game/memory.ts";
@@ -21,6 +21,7 @@ import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";
 import type { Say } from "./model.ts";
+import { tradeAge } from "@iso-engine/game/rulesLookup.ts";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const comma = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");

@@ -6,7 +6,7 @@
  */
 import { count } from "@iso-engine/game/inventory.ts";
 import { limitSet, productLimits } from "@iso-engine/game/limits.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rules.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { tableBuilds } from "@iso-engine/game/tableWork.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";

@@ -3,10 +3,11 @@
  * that moves the least ground; the land around is eased by steps of one level; where it cannot be (another building,
  * a path), a low wall, else the place is refused. A town gets flat plots and terraces one level apart. Pure.
  */
-import { type Change, type GradeLand, MAX_CUT, type Refused, shoulders, type Way } from "./grade.ts";
+import { shoulders } from "./gradeSolve.ts";
 import { tileKey } from "./graph.ts";
 import type { PlanThing, TownPlan } from "./townPlan.ts";
 import type { Point } from "./types.ts";
+import { type Change, type GradeLand, MAX_CUT, type Refused, type Way } from "./gradeTypes.ts";
 
 /** A wall between a plot and what cannot be moved holds this many levels at most. */
 export const MAX_WALL = 3;

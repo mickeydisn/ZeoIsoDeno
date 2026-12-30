@@ -12,19 +12,9 @@
  * the cells drawn.
  * Guides (grid, the game's tile, the row's form, selection) are for the stage only.
  */
-import {
-  CELL_H,
-  CELL_W,
-  cellLayers,
-  colDir,
-  combineMods,
-  derivedRows,
-  effectiveMods,
-  hasColour,
-  isDefaultMods,
-  parseKey,
-  sheetGrid,
-} from "@iso-engine/asset/sheet/model.ts";
+import { CELL_H, CELL_W, cellLayers, parseKey, sheetGrid } from "@iso-engine/asset/sheet/cells.ts";
+import { colDir, derivedRows, effectiveMods } from "@iso-engine/asset/sheet/model.ts";
+import { combineMods, hasColour, isDefaultMods } from "@iso-engine/asset/sheet/mods.ts";
 import { adjustColours } from "@iso-engine/asset/sheet/pixels.ts";
 import type { PixelStats } from "@iso-engine/asset/tileIso/fit.ts";
 import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";

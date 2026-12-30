@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { layoutOf } from "../../../libs/engine/generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
-import { growCost, merged, newGrow } from "../../../libs/engine/game/growing.ts";
+import { growCost, merged, newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/tableWork.ts";

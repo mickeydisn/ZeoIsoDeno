@@ -3,7 +3,7 @@ import { itemAge } from "@iso-engine/game/levels.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, say } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
-import { newGrow } from "../../../libs/engine/game/growing.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
 import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { CHECKING, closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";

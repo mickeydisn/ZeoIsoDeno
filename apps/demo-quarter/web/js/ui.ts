@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The screens of the demonstrator: the home panel (the quarter, its age, its ground) and, over the map, the menus of the one quarter (the way back home at the top left; in the middle its title and its four sizes; the zooms; at the bottom left « Construction » and « Déconstruction », and the panel of pieces of the one that is selected) and the card of a piece to take down. They show and ask; main and demo.ts decide. */
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import type { BuildDef, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { growConfigs } from "../../../../libs/web/growConfigs.ts";

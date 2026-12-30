@@ -7,14 +7,14 @@
 import { finite, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
-import { type Change, giveBack, type GradeLand } from "./grade.ts";
+import { giveBack } from "./gradeEarth.ts";
 import { GROUND_SETS, SET_FIRST } from "./groundSets.ts";
 import { tileKey } from "./graph.ts";
 import { placeOf } from "./parts.ts";
 import type { GameState, Point, Rules } from "./types.ts";
+import type { Change, GradeLand } from "./gradeTypes.ts";
+import { type GroundTool, GROUND_TOOLS } from "./toolKinds.ts";
 
-export type GroundTool = "raise" | "lower" | "flatten" | "smooth" | "paint";
-export const GROUND_TOOLS: readonly GroundTool[] = ["raise", "lower", "flatten", "smooth", "paint"];
 /** The highest step a tool makes between two tiles side by side (a person climbs 2.8). */
 export const STEP = 2;
 /** The ground round a trade village never changes, this far from its place. */

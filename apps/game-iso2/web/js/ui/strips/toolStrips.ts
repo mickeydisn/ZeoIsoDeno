@@ -4,7 +4,7 @@
  * tool, its colour, its size, undo). They show the tool in hand and ask; the page does.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { COATS, groundItem, type GroundTool } from "@iso-engine/game/terraform.ts";
+import { COATS, groundItem } from "@iso-engine/game/terraform.ts";
 import { GROUND_SETS } from "@iso-engine/game/groundSets.ts";
 import type { GameState, PathKind, Rules, Stack } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
@@ -16,6 +16,7 @@ import { tile } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { StripView } from "../types.ts";
 import { group, handButtons, line, saidBy } from "./pieces.ts";
+import type { GroundTool } from "@iso-engine/game/toolKinds.ts";
 
 /** The colour of each path: drawn, never a photo. */
 const GROUND: Record<PathKind, string> = {

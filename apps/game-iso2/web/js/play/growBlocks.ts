@@ -8,12 +8,13 @@
  * when it then finds its room. Pure but for `grow`.
  */
 import { counted } from "../../../../../libs/engine/game/growFree.ts";
-import { askGround, askOf, askUnits, fromOf, growCauses, type GrowCause, type GrowGround, growsOf, merged, unitsOf } from "../../../../../libs/engine/game/growing.ts";
+import { askGround, askOf, askUnits, fromOf, growCauses, type GrowCause, type GrowGround } from "../../../../../libs/engine/game/growLand.ts";
 import { waysOf } from "../../../../../libs/engine/game/quarterWays.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowsDef } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Ctx } from "../../../../../libs/engine/game/ctx.ts";
 import type { GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { GrowOff } from "../../../../../iso-game/page/growings.ts";
+import { growsOf, merged, unitsOf } from "../../../../../libs/engine/game/growLookup.ts";
 
 type Thing = Exclude<GrowCause, "lane" | "player">;
 /** `room`: no single thing is in the way. */

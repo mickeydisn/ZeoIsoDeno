@@ -10,13 +10,13 @@
  */
 import { placesOf, wantedOf } from "../../../../libs/engine/game/conf.ts";
 import { stateOf } from "../../../../libs/engine/game/crewShown.ts";
-import { unitsOf } from "../../../../libs/engine/game/growing.ts";
+import { unitsOf } from "../../../../libs/engine/game/growLookup.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import type { Hands } from "../../../../libs/engine/game/mayor/act/hands.ts";
 import { makersOf, ordered } from "../../../../libs/engine/game/mayor/know/forecast.ts";
 import { makerOf } from "../../../../libs/engine/game/mayor/know/plan.ts";
 import { City } from "../../../../libs/engine/game/mayor/see/city.ts";
-import { tradeOf } from "../../../../libs/engine/game/mayor/place/quarters.ts";
+import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import { STORE_STACK, stacksTotal } from "../../../../libs/engine/game/stacks.ts";
 import type { Citizen, Placed, Stack } from "../../../../libs/engine/game/types.ts";
 

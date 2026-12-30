@@ -4,11 +4,12 @@ import type { Ctx } from "../ctx.ts";
 import { tileKey } from "../graph.ts";
 import { add, count } from "../inventory.ts";
 import { kindOf, stockOf, tileOf } from "../roads.ts";
-import { buildOf, nameOf, say, unlockOf } from "../rules.ts";
+import { say } from "../rules.ts";
 import { unused, used } from "../stats.ts";
 import { addTo, amountOf, takeFrom } from "../piles.ts";
 import type { PathKind, Point } from "../types.ts";
 import { isRoad, stretchBill } from "./stretch.ts";
+import { buildOf, nameOf, unlockOf } from "../rulesLookup.ts";
 
 const stores = (c: Ctx) => c.s.placed.filter((p) => p.built && buildOf(c.rules, p.build)?.role === "depot");
 

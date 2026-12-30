@@ -17,7 +17,7 @@ import {
   type Layers,
   paintFrame,
 } from "./render.ts";
-import type { CitySectionKey } from "@iso-engine/generator/city/conf.ts";
+import type { CitySectionKey } from "@iso-engine/generator/city/fields.ts";
 
 function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name)

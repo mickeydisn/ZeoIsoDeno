@@ -1,12 +1,12 @@
 /** What its people live on: a fire, beds just in time, food looked ahead, comfort, light, a feast. */
 import { feteAsked } from "../../street.ts";
 import { SHOP_BUILDS } from "../act/idle.ts";
-import { dist } from "../act/hands.ts";
 import { HABITS } from "../know/habits.ts";
 import { homes } from "../lever/homes.ts";
 import { single, trade } from "../lever/posts.ts";
 import type { Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";
+import { dist } from "../../common.ts";
 
 
 export const fire: Wisher = function* ({ k }) {

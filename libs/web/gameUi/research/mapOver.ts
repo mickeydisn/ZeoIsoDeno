@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** "Tout voir": every age on one screen, a dot for each research, panel by panel. */
 import { ageOf } from "@iso-engine/game/research.ts";
-import { unlockOf } from "@iso-engine/game/rules.ts";
+import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { shortName } from "./mapTiles.ts";

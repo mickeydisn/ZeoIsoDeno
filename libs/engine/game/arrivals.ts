@@ -13,7 +13,7 @@ import { homesNow, type Homes } from "./homes.ts";
 import { placesOpen } from "./jobs.ts";
 import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { pickName } from "./townNames.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 import { bedsOf } from "./effects.ts";
 import { placedOf } from "./kinds.ts";

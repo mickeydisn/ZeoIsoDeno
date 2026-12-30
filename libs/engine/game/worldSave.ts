@@ -3,8 +3,7 @@
  * text (`{ worlds: { earth: state, ... } }`), for planets later.
  */
 import { isObject, isNum } from "../core/json.ts";
-import { parse } from "./save.ts";
-import type { GameState, Stack } from "./types.ts";
+import type { Stack } from "./types.ts";
 import type { TradeRoute } from "./tradeTypes.ts";
 import type { Link, Town, WorldState } from "./worldTypes.ts";
 
@@ -121,24 +120,4 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
         : null);
   }
   return out;
-}
-
-export const serializeWorlds = (worlds: Record<string, GameState>): string => JSON.stringify({ worlds });
-
-/** Each world is loaded like a save of its own; a world that cannot be read is left out. */
-export function parseWorlds(text: string): { worlds: Record<string, GameState>; problems: string[] } {
-  const worlds: Record<string, GameState> = {}, problems: string[] = [];
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return { worlds, problems: ["not JSON"] };
-  }
-  const all = isObject(raw) && isObject(raw.worlds) ? raw.worlds : {};
-  for (const [name, w] of Object.entries(all)) {
-    const got = parse(JSON.stringify(w));
-    if (got.state) worlds[name] = got.state;
-    problems.push(...got.problems.map((p) => `${name}: ${p}`));
-  }
-  return { worlds, problems };
 }

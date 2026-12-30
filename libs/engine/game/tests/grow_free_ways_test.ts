@@ -1,7 +1,7 @@
 /** Les petits décors viennent à plusieurs (`GrowKind.group`) ; les petites places et les chemins larges sont gratuits (`GrowKind.way`). */
 import { assert, assertEquals } from "@std/assert";
 import { counted } from "../growFree.ts";
-import { growRoom } from "../growing.ts";
+import { growRoom } from "../growRoom.ts";
 import { parse, serialize } from "../save.ts";
 import { def, game } from "./growGame.ts";
 

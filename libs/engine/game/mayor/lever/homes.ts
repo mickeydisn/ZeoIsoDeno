@@ -3,7 +3,7 @@ import { homesNow } from "../../homes.ts";
 import type { Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import type { Way } from "../place/quarters.ts";
+import type { Way } from "../place/gates.ts";
 import { kinds } from "./posts.ts";
 import { HABITS } from "../know/habits.ts";
 

@@ -1,7 +1,7 @@
 /** Buildings and towns on the maps of the game: every invariant of the relief, the time of the ghost, old against new. */
 import { assert, assertEquals } from "@std/assert";
 import { checkPlot } from "../../../game/tests/plotCheck.ts";
-import { keepGrade } from "../../../game/grade.ts";
+import { keepGrade } from "../../../game/gradeEarth.ts";
 import { gradePlot } from "../../../game/plot.ts";
 import { FOOTPRINTS } from "../../../game/footprints.ts";
 import { townPlan } from "../../../game/townPlan.ts";

@@ -8,7 +8,7 @@ import type { CanalRefused } from "./canalTexts.ts";
 import { finite, give, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
-import { type Change, type GradeLand, HIGH_DECK, MAX_CUT, shoulders } from "./grade.ts";
+import { shoulders } from "./gradeSolve.ts";
 import { tileKey } from "./graph.ts";
 import { bridgeCost, payAll, paths } from "./paths.ts";
 import { isBelt, kindOf } from "./roads.ts";
@@ -18,6 +18,7 @@ import type { GameState, PathTile, Point, Stack } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
 import { bridgeLimit } from "./effects.ts";
 import { monoTaken } from "./mono/look.ts";
+import { type Change, type GradeLand, HIGH_DECK, MAX_CUT } from "./gradeTypes.ts";
 
 /** Two waters that a canal joins, or the ground beside it: this many levels apart at most. */
 const FALL = 2;

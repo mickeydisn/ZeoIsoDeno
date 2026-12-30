@@ -3,7 +3,7 @@ import { isObject } from "@iso-engine/core/json.ts";
 import { ASSET_CONF_VERSION } from "@iso-engine/config/paths.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
-import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "@iso-engine/asset/sheet/model.ts";
+import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "@iso-engine/asset/sheet/format.ts";
 import { folderOf } from "@iso-engine/asset/composer/summary.ts";
 import { cellCount, parseConfig as parseComposerConfig } from "@iso-engine/asset/composer/config.ts";
 import { isLayout } from "@iso-engine/asset/composer/layout.ts";

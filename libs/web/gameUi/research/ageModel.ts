@@ -4,7 +4,7 @@
  */
 import { ageGoal, type AgeGoal, type NeededItem, type NeededResearch } from "@iso-engine/game/ageGoal.ts";
 import { researchWait } from "@iso-engine/game/researchWait.ts";
-import { availableBuilds, nameOf } from "@iso-engine/game/rules.ts";
+import { availableBuilds, nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { stageLack } from "@iso-engine/game/building.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { placeText, relayWords, waitText } from "./text.ts";

@@ -19,7 +19,7 @@ import { layoutSig, remember } from "./beltLayout.ts";
 import { give, offered, roomFor, wants } from "./beltEnds.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { cutUnder } from "./tunnels.ts";
 import { addTo, takeFrom } from "./piles.ts";
 import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Why } from "./types.ts";

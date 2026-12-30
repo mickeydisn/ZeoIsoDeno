@@ -2,7 +2,7 @@
  * Districts of a city: equal slices of the circle round the start, clockwise from the east, each
  * with its own list of buildings. Pure.
  */
-import type { CityDistrict } from "../conf.ts";
+import type { CityDistrict } from "../params.ts";
 
 /** The index of the district of (x, y) for a city started at (cx, cy), among `count`. */
 export function districtAt(count: number, cx: number, cy: number, x: number, y: number): number {

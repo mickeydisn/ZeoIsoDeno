@@ -1,7 +1,9 @@
 /** Deposits and banks of a real map: scattered, by biome, the same from any region; nothing grows in the water. */
 import { assert, assertEquals } from "@std/assert";
 import { formatMapFiles, parseMapFiles } from "../conf.ts";
-import { compileMap, generateRegion, oreAmountAt } from "../generate.ts";
+import { compileMap } from "../compile.ts";
+import { generateRegion } from "../generate.ts";
+import { oreAmountAt } from "../tiles.ts";
 import { MAP_FILES } from "../types.ts";
 import { confText } from "../../../config/tests/realConfig.ts";
 

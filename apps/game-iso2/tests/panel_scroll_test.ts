@@ -1,6 +1,6 @@
 /** A panel stays still under the pointer: no drawing while pressed or scrolled, none when nothing changed. */
 import { assert, assertEquals, assertStrictEquals } from "@std/assert";
-import { newGrow } from "../../../libs/engine/game/growing.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/tableWork.ts";

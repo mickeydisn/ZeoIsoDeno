@@ -2,11 +2,12 @@
  * The harvest zones of a growing building: one per kind that gathers, around its part, and the larger one the order
  * would give (dashed). Pure.
  */
-import { growsOf, partReach } from "@iso-engine/game/growing.ts";
+import { partReach } from "@iso-engine/game/growParts.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { tilesWithin } from "@iso-engine/game/zones.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
+import { growsOf } from "@iso-engine/game/growLookup.ts";
 
 const COLORS = ["#f2d15a", "#5ab0ff", "#ff7a59", "#7ee08a", "#d98cff", "#ffffff", "#40e0d0", "#ff9ecb", "#c9a06a", "#b8e04a"];
 export const kindColor = (g: GrowsDef, kind: string): string => COLORS[Math.max(0, g.kinds.findIndex((k) => k.id === kind)) % COLORS.length];

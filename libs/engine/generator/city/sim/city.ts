@@ -11,8 +11,8 @@ import type {
   CityPathParamSection,
   CityPathParamSection_Building,
   CityPathParamSectionGrow,
-} from "../conf.ts";
-import type { CitySectionKey } from "../conf.ts";
+} from "../params.ts";
+import type { CitySectionKey } from "../fields.ts";
 import { buildingPicker } from "./districts.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";

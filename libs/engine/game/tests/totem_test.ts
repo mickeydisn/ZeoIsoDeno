@@ -1,13 +1,14 @@
 /** The town totem: its look follows the town, its square, the conversion of an older save, its pictures. */
 import { assert, assertEquals } from "@std/assert";
 import { footprintOf } from "../footprints.ts";
-import { availableBuilds, checkRules } from "../rules.ts";
+import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import { add } from "../inventory.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { growTotem, onSquare, SQUARE, totemLabels, totemLook, totemParts, totemSolidTiles } from "../totem.ts";
 import type { Action, GameState, Placed, Point } from "../types.ts";
 import { refused } from "./helpers.ts";
+import { availableBuilds } from "../rulesLookup.ts";
 
 /** The game's own rules (the totem of the fixture is the small one). */
 const rules = checkRules(JSON.parse(await readGameText())).rules!;

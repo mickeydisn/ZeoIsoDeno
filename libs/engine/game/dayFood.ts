@@ -12,7 +12,7 @@ import { nearestOf, routeBetween } from "./links.ts";
 import { reserved } from "./meals.ts";
 import { overUnlocks } from "./overUnlocks.ts";
 import { amountOf, takeFrom } from "./piles.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";
 import { goTo } from "./walking.ts";
@@ -92,9 +92,4 @@ export function takeFood(c: Ctx, z: Citizen, now: Now): boolean {
   if (fedEffect(s, c.rules)) s.lunches = (s.lunches ?? 0) + 1;
   change(z, { ate: now.day, food, last: [food, ...t.last ?? []].slice(0, 3) }, "hungry", "stood", "cosy");
   return true;
-}
-
-/** The share of the village that found something to eat (1 with no day). */
-export function eatenShare(s: GameState): number {
-  return s.citizens.length ? 1 - s.citizens.filter((z) => z.day?.hungry).length / s.citizens.length : 1;
 }

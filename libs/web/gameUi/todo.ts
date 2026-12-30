@@ -7,7 +7,7 @@
 import { inCapOf } from "@iso-engine/game/workshopStock.ts";
 import { goalBuild } from "@iso-engine/game/ageGoal.ts";
 import { missingBuilds } from "@iso-engine/game/research.ts";
-import { growMissing } from "@iso-engine/game/growing.ts";
+import { growMissing } from "@iso-engine/game/growPay.ts";
 import { partsFor } from "@iso-engine/game/rulesAnalysis/quarters.ts";
 import { progressOf } from "@iso-engine/game/objectives.ts";
 import { isFire } from "@iso-engine/game/arrivals.ts";
@@ -19,15 +19,15 @@ import { HOME, planetOf } from "@iso-engine/game/planets.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { waitingStage } from "@iso-engine/game/building.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
-import { lessonColour } from "@iso-engine/game/research.ts";
 import { feteAsked, feteMinutes, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import { missingInput } from "@iso-engine/game/workshops.ts";
-import { buildOf, givesItem, nameOf, openBuilds, say as sayText, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
+import { say as sayText } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
 import { campLacks, worldCards } from "./travel/travelData.ts";
 import { guide, type Guide } from "./tutorial.ts";
+import { buildOf, givesItem, nameOf, openBuilds, unlockOf, wordOf, lessonColour } from "@iso-engine/game/rulesLookup.ts";
 
 export interface Todo {
   /** The line: "Ramasse Bois". */

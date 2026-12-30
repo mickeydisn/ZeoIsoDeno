@@ -1,7 +1,7 @@
 /** The demonstrator without its page: the real rules, the real land and the real generator. */
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growTypes.ts";
-import { levelsOf, unitsOf } from "@iso-engine/game/growing.ts";
+import { levelsOf } from "@iso-engine/game/growing.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
@@ -17,6 +17,7 @@ import { sheetOf } from "../web/js/sheet.ts";
 import { type Ground, groundConf, GROUNDS } from "../web/js/ground.ts";
 import { packGameSquare } from "@iso-game/runtime/gameLandRole.ts";
 import { VOID } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { unitsOf } from "@iso-engine/game/growLookup.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const base = parseMapFiles((await readMapConfigs())["bois-vallee"]).conf;

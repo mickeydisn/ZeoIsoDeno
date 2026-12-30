@@ -11,7 +11,7 @@ import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growTypes.ts";
 import type { Solids } from "@iso-engine/game/solids.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import { growQueue, levelsOf } from "@iso-engine/game/growing.ts";
+import { levelsOf } from "@iso-engine/game/growing.ts";
 import { formatSufix } from "@iso-engine/asset/sufix.ts";
 import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "@iso-engine/generator/building/growEffect/mod.ts";
 import { isSail, SAILS, sailsOver } from "@iso-engine/generator/building/grow/sails.ts";
@@ -20,6 +20,7 @@ import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { townGround, type TownTile } from "./townGround.ts";
 import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
+import { growQueue } from "@iso-engine/game/growPay.ts";
 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;

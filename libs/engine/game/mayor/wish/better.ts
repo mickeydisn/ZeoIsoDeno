@@ -1,6 +1,6 @@
 /** What makes the city better without holding the age back: the bonuses, the needs of its people, researches, the square. */
 import { kinds } from "../lever/posts.ts";
-import { chain } from "../place/quarters.ts";
+import { chain } from "../place/gates.ts";
 import { dressSquare } from "../place/square.ts";
 import type { Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";

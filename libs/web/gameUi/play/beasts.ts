@@ -1,6 +1,6 @@
 /** The beasts to draw, read in the state: those of the pens, the pack of wolves, the horses at work. Pure. */
 import { haulOf } from "@iso-engine/game/herds.ts";
-import { buildOf } from "@iso-engine/game/rules.ts";
+import { buildOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 /** What the drawing of the animals reads of the game. */

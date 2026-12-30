@@ -1,7 +1,7 @@
 /** Lit un dossier de règles et en tire ce que les pages montrent : recettes, quartiers, ordre des recherches. */
 import { mergePhases } from "../../libs/engine/game/phases.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
-import { harvestRuleFor } from "../../libs/engine/game/rules.ts";
+import { harvestRuleFor } from "../../libs/engine/game/rulesLookup.ts";
 
 export const VIALS: Record<number, string[]> = { 1: ["tablet"], 2: ["bark", "soot"], 3: ["scroll"], 4: ["book"], 5: ["chart", "blueprint"], 6: ["dispatch", "tape"], 7: ["chip"] };
 export const VIAL_AGE: Record<string, number> = Object.fromEntries(Object.entries(VIALS).flatMap(([a, l]) => l.map((i) => [i, Number(a)])));

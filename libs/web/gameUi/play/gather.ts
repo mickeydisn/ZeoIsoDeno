@@ -1,6 +1,6 @@
 /** The held click: gestures on the aimed plant, one after the other, or the work on a site. */
 import { takesHands } from "@iso-engine/game/handHelp.ts";
-import { buildOf } from "@iso-engine/game/rules.ts";
+import { buildOf } from "@iso-engine/game/rulesLookup.ts";
 import { centerOf, reachTo } from "@iso-engine/game/graph.ts";
 import type { Placed, Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "../session.ts";

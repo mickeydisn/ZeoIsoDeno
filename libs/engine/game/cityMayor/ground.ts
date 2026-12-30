@@ -7,7 +7,7 @@ import { sight } from "../fog.ts";
 import { tileKey } from "../graph.ts";
 import { bridgeCost } from "../paths.ts";
 import { isBelt } from "../roads.ts";
-import { buildOf, givesItem, harvestRuleFor } from "../rules.ts";
+import { buildOf, givesItem, harvestRuleFor } from "../rulesLookup.ts";
 import { type Need, needsOf, patchView } from "../streets/patches.ts";
 import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";

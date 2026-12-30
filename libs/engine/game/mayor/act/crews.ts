@@ -9,11 +9,11 @@ import { gone, upstream, spent } from "../know/chain.ts";
 import { isLarder } from "../know/dry.ts";
 import { feeds, stretches, supplied } from "../know/daily.ts";
 import { HABITS } from "../know/habits.ts";
-import { outs } from "../know/plan.ts";
+import { outs } from "../../rulesLookup.ts";
 import { served } from "../lever/trains.ts";
-import { tradeOf } from "../place/quarters.ts";
-import { dist } from "./hands.ts";
+import { tradeOf } from "../place/gates.ts";
 import type { Knowledge } from "../know/knowledge.ts";
+import { dist } from "../../common.ts";
 
 /** People of a town so small that a crew too many holds it back; a larger one has its free hands. */
 export const SMALL = 60;

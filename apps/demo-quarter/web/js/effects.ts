@@ -1,6 +1,6 @@
 /** What a quarter gives, read from the rules: the gains of the game's windows, its trades with what they make, and its power. Pure. */
 import { type Gain, wholeGains } from "../../../../libs/web/gameUi/build/gains.ts";
-import { kindOf, growsOf } from "@iso-engine/game/growing.ts";
+import { kindOf, growsOf } from "@iso-engine/game/growLookup.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
 export interface Effects {

@@ -7,10 +7,10 @@
 import {
   CITY_COUNT_FIELD,
   CITY_SECTIONS,
-  type CityConf,
   type CityField,
   type CitySectionKey,
-} from "@iso-engine/generator/city/conf.ts";
+} from "@iso-engine/generator/city/fields.ts";
+import { type CityConf } from "@iso-engine/generator/city/conf.ts";
 import { esc } from "../../../../libs/web/dom.ts";
 import type { BuildingType } from "../api.ts";
 import { districtsSection } from "./districts.ts";

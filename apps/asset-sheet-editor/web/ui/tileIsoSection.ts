@@ -11,6 +11,7 @@
  * sheet and row ones, they give the fitted shift and scale (saving then
  * moves what the cells share up to the row and the sheet).
  */
+import { cellKey, sheetGrid } from "@iso-engine/asset/sheet/cells.ts";
 import {
   cellKey,
   colDir,
@@ -19,6 +20,12 @@ import {
   deriveOfRow,
   emptySheetMods,
   normalizeMods,
+import {
+  combineMods,
+  defaultMods,
+  emptySheetMods,
+  normalizeMods,
+} from "@iso-engine/asset/sheet/mods.ts";
   setDeriveOfRow,
   setScopeMods,
   setTileOfRow,

@@ -6,7 +6,7 @@
 import { isOff, placesOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { productLimits, type ProductLimit } from "@iso-engine/game/limits.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rules.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { tickedBuilds } from "@iso-engine/game/tableWork.ts";
 import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/types.ts";
 import { missingInput, outputRoom } from "@iso-engine/game/workshops.ts";

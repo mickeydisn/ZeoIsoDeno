@@ -1,5 +1,5 @@
 /** What the travel screen says: the worlds, what the reserves hold, the size of a cargo. Pure. */
-import { buildOf } from "@iso-engine/game/rules.ts";
+import { buildOf } from "@iso-engine/game/rulesLookup.ts";
 import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 

@@ -6,7 +6,7 @@
 import { h } from "../../../../../libs/web/dom.ts";
 import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
-import { buildingAt } from "@iso-engine/game/growing.ts";
+import { buildingAt } from "@iso-engine/game/growParts.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import type { SceneStats } from "../../../../../iso-game/protocol/sceneMessages.ts";
 import type { GameIso } from "./gameIso.ts";

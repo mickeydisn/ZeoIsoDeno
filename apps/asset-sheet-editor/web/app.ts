@@ -40,10 +40,18 @@ import {
   derivedRows,
   emptyCell,
   emptySheetMods,
+  sheetGrid,
+  swapCells,
+} from "@iso-engine/asset/sheet/cells.ts";
+import { defaultMods, emptySheetMods, normalizeMods, RANGE } from "@iso-engine/asset/sheet/mods.ts";
+import {
+  derivedRows,
+  rebalanceSheetMods,
   mergeCell,
   normalizeMods,
   normalizeSheetMods,
   parseConfig,
+import { normalizeSheetMods, parseConfig, sheetSignature } from "@iso-engine/asset/sheet/format.ts";
   RANGE,
   rebalanceSheetMods,
   restoreCell,

@@ -3,7 +3,7 @@ import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { beltDrains } from "./belts.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { made } from "./stats.ts";
 import { addTo, stockTotal, takeFrom } from "./piles.ts";
 import { goTo, RETRY, fullWhy, walk, why } from "./walking.ts";

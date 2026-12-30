@@ -6,7 +6,7 @@
  * road on dry land): the climbs are kept one level at a time, never in a bend nor a diagonal, two legs at two levels
  * never touch, or the road is refused. Pure.
  */
-import { type Change, type Grade, type GradeLand, MAX_CUT, PATH_STEP } from "./grade.ts";
+import { type Change, type Grade, type GradeLand, MAX_CUT, PATH_STEP } from "./gradeTypes.ts";
 import { tileKey } from "./graph.ts";
 import { guardOf } from "./roadGuard.ts";
 import type { Point } from "./types.ts";

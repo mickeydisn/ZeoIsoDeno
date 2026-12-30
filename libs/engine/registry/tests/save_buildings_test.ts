@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { growRoom } from "../../game/growing.ts";
+import { growRoom } from "../../game/growRoom.ts";
 import type { GrowsDef } from "../../game/growTypes.ts";
 import { checkRules } from "../../game/rules.ts";
 import type { Rules } from "../../game/types.ts";

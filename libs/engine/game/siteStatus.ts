@@ -10,7 +10,7 @@ import type { Ctx } from "./ctx.ts";
 import { scaleCost } from "./difficulty.ts";
 import { centerOf } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { feteAsked } from "./street.ts";
 import { callFirst, siteReach } from "./siteHelp.ts";
 import { amountOf } from "./piles.ts";

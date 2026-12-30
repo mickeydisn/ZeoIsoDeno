@@ -1,5 +1,5 @@
 /** The pieces of a growing building: which can be built now and which wait for their research. Pure. */
-import { unlockOf } from "@iso-engine/game/rules.ts";
+import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 

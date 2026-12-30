@@ -14,7 +14,7 @@ import { DAY, onBreak } from "./dayRules.ts";
 import { phaseOf } from "./clock.ts";
 import { centerOf } from "./graph.ts";
 import { cannotTake, jobsOf, placesOpen, takeJob } from "./jobs.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { suits } from "./skills.ts";
 import type { Citizen, Placed, Rules } from "./types.ts";
 import { bedsOf } from "./effects.ts";

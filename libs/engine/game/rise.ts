@@ -9,11 +9,11 @@ import { centerOf } from "./graph.ts";
 import { dist, placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { postOffer } from "./tools.ts";
-import { openBuilds, buildOf, itemOf } from "./rules.ts";
+import { openBuilds, buildOf, itemOf } from "./rulesLookup.ts";
 import { stowList } from "./takeDown.ts";
 import { unused } from "./stats.ts";
 import { levelOf } from "./levels.ts";
-import { changeApply, changeCheck, targets } from "./upgrade.ts";
+import { changeApply, changeCheck, targets } from "./upgradeChange.ts";
 import type { Placed, Rise, Stack, Why } from "./types.ts";
 
 /** Orders `to`, whose price is `bill`. */

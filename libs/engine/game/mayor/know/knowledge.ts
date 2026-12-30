@@ -5,7 +5,7 @@
 import { groupSize } from "../../settlers.ts";
 import { STORE_STACK } from "../../stacks.ts";
 import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
-import { dist, type Hands } from "../act/hands.ts";
+import type { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { Dry } from "./dry.ts";
@@ -16,6 +16,7 @@ import { Lessons, type LessonsNote } from "./lessons.ts";
 import { Memory, type MemoryNote, type Try } from "./memory.ts";
 import type { Outlook } from "./outlook.ts";
 import { type Bill, billOf } from "./plan.ts";
+import { dist } from "../../common.ts";
 
 /** Seconds between two counts of what is left to make. */
 const COUNTED = 20;

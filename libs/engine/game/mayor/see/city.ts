@@ -3,7 +3,7 @@ import { placesOf, wantedOf } from "../../conf.ts";
 import { bedsOf } from "../../effects.ts";
 import { stagesDone } from "../../monuments.ts";
 import { availableBuilds } from "../../state.ts";
-import { harvestRuleFor } from "../../rules.ts";
+import { harvestRuleFor } from "../../rulesLookup.ts";
 import type { BuildDef, Placed, UnlockDef } from "../../types.ts";
 import { missingInput } from "../../workshops.ts";
 import type { Hands } from "../act/hands.ts";

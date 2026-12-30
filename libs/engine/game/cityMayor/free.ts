@@ -3,13 +3,14 @@
  * taken, none are made (`Placed.gift`, ../gift.ts). All of it is here, so that costs may come back.
  */
 import type { Ctx } from "../ctx.ts";
-import { growRoom, growsOf, merged, unitsOf } from "../growing.ts";
+import { growRoom } from "../growRoom.ts";
 import { sizeOf } from "../levels.ts";
 import { comfortUnit, plain, toward } from "../quarterPick.ts";
 import { roomContext } from "../quarterRoom.ts";
-import { buildOf } from "../rules.ts";
+import { buildOf } from "../rulesLookup.ts";
 import { placeOne } from "../state/build.ts";
 import type { PathKind, Placed, Point } from "../types.ts";
+import { growsOf, merged, unitsOf } from "../growLookup.ts";
 
 /** His streets are the path that is free in the rules. */
 export const PAVING: PathKind = "earth";

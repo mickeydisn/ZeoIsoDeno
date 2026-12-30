@@ -11,13 +11,13 @@ import type { Placed } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { upstream } from "../know/chain.ts";
 import { HABITS } from "../know/habits.ts";
-import { outs } from "../know/plan.ts";
-import { dist } from "../act/hands.ts";
+import { outs } from "../../rulesLookup.ts";
 import type { Act } from "../act/option.ts";
-import { chain, studyAge } from "../place/quarters.ts";
+import { chain, studyAge } from "../place/gates.ts";
 import { idleCarters } from "./carriers.ts";
 import { planted } from "./nurseries.ts";
 import { served } from "./trains.ts";
+import { dist } from "../../common.ts";
 
 /** What one % counts, beside the share of the people it helps: for the whole of their time. */
 const PART: Record<string, number> = { speed: 0.4, yield: 0.4, carry: 0.3, work: 0.4, workshops: 0.2, harvest: 0.2, walk: 0.3, food: 0.1, research: 0.05, capacity: 0.02 };

@@ -2,8 +2,6 @@
 
 export type CargoShape = "crates" | "logs" | "sacks" | "lumps" | "casks";
 
-export const CARGO_SHAPES: CargoShape[] = ["crates", "logs", "sacks", "lumps", "casks"];
-
 /** Items by the look of their load (ids of iso-config/game-rules); the others travel in crates. */
 const BY_SHAPE: [RegExp, CargoShape, number][] = [
   [/wood|log|plank|beam|rail_bar|pole/, "logs", 0x8c6640],

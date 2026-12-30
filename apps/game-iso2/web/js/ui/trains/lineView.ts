@@ -2,7 +2,7 @@
 /** One line: its name, where its goods are, its stops or its trains. */
 import { type Mono, ANY, type MonoLine, type MonoOrder, type MonoStation } from "../../../../../../libs/engine/game/mono/types.ts";
 import { takes } from "../../../../../../libs/engine/game/mono/slots.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, button, choices, cols, figure, grow, note, row, stack, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";

@@ -3,7 +3,7 @@ import { offered, roomFor } from "../beltEnds.ts";
 import { isOff } from "../conf.ts";
 import type { Ctx } from "../ctx.ts";
 import { addTo, takeFrom } from "../piles.ts";
-import { buildOf } from "../rules.ts";
+import { buildOf } from "../rulesLookup.ts";
 import { made } from "../stats.ts";
 import type { Placed } from "../types.ts";
 import { freeFor, placeCap, takes, takesAny } from "./slots.ts";

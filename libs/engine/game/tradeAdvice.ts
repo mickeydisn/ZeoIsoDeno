@@ -4,7 +4,7 @@
  * touched, and nothing is sold below the guard of the route (planks more than the rest). Pure.
  */
 import { builtOf } from "./kinds.ts";
-import { growsOf, unitsOf } from "./growing.ts";
+import { growsOf, unitsOf } from "./growLookup.ts";
 import { amountOf } from "./piles.ts";
 import { asked, canTrace, isPost, tradePosts } from "./tradeRoutes.ts";
 import { tradeWay } from "./tradePath.ts";

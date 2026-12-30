@@ -5,7 +5,7 @@
  */
 import { lessonSeconds, STUDY_LINE, waitsStage } from "@iso-engine/game/research.ts";
 import { researchWait } from "@iso-engine/game/researchWait.ts";
-import { availableBuilds, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { availableBuilds, nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import type { Action, BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";

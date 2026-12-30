@@ -2,7 +2,7 @@
  * The player aboard: a boat is taken from a shore (built once, then kept), sailed, and left on any
  * shore. A later boat is faster and its hold makes the bag bigger while aboard.
  */
-import { nameOf } from "./rules.ts";
+import { nameOf } from "./rulesLookup.ts";
 import { lacking, spend } from "./stock.ts";
 import { resize } from "./inventory.ts";
 import type { Ctx } from "./ctx.ts";

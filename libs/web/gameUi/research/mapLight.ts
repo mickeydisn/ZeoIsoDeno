@@ -3,7 +3,7 @@
  * ("kin"), the rest dimmed; a filter of the legend puts off what has not its mark. Pure.
  */
 import { ancestorsOf } from "@iso-engine/game/research.ts";
-import { unlockOf } from "@iso-engine/game/rules.ts";
+import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { groupOf } from "./groups.ts";
 import { kindOf, kindOfPiece, type Mark } from "./kinds.ts";

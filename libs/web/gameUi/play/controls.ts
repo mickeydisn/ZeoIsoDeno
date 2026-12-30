@@ -10,7 +10,7 @@ import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys 
 import { boardBoat } from "./boarding.ts";
 import { COMMANDS } from "./commands.ts";
 import { hovered } from "./context.ts";
-import { buildingAt } from "@iso-engine/game/growing.ts";
+import { buildingAt } from "@iso-engine/game/growParts.ts";
 import type { PlayController } from "./controller.ts";
 
 /** A key pressed, as the browser tells it. */

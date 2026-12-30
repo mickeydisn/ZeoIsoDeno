@@ -11,7 +11,7 @@ import { release } from "./leaving.ts";
 import { findWaterway, lowBridges, type Navigable, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
-import { nameOf } from "./rules.ts";
+import { nameOf } from "./rulesLookup.ts";
 import { fromReserves, lacking, spend, toReserves } from "./stock.ts";
 import { addTo, amountOf } from "./piles.ts";
 import type { Action, GameState, Point, Rules, Why } from "./types.ts";

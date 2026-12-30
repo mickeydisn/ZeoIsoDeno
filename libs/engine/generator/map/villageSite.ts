@@ -3,9 +3,11 @@
  * with eased edges. Worked out from the rules, the map and what the player had built there: nothing is saved. Pure.
  */
 import { groundAround } from "../../game/groundSets.ts";
-import { type GradeLand, gradeLandOf, MAX_CUT, shoulders } from "../../game/grade.ts";
+import { gradeLandOf } from "../../game/grade.ts";
 import type { Point } from "../../game/types.ts";
 import type { LayoutTile } from "../building/villageLayout.ts";
+import { type GradeLand, MAX_CUT } from "../../game/gradeTypes.ts";
+import { shoulders } from "../../game/gradeSolve.ts";
 
 export interface VillagePlan {
   id: string;

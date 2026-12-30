@@ -30,7 +30,7 @@ import { isOff } from "./conf.ts";
 import { speedOf } from "./effects.ts";
 import { findJob } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { MAX_STEP, RETRY, walk } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { release } from "./leaving.ts";

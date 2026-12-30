@@ -1,5 +1,5 @@
 /** The research screens over the stand-in page: the window "Savoir", its queue, the states of the age's component. */
-import { newGrow } from "../../../libs/engine/game/growing.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";

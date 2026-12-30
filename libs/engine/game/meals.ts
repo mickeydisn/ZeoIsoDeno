@@ -9,7 +9,7 @@ import { isOff } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { launchNeeds } from "./ending.ts";
 import { mealSize } from "./needs.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import { amountOf, takeFrom } from "./piles.ts";
 import { fedEffect } from "./effects.ts";

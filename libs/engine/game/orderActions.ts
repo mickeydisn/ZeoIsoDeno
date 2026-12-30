@@ -3,7 +3,7 @@ import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { offeredPlans, openOrders } from "./objectives.ts";
 import { learn, startNext } from "./research.ts";
-import { unlockOf } from "./rules.ts";
+import { unlockOf } from "./rulesLookup.ts";
 
 // ---------- orders of the capsule ----------
 

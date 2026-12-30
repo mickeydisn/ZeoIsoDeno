@@ -2,7 +2,7 @@
  * The big moments, in data only (no page): first hut, 10, 25, 50 and 100 people, a new age, a feast
  * after a wish granted. Each one is a short banner with pictures of what it brings; nothing is paused.
  */
-import { wordOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 
 export interface Moment {

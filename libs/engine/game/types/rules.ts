@@ -1,6 +1,6 @@
 /** Types of the rules file: items, recipes, harvests, builds (moved from types.ts). */
 
-import type { GroundTool } from "../terraform.ts";
+import type { GroundTool } from "../toolKinds.ts";
 import type { GrowsDef } from "../growTypes.ts";
 import type { ChoiceDef } from "../quarterTypes.ts";
 import type { BuildLevel } from "../levels.ts";

@@ -6,7 +6,7 @@ import type { Ctx } from "./ctx.ts";
 import { findHaul } from "./builders.ts";
 import { buildOn, peopleShort, waitingStage } from "./building.ts";
 import { centerOf } from "./graph.ts";
-import { buildOf, unlockOf } from "./rules.ts";
+import { buildOf, unlockOf } from "./rulesLookup.ts";
 import { goTo, walk } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { release } from "./leaving.ts";

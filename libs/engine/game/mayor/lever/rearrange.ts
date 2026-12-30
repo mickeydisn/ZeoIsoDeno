@@ -11,7 +11,7 @@ import { builtTiles, ringKeys } from "../../built.ts";
 import { courtTiles, opensOn, pathLevels } from "../../courts.ts";
 import { bedsOf } from "../../effects.ts";
 import { type Field, type Grid, grow, newField, newGrid } from "../../field.ts";
-import { growCost, kindOf } from "../../growing.ts";
+import { growCost, kindOf } from "../../growLookup.ts";
 import { homesNow, lodgedAt } from "../../homes.ts";
 import { isBelt } from "../../roads.ts";
 import { tableBuilds } from "../../tableWork.ts";
@@ -19,15 +19,15 @@ import { AROUND, keyOf, type Tile, tileOf } from "../../streets/tiles.ts";
 import type { BuildDef, GameState, Placed, Point } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Need } from "../know/daily.ts";
-import { dist } from "../act/hands.ts";
 import { HABITS } from "../know/habits.ts";
-import { CITY } from "../place/land.ts";
+import { CITY } from "../place/landConfig.ts";
 import { idleTiles } from "../see/occupancy.ts";
-import { outs } from "../know/plan.ts";
+import { outs } from "../../rulesLookup.ts";
 import type { Act } from "../act/option.ts";
 import type { Steps } from "../act/steps.ts";
 import { WORTH } from "../wish/worth.ts";
 import { homes as moreHomes } from "./homes.ts";
+import { dist } from "../../common.ts";
 
 /** A quarter on its way out; `at`: where the one that replaces it goes, `to`: its number once it is founded. */
 export interface Move {

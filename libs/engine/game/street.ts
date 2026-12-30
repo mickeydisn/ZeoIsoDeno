@@ -6,7 +6,7 @@
 import { paved } from "./cityNeeds.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff } from "./conf.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { toReserves } from "./stock.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 

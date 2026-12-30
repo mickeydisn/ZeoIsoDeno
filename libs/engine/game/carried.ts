@@ -3,13 +3,13 @@
  * carrier takes at once, and what the other carriers are already bringing.
  */
 import { placedOf } from "./kinds.ts";
-import { growMissing } from "./growing.ts";
+import { growMissing } from "./growPay.ts";
 import { intakeOf } from "./tableWork.ts";
 import { haulIn } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
 import { promisedBy } from "./promised.ts";
 import { isOff } from "./conf.ts";
-import { buildOf, unlockOf } from "./rules.ts";
+import { buildOf, unlockOf } from "./rulesLookup.ts";
 import { amountOf } from "./piles.ts";
 import { takesOf } from "./effects.ts";
 import type { Citizen, Placed, Stack } from "./types.ts";

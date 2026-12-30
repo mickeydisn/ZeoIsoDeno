@@ -2,7 +2,7 @@
 /** Where the thing the tutorial speaks of is: the place in the world, then on the screen. */
 import { siteRefused } from "@iso-engine/game/clearing.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
-import { givesItem, harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
+import { givesItem, harvestRuleFor, postRule } from "@iso-engine/game/rulesLookup.ts";
 import { supplyAround } from "@iso-engine/game/supply.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";

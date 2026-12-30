@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { placesOf, usualOf, wantedOf } from "../conf.ts";
-import { growCost } from "../growing.ts";
+import { growCost } from "../growLookup.ts";
 import { boostOf } from "../effects.ts";
 import { partBonus } from "../quarterBonus.ts";
 import { parse, serialize } from "../save.ts";

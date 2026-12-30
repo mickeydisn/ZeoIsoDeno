@@ -5,7 +5,7 @@ import type { Act } from "../act/option.ts";
 import type { Steps } from "../act/steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { wayTo } from "../know/plan.ts";
-import { chain, waysTo } from "../place/quarters.ts";
+import { chain, waysTo } from "../place/gates.ts";
 import { camp } from "./camps.ts";
 import { single, trade } from "./posts.ts";
 

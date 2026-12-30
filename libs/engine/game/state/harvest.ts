@@ -7,7 +7,7 @@ import { add } from "../inventory.ts";
 import { tileKey } from "../graph.ts";
 import { bonusOf, regrowOf } from "../nourriture.ts";
 import { gesture } from "../tools.ts";
-import { harvestRuleFor } from "../rules.ts";
+import { harvestRuleFor } from "../rulesLookup.ts";
 import { made } from "../stats.ts";
 import { dist, finite, Refusal } from "../common.ts";
 import type { Action, GameState, HarvestRule } from "../types.ts";

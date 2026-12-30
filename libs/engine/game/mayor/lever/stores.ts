@@ -6,14 +6,14 @@ import { stocked } from "../../limits.ts";
 import { STORE_STACK } from "../../stacks.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { isLarder } from "../know/dry.ts";
 import { makersOf } from "../know/forecast.ts";
 import { BY_POST, type Knowledge, STORE_NEAR } from "../know/knowledge.ts";
-import { allWays, gatesOf } from "../place/quarters.ts";
+import { allWays, gatesOf } from "../place/gates.ts";
 import { kinds, single } from "./posts.ts";
 import { beside } from "./power.ts";
 import { HABITS } from "../know/habits.ts";
+import { dist } from "../../common.ts";
 
 /** Before this age the first reserves stand by those who walk the most, no farther out than this. */
 const YOUNG = 4, YOUNG_REACH = 60;

@@ -7,12 +7,13 @@
  */
 import { scaleCost } from "./difficulty.ts";
 import { reachTo } from "./graph.ts";
-import { growSpent, growsOf } from "./growing.ts";
+import { growSpent } from "./growing.ts";
 import { lodgedAt } from "./homes.ts";
 import { add } from "./inventory.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { roomFor } from "./stacks.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
+import { growsOf } from "./growLookup.ts";
 
 /** The building and the parts that go with it. */
 export const withParts = (s: GameState, p: Placed): Placed[] => [p, ...s.placed.filter((q) => q.part?.of === p.id)];

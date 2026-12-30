@@ -1,10 +1,10 @@
 /** A pile put up beside a dry workshop, to be its larder (act/larders.ts gives it its orders). */
 import { STORE_STACK } from "../../stacks.ts";
 import type { Act } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { isLarder, type Want } from "../know/dry.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
+import { dist } from "../../common.ts";
 
 /** Larders at most, for the size of the town. */
 export const larderCap = (k: Knowledge): number => Math.min(HABITS.lever.larders, Math.max(1, Math.floor(k.people() / HABITS.lever.larderPeople)));

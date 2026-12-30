@@ -5,7 +5,7 @@
  * done as a count.
  */
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
-import { monumentsOf, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { monumentsOf, nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import type { AgeGoal } from "@iso-engine/game/ageGoal.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";

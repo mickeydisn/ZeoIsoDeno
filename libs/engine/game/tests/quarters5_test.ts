@@ -1,7 +1,7 @@
 /** Les quartiers de l'âge 5 (grow_craft5, grow_home5) : recherche, pose, pleine taille, chaque morceau à son métier. */
 import { assert, assertEquals } from "@std/assert";
 import { powerFactor } from "../power.ts";
-import { availableBuilds } from "../rules.ts";
+import { availableBuilds } from "../rulesLookup.ts";
 import { newGame, reduce } from "../state.ts";
 import { def, game, problems, rules } from "./growGame.ts";
 

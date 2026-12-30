@@ -1,7 +1,6 @@
 /** A street in one gesture: the widths offered and the tiles a wide street takes along the drawn line. Pure. */
 import type { Point } from "./types.ts";
 
-export const WIDTHS = [["Sentier", 1], ["Ruelle", 2], ["Rue", 3], ["Boulevard", 6]] as const;
 export const STREET_UNLOCK = "ville_pierre";
 
 /** The tiles of a band `width` wide along the drawn line (each tile once, the line's own first). Pure. */

@@ -7,7 +7,7 @@ import { centerOf } from "./graph.ts";
 import { isOff } from "./conf.ts";
 import { stepPorter } from "./porters.ts";
 import { powerFactor } from "./power.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { putDown } from "./leaving.ts";
 import type { GameState, Rules } from "./types.ts";
 

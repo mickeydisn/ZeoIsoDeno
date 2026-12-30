@@ -16,9 +16,10 @@ import { isBelt } from "./roads.ts";
 import { clockOf } from "./clock.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Why } from "./types.ts";
+import { dist } from "./common.ts";
 
 /** Path steps a steam grid reaches from its generator when the rules give no `radius`. */
 export const STEAM_RADIUS = 12;
@@ -108,7 +109,6 @@ function buildGroups(s: GameState, members: Member[]): Group[] {
   });
   // electric: the poles that touch, then the buildings in reach of a pole
   const poles = members.map((m, i) => ({ i, at: centerOf(m.p), radius: m.def.pole?.radius ?? 0 })).filter((x) => x.radius > 0);
-  const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
   poles.forEach((a, n) => {
     for (const b of poles.slice(n + 1)) if (dist(a.at, b.at) <= a.radius + b.radius) union(parent, a.i, b.i);
   });

@@ -6,12 +6,16 @@ import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { faultsOf } from "../../generator/building/tests/quarterChecks.ts";
 import type { Ctx } from "../ctx.ts";
-import { askOf, fits, type GrowGround, growRoom, levelsOf, merged, newGrow, takeTiles, unitsOf } from "../growing.ts";
+import { levelsOf } from "../growing.ts";
 import { cutAsk } from "../growRemove.ts";
 import type { GrowAnswer } from "../growTypes.ts";
 import { followsGround } from "../quarterHeights.ts";
 import type { GameState, Placed } from "../types.ts";
 import { rules } from "./growGame.ts";
+import { merged, newGrow, unitsOf } from "../growLookup.ts";
+import { growRoom } from "../growRoom.ts";
+import { askOf, type GrowGround } from "../growLand.ts";
+import { fits, takeTiles } from "../growParts.ts";
 
 type Land = (x: number, y: number) => number;
 const LANDS: Record<string, Land> = {

@@ -16,7 +16,6 @@ import type { Choice, NeighbourDef } from "./worldTypes.ts";
 
 /** People sent to a village for it to be a Hameau, a Village, a Bourg, a Ville (the ranks 1 to 4 of `TOWN_RANKS`). */
 export const VILLAGE_STEPS = [5, 10, 20, 40];
-export const VILLAGE_MOST = VILLAGE_STEPS[VILLAGE_STEPS.length - 1];
 
 export const groupSize = (rules: Rules) => rules.settings.villageGroup ?? 5;
 export const keptAtHome = (rules: Rules) => rules.settings.villageKeep ?? 3;

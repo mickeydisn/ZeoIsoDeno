@@ -5,11 +5,13 @@
  */
 import { difficultyOf } from "../../difficulty.ts";
 import { launchMissing } from "../../ending.ts";
-import { growCost, growMissing } from "../../growing.ts";
+import { growMissing } from "../../growPay.ts";
 import type { BuildDef, ObjectiveDef, Stack, UnlockDef } from "../../types.ts";
 import { postsFactor } from "../../effects.ts";
 import type { Hands } from "../act/hands.ts";
-import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/quarters.ts";
+import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/gates.ts";
+import { outs } from "../../rulesLookup.ts";
+import { growCost } from "../../growLookup.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
 export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
@@ -39,9 +41,6 @@ export interface Lot extends Stack {
 
 /** Minutes a new workshop takes before its first piece. */
 export const SETUP = 6;
-
-/** Pieces per minute of `item` with one person (only what a building is made for, not its by-products). */
-export const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out[0].id === item ? b.workshop.out[0].n * 60 / b.workshop.seconds : 0;
 
 export const WILD = ["meat", "hide"]; // on the hunting ground, not on the map
 /** Under this many pieces a thing the hands know how to make is made by hand: no workshop is put up for it. */

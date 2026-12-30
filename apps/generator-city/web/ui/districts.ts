@@ -3,7 +3,8 @@
  * The Districts panel of the inspector: themed slices of the city (stone, tech, colony...), each
  * with its own buildings. Kept in the config's `districts`; none: the Buildings list everywhere.
  */
-import { type CityConf, DISTRICTS_MAX } from "@iso-engine/generator/city/conf.ts";
+import { type CityConf } from "@iso-engine/generator/city/conf.ts";
+import { DISTRICTS_MAX } from "@iso-engine/generator/city/params.ts";
 import { esc } from "../../../../libs/web/dom.ts";
 
 /** Building ids typed in one field, separated by commas or spaces. */

@@ -4,7 +4,7 @@ import { offered } from "../../../../../../libs/engine/game/beltEnds.ts";
 import { quarterStores } from "../../../../../../libs/engine/game/mono/cargo.ts";
 import { ANY, type MonoStation } from "../../../../../../libs/engine/game/mono/types.ts";
 import { amountOf } from "../../../../../../libs/engine/game/piles.ts";
-import { buildOf, nameOf } from "@iso-engine/game/rules.ts";
+import { buildOf, nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";

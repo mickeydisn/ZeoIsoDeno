@@ -2,7 +2,8 @@
 /** City Config Editor: the listeners of the menus, the inspector and the keys. */
 import { byId, downloadText, isTyping, setStatusLine } from "../../../libs/web/dom.ts";
 import { mountUndo } from "../../../libs/web/undoButtons.ts";
-import { type CitySectionKey, formatCityConf } from "@iso-engine/generator/city/conf.ts";
+import { type CitySectionKey } from "@iso-engine/generator/city/fields.ts";
+import { formatCityConf } from "@iso-engine/generator/city/conf.ts";
 import { typedNum } from "@iso-engine/core/num.ts";
 import {
   defaultValue,

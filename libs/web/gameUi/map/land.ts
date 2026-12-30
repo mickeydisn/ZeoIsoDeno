@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The land of the map: the ground colours of the map generator, one pixel per few tiles, kept once drawn. */
-import { compileMap, type CompiledMap, generateRegion } from "@iso-engine/generator/map/generate.ts";
+import { compileMap, type CompiledMap } from "@iso-engine/generator/map/compile.ts";
+import { generateRegion } from "@iso-engine/generator/map/generate.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import type { Point } from "@iso-engine/game/types.ts";
 

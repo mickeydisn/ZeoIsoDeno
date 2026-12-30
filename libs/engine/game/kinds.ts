@@ -5,7 +5,7 @@
  * A list holds the buildings not built yet too, in the order of the camp: who asks looks at `built`. It is made again by
  * itself when a building comes or goes; `forgetKinds` says that one has become another.
  */
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
 const KINDS = {

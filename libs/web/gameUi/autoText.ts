@@ -1,6 +1,6 @@
 /** A research that comes by itself (`auto`): what it waits for, in words. Pure. */
 import { ofThing } from "@iso-engine/game/french.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 import { progressOf } from "@iso-engine/game/objectives.ts";
 import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 

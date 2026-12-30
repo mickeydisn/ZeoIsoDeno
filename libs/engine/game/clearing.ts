@@ -2,7 +2,7 @@
  * What grows wild where a building is set: rocks, trees and bushes never refuse it, they are destroyed. Nothing is
  * given, and they do not come back when the building goes. A seam of ore stays under the floor. Pure.
  */
-import { tileKey } from "./graph.ts";
+import { tileKey } from "./field.ts";
 import { mine } from "./cutPlants.ts";
 import type { GameState, Point, WorldView } from "./types.ts";
 

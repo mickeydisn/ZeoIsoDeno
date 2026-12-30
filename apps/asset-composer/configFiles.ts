@@ -38,11 +38,9 @@ import {
   ASSET_GEN_DIRECTORY_PATH,
   COMPOSER_CONF_DIR,
 } from "@iso-engine/config/paths.ts";
-import {
-  CELL_H,
-  derivedRows,
-  parseConfig as parseSheetConfig,
-} from "@iso-engine/asset/sheet/model.ts";
+import { CELL_H } from "@iso-engine/asset/sheet/cells.ts";
+import { derivedRows } from "@iso-engine/asset/sheet/model.ts";
+import { parseConfig as parseSheetConfig } from "@iso-engine/asset/sheet/format.ts";
 import { tileIsoToFile } from "@iso-engine/asset/tileIso/model.ts";
 import { readAssetConfFiles } from "../../libs/server/asset/assetConfigFiles.ts";
 import { sourceSheets } from "@iso-engine/asset/fixedSheet.ts";

@@ -5,10 +5,11 @@
  * agent-tools/simulations/needs.ts prints it for every research.
  */
 import { difficultyOf } from "../../difficulty.ts";
-import { growCost } from "../../growing.ts";
+import { growCost } from "../../growLookup.ts";
 import type { BuildDef, GameState, ObjectiveDef, Rules, Stack, UnlockDef } from "../../types.ts";
-import { type Lot, outs } from "./plan.ts";
-import { studyAge, tradeOf, waysTo } from "../place/quarters.ts";
+import type { Lot } from "./plan.ts";
+import { studyAge, waysTo } from "../place/gates.ts";
+import { outs } from "../../rulesLookup.ts";
 
 /** Minutes of use the reserves hold ahead: the time a load takes to come from a far post and to be shared out. */
 export const COVER = 6;
@@ -276,10 +277,3 @@ export const wantsOfMonument = (def: BuildDef, s?: GameState, rules?: Rules): St
   const f = s && rules ? difficultyOf(s, rules).cost : 1;
   return (def.stages?.flatMap((x) => x.cost) ?? def.cost).map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * f)) }));
 };
-
-/** The trades an ideal wants, with the people of each. */
-export function tradesOf(ideal: Ideal): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const { source, people } of ideal.shares.values()) if (source.def) out.set(tradeOf(source.def), (out.get(tradeOf(source.def)) ?? 0) + people);
-  return out;
-}

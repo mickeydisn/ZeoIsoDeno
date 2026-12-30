@@ -5,7 +5,7 @@
  * a game of iso-saves/iso2; `?title` for the screens before the game. Its saves are in memory: it never touches the games of the player.
  */
 import "../../../apps/game-iso2/web/js/play/saves.ts";
-import { checkRules, nameOf, say as sayRule, wordOf } from "@iso-engine/game/rules.ts";
+import { checkRules, say as sayRule } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 import { pathBill } from "@iso-engine/game/roads.ts";
 import { rowPlaces } from "@iso-engine/game/townLaying.ts";
@@ -35,6 +35,7 @@ import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { SceneLand } from "../../../libs/web/gameUi/play/scene.ts";
 import { FakeLand, treeAt } from "./fakeLand.ts";
 import { prepare, type TrialState } from "./states.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 
 const query = new URLSearchParams(location.search);
 const memory = (): Store => {

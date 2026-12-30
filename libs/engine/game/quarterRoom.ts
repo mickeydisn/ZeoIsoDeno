@@ -5,11 +5,11 @@
  */
 import { WAY_MOST } from "./growFree.ts";
 import { tileKey } from "./graph.ts";
-import type { GrowRoom, GrowWhy } from "./growing.ts";
+import type { GrowRoom, GrowWhy } from "./growRoom.ts";
 import type { GrowKind, GrowsDef } from "./growTypes.ts";
 import type { QuarterSettings } from "./quarterTypes.ts";
-import { buildOf, postRule } from "./rules.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+import { buildOf, postRule } from "./rulesLookup.ts";
+import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** What the game says to the rules of the quarters. Without it (or without `settings.quarters`) they sleep. */
 export interface RoomContext {

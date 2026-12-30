@@ -3,7 +3,7 @@
 import { h } from "../../dom.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { price, square, squares } from "../kit/goods.ts";

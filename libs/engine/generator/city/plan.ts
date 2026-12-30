@@ -9,7 +9,7 @@ import type { MapAction } from "../../map/actions/actions/registry.ts";
 import { copyStore } from "../../map/copyStore.ts";
 import { applyPlacement, placeBuilding, type Placement } from "../building/place.ts";
 import type { BuildingConfig } from "../building/types.ts";
-import type { CityPathParam } from "./conf.ts";
+import type { CityPathParam } from "./params.ts";
 import { MapCityWorld } from "./mapWorld.ts";
 import { type CityRun, SimCity } from "./sim/city.ts";
 import type { TileAction } from "./sim/world.ts";

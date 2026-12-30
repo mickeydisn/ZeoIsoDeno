@@ -2,7 +2,7 @@
  * Which quarter is under the mouse: the one function of the hover (its white cover) and of the click (pointing.ts).
  * A quarter is a growing building with its parts: blocks, roofs, courts, plazas and its own paths. Streets outside are not.
  */
-import { growsOf } from "../../../../../libs/engine/game/growing.ts";
+import { growsOf } from "../../../../../libs/engine/game/growLookup.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";

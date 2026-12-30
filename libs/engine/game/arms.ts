@@ -11,13 +11,14 @@ import { insert } from "./beltLine.ts";
 import { layoutSig, remember } from "./beltLayout.ts";
 import { give, offered, roomFor } from "./beltEnds.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff } from "./conf.ts";
+import { isOff } from "./conf.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt, powerFactor } from "./power.ts";
 import { builtOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { takeFrom } from "./piles.ts";
 import type { Belt, BeltPiece, GameState, Placed, Rules } from "./types.ts";
+import { accepts } from "./stacks.ts";
 
 /** Seconds of one swing there and back: by the crank, and with full power. */
 export const ARM_SECONDS = { hand: 4, power: 1 };

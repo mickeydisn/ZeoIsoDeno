@@ -1,9 +1,10 @@
 /** The mayor and the power: an engine for the machines that stand without, and the current brought beside the quarters that make none. */
 import type { BuildDef, Placed } from "../../types.ts";
 import type { Act } from "../act/option.ts";
-import { dist, type Hands } from "../act/hands.ts";
+import type { Hands } from "../act/hands.ts";
 import { balance, nets, powerOf, source } from "../place/currents.ts";
-import { allWays, gatesOf, type Way, waysTo } from "../place/quarters.ts";
+import { allWays, gatesOf, type Way, waysTo } from "../place/gates.ts";
+import { dist } from "../../common.ts";
 
 /** Quarters put up for the current of others, at most. */
 const PLANTS = 6;

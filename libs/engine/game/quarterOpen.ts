@@ -1,5 +1,5 @@
 /** The composed building that does the work of a building on its own, when the player can have it now. Pure. */
-import { growRoom } from "./growing.ts";
+import { growRoom } from "./growRoom.ts";
 import type { GrowKind } from "./growTypes.ts";
 import { partsFor } from "./rulesAnalysis/quarters.ts";
 import { sizeOf } from "./levels.ts";

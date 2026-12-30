@@ -2,8 +2,8 @@
  * The quarters the mayor places: which one the city wants next, and where: on the ground of a patch of resources at the
  * end of its road (../streets/roads.ts), or at the best plot along the streets that stand (../streets/plots.ts). Pure.
  */
-import { GROW_GAP } from "../growing.ts";
-import { BIG, BOXES, HAMLET } from "../mayor/place/land.ts";
+import { GROW_GAP } from "../growLand.ts";
+import { BIG, BOXES, HAMLET } from "../mayor/place/landConfig.ts";
 import { followsGround } from "../quarterHeights.ts";
 import { groundFor } from "../streets/camps.ts";
 import { type Need, Patches } from "../streets/patches.ts";

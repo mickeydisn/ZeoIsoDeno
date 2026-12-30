@@ -1,7 +1,7 @@
 /** What the mayor does with its own hands: the fields sown, the materials of the monuments, the pieces brought to the quarters, the workshops fed and helped, the parts of the capsule and the launch. */
 import { peopleShort } from "../../building.ts";
 import { launchMissing } from "../../ending.ts";
-import { growMissing } from "../../growing.ts";
+import { growMissing } from "../../growPay.ts";
 import { powerFactor } from "../../power.ts";
 import { takesHands } from "../../handHelp.ts";
 import { placeOf } from "../../parts.ts";
@@ -11,11 +11,12 @@ import { inCapOf } from "../../workshopStock.ts";
 import { HABITS } from "../know/habits.ts";
 import { gone } from "../know/chain.ts";
 import { extractorOf } from "../../levels.ts";
-import { outs } from "../know/plan.ts";
-import { dist, Hands } from "./hands.ts";
+import { outs } from "../../rulesLookup.ts";
+import { Hands } from "./hands.ts";
 import type { Outposts } from "./outposts.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
+import { dist } from "../../common.ts";
 
 
 export class Chores {

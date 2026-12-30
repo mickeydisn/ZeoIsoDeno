@@ -9,7 +9,7 @@ import { builtTiles, pathPoints } from "./built.ts";
 import { cloneForTick } from "./clone.ts";
 import { finite, give, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
-import { giveBack, keepGrade, PATH_STEP } from "./grade.ts";
+import { giveBack, keepGrade } from "./gradeEarth.ts";
 import { tileKey } from "./graph.ts";
 import { paths } from "./paths.ts";
 import { guardOf } from "./roadGuard.ts";
@@ -17,6 +17,7 @@ import { isBelt, kindOf } from "./roads.ts";
 import { say } from "./rules.ts";
 import { streetTiles } from "./streets/route.ts";
 import type { GameState, PathKind, Point, Rules, Stack } from "./types.ts";
+import { PATH_STEP } from "./gradeTypes.ts";
 
 // ---------- the pace ----------
 

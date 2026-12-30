@@ -4,7 +4,7 @@ import { tableBuilds } from "./tableWork.ts";
 import { byCourts } from "./walls.ts";
 import { centerOf } from "./graph.ts";
 import { placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { addTo, amountOf, stockTotal } from "./piles.ts";
 import { settle } from "./promised.ts";
 import type { Ctx } from "./ctx.ts";

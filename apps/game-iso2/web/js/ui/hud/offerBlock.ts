@@ -2,7 +2,7 @@
 /** The visitor's offer: what is given, what is received, the time left, yes or no. A square tapped says its name. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { lacking } from "@iso-engine/game/stock.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { VisitKind } from "@iso-engine/game/visits.ts";

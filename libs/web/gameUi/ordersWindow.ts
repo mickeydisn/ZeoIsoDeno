@@ -6,7 +6,7 @@
 import { keyName } from "./settings.ts";
 import { h } from "../dom.ts";
 import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
-import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import { perMinute } from "@iso-engine/game/stats.ts";
 import type { Action, GameState, OrderDef, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "./kit/goods.ts";

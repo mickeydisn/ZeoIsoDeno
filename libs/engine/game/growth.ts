@@ -9,10 +9,11 @@ import { Refusal } from "./common.ts";
 import { footprintOf } from "./footprints.ts";
 import { tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { BuildDef, Placed, Point } from "./types.ts";
-import { change, changeCheck, tooFar, upgradeBill } from "./upgrade.ts";
+import { change, tooFar, upgradeBill } from "./upgrade.ts";
 import { monoTaken } from "./mono/look.ts";
+import { changeCheck } from "./upgradeChange.ts";
 
 /** Seconds between two houses, seconds the scaffold stays, reach of the fountain a Paris block asks for. */
 export const GROW_EVERY = 45, SCAFFOLD = 40, FOUNTAIN_REACH = 14;

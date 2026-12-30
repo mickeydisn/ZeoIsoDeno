@@ -13,19 +13,9 @@
 import { Raster, type Rect, scale, translate } from "../../raster/raster.ts";
 import { IDENTITY, type Matrix } from "../../raster/raster.ts";
 import { adjustColours } from "./pixels.ts";
-import {
-  CELL_H,
-  CELL_W,
-  cellLayers,
-  colDir,
-  combineMods,
-  derivedRows,
-  effectiveMods,
-  hasColour,
-  isDefaultMods,
-  parseKey,
-  sheetGrid,
-} from "./model.ts";
+import { CELL_H, CELL_W, cellLayers, parseKey, sheetGrid } from "./cells.ts";
+import { colDir, derivedRows, effectiveMods } from "./model.ts";
+import { combineMods, hasColour, isDefaultMods } from "./mods.ts";
 import type { Mods, SheetMods } from "./types.ts";
 import type { TileIsoConf } from "../tileIso/model.ts";
 import { maskArea, masked } from "../../iso/tileOutline.ts";

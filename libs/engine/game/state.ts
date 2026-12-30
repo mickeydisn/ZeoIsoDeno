@@ -38,7 +38,7 @@ import { searchSpot } from "./outings.ts";
 import { answerVisit, declineVisit } from "./visits.ts";
 import { updateObjectives } from "./objectives.ts";
 import { gesture } from "./tools.ts";
-import { availableBuilds, buildOf, openBuilds, say } from "./rules.ts";
+import { say } from "./rules.ts";
 import { bestCrew } from "./jobs.ts";
 // machines
 import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
@@ -53,7 +53,7 @@ import { moveMonument } from "./move.ts";
 import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
-export { lessonColour, researchStatus, STUDY_LINE } from "./research.ts";
+export { researchStatus, STUDY_LINE } from "./research.ts";
 // World systems (fog, parts, villages, towns, launch)
 import { worldAction } from "./world.ts";
 import { fogOn } from "./fog.ts";
@@ -66,6 +66,7 @@ import { cancel, craft } from "./state/craft.ts";
 import { deposit, take } from "./state/depot.ts";
 import { harvest } from "./state/harvest.ts";
 import { tick } from "./state/time.ts";
+import { availableBuilds, buildOf, openBuilds } from "./rulesLookup.ts";
 
 export const STATE_VERSION = 11;
 

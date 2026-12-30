@@ -5,15 +5,18 @@
 import { assert, assertEquals } from "@std/assert";
 import { frameRole, isGroup, layoutTree } from "../../../web/gameUi/researchTree.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { growRoom, heldOf, stepGrow } from "../growing.ts";
+import { stepGrow } from "../growing.ts";
 import { roomContext } from "../quarterRoom.ts";
 import type { GrowsDef } from "../growTypes.ts";
 import { ageOf, ancestorsOf, missingBuilds, parentsOf } from "../research.ts";
-import { availableBuilds, checkRules, openBuilds } from "../rules.ts";
+import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { BuildDef, GameState, Placed, Rules, UnlockDef } from "../types.ts";
 import { game } from "./growGame.ts";
+import { availableBuilds, openBuilds } from "../rulesLookup.ts";
+import { growRoom } from "../growRoom.ts";
+import { heldOf } from "../growPay.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText())) as { rules: Rules; problems: string[] };
 const unlock = (id: string) => rules.unlocks.find((u) => u.id === id) as UnlockDef;

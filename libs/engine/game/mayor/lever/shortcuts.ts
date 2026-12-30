@@ -18,11 +18,11 @@ import { isBelt } from "../../roads.ts";
 import type { GameState, Placed } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { ROUND, WIDELY } from "../act/crossing.ts";
-import { BIG, BOXES, CITY, HAMLET } from "../place/land.ts";
 import type { Act } from "../act/option.ts";
-import { chain } from "../place/quarters.ts";
+import { chain } from "../place/gates.ts";
 import type { Steps } from "../act/steps.ts";
 import { HABITS } from "../know/habits.ts";
+import { BIG, BOXES, HAMLET, CITY } from "../place/landConfig.ts";
 
 /** One end of path is tried in each square of this side; the two ends of a short cut are this far apart. */
 const CELL = 5, NEAREST = 5, FARTHEST = 45;

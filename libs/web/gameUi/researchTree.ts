@@ -7,7 +7,7 @@ import { ageOf, ancestorsOf, missingBuilds, parentsOf, waitsAge, waitsStage } fr
 import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
-import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import type { BuildDef, GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
 
 export { ageOf, ancestorsOf, parentsOf };

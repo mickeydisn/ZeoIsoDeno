@@ -20,7 +20,7 @@ import { partBonus } from "./quarterBonus.ts";
 import { routeSpan } from "./graph.ts";
 import { quayTimes } from "./mono/pickup.ts";
 import { trainRoom } from "./mono/waits.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { made } from "./stats.ts";
 import { putAway } from "./tripChoice.ts";
 import { vigourOf } from "./dayRules.ts";

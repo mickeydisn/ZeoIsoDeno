@@ -5,9 +5,8 @@
  * Lowering a number destroys nothing: what is in excess, or has no place of its age, stays until it is taken. Pure.
  */
 import { type AgeCapacity, capacityByAge, capacityOf, itemAge } from "./levels.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { amountOf, depotRoom } from "./piles.ts";
-import { accepts } from "./conf.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, Why } from "./types.ts";
 
 /** Pieces in one stack of a storage. */
@@ -188,15 +187,6 @@ export function ageWhy(rules: Rules, depots: readonly Placed[], item: string): W
   return { code: listed ? "store_kind_full" : "store_age_full", vars: { ...vars, build: listed ?? buildOf(rules, full.build)?.name ?? "" } };
 }
 
-export const STORE_TEXTS: Record<string, string> = {
-  stacks_too_many: "Pas assez de piles : {n} en tout.",
-  stacks_age: "Pas assez de places pour l'âge {age} : {n} piles en tout.",
-  store_no_age: "{item} : aucune place pour l'âge {age} ici. Il faut : {build}.",
-  store_age_full: "{build} : les places de l'âge {age} sont pleines ({item}).",
-  store_no_kind: "{item} : aucune réserve ici ne le prend. Il faut : {build}.",
-  store_kind_full: "{item} : les places sont pleines. Il en faut encore : {build}.",
-};
-
 /** The stacks of a storage shared equally between `items`, at least one each. */
 export function sharedStacks(total: number, items: string[]): Record<string, number> {
   const n = Math.max(1, Math.floor(total / Math.max(1, items.length)));
@@ -216,3 +206,6 @@ export function convertFilters(s: GameState, rules: Rules): void {
 
 /** The items a storage is limited to; undefined: it takes anything. */
 export const chosenItems = (p: Placed): string[] | undefined => p.conf?.stacks ? Object.keys(p.conf.stacks) : p.conf?.only;
+
+/** Does the reserve `p` take this item from the posts and the carriers? (The hands put anything anywhere.) */
+export const accepts = (p: Placed, item: string): boolean => p.conf?.stacks ? item in p.conf.stacks : !p.conf?.only || p.conf.only.includes(item);

@@ -2,7 +2,7 @@
  * What the researches and the buildings around give to the village: the load and the speed of the people, the beds of a
  * home, the pace of the posts and of the workshops.
  */
-import { growGives } from "./growing.ts";
+import { growGives } from "./growLookup.ts";
 import { levelBeds } from "./levels.ts";
 import { quarterOf } from "./quarters.ts";
 import { overUnlocks } from "./overUnlocks.ts";
@@ -11,7 +11,7 @@ import { comfortOf, partBonus } from "./quarterBonus.ts";
 import { weatherFactor } from "./weather.ts";
 import { centerOf } from "./graph.ts";
 import { builtOf, placedOf } from "./kinds.ts";
-import { buildOf, unlockOf } from "./rules.ts";
+import { buildOf, unlockOf } from "./rulesLookup.ts";
 import { powerFactor } from "./power.ts";
 import { vigourOf } from "./dayRules.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";

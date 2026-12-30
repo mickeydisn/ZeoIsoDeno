@@ -33,10 +33,7 @@ import {
   isFixedName,
   originalName,
 } from "@iso-engine/asset/fixedSheet.ts";
-import {
-  parseConfig,
-  syncSheets,
-} from "@iso-engine/asset/sheet/model.ts";
+import { parseConfig, syncSheets } from "@iso-engine/asset/sheet/format.ts";
 import {
   type ConfigStore,
   configStore,

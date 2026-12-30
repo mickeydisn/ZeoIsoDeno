@@ -3,7 +3,7 @@
 import { keptOf, priorityOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { itemAge } from "@iso-engine/game/levels.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/stacks.ts";
 import { carriersReach } from "@iso-engine/game/storeFlow.ts";
 import { relayWords } from "../../../../../../libs/web/gameUi/research/text.ts";

@@ -9,9 +9,10 @@
 import { forgetKinds } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
 import type { GrowsDef } from "./growTypes.ts";
-import { giveBack, growCost, growSeconds, newGrow } from "./growing.ts";
+import { giveBack } from "./growPay.ts";
 import { roomFor } from "./stacks.ts";
 import type { BuildDef, Placed, Stack } from "./types.ts";
+import { growCost, growSeconds, newGrow } from "./growLookup.ts";
 
 /** `paid`: what the change cost; `back`: what comes back of the old building, once the new one stands. */
 export function turnInto(c: Ctx, p: Placed, into: BuildDef, bill: { pay: Stack[]; back: Stack[] }): void {

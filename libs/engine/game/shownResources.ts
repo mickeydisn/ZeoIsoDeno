@@ -6,14 +6,16 @@ import { roomContext } from "./quarterRoom.ts";
 import { counted } from "./growFree.ts";
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
 import { capacityByAge, capacityOf, extractorOf, planterOf } from "./levels.ts";
-import { buildOf, openBuilds } from "./rules.ts";
+import { buildOf, openBuilds } from "./rulesLookup.ts";
 import { type AgePlaces, holdsAge, placesByAge, placesName, sortOf, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
-import { growSize, levelOffer, targets, upgradeBill } from "./upgrade.ts";
-import { growMissing, growRoom } from "./growing.ts";
+import { growSize, levelOffer, upgradeBill } from "./upgrade.ts";
+import { growMissing } from "./growPay.ts";
 import { stockOf } from "./roads.ts";
 import { bedsOf } from "./effects.ts";
+import { targets } from "./upgradeChange.ts";
+import { growRoom } from "./growRoom.ts";
 
 /** What it is set to (the sorting arm, the reserve) or what it makes, if there is such a thing. */
 export function shownOver(rules: Rules, p: Placed): string | null {

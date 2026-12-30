@@ -1,28 +1,11 @@
 /** The player's starting skill (`rules.skills`): chosen once for a new game. No skill = the plain game. */
-import { isObject } from "../core/json.ts";
 import type { Ctx } from "./ctx.ts";
 import { Refusal } from "./common.ts";
-import { homeGift, homeSpeed, tradeAge } from "./dwellers.ts";
-import { buildOf } from "./rules.ts";
+import { homeGift, homeSpeed } from "./dwellers.ts";
+import { buildOf, tradeAge } from "./rulesLookup.ts";
 import { add } from "./inventory.ts";
-import type { Reader } from "./rulesReader.ts";
 import type { SkillDef } from "./lifeTypes.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";
-
-export function readSkills(r: Reader, v: unknown, itemIds: Set<string>): SkillDef[] {
-  return r.list(v, "skills").flatMap((e, i) => {
-    const w = `skills[${i}]`;
-    if (!isObject(e)) {
-      r.bad(w, "expected an object");
-      return [];
-    }
-    const s: SkillDef = { id: r.str(e.id, `${w}.id`), name: r.str(e.name, `${w}.name`), text: r.str(e.text, `${w}.text`) };
-    if (e.build !== undefined) s.build = r.num(e.build, `${w}.build`, 1, 0.1, 10);
-    if (e.harvest !== undefined) s.harvest = Math.floor(r.num(e.harvest, `${w}.harvest`, 0, 0, 100));
-    if (e.start !== undefined) s.start = r.stacks(e.start, `${w}.start`, itemIds);
-    return [s];
-  });
-}
 
 export const skillOf = (s: GameState, rules: Rules): SkillDef | undefined => rules.skills?.find((k) => k.id === s.skill);
 

@@ -4,10 +4,8 @@
  * (more pieces a gesture, or a longer reach). A post may be given a spare set of its family.
  * Rules without `use` (older files) keep the old rule: own the named item, divide by its speed.
  */
-import { buildOf, itemOf } from "./rules.ts";
+import { buildOf, itemOf } from "./rulesLookup.ts";
 import type { GameState, HarvestRule, ItemDef, Placed, Rules, ToolFamily } from "./types.ts";
-
-export const TOOL_FAMILIES: readonly ToolFamily[] = ["axe", "pickaxe", "knife", "hammer", "shovel"];
 
 /** The best owned tool of a family with at least `tier`; undefined: bare hands. */
 export function bestTool(s: GameState, rules: Rules, family: ToolFamily, tier = 1): ItemDef | undefined {

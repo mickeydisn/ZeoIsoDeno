@@ -4,7 +4,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { add, count, pay } from "./inventory.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import { amountOf, takeFrom } from "./piles.ts";
 import type { Point } from "./types.ts";

@@ -11,7 +11,7 @@ import { tickedBuilds } from "./tableWork.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff, keptOf, priorityOf } from "./conf.ts";
 import { kindAmong, placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { outputRoom } from "./workshops.ts";
 import { exchangeLevels, type Exchange, exchanges } from "./storeFlow.ts";
 import { shouldMove } from "./jobs.ts";

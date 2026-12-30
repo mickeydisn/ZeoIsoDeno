@@ -4,7 +4,7 @@ import { ageWhy } from "./stacks.ts";
 import { bumpTraffic } from "./conf.ts";
 import { paceOf } from "./dayRules.ts";
 import { tileKey } from "./graph.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { paceAt } from "./roads.ts";
 import { jamFactor, wearStep } from "./traffic.ts";
 import { ledWay } from "./walls.ts";

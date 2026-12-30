@@ -6,10 +6,10 @@
 import { joinQuarter } from "./crossing.ts";
 import { outputRoom } from "../../workshops.ts";
 import { difficultyOf } from "../../difficulty.ts";
-import { growMissing } from "../../growing.ts";
+import { growMissing } from "../../growPay.ts";
 import type { GrowAnswer, GrowAsk } from "../../growTypes.ts";
 import { takesHands } from "../../handHelp.ts";
-import { askOf } from "../../growing.ts";
+import { askOf } from "../../growLand.ts";
 import type { Ctx } from "../../ctx.ts";
 import { centerOf } from "../../graph.ts";
 import { count, room } from "../../inventory.ts";
@@ -24,13 +24,13 @@ import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../nourriture.ts";
 import { indexOf } from "../see/index.ts";
 import type { Plant, Sight } from "../see/sight.ts";
 import type { Steps } from "./steps.ts";
+import { dist } from "../../common.ts";
 
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. These hands run on the long ways only, a little slower than the best. */
 const WALK = 4.2;
 const RUN = 6;
 /** A quarter whose way to the streets is this short is joined once grown, by a street two wide (../cityMayor/join.ts). */
 const NEAR_STREET = 8;
-export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export abstract class Hands {
   abstract s: GameState;

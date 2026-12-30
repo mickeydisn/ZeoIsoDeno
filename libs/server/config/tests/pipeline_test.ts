@@ -3,7 +3,7 @@ import type { ConfigChange } from "@iso-engine/config/types.ts";
 import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
-import { emptySheetMods } from "@iso-engine/asset/sheet/model.ts";
+import { emptySheetMods } from "@iso-engine/asset/sheet/mods.ts";
 import { BUILDERS, CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigPipeline } from "../pipeline.ts";
 import { ConfigStore } from "../store.ts";

@@ -15,12 +15,15 @@
 import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowCell, GrowsDef, GrowState } from "./growTypes.ts";
-import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
+import { clearPlants, fits, setCells, takeTiles, tuneParts } from "./growParts.ts";
 import { growSequence } from "./growRemove.ts";
 import { capacityOf, itemAge } from "./levels.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
 import { release } from "./leaving.ts";
 import { stockTotal } from "./piles.ts";
+import { defOf, growCost, growsOf, kindOf, merged, unitsOf } from "./growLookup.ts";
+import { stowStacks } from "./growPay.ts";
+import { askOf, askUnits } from "./growLand.ts";
 
 /** The grounds of what was laid tile by tile: the quarters made of small buildings have none of them. */
 const OLD_GROUND = ["PathIn", "YardIn", "Prop", "Entry", "HouseStartOn", "Goods1"];

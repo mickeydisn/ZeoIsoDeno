@@ -4,7 +4,7 @@
  * the current age (research/ageProgress.ts).
  */
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
-import { say, unlockOf } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../dom.ts";
 import { picture } from "./kit/icons.ts";
@@ -15,6 +15,7 @@ import { unlockPicture } from "./research/pictures.ts";
 import { costSquares, runningBlock, sentence } from "./research/side.ts";
 import { statusOf } from "./research/status.ts";
 import { showResearch } from "./research/text.ts";
+import { unlockOf } from "@iso-engine/game/rulesLookup.ts";
 
 /** The research the tab shows: the one running, else the one to search. */
 function subject(s: GameState, rules: Rules): string | undefined {

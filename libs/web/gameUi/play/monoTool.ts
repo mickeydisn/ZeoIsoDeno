@@ -11,7 +11,7 @@ import { planLand, planLine } from "@iso-engine/game/mono/plan.ts";
 import { holds } from "@iso-engine/game/mono/run.ts";
 import type { Mono, MonoLevel, MonoSignal, MonoStep, MonoTile, Side } from "@iso-engine/game/mono/types.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
-import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, Stack, WorldView } from "@iso-engine/game/types.ts";
 import { follow, straightLine } from "../routing.ts";
@@ -19,6 +19,7 @@ import type { GameSession } from "../session.ts";
 import { earthBack, type LaidLine } from "../undo.ts";
 import type { RouteHand } from "./route.ts";
 import type { HudView } from "./screen.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 
 /** What the tool does: draw track, set a signal of one kind, or take signals off. */
 export type MonoUse = "track" | "block" | "path" | "remove";

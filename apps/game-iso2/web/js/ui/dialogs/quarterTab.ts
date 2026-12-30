@@ -3,7 +3,7 @@
  * The improvement of a quarter (rules with `levels`): three gauges, its trades, a filter, the blocks to build and
  * those closed for now with one reason each, then its plans.
  */
-import { growCost, merged, unitsOf } from "@iso-engine/game/growing.ts";
+import { growCost, merged, unitsOf } from "@iso-engine/game/growLookup.ts";
 import { lotOf, planLeft, plansOpen } from "@iso-engine/game/quarterPlans.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { h } from "../../../../../../libs/web/dom.ts";

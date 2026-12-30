@@ -6,7 +6,7 @@ import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { carriers } from "./conf.ts";
 import { kindAmong, placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { addTo, depotRoom } from "./piles.ts";
 import { takesOf } from "./effects.ts";
 import { inCapOf } from "./workshopStock.ts";

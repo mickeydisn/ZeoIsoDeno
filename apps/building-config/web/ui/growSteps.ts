@@ -6,7 +6,7 @@ import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { growRoom } from "@iso-engine/game/growing.ts";
+import { growRoom } from "@iso-engine/game/growRoom.ts";
 import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growTypes.ts";
 
 type Grown = GrowAnswer & { ok: true };

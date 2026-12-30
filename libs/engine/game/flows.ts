@@ -12,7 +12,7 @@ import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
 import { courtStamp } from "./courts.ts";
 import { centerOf, type GraphIndex, linkedTo, newGraphIndex, tileKey } from "./graph.ts";
-import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rulesLookup.ts";
 import { POCKET } from "./nourriture.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";

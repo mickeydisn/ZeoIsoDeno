@@ -3,7 +3,7 @@
 import type { Ctx } from "../ctx.ts";
 import { add, canAdd, count, pay, remove } from "../inventory.ts";
 import { centerOf } from "../graph.ts";
-import { buildOf, itemOf, nameOf, recipeOf, unlockOf } from "../rules.ts";
+import { buildOf, itemOf, nameOf, recipeOf, unlockOf } from "../rulesLookup.ts";
 import { workingCount } from "../workshops.ts";
 import { made, unused, used } from "../stats.ts";
 import { dist, Refusal } from "../common.ts";

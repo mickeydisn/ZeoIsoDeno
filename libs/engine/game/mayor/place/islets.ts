@@ -4,7 +4,7 @@
  * the size of its quarter, so a large one takes several side by side. Once its first court is up, short paths lead from
  * three of its sides to the streets about it.
  */
-import { GROW_GAP } from "../../growing.ts";
+import { GROW_GAP } from "../../growLand.ts";
 import { claimFor } from "../../cityMayor/ground.ts";
 import { claimOf, leavesRoom, offStreets } from "../../cityMayor/room.ts";
 import { misfit, ofTown } from "../../cityMayor/quarters.ts";

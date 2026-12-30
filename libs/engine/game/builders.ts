@@ -14,7 +14,8 @@ import { takesOf } from "./effects.ts";
 import { goTo, walk } from "./walking.ts";
 import { release } from "./leaving.ts";
 import { routeBetween } from "./links.ts";
-import type { Citizen, Placed, Point } from "./types.ts";
+import type { Citizen, Placed } from "./types.ts";
+import { dist } from "./common.ts";
 
 /** What a building waits for: the pieces of a ghost site, or those of its improvement (rise.ts). */
 const wantedOf = (p: Placed) => p.due ?? p.rise?.due;
@@ -23,7 +24,7 @@ const wantedOf = (p: Placed) => p.due ?? p.rise?.due;
 const HAUL_REACH = 40;
 
 /** May `cit` go to `site` to bring it something? (near enough, or a path from its home; siteStatus.ts says the same) */
-export const haulerReaches = (c: Ctx, cit: Citizen, site: Placed): boolean => distance(cit, centerOf(site)) <= HAUL_REACH || !!routeBetween(c, cit.home, site.id);
+export const haulerReaches = (c: Ctx, cit: Citizen, site: Placed): boolean => dist(cit, centerOf(site)) <= HAUL_REACH || !!routeBetween(c, cit.home, site.id);
 
 /** Pieces of `item` the builders already carry to this site, or are going to fetch. */
 export function coming(c: Ctx, site: number, item: string): number {
@@ -37,7 +38,6 @@ export function coming(c: Ctx, site: number, item: string): number {
 }
 
 export const depotsOf = (c: Ctx) => builtOf(c.s, c.rules, "depot");
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * A jobless citizen looks for a building that waits for pieces a reserve holds: a site the player put first
@@ -47,12 +47,12 @@ export function findHaul(c: Ctx, cit: Citizen, only = false): boolean {
   const sites = (c.sites ?? c.s.placed).filter((p) => wantedOf(p)?.length && (!only || p.first));
   if (!sites.length) return false;
   const here = { x: cit.x, y: cit.y };
-  sites.sort((a, b) => Number(!!b.first) - Number(!!a.first) || distance(here, centerOf(a)) - distance(here, centerOf(b)));
+  sites.sort((a, b) => Number(!!b.first) - Number(!!a.first) || dist(here, centerOf(a)) - dist(here, centerOf(b)));
   for (const site of sites) {
     if (!haulerReaches(c, cit, site)) continue;
     for (const st of wantedOf(site)!) {
       if (st.n <= coming(c, site.id, st.id)) continue;
-      const from = depotsOf(c).filter((d) => amountOf(d.store, st.id) > 0).sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)))[0];
+      const from = depotsOf(c).filter((d) => amountOf(d.store, st.id) > 0).sort((a, b) => dist(here, centerOf(a)) - dist(here, centerOf(b)))[0];
       if (!from) continue;
       cit.at = site.id;
       cit.why = null;

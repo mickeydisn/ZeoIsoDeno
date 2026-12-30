@@ -6,7 +6,7 @@
  */
 import type { Sight } from "../mayor/see/sight.ts";
 import { animalsNear, GAME_HIDE, GAME_MEAT } from "../nourriture.ts";
-import { givesItem, harvestRuleFor } from "../rules.ts";
+import { givesItem, harvestRuleFor } from "../rulesLookup.ts";
 import type { Rules } from "../types.ts";
 import { type Box, within } from "./plots.ts";
 import { far, keyOf, type Tile } from "./tiles.ts";

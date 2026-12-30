@@ -8,7 +8,7 @@ import { clockOf } from "../../../../libs/engine/game/clock.ts";
 import { onBreak } from "../../../../libs/engine/game/dayRules.ts";
 import { carryOf } from "../../../../libs/engine/game/effects.ts";
 import { idealOf, sources, wantsOfStudy } from "../../../../libs/engine/game/mayor/know/ideal.ts";
-import { tradeOf } from "../../../../libs/engine/game/mayor/place/quarters.ts";
+import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import type { Player } from "./player.ts";
 
 export type Count = Record<string, number>;

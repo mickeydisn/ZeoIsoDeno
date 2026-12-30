@@ -14,7 +14,7 @@ import type { Ctx } from "../ctx.ts";
 import { stepRegrowth } from "../nourriture.ts";
 import { stepNurseries } from "../planting.ts";
 import { stepOrder } from "../objectives.ts";
-import { openBuilds } from "../rules.ts";
+import { openBuilds } from "../rulesLookup.ts";
 import { prune } from "../stats.ts";
 import { pruneFlow } from "../conf.ts";
 import { stepBelts } from "../belts.ts";

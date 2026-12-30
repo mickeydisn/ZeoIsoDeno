@@ -9,7 +9,6 @@
 import { clockOf, phaseOf } from "./clock.ts";
 import { builtOf, placedOf } from "./kinds.ts";
 import type { Ctx } from "./ctx.ts";
-import { eatenShare } from "./dayFood.ts";
 import { difficultyOf } from "./difficulty.ts";
 import { centerOf } from "./graph.ts";
 import type { Needs } from "./lifeTypes.ts";
@@ -116,4 +115,9 @@ function leave(c: Ctx, why: string) {
   release(c, z);
   c.s.citizens = c.s.citizens.slice(0, -1);
   c.events.push({ type: "citizenLeft", id: z.id, why });
+}
+
+/** The share of the village that found something to eat (1 with no day). */
+export function eatenShare(s: GameState): number {
+  return s.citizens.length ? 1 - s.citizens.filter((z) => z.day?.hungry).length / s.citizens.length : 1;
 }

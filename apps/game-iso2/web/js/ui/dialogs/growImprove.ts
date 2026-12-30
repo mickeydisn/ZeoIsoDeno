@@ -5,7 +5,7 @@
  */
 import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
-import { settledOf } from "@iso-engine/game/growing.ts";
+import { settledOf } from "@iso-engine/game/growPay.ts";
 import { followsGround } from "@iso-engine/game/quarterHeights.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";

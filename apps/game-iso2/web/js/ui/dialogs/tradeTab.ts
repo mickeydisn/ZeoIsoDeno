@@ -4,7 +4,7 @@
  * what it wants and gives, the merchants sent, the limit of each good.
  */
 import { inReserve } from "@iso-engine/game/cityNeeds.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { isPost, type RouteView, tradeViews } from "@iso-engine/game/tradeRoutes.ts";
 import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";

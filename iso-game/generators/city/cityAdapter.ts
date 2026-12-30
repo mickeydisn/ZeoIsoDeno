@@ -6,8 +6,8 @@
 import type { MapStore } from "@iso-engine/map/store.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { getBuildingConfig, rollBuildingGrow } from "../building/buildingConfs.ts";
-import type { CityPathParam } from "@iso-engine/generator/city/conf.ts";
-import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/conf.ts";
+import type { CityPathParam } from "@iso-engine/generator/city/params.ts";
+import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/params.ts";
 import { applyCityPlan, type BuildingOf, planCity } from "@iso-engine/generator/city/plan.ts";
 import type { CityRun } from "@iso-engine/generator/city/sim/city.ts";
 import { log } from "@iso-engine/core/log.ts";

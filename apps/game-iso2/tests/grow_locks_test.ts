@@ -1,6 +1,6 @@
 /** The pieces that wait for their research: closed in the window of every family, told on the card before placing. */
 import { assert, assertEquals } from "@std/assert";
-import { newGrow } from "../../../libs/engine/game/growing.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";

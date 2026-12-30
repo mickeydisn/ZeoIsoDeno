@@ -5,7 +5,7 @@ import type { Ctx } from "../ctx.ts";
 import { revealed } from "../fog.ts";
 import { add } from "../inventory.ts";
 import { isBelt } from "../roads.ts";
-import { nameOf } from "../rules.ts";
+import { nameOf } from "../rulesLookup.ts";
 import { lacking, spend, toReserves } from "../stock.ts";
 import type { Stack, Why } from "../types.ts";
 import { groundAfter, moveGround, onGround } from "./earth.ts";

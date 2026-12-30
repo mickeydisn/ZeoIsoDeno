@@ -6,7 +6,7 @@ import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { extractorOf } from "./levels.ts";
 import type { Ctx, OpenPlaces } from "./ctx.ts";
 import { builtOf } from "./kinds.ts";
-import { buildOf, goneCode, goneWhy } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, tradeAge } from "./rulesLookup.ts";
 import { crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
 import { depotRoom } from "./piles.ts";
 import { fullWhy, goTo, why } from "./walking.ts";
@@ -15,10 +15,10 @@ import { putDown, release } from "./leaving.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
 import { seedComing } from "./nourriture.ts";
-import { plantInReach } from "./harvest.ts";
+import { plantInReach } from "./harvestPlants.ts";
 import { hasSeed } from "./planting.ts";
 import { gradeOf, GRADE_SPEED, suits } from "./skills.ts";
-import { homeGift, tradeAge } from "./dwellers.ts";
+import { homeGift } from "./dwellers.ts";
 import type { Citizen, ExtractorDef, GameState, Placed, Rules, Why } from "./types.ts";
 
 /** The linked depot that takes `item`, the shortest way from the post, even a full one (a full depot only makes the citizen wait). */

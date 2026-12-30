@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The short messages under the tabs, the gains that rise ("+3 Bois"), and what is said beside the pointer. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { Tip } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";

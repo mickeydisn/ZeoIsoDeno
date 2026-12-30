@@ -4,7 +4,7 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import { count } from "../inventory.ts";
 import { checkRules } from "../rules.ts";
 import { availableBuilds, newGame, reduce } from "../state.ts";

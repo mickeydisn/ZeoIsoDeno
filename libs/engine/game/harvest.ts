@@ -14,24 +14,21 @@ import { extractorOf, levelSpeed } from "./levels.ts";
 import { nightFactor } from "./light.ts";
 import { needsFactor } from "./needs.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
+import { seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
-import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf } from "./rulesLookup.ts";
 import { picked } from "./stats.ts";
 import { takesOf, fedFactor, postsFactor, speedOf } from "./effects.ts";
 import { goTo, RETRY, walk, why } from "./walking.ts";
 import { placedOf } from "./kinds.ts";
 import { release } from "./leaving.ts";
 import { bringLoad } from "./delivery.ts";
-import type { Citizen, ExtractorDef, HarvestRule, Placed, Point, WorldView } from "./types.ts";
+import type { Citizen, ExtractorDef, Placed, Point } from "./types.ts";
+import { type Plant, ruleNow, plantOf, plantsOf, dryWay } from "./harvestPlants.ts";
 
 /** The shortest cutting gesture, in game seconds (the walk is taken off the time of a piece, never more than that). */
 const MIN_CUT = 0.8;
-
-type NearPlant = ReturnType<NonNullable<WorldView["near"]>>[number];
-/** A plant that can be taken now: how far from the post's middle, its pieces, when it grows back. */
-type Plant = { x: number; y: number; d: number; n: number; regrow: number | null; rule: HarvestRule };
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
 export function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed, cit: Citizen): number {
@@ -45,43 +42,6 @@ function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
 }
 
 // ---------- the plants around a post ----------
-
-/** What a plant is for a post: its rule when it can be taken now, "coming" when it grows back, null when it gives nothing. */
-function ruleNow(c: Ctx, ex: ExtractorDef, pl: NearPlant): HarvestRule | "coming" | null {
-  const rule = postRule(c.rules, ex, pl.sheet, pl.label);
-  if (!rule?.gives) return null;
-  const until = c.s.harvested[tileKey(pl.x, pl.y)];
-  if (until !== undefined) return until !== null ? "coming" : null;
-  return rule;
-}
-
-function plantOf(c: Ctx, pl: NearPlant, rule: HarvestRule, d: number): Plant {
-  return { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives!.n, regrow: regrowOf(c.s, rule, tileKey(pl.x, pl.y), c.rules), rule };
-}
-
-/** The plants in reach of the post that give the post's item and are alive (the nearest first, then by place). */
-function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef, mid: Point = centerOf(post)) {
-  const alive: Plant[] = []; // (`mid`: a big post, 3 x 3, takes from the plants around its middle)
-  let coming = false;
-  for (const pl of c.view?.near?.(mid.x, mid.y, ex.radius) ?? []) {
-    const rule = ruleNow(c, ex, pl);
-    if (rule === "coming") coming = true;
-    else if (rule) alive.push(plantOf(c, pl, rule, Math.hypot(pl.x - mid.x, pl.y - mid.y)));
-  }
-  alive.sort((a, b) => a.d - b.d || a.x - b.x || a.y - b.y);
-  return { alive, coming };
-}
-
-/** Is there water on the straight way from `mid` to `p`? */
-export function crossesWater(c: Ctx, mid: Point, p: Point): boolean {
-  const n = Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y));
-  return !!c.view?.water?.(Array.from({ length: n }, (_, i) => ({ x: Math.round(mid.x + (p.x - mid.x) * (i + 1) / n), y: Math.round(mid.y + (p.y - mid.y) * (i + 1) / n) }))).length;
-}
-
-/** For a part that reaches far: true when the plant is close to its post, or no water lies on the straight way to it. */
-function dryWay(c: Ctx, post: Placed, own: number, mid: Point) {
-  return (p: Point) => !post.part || Math.hypot(p.x - mid.x, p.y - mid.y) <= own || !crossesWater(c, mid, p);
-}
 
 /**
  * The plant a worker walks to: the nearest one alive that no other worker is going to.
@@ -125,12 +85,6 @@ function takeAt(c: Ctx, post: Placed, ex: ExtractorDef, at: Point): false | "mor
   const best = plantsOf(c, post, post.part ? { ...ex, radius: 0 } : ex, mid).alive.find((p) => p.x === at.x && p.y === at.y);
   if (!best) return false;
   return takePiece(c, post, ex, best) ? "last" : "more";
-}
-
-/** Is a plant the post can take alive in its reach now? (a post marked gone may have one again) */
-export function plantInReach(c: Ctx, post: Placed, ex: ExtractorDef): boolean {
-  const mid = centerOf(post), own = post.part ? buildOf(c.rules, post.build)!.extractor!.radius : ex.radius;
-  return plantsOf(c, post, ex, mid).alive.some(dryWay(c, post, own, mid));
 }
 
 /**

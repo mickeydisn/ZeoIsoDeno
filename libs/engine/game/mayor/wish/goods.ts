@@ -2,11 +2,10 @@
 import { placesOf, wantedOf } from "../../conf.ts";
 import { itemAge } from "../../levels.ts";
 import type { Act } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Link } from "../know/outlook.ts";
-import { outs } from "../know/plan.ts";
+import { outs } from "../../rulesLookup.ts";
 import { relay } from "../lever/carriers.ts";
 import { larder, unserved } from "../lever/larders.ts";
 import { Means } from "../lever/means.ts";
@@ -16,6 +15,7 @@ import { power as grids } from "../lever/power.ts";
 import { store } from "../lever/stores.ts";
 import { weighed, type Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";
+import { dist } from "../../common.ts";
 
 
 /** Places every city should have for each thing it makes. */

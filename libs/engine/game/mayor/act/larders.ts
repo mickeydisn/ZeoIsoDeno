@@ -8,7 +8,7 @@ import { isLarder } from "../know/dry.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { larderCap } from "../lever/larders.ts";
-import { dist } from "./hands.ts";
+import { dist } from "../../common.ts";
 
 export class Larders {
   private at = -1e9;

@@ -7,7 +7,7 @@ import { zoneAt } from "./zones.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { canPay, pay } from "./inventory.ts";
 import { herdsNear } from "./nourriture.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { type Ctx } from "./ctx.ts";
 import { Refusal } from "./common.ts";
 import { ofKind, placedOf } from "./kinds.ts";

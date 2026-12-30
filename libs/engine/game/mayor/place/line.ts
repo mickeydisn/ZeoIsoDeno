@@ -12,6 +12,7 @@ import { monoGround } from "../../mono/look.ts";
 import { reduce } from "../../state.ts";
 import type { GameState, Placed, Point, Rules, Stack, WorldView } from "../../types.ts";
 import { farWay } from "./farWay.ts";
+import { dist } from "../../common.ts";
 
 /** Places tried for each stop, and for a depot; the longest piece of track planned at once. */
 const SPOTS = 6, DEPOTS = 24, PIECE = 90;
@@ -32,7 +33,6 @@ export interface LinePlan {
   depot: number;
 }
 
-const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 export const middle = (cells: readonly Point[]): Point => ({ x: cells.reduce((n, c) => n + c.x, 0) / cells.length, y: cells.reduce((n, c) => n + c.y, 0) / cells.length });
 const FREE: Partial<MonoSettings> = { ground: [], raised: [], signal: [], station: [], stop: [], depot: [], train: [], wagon: [] };
 
@@ -116,7 +116,7 @@ function spotsOf(t: Trial, q: Placed, ways: Point[]): { x: number; y: number; tu
     for (let y = Math.min(...ys) - reach - 1; y <= Math.max(...ys) + reach + 1; y++) {
       for (const turn of [0, 1, 2, 3] as Side[]) {
         const m = middle(stationCells(kind, x, y, turn));
-        out.push({ x, y, turn, d: ways.reduce((n, w) => n + far(m, w), 0) });
+        out.push({ x, y, turn, d: ways.reduce((n, w) => n + dist(m, w), 0) });
       }
     }
   }
@@ -125,7 +125,7 @@ function spotsOf(t: Trial, q: Placed, ways: Point[]): { x: number; y: number; tu
   for (const c of out) {
     if (kept.length >= SPOTS) break;
     // not the same place again, one tile aside
-    if (kept.some((k) => k.turn % 2 === c.turn % 2 && far(k, c) < 4)) continue;
+    if (kept.some((k) => k.turn % 2 === c.turn % 2 && dist(k, c) < 4)) continue;
     if ("kind" in stationSpot(t.s, t.rules, t.view, q.id, c.x, c.y, c.turn)) kept.push(c);
   }
   return kept;
@@ -154,7 +154,7 @@ export function planTrain(s: GameState, rules: Rules, view: WorldView | undefine
       return t.join(a, b);
     };
     // a long line fails for what lies between, not for its first tile
-    const spots = spotsOf(t, q, ways).slice(0, !i && far(at[0], at[1]) > LONG ? 2 : SPOTS);
+    const spots = spotsOf(t, q, ways).slice(0, !i && dist(at[0], at[1]) > LONG ? 2 : SPOTS);
     if (!spots.length) t.why = `no place for a stop at ${q.id}`;
     for (const c of spots) {
       t.mark();
@@ -171,7 +171,7 @@ export function planTrain(s: GameState, rules: Rules, view: WorldView | undefine
   const first = t.mono.stations.find((x) => x.id === ids[0])!, tries: { x: number; y: number; turn: Side; d: number }[] = [];
   for (let x = first.x - FAR; x <= first.x + FAR; x++) {
     for (let y = first.y - FAR; y <= first.y + FAR; y++) {
-      const d = far({ x, y }, first);
+      const d = dist({ x, y }, first);
       if (d >= NEAR && d <= FAR && (x + y) % 2 === 0) for (const turn of [0, 1, 2, 3] as Side[]) tries.push({ x, y, turn, d });
     }
   }

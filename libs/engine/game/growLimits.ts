@@ -1,5 +1,5 @@
 /** What a growing building can never take again: for the window, which then stops offering it. Pure. */
-import { growRoom } from "./growing.ts";
+import { growRoom } from "./growRoom.ts";
 import type { GrowsDef } from "./growTypes.ts";
 
 /**

@@ -7,7 +7,8 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { applyCityPlan, type BuildingOf, type CityPlan, planCity } from "../plan.ts";
-import { checkCityConf, type CityPathParam, cityParamOf, DEFAULT_CITY_PARAM, defaultCityConf, formatCityConf } from "../conf.ts";
+import { checkCityConf, cityParamOf, defaultCityConf, formatCityConf } from "../conf.ts";
+import { type CityPathParam, DEFAULT_CITY_PARAM } from "../params.ts";
 import { nearestFree, regionArrays } from "../sim/run.ts";
 import { districtAt } from "../sim/districts.ts";
 import { MapStore } from "../../../map/store.ts";

@@ -1,5 +1,5 @@
 /** What a building's window says of the machines: power, pole, light, robots, pieces still to bring. Pure. */
-import { wordOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rulesLookup.ts";
 import { powerFactor } from "@iso-engine/game/power.ts";
 import { viaductLines } from "./viaductText.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";

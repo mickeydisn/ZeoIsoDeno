@@ -1,14 +1,14 @@
 /** Those who carry: relays in reach of the workshops, carters at the mines and the harvests. */
 import { wantedOf } from "../../conf.ts";
 import type { Placed, Point } from "../../types.ts";
-import { dist } from "../act/hands.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { gatesOf, waysTo } from "../place/quarters.ts";
+import { gatesOf, waysTo } from "../place/gates.ts";
 import { homes } from "./homes.ts";
 import { single } from "./posts.ts";
 import { served } from "./trains.ts";
+import { dist } from "../../common.ts";
 
 
 /** More carriers, in reach of `at`: a building of their own in the rules that have one, else a block of a storage quarter. */

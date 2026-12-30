@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The window "Partir vers...": the worlds, the cargo from the reserves, departure and cargo flights. */
 import { h } from "../../dom.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { HOME, planetOf } from "@iso-engine/game/planets.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { itemPicture } from "../kit/goods.ts";

@@ -5,6 +5,7 @@
 import type { GrowKind } from "../../growTypes.ts";
 import type { GameState, Placed, Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
+import { dist } from "../../common.ts";
 
 /** Poles that touch, the quarters in their reach, and what is left of their current once all have theirs. */
 export interface Net {
@@ -26,15 +27,14 @@ export function nets(p: Hands): Net[] {
   });
   while (poles.length) {
     const net = poles.splice(0, 1);
-    for (let i = 0; i < net.length; i++) for (const x of [...poles]) if (far(x.at, net[i].at) <= x.radius + net[i].radius) net.push(...poles.splice(poles.indexOf(x), 1));
-    const reached = p.s.placed.filter((q) => q.grow && q.cells.some((c) => net.some((x) => far(x.at, c) <= x.radius)));
+    for (let i = 0; i < net.length; i++) for (const x of [...poles]) if (dist(x.at, net[i].at) <= x.radius + net[i].radius) net.push(...poles.splice(poles.indexOf(x), 1));
+    const reached = p.s.placed.filter((q) => q.grow && q.cells.some((c) => net.some((x) => dist(x.at, c) <= x.radius)));
     list.push({ poles: net.map((x) => x.at), hosts: new Set(reached.map((q) => q.id)), spare: reached.reduce((n, q) => n + balance(p, q, "electric"), 0) });
   }
   kept.set(p.s, list);
   return list;
 }
 
-const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const middle = (q: Placed): Point => ({ x: q.cells.reduce((n, c) => n + c.x + 0.5, 0) / q.cells.length, y: q.cells.reduce((n, c) => n + c.y + 0.5, 0) / q.cells.length });
 
 export const powerOf = (p: Hands, k: GrowKind) => k.gives?.work ? p.def(k.gives.work.build).power : undefined;

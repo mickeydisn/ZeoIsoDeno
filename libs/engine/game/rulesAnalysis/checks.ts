@@ -1,5 +1,5 @@
 /** The checks on top of the fixpoint: references, items, what cannot be had, goals and tutorial. */
-import { monumentsOf } from "../rules.ts";
+import { monumentsOf } from "../rulesLookup.ts";
 import { isObject } from "../../core/json.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { OBJECTIVE_LINES, type ObjectiveDef, type Stack } from "../types.ts";

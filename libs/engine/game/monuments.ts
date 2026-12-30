@@ -1,5 +1,5 @@
 /** The stages of a monument, whether it stands alone or as a block of its quarter: how many are done. Pure. */
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { GameState, Rules } from "./types.ts";
 
 /** The stages of `build` done so far: all of them once it stands, 0 when it is not placed. */

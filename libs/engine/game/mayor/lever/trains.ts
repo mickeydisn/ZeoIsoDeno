@@ -10,12 +10,12 @@ import { bill } from "../../mono/lay.ts";
 import { type MonoOp, type MonoOrder, SLOTS } from "../../mono/types.ts";
 import type { GameState, Placed, Stack } from "../../types.ts";
 import type { Act, Pay } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { done } from "../act/steps.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { type LinePlan, planTrain, trainCost } from "../place/line.ts";
-import { allWays, chain, gatesOf } from "../place/quarters.ts";
+import { allWays, chain, gatesOf } from "../place/gates.ts";
+import { dist } from "../../common.ts";
 
 /** Seconds a train loads at the mine; seconds a plan holds while the city saves for it; and before a way that failed is tried again. */
 const LOADS = 20, PLANNED = 300, AGAIN = 900;

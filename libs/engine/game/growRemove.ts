@@ -14,9 +14,9 @@ import type { Ctx } from "./ctx.ts";
 import { isCourtTarget } from "./growTypes.ts";
 import type { GrowAnswer, GrowAsk, GrowsDef } from "./growTypes.ts";
 import { isWayKind } from "./growFree.ts";
-import { giveBack, askOf, askUnits, clearPlants, defOf, fits, growCost, type GrowGround, growRoom, growsOf, heldOf, kindOf, merged, settledOf, stowStacks, takeTiles, tuneParts, unitsOf, where } from "./growing.ts";
+import { clearPlants, fits, takeTiles, tuneParts, where } from "./growParts.ts";
 import { lodgedAt } from "./homes.ts";
-import { nameOf } from "./rules.ts";
+import { nameOf } from "./rulesLookup.ts";
 import { type RoomContext, roomContext } from "./quarterRoom.ts";
 import { grownSeats } from "./seats.ts";
 import { roomFor, stacksTotal } from "./stacks.ts";
@@ -27,6 +27,10 @@ import { release } from "./leaving.ts";
 import { routeBetween } from "./links.ts";
 import { stockTotal } from "./piles.ts";
 import { capacityOf, sizeOf } from "./levels.ts";
+import { defOf, growCost, growsOf, kindOf, merged, unitsOf } from "./growLookup.ts";
+import { growRoom } from "./growRoom.ts";
+import { giveBack, heldOf, settledOf, stowStacks } from "./growPay.ts";
+import { askOf, askUnits, type GrowGround } from "./growLand.ts";
 
 export interface CutWhy {
   code: string;

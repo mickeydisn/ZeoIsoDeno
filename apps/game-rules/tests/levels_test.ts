@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { add, count } from "@iso-engine/game/inventory.ts";
 import { capacityOf, levelSpeed } from "@iso-engine/game/levels.ts";
-import { growRoom } from "@iso-engine/game/growing.ts";
+import { growRoom } from "@iso-engine/game/growRoom.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";

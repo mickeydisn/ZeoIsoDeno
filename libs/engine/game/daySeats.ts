@@ -11,7 +11,7 @@ import { wayFrom } from "./inside.ts";
 import { placedOf } from "./kinds.ts";
 import type { SeatUse } from "./lifeTypes.ts";
 import { routeBetween } from "./links.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { type Spot, spotsOf, standAround, takenSeats } from "./seats.ts";
 import type { Citizen, Placed, Point } from "./types.ts";
 import { goTo } from "./walking.ts";

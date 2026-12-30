@@ -3,7 +3,7 @@
  * answer (`GrowRoom`): the block that opens the way to the one wanted, a block that just fills, or what its people
  * lack. Pure.
  */
-import type { GrowRoom } from "./growing.ts";
+import type { GrowRoom } from "./growRoom.ts";
 import type { GrowKind, GrowsDef } from "./growTypes.ts";
 import { comfortOf, quarterLacks } from "./quarterBonus.ts";
 import type { GameState, Placed, Rules } from "./types.ts";

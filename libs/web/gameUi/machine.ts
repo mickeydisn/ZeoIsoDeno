@@ -7,7 +7,7 @@ import { button, note, say as line, title } from "./kit/pieces.ts";
 import { firesOf } from "@iso-engine/game/arrivals.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { postsFactor } from "@iso-engine/game/effects.ts";
 import { detailMode, keyName } from "./settings.ts";

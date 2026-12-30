@@ -5,7 +5,7 @@ import { chosen } from "./choices.ts";
 import { difficultyOf } from "./difficulty.ts";
 import { scaleCost } from "./difficulty.ts";
 import { count, remove } from "./inventory.ts";
-import { buildOf, monumentsOf } from "./rules.ts";
+import { buildOf, monumentsOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
 

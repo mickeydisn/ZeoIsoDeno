@@ -5,8 +5,8 @@
 import { carriers, isOff, keptOf } from "./conf.ts";
 import { route } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { lessonColour, lessonSeconds } from "./research.ts";
-import { buildOf, nameOf, unlockOf } from "./rules.ts";
+import { lessonSeconds } from "./research.ts";
+import { buildOf, nameOf, unlockOf, lessonColour } from "./rulesLookup.ts";
 import { carriersReach } from "./storeFlow.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
 import { isWorking } from "./workshops.ts";

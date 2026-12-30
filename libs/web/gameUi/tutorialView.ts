@@ -5,9 +5,10 @@
  * the building, and lights the squares to click.
  */
 import type { Clear } from "./play/clearSpot.ts";
+import { turns } from "./play/turns.ts";
 import type { Store } from "./session.ts";
 import { h } from "../dom.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";

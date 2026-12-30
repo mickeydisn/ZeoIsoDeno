@@ -6,11 +6,11 @@
 import { newGraphIndex, routeSpan } from "../../graph.ts";
 import { courtOf, courtTiles, opensOn } from "../../courts.ts";
 import { growStamp, levelsOf } from "../../quarterGround.ts";
-import { askOf, firstAsk, GROW_GAP, type GrowGround, growRoom, growsOf, merged, newGrow, setCells, startAsk, unitsOf } from "../../growing.ts";
+import { setCells } from "../../growParts.ts";
 import { roomContext } from "../../quarterRoom.ts";
 import type { Ctx } from "../../ctx.ts";
 import { withFarm } from "../../nourriture.ts";
-import { givesItem, harvestRuleFor } from "../../rules.ts";
+import { givesItem, harvestRuleFor } from "../../rulesLookup.ts";
 import { footprintOf } from "../../footprints.ts";
 import { campRefusal } from "../../quarterRoom.ts";
 import { bridgeLimit } from "../../effects.ts";
@@ -30,58 +30,40 @@ import { monoTaken } from "../../mono/look.ts";
 import { MONUMENTS, PLAZA } from "./square.ts";
 import { goesRound } from "./walkFar.ts";
 import { type Box, box, cross, landAt, within } from "../../streets/plots.ts";
+import { growsOf, merged, newGrow, unitsOf } from "../../growLookup.ts";
+import {
+  BOXES,
+  BIG,
+  HAMLET,
+  CITY,
+  RICH,
+  digsOre,
+  NEXT_SEAM,
+  STREETS,
+  SPENT,
+  DEPOSITS,
+  QUARTERS,
+  SPREAD,
+  WIDEST,
+  SQUEEZE,
+  CROWDED,
+  MINE_TRIES,
+  TWICE,
+  TRIALS,
+  ANSWERS,
+  ALL_TRIALS,
+  ALL_ANSWERS,
+  VITAL,
+  KEPT,
+  BY_STREET,
+  LINK,
+} from "./landConfig.ts";
+import { growRoom } from "../../growRoom.ts";
+import { askOf, firstAsk, GROW_GAP, type GrowGround, startAsk } from "../../growLand.ts";
+import { dist } from "../../common.ts";
 
 const key = (x: number, y: number) => `${x},${y}`;
-const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-/** Farther than this from the fire it is an outpost, not the city. */
-export const CITY = 88;
-/** A patch with this many plants is rich: more of them count no more. */
-const RICH = 30;
-/** A quarter of mines: it stands where its deposit is. */
-const digsOre = (def: BuildDef) => !!def.grows?.kinds.some((k) => k.near === "ore");
-/** Tiles from a deposit without room to the next one. */
-const NEXT_SEAM = 16;
-/** No street goes farther from the city; a deposit worth less than this has nothing left (`source`). */
-const STREETS = 260, SPENT = -300;
-/** Deposits tried at one search. */
-const DEPOSITS = 3;
-/** Quarters start at this distance of the fire at most. */
-const QUARTERS = 80;
-/** From age 4 the city spreads: this many tiles more at each age, once nothing is left nearer. */
-const SPREAD = 24;
-/** The same when the city is full, so many times at most. */
-const WIDEST = 3;
-/** When the city is full: how much of a new quarter's box may lie on land another one keeps for its growth. */
-const SQUEEZE = 0.1;
-/** The same for a quarter of mines. */
-const CROWDED = 0.35;
-/** Places tried about one deposit, at most. */
-const MINE_TRIES = 60;
-/** What a second deposit in reach of the same mines is worth, in tiles. */
-const TWICE = 15;
-/** At one search of a place: the growths tried in vain, and the answers of the generator, at most. */
-const TRIALS = 5, ANSWERS = 120;
-/** The same when all those were in vain: the search goes on rather than the city waits. */
-const ALL_TRIALS = 60, ALL_ANSWERS = 1500;
-/** Put up even where their medium size is not sure: the city cannot wait for them. */
-const VITAL = ["home", "store", "farm", "harvest"];
-/** What a lone building loses on the ground kept for a quarter, in tiles. */
-const KEPT = 300;
-/** How much worse a plot along a street may be than a box of the town without one, in tiles. */
-const BY_STREET = 20;
-/** A town quarter with more ground than this to the others is out of town: its street leads to a mine or a field. */
-const LINK = 8;
-/** The land a quarter takes from its start tile at its second size, measured with the generator on ten seeds (a street before its door, to the north). */
-export const BOXES: Record<string, Box> = {
-  grow_home1: box(-11, 10, -2, 14), grow_research1: box(-11, 11, -2, 11), grow_harvest1: box(-11, 11, -2, 11), grow_craft1: box(-9, 9, -2, 11), grow_store1: box(-7, 3, -2, 7),
-  grow_home2: box(-14, 14, -2, 15), grow_craft2: box(-13, 14, -2, 15), grow_farm2: box(-14, 15, -2, 15), grow_store2: box(-6, 11, -3, 9), grow_research2: box(-13, 13, -2, 14),
-  grow_mine2: box(-9, 9, -2, 13), grow_stone: box(-17, 3, -3, 11), grow_home3: box(-9, 10, -2, 17), grow_craft3: box(-13, 14, -2, 15), grow_research3: box(-10, 11, -2, 16),
-  grow_home4: box(-11, 13, -2, 19), grow_store4: box(-13, 16, -8, 20), grow_research4: box(-10, 15, -2, 20), grow_craft4: box(-11, 13, -2, 19),
-};
-export const BIG = box(-12, 15, -2, 20);
-/** An outpost needs beds for its miners only. */
-export const HAMLET = box(-7, 7, -2, 11);
 export const boxOf = (id: string, at: Point, out = false): Box => {
   const b = out ? HAMLET : BOXES[id] ?? BIG;
   return box(at.x + b.x0, at.x + b.x1, at.y + b.y0, at.y + b.y1);

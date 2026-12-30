@@ -3,16 +3,8 @@
  */
 import { freeName } from "../../core/freeName.ts";
 import { ASSET_CONF_NAME } from "../../config/paths.ts";
-import {
-  CITY_COUNT_FIELD,
-  CITY_SECTIONS,
-  type CityConf,
-  type CityField,
-  type CitySectionKey,
-  checkCityConf,
-  defaultCityConf,
-  formatCityConf,
-} from "./conf.ts";
+import { CITY_COUNT_FIELD, CITY_SECTIONS, type CityField, type CitySectionKey } from "./fields.ts";
+import { type CityConf, checkCityConf, defaultCityConf, formatCityConf } from "./conf.ts";
 import { clampNum } from "../../core/num.ts";
 import { TERRAIN_RANGES, type TerrainParams } from "./sim/terrain.ts";
 

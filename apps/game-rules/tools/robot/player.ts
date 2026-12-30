@@ -10,7 +10,7 @@ import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, GameEvent, GameState, Rules } from "../../../../libs/engine/game/types.ts";
 import { generate } from "./generate.ts";
 
-export { dist } from "../../../../libs/engine/game/mayor/act/hands.ts";
+export { dist } from "../../../../libs/engine/game/common.ts";
 
 export class Player extends Hands {
   s: GameState;

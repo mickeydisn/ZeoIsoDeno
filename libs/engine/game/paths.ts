@@ -6,11 +6,11 @@ import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
-import { dropRamps, giveBack, keepGrade } from "./grade.ts";
+import { dropRamps, giveBack, keepGrade } from "./gradeEarth.ts";
 import { hiddenTiles } from "./tunnels.ts";
 import { add, missing, pay } from "./inventory.ts";
 import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
-import { nameOf, say, unlockOf } from "./rules.ts";
+import { say } from "./rules.ts";
 import { unused, used } from "./stats.ts";
 import { addTo } from "./piles.ts";
 import { bridgeLimit } from "./effects.ts";
@@ -19,6 +19,7 @@ import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types
 
 // ---------- paths ----------
 import { monoGround, roadMayPass } from "./mono/look.ts";
+import { nameOf, unlockOf } from "./rulesLookup.ts";
 
 /** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
 export function bridgeCost(s: GameState, rules: Rules): number | undefined {

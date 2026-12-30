@@ -9,7 +9,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { padOf } from "./ending.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { addTo, amountOf, takeFrom } from "./piles.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
 

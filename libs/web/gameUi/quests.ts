@@ -3,7 +3,7 @@
  * (pas à pas, campement seul, âge suivant) en faits, en cours et à venir. Pas de récompense, pas de moteur neuf :
  * on lit seulement `s.done` et `progressOf` du moteur.
  */
-import { openBuilds } from "@iso-engine/game/rules.ts";
+import { openBuilds } from "@iso-engine/game/rulesLookup.ts";
 import { chainsOf, currentObjectives, progressOf } from "@iso-engine/game/objectives.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type ObjectiveLine, type Rules } from "@iso-engine/game/types.ts";
 

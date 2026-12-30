@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The cards that make a building better (its level, what it may become, the tool of its post) and the one that takes it down. */
 import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
-import { openBuilds, say } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { carrierOffer } from "@iso-engine/game/carrierGear.ts";
 import { carryOf } from "@iso-engine/game/effects.ts";
 import { standingLevel } from "@iso-engine/game/levels.ts";
@@ -20,6 +20,7 @@ import { tile, type TileOptions } from "../../../../../../libs/web/gameUi/kit/ti
 import type { Delayed } from "./delayed.ts";
 import { intoLines, levelLines, wholeLoss } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import type { Win } from "./win.ts";
+import { openBuilds } from "@iso-engine/game/rulesLookup.ts";
 
 /** What `q` can get now. Empty: it has nothing to get. */
 export const improveCards = (v: Win, q: Placed): HTMLElement[] => improvements(v, q).map((x) => x.card);

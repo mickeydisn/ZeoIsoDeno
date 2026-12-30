@@ -3,8 +3,8 @@
  * agent-tools/reports/objectives_report.ts and tests/objectives_test.ts.
  */
 import { chainsOf } from "../objectives.ts";
-import { growRoom } from "../growing.ts";
-import { standsAs, unlockOf, monumentsOf } from "../rules.ts";
+import { growRoom } from "../growRoom.ts";
+import { standsAs, unlockOf, monumentsOf } from "../rulesLookup.ts";
 import type { GrowKind } from "../growTypes.ts";
 import { OBJECTIVE_LINES, type BuildDef, type Condition, type ObjectiveDef, type Rules, type Stack } from "../types.ts";
 

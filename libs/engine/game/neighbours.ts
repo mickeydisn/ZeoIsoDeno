@@ -5,7 +5,7 @@
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
 import { placeOf, reachSpot } from "./parts.ts";
-import { nameOf } from "./rules.ts";
+import { nameOf } from "./rulesLookup.ts";
 import { lacking, receive, spend } from "./stock.ts";
 import type { Why } from "./types.ts";
 

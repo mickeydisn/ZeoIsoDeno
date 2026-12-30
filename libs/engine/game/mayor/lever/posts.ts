@@ -2,13 +2,13 @@
 import type { GrowKind } from "../../growTypes.ts";
 import type { BuildDef, Point } from "../../types.ts";
 import type { Act, Pay } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { makersOf } from "../know/forecast.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { wayTo } from "../know/plan.ts";
-import { allWays, gatesOf, tradeOf, type Way, waysTo } from "../place/quarters.ts";
+import { allWays, gatesOf, tradeOf, type Way, waysTo } from "../place/gates.ts";
 import { HABITS } from "../know/habits.ts";
 import { current } from "./power.ts";
+import { dist } from "../../common.ts";
 
 /** How near a reserve is to the post it serves. */
 export const NEAR_PILE = 18;

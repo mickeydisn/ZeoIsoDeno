@@ -4,7 +4,7 @@ import { guide, STEPS, WALK } from "../../../libs/web/gameUi/tutorial.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
-import { growMissing } from "../../../libs/engine/game/growing.ts";
+import { growMissing } from "../../../libs/engine/game/growPay.ts";
 import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";

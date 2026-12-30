@@ -10,10 +10,9 @@
  * game second.
  */
 import { chosen } from "./choices.ts";
-import { tradeAge } from "./dwellers.ts";
 import { placedOf } from "./kinds.ts";
 import { overUnlocks } from "./overUnlocks.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf, tradeAge } from "./rulesLookup.ts";
 import type { GrowKind, GrowsDef } from "./growTypes.ts";
 import type { BonusOn, KindBonus, QuarterSettings } from "./quarterTypes.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";

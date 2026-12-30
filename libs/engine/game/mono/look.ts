@@ -2,7 +2,7 @@
 import { builtTiles } from "../built.ts";
 import { siteRefused } from "../clearing.ts";
 import { revealed } from "../fog.ts";
-import { buildOf, unlockOf } from "../rules.ts";
+import { buildOf, unlockOf } from "../rulesLookup.ts";
 import { isBelt } from "../roads.ts";
 import type { GameState, Placed, Rules, Why, WorldView } from "../types.ts";
 import { EARTH, earthHeld } from "./plan.ts";

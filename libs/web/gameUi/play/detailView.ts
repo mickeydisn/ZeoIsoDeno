@@ -6,9 +6,9 @@
  * It also makes a building blink (settings pasted).
  */
 import { type Crew, WORKER_STATES, type WorkerState } from "@iso-engine/game/crewShown.ts";
-import { growMissing } from "@iso-engine/game/growing.ts";
+import { growMissing } from "@iso-engine/game/growPay.ts";
 import { type Evolution, evolutionOf, type RecipeBox, recipeBoxes, shownOver, storeLists, type StoreRow, storeShown } from "@iso-engine/game/shownResources.ts";
-import { buildOf } from "@iso-engine/game/rules.ts";
+import { buildOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";

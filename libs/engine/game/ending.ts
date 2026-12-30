@@ -3,7 +3,7 @@
  * figures of the game, and the film (one picture of the village per game day).
  */
 import type { Ctx } from "./ctx.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { amountOf } from "./piles.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
 import type { Figures } from "./worldTypes.ts";

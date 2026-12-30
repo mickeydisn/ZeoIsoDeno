@@ -17,7 +17,7 @@ import { normalizeConfig } from "@iso-engine/generator/building/config/normalize
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { askUnits } from "@iso-engine/game/growing.ts";
+import { askUnits } from "@iso-engine/game/growLand.ts";
 import type { GrowAnswer, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readAssetConfFiles, REPO_ROOT } from "../../../libs/server/asset/assetConfigFiles.ts";

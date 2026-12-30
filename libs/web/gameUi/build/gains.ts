@@ -3,7 +3,7 @@
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { dwellerOf } from "@iso-engine/game/dwellers.ts";
 import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/levels.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";

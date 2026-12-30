@@ -2,8 +2,7 @@
  * The first blocks of a rules file: settings, ages, items, recipes and harvest (checked in this order by rules.ts).
  */
 import type { RulesCtx } from "./context.ts";
-import { TOOL_FAMILIES } from "../tools.ts";
-import { GROUND_TOOLS, type GroundTool } from "../terraform.ts";
+import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../toolKinds.ts";
 import { isObject } from "../../core/json.ts";
 import { checkMachineSettings } from "../rulesMachines.ts";
 import { type AgeDef, type HarvestRule, type ItemDef, type Recipe, type Stack } from "../types.ts";

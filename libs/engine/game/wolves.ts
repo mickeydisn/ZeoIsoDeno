@@ -7,7 +7,7 @@ import { clockOf } from "./clock.ts";
 import { type Ctx, random } from "./ctx.ts";
 import { centerOf } from "./graph.ts";
 import { headsOf, PAIR } from "./herds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
 
 /** No wolf before this many seconds of play. */

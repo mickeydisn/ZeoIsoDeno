@@ -7,9 +7,9 @@ import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLay
 import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { CANAL_WIDTHS, WaysTool } from "./waysTool.ts";
-import { brushMax, GROUND_TOOLS, groundItem, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+import { brushMax, groundItem } from "../../../../../libs/engine/game/terraform.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
-import { say, unlockOf } from "../../../../../libs/engine/game/rules.ts";
+import { say } from "../../../../../libs/engine/game/rules.ts";
 import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
 import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
@@ -24,7 +24,7 @@ import { actionOf, detailMode, keyName, liveKeys } from "../../../../../libs/web
 import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
-import { buildingAt } from "../../../../../libs/engine/game/growing.ts";
+import { buildingAt } from "../../../../../libs/engine/game/growParts.ts";
 import { growOwner } from "../../../../../libs/web/gameUi/growZones.ts";
 import { IsoHud } from "../ui/isoHud.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
@@ -42,6 +42,8 @@ import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
 import type { SceneIso } from "./sceneIso.ts";
 import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
+import { unlockOf } from "../../../../../libs/engine/game/rulesLookup.ts";
+import { GROUND_TOOLS, type GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
 
 /** Tiles from the player where a building that grows is still heard. */
 const HEARD = 40;

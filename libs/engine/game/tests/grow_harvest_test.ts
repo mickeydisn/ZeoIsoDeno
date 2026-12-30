@@ -4,7 +4,7 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing, growRoom, partReach } from "../growing.ts";
+import { partReach } from "../growParts.ts";
 import { missingBuilds } from "../research.ts";
 import { parse, serialize } from "../save.ts";
 import { zoneAt } from "../zones.ts";
@@ -13,6 +13,8 @@ import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { oldHut } from "./helpers.ts";
+import { growRoom } from "../growRoom.ts";
+import { growMissing } from "../growPay.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const camp = rules.builds.find((b) => b.id === "grow_harvest1")!;

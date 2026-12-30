@@ -2,11 +2,11 @@
 
 import type { Mono } from "../mono/types.ts";
 import type { Past } from "../memory.ts";
-import type { GroundPlan, GroundTool } from "../terraform.ts";
+import type { GroundPlan } from "../terraform.ts";
 import type { GrowPart, GrowState } from "../growTypes.ts";
-import type { GrowGround } from "../growing.ts";
+import type { GrowGround } from "../growLand.ts";
 import type { CanalPlan } from "../canal.ts";
-import type { Grade, GradeOptions } from "../grade.ts";
+import type { Grade, GradeOptions } from "../gradeTypes.ts";
 import type { Plot } from "../plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
 import type { RoadWorks } from "../roadWorks.ts";
@@ -17,6 +17,7 @@ import type { CitizenDay, LifePlaced, LifeState } from "../lifeTypes.ts";
 import type { WorldState } from "../worldTypes.ts";
 import type { Belt } from "./rulesGoals.ts";
 import type { PathKind, PathTile, Point, Stack } from "./shared.ts";
+import type { GroundTool } from "../toolKinds.ts";
 
 // ---------- the state ----------
 

@@ -9,15 +9,16 @@ import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { layoutOf } from "../../generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import { limitSet, productLimits, startLimit } from "../limits.ts";
 import type { GrowAsk } from "../growTypes.ts";
-import { availableBuilds, checkRules } from "../rules.ts";
+import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import { intakeOf, tableRecipes } from "../tableWork.ts";
 import { growSize } from "../upgrade.ts";
 import type { Action, GameState, Placed, Rules } from "../types.ts";
 import { oldHut } from "./helpers.ts";
+import { availableBuilds } from "../rulesLookup.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 // the relay of the older games: no longer placed alone (a bonus of the stores), still the porters of this chain

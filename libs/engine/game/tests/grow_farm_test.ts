@@ -4,7 +4,7 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing, growRoom } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { haulOf } from "../herds.ts";
 import { parse, serialize } from "../save.ts";
@@ -14,6 +14,7 @@ import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { oldHut } from "./helpers.ts";
+import { growRoom } from "../growRoom.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 // the relay of the older games: no longer placed alone (a bonus of the stores), still the porters of this chain

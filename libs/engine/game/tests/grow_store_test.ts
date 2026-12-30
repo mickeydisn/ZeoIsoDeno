@@ -6,7 +6,7 @@ import { grow } from "../../generator/building/grow/grow.ts";
 import { FAMILIES } from "../../generator/building/grow/quarters/quarters.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
-import { growMissing, growRoom } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import type { GrowAnswer, GrowAsk, GrowCell } from "../growTypes.ts";
 import { capacityByAge, capacityOf } from "../levels.ts";
 import { isLit } from "../light.ts";
@@ -16,6 +16,7 @@ import type { Action, GameState, Placed, WorldView } from "../types.ts";
 import { oldHut } from "./helpers.ts";
 import { roomOf, wayTo } from "./growGame.ts";
 import { roomContext } from "../quarterRoom.ts";
+import { growRoom } from "../growRoom.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 const def = (id: string) => rules.builds.find((b) => b.id === id)!;

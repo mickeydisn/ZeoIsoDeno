@@ -5,9 +5,9 @@
  */
 import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { growMissing, growQueue, heldOf } from "@iso-engine/game/growing.ts";
+import { growMissing, growQueue, heldOf } from "@iso-engine/game/growPay.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { nameOf, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import { orderWhy } from "@iso-engine/game/workshops.ts";
 import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
 import { say } from "@iso-engine/game/rules.ts";

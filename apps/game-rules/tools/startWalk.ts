@@ -4,7 +4,7 @@
  * and the rules are given.
  */
 import { startSpot } from "@iso-engine/game/startSpot.ts";
-import { harvestRuleFor } from "@iso-engine/game/rules.ts";
+import { harvestRuleFor } from "@iso-engine/game/rulesLookup.ts";
 import type { Point, Rules } from "@iso-engine/game/types.ts";
 import { dryAt, dryPoint } from "@iso-engine/generator/map/dryPoint.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";

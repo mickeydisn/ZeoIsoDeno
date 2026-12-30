@@ -1,9 +1,9 @@
 /** What the player and the page tell the mayor: his mode, orders, the big pylon, and what the plan has for him. */
 import { finite, placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { growsOf } from "../growing.ts";
+import { growsOf } from "../growLookup.ts";
 import { cancelRoad } from "../roadWorks.ts";
-import { buildOf } from "../rules.ts";
+import { buildOf } from "../rulesLookup.ts";
 import { answered } from "./act.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
 import { type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";

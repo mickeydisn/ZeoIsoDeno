@@ -1,7 +1,7 @@
 /** The research part of a school's window, drawn over the stand-in page. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { newGrow } from "../../../libs/engine/game/growing.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/tableWork.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";

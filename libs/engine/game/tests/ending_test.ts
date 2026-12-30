@@ -3,7 +3,7 @@ import { FILM_MAX, launchMissing, stepEnding } from "../ending.ts";
 import { originOf, originsOf } from "../origin.ts";
 import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
-import { parseWorlds, serializeWorlds } from "../worldSave.ts";
+import { parseWorlds, serializeWorlds } from "../saveWorlds.ts";
 import type { GameState } from "../types.ts";
 import { act, game, pass, raw, rules, why, peopled } from "./worldFixture.ts";
 

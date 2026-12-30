@@ -12,7 +12,7 @@ import { counted } from "./growFree.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
 import { ageOf, missingBuilds } from "./research.ts";
-import { objectiveOf, orderOf, standsAs, unlockOf } from "./rules.ts";
+import { objectiveOf, orderOf, standsAs, unlockOf } from "./rulesLookup.ts";
 import { perMinute } from "./stats.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Placed, type Rules } from "./types.ts";
 

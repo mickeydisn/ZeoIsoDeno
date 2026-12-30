@@ -5,7 +5,7 @@
 import { canalPrice, type CanalPlan } from "../../../../../libs/engine/game/canal.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import { kindOf, stockOf } from "../../../../../libs/engine/game/roads.ts";
-import { nameOf, say, wordOf } from "../../../../../libs/engine/game/rules.ts";
+import { say } from "../../../../../libs/engine/game/rules.ts";
 import { reduce } from "../../../../../libs/engine/game/state.ts";
 import { widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import { bestKind, stretchAt, stretchBill } from "../../../../../libs/engine/game/streets/stretch.ts";
@@ -20,6 +20,7 @@ import type { GameSession } from "../../../../../libs/web/gameUi/session.ts";
 import type { PathKind, PathTile } from "../../../../../libs/engine/game/types.ts";
 import { GroundHand } from "./groundHand.ts";
 import { type MonoShown, MonoTool } from "../../../../../libs/web/gameUi/play/monoTool.ts";
+import { nameOf, wordOf } from "../../../../../libs/engine/game/rulesLookup.ts";
 
 const BLUE = 0x4aa8d8;
 const GOLD = 0xffd36b;

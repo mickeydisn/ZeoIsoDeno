@@ -8,7 +8,7 @@ import { extractorOf } from "@iso-engine/game/levels.ts";
 import { centerOf, newGraphIndex, routeSpan, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { takesHands } from "@iso-engine/game/handHelp.ts";
-import { harvestRuleFor, nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { feteAsked, feteMinutes } from "@iso-engine/game/street.ts";
 import { missingInput } from "@iso-engine/game/workshops.ts";
 import { amount, lacking, peopleLine, siteMemo, stateLine } from "../build/siteWords.ts";
@@ -21,6 +21,7 @@ import { touches } from "../routing.ts";
 import type { GameSession } from "../session.ts";
 import type { HudView, PlayContext } from "./context.ts";
 import { isOre } from "./plants.ts";
+import { harvestRuleFor, nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 
 /** What to do on a site not built yet: build it, or search it (a wreck). */
 export function siteText(rules: Rules, p: Placed, s?: GameState): string {

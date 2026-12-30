@@ -6,16 +6,15 @@
  *  - `withFarm`      the world view of the page plus the planted plants and the game animals.
  * The nurseries themselves are in planting.ts.
  */
-import { roomFor as storeRoom } from "./stacks.ts";
+import { roomFor as storeRoom, accepts } from "./stacks.ts";
 import { extractorOf } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { mine } from "./cutPlants.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts } from "./conf.ts";
 import { builtTiles } from "./built.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
+import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rulesLookup.ts";
 import { addTo, amountOf } from "./piles.ts";
 import type { GameState, HarvestRule, Point, Rules, WorldView } from "./types.ts";
 

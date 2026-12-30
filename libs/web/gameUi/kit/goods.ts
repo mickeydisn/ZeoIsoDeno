@@ -2,7 +2,7 @@
 /** Goods: a square with its picture and its count, as in a bag; and prices, green when the bag holds them, red when not. */
 import { h } from "../../dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { picture } from "./icons.ts";

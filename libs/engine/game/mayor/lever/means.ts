@@ -10,7 +10,7 @@ import { spent } from "../know/chain.ts";
 import { causeOf, makersOf, ordered } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Cause, Link } from "../know/outlook.ts";
-import { makerOf, outs, wayTo } from "../know/plan.ts";
+import { makerOf, wayTo } from "../know/plan.ts";
 import { power, warm } from "./power.ts";
 import type { Act, Pay } from "../act/option.ts";
 import { camp } from "./camps.ts";
@@ -19,6 +19,7 @@ import { homes } from "./homes.ts";
 import { nursery, paired, sown } from "./nurseries.ts";
 import { farPile, pit, trade } from "./posts.ts";
 import { halls, store, storeBy } from "./stores.ts";
+import { outs } from "../../rulesLookup.ts";
 
 /** An act; a text: why nothing can be done; null: it is in hand already. */
 export type Answer = Act | string | null;

@@ -14,7 +14,7 @@ import { gone, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import type { Hands } from "../act/hands.ts";
 import { type Occupancy, occupancy } from "../see/occupancy.ts";
-import { outs } from "./plan.ts";
+import { outs } from "../../rulesLookup.ts";
 import { type Moves, noMoves } from "../lever/rearrange.ts";
 import { spans, type Survey, survey } from "../see/survey.ts";
 

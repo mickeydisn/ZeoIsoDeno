@@ -7,7 +7,10 @@ import { CHUNK_SIZE } from "../../core/const.ts";
 import { log } from "../../core/log.ts";
 import type { ChunkSource, GenCell } from "../../map/source.ts";
 import { defaultMapConf } from "./conf.ts";
-import { type CompiledMap, compileMap, gridOf, noiseGrid, smoothByChunk, tilesGrid } from "./generate.ts";
+import { type CompiledMap, compileMap } from "./compile.ts";
+import { gridOf, smoothByChunk } from "./generate.ts";
+import { noiseGrid } from "./noise.ts";
+import { tilesGrid } from "./tiles.ts";
 import { type MapConf, PEAK_TYPES } from "./types.ts";
 
 type Noise = ReturnType<typeof noiseGrid>;

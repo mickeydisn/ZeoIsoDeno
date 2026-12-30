@@ -1,10 +1,9 @@
 /** Checking and writing the rules of the life systems (difficulties, weather, their settings). All optional. */
 import { isObject } from "../core/json.ts";
-import type { DifficultyDef, LifeSettings, WeatherRules } from "./lifeTypes.ts";
+import type { DifficultyDef, LifeSettings, WeatherRules, SkillDef } from "./lifeTypes.ts";
 import type { Rules } from "./types.ts";
 import type { Reader as RulesReader } from "./rulesReader.ts";
 import { readLevelCosts, readLevels, setLevels } from "./levels.ts";
-import { readSkills } from "./skills.ts";
 
 /** The reader of rules.ts (what this file needs of it). */
 interface Reader {
@@ -77,4 +76,19 @@ export function lifeRules(r: Reader, src: Record<string, unknown>, rules: Rules)
     }
     rules.weather = out;
   }
+}
+
+export function readSkills(r: RulesReader, v: unknown, itemIds: Set<string>): SkillDef[] {
+  return r.list(v, "skills").flatMap((e, i) => {
+    const w = `skills[${i}]`;
+    if (!isObject(e)) {
+      r.bad(w, "expected an object");
+      return [];
+    }
+    const s: SkillDef = { id: r.str(e.id, `${w}.id`), name: r.str(e.name, `${w}.name`), text: r.str(e.text, `${w}.text`) };
+    if (e.build !== undefined) s.build = r.num(e.build, `${w}.build`, 1, 0.1, 10);
+    if (e.harvest !== undefined) s.harvest = Math.floor(r.num(e.harvest, `${w}.harvest`, 0, 0, 100));
+    if (e.start !== undefined) s.start = r.stacks(e.start, `${w}.start`, itemIds);
+    return [s];
+  });
 }

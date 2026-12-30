@@ -5,8 +5,8 @@
 import { openOf } from "./courts.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import type { SeatUse } from "./lifeTypes.ts";
-import { buildOf } from "./rules.ts";
-import type { Citizen, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+import { buildOf } from "./rulesLookup.ts";
+import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** One thing people come to. */
 export interface Spot {
@@ -74,11 +74,6 @@ export function takenSeats(s: GameState): Map<string, Set<number>> {
   return out;
 }
 
-/** Seats taken and seats in all, for the page. */
-export function seatCount(s: GameState, rules: Rules): { used: number; all: number } {
-  return { used: s.citizens.filter((z) => z.day?.seat && z.phase === "seat").length, all: spotsOf(s, rules).reduce((n, x) => n + x.n, 0) };
-}
-
 const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]] as const;
 
 /**
@@ -97,6 +92,3 @@ export function standAround(s: GameState, view: WorldView | undefined, spot: Spo
   ].filter((q) => walk?.has(tileKey(q.x, q.y)) || (!solid.has(tileKey(q.x, q.y)) && !view?.water?.([q]).length));
   return at.length ? at[i % at.length] : null;
 }
-
-/** Is this one sitting, or on its way to a seat? */
-export const isResting = (z: Citizen): boolean => SITTING.includes(z.phase);

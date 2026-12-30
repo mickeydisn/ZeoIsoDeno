@@ -10,8 +10,8 @@
  * An inhabitant works faster at a trade of the age of their home when their kind is content. Never slower. Pure.
  */
 import type { Ctx } from "./ctx.ts";
-import { growsOf } from "./growing.ts";
-import { buildOf } from "./rules.ts";
+import { growsOf } from "./growLookup.ts";
+import { buildOf, tradeAge } from "./rulesLookup.ts";
 import type { BuildDef, Citizen, Dweller, GameState, Lives, Placed, Rules } from "./types.ts";
 import { bedsOf } from "./effects.ts";
 
@@ -134,12 +134,6 @@ export function agesOf(rules: Rules, homeAge: number): [from: number, to: number
 export function ageGap(rules: Rules, homeAge: number, tradeAge: number): number {
   const [from, to] = agesOf(rules, homeAge);
   return tradeAge < from ? from - tradeAge : Math.max(0, tradeAge - to);
-}
-
-/** The age of the trade done in this build; null: no trade (the carriers of a relay, a shop), the home changes nothing there. */
-export function tradeAge(rules: Rules, build: string): number | null {
-  const def = buildOf(rules, build);
-  return def && (def.role === "post" || def.role === "workshop" || def.school) ? def.age ?? 1 : null;
 }
 
 /** What the home of `z` gives at a trade of this age, once its kind is content (0.15: 15 % faster). */

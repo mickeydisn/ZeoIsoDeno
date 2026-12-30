@@ -1,13 +1,13 @@
 /** What to do when the land is bare about those who pick: a quarter of their own in a rich field farther out. */
 import type { Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
-import { dist } from "../act/hands.ts";
 import { spent } from "../know/chain.ts";
 import { makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { gatesOf, waysTo } from "../place/quarters.ts";
+import { gatesOf, waysTo } from "../place/gates.ts";
 import { mayPile, NEAR_PILE, pile } from "./posts.ts";
+import { dist } from "../../common.ts";
 
 /** Tiles about a quarter of pickers, what makes a rich field of it (times what one post needs), a poorer one when all is bare, and how far from the camp each may be. */
 const FIELD = 12, RICH = 6, POOR = 2, FAR_OUT = 80, DRY_OUT = 128;

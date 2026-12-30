@@ -4,7 +4,7 @@
  */
 import { trafficAt } from "../conf.ts";
 import { tileKey } from "../graph.ts";
-import { growMissing } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import { stockOf } from "../roads.ts";
 import type { GameState, PathKind, Point, Rules, Stack } from "../types.ts";
 import { roadKinds, stretchBill, stretches } from "./stretch.ts";

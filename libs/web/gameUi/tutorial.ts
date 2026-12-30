@@ -3,11 +3,11 @@
  * quests of the rules, and splits each into what the player lacks: a thing to gather, a building to place, a site
  * to build, a thing to make. A game that goes another way is never blocked: a step already done is passed.
  */
-import { growMissing } from "@iso-engine/game/growing.ts";
+import { growMissing } from "@iso-engine/game/growPay.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
-import { buildOf, recipeOf, standsAs, unlockOf } from "@iso-engine/game/rules.ts";
+import { buildOf, recipeOf, standsAs, unlockOf } from "@iso-engine/game/rulesLookup.ts";
 import { tabOf } from "./bagLogic.ts";
 import type { GameState, Point, Recipe, Rules, Stack } from "@iso-engine/game/types.ts";
 

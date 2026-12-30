@@ -11,7 +11,7 @@ import {
   actionDrawPathAndPlatform,
   SimCity,
 } from "@iso-engine/generator/city/sim/city.ts";
-import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/conf.ts";
+import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/params.ts";
 import { ACTION_REGISTRY } from "@iso-engine/map/actions/actions/registry.ts";
 import {
   getBuildingConfigList,

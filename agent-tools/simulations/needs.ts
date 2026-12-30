@@ -9,7 +9,7 @@
  * other, with the minute from which each resource must be made and what must lie in the reserves today.
  */
 import { MAKERS, idealOf, sequenceOf, sources, wantsOfMonument, wantsOfQuest, wantsOfStudy } from "../../libs/engine/game/mayor/know/ideal.ts";
-import { studyAge, tradeOf } from "../../libs/engine/game/mayor/place/quarters.ts";
+import { studyAge, tradeOf } from "../../libs/engine/game/mayor/place/gates.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import type { Stack } from "../../libs/engine/game/types.ts";
 import { readGameText } from "../../libs/server/rules/gameRules.ts";

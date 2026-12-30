@@ -7,7 +7,7 @@
  * The player ticks one or several recipes (`conf.recipes`). The part takes them in turn, one batch each: `Placed.build`
  * is the one being made (or next), the others are skipped while they cannot run. A tool is left to the player's hands: it is owned once, not stocked.
  */
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { BuildDef, GameState, Placed, Recipe, Rules, Stack, WorkshopDef } from "./types.ts";
 
 /** The least a worked table holds, of each input and of what it made. */

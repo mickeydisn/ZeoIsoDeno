@@ -14,7 +14,7 @@ import { haulIn } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff, recordTrip } from "./conf.ts";
 import { placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { beltDrains } from "./belts.ts";
 import { addTo, amountOf, takeFrom } from "./piles.ts";
 import { fullWhy, RETRY, walk } from "./walking.ts";

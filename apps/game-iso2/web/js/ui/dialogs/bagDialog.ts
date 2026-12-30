@@ -5,7 +5,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { ownedTools } from "@iso-engine/game/terraform.ts";
 import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/bagLogic.ts";

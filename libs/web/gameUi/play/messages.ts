@@ -2,13 +2,14 @@
  * What the game says when something happens: from the events of the rules to the words, banners and sounds of the
  * player. Pure: `saidOf` only answers what to say, the screen says it.
  */
-import { nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
 import { SETTLERS, TOWN_RANKS } from "@iso-engine/game/townLife.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { SoundName } from "../sound.ts";
 import { leftText } from "../growthText.ts";
 import { momentsOf } from "../moments.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
 
 export type Said =
   /** One line at the top; `bad`: a refusal. */

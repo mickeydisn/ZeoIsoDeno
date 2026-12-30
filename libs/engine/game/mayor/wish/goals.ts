@@ -1,7 +1,7 @@
 /** What the age asks for: its quests, the one in hand first and the others prepared beside it, the bridge, the great work. */
 import { bridgeCost } from "../../paths.ts";
 import { great, quest } from "../lever/goals.ts";
-import { chain } from "../place/quarters.ts";
+import { chain } from "../place/gates.ts";
 import type { Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";
 import { HABITS } from "../know/habits.ts";

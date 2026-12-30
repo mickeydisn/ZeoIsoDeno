@@ -2,7 +2,7 @@
 import { roomFor as storeRoom, takes } from "./stacks.ts";
 import { intakeOf } from "./tableWork.ts";
 import { keptOf } from "./conf.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { addTo, amountOf } from "./piles.ts";
 import { inCapOf } from "./workshopStock.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";

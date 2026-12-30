@@ -9,7 +9,7 @@ import { builtOf } from "./kinds.ts";
 import { levelOf } from "./levels.ts";
 import { amountOf } from "./piles.ts";
 import { orderRise } from "./rise.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
 
 export interface CarrierOffer {

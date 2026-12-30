@@ -3,13 +3,15 @@ import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growMissing, growRoom, growsOf } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import { roomContext } from "../quarterRoom.ts";
 import { growSize } from "../upgrade.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Point, WorldView } from "../types.ts";
+import { growsOf } from "../growLookup.ts";
+import { growRoom } from "../growRoom.ts";
 
 export const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 export const def = (id: string) => rules.builds.find((b) => b.id === id)!;

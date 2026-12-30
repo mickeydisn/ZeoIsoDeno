@@ -4,7 +4,7 @@
  * click (`WAIT`), once the answer is there. The answer shown is the one given to the rules when they ask (`reply`).
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import { askUnits, type GrowGround, growsOf, settledOf } from "../../../../../libs/engine/game/growing.ts";
+import { askUnits, type GrowGround } from "../../../../../libs/engine/game/growLand.ts";
 import { cutAsk, type CutLoss, cutLoss, stillFits } from "../../../../../libs/engine/game/growRemove.ts";
 import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Action, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
@@ -12,6 +12,8 @@ import { unitsOfTiles } from "../../../../../libs/engine/generator/building/grow
 import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
 import type { GrowOff } from "../../../../../iso-game/page/growings.ts";
+import { growsOf } from "../../../../../libs/engine/game/growLookup.ts";
+import { settledOf } from "../../../../../libs/engine/game/growPay.ts";
 
 /** Leaves; built again or closed anew because of it; pointed at; pointed at but cannot leave. */
 export const CHOICE_COLORS = { gone: "#ff3020", again: "#ff9a2e", over: "#ffe27a", held: "#6a6a78" };

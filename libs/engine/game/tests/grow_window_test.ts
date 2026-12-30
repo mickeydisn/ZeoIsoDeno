@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { readOldHousesText } from "./oldHouses.ts";
 import { wantedOf } from "../conf.ts";
-import { growMissing } from "../growing.ts";
+import { growMissing } from "../growPay.ts";
 import { growFinal } from "../growLimits.ts";
 import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";

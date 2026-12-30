@@ -7,7 +7,7 @@ import { growDeposit } from "../growing.ts";
 import type { Ctx } from "../ctx.ts";
 import { add, count, remove, room } from "../inventory.ts";
 import { reachTo } from "../graph.ts";
-import { buildOf, itemOf, nameOf } from "../rules.ts";
+import { buildOf, itemOf, nameOf } from "../rulesLookup.ts";
 import { amountOf, depotRoom } from "../piles.ts";
 import { finite, placedOf, Refusal } from "../common.ts";
 import { padRoom } from "../ending.ts";

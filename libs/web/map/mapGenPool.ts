@@ -6,12 +6,8 @@
  * the centre of the screen), so blocks that left the view are never started.
  * Falls back to the main thread when workers are not available.
  */
-import {
-  type CompiledMap,
-  compileMap,
-  generateRegion,
-  newNoiseCache,
-} from "@iso-engine/generator/map/generate.ts";
+import { type CompiledMap, compileMap } from "@iso-engine/generator/map/compile.ts";
+import { generateRegion, newNoiseCache } from "@iso-engine/generator/map/generate.ts";
 import type {
   MapConf,
   MapRegion,

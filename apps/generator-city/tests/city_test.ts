@@ -4,13 +4,9 @@
  *   deno test -A apps/generator-city/tests
  */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
-import {
-  checkCityConf,
-  CITY_SECTIONS,
-  defaultCityConf,
-  formatCityConf,
-} from "@iso-engine/generator/city/conf.ts";
-import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/conf.ts";
+import { checkCityConf, defaultCityConf, formatCityConf } from "@iso-engine/generator/city/conf.ts";
+import { CITY_SECTIONS } from "@iso-engine/generator/city/fields.ts";
+import { DEFAULT_CITY_PARAM } from "@iso-engine/generator/city/params.ts";
 import { CONFIG_DIR, readBuildingTypes } from "../configFiles.ts";
 import {
   clampTerrain,

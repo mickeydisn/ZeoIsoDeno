@@ -10,7 +10,7 @@ import type { Ctx } from "../ctx.ts";
 import { tileKey } from "../graph.ts";
 import { forgetKinds } from "../kinds.ts";
 import { orderRoad, roadWorkOf } from "../roadWorks.ts";
-import { buildOf, say } from "../rules.ts";
+import { say } from "../rules.ts";
 import { streetTiles } from "../streets/route.ts";
 import type { Placed, Point } from "../types.ts";
 import { middle } from "./decide.ts";
@@ -24,6 +24,7 @@ import { stepMayorGear } from "./gear.ts";
 import { doorOf, hallOf, quartersOf } from "./hall.ts";
 import { CITY, type Job, type MayorState, type Phase, type Section } from "./types.ts";
 import { apart, walk, wayTo } from "./walk.ts";
+import { buildOf } from "../rulesLookup.ts";
 
 /** Seconds of a stake, and of the site of a quarter; before he leaves a quarter whose start does not come. */
 const STAKE = 0.7, SITE = 8, LATE = 90;

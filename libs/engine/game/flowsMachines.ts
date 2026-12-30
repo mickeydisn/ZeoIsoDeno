@@ -1,7 +1,7 @@
 /** What the flow view says of the machines: belts, generators, jams, and the next vein of a mine. */
 import { beltState } from "./belts.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { buildOf, postRule } from "./rules.ts";
+import { buildOf, postRule } from "./rulesLookup.ts";
 import { jamFactor } from "./traffic.ts";
 import type { ExtractorDef, GameState, Placed, Rules, Why, WorldView } from "./types.ts";
 

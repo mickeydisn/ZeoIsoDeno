@@ -2,7 +2,7 @@
 /** What is done to one workshop where its work is shown: its people, on or off, its place in line, which recipes it makes. */
 import { isOff, placesOf, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { itemAge } from "@iso-engine/game/levels.ts";
-import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { tableRecipes } from "@iso-engine/game/tableWork.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
@@ -11,6 +11,7 @@ import { button, crew as people, toggle } from "../../../../../../libs/web/gameU
 import { whyNobody } from "../../../../../../libs/web/gameUi/machine.ts";
 import { tickRecipe } from "./growOrder.ts";
 import type { Win } from "./win.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 
 /** It may be stopped: it makes something, or people work there. */
 export function canStop(v: Win, q: Placed): boolean {

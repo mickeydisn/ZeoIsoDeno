@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The window of a growing building: what its pieces (growImprove, growRows, growFoot) share. */
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
-import type { GrowRoom } from "@iso-engine/game/growing.ts";
+import type { GrowRoom } from "@iso-engine/game/growRoom.ts";
 import type { BuildDef, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import type { BlockedBy } from "../../play/growBlocks.ts";

@@ -1,18 +1,18 @@
 /** One more source of food: of all those the age knows, what brings the most for the wait. */
 import { placesOf } from "../../conf.ts";
 import type { BuildDef, Point, UnlockDef } from "../../types.ts";
-import { dist } from "../act/hands.ts";
 import type { Act } from "../act/option.ts";
 import { pace } from "../know/chain.ts";
 import { feeds, stretches, supplied } from "../know/daily.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { outs } from "../know/plan.ts";
-import { gatesOf, waysTo } from "../place/quarters.ts";
+import { outs } from "../../rulesLookup.ts";
+import { gatesOf, waysTo } from "../place/gates.ts";
 import { camp } from "./camps.ts";
 import type { Means } from "./means.ts";
 import { nursery, sown } from "./nurseries.ts";
 import { trade } from "./posts.ts";
+import { dist } from "../../common.ts";
 
 /** A picker or a hunter that brings less than this share of its rate has nothing left about it; plants of a field for each picker; the shore looked for as far as this. */
 const PLANTS = 4, SHORE = 70;

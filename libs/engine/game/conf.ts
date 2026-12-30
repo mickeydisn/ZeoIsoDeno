@@ -9,7 +9,7 @@
  * citizen of a building that was switched off.
  */
 import { overAge, sharedStacks, STORE_STACK, stacksTotal, stacksUsed } from "./stacks.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
@@ -54,9 +54,6 @@ export const isOff = (p: Placed): boolean => p.conf?.off === true;
 
 /** 0, 1 (normal) or 2. */
 export const priorityOf = (p: Placed): number => p.conf?.priority ?? 1;
-
-/** Does the reserve `p` take this item from the posts and the carriers? (The hands put anything anywhere.) */
-export const accepts = (p: Placed, item: string): boolean => p.conf?.stacks ? item in p.conf.stacks : !p.conf?.only || p.conf.only.includes(item);
 
 /** How many of `item` the carriers leave in the reserve `p`. */
 export const keptOf = (p: Placed, item: string): number => p.conf?.keep?.[item] ?? 0;

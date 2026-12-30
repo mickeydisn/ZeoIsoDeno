@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
-import { type GrowGround, newGrow, nextAsk } from "../../../libs/engine/game/growing.ts";
+import { type GrowGround, nextAsk } from "../../../libs/engine/game/growLand.ts";
 import type { GrowAnswer, GrowAsk } from "../../../libs/engine/game/growTypes.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
@@ -12,6 +12,7 @@ import { GrowBlocks } from "../web/js/play/growBlocks.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { BLOCKED_TEXT, CHECKING } from "../web/js/ui/dialogs/growView.ts";
 import { El, page } from "./stand_in_page.ts";
+import { newGrow } from "../../../libs/engine/game/growLookup.ts";
 
 const rules = checkRules(JSON.parse(await readOldHousesText())).rules;
 const timber = "grow_timber", g = rules.builds.find((b) => b.id === timber)!.grows!;

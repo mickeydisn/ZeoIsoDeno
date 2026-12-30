@@ -5,9 +5,9 @@
  * people walk on its free tiles; a totem of an old save that had no room keeps its 2 x 2, with small pennants. Pure.
  */
 import { footprintOf } from "./footprints.ts";
-import { keepGrade } from "./grade.ts";
+import { keepGrade } from "./gradeEarth.ts";
 import { tileKey } from "./graph.ts";
-import { openBuilds } from "./rules.ts";
+import { openBuilds } from "./rulesLookup.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, TotemSign, WorldView } from "./types.ts";
 import { monoTaken } from "./mono/look.ts";
 

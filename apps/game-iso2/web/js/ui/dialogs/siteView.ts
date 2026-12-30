@@ -4,7 +4,7 @@
  * nobody does, what the bag can give, and the way to take the order back. It asks siteStatus.ts, as the tooltip does.
  */
 import { siteGift, type SiteMaterial, type SiteStatus } from "@iso-engine/game/siteStatus.ts";
-import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { adviceLine, amount, helperDoes, peopleLine } from "../../../../../../libs/web/gameUi/build/siteWords.ts";
@@ -13,6 +13,7 @@ import { apart, bar, button, note, say as line, title } from "../../../../../../
 import { siteText } from "../../../../../../libs/web/gameUi/play/tips.ts";
 import type { Delayed } from "./delayed.ts";
 import type { Win } from "./win.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 
 export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
   const { rules, p, s } = v, n = Math.round(st.progress * 100);

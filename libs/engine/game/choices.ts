@@ -4,7 +4,7 @@ import type { GameState, Rules } from "./types.ts";
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { stagesDone } from "./monuments.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import type { ChoiceDef } from "./quarterTypes.ts";
 
 /** What the choices made add to `on`, as a share (0.1: +10 %; below 0: less). */

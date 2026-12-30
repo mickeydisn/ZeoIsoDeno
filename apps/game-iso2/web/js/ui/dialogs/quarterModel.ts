@@ -1,6 +1,6 @@
 /** A quarter in figures and words: its three gauges, its branches, why a block is closed. Pure (`GrowView`). */
 import { counted } from "../../../../../../libs/engine/game/growFree.ts";
-import { growRoom, partReach } from "@iso-engine/game/growing.ts";
+import { partReach } from "@iso-engine/game/growParts.ts";
 import { roomContext } from "@iso-engine/game/quarterRoom.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
@@ -9,6 +9,7 @@ import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.t
 import { kindColor } from "../../../../../../libs/web/gameUi/growZones.ts";
 import type { GrowView } from "./growView.ts";
 import { addUnit } from "./growOrder.ts";
+import { growRoom } from "@iso-engine/game/growRoom.ts";
 
 export type Filter = "" | "u" | "c" | "b" | "d";
 export const FILTERS: [Filter, string][] = [["", "Tout"], ["u", "Métiers"], ["c", "Cours"], ["b", "Bonus"], ["d", "Décor et repos"]];

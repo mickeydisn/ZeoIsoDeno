@@ -5,12 +5,14 @@
  */
 import { landConf } from "../../../../libs/engine/generator/map/lands.ts";
 import { parseMapFiles } from "../../../../libs/engine/generator/map/conf.ts";
-import { compileMap, generateRegion, oreAmountAt } from "../../../../libs/engine/generator/map/generate.ts";
+import { compileMap } from "../../../../libs/engine/generator/map/compile.ts";
+import { generateRegion } from "../../../../libs/engine/generator/map/generate.ts";
+import { oreAmountAt } from "../../../../libs/engine/generator/map/tiles.ts";
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
 import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
 import { tileKey } from "../../../../libs/engine/game/field.ts";
 import { growShape, growStamp } from "../../../../libs/engine/game/quarterGround.ts";
-import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
+import { harvestRuleFor } from "../../../../libs/engine/game/rulesLookup.ts";
 import type { Plant, Sight } from "../../../../libs/engine/game/mayor/see/sight.ts";
 import type { GameState, Point, Rules } from "../../../../libs/engine/game/types.ts";
 

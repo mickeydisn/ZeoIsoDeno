@@ -4,7 +4,7 @@ import { bill } from "../../../../../../libs/engine/game/mono/lay.ts";
 import { placeCap, seats } from "../../../../../../libs/engine/game/mono/slots.ts";
 import { type MonoTrain, PLACES } from "../../../../../../libs/engine/game/mono/types.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { missing, price, square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, button, note, row, stack, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";

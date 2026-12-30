@@ -7,7 +7,7 @@
 import { carriers, isOff, keptOf, priorityOf } from "./conf.ts";
 import { capacityOf } from "./levels.ts";
 import { ofKind } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { roomFor, STORE_STACK, takes } from "./stacks.ts";
 import { loadFactor } from "./traffic.ts";
 import { route } from "./graph.ts";
@@ -170,14 +170,3 @@ export function carriersReach(s: GameState, rules: Rules, p: Placed): boolean {
     return !!def && (def.role === "relay" && !def.carry || !!def.robots) && !!route(s, r.id, p.id, rules);
   });
 }
-
-export const FLOW_TEXTS: Record<string, string> = {
-  ui_flow: "Échanges",
-  ui_flow_normal: "Normal",
-  ui_flow_in: "Importer",
-  ui_flow_out: "Exporter",
-  ui_flow_normal_tip: "Ne demande rien, mais donne à une réserve qui importe et reçoit d'une réserve qui exporte.",
-  ui_flow_in_tip: "Les porteurs vont chercher dans les autres réserves ce qu'elle accepte.",
-  ui_flow_out_tip: "Les porteurs envoient ce qu'elle contient vers les autres réserves.",
-  ui_flow_no_carrier: "Importer et exporter demandent un relais avec des porteurs, relié par un chemin.",
-};

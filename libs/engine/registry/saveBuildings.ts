@@ -4,7 +4,7 @@
  * Read only, pure.
  */
 import { createRng } from "../core/rng.ts";
-import { growRoom } from "../game/growing.ts";
+import { growRoom } from "../game/growRoom.ts";
 import { isCourtTarget } from "../game/growTypes.ts";
 import type { GrowKind, GrowsDef } from "../game/growTypes.ts";
 import type { GameState, Placed, Rules } from "../game/types.ts";

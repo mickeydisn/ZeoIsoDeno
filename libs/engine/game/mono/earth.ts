@@ -1,11 +1,13 @@
 /** The ground moved for the monorail: under a line and a station, and the slopes beside, by steps of one level. */
 import type { Ctx } from "../ctx.ts";
-import { gradeLandOf, keepGrade, shoulders } from "../grade.ts";
+import { gradeLandOf } from "../grade.ts";
 import type { GameState, WorldView } from "../types.ts";
 import { monoGround } from "./look.ts";
 import { DECK_LEVELS, xyOf } from "./net.ts";
 import { groundFor } from "./plan.ts";
 import type { Mono, MonoStep, MonoTile } from "./types.ts";
+import { shoulders } from "../gradeSolve.ts";
+import { keepGrade } from "../gradeEarth.ts";
 
 /** The slopes beside go this far, in tiles. */
 const REACH = 3;

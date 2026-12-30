@@ -7,7 +7,8 @@
  */
 import { itemAsset } from "../../asset/assetLabel.ts";
 import { hslToRgb, rgbToHsl } from "../../core/color.ts";
-import { compileMap, generateRegion } from "./generate.ts";
+import { compileMap } from "./compile.ts";
+import { generateRegion } from "./generate.ts";
 import type { MapConf } from "./types.ts";
 
 export interface SpreadBiome {

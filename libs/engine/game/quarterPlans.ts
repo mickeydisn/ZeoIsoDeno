@@ -5,11 +5,13 @@
  */
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
-import { growCost, growMissing, growOrder, growsOf, kindOf, merged, unitsOf } from "./growing.ts";
+import { growOrder } from "./growing.ts";
 import { builtOf, placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { amountOf } from "./piles.ts";
 import type { GameState, Placed, QuarterPlan, Rules, Stack } from "./types.ts";
+import { growCost, growsOf, kindOf, merged, unitsOf } from "./growLookup.ts";
+import { growMissing } from "./growPay.ts";
 
 /** Blocks of one kind ordered in one gesture at this age. */
 export function lotOf(s: GameState, rules: Rules): number {

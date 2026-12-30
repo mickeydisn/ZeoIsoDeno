@@ -2,7 +2,7 @@
 import { finite, placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove, resize } from "./inventory.ts";
-import { buildOf, nameOf, openBuilds, standsAs, unlockOf } from "./rules.ts";
+import { buildOf, nameOf, openBuilds, standsAs, unlockOf, lessonColour } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import { stagesDone } from "./monuments.ts";
 import { paceFactor, researchFactor } from "./quarterBonus.ts";
@@ -12,25 +12,7 @@ import { crewPace } from "./dayRules.ts";
 import { crewHome } from "./dwellers.ts";
 import { addTo, amountOf } from "./piles.ts";
 import { isWorking, workingCount } from "./workshops.ts";
-import type { GameState, ResearchRun, Rules, Stack, UnlockDef } from "./types.ts";
-
-/**
- * The vial the next lesson takes: one lesson takes the colours together, in the proportion of the
- * cost, so it is the colour that is the most behind (the smallest `used / asked`; the first one on a tie).
- */
-export function lessonColour(u: UnlockDef, r: ResearchRun): Stack | null {
-  let best: Stack | null = null;
-  let ratio = Infinity;
-  for (const st of u.cost) {
-    const done = r.fed[st.id] ?? 0;
-    if (done >= st.n) continue;
-    if (done / st.n < ratio) {
-      best = st;
-      ratio = done / st.n;
-    }
-  }
-  return best;
-}
+import type { GameState, Rules, Stack, UnlockDef } from "./types.ts";
 
 /** The schools that can teach now: built, with their master at work. */
 const teachingSchools = (s: GameState, rules: Rules) =>

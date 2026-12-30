@@ -16,10 +16,11 @@ import { HABITS } from "./habits.ts";
 import { QUARTER } from "./hauls.ts";
 import { COVER, MAKERS, sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
 import { type Cause, type Link, NEVER, type Outlook } from "./outlook.ts";
-import { type Lot, type Maker, makerOf, outs, SETUP, wayTo } from "./plan.ts";
-import { growCost } from "../../growing.ts";
+import { type Lot, type Maker, makerOf, SETUP, wayTo } from "./plan.ts";
+import { growCost } from "../../growLookup.ts";
 import { cold } from "../place/currents.ts";
-import { chain, never, studyAge, tradeOf, waysTo } from "../place/quarters.ts";
+import { chain, never, studyAge, tradeOf, waysTo } from "../place/gates.ts";
+import { outs } from "../../rulesLookup.ts";
 
 /** Minutes a research takes before the workshop it opens. */
 const STUDY = 5;

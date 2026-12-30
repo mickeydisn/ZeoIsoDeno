@@ -4,7 +4,7 @@ import type { Placed } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { gatesOf, waysTo } from "../place/quarters.ts";
+import { gatesOf, waysTo } from "../place/gates.ts";
 import { trade } from "./posts.ts";
 
 

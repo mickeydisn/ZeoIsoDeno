@@ -4,7 +4,7 @@
  * village, its rank, its people in a bar, what it sends back in squares, one button, and "Voir" the group.
  */
 import { inReserve } from "@iso-engine/game/cityNeeds.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { groupAt } from "@iso-engine/game/roadTrips.ts";
 import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/settlers.ts";
 import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";

@@ -14,7 +14,7 @@ import { spent } from "../know/chain.ts";
 import { causeOf, makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { outs } from "../know/plan.ts";
+import { outs } from "../../rulesLookup.ts";
 import type { Choice } from "../know/outlook.ts";
 import { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";

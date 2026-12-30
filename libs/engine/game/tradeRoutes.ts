@@ -9,7 +9,7 @@ import { pileLimit } from "./limits.ts";
 import { reachable } from "./links.ts";
 import { builtOf } from "./kinds.ts";
 import { addTo, amountOf, takeFrom } from "./piles.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { along } from "./roadTrips.ts";
 import { CRAFT_MORE, TRADE_SOONER, villagePeople, villageRank } from "./settlers.ts";
 import { roomFor } from "./stacks.ts";

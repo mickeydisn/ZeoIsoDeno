@@ -6,7 +6,7 @@
  */
 import { type GraphIndex, linkedTo, newGraphIndex } from "./graph.ts";
 import { ofKind } from "./kinds.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, nameOf } from "./rulesLookup.ts";
 import { STORE_STACK } from "./stacks.ts";
 import { tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { amountOf } from "./piles.ts";

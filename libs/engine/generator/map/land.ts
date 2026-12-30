@@ -5,7 +5,7 @@
  * about a tile. Pure.
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
-import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
+import { gradeLandOf, gradeLine } from "../../game/grade.ts";
 import { monoTaken } from "../../game/mono/look.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
@@ -19,11 +19,14 @@ import type { Town } from "../../game/worldTypes.ts";
 import type { GameState, Point, WorldView } from "../../game/types.ts";
 import { campPatch, type PatchedTile } from "../city/campPatch.ts";
 import type { CityConf } from "../city/conf.ts";
-import { compileMap, type CompiledMap, generateRegion, oreAmountAt } from "./generate.ts";
+import { compileMap, type CompiledMap } from "./compile.ts";
+import { generateRegion } from "./generate.ts";
+import { oreAmountAt } from "./tiles.ts";
 import { type Corner, groundOfCells, isWetSample, refusal, type Relief, smoothTop, topOf, unitOf } from "./ground.ts";
 import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants.ts";
 import type { MapConf, MapRegion } from "./types.ts";
 import { type VillagePlan, type VillageSite, villageSite } from "./villageSite.ts";
+import type { GradeLand } from "../../game/gradeTypes.ts";
 
 /** The 3D game measures the heights of the world over this window before it draws: side in tiles and samples per side. */
 const WINDOW = 512, SAMPLES = 128;

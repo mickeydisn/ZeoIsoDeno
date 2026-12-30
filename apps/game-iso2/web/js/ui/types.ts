@@ -18,7 +18,7 @@ export interface TrainsShown {
 }
 
 /** One floating setting of the tool in hand. */
-import type { GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+import type { GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
 
 export interface HandButton {
   id: string;

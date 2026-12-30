@@ -8,7 +8,7 @@ import { seedComing } from "../../nourriture.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { HABITS } from "./habits.ts";
 import type { Hands } from "../act/hands.ts";
-import { outs } from "./plan.ts";
+import { outs } from "../../rulesLookup.ts";
 
 /** With fewer pieces than this of a thing waited for, its makers are looked at too. */
 const DRY = 60;

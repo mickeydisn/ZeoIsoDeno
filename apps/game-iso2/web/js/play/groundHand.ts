@@ -4,11 +4,12 @@
  */
 import { revealed } from "../../../../../libs/engine/game/fog.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import { brushMax, brushTiles, COATS, type GroundPlan, groundPlan, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+import { brushMax, brushTiles, COATS, type GroundPlan, groundPlan } from "../../../../../libs/engine/game/terraform.ts";
 import type { Point, Rules, WorldView } from "../../../../../libs/engine/game/types.ts";
 import type { HudView } from "../../../../../libs/web/gameUi/play/screen.ts";
 import type { GameSession } from "../../../../../libs/web/gameUi/session.ts";
 import type { GroundSteps, LaidLine } from "../../../../../libs/web/gameUi/undo.ts";
+import type { GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
 
 export const GROUND_NAMES: Record<GroundTool, string> = { raise: "Élever", lower: "Creuser", flatten: "Aplanir", smooth: "Lisser", paint: "Peindre" };
 

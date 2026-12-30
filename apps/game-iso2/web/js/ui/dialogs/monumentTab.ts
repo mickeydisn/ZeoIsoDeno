@@ -8,7 +8,7 @@ import { openChoices } from "@iso-engine/game/choices.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { stagesDone } from "@iso-engine/game/monuments.ts";
 import { amountOf } from "@iso-engine/game/piles.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rulesLookup.ts";
 import { siteStatus } from "@iso-engine/game/siteStatus.ts";
 import { scaleCost } from "@iso-engine/game/difficulty.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";

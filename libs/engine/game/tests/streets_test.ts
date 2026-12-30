@@ -1,6 +1,6 @@
 /** The plan of the streets round a town hall: five ways, two wide, plots off the streets, the ways out, the relief and the water, the pylon, a village taken over. */
 import { assert, assertEquals } from "@std/assert";
-import { PATH_STEP } from "../grade.ts";
+import { PATH_STEP } from "../gradeTypes.ts";
 import { CLIMB } from "../quarterHeights.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { ARMS, planStreets, type StreetAsk, type StreetPlan } from "../streets/plan.ts";

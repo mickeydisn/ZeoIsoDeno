@@ -4,18 +4,17 @@
  * which price) and orders it, like a player at the window of a quarter: the piece itself when the size of the
  * quarter allows it, else a small piece that makes it bigger, else its next level, else another quarter.
  */
-import { harvestRuleFor } from "../../rules.ts";
+import { harvestRuleFor } from "../../rulesLookup.ts";
 import { centerOf } from "../../graph.ts";
 import type { Ctx } from "../../ctx.ts";
-import { askOf, growCost, growMissing, growRoom, type GrowWhy, kindOf, unitsOf } from "../../growing.ts";
+import { askOf } from "../../growLand.ts";
 import { stagesDone } from "../../monuments.ts";
 import { comfortOf, quarterLacks } from "../../quarterBonus.ts";
 import { comfortUnit, toward } from "../../quarterPick.ts";
 import { nearSpots, roomContext } from "../../quarterRoom.ts";
 import type { GrowKind, GrowsDef } from "../../growTypes.ts";
-import { ageOf } from "../../research.ts";
 import { sizeOf } from "../../levels.ts";
-import type { BuildDef, Placed, Point, Rules, Stack, UnlockDef } from "../../types.ts";
+import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { growSize } from "../../upgrade.ts";
 import { gone } from "../know/chain.ts";
 import { HABITS } from "../know/habits.ts";
@@ -23,12 +22,10 @@ import type { Hands } from "../act/hands.ts";
 import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
 import { done, type Steps } from "../act/steps.ts";
-
-/** A piece of a quarter: the quarter that may grow it, and its kind. */
-export interface Way {
-  grow: BuildDef;
-  kind: GrowKind;
-}
+import { growCost, kindOf, unitsOf } from "../../growLookup.ts";
+import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
+import { growRoom, type GrowWhy } from "../../growRoom.ts";
+import { growMissing } from "../../growPay.ts";
 
 /** Units waiting in the order of one quarter, at most. */
 const QUEUE = 3;
@@ -46,63 +43,6 @@ const LOST = 50;
 const SURGE = 30;
 /** As many sorts of homes refused within this time: the quarter has no ground left for homes. */
 const SORTS_TRIED = 3, PACKED = 7200;
-
-/** "grow_craft1.slab" for the workshops of a table that workers run, else the build itself. */
-export const tradeOf = (def: BuildDef): string => def.tableOf ? def.id.slice(0, def.id.indexOf("~")) : def.id;
-
-const waysKept = new WeakMap<Rules, Way[]>();
-/** Every piece of every quarter that can be placed. */
-export function allWays(rules: Rules): Way[] {
-  let list = waysKept.get(rules);
-  if (!list) waysKept.set(rules, list = rules.builds.filter((b) => b.grows && !b.hidden).flatMap((grow) => grow.grows!.kinds.map((kind) => ({ grow, kind }))));
-  return list;
-}
-
-/** The pieces that work as this build (a table run by workers: only its own quarter and kind). */
-export const waysTo = (rules: Rules, def: BuildDef): Way[] =>
-  allWays(rules).filter(({ grow, kind }) => def.tableOf ? tradeOf(def) === `${grow.id}.${kind.id}` : kind.gives?.work?.build === def.id && !kind.gives.work.worked);
-
-const agesKept = new WeakMap<Rules, Map<string, number>>();
-/** The age of a research, as the engine reads it. */
-export function studyAge(rules: Rules, u: UnlockDef): number {
-  let ages = agesKept.get(rules);
-  if (!ages) agesKept.set(rules, ages = new Map(rules.unlocks.map((x) => [x.id, ageOf(rules, x)])));
-  return ages.get(u.id) ?? 1;
-}
-
-/** The researches still to do before this one, in order, itself included; null when one is of a later age. */
-export function chain(p: Hands, id: string, out: UnlockDef[] = []): UnlockDef[] | null {
-  const u = p.rules.unlocks.find((x) => x.id === id);
-  if (!u || p.s.unlocks.includes(id) || u.auto || out.includes(u)) return out;
-  if (studyAge(p.rules, u) > p.s.age) return null;
-  for (const n of u.needs ?? []) if (!chain(p, n, out)) return null;
-  out.push(u);
-  return out;
-}
-
-/** The researches that open a build that is placed. */
-export function gatesOfBuild(p: Hands, def: BuildDef, out: UnlockDef[] = []): UnlockDef[] | null {
-  if (def.age > p.s.age) return null;
-  for (const u of p.rules.unlocks) {
-    if ((u.effects.builds?.includes(def.id) || (def.extractor && u.effects.ores?.includes(def.extractor.item))) && !chain(p, u.id, out)) return null;
-  }
-  return out;
-}
-
-/**
- * Can this block ever stand? Not when its quarter always begins with a block of another branch and has room for one
- * branch only, whatever its level: founding one more of them brings it no nearer.
- */
-export function never(grow: BuildDef, kind?: GrowKind): boolean {
-  const g = grow.grows, first = g?.kinds.find((k) => k.id === g.first)?.branch;
-  return !!first && !!kind?.branch && kind.branch !== first && !!g!.levels?.length && g!.levels.every((l) => l.branches !== undefined && l.branches < 2);
-}
-
-export function gatesOf(p: Hands, w: Way): UnlockDef[] | null {
-  if (never(w.grow, w.kind)) return null;
-  const out = gatesOfBuild(p, w.grow);
-  return out && (w.kind.unlock ? chain(p, w.kind.unlock, out) : out);
-}
 
 export class Quarters {
   /** Pieces that found no room: "id kind", and when. */

@@ -3,7 +3,7 @@
  * workshops that quarter has (`settings.workshopStock`, absent: its own cap only).
  */
 import { ofKind, placedOf } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { intakeOf } from "./tableWork.ts";
 import type { GameState, Placed, Rules } from "./types.ts";
 

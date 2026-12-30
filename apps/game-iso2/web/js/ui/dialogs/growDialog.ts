@@ -5,7 +5,7 @@
  * taken down (growFoot.ts).
  */
 import { isWayKind } from "../../../../../../libs/engine/game/growFree.ts";
-import { growRoom, growsOf } from "@iso-engine/game/growing.ts";
+import { growRoom } from "@iso-engine/game/growRoom.ts";
 import { roomContext } from "@iso-engine/game/quarterRoom.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
@@ -33,6 +33,7 @@ import type { TrainsAt } from "../trains/trainsWindow.ts";
 import { postAmong, TRADE_TAB } from "./tradeTab.ts";
 import { Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
+import { growsOf } from "@iso-engine/game/growLookup.ts";
 
 const ID = "grow";
 

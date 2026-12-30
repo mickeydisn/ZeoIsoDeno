@@ -1,13 +1,14 @@
 /** Les quartiers de l'âge 6 (grow_craft6, grow_home6) et ceux de l'âge 5 du savoir et du stockage : recherche, pleine taille, courant, dépêches. */
 import { assert, assertEquals } from "@std/assert";
 import { centerOf } from "../graph.ts";
-import { growGives, growRoom } from "../growing.ts";
+import { growRoom } from "../growRoom.ts";
 import { powerFactor } from "../power.ts";
-import { availableBuilds } from "../rules.ts";
+import { availableBuilds } from "../rulesLookup.ts";
 import { roomFor } from "../stacks.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 import { def, game, problems, rules } from "./growGame.ts";
+import { growGives } from "../growLookup.ts";
 
 const PAIRS = [["quartier_sciences", "grow_research5", 5], ["grands_entrepots", "grow_store5", 5], ["cite_electrique", "grow_craft6", 6], ["jardins_suspendus", "grow_home6", 6]] as const;
 

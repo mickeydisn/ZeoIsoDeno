@@ -22,10 +22,10 @@ import type { Ctx } from "./ctx.ts";
 import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
 import { builtOf, ofKind } from "./kinds.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf } from "./rulesLookup.ts";
 import { made, used } from "./stats.ts";
 import { carriers, crewFactor, isOff, keptOf } from "./conf.ts";
-import { growMissing } from "./growing.ts";
+import { growMissing } from "./growPay.ts";
 import { nextTurn, turnOrder } from "./tableWork.ts";
 import { limitWhy, pileLimit, stockFor, updateLimits } from "./limits.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs

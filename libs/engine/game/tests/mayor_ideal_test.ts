@@ -2,7 +2,7 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { COVER, idealOf, sequenceOf, slackOf, type Source, sources, wantsOfStudy } from "../mayor/know/ideal.ts";
-import { studyAge } from "../mayor/place/quarters.ts";
+import { studyAge } from "../mayor/place/gates.ts";
 import { checkRules } from "../rules.ts";
 import type { BuildDef } from "../types.ts";
 

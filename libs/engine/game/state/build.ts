@@ -6,8 +6,8 @@ import { clearGround, siteRefused } from "../clearing.ts";
 import { addTo } from "../piles.ts";
 import { dismiss } from "../leaving.ts";
 import { intakeOf } from "../tableWork.ts";
-import { giveBack, keepGrade } from "../grade.ts";
-import { newGrow, shareHands } from "../growing.ts";
+import { giveBack, keepGrade } from "../gradeEarth.ts";
+import { shareHands } from "../growParts.ts";
 import { shoreTiles } from "../quarters.ts";
 import { skillOf } from "../skills.ts";
 import { payFromBag } from "../builders.ts";
@@ -20,7 +20,7 @@ import type { Ctx } from "../ctx.ts";
 import { add, count, pay } from "../inventory.ts";
 import { centerOf, route, tileKey } from "../graph.ts";
 import { hammerFactor, postOffer } from "../tools.ts";
-import { availableBuilds, buildOf, nameOf, recipeOf, unlockOf } from "../rules.ts";
+import { availableBuilds, buildOf, nameOf, recipeOf, unlockOf } from "../rulesLookup.ts";
 import { supplyAround } from "../supply.ts";
 import { campRefusal } from "../quarterRoom.ts";
 import { made, used } from "../stats.ts";
@@ -38,6 +38,7 @@ import type { Action, BuildConfSet, BuildDef, Placed, Point } from "../types.ts"
 import { oreLocked } from "./common.ts";
 import { monoTaken } from "../mono/look.ts";
 import { dropQuarter, refundStations } from "../mono/actions.ts";
+import { newGrow } from "../growLookup.ts";
 
 // ---------- tools of the posts ----------
 

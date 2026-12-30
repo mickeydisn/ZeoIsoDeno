@@ -2,7 +2,7 @@
 import { newJoints, openingsOf } from "@iso-engine/game/courts.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
-import { nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
 import { kindOf, pathBill, stockOf, tileOf } from "@iso-engine/game/roads.ts";
 import type { PathKind, PathTile, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { HudView } from "./screen.ts";
@@ -11,7 +11,7 @@ import { FlatRouter, type Heights, type Kept } from "../flatRoute.ts";
 import { isOre } from "./plants.ts";
 import { isRoadKind, roadShape, roadWorkOf } from "@iso-engine/game/roadWorks.ts";
 import { earthBack, type LaidLine } from "../undo.ts";
-import { earthOf, type Grade } from "@iso-engine/game/grade.ts";
+import { earthOf } from "@iso-engine/game/gradeEarth.ts";
 import type { GameSession } from "../session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
 import type { RouteHand, StreetWidths } from "./route.ts";
@@ -20,6 +20,8 @@ import { isBelt } from "@iso-engine/game/roads.ts";
 import { monoGround, monoTaken, roadMayPass } from "@iso-engine/game/mono/look.ts";
 import { meetsViaduct } from "@iso-engine/game/viaduct.ts";
 import { bridgeLimit } from "@iso-engine/game/effects.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rulesLookup.ts";
+import type { Grade } from "@iso-engine/game/gradeTypes.ts";
 
 const GOLD = 0xffd36b;
 /** A search of route slower than this (ms) is not made again at once: the mouse moving fast stays smooth. */

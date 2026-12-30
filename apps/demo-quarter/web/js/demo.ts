@@ -11,7 +11,7 @@
  *   demo.additions(id, 6);                                 // the pieces the list may add now, and why not
  */
 import { counted, isWayKind } from "../../../../libs/engine/game/growFree.ts";
-import { askUnits, growRoom, type GrowRoom, growsOf, merged, nextAsk, settledOf, startAsk, unitsOf } from "@iso-engine/game/growing.ts";
+import { askUnits, nextAsk, startAsk } from "@iso-engine/game/growLand.ts";
 import { roomContext } from "@iso-engine/game/quarterRoom.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
@@ -28,6 +28,9 @@ import { tileKey } from "@iso-engine/game/graph.ts";
 import { freeRules } from "../../../../libs/web/gameUi/freePlay.ts";
 import { GameSession, type Store } from "../../../../libs/web/gameUi/session.ts";
 import { tilesAround } from "../../../../libs/web/gameUi/play/tiles.ts";
+import { growsOf, merged, unitsOf } from "@iso-engine/game/growLookup.ts";
+import { growRoom, type GrowRoom } from "@iso-engine/game/growRoom.ts";
+import { settledOf } from "@iso-engine/game/growPay.ts";
 
 export type Family = "craft" | "home" | "research" | "store";
 export const FAMILIES: { id: Family; name: string }[] = [{ id: "craft", name: "Ateliers" }, { id: "home", name: "Maisons" }, { id: "research", name: "Savoir" }, { id: "store", name: "Stockage" }];

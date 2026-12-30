@@ -1,5 +1,5 @@
 /** What a building was given for nothing (`Placed.gift`, by the mayor): it gives nothing back for it. Pure. */
-import { growCost } from "./growing.ts";
+import { growCost } from "./growLookup.ts";
 import type { GrowsDef } from "./growTypes.ts";
 import type { Placed, Stack } from "./types.ts";
 

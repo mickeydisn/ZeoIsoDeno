@@ -12,7 +12,7 @@ import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "./conf.ts";
 import { paceAt } from "./roads.ts";
 import { made } from "./stats.ts";
-import { goneCode, goneWhy, nameOf } from "./rules.ts";
+import { goneCode, goneWhy, nameOf } from "./rulesLookup.ts";
 import { addTo } from "./piles.ts";
 import { takesOf, speedOf } from "./effects.ts";
 import { fullWhy, why } from "./walking.ts";

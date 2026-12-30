@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { drawingsOf } from "../../generator/building/grow/quarters/siteKinds.ts";
 import { familyOf } from "../../generator/building/grow/quarters/quarters.ts";
-import { buildingAt, partReach, growBlocked, growGround, growMissing, growQueue, growRoom, startAsk } from "../growing.ts";
+import { growGround } from "../growing.ts";
 import { placesOf, wantedOf } from "../conf.ts";
 import { orderWhy } from "../workshops.ts";
 import { extractorOf } from "../levels.ts";
@@ -15,6 +15,10 @@ import { newGame, reduce, STATE_VERSION } from "../state.ts";
 import type { Action, GameState, Rules } from "../types.ts";
 import { bedsOf } from "../effects.ts";
 import { hamlet, R } from "./hameau.ts";
+import { growRoom } from "../growRoom.ts";
+import { growMissing, growQueue } from "../growPay.ts";
+import { growBlocked, startAsk } from "../growLand.ts";
+import { buildingAt, partReach } from "../growParts.ts";
 
 const rules = {
   ...R,
