@@ -18,6 +18,7 @@ description: Use before you report any code change - types, module imports, test
 | `deno task building:check [ids] [--seeds 40]` | every building config | tried: over 5 min of CPU for all, stopped; name the ids |
 | `deno run --no-lock --allow-read agent-tools/checks/quarters.ts` | quarter graphs that differ (`--write` + `--allow-write=./iso-config` writes) | tried, 0 s |
 | `deno run -A agent-tools/checks/quarterLooks.ts <grow_id>...` | **writes** pictures and kits in `iso-config/` | not tried |
+| `python3 agent-tools/reports/importGraph.py [prefix]`, `duplicates.py` | unused files and exports, cycles, copies | tried, seconds |
 | `deno task pages` | every page opens (needs `deno task start`, a browser) | not tried |
 | `deno task test` | full suite | not tried |
 

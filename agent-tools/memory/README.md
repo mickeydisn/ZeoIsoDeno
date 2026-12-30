@@ -37,4 +37,4 @@ notes, the git log and the session history. Project rules stay in `CLAUDE.md` an
 - Session history covers 2026-12-12 to 2026-12-30 only; before that there is only git.
 - Session digests were cut at about 40 KB and summarised by small agents: details of long sessions can be
   missing. Claims not tied to a commit or a file are second-hand.
-- Collecting the scripts left in past scratchpads is a separate job, not done.
+- Scripts from past scratchpads were collected on 2026-12-30; what was left out and why: `agent-tools/to-decide/not-collected.md`.

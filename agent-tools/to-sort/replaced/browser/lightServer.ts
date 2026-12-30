@@ -1,13 +1,14 @@
+// Replaced on 2026-12-30 by browser-trials/serveur.ts (startServer).
 /**
  * Light server for the browser trial of the 2D game (`city.ts`): the page, the assets and the
  * configs it reads. Run from the root of the project.
  */
 import { Application, type Context, Router, send } from "https://deno.land/x/oak/mod.ts";
-import { gameIso2Router } from "../../apps/game-iso2/serve.ts";
-import { addBuildingRoutes } from "../../libs/server/building/buildings.ts";
-import { readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
-import { configStoreRouter } from "../../libs/server/config/index.ts";
-import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
+import { gameIso2Router } from "../../../../apps/game-iso2/serve.ts";
+import { addBuildingRoutes } from "../../../../libs/server/building/buildings.ts";
+import { readMapConfigs } from "../../../../libs/server/map/mapConfigs.ts";
+import { configStoreRouter } from "../../../../libs/server/config/index.ts";
+import { assetConfigRouter } from "../../../../libs/server/asset/assetConfigFiles.ts";
 
 export async function startServer(port: number, signal: AbortSignal): Promise<void> {
   const app = new Application();

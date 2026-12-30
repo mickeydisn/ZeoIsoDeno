@@ -8,9 +8,8 @@ description: Use only when the task asks to see the 2D page or its drawing in a 
 - Only on request. The owner does not want browser checks or screenshots otherwise: code tests are enough.
 - One picture unless more are asked.
 
-## Commands (none tried here)
-Browser: the scripts look for Edge on Windows. On this Mac set
-`EDGE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
+## Commands
+Browser: an installed Chrome or Edge is found on Windows, Mac and Linux (`browser-trials/browser.ts`); `EDGE_PATH` wins.
 
 | Command (from `agent-tools/browser-trials/`, with `deno run -A --no-lock --no-check`) | Does |
 |---|---|
@@ -20,10 +19,11 @@ Browser: the scripts look for Edge on Windows. On this Mac set
 | `effects.ts <port> <shots> shots\|stress\|same <age...>` | visual effects |
 | `kept.ts` / `keptSpeed.ts <port> <shots> <game.json.gz>...` | kept games drawn; speed |
 | `ouvrages.ts <part> <port> <shots>` | works on water, 5 min per part |
+| `pageSteps.ts <url> <folder> name=js...` | any page: scripts, pictures, errors, overflows |
 | `menuServer.ts [8129]` | interface trial page `ui-trial/` (page route changed on 30/12, untried) |
 | `scene/server.ts [8123]`, `scene/measure.ts`, `scene/pictures.ts <folder>` | drawing alone on a false town; measure takes about 1 min |
 
-Other trials (one per subject) are listed in `agent-tools/README.md`; each file header gives its arguments.
+Other trials (one per subject) are listed in `agent-tools/browser-trials/README.md`; each file header gives its arguments.
 
 ## Reads and writes
 Reads configs and `img/`. Pictures go to the folder you give (or `SHOTS`, default a temp folder).
@@ -35,7 +35,7 @@ auto-memory `no-browser-checks.md`.
 
 ## Pitfalls
 - `serveur.ts` reads the repo given as argument, not its own folder.
-- Trials use the real mouse: keep the window size they set. GPU flags are for Windows.
+- Trials use the real mouse: keep the window size they set. GPU flags follow the system.
 - `menus.ts` has 2 type errors: run with `--no-check`.
 - Stop the server and the browser before you end.
 

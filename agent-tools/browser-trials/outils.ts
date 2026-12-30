@@ -1,7 +1,6 @@
-/** Shared helpers of the browser trials of the 2D page: Edge without a window, checks, errors of the page. */
-import puppeteer from "npm:puppeteer-core@23";
+/** Shared helpers of the browser trials of the 2D page: a browser without a window, checks, errors of the page. */
+import { launchBrowser, wait } from "./browser.ts";
 
-const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 export const URL_GAME = `http://localhost:${Deno.env.get("PORT") ?? "8105"}/game-iso2/`;
 export const SHOTS = Deno.env.get("SHOTS") ?? Deno.makeTempDirSync({ prefix: "game-iso2-" });
 
@@ -10,8 +9,8 @@ export const VIEWS = {
   phone: { width: 390, height: 800, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
 };
 
-export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-export const launch = () => puppeteer.launch({ executablePath: EDGE, headless: true });
+export { wait };
+export const launch = () => launchBrowser();
 
 let failed = 0;
 export function check(name: string, ok: boolean, info: unknown = "") {

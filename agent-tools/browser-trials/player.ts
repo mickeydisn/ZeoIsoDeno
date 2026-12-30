@@ -2,9 +2,8 @@
  * A player for the browser trials of the iso game: it only uses the real mouse and the real keys. What it reads from the
  * page (state, land) is only to decide where to walk and to click; nothing is given and no action is sent by script.
  */
-import puppeteer from "npm:puppeteer-core@23";
-const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { launchBrowser, wait } from "./browser.ts";
+export { wait };
 export interface At { x: number; y: number }
 
 /** In the page: the way on foot, tile by tile, to within `near` of a place, or null. */
@@ -19,7 +18,7 @@ const WAY = `(tx, ty, near) => { const s = __iso.scene, l = __iso.land(), st = _
 
 /** `profile`: a folder that keeps the saves from one run to the next (a trial may only last 5 minutes). */
 export async function openGame(port: string, shots: string, profile?: string) {
-  const browser = await puppeteer.launch({ timeout: 120_000,  executablePath: EDGE, headless: true, ...(profile ? { userDataDir: profile } : {}), args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+  const browser = await launchBrowser({ timeout: 120_000, gpu: true, ...(profile ? { userDataDir: profile } : {}) });
   const page = await browser.newPage(), errors: string[] = [];
   await page.setViewport({ width: 1600, height: 900 });
   page.on("pageerror", (e: any) => errors.push(String(e.stack ?? e.message).slice(0, 400)));

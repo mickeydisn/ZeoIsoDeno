@@ -5,17 +5,14 @@
  *
  *   deno run -A --no-lock agent-tools/browser-trials/city.ts [port] [pictures folder]
  */
-import puppeteer from "npm:puppeteer-core@23";
-import { startServer } from "./lightServer.ts";
+import { launchBrowser, wait } from "./browser.ts";
+import { startServer } from "./serveur.ts";
 
 const port = Number(Deno.args[0] ?? 8103);
 const out = Deno.args[1] ?? Deno.makeTempDirSync({ prefix: "zeoiso-ville-" });
 /** Map configs of iso-config/generator-map/, each with its own seed. */
 const MAPS = ["default", "default-max", "bois-vallee"];
 
-/** Where Edge is installed (or set the EDGE_PATH variable). */
-const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown) => {
   if (!ok) bad++;
@@ -24,7 +21,7 @@ const check = (name: string, ok: boolean, info: unknown) => {
 
 const stop = new AbortController();
 await startServer(port, stop.signal);
-const browser = await puppeteer.launch({ executablePath: EDGE, headless: true });
+const browser = await launchBrowser();
 try {
   for (const name of MAPS) {
     const context = await browser.createBrowserContext(); // a clean browser database

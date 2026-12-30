@@ -4,7 +4,7 @@
  *
  *   deno run -A --no-lock agent-tools/pictures/building-config/looks.ts [port] [pictures folder]
  */
-import puppeteer from "npm:puppeteer-core@23";
+import { launchBrowser } from "../../browser-trials/browser.ts";
 import { bundleTs } from "../../../libs/server/webApp.ts";
 import { readFolder } from "../../../libs/server/voxel/voxelFiles.ts";
 import { lookName } from "@iso-engine/generator/building/recipe/catalogue.ts";
@@ -12,8 +12,6 @@ import { BUILDING_CONF_DIR, BUILDING_GRAPH_DIR, BUILDING_KIT_DIR, BUILDING_RECIP
 
 const port = Number(Deno.args[0] ?? 8103);
 const out = Deno.args[1] ?? Deno.makeTempDirSync({ prefix: "zeoiso-looks-" });
-/** Where Edge is installed (or set the EDGE_PATH variable). */
-const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
 const json = async (dir: string) => Object.fromEntries(Object.entries(await readFolder(dir)).map(([n, t]) => [n, JSON.parse(t)]));
 const data = JSON.stringify({
@@ -29,7 +27,7 @@ const server = Deno.serve({ hostname: "127.0.0.1", port, onListen: () => {} }, (
   const [body, type] = path === "/sheet.js" ? [script, "text/javascript"] : path === "/data.json" ? [data, "application/json"] : [PAGE, "text/html"];
   return new Response(body, { headers: { "content-type": type } });
 });
-const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await launchBrowser({ gpu: true });
 const catalogue = JSON.parse(await Deno.readTextFile(`${BUILDING_RECIPE_DIR}/catalogue.json`));
 let bad = 0;
 try {

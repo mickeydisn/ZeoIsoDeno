@@ -1,10 +1,10 @@
 /**
  * Pictures of a town of the robot in the real page, for the council: what an inhabitant sees from its home, its work or
  * a street, then the town from farther. Reads a game of council.ts; nothing is written but the pictures.
- *   EDGE_PATH=<browser> deno run -A --no-lock --no-check councilViews.ts <port> <game.json> <land code> <folder> [x,y,name ...]
+ *   deno run -A --no-lock --no-check councilViews.ts <port> <game.json> <land code> <folder> [x,y,name ...]
  * (server of serveur.ts; without places: those of `places`)
  */
-import puppeteer from "npm:puppeteer-core@23";
+import { launchBrowser } from "./browser.ts";
 import { phaseOf } from "../../libs/engine/game/clock.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";
 import { weatherAt } from "../../libs/engine/game/weather.ts";
@@ -46,7 +46,7 @@ function places(): View[] {
 }
 
 const views: View[] = asked.length ? asked.map((a) => a.split(",")).map(([x, y, name, far]) => ({ x: Number(x), y: Number(y), name, far: Number(far ?? 0) })) : places();
-const browser = await puppeteer.launch({ timeout: 120_000, executablePath: Deno.env.get("EDGE_PATH"), headless: true, args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await launchBrowser({ timeout: 120_000, gpu: true });
 const page = await browser.newPage(), errors: string[] = [];
 page.on("pageerror", (e: unknown) => errors.push(String(e)));
 await page.setViewport({ width: 1400, height: 900 });

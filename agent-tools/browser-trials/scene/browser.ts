@@ -1,15 +1,15 @@
-/** The browser of the trials: Edge, its page errors, and the trial's own server. */
-import puppeteer from "npm:puppeteer-core@23";
+/** The browser of the drawing trial: its page errors, and the trial's own server. */
+import type puppeteer from "npm:puppeteer-core@23";
+import { launchBrowser, wait } from "../browser.ts";
 import { startTrial } from "./server.ts";
 
-const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 export const PORT = Number(Deno.env.get("PORT") ?? 8123);
-export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export { wait };
 
 export async function withPage(view: { width: number; height: number; deviceScaleFactor?: number }, run: (open: (query: string) => Promise<Page>) => Promise<void>) {
   const stop = new AbortController();
   await startTrial(PORT, stop.signal);
-  const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--use-angle=d3d11", "--force_high_performance_gpu", "--enable-gpu", "--ignore-gpu-blocklist"] });
+  const browser = await launchBrowser({ gpu: true, args: ["--force_high_performance_gpu"] });
   try {
     const page = await browser.newPage();
     await page.setViewport(view);

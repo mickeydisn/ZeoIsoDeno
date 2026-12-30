@@ -14,6 +14,7 @@ description: Use to draw a board or a picture from the code, without a browser, 
 | `dungeons.ts <out.png> [seed] [width] [ids]` | dungeons one under the other | tried, 15 s |
 | `outposts.ts <out.png> [seed] [peoples]` | outposts of every people | tried, 37 s, 30 MB file |
 | `stepBoard.ts <out.png>` | paths on slopes | tried, 1 s |
+| `grid.py <out> <cols> <box> <png>...` (python3) | same box of several pictures side by side | tried |
 | `dungeonCity.ts <out.png> [seed] [width]` | seven dungeons as a city | not tried |
 | `demo-dungeon.ts [ids]` | **writes** `apps/demo-dungeon/web/img/` (shipped) | not tried |
 | `voxel-env/preview.ts <out.png>`, `voxel-env/compare.ts <Sheet> <out.png> [all]` | voxel engine, old against new | not tried |

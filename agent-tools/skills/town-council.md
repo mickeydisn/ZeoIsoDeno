@@ -25,7 +25,7 @@ suggested by the council is named and measured. Age 7 untouched. A new drawing: 
 | `deno run -A agent-tools/simulations/council.ts <folder> [--from=<save>] [--to=<day>] [--land=<code>] [--set=habit=n,..] [--against=<folder>] [--last=<age>] [--real=<minutes>] [--stuck] [--show] [--site=<name>]` | plays to the next barrier and writes the report | not tried (long) |
 | `... council.ts <folder> --keep` | shows the barrier of the folder as player saves | not tried |
 | `deno run -A --no-check agent-tools/simulations/moments.ts [--minutes=] [--only=] [--set=] [--out=] [--against=] [--keep]` | the mayor in 13 frozen cities | tried, 36 s |
-| `EDGE_PATH=<browser> deno run -A --no-lock --no-check agent-tools/browser-trials/councilViews.ts <port> <game.json> <land> <folder> [x,y,name ...]` | street views for the council | not tried |
+| `deno run -A --no-lock --no-check agent-tools/browser-trials/councilViews.ts <port> <game.json> <land> <folder> [x,y,name ...]` | street views for the council | not tried |
 
 `moments` on 30/12 said all 13 cities play differently from `empreintes.json` (exit 1): compare numbers, and
 `--keep` only for a wanted change. One run is noise: compare at least 3 (`--set=know.review=1215`, 1245, 1260).

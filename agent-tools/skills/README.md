@@ -2,6 +2,7 @@
 
 One file per kind of job: when to use it, the commands, what they read and write, and where the memory is.
 Run every command from the root of the repo. `tried` / `not tried` says what was run when the file was written (30/12/2026).
+Gathered memory of past agents: [../memory/README.md](../memory/README.md).
 
 | Skill | One line | File |
 |---|---|---|
@@ -11,6 +12,7 @@ Run every command from the root of the repo. `tried` / `not tried` says what was
 | try-interface | try the 2D page and its drawing in a headless browser | [try-interface.md](try-interface.md) |
 | make-pictures | pictures and comparison boards without a browser | [make-pictures.md](make-pictures.md) |
 | check-code | types, imports, structure, tests, configs | [check-code.md](check-code.md) |
+| measure-speed | smoothness, ticks, stutter, shaders | [measure-speed.md](measure-speed.md) |
 | refonte-ages | the design tools of the seven ages | [refonte-ages.md](refonte-ages.md) |
 
 Skills that already exist elsewhere: refresh the module docs (`apps/home/.agent/doc/SKILL-refrech-doc.md`), the
