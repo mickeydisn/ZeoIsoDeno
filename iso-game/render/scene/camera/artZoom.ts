@@ -40,9 +40,11 @@ export class ArtZoom {
       else if (this.ground.prepare(window(n).screen)) this.halved = n;
       else this.due = 0;
     }
-    // each px takes a whole number of the canvas's: it falls on them, not between two, or a move would blur it
-    const at = window(this.halved), { from, span } = at, times = width / span[0], whole = Math.round(times);
-    if (whole && Math.abs(times - whole) < 0.01) at.from = [Math.round(from[0] * whole) / whole, Math.round(from[1] * whole) / whole];
+    // the picture slides by whole px of the canvas: else, enlarged by a factor not whole, its blocks round one by one
+    // to the canvas's px and shift by 1 px against one another while walking
+    const at = window(this.halved), { screen: { ox, oy }, from, span } = at, times = width / span[0];
+    const snap = (o: number, f: number) => o - Math.round((o - f) * times) / times;
+    at.from = [snap(ox, from[0]), snap(oy, from[1])];
     return at;
   }
 }

@@ -126,13 +126,7 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
   for (const b of s.belts ?? []) for (const k of b.tiles) no.add(k);
   for (const k of monoTaken(s)) no.add(k);
   for (const z of s.citizens) if (z.target) no.add(tileKey(z.target.x, z.target.y));
-  for (const q of s.placed) {
-    if (!q.grow) continue;
-    for (const k of q.cells) {
-      if (Math.abs(k.x - mid.x) > radius + GROWTH_ROOM || Math.abs(k.y - mid.y) > radius + GROWTH_ROOM) continue;
-      for (let dx = -GROWTH_ROOM; dx <= GROWTH_ROOM; dx++) for (let dy = -GROWTH_ROOM; dy <= GROWTH_ROOM; dy++) no.add(tileKey(k.x + dx, k.y + dy));
-    }
-  }
+  const room = growthRoom(s.placed);
   // a plant alive or coming back holds its tile (not the stump of a tree cut for good), a deposit always does
   for (const q of view?.near?.(mid.x, mid.y, radius) ?? []) {
     const k = tileKey(q.x, q.y);
@@ -140,11 +134,37 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
   }
   const level = view?.growLand?.(s)?.level;
   const cliff = ({ x, y }: Point) => !!level && EWSN.some(([a, b]) => Math.abs(level(x + a, y + b) - level(x, y)) > 1);
-  const far = (q: Point) => Math.hypot(q.x - mid.x, q.y - mid.y);
-  const tiles = tilesWithin(mid, radius).sort((a, b) => far(a) - far(b) || a.x - b.x || a.y - b.y);
-  return tiles.find((t) => {
+  return nearFirst(mid, radius).find((t) => {
     const k = tileKey(t.x, t.y);
-    return !no.has(k) && !built.has(k) && !(k in s.paths) && !(s.planted && k in s.planted) && s.canals?.[k] === undefined &&
+    return !room.has(k) && !no.has(k) && !built.has(k) && !(k in s.paths) && !(s.planted && k in s.planted) && s.canals?.[k] === undefined &&
       s.banks?.[k] === undefined && !village(t.x, t.y) && !view?.blocked?.([t]) && !cliff(t) && !crossesWater(c, mid, t);
   }) ?? null;
+}
+
+let lastRoom: { cells: Point[][]; keys: ReadonlySet<string> } | null = null;
+/** The tiles kept bare round the growing buildings: worked out again only when one grows or moves. */
+function growthRoom(placed: readonly Placed[]): ReadonlySet<string> {
+  const cells = placed.filter((q) => q.grow).map((q) => q.cells);
+  if (lastRoom && lastRoom.cells.length === cells.length && cells.every((x, i) => x === lastRoom!.cells[i])) return lastRoom.keys;
+  const keys = new Set<string>();
+  for (const list of cells) {
+    for (const k of list) {
+      for (let dx = -GROWTH_ROOM; dx <= GROWTH_ROOM; dx++) for (let dy = -GROWTH_ROOM; dy <= GROWTH_ROOM; dy++) keys.add(tileKey(k.x + dx, k.y + dy));
+    }
+  }
+  lastRoom = { cells, keys };
+  return keys;
+}
+
+const ZONES = new Map<string, readonly Point[]>();
+/** The tiles of a zone, the nearest of its middle first: sorted once for a zone. Not to be changed. */
+function nearFirst(mid: Point, radius: number): readonly Point[] {
+  const key = `${mid.x},${mid.y},${radius}`;
+  let tiles = ZONES.get(key);
+  if (!tiles) {
+    const far = (q: Point) => Math.hypot(q.x - mid.x, q.y - mid.y);
+    if (ZONES.size > 200) ZONES.clear();
+    ZONES.set(key, tiles = tilesWithin(mid, radius).sort((a, b) => far(a) - far(b) || a.x - b.x || a.y - b.y));
+  }
+  return tiles;
 }

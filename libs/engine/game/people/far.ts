@@ -12,7 +12,7 @@ import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "../conf.ts";
 import { paceAt } from "../roads/roads.ts";
 import { made } from "../goods/stats.ts";
-import { goneCode, goneWhy, nameOf } from "../rules/lookup.ts";
+import { buildOf, goneCode, goneWhy, nameOf } from "../rules/lookup.ts";
 import { addTo } from "../goods/piles.ts";
 import { takesOf, speedOf } from "../research/effects.ts";
 import { fullWhy, why } from "./walking.ts";
@@ -52,8 +52,8 @@ function walkSeconds(c: Ctx, route: Point[]): number {
 /** True: this citizen was computed by rate, nothing else to do for it. */
 export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): boolean {
   const post = cit.job === null || !GATHERING.includes(cit.phase) || cit.quit ? undefined : placedOf(c.s, cit.job);
-  const ex = post && c.rules.builds.find((b) => b.id === post.build)?.extractor;
-  if (!post || !ex || isOff(post) || !isFar(c, centerOf(post)) || (post.supply !== null && post.supply < ex.need) || postRoom(c, cit, post, ex.item) !== null) {
+  const ex = post && buildOf(c.rules, post.build)?.extractor;
+  if (!post || !ex || isOff(post) || !isFar(c, centerOf(post)) || (post.supply !== null && post.supply < ex.need) || postRoom(c, cit, post, ex.item, true) !== null) {
     if (cit.far) {
       delete cit.far; // near again (or its job changed): it walks from its post
       cit.timer = 0;

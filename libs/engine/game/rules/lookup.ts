@@ -97,13 +97,16 @@ export function goneWhy(rules: Rules, ex: ExtractorDef): Why {
 export function harvestRuleFor(rules: Rules, sheet: string, label: string): HarvestRule | undefined {
   let at = harvests.get(rules.harvest);
   if (!at || at.n !== rules.harvest.length) harvests.set(rules.harvest, at = { n: rules.harvest.length, byPlant: new Map() });
-  const plant = `${sheet} ${label}`;
-  if (!at.byPlant.has(plant)) at.byPlant.set(plant, searchHarvest(rules, sheet, label));
-  return at.byPlant.get(plant);
+  // by sheet then label: asked for every plant around every post, a joined text each time was a cost of its own
+  let labels = at.byPlant.get(sheet);
+  if (!labels) at.byPlant.set(sheet, labels = new Map());
+  let rule = labels.get(label);
+  if (rule === undefined && !labels.has(label)) labels.set(label, rule = searchHarvest(rules, sheet, label));
+  return rule;
 }
 
 /** The rules of the plants already looked for, kept with their list. */
-const harvests = new WeakMap<Rules["harvest"], { n: number; byPlant: Map<string, HarvestRule | undefined> }>();
+const harvests = new WeakMap<Rules["harvest"], { n: number; byPlant: Map<string, Map<string, HarvestRule | undefined>> }>();
 
 function searchHarvest(rules: Rules, sheet: string, label: string): HarvestRule | undefined {
   let best: HarvestRule | undefined;

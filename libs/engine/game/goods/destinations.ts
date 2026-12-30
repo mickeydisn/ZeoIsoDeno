@@ -51,8 +51,8 @@ export function freeRoom(c: Ctx, self: Citizen, d: Placed, item?: string): numbe
   return Math.min(room, storeRoom(c.rules, coming.length ? { ...d, store } : d, item));
 }
 
-/** The reserve with room that a path links to `from`, nearest first (the older one on a tie). */
-export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: string): Placed | null {
+/** The reserve with room that a path links to `from`, nearest first (the older one on a tie). `any`: the first one found will do. */
+export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: string, any = false): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
   const near = reachable(c, from);
@@ -63,6 +63,7 @@ export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: strin
     if (len >= bestLen || (item !== undefined && !takes(c.rules, d, item)) || freeRoom(c, self, d, item) <= 0) continue;
     best = d;
     bestLen = len;
+    if (any) break;
   }
   return best;
 }

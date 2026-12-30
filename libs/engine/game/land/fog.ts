@@ -3,6 +3,7 @@
  * around the camp, `ages[].reveal`), by the player (radius 1) or by a scout building.
  * A rules file with no `reveal` has no fog at all.
  */
+import { buildOf } from "../rules/lookup.ts";
 import type { GameState, Point, Rules } from "../types.ts";
 
 export const areaSize = (rules: Rules): number => rules.settings.areaSize ?? 32;
@@ -32,7 +33,7 @@ function apart(a: Point, b: Point, size: number): number {
 function watchers(s: GameState, rules: Rules): { at: Point; areas: number }[] {
   const out = s.player ? [{ at: s.player, areas: 1 }] : [];
   for (const p of s.placed) {
-    const scout = p.built ? rules.builds.find((b) => b.id === p.build)?.scout : undefined;
+    const scout = p.built ? buildOf(rules, p.build)?.scout : undefined;
     if (scout) out.push({ at: p, areas: scout.areas });
   }
   return out;

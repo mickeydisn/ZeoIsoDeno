@@ -38,10 +38,15 @@ const grownOf = (placed: readonly Placed[]): Placed[] => placed.filter((p) => p.
 
 /** The level of every tile of all the grown buildings, "x,y" of the map. */
 export function grownLevels(placed: readonly Placed[]): Map<string, number> {
+  const of = grownOf(placed).map(levelsOf);
+  // the same map while no building grew or moved: asked at each step by those who plant. Not to be changed.
+  if (lastGrown && lastGrown.of.length === of.length && of.every((m, i) => m === lastGrown!.of[i])) return lastGrown.own;
   const own = new Map<string, number>();
-  for (const p of grownOf(placed)) for (const [k, level] of levelsOf(p)) own.set(k, level);
+  for (const levels of of) for (const [k, level] of levels) own.set(k, level);
+  lastGrown = { of, own };
   return own;
 }
+let lastGrown: { of: ReadonlyMap<string, number>[]; own: Map<string, number> } | null = null;
 
 export function growShape(placed: readonly Placed[]): GrowShape {
   const own = grownLevels(placed), mine = grownOf(placed);

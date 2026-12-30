@@ -56,19 +56,19 @@ export function carterLoad(s: GameState, rules: Rules, relay: Placed, depot?: Pl
 }
 
 /** The pieces that may wait at `post` for a train and for its transporter; null: neither serves it. */
-export function postRoom(c: Ctx, worker: Citizen, post: Placed, item: string): number | null {
-  const train = trainRoom(c.s, c.rules, post, item), carter = carterRoom(c, worker, post, item);
+export function postRoom(c: Ctx, worker: Citizen, post: Placed, item: string, any = false): number | null {
+  const train = trainRoom(c.s, c.rules, post, item), carter = carterRoom(c, worker, post, item, any);
   return train || carter !== null ? train * quayTimes(c.s, c.rules, post.part?.of ?? post.id, item) + (carter ?? 0) : null;
 }
 
 /** Those that wait for its transporter; null: none serves it (nobody there, no way, no room). */
-function carterRoom(c: Ctx, worker: Citizen, post: Placed, item: string): number | null {
+function carterRoom(c: Ctx, worker: Citizen, post: Placed, item: string, any: boolean): number | null {
   if (!post.part) return null;
   const carters = ofKind(c.s, c.rules, "carter").filter((p) => p.built && !isOff(p) && p.part?.of === post.part!.of);
   if (!carters.length) return null;
   const linked = reachable(c, post.id);
   const carter = carters.find((p) => linked.has(p.id) && c.s.citizens.some((z) => z.job === p.id && !z.quit && !z.stuck));
-  const depot = carter && bestStoreDepot(c, worker, post.id, item);
+  const depot = carter && bestStoreDepot(c, worker, post.id, item, any);
   return carter && depot ? LOADS_WAITING * carterLoad(c.s, c.rules, carter, depot) : null;
 }
 

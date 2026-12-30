@@ -117,7 +117,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
 /** Rites: a built monument holds one every `rite.every` seconds (the timer is `Placed.cycle`). */
 export function stepRites(c: Ctx, dt: number): void {
   for (const p of c.s.placed) {
-    const rite = p.built ? c.rules.builds.find((b) => b.id === p.build)?.rite : undefined;
+    const rite = p.built ? buildOf(c.rules, p.build)?.rite : undefined;
     if (!rite) continue;
     p.cycle = (p.cycle ?? 0) + dt;
     if (p.cycle >= rite.every) {

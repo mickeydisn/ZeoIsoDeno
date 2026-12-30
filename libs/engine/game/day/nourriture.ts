@@ -14,7 +14,7 @@ import type { Ctx } from "../ctx.ts";
 import { builtTiles } from "../sites/built.ts";
 import { centerOf, tileKey } from "../roads/graph.ts";
 import { count } from "../goods/inventory.ts";
-import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "../rules/lookup.ts";
+import { buildOf, givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "../rules/lookup.ts";
 import { addTo, amountOf } from "../goods/piles.ts";
 import type { GameState, HarvestRule, Point, Rules, WorldView } from "../types.ts";
 
@@ -158,7 +158,7 @@ export function seedsOf(c: Ctx, rule: HarvestRule) {
   const more = bonusOf(c.s, rule);
   if (!more) return;
   for (const p of c.s.placed) {
-    const def = c.rules.builds.find((b) => b.id === p.build);
+    const def = buildOf(c.rules, p.build);
     if (!p.built || def?.role !== "depot" || storeRoom(c.rules, p, more.id) < more.n || !accepts(p, more.id)) continue;
     addTo(p.store, more.id, more.n);
     return;
@@ -189,19 +189,25 @@ export function stepRegrowth(c: Ctx, dt: number) {
   if (!c.view?.near) return;
   for (const p of s.placed) {
     if (!p.built || !p.empty) continue;
-    const ex = extractorOf(rules.builds.find((b) => b.id === p.build), p);
+    const ex = extractorOf(buildOf(rules, p.build), p);
     const pace = ex?.regrowPerMin ?? ex?.restPerMin;
     if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);
     // what a building cleared does not come back under it; a seam does
-    const built = (x: number, y: number) => builtTiles(s.placed).has(tileKey(x, y));
-    const stumps = c.view.near(mid.x, mid.y, ex.radius)
-      .flatMap((pl) => {
-        const rule = postRule(rules, ex, pl.sheet, pl.label), k = tileKey(pl.x, pl.y);
-        return rule?.gives && s.harvested[k] === null ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
-      })
-      .sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
-    const stump = ex.restPerMin ? stumps.at(0) : stumps.find((t) => !built(t.x, t.y));
+    let taken: ReturnType<typeof builtTiles> | undefined; // read once a post: each reading compares every building
+    // the nearest stump of the post (one pass, no sorted list: each step, for each post run out)
+    let stump: { x: number; y: number; k: string; n: number; whole: number } | null = null, far = Infinity;
+    for (const pl of c.view.near(mid.x, mid.y, ex.radius)) {
+      const k = tileKey(pl.x, pl.y);
+      if (s.harvested[k] !== null) continue; // asked first: few plants are stumps
+      const rule = postRule(rules, ex, pl.sheet, pl.label);
+      if (!rule?.gives) continue;
+      const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
+      if (stump && (d - far || pl.x - stump.x || pl.y - stump.y) >= 0) continue;
+      if (!ex.restPerMin && (taken ??= builtTiles(s.placed)).has(k)) continue;
+      stump = { x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n };
+      far = d;
+    }
     if (!stump) continue;
     p.cycle = (p.cycle ?? 0) + dt;
     if (p.cycle < (stump.n * 60) / pace) continue;
