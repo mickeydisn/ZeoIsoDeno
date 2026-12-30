@@ -21,6 +21,7 @@ export class Trains extends Lay {
       const gates = this.ways().length ? chain(p, set.needs) : null;
       return gates?.length ? [{ do: "study", gates }] : [];
     }
+    if (k.memory.left.length) this.sweep();
     // a line of comfort in hand, which may wait for what the far mine alone can give: the mine comes first
     const cut = this.stranded(), held = k.memory.line;
     if (cut && held && kindOf(held.name) === "shuttle" && !p.travels) this.undo(new Set(held.before)), k.memory.line = undefined;

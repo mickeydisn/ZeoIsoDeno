@@ -45,6 +45,7 @@ export interface MemoryNote {
   waits: Record<string, { from: number; seen: number }>;
   savings: Record<string, Saving>;
   line?: Works;
+  left?: string[];
   ways?: Tally;
 }
 
@@ -63,6 +64,8 @@ export class Memory {
   readonly savings = new Map<string, Saving>();
   /** The long line in hand. */
   line?: Works;
+  /** The track of lines taken back that is still to be erased. */
+  left: string[] = [];
   /** What was done for each thing that lacked. */
   tries: Record<string, Try[]> = {};
   /** What came of each way out of a block (act/unstick.ts). */
@@ -140,6 +143,7 @@ export class Memory {
       savings: Object.fromEntries(this.savings),
       ways: this.ways,
       ...(this.line ? { line: this.line } : {}),
+      ...(this.left.length ? { left: this.left } : {}),
     };
   }
   set note(n: MemoryNote) {
@@ -148,6 +152,7 @@ export class Memory {
     this.vain = new Map(Object.entries(n.vain));
     this.waits = new Map(Object.entries(n.waits));
     this.line = n.line;
+    this.left = n.left ?? [];
     this.ways = n.ways ?? {};
     this.savings.clear();
     for (const [k, s] of Object.entries(n.savings)) this.savings.set(k, s);

@@ -56,12 +56,14 @@ export abstract class Lay extends Shuttles {
       cost = more, to++;
     }
     const last = to >= line.ops.length;
-    if (last) cost = bill([cost, 1], [trainCost(p.rules, wagons), 1]);
+    // no line is begun without the price of its train in hand; the last step of all buys it
+    const asked = !line.done || line.done >= line.ops.length ? bill([cost, 1], [trainCost(p.rules, wagons), 1]) : cost;
     const run = () => {
       if (memory.line !== line) return false;
-      const send = (op: MonoOp) => {
+      let poor = false;
+      const had = line.done, send = (op: MonoOp) => {
         const no = p.send({ type: "mono", ...op }).find((e) => e.type === "refused");
-        if (no?.type === "refused") p.note?.(`${line.name}: ${op.op} ${no.reason}`);
+        if (no?.type === "refused") poor = no.reason === "not_enough", p.note?.(`${line.name}: ${op.op} ${no.reason}`);
         return !no;
       };
       // the numbers of the stations are not those of the plan: the city built other things meanwhile
@@ -74,15 +76,18 @@ export abstract class Lay extends Shuttles {
         if (ok) line.done++;
       }
       if (ok && last) {
-        const stops = line.got.slice(0, -1);
-        ok = send({ op: "newLine", name: line.name.slice(0, 24), orders: this.orders(stops, line) }) && send({ op: "train", depot: line.got.at(-1)!, wagons, line: p.s.mono!.lines.at(-1)!.id });
+        const name = line.name.slice(0, 24), named = () => p.s.mono!.lines.find((l) => l.name === name);
+        ok = !!named() || send({ op: "newLine", name, orders: this.orders(line.got.slice(0, -1), line) });
+        ok &&= send({ op: "train", depot: line.got.at(-1)!, wagons, line: named()!.id });
       }
+      // what lacks is waited for: the line stays as far as it is laid
+      if (!ok && poor) return line.done > had;
       // the ground is no more as it was: all is taken back, and drawn anew later
       if (!ok) this.undo(new Set(line.before)), this.plans.set(line.name, { at: p.s.time, plan: "taken back" });
       if (!ok || last) memory.line = undefined;
       return ok;
     };
-    return [{ do: "pay", sort: "street", line: kindOf(line.name), what: `${line.name}, ${line.done}/${line.ops.length}`, cost, order: true, run: () => done(run()) }];
+    return [{ do: "pay", sort: "street", line: kindOf(line.name), what: `${line.name}, ${line.done}/${line.ops.length}`, cost: asked, order: true, run: () => done(run()) }];
   }
 
   /** What the train does at each stop. */
@@ -94,10 +99,10 @@ export abstract class Lay extends Shuttles {
     const { p } = this.k, held = this.plans.get(way.name)?.plan;
     if (!held || typeof held === "string") return false;
     this.plans.delete(way.name);
-    let ok = true;
+    let ok = true, why = "";
     const send = (op: MonoOp) => {
       const no = ok && p.send({ type: "mono", ...op }).find((e) => e.type === "refused");
-      if (no && no.type === "refused") ok = false, p.note?.(`${way.name}: ${op.op} ${no.reason}`);
+      if (no && no.type === "refused") ok = false, why = no.reason, p.note?.(`${way.name}: ${op.op} ${no.reason}`);
     };
     const before = new Set(p.s.mono?.stations.map((x) => x.id));
     // the ground may have changed since it was drawn: drawn again when it did
@@ -106,10 +111,27 @@ export abstract class Lay extends Shuttles {
     plan.ops.forEach(send);
     const orders = this.orders(plan.stations, way);
     send({ op: "newLine", name: way.name.slice(0, 24), orders });
+    const laid = ok;
     if (ok) send({ op: "train", depot: plan.depot, wagons, line: p.s.mono!.lines.at(-1)!.id });
+    // all stands but the train: it is bought later
+    if (laid && !ok && why === "not_enough") {
+      this.k.memory.line = { name: way.name, items: way.items, backs: way.backs, ops: [], prices: [], done: 0, planned: [], got: [...plan.stations, plan.depot], before: [...before] };
+      return true;
+    }
     // half a line serves nothing: its price comes back
     if (!ok) this.undo(before);
     return ok;
+  }
+
+  /** What was taken back is erased as far as its price finds room; the rest later. */
+  protected sweep(): void {
+    const { memory } = this.k, { p } = this.k;
+    let left = memory.left.filter((k) => p.s.mono?.track[k] && p.s.mono.track[k].station === undefined);
+    for (let n = left.length; n && left.length; ) {
+      if (p.send({ type: "mono", op: "erase", tiles: left.slice(0, n) }).some((e) => e.type === "refused")) n >>= 1;
+      else left = left.slice(n), n = Math.min(n, left.length);
+    }
+    memory.left = left;
   }
 
   protected undo(before: Set<number>): void {
@@ -125,7 +147,8 @@ export abstract class Lay extends Shuttles {
       ESWN.forEach(([dx, dy], side) => mono.track[k].links & (1 << side) && open.push(`${x + dx},${y + dy}`));
     }
     const tiles = [...joined].filter((k) => mono.track[k] && mono.track[k].station === undefined);
-    if (tiles.length) p.send({ type: "mono", op: "erase", tiles });
+    this.k.memory.left.push(...tiles);
+    this.sweep();
     for (const x of mine) p.send({ type: "mono", op: "removeStation", id: x.id });
   }
 }
