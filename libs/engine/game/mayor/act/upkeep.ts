@@ -15,10 +15,13 @@ const ROUNDS = 8;
 export class Upkeep {
   constructor(private b: Knowledge) {}
 
-  /** A quarter of mines with nothing in it nor on order gets its mine, or goes. */
+  /** A quarter of mines with nothing in it nor on order gets its mine, or goes; an empty one with no room for what is awaited goes. */
   *shells(): Steps {
     const { p } = this.b;
-    for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part && p.quarters.mine(p.def(x.build)))) yield* p.quarters.commission(q.id);
+    for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part)) {
+      if (p.quarters.mine(p.def(q.build))) yield* p.quarters.commission(q.id);
+      else if (!p.land.isOutpost(q) && p.quarters.cramped(q)) yield* p.quarters.scrap(q, "no room for what is awaited");
+    }
   }
 
   /** A quarter whose first block finds no room, its neighbours having grown about it: taken down, it is founded elsewhere. */

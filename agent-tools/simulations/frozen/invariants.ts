@@ -155,6 +155,17 @@ export const nothingSwings: Invariant = (_s, { log }) => {
   return out;
 };
 
+/** An awaited building without room gets another quarter: no empty one stays in its way, no order comes back. */
+export const theAwaitedIsNotStuck: Invariant = (_s, { brain, start }) => {
+  const { p } = brain.know, out: Fault[] = [], back = new Map<string, number>();
+  const stuck = p.s.placed.filter((q) => start.quarters.has(q.id) && q.built && q.grow && !q.part && !p.land.isOutpost(q) && p.quarters.cramped(q));
+  if (stuck.length) out.push({ short: `${stuck.length} à l'étroit`, why: `quartier(s) vides sans place pour l'attendu : ${stuck.map((q) => q.id).join(", ")}` });
+  for (const { what } of p.quarters.lost) back.set(what, (back.get(what) ?? 0) + 1);
+  const again = [...back].filter(([, n]) => n > 2);
+  if (again.length) out.push({ short: `rendu ${again[0][1]} fois`, why: `commande rendue faute de place, redonnée : ${again.map(([k, n]) => `${k} x${n}`).join(", ")}` });
+  return out;
+};
+
 export const INVARIANTS: [string, Invariant][] = [
   ["bien attendu ouvert", aWaitedGoodIsNeverAllShut],
   ["minerai : acte", aMissingOreHasAnActOrAnObstacle],
@@ -162,4 +173,5 @@ export const INVARIANTS: [string, Invariant][] = [
   ["but proposé", theGoalAlwaysHasSomethingProposed],
   ["habitants", peopleWantedFollowTheWork],
   ["sans balancement", nothingSwings],
+  ["attendu logé", theAwaitedIsNotStuck],
 ];

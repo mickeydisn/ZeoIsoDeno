@@ -222,6 +222,13 @@ Les plus gros trajets entre deux quartiers portent 10 à 70 pièces par minute, 
 - Aucune ressource ni aucun bâtiment n'y a de règle à lui.
 - **Gisement suivant** (`raise`) : si le premier gisement n'a pas de place, le maire va voir le suivant tout de suite, même dans le brouillard.
 
+## Quartier à l'étroit (`cramped`, `scrap`, 30 décembre 2026)
+
+Un quartier encore vide qui n'a pas de terrain pour un métier attendu est démonté, sa place notée mauvaise : le suivant est
+fondé ailleurs. `commission` ne recommande plus une mine que le jeu vient de rendre faute de place ; sans autre mine
+possible, le quartier part aussi. Ville gelée `g7-mer`, invariant « attendu logé ». Reste : la recherche d'un départ près
+d'un poteau (`land/search.ts`, `byPole`) a pris 38 s en une réflexion sur cette ville.
+
 ## Le plan des postes (`know/posts.ts`, 30 décembre 2026)
 
 Un tableau, poste → gens, arrêt, priorité, recettes, raison. Il vient des buts : ce que la ville doit faire, la chaîne de

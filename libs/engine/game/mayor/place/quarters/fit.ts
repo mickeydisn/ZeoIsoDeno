@@ -117,6 +117,12 @@ export abstract class Fit {
 
   protected noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind);
 
+  /** Started, still empty, and no ground there for a trade the city waits for: it only stands in the way of another. */
+  cramped(q: Placed): boolean {
+    const s = this.state(q);
+    return s.started && s.empty && this.p.def(q.build).grows!.kinds.some((k) => this.wanted.has(k.gives?.work?.build ?? "") && this.failed.has(`${q.id} ${k.id}`) && this.noRoom(q, k.id));
+  }
+
   /** The posts of this kind give nothing any more: one more place there would stand empty as well. */
   protected dead = (q: Placed, kind: string): boolean => this.p.parts(q.id).some((x) => x.part?.kind === kind && gone(this.p, x));
 

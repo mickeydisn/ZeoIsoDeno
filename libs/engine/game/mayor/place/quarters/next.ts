@@ -58,17 +58,23 @@ export abstract class Next extends Fit {
     const q = p.at(id);
     if (!q?.built || !this.state(q).started || !this.state(q).empty) return true;
     const least = (k: GrowKind) => (this.wanted.has(k.gives!.work!.build) ? 0 : 1e6) + p.have(this.takes(k)!.item);
-    const kinds = p.def(q.build).grows!.kinds.filter((k) => k.near === "ore" && (!item || this.takes(k)!.item === item) && this.fed(q, k));
+    const kinds = p.def(q.build).grows!.kinds.filter((k) => k.near === "ore" && (!item || this.takes(k)!.item === item) && !this.noRoom(q, k.id) && this.fed(q, k));
     for (const k of kinds.sort((a, b) => least(a) - least(b))) {
       const line = this.blocks(q, [k.id]);
       if (!("units" in line) || !this.ground(q, line.units[0])) continue;
       if (p.send({ type: "growOrder", id, units: this.queued(q, line.units) }).some((e) => e.type === "growOrdered")) return true;
     }
+    return !(yield* this.scrap(q, "no mine can grow there"));
+  }
+
+  /** An empty quarter that cannot take what it stands for: taken down, the next one is founded elsewhere. */
+  *scrap(q: Placed, why: string): Steps<boolean> {
+    const { p } = this;
     // (a quarter is only taken down from beside it, as in `Upkeep.restart`)
     yield* p.walkTo(q, 2);
     p.land.bad.add(`${q.build} ${q.x},${q.y}`);
-    p.note?.(`${q.build} q${id}: no mine can grow there, taken down`);
-    return p.send({ type: "dismantle", id }).some((e) => e.type === "refused");
+    p.note?.(`${q.build} q${q.id}: ${why}, taken down`);
+    return !p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused");
   }
 
   /** One of these pieces in this quarter and no other, or null when it has no room for it. */
