@@ -10,27 +10,6 @@ import { box, cyl, type Rng } from "../drawing/hameauOutils.ts";
 
 const corners = (): Primitive[] => [-1.8, 1.8].flatMap((x) => [-0.2, 1.55].flatMap((y) => lampPost(x, y, 1.25)));
 
-/** The station: a long roofed platform with its clock, the rails in front, and a water crane swinging. */
-export function railStation(_rng: Rng, fill: number): Primitive[] {
-  const [x, y, z] = WATER_ARM;
-  const out: Primitive[] = [...foot(3.92, 3.92, 321, 0.08), ...stain("wOil", 0.8, 0.4, 1.1, 0.09, 3), ...house(-0.75, -1.3, 2.0, 0.8, 321, "wBrick", ["wSlate", "wSlateB", "wSlateHi"], 1.0)];
-  // the clock tower
-  out.push(...block("wBrickB", 0.66, 0.66, 1.75, 0.8, -1.38, 0.08, "wBrickHi"), ...block("wSlate", 0.8, 0.8, 0.14, 0.8, -1.38, 1.83, "wSlateHi"), ...dial(0.8, -1.38, 1.97, 0.3), rod([0.8, -1.38, 2.11], [0.8, -1.55, 2.11], 0.025, 0.015, "wSoot", 4), rod([0.8, -1.38, 2.11], [0.92, -1.34, 2.11], 0.025, 0.015, "wSoot", 4));
-  // the platform and its glass and iron canopy
-  out.push(...block("wStone", 3.5, 0.95, 0.16, -0.1, -0.2, 0.08, "wStoneHi"), ...[-1.6, -0.55, 0.5].flatMap((px) => beam([px, -0.42, 0.2], [px, -0.42, 1.0], 0.055, "wIron")));
-  out.push(...courses(-0.55, 2.4, -0.7, 1.22, -0.05, 1.02, 3, ["wTeal", "wBlue", "wPlateHi"], 322, 9));
-  // the rails and their sleepers right across
-  for (let i = 0; i < 14; i++) out.push(box("wTar", 0.16, 0.8, 0.05, -1.72 + i * 0.265, 0.72, 0.08));
-  for (const d of [-0.24, 0.24]) out.push(box("wPlateHi", 3.7, 0.06, 0.07, 0, 0.72 + d, 0.12));
-  // the water crane on its tank
-  out.push(cyl("wTimber", 0.46, 0.7, 1.4, -0.55, 0.3, 14), ...[0.45, 0.85].flatMap((h) => ring("wIron", 1.4, -0.55, h, 0.47, 0.035, 14)), cyl("wWater", 0.4, 0.015, 1.4, -0.55, 1.0, 14), ...[-0.28, 0.28].flatMap((d) => beam([1.4 + d, -0.55, 0.06], [1.4 + d, -0.55, 0.32], 0.07)));
-  out.push(cyl("wIron", 0.09, z - 0.08, x, y, 0.08, 8));
-  out.push(...tagged(ROCK, [rod([x, y, z], [x - 0.85, y + 0.15, z], 0.075, 0.075, "wOchre", 8), rod([x - 0.85, y + 0.15, z], [x - 0.85, y + 0.15, z - 0.4], 0.06, 0.08, "wHide", 8), cyl("wRed", 0.13, 0.14, x, y, z - 0.05, 10)]));
-  out.push(...bay(-0.2, 1.62, 2.4), ...corners());
-  for (let i = 0; i < count(fill, 12); i++) out.push(...chest(-1.2 + (i % 6) * 0.36, 1.55, 0.12 + Math.floor(i / 6) * 0.22, 0.28, i % 3 ? "wSawn" : "wRed"));
-  return out;
-}
-
 /** The harbour: a stone quay over a basin, a treadwheel crane, a moored barge and the cargo. */
 export function harbourDock(_rng: Rng, fill: number): Primitive[] {
   const [x, y, z] = HARBOR_WHEEL;

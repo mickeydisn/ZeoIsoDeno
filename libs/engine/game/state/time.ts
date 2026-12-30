@@ -23,7 +23,6 @@ import { stepPower } from "../machines/power.ts";
 import { stepRobots } from "../carriers/robots.ts";
 import { finite, Refusal } from "../common.ts";
 import { stepMono } from "../mono/run.ts";
-import { stepViaducts } from "../water/viaduct.ts";
 import { stepRoadWorks } from "../roads/works.ts";
 import { learn, stepResearch } from "../research/research.ts";
 import { stepCitizens } from "../people/workers.ts";
@@ -72,7 +71,6 @@ export function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
-    stepViaducts(c);
     stepArms(c, step);
     stepMono(c, step);
     stepOrder(c, step);

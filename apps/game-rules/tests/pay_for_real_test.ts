@@ -1,7 +1,7 @@
 /**
- * Belts and trains are BOUGHT on the real rules, with a normal warehouse and the normal actions: nothing is
+ * Belts and paths are BOUGHT on the real rules, with a normal warehouse and the normal actions: nothing is
  * free. The test fills the store with the exact bill, and only with things `reachAt` says a player can make
- * at that age; then he takes the vials, learns, lays the rails, buys stations, a loco, a wagon, straps.
+ * at that age; then he takes the vials, learns, lays the flagstones and the straps.
  * (the belt arm is no building of its own any more: it is a block of the workshop quarter.)
  *
  *   deno test -A apps/game-rules/tests/pay_for_real_test.ts
@@ -14,8 +14,8 @@ import type { Action, Rules, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { reachAt } from "./reach.ts";
 
-const RESEARCH = ["tuyauterie", "chaudronnerie", "vapeur", "rail_mine", "courroies"];
-const RAILS = 14, STRAPS = 6;
+const RESEARCH = ["tuyauterie", "chaudronnerie", "vapeur", "courroies"];
+const PAVED = 14, STRAPS = 6;
 /** The age of the camp in these purchases. */
 const AGE = 6;
 const row = (y: number, n: number) => Array.from({ length: n }, (_, x) => ({ x: x + 2, y }));
@@ -25,13 +25,13 @@ function bill(rules: Rules): Stack[] {
   const all = new Map<string, number>();
   const add = (list: Stack[], times = 1) => list.forEach((x) => all.set(x.id, (all.get(x.id) ?? 0) + x.n * times));
   for (const id of RESEARCH) add(rules.unlocks.find((u) => u.id === id)!.cost);
-  const { rail, strap } = rules.settings.pathKinds;
-  add([{ id: rail.item!, n: rail.n! }], RAILS);
+  const { flagstone, strap } = rules.settings.pathKinds;
+  add([{ id: flagstone.item!, n: flagstone.n! }], PAVED);
   add([{ id: strap.item!, n: strap.n! }], STRAPS);
   return [...all].map(([id, n]) => ({ id, n }));
 }
 
-Deno.test("real purchases: a camp pays research, rails and straps from its store", async () => {
+Deno.test("real purchases: a camp pays research, flagstones and straps from its store", async () => {
   const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
   const rules = { ...real, settings: { ...real.settings, townTransport: true } };
@@ -61,7 +61,7 @@ Deno.test("real purchases: a camp pays research, rails and straps from its store
     for (let i = 0; i < 600 && !s.unlocks.includes(id); i++) send({ type: "tick", dt: 1 });
     assert(s.unlocks.includes(id), `${id} not learnt`);
   }
-  send({ type: "path", tiles: row(4, RAILS), on: true, kind: "rail" });
+  send({ type: "path", tiles: row(4, PAVED), on: true, kind: "flagstone" });
   send({ type: "path", tiles: row(8, STRAPS), on: true, kind: "strap" });
   assertEquals(s.belts![0].tiles.length, STRAPS);
   // all of it was paid: nothing is left of the bill

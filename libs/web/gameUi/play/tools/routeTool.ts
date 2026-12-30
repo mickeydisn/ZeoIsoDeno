@@ -50,7 +50,7 @@ export class RouteTool implements RouteHand {
   /** No new search before this time (ms); `search`: the one put off, done at the release at the latest. */
   private searchAfter = 0;
   private search: (() => void) | null = null;
-  /** The bridges of the line are high: boats pass under (a page that has them, `settings.highBridge`). */
+  /** The bridges of the line are high, well above the water (`settings.highBridge`). */
   high = false;
   onLaid: (line: LaidLine) => void = () => {};
   private grade: Grade | null = null;

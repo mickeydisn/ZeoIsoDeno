@@ -9,7 +9,7 @@ import { door, facing, gable, painted, pane, shift, TALL_DOOR } from "./shapes.t
 
 /** Their office is a small box: drawn anew as a house, on the same place. */
 export const COTTAGES: Record<string, string> = {
-  port: "#8d8270", boussolier: "#8a5a32", cartographe: "#b9ad95", poulieur: "#8a5a32", fromagerie: "#cabfa6", caisserie: "#a9745c",
+  boussolier: "#8a5a32", cartographe: "#b9ad95", poulieur: "#8a5a32", fromagerie: "#cabfa6", caisserie: "#a9745c",
 };
 
 /** A door put on a blank wall: [x, y] on the wall that looks -y, its foot and its height. */

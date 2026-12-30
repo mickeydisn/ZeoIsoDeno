@@ -1,6 +1,6 @@
 /**
  * The "vehicle" kit: the small things that move on the map (decor, one cell, heading
- * east), and the drawings the buildings reuse (robot, plane).
+ * east), and the drawings the buildings reuse (robot).
  */
 import { grown, moved } from "../drawing/hameauOutils.ts";
 import { box, disc, lumps, part, type Piece, pieceArchetype, rod } from "../industry/worksParts.ts";
@@ -22,20 +22,6 @@ export function robot(loaded = true): Primitive[] {
   ];
 }
 
-/** A small white plane with orange wing tips. */
-export function plane(z = 0): Primitive[] {
-  return [
-    rod([-0.3, 0, z + 0.17], [0.28, 0, z + 0.17], 0.07, 0.1, "wall", 10), rod([0.28, 0, z + 0.17], [0.42, 0, z + 0.17], 0.1, 0.035, "wall", 10),
-    rod([-0.46, 0, z + 0.2], [-0.3, 0, z + 0.17], 0.02, 0.07, "wall", 10),
-    box("glass", 0.1, 0.13, 0.05, 0.26, 0, z + 0.23), box("wallB", 0.17, 0.86, 0.025, 0.03, 0, z + 0.14),
-    box("band", 0.17, 0.08, 0.03, 0.03, -0.42, z + 0.139), box("band", 0.17, 0.08, 0.03, 0.03, 0.42, z + 0.139),
-    box("wallB", 0.09, 0.34, 0.02, -0.42, 0, z + 0.2), box("band", 0.12, 0.025, 0.18, -0.41, 0, z + 0.22),
-    disc("ironB", 0.08, -0.16, z + 0.05, 0.05, 0.03), disc("ironB", 0.08, 0.16, z + 0.05, 0.05, 0.03), disc("ironB", -0.34, 0, z + 0.05, 0.035, 0.03),
-    rod([0.08, -0.16, z + 0.05], [0.05, -0.05, z + 0.15], 0.012, 0.012, "iron", 4), rod([0.08, 0.16, z + 0.05], [0.05, 0.05, z + 0.15], 0.012, 0.012, "iron", 4),
-    box("dark", 0.02, 0.3, 0.035, 0.43, 0, z + 0.155),
-  ];
-}
-
 /** Drawn small, then grown: the horse's head reaches a person's, cart and horse fill the tile. */
 const cart: Piece = (rng) => moved(grown([
   box("plank", 0.42, 0.34, 0.04, -0.17, 0, 0.29), box("wood", 0.42, 0.035, 0.12, -0.17, -0.17, 0.31), box("wood", 0.42, 0.035, 0.12, -0.17, 0.17, 0.31), box("wood", 0.035, 0.34, 0.12, -0.38, 0, 0.31),
@@ -51,7 +37,6 @@ const cart: Piece = (rng) => moved(grown([
 export const VEHICLE_PIECES: Record<string, Piece> = {
   charrette: cart,
   robot_porteur: () => robot(),
-  avion: () => plane(),
 };
 
 export const vehicle = pieceArchetype("vehicle", "Vehicles: the small things that move on the map", VEHICLE_PIECES, false);

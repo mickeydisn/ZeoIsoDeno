@@ -19,7 +19,7 @@ export const ROCKET = "fusee";
  */
 export const TOWN_KIT = [
   "bourgade_well", "bourgade_stall", "bourgade_fence", "bourgade_gate", "bourgade_scarecrow", "bourgade_quay", "bourgade_nets", "bourgade_crane",
-  "bourgade_load_crate", "bourgade_load_sacks", "bourgade_load_cask", "tas_de_bois", "barque_peche", "voilier",
+  "bourgade_load_crate", "bourgade_load_sacks", "bourgade_load_cask", "tas_de_bois", "barque_peche",
 ];
 
 /** `items` gives the colour of what a building makes, for the pieces of its levels. */

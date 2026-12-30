@@ -14,7 +14,7 @@ export const BRIDGE_DEPTH = 3;
 /** A path takes a step this high where it cannot be graded; higher is a cliff. */
 export const PATH_STEP = 2;
 
-/** A high bridge stands this many levels over the water: the boats pass under. */
+/** A high bridge stands this many levels over the water. */
 export const HIGH_DECK = 3;
 
 

@@ -17,9 +17,3 @@ export const ANIMAL_IN_P = { horse: 1.25, deer: 1.5, cow: 0.95, sheep: 0.65, wol
 export const ANIMAL_DRAWN = { horse: 93, deer: 113, cow: 75, sheep: 62, wolf: 67, boar: 54, hen: 41, rabbit: 47 } as const;
 /** The horse cart and the porter. */
 export const CART = 0.8, PORTER = 0.75;
-
-/** The boats of the links and the plane, times their models: the steamer about 5 tiles long, the cargo ship 7,
- *  the sailing ship stays at its 4. */
-export const STEAMER = 1.35, CARGO_SHIP = 1.55, PLANE = 1.3;
-/** How long the boats are drawn, in tiles. */
-export const BOAT_LONG: Record<string, number> = { voilier: 3.9, peniche: 3.7, vapeur: 5, cargo: 7 };

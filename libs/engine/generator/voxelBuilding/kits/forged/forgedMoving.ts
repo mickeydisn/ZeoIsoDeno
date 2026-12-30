@@ -62,8 +62,6 @@ export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   // age 7
   chantier_traverses: { parts: [{ part: TURN, pivot: DERRICK, axis: [0, 0, 1], speed: 0.6 }, glow] },
   moulin_vapeur: { parts: [{ part: TURN, pivot: MILL_STONES, axis: [0, 0, 1], speed: 1.5 }, glow] },
-  atelier_locomotives: { parts: [{ part: TURN, pivot: TURNTABLE, axis: [0, 0, 1], speed: 0.45 }, glow] },
-  wagonnerie: { parts: [{ part: TURN, pivot: LATHE, axis: [0, 1, 0], speed: 2.4 }, { part: ROCK, pivot: WAGON_HOOK, axis: [1, 0, 0], speed: 1.3, swing: 0.09 }, glow] },
   // age 8
   serre_cristaux: { parts: [{ part: TURN, pivot: CRYSTALS, axis: [0, 0, 1], speed: 0.5 }, glow] },
   aimanterie: { parts: [{ part: ROCK, pivot: ARMATURE, axis: [1, 0, 0], speed: 3, swing: 0.1 }, glow] },
@@ -101,7 +99,7 @@ export const HARBOR_WHEEL: Vec3 = [1.05, -0.65, 0.85], WATER_ARM: Vec3 = [1.55, 
 export const ROBOT_ARM: Vec3 = [0.9, -0.35, 1.15], COOLER: Vec3 = [0.65, -0.3, 0.9], PROP: Vec3 = [-0.4, 0.5, 0.75], PACKER: Vec3 = [0.3, 0.25, 0.55];
 
 Object.assign(FORGED_SHOP_MOVING, {
-  gare: rock_(WATER_ARM, UP, 0.5, 0.7), port: spin(HARBOR_WHEEL, SOUTH, 0.8), caravanserail: spin(WELL, SOUTH, 1),
+  caravanserail: spin(WELL, SOUTH, 1),
   base_robots: { parts: [{ part: TURN, pivot: ROBOT_ARM, axis: UP, speed: 0.6 }, glow] }, centre_calcul: spin(COOLER, UP, 4), atelier_moteurs: spin(PROP, SOUTH, 6),
   usine_rations: { parts: [{ part: TURN, pivot: PACKER, axis: UP, speed: 0.9 }, { part: ROCK, pivot: [-0.85, 0.3, 0.55], axis: SOUTH, speed: 2, swing: 0.5 }, glow] },
 });
@@ -109,5 +107,5 @@ Object.assign(FORGED_SHOP_MOVING, {
 export const KEY: Vec3 = [-0.1, 0.28, 0.5], INK: Vec3 = [-0.25, -0.1, 0], BULBS: Vec3 = [0.3, 0.3, 0.55], RADAR: Vec3 = [1.4, -1.55, 1.9];
 
 Object.assign(FORGED_SHOP_MOVING, {
-  bureau_depeches: rock_(KEY, SOUTH, 5, 0.12), fabrique_encre: spin(INK, UP, 1.4), lamperie: spin(BULBS, UP, 0.8), aeroport: spin(RADAR, UP, 1.6),
+  bureau_depeches: rock_(KEY, SOUTH, 5, 0.12), fabrique_encre: spin(INK, UP, 1.4), lamperie: spin(BULBS, UP, 0.8), 
 });

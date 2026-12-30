@@ -1,7 +1,7 @@
 /**
  * Is a land fair to start on? Seen from where one can walk from the start: wood, stone, fibre and food near,
  * the veins at about the distances of the first map (vallee495), a river in sight, a flat place for the town
- * and water wide enough for a boat. Pure: reads a generated region.
+ * and water wide enough for a fishing boat. Pure: reads a generated region.
  */
 import type { MapConf, MapRegion } from "../types.ts";
 
@@ -33,7 +33,7 @@ const ROOM = { near: 90, far: 118, least: 20 };
 const CAMP = { side: 10, far: 14, busy: 4 };
 /** A grove for the first wood post: that many trees seen within `radius` tiles of one point, not far from the start. */
 const GROVE = { radius: 4, trees: 5, far: 45 };
-/** A boat needs a water this big (tiles). */
+/** A fishing boat needs a water this big (tiles). */
 const BOAT = 600;
 /** The most one climbs from a sample to the next (two tiles away). */
 const CLIMB = 4.5;

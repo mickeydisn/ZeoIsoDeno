@@ -58,7 +58,6 @@ export const RANKS: Rank[] = [
   { name: "Capitale", age: 6, gains: ["Une commande toutes les 2 minutes", "Ateliers 15 % plus rapides", "2 leçons de recherche par minute"], gives: "La capitale mène le pays : tout va plus vite", arrival: 0.3, work: 0.15, know: 2, asks: [
     { people: 80, text: "80 habitants" },
     { people: 48, kind: "townsman", text: "48 citadins (immeubles)" },
-    { builds: ["station"], text: "Une gare" },
   ] },
 ];
 

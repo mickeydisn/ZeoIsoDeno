@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "La cité électrique",
-  "description": "Age 6: halls under shells of ivory enamel ribbed with copper about a railcar on its loop, the makers of locomotives, wagons, dynamos, wire, magnets, bulbs and batteries against them, the mill, the cannery, the crystals and the ink apart.",
+  "description": "Age 6: halls under shells of ivory enamel ribbed with copper about a railcar on its loop, the makers of dynamos, wire, magnets, bulbs and batteries against them, the mill, the cannery, the crystals and the ink apart.",
   "graph": "grow_craft6",
   "layers": {
     "path": { "kit3d": { "kit": "craft6_ground" } },

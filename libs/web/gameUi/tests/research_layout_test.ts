@@ -158,8 +158,7 @@ Deno.test("every building and every research has a panel told by what it is, nev
   assertEquals(placeOf(rules, unlock("lampes")), "store");
   assertEquals(of(["hotte", "brouette", "sentier_dame", "pont", "pont_pierre", "courroies", "tapis"]), Array(7).fill("store"));
   assertEquals(of(["charpente", "jardins", "toits_goudron", "kiosque", "affiches", "terrasse"]), Array(6).fill("home"));
-  // the port, the station and the airport are now stores (role "depot"): their panel is a store's
-  assertEquals(of(["halle", "chantier_naval", "port", "gare", "avion", "guet", "seconde_ville", "pas_de_tir"]), ["town", "town", "store", "store", "store", "town", "town", "town"]);
+  assertEquals(of(["halle", "guet", "seconde_ville", "pas_de_tir"]), ["town", "town", "town", "town"]);
 });
 
 Deno.test("a research is a building or an improvement, and apart from that part of a quarter or not", () => {
@@ -271,9 +270,8 @@ Deno.test("what a research gives is read from what it opens: beds, work, room, a
   assertEquals(of(["cloture", "sentier_dame", "toits_goudron"]), ["quarter", "global", "global"]);
   // the main thing it is for, not what it opens besides: the glass is a workshop, the great hall a monument
   assertEquals(of(["verrerie", "halle"]), ["work", undefined]);
-  // only there to be looked at or sat in: a garden, a canteen with its tables; the shipyard halves the price of boats
+  // only there to be looked at or sat in: a garden, a canteen with its tables
   assertEquals(of(["piece_garden2", "piece_canteen4"]), ["decor", "decor"]);
-  assertEquals(of(["chantier_naval"]), [undefined]);
   // beds come first, work before room
   assertEquals(of(["grande_cabane", "tissage", "grenier", "campfire"]), ["home", "work", "store", undefined]);
 });

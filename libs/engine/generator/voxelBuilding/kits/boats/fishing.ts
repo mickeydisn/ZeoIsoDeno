@@ -44,17 +44,6 @@ const hut: Shore = (rng, fill) => {
   return [...out, ...catches(rng, fill, -0.3, 0.6, 0.12), ...cask(-1.1, 0.55, 0.12), ...coil(0.95, 1.0, 0.12, 0.1), ...lantern(1.22, 1.15, 0.12)];
 };
 
-const shipyard: Shore = (rng, fill) => {
-  // a hull being planked on its slip, frames still bare above it
-  const plan: [number, number, number, number][] = [[-0.9, 0.2, 0.12, 0.55], [-0.3, 0.42, 0.28, 0.45], [0.4, 0.4, 0.26, 0.46], [1.05, 0.02, 0.01, 0.62]];
-  const out: Primitive[] = [...hull(plan, ["woodB", "wood", "woodB"], "cut", "hollow", 0.2).map((p) => p.shape === "hull" ? { ...p, pos: [p.pos![0], p.pos![1] + 0.3, p.pos![2] + 0.14] as [number, number, number], planes: p.planes } : { ...p, pos: [p.pos![0], p.pos![1] + 0.3, p.pos![2] + 0.14] as [number, number, number] })];
-  for (const x of [-0.6, -0.1, 0.4]) out.push(box("spar", 0.12, 1.3, 0.1, x, 0.3, 0), rod([x, -0.12, 0.6], [x, -0.2, 0.92], 0.025, 0.02, "cut", 5), rod([x, 0.72, 0.6], [x, 0.8, 0.92], 0.025, 0.02, "cut", 5));
-  // the crane pole, the timber stock and the shed
-  out.push(cyl("spar", 0.06, 1.7, 1.15, -0.7, 0, 7), rod([1.15, -0.7, 1.65], [0.35, 0.05, 1.45], 0.04, 0.03, "spar", 6), cord([0.35, 0.05, 1.45], [0.35, 0.05, 0.95]), ...cabin(-0.9, -1.0, 0.95, 0.65));
-  for (let i = 0; i < 3 + Math.ceil(fill * 6); i++) out.push(...log([-0.2 + (i % 3) * 0.02, -1.25 + (i % 3) * 0.17, 0.08 + Math.floor(i / 3) * 0.14], [1.2, -1.25 + (i % 3) * 0.17, 0.08 + Math.floor(i / 3) * 0.14], 0.075, "log", "logCut"));
-  return [...out, ...bench(0.9, 1.15, 0), ...cask(-1.2, 0.9, 0), ...coil(1.2, 0.8, 0), ...lantern(-1.25, 1.2, 0), ...(rng() > 2 ? [] : [])];
-};
-
 const jetty: Shore = (rng, fill) => [
   ...deck(rng, -0.95, 0.95, -0.35, 0.35, 0.16), ...[-0.85, 0.05, 0.85].map((x) => cyl("spar", 0.06, 0.34, x, 0.42, 0, 7)),
   ...catches(rng, fill, -0.6, -0.2, 0.16), ...coil(0.6, 0.12, 0.16), ...lantern(0.82, -0.2, 0.16),
@@ -67,4 +56,4 @@ const quay: Shore = (rng, fill) => {
   return [...out, ...catches(rng, fill, -0.7, -0.45, 0.25), ...cask(0.55, -0.3, 0.25), ...cask(0.72, -0.1, 0.25), ...coil(0.3, 0.3, 0.25), ...lantern(-0.82, 0.45, 0.25)];
 };
 
-export const SHORE_PIECES: Record<string, Shore> = { cabane_peche: hut, chantier_naval: shipyard, ponton: jetty, quai_pierre: quay };
+export const SHORE_PIECES: Record<string, Shore> = { cabane_peche: hut, ponton: jetty, quai_pierre: quay };

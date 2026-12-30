@@ -13,7 +13,6 @@ The browser is an installed Chrome or Edge (`EDGE_PATH` wins). `<port>`: a `serv
 | `player.ts` | a player with the real mouse and keys | imported | not tried |
 | `chores.ts` | gather, craft, build (used by several trials) | imported | not tried |
 | `canalSite.ts` | river where the water trials play | imported | not tried |
-| `viaductSite.ts` | place of the viaduct | imported | not tried |
 | `menuServer.ts` | server of the interface trial page `ui-trial/` | `menuServer.ts [8129]` | not tried |
 | `pageSteps.ts` | any page: named scripts, pictures, errors, overflows | `pageSteps.ts <url> <shots> name=js...` | not tried |
 | `scene/` | drawing alone on a false town: server, measure, pictures, effects | `scene/measure.ts` | not tried |
@@ -46,7 +45,6 @@ The browser is an installed Chrome or Edge (`EDGE_PATH` wins). `<port>`: a `serv
 | `chemins.ts` | paths drawn with the mouse | `chemins.ts <port> <shots>` | not tried |
 | `canal.ts` | canals and high bridges | `canal.ts <port> <shots> <kept age7>` | needs reference games |
 | `canalUndo.ts` | undo and redo of canals | `canalUndo.ts <port> <shots> <kept age7>` | needs reference games |
-| `viaduct.ts` | great viaduct | `viaduct.ts <port> <shots> <kept age7>` | needs reference games |
 | `ouvrages.ts` | works on the water | `ouvrages.ts <part> <port> <shots>` | needs reference games |
 | `city.ts` | a city grown on 3 maps (own server) | `city.ts [port] [shots]` | not tried |
 | `relief.ts` | buildings and paths on relief | `relief.ts <port> <shots>` | not tried |

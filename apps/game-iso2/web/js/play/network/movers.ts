@@ -3,7 +3,6 @@
  * the porter robots with their loads, the carts of the groups sent away. Pure.
  */
 import { CART, goodLabel, LINK_LOAD, ROAD_LOAD, ROBOT, vehicleLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
-import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
 import { BoatWays, sailing } from "../../../../../../libs/engine/game/water/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roads/trips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
@@ -29,10 +28,10 @@ export function onLine(points: Point[], t: number): { x: number; y: number; dx: 
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: b.x - a.x, dy: b.y - a.y };
 }
 
-/** The share of its way that a boat leaves free at each end, to turn round off the quay: half its length, a quarter of the way at most. */
-export function quayRoom(look: string, way: Point[]): number {
+/** The share of its way that a boat leaves free at each end, to turn round off the quay: half a tile, a quarter of the way at most. */
+export function quayRoom(way: Point[]): number {
   const long = way.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - way[i].x, p.y - way[i].y), 0);
-  return long ? Math.max(0, Math.min(long / 4, (BOAT_LONG[look] ?? 4) / 2 - 1.5)) / long : 0;
+  return long ? Math.max(0, Math.min(long / 4, 0.5)) / long : 0;
 }
 
 export class Movers {
@@ -65,7 +64,7 @@ export class Movers {
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
         // a long boat turns round off the quay: it keeps half its length from each end of its way
-        const share = at.back ? 1 - at.t : at.t, off = quayRoom(look, points);
+        const share = at.back ? 1 - at.t : at.t, off = quayRoom(points);
         const p = onLine(points, off + share * (1 - 2 * off)), cargo = typeof item === "string" ? item : item(at.back);
         return { x: p.x, y: p.y, z: ground(p.x, p.y), label: vehicleLabel(look), dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: goodLabel(cargo), dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });

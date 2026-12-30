@@ -1,0 +1,9 @@
+[
+{"id":"avion","label":"Avion","w":0,"h":0,"name":"Plane","desc":"A small white plane with orange wing tips. Moving thing.","kit":"vehicle","colors":"later","later":true},
+{"id":"radeau","label":"Radeau","w":0,"h":0,"name":"Log raft","desc":"Lashed logs and a steering oar. Moving thing.","kit":"boats","colors":"later","later":true},
+{"id":"pirogue","label":"Pirogue","w":0,"h":0,"name":"Dugout canoe","desc":"One hollowed trunk and a paddle. Moving thing.","kit":"boats","colors":"later","later":true},
+{"id":"voilier","label":"Voilier marchand","w":0,"h":0,"name":"Merchant ship","desc":"Two dirty sails, a stern castle, cargo on deck. Moving thing.","kit":"boats","colors":"later","later":true},
+{"id":"peniche","label":"Péniche","w":0,"h":0,"name":"Barge","desc":"A tarred barge with its cabin and cargo. Moving thing.","kit":"boats","colors":"later","later":true},
+{"id":"vapeur","label":"Bateau à roues","w":0,"h":0,"name":"Paddle steamer","desc":"Two paddle wheels and a tall smoking funnel. Moving thing.","kit":"boats","colors":"later","later":true},
+{"id":"cargo","label":"Cargo","w":0,"h":0,"name":"Cargo ship","desc":"A rusty hull, containers and a crane. Moving thing.","kit":"boats","colors":"later","later":true}
+]

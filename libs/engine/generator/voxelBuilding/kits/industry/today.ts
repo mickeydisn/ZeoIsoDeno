@@ -2,7 +2,6 @@
  * The "today" kit (age 9): clean white panels, orange accents and teal glass (the
  * palette of the modern house kits), tanks, columns, solar panels and robots.
  */
-import { airfield } from "../forged/late/forgedSky.ts";
 import { computeHall, engineHall, rationWorks, robotBase } from "../forged/late/forgedModernShops.ts";
 import { circuitFab, plasticWorks } from "../forged/late/forgedModern.ts";
 import { box, cyl, lumps, moved, type Piece, pieceArchetype, yard } from "./worksParts.ts";
@@ -33,7 +32,7 @@ const tower: Piece = (rng) => {
 export const TODAY_PIECES: Record<string, Piece> = {
   puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: (rng, _hr, fill) => plasticWorks(rng, fill), four_alliages: (rng, _hr, fill) => alloyFurnace(rng, fill), usine_circuits: (rng, _hr, fill) => circuitFab(rng, fill), centre_calcul: (rng, _hr, fill) => computeHall(rng, fill),
   atelier_coques: (rng, _hr, fill) => hullDock(rng, fill), atelier_moteurs: (rng, _hr, fill) => engineHall(rng, fill), usine_rations: (rng, _hr, fill) => rationWorks(rng, fill), usine_carburant: (rng, _hr, fill) => fuelPlant(rng, fill), champ_solaire: (rng, _hr, fill) => solarStation(rng, fill),
-  base_robots: (rng, _hr, fill) => robotBase(rng, fill), aeroport: (rng, _hr, fill) => airfield(rng, fill), immeuble: tower, ...SPACE_PIECES,
+  base_robots: (rng, _hr, fill) => robotBase(rng, fill), immeuble: tower, ...SPACE_PIECES,
 };
 
 export const today = pieceArchetype("today", "Today: the buildings of the contemporary age and the launch pad (age 9)", TODAY_PIECES);

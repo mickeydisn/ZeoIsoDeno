@@ -237,8 +237,8 @@ Deno.test("workshops of the later quarters: slim houses beside the halls, a tile
   const mixed = (n: number) => Array.from({ length: n }, (_, i) => LATER[(i * 5 + Math.floor(i / 4)) % LATER.length]);
   const cases: [string, Family, string[], number][] = [
     ["grow_craft4", CRAFTS, ["hall4", "paper4", "hall4", "book4", "steel4", "salt4", "hall4", "cone4", "mill4", ...mixed(10), "hearth1", "hall4", "slab1"], 21],
-    ["grow_craft5", CRAFTS5, ["hall5", "foundry5", "hall5", "draw5", "rail5", "gate5", ...mixed(10), "hall5", "pipe5", "gate5", "paper4"], 27],
-    ["grow_craft6", CRAFTS6, ["hall6", "hangar6", "dynamo6", "silos6", ...mixed(10), "gate6", "hall6", "loco6", "magnet6"], 27],
+    ["grow_craft5", CRAFTS5, ["hall5", "foundry5", "hall5", "draw5", "gear5", "gate5", ...mixed(10), "hall5", "pipe5", "gate5", "paper4"], 27],
+    ["grow_craft6", CRAFTS6, ["hall6", "power6", "dynamo6", "silos6", ...mixed(10), "gate6", "hall6", "wire6", "magnet6"], 27],
   ];
   for (const [config, family, list, reach] of cases) {
     for (let seed = 1; seed <= 2; seed++) {

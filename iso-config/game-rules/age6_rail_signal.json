@@ -474,7 +474,11 @@
         },
         {
           "name": "Relais",
-          "cost": [{ "n": 60, "id": "iron_ingot" }, { "n": 50, "id": "sleeper" }, { "n": 40, "id": "brick" }],
+          "cost": [
+            { "n": 60, "id": "iron_ingot" },
+            { "n": 50, "id": "sleeper" },
+            { "n": 40, "id": "brick" }
+          ],
           "families": 40
         }
       ],

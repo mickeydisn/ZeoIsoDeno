@@ -74,4 +74,4 @@ const phare: AgePiece = (rng) => {
   return out;
 };
 
-export const HARBOUR: Record<string, AgePiece> = { entrepot_tri: entrepotTri, port: (rng, _hr, fill) => harbourDock(rng, fill), caravanserail: (rng, _hr, fill) => caravanCourt(rng, fill), tour_guet: tourGuet, phare };
+export const HARBOUR: Record<string, AgePiece> = { entrepot_tri: entrepotTri, caravanserail: (rng, _hr, fill) => caravanCourt(rng, fill), tour_guet: tourGuet, phare };

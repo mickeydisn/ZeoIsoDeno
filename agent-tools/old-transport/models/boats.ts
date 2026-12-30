@@ -1,16 +1,47 @@
-/** The big boats of the "boats" kit: sailing merchant ship, barge, paddle steamer, cargo ship. */
-import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
-import { rod } from "../camp/camp.ts";
-import { box, cyl, type Rng } from "../drawing/hameauOutils.ts";
-import type { Boat } from "./boats.ts";
-import { skin } from "../camp/age1.ts";
-import { bench, cask, coil, cord, hatch, hull, lantern, mast, panel, sail, type Station } from "./boatParts.ts";
+/** The old boats of the links: raft, dugout, merchant ship, barge, paddle steamer, cargo ship, with their moving parts. */
+import type { Primitive, Vec3 } from "../../../libs/engine/asset/voxelEnv/types.ts";
+import { log, rod } from "../../../libs/engine/generator/voxelBuilding/kits/camp/camp.ts";
+import { skin } from "../../../libs/engine/generator/voxelBuilding/kits/camp/age1.ts";
+import { box, cyl, type Rng } from "../../../libs/engine/generator/voxelBuilding/kits/drawing/hameauOutils.ts";
+import { type Boat, SAIL_MAIN, swaying } from "../../../libs/engine/generator/voxelBuilding/kits/boats/boats.ts";
+import { bench, cask, coil, cord, hatch, hull, lantern, mast, panel, sail, type Station } from "../../../libs/engine/generator/voxelBuilding/kits/boats/boatParts.ts";
+import type { Moving } from "../../../libs/engine/generator/voxelBuilding/kits/village/hameau.ts";
 
-/** The tags of the moving parts (see boatsMoving.ts). */
-export const WHEEL_LEFT = 1, WHEEL_RIGHT = 2, CRANE = 3, SAIL_MAIN = 4, SAIL_AFT = 5;
+/** The tags of the moving parts. */
+export const WHEEL_LEFT = 1, WHEEL_RIGHT = 2, CRANE = 3, SAIL_AFT = 5;
 
-/** A sail and its yard, apart from the hull: it sways about its mast. */
-export const swaying = (part: number, prims: Primitive[]): Primitive[] => prims.map((p) => ({ ...p, part }));
+/** A paddle: its shaft from a to b, the blade at b. */
+const paddle = (a: Vec3, b: Vec3): Primitive[] => [
+  rod(a, b, 0.013, 0.013, "spar", 5), box("plank", 0.16, 0.08, 0.02, b[0], b[1], b[2], Math.atan2(b[1] - a[1], b[0] - a[0])),
+];
+
+/** Age 1: logs lashed together, a steering oar, a bundle and a water skin. */
+const radeau: Boat = (rng) => {
+  const out: Primitive[] = [];
+  for (let i = 0; i < 6; i++) {
+    const y = -0.4 + i * 0.16, a = -0.72 + rng() * 0.14, b = 0.68 + rng() * 0.14;
+    out.push(...log([a, y, 0.05], [b, y, 0.05], 0.085, i % 2 ? "log" : "logB", "logCut"));
+  }
+  // two cross pieces, lashed on every log
+  for (const x of [-0.45, 0.42]) {
+    out.push(rod([x, -0.52, 0.15], [x, 0.52, 0.15], 0.04, 0.035, "spar", 6));
+    for (let i = 0; i < 6; i++) out.push(rod([x - 0.02, -0.4 + i * 0.16 - 0.03, 0.17], [x + 0.02, -0.4 + i * 0.16 + 0.03, 0.17], 0.03, 0.03, "rope", 5));
+  }
+  out.push(...paddle([-0.3, 0.12, 0.3], [-0.94, 0.3, 0.06]), ...paddle([0.05, -0.32, 0.18], [0.66, -0.34, 0.18]));
+  out.push({ shape: "blob", detail: 1, role: "hideSack", jitter: 0.2, seed: 7, pos: [0.3, 0.14, 0.2], scale: [0.13, 0.11, 0.09] });
+  out.push(cord([0.2, 0.14, 0.24], [0.4, 0.14, 0.24]), ...coil(-0.2, -0.2, 0.135));
+  return out;
+};
+
+/** Age 2: one hollowed trunk, its ends rising, two seats and a paddle. */
+const pirogue: Boat = () => {
+  const st: Station[] = [[-0.98, 0.02, 0.01, 0.27], [-0.74, 0.19, 0.11, 0.2], [-0.3, 0.27, 0.18, 0.17], [0.3, 0.27, 0.18, 0.17], [0.74, 0.19, 0.11, 0.21], [1.04, 0.02, 0.01, 0.31]];
+  return [
+    ...hull(st, ["logB", "log", "log"], "cut", "hollow", 0.1),
+    ...[-0.4, 0.36].map((x) => box("plank", 0.1, 0.44, 0.035, x, 0, 0.13)),
+    ...paddle([-0.1, -0.1, 0.19], [0.55, 0.06, 0.17]), ...coil(-0.66, 0, 0.11, 0.06), ...lantern(0.82, 0, 0.14),
+  ];
+};
 
 /** Crates and sacks stowed on a deck. */
 const stowed = (rng: Rng, x: number, y: number, z: number, n: number): Primitive[] => Array.from({ length: n }, (_, i) => {
@@ -146,4 +177,13 @@ const cargo: Boat = (rng) => {
   return [...out, ...lantern(2.05, 0, 0.66), ...lantern(-2.08, 0, 0.62), ...lantern(1.95, 0, 1.2)];
 };
 
-export const BIG_BOATS: Record<string, Boat> = { voilier, peniche, vapeur, cargo };
+export const OLD_BOATS: Record<string, Boat> = { radeau, pirogue, voilier, peniche, vapeur, cargo };
+
+/** A sail swinging a little about its mast, at x along the boat. */
+const sway = (part: number, x: number, speed: number) => ({ part, pivot: [x, 0, 0] as [number, number, number], axis: [0, 0, 1] as [number, number, number], speed, swing: 0.09 });
+
+export const OLD_BOATS_MOVING: Record<string, Moving> = {
+  voilier: { parts: [sway(SAIL_MAIN, 0.3, 0.8), sway(SAIL_AFT, -0.62, 1)] },
+  vapeur: { parts: [WHEEL_LEFT, WHEEL_RIGHT].map((part, i) => ({ part, pivot: [-0.1, i ? 0.71 : -0.71, 0.31], axis: [0, 1, 0], speed: 3 })) },
+  cargo: { parts: [{ part: CRANE, pivot: [0.18, 0, 1.3], axis: [0, 0, 1], speed: 0.5, swing: 0.5 }] },
+};

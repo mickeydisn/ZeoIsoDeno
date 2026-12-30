@@ -12,9 +12,9 @@ import { fitCell, placedPolys } from "./vehicles.ts";
 const root = new URL("../../../../", import.meta.url);
 /** A sheet label, the row of a direction, or a label of another group with its cell. */
 const LINES = [
-  ["man_astronaut_stand", "beast_horse_stand", "beast_cow_stand", "veh_charrette", "veh_robot_porteur", "veh_avion"],
-  ["man_astronaut_stand", "veh_pirogue", "veh_radeau", "veh_barque_peche", "veh_voilier", "veh_peniche", "veh_vapeur"],
-  ["man_astronaut_stand", "veh_cargo", "model:hutte", "model:charpentier", "model:maison_colombages", "vox_tree_oak"],
+  ["man_astronaut_stand", "beast_horse_stand", "beast_cow_stand", "veh_charrette", "veh_robot_porteur"],
+  ["man_astronaut_stand", "veh_barque_peche"],
+  ["man_astronaut_stand", "model:hutte", "model:charpentier", "model:maison_colombages", "vox_tree_oak"],
 ];
 
 const groups: any[] = [];

@@ -133,7 +133,6 @@ export class Towns {
     draw("bourgade_nets", ...at(-2, -2), r, 2, 1);
     if (rank >= 3) draw("bourgade_crane", ...at(-3, 2), r, 2, 2);
     put("barque_peche", 3, 3);
-    if (rank >= 2) put("voilier", 6, -3);
   }
 
   /** The things of the towns near `near`; `now` in seconds. */

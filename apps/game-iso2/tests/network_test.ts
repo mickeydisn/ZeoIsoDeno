@@ -125,9 +125,7 @@ Deno.test("a path saved as `true` is planks", () => {
 
 Deno.test("a boat keeps off the quay by half its length, a boat of the fishers too", () => {
   const way = [{ x: 0, y: 0 }, { x: 20, y: 0 }];
-  assertEquals(quayRoom("cargo", way), 2 / 20);
-  assertEquals(quayRoom("barque_peche", way), 0.5 / 20);
-  assertEquals(quayRoom("cargo", [{ x: 0, y: 0 }, { x: 4, y: 0 }]), 0.25);
+  assertEquals(quayRoom(way), 0.5 / 20);
 });
 
 Deno.test("at speed x4 a motion covers four times the way in the same real time, and a pause keeps it", () => {

@@ -88,8 +88,8 @@ Deno.test("beside a person of 0.8 tile: what one enters rises by 1.35 at most, t
   };
   const wrong: string[] = [];
   for (const { model } of ruleModels(rules!.builds)) {
-    // these are drawn anew, not stretched: the viaduct, the offices turned into houses, what was too small
-    if (model === "viaduc" || COTTAGES[model] || LODGES[model] || ["caleche", "fabrique_encre"].includes(model)) continue;
+    // these are drawn anew, not stretched: the offices turned into houses, what was too small
+    if (COTTAGES[model] || LODGES[model] || ["caleche", "fabrique_encre"].includes(model)) continue;
     const drawn = drawnFaces(model), risen = isoFaces(model);
     if (!RISING.includes(model)) {
       if (JSON.stringify(drawn) !== JSON.stringify(risen)) wrong.push(`${model} changed`);
@@ -117,7 +117,7 @@ Deno.test("the offices, the lodges and the blank walls have a door a person walk
     const z = isoFaces(model).filter((f) => Math.round(f.color[0] * 255) === 0x6b && Math.round(f.color[1] * 255) === 0x40).flatMap((f) => f.pts.map((p) => p[2]));
     return z.length ? Math.max(...z) - Math.min(...z) : 0;
   };
-  for (const model of [...Object.keys(COTTAGES), ...Object.keys(LODGES), "immeuble", "immeuble_a", "gare", "atelier_locomotives", "aeroport", "pas_de_tir"]) {
+  for (const model of [...Object.keys(COTTAGES), ...Object.keys(LODGES), "immeuble", "immeuble_a", "pas_de_tir"]) {
     assert(Math.abs(door(model) - TALL_DOOR) < 0.02, `${model} ${door(model)}`);
   }
   for (const [model, [, , , high]] of Object.entries(DOORS)) assert(Math.abs(door(model) - high) < 0.02, `${model} ${door(model)}`);

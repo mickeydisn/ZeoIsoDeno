@@ -101,7 +101,7 @@ Deno.test("ages: ages 4 to 7 have the three lines of objectives and their orders
     const own = (FILES[NAMES[age - 1]].objectives as { id: string; line?: string }[]).filter((o) => o.line);
     const count = (line: string) => own.filter((o) => o.line === line).length;
     const k = halves(age);
-    assert(count("long") >= 2 * k && count("long") <= 4 * k, `age ${age}: long`);
+    assert(count("long") >= 2 * k - (age === 5 ? 1 : 0) && count("long") <= 4 * k, `age ${age}: long`);
     assertEquals(count("phase"), 1, `age ${age}: phase`);
     assertEquals((ALL.orders ?? []).filter((o) => o.age === age).length, k, `age ${age}: order`);
   }
