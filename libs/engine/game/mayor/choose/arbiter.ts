@@ -10,6 +10,7 @@ import { makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Choice } from "../know/outlook.ts";
+import { madeFor, mayTake, reserve } from "../know/reserve.ts";
 import { Means } from "../lever/means.ts";
 import type { Needs } from "../lever/needs.ts";
 import { wishes } from "../wish/list.ts";
@@ -45,13 +46,15 @@ export class Arbiter {
   readonly choices: Choice[] = [];
   /** The wishes of the last round, only to be shown. */
   listed: readonly Wish[] = [];
+  /** Why the quarters refused the block of a wish, for the journal. */
+  readonly refused = new Map<string, { at: number; item?: string; said: string }>();
 
   /** `extra`: what is always asked for, beside the wishes. */
   constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[], public only?: ReadonlySet<string>) {}
 
   /** Does what is wanted most, one thing; `orders`: only what is said and not done with the hands, several at once. */
   *round(orders = false): Steps<boolean> {
-    const { k } = this, { p, memory, lessons } = k, purse = new Purse(k), ordering = new Set(p.s.placed.flatMap((q) => (q.grow?.order?.units ?? []).map((u) => `${q.build}.${u.kind}`)));
+    const { k } = this, { p, memory, lessons } = k, kept = reserve(k), goods = madeFor(k, kept), purse = new Purse(k, kept), ordering = new Set(p.s.placed.flatMap((q) => (q.grow?.order?.units ?? []).map((u) => `${q.build}.${u.kind}`)));
     /** The things brought because a wish waits for them; the acts that lack something, whatever the wish. */
     const up = new Set<string>(), poor = new Set<string>();
     if (this.away) purse.owe(this.inHand);
@@ -84,8 +87,8 @@ export class Arbiter {
       }
       // (the same thing for another wish: it lacks as much)
       if (heldBack(w, act, { k, ordering }) || poor.has(act.what)) continue;
-      const mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
-      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine }));
+      const vital = mayTake(k, w, act, goods), mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
+      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital }));
       if (!no && orders && !act.order && (!mine || this.away)) {
         // for the hands, later: its price is kept
         hands = true;
@@ -99,6 +102,7 @@ export class Arbiter {
         this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(done ? {} : { lack: NO_PLACE }) }, list);
         memory.savings.delete(key);
         if (done) {
+          if (act.sort === "street" && act.line === "train") k.planned = undefined;
           memory.placed(act);
           const wish = weighed(w);
           if (wish) lessons.hope(act.what, wish);
@@ -132,7 +136,7 @@ export class Arbiter {
       if (k.asked.length < ASKED) k.asked.push(...act.cost);
     }
     purse.close();
-    k.asked.push(...this.extra());
+    k.asked.push(...this.extra(), ...kept);
     this.first = first;
     if (orders) this.waits = hands ? this.waits ?? p.s.time : undefined;
     return said > 0;
@@ -147,7 +151,11 @@ export class Arbiter {
 
   /** The act of a wish, looked for when its turn comes. Null: nothing to do but wait, or a research (written down). */
   private look(w: Wish): Pay | null {
-    const { k } = this, act: Act | null = w.act();
+    const { k } = this, said = k.p.quarters.refusals;
+    said.clear();
+    const act: Act | null = w.act();
+    if (said.size) this.refused.set(w.why, { at: k.p.s.time, item: w.item, said: [...said].slice(0, 4).join(" ; ") });
+    if (act?.do === "pay" && act.line === "train" && !k.memory.line) k.planned = act.cost;
     if (act?.do === "study") for (const u of act.gates) if (!k.studies.list.includes(u)) k.studies.list.push(u);
     return act?.do === "pay" ? act : null;
   }

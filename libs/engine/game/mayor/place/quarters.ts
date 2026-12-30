@@ -51,6 +51,7 @@ export class Quarters extends Next {
           continue;
         }
         if (x.w.kind.gives?.beds && this.keeps(x.q)) continue;
+        if (this.noRoom(x.q, x.w.kind.id)) this.refuse(x.q, x.w.kind.id, "no room");
         if (this.noRoom(x.q, x.w.kind.id) || direct !== this.room(x.q).next.includes(x.w.kind.id)) continue;
         const act = this.next(x.q, x.w.kind.id);
         if (!act) continue;
@@ -71,6 +72,11 @@ export class Quarters extends Next {
     const camps = (!wait || (wait.do === "wait" && wait.level)) && ways.every((w) => ["harvest", "mine"].includes(w.grow.grows!.family ?? ""));
     if (later && (camps ? false : !surge || fresh)) return later;
     if (study && this.ready(study.gates) && !later) return study;
+    const held = surge ? undefined : live.flatMap((w) => this.of(w.grow.id).filter((q) => this.awaits(q, w.kind)).map((q) => ({ w, q })))[0];
+    if (held) {
+      this.refuse(held.q, held.w.kind.id, "awaited, no other quarter founded");
+      return later ?? { do: "wait", what: `${held.w.grow.id} takes ${held.w.kind.id}` };
+    }
     // another quarter, the newest sort first
     for (const w of [...live].sort((a, b) => b.grow.age - a.grow.age)) {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
@@ -174,7 +180,8 @@ export class Quarters extends Next {
         const here = this.within(x, [kind]);
         if (here && here.do !== "wait") return here;
       }
-      return this.place(def);
+      // (one still empty takes it first)
+      return list.some((x) => !this.units(x)) ? { do: "wait", what: `${build} stands` } : this.place(def);
     }
     if (unitsOf(q.grow!.order?.units ?? []).length) return { do: "wait", what: `${build} grows` };
     return this.filler(q);

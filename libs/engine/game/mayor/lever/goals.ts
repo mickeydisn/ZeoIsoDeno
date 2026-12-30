@@ -4,6 +4,8 @@ import type { BuildDef, ObjectiveDef } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Steps } from "../act/steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
+import { makersOf } from "../know/forecast.ts";
+import type { Means } from "./means.ts";
 import { wayTo } from "../know/plan.ts";
 import { chain, waysTo } from "../place/gates.ts";
 import { camp } from "./camps.ts";
@@ -11,7 +13,7 @@ import { single, trade } from "./posts.ts";
 import { HABITS } from "../know/habits.ts";
 
 /** What the quest asks, as an act. */
-export function quest(k: Knowledge, o: ObjectiveDef): Act | null {
+export function quest(k: Knowledge, o: ObjectiveDef, means: Pick<Means, "act">): Act | null {
   const { p } = k, w = o.when;
   if (holds(w, p.s, p.rules)) return null;
   const study = (id: string): Act | null => {
@@ -19,6 +21,11 @@ export function quest(k: Knowledge, o: ObjectiveDef): Act | null {
     return gates?.length ? { do: "study", gates } : null;
   };
   if (w.type === "unlocked") return study(w.unlock);
+  // things to make or to bring, and nothing that makes one of them stands: its research or its workshop, by the chain of needs
+  if (w.type === "produced" || w.type === "rate" || w.type === "automated") {
+    const item = (w.type === "automated" ? w.items : [w.item]).find((i) => !makersOf(k, i).some((q) => q.built));
+    return item ? means.act(item) : null;
+  }
   if (w.type === "grown") {
     const act = p.quarters.grown(w.build, w.n, w.kind), kind = p.def(w.build).grows?.kinds.find((k) => k.id === w.kind);
     const item = kind?.gives?.work && p.def(kind.gives.work.build).extractor?.item;

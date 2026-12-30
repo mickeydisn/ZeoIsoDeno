@@ -44,6 +44,10 @@ export const LEVER = {
   trainShops: N,
   /** Pieces of what a train brings that the city keeps before its miners stop. */
   trainStock: N,
+  /** Kept for one line (know/reserve.ts): tiles of a typical one, share of them raised, and what is kept beyond its price. */
+  lineTiles: N,
+  lineRaised: N,
+  lineMargin: N,
   /** What the walks that carters take off the hands of diggers and cutters count, beside a bonus for the whole of their time. */
   carters: N,
   treesEach: N,

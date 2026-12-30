@@ -157,7 +157,9 @@ function look(p: Player, b: Brain): void {
     acted = did.at(-1)!.at, idle = false;
   }
   const work = s.placed.find((q) => !q.built && p.def(q.build).stages), o = b.know.outlook;
+  const refus = [...b.arbiter.refused].filter(([, x]) => x.at > lostAt).map(([pour, x]) => ({ pour, item: x.item, dit: x.said }));
   write("suivi.jsonl", {
+    refus, pense: Math.round(b.thought * 10) / 10,
     t: min(s.time), reel, age: s.age, hab: s.citizens.length, lits: b.know.beds(), libre: b.know.free(), quetes: s.done.length, rech: s.unlocks.length,
     quete: b.know.goals[0]?.id, depuis: min(b.know.told()), manque: b.lack, chemin: o?.path, cause: o?.links.find((l) => l.item === o.path.at(-1))?.cause,
     eteints: s.citizens.filter((z) => z.why?.code === "no_power").length, faim: s.citizens.filter((z) => z.why?.code === "hungry").length,

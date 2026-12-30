@@ -62,6 +62,8 @@ export class Knowledge extends City {
   studies: { list: UnlockDef[]; first: UnlockDef[] } = { list: [], first: [] };
   /** What the first thing wanted lacked. */
   lacking: Lack | null = null;
+  /** The price of the line of trains last planned, until it is built (know/reserve.ts). */
+  planned?: Stack[];
   /** The last quarter that found no place, and what it is for. */
   homeless: { trade: string; item?: string } | null = null;
   /** Carriers wanted for each workshop (act/crews.ts sets it at each review). */

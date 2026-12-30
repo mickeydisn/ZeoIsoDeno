@@ -114,7 +114,8 @@ export abstract class Fit {
     const { p } = this, first = source(p, q, kind);
     if (!first || first === "dark" || !q.grow?.grown.length) return first === "dark";
     // what makes its power finds no place either: no block, no level
-    if (!this.next(q, first.id)) return true;
+    // (asked for this block: a quarter kept for it is not closed to its engine)
+    if (!this.next(q, first.id, kind.id)) return true;
     const size = growSize(p.s, p.rules, q), trades = this.room(q).quarter?.trades;
     if (size?.next && !size.next.why) return false; // larger, it has more trades
     return !!trades && trades.used + [first, kind].filter((k) => !k.role && !this.count(q, k.id)).length > trades.max;
@@ -224,6 +225,12 @@ export abstract class Fit {
 
   /** The block each new quarter was founded for: no other trade takes its place there before it, for a while. */
   readonly aims = new Map<number, { kind: string; at: number }>();
+
+  /** Founded for this block and without it yet, with room for its line: no second one for the same block. */
+  protected awaits(q: Placed, kind: GrowKind): boolean {
+    const aim = this.aims.get(q.id);
+    return aim?.kind === kind.id && this.p.s.time - aim.at < HABITS.lever.aim && !this.count(q, kind.id) && !this.p.land.beyond(q) && !this.noRoom(q, kind.id) && this.hosts(q, kind.id) && !this.dark(q, kind);
+  }
 
   /** Is this quarter kept for another block than `goal`? */
   protected aimed(q: Placed, goal: string): boolean {

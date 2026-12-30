@@ -5,6 +5,7 @@ import type { Act } from "../act/option.ts";
 import { HABITS, byAge } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Link } from "../know/outlook.ts";
+import { reserve } from "../know/reserve.ts";
 import { outs } from "../../rules/lookup.ts";
 import { relay } from "../lever/carriers.ts";
 import { larder, unserved } from "../lever/larders.ts";
@@ -24,7 +25,9 @@ const roomy = (k: Knowledge) => byAge(HABITS.stock.roomy, k.age);
 
 /** Room for each thing the city makes: some blocks hold only what they list. */
 export const room: Wisher = function* ({ k }) {
-  const { p } = k, full = [...k.bill.need.keys()].filter((item) => itemAge(p.rules, item) <= k.age && p.roomOf(item) < roomy(k));
+  // (room for what is kept for a line too)
+  const { p } = k, kept = new Map(reserve(k).map((c) => [c.id, c.n])), items = new Set([...k.bill.need.keys(), ...kept.keys()]);
+  const full = [...items].filter((item) => itemAge(p.rules, item) <= k.age && p.roomOf(item) < Math.max(roomy(k), (kept.get(item) ?? 0) - p.have(item)));
   for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, HABITS.wish.rooms)) yield { topic: "room", why: `room for ${item}`, worth: WORTH.room(1 - p.roomOf(item) / roomy(k)), act: () => store(k, item) };
 };
 

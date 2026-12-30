@@ -13,7 +13,8 @@ export class Purse {
   private short = new Set<string>();
   private still = new Set<string>();
 
-  constructor(private k: Knowledge) {
+  /** `reserve`: kept for a line of trains (know/reserve.ts). */
+  constructor(private k: Knowledge, private reserve: Stack[] = []) {
     this.owed = k.p.quarters.owed();
   }
 
@@ -39,11 +40,11 @@ export class Purse {
 
   /**
    * What lacks to pay this. `founds`: it founds the trade another wish waits for, and may take from all; `mine`: the
-   * quest in hand and what the city saves for come before the orders in hand.
+   * quest in hand and what the city saves for come before the orders in hand; `vital`: it may take from the reserve.
    */
-  lacks(cost: Stack[], key: string, worth: number, how: { founds: boolean; mine: boolean }): string | null {
+  lacks(cost: Stack[], key: string, worth: number, how: { founds: boolean; mine: boolean; vital?: boolean }): string | null {
     if (how.founds) return this.k.p.lacks(cost, this.short);
-    const saved = this.saved(key, worth);
+    const saved = [...this.saved(key, worth), ...how.vital ? [] : this.reserve];
     return how.mine ? this.beside(cost, saved) : this.beside(cost, [...[...this.owed].map(([id, n]) => ({ id, n })), ...saved], this.short);
   }
 

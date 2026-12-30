@@ -7,12 +7,12 @@ import { WORTH } from "./worth.ts";
 import { HABITS } from "../know/habits.ts";
 
 
-export const quests: Wisher = function* ({ k, x }) {
+export const quests: Wisher = function* ({ k, needs, x }) {
   const { p, goals } = k;
   for (const [i, o] of goals.entries()) {
     // the stock counts for nothing here: that many more must be made
     if (o.when.type === "produced") k.asked.push({ id: o.when.item, n: p.have(o.when.item) + p.heaped(o.when.item) + o.when.n - (p.s.stats.produced[o.when.item] ?? 0) });
-    yield { topic: i ? "next" : "quest", why: o.id, worth: i ? WORTH.next(i / goals.length, k.free(), x) : WORTH.quest(x), act: () => quest(k, o) };
+    yield { topic: i ? "next" : "quest", why: o.id, worth: i ? WORTH.next(i / goals.length, k.free(), x) : WORTH.quest(x), act: () => quest(k, o, needs.means) };
   }
 };
 

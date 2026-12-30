@@ -53,6 +53,8 @@ export class Brain {
   private only?: ReadonlySet<string>;
   /** On orders: the wish of the order alone, and no other job. */
   private ordered = false;
+  /** Seconds of real time the mayor has spent thinking. */
+  thought = 0;
 
   /** `config`: the wishes and jobs it has (config.ts); absent: all the usual ones. */
   constructor(readonly p: Hands, config?: Pick<MayorConfig, "wishes" | "jobs">) {
@@ -135,16 +137,25 @@ export class Brain {
       // the head goes on while the hands walk and dig: orders are given all along, from wherever the mayor is
       const work = this.decide();
       for (;;) {
-        const next = work.next();
+        const next = this.timed(() => work.next());
         if (next.done) return next.value;
         yield next.value;
-        if (!know.memory.rests("think", HABITS.every.afar)) this.afar();
+        if (!know.memory.rests("think", HABITS.every.afar)) this.timed(() => this.afar());
       }
     } finally {
       const time = p.s.time - before, known = (id?: string) => !!id && p.rules.items.some((x) => x.id === id);
       if (known(lacking?.item)) know.daily.waited({ kind: "site", item: lacking!.item }, time);
       else if (know.homeless && lacking?.item === NO_PLACE) know.daily.waited({ kind: "place", ...know.homeless }, time);
       if (!p.s.research && known(this.studies.held)) know.daily.waited({ kind: "study", item: this.studies.held }, time);
+    }
+  }
+
+  private timed<T>(think: () => T): T {
+    const from = performance.now();
+    try {
+      return think();
+    } finally {
+      this.thought += (performance.now() - from) / 1000;
     }
   }
 

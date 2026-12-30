@@ -14,28 +14,37 @@ import { chain } from "../gates.ts";
 
 export abstract class Next extends Fit {
   abstract saves(q: Placed): boolean;
+  /** Why the orders looked at lately were refused (choose/arbiter.ts reads and empties it). */
+  readonly refusals = new Set<string>();
+
+  protected refuse(q: Placed, kind: string, why: string): null {
+    this.refusals.add(`${kind} q${q.id} ${why}`);
+    return null;
+  }
+
   /**
    * The next block on the way to `kind` in this quarter (itself, a court, what it asks for, a key), or its research,
    * or its next level when it is too small. Null: nothing to do here for now.
    */
   protected next(q: Placed, kind: string, goal = kind): Act | null {
     const { p } = this, g = p.def(q.build).grows!, first = source(p, q, kindOf(g, kind)!);
-    if (this.aimed(q, goal)) return null;
+    if (this.aimed(q, goal)) return this.refuse(q, goal, `kept for ${this.aims.get(q.id)!.kind}`);
     // no engine nor court for a block that its branches never let stand here
-    if (kind === goal && this.why(q, kind) !== "branch_key" && !this.widens(q) && !this.suits(q, kind)) return null;
+    if (kind === goal && this.why(q, kind) !== "branch_key" && !this.widens(q) && !this.suits(q, kind)) return this.refuse(q, goal, "branches do not suit");
     // a machine comes after what makes its power
-    if (first) return first === "dark" ? null : this.next(q, first.id, goal);
+    if (first) return first === "dark" ? this.refuse(q, goal, "no power") : this.next(q, first.id, goal);
     const step = toward(g, this.room(q), kind);
     if (step && "study" in step) {
       const gates = chain(p, step.study);
-      return gates?.length ? { do: "study", gates } : null;
+      return gates?.length ? { do: "study", gates } : this.refuse(q, goal, `research ${step.study} shut`);
     }
     const small = ["full", "places", "trades"].includes(this.why(q, kind)!);
     // what it asks for is of no use where the block itself could never follow: three refectories, and no cannery
-    if (HABITS.lever.whole && step && kind === goal && this.why(q, kind) === "asks" && !this.hosts(q, kind)) return this.suits(q, kind) ? this.level(q) : null;
+    if (HABITS.lever.whole && step && kind === goal && this.why(q, kind) === "asks" && !this.hosts(q, kind)) return (this.suits(q, kind) ? this.level(q) : null) ?? this.refuse(q, goal, "no trade left for what it asks");
     if (step) {
-      if (this.full(q, step.order, goal)) return this.level(q);
-      if (!this.spares(q, step.order) || (HABITS.lever.lines && this.crowds(q, step.order, goal))) return null;
+      if (this.full(q, step.order, goal)) return this.level(q) ?? this.refuse(q, goal, "full, place kept for another");
+      if (!this.spares(q, step.order)) return this.refuse(q, goal, "trade slot kept for another");
+      if (HABITS.lever.lines && this.crowds(q, step.order, goal)) return this.refuse(q, goal, "a longer line goes first");
       if (!this.noRoom(q, step.order)) {
         // the ground is only known once what is ordered already has grown: the first of its trade waits for that
         if (this.blind(q, step.order)) return { do: "wait", what: `${q.build} grows` };
@@ -43,7 +52,7 @@ export abstract class Next extends Fit {
       }
     }
     // the court that would make room finds no ground: a level gives the places all the same
-    return small ? this.level(q) : null;
+    return (small ? this.level(q) : null) ?? this.refuse(q, goal, step ? `no ground for ${step.order}` : `${this.why(q, kind) ?? "no step"}`);
   }
 
   /** One of these pieces in this quarter and no other, or null when it has no room for it. */

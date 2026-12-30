@@ -31,6 +31,9 @@ interface Line {
   cause?: string;
   fige?: number;
   chaine?: { item: string; cause: string; by?: string }[];
+  /** Why the quarters refused a block, by wish; seconds the mayor has thought since the start. */
+  refus?: { pour: string; item?: string; dit: string }[];
+  pense?: number;
 }
 interface Article {
   r?: number;
@@ -151,8 +154,15 @@ function walk(item: string, t: number, said: Map<string, string>, seen: string[]
 }
 
 /** The verdicts of one wait: what lacks most often in it, then down to the first cause. */
-function why(from: number, to: number): { item: string; verdicts: Verdict[] } {
-  const lines = suivi.filter((l) => l.t > from && l.t <= to), item = most(lines.flatMap((l) => l.chemin?.[0] ?? l.chaine?.[0]?.item ?? []));
+function why(from: number, to: number, quest?: string): { item: string; verdicts: Verdict[] } {
+  const lines = suivi.filter((l) => l.t > from && l.t <= to);
+  // a quest that wants a thing no workshop makes yet: that is the block, whatever else is slow meanwhile
+  const when = rules.objectives.find((o) => o.id === quest)?.when, own = when?.type === "produced" || when?.type === "rate" ? when.item : undefined, half = lines[Math.floor(lines.length / 2)];
+  if (own && half) {
+    const verdicts = walk(own, half.t, new Map((half.chaine ?? []).map((c) => [c.item, c.cause])));
+    if (verdicts[0].from === "Recherche" || /atelier|pas bâti/.test(verdicts[0].note)) return { item: own, verdicts };
+  }
+  const item = most(lines.flatMap((l) => l.chemin?.[0] ?? l.chaine?.[0]?.item ?? []));
   if (!item) return { item: most(lines.flatMap((l) => l.manque || [])) ?? "—", verdicts: [] };
   const mine = lines.filter((l) => (l.chemin?.[0] ?? l.chaine?.[0]?.item) === item), mid = mine[Math.floor(mine.length / 2)];
   const path = mid.chemin ?? [item], said = new Map((mid.chaine ?? []).map((c) => [c.item, c.cause]));
@@ -170,19 +180,32 @@ const stepName = (s: Step): string => {
 };
 
 const rows = new Map<number, string[]>();
-const row = (age: number, from: number, to: number, step: string) => {
-  const { item, verdicts } = why(from, to), [first, ...before] = verdicts;
+const row = (age: number, from: number, to: number, step: string, quest?: string) => {
+  const { item, verdicts } = why(from, to, quest), [first, ...before] = verdicts;
+  const said = most(suivi.filter((l) => l.t > from && l.t <= to).flatMap((l) => (l.refus ?? []).filter((r) => r.item === item || (!!quest && r.pour === quest)).map((r) => r.dit)));
   const cell = (s: string) => s.replaceAll("|", "/");
   const list = rows.get(age) ?? [];
   rows.set(age, list);
-  list.push(`| ${Math.round(to - from)} min | ${cell(step)} | ${cell(itemName(item))} | ${first ? cell(`${first.from} : ${first.note}`) : "—"} | ${cell(before.map((v) => `${itemName(v.item)} : ${v.from}, ${v.note}`).join(" ← ")) || "—"} |`);
+  list.push(`| ${Math.round(to - from)} min | ${cell(step)} | ${cell(itemName(item))} | ${first ? cell(`${first.from} : ${first.note}`) : "—"} | ${cell(before.map((v) => `${itemName(v.item)} : ${v.from}, ${v.note}`).join(" ← ")) || "—"} | ${said ? cell(said) : "—"} |`);
 };
-for (const s of steps) if (s.ecart >= least) row(s.age - (s.sort === "age" ? 1 : 0), s.t - s.ecart, s.t, stepName(s));
+for (const s of steps) if (s.ecart >= least) row(s.age - (s.sort === "age" ? 1 : 0), s.t - s.ecart, s.t, stepName(s), s.sort === "quete" ? s.id : undefined);
 const end = suivi.at(-1), lastStep = steps.at(-1)?.t ?? suivi[0]?.t ?? 0;
-if (end && end.t - lastStep >= least) row(end.age, lastStep, end.t, `fin de partie (attend ${rules.objectives.find((o) => o.id === end.quete)?.text ?? end.quete ?? "le monument"})`);
+if (end && end.t - lastStep >= least) row(end.age, lastStep, end.t, `fin de partie (attend ${rules.objectives.find((o) => o.id === end.quete)?.text ?? end.quete ?? "le monument"})`, end.quete);
 
 console.log(`Attentes de ${least} min ou plus, ${folder}${sheets.length && shops.length ? "" : " (dossier sans reserves.jsonl / ateliers.jsonl : moins de détail)"}`);
 for (const [age, list] of [...rows].sort((a, b) => a[0] - b[0])) {
-  console.log(`\n## Âge ${age}\n\n| Durée | Étape | Il manque | Ça vient de | Et avant |\n|---|---|---|---|---|\n${list.join("\n")}`);
+  console.log(`\n## Âge ${age}\n\n| Durée | Étape | Il manque | Ça vient de | Et avant | Refus des quartiers |\n|---|---|---|---|---|---|\n${list.join("\n")}`);
 }
 if (!rows.size) console.log("\nAucune attente aussi longue.");
+// seconds of thinking in each half day of the game (12 minutes), by age
+const halves = new Map<string, { age: number; from: number; to: number }>();
+for (const l of suivi) {
+  if (l.pense === undefined) continue;
+  const key = `${l.age} ${Math.floor(l.t / 12)}`, had = halves.get(key);
+  if (had) had.to = l.pense;
+  else halves.set(key, { age: l.age, from: [...halves.values()].at(-1)?.to ?? 0, to: l.pense });
+}
+for (const age of new Set([...halves.values()].map((h) => h.age))) {
+  const list = [...halves.values()].filter((h) => h.age === age).map((h) => Math.max(0, h.to - h.from));
+  console.log(`Âge ${age}, réflexion par demi-journée : ${Math.round(list.reduce((a, b) => a + b, 0) / list.length)} s en moyenne, ${Math.round(Math.max(...list))} s au plus`);
+}
