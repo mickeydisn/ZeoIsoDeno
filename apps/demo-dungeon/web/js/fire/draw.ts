@@ -9,6 +9,7 @@ import type { Beast } from "../beasts/arena.ts";
 import { Player } from "../player.ts";
 import { type Blaze, type Cell, type Folk, JET, ROW, WAVE } from "./blaze.ts";
 import { GIFTS } from "./gifts.ts";
+import { chance } from "../shared/chance.ts";
 
 /** What each tall light means; the menus say the same. */
 export const LIGHTS = { fire: "#ff4a3a", people: "#ff9a2e", water: "#3f9cff", current: "#ffe14d", gate: "#7dff9a" };
@@ -20,7 +21,6 @@ const SIDE = Math.SQRT1_2;
 /** The colours of what is won. */
 const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ffffff"];
 /** A number between 0 and 1 that is always the same for these two. */
-const chance = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export class Brigade {
   readonly group = new THREE.Group();

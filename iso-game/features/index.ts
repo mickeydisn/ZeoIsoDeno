@@ -1,7 +1,7 @@
 // Every feature of the game, once. Add a feature: one folder + one line here.
 // The tool list, the worker handler list (and so `msgToWorker.*`) and
 // `ctx.tools.state(id)` are derived from this list.
-import { mergeFeatures, type FeatureStates } from "@iso-game/tools/feature.ts";
+import { mergeFeatures } from "@iso-game/tools/feature.ts";
 import { terrainFeature } from "@iso-game/features/terrain/index.ts";
 import { layerFeature } from "@iso-game/features/layer/index.ts";
 import { colorFeature } from "@iso-game/features/color/index.ts";
@@ -37,8 +37,6 @@ export const FEATURES = [
 ] as const;
 
 export type GameFeatures = typeof FEATURES;
-/** `ctx.tools.state(id)`: the state of each feature that has one. */
-export type GameFeatureStates = FeatureStates<GameFeatures>;
 
 /**
  * Every feature handler (the core handlers are in handlers/game/index.ts).

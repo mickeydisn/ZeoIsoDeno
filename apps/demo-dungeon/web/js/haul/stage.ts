@@ -7,6 +7,7 @@ import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type K
 import { AROUND, type OutpostStage } from "../outpost.ts";
 import { stepsOf } from "../growths.ts";
 import { HAUL_PLACES, haulFamily, lastOf, type HaulId } from "./places.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 /** Something one works with: all its tiles, how high it stands. */
 export interface House { kind: string; cells: { x: number; y: number }[]; top: number }
@@ -16,7 +17,6 @@ export interface HaulStage extends OutpostStage {
   /** The two tiles of the way out, on the other side. */
   out: { x: number; y: number }[];
 }
-const key = (x: number, y: number) => `${x},${y}`;
 
 export const growHaul = (id: HaulId, seed: number, size: DungeonSize, relief: DungeonRelief): Grown[] =>
   growSite({ id, age: HAUL_PLACES[id].age, family: haulFamily(id), steps: stepsOf(id, HAUL_PLACES[id].steps, seed, true), last: lastOf(id, size) }, seed, relief);

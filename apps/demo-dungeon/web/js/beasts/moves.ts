@@ -3,7 +3,8 @@
  * boss makes the same move larger. A move tells first where it will strike, by marks on the ground; `step` counts its
  * parts, `clock` the seconds of the part.
  */
-import { type Arena, type Beast, cone, type Hurts, lane, type Spot } from "./arena.ts";
+import type { Arena } from "./arena.ts";
+import { type Beast, cone, type Hurts, lane, type Spot } from "./arenaTypes.ts";
 import { follow, straight } from "./field.ts";
 import { ahead, angleTo, blow, circle, daze, flee, landing, loop, passes } from "./tools.ts";
 

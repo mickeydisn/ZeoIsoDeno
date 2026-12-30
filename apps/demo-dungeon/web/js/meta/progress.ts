@@ -7,6 +7,7 @@ import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/d
 import { badgesOf, countOf, EACH } from "./badges.ts";
 import type { DungeonRelief } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type GameId, GAME_IDS, keyOf, type Place, type PlaceId, placeOf, PLACES, placesOf, RELICS } from "./places.ts";
+import { plural } from "../shared/plural.ts";
 
 /** As much of a browser's storage as is needed. */
 export type Store = Pick<Storage, "getItem" | "setItem">;
@@ -48,7 +49,7 @@ export type Stat = "plays" | "wins" | "dungeon" | "mission" | "fire" | "haul" | 
 export type Counts = Partial<Record<Stat, number>>;
 
 export interface Trophy { id: string; name: string; says: (n: number) => string; tiers: [number, number, number]; glyph: string; now: (p: Progress) => number }
-const many = (n: number, one: string, more = `${one}s`) => `${n} ${n > 1 ? more : one}`;
+const many = (n: number, one: string, more?: string) => `${n} ${plural(n, one, more)}`;
 export const TROPHIES: readonly Trophy[] = [
   { id: "wins", name: "Vainqueur", glyph: "cup", tiers: [3, 20, 60], says: (n) => `Gagne ${many(n, "partie")}`, now: (p) => p.count("wins") },
   { id: "stars", name: "Chasseur d’étoiles", glyph: "star", tiers: [6, 30, 80], says: (n) => `Réunis ${many(n, "étoile")}`, now: (p) => p.stars() },

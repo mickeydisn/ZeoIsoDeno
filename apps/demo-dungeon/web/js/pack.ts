@@ -24,6 +24,7 @@ import { FEAST_PLACES, type FeastId } from "./feast/places.ts";
 import type { FeastStage } from "./feast/stage.ts";
 import type { TownStage } from "./town/stage.ts";
 import { type TownId, TOWNS } from "./town/towns.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 export interface Wanted {
   /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), homes (a feast), or a town to build. */
@@ -117,7 +118,6 @@ const EDGE = 1.6;
 const OVER = 0.05;
 /** Seconds after the start of a house at which what was there goes: at its first cloud. */
 const GOES = 0.07;
-const key = (x: number, y: number) => `${x},${y}`;
 
 function normalOf(pts: V[]): V {
   let x = 0, y = 0, z = 0;

@@ -6,21 +6,21 @@ import { onWords, percent, type Piece } from "./book.ts";
 import type { Shot } from "./shots.ts";
 import { type Card, LACKS, type Sum, type Town } from "./town.ts";
 import { type TownId, TOWNS, type Trade, TRADES } from "./towns.ts";
+import { plural } from "../shared/plural.ts";
 
 /** A line of the card of a town: a sign, a large word, small ones; `look`: good, bad or nothing. */
 export type Row = [sign: string, big: string, text: string, look?: "good" | "bad"];
 export const SIGNS: Record<Trade, string> = { home: "house", store: "box", craft: "hammer", research: "book" };
-const many = (n: number, one: string, more = `${one}s`) => n > 1 ? more : one;
 
 /** All there is to say of a town, in the words of the rules. */
 export function rowsOf(t: Town, id: TownId): Row[] {
   const s = t.now, { trade } = TOWNS[id], n = s.places.used, rows: Row[] = [[SIGNS[trade], String(n), n > 1 ? TRADES[trade].what : TRADES[trade].what.replace(/s\b/g, "")]];
-  if (s.beds) rows.push(["people", String(s.beds), many(s.beds, "habitant logé", "habitants logés")]);
+  if (s.beds) rows.push(["people", String(s.beds), plural(s.beds, "habitant logé", "habitants logés")]);
   if (s.capacity) rows.push(["box", points(s.capacity), "places de stock"]);
-  if (s.hands) rows.push(["people", String(s.hands), trade === "research" ? many(s.hands, "savant") : many(s.hands, "artisan")]);
+  if (s.hands) rows.push(["people", String(s.hands), trade === "research" ? plural(s.hands, "savant") : plural(s.hands, "artisan")]);
   for (const b of s.bonuses) rows.push(["up", percent(b.on, b.n), onWords(b.on) + (b.full ? " (au maximum)" : ""), "good"]);
   if (s.pairs.length) rows.push(["star", String(s.pairs.length), s.pairs.length > 1 ? "bons voisinages" : `bon voisinage : ${t.book.branches[s.pairs[0][0]]}, ${t.book.branches[s.pairs[0][1]]}`, "good"]);
-  if (t.wishes) rows.push(["heart", String(t.wishes), `${many(t.wishes, "vœu comblé", "vœux comblés")} : +${points(t.extra)}`, "good"]);
+  if (t.wishes) rows.push(["heart", String(t.wishes), `${plural(t.wishes, "vœu comblé", "vœux comblés")} : +${points(t.extra)}`, "good"]);
   for (const [o, sign, per, one, more, off] of [[s.decor, "tree", t.book.rules.decorPer, "décor", "décors", LACKS.decor], [s.rest, "seat", t.book.rules.restPer, "repos", "repos", LACKS.rest]] as const) {
     if (!o || (!o.had && !o.needs)) continue;
     const miss = o.needs - o.had;

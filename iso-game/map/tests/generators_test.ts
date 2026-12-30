@@ -1,7 +1,7 @@
 /**
  * The city and building generators draw through the current MapActions
- * (map/action), not the archived action_deprecated: a city road and a building
- * change tiles, and those tiles are marked for saving.
+ * (map/action): a city road and a building change tiles, and those tiles are
+ * marked for saving.
  */
 import { assert } from "@std/assert";
 import { createMapModel } from "../../runtime/mapModel.ts";

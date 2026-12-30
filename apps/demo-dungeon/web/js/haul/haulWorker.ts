@@ -1,13 +1,12 @@
 /// <reference lib="webworker" />
 /** Makes a map of « Livraison chrono » in this thread, step by step, as fire/quarterWorker.ts does the research quarters. */
 import type { Kits } from "../fire/stage.ts";
-import { type Packed, packHaul, type Stood, type Wanted } from "../pack.ts";
+import { packHaul, type Stood, type Wanted } from "../pack.ts";
 import type { Book } from "./book.ts";
 import { type HaulId, lastOf } from "./places.ts";
 import { growHaul, haulDrawings, haulStage } from "./stage.ts";
+import { send } from "../shared/reply.ts";
 
-const send = (p: Packed) =>
-  (self as unknown as DedicatedWorkerGlobalScope).postMessage(p, [p.position.buffer, p.color.buffer, p.tile.buffer, p.index.buffer, p.grid.level.buffer, p.grid.solid.buffer]);
 
 self.onmessage = async ({ data: { seed, size, relief, from, ...w } }: MessageEvent<Wanted & { from: string }>) => {
   try {

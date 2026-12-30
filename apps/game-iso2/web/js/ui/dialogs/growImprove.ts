@@ -10,6 +10,7 @@ import { followsGround } from "@iso-engine/game/quarterHeights.ts";
 import { isCourtTarget } from "@iso-engine/game/growTypes.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
+import { bonusGone } from "@iso-engine/game/quarterBonus.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
@@ -107,9 +108,11 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
       const one = next < 0 || no ? [] : cutLoss(v.s, v.rules, v.p, [next]).back;
       // one unit: what it gave when it came, over those that stay
       const left = next < 0 ? 0 : n - chosen - 1, closes = left === 0 && kindGains(v, v.def, k, 0).some((g) => ["places", "porters", "research"].includes(g.key));
-      // what the bonuses of the block give is lost with it, as the card to build said it came
+      // what the bonuses of the block give is lost only with the last block of its kind (they count once)
       const bonus = bonusLines(k, true), rest = lossLines(kindGains(v, v.def, k, Math.max(0, left)));
-      const gone = bonus.length ? [...bonus, ...rest.filter((l) => !l.text.endsWith("Décor"))] : rest;
+      const taken = next < 0 ? units : [...units, next], lost = !!bonus.length && bonusGone(v.s, v.rules, v.p, all.filter((_, i) => !taken.includes(i)), kind);
+      const kept = lost ? bonus : bonusLines({ ...k, bonus: undefined }, true);
+      const gone = bonus.length ? [...kept, ...rest.filter((l) => !l.text.endsWith("Décor"))] : rest;
       const alone = next < 0 ? null : cutLoss(v.s, v.rules, v.p, [next]);
       const part = v.parts.find((q) => q.part!.kind === kind);
       const at = part ? v.s.citizens.filter((z) => z.job === part.id).length : 0;

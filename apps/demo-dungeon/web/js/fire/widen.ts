@@ -5,6 +5,7 @@
  */
 import type { GrowAnswer, GrowCell } from "@iso-engine/game/growTypes.ts";
 import { around, groundShape } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 type Made = Extract<GrowAnswer, { ok: true }>;
 /** Tiles there must be between two buildings, lines at most in each of the two directions, and tiles of narrow gap a line must widen. */
@@ -19,7 +20,6 @@ type Step = Map<string, Tile[]>;
 /** The tile doubled in each row, from the row `first`; `turned`: in each column. */
 interface Line { first: number; at: number[]; turned: boolean }
 
-const key = (x: number, y: number) => `${x},${y}`;
 
 export function widen(steps: Made[], isThing: (name: string) => boolean): Made[] {
   let all = steps.map((m): Step => {

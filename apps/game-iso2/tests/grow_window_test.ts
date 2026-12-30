@@ -10,6 +10,7 @@ import { CHECKING, closedWhy, kindAge } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { kindGains, levelLines, intoLines } from "../../../libs/web/gameUi/build/gains.ts";
+import { bonusLines } from "../web/js/ui/dialogs/quarterTab.ts";
 import { improveCards } from "../web/js/ui/dialogs/improve.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
@@ -233,6 +234,14 @@ Deno.test("what a block gives when it comes is said lost when it is taken down: 
     }
   });
   assertEquals(bad, []);
+});
+
+Deno.test("the bonuses of a block are said lost only when its last block of the kind is taken down", () => {
+  const def = rules.builds.find((b) => !b.hidden && b.grows?.kinds.some((k) => k.bonus))!, k = def.grows!.kinds.find((k) => k.bonus)!;
+  const said = (n: number) => cardsOf(def.id, [{ kind: k.id, n }], "down").get(k.id)!.all;
+  const bonus = bonusLines({ ...k, role: undefined }, true).map((l) => l.text);
+  assert(bonus.every((l) => said(1).includes(l)), `${k.id}: ${said(1)}`);
+  assert(!bonus.some((l) => said(2).includes(l)), `${k.id}: ${said(2)}`);
 });
 
 Deno.test("a storage, a home, a craft and a classic building in detail", () => {

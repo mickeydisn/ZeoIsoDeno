@@ -26,10 +26,10 @@ import { STEPS, stepsOf } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";
 import { widen } from "./widen.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 export type Kits = Record<string, KitConf>;
 type Made = Extract<GrowAnswer, { ok: true }>;
-const key = (x: number, y: number) => `${x},${y}`;
 
 /** What a quarter of this page grows: its own steps, up to the `last` one. */
 export interface Growth {

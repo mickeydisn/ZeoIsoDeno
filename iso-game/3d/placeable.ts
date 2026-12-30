@@ -1,7 +1,7 @@
 /**
  * Les constructions posables de l'âge 1, prêtes à poser sur la grille du jeu.
  *
- * The page's meshes of those buildings (`placeable` gives the format of `buildingMeshes`). The buildings themselves,
+ * The page's meshes of those buildings (`placeable` gives a `BuildingMesh`). The buildings themselves,
  * their tiles and their faces are pure and shared with the iso sheets: libs/engine/generator/voxelBuilding/placeable/.
  *
  *
@@ -56,7 +56,7 @@ function softNormals(pos: Float32Array, nor: Float32Array): void {
   nor.set(out);
 }
 
-/** Où sont les faces de feu : un feu par tas (x, hauteur, z, taille), comme `buildingMeshes`. */
+/** Où sont les faces de feu : un feu par tas (x, hauteur, z, taille). */
 function firesOf(faces: ColoredFace[]): number[] {
   const heaps: { x: number; z: number; low: number; top: number }[] = [];
   for (const f of faces) {

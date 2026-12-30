@@ -17,8 +17,6 @@ import type {
 // protocol/toScreen.ts; the messages to the worker are typed by
 // protocol/toWorker.ts from the list below.
 
-export type TAnyGameHandlers = typeof gameHandlers[number];
-
 // ────────────────────────────────────────────
 // GAME HANDLERS
 // ────────────────────────────────────────────

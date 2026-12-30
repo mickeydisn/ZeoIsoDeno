@@ -5,6 +5,7 @@
  */
 import { type GrowMaterial, type GrowPuff, planGrowth } from "@iso-engine/generator/building/growEffect/mod.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 /** A tile where something is built, taken away, or both; `z`: the height of its ground. */
 export interface Change {
@@ -31,7 +32,6 @@ const WITHIN = 1.8, EVERY = 0.09;
 /** The side of the cells in which walls, posts and lamps come together. */
 const CELL = 5;
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const key = (x: number, y: number) => `${x},${y}`;
 
 /** `from`: when the ground lies; `far`: the sites come in this order. */
 export function planSites(changes: readonly Change[], from: number, far: (c: Change) => number, seed: number, material: GrowMaterial): { sites: Map<string, Site>; puffs: Puff[]; end: number } {

@@ -8,6 +8,7 @@ import { Cubes } from "../beasts/effects.ts";
 import { open } from "../walk.ts";
 import { Crowd, NIGHTSHIRT } from "./crowd.ts";
 import { type Flash, HEARD, PAD, type Parade, SQUARE } from "./parade.ts";
+import { chance } from "../shared/chance.ts";
 
 /** The colours that say something: a door to wake, the square, who hides, who sends to bed. The menus say the same. */
 export const HUES = { door: "#ffd23c", square: "#ff9a3c", shy: "#8fe3ff", gift: "#ff8ac6", grump: "#ff5a4d" };
@@ -16,7 +17,6 @@ const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ff9a3c"];
 const SIGNS = { z: ["####", "..#.", ".#..", "####"], what: [".##.", "#..#", "..#.", "....", "..#."], wow: ["#", "#", "#", ".", "#"], note: [".###", ".#.#", ".#.#", "##.#", "##.."] };
 /** Along the screen, on the ground. */
 const SIDE = Math.SQRT1_2;
-const chance = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export class Carnival {
   readonly group = new THREE.Group();

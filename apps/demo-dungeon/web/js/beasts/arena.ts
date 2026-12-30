@@ -8,177 +8,18 @@ import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonD
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, HALF, levelAt, open, stands, walk } from "../walk.ts";
-import { FOLK, type Folk, GROUPS, type Kind, type Role } from "./catalog.ts";
-import { FAR, type Field, fieldTo, middle, roomAbout, sees, tileAt, wayLeft } from "./field.ts";
+import { FOLK, type Folk, type Role } from "./catalog.ts";
+import { type Field, fieldTo, sees, tileAt, wayLeft } from "./field.ts";
 import { BACK, CHARGED, DODGE, HEAVY, Hero, HERO_LIFE, type Level, LEVELS, LIFE, STRONGER, TAKE, type Weapon, WEAPONS } from "./hero.ts";
 import { think } from "./minds.ts";
-import { placeSeals, RUN, type Seal, watchSeals } from "./seals.ts";
+import { type Seal, watchSeals } from "./seals.ts";
+import { settle } from "./settle.ts";
+import {
+  AWAY, type Beast, type Bit, CAUGHT, CAUGHT_BOSS, COMING, cone, ELITE, gap, type Gift, GRAVITY, HALVES, type Hit, type Hurts, KEPT, lane, type Prey, RED, REFRESH, SAFE, type Shape,
+  SHIELD, type Shot, SPARK, type Spot, STAY, there, TOLD, WARY, WIDTH, type Zone,
+} from "./arenaTypes.ts";
 
-export interface Spot {
-  x: number;
-  y: number;
-}
-export interface Beast extends Spot {
-  id: number;
-  role: Role;
-  kind: Kind;
-  /** The beasts it came with. */
-  group: number;
-  home: Spot;
-  /** The height of its feet over 0, and over the ground when it leaps. */
-  z: number;
-  lift: number;
-  /** Where it looks, radians from x. */
-  heading: number;
-  half: number;
-  /** What it is doing, for how long, and how long until it may strike again. */
-  state: string;
-  clock: number;
-  cool: number;
-  /** The animation, and where in its four frames. */
-  pose: { name: string; at: number };
-  emoji: string;
-  /** Seconds the emoji still shows. */
-  said: number;
-  /** Where it is going or striking, and where from. */
-  aim: Spot;
-  from: Spot;
-  /** Seconds the player has been out of its reach. */
-  lost: number;
-  /** A boss: 1 or 2, how long the fight lasts, how many blows since its last breath. */
-  phase: number;
-  fight: number;
-  blows: number;
-  /** When it appears, on the clock of the dungeon. */
-  born: number;
-  /** Of the move it makes (moves.ts): its part, its animation, the way it turns, whether a blow does not stop it; the last one made. */
-  step: number;
-  anim: string;
-  spin: number;
-  firm: boolean;
-  last: string;
-  /** Seconds it is stunned for, it is slowed for. */
-  daze: number;
-  slow: number;
-  /** It fell once already, and was raised. */
-  risen: boolean;
-  /** How large it is: more than 1, the elite of a seal. */
-  size: number;
-  /** It comes with a wave, to an altar; until then it is "away". */
-  wave: boolean;
-  /** The boss while a seal holds it: nothing wakes or touches it. */
-  shut: boolean;
-  /** What it has left of its life, out of `whole`; seconds since it was last struck. */
-  life: number;
-  whole: number;
-  struck: number;
-  /** The way that blow pushed it, radians. */
-  knock: number;
-  /** To the player: straight, and by the way there. */
-  near: number;
-  way: number;
-}
-/** Something thrown: it flies straight until it meets the player, a wall or the ground. */
-export interface Shot extends Spot {
-  h: number;
-  vx: number;
-  vy: number;
-  vh: number;
-  size: number;
-  age: number;
-  harm: number;
-  /** What pulls it down; more than 0: it is lobbed, over all, and does no harm itself. */
-  fall: number;
-  /** The beast that threw it. */
-  by?: number;
-  /** Thrown by the player, at the beasts: with what, whom it met, whether it is on its way back; a bomb: its harm. */
-  mine: { held: Weapon; met: Set<number>; back: boolean; harm?: number; heavy?: boolean } | null;
-}
-/** A piece of ground that is marked, then rises: the same rise as the buildings when the dungeon appears. */
-export interface Zone {
-  cells: { x: number; y: number; z: number; when: number; tall: number }[];
-  age: number;
-  /** Seconds it is marked before it rises, and until all of it has sunk again. */
-  delay: number;
-  end: number;
-  /** Seconds each piece stays up; more than STAY: bad ground, it hurts all that time. */
-  stay: number;
-  /** How hard it throws the player, and what it takes from its life; null: only a mark. */
-  hurts: Hurts | null;
-  from: Spot;
-  /** The beast that raised it, or -1: the player, and with what. */
-  by: number;
-  held: Weapon;
-}
-export type Hurts = readonly [power: number, harm: number];
-/** A boost in its court; `away`: seconds before it is back, then less than 0: since it is. */
-export interface Gift extends Spot {
-  boost: Boost;
-  z: number;
-  away: number;
-}
-/** A cube of dust or light. */
-export interface Bit extends Spot {
-  h: number;
-  vx: number;
-  vy: number;
-  vh: number;
-  age: number;
-  life: number;
-  size: number;
-  light: boolean;
-  /** Its colour, or that of the dungeon. */
-  tint?: string;
-}
-/** A blow that landed: where, what it took, on whom. */
-export interface Hit extends Spot {
-  h: number;
-  harm: number;
-  age: number;
-  on: "hero" | "boss" | "beast";
-}
-export interface Prey extends Spot {
-  z: number;
-  /** Tiles a second. */
-  vx: number;
-  vy: number;
-}
-export type Shape = (dx: number, dy: number) => boolean;
-export const cone = (a: number, r: number, open: number): Shape => (x, y) => {
-  const off = Math.atan2(y, x) - a;
-  return x * x + y * y <= r * r && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < open / 2;
-};
-
-export const lane = (a: number, long: number, wide: number): Shape => (x, y) => {
-  const u = x * Math.cos(a) + y * Math.sin(a), v = y * Math.cos(a) - x * Math.sin(a);
-  return u > 0.4 && u < long && Math.abs(v) < wide / 2;
-};
-
-/** The angle between two ways. */
-const gap = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-/** It can be touched: it lives, is not under the ground, and no seal holds it. */
-const there = (b: Beast): boolean => b.life > 0 && b.lift > -0.5 && !b.shut;
-const SHIELD = 0.1, GRAVITY = 14;
-
-/** The colour of the blood of the player, and of a blow on a beast. */
-export const RED = "#ff3b3b", SPARK = "#fff1b8";
-/** Seconds a blow is still told of, and a boost is there before it can be taken: one sees it come. */
-export const TOLD = 0.8, COMING = 0.35;
-/** Seconds nothing touches the player after a blow. */
-const SAFE = 1;
-/** Seconds the ground stays up once risen. */
-export const STAY = 0.55;
-/** Seconds a dodge at the last moment stuns a monster, a boss, and until a boss is caught again; a strike asked for too soon is kept so long. */
-const CAUGHT = 1.6, CAUGHT_BOSS = 1, WARY = 7, KEPT = 0.25;
-/** Seconds between two throws of the field while the player moves. */
-const REFRESH = 0.1;
-/** What the elite of a seal is, beside its like. */
-const ELITE = { size: 1.4, life: 2.6 };
-/** Until its wave comes. */
-const AWAY = { state: "away", lift: -3 };
-const HALVES: Record<Role, number> = { hunter: 0.3, brute: 0.38, caster: 0.3, boss: 0.45 };
-/** The room each takes from the others. */
-const WIDTH: Record<Role, number> = { hunter: 0.45, brute: 0.6, caster: 0.45, boss: 0.95 };
+export * from "./arenaTypes.ts";
 
 /** What a fight asks of a dungeon. */
 export type Fought = Pick<Packed, "seed" | "size" | "grid" | "start" | "boosts"> & { id: DungeonId; built?: number };
@@ -227,7 +68,7 @@ export class Arena {
     this.folk = FOLK[made.id], this.grid = made.grid;
     this.rng = subRng(made.seed, `beasts ${made.id}`);
     this.gifts = made.boosts.map((b) => ({ boost: b.boost, x: b.x + 0.5, y: b.y + 0.5, z: this.ground(b.x + 0.5, b.y + 0.5), away: this.first(b) }));
-    this.settle();
+    settle(this, made);
   }
 
   /** All is built: what is not of the ground shows. */
@@ -249,45 +90,6 @@ export class Arena {
   }
   private fresh = () => ({ lift: 0, state: "rest", clock: 0, cool: 0, pose: { name: "Idle", at: this.rng() * 4 }, emoji: "", said: 0, lost: 0, phase: 1, fight: 0, blows: 0, step: 0, anim: "Idle", spin: 1, firm: false, last: "", daze: 0, slow: 0, risen: false, struck: 9, knock: 0, near: Infinity, way: Infinity });
 
-  /** Where they live: the boss on the widest ground, far in; the others on open ground, far from the gate and each other. */
-  private settle(): void {
-    const { grid, made: { start, size } } = this, way = fieldTo(grid, start.x, start.y), room = roomAbout(grid, 6);
-    const free: number[] = [];
-    way.forEach((c, i) => c < FAR && c > 130 && room[i] >= 1 && free.push(i));
-    const best = (value: (i: number) => number, from = free) => from.reduce((a, b) => value(b) > value(a) ? b : a, from[0]);
-    if (!free.length) return;
-    const lair = middle(grid, best((i) => room[i] * 12 + Math.min(500, way[i]) / 10)), taken = [lair];
-    const boss = this.add("boss", lair, 0);
-    GROUPS[size].forEach((roles, n) => {
-      const roomy = free.filter((i) => room[i] >= 2), from = roomy.length ? roomy : free;
-      const camp = middle(grid, best((i) => {
-        const at = middle(grid, i);
-        // no farther than needed: the dungeon is lived in, not only its edges
-        return Math.min(16, ...taken.map((t) => Math.hypot(t.x - at.x, t.y - at.y))) + this.rng() * 4;
-      }, from));
-      taken.push(camp);
-      roles.forEach((role, k) => {
-        const a = k / roles.length * 2 * Math.PI, d = roles.length > 1 ? 1.1 : 0;
-        this.add(role, walk(grid, camp, Math.cos(a) * d, Math.sin(a) * d, HALVES[role]), n + 1);
-      });
-    });
-    // the altar: on open ground, away from all of them and from the boosts
-    const open = free.filter((i) => room[i] >= 2), wide = open.length ? open : free;
-    const altar = middle(grid, best((i) => {
-      const at = middle(grid, i), far = (l: readonly Spot[]) => Math.min(...l.map((t) => Math.hypot(t.x - at.x, t.y - at.y)));
-      return Math.min(16, far(taken), far([...this.gifts, { x: 1e9, y: 0 }]) * 2.5) + Math.min(3, room[i]);
-    }, wide));
-    // where the light that is run after goes, from place to place
-    const run: Spot[] = [];
-    if (this.folk.seals.includes("run")) for (let k = 0; k < RUN.places; k++) {
-      const last = run.at(-1), from = last && fieldTo(grid, last.x, last.y);
-      run.push(middle(grid, best((i) => {
-        const at = middle(grid, i), far = (l: readonly Spot[]) => Math.min(9, ...l.map((t) => Math.hypot(t.x - at.x, t.y - at.y)));
-        return (from ? -Math.abs(Math.min(400, from[i]) / 10 - RUN.apart) * 2 + far(run) - (far(run) < 4 ? 40 : 0) : far([...taken, altar]) * 2) + Math.min(2, room[i]);
-      }, wide)));
-    }
-    this.seals = placeSeals(this, taken, altar, run), boss.shut = this.seals.length > 0;
-  }
   /** One that waits, unseen, for the wave it comes with. */
   addWave(role: Role, at: Spot, group: number): void {
     Object.assign(this.add(role, at, group), { wave: true, ...AWAY });

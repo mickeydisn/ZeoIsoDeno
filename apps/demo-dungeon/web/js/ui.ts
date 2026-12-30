@@ -27,6 +27,7 @@ import { postcard, rowsEl, rowsOf, TownPanel } from "./town/panel.ts";
 import type { Shot } from "./town/shots.ts";
 import { Town } from "./town/town.ts";
 import type { TownId } from "./town/towns.ts";
+import { plural } from "./shared/plural.ts";
 
 const BOOST_NAMES: Record<Exclude<Boost, "life">, string> = { speed: "Vitesse", damage: "Dégâts", armor: "Armure", lance: "Lance", staff: "Bâton", hammer: "Marteau", boomerang: "Boomerang", fan: "Couteaux", dagger: "Dague", chain: "Foudre", bomb: "Bombes", frost: "Givre" };
 
@@ -65,7 +66,7 @@ const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
 /** What each seal is. */
 const ASKS: Record<Fight["seals"][number]["kind"], string> = { camp: "camp", altar: "autel", elite: "élite", run: "lumière" };
 const round = (look: string, sign: string, says: string) => h("button", { type: "button", class: `blow ${look}`, attrs: { "aria-label": says } }, glyph(sign));
-const short = (n: number) => `Il manquait ${points(n)} point${n > 1 ? "s" : ""}.`;
+const short = (n: number) => `Il manquait ${points(n)} ${plural(n, "point")}.`;
 /** A small fact at the top, the same in all the games: a sign and what is counted. */
 const fact = (sign: string, ...says: HTMLElement[]) => h("span", { class: "fact" }, glyph(sign), ...says);
 const meter = (look: string, says: string, bar: HTMLElement) => h("div", { class: `life ${look}`, attrs: { role: "meter", "aria-label": says } }, bar);

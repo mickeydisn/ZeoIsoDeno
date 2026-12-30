@@ -4,7 +4,6 @@
  */
 import {
   buildHandlerIndexes,
-  type IncomingMessages,
   type IndexedHandlers,
   MessageHandler,
   type ScreenHandlers,
@@ -17,8 +16,6 @@ import { initScreenHandler } from "./handler/index.ts";
 export const screenHandlers = [
   ...initScreenHandler,
 ] as const;
-
-export type TAnyScreenHandlers = typeof screenHandlers[number];
 
 export const indexScreenHandler = buildHandlerIndexes<
   TScreenHandlerContext,
@@ -33,7 +30,6 @@ export type TScreenHandlerIndex = IndexedHandlers<
   TScreenHandlerContext,
   typeof screenHandlers
 >;
-export type TScreenIncomingMessages = IncomingMessages<TScreenHandlerIndex>;
 
 export class ScreenMessageHandler extends MessageHandler<
   TScreenHandlerContext,

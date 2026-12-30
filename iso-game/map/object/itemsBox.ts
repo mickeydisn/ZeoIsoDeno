@@ -25,21 +25,3 @@ export function createItemsBox(title: string, text: string): ItemsBox {
     updatedAt: now,
   };
 }
-
-export function updateItemsBoxContent(
-  box: ItemsBox,
-  updates: Partial<Pick<ItemsBox, "title" | "content">>,
-): ItemsBox {
-  return {
-    ...box,
-    ...updates,
-    updatedAt: Date.now(),
-  };
-}
-
-export function itemsBoxToJson(box: ItemsBox): ItemsBox {
-  return {
-    ...box,
-    content: { ...box.content },
-  };
-}

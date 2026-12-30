@@ -7,14 +7,6 @@ import { log } from "@iso-engine/core/log.ts";
 
 // ----
 
-export class HandlersMap<TAction> extends Map<string, TAction> {
-  append(handler: [string, TAction][]) {
-    handler.forEach(([k, f]) => {
-      this.set(k, f);
-    });
-  }
-}
-
 export class MessageHandler<
   TCtx extends THandlerContext,
   TIndexHander extends IndexedHandlers<TCtx>,
@@ -36,7 +28,6 @@ export class MessageHandler<
 
     this.worker.onmessage = (event: { data: TIncoming }) => {
       this.handleIncoming(event.data);
-      // this.handlers.get(action)?.(event.data);
     };
     // Generic handler for worker messages
   }

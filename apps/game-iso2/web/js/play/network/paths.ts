@@ -7,13 +7,15 @@ import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protoc
 import type { GameState, PathTile } from "../../../../../../libs/engine/game/types.ts";
 import { builtTiles } from "../../../../../../libs/engine/game/built.ts";
 import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
-import { lowDeck } from "../../../../../../libs/engine/game/deck.ts";
 import { archTiles } from "../viaductThings.ts";
 import { type BorderLand, borders, inWide, meeting } from "./borders.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../../../../../../libs/engine/asset/isoLife/bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";
 import { type CourtLevels, courtSides, courtsOf, edges, openGround, spills } from "./courtSides.ts";
-import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
+import { deckGround, deckLevel, type Family, familyOf, kindOf } from "./bridgeDeck.ts";
+import { type Ground, key, sideOf, SIDES, xy } from "./geo.ts";
+
+export * from "./bridgeDeck.ts";
 
 /** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
 export interface Ramp {
@@ -28,10 +30,6 @@ export interface Land extends Ground {
 }
 /** The tiles whose level was changed to lay a line (grade.ts): "x,y" -> from, to. */
 export type Earthworks = Map<string, { from: number; to: number }>;
-
-type Family = "road" | "rail" | "belt";
-export const kindOf = (tile: PathTile): string => tile === true ? "planks" : tile;
-export const familyOf = (tile: PathTile): Family => tile === "rail" ? "rail" : tile === "belt" || tile === "strap" ? "belt" : "road";
 
 type Paths = GameState["paths"];
 const family = (paths: Paths, x: number, y: number): Family | undefined => {
@@ -142,40 +140,6 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   part = bridgePart(look, rail, part);
   const of = (id: string, what: string) => piece(id, x, y, rail ? "rail" : "road", bridgeLabel(look, what, up), dir);
   return [...(pillarsApart(look, up) ? [of(`net:${x},${y}:foot`, "foot")] : []), of(`net:${x},${y}`, part)];
-}
-
-/** The level of a bridge over (x, y): its own when it is high, else the one flat deck of the whole bridge (deck.ts). */
-export function deckLevel(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {
-  return s.decks?.[key(x, y)] ?? lowDeck(s, (i, j) => land.level(i, j), x, y).level;
-}
-
-/** The levels of a deck over (x, y) past what its pictures stand on (DECK_MOST): its piece is raised by them. */
-export function deckBeyond(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {
-  return key(x, y) in s.bridges ? Math.max(0, deckLevel(s, land, x, y) - land.level(x, y) - DECK_MOST) : 0;
-}
-
-/** The ground with each bridge tile at the level of its deck. */
-export const deckGround = (s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground): Ground => ({
-  level: (x, y) => key(x, y) in s.bridges ? deckLevel(s, land, x, y) : land.level(x, y),
-});
-
-/** The top of a road bridge's planks above the level of its banks, in levels (a rail bridge is flush). */
-const DECK_TOP = 0.4;
-
-/**
- * The levels to add to whoever stands at (x, y) - a person, a cart, a robot - so that he walks on the
- * deck of a bridge instead of the water or the hollow under it; 0 away from the bridges, rising over
- * the half tile before one. `land`: the map's own levels (same base as `state.earth`, applied here).
- */
-export function deckLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth" | "canals">, land: Ground, x: number, y: number): number {
-  const dug: Ground = { level: (i, j) => s.canals?.[key(i, j)] ?? s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
-  const top: Ground = {
-    level: (i, j) => {
-      const k = key(i, j), rail = s.paths[k] !== undefined && familyOf(s.paths[k]) === "rail";
-      return decks.level(i, j) + (k in s.bridges && !rail ? DECK_TOP : 0);
-    },
-  };
-  return round3(levelAt(top, x, y) - levelAt(dug, x, y));
 }
 
 /** A rail tile that roads run into from both its other sides. */

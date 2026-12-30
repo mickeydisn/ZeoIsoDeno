@@ -121,6 +121,18 @@ function quarterFacts(town: Town, rules: Rules, q: Placed): Facts | null {
   return f;
 }
 
+/**
+ * Whether the bonuses of the blocks `kind` leave with a demolition that keeps only the units `rest` of `p`: a kind counts
+ * once in its quarter, and once in the town for a centre of knowledge.
+ */
+export function bonusGone(s: GameState, rules: Rules, p: Placed, rest: readonly string[], kind: string): boolean {
+  const holds = (f: Facts | null) => !!f?.bonus.some((b) => b.kind === kind);
+  const after = factsOf(rules, { ...p, grow: { ...p.grow!, done: rest.map((k) => ({ kind: k, n: 1 })) } });
+  if (holds(after)) return false;
+  if (after?.g.family !== "research") return true;
+  return !s.placed.some((q) => q.id !== p.id && q.built && factsOf(rules, q)?.g.family === "research" && holds(factsOf(rules, q)));
+}
+
 /** The bonus of the centres of knowledge on `on`, in %. */
 const townN = (s: GameState, rules: Rules, on: BonusOn) => comfortOf(s, rules) ? townOf(s, rules).research.get(on) ?? 0 : 0;
 

@@ -28,7 +28,6 @@ export const infoCardPositions: TScreenHandlerAction<EventInfoCardPositions> =
     (data: EventInfoCardPositions, _ctx: TScreenHandlerContext) => {
       infoCards.setWorker(_ctx.worker);
       infoCards.updateAllPos(data.cards);
-      // console.warn("==> infoCardPosition", data);
     },
   );
 

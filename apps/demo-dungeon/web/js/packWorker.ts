@@ -8,9 +8,8 @@ import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/gro
 import { growDungeonTo, STEPS } from "./growths.ts";
 import { growOutpost } from "./outpost.ts";
 import { type Packed, packOutpost, packStep, type Stood, type Wanted } from "./pack.ts";
+import { send } from "./shared/reply.ts";
 
-const send = (p: Packed) =>
-  (self as unknown as DedicatedWorkerGlobalScope).postMessage(p, [p.position.buffer, p.color.buffer, p.tile.buffer, p.index.buffer, p.grid.level.buffer, p.grid.solid.buffer]);
 
 self.onmessage = ({ data: { id, seed, size, relief } }: MessageEvent<Wanted>) => {
   function all<T>(steps: Iterable<T>, wanted: number, pack: (one: T, was?: Stood) => { packed: Packed; stood: Stood }): void {

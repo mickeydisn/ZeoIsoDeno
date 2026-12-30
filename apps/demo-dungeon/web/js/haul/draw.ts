@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { Cubes } from "../beasts/effects.ts";
 import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
+import { chance } from "../shared/chance.ts";
 
 /** The only colours that say something: where to take, where to leave, what to mend. The menus say the same. */
 export const MARKS: Record<Act, string> = { take: "#ffd23c", put: "#5dff8f", fix: "#ff7a4a" };
@@ -15,7 +16,6 @@ const GLOW = 4;
 /** How large a crate is, and how high the first one is on the head. */
 const CRATE = 0.42, HEAD = 1.02;
 const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ffffff"];
-const chance = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export class Freight {
   readonly group = new THREE.Group();

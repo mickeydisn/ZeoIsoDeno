@@ -7,7 +7,7 @@ import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { type CourtLevels, courtSides, courtsOf } from "./courtSides.ts";
 import { type Ground, key, levelAt, round3, SIDES } from "./geo.ts";
-import { deckLift, familyOf } from "./paths.ts";
+import { deckLift, familyOf } from "./bridgeDeck.ts";
 
 const road = (paths: GameState["paths"], x: number, y: number): boolean => {
   const t = paths[key(x, y)];

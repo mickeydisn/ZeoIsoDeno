@@ -5,6 +5,7 @@ import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
 import type { Packed } from "../pack.ts";
 import { Player } from "../player.ts";
 import { levelAt } from "../walk.ts";
+import { key } from "@iso-engine/game/tileKeys.ts";
 
 /** Tiles a second one strolls; one more of them for so many tiles of street, and how many at most. */
 const STROLL = 1.5, EACH = 14, MOST = 6;
@@ -21,7 +22,6 @@ function spark(): THREE.CanvasTexture {
 /** Points of the map of the lights for one tile, and how far a house shines, tiles. */
 const FINE = 2, SHINES = 2.6;
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-const key = (x: number, y: number) => `${x},${y}`;
 
 interface Walker { who: Player; x: number; y: number; to: [number, number]; from: [number, number] }
 

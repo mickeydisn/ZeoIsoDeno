@@ -1,5 +1,5 @@
 /**
- * Two games on the same site, one browser storage: the 3D game (plain keys) and Iso game 2
+ * Two games on the same site, one browser storage: one with plain keys and Iso game 2
  * (prefix "iso2."). Neither sees nor erases the other's; a game goes from one to the other as a file.
  *
  *   deno test -A apps/game-iso2/tests

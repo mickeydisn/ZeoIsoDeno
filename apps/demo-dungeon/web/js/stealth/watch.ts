@@ -5,14 +5,17 @@
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
 import type { Spot } from "../beasts/arena.ts";
-import { FAR, type Field, fieldTo, follow, middle, roomAbout, straight, tileAt, wayLeft } from "../beasts/field.ts";
+import { FAR, type Field, fieldTo, middle, roomAbout, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, levelAt, open, SLIM, stroll, walk } from "../walk.ts";
-import { COUNTS, DAY, type Guard, HARD, MORE, PACE, PEBBLE, POSTS, type Post, RUN, SCENT, type Sense, SENSES, SLOW, SNEAK, STEPS, TURRET, RAMP, WARY } from "./guards.ts";
+import { COUNTS, DAY, type Guard, HARD, MORE, PACE, PEBBLE, POSTS, type Post, RAMP, SCENT, type Sense, SENSES, SNEAK, STEPS, TURRET } from "./guards.ts";
 import { route } from "./route.ts";
 import { beam } from "./sight.ts";
+import { act, between, EYE, far, HALF, WING } from "./keepers.ts";
 import { type Light, lightOf, litAt } from "./light.ts";
+
+export { SWEEP } from "./keepers.ts";
 
 /** `calm`: on its round; `curious`: it goes and looks; `sniff`: along the scent; `chase`: it is sure; `search`: it lost the player; `rest`: it just caught it. */
 export type Mood = "calm" | "curious" | "sniff" | "chase" | "search" | "rest";
@@ -97,27 +100,14 @@ export interface Asks {
 }
 export type Kept = Pick<Packed, "seed" | "size" | "grid" | "start"> & { mission: NonNullable<Packed["mission"]>; built?: number };
 
-/** From how sure on it goes and looks. */
-const DOUBT = 0.4;
-/** Half the width of an animal; tiles from which it catches the player; seconds nothing does after. */
-const HALF = 0.24, GRAB = 0.7;
+/** Seconds nothing does after one is caught. */
 export const SAFE = 2.4;
 /** Seconds between the moment one is caught and the gate. */
 const BACK = 0.9;
-/** Seconds without a sign of the player before it only searches, and it searches. */
-const LOSES = 0.9, SEARCHES = 3.5;
-/** Tiles from which the others hear one that calls. */
-const CALL = 7;
-/** How high one flies, and looks from. */
-const WING = 1.7, EYE = 0.5;
 /** Tiles a look-out sees over its own post. */
 const OUT = 0.75;
-/** How far a look-out turns its head to each side, radians. */
-export const SWEEP = 1.15;
 /** Tiles about the gate nobody keeps. */
 const QUIET = 7;
-const between = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Watch {
   readonly post: Post;
@@ -305,7 +295,7 @@ export class Watch {
     return Math.max(heard, hero.lit ? 1.7 : hero.sneaks ? 0 : this.night ? 0.8 : 1.3);
   }
   /** The newest scent near it. */
-  private scent(k: Keeper): Spot & { when: number } | undefined {
+  scent(k: Keeper): Spot & { when: number } | undefined {
     if (k.sense !== SENSES.nose || (k.mood === "curious" && k.clock < 1.6)) return;
     return this.trail.findLast((p) => far(p, k) < SCENT.near && this.time - p.when > 0.8);
   }
@@ -313,14 +303,14 @@ export class Watch {
   private hear(at: Spot, reach: number): void {
     for (const k of this.keepers) if (far(k, at) < reach * (k.sense === SENSES.ears ? 1.5 : 1) && k.mood !== "chase" && k.mood !== "rest") this.wonder(k, at);
   }
-  private wonder(k: Keeper, at: Spot): void {
+  wonder(k: Keeper, at: Spot): void {
     if (k.mood !== "curious") this.say(k, "❓");
     this.set(k, "curious"), k.spot = { x: at.x, y: at.y }, k.asleep = false, k.stuck = 0;
   }
-  private say(k: Keeper, emoji: string, seconds = 1.4): void {
+  say(k: Keeper, emoji: string, seconds = 1.4): void {
     k.emoji = emoji, k.said = seconds;
   }
-  private set(k: Keeper, mood: Mood): void {
+  set(k: Keeper, mood: Mood): void {
     if (k.mood !== mood) k.clock = 0;
     k.mood = mood;
     if (mood !== "calm") k.rail = false;
@@ -328,127 +318,13 @@ export class Watch {
 
   // ---- what they do
 
-  private turn(k: Keeper, to: number, dt: number, fast: number): void {
-    const off = between(to, k.look);
-    k.look += Math.sign(off) * Math.min(Math.abs(off), fast * dt);
-  }
-  private fieldAt(p: Spot): Field {
+  fieldAt(p: Spot): Field {
     const i = tileAt(this.grid, p.x, p.y), had = this.fields.get(i) ?? fieldTo(this.grid, p.x, p.y);
     if (this.fields.size > 90) this.fields.clear();
     this.fields.set(i, had);
     return had;
   }
-  /** One step toward a place; true: it is there, or comes no nearer. */
-  private go(k: Keeper, to: Spot, pace: number, dt: number): boolean {
-    const speed = pace * SLOW * (k.mood === "calm" ? 1 + WARY.pace * this.taken : 1);
-    const d = far(k, to);
-    if (!k.guard || d < 0.12) return true;
-    const flies = k.guard.gait === "fly";
-    const next = flies || k.rail || k.stuck < 0.15 && straight(this.grid, k, to, HALF).whole ? to : follow(this.grid, this.fieldAt(to), k.x, k.y);
-    if (!next) return true;
-    const a = Math.atan2(next.y - k.y, next.x - k.x), off = Math.abs(between(a, k.look));
-    this.turn(k, a, dt, k.mood === "calm" ? 3.5 : 9);
-    // it turns about before it goes
-    const long = Math.min(far(k, next), speed * dt * (off > 1.2 ? 0.15 : 1)), free = flies || k.rail, dx = Math.cos(a) * long, dy = Math.sin(a) * long;
-    const there = free ? { x: k.x + dx, y: k.y + dy } : walk(this.grid, k, dx, dy, HALF), done = far(k, there);
-    k.x = there.x, k.y = there.y, k.goes = done / dt;
-    k.stuck = done < speed * dt * 0.1 ? k.stuck + dt : 0;
-    return k.stuck > 1.2;
-  }
-  private glance(k: Keeper, dt: number, wide: number): void {
-    this.turn(k, k.ahead + Math.sin(k.clock * 1.9) * wide, dt, 2.6);
-  }
-
-  private act(k: Keeper, dt: number): void {
-    const { hero } = this, run = RUN * this.level.run * (k.guard?.gait === "fly" ? 0.85 : 1);
-    k.clock += dt, k.said -= dt, k.cool -= dt, k.lost += dt, k.goes = 0;
-    const sure = this.notices(k) * this.level.sharp * (1 + WARY.sharp * this.taken), prey = hero && hero.lives > 0 && !this.won && this.back <= 0 ? hero : null;
-    if (sure > 0 && prey) k.lost = 0, k.heat = Math.min(1, k.heat + sure * dt);
-    else k.heat = Math.max(k.mood === "chase" ? 1 : 0, k.heat - 0.22 * dt);
-    if (k.heat >= 1 && prey && !["chase", "rest"].includes(k.mood)) {
-      this.alarms += this.keepers.some((o) => o.mood === "chase") ? 0 : 1;
-      this.set(k, "chase"), k.asleep = false, k.spot = { x: prey.x, y: prey.y }, this.say(k, "❗");
-      for (const o of this.keepers) if (o !== k && o.guard && far(o, k) < CALL && o.mood === "calm") this.wonder(o, prey);
-    } else if (k.lost === 0 && k.heat > DOUBT && prey && !["chase", "rest"].includes(k.mood)) this.wonder(k, prey);
-
-    if (k.mood === "calm" || k.mood === "curious") {
-      const smell = prey && this.scent(k);
-      if (smell) this.set(k, "sniff"), k.spot = smell, this.say(k, "👃");
-    }
-    switch (k.mood) {
-      case "calm":
-        return this.keep(k, dt);
-      case "curious":
-        // it looks there first, then goes
-        if (k.clock < 0.5 || !k.guard) this.turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 4), k.ahead = k.guard ? k.look : k.ahead;
-        else if (!this.go(k, k.spot, 1.9, dt)) k.clock = 0.6, k.ahead = k.look;
-        else this.glance(k, dt, 1.1);
-        if (k.clock > 3.4) this.set(k, "calm"), k.pause = 0;
-        return;
-      case "sniff": {
-        // from one place the player was at to the next
-        if (far(k, k.spot) < 0.5) {
-          const next = this.trail.find((p) => p.when > (k.spot as { when?: number }).when!);
-          if (!next) return this.wonder(k, k.spot);
-          k.spot = next;
-        }
-        if (this.time - ((k.spot as { when?: number }).when ?? 0) > SCENT.stays || this.go(k, k.spot, 2.5, dt)) this.wonder(k, k.spot);
-        return;
-      }
-      case "chase":
-        if (!prey) return;
-        if (k.lost < LOSES) k.spot = { x: prey.x, y: prey.y };
-        if (!k.guard) {
-          this.turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 2.2);
-          if (k.lost < 0.2 && k.cool <= 0 && k.clock > 0.5) k.cool = 1.1, this.darts.push({ x: k.x + Math.cos(k.look) * 0.8, y: k.y + Math.sin(k.look) * 0.8, h: k.z + 0.9, vx: Math.cos(k.look) * 7.5, vy: Math.sin(k.look) * 7.5, age: 0 });
-          if (k.lost > LOSES + 1) this.set(k, "calm"), k.heat = 0.3;
-          return;
-        }
-        if (k.guard.gait === "fly") k.lift += ((far(k, prey) < 2.2 ? 0.25 : WING) - k.lift) * Math.min(1, dt * 4);
-        if (this.go(k, k.spot, run, dt) && k.lost >= LOSES || k.lost > 6) this.set(k, "search"), k.ahead = k.look, this.say(k, "❓");
-        if (far(k, prey) < GRAB && k.lift < 0.8 && Math.abs(k.z - this.ground(prey.x, prey.y)) < 0.7) this.catches(k, prey);
-        return;
-      case "search":
-        this.glance(k, dt, 1.6);
-        if (k.clock > SEARCHES) this.set(k, "calm"), k.heat = 0.3, k.pause = 0;
-        return;
-      case "rest":
-        if (k.clock > 2) this.set(k, k.lost < LOSES ? "chase" : "search"), k.ahead = k.look;
-    }
-  }
-  /** Its round, while nothing is the matter. */
-  private keep(k: Keeper, dt: number): void {
-    const { guard } = k;
-    if (guard?.gait === "fly") k.lift += (WING - k.lift) * Math.min(1, dt * 2);
-    if (!guard) return this.turn(k, k.ahead + Math.sin(k.clock * 0.55) * SWEEP, dt, 1.4);
-    const to = k.round[k.at], still = k.round.length === 1;
-    if (still && far(k, to) > 0.3 && !this.go(k, to, guard.speed, dt)) return;
-    if (still) k.ahead = k.turns[k.turned];
-    if (guard.gait === "doze") {
-      // asleep, then awake, looking another way each time
-      const sleeps = this.time % 9 < 5;
-      if (sleeps !== k.asleep) k.asleep = sleeps, k.clock = 0, sleeps || this.next(k);
-      if (sleeps) k.emoji = "💤", k.said = 0.3;
-      else this.glance(k, dt, 0.7);
-      return;
-    }
-    if (k.pause > 0) {
-      k.pause -= dt, this.glance(k, dt, still ? 0.25 : 0.8);
-      if (k.pause <= 0 && still) this.next(k), k.pause = 2.6;
-      return;
-    }
-    if (still) k.pause = 2.6;
-    else if (this.go(k, to, guard.speed, dt)) {
-      // from its corner exactly along its line
-      if (far(k, to) < 0.2) k.x = to.x, k.y = to.y, k.rail = true;
-      if (to.stop) k.pause = 1.7 / (1 + WARY.pace * this.taken), k.clock = 0, k.ahead = k.look;
-      k.stuck = 0, k.at = (k.at + 1) % k.round.length;
-    }
-  }
-  private next(k: Keeper): void {
-    k.turned = (k.turned + 1) % k.turns.length, k.ahead = k.turns[k.turned];
-  }
-  private catches(k: Keeper | null, hero: Intruder, way?: Spot): void {
+  catches(k: Keeper | null, hero: Intruder, way?: Spot): void {
     if (hero.struck < SAFE) return;
     const a = way ? Math.atan2(way.y, way.x) : Math.atan2(hero.y - k!.y, hero.x - k!.x);
     hero.lives--, hero.struck = 0, hero.push = { x: Math.cos(a) * 9, y: Math.sin(a) * 9 };
@@ -469,7 +345,7 @@ export class Watch {
     const { hero, grid } = this;
     if (hero && asks && dt > 0) this.walks(hero, asks, dt);
     for (const k of this.keepers) {
-      this.act(k, dt);
+      act(this, k, dt);
       if (!k.guard) continue;
       const high = levelAt(grid, k.x, k.y);
       if (high >= 0) k.z += (high * LEVEL_Z - k.z) * (1 - Math.exp(-14 * dt));

@@ -46,10 +46,6 @@ export function getBuildingConfig(id: string): BuildingConfig | undefined {
   return confs.get(id);
 }
 
-export function hasBuildingConfig(id: string): boolean {
-  return confs.has(id);
-}
-
 export function getBuildingConfigList(): BuildingConfigInfo[] {
   return [...confs.values()].map((c) => ({
     id: c.id,

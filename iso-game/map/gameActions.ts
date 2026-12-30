@@ -11,15 +11,6 @@ type TemporaryItemConfig = BaseTileActionConfig & {
   h?: number;
 };
 
-/** The tiles that hold a transient preview item, until the next frame clears them. */
-export const listTilesWithTempItems: GameTile[] = [];
-
-/** Clears every transient preview item placed on tiles. */
-export function clearAllTemporaryItems(): void {
-  listTilesWithTempItems.forEach((tile) => tile.clearTemporaryItems());
-  listTilesWithTempItems.length = 0;
-}
-
 // temporaryItemsForceKey — sets a transient display item (preview / selection)
 export const temporaryItemsForceKey = defineAction<
   "temporaryItemsForceKey",
@@ -36,7 +27,6 @@ export const temporaryItemsForceKey = defineAction<
     };
     tile.temporaryItems.splice(0, tile.temporaryItems.length);
     tile.temporaryItems.push(record);
-    listTilesWithTempItems.push(tile);
   },
   {
     label: "Item-Temp (preview)",
