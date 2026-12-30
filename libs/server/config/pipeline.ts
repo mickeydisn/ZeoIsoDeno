@@ -1,10 +1,6 @@
 /**
- * ConfigPipeline: the store's reactions. When a config or a source image changes, the server brings everything that
- * reads it (@iso-engine/registry/configGraph.ts) up to date, in pipeline order:
- *   sheet -> its _fixed.png -> composer exports -> Asset Manager checks -> maps using those assets (impact).
- * Apps only write configs and hear the events of the store's bus (build, impact, error, run).
- * Nothing moves downstream unless what is read changed. Runs are queued; a full run at start (`check()`) catches up
- * with what changed while the server was off.
+ * When a config or source image changes, the server rebuilds all that reads it (configGraph.ts) in order.
+ * Apps only write and listen. A full `check()` at start catches up.
  */
 import {
   ASSET_GEN_DIRECTORY_PATH,
@@ -26,7 +22,6 @@ import type { Raster } from "@iso-engine/raster/raster.ts";
 import { type BuildContext, type Builder, BuildState } from "./builder.ts";
 import type { ConfigStore } from "./store.ts";
 
-/** Where the outputs' signatures are kept (not in git: a cache). */
 export const BUILD_STATE_FILE = `${CONF_DIR}/.pipeline/builds.json`;
 
 export type { RunReport };
@@ -35,9 +30,7 @@ export class ConfigPipeline {
   private graph: ConfigGraph | null = null;
   private entries: GraphEntry[] = [];
   private queue = new Map<ConfigKey, string>();
-  /** The look at every config that is still reading files: its run is not queued yet. */
   private checking: Promise<void> | null = null;
-  /** Queued keys whose outputs are all rebuilt (POST /api/config/build with force). */
   private forced = new Set<ConfigKey>();
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running: Promise<void> | null = null;
@@ -61,7 +54,6 @@ export class ConfigPipeline {
 
   // ---------- graph ----------
 
-  /** The relations between every config (made again after a change). */
   async currentGraph(): Promise<ConfigGraph> {
     if (this.graph) return this.graph;
     const entries: GraphEntry[] = [];
@@ -84,12 +76,8 @@ export class ConfigPipeline {
     return keys;
   }
 
-  // ---------- start / stop ----------
 
-  /**
-   * Listens to the store and to the source images (img/asset-gen), then
-   * checks everything once. Call once.
-   */
+  /** Call once. */
   start(): void {
     if (this.off) return;
     this.off = this.store.bus.on({}, (c) => this.onChange(c));
@@ -108,7 +96,6 @@ export class ConfigPipeline {
   private onChange(c: ConfigChange): void {
     if ((c.kind !== "put" && c.kind !== "delete") || !c.domain) return;
     const key = configKey(c.domain, c.name);
-    // A deleted config: what read it is found in the graph from before.
     const before = c.kind === "delete" && this.graph
       ? this.graph.downstream(key)
       : [];
@@ -132,7 +119,6 @@ export class ConfigPipeline {
     void (async () => {
       for await (const event of watcher) {
         for (const raw of event.paths) {
-          // Windows reports "D:\repo\img\…": compare with "/"
           const path = raw.replaceAll("\\", "/");
           const root = [this.root, real].map((r) => r.replaceAll("\\", "/")).find((r) => path.startsWith(r + "/"));
           if (!root) continue;
@@ -173,7 +159,6 @@ export class ConfigPipeline {
     this.timer = setTimeout(() => void this.drain(), this.delay);
   }
 
-  /** Resolves when no check is reading, and no run is waiting or going. */
   async idle(): Promise<void> {
     while (this.checking || this.running || this.queue.size) {
       if (this.checking) await this.checking;
@@ -184,8 +169,7 @@ export class ConfigPipeline {
 
   private drain(): Promise<void> {
     if (this.running) return this.running;
-    // Nothing waits (the last run already took it): with no await inside, `running` would be
-    // cleared before it is set, and stay set for ever: idle() would spin and no run would start.
+    // Keep an await inside: else `running` is cleared before it is set, and no run starts again.
     if (!this.queue.size) return Promise.resolve();
     this.running = (async () => {
       try {
@@ -265,10 +249,7 @@ export class ConfigPipeline {
     };
   }
 
-  /**
-   * One run: `roots` changed (key -> cause). Each config of their impact, in
-   * pipeline order, is built or told, when something it reads changed.
-   */
+  /** `roots`: key -> cause. */
   private async run(
     roots: Map<ConfigKey, string>,
     forced = new Set<ConfigKey>(),
@@ -303,8 +284,7 @@ export class ConfigPipeline {
     });
     /** Configs whose output (or meaning) changed in this run: what reads them must look. */
     const changed = new Set<ConfigKey>();
-    // A root with no image (no builder, or a check) always counts as changed: mark it now, so a reader
-    // that comes before it in pipeline order sees it too (a building reads its graph).
+    // A root with no image counts as changed now, for readers that come before it in the order.
     for (const key of roots.keys()) {
       const b = this.builders[parseKey(key).domain];
       if (!b || b.kind === "check") changed.add(key);
@@ -320,7 +300,6 @@ export class ConfigPipeline {
       const why = roots.get(key) ??
         [...(graph.reads.get(key) ?? [])].find((u) => changed.has(u)) ?? cause;
       if (!builder) {
-        // No builder: the config itself is the output. A root changed (its put was sent); a downstream one is told.
         changed.add(key);
         if (!isRoot) {
           report.impacted.push(key);

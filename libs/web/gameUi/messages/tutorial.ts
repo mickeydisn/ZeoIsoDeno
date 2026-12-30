@@ -1,8 +1,4 @@
-/**
- * The tutorial, in data only (no page): from the state of the game, the one thing to do now. It follows the first
- * quests of the rules, and splits each into what the player lacks: a thing to gather, a building to place, a site
- * to build, a thing to make. A game that goes another way is never blocked: a step already done is passed.
- */
+/** Tutorial data: from the state, the one thing to do now. A step already done is passed, never blocking. */
 import { growMissing } from "@iso-engine/game/growing/pay.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { centerOf } from "@iso-engine/game/roads/graph.ts";
@@ -11,16 +7,12 @@ import { buildOf, recipeOf, standsAs, unlockOf } from "@iso-engine/game/rules/lo
 import { tabOf } from "../windows/bagLogic.ts";
 import type { GameState, Point, Recipe, Rules, Stack } from "@iso-engine/game/types.ts";
 
-/** What the page must show: a text of the rules, the keys, and what to point at. */
 export interface Guide {
   id: string;
-  /** This step, and how many there are. */
   at: number;
   of: number;
-  /** Codes of the rules' texts: the title, and what to do. */
   title: string;
   text: string;
-  /** Actions of settings.ts whose keys are shown, or "click", "move". */
   keys: string[];
   /** The gesture is a click that is held: the card draws it. */
   hold?: boolean;
@@ -28,9 +20,7 @@ export interface Guide {
   done?: number;
   /** A research the step asks for (the "Voir" of the card opens the researches). */
   research?: string;
-  /** What is needed, with what the bag holds. */
   needs: { id: string; n: number; have: number }[];
-  /** Point at the nearest source of this item, or at this building. */
   item?: string;
   place?: number;
   /** The post in hand: the arrow shows a place where the rules would find enough around it. */
@@ -51,16 +41,12 @@ interface Step {
   /** A post whose ground the arrow looks for when the building is put down. */
   near?: string;
   recipe?: string;
-  /** The tab of the bag where the recipe is. */
   tab?: string;
   gather?: Stack;
-  /** How many of the recipe (default 1). */
   n?: number;
-  /** A research to have done. */
   unlock?: string;
 }
 
-/** The steps, in order. `quest` ids are those of the rules' step-by-step line. */
 export const STEPS: readonly Step[] = [
   // the capsule is searched first (a game with no wreck, an old save: already done)
   { id: "capsule", quest: "m_capsule" },
@@ -89,7 +75,6 @@ export const STEPS: readonly Step[] = [
 /** The steps that depend on what grows around: the player may pass them. */
 export const SKIPPABLE: readonly string[] = ["post", "path"];
 
-/** How far the player walks before the first step is done, in tiles. */
 export const WALK = 6;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -113,7 +98,6 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: r
   return s.citizens.some((c) => c.job !== null);
 }
 
-/** The step to show now; null: the tutorial is over. `walked`: tiles walked since the start; `tool`: what is in hand. */
 export function guide(s: GameState, rules: Rules, walked: number, tool: string | null, bridge = false, skipped: readonly string[] = []): Guide | null {
   // a player stopped by the river hears of the bridge before the school
   const steps = bridge ? [...STEPS.filter((x) => x.id !== "school" && x.id !== "bridge"), ...STEPS.filter((x) => x.id === "bridge"), ...STEPS.filter((x) => x.id === "school")] : STEPS;
@@ -127,17 +111,14 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     return g.needs.find((c) => c.have < c.n);
   };
   const standing = (build: string) => s.placed.find((p) => p.build === build && p.built);
-  /** How to make `rec` at least once: what it lacks first, else the squares of the bag to click. */
   const make = (rec: Recipe, out: Guide, depth: number): Guide => {
     if (s.queue.some((j) => j.recipe === rec.id)) return { ...out, text: "tuto_wait" };
     const short = rec.in.find((c) => count(s.inventory, c.id) < c.n);
     if (short && depth < 4) return gather(short.id, short.n, depth + 1);
     const tab = tabOf(rec, rules), table = rec.at === "hand" ? undefined : standing(rec.at);
-    // one makes things beside the table, not from anywhere
     if (table && s.player && distance(s.player, centerOf(table)) > rules.settings.tableReach) return { ...out, text: "tuto_near", place: table.id };
     return { ...out, keys: ["sac"], place: table?.id, marks: [`[data-tab=${tab}]`, `[data-craft=${rec.id}]`] };
   };
-  /** Where to get `item`: by hand in the world, or made from what is gathered. */
   const gather = (item: string, need: number, depth = 0): Guide => {
     const lack = { ...g, needs: [{ id: item, n: need, have: count(s.inventory, item) }] };
     const made = rules.recipes.find((r) => r.out.id === item && !r.optional);
@@ -182,7 +163,6 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   if (st.recipe) {
     const rec = recipeOf(rules, st.recipe)!;
     const out = make(rec, g, 0);
-    // how many are made, of how many
     return st.n && out.text === g.text ? { ...out, needs: [{ id: rec.out.id, n: st.n, have: s.stats.crafted[rec.id] ?? 0 }] } : out;
   }
   if (st.unlock) {

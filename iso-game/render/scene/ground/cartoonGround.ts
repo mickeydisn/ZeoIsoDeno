@@ -1,7 +1,4 @@
-/**
- * The land in the cartoon look: the tiles of the sheet `life_ground` (@iso-engine/asset/isoLife/land/ground.ts), soft joins
- * between two lands and along the water, plain sides. The levels are whole steps, so a slope reads as wide terraces.
- */
+/** The cartoon land: `life_ground` tiles, soft joins; whole-step levels, slopes read as terraces. */
 import { FOAM, LANDS, reach, type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -23,10 +20,7 @@ const shades = (c: Rgb) => ({
 });
 const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map(shades);
 
-/**
- * The paints of the game (engine/game/terraform.ts, COATS, by number): the land each one looks like, so it takes its
- * tufts, stones and soft joins. 2 is grass with flowers, 4 bare earth tinted ochre.
- */
+/** terraform.ts COATS by number: the land each looks like. 2 flowers, 4 ochre earth. */
 export const COAT_KINDS = [0, 3, 3, 1, 1, 2, 0, 4];
 /** The colours of the sets (engine/game/groundSets.ts), by paint number: flat, with a few pebbles of their own tone. */
 const SET_COLORS: ReadonlyMap<number, string> = new Map(COATS.filter((c) => c.set).map((c) => [c.id, c.color]));
@@ -78,7 +72,6 @@ function coatMarks(ctx: Ctx, coat: number, x: number, y: number, px: number, py:
   }
 }
 
-/** Where a point of a tile is on the screen, from its front corner: u towards NE, v towards NW, 0 to 1 inside. */
 const on = (px: number, py: number, u: number, v: number): [number, number] => [px + (u - v) * SX, py - (u + v) * SY];
 function quad(ctx: Ctx, color: string, px: number, py: number, points: [number, number][]): void {
   ctx.beginPath();
@@ -88,7 +81,6 @@ function quad(ctx: Ctx, color: string, px: number, py: number, points: [number, 
   ctx.fill();
 }
 
-/** The sides of a tile, in AROUND's order: its two corners, then the same moved inwards by `w`. */
 const EDGES: ((w: number) => [number, number][])[] = [
   (w) => [[1, 0], [1, 1], [1 - w, 1], [1 - w, 0]],
   (w) => [[1, 1], [0, 1], [0, 1 - w], [1, 1 - w]],
@@ -98,10 +90,7 @@ const EDGES: ((w: number) => [number, number][])[] = [
 /** Width of a kerb, in tiles. */
 const KERB = 0.09;
 
-/**
- * The town ground of a tile: its colour with a light grain, and an edge where it meets the land: the land's own soft
- * join over a garden or a village, a kerb round what is paved or built. Town tiles beside one another have none.
- */
+/** Town ground: grain, and an edge against the land (soft join or kerb). */
 function paintTown(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, town: TownPaint, x: number, y: number, z: number, px: number, py: number): boolean {
   const { color, ground } = town, garden = ground === "garden";
   let seed = (x * 73856093 ^ y * 19349663) >>> 0;
@@ -131,15 +120,12 @@ function paintTown(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, town: Town
   return whole;
 }
 
-/** The top of a kind of land, without its details. */
 export const cartoonColor = (kind: number): string => COLORS[kind].top;
 const sides = (c: ReturnType<typeof shades>, fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
 
-/** The neighbours of a tile: the side or corner of it where they lie. The sides first. */
 const AROUND: [string, number, number][] = [
   ["NE", 1, 0], ["NW", 0, 1], ["SW", -1, 0], ["SE", 0, -1], ["N", 1, 1], ["W", -1, 1], ["S", -1, -1], ["E", 1, -1],
 ];
-/** The two sides next to each corner, in AROUND. */
 const BESIDE: Record<number, [number, number]> = { 4: [0, 1], 5: [1, 2], 6: [2, 3], 7: [3, 0] };
 const TURNS = ["NE", "NW", "SW", "SE"];
 /** Above this difference of level two lands do not join. */
@@ -152,13 +138,9 @@ type Bands = [Rgb, (w: number) => number][];
 const SHORE: Bands = [[FOAM, (w) => w * 0.85 + 0.07], [TONES.sand[1], (w) => w * 0.85], [TONES.sand[0], (w) => w * 0.6]];
 const BORDERS: Record<string, Bands> = Object.fromEntries([["shore", SHORE], ...LANDS.map((l): [string, Bands] => [l, [[TONES[l][1], (w) => w], [TONES[l][0], (w) => w - 0.035]]])]);
 
-/**
- * Two sides of the same join meet inside a tile: each is a picture of its own, and the edge of the second lies over the
- * first. A round bend over both. `corner`: in AROUND.
- */
+/** Round bend over two joins meeting in a tile. `corner`: in AROUND. */
 function bend(ctx: Ctx, bands: Bands, corner: number, px: number, py: number): void {
   const [, cu, cv] = AROUND[corner], U = cu > 0 ? 1 : 0, V = cv > 0 ? 1 : 0;
-  // from the corner: `s` along u, `t` along v, both inwards
   const at = (s: number, t: number): [number, number] => on(px, py, U ? 1 - s : s, V ? 1 - t : t);
   const alongU = reach(U ? 1 - BEND : BEND), alongV = reach(V ? 1 - BEND : BEND);
   for (const [color, wide] of bands) {
@@ -190,10 +172,7 @@ function side(ctx: Ctx, color: string, px: number, py: number, way: 1 | -1, down
   ctx.stroke();
 }
 
-/**
- * The tile whose front corner is at (px, py), px at zoom 1. `detail` false: only its colours (far away). False when the
- * sheet is not there yet: the colours were painted instead.
- */
+/** `detail` false: colours only. False if the sheet is not there yet. */
 export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, x: number, y: number, z: number, px: number, py: number, detail: boolean): boolean {
   const kind = land.kind(x, y), coat = kind === WATER ? 0 : land.coat?.(x, y) ?? 0;
   // what the player painted wins over the town

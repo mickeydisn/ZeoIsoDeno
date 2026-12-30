@@ -1,7 +1,4 @@
-/**
- * The ways laid on the ground: roads and rails by their joins, wide streets and their pavements, the ramps of the
- * rails, the steps of the paths, the level crossings and the bridges; the sides of the land that was graded. Pure.
- */
+/** The ways laid on the ground (roads, rails, streets, ramps, steps, crossings, bridges). Pure. */
 import { archLabel, bridgeLabel, climbLabel, climbRimLabel, CROSSING, DECK_MOST, endLabel, GROUND_FILL, groundCut, HIGH, LONG, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile } from "../../../../../../libs/engine/game/types.ts";
@@ -17,18 +14,14 @@ import { type Ground, key, sideOf, SIDES, xy } from "./geo.ts";
 
 export * from "./bridgeDeck.ts";
 
-/** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
 export interface Ramp {
   up: number;
   half: 0 | 1;
 }
 export interface Land extends Ground {
-  /** Water under a path: a bridge stands there. */
   water?(x: number, y: number): boolean;
-  /** The land whose cover hangs over a cutting. */
   cover?(x: number, y: number): "stone" | "dirt" | "sand" | "grass" | "snow";
 }
-/** The tiles whose level was changed to lay a line (grade.ts): "x,y" -> from, to. */
 export type Earthworks = Map<string, { from: number; to: number }>;
 
 type Paths = GameState["paths"];
@@ -36,7 +29,6 @@ const family = (paths: Paths, x: number, y: number): Family | undefined => {
   const t = paths[key(x, y)];
   return t === undefined ? undefined : familyOf(t);
 };
-/** The sides of (x, y) where the same family goes on. */
 export function joinsOf(paths: Paths, x: number, y: number, of: Family): number {
   return SIDES.reduce((m, s) => family(paths, x + s.dx, y + s.dy) === of ? m | s.bit : m, 0);
 }
@@ -44,11 +36,7 @@ const straight = (mask: number): boolean => mask === 5 || mask === 10;
 
 const WAYS = ["NE", "NW", "SW", "SE"];
 
-/**
- * The ramps of the rails: those of the state (`ramps`, laid by grade.ts: "lNE", "hNE"...); without them, read from
- * the levels: where a line goes up one level, the two straight tiles before the step are its low and high halves.
- * Both halves stand on the lower level.
- */
+/** From `ramps` (grade.ts), else from the levels; both halves stand on the lower level. */
 export function rampsOf(paths: Paths, land: Ground, stored?: Record<string, string>): Map<string, Ramp> {
   const out = new Map<string, Ramp>();
   if (stored) {
@@ -72,10 +60,7 @@ export function rampsOf(paths: Paths, land: Ground, stored?: Record<string, stri
 const piece = (id: string, x: number, y: number, look: SceneGround["look"], label: string, dir: SceneGround["dir"] = "NE", joins = 0): SceneGround =>
   ({ kind: "ground", id, x, y, look, joins, label, dir });
 
-/**
- * The stairs of a path down to a path one or two levels lower (any ground, a save from before the grading too);
- * its id changes with the piece below, so it stays on top of it.
- */
+/** Its id changes with the piece below, so it stays on top. */
 export function steps(paths: Paths, land: Ground, x: number, y: number, kind: string, under: string): SceneGround[] {
   const z = land.level(x, y);
   return SIDES.flatMap((s) => {
@@ -122,7 +107,6 @@ function span(bridges: GameState["bridges"], x: number, y: number, dx: number, d
   return n;
 }
 
-/** A bridge tile: its axis, where the banks are, how many bridge tiles stand beside it; its pillars under it, when apart. */
 function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile): SceneGround[] {
   const on = (i: number, j: number) => key(x + i, y + j) in s.bridges, mask = joinsOf(s.paths, x, y, familyOf(tile));
   const alongX = (mask & 5) !== 0 || (mask & 10) === 0, [ax, ay] = alongX ? [1, 0] : [0, 1];
@@ -154,10 +138,8 @@ export interface PathScope {
   keep(tile: string): boolean;
 }
 
-/** All the roads and rails of the state (the belts: belts.ts). */
 export const pathThings = (s: GameState, land: Land, ramps = rampsOf(s.paths, land)): SceneGround[] => [...pathParts(s, land, ramps).values()].flat();
 
-/** Their pieces, by tile: those of all the ways, or of those of `scope` (the same ones: pathCache.ts). */
 export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, scope?: PathScope): Map<string, SceneGround[]> {
   const built = builtTiles(s.placed);
   // the deck of a viaduct is drawn with it; the bridge that goes on from it wears its arches

@@ -1,8 +1,4 @@
-/**
- * Le tracé des chemins, en calcul seulement (testé sans page) : on part d'une case, on glisse jusqu'à une autre,
- * le jeu propose UN coude en L (jamais de diagonale), s'accroche au bord des bâtiments, dit quelles cases gênent
- * et pourquoi, compte l'eau (pont de rondins) et les bâtiments reliés. Il ne pose rien : la page envoie l'action `path`.
- */
+/** Le tracé des chemins, calcul seul : un coude en L (jamais de diagonale), accroché au bord des bâtiments. */
 import { hiddenTiles } from "@iso-engine/game/roads/tunnels.ts";
 import type { Point } from "@iso-engine/game/types.ts";
 import { findAround } from "./routeAround.ts";
@@ -10,7 +6,6 @@ import { findAround } from "./routeAround.ts";
 const key = (p: Point) => `${p.x},${p.y}`;
 const SIDES: Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
-/** Un bâtiment posé : son id et ses cases. */
 export interface Block {
   id: number;
   cells: Point[];
@@ -28,9 +23,7 @@ export interface Bridge {
 export interface RouteInput {
   start: Point;
   end: Point;
-  /** R : l'autre coude. */
   flip?: boolean;
-  /** Maj : la ligne droite, sans coude. */
   straight?: boolean;
   /** Drawn by hand: the tiles the mouse went over (see `follow`); the trail is exactly these, not a bend. */
   trail?: Point[];
@@ -52,31 +45,23 @@ export interface Bad {
 }
 
 export interface Route {
-  /** Toutes les cases du tracé, du départ à l'arrivée (celles qui sont déjà un chemin comprises). */
   all: Point[];
   /** The middle of a route found over the land, its diagonal steps kept (flatRoute.ts). */
   line?: Point[];
-  /** Les cases à poser (sans celles qui sont déjà un chemin). */
   tiles: Point[];
   bad: Bad[];
   /** The tiles a belt goes under. */
   under: Point[];
-  /** Les bâtiments touchés par un côté (leurs ids). */
   linked: number[];
-  /** Cases d'eau, et bois du pont. */
   water: number;
   wood: number;
-  /** Il manque du bois pour le pont. */
   short: boolean;
-  /** Le bout du chemin ne touche ni bâtiment ni chemin. */
   dangling: boolean;
-  /** Rien n'empêche de poser. */
   ok: boolean;
   /** Le coude pris : true = horizontal d'abord. */
   horizFirst: boolean;
 }
 
-/** Horizontal d'abord : de a à (b.x, a.y), puis jusqu'à b. */
 function fixHoriz(a: Point, b: Point): Point[] {
   const out: Point[] = [];
   const sx = Math.sign(b.x - a.x) || 1, sy = Math.sign(b.y - a.y) || 1;
@@ -86,7 +71,6 @@ function fixHoriz(a: Point, b: Point): Point[] {
   return out;
 }
 
-/** Vertical d'abord : de a à (a.x, b.y), puis jusqu'à b. */
 function fixVert(a: Point, b: Point): Point[] {
   const out: Point[] = [];
   const sx = Math.sign(b.x - a.x) || 1, sy = Math.sign(b.y - a.y) || 1;
@@ -101,7 +85,6 @@ export function elbow(a: Point, b: Point, horizFirst: boolean): Point[] {
   return horizFirst ? fixHoriz(a, b) : fixVert(a, b);
 }
 
-/** Le grand côté d'abord. */
 export const bigSideFirst = (a: Point, b: Point) => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
 
 /** Maj : la ligne droite, sur le grand côté. La fin est ramenée sur la ligne. */
@@ -109,10 +92,7 @@ export function straightLine(a: Point, b: Point): Point[] {
   return bigSideFirst(a, b) ? fixHoriz(a, { x: b.x, y: a.y }) : fixVert(a, { x: a.x, y: b.y });
 }
 
-/**
- * Accroche : la case libre au bord du bâtiment `own`, la plus proche de `toward`. Un côté seulement (4 voisines),
- * hors de tout bâtiment ; devant une case de `own.doors` d'abord. Null si le bâtiment n'a aucune case libre autour.
- */
+/** La case libre au bord de `own` la plus proche de `toward` (par un côté, `own.doors` d'abord) ; ou null. */
 export function edgeTile(own: Block, toward: Point, all: Block[]): Point | null {
   const taken = new Set(all.flatMap((b) => b.cells.map(key)));
   let best: Point | null = null, bestD = Infinity, bestDoor = false;
@@ -128,12 +108,10 @@ export function edgeTile(own: Block, toward: Point, all: Block[]): Point | null 
   return best;
 }
 
-/** Le bâtiment qui couvre cette case, ou null. */
 export function blockAt(p: Point, all: Block[]): Block | null {
   return all.find((b) => b.cells.some((c) => c.x === p.x && c.y === p.y)) ?? null;
 }
 
-/** Les cases d'un bâtiment touchent-elles, par un côté, une case où `on` est vrai ? */
 export function touches(cells: Point[], on: (p: Point) => boolean): boolean {
   return cells.some((c) => SIDES.some((s) => on({ x: c.x + s.x, y: c.y + s.y })));
 }
@@ -206,11 +184,9 @@ function nothing(): Route {
   return { all: [], tiles: [], under: [], bad: [], linked: [], water: 0, wood: 0, short: false, dangling: false, ok: false, horizFirst: true };
 }
 
-/** Le tracé du joueur : les cases, ce qui gêne, ce qui est relié. */
 export function planRoute(i: RouteInput): Route {
   let a = i.start, b = i.end;
   const bs = blockAt(a, i.buildings), be = blockAt(b, i.buildings);
-  // même bâtiment aux deux bouts : rien à tracer
   if (bs && be && bs.id === be.id) return nothing();
   // partir d'un bâtiment ou finir dessus : on s'accroche à son bord, à la case la plus proche de l'autre bout
   if (bs) a = edgeTile(bs, b, i.buildings) ?? a;
@@ -225,8 +201,7 @@ export function planRoute(i: RouteInput): Route {
   const options = i.straight
     ? [{ h: bigSideFirst(a, b), list: straightLine(a, b) }]
     : [{ h: first, list: elbow(a, b, first) }, { h: !first, list: elbow(a, b, !first) }];
-  // A belt goes under when the drag is straight (same row or column, or Maj) or when there is no way round;
-  // else it goes round what is in its way, like a trail.
+  // A belt goes under when the drag is straight or there is no way round; else it goes round like a trail.
   const across = !!i.under && (!!i.straight || a.x === b.x || a.y === b.y);
   const flat = { ...i, under: undefined }, wanted = across ? i : flat;
   // le coude voulu d'abord ; s'il gêne, l'autre est essayé avant de refuser
@@ -234,7 +209,6 @@ export function planRoute(i: RouteInput): Route {
     let pick = options[0], res = judge(pick.list, how, taken);
     if (!trail && (res.bad.length || res.under.length) && options.length > 1) {
       const other = judge(options[1].list, how, taken);
-      // the other bend when it is clear and the wanted one is not
       if (!other.bad.length && (res.bad.length || !other.under.length)) pick = options[1], res = other;
     }
     return { pick, res };
@@ -255,7 +229,6 @@ export function planRoute(i: RouteInput): Route {
     const round = way && judge(way, flat, taken);
     if (way && !round!.bad.length) all = way, res = round!;
   }
-  // no way round: a belt goes under
   if (!trail && res.bad.length && i.under && !across) {
     const low = bend(i);
     if (!low.res.bad.length) pick = low.pick, all = pick.list, res = low.res;

@@ -1,9 +1,5 @@
-/**
- * Les paramètres du joueur : valeurs par défaut, réparation d'un réglage abîmé, touches et doublons. Rien ici ne
- * touche à la page ni au moteur. Gardés dans le `localStorage`, sous la clé SETTINGS_KEY.
- */
+/** Réglages du joueur : défauts, réparation, touches. Sans page ni moteur ; gardés sous SETTINGS_KEY. */
 
-/** La partie de `localStorage` qu'on utilise (les tests donnent la leur). */
 export interface SettingsStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -19,21 +15,15 @@ export const SETTINGS_VERSION = 1;
 import type { DetailMode } from "@iso-engine/game/goods/shownResources.ts";
 import { FPS_LIMITS, type FpsLimit } from "@iso-engine/core/pace.ts";
 
-// ---------- la qualité ----------
 
 export type Quality = "basse" | "moyenne" | "haute";
 export const QUALITIES: readonly Quality[] = ["basse", "moyenne", "haute"];
 
-/** Ce que le moteur sait régler, pour chaque qualité. */
 export interface QualityPreset {
-  /** Ombres du soleil : 0 = éteintes, sinon la taille de la carte d'ombre. */
   shadow: number;
-  /** Creux assombris (occlusion) : force de 0 à 1 et portée en cases. */
   occlusion: number;
   occlusionReach: number;
-  /** Netteté : nombre de pixels dessinés par pixel d'écran, au plus. */
   sharpness: number;
-  /** Plantes : le nombre de triangles permis (plus c'est haut, plus on voit loin et fin). */
   plants: number;
 }
 
@@ -43,7 +33,6 @@ export const PRESETS: Record<Quality, QualityPreset> = {
   haute: { shadow: 4096, occlusion: 0.7, occlusionReach: 7, sharpness: 2, plants: 600_000 },
 };
 
-/** Une phrase simple pour dire ce que fait une qualité. */
 export function describeQuality(q: Quality): string {
   const p = PRESETS[q];
   const ombres = p.shadow ? (p.shadow >= 4096 ? "ombres fines" : "ombres") : "sans ombres";
@@ -53,7 +42,6 @@ export function describeQuality(q: Quality): string {
   return `${ombres}, ${creux}, ${net}, ${plantes}`;
 }
 
-// ---------- les touches ----------
 
 export type KeyGroup = "Se déplacer" | "Construire" | "Fenêtres" | "Barre rapide";
 export const KEY_GROUPS: readonly KeyGroup[] = ["Se déplacer", "Construire", "Fenêtres", "Barre rapide"];
@@ -99,7 +87,6 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
 ];
 
-/** Les touches fixes : on les montre, on ne les change pas. */
 export const FIXED_KEYS = { close: "Escape" } as const;
 /** Held: the detail view. Not a key the player can move (the browser keeps Alt for itself). */
 export const DETAIL_KEYS: readonly string[] = ["AltLeft", "AltRight"];
@@ -121,7 +108,6 @@ export type Keys = Record<string, string>;
 
 export const defaultKeys = (): Keys => Object.fromEntries(ACTIONS.map((a) => [a.id, a.code]));
 
-/** Ce qu'on lit d'un appui. */
 export interface KeyPress {
   code: string;
   key: string;
@@ -132,7 +118,6 @@ export interface KeyPress {
 /** La combinaison d'un appui avec Ctrl, par la lettre : le Z de l'AZERTY n'est pas la même touche que sur QWERTY. */
 const chord = (e: KeyPress): string => (e.ctrlKey || e.metaKey) && e.key.length === 1 ? `Ctrl+${e.key.toLowerCase()}` : "";
 
-/** L'action d'une touche pressée ou relâchée. */
 export function actionOf(keys: Keys, e: KeyPress): string | undefined {
   const c = chord(e);
   return (c ? ACTIONS.find((a) => keys[a.id] === c) : undefined)?.id ?? ACTIONS.find((a) => keys[a.id] === e.code)?.id;
@@ -148,12 +133,10 @@ export function capture(id: string, e: KeyPress): { code: string } | { refused: 
   return why ? { refused: why } : { code };
 }
 
-/** Le code qu'attend le personnage (engine) pour une action de marche. */
 export const PLAYER_CODE: Readonly<Record<string, string>> = {
   avancer: "KeyW", reculer: "KeyS", gauche: "KeyA", droite: "KeyD", courir: "ShiftLeft", sauter: "Space",
 };
 
-/** Un code de touche a cette allure : KeyW, Digit4, ShiftLeft, ArrowUp, Space, ou Ctrl+z. */
 const CODE = /^([A-Za-z][A-Za-z0-9]{1,19}|Ctrl\+[a-z])$/;
 
 export type Layout = { get(code: string): string | undefined };
@@ -176,17 +159,14 @@ export function keyLabel(code: string, layout?: Layout): string {
   return names[code] ?? code;
 }
 
-// ---------- les touches en cours ----------
 
 let live = defaultKeys();
 let liveLayout: Layout = AZERTY;
 export const liveKeys = (): Keys => live;
 export const useKeys = (keys: Keys): void => void (live = keys);
 export const useLayout = (layout: Layout): void => void (liveLayout = layout);
-/** La touche d'une action, telle qu'on la montre. */
 export const keyName = (id: string): string => keyLabel(live[id], liveLayout);
 
-/** Les touches utilisées plus d'une fois : code -> les actions qui s'en servent. */
 export function duplicates(keys: Keys, actions: readonly ActionDef[] = ACTIONS): Record<string, string[]> {
   const by: Record<string, string[]> = {};
   for (const a of actions) (by[keys[a.id]] ??= []).push(a.id);
@@ -207,12 +187,8 @@ export function keyWarnings(keys: Keys, actions: readonly ActionDef[] = ACTIONS)
   return out;
 }
 
-// ---------- tous les réglages ----------
 
-/**
- * La qualité du premier lancement, d'après le nom de la carte graphique donné par le navigateur :
- * les petites puces et le dessin sans carte ont la qualité basse, le reste la moyenne.
- */
+/** Qualité au premier lancement, d'après le nom de la carte graphique. */
 export function autoQuality(gpu: string): Quality {
   return /swiftshader|llvmpipe|basic render|intel.*\b(u?hd)\b|mali|adreno|powervr/i.test(gpu) ? "basse" : "moyenne";
 }
@@ -220,27 +196,20 @@ export function autoQuality(gpu: string): Quality {
 export interface Settings {
   version: number;
   quality: Quality;
-  /** Images par seconde au plus : 30, 60, ou 0 (sans limite). */
   fps: FpsLimit;
-  /** 0,7 (sombre) à 1,4 (clair) ; 1 = comme le jeu est dessiné. */
   brightness: number;
-  /** Taille des textes et des boutons : 1 à 1,5. */
   textScale: number;
-  /** Vitesse de la caméra (suivi et zoom) : 0,5 à 2. */
   cameraSpeed: number;
-  /** Zoom de départ en pixels par case : 24 (loin) à 90 (près). */
   startZoom: number;
   /** Les 4 volumes, 0 à 1 (sound.ts). */
   musicVolume: number;
   ambienceVolume: number;
   effectsVolume: number;
   uiVolume: number;
-  /** Sound cut, the volume kept. */
   muted: boolean;
   /** Less movement; signs drawn with a shape besides their colour. */
   calm: boolean;
   shapes: boolean;
-  /** Le bois des chemins (game/logPath.ts). */
   wood: WoodStyle;
   keys: Keys;
 }
@@ -256,7 +225,6 @@ export const LIMITS = {
 export const VOLUME_KEYS = ["musicVolume", "ambienceVolume", "effectsVolume", "uiVolume"] as const;
 export type VolumeKey = typeof VOLUME_KEYS[number];
 
-/** The four volumes, as `sound.setVolumes` takes them. */
 export const volumesOf = (s: Settings) => ({ music: s.musicVolume, ambience: s.ambienceVolume, effects: s.effectsVolume, interface: s.uiVolume });
 
 let firstFps: FpsLimit = 60;
@@ -267,14 +235,12 @@ export function defaultSettings(): Settings {
   return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
 }
 
-/** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
 function number(v: unknown, lim: { min: number; max: number; step: number }, fallback: number): number {
   if (typeof v !== "number" || !Number.isFinite(v)) return fallback;
   const c = Math.min(lim.max, Math.max(lim.min, v));
   return Math.round(Math.round((c - lim.min) / lim.step) * lim.step * 1e6) / 1e6 + lim.min;
 }
 
-/** Répare ce qu'on a lu : tout champ absent ou abîmé reprend sa valeur d'origine, le reste est gardé. */
 export function normalizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return d;

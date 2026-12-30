@@ -1,8 +1,6 @@
 /**
- * Layout of the research window's tree. One card per age, all of one size, each with the same panels at the same places
- * (panels.ts); three columns of panels, one on a phone. In a panel, what is needed stands above what needs it, and a
- * composed building is one full-width tile under the tiles it needs and over its pieces (pieces.ts).
- * An arrow at rest stays inside its panel. Pure.
+ * Layout of the research tree: one card per age, the same panels at the same places (panels.ts).
+ * What is needed stands above; a composed building is a full-width tile over its pieces. Pure.
  */
 import { ageOf } from "@iso-engine/game/research/research.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
@@ -12,19 +10,15 @@ import { homeOf, isMonument, placeOf, quarterBuild, quarterPieces } from "./piec
 import { isCityWide } from "./kinds.ts";
 import { COLUMNS, type PanelId, PANELS } from "./panels.ts";
 
-/** A card's width; around the panels and inside them; a title; a line of tiles and a tile; the tile of a composed building. */
 export const SIZES = { w: 946, gap: 12, pad: 10, head: 34, line: 61, tileW: 80, tileH: 50, phoneTileW: 96, quarterH: 52 };
 const { w: WIDTH, gap: GAP, pad: PAD, head: HEAD, line: LINE, tileH: TILE, quarterH: QUARTER } = SIZES;
-/** Between a line of tiles, or a composed building, and what is under it. */
 const UNDER = LINE - TILE;
-/** Across, the tiles of a panel. */
 const COLS = 3;
 
 export interface Cell {
   id: string;
   col: number;
   line: number;
-  /** The one of its panel its arrow comes from. */
   parent?: string;
 }
 
@@ -47,7 +41,6 @@ export interface PanelPlan {
 
 export interface AgePlan {
   age: number;
-  /** Every panel, in the order of PANELS. */
   panels: PanelPlan[];
   /** Every need met inside the card: from what is needed to what needs it. */
   edges: [string, string][];
@@ -59,10 +52,7 @@ export interface Plan {
 
 export { quarterBuild };
 
-/**
- * The tiles of a panel on their grid: a chain goes right, several children go under their parent, a child is never
- * before its parent; what has no link fills the holes.
- */
+/** A chain goes right, children go under their parent, never before it. */
 function grid(ids: string[], needs: Map<string, string[]>): Cell[] {
   const here = new Set(ids), depths = new Map<string, number>();
   const depth = (id: string): number => {
@@ -107,10 +97,7 @@ function before(id: string, needs: Map<string, string[]>): Set<string> {
   return out;
 }
 
-/**
- * A panel top to bottom: each composed building (the needed one first) under the tiles of the panel it needs (its real
- * `needs`: "one of these workshops" puts nothing above it) and over its pieces, then the other tiles.
- */
+/** Top to bottom: each composed building under the tiles it really `needs` and over its pieces, then the rest. */
 function blocks(rules: Rules, mine: UnlockDef[], needs: Map<string, string[]>): Block[] {
   const real = new Map(rules.unlocks.map((u) => [u.id, u.needs ?? []]));
   const big = mine.filter((u) => quarterBuild(rules, u)).map((u) => ({ id: u.id, needs: before(u.id, real) })).sort((a, b) => a.needs.size - b.needs.size);
@@ -177,7 +164,6 @@ export interface Box {
   y: number;
   w: number;
   h: number;
-  /** A composed building, as wide as its panel. */
   quarter?: boolean;
 }
 
@@ -190,15 +176,12 @@ export interface PanelBox extends Box {
 export interface Cards {
   /** The zoom at which a card fills the view: the same for every age. */
   z: number;
-  /** The size of every card. */
   card: Size;
-  /** A phone: the panels in one column. */
   narrow: boolean;
   /** A card is too high to be seen whole and still read: it is moved up and down. */
   tall: boolean;
   bands: { age: number; x: number; y: number; w: number; h: number; panels: PanelBox[] }[];
   nodes: Record<string, Box>;
-  /** The arrows seen at rest, each inside one panel. */
   links: { from: string; to: string; d: string }[];
   edges: [string, string][];
   w: number;
@@ -218,24 +201,17 @@ function arrow(panel: Box, step: number, tile: number, a: Box, b: Box, col: numb
   return `M${ax},${a.y + a.h} V${a.y + a.h + 3} H${way} V${bus} H${bx} V${b.y - 1}`;
 }
 
-/**
- * An arrow down to a composed building, or past one (`others`: what else stands in the panel): straight when nothing is
- * in the way, else by the gap beside its column, or by the panel's side to pass a composed building.
- */
+/** Straight when nothing is in the way, else by the gap beside its column or the panel's side. */
 function around(panel: Box, step: number, tile: number, a: Box, b: Box, col: number, others: Box[]): string {
   const ax = a.x + a.w / 2, bx = b.quarter ? ax : b.x + b.w / 2;
   const between = others.filter((o) => o.y > a.y && o.y < b.y);
   if (b.quarter && !between.some((o) => o.x < ax && o.x + o.w > ax)) return `M${ax},${a.y + a.h} V${b.y - 1}`;
-  // on the very next line: nothing to go round
   if (!between.length) return `M${ax},${a.y + a.h} V${b.y - 8} H${bx} V${b.y - 1}`;
   const way = between.some((o) => o.quarter) ? panel.x + PAD / 2 : panel.x + PAD + Math.max(1, col) * step - (step - tile) / 2;
   return `M${ax},${a.y + a.h} V${a.y + a.h + 3} H${way} V${b.y - 8} H${bx} V${b.y - 1}`;
 }
 
-/**
- * The cards of the ages for a view this big (its margins taken off): a card is the view, so an age is seen whole. On a
- * phone one column of panels, moved up and down. Pure.
- */
+/** A card is the view, so an age is seen whole; on a phone one column, scrolled. Pure. */
 export function treeCards(rules: Rules, room: Size, scale = 1): Cards {
   const plan = treePlan(rules), narrow = room.w > 0 && room.w < 600;
   const columns = narrow ? [PANELS] : COLUMNS;

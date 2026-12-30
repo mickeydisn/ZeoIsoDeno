@@ -1,8 +1,4 @@
-/**
- * The one "to do" line, data only: one verb, one thing, a count, and what to point at. First the tutorial's steps,
- * then backwards from the next goal (step-by-step quest, else the monument of the next age) to the first thing that
- * can be done now. What stands still gives a second line: why, and how to repair.
- */
+/** The one "to do" line: tutorial steps first, then backwards from the next goal to what can be done now. */
 import { inCapOf } from "@iso-engine/game/goods/workshopStock.ts";
 import { goalBuild } from "@iso-engine/game/goals/ageGoal.ts";
 import { missingBuilds } from "@iso-engine/game/research/research.ts";
@@ -29,20 +25,15 @@ import { guide, type Guide } from "./tutorial.ts";
 import { buildOf, givesItem, nameOf, openBuilds, unlockOf, wordOf, lessonColour } from "@iso-engine/game/rules/lookup.ts";
 
 export interface Todo {
-  /** The line: "Ramasse Bois". */
   line: string;
   have?: number;
   need?: number;
-  /** Item whose picture is shown. */
   icon?: string;
-  /** Action of settings.ts whose key is shown, or "click". */
   key?: string;
   /** What the arrow points at: the nearest source of an item, or a placed building. */
   item?: string;
   place?: number;
-  /** A research to choose: "Voir" opens the researches. */
   research?: string;
-  /** Squares of the windows to light up. */
   marks: string[];
   /** The line in two, for a screen that says them apart: what to do, and where or how (absent: the line is the act). */
   act?: string;
@@ -53,15 +44,12 @@ const MAX_DEPTH = 8;
 /** Under this many pieces, picking by hand is quicker than building a post. */
 const BY_HAND = 30;
 
-/** The line, and its two parts. */
 const parts = (act: string, sep: string, where: string, end = "") => ({ line: `${act}${sep}${where}${end}`, act, where: `${where[0].toUpperCase()}${where.slice(1)}` });
-/** The same with words before it: they go with the place. */
 const led = (lead: string, todo: Todo): Todo => ({ ...todo, line: `${lead} ${todo.line}`, ...(todo.act ? { where: `${lead} ${todo.where}` } : { act: todo.line, where: lead }) });
 
 const scaled = (s: GameState, rules: Rules, list: Stack[]) =>
   list.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
 
-/** The first thing to do to have `n` of `item`, or null when it is there. */
 function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0): Todo | null {
   const have = stockOf(s, rules, item);
   if (have >= n) return null;
@@ -113,7 +101,6 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   return { ...count, ...parts(`Cherche : ${name}`, " (", "dehors, autour du village", ")") };
 }
 
-/** The first thing to do to have `def` as a piece of a composed building; null: none holds it. */
 function pieceOf(s: GameState, rules: Rules, def: BuildDef, depth: number): Todo | null {
   const holding = partsFor(rules, def.id).filter((p) => def.role !== "house" || p.quarter.age >= def.age);
   if (!holding.length || depth >= MAX_DEPTH) return null;
@@ -131,7 +118,6 @@ function pieceOf(s: GameState, rules: Rules, def: BuildDef, depth: number): Todo
   return { ...parts(`${ordered ? "Apporte de quoi faire" : "Ajoute"} : ${part.kind.name}`, ", ", `dans : ${part.quarter.name}`), place: home.id, marks: [] };
 }
 
-/** The first thing to do to have the building `id` standing. */
 function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   const def = buildOf(rules, id) as BuildDef, name = def.name;
   // one the player no longer puts down alone: its piece of a composed building
@@ -169,7 +155,6 @@ function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   return { line: `Pose : ${name}`, key: "construire", marks: [`[data-build=${id}]`] };
 }
 
-/** The first thing to do to get a research done. */
 function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   const u = unlockOf(rules, id)!;
   for (const need of u.needs ?? []) if (!s.unlocks.includes(need) && depth < MAX_DEPTH) return research(s, rules, need, depth + 1);
@@ -201,7 +186,6 @@ function employLine(s: GameState, rules: Rules): string {
   return "Relie par un sentier : hutte, Camp de récolte, réserve";
 }
 
-/** The first thing to do to make a condition of a quest true. */
 function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | null {
   switch (c.type) {
     case "built":
@@ -241,10 +225,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
   }
 }
 
-/**
- * Whether a quest asks for what a later age gives (the chain of an age goes on into the next one): its building, its
- * research, or a thing that only a later post brings out. The way to the next age is told instead.
- */
+/** Whether a quest needs a later age: then the way to that age is told instead. */
 export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
   const age = c.type === "built" || c.type === "stage" || c.type === "grown" ? buildOf(rules, c.build)?.age
     : c.type === "unlocked" ? unlockOf(rules, c.unlock)?.age
@@ -292,7 +273,6 @@ export function planetTodo(s: GameState, rules: Rules): Todo | null {
   return null;
 }
 
-/** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
 export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false, bridge = false, skipped: readonly string[] = []): Todo & { guide?: Guide } {
   // a later age is past the first steps, even when one of them was never done
   const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool, bridge, skipped) : null;

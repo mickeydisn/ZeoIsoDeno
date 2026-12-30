@@ -1,8 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The frame shared by the building tools that edit one folder of configs: header with Save, list on the left, picture
- * in the middle, settings on the right, plus unsaved changes, undo, new / duplicate / delete and outside changes.
- * A tool gives a `Tool`. The page is `<tool>/#<name>/<part>`.
+ * Frame shared by the building tools editing one folder of configs: header, list, picture, settings, undo.
+ * A tool gives a `Tool`; the page is `<tool>/#<name>/<part>`.
  */
 import { folder } from "../ui/folderList.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
@@ -21,12 +20,10 @@ import { askName, askSure } from "../ui/dialogs.ts";
 import { buildingSteps, type StepId } from "./steps.ts";
 import { editorPage } from "../editorPage.ts";
 
-/** The buildings' routes (libs/server/building/buildings.ts), served by each tool. */
 const API = "/building-config/api";
 
 interface Doc<T> {
   conf: T;
-  /** Its text when read or saved. */
   saved: string;
   rev: string;
 }
@@ -34,47 +31,36 @@ interface Doc<T> {
 export interface Tool<T extends object> {
   id: StepId;
   title: string;
-  /** What the tool does, in one line. */
   what: string;
   domain: ConfigDomainId;
-  /** One of its files: "kit", "building". */
   noun: string;
   check(raw: unknown): { conf: T; problems: string[] };
-  /** The files of the library this tool edits. */
   files(lib: BuildingLibrary): Record<string, T>;
   blank(): T;
-  /** The folder of the list a file is in, and the order of the folders (others: by name). */
   group(name: string, conf: T): string;
   groups?: readonly string[];
   badge(name: string, conf: T): { label: string; kind: BadgeKind; title: string };
   /** Buttons over the list, one row per question: only the files that answer the picked one are listed ("" lists all). */
   filters?: { id: string; label: string; options: { value: string; label: string; title?: string }[]; of(name: string, conf: T): string }[];
-  /** The rows under a file: its sets of colours. */
   parts?(name: string, conf: T): { name?: string; part: string; label: string; colors: string[] }[];
   /** A file listed as a row under another one (its `parts`), not on its own. */
   under?(name: string, conf: T): string | undefined;
-  /** Its name in the list, when not the file's. */
   label?(name: string, conf: T): string;
   /** Why this file cannot be changed here ("": it can). */
   readOnly?(name: string, conf: T): string;
-  /** Once a file is saved, created or deleted. */
   written?(name: string): Promise<unknown>;
   /** The files that need this one: it cannot be deleted. */
   users(name: string): string[];
-  /** A name that cannot be deleted. */
   locked?: string;
   /** Draws the middle and the right menu of the open file. */
   stage(host: HTMLElement): void;
   settings(): (Node | null)[];
-  /** Over the list. */
   top?(): Node | null;
-  /** False: the file is not listed now. */
   only?(name: string): boolean;
   /** The stage and the settings are drawn with no file open: the tool draws what it picks itself (a place, say). */
   alwaysDraws?: boolean;
   /** No New button and no File section: the tool neither makes nor removes files. */
   noFiles?: boolean;
-  /** Under the list. */
   aside?(): Node | null;
 }
 
@@ -84,7 +70,6 @@ export class Studio<T extends object> {
   labels: AssetLabelInfo[] = [];
   images!: AssetImages;
   current = "";
-  /** What is picked in the open file: a piece, a set of colours... */
   part = "";
   /** Settings of the view, kept in the browser. */
   prefs: Record<string, unknown>;
@@ -190,10 +175,7 @@ export class Studio<T extends object> {
     writeLocal(`studio:${this.tool.id}`, this.prefs);
   }
 
-  /**
-   * Changes the open file. `key`: changes with the same key one after the other (a slider, a text) are one undo step, and
-   * the right menu is not drawn again under the hand.
-   */
+  /** `key`: changes with the same key make one undo step, and the right menu is not redrawn under the hand. */
   edit(change: (conf: T) => void, key?: string): void {
     const before = this.conf, next = structuredClone(before);
     change(next);
@@ -229,7 +211,6 @@ export class Studio<T extends object> {
     this.say(`${name} saved.`);
   }
 
-  /** What follows a file written: read again, since it may change other files. */
   private async after(name: string): Promise<void> {
     if (!this.tool.written) return;
     this.say(`${name}: drawing it…`);
@@ -282,7 +263,6 @@ export class Studio<T extends object> {
     return (await fetchJson<{ made: string[] }>(`${API}/kit2d`, configClient.sign(jsonBody("POST", { kit })))).made;
   }
 
-  /** Runs a job that may fail: its error goes to the status line. */
   run(job: () => Promise<unknown>): void {
     job().catch((e) => this.say((e as Error).message, true));
   }
@@ -292,7 +272,6 @@ export class Studio<T extends object> {
     this.status.classList.toggle("error", bad);
   }
 
-  // ---------- the page ----------
 
   private frame(host: HTMLElement): void {
     const search = h("input", { type: "search", placeholder: `Search a ${this.tool.noun}`, autocomplete: "off", spellcheck: false });
@@ -325,14 +304,12 @@ export class Studio<T extends object> {
     this.renderStage();
   }
 
-  /** The list (its badges), the title, the buttons and the picture; not the right menu. */
   renderStage(): void {
     this.renderList();
     if (!this.current && !this.tool.alwaysDraws) return this.stage.replaceChildren(h("p", { class: "empty" }, `Pick a ${this.tool.noun} in the list, or make one with New.`));
     this.tool.stage(this.stage);
   }
 
-  /** What to draw again when a picture arrives. */
   onImages(fn: () => void): void {
     this.repaint = fn;
   }

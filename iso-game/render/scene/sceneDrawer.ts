@@ -1,8 +1,4 @@
-/**
- * One picture of game-iso2, layer after layer: ground, ground marks, pieces on the belts, sprites, night and weather,
- * signs. It draws again only when something changed or moves. In pixel art the night comes after the effects, under the
- * signs (effects/nightPass.ts).
- */
+/** Draws the layers only when something changed. In pixel art the night comes after the effects, under signs. */
 import { beamLights } from "./light/beams.ts";
 import { SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
@@ -45,15 +41,10 @@ import { TurnAnim } from "./camera/turnAnim.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Beams = ReturnType<typeof beamLights>;
 
-/** Behind the land (nothing is ever seen there but the first moments). */
 const EMPTY = "#22303a";
-/** Milliseconds the signs take to come back after a turn. */
 const SIGNS_BACK_MS = 120;
-/** Milliseconds between two looks at the pieces that move off the screen. */
 const LOOK_AWAY = 100;
-/** Seconds a picture counts for after a rest: a fade goes on from where it was. */
 const LONG = 0.1, SHORT = 1 / 30;
-/** Milliseconds a picture without its ground counts for at most. */
 const LONGEST = 30;
 
 const GRASS = LANDS.indexOf("grass");
@@ -79,7 +70,6 @@ export class SceneDrawer {
   private mood: MoodPass;
   /** Null until the player first asks for them. */
   private effects: SceneEffects | null = null;
-  /** The steps in the grass, made with the first picture that shows them. */
   private trail: Trail | null = null;
   private calm = false;
   private fireflies: Fireflies;
@@ -93,18 +83,15 @@ export class SceneDrawer {
   private turning = new TurnAnim();
   private playerOver: PlayerOver;
   private slip: Slip | null = null;
-  /** A picture is on the screen: there is something to turn from. */
   private shown = false;
   private bare = false;
   /** When the signs started to come back after a turn; null: they are there. */
   private back: number | null = null;
   /** A turn is over, its picture is on the screen. */
   onTurned: (turn: number) => void = () => {};
-  /** A growth played whole is over. */
   set onGrown(told: (id: string) => void) {
     this.sprites.growths.onOver = told;
   }
-  /** A picture shows the land elsewhere than the one before. */
   onDrawn: (at: PictureAt) => void = () => {};
   /** When the next picture is wanted (ms): 0 as soon as may be, Infinity never while nothing changes. */
   private at = 0;
@@ -157,7 +144,6 @@ export class SceneDrawer {
   private get ctx(): OffscreenCanvasRenderingContext2D {
     return this.picture.ctx;
   }
-  /** `finer`: px of the canvas for one drawn. */
   size(w: number, h: number, ratio: number, finer = 1): void {
     this.picture.want(w, h, ratio, finer);
     this.at = 0;
@@ -168,7 +154,6 @@ export class SceneDrawer {
     const turn = view.turn ?? 0;
     this.calm = !!view.calm;
     if (turn !== this.turn) this.glide.clear(), this.turnTo(turn, !view.calm);
-    // from here on everything is in the turned view
     const [x, y] = turnPoint(turn, view.x, view.y), { who } = view, seen = turn ? { ...view, x, y, turn: 0 } : view;
     if (view.at === undefined) this.glide.clear(), this.view = seen;
     else this.glide.add(view.at - performance.timeOrigin, { view: seen, who: who ? turnRect(turn, who.x, who.y, 1, 1) : null });
@@ -176,7 +161,6 @@ export class SceneDrawer {
     this.player = view.player;
     this.at = 0;
   }
-  /** A quarter turn: the same land and the same things, seen from another side. */
   private turnTo(turn: number, move: boolean): void {
     if (move && this.shown) {
       // the picture of before, without the player: never shown as it is, the turning one takes its place at once
@@ -206,7 +190,6 @@ export class SceneDrawer {
     const ids = [...change.drop ?? [], ...(change.put ?? []).map((t) => t.id)], before = ids.some((id) => this.shows(id));
     list.apply(change, now);
     for (const { id } of change.put ?? []) {
-      // as the view shows it
       const t = list.marks.get(id);
       if (t?.shape === "growth") this.sheets.bring(t.to.flatMap((tile) => tile.items.map((i) => i.key)));
     }
@@ -228,7 +211,6 @@ export class SceneDrawer {
     this.at = 0;
   }
 
-  /** Is this thing of the list on the screen, now or on its way? A mark always is. */
   private shows(id: string): boolean {
     const t = this.list.sprites.get(id);
     return t ? !this.screen || (!!t.s.beam && this.list.mood.night > 0.01) || onWay(this.screen, t.s) : this.list.marks.has(id);
@@ -243,7 +225,6 @@ export class SceneDrawer {
     this.effects.set(wanted);
     this.at = 0;
   }
-  /** Another land: its squares are asked again, from the new one. */
   newLand(): void {
     this.turning.stop();
     this.trail?.clear();
@@ -269,14 +250,12 @@ export class SceneDrawer {
     return Math.min(this.at, this.rest ? Infinity : this.effects?.next ?? Infinity);
   }
 
-  /** Draws when needed; false when the last picture is still right. */
   frame(now: number): boolean {
     const start = performance.now(), drew = this.at <= now ? this.draw(now) : !this.rest && this.effectsOnly(now);
     this.times.drew(performance.now() - start);
     return drew;
   }
 
-  /** The camera and the player, where they are at the time of this picture. */
   private follow(now: number): void {
     const seen = this.glide.at(now), t = this.player === undefined ? undefined : this.list.sprites.get(this.player);
     if (!seen) return;
@@ -295,7 +274,6 @@ export class SceneDrawer {
     this.last = now;
     if (wait !== undefined) times.waited(wait);
     this.screen = screen;
-    // said at each picture: a canvas resized forgets it
     if (this.pixel) out.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
     times.begin();
     let more = this.still.draw(ctx, screen);
@@ -350,11 +328,9 @@ export class SceneDrawer {
     times.lap("items");
   }
 
-  /** The sprites. Returns the lights of those that shine on their way. */
   private drawStanding(ctx: Ctx, screen: SceneScreen, fx: boolean, turning: boolean, now: number, dt: number): Beams {
     const { list, sprites } = this;
     if (this.pixel) ctx.imageSmoothingEnabled = false;
-    // as fine on the page whatever the px of its canvas
     sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.picture.ratio));
     sprites.sun = fx && sunny(list.mood) && this.effects!.sunShadows;
     sprites.slip = this.picture.window && !this.bare ? this.slip ??= new Slip(!this.pixel) : null;
@@ -398,9 +374,7 @@ export class SceneDrawer {
     if (!this.turning.running) this.back = now, this.onTurned(this.turn);
   }
 
-  /** When the next picture is wanted. */
   private schedule(screen: SceneScreen, now: number, more: boolean, beams: Beams): void {
-    // in a pause a step begun is still ended
     const beaming = beams.some((b) => b.moves && screen.sees(b.x - b.r, b.y - b.r, 2 * b.r, 2 * b.r, 80, 80));
     const goes = more || beaming || this.glide.moving(now) || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
@@ -408,7 +382,6 @@ export class SceneDrawer {
     this.at = this.followed ? 0 : Math.min(later, this.art.due, this.sprites.atlas.due);
   }
 
-  /** Where the player is drawn. */
   private body(screen: SceneScreen): [number, number, number, number] | null {
     const { feet } = this.sprites, q = screen.zoom;
     if (!feet) return null;
@@ -428,7 +401,6 @@ export class SceneDrawer {
     this.sprites.faces = new LightFaces(masks, this.land), this.sprites.faces.volumes = this.volumes, this.at = 0;
   }
 
-  /** The true volumes of the plants and rocks are there: the sun throws their shadows by them. */
   growBy(volumes: Volumes): void {
     this.volumes = volumes, this.at = 0;
     if (this.sprites.faces) this.sprites.faces.volumes = volumes;
@@ -439,7 +411,6 @@ export class SceneDrawer {
     if (this.mood.held) this.nights?.apply(this.ctx, this.mood.held);
   }
 
-  /** The fireflies shine by themselves: over the night. The butterflies of the day. */
   private flies(screen: SceneScreen, now: number): void {
     if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel);
     if (this.effects?.butterflies && !this.calm) this.butterflies.draw(this.ctx, screen, this.list.mood, now, this.pixel);
@@ -451,7 +422,6 @@ export class SceneDrawer {
     this.picture.present(this.palette, !!this.mood.held, this.turning.running ? null : this.sprites.slip);
   }
 
-  /** The signs, bars and texts over everything; after a turn they come back softly. */
   private signs(page: OffscreenCanvasRenderingContext2D, screen: SceneScreen, now: number): void {
     const alpha = this.back === null ? 1 : Math.min(1, (now - this.back) / SIGNS_BACK_MS);
     page.globalAlpha = alpha;
@@ -475,7 +445,6 @@ export class SceneDrawer {
     return true;
   }
 
-  /** Since the last call: milliseconds per picture of each layer, and what is kept. */
   stats(): Omit<SceneStats, "fps" | "worst"> {
     const { effects } = this;
     const told = {

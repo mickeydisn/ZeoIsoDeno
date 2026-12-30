@@ -1,7 +1,6 @@
 /**
- * The monorail of a state as things to draw (MONORAIL.md), and the ghost of what is planned. Trains: monoTrains.ts. Pure.
- * A drawing of the kits is cut in slices of one height unit, each raised by 3 more levels.
- * Its column r (`SIDES[r].dir`) is the drawing turned r quarters: (x, y) -> (-y, x).
+ * The monorail as things to draw (MONORAIL.md), and the planned ghost. Trains: monoTrains.ts. Pure.
+ * A kit drawing is sliced by height unit (3 levels); column r is turned r quarters: (x, y) -> (-y, x).
  */
 import { type MonoKit, monoSlices } from "../../../../../../libs/engine/registry/monoLabels.ts";
 import { LEVEL_PX } from "../../../../../../libs/engine/iso/view.ts";
@@ -19,11 +18,7 @@ import { type Ground, key as keyOf, SIDES } from "./geo.ts";
 
 export type MonoState = GameState & { mono?: Mono };
 
-/**
- * Sorted this many tiles farther. A car lies over several tiles and goes 0.05 to 0.14 behind the nearest of them
- * (monoTrains.ts): the track is farther than that on each tile, what stands beside it is nearer than 0. Who walks under
- * the deck goes under it (`roof`). A signal on the side of the eye goes over the cars, a far one under them.
- */
+/** Track sorted farther than the cars (they go 0.05-0.14 behind); walkers under the deck go under it. */
 const TRACK = 0.35, SIGNAL = 0.25, NEAR_SIGNAL = -0.97, CROSSING = 1;
 /** On a gallery the frame goes under the beam. */
 const FRAME = 0.4;
@@ -40,12 +35,10 @@ export interface Drawing {
   flat?: boolean;
   /** A deck: who walks under it is drawn under it. */
   roof?: boolean;
-  /** Its sort, when not the one of the track. */
   behind?: number;
 }
 
 const quarter = (n: number): Side => (((n % 4) + 4) % 4) as Side;
-/** (x, y) turned `r` quarters. */
 export function turned(x: number, y: number, r: number): [number, number] {
   for (let n = 0; n < quarter(r); n++) [x, y] = [0 - y, x];
   return [x, y];
@@ -61,7 +54,6 @@ function away(x: number, y: number, r = 0): number {
 export function tileDrawings(s: MonoState, key: string, ground: number, closed = false, around?: Ground): Drawing[] {
   const track = s.mono!.track, tile = track[key];
   const over = tile.h - ground, links = sidesOf(tile.links);
-  // the station brings its beam
   if (tile.station !== undefined) return [];
   if (tile.up !== undefined) {
     const name = climbName(track, key), r = tile.up;
@@ -135,12 +127,10 @@ export function sprites(d: Placed): SceneSprite[] {
   });
 }
 
-/** The track, its pylons and buffers. */
 export function trackThings(s: MonoState, ground: Ground): SceneThing[] {
   const out: SceneThing[] = [];
   for (const key in s.mono?.track) {
     const [x, y] = xyOf(key), z = ground.level(x, y);
-    // the level crossings change with the trains: apart
     if (crossingAt(s, key, z)) continue;
     tileDrawings(s, key, z, false, ground).forEach((d, n) => {
       const id = `net:mono:${key}:${n}`;
@@ -238,7 +228,6 @@ export class MonoThings {
   update(s: MonoState, ground: Ground): Record<string, SceneThing[]> {
     const mono = s.mono, groups: Record<string, SceneThing[]> = {};
     const from = [mono?.track, mono?.signals, mono?.stations, s.paths, s.earth, s.canals, deckView.turn];
-    // nothing of it: only the empty lists, once
     if (!mono && !this.madeFrom[0]) return groups;
     const still = from.every((v, i) => v === this.madeFrom[i]);
     if (!still) {
@@ -263,7 +252,6 @@ export class MonoThings {
   }
 }
 
-// ---------- the ghosts ----------
 
 const ghosts = (id: string, d: Drawing, x: number, y: number, ok: boolean): SceneMark[] =>
   monoSlices(d.kit, d.name).map(({ label, slice }) => ({
@@ -305,7 +293,6 @@ export function yardGhost(kind: StationKind, yard: Yard, level: number, ok: bool
   ];
 }
 
-// ---------- what one does not walk through ----------
 
 const PYLON = 0.2, MARGIN = 0.18;
 /** A post of a gallery, and where it stands from the middle of its tile (CORNER of the kit). */

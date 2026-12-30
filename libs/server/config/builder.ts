@@ -1,14 +1,6 @@
 /**
- * What a builder of the pipeline is (pipeline.ts runs them in order), and the
- * helpers that write its outputs. Generic: each domain's builders are next to
- * its server code (../<domain>/builders.ts), listed in ../registry.ts.
- *
- * Image builders are incremental: each output has a signature (its inputs'
- * bytes and the config part it comes from, BuildState). An output whose
- * signature did not change is not rendered. An output seen for the first
- * time (no signature yet) is kept as it is when it is newer than its input
- * images (the browser rendered it from them), or when it shows the same
- * picture as the render (samePicture); else it is written again.
+ * A pipeline builder and its output helpers; each domain's builders are in ../<domain>/builders.ts.
+ * Image builders are incremental, by a signature of inputs.
  */
 import { atomicWrite, exists } from "../files.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
@@ -20,25 +12,19 @@ import type { GraphEntry } from "@iso-engine/config/relations.ts";
 export const RENDER_VERSION = 1;
 
 export interface BuildResult {
-  /** Files written or removed, relative to the repository root. */
   files: string[];
   issues: string[];
 }
 
 /** What builders share during a run: paths, the signatures, decoded images. */
 export interface BuildContext {
-  /** Repository root, absolute. */
   root: string;
-  /** The text of a config of the store, null when there is none. */
   text(domain: string, name: string): Promise<string | null>;
   state: BuildState;
   /** Hash of a file's bytes (cached by size and time). */
   hashFile(abs: string): Promise<string>;
-  /** A decoded PNG (cached during the run). */
   decode(abs: string): Promise<Raster>;
-  /** Render and write every output, whatever its signature says. */
   force?: boolean;
-  /** Every config of the run's graph, with its value (a check reads the configs upstream). */
   configs?: readonly GraphEntry[];
 }
 
@@ -77,11 +63,7 @@ export class BuildState {
 }
 
 
-/**
- * True when `a` and `b` show the same picture: the same size, and the pixels
- * that differ are partly transparent in one of them, and few (the browser's
- * canvas rounds those differently).
- */
+/** Same size and only a few semi-transparent pixels differ (browser rounding). */
 export function samePicture(a: Raster, b: Raster): boolean {
   if (a.width !== b.width || a.height !== b.height) return false;
   let diff = 0;
@@ -100,11 +82,7 @@ export function samePicture(a: Raster, b: Raster): boolean {
 const mtime = (abs: string) =>
   Deno.stat(abs).then((s) => s.mtime?.getTime() ?? 0, () => 0);
 
-/**
- * Writes output `rel` unless its signature did not change. `inputs`: the
- * absolute paths of the images it is made from. `render` is called only
- * when needed. Returns true when the file was written.
- */
+/** Writes only if the signature changed (`render` called only then); true when written. */
 export async function output(
   ctx: BuildContext,
   rel: string,

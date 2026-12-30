@@ -1,8 +1,4 @@
-/**
- * The tool in hand: a building about to be placed (ghost, turn, row, "the same one next to it") or the path tool; the
- * quick bar and the pipette that fill the hand; copied settings; undo and redo.
- * The rules decide what can be placed; here only what is asked, where, and what is shown meanwhile.
- */
+/** The tool in hand (building or path), quick bar, pipette, settings, undo. The rules decide what fits. */
 import { rocksUnder } from "@iso-engine/game/land/clearing.ts";
 import { removalWarning } from "@iso-engine/game/sites/move.ts";
 import { plotEarth } from "@iso-engine/game/land/plot.ts";
@@ -24,29 +20,23 @@ import { tilesAround, tilesOf } from "./tiles.ts";
 import type { Tips } from "../screen/tips.ts";
 
 const GOLD = 0xffd36b;
-/** The second click that takes a monument down comes within this. */
 const CONFIRM_MS = 8000;
 
 /** What the mouse does, when it does not harvest: place a building, or draw paths. */
-/** `move`: the id of the monument in hand, to be set elsewhere instead of built. */
 export type Tool = { kind: "build"; id: string; model: string; move?: number } | { kind: "path" };
 
 /** A held click that places several buildings: they count as one gesture to undo. */
 interface Series {
   pieces: Piece[];
   last: Point;
-  /** One tile each: the drag draws a line. */
   one: boolean;
-  /** Shift held: the hand stays full. */
   keep: boolean;
   moved: boolean;
 }
 
 export class Hand {
   tool: Tool | null = null;
-  /** Quarter turns of the building in hand. */
   turn = 0;
-  /** Why the ghost is refused now ("" when it is not). */
   why = "";
   /** The quick bar of the world being played. */
   /** "En ligne" pressed: the hand stays full, and a drag lays any building side by side, a path straight. */
@@ -75,7 +65,6 @@ export class Hand {
     return this.play.screen.hud;
   }
 
-  // ---------- what the hand holds ----------
 
   set(t: Tool | null): void {
     const { scene, route, rules } = this.play;
@@ -92,7 +81,6 @@ export class Hand {
     if (rules) this.hud.setTool(this.held());
   }
 
-  /** The id of the building in hand, "path", or null. */
   held(): string | null {
     return this.tool ? (this.tool.kind === "path" ? "path" : this.tool.id) : null;
   }
@@ -113,7 +101,6 @@ export class Hand {
     this.set({ kind: "build", id: p.build, model, move: id });
   }
 
-  /** The path button: pressed again with the path in hand, the next kind. */
   pickPath(): void {
     const { rules, session, route } = this.play;
     if (this.tool?.kind === "path") route.nextKind(rules!, session?.state.age ?? 1, session?.state.unlocks ?? []);
@@ -134,7 +121,6 @@ export class Hand {
     } else this.set(null);
   }
 
-  /** The turn key: the bend of the trail, or a quarter turn of the building (`back`: the other way). */
   rotate(back: boolean): void {
     if (this.tool?.kind === "path") this.play.route.turn();
     else if (this.tool) this.turn = (this.turn + (back ? 3 : 1)) % 4;
@@ -166,7 +152,6 @@ export class Hand {
     this.hud.message(say(rules, "ui_extend"), "info");
   }
 
-  /** Undoes the last gesture, or does it again. */
   undo(redo: boolean): void {
     const { rules } = this.play;
     if (!rules) return;
@@ -176,7 +161,6 @@ export class Hand {
     else this.hud.message(say(rules, redo ? "ui_redone" : "ui_undone"), "good");
   }
 
-  // ---------- placing ----------
 
   /** The button goes down with a tool in hand. `keep`: Shift, the hand stays full. */
   press(button: number, keep: boolean): void {
@@ -197,7 +181,6 @@ export class Hand {
     this.series = { pieces: [piece], last: a.cells![0], one: w === 1 && h === 1, keep: keep || this.row, moved: false };
   }
 
-  /** Sets the monument in hand down here: one gesture to undo. Refused, it stays in hand. */
   private move(id: number): void {
     const { session } = this.play, a = this.placing(), p = session?.state.placed.find((q) => q.id === id);
     if (a?.type !== "moveMonument" || !p) return;
@@ -219,10 +202,8 @@ export class Hand {
     if (!s.keep && !s.moved) this.set(null);
   }
 
-  /** Takes a building back (right click). */
   takeBack(p: Placed): void {
     const { rules, session } = this.play, def = rules?.builds.find((b) => b.id === p.build);
-    // a monument of an age is not taken down by one click
     if (p.built && def?.removable && !(this.armed?.id === p.id && Date.now() - this.armed.at < CONFIRM_MS)) {
       this.armed = { id: p.id, at: Date.now() };
       return this.hud.message(`${removalWarning(session!.state, rules!, p)} Clique droit encore pour confirmer.`, "bad");
@@ -230,17 +211,13 @@ export class Hand {
     this.takeDown(p);
   }
 
-  /**
-   * Takes a building back, the player sure of it, as one gesture to undo. A removable monument: what fits nowhere is
-   * lost (the player was told), and from the town window (`remote`) the player may be anywhere.
-   */
+  /** A removable monument loses what fits nowhere; from the town window (`remote`) the player may be anywhere. */
   takeDown(p: Placed, remote = false): void {
     this.armed = null;
     const piece: Piece = { id: p.id, build: p.build, x: p.x, y: p.y, r: p.r, cells: p.cells.map((c) => ({ ...c })) };
     if (this.play.session?.dispatch({ type: "dismantle", id: p.id, ...(remote ? { remote } : {}), lose: true }).some((e) => e.type === "dismantled")) this.history.record({ kind: "taken", pieces: [piece] });
   }
 
-  /** The player places: the rules answer, and the piece placed is given back (null: refused). */
   private place(a: PlaceAction): Piece | null {
     const { session, rules, view } = this.play, before = session?.state.earth, e = session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
@@ -250,7 +227,6 @@ export class Hand {
     return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [], ...(earth ? { earth } : {}) };
   }
 
-  /** The action that places the building in hand where the mouse is. */
   private placing(): PlaceAction | Extract<Action, { type: "moveMonument" }> | null {
     const t = this.tool, { aim, scene, session, rules, laying } = this.play;
     if (t?.kind !== "build" || !aim.point) return null;
@@ -305,7 +281,6 @@ export class Hand {
 
   // ---------- each frame ----------
 
-  /** Each frame with a tool in hand: the ghost and why it is refused, or the path being drawn. */
   update(rules: Rules, s: GameSession): void {
     const t = this.tool!, { aim, route, scene } = this.play, { x: mx, y: my } = this.play.pointer, hud = this.hud;
     if (t.kind === "path") return route.update(rules, s, hud, aim.tile, mx, my);
@@ -329,7 +304,6 @@ export class Hand {
     hud.tip({ name: def.name, gives: this.why || this.note || say(rules, this.beside ? "ui_place_near" : "ui_place_ok"), hint: q ? `${q.name} : ${q.gives}` : "", far: !!this.why, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
   }
 
-  /** Asks the rules whether `a` would be accepted, and shows the ghost with the answer. */
   private ask(rules: Rules, s: GameSession, a: PlaceAction | Extract<Action, { type: "moveMonument" }>, t: { id: string; model: string }): void {
     const { view, scene } = this.play;
     const no = reduce(s.state, a, rules, view).events.find((e) => e.type === "refused");

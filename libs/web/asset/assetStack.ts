@@ -1,10 +1,5 @@
 /// <reference lib="dom" />
-/**
- * Draws stacks of assets `{ key, keyR, h, sufix, off }` (a building tile's variant) in iso on a canvas, as the game
- * does: turned with the tile (`rotated()` of the building engine, never a copy), coloured by its sufix, placed by
- * `@iso-engine/iso/placement.ts`, in the game's order (far first, then by level).
- * The layout functions are pure; AssetImages and the draw functions need a canvas.
- */
+/** Draws stacks of assets in iso as the game does (rotation by `rotated()`, never a copy). Layout is pure. */
 import { rotated } from "@iso-engine/generator/building/place.ts";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
@@ -35,7 +30,6 @@ export interface Pt {
   y: number;
 }
 
-/** Screen offset (scale 1) of map point (x, y, z) from the projection of (0, 0, 0). */
 export function isoPoint(x: number, y: number, z = 0): Pt {
   return {
     x: ISO_TILE_STEP_X * (x - y),
@@ -43,25 +37,19 @@ export function isoPoint(x: number, y: number, z = 0): Pt {
   };
 }
 
-/** The floor diamond of map cell (x, y): bottom, right, top, left vertices (scale 1). */
 export const tileDiamond = (x: number, y: number): [Pt, Pt, Pt, Pt] =>
   [isoPoint(x, y), isoPoint(x + 1, y), isoPoint(x + 1, y + 1), isoPoint(x, y + 1)];
 
-/** An asset of a stack, placed: what to draw where (scale 1, from the projection of (0, 0, 0)). */
 export interface Sprite {
-  /** Index of the asset in its stack (and of the stack, when several are drawn). */
   index: number;
   stack: number;
-  /** The Asset Manager label, the direction (NE...), the sufix after `#` ("" none). */
   label: string;
   dir: string;
   sufix: string;
-  /** The drawn cell: top-left and size. */
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Paint order: depth descending (far first), then lvl ascending. */
   depth: number;
   lvl: number;
 }
@@ -74,10 +62,7 @@ export function splitKey(key: string): { label: string; dir: string; sufix: stri
   return { label, dir: m?.[1] ?? "NE", sufix: hash >= 0 ? key.slice(hash) : "" };
 }
 
-/**
- * The sprites of map items already turned (`{ key: "wall_NE#H4", lvl, off }`, what the
- * building's actions put on a tile) on tile (x, y), in stack order.
- */
+/** Sprites of map items already turned (`{ key: "wall_NE#H4", lvl, off }`) on tile (x, y), in stack order. */
 export function itemSprites(
   items: readonly { key: string; lvl?: number; off?: { x: number; y: number } }[],
   at: Pt = { x: 0, y: 0 },
@@ -106,11 +91,7 @@ export function itemSprites(
   return out;
 }
 
-/**
- * The sprites of a stack of assets on tile (x, y), turned by quarter turn `r`
- * (`rotated()` of the building engine), in stack order. `stack`: an id copied into
- * each sprite (to tell stacks apart).
- */
+/** `r`: quarter turns; `stack`: an id copied into each sprite. */
 export function stackSprites(assets: readonly StackAsset[], r: number, at: Pt = { x: 0, y: 0 }, stack = 0): Sprite[] {
   const items = assets.map((asset) => {
     const a = asset.key ? rotated(asset, r) : asset;
@@ -119,11 +100,9 @@ export function stackSprites(assets: readonly StackAsset[], r: number, at: Pt = 
   return itemSprites(items, at, stack);
 }
 
-/** Sprites of several tiles in the game's paint order (far first, then by level; stable). */
 export const paintOrder = (sprites: Sprite[]): Sprite[] =>
   sprites.map((s, i) => ({ s, i })).sort((a, b) => (b.s.depth - a.s.depth) || (a.s.lvl - b.s.lvl) || (a.i - b.i)).map((e) => e.s);
 
-/** The box of `sprites` (scale 1); null when empty. */
 export function spritesBox(sprites: readonly Sprite[]): { x: number; y: number; w: number; h: number } | null {
   if (!sprites.length) return null;
   const x0 = Math.min(...sprites.map((s) => s.x)), y0 = Math.min(...sprites.map((s) => s.y));
@@ -131,15 +110,10 @@ export function spritesBox(sprites: readonly Sprite[]): { x: number; y: number; 
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
-// ---------- images (canvas) ----------
 
 type Img = HTMLCanvasElement | OffscreenCanvas;
 
-/**
- * The cells of the asset labels, cut from their PNG as the game cuts them
- * (one 192x224 cell), coloured by a sufix; loaded on demand, cached. `onLoad`
- * is called when a cell asked for earlier is ready (redraw then).
- */
+/** Label cells cut from their PNG, loaded on demand; `onLoad` when one asked earlier is ready. */
 export class AssetImages {
   private readonly byLabel = new Map<string, AssetLabelInfo>();
   private readonly sheets = new BitmapCache();
@@ -169,7 +143,6 @@ export class AssetImages {
     return this.byLabel.has(label);
   }
 
-  /** The cell of `label` in direction `dir` with `sufix`; null while loading or when unknown (then a placeholder is drawn). */
   get(label: string, dir: string, sufix = ""): Img | null {
     const key = `${label}_${dir}${sufix}`;
     if (this.cells.has(key)) return this.cells.get(key)!;
@@ -222,13 +195,11 @@ export class AssetImages {
 }
 
 export interface DrawView {
-  /** Screen position of the projection of (0, 0, 0), and the zoom. */
   x: number;
   y: number;
   scale: number;
 }
 
-/** Draws sprites (already in paint order) on `ctx`; an unknown or missing asset is a dashed box with its label. */
 export function drawSprites(ctx: CanvasRenderingContext2D, images: AssetImages, sprites: readonly Sprite[], view: DrawView, alpha = 1): void {
   ctx.save();
   ctx.imageSmoothingEnabled = view.scale < 1;
@@ -267,7 +238,6 @@ export function spriteAt(images: AssetImages, sprites: readonly Sprite[], view: 
   return null;
 }
 
-/** A small picture of one stack (the first variant of a tile, a list thumbnail): drawn into `canvas`, fitted. */
 export function drawStackThumb(canvas: HTMLCanvasElement, images: AssetImages, assets: readonly StackAsset[], r = 0): void {
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);

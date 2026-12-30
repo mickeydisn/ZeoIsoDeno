@@ -1,21 +1,4 @@
-/**
- * Les constructions posables de l'âge 1, prêtes à poser sur la grille du jeu.
- *
- * The page's meshes of those buildings (`placeable` gives a `BuildingMesh`). The buildings themselves,
- * their tiles and their faces are pure and shared with the iso sheets: libs/engine/generator/voxelBuilding/placeable/.
- *
- *
- * - (x, y) : la case en haut à gauche de l'emprise (une case = un pas de 1 sur la carte).
- * - r : quarts de tour (0 à 3). L'emprise est carrée, donc elle ne change pas en tournant.
- * - seed : choisit une des 3 variantes (forme et couleurs). La même graine rend toujours
- *   le même maillage, et JAMAIS une autre emprise : tout reste dans les cases de `footprint`.
- * - fill : remplissage en pourcentage (0 à 100). Tas de bois : 5 paliers (0, 25, 50, 75, 100).
- *   Chantier : avancement de la corde.
- * - size : côté du chantier en cases (1 à 3, 2 par défaut).
- * - lvl : niveau du sol (le maillage est à y = 0, la page le monte au sommet de ce niveau).
- *
- * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`.
- */
+/** Les maillages 3D des bâtiments posables ; données et faces partagées avec les planches iso (engine). */
 import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
@@ -27,11 +10,7 @@ import { PLACEABLE_DATA, type PlaceableData } from "@iso-engine/generator/voxelB
 
 export * from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
 
-/**
- * Lisse la lumière : un sommet partagé par plusieurs faces prend la moyenne de leurs
- * normales quand elles ne font pas un angle franc (moins de 55 degrés). Les troncs,
- * pierres et cordes deviennent ronds ; les arêtes des caisses et des planches restent vives.
- */
+/** Lisse les normales des sommets partagés, sauf angle franc (plus de 55 degrés). */
 function softNormals(pos: Float32Array, nor: Float32Array): void {
   const key = (i: number) => `${Math.round(pos[i * 3] * 400)},${Math.round(pos[i * 3 + 1] * 400)},${Math.round(pos[i * 3 + 2] * 400)}`;
   const n = pos.length / 3, groups = new Map<string, number[]>();
@@ -56,7 +35,6 @@ function softNormals(pos: Float32Array, nor: Float32Array): void {
   nor.set(out);
 }
 
-/** Où sont les faces de feu : un feu par tas (x, hauteur, z, taille). */
 function firesOf(faces: ColoredFace[]): number[] {
   const heaps: { x: number; z: number; low: number; top: number }[] = [];
   for (const f of faces) {
@@ -80,7 +58,6 @@ function chimneysOf(faces: ColoredFace[]): number[] {
       else columns.push({ x, z, low: y, wide: 0 });
     }
   }
-  // a fat chimney breathes a fat thread
   return columns.flatMap((c) => {
     const size = Math.min(0.75, Math.max(0.3, c.wide * 1.7)), one = [c.x, c.low - 0.25, c.z, size];
     return size > 0.45 ? [...one, c.x + 0.08, c.low, c.z, size * 1.2] : one;
@@ -98,10 +75,7 @@ function contactShade(colors: Float32Array, pos: Float32Array, base: number): vo
 const HIDE = materialId("hide");
 const WOODS = new Set(["bark", "wood", "stripped"].map(materialId));
 
-/**
- * Which way the grain of a wooden face runs, from its longest edge: +0.2 along x, -0.2 along y
- * of the map, 0 upright. Added to the material number (the shader rounds it back).
- */
+/** Wood grain from the longest edge: +0.2 x, -0.2 y, 0 upright, added to the material number. */
 function grainOf(pts: Vec3[]): number {
   let best = 0, grain = 0;
   pts.forEach((p, i) => {
@@ -111,7 +85,6 @@ function grainOf(pts: Vec3[]): number {
   return grain;
 }
 
-/** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
 export function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
   const faces = all.map((f, i) => ({ ...f, i }));
   const m = facesMesh(faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] - at[0], p[1] - at[1], p[2] - at[2]] as Vec3) })));
@@ -127,7 +100,6 @@ export function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 
     }
   });
   void faces.length;
-  // carte (x E, y S, z haut) -> page (x, z en hauteur, y) : un miroir, donc les triangles tournent dans l'autre sens
   const pos = new Float32Array(m.positions.length), nor = new Float32Array(m.normals.length);
   for (let i = 0; i < pos.length; i += 3) {
     pos[i] = m.positions[i], pos[i + 1] = m.positions[i + 2], pos[i + 2] = m.positions[i + 1];
@@ -140,11 +112,9 @@ export function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 
   return { positions: pos, normals: nor, colors: m.colors, fx, index };
 }
 
-/** Le maillage d'une construction posée, au format de la page (y vers le haut, x et z en cases). */
 export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): BuildingMesh {
   const all = placeableFaces(id, o, data);
-  // la flamme dessinée par le kit laisse la place aux vraies flammes de la page
-  // with `split` the drawn puffs of smoke leave the mesh: the page smokes the chimneys itself
+  // With `split` the puffs leave the mesh: the page smokes the chimneys itself.
   const faces = all.filter((f) => f.material !== "fire" && !(o.split && f.part === SMOKE_PART)), fires = firesOf(all);
   const smoke = o.split ? chimneysOf(all.filter((f) => f.part === SMOKE_PART)) : undefined;
   const seed = o.seed | 0, mv = o.split ? movingOf(id, variantOf(o.seed, id)) : undefined;

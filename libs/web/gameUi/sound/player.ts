@@ -1,7 +1,4 @@
-/**
- * `Sound` decides what is played (which sound, how loud, how many at once, when the music comes) and knows nothing
- * of the browser: it talks to a `Synth` (engine.ts), so it is tested alone.
- */
+/** Decides what is played, without knowing the browser (`Synth`, engine.ts). */
 import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 import { ambienceMix, OPEN_PLACE, type Place, type Small, smallSounds, type Weather } from "./effects/ambience.ts";
 import { SoundBank } from "./render/bank.ts";
@@ -17,33 +14,23 @@ import { asksOf } from "./music/tones.ts";
 import { GESTURE_TOOLS, type ToolGesture, toolHead, type ToolTiers } from "./effects/toolHeads.ts";
 import { type Life, muffleHz, NO_LIFE, SONG, wildCalls, wildLevels } from "./effects/wild.ts";
 
-/** Sounds at the same time, loops included, and at most this many of the same one. */
 export const MAX_SOUNDS = 24;
 export const MAX_SAME = 3;
-/** Each repeated sound is played up to this much higher or lower. */
 const PITCH = 0.04;
-/** And up to this much softer. */
 const VOLUME = 0.18;
-/** Seconds between two "refused" sounds (a held click asks again and again). */
 const ERROR_EVERY = 0.8;
-/** The whole game is never louder than this. */
 export const MASTER_CEILING = 0.8;
-/** The loops that follow the "ambience" volume. */
 const AMBIENT: ReadonlySet<LoopName> = new Set<LoopName>(["wind", "river", "crickets", "rain", "downpour", "storm", "leaves", "insects", "village", "hull", "sail"]);
-/** Seconds the music stays lower after a sound that matters. */
 const DUCK = 5;
 const IMPORTANT: ReadonlySet<SoundName> = new Set<SoundName>(["alert", "wolf", "research", "bell", "treeFall"]);
-/** At night the music plays this much lower. */
 const NIGHT_MUSIC = 0.45;
 
-/** Calls `f` every `ms`; gives back how to stop. */
 export type Every = (ms: number, f: () => void) => () => void;
 const everyTimer: Every = (ms, f) => {
   const id = setInterval(f, ms);
   return () => clearInterval(id);
 };
 
-/** A moment the page has nothing to do; at once where it cannot be told. */
 const quiet = (): Promise<void> => new Promise((done) => typeof requestIdleCallback === "function" ? void requestIdleCallback(() => done(), { timeout: 400 }) : done());
 
 export class Sound {
@@ -56,7 +43,6 @@ export class Sound {
   private near: Partial<Record<MachineKind, number>> = {};
   private power = 0;
   private lastError = -ERROR_EVERY;
-  /** The rendered sounds; a name it does not have yet is played as its bip. */
   readonly bank = new SoundBank();
   private air = false;
   private stopTimer: (() => void) | null = null;
@@ -100,7 +86,6 @@ export class Sound {
     this.apply();
   }
 
-  /** In the game world (true) or not: the ambience and the music live only there. */
   ambient(on: boolean): void {
     if (on === this.air) return;
     this.air = on;
@@ -114,7 +99,6 @@ export class Sound {
     this.near = {};
   }
 
-  /** The recorded pieces there are, by age. */
   setRecorded(files: Readonly<Record<string, string>>): void {
     this.music.recorded = files;
   }
@@ -128,7 +112,6 @@ export class Sound {
     this.power = power;
   }
 
-  /** How near (0 to 1) each kind of machine is working. */
   setMachines(near: Partial<Record<MachineKind, number>>): void {
     this.near = near;
     // until the loops are there, the old workshop bip
@@ -143,7 +126,6 @@ export class Sound {
     this.play("orbit", 1, countdown + climb);
   }
 
-  /** 0 = full day, 1 = night. */
   setNight(night: number): void {
     const n = Math.min(1, Math.max(0, night));
     this.music.night = n > 0.5;
@@ -152,29 +134,24 @@ export class Sound {
     this.apply();
   }
 
-  /** Who and what is alive around (wild.ts). */
   setLife(life: Life): void {
     this.life = life;
   }
 
-  /** The tier of the tool used by each gesture (toolHeads.ts). */
   setTools(tiers: ToolTiers): void {
     this.tiers = tiers;
   }
 
-  /** What is around the place looked at. */
   setPlace(place: Place): void {
     this.place = place;
   }
 
-  /** The rocket leaves: its music. */
   launched(): void {
     if (!this.synth || !this.air) return;
     this.quiet();
     this.music.launch(this.synth.now());
   }
 
-  /** No more music, whatever plays it. */
   private quiet(): void {
     this.asked++;
     this.music.stop();
@@ -211,7 +188,6 @@ export class Sound {
     return this.shot(name, bip, bus, gain, delay, undefined, 1, pan);
   }
 
-  /** A footstep on `ground`; `gain` small for the citizens. */
   step(ground: Ground, gain = 1, pan = 0): boolean {
     if (!this.synth || !this.heard("effects") || gain <= 0 || this.stepping >= MAX_STEPS) return false;
     const name = `step${ground[0].toUpperCase()}${ground.slice(1)}` as SoundName;
@@ -240,7 +216,6 @@ export class Sound {
     if ([...names].some((n) => IMPORTANT.has(n)) && this.synth) this.duck(now + DUCK);
   }
 
-  /** The tool on top of the body of the gesture. */
   private head(gesture: ToolGesture): void {
     const head = toolHead(this.tiers[gesture]);
     if (head && this.heard("effects") && this.bank.get(head.name)) this.shot(head.name, [], "effects", 1, 0, undefined, head.pitch);
@@ -252,7 +227,6 @@ export class Sound {
     this.apply();
   }
 
-  /** The rendered sound if it is there, its bip otherwise; refused when too many are already heard. */
   private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}, tune = 1, pan = 0): boolean {
     const clip = this.bank.get(name), same = this.counts.get(name) ?? 0;
     let total = this.looping.size;
@@ -267,7 +241,6 @@ export class Sound {
     if (!clip) this.synth.tones(tones, bus, volume, done);
     else {
       const pitch = TUNES.has(name) ? 1 : 1 + (this.random() * 2 - 1) * PITCH;
-      // never the same draw twice in a row
       const last = this.lastDraw.get(name), count = clip.data.length;
       let draw = Math.floor(this.random() * count);
       if (draw === last) draw = (draw + 1) % count;
@@ -277,7 +250,6 @@ export class Sound {
     return true;
   }
 
-  /** Four times a second while in the world: the music's next notes and the ambience. */
   tick(): void {
     const synth = this.synth;
     if (!synth) return;
@@ -317,7 +289,6 @@ export class Sound {
   }
 
   private ambientSound(kind: Small, tones: readonly Tone[]): void {
-    // the machines say the village, the cricket loop the night
     if ((kind === "works" && this.bank.get("workshop")) || (kind === "crickets" && this.bank.get("crickets"))) return;
     const name: SoundName = kind === "birds" ? "bird" : kind === "thunder" ? (this.random() < 0.3 ? "thunderNear" : "thunderFar") : "workshop";
     if (kind === "birds" || kind === "thunder") {

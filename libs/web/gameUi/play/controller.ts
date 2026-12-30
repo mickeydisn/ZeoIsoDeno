@@ -1,8 +1,4 @@
-/**
- * The game played in a world: it joins the rules (session.ts), the drawing (scene.ts) and the screen (screen.ts) and
- * knows none of them closely, so a whole game is played in a test without any picture.
- * Each frame: the clock ticks, the player's place is sent, what is under the mouse is found and lit, the hand works.
- */
+/** Joins the rules (session.ts), the drawing (scene.ts) and the screen (screen.ts): testable without pictures. */
 import { clockOf, lightHour } from "@iso-engine/game/day/clock.ts";
 import { revealed } from "@iso-engine/game/land/fog.ts";
 import { type Outing, outingNow } from "@iso-engine/game/towns/outings.ts";
@@ -42,27 +38,22 @@ import { siteText, Tips } from "./screen/tips.ts";
 import { turns } from "./screen/turns.ts";
 import { worldViewOf } from "./world/worldView.ts";
 
-/** The buildings are compared with the state this often (seconds). */
 const SYNC_EVERY = 0.25;
-/** Tiles round the player where the village's fire is looked for, for a feast. */
 const FIRE_NEAR = 14;
 
 /** What a page gives to play a game. */
 export interface PlayOptions {
   scene: GameScene;
   screen: PlayScreen;
-  /** Where the games are kept: each game page has its own. */
   store: Store;
   /** The name of the world drawn: `<map>-<land code>`. One game for each. */
   worldId: () => string;
   /** Reads the rules (loadPlay.ts). */
   rules: () => Promise<Rules>;
-  /** The path tool (routeTool.ts). */
   route: RouteHand;
   laying: TownLaying;
   /** Called when a game is entered: reads the sounds, past the title screen (loadPlay.ts). */
   sounds?: () => void;
-  /** The bodies offered in "Nouvelle partie", and their pictures. */
   bodies?: { id: string; name: string }[];
   portrait?: (look: NewGameChoice["look"]) => string | null;
   /** A page with a path bar: the path key opens and closes it. */
@@ -84,25 +75,19 @@ export class PlayController implements PlayContext, GameHost {
   readonly gather: Gather;
   readonly guide: GuideSpot;
   readonly controls: Controls;
-  /** The rules are read and the screen is made. */
   readonly ready: Promise<void>;
   session: GameSession | null = null;
-  /** The rules of the world being played: what the screen shows. */
   rules: Rules | null = null;
   /** The "Tout débloqué" mode (freePlay.ts). */
   free = false;
   aim: Aim = { plant: null, tile: null, point: null, far: false };
-  /** The mouse in the window, and whether it is over the world (input.ts). */
   mouse = { x: 0, y: 0, inside: false };
 
-  /** Given by the page: the lands of the games. */
   lands?: GameLands;
   /** Given by the page: the dry ground nearest to a point of the map of this game. */
   dry?: (at: Point) => Point;
-  /** Given by the page: draws the land of a world (null: the first one). */
   onPlanet: (planet: PlanetDef | null, seed: number) => void = () => {};
 
-  /** The rules as read from the file, and those of every world (`rules` keeps what one world has). */
   private baseRules: Rules | null = null;
   private whole: Rules | null = null;
   private mode: StageMode = "free";
@@ -136,7 +121,6 @@ export class PlayController implements PlayContext, GameHost {
     this.ready = this.load();
   }
 
-  /** Reads the rules and makes the screen; without them there is no game (the free view still works). */
   private async load(): Promise<void> {
     try {
       const rules = await this.o.rules();
@@ -148,7 +132,6 @@ export class PlayController implements PlayContext, GameHost {
     }
   }
 
-  // ---------- for the page and the menus ----------
 
   worldId(): string {
     return this.o.worldId();
@@ -158,7 +141,6 @@ export class PlayController implements PlayContext, GameHost {
     return this.screen.tutorial;
   }
 
-  /** A tool (build, path) is in hand. */
   build(id: string): void {
     this.hand.pickBuild(id);
   }
@@ -172,7 +154,6 @@ export class PlayController implements PlayContext, GameHost {
     return { x: this.mouse.x - box.left, y: this.mouse.y - box.top };
   }
 
-  /** The scene changed mode: entering on foot starts the game, leaving puts it away. */
   onMode(mode: StageMode): void {
     const was = this.mode;
     this.mode = mode;
@@ -199,7 +180,6 @@ export class PlayController implements PlayContext, GameHost {
     this.forget();
     this.free = free;
     this.whole = null;
-    // the same object, so that the screen's parts that hold it see the new values
     Object.assign(this.rules, free ? freeRules(this.baseRules) : structuredClone(this.baseRules));
     // a build with no model could not be placed: it borrows the wood pile, in this mode only
     if (free) for (const b of this.rules.builds) if (!this.scene.models.modelOf(b)) b.building = "woodpile";
@@ -246,12 +226,10 @@ export class PlayController implements PlayContext, GameHost {
     this.screen.hud.message("");
   }
 
-  /** The outing of the moment. */
   outingNow(): Outing | null {
     return this.session && this.rules ? outingNow(this.session.state, this.rules, this.view) : null;
   }
 
-  // ---------- the game of a world ----------
 
   private async enter(): Promise<void> {
     await this.ready;
@@ -264,7 +242,6 @@ export class PlayController implements PlayContext, GameHost {
     }
     const s = this.session!, look = readLook(this.o.store, id), { player } = this.scene;
     player.dress(look.species, look.suit, look.accent);
-    // the camera of the game, and the player where the game left it
     player.goTop();
     if (s.state.player) {
       // aboard: the boat first, or the player would be put ashore
@@ -309,14 +286,12 @@ export class PlayController implements PlayContext, GameHost {
     this.screen.hud.render(s);
   }
 
-  /** Nothing of the game stays drawn. */
   private emptyWorld(): void {
     this.plants.clear();
     this.hand.set(null);
     this.scene.draw.clear();
   }
 
-  /** The player's place in the rules. */
   private me(): Point {
     const { pos } = this.scene.player, k = this.scene.shift;
     return { x: pos.x - k, y: pos.y - k };
@@ -326,14 +301,12 @@ export class PlayController implements PlayContext, GameHost {
     this.scene.player.spawn(place.x + this.scene.shift, place.y + this.scene.shift);
   }
 
-  // ---------- what the player asks ----------
 
   /** The player asks something of the rules. */
   act(a: Action): GameEvent[] {
     return this.session?.dispatch(a) ?? [];
   }
 
-  // ---------- what the rules answer ----------
 
   private events(events: GameEvent[]): void {
     const { screen, scene } = this, rules = this.rules;
@@ -367,14 +340,12 @@ export class PlayController implements PlayContext, GameHost {
   /** A new rank is seen: the banner, the bell, and the people who gather with their lanterns. */
   private cheerRank(rank: number): void {
     const s = this.session!.state, me = this.scene.player.pos;
-    // around the fire of the village when it is near, else around the player
     const fire = s.placed.find((p) => p.built && (p.build === "campfire" || p.build === "hearth") && Math.hypot(p.x - me.x, p.y - me.y) < FIRE_NEAR);
     this.scene.draw.feast(fire ? { x: fire.x + 0.5, y: fire.y + 0.5 } : { x: me.x, y: me.y }, s.citizens.map((z) => ({ trade: citizenTrade(s, this.rules!, z), id: z.id })));
     this.screen.tell({ kind: "banner", name: RANKS[rank].name, gives: RANKS[rank].gives });
     this.screen.tell({ kind: "sound", name: "bell" });
   }
 
-  // ---------- each frame ----------
 
   /** Everything is compared with the state now. */
   syncAll(): void {
@@ -383,7 +354,6 @@ export class PlayController implements PlayContext, GameHost {
     this.syncBuilt(0, true);
   }
 
-  /** Draws what the state holds; the small plants under buildings and paths are hidden. */
   syncBuilt(dt: number, now = false): void {
     const s = this.session?.state;
     if (!s || !this.rules) return;
@@ -410,7 +380,6 @@ export class PlayController implements PlayContext, GameHost {
   /** The clock moves the game on: what it tells is not the player's doing. */
   private stepping = false;
 
-  /** Seconds the clock was put off by. */
   private owed = 0;
   /** The game goes on by `dt` seconds of the page. True: a step was played, a long work. */
   private clock(dt: number, s: GameSession): boolean {
@@ -424,7 +393,6 @@ export class PlayController implements PlayContext, GameHost {
     return s.state !== before;
   }
 
-  /** One frame of a game played. */
   private play(dt: number, s: GameSession, rules: Rules): void {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
@@ -455,7 +423,6 @@ export class PlayController implements PlayContext, GameHost {
     screen.teach(s.state, this.hand.held(), (g) => this.guide.of(g, s.state, rules, this.view));
   }
 
-  /** What is under the mouse, the hand that works on it, and what is said of it. */
   private point(dt: number, s: GameSession, rules: Rules, me: Point): void {
     const { scene, hand, gather, tips } = this, { hud } = this.screen, { top } = scene.player;
     this.pick(s.state, rules, me);
@@ -484,7 +451,6 @@ export class PlayController implements PlayContext, GameHost {
     if (this.session && this.rules) this.pick(this.session.state, this.rules, this.me());
   }
 
-  /** How far the player harvests, with the longest of its tools. */
   private reach(s: GameState, rules: Rules): number {
     return rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0));
   }
@@ -509,7 +475,6 @@ export class PlayController implements PlayContext, GameHost {
     screen.outing(o, spot, held, o ? nameOf(rules, o.reward.id) : "");
   }
 
-  /** Where a building's icon goes in the window (the detail view): in its body, else just over it. */
   private overBuilding(p: Placed): (Point & { size?: number }) | null {
     const { camera, shift } = this.scene, mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5 + shift, box = camera.box();
     const body = camera.bodyOf?.(p);

@@ -1,8 +1,6 @@
 /**
- * The effects of the scene, on or off while playing. The page's canvas keeps its 2D context for its whole life.
- * ON: the scene is drawn on a canvas of its own, the card makes the picture (pass.ts), copied on the page's canvas,
- * then the marks of the hand, exact. OFF: drawn straight on the page's canvas.
- * No WebGL2, a card taken back or any error: OFF by itself, and the page is told.
+ * Effects on: the scene goes to its own canvas, the card's picture is copied on the page's, then the marks.
+ * Off, or on any WebGL error: drawn straight on the page's canvas.
  */
 import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";
@@ -20,7 +18,6 @@ type Told = (state: SceneToPage["effects"]) => void;
 export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
 /** What the drawer knows of the picture just drawn. */
 export type Drawn = Pick<PassInput, "screen" | "land" | "lamps" | "low" | "lampLead" | "tops" | "trail" | "calm" | "heats" | "body"> & { mood: SceneMood };
-/** The marks that lie on the ground, under what stands (marks.ts, `under`). */
 const FLAT = new Set(["tiles", "radius", "route"]);
 
 /** Seconds the rain takes to wet the ground, and the ground to dry. */
@@ -52,13 +49,11 @@ export class SceneEffects {
   private governor = new Governor();
   private last = 0;
   private wanted: Wanted = { on: false, strength: "normal" };
-  /** The last picture. */
   private drawn: Drawn | null = null;
   private look: Look | null = null;
   private size = { w: 0, h: 0 };
   /** How wet the ground is; -1: not known yet, as the sky is now. */
   private wet = -1;
-  /** Pictures a second at most (0: no limit): slower, each may cost more. */
   pace = 0;
   spent = 0;
   pictures = 0;
@@ -70,32 +65,26 @@ export class SceneEffects {
     return this.pass !== null;
   }
 
-  /** The sun's shadows are wanted (absent: yes). */
   get sunShadows(): boolean {
     return this.wanted.sunShadows !== false;
   }
 
-  /** The grass moves and keeps the trails (absent: yes). */
   get liveGrass(): boolean {
     return this.wanted.liveGrass !== false;
   }
 
-  /** The fireflies of this mood are wanted now. */
   get fireflies(): boolean {
     return this.on && this.governor.detail > 0 && this.wanted.fireflies !== false;
   }
 
-  /** What flies up from the grass under the steps is wanted. */
   get stepsStir(): boolean {
     return this.on && this.governor.detail > 0 && this.wanted.stepsStir !== false;
   }
 
-  /** The butterflies are wanted, with their flowers. */
   get butterflies(): boolean {
     return this.on && this.governor.detail > 0 && this.wanted.flowers !== false;
   }
 
-  /** Of its canvases (what the card keeps of its own is not known). */
   get bytes(): number {
     return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.grown?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
   }
@@ -140,7 +129,6 @@ export class SceneEffects {
     draw(kept, screen.smaller(k, ratio));
   }
 
-  /** Where to draw what stands on the ground, alone. */
   things(): Ctx {
     const { w, h } = this.size;
     this.stand = sized(this.stand, w, h, true);
@@ -174,13 +162,11 @@ export class SceneEffects {
     layer.drawImage(this.grown!.canvas, 0, 0, this.size.w, this.size.h);
     layer.globalCompositeOperation = "source-over";
   }
-  /** What stands is drawn: it goes on the scene, and in small for its shape. */
   join(): void {
     const { stand, size: { w, h } } = this, k = this.less, sw = Math.ceil(w / k), sh = Math.ceil(h / k);
     this.scene!.globalAlpha = 1;
     this.scene!.drawImage(stand!.canvas, 0, 0);
     if (k === 1) {
-      // as large: it is its own shape, no copy is made
       if (this.plantsOf) stand!.drawImage(this.grown!.canvas, 0, 0);
       return;
     }
@@ -193,10 +179,7 @@ export class SceneEffects {
     this.small.drawImage(this.grown!.canvas, 0, 0);
   }
 
-  /**
-   * The scene is drawn: makes the picture and puts it on the page's canvas. `wait`: the time since the picture before,
-   * when the two followed each other as fast as they could.
-   */
+  /** `wait`: time since the previous picture, when they followed as fast as they could. */
   end(to: Ctx, drawn: Drawn, now: number, wait?: number): void {
     this.drawn = drawn;
     this.look = (this.pixel ? pixelNightLook : lookAt)(drawn.mood, this.wanted.strength);
@@ -212,7 +195,6 @@ export class SceneEffects {
     return this.pass && this.drawn && this.governor.detail > 0 ? this.last + REST : Infinity;
   }
 
-  /** Nothing of the scene changed: only the effects move. The view of the picture made, or null when it is not time. */
   again(to: Ctx, now: number): SceneScreen | null {
     const { drawn } = this;
     if (!this.pass || !drawn || now - this.last < REST) return null;
@@ -223,7 +205,6 @@ export class SceneEffects {
     const { pass, scene, drawn, look } = this, small = this.less === 1 ? this.stand : this.small;
     if (!pass || !scene || !small || !drawn || !look) return false;
     const rain = drawn.mood.rain ?? 0, heats = this.wanted.hotAir === false ? [] : drawn.heats;
-    // a pause does not dry it at once
     this.wet = this.wanted.wetGround === false ? -1 : this.wet < 0 ? soaked(0, rain, Infinity) : soaked(this.wet, rain, Math.min(1, Math.max(0, now - this.last) / 1000));
     const start = performance.now(), dark = darkOf(this.pixel ? 0 : drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
@@ -231,7 +212,6 @@ export class SceneEffects {
       if (pass.lost) throw new Error("the card was taken back");
       to.drawImage(pass.canvas, 0, 0);
     } catch (e) {
-      // this picture is still shown, plain
       to.drawImage(scene.canvas, 0, 0);
       this.fail(e);
       return true;

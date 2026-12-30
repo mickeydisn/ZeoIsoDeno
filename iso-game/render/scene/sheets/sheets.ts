@@ -1,8 +1,4 @@
-/**
- * The sheets of the scene: known by their configs, opened the first time one of their labels is drawn. A sheet is open
- * only while the cells asked of it are cut: one of a house takes 80 MB, nine tenths of it empty, and a town draws from
- * hundreds of them. What stays is each cell drawn, cut to what it holds.
- */
+/** A sheet is open only while cells are cut from it (one of a house takes 80 MB); the cut cells stay. */
 import type { CellOutline } from "@iso-engine/iso/pick.ts";
 import { OUTPOST_SHEET, type OutpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { SceneDir } from "@iso-game/protocol/scene.ts";
@@ -16,13 +12,10 @@ export type { Cell };
 export { pngSize } from "./sheetFile.ts";
 
 interface Kept extends Cell {
-  /** The side of the view it was last asked in, counted from the start. */
   turn: number;
-  /** A picture of the buildings: it can be cut again. */
   town: boolean;
 }
 
-/** Megabytes of sheets left open: the small ones (people, plants), asked again and again. */
 const MAX_MB = PHONE ? 24 : 48;
 /** Megabytes of cells; above, those of the buildings not seen for two turns of the view are let go. */
 const MAX_CELLS_MB = PHONE ? 100 : 300;
@@ -42,7 +35,6 @@ export class SceneSheets {
   private queue = new SheetQueue((sheet) => this.open(sheet));
   private cells = new Map<string, Kept>();
   private missing = new Set<string>();
-  /** Of the open sheets, and of the cells. */
   bytes = 0;
   cellBytes = 0;
   private turn = 0;
@@ -50,7 +42,6 @@ export class SceneSheets {
   constructor(
     private origin: string,
     private on: {
-      /** A sheet arrived: draw again. */
       loaded: () => void;
       missing: (label: string) => void;
       outline: (label: string, dir: SceneDir, outline: CellOutline) => void;
@@ -74,16 +65,13 @@ export class SceneSheets {
     return this.cutter.halved(cell, n, may);
   }
 
-  /** Learns the labels of these groups; loads nothing. */
   learn(groups: GroupConfig[]): void {
     this.labels.learn(groups);
   }
 
-  /** The moving parts of a building's picture, if it has some. */
   anim(label: string): ImageConfig["anim"] {
     return this.labels.get(label)?.anim;
   }
-  /** Is it a whole picture, to draw in the place of the one under it? */
   whole(label: string): boolean {
     return this.labels.get(label)?.whole ?? false;
   }
@@ -108,11 +96,7 @@ export class SceneSheets {
   /** Bumped by a release: what was being brought is given up. */
   private era = 0;
 
-  /**
-   * Fetches the files of these whole names, then cuts them all, one sheet after the other: opened in their turn, cut
-   * between pictures, and no further than the cells may weigh. Too many of reduced sheets (AHEAD): these are only opened,
-   * a cell of theirs is cut in no time. `tell`: how far; a sheet that fails counts as done.
-   */
+  /** Fetches then cuts, sheet after sheet, between pictures, up to the cells' weight; `tell`: how far. */
   async bringAll(names: readonly string[], tell: (done: number, total: number) => void): Promise<void> {
     const era = this.era, mine = new Map<Sheet, string[]>(), cuts = !this.labels.lean || names.length <= AHEAD;
     for (const name of names) {
@@ -209,7 +193,6 @@ export class SceneSheets {
     return this.queue.left;
   }
 
-  /** The cell of a label, or null when it is not loaded yet (asked for now) or unknown. */
   cell(label: string, dir: SceneDir, frame = 0): Cell | null {
     // a frame of a sheet being opened again: the still picture meanwhile
     return (frame ? this.named(`${label}_${dir}_${frame}`) : null) ?? this.named(`${label}_${dir}`);
@@ -261,7 +244,6 @@ export class SceneSheets {
     return cell;
   }
 
-  /** Cuts a cell from its open sheet, once. */
   private keep(name: string): Cell {
     const { label, l, dir, frame, filter, still } = this.labels.read(name), { sheet } = l!;
     const at = cellAt(l!, dir, frame);
@@ -290,7 +272,6 @@ export class SceneSheets {
     }
   }
 
-  /** Closes the largest sheets when too many are open: what they were asked for is cut. */
   private close(): void {
     // lighter pictures: what stays open weighs as much less, or the full sheets would be most of the memory
     const most = MAX_MB * 1e6 * (this.labels.lean ? 2 : Math.max(0.25, this.scale));
@@ -302,15 +283,10 @@ export class SceneSheets {
     }
   }
 
-  /**
-   * Too many cells: lets go of the pictures of the buildings last seen two turns ago or more, the oldest first; called
-   * now and then. Never one seen from this side: it may be on the screen, or in a picture of the ground to repair; nor
-   * from the one before: the player turns back.
-   */
+  /** Never lets go of a building seen from this side or the one before: it may be on screen, or wanted back. */
   tidy(): void {
     if (this.cellBytes < MAX_CELLS_MB * 1e6) return;
     for (const [name, cell] of [...this.cells].filter(([, c]) => c.town && c.turn < this.turn - 1).sort((a, b) => a[1].turn - b[1].turn)) {
-      // not closed: a sprite may still show it
       this.cells.delete(name);
       this.cellBytes -= room(cell);
       if (this.cellBytes < MAX_CELLS_MB * 0.8e6) return;

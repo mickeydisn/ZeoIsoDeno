@@ -1,8 +1,4 @@
-/**
- * The growing buildings (libs/engine/game/growing/growing.ts) as the page shows them: their tiles, walls and lamps, the scene
- * of each step and of each removal (libs/engine/generator/building/growEffect, played by the drawing), the ground marked for the next unit,
- * and the tiles lit while the player chooses what to take down.
- */
+/** Growing buildings as the page shows them: tiles, lamps, the scene of each step or removal, marked ground. */
 import { tileKey } from "@iso-engine/game/roads/graph.ts";
 import { spot } from "@iso-engine/game/roads/tileKeys.ts";
 import { jointTiles } from "@iso-engine/game/people/courts.ts";
@@ -23,7 +19,6 @@ import { townGround, type TownTile } from "./townGround.ts";
 import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
 import { growQueue } from "@iso-engine/game/growing/pay.ts";
 
-/** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
 
 /** The pictures of the ground of the courts and paths (not the galleries and gates, that stand over who goes through). */
@@ -31,26 +26,18 @@ const FLOOR = /_(yard|ground|path|way)_/;
 
 interface Shown {
   key: string;
-  /** The tiles of its joints with the paths (game/joints.ts): another set when they change. */
   joint?: ReadonlySet<string>;
-  /** As the state has it: what is walked into, lit, and drawn when no scene runs. */
   tiles: LayoutTile[];
   /** The step or the removal that plays. Another one that comes meanwhile waits for its end. */
   scene?: { plan: GrowPlan; to: LayoutTile[]; t: number; mark: SceneMark; earth: boolean; over?: boolean };
-  /** What is drawn when no scene runs: the tiles of the last scene, or of the save. */
   drawn: LayoutTile[];
-  /** The tiles of its ways from which one climbs to the next ("x,y"). */
   climbs?: ReadonlySet<string>;
-  /** The tiles of the unit to come, and what they were asked for. */
   next?: { key: string; coming: LayoutTile[] };
   site?: { key: string; mark: SceneMark };
-  /** What turns over it (the sails of its windmills), in the place of its still pictures. */
   turning?: SceneSprite[];
 }
 
-/** The light of a way tile that climbs: its own picture, warmer and paler. */
 const CLIMBS = formatSufix({ hue: 10, saturation: 150, contrast: 76, brightness: 100 });
-/** The way tiles beside one a level higher. */
 function climbsOf(p: Placed, tiles: readonly LayoutTile[]): ReadonlySet<string> {
   if (!p.grow?.relief) return new Set();
   const levels = levelsOf(p), ways = new Set(tiles.filter((t) => t.walk).map((t) => tileKey(t.x, t.y)));
@@ -60,15 +47,12 @@ function climbsOf(p: Placed, tiles: readonly LayoutTile[]): ReadonlySet<string> 
   })).map((t) => tileKey(t.x, t.y)));
 }
 
-/** Seconds after which the ground of the courts is the new one: under the smoke. */
 const EARTH = 0.2;
 /** Seconds a scene played whole may last more than its time: its drawing may be off the screen, and say nothing. */
 const LATE = 2;
 
-/** A pile looks like what it is made of. */
 const pileOf = (item: string): GrowMaterial => /brick|tile|clay/.test(item) ? "brick" : /stone|rock|flint|cement|glass|iron|ore/.test(item) ? "stone" : /plank|beam/.test(item) ? "timber" : "wood";
 
-/** A plan where nothing changes. */
 const still = (tiles: LayoutTile[]): GrowPlan => ({ seconds: 0, removal: false, material: "wood", seed: 0, calm: true, still: tiles, turns: [] });
 
 const spritesOf = (t: LayoutTile, id: string, tint: string): SceneSprite[] =>
@@ -77,7 +61,6 @@ const spritesOf = (t: LayoutTile, id: string, tint: string): SceneSprite[] =>
     return { kind: "sprite", id: `${id}:${t.x},${t.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE", x: t.x + i.ox, y: t.y + i.oy, w: 1, h: 1, fades: false, tint, ...(lift ? { lift } : {}) };
   });
 
-/** The sails over these tiles, that turn. */
 const turningOf = (tiles: readonly LayoutTile[], id: number): SceneSprite[] =>
   tiles.flatMap((t) => {
     const over = t.items.flatMap((i) => sailsOver(i.key) ?? [])[0];
@@ -104,18 +87,14 @@ export class Growings {
   private configs: ReadonlyMap<string, BuildingConfig> = new Map();
   private asked = new Set<string>();
   private shown = new Map<number, Shown>();
-  /** Where one walks in a building, by the tiles it is drawn with. */
   private walks = new WeakMap<object, { cells: Placed["cells"]; walk: ReadonlySet<string> }>();
   private dirty = new Set<number>();
   private gone: number[] = [];
-  /** Seen with nothing grown yet: their start comes with a wave. */
   private bare = new Set<number>();
 
-  /** Tiles tinted, for the choice of what to take down: the building, and a colour for each "x,y". */
   private light: { id: number; colors: ReadonlyMap<string, string> } | null = null;
   /** Less movement: asked anew for each scene. */
   calm: () => boolean = () => false;
-  /** A scene starts: when its beats fall, for the sounds. */
   onScene: (p: Point, beats: { at: number; big: boolean }[]) => void = () => {};
   /** Each scene is played whole however slow the pictures come: it ends when the drawing says so (`played`), or LATE seconds after its time. */
   whole = false;
@@ -125,7 +104,6 @@ export class Growings {
   /** The levels of the path tiles, for the joints of the quarters. */
   levels: (s: GameState) => PathLevel | undefined = () => undefined;
   private earth: Set<string> | null = null;
-  /** The town ground given to the drawing, by tile, and the yards it was read with. */
   private paved = new Map<string, string>();
   private pavedAt: Set<string> | null = null;
   /** The tiles of what else the player built ("x,y"): no town ground fills a hole there. */
@@ -135,7 +113,6 @@ export class Growings {
   /** `configOf`: the building config of a build (`BuildDef.grows.config`); `load`: the normalized configs, those asked among them. */
   constructor(private configOf: (build: string) => string | undefined, private load: (...ids: string[]) => Promise<ReadonlyMap<string, BuildingConfig>>) {}
 
-  /** Forgets the game: the change to send takes the pictures away. */
   clear(newLand = false): LandChange["things"] {
     // another land comes with nothing painted on it; on the same one `town` takes the old ground away
     if (newLand) this.paved.clear(), this.pavedAt = null;
@@ -151,14 +128,12 @@ export class Growings {
   /** Reads the state again; `dt`: seconds of the screen (none while paused), so a hurried game shows the same wave. */
   update(s: GameState, dt: number): void {
     const alive = new Set<number>();
-    // asked at each frame: a number tells whether something was built, moved or taken away
     let key = 7;
     for (const p of s.placed) if (!p.grow) for (const c of p.cells) key = Math.imul(key, 31) + c.x * 4099 + c.y | 0;
     if (key !== this.takenKey) {
       this.takenKey = key, this.earth = null;
       this.taken = new Set(s.placed.flatMap((p) => p.grow ? [] : p.cells.map((c) => tileKey(c.x, c.y))));
     }
-    // a monument being built is shown as a site (stateThings.ts): the tiles of its block draw nothing until it is done
     const sites = new Map<number, string[]>();
     for (const q of s.placed) if (q.part && !q.built && q.stage !== undefined) sites.set(q.part.of, [...sites.get(q.part.of) ?? [], ...q.cells.map((c) => tileKey(c.x, c.y))]);
     for (const p of s.placed) {
@@ -206,12 +181,10 @@ export class Growings {
     }
   }
 
-  /** The scene of this mark is over on the screen. */
   played(mark: string): void {
     for (const { scene } of this.shown.values()) if (scene?.mark.id === mark) scene.over = true;
   }
 
-  /** The scene from what is drawn to what is there. */
   private play(p: Placed, now: Shown, seed: number): void {
     const from = now.drawn, to = now.tiles, calm = this.calm(), plan = planGrowth({ from, to, seed: seed + this.scenes, calm }), pace = this.pace(p);
     this.dirty.add(p.id);
@@ -220,7 +193,6 @@ export class Growings {
     this.onScene({ x: p.x, y: p.y }, growBeats(plan));
   }
 
-  /** The scenes that play, and the tiles tinted one sprite for each of their pictures. */
   sprites(): SceneThing[] {
     const out: SceneThing[] = [];
     for (const [id, { scene, drawn, turning }] of this.shown) {
@@ -234,7 +206,6 @@ export class Growings {
     return out;
   }
 
-  /** Tints tiles of a building ("x,y" of the map); null: none. */
   lit(id: number, colors: ReadonlyMap<string, string> | null): void {
     const was = this.light;
     if (!colors?.size && !was) return;
@@ -244,7 +215,6 @@ export class Growings {
     if (this.light) this.dirty.add(id);
   }
 
-  /** The config of a build and the tiles of a building of it, once they are read. */
   config(build: string): BuildingConfig | undefined {
     return this.configs.get(this.configOf(build) ?? "");
   }
@@ -252,10 +222,7 @@ export class Growings {
     return this.shown.get(id)?.tiles ?? [];
   }
 
-  /**
-   * The ground marked for the unit to come, with its piles and its scaffolding. `ask`: asks the generator what the unit
-   * will take, `done` once; the marks wait for it.
-   */
+  /** `ask` asks the generator what the unit will take; the marks wait for it. */
   sites(s: GameState, rules: Rules, near: (p: Point) => boolean, ask: (p: Placed, done: (tiles: LayoutTile[]) => void) => void): SceneMark[] {
     return s.placed.flatMap((p): SceneMark[] => {
       const now = this.shown.get(p.id), g = p.grow, unit = g?.order?.units[0]?.kind;
@@ -276,7 +243,6 @@ export class Growings {
     });
   }
 
-  /** The tiles of an answer, from the start tile; once the configs are read. */
   async layout(config: string, a: GrowAnswer & { ok: true }): Promise<LayoutTile[]> {
     const cfg = this.configs.get(config) ?? (await this.load(config)).get(config);
     return cfg ? layoutOf(cfg, a.names, a.grown, a.closed) : [];
@@ -288,7 +254,6 @@ export class Growings {
     this.load(config).then((c) => (this.configs = c), (e) => console.warn("Building configs not read:", e));
   }
 
-  /** The pictures that changed since the last call. */
   things(): LandChange["things"] {
     const out: NonNullable<LandChange["things"]> = this.gone.map((id) => ({ owner: `grow-${id}`, things: [] }));
     if (this.dirty.size) this.earth = null;
@@ -308,18 +273,15 @@ export class Growings {
     return out.length ? out : undefined;
   }
 
-  /** Is this building drawn by its tiles? */
   has(id: number): boolean {
     return this.shown.has(id);
   }
 
-  /** What stands on the tiles of a building and is not walked through ("x,y"); null: not drawn by its tiles. */
   blocked(id: number): ReadonlySet<string> | null {
     const tiles = this.shown.get(id)?.tiles;
     return tiles?.length ? new Set(tiles.filter((t) => !t.walk).map((t) => tileKey(t.x, t.y))) : null;
   }
 
-  /** The cells of a growing building a person can walk on. */
   walkable(p: Placed): ReadonlySet<string> | null {
     // the same set while nothing changes: asked for each person at each step
     const tiles = this.shown.get(p.id)?.tiles, kept = tiles && this.walks.get(tiles);
@@ -331,7 +293,6 @@ export class Growings {
     return walk;
   }
 
-  /** The walls near a point. */
   solids(x: number, y: number): Solids["boxes"] {
     const out: Solids["boxes"] = [], m = 0.12;
     for (const { tiles } of this.shown.values()) {
@@ -342,24 +303,17 @@ export class Growings {
     return out;
   }
 
-  /** The tiles of the yards, that lie on packed earth; in a scene the new ones come under its smoke. */
   yards(): Set<string> {
-    // the same set while nothing changes: asked at each frame
     return this.earth ??= new Set([...this.shown.values()].flatMap(({ scene, drawn }) => earthTiles(scene?.plan ?? still(drawn), scene?.earth ? Infinity : 0)).map((t) => tileKey(t.x, t.y)));
   }
 
-  /**
-   * The town ground that changed since the last call (townGround.ts), after `things`; in a scene the new one comes under
-   * its smoke, as the yards do.
-   */
+  /** After `things`; in a scene the new ground comes under its smoke. */
   town(): LandChange["town"] {
-    // the yards are a new set each time something changed
     const at = this.yards();
     if (at === this.pavedAt) return;
     this.pavedAt = at;
     const now = new Map<string, TownTile>();
     const all = [...this.shown.values()].map(({ scene, drawn }) => scene?.earth ? scene.to : drawn);
-    // nor where another quarter stands
     const built = new Set([...this.taken, ...all.flat().map((t) => tileKey(t.x, t.y))]);
     for (const tiles of all) for (const t of townGround(tiles, (x, y) => built.has(tileKey(x, y)))) now.set(tileKey(t.x, t.y), t);
     const out: NonNullable<LandChange["town"]> = [];
@@ -375,7 +329,6 @@ export class Growings {
     return out.length ? out : undefined;
   }
 
-  /** A lamp in each, lit with the night. */
   lights(): SceneLight[] {
     return [...this.shown.values()].flatMap(({ tiles }) => {
       const house = tiles.filter((t) => t.solid === "house"), n = house.length;
@@ -391,7 +344,6 @@ export class Growings {
     });
   }
 
-  /** A tile of a building grown, for the pictures that stand above their ground. */
   tileOf(p: Point): number | null {
     const k = tileKey(p.x, p.y);
     for (const [id, { tiles }] of this.shown) if (tiles.some((t) => tileKey(t.x, t.y) === k)) return id;

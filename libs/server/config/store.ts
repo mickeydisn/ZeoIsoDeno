@@ -1,12 +1,7 @@
 /**
- * ConfigStore: the one place that reads and writes the configs of iso-config/, and tells everyone when one changes
- * (`list`, `read`, `write`, `remove`, `validate`, `bus.on`, `watch`).
- *
- * Writes go through the domain's handler (../<domain>/configHandler.ts): checked, formatted, then written atomically.
- * An unchanged text is neither written nor announced.
- * Optimistic concurrency: `expect` is the rev the writer read; if the config changed since, the write fails with 409.
- * A domain whose configs only make sense together also gives `checkSet`, run on every write and delete.
- * The watcher (watch.ts) sees every change in iso-config/; revs are compared, so our own writes are announced once.
+ * The one place that reads and writes iso-config/, and tells everyone when a config changes.
+ * Writes are checked by the domain's handler and atomic; `expect` (the rev read) makes a stale write fail (409).
+ * A domain whose configs only make sense together gives `checkSet`, run on every write and delete.
  */
 import { ConfigBus } from "@iso-engine/config/bus.ts";
 import {
@@ -24,27 +19,17 @@ import {
 import { atomicWrite, jsonNames, readTextIfAny } from "../files.ts";
 import { watchConfigs } from "./watch.ts";
 
-/** The text of a config as written on disk: one file, or one text per part for a folder config. */
 export type ConfigText = string | Record<string, string>;
 
-/** How the store checks and formats the configs of one domain. */
 export interface DomainHandler {
-  /**
-   * Checks (and normalizes) `value`, about to be saved as `name`, and gives
-   * the text to write (a folder config: one text per part); or why not.
-   */
+  /** Checks `value` and gives the text to write (folder config: one text per part), or why not. */
   prepare(
     name: string,
     value: unknown,
   ): { text: ConfigText } | { error: string };
-  /**
-   * Checks every config of the domain together, as they would be after a save or a delete
-   * (the saved one not formatted yet). Throws a ConfigError when they do not hold.
-   */
+  /** Checks the domain's configs together, as after a save or delete; throws ConfigError. */
   checkSet?(configs: Record<string, unknown>): void;
-  /** Configs written when missing (the tool's template, from the game's values). */
   seeds?: Record<string, () => ConfigText>;
-  /** Names that cannot be deleted. */
   locked?: readonly string[];
 }
 
@@ -58,7 +43,6 @@ export class ConfigError extends Error {
 }
 
 export interface WriteOptions {
-  /** Fail (409) if the config exists. */
   create?: boolean;
   /** The rev the writer read (null: it read no config). Fail (409) if the config has another one now. */
   expect?: ConfigRev | null;
@@ -68,11 +52,8 @@ export interface WriteOptions {
 
 export interface WriteResult<T = unknown> {
   entry: ConfigEntry<T>;
-  /** False: the text on disk was already this one (nothing written, no change sent). */
   changed: boolean;
-  /** The text as written. */
   text: ConfigText;
-  /** Folder configs: the parts whose file was written. */
   parts: string[];
 }
 
@@ -88,7 +69,6 @@ function parseText(text: ConfigText): unknown {
 export class ConfigStore {
   readonly bus = new ConfigBus(affecting);
   private seq = 0;
-  /** Last rev known of each config (written by the store, or seen by the watcher). */
   private readonly revs = new Map<string, ConfigRev>();
   /** Configs being written: the watcher waits for the write to finish. */
   private readonly busy = new Map<string, Promise<unknown>>();
@@ -105,7 +85,6 @@ export class ConfigStore {
     private readonly handlers: DomainHandlers,
   ) {}
 
-  // ---------- paths ----------
 
   dirOf(domain: ConfigDomainId): string {
     return `${this.root}/${domainInfo(domain).dir}`;
@@ -126,9 +105,7 @@ export class ConfigStore {
     }
   }
 
-  // ---------- read ----------
 
-  /** The text on disk, or null when there is no such config. A folder config with no part file is missing. */
   private async readText(
     domain: ConfigDomainId,
     name: string,
@@ -143,16 +120,12 @@ export class ConfigStore {
     return Object.keys(texts).length ? texts : null;
   }
 
-  /** The text of a config as on disk (not parsed), null if there is none. */
   async text(domain: ConfigDomainId, name: string): Promise<ConfigText | null> {
     this.checkName(domain, name);
     return await this.readText(domain, name);
   }
 
-  /**
-   * The text of every config of `domain`, by name, in the order of `list`. A folder config
-   * gives its parts (those there are).
-   */
+  /** By name; a folder config gives the parts that exist. */
   async texts<T extends ConfigText = string>(domain: ConfigDomainId): Promise<Record<string, T>> {
     const out: Record<string, ConfigText> = {};
     for (const name of await this.list(domain)) {
@@ -188,7 +161,6 @@ export class ConfigStore {
     }
   }
 
-  /** Names of the configs of `domain`: the seeds first, then by name. Writes the missing seeds (`seed: false`: reads only). */
   async list(domain: ConfigDomainId, { seed = true } = {}): Promise<string[]> {
     if (seed) await this.seed(domain);
     let names: string[] = [];
@@ -209,12 +181,10 @@ export class ConfigStore {
     return names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   }
 
-  /** The current rev of a config, null if there is none. */
   async rev(domain: ConfigDomainId, name: string): Promise<ConfigRev | null> {
     return this.revOf(domain, await this.readText(domain, name));
   }
 
-  /** A config, parsed; null if there is none. Throws a ConfigError (422) if it is not valid JSON. */
   async read<T = unknown>(
     domain: ConfigDomainId,
     name: string,
@@ -237,7 +207,6 @@ export class ConfigStore {
     }
   }
 
-  /** Every config of `domain`, parsed. One that cannot be parsed is left out, with its error. */
   async readAll<T = unknown>(
     domain: ConfigDomainId,
     opts: { seed?: boolean } = {},
@@ -255,17 +224,13 @@ export class ConfigStore {
     return { entries, errors };
   }
 
-  // ---------- check ----------
 
   private async values(domain: ConfigDomainId): Promise<Record<string, unknown>> {
     const { entries } = await this.readAll(domain, { seed: false });
     return Object.fromEntries(entries.map((e) => [e.name, e.value]));
   }
 
-  /**
-   * Checks the configs of `domain` as they are on disk, without writing anything: each one with
-   * its handler, then all together (`checkSet`, reported under the name "").
-   */
+  /** Checks the configs on disk without writing; set errors are reported under the name "". */
   async validate(domain: ConfigDomainId): Promise<{ name: string; error: string }[]> {
     const problems: { name: string; error: string }[] = [];
     const values: Record<string, unknown> = {};
@@ -291,9 +256,7 @@ export class ConfigStore {
     return problems;
   }
 
-  // ---------- write ----------
 
-  /** Runs `fn` once the other writes of the config are done. */
   private async serial<T>(k: string, fn: () => Promise<T>): Promise<T> {
     const before = this.busy.get(k) ?? Promise.resolve();
     const run = before.catch(() => {}).then(fn);
@@ -354,11 +317,7 @@ export class ConfigStore {
     }
   }
 
-  /**
-   * Checks, formats and saves `value` as `name`. Returns the saved entry,
-   * whether the text changed (a change is sent only then), the text as
-   * written, and the parts written (folder configs).
-   */
+  /** `changed` false: same text, nothing sent. */
   write<T = unknown>(
     domain: ConfigDomainId,
     name: string,
@@ -395,7 +354,6 @@ export class ConfigStore {
     });
   }
 
-  /** Deletes a config (a folder config: its part files, then the folder if empty). */
   remove(
     domain: ConfigDomainId,
     name: string,
@@ -429,14 +387,12 @@ export class ConfigStore {
         for (const part of parts) {
           await Deno.remove(this.pathOf(domain, name, part)).catch(() => {});
         }
-        // The folder goes only when empty: a file the store does not know is kept.
         await Deno.remove(`${this.dirOf(domain)}/${name}`).catch(() => {});
       }
       this.changed(domain, name, null, "store", opts.by);
     });
   }
 
-  /** Sends an event that is not a config write (the pipeline's build, impact, error, run). */
   notify(
     event: Omit<ConfigChange, "seq" | "source" | "rev"> & {
       rev?: ConfigRev | null;
@@ -445,7 +401,6 @@ export class ConfigStore {
     this.bus.emit({ rev: null, ...event, seq: ++this.seq, source: "pipeline" });
   }
 
-  /** Records the new rev and sends the change. */
   private changed(
     domain: ConfigDomainId,
     name: string,
@@ -468,7 +423,6 @@ export class ConfigStore {
     this.bus.emit(change);
   }
 
-  // ---------- disk watcher ----------
 
   /** The config a path of iso-config/ belongs to, if any (the path may go through the root's real path). */
   configAt(path: string): { domain: ConfigDomainId; name: string } | null {
@@ -494,7 +448,6 @@ export class ConfigStore {
     return null;
   }
 
-  /** Compares the config on disk with the last rev known; sends a change if it differs. */
   async refresh(domain: ConfigDomainId, name: string): Promise<void> {
     const k = key(domain, name);
     const busy = this.busy.get(k);
@@ -505,7 +458,6 @@ export class ConfigStore {
     }
   }
 
-  /** Learns the rev of every config (no change sent). */
   private async scan(): Promise<void> {
     for (const domain of CONFIG_DOMAIN_IDS) {
       for (const name of await this.list(domain)) {
@@ -515,11 +467,7 @@ export class ConfigStore {
     }
   }
 
-  /**
-   * Starts watching iso-config/ (once; later calls do nothing): changes made
-   * outside the store are sent as "disk" changes. `delay`: how long a config
-   * must stay still before it is read (an editor writes in several steps).
-   */
+  /** Outside changes are sent as "disk" changes, once a file has stayed still for `delay` ms. */
   watch(delay = 80): Promise<void> {
     if (this.stopWatcher) return Promise.resolve();
     const dirs = [...new Set(CONFIG_DOMAIN_IDS.map((d) => this.dirOf(d)))];
@@ -539,14 +487,12 @@ export class ConfigStore {
     return ready;
   }
 
-  /** Stops the watcher (tests, shutdown). */
   close(): void {
     this.stopWatcher?.();
     this.stopWatcher = null;
   }
 }
 
-/** A path with "/" between its parts, whatever the system wrote. */
 function slash(path: string): string {
   return path.replaceAll("\\", "/");
 }

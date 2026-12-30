@@ -1,8 +1,4 @@
-/**
- * L'arbre des recherches, sans page : où chaque carte se place (de haut en bas, un bandeau par âge, les
- * prérequis au-dessus), par où passent les liens, et où en est chaque recherche. Il se dessine à partir des
- * données : une recherche de plus dans le fichier de règles, et elle a sa carte.
- */
+/** L'arbre des recherches, sans page : un bandeau par âge, les liens, et l'état de chaque recherche. */
 import { ageOf, ancestorsOf, missingBuilds, parentsOf, waitsAge, waitsStage } from "@iso-engine/game/research/research.ts";
 import { autoText } from "../../messages/autoText.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
@@ -13,17 +9,13 @@ import type { BuildDef, GameState, Rules, Stack, UnlockDef } from "@iso-engine/g
 export { ageOf, ancestorsOf, parentsOf };
 
 export interface TreeNode {
-  /** The research, or `frame:build` for a small building that needs no research. */
   id: string;
   age: number;
   /** Grid cell of its top left corner, from the top and the left of the whole tree. */
   row: number;
   col: number;
-  /** Width in cells (2 for the big research of a frame). */
   span: number;
-  /** The frame it is in (the big research's id). */
   frame?: string;
-  /** A plain tile: the building, no research. */
   build?: string;
   /** In a frame: the needed buildings this research opens. */
   opens?: string[];
@@ -34,7 +26,6 @@ export interface TreeLink {
   to: string;
 }
 
-/** A block of cells: a frame (`id` is its big research) or the researches with no link. */
 export interface TreeBlock {
   id: string;
   age: number;
@@ -46,7 +37,6 @@ export interface TreeBlock {
 
 export interface TreeBand {
   age: number;
-  /** First row of the band, and how many it has. */
   row: number;
   rows: number;
 }
@@ -71,7 +61,6 @@ export function directParents(rules: Rules, u: UnlockDef): string[] {
 export interface BoxPart {
   build: BuildDef;
   name: string;
-  /** The research that opens it, when one does. */
   gate?: UnlockDef;
 }
 
@@ -80,25 +69,19 @@ export interface Box {
   build: BuildDef;
   parts: BoxPart[];
   needs: UnlockDef[];
-  /** Researches of its frame it does not ask for (`group`); one that opens a part is said by that part. */
   group: UnlockDef[];
 }
 
 /** A big research whose frame is a choice: nothing in it is asked for, or one workshop only. */
 export const isGroup = (u: UnlockDef): boolean => !!u.needsAny || !!u.group?.length;
 
-/**
- * What a big research holds, drawn in its frame: the buildings it is made of (`needsBuilds`, in the order of the
- * building's kinds), the researches of its `group` and those it `needs`. It is one that opens a growing building and
- * either names the small buildings it is made of, or holds a research of its own age. Undefined for the other researches.
- */
+/** What a big research's frame holds: the buildings it is made of, its `group` and `needs`. Undefined for the others. */
 export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
   const find = (id: string) => rules.builds.find((b) => b.id === id);
   const grown = (u.effects.builds ?? []).map(find).filter((b) => !!b?.grows) as BuildDef[];
   const build = grown.find((b) => b.grows!.kinds.some((k) => k.gives?.work)) ?? grown[0];
   if (!build) return undefined;
   const small = build.grows!.kinds.some((k) => k.gives?.work) && !!u.needsBuilds?.length;
-  // one that also opens a needed building is said by that building
   const said = (ids?: string[]) => (ids ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x && !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
   // the knowledge of the age comes before everything in it: no quarter holds it
   const lore = (x: UnlockDef) => ageOf(rules, x) === ageOf(rules, u) && !!x.effects.builds?.some((b) => find(b)?.grows?.config.startsWith("grow_research"));
@@ -108,7 +91,6 @@ export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
   if (!small && ![...group, ...needs, ...gates].some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
   const names = new Map<string, string>();
   for (const k of build.grows!.kinds) {
-    // a craft table worked in a growing building counts as the table
     if (k.gives?.work) names.set(find(k.gives.work.build)?.tableOf ?? k.gives.work.build, k.name);
   }
   const order = [...names.keys()];
@@ -125,10 +107,7 @@ export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
 /** Is one workshop still to be researched before the group opens? (none of them is there from the start) */
 export const asksOne = (u: UnlockDef, box: Box): boolean => !!u.needsAny && box.parts.length > 0 && box.parts.every((p) => p.gate && !p.gate.start);
 
-/**
- * What a tile is in the frame of a group, undefined elsewhere: the big research itself ("one": it asks for one
- * workshop, "free": for nothing of the frame), a research it does need ("must"), or a choice ("any").
- */
+/** In a group's frame: "one" / "free" (the big one asks one workshop / nothing), "must" or "any" (a choice). */
 export function frameRole(rules: Rules, n: Pick<TreeNode, "id" | "frame" | "build">): "one" | "free" | "must" | "any" | undefined {
   const u = n.frame ? unlockOf(rules, n.frame) : undefined, box = u && isGroup(u) ? boxOf(rules, u) : undefined;
   if (!u || !box) return undefined;
@@ -136,7 +115,6 @@ export function frameRole(rules: Rules, n: Pick<TreeNode, "id" | "frame" | "buil
   return !n.build && box.needs.some((x) => x.id === n.id) ? "must" : "any";
 }
 
-/** The pieces of growing buildings a research opens, by building. */
 export function piecesOf(rules: Rules, u: UnlockDef): string[] {
   return rules.builds.filter((b) => b.grows && !b.hidden).flatMap((b) => {
     const names = b.grows!.kinds.filter((k) => k.unlock === u.id).map((k) => k.name);
@@ -144,7 +122,6 @@ export function piecesOf(rules: Rules, u: UnlockDef): string[] {
   });
 }
 
-/** The research to do first on the way to this one (undefined: nothing comes before it). */
 export function firstToDo(s: GameState, rules: Rules, u: UnlockDef): UnlockDef | undefined {
   let cur = u;
   const seen = new Set([u.id]);
@@ -157,13 +134,11 @@ export function firstToDo(s: GameState, rules: Rules, u: UnlockDef): UnlockDef |
   }
 }
 
-/** A tile or a whole frame, as the placing sees it. */
 interface Unit {
   id: string;
   age: number;
   w: number;
   h: number;
-  /** Its tiles, by their cell inside the unit. */
   tiles: (Omit<TreeNode, "age" | "row" | "col"> & { x: number; y: number })[];
   up: Unit[];
   down: Unit[];
@@ -171,11 +146,7 @@ interface Unit {
   col: number;
 }
 
-/**
- * The frame of a big building: its researches at the top, by dependency (a child right under its parents, so a link
- * never leaves the frame; a parent outside enters from just above), the plain tiles packed beside or under them, the
- * big research at the bottom; as few cells as it can.
- */
+/** A big building's frame: researches by dependency at the top, plain tiles packed, the big one at the bottom. */
 function frameUnit(rules: Rules, u: UnlockDef, age: number, parts: BoxPart[], inner: UnlockDef[]): Unit {
   const plain = parts.filter((p) => !p.gate);
   const ids = new Set(inner.map((x) => x.id));
@@ -217,7 +188,6 @@ function frameUnit(rules: Rules, u: UnlockDef, age: number, parts: BoxPart[], in
     const cols = Math.max(2, wide, n);
     shapes.push({ beside: 0, cols, rows: levels.length + Math.ceil(plain.length / cols) });
   }
-  // wide rather than high
   const size = (s: typeof shapes[number]) => s.cols * (s.rows + 1) + 3 * s.rows;
   const shape = shapes.sort((a, b) => size(a) - size(b) || a.rows - b.rows || a.cols - b.cols)[0];
   const cols = shape.cols, tiles: Unit["tiles"] = [];
@@ -242,7 +212,6 @@ interface Tie {
   by: number;
 }
 
-/** The gap between two zones, and between two rows of families at the side, in rows. */
 const GAP = 0.5;
 
 /** A research that brings something out of the ground, the water or the wild: it goes in the top zone. */
@@ -265,10 +234,7 @@ function ordered(units: Unit[], pick: (ready: Unit[]) => Unit): Unit[] {
   return out;
 }
 
-/**
- * The harvest row and the frames under it: the order of the frames and of the row that keeps the links short, each
- * research of the row standing over its child in a frame when it can. The orders are drawn from a fixed seed.
- */
+/** Order of the frames and of the harvest row that keeps links short, drawn from a fixed seed. */
 function arrangeMain(top: Unit[], frames: Unit[], ties: Tie[]) {
   let seed = 7;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -295,10 +261,7 @@ function arrangeMain(top: Unit[], frames: Unit[], ties: Tie[]) {
 /** Between two rows of a family at the side, in rows: the branches of one parent stand apart. */
 const STEP = 1.25;
 
-/**
- * The side zone: each family of linked researches read from left to right, a child in the column after its parent, its
- * further branches on rows below. The families are set side by side: across rather than down. Gives the zone's width and height, in cells.
- */
+/** Each family of linked researches, left to right, families side by side. Returns width and height in cells. */
 function arrangeSide(side: Unit[]): { w: number; h: number } {
   const own = new Set(side), seen = new Set<Unit>(), families: { units: Unit[]; w: number; h: number }[] = [];
   for (const first of side) {
@@ -353,11 +316,7 @@ function arrangeSide(side: Unit[]): { w: number; h: number } {
 
 const laid = new WeakMap<Rules, TreeLayout>();
 
-/**
- * Places the researches: a band per age, the ages from top to bottom. In a band, three zones: the harvest researches
- * in a row on top, the big buildings' frames side by side under it, the upgrades and lone buildings to the right.
- * A band is as wide as it needs. A circle does not hang. Found once per rules.
- */
+/** Per age band: harvest row on top, big frames under it, upgrades to the right. A cycle does not hang. */
 export function layoutTree(rules: Rules): TreeLayout {
   let out = laid.get(rules);
   if (!out) laid.set(rules, out = lay(rules));
@@ -373,9 +332,7 @@ function lay(rules: Rules): TreeLayout {
     const box = boxOf(rules, u);
     return box ? [{ u, box, inner: [] as UnlockDef[] }] : [];
   });
-  // a research goes into one frame: first those that open a needed building or are of the group, then those a big one needs. A research
-  // of another age stays in its band, a big one keeps its own frame, and what is gathered its row on top: a plain link
-  // tells these.
+  // A research goes into one frame only, and never into one of another age: a plain link tells those.
   const big = new Set(boxes.map((x) => x.u.id));
   for (const of of [(x: typeof boxes[number]) => [...x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), ...x.box.group.filter((r) => !gathers(rules, r) || !!r.effects.builds?.some((b) => x.box.build.grows!.kinds.some((k) => k.gives?.work?.build === b)))], (x: typeof boxes[number]) => x.box.needs.filter((r) => !gathers(rules, r))]) {
     for (const x of boxes) {
@@ -402,7 +359,6 @@ function lay(rules: Rules): TreeLayout {
       links.push({ from: p, to: u.id });
       linked.add(p).add(u.id);
       const a = unitOf.get(p)!, b = unitOf.get(u.id)!;
-      // a link that would close a circle is not used to place
       const reaches = (x: Unit, seen = new Set<Unit>()): boolean => x === a || (!seen.has(x) && !!seen.add(x) && x.down.some((y) => reaches(y, seen)));
       if (a !== b && a.age === b.age && !b.up.includes(a) && !reaches(b)) b.up.push(a), a.down.push(b);
     }
@@ -413,7 +369,6 @@ function lay(rules: Rules): TreeLayout {
   let top = 0, width = 0;
   for (const a of ages) {
     const here = units.filter((u) => u.age === a);
-    // three zones: what is gathered on top, the big buildings under it, upgrades and lone buildings at the side
     const big = here.filter((u) => !!u.tiles[0].frame);
     const harvest = here.filter((u) => !u.tiles[0].frame && gathers(rules, unlockOf(rules, u.id)!));
     const side = here.filter((u) => !big.includes(u) && !harvest.includes(u));
@@ -442,7 +397,6 @@ function lay(rules: Rules): TreeLayout {
     top += h;
     width = Math.max(width, w);
   }
-  // each band is centred
   for (const b of bands) {
     const mine = nodes.filter((n) => n.age === b.age);
     const shift = (width - Math.max(...mine.map((n) => n.col + n.span))) / 2;
@@ -451,7 +405,6 @@ function lay(rules: Rules): TreeLayout {
   return { nodes, links, bands, frames, others, cols: width, rows: top };
 }
 
-// ---------- où en est une recherche ----------
 
 export type CardKind = "known" | "running" | "possible" | "blocked";
 
@@ -459,11 +412,8 @@ export interface CardStatus {
   kind: CardKind;
   /** Pourquoi elle est bloquée, ou pourquoi on ne peut pas la lancer maintenant ("" : rien). */
   reason: string;
-  /** Ce qui manque dans le sac : { id, n } avec n = ce qu'il faut encore. */
   missing: Stack[];
-  /** Ce qu'on a de chaque pièce du coût : le tableau suit `cost`. */
   have: number[];
-  /** On peut la lancer maintenant. */
   canStart: boolean;
   /** Avancement de 0 à 1 (1 si découverte). */
   progress: number;
@@ -479,7 +429,6 @@ export function cardStatus(
   const have = u.cost.map((c) => count(s.inventory, c.id));
   const run = s.research?.unlock === u.id ? s.research : null;
   const fedOf = run?.fed ?? s.kept?.[u.id] ?? {}; // a research put aside keeps its pieces
-  // les pièces déjà données à une recherche en cours ne manquent plus
   const missing = u.cost
     .map((c, i) => ({ id: c.id, n: Math.max(0, c.n - (fedOf[c.id] ?? 0) - have[i]) }))
     .filter((m) => m.n > 0);
@@ -488,7 +437,6 @@ export function cardStatus(
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
     return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + Math.min(1, run.acc)) / need) : 1 };
   }
-  // the same rule as the engine (research.ts)
   const later = waitsAge(s, rules, u);
   if (later) return { kind: "blocked", reason: say("ui_opens_age", { n: later }), missing, have, canStart: false, progress: 0 };
   const stage = waitsStage(s, rules, u);
@@ -508,7 +456,6 @@ export function cardStatus(
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };
 }
 
-/** Ce que la recherche débloque, en phrases courtes (les bâtiments par leur nom). */
 export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
   const e = u.effects as Record<string, unknown>;
   const out: string[] = [];
@@ -526,17 +473,13 @@ export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
   if (typeof e.brush === "number") out.push(`Outils de sol : ${e.brush} cases`);
   if (Array.isArray(e.tools)) out.push("Râteau et pinceau offerts");
   if (e.towns) out.push("Fonder d’autres villes");
-  // un effet que cette fenêtre ne connaît pas encore : on le montre quand même
   for (const [k, v] of Object.entries(e)) {
     if (!["builds", "carry", "bag", "walk", "posts", "bridge", "ores", "houses", "bridgeMax", "builders", "fed", "brush", "tools", "towns"].includes(k)) out.push(`${k} : ${JSON.stringify(v)}`);
   }
   return out;
 }
 
-/**
- * The one research to show first: the running one, else the one the quest asks for, else the cheapest one of the
- * current age (one the bag can pay first), else an older one. A research of a later age is never shown first.
- */
+/** Shown first: the running one, else the quest's, else the cheapest of the age. Never a later age. */
 export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): UnlockDef | undefined {
   const quest = rules.objectives?.length ? currentObjective(s, rules, "minute")?.when : undefined;
   const all = rules.unlocks.map((u) => ({ u, st: cardStatus(s, rules, u, say), age: ageOf(rules, u), price: u.cost.reduce((n, c) => n + c.n, 0) }))
@@ -546,7 +489,6 @@ export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?
   return all.sort((a, b) => score(b) - score(a) || b.age - a.age || Number(!!a.st.missing.length) - Number(!!b.st.missing.length) || a.price - b.price)[0]?.u;
 }
 
-/** Avancement de la recherche en cours (de 0 à 1) et son nom, ou null. */
 export function runningProgress(s: GameState, rules: Rules): { id: string; name: string; progress: number; fed: number; need: number } | null {
   const run = s.research, u = run && unlockOf(rules, run.unlock);
   if (!run || !u) return null;

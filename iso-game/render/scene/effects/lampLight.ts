@@ -1,8 +1,4 @@
-/**
- * The light of the lamps on the graphics card: each lamp in turn over a small picture of the scene, by what each px
- * faces (lightFaces.ts); what stands before a lamp throws a shadow, searched in the map of the tops. In pixel art the
- * result says what stays dark (nightPass.ts); else it is the coloured light itself (`SoftLamps`, for mood.ts).
- */
+/** Lamp light on the graphics card, with shadows from the map of the tops. Pixel art: nightPass.ts. */
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -10,12 +6,10 @@ import { type Faces, LEVEL_STEPS, type Tops } from "../light/lightFaces.ts";
 import { context, Program, Target, texture, TopsTexture, uploadNothing } from "./glKit.ts";
 
 export interface Lamp {
-  /** Centre and radii of its circle on the ground, px of the scene. */
   x: number;
   y: number;
   rx: number;
   ry: number;
-  /** Its place on the land (x, y, level), and its radius in tiles. */
   at: readonly [number, number, number];
   r: number;
   /** 0..1 each; pixel art takes the nearest light it knows (pixelNight.ts: TONES). */
@@ -24,7 +18,6 @@ export interface Lamp {
   beam?: { dx: number; dy: number; spread: number; low: number; box: readonly [number, number, number, number] };
 }
 export interface LampScene {
-  /** The land's origin, and the canvas px for one at zoom 1. */
   ox: number;
   oy: number;
   zoom: number;
@@ -44,7 +37,6 @@ const GLOW = 0.55, SHADE = 0.85, SOFT_SHADE = 0.92;
 const REACH = 1, REACH_LEVEL = 0.6;
 /** Levels over its ground a lamp throws the shadow of a crown from. */
 const CROWN_LAMP = 9;
-/** How bright a lamp is at its brightest. */
 export const LAMP_POWER = 0.7;
 /** More for a blue lamp, or it would be lost in the blue of the night. */
 const COLD = 0.45;
@@ -199,13 +191,11 @@ export class LampLight {
     this.levels = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
   }
 
-  /** Over `to` (null: the canvas), `w` x `h`, one px for `px` of the scene. `soft` null: pixel art. */
   draw(to: Target | null, w: number, h: number, px: number, scene: LampScene, faces: Faces | null, soft: Soft | null): void {
     const { gl } = this, { zoom } = scene, known = faces?.w === w && faces.h === h ? faces : null, tops = known?.tops ?? null, [X, Y] = faces?.lead ?? [0, 0];
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.faces);
     if (known) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, known.data);
-    // nothing known: 0, the ground
     else uploadNothing(gl, this.faces);
     if (tops) this.give(tops);
     gl.bindFramebuffer(gl.FRAMEBUFFER, to?.frame ?? null);
@@ -227,7 +217,6 @@ export class LampLight {
       const top = Math.max(0, Math.floor((y0 + Y - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y1 + Y + BELOW * zoom) / px));
       if (right <= left || bottom <= top) continue;
       const most = Math.max(...rgb, .001);
-      // the rows of the canvas are counted from its foot
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
       this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
     }
@@ -245,19 +234,16 @@ export class LampLight {
   }
 }
 
-/** The light of the versions that are not pixel art, on a canvas of its own. */
 export class SoftLamps {
   readonly canvas = new OffscreenCanvas(1, 1);
   private gl: WebGL2RenderingContext;
   private light: LampLight;
 
-  /** Throws when the card cannot do it. */
   constructor() {
     const gl = this.gl = context(this.canvas);
     this.light = new LampLight(gl);
   }
 
-  /** False: the card took the drawing back. */
   draw(scene: LampScene, faces: Faces, soft: Soft): boolean {
     const { canvas, gl } = this, { w, h, px } = faces;
     if (gl.isContextLost()) return false;

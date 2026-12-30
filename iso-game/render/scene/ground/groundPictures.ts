@@ -1,7 +1,4 @@
-/**
- * The ground kept as pictures, one per square of land and per scale: a frame only copies the squares on the screen.
- * A tile that changes repaints its own small part of the picture.
- */
+/** The ground kept as pictures, one per square and scale; a changed tile repaints only its part. */
 import type { SceneGround } from "@iso-game/protocol/scene.ts";
 import { cartoonColor } from "./cartoonGround.ts";
 import { GroundPieces } from "./groundPieces.ts";
@@ -14,13 +11,10 @@ export { FAR_SCALE, type PaintLabel, type Picture };
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-/** Milliseconds per frame for new pictures, when something can already be shown. */
 const BUDGET = 5, LEAST_BUDGET = 1;
-/** Milliseconds a whole picture may take, for sixty a second. */
 const PICTURE = 13;
 /** Milliseconds without a change of zoom before the pictures of the new scale are made. */
 const SETTLE = 120;
-/** How far around the screen the land is painted ahead, px. */
 const AHEAD = 260;
 /** Levels a wall may go down under the lowest tile of its square. */
 const WALL = 6;
@@ -80,14 +74,12 @@ export class GroundPictures implements Ways {
     this.ahead = Math.ceil(AHEAD * Math.max(LEAST, scale));
   }
 
-  /** Another land: every picture goes, what the page laid on the ground stays. */
   reset(): void {
     this.store.clear();
     this.scale = 0;
     this.version++;
   }
 
-  // ---------- what lies on the ground ----------
 
   way(x: number, y: number): Way {
     return this.pieces.way(x, y);
@@ -120,7 +112,6 @@ export class GroundPictures implements Ways {
     for (const p of this.store.pictures.values()) if (p.stale && [...p.lacks].some(there)) p.stale = null, this.version++;
   }
 
-  // ---------- the frame ----------
 
   /** Paints ahead what a screen of another scale will show (pixel art about to halve). True when it is all there. */
   prepare(screen: SceneScreen): boolean {
@@ -128,7 +119,6 @@ export class GroundPictures implements Ways {
     return this.ready(screen, this.store.scaleFor(screen.zoom), () => performance.now() - start < BUDGET);
   }
 
-  /** Draws the squares on the screen. True when some pictures are still to be made. */
   draw(ctx: Ctx, screen: SceneScreen): boolean {
     this.frame++;
     const start = performance.now(), q = screen.zoom, scale = this.store.scaleFor(q);
@@ -170,7 +160,6 @@ export class GroundPictures implements Ways {
   get far(): boolean {
     return this.held.size > 0;
   }
-  /** Where a picture lies on this screen: x, y, w, h. */
   placeOf(p: Picture, screen: SceneScreen): [number, number, number, number] {
     const q = screen.zoom, [px, py] = screen.at(p.cx * LAND_SIDE, p.cy * LAND_SIDE, 0);
     const at: [number, number, number, number] = [px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale];
@@ -184,7 +173,6 @@ export class GroundPictures implements Ways {
     this.painter.paintOver(ctx, screen, x, y);
   }
 
-  /** The squares seen on this screen, the far ones first. */
   private *seen(screen: SceneScreen): Generator<LandSquare> {
     const { from, to } = screen.squares(LAND_SIDE);
     for (let sum = to.sum; sum >= from.sum; sum--) {
@@ -255,7 +243,6 @@ export class GroundPictures implements Ways {
     return more;
   }
 
-  /** Milliseconds for new pictures in this frame. */
   private get budget(): number {
     return Math.max(LEAST_BUDGET, Math.min(BUDGET, PICTURE - this.others));
   }

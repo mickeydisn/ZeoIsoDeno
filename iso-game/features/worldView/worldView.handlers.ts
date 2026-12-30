@@ -1,9 +1,4 @@
-/**
- * The headless top-down view for the world editor (apps/game-world): no canvas, but the same services, world tick and
- * tile actions as the iso game.
- *   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile, resetTiles, placeCity, saveNow
- *   worker -> page: worldReady, regionTiles, cellDetail, entities
- */
+/** The headless top-down view of apps/game-world: same services, tick and tile actions as the iso game. */
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type {
@@ -36,16 +31,12 @@ import type {
 
 type Ctx = TGameHandlerContext;
 
-/** The most tiles a reset may cover per side. */
 const RESET_MAX = 64;
-/** The entity event rate: at most 5 per second. */
 const ENTITY_PERIOD_MS = 200;
 const CITY_NODES_MAX = 200;
 
-// -------------------------------------
 // Helpers
 
-/** The building data a tile carries (`BuildingMark.building`), if any. */
 function buildingOf(
   tile: GameTile,
 ): { x: number; y: number; config: string } | null {
@@ -80,12 +71,7 @@ function allEntities(ctx: Ctx): ViewEntity[] {
   return out;
 }
 
-/**
- * Send the tiles of a region. It makes the chunks of the region (getTile):
- * saved edits are applied to chunks, so a region of tiles without chunks
- * would show the generated map only. `loaded` is false while a chunk still
- * reads its saved tiles; the page asks again.
- */
+/** Makes the chunks of the region, which is what applies saved edits. `loaded` false: the page asks again. */
 function sendRegion(ctx: Ctx, region: Region) {
   const { map } = ctx.services;
   const view = ctx.tools.state("worldView");
@@ -158,7 +144,6 @@ function sendRegion(ctx: Ctx, region: Region) {
 function sendCell(ctx: Ctx, x: number, y: number, generate = false) {
   const { map, world } = ctx.services;
   const view = ctx.tools.state("worldView");
-  // Hover and info code never makes chunks (invariant 5); an edit already did.
   const tile = (generate ? map.getTile(x, y) : map.getTileNoGen(x, y)) as GameTile;
 
   const b = buildingOf(tile);
@@ -193,7 +178,6 @@ function sendCell(ctx: Ctx, x: number, y: number, generate = false) {
   });
 }
 
-/** After a change: the region and the open cell. */
 function refresh(ctx: Ctx, cell?: { x: number; y: number }) {
   const view = ctx.tools.state("worldView");
   if (view.region) sendRegion(ctx, view.region);
@@ -209,18 +193,12 @@ function startEntityTimer(ctx: Ctx) {
   }, ENTITY_PERIOD_MS);
 }
 
-// -------------------------------------
-// viewInit: the headless twin of `initWorker` (no asset loader, no canvas)
+// viewInit: the twin of `initWorker`, without assets or canvas.
 
 export interface EventViewInit extends TBaseMessage<"viewInit"> {
-  /** The map config to play when the world is "default" (iso-config/generator-map/<map>). */
   map?: string;
-  /**
-   * The world the page expects. The services are built when the worker starts,
-   * from its URL (`?world=<name>`), so it is checked, not applied.
-   */
+  /** The services are built from the worker's URL (`?world=`), so the world is checked, not applied. */
   world?: string;
-  /** Citizens to spawn (default 21, like the game). */
   entities?: number;
 }
 
@@ -243,18 +221,15 @@ const viewInit: TGameHandlerAction<EventViewInit> = gameAction<EventViewInit>(
     }
 
     world.init();
-    // Same map config path as initWorker.
     const mapName = worldName === "default" ? data.map || undefined : undefined;
     mapGen.setConf(await loadMapConf(self.location.origin, mapName));
     await loadBuildingConfs(self.location.origin);
     await persistence.init();
     map.getChunk(0, 0); // loads its saved tiles now
 
-    // The citizens, as initWorker makes them (the constructor adds each to the world).
     const count = Math.max(0, Math.min(200, data.entities ?? 21));
     for (let i = 0; i < count; i++) new CityEntity(world, map, {});
 
-    // The frame loop ticks the world; with no drawer it only skips drawing.
     ctx.gameloop.startLoop();
     view.ready = true;
     startEntityTimer(ctx);
@@ -263,23 +238,19 @@ const viewInit: TGameHandlerAction<EventViewInit> = gameAction<EventViewInit>(
   },
 );
 
-// -------------------------------------
 
 export interface EventViewStop extends TBaseMessage<"viewStop"> {}
 
-/** The page hides the view: no more entity events (the world keeps its state). */
 const viewStop: TGameHandlerAction<EventViewStop> = gameAction<EventViewStop>(
   "viewStop",
   (_data: EventViewStop, ctx: Ctx) => {
     const view = ctx.tools.state("worldView");
     view.active = false;
     view.stopTimer();
-    // The frame loop too: viewInit starts it again.
     ctx.gameloop.stopLoop();
   },
 );
 
-// -------------------------------------
 
 export interface EventViewRegion extends TBaseMessage<"viewRegion"> {
   x0: number;
@@ -296,7 +267,6 @@ const viewRegion: TGameHandlerAction<EventViewRegion> = gameAction<
   sendRegion(ctx, view.region);
 });
 
-// -------------------------------------
 
 export interface EventViewSelect extends TBaseMessage<"viewSelect"> {
   x: number;
@@ -309,16 +279,12 @@ const viewSelect: TGameHandlerAction<EventViewSelect> = gameAction<
   sendCell(ctx, Math.floor(data.x), Math.floor(data.y));
 });
 
-// -------------------------------------
 
 export interface EventEditTile extends TBaseMessage<"editTile"> {
   x: number;
   y: number;
-  /** [r, g, b] or [r, g, b, a] */
   color?: number[];
-  /** Replaces the tile's items. */
   items?: RecordRawItem[];
-  /** The level (height). */
   z?: number;
   block?: boolean;
   frise?: boolean;
@@ -344,7 +310,6 @@ const editTile: TGameHandlerAction<EventEditTile> = gameAction<EventEditTile>(
       actions.doAction({ func: "color", x, y, color: d.color });
     }
     if (d.items !== undefined) {
-      // No action sets a whole list; the setter tells the map (chunk saved).
       tile.items = d.items.map((i) => ({ ...i }));
       tile.itemsRemoved = d.items.length === 0;
     }
@@ -356,12 +321,10 @@ const editTile: TGameHandlerAction<EventEditTile> = gameAction<EventEditTile>(
   },
 );
 
-// -------------------------------------
 
 export interface EventResetTiles extends TBaseMessage<"resetTiles"> {
   x: number;
   y: number;
-  /** Side of the square around (x, y), 1 to 64. */
   size: number;
 }
 
@@ -373,8 +336,7 @@ const resetTiles: TGameHandlerAction<EventResetTiles> = gameAction<
   const x0 = Math.floor(d.x) - Math.floor(size / 2);
   const y0 = Math.floor(d.y) - Math.floor(size / 2);
 
-  // A chunk still reading its saved tiles has empty deltas: a reset there would
-  // save an empty replace and wipe the chunk's other saved tiles. Wait for it.
+  // A chunk still reading has no deltas yet: a reset would wipe its saved tiles. Wait for it.
   for (let i = 0; i < size; i++) {
     for (let j = 0; j < size; j++) {
       if (!(map.getTile(x0 + i, y0 + j) as GameTile).getChunk.isLoaded) {
@@ -397,12 +359,10 @@ const resetTiles: TGameHandlerAction<EventResetTiles> = gameAction<
       }
     }
   });
-  // The saved rows of these chunks are replaced.
   for (const chunk of chunks) saver.markChunkReset(chunk);
   refresh(ctx, { x: Math.floor(d.x), y: Math.floor(d.y) });
 });
 
-// -------------------------------------
 
 export interface EventPlaceCity extends TBaseMessage<"placeCity"> {
   x: number;
@@ -439,7 +399,6 @@ const placeCity: TGameHandlerAction<EventPlaceCity> = gameAction<
   refresh(ctx, { x, y });
 });
 
-// -------------------------------------
 
 export interface EventSaveNow extends TBaseMessage<"saveNow"> {}
 
@@ -452,7 +411,6 @@ const saveNow: TGameHandlerAction<EventSaveNow> = gameAction<EventSaveNow>(
   },
 );
 
-// -------------------------------------
 
 export const worldViewHandlers = [
   viewInit,

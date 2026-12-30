@@ -1,8 +1,4 @@
-/**
- * Where the borders of the wide roads go, from the tiles around: a rim where the road stops, a diagonal instead of
- * the teeth of a staircase, round corners elsewhere, the angles between them softened, and nothing across a way that
- * goes on. Pure.
- */
+/** Borders of the wide roads from the tiles around: rim, diagonals, round corners. Pure. */
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { BorderPart } from "../../../../../../libs/engine/asset/isoLife/ways/pathBorders.ts";
 import { borderLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
@@ -10,11 +6,8 @@ import { type Ground, key, SIDES, xy } from "./geo.ts";
 
 export interface BorderLand {
   ground: Ground;
-  /** A road at (x, y). */
   road(x: number, y: number): boolean;
-  /** A road or a court at (x, y): a way goes on there. */
   way(x: number, y: number): boolean;
-  /** Nothing may be drawn there: a building, water, any path. */
   taken(x: number, y: number): boolean;
 }
 
@@ -28,11 +21,7 @@ export function inWide(land: BorderLand, x: number, y: number): boolean {
   return on(0, 0) && inSquare(on);
 }
 
-/**
- * How a road tile that is wide only thanks to another kind shows: the kind of that road when the road is on two
- * sides of it at least (it is part of the road's way: paved as it), `narrow` when it only reaches its edge, nothing
- * when it is away from it or wide by its own kind. `kindAt`: the kind of the road at (x, y).
- */
+/** A tile wide only by another kind: the road's kind if it touches two sides, `narrow` one, else nothing. */
 export function meeting(land: BorderLand, kindAt: (x: number, y: number) => string | undefined, x: number, y: number): string | undefined {
   if (!inWide(land, x, y)) return;
   const own = (i: number, j: number) => {
@@ -97,13 +86,9 @@ function local(q: Quarter, i: number, j: number): [number, number] {
 
 const piece = (id: string, x: number, y: number, label: string, dir: SceneGround["dir"]): SceneGround => ({ kind: "ground", id, x, y, look: "road", joins: 0, label, dir });
 
-/**
- * The pieces of all the flat wide roads and of the notches beside them, by tile. `flats`: "x,y" -> kind;
- * `narrow`: a road drawn one tile wide at (x, y).
- */
+/** `flats`: "x,y" -> kind. */
 export function borders(land: BorderLand, flats: ReadonlyMap<string, string>, narrow: (x: number, y: number) => boolean): Map<string, SceneGround[]> {
   const flat: Flat = (x, y) => flats.has(key(x, y));
-  // the shape of each quarter drawn, and the kind of its tile
   const shapes = new Map<string, { q: Quarter; part: BorderPart }>(), kinds = new Map(flats);
   const add = (x: number, y: number, k: number, part: BorderPart) => {
     const q = at(2 * x + CORNER[k][0], 2 * y + CORNER[k][1]);

@@ -1,13 +1,7 @@
-/**
- * A piece of slow music as data ("morceau"), made and saved in the Sound Workshop (tab Musique) and played by the
- * game from the same file (iso-config/game-sounds/morceau-*.json). `planOf` turns it into notes and slow curves.
- * Long evolution comes from the curves and from layers that enter one by one, not from stored audio. Pure.
- * The keys of the file are in French, as in the recipes of the Workshop.
- */
+/** A piece of slow music as data (game-sounds/morceau-*.json); `planOf` turns it into notes and curves. */
 import { createRng } from "@iso-engine/core/rng.ts";
 import { MELODY } from "./theme.ts";
 
-/** Semitones of the scales. */
 export const GAMMES = {
   dorien: [0, 2, 3, 5, 7, 9, 10],
   eolien: [0, 2, 3, 5, 7, 8, 10],
@@ -17,7 +11,6 @@ export const GAMMES = {
 } as const;
 export type Gamme = keyof typeof GAMMES;
 
-/** How a track plays its instrument. */
 export const JEUX = {
   tenu: "Accords tenus",
   boucle: "Boucle au tempo",
@@ -31,26 +24,19 @@ export const JEUX = {
 export type Jeu = keyof typeof JEUX;
 
 export interface Couche {
-  /** Name of the instrument's file (ins-...). */
   instrument: string;
   nom?: string;
   jeu: Jeu;
-  /** Mixer: dB, -1 to 1, and the two sends, 0 to 1. */
   gain: number;
   pan?: number;
   salle?: number;
   echo?: number;
   muet?: boolean;
-  /** Semitones from the tonic of the piece. */
   hauteur: number;
-  /** `tenu`: the steps of the scale stacked on the chord. */
   notes?: number[];
-  /** Follows the chord of the section (else it stays on the tonic). */
   suit?: boolean;
-  /** Another number, other notes. */
   motif?: number;
   densite?: number;
-  /** Length of a note, in beats. */
   longueur?: number;
   /** `pulse`: eighths, "X" strong, "x" soft, "." nothing. */
   rythme?: string;
@@ -66,16 +52,13 @@ export interface Morceau {
   nom: string;
   note?: string;
   tempo: number;
-  /** MIDI note of the tonic, around 38 (low). */
   tonique: number;
   gamme: Gamme;
   /** Step of the scale of each section's chord; it goes round. */
   accords: number[];
   sections: number;
-  /** Bars of 4 beats in a section. */
   mesures: number;
   graine: number;
-  /** When the game may play it. */
   ages: number[];
   moment: "jour" | "nuit" | "pluie";
   salle: { duree: number; sombre: number };
@@ -105,7 +88,6 @@ export function pieceProblems(p: Morceau, instruments?: ReadonlySet<string>): st
   return out;
 }
 
-/** A small seeded generator, numbers in [0, 1[. */
 export const dice = createRng;
 
 export interface PlanNote {
@@ -113,14 +95,12 @@ export interface PlanNote {
   t: number;
   dur: number;
   midi: number;
-  /** Strength, 0 to 1. */
   vel: number;
   /** Seconds to rise and to die (held notes only). */
   rise: number;
   fall: number;
 }
 
-/** One strip of the mixer. */
 export interface Strip {
   instrument: string;
   gain: number;
@@ -135,7 +115,6 @@ export interface Strip {
 export interface Plan {
   strips: Strip[];
   notes: PlanNote[];
-  /** Seconds, the last echoes not counted. */
   length: number;
   tempo: number;
   echo: { seconds: number; back: number; dark: number };
@@ -147,7 +126,6 @@ export const beatOf = (p: Morceau): number => 60 / p.tempo;
 export const lengthOf = (p: Morceau): number => p.sections * p.mesures * 4 * beatOf(p);
 export const cutHz = (v: number): number => 240 * 60 ** v;
 
-/** The note of step `d` of the scale (any octave). */
 export function stepOf(g: Gamme, d: number): number {
   const s = GAMMES[g], o = Math.floor(d / s.length);
   return 12 * o + s[d - o * s.length];
@@ -169,7 +147,6 @@ export function planOf(p: Morceau, seed = p.graine): Plan {
     const put = (t: number, dur: number, midi: number, vel: number, rise = 0, fall = 0) => {
       if (t < length && at(c.volume, t + (rise ? section / 2 : 0)) > 0.001 || rise) notes.push({ track, t: Math.max(0, t), dur, midi, vel: Math.min(1, Math.max(0.05, vel)), rise, fall });
     };
-    // a hand is never exactly on the beat
     const loose = (t: number, by = 0.014) => t + gauss() * by, dens = c.densite ?? 0.5, len = (c.longueur ?? 2) * beat;
 
     if (c.jeu === "boucle") {

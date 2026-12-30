@@ -1,7 +1,4 @@
-/**
- * The land as the scene draws it: plain arrays per square of LAND_SIDE tiles, made elsewhere (runtime/landRole.ts: making
- * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
- */
+/** The land the scene draws, per square of LAND_SIDE tiles, made off the drawing (runtime/landRole.ts). */
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import { COAT_KINDS } from "./cartoonGround.ts";
 import { plantLabel, WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
@@ -9,13 +6,11 @@ import { softLevel, terrace } from "@iso-engine/iso/view.ts";
 import { turnedName, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
-/** Tiles on a side of one square of land (a divisor of the map's CHUNK_SIZE). */
 export const LAND_SIDE = 16;
 
 /** A plant, a stone, an ore of the land: a sheet picture on one tile. */
 export interface LandThing {
   key: string;
-  /** Corner of its tile, with its own shift. */
   x: number;
   y: number;
   z: number;
@@ -38,30 +33,23 @@ export interface TownPaint {
 export interface LandSquare {
   cx: number;
   cy: number;
-  /** Level of each tile, [i * LAND_SIDE + j] for (x0 + i, y0 + j). */
   levels: Float32Array;
   /** 0xRRGGBB. */
   colors: Uint32Array;
-  /** Which land each tile is (landKinds.ts). */
   kinds: Uint8Array;
   things: LandThing[];
   low: number;
   high: number;
 }
 
-/** One number per tile, for maps and sets. */
 export const tileKey = (x: number, y: number): number => (x + 0x80000) * 0x100000 + (y + 0x80000);
 const squareOf = (v: number): number => Math.floor(v / LAND_SIDE);
-/** 0xRRGGBB as "#rrggbb". */
 export const cssColor = (rgb: number): string => `#${rgb.toString(16).padStart(6, "0")}`;
-/** A tile and the four that share a side with it. */
 const BESIDE = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]] as const;
-/** A tile, those beside it and those at its corners. */
 const AROUND = [...BESIDE, [1, 1], [-1, 1], [-1, -1], [1, -1]] as const;
 
 /** The roads laid on the land, in the turned view. */
 export interface Ways {
-  /** What the tile holds. */
   way(x: number, y: number): Way;
   /** Goes up when a road of this square of land changes. */
   wayStamp(cx: number, cy: number): number;
@@ -84,15 +72,11 @@ export class SceneLand {
   private flooded = new Set<number>();
   private coats = new Map<number, number>();
   private towns = new Map<number, TownPaint>();
-  /** The things the game stands on the land, by owner, and by square. */
   private owned = new Map<string, Omit<LandThing, "z">[]>();
   private added = new Map<number, Omit<LandThing, "z">[]>();
   /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
-  /**
-   * The turn of the view: the squares and the tiles read (`square`, `level`...) are those of the turned view; what is
-   * made, asked and changed stays in the world.
-   */
+  /** `square`, `level`... are those of the turned view; making, asking and changing stay in the world. */
   private turn = 0;
   /** The level answered while a square is not there yet. */
   unknown = 0;
@@ -103,7 +87,6 @@ export class SceneLand {
   misses = 0;
 
   constructor(private on: {
-    /** Make this square, and give it to `receive`. Asked once. */
     ask: (cx: number, cy: number) => void;
     /** The picture of this tile is out of date; `shape`: its level changed too. */
     changed: (x: number, y: number, shape: boolean) => void;
@@ -115,7 +98,6 @@ export class SceneLand {
     this.last = null;
   }
 
-  /** Null while it is being made. */
   square(cx: number, cy: number): LandSquare | null {
     const last = this.last;
     if (last && last.cx === cx && last.cy === cy) return last;
@@ -131,7 +113,6 @@ export class SceneLand {
     return null;
   }
 
-  /** Another land: nothing of this one is kept, its changes neither. */
   reset(): void {
     for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.owned, this.added, this.coats, this.towns]) kept.clear();
     this.last = null;

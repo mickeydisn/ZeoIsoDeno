@@ -26,35 +26,26 @@ import type { Grade } from "@iso-engine/game/land/gradeTypes.ts";
 const GOLD = 0xffd36b;
 /** A search of route slower than this (ms) is not made again at once: the mouse moving fast stays smooth. */
 const SLOW_SEARCH = 12, REST = 4;
-/** Where a quarter will open to the line being drawn. */
 const JOINT = 0x8fe07a;
 
 /** Why the trail cannot be laid, in words; "no_way" is ours, not a text of the rules. */
 const whyNot = (rules: Rules, st: GameSession["state"], reason: string): string => reason === "no_way" ? "Pas de chemin possible." : say(rules, reason, { n: bridgeLimit(st, rules) });
 
 export class RouteTool implements RouteHand {
-  /** Un tracé en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
   private stroke: { on: boolean; start: Point; trail: Point[] } | null = null;
   /** By default the trail follows the mouse. R: the game draws a bend, R again: the other bend. Shift held: a straight line. */
   bend: "hand" | "one" | "other" = "hand";
   straight = false;
-  /** A page's "Effacer" switch: the left button takes off, as the right one does. */
   erasing = false;
-  /** The kind of path the tool lays. */
   private kind: PathKind = "earth";
-  /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
   private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
 
-  /**
-   * Set by a page that grades its land (the land's `view.grade`): the preview then shows the earth to move.
-   * Unset: paths follow the ground as it is.
-   */
+  /** Set by a page that grades its land: the preview shows the earth to move. */
   earthworks?: WorldView["grade"];
   /** « Aplanir le terrain »: the route follows the land, and the path is laid as works (roadWorks.ts). */
   flatten = false;
   /** Set by a page that offers `flatten`: the levels of its land. */
   heights?: (s: GameSession["state"]) => Heights;
-  /** A town's or a village's ground, that no road work moves. */
   kept?: (s: GameSession["state"]) => Kept | undefined;
   private router = new FlatRouter();
   /** No new search before this time (ms); `search`: the one put off, done at the release at the latest. */
@@ -62,7 +53,6 @@ export class RouteTool implements RouteHand {
   private search: (() => void) | null = null;
   /** The bridges of the line are high: boats pass under (a page that has them, `settings.highBridge`). */
   high = false;
-  /** A line was laid and moved earth: what undoing it takes. */
   onLaid: (line: LaidLine) => void = () => {};
   private grade: Grade | null = null;
 
@@ -72,12 +62,10 @@ export class RouteTool implements RouteHand {
   /** `streets`: ruelle, rue, boulevard, offered with the stone path once the town is open. */
   constructor(private scene: GameScene, private streets: StreetWidths) {}
 
-  /** The kind of the path tile picked with the middle button: the tool lays that one. */
   pick(tile: PathTile): void {
     this.kind = kindOf(tile);
   }
 
-  /** The kind in hand, and the one a page's own buttons choose. */
   get kindInHand(): PathKind {
     return this.kind;
   }
@@ -95,7 +83,6 @@ export class RouteTool implements RouteHand {
     return rules.texts[`ui_path_${this.kind}`] ?? KIND_NAME[this.kind];
   }
 
-  /** A stroke is being drawn. */
   get drawing(): boolean {
     return !!this.stroke;
   }
@@ -107,7 +94,6 @@ export class RouteTool implements RouteHand {
     this.stroke = { on: button === 0 && !this.erasing, start: tile, trail: [tile] };
   }
 
-  /** R: by hand, a bend, the other bend. */
   turn(): void {
     this.bend = this.bend === "hand" ? "one" : this.bend === "one" ? "other" : "hand";
   }
@@ -118,7 +104,6 @@ export class RouteTool implements RouteHand {
     this.scene.draw.route(null);
   }
 
-  /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
   private routeWorld(rules: Rules, st: GameSession["state"], barred = new Set<string>()) {
     const water = (p: Point) => this.scene.land.dryTiles([p]) === false;
     const bridge = (() => {
@@ -133,12 +118,9 @@ export class RouteTool implements RouteHand {
       buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells, ...(p.grow ? { doors: openingsOf(p) ?? undefined } : {}) })),
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
-        // the monorail: a way goes under a raised line, or straight across one on the ground
         if (barred.has(tileKey(p.x, p.y)) || !this.passes(st, st, p)) return "ground_taken";
-        // no way is laid on a deposit (a belt is not a way)
         if (isRoadKind(this.kind) && isOre(this.scene.land.plantAt(p.x, p.y)?.label ?? "")) return "grade_deposit";
         const r = this.scene.land.blocked([p]);
-        // water is counted apart (log bridge); where lines are graded, the slope is the grading's matter
         return r === "water_here" || (r === "too_steep" && this.earthworks) ? null : r;
       },
       isWater: water,
@@ -186,7 +168,6 @@ export class RouteTool implements RouteHand {
     return this.kind === "stone" && st.unlocks.includes(this.streets.unlock) ? this.streets.picker.width : 1;
   }
 
-  /** The drawn line made as wide as chosen; what is built on or under water is left out of the sides. */
   private widened(route: Route, width: number, world: ReturnType<RouteTool["routeWorld"]>, shape?: Point[]): Route {
     if ((width === 1 && !shape) || route.bad.length) return route;
     const taken = new Set(world.buildings.flatMap((b) => b.cells.map((c) => tileKey(c.x, c.y))));
@@ -202,7 +183,6 @@ export class RouteTool implements RouteHand {
     const st = s.state;
     this.streets.picker.grow = { on: !st.noGrowth, set: (on) => s.dispatch({ type: "growth", on }) };
     this.streets.picker.show(this.kind === "stone" && st.unlocks.includes(this.streets.unlock));
-    // the mouse left the land (a window, the edge of the screen): what is drawn stays
     if (this.stroke && !tile) return;
     if (!this.stroke || !tile) {
       this.plan = { route: null, erase: [], key: "" };
@@ -273,7 +253,6 @@ export class RouteTool implements RouteHand {
     const bill = pathBill(st, rules, r.tiles, this.kind, (p) => world.isWater(p) || hollow.has(tileKey(p.x, p.y)), r.under.length);
     const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
     const short = lines.filter((l) => l.have < l.need), lack = short.length > 0;
-    // a free path shows no price
     const cost = lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ");
     const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
     const raised = (this.grade?.decks ?? []).filter((d) => st.decks?.[tileKey(d.x, d.y)] === undefined).length;
@@ -302,8 +281,7 @@ export class RouteTool implements RouteHand {
     if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
-    // the engine needs the whole stroke to see what a belt goes under, and to grade a line without gaps
-    // a high bridge is built at once, as without flattening
+    // The engine needs the whole stroke: what a belt goes under, and grading without gaps.
     else if (this.flattening(s.state) && !high) this.order(s, r);
     else {
       const tiles = this.earthworks ? this.line(r, s.state) : r.under.length ? r.all : r.tiles, before = s.state;
@@ -326,10 +304,7 @@ export class RouteTool implements RouteHand {
     this.onLaid({ tiles: laid, kind: this.kind, earth, road: { id: work.id, line: r.line ?? r.all, width: 2 } });
   }
 
-  /**
-   * The line crosses water, and its bridge is to be high. Rails that come to a viaduct go on from it on the same arches,
-   * asked for or not, as soon as the player knows the high bridge and has its stone; else an earth bank carries them.
-   */
+  /** Rails coming to a viaduct go on on its arches, asked or not, if the player has the high bridge and stone. */
   private lifts(rules: Rules, r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
     if (isBelt(this.kind)) return false;
     const line = this.line(r, st), tall = rules.settings.highBridge;
@@ -339,7 +314,6 @@ export class RouteTool implements RouteHand {
     return this.high && line.some(wet);
   }
 
-  /** The tiles of a route as one line (a belt, or a trail one tile wide), else the band of a wide street. */
   private line(r: Route, st: GameSession["state"]): Point[] {
     return r.under.length || this.width(st) === 1 ? r.all : r.tiles;
   }

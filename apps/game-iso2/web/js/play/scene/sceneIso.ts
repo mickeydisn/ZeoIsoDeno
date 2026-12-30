@@ -1,7 +1,6 @@
 /**
- * The iso world as the play controller sees it (`GameScene`): the page keeps what must answer at once (land, player,
- * camera) and sends the drawing to the worker as changes (`SceneClient`). No rule of the game here.
- * A place of the rules is drawn in the middle of its tile (`shift` 0.5), for the people as for the plants.
+ * `GameScene` for iso: the page keeps land, player and camera and sends the drawing to the worker.
+ * A place of the rules is drawn in the middle of its tile (`shift` 0.5).
  */
 import type { SceneItems, SceneMood as MoodShown } from "../../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";
@@ -66,28 +65,22 @@ import { sceneCamera } from "./sceneCamera.ts";
 import { AREA, AREAS, explored, lampLights, TotemRise } from "./sceneAir.ts";
 import { Underfoot } from "../land/underfoot.ts";
 
-/** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
 export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn" | "preload">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;
   models: SceneModels;
   view: SceneView;
-  /** The canvas in the window. */
   box(): { left: number; top: number; width: number; height: number };
-  /** Milliseconds. */
   now?: () => number;
 }
 
-/** Tiles round the player where the stumps are drawn. */
 const LEFT_REACH = 40;
-/** Seconds between two looks at the lamps, the weather and the stumps. */
 const SLOW = 0.5;
 
 export class SceneIso implements GameScene {
   mode: StageMode = "free";
   readonly shift = 0.5;
-  /** The beautiful effects follow the hour; without them it is not sent. */
   tellHour = false;
   /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
   sky: Sky = "normal";
@@ -104,7 +97,6 @@ export class SceneIso implements GameScene {
   private totem = new TotemRise(this.effects);
   private people = new People();
   private traders = new Traders();
-  /** The mayor who lays the streets, and the answers to his questions; `planned` is set by the page. */
   private mayor = new MayorIso();
   private plans = new MayorPlans(planOffPage(() => new Worker(new URL("../people/mayorWorker.ts", import.meta.url), { type: "module" })));
   planned: (n: number, sections: Section[]) => void = () => {};
@@ -119,12 +111,9 @@ export class SceneIso implements GameScene {
     dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
   });
   private townWait = 0;
-  /** The neighbour villages that stand in buildings. */
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
-  /** The growing buildings. */
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, growConfigs);
   private growOff = growOffPage(() => new Worker(new URL("../growing/growWorker.ts", import.meta.url), { type: "module" }));
-  /** What the player wants to take down of the building whose window is open. */
   readonly choice = new GrowChoice({
     state: () => this.state(),
     rules: () => this.rules,
@@ -134,49 +123,36 @@ export class SceneIso implements GameScene {
     layout: (config, a) => this.growings.layout(config, a),
     grow: (ask, done) => this.growOff(ask, done),
   });
-  /** The pieces of that building the ground leaves no room for. */
   readonly blocks = new GrowBlocks({
     state: () => this.state(),
     rules: () => this.rules,
     ground: (s) => this.gradedLand.view.growLand?.(s),
     grow: (ask, done) => this.growOff(ask, done),
   });
-  /** The growing building whose zones are shown, and one kind of it; set by the page. */
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
-  /** The tiles of the quarters, for the pointer. */
   private readonly quarters = new QuarterIndex();
-  /** The quarter pointed at with empty hands: it is covered in white. */
   quarterOf: (quarters: QuarterIndex) => number | null = () => null;
-  /** The routes of trade to show on the map (the tab of a trading post open); set by the page. */
   tradeOf: () => { post: number; village: string | null } | null = () => null;
-  /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
-  /** The answer of the generator, for the rules; set by the page. */
   grown: (id: number, answer: GrowAnswer) => void = () => {};
   growFailed: (id: number, units?: { kind: string; n: number }[]) => void = () => {};
-  /** Units could not be taken down: why, as a text of the rules. */
   cutFailed: (id: number, code: string, vars?: Record<string, string | number>) => void = () => {};
-  /** Units of an order that found no room. */
   growRefunded: (id: number, units: { kind: string; n: number }[]) => void = () => {};
   private middle: Point = { x: 0, y: 0 };
   private state: () => GameState | null = () => null;
   private rules: Rules | null = null;
   private shown: MoodShown = { kind: "mood", night: 0, lights: [] };
   private sentMood = "";
-  /** The line in hand. */
   private route: RouteShown | null = null;
   /** The flags toward which the quarters grow. */
   readonly flag = new GrowFlag();
   readonly station = new StationPlace();
   private net = this.newNetwork();
-  /** The buildings at work now. */
   private busy = new Set<number>();
-  /** The goods of the belts, to send with the next picture. */
   private goods: SceneItems | null = null;
   private slow = 0;
   private fogKey = "";
   private storm = false;
-  /** A tool is in hand: the mouse aims at tiles, not at pictures. */
   private tool = false;
   private now: () => number;
   private edits: LandEdits;
@@ -262,7 +238,6 @@ export class SceneIso implements GameScene {
       this.list.set("effects", this.effects.step(dt));
     }
     this.list.set("player", this.mode === "free" ? [] : [this.body.sprite()]);
-    // in a pause too: the window of the trains is used there
     const shown = this.trainsShown(), lines = this.trainLines.update(shown ? (this.state() as MonoState | null)?.mono : undefined, shown);
     for (const [owner, things] of Object.entries(lines)) this.list.set(owner, things);
     const change = this.list.flush(), mood = JSON.stringify(this.shown);
@@ -291,12 +266,10 @@ export class SceneIso implements GameScene {
     return this.effects.playing || this.body.working;
   }
 
-  /** The player does a gesture for a moment, turned to a place. */
   act(name: string, seconds: number, at?: Point): void {
     this.body.act(name, seconds, at);
   }
 
-  // ---------- the drawing ----------
 
   readonly draw: SceneDrawing = {
     frame: () => {},
@@ -387,7 +360,6 @@ export class SceneIso implements GameScene {
       this.middle = middle;
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
     }
-    // the horses of the carriers and the beasts take the ways up and the bridges as people do
     this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now, (id) => this.people.wayOf(id, now)).map((b) => lifted(b, (x, y) => this.underfoot.deck(x, y))));
     const speed = this.speed();
     this.gameNow += dt * 1000 * speed;
@@ -430,7 +402,6 @@ export class SceneIso implements GameScene {
     }
   }
 
-  /** The ways, the wires and all that runs on them, with the line in hand as it will be laid. */
   private monoAsked = false;
 
   private network(s: GameState, rules: Rules, speed: number): void {
@@ -445,7 +416,6 @@ export class SceneIso implements GameScene {
     this.edits.setLevels(owner, tiles);
   }
 
-  // ---------- the hours ----------
 
   readonly mood: SceneMood = {
     clock: (hour) => {
@@ -464,12 +434,10 @@ export class SceneIso implements GameScene {
     this.shown = { ...this.shown, explored: explored(cx, cy, seen) };
   }
 
-  /** The tile of a growing building whose picture is under a point of the window. */
   pieceAt(id: number, x: number, y: number): Point | null {
     return pieceUnder(this.parts.view, this.parts.box(), this.growings.tiles(id), x, y);
   }
 
-  /** The tile of the ground under a point of the window. */
   tileAt(x: number, y: number): Point | null {
     const box = this.parts.box();
     return this.parts.view.tileUnder(x - box.left, y - box.top);

@@ -1,17 +1,4 @@
-/*
-⚙️ Générateur de Patterns
-Étape 1 : Choisir un archétype (profil) aléatoire pondéré
-
-Étape 2 : Générer personnalité (2-3 traits)
-
-Étape 3 : LLM génère 3 à 5 objectifs du jour, influencés par le contexte (météo, événements en cours)
-
-Étape 4 : Définir des réponses aux événements (pluie, foule, nuit…)
-
-Étape 5 : LLM garde une trace mentale (journal interne) utilisé pour influencer les jours suivants
-
-
-*/
+/* Design notes of the townspeople, not built: weighted archetype, 2-3 traits, daily goals, events. */
 
 const behavior = {
   "profile": "Philosopher",
@@ -183,17 +170,13 @@ const contextManagement = {
   ],
 };
 
-/* ═══════════════════════════════════════════════════════════════
-   What runs today: a small routine by the hour of the day (no LLM).
-   CityEntity asks `planGoal` for its next walk (cityEntity.ts).
-═══════════════════════════════════════════════════════════════ */
+/* What runs today: a small routine by the hour (no LLM), `planGoal`, asked by cityEntity.ts. */
 
 export type Activity = "walking" | "visiting" | "going home" | "resting";
 
 export type Plan = {
   x: number;
   y: number;
-  /** Ticks to stay once there. */
   wait: number;
   activity: Activity;
 };
@@ -202,7 +185,6 @@ export type Routine = {
   hour: number;
   home: { x: number; y: number };
   at: { x: number; y: number };
-  /** Is there a building on the tile? (false for an unloaded one) */
   isBuilding: (x: number, y: number) => boolean;
   rng: () => number;
 };

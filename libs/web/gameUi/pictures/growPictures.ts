@@ -1,9 +1,5 @@
 /// <reference lib="dom" />
-/**
- * The picture of a growing building (`BuildDef.grows`): its own start house, grown from its config with a fixed seed
- * and drawn from the sheets of its items. Made once for a config; a new growing build needs nothing by hand. The same
- * for one kind grown in it: one whole unit of its tiles.
- */
+/** Picture of a growing building (or one of its kinds): grown with a fixed seed from its items' sheets. */
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { applySufixFilter, sufixFilter } from "@iso-engine/asset/sufix.ts";
 import { assetCellSize, assetImageCells, assetImageSrc, assetSrcPath, reducedSrcPath, type TypeAssetGroupConfig, type TypeAssetImageConfig } from "@iso-engine/asset/sheetConfig.ts";
@@ -28,7 +24,6 @@ import { growConfigs } from "../../growConfigs.ts";
 type Group = TypeAssetGroupConfig & { anchor?: [number, number] };
 type Image_ = TypeAssetImageConfig & { anchor?: [number, number] };
 
-/** Half a tile at zoom 1, and one level of an item, px. */
 const SX = 32, SY = 16, UP = 39;
 
 const json = <T>(url: string): Promise<T> => fetch(url, { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`)));
@@ -45,16 +40,12 @@ const PIECE = 2;
 /** Kinds shown as several of their tile, two by two, each with its look: their one tile alone is that of another kind. */
 const HEAPS: Record<string, number[]> = { stock: [2, 0, 0, 1] };
 
-/**
- * One whole unit of a kind, from its tiles in the config: `<Kind>Lone0…` (or look `A`, or `Line` for a passage) laid out on its width, else the
- * one tile of `<Kind>Single`. A head stands before a short piece of its hall. Empty: the config has no tile of it. Pure.
- */
+/** One unit of a kind, from `<Kind>Lone0…` tiles (or look `A`, or `Line`), else `<Kind>Single`. Pure. */
 export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
   const { names, cells } = kindCells(cfg, target);
   return layoutOf(cfg, names, cells);
 }
 
-/** The tiles of `kindLayout` and where each stands, for who wants to lay them another way (turned). Pure. */
 export function kindCells(cfg: BuildingConfig, asked: string): { names: string[]; cells: GrowCell[] } {
   // a kind that became another one is drawn as it
   const target = drawingsOf(familyOf(cfg)?.family, asked)[0];
@@ -100,7 +91,6 @@ export function kindCells(cfg: BuildingConfig, asked: string): { names: string[]
 const walks = new Map<string, boolean | null>();
 const loaded = new Map<string, BuildingConfig>();
 
-/** The configs when they are at hand without the page asking for them (the tests). */
 export function knowConfigs(all: readonly BuildingConfig[]): void {
   for (const c of all) loaded.set(c.id!, normalizeConfig(structuredClone(c)));
   walks.clear();
@@ -112,7 +102,6 @@ const openUnit = (cfg: BuildingConfig | undefined, target: string): boolean | nu
   return tiles.length ? tiles.filter((t) => t.walk).length * 2 > tiles.length : null;
 };
 
-/** The same for a config of the game; null while it is read (`arrived` is told once), or with no tile of the kind. */
 export function kindWalk(config: string, target: string, arrived: () => void): boolean | null {
   const key = `${config}:${target}`;
   if (walks.has(key)) return walks.get(key)!;
@@ -127,7 +116,6 @@ export function kindWalk(config: string, target: string, arrived: () => void): b
   return walks.get(key)!;
 }
 
-/** The start house of a growing build, as it is when nothing was grown; null while it is being read. */
 export function startLayout(def: BuildDef): LayoutTile[] | null {
   const g = def.grows;
   if (!g) return null;
@@ -206,25 +194,21 @@ async function cutParts(parts: Part[]): Promise<void> {
   }
 }
 
-/** One picture of `layoutPictures`: its tiles, and a colour laid over some of them. */
 export interface Shot {
   tiles: LayoutTile[];
   tint?: (tile: LayoutTile) => string | undefined;
 }
-/** Zoom of a picture (absent: fitted in 192 px) and whether it is made square. */
 export interface ShotSize {
   scale?: number;
   square?: boolean;
 }
 
-/** The pictures of several layouts: each sheet is opened once for all of them. */
 export async function layoutPictures(shots: readonly Shot[], size: ShotSize = {}): Promise<(string | null)[]> {
   const all = await (groups ??= json<Group[]>(ASSET_CONFIG_URL));
   const labels = new Map<string, { g: Group; image: Image_; i: number }>();
   for (const g of all) (g.images ?? []).forEach((image: Image_, i) => labels.set(image.label, { g, image, i }));
   const lists = shots.map((shot) => {
     const parts: (Part & { x: number; y: number; filter: string; tint?: string })[] = [];
-    // the far tiles first, and each pile from the ground up
     for (const t of [...shot.tiles].sort((a, b) => b.x + b.y - (a.x + a.y))) {
       for (const item of t.items) {
         const [key, filter = ""] = item.key.split("#"), m = /^(.*)_(NE|NW|SE|SW)$/.exec(key);
@@ -266,7 +250,6 @@ function compose(parts: (Part & { x: number; y: number; filter: string; tint?: s
     }
     g.drawImage(p.img!, p.x - x0, p.y - y0);
   }
-  // cut to what is drawn, in a square, standing on its bottom
   const data = g.getImageData(0, 0, whole.width, whole.height).data;
   let l = whole.width, t = whole.height, r = -1, b = -1;
   for (let y = 0; y < whole.height; y++) {
@@ -286,13 +269,11 @@ function compose(parts: (Part & { x: number; y: number; filter: string; tint?: s
 const draw = async (tiles: LayoutTile[]): Promise<string | null> => (await layoutPictures([{ tiles }]))[0];
 
 let last: Promise<unknown> = Promise.resolve();
-/** The picture of a growing build, or null while it is made; `arrived` is told once. */
 export function growPicture(def: BuildDef, arrived: () => void): string | null {
   const g = def.grows!;
   if (!pictures.has(g.config)) {
     pictures.set(g.config, null);
     startLayout(def);
-    // one house after the other
     const made = Promise.all([layouts.get(g.config)!, last.catch(() => {})]).then(([tiles]) => draw(tiles));
     last = made;
     made.then((url) => {
@@ -310,7 +291,6 @@ function makeKind(config: string, target: string): void {
   const key = `${config}:${target}`;
   if (pictures.has(key)) return;
   pictures.set(key, null);
-  // one picture after the other, so the window stays light
   const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
   const job: { told?: () => void } = {};
   coming.set(key, job);
@@ -322,7 +302,6 @@ function makeKind(config: string, target: string): void {
   }, (e) => console.warn("Piece picture not made:", e));
 }
 
-/** The picture of one kind of a growing config, or null (being made, or no tile of it); `arrived` is told once. */
 export function kindPicture(config: string, target: string, arrived: () => void): string | null {
   const key = `${config}:${target}`;
   makeKind(config, target);

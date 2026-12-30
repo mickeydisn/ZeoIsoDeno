@@ -1,10 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The patterns of the buildings' materials, computed in the shader from world position, normal and face material
- * (no texture). The material comes from the kit (voxelBuilding/model/materials.ts) through the vertex attribute `aFx`
- * (number, random number of the face, where it looks). Material 0 and preview blocks: bricks, tile rows, grain.
- * Sizes in tiles (1 tile = 3 m). A pattern fades out when a pixel is bigger than its details, so far buildings do not
- * shimmer. Each also gives a height (`wH`), lit as relief.
+ * Material patterns of the buildings, computed in the shader (`aFx`, voxelBuilding/model/materials.ts).
+ * Sizes in tiles (1 = 3 m); they fade when smaller than a pixel, so far buildings do not shimmer.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
