@@ -1,50 +1,65 @@
 ---
 name: update-mayor
-description: Use for any change to the city mayor (libs/engine/game/mayor, its configs in mayor.json) - separates the coding from the test games, which are played in one fixed round of their own.
+description: Use for any change to the city mayor (libs/engine/game/mayor, its configs in mayor.json) and for any report of a full test round - separates the coding from the test games, played in one fixed round and reported in one fixed table.
 ---
 # Update the mayor
 
 One mayor (`libs/engine/game/mayor/`, README there), several configs (`iso-config/game-rules/mayor.json`), the same
-in the game and in simulations. Work goes in four phases, in this order. **An agent does one phase, then hands back.**
+in the game and in simulations. **An agent does one phase, then hands back.**
 
 | Phase | Who | Does | Never |
 |---|---|---|---|
-| 1. Diagnose | one agent, reads only | reads the journals of the last round (`waits.ts`), names the costliest block, its cause in the code | plays a game, edits |
-| 2. Code | one agent | changes one thing: a wish, a lever or a setting, never an exception for one material, land or age | plays a test game |
-| 3. Test round | another agent, or the lead by command | plays the fixed round below, once, on code nobody is editing | edits the mayor, adds a game |
-| 4. Decide | the lead | compares with the last round: keep, undo, or go back to phase 1 with the next block | |
+| 1. Diagnose | one agent, reads only | from the last round, the costliest block and its cause; first question: why did the mayor not get out of it by himself? | plays, edits |
+| 2. Code | one agent | one general rule, a wish, a lever or a setting; never an exception for one material, land or age | plays a full game |
+| 3. Round | the lead, by command | plays the round below, once | edits the mayor, adds a game |
+| 4. Report and decide | the lead | the table below, then keep, undo, or phase 1 again | |
 
-## Phase 2: the only checks allowed while coding
-Once, at the end, under 3 minutes in all:
-- `deno task check`
-- the mayor's tests: `deno test -A --no-check --reporter=dot <files named in the task>`
-- `deno run -A --no-check agent-tools/simulations/moments.ts` (40 s) only if the choices must stay the same.
-
-The agent hands back with the code written and says "not tried in a game". It lists what the round should look at.
-Several code tasks may be gathered before one round.
+## Phase 2: checks while coding
+Once, at the end, under 3 minutes in all: `deno task check`, `deno task configs:check`, the mayor tests named in the
+task, and `agent-tools/simulations/moments.ts` only if the choices must stay the same. A script may load a save and
+advance it a few minutes. The agent says what it did not verify. Several code tasks may be gathered before one round.
 
 ## Phase 3: the round
-- The three lands: `V-E9YTBN4U` (valley), `M-A9HSJVBS` (mountain), `B-7KMPR4TWX` (seaside), in parallel, one folder per round.
-- Two sizes, chosen by the lead before it starts:
+Three lands in parallel, one folder per round: `V-E9YTBN4U` (vallee), `M-A9HSJVBS` (montagne), `B-7KMPR4TWX` (mer).
 
-| Round | From | Length | For |
-|---|---|---|---|
-| short | the save of the blocked age (`--from=<ageN.json>`) | `--minutes=60` | one fix: does the block go? |
-| long | an empty land | `--lastAge=<n>`, `--stuck=3` (days of 24 minutes with nothing new) | after several fixes: which age is reached, how fast |
+| Round | Options | For |
+|---|---|---|
+| short | `--from=<ageN.json> --minutes=60` | one fix: does the block go? |
+| full | `--stuck=3 --lastAge=6` | which age is reached, how fast |
 
-`deno run -A --no-check agent-tools/simulations/longGame.ts <land> agent-tools/reports/games/runs/<round>/<land name> --mayor=<config> --blocked=0 ...`
+`deno run -A --no-check agent-tools/simulations/longGame.ts <land> agent-tools/reports/games/runs/<round>/<name> --mayor=<config> --blocked=0 <options>`
 
-- Commit first, or note the commit: a round on code that changes meanwhile proves nothing.
-- A round is played **once**. A bad result is a result: it goes to phase 4, the test agent does not fix and replay.
-- Saves made under older rules or with ids that are gone are not used: take a new long round.
+- Commit first, and write the commit in `<round>/commit.txt`: code that changes meanwhile proves nothing.
+- Played **once**: a bad result is a result. If it does not answer the question, say so.
+- No save made under older rules: take a new full round.
 - Two configs in competition: same round, same lands, one folder per config.
 
-## Hand back of a round
-One table, one line per land: age reached and at what minute, people and idle people, what it waited for longest
-(`deno run -A --no-check agent-tools/simulations/waits.ts <folder>`), seconds of thinking. Beside it, the last round.
-Then the three costliest blocks. Delete the folders of older rounds once compared; keep only the last one.
+## Phase 4: the report of a full round
+**Every full round is reported to the user with this table, in French, always the same rows in the same order**, one
+column per city, the last round in brackets. It is printed ready to paste:
+
+`deno run -A --no-check agent-tools/simulations/roundTable.ts <round folder> [<last round folder>]`
+
+| Row | What |
+|---|---|
+| Âge atteint | and why the game ended |
+| Jours de jeu | days of 24 minutes, and minutes |
+| Temps réel | computing of the whole game, of which the mayor's thinking |
+| Arrivée à chaque âge | minute, ages 2 to 6 |
+| Habitants | at the end, of which without work |
+| Bâtiments | standing at the end |
+| Ressources de base collectées | total, then the five largest |
+| Objets fabriqués | total |
+| Actions du maire | total: orders, payments, works, things given back |
+| Quêtes et recherches | done |
+| Trains | lines, trains, goods carried |
+| Plus longue attente | what for, how long |
+
+A figure that is missing is written "–", never guessed. After the table, five lines at most: better or worse than the
+last round, the blocks he did not solve by himself (`agent-tools/simulations/waits.ts <folder>`), what comes next.
+Then delete the folders of older rounds; keep the last one.
 
 ## Pitfalls
-- One game more "to be sure" is how a task lasts an hour. If the round does not answer, say so.
-- Refused orders, idle people and a cause that says "enough" while the next workshop stands empty are the usual signs.
+- One game more "to be sure" is how a task lasts an hour.
+- Usual signs of a block: refused orders, idle people, stores full of one good, a workshop at 0 %.
 - What was tried and dropped: `documents/maire-structure.md`.

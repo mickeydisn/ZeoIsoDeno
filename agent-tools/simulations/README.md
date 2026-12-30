@@ -21,6 +21,7 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 |---|---|---|---|
 | `needs.ts` | what each research and monument takes | `needs.ts [--age=5]` | works |
 | `waits.ts` | long waits of a long game | `waits.ts <folder>` | works |
+| `roundTable.ts` | the report table of a full round | `roundTable.ts <round> [<last round>]` | works |
 | `stages.ts` | a game against its graph (writes etapes.md) | `stages.ts <folder>...` | not tried |
 | `journal.ts` | remakes the report of a cut run | `journal.ts <folder>` | not tried |
 | `gaps.ts` | long moments with nothing new | `gaps.ts [seed] [first] [last]` | needs reference games |

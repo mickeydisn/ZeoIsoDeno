@@ -12,15 +12,8 @@
 import { tradeOf } from "../../libs/engine/game/mayor/place/gates.ts";
 import { outs } from "../../libs/engine/game/rules/lookup.ts";
 import { playRules } from "../../libs/server/play/playRules.ts";
+import { buildName as buildOfName, endName, itemName as itemOfName, read, type Step, stepName } from "./journals.ts";
 
-interface Step {
-  sort: string;
-  id: string;
-  n?: number;
-  age: number;
-  t: number;
-  ecart: number;
-}
 interface Line {
   t: number;
   age: number;
@@ -60,30 +53,13 @@ const folder = Deno.args.find((a) => !a.startsWith("--"));
 if (!folder) throw new Error("waits.ts <folder> [--least=8]");
 const least = Number(Deno.args.find((a) => a.startsWith("--least="))?.slice(8) ?? 8);
 
-/** The lines of a journal file; none when it is not there, a line cut short is left out. */
-function read<T>(file: string): T[] {
-  let text = "";
-  try {
-    text = Deno.readTextFileSync(`${folder}/${file}`);
-  } catch (e) {
-    if (!(e instanceof Deno.errors.NotFound)) throw e;
-  }
-  return text.split("\n").flatMap((line) => {
-    try {
-      return line ? [JSON.parse(line) as T] : [];
-    } catch {
-      return [];
-    }
-  });
-}
-
 const rules = await playRules();
-const steps = read<Step>("etapes.jsonl"), suivi = read<Line>("suivi.jsonl").filter((l) => typeof l.hab === "number");
-const sheets = read<Sheet>("reserves.jsonl"), shops = read<Shops>("ateliers.jsonl");
-const orders = read<{ t: number; quoi: string; q: number; build: string; kind: string }>("commandes.jsonl");
+const steps = read<Step>(`${folder}/etapes.jsonl`), suivi = read<Line>(`${folder}/suivi.jsonl`).filter((l) => typeof l.hab === "number");
+const sheets = read<Sheet>(`${folder}/reserves.jsonl`), shops = read<Shops>(`${folder}/ateliers.jsonl`);
+const orders = read<{ t: number; quoi: string; q: number; build: string; kind: string }>(`${folder}/commandes.jsonl`);
 
-const itemName = (id: string) => rules.items.find((i) => i.id === id)?.name ?? id;
-const buildName = (id: string) => rules.builds.find((b) => b.id === id)?.name ?? id;
+const itemName = (id: string) => itemOfName(rules, id);
+const buildName = (id: string) => buildOfName(rules, id);
 const nearest = <T extends { t: number }>(list: T[], t: number): T | undefined => list.reduce<T | undefined>((a, b) => !a || Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, undefined);
 const most = (list: string[]): string | undefined => [...list.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0]?.[0];
 
@@ -172,13 +148,6 @@ function why(from: number, to: number, quest?: string): { item: string; verdicts
   return { item, verdicts: path.map((x, i) => i < path.length - 1 ? { item: x, from: "Ressource" as From, note: `manque ${itemName(path[i + 1])}` } : of(x, mid.cause)) };
 }
 
-const stepName = (s: Step): string => {
-  if (s.sort === "age") return `âge ${s.id}`;
-  if (s.sort === "quete") return `quête « ${rules.objectives.find((o) => o.id === s.id)?.text ?? s.id} »`;
-  if (s.sort === "recherche") return `recherche « ${rules.unlocks.find((u) => u.id === s.id)?.name ?? s.id} »`;
-  return `${buildName(s.id)}, étape ${s.n}`;
-};
-
 const rows = new Map<number, string[]>();
 const row = (age: number, from: number, to: number, step: string, quest?: string) => {
   const { item, verdicts } = why(from, to, quest), [first, ...before] = verdicts;
@@ -188,9 +157,9 @@ const row = (age: number, from: number, to: number, step: string, quest?: string
   rows.set(age, list);
   list.push(`| ${Math.round(to - from)} min | ${cell(step)} | ${cell(itemName(item))} | ${first ? cell(`${first.from} : ${first.note}`) : "—"} | ${cell(before.map((v) => `${itemName(v.item)} : ${v.from}, ${v.note}`).join(" ← ")) || "—"} | ${said ? cell(said) : "—"} |`);
 };
-for (const s of steps) if (s.ecart >= least) row(s.age - (s.sort === "age" ? 1 : 0), s.t - s.ecart, s.t, stepName(s), s.sort === "quete" ? s.id : undefined);
+for (const s of steps) if (s.ecart >= least) row(s.age - (s.sort === "age" ? 1 : 0), s.t - s.ecart, s.t, stepName(rules, s), s.sort === "quete" ? s.id : undefined);
 const end = suivi.at(-1), lastStep = steps.at(-1)?.t ?? suivi[0]?.t ?? 0;
-if (end && end.t - lastStep >= least) row(end.age, lastStep, end.t, `fin de partie (attend ${rules.objectives.find((o) => o.id === end.quete)?.text ?? end.quete ?? "le monument"})`, end.quete);
+if (end && end.t - lastStep >= least) row(end.age, lastStep, end.t, endName(rules, end.quete), end.quete);
 
 console.log(`Attentes de ${least} min ou plus, ${folder}${sheets.length && shops.length ? "" : " (dossier sans reserves.jsonl / ateliers.jsonl : moins de détail)"}`);
 for (const [age, list] of [...rows].sort((a, b) => a[0] - b[0])) {

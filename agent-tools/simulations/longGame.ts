@@ -125,6 +125,9 @@ function ride(s: GameState): void {
 }
 
 const known = new Set<string>(), asked = new Map<string, number>();
+/** The mayor and his habits, on the first line of each run. */
+let mayor: string | undefined = [flag("mayor") ?? "builder", flag("set")].filter(Boolean).join(" ");
+const sample = (p: Player) => write("matieres.jsonl", { t: min(p.s.time), age: p.s.age, hab: p.s.citizens.length, matieres: goods(p) });
 
 /** The journal: between two decisions, and while the hands of the mayor are busy with a long one. */
 function look(p: Player, b: Brain): void {
@@ -160,7 +163,7 @@ function look(p: Player, b: Brain): void {
   const work = s.placed.find((q) => !q.built && p.def(q.build).stages), o = b.know.outlook;
   const refus = Object.values(b.know.daily.note.unsure).filter((a) => a.at > lostAt).map((a) => ({ pour: a.wish, item: a.item, dit: said(a) }));
   write("suivi.jsonl", {
-    refus, pense: Math.round(b.thought * 10) / 10,
+    maire: mayor, bati: s.placed.filter((q) => q.built).length, refus, pense: Math.round(b.thought * 10) / 10,
     t: min(s.time), reel, age: s.age, hab: s.citizens.length, lits: b.know.beds(), libre: b.know.free(), quetes: s.done.length, rech: s.unlocks.length,
     quete: b.know.goals[0]?.id, depuis: min(b.know.told()), manque: b.lack, chemin: o?.path, cause: o?.links.find((l) => l.item === o.path.at(-1))?.cause,
     eteints: s.citizens.filter((z) => z.why?.code === "no_power").length, faim: s.citizens.filter((z) => z.why?.code === "hungry").length,
@@ -168,7 +171,7 @@ function look(p: Player, b: Brain): void {
     ordres: orders.map((c) => ({ t: min(c.at), quoi: c.what, pour: c.why, fait: c.done, ...(c.lack ? { manque: c.lack } : {}) })), inactif: min(s.time - acted),
     perdus: p.quarters.lost.filter((x) => x.at > lostAt).map((x) => ({ t: min(x.at), quoi: x.what })), ...(s.mono?.trains.length ? { trains: { lignes: s.mono.lines.length, trains: s.mono.trains.length, livre: { ...left } } } : {}), temps: shares(b.know.daily.note.doing), arrets: halts(p), porteurs: porters(p), metiers: jobsOf(p), chaine: chainOf(b), chantiers: Object.fromEntries([...p.quarters.owed()].filter(([id, n]) => n > p.have(id)).map(([id, n]) => [id, n - p.have(id)])),
   });
-  lostAt = s.time;
+  lostAt = s.time, mayor = undefined;
   for (const id in left) delete left[id];
   const still = s.time - last, waits = `attend ${b.know.goals[0]?.id ?? "le monument"} depuis ${min(b.know.told())} min${b.lack ? `, il manque ${b.lack}` : ""}${o ? ` ; frein ${o.path.join(" < ")} (${o.links.find((l) => l.item === o.path.at(-1))?.cause})` : ""}`;
   const shut = rules.objectives.find((q) => q.id === currentObjective(s, rules, "minute")?.id);
@@ -177,7 +180,7 @@ function look(p: Player, b: Brain): void {
   if (s.time - acted > DAY && !idle) idle = true, tell(`INACTIF le maire n'a rien commandé depuis ${min(s.time - acted)} min, ${min(s.time)} min, H${s.age}, ${b.know.free()} libres : ${waits}`);
   if (s.time - told >= TOLD) {
     told = s.time;
-    write("matieres.jsonl", { t: min(s.time), age: s.age, hab: s.citizens.length, matieres: goods(p) });
+    sample(p);
     const most = rules.items.map((i) => [i.id, p.have(i.id)] as const).filter(([, n]) => n > 0).sort((a, c) => c[1] - a[1]).slice(0, 8);
     tell(`${min(s.time)} min, H${s.age}, ${s.citizens.length} hab. (${b.know.free()} libres), ${s.done.length} quêtes, recherche ${studied(s)} % ; ${waits} ; réserves ${most.map(([id, n]) => `${id} ${n}`).join(", ")}`);
   }
@@ -206,6 +209,7 @@ const run = playthrough(rules, world, {
   stop: () => !!P && (halted || !!blocked || P.s.time - last > stuck || (!!minutes && P.s.time - begin > Number(minutes) * 60)),
 });
 const end = run.player.s;
+sample(run.player);
 Deno.writeTextFileSync(latest, JSON.stringify(checkpointOf(run.player, B!)));
 tell(`${halted ? "ARRET demandé" : blocked ? `ARRET blocage de ${blocked.item} depuis ${min(end.time - blocked.since)} min` : end.time - last > stuck ? `ARRET rien depuis ${min(end.time - last)} min` : "FIN"} à ${min(end.time)} min, H${end.age}, ${end.citizens.length} habitants, ${end.done.length} quêtes : attend ${B!.know.goals[0]?.id ?? "le monument"}, il manque ${B!.lack || "?"}`);
 Deno.writeTextFileSync(`${out}/fin.json`, JSON.stringify(checkpointOf(run.player, B!)));
