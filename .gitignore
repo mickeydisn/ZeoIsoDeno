@@ -22,3 +22,6 @@ __pycache__/
 # The saved games are part of the project (libs/server/saves): no rule above may hide one
 !iso-saves/**
 iso-saves/**/.*
+
+# Local picture archive (never committed)
+agent-tools/picture-archive/

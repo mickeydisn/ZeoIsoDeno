@@ -18,3 +18,4 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 | `building-config/looks.ts` | looks of buildings on a sheet (browser) | `building-config/looks.ts [port] [folder]` | probably useless | not tried |
 | `banana3/contact.py` | numbered contact sheets of the banana3 tiles | `banana3/contact.py <dir> <out>` | probably useless | not tried |
 | `banana3/silhouette.py` | turn of a sheet row by its silhouette | `banana3/silhouette.py <dir> <json>` | probably useless | not tried |
+| `archivePictures.py` | local picture archive of the project, never committed (`agent-tools/picture-archive/index.html`); adds only new pictures | `python3 agent-tools/pictures/archivePictures.py` | keep | works |
