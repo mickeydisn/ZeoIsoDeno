@@ -13,7 +13,8 @@ import { SETTINGS_KEY, type SettingsStore, useFirstFps } from "../../../../../..
 export const SAVE_PREFIX = "iso2.";
 
 useGamePrefix(SAVE_PREFIX);
-usePacker(packAside(() => new Worker(new URL("./packWorker.ts", import.meta.url), { type: "module" })));
+// the page is bundled into one file, so a worker's address is given whole, not beside the module that asks
+usePacker(packAside(() => new Worker(new URL("/game-iso2/js/play/saveMenu/packWorker.ts", import.meta.url), { type: "module" })));
 
 /**
  * Most pictures a second at first (the people alone never ask for more than 30, pacer.ts). The settings kept had 30, which

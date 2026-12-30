@@ -98,7 +98,7 @@ export class SceneIso implements GameScene {
   private people = new People();
   private traders = new Traders();
   private mayor = new MayorIso();
-  private plans = new MayorPlans(planOffPage(() => new Worker(new URL("../people/mayorWorker.ts", import.meta.url), { type: "module" })));
+  private plans = new MayorPlans(planOffPage(() => new Worker(new URL("/game-iso2/js/play/people/mayorWorker.ts", import.meta.url), { type: "module" })));
   planned: (n: number, sections: Section[]) => void = () => {};
   /** How fast the game goes (0: paused), and its own clock (ms): the trains and boats go by it. */
   speed: () => number = () => 1;
@@ -113,7 +113,7 @@ export class SceneIso implements GameScene {
   private townWait = 0;
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, growConfigs);
-  private growOff = growOffPage(() => new Worker(new URL("../growing/growWorker.ts", import.meta.url), { type: "module" }));
+  private growOff = growOffPage(() => new Worker(new URL("/game-iso2/js/play/growing/growWorker.ts", import.meta.url), { type: "module" }));
   readonly choice = new GrowChoice({
     state: () => this.state(),
     rules: () => this.rules,

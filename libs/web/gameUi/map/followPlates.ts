@@ -77,6 +77,8 @@ export function drawBuilt(g: Ctx, s: GameState, rules: Rules, x0: number, y0: nu
 
 /** A growing building, tile by tile: court and paths lighter, its parts in their family's colour, one outline. */
 function drawShape(g: Ctx, s: GameState, rules: Rules, p: GameState["placed"][number], color: string, x0: number, y0: number, inside: (x: number, y: number) => boolean): void {
+  // most buildings stand on other plates: their outline is not worked out for nothing
+  if (!p.cells.some((c) => inside(c.x, c.y))) return;
   const owner = p.part ? s.placed.find((q) => q.id === p.part!.of) : p, open = owner && openTiles(owner, rules), light = lighter(color);
   g.globalAlpha = p.built ? 1 : 0.55;
   for (const c of p.cells) {

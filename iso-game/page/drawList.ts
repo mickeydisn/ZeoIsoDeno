@@ -15,22 +15,31 @@ export class DrawList {
   private sent = new Map<string, string>();
   /** The very object sent: the same one again is not written out to be compared. A thing is replaced, never changed in place. */
   private last = new Map<string, SceneThing>();
+  /** The ids set or dropped since the last flush: a town holds thousands of things, few of which move from a step to the next. */
+  private touched = new Set<string>();
 
   /** All the things of one owner ("ghost", "zone", "bld"...): those of the last call that are not here go. */
   set(owner: string, things: SceneThing[]): void {
-    for (const id of this.groups.get(owner) ?? []) this.wanted.delete(id);
-    for (const thing of things) this.wanted.set(thing.id, thing);
+    for (const id of this.groups.get(owner) ?? []) this.wanted.delete(id), this.touched.add(id);
+    for (const thing of things) this.wanted.set(thing.id, thing), this.touched.add(thing.id);
     this.groups.set(owner, things.map((t) => t.id));
   }
 
   clear(): void {
+    for (const id of this.wanted.keys()) this.touched.add(id);
     this.groups.clear();
     this.wanted.clear();
   }
 
   flush(): SceneChange | null {
     const put: SceneThing[] = [], drop: string[] = [];
-    for (const [id, thing] of this.wanted) {
+    for (const id of this.touched) {
+      const thing = this.wanted.get(id);
+      if (!thing) {
+        this.last.delete(id);
+        if (this.sent.delete(id)) drop.push(id);
+        continue;
+      }
       if (this.last.get(id) === thing) continue;
       this.last.set(id, thing);
       const text = JSON.stringify(thing);
@@ -38,11 +47,7 @@ export class DrawList {
       this.sent.set(id, text);
       put.push(thing);
     }
-    for (const id of this.sent.keys()) {
-      if (this.wanted.has(id)) continue;
-      this.sent.delete(id), this.last.delete(id);
-      drop.push(id);
-    }
+    this.touched.clear();
     if (!put.length && !drop.length) return null;
     return { ...(put.length ? { put } : {}), ...(drop.length ? { drop } : {}) };
   }

@@ -33,7 +33,7 @@ export function growInWorker(): Grow {
   const waiting = new Map<string, (parts: Parts) => void>();
   return (def, done) => {
     if (!worker) {
-      worker = new Worker(new URL("./villageWorker.ts", import.meta.url), { type: "module" });
+      worker = new Worker(new URL("/game-iso2/js/play/things/villageWorker.ts", import.meta.url), { type: "module" });
       worker.onmessage = ({ data }: MessageEvent<{ id: string; parts: Parts }>) => waiting.get(data.id)?.(data.parts);
     }
     waiting.set(def.id, done);
