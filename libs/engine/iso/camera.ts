@@ -11,7 +11,12 @@ export const ZOOM_MAX = 2.5;
 export const ZOOM_NOTCH = 1.15;
 
 /** Speeds of the soft moves: the part of the way done in one second is 1 - e^-speed. */
-const FOLLOW = 9, ZOOM = 14, LEVEL = 4;
+const FOLLOW = 9, ZOOM = 14;
+/**
+ * The height is followed apart: each bump under the feet would slow the land down, then speed it up, though the player
+ * walks at one pace. So many levels up or down do not move the view; further it goes softly, without a jolt at the start.
+ */
+const SLACK = 1.5, LEVEL = 3;
 const near = (a: number, b: number, eps: number) => Math.abs(a - b) < eps;
 
 export class SceneCamera {
@@ -22,6 +27,8 @@ export class SceneCamera {
   zoomMin = ZOOM_MIN;
   private goal: { x: number; y: number; z: number } | null = null;
   private zoomGoal = 1;
+  /** Levels a second the view goes up. */
+  private rise = 0;
   /** The px that keeps its land point during a zoom; null: the middle. */
   private pin: { sx: number; sy: number } | null = null;
 
@@ -81,15 +88,25 @@ export class SceneCamera {
       this.setZoom(near(z, this.zoomGoal, 0.002) ? this.zoomGoal : z, win);
     }
     if (!this.free && this.goal) {
-      const v = this.view, g = this.goal, k = 1 - Math.exp(-FOLLOW * dt), l = 1 - Math.exp(-LEVEL * dt);
+      const v = this.view, g = this.goal, k = 1 - Math.exp(-FOLLOW * dt), z = this.rising(v.z, g.z, dt);
       const to = (a: number, b: number, part: number) => near(a, b, 0.002) ? b : a + (b - a) * part;
-      const x = to(v.x, g.x, k), y = to(v.y, g.y, k), z = to(v.z, g.z, l);
+      const x = to(v.x, g.x, k), y = to(v.y, g.y, k);
       if (x !== v.x || y !== v.y || z !== v.z) this.view = { ...v, x, y, z };
     }
     return this.view !== was;
   }
 
+  /** A spring without rebound to the nearest level that is not too far from the goal. */
+  private rising(z: number, goal: number, dt: number): number {
+    const aim = Math.max(goal - SLACK, Math.min(goal + SLACK, z)), off = z - aim;
+    if (near(off, 0, 0.002) && near(this.rise, 0, 0.02)) return this.rise = 0, aim;
+    const push = (this.rise + LEVEL * off) * dt, left = Math.exp(-LEVEL * dt);
+    this.rise = (this.rise - LEVEL * push) * left;
+    return aim + (off + push) * left;
+  }
+
   private jump(x: number, y: number, z: number): void {
+    this.rise = 0;
     this.view = { ...this.view, x, y, z };
   }
 

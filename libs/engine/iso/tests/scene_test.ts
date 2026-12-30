@@ -124,3 +124,20 @@ Deno.test("softLevel: from one tile to the next without a step", () => {
   assertEquals(softLevel(level, 3, 4), 10);
   assertAlmostEquals(softLevel(level, 3.5, 4.25), 11.25);
 });
+
+Deno.test("camera: small bumps under the player do not move the view up or down, a cliff does softly and to the end", () => {
+  const c = new SceneCamera(), win = { w: 800, h: 600 }, dt = 1 / 60;
+  c.follow(0, 0, 10);
+  for (let i = 0; i < 120; i++) c.follow(i / 10, 0, 10 + (i >> 4) % 2), c.step(dt, win);
+  assertEquals(c.view.z, 10);
+  let speed = 0, jolt = 0;
+  for (let i = 0; i < 300; i++) {
+    const was = c.view.z;
+    c.follow(12, 0, 0), c.step(dt, win);
+    const now = c.view.z - was;
+    assert(now <= 0, "it never goes back");
+    jolt = Math.max(jolt, Math.abs(now - speed)), speed = now;
+  }
+  assert(jolt < 0.03, `no jolt at the start: ${jolt}`);
+  assert(c.view.z < 2 && !c.step(dt, win), "it arrives, then rests");
+});
