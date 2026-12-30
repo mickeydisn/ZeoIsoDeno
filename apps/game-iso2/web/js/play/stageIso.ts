@@ -156,7 +156,7 @@ export class StageIso implements GameStage {
     if (this.land().prepare(eye, REACH)) this.made++;
     else this.made = TOTAL;
     if (this.spin && this.mode === "free") camera.lookAt(camera.view.x + DRIFT * dt, camera.view.y - DRIFT * dt, this.land().levelAt(Math.floor(camera.view.x), Math.floor(camera.view.y)));
-    this.scene.step(dt, this.stopped);
+    this.scene.step(dt, this.stopped, now);
     this.onStep();
     if (now - this.trimmed >= TRIM_MS) this.trimmed = now, this.land().land.trim(CHUNKS);
     if (camera.view !== this.seen) this.seen = camera.view, this.movedAt = now;

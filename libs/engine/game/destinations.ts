@@ -57,13 +57,12 @@ export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: strin
   let bestLen = Infinity;
   const near = reachable(c, from);
   for (const d of kindAmong(c.s, c.rules, near, "depot")) {
-    if (!isDepot(c, d) || freeRoom(c, self, d, item) <= 0) continue;
-    if (item !== undefined && !takes(c.rules, d, item)) continue; // a reserve set to take other things only
+    if (!isDepot(c, d)) continue;
     const len = distanceBetween(c, from, d.id);
-    if (len < bestLen) {
-      best = d;
-      bestLen = len;
-    }
+    // its room is long to count: only when it would be taken
+    if (len >= bestLen || (item !== undefined && !takes(c.rules, d, item)) || freeRoom(c, self, d, item) <= 0) continue;
+    best = d;
+    bestLen = len;
   }
   return best;
 }

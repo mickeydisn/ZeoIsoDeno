@@ -8,6 +8,7 @@ import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/pl
 import type { SceneMood, SceneSprite } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import type { Atlas } from "./atlas.ts";
+import type { Slip } from "./slip.ts";
 import { SMALL } from "./effects/pass.ts";
 import type { Trail } from "./effects/trail.ts";
 import type { GroundPictures } from "./groundPictures.ts";
@@ -75,6 +76,8 @@ export class SpritePass {
   readonly glows: Glow[] = [];
   /** Where the player's feet are in this picture; null: nobody. */
   feet: { x: number; y: number; z: number } | null = null;
+  /** The picture is made of large px, then slides by smaller ones: the player is laid apart. */
+  slip: Slip | null = null;
   /** The fires and chimneys of this picture, four numbers each (effects/pass.ts, `heats`). */
   readonly heats: number[] = [];
   /** Once the light masks are there: what the lamps light, made with the pictures of the night. */
@@ -131,6 +134,7 @@ export class SpritePass {
     this.wakeAt = Infinity;
     this.glows.length = this.heats.length = 0;
     this.feet = null;
+    if (this.slip) this.slip.body = null;
     this.who = player;
     this.roofs = list.roofs;
     this.dark = list.mood.night > 0.01;
@@ -215,6 +219,8 @@ export class SpritePass {
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (!pictures.art && screen.w * screen.h < SMALL && (x % 1 || y % 1)) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
+    const mine = s.id === this.who && this.slip;
+    if (mine) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
     // who walks by a raised deck goes under its beam, with all he carries
     const walks = this.roofs?.size && s.w === 1 && s.h === 1 && s.behind === undefined && s.depth === undefined && !s.roof && (s.move || x % 1 || y % 1) && liftAt(t, now) < 1;
     const deep = walks ? this.roofs!.depth(x, y) : x + y, under = deep > x + y;
@@ -237,6 +243,10 @@ export class SpritePass {
       const whole = !part.dx && !part.dy, depth = (under ? deep : whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;
       if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, seen);
       pictures.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, seen, whole);
+    }
+    if (mine && shown) {
+      const patch = this.jobs.patchSince(first);
+      this.jobs.who = { from: first, to: this.jobs.count, patch, on: mine.begin(patch, -pictures.snapX, -pictures.snapY) };
     }
     pictures.snapX = pictures.snapY = 0;
     if (shown && this.ground.far) {

@@ -91,7 +91,7 @@ class SceneWorker {
   private play(m: MsgOf<SceneToWorker>, drawer: SceneDrawer): void {
     switch (m.action) {
       case "size":
-        return drawer.size(m.w, m.h, m.ratio);
+        return drawer.size(m.w, m.h, m.ratio, m.finer);
       case "view":
         return drawer.look(m);
       case "scene":

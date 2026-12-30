@@ -161,7 +161,7 @@ export class TutorialView {
     this.seed = s.seed;
     const from = JSON.stringify([s.seed, s.age, tool, this.on, s.unlocks.length, s.placed.length, s.inventory, s.tools]);
     // `key` is emptied by whatever asks for a new line (card skipped, tutorial shown again...)
-    const at = performance.now(), kept = this.key && from === this.found.from && at - this.found.at < TODO_EVERY ? this.now : null;
+    const at = performance.now(), kept = this.key && from === this.found.from && (at - this.found.at < TODO_EVERY || !turns.may("todo")) ? this.now : null;
     if (!kept) this.found = { at, from };
     const t = kept ?? todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(s.seed));
     // past the last step: the tutorial is over, the line stays

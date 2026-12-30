@@ -1,7 +1,7 @@
 /** Pixel art: the small buffer the picture is made in, and when its px are halved as the view goes far. */
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { GroundPictures } from "./groundPictures.ts";
-import { type ArtWindow, artWindow, type SceneScreen } from "./screen.ts";
+import { type ArtWindow, artWindow } from "./screen.ts";
 
 /**
  * Seen from far: px of the buffer for one of the page's canvas before the cells are halved, the margin kept round it so
@@ -10,8 +10,6 @@ import { type ArtWindow, artWindow, type SceneScreen } from "./screen.ts";
 const MOST = 1, SLACK = 1.25, HARD = 1.5, STILL = 200;
 
 export class ArtZoom {
-  /** Where the window lies in the buffer of the last picture; null: no pixel art. */
-  window: ArtWindow | null = null;
   /** When a picture is wanted to halve or go back. */
   due = Infinity;
   /** How many times the px are halved; -1: not chosen yet. */
@@ -22,11 +20,11 @@ export class ArtZoom {
   constructor(private ground: GroundPictures) {}
 
   /**
-   * The screen of a picture, in the buffer. The px halve when the view goes far, once the zoom is still.
+   * Where the window lies in the buffer of a picture. The px halve when the view goes far, once the zoom is still.
    * `css`: size of the window; `ratio`: device px for one of it; `full`: px of the buffer for one at zoom 1, not halved;
    * `width`: of the page's canvas.
    */
-  screen(now: number, view: IsoView, css: { w: number; h: number }, ratio: number, full: number, width: number): SceneScreen {
+  screen(now: number, view: IsoView, css: { w: number; h: number }, ratio: number, full: number, width: number): ArtWindow {
     const { w, h } = css;
     const window = (n: number) => artWindow(view, w, h, full / 2 ** n), per = (n: number) => full / 2 ** n / view.zoom / ratio;
     if (view.zoom !== this.zoom) this.zoom = view.zoom, this.zoomedAt = now;
@@ -42,10 +40,9 @@ export class ArtZoom {
       else if (this.ground.prepare(window(n).screen)) this.halved = n;
       else this.due = 0;
     }
-    this.window = window(this.halved);
     // each px takes a whole number of the canvas's: it falls on them, not between two, or a move would blur it
-    const { from, span } = this.window, times = width / span[0], whole = Math.round(times);
-    if (whole && Math.abs(times - whole) < 0.01) this.window.from = [Math.round(from[0] * whole) / whole, Math.round(from[1] * whole) / whole];
-    return this.window.screen;
+    const at = window(this.halved), { from, span } = at, times = width / span[0], whole = Math.round(times);
+    if (whole && Math.abs(times - whole) < 0.01) at.from = [Math.round(from[0] * whole) / whole, Math.round(from[1] * whole) / whole];
+    return at;
   }
 }

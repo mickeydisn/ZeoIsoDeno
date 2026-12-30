@@ -20,7 +20,7 @@ import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { ZOOM_MAX } from "@iso-engine/iso/camera.ts";
 import { type IsoView, terrace, toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { canvasRatio, type Definition, isArt, isSquare, zoomSteps } from "@iso-game/page/definition.ts";
+import { canvasRatio, type Definition, finerThan, isArt, isSquare, zoomSteps } from "@iso-game/page/definition.ts";
 import type { Demo } from "./demo.ts";
 import { PLANNED, tempo } from "./tempo.ts";
 
@@ -100,7 +100,7 @@ export class DemoScene {
     return !!this.steps && isArt(this.definition);
   }
   private size(): void {
-    this.client.resize(innerWidth, innerHeight, this.exact ? 1 : canvasRatio(this.definition, devicePixelRatio));
+    this.client.resize(innerWidth, innerHeight, this.exact ? 1 : canvasRatio(this.definition, devicePixelRatio), this.exact ? 1 : finerThan(this.definition, devicePixelRatio));
     this.touched();
   }
 
@@ -151,7 +151,7 @@ export class DemoScene {
     const change = list.flush();
     if (change) this.client.change(change);
     this.step(now);
-    this.client.update(dt);
+    this.client.update(dt, now);
     const { view } = this.client.camera;
     if (view !== this.lastView || growings.sprites().some((s) => s.kind === "mark")) this.touched();
     this.lastView = view;

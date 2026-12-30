@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { DEFAULT_LIGHT, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { SoftRise } from "@iso-engine/iso/softRise.ts";
 import { Herd } from "./beasts/herd.ts";
 import { Clouds } from "./clouds.ts";
 import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
@@ -156,6 +157,8 @@ export class DungeonView {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600);
+  /** The steps of the ground do not shake the view. */
+  private rise = new SoftRise(1.5 * LEVEL_Z);
   private look = new THREE.Vector3();
   private zoom = 10;
   /** Where the view is going, softly. */
@@ -643,8 +646,12 @@ export class DungeonView {
 
   /** The view goes with the player. */
   private follow(dt: number): void {
-    if (this.aim) this.aim.at.copy(this.feet());
-    else this.look.lerp(this.feet(), 1 - Math.exp(-9 * dt));
+    const feet = this.feet(), { look } = this;
+    if (this.aim) this.aim.at.copy(feet), this.rise.reset();
+    else {
+      const z = this.rise.step(look.z, feet.z, dt);
+      look.lerp(feet, 1 - Math.exp(-9 * dt)).setZ(z);
+    }
     this.dirty = true;
   }
   /** One step of a mission; `at`: null as long as nobody came in. */

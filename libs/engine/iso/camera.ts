@@ -2,6 +2,7 @@
  * The free camera of the 2D game: follows the player, zooms (round the player, or at the mouse once it is free), is dragged, comes back. Pure: the page
  * calls `step` once per picture and sends `view` to the worker when it returns true.
  */
+import { SoftRise } from "./softRise.ts";
 import { turnPoint } from "./turn.ts";
 import { type IsoView, toLand, type Window2D } from "./view.ts";
 
@@ -12,11 +13,8 @@ export const ZOOM_NOTCH = 1.15;
 
 /** Speeds of the soft moves: the part of the way done in one second is 1 - e^-speed. */
 const FOLLOW = 9, ZOOM = 14;
-/**
- * The height is followed apart: each bump under the feet would slow the land down, then speed it up, though the player
- * walks at one pace. So many levels up or down do not move the view; further it goes softly, without a jolt at the start.
- */
-const SLACK = 1.5, LEVEL = 3;
+/** Levels up or down that do not move the view (SoftRise). */
+const SLACK = 1.5;
 const near = (a: number, b: number, eps: number) => Math.abs(a - b) < eps;
 
 export class SceneCamera {
@@ -27,8 +25,7 @@ export class SceneCamera {
   zoomMin = ZOOM_MIN;
   private goal: { x: number; y: number; z: number } | null = null;
   private zoomGoal = 1;
-  /** Levels a second the view goes up. */
-  private rise = 0;
+  private rise = new SoftRise(SLACK);
   /** The px that keeps its land point during a zoom; null: the middle. */
   private pin: { sx: number; sy: number } | null = null;
 
@@ -88,7 +85,7 @@ export class SceneCamera {
       this.setZoom(near(z, this.zoomGoal, 0.002) ? this.zoomGoal : z, win);
     }
     if (!this.free && this.goal) {
-      const v = this.view, g = this.goal, k = 1 - Math.exp(-FOLLOW * dt), z = this.rising(v.z, g.z, dt);
+      const v = this.view, g = this.goal, k = 1 - Math.exp(-FOLLOW * dt), z = this.rise.step(v.z, g.z, dt);
       const to = (a: number, b: number, part: number) => near(a, b, 0.002) ? b : a + (b - a) * part;
       const x = to(v.x, g.x, k), y = to(v.y, g.y, k);
       if (x !== v.x || y !== v.y || z !== v.z) this.view = { ...v, x, y, z };
@@ -96,17 +93,8 @@ export class SceneCamera {
     return this.view !== was;
   }
 
-  /** A spring without rebound to the nearest level that is not too far from the goal. */
-  private rising(z: number, goal: number, dt: number): number {
-    const aim = Math.max(goal - SLACK, Math.min(goal + SLACK, z)), off = z - aim;
-    if (near(off, 0, 0.002) && near(this.rise, 0, 0.02)) return this.rise = 0, aim;
-    const push = (this.rise + LEVEL * off) * dt, left = Math.exp(-LEVEL * dt);
-    this.rise = (this.rise - LEVEL * push) * left;
-    return aim + (off + push) * left;
-  }
-
   private jump(x: number, y: number, z: number): void {
-    this.rise = 0;
+    this.rise.reset();
     this.view = { ...this.view, x, y, z };
   }
 

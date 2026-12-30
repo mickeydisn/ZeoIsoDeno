@@ -11,30 +11,27 @@ export class SceneScreen {
   /** The land's origin (0, 0, level 0), whole canvas px. */
   readonly ox: number;
   readonly oy: number;
+  /** The zoom as the eye sees it, for what is left out when small. */
+  readonly sight: number;
   private placed: boolean;
 
-  /** `at`: pixel art, the scale and the origin are given: they do not follow the zoom of the view (`artWindow`). */
-  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number, at?: { zoom: number; ox: number; oy: number }) {
+  /** `at`: the scale and the origin are given (`artWindow`, `fineWindow`). `sight`: absent in pixel art, whose scale does not follow the zoom of the view. */
+  constructor(readonly view: IsoView, readonly w: number, readonly h: number, ratio: number, at?: { zoom: number; ox: number; oy: number; sight?: number }) {
     this.placed = !!at;
     if (at) {
-      this.zoom = at.zoom, this.ox = at.ox, this.oy = at.oy;
+      this.zoom = at.zoom, this.ox = at.ox, this.oy = at.oy, this.sight = at.sight ?? view.zoom;
       return;
     }
-    this.zoom = view.zoom * ratio;
+    this.zoom = this.sight = view.zoom * ratio;
     // the land's origin falls on a whole px: nothing trembles while the camera slides
     const o = toScreen({ ...view, zoom: this.zoom }, { w, h }, 0, 0, 0);
     this.ox = Math.round(o.sx);
     this.oy = Math.round(o.sy);
   }
 
-  /** The zoom as the eye sees it, for what is left out when small: in pixel art, the view's. */
-  get sight(): number {
-    return this.placed ? this.view.zoom : this.zoom;
-  }
-
   /** The same picture `n` times smaller. */
   smaller(n: number, ratio: number): SceneScreen {
-    return new SceneScreen(this.view, this.w / n, this.h / n, ratio / n, this.placed ? { zoom: this.zoom / n, ox: this.ox / n, oy: this.oy / n } : undefined);
+    return new SceneScreen(this.view, this.w / n, this.h / n, ratio / n, this.placed ? { zoom: this.zoom / n, ox: this.ox / n, oy: this.oy / n, sight: this.sight === this.zoom ? this.zoom / n : this.sight } : undefined);
   }
 
   /** Canvas px of a point of the land. */
@@ -86,7 +83,7 @@ export class SceneScreen {
 /** Px of the buffer are given by tens of these, so it is not made again at each step of a zoom. */
 const ROUND = 32;
 
-/** Where the window lies in the buffer of pixel art. */
+/** Where the window lies in the buffer of a picture that is enlarged. */
 export interface ArtWindow {
   screen: SceneScreen;
   /** Its top left corner and its size, px of the buffer, not whole. */
@@ -99,8 +96,14 @@ export interface ArtWindow {
  * of it, so all pieces stand at the same places from one another; what is left of a px is given to the enlargement to
  * the window of `w` x `h` px of the page.
  */
-export function artWindow(view: IsoView, w: number, h: number, zoom: number): ArtWindow {
+export function artWindow(view: IsoView, w: number, h: number, zoom: number, sight?: number): ArtWindow {
   const per = zoom / view.zoom, o = toScreen(view, { w, h }, 0, 0, 0), x = o.sx * per, y = o.sy * per, ox = Math.ceil(x) + 1, oy = Math.ceil(y) + 1;
   const span: [number, number] = [w * per, h * per], size = (v: number) => Math.ceil((v + 3) / ROUND) * ROUND;
-  return { screen: new SceneScreen(view, size(span[0]), size(span[1]), 1, { zoom, ox, oy }), from: [ox - x, oy - y], span };
+  return { screen: new SceneScreen(view, size(span[0]), size(span[1]), 1, { zoom, ox, oy, sight }), from: [ox - x, oy - y], span };
+}
+
+/** The buffer of a picture coarser than its canvas, `ratio` px for one of the page, each `finer` px of the canvas wide: it slides by whole px of the canvas. */
+export function fineWindow(view: IsoView, w: number, h: number, ratio: number, finer: number): ArtWindow {
+  const zoom = view.zoom * ratio, window = artWindow(view, w, h, zoom, zoom), [x, y] = window.from;
+  return { ...window, from: [Math.round(x * finer) / finer, Math.round(y * finer) / finer] };
 }

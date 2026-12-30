@@ -93,6 +93,7 @@ export class LandIso implements SceneLand {
     const p = this.land.plantAt(x, y, withTaken);
     return p && seen(p);
   };
+  plantsNear = (x: number, y: number, radius: number) => this.land.plantsNear(x, y, radius);
   /** Every plant stands in the middle of its tile. */
   placeOf = (p: PlantSeen): Point => ({ x: p.x + 0.5, y: p.y + 0.5 });
   oreAt = (x: number, y: number) => this.land.oreAt(x, y);
@@ -114,6 +115,7 @@ export class LandIso implements SceneLand {
 /** One land for who keeps it, whatever the map shown: each question goes to the one of the moment. */
 export const landShown = (now: () => SceneLand): SceneLand => ({
   plantAt: (x, y, withTaken) => now().plantAt(x, y, withTaken),
+  plantsNear: (x, y, radius) => now().plantsNear!(x, y, radius),
   placeOf: (plant) => now().placeOf(plant),
   oreAt: (x, y) => now().oreAt(x, y),
   dryAt: (x, y) => now().dryAt(x, y),

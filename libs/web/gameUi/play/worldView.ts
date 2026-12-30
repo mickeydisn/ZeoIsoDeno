@@ -6,6 +6,7 @@ import type { SceneLand } from "./scene.ts";
 export function worldViewOf(land: SceneLand): WorldView {
   return {
     near: (x, y, radius) => {
+      if (land.plantsNear) return land.plantsNear(x, y, radius);
       const out: { x: number; y: number; sheet: string; label: string; n?: number }[] = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
         for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {

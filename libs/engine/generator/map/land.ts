@@ -10,7 +10,7 @@ import { monoTaken } from "../../game/mono/look.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
 import { growRange, growStamp } from "../../game/growing.ts";
-import { growAt, growGround, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarterGround.ts";
+import { growAt, growGround, grownLevels, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarterGround.ts";
 import { Seen } from "../../game/seen.ts";
 import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
 import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
@@ -59,12 +59,21 @@ const SITE: Town = { id: 0, name: "", biome: "forest", x: 0, y: 0, level: 1, sto
 /** One number for chunk (cx, cy), quicker to look up than a text. */
 const chunkKey = (cx: number, cy: number) => (cx + 32768) * 65536 + cy + 32768;
 
+/** A plant or a rock of the map, taken by the game or not; `n`: the pieces of an ore. */
+export interface FoundPlant extends Point {
+  sheet: string;
+  label: string;
+  n?: number;
+}
+
 /** A chunk of the land and the corner heights already worked out in it. */
 interface Held {
   region: MapRegion;
   corners: Float32Array;
   /** The round (see `trim`) it was last read in. */
   seen: number;
+  /** What the map grew in it, row by row (`plantsNear`); made when first asked. */
+  rows?: FoundPlant[][];
 }
 
 export class GameLand {
@@ -125,7 +134,7 @@ export class GameLand {
         return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, range: (x, y) => growRange(s.placed, x, y), kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
       };
       this.view.growLand = (s) => {
-        const town = this.townTiles(s), own = growShape(s.placed).own;
+        const town = this.townTiles(s), own = grownLevels(s.placed);
         // the slopes drawn about the quarters keep nothing: another one may come on them
         return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), shown: (x, y) => this.earth[key(x, y)] ?? this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
       };
@@ -519,6 +528,30 @@ export class GameLand {
     return kind ? { x, y, sheet: kind.sheet, label: kind.label, tree: kind.tree } : null;
   }
 
+  /** Those within `radius` of a point, taken by the game or not, row by row. Asked many times a second: each chunk keeps its own. */
+  plantsNear(x: number, y: number, radius: number): FoundPlant[] {
+    const out: FoundPlant[] = [], { kept } = this.village, floor = (n: number) => Math.floor(n / CHUNK_SIZE);
+    const x0 = Math.floor(x - radius), x1 = Math.ceil(x + radius);
+    for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
+      for (let cx = floor(x0), cy = floor(ty); cx <= floor(x1); cx++) {
+        for (const p of this.rowsOf(cx, cy)[ty - cy * CHUNK_SIZE]) if (Math.hypot(p.x - x, ty - y) <= radius && !(kept.size && kept.has(key(p.x, ty)))) out.push(p);
+      }
+    }
+    return out;
+  }
+
+  private rowsOf(cx: number, cy: number): FoundPlant[][] {
+    const held = this.held(cx, cy);
+    return held.rows ??= Array.from({ length: CHUNK_SIZE }, (_, j) => {
+      const row: FoundPlant[] = [];
+      for (let i = 0; i < CHUNK_SIZE; i++) {
+        const kind = this.kinds[held.region.item[j * CHUNK_SIZE + i]], x = cx * CHUNK_SIZE + i, y = cy * CHUNK_SIZE + j;
+        if (kind) row.push({ x, y, sheet: kind.sheet, label: kind.label, n: isOre(kind.label) ? this.oreAt(x, y) : undefined });
+      }
+      return row;
+    });
+  }
+
   /** The pieces in an ore tile (undefined: the tile has none). */
   oreAt(x: number, y: number): number | undefined {
     const k = key(x, y);
@@ -561,18 +594,8 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
-    near: (x, y, radius) => {
-      const out: ReturnType<NonNullable<WorldView["near"]>> = [];
-      for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
-        for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
-          if (Math.hypot(tx - x, ty - y) > radius) continue;
-          const p = this.plantAt(tx, ty, true);
-          if (p) out.push({ x: tx, y: ty, sheet: p.sheet, label: p.label, n: isOre(p.label) ? this.oreAt(tx, ty) : undefined });
-        }
-      }
-      return out;
-    },
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "map">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
+    near: (x, y, radius) => this.plantsNear(x, y, radius),
     amount: (x, y) => this.oreAt(x, y),
     blocked: (cells) => this.blocked(cells),
     water: (tiles) => tiles.filter((t) => !this.groundOf([t]).dry),

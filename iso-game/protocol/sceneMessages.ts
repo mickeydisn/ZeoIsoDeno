@@ -70,12 +70,16 @@ export interface SceneToWorker {
   };
   /** Another land in place of the one drawn (only after a `start` with `game`): the changes of the old one go. */
   newLand: { game: GameLandWanted };
-  /** The window: size in css px and device pixels per css px. */
-  size: { w: number; h: number; ratio: number };
+  /** The window: size in css px; `ratio`: px of the canvas for one of the page; `finer`: of them, for one drawn (absent: 1). */
+  size: { w: number; h: number; ratio: number; finer?: number };
   /** What the camera shows. The page owns the camera (`SceneCamera`) and sends it when it moved. */
   view: IsoView & {
     /** Id of the player's sprite: the buildings in front of it become half transparent. */
     player?: string;
+    /** When (ms since 1970) the camera and the player were there. */
+    at?: number;
+    /** Where the player's sprite was then. */
+    who?: { x: number; y: number };
     /** The player asked for less motion: a turn of the view is shown at once. */
     calm?: boolean;
   };

@@ -38,6 +38,8 @@ export class Jobs {
   count = 0;
   /** For the lamps, of the jobs queued from now. */
   stand: Stand | null = null;
+  /** The jobs of the player, and where what is seen of him is painted too. */
+  who: { from: number; to: number; on: Ctx; patch: Patch } | null = null;
   /** Jobs of the last picture painted. */
   drawn = 0;
 
@@ -45,6 +47,7 @@ export class Jobs {
 
   clear(): void {
     this.count = 0;
+    this.who = null;
   }
 
   /** The next free job, sorted by depth (large first); in one tile the ground (rank 0) comes before what stands on it. */
@@ -75,6 +78,17 @@ export class Jobs {
     let n = 0;
     for (const o of order) if (this.jobs[o % 0x100000].image) order[n++] = o;
     this.count = n;
+  }
+
+  /** What comes before the player hides him. */
+  private hideWho(on: Ctx, screen: SceneScreen, j: Job): void {
+    const p = this.who!.patch;
+    if (j.wire || j.shape) return;
+    if (j.image ? !(j.dx < p.r && j.dx + j.dw > p.l && j.dy < p.b && j.dy + j.dh > p.t) : screen.x(j.dx + 1, j.dy) <= p.l || screen.x(j.dx, j.dy + 1) >= p.r) return;
+    on.globalCompositeOperation = "destination-out";
+    if (j.image) on.globalAlpha = j.alpha, on.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+    else on.globalAlpha = this.hills.alpha(j.dx, j.dy), this.hills.paint(on, screen, j.dx, j.dy);
+    on.globalCompositeOperation = "source-over";
   }
 
   /** What does not touch this part of the canvas is not drawn. */
@@ -126,9 +140,12 @@ export class Jobs {
       ctx.globalCompositeOperation = on ? "destination-out" : "source-over";
     };
     const order = this.order.subarray(0, this.count).sort();
-    let alpha = 1;
+    const { who } = this;
+    let alpha = 1, passed = false;
     for (let i = 0; i < order.length; i++) {
-      const j = this.jobs[order[i] % 0x100000];
+      const n = order[i] % 0x100000, j = this.jobs[n];
+      if (who && j.image && n >= who.from && n < who.to) passed = true, who.on.globalAlpha = j.alpha, who.on.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+      else if (passed) this.hideWho(who!.on, screen, j);
       hides(apart && !j.wire && !j.shape && (!j.image || j.held));
       if (j.wire) {
         if (alpha !== 1) ctx.globalAlpha = alpha = 1;

@@ -3,10 +3,10 @@ import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
 import { PALETTE, paletteIndex, paletteTable, snapColours, toOklab } from "@iso-engine/asset/pixelPalette.ts";
 import { reduceCell } from "@iso-engine/asset/pixelCells.ts";
-import { artWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
+import { artWindow, fineWindow, type SceneScreen } from "@iso-game/render/scene/screen.ts";
 import { toScreen } from "@iso-engine/iso/view.ts";
 import { TONES } from "@iso-engine/asset/isoLife/ground.ts";
-import { canvasRatio, DEFINITIONS, definitionOf, isArt, isSeen, zoomSteps } from "@iso-game/page/definition.ts";
+import { canvasRatio, DEFINITIONS, definitionOf, finerThan, isArt, isSeen, zoomSteps } from "@iso-game/page/definition.ts";
 import { assetSrcPath, reducedSrcPath, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { cellsOf, reducedFile, solidMap } from "../reduce.ts";
@@ -16,8 +16,9 @@ Deno.test("definition: five modes; on a screen of one px per point only the fine
   assertEquals(definitionOf(null).id, "fine");
   assertEquals(DEFINITIONS.filter((d) => isSeen(d, 1)).map((d) => d.id), ["mini", "extra", "light", "middle"]);
   assert(DEFINITIONS.every((d) => isSeen(d, 3)));
-  // pixel art: the canvas of the page is small too, on a fine screen as on another
-  assertEquals([1, 2, 3].map((screen) => DEFINITIONS.map((d) => canvasRatio(d, screen))), [[1, 1, 0.5, 1, 1], [1, 1.5, 0.5, 1, 2], [1, 1.5, 0.5, 1, 2]]);
+  // pixel art: the canvas of the page is small too, on a fine screen as on another; the others are as fine as the screen, for the land to slide
+  assertEquals([1, 2, 3].map((screen) => DEFINITIONS.map((d) => canvasRatio(d, screen))), [[1, 1, 1, 1, 1], [1, 1.5, 2, 2, 2], [1, 1.5, 1.5, 2, 2]]);
+  assertEquals([1, 2, 3].map((screen) => DEFINITIONS.map((d) => finerThan(d, screen))), [[1, 1, 2, 1, 1], [1, 1, 4, 2, 1], [1, 1, 3, 2, 1]]);
 });
 
 /** A sheet of one cell of 190 x 224 px, all solid, without a browser. */
@@ -75,6 +76,15 @@ Deno.test("definition: pixel art keeps its pieces at the same px from one anothe
   };
   for (let i = 0; i < 200; i++) seen.add(at(artWindow({ x: i * 0.137, y: -i * 0.071, z: i % 7 / 3, zoom: 0.4 + i * 0.013 }, 390, 844, 1 / 3).screen));
   assertEquals(seen.size, 1);
+});
+
+Deno.test("definition: a coarse picture slides by px of the screen, its pieces on whole px of its own", () => {
+  for (let i = 0; i < 100; i++) {
+    const view = { x: i * 0.119, y: i * 0.119, z: 0, zoom: 1 }, { screen, from, span } = fineWindow(view, 800, 600, 0.5, 4), o = toScreen(view, { w: 800, h: 600 }, 0, 0, 0);
+    assertEquals([screen.ox % 1, screen.oy % 1, span[0], span[1], screen.zoom, screen.sight], [0, 0, 400, 300, 0.5, 0.5]);
+    assertAlmostEquals((screen.oy - from[1]) / 0.5, o.sy, 0.26);
+    assert(from.every((v, k) => v >= 0 && v + span[k] <= [screen.w, screen.h][k]), "the window is inside the buffer");
+  }
 });
 
 Deno.test("definition: the point under a finger is the one drawn there, in px of the page", () => {

@@ -121,6 +121,8 @@ export class SceneIso implements GameScene {
   /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
   sky: Sky = "normal";
   onFrame: (dt: number) => void = () => {};
+  private works: (() => void)[] = [];
+  later = (work: () => void): void => void this.works.push(work);
   /** What the window of the trains shows, set by the page; null: closed. */
   trainsShown: () => TrainsShown | null = () => null;
   private trainLines = new TrainLines();
@@ -287,7 +289,7 @@ export class SceneIso implements GameScene {
   }
 
   /** One picture: the player walks, the controller works, then what changed is sent and the camera moves. */
-  step(dt: number, paused = false): void {
+  step(dt: number, paused = false, now = performance.now()): void {
     const { view } = this.parts;
     if (!paused) {
       if (this.mode === "player") this.move(dt);
@@ -311,7 +313,8 @@ export class SceneIso implements GameScene {
       this.changed = { hide: [], show: [], level: [], wet: [] };
     }
     view.player = this.mode === "free" ? undefined : "player";
-    view.update(dt);
+    view.update(dt, now);
+    for (const work of this.works.splice(0)) work();
   }
 
   private newNetwork(): NetworkScene {

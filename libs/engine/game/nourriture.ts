@@ -104,18 +104,24 @@ export function animalsNear(seed: number, x: number, y: number, radius: number) 
 /** The plants put in the ground, by squares of SQUARE tiles: asked at every step by every post, a walk through all of them froze a big village. */
 const SQUARE = 8;
 type Grown = { x: number; y: number; sheet: string; label: string; t: number };
-const SQUARES = new WeakMap<object, Map<string, Grown[]>>();
+/** One number for a tile, quicker to make than its text. */
+const numberOf = (x: number, y: number) => (x + 1048576) * 2097152 + y + 1048576;
+/** `planted` is replaced at each change, never written in. */
+const SQUARES = new WeakMap<object, { squares: Map<number, Grown[]>; tiles: Map<number, Grown> }>();
 
-function squaresOf(planted: NonNullable<GameState["planted"]>): Map<string, Grown[]> {
-  let map = SQUARES.get(planted);
-  if (map) return map;
-  SQUARES.set(planted, map = new Map());
+function squaresOf(planted: NonNullable<GameState["planted"]>) {
+  let of = SQUARES.get(planted);
+  if (of) return of;
+  SQUARES.set(planted, of = { squares: new Map(), tiles: new Map() });
   for (const [k, e] of Object.entries(planted)) {
-    const [x, y] = k.split(",").map(Number), at = tileKey(Math.floor(x / SQUARE), Math.floor(y / SQUARE));
-    (map.get(at) ?? map.set(at, []).get(at)!).push({ x, y, sheet: e.sheet, label: e.label, t: e.t });
+    const [x, y] = k.split(",").map(Number), at = numberOf(Math.floor(x / SQUARE), Math.floor(y / SQUARE)), grown = { x, y, sheet: e.sheet, label: e.label, t: e.t };
+    (of.squares.get(at) ?? of.squares.set(at, []).get(at)!).push(grown);
+    of.tiles.set(numberOf(x, y), grown);
   }
-  return map;
+  return of;
 }
+
+const NONE: NonNullable<GameState["planted"]> = {};
 
 /**
  * The page's world view, plus what the rules own: the plants put in the ground (once grown) and the game.
@@ -127,18 +133,20 @@ export function withFarm(view: WorldView | undefined, s: GameState): WorldView |
   const near = view.near;
   return {
     ...view,
+    map: view,
     near(x, y, radius) {
-      const planted = s.planted ?? {}, squares = squaresOf(planted), mine: Grown[] = [];
+      const { squares, tiles } = squaresOf(s.planted ?? NONE), mine: Grown[] = [];
       for (let i = Math.floor((x - radius) / SQUARE); i <= Math.floor((x + radius) / SQUARE); i++) {
-        for (let j = Math.floor((y - radius) / SQUARE); j <= Math.floor((y + radius) / SQUARE); j++) mine.push(...squares.get(tileKey(i, j)) ?? []);
+        for (let j = Math.floor((y - radius) / SQUARE); j <= Math.floor((y + radius) / SQUARE); j++) mine.push(...squares.get(numberOf(i, j)) ?? []);
       }
       if (!mine.length) return [...near(x, y, radius), ...animalsNear(s.seed, x, y, radius)];
+      const here = new Set<Grown>();
       const out = near(x, y, radius).filter((p) => {
-        const e = planted[tileKey(p.x, p.y)];
+        const e = tiles.get(numberOf(p.x, p.y));
+        if (e) here.add(e);
         return !e || e.t <= s.time; // a seed not grown yet is not a plant
       });
-      const here = new Set(out.map((p) => tileKey(p.x, p.y)));
-      for (const p of mine) if (p.t <= s.time && !here.has(tileKey(p.x, p.y)) && Math.hypot(p.x - x, p.y - y) <= radius) out.push({ x: p.x, y: p.y, sheet: p.sheet, label: p.label });
+      for (const p of mine) if (p.t <= s.time && !here.has(p) && Math.hypot(p.x - x, p.y - y) <= radius) out.push({ x: p.x, y: p.y, sheet: p.sheet, label: p.label });
       for (const a of animalsNear(s.seed, x, y, radius)) out.push(a);
       return out;
     },

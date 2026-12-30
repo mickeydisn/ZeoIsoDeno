@@ -73,9 +73,9 @@ export class SceneClient {
   }
 
   /** The window changed. Above 2 device px per px nothing more is seen: it only costs. */
-  resize(w: number, h: number, ratio: number): void {
+  resize(w: number, h: number, ratio: number, finer = 1): void {
     this.window = { w, h };
-    this.send("size", { w, h, ratio: Math.min(2, ratio) });
+    this.send("size", { w, h, ratio: Math.min(2, ratio), finer });
   }
 
   change(c: SceneChange, now = performance.now()): void {
@@ -99,14 +99,12 @@ export class SceneClient {
   /** Once per picture, after the changes: the camera moves and is sent when needed. */
   update(dt: number, now = performance.now()): void {
     const p = this.player === undefined ? undefined : this.sprites.get(this.player);
-    if (p) {
-      const at = placeAt(p, now);
-      this.camera.follow(at.x + 0.5, at.y + 0.5, softLevel(this.levelAt, at.x, at.y) + liftAt(p, now));
-    }
+    const who = p && placeAt(p, now);
+    if (p && who) this.camera.follow(who.x + 0.5, who.y + 0.5, softLevel(this.levelAt, who.x, who.y) + liftAt(p, now));
     this.camera.step(dt, this.window);
     // asked by the system, or by the player in the settings of the game
     const calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches || !!globalThis.document?.documentElement?.classList?.contains("calm");
-    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player} ${calm}`;
+    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player} ${who?.x} ${who?.y} ${calm}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
     if ((v.turn ?? 0) !== this.turnSent) {
@@ -118,7 +116,7 @@ export class SceneClient {
         this.onTurning(true);
       }
     }
-    this.send("view", { ...v, player: this.player, calm });
+    this.send("view", { ...v, player: this.player, calm, at: performance.timeOrigin + now, ...(who ? { who: { x: who.x, y: who.y } } : {}) });
   }
 
   private turned(): void {

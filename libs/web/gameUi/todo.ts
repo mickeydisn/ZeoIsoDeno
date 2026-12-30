@@ -69,7 +69,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
   const byHand = rules.harvest.some((h) => givesItem(h, item));
   // those that make it first, then those that leave it as a by-product
-  const makers = rules.builds.filter((b) => !b.tableOf && (!b.hidden || partsFor(rules, b.id).length > 0) && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
+  const makers = rules.builds.filter((b) => !b.tableOf && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet) && (!b.hidden || partsFor(rules, b.id).length > 0))
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
   const open = openBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));

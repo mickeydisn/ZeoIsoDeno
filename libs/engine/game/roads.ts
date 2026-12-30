@@ -36,8 +36,9 @@ export function paceAt(s: GameState, rules: Rules, x: number, y: number): number
 /** Pieces of `item` in the bag and in the reserves. */
 export function stockOf(s: GameState, rules: Rules, item: string): number {
   let n = count(s.inventory, item);
+  const depots = new Set(rules.builds.filter((d) => d.role === "depot").map((d) => d.id));
   for (const p of s.placed) {
-    if (!p.built || rules.builds.find((d) => d.id === p.build)?.role !== "depot") continue;
+    if (!p.built || !depots.has(p.build)) continue;
     n += p.store.find((st) => st.id === item)?.n ?? 0;
   }
   return n;

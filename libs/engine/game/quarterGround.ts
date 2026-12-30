@@ -34,9 +34,17 @@ export interface GrowShape {
   range: Map<string, Ask>;
 }
 
+const grownOf = (placed: readonly Placed[]): Placed[] => placed.filter((p) => p.grow?.grown.length);
+
+/** The level of every tile of all the grown buildings, "x,y" of the map. */
+export function grownLevels(placed: readonly Placed[]): Map<string, number> {
+  const own = new Map<string, number>();
+  for (const p of grownOf(placed)) for (const [k, level] of levelsOf(p)) own.set(k, level);
+  return own;
+}
+
 export function growShape(placed: readonly Placed[]): GrowShape {
-  const own = new Map<string, number>(), mine = placed.filter((p) => p.grow?.grown.length);
-  for (const p of mine) for (const [k, level] of levelsOf(p)) own.set(k, level);
+  const own = grownLevels(placed), mine = grownOf(placed);
   const built = builtTiles(placed), range = new Map<string, Ask>();
   for (const p of mine) {
     for (const [k, [lo, hi, move]] of asked(p)) {

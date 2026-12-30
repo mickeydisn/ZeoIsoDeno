@@ -28,7 +28,7 @@ import { initTooltips } from "../hud/tooltip.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";
-import { canvasRatio, isSquare } from "../../../../../iso-game/page/definition.ts";
+import { canvasRatio, finerThan, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./fineChoice.ts";
 import { SkyChoice } from "./skyChoice.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
@@ -106,7 +106,7 @@ async function start(): Promise<void> {
   const missing = new Set<string>();
   const curtain = new Curtain(host);
   const effects = new NiceEffects(store, (wanted) => client.send("effects", wanted));
-  const size = () => client.resize(innerWidth, innerHeight, canvasRatio(fine.now, devicePixelRatio));
+  const size = () => client.resize(innerWidth, innerHeight, canvasRatio(fine.now, devicePixelRatio), finerThan(fine.now, devicePixelRatio));
   addEventListener("resize", size);
   size();
 

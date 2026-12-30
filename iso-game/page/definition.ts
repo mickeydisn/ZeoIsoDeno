@@ -39,8 +39,19 @@ export const isArt = (d: Definition): boolean => d.scale <= 0.25;
 /** Px of the page's canvas for one side of a px of pixel art at zoom 1: enough for clean edges, the browser stretches the rest. */
 const PER_ART = 3;
 
-/** Px of the page's canvas for one of the page: a few times those of pixel art, whatever the zoom; the worker enlarges it. */
-export const canvasRatio = (d: Definition, screen: number): number => Math.min(isArt(d) ? d.ratio * PER_ART : d.ratio, screen || 1);
+/**
+ * Px of the page's canvas for one drawn, each way, when the picture is coarser than the screen: the land then slides by
+ * px of the screen. By px drawn, a walk goes 2, 0, 2, 4 px of the page. Such that a px of the canvas takes whole px of
+ * the screen, when it can. Pixel art has its own way (`PER_ART`).
+ */
+export function finerThan(d: Definition, screen: number): number {
+  const own = drawnRatio(d, screen), most = isArt(d) ? 1 : Math.floor(Math.min(2, screen || 1) / own);
+  for (let n = most; n > 1; n--) if (Number.isInteger((screen || 1) / (own * n))) return n;
+  return Math.max(1, most);
+}
+
+/** Px of the page's canvas for one of the page: a few times those drawn; the worker enlarges the picture. */
+export const canvasRatio = (d: Definition, screen: number): number => isArt(d) ? Math.min(d.ratio * PER_ART, screen || 1) : drawnRatio(d, screen) * finerThan(d, screen);
 
 /**
  * The three zooms of a phone, the farthest first: a px of the pictures takes one, two, then three px of the page. In
@@ -52,5 +63,5 @@ export const zoomSteps = (d: Definition): [number, number, number] => {
   return [own, own * 2, own * 3];
 };
 
-/** The canvas is stretched to the window: are its px to stay square? In pixel art, only when each takes whole px of the screen. */
-export const isSquare = (d: Definition, screen: number): boolean => d.scale < 1 && (!isArt(d) || Number.isInteger((screen || 1) / canvasRatio(d, screen)));
+/** The canvas is stretched to the window: are its px to stay square? Only when each takes whole px of the screen. */
+export const isSquare = (d: Definition, screen: number): boolean => d.scale < 1 && Number.isInteger((screen || 1) / canvasRatio(d, screen));

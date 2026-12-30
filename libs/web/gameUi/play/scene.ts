@@ -94,6 +94,8 @@ export interface ZoneShown {
 export interface SceneLand {
   /** The plant of a tile. Null: none, not loaded, or taken by the game (unless `withTaken`). */
   plantAt(x: number, y: number, withTaken?: boolean): PlantSeen | null;
+  /** The plants within `radius` of a point, taken by the game or not, row by row; absent: asked tile by tile. */
+  plantsNear?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string; n?: number }[];
   /** The point where a plant stands (a beast walks: where it is now). */
   placeOf(plant: PlantSeen): Point;
   /** The pieces the map put in an ore tile; undefined: no ore. */
@@ -244,6 +246,8 @@ export interface GameScene {
   readonly shift: number;
   /** Set by the controller: called every frame with the seconds gone by, before the picture is drawn. */
   onFrame: (dt: number) => void;
+  /** Does a work of `onFrame` once the picture of this frame is sent, so it is never late; absent: the controller does it at once. */
+  later?(work: () => void): void;
   /** Given by the controller at the start: the state now, or null (what the player bumps into). */
   watch(state: () => GameState | null): void;
   readonly land: SceneLand;

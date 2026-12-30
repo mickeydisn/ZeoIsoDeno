@@ -6,6 +6,7 @@
  */
 import { CUBE_SIDE, cubeAt } from "./cube.ts";
 import { context, Program, texture, type Uniform, upload } from "./glKit.ts";
+import type { Slipped } from "../slip.ts";
 import { LEVELS, PALETTE, paletteIndex, paletteTable } from "@iso-engine/asset/pixelPalette.ts";
 import { NIGHT_COLOURS } from "@iso-engine/asset/pixelNight.ts";
 
@@ -22,20 +23,41 @@ void main() {
 
 /**
  * Pixel art enlarged: each art px takes its palette colour, flat; only the device px lying across two of them mixes them.
- * `corner`, `span`: the window in the picture, art px; `grow`: device px per art px.
+ * `corner`, `span`: the window in the picture, art px; `grow`: device px per art px. `body`, `at`, `slip`: the player (slip.ts).
  */
 const ENLARGE = `
 uniform sampler2D scene, table;
 uniform vec2 corner, span, grow;
+uniform sampler2D body;
+uniform vec4 at;
+uniform vec2 slip;
 in vec2 uv;
 out vec4 color;
 vec3 art(ivec2 p) {
   ivec3 c = ivec3(texelFetch(scene, clamp(p, ivec2(0), textureSize(scene, 0) - 1), 0).rgb * ${N - 1}. + .5);
   return texelFetch(table, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).rgb;
 }
+bool seen(ivec2 p) {
+  ivec2 q = p - ivec2(at.xy);
+  return all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(at.zw))) && texelFetch(body, q, 0).a > .5;
+}
+// the land, and beside the player what lies next to him where he no longer is
+vec3 land(ivec2 p) {
+  return seen(p) ? art(p - ivec2(sign(slip))) : art(p);
+}
+vec4 his(ivec2 p) {
+  return seen(p) ? vec4(art(p), 1.) : vec4(0.);
+}
 void main() {
   vec2 p = corner + uv * span - .5, base = floor(p), w = clamp((p - base - .5) * grow + .5, 0., 1.);
   ivec2 i = ivec2(base);
+  if (at.z > 0. && all(greaterThan(p, at.xy - 2.)) && all(lessThan(p, at.xy + at.zw + 2.))) {
+    vec3 under = mix(mix(land(i), land(i + ivec2(1, 0)), w.x), mix(land(i + ivec2(0, 1)), land(i + 1), w.x), w.y);
+    p -= slip, base = floor(p), w = clamp((p - base - .5) * grow + .5, 0., 1.), i = ivec2(base);
+    vec4 him = mix(mix(his(i), his(i + ivec2(1, 0)), w.x), mix(his(i + ivec2(0, 1)), his(i + 1), w.x), w.y);
+    color = vec4(under * (1. - him.a) + him.rgb, 1.);
+    return;
+  }
   color = vec4(mix(mix(art(i), art(i + ivec2(1, 0)), w.x), mix(art(i + ivec2(0, 1)), art(i + 1), w.x), w.y), 1.);
 }`;
 
@@ -45,6 +67,7 @@ interface Card {
   program: Program;
   enlarge: Program;
   scene: WebGLTexture;
+  body: WebGLTexture;
   table: WebGLTexture;
   /** With the colours of the night. */
   night: WebGLTexture;
@@ -78,7 +101,7 @@ export class PalettePass {
   }
 
   /** Puts the window of the pixel art of `from` (`corner`, `span`, its px) over the whole of `to`, in these colours. */
-  enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, corner: [number, number], span: [number, number], night = false): void {
+  enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, corner: [number, number], span: [number, number], night = false, him: Slipped | null = null): void {
     const { width: w, height: h } = to.canvas, card = this.card;
     if (!card || card.gl.isContextLost()) {
       this.byHand(from, from.canvas.width, from.canvas.height, night);
@@ -86,16 +109,20 @@ export class PalettePass {
       to.drawImage(from.canvas, corner[0], corner[1], span[0], span[1], 0, 0, w, h);
       return;
     }
-    this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])] }, night);
+    // by whole px of the page, like the land
+    const times = w / span[0], place = (at: number, by: number, from: number) => Math.round((at + by - from) * times) / times + from - at;
+    const slip: [number, number] = him ? [place(him.x, him.dx, corner[0]), place(him.y, him.dy, corner[1])] : [0, 0];
+    if (him) upload(card.gl, card.body, him.mask);
+    this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])], at: him ? [him.x, him.y, him.mask.width, him.mask.height] : [0, 0, 0, 0], slip }, night, { body: card.body });
     to.drawImage(card.canvas, 0, 0);
   }
 
-  private run(card: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>, night: boolean): void {
+  private run(card: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>, night: boolean, more: Record<string, WebGLTexture> = {}): void {
     const { canvas, gl, scene } = card;
     const table = night ? card.night : card.table;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     upload(gl, scene, from);
-    program.draw(null, { w, h }, { scene, table }, values);
+    program.draw(null, { w, h }, { scene, table, ...more }, values);
   }
 
   private onCard(): Card {
@@ -106,7 +133,7 @@ export class PalettePass {
     program.check();
     enlarge.check();
     const scene = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
-    return { canvas, gl, program, enlarge, scene, table: this.give(gl, this.table), night: this.give(gl, this.nightTable) };
+    return { canvas, gl, program, enlarge, scene, body: texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), table: this.give(gl, this.table), night: this.give(gl, this.nightTable) };
   }
 
   /** A table on the card. */

@@ -417,19 +417,33 @@ export class PlayController implements PlayContext, GameHost {
   /** The clock moves the game on: what it tells is not the player's doing. */
   private stepping = false;
 
+  /** Seconds the clock was put off by. */
+  private owed = 0;
+  /** The game goes on by `dt` seconds of the page. True: a step was played, a long work. */
+  private clock(dt: number, s: GameSession): boolean {
+    const before = s.state, { speed } = this.screen;
+    this.stepping = true;
+    try {
+      this.pacing.play(dt, speed, (step) => s.update(step, step / speed));
+    } finally {
+      this.stepping = false;
+    }
+    return s.state !== before;
+  }
+
   /** One frame of a game played. */
   private play(dt: number, s: GameSession, rules: Rules): void {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
     scene.player.pace = paceAt(s.state, rules, Math.floor(me.x), Math.floor(me.y));
-    const before = s.state;
-    this.stepping = true;
-    try {
-      this.pacing.play(dt, screen.speed, (step) => s.update(step, step / screen.speed));
-    } finally {
-      this.stepping = false;
-    }
-    if (s.state !== before) turns.took();
+    if (scene.later) scene.later(() => {
+      this.owed += dt;
+      // not in a frame that was long already
+      if (!turns.may("clock")) return;
+      if (this.clock(this.owed, s)) turns.ended();
+      this.owed = 0;
+    });
+    else if (this.clock(dt, s)) turns.took();
     screen.frame({ dt, state: s.state, rules, free: this.free });
     scene.mood.fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     const { weather } = dayInfo(s.state, rules);

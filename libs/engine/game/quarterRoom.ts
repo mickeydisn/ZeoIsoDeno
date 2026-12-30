@@ -132,18 +132,6 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   };
 }
 
-const STAGED = new WeakMap<GrowsDef, GrowsDef>();
-/** `g` as it is paid: a monument block asks the first stage of its monument, the others are paid on its site. */
-export function stagedGrows(rules: Rules, g: GrowsDef): GrowsDef {
-  let out = STAGED.get(g);
-  if (out) return out;
-  const first = (k: GrowKind) => k.role === "monument" && k.gives?.work ? buildOf(rules, k.gives.work.build)?.stages?.[0].cost : undefined;
-  out = g.kinds.some(first) ? { ...g, kinds: g.kinds.map((k) => first(k) ? { ...k, cost: first(k)! } : k) } : g;
-  STAGED.set(g, out);
-  STAGED.set(out, out);
-  return out;
-}
-
 const isSeam = (label: string): boolean => label.startsWith("vox_ore_");
 
 /** The deposit tiles within `reach` of `at`, worked out or not: all minerals. Without `near` (a page that previews), the land says where, not what. */
@@ -194,6 +182,20 @@ export function campRefusal(s: GameState, rules: Rules, view: WorldView | undefi
   return seams.some((t) => own.has(tileKey(t.x, t.y))) ? { code: "grow_on_seam", vars: { name: def.name } } : null;
 }
 
+const DEPOSITS = new WeakMap<WorldView, Map<string, Point[]>>();
+/** The deposits `ex` digs within `reach` of `p`, worked out or not, the nearest first. The map does not change: kept from one step to the next. */
+function depositsOf(rules: Rules, view: WorldView, p: Point, reach: number, ex: ExtractorDef, build: string): Point[] {
+  const map = view.map ?? view;
+  let of = DEPOSITS.get(map);
+  if (!of) DEPOSITS.set(map, of = new Map());
+  const key = `${build}:${p.x},${p.y}:${reach}`, known = of.get(key);
+  if (known) return known;
+  const far = (t: Point) => Math.hypot(t.x - p.x, t.y - p.y);
+  const found = view.near!(p.x, p.y, Math.ceil(reach * Math.SQRT2)).filter((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) <= reach && postRule(rules, ex, t.sheet, t.label) !== undefined).map(({ x, y }) => ({ x, y })).sort((a, b) => far(a) - far(b));
+  of.set(key, found);
+  return found;
+}
+
 const SPOTS = new WeakMap<WorldView, Map<string, Point[]>>();
 /** Seconds the deposits and the water found about a quarter are kept. */
 const KEPT = 30;
@@ -213,7 +215,7 @@ export function nearSpots(s: GameState, rules: Rules, view: WorldView, p: Pick<P
   const far = (t: Point) => Math.hypot(t.x - p.x, t.y - p.y);
   let found: Point[] = [];
   if (ex) {
-    found = view.near!(p.x, p.y, Math.ceil(reach * Math.SQRT2)).filter((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) <= reach && postRule(rules, ex, t.sheet, t.label) !== undefined && s.harvested[tileKey(t.x, t.y)] === undefined).map(({ x, y }) => ({ x, y })).sort((a, b) => far(a) - far(b));
+    found = depositsOf(rules, view, p, reach, ex, build!).filter((t) => s.harvested[tileKey(t.x, t.y)] === undefined);
   } else {
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dy = -reach; dy <= reach; dy++) {

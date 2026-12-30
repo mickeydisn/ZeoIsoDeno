@@ -439,6 +439,8 @@ export interface GameState extends WorldState, LifeState {
 export interface WorldView {
   /** The plants within `radius` tiles of (x, y), alive or not (the rules skip the ones taken). */
   near?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string; n?: number }[];
+  /** The view this one was made from (`withFarm`), the same from one step to the next: for who keeps what the map says. */
+  readonly map?: WorldView;
   /** The pieces a plant of the map holds when it has its own number (an ore tile), or undefined: the rule's. */
   amount?(x: number, y: number): number | undefined;
   /** A reason (a text) when the cells cannot be built on (water, slope...), or null. */
