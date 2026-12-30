@@ -7,7 +7,7 @@ import { cartoonColor } from "./cartoonGround.ts";
 import { GroundPieces } from "./groundPieces.ts";
 import { FAR_SCALE, GroundStore, type Picture, PLANT_SIDE, PLANT_UP, roomOf } from "./groundStore.ts";
 import { cssColor, LAND_SIDE, type LandSquare, type SceneLand, tileKey, type Way, type Ways } from "./land.ts";
-import type { SceneScreen } from "./screen.ts";
+import { onPx, type SceneScreen } from "./screen.ts";
 import { type PaintLabel, SquarePainter } from "./squarePainter.ts";
 
 export { FAR_SCALE, type PaintLabel, type Picture };
@@ -67,6 +67,8 @@ export class GroundPictures implements Ways {
     return this.store.bytes;
   }
 
+  /** The picture is made of large px: every picture on whole px (`onPx`). */
+  whole = false;
   /** Pixel art, `q` px of the canvas for one at zoom 1: pictures at that size and its halves, on whole px. */
   pixelArt(q: number): void {
     this.store.pixelArt(q);
@@ -172,7 +174,7 @@ export class GroundPictures implements Ways {
   placeOf(p: Picture, screen: SceneScreen): [number, number, number, number] {
     const q = screen.zoom, [px, py] = screen.at(p.cx * LAND_SIDE, p.cy * LAND_SIDE, 0);
     const at: [number, number, number, number] = [px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale];
-    return this.store.art ? at.map(Math.round) as typeof at : at;
+    return this.whole ? at.map(onPx) as typeof at : at;
   }
   stood(p: Picture, standing: Picture["standing"]): void {
     this.store.stood(p, standing);

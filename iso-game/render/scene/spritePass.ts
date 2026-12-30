@@ -117,6 +117,11 @@ export class SpritePass {
     this.pictures.art = art;
   }
 
+  /** The picture is made of large px: every picture on whole px. */
+  set whole(whole: boolean) {
+    this.pictures.whole = whole;
+  }
+
   /** Jobs of the last picture painted. */
   get drawn(): number {
     return this.jobs.drawn;

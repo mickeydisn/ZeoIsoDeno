@@ -7,7 +7,7 @@ import { Atlas } from "./atlas.ts";
 import type { Jobs } from "./jobs.ts";
 import type { LandThing, SceneLand } from "./land.ts";
 import type { LightFaces, Stand } from "./lightFaces.ts";
-import type { SceneScreen } from "./screen.ts";
+import { onPx, type SceneScreen } from "./screen.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 
 /** Sheet px of a flat ground over the front corner of its tile (a tile is 64), and of its low edges. */
@@ -22,8 +22,10 @@ export function groundLevel(land: SceneLand, x: number, y: number, w: number, h:
 
 export class Pictures {
   readonly atlas = new Atlas(undefined, true);
-  /** Pixel art: every picture on whole px. */
+  /** Pixel art: the kept cells are halved from far. */
   art = false;
+  /** The picture is made of large px: every picture on whole px (`onPx`). */
+  whole = false;
   /** Px the sprite being drawn is moved by. In a small picture who walks goes by whole px, or his px would melt into one another a little more, a little less, at each step. */
   snapX = 0;
   snapY = 0;
@@ -72,10 +74,10 @@ export class Pictures {
     const q = screen.zoom / SHEET_SCALE, { box } = cell;
     const [ax, ay] = cellAnchor(cell.shape, w, h), X = x, Y = y;
     x += this.snapX, y += this.snapY;
-    if (this.art) {
+    if (this.whole) {
       // the whole picture moves to a whole px: its px stay those of the canvas, its strips are cut between them
       const l = x + (box.x0 - ax) * q, t = y + (box.y0 - ay) * q;
-      x += Math.round(l) - l, y += Math.round(t) - t;
+      x += onPx(l) - l, y += onPx(t) - t;
     }
     const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
     // before what is out of the picture is left: its shadow may come in
@@ -91,7 +93,7 @@ export class Pictures {
     let from = left;
     for (let i = first; i <= last; i++) {
       // whole px between two strips, or a light line would show
-      const to = i === last ? right : Math.min(right, Math.round(x + (i + 1) * half));
+      const to = i === last ? right : Math.min(right, onPx(x + (i + 1) * half));
       if (to <= from) continue;
       const a = ax + (from - x) / q, b = ax + (to - x) / q;
       if (to > 0 && from < screen.w) this.job(cell, a, b, from, to, top, bottom, depth + stripDepth(0, 0, i), alpha);
@@ -111,7 +113,7 @@ export class Pictures {
     const left = x + (box.x0 - ax) * q, right = x + (box.x1 - ax) * q, top = y + (box.y0 - ay) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return;
     // whole px between the two parts, or a light line would show
-    const cut = ay - FLOOR_PX, stands = box.y0 < cut - FLOOR_LIP, line = stands ? Math.min(bottom, Math.round(y + (cut - ay) * q)) : top;
+    const cut = ay - FLOOR_PX, stands = box.y0 < cut - FLOOR_LIP, line = stands ? Math.min(bottom, onPx(y + (cut - ay) * q)) : top;
     const part = (from: number, to: number, deep: number, rank: number, seen: number) => {
       if (to <= from) return;
       this.job(cell, box.x0, box.x1, left, right, from, to, deep, seen, rank);
@@ -156,9 +158,9 @@ export class Pictures {
     j.dy = top;
     j.dw = right - left;
     j.dh = bottom - top;
-    if (this.art) {
-      j.dx = Math.round(left), j.dy = Math.round(top);
-      j.dw = Math.round(right) - j.dx, j.dh = Math.round(bottom) - j.dy;
+    if (this.whole) {
+      j.dx = onPx(left), j.dy = onPx(top);
+      j.dw = onPx(right) - j.dx, j.dh = onPx(bottom) - j.dy;
     }
     j.alpha = alpha;
   }

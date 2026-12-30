@@ -2,6 +2,13 @@
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { type IsoView, LEVEL_PX, toScreen } from "@iso-engine/iso/view.ts";
 
+/**
+ * The px a picture lies on, where it is made of large px (pixel art and the light version): their enlargement is not
+ * smoothed, so a picture set between two px falls on one or the other by the error of the sum, and its rows would jump by
+ * one px as the view moves. A half goes up, whatever that error.
+ */
+export const onPx = (v: number): number => Math.floor(v + 0.5 + 1e-6);
+
 /** Levels above and below the view's where the land is still looked for. */
 const LEVELS = 25;
 
