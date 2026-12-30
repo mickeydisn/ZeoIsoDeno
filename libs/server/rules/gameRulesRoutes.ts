@@ -3,15 +3,15 @@
  *
  *   GET    /game-rules/api/state          -> { game: texte, rules: { nom: texte }, buildings: [nom], looks: [nom] }
  *                                            (buildings, looks : les bâtiments posables du jeu d'abord, puis ceux des éditeurs)
- *   GET    /game-rules/api/configs/:nom   -> { name, rev, value, problems }   (ETag : la rev)
- *   PUT    /game-rules/api/configs/:nom   -> corps : le JSON ; `?new=1` crée (409 s'il existe)
+ *   GET    /game-rules/api/configs/:nom   -> { name, rev, value, problems, warnings }   (ETag : la rev)
+ *   PUT    /game-rules/api/configs/:nom   -> corps : le JSON ; `?new=1` crée (409 s'il existe) ; répond avec warnings
  *   DELETE /game-rules/api/configs/:nom
  *
  * `game` (tous les âges mis ensemble, dans l'ordre de `needs`) est lu par le jeu au démarrage : ne pas changer ce champ.
  * Un âge est toujours contrôlé avec les autres : ce qui manquerait à un âge qui en dépend est refusé.
  * Écrire passe par le magasin de configs (domaine « game-rules ») : un fichier faux est refusé.
- * Le magasin refuse avec une phrase en anglais (objet inconnu...) et refuse un champ que le code ne connaît pas
- * (configHandler.ts) : la même chose par /api/config.
+ * Le magasin refuse avec une phrase en anglais (objet inconnu, valeur que le jeu ne prend pas) ; un champ que le jeu
+ * ne lit pas est gardé et seulement signalé (`warnings`, configHandler.ts).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { fail } from "../files.ts";
@@ -20,11 +20,12 @@ import { gameText } from "./gameRules.ts";
 import { configStore } from "../config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../config/http.ts";
 import { ConfigError, type ConfigStore } from "../config/store.ts";
+import { checkBeforeWrite, rulesWarnings } from "./configHandler.ts";
 import { readBuildings } from "../building/buildings.ts";
 import { plainProblem } from "../../engine/game/rulesProblems.ts";
 import { PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 
-export { checkBeforeWrite } from "./configHandler.ts";
+export { checkBeforeWrite };
 
 export const GAME_RULES_API = "/game-rules/api";
 /** Les bâtiments posables du jeu (plans et aspects), pris dans le code : ce n'est pas un domaine du magasin. */
@@ -60,8 +61,9 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const entry = await store.read("game-rules", name);
     if (!entry) return fail(ctx, 404, `${name}.json not found`);
     ctx.response.headers.set("ETag", `"${entry.rev}"`);
-    const { problems, value } = checkPhases(await readPhases(store));
-    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => plainProblem(p, value)) };
+    const files = await readPhases(store);
+    const { problems, value } = checkPhases(files);
+    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => plainProblem(p, value)), warnings: rulesWarnings(files) };
   });
 
   if (readOnly) return;
@@ -78,7 +80,8 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
       }
       const create = ctx.request.url.searchParams.has("new");
       const result = await store.write("game-rules", name, body, { create, expect: create ? undefined : ifMatch(ctx), by: writerOf(ctx) });
-      ctx.response.body = { saved: name, changed: result.changed, rev: result.entry.rev, value: result.entry.value };
+      const warnings = rulesWarnings(await readPhases(store));
+      ctx.response.body = { saved: name, changed: result.changed, rev: result.entry.rev, value: result.entry.value, warnings };
     } catch (error) {
       answerStoreError(ctx, error);
     }

@@ -1,6 +1,6 @@
 /**
  * Le magasin des règles, sur un dossier temporaire (jamais le vrai iso-config) :
- * lecture, enregistrement, refus en clair, champ inconnu protégé, 409, création, suppression.
+ * lecture, enregistrement, refus en clair, champ non lu gardé et signalé, 409, création, suppression.
  *
  *   deno test -A apps/game-rules/tests/configFiles_test.ts
  */
@@ -82,14 +82,54 @@ Deno.test("refus : un objet inconnu dans un coût, dit en clair", async () => {
   assertEquals(await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`), rulesText);
 });
 
-Deno.test("refus : un champ que le code ne connaît pas serait effacé, on le dit", async () => {
+Deno.test("un champ que le jeu ne lit pas : gardé, et signalé", async () => {
   await using t = await sandbox();
   const got = await t.call("/configs/essai");
+  assertEquals(got.body.warnings, []);
   const v = structuredClone(got.body.value);
   v.builds[0].futur = { a: 1 };
   const res = await t.put("essai", v, got.body.rev);
+  assertEquals(res.status, 200);
+  assertEquals(res.body.value.builds[0].futur, { a: 1 });
+  assertEquals(res.body.warnings.length, 1);
+  assertStringIncludes(res.body.warnings[0], "builds[].futur");
+  assertEquals((await t.call("/configs/essai")).body.warnings, res.body.warnings);
+});
+
+Deno.test("refus : une valeur que le jeu ne prend pas, à un endroit qu'il lit ailleurs", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const v = structuredClone(got.body.value);
+  v.builds[0].shop = "cafe";
+  v.builds[1].shop = "boulangerie";
+  const res = await t.put("essai", v, got.body.rev);
   assertEquals(res.status, 400);
-  assertStringIncludes(res.body.error, "builds[0].futur");
+  assertStringIncludes(res.body.error, "builds[1].shop");
+});
+
+Deno.test("les vraies règles, copiées : relire et enregistrer ne change pas un octet", async () => {
+  await using t = await sandbox();
+  await t.store.remove("game-rules", "essai");
+  const dir = `${t.root}/iso-config/game-rules`;
+  const source = new URL("../../../iso-config/game-rules/", import.meta.url);
+  const names: string[] = [];
+  for await (const e of Deno.readDir(source)) {
+    await Deno.copyFile(new URL(e.name, source), `${dir}/${e.name}`);
+    names.push(e.name.replace(".json", ""));
+  }
+  for (const name of names.sort()) {
+    const before = await Deno.readTextFile(`${dir}/${name}.json`);
+    const got = await t.call(`/configs/${name}`);
+    const res = await t.put(name, got.body.value, got.body.rev);
+    assertEquals(res.status, 200, res.body.error);
+    assertEquals(res.body.changed, false, name);
+    assertEquals(await Deno.readTextFile(`${dir}/${name}.json`), before);
+    // written again from nothing: the same bytes
+    const copy = await t.put(`copy_${name}`, got.body.value, undefined, "?new=1");
+    assertEquals(copy.status, 200, copy.body.error);
+    assertEquals(await Deno.readTextFile(`${dir}/copy_${name}.json`), before);
+    await t.store.remove("game-rules", `copy_${name}`);
+  }
 });
 
 Deno.test("409 si la rev a changé ; création ?new=1 ; 409 si le fichier existe ; suppression", async () => {
@@ -140,9 +180,6 @@ Deno.test("le magasin contrôle les âges ensemble, quel que soit le chemin (PUT
   assertEquals(bad.status, 400);
   assertStringIncludes(bad.body.error, "Save refused");
   assertStringIncludes(bad.body.error, '"fantome"');
-  const lost = JSON.parse(rulesText);
-  lost.builds[0].futur = 1;
-  assertStringIncludes((await call("essai", { method: "PUT", body: JSON.stringify(lost) })).body.error, "builds[0].futur");
   assertEquals(await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`), rulesText);
   // supprimer un âge dont un autre dépend
   await t.store.write("game-rules", "suite", { version: 1, needs: ["essai"], items: [{ id: "perle", name: "Perle", stack: 20 }] });

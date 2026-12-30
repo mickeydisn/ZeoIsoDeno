@@ -36,9 +36,9 @@ export function locateIssue(i: BalanceIssue, doc: Doc): Where {
   return { section: i.section, index: idx >= 0 ? idx : undefined };
 }
 
-export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; doc: Doc; problemDoc: Doc; go: (w: Where, doc: Doc) => void }): void {
+export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; doc: Doc; problemDoc: Doc; ignored: string[]; go: (w: Where, doc: Doc) => void }): void {
   const count = o.problems.length;
-  box.querySelector("#issueCount")!.textContent = `${count} to fix · ${o.warnings.length} to check`;
+  box.querySelector("#issueCount")!.textContent = `${count} to fix · ${o.warnings.length + o.ignored.length} to check`;
   box.querySelector("#issueCount")!.classList.toggle("has-errors", count > 0);
   const list = box.querySelector("#issueList")!;
   list.replaceChildren();
@@ -50,5 +50,6 @@ export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings
     list.append(h("li", { class: "warn" },
       h("button", { type: "button", class: "link", onclick: () => o.go(locateIssue(w, o.doc), o.doc) }, h("span", { class: "tag" }, "To check"), englishWarning(w.text))));
   }
+  for (const text of o.ignored) list.append(h("li", { class: "warn" }, h("span", { class: "tag" }, "Not read"), text));
   if (!list.children.length) list.append(h("li", { class: "ok" }, "All good: nothing to fix."));
 }

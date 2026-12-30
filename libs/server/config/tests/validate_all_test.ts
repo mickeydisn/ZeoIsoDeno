@@ -1,22 +1,33 @@
 /** Every config of iso-config/ passes its domain's checker (also: deno task configs:check). */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigStore } from "../store.ts";
-import { type ConfigProblem, validateAll } from "../validateAll.ts";
+import { configWarnings, validateAll } from "../validateAll.ts";
 
-/** Files known to be wrong, with what is wrong: fix them, then remove their line. */
-const KNOWN: Record<string, RegExp> = {
-  // the age files give `gives.work.speed`, which the rules reader does not read: the editor refuses to save them
-  "iso-config/game-rules": /would erase them: (builds\[\d+\]\.grows\.kinds\[\d+\]\.gives\.work\.speed(, |….)?)+\.?$/,
-};
+Deno.test("configs: every file on disk is valid", async () => {
+  assertEquals(await validateAll(), [], "invalid configs: see deno task configs:check");
+});
 
-const known = (p: ConfigProblem) => KNOWN[p.config]?.test(p.error) ?? false;
-
-Deno.test("configs: every file on disk is valid, but the known ones", async () => {
-  const problems = await validateAll();
-  assertEquals(problems.filter((p) => !known(p)), [], "invalid configs: see deno task configs:check");
-  const fixed = Object.keys(KNOWN).filter((c) => !problems.some((p) => p.config === c && known(p)));
-  assertEquals(fixed, [], "fixed: remove these from KNOWN");
+Deno.test("configs: a field of the rules the game does not read is a warning, a wrong value a problem", async () => {
+  const root = await Deno.makeTempDir({ prefix: "validate-rules-" });
+  try {
+    const dir = `${root}/iso-config/game-rules`;
+    await Deno.mkdir(dir, { recursive: true });
+    const source = new URL("../../../../iso-config/game-rules/", import.meta.url);
+    for await (const e of Deno.readDir(source)) await Deno.copyFile(new URL(e.name, source), `${dir}/${e.name}`);
+    const store = new ConfigStore(root, CONFIG_HANDLERS);
+    const path = `${dir}/age1_prehistoire.json`;
+    const rules = JSON.parse(await Deno.readTextFile(path));
+    rules.builds[0].futur = 1;
+    await Deno.writeTextFile(path, JSON.stringify(rules));
+    assertEquals(await validateAll(store), []);
+    assert((await configWarnings(store)).some((w) => w.error.includes("builds[].futur")));
+    rules.builds[0].cost = [{ id: "fantome", n: 1 }];
+    await Deno.writeTextFile(path, JSON.stringify(rules));
+    assertStringIncludes((await validateAll(store))[0].error, "fantome");
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
 });
 
 Deno.test("configs: validateAll reports bad files of the domains, and writes nothing", async () => {

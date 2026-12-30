@@ -12,7 +12,7 @@ import { itemName, shownSources } from "./context.ts";
 import { checkField, field, numberField, selectField, textField } from "./fields.ts";
 import { iconImg } from "./itemIcons.ts";
 import { fixed, num, SETTINGS } from "./labels.ts";
-import { ROLES, roleLabel } from "./schema.ts";
+import { choicesAt, roleLabel } from "./schema.ts";
 import { moreFields, objectFields } from "./valueEditor.ts";
 import { itemSelect, stackEditor } from "./stackEditor.ts";
 
@@ -145,7 +145,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
   const parts: (Node | null)[] = [
     field("Name", textField(ctx, r, "name")),
     field("Id", textField(ctx, r, "id", { readonly: true }), "Cannot change after creation."),
-    field("Role", selectField(ctx, r, "role", ROLES, { rerender: true }), "What it is for in the game."),
+    field("Role", selectField(ctx, r, "role", choicesAt(ctx.game, ["builds", "[]", "role"], "role")!, { rerender: true }), "What it is for in the game."),
     field("Building plan", selectField(ctx, r, "building", names(ctx.server.buildings)), "Its shape (building editor)."),
     field("Look", selectField(ctx, r, "look", names(ctx.server.looks)), "Its colours and models."),
     h("div", { class: "field-row" },

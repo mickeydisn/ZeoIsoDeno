@@ -7,7 +7,7 @@ import { h } from "../../../../libs/web/dom.ts";
 import type { Ctx } from "./context.ts";
 import { checkField, field, numberField, selectField, textField } from "./fields.ts";
 import {
-  blankFor, conditionOf, CONDITIONS, enumOf, examplesAt, fieldsAt, isDict, isObj, isStackList, type Json, labelOf, newCondition, type Obj,
+  blankFor, choicesAt, conditionOf, CONDITIONS, examplesAt, fieldsAt, isDict, isObj, isStackList, type Json, labelOf, newCondition, type Obj,
   type RefKind, refOf, refOptions,
 } from "./schema.ts";
 import { stackEditor } from "./stackEditor.ts";
@@ -101,7 +101,7 @@ function plainControl(ctx: Ctx, holder: Holder, key: string, path: string[], val
   if (typeof value === "boolean") return checkField(ctx, "Yes", value, (on) => (holder[key] = on));
   if (typeof value === "number") return numberField(ctx, holder, key, { step: 0.01 });
   if (typeof value === "string") {
-    const words = enumOf(name, value);
+    const words = choicesAt(ctx.game, path, name);
     if (words) return selectField(ctx, holder, key, words);
     const ref = refOf(name, value, holder);
     if (ref) return selectField(ctx, holder, key, options(ctx, ref));
@@ -112,7 +112,7 @@ function plainControl(ctx: Ctx, holder: Holder, key: string, path: string[], val
     const ref = refOf(name, value);
     if (ref) return scalarList(ctx, value, path, options(ctx, ref));
     const inside = [...value, ...examples.filter(Array.isArray).flat()];
-    return inside.some((x) => x && typeof x === "object") ? cardList(ctx, value, path) : scalarList(ctx, value, path, null);
+    return inside.some((x) => x && typeof x === "object") ? cardList(ctx, value, path) : scalarList(ctx, value, path, choicesAt(ctx.game, [...path, "[]"], name));
   }
   if (isObj(value)) return isDict(path) ? dictFields(ctx, value, path) : h("div", { class: "sub-card" }, objectFields(ctx, value, path));
   return h("span", { class: "hint" }, "None");

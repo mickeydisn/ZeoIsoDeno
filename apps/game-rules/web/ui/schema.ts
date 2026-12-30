@@ -5,7 +5,7 @@
  * per field, the generic editor (valueEditor.ts) reads the shape from the data itself: the values found
  * at the same place in every age (`examplesAt`) say which fields exist, of what kind, and which ones
  * every entry has. On top of that, a few names are known: a field called `item` points to an item,
- * `build` to a building, `needs` to a research... (`refOf`), and some take one of a few words (`enumOf`).
+ * `build` to a building, `needs` to a research... (`refOf`), and some take one of a few words (`choicesAt`).
  *
  * Paths: the keys from the top of the file, with "[]" for "any entry of this list" and "*" for
  * "any value of this dictionary":
@@ -76,7 +76,7 @@ export type RefKind = "item" | "choice" | "build" | "unlock" | "recipe" | "objec
 /** Fields that name one thing of another list (only when the value is a word: `skills[].build` is a number). */
 const REF_FIELDS: Record<string, RefKind> = {
   item: "item", fixed: "item", saves: "item",
-  build: "build", of: "build",
+  build: "build", of: "build", countsAs: "build",
   unlock: "unlock", needs: "unlock", needsBuilds: "build", group: "unlock",
   recipe: "recipe",
   next: "objective", past: "objective",
@@ -86,7 +86,7 @@ const REF_FIELDS: Record<string, RefKind> = {
 };
 /** Lists of words that name things. */
 const REF_LISTS: Record<string, RefKind> = {
-  foods: "item", ores: "item", items: "item",
+  foods: "item", ores: "item", items: "item", accepts: "item", archive: "item", tools: "item",
   builds: "build", needsBuilds: "build", upgrades: "build", reconvert: "build", only: "build",
   needs: "unlock", group: "unlock", plans: "unlock",
 };
@@ -159,15 +159,23 @@ export const LINES: [string, string][] = [
 ];
 export const lineLabel = (l: string) => LINES.find((x) => x[0] === l)?.[1].split(" (")[0] ?? l;
 
-const ENUMS: Record<string, [string, string][]> = {
-  role: ROLES,
-  line: LINES,
-  grid: [["steam", "Steam"], ["electric", "Electric"]],
-  family: [["axe", "Axe"], ["pickaxe", "Pickaxe"], ["knife", "Knife"], ["hammer", "Hammer"], ["shovel", "Shovel"]],
-  shop: [["cafe", "Café"], ["news", "Newspaper"], ["theatre", "Theatre"]],
+/** Fields that take one of a few words: the words are those the rules hold at the same place. */
+const WORD_FIELDS = new Set(["role", "line", "grid", "family", "shop", "dweller", "on", "for", "asks", "does", "ground", "near", "way", "bias", "deco", "branch", "opens", "size", "kind"]);
+/** The words the page has a label for, at the places they belong to (offered even when no entry uses them yet). */
+const WORDS: Record<string, [string, string][]> = {
+  "builds.[].role": ROLES,
+  "objectives.[].line": LINES,
+  "builds.[].power.grid": [["steam", "Steam"], ["electric", "Electric"]],
+  "items.[].use.family": [["axe", "Axe"], ["pickaxe", "Pickaxe"], ["knife", "Knife"], ["hammer", "Hammer"], ["shovel", "Shovel"]],
+  "builds.[].shop": [["cafe", "Café"], ["news", "Newspaper"], ["theatre", "Theatre"]],
 };
-/** The few words a field may take, or null (free text). */
-export const enumOf = (key: string, value: unknown): [string, string][] | null => (typeof value === "string" ? ENUMS[key] ?? null : null);
+/** The words the field `name` at `path` may take, or null (free text). */
+export function choicesAt(game: unknown, path: readonly string[], name: string): [string, string][] | null {
+  if (!WORD_FIELDS.has(name)) return null;
+  const out = new Map(WORDS[path.join(".")] ?? []);
+  for (const v of examplesAt(game, path)) if (typeof v === "string" && !out.has(v)) out.set(v, v);
+  return out.size ? [...out] : null;
+}
 
 // ---------- conditions (objectives `when`, research `auto`) ----------
 
@@ -263,15 +271,6 @@ export function labelOf(key: string): string {
   if (LABELS[key]) return LABELS[key];
   const words = key.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** A new value for a field added by hand: like the example, but with nothing in its lists. */
-export function freshLike(example: Json): Json {
-  if (Array.isArray(example)) return [];
-  if (isObj(example)) return clone(example);
-  if (example === null) return null;
-  if (typeof example === "string") return "";
-  return example;
 }
 
 /** One short line for a value, for the tables of the generic sections. */

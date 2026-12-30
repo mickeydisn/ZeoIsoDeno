@@ -38,6 +38,8 @@ export class RulesApp {
   /** L'âge qui a les problèmes, et les règles dont ils parlent. */
   private problemPhase = "";
   private problemDoc: Doc = {};
+  /** Les champs que le jeu ne lit pas, dits par le serveur à la lecture et à l'enregistrement. */
+  private ignored: string[] = [];
   /** Tous les âges ensemble. */
   private game: Doc = {};
   private form: Form | null = null;
@@ -80,7 +82,8 @@ export class RulesApp {
   // ---------- chargement, enregistrement ----------
 
   private async load(name: string): Promise<void> {
-    const r = await fetchRules(name);
+    const r = await fetchRules(name) as Awaited<ReturnType<typeof fetchRules>> & { warnings?: string[] };
+    this.ignored = r.warnings ?? [];
     this.name = name;
     this.rev = r.rev;
     this.setDoc(r.value);
@@ -116,7 +119,8 @@ export class RulesApp {
 
   private async save(): Promise<void> {
     try {
-      const out = await saveRules(this.name, this.doc, this.rev);
+      const out = await saveRules(this.name, this.doc, this.rev) as Awaited<ReturnType<typeof saveRules>> & { warnings?: string[] };
+      this.ignored = out.warnings ?? [];
       this.rev = out.rev;
       this.setDoc(out.value);
       this.saved = JSON.stringify(this.doc);
@@ -415,7 +419,7 @@ export class RulesApp {
     } catch (e) {
       console.warn("balance:", e);
     }
-    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, doc: this.game, problemDoc: this.problemDoc, go: (w: Where, doc: Doc) => void this.goTo(w, doc) });
+    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, doc: this.game, problemDoc: this.problemDoc, ignored: this.ignored, go: (w: Where, doc: Doc) => void this.goTo(w, doc) });
   }
 
   // ---------- boutons, état ----------

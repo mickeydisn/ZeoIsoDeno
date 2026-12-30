@@ -9,7 +9,7 @@ import { readRules } from "../../../libs/server/rules/gameRules.ts";
 import { englishLabel, englishWarning } from "../web/ui/english.ts";
 import { FILE_KEYS, SECTIONS, sectionsFor } from "../web/ui/labels.ts";
 import {
-  blankFor, CONDITIONS, examplesAt, fieldsAt, isObj, isStackList, newCondition, nextNumberId, type Obj, refOf, refOptions,
+  blankFor, choicesAt, CONDITIONS, examplesAt, fieldsAt, isObj, isStackList, newCondition, nextNumberId, type Obj, refOf, refOptions,
 } from "../web/ui/schema.ts";
 
 const files = Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
@@ -48,6 +48,18 @@ Deno.test("references: the words of the real rules that name something are found
   };
   walk(game, "", "");
   assertEquals(missing, []);
+});
+
+Deno.test("words: the choices of a field are those of the rules at the same place", () => {
+  const values = (path: string[]) => choicesAt(game, path, path.filter((s) => s !== "[]").at(-1)!)!.map((c) => c[0]);
+  for (const path of [["builds", "[]", "role"], ["builds", "[]", "grows", "kinds", "[]", "role"], ["builds", "[]", "grows", "family"], ["items", "[]", "ground", "[]"]]) {
+    const known = new Set(values(path));
+    for (const v of examplesAt(game, path)) assert(known.has(String(v)), `${path.join(".")}: ${v}`);
+  }
+  // the parts of a growth and its families are not the roles of a building nor the families of the tools
+  assert(!values(["builds", "[]", "grows", "kinds", "[]", "role"]).includes("table"));
+  assert(!values(["builds", "[]", "grows", "family"]).includes("axe"));
+  assertEquals(choicesAt(game, ["builds", "[]", "name"], "name"), null);
 });
 
 Deno.test("conditions: every type used has its fields, and changing type keeps what fits", () => {
