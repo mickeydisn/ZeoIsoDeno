@@ -28,6 +28,8 @@ const HURRY = 1.6;
 const FPS = { stand: 2, work: 6, sit: 1 };
 
 interface Shown {
+  /** The levels a bridge or a way up raises both ends of its way: found again when the way or the game changes, not at each frame. */
+  raised?: { s: GameState; from: unknown; to: unknown; start: number; end: number };
   trade: Trade;
   tradeAt: number;
   /** The way being walked. */
@@ -123,7 +125,9 @@ export class People {
       kind: "sprite" as const, id: `man-${z.id}`, label: castLabel(`man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`), w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
     };
     // the same words while it walks: the worker keeps the time it received them
-    const up = deck(w.to.x, w.to.y), from = walks ? deck(w.from.x, w.from.y) : up, lift = from || up ? { lift: from } : {};
+    let raised = w.raised;
+    if (raised?.s !== s || raised.from !== w.from || raised.to !== w.to) raised = w.raised = { s, from: w.from, to: w.to, start: deck(w.from.x, w.from.y), end: deck(w.to.x, w.to.y) };
+    const up = raised.end, from = walks ? raised.start : up, lift = from || up ? { lift: from } : {};
     return walks ? { ...base, ...lift, ...w.from, move: { ...w.to, ms: Math.round(w.ms), ...(from || up ? { lift: up } : {}) } } : { ...base, ...lift, ...w.to };
   }
 }

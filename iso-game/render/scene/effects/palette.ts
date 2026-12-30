@@ -2,7 +2,7 @@
  * The last pass of a picture: each pixel takes the nearest colour (in OKLab) of one pixel-art palette, computed from the
  * sheets and the ground of the game by iso-game/tools/pixelPalette.ts. The nearest colour of each of 64 x 64 x 64 colours is
  * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
- * At night in pixel art the colours of the night (pixelNight.ts) are kept too: a second table, made at the first night.
+ * At night in pixel art the colours of the night (pixelNight.ts) are kept too: a second table.
  */
 import { Program, texture, type Uniform } from "./glKit.ts";
 import { isSoftware } from "./pass.ts";
@@ -48,13 +48,14 @@ interface Card {
   enlarge: Program;
   scene: WebGLTexture;
   table: WebGLTexture;
-  /** With the colours of the night; null until the first one. */
-  night: WebGLTexture | null;
+  /** With the colours of the night. */
+  night: WebGLTexture;
 }
 
 export class PalettePass {
   readonly table = paletteTable();
-  private nightTable: Uint8Array<ArrayBuffer> | null = null;
+  /** Made with the day's, while the game loads: at the first evening it stopped the game. */
+  private readonly nightTable = paletteTable([...PALETTE, ...NIGHT_COLOURS]);
   private card: Card | null = null;
 
   constructor() {
@@ -93,8 +94,7 @@ export class PalettePass {
 
   private run(card: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>, night: boolean): void {
     const { canvas, gl, scene } = card;
-    // made before the scene is bound: making it binds too
-    const table = night ? card.night ??= this.give(gl, this.ofNight()) : card.table;
+    const table = night ? card.night : card.table;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, scene);
@@ -113,7 +113,7 @@ export class PalettePass {
     program.check();
     enlarge.check();
     const scene = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
-    return { canvas, gl, program, enlarge, scene, table: this.give(gl, this.table), night: null };
+    return { canvas, gl, program, enlarge, scene, table: this.give(gl, this.table), night: this.give(gl, this.nightTable) };
   }
 
   /** A table on the card, as read: 8 tiles of blue across. */
@@ -127,13 +127,9 @@ export class PalettePass {
     return table;
   }
 
-  private ofNight(): Uint8Array<ArrayBuffer> {
-    return this.nightTable ??= paletteTable([...PALETTE, ...NIGHT_COLOURS]);
-  }
-
   private byHand(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number, night: boolean): void {
     const picture = ctx.getImageData(0, 0, w, h), px = new Uint32Array(picture.data.buffer), data = picture.data;
-    const colours = new Uint32Array((night ? this.ofNight() : this.table).buffer);
+    const colours = new Uint32Array((night ? this.nightTable : this.table).buffer);
     for (let i = 0; i < px.length; i++) px[i] = colours[paletteIndex(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])];
     ctx.putImageData(picture, 0, 0);
   }

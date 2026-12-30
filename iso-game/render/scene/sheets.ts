@@ -606,7 +606,8 @@ export class SceneSheets {
     const small = this.small ??= new OffscreenCanvas(1, 1);
     small.width = Math.round(from.width * this.scale);
     small.height = Math.round(from.height * this.scale);
-    const ctx = small.getContext("2d")!;
+    // pixel art in plain memory too: its shape is read again for the shadows, and the card would be waited for
+    const ctx = small.getContext("2d", { willReadFrequently: this.art })!;
     if (this.art) {
       const { data } = from.getContext("2d")!.getImageData(0, 0, from.width, from.height);
       const picture = ctx.createImageData(small.width, small.height);

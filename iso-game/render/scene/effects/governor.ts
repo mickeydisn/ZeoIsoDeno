@@ -8,6 +8,11 @@ export type Detail = 0 | 1 | 2;
 export const COST = 4, WAIT = 1000 / 55;
 /** Pictures looked at together; as many groups in a row must be too slow. */
 const GROUP = 90, ROWS = 2;
+/**
+ * One picture in so many that comes a whole one late is seen as jerks, though the usual wait is right: the card is full
+ * now and then. (A new piece of land makes two or three late in a group.)
+ */
+const JERKS = 8, JERK = 1.4 * WAIT;
 /** A longer wait is a pause (a hidden page, a load), not a slow picture. */
 const PAUSE = 250;
 
@@ -24,7 +29,7 @@ export class Governor {
     this.costs.push(cost);
     if (wait !== undefined && wait < PAUSE) this.waits.push(wait);
     if (this.costs.length < GROUP) return false;
-    const dear = middle(this.costs) > (this.pace && this.pace <= 30 ? 2 * COST : COST), late = this.waits.length > GROUP / 2 && middle(this.waits) > WAIT;
+    const dear = middle(this.costs) > (this.pace && this.pace <= 30 ? 2 * COST : COST), late = this.waits.length > GROUP / 2 && (middle(this.waits) > WAIT || this.waits.filter((w) => w > JERK).length > this.waits.length / JERKS);
     this.costs = [], this.waits = [];
     this.slow = dear || late ? this.slow + 1 : 0;
     if (this.slow < ROWS || this.detail === 0) return false;

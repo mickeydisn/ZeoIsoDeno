@@ -43,23 +43,30 @@ const OWN: Partial<Record<Tone, V3[]>> = { lamp: MAIN, fire: FIRE, cold: COLD };
 const TINT = .55;
 const rgb = (c: number): V3 => [c >> 16, (c >> 8) & 255, c & 255];
 
+/** Every colour a night may show, as bytes and in OKLab side by side: a table looks each of its colours up among them. */
+const KNOWN = [...PALETTE, ...NIGHT_COLOURS];
+const LABS = new Float64Array(KNOWN.flatMap((c) => toOklab(...rgb(c))));
+
 /** RGBA bytes, PALETTE.length wide and TOP + 1 high: for each step and colour of the day, the colour shown at this night. */
 export function nightTable(night: number, tone: Tone = "lamp"): Uint8Array<ArrayBuffer> {
-  const n = Math.min(1, Math.max(0, night)), wide = PALETTE.length, colours = [...PALETTE, ...NIGHT_COLOURS];
-  const labs = colours.map((c) => toOklab(...rgb(c))), out = new Uint8Array(wide * (TOP + 1) * 4);
+  const n = Math.min(1, Math.max(0, night)), wide = PALETTE.length, out = new Uint8Array(wide * (TOP + 1) * 4);
   const own = OWN[tone], light = TONES[tone];
   stepsOf(own ?? under(light)).forEach((step, s) =>
     PALETTE.forEach((c, i) => {
       // a coloured light is seen on the grass too: near it, part of each colour gives way to the light's
       const [r, g, u] = rgb(c), grey = (.3 * r + .59 * g + .11 * u) * 1.35, part = own ? 0 : TINT * n * s / TOP;
-      const [L, a, b] = toOklab(...[r, g, u].map((v, k) => Math.min(255, Math.round(v * (1 + (step[k] - 1) * n) * (1 - part) + grey * light[k] * part))) as V3);
+      const of = (v: number, k: number) => Math.min(255, Math.round(v * (1 + (step[k] - 1) * n) * (1 - part) + grey * light[k] * part));
+      const [L, a, b] = toOklab(of(r, 0), of(g, 1), of(u, 2));
       let best = 0, most = Infinity;
-      labs.forEach(([l, p, q], at) => {
+      for (let at = 0, k = 0; k < LABS.length; at++, k += 3) {
+        const l = L - LABS[k], light = l * l;
+        if (light >= most) continue;
         // the hue counts more than the lightness
-        const d = (L - l) ** 2 + (1.7 * (a - p)) ** 2 + (1.7 * (b - q)) ** 2;
+        const p = 1.7 * (a - LABS[k + 1]), q = 1.7 * (b - LABS[k + 2]), d = light + p * p + q * q;
         if (d < most) most = d, best = at;
-      });
-      out.set([...rgb(colours[best]), 255], (s * wide + i) * 4);
+      }
+      const shown = KNOWN[best], to = (s * wide + i) * 4;
+      out[to] = shown >> 16, out[to + 1] = (shown >> 8) & 255, out[to + 2] = shown & 255, out[to + 3] = 255;
     })
   );
   return out;

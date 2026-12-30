@@ -50,10 +50,11 @@ const FADED = 0.4, FADE_SPEED = 5;
 const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const, ROUND = [...SIDES, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
 
 /** Adds a patch to those of a tile; true when the tile had some already. */
-function mark(tiles: Map<number, Set<number>>, key: number, patch: number): boolean {
+function mark(tiles: Map<number, number[]>, key: number, patch: number): boolean {
   const known = tiles.get(key);
-  if (known) known.add(patch);
-  else tiles.set(key, new Set([patch]));
+  // a few patches a tile: a list is made much faster than a set, and there are thousands of tiles at each picture
+  if (!known) tiles.set(key, [patch]);
+  else if (!known.includes(patch)) known.push(patch);
   return !!known;
 }
 
@@ -113,7 +114,7 @@ export class SpritePass {
   private count = 0;
   private hills = new Map<number, number[] | null>();
   /** The hills painted again, and far away the patches they are painted in. */
-  private hillsNow = new Map<number, Set<number>>();
+  private hillsNow = new Map<number, number[]>();
   /** The least rise that counts at this zoom, by steps: the known hills are searched again when it changes. */
   private rise = HILL;
   private tints = new Tints();
@@ -125,7 +126,7 @@ export class SpritePass {
   /** Until when cells are made smaller for this picture (ms): all of them at once would stop the drawing. */
   private halfUntil = 0;
   /** Far away: the tiles whose plants and walls are drawn again, being in front of a sprite, and in which patches. */
-  private before = new Map<number, Set<number>>();
+  private before = new Map<number, number[]>();
   /** Far away: the rectangle of each sprite drawn. */
   private patches: Patch[] = [];
   /** The lit windows and fires of this picture: the night leaves them their light. */
@@ -311,7 +312,7 @@ export class SpritePass {
         if (!patches) continue;
         this.landThing(screen, t, player, true);
         for (let i = first; i < this.count; i++) this.jobs[i].held = true;
-        this.keepInside(first, [...patches].map((i) => this.patches[i]));
+        this.keepInside(first, patches.map((i) => this.patches[i]));
       }
     }
   }

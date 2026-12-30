@@ -81,6 +81,13 @@ Deno.test("too dear or too slow for long: the detail goes down, never for a paus
   assertEquals(run(1, 25, 2000).detail, 0);
   assertEquals(run(1, 900, 2000).detail, 2, "a pause");
   assertEquals(run(1, 16.7, 90, run(9, 16.7, 90)).detail, 2, "one bad moment");
+  // the usual wait is right, but one picture in four comes late: it is seen
+  const jerks = (each: number) => {
+    const g = new Governor();
+    for (let i = 0; i < 180; i++) g.picture(1, i % each ? 16.7 : 33.4);
+    return g.detail;
+  };
+  assertEquals([jerks(4), jerks(40)], [1, 2]);
 });
 
 Deno.test("a drawing without a card is known by its name", () => {

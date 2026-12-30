@@ -67,6 +67,10 @@ void main() {
   color = vec4(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, 1.);
 }`;
 
+const LIGHTS = Object.keys(TONES) as Tone[];
+/** Steps of the night so close that a few pictures late are not seen. */
+const NEAR_NIGHTS = 2;
+
 interface Card {
   canvas: OffscreenCanvas;
   gl: WebGL2RenderingContext;
@@ -82,6 +86,8 @@ export class NightPass {
   private steps = new Uint8Array(0);
   /** The night of `steps`, in NIGHTS. */
   private night = -1;
+  /** The tables of the next night, one more light at each picture: all at once they made one late every few seconds. */
+  private coming: { night: number; steps: Uint8Array<ArrayBuffer>; made: number } | null = null;
   private card: Card | null = null;
   /** The light drawn in small (by hand only), and what shines at the size of the scene. */
   private lamps: Ctx | null = null;
@@ -115,8 +121,7 @@ export class NightPass {
   /** Lays the night on the picture of `ctx`. The same `light` again: its lamps are not drawn again. */
   apply(ctx: Ctx, light: NightLight): void {
     const { width: w, height: h } = ctx.canvas, card = this.card && !this.card.gl.isContextLost() ? this.card : null;
-    const night = Math.round(Math.min(1, light.night) * NIGHTS), changed = night !== this.night;
-    if (changed) this.night = night, this.steps = this.tables(night);
+    const night = Math.round(Math.min(1, light.night) * NIGHTS), changed = this.turnTo(night);
     const again = light !== this.drawn || this.byCard !== !!card || this.mask?.canvas.width !== w || this.mask?.canvas.height !== h;
     if (again) this.draw(light, w, h, !card), this.byCard = !!card;
     if (card && again) this.light(card, light, w, h);
@@ -135,11 +140,19 @@ export class NightPass {
     ctx.drawImage(canvas, 0, 0);
   }
 
-  /** The tables of the lights (TONES), one under the other. By hand only the first is read. */
-  private tables(night: number): Uint8Array<ArrayBuffer> {
-    const all = (Object.keys(TONES) as Tone[]).map((t) => nightTable(night / NIGHTS, t)), out = new Uint8Array(all[0].length * all.length);
-    all.forEach((t, i) => out.set(t, i * t.length));
-    return out;
+  /** Goes to the tables of this night: at once from far (the first one, another hour chosen), else over some pictures. True: they changed. */
+  private turnTo(night: number): boolean {
+    if (night === this.night) return this.coming = null, false;
+    if (this.coming?.night !== night) this.coming = { night, steps: new Uint8Array(LIGHTS.length * PALETTE.length * (TOP + 1) * 4), made: 0 };
+    const { coming } = this, near = this.night >= 0 && Math.abs(night - this.night) <= NEAR_NIGHTS;
+    // the tables of the lights one under the other; by hand only the first is read
+    do {
+      const table = nightTable(night / NIGHTS, LIGHTS[coming.made]);
+      coming.steps.set(table, coming.made++ * table.length);
+    } while (!near && coming.made < LIGHTS.length);
+    if (coming.made < LIGHTS.length) return false;
+    this.night = night, this.steps = coming.steps, this.coming = null;
+    return true;
   }
 
   /** The light of the lamps (by hand: white: none, the product of the distances to their centres) and the mask of what shines. */
