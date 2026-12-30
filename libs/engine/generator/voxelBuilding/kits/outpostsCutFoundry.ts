@@ -6,13 +6,12 @@
  * follows the distance to the ridges, so that eaves and ridge are the same at every edge of a tile. Every tile is closed up
  * to the roof on its cut sides too, by walls hidden once the tiles stand together. Fronts to -y. Pure.
  */
-import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { crates, lampAt, lattice, pipe } from "./outpostsLate.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
+import { face035 as face, range } from "./shapes.ts";
 
 type P = Primitive[];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const face = (role: string, pts: Vec3[], thick = 0.035): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 14): Primitive => cyl(role, r, h, x, y, z, sides);
 const puffs = (x: number, y: number, z: number, rng: Rng, k = 1): P => range(4).map((i) => {
   const s = (0.09 + i * 0.04) * k;

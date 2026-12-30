@@ -4,11 +4,10 @@
  * age 4, 2 by 2 from age 5. The paving about it is laid by the layout. Each uses the palette of its family. Pure.
  */
 import { archN, beam, box, cyl, flat, type Model, moved, type Primitive, rock, rod, type Rng, sheet, spun, turned, type Vec3 } from "./researchTools.ts";
+import { ball } from "./shapes.ts";
 
 const TAU = Math.PI * 2;
 const at = (r: number, a: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** A ring of thin bars: `tilt` about x, then `spin` about z. */
 const orbit = (role: string, r: number, z: number, tilt: number, spin: number, w = 0.025): Primitive[] => Array.from({ length: 18 }, (_, i) => {
   const p = (k: number): Vec3 => { const a = (k * TAU) / 18, x = Math.cos(a) * r, y = Math.sin(a) * r * Math.cos(tilt); return [x * Math.cos(spin) - y * Math.sin(spin), x * Math.sin(spin) + y * Math.cos(spin), z + Math.sin(a) * r * Math.sin(tilt)]; };

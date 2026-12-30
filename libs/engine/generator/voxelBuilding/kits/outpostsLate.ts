@@ -2,8 +2,9 @@
  * The blocks and styles of the outposts of the later ages (5 to 7): foundry folk of the hills, the hidden station of the
  * woods, the hidden lab of the desert. Same mould as kits/outposts.ts: fronts to -y, blocks from -1 to 1. Pure.
  */
-import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, type Vec3, Q, turned } from "./homesTools.ts";
+import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, type Vec3, Q, turned } from "./homesTools.ts";
 import type { OutpostStyle } from "./outposts.ts";
+import { face04 as face } from "./shapes.ts";
 
 export const LATE_PALETTE: Record<string, string> = {
   // foundry
@@ -20,7 +21,6 @@ export const LATE_PALETTE: Record<string, string> = {
 };
 
 type Draw = (rng: Rng) => Primitive[];
-const face = (role: string, pts: Vec3[], thick = 0.04): Primitive[] => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 12): Primitive => cyl(role, r, h, x, y, z, sides);
 export const lampAt = (x: number, y: number, h: number, post: string, glow: string): Primitive[] => [rod([x, y, 0], [x, y, h], 0.035, 0.028, post, 6), box(glow, 0.1, 0.1, 0.09, x, y, h), box(post, 0.14, 0.14, 0.04, x, y, h + 0.09)];
 export const pipe = (pts: Vec3[], r: number, role: string): Primitive[] => pts.slice(1).flatMap((b, i) => [rod(pts[i], b, r, r, role, 8), rock(role, b[0], b[1], b[2], r * 1.25, r * 1.25, r * 1.25, () => 0.5, 0, 1)]);

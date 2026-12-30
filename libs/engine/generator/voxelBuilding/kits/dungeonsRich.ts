@@ -4,7 +4,9 @@
  * piece: one element a wall, never twice the same, a brazier by a door. The stone tools serve dungeonsRichThings.ts.
  * Pure.
  */
-import { box, cyl, type Primitive, Q, type Rng, rock, rod, sheet, spun, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
+import { face04 as face, pick, range } from "./shapes.ts";
+export { range, pick, face };
 
 /** The colours of the age-4 dungeon, merged into the palette of the dungeons. */
 export const RICH_PALETTE: Record<string, string> = {
@@ -13,9 +15,6 @@ export const RICH_PALETTE: Record<string, string> = {
   dBanner: "#963440", dBone: "#d9d0b2", dVerd: "#4a9a86", dVerdB: "#33705f", dWater: "#1f4a55", dWaterB: "#3d7580",
 };
 
-export const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
-export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-export const face = (role: string, pts: Vec3[], thick = 0.04): Primitive[] => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 export const move = (prims: Primitive[], x: number, y: number, z = 0): Primitive[] =>
   prims.map((p) => { const [a, b, c] = p.pos ?? [0, 0, 0]; return { ...p, pos: [a + x, b + y, c + z] as Vec3 }; });
 export const STONES = ["dS", "dS", "dS", "dSB", "dSC"] as const;

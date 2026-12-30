@@ -5,16 +5,13 @@
  * ends. Every tile is closed up to its roof on its cut sides too, by walls hidden once the tiles stand together. Sides are
  * quarter turns from the front, -y. Pure.
  */
-import { box, cyl, type Primitive, Q, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { clip } from "./researchTools.ts";
 import type { CutParts } from "./cutKit.ts";
+import { face035 as face, range } from "./shapes.ts";
+export { range, face };
 
 export type P = Primitive[];
-export const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
-export const face = (role: string, pts: Vec3[], thick = 0.035): P => {
-  const s = sheet(role, pts, thick);
-  return s ? [s] : [];
-};
 export const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
 export const N = 0, E = 1, S = 2, W = 3;
 export const H = 1.13, T = 0.16, F = -H - T / 2;

@@ -18,8 +18,8 @@ import { cutRuin, cutTileFaces } from "./kits/dungeonsCut.ts";
 import { rock } from "./kits/homesTools.ts";
 import { tone } from "./tone.ts";
 import type { ColoredFace } from "./types.ts";
+import { behind, cut, span, type V } from "./sceneCut.ts";
 
-type V = [number, number, number];
 type Prims = Parameters<typeof modelFaces>[0];
 
 /** What stops a walker: a building, a landmark ("house") or the wall ("fence"); null: open ground, ways, gates. */
@@ -161,30 +161,6 @@ export function wholeFaces(o: DungeonLayout, seed: number, joins: readonly (read
     else put(style.gate(subRng(seed, "gate w")), x + 0.5, y + 1, own("gate w"), -Math.PI / 2);
   }
   return faces;
-}
-
-/** The part of a face on one side of the plane `axis` = `v`: above it (`sign` 1) or below (-1). */
-function cut(pts: V[], axis: 0 | 1, v: number, sign: 1 | -1): V[] {
-  const out: V[] = [];
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length], da = (a[axis] - v) * sign, db = (b[axis] - v) * sign;
-    if (da >= 0) out.push(a);
-    if ((da > 0 && db < 0) || (da < 0 && db > 0)) out.push(a.map((c, j) => c + ((b[j] - c) * da) / (da - db)) as V);
-  }
-  return out;
-}
-
-const EPS = 1e-6;
-/** The tiles a face reaches along one axis; flat on an edge, it goes to the tile behind it. */
-function span(pts: V[], axis: 0 | 1, back: number): [number, number] {
-  const lo = Math.min(...pts.map((p) => p[axis])), hi = Math.max(...pts.map((p) => p[axis]));
-  if (hi - lo < 4 * EPS) return [Math.floor(lo + back * 4 * EPS), Math.floor(lo + back * 4 * EPS)];
-  return [Math.floor(lo + EPS), Math.floor(hi - EPS)];
-}
-/** Which way is into the solid, along x and y: against the normal of the face. */
-function behind([a, b, c]: V[]): [number, number] {
-  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  return [-Math.sign(u[1] * w[2] - u[2] * w[1]), -Math.sign(u[2] * w[0] - u[0] * w[2])];
 }
 
 /** An upright face of rock on a side of the tile (x, y), from `z0` to `z1`, about the tile's corner of lowest x and y. */

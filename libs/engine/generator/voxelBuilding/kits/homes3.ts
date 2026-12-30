@@ -4,6 +4,7 @@
  * under a dwelling, a garden court with its well. Pure.
  */
 import { archN, beam, box, bush, chimney, cyl, dormer, flat, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, spun, TAU, turned } from "./homesTools.ts";
+import { one } from "./shapes.ts";
 
 // ---------- age 2 ----------
 
@@ -220,7 +221,6 @@ const bench = (rng: Rng): Primitive[] => [box("cut", 0.72, 0.2, 0.05, 0, 0.1, 0.
 const lantern = (): Primitive[] => [box("oak", 0.08, 0.08, 1.2, 0, 0, 0), beam("oak", [0, 0, 1.1], [0, -0.3, 1.1], 0.05), beam("oak", [0, 0, 0.85], [0, -0.2, 1.08], 0.04), box("iron", 0.15, 0.15, 0.025, 0, -0.28, 1.03), box("lit", 0.11, 0.11, 0.15, 0, -0.28, 0.88), box("iron", 0.15, 0.15, 0.025, 0, -0.28, 0.86), box("footP", 0.24, 0.24, 0.07, 0, 0, 0)];
 const sign = (): Primitive[] => [...[-0.3, 0.3].map((x) => box("oak", 0.07, 0.07, 0.95, x, 0, 0)), box("infill", 0.6, 0.05, 0.4, 0, -0.01, 0.42), box("oakB", 0.68, 0.07, 0.05, 0, -0.01, 0.82), ...[-1, 1].map((s) => box("tileM", 0.46, 0.2, 0.045, s * 0.2, 0, 0.98, 0, 0, s * 0.42)), box("green", 0.2, 0.03, 0.14, 0, -0.045, 0.52), gableWall("tileL", 0.14, 0.66, 0.1, -0.055, 0.02)];
 
-const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 const flowers = (rng: Rng, c: string[]): Primitive[] => Array.from({ length: 9 }, (_, i) => { const x = -0.3 + (i % 5) * 0.15, y = i > 4 ? 0.16 : -0.08; return [rock("leaf", x, y, 0.06, 0.09, 0.09, 0.08, rng, 0.2, 0), rock(c[i % c.length], x, y, 0.17, 0.05, 0.05, 0.05, rng, 0.1, 0)]; }).flat();
 export const PLANTS: Model = { w: 1, d: 1, parts: { A: (r) => flowers(r, ["rose", "yellow", "ivory"]), B: (r) => [...bush(-0.12, 0.05, 0, 0.23, r), ...bush(0.24, -0.1, 0, 0.14, r, ["leafC", "leaf"])], C: (r) => flowers(r, ["red", "mustard"]) } };
 export const HOMES3: Record<string, Model> = {

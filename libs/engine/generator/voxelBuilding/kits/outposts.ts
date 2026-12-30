@@ -15,6 +15,7 @@ import type { OutpostPeople } from "../../building/grow/outposts/outpostConfig.t
 import { LATE_BLOCKS, LATE_PALETTE, LATE_STYLES } from "./outpostsLate.ts";
 import { MINE_BLOCKS } from "./outpostsCutMine.ts";
 import { cellPrims, polysOf } from "./researchTools.ts";
+import { face04 as face, pick } from "./shapes.ts";
 
 export const OUTPOST_PALETTE: Record<string, string> = {
   ...LATE_PALETTE,
@@ -47,8 +48,6 @@ const blocksOf = (x: number, y: number, nx: number, nk: number, roles: readonly 
 
 // ---------- shared ----------
 
-const face = (role: string, pts: Vec3[], thick = 0.04): Primitive[] => { const s = sheet(role, pts, thick); return s ? [s] : []; };
-const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
 /** The ground of a block, mottled. */
 function ground(rng: Rng, base: string, spots: string[], n = 22): Primitive[] {
   const out: Primitive[] = [box(base, 2, 2, 0.02, 0, 0, -0.012)];

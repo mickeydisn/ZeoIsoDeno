@@ -5,7 +5,8 @@
  * y = ±H, the same height at every edge of a tile. Each has its wing end and two tall annexes. Pure.
  */
 import { H, pick, range, THICK } from "./dungeonsRich.ts";
-import { box, cyl, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
+import { face05 as face, orb } from "./shapes.ts";
 
 type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
@@ -26,8 +27,6 @@ const PERI: Shell = { kind: "peri", h: 1.45, floor: "flag", slab: ["limeC", "fla
 const TOMB: Shell = { kind: "tomb", h: 0.95, floor: "basaltB", slab: ["basalt", "flagB"] };
 const ARCH: Shell = { kind: "archive", h: 1.6, floor: "flagB", slab: ["flag", "limeD"] };
 
-const face = (role: string, pts: Vec3[], thick = 0.05): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
-const orb = (role: string, x: number, y: number, z: number, r: number): Primitive => ({ shape: "blob", detail: 1, role, jitter: 0.02, seed: 5, pos: [x, y, z], scale: [r, r, r] });
 const frustum = (role: string, r0: number, r1: number, h: number, x: number, y: number, z: number, sides = 4, phase = Q / 2): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 const STONE = ["lime", "lime", "limeB", "limeC"] as const;
 const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 6, roles: readonly string[] = ["lime", "limeB", "limeD"]): P =>

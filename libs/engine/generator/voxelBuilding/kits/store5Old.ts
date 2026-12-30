@@ -1,7 +1,7 @@
 import { beam, box, crate, curve, cyl, drawn, type Model, moved, one, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, vault } from "./electricTools.ts";
+import { ball } from "./shapes.ts";
+export { ball };
 
-const even = () => 0.5;
-export const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** The green door that rolls, its stripes and number of ochre (copy of store5.ts). */
 const roller = (x: number, y: number, w: number, h: number, z = 0.2): Primitive[] => [box("cem", w + 0.12, 0.06, h + 0.08, x, y, z), box("gre6", w, 0.07, h, x, y - 0.01, z), ...Array.from({ length: Math.round(h / 0.1) }, (_, i) => box("gre6B", w, 0.08, 0.02, x, y - 0.01, z + 0.05 + i * 0.1)), ...[-1, 1].map((s) => box("och6", 0.06, 0.09, h, x + s * (w / 2 + 0.03), y - 0.015, z)), box("och6", w * 0.36, 0.09, w * 0.24, x, y - 0.012, z + h * 0.55)];
 /** An arched window of small panes on a wall along N at y: its stone head, its sill. */

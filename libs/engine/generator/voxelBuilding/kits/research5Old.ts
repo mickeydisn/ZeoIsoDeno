@@ -3,12 +3,9 @@
  * and red brick under a round vault of zinc or indigo. Brass and indigo on every piece, lamps of amber, no line of light. Pure.
  */
 import { bay } from "./crafts5Tools.ts";
-import { apron, beam, box, cyl, disc, dome, lamp, type Model, moved, one, planter, portal, type Primitive, Q, rock, rod, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, cyl, disc, dome, lamp, type Model, moved, one, planter, portal, type Primitive, Q, rock, rod, type Rng, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { ball, face02 as face, path } from "./shapes.ts";
 
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
-const path = (role: string, pts: Vec3[], w: number): Primitive[] => pts.slice(1).map((p, i) => beam(role, pts[i], p, w));
-const face = (role: string, pts: Vec3[], t = 0.02): Primitive[] => { const s = sheet(role, pts, t); return s ? [s] : []; };
 /** Age 5 has no line of light: what the shared tools draw in it turns to brass. */
 const old = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => one(w, d, (rng) => draw(rng).map((p) => p.role.startsWith("glow6") ? { ...p, role: "brass5" } : p));
 const ground = (w: number, d: number, r = 0.55): Primitive[] => apron([-w / 2 + 0.04, w / 2 - 0.04, -d / 2 + 0.04, d / 2 - 0.04], r, "slab6", "brass5");

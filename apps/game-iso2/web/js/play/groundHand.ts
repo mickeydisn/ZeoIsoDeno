@@ -149,7 +149,8 @@ export class GroundHand {
 
   /** Where a tile stands now, as the tools read it: what may not change (a path, a building) has a level too. */
   private levelAt(st: GameSession["state"], _rules: Rules, at: Point): number {
-    return this.view.growLand?.(st).level(at.x, at.y) ?? st.earth?.[tileKey(at.x, at.y)] ?? 0;
+    const land = this.view.growLand?.(st);
+    return land?.shown?.(at.x, at.y) ?? land?.level(at.x, at.y) ?? st.earth?.[tileKey(at.x, at.y)] ?? 0;
   }
 
   private preview(rules: Rules, st: GameSession["state"], hud: HudView, at: Point, size: number, mx: number, my: number): void {

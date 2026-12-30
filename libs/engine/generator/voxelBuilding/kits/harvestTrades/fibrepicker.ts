@@ -9,6 +9,7 @@ import { awning } from "../slimHouse.ts";
 import { roundel } from "../slimParts.ts";
 import { fringe, ragged, surfaceZ } from "../slimRoofs.ts";
 import { bay, blade, floor, greatSheaf, hash, type HarvestTrade, logWall, mast } from "./common.ts";
+import { basket } from "../harvestThings.ts";
 
 /** A bundle of fibre tied at `tie`, its stems spreading from it along `dir`. */
 function sheaf(tie: Vec3, dir: Vec3, spread: number, rng: Rng): Primitive[] {
@@ -34,18 +35,6 @@ const coil = (x: number, y: number): Primitive[] => {
   }
   return out;
 };
-
-/** A basket of wicker, its rim and its bands. */
-function basket(x: number, y: number, r: number, h: number, inside: string): Primitive[] {
-  const out: Primitive[] = [cyl("wicker", r * 0.78, h, x, y, 0, 12, r), cyl(inside, r * 0.86, 0.02, x, y, h - 0.015, 12)];
-  for (const [z, k] of [[h, 1.02], [h * 0.55, 0.93]] as const) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6, b = ((i + 1) * Math.PI) / 6;
-      out.push(rod([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, z], [x + Math.cos(b) * r * k, y + Math.sin(b) * r * k, z], 0.022, 0.022, "wickerDark", 4));
-    }
-  }
-  return out;
-}
 
 export const FIBREPICKER: HarvestTrade = {
   kind: "fibrepicker",

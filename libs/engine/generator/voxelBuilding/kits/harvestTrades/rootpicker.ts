@@ -8,24 +8,7 @@ import { box, cyl, type Rng } from "../hameauOutils.ts";
 import { blade, floor, type HarvestTrade, logWall, mast } from "./common.ts";
 import { bar, plate, roundel } from "../slimParts.ts";
 import { ragged, surfaceZ } from "../slimRoofs.ts";
-
-/** A basket of wicker, its rim and its bands. */
-function basket(x: number, y: number, r: number, h: number, inside: string): Primitive[] {
-  const out: Primitive[] = [cyl("wicker", r * 0.78, h, x, y, 0, 12, r), cyl(inside, r * 0.86, 0.02, x, y, h - 0.015, 12)];
-  for (const [z, k] of [[h, 1.02], [h * 0.55, 0.93]] as const) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6, b = ((i + 1) * Math.PI) / 6;
-      out.push(rod([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, z], [x + Math.cos(b) * r * k, y + Math.sin(b) * r * k, z], 0.022, 0.022, "wickerDark", 4));
-    }
-  }
-  return out;
-}
-
-/** A root lying: an orange taper, a tuft of leaves at its head. */
-const root = (x: number, y: number, z: number, a: number, rng: Rng): Primitive[] => [
-  rod([x, y, z], [x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15, z], 0.04, 0.008, rng() < 0.35 ? "rootB" : "root", 6),
-  rock("leaf", x - Math.cos(a) * 0.02, y - Math.sin(a) * 0.02, z + 0.015, 0.035, 0.035, 0.03, rng, 0.3, 0),
-];
+import { basket, root } from "../harvestThings.ts";
 
 /** A basket heaped with roots. */
 const rootBasket = (x: number, y: number, rng: Rng): Primitive[] => [

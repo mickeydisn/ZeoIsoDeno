@@ -2,13 +2,12 @@
  * The courts and ornaments of the foundry folk of the hills (age 5), drawn about the middle of their tiles: x from -w/2 to
  * w/2, y from -h/2 to h/2, fronts to -y. Listed by outpostsDecor.ts; the outpost generator does not build them yet. Pure.
  */
-import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, type Vec3 } from "./homesTools.ts";
+import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, type Vec3 } from "./homesTools.ts";
 import type { Decor } from "./outpostsDecor.ts";
 import { crates, lampAt, pipe, tipper, track, wheel } from "./outpostsLate.ts";
+import { face035 as face, range } from "./shapes.ts";
 
 type P = Primitive[];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const face = (role: string, pts: Vec3[], thick = 0.035): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
 const puffs = (x: number, y: number, z: number, rng: Rng, k = 1): P => range(4).map((i) => {
   const s = (0.09 + i * 0.04) * k;

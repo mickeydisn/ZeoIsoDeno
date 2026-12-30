@@ -3,9 +3,8 @@
  * sign, planters. Stone and brass, indigo, a little light. Pure.
  */
 import { beam, box, cyl, disc, curve, drawn, type Model, moved, one, type Primitive, rock, rod, round, type Rng, slab, spun, TAU, type Vec3, vault } from "./electricTools.ts";
+import { ball } from "./shapes.ts";
 
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** A ring of brass about an upright axis, leaning by `tilt` toward the angle `to`. */
 const orbit = (r: number, z: number, w: number, tilt = 0, to = 0, n = 32, role = "brass5"): Primitive[] => {
   const at = (i: number): Vec3 => { const a = (i / n) * TAU; return [Math.cos(a) * r, Math.sin(a) * r, z + Math.cos(a - to) * tilt]; };

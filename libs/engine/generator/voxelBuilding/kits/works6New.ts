@@ -10,8 +10,8 @@ import { hall6, hangar6 } from "./halls6New.ts";
 import { above } from "./redraw6Tools.ts";
 import { apron, archway, beam, box, cable, coil, crate, cyl, disc, drawn, drum, flywheel, insulator, type Model, moved, neck6, one, pipes, portal, type Primitive, Q, ribbon, rock, rod, type Rng, slab, spun, turned, type Vec3, works6 } from "./electricTools.ts";
 import { hallRows, head } from "./headTools.ts";
+import { ball } from "./shapes.ts";
 
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 /** White steam rising from x, y, z, `k` big, leaning to the east. */
 export const puffs = (x: number, y: number, z: number, k: number): Primitive[] => ([[0, 0, 0, 0.5], [0.35, 0.1, 0.5, 0.68], [0.1, -0.2, 0.95, 0.6], [0.75, 0.05, 1.15, 0.8], [1.3, 0.1, 1.55, 0.55]] as const)
   .map(([a, b, c, r], i) => rock(i % 2 ? "shell6C" : "ivory", x + a * k, y + b * k, z + c * k, r * k, r * k, r * k * 0.85, () => 0.5, 0, 1));

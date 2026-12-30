@@ -2,10 +2,10 @@
  * What the rail trades of age 6 are built of: rails, wheels, the floor, the closed end and the bare copper ribs of the
  * hangar. Pure.
  */
-import { beam, box, coil, curve, drawn, fan, type Primitive, rock, rod, sheet, type Vec3 } from "./electricTools.ts";
+import { beam, box, coil, curve, drawn, fan, type Primitive, rod, sheet, type Vec3 } from "./electricTools.ts";
 import { gear } from "./crafts6Halls.ts";
+import { ball } from "./shapes.ts";
 
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 /** A wheel on an axle along x or y: its tyre, its hub. */
 export const wheel = (x: number, y: number, z: number, r: number, axis: "x" | "y", w = 0.07): Primitive[] => {
   const p = (d: number): Vec3 => axis === "x" ? [x + d, y, z] : [x, y + d, z];

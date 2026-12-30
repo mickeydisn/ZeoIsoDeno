@@ -4,10 +4,11 @@
  * over buried machines. Age 5: a foundry about a fallen automaton. Age 6: a dead rail junction about a dead reactor.
  * Age 7: a launch site under a broken ring. Pure.
  */
-import { box, cyl, flat, type Primitive, rock, rod, type Rng, sheet, type Vec3 } from "./homesTools.ts";
+import { box, cyl, flat, type Primitive, rock, rod, type Rng, type Vec3 } from "./homesTools.ts";
 import type { DungeonStyle } from "./dungeons.ts";
 import { RICH_PALETTE } from "./dungeonsRich.ts";
 import { RICH_STYLE, RICH_THINGS } from "./dungeonsRichThings.ts";
+import { face05 as face, frustum, orb, pick, range } from "./shapes.ts";
 
 export const LATE_PALETTE: Record<string, string> = {
   ...RICH_PALETTE,
@@ -27,13 +28,8 @@ export const LATE_PALETTE: Record<string, string> = {
 type Draw = (rng: Rng, w: number) => Primitive[];
 type P = Primitive[];
 
-const face = (role: string, pts: Vec3[], thick = 0.05): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
-const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const frustum = (role: string, r0: number, r1: number, h: number, sides: number, x: number, y: number, z: number, phase = 0): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 /** A curb over the whole of a place, so that one sees where one cannot go; its top is at 0.2. */
 const curb = (w: number, d: number, edge: string, top: string): P => [box(edge, w - 0.06, d - 0.06, 0.16, 0, 0, 0), box(top, w - 0.34, d - 0.34, 0.04, 0, 0, 0.16)];
-const orb = (role: string, x: number, y: number, z: number, r: number): Primitive => ({ shape: "blob", detail: 1, role, jitter: 0.02, seed: 5, pos: [x, y, z], scale: [r, r, r] });
 /** A great ring standing on edge (`lie`: flat), thick `t`, from the angle `a0` to `a1`, with a light every other piece. */
 const ring = (x: number, y: number, z: number, R: number, t: number, role: string, light: string, a0 = 0, a1 = 6.283, lie = false, n = 22): P => {
   const at = (a: number, r: number): Vec3 => lie ? [x + Math.cos(a) * r, y + Math.sin(a) * r, z] : [x + Math.cos(a) * r, y, z + Math.sin(a) * r];

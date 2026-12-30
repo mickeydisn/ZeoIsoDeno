@@ -124,7 +124,7 @@ export class GameLand {
       this.view.growLand = (s) => {
         const town = this.townTiles(s), own = growShape(s.placed).own;
         // the slopes drawn about the quarters keep nothing: another one may come on them
-        return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
+        return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), shown: (x, y) => this.earth[key(x, y)] ?? this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });

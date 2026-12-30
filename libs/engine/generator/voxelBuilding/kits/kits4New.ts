@@ -7,6 +7,7 @@ import { archN, beam, box, cyl, flat, gableWall, type Model, moved, type Primiti
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { grown } from "./hameauOutils.ts";
 import { horse } from "./tradePosts.ts";
+import { one } from "./shapes.ts";
 
 const Q = Math.PI / 2, TAU = Math.PI * 2;
 export const KITS4_PALETTE: Record<string, string> = {
@@ -15,7 +16,6 @@ export const KITS4_PALETTE: Record<string, string> = {
   hayK4: "#e2bd55", hayK4B: "#cfa43e", hayK4C: "#f0d37c", logK4: "#7a583d", logK4B: "#8b6748", logK4C: "#dfb277", tilK4: "#a9573a", tilK4B: "#9b4d33", tilK4C: "#b7664a", tilK4D: "#6f3322",
   coaK4: "#8a5a38", coaK4D: "#6b4229", haiK4: "#33261f", broK4: "#6f8f7d", broK4B: "#7fa18d", thiK4: "#7b5a3a", thiK4B: "#5f452d", nigD4: "#4a556b", nigD4B: "#59657c", glaK4: "#ffd27a", watK4: "#6fb0cb", nigK4: "#2b2a33",
 };
-const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 const polar = (r: number, a: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
 const face = (role: string, pts: Vec3[], thick = 0.03): Primitive[] => [sheet(role, pts, thick)].filter((p): p is Primitive => !!p);
 

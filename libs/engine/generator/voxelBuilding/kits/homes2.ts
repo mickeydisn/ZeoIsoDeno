@@ -4,6 +4,7 @@
  * orchard, small things. Warm wood, no fence. Pure.
  */
 import { beam, box, bush, cyl, flat, gableWall, jar, type Model, moved, pane, polar, type Primitive, Q, type Rng, rock, rod, type Roof, roofY, sheet, slabOf, spun, stump, TAU, turned, worn } from "./homesTools.ts";
+import { one } from "./shapes.ts";
 
 const CEDAR: Roof = { half: 1.1, z: 1.42, rise: 1.62, eave: 0.24, tiles: ["cedar", "cedarB", "cedar", "cedarC"], line: "cedarD", ridge: "logD", board: "logD", courses: 9, thick: 0.09 };
 const LONG = 2.12;
@@ -140,7 +141,6 @@ const tub = (rng: Rng): Primitive[] => [...[[-0.16, 0.12, 1], [0.18, 0.08, 0.82]
 /** By the way in: two carved posts and a board under its own small roof, a lamp of horn. */
 const sign = (): Primitive[] => [...[-0.3, 0.3].flatMap((x) => [rod([x, 0, 0], [x, 0, 1.0], 0.055, 0.05, "logD", 7), box("ochreP", 0.12, 0.12, 0.05, x, 0, 0.72)]), box("cut", 0.54, 0.05, 0.34, 0, -0.01, 0.34), rod([0, -0.03, 0.51], [0, -0.06, 0.51], 0.1, 0.1, "redP", 11), ...turned(roofY({ ...CEDAR, half: 0.12, z: 0.96, rise: 0.16, eave: 0.08, courses: 2, thick: 0.04 }, -0.44, 0.44, true, true), Q), box("lit", 0.1, 0.1, 0.13, 0.43, -0.08, 0.6), box("iron", 0.13, 0.13, 0.025, 0.43, -0.08, 0.73)];
 
-const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 export const HOMES2: Record<string, Model> = {
   hall2: one(5, 3, hall), well: one(5, 5, well), porch2: one(2, 2, porch), shed2: one(2, 2, shed), garden2: one(2, 2, garden), orchard2: one(2, 2, orchard), sign2: one(1, 1, sign),
   thing2: { w: 1, d: 1, parts: { A: pile, B: tub, C: seat } },

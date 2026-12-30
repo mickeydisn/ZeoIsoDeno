@@ -3,6 +3,7 @@
  * shared hearth, a store pit, racks of fish and meat, a small patch, a shade of branches. Straw and earth, no paint. Pure.
  */
 import { basket, beam, box, bush, cyl, flat, jar, type Model, moved, polar, type Primitive, type Rng, rock, rod, sheet, spun, stump, TAU, thatch, worn } from "./homesTools.ts";
+import { one } from "./shapes.ts";
 
 /** A tuft of straw bound at the top, or a ridge of it with crossed sticks. */
 function top(z: number, long: number, rng: Rng): Primitive[] {
@@ -88,7 +89,6 @@ const tuft = (rng: Rng): Primitive[] => [...Array.from({ length: 9 }, (_, i) => 
 const berries = (rng: Rng): Primitive[] => [...bush(0, 0, 0, 0.24, rng), ...[0, 1, 2, 3, 4].map((i) => rock("red", Math.cos(i * 1.3) * 0.18, Math.sin(i * 1.3) * 0.18, 0.24, 0.035, 0.035, 0.035, rng, 0, 0))];
 const stones = (rng: Rng): Primitive[] => [rock("stone1", 0, 0.05, 0.1, 0.24, 0.19, 0.15, rng, 0.18, 1), rock("stone1C", 0.24, -0.1, 0.05, 0.12, 0.11, 0.08, rng, 0.2, 0), ...bush(-0.24, -0.12, 0, 0.11, rng)];
 
-const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 export const HOMES1: Record<string, Model> = {
   hearth: one(5, 5, hearth), pit: one(2, 2, pit), racks: one(2, 2, racks), patch: one(2, 2, patch), shade: one(2, 2, shade),
   sign1: one(1, 1, sign), plants1: { w: 1, d: 1, parts: { A: tuft, B: stones, C: berries } }, thing1: { w: 1, d: 1, parts: { A: mortar, B: pile, C: frame } },

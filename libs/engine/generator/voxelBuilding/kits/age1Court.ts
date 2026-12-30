@@ -11,6 +11,7 @@ import { lookOf } from "./craft.ts";
 import { fromAlbum } from "./research.ts";
 import { cellPrims, polysOf } from "./researchTools.ts";
 import { beam, box, cyl, flat, type Model, moved, polar, type Primitive, rock, rod, type Rng, sheet, spun, TAU, turned } from "./homesTools.ts";
+import { even } from "./shapes.ts";
 
 export const AGE1_COURT_PALETTE: Record<string, string> = {
   earth: "#c29a66", earthPale: "#d3b07a", earthDark: "#a98255", grass: "#7fa648", grassDark: "#62883a", petal: "#f0e3a8",
@@ -23,8 +24,6 @@ export const AGE1_COURT_PALETTE: Record<string, string> = {
   slate: "#838a96", slateDark: "#686f7d", slateTop: "#a3a9ae",
   paintRed: "#c4442c", paintBlue: "#3f78ad", paintOchre: "#dda033", paintGreen: "#5b9a3f", paintCream: "#efe2c0",
 };
-
-const even = () => 0.5;
 
 // ---------- the ground ----------
 

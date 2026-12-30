@@ -6,6 +6,7 @@
  */
 import { COURSE, H, move, pick, range, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
+import { frustum, orb } from "./shapes.ts";
 
 type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
@@ -32,8 +33,6 @@ const UP = 2.15;
 
 const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 8, roles: readonly string[] = ["cementD", "ash6B", "alloyB", "copper"]): P =>
   range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.04, 0.09 + rng() * 0.09, 0.08 + rng() * 0.08, 0.07 + rng() * 0.07, rng, 0.45, 0));
-const orb = (role: string, x: number, y: number, z: number, r: number): Primitive => ({ shape: "blob", detail: 1, role, jitter: 0.02, seed: 5, pos: [x, y, z], scale: [r, r, r] });
-const frustum = (role: string, r0: number, r1: number, h: number, sides: number, x: number, y: number, z: number, phase = 0): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 /** A ring of rods: flat at `z` about (x, y). */
 const hoop = (x: number, y: number, z: number, r: number, t: number, role: string, n = 12): P =>
   range(n).map((i) => { const a = i * 6.283 / n, b = (i + 1) * 6.283 / n; return rod([x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z], t, t, role, 4); });

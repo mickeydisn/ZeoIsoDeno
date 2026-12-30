@@ -5,6 +5,7 @@
  */
 import { gallery, gateModel, rowRoof, throughWall } from "./homes3.ts";
 import { archN, awning, box, bush, chimney, cyl, dormer, flat, flecks, gableWall, type HallStyle, joinedHall, type Model, moved, pane, polar, type Primitive, Q, quoins, type Rng, rock, rod, type Roof, spun, steps, TAU, turned } from "./homesTools.ts";
+import { one } from "./shapes.ts";
 
 const H = 1.12, F = 0.86, BAYS = [-0.74, 0, 0.74];
 const roof4 = (floors: number, rise: number, k: "slate" | "roofT"): Roof => ({ half: H, z: floors * F + 0.1, rise, eave: 0.1, tiles: [k, `${k}B`, `${k}C`, `${k}B`], line: `${k}D`, ridge: k === "slate" ? "slateC" : `${k}D`, board: "creamB", courses: 7, thick: 0.05 });
@@ -158,7 +159,6 @@ const plants: Model = { w: 1, d: 1, parts: {
   C: (r) => Array.from({ length: 10 }, (_, i) => { const [x, y] = polar(0.09 + (i % 3) * 0.1, i * 1.7); return [rock("leaf", x, y, 0.07, 0.09, 0.09, 0.08, r, 0.2, 0), rock(["rose", "ivory", "yellow"][i % 3], x, y, 0.18, 0.05, 0.05, 0.05, r, 0.1, 0)]; }).flat(),
 } };
 
-const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 const TERRACES: Record<string, boolean[]> = { Lone: [false, false, false, false], End: [false, false, true, false], Line: [true, false, true, false], Turn: [false, true, true, false], Fork: [true, true, true, false] };
 export const HOMES4: Record<string, Model> = {
   town4: joinedHall(low, "honey", (r) => overlook(2, r)), step4: joinedHall(stepped, "rosy", (r) => overlook(3, r)), tall4: joinedHall(tall, "honeyB", (r) => overlook(4, r)), gate4: gateModel(gate, "rosy", passage4, (r) => overlook(3, r)), terrace4: { w: 3, d: 3, parts: Object.fromEntries(Object.entries(TERRACES).map(([k, o]) => [k, () => terrace(o)])) },

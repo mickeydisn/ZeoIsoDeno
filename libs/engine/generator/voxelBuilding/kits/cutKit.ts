@@ -10,6 +10,7 @@ import { tone } from "../tone.ts";
 import type { ColoredFace } from "../types.ts";
 import type { Primitive, Rng, Vec3 } from "./homesTools.ts";
 import { cutPolys, polysOf } from "./researchTools.ts";
+import { range } from "./shapes.ts";
 
 /** A building laid as a cut shape: the kinds `shapeBodies` reads, and the words of the inventory. */
 export interface CutBuilding {
@@ -48,7 +49,6 @@ export interface CutLaid {
 export type Spot = [number, number];
 type Polys = ReturnType<typeof polysOf>;
 
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** `n` cells from (x, y), one step (dx, dy) at a time. */
 const go = (n: number, x: number, y: number, dx: number, dy: number): Spot[] => range(n).map((i) => [x + i * dx, y + i * dy]);
 const ELL = [...go(5, 0, 0, 1, 0), ...go(4, 4, 1, 0, 1)], TEE = [...go(7, 0, 0, 1, 0), ...go(4, 3, 1, 0, 1)];

@@ -5,41 +5,12 @@
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "../camp.ts";
 import { turnPrim } from "../../parts.ts";
-import { box, moved, turned } from "../hameauOutils.ts";
+import { box } from "../hameauOutils.ts";
 import { awning } from "../slimHouse.ts";
 import { bar, plate, roundel } from "../slimParts.ts";
 import { fringe, ragged } from "../slimRoofs.ts";
 import { bay, blade, floor, hash, type HarvestTrade, logWall, mast } from "./common.ts";
-
-/** A point of the sign's plane (u to the right, z up), in world space. */
-const at = (u: number, z: number): [number, number, number] => [u * Math.SQRT1_2, -u * Math.SQRT1_2, z];
-
-/** A hide laced inside a square frame, standing, facing north and south. */
-function stretched(x: number, y: number, w: number, h: number, role: string): Primitive[] {
-  const a = x - w / 2, b = x + w / 2, out: Primitive[] = [];
-  for (const px of [a, b]) out.push(rod([px, y, 0], [px, y, h + 0.1], 0.022, 0.018, "polePale", 6));
-  for (const z of [0.1, h + 0.05]) out.push(rod([a - 0.04, y, z], [b + 0.04, y, z], 0.018, 0.018, "polePale", 5));
-  out.push(box(role, w * 0.7, 0.026, (h - 0.05) * 0.78, x, y, 0.18), box(role, w * 0.86, 0.022, 0.05, x, y, 0.17), box(role, w * 0.86, 0.022, 0.05, x, y, h * 0.93));
-  out.push(box("hideSpot", w * 0.22, 0.032, h * 0.3, x + w * 0.05, y, 0.1 + h * 0.3));
-  return out;
-}
-
-/** A wicker trap: a long basket of hoops and rods, its mouth open. */
-function trap(x: number, y: number, a: number): Primitive[] {
-  const out: Primitive[] = [];
-  const hoop = (px: number, r: number) => {
-    for (let i = 0; i < 8; i++) {
-      const p = (i / 8) * Math.PI * 2, q = ((i + 1) / 8) * Math.PI * 2;
-      out.push(rod([px, Math.cos(p) * r, r + Math.sin(p) * r], [px, Math.cos(q) * r, r + Math.sin(q) * r], 0.012, 0.012, "wickerDark", 4));
-    }
-  };
-  [[-0.16, 0.11], [-0.02, 0.1], [0.11, 0.07]].forEach(([px, r]) => hoop(px, r));
-  for (let i = 0; i < 7; i++) {
-    const p = (i / 7) * Math.PI * 2;
-    out.push(rod([-0.16, Math.cos(p) * 0.11, 0.11 + Math.sin(p) * 0.11], [0.2, 0, 0.07], 0.009, 0.009, "wicker", 4));
-  }
-  return moved(turned(out, a), x, y);
-}
+import { at, stretched, trap } from "../harvestThings.ts";
 
 export const TRAPPER: HarvestTrade = {
   kind: "trapper",

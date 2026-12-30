@@ -2,10 +2,9 @@
  * The court and the yard of the works, age 6: the loop of the railcar, the gallery, the transformer, the canteen, the
  * signal cabin, small things, the sign and the plants. Pure.
  */
-import { beam, box, cable, coil, cyl, disc, drawn, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, ribbon, rock, rod, round, type Rng, sheet, slab, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { beam, box, cable, coil, cyl, disc, drawn, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, ribbon, rock, rod, round, type Rng, slab, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { leaf } from "./shapes.ts";
 
-/** A flat shape seen from both sides. */
-const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
 const pt = (r: number, a: number, z = 0): Vec3 => [Math.cos(a) * r, Math.sin(a) * r, z];
 const DEG = Math.PI / 180;
 

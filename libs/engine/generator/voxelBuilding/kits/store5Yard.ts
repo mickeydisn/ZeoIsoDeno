@@ -3,9 +3,8 @@
  * green on every piece; stone, brick, zinc and wood, seen from age 5 on. Pure.
  */
 import { beam, box, crate, curve, cyl, disc, drawn, type Model, one, type Primitive, Q, rock, rod, round, type Rng, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { ball } from "./shapes.ts";
 
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** A barrel of staves and its two hoops. */
 const barrel = (x: number, y: number, z: number, r: number, h: number, hoop = "steel5"): Primitive[] => [...spun([[r * 0.82, z], [r, z + h * 0.3], [r, z + h * 0.7], [r * 0.82, z + h]], 8, (i) => i % 2 ? "crate5" : "crate5B", x, y), cyl("cem", r * 0.8, 0.02, x, y, z + h - 0.01, 8), ...[0.17, 0.77].map((t) => cyl(hoop, r, h * 0.07, x, y, z + h * t, 8))];
 /** A digit of seven bars lying on the ground, read from -y. */

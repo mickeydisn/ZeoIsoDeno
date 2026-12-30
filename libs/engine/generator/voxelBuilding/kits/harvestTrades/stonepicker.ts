@@ -9,14 +9,7 @@ import { awning } from "../slimHouse.ts";
 import { bar, plate } from "../slimParts.ts";
 import { ragged, surfaceZ } from "../slimRoofs.ts";
 import { dryStone, floor, type HarvestTrade, logWall, mast, tilted } from "./common.ts";
-
-/** A point of the sign's plane (u to the right, z up), in world space. */
-const at = (u: number, z: number): [number, number, number] => [u * Math.SQRT1_2, -u * Math.SQRT1_2, z];
-
-/** A squared block of cut stone with its pale top. */
-const cutStone = (x: number, y: number, z: number, s: number, rz: number, role = "block"): Primitive[] => [
-  box(role, s, s * 0.8, s * 0.62, x, y, z, rz), box("blockHi", s * 0.82, s * 0.62, 0.014, x, y, z + s * 0.62, rz),
-];
+import { at, cutStone } from "../harvestThings.ts";
 
 export const STONEPICKER: HarvestTrade = {
   kind: "stonepicker",

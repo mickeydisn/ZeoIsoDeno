@@ -5,7 +5,8 @@
  * at every edge of a tile. Each has its wing end and two tall annexes. Pure.
  */
 import { H, pick, range, THICK, torn } from "./dungeonsRich.ts";
-import { box, cyl, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
+import { face05 as face, frustum, orb } from "./shapes.ts";
 
 type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
@@ -26,9 +27,6 @@ const LAB: Shell = { kind: "lab", h: 1.25, floor: "concC", slab: ["whiteD", "con
 const CASE: Shell = { kind: "casemate", h: 0.85, floor: "padB", slab: ["pad", "concB"] };
 const FIELD: Shell = { kind: "field", h: 1.1, floor: "concB", slab: ["conc", "padB"] };
 
-const face = (role: string, pts: Vec3[], thick = 0.05): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
-const orb = (role: string, x: number, y: number, z: number, r: number): Primitive => ({ shape: "blob", detail: 1, role, jitter: 0.02, seed: 5, pos: [x, y, z], scale: [r, r, r] });
-const frustum = (role: string, r0: number, r1: number, h: number, sides: number, x: number, y: number, z: number, phase = 0): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 8, roles: readonly string[] = ["concB", "whiteD", "orange7", "pad"]): P =>
   range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.04, 0.09 + rng() * 0.09, 0.08 + rng() * 0.08, 0.07 + rng() * 0.07, rng, 0.45, 0));
 /** A ring of rods: flat at `z` about (x, y). */

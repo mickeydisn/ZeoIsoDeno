@@ -6,6 +6,7 @@
 import { RICH_FORECOURT } from "./dungeonsRichThings.ts";
 import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
 import { box, cyl, type Primitive, rock, rod, type Rng } from "./homesTools.ts";
+import { range } from "./shapes.ts";
 
 type P = Primitive[];
 type Draw = (rng: Rng) => P;
@@ -22,7 +23,6 @@ export interface Forecourt {
 /** A raised bed over nearly the whole tile; its top is at 0.18. */
 const bed = (edge: string, top: string): P => [box(edge, 0.96, 0.96, 0.14, 0, 0, 0), box(top, 0.78, 0.78, 0.04, 0, 0, 0.14)];
 const jig = (rng: Rng, a = 0.2) => (rng() - 0.5) * 2 * a;
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 export const FORECOURTS: Record<DungeonId, Forecourt> = {
   barrows: {

@@ -3,10 +3,9 @@
  * ribbons of glass and lines of light. Indigo enamel and brass on every piece. Pure.
  */
 import { floorRound } from "./research5Halls.ts";
-import { apron, beam, box, cable, coil, cyl, disc, fan, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, Q, ribbon, rock, rod, round, type Rng, sheet, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { apron, beam, box, cable, coil, cyl, disc, fan, insulator, lamp, type Model, moved, one, planter, portal, type Primitive, Q, ribbon, rod, round, type Rng, slab, spun, TAU, turned, type Vec3, vault } from "./electricTools.ts";
+import { ball, face02 as face, path } from "./shapes.ts";
 
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 /** A lattice mast of square section at x, y: legs of r0 at its foot narrowing to r1 at its top, H high, in `levels` panels. */
 const lattice = (x: number, y: number, H: number, r0: number, r1: number, levels: number, role: (k: number) => string): Primitive[] => {
   const wz = (z: number) => r0 + ((r1 - r0) * z) / H, c = (z: number, i: number): Vec3 => [x + [-1, 1, 1, -1][i % 4] * wz(z), y + [-1, -1, 1, 1][i % 4] * wz(z), z], out: Primitive[] = [];
@@ -16,8 +15,6 @@ const lattice = (x: number, y: number, H: number, r0: number, r1: number, levels
   }
   return out;
 };
-const path = (role: string, pts: Vec3[], w: number): Primitive[] => pts.slice(1).map((p, i) => beam(role, pts[i], p, w));
-const face = (role: string, pts: Vec3[], t = 0.02): Primitive[] => { const s = sheet(role, pts, t); return s ? [s] : []; };
 const ground = (w: number, d: number, r = 0.55): Primitive[] => apron([-w / 2 + 0.04, w / 2 - 0.04, -d / 2 + 0.04, d / 2 - 0.04], r, "slab6", "brass5");
 /** A ring about an upright axis, as straight pieces. */
 const ring = (role: string, x: number, y: number, z: number, r: number, w: number, n = 20): Primitive[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; return beam(role, [x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z], w); });

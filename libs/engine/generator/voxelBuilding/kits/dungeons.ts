@@ -5,9 +5,10 @@
  * left in the sand (orange sand, grey-brown wood, faded red and indigo cloth). Age 3: pale ruins (ivory limestone,
  * lapis, gold, green water). Ages 4 to 7 are in dungeonsLate.ts. Pure.
  */
-import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, turned, type Vec3 } from "./homesTools.ts";
 import { LATE_PALETTE, LATE_STYLES, LATE_THINGS } from "./dungeonsLate.ts";
 import type { DungeonId } from "../../building/grow/dungeons/dungeonGraph.ts";
+import { face04 as face, pick } from "./shapes.ts";
 
 export const DUNGEON_PALETTE: Record<string, string> = {
   // age 1
@@ -26,9 +27,6 @@ export const DUNGEON_PALETTE: Record<string, string> = {
 /** `w`: the side of its place in tiles; the great works have their own size and do not read it. */
 type Draw = (rng: Rng, w: number) => Primitive[];
 type Turned = Primitive[];
-
-const face = (role: string, pts: Vec3[], thick = 0.04): Primitive[] => { const s = sheet(role, pts, thick); return s ? [s] : []; };
-const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
 
 // ---------- shared ----------
 

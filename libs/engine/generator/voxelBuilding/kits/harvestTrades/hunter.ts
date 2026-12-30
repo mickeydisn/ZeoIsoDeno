@@ -9,21 +9,10 @@ import { awning } from "../slimHouse.ts";
 import { bar, plate, roundel } from "../slimParts.ts";
 import { fringe, roofPatch, surfaceZ } from "../slimRoofs.ts";
 import { bay, blade, floor, type HarvestTrade, logWall, mast } from "./common.ts";
+import { at, spears } from "../harvestThings.ts";
 
-/** A point of the sign's plane (u to the right, z up), in world space. */
-const at = (u: number, z: number): [number, number, number] => [u * Math.SQRT1_2, -u * Math.SQRT1_2, z];
 /** The antlers are drawn small, then spread from the foot of the sign. */
 const big = (u: number, z: number) => at(u * 1.35, 2 + (z - 2) * 1.35);
-
-/** Spears standing against a rail. */
-const spears = (x: number, y: number): Primitive[] => {
-  const out: Primitive[] = [];
-  for (let i = 0; i < 3; i++) {
-    const px = x + i * 0.09;
-    out.push(rod([px, y + 0.06, 0], [px, y - 0.03, 0.78], 0.012, 0.01, "polePale", 5), rod([px, y - 0.03, 0.78], [px, y - 0.046, 0.92], 0.034, 0.002, "flint", 4));
-  }
-  return out;
-};
 
 export const HUNTER: HarvestTrade = {
   kind: "hunter",

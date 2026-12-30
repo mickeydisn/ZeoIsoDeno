@@ -6,6 +6,8 @@
 import { CRAFTS5_PALETTE } from "./crafts5Tools.ts";
 import { beam, box, bush, cyl, flat, HOMES_PALETTE, type Model, moved, polar, type Primitive, Q, rock, rod, type Rng, sheet, slabOf, spun, TAU, turned, type Vec3 } from "./homesTools.ts";
 import { JOINS } from "./researchTools.ts";
+import { one } from "./shapes.ts";
+export { one };
 
 export { beam, box, bush, cyl, flat, JOINS, moved, polar, Q, rock, rod, sheet, slabOf, spun, TAU, turned };
 export { belt, crate, drum, flywheel, girder, pipes } from "./crafts5Tools.ts";
@@ -147,7 +149,6 @@ export function neck6(x: number, y: number, d: number, role = "cop6"): Primitive
 }
 /** A slab of ground under a trade: pale, round, a line of light set in it. */
 export const apron = (rect: Rect, r = 0.6, role = "slab6", line = "glow6"): Primitive[] => [slab("slab6D", round(rect, r), 0, 0.012), slab(line, round(rect, r, -0.1), 0, 0.02), slab(role, round(rect, r, -0.135), 0, 0.028)];
-export const one = (w: number, d: number, draw: (rng: Rng) => Primitive[]): Model => ({ w, d, parts: { Lone: draw } });
 /** A module that joins its neighbours: one drawing for each of its shapes. */
 export const joined = (draw: (part: string, rng: Rng) => Primitive[]): Model => ({ w: 3, d: 3, parts: Object.fromEntries(Object.keys(JOINS).map((p) => [p, (g: Rng) => draw(p, g)])) });
 

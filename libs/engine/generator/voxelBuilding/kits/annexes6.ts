@@ -5,16 +5,14 @@
  * over a crossing. `winter6`, a glasshouse that opens like a lotus, is the round end of a wing. Pure.
  */
 import { FAMILIES } from "../../building/grow/quarters/quarters.ts";
-import { apron, beam, box, cyl, disc, drawn, hedge, insulator, layer, type Model, moved, planter, portal, type Primitive, Q, ribbon, rock, rod, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, cyl, disc, drawn, hedge, insulator, layer, type Model, moved, planter, portal, type Primitive, Q, ribbon, rod, type Rng, sheet, slab, spun, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { hall6 } from "./halls6New.ts";
 import { hallRows, head } from "./headTools.ts";
 import { palm, table, tree } from "./homes6Apart.ts";
 import { HOMES6_TOWERS, terraces } from "./homes6Towers.ts";
 import { hostsOf, round, type Tower, towerModels } from "./houseTower.ts";
+import { ball, path } from "./shapes.ts";
 
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
-/** A path of straight pieces through `pts`. */
-const path = (role: string, pts: Vec3[], w: number): Primitive[] => pts.slice(1).map((p, i) => beam(role, pts[i], p, w));
 /** The new roof of a podium: a rim round its edge, `floor` inside it. `r`: its round corners. */
 const roofOf = (part: string, z: number, r: number, floor: string): Primitive[] => [...layer(part, "shell6C", z - 0.03, z + 0.07, 0.05, r), ...layer(part, floor, z, z + 0.09, -0.12, r)];
 /** A pane of four corners that need not lie flat. */

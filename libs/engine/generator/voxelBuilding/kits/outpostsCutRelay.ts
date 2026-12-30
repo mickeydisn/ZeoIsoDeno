@@ -7,13 +7,12 @@
  * roof on its cut sides too, by walls hidden once the tiles stand together. What rises over the roof of an annex stays
  * inside its middle tile (x and y within 0.5), so that the tile alone bears it whole. Fronts to -y. Pure.
  */
-import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { crates, dish, domeOf, lampAt, lattice, pipe } from "./outpostsLate.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
+import { face035 as face, range } from "./shapes.ts";
 
 type P = Primitive[];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const face = (role: string, pts: Vec3[], thick = 0.035): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 16): Primitive => cyl(role, r, h, x, y, z, sides);
 const dot = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 const beacon = (x: number, y: number, z: number, h: number): P => [rod([x, y, z], [x, y, z + h], 0.022, 0.01, "rsteel", 5), dot("rred", x, y, z + h + 0.02, 0.05)];

@@ -2,12 +2,8 @@
  * Works of age 6 that stand apart: crystal house, ink works (and the giant tin the newer cannery reuses). Each is its
  * single building of before, its object grown large, set in the electric city. Pure.
  */
-import { apron, beam, box, cyl, disc, dome, drum, lamp, type Model, one, portal, type Primitive, rock, rod, type Rng, sheet, slab, spun, TAU, type Vec3 } from "./electricTools.ts";
-
-/** A flat shape seen from both sides. */
-const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
-
-
+import { apron, beam, box, cyl, disc, dome, drum, lamp, type Model, one, portal, type Primitive, rock, rod, type Rng, slab, spun, TAU, type Vec3 } from "./electricTools.ts";
+import { leaf } from "./shapes.ts";
 
 // ---------- cannery ----------
 /** A giant tin: its chrome body, a red label, the lid tipped open at the back, vegetables in it scaled to the radius. */

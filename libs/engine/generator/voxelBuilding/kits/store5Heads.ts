@@ -6,10 +6,9 @@ import { gableY, head, hallRows } from "./headTools.ts";
 import { DOCK5 } from "./store5Halls.ts";
 import { roller, STORE5 } from "./store5.ts";
 import { crate, flywheel } from "./crafts5Tools.ts";
-import { beam, box, cyl, type Model, moved, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, spun, turned, type Vec3, vault } from "./electricTools.ts";
+import { beam, box, cyl, type Model, moved, type Primitive, Q, rod, round, type Rng, sheet, slab, spun, turned, type Vec3, vault } from "./electricTools.ts";
+import { ball } from "./shapes.ts";
 
-const even = () => 0.5;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, even, 0, 1);
 const thin = (role: string, pts: Vec3[]): Primitive[] => { const s = sheet(role, pts, 0.02); return s ? [s] : []; };
 /** The height of the warehouse's roof at x. */
 const roof = (x: number): number => 2.5 - (Math.abs(x) * 0.7) / 1.2;

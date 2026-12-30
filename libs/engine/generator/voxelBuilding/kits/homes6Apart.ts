@@ -1,10 +1,9 @@
 /**
  * Homes of age 6 that stand apart: living pods and bubble houses. Ivory, glass and light, gardens everywhere; chrome for ribs and posts, coral, mint and rose. Pure.
  */
-import { apron, beam, box, cyl, disc, dome, drawn, lamp, type Model, moved, one, polar, portal, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { apron, beam, box, cyl, disc, dome, drawn, lamp, type Model, moved, one, polar, portal, type Primitive, Q, rock, rod, round, type Rng, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { leaf } from "./shapes.ts";
 
-/** A flat shape seen from both sides. */
-const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
 /** A turned convex profile (r, z), from its foot to its top, as one solid of `n` sides. */
 function solid(role: string, x: number, y: number, k: [number, number][], n = 14): Primitive {
   const planes: [number, number, number, number][] = [[0, 0, -1, -k[0][1]], [0, 0, 1, k[k.length - 1][1]]];

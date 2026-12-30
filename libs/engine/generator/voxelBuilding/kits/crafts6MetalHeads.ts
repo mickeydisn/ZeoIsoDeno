@@ -6,8 +6,7 @@
 import { head, hallRows } from "./headTools.ts";
 import { hall6 } from "./halls6New.ts";
 import { beam, box, cyl, insulator, type Model, moved, portal, type Primitive, Q, ribbon, rock, rod, turned, type Vec3 } from "./electricTools.ts";
-
-const even = () => 0.5;
+import { even } from "./shapes.ts";
 
 /** The dressing of the hall on a wall drawn along N at `y`, from x0 to x1, up to `top`: copper ribs, lit glass, bands of
  * enamel at the heights of the hall. `free` tells which pane at x and height z is kept. */

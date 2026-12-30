@@ -4,11 +4,11 @@
  * the covered links of ages 3 and 4 from hall to hall. The parameter `kind` as in kits/warehouse3.ts and
  * kits/warehouse4.ts, whose drawings, colours and materials these are; `age` says which.
  */
-import type { Primitive } from "../../../asset/voxelEnv/types.ts";
-import type { ParamTree, TileShape } from "../types.ts";
-import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { warehouse3 } from "./warehouse3.ts";
-import { warehouse4 } from "./warehouse4.ts";
+import type { Primitive } from "../../../libs/engine/asset/voxelEnv/types.ts";
+import type { ParamTree, TileShape } from "../../../libs/engine/generator/voxelBuilding/types.ts";
+import type { BuildingArchetype, KitContext } from "../../../libs/engine/generator/voxelBuilding/kits/kit.ts";
+import { warehouse3 } from "../../../libs/engine/generator/voxelBuilding/kits/warehouse3.ts";
+import { warehouse4 } from "../../../libs/engine/generator/voxelBuilding/kits/warehouse4.ts";
 
 export const warehouseLine: BuildingArchetype = {
   id: "warehouseline",

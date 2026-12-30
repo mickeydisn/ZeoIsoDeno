@@ -7,7 +7,8 @@
  */
 import { DUNGEON_THINGS } from "./dungeons.ts";
 import { H, pick, range, THICK } from "./dungeonsRich.ts";
-import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
+import { face05 as face } from "./shapes.ts";
 
 type P = Primitive[];
 type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
@@ -31,7 +32,6 @@ const HOWE: Shell = { kind: "howe", h: 0.8, floor: "peat", slab: ["trod", "rockT
 const LODGE: Shell = { kind: "lodge", h: 1.15, floor: "woodB", slab: ["wood", "trod"], roof: { z: [2.55, 2.12, 1.58, 1.16], bands: ["hideB", "hide", "hideB"] } };
 const HENGE: Shell = { kind: "henge", h: 1.45, floor: "trod", slab: ["trodB", "lichenB"] };
 
-const face = (role: string, pts: Vec3[], thick = 0.05): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const STONE = ["lichen", "lichen", "lichenB", "granite"] as const;
 const skull = (x: number, y: number, z: number, k = 1, horns = false): P => [
   { shape: "blob", detail: 1, role: "bone", jitter: 0.08, seed: 3, pos: [x, y, z + 0.09 * k], scale: [0.11 * k, 0.11 * k, 0.1 * k] },

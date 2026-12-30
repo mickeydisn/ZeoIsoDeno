@@ -5,13 +5,12 @@
  * middle square and an arm to each open side), its walls at x or y = ±H, its roof and its ridge the same height at every
  * edge of a tile. Fronts to -y. Pure.
  */
-import { box, cyl, type Primitive, Q, type Rng, rock, rod, sheet, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { crates, dish, domeOf, lampAt, lattice, pipe, silo, vent } from "./outpostsLate.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
+import { face035 as face, range } from "./shapes.ts";
 
 type P = Primitive[];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const face = (role: string, pts: Vec3[], thick = 0.035): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 16): Primitive => cyl(role, r, h, x, y, z, sides);
 const beacon = (x: number, y: number, z: number, h: number): P => [rod([x, y, z], [x, y, z + h], 0.025, 0.01, "lmetalB", 5), rock("lorange", x, y, z + h + 0.02, 0.055, 0.055, 0.055, () => 0.5, 0, 1)];
 /** A panel of cells tipped to the front. */

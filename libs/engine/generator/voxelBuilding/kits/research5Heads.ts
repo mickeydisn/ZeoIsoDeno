@@ -5,13 +5,12 @@
 import { bay } from "./crafts5Tools.ts";
 import { gableY, hallRows, head } from "./headTools.ts";
 import { RESEARCH5 } from "./research5.ts";
-import { beam, box, cyl, drawn, type Model, moved, portal, type Primitive, Q, rock, rod, round, type Rng, sheet, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { beam, box, cyl, drawn, type Model, moved, portal, type Primitive, Q, rod, round, type Rng, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
 import { gable } from "./research5Halls.ts";
+import { ball, face02 as face, path } from "./shapes.ts";
 
 /** Eaves, rise and half width of the study hall. */
 const Z0 = 1.9, RISE = 1.35, HW = 1.2, TOP = Z0 + RISE;
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
-const face = (role: string, pts: Vec3[], t = 0.02): Primitive[] => { const s = sheet(role, pts, t); return s ? [s] : []; };
 /** A spoked wheel as a few solid pieces, its axle along `axis`; `teeth`: a gear. */
 function gear([x, y, z]: Vec3, r: number, w: number, axis: "x" | "y", rim = "brass5", spoke = "brass5B", spokes = 6, teeth = 0): Primitive[] {
   const c = axis === "y" ? x : y, b = axis === "y" ? y : x, at = (k: number, a: number): [number, number] => [c + Math.cos(a) * k, z + Math.sin(a) * k], p = (k: number, a: number, d = 0): Vec3 => axis === "y" ? [c + Math.cos(a) * k, b + d, z + Math.sin(a) * k] : [b + d, c + Math.cos(a) * k, z + Math.sin(a) * k];
@@ -226,7 +225,6 @@ function press(_rng: Rng): Primitive[] {
 }
 
 // ---------- basin5: the boat house ----------
-const path = (role: string, pts: Vec3[], w: number): Primitive[] => pts.slice(1).map((p, i) => beam(role, pts[i], p, w));
 
 /** The test basin, out into the open: brick sides in the hall's wall line, stone copings, water with white waves. */
 function tank(): Primitive[] {

@@ -4,10 +4,10 @@
  * Pure.
  */
 import { lantern, bay } from "./crafts5Tools.ts";
-import { archway, beam, box, bush, cyl, disc, dome, drawn, H, JOINS, layer, M, moved, planter, portal, Q, type Primitive, type Rect, ribbon, rock, rod, round, runs, type Rng, sheet, sides, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { archway, beam, box, bush, cyl, disc, dome, drawn, H, JOINS, layer, M, moved, planter, portal, Q, type Primitive, type Rect, ribbon, rod, round, runs, type Rng, sheet, sides, slab, TAU, turned, type Vec3 } from "./electricTools.ts";
+import { ball } from "./shapes.ts";
 
 export type Ax = "x" | "y";
-const ball = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 /** Planes n.p <= c with (u along the ridge, v across it, z up), turned to world axes. */
 const P = (ridge: Ax, nu: number, nv: number, nz: number, c: number): [number, number, number, number] => (ridge === "x" ? [nu, nv, nz, c] : [nv, nu, nz, c]);
 /** A point given by u along the ridge, v across it and z, in world axes. */

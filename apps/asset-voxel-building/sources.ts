@@ -2,7 +2,7 @@
 const KITS = "libs/engine/generator/voxelBuilding/kits";
 const ROOT = new URL("../../", import.meta.url);
 /** Archetypes whose file is not named after them. */
-const FILES: Record<string, string> = { vehicle: "vehicles", camp_dessin: "campDessin" };
+const FILES: Record<string, string> = { vehicle: "vehicles" };
 
 /** "piece:<name>" -> the kit file that writes this piece; "<archetype>" -> the archetype's file. */
 export async function recipeSources(): Promise<Record<string, string>> {

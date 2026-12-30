@@ -2,13 +2,12 @@
  * The courts and ornaments of the hidden station of the woods (age 6), drawn about the middle of their tiles: x from -w/2
  * to w/2, y from -h/2 to h/2, fronts to -y. Listed by outpostsDecor.ts; the outpost generator does not build them yet. Pure.
  */
-import { box, cyl, flat, type Primitive, rock, rod, type Rng, sheet, type Vec3 } from "./homesTools.ts";
+import { box, cyl, flat, type Primitive, rock, rod, type Rng, type Vec3 } from "./homesTools.ts";
 import type { Decor } from "./outpostsDecor.ts";
 import { crates, dish, lampAt, lattice, pipe } from "./outpostsLate.ts";
+import { face035 as face, range } from "./shapes.ts";
 
 type P = Primitive[];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const face = (role: string, pts: Vec3[], thick = 0.035): P => { const s = sheet(role, pts, thick); return s ? [s] : []; };
 const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
 const fir = (x: number, y: number, s: number): P => [cyl("fsoot", 0.07 * s, 0.4 * s, x, y, 0, 7), ...range(4).map((i) => cyl(i % 2 ? "rfirB" : "rfir", (0.4 - i * 0.07) * s, 0.6 * s, x, y, (0.28 + i * 0.32) * s, 8, 0.01))];
 const stone = (x: number, y: number, r: number, rng: Rng, z = r * 0.5): Primitive => rock(rng() < 0.5 ? "rbase" : "rbaseB", x, y, z, r, r * 0.9, r * 0.7, rng, 0.3, 0);

@@ -7,13 +7,13 @@
  * Le « devant » des objets (visages du totem, entrée) regarde vers +y, vers la caméra du jeu.
  * Matières : voir wallFx.ts (stripped, paint, skin, dryrock, wicker, soil).
  */
-import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
-import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
-import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
-import type { ParamTree, TileShape } from "../types.ts";
-import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { bentStick } from "./hut.ts";
-import { boulder, earthPatch, roughSlab, tuft, type Rng } from "./dessinOutils.ts";
+import { alignZ } from "../../../libs/engine/asset/voxelEnv/primitives.ts";
+import { pick, subRng } from "../../../libs/engine/asset/voxelEnv/params.ts";
+import type { Primitive, Vec3 } from "../../../libs/engine/asset/voxelEnv/types.ts";
+import type { ParamTree, TileShape } from "../../../libs/engine/generator/voxelBuilding/types.ts";
+import type { BuildingArchetype, KitContext } from "../../../libs/engine/generator/voxelBuilding/kits/kit.ts";
+import { bentStick } from "../../../libs/engine/generator/voxelBuilding/kits/hut.ts";
+import { boulder, earthPatch, roughSlab, tuft, type Rng } from "../../../libs/engine/generator/voxelBuilding/kits/dessinOutils.ts";
 
 export const CAMP_DESSIN_DEFAULTS: ParamTree = {
   piece: "totem",

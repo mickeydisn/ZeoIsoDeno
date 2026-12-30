@@ -3,9 +3,7 @@
  * for each way it joins; hangar6, the assembly hangar under shells of ivory, its gate of blue panels. Pure.
  */
 import { box, crate, curve, cyl, drawn, fan, H, joined, layer, M, type Model, moved, portal, type Primitive, Q, rod, ribbon, sheet, sides, turned, vault, type Vec3 } from "./electricTools.ts";
-
-/** A flat piece seen from both faces. */
-const leaf = (role: string, pts: Vec3[], t = 0.02): Primitive[] => [sheet(role, pts, t), sheet(role, [...pts].reverse(), t)].filter((p): p is Primitive => !!p);
+import { leaf } from "./shapes.ts";
 
 /** A sawtooth roof over x0..x1 and y0..y1 at z, n teeth along y (fewer if a tooth would be under 0.55 deep): each a solid ivory wedge,
  * a vertical front 0.5 high and a slope down to the back; on the front one glass pane, four chrome bars, and a copper edge at the ridge. */
