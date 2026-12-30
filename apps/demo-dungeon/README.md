@@ -11,12 +11,12 @@ against the clock), « La grande fête » (wake a quarter at night and lead it t
   only when the user asks: [how](../../agent-tools/skills/publish-dungeon-page.md).
 - Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
 
-Each creation throws another seed. « C’est parti » puts the player before the south gate, even while the place still appears.
+Each creation throws another seed. Once the place is made and while it still appears, the button says « Finir le terrain » and shows all of it at once; then the same button says « C’est parti » and puts the player before the south gate.
 The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
 Keys: arrows or ZQSD; or hold a finger (or the mouse) and pull. Space, J, a short touch or the round button: strike; held, a charged
 blow. Shift, K, the right button of the mouse or « Esquive »: dodge.
-Wheel or two fingers: zoom. Difficulty, ground, size and time are chosen over the path of a game (or on the sheet of a place); how fine the pictures are, the sounds, and
-« Tout débloquer » in the settings (the gear). « Tout débloquer » opens all and changes nothing of what was won.
+Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row of cards sideways (`web/js/wheel.ts`). Difficulty, ground, size and time are chosen over the path of a game (or on the sheet of a place); how fine the pictures are, the sounds, and
+« Tout débloquer » in the settings (the gear). At first the picture is in pixel art (`web/js/pixels.ts`: no soft edge, the colours of the game) and « Effets » is off (smoke of what is built, shaking, fireworks). « Tout débloquer » opens all and changes nothing of what was won.
 
 ## Files
 

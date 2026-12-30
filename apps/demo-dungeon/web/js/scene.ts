@@ -13,6 +13,7 @@ import type { Contest } from "./grand/contest.ts";
 import { poseOf } from "./grand/pose.ts";
 import { GrandView } from "./grand/view.ts";
 import { Clouds } from "./clouds.ts";
+import { artRatio, Pixels } from "./pixels.ts";
 import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
 import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon } from "./beasts/hero.ts";
 import type { Arena } from "./beasts/arena.ts";
@@ -226,7 +227,13 @@ export class DungeonView {
   /** Seconds all is still held by a blow; how far the view shakes. */
   private stop = 0;
   private shake = 0;
-  private calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Somebody asked the phone for less motion. */
+  private slow = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** The smoke of what is built, the shaking, the blows that hold all still, the fireworks: only if they are asked for. */
+  effects = false;
+  private get calm(): boolean {
+    return this.slow || !this.effects;
+  }
   private dirty = true;
   private made: Packed | null = null;
   /** Where the player is, or null: nobody walks yet. */
@@ -263,6 +270,9 @@ export class DungeonView {
   marched: (parade: Parade, seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
   /** Px drawn for one of the page. */
   private ratio = 2;
+  /** The picture in pixel art, if it is. */
+  private pixels: Pixels | null = null;
+  private art = false;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -278,14 +288,20 @@ export class DungeonView {
   }
 
   private size(): void {
-    this.renderer.setPixelRatio(Math.min(this.ratio, devicePixelRatio || 1));
+    this.renderer.setPixelRatio(this.drawn);
     this.renderer.setSize(innerWidth, innerHeight, false);
     this.dirty = true;
   }
 
-  /** Draws as fine as this from now on; under one px for one, the px stay square. */
-  define(ratio: number): void {
-    this.ratio = ratio;
+  /** Px really drawn for one of the page. */
+  private get drawn(): number {
+    return this.art ? artRatio(this.ratio, devicePixelRatio) : Math.min(this.ratio, devicePixelRatio || 1);
+  }
+
+  /** Draws as fine as this from now on; under one px for one, the px stay square. `art`: in the colours of pixel art, without soft edges. */
+  define(ratio: number, art: boolean): void {
+    this.ratio = ratio, this.art = art;
+    if (art) this.pixels ??= new Pixels();
     this.canvas.style.imageRendering = ratio < 1 ? "pixelated" : "";
     this.size();
   }
@@ -437,19 +453,21 @@ export class DungeonView {
     if (!this.made || !this.life) return;
     const { x, y, wide } = this.made.arena!.frame;
     this.eve = EVENING, this.mine = 0, this.flag(null), this.fit();
-    if (!this.calm) this.life.celebrate(x, y, wide);
+    if (!this.calm) this.life.celebrate(x, y, wide, this.drawn);
   }
   /** A picture of the arena, four by three, `wide` px across, as an address. */
   photo(wide: number): string {
     if (!this.made?.arena) return "";
     const { x, y, wide: over, deep, tall } = this.made.arena.frame, w = Math.min(innerWidth, innerHeight * 4 / 3), h = w * 3 / 4;
     const zoom = Math.min(NEAR, w / over, h / (deep * OUT.z + tall * FLAT)), at = new THREE.Vector3(x, y, tall * 0.5);
-    aimCamera(this.camera, at, zoom, innerWidth, innerHeight), this.renderer.render(this.scene, this.camera);
+    // (in pixel art one px drawn for one of the photograph: it is not enlarged)
+    if (this.art) this.renderer.setPixelRatio(wide / w);
+    aimCamera(this.camera, at, zoom, innerWidth, innerHeight), this.render();
     const { width, height } = this.canvas, k = width / innerWidth, to = document.createElement("canvas");
     to.width = wide, to.height = wide * 3 / 4;
     // (at once: what is drawn is gone after this turn)
     to.getContext("2d")!.drawImage(this.canvas, (width - w * k) / 2, (height - h * k) / 2, w * k, h * k, 0, 0, to.width, to.height);
-    this.dirty = true;
+    this.size();
     return to.toDataURL("image/jpeg", 0.78);
   }
 
@@ -646,7 +664,7 @@ export class DungeonView {
       }
       if (hit) this.blow = { ...hit, since: 0 };
       // a dodge at the last moment: all but stops, to strike back
-      if (arena.evaded && !this.calm) this.stop = 0.22;
+      if (arena.evaded && !this.slow) this.stop = 0.22;
       if (hero.dead) this.fallen += dt;
       else this.fallen = 0;
       const { lands, long, pose, stick } = hero.blows[hero.held];
@@ -804,7 +822,16 @@ export class DungeonView {
   /** The camera as the view is now. */
   private aimed(): void {
     const t = this.was / 1000, look = this.look.clone().addScaledVector(RIGHT, this.shake * Math.sin(t * 90)).addScaledVector(UP, this.shake * Math.sin(t * 71 + 1));
+    // in pixel art the land goes by whole px: else its edges tremble while one walks
+    if (this.art) {
+      const px = 1 / (this.zoom * this.drawn);
+      for (const way of [RIGHT, UP]) { const far = look.dot(way); look.addScaledVector(way, Math.round(far / px) * px - far); }
+    }
     aimCamera(this.camera, look, this.zoom, innerWidth, innerHeight);
+  }
+  private render(): void {
+    if (this.art) this.pixels!.draw(this.renderer, this.scene, this.camera);
+    else this.renderer.render(this.scene, this.camera);
   }
   private draw(): void {
     const { camera } = this;
@@ -814,7 +841,8 @@ export class DungeonView {
       this.uniforms.uPlayer.value.set(p.x, p.y, p.z, 1), this.uniforms.uFeet.value = this.at.z;
     }
     this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value), this.grand?.draw(this.uniforms.uTime.value);
-    if (this.made) this.clouds.draw(this.made.puffs, this.uniforms.uTime.value, this.zoom * this.renderer.getPixelRatio());
-    this.renderer.render(this.scene, camera);
+    if (!this.effects) this.clouds.points.visible = false;
+    else if (this.made) this.clouds.draw(this.made.puffs, this.uniforms.uTime.value, this.zoom * this.renderer.getPixelRatio());
+    this.render();
   }
 }

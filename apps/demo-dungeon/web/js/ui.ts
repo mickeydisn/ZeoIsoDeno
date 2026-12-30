@@ -78,6 +78,9 @@ const round = (look: string, sign: string, says: string) => h("button", { type: 
 const fact = (sign: string, ...says: HTMLElement[]) => h("span", { class: "fact" }, glyph(sign), ...says);
 const meter = (look: string, says: string, bar: HTMLElement) => h("div", { class: `life ${look}`, attrs: { role: "meter", "aria-label": says } }, bar);
 
+/** Ms in which a second touch of « Finir le terrain » is not one of « C’est parti ». */
+const TWICE = 350;
+
 export class Ui {
   private app: App;
   private world = h("div", { class: "world" });
@@ -150,8 +153,11 @@ export class Ui {
   private busy = h("p", { class: "busy", attrs: { role: "status" } }, h("span", { class: "spin" }), h("span", {}));
   private hint = h("p", { class: "busy hint" });
   private brief = h("div", { class: "brief" });
-  private go = h("button", { type: "button", class: "main go", onclick: () => this.start() }, glyph("play"), h("span", {}, "C’est parti"));
+  private go = h("button", { type: "button", class: "main go", onclick: () => this.rising ? this.finishes() : performance.now() - this.finished > TWICE && this.start() });
   private ask = h("button", { type: "button", class: "sq", attrs: { "aria-label": "Comment jouer" }, onclick: () => (this.brief.hidden = !this.brief.hidden, this.fill(true)) }, glyph("help"));
+  /** The place is all made and still appears: the button shows all of it at once, then it is the one to go in. */
+  private rising = false;
+  private finished = 0;
   private ready = h("div", { class: "ready" }, this.brief, h("div", { class: "row" }, this.ask, this.go));
   private rest = h("div", { class: "veil", hidden: true });
   private end = h("div", { class: "veil end", hidden: true });
@@ -323,6 +329,17 @@ export class Ui {
     this.busy.hidden = true;
     if (at?.wanted) this.sub.textContent = `${"●".repeat(at.step + 1)}${"○".repeat(at.wanted - at.step)}`;
   }
+  private finishes(): void {
+    this.finished = performance.now(), this.act.tell("tap"), this.act.skip();
+  }
+  /** All of it stands: one may go in. */
+  built(): void {
+    this.rises(false);
+  }
+  private rises(on: boolean): void {
+    this.rising = on, this.go.classList.toggle("whole", on);
+    this.go.replaceChildren(glyph(on ? "fast" : "play"), h("span", {}, on ? "Finir le terrain" : "C’est parti"));
+  }
   /** `busy`: it is being made; `ready`: one may go in, though it still appears; `walk`: somebody is in it. */
   state(s: "busy" | "ready" | "walk", says = ""): void {
     this.walks = s === "walk";
@@ -334,6 +351,7 @@ export class Ui {
     if (this.walks) for (const el of this.great ? [this.hud.el] : [...this.shown[this.place.game], ...this.common]) el.hidden = false;
     this.boss.hidden = true, this.hurt.style.opacity = "0";
     if (s === "ready") {
+      this.rises(true);
       this.brief.hidden = this.great ? this.nights > 0 : this.progress.plays(this.place.game) > 0, this.fill(false);
     }
     // the keys are for the player: none of them presses the button again
@@ -513,7 +531,7 @@ export class Ui {
     } else if (e.code === "KeyR" && over) this.start();
     else if (e.code === "Enter" && waits) this.pause(false);
     else if (e.code === "Enter" && over) this.end.querySelector<HTMLButtonElement>("button.main")?.click();
-    else if (e.code === "Enter" && here && !this.ready.hidden) this.start();
+    else if (e.code === "Enter" && here && !this.ready.hidden) this.go.click();
     else return;
     e.preventDefault();
   }

@@ -63,8 +63,8 @@ export class Life {
   }
   private high = (x: number, y: number) => Math.max(0, this.grid ? levelAt(this.grid, x + 0.5, y + 0.5) : 0) * LEVEL_Z;
 
-  /** The feast begins behind the town, so that nothing of it is hidden. */
-  celebrate(x: number, y: number, wide: number): void {
+  /** The feast begins behind the town, so that nothing of it is hidden. `fine`: px drawn for one of the page. */
+  celebrate(x: number, y: number, wide: number, fine: number): void {
     this.feast = this.time;
     const map = spark();
     for (let i = 0; i < SHOTS; i++) {
@@ -74,7 +74,7 @@ export class Life {
         ways.set([Math.cos(t) * s * FLIES, Math.sin(t) * s * FLIES, z * FLIES], k * 3);
       }
       g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(SPARKS * 3), 3));
-      const points = new THREE.Points(g, new THREE.PointsMaterial({ color: COLORS[i % COLORS.length], map, size: 4.5 * Math.min(2, devicePixelRatio || 1), sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const points = new THREE.Points(g, new THREE.PointsMaterial({ color: COLORS[i % COLORS.length], map, size: 4.5 * fine, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       points.visible = points.frustumCulled = false;
       this.bursts.push({ points, at: new THREE.Vector3(x + back + across * Math.SQRT1_2, y + back - across * Math.SQRT1_2, 7 + i % 3 * 1.4), when: 0.3 + i * 0.33, ways }), this.group.add(points);
     }

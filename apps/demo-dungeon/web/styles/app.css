@@ -282,3 +282,8 @@ summary { padding: 18px 8px; text-align: center; cursor: pointer; }
   .medals > i:nth-child(2) .glyph { width: 50px; height: 50px; }
   .final { gap: 8px; }
 }
+/* with a mouse there is no finger to push a page: its bar is seen */
+@media (hover: hover) and (pointer: fine) {
+  .page, .sheet, .final, .brief, .all, .intro { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+  .page::-webkit-scrollbar, .sheet::-webkit-scrollbar, .final::-webkit-scrollbar { display: block; }
+}

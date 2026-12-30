@@ -8,6 +8,7 @@ import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page
 import { h } from "../../../../../libs/web/dom.ts";
 import { glyph, points, starRow, xpBar } from "../ending.ts";
 import { picture } from "../icons.ts";
+import { artRatio } from "../pixels.ts";
 import type { Event } from "../noise.ts";
 import { type GameId, GAMES, type Place, PLAYED, type PlayedId, PLACES, placesOf, RELICS } from "./places.ts";
 import { BRINGS, Shelf } from "../decks/choose.ts";
@@ -33,6 +34,8 @@ export interface AppActions {
   play(place: Place, pick: Choice): void;
   define(d: Definition): void;
   sound(on: boolean): void;
+  /** Smoke, shaking, fireworks. */
+  effects(on: boolean): void;
   /** All is open, or only what was won. */
   all(on: boolean): void;
   dress(o: Outfit): void;
@@ -44,10 +47,10 @@ export interface AppActions {
   /** The choice, to be kept. */
   keep(pick: Choice): void;
 }
-export interface Settings { definition: Definition; sound: boolean }
+export interface Settings { definition: Definition; sound: boolean; effects: boolean }
 type Page = "play" | "quests" | "prizes";
 const PAGES: [Page, string, string][] = [["play", "play", "Jouer"], ["quests", "calendar", "Défis"], ["prizes", "cup", "Trophées"]];
-const SAYS: Record<Definition["id"], string> = { mini: "Très gros pixels", extra: "Gros pixels", light: "Pour un téléphone lent", middle: "Bon compromis", fine: "La plus nette" };
+const SAYS: Record<Definition["id"], string> = { mini: "Très gros pixels", extra: "Gros pixels, couleurs de pixel art", light: "Pour un téléphone lent", middle: "Bon compromis", fine: "La plus nette" };
 
 const image = (id: string) => h("img", { src: `img/${id}.png`, alt: "", loading: "lazy", draggable: false });
 
@@ -344,9 +347,10 @@ export class App {
       b.setAttribute("role", "switch"), b.setAttribute("aria-checked", String(on));
       return b;
     };
-    const { definition } = settings, r = drawnRatio(definition, devicePixelRatio);
+    const { definition } = settings, r = definition.palette ? artRatio(definition.ratio, devicePixelRatio) : drawnRatio(definition, devicePixelRatio);
     this.sheet("Réglages",
       toggle(settings.sound ? "sound" : "mute", "Sons et vibrations", "Dans les jeux et les menus", settings.sound, (on) => (settings.sound = on, this.act.sound(on))),
+      toggle("flame", "Effets", "Fumée de chantier, écran qui tremble, feux d’artifice", settings.effects, (on) => (settings.effects = on, this.act.effects(on))),
       toggle("lock", "Tout débloquer", "Ouvre tous les lieux, le difficile et les tenues. Ta progression ne change pas", progress.all, (on) => (progress.all = on, this.shelf.renew(), this.act.all(on))),
       h("h2", {}, "Qualité de l’image"),
       h("div", { class: "fills fine" }, ...DEFINITIONS.toReversed().map((d) => {

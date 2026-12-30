@@ -8,6 +8,7 @@
  */
 import type { DungeonView } from "./scene.ts";
 import { onGround } from "./walk.ts";
+import { wheelPx, wheelZoom } from "./wheel.ts";
 
 /** Px from the first touch to the full speed, and px of a tremble. */
 const REACH = 56, STILL = 8;
@@ -29,7 +30,8 @@ export class Controls {
       if (e.code === "KeyE" && view.wet && !e.repeat && !e.ctrlKey && !e.metaKey) return void (view.wave = true);
       if (e.code === "KeyF" && view.at && !e.repeat && !e.ctrlKey && !e.metaKey) return void (view.fast = !view.fast);
       if (!KEYS[e.code] || e.ctrlKey || e.metaKey || e.altKey) return;
-      e.preventDefault();
+      // (over the menus the arrows turn the page)
+      if (view.at) e.preventDefault();
       this.keys.add(e.code), this.steer();
     });
     document.addEventListener("keyup", (e) => {
@@ -80,7 +82,7 @@ export class Controls {
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-    canvas.addEventListener("wheel", (e) => (e.preventDefault(), view.zoomBy(1.0015 ** -(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY))), { passive: false });
+    canvas.addEventListener("wheel", (e) => (e.preventDefault(), view.zoomBy(wheelZoom(wheelPx(e, innerHeight)))), { passive: false });
     // Safari zooms the page on its own gesture
     document.addEventListener("gesturestart", (e) => e.preventDefault());
   }

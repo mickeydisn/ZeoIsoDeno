@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 /** The game page: one of the five games is chosen, its place appears, and one plays in it; or an arena is built. What is won is kept (meta/progress.ts). */
 import { definitionOf } from "@iso-game/page/definition.ts";
-import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { Controls } from "./controls.ts";
 import { type Choice, TIMES } from "./meta/app.ts";
@@ -11,6 +10,7 @@ import { Noise } from "./noise.ts";
 import type { Packed, Wanted } from "./pack.ts";
 import { DungeonView } from "./scene.ts";
 import { Ui } from "./ui.ts";
+import { wheels } from "./wheel.ts";
 import type { ArenaAsk, ArenaTold } from "./decks/arenaWorker.ts";
 import type { ArenaSave } from "./decks/types.ts";
 import type { Level } from "./beasts/hero.ts";
@@ -26,11 +26,12 @@ function saved(): Choice {
 const config = (more: Record<string, unknown>) => writeLocal(CONFIG, { ...readLocal(CONFIG), ...more });
 
 const canvas = byId<HTMLCanvasElement>("world"), view = new DungeonView(canvas);
-// until one is chosen: light on a phone, the finest on a computer
-const definition = definitionOf(readLocal(CONFIG).definition ?? (isPhone(navigator.userAgent, navigator.maxTouchPoints) ? "middle" : "fine"));
+// until one is chosen: pixel art, and no effect
+const definition = definitionOf(readLocal(CONFIG).definition ?? "extra");
 const noise = new Noise(), progress = new Progress(localStorage, readLocal(CONFIG).all === true);
 noise.on = readLocal(CONFIG).sound !== false;
-view.define(definition.ratio);
+view.define(definition.ratio, definition.palette);
+view.effects = readLocal(CONFIG).effects === true;
 /** The clothes, by the parts of the body they cover. */
 const dress = ({ top, legs, shoes }: Outfit) => view.dress({ ...(top && { orange: top, belly: top, sleeve: top, pad: top, padD: top, greyL: top, trim: top }), ...(legs && { grey: legs }), ...(shoes && { dark: shoes }) });
 if (progress.outfit.top) dress(progress.outfit);
@@ -127,14 +128,15 @@ const ui: Ui = new Ui(byId("ui"), {
   playArena,
   night: (c) => view.play(c),
   fast: () => (view.fast = !view.fast),
-  define: (d) => (view.define(d.ratio), config({ definition: d.id })),
+  define: (d) => (view.define(d.ratio, d.palette), config({ definition: d.id })),
   sound: (on) => (noise.on = on, on ? noise.wake() : noise.rest(), config({ sound: on })),
+  effects: (on) => (view.effects = on, config({ effects: on })),
   all: (on) => (config({ all: on }), dress(progress.outfit)),
   dress,
   tell: (e) => noise.tell(e),
-}, progress, saved(), { definition, sound: noise.on });
+}, progress, saved(), { definition, sound: noise.on, effects: view.effects });
 view.shows = ({ grows }) => ui.grows(grows);
-view.whole = { made: () => ui.made(), built: () => {} };
+view.whole = { made: () => ui.made(), built: () => ui.built() };
 view.raised = (seen) => {
   if (ui.arena) view.room = ui.arena.room, ui.arena.seen(seen);
 };
@@ -155,6 +157,7 @@ view.found = () => ui.finds();
 view.felt = (near, got) => ui.feels(near, got);
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => noise.wake(), { capture: true });
 const controls = new Controls(view, canvas, ui.stick);
+wheels(byId("ui"), (k) => view.zoomBy(k));
 // the trial script (?trial only) reads the page from here
 if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).trial = { view, ui, progress };
 /** Put away, the page does nothing: no picture, no sound. */
