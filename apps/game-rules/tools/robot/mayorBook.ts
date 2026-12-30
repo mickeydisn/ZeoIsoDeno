@@ -6,7 +6,7 @@ import type { Moves } from "../../../../libs/engine/game/mayor/lever/rearrange.t
 import type { Survey } from "../../../../libs/engine/game/mayor/see/survey.ts";
 import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
 
-const KIND: Record<Need["kind"], string> = {
+export const KIND: Record<Need["kind"], string> = {
   site: "un chantier attend", study: "aucune recherche ne tourne, il manque", place: "pas de place pour", input: "un atelier attend", full: "personne n'emporte ce que produit", glut: "a assez produit", stuffed: "la réserve d'à côté est pleine pour", plants: "les plantes repoussent trop lentement pour", haul: "longue marche pour livrer la récolte du quartier", carriers: "porteurs sans rien à porter",
   comfort: "décor ou bancs manquants au quartier", hunger: "des habitants n'ont rien à manger", far: "longue marche jusqu'au quartier", detour: "détour entre les quartiers",
   move: "quartier trop loin", useless: "quartier qui ne sert plus", idle: "rue où personne ne passe",

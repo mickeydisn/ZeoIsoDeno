@@ -43,6 +43,8 @@ export class Arbiter {
   overdue = (): boolean => this.waits !== undefined && this.k.p.s.time - this.waits >= HABITS.act.turn;
   /** The last decisions, for the journal. */
   readonly choices: Choice[] = [];
+  /** The wishes of the last round, only to be shown. */
+  listed: readonly Wish[] = [];
 
   /** `extra`: what is always asked for, beside the wishes. */
   constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[]) {}
@@ -64,6 +66,7 @@ export class Arbiter {
       if (key) lessons.weigh(key, w.worth);
     }
     lessons.judge();
+    this.listed = [...list];
     while (list.length) {
       const w = this.take(list), { why, worth } = w, act = w.found ?? this.look(w);
       // (left aside: it found no place lately, maybe for another wish of this round, or was saved for in vain)

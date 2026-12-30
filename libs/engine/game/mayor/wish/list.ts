@@ -8,7 +8,7 @@ import { carriers, larders, late, nurseries, power, room } from "./goods.ts";
 import { beds, comfort, feast, fire, food, light } from "./life.ts";
 import type { Round, Wish, Wisher } from "./wish.ts";
 
-const WISHERS: Wisher[] = [quests, bridge, monuments, beds, room, food, bonuses, late, people, carriers, larders, power, comfort, trains, transport, studies, feast, light, nurseries, square];
+export const WISHERS: Wisher[] = [quests, bridge, monuments, beds, room, food, bonuses, late, people, carriers, larders, power, comfort, trains, transport, studies, feast, light, nurseries, square];
 
 function roundOf(k: Knowledge, needs: Needs): Round {
   const { p } = k, people = k.people(), coming = p.s.families ?? 0, beds = k.beds() + p.quarters.coming((kind) => kind.gives?.beds ?? 0);

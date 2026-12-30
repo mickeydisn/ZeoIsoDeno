@@ -23,5 +23,8 @@ __pycache__/
 !iso-saves/**
 iso-saves/**/.*
 
+# Game reports and test runs of the app "Parties et maire"
+agent-tools/reports/games/
+
 # Local picture archive (never committed)
 agent-tools/picture-archive/

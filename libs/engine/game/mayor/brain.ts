@@ -31,7 +31,6 @@ import { Needs } from "./lever/needs.ts";
 import { HABITS } from "./know/habits.ts";
 import { current } from "./lever/power.ts";
 import { feeds, pulls } from "./lever/stores.ts";
-import { wishes } from "./wish/list.ts";
 import { siteOf } from "./place/site.ts";
 
 export type { Mind } from "./know/knowledge.ts";
@@ -113,9 +112,9 @@ export class Brain {
     return this.know.lessons.list;
   }
   crowded = (): boolean => this.know.crowded();
-  /** All it would like now and what each is worth, the most first (reads only: no act is looked for). */
+  /** All it would like at its last round and what each is worth, the most first. */
   wished(): { topic: string; why: string; item?: string; worth: number }[] {
-    return [...wishes(this.know, this.needs)].map(({ topic, why, item, worth }) => ({ topic, why, item, worth })).sort((a, b) => b.worth - a.worth);
+    return this.arbiter.listed.map(({ topic, why, item, worth }) => ({ topic, why, item, worth })).sort((a, b) => b.worth - a.worth);
   }
 
   // ---------- one decision ----------

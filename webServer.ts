@@ -14,6 +14,7 @@ import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts
 import { buildingConfigRouter } from "./apps/building-config/serve.ts";
 import { demoDungeonRouter } from "./apps/demo-dungeon/serve.ts";
 import { quarterInventoryRouter } from "./apps/quarter-inventory/serve.ts";
+import { gameMayorRouter } from "./apps/game-mayor/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
@@ -120,6 +121,9 @@ app.use(demoDungeonRouter.allowedMethods());
 // /quarter-inventory/  (the game age by age: researches, story, quarters and blocks, computed in the page)
 app.use(quarterInventoryRouter.routes());
 app.use(quarterInventoryRouter.allowedMethods());
+// /game-mayor/  (the saved games, the mayor, its council, the tests and the report)
+app.use(gameMayorRouter.routes());
+app.use(gameMayorRouter.allowedMethods());
 app.use(composerRouter.routes());
 app.use(composerRouter.allowedMethods());
 app.use(sheetEditorRouter.routes());

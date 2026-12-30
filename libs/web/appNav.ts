@@ -63,6 +63,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-mayor",
+    icon: "🏛️",
+    name: "Parties et maire",
+    path: "/game-mayor/",
+    hint: "A saved game, how the mayor decides, its council, the tests and a report for an agent",
+    section: "Game",
+  },
+  {
     id: "game-world",
     icon: "🌍",
     name: "World Save",

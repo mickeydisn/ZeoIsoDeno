@@ -21,7 +21,7 @@ const asks = (act: Pay, item: string): number => act.cost.find((c) => c.id === i
 
 type Rule = (w: Wish, act: Pay, t: Table) => boolean;
 
-const RULES: Record<string, Rule> = {
+export const RULES: Record<string, Rule> = {
   /** The last ropes, where fiber grows no more, are for what is picked or sown: without them no plant would ever come back. */
   lastRopes: (_, act, { k }) => {
     const n = asks(act, "rope"), { p } = k, picks = !!act.build && p.def(act.build).grows?.family === "harvest";
