@@ -4,15 +4,12 @@
  * No `Math.random`: the same seed gives the same building everywhere
  * (game, City editor, Building editors, golden tests).
  */
+import { fnv1a } from "../../../core/hash.ts";
 import type { TileDef, TileVariant } from "../types.ts";
 
 /** 32-bit FNV-1a of a string, folded with the numbers. */
 function hash32(text: string, ...nums: number[]): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
+  let h = fnv1a(text);
   for (const n of nums) {
     h ^= n | 0;
     h = Math.imul(h, 0x01000193);

@@ -4,9 +4,7 @@
  */
 import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
 import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
-import { PLACEABLE_DATA, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
-import { MOVING } from "@iso-engine/generator/voxelBuilding/placeable/placeables/moving.ts";
-import { BOATS } from "@iso-engine/generator/voxelBuilding/placeable/placeables/boats.ts";
+import { LATER, PLACEABLE_DATA, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 
 export type BuildingGroup = "Buildings" | "Vehicles and boats" | "Decor and landmarks";
 
@@ -36,7 +34,8 @@ export interface SingleBuilding {
 
 export type RulesFiles = Record<string, { builds?: { id: string; name: string; building: string; age: number }[] }>;
 
-const VEHICLES = new Set([...MOVING, ...BOATS].map((s) => s.id));
+// the moving things: no footprint
+const VEHICLES = new Set(LATER.filter((s) => (s.kit === "vehicle" || s.kit === "boats") && s.size === 0).map((s) => s.id));
 
 export function singleBuildings(rules: RulesFiles): SingleBuilding[] {
   const uses = new Map<string, RuleUse[]>();

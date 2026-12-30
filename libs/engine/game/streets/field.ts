@@ -6,13 +6,14 @@ import { BRIDGE_DEPTH, PATH_STEP } from "../gradeTypes.ts";
 import { BRIDGES_APART, type Network } from "./network.ts";
 import { BRIDGE, climbCost, SPAN, SQUARE, WET } from "./route.ts";
 import { far, type Tile } from "./tiles.ts";
+import { AROUND } from "../../core/sides.ts";
 
 const STEP = 4;
 /** A street may leave another one only this near a node. */
 const LEAVE = 8;
 /** Steps a bridge may be long: both its rows count. */
 const HOP = Math.floor(WET / 2 / STEP) + 2;
-const WAYS: readonly (readonly [number, number])[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+const WAYS: readonly (readonly [number, number])[] = AROUND;
 
 export class Field {
   private readonly side: number;

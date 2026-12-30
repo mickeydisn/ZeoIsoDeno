@@ -1,7 +1,8 @@
 /** Tiles put in roads the works can lay (../roadWorks.ts): each tile beside the one before. Pure. */
 import { keyOf, type Tile } from "../streets/tiles.ts";
+import { ESWN } from "../../core/sides.ts";
 
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 
 /** The tiles in as many walks by the sides as it takes. */
 export function chains(tiles: readonly Tile[]): Tile[][] {

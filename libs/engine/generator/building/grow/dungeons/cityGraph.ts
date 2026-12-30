@@ -9,6 +9,7 @@ import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import {
   type Cell, CELL, cell, cellTiles, type Decor, forecourts, type DungeonId, DUNGEONS, type DungeonThing, furnisher, grower, key, partsOf, rect, SHAPES, SIDES, turnCells,
 } from "./dungeonGraph.ts";
+import { ESWN } from "../../../../core/sides.ts";
 
 export const CITY_IDS = (Object.keys(DUNGEONS) as DungeonId[]).sort((a, b) => DUNGEONS[a].age - DUNGEONS[b].age);
 /** Whether a fence parts level i + 1 from level i + 2 (else the two merge). */
@@ -420,7 +421,7 @@ export function checkCity(o: City): CityCheck {
   }
   for (const k of seen) {
     const [x, y] = cell(k), a = o.owner.get(k);
-    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    for (const [dx, dy] of ESWN) {
       const n = key([x + dx, y + dy]), b = o.owner.get(n);
       if (a === undefined || b === undefined || !seen.has(n) || !step(k, n) || b <= a) continue;
       crossings.set(`${a + 1}-${b + 1}`, (crossings.get(`${a + 1}-${b + 1}`) ?? 0) + 1);

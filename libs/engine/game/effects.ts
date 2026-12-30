@@ -67,7 +67,7 @@ export const housesBonus = (s: GameState, rules: Rules): number => sumOf(s, rule
 export function bedsOf(s: GameState, rules: Rules, p: Placed, all = false): number {
   const houses = buildOf(rules, p.build)?.houses ?? 0;
   if (!all && p.conf?.beds !== undefined) return Math.min(p.conf.beds, bedsOf(s, rules, p, true));
-  return houses && p.built ? houses + growGives(rules, p).beds + housesBonus(s, rules) + levelBeds(buildOf(rules, p.build), p) + (quarterOf(s, p) === "market" ? 1 : 0) : 0;
+  return houses && p.built ? houses + growGives(rules, p).beds + housesBonus(s, rules) + levelBeds(buildOf(rules, p.build), p) + (quarterOf(s, rules, p) === "market" ? 1 : 0) : 0;
 }
 
 /** The research that makes a fed village work faster: { item eaten, bonus }, or null. */

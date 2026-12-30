@@ -85,9 +85,9 @@ Deno.test("courts: a court is crossed when it is shorter, its walls never", () =
 
 Deno.test("courts: walked as plain earth, a good road round wins", () => {
   const s = between(OPEN, [...line(2, 8, 2), { x: 2, y: 1 }, { x: 8, y: 1 }]);
-  assert(keys(route(s, 1, 2)).includes("5,0"));
+  assert(keys(route(s, 1, 2, rules)).includes("5,0"));
   for (const k of Object.keys(s.paths)) s.paths[k] = "stone";
-  assert(keys(route({ ...s, paths: { ...s.paths } }, 1, 2)).includes("5,2"));
+  assert(keys(route({ ...s, paths: { ...s.paths } }, 1, 2, rules)).includes("5,2"));
 });
 
 Deno.test("courts: a building beside a court is served by it, and so is one that only a court links", () => {

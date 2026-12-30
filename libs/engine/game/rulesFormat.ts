@@ -1,6 +1,5 @@
 /** The rules written back as a stable, readable text. */
 import { DEFAULT_SETTINGS } from "./rulesDefaults.ts";
-import { PATH_KINDS } from "./roads.ts";
 import { type Rules } from "./types.ts";
 
 // ---------- format ----------
@@ -22,13 +21,10 @@ function inline(v: unknown): string {
   return entries.length ? `{ ${entries.map(([k, e]) => `${JSON.stringify(k)}: ${inline(e)}`).join(", ")} }` : "{}";
 }
 
-/** The machine settings and path kinds that are still the default are not written: an old file stays the same. */
+/** The machine settings that are still the default are not written: an old file stays the same. */
 function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
   const out: Record<string, unknown> = { ...set };
   for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower", "underMax"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
-  const kinds: Record<string, unknown> = { ...set.pathKinds };
-  for (const k of ["gravel", "flagstone", "asphalt", "rail", "belt", "strap"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
-  out.pathKinds = kinds;
   return out;
 }
 
@@ -112,6 +108,7 @@ export function formatRules(rules: Rules): string {
       deco: b.deco,
       planet: b.planet,
       flag: b.flag,
+      tags: b.tags,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,

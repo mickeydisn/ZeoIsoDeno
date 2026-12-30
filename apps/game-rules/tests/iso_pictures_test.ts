@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { CROP_STAGES } from "@iso-engine/game/crops.ts";
 import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
-import { PATH_KINDS } from "@iso-engine/game/roads.ts";
+import { PATH_ORDER } from "@iso-engine/game/roads.ts";
 import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/ways/track.ts";
 import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { ICONS } from "@iso-engine/asset/isoLife/icons/icons.ts";
@@ -47,7 +47,7 @@ Deno.test("the iso sheets know the stages of a field and the trades of the game"
 });
 
 Deno.test("every kind of path of the game has its iso pieces", () => {
-  assertEquals([...ROADS, ...RAILS, ...BELTS].sort(), Object.keys(PATH_KINDS).sort());
+  assertEquals([...ROADS, ...RAILS, ...BELTS].sort(), [...PATH_ORDER].sort());
 });
 
 Deno.test("every tree a harvest rule names has its tall tree, in each season", async () => {

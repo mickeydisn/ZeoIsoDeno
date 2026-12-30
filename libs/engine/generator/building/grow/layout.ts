@@ -5,6 +5,7 @@ import { tileLayer } from "../config/model.ts";
 import { layerTintOf, rotated, tintedAssets } from "../place.ts";
 import type { BuildingConfig } from "../types.ts";
 import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts";
+import { NESW } from "../../../core/sides.ts";
 
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
 const COURT = "YardIn";
@@ -18,7 +19,7 @@ const OPEN_GROUND = ["FP", "path", "0"];
 export const walkableOf = (layout: readonly LayoutTile[]): Set<string> => new Set(layout.filter((t) => t.walk).map((t) => `${t.x},${t.y}`));
 /** The tile that only decorates, in the court or round the building. */
 const PROP = "Prop";
-const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const SIDES: readonly [number, number][] = NESW;
 /** The pictures a court is furnished from: pieces of the two yard kits (every label is in the Asset Manager). */
 const GARDEN = (pieces: string[]) => pieces.map((p) => `3d-yard_colombage_garden-colombage-essai_${p}`);
 const CRATE = (pieces: string[]) => pieces.map((p) => `3d-yard_crates_${p}`);

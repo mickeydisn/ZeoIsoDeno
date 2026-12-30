@@ -1,7 +1,6 @@
 /** The checks on top of the fixpoint: references, items, what cannot be had, goals and tutorial. */
 import { monumentsOf } from "../rulesLookup.ts";
 import { isObject } from "../../core/json.ts";
-import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { OBJECTIVE_LINES, type ObjectiveDef, type Stack } from "../types.ts";
 import { blockers, conditionNeeds, cycles, key, KINDS, type Model, publicId, rootFinder, said } from "./reach.ts";
 import type { AnalyzeOptions, Emit, Rules } from "./types.ts";
@@ -51,7 +50,7 @@ export function extraReferences(emit: Emit, rules: Rules, raw: unknown) {
   for (const [kind, p] of Object.entries(isObject(settings.pathKinds) ? settings.pathKinds : {})) {
     const item = (p as { item?: string }).item;
     // a checked `Rules` carries the default kinds too: they are not the file's
-    if (item !== (DEFAULT_SETTINGS.pathKinds as Record<string, { item?: string }>)[kind]?.item) need("item", item, `settings.pathKinds.${kind}`, kind);
+    need("item", item, `settings.pathKinds.${kind}`, kind);
   }
 }
 

@@ -7,8 +7,9 @@ import { tileKey } from "../graph.ts";
 import { levelsOf } from "../quarterGround.ts";
 import { streetTiles } from "../streets/route.ts";
 import type { GameState, Placed, Point, WorldView } from "../types.ts";
+import { ESWN } from "../../core/sides.ts";
 
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 /** Tiles at most. */
 const LONG = 8;
 

@@ -1,6 +1,7 @@
 /** Colours, sizes and draws of chance shared by the growth effect. */
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { GrowMaterial } from "./types.ts";
+import { ESWN } from "../../../core/sides.ts";
 
 /** Px at zoom 1 of one level of an item, and of half a tile across and up the screen. */
 export const ITEM_PX = 39;
@@ -47,4 +48,4 @@ export const isYard = (t: LayoutTile): boolean => !t.solid && t.items.every((i) 
 export const keyOf = (t: { x: number; y: number }): string => `${t.x},${t.y}`;
 /** What a tile shows, to tell whether it changes. */
 export const lookOf = (t: LayoutTile): string => t.items.map((i) => `${i.key}:${i.up}:${i.ox}:${i.oy}`).join();
-export const SIDES: readonly [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+export const SIDES: readonly [number, number][] = ESWN;

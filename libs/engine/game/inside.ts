@@ -6,8 +6,9 @@ import { openOf } from "./courts.ts";
 import { tileKey } from "./field.ts";
 import { placedOf } from "./kinds.ts";
 import type { GameState, Placed, Point } from "./types.ts";
+import { ESWN } from "../core/sides.ts";
 
-export const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+export const SIDES = ESWN;
 /** A door tile is reached from a free cell beside it (a corner counts). */
 const BESIDE = 1.5;
 

@@ -16,7 +16,7 @@ import { wayFrom } from "./inside.ts";
 import { levelsOf } from "./quarterGround.ts";
 import { isBelt } from "./roads.ts";
 import { AROUND, type Courts, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
-import { PATH_KINDS } from "./roads.ts";
+import type { PathKinds } from "./roads.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 import { monoGround, monoWalls } from "./mono/look.ts";
 
@@ -75,7 +75,7 @@ function courtDoors(courts: Courts, p: Placed): string[] {
 export interface GraphIndex {
   paths?: GameState["paths"];
   count?: number;
-  kinds?: typeof PATH_KINDS;
+  kinds?: PathKinds;
   water?: WorldView["water"];
   buildings: Map<number, Placed>;
   courts?: Courts;
@@ -101,7 +101,10 @@ function courtsOf(s: GameState, view: WorldView | undefined): Courts {
   return { tiles, ...(tiles.size ? { level: pathLevels(s, view) } : {}), opens: opensOn };
 }
 
-function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, view: WorldView | undefined) {
+/** Without the rules every way is walked alike: who asks so only wants to know what is linked. */
+const NO_KINDS = {} as PathKinds;
+
+function refresh(g: GraphIndex, s: GameState, kinds: PathKinds, view: WorldView | undefined) {
   const water = view?.water;
   if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water && g.mono === s.mono?.track) return;
   Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view), mono: s.mono?.track, walls: s.mono ? monoWalls(s, monoGround(s, view)) : undefined });
@@ -132,7 +135,7 @@ function doorsAt(g: GraphIndex, p: Placed): number[] {
 
 /** The field of the building `a` (kept), with the grid; null when no path nor court tile touches it. */
 function fieldOf(s: GameState, a: number, rules: Rules | undefined, view: WorldView | undefined, index: GraphIndex) {
-  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
+  refresh(index, s, rules?.settings.pathKinds ?? NO_KINDS, view);
   const pa = index.buildings.get(a);
   const starts = pa && doorsAt(index, pa);
   if (!pa || !starts?.length) return null;
@@ -220,7 +223,7 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
  * Null: it stands on no way, or none leads there. For a route that was cut (detour.ts).
  */
 export function detour(s: GameState, from: Point, to: readonly Point[], rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): Point[] | null {
-  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
+  refresh(index, s, rules?.settings.pathKinds ?? NO_KINDS, view);
   const grid = gridOf(index), at = (p: Point) => grid.id.get(tileKey(p.x, p.y)), end = to.findLastIndex((p) => at(p) !== undefined);
   const start = [{ x: 0, y: 0 }, ...AROUND].map((d) => at({ x: from.x + d.x, y: from.y + d.y })).find((i) => i !== undefined);
   if (end < 0 || start === undefined) return null;
@@ -252,7 +255,7 @@ function netsOf(g: GraphIndex): NonNullable<GraphIndex["nets"]> {
 
 /** The ids of the buildings linked to `a`, itself included (kept in `index`): those `route` finds a way to. */
 export function linkedTo(s: GameState, a: number, rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): ReadonlySet<number> {
-  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
+  refresh(index, s, rules?.settings.pathKinds ?? NO_KINDS, view);
   let out = index.linked.get(a);
   if (!out) {
     const p = index.buildings.get(a), nets = netsOf(index), mine = [...new Set((p ? doorsAt(index, p) : []).map((i) => nets.of[i]))];

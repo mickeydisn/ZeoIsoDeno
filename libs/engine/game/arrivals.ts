@@ -31,7 +31,7 @@ export function arrivalDelay(s: GameState, rules: Rules): number {
   const set = rules.settings;
   if (!s.citizens.length) return set.arrivalFirst;
   const appeal = s.placed.reduce((n, p) => n + (p.built ? (buildOf(rules, p.build)?.appeal ?? 0) * (p.part?.n ?? 1) : 0), 0);
-  const shore = s.placed.some((p) => p.built && buildOf(rules, p.build)?.houses && quarterOf(s, p) === "water");
+  const shore = s.placed.some((p) => p.built && buildOf(rules, p.build)?.houses && quarterOf(s, rules, p) === "water");
   return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(s).arrival) * (1 - Math.min(set.appealCap, appeal / 100)) / (1 + chosen(s, rules, "arrivals"));
 }
 

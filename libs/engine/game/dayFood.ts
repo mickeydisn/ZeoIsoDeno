@@ -11,7 +11,7 @@ import { placedOf } from "./kinds.ts";
 import { nearestOf, routeBetween } from "./links.ts";
 import { reserved } from "./meals.ts";
 import { overUnlocks } from "./overUnlocks.ts";
-import { amountOf, takeFrom } from "./piles.ts";
+import { amountIn, takeFrom } from "./piles.ts";
 import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";
@@ -37,7 +37,7 @@ export function freeFood(c: Ctx): Map<string, number> {
   const out = new Map<string, number>(), { s, rules } = c, places = s.placed.filter((p) => holdsFood(rules, p) && p.store.length);
   const depots = places.filter((p) => buildOf(rules, p.build)!.role === "depot");
   for (const item of rules.settings.foods ?? []) {
-    const all = places.reduce((n, p) => n + amountOf(p.store, item), 0);
+    const all = amountIn(places, item);
     if (!all) continue;
     const free = all - kept(s, rules, item) - reserved(c, item, depots);
     if (free > 0) out.set(item, free);

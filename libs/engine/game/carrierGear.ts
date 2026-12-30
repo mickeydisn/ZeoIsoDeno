@@ -7,7 +7,7 @@ import type { Ctx } from "./ctx.ts";
 import { count } from "./inventory.ts";
 import { builtOf } from "./kinds.ts";
 import { levelOf } from "./levels.ts";
-import { amountOf } from "./piles.ts";
+import { amountIn } from "./piles.ts";
 import { orderRise } from "./rise.ts";
 import { buildOf } from "./rulesLookup.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
@@ -38,7 +38,7 @@ export function equipCarriers(c: Ctx, p: Placed, offer: CarrierOffer): void {
 export function carrierWish(s: GameState, rules: Rules): Placed | undefined {
   if (!rules.settings.carriers) return undefined;
   const depots = builtOf(s, rules, "depot");
-  const have = (id: string) => count(s.inventory, id) + depots.reduce((n, d) => n + amountOf(d.store, id), 0);
+  const have = (id: string) => count(s.inventory, id) + amountIn(depots, id);
   return s.placed.find((p) => {
     const offer = carrierOffer(s, rules, p);
     return offer && !offer.why && offer.next.cost.every((x) => have(x.id) >= x.n * 2);

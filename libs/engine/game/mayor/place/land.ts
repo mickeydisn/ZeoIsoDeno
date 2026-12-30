@@ -61,9 +61,10 @@ import {
 import { growRoom } from "../../growRoom.ts";
 import { askOf, firstAsk, GROW_GAP, type GrowGround, startAsk } from "../../growLand.ts";
 import { dist } from "../../common.ts";
+import { EWSN } from "../../../core/sides.ts";
 
 const key = (x: number, y: number) => `${x},${y}`;
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const SIDES = EWSN;
 export const boxOf = (id: string, at: Point, out = false): Box => {
   const b = out ? HAMLET : BOXES[id] ?? BIG;
   return box(at.x + b.x0, at.x + b.x1, at.y + b.y0, at.y + b.y1);

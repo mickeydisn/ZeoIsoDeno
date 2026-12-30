@@ -164,6 +164,7 @@
     },
     {
       "id": "lime_kiln",
+      "tags": ["smoke"],
       "name": "Four à chaux",
       "building": "four_chaux",
       "look": "four_chaux",

@@ -37,16 +37,16 @@ export function askState(s: GameState, rules: Rules, a: Ask): { have: number; ne
 export const rankOf = (s: GameState) => RANKS[s.city?.rank ?? 0] ?? RANKS[0];
 
 /** Free lessons a minute: the rank, and every content townsman. */
-export function knowledgeRate(s: GameState): number {
+export function knowledgeRate(s: GameState, rules: Rules): number {
   const homes = new Set(s.citizens.map((z) => z.home));
-  const gardens = s.placed.filter((p) => p.built && homes.has(p.id) && quarterOf(s, p) === "gardens").length;
+  const gardens = s.placed.filter((p) => p.built && homes.has(p.id) && quarterOf(s, rules, p) === "gardens").length;
   return rankOf(s).know + Math.min(GARDEN_MOST, gardens * GARDEN_KNOW) + (s.city?.content?.includes("townsman") ? peopleByKind(s).townsman * TOWNSMAN_KNOW : 0);
 }
 
 /** How much faster this workshop works thanks to the city (0: nothing). `cafes`: those open now, when many workshops are asked in a row. */
 export function cityBoost(s: GameState, rules: Rules, p: Placed, cafes?: number): number {
   if (!s.city) return 0;
-  return rankOf(s).work + (quarterOf(s, p) === "craft" ? CRAFT_BONUS : 0) + (cafes ?? openShops(s, rules).cafe) * CAFE_WORK;
+  return rankOf(s).work + (quarterOf(s, rules, p) === "craft" ? CRAFT_BONUS : 0) + (cafes ?? openShops(s, rules).cafe) * CAFE_WORK;
 }
 
 /** The free lessons go into the research that runs, each to the colour that is the most behind. */
@@ -67,7 +67,7 @@ export function stepCity(c: Ctx, step: number) {
   const { s, rules } = c;
   if (Math.floor(s.time) === Math.floor(s.time - step) || !s.citizens.length) return;
   settleBeds(s, rules);
-  rise(c, (p) => quarterOf(s, p) === "smoke", (z, home) => z.job === null || spanBetween(c, home.id, z.job) !== null);
+  rise(c, (p) => quarterOf(s, c.rules, p) === "smoke", (z, home) => z.job === null || spanBetween(c, home.id, z.job) !== null);
   let rank = s.city?.rank ?? 0;
   // one rank after the other; a rank won is kept for ever
   while (rank + 1 < RANKS.length && RANKS[rank + 1].asks.every((a) => askState(s, rules, a).have >= askState(s, rules, a).need)) rank++;
@@ -82,7 +82,7 @@ export function stepCity(c: Ctx, step: number) {
     if (s.arrivalAt !== null) s.arrivalAt = s.time;
     s.city.next = Math.min(s.city.next, s.time + FIRST_GIFT);
   }
-  s.city.know = Math.min(KNOW_KEPT, s.city.know + knowledgeRate(s) / 60);
+  s.city.know = Math.min(KNOW_KEPT, s.city.know + knowledgeRate(s, c.rules) / 60);
   study(c);
   stepCityOrder(c);
 }

@@ -12,9 +12,10 @@ import { revealed } from "../../fog.ts";
 import { type Box, box, within } from "../../streets/plots.ts";
 import type { BuildDef, Placed, Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
+import { NESW } from "../../../core/sides.ts";
 
 const key = (x: number, y: number) => `${x},${y}`;
-const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const SIDES = NESW;
 const ROUND = [...SIDES, [1, 1], [1, -1], [-1, 1], [-1, -1]];
 /** A block is filled up to this much of the ground its quarter claims at its medium size. */
 const WIDE = 1.15;

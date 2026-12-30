@@ -13,6 +13,7 @@ import { reduce } from "../../state.ts";
 import type { GameState, Placed, Point, Rules, Stack, WorldView } from "../../types.ts";
 import { farWay } from "./farWay.ts";
 import { dist } from "../../common.ts";
+import { ESWN } from "../../../core/sides.ts";
 
 /** Places tried for each stop, and for a depot; the longest piece of track planned at once. */
 const SPOTS = 6, DEPOTS = 24, PIECE = 90;
@@ -133,7 +134,7 @@ function spotsOf(t: Trial, q: Placed, ways: Point[]): { x: number; y: number; tu
 
 /** Is there a free tile straight before each open end of what was just built? */
 function openEnds(t: Trial, id: number): boolean {
-  const land = planLand(t.s, t.rules, t.view), st = t.mono.stations.find((x) => x.id === id)!, step = [[1, 0], [0, 1], [-1, 0], [0, -1]][st.turn], long = st.kind === "stop" ? 2 : 3;
+  const land = planLand(t.s, t.rules, t.view), st = t.mono.stations.find((x) => x.id === id)!, step = ESWN[st.turn], long = st.kind === "stop" ? 2 : 3;
   const free = (x: number, y: number) => !land.blocked(x, y) || !!land.track[`${x},${y}`];
   return free(st.x - step[0], st.y - step[1]) && free(st.x + step[0] * long, st.y + step[1] * long);
 }

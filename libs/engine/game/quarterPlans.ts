@@ -8,7 +8,7 @@ import type { Ctx } from "./ctx.ts";
 import { growOrder } from "./growing.ts";
 import { builtOf, placedOf } from "./kinds.ts";
 import { buildOf } from "./rulesLookup.ts";
-import { amountOf } from "./piles.ts";
+import { amountIn } from "./piles.ts";
 import type { GameState, Placed, QuarterPlan, Rules, Stack } from "./types.ts";
 import { growCost, growsOf, kindOf, merged, unitsOf } from "./growLookup.ts";
 import { growMissing } from "./growPay.ts";
@@ -99,7 +99,7 @@ export function stepPlans(c: Ctx, dt: number): void {
     if (!plan || !g || !grow || !p.built || !grow.grown.length || grow.order?.units.length || grow.cut || grow.redo) continue;
     wanted ??= awaited(c);
     const depots = builtOf(s, rules, "depot").filter((d) => d.built);
-    const free = (id: string) => depots.reduce((n, d) => n + amountOf(d.store, id), 0) - (wanted!.get(id) ?? 0);
+    const free = (id: string) => amountIn(depots, id) - (wanted!.get(id) ?? 0);
     for (const kind of new Set(planLeft(rules, p, plan))) {
       const cost = growCost(g, [{ kind, n: 1 }], merged(unitsOf(grow.done)));
       if (cost.some((x) => free(x.id) < x.n)) break; // the plan keeps its order: it waits for this one

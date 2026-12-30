@@ -1,6 +1,7 @@
 /**
  * The first blocks of a rules file: settings, ages, items, recipes and harvest (checked in this order by rules.ts).
  */
+import { PATH_ORDER, type PathKinds } from "../roads.ts";
 import type { RulesCtx } from "./context.ts";
 import { TOOL_FAMILIES, GROUND_TOOLS, type GroundTool } from "../toolKinds.ts";
 import { isObject } from "../../core/json.ts";
@@ -11,6 +12,9 @@ import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { quarterSettings } from "./quarters.ts";
 import type { TradeSettings } from "../tradeTypes.ts";
 import type { MonoSettings } from "../mono/types.ts";
+
+/** The kinds of path as listed (PATH_ORDER), whatever the order of the age files. */
+const inOrder = (given: PathKinds): PathKinds => ({ ...Object.fromEntries(PATH_ORDER.flatMap((k) => given[k] ? [[k, given[k]]] : [])), ...given }) as PathKinds;
 
 /** The settings of the file: reaches, speeds, the clock, arrivals and the machines' settings. */
 export function checkSettings(ctx: RulesCtx): void {
@@ -24,7 +28,7 @@ export function checkSettings(ctx: RulesCtx): void {
       ...(typeof s.townTransport === "boolean" ? { townTransport: s.townTransport } : {}),
       // life: night, weather, needs, far crowds (the items are not read yet: kept by name)
       ...lifeSettings(r, s, () => new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : ""))),
-      pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,
+      pathKinds: isObject(s.pathKinds) ? inOrder(s.pathKinds as typeof d.pathKinds) : d.pathKinds,
       bagSize: Math.floor(r.num(s.bagSize, "settings.bagSize", d.bagSize, 1, 200)),
       harvestReach: r.num(s.harvestReach, "settings.harvestReach", d.harvestReach, 0.5, 50),
       placeReach: r.num(s.placeReach, "settings.placeReach", d.placeReach, 0.5, 100),

@@ -3,6 +3,7 @@
  * ground they lie on, and the ore seams, each with its own colour and shape, at three states. The map and the
  * harvest rules keep their labels (vox_stone_*, vox_rock*, vox_ore_*): only the picture changes. Pure.
  */
+import { createRng } from "../../../core/rng.ts";
 import { icosphere } from "../../voxelEnv/primitives.ts";
 import type { Vec3 } from "../../voxelEnv/types.ts";
 import { type Poly, scale, sub, yaw } from "../solid.ts";
@@ -45,15 +46,7 @@ export function rockPicture(label: string, look: RockLook, seed: number): string
 // ---------- the solids ----------
 
 /** A repeatable random series. */
-function series(seed: number): () => number {
-  let a = seed * 2654435761 >>> 0;
-  return () => {
-    a = a + 0x6d2b79f5 >>> 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
+const series = (seed: number) => createRng(seed * 2654435761 >>> 0);
 
 /** The colours of a stone: its faces take one of `body`; those turned up may take `top` (moss, snow). */
 interface Skin {

@@ -7,6 +7,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import type { SeatUse } from "./lifeTypes.ts";
 import { buildOf } from "./rulesLookup.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
+import { AROUND } from "../core/sides.ts";
 
 /** One thing people come to. */
 export interface Spot {
@@ -74,7 +75,7 @@ export function takenSeats(s: GameState): Map<string, Set<number>> {
   return out;
 }
 
-const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]] as const;
+const ROUND = AROUND;
 
 /**
  * Where the person number `i` of a spot stands: round it, on ground one can walk on (a yard: on its own tile first).

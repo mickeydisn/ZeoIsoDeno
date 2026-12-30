@@ -1,6 +1,7 @@
 /**
  * The builds of a rules file, checked one by one (rules.ts calls checkBuilds before the recipes).
  */
+import { BUILD_TAGS, type BuildTag } from "../types/rules.ts";
 import type { RulesCtx } from "./context.ts";
 import { dwellerDef, seatsDef } from "./context.ts";
 import { checkGrows } from "./grows.ts";
@@ -40,6 +41,9 @@ export function checkBuilds(ctx: RulesCtx): void {
     if (e.choice !== undefined) b.choice = choiceRule(r, e.choice, `${w}.choice`);
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
+    if (e.tags !== undefined) {
+      b.tags = r.list(e.tags, `${w}.tags`).filter((t): t is BuildTag => (BUILD_TAGS as readonly unknown[]).includes(t) || (r.bad(`${w}.tags`, `unknown tag ${JSON.stringify(t)}`), false));
+    }
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
     if (e.hidden === true) b.hidden = true;
     if (e.countsAs !== undefined) b.countsAs = r.str(e.countsAs, `${w}.countsAs`);

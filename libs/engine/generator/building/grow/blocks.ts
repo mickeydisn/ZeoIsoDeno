@@ -10,6 +10,7 @@
  */
 import { expandRotations } from "../generate/faces.ts";
 import type { TileDef } from "../types.ts";
+import { NESW } from "../../../core/sides.ts";
 
 export const SIGN = "Sign";
 /** A block of this many tiles (four units) may carry a second sign. */
@@ -25,7 +26,7 @@ export interface Placed extends Spot {
 }
 
 /** N, E, S, W. */
-const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const SIDES: readonly [number, number][] = NESW;
 /** Between side d and the next one. */
 const DIAGONALS: readonly [number, number][] = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
 const key = (x: number, y: number) => `${x},${y}`;

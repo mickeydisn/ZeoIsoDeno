@@ -11,7 +11,7 @@ import { launchNeeds } from "./ending.ts";
 import { mealSize } from "./needs.ts";
 import { buildOf } from "./rulesLookup.ts";
 import { used } from "./stats.ts";
-import { amountOf, takeFrom } from "./piles.ts";
+import { amountIn, amountOf, takeFrom } from "./piles.ts";
 import { fedEffect } from "./effects.ts";
 import { builtOf } from "./kinds.ts";
 import { reachable } from "./links.ts";
@@ -38,7 +38,7 @@ export function stepMeal(c: Ctx) {
   const f = fedEffect(s, rules);
   if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
   const depots = builtOf(s, rules, "depot");
-  const stock = (item: string) => depots.reduce((n, p) => n + amountOf(p.store, item), 0);
+  const stock = (item: string) => amountIn(depots, item);
   // what people ate by themselves since the last one counts (dailyLife.ts)
   const need = Math.max(0, mealSize(s, rules) - (s.lunches ?? 0));
   const foods = [f.item, ...(rules.settings.foods ?? []).filter((id) => id !== f.item)];

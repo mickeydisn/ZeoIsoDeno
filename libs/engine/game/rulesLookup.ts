@@ -1,6 +1,7 @@
 /** The rules looked up: an item, a build, a research, the rule of a plant. A leaf: every module of the game may import it. */
 
 import { small } from "./french.ts";
+import type { BuildTag } from "./types/rules.ts";
 import type { BuildDef, GameState, ExtractorDef, HarvestRule, Rules, Why, ResearchRun, Stack, UnlockDef } from "./types.ts";
 
 export const itemOf = (rules: Rules, id: string) => rules.items.find((i) => i.id === id);
@@ -162,4 +163,14 @@ export const brushResearch = (s: Pick<GameState, "unlocks">, rules: Rules, tiles
 export function toolResearch(s: Pick<GameState, "unlocks">, rules: Rules, item: string | undefined): UnlockDef | undefined {
   const recipe = rules.recipes.find((r) => r.out.id === item);
   return researchFor(s, rules, (u) => u.id === recipe?.needs || !!u.effects.tools?.includes(item ?? ""));
+}
+
+const TAGGED = new WeakMap<Rules["builds"], Map<string, string[]>>();
+/** The ids of the builds that carry this tag. */
+export function tagged(rules: Rules, tag: BuildTag): string[] {
+  let by = TAGGED.get(rules.builds);
+  if (!by) TAGGED.set(rules.builds, by = new Map());
+  let ids = by.get(tag);
+  if (!ids) by.set(tag, ids = rules.builds.filter((b) => b.tags?.includes(tag)).map((b) => b.id));
+  return ids;
 }

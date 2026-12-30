@@ -1833,6 +1833,7 @@
   "remote": {
     "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js": "af527c374b56b8688737a42d7fcea7cb8aaeb57a4e3c6da98b4dffd55bcc3514",
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/OrbitControls.js": "41e4a12f6dbdd54b1693322343899f5007bbc7b50768dc0da8800237ea112317",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/TransformControls.js": "7d2065e94851ca008da28800b1c9fbc6b2367f5a1cdffa96e49d4ee1d49c0e32",
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/EffectComposer.js": "a516ceed607c11d2db4291ce6f8d074de28237ed0ed12573d4939d4ae10e774f",
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/MaskPass.js": "04d3910546f1e8210e2742d6f7e0baae7eaf76cf0b2fc64c3c76e36cc37e075f",
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/Pass.js": "2f723c730a3623904c11a73de09b8413181723e4cda307e042211bfc2a9d5664",

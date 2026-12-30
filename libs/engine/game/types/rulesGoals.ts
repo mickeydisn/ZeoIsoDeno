@@ -5,7 +5,7 @@ import type { QuarterSettings } from "../quarterTypes.ts";
 import type { TradeSettings } from "../tradeTypes.ts";
 import type { DayRules } from "../dayRules.ts";
 import type { LevelCost, LevelRules } from "../levels.ts";
-import type { PATH_KINDS } from "../roads.ts";
+import type { PathKinds } from "../roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts)
 import type { DifficultyDef, LifeSettings, SkillDef, WeatherRules } from "../lifeTypes.ts";
 import type { WorldRules, WorldSettings } from "../worldTypes.ts";
@@ -177,7 +177,7 @@ export interface Settings extends WorldSettings, LifeSettings {
   /** Citizens: tiles per second, load carried, seconds of the drop. */
   citizenSpeed: number;
   /** The kinds of path: walking speed, cost per tile, age (see roads.ts). */
-  pathKinds: typeof PATH_KINDS;
+  pathKinds: PathKinds;
   carry: number;
   /** A workshop of a quarter holds `inCap * (1 + perWorkshop * workshops of the quarter)` of each input, at most `most` (workshopStock.ts). Absent: `inCap`. */
   workshopStock?: { perWorkshop: number; most: number };

@@ -4,6 +4,7 @@
  * Long evolution comes from the curves and from layers that enter one by one, not from stored audio. Pure.
  * The keys of the file are in French, as in the recipes of the Workshop.
  */
+import { createRng } from "@iso-engine/core/rng.ts";
 import { MELODY } from "./theme.ts";
 
 /** Semitones of the scales. */
@@ -105,15 +106,7 @@ export function pieceProblems(p: Morceau, instruments?: ReadonlySet<string>): st
 }
 
 /** A small seeded generator, numbers in [0, 1[. */
-export function dice(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const dice = createRng;
 
 export interface PlanNote {
   track: number;

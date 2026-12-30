@@ -1,7 +1,6 @@
 /** The well, the fence, the fishing quay and the market stall of the player, on the real rules: each has its use. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { FOUNTAINS } from "@iso-engine/game/cityRules.ts";
 import { boostOf } from "@iso-engine/game/effects.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
@@ -10,7 +9,7 @@ const build = (id: string) => rules.builds.find((b) => b.id === id)!;
 const at = (id: number, name: string, x: number) => ({ id, build: name, x, y: 0, cells: [{ x, y: 0 }], built: true });
 
 Deno.test("village things: water, fish and trade", () => {
-  assert(FOUNTAINS.includes("village_well") && build("village_well"));
+  assert(build("village_well")?.tags?.includes("fountain"));
   assert(build("fishing_quay").needWater);
   assertEquals(build("fishing_quay").workshop!.out, [{ id: "fish", n: 1 }]);
   assert(build("market_stall").workshop!.in.length && build("market_stall").workshop!.out.length);

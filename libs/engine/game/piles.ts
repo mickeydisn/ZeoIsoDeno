@@ -12,6 +12,9 @@ export function depotRoom(p: Placed, def: BuildDef | undefined): number {
 /** The pieces of `item` in a list of stacks. */
 export const amountOf = (list: { id: string; n: number }[], item: string) => list.find((x) => x.id === item)?.n ?? 0;
 
+/** The pieces of `item` in the stores of these buildings. */
+export const amountIn = (places: readonly Placed[], item: string) => places.reduce((n, p) => n + amountOf(p.store, item), 0);
+
 /** Adds `n` of `item` to a list of stacks. */
 export function addTo(list: { id: string; n: number }[], item: string, n: number) {
   const slot = list.find((x) => x.id === item);

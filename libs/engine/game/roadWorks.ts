@@ -18,6 +18,7 @@ import { say } from "./rules.ts";
 import { streetTiles } from "./streets/route.ts";
 import type { GameState, PathKind, Point, Rules, Stack } from "./types.ts";
 import { PATH_STEP } from "./gradeTypes.ts";
+import { ESWN } from "../core/sides.ts";
 
 // ---------- the pace ----------
 
@@ -279,7 +280,7 @@ function tooSteep(c: Ctx, beat: Beat, t: Point): boolean {
   if (!land) return false;
   const level = (x: number, y: number) => s.earth?.[tileKey(x, y)] ?? (beat.land ??= land(s).level)(x, y);
   const way = (x: number, y: number) => !!s.paths[tileKey(x, y)] && !s.bridges[tileKey(x, y)];
-  const beside = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => [t.x + dx, t.y + dy]).filter(([x, y]) => way(x, y));
+  const beside = ESWN.map(([dx, dy]) => [t.x + dx, t.y + dy]).filter(([x, y]) => way(x, y));
   return beside.length > 0 && beside.every(([x, y]) => Math.abs(level(x, y) - level(t.x, t.y)) > PATH_STEP);
 }
 

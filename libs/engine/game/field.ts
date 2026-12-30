@@ -7,7 +7,7 @@
  * the same camp always gives the same ways.
  */
 import { isBelt } from "./roads.ts";
-import { kindOf, PATH_KINDS } from "./roads.ts";
+import { kindOf, type PathKinds } from "./roads.ts";
 import type { GameState, Point, WorldView } from "./types.ts";
 
 export const tileKey = (x: number, y: number) => `${x},${y}`;
@@ -47,7 +47,7 @@ export interface Grid {
   perLen: number;
 }
 
-export function newGrid(paths: GameState["paths"], built: { has(k: string): boolean }, kinds: typeof PATH_KINDS, water: WorldView["water"], courts?: Courts): Grid {
+export function newGrid(paths: GameState["paths"], built: { has(k: string): boolean }, kinds: PathKinds, water: WorldView["water"], courts?: Courts): Grid {
   const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k])), laid = keys.length;
   // the courts after the paths: with equal costs the paths are found first, as without them
   if (courts) for (const k of courts.tiles.keys()) if (!paths[k]) keys.push(k);
@@ -63,7 +63,7 @@ export function newGrid(paths: GameState["paths"], built: { has(k: string): bool
     g.x[i] = Number(k.slice(0, at));
     g.y[i] = Number(k.slice(at + 1));
     places.set(place(g.x[i], g.y[i]), i);
-    half[i] = i < laid ? Math.round(50 / kinds[kindOf(paths[k])].speed) : COURT_HALF;
+    half[i] = i < laid ? Math.round(50 / (kinds[kindOf(paths[k])]?.speed ?? 1)) : COURT_HALF;
   });
   /** Do the tiles i and j join, one of them a court at least? Two courts: one level apart at most. */
   const joined = (i: number, j: number) => {

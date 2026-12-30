@@ -3,6 +3,7 @@
  * by the layout of the dungeons (dungeonGraph.ts) and the city (cityGraph.ts). Pure.
  */
 import { key as tileKey, spot } from "../../../../game/tileKeys.ts";
+import { ESWN } from "../../../../core/sides.ts";
 
 export type Cell = [number, number];
 /** A building or landmark: its corner of lowest x and y, its size, the tiles of it that stop a walker. */
@@ -66,7 +67,7 @@ export const cellTiles = (blocks: Cell[]): Cell[] => blocks.flatMap(([x, y]) => 
 /** The cells of a ruin at (x, y): their joined sides, the addon on the last end of a wing. */
 export const partsOf = (blocks: Cell[], x: number, y: number, addon?: string): NonNullable<DungeonThing["parts"]> => {
   const has = new Set(blocks.map(key));
-  const out: NonNullable<DungeonThing["parts"]> = blocks.map(([a, b]) => ({ x: x + a * CELL, y: y + b * CELL, joined: [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => has.has(key([a + dx, b + dy]))) }));
+  const out: NonNullable<DungeonThing["parts"]> = blocks.map(([a, b]) => ({ x: x + a * CELL, y: y + b * CELL, joined: ESWN.map(([dx, dy]) => has.has(key([a + dx, b + dy]))) }));
   const end = [...out].reverse().find((p) => p.joined.filter(Boolean).length === 1);
   if (end && addon) {
     end.addon = addon;
@@ -171,7 +172,7 @@ export function forecourts(rng: () => number, things: DungeonThing[], floor: Set
   const free = new Set([...walk].filter((k) => !ways.has(k) && !shut.has(k))), courts: Cell[] = [], decor: Decor[] = [];
   /** What a walker must still come to: each thing by a tile beside it. */
   const reach = things.map((t) => t.solid.flatMap(([x, y]) => SIDES.map(([dx, dy]) => key([x + dx, y + dy]))).filter((k) => walk.has(k)));
-  const sides: Cell[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const sides: readonly Cell[] = ESWN;
   /** A band before a front, `dx, dy` out of it; `door`: never decor there. */
   const front = (edge: Cell[], [dx, dy]: Cell, door: boolean, share = 0.3) => {
     const deep = rng() < 0.55 ? 2 : 1, band: Cell[] = [];

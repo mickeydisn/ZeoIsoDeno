@@ -1,4 +1,6 @@
 /** Tiles of the streets: keys, sets, and the ground a street asks about. Pure. */
+import { AROUND } from "../../core/sides.ts";
+
 export interface Tile {
   x: number;
   y: number;
@@ -20,7 +22,7 @@ export const tileOf = (k: string): Tile => {
 };
 export const far = (a: Tile, b: Tile): number => Math.hypot(a.x - b.x, a.y - b.y);
 
-export const AROUND: readonly (readonly [number, number])[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+export { AROUND };
 
 export const middleOf = (cells: readonly Tile[]): Tile => ({ x: cells.reduce((n, c) => n + c.x, 0) / cells.length, y: cells.reduce((n, c) => n + c.y, 0) / cells.length });
 /** The direction from `a` to `b`, and the angle between two directions. */

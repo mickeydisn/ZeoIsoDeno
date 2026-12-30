@@ -20,6 +20,7 @@ import {
 } from "./kit.ts";
 import { closable } from "./closing.ts";
 import { growUnit } from "./units.ts";
+import { NESW } from "../../../core/sides.ts";
 
 /** One free tile in this many beside the shown building carries a tree. */
 const TREE_IN = 3;
@@ -86,7 +87,7 @@ export function trees(shown: readonly Tile[], ground: Ground, seed: number): Til
 }
 
 /** N, E, S, W: the sides of a tile, as faces are listed. */
-export const WAYS: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+export const WAYS: readonly [number, number][] = NESW;
 
 /**
  * A new building that starts with its court, the home behind it, the gate on the side of the road that touches the

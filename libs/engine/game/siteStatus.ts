@@ -14,7 +14,7 @@ import { count } from "./inventory.ts";
 import { buildOf, nameOf } from "./rulesLookup.ts";
 import { feteAsked } from "./street.ts";
 import { callFirst, siteReach } from "./siteHelp.ts";
-import { amountOf } from "./piles.ts";
+import { amountIn } from "./piles.ts";
 import { routeBetween } from "./links.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules, Stack } from "./types.ts";
 
@@ -84,7 +84,7 @@ export function siteStatus(s: GameState, rules: Rules, p: Placed): SiteStatus | 
     need: x.n,
     brought: staged ? 0 : Math.max(0, x.n - (p.due?.find((d) => d.id === x.id)?.n ?? 0)),
     inBag: count(s.inventory, x.id),
-    inReserves: near.reduce((n, q) => n + amountOf(q.store, x.id), 0),
+    inReserves: amountIn(near, x.id),
     onWay: staged ? 0 : coming(c, p.id, x.id),
   }));
   const lack = staged ? stageLack(s, rules, p) : null;

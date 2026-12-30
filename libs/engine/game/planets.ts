@@ -10,7 +10,7 @@
 import type { Ctx } from "./ctx.ts";
 import { padOf } from "./ending.ts";
 import { buildOf, nameOf } from "./rulesLookup.ts";
-import { addTo, amountOf, takeFrom } from "./piles.ts";
+import { addTo, amountIn, amountOf, takeFrom } from "./piles.ts";
 import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
 
 export const HOME = "home";
@@ -52,7 +52,7 @@ export function rulesOn(rules: Rules, planet = HOME): Rules {
 
 /** Pieces of `item` in the reserves and the pad of this world. */
 function stockOf(c: Ctx, item: string): number {
-  return holders(c).reduce((n, p) => n + amountOf(p.store, item), 0);
+  return amountIn(holders(c), item);
 }
 
 function holders(c: Ctx): Placed[] {

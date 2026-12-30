@@ -19,6 +19,7 @@ import { viaductParts } from "./viaduct.ts";
 import { bridgeLimit } from "./effects.ts";
 import { monoTaken } from "./mono/look.ts";
 import { type Change, type GradeLand, HIGH_DECK, MAX_CUT } from "./gradeTypes.ts";
+import { ESWN } from "../core/sides.ts";
 
 /** Two waters that a canal joins, or the ground beside it: this many levels apart at most. */
 const FALL = 2;
@@ -49,7 +50,7 @@ export interface CanalLand extends GradeLand {
   rock(x: number, y: number): boolean;
 }
 
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 const beside = (p: Point): Point[] => SIDES.map(([dx, dy]) => ({ x: p.x + dx, y: p.y + dy }));
 const keyOf = (p: Point): string => tileKey(p.x, p.y);
 

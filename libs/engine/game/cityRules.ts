@@ -8,9 +8,6 @@ import type { Dweller, Stack } from "./types.ts";
 /** Who lives in a home: the rules say it for each home and each piece of one (dwellers.ts). */
 export type Kind = Dweller;
 
-export const FOUNTAINS = ["fontaine", "puits_fleuri", "village_well", "townfountain", "kiosk", "cafetables"];
-export const PARKS = ["jardin", "banc", ...FOUNTAINS];
-export const LAMPS = ["street_lamp", "streetlamp"];
 
 /** One line of "to become ...": so many people (of a kind), one of these builds, or goods in reserve (never taken). */
 export type Ask =

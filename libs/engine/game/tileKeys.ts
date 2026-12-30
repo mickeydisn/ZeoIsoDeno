@@ -1,7 +1,9 @@
 /** The tiles as texts, "x,y": each text, its place and its four neighbours are made once, however often they are asked for. Pure. */
 
+import { NESW } from "../core/sides.ts";
+
 /** N, E, S, W. */
-export const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+export const SIDES: readonly [number, number][] = NESW;
 
 /** The texts of the tiles this near to the start are kept; those farther are made anew. */
 const NEAR = 256, WIDE = 2 * NEAR, texts: string[] = [];

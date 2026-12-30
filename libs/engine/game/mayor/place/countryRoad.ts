@@ -13,6 +13,7 @@ import { type Box, within } from "../../streets/plots.ts";
 import { SQUARE } from "../../streets/route.ts";
 import { far, keyOf, type Tile } from "../../streets/tiles.ts";
 import type { Hands } from "../act/hands.ts";
+import { EWSN } from "../../../core/sides.ts";
 
 /** A way shorter than this stays a small path. */
 export const SHORT = 16;
@@ -152,7 +153,7 @@ function along(line: Tile[], left: number): Tile {
 function joins(starts: Tile[], fresh: ReadonlyMap<string, Tile>, goal: ReadonlySet<string>): boolean {
   const list = starts.filter((t) => fresh.has(keyOf(t.x, t.y))), seen = new Set(list.map((t) => keyOf(t.x, t.y)));
   for (const t of list) {
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dy] of EWSN) {
       const x = t.x + dx, y = t.y + dy, k = keyOf(x, y);
       if (goal.has(k)) return true;
       if (fresh.has(k) && !seen.has(k)) seen.add(k), list.push({ x, y });

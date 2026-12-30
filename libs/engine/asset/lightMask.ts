@@ -3,6 +3,7 @@
  * (iso-game/render/scene/lightFaces.ts). One byte for a square of 2 x 2 px of pixel art; the pictures whose shapes are
  * nearly the same share one mask, found by the name of the picture. Written by apps/game-iso2/tools/lightMasks.ts. Pure.
  */
+import { fnv1a } from "../core/hash.ts";
 import { projectModel, TO_CAMERA, turn } from "./voxelEnv/render.ts";
 import type { Vec3 } from "./voxelEnv/types.ts";
 
@@ -139,9 +140,7 @@ function near(a: Uint8Array, b: Uint8Array): boolean {
 
 /** FNV-1a. */
 function hash(name: string, seed: number): number {
-  let h = 0x811c9dc5 ^ seed;
-  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 0x01000193);
-  return h >>> 0;
+  return fnv1a(name, 0x811c9dc5 ^ seed);
 }
 
 export interface MaskPlace {

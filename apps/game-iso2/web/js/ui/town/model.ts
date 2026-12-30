@@ -50,7 +50,7 @@ export function townSummary(s: GameState, rules: Rules) {
     kinds: KINDS.filter(([id]) => people[id]).map(([id, one, many]) => ({ id, n: people[id], label: people[id] > 1 ? many : one, lacks: lacks(s, rules, id) })),
     /** Food, warmth and sleep, in a game that counts them; empty: it does not. */
     mood: n ? [{ label: "Repas", ok: n.food >= 1 }, { label: "Chaleur", ok: n.warmth >= 1 }, { label: "Sommeil", ok: n.sleep >= 1 }] : [],
-    know: round1(knowledgeRate(s)),
+    know: round1(knowledgeRate(s, rules)),
   };
 }
 

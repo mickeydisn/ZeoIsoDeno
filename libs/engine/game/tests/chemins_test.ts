@@ -37,8 +37,8 @@ Deno.test("twelve cobbled tiles beat ten tiles of dirt track", () => {
   const long = [{ x: 0, y: 1 }, ...line(0, 11, 2).slice(1, 11), { x: 11, y: 1 }];
   let s = give(camp(ends), { stone: 20 });
   s = lay(lay({ ...s, age: 3 }, short), long, "stone");
-  assert(tilesOf(route(s, 1, 2)).includes("5,2"));
-  assertEquals(route(s, 1, 2), route(structuredClone(s), 1, 2)); // the same every time
+  assert(tilesOf(route(s, 1, 2, rules)).includes("5,2"));
+  assertEquals(route(s, 1, 2, rules), route(structuredClone(s), 1, 2, rules)); // the same every time
 });
 
 Deno.test("planks cost wood from the bag then the reserve, and half comes back", () => {

@@ -8,6 +8,7 @@
 
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { createRng } from "../../../../../libs/engine/core/rng.ts";
 import { blend } from "../../../../../libs/3d/character/pose.ts";
 import type { AppearanceConfig, OverlayState, Pose } from "../../../../../libs/3d/character/types.ts";
 
@@ -25,17 +26,6 @@ export interface FxContext {
 const CUBE = new THREE.BoxGeometry(1, 1, 1);
 const A = Math.PI * 2;
 const OPACITY = [0.9, 0.65, 0.4, 0.2];
-
-/** Small deterministic PRNG so a frame always produces the same particles. */
-function rng(seed: number): () => number {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6D2B79F5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Stable hash noise in [0,1). */
 const hs = (a: number, b: number) => {
@@ -98,7 +88,7 @@ export function createFx(ctx: FxContext) {
       world.updateMatrixWorld(true);
     };
     const wp = (n: string) => joints[n].getWorldPosition(new V3());
-    const rnd = rng(1234 + i * 17);
+    const rnd = createRng(1234 + i * 17);
     const mats = new Map<string, THREE.MeshBasicMaterial>();
     const mat = (color: string, b: number) => {
       const k = `${color}|${b}`;

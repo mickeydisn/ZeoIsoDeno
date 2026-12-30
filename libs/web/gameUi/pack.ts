@@ -7,16 +7,12 @@
  * Packed text: MARK, length, ":", checksum, ":", then units; each unit is 0x100 + 15 bits (no control
  * characters, no surrogates).
  */
+import { fnv1a } from "@iso-engine/core/hash.ts";
+
 export const MARK = "\u0001Z2:";
 const MARK_1 = "\u0001Z1:";
 const MIN = 4, MAX = 0x3000, FAR = 1 << 20, NEAR = 4096, TRIES = 4, ESCAPE = 0x3fff;
 const TOP = 1 << 24;
-
-function checksum(s: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
-  return h >>> 0;
-}
 
 /** Adaptive bit probabilities of the range coder, 11 bits each, starting at one half. */
 type Model = ReturnType<typeof model>;
@@ -262,7 +258,7 @@ export function pack(text: string): string {
     at += t.len || 1;
     c.unit = text.charCodeAt(at - 1);
   }
-  return `${MARK}${text.length}:${checksum(text)}:${toUnits(enc.finish())}`;
+  return `${MARK}${text.length}:${fnv1a(text)}:${toUnits(enc.finish())}`;
 }
 
 /** The text back, or null when the packed value is cut or damaged. */
@@ -286,7 +282,7 @@ export function unpack(packed: string): string | null {
   }
   let text = "";
   for (let i = 0; i < length; i += 8192) text += String.fromCharCode(...out.subarray(i, i + 8192));
-  return checksum(text) === sum ? text : null;
+  return fnv1a(text) === sum ? text : null;
 }
 
 /** Z1, the version before: LZ77 on units without an entropy stage. Read only. */
@@ -315,5 +311,5 @@ function unpack1(packed: string): string | null {
   if (at !== length) return null;
   let text = "";
   for (let i = 0; i < length; i += 8192) text += String.fromCharCode(...out.subarray(i, i + 8192));
-  return checksum(text) === sum ? text : null;
+  return fnv1a(text) === sum ? text : null;
 }

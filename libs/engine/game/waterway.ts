@@ -2,6 +2,7 @@
  * The way of a boat: from the water near one place to the water near another, over water tiles only,
  * away from the coast when there is room, never under a low bridge. Pure: the caller says what is water.
  */
+import { Heap } from "../core/heap.ts";
 import type { GameState, Point } from "./types.ts";
 
 /** How far from a town its quay may be, and how far round the two towns the way may go. */
@@ -44,13 +45,13 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
   const near = (p: Point) => (i: number) => Math.hypot(x0 + i % w - p.x, y0 + Math.floor(i / w) - p.y);
   const fromStart = near(from), fromEnd = near(to);
   // every water tile near the start is a quay to leave from, the nearest one preferred
-  const cost = new Float64Array(w * h).fill(Infinity), back = new Int32Array(w * h).fill(-1), heap = new Heap();
+  const cost = new Float64Array(w * h).fill(Infinity), back = new Int32Array(w * h).fill(-1), heap = new Heap<[number, number]>((a, b) => a[0] < b[0]);
   for (let i = 0; i < w * h; i++) {
-    if (wet[i] && fromStart(i) <= reach) cost[i] = fromStart(i) * 3, heap.push(cost[i] + fromEnd(i), i);
+    if (wet[i] && fromStart(i) <= reach) cost[i] = fromStart(i) * 3, heap.push([cost[i] + fromEnd(i), i]);
   }
   let goal = -1, best = Infinity;
   while (heap.size) {
-    const [estimate, i] = heap.pop();
+    const [estimate, i] = heap.pop()!;
     if (estimate >= best) break;
     const d = fromEnd(i);
     // the landing: as close to the town as the water goes
@@ -62,7 +63,7 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
       // no squeezing between two corners of land
       if (dx && dy && (!wet[y * w + a] || !wet[b * w + x])) continue;
       const c = cost[i] + len * (1 + coast[j]);
-      if (c < cost[j]) cost[j] = c, back[j] = i, heap.push(c + fromEnd(j), j);
+      if (c < cost[j]) cost[j] = c, back[j] = i, heap.push([c + fromEnd(j), j]);
     }
   }
   if (goal < 0) return null;
@@ -71,32 +72,4 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
   way.reverse();
   // only the turning points
   return way.filter((p, i) => i === 0 || i === way.length - 1 || p.x - way[i - 1].x !== way[i + 1].x - p.x || p.y - way[i - 1].y !== way[i + 1].y - p.y);
-}
-
-/** A small binary heap of (priority, tile). */
-export class Heap {
-  private items: [number, number][] = [];
-  get size() {
-    return this.items.length;
-  }
-  push(priority: number, value: number): void {
-    const a = this.items;
-    let i = a.push([priority, value]) - 1;
-    while (i && a[(i - 1) >> 1][0] > priority) a[i] = a[(i - 1) >> 1], i = (i - 1) >> 1;
-    a[i] = [priority, value];
-  }
-  pop(): [number, number] {
-    const a = this.items, top = a[0], last = a.pop()!;
-    if (!a.length) return top;
-    let i = 0;
-    for (;;) {
-      let k = i * 2 + 1;
-      if (k >= a.length) break;
-      if (k + 1 < a.length && a[k + 1][0] < a[k][0]) k++;
-      if (a[k][0] >= last[0]) break;
-      a[i] = a[k], i = k;
-    }
-    a[i] = last;
-    return top;
-  }
 }

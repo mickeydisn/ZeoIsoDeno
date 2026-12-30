@@ -1,6 +1,6 @@
 /** The mayor read back from a save: what is not sound is dropped, and he then thinks again. Pure. */
 import { isNum, isObject } from "../../core/json.ts";
-import { PATH_KINDS } from "../roads.ts";
+import { PATH_ORDER } from "../roads.ts";
 import type { PathKind, Point } from "../types/shared.ts";
 import { type Job, type MayorMode, type MayorOrder, type MayorState, MODES, newMayor, PHASES, type Phase, type Skipped, type Work } from "./types.ts";
 
@@ -10,7 +10,7 @@ const point = (v: unknown): v is Point => isObject(v) && isNum(v.x) && isNum(v.y
 const points = (v: unknown): Point[] => list(v).filter(point).map(({ x, y }) => ({ x, y }));
 
 function savedJob(v: unknown): Job | undefined {
-  if (!isObject(v) || !WORKS.includes(v.what as Work) || typeof v.path !== "string" || !(v.path in PATH_KINDS) || !isNum(v.planted) || !isNum(v.ordered)) return undefined;
+  if (!isObject(v) || !WORKS.includes(v.what as Work) || typeof v.path !== "string" || !(PATH_ORDER as readonly string[]).includes(v.path) || !isNum(v.planted) || !isNum(v.ordered)) return undefined;
   const q = v.quarter, quarter = isObject(q) && point(q) && typeof q.build === "string" ? { build: q.build as string, x: q.x, y: q.y, corners: points(q.corners) } : undefined;
   if (v.what === "quarter" && !quarter) return undefined;
   return {

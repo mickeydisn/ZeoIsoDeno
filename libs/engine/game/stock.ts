@@ -6,7 +6,7 @@ import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, count, remove } from "./inventory.ts";
 import { builtOf } from "./kinds.ts";
-import { addTo, amountOf } from "./piles.ts";
+import { addTo, amountIn, amountOf } from "./piles.ts";
 import { made, used } from "./stats.ts";
 import type { Placed, Stack } from "./types.ts";
 
@@ -15,7 +15,7 @@ const reserves = (c: Ctx): Placed[] => builtOf(c.s, c.rules, "depot");
 const spare = (p: Placed, item: string) => Math.max(0, amountOf(p.store, item) - (p.conf?.keep?.[item] ?? 0));
 
 /** What the reserves hold of `item`. */
-export const inStock = (c: Ctx, item: string): number => reserves(c).reduce((n, p) => n + amountOf(p.store, item), 0);
+export const inStock = (c: Ctx, item: string): number => amountIn(reserves(c), item);
 
 /** Takes up to `n` from the reserves; returns how many were taken (not counted as used). */
 export function fromReserves(c: Ctx, item: string, n: number): number {

@@ -10,7 +10,7 @@ const raw = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/rules.json", im
 const build = (id: string, more: Record<string, unknown>) => ({ id, name: id, building: id, look: id, role: "other", age: 1, seconds: 1, cost: [], ...more });
 const rules = checkRules({
   ...raw,
-  settings: { ...raw.settings, pathKinds: { earth: { speed: 1 }, rail: { speed: 3 }, strap: { speed: 1, item: "iron_ingot", n: 1 } } },
+  settings: { ...raw.settings, pathKinds: { earth: { speed: 1 }, rail: { speed: 3 }, strap: { speed: 1, item: "iron_ingot", n: 1 }, belt: { speed: 1, item: "iron_ingot", n: 1 } } },
   items: [...raw.items, { id: "iron_ingot", name: "fer", stack: 100 }],
   builds: [...raw.builds, build("house", {}), build("store", { role: "depot", capacity: 1000 })],
 }).rules;

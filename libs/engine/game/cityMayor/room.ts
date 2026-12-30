@@ -3,6 +3,7 @@
  * be anywhere about it, within its reach, as long as no other quarter needs the same tiles. Pure.
  */
 import { keyOf, type Tile } from "../streets/tiles.ts";
+import { EWSN } from "../../core/sides.ts";
 
 /** Tiles a quarter of each sort covers at its medium size (measured with the generator on played cities), and how far it reaches. */
 const MEDIUM: Record<string, [tiles: number, reach: number]> = {
@@ -32,7 +33,7 @@ export function claimOf(build: string, at: Tile, from: readonly Tile[] = [at], g
 function share(claims: readonly Claim[], open: (x: number, y: number, of: Claim) => boolean, taken = new Set<string>()): boolean[] {
   const lists = claims.map((c) => {
     const seen = new Set<string>(), queue: Tile[] = [], add = ({ x, y }: Tile) => {
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [dx, dy] of EWSN) {
         const t = { x: x + dx, y: y + dy }, k = keyOf(t.x, t.y);
         if (!seen.has(k) && Math.abs(t.x - c.x) <= c.reach && Math.abs(t.y - c.y) <= c.reach) seen.add(k), queue.push(t);
       }

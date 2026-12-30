@@ -3,6 +3,7 @@
  * away, as a list by tile. The 3D game does it inside its city worker (iso-game/3d/city.ts); this is
  * the same camp for a land held in memory. No hut is grown here. Pure.
  */
+import { fnv1a } from "../../core/hash.ts";
 import { MapStore } from "../../map/store.ts";
 import { MapActions } from "../../map/actions/mapActions.ts";
 import { BoundedSource } from "../../map/source.ts";
@@ -49,11 +50,5 @@ export function campPatch(conf: MapConf, camp: CampConf): Map<string, PatchedTil
 
 /** The seed of the camp and city of a region whose corner is (x0, y0). */
 export function campSeed(conf: MapConf, x0: number, y0: number): number {
-  return (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
-}
-
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
+  return (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ fnv1a(conf.world.seed)) >>> 0;
 }

@@ -9,6 +9,7 @@
  * `solveHeights` the ground of the tiles between what is fixed: as near as it can to the land. Pure.
  */
 import { around, key, spot } from "./tileKeys.ts";
+import { EWSN } from "../core/sides.ts";
 
 /** Levels a quarter may climb or go down from its start tile. */
 export const CLIMB = 6;
@@ -102,7 +103,7 @@ export interface Heights {
   levels(): Map<string, number>;
 }
 /** The four tiles beside one. */
-const BESIDE = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const BESIDE = EWSN;
 
 /** Null: what is fixed leaves no such ground. */
 export function heightsOf(land: ReadonlyMap<string, number>, fixed: ReadonlyMap<string, number>): Heights | null {

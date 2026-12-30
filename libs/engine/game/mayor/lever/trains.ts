@@ -16,6 +16,7 @@ import type { Knowledge } from "../know/knowledge.ts";
 import { type LinePlan, planTrain, trainCost } from "../place/line.ts";
 import { allWays, chain, gatesOf } from "../place/gates.ts";
 import { dist } from "../../common.ts";
+import { ESWN } from "../../../core/sides.ts";
 
 /** Seconds a train loads at the mine; seconds a plan holds while the city saves for it; and before a way that failed is tried again. */
 const LOADS = 20, PLANNED = 300, AGAIN = 900;
@@ -398,7 +399,7 @@ export class Trains {
       if (joined.has(k)) continue;
       joined.add(k);
       const [x, y] = k.split(",").map(Number);
-      [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy], side) => mono.track[k].links & (1 << side) && open.push(`${x + dx},${y + dy}`));
+      ESWN.forEach(([dx, dy], side) => mono.track[k].links & (1 << side) && open.push(`${x + dx},${y + dy}`));
     }
     const tiles = [...joined].filter((k) => mono.track[k] && mono.track[k].station === undefined);
     if (tiles.length) p.send({ type: "mono", op: "erase", tiles });

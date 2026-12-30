@@ -5,7 +5,7 @@
  */
 import { builtOf } from "./kinds.ts";
 import { growsOf, unitsOf } from "./growLookup.ts";
-import { amountOf } from "./piles.ts";
+import { amountIn } from "./piles.ts";
 import { asked, canTrace, isPost, tradePosts } from "./tradeRoutes.ts";
 import { tradeWay } from "./tradePath.ts";
 import type { Action, GameState, Placed, Rules, WorldView } from "./types.ts";
@@ -20,7 +20,7 @@ const KEEP: Record<string, number> = { plank: 60 };
 export function tradeMove(s: GameState, rules: Rules, view?: WorldView): TradeMove | null {
   const settings = rules.settings.trade;
   if (!settings || s.planet || !rules.neighbours?.length) return null;
-  const depots = builtOf(s, rules, "depot"), stock = (id: string) => depots.reduce((n, p) => n + amountOf(p.store, id), 0);
+  const depots = builtOf(s, rules, "depot"), stock = (id: string) => amountIn(depots, id);
   const posts = tradePosts(s, rules), villages = rules.neighbours.filter((v) => v.age <= s.age);
   // what stands: closed when the city has enough, opened again when it lacks
   for (const p of posts) {

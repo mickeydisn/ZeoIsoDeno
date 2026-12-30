@@ -1,5 +1,5 @@
 /** The numbers and texts of a rules file's settings when it says nothing. */
-import { PATH_KINDS } from "./roads.ts";
+import type { PathKinds } from "./roads.ts";
 import { type Settings } from "./types.ts";
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   workReach: 3,
   gestureSeconds: 0.8,
   citizenSpeed: 1.2,
-  pathKinds: PATH_KINDS,
+  pathKinds: {} as PathKinds,
   carry: 4,
   dropSeconds: 1,
   arrivalFirst: 8,

@@ -45,7 +45,7 @@ Deno.test("city: the kinds come from the home, and a lack only puts the bonus to
   assertEquals(peopleByKind(s), { villager: 3, craftsman: 0, townsman: 1 });
   assert(lacks(s, rules, "townsman").includes("un lieu de savoir"));
   s.city = { rank: 0, know: 0, done: 0, next: 0 };
-  assertEquals(knowledgeRate(s), 0);
+  assertEquals(knowledgeRate(s, rules), 0);
   assertEquals(cityBoost(s, rules, s.placed[0]), 0);
 });
 
@@ -77,14 +77,17 @@ Deno.test("city: the save keeps it, an old save has none", () => {
 
 Deno.test("city: the quarter comes from what is around, and smoke wins", () => {
   const s = hamlet(), at = [{ x: 4, y: 0 }];
-  assertEquals(quarterAt(s, at), null);
+  // the fixture has none of the buildings that make a quarter: three made like its hut, with their tags
+  const hut = rules.builds.find((b) => b.id === "hut")!, of = (id: string, ...tags: BuildDef["tags"] & {}) => ({ ...hut, id, tags });
+  const town: Rules = { ...rules, builds: [...rules.builds, of("jardin", "garden"), of("kiosk", "market", "fountain"), of("forge", "smoke")] };
+  assertEquals(quarterAt(s, town, at), null);
   s.placed.push(home(3, "jardin", 6));
-  assertEquals(quarterAt(s, at), "gardens");
-  assertEquals(quarterAt(s, at, undefined, true), "water");
+  assertEquals(quarterAt(s, town, at), "gardens");
+  assertEquals(quarterAt(s, town, at, undefined, true), "water");
   s.placed.push(home(4, "kiosk", 7));
-  assertEquals(quarterAt(s, at), "market");
+  assertEquals(quarterAt(s, town, at), "market");
   s.placed.push(home(5, "forge", 8));
-  assertEquals(quarterAt(s, at), "smoke");
+  assertEquals(quarterAt(s, town, at), "smoke");
 });
 
 Deno.test("city: a new rank brings a newcomer at once and the next order half a minute later", () => {

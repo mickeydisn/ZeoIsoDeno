@@ -2,6 +2,7 @@
  * "Tracer un chemin": a dirt path one tile wide from the trading house of a village to the nearest paths of the city,
  * round the water and the buildings, along the level ground. Laid as road works, at the price of a path drawn by hand.
  */
+import { Heap } from "../core/heap.ts";
 import { builtTiles } from "./built.ts";
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
@@ -13,12 +14,13 @@ import { isBelt } from "./roads.ts";
 import { orderRoad } from "./roadWorks.ts";
 import { doorsOf, spread, startsOf, tradeWay, villageDoor, walkable } from "./tradePath.ts";
 import type { GameState, Point, Rules, Why, WorldView } from "./types.ts";
+import { ESWN } from "../core/sides.ts";
 
 /** Tiles looked at, at most; tiles between two nodes of the road (the length of a street, streets/network.ts). */
 const MOST = 400_000, NODE = 33;
 /** What a tile costs: already a path, a level up or down, water. */
 const LAID = 0.6, CLIMB = 6, WET = 25;
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+const SIDES = ESWN;
 
 /** Why no road can be traced to this village now, or null. Cheap: the search itself may still find no way. */
 export function canTrace(s: GameState, rules: Rules, village: string, view?: WorldView): Why | null {
@@ -46,33 +48,6 @@ interface Node extends Point {
   from: Node | null;
 }
 
-/** The open nodes, the cheapest first. */
-class Heap {
-  private readonly list: Node[] = [];
-  get size() {
-    return this.list.length;
-  }
-  push(n: Node) {
-    const open = this.list;
-    let i = open.push(n) - 1;
-    for (let up; i > 0 && open[up = (i - 1) >> 1].rank > n.rank; i = up) open[i] = open[up];
-    open[i] = n;
-  }
-  pop(): Node {
-    const open = this.list, top = open[0], last = open.pop()!;
-    if (open.length) {
-      let i = 0;
-      for (let k = 1; k < open.length; k = 2 * i + 1) {
-        if (k + 1 < open.length && open[k + 1].rank < open[k].rank) k++;
-        if (open[k].rank >= last.rank) break;
-        open[i] = open[k], i = k;
-      }
-      open[i] = last;
-    }
-    return top;
-  }
-}
-
 /** The cheapest line from the door to the city, or null. */
 function findLine(c: Ctx, door: Point): Point[] | null {
   const { s, rules, view } = c;
@@ -83,7 +58,7 @@ function findLine(c: Ctx, door: Point): Point[] | null {
     x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
   }
   const ahead = (x: number, y: number) => LAID * (Math.max(x0 - x, 0, x - x1) + Math.max(y0 - y, 0, y - y1));
-  const open = new Heap(), best = new Map<string, number>();
+  const open = new Heap<Node>((a, b) => a.rank < b.rank), best = new Map<string, number>();
   /** What stepping on the tile costs, or null when no path goes there. */
   const price = (x: number, y: number): number | null => {
     const k = tileKey(x, y), v = s.paths[k];
@@ -102,7 +77,7 @@ function findLine(c: Ctx, door: Point): Point[] | null {
     }
   }
   for (let seen = 0; open.size && seen < MOST; seen++) {
-    const n = open.pop();
+    const n = open.pop()!;
     if (n.cost > best.get(tileKey(n.x, n.y))!) continue;
     if (goals.has(tileKey(n.x, n.y))) {
       const line: Point[] = [];

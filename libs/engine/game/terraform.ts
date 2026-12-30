@@ -14,6 +14,7 @@ import { placeOf } from "./parts.ts";
 import type { GameState, Point, Rules } from "./types.ts";
 import type { Change, GradeLand } from "./gradeTypes.ts";
 import { type GroundTool, GROUND_TOOLS } from "./toolKinds.ts";
+import { ESWN } from "../core/sides.ts";
 
 /** The highest step a tool makes between two tiles side by side (a person climbs 2.8). */
 export const STEP = 2;
@@ -83,7 +84,7 @@ export interface GroundPlan {
   refused: Point[];
 }
 
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 
 /** What `tool` does to the levels of `tiles`. `level`: what a flattening brings them to. */
 export function planGround(tool: GroundTool, tiles: Point[], land: GradeLand, level = 0): GroundPlan {

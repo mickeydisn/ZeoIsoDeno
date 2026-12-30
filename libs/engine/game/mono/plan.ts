@@ -1,4 +1,5 @@
 /** The route of a new line drawn by the player: an A* over tile, line level, side come from and last turn. Pure. */
+import { Heap } from "../../core/heap.ts";
 import { builtTiles } from "../built.ts";
 import { revealed } from "../fog.ts";
 import { isBelt } from "../roads.ts";
@@ -120,31 +121,6 @@ interface Node {
   done?: boolean;
 }
 
-/** A small binary heap. */
-function heap() {
-  const list: [number, Node][] = [];
-  return {
-    push(f: number, n: Node) {
-      let i = list.push([f, n]) - 1;
-      for (let p = (i - 1) >> 1; i > 0 && list[p][0] > f; i = p, p = (i - 1) >> 1) list[i] = list[p];
-      list[i] = [f, n];
-    },
-    pop(): Node | undefined {
-      const top = list[0]?.[1], last = list.pop();
-      if (last && list.length) {
-        let i = 0;
-        for (let c = 1; c < list.length; i = c, c = 2 * i + 1) {
-          if (c + 1 < list.length && list[c + 1][0] < list[c][0]) c++;
-          if (list[c][0] >= last[0]) break;
-          list[i] = list[c];
-        }
-        list[i] = last;
-      }
-      return top;
-    },
-  };
-}
-
 /** The end and the only tiles of a straight drag: the axis, or the exact staircase, nearest to the pointer. */
 function straightCells(from: XY, to: XY): XY[] {
   const dx = to.x - from.x, dy = to.y - from.y, ax = Math.abs(dx), ay = Math.abs(dy), sx = Math.sign(dx), sy = Math.sign(dy);
@@ -250,12 +226,12 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   const off = (x: number, y: number) => Math.abs((x - from.x) * dy - (y - from.y) * dx) / Math.hypot(dx, dy);
   const heuristic = (x: number, y: number) => (Math.abs(goal.x - x) + Math.abs(goal.y - y)) * hurry;
 
-  const open = heap(), seen = new Map<number, number>();
+  const open = new Heap<[number, Node]>((a, b) => a[0] < b[0]), seen = new Map<number, number>();
   const push = (n: Node, ended = false) => {
     const key = ((((place(n.x, n.y) * 256 + (n.level & 255)) * 5 + (n.from ?? 4)) * 8 + n.turn + (n.long ? 4 : 0)) * 3 + (n.slope ?? 0) + 1) * 2 + (ended ? 1 : 0);
     if ((seen.get(key) ?? Infinity) <= n.cost) return;
     seen.set(key, n.cost);
-    open.push(n.cost + (ended ? 0 : heuristic(n.x, n.y)), n);
+    open.push([n.cost + (ended ? 0 : heuristic(n.x, n.y)), n]);
   };
 
   /** The turn of an existing tile `k` when one goes in by `side`, if it is a plain bend. */
@@ -285,7 +261,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   for (const level of starts) push({ x: from.x, y: from.y, level, turn: 0, cost: level > here.g && !started ? (here.water || here.road ? 0 : 1) : 0, depth: 0 });
 
   let left = budget;
-  for (let n = open.pop(); n && left > 0; n = open.pop()) {
+  for (let n = open.pop()?.[1]; n && left > 0; n = open.pop()?.[1]) {
     if (n.done) return { steps: trace(n) };
     left--;
     const { x, y, level, from: came } = n, c = cell(x, y), old = c.old, key = `${x},${y}`;

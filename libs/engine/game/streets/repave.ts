@@ -6,7 +6,7 @@ import { add, count } from "../inventory.ts";
 import { kindOf, stockOf, tileOf } from "../roads.ts";
 import { say } from "../rules.ts";
 import { unused, used } from "../stats.ts";
-import { addTo, amountOf, takeFrom } from "../piles.ts";
+import { addTo, amountIn, amountOf, takeFrom } from "../piles.ts";
 import type { PathKind, Point } from "../types.ts";
 import { isRoad, stretchBill } from "./stretch.ts";
 import { buildOf, nameOf, unlockOf } from "../rulesLookup.ts";
@@ -71,7 +71,7 @@ export function repave(c: Ctx, tiles: Point[], kind: PathKind, back?: PathKind[]
     const bill = stretchBill(s, rules, tiles, kind);
     if (bill.tiles.length && bill.young) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
     for (const l of bill.lines) {
-      const have = reservesOnly ? stores(c).reduce((a, p) => a + amountOf(p.store, l.item), 0) : stockOf(s, rules, l.item);
+      const have = reservesOnly ? amountIn(stores(c), l.item) : stockOf(s, rules, l.item);
       if (have < l.need) throw new Refusal("not_enough", { item: nameOf(rules, l.item), need: l.need, have });
     }
     for (const t of bill.tiles) {
@@ -87,7 +87,7 @@ export function repave(c: Ctx, tiles: Point[], kind: PathKind, back?: PathKind[]
   s.paths = paths;
   for (const st of gives) if (st.n >= 2) refund(c, st.id, Math.floor(st.n / 2), reservesOnly);
   for (const st of takes) {
-    const held = count(s.inventory, st.id) + stores(c).reduce((a, p) => a + amountOf(p.store, st.id), 0);
+    const held = count(s.inventory, st.id) + amountIn(stores(c), st.id);
     const half = Math.min(held, Math.floor(st.n / 2));
     if (half > 0) take(c, st.id, half, reservesOnly);
   }

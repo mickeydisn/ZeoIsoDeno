@@ -15,7 +15,13 @@
     "pathKinds": {
       "earth": { "speed": 1 },
       "planks": { "speed": 1.3, "item": "wood", "n": 1 },
-      "stone": { "speed": 1.6, "item": "stone", "n": 1, "age": 3 }
+      "gravel": { "speed": 1.7, "item": "gravel", "n": 1, "age": 2 },
+      "stone": { "speed": 1.6, "item": "stone", "n": 1, "age": 3 },
+      "flagstone": { "speed": 2.1, "item": "cutstone", "n": 1, "age": 4 },
+      "asphalt": { "speed": 2.2, "item": "concrete", "n": 1, "age": 7 },
+      "rail": { "speed": 3, "load": 4, "item": "iron_ingot", "n": 1, "age": 5 },
+      "strap": { "speed": 1, "item": "iron_ingot", "n": 1, "age": 5 },
+      "belt": { "speed": 1, "item": "iron_ingot", "n": 1, "age": 5 }
     },
     "bagSize": 12,
     "harvestReach": 2.2,

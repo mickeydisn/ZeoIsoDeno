@@ -221,7 +221,13 @@ export interface TotemSign {
   builds: string[];
 }
 
+/** `smoke`, `market`, `shore`, `garden`, `workshop`: the quarter it makes round it. `fountain`, `lamp`: what the townsfolk ask. `opener`: opens a chain (pace.ts). */
+export const BUILD_TAGS = ["smoke", "market", "shore", "garden", "workshop", "fountain", "lamp", "opener"] as const;
+export type BuildTag = typeof BUILD_TAGS[number];
+
 export interface BuildDef extends WorldBuildDef {
+  /** What the engine counts it as, beside its role (BUILD_TAGS). */
+  tags?: BuildTag[];
   /** Made by tableWork.ts, never written: the workshop of this craft table as a worked part of a growing building. */
   tableOf?: string;
   /** Never offered to place: a build of before kept for the saves, or one that only works as a part of a growing building. */

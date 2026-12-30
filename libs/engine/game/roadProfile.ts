@@ -10,6 +10,7 @@ import { type Change, type Grade, type GradeLand, MAX_CUT, PATH_STEP } from "./g
 import { tileKey } from "./graph.ts";
 import { guardOf } from "./roadGuard.ts";
 import type { Point } from "./types.ts";
+import { ESWN } from "../core/sides.ts";
 
 /** The verge goes this many tiles out, never further. */
 export const VERGE = 2;
@@ -23,7 +24,7 @@ const HELD = 100;
 const DEEP = 6;
 /** A clean road: what a step costs (as the router, streets/hillRoute.ts), and the wall that may stand beside it. */
 const CLEAN_STEP = 3.5, CLEAN_EARTH = 1.5, WALL = 2;
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 
 /** The row of each tile: the first place of the line whose square (the tile itself, one wide) holds it. */
 function rowsOf(line: readonly Point[], road: readonly Point[]): Point[][] {

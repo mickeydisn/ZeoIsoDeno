@@ -4,7 +4,7 @@
  * Rails and belts are no roads. Read from the map and kept while the road tiles stay the same. Pure.
  */
 import { tileKey } from "../graph.ts";
-import { isBelt, kindOf, PATH_KINDS, pathBill } from "../roads.ts";
+import { isBelt, kindOf, PATH_ORDER, pathBill } from "../roads.ts";
 import type { GameState, PathKind, PathTile, Point, Rules } from "../types.ts";
 
 /** How far the arms of a crossing are looked for: enough for streets two or three wide. */
@@ -106,7 +106,7 @@ export function stretchAt(paths: GameState["paths"], x: number, y: number): Poin
 /** The road kinds open now, the best first. */
 export function roadKinds(s: GameState, rules: Rules): PathKind[] {
   const defs = rules.settings.pathKinds;
-  return (Object.keys(PATH_KINDS) as PathKind[]).filter((k) => {
+  return PATH_ORDER.filter((k) => {
     const d = defs[k];
     return !!d && isRoad(k === "planks" ? true : k) && s.age >= (d.age ?? 0) && (!d.needs || s.unlocks.includes(d.needs));
   }).sort((a, b) => defs[b].speed - defs[a].speed);

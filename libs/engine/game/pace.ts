@@ -8,8 +8,8 @@ import type { Rules, Stack } from "./types.ts";
  * age on, their pieces ask `share` too; the ages before keep the prices they were tried and approved with.
  */
 export const PACE = { from: 2, share: 0.6, least: 4, work: 0.5, great: 0.4, pieces: 5 };
-/** The buildings that open a chain of ages 8 and 9 (nothing else can be placed before them): a smaller share. */
-const OPENERS = { share: 0.3, ids: ["powerplant", "dynamoworks", "wiremill", "circuitfab", "hullworks", "plasticworks"] };
+/** The buildings that open a chain of ages 8 and 9 (nothing else can be placed before them; tagged `opener`): a smaller share. */
+const OPENERS = { share: 0.3 };
 
 const lighter = (cost: readonly Stack[], share: number): Stack[] => cost.map((c) => c.n < PACE.least ? c : { ...c, n: Math.ceil(c.n * share) });
 
@@ -20,7 +20,7 @@ export const shorterGame = (rules: Rules): Rules => {
     ...rules,
     builds: rules.builds.map((b) => b.planet ? b : {
       ...b,
-      cost: lighter(b.cost, OPENERS.ids.includes(b.id) ? OPENERS.share : share(b.age)),
+      cost: lighter(b.cost, b.tags?.includes("opener") ? OPENERS.share : share(b.age)),
       ...(b.workshop && b.age >= PACE.from ? { workshop: { ...b.workshop, seconds: Math.max(1, Math.round(b.workshop.seconds * PACE.work)) } } : {}),
       ...(b.grows && b.age >= PACE.pieces ? { grows: { ...b.grows, kinds: b.grows.kinds.map((k) => ({ ...k, cost: lighter(k.cost, PACE.share) })) } } : {}),
       ...(b.stages ? { stages: b.stages.map((x) => ({ ...x, cost: lighter(x.cost, (b.age ?? 1) >= PACE.from ? PACE.great : 1) })) } : {}),

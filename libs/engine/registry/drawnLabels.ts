@@ -7,7 +7,7 @@ import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/ways/pathBorders
 import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/ways/bridgeLook.ts";
 import { BOAT_LOOKS_AGES, boatOf } from "../game/boatWays.ts";
 import type { Outing } from "../game/outings.ts";
-import { PATH_KINDS } from "../game/roads.ts";
+import { PATH_ORDER } from "../game/roads.ts";
 import type { Rules, Stack } from "../game/types.ts";
 import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { voxLabel } from "./castLabels.ts";
@@ -87,7 +87,8 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   const out: [string, string][] = [], add = (label: string, from: string) => out.push([label, `${from} (game code)`]);
   const lastAge = Math.max(1, ...(rules.ages ?? []).map((a) => a.id));
 
-  for (const [kind, def] of Object.entries(PATH_KINDS)) {
+  for (const kind of PATH_ORDER) {
+    const def: { age?: number } = rules.settings.pathKinds[kind] ?? {};
     const rail = kind === "rail", belt = kind === "belt" || kind === "strap";
     if (belt) {
       for (const turn of ["straight", "left", "right"] as const) add(beltLabel(kind, turn), `${kind}, ${turn}`);

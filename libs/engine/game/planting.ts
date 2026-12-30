@@ -26,6 +26,7 @@ import { goTo, walk, why } from "./walking.ts";
 import { fieldPace } from "./weather.ts";
 import { tilesWithin, zoneAt } from "./zones.ts";
 import { monoTaken } from "./mono/look.ts";
+import { EWSN } from "../core/sides.ts";
 
 /** Seconds on the knees for one plant. */
 const PLANT_SECONDS = 3;
@@ -138,7 +139,7 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
     if (q.sheet !== GAME_SHEET && (s.harvested[k] !== null || q.label.includes("_ore_"))) no.add(k);
   }
   const level = view?.growLand?.(s)?.level;
-  const cliff = ({ x, y }: Point) => !!level && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => Math.abs(level(x + a, y + b) - level(x, y)) > 1);
+  const cliff = ({ x, y }: Point) => !!level && EWSN.some(([a, b]) => Math.abs(level(x + a, y + b) - level(x, y)) > 1);
   const far = (q: Point) => Math.hypot(q.x - mid.x, q.y - mid.y);
   const tiles = tilesWithin(mid, radius).sort((a, b) => far(a) - far(b) || a.x - b.x || a.y - b.y);
   return tiles.find((t) => {

@@ -352,7 +352,7 @@ export class Hand {
       scene.draw.squares(ends, GOLD);
     }
     const shore = !!at && !!view.water?.(shoreTiles(at)).length;
-    this.quarter = at ? quarterAt(s.state, a.cells!, undefined, shore) : null;
+    this.quarter = at ? quarterAt(s.state, rules, a.cells!, undefined, shore) : null;
     scene.draw.quarter(this.quarter, at);
   }
 }

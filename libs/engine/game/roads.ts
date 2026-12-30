@@ -6,17 +6,9 @@ import { count } from "./inventory.ts";
 import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types.ts";
 
 /** `load`: times the normal load on a whole trip; `cap`: pieces a minute before a jam (see traffic.ts); `also`: what else a tile costs. */
-export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: number; also?: Stack[]; age?: number; load?: number; cap?: number; needs?: string; name?: string }> = {
-  earth: { speed: 1 },
-  planks: { speed: 1.4, item: "wood", n: 1 },
-  gravel: { speed: 1.7, item: "gravel", n: 1, age: 2 },
-  stone: { speed: 2, item: "stone", n: 1, age: 3 },
-  flagstone: { speed: 2.1, item: "cutstone", n: 1, age: 4 },
-  asphalt: { speed: 2.2, item: "concrete", n: 1, age: 7 },
-  rail: { speed: 3, load: 4, item: "iron_ingot", n: 1, age: 5 },
-  strap: { speed: 1, item: "iron_ingot", n: 1, age: 5 },
-  belt: { speed: 1, item: "iron_ingot", n: 1, age: 5 },
-};
+export type PathKinds = Record<PathKind, { speed: number; item?: string; n?: number; also?: Stack[]; age?: number; load?: number; cap?: number; needs?: string; name?: string }>;
+/** The kinds there are, in the order they are listed; what each one does and costs is in the rules (settings.pathKinds). */
+export const PATH_ORDER: readonly PathKind[] = ["earth", "planks", "gravel", "stone", "flagstone", "asphalt", "rail", "strap", "belt"];
 const RANK: Record<PathKind, number> = { earth: 0, planks: 1, gravel: 2, stone: 3, flagstone: 4, asphalt: 5, rail: 6, belt: 8, strap: 8 };
 /** The steam strap and the electric belt: both carry things. */
 export const isBelt = (v: PathTile | PathKind | undefined): boolean => v === "belt" || v === "strap";

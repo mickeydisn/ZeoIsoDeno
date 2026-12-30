@@ -1,5 +1,6 @@
 /** What each kind of inhabitant asks for. A lack punishes nobody: the bonus of that kind simply sleeps. Pure. */
-import { FOUNTAINS, type Kind, LAMPS, PARKS } from "./cityRules.ts";
+import { tagged } from "./rulesLookup.ts";
+import { type Kind } from "./cityRules.ts";
 import { tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { amountOf } from "./piles.ts";
@@ -50,12 +51,12 @@ export function lacks(s: GameState, rules: Rules, kind: Kind): string[] {
   } else if (kind === "craftsman") {
     need(inReserve(s, rules, "bread") > 0 || hasSuch(s, rules, (b) => !!b.workshop?.out.some((o) => o.id === "bread")), "du pain");
     need(inReserve(s, rules, "cloth") > 0, "du tissu");
-    need(hasBuilt(s, FOUNTAINS) || hasSeat(s, rules, "drink"), "une fontaine");
+    need(hasBuilt(s, tagged(rules, "fountain")) || hasSeat(s, rules, "drink"), "une fontaine");
   } else {
     need((rules.settings.foods ?? []).filter((id) => inReserve(s, rules, id) > 0).length >= 3, "3 sortes de repas");
-    need(hasBuilt(s, LAMPS), "un réverbère");
+    need(hasBuilt(s, tagged(rules, "lamp")), "un réverbère");
     need(hasSuch(s, rules, (b) => !!b.school), "un lieu de savoir");
-    need(hasBuilt(s, PARKS) || hasSeat(s, rules, "rest"), "un jardin");
+    need(hasBuilt(s, [...tagged(rules, "garden"), ...tagged(rules, "fountain")]) || hasSeat(s, rules, "rest"), "un jardin");
     const homes = new Set(s.citizens.flatMap((z) => z.lives?.kind === "townsman" ? [z.lives.home] : []));
     need(s.placed.every((p) => !homes.has(p.id) || paved(s, p)), "une rue pavée devant chez eux");
   }

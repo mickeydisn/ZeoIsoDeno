@@ -3,6 +3,7 @@
  * track (mono/plan.ts), which sees a hundred tiles ahead, would run into a mountain. Pure.
  */
 import type { Point } from "../../types.ts";
+import { ESWN } from "../../../core/sides.ts";
 
 export interface FarLand {
   level(x: number, y: number): number;
@@ -14,7 +15,7 @@ export interface FarLand {
 /** Tiles between two looks; the most levels between two; what a level and a tile of water cost, in tiles; places looked at, at most. */
 export const STEP = 4;
 const STEEP = 3, CLIMB = 2.5, WET = 1, MOST = 160000;
-const WAYS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const WAYS = ESWN;
 
 /** The places one passes, `STEP` tiles apart, from `from` to `to`; null: no way. */
 export function farWay(land: FarLand, from: Point, to: Point): Point[] | null {

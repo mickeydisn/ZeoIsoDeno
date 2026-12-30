@@ -9,6 +9,7 @@ import type { Hands } from "../act/hands.ts";
 import { CLIMB, CUT, gentle, NO_GROUND } from "../../quarterHeights.ts";
 import type { Box } from "../../streets/plots.ts";
 import type { Point } from "../../types.ts";
+import { EWSN } from "../../../core/sides.ts";
 
 /** Under this many empty tiles, a block is full. */
 const SMALL = 40;
@@ -54,7 +55,7 @@ export interface Occupancy {
   spread?: Spread;
 }
 
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const SIDES = EWSN;
 
 /** The tiles of path with nobody on them nor beside them: a street is two wide, and people keep to one side. */
 export const idleTiles = (paths: Iterable<string>, walked: (key: string) => boolean): string[] =>

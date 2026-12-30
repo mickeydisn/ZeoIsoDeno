@@ -11,6 +11,7 @@ import { bridgeCost } from "../../paths.ts";
 import { streetTiles } from "../../streets/route.ts";
 import type { BuildDef, GameState, Placed, Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
+import { EWSN } from "../../../core/sides.ts";
 
 /** Streets laid at most before a quarter finds its place; pieces of old paths made wide after it. */
 const STREETS = 3, MENDS = 4;
@@ -34,7 +35,7 @@ function walksFrom(s: GameState, at: Point): (Point & { d: number })[] {
     out.push({ x, y, d });
   };
   for (let dx = -NEAR; dx <= NEAR; dx++) for (let dy = -NEAR; dy <= NEAR; dy++) add(at.x + dx, at.y + dy, 0);
-  for (const t of out) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) add(t.x + dx, t.y + dy, t.d + 1);
+  for (const t of out) for (const [dx, dy] of EWSN) add(t.x + dx, t.y + dy, t.d + 1);
   return out;
 }
 

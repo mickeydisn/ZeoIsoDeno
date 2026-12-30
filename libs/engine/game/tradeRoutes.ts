@@ -8,7 +8,7 @@ import { release } from "./leaving.ts";
 import { pileLimit } from "./limits.ts";
 import { reachable } from "./links.ts";
 import { builtOf } from "./kinds.ts";
-import { addTo, amountOf, takeFrom } from "./piles.ts";
+import { addTo, amountIn, amountOf, takeFrom } from "./piles.ts";
 import { buildOf, nameOf } from "./rulesLookup.ts";
 import { along } from "./roadTrips.ts";
 import { CRAFT_MORE, TRADE_SOONER, villagePeople, villageRank } from "./settlers.ts";
@@ -60,7 +60,7 @@ function linkedStores(c: Ctx, post: Placed | null): Placed[] {
   return all.filter((d) => linked.has(d.id));
 }
 
-const stockIn = (stores: Placed[], item: string): number => stores.reduce((n, p) => n + amountOf(p.store, item), 0);
+const stockIn = (stores: Placed[], item: string): number => amountIn(stores, item);
 const held = (stores: Placed[], item: string): number => stores.reduce((n, p) => n + Math.min(amountOf(p.store, item), p.conf?.keep?.[item] ?? 0), 0);
 const roomIn = (c: Ctx, stores: Placed[], item: string): number => stores.reduce((n, p) => n + roomFor(c.rules, p, item), 0);
 

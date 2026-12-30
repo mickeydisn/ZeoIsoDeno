@@ -5,8 +5,9 @@
  */
 import { tileKey } from "./graph.ts";
 import type { GameState } from "./types.ts";
+import { ESWN } from "../core/sides.ts";
 
-const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES = ESWN;
 
 export function lowDeck(s: Pick<GameState, "bridges" | "paths" | "decks">, level: (x: number, y: number) => number, x: number, y: number): { level: number; banked: boolean } {
   const low = (k: string) => !!s.bridges[k] && s.decks?.[k] === undefined;

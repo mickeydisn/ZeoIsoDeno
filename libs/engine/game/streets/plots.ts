@@ -4,6 +4,7 @@
  */
 import { CLIMB, CUT } from "../quarterHeights.ts";
 import { keyOf, type StreetGround, type Tile } from "./tiles.ts";
+import { NESW } from "../../core/sides.ts";
 
 /** A rectangle of tiles, ends included. */
 export interface Box {
@@ -17,7 +18,7 @@ export const within = (b: Box, x: number, y: number): boolean => x >= b.x0 && x 
 export const cross = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 
 /** N, E, S, W: the side of the door (`GrowState.gate`). */
-const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const SIDES = NESW;
 /** Tiles from the start of a quarter to the street, at least: the generator looks for a street this near. */
 const FRONT = 3;
 /** A plot beside a slanted street stands back from it, this far at most, with a lane of its own to the door. */

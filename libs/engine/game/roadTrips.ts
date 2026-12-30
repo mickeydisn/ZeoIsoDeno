@@ -8,6 +8,7 @@ import { tileKey } from "./graph.ts";
 import { placeOf } from "./parts.ts";
 import { destinations, giftSeconds, groupSize, villagePeople, villageRank } from "./settlers.ts";
 import type { GameState, Point, Rules } from "./types.ts";
+import { ESWN } from "../core/sides.ts";
 
 /** Seconds a group walks, seconds a cart of goods takes, tiles of road drawn at each end. */
 export const WALK_SECONDS = 50, CART_SECONDS = 30;
@@ -52,7 +53,7 @@ export function roadToward(s: GameState, to: Point): Point[] {
     for (let i = 0; i < wave.length && i < 3000; i++) {
       const p = wave[i];
       if (far(p) < far(best)) best = p;
-      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      for (const [dx, dy] of ESWN) {
         const q = { x: p.x + dx, y: p.y + dy }, k = tileKey(q.x, q.y);
         if (s.paths[k] && !back.has(k)) back.set(k, p), wave.push(q);
       }

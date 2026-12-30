@@ -2,11 +2,12 @@
 import { isBelt } from "../roads.ts";
 import type { GameState } from "../types.ts";
 import type { Mono, MonoTile, Side, StationKind } from "./types.ts";
+import { ESWN } from "../../core/sides.ts";
 
 /** Levels between the ground and the lowest line a person walks under. */
 export const DECK_LEVELS = 3;
 /** The step to the neighbour, by `Side`. */
-export const SIDE_STEP: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+export const SIDE_STEP: readonly [number, number][] = ESWN;
 const SIDES: Side[] = [0, 1, 2, 3];
 
 export const opposite = (side: Side): Side => ((side + 2) % 4) as Side;

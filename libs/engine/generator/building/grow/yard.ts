@@ -13,12 +13,13 @@
  * What was grown stays where it is, whatever way it was laid out. Pure.
  */
 import type { Placed, Spot } from "./blocks.ts";
+import { NESW } from "../../../core/sides.ts";
 
 /** Cells in one group of court at most. */
 const GROUP = 4;
 /** Cells just in front of a signed corner, from it: nothing tall there when there is another place. */
 const BEFORE: readonly [number, number][] = [[-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1], [-2, -1], [-1, -2], [-2, -2]];
-const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const SIDES: readonly [number, number][] = NESW;
 const ROUND: readonly [number, number][] = [...SIDES, [1, -1], [1, 1], [-1, 1], [-1, -1]];
 /** A way goes straight this far before it would rather turn. */
 const STRAIGHT = 4;

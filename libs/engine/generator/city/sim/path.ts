@@ -5,54 +5,13 @@
  * its open list at each step; this uses a heap ordered by (score, order),
  * which picks the same tile, and sets instead of array lookups.
  */
+import { Heap } from "../../../core/heap.ts";
 import type { CityTile } from "./world.ts";
 
 interface Open {
   score: number;
   seq: number;
   tile: CityTile;
-}
-
-class Heap {
-  private a: Open[] = [];
-  get length(): number {
-    return this.a.length;
-  }
-  private less(i: number, j: number): boolean {
-    const x = this.a[i], y = this.a[j];
-    return x.score < y.score || (x.score === y.score && x.seq < y.seq);
-  }
-  push(v: Open): void {
-    const a = this.a;
-    a.push(v);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (!this.less(i, p)) break;
-      [a[i], a[p]] = [a[p], a[i]];
-      i = p;
-    }
-  }
-  pop(): Open | undefined {
-    const a = this.a;
-    if (!a.length) return undefined;
-    const top = a[0];
-    const last = a.pop()!;
-    if (a.length) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1, r = l + 1;
-        let m = i;
-        if (l < a.length && this.less(l, m)) m = l;
-        if (r < a.length && this.less(r, m)) m = r;
-        if (m === i) break;
-        [a[i], a[m]] = [a[m], a[i]];
-        i = m;
-      }
-    }
-    return top;
-  }
 }
 
 export class PathFactory<T extends CityTile = CityTile> {
@@ -90,13 +49,13 @@ export class PathFactory<T extends CityTile = CityTile> {
     const start = this.world.getTile(pStart.x, pStart.y);
     const end = this.world.getTile(pEnd.x, pEnd.y);
     const all = new Set<CityTile>([start]);
-    const open = new Heap();
+    const open = new Heap<Open>((a, b) => a.score < b.score || (a.score === b.score && a.seq < b.seq));
     let seq = 0;
     open.push({ score: this.score(start, end), seq: seq++, tile: start });
     const parent = new Map<CityTile, CityTile>();
 
     let i = 0;
-    while (open.length && i++ < this.propagateLimit && !all.has(end)) {
+    while (open.size && i++ < this.propagateLimit && !all.has(end)) {
       const best = open.pop()!.tile;
       const nears = this.axeCount === 4 ? best.nearTiles : best.nearSquareTiles;
       for (const n of nears) {
