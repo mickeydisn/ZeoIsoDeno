@@ -90,6 +90,15 @@ function* keep({ b }: Ways, item: string, n: number, work: () => Steps<unknown>)
 
 // ---------- 1. free it ----------
 
+/** A place of it he shut himself: opened before anything else. */
+const closed: Lever = function* (w, { item }) {
+  const { b } = w, { p } = b;
+  if (!item || !w.free()) return;
+  const list = makersOf(b, item).filter((q) => q.built && q.conf?.off && !b.demand.full(q));
+  const there = () => list.reduce((n, q) => n + b.atWork(q), 0);
+  if (list.length) yield hold(w, `open ${item}`, `rouvre ce qui fait ${name(w, item)}`, list, (q) => ({ off: false, crew: placesOf(p.def(q.build), q), priority: 2 }), HABITS.act.wayProof, there);
+};
+
 /** It lies somewhere, somebody holds it far away, it is promised to others, others eat it. */
 const holders: Lever = function* (w, { item, n }) {
   if (!item) return;
@@ -225,10 +234,10 @@ const wider: Lever = function* ({ b }) {
 
 /** For each sort: free it, more of it, from farther. */
 export const SCARCE: Record<Scarce, { name: string; ladder: [Lever[], Lever[], Lever[]] }> = {
-  goods: { name: "matière", ladder: [[holders], [hands, answer], [patch]] },
+  goods: { name: "matière", ladder: [[closed, holders], [hands, answer], [patch]] },
   room: { name: "place en réserve", ladder: [[gluts], [answer], [wider]] },
-  shop: { name: "place d'atelier", ladder: [[hollow], [answer], [wider]] },
-  hands: { name: "bras", ladder: [[gluts], [hands, answer], []] },
+  shop: { name: "place d'atelier", ladder: [[closed, hollow], [answer], [wider]] },
+  hands: { name: "bras", ladder: [[closed, gluts], [hands, answer], []] },
   beds: { name: "lits", ladder: [[shut], [answer], [wider]] },
   ground: { name: "terrain", ladder: [[hollow], [], [wider]] },
   ore: { name: "gisement", ladder: [[], [answer], [seat, patch]] },

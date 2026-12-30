@@ -7,7 +7,7 @@
  */
 import { kindOf, unitsOf } from "../../growing/lookup.ts";
 import type { ObjectiveDef, Stack } from "../../types.ts";
-import { missingInput } from "../../work/workshops.ts";
+import { Hands } from "./hands.ts";
 import { causeOf, makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
@@ -44,6 +44,8 @@ export class Unstick {
   private seen = new Map<string, Seen>();
   private trial: { name: string; move: Move; at: number; before: number; had: number } | null = null;
   private turn = -1;
+  /** When it last looked: the hands may be away for long, that is no time the thing was not wanted. */
+  private last = -1e9;
 
   /** `goal`: the price of the first wish that lacks something; `tell`: the journal. */
   constructor(private w: Ways, private goal: () => Stack[] | undefined, private tell: (c: Choice) => void) {}
@@ -56,6 +58,7 @@ export class Unstick {
   *tend(): Steps<boolean> {
     const { b } = this, { p, memory } = b;
     const stuck = this.watched().filter((x) => this.look(x));
+    this.last = p.s.time;
     this.judge();
     if (p.saves.length && !this.lacks(p.saves[0].id)) p.saves = [];
     if (this.turn !== b.daily.note.turn) {
@@ -72,7 +75,7 @@ export class Unstick {
   /** `item` lacks now. True: it lacks for long, and no more of it comes. */
   private look({ name, n, have }: Wanted): boolean {
     const now = this.b.p.s.time, was = this.seen.get(name);
-    if (!was || now - was.seen > HABITS.know.lost) return this.seen.set(name, { from: now, seen: now, best: have, rose: now }), false;
+    if (!was || this.last - was.seen > HABITS.know.lost) return this.seen.set(name, { from: now, seen: now, best: have, rose: now }), false;
     was.seen = now;
     // (a crumb is no progress: a tenth of what is wanted)
     if (have >= was.best + Math.max(1, n / 10)) was.best = have, was.rose = now;
@@ -146,8 +149,7 @@ export class Unstick {
         if (cause === "input") add(by!, 2);
         for (const c of p.rules.unlocks.find((u) => cause === "research" && u.id === by)?.cost ?? []) if (p.have(c.id) < c.n) add(c.id, c.n);
         for (const q of makersOf(b, s.item).filter((q) => q.built)) {
-          const shop = p.def(q.build).workshop, no = shop && missingInput(q, shop);
-          if (no) add(no, 2 * (shop.in.find((x) => x.id === no)?.n ?? 1));
+          for (const c of p.def(q.build).workshop?.in ?? []) if (Hands.in(q.input, c.id) < c.n) add(c.id, 2 * c.n);
         }
         // what more of it would cost and the city lacks
         const act = this.w.means.act(s.item);

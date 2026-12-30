@@ -1,5 +1,5 @@
 /** Who works where: the people shared between the trades and the carriers, from the work left and the last review. */
-import { stacksTotal } from "../../goods/stacks.ts";
+import { STORE_STACK, stacksTotal } from "../../goods/stacks.ts";
 import { placesOf, wantedOf } from "../../conf.ts";
 import { carryOf } from "../../research/effects.ts";
 import { tableBuilds } from "../../work/tableWork.ts";
@@ -137,7 +137,9 @@ export class Crews {
       const item = def.extractor?.item ?? def.workshop!.out[0].id;
       const near = list.filter((q) => !p.land.isOutpost(q) && demand.workable(q));
       let rest = demand.hands(near);
-      const first = list.some((q) => tableBuilds(p.rules, q).concat(def).some((b) => waited.some((id) => outs(b, id) > 0)));
+      // what the goal waits for, or a by-product of it: none of the reasons to shut a post below holds for it
+      const first = near.some((q) => demand.leaves(q)) || list.some((q) => tableBuilds(p.rules, q).concat(def).some((b) => waited.some((id) => outs(b, id) > 0)));
+      if (first && near.length) rest = Math.max(rest, 1);
       if (first && rest > 0) rest = Math.max(rest, table ? 1 : 3);
       // the food would not last: every post that brings some is taken
       const feed = short && !table && (feeds(p.rules, def) || stretches(p.rules, def)) && supplied(p, def);
@@ -154,19 +156,20 @@ export class Crews {
         if (rides && works) crew = Math.max(crew, Math.min(places, this.b.crew(q) + idle));
         if (!far) rest -= crew;
         // the first wish waits for what this one eats, and what it makes does not lack: it stops
-        if (crew && !far && !table && wanted && def.workshop?.in.some((c) => c.id === wanted) && !this.b.low(item)) crew = 0;
+        if (crew && !first && !far && !table && wanted && def.workshop?.in.some((c) => c.id === wanted) && !this.b.low(item)) crew = 0;
         if (enough) this.asked.delete(q.id);
         else if (!far && !gone(p, q)) crew = this.busy(q, this.steady(q.id, crew), here.get(q.id) ?? { all: 0, idle: 0 });
         // the quest asks for a piece made by hand: what it is made of goes to nobody else meanwhile
-        if (byHand && tableBuilds(p.rules, q).concat(def).some((b) => b.workshop?.in.some((c) => c.id === wanted))) crew = 0;
+        if (byHand && !first && tableBuilds(p.rules, q).concat(def).some((b) => b.workshop?.in.some((c) => c.id === wanted))) crew = 0;
         // a field waits for its seed: what eats the last of it stops, or nothing would grow again
         if (def.workshop?.in.some((c) => unsown.has(c.id) && p.stored(c.id) < HABITS.act.seedsKept)) crew = 0;
         // a day without one of them at work: it is closed, its people serve elsewhere, and it tries again later
-        if (crew && !far && !rides && this.halted(q, here.get(q.id))) crew = 0;
+        if (crew && !first && !far && !rides && this.halted(q, here.get(q.id))) crew = 0;
         if (crew > 1 && def.extractor && this.b.low(item) && this.called(q)) crew = 1;
         const set: Record<string, unknown> = {};
         // the same figure stops the engine (what the player set by hand is his)
-        const limits = demand.makes(q).map((x) => capOf(this.b, x.item)), limit = Math.max(...limits);
+        // (for a by-product that lacks, the engine must not stop it at what it keeps of the main piece)
+        const limits = demand.makes(q).map((x) => demand.leaves(q) ? Math.max(capOf(this.b, x.item), p.have(x.item) + STORE_STACK) : capOf(this.b, x.item)), limit = Math.max(...limits);
         if (limits.length && !q.conf?.hand && !q.conf?.stopAts && q.conf?.stopAt !== limit) set.stopAt = limit;
         if (!!q.conf?.off !== (crew === 0)) set.off = crew === 0;
         if (crew && (q.conf?.crew ?? -1) !== crew) set.crew = crew;

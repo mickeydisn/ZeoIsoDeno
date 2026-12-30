@@ -15,6 +15,9 @@ import { HABITS } from "./habits.ts";
 import type { Knowledge } from "./knowledge.ts";
 
 export class Demand {
+  /** The most its posts asked, minute by minute: work that stops a moment sends nobody away to be called back. */
+  private lately: { at: number; n: number }[] = [];
+
   constructor(private k: Knowledge) {}
 
   /** What a post makes, each thing with the build that says how (a table: one for each recipe). */
@@ -29,17 +32,23 @@ export class Demand {
   /** Does the city keep all it may of what this post makes? */
   full(q: Placed): boolean {
     const list = this.makes(q);
-    return list.length > 0 && list.every((x) => this.k.full(x.item));
+    return list.length > 0 && list.every((x) => this.k.full(x.item)) && !this.leaves(q);
+  }
+
+  /** Does it leave a by-product the age still asks for and no heap holds? Then it goes on, whatever its main piece. */
+  leaves(q: Placed): boolean {
+    const { p, bill } = this.k;
+    return !!p.def(q.build).workshop?.out.slice(1).some((o) => (bill.need.get(o.id) ?? 0) > 0 && p.have(o.id) + p.heaped(o.id) < o.n);
   }
 
   /** Can it work now? */
   workable(q: Placed): boolean {
     const { p } = this.k, depots = p.land.isOutpost(q) ? p.depots(q, 20) : p.depots();
     return q.built && this.makes(q).some(({ item, def }) => {
-      if (this.k.full(item) || (depots.length > 0 && p.roomOf(item, depots) < 1)) return false;
+      if ((this.k.full(item) && !this.leaves(q)) || (depots.length > 0 && p.roomOf(item, depots) < 1)) return false;
       const ex = def.extractor && extractorOf(def, q);
       if (ex) return !spent(p, q) && !gone(p, q) && !(q.supply !== null && q.supply < ex.need);
-      return def.workshop!.in.every((c) => p.have(c.id) + Hands.in(q.input, c.id) >= c.n);
+      return def.workshop!.in.every((c) => p.have(c.id) + p.heaped(c.id) + Hands.in(q.input, c.id) >= c.n);
     });
   }
 
@@ -54,6 +63,12 @@ export class Demand {
       if (flow) n += flow / Math.max(pace(k, def, item), outs(def, item) * HABITS.know.realPace);
     }
     return n;
+  }
+
+  /** The places of all that stands in the city, shut for now or not: nobody is sent away while they could be filled. */
+  seats(): number {
+    const { p } = this.k;
+    return p.s.placed.reduce((n, q) => n + (q.built && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0);
   }
 
   /** The relays of the city where carriers take their places. */
@@ -81,6 +96,14 @@ export class Demand {
     return Math.min(places, Math.ceil(n));
   }
 
+  private held(n: number): number {
+    const at = Math.floor(this.k.p.s.time / 60), last = this.lately.at(-1);
+    if (last?.at === at) last.n = Math.max(last.n, n);
+    else this.lately.push({ at, n });
+    while (this.lately[0].at < at - HABITS.know.leaveAfter / 60) this.lately.shift();
+    return Math.max(...this.lately.map((x) => x.n));
+  }
+
   /** The people the city wants: its posts and a margin, never fewer than a quest or the next stage of a great work asks. */
   wanted(): number {
     const { k } = this, { p } = k;
@@ -94,7 +117,7 @@ export class Demand {
       if (def.stages && !q.built) asked = Math.max(asked, peopleShort(p.s, def, q)?.need ?? 0);
     }
     for (const { when: w } of k.goals) if (w.type === "population") asked = Math.max(asked, w.n);
-    let n = posts + Math.ceil(Math.max(HABITS.demand.spare, HABITS.demand.share * posts));
+    let n = this.held(posts + Math.ceil(Math.max(HABITS.demand.spare, HABITS.demand.share * posts)));
     // no more mouths while the food would not last
     if (k.daily.larder().share > HABITS.know.unfedMost) n = Math.min(n, k.people());
     return Math.max(asked, n);

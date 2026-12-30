@@ -5,7 +5,7 @@
 import { groupSize } from "../../towns/settlers.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
-import type { Hands } from "../act/hands.ts";
+import { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
@@ -149,9 +149,9 @@ export class Knowledge extends City {
 
   // ---------- its people ----------
 
-  /** For long, a group more than the city wants, and as many without a post: it may leave for a village. */
+  /** For long, a group more than the city wants or has places for, and as many without a post: it may leave for a village. */
   crowded = (): boolean => {
-    const { p } = this, group = groupSize(p.rules), over = this.free() >= group && this.people() - this.demand.wanted() >= group;
+    const { p } = this, group = groupSize(p.rules), over = this.free() >= group && this.people() - Math.max(this.demand.wanted(), this.demand.seats()) >= group;
     if (!over) this.idleFrom = p.s.time;
     return over && p.s.time - this.idleFrom >= HABITS.know.leaveAfter;
   };
@@ -162,7 +162,10 @@ export class Knowledge extends City {
   /** Under half of what is kept. */
   low = (item: string): boolean => this.hauls.ready(item) < this.keep(item) / 2;
   /** Enough: every producer of it stops. */
-  full = (item: string): boolean => this.p.have(item) >= capOf(this, item);
+  full = (item: string): boolean => this.p.have(item) + (this.low(item) ? 0 : this.riding(item)) >= capOf(this, item);
+  /** In the wagons and the hands, on its way to a reserve: what far posts sent counts before it arrives. */
+  private riding = (item: string): number =>
+    (this.p.s.mono?.trains ?? []).reduce((n, t) => n + Hands.in(t.cargo, item), 0) + this.p.s.citizens.reduce((n, z) => n + (z.carry?.id === item ? z.carry.n : 0), 0);
   /** Places still wanted so that what is kept finds room. */
   roomShort = (item: string): number => this.keep(item) - this.p.have(item) - this.p.roomOf(item);
 
