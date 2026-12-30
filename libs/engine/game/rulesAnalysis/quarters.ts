@@ -1,6 +1,6 @@
 /**
  * Objectives and the composed buildings ("quartiers": builds with `grows`). Pure, shared by
- * apps/game-rules/tools/objectives_report.ts and tests/objectives_test.ts.
+ * agent-tools/reports/objectives_report.ts and tests/objectives_test.ts.
  */
 import { chainsOf } from "../objectives.ts";
 import { growRoom } from "../growing.ts";

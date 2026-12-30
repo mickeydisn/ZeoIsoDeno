@@ -1,5 +1,5 @@
 {
- "description": "Rythme proposé. Écrit par outils/generer.ts depuis outils/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
+ "description": "Rythme proposé. Écrit par agent-tools/refonte-ages/generer.ts depuis agent-tools/refonte-ages/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
  "mecaniques": [
   {
    "age": 1,

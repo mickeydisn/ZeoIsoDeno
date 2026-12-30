@@ -41,7 +41,7 @@ Wheel or two fingers: zoom. Difficulty, ground, size and time are chosen over th
   `crowd.ts` many people drawn at once, `draw.ts` what is drawn, `panel.ts` the clock and what the line is worth. `web/js/doorstep.ts`: where one stands before a house (deliveries too).
 - `web/js/town/`: the towns. `towns.ts` the twenty-eight (four families, seven ages), `book.ts` what the rules of the game say of each block, `town.ts` the
   cards, the points and their numbers, `stage.ts` how it grows (in `townWorker.ts`), `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks, `panel.ts` the cards and the postcard.
-- `web/img/`: the pictures of the places, written by `tools/pictures.ts`.
+- `web/img/`: the pictures of the places, written by `agent-tools/pictures/demo-dungeon.ts`.
 
 - `web/js/growths.ts`: how far each kind of place grows by size (`STEPS`), and how the seed turns and mixes its steps.
 - `web/js/meta/`: what holds the six games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,

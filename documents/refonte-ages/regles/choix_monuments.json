@@ -1,5 +1,5 @@
 {
- "description": "Un bonus à choisir parmi deux à la fin de chaque monument, gardé toute la partie. Écrit par outils/generer.ts depuis outils/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
+ "description": "Un bonus à choisir parmi deux à la fin de chaque monument, gardé toute la partie. Écrit par agent-tools/refonte-ages/generer.ts depuis agent-tools/refonte-ages/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
  "choix": [
   {
    "age": 1,

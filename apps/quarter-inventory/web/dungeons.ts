@@ -39,7 +39,7 @@ function dungeonRow(id: DungeonId): Row {
   return { age: def.age, cells: [[pic], [h("b", {}, def.name), size], [badge(def.age)], [def.text], [gates], [h("b", {}, "Pas encore dans le jeu")]] };
 }
 
-/** The last word of the last age: the seven as one city, a picture made once by apps/game-iso2/essai/dungeonCity.ts. */
+/** The last word of the last age: the seven as one city, a picture made once by agent-tools/pictures/dungeonCity.ts. */
 export function finale(): Node[] {
   return [
     h("h2", {}, "La Cité des sept âges"),

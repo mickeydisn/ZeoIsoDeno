@@ -63,6 +63,9 @@ const threeAllowed = (a: string): boolean => is3d(a) || VOXEL_APPS.includes(a);
 /** Returns the broken rule, or null. `a`, `b` are modules; `f` the importing file. */
 function rule(a: string, b: string, f: string): string | null {
   const top = (m: string) => m.split("/")[0];
+  // agent-tools/ (trials, simulations, pictures) may read anything; nothing may import it.
+  if (b === "(root)/agent-tools") return "nothing imports agent-tools";
+  if (a === "(root)/agent-tools") return null;
   // The tools of an app bake pictures offline, no page loads them: they may cast the 3D (as does the test of voxCast.ts).
   if ((/^apps\/[^/]+\/tools\//.test(f) || f === "apps/game-iso2/tests/vox_cast_test.ts") && (b === "libs/3d" || b === "iso-game/3d")) return null;
   // R16: the 2D never needs the 3D. Only the voxel editors may use libs/3d (optional preview), and webServer.ts mounts its pages.

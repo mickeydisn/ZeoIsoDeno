@@ -35,7 +35,7 @@ Il reste trois refus (`choose/rules.ts`), chacun avec sa raison : les dernières
 
 | Outil | Commande |
 | --- | --- |
-| 13 villes figées, 3 min de jeu (30 s) | `deno run -A --no-check apps/game-rules/tools/moments.ts` |
+| 13 villes figées, 3 min de jeu (30 s) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
 | Les mêmes, 12 min de jeu (1 min) | `… moments.ts --minutes=12` |
 | Essayer un réglage | `… moments.ts --minutes=12 --set=know.ahead=20` |
 | Enregistrer un changement voulu | `… moments.ts --minutes=12 --keep` |
@@ -124,7 +124,7 @@ Ce qui l'a montré : avant, un quart à la moitié des habitants n'avaient pas d
 - **Ce que vaut une panne** monte avec le nombre de gens arrêtés par elle.
 - **Règles changées :** un habitant toutes les 60 s au lieu de 90. Quatre recettes : lingots, pierre taillée et verre donnent 2 pièces, la pièce de chaudière prend 2 aciers.
 - **Quai de l'entrepôt H5 :** la spécialité « outils » est retirée (accord du 29 décembre), `m_rack6` et neuf blocs redeviennent possibles.
-- **Journal des étapes :** `apps/game-rules/tools/longGame.ts` écrit `etapes.jsonl`, avec le temps de chaque âge, quête, recherche et étape de monument.
+- **Journal des étapes :** `agent-tools/simulations/longGame.ts` écrit `etapes.jsonl`, avec le temps de chaque âge, quête, recherche et étape de monument.
 
 ## Ce qui bloquait l'H6 (29 décembre 2026, soir)
 

@@ -1,7 +1,7 @@
 /**
  * Writes the configs that carry the sheets to the game, made from the sheets
  * (@iso-engine/asset/voxelEnv/exports.ts): used by the editor after a save
- * (configFiles.ts) and by tools/exports.ts. Only what changed is written; the
+ * (configFiles.ts) and by agent-tools/pictures/voxel-env/exports.ts. Only what changed is written; the
  * composer's view settings (zoom, active group, guides) are kept.
  */
 import type { ConfigStore } from "../../libs/server/config/store.ts";

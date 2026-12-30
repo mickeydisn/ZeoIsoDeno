@@ -34,6 +34,6 @@ canTrace(s, rules, village, view): Why | null
 - Événements : `roadTraced { id, tiles }`, `tradeBack { id, village, got }`.
 
 ## Qui fait quoi (jamais le fichier d'un autre)
-- **Moteur** : `libs/engine/game/**` (sauf `mayor/`, `cityMayor/` avant la 2e étape), `documents/refonte-ages/outils/`, `iso-config/game-rules/` par les outils.
+- **Moteur** : `libs/engine/game/**` (sauf `mayor/`, `cityMayor/` avant la 2e étape), `agent-tools/refonte-ages/`, `iso-config/game-rules/` par les outils.
 - **Dessin** : `voxelBuilding/kits/`, `building/grow/families/storeKinds.ts`, `storeGraph.ts` et les fichiers du dessin seulement.
 - **Fenêtre** : `apps/game-iso2/web/**`, `libs/web/gameUi/**`.

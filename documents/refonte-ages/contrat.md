@@ -1,8 +1,8 @@
 # Brancher la refonte : le contrat commun
 
-Les règles du jeu (`iso-config/game-rules`) contiennent déjà la refonte, écrite par `documents/refonte-ages/outils/brancher.ts`.
+Les règles du jeu (`iso-config/game-rules`) contiennent déjà la refonte, écrite par `agent-tools/refonte-ages/brancher.ts`.
 Depuis, elles ont changé sans lui : **ne plus lancer `brancher.ts`**, il effacerait ces changements.
-Pour l'équilibre (prix, vitesses, bonus), changer les valeurs de `documents/refonte-ages/outils/equilibre.ts` et le relancer. Un dossier en argument écrit les règles ailleurs, pour un essai.
+Pour l'équilibre (prix, vitesses, bonus), changer les valeurs de `agent-tools/refonte-ages/equilibre.ts` et le relancer. Un dossier en argument écrit les règles ailleurs, pour un essai.
 
 - Types : `libs/engine/game/quarterTypes.ts` (lire en premier). Lecture : `libs/engine/game/rules/quarters.ts`.
 - Sur un bloc (`GrowKind`) : `role`, `places`, `bonus`, `opens`, `branch`, `asks`, `accepts`, `near`, `most`. Sans `role` : bloc utile.

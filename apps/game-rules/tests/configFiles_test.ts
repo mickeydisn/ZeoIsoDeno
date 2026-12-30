@@ -19,13 +19,9 @@ async function sandbox() {
   const root = await Deno.makeTempDir({ prefix: "game-rules-" });
   const store = new ConfigStore(root, CONFIG_HANDLERS);
   await store.write("game-rules", "essai", JSON.parse(rulesText));
-  // un faux dossier de bâtiments posables
-  await Deno.mkdir(`${root}/posables/buildings`, { recursive: true });
-  await Deno.mkdir(`${root}/posables/looks`, { recursive: true });
-  await Deno.writeTextFile(`${root}/posables/buildings/pierre_plate.json`, "{}");
-  await Deno.writeTextFile(`${root}/posables/looks/pierre_plate.json`, "{}");
   const router = new Router();
-  addGameRulesRoutes(router, store, `${root}/posables`);
+  // de faux bâtiments posables
+  addGameRulesRoutes(router, store, { buildings: ["pierre_plate"], looks: ["pierre_plate"] });
   const app = new Application();
   app.use(router.routes());
   const call = async (path: string, init?: RequestInit) => {

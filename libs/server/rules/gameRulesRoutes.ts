@@ -14,7 +14,6 @@
  * pas (le magasin l'effacerait sans rien dire).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../webApp.ts";
 import { fail } from "../files.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
@@ -24,21 +23,11 @@ import { answerStoreError, nameParam, writerOf } from "../config/http.ts";
 import { ConfigError, type ConfigStore } from "../config/store.ts";
 import { readBuildings } from "../building/buildings.ts";
 import { lostFields, plainProblem } from "../../engine/game/rulesProblems.ts";
+import { PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
-/** Les bâtiments posables du jeu (plans et aspects), qui ne sont pas encore un domaine du magasin. */
-export const POSABLES_DIR = pathFrom(import.meta.url, "../../../iso-config/batiments-posables");
-
-/** Les noms (sans .json) des fichiers d'un dossier. Un dossier absent donne une liste vide. */
-export async function jsonNames(dir: string): Promise<string[]> {
-  const names: string[] = [];
-  try {
-    for await (const e of Deno.readDir(dir)) if (e.isFile && e.name.endsWith(".json")) names.push(e.name.slice(0, -5));
-  } catch (e) {
-    if (!(e instanceof Deno.errors.NotFound)) throw e;
-  }
-  return names;
-}
+/** Les bâtiments posables du jeu (plans et aspects), pris dans le code : ce n'est pas un domaine du magasin. */
+export const POSABLES = { buildings: Object.keys(PLACEABLE_DATA.buildings), looks: Object.keys(PLACEABLE_DATA.looks) };
 
 /** Refuse un ensemble d'âges qui ne tient pas : les problèmes en français, puis les champs qui seraient perdus. */
 export function checkBeforeWrite(files: PhaseFiles): void {
@@ -70,14 +59,10 @@ const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("I
  * `store` : celui du serveur, un magasin sur dossier temporaire dans les tests.
  * `readOnly` : only the GET routes (a viewer of the rules).
  */
-export function addGameRulesRoutes(router: Router, store: ConfigStore = configStore, posablesDir = POSABLES_DIR, { readOnly = false } = {}): void {
+export function addGameRulesRoutes(router: Router, store: ConfigStore = configStore, posables = POSABLES, { readOnly = false } = {}): void {
   router.get(`${GAME_RULES_API}/state`, async (ctx) => {
     // les plans et les aspects : ceux des éditeurs (magasin) et les bâtiments posables du jeu
-    const [lib, b2, l2] = await Promise.all([
-      readBuildings(store),
-      jsonNames(`${posablesDir}/buildings`),
-      jsonNames(`${posablesDir}/looks`),
-    ]);
+    const lib = await readBuildings(store), b2 = [...posables.buildings], l2 = [...posables.looks];
     const b1 = Object.keys(lib.configs).filter((n) => !lib.recipes[n].variantOf), l1 = Object.keys(lib.looks);
     const merge = (a: string[], b: string[]) => [...new Set([...b.sort(), ...a])];
     const buildings = merge(b1, b2), looks = merge(l1, l2);

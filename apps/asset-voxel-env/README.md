@@ -32,7 +32,7 @@ Shared with Voxel Building: `libs/web/exportPanel.ts` and `@iso-engine/asset/iso
 - Optional 3D preview: `libs/3d/voxelEnvThree.ts` (three.js)
 
 ## Command line tools (`tools/`)
-Run with `deno run -A apps/asset-voxel-env/tools/<file>`; each header gives the arguments.
+Run with `deno run -A agent-tools/pictures/voxel-env/<file>`; each header gives the arguments.
 
 | File | What it does |
 |---|---|

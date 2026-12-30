@@ -1,5 +1,5 @@
 {
- "description": "Mécanique proposée des quartiers. Écrit par outils/generer.ts depuis outils/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
+ "description": "Mécanique proposée des quartiers. Écrit par agent-tools/refonte-ages/generer.ts depuis agent-tools/refonte-ages/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
  "decor": {
   "un_pour_blocs": 6
  },

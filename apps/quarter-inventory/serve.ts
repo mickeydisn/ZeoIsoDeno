@@ -13,7 +13,7 @@ import { defineWebApp, pathFrom, serveStandalone } from "../../libs/server/webAp
 import { configStore, configStoreRouter } from "../../libs/server/config/index.ts";
 import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
 import { addBuildingRoutes } from "../../libs/server/building/buildings.ts";
-import { addGameRulesRoutes, POSABLES_DIR } from "../../libs/server/rules/gameRulesRoutes.ts";
+import { addGameRulesRoutes, POSABLES } from "../../libs/server/rules/gameRulesRoutes.ts";
 
 export const QUARTER_INVENTORY_MOUNT = "/quarter-inventory";
 const PORT = 8101;
@@ -33,7 +33,7 @@ app.router.post(`${QUARTER_INVENTORY_MOUNT}/api/thumbs`, async (ctx) => {
 
 if (import.meta.main) {
   const router = new Router();
-  addGameRulesRoutes(router, configStore, POSABLES_DIR, { readOnly: true });
+  addGameRulesRoutes(router, configStore, POSABLES, { readOnly: true });
   router.use(configStoreRouter().routes());
   router.use(assetConfigRouter.routes());
   addBuildingRoutes(router);

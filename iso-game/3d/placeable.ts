@@ -14,8 +14,7 @@
  * - size : côté du chantier en cases (1 à 3, 2 par défaut).
  * - lvl : niveau du sol (le maillage est à y = 0, la page le monte au sommet de ce niveau).
  *
- * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`
- * (les mêmes que les JSON de `iso-config/batiments-posables/`).
+ * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`.
  */
 import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";

@@ -1,6 +1,6 @@
 /**
  * The habits of the mayor: all the numbers it decides with, by floor of its code (brain.ts). The town council tries
- * them by name (`wish.links=8`, apps/game-rules/tools/council.ts). What measures the ground (tiles, steps of a search)
+ * them by name (`wish.links=8`, agent-tools/simulations/council.ts). What measures the ground (tiles, steps of a search)
  * stays beside the code that walks it.
  */
 export const HABITS = {

@@ -1,5 +1,5 @@
 {
- "description": "Où va chaque bâtiment qui se posait seul. Écrit par outils/modifier.ts.",
+ "description": "Où va chaque bâtiment qui se posait seul. Écrit par agent-tools/refonte-ages/modifier.ts.",
  "dehors": [
   "slab",
   "woodpile"

@@ -19,7 +19,7 @@ Deno.test("voxel env configs: every model and sheet is valid and already formatt
     const text = await read(`iso-config/asset-voxel-env/models/${f}`);
     const { conf, problems } = checkModel(JSON.parse(text));
     assertEquals(problems, [], f);
-    assertEquals(formatModel(conf), text, `${f} is not in the stable format (tools/format.ts)`);
+    assertEquals(formatModel(conf), text, `${f} is not in the stable format (agent-tools/pictures/voxel-env/format.ts)`);
     models.add(f.slice(0, -5));
   }
   for (const f of await jsonFiles("iso-config/asset-voxel-env/sheets/")) {
@@ -45,7 +45,7 @@ for (const [sheetName, group] of [["VoxTree", "NatureTree"], ["VoxRock", "Nature
   });
 }
 
-Deno.test("voxel env configs: the composer and Asset Manager configs follow the sheets (else run tools/exports.ts)", async () => {
+Deno.test("voxel env configs: the composer and Asset Manager configs follow the sheets (else run agent-tools/pictures/voxel-env/exports.ts)", async () => {
   const { assetConfigFor, composerConfigFor, sheetGroup } = await import("../../../libs/engine/asset/voxelEnv/exports.ts");
   const sheets = [];
   for (const f of await jsonFiles("iso-config/asset-voxel-env/sheets/")) {

@@ -1,4 +1,4 @@
-/** Les constructions posables : emprise fixe, mêmes graines = même dessin, JSON à jour. */
+/** Les constructions posables : emprise fixe, mêmes graines = même dessin. */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { generateWithRetries } from "@iso-engine/generator/building/place.ts";
 import { footprint, footprintSize, placeable, PLACEABLES, variantOf } from "../placeable.ts";
@@ -49,15 +49,6 @@ Deno.test("posables : le générateur de papa donne toujours une seule case, là
       assert(result.ok, id);
       assertEquals(layoutCells(result).map((c) => [c.x, c.y]), [[7, 3]], id);
     }
-  }
-});
-
-Deno.test("posables : les JSON de iso-config/batiments-posables sont ceux de placeableData.ts", async () => {
-  const root = new URL("../../../iso-config/batiments-posables/", import.meta.url);
-  for (const part of ["buildings", "looks", "kits"] as const) {
-    const names = [...Deno.readDirSync(new URL(part + "/", root))].map((e) => e.name).sort();
-    assertEquals(names, Object.keys(PLACEABLE_DATA[part]).map((n) => n + ".json").sort());
-    for (const [n, c] of Object.entries(PLACEABLE_DATA[part])) assertEquals(JSON.parse(await Deno.readTextFile(new URL(`${part}/${n}.json`, root))), JSON.parse(JSON.stringify(c)));
   }
 });
 
