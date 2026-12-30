@@ -142,6 +142,8 @@ export const HABITS = {
     load: N,
     planned: N,
     again: N,
+    /** Ground one search for a way may look at before it gives up, as tiles tried (about a microsecond each). */
+    most: N,
     /** The largest a mine is made for its train; what a line of coal, and one of stone or clay, is worth against one of ore. */
     levels: N,
     fuel: N,

@@ -24,7 +24,10 @@ export interface PlanLand {
   shut?: Pick<ReadonlySet<string>, "has">;
   /** Lines already searched, kept by who tries many stops on nearly the same land. */
   memo?: LineMemo;
+  /** Counts the ground the searches look at, for who limits it. */
+  spent?: Spent;
 }
+export type Spent = { nodes: number };
 
 type XY = Point;
 export type PlanResult = { steps: MonoStep[] } | { why: string; at?: XY };
@@ -191,7 +194,7 @@ function remembered(land: PlanLand, memo: LineMemo, from: XY, to: XY, how: { lev
     const read = <T>(ask: number, a: number | string, b: number, got: T): T => (reads.push(ask, a, b, got), got);
     const [level, blocked, water, road, town, fixed] = ASKS.map((name, ask) => (x: number, y: number) => read(ask, x, y, land[name]?.(x, y)));
     const track = new Proxy(land.track, { get: (all, k: string) => (read(TRACK, k, 0, tileWord(all[k])), all[k]) });
-    const got = lineBetween({ level, blocked, water, road, town, fixed, track, shut: { has: (k) => read(SHUT, k, 0, !!land.shut?.has(k)) } } as PlanLand, from, to, how);
+    const got = lineBetween({ spent: land.spent, level, blocked, water, road, town, fixed, track, shut: { has: (k) => read(SHUT, k, 0, !!land.shut?.has(k)) } } as PlanLand, from, to, how);
     held.push(found = { reads, got });
   }
   const { got } = found;
@@ -304,7 +307,10 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
 
   let left = budget;
   for (let n = open.pop(); n && left > 0; n = open.pop()) {
-    if (n.done) return { steps: trace(n) };
+    if (n.done) {
+      if (land.spent) land.spent.nodes += budget - left;
+      return { steps: trace(n) };
+    }
     left--;
     const { x, y, level, from: came } = n, c = cell(x, y), old = c.old, key = `${x},${y}`;
     const last = x === goal.x && y === goal.y;
@@ -365,6 +371,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
       if (n.slope !== 1 && climb(c, level - 1)) rise({ h: level - 1, links: both, up: opposite(e) }, level - 1);
     }
   }
+  if (land.spent) land.spent.nodes += budget - left;
   if (left <= 0) return null;
   return { why: sawWater && mode === "ground" ? "water" : sawSteep && mode !== "auto" ? "steep" : "no_way" };
 }

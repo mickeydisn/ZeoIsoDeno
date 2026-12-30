@@ -1,7 +1,8 @@
 /**
  * Where a train line of the mayor goes: a stop at the mine, one at the workshops, a station at a store, the track
  * between them and a depot past the mine. All is tried on a copy of the game where it costs nothing: what the rules
- * accept there, in this order, they accept for good, and its price is counted from it.
+ * accept there, in this order, they accept for good, and its price is counted from it. A search looks at so much ground
+ * at most (`trains.most`), then gives up; and it stops now and then, so that who asks may breathe.
  */
 import { depotSpot, stationKindFor, stationSpot } from "../../mono/look.ts";
 import { bill } from "../../mono/lay.ts";
@@ -13,6 +14,7 @@ import { reduce } from "../../state.ts";
 import type { GameState, Placed, Point, Rules, Stack, WorldView } from "../../types.ts";
 import { farWay } from "./farWay.ts";
 import { dist } from "../../common.ts";
+import { HABITS } from "../know/habits.ts";
 import { ESWN } from "../../../core/sides.ts";
 
 /** Places tried for each stop, and for a depot; the longest piece of track planned at once. */
@@ -21,6 +23,11 @@ const SPOTS = 6, DEPOTS = 24, PIECE = 90;
 const NEAR = 5, FAR = 22;
 /** Pieces tried along the far way, in its steps (farWay.ts), and how many times another way is looked for. */
 const LONG = 300, AHEAD = [14, 9, 6, 4], TURNS = 12;
+/** Tiles looked at between two stops of a search (some 150 ms, one piece of track more at worst). */
+const SLICE = 90_000;
+
+/** What was looked at since the last stop, shared by searches that follow each other. */
+export type Pace = { nodes: number };
 
 export interface LinePlan {
   ops: MonoOp[];
@@ -43,9 +50,10 @@ class Trial {
   readonly rules: Rules;
   private stack: { s: GameState; n: number }[] = [];
   why = "";
+  readonly spent = { nodes: 0 };
   private had: Mono["track"];
 
-  constructor(public s: GameState, rules: Rules, readonly view: WorldView | undefined, private memo: LineMemo) {
+  constructor(public s: GameState, rules: Rules, readonly view: WorldView | undefined, private memo: LineMemo, private pace: Pace) {
     this.had = s.mono?.track ?? {};
     // no line asks anything of the people, and copying them is a third of the cost of a try
     this.s = { ...s, citizens: [] };
@@ -58,6 +66,10 @@ class Trial {
     this.s = r.state;
     this.ops.push(op);
     return true;
+  }
+  /** Has this search looked at all it may? */
+  get over(): boolean {
+    return this.spent.nodes >= HABITS.trains.most;
   }
   mark = () => void this.stack.push({ s: this.s, n: this.ops.length });
   /** Forgets what was tried since the mark. */
@@ -74,29 +86,42 @@ class Trial {
   /** The land without the lines that stood before: a train that runs there would hold the way for ever. */
   private land() {
     const land = planLand(this.s, this.rules, this.view), { had } = this;
-    return { ...land, memo: this.memo, blocked: (x: number, y: number) => had[`${x},${y}`] ? "blocked" : land.blocked(x, y), track: Object.fromEntries(Object.entries(land.track).filter(([k]) => !had[k])) };
+    return { ...land, memo: this.memo, spent: this.spent, blocked: (x: number, y: number) => had[`${x},${y}`] ? "blocked" : land.blocked(x, y), track: Object.fromEntries(Object.entries(land.track).filter(([k]) => !had[k])) };
   }
 
   /** The track between two tiles; a far one in several pieces, along the passes (farWay.ts). */
-  join(from: Point, to: Point): boolean {
+  *join(from: Point, to: Point): Generator<void, boolean> {
+    const { pace, spent } = this;
     let at = from, land = this.land();
-    const bad = new Set<string>(), short = (a: Point) => Math.abs(to.x - a.x) + Math.abs(to.y - a.y) <= PIECE;
-    const lay = (t: Point) => {
-      const got = planLine(land, at, t, { level: "auto" });
+    const bad = new Set<string>(), rest = function* () {
+      if (pace.nodes < SLICE) return;
+      pace.nodes = 0;
+      yield;
+    }, short = (a: Point) => Math.abs(to.x - a.x) + Math.abs(to.y - a.y) <= PIECE;
+    const lay = function* (this: Trial, t: Point) {
+      if (this.over) return false;
+      const had = spent.nodes, got = planLine(land, at, t, { level: "auto" });
+      pace.nodes += spent.nodes - had;
+      yield* rest();
       if (!("steps" in got)) return this.why = `line: ${got.why}`, false;
       return this.send({ op: "track", steps: got.steps });
-    };
-    if (short(at)) return lay(to);
-    for (let turns = 0; turns < TURNS; turns++) {
-      const shut = (x: number, y: number) => !!land.blocked(x, y) || !!land.track[`${x},${y}`] || bad.has(`${Math.floor(x / 8)},${Math.floor(y / 8)}`);
+    }.bind(this);
+    if (short(at)) return yield* lay(to);
+    for (let turns = 0; turns < TURNS && !this.over; turns++) {
+      const shut = (x: number, y: number) => (pace.nodes += 2) < 0 || !!land.blocked(x, y) || !!land.track[`${x},${y}`] || bad.has(`${Math.floor(x / 8)},${Math.floor(y / 8)}`);
       const way = farWay({ level: land.level, water: land.water, shut }, at, to);
+      yield* rest();
       if (!way) return this.why = "line: no way on", false;
       for (let k = 0;;) {
-        if (short(at) && lay(to)) return true;
-        const n = AHEAD.find((n) => {
-          const t = way[k + n];
-          return t && !land.blocked(t.x, t.y) && !land.road(t.x, t.y) && lay(t);
-        });
+        if (short(at) && (yield* lay(to))) return true;
+        let n: number | undefined;
+        for (const ahead of AHEAD) {
+          const t = way[k + ahead];
+          if (t && !land.blocked(t.x, t.y) && !land.road(t.x, t.y) && (yield* lay(t))) {
+            n = ahead;
+            break;
+          }
+        }
         if (!n) {
           // round that place: another way from here
           for (const t of way.slice(k + 2, k + 5)) bad.add(`${Math.floor(t.x / 8)},${Math.floor(t.y / 8)}`);
@@ -141,35 +166,47 @@ function openEnds(t: Trial, id: number): boolean {
   return free(st.x - step[0], st.y - step[1]) && free(st.x + step[0] * long, st.y + step[1] * long);
 }
 
-/** A line through these quarters, the depot behind the first; a text: why there is none. `memo`: the pieces already searched. */
+/** `planSteps` in one go. */
 export function planTrain(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[], memo: LineMemo = new Map()): LinePlan | string {
-  const t = new Trial(s, rules, view, memo), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells)));
-  const ids: number[] = [];
+  const run = planSteps(s, rules, view, quarters, memo);
+  let step = run.next();
+  while (!step.done) step = run.next();
+  return step.value;
+}
+
+/** A line through these quarters, the depot behind the first; a text: why there is none. `memo`: the pieces already searched. */
+export function* planSteps(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[], memo: LineMemo = new Map(), pace: Pace = { nodes: 0 }): Generator<void, LinePlan | string> {
+  const t = new Trial(s, rules, view, memo, pace), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells)));
+  const ids: number[] = [], waysOf = (i: number) => [i ? at[i - 1] : at[1], ...(i + 1 < quarters.length && i ? [at[i + 1]] : [])];
+  const gaveUp = () => t.over ? " (gave up)" : "";
+  // a quarter with no place for a stop is known before any track is tried
+  const full = quarters.find((q, i) => !spotsOf(t, q, waysOf(i)).length);
+  if (full) return `no place for a stop at ${full.id}`;
   /** The stop number `i`, joined to the one before; then the next ones. */
-  const from = (i: number): boolean => {
+  const from = function* (i: number): Generator<void, boolean> {
     if (i === quarters.length) return true;
     const q = quarters[i];
-    const ways = [i ? at[i - 1] : at[1], ...(i + 1 < quarters.length && i ? [at[i + 1]] : [])];
-    const link = (id: number) => {
+    const link = function* (id: number) {
       ids[i] = id;
       if (!i) return true;
       const a = t.mono.stations.find((x) => x.id === ids[i - 1])!, b = t.mono.stations.find((x) => x.id === id)!;
-      return t.join(a, b);
+      return yield* t.join(a, b);
     };
     // a long line fails for what lies between, not for its first tile
-    const spots = spotsOf(t, q, ways).slice(0, !i && dist(at[0], at[1]) > LONG ? 2 : SPOTS);
+    const spots = spotsOf(t, q, waysOf(i)).slice(0, !i && dist(at[0], at[1]) > LONG ? 2 : SPOTS);
     if (!spots.length) t.why = `no place for a stop at ${q.id}`;
     for (const c of spots) {
+      if (t.over) break;
       t.mark();
       if (t.send({ op: "station", of: q.id, x: c.x, y: c.y, turn: c.turn })) {
         const id = t.mono.stations.at(-1)!.id;
-        if (openEnds(t, id) && link(id) && from(i + 1)) return t.keep(), true;
+        if (openEnds(t, id) && (yield* link(id)) && (yield* from(i + 1))) return t.keep(), true;
       }
       t.back();
     }
     return false;
   };
-  if (!from(0)) return t.why || "no line";
+  if (!(yield* from(0))) return (t.why || "no line") + gaveUp();
   // the depot, joined to the free end of the first stop
   const first = t.mono.stations.find((x) => x.id === ids[0])!, tries: { x: number; y: number; turn: Side; d: number }[] = [];
   for (let x = first.x - FAR; x <= first.x + FAR; x++) {
@@ -181,18 +218,18 @@ export function planTrain(s: GameState, rules: Rules, view: WorldView | undefine
   tries.sort((a, b) => a.d - b.d);
   let depot = 0, tried = 0;
   for (const c of tries) {
-    if (depot || tried >= DEPOTS) break;
+    if (depot || tried >= DEPOTS || t.over) break;
     if (!("level" in depotSpot(t.s, t.rules, view, c.x, c.y, c.turn))) continue;
     tried++;
     t.mark();
     if (t.send({ op: "depot", x: c.x, y: c.y, turn: c.turn })) {
       const id = t.mono.stations.at(-1)!.id, out = t.mono.stations.at(-1)!;
-      if (t.join(out, first)) depot = id;
+      if (yield* t.join(out, first)) depot = id;
     }
     if (depot) t.keep();
     else t.back();
   }
-  if (!depot) return `depot: ${t.why || "no place"}`;
+  if (!depot) return `depot: ${t.why || "no place"}${gaveUp()}`;
   const set = rules.settings.mono!, ground = monoGround(t.s, view), fresh = Object.entries(t.mono.track).filter(([k, x]) => !had.has(k) && x.station === undefined);
   const raised = (k: string, x: Mono["track"][string]) => x.h - ground(...xyOf(k)) > 0 && (x.up === undefined ? x.h - ground(...xyOf(k)) >= DECK_LEVELS : true);
   const high = fresh.filter(([k, x]) => raised(k, x)).length, paid = new Set(had);

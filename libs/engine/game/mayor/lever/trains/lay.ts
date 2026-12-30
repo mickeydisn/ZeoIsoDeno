@@ -8,26 +8,43 @@ import type { Stack } from "../../../types.ts";
 import type { Pay } from "../../act/option.ts";
 import { done } from "../../act/steps.ts";
 import { HABITS } from "../../know/habits.ts";
-import { type LinePlan, planTrain, trainCost } from "../../place/line.ts";
+import { type LinePlan, type Pace, planSteps, planTrain, trainCost } from "../../place/line.ts";
 import { ESWN } from "../../../../core/sides.ts";
 
 /** How much of what the searches read is kept (some tens of megabytes). */
 const KEPT = 8e6;
+/** Game seconds between two goes at a long search, one at most in a thought; one left alone this long is dropped. */
+const BETWEEN = 10, LEFT = 600;
 
 export abstract class Lay extends Shuttles {
   protected plans = new Map<string, { at: number; plan: LinePlan | string }>();
 
-  protected searched = -1;
+  protected searched = -Infinity;
+
+  /** The long search in hand, on the city as it was when begun. */
+  private hunt?: { name: string; at: number; run: Generator<void, LinePlan | string> };
 
   /** The pieces of line already searched: each holds as long as the land it read answers the same. */
   private pieces: LineMemo = new Map();
 
-  private drawn(quarters: Way["quarters"]): LinePlan | string {
-    const { p } = this.k;
+  private forget(): void {
     let read = 0;
     for (const list of this.pieces.values()) for (const x of list) read += x.reads.length;
     if (read > KEPT) this.pieces.clear();
+  }
+
+  private drawn(quarters: Way["quarters"]): LinePlan | string {
+    const { p } = this.k;
+    this.forget();
     return planTrain(p.s, p.rules, p.world.view, quarters, this.pieces);
+  }
+
+  /** The search for a way: the store is a comfort, without a way there the line stops at the workshops. */
+  private *search(quarters: Way["quarters"]): Generator<void, LinePlan | string> {
+    const { p } = this.k, pace: Pace = { nodes: 0 }, to = (n: number) => planSteps(p.s, p.rules, p.world.view, quarters.slice(0, n), this.pieces, pace);
+    this.forget();
+    const plan = yield* to(quarters.length);
+    return typeof plan === "string" && quarters.length > 2 ? yield* to(2) : plan;
   }
 
   /** The best line that finds a way. */
@@ -38,12 +55,15 @@ export abstract class Lay extends Shuttles {
       const had = this.plans.get(way.name);
       let plan = had && p.s.time - had.at < (typeof had.plan === "string" ? HABITS.trains.again : HABITS.trains.planned) ? had.plan : undefined;
       if (!plan) {
-        // a search takes long: one at each look, the others later
-        if (this.searched === p.s.time) break;
-        this.searched = p.s.time;
-        // the store is a comfort: without a way there the line stops at the workshops
-        plan = this.drawn(way.quarters);
-        if (typeof plan === "string" && way.quarters.length > 2) plan = this.drawn(way.quarters.slice(0, 2));
+        // a search takes long: one at a time, and a go at it in a thought
+        const now = p.s.time, held = this.hunt && now >= this.hunt.at && now - this.hunt.at < LEFT ? this.hunt : undefined;
+        if (held && held.name !== way.name) continue;
+        if (now >= this.searched && now - this.searched < (held ? BETWEEN : 1e-9)) break;
+        this.searched = now;
+        const hunt = held ?? { name: way.name, at: now, run: this.search(way.quarters) }, step = hunt.run.next();
+        this.hunt = step.done ? undefined : hunt;
+        if (!step.done) break;
+        plan = step.value;
         this.plans.set(way.name, { at: p.s.time, plan });
         if (typeof plan === "string") p.note?.(`${way.name}: ${plan}`);
       }
