@@ -1,7 +1,6 @@
 # Search noise for ripgrep only (not git): generated data, saves, images and archives are skipped by rg.
 iso-saves/
 img/
-documents/image/
 **/_archive/
 iso-config/asset-composer/
 libs/web/itemIcons*Data.*

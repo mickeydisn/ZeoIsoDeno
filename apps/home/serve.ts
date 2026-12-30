@@ -8,7 +8,7 @@
  *   /home/api/<plan id>, one per entry of PLANS, bigPlan.ts; refreshed by
  *   .agent/big-plan/SKILL-refrech-big-plan.md).
  * - /documents/refonte-ages/: the new rules of the seven ages, that the balance plan
- *   links to, with their pictures (documents/equilibre-images).
+ *   links to, with their pictures.
  * The pages use absolute /home/... URLs, so they work from / as well.
  *
  * In webServer.ts:  app.use(homeRouter.routes());
@@ -35,9 +35,9 @@ const app = defineWebApp(import.meta.url, {
         if (ctx.request.url.pathname !== "/") return;
         await send(ctx, "index.html", { root: HOME_WEB_DIR });
       })
-      .get("/documents/:folder(refonte-ages|equilibre-images)/:file(.*)", async (ctx) => {
+      .get("/documents/refonte-ages/:file(.*)", async (ctx) => {
         try {
-          await send(ctx, `${ctx.params.folder}/${ctx.params.file || "index.html"}`, { root: DOCUMENTS_DIR });
+          await send(ctx, `refonte-ages/${ctx.params.file || "index.html"}`, { root: DOCUMENTS_DIR });
         } catch {
           ctx.response.status = 404;
           ctx.response.body = "File not found";
