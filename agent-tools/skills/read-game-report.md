@@ -15,7 +15,7 @@ description: Use when given a game report of the app "Parties et maire" (Markdow
 | La partie | state of the save: age, day, people, needs (100 % = fine), reserves | `apps/game-mayor/analysis/readGame.ts` |
 | Erreurs, Alertes | the `why` of citizens and posts (their French text, count), orders refused, failed tests | search the French text in `iso-config/game-rules/` for its code, then the code in `libs/engine/game/` |
 | Journal (extrait) | ages and buildings that appeared (the save keeps no full history) | |
-| Le maire | the automatic mayor (`libs/engine/game/mayor/`) put before a copy: not the player's mayor (`cityMayor/`). It starts with an empty memory and plays only a short time | below |
+| Le maire | the mayor (`libs/engine/game/mayor/`) put before a copy. It starts with an empty memory and plays only a short time | below |
 | Tests lancés | last run of each, its command and last lines; `à regarder` = exit 1 with a verdict, not a crash | |
 | Refaire | the commands, from the root | |
 
