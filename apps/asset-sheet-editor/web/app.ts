@@ -36,10 +36,10 @@ import {
 import {
   CELL_H,
   copyCell,
-  defaultMods,
-  derivedRows,
   emptyCell,
-  emptySheetMods,
+  mergeCell,
+  restoreCell,
+  scopeCells,
   sheetGrid,
   swapCells,
 } from "@iso-engine/asset/sheet/cells.ts";
@@ -47,22 +47,11 @@ import { defaultMods, emptySheetMods, normalizeMods, RANGE } from "@iso-engine/a
 import {
   derivedRows,
   rebalanceSheetMods,
-  mergeCell,
-  normalizeMods,
-  normalizeSheetMods,
-  parseConfig,
-import { normalizeSheetMods, parseConfig, sheetSignature } from "@iso-engine/asset/sheet/format.ts";
-  RANGE,
-  rebalanceSheetMods,
-  restoreCell,
-  scopeCells,
   scopeMods,
   setScopeMods,
-  sheetGrid,
   sheetModsEmpty,
-  sheetSignature,
-  swapCells,
 } from "@iso-engine/asset/sheet/model.ts";
+import { normalizeSheetMods, parseConfig, sheetSignature } from "@iso-engine/asset/sheet/format.ts";
 import type {
   CellPos,
   DirConfig,

@@ -13,25 +13,19 @@
  */
 import { cellKey, sheetGrid } from "@iso-engine/asset/sheet/cells.ts";
 import {
-  cellKey,
   colDir,
-  combineMods,
-  defaultMods,
   deriveOfRow,
-  emptySheetMods,
-  normalizeMods,
+  setDeriveOfRow,
+  setScopeMods,
+  setTileOfRow,
+  tileOfRow,
+} from "@iso-engine/asset/sheet/model.ts";
 import {
   combineMods,
   defaultMods,
   emptySheetMods,
   normalizeMods,
 } from "@iso-engine/asset/sheet/mods.ts";
-  setDeriveOfRow,
-  setScopeMods,
-  setTileOfRow,
-  sheetGrid,
-  tileOfRow,
-} from "@iso-engine/asset/sheet/model.ts";
 import {
   fitPlacement,
   fitScale,
