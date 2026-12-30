@@ -115,7 +115,7 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
     const drawn = def && buildingThing(p, def, busy.has(p.id));
     // the trees before a small decor stay whole: they take its light and throw their shadow
     const thing = drawn && def.deco && p.built ? { ...drawn, clear: false } : drawn;
-    return thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
+    return def && thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];
 }
 

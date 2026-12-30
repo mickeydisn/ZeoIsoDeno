@@ -7,8 +7,8 @@ import { nextFrame } from "./pace.ts";
 
 export interface LoopClock {
   now(): number;
-  /** The next picture of the screen. */
-  screen(then: () => void): void;
+  /** The next picture of the screen. `at`: the time of that picture, the same step from one to the next, however late the call. */
+  screen(then: (at?: number) => void): void;
   /** In `ms` milliseconds; the answer takes it back. */
   later(then: () => void, ms: number): () => void;
 }
@@ -25,11 +25,16 @@ export const screenClock: LoopClock = {
 
 /** A picture due later than this (ms) is waited for with a timer: the screen's own pictures are not listened to. */
 const SOON = 12;
+/** Led by another loop, a picture is waited for this many of its steps, then drawn all the same; ms at least. */
+const LED_STEPS = 1.5, LED_MS = 40;
 
 export class DrawLoop {
   private on = true;
   private fps = 0;
   private due = 0;
+  /** Another loop leads until then, and what it sent last is not drawn yet. */
+  private led = -Infinity;
+  private fresh = false;
   /** A picture of the screen is asked for. */
   private asked = false;
   private timer: { at: number; stop: () => void } | null = null;
@@ -48,10 +53,24 @@ export class DrawLoop {
     this.wake();
   }
 
+  /**
+   * The loop of another thread moved something (the camera): its steps give the pictures, one each, at the next one of the
+   * screen. Two loops of the same rate side by side show a step twice, then two at once.
+   */
+  lead(): void {
+    this.led = this.clock.now() + Math.max(LED_MS, this.fps ? LED_STEPS * 1000 / this.fps : 0);
+    this.fresh = true;
+    this.wake();
+  }
+  /** From when a picture may be drawn. */
+  private from(now: number): number {
+    return this.fresh ? 0 : Math.max(this.fps ? this.due - 4 : 0, now < this.led ? this.led : 0);
+  }
+
   /** Something may have changed: the next picture is planned again. */
   wake(): void {
     if (!this.on || this.asked) return;
-    const now = this.clock.now(), at = Math.max(this.next(), this.fps ? this.due - 4 : 0);
+    const now = this.clock.now(), at = Math.max(this.next(), this.from(this.clock.now()));
     if (this.timer && (this.timer.at !== at || at - now <= SOON)) this.timer.stop(), this.timer = null;
     if (at === Infinity) return;
     if (at - now > SOON) {
@@ -62,13 +81,13 @@ export class DrawLoop {
   private ask(): void {
     if (this.asked) return;
     this.asked = true;
-    this.clock.screen(() => {
+    this.clock.screen((at) => {
       this.asked = false;
       if (!this.on) return;
-      const now = this.clock.now();
-      if (this.next() <= now) {
-        const due = nextFrame(now, this.due, this.fps);
-        if (due !== null) this.due = due, this.draw(now);
+      const now = this.clock.now(), time = at ?? now;
+      if (this.next() <= now && (this.fresh || now >= this.led)) {
+        const due = nextFrame(time, this.fresh ? 0 : this.due, this.fps);
+        if (due !== null) this.due = due, this.fresh = false, this.draw(time);
       }
       this.wake();
     });

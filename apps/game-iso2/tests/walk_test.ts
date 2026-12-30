@@ -95,3 +95,12 @@ Deno.test("one drawn aside, before a building, walks there: nobody leaps to its 
   }
   assert(most < 1.2 * 1.7 / 60, `${most} tiles in a frame`);
 });
+
+Deno.test("the first step after a rest is a short one, however long ago the page last stepped", () => {
+  const w = new Walk({ level: () => 0, wet: () => false, solids: () => ({ discs: [], boxes: [] }) });
+  w.key("KeyW", true), w.update(0.07);
+  const first = Math.hypot(w.pos.x, w.pos.y);
+  w.update(0.07);
+  const second = Math.hypot(w.pos.x, w.pos.y) - first;
+  assert(first > 0 && first < second / 3, `${first} then ${second}`);
+});

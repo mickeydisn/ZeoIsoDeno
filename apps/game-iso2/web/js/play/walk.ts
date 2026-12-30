@@ -14,6 +14,8 @@ export const BODY = 0.17;
 /** Highest step, in levels of the land (about a man's height, as in 3D). */
 const STEP = 2.8;
 const HALF = Math.SQRT1_2;
+/** The first step of a walk is a short one (s): the page stepped slowly until then, and the key was not down all that time. */
+const FIRST = 1 / 60;
 
 /** The eight directions, from +x turning towards +y. */
 const DIRS: SceneDir[] = ["NE", "N", "NW", "W", "SW", "S", "SE", "E"];
@@ -62,6 +64,7 @@ export class Walk {
   update(dt: number): void {
     const k = this.keys, up = +(k.has("KeyW") || k.has("ArrowUp")) - +(k.has("KeyS") || k.has("ArrowDown"));
     const side = +(k.has("KeyD") || k.has("ArrowRight")) - +(k.has("KeyA") || k.has("ArrowLeft"));
+    if (!this.moving) dt = Math.min(dt, FIRST);
     this.moving = false;
     if (!up && !side) return;
     this.running = k.has("ShiftLeft") || k.has("ShiftRight");

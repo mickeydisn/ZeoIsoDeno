@@ -7,15 +7,17 @@ import { memory } from "../../../libs/web/gameUi/tests/fakeScene.ts";
 import { type Doing, paceOf } from "../web/js/play/pacer.ts";
 import { perfLines } from "../web/js/play/perfMeter.ts";
 import { lineOf, type PerfSample, remember, spikesOf } from "../web/js/play/perfSpikes.ts";
-import { calmFps } from "../web/js/play/saves.ts";
+import { firstFps } from "../web/js/play/saves.ts";
 import { StageIso } from "../web/js/play/stageIso.ts";
 
 const calm: Doing = { paused: false, title: false, focused: true, swift: false, lively: false };
 
-Deno.test("30 for the people, 60 only for the camera and the hand, less when nobody touches the game", () => {
+Deno.test("30 for the people, 60 only for the camera and the hand, never more than the limit, less when nobody touches the game", () => {
   assertEquals(paceOf(calm, 30), { page: 15, scene: 30, rest: false });
   assertEquals(paceOf({ ...calm, lively: true }, 30), { page: 30, scene: 30, rest: false });
-  assertEquals(paceOf({ ...calm, swift: true }, 30), { page: 60, scene: 60, rest: false });
+  assertEquals(paceOf(calm, 60), { page: 15, scene: 30, rest: false });
+  assertEquals(paceOf({ ...calm, swift: true }, 60), { page: 60, scene: 60, rest: false });
+  assertEquals(paceOf({ ...calm, swift: true }, 30), { page: 30, scene: 30, rest: false });
   assertEquals(paceOf({ ...calm, swift: true }, 0), { page: 0, scene: 0, rest: false });
   assertEquals(paceOf({ ...calm, focused: false }, 60), { page: 10, scene: 15, rest: false });
   const stop = paceOf({ ...calm, paused: true }, 60);
@@ -48,7 +50,7 @@ function stage() {
   const scene = { mode: "player", lively: false, walk: { pos: { x: 0, y: 0 }, release() {} }, step: (): void => void steps++ };
   const client = { camera, pace: (fps: number, rest: boolean) => void sent.push(`${fps} ${rest}`), send: (what: string, m: unknown) => void sent.push(`${what} ${JSON.stringify(m)}`) };
   const s = new StageIso(scene as never, client as never, () => ({ prepare: () => false, land: { trim: () => {} } }) as never, () => {}, undefined, clock);
-  s.apply({ fps: 30, textScale: 1 } as never);
+  s.apply({ fps: 60, textScale: 1 } as never);
   return { s, run, sent, camera, scene };
 }
 
@@ -93,14 +95,14 @@ Deno.test("a pause steps four times a second at most", () => {
   }
 });
 
-Deno.test("the settings kept with 60 pictures come down to 30 once; a choice made after stays", () => {
+Deno.test("the settings kept with 30 pictures go up to 60 once; a choice made after stays", () => {
   const store = memory();
-  store.setItem(SETTINGS_KEY, JSON.stringify({ fps: 60, muted: true }));
-  calmFps(store);
-  assertEquals(JSON.parse(store.getItem(SETTINGS_KEY)!), { fps: 30, muted: true });
-  store.setItem(SETTINGS_KEY, JSON.stringify({ fps: 60 }));
-  calmFps(store);
-  assertEquals(JSON.parse(store.getItem(SETTINGS_KEY)!).fps, 60);
+  store.setItem(SETTINGS_KEY, JSON.stringify({ fps: 30, muted: true }));
+  firstFps(store);
+  assertEquals(JSON.parse(store.getItem(SETTINGS_KEY)!), { fps: 60, muted: true });
+  store.setItem(SETTINGS_KEY, JSON.stringify({ fps: 30 }));
+  firstFps(store);
+  assertEquals(JSON.parse(store.getItem(SETTINGS_KEY)!).fps, 30);
 });
 
 Deno.test("the meter says a share of a core", () => {

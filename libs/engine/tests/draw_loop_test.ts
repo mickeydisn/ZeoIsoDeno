@@ -66,3 +66,31 @@ Deno.test("asked for many times, one loop only; hidden, none", () => {
   loop.run(true), c.run(1000);
   assert(n >= was + 29);
 });
+
+Deno.test("led by another loop: one picture for each of its steps, and on without it when it stops", () => {
+  for (const hz of [60, 120]) for (const late of [1, 4, 7]) {
+    // the leader steps 60 times a second; its message comes `late` ms after a picture of the screen
+    let sent = 0, n = 0;
+    const seen: number[] = [], c = fakeClock(hz), step = hz / 60;
+    const loop = new DrawLoop({ ...c.clock, now: () => c.clock.now() + late }, () => 0, () => (n++, seen.push(sent)));
+    loop.pace(60);
+    for (let i = 0; i < 60; i++) c.run(step * 1000 / hz), sent++, loop.lead();
+    const shown = seen.slice(3);
+    assert(shown.length > 50 && shown.every((x, i) => !i || x - shown[i - 1] === 1), `${hz} Hz: ${shown}`);
+    const was = n;
+    c.run(1000);
+    assert(n - was > 50, `${n - was} pictures alone`);
+  }
+});
+
+Deno.test("the time given is the one of the screen's picture, not of the late call", () => {
+  const times: number[] = [];
+  let now = 0, then: ((at?: number) => void) | null = null;
+  const loop = new DrawLoop({ now: () => now, screen: (f) => void (then = f), later: () => () => {} }, () => 0, (t) => times.push(t));
+  loop.wake();
+  for (const late of [0, 5, 1, 7]) {
+    const at = (times.length + 1) * 16, f = then!;
+    now = at + late, f(at);
+  }
+  assertEquals(times, [16, 32, 48, 64]);
+});

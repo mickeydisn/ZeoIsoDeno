@@ -15,15 +15,18 @@ export const SAVE_PREFIX = "iso2.";
 useGamePrefix(SAVE_PREFIX);
 usePacker(packAside(() => new Worker(new URL("./packWorker.ts", import.meta.url), { type: "module" })));
 
-/** Pictures a second at first. The settings kept before had 60, never chosen: it is lowered once, then the choice stays. */
-const FPS = 30, FPS_KEY = "zeoiso-fps-30";
+/**
+ * Most pictures a second at first (the people alone never ask for more than 30, pacer.ts). The settings kept had 30, which
+ * was not held while walking: kept now, it would halve them. It is raised once, then the choice stays.
+ */
+const FPS = 60, FPS_KEY = "zeoiso-fps-max";
 useFirstFps(FPS);
 
-export function calmFps(store: SettingsStore): void {
+export function firstFps(store: SettingsStore): void {
   try {
     if (store.getItem(FPS_KEY)) return;
     const text = store.getItem(SETTINGS_KEY), kept = text === null ? null : JSON.parse(text);
-    if (kept?.fps === 60) store.setItem(SETTINGS_KEY, JSON.stringify({ ...kept, fps: FPS }));
+    if (kept?.fps === 30) store.setItem(SETTINGS_KEY, JSON.stringify({ ...kept, fps: FPS }));
     store.setItem(FPS_KEY, "1");
   } catch (e) {
     console.warn("Settings: the pictures a second stay as they were", e);
@@ -33,6 +36,6 @@ export function calmFps(store: SettingsStore): void {
 /** The store of the game page, asked when needed (a test has no localStorage). */
 export const iso2Store = () => {
   const store = gameStore();
-  calmFps(store);
+  firstFps(store);
   return store;
 };

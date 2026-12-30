@@ -55,7 +55,8 @@ class SceneWorker {
     const start = performance.now();
     this.play(m, this.drawer);
     this.heard = Math.max(this.heard, performance.now() - start);
-    this.loop.wake();
+    // the walk and the camera are the page's: a picture for each of their steps
+    m.action === "view" ? this.loop.lead() : this.loop.wake();
   }
 
   private async start(m: SceneToWorker["start"]): Promise<void> {
