@@ -21,7 +21,9 @@ export interface PlanLand {
   /** The ground there does not move (absent: it may be dug and filled everywhere). */
   fixed?(x: number, y: number): boolean;
   /** The shut ends of the depots: nothing joins there. */
-  shut?: ReadonlySet<string>;
+  shut?: Pick<ReadonlySet<string>, "has">;
+  /** Lines already searched, kept by who tries many stops on nearly the same land. */
+  memo?: LineMemo;
 }
 
 type XY = Point;
@@ -32,12 +34,12 @@ const HARMLESS = ["plant_in_way", "too_steep", "water_here"];
 
 /** Side of the squares, in tiles, by which one reads where the town is. */
 const BLOCK = 4;
-const TOWNS = new WeakMap<GameState["placed"], Set<string>>();
-/** The squares with a building in them or next to them. Cached by the list of buildings. */
+let TOWN: { cells: Point[][]; town: Set<string> } | undefined;
+/** The squares with a building in them or next to them. Kept while no building changes its tiles (a list of tiles is replaced, never changed). */
 function townOf(placed: GameState["placed"]): Set<string> {
-  let town = TOWNS.get(placed);
-  if (town) return town;
-  TOWNS.set(placed, town = new Set());
+  if (TOWN && TOWN.cells.length === placed.length && placed.every((p, i) => p.cells === TOWN!.cells[i])) return TOWN.town;
+  const town = new Set<string>();
+  TOWN = { cells: placed.map((p) => p.cells), town };
   const full = new Set(placed.flatMap((p) => p.cells.map((c) => `${Math.floor(c.x / BLOCK)},${Math.floor(c.y / BLOCK)}`)));
   for (const k of full) {
     const [x, y] = k.split(",").map(Number);
@@ -99,6 +101,8 @@ interface Cell {
   road: boolean;
   town: boolean;
   fixed: boolean;
+  /** The best cost of each way of standing on it. */
+  seen: Map<number, number>;
 }
 
 interface Node {
@@ -114,6 +118,8 @@ interface Node {
   /** The tile before climbed (1), went down (-1) or was flat: no climb turns straight into a descent. */
   slope?: number;
   cost: number;
+  /** The cost with what is left to go: the order of the search. */
+  rank?: number;
   depth: number;
   back?: Node;
   /** The tile before, as it will be. */
@@ -151,12 +157,45 @@ export function planLine(land: PlanLand, from: XY, to: XY, how: { level: MonoLev
   let no: PlanResult | undefined;
   for (const a of endsAt(land, from, to)) {
     for (const b of endsAt(land, to, from)) {
-      const got = lineBetween(land, a, b, how);
+      const got = land.memo ? remembered(land, land.memo, a, b, how) : lineBetween(land, a, b, how);
       if ("steps" in got) return got;
       no ??= got;
     }
   }
   return no!;
+}
+
+/** What a search read of the land (question, place, answer), and what it found there. */
+export type LineMemo = Map<string, { reads: unknown[]; got: PlanResult }[]>;
+
+const ASKS = ["level", "blocked", "water", "road", "town", "fixed"] as const;
+const TRACK = ASKS.length, SHUT = TRACK + 1;
+
+/** A tile of line as a word, to compare two of them. */
+const tileWord = (t?: MonoTile) => t ? `${t.h} ${t.links} ${t.up} ${t.station}` : "";
+
+/** A search is a matter of what it reads only: the same answers, the same line. */
+function remembered(land: PlanLand, memo: LineMemo, from: XY, to: XY, how: { level: MonoLevel; straight?: boolean }): PlanResult {
+  const key = `${from.x},${from.y},${to.x},${to.y},${how.level},${!!how.straight}`, held = memo.get(key) ?? memo.set(key, []).get(key)!;
+  const still = (reads: unknown[]) => {
+    for (let i = 0; i < reads.length; i += 4) {
+      const ask = reads[i] as number, a = reads[i + 1], b = reads[i + 2] as number;
+      const now = ask === TRACK ? tileWord(land.track[a as string]) : ask === SHUT ? !!land.shut?.has(a as string) : land[ASKS[ask]]?.(a as number, b);
+      if (now !== reads[i + 3]) return false;
+    }
+    return true;
+  };
+  let found = held.find((x) => still(x.reads));
+  if (!found) {
+    const reads: unknown[] = [];
+    const read = <T>(ask: number, a: number | string, b: number, got: T): T => (reads.push(ask, a, b, got), got);
+    const [level, blocked, water, road, town, fixed] = ASKS.map((name, ask) => (x: number, y: number) => read(ask, x, y, land[name]?.(x, y)));
+    const track = new Proxy(land.track, { get: (all, k: string) => (read(TRACK, k, 0, tileWord(all[k])), all[k]) });
+    const got = lineBetween({ level, blocked, water, road, town, fixed, track, shut: { has: (k) => read(SHUT, k, 0, !!land.shut?.has(k)) } } as PlanLand, from, to, how);
+    held.push(found = { reads, got });
+  }
+  const { got } = found;
+  return "steps" in got ? { steps: got.steps.map((x) => ({ key: x.key, tile: { ...x.tile } })) } : got;
 }
 
 function lineBetween(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; straight?: boolean }): PlanResult {
@@ -191,7 +230,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
     let c = cells.get(n);
     if (c) return c;
     const k = `${x},${y}`;
-    cells.set(n, c = { old: land.track[k], g: land.level(x, y), blocked: !land.track[k] && (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) > 500 || !!land.blocked(x, y)), water: land.water(x, y), road: land.road(x, y), town: !!land.town?.(x, y), fixed: !!land.fixed?.(x, y) });
+    cells.set(n, c = { old: land.track[k], g: land.level(x, y), blocked: !land.track[k] && (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) > 500 || !!land.blocked(x, y)), water: land.water(x, y), road: land.road(x, y), town: !!land.town?.(x, y), fixed: !!land.fixed?.(x, y), seen: new Map() });
     return c;
   };
   for (const at of [from, goal]) {
@@ -226,12 +265,15 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   const off = (x: number, y: number) => Math.abs((x - from.x) * dy - (y - from.y) * dx) / Math.hypot(dx, dy);
   const heuristic = (x: number, y: number) => (Math.abs(goal.x - x) + Math.abs(goal.y - y)) * hurry;
 
-  const open = new Heap<[number, Node]>((a, b) => a[0] < b[0]), seen = new Map<number, number>();
-  const push = (n: Node, ended = false) => {
-    const key = ((((place(n.x, n.y) * 256 + (n.level & 255)) * 5 + (n.from ?? 4)) * 8 + n.turn + (n.long ? 4 : 0)) * 3 + (n.slope ?? 0) + 1) * 2 + (ended ? 1 : 0);
-    if ((seen.get(key) ?? Infinity) <= n.cost) return;
+  const open = new Heap<Node>((a, b) => a.rank! < b.rank!);
+  /** `before`: the way here, which may not pass twice on a tile (looked at last: it is the dearest). */
+  const push = (n: Node, ended = false, before?: Node) => {
+    const key = (((((n.level & 255) * 5 + (n.from ?? 4)) * 8 + n.turn + (n.long ? 4 : 0)) * 3 + (n.slope ?? 0) + 1) * 2) + (ended ? 1 : 0), { seen } = cell(n.x, n.y);
+    const had = seen.get(key);
+    if ((had !== undefined && had <= n.cost) || (before && visited(before, n.x, n.y))) return;
     seen.set(key, n.cost);
-    open.push([n.cost + (ended ? 0 : heuristic(n.x, n.y)), n]);
+    n.rank = n.cost + (ended ? 0 : heuristic(n.x, n.y));
+    open.push(n);
   };
 
   /** The turn of an existing tile `k` when one goes in by `side`, if it is a plain bend. */
@@ -261,7 +303,7 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
   for (const level of starts) push({ x: from.x, y: from.y, level, turn: 0, cost: level > here.g && !started ? (here.water || here.road ? 0 : 1) : 0, depth: 0 });
 
   let left = budget;
-  for (let n = open.pop()?.[1]; n && left > 0; n = open.pop()?.[1]) {
+  for (let n = open.pop(); n && left > 0; n = open.pop()) {
     if (n.done) return { steps: trace(n) };
     left--;
     const { x, y, level, from: came } = n, c = cell(x, y), old = c.old, key = `${x},${y}`;
@@ -283,13 +325,13 @@ function search(land: PlanLand, from: XY, to: XY, how: { level: MonoLevel; strai
       if (e === came) continue;
       const [ax, ay] = SIDE_STEP[e], nx = x + ax, ny = y + ay;
       if (only && (only[n.depth + 1]?.x !== nx || only[n.depth + 1]?.y !== ny)) continue;
-      if (cell(nx, ny).blocked || visited(n, nx, ny)) continue;
+      if (cell(nx, ny).blocked) continue;
       let turn = came === undefined ? 0 : turnDir(came, e);
       const next = (tile: MonoTile, out: number, more: number) =>
         push({
           x: nx, y: ny, level: out, from: opposite(e), turn, long: !!turn && !!n.turn, slope: out - level, depth: n.depth + 1, back: n, made: { key, tile },
           cost: n.cost + 1 + more + (!turn && n.turn && !n.long ? TIGHT : 0) + (slant ? off(nx, ny) * 0.04 : 0),
-        });
+        }, false, n);
       const bent = () => !turn ? 0 : !slant ? n.turn ? BEND_ON : BEND : n.turn && n.turn !== turn ? 0 : 2 * BEND;
       const earth = (tile: MonoTile) => DIG * Math.abs((groundFor(tile, c.g) ?? c.g) - c.g);
       if (old) {

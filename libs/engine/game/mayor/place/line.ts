@@ -6,7 +6,7 @@
 import { depotSpot, stationKindFor, stationSpot } from "../../mono/look.ts";
 import { bill } from "../../mono/lay.ts";
 import { DECK_LEVELS, stationCells, xyOf } from "../../mono/net.ts";
-import { planLand, planLine } from "../../mono/plan.ts";
+import { type LineMemo, planLand, planLine } from "../../mono/plan.ts";
 import type { Mono, MonoOp, MonoOrder, MonoSettings, Side } from "../../mono/types.ts";
 import { monoGround } from "../../mono/look.ts";
 import { reduce } from "../../state.ts";
@@ -44,9 +44,12 @@ class Trial {
   private stack: { s: GameState; n: number }[] = [];
   why = "";
   private had: Mono["track"];
+  private memo: LineMemo = new Map();
 
   constructor(public s: GameState, rules: Rules, readonly view?: WorldView) {
     this.had = s.mono?.track ?? {};
+    // no line asks anything of the people, and copying them is a third of the cost of a try
+    this.s = { ...s, citizens: [] };
     this.rules = { ...rules, settings: { ...rules.settings, mono: { ...rules.settings.mono!, ...FREE } } };
   }
 
@@ -72,7 +75,7 @@ class Trial {
   /** The land without the lines that stood before: a train that runs there would hold the way for ever. */
   private land() {
     const land = planLand(this.s, this.rules, this.view), { had } = this;
-    return { ...land, blocked: (x: number, y: number) => had[`${x},${y}`] ? "blocked" : land.blocked(x, y), track: Object.fromEntries(Object.entries(land.track).filter(([k]) => !had[k])) };
+    return { ...land, memo: this.memo, blocked: (x: number, y: number) => had[`${x},${y}`] ? "blocked" : land.blocked(x, y), track: Object.fromEntries(Object.entries(land.track).filter(([k]) => !had[k])) };
   }
 
   /** The track between two tiles; a far one in several pieces, along the passes (farWay.ts). */
