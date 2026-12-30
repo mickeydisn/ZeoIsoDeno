@@ -50,13 +50,22 @@ export class Chores {
     for (const q of p.s.placed) {
       const def = p.def(q.build), item = q.built && def.planter && def.planter.sheet !== "VoxTree" ? this.b.grown(def) : undefined;
       if (!item || p.stored(item) > 0 || p.land.isOutpost(q) || this.b.memory.rests(`seeds ${item}`, HABITS.every.seedsAgain)) continue;
-      this.b.memory.mark(`seeds ${item}`);
       // (none in reach of the field: where the nearest ones stand, however far, and a full load for the way)
       const wild = p.wild(item, q), far = !!wild && dist(wild, q) > HABITS.act.seedsNear;
-      if (p.held(item) || (wild && (yield* p.pick(item, HABITS.act.seeds * (far ? 3 : 1), far ? wild : q)))) {
+      if (!p.held(item) && !wild) {
+        // no errand left: it does not rest, only the journal is not told at each decision
+        if (!this.b.memory.rests(`no seeds ${item}`, HABITS.every.seedsAgain)) {
+          this.b.memory.mark(`no seeds ${item}`);
+          p.note?.(`seeds ${item}: no wild one stands anywhere`);
+        }
+        continue;
+      }
+      this.b.memory.mark(`seeds ${item}`);
+      if (p.held(item) || (yield* p.pick(item, HABITS.act.seeds * (far ? 3 : 1), far ? wild! : q))) {
         yield* p.empty([]);
         return true;
       }
+      p.note?.(`seeds ${item}: nothing brought from ${wild!.x},${wild!.y}${p.bagRoom(item) ? "" : ", the bag is full"}`);
     }
     return false;
   }

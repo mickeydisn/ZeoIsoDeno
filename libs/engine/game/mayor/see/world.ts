@@ -18,7 +18,7 @@ export interface RobotWorld extends Sight {
 }
 
 const HALF = 288;
-/** How far the land goes, the side of a piece made on demand beyond the square, and how the far deposits are looked for: one tile in `COARSE`, `SWEEP` tiles at once, those nearer than `APART` being one. */
+/** How far the land goes, the side of a piece made on demand beyond the square, and how the far deposits and plants are looked for: one tile in `COARSE`, `SWEEP` tiles at once, those nearer than `APART` being one. */
 const EDGE = 1536, PIECE = 96, COARSE = 4, SWEEP = 512, APART = 30;
 interface Block {
   x0: number;
@@ -48,8 +48,9 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
   const near0 = block(-half, -half, half * 2), byItem = new Map<string, Plant[]>(), beyond = new Map<string, Block>();
   for (const p of near0.plants.values()) for (const id of [p.item, p.also]) if (id) (byItem.get(id) ?? byItem.set(id, []).get(id)!).push(p);
   /** The piece of land under a tile: those far from the start are made when somebody asks for them. */
+  const whole = (x: number, y: number) => x >= -half && y >= -half && x < half && y < half;
   const under = (x: number, y: number): Block | undefined => {
-    if (x >= -half && y >= -half && x < half && y < half) return near0;
+    if (whole(x, y)) return near0;
     if (Math.abs(x) > EDGE || Math.abs(y) > EDGE) return undefined;
     const bx = Math.floor(x / PIECE), by = Math.floor(y / PIECE), k = `${bx},${by}`;
     let b = beyond.get(k);
@@ -74,24 +75,32 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
     if (n === undefined) b.ores.set(k, n = oreAmountAt(map, x, y));
     return n || undefined;
   };
-  // the deposits far away: looked for once, one tile in `COARSE`, about two seconds
-  let far: Map<string, Point[]> | undefined;
-  const veins = (item: string): readonly Point[] => {
-    if (!far) {
-      far = new Map();
-      for (let x0 = -EDGE; x0 < EDGE; x0 += SWEEP) {
-        for (let y0 = -EDGE; y0 < EDGE; y0 += SWEEP) {
-          const n = SWEEP / COARSE;
-          generateRegion(conf, { x: x0, y: y0, size: n, step: COARSE }, undefined, map).item.forEach((i, k) => {
-            const id = i >= 0 && kinds[i].label.startsWith("vox_ore_") ? kinds[i].item : undefined;
-            if (!id) return;
-            const t = { x: x0 + k % n * COARSE, y: y0 + Math.floor(k / n) * COARSE }, list = far!.get(id) ?? far!.set(id, []).get(id)!;
-            if (under(t.x, t.y) !== near0 && !list.some((q) => Math.hypot(q.x - t.x, q.y - t.y) < APART)) list.push(t);
-          });
-        }
+  // the deposits and the plants far away: looked for once, one tile in `COARSE`, about two seconds
+  let swept: { veins: Map<string, Point[]>; patches: Map<string, Point[]> } | undefined;
+  const sweep = () => {
+    if (swept) return swept;
+    const veins = new Map<string, Point[]>(), patches = new Map<string, Point[]>(), seen = new Set<string>();
+    const list = (of: Map<string, Point[]>, id: string) => of.get(id) ?? of.set(id, []).get(id)!;
+    for (let x0 = -EDGE; x0 < EDGE; x0 += SWEEP) {
+      for (let y0 = -EDGE; y0 < EDGE; y0 += SWEEP) {
+        const n = SWEEP / COARSE;
+        generateRegion(conf, { x: x0, y: y0, size: n, step: COARSE }, undefined, map).item.forEach((i, k) => {
+          if (i < 0) return;
+          const { item, also, label } = kinds[i], t = { x: x0 + k % n * COARSE, y: y0 + Math.floor(k / n) * COARSE };
+          if (whole(t.x, t.y)) return;
+          if (label.startsWith("vox_ore_")) {
+            if (item && !list(veins, item).some((q) => Math.hypot(q.x - t.x, q.y - t.y) < APART)) list(veins, item).push(t);
+            return;
+          }
+          // (far more plants than ores: one by square, not by distance)
+          for (const id of [item, also]) {
+            const cell = `${id},${Math.floor(t.x / APART)},${Math.floor(t.y / APART)}`;
+            if (id && !seen.has(cell)) seen.add(cell), list(patches, id).push(t);
+          }
+        });
       }
     }
-    return far.get(item) ?? [];
+    return swept = { veins, patches };
   };
   const around = (x: number, y: number, r: number) => {
     const out: Plant[] = [];
@@ -138,6 +147,7 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
     density: (item, x, y, r) => around(x, y, r).filter((p) => p.item === item || p.also === item).length,
     water,
     of: (item) => byItem.get(item) ?? [],
-    veins,
+    veins: (item) => sweep().veins.get(item) ?? [],
+    patches: (item) => sweep().patches.get(item) ?? [],
   };
 }

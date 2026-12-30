@@ -19,4 +19,6 @@ export interface Sight {
   of(item: string): readonly Plant[];
   /** One tile of each deposit of `item` beyond that land, as far as a train goes; without it nobody looks that far. */
   veins?(item: string): readonly Point[];
+  /** The same for the plants: one tile of each patch of `item` beyond that land. */
+  patches?(item: string): readonly Point[];
 }

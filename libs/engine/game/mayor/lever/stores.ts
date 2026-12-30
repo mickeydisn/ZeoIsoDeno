@@ -21,9 +21,8 @@ const takesIt = (item: string, age: number) => (k: GrowKind): boolean => !!k.giv
 /** Places for one item: a block that lists it, else one of its age (quarterRoom.ts, `accepts`). */
 export function store(k: Knowledge, item: string): Act | null {
   const { p } = k, age = itemAge(p.rules, item);
-  // enough places for what is made: more only when not one is left for this item, or when the reserves of the city are all but full
-  const city = k.reserves().filter((d) => !isLarder(d)), full = p.space(city) < HABITS.lever.nearlyFull * p.capacity(city);
-  if (p.roomOf(item) > 0 && (p.roomOf(item) >= STORE_STACK || !full) && stocked(p.s, p.rules)) return null;
+  // only the places that take this item count: those left free for the goods of other ages are no use to it
+  if (p.roomOf(item) >= STORE_STACK && stocked(p.s, p.rules)) return null;
   const act = kinds(k, takesIt(item, age), (w) => (w.grow.archive ? -5000 : 0) + (w.kind.cost.every((c) => p.have(c.id) >= c.n) ? 1000 : 0) + w.kind.gives!.capacity! / 10, 2);
   // a few piles of its own, no more: full ones are emptied by what is made next. Not one place left and nothing
   // to pay a store with: more piles, or nothing more can be put away

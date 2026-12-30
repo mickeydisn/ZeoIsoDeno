@@ -130,18 +130,31 @@ export abstract class Gather extends State {
 
   // ---------- plants and ores ----------
 
-  /** Picks `n` more of `item` on the plants and ores, the nearest first. Gives what was picked. */
-  /** The nearest plant of it that stands, however far. */
+  private stands = (p: Point) => {
+    const t = this.s.harvested[`${p.x},${p.y}`];
+    return t === undefined || (t !== null && t <= this.s.time);
+  };
+
+  private round(item: string, at: Point, r: number): Plant[] {
+    return this.world.around(at.x, at.y, r).filter((q) => q.item === item || q.also === item);
+  }
+
+  /** The nearest plant of it that stands, however far: past the land the mayor sees whole, patch by patch. */
   wild(item: string, from: Point): Point | undefined {
-    const { harvested, time } = this.s, stands = (t: number | null | undefined) => t === undefined || (t !== null && t <= time);
     let best: Point | undefined, far = Infinity;
     for (const q of this.world.of(item)) {
       const d = dist(q, from);
-      if (d < far && stands(harvested[`${q.x},${q.y}`])) [best, far] = [q, d];
+      if (d < far && this.stands(q)) [best, far] = [q, d];
     }
-    return best;
+    if (best) return best;
+    const patches = [...this.world.patches?.(item) ?? [], ...this.world.veins?.(item) ?? []].sort((a, b) => dist(a, from) - dist(b, from));
+    for (const t of patches) {
+      const q = this.round(item, t, 6).find(this.stands);
+      if (q) return q;
+    }
   }
 
+  /** Picks `n` more of `item` on the plants and ores, the nearest first. Gives what was picked. */
   *pick(item: string, n: number, near: Point = this.pos): Steps<number> {
     return yield* this.as("gather", () => this.picking(item, n, near));
   }
@@ -149,21 +162,23 @@ export abstract class Gather extends State {
   protected *picking(item: string, n: number, near: Point): Steps<number> {
     const start = this.held(item), goal = start + Math.min(n, this.bagRoom(item));
     yield* this.walkTo(near, 12);
-    const alive = (p: Point) => {
-      const t = this.s.harvested[`${p.x},${p.y}`];
-      return t === undefined || (t !== null && t <= this.s.time);
-    };
     const bad = new Set<string>();
+    const animal = item === "meat" || item === "hide";
     for (let guard = 0; guard < 200 && this.held(item) < goal; guard++) {
       let best: Plant | null = null, far = Infinity;
-      const list = item === "meat" || item === "hide" ? animalsNear(this.s.seed, this.pos.x, this.pos.y, 60).filter((a) => a.label === (item === "meat" ? GAME_MEAT : GAME_HIDE)) : this.world.of(item);
-      for (const p of list) {
-        const d = dist(p, this.pos);
-        if (d < far && alive(p) && !bad.has(`${p.x},${p.y}`)) [best, far] = [p, d];
-      }
+      const nearest = (list: readonly Plant[]) => {
+        for (const p of list) {
+          const d = dist(p, this.pos);
+          if (d < far && this.stands(p) && !bad.has(`${p.x},${p.y}`)) [best, far] = [p, d];
+        }
+      };
+      nearest(animal ? animalsNear(this.s.seed, this.pos.x, this.pos.y, 60).filter((a) => a.label === (item === "meat" ? GAME_MEAT : GAME_HIDE)) : this.world.of(item));
+      // (out there, past the land seen whole: what stands round the hands)
+      if (!animal && far > 260) nearest(this.round(item, this.pos, 30));
+      best = best as Plant | null;
       if (!best || far > 260) break;
       yield* this.walkTo(best, 2);
-      for (let hits = 0; hits < 400 && this.held(item) < goal && alive(best); hits++) {
+      for (let hits = 0; hits < 400 && this.held(item) < goal && this.stands(best); hits++) {
         const no = this.send({ type: "harvest", x: best.x, y: best.y, sheet: best.sheet, label: best.label }).find((e) => e.type === "refused");
         if (no?.type === "refused" && no.reason !== "gesture_busy") {
           if (no.reason === "bag_full" || no.reason === "ore_unknown") return this.held(item) - start;
