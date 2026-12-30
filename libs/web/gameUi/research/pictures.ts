@@ -23,7 +23,7 @@ const SIGNS = {
 export const ABOUT: Readonly<Record<string, string>> = {
   grands_gestes: "ui_hand", jardins: "rake", paysagistes: "shovel", grand_sac: "ui_bag", besace: "leather", gros_porteurs: "cloth",
   outils_cuivre: "bronze_hammer", batisseurs: "hammer", essieux_acier: "wheel", boussole: "compass", seconde_ville: "chart",
-  engrenages: "gear", telegraphe: "dispatch",
+  engrenages: "gear", telegraphe: "dispatch", piece_grove: "seed_tree", outils_acier: "steel_pickaxe",
 };
 const row = (...labels: string[]) => labels.map((label, x) => ({ label, x, y: 0 }));
 /** The same, drawn as it is in the world: the labels of its sheets. */

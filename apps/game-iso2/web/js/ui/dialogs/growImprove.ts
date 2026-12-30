@@ -24,7 +24,7 @@ import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import { CHECKING, closedWhy, type GrowView, kindAge } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "./improve.ts";
-import { quarterBuild, quarterTop } from "./quarterTab.ts";
+import { bonusLines, quarterBuild, quarterTop } from "./quarterTab.ts";
 
 /** The picture of a kind of piece: the building whose work it does, else what it gives. */
 function art(v: GrowView, k: GrowKind): HTMLElement {
@@ -107,7 +107,9 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
       const one = next < 0 || no ? [] : cutLoss(v.s, v.rules, v.p, [next]).back;
       // one unit: what it gave when it came, over those that stay
       const left = next < 0 ? 0 : n - chosen - 1, closes = left === 0 && kindGains(v, v.def, k, 0).some((g) => ["places", "porters", "research"].includes(g.key));
-      const gone = lossLines(kindGains(v, v.def, k, Math.max(0, left)));
+      // what the bonuses of the block give is lost with it, as the card to build said it came
+      const bonus = bonusLines(k, true), rest = lossLines(kindGains(v, v.def, k, Math.max(0, left)));
+      const gone = bonus.length ? [...bonus, ...rest.filter((l) => !l.text.endsWith("Décor"))] : rest;
       const alone = next < 0 ? null : cutLoss(v.s, v.rules, v.p, [next]);
       const part = v.parts.find((q) => q.part!.kind === kind);
       const at = part ? v.s.citizens.filter((z) => z.job === part.id).length : 0;

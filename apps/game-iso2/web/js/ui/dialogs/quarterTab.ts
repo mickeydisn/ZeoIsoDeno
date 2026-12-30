@@ -18,11 +18,20 @@ import { branches, closedReason, FILTERS, filterOf, lotFits, meters, size, type 
 
 const ON_TEXT: Record<string, string> = { speed: "de vitesse", yield: "de production", carry: "de charge", capacity: "de capacité", food: "de nourriture mangée", walk: "de marche", work: "de travail", research: "de recherche", harvest: "de récolte", workshops: "aux ateliers" };
 
+/** The places of a court and the bonuses of a block: what it brings, or (`gone`) what is lost when it is taken down. */
+export function bonusLines(k: GrowKind, gone = false): Line[] {
+  const out: Line[] = [], mark = gone ? { down: true } : {};
+  if (k.role === "court" && k.places) out.push({ text: `${gone ? "−" : "+"} ${k.places} places`, ...mark });
+  for (const b of k.bonus ?? []) {
+    const up = (b.on !== "food") !== gone;
+    out.push({ text: `${up ? "+" : "−"} ${b.n} % ${ON_TEXT[b.on]}`, ...(gone ? mark : {}) });
+  }
+  return out;
+}
+
 /** What one block brings, in short lines. */
 function lines(v: GrowView, k: GrowKind): Line[] {
-  const out: Line[] = [];
-  if (k.role === "court" && k.places) out.push({ text: `+ ${k.places} places` });
-  for (const b of k.bonus ?? []) out.push({ text: b.on === "food" ? `− ${b.n} % ${ON_TEXT[b.on]}` : `+ ${b.n} % ${ON_TEXT[b.on]}` });
+  const out: Line[] = bonusLines(k);
   if (k.bonus?.some((b) => b.for?.includes("main"))) out.push({ text: "Pour la branche la plus grande" });
   if (k.role === "decor") out.push({ text: "+ 1 décor" });
   if (k.opens === "branch") out.push({ text: "Ouvre une 2e branche" });
@@ -33,7 +42,7 @@ function lines(v: GrowView, k: GrowKind): Line[] {
     if (k.near === "ore") out.push({ text: "Sur un gisement" });
     out.push({ text: "Prend 1 place" });
   }
-  else if (k.role === "rest" || k.way) out.push(...gainLines(kindGains(v, v.def, k, 0)).filter((l) => !l.text.endsWith("Décor")).slice(0, 2));
+  else if (k.role === "rest" || k.role === "bonus" || k.way) out.push(...gainLines(kindGains(v, v.def, k, 0)).filter((l) => !l.text.endsWith("Décor")).slice(0, 2));
   return out;
 }
 

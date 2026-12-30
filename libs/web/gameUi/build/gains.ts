@@ -63,7 +63,8 @@ export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain
     out.push({ key: "porters", n: w.porters, text: `${w.porters} ${who}${s_(w.porters)}` });
   }
   if (work) {
-    const places = w!.porters ? 0 : placesOf(work, { part: { of: 0, kind: k.id, n: 1 } } as Placed);
+    // a trading post has its merchants by route: its card says the most it can have
+    const places = w!.porters ? 0 : work.role === "trade" ? work.places ?? 0 : placesOf(work, { part: { of: 0, kind: k.id, n: 1 } } as Placed);
     if (work.school) out.push({ key: "research", n: places, text: `${places} places de recherche, âge ${work.age}` });
     else if (places) out.push({ key: "places", n: places, text: `${places} place${s_(places)} ${of((work.tableOf || work.role === "table" ? k.name : work.name).toLowerCase())}` });
     // each person after the first counts for 80 % at a workshop (conf.crewFactor)
