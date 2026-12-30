@@ -65,7 +65,7 @@ One job each; the file says more at its top.
 - Hammer: a building site goes `speed` times faster, `reach` tiles further. A post can be given a spare set (action `equip`, paid like the tool): it works 10 % faster per tier (`Placed.gear`).
 - `recipes[].needs`: the research that opens a recipe. `recipes[].optional`: another way to get an item of the main chain; never made by itself as an ingredient (nor by the test robot).
 - Materials, each with two uses or more: charcoal (briquettes = coal, bronze), leather (iron and bronze tools), bronze ingot (four tools), gravel (path, concrete), concrete (asphalt, parpaings = cut stone).
-- Paths, slow to fast: earth, planks, gravel (age 2), cobbles (3), flagstone (4), asphalt (9), rails. A stroke of a better kind upgrades the tiles under it. Cobbles no longer turn dark at age 9: asphalt is its own kind.
+- Paths, slow to fast: earth, planks, gravel (age 2), cobbles (3), flagstone (4), asphalt (9). A stroke of a better kind upgrades the tiles under it. Cobbles no longer turn dark at age 9: asphalt is its own kind.
 
 ## Machines
 
@@ -75,7 +75,7 @@ One module each; a rules file that gives none of these numbers plays as before.
   `build.pole { radius }`. Steam: linked by paths, at most `radius` (12) steps from the generator. Electric: in the radius of
   poles that touch. Factor = min(1, given/needed); no grid = 0 (`no_power`), short = slower (`power_low`). Fuel burns only
   while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
-- **Path kinds**: `rail` (laid by the viaduct; faster, `load` times the carried load when the whole trip is on them), `belt`.
+- **Path kinds**: `belt`.
   A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
 - **Kinds by age**: a later age file may give `settings.pathKinds` for its own kind only (`phases.ts` completes the
   kinds one by one). `also` is a second cost per tile (a wire with a path).
@@ -103,10 +103,7 @@ All of it is optional: a rules file without these entries behaves as before.
 | The place of a part, relic or village comes from the seed; picked up only when seen and near | `parts.ts` | `tests/fog_parts_test.ts` |
 | Villages trade `wants` for `gives`, once per `tradeSeconds`; `trust` trades bring a newcomer | `neighbours.ts` | `tests/towns_test.ts` |
 | A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
-| A water link needs a way on water from a quay near each place (20 tiles): 8 directions, off the coast when there is room | `waterway.ts`, `towns.ts` | `tests/waterway_test.ts` |
-| Aboard: a boat is taken within 2 tiles of water, paid once; a later age gives a faster one with a bigger bag | `sailing.ts` | `tests/sailing_test.ts` |
-| A bridge across cuts a boat link (nothing moves, the player is told) until the way is open again | `towns.ts` | `tests/cut_link_test.ts` |
-| Fishing (age 2), shipyard (age 3: boats at half price, one more per link), lighthouse (quays 35 tiles away instead of 20) | `sailing.ts`, `waterway.ts`, age files | `tests/fishing_rules_test.ts` |
+| Fishing (age 2): a fishing hut sends its boat out on water | `boatWays.ts`, `waterway.ts`, age files | `tests/fishing_rules_test.ts` |
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |

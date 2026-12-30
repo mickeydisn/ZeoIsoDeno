@@ -385,8 +385,6 @@ export interface WorldView {
   water?(tiles: Point[]): Point[];
   /** Snow lies round this point: a page that gives it starts no new game there (startSpot.ts). */
   cold?(p: Point): boolean;
-  /** The tiles among `tiles` a boat can sail, anywhere on the map (waterway.ts). */
-  navigable?(tiles: Point[]): Point[];
   /** Only a page that grades its land gives it (grade.ts). */
   grade?(kind: PathKind, tiles: Point[], s: GameState, opts?: GradeOptions): Grade;
   /** The land as a growing building reads it (growing.ts). */

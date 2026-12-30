@@ -56,7 +56,7 @@ export function panelOfBuild(rules: Rules, b: BuildDef): PanelId | undefined {
   }
   // animals, and what only helps them (the fence of their pen)
   if (b.herd || b.boost?.only?.some((id) => rules.builds.some((x) => x.id === id && x.herd))) return "food";
-  // an ornament stands by the houses; a "decor" nobody sits by or looks at is a work of the town (the shipyard)
+  // an ornament stands by the houses; a "decor" nobody sits by or looks at is a work of the town (a yard)
   if (b.role === "decor") return b.appeal || b.seats || b.light ? "home" : "town";
   if (b.planter) return feeds(rules, b.planter.item) ? "food" : "harvest";
   if (b.role === "post" || b.extractor) return "harvest";

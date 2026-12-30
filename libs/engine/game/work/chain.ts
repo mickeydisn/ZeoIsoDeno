@@ -257,7 +257,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   const given = new Set(rules.items.filter((i) => i.ground?.length).map((i) => i.id)); // les outils du terrain viennent avec leur recherche (terraform.ts)
   for (const i of c.items) {
     if (!i.sources.length && !given.has(i.id)) out.push({ code: "jamais_produit", section: "items", id: i.id, text: `${i.name} n'est jamais produit : rien ne le donne.` });
-    else if (!i.uses.length && !i.tool) out.push({ code: "jamais_utilise", section: "items", id: i.id, text: `${i.name} ne sert à rien : aucune recette, aucun bâtiment, aucune recherche ne l'utilise.` });
+    else if (!i.uses.length && !i.tool && !rules.settings.foods?.includes(i.id)) out.push({ code: "jamais_utilise", section: "items", id: i.id, text: `${i.name} ne sert à rien : aucune recette, aucun bâtiment, aucune recherche ne l'utilise.` });
   }
   // 3. l'entrée d'un atelier ne vient que de la main
   for (const r of c.ratios) {

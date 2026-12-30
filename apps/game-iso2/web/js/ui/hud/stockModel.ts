@@ -22,7 +22,7 @@ const LISTED: [GroupId, string][] = [
   ["wood", "wood fiber rope thatch flax wool hide leather cloth plank beam sawdust resin peg seed_tree"],
   ["earth", "stone cutstone gravel sand clay brick ash lime concrete coral selenite"],
   ["metal", "iron_ore iron_ingot copper_ore copper_ingot bronze_ingot steel alloy coal charcoal crude_oil fuel rocket_fuel"],
-  ["made", "nail torch basket bucket pot hinge lamp tar glass sea_glass wheel pulley compass crate can gear pipe boiler_part piston machine_part rail sleeper wagon locomotive wire magnet dynamo crystal bulb battery radio solar_fixed plastic circuit hull engine moon_lens moon_cell"],
+  ["made", "nail torch basket bucket pot hinge lamp tar glass sea_glass wheel pulley compass crate can gear pipe boiler_part piston machine_part sleeper wire magnet dynamo crystal bulb battery radio solar_fixed plastic circuit hull engine moon_lens moon_cell"],
   ["lore", "tablet bark soot scroll paper book chart blueprint ink dispatch tape chip"],
   // the pieces of the capsule, broken or repaired
   ["other", "beacon_broken beacon_fixed porthole_broken porthole_fixed tank_broken tank_fixed nozzle_broken nozzle_fixed solar_broken flightcomputer_broken flightcomputer_fixed navcore_broken navcore_fixed"],

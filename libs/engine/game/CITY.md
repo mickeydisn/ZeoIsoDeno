@@ -29,7 +29,7 @@ A home whose street, food and warmth are right also becomes the next one where i
 | Village | 8 people, a school, 20 planks | faster workshops | 20 % | +5 % | - |
 | Bourg | 16 people, 5 craftsmen, 20 bread baked | orders, free lessons | 25 % | +5 % | 0.5 |
 | Ville | 32 people, 16 townsmen, 10 glass made | more of both | 30 % | +10 % | 1 |
-| Capitale | 80 people, 48 townsmen, a station | much more | 30 % | +15 % | 2 |
+| Capitale | 80 people, 48 townsmen | much more | 30 % | +15 % | 2 |
 
 Also from each rank: visitors bring 10 % more for each rank (visits.ts), from Ville the links between towns carry
 25 % more, the Capitale asks an order every 2 minutes instead of 3. The window shows two short lists: "Il manque"
@@ -45,8 +45,8 @@ Each content townsman adds 1/16 lesson a minute.
 | Quarter | Around | Effect |
 |---|---|---|
 | Fumées (grey) | smelter, forge, lime kiln, steel, steam, refinery | nobody moves up into a home there |
-| Marché (orange) | kiosk, cafe, poster column, caravanserai, station | one more bed in each home |
-| Eau (blue) | a home built beside water, jetty, port, fisher, water wheel | newcomers 10 % sooner |
+| Marché (orange) | kiosk, cafe, poster column, caravanserai | one more bed in each home |
+| Eau (blue) | a home built beside water, jetty, fisher, water wheel | newcomers 10 % sooner |
 | Jardins (green) | garden, bench, fountain | 0.05 lesson a minute for each home lived in (1 at most) |
 | Artisans (brick) | 3 workshops | these workshops 10 % faster |
 
@@ -102,7 +102,7 @@ without work like a workshop. Open: someone at work there, a paved street beside
 | Kiosque | 0.25 free lesson a minute |
 | Théâtre | 5 bread into the reserves every 3 min |
 
-The viaduct (age 7) asks a feast (`fete`: 42): once its three stages are paid, each trade open gives one point
+The antenna (age 6) asks a feast (`fete`: 42): once its three stages are paid, each trade open gives one point
 a minute; at 42 it opens. With the three trades: 14 min. With one: 42 min. With none it still ends (half a point a minute,
 84 min): nobody is ever stuck. The window lists the three shops and what each still needs.
 
@@ -119,7 +119,7 @@ One newcomer each 15 s while there is bread; a new house (10 planks) when all ar
 | Bourg | 32 |
 | Ville | 64 |
 
-It sends goods with the links of the map (porters, cart, boat) and takes planks and bread the same way.
+It sends goods with the links of the map (porters, cart) and takes planks and bread the same way.
 The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.
 
 ### The place of a second town (nothing saved: a function of its land, homes and rank)

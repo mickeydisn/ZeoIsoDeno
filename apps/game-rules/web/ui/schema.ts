@@ -268,7 +268,7 @@ const LABELS: Record<string, string> = {
   beds: "Beds", relics: "Relics", parts: "Parts", neighbours: "Neighbours", links: "Links",
   townLevels: "Town levels", levelCosts: "Level costs", difficulties: "Difficulties", skills: "Skills", weather: "Weather",
   biomes: "Biomes", planets: "Planets", orders: "Orders", settings: "Settings", texts: "Texts", type: "Type",
-  isoGame: "ISO game only", highBridge: "High bridge", canal: "Canal", viaduct: "Great viaduct", quests: "Water and beacon quests",
+  isoGame: "ISO game only", highBridge: "High bridge", canal: "Canal", quests: "Water and beacon quests",
   after: "Comes after objective", transport: "Only with town transport", wideAge: "Wide canals from age", deck: "Deck height (levels)",
 };
 

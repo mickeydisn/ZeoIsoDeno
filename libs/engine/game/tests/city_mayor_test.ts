@@ -77,7 +77,7 @@ Deno.test("on orders: only what is open is offered, he waits for the order, and 
   assertEquals(g.s.inventory, bag);
 });
 
-Deno.test("alone: he reaches the size of the city and stops; saved in the middle, he goes on; no tick changes the state it was given", () => {
+Deno.test("alone: he goes on to the size of the city, or until no plot is left, and says so; saved in the middle, he goes on; no tick changes the state it was given", () => {
   const g = mayorGame();
   g.act({ type: "mayor", mode: "auto" });
   g.pass(400, () => g.s.mayor!.phase === "road" && !!g.s.roadWorks && quarters(g.s).length === 1);
@@ -90,11 +90,15 @@ Deno.test("alone: he reaches the size of the city and stops; saved in the middle
     assertEquals(s, copy);
     g.pass(1);
   }
-  g.pass(3000, () => g.s.mayor!.rest === "size" && g.s.mayor!.phase === "idle");
-  assertEquals([quarters(g.s).length, mayorView(g.s, rules)!.line], [CITY, "La ville a atteint sa taille."]);
+  g.pass(3000, () => !!g.s.mayor!.rest && g.s.mayor!.phase === "idle");
+  const count = quarters(g.s).length, { rest } = g.s.mayor!;
+  assert(count === CITY ? rest === "size" : count < CITY && rest === "room", `${count} quarters, ${rest}`);
+  assertEquals(mayorView(g.s, rules)!.line, rest === "size" ? "La ville a atteint sa taille." : "Il ne trouve plus de place pour agrandir la ville.");
+  // short of the size: the plan has nothing left, whatever was refused
+  if (rest === "room") assertEquals(choose(cityNow({ ...g.s, mayor: { ...g.s.mayor!, rest: undefined } }, rules, g.land.view)!), []);
   assertEquals([joined(g.s).size, quarters(g.s).filter((p) => !linked(g, p)).length], [laid(g.s).length, 0]);
   g.pass(100);
-  assertEquals(quarters(g.s).length, CITY);
+  assertEquals(quarters(g.s).length, count);
   // nothing on the water nor on a seam
   const spots = [...laid(g.s).filter((k) => !g.s.bridges[k]), ...quarters(g.s).flatMap((p) => p.cells.map((c) => `${c.x},${c.y}`))].map((k) => k.split(",").map(Number));
   assertEquals(spots.filter(([x, y]) => g.land.wetTile(x, y) || g.land.view.amount!(x, y) !== undefined), []);

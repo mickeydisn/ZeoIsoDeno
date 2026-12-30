@@ -41,8 +41,6 @@ export class Walk {
   wading = false;
   /** Quarter turns of the view: the keys follow the screen. */
   turn = 0;
-  /** Aboard: on the water only, at this pace. */
-  boat: number | null = null;
   private keys = new Set<string>();
   /** Led by somebody else in this frame (the mayor). */
   private led = false;
@@ -85,8 +83,8 @@ export class Walk {
     this.running = k.has("ShiftLeft") || k.has("ShiftRight");
     // the screen's up is +x and +y together, its right +x and -y
     const len = Math.hypot(up, side), [dx, dy] = turnPoint(-this.turn, (up + side) * HALF / len, (up - side) * HALF / len);
-    this.wading = this.boat === null && this.wet(this.pos.x, this.pos.y);
-    const step = SPEED * dt * (this.boat ?? this.pace * (this.running ? RUN : 1) * (this.wading ? WADE : 1));
+    this.wading = this.wet(this.pos.x, this.pos.y);
+    const step = SPEED * dt * this.pace * (this.running ? RUN : 1) * (this.wading ? WADE : 1);
     this.dir = dirOf(dx, dy);
     this.moving = this.go(dx * step, dy * step) || this.go(dx * step, 0) || this.go(0, dy * step) ||
       // face to face with a trunk: round it, by the side that is free
@@ -105,9 +103,9 @@ export class Walk {
     const { x, z: y } = pushOut(this.ground.solids(this.pos.x, this.pos.y), this.pos.x + dx, this.pos.y + dy, BODY);
     if (Math.hypot(x - this.pos.x, y - this.pos.y) < Math.hypot(dx, dy) * 0.25) return false;
     const wet = this.wet(x, y);
-    if (this.boat !== null ? !wet : wet && !this.shallow(x, y)) return false;
+    if (wet && !this.shallow(x, y)) return false;
     const rise = this.ground.level(Math.floor(x), Math.floor(y)) - this.ground.level(Math.floor(this.pos.x), Math.floor(this.pos.y));
-    if (this.boat === null && rise > STEP) return false;
+    if (rise > STEP) return false;
     this.pos.x = x;
     this.pos.y = y;
     return true;

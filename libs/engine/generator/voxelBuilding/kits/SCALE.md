@@ -12,9 +12,6 @@ high to see the street, give it fewer storeys (3 and a mansard).
 | street lamp / bench / table | 2.3 / 0.45 / 0.5 | 1.38 / 0.27 / 0.30 |
 | horse head / carriage | 1.05 / 1.5 | 0.63 / 0.90 |
 | street tree / forest tree | 3 to 4 / 4 to 6 | 1.8 to 2.4 / 2.4 to 3.6 |
-| rail gauge / platform | 0.8 / 0.35 | 0.48 / 0.21 |
-| wagon top / length | 1.7 / 4 | 1.02 / 2.4 |
-| engine chimney top / length | 2.3 / 5.5 | 1.38 / 3.3 |
 | capsule | 2 | 1.2 |
 | works | a door and a ladder at true size on each | |
 | boats | a man stands on deck | |

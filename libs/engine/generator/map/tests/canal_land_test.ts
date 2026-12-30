@@ -25,7 +25,7 @@ Deno.test("canals from the rivers of 3 maps, 8 tiles inland", () => {
       const canals = Object.fromEntries(plan.dug.map((t) => [`${t.x},${t.y}`, t.to])), earth = Object.fromEntries(plan.banks.map((t) => [`${t.x},${t.y}`, t.to!]));
       const before = dry.map((t) => land.lvlAt(t.x, t.y)), changed = land.sync({ earth, canals });
       assert(dry.every((t) => changed.some((c) => c.x === t.x && c.y === t.y)), "every tile dug is drawn again");
-      assertEquals([land.view.navigable!(line).length, land.view.water!(line).length], [8, 8]);
+      assertEquals(land.view.water!(line).length, 8);
       assert(dry.every((t) => land.lvlAt(t.x, t.y) === plan.level && land.blocked([t]) !== null));
       // the rules read the canals of the state, not of the land shown
       assert(!land.gradeLand(s).water(dry[0].x, dry[0].y));

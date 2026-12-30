@@ -29,7 +29,6 @@ function pageOf(shown: () => GameState): WorldView {
   const water = (tiles: Point[]) => tiles.filter((t) => wet(t.x) || shown().canals?.[`${t.x},${t.y}`] !== undefined);
   return {
     water,
-    navigable: water,
     grade: (kind, tiles, s, o) => gradeLine(kind, tiles, gradeLandOf(s, river), o),
     canal: (tiles, s, on) => on ? planCanal(tiles, s, landOf(s)) : planFill(tiles, s, landOf),
   };

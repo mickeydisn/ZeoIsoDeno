@@ -565,6 +565,5 @@ export class GameLand {
     amount: (x, y) => this.oreAt(x, y),
     blocked: (cells) => this.blocked(cells),
     water: (tiles) => tiles.filter((t) => !this.groundOf([t]).dry),
-    navigable: (tiles) => tiles.filter((t) => this.wetTile(t.x, t.y)),
   };
 }

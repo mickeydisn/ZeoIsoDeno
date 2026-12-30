@@ -77,10 +77,6 @@ export function familyOf(b: BuildDef, builds: readonly BuildDef[]): FamilyId {
   return works.some((w) => w.role === "nursery") ? "harvest" : "craft";
 }
 
-const PORTS = ["port", "caravanserai", "station", "airport"];
-/** A shipyard is written as decor, but it is a place to work: one alone, on the water. */
-const isDecor = (b: BuildDef): boolean => b.role === "decor" && !(b.needWater && b.max !== undefined);
-
 /** How a lamp lights, in two words: how far, and how warm. */
 export function lightSays({ radius, color }: NonNullable<BuildDef["light"]>): string {
   const [r, , b] = [1, 3, 5].map((i) => parseInt((color ?? "#ffc27a").slice(i, i + 2), 16));
@@ -91,7 +87,7 @@ export function lightSays({ radius, color }: NonNullable<BuildDef["light"]>): st
 export function groupOf(b: BuildDef): GroupId {
   if (b.role === "totem") return "monument";
   if (b.power?.gives || b.pole || b.boost) return "power";
-  if (b.role === "relay" || b.arm || b.role === "launchpad" || PORTS.includes(b.id) || (b.role === "decor" && !isDecor(b))) return "move";
+  if (b.role === "relay" || b.arm || b.role === "launchpad" || b.id === "caravanserai") return "move";
   if (b.role === "depot") return "store";
   if (b.role === "home" || b.role === "house" || b.houses) return "home";
   if (b.role === "post" || b.role === "nursery" || b.extractor || b.workshop?.in.length === 0) return "gather";
@@ -138,7 +134,7 @@ export function buildModel(s: GameState, rules: Rules, list: { now: readonly Bui
       const f = families.find((x) => x.id === familyOf(b, rules.builds))!;
       return void (c ? f.later.push(c) : f.open.push(b));
     }
-    const tab = isDecor(b) ? "decor" : covered(b, !!c) ? "unit" : "special";
+    const tab = b.role === "decor" ? "decor" : covered(b, !!c) ? "unit" : "special";
     const id = tab === "decor" ? b.deco ?? "thing" : tab === "unit" ? unitGroup(b) : special(b);
     let g = groups[tab].get(id);
     if (!g) groups[tab].set(id, g = { id, label: { ...GROUPS, ...DECO }[id], open: [], later: [] });

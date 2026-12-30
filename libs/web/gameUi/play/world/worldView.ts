@@ -21,6 +21,5 @@ export function worldViewOf(land: SceneLand): WorldView {
     // the water tiles: a path becomes a log bridge there (the `path` rule counts them)
     water: (tiles) => tiles.filter((t) => land.dryTiles([t]) === false),
     amount: (x, y) => land.oreAt(x, y),
-    navigable: (tiles) => tiles.filter((t) => land.wetTile(t.x, t.y)),
   };
 }

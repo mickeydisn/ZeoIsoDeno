@@ -24,9 +24,9 @@ link or research → the flow starts → a new thing opens. First machine that w
 | 4 stone city | glass, steel, books | windmill | wide carts | book | observatory | nozzle |
 | 5 caravans | compass, crates, preserves | windmill | caravan and barge to the neighbours | chart | lighthouse | - |
 | 6 machines | gears, pipes, boilers | steam (coal) | mine rail | blueprint | great forge | solar panel |
-| 7 railway | rails, locomotive, cans | steam | train between towns | dispatch | viaduct | flight computer |
-| 8 signal | wire, dynamo, crystal, radio | electricity | electric rail | tape | antenna | navigation core |
-| 9 today | oil, plastic, circuits, alloys | power grid, solar | conveyor belt, robots, plane | data chip | launch pad | (all repaired) |
+| 7 railway | rails, locomotive, cans | steam | monorail | dispatch | - | flight computer |
+| 8 signal | wire, dynamo, crystal, radio | electricity | - | tape | antenna | navigation core |
+| 9 today | oil, plastic, circuits, alloys | power grid, solar | conveyor belt, robots | data chip | launch pad | (all repaired) |
 
 Each age: 5 to 8 items, 6 to 9 buildings, 6 to 8 researches, objectives on the three lines (minute, long, phase),
 one optional order of the capsule, one danger that slows down and never destroys. 25 to 45 minutes per age.
@@ -36,7 +36,7 @@ one optional order of the capsule, one danger that slows down and never destroys
 | System | Rule in one line | Module |
 |---|---|---|
 | Power | a generator gives units while it has fuel; a building that needs power works at `supply / demand` (1 at most); buildings share a grid through paths (steam) or poles (electricity) | `power.ts` |
-| Path kinds | every kind (dirt, planks, cobbles, rail, belt) has a cost, a speed and a load factor; a **belt** carries by itself from an output to an input, with no citizen | `paths` rules, `belts.ts` |
+| Path kinds | every kind (dirt, planks, cobbles, belt) has a cost, a speed and a load factor; a **belt** carries by itself from an output to an input, with no citizen | `paths` rules, `belts.ts` |
 | Capsule parts | a part waits in a wreck far from the camp, found when its area is revealed, brought back damaged, repaired with the chain of its age | `parts.ts` |
 | Ending | the launch pad built + every part repaired + fuel + rations → `launch` → countdown → `state.ended` with the figures of the game; the game may go on | `ending.ts` |
 | Difficulty | easy, normal, hard, very hard: multipliers on costs, hunger, winter; chosen at the start, kept in the save; nothing hidden, no luck to win | `difficulty.ts` |
@@ -47,8 +47,8 @@ one optional order of the capsule, one danger that slows down and never destroys
 | Mines | an empty mine says so, and may become a depot, a pond or a garden | `reconvert` in `upgrade.ts` |
 | Fog | the map opens by age, by scouts (watchtower) and by radio; nothing is lost in the fog | `fog.ts` |
 | Neighbours | villages on the map: they ask, they trade, some people move in; never a war | `neighbours.ts` |
-| Towns and links | from age 5 a second town is founded elsewhere; it grows only when a link brings what it needs. A link has a kind (porters, horse cart, boat, train, plane) with a cost by distance and a flow per minute | `towns.ts` |
-| Boats | a boat link sails on water only; the page shows one to three boats that wait at the quays (look by age and load), and none when a bridge cuts the way. The player takes a raft (age 1), canoe (2), fishing boat (3) or sailing ship (5) from any shore with the V key | `waterway.ts`, `sailing.ts` |
+| Towns and links | from age 5 a second town is founded elsewhere; it grows only when a link brings what it needs. A link has a kind (porters, horse cart) with a cost by distance and a flow per minute | `towns.ts` |
+| Boats | a fishing hut sends its boat out on water; none goes when a bridge cuts the way | `waterway.ts`, `boatWays.ts` |
 | Visits | every 4 minutes someone waits 3 minutes: a citizen's wish (a feast), a merchant, a traveller's gift. Always optional, nothing is lost | `visits.ts` |
 | To do | one line always on screen: a picture, a verb, a count, the key; it works back from the next goal, a click shows the place; a stopped building says why and how to repair | `libs/web/gameUi/todo.ts` |
 | Moments | first hut, 10/25/50/100 people, new age, a feast: a short banner with pictures | `libs/web/gameUi/moments.ts` |

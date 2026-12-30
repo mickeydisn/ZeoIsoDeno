@@ -54,7 +54,6 @@ Deno.test("a line drawn on the water alone, or on dry land alone", () => {
 const rules: Rules = { ...R, settings: { ...R.settings, highBridge: { needs: "pont", cost: [{ id: "stone", n: 2 }] } } };
 const view: WorldView = {
   water: (tiles) => tiles.filter((t) => wet(t.x)),
-  navigable: (tiles) => tiles.filter((t) => wet(t.x)),
   grade: (kind, tiles, s, o) => gradeLine(kind, tiles, gradeLandOf(s, river), o),
 };
 function start(): GameState {

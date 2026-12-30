@@ -36,8 +36,3 @@ Deno.test("copper and bread are cut too; bread's new half is its first one", () 
   assertEquals(s.kept, { pain: { scroll: 8 } });
   assert(unlock("pain").needs!.includes("cueillette_ble"));
 });
-
-Deno.test("a save that names wagons gets locomotive, with the amounts of both added", () => {
-  const s = parse(JSON.stringify({ ...JSON.parse(serialize(newGame(rules))), unlocks: ["wagons"], studies: ["wagons", "pont"], research: { unlock: "wagons", fed: { bark: 1 }, acc: 0 }, kept: { wagons: { bark: 2 }, locomotive: { bark: 3, soot: 1 } } })).state!;
-  assertEquals([s.unlocks, s.studies, s.research!.unlock, s.kept], [["locomotive"], ["locomotive", "pont"], "locomotive", { locomotive: { bark: 5, soot: 1 } }]);
-});
