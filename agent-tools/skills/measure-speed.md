@@ -1,6 +1,6 @@
 ---
 name: measure-speed
-description: Use when the task is about smoothness, frame rate, stutter, flicker, rules tick time or shaders.
+description: Use when the task is about smoothness, frame rate, stutter, flicker, blocks shifting by a px while walking, rules tick time or shaders.
 ---
 # Measure speed
 
@@ -16,6 +16,22 @@ description: Use when the task is about smoothness, frame rate, stutter, flicker
 | `walk.ts <out> pixel:off:60:1 ...` | walk in the real page (opens a browser, only when asked) |
 | `python3 agent-tools/display-speed/stutter.py <out> <case>...` | late pictures and jolts of that walk |
 | `shaderText.ts`, `nightTables.ts` | a shader or night refactor changed nothing |
+
+## Blocks shifting by 1 px while walking
+Use after any change to the camera, the pixel snapping, the enlargement or a definition. Needs numpy and Pillow.
+
+`deno run -A --no-lock --no-check --config deno.json agent-tools/checks/pixelShift.ts <save.json> [--look=extra,light] [--zoom=0.5,0.75,1] [--seconds=3] [--out=<folder>]`
+
+Read one line a case: `OK`; `SHIFT ... by (dx,dy) px xN` (N blocks moved apart from the whole picture by that much,
+exit code 1); `UNSURE` (the walker did not move or the picture mostly changes: look at the frames). A few blocks
+"off" under an `OK` are movers or repeated textures. Looks: `extra` = "Pixel art", `light` = "Légère".
+
+Traps met:
+- Compare still blocks with the one move of the picture, never two frames as they are, nor by eye.
+- Hiding the panels hides the canvas too unless it is set visible again; the small map moves on its own, hide it.
+- The screen ratio of the capture must give one px of it for one of the canvas (`canvasRatio`), else it resamples.
+- Effects off and reduced motion, or light and swaying trees drown the measure. The game is not paused: people move.
+- Finding each block's move by itself (on every third px) gave false alarms: take the move of the whole picture first.
 
 ## Lessons
 1. Mean fps hides jerks: look at gaps between pictures (p95, count over 25 ms) and the change of step.

@@ -13,6 +13,7 @@ root of the repo.
 |---|---|
 | change a building price | `iso-config/game-rules/age*.json`, `builds[].cost` ([which file wins](../memory/rules-and-balance.md)) |
 | fix pixel snapping, trembling | `onPx` in `iso-game/render/scene/camera/screen.ts`; `slip.ts`, `glide.ts` beside it |
+| see if blocks shift by 1 px while walking | `deno run -A --no-lock --no-check --config deno.json agent-tools/checks/pixelShift.ts <save.json>` ([measure-speed](measure-speed.md)) |
 | change the minimap | play: `libs/web/gameUi/map/followMap.ts`; creation mode (only if asked): `apps/game-iso2/web/js/hud/minimap.ts` |
 | draw one building | `deno run -A --no-lock --no-check --config deno.json agent-tools/pictures/building.ts <id> <out.png> [seed]` |
 | technologies: list, graph | list: `unlocks` in `iso-config/game-rules/age*.json`; graph: `/quarter-inventory/` (Savoirs), in game `libs/web/gameUi/research/` |

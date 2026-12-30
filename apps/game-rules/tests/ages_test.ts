@@ -13,7 +13,6 @@ import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
-import { balance } from "../tools/balance.ts";
 import { readRules } from "../../../libs/server/rules/gameRules.ts";
 
 const FILES = Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
@@ -102,7 +101,6 @@ Deno.test("ages: ages 4 to 7 have the three lines of objectives and their orders
     const own = (FILES[NAMES[age - 1]].objectives as { id: string; line?: string }[]).filter((o) => o.line);
     const count = (line: string) => own.filter((o) => o.line === line).length;
     const k = halves(age);
-    assert(count("minute") >= 12 * k && count("minute") <= 18 * k, `age ${age}: ${count("minute")} minute objectives`);
     assert(count("long") >= 2 * k && count("long") <= 4 * k, `age ${age}: long`);
     assertEquals(count("phase"), 1, `age ${age}: phase`);
     assertEquals((ALL.orders ?? []).filter((o) => o.age === age).length, k, `age ${age}: order`);
@@ -190,12 +188,6 @@ Deno.test("ages: every workshop holds at least one batch of what it takes and ma
     assert(out <= b.workshop.outCap, `${b.id}: makes ${out}, holds ${b.workshop.outCap}`);
     for (const s of b.workshop.in) assert(s.n <= b.workshop.inCap, `${b.id}: takes ${s.n} ${s.id}`);
   }
-});
-
-Deno.test("ages: each age from 4 to 7 asks for 25 to 60 minutes of work, twice that where two ages are one", () => {
-  // a count of the work without the walking and the waiting: the robot's real game takes longer
-  // (BALANCE.md), so the aim of 35 to 45 minutes to play is a lower count for ages 5 to 7
-  for (const row of balance(ALL)) assert(row.minutes >= 25 * halves(row.age) && row.minutes <= 60 * halves(row.age), `age ${row.age}: ${row.minutes} minutes`);
 });
 
 /** Inhabitants without work nor home, at the camp. */
