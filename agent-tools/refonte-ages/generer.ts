@@ -38,7 +38,7 @@ const ic = (i: string) => icon(i) ? `<img class="ic" loading="lazy" src="${icon(
 const thing = (i: string) => `<span class="th">${ic(i)}${esc(nm(i))}</span>`;
 /** Many things: the pictures alone, the name under the mouse. */
 const things = (l: string[], most = 99) => l.length > 4 || l.length > 1 && most < 99 ? `<span class="many">${l.slice(0, most).map(ic).join("")}${l.length > most ? `<small>+${l.length - most}</small>` : ""}</span>` : l.map(thing).join(" ");
-const pic = (src?: string, t = "") => src ? `<a href="../${src}" target="_blank" title="${esc(t)}"><img loading="lazy" src="../${src}" alt="${esc(t)}"></a>` : `<span class="mut">sans image</span>`;
+const pic = (src?: string, t = "") => src ? `<a href="../${src}" target="_blank" title="${esc(t)}"><img loading="lazy" src="../${src}" alt="${esc(t)}"></a>` : `<span class="mut">${esc(t) || "sans image"}</span>`;
 const badge = (a: number, t = `âge ${a}`) => `<b class="b" style="background:${col(a)}">${t}</b>`;
 const table = (head: string[], rows: [number, ...unknown[]][]) => rows.length ? `<div class="scroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(([a, ...c]) => `<tr${a ? ` data-a="${a}" style="--c:${col(a)}" class="aged"` : ""}>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p class="mut">Rien à cet âge.</p>`;
 const stacks = (l: any[] = [], k = 1) => l.map((s) => `<span class="th">${ic(s.id)}${Math.max(1, Math.round(s.n * k))} ${esc(nm(s.id))}</span>`).join(" ") || "gratuit";

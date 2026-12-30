@@ -8,7 +8,7 @@
   "effet": "2 places pour chercher (savoir 1)",
   "etat": "existe",
   "regle": "grow_research5/elder",
-  "image": "equilibre-images/q-grow_research5-elder.png"
+  "image": ""
  },
  {
   "ref": "SAV1-02",
@@ -19,7 +19,7 @@
   "effet": "Fiole d'ocre : 120 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/niche",
-  "image": "equilibre-images/q-grow_research5-niche.png"
+  "image": ""
  },
  {
   "ref": "SAV1-03",
@@ -30,7 +30,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research5/hides",
-  "image": "equilibre-images/q-grow_research5-hides.png"
+  "image": ""
  },
  {
   "ref": "SAV1-04",
@@ -52,7 +52,7 @@
   "effet": "produit : Fiole d'ocre",
   "etat": "existe",
   "regle": "grow_research5/rack",
-  "image": "equilibre-images/q-grow_research5-rack.png"
+  "image": ""
  },
  {
   "ref": "SAV1-06",
@@ -63,7 +63,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_research5/thing1",
-  "image": "equilibre-images/q-grow_research5-thing1.png"
+  "image": ""
  },
  {
   "ref": "SAV1-07",
@@ -74,7 +74,7 @@
   "effet": "points de trajectoire pour la fusée ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/stars",
-  "image": "equilibre-images/q-grow_research5-stars.png"
+  "image": ""
  },
  {
   "ref": "SAV1-08",
@@ -85,7 +85,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_research1/core1",
-  "image": "equilibre-images/q-grow_research1-core1.png"
+  "image": ""
  },
  {
   "ref": "SAV1-09",
@@ -96,7 +96,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 6 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research1/circle",
-  "image": "equilibre-images/q-grow_research1-circle.png"
+  "image": ""
  },
  {
   "ref": "ATE1-01",
@@ -107,7 +107,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_craft3/worker",
-  "image": "equilibre-images/q-grow_craft3-worker.png"
+  "image": ""
  },
  {
   "ref": "ATE1-02",
@@ -118,7 +118,7 @@
   "effet": "Foyer de cuisson ; 3 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft6/hearth1",
-  "image": "equilibre-images/q-grow_craft6-hearth1.png"
+  "image": ""
  },
  {
   "ref": "ATE1-03",
@@ -129,7 +129,7 @@
   "effet": "Pierre plate",
   "etat": "existe",
   "regle": "grow_craft6/slab1",
-  "image": "equilibre-images/q-grow_craft6-slab1.png"
+  "image": ""
  },
  {
   "ref": "ATE1-04",
@@ -140,7 +140,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_craft1/school1",
-  "image": "equilibre-images/q-grow_craft1-school1.png"
+  "image": ""
  },
  {
   "ref": "ATE1-05",
@@ -151,7 +151,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft1/core1",
-  "image": "equilibre-images/q-grow_craft1-core1.png"
+  "image": ""
  },
  {
   "ref": "ATE1-06",
@@ -162,7 +162,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_craft1/yard",
-  "image": "equilibre-images/q-grow_craft1-patio1.png"
+  "image": ""
  },
  {
   "ref": "REC1-01",
@@ -173,7 +173,7 @@
   "effet": "récolte : Bois",
   "etat": "existe",
   "regle": "grow_harvest1/wood",
-  "image": "equilibre-images/q-grow_harvest1-gatherer.png"
+  "image": ""
  },
  {
   "ref": "REC1-02",
@@ -184,7 +184,7 @@
   "effet": "récolte : Pierre",
   "etat": "existe",
   "regle": "grow_harvest1/stone",
-  "image": "equilibre-images/q-grow_harvest1-stonepicker.png"
+  "image": ""
  },
  {
   "ref": "REC1-03",
@@ -195,7 +195,7 @@
   "effet": "récolte : Viande",
   "etat": "existe",
   "regle": "grow_harvest1/hunt",
-  "image": "equilibre-images/q-grow_harvest1-hunter.png"
+  "image": ""
  },
  {
   "ref": "REC1-04",
@@ -206,7 +206,7 @@
   "effet": "récolte : Fibres",
   "etat": "existe",
   "regle": "grow_harvest1/fibre",
-  "image": "equilibre-images/q-grow_harvest1-fibrepicker.png"
+  "image": ""
  },
  {
   "ref": "REC1-05",
@@ -217,7 +217,7 @@
   "effet": "récolte : Lin",
   "etat": "existe",
   "regle": "grow_harvest1/flax",
-  "image": "equilibre-images/q-grow_harvest1-flaxpicker.png"
+  "image": ""
  },
  {
   "ref": "REC1-06",
@@ -228,7 +228,7 @@
   "effet": "récolte : Racines et champignons",
   "etat": "existe",
   "regle": "grow_harvest1/roots",
-  "image": "equilibre-images/q-grow_harvest1-rootpicker.png"
+  "image": ""
  },
  {
   "ref": "REC1-07",
@@ -239,7 +239,7 @@
   "effet": "récolte : Peau",
   "etat": "existe",
   "regle": "grow_harvest1/trap",
-  "image": "equilibre-images/q-grow_harvest1-trapper.png"
+  "image": ""
  },
  {
   "ref": "REC1-08",
@@ -261,7 +261,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_harvest1/worker",
-  "image": "equilibre-images/q-grow_harvest1-worker.png"
+  "image": ""
  },
  {
   "ref": "FER1-01",
@@ -272,7 +272,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_farm2/yard",
-  "image": "equilibre-images/q-grow_farm2-patio2.png"
+  "image": ""
  },
  {
   "ref": "STO1-01",
@@ -283,7 +283,7 @@
   "effet": "Planche, Sciure, Pierre taillée, Gravier, Argile, Brique, Cendre, Charbon, Charbon de bois, Minerai de fer, Lingot de fer, Résine, Goudron, Graines d'arbre, Toile, Laine, Cuir, Pot d'argile, Lampe à huile, Charnière, Hache de fer, Pioche de fer, Faucille de fer, Pelle de fer, Râteau, Pinceau : 180 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/reserve",
-  "image": "equilibre-images/q-grow_store4-reserve.png"
+  "image": ""
  },
  {
   "ref": "STO1-02",
@@ -294,7 +294,7 @@
   "effet": "Bois, Pierre, Fibres, Lin, Corde, Chaume, Piquet, Clous, Peau : 120 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/stock",
-  "image": "equilibre-images/q-grow_store4-stock.png"
+  "image": ""
  },
  {
   "ref": "STO1-03",
@@ -305,7 +305,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_store4/bench",
-  "image": "equilibre-images/q-grow_store4-bench.png"
+  "image": ""
  },
  {
   "ref": "STO1-04",
@@ -316,7 +316,7 @@
   "effet": "3 places pour se reposer",
   "etat": "existe",
   "regle": "grow_store1/well",
-  "image": "equilibre-images/q-grow_store1-well.png"
+  "image": ""
  },
  {
   "ref": "STO1-05",
@@ -327,7 +327,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_store1/core1",
-  "image": "equilibre-images/q-grow_store1-core1.png"
+  "image": ""
  },
  {
   "ref": "STO1-06",
@@ -338,7 +338,7 @@
   "effet": "ouvre 5 réserves de plus ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_store1/yard",
-  "image": "equilibre-images/q-grow_store1-patio1.png"
+  "image": ""
  },
  {
   "ref": "MAI1-01",
@@ -349,7 +349,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/twin",
-  "image": "equilibre-images/q-grow_home6-twin.png"
+  "image": ""
  },
  {
   "ref": "MAI1-02",
@@ -360,7 +360,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/oval",
-  "image": "equilibre-images/q-grow_home6-oval.png"
+  "image": ""
  },
  {
   "ref": "MAI1-03",
@@ -371,7 +371,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/hut",
-  "image": "equilibre-images/q-grow_home6-hut.png"
+  "image": ""
  },
  {
   "ref": "MAI1-04",
@@ -382,7 +382,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/longhut",
-  "image": "equilibre-images/q-grow_home6-longhut.png"
+  "image": ""
  },
  {
   "ref": "MAI1-05",
@@ -393,7 +393,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/shade",
-  "image": "equilibre-images/q-grow_home6-shade.png"
+  "image": ""
  },
  {
   "ref": "MAI1-06",
@@ -404,7 +404,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_home6/thing1",
-  "image": "equilibre-images/q-grow_home6-thing1.png"
+  "image": ""
  },
  {
   "ref": "MAI1-07",
@@ -415,7 +415,7 @@
   "effet": "−10 % de nourriture mangée : ses habitants",
   "etat": "change de rôle",
   "regle": "grow_home6/patch",
-  "image": "equilibre-images/q-grow_home6-patch.png"
+  "image": ""
  },
  {
   "ref": "MAI1-08",
@@ -426,7 +426,7 @@
   "effet": "+20 % de places : Vivres",
   "etat": "change de quartier",
   "regle": "grow_store7/pit",
-  "image": "equilibre-images/q-grow_home6-pit.png"
+  "image": ""
  },
  {
   "ref": "MAI1-09",
@@ -437,7 +437,7 @@
   "effet": "+15 % de production : Plantes, Chasse et pêche",
   "etat": "change de quartier",
   "regle": "grow_harvest1/racks",
-  "image": "equilibre-images/q-grow_home6-racks.png"
+  "image": ""
  },
  {
   "ref": "MAI1-10",
@@ -448,7 +448,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home1/core1",
-  "image": "equilibre-images/q-grow_home1-core1.png"
+  "image": ""
  },
  {
   "ref": "MAI1-11",
@@ -459,7 +459,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 6 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home1/hearth",
-  "image": "equilibre-images/q-grow_home1-hearth.png"
+  "image": ""
  },
  {
   "ref": "SAV2-01",
@@ -470,7 +470,7 @@
   "effet": "2 places pour chercher (savoir 2)",
   "etat": "existe",
   "regle": "grow_research5/long",
-  "image": "equilibre-images/q-grow_research5-long.png"
+  "image": ""
  },
  {
   "ref": "SAV2-02",
@@ -481,7 +481,7 @@
   "effet": "les deux bâtiments se passent leurs objets sans porteur ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/gallery2",
-  "image": "equilibre-images/q-grow_research5-gallery2.png"
+  "image": ""
  },
  {
   "ref": "SAV2-03",
@@ -492,7 +492,7 @@
   "effet": "points de trajectoire pour la fusée ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/tower",
-  "image": "equilibre-images/q-grow_research5-tower.png"
+  "image": ""
  },
  {
   "ref": "SAV2-04",
@@ -503,7 +503,7 @@
   "effet": "Fiole de sève, Fiole de suie : 180 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/tablets",
-  "image": "equilibre-images/q-grow_research5-tablets.png"
+  "image": ""
  },
  {
   "ref": "SAV2-05",
@@ -525,7 +525,7 @@
   "effet": "produit : Fiole de sève",
   "etat": "existe",
   "regle": "grow_research5/inks",
-  "image": "equilibre-images/q-grow_research5-inks.png"
+  "image": ""
  },
  {
   "ref": "SAV2-07",
@@ -536,7 +536,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_research5/thing2",
-  "image": "equilibre-images/q-grow_research5-thing2.png"
+  "image": ""
  },
  {
   "ref": "SAV2-08",
@@ -547,7 +547,7 @@
   "effet": "3 places pour se reposer",
   "etat": "change de quartier",
   "regle": "grow_farm2/hives",
-  "image": "equilibre-images/q-grow_research5-hives.png"
+  "image": ""
  },
  {
   "ref": "SAV2-09",
@@ -558,7 +558,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_research2/core2",
-  "image": "equilibre-images/q-grow_research2-core2.png"
+  "image": ""
  },
  {
   "ref": "SAV2-10",
@@ -569,7 +569,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research2/garden",
-  "image": "equilibre-images/q-grow_research2-garden.png"
+  "image": ""
  },
  {
   "ref": "ATE2-01",
@@ -580,7 +580,7 @@
   "effet": "produit : Lingot de fer",
   "etat": "existe",
   "regle": "grow_craft6/smelter2",
-  "image": "equilibre-images/q-grow_craft6-smelter2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-02",
@@ -591,7 +591,7 @@
   "effet": "produit : Planche, Sciure",
   "etat": "existe",
   "regle": "grow_craft6/carpenter2",
-  "image": "equilibre-images/q-grow_craft6-carpenter2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-03",
@@ -602,7 +602,7 @@
   "effet": "produit : Corde",
   "etat": "existe",
   "regle": "grow_craft6/ropewalk2",
-  "image": "equilibre-images/q-grow_craft6-ropewalk2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-04",
@@ -613,7 +613,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_craft2/engraver",
-  "image": "equilibre-images/q-grow_craft2-engraver.png"
+  "image": ""
  },
  {
   "ref": "ATE2-05",
@@ -624,7 +624,7 @@
   "effet": "produit : Goudron",
   "etat": "existe",
   "regle": "grow_craft6/tarpit2",
-  "image": "equilibre-images/q-grow_craft6-tarpit2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-06",
@@ -635,7 +635,7 @@
   "effet": "produit : Brique, Cendre",
   "etat": "existe",
   "regle": "grow_craft6/kiln2",
-  "image": "equilibre-images/q-grow_craft6-kiln2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-08",
@@ -646,7 +646,7 @@
   "effet": "produit : Toile",
   "etat": "existe",
   "regle": "grow_craft6/loom2",
-  "image": "equilibre-images/q-grow_craft6-loom2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-09",
@@ -657,7 +657,7 @@
   "effet": "produit : Fiole de suie",
   "etat": "existe",
   "regle": "grow_craft6/grinder2",
-  "image": "equilibre-images/q-grow_craft6-grinder2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-10",
@@ -668,7 +668,7 @@
   "effet": "produit : Pierre taillée",
   "etat": "existe",
   "regle": "grow_craft6/stonecutter2",
-  "image": "equilibre-images/q-grow_craft6-stonecutter2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-11",
@@ -679,7 +679,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft2/core2",
-  "image": "equilibre-images/q-grow_craft2-core2.png"
+  "image": ""
  },
  {
   "ref": "ATE2-12",
@@ -690,7 +690,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_craft2/yard",
-  "image": "equilibre-images/q-grow_craft2-patio2.png"
+  "image": ""
  },
  {
   "ref": "REC2-01",
@@ -701,7 +701,7 @@
   "effet": "sème : Graines d'arbre",
   "etat": "existe",
   "regle": "grow_harvest1/nursery",
-  "image": "equilibre-images/q-grow_harvest1-nursery.png"
+  "image": ""
  },
  {
   "ref": "REC2-02",
@@ -723,7 +723,7 @@
   "effet": "sème : Graines d'arbre",
   "etat": "existe",
   "regle": "grow_harvest1/pine_nursery",
-  "image": "equilibre-images/q-grow_harvest1-nursery.png"
+  "image": ""
  },
  {
   "ref": "REC2-04",
@@ -756,7 +756,7 @@
   "effet": "terrain pour la pépinière",
   "etat": "existe",
   "regle": "grow_harvest1/grove",
-  "image": "equilibre-images/q-grow_harvest1-woodlot.png"
+  "image": ""
  },
  {
   "ref": "FER2-01",
@@ -767,7 +767,7 @@
   "effet": "produit : Lait, Peau",
   "etat": "existe",
   "regle": "grow_farm2/goat",
-  "image": "equilibre-images/q-grow_farm2-goat.png"
+  "image": ""
  },
  {
   "ref": "FER2-02",
@@ -778,7 +778,7 @@
   "effet": "Foyer de cuisson ; 3 places pour se reposer",
   "etat": "existe",
   "regle": "grow_farm2/kitchen",
-  "image": "equilibre-images/q-grow_farm2-kitchen.png"
+  "image": ""
  },
  {
   "ref": "FER2-03",
@@ -789,7 +789,7 @@
   "effet": "élève les chevaux",
   "etat": "existe",
   "regle": "grow_farm2/stable",
-  "image": "equilibre-images/q-grow_farm2-stable.png"
+  "image": ""
  },
  {
   "ref": "FER2-04",
@@ -800,7 +800,7 @@
   "effet": "produit : Viande fumée",
   "etat": "existe",
   "regle": "grow_farm2/smokehouse",
-  "image": "equilibre-images/q-grow_farm2-smokehouse.png"
+  "image": ""
  },
  {
   "ref": "FER2-05",
@@ -822,7 +822,7 @@
   "effet": "récolte : Blé",
   "etat": "existe",
   "regle": "grow_farm2/reaper",
-  "image": "equilibre-images/q-grow_farm2-reaper.png"
+  "image": ""
  },
  {
   "ref": "FER2-07",
@@ -833,7 +833,7 @@
   "effet": "produit : Laine",
   "etat": "existe",
   "regle": "grow_farm2/sheep",
-  "image": "equilibre-images/q-grow_farm2-sheep.png"
+  "image": ""
  },
  {
   "ref": "FER2-08",
@@ -844,7 +844,7 @@
   "effet": "produit : Oeuf",
   "etat": "existe",
   "regle": "grow_farm2/henhouse",
-  "image": "equilibre-images/q-grow_farm2-henhouse.png"
+  "image": ""
  },
  {
   "ref": "FER2-09",
@@ -855,7 +855,7 @@
   "effet": "aucune règle ne le pose",
   "etat": "dessin à remettre",
   "regle": "grow_farm2/sower",
-  "image": "equilibre-images/q-grow_farm2-sower.png"
+  "image": ""
  },
  {
   "ref": "FER2-10",
@@ -888,7 +888,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_farm2/worker",
-  "image": "equilibre-images/q-grow_farm2-worker.png"
+  "image": ""
  },
  {
   "ref": "FER2-13",
@@ -899,7 +899,7 @@
   "effet": "3 places pour se reposer",
   "etat": "existe",
   "regle": "grow_farm2/garden",
-  "image": "equilibre-images/q-grow_farm2-garden.png"
+  "image": ""
  },
  {
   "ref": "FER2-14",
@@ -910,7 +910,7 @@
   "effet": "aucune règle ne le pose",
   "etat": "dessin à remettre",
   "regle": "grow_farm2/posy",
-  "image": "equilibre-images/q-grow_farm2-posy.png"
+  "image": ""
  },
  {
   "ref": "FER2-15",
@@ -921,7 +921,7 @@
   "effet": "sème : Blé",
   "etat": "existe",
   "regle": "grow_farm2/field",
-  "image": "equilibre-images/q-grow_farm2-field.png"
+  "image": ""
  },
  {
   "ref": "STO2-01",
@@ -932,7 +932,7 @@
   "effet": "Poisson, Poisson cuit, Poisson fumé, Viande fumée, Blé, Lait, Oeuf, Pain : 300 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/granary",
-  "image": "equilibre-images/q-grow_store4-granary.png"
+  "image": ""
  },
  {
   "ref": "STO2-02",
@@ -976,7 +976,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_store4/lamp",
-  "image": "equilibre-images/q-grow_store4-lamp.png"
+  "image": ""
  },
  {
   "ref": "STO2-06",
@@ -987,7 +987,7 @@
   "effet": "3 places pour se reposer",
   "etat": "existe",
   "regle": "grow_store4/well",
-  "image": "equilibre-images/q-grow_store4-well.png"
+  "image": ""
  },
  {
   "ref": "STO2-07",
@@ -998,7 +998,7 @@
   "effet": "2 porteurs",
   "etat": "existe",
   "regle": "grow_store2/relay",
-  "image": "equilibre-images/q-grow_store2-relay.png"
+  "image": ""
  },
  {
   "ref": "STO2-08",
@@ -1009,7 +1009,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_store2/core2",
-  "image": "equilibre-images/q-grow_store2-core2.png"
+  "image": ""
  },
  {
   "ref": "STO2-09",
@@ -1020,7 +1020,7 @@
   "effet": "ouvre 5 réserves de plus ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_store2/yard",
-  "image": "equilibre-images/q-grow_store2-patio2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-01",
@@ -1031,7 +1031,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/cabin2",
-  "image": "equilibre-images/q-grow_home6-cabin2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-02",
@@ -1042,7 +1042,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/lodge2",
-  "image": "equilibre-images/q-grow_home6-lodge2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-03",
@@ -1053,7 +1053,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/hall2",
-  "image": "equilibre-images/q-grow_home6-hall2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-04",
@@ -1064,7 +1064,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/thing2",
-  "image": "equilibre-images/q-grow_home6-thing2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-05",
@@ -1075,7 +1075,7 @@
   "effet": "+20 % de places : Matériaux",
   "etat": "change de quartier",
   "regle": "grow_store7/shed2",
-  "image": "equilibre-images/q-grow_home6-shed2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-06",
@@ -1086,7 +1086,7 @@
   "effet": "1 place pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/orchard2",
-  "image": "equilibre-images/q-grow_home6-orchard2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-07",
@@ -1097,7 +1097,7 @@
   "effet": "1 place pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/garden2",
-  "image": "equilibre-images/q-grow_home6-garden2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-08",
@@ -1108,7 +1108,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/porch2",
-  "image": "equilibre-images/q-grow_home6-porch2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-09",
@@ -1119,7 +1119,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home2/core2",
-  "image": "equilibre-images/q-grow_home2-core2.png"
+  "image": ""
  },
  {
   "ref": "MAI2-10",
@@ -1130,7 +1130,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home2/well",
-  "image": "equilibre-images/q-grow_home2-well.png"
+  "image": ""
  },
  {
   "ref": "SAV3-01",
@@ -1141,7 +1141,7 @@
   "effet": "2 places pour chercher (savoir 3)",
   "etat": "existe",
   "regle": "grow_research5/script",
-  "image": "equilibre-images/q-grow_research5-script.png"
+  "image": ""
  },
  {
   "ref": "SAV3-02",
@@ -1152,7 +1152,7 @@
   "effet": "les deux bâtiments se passent leurs objets sans porteur ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/gallery3",
-  "image": "equilibre-images/q-grow_research5-gallery3.png"
+  "image": ""
  },
  {
   "ref": "SAV3-03",
@@ -1163,7 +1163,7 @@
   "effet": "Fiole de métal : 300 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/loft",
-  "image": "equilibre-images/q-grow_research5-loft.png"
+  "image": ""
  },
  {
   "ref": "SAV3-04",
@@ -1174,7 +1174,7 @@
   "effet": "produit : Fiole de métal",
   "etat": "existe",
   "regle": "grow_research5/alchemy",
-  "image": "equilibre-images/q-grow_research5-alchemy.png"
+  "image": ""
  },
  {
   "ref": "SAV3-05",
@@ -1185,7 +1185,7 @@
   "effet": "Fiole de métal : 720 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/library",
-  "image": "equilibre-images/q-grow_research5-library.png"
+  "image": ""
  },
  {
   "ref": "SAV3-06",
@@ -1207,7 +1207,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research5/desks",
-  "image": "equilibre-images/q-grow_research5-desks.png"
+  "image": ""
  },
  {
   "ref": "SAV3-08",
@@ -1218,7 +1218,7 @@
   "effet": "3 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/herbs",
-  "image": "equilibre-images/q-grow_research5-herbs.png"
+  "image": ""
  },
  {
   "ref": "SAV3-09",
@@ -1229,7 +1229,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_research5/thing3",
-  "image": "equilibre-images/q-grow_research5-thing3.png"
+  "image": ""
  },
  {
   "ref": "SAV3-10",
@@ -1240,7 +1240,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_research3/core3",
-  "image": "equilibre-images/q-grow_research3-core3.png"
+  "image": ""
  },
  {
   "ref": "SAV3-11",
@@ -1251,7 +1251,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research3/garth",
-  "image": "equilibre-images/q-grow_research3-garth.png"
+  "image": ""
  },
  {
   "ref": "ATE3-01",
@@ -1262,7 +1262,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_craft3/alchemist",
-  "image": "equilibre-images/q-grow_craft3-alchemist.png"
+  "image": ""
  },
  {
   "ref": "ATE3-03",
@@ -1273,7 +1273,7 @@
   "effet": "produit : Poutre",
   "etat": "existe",
   "regle": "grow_craft6/framer3",
-  "image": "equilibre-images/q-grow_craft6-framer3.png"
+  "image": ""
  },
  {
   "ref": "ATE3-04",
@@ -1284,7 +1284,7 @@
   "effet": "produit : Clous",
   "etat": "existe",
   "regle": "grow_craft6/forge3",
-  "image": "equilibre-images/q-grow_craft6-forge3.png"
+  "image": ""
  },
  {
   "ref": "ATE3-05",
@@ -1295,7 +1295,7 @@
   "effet": "produit : Pain",
   "etat": "existe",
   "regle": "grow_craft6/bakery3",
-  "image": "equilibre-images/q-grow_craft6-bakery3.png"
+  "image": ""
  },
  {
   "ref": "ATE3-06",
@@ -1306,7 +1306,7 @@
   "effet": "produit : Lingot de cuivre",
   "etat": "existe",
   "regle": "grow_craft6/smelter3",
-  "image": "equilibre-images/q-grow_craft6-smelter3.png"
+  "image": ""
  },
  {
   "ref": "ATE3-07",
@@ -1328,7 +1328,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft3/core3",
-  "image": "equilibre-images/q-grow_craft3-core3.png"
+  "image": ""
  },
  {
   "ref": "ATE3-09",
@@ -1339,7 +1339,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_craft3/yard",
-  "image": "equilibre-images/q-grow_craft3-patio3.png"
+  "image": ""
  },
  {
   "ref": "REC3-01",
@@ -1394,7 +1394,7 @@
   "effet": "Hache de bronze, Pioche de bronze, Serpe de bronze, Marteau de bronze : 780 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/barn",
-  "image": "equilibre-images/q-grow_store4-barn.png"
+  "image": ""
  },
  {
   "ref": "STO3-02",
@@ -1405,7 +1405,7 @@
   "effet": "Poutre, Roue : 540 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/timber",
-  "image": "equilibre-images/q-grow_store4-timber.png"
+  "image": ""
  },
  {
   "ref": "STO3-03",
@@ -1416,7 +1416,7 @@
   "effet": "Minerai de cuivre, Lingot de cuivre, Lingot de bronze : 540 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/strong",
-  "image": "equilibre-images/q-grow_store4-strong.png"
+  "image": ""
  },
  {
   "ref": "STO3-04",
@@ -1449,7 +1449,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/wing3",
-  "image": "equilibre-images/q-grow_home6-wing3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-02",
@@ -1460,7 +1460,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/house3",
-  "image": "equilibre-images/q-grow_home6-house3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-03",
@@ -1471,7 +1471,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/work3",
-  "image": "equilibre-images/q-grow_home6-work3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-04",
@@ -1482,7 +1482,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/gate3",
-  "image": "equilibre-images/q-grow_home6-gate3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-05",
@@ -1493,7 +1493,7 @@
   "effet": "1 lit",
   "etat": "change de rôle",
   "regle": "grow_home6/turret3",
-  "image": "equilibre-images/q-grow_home6-turret3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-06",
@@ -1504,7 +1504,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_home6/thing3",
-  "image": "equilibre-images/q-grow_home6-thing3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-07",
@@ -1515,7 +1515,7 @@
   "effet": "1 place pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/orchard3",
-  "image": "equilibre-images/q-grow_home6-orchard3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-08",
@@ -1526,7 +1526,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home3/core3",
-  "image": "equilibre-images/q-grow_home3-core3.png"
+  "image": ""
  },
  {
   "ref": "MAI3-09",
@@ -1537,7 +1537,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home3/plot",
-  "image": "equilibre-images/q-grow_home3-plot.png"
+  "image": ""
  },
  {
   "ref": "SAV4-01",
@@ -1548,7 +1548,7 @@
   "effet": "2 places pour chercher (savoir 4)",
   "etat": "existe",
   "regle": "grow_research5/wing",
-  "image": "equilibre-images/q-grow_research5-wing.png"
+  "image": ""
  },
  {
   "ref": "SAV4-02",
@@ -1559,7 +1559,7 @@
   "effet": "les deux bâtiments se passent leurs objets sans porteur ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/gallery4",
-  "image": "equilibre-images/q-grow_research5-gallery4.png"
+  "image": ""
  },
  {
   "ref": "SAV4-03",
@@ -1570,7 +1570,7 @@
   "effet": "8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research5/theatre",
-  "image": "equilibre-images/q-grow_research5-theatre.png"
+  "image": ""
  },
  {
   "ref": "SAV4-04",
@@ -1581,7 +1581,7 @@
   "effet": "Livre, Papier : 1800 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/dome",
-  "image": "equilibre-images/q-grow_research5-dome.png"
+  "image": ""
  },
  {
   "ref": "SAV4-05",
@@ -1592,7 +1592,7 @@
   "effet": "points de trajectoire pour la fusée ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/scope",
-  "image": "equilibre-images/q-grow_research5-scope.png"
+  "image": ""
  },
  {
   "ref": "SAV4-06",
@@ -1614,7 +1614,7 @@
   "effet": "3 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/glass",
-  "image": "equilibre-images/q-grow_research5-glass.png"
+  "image": ""
  },
  {
   "ref": "SAV4-08",
@@ -1625,7 +1625,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_research5/thing4",
-  "image": "equilibre-images/q-grow_research5-thing4.png"
+  "image": ""
  },
  {
   "ref": "SAV4-09",
@@ -1636,7 +1636,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_research4/core4",
-  "image": "equilibre-images/q-grow_research4-core4.png"
+  "image": ""
  },
  {
   "ref": "SAV4-10",
@@ -1647,7 +1647,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research4/court",
-  "image": "equilibre-images/q-grow_research4-court.png"
+  "image": ""
  },
  {
   "ref": "ATE4-01",
@@ -1658,7 +1658,7 @@
   "effet": "1 place d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/hall4",
-  "image": "equilibre-images/q-grow_craft6-hall4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-02",
@@ -1669,7 +1669,7 @@
   "effet": "produit : Acier",
   "etat": "existe",
   "regle": "grow_craft6/steel4",
-  "image": "equilibre-images/q-grow_craft6-steel4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-03",
@@ -1680,7 +1680,7 @@
   "effet": "produit : Livre",
   "etat": "existe",
   "regle": "grow_craft6/book4",
-  "image": "equilibre-images/q-grow_craft6-book4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-04",
@@ -1691,7 +1691,7 @@
   "effet": "produit : Sable",
   "etat": "existe",
   "regle": "grow_craft6/sand4",
-  "image": "equilibre-images/q-grow_craft6-sand4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-05",
@@ -1702,7 +1702,7 @@
   "effet": "au bout d’une aile : +10 % pour l’aile, un seul par aile",
   "etat": "change de rôle",
   "regle": "grow_craft6/mill4",
-  "image": "equilibre-images/q-grow_craft6-mill4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-06",
@@ -1713,7 +1713,7 @@
   "effet": "produit : Papier",
   "etat": "existe",
   "regle": "grow_craft6/paper4",
-  "image": "equilibre-images/q-grow_craft6-paper4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-07",
@@ -1724,7 +1724,7 @@
   "effet": "produit : Sel",
   "etat": "existe",
   "regle": "grow_craft6/salt4",
-  "image": "equilibre-images/q-grow_craft6-salt4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-08",
@@ -1735,7 +1735,7 @@
   "effet": "produit : Verre",
   "etat": "existe",
   "regle": "grow_craft6/cone4",
-  "image": "equilibre-images/q-grow_craft6-cone4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-09",
@@ -1746,7 +1746,7 @@
   "effet": "4 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft6/canteen4",
-  "image": "equilibre-images/q-grow_craft6-canteen4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-10",
@@ -1757,7 +1757,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de quartier",
   "regle": "grow_store7/crane4",
-  "image": "equilibre-images/q-grow_craft6-crane4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-11",
@@ -1768,7 +1768,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_craft6/thing4",
-  "image": "equilibre-images/q-grow_craft6-thing4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-12",
@@ -1779,7 +1779,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft4/core4",
-  "image": "equilibre-images/q-grow_craft4-core4.png"
+  "image": ""
  },
  {
   "ref": "ATE4-13",
@@ -1790,7 +1790,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft4/works",
-  "image": "equilibre-images/q-grow_craft4-works.png"
+  "image": ""
  },
  {
   "ref": "REC4-01",
@@ -1834,7 +1834,7 @@
   "effet": "Acier, Verre : 1320 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/ware",
-  "image": "equilibre-images/q-grow_store4-ware.png"
+  "image": ""
  },
  {
   "ref": "STO4-02",
@@ -1845,7 +1845,7 @@
   "effet": "Sel, Sable : 960 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/salt",
-  "image": "equilibre-images/q-grow_store4-salt.png"
+  "image": ""
  },
  {
   "ref": "STO4-03",
@@ -1856,7 +1856,7 @@
   "effet": "Papier, Hache d’acier, Pioche d’acier, Faux d’acier, Masse d’acier, Pelle d’acier : 960 pièces rangées",
   "etat": "existe",
   "regle": "grow_store4/market",
-  "image": "equilibre-images/q-grow_store4-market.png"
+  "image": ""
  },
  {
   "ref": "STO4-04",
@@ -1900,7 +1900,7 @@
   "effet": "5 lits",
   "etat": "existe",
   "regle": "grow_home6/tall4",
-  "image": "equilibre-images/q-grow_home6-tall4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-02",
@@ -1911,7 +1911,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/step4",
-  "image": "equilibre-images/q-grow_home6-step4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-03",
@@ -1922,7 +1922,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/town4",
-  "image": "equilibre-images/q-grow_home6-town4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-04",
@@ -1933,7 +1933,7 @@
   "effet": "2 lits",
   "etat": "change de rôle",
   "regle": "grow_home6/terrace4",
-  "image": "equilibre-images/q-grow_home6-terrace4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-05",
@@ -1944,7 +1944,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/gate4",
-  "image": "equilibre-images/q-grow_home6-gate4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-06",
@@ -1955,7 +1955,7 @@
   "effet": "1 lit",
   "etat": "change de rôle",
   "regle": "grow_home6/turret4",
-  "image": "equilibre-images/q-grow_home6-turret4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-07",
@@ -1966,7 +1966,7 @@
   "effet": "1 place pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/garden4",
-  "image": "equilibre-images/q-grow_home6-garden4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-08",
@@ -1977,7 +1977,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/thing4",
-  "image": "equilibre-images/q-grow_home6-thing4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-09",
@@ -1988,7 +1988,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/cafe4",
-  "image": "equilibre-images/q-grow_home6-cafe4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-10",
@@ -1999,7 +1999,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home4/core4",
-  "image": "equilibre-images/q-grow_home4-core4.png"
+  "image": ""
  },
  {
   "ref": "MAI4-11",
@@ -2010,7 +2010,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home4/square",
-  "image": "equilibre-images/q-grow_home4-square.png"
+  "image": ""
  },
  {
   "ref": "SAV5-01",
@@ -2021,7 +2021,7 @@
   "effet": "2 places pour chercher (savoir 5)",
   "etat": "existe",
   "regle": "grow_research5/study5",
-  "image": "equilibre-images/q-grow_research5-study5.png"
+  "image": "refonte-ages/kits-age5/research5-study5.png"
  },
  {
   "ref": "SAV5-02",
@@ -2032,7 +2032,7 @@
   "effet": "2 places pour chercher (savoir 5)",
   "etat": "change de rôle",
   "regle": "grow_research5/gate5",
-  "image": "equilibre-images/q-grow_research5-gate5.png"
+  "image": "refonte-ages/kits-age5/research5-gate5.png"
  },
  {
   "ref": "SAV5-03",
@@ -2043,7 +2043,7 @@
   "effet": "au bout d’une aile : +10 % pour l’aile, un seul par aile ; 4 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/basin5",
-  "image": "equilibre-images/q-grow_research5-basin5.png"
+  "image": "refonte-ages/kits-age5/research5-basin5.png"
  },
  {
   "ref": "SAV5-04",
@@ -2054,7 +2054,7 @@
   "effet": "produit : Carte marine",
   "etat": "existe",
   "regle": "grow_research5/press5",
-  "image": "equilibre-images/q-grow_research5-press5.png"
+  "image": "refonte-ages/kits-age5/research5-press5.png"
  },
  {
   "ref": "SAV5-05",
@@ -2065,7 +2065,7 @@
   "effet": "produit : Plan de machine",
   "etat": "existe",
   "regle": "grow_research5/calc5",
-  "image": "equilibre-images/q-grow_research5-calc5.png"
+  "image": "refonte-ages/kits-age5/research5-calc5.png"
  },
  {
   "ref": "SAV5-06",
@@ -2076,7 +2076,7 @@
   "effet": "Carte marine, Plan de machine : 2400 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/plans5",
-  "image": "equilibre-images/q-grow_research5-plans5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-07",
@@ -2087,7 +2087,7 @@
   "effet": "3 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/palm5",
-  "image": "equilibre-images/q-grow_research5-palm5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-08",
@@ -2109,7 +2109,7 @@
   "effet": "2 places pour chercher (savoir 5)",
   "etat": "existe",
   "regle": "grow_research5/light5",
-  "image": "equilibre-images/q-grow_research5-light5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-10",
@@ -2131,7 +2131,7 @@
   "effet": "points de trajectoire pour la fusée",
   "etat": "change de rôle",
   "regle": "grow_research5/thing5",
-  "image": "equilibre-images/q-grow_research5-thing5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-12",
@@ -2142,7 +2142,7 @@
   "effet": "4 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research5/read5",
-  "image": "equilibre-images/q-grow_research5-read5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-13",
@@ -2153,7 +2153,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_research5/core5",
-  "image": "equilibre-images/q-grow_research5-core5.png"
+  "image": ""
  },
  {
   "ref": "SAV5-14",
@@ -2164,7 +2164,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_research5/orrery",
-  "image": "equilibre-images/q-grow_research5-orrery.png"
+  "image": ""
  },
  {
   "ref": "ATE5-01",
@@ -2175,7 +2175,7 @@
   "effet": "1 place d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/hall5",
-  "image": "equilibre-images/q-grow_craft6-hall5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-02",
@@ -2186,7 +2186,7 @@
   "effet": "1 place d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/gate5",
-  "image": "equilibre-images/q-grow_craft6-gate5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-03",
@@ -2197,7 +2197,7 @@
   "effet": "produit : Pièce de machine",
   "etat": "existe",
   "regle": "grow_craft6/tool5",
-  "image": "equilibre-images/q-grow_craft6-tool5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-04",
@@ -2208,7 +2208,7 @@
   "effet": "produit : Poulie",
   "etat": "existe",
   "regle": "grow_craft6/pulley5",
-  "image": "equilibre-images/q-grow_craft6-pulley5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-05",
@@ -2219,7 +2219,7 @@
   "effet": "produit : Boussole",
   "etat": "existe",
   "regle": "grow_craft6/compass5",
-  "image": "equilibre-images/q-grow_craft6-compass5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-06",
@@ -2230,7 +2230,7 @@
   "effet": "produit : Caisse",
   "etat": "existe",
   "regle": "grow_craft6/crate5",
-  "image": "equilibre-images/q-grow_craft6-crate5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-07",
@@ -2241,7 +2241,7 @@
   "effet": "produit : Chaudière",
   "etat": "existe",
   "regle": "grow_craft6/boiler5",
-  "image": "equilibre-images/q-grow_craft6-boiler5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-08",
@@ -2252,7 +2252,7 @@
   "effet": "produit : Conserve en grès",
   "etat": "existe",
   "regle": "grow_craft6/pot5",
-  "image": "equilibre-images/q-grow_craft6-pot5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-09",
@@ -2263,7 +2263,7 @@
   "effet": "produit : Acier",
   "etat": "existe",
   "regle": "grow_craft6/foundry5",
-  "image": "equilibre-images/q-grow_craft6-foundry5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-10",
@@ -2274,7 +2274,7 @@
   "effet": "produit : Rail",
   "etat": "existe",
   "regle": "grow_craft6/rail5",
-  "image": "equilibre-images/q-grow_craft6-rail5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-11",
@@ -2285,7 +2285,7 @@
   "effet": "Machine à vapeur",
   "etat": "existe",
   "regle": "grow_craft6/engine5",
-  "image": "equilibre-images/q-grow_craft6-engine5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-12",
@@ -2296,7 +2296,7 @@
   "effet": "produit : Engrenage",
   "etat": "existe",
   "regle": "grow_craft6/gear5",
-  "image": "equilibre-images/q-grow_craft6-gear5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-13",
@@ -2307,7 +2307,7 @@
   "effet": "produit : Tuyau",
   "etat": "existe",
   "regle": "grow_craft6/pipe5",
-  "image": "equilibre-images/q-grow_craft6-pipe5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-14",
@@ -2318,7 +2318,7 @@
   "effet": "Batterie de silos",
   "etat": "change de quartier",
   "regle": "grow_store7/silos6",
-  "image": "equilibre-images/q-grow_craft6-silos6.png"
+  "image": "refonte-ages/kits-age6/craft6-silos6.png"
  },
  {
   "ref": "ATE5-15",
@@ -2329,7 +2329,7 @@
   "effet": "Bras mécanique",
   "etat": "existe",
   "regle": "grow_craft6/arm5",
-  "image": "equilibre-images/q-grow_craft6-arm5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-16",
@@ -2340,7 +2340,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_craft6/draw5",
-  "image": "equilibre-images/q-grow_craft6-draw5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-17",
@@ -2362,7 +2362,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_craft6/map5",
-  "image": "equilibre-images/q-grow_craft6-map5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-19",
@@ -2373,7 +2373,7 @@
   "effet": "produit : Planche",
   "etat": "existe",
   "regle": "grow_craft6/saw5",
-  "image": "equilibre-images/q-grow_craft6-saw5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-20",
@@ -2384,7 +2384,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de quartier",
   "regle": "grow_store7/crane5",
-  "image": "equilibre-images/q-grow_craft6-crane5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-21",
@@ -2395,7 +2395,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_craft6/thing5",
-  "image": "equilibre-images/q-grow_craft6-thing5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-22",
@@ -2406,7 +2406,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de quartier",
   "regle": "grow_store7/signal6",
-  "image": "equilibre-images/q-grow_craft6-signal6.png"
+  "image": "refonte-ages/kits-age6/craft6-signal6.png"
  },
  {
   "ref": "ATE5-23",
@@ -2417,7 +2417,7 @@
   "effet": "4 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft6/canteen5",
-  "image": "equilibre-images/q-grow_craft6-canteen5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-24",
@@ -2428,7 +2428,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft5/core5",
-  "image": "equilibre-images/q-grow_craft5-core5.png"
+  "image": ""
  },
  {
   "ref": "ATE5-25",
@@ -2439,7 +2439,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft5/turntable",
-  "image": "equilibre-images/q-grow_craft5-turntable.png"
+  "image": ""
  },
  {
   "ref": "REC5-01",
@@ -2494,7 +2494,7 @@
   "effet": "Caisse, Poulie, Boussole : 1200 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/dock5",
-  "image": "equilibre-images/q-grow_store5-dock5.png"
+  "image": ""
  },
  {
   "ref": "STO5-02",
@@ -2516,7 +2516,7 @@
   "effet": "objets de l’âge 5 : 600 pièces rangées",
   "etat": "change de rôle",
   "regle": "grow_store5/gate5",
-  "image": "equilibre-images/q-grow_store5-gate5.png"
+  "image": "refonte-ages/kits-age5/store5-gate5.png"
  },
  {
   "ref": "STO5-04",
@@ -2527,7 +2527,7 @@
   "effet": "Fromage, Fruit : 1500 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/cellar5",
-  "image": "equilibre-images/q-grow_store5-cellar5.png"
+  "image": ""
  },
  {
   "ref": "STO5-05",
@@ -2538,7 +2538,7 @@
   "effet": "3000 pièces rangées",
   "etat": "change de rôle",
   "regle": "grow_store5/sort5",
-  "image": "equilibre-images/q-grow_store5-sort5.png"
+  "image": ""
  },
  {
   "ref": "STO5-06",
@@ -2549,7 +2549,7 @@
   "effet": "Rail, Tuyau : 1800 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/iron5",
-  "image": "equilibre-images/q-grow_store5-iron5.png"
+  "image": ""
  },
  {
   "ref": "STO5-07",
@@ -2560,7 +2560,7 @@
   "effet": "Engrenage, Piston, Pièce de machine, Chaudière : 1800 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/load5",
-  "image": "equilibre-images/q-grow_store5-load5.png"
+  "image": "refonte-ages/kits-age5/store5-load5.png"
  },
  {
   "ref": "STO5-08",
@@ -2571,7 +2571,7 @@
   "effet": "3 porteurs",
   "etat": "existe",
   "regle": "grow_store5/relay5",
-  "image": "equilibre-images/q-grow_store5-relay5.png"
+  "image": "refonte-ages/kits-age5/store5-relay5.png"
  },
  {
   "ref": "STO5-09",
@@ -2582,7 +2582,7 @@
   "effet": "Conserve en grès : 1500 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/jar5",
-  "image": "equilibre-images/q-grow_store5-jar5.png"
+  "image": ""
  },
  {
   "ref": "STO5-10",
@@ -2615,7 +2615,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_store5/scale5",
-  "image": "equilibre-images/q-grow_store5-scale5.png"
+  "image": "refonte-ages/kits-age5/store5-scale5.png"
  },
  {
   "ref": "STO5-13",
@@ -2626,7 +2626,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_store5/thing5",
-  "image": "equilibre-images/q-grow_store5-thing5.png"
+  "image": ""
  },
  {
   "ref": "STO5-14",
@@ -2648,7 +2648,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_store5/core5",
-  "image": "equilibre-images/q-grow_store5-core5.png"
+  "image": ""
  },
  {
   "ref": "STO5-16",
@@ -2659,7 +2659,7 @@
   "effet": "ouvre 5 réserves de plus ; 8 places pour se reposer",
   "etat": "existe",
   "regle": "grow_store5/depot",
-  "image": "equilibre-images/q-grow_store5-depot.png"
+  "image": ""
  },
  {
   "ref": "MAI5-01",
@@ -2670,7 +2670,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/block5",
-  "image": "equilibre-images/q-grow_home6-block5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-02",
@@ -2681,7 +2681,7 @@
   "effet": "5 lits",
   "etat": "existe",
   "regle": "grow_home6/corner5",
-  "image": "equilibre-images/q-grow_home6-corner5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-03",
@@ -2692,7 +2692,7 @@
   "effet": "2 lits ; 2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/winter5",
-  "image": "equilibre-images/q-grow_home6-winter5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-04",
@@ -2703,7 +2703,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/brick5",
-  "image": "equilibre-images/q-grow_home6-brick5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-05",
@@ -2714,7 +2714,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/loft5",
-  "image": "equilibre-images/q-grow_home6-loft5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-06",
@@ -2725,7 +2725,7 @@
   "effet": "2 lits",
   "etat": "existe",
   "regle": "grow_home6/gate5",
-  "image": "equilibre-images/q-grow_home6-gate5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-07",
@@ -2736,7 +2736,7 @@
   "effet": "1 lit",
   "etat": "change de rôle",
   "regle": "grow_home6/lift5",
-  "image": "equilibre-images/q-grow_home6-lift5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-08",
@@ -2758,7 +2758,7 @@
   "effet": "2 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/cafe5",
-  "image": "equilibre-images/q-grow_home6-cafe5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-10",
@@ -2780,7 +2780,7 @@
   "effet": "+15 % de marche : ses habitants",
   "etat": "change de rôle",
   "regle": "grow_home6/cab5",
-  "image": "equilibre-images/q-grow_home6-cab5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-12",
@@ -2791,7 +2791,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/thing5",
-  "image": "equilibre-images/q-grow_home6-thing5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-13",
@@ -2802,7 +2802,7 @@
   "effet": "1 place pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/garden5",
-  "image": "equilibre-images/q-grow_home6-garden5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-14",
@@ -2824,7 +2824,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home5/core5",
-  "image": "equilibre-images/q-grow_home5-core5.png"
+  "image": ""
  },
  {
   "ref": "MAI5-16",
@@ -2835,7 +2835,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 10 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home5/plaza",
-  "image": "equilibre-images/q-grow_home5-plaza.png"
+  "image": ""
  },
  {
   "ref": "SAV6-01",
@@ -2846,7 +2846,7 @@
   "effet": "2 places pour chercher (savoir 6)",
   "etat": "existe",
   "regle": "grow_research5/lab6",
-  "image": "equilibre-images/q-grow_research5-lab6.png"
+  "image": "refonte-ages/kits-age6/research5-lab6.png"
  },
  {
   "ref": "SAV6-02",
@@ -2857,7 +2857,7 @@
   "effet": "produit : Bande magnétique",
   "etat": "existe",
   "regle": "grow_research5/tape6",
-  "image": "equilibre-images/q-grow_research5-tape6.png"
+  "image": "refonte-ages/kits-age6/research5-tape6.png"
  },
  {
   "ref": "SAV6-03",
@@ -2868,7 +2868,7 @@
   "effet": "produit : Dépêche",
   "etat": "existe",
   "regle": "grow_research5/wire6",
-  "image": "equilibre-images/q-grow_research5-wire6.png"
+  "image": "refonte-ages/kits-age6/research5-wire6.png"
  },
  {
   "ref": "SAV6-04",
@@ -2879,7 +2879,7 @@
   "effet": "Dépêche, Bande magnétique : 3600 pièces rangées",
   "etat": "existe",
   "regle": "grow_research5/brain6",
-  "image": "equilibre-images/q-grow_research5-brain6.png"
+  "image": "refonte-ages/kits-age6/research5-brain6.png"
  },
  {
   "ref": "SAV6-05",
@@ -2890,7 +2890,7 @@
   "effet": "points de trajectoire pour la fusée ; 10 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_research5/sky6",
-  "image": "equilibre-images/q-grow_research5-sky6.png"
+  "image": "refonte-ages/kits-age6/research5-sky6.png"
  },
  {
   "ref": "SAV6-06",
@@ -2901,7 +2901,7 @@
   "effet": "2 places pour chercher (savoir 6)",
   "etat": "existe",
   "regle": "grow_research5/volt6",
-  "image": "equilibre-images/q-grow_research5-volt6.png"
+  "image": "refonte-ages/kits-age6/research5-volt6.png"
  },
  {
   "ref": "SAV6-07",
@@ -2923,7 +2923,7 @@
   "effet": "produit : Radio",
   "etat": "existe",
   "regle": "grow_research5/radio6",
-  "image": "equilibre-images/q-grow_research5-radio6.png"
+  "image": "refonte-ages/kits-age6/research5-radio6.png"
  },
  {
   "ref": "SAV6-09",
@@ -2934,7 +2934,7 @@
   "effet": "points de trajectoire pour la fusée",
   "etat": "change de rôle",
   "regle": "grow_research5/gadget6",
-  "image": "equilibre-images/q-grow_research5-gadget6.png"
+  "image": "refonte-ages/kits-age6/research5-gadget6.png"
  },
  {
   "ref": "ATE6-01",
@@ -2945,7 +2945,7 @@
   "effet": "2 places d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/hangar6",
-  "image": "equilibre-images/q-grow_craft6-hangar6.png"
+  "image": "refonte-ages/kits-age6/craft6-hangar6.png"
  },
  {
   "ref": "ATE6-02",
@@ -2956,7 +2956,7 @@
   "effet": "1 place d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/hall6",
-  "image": "equilibre-images/q-grow_craft6-hall6.png"
+  "image": "refonte-ages/kits-age6/craft6-hall6.png"
  },
  {
   "ref": "ATE6-03",
@@ -2967,7 +2967,7 @@
   "effet": "1 place d’atelier",
   "etat": "change de rôle",
   "regle": "grow_craft6/gate6",
-  "image": "equilibre-images/q-grow_craft6-gate6.png"
+  "image": "refonte-ages/kits-age6/craft6-gate6.png"
  },
  {
   "ref": "ATE6-04",
@@ -2978,7 +2978,7 @@
   "effet": "produit : Aimant",
   "etat": "existe",
   "regle": "grow_craft6/magnet6",
-  "image": "equilibre-images/q-grow_craft6-magnet6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-05",
@@ -2989,7 +2989,7 @@
   "effet": "produit : Ampoule",
   "etat": "existe",
   "regle": "grow_craft6/bulb6",
-  "image": "equilibre-images/q-grow_craft6-bulb6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-06",
@@ -3000,7 +3000,7 @@
   "effet": "produit : Dynamo",
   "etat": "existe",
   "regle": "grow_craft6/dynamo6",
-  "image": "equilibre-images/q-grow_craft6-dynamo6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-07",
@@ -3011,7 +3011,7 @@
   "effet": "produit : Locomotive",
   "etat": "existe",
   "regle": "grow_craft6/loco6",
-  "image": "equilibre-images/q-grow_craft6-loco6.png"
+  "image": "refonte-ages/kits-age6/craft6-loco6.png"
  },
  {
   "ref": "ATE6-08",
@@ -3022,7 +3022,7 @@
   "effet": "produit : Conserve",
   "etat": "existe",
   "regle": "grow_craft6/cannery6",
-  "image": "equilibre-images/q-grow_craft6-cannery6.png"
+  "image": "refonte-ages/kits-age6/craft6-cannery6.png"
  },
  {
   "ref": "ATE6-09",
@@ -3033,7 +3033,7 @@
   "effet": "produit : Encre",
   "etat": "existe",
   "regle": "grow_craft6/ink6",
-  "image": "equilibre-images/q-grow_craft6-ink6.png"
+  "image": "refonte-ages/kits-age6/craft6-ink6.png"
  },
  {
   "ref": "ATE6-10",
@@ -3044,7 +3044,7 @@
   "effet": "produit : Batterie",
   "etat": "existe",
   "regle": "grow_craft6/battery6",
-  "image": "equilibre-images/q-grow_craft6-battery6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-11",
@@ -3055,7 +3055,7 @@
   "effet": "produit : Boîte",
   "etat": "existe",
   "regle": "grow_craft6/can6",
-  "image": "equilibre-images/q-grow_craft6-can6.png"
+  "image": "refonte-ages/kits-age6/craft6-can6.png"
  },
  {
   "ref": "ATE6-12",
@@ -3066,7 +3066,7 @@
   "effet": "produit : Pain",
   "etat": "existe",
   "regle": "grow_craft6/mill6",
-  "image": "equilibre-images/q-grow_craft6-mill6.png"
+  "image": "refonte-ages/kits-age6/craft6-mill6.png"
  },
  {
   "ref": "ATE6-13",
@@ -3077,7 +3077,7 @@
   "effet": "produit : Cristal",
   "etat": "existe",
   "regle": "grow_craft6/crystal6",
-  "image": "equilibre-images/q-grow_craft6-crystal6.png"
+  "image": "refonte-ages/kits-age6/craft6-crystal6.png"
  },
  {
   "ref": "ATE6-14",
@@ -3088,7 +3088,7 @@
   "effet": "produit : Fil de cuivre",
   "etat": "existe",
   "regle": "grow_craft6/wire6",
-  "image": "equilibre-images/q-grow_craft6-wire6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-15",
@@ -3099,7 +3099,7 @@
   "effet": "produit : Wagon",
   "etat": "existe",
   "regle": "grow_craft6/wagon6",
-  "image": "equilibre-images/q-grow_craft6-wagon6.png"
+  "image": "refonte-ages/kits-age6/craft6-wagon6.png"
  },
  {
   "ref": "ATE6-16",
@@ -3110,7 +3110,7 @@
   "effet": "6 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft6/canteen6",
-  "image": "equilibre-images/q-grow_craft6-canteen6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-17",
@@ -3132,7 +3132,7 @@
   "effet": "produit : Traverse",
   "etat": "existe",
   "regle": "grow_craft6/sleeper6",
-  "image": "equilibre-images/q-grow_craft6-sleeper6.png"
+  "image": "refonte-ages/kits-age6/craft6-sleeper6.png"
  },
  {
   "ref": "ATE6-19",
@@ -3143,7 +3143,7 @@
   "effet": "embellit le quartier",
   "etat": "change de quartier",
   "regle": "grow_store7/cool6",
-  "image": "equilibre-images/q-grow_craft6-cool6.png"
+  "image": "refonte-ages/kits-age6/craft6-cool6.png"
  },
  {
   "ref": "ATE6-20",
@@ -3154,7 +3154,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_craft6/thing6",
-  "image": "equilibre-images/q-grow_craft6-thing6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-21",
@@ -3165,7 +3165,7 @@
   "effet": "Poteau électrique",
   "etat": "existe",
   "regle": "grow_craft6/power6",
-  "image": "equilibre-images/q-grow_craft6-power6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-22",
@@ -3176,7 +3176,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_craft6/core6",
-  "image": "equilibre-images/q-grow_craft6-core6.png"
+  "image": ""
  },
  {
   "ref": "ATE6-23",
@@ -3187,7 +3187,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 12 places pour se reposer",
   "etat": "existe",
   "regle": "grow_craft6/loop",
-  "image": "equilibre-images/q-grow_craft6-loop.png"
+  "image": ""
  },
  {
   "ref": "REC6-01",
@@ -3231,7 +3231,7 @@
   "effet": "Boîte, Conserve, Ration : 3600 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/cold6",
-  "image": "equilibre-images/q-grow_store5-cold6.png"
+  "image": ""
  },
  {
   "ref": "STO6-02",
@@ -3242,7 +3242,7 @@
   "effet": "Fil de cuivre, Aimant, Dynamo, Ampoule, Encre, Perceuse électrique, Tronçonneuse, Marteau-piqueur, Débroussailleuse : 1800 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/rack6",
-  "image": "equilibre-images/q-grow_store5-rack6.png"
+  "image": ""
  },
  {
   "ref": "STO6-03",
@@ -3253,7 +3253,7 @@
   "effet": "Pétrole, Carburant, Béton : 2700 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/silo6",
-  "image": "equilibre-images/q-grow_store5-silo6.png"
+  "image": ""
  },
  {
   "ref": "STO6-04",
@@ -3264,7 +3264,7 @@
   "effet": "Cristal, Radio, Batterie, Circuit : 2100 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/vault6",
-  "image": "equilibre-images/q-grow_store5-vault6.png"
+  "image": ""
  },
  {
   "ref": "STO6-05",
@@ -3275,7 +3275,7 @@
   "effet": "Traverse, Wagon, Locomotive : 3000 pièces rangées",
   "etat": "existe",
   "regle": "grow_store5/freight6",
-  "image": "equilibre-images/q-grow_store5-freight6.png"
+  "image": ""
  },
  {
   "ref": "STO6-06",
@@ -3286,7 +3286,7 @@
   "effet": "4 porteurs",
   "etat": "existe",
   "regle": "grow_store5/robot6",
-  "image": "equilibre-images/q-grow_store5-robot6.png"
+  "image": ""
  },
  {
   "ref": "STO6-07",
@@ -3319,7 +3319,7 @@
   "effet": "embellit le quartier",
   "etat": "existe",
   "regle": "grow_store5/gadget6",
-  "image": "equilibre-images/q-grow_store5-gadget6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-01",
@@ -3330,7 +3330,7 @@
   "effet": "8 lits",
   "etat": "existe",
   "regle": "grow_home6/prow6",
-  "image": "equilibre-images/q-grow_home6-prow6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-02",
@@ -3341,7 +3341,7 @@
   "effet": "6 lits",
   "etat": "existe",
   "regle": "grow_home6/wave6",
-  "image": "equilibre-images/q-grow_home6-wave6.png"
+  "image": "refonte-ages/kits-age6/home6-wave6.png"
  },
  {
   "ref": "MAI6-03",
@@ -3352,7 +3352,7 @@
   "effet": "7 lits",
   "etat": "existe",
   "regle": "grow_home6/ring6",
-  "image": "equilibre-images/q-grow_home6-ring6.png"
+  "image": "refonte-ages/kits-age6/home6-ring6.png"
  },
  {
   "ref": "MAI6-04",
@@ -3363,7 +3363,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/gate6",
-  "image": "equilibre-images/q-grow_home6-gate6.png"
+  "image": "refonte-ages/kits-age6/home6-gate6.png"
  },
  {
   "ref": "MAI6-05",
@@ -3374,7 +3374,7 @@
   "effet": "2 lits",
   "etat": "change de rôle",
   "regle": "grow_home6/lift6",
-  "image": "equilibre-images/q-grow_home6-lift6.png"
+  "image": "refonte-ages/kits-age6/home6-lift6.png"
  },
  {
   "ref": "MAI6-06",
@@ -3385,7 +3385,7 @@
   "effet": "collée à un métier : +20 % de cadence ; 4 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/bistro6",
-  "image": "equilibre-images/q-grow_home6-bistro6.png"
+  "image": "refonte-ages/kits-age6/home6-bistro6.png"
  },
  {
   "ref": "MAI6-07",
@@ -3396,7 +3396,7 @@
   "effet": "au bout d’une aile : +10 % pour l’aile, un seul par aile ; 4 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/tram6",
-  "image": "equilibre-images/q-grow_home6-tram6.png"
+  "image": "refonte-ages/kits-age6/home6-tram6.png"
  },
  {
   "ref": "MAI6-08",
@@ -3407,7 +3407,7 @@
   "effet": "3 lits ; 3 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/winter6",
-  "image": "equilibre-images/q-grow_home6-winter6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-09",
@@ -3418,7 +3418,7 @@
   "effet": "5 lits",
   "etat": "existe",
   "regle": "grow_home6/pods6",
-  "image": "equilibre-images/q-grow_home6-pods6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-10",
@@ -3429,7 +3429,7 @@
   "effet": "3 lits",
   "etat": "existe",
   "regle": "grow_home6/bubble6",
-  "image": "equilibre-images/q-grow_home6-bubble6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-11",
@@ -3440,7 +3440,7 @@
   "effet": "6 lits",
   "etat": "existe",
   "regle": "grow_home6/hive6",
-  "image": "equilibre-images/q-grow_home6-hive6.png"
+  "image": "refonte-ages/kits-age6/home6-hive6.png"
  },
  {
   "ref": "MAI6-12",
@@ -3451,7 +3451,7 @@
   "effet": "4 lits",
   "etat": "existe",
   "regle": "grow_home6/spire6",
-  "image": "equilibre-images/q-grow_home6-spire6.png"
+  "image": "refonte-ages/kits-age6/home6-spire6.png"
  },
  {
   "ref": "MAI6-13",
@@ -3462,7 +3462,7 @@
   "effet": "10 lits",
   "etat": "existe",
   "regle": "grow_home6/twin6",
-  "image": "equilibre-images/q-grow_home6-twin6.png"
+  "image": "refonte-ages/kits-age6/home6-twin6.png"
  },
  {
   "ref": "MAI6-14",
@@ -3473,7 +3473,7 @@
   "effet": "4 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/play6",
-  "image": "equilibre-images/q-grow_home6-play6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-15",
@@ -3484,7 +3484,7 @@
   "effet": "8 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/cinema6",
-  "image": "equilibre-images/q-grow_home6-cinema6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-16",
@@ -3495,7 +3495,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/garden6",
-  "image": "equilibre-images/q-grow_home6-garden6.png"
+  "image": "refonte-ages/kits-age6/home6-garden6.png"
  },
  {
   "ref": "MAI6-17",
@@ -3506,7 +3506,7 @@
   "effet": "2 places pour se reposer",
   "etat": "change de rôle",
   "regle": "grow_home6/thing6",
-  "image": "equilibre-images/q-grow_home6-thing6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-18",
@@ -3517,7 +3517,7 @@
   "effet": "fonde le quartier, on s’y repose",
   "etat": "existe",
   "regle": "grow_home6/core6",
-  "image": "equilibre-images/q-grow_home6-core6.png"
+  "image": ""
  },
  {
   "ref": "MAI6-19",
@@ -3528,7 +3528,7 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 12 places pour se reposer",
   "etat": "existe",
   "regle": "grow_home6/lagoon",
-  "image": "equilibre-images/q-grow_home6-lagoon.png"
+  "image": ""
  },
  {
   "ref": "REC7-01",
@@ -3561,7 +3561,7 @@
   "effet": "sème : Lin",
   "etat": "dessin repris de la Plantation",
   "regle": "grow_harvest1/flax_field",
-  "image": "equilibre-images/q-grow_harvest1-woodlot.png"
+  "image": ""
  },
  {
   "ref": "REC2-08",
@@ -3572,7 +3572,7 @@
   "effet": "sème : Fibres",
   "etat": "dessin repris de la Plantation",
   "regle": "grow_harvest1/fiber_field",
-  "image": "equilibre-images/q-grow_harvest1-woodlot.png"
+  "image": ""
  },
  {
   "ref": "REC2-09",
@@ -3583,7 +3583,7 @@
   "effet": "sème : Racines et champignons",
   "etat": "dessin repris de la Plantation",
   "regle": "grow_harvest1/root_field",
-  "image": "equilibre-images/q-grow_harvest1-woodlot.png"
+  "image": ""
  },
  {
   "ref": "ATE1-07",
@@ -3594,7 +3594,7 @@
   "effet": "embellit le quartier",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_craft1/hearth",
-  "image": "equilibre-images/b-hearth.png"
+  "image": ""
  },
  {
   "ref": "MIN2-01",
@@ -3616,7 +3616,7 @@
   "effet": "récolte : Pierre",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_mine2/quarry",
-  "image": "equilibre-images/b-quarry.png"
+  "image": ""
  },
  {
   "ref": "MIN2-03",
@@ -3627,7 +3627,7 @@
   "effet": "récolte : Minerai de fer",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_mine2/ironmine",
-  "image": "equilibre-images/b-ironmine.png"
+  "image": ""
  },
  {
   "ref": "MIN2-04",
@@ -3638,7 +3638,7 @@
   "effet": "récolte : Charbon",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_mine2/coalmine",
-  "image": "equilibre-images/b-coalmine.png"
+  "image": ""
  },
  {
   "ref": "MIN2-05",
@@ -3649,7 +3649,7 @@
   "effet": "récolte : Argile",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_mine2/claypit",
-  "image": "equilibre-images/b-claypit.png"
+  "image": ""
  },
  {
   "ref": "MIN2-06",
@@ -3682,7 +3682,7 @@
   "effet": "récolte : Minerai de cuivre",
   "etat": "dessin à faire entrer dans le quartier",
   "regle": "grow_mine2/coppermine",
-  "image": "equilibre-images/b-coppermine.png"
+  "image": ""
  },
  {
   "ref": "MIN3-02",
@@ -3715,7 +3715,7 @@
   "effet": "+20 % de production : le quartier",
   "etat": "dessin repris d’un bâtiment retiré",
   "regle": "grow_mine2/pump5",
-  "image": "equilibre-images/b-steamengine.png"
+  "image": ""
  },
  {
   "ref": "MIN5-02",
@@ -3748,7 +3748,7 @@
   "effet": "+20 % de vitesse : le quartier",
   "etat": "dessin repris d’un bâtiment retiré",
   "regle": "grow_mine2/belt6",
-  "image": "equilibre-images/b-beltarm.png"
+  "image": ""
  },
  {
   "ref": "MIN7-01",
@@ -3759,7 +3759,7 @@
   "effet": "récolte : Pétrole",
   "etat": "à redessiner",
   "regle": "grow_mine2/oilwell",
-  "image": "equilibre-images/b-oilwell.png"
+  "image": ""
  },
  {
   "ref": "MIN7-02",
@@ -3803,7 +3803,7 @@
   "effet": "2 places pour chercher (savoir 7)",
   "etat": "à redessiner",
   "regle": "grow_research7/study7",
-  "image": "equilibre-images/b-study6.png"
+  "image": ""
  },
  {
   "ref": "SAV7-04",
@@ -3814,7 +3814,7 @@
   "effet": "produit : Puce de données",
   "etat": "à redessiner",
   "regle": "grow_research7/chiplab",
-  "image": "equilibre-images/b-chiplab.png"
+  "image": ""
  },
  {
   "ref": "SAV7-05",
@@ -3880,7 +3880,7 @@
   "effet": "la fusée se pose dessus",
   "etat": "à redessiner",
   "regle": "grow_research7/launchpad",
-  "image": "equilibre-images/b-launchpad.png"
+  "image": ""
  },
  {
   "ref": "SAV7-11",
@@ -3957,7 +3957,7 @@
   "effet": "produit : Carburant, Plastique",
   "etat": "à redessiner",
   "regle": "grow_craft7/refinery",
-  "image": "equilibre-images/b-refinery.png"
+  "image": ""
  },
  {
   "ref": "ATE7-04",
@@ -3968,7 +3968,7 @@
   "effet": "produit : Plastique",
   "etat": "à redessiner",
   "regle": "grow_craft7/plasticworks",
-  "image": "equilibre-images/b-plasticworks.png"
+  "image": ""
  },
  {
   "ref": "ATE7-05",
@@ -3979,7 +3979,7 @@
   "effet": "produit : Circuit",
   "etat": "à redessiner",
   "regle": "grow_craft7/circuitfab",
-  "image": "equilibre-images/b-circuitfab.png"
+  "image": ""
  },
  {
   "ref": "ATE7-06",
@@ -3990,7 +3990,7 @@
   "effet": "produit : Alliage",
   "etat": "à redessiner",
   "regle": "grow_craft7/alloyfurnace",
-  "image": "equilibre-images/b-alloyfurnace.png"
+  "image": ""
  },
  {
   "ref": "ATE7-07",
@@ -4001,7 +4001,7 @@
   "effet": "produit : Plaque de coque",
   "etat": "à redessiner",
   "regle": "grow_craft7/hullworks",
-  "image": "equilibre-images/b-hullworks.png"
+  "image": ""
  },
  {
   "ref": "ATE7-08",
@@ -4012,7 +4012,7 @@
   "effet": "produit : Moteur-fusée",
   "etat": "à redessiner",
   "regle": "grow_craft7/engineworks",
-  "image": "equilibre-images/b-engineworks.png"
+  "image": ""
  },
  {
   "ref": "ATE7-09",
@@ -4023,7 +4023,7 @@
   "effet": "produit : Carburant de fusée",
   "etat": "à redessiner",
   "regle": "grow_craft7/fuelplant",
-  "image": "equilibre-images/b-fuelplant.png"
+  "image": ""
  },
  {
   "ref": "ATE7-10",
@@ -4034,7 +4034,7 @@
   "effet": "produit : Ration",
   "etat": "à redessiner",
   "regle": "grow_craft7/rationplant",
-  "image": "equilibre-images/b-rationplant.png"
+  "image": ""
  },
  {
   "ref": "ATE7-11",
@@ -4045,7 +4045,7 @@
   "effet": "+20 % de vitesse : le quartier",
   "etat": "à redessiner",
   "regle": "grow_craft7/solarfarm",
-  "image": "equilibre-images/b-solarfarm.png"
+  "image": ""
  },
  {
   "ref": "ATE7-12",
@@ -4144,7 +4144,7 @@
   "effet": "+50 % d’objets par porteur : le quartier",
   "etat": "à redessiner",
   "regle": "grow_store7/robothub",
-  "image": "equilibre-images/b-robothub.png"
+  "image": ""
  },
  {
   "ref": "STO7-06",
@@ -4155,7 +4155,7 @@
   "effet": "embellit le quartier",
   "etat": "à redessiner",
   "regle": "grow_store7/airport",
-  "image": "equilibre-images/b-airport.png"
+  "image": ""
  },
  {
   "ref": "STO7-07",
@@ -4210,7 +4210,7 @@
   "effet": "9 lits",
   "etat": "à redessiner",
   "regle": "grow_home7/tower",
-  "image": "equilibre-images/b-tower.png"
+  "image": ""
  },
  {
   "ref": "MAI7-04",
@@ -4276,7 +4276,7 @@
   "effet": "tu y fabriques tes premiers outils",
   "etat": "existe",
   "regle": "slab",
-  "image": "equilibre-images/b-slab.png"
+  "image": ""
  },
  {
   "ref": "VIL1-02",
@@ -4287,7 +4287,7 @@
   "effet": "180 pièces rangées, tout objet",
   "etat": "existe",
   "regle": "woodpile",
-  "image": "equilibre-images/b-woodpile.png"
+  "image": ""
  },
  {
   "ref": "REC1-09",
@@ -4298,7 +4298,7 @@
   "effet": "déplacé au centre du savoir ou retiré",
   "etat": "dessin à remettre",
   "regle": "grow_harvest1/school1",
-  "image": "equilibre-images/q-grow_craft1-school1.png"
+  "image": ""
  },
  {
   "ref": "REC1-10",
@@ -4309,6 +4309,6 @@
   "effet": "aère le quartier : sans elle, moins de métiers ; 1 place pour se reposer",
   "etat": "existe",
   "regle": "grow_harvest1/yard",
-  "image": "equilibre-images/q-grow_farm2-patio2.png"
+  "image": ""
  }
 ]
