@@ -20,15 +20,15 @@ export abstract class Lines {
   /** What is dug in this quarter now. */
   protected dug = (mine: Placed): string[] => [...new Set(this.k.p.parts(mine.id).flatMap((x) => x.built ? this.k.p.def(x.build).extractor?.item ?? [] : []))];
 
-  /** Does the city want this of a mine? The ores first, up to a good stock; the rest once a train brings one, while the age asks for more than the reserves hold. */
+  /** Does the city want this of a mine? While it keeps less of it than it may (know/keep.ts): the ores at once, the rest once a train runs. */
   protected wanted(mine: Placed, item: string, running: boolean): boolean {
-    const { p } = this.k, need = this.k.bill.need.get(item) ?? 0;
-    return p.land.beyond(mine) || p.have(item) < (item.endsWith("_ore") ? Math.max(need, HABITS.lever.trainStock / 2) : running ? need : 0);
+    const { k } = this;
+    return k.p.land.beyond(mine) || (!k.full(item) && (item.endsWith("_ore") || (running && k.bill.need.has(item))));
   }
 
   /** The wagons of these goods: more for what the reserves are shortest of. Whole steps, so that a line is not changed for a few pieces. */
   protected sorted = (items: string[]): string[] => share(items.map((item): [string, number] => {
-    const { k } = this, want = Math.max(k.bill.need.get(item) ?? 0, HABITS.lever.trainStock / 4);
+    const { k } = this, want = Math.max(k.bill.need.get(item) ?? 0, k.keep(item));
     return [item, 1 + Math.round(2 * Math.max(0, 1 - k.p.have(item) / want))];
   }));
 
@@ -48,7 +48,7 @@ export abstract class Lines {
       const named = (i: number) => Array.isArray(line.orders[i].take) ? line.orders[i].take as string[] : [];
       const kind = kindOf(line.name);
       if (kind === "train") {
-        const takes = this.sorted(this.dug(first).filter((item) => p.land.beyond(first) || this.wanted(first, item, true) || (named(0).includes(item) && p.have(item) < HABITS.lever.trainStock)));
+        const takes = this.sorted(this.dug(first).filter((item) => p.land.beyond(first) || this.wanted(first, item, true) || (named(0).includes(item) && !k.full(item))));
         if (takes.length && !same(takes, named(0))) orders = line.orders.map((o, i) => i ? o : { ...o, take: takes });
       } else if (kind === "shuttle") {
         // (what rides already is no longer seen on foot: it keeps its wagon)

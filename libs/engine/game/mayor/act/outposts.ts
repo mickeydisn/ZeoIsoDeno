@@ -5,7 +5,8 @@ import type { BuildDef, Point, Stack } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
-import { HABITS, byAge } from "../know/habits.ts";
+import { HABITS } from "../know/habits.ts";
+import { STORE_STACK } from "../../goods/stacks.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
 import { cut } from "../know/chain.ts";
@@ -22,13 +23,13 @@ export class Outposts {
     const far = p.s.placed.filter((q) => q.built && cut(p, q)).map((q) => p.def(q.build).extractor!.item).filter((id) => this.b.bill.need.has(id));
     for (const item of new Set([...this.b.raws(), ...far])) {
       const need = this.b.bill.need.get(item)!;
-      const back = path.includes(item) && p.have(item) < Math.min(need, HABITS.act.outpostScarce);
+      const back = path.includes(item) && this.b.low(item);
       if ((held || need < 40) && !back) continue;
       if (p.roomOf(item) < 60 || p.have(item) > Math.max(80, Math.min(400, need / 3)) || p.s.time - this.b.memory.at(`haul ${item}`) < HABITS.every.haulAgain) continue;
       // the outpost that holds the most, an old one too
       const full = p.role("depot").filter((q) => p.land.isOutpost(q) && Hands.in(q.store, item) > 0);
       const at = full.map((q) => ({ q, n: p.stored(item, p.depots(q, 20)) })).sort((a, b) => b.n - a.n)[0];
-      if (!at || at.n < (back ? Math.min(need, HABITS.act.outpostScarce / 2) : p.have(item) < HABITS.act.outpostScarce ? HABITS.act.outpostScarce : 100)) continue;
+      if (!at || at.n < (back ? Math.min(need, STORE_STACK / 2) : STORE_STACK)) continue;
       this.b.memory.mark(`haul ${item}`);
       yield* p.empty();
       yield* p.as("trip", () => p.walkTo(at.q, 6));
@@ -57,7 +58,7 @@ export class Outposts {
       const beds = here.reduce((k, q) => k + (q.build === "grow_home1" ? 2 : 0), 0);
       for (let k = beds; k < mines * placesOf(def); k += 2) list.push("grow_home1");
       const full = p.capacity(p.depots(src, 20));
-      for (let k = full; k < Math.min(need, byAge(HABITS.stock.piles, this.b.age)); k += 60) list.push("woodpile");
+      for (let k = full; k < Math.min(need, this.b.keep(item)); k += 60) list.push("woodpile");
     }
     // what can be paid now, within the bag
     const homes = () => p.s.placed.filter((q) => q.grow && dist(q, src) < 24);

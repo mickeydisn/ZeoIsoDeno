@@ -13,6 +13,7 @@ import { missingInput } from "../../work/workshops.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { cut, gone, pace, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
+import { keeps } from "./keep.ts";
 import { QUARTER } from "./hauls.ts";
 import { sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
 import { type Cause, type Link, NEVER, type Outlook } from "./outlook.ts";
@@ -230,11 +231,8 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   const best = Math.max(HABITS.know.ahead, [...bill.minutes.values()].reduce((n, m) => n + m, 0) / Math.max(1, brain.people() * 0.7));
   // what the graph says the town should make and hold, for the goal in hand and all those behind it (ideal.ts)
   const source = ways(brain), speed = speedOf(brain, source);
-  const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item) });
-  const hands = new Map<string, number>(), asks = [...plan.items.values()].reduce((n, x) => n + x.people, 0), share = Math.min(1, brain.people() * HABITS.know.makers / Math.max(1, asks));
-  for (const { source: { def }, people } of plan.items.values()) if (def && people) hands.set(tradeOf(def), (hands.get(tradeOf(def)) ?? 0) + people * share);
-  // (the homes, the meals and the paths use some too, that no goal says: what was really used counts when it is more)
-  const keep = new Map([...new Set([...plan.items.keys(), ...Object.keys(p.s.stats.consumed)])].map((item) => [item, Math.max(plan.items.get(item)?.keep ?? 0, HABITS.know.cover * (brain.gauge.rate(item, "used") ?? 0))]));
+  const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item), ahead: HABITS.stock.ahead });
+  const keep = keeps(brain, new Map([...plan.items].map(([item, x]) => [item, x.keep])));
   const link = (item: string, seen: string[]): Link | null => {
     const need = bill.need.get(item) ?? 0, was = known.get(item);
     if (was || !need || seen.includes(item)) return was ?? null;
@@ -250,7 +248,7 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
     const first = (def.workshop?.in ?? []).map((c) => link(c.id, [...seen, item])).filter((x) => x).sort((a, b) => b!.minutes - a!.minutes)[0];
     if (first && first.minutes > minutes) minutes = first.minutes;
     const ahead = plan.items.get(item), real = brain.gauge.rate(item), moved = brain.hauls.moved(item);
-    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best), keep: keep.get(item) ?? 0, real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : HABITS.know.setupMinutes + HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
+    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best), keep: keep.get(item) ?? brain.keep(item), real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : HABITS.know.setupMinutes + HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
     known.set(item, out);
     return out;
   };
@@ -264,5 +262,5 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
     // what it waits for, else the part of it that is as slow
     x = (from.cause === "input" ? known.get(from.by!) : undefined) ?? (def?.workshop?.in ?? []).map((c) => known.get(c.id)).filter((y): y is Link => !!y && y.minutes >= from.minutes - 1e-6)[0];
   }
-  return { at: p.s.time, goals: [...goals.map((o) => o.id), ...bill.monuments.map((m) => m.id)], best, minutes: links[0]?.minutes ?? 0, links, path, keep, hands, speed };
+  return { at: p.s.time, goals: [...goals.map((o) => o.id), ...bill.monuments.map((m) => m.id)], best, minutes: links[0]?.minutes ?? 0, links, path, keep, speed };
 }

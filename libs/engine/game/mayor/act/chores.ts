@@ -75,11 +75,11 @@ export class Chores {
     const { p } = this.b, path = this.b.outlook?.path ?? [];
     for (const item of this.b.raws()) {
       const posts = p.s.placed.filter((q) => q.built && p.def(q.build).extractor?.item === item);
-      if (!path.includes(item) || p.have(item) >= HABITS.act.scarce || !posts.length || this.b.memory.rests(`dig ${item}`, HABITS.every.digAgain)) continue;
+      if (!path.includes(item) || !this.b.low(item) || !posts.length || this.b.memory.rests(`dig ${item}`, HABITS.every.digAgain)) continue;
       if (posts.some((q) => !(q.supply !== null && q.supply < extractorOf(p.def(q.build), q)!.need) && !gone(p, q))) continue;
       this.b.memory.mark(`dig ${item}`);
       const seat = p.land.source(item), had = p.have(item);
-      if (seat) yield* this.out.trip(item, seat, this.b.bill.need.get(item) ?? HABITS.act.scarce);
+      if (seat) yield* this.out.trip(item, seat, this.b.bill.need.get(item) ?? this.b.keep(item));
       if (p.have(item) > had) return true;
     }
     return false;

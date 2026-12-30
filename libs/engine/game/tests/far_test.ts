@@ -56,6 +56,16 @@ Deno.test("foules lointaines : la même production qu'en marchant, à 5 % près"
   }
 });
 
+Deno.test("foules lointaines : un poste s'arrête à sa limite, de près comme de loin", () => {
+  for (const near of [1000, 0]) {
+    let s = rows(1);
+    s.placed.find((p) => p.build === "gatherer")!.conf = { stopAt: 30 };
+    for (let t = 0; t < 1800; t++) s = reduce(s, { type: "tick", dt: 1 }, settings(near), view).state;
+    const held = s.stats.produced.wood ?? 0;
+    assert(held >= 30 && held < 50, `${near}: ${held}`);
+  }
+});
+
 Deno.test("banc : un pas avec 1000 habitants reste sous 6 ms", () => {
   const rules: Rules = { ...R, settings: { ...R.settings, nearCitizens: 150, needsFrom: 1, nightFrom: 1, weatherFrom: 1 } };
   let s = rows(100, 10); // 100 posts of ten people

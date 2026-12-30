@@ -4,9 +4,7 @@ import { roadKinds } from "../../streets/stretch.ts";
 import { tradeMove } from "../../trade/advice.ts";
 import type { Stack } from "../../types.ts";
 import { bedsOf } from "../../research/effects.ts";
-import { homes } from "../lever/homes.ts";
 import { joinQuarter } from "./crossing.ts";
-import { homesNow } from "../../people/homes.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { HABITS } from "../know/habits.ts";
@@ -33,21 +31,24 @@ export class Upkeep {
     return false;
   }
 
-  /** While the city is full, the free beds are closed: nobody more is drawn in. They open again after. */
+  /** Beds are open for the people the city wants (know/demand.ts), the others are closed: nobody is put out. */
   welcome(): void {
-    const { p } = this.b, note = this.b.daily.note, open = (id: number, beds: number | null) => p.send({ type: "configure", id, set: { beds } });
-    const full = this.b.full();
-    if (!full) {
-      for (const q of p.s.placed) if (note.shut[q.id] !== undefined && q.conf?.beds === note.shut[q.id]) open(q.id, null);
-      note.shut = {};
-      return;
-    }
-    for (const [id, free] of homesNow(p.s, p.rules).free) {
-      const q = p.at(id)!;
+    const { p } = this.b, note = this.b.daily.note;
+    let wanted = Math.max(0, this.b.demand.wanted() - this.b.people());
+    for (const q of p.s.placed) {
+      const all = bedsOf(p.s, p.rules, q, true), shut = note.shut[q.id];
       // (beds somebody else closed stay as they are)
-      if (p.land.isOutpost(q) || (q.conf?.beds !== undefined && q.conf.beds !== note.shut[id])) continue;
-      note.shut[id] = bedsOf(p.s, p.rules, q) - free;
-      open(id, note.shut[id]);
+      if (!all || p.land.isOutpost(q) || (q.conf?.beds !== undefined && q.conf.beds !== shut)) continue;
+      const living = p.s.citizens.reduce((n, z) => n + (z.home === q.id && z.homeless === undefined ? 1 : 0), 0);
+      const free = Math.min(Math.max(0, all - living), wanted), beds = Math.min(all, living + free);
+      wanted -= free;
+      if (beds === all) {
+        if (shut !== undefined && q.conf?.beds !== undefined) p.send({ type: "configure", id: q.id, set: { beds: null } });
+        delete note.shut[q.id];
+      } else if (q.conf?.beds !== beds) {
+        p.send({ type: "configure", id: q.id, set: { beds } });
+        note.shut[q.id] = beds;
+      }
     }
   }
 
@@ -66,7 +67,7 @@ export class Upkeep {
     if (this.b.memory.rests("pave", HABITS.every.pave)) return;
     this.b.memory.mark("pave");
     const free = spareOf(p.s, p.rules), wanted = this.b.lacking?.item;
-    const next = busiestUpgrade(p.s, p.rules, (item) => item === wanted || (item === "wood" && this.b.low(item)) ? 0 : free(item), p.land.camp);
+    const next = busiestUpgrade(p.s, p.rules, (item) => item === wanted || this.b.low(item) ? 0 : free(item), p.land.camp);
     if (next) p.send({ type: "repave", tiles: next.tiles, kind: next.kind });
   }
 

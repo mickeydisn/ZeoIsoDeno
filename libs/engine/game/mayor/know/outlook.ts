@@ -56,10 +56,8 @@ export interface Outlook {
   links: Link[];
   /** The slowest link, then what it waits for, down to the first cause. */
   path: string[];
-  /** Pieces the reserves should hold of each thing (ideal.ts): all that is used before a new one could come. */
+  /** What the city keeps of each thing (keep.ts). */
   keep: Map<string, number>;
-  /** People each trade should have so that nothing is late for the goals to come, all together no more than the town has. */
-  hands: Map<string, number>;
   /** The share of its ideal pace the town works at. */
   speed: number;
 }

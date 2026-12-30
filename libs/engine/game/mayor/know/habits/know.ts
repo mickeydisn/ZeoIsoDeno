@@ -21,8 +21,6 @@ export const KNOW = {
   ahead: N,
   /** The part of the food that may lack while homes for newcomers are still built: less and less of them up to it. */
   unfedMost: N,
-  /** Above this share of the people without work for long, nobody more is drawn in: the free beds are closed. */
-  idleMost: N,
   /** Seconds an empty or ordered food post still counts, while somebody is free to take it. */
   foodFill: N,
   /** Seconds an act that found no place rests, twice as long each time, up to a bound. */
@@ -46,8 +44,6 @@ export const KNOW = {
   judged: N,
   reviewsAside: N,
   needHelped: N,
-  /** With fewer pieces than this of a thing waited for, its makers are looked at too. */
-  chainDry: N,
   /** Under this share of the time of all, a need is not one; how many are kept. */
   needsKept: N,
   /** A site or a study that waits stops a part of the town. */
@@ -90,7 +86,6 @@ export const KNOW = {
   goalLeast: N,
   paceLeast: N,
   /** A group leaves for a village when more than this many have had no work for that many seconds. */
-  leavers: N,
   leaveAfter: N,
   /** Minutes a new workshop takes before its first piece. */
   setupMinutes: N,

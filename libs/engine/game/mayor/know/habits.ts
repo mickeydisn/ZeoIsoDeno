@@ -16,15 +16,6 @@ export const HABITS = {
   know: KNOW,
   /** What it would like, and from when (its worth: wish/worth.ts). */
   wish: {
-    /** Minutes in which a home is ordered, built and filled: the beds wanted are those of the people who come meanwhile. */
-    homeLead: N,
-    /** Those on their way get their beds only while fewer people than this share of the town are free. */
-    spareHands: N,
-    /** With fewer people than this, the next ones are worth more, up to that much. */
-    armsFew: N,
-    armsMost: N,
-    /** Nurseries and cutters come while the reserves hold still this many times what is low. */
-    treesAhead: N,
     /** Tiles about a fire that are lit. */
     lightReach: N,
     /** The age from which the quarters are lit. */
@@ -54,6 +45,8 @@ export const HABITS = {
     students: N,
   },
   lever: LEVER,
+  /** The people wanted (demand.ts): the minutes in which what lacks should come, and the margin, at least so many people or that share. */
+  demand: { minutes: N, spare: N, share: N },
   /** Which one first, and what it saves for. */
   choose: {
     /** Orders given in one round. */
@@ -157,16 +150,10 @@ export const HABITS = {
     tuned: N,
     worthy: N,
   },
-  /** Stocks that grow with the age: [at the start, more at each age]. */
+  /** What the city keeps of each thing (keep.ts): the minutes of use looked ahead, and the floor of an age [start, more at each]. */
   stock: {
-    /** What the city holds of a thing before it is enough (knowledge.ts, the trees of goods.ts). */
+    ahead: N,
     floor: [] as number[],
-    /** Room wanted for one more thing. */
-    roomy: [] as number[],
-    /** A workshop with nobody keeps one worker under this stock. */
-    idleCrew: [] as number[],
-    /** Room in the piles by a far mine. */
-    piles: [] as number[],
     /** The dearest research of a bonus that is looked at. */
     study: [] as number[],
   },
@@ -179,8 +166,6 @@ export const HABITS = {
     fire: [] as number[],
     quest: [] as number[],
     beds: [] as number[],
-    /** [base, people free with which it is worth nothing] */
-    arms: [] as number[],
     food: [] as number[],
     late: [] as number[],
     /** [base, span, full at, the fewest that wait for it] */

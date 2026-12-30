@@ -31,8 +31,6 @@ export const WORTH = {
   /** The quest in hand: all the others wait behind it. */
   quest: (x: Pressures) => rising(W.quest, x.told),
   beds: (x: Pressures) => rising(W.beds, x.beds),
-  /** More people while nobody is free: two more hands count the more, the fewer there are; less while food is short (`unfed`). */
-  arms: (free: number, people: number, unfed: number) => Math.min(HABITS.wish.armsMost, W.arms[0] * Math.max(1, HABITS.wish.armsFew / Math.max(1, people))) * (1 - upTo(free, W.arms[1])) * (1 - upTo(unfed, HABITS.know.unfedMost)),
   /** Food made before anybody is hungry; `thin`: what lacks of it, from 0 to 1. */
   food: (thin: number) => flat(W.food) * thin,
   /** What holds the age back (forecast.ts); `late`: the part of its time that could be saved. New places want hands: `free` people. */

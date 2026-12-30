@@ -36,11 +36,8 @@ export interface Round {
   /** What answers the needs, brings a thing that lacks, or feeds the city. */
   needs: Needs;
   people: number;
-  /** People on their way, and the beds that stand or are ordered. */
-  coming: number;
+  /** The beds that stand or are ordered. */
   beds: number;
-  /** People the city should have beds for by now, while hands lack (0: nobody more is wanted). */
-  soon: number;
   x: Pressures;
 }
 

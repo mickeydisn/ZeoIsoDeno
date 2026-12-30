@@ -2,7 +2,6 @@
 import { placesOf } from "../../conf.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import { itemAge } from "../../sites/levels.ts";
-import { stocked } from "../../goods/limits.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
@@ -21,8 +20,8 @@ const takesIt = (item: string, age: number) => (k: GrowKind): boolean => !!k.giv
 /** Places for one item: a block that lists it, else one of its age (quarterRoom.ts, `accepts`). */
 export function store(k: Knowledge, item: string): Act | null {
   const { p } = k, age = itemAge(p.rules, item);
-  // only the places that take this item count: those left free for the goods of other ages are no use to it
-  if (p.roomOf(item) >= STORE_STACK && stocked(p.s, p.rules)) return null;
+  // only the places that take this item count, and no more than what is kept of it (know/keep.ts)
+  if (k.roomShort(item) <= 0) return null;
   const act = kinds(k, takesIt(item, age), (w) => (w.grow.archive ? -5000 : 0) + (w.kind.cost.every((c) => p.have(c.id) >= c.n) ? 1000 : 0) + w.kind.gives!.capacity! / 10, 2);
   // a few piles of its own, no more: full ones are emptied by what is made next. Not one place left and nothing
   // to pay a store with: more piles, or nothing more can be put away

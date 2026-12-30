@@ -46,7 +46,7 @@ export class Trains extends Lay {
     if (!HABITS.lever.trains || !set || p.s.age < HABITS.lever.trainFrom) return out;
     for (const link of k.outlook?.links ?? []) {
       const { item } = link, short = link.have < HABITS.trains.short * link.keep || !!k.outlook?.path.includes(item);
-      if (link.have >= link.keep || p.have(item) >= HABITS.lever.trainStock) continue;
+      if (link.have >= link.keep || k.full(item)) continue;
       const way = allWays(p.rules).find((w) => w.grow.age <= p.s.age && w.kind.near === "ore" && p.def(w.kind.gives!.work!.build).extractor?.item === item && gatesOf(p, w)?.length === 0);
       // one that digs it stands with room, or is on its way
       if (!way || p.quarters.of(way.grow.id).some((q) => p.quarters.enough(q, way.kind.id))) continue;
@@ -69,7 +69,7 @@ export class Trains extends Lay {
       // each thing has its share of the posts, as it has its share of the wagons
       const least = Math.ceil(HABITS.lever.trainPosts / items.size), kinds = [...items].flatMap((item) => {
         const posts = p.parts(id).filter((x) => p.def(x.build).extractor?.item === item), empty = posts.reduce((n, x) => n + placesOf(p.def(x.build), x) - k.crew(x), 0);
-        if (posts.reduce((n, x) => n + x.part!.n, 0) >= least || empty > 1 || p.have(item) >= HABITS.lever.trainStock) return [];
+        if (posts.reduce((n, x) => n + x.part!.n, 0) >= least || empty > 1 || k.full(item)) return [];
         return p.def(q.build).grows!.kinds.filter((x) => x.gives?.work && p.def(x.gives.work.build).extractor?.item === item);
       });
       if (!kinds.length) continue;

@@ -54,7 +54,7 @@ export const gone = (p: Hands, q: Placed): boolean => {
 export function upstream(brain: Knowledge): Set<string> {
   const { p } = brain, out = new Set<string>();
   const go = (item: string) => {
-    if (out.has(item) || p.have(item) >= HABITS.know.chainDry || !p.rules.items.some((x) => x.id === item)) return;
+    if (out.has(item) || !brain.low(item) || !p.rules.items.some((x) => x.id === item)) return;
     out.add(item);
     const makers = p.s.placed.filter((q) => q.built && outs(p.def(q.build), item) > 0), maker = makers.find((q) => !p.def(q.build).tableOf) ?? makers[0];
     for (const c of (maker && p.def(maker.build).workshop?.in) ?? []) go(c.id);

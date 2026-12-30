@@ -36,8 +36,6 @@ export const LEVER = {
   hamletPosts: N,
   /** Workshops where a train stops, for the thing it brings, at most. */
   trainShops: N,
-  /** Pieces of what a train brings that the city keeps before its miners stop. */
-  trainStock: N,
   /** Kept for one line (know/reserve.ts): tiles of a typical one, share of them raised, and what is kept beyond its price. */
   lineTiles: N,
   lineRaised: N,

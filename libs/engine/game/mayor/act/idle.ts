@@ -19,7 +19,11 @@ export function* idlePeople(p: Hands, alone = false): Steps {
   if (p.s.time < (next.get(p) ?? 0)) return;
   next.set(p, p.s.time + HABITS.every.idle);
   // the shops are paved in both cases: keeping everybody at the camp must not keep the street unpaved
-  if (!alone) for (const d of destinations(p.s, p.rules)) if (!cannotSend(p.s, p.rules, d.id)) p.send({ type: "sendPeople", id: d.id });
+  if (!alone) for (const d of destinations(p.s, p.rules)) if (!cannotSend(p.s, p.rules, d.id)) {
+    // (one group at a time: the next look says whether there are still too many)
+    p.send({ type: "sendPeople", id: d.id });
+    break;
+  }
   for (const shop of p.s.placed.filter((q) => q.built && SHOP_BUILDS.includes(q.build) && shopClosed(p.s, q) && !paved(p.s, q))) {
     // the street beside it is paved, one tile is enough
     const tile = shop.cells.flatMap((c) => [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }))).find((t) => p.s.paths[tileKey(t.x, t.y)]);

@@ -9,7 +9,9 @@ import type { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { forecast, Gauge, goalsOf } from "./forecast.ts";
-import { HABITS, byAge } from "./habits.ts";
+import { HABITS } from "./habits.ts";
+import { Demand } from "./demand.ts";
+import { capOf, keepOf } from "./keep.ts";
 import { Hauls } from "./hauls.ts";
 import { Lessons, type LessonsNote } from "./lessons.ts";
 import { Memory, type MemoryNote, type Try } from "./memory.ts";
@@ -46,6 +48,7 @@ export class Knowledge extends City {
   readonly gauge = new Gauge();
   readonly hauls: Hauls;
   readonly daily: Daily;
+  readonly demand = new Demand(this);
   /** Called once the needs of a review are known. */
   reviewed?: () => void;
 
@@ -69,7 +72,7 @@ export class Knowledge extends City {
   porters = HABITS.act.porters;
   /** The quest in hand, and since when. */
   private quest: { id?: string; since: number } = { since: 0 };
-  /** Since when many are without work: a moment of it between two tasks does not count. */
+  /** Since when there are more people than wanted: a moment of it does not count. */
   private idleFrom = 0;
 
   constructor(p: Hands) {
@@ -123,26 +126,22 @@ export class Knowledge extends City {
 
   // ---------- its people ----------
 
-  /** For long, more people without a post than the city keeps at hand: a group may leave for a village. */
+  /** For long, a group more than the city wants, and as many without a post: it may leave for a village. */
   crowded = (): boolean => {
-    const { p } = this, free = this.free();
-    if (free <= HABITS.know.leavers) this.idleFrom = p.s.time;
-    return free > HABITS.know.leavers && p.s.time - this.idleFrom >= HABITS.know.leaveAfter && free - groupSize(p.rules) >= HABITS.lever.fewFree;
+    const { p } = this, group = groupSize(p.rules), over = this.free() >= group && this.people() - this.demand.wanted() >= group;
+    if (!over) this.idleFrom = p.s.time;
+    return over && p.s.time - this.idleFrom >= HABITS.know.leaveAfter;
   };
 
-  /** No more people while the food would not last, nor while many have had no work for long (looked at each round: `crowded` keeps the time). */
-  full = (): boolean => {
-    const crowd = this.crowded() && this.free() > this.people() * HABITS.know.idleMost;
-    return crowd || this.daily.larder().share > HABITS.know.unfedMost;
-  };
+  // ---------- its reserves (keep.ts) ----------
 
-  // ---------- its reserves ----------
-
-  /** Is there too little of this raw thing in the reserves? Under half of what the graph says to keep (ideal.ts), between a floor and twice that floor. */
-  low = (item: string): boolean => {
-    const floor = byAge(HABITS.stock.floor, this.age);
-    return this.hauls.ready(item) < Math.min(2 * floor, Math.max(floor, (this.outlook?.keep.get(item) ?? 0) / 2));
-  };
+  keep = (item: string): number => keepOf(this, item);
+  /** Under half of what is kept. */
+  low = (item: string): boolean => this.hauls.ready(item) < this.keep(item) / 2;
+  /** Enough: every producer of it stops. */
+  full = (item: string): boolean => this.p.have(item) >= capOf(this, item);
+  /** Places still wanted so that what is kept finds room. */
+  roomShort = (item: string): number => this.keep(item) - this.p.have(item) - this.p.roomOf(item);
 
   /** Does what is dug find no place about the mines? They stop as soon as the first pile is full. */
   crammed(item: string): boolean {

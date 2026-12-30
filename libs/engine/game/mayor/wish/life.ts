@@ -13,11 +13,8 @@ export const fire: Wisher = function* ({ k }) {
   if (!k.p.all("campfire").length) yield { topic: "fire", why: "fire", worth: WORTH.fire(), act: () => single(k, k.p.def("campfire")) };
 };
 
-export const beds: Wisher = function* ({ k, x, people, coming, beds, soon }) {
-  // those who are here with no bed, and those on their way as long as the city has work for them: a crowd without a post
-  // eats, walks and brings nothing; else, as long as nobody is free, those who can come while a home is built
-  const urgent = beds < people + (k.free() < Math.max(HABITS.lever.fewFree, people * HABITS.wish.spareHands) ? coming : 0) ? WORTH.beds(x) : 0, arms = beds < soon ? WORTH.arms(k.free(), people, k.daily.larder().share) : 0;
-  if (urgent || arms) yield { topic: "beds", why: "beds", worth: Math.max(urgent, arms), act: () => homes(k, k.farthest()) };
+export const beds: Wisher = function* ({ k, x, beds }) {
+  if (beds < k.demand.wanted()) yield { topic: "beds", why: "beds", worth: WORTH.beds(x), act: () => homes(k, k.farthest()) };
 };
 
 /** Looked ahead, weighed by the hunger to come or by the one of today. */

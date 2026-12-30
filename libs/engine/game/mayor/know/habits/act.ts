@@ -21,30 +21,20 @@ export const ACT = {
   porterFloor: N,
   /** With posts that bring this many times what is eaten, no more hands go to the food, however empty the reserves. */
   foodOver: N,
-  /** Stacks kept, instead of one, for each building that makes what the age waits for. */
-  slowPiles: N,
   /** Seconds a crew must have been too big before it is cut: with people free, and when every hand counts. */
   steady: N,
   steadyBusy: N,
   /** With fewer pieces than this in the reserves, the loads the pickers hold are called in, when they make this many together; seconds between two calls. */
-  callUnder: N,
   callFor: N,
   callAgain: N,
   /** Seeds the mayor picks by hand for the fields. */
   seeds: N,
   /** Tiles from the field beyond which it goes there for them, with three times as many to bring. */
   seedsNear: N,
-  /** With less of it than this, what no post can dig is dug by hand. */
-  scarce: N,
   /** Seconds a research waits for a thing nobody has before another takes its turn. */
   studyStarved: N,
-  /** With less of it than this at home, a load this small is worth the run. */
-  outpostScarce: N,
   /** With nowhere to put anything down yet, a run brings no more than this: a bag full of one thing has no room for the others, for ever. */
   byBag: N,
-  /** Crews that give a worker at each review, at least; share of the empty places of the carriers that are filled this way. */
-  lenders: N,
-  relayed: N,
   /** Seconds a workshop whose people only stood waiting is kept before it is closed, and closed before it tries again. */
   halted: N,
   haltedFor: N,
@@ -59,8 +49,6 @@ export const ACT = {
   slack: N,
   /** Weight of one look at them among the last ones, and seconds a post stays without those it had no work for. */
   spared: N,
-  /** People of a town so small that a crew too many holds it back; a larger one has its free hands. */
-  smallTown: N,
   /** A pile this near a post is where those who work there put down what they take; nearer the camp than the other it is the city's. */
   pileBeside: N,
   downtown: N,

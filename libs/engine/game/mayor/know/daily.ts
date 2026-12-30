@@ -89,7 +89,7 @@ export class Daily {
       }
     }
     const homes = homesNow(s, rules), empty = homes.freeBeds + homes.closed, daily = Math.ceil(length / rules.settings.arrivalEvery);
-    const living = s.citizens.length + (s.families ?? 0), mouths = living + Math.min(empty, daily);
+    const living = s.citizens.length, mouths = living + Math.min(empty, daily);
     // hungry today, or on the whole since the last review (at what each one loses)
     const lost = day.hungryPace + 1 - day.vigourLow, seen = (this.note.needs.find((n) => n.kind === "hunger")?.share ?? 0) / lost;
     const hungry = Math.max(s.citizens.filter((z) => z.day?.hungry).length / Math.max(1, s.citizens.length), seen), starving = hungry > 0.1 ? hungry : 0;

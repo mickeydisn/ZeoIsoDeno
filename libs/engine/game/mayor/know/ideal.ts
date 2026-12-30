@@ -171,7 +171,7 @@ export interface Ahead {
   /** Pieces a minute so that none of these is late, and the people for it. */
   perMin: number;
   people: number;
-  /** Pieces to hold now: all that will be used before a new one could come. */
+  /** Pieces to hold now: all that will be used before a new one could come (or in `ahead` minutes). */
   keep: number;
 }
 
@@ -186,7 +186,7 @@ export interface Sequence {
  * every workshop it passes. Stone cut, carved and then built with is wanted three steps sooner than the stone itself.
  * `speed`: the share of its ideal pace the town really works at; `load`: pieces somebody picks before coming back.
  */
-export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: number }): Sequence {
+export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: number; ahead?: number }): Sequence {
   const { speed = 1, load = 1 } = ask, leads = new Map<string, number>(), steps = [...new Set(lots.map((c) => c.step))].sort((a, b) => a - b);
   /** One batch, or one load, then the way to the next one. */
   const stage = (item: string): number => {
@@ -223,7 +223,7 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
     x.people = x.perMin * x.source.minutes / speed;
   }
   for (const [item, dues] of whole) {
-    const keep = dues.reduce((n, d) => n + (d.at <= lead(item) ? d.n : 0), 0), x = items.get(item);
+    const keep = dues.reduce((n, d) => n + (d.at <= (ask.ahead ?? lead(item)) ? d.n : 0), 0), x = items.get(item);
     if (x) x.keep = keep;
     else items.set(item, { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep });
   }

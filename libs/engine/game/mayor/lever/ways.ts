@@ -10,7 +10,6 @@ import { wayTo } from "../know/plan.ts";
 import { outs } from "../../rules/lookup.ts";
 import { camp } from "./camps.ts";
 import { serve } from "./carriers.ts";
-import { homes } from "./homes.ts";
 import type { Lever } from "./lever.ts";
 import { nursery, paired, sown } from "./nurseries.ts";
 import { farPile, pit, trade } from "./posts.ts";
@@ -112,11 +111,6 @@ const reserve: Way = function* (k, { item }) {
   yield store(k, item!);
 };
 
-/** The people who are free go first (crews.ts); nobody is: more of them. */
-const morePeople: Way = function* (k) {
-  if (k.free() <= HABITS.act.free && k.beds() <= k.people()) yield homes(k, k.farthest());
-};
-
 const pairs: Way = function* (k, { item }) {
   yield paired(k, item!);
 };
@@ -148,7 +142,7 @@ export const WAYS: Record<Cause, Way[]> = {
   power: [engines, poweredQuarter, machineAgain],
   carriers: [carriersNear],
   room: [farReserve, reserveBy, reserve, nearer],
-  hands: [morePeople],
+  hands: [], // the beds wanted bring them (know/demand.ts)
   seats: [], // crews.ts fills them when it is late
   spent: [pairs, land, workshop, otherMakers],
   places: [farReserve, pairs, farIfLow, crowdPlaces, landIfDug, otherMakers, moreHands],
