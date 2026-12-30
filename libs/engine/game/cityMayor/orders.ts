@@ -2,27 +2,25 @@
 import { finite, placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
 import { growsOf } from "../growing/lookup.ts";
+import { loadHabits } from "../mayor/know/habits.ts";
 import { cancelRoad } from "../roads/works.ts";
 import { buildOf } from "../rules/lookup.ts";
-import { answered } from "./act.ts";
+import { answered } from "./day/act.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
+import { TUNE } from "./tune.ts";
 import { type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
-
-/** Streets of one order to extend; orders waiting at most; tiles of a section at most. */
-export const STREETS = 3;
-const WAITING = 6, MOST = 600;
 
 /** What he was doing stops there: what is laid and built stays. */
 function leave(c: Ctx, m: MayorState): void {
   for (const w of c.s.roadWorks?.list ?? []) if (w.by === "mayor") cancelRoad(c, w.id);
-  delete m.job, delete m.asked, delete m.rest, delete m.lost;
+  delete m.job, delete m.ahead, delete m.asked, delete m.rest, delete m.lost, delete m.why;
   m.phase = "idle", m.timer = 0, m.route = [], m.skipped = [];
 }
 
 function checked(c: Ctx, o: MayorOrder): MayorOrder {
   switch (o?.do) {
     case "extend":
-      return { do: "extend", left: STREETS };
+      return { do: "extend", left: TUNE.playerOrders.streets };
     case "mend":
       return { do: "mend" };
     case "quarter":
@@ -39,6 +37,7 @@ function checked(c: Ctx, o: MayorOrder): MayorOrder {
 
 export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): void {
   const { s } = c;
+  loadHabits(c.rules);
   if (!hallOf(s, c.rules) || (a.mode !== undefined && !MODES.includes(a.mode)) || (a.pull && !finite(a.pull.x, a.pull.y))) throw new Refusal("unknown");
   if (!s.mayor && (!a.mode || a.mode === "off")) throw new Refusal("unknown");
   const m = s.mayor ??= newMayor(s.seed);
@@ -47,10 +46,10 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
     leave(c, m);
   }
   if (a.order) {
-    if (m.mode !== "orders" || m.orders.length >= WAITING) throw new Refusal("unknown");
+    if (m.mode !== "orders" || m.orders.length >= TUNE.playerOrders.waiting) throw new Refusal("unknown");
     m.orders = [...m.orders, checked(c, a.order)];
     if (m.orders.length === 1) m.skipped = [];
-    delete m.lost;
+    delete m.lost, delete m.why;
   }
   if (a.drop !== undefined) {
     if (!m.orders[a.drop]) throw new Refusal("unknown");
@@ -61,19 +60,20 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
     if (a.pull) m.pull = { x: Math.round(a.pull.x), y: Math.round(a.pull.y) };
     else delete m.pull;
     // the section begun is ended; what is only thought of is thought again
-    m.skipped = [];
+    m.skipped = [], delete m.ahead;
     if (m.phase === "think") delete m.asked;
   }
 }
 
 const whole = (t: unknown): boolean => Number.isInteger((t as { x?: number })?.x) && Number.isInteger((t as { y?: number })?.y);
 const sound = (s: Section): boolean =>
-  Array.isArray(s?.roads) && s.roads.flat().length <= MOST && s.roads.every((r) => r.length && r.every(whole)) && (s.roads.length > 0 || !!s.quarter) && (!s.quarter || whole(s.quarter) && s.quarter.corners.every(whole));
+  Array.isArray(s?.roads) && s.roads.flat().length <= TUNE.playerOrders.sectionMost && s.roads.every((r) => r.length && r.every(whole)) && (s.roads.length > 0 || !!s.quarter) && (!s.quarter || whole(s.quarter) && s.quarter.corners.every(whole));
 
 /** An answer nobody waits for any more is left. */
 export function planMayor(c: Ctx, a: Extract<MayorAction, { type: "mayorPlan" }>): void {
   const m = c.s.mayor;
   if (!m?.asked || m.asks !== a.n) return;
+  loadHabits(c.rules);
   if (!Array.isArray(a.sections) || !a.sections.every((s) => sound(s) && c.rules.settings.pathKinds[s.path])) throw new Refusal("unknown");
   answered(c, m, a.sections);
 }

@@ -1,10 +1,12 @@
 /** What the mayor says of his work, in words, and the marks of it on the map. Pure. */
 import { growsOf } from "../growing/lookup.ts";
+import { loadHabits } from "../mayor/know/habits.ts";
 import { roadWorkOf } from "../roads/works.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Point, Rules } from "../types.ts";
-import { hallOf, quarterBuilds, quartersOf } from "./hall.ts";
-import { CITY, type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";
+import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
+import { TUNE } from "./tune.ts";
+import { type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
 const DOES: Partial<Record<Phase, string>> = { go: "Il part travailler", stake: "Il plante les piquets", road: "Il pose le chemin", build: "Il monte le chantier", start: "Les premières maisons arrivent" };
@@ -59,18 +61,19 @@ function textOf(s: GameState, rules: Rules, o: MayorOrder): string {
 
 export function mayorView(s: GameState, rules: Rules): MayorView | null {
   if (!hallOf(s, rules)) return null;
+  loadHabits(rules);
   const m = s.mayor, mode = m?.mode ?? "off", stand = quartersOf(s, rules), job = m?.job;
   const line = mode === "off" ? "Pas de maire : c'est toi qui traces et qui places."
     : job && DOES[m!.phase] ? `${DOES[m!.phase]} : ${what(rules, job)}.`
     : m!.phase === "think" ? "Il regarde où passer."
     : m!.rest === "size" ? "La ville a atteint sa taille."
     : m!.rest === "room" ? "Il ne trouve plus de place pour agrandir la ville."
-    : m!.lost ? "Il n'a pas trouvé de place pour ton dernier ordre."
+    : m!.lost ? m!.why ? `Ton dernier ordre ne se fait pas : ${m!.why.replace(/\.$/, "")}.` : "Il n'a pas trouvé de place pour ton dernier ordre."
     : m!.phase === "home" ? "Il revient au totem."
     : mode === "orders" ? "Il attend tes ordres." : "Il se met au travail.";
   const orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
   return {
-    mode, line, next: nextOf(mode, m?.rest, orders[0]?.text), city: { n: stand.length, max: CITY },
+    mode, line, next: nextOf(mode, m?.rest, orders[0]?.text), city: { n: stand.length, max: TUNE.playerOrders.city },
     orders,
     quarters: sortsOf(s, rules, stand),
     refused: (m?.skipped ?? []).slice(-3).map((k) => `${upper(what(rules, k))} : ${k.why}`),
@@ -79,7 +82,7 @@ export function mayorView(s: GameState, rules: Rules): MayorView | null {
 }
 function nextOf(mode: MayorMode, rest: string | undefined, order: string | undefined): string {
   if (mode === "off") return "Choisis un mode pour le mettre au travail.";
-  if (mode === "auto") return rest ? "" : `Il s'arrêtera à ${CITY} quartiers.`;
+  if (mode === "auto") return rest ? "" : `Il s'arrêtera à ${TUNE.playerOrders.city} quartiers.`;
   return order ? `Pour : ${order}` : "Choisis un quartier ou une rue.";
 }
 
@@ -97,8 +100,8 @@ function sortsOf(s: GameState, rules: Rules, stand: Placed[]): MayorQuarter[] {
 
 /** Of each sort of quarter, the one with the fewest units. */
 function smallest(stand: Placed[]): Placed[] {
-  const size = (p: Placed) => p.grow!.done.reduce((n, u) => n + u.n, 0), by = new Map<string, Placed>();
-  for (const p of stand) if (!by.has(p.build) || size(p) < size(by.get(p.build)!)) by.set(p.build, p);
+  const by = new Map<string, Placed>();
+  for (const p of stand) if (!by.has(p.build) || unitsIn(p) < unitsIn(by.get(p.build)!)) by.set(p.build, p);
   return [...by.values()];
 }
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);

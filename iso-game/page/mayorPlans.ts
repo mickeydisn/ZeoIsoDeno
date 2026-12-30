@@ -2,7 +2,7 @@
  * The answers to the mayor's questions (libs/engine/game/cityMayor/): the land is copied piece by piece at each picture,
  * and the city is planned off the page. Nothing is done while he asks nothing.
  */
-import { type PlanAsk, readCity } from "@iso-engine/game/cityMayor/ground.ts";
+import { type PlanAsk, readCity } from "@iso-engine/game/cityMayor/plan/ground.ts";
 import type { Section, Skipped } from "@iso-engine/game/cityMayor/types.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 

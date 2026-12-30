@@ -6,7 +6,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { quarterBuilds, quartersOf } from "../cityMayor/hall.ts";
 import { mayorView } from "../cityMayor/say.ts";
-import { CITY } from "../cityMayor/types.ts";
+import { choose } from "../cityMayor/plan/decide.ts";
+import { cityNow, keepFree } from "../cityMayor/plan/ground.ts";
 import { opensOn, openOf } from "../people/courts.ts";
 import { levelsOf } from "../growing/growing.ts";
 import { parse, serialize } from "../saves/save.ts";
@@ -14,6 +15,7 @@ import { reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
 import { mayorGame, rules } from "./cityMayor.ts";
 
+const CITY = rules.settings.mayor!.playerOrders.city as number;
 const laid = (s: GameState) => Object.keys(s.paths);
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 /** The tiles of path one can walk to from the totem. */
@@ -114,4 +116,18 @@ Deno.test("the big pylon turns the new streets, and the path of the player stays
   };
   const west = toward(-70, 0), south = toward(0, 70);
   assert(west.west < south.west - 5 && south.south < west.south - 5, JSON.stringify([west, south]));
+});
+
+Deno.test("no path touches the totem: the streets are those that pass near it", () => {
+  const g = mayorGame();
+  g.act({ type: "mayor", mode: "orders" });
+  g.act({ type: "mayor", order: { do: "extend" } });
+  g.pass(700, () => !g.s.mayor!.orders.length && g.s.mayor!.phase === "idle");
+  const { x, y } = g.spot, near = (a: number, b: number) => a >= x - 3 && a <= x + 7 && b >= y - 3 && b <= y + 7;
+  const paths = Object.fromEntries(Object.entries(g.s.paths).filter(([k]) => !near(...k.split(",").map(Number) as [number, number])));
+  const ask = cityNow({ ...g.s, paths, mayor: { ...g.s.mayor!, orders: [{ do: "extend" }] } }, rules, g.land.view)!;
+  // nor is the place round the totem to be made again
+  keepFree(ask.land, near);
+  const { seek } = ask.tune.playerPlan, sections = (reach: number) => choose({ ...ask, tune: { ...ask.tune, playerPlan: { ...ask.tune.playerPlan, seek: reach } } });
+  assertEquals([sections(0).length, sections(seek).length > 0], [0, true]);
 });

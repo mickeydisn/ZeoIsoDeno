@@ -4,8 +4,8 @@
  * once the new one works), and the streets and short cuts nobody walks on. A street goes only when every building keeps
  * its way, no walk counted gets much longer, and the city stays open on its sides.
  */
-import { choose, middle } from "../../cityMayor/decide.ts";
-import { cityNow, keepFree } from "../../cityMayor/ground.ts";
+import { choose, middle } from "../../cityMayor/plan/decide.ts";
+import { cityNow, keepFree } from "../../cityMayor/plan/ground.ts";
 import { newMayor, type Skipped } from "../../cityMayor/types.ts";
 import { courtTiles, pathLevels } from "../../people/courts.ts";
 import { bedsOf } from "../../research/effects.ts";

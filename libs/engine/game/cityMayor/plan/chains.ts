@@ -1,6 +1,6 @@
 /** Tiles put in roads the works can lay (../roads/works.ts): each tile beside the one before. Pure. */
-import { keyOf, type Tile } from "../streets/tiles.ts";
-import { ESWN } from "../../core/sides.ts";
+import { keyOf, type Tile } from "../../streets/tiles.ts";
+import { ESWN } from "../../../core/sides.ts";
 
 const SIDES = ESWN;
 

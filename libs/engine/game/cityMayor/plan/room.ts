@@ -2,17 +2,9 @@
  * May a quarter still reach its MEDIUM size (`grows.sizes[1]`)? No rectangle is kept for that: the ground it lacks may
  * be anywhere about it, within its reach, as long as no other quarter needs the same tiles. Pure.
  */
-import { keyOf, type Tile } from "../streets/tiles.ts";
-import { EWSN } from "../../core/sides.ts";
-
-/** Tiles a quarter of each sort covers at its medium size (measured with the generator on played cities), and how far it reaches. */
-const MEDIUM: Record<string, [tiles: number, reach: number]> = {
-  grow_home1: [170, 15], grow_research1: [230, 12], grow_harvest1: [320, 12], grow_craft1: [120, 12], grow_store1: [190, 12], grow_home2: [230, 16],
-  grow_research2: [310, 15], grow_craft2: [310, 16], grow_store2: [310, 15], grow_farm2: [340, 16],
-};
-const ELSE: [number, number] = [310, 16];
-/** Ground counted for each tile needed: the generator cannot use every corner, and streets come after. */
-export const SLACK = 1.3;
+import { keyOf, type Tile } from "../../streets/tiles.ts";
+import { EWSN } from "../../../core/sides.ts";
+import { TUNE } from "../tune.ts";
 
 /** What a quarter still has to take: `from`, its tiles; no tile farther than `reach` from its start. */
 export interface Claim extends Tile {
@@ -23,9 +15,9 @@ export interface Claim extends Tile {
 
 /** The claim of a quarter of `build` whose tiles are `from` (absent: a new one); `grown`: it has its medium size already. */
 export function claimOf(build: string, at: Tile, from: readonly Tile[] = [at], grown = false): Claim {
-  const [tiles, reach] = MEDIUM[build] ?? ELSE;
+  const medium = TUNE.playerMedium, [tiles, reach] = (medium as unknown as Record<string, number[]>)[build] ?? medium.else;
   // a quarter of mines lies where its deposits are
-  const need = grown || build.startsWith("grow_mine") ? 0 : Math.max(0, Math.round(SLACK * tiles) - from.length);
+  const need = grown || build.startsWith("grow_mine") ? 0 : Math.max(0, Math.round(medium.slack * tiles) - from.length);
   return { x: at.x, y: at.y, reach, need, from };
 }
 

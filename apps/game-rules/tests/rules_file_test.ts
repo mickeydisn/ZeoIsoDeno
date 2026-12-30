@@ -15,14 +15,14 @@ import { addGameRulesRoutes } from "../../../libs/server/rules/gameRulesRoutes.t
 Deno.test("game rules file: 0 problem on the real ages, and their text is the stable one", async () => {
   const texts = await readRules();
   const files = Object.fromEntries(Object.entries(texts).map(([n, t]) => [n, JSON.parse(t)]));
-  // one file per age, each built on the one before, and valid with only the ages it needs
-  const { order } = phaseOrder(files);
+  // one file per age, each built on the one before, and valid with only the ages it needs; mayor.json is no age
+  const all = phaseOrder(files).order, order = all.filter((n) => /^age/.test(n));
   // the ages are numbered from 1, in order, without a gap (their names may change with the content)
   assert(order.length >= 2, "several ages");
   assertEquals(order.map((n) => Number(/^age(\d+)_/.exec(n)?.[1])), order.map((_, i) => i + 1));
   order.forEach((n, i) => assertEquals(needsOf(files[n]), i ? [order[i - 1]] : []));
   assertEquals(checkPhases(files).problems, []);
-  for (const n of order) assertEquals(formatPhase(files[n]), texts[n].replace(/\r\n/g, "\n"), n);
+  for (const n of all) assertEquals(formatPhase(files[n]), texts[n].replace(/\r\n/g, "\n"), n);
   const { rules, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
   // the items: each id once, and every item a recipe, a build or a harvest names is one of them

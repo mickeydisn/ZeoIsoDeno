@@ -4,12 +4,9 @@
  */
 import type { PathKind, Point } from "../types/shared.ts";
 
-/** off: the player is the mayor; orders: he only does what he is asked; auto: he makes the city grow alone, to `CITY`. */
+/** off: the player is the mayor; orders: he only does what he is asked; auto: he makes the city grow alone, to `playerOrders.city` quarters. */
 export const MODES = ["off", "orders", "auto"] as const;
 export type MayorMode = typeof MODES[number];
-
-/** The size of the city he makes alone, in quarters. */
-export const CITY = 12;
 
 export type MayorOrder =
   /** The next streets of the plan (`left`: how many are still to lay). */
@@ -77,11 +74,14 @@ export interface MayorState {
   /** What he was asked, the first one first. */
   orders: MayorOrder[];
   job?: Job;
+  /** The other sections of the last answer, still to do: asked no second time. */
+  ahead?: Section[];
   skipped: Skipped[];
   /** Why he has nothing to do: the city has its size, or no place was found. */
   rest?: "size" | "room";
-  /** His last order could not be done. */
+  /** His last order could not be done, and why. */
   lost?: true;
+  why?: string;
   /** The number of his last question, and whether he waits for its answer. Not read back from a save. */
   asks: number;
   asked?: true;

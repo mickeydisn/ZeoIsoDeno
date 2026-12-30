@@ -1,14 +1,13 @@
 /** The mayor who works alone opens the mines a research has just allowed, in the quarters of mines he founded. */
-import type { Ctx } from "../ctx.ts";
-import { growFree, minesOf } from "./free.ts";
-import { quartersOf } from "./hall.ts";
+import type { Ctx } from "../../ctx.ts";
+import { growFree, minesOf } from "../day/free.ts";
+import { quartersOf } from "../hall.ts";
+import { TUNE } from "../tune.ts";
 
-/** Seconds between two looks: a mine that found no way to its deposit is not tried all the time. */
-const LOOK = 120;
-
+/** A mine that found no way to its deposit is not tried all the time. */
 export function stepMayorDig(c: Ctx, dt: number): void {
-  const turn = Math.floor(c.s.time / LOOK);
-  if (turn === Math.floor((c.s.time - dt) / LOOK)) return;
+  const turn = Math.floor(c.s.time / TUNE.playerChores.dig);
+  if (turn === Math.floor((c.s.time - dt) / TUNE.playerChores.dig)) return;
   for (const p of quartersOf(c.s, c.rules)) {
     if (!p.gift?.site || !p.built || !p.grow?.grown.length || p.grow.order) continue;
     const list = minesOf(c, p);

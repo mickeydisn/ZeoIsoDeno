@@ -4,7 +4,7 @@
  * is empty (compact.ts), and the council reads the same numbers.
  */
 import { boxOf } from "../place/land.ts";
-import { gap, ofTown } from "../../cityMayor/quarters.ts";
+import { gap, ofTown } from "../../cityMayor/plan/town.ts";
 import type { Hands } from "../act/hands.ts";
 import { CLIMB, CUT, gentle, NO_GROUND } from "../../quarters/heights.ts";
 import type { Box } from "../../streets/plots.ts";
@@ -13,7 +13,7 @@ import { EWSN } from "../../../core/sides.ts";
 
 /** Under this many empty tiles, a block is full. */
 const SMALL = 40;
-/** The least side of the ground of a quarter that grows up to level 2 (cityMayor/quarters.ts, `TIGHT`). */
+/** The least side of the ground of a quarter that grows up to level 2 (cityMayor/plan/town.ts, `TIGHT`). */
 const PLOT = 14;
 /** Two quarters with no more ground than this between them are of one group; a path with nothing built this near is bare. */
 const LINK = 8, BESIDE = 4;

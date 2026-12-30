@@ -2,16 +2,15 @@
  * The last tiles between a quarter that just came and its street: a path that touches one of its openings joins it by
  * itself (../roads/joints.ts). Pure.
  */
-import { openingsOf, opensOn, pathLevels } from "../people/courts.ts";
-import { tileKey } from "../roads/graph.ts";
-import { levelsOf } from "../quarters/ground.ts";
-import { streetTiles } from "../streets/route.ts";
-import type { GameState, Placed, Point, WorldView } from "../types.ts";
-import { ESWN } from "../../core/sides.ts";
+import { openingsOf, opensOn, pathLevels } from "../../people/courts.ts";
+import { tileKey } from "../../roads/graph.ts";
+import { levelsOf } from "../../quarters/ground.ts";
+import { streetTiles } from "../../streets/route.ts";
+import type { GameState, Placed, Point, WorldView } from "../../types.ts";
+import { ESWN } from "../../../core/sides.ts";
+import { TUNE } from "../tune.ts";
 
 const SIDES = ESWN;
-/** Tiles at most. */
-const LONG = 8;
 
 /** The line of a street two wide from the quarter to the nearest path; null: one walks in already, or no path is near. */
 export function joinLine(s: GameState, p: Placed, view?: WorldView): Point[] | null {
@@ -24,7 +23,7 @@ export function joinLine(s: GameState, p: Placed, view?: WorldView): Point[] | n
   });
   if (gates.some((t) => SIDES.some(([dx, dy]) => s.paths[tileKey(t.x + dx, t.y + dy)] && walksIn({ x: t.x + dx, y: t.y + dy }, t)))) return null;
   let front: Point[] = gates;
-  for (let n = 0; n <= LONG; n++) {
+  for (let n = 0; n <= TUNE.playerDay.joinLong; n++) {
     const next: Point[] = [];
     for (const t of front) for (const [dx, dy] of SIDES) {
       const to = { x: t.x + dx, y: t.y + dy }, k = tileKey(to.x, to.y);

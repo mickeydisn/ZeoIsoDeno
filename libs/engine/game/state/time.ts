@@ -29,7 +29,7 @@ import { learn, stepResearch } from "../research/research.ts";
 import { stepCitizens } from "../people/workers.ts";
 import { MAX_STEP } from "../people/walking.ts";
 import { stepWorld } from "../world.ts";
-import { stepMayor } from "../cityMayor/act.ts";
+import { stepMayor } from "../cityMayor/day/act.ts";
 import type { Point } from "../types.ts";
 import { stepQueue } from "./craft.ts";
 

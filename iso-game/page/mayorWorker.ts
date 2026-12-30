@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Plans what the mayor does next, off the page. */
-import { choose } from "@iso-engine/game/cityMayor/decide.ts";
-import type { PlanAsk } from "@iso-engine/game/cityMayor/ground.ts";
+import { choose } from "@iso-engine/game/cityMayor/plan/decide.ts";
+import type { PlanAsk } from "@iso-engine/game/cityMayor/plan/ground.ts";
 import type { Skipped } from "@iso-engine/game/cityMayor/types.ts";
 
 self.onmessage = ({ data }: MessageEvent<{ n: number; ask: PlanAsk; skipped: Skipped[] }>) => {

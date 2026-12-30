@@ -4,7 +4,7 @@
  * town (islets.ts, cityPlan.ts) close it as they come.
  */
 import { box, type Box, within } from "../../streets/plots.ts";
-import { ofTown } from "../../cityMayor/quarters.ts";
+import { ofTown } from "../../cityMayor/plan/town.ts";
 import type { Placed, Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Quarters } from "./quarters.ts";

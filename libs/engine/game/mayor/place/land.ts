@@ -19,9 +19,10 @@ import { bridgeCost } from "../../roads/paths.ts";
 import type { BuildDef, Placed, Point } from "../../types.ts";
 import { CityPlan } from "./cityPlan.ts";
 import { Islets } from "./islets.ts";
-import { crowded, familyOf, gap, likely, livingLand, misfit, ofTown } from "../../cityMayor/quarters.ts";
-import { boundsOf, claimFor, MINES } from "../../cityMayor/ground.ts";
-import { claimOf, leavesRoom, offStreets, reservedOf } from "../../cityMayor/room.ts";
+import { crowded, familyOf, gap, likely, livingLand, misfit, ofTown } from "../../cityMayor/plan/town.ts";
+import { boundsOf, claimFor } from "../../cityMayor/plan/ground.ts";
+import { TUNE } from "../../cityMayor/tune.ts";
+import { claimOf, leavesRoom, offStreets, reservedOf } from "../../cityMayor/plan/room.ts";
 import { countryRoad, SHORT } from "./countryRoad.ts";
 import { farWay } from "./farWay.ts";
 import type { Hands } from "../act/hands.ts";
@@ -452,7 +453,7 @@ export class Land {
   }
   private saved = { paths: {} as object, stamp: "", tiles: new Set<string>() as ReadonlySet<string> };
 
-  /** Does a new quarter there, and those about it, still find their medium size (../cityMayor/room.ts)? */
+  /** Does a new quarter there, and those about it, still find their medium size (../../cityMayor/plan/room.ts)? */
   private roomFor(def: BuildDef, cells: Set<string>): (at: Point) => boolean {
     const claims = this.claims(), open = this.growable(cells);
     return (at) => leavesRoom(claims, claimOf(def.id, at), open);
@@ -493,7 +494,7 @@ export class Land {
         const others = keptBoxes.filter((b) => cross(own, b));
         if (others.length && !lap) continue;
         if (!mines && !outpost && this.overOre(def, { x, y })) continue;
-        if (keep.some((s) => within(box(own.x0 - MINES, own.x1 + MINES, own.y0 - MINES, own.y1 + MINES), s.x, s.y))) continue;
+        if (keep.some((s) => within(box(own.x0 - TUNE.playerPlace.mines, own.x1 + TUNE.playerPlace.mines, own.y0 - TUNE.playerPlace.mines, own.y1 + TUNE.playerPlace.mines), s.x, s.y))) continue;
         const level = land.level(x, y);
         let good = 0, all = 0, over = 0;
         for (let a = own.x0; a <= own.x1; a += 2) {

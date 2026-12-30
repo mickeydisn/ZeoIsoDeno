@@ -5,9 +5,9 @@
  * three of its sides to the streets about it.
  */
 import { GROW_GAP } from "../../growing/land.ts";
-import { claimFor } from "../../cityMayor/ground.ts";
-import { claimOf, leavesRoom, offStreets } from "../../cityMayor/room.ts";
-import { misfit, ofTown } from "../../cityMayor/quarters.ts";
+import { claimFor } from "../../cityMayor/plan/ground.ts";
+import { claimOf, leavesRoom, offStreets } from "../../cityMayor/plan/room.ts";
+import { misfit, ofTown } from "../../cityMayor/plan/town.ts";
 import { revealed } from "../../land/fog.ts";
 import { type Box, box, within } from "../../streets/plots.ts";
 import type { BuildDef, Placed, Point } from "../../types.ts";

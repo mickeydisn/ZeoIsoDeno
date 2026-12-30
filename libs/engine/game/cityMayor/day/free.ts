@@ -2,15 +2,15 @@
  * THE PRICE OF THE MAYOR. For now his works cost nothing, and give nothing back when they are taken down: no goods are
  * taken, none are made (`Placed.gift`, ../growing/gift.ts). All of it is here, so that costs may come back.
  */
-import type { Ctx } from "../ctx.ts";
-import { growRoom } from "../growing/room.ts";
-import { sizeOf } from "../sites/levels.ts";
-import { comfortUnit, plain, toward } from "../quarters/pick.ts";
-import { roomContext } from "../quarters/room.ts";
-import { buildOf } from "../rules/lookup.ts";
-import { placeOne } from "../state/build.ts";
-import type { PathKind, Placed, Point } from "../types.ts";
-import { growsOf, merged, unitsOf } from "../growing/lookup.ts";
+import type { Ctx } from "../../ctx.ts";
+import { growRoom } from "../../growing/room.ts";
+import { sizeOf } from "../../sites/levels.ts";
+import { comfortUnit, plain, toward } from "../../quarters/pick.ts";
+import { roomContext } from "../../quarters/room.ts";
+import { buildOf } from "../../rules/lookup.ts";
+import { placeOne } from "../../state/build.ts";
+import type { PathKind, Placed, Point } from "../../types.ts";
+import { growsOf, merged, unitsOf } from "../../growing/lookup.ts";
 
 /** His streets are the path that is free in the rules. */
 export const PAVING: PathKind = "earth";

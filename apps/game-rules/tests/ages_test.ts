@@ -18,7 +18,7 @@ import { readRules } from "../../../libs/server/rules/gameRules.ts";
 
 const FILES = Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
 // by the number of their age (as text, "age10" would come before "age1_")
-const NAMES = Object.keys(FILES).sort((a, b) => parseInt(a.slice(3)) - parseInt(b.slice(3)));
+const NAMES = Object.keys(FILES).filter((n) => /^age/.test(n)).sort((a, b) => parseInt(a.slice(3)) - parseInt(b.slice(3)));
 
 /** The rules of the ages 1..age only. */
 function upTo(age: number): Rules {

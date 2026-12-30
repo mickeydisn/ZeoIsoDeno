@@ -86,7 +86,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
       if (base.has(k)) continue;
       const why: GrowCause[] = [];
-      // the mayor keeps a tile between his quarters and what stands, but for the way in (cityMayor/join.ts), and off the seams
+      // the mayor keeps a tile between his quarters and what stands, but for the way in (cityMayor/day/join.ts), and off the seams
       const edge = !!p.gift?.site && !own.has(k), beside = (is: (k: string) => boolean) => edge && SIDES.some(([a, b]) => is(tileKey(x + a, y + b)));
       if (taken.has(k) || beside((n) => taken.has(n))) why.push("building");
       if (lane.has(`${dx},${dy}`)) why.push("lane");

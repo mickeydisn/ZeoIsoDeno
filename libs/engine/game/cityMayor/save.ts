@@ -2,21 +2,24 @@
 import { isNum, isObject } from "../../core/json.ts";
 import { PATH_ORDER } from "../roads/roads.ts";
 import type { PathKind, Point } from "../types/shared.ts";
-import { type Job, type MayorMode, type MayorOrder, type MayorState, MODES, newMayor, PHASES, type Phase, type Skipped, type Work } from "./types.ts";
+import { type Job, type MayorMode, type MayorOrder, type MayorState, MODES, newMayor, PHASES, type Phase, type Section, type Skipped, type Work } from "./types.ts";
 
 const WORKS: readonly Work[] = ["place", "widen", "spur", "street", "quarter"];
 const list = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
 const point = (v: unknown): v is Point => isObject(v) && isNum(v.x) && isNum(v.y);
 const points = (v: unknown): Point[] => list(v).filter(point).map(({ x, y }) => ({ x, y }));
 
-function savedJob(v: unknown): Job | undefined {
-  if (!isObject(v) || !WORKS.includes(v.what as Work) || typeof v.path !== "string" || !(PATH_ORDER as readonly string[]).includes(v.path) || !isNum(v.planted) || !isNum(v.ordered)) return undefined;
+function savedSection(v: unknown): Section | undefined {
+  if (!isObject(v) || !WORKS.includes(v.what as Work) || typeof v.path !== "string" || !(PATH_ORDER as readonly string[]).includes(v.path)) return undefined;
   const q = v.quarter, quarter = isObject(q) && point(q) && typeof q.build === "string" ? { build: q.build as string, x: q.x, y: q.y, corners: points(q.corners) } : undefined;
   if (v.what === "quarter" && !quarter) return undefined;
-  return {
-    what: v.what as Work, path: v.path as PathKind, roads: list(v.roads).map(points).filter((r) => r.length), width: v.width === 2 ? 2 : 1, ...(quarter ? { quarter } : {}),
-    stakes: points(v.stakes), planted: v.planted, ordered: v.ordered, ...(isNum(v.road) ? { road: v.road } : {}), ...(isNum(v.id) ? { id: v.id } : {}),
-  };
+  return { what: v.what as Work, path: v.path as PathKind, roads: list(v.roads).map(points).filter((r) => r.length), width: v.width === 2 ? 2 : 1, ...(quarter ? { quarter } : {}) };
+}
+
+function savedJob(v: unknown): Job | undefined {
+  const section = savedSection(v);
+  if (!section || !isObject(v) || !isNum(v.planted) || !isNum(v.ordered)) return undefined;
+  return { ...section, stakes: points(v.stakes), planted: v.planted, ordered: v.ordered, ...(isNum(v.road) ? { road: v.road } : {}), ...(isNum(v.id) ? { id: v.id } : {}) };
 }
 
 function savedOrder(v: unknown): MayorOrder[] {
@@ -29,7 +32,7 @@ function savedOrder(v: unknown): MayorOrder[] {
 
 export function savedMayor(v: unknown): { mayor?: MayorState } {
   if (!isObject(v)) return {};
-  const job = savedJob(v.job), phase = PHASES.includes(v.phase as Phase) ? v.phase as Phase : "idle";
+  const job = savedJob(v.job), ahead = list(v.ahead).map(savedSection).filter((e): e is Section => !!e), phase = PHASES.includes(v.phase as Phase) ? v.phase as Phase : "idle";
   const skipped = list(v.skipped).filter((e) => point(e) && isObject(e) && WORKS.includes(e.what as Work) && typeof e.why === "string") as Skipped[];
   return {
     mayor: {
@@ -43,9 +46,11 @@ export function savedMayor(v: unknown): { mayor?: MayorState } {
       route: points(v.route),
       orders: list(v.orders).flatMap(savedOrder),
       ...(job ? { job } : {}),
+      ...(ahead.length ? { ahead } : {}),
       skipped,
       ...(v.rest === "size" || v.rest === "room" ? { rest: v.rest } : {}),
       ...(v.lost === true ? { lost: true } : {}),
+      ...(typeof v.why === "string" ? { why: v.why } : {}),
       asks: isNum(v.asks) ? v.asks : 0,
       ...(typeof v.seen === "string" ? { seen: v.seen } : {}),
     },

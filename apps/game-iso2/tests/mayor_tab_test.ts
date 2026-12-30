@@ -1,7 +1,7 @@
 /** The tab "Maire" over a small stand-in for the page: a card without "Agrandir", an order taken back, no mayor. */
 import { assert, assertEquals } from "@std/assert";
 import { mayorView } from "../../../libs/engine/game/cityMayor/say.ts";
-import { CITY, type MayorAction, newMayor } from "../../../libs/engine/game/cityMayor/types.ts";
+import { type MayorAction, newMayor } from "../../../libs/engine/game/cityMayor/types.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
@@ -10,6 +10,7 @@ import { mayorTab } from "../web/js/ui/town/mayorTab.ts";
 import { type El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
+const CITY = rules.settings.mayor!.playerOrders.city as number;
 
 function setup(mode: "off" | "orders" | "auto") {
   page();

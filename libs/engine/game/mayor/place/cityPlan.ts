@@ -1,10 +1,10 @@
 /**
- * Where the quarters of the robot go, from the first home on: the plan of the mayor (../cityMayor/decide.ts), whose streets
+ * Where the quarters of the robot go, from the first home on: the plan of the mayor (../../cityMayor/plan/decide.ts), whose streets
  * bend with the land and whose quarters stand along them. The robot decides what comes and pays for it, the plan where.
  */
-import { choose, middle } from "../../cityMayor/decide.ts";
-import { cityNow, keepFree, offSeams, type PlanAsk } from "../../cityMayor/ground.ts";
-import { joinLine } from "../../cityMayor/join.ts";
+import { choose, middle } from "../../cityMayor/plan/decide.ts";
+import { cityNow, keepFree, offSeams, type PlanAsk } from "../../cityMayor/plan/ground.ts";
+import { joinLine } from "../../cityMayor/day/join.ts";
 import { type MayorOrder, newMayor, type Section, type Skipped } from "../../cityMayor/types.ts";
 import { bridgeLimit } from "../../research/effects.ts";
 import { bridgeCost } from "../../roads/paths.ts";

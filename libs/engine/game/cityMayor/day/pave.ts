@@ -1,10 +1,10 @@
 /** The automatic mayor betters the roads when he has nothing else in hand: one stretch, from the reserves only. */
-import { Refusal } from "../common.ts";
-import type { Ctx } from "../ctx.ts";
-import { buildOf } from "../rules/lookup.ts";
-import { busiestUpgrade, spareOf } from "../streets/busiest.ts";
-import { repave } from "../streets/repave.ts";
-import { hallOf } from "./hall.ts";
+import { Refusal } from "../../common.ts";
+import type { Ctx } from "../../ctx.ts";
+import { buildOf } from "../../rules/lookup.ts";
+import { busiestUpgrade, spareOf } from "../../streets/busiest.ts";
+import { repave } from "../../streets/repave.ts";
+import { hallOf } from "../hall.ts";
 
 export function paveOne(c: Ctx): void {
   const { s, rules } = c;

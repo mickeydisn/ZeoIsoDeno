@@ -1,28 +1,27 @@
 /** How the mayor walks: by the paths when they lead there, else straight, round the walls. */
-import type { Ctx } from "../ctx.ts";
-import { speedOf } from "../research/effects.ts";
-import { detour, newGraphIndex, tileKey } from "../roads/graph.ts";
-import { paceAt } from "../roads/roads.ts";
-import type { Point } from "../types.ts";
-import { ledWay } from "../roads/walls.ts";
-import type { MayorState } from "./types.ts";
-
-/** By the paths when they are no longer than this many times the straight way, which is long enough. */
-const ROUND = 2.5, NEAR = 6;
+import type { Ctx } from "../../ctx.ts";
+import { speedOf } from "../../research/effects.ts";
+import { detour, newGraphIndex, tileKey } from "../../roads/graph.ts";
+import { paceAt } from "../../roads/roads.ts";
+import type { Point } from "../../types.ts";
+import { ledWay } from "../../roads/walls.ts";
+import { TUNE } from "../tune.ts";
+import type { MayorState } from "../types.ts";
 
 const tileAt = (p: Point): Point => ({ x: Math.round(p.x), y: Math.round(p.y) });
 export const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function wayTo(c: Ctx, from: Point, to: Point): Point[] {
   const { s } = c, straight = apart(from, to), end = tileAt(to);
-  if (straight > NEAR) {
+  const { round, near } = TUNE.playerDay;
+  if (straight > near) {
     let door: Point | undefined;
     for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
       const t = { x: end.x + dx, y: end.y + dy };
       if (s.paths[tileKey(t.x, t.y)] && (!door || apart(t, to) < apart(door, to))) door = t;
     }
     const way = door && detour(s, tileAt(from), [door], c.rules, c.view, c.graph ??= newGraphIndex());
-    if (way && way.length < straight * ROUND) return [...way, to];
+    if (way && way.length < straight * round) return [...way, to];
   }
   return ledWay(c, from, [to]);
 }

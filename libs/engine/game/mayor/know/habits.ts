@@ -1,11 +1,13 @@
 /**
  * The habits of the mayor: all the numbers it decides with, by floor. Only their names and what they mean are here: the
- * values are `settings.mayor` of the game rules (age1_prehistoire.json), read at `new Brain(rules)` by `loadHabits`. The
+ * values are `settings.mayor` of the game rules (iso-config/game-rules/mayor.json), read at `new Brain(rules)` by `loadHabits`. The
  * town council tries them by name (`wish.links=8`, agent-tools/simulations/council.ts). What measures the ground (tiles,
- * steps of a search) stays beside the code that walks it. The mayor of the player (../../cityMayor/) has no floor yet.
+ * steps of a search) stays beside the code that walks it. The `player*` floors are those of the mayor of the player (../../cityMayor/tune.ts).
  */
 /** A number the rules give. */
 const N = NaN;
+
+import { TUNE } from "../../cityMayor/tune.ts";
 
 export const HABITS = {
   /** What it foresees and remembers. */
@@ -555,6 +557,8 @@ export const HABITS = {
     tidy: [] as number[],
     trees: [] as number[],
   },
+  /** The mayor of the player: the floors of `TUNE` themselves, so that one load fills them. */
+  ...TUNE,
 };
 
 export type MayorSettings = Record<string, Record<string, number | number[]>>;
@@ -582,10 +586,15 @@ export function habitProblems(raw: unknown): string[] {
 }
 
 /** Takes the values of the rules; what was tried stays. */
+/** The rules whose values are in: the mayor of the player asks at each tick. */
+let loaded: MayorSettings | undefined;
+
 export function loadHabits(rules: { settings: { mayor?: MayorSettings } }): void {
+  if (rules.settings.mayor && rules.settings.mayor === loaded) return;
   const given = rules.settings.mayor, problems = habitProblems(given);
   if (problems.length) throw new Error(`settings.mayor: ${problems.slice(0, 5).join(", ")}`);
   for (const [floor, keys] of Object.entries(floors)) for (const key of Object.keys(keys)) keys[key] = tried.get(`${floor}.${key}`) ?? structuredClone(given![floor][key]);
+  loaded = given;
 }
 
 /** Tries other habits: "wish.links=8,know.ahead=20". A name that does not exist is an error. */

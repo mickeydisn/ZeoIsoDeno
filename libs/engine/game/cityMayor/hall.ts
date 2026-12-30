@@ -12,5 +12,7 @@ export function doorOf(hall: Placed): Point {
 
 /** The quarters he may place now: what the ages and the researches of the player have opened. */
 export const quarterBuilds = (s: GameState, rules: Rules): BuildDef[] => availableBuilds(s, rules).filter((b) => b.grows);
+/** The units a quarter has. */
+export const unitsIn = (p: Placed): number => p.grow!.done.reduce((n, u) => n + u.n, 0);
 /** The quarters that stand, or go up. */
 export const quartersOf = (s: Pick<GameState, "placed">, rules: Rules): Placed[] => s.placed.filter((p) => !p.part && buildOf(rules, p.build)?.grows);

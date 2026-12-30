@@ -2,18 +2,20 @@
  * What the plan is made from: the city as it stands and a copy of the land round the totem, taken piece by piece so that
  * the page may spread it over its pictures. It crosses to another thread as it is. Pure.
  */
-import { stocked } from "../goods/limits.ts";
-import { sight } from "../land/fog.ts";
-import { tileKey } from "../roads/graph.ts";
-import { bridgeCost } from "../roads/paths.ts";
-import { isBelt } from "../roads/roads.ts";
-import { buildOf, givesItem, harvestRuleFor } from "../rules/lookup.ts";
-import { type Need, needsOf, patchView } from "../streets/patches.ts";
-import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../types.ts";
-import { hallOf, quarterBuilds } from "./hall.ts";
+import { stocked } from "../../goods/limits.ts";
+import { sight } from "../../land/fog.ts";
+import { tileKey } from "../../roads/graph.ts";
+import { bridgeCost } from "../../roads/paths.ts";
+import { isBelt } from "../../roads/roads.ts";
+import { buildOf, givesItem, harvestRuleFor } from "../../rules/lookup.ts";
+import { type Need, needsOf, patchView } from "../../streets/patches.ts";
+import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../../types.ts";
+import { hallOf, quarterBuilds } from "../hall.ts";
 import { type Claim, claimOf } from "./room.ts";
-import type { MayorOrder } from "./types.ts";
-import { monoTaken } from "../mono/look.ts";
+import type { MayorOrder } from "../types.ts";
+import { monoTaken } from "../../mono/look.ts";
+import { loadHabits } from "../../mayor/know/habits.ts";
+import { TUNE, type Tune } from "../tune.ts";
 
 /** Tiles from the totem, each way: nothing is planned farther. */
 export const REACH = 128;
@@ -21,8 +23,6 @@ const SIDE = 2 * REACH + 1;
 const FREE = 1, WATER = 2, ORE = 3;
 /** The plants are read by squares of this side. */
 const PART = 32;
-/** Tiles kept free about a seam, for its mine. */
-export const MINES = 8;
 /** Tiles of a resource read at once. */
 const SOME = 250;
 
@@ -33,6 +33,8 @@ export interface PlanAsk {
   age: number;
   hall: Point[];
   pull?: Point;
+  /** Where he stands. */
+  at?: Point;
   /** The paths one walks on, with their kind. */
   paths: [string, PathTile][];
   buildings: Point[][];
@@ -45,6 +47,8 @@ export interface PlanAsk {
   /** The blocks that stand are filled first: a smaller plot before one more street. */
   compact?: boolean;
   land: { x0: number; y0: number; levels: Int16Array; kinds: Uint8Array };
+  /** The numbers he plans with (../tune.ts). */
+  tune: Tune;
   /** What the quarters that may come take from the ground, and where it is known to be. */
   needs: Need[];
   found: Record<string, (Point & { sheet: string; label: string; pieces?: number })[]>;
@@ -64,6 +68,7 @@ const opened = (s: GameState, quarter: BuildDef, post: string): boolean => {
 export function* readCity(s: GameState, rules: Rules, view: WorldView | undefined, own?: Point[]): Generator<void, PlanAsk | null> {
   const totem = hallOf(s, rules), hall = own ?? totem?.cells, m = s.mayor, want: PlanAsk["want"] | undefined = m?.mode === "auto" ? { do: "auto" } : m?.orders[0];
   if (!hall || !m || !want) return null;
+  loadHabits(rules);
   const x0 = hall[0].x - REACH, y0 = hall[0].y - REACH, levels = new Int16Array(SIDE * SIDE), kinds = new Uint8Array(SIDE * SIDE);
   const known = sight(s, rules), ground = view?.growLand?.(s), ways = Object.entries(s.paths);
   yield;
@@ -114,7 +119,7 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
     }
   }
   return {
-    want, seed: m.seed, age: s.age, hall, ...(m.pull ? { pull: m.pull } : {}),
+    want, tune: TUNE, seed: m.seed, age: s.age, hall, ...(m.pull ? { pull: m.pull } : {}), ...(m.at ? { at: m.at } : {}),
     paths: ways.filter(([, v]) => !ridden(v)),
     buildings: s.placed.filter((p) => (own || p !== totem) && p.built && !p.part && p.cells.length && wantsStreet(buildOf(rules, p.build)?.role)).map((p) => p.cells),
     quarters: s.placed.filter((p) => !p.part && p.grow).map((p) => ({ build: p.build, x: p.x, y: p.y, grown: boundsOf(s, p), claim: claimFor(s, rules, p), ...(p.grow!.gate !== undefined ? { side: p.grow!.gate } : {}) })),
@@ -163,11 +168,11 @@ export function keepFree({ x0, y0, kinds }: PlanAsk["land"], shut: (x: number, y
 
 /** The same ask without the ground about the seams: a mine must have room to come beside them. */
 export function offSeams(ask: PlanAsk): PlanAsk {
-  const { kinds } = ask.land, free = kinds.slice();
+  const { kinds } = ask.land, free = kinds.slice(), { mines } = TUNE.playerPlace;
   for (let i = 0; i < kinds.length; i++) {
     const a = i % SIDE, b = Math.floor(i / SIDE);
     if (kinds[i] !== ORE) continue;
-    for (let v = Math.max(0, b - MINES); v <= Math.min(SIDE - 1, b + MINES); v++) for (let u = Math.max(0, a - MINES); u <= Math.min(SIDE - 1, a + MINES); u++) if (free[v * SIDE + u] === FREE) free[v * SIDE + u] = 0;
+    for (let v = Math.max(0, b - mines); v <= Math.min(SIDE - 1, b + mines); v++) for (let u = Math.max(0, a - mines); u <= Math.min(SIDE - 1, a + mines); u++) if (free[v * SIDE + u] === FREE) free[v * SIDE + u] = 0;
   }
   return { ...ask, land: { ...ask.land, kinds: free } };
 }

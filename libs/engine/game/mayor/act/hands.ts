@@ -29,7 +29,7 @@ import { dist } from "../../common.ts";
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. These hands run on the long ways only, a little slower than the best. */
 const WALK = 4.2;
 const RUN = 6;
-/** A quarter whose way to the streets is this short is joined once grown, by a street two wide (../cityMayor/join.ts). */
+/** A quarter whose way to the streets is this short is joined once grown, by a street two wide (../cityMayor/day/join.ts). */
 const NEAR_STREET = 8;
 
 export abstract class Hands {
