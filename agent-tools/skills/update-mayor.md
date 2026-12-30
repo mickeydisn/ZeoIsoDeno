@@ -45,7 +45,7 @@ column per city, the last round in brackets. It is printed ready to paste:
 | Âge atteint | and why the game ended |
 | Jours de jeu | days of 24 minutes, and minutes |
 | Temps réel | computing of the whole game, of which the mayor's thinking |
-| Arrivée à chaque âge | minute, ages 2 to 6 |
+| Arrivée à chaque âge | minute, ages 2 to 7 |
 | Habitants | at the end, of which without work |
 | Bâtiments | standing at the end |
 | Ressources de base collectées | total, then the five largest |

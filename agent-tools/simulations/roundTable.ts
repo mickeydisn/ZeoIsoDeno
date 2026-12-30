@@ -31,6 +31,11 @@ if (!round) throw new Error("roundTable.ts <round folder> [<last round folder>]"
 const rules = await playRules();
 const bases = new Set(rules.builds.flatMap((b) => b.extractor?.item ?? []));
 const NONE = "–", DAY = 24;
+const cut = (s: string) => {
+  const short = s.split(",")[0].slice(0, 40).trimEnd();
+  return short === s ? s : `${short}…`;
+};
+const brief = { ...rules, objectives: rules.objectives.map((o) => ({ ...o, text: cut(o.text) })) };
 const CITIES: [string, string, string[]][] = [["vallee", "Vallée", ["vallee"]], ["montagne", "Montagne", ["montagne"]], ["mer", "Bord de mer", ["mer", "bord-de-mer"]]];
 
 const num = (n: number | undefined, digits = 0) => n === undefined ? NONE : n.toFixed(digits).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -66,6 +71,7 @@ function cities(folder: string): { key: string; name: string; dir: string }[] {
 function ending(folder: string, dir: string, closed: Line | undefined): string {
   if (!closed) return "en cours (ou coupée)";
   const told = text(`${folder}/canal.log`).split("\n").findLast((l) => l.startsWith(`[${dir}] ARRET`) || l.startsWith(`[${dir}] FIN`))?.slice(dir.length + 3);
+  if (closed.fin?.startsWith("stopped after age")) return "objectif atteint";
   if (!told) return closed.fin ?? NONE;
   return told.startsWith("FIN") ? "fin" : told.split(" à ")[0].replace("ARRET", "arrêt").replace(/(\d)\.(\d)/, "$1,$2");
 }
@@ -87,15 +93,15 @@ function figures(folder: string, dir: string): City {
   const rail = list.findLast((l) => l.trains)?.trains;
   const carried = list.reduce((n, l) => n + Object.values(l.trains?.livre ?? {}).reduce((a, b) => a + b, 0), 0);
 
-  const waits = steps.map((s) => ({ min: s.ecart, what: stepName(rules, s) }));
-  waits.push({ min: end.t - (steps.at(-1)?.t ?? 0), what: endName(rules, end.quete) });
+  const waits = steps.map((s) => ({ min: s.ecart, what: stepName(brief, s) }));
+  waits.push({ min: end.t - (steps.at(-1)?.t ?? 0), what: endName(brief, end.quete) });
   const long = waits.sort((a, b) => b.min - a.min)[0];
 
   return [
-    `${end.age}, ${ending(folder, dir, closed)}`,
+    `${Math.max(end.age, ...steps.filter((s) => s.sort === "age").map((s) => Number(s.id)))}, ${ending(folder, dir, closed)}`,
     `${num(end.t / DAY, 1)} j, ${num(end.t)} min`,
     `${span(total(list, "reel"))}, dont maire ${span(total(list, "pense"))}`,
-    [2, 3, 4, 5, 6].map((a) => num(steps.find((s) => s.sort === "age" && Number(s.id) === a)?.t)).join(" / "),
+    [2, 3, 4, 5, 6, 7].map((a) => num(steps.find((s) => s.sort === "age" && Number(s.id) === a)?.t)).join(" / "),
     `${num(end.hab)}, dont ${num(end.libre)} sans travail`,
     num(end.bati ?? closed?.rows?.at(-1)?.buildings),
     goods ? `${num(sum(base))} : ${base.slice(0, 5).map(([id, n]) => `${itemName(rules, id)} ${num(n)}`).join(", ")}` : NONE,
@@ -107,7 +113,7 @@ function figures(folder: string, dir: string): City {
   ];
 }
 
-const ROWS = ["Âge atteint", "Jours de jeu", "Temps réel", "Arrivée aux âges 2 à 6 (min)", "Habitants", "Bâtiments", "Ressources de base collectées", "Objets fabriqués", "Actions du maire", "Quêtes et recherches", "Trains", "Plus longue attente"];
+const ROWS = ["Âge atteint", "Jours de jeu", "Temps réel", "Arrivée aux âges 2 à 7 (min)", "Habitants", "Bâtiments", "Ressources de base collectées", "Objets fabriqués", "Actions du maire", "Quêtes et recherches", "Trains", "Plus longue attente"];
 
 const now = cities(round), before = last ? cities(last) : [];
 const columns = now.map((c) => {
