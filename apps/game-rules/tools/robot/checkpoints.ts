@@ -1,6 +1,6 @@
 /**
  * The games kept at the start of each age (tests/checkpoints/*.json.gz), made by the robot itself:
- * `deno run -A agent-tools/simulations/age_run.ts <age> 1500 keep`, one age after the other. The test starts from them, so it does not replay hours.
+ * `deno run -A agent-tools/simulations/age_run.ts <age> 1500 keep`, one age after the other. A run can start from them, so it does not replay hours.
  */
 import { gunzipSync, gzipSync } from "node:zlib";
 import { RENAMED } from "../../../../libs/engine/game/save.ts";
@@ -19,16 +19,6 @@ interface Kept extends Checkpoint {
 export function keep(rules: Rules, name: string, at: Checkpoint) {
   Deno.mkdirSync(FOLDER, { recursive: true });
   Deno.writeFileSync(new URL(`${name}.json.gz`, FOLDER), new Uint8Array(gzipSync(JSON.stringify({ names: names(rules), ...at }), { level: 9 })));
-}
-
-/** The names kept, "age2", "age3"... in order; none when the folder is not there. */
-export function keptGames(folder = FOLDER): string[] {
-  try {
-    return [...Deno.readDirSync(folder)].map((f) => f.name.replace(".json.gz", "")).sort();
-  } catch (e) {
-    if (e instanceof Deno.errors.NotFound) return [];
-    throw e;
-  }
 }
 
 /** A kept game, or an error that says what to do when the rules changed in a way that breaks it. */

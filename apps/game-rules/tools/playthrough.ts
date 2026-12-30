@@ -9,7 +9,7 @@
  * ROBOT_MINUTES cuts the run after that many minutes of game (to try it).
  * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
  * Without a save there, the game kept in tests/checkpoints/ is taken; `now` is the last ten minutes played.
- * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
+ * `keep` also writes them in tests/checkpoints/.
  */
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
