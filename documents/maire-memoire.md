@@ -27,4 +27,5 @@ Verdict : gain, perte, mixte, non prouvé.
 | Stocks | 7 | le chiffre à garder n'a pas de frein |
 | Échecs et nouveaux essais | 6 | plusieurs mémoires, sans nouvel essai garanti |
 
-À retenir : trois gros changements sans tournée entre eux (avant la tournée 4), et plus personne ne sait lequel a cassé.
+À retenir : trois gros changements sans petite tournée pour chacun (avant la tournée 4), et plus personne ne sait lequel a
+cassé. Chaque changement passe d'abord seul une petite tournée d'un ou deux jours ; la grande tournée les essaie tous ensemble.

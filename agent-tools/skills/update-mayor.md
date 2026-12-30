@@ -31,7 +31,7 @@ counted in the journals, duplicates, time spent), both without editing; the lead
 ## Phase 2: checks while coding
 - **The frozen towns first**: `deno run -A --no-check agent-tools/simulations/frozen.ts` asks the invariants on towns that
   were once blocked, in under a minute. A broken invariant stops the commit.
-- **One change of behaviour per round.** Only tasks that keep the same choices may be gathered.
+- One change of behaviour at a time, each followed by its own short round (phase 3).
 - Once, at the end, under 3 minutes in all: `deno task check`, `deno task configs:check`, the mayor tests named in the
   task, and `agent-tools/simulations/moments.ts` only if the choices must stay the same. A script may load a save and
   advance it a few minutes. The agent says what it did not verify.
@@ -41,13 +41,16 @@ Three lands in parallel, one folder per round: `V-E9YTBN4U` (vallee), `M-A9HSJVB
 
 | Round | Options | For |
 |---|---|---|
-| short | `--from=<ageN.json> --minutes=60` | one fix: does the block go? |
-| full | `--stuck=3 --lastAge=6` | which age is reached, how fast |
+| short | `--from=<ageN.json> --minutes=24` to `48` (one or two days) | **one change at a time**: does the rule work, what else moves? |
+| full | `--stuck=3 --lastAge=6`, from the start | **a batch**: all the changes that passed their short round, together |
+
+A change that fails its short round stays out of the batch. One commit per change, so that a batch that goes wrong can
+be taken apart: replay short rounds without each suspect.
 
 `deno run -A --no-check agent-tools/simulations/longGame.ts <land> agent-tools/reports/games/runs/<round>/<name> --mayor=<config> --blocked=0 <options>`
 
 - Commit first, and write the commit in `<round>/commit.txt`: code that changes meanwhile proves nothing.
-- Played **once**: a bad result is a result. If it does not answer the question, say so.
+- A full round is played **once**: a bad result is a result. If it does not answer the question, say so.
 - No save made under older rules: take a new full round.
 - Two configs in competition: same round, same lands, one folder per config.
 
