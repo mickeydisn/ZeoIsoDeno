@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** Map Generator: reading the configs, and what changed elsewhere. */
 import { setStatusLine } from "../../../libs/web/dom.ts";
-import { loadMap, MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
+import { loadMap } from "@iso-engine/generator/map/viewer/model.ts";
 import { assetIndex } from "@iso-engine/generator/map/plants/items.ts";
 import { type ConfigChange } from "../../../libs/web/configClient.ts";
-import { pickName, readMessage } from "../../../libs/web/configEditor.ts";
+import { loadDocs } from "../../../libs/web/configEditor.ts";
 import { fetchState } from "./api.ts";
 import { type MapApp } from "./app.ts";
 
@@ -32,26 +32,12 @@ export async function onConfigChanges(app: MapApp, changes: ConfigChange[]): Pro
   }
 }
 
-export async function loadConfigs(app: MapApp): Promise<void> {
-  setStatusLine(app.status, "Loading iso-config/generator-map/…");
-  try {
+export function loadConfigs(app: MapApp): Promise<void> {
+  return loadDocs(app, async () => {
     const state = await fetchState();
     app.histories.clear();
-    app.configs = new Map(
-      Object.entries(state.configs).map((
-        [name, files],
-      ) => [name, loadMap(files)]),
-    );
     app.assets = assetIndex(state.assets ?? []);
     app.thumbs.reset(app.assets);
-    const name = pickName(app.configs, app.prefs.current, MAP_TEMPLATE);
-    setStatusLine(app.status, readMessage(app.configs));
-    if (name) app.open(name);
-  } catch (e) {
-    setStatusLine(
-      app.status,
-      `Could not read the configs: ${(e as Error).message}`,
-      "error",
-    );
-  }
+    return new Map(Object.entries(state.configs).map(([name, files]) => [name, loadMap(files)]));
+  });
 }

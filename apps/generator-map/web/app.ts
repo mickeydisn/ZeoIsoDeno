@@ -17,7 +17,7 @@
  */
 import {
   byId,
-  warnBeforeUnload,
+  setStatusLine,
   writeLocal,
 } from "../../../libs/web/dom.ts";
 import { defaultMapConf, formatMapFile, formatMapFiles } from "@iso-engine/generator/map/conf.ts";
@@ -36,9 +36,6 @@ import {
   uniqueName,
 } from "@iso-engine/generator/map/viewer/model.ts";
 import { deleteConfig, saveConfig } from "./api.ts";
-import {
-  configClient,
-} from "../../../libs/web/configClient.ts";
 import { type MapBlock } from "../../../libs/web/map/blockMap.ts";
 import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import {
@@ -73,7 +70,7 @@ import {
 } from "./summary.ts";
 import { reliefView, updateReliefGraph } from "./relief.ts";
 import { onHover, renderTileInfo } from "./tile.ts";
-import { loadConfigs, onConfigChanges } from "./files.ts";
+import { loadConfigs } from "./files.ts";
 import { bindInputs } from "./inputs.ts";
 import { bindHeader, bindKeys, bindSidebar, bindStage, bindUndo } from "./bindings.ts";
 import { configFileActions, followHash, showInHash } from "../../../libs/web/configEditor.ts";
@@ -214,14 +211,7 @@ export class MapApp {
     this.map.setView(a.x, a.y, a.pixel);
     renderStats(this.statsRoot, null, null, "");
     this.renderLayerUi();
-    warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     followHash(this);
-    // Config store: hear the changes of the assets (Asset Manager and upstream) and of the map configs.
-    configClient.onSettled(
-      { affecting: "generator-map" },
-      (changes) => void onConfigChanges(this, changes),
-      { others: true },
-    );
     void this.load();
   }
 
@@ -418,6 +408,7 @@ export class MapApp {
   readonly dir = "iso-config/generator-map/";
   readonly template = MAP_TEMPLATE;
   readonly savedAs = "files";
+  readonly say = (text: string, kind?: "error") => setStatusLine(this.status, text, kind);
   readonly isDirty = isDirty;
   readonly isValidName = isValidName;
   readonly uniqueName = uniqueName;

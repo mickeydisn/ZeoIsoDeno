@@ -24,6 +24,7 @@ import { blankFor, examplesAt, labelOf, nextNumberId, type Obj } from "./ui/sche
 import { dictFields, objectFields, valueControl } from "./ui/valueEditor.ts";
 import { field, numberField, textField } from "./ui/fields.ts";
 import { renderTable } from "./ui/table.ts";
+import { editorPage } from "../../../libs/web/editorPage.ts";
 
 export class RulesApp {
   private server: ServerState = { rules: {}, buildings: [], looks: [] };
@@ -452,17 +453,11 @@ export class RulesApp {
       if (this.dirty && !confirmTwice(byId("btnReload"), "You have unsaved changes. Click Reload again to lose them.", this.status.bind(this))) return;
       void this.reload();
     });
-    addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-        e.preventDefault();
+    editorPage({
+      dirty: () => this.dirty,
+      save: () => {
         if (this.dirty) void this.save();
-      }
-    });
-    addEventListener("beforeunload", (e) => {
-      if (this.dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
+      },
     });
   }
 

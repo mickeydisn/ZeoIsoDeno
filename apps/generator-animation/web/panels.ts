@@ -108,14 +108,14 @@ export function showDirty(app: AnimGenApp): void {
   const dirty = app.isDirty();
   app.el.btnSave.disabled = !dirty || app.busy;
   app.el.btnSaveAll.disabled = !app.anyDirty() || app.busy;
-  app.el.btnRevert.disabled = !dirty || !app.saved.has(app.current) ||
+  app.el.btnRevert.disabled = !dirty || !app.configs.get(app.current)?.saved ||
     app.busy;
   app.el.btnDelete.disabled = app.current === DEFAULT_VARIANT ||
-    !app.saved.has(app.current) || app.busy;
+    !app.configs.get(app.current)?.saved || app.busy;
   document.title = `${dirty ? "• " : ""}${app.current} · Animation Variants`;
   renderVariants(
     app.el.variantList,
-    [...app.edits.keys()],
+    [...app.configs.keys()],
     app.current,
     (n) => app.isDirty(n),
     (n) => switchVariant(app, n),

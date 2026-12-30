@@ -8,17 +8,15 @@
  *   }
  */
 import type { Context } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_CLIENT_HEADER } from "@iso-engine/config/types.ts";
+import { ifMatch, readJson, writerOf } from "./request.ts";
+
+export { ifMatch, readJson, writerOf };
 import { fail } from "../files.ts";
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { ASSET_CONF_NAME } from "@iso-engine/config/paths.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import { configStore } from "./index.ts";
 import { ConfigError, type WriteResult } from "./store.ts";
-
-/** The web client that sent the request (X-Config-Client), copied into the change as `by`. */
-export const writerOf = (ctx: Context): string | undefined =>
-  ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
 
 /** Answers a ConfigError with its status and message; rethrows anything else. */
 export function answerStoreError(ctx: Context, error: unknown): void {
@@ -48,6 +46,14 @@ export interface StoreRoutes {
   saved?: (name: string, result: WriteResult) => Record<string, unknown>;
   /** The answer to a delete (default `{ deleted: name }`). */
   deleted?: (name: string) => Record<string, unknown>;
+  /** A save with If-Match is refused (409) when the config changed since that revision. */
+  ifMatch?: boolean;
+  /** Before a save: false once it has refused this name itself (400, 404). */
+  accept?: (ctx: Context, name: string) => Promise<boolean>;
+  /** Why this config cannot be deleted (409), or null. */
+  keep?: (name: string) => Promise<string | null>;
+  /** No delete route. */
+  noDelete?: boolean;
 }
 
 /**
@@ -57,22 +63,14 @@ export interface StoreRoutes {
 export function addStoreRoutes(router: Router, o: StoreRoutes): void {
   router.put(`${o.path}/:name`, async (ctx) => {
     const name = nameParam(ctx);
-    if (!name) return;
+    if (!name || (o.accept && !await o.accept(ctx, name))) return;
     try {
-      let body: unknown;
-      try {
-        body = JSON.parse(await ctx.request.body.text());
-      } catch (e) {
-        throw new ConfigError(400, `invalid JSON: ${(e as Error).message}`);
-      }
+      const body = await readJson(ctx), create = ctx.request.url.searchParams.has("new");
       const result = await configStore.write(
         o.domain,
         name,
         o.value ? o.value(body) : body,
-        {
-          create: ctx.request.url.searchParams.has("new"),
-          by: writerOf(ctx),
-        },
+        { create, expect: o.ifMatch && !create ? ifMatch(ctx) : undefined, by: writerOf(ctx) },
       );
       ctx.response.body = o.saved ? o.saved(name, result) : { saved: name };
     } catch (error) {
@@ -80,10 +78,14 @@ export function addStoreRoutes(router: Router, o: StoreRoutes): void {
     }
   });
 
+  if (o.noDelete) return;
+
   router.delete(`${o.path}/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
     try {
+      const kept = await o.keep?.(name);
+      if (kept) throw new ConfigError(409, kept);
       await configStore.remove(o.domain, name, { by: writerOf(ctx) });
       ctx.response.body = o.deleted ? o.deleted(name) : { deleted: name };
     } catch (error) {

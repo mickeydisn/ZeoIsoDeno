@@ -9,6 +9,7 @@ import {
 import { configKey } from "@iso-engine/config/relations.ts";
 import { boot, leave, refreshMenu } from "../configs.ts";
 import type { ComposerApp } from "../app.ts";
+import type { EditorPage } from "../../../../libs/web/editorPage.ts";
 
 /** The store key of the open config ("asset-composer/<name>"). */
 export function openKey(app: ComposerApp): string {
@@ -122,36 +123,24 @@ export async function forceAll(app: ComposerApp): Promise<void> {
   );
 }
 
-/**
- * The pipeline's events: what the open config reads was rebuilt (its
- * sheets are read again), or another page changed it (read again); both
- * wait while app page has unsaved changes.
- */
+/** Another page changed the open config, or its sheets were rebuilt: it is read again. */
+export function pipelineChanges(app: ComposerApp): EditorPage["elsewhere"] {
+  return {
+    filter: { affecting: "asset-composer" },
+    mine: (c) => {
+      const open = app.workspace.server;
+      if (!open || app.forcing) return false;
+      return c.kind === "resync" ||
+        (c.domain === "asset-composer" && c.name === open && (c.kind === "put" || c.kind === "delete")) ||
+        (c.domain === "asset-sheet-editor" && c.kind === "build" && !!c.files?.length && c.name === app.sourceDir());
+    },
+    say: (text, kind) => app.status(text, kind),
+    reload: () => app.flushSave().then(() => boot(app)).then(() => app.status(`${app.workspace.configName}: read again (changed elsewhere).`)),
+  };
+}
+
+/** A render of the open config that failed on the server. */
 export function listenToPipeline(app: ComposerApp): void {
-  configClient.onSettled({ affecting: "asset-composer" }, (changes) => {
-    const open = app.workspace.server;
-    if (!open || app.forcing) return;
-    const mine = changes.filter((c) =>
-      c.kind === "resync" ||
-      (c.domain === "asset-composer" && c.name === open &&
-        (c.kind === "put" || c.kind === "delete")) ||
-      (c.domain === "asset-sheet-editor" && c.kind === "build" &&
-        !!c.files?.length && c.name === app.sourceDir())
-    );
-    if (!mine.length) return;
-    if (app.dirty) {
-      app.status(
-        `${app.workspace.configName} or its sheets changed elsewhere: Reload to see it (drops the unsaved changes).`,
-        "error",
-      );
-      return;
-    }
-    void app.flushSave().then(() => boot(app)).then(() =>
-      app.status(
-        `${app.workspace.configName}: read again (changed elsewhere).`,
-      )
-    );
-  }, { others: true });
   configClient.on({ domain: "asset-composer" }, (c) => {
     if (c.name !== app.workspace.server || c.kind !== "error") return;
     app.status(`${app.workspace.configName}: ${c.error}`, "error");

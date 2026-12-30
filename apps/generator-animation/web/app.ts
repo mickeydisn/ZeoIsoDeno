@@ -10,7 +10,6 @@
  * edit, at most once per frame.
  */
 import {
-  cloneVariant,
   DEFAULT_VARIANT,
   defaultVariant,
 } from "@iso-engine/generator/anim/model.ts";
@@ -19,17 +18,15 @@ import { animFields, loadAnimSettings } from "../../../libs/web/anim/animPreview
 import {
   byId,
   setStatusLine,
-  warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
 import { fetchState } from "./api.ts";
 import { Stage } from "./ui/stage.ts";
 import { loadPrefs, PREFS_KEY, type Sheet } from "./prefs.ts";
 import { applyScale, buildAnim, selectSource } from "./sheets.ts";
 import { renderAll, selectPartById } from "./panels.ts";
 import { onHover, onSheetClick } from "./pointer.ts";
-import { switchVariant } from "./variants.ts";
+import { docOf, isDocDirty, switchVariant, type VariantDoc, variantFiles } from "./variants.ts";
 import {
   bindHeader,
   bindInspector,
@@ -47,11 +44,8 @@ export class AnimGenApp {
     errors: [],
   };
 
-  /** Stored text of each variant, to tell edits. */
-  saved = new Map<string, string>();
-
   /** Every variant as edited (switching keeps the edits, Save all saves them). */
-  edits = new Map<string, Variant>();
+  configs = new Map<string, VariantDoc>();
 
   current = DEFAULT_VARIANT;
 
@@ -130,46 +124,31 @@ export class AnimGenApp {
     bindSidebar(this);
     bindInspector(this);
     bindKeys(this);
-    warnBeforeUnload(() => this.anyDirty());
     this.el.previewBody.append(animFields(this.anim, () => buildAnim(this)));
     this.el.viewScale.value = String(this.prefs.scale);
     this.el.showGrid.checked = this.prefs.grid;
     this.el.showBands.checked = this.prefs.bands;
     applyScale(this);
     window.addEventListener("hashchange", () => void this.followHash());
-    // A variant saved or deleted elsewhere (another tab, a hand edit): read again, unless edits would be lost.
-    configClient.onSettled({ domain: "generator-animation" }, () => {
-      if (this.anyDirty()) {
-        this.status(
-          "Variants changed elsewhere: Reload to see them (drops the unsaved changes).",
-          "error",
-        );
-      } else void this.reload(false);
-    }, { others: true });
-    await this.reload(false);
+    await this.load();
   }
 
   // ------------------------------------------------------------ server state
 
   /** The edited variant. */
   get v(): Variant {
-    let v = this.edits.get(this.current);
-    if (!v) this.edits.set(this.current, v = defaultVariant(this.current));
-    return v;
+    let doc = this.configs.get(this.current);
+    if (!doc) this.configs.set(this.current, doc = docOf(defaultVariant(this.current), ""));
+    return doc.conf;
   }
 
   set v(value: Variant) {
-    this.edits.set(this.current, value);
+    this.v;
+    this.configs.get(this.current)!.conf = value;
   }
 
-  /** Reads the variants and the reference folder again (unsaved edits are dropped, after asking). */
-  async reload(ask = true): Promise<void> {
-    if (
-      ask && this.anyDirty() &&
-      !confirm(
-        "Drop the unsaved changes of every variant and read the files again?",
-      )
-    ) return;
+  /** Reads the variants and the reference folder again (unsaved edits are dropped). */
+  async load(): Promise<void> {
     try {
       this.state = await fetchState();
     } catch (e) {
@@ -178,22 +157,17 @@ export class AnimGenApp {
         "error",
       );
     }
-    this.saved.clear();
-    this.edits.clear();
-    for (const [name, v] of Object.entries(this.state.variants)) {
-      this.saved.set(name, JSON.stringify(v));
-      this.edits.set(name, cloneVariant(v));
-    }
-    this.current = this.edits.has(this.prefs.variant)
+    this.configs = new Map(Object.entries(this.state.variants).map(([name, v]) => [name, docOf(v)]));
+    this.current = this.configs.has(this.prefs.variant)
       ? this.prefs.variant
-      : [...this.edits.keys()][0] ?? DEFAULT_VARIANT;
+      : [...this.configs.keys()][0] ?? DEFAULT_VARIANT;
     selectPartById(this, this.prefs.part);
     renderAll(this);
     const errors = this.state.errors.length
       ? ` Unreadable: ${this.state.errors.join("; ")}`
       : "";
     this.status(
-      `${this.state.sources.length} animations in ${this.state.refDir}, ${this.saved.size} variants.${errors}`,
+      `${this.state.sources.length} animations in ${this.state.refDir}, ${this.configs.size} variants.${errors}`,
       errors ? "error" : undefined,
     );
     const files = this.state.sources.map((s) => s.file);
@@ -207,11 +181,13 @@ export class AnimGenApp {
   }
 
   isDirty = (name = this.current): boolean => {
-    const v = this.edits.get(name);
-    return !!v && this.saved.get(name) !== JSON.stringify(v);
+    const doc = this.configs.get(name);
+    return !!doc && isDocDirty(doc);
   };
 
-  anyDirty = (): boolean => [...this.edits.keys()].some((n) => this.isDirty(n));
+  anyDirty = (): boolean => [...this.configs.values()].some(isDocDirty);
+
+  readonly files = variantFiles(this);
 
   savePrefs(): void {
     writeLocal(PREFS_KEY, {
@@ -231,7 +207,7 @@ export class AnimGenApp {
     const [name, source] = decodeURIComponent(location.hash.slice(1)).split(
       "/",
     );
-    if (name && this.edits.has(name) && name !== this.current) {
+    if (name && this.configs.has(name) && name !== this.current) {
       switchVariant(this, name);
     }
     if (

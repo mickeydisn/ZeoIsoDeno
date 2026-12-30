@@ -6,7 +6,7 @@
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
-import { exists, fail } from "../files.ts";
+import { exists, fail, sendPng } from "../files.ts";
 import { nameParam } from "../config/http.ts";
 import { configStore } from "../config/index.ts";
 import { ASSET_IMG_ABS } from "./assetConfigFiles.ts";
@@ -16,9 +16,7 @@ export function addIsoExportRoutes(router: Router, api: string): void {
     const rel = cleanRel(ctx.request.url.searchParams.get("path"));
     const path = `${ASSET_IMG_ABS}/${rel}`;
     if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+    await sendPng(ctx, path);
   });
 
   router.get(`${api}/export-config/:name`, async (ctx) => {

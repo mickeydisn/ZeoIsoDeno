@@ -14,11 +14,12 @@ import { mountAppNav } from "../appNav.ts";
 import { mountHelpToggle, rememberSections } from "../appShell.ts";
 import { AssetImages } from "../asset/assetStack.ts";
 import { configClient } from "../configClient.ts";
-import { h, isTyping, readLocal, warnBeforeUnload, writeLocal } from "../dom.ts";
+import { h, isTyping, readLocal, writeLocal } from "../dom.ts";
 import { JsonHistory } from "../history.ts";
 import { fetchJson, jsonBody } from "../http.ts";
 import { askName, askSure, badge, type BadgeKind, button, section, swatches } from "./controls.ts";
 import { buildingSteps, type StepId } from "./steps.ts";
+import { editorPage } from "../editorPage.ts";
 
 /** The buildings' routes (libs/server/building/buildings.ts), served by each tool. */
 const API = "/building-config/api";
@@ -398,7 +399,6 @@ export class Studio<T extends object> {
   }
 
   private bind(): void {
-    warnBeforeUnload(() => [...this.docs.keys()].some((n) => this.dirty(n)));
     this.list.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLElement>("[data-name]");
       if (b) this.open(b.dataset.name!, b.dataset.part ?? "");
@@ -407,14 +407,11 @@ export class Studio<T extends object> {
       const [name, part] = location.hash.slice(1).split("/").map(decodeURIComponent);
       if (this.docs.has(name)) this.open(name, part ?? "");
     });
+    editorPage({ dirty: () => [...this.docs.keys()].some((n) => this.dirty(n)), save: () => this.run(() => this.save()) });
     addEventListener("keydown", (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       const key = e.key.toLowerCase();
-      if (key === "s") {
-        e.preventDefault();
-        if (isTyping()) (document.activeElement as HTMLElement).blur();
-        this.run(() => this.save());
-      } else if ((key === "z" || key === "y") && !isTyping()) {
+      if ((key === "z" || key === "y") && !isTyping()) {
         e.preventDefault();
         this.undo(key === "y" || e.shiftKey ? "redo" : "undo");
       }

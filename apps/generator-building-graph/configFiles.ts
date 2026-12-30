@@ -11,7 +11,7 @@ import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { fail } from "../../libs/server/files.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { PREVIEW_GRAPH } from "@iso-engine/generator/building/assemble/preview.ts";
-import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
+import { addStoreRoutes, answerStoreError, nameParam } from "../../libs/server/config/http.ts";
 
 export const GRAPH_API = "/generator-building-graph/api/graphs";
 const DOMAIN = "generator-building-graph";
@@ -44,35 +44,14 @@ export function addConfigRoutes(router: Router): void {
     }
   });
 
-  router.put(`${GRAPH_API}/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    let value: unknown;
-    try {
-      value = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
-      const create = ctx.request.url.searchParams.has("new");
-      const expect = ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
-      const { entry } = await configStore.write(DOMAIN, name, value, { create, expect: create ? undefined : expect, by: writerOf(ctx) });
-      ctx.response.body = { saved: name, rev: entry.rev };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
-  });
-
-  router.delete(`${GRAPH_API}/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    try {
+  addStoreRoutes(router, {
+    domain: DOMAIN,
+    path: GRAPH_API,
+    ifMatch: true,
+    saved: (name, { entry }) => ({ saved: name, rev: entry.rev }),
+    keep: async (name) => {
       const users = (await graphUsers())[name];
-      if (users) return fail(ctx, 409, `used by ${users.join(", ")}: not deleted`);
-      await configStore.remove(DOMAIN, name, { by: writerOf(ctx) });
-      ctx.response.body = { deleted: name };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
+      return users ? `used by ${users.join(", ")}: not deleted` : null;
+    },
   });
 }

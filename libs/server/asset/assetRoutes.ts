@@ -12,7 +12,7 @@ import { assetLabelIndex } from "@iso-engine/asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import type { ConfigStore } from "../config/store.ts";
 import { ASSET_IMG_ABS } from "./assetConfigFiles.ts";
-import { exists, fail } from "../files.ts";
+import { exists, fail, sendPng } from "../files.ts";
 
 /** GET `<api>/image?path=<src>`: a PNG sheet of the asset folder. */
 export function addAssetImageRoute(router: Router, api: string): void {
@@ -20,9 +20,7 @@ export function addAssetImageRoute(router: Router, api: string): void {
     const rel = cleanRel(ctx.request.url.searchParams.get("path"));
     const path = `${ASSET_IMG_ABS}/${rel}`;
     if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+    await sendPng(ctx, path);
   });
 }
 

@@ -22,20 +22,6 @@ export interface Prefs {
   part: string;
 }
 
-/**
- * Focus is in a field that takes keys (text, number, select): shortcuts
- * wait. Unlike lib's isTyping, a checkbox or a slider just clicked does not
- * count, so the keys work right after one.
- */
-export function isTyping(): boolean {
-  const el = document.activeElement;
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
-    return true;
-  }
-  return el instanceof HTMLInputElement &&
-    !["checkbox", "radio", "range", "button", "color"].includes(el.type);
-}
-
 /** A decoded reference sheet and what was computed from it. */
 export interface Sheet {
   file: string;

@@ -1,11 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The config files of an editor page that keeps them all loaded (City Config
- * Editor, Map Generator): which one opens first, its name in the address, and
- * the actions Save, Save all, Revert, Reload, New, Duplicate, Rename, Delete.
- * The app says what a config is and how it is read and written (ConfigEditor).
+ * The config files of an editor page that keeps them all loaded: use it for Save, Save all, Revert, Reload, New,
+ * Duplicate, Rename, Delete, the first one to open and its name in the address. The app says how one is read and written.
  */
-import { setStatusLine } from "./dom.ts";
 
 export interface EditorDoc<Conf> {
   conf: Conf;
@@ -21,14 +18,18 @@ export interface ConfigEditor<Conf, Doc extends EditorDoc<Conf>> {
   template: string;
   /** "file" or "files", for Revert. */
   savedAs: string;
-  status: HTMLElement;
+  /** What one is called in "Saved 2 configs" (default "config"). */
+  noun?: string;
+  /** The questions of an app that asks them in its own words (null from `revert`: no question). */
+  asks?: { reload?: string; copy?(name: string): [question: string, suggestion: string]; delete?(name: string): string; revert?(name: string): string };
+  say(text: string, kind?: "error"): void;
   configs: Map<string, Doc>;
   readonly currentName: string;
   isDirty(doc: Doc): boolean;
   isValidName(name: string): boolean;
   uniqueName(base: string, taken: Iterable<string>): string;
   /** A new config: what to ask, the name suggested and its values. */
-  fresh: { question: string; suggestion: string; conf(): Conf };
+  fresh: { question: string; suggestion: string; conf(name: string): Conf };
   /** Writes `doc` and marks it saved; returns the status line. Throws what the server says. */
   write(name: string, doc: Doc): Promise<string>;
   /** Writes a new config (fails if it exists) and returns it loaded. */
@@ -40,7 +41,7 @@ export interface ConfigEditor<Conf, Doc extends EditorDoc<Conf>> {
   /** Text of a failed save: "<this> not saved". */
   saveLabel(name: string): string;
   open(name: string): void;
-  load(): Promise<void>;
+  load(): Promise<unknown>;
   renderInspector(): void;
   afterEdit(): void;
 }
@@ -63,6 +64,34 @@ export function readMessage(configs: ReadonlyMap<string, { problems: string[] }>
     (fixed.length ? ` · fixed when read (save to keep): ${fixed.join(", ")}` : "");
 }
 
+/** Reads every config with `read` and opens one; says what was read, or why nothing was. */
+export async function loadDocs<Conf, Doc extends EditorDoc<Conf>>(app: ConfigEditor<Conf, Doc>, read: () => Promise<Map<string, Doc>>): Promise<void> {
+  app.say(`Loading ${app.dir}…`);
+  try {
+    app.configs = await read();
+    const name = pickName(app.configs, app.currentName, app.template);
+    app.say(readMessage(app.configs));
+    if (name) app.open(name);
+  } catch (e) {
+    app.say(`Could not read the configs: ${(e as Error).message}`, "error");
+  }
+}
+
+/** Binds the file buttons the page has to their actions. */
+export function bindFileButtons(files: ReturnType<typeof configFileActions>): void {
+  const buttons: Record<string, () => unknown> = {
+    btnNew: files.newConfig,
+    btnDuplicate: files.duplicate,
+    btnRename: files.rename,
+    btnDelete: files.remove,
+    btnSave: () => files.save(),
+    btnSaveAll: files.saveAll,
+    btnRevert: files.revert,
+    btnReload: files.reload,
+  };
+  for (const [id, run] of Object.entries(buttons)) document.getElementById(id)?.addEventListener("click", () => void run());
+}
+
 /** Puts the open config's name in the address. */
 export function showInHash(name: string): void {
   if (location.hash.slice(1) !== encodeURIComponent(name)) {
@@ -81,7 +110,8 @@ export function followHash<Conf, Doc extends EditorDoc<Conf>>(app: ConfigEditor<
 export function configFileActions<Conf, Doc extends EditorDoc<Conf>>(app: ConfigEditor<Conf, Doc>) {
   const current = () => app.configs.get(app.currentName);
   const anyDirty = () => [...app.configs.values()].some((c) => app.isDirty(c));
-  const say = (text: string, kind?: "error") => setStatusLine(app.status, text, kind);
+  const say = (text: string, kind?: "error") => app.say(text, kind);
+  const noun = app.noun ?? "config";
 
   async function save(name = app.currentName): Promise<boolean> {
     const c = app.configs.get(name);
@@ -137,12 +167,12 @@ export function configFileActions<Conf, Doc extends EditorDoc<Conf>>(app: Config
       const dirty = [...app.configs.entries()].filter(([, c]) => app.isDirty(c)).map(([n]) => n);
       let ok = 0;
       for (const name of dirty) if (await save(name)) ok++;
-      if (ok === dirty.length) say(`Saved ${ok} config${ok === 1 ? "" : "s"}: ${dirty.join(", ")}`);
+      if (ok === dirty.length) say(`Saved ${ok} ${noun}${ok === 1 ? "" : "s"}: ${dirty.join(", ")}`);
     },
 
     revert(): void {
       const c = current();
-      if (!c) return;
+      if (!c || (app.asks?.revert && !confirm(app.asks.revert(app.currentName)))) return;
       const fresh = app.saved(c);
       c.conf = fresh.conf;
       c.problems = fresh.problems;
@@ -152,19 +182,20 @@ export function configFileActions<Conf, Doc extends EditorDoc<Conf>>(app: Config
     },
 
     async reload(): Promise<void> {
-      if (anyDirty() && !confirm("Drop the unsaved changes and read the files again?")) return;
+      if (anyDirty() && !confirm(app.asks?.reload ?? "Drop the unsaved changes and read the files again?")) return;
       await app.load();
     },
 
     async newConfig(): Promise<void> {
       const name = askName(app.fresh.question, app.fresh.suggestion);
-      if (name) await create(name, app.fresh.conf(), "Created");
+      if (name) await create(name, app.fresh.conf(name), "Created");
     },
 
     async duplicate(): Promise<void> {
       const c = current();
       if (!c) return;
-      const name = askName(`Copy ${app.currentName} (with its unsaved changes) as:`, `${app.currentName}-copy`);
+      const [question, suggestion] = app.asks?.copy?.(app.currentName) ?? [`Copy ${app.currentName} (with its unsaved changes) as:`, `${app.currentName}-copy`];
+      const name = askName(question, suggestion);
       if (name) await create(name, structuredClone(c.conf), "Copied to");
     },
 
@@ -186,7 +217,7 @@ export function configFileActions<Conf, Doc extends EditorDoc<Conf>>(app: Config
 
     async remove(): Promise<void> {
       const name = app.currentName;
-      if (name === app.template || !confirm(`Delete ${app.dir}${app.file(name)}?`)) return;
+      if (name === app.template || !confirm(app.asks?.delete?.(name) ?? `Delete ${app.dir}${app.file(name)}?`)) return;
       try {
         await app.erase(name);
         app.configs.delete(name);

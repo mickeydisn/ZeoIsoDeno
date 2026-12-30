@@ -3,7 +3,9 @@
 import { clampNum } from "@iso-engine/core/num.ts";
 import type { ViewMode } from "./types.ts";
 import { byId } from "../../../libs/web/dom.ts";
-import { isTyping } from "./prefs.ts";
+import { isTypingText } from "../../../libs/web/dom.ts";
+import { bindFileButtons } from "../../../libs/web/configEditor.ts";
+import { editorPage } from "../../../libs/web/editorPage.ts";
 import { applyScale, drawOverlay, schedule, stepSource } from "./sheets.ts";
 import { edited, selectPart, showPartPanel } from "./panels.ts";
 import {
@@ -17,21 +19,13 @@ import {
 } from "./editing.ts";
 import {
   loadJson,
-  newVariant,
-  removeVariant,
-  revert,
-  saveAll,
-  saveCurrent,
 } from "./variants.ts";
 import { type AnimGenApp } from "./app.ts";
 
 // ------------------------------------------------------------ bindings
 
 export function bindHeader(app: AnimGenApp): void {
-  byId("btnReload").addEventListener("click", () => void app.reload());
-  app.el.btnRevert.addEventListener("click", () => revert(app));
-  app.el.btnSaveAll.addEventListener("click", () => void saveAll(app));
-  app.el.btnSave.addEventListener("click", () => void saveCurrent(app));
+  bindFileButtons(app.files);
   app.el.viewMode.addEventListener("click", (ev) => {
     const view = (ev.target as HTMLElement).closest<HTMLElement>(
       "[data-view]",
@@ -81,15 +75,6 @@ export function setView(app: AnimGenApp, view: ViewMode): void {
 }
 
 export function bindSidebar(app: AnimGenApp): void {
-  byId("btnNew").addEventListener("click", () => void newVariant(app, false));
-  byId("btnDuplicate").addEventListener(
-    "click",
-    () => void newVariant(app, true),
-  );
-  app.el.btnDelete.addEventListener(
-    "click",
-    () => void removeVariant(app),
-  );
   byId("btnAddPart").addEventListener("click", () => addPart(app));
   byId("btnRenamePart").addEventListener("click", () => renamePart(app));
   byId("btnPartUp").addEventListener("click", () => movePart(app, -1));
@@ -128,35 +113,39 @@ export function bindFields(app: AnimGenApp, root: HTMLElement): void {
 }
 
 export function bindKeys(app: AnimGenApp): void {
-  document.addEventListener("keydown", (ev) => {
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
-      ev.preventDefault();
-      void saveCurrent(app);
-      return;
-    }
-    if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const key = ev.key;
-    if (key === " ") {
-      ev.preventDefault();
-      if (!app.peek) {
-        app.peek = true;
-        schedule(app);
-      }
-    } else if (key === "p" || key === "P") setPicking(app, !app.picking);
-    else if (key === "v" || key === "V") setView(app, "result");
-    else if (key === "o" || key === "O") setView(app, "original");
-    else if (key === "m" || key === "M") setView(app, "mask");
-    else if ((key === "h" || key === "H") && app.part()) {
-      app.part()!.look.hide = !app.part()!.look.hide;
-      showPartPanel(app);
-      edited(app);
-    } else if (key === "ArrowUp" || key === "ArrowDown") {
-      ev.preventDefault();
-      selectPart(app, app.selected + (key === "ArrowUp" ? -1 : 1));
-    } else if (key === "PageUp" || key === "PageDown") {
-      ev.preventDefault();
-      stepSource(app, key === "PageUp" ? -1 : 1);
-    } else if (key === "Escape" && app.picking) setPicking(app, false);
+  editorPage({
+    dirty: () => app.anyDirty(),
+    save: () => void app.files.save(),
+    typing: isTypingText,
+    elsewhere: {
+      // a variant saved or deleted in another tab, or by hand
+      filter: { domain: "generator-animation" },
+      say: (text, kind) => app.status(text, kind),
+      reload: () => app.load(),
+    },
+    key: (ev) => {
+      const key = ev.key;
+      if (key === " ") {
+        if (!app.peek) {
+          app.peek = true;
+          schedule(app);
+        }
+      } else if (key === "p" || key === "P") setPicking(app, !app.picking);
+      else if (key === "v" || key === "V") setView(app, "result");
+      else if (key === "o" || key === "O") setView(app, "original");
+      else if (key === "m" || key === "M") setView(app, "mask");
+      else if ((key === "h" || key === "H") && app.part()) {
+        app.part()!.look.hide = !app.part()!.look.hide;
+        showPartPanel(app);
+        edited(app);
+      } else if (key === "ArrowUp" || key === "ArrowDown") {
+        selectPart(app, app.selected + (key === "ArrowUp" ? -1 : 1));
+      } else if (key === "PageUp" || key === "PageDown") {
+        stepSource(app, key === "PageUp" ? -1 : 1);
+      } else if (key === "Escape" && app.picking) setPicking(app, false);
+      else return false;
+      return true;
+    },
   });
   document.addEventListener("keyup", (ev) => {
     if (ev.key === " " && app.peek) {

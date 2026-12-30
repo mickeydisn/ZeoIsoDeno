@@ -19,7 +19,7 @@
 import { FileHistories } from "../../../libs/web/history.ts";
 import { typingKey } from "../../../libs/web/undoButtons.ts";
 import { ASSET_GEN_DIRECTORY_PATH } from "@iso-engine/config/paths.ts";
-import { setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
+import { setStatusLine } from "../../../libs/web/dom.ts";
 import { errorText } from "../../../libs/web/fsAccess.ts";
 import { SAVE_DELAY_MS } from "@iso-engine/asset/composer/constants.ts";
 import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
@@ -94,7 +94,6 @@ export class ComposerApp implements ComposerContext {
     listenToPipeline(this);
     this.syncForm();
     this.render();
-    warnBeforeUnload(() => this.dirty || this.saveTimer !== undefined);
     void Promise.all([refreshMenu(this), loadAssetTypes(this)]).then(() => restore(this, hash));
   }
 

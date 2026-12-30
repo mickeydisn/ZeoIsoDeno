@@ -16,7 +16,7 @@
  * save.ts (write, and the pipeline's events), edits.ts (modifiers, rename),
  * ui/bindings.ts (header, keys), uiState.ts (view settings).
  */
-import { byId, setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
+import { byId, setStatusLine } from "../../../libs/web/dom.ts";
 import { SheetCache } from "./api.ts";
 import { sheetSignature } from "@iso-engine/asset/sheet/format.ts";
 import type { CellPos, Mods, Scope } from "./types.ts";
@@ -67,7 +67,6 @@ export class SheetEditorApp implements AppContext {
     if (dir && file && /^\d+$/.test(row ?? "")) this.linkedRow = Number(row);
     bindHeader(this);
     bindKeys(this);
-    warnBeforeUnload(() => this.state.dirs.some((d) => this.isDirDirty(d)));
     listenToPipeline(this);
     void load(this);
   }

@@ -9,6 +9,7 @@ import { rebalanceSheetMods } from "@iso-engine/asset/sheet/model.ts";
 import type { DirEntry } from "./ui/context.ts";
 import { load, refreshFiles, reloadDir } from "./load.ts";
 import type { SheetEditorApp } from "./app.ts";
+import { changedElsewhere } from "../../../libs/web/editorPage.ts";
 
 /**
  * Rebalances the sheets of `entry` that changed (all of them when `force`)
@@ -105,10 +106,7 @@ export function listenToPipeline(app: SheetEditorApp): void {
     for (const dir of dirs) {
       const entry = app.state.dirs.find((d) => d.dir === dir);
       if (entry && app.isDirDirty(entry)) {
-        app.setStatus(
-          `${dir}.json was changed elsewhere: saving here overwrites it.`,
-          "error",
-        );
+        app.setStatus(changedElsewhere(changes.filter((c) => c.name === dir)), "error");
       } else void reloadDir(app, dir, app.state.selected?.dir === dir ? app.state.selected.file : "");
     }
   }, { others: true });

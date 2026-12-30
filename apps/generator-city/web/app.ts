@@ -51,7 +51,7 @@ import {
 import { CityLayer } from "./ui/stage.ts";
 import { bindConfigSection, bindInspector, bindKeys, bindSidebar, bindStage, bindUndo } from "./bindings.ts";
 import { CITY_FILTERS, loadPrefs, PREFS_KEY, TEMPLATE } from "./prefs.ts";
-import { configFileActions, followHash, pickName, readMessage, showInHash } from "../../../libs/web/configEditor.ts";
+import { configFileActions, followHash, loadDocs, showInHash } from "../../../libs/web/configEditor.ts";
 import { renderVariations } from "./ui/variations.ts";
 import { FileHistories } from "../../../libs/web/history.ts";
 import { typingKey } from "../../../libs/web/undoButtons.ts";
@@ -150,34 +150,16 @@ export class CityApp {
     void this.load();
   }
 
-  async load(): Promise<void> {
-    setStatusLine(this.status, "Loading iso-config/generator-city/…");
-    try {
+  load(): Promise<void> {
+    return loadDocs(this, async () => {
       const state = await fetchState();
       this.knownTypes = state.buildingTypes;
-      this.maps = new Map(
-        Object.entries(state.maps ?? {}).map((
-          [name, files],
-        ) => [name, loadMap(files).conf]),
-      );
+      this.maps = new Map(Object.entries(state.maps ?? {}).map(([name, files]) => [name, loadMap(files).conf]));
       this.map.setConf(this.mapConf(), true);
       this.renderMapConf();
       this.histories.clear();
-      this.configs = new Map(
-        Object.entries(state.configs).map((
-          [name, text],
-        ) => [name, loadConfText(text)]),
-      );
-      const name = pickName(this.configs, this.prefs.current, TEMPLATE);
-      setStatusLine(this.status, readMessage(this.configs));
-      if (name) this.open(name);
-    } catch (e) {
-      setStatusLine(
-        this.status,
-        `Could not read the configs: ${(e as Error).message}`,
-        "error",
-      );
-    }
+      return new Map(Object.entries(state.configs).map(([name, text]) => [name, loadConfText(text)]));
+    });
   }
 
   // ---------- configs ----------
@@ -258,6 +240,7 @@ export class CityApp {
   readonly dir = "iso-config/generator-city/";
   readonly template = TEMPLATE;
   readonly savedAs = "file";
+  readonly say = (text: string, kind?: "error") => setStatusLine(this.status, text, kind);
   readonly isDirty = isDirty;
   readonly isValidName = isValidName;
   readonly uniqueName = uniqueName;

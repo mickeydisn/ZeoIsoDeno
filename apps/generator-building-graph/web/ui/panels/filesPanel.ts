@@ -12,10 +12,10 @@ import {
   byId,
   delegate,
   esc,
-  isTyping,
-  warnBeforeUnload,
+  setStatusLine,
 } from "../../../../../libs/web/dom.ts";
 import { configClient } from "../../../../../libs/web/configClient.ts";
+import { changedElsewhere, editorPage } from "../../../../../libs/web/editorPage.ts";
 
 /** Opened at start; cannot be deleted (see configFiles.ts). */
 export const TEMPLATE_NAME = "default";
@@ -63,18 +63,12 @@ export class FilesPanel {
   async start(ctx: EditorContext): Promise<void> {
     this.ctx = ctx;
     this.bind();
-    warnBeforeUnload(() => !!this.current && this.dirty);
     // A building config saved, created or deleted elsewhere: the list (and the open file, unless edited) read again.
     configClient.onSettled({ domain: ["generator-building-graph", "building-config"] }, (changes) => {
       const open = this.current;
       const touched = !!open &&
         changes.some((c) => c.kind === "resync" || (c.domain === "generator-building-graph" && c.name === open));
-      if (touched && this.dirty) {
-        this.status(
-          `${open}.json changed elsewhere: Reload to see it (drops the unsaved changes).`,
-          "error",
-        );
-      }
+      if (touched && this.dirty) this.status(changedElsewhere(changes.filter((c) => c.kind === "resync" || c.name === open)), "error");
       const job = touched && !this.dirty ? this.reload() : this.refreshList();
       job.catch((e) => this.status((e as Error).message, "error"));
     }, { others: true });
@@ -153,8 +147,7 @@ export class FilesPanel {
   }
 
   private status(text: string, kind?: "error" | "warn"): void {
-    this.statusEl.textContent = text;
-    this.statusEl.classList.toggle("error", kind === "error");
+    setStatusLine(this.statusEl, text, kind === "error" ? "error" : undefined);
     this.statusEl.classList.toggle("warn", kind === "warn");
   }
 
@@ -231,14 +224,7 @@ export class FilesPanel {
         run(() => this.load(this.current));
       }
     });
-    window.addEventListener("keydown", (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
-        ev.preventDefault();
-        // Commit the field being typed in first (its change event).
-        if (isTyping()) (document.activeElement as HTMLElement).blur();
-        save();
-      }
-    });
+    editorPage({ dirty: () => !!this.current && this.dirty, save });
     this.root.addEventListener("change", (e) => {
       const el = e.target as HTMLSelectElement;
       if (el.id !== "cf-open" || !el.value) return;

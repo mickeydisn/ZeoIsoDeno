@@ -13,12 +13,12 @@
  * Le magasin refuse avec une phrase en anglais (objet inconnu, valeur que le jeu ne prend pas) ; un champ que le jeu
  * ne lit pas est gardé et seulement signalé (`warnings`, configHandler.ts).
  */
-import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
+import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { fail } from "../files.ts";
 import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
 import { gameText } from "./gameRules.ts";
 import { configStore } from "../config/index.ts";
-import { answerStoreError, nameParam, writerOf } from "../config/http.ts";
+import { answerStoreError, ifMatch, nameParam, writerOf } from "../config/http.ts";
 import { ConfigError, type ConfigStore } from "../config/store.ts";
 import { checkBeforeWrite, rulesWarnings } from "./configHandler.ts";
 import { readBuildings } from "../building/buildings.ts";
@@ -36,8 +36,6 @@ async function readPhases(store: ConfigStore): Promise<PhaseFiles> {
   const { entries } = await store.readAll("game-rules");
   return Object.fromEntries(entries.map((e) => [e.name, e.value]));
 }
-
-const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
 
 /**
  * Adds the API routes. Register before a static route that could match the path.

@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 /** Header controls, undo / redo, keyboard shortcuts and the address. */
 import { mountUndo } from "../../../../libs/web/undoButtons.ts";
-import { byId, isTyping, warnBeforeUnload } from "../../../../libs/web/dom.ts";
+import { byId } from "../../../../libs/web/dom.ts";
 import { deleteModel, duplicateModel } from "../files.ts";
 import { addSheet } from "../edits.ts";
 import { firstSel, fromHash, stepSelection, validSel } from "../selection.ts";
 import type { VoxelEnvApp } from "../app.ts";
+import { editorPage } from "../../../../libs/web/editorPage.ts";
 
 export function bindControls(app: VoxelEnvApp): void {
   const zoom = byId<HTMLInputElement>("viewZoom"),
@@ -51,20 +52,17 @@ export function bindControls(app: VoxelEnvApp): void {
     () => app.setSeed(app.seed() + 16),
   );
 
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      app.save();
-    } else if (
-      !isTyping() && (e.key === "ArrowDown" || e.key === "ArrowUp")
-    ) {
-      e.preventDefault();
+  editorPage({
+    dirty: () => app.anyDirty(),
+    save: () => app.save(),
+    key: (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return false;
       stepSelection(app, e.key === "ArrowDown" ? 1 : -1);
-    }
+      return true;
+    },
   });
   globalThis.addEventListener("hashchange", () => {
     const s = fromHash(app);
     if (s) app.select(s);
   });
-  warnBeforeUnload(() => app.anyDirty());
 }

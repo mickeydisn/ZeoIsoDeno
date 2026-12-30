@@ -119,6 +119,13 @@ export function isTyping(): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
+/** True when focus is in a field that takes text: a clicked checkbox or slider does not count, for keys to work right after one. */
+export function isTypingText(): boolean {
+  const el = document.activeElement;
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+  return el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "color"].includes(el.type);
+}
+
 /** Writes `value` into an input unless the user is typing in it. */
 export function writeIdle(input: HTMLInputElement, value: string | number): void {
   if (document.activeElement !== input) input.value = String(value);

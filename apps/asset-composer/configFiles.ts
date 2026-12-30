@@ -59,7 +59,7 @@ import {
 } from "@iso-engine/asset/composer/summary.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { configStore } from "../../libs/server/config/index.ts";
-import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export { assetPaths, type ConfigSummary, REPO_ROOT, summarize };
@@ -370,28 +370,11 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await confText("asset-composer", name);
   });
 
-  router.put("/asset-composer/api/configs/:name", async (ctx) => {
-    const name = ctx.params.name ?? "";
-    if (!NAME.test(name)) {
-      return fail(ctx, 400, "name: letters, digits, _ and - only");
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
-      const { changed } = await writeAssetConfig(
-        "asset-composer",
-        name,
-        parsed,
-        { by: writerOf(ctx) },
-      );
-      ctx.response.body = { saved: name, changed };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
+  addStoreRoutes(router, {
+    domain: "asset-composer",
+    path: "/asset-composer/api/configs",
+    saved: (name, { changed }) => ({ saved: name, changed }),
+    noDelete: true,
   });
 
   router.get("/asset-composer/api/configs/:name/list", async (ctx) => {

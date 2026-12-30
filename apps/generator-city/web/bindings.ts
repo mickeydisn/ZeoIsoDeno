@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** City Config Editor: the listeners of the menus, the inspector and the keys. */
-import { byId, downloadText, isTyping, setStatusLine } from "../../../libs/web/dom.ts";
+import { byId, downloadText, setStatusLine } from "../../../libs/web/dom.ts";
 import { mountUndo } from "../../../libs/web/undoButtons.ts";
 import { type CitySectionKey } from "@iso-engine/generator/city/fields.ts";
 import { formatCityConf } from "@iso-engine/generator/city/conf.ts";
@@ -19,22 +19,17 @@ import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "@iso-engine
 import { editDistricts } from "./ui/districts.ts";
 import { pathOf, refreshRow } from "./ui/inspector.ts";
 import { type CityApp } from "./app.ts";
+import { bindFileButtons } from "../../../libs/web/configEditor.ts";
+import { editorPage } from "../../../libs/web/editorPage.ts";
 
 export function bindConfigSection(app: CityApp): void {
-  byId("btnSave").addEventListener("click", () => void app.files.save());
-  byId("btnSaveAll").addEventListener("click", () => void app.files.saveAll());
-  byId("btnRevert").addEventListener("click", () => app.files.revert());
-  byId("btnReload").addEventListener("click", () => void app.files.reload());
+  bindFileButtons(app.files);
 }
 
 export function bindSidebar(app: CityApp): void {
   app.listRoot.addEventListener("change", () => {
     if (app.listRoot.value) app.open(app.listRoot.value);
   });
-  byId("btnNew").addEventListener("click", () => void app.files.newConfig());
-  byId("btnDuplicate").addEventListener("click", () => void app.files.duplicate());
-  byId("btnRename").addEventListener("click", () => void app.files.rename());
-  byId("btnDelete").addEventListener("click", () => void app.files.remove());
 
   app.mapConfRoot.addEventListener("input", (ev) => {
     const el = ev.target as HTMLInputElement;
@@ -237,40 +232,47 @@ export function bindUndo(app: CityApp): void {
 }
 
 export function bindKeys(app: CityApp): void {
-  document.addEventListener("keydown", (ev) => {
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
-      ev.preventDefault();
+  editorPage({
+    dirty: () => [...app.configs.values()].some(isDirty),
+    save: () => {
       if (app.current && isDirty(app.current)) void app.files.save();
-      return;
-    }
-    if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const names = [...app.configs.keys()];
-    const at = names.indexOf(app.prefs.current);
-    switch (ev.key) {
-      case "ArrowUp":
-      case "ArrowDown": {
-        const next = names[at + (ev.key === "ArrowUp" ? -1 : 1)];
-        if (next) app.open(next);
-        break;
+    },
+    elsewhere: {
+      // a city config, a map or a building
+      filter: { affecting: "generator-city" },
+      mine: (c) => c.kind !== "run",
+      say: (text, kind) => setStatusLine(app.status, text, kind),
+      reload: () => app.load(),
+    },
+    key: (ev) => {
+      const names = [...app.configs.keys()];
+      const at = names.indexOf(app.prefs.current);
+      switch (ev.key) {
+        case "ArrowUp":
+        case "ArrowDown": {
+          const next = names[at + (ev.key === "ArrowUp" ? -1 : 1)];
+          if (next) app.open(next);
+          break;
+        }
+        case "ArrowLeft":
+          app.replay.go(app.replay.step - 1);
+          break;
+        case "ArrowRight":
+          app.replay.go(app.replay.step + 1);
+          break;
+        case "Home":
+          app.replay.go(0);
+          break;
+        case "End":
+          app.replay.go(Infinity);
+          break;
+        case " ":
+          app.replay.toggle();
+          break;
+        default:
+          return false;
       }
-      case "ArrowLeft":
-        app.replay.go(app.replay.step - 1);
-        break;
-      case "ArrowRight":
-        app.replay.go(app.replay.step + 1);
-        break;
-      case "Home":
-        app.replay.go(0);
-        break;
-      case "End":
-        app.replay.go(Infinity);
-        break;
-      case " ":
-        app.replay.toggle();
-        break;
-      default:
-        return;
-    }
-    ev.preventDefault();
+      return true;
+    },
   });
 }

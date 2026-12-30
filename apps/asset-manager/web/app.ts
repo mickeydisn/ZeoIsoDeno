@@ -12,10 +12,8 @@ import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
 import { EntryHistories } from "./undo.ts";
 import {
   byId,
-  isTyping,
   readLocal,
   setStatusLine,
-  warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
 import { clampNum } from "@iso-engine/core/num.ts";
@@ -49,6 +47,7 @@ import { SheetView } from "./ui/sheetView.ts";
 import { InspectorView } from "./ui/inspector.ts";
 import { SaveFilterView } from "./ui/saveFilter.ts";
 import type { ConfEntry, SheetFilter, SheetItem } from "./types.ts";
+import { editorPage } from "../../../libs/web/editorPage.ts";
 
 const STORE_KEY = "asset-manager";
 
@@ -91,35 +90,15 @@ export class AssetManagerApp implements AppContext {
     this.asked = label ?? "";
     this.bindHeader();
     this.bindUndo();
-    warnBeforeUnload(() => this.state.entries.some(isDirty));
-    // Config store: the Row Composer's configs and the asset configs changed elsewhere (another app or tab, a hand edit).
-    configClient.onSettled(
-      { affecting: "asset-manager" },
-      (changes) => this.onConfigChanges(changes),
-      { others: true },
-    );
     // The buildings that draw the labels ("Used by"): read again when a building changes, here or elsewhere.
     configClient.onSettled({ domain: ["asset-building-kit", "building-config"] }, () => void this.loadUsage());
     void this.load();
   }
 
-  /** Reads everything again, unless a config has unsaved changes: then only says so. */
-  private onConfigChanges(changes: ConfigChange[]): void {
-    const what = [
-      ...new Set(
-        changes.map((
-          c,
-        ) => (c.kind === "resync" ? "server" : `${c.domain}/${c.name}`)),
-      ),
-    ].join(", ");
-    if (this.state.entries.some(isDirty)) {
-      this.setStatus(
-        `Changed elsewhere (${what}): reload to see it (unsaved changes here)`,
-        "error",
-      );
-    } else {void this.load().then(() =>
-        this.setStatus(`Read again: ${what} changed`)
-      );}
+  private async onConfigChanges(changes: ConfigChange[]): Promise<void> {
+    const what = [...new Set(changes.map((c) => (c.kind === "resync" ? "server" : `${c.domain}/${c.name}`)))].join(", ");
+    await this.load();
+    this.setStatus(`Read again: ${what} changed`);
   }
 
   /** Reads the sheets and configs from the server (drops unsaved changes). */
@@ -408,19 +387,23 @@ export class AssetManagerApp implements AppContext {
         }, { rows: true }),
     );
 
-    window.addEventListener("keydown", (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        // Commit the field being typed in first (its change event).
-        (document.activeElement as HTMLElement | null)?.blur();
+    editorPage({
+      dirty: () => this.state.entries.some(isDirty),
+      save: () => {
         const entry = this.currentEntry();
         if (entry && isDirty(entry)) void this.saveEntry(entry);
-      } else if (
-        !isTyping() && (event.key === "ArrowDown" || event.key === "ArrowUp")
-      ) {
+      },
+      key: (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false;
         this.step(event.key === "ArrowDown" ? 1 : -1);
-        event.preventDefault();
-      }
+        return true;
+      },
+      elsewhere: {
+        // the Row Composer's configs and the asset configs
+        filter: { affecting: "asset-manager" },
+        say: (text, kind) => this.setStatus(text, kind),
+        reload: (changes) => this.onConfigChanges(changes),
+      },
     });
   }
 

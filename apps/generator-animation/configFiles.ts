@@ -11,9 +11,9 @@
  *
  * Names are restricted to [A-Za-z0-9_-] so they stay inside their folder.
  */
-import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
+import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { exists, fail, sendPng, readPngSize } from "../../libs/server/files.ts";
 import { isPng } from "@iso-engine/raster/png.ts";
 import {
   ANIM_CONF_DIR,
@@ -91,9 +91,7 @@ export function addConfigRoutes(router: Router): void {
     if (!SHEET_FILE.test(file) || !(await exists(path))) {
       return fail(ctx, 404, `${file}: no such reference sheet`);
     }
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+    await sendPng(ctx, path);
   });
 
   // Variants are written through the config store (lib/server/config): checked and formatted there, and

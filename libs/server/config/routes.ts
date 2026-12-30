@@ -28,11 +28,11 @@ import {
 import { CONFIG_DOMAIN_IDS, CONFIG_DOMAINS, domainInfo, isConfigDomain } from "@iso-engine/registry/domains.ts";
 import {
   CONFIG_API,
-  CONFIG_CLIENT_HEADER,
   type ConfigChange,
 } from "@iso-engine/config/types.ts";
 import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
+import { ifMatch, readJson, writerOf } from "./request.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
 import { type ConfigKey, configKey } from "@iso-engine/config/relations.ts";
 
@@ -59,11 +59,6 @@ export function answerError(ctx: Context, error: unknown): void {
   console.error("config store:", error);
   fail(ctx, 500, (error as Error).message);
 }
-
-const ifMatch = (ctx: Context): string | undefined =>
-  ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
-const by = (ctx: Context): string | undefined =>
-  ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
 
 /** The changes of `store` as an event stream (until the client goes). */
 function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
@@ -202,17 +197,12 @@ export function configRoutes(
   router.put(`${CONFIG_API}/:domain/:name`, async (ctx) => {
     const domain = domainParam(ctx);
     if (!domain) return;
-    let value: unknown;
     try {
-      value = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
+      const value = await readJson(ctx);
       const result = await store.write(domain, ctx.params.name ?? "", value, {
         create: ctx.request.url.searchParams.get("new") === "1",
         expect: ifMatch(ctx),
-        by: by(ctx),
+        by: writerOf(ctx),
       });
       ctx.response.headers.set("ETag", `"${result.entry.rev}"`);
       ctx.response.body = { entry: result.entry, changed: result.changed };
@@ -227,7 +217,7 @@ export function configRoutes(
     try {
       await store.remove(domain, ctx.params.name ?? "", {
         expect: ifMatch(ctx),
-        by: by(ctx),
+        by: writerOf(ctx),
       });
       ctx.response.body = { deleted: ctx.params.name };
     } catch (error) {

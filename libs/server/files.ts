@@ -83,6 +83,13 @@ export async function readPngSize(
   }
 }
 
+/** Answers with the PNG file, which the browser must ask for again each time. */
+export async function sendPng(ctx: Context, path: string): Promise<void> {
+  ctx.response.type = "image/png";
+  ctx.response.headers.set("Cache-Control", "no-cache");
+  ctx.response.body = await Deno.readFile(path);
+}
+
 /** Answers `status` with `{ error: message }`, the shape every app UI shows. */
 export function fail(ctx: Context, status: number, message: string): void {
   ctx.response.status = status;
