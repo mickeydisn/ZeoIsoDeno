@@ -1,7 +1,7 @@
 # Archive
 
 Finished mockups and studies kept as a memory of how the game was built. Nothing here describes the current game.
-Their pictures, and heavy logs, are in `agent-tools/picture-archive/` (local, not in Git), under `depot/` and `logs/` with their old paths.
+Their pictures are in `agent-tools/picture-archive/` (local, not in Git), under `depot/` with their old paths.
 
 | Folder | Content (dated 2026-12) |
 |---|---|
