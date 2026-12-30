@@ -21,9 +21,13 @@ problem aimed at, effect seen, verdict). Before a change:
 1. Read it. **Same theme there twice already: no third fix.** Look for the shared cause and correct that.
 2. Search who else writes the same thing (places open, stop figure, priority, people, quarters). Two writers: first make
    one. A fix that adds "except when" to a rule, or undoes what another rule did, is the sign of a circle.
-3. A figure that goes up and down needs a brake: up at once, down slowly.
+3. Follow the figure back: does it come from what the mayor himself caused (what was used, who works now, what is open)?
+   That is a loop: take it from the goals instead. No brake and no exception on top of a loop.
 4. Write the line, with the effect expected. After the round, write the effect seen and the verdict: gain, loss, mixed,
    unproven. A loss is undone, not patched.
+5. A batch removes more lines than it adds, and leaves one writer for each setting.
+6. **The champion**: the best game of each land (`documents/maire-plan-des-postes.md`). A batch that does not beat it is
+   taken out. A gap smaller than between two games of the same code is luck, not progress.
 
 Every 5 changes, or when the user asks: one agent reads the history, one reads the present code (who writes what, swings
 counted in the journals, duplicates, time spent), both without editing; the lead crosses them.
