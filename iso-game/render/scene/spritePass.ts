@@ -168,7 +168,7 @@ export class SpritePass {
     this.hills.clear();
   }
 
-  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string, apart = false): void {
+  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string, apart = false, lights: SceneMood["lights"] = list.mood.lights): void {
     this.count = 0;
     this.moving = false;
     this.wakeAt = Infinity;
@@ -195,7 +195,7 @@ export class SpritePass {
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen, spot);
     if (this.sun && this.lit && this.ground.far) this.sunHeld(screen);
-    if (this.dark && this.lit && this.ground.far) this.lightHeld(screen, list.mood.lights);
+    if (this.dark && this.lit && this.ground.far) this.lightHeld(screen, lights);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     this.growths.begin();
     for (const m of list.marks.values()) {

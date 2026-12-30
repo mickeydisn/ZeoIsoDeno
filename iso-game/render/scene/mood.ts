@@ -6,13 +6,13 @@
  */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { Weather } from "./weather.ts";
-import type { Explored, SceneMood } from "@iso-game/protocol/scene.ts";
+import type { Explored, SceneLight, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
 import type { Glow } from "./spritePass.ts";
 import type { SceneScreen } from "./screen.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { type Faces, leadOf } from "./lightFaces.ts";
-import type { SoftLamps } from "./effects/lampLight.ts";
+import type { Lamp, SoftLamps } from "./effects/lampLight.ts";
 import type { NightLight } from "./effects/nightPass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -30,6 +30,8 @@ const LAMP = "#ffc27a";
 const ON_CARD = 1.5;
 /** The light of a lamp goes so many times further than told, at most (pixel art). */
 export const LAMP_WIDE = 1.6;
+
+type Coloured = Lamp & { color: string };
 
 export class MoodPass {
   /** The light of the last night drawn: its dark is `darkOf(night)`, a lamp is brighter. */
@@ -149,12 +151,24 @@ export class MoodPass {
 
   /** The lamps on the screen as circles lying on the ground, `wide` times larger than told, `squash` times less high than wide. */
   private lamps(screen: SceneScreen, mood: SceneMood, wide: number, squash: number) {
-    return mood.lights.flatMap((lamp) => {
+    return mood.lights.flatMap((lamp): Coloured[] => {
+      if (lamp.beam) return this.beam(screen, lamp, lamp.beam);
       const z = this.land.level(Math.floor(lamp.x), Math.floor(lamp.y)), [x, ground] = screen.at(lamp.x, lamp.y, z), y = ground - (lamp.up ?? 0) * screen.zoom;
       const rx = lamp.r * 45 * SPREAD * wide * screen.zoom, ry = rx * squash, color = lamp.color ?? LAMP;
       if (x + rx < 0 || x - rx > screen.w || y + ry < 0 || y - ry > screen.h) return [];
       return [{ x, y, rx, ry, at: [lamp.x, lamp.y, z + (lamp.up ?? 0) / LEVEL_PX] as const, r: rx / (SX * Math.SQRT2 * screen.zoom), color, rgb: rgbOf(color) }];
     });
+  }
+
+  /** A light that shines one way: the box it may light on the screen; without the card, a pool on the ground before it. */
+  private beam(screen: SceneScreen, { x, y, r, z = 0, color = LAMP }: SceneLight, { dx, dy, spread }: NonNullable<SceneLight["beam"]>): Coloured[] {
+    const low = this.land.level(Math.floor(x), Math.floor(y)), wide = 0.5 + r * spread, ex = x + dx * r, ey = y + dy * r;
+    const seen = [screen.at(x, y, z), screen.at(x, y, low), screen.at(ex - dy * wide, ey + dx * wide, low), screen.at(ex + dy * wide, ey - dx * wide, low)];
+    const xs = seen.map((p) => p[0]), ys = seen.map((p) => p[1]), edge = 20 * screen.zoom;
+    const box = [Math.min(...xs) - edge, Math.min(...ys) - edge, Math.max(...xs) + edge, Math.max(...ys) + edge] as const;
+    if (box[2] < 0 || box[0] > screen.w || box[3] < 0 || box[1] > screen.h) return [];
+    const [px, py] = screen.at(x + dx * r * 0.4, y + dy * r * 0.4, low), rx = r * 0.35 * SX * Math.SQRT2 * screen.zoom;
+    return [{ x: px, y: py, rx, ry: rx / 2, at: [x, y, z], r, color, rgb: rgbOf(color), beam: { dx, dy, spread, low, box } }];
   }
 
   private spot(color: string): OffscreenCanvas {

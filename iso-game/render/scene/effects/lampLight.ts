@@ -23,6 +23,8 @@ export interface Lamp {
   r: number;
   /** 0..1 each; pixel art takes the nearest light it knows (pixelNight.ts: TONES). */
   rgb?: readonly [number, number, number];
+  /** It shines one way: that way, how much wider it gets at each tile, the level of the ground under it, what it may light (px of the scene: left, top, right, bottom). */
+  beam?: { dx: number; dy: number; spread: number; low: number; box: readonly [number, number, number, number] };
 }
 export interface LampScene {
   /** The land's origin, and the canvas px for one at zoom 1. */
@@ -56,6 +58,9 @@ uniform highp sampler2D faces, tops, feet, levels;
 uniform vec2 origin, size, lead;
 uniform float zoom, radius, px, squash, soft, wide, power;
 uniform vec3 lamp, color;
+// a beam: its way, how much wider at each tile (0: a lamp that shines all round); the level of the ground under it
+uniform vec3 beam;
+uniform float low;
 // the corner of the map of the tops, its side in tiles (0: none); its level, its highest
 uniform vec3 map;
 uniform vec2 heights;
@@ -98,11 +103,45 @@ float hidden(vec2 from, float z, bool own) {
     // between a thing and the ground beside it: its edge is smooth
     // a crown is lit from as high as a street lamp, or the light would always pass under it
     float top = seen.r + heights.x * seen.g + z * (1. - seen.g), foot = texture(feet, on).r / seen.g + heights.x;
-    float ray = mix(z, lamp.z + mix(3., ${f(CROWN_LAMP)}, smoothstep(.5, 2., foot - z)), t / far), up = top - ray;
+    float ray = mix(z, lamp.z + mix(beam.z > 0. ? .6 : 3., ${f(CROWN_LAMP)}, smoothstep(.5, 2., foot - z)), t / far), up = top - ray;
     if (up <= .3) continue;
     most = max(most, min(1., up) * max(smoothstep(-.5, .1, ray - foot), .85 * smoothstep(.5, 1.5, foot - z) * smoothstep(.35, .9, t)) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
   }
   return most;
+}
+/** What a beam gives here: on the ground and the walls it reaches, and in the air between them and the eye. */
+float beamed(vec2 at, vec2 centre, int way, float z) {
+  if (way == 0) {
+    z = low;
+    if (map.z > 0.) for (int i = 0; i < 3; i++) z = heights.x + texelFetch(levels, ivec2(floor(place(at, z) - map.xy)), 0).r;
+  }
+  vec2 from = place(at, z), off = from - lamp.xy, across = vec2(-beam.y, beam.x);
+  float go = dot(off, beam.xy), wide_ = .2 + max(go, 0.) * beam.z, lit = 0.;
+  if (go > 0. && go < radius) {
+    // the higher the lamp, the farther its light meets the ground
+    lit = (1. - smoothstep(.35, 1., abs(dot(off, across)) / wide_)) * pow(1. - go / radius, .8) * smoothstep(-.2, .4 + .2 * max(0., lamp.z - z), go);
+    lit *= 1. - smoothstep(.8, 1.5, (z - lamp.z) / (3. * wide_));
+    vec2 to = -off / max(length(off), .001);
+    if (way == ${WAYS.left} || way == ${WAYS.roofLeft}) lit *= clamp(.3 - to.x, .1, 1.);
+    else if (way == ${WAYS.right} || way == ${WAYS.roofRight}) lit *= clamp(.3 - to.y, .1, 1.);
+    else if (way == ${WAYS.round}) lit *= mix(1., .06, smoothstep(-.35, .75, to.x + to.y));
+    if (map.z > 0. && lit > .02) lit *= 1. - ${f(SOFT_SHADE)} * hidden(from, z, way == ${WAYS.round});
+  }
+  // the air: from what is seen here up to the eye
+  float top = lamp.z + 2., haze = 0.;
+  if (z < top) {
+    for (int i = 0; i < 8; i++) {
+      float h = mix(z, top, (float(i) + .5) / 8.);
+      vec2 q = place(at, h) - lamp.xy;
+      float g = dot(q, beam.xy), s = dot(q, across), up = (h - lamp.z + g * .15) / 3., w = .07 + g * beam.z * .55;
+      if (g > 0. && g < radius) haze += exp(-(s * s + up * up) / (w * w)) * pow(1. - g / radius, 1.6) / (w + .25);
+    }
+    haze *= (top - z) / 24. * 1.15;
+  }
+  // the lamp itself, when it looks our way
+  vec2 near = (at - centre) / (6. * zoom);
+  float glass = exp(-dot(near, near)) * (1. - smoothstep(-.1, .6, beam.x + beam.y));
+  return min(1., (max(lit, glass) + haze) * (soft < .5 ? 1.2 : 1.));
 }
 void main() {
   ivec2 p = ivec2(uv * size);
@@ -112,6 +151,12 @@ void main() {
   float z = way == 0 ? lamp.z : (face.g * 256. + face.b) / ${f(LEVEL_STEPS)};
   if (way > 0 && behind(place(at, z), z)) way = 0, z = lamp.z;
   vec2 centre = origin + vec2((lamp.x - lamp.y) * ${f(SX)}, -(lamp.x + lamp.y) * ${f(SY)} - lamp.z * ${f(LEVEL_PX)}) * zoom;
+  if (beam.z > 0.) {
+    float lit = beamed(at, centre, way, z);
+    if (lit < .004) discard;
+    light = soft < .5 ? vec4(1. - color * lit, 1.) : vec4(color * lit, lit * lit) * power;
+    return;
+  }
   vec2 from = place(at, z);
   // the flame burns a little over the ground; three levels are as high as a tile is wide
   vec3 to = vec3(lamp.xy - from, (lamp.z + 1.5 - z) / 3.), dir = to / max(length(to), .001);
@@ -181,14 +226,15 @@ export class LampLight {
       origin: [scene.ox, scene.oy], size: [w, h], lead: [X, Y], zoom, px, soft: soft ? 1 : 0,
       map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
     };
-    for (const { x, y, rx, ry, at, r, rgb = WHITE } of scene.lamps) {
-      const left = Math.max(0, Math.floor((x + X - rx) / px)), right = Math.min(w, Math.ceil((x + X + rx) / px));
-      const top = Math.max(0, Math.floor((y + Y - ry - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y + Y + ry + BELOW * zoom) / px));
+    for (const { x, y, rx, ry, at, r, rgb = WHITE, beam } of scene.lamps) {
+      const [x0, y0, x1, y1] = beam?.box ?? [x - rx, y - ry, x + rx, y + ry];
+      const left = Math.max(0, Math.floor((x0 + X) / px)), right = Math.min(w, Math.ceil((x1 + X) / px));
+      const top = Math.max(0, Math.floor((y0 + Y - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y1 + Y + BELOW * zoom) / px));
       if (right <= left || bottom <= top) continue;
       const most = Math.max(...rgb, .001);
       // the rows of the canvas are counted from its foot
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, power: soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * PALE) : rgb.map((c) => c / most) });
+      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);

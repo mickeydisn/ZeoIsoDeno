@@ -56,6 +56,20 @@ export interface SceneMove {
   lift?: number;
 }
 
+/** A lamp that shines one way and goes with its sprite (the front of a train). Seen at night. */
+export interface SceneBeam {
+  /** The way it shines, radians in the world (0: +x, a quarter turn: +y), and how much that turns during the move. */
+  yaw: number;
+  turn?: number;
+  /** Tiles from the middle of the sprite to the lamp, that way; levels from the sprite's foot. */
+  ahead: number;
+  up: number;
+  /** How far it shines, tiles, and how much wider it gets on each side at each tile. */
+  r: number;
+  spread: number;
+  color: string;
+}
+
 /** A building, a person, an animal, a wagon, a boat: one picture of a sheet standing on its footprint. */
 export interface SceneSprite {
   kind: "sprite";
@@ -92,6 +106,7 @@ export interface SceneSprite {
   /** Drawn as if it stood on a tile of this x + y in the view as it is turned, wherever it is (a car over the rails it covers). */
   depth?: number;
   move?: SceneMove;
+  beam?: SceneBeam;
   /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
   fades?: boolean;
   /** The plants in front of it become half transparent, so it stays in sight. */
@@ -232,6 +247,10 @@ export interface SceneLight {
   color?: string;
   /** Px at zoom 1 above the ground. */
   up?: number;
+  /** Its level, wherever the ground is (then `up` is not read). */
+  z?: number;
+  /** It shines one way only: a way of length 1, how much wider on each side at each tile. */
+  beam?: { dx: number; dy: number; spread: number };
 }
 
 /** The hour and the weather. One only; the last sent stands. */

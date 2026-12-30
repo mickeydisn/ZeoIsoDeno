@@ -18,6 +18,7 @@ export function turnedThing(turn: number, t: SceneThing): SceneThing {
       ...rect(t),
       dir: turnedDir(turn, t.dir),
       ...(t.move ? { move: { ...t.move, ...pick(turnRect(turn, t.move.x, t.move.y, t.w, t.h)) } } : {}),
+      ...(t.beam ? { beam: { ...t.beam, yaw: t.beam.yaw + Math.atan2(...turnPoint(turn, 1, 0).reverse() as [number, number]) } } : {}),
       ...(t.over ? { over: t.over.map((o) => o.dir ? { ...o, dir: turnedDir(turn, o.dir) } : o) } : {}),
     };
   }

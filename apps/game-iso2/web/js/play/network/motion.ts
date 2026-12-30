@@ -2,7 +2,7 @@
  * Moving things as straight motions: a sprite is sent once with where it will be in a moment, and sent again only
  * when that moment ends, its picture changes, or the game no longer agrees with it. Pure (the time is given).
  */
-import type { ScenePart, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneBeam, ScenePart, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { type Ground, levelAt, round3 } from "./geo.ts";
 
 /** A moving thing at one instant. `z`: the level its foot is at, wherever the ground is. */
@@ -18,6 +18,8 @@ export interface Pose {
   /** Its own place in the order of drawing (`SceneSprite.depth`). */
   depth?: number;
   fps?: number;
+  /** The lamp it carries. */
+  beam?: SceneBeam;
 }
 
 /** Longest motion sent (real seconds), step of the search, how far a straight motion may stray (tiles, levels). */
@@ -34,9 +36,16 @@ interface Kept {
   to: Pose;
 }
 
-const picture = (p: Pose): string => `${p.label} ${p.dir} ${p.fps ?? ""} ${p.behind ?? ""} ${p.depth ?? ""} ${p.over?.map((o) => `${o.label}${o.dx},${o.dy}`).join() ?? ""}`;
+const picture = (p: Pose): string => `${p.label} ${p.dir} ${p.fps ?? ""} ${p.behind ?? ""} ${p.depth ?? ""} ${p.beam?.color ?? ""} ${p.over?.map((o) => `${o.label}${o.dx},${o.dy}`).join() ?? ""}`;
 const near = (a: Pose, b: Pose): boolean => Math.hypot(a.x - b.x, a.y - b.y) < STRAY && Math.abs(a.z - b.z) < STRAY_Z;
 const between = (a: Pose, b: Pose, k: number): Pose => ({ ...a, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k });
+
+/** The lamp of a motion: it turns the short way from one end to the other. */
+function beamOf({ beam }: Pose, to: Pose): SceneBeam | undefined {
+  if (!beam || !to.beam) return beam;
+  const turn = Math.atan2(Math.sin(to.beam.yaw - beam.yaw), Math.cos(to.beam.yaw - beam.yaw));
+  return Math.abs(turn) > 0.001 ? { ...beam, turn } : beam;
+}
 
 export class Gliders {
   private kept = new Map<string, Kept>();
@@ -83,6 +92,7 @@ export class Gliders {
       ...(pose.behind ? { behind: pose.behind } : {}),
       ...(pose.depth !== undefined ? { depth: pose.depth } : {}),
       ...(pose.fps ? { fps: pose.fps } : {}),
+      ...(pose.beam ? { beam: beamOf(pose, to) } : {}),
       ...(lift(pose) ? { lift: lift(pose) } : {}),
       ...(moves ? { move: { x: round3(to.x), y: round3(to.y), ms: Math.round(end * 1000 / this.speed), lift: lift(to) } } : {}),
     };

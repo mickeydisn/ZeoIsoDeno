@@ -10,7 +10,7 @@ import { back, CAR_SPACE, carOn } from "../../../../../../libs/engine/game/mono/
 import type { Mono, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { turnTile } from "../../../../../../libs/engine/iso/turn.ts";
 import { LEVEL_PX } from "../../../../../../libs/engine/iso/view.ts";
-import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneBeam, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { SIDES } from "./geo.ts";
 import { deckView } from "./decks.ts";
 import type { MonoState } from "./mono.ts";
@@ -61,9 +61,9 @@ export function carDrawing(i: number, wagons: number, yaw: number, pitch: number
 }
 
 /** Car `i` of a train whose head is `head` tiles along its way: its drawing and the point of its middle. */
-export function carPlace(track: Mono["track"], t: MonoTrain, i: number, head: number): { drawing: CarDrawing; x: number; y: number; z: number; depth: number } {
+export function carPlace(track: Mono["track"], t: MonoTrain, i: number, head: number): { drawing: CarDrawing; x: number; y: number; z: number; depth: number; yaw: number; pitch: number } {
   const p = carOn(track, t.tiles, head, CAR_SPACE * (i + 0.5), HALF);
-  return { drawing: carDrawing(i, t.wagons, p.yaw, p.pitch), x: p.x, y: p.y, z: p.z, depth: depthOf(t.tiles, p.from, p.to, p.x, p.y) };
+  return { drawing: carDrawing(i, t.wagons, p.yaw, p.pitch), x: p.x, y: p.y, z: p.z, depth: depthOf(t.tiles, p.from, p.to, p.x, p.y), yaw: p.yaw, pitch: p.pitch };
 }
 
 /** Is car `i` seen, the head of its train at `head`? */
@@ -90,16 +90,30 @@ export function trainAt(mono: Mono, level: (x: number, y: number) => number, scr
   return found;
 }
 
+/** The lamps on the nose of an engine (`car`, monorail.ts): tiles before its middle, levels over the line. */
+const NOSE = 0.52, LAMP_UP = 1;
+const WHITE = { r: 9, spread: 0.24, color: "#ffd59a" }, RED = { r: 3.2, spread: 0.45, color: "#ff5048" };
+
+/** The front engine lights its way, the rear one shows a red lamp behind the train. `up`: levels from the foot of the drawing to the line. */
+function lampOf(i: number, wagons: number, yaw: number, pitch: number, up: number): SceneBeam | undefined {
+  const front = i === 0;
+  if (!front && i !== wagons + 1) return undefined;
+  const lean = Math.tan(pitch) * NOSE * DECK_LEVELS;
+  return { yaw: front ? yaw : yaw + Math.PI, ahead: NOSE, up: up + LAMP_UP + (front ? lean : -lean), ...(front ? WHITE : RED) };
+}
+
 /** Slice `n` of the drawing of a car, as a pose: `z` is the level of the ground of the drawing. */
 export function carPose(track: Mono["track"], t: MonoTrain, i: number, n: number, head: number): Pose {
-  const { drawing: d, x, y, z, depth } = carPlace(track, t, i, head), slices = monoSlices(d.kit, d.name), { label, slice } = slices[n] ?? slices[0];
+  const { drawing: d, x, y, z, depth, yaw, pitch } = carPlace(track, t, i, head), slices = monoSlices(d.kit, d.name), { label, slice } = slices[n] ?? slices[0];
+  const foot = z - DECK_LEVELS - d.up + DECK_LEVELS * slice, beam = n ? undefined : lampOf(i, t.wagons, yaw, pitch, z - foot);
   return {
     x,
     y,
-    z: z - DECK_LEVELS - d.up + DECK_LEVELS * slice,
+    z: foot,
     label,
     dir: SIDES[d.r].dir,
     depth,
+    ...(beam ? { beam } : {}),
   };
 }
 

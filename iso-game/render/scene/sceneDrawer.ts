@@ -3,6 +3,7 @@
  * signs. It draws again only when something changed or moves. In pixel art the night comes after the effects, under the
  * signs (effects/nightPass.ts).
  */
+import { beamLights } from "./beams.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import { turnedName, turnPoint } from "@iso-engine/iso/turn.ts";
@@ -247,7 +248,7 @@ export class SceneDrawer {
   /** Is this thing of the list on the screen, now or on its way? A mark always is. */
   private shows(id: string): boolean {
     const t = this.list.sprites.get(id);
-    return t ? !this.screen || onWay(this.screen, t.s) : this.list.marks.has(id);
+    return t ? !this.screen || (!!t.s.beam && this.list.mood.night > 0.01) || onWay(this.screen, t.s) : this.list.marks.has(id);
   }
   /** Pictures a second at most (0: all of them); `rest`: a pause, what moves by itself stands still. */
   setPace(fps: number, rest: boolean): void {
@@ -330,7 +331,10 @@ export class SceneDrawer {
     this.sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
     this.sprites.sun = !!fx && sunny(list.mood) && this.effects!.sunShadows;
     this.sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
-    this.sprites.draw(things, screen, list, this.player, now, dt, hide, !!fx);
+    // what shines on its way is where it is now
+    const beams = list.mood.night > 0.01 ? beamLights(list.sprites.values(), now, (s, x, y) => this.sprites.groundLevel(x, y, s.w, s.h)) : [];
+    const mood = beams.length ? { ...list.mood, lights: [...list.mood.lights, ...beams] } : list.mood;
+    this.sprites.draw(things, screen, list, this.player, now, dt, hide, !!fx, mood.lights);
     if (fx) {
       const key = this.ground.far ? `${screen.ox} ${screen.oy} ${screen.zoom} ${screen.w} ${screen.h} ${this.ground.version}` : "";
       this.effects!.plants(key, (ctx) => this.sprites.plants(ctx, screen));
@@ -339,7 +343,7 @@ export class SceneDrawer {
       this.effects!.join();
     }
     lap("sprites");
-    this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows, this.sprites.faces?.picture);
+    this.mood.draw(ctx, screen, mood, now, this.sprites.glows, this.sprites.faces?.picture);
     lap("night");
     if (fx && this.effects!.stepsStir && !this.calm) this.flutter.step(this.sprites.feet, list.mood, now, (x, y) => this.land.kind(x, y) === GRASS && !this.land.town(x, y) && !list.taken(x, y, this.player));
     if (fx) this.effects!.pace = this.pace;
@@ -368,7 +372,8 @@ export class SceneDrawer {
       this.slow = { all: Math.round(end - start), ground: of("ground"), sprites: of("sprites"), items: of("items"), marks: of("marks"), night: of("night"), end: Math.round(end - t) };
     }
     // in a pause a step begun is still ended
-    const goes = more || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
+    const beaming = beams.some((b) => b.moves && screen.sees(b.x - b.r, b.y - b.r, 2 * b.r, 2 * b.r, 80, 80));
+    const goes = more || beaming || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
     const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     this.at = this.followed ? 0 : Math.min(later, this.due, this.sprites.atlas.due);
