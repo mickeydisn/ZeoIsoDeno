@@ -1,6 +1,6 @@
 /**
  * The edits of Voxel Building laid over the recipes, for everything that draws a single building through
- * placeable(): the 3D game, the menu photos, the Voxel Building view and its 2D export. Pure.
+ * placeable(): the menu photos, the Voxel Building view and its 2D export. Pure.
  */
 import { BUILDING_ARCHETYPES } from "../archetypes.ts";
 import { type BuildingEdit, isEmptyEdit } from "../model/edits.ts";

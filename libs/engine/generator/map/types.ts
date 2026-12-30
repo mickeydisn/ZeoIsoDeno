@@ -28,7 +28,7 @@ export interface WorldConf {
   description: string;
   /** Seed of the simplex noise (the game's World.seed). */
   seed: string;
-  /** Global frequency of every noise layer (F of factoryTileRawGenerator.ts). Bigger = smaller features. */
+  /** Global frequency of every noise layer . Bigger = smaller features. */
   frequencyScale: number;
   /** Frequency applied inside the simplex call (f0 = 1/4/16 of _noise). */
   noiseBase: number;
@@ -44,7 +44,7 @@ export interface WorldConf {
   chunkSize: number;
   /** Extra tiles generated around a chunk for its smoothing. */
   chunkBorder: number;
-  /** Passes of the 8-neighbour level average (the old chunk smoothing). */
+  /** Passes of the 8-neighbour level average (chunk smoothing). */
   smoothPasses: number;
   /** Only on a drawn land, never in a config file (lands.ts). */
   shape?: LandShape;

@@ -7,7 +7,7 @@
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
-import { DECOR_SHINE } from "../placeables/decor.ts";
+import { DECOR_SHINE } from "../../../../core/placed/decor.ts";
 import { ROCKET } from "../ruleModels.ts";
 import type { CartoonFace } from "../../../../asset/cartoon/render.ts";
 import { SMOKE_PART } from "../../kits/industry/worksMoving.ts";
@@ -42,7 +42,7 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
   return [v[0] * c + (y * v[2] - z * v[1]) * s + x * d, v[1] * c + (z * v[0] - x * v[2]) * s + y * d, v[2] * c + (x * v[1] - y * v[0]) * s + z * d];
 }
 
-/** The faces of a model as the iso sheets draw it (isoDress.ts), without the drawn puffs of smoke. */
+/** The faces of a model as the iso sheets draw it (iso/dress.ts), without the drawn puffs of smoke. */
 function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
   const { w, h } = footprintSize(id, o.size);
   // some are drawn anew for the iso game, at the size of its trains, its plane and its persons
@@ -50,7 +50,7 @@ function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
   return id === ROCKET ? onStand(faces) : faces;
 }
 
-/** The rocket of the iso game: as tall as the tower of its pad, where the stand of the pad is (isoWorks.ts). */
+/** The rocket of the iso game: as tall as the tower of its pad, where the stand of the pad is (iso/works.ts). */
 const onStand = <F extends CartoonFace>(faces: F[]): F[] =>
   faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * ROCKET_SIZE + ROCKET_STAND[0], p[1] * ROCKET_SIZE + ROCKET_STAND[1], p[2] * ROCKET_SIZE + ROCKET_STAND[2]]) }));
 

@@ -1,7 +1,6 @@
 /**
  * The buildings the player can place, as flat coloured faces on the map's grid: what each one is, the tiles it
- * takes, and its faces turned and moved there. Shared by the 3D game (which makes meshes of them) and the iso
- * sheets (which render them). The data is `placeableData.ts`. Pure: no DOM, no Deno, no Math.random.
+ * takes, and its faces turned and moved there. Shared by the 3D views (which make meshes of them) and the iso sheets (which render them). The data is `placeableData.ts`. Pure: no DOM, no Deno, no Math.random.
  *
  *   placeableFaces(id, { x, y, r, seed, fill? })  ->  ColoredFace[]
  *
@@ -102,7 +101,7 @@ export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = P
   const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
   // centre de l'emprise : la case (x, y) a son centre en (x, y)
   const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
-  // `fit`: a decor a little wider than its tile, drawn smaller (placeables/decor.ts)
+  // `fit`: a decor a little wider than its tile, drawn smaller (core/placed/decor.ts)
   const fit = typeof plan.kit.params.fit === "number" ? plan.kit.params.fit : 1;
   return faces.map((f) => ({
     ...f,

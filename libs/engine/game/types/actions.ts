@@ -23,17 +23,17 @@ export type Action =
   /** Take a boat at the shore, leave it (sailing.ts). */
   | { type: "embark" }
   | { type: "land" }
-  | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
+  | WorldAction // fog, parts, villages, towns, launch (types/world.ts)
   | LifeAction
   | MayorAction // the mayor who lays the streets (cityMayor/)
   | { type: "move"; x: number; y: number }
-  /** A road laid as works, tile after tile (roadWorks.ts). `tiles`: its line. */
+  /** A road laid as works, tile after tile (roads/works.ts). `tiles`: its line. */
   | { type: "road"; tiles: Point[]; kind?: PathKind; width?: 1 | 2; flat: boolean }
   | { type: "roadCancel"; id: number; back?: RoadBack }
   /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
   | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
   | { type: "grown"; id: number; answer: GrowAnswer }
-  /** The flag of a growing building: the tile it rather grows toward (null: none) (quarterWays.ts). */
+  /** The flag of a growing building: the tile it rather grows toward (null: none) (quarters/ways.ts). */
   | { type: "growFlag"; id: number; at: Point | null }
   /** The units to take back together, by their places in the list of units grown (none: those not taken out yet stay). */
   | { type: "growRemove"; id: number; units: number[] }
@@ -93,7 +93,7 @@ export type Action =
   | { type: "growth"; on: boolean }
   /** The bonus of a finished monument (choices.ts). */
   | { type: "chooseBonus"; build: string; option: string }
-  /** Quarter plans (quarterPlans.ts): the blocks of the quarter `id` kept as a plan; a plan given to a quarter (null: taken back); deleted. */
+  /** Quarter plans (quarters/plans.ts): the blocks of the quarter `id` kept as a plan; a plan given to a quarter (null: taken back); deleted. */
   | { type: "planSave"; id: number; name: string }
   | { type: "planUse"; id: number; plan: number | null }
   | { type: "planDrop"; plan: number }
@@ -112,7 +112,7 @@ export type GameEvent =
   | { type: "beastsIn" | "beastBorn"; id: number; heads: number }
   | { type: "outingDone"; kind: "wreck" | "hunt" | "lost" | "storm" | "seam" | "star"; item: string; n: number; plan?: string }
   | { type: "visitDone"; kind: "wish" | "trade" | "gift"; item: string; n: number }
-  | WorldEvent // worldTypes.ts
+  | WorldEvent // types/world.ts
   | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */

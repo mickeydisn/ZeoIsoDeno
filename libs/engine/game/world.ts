@@ -47,7 +47,7 @@ export function stepWorld(c: Ctx, dt: number): void {
   if (!c.s.home && (fogOn(c.rules) || c.s.placed.length || c.s.player)) c.s.home = homeOf(c.s);
   stepFog(c.s, c.rules);
   stepTowns(c, dt);
-  // with the trade rule nothing is given any more: the merchants fetch it
+  // with the trade rule nothing is given: the merchants fetch it
   if (c.rules.settings.trade) stepTrade(c, dt);
   else stepVillages(c, dt);
   stepEnding(c, dt);

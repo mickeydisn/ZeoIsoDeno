@@ -1,6 +1,5 @@
 /**
- * Port of City (iso-game/map/generator/city/city.ts) and of the path drawing
- * actions of pathFactory.ts, on the simulator's map. Same steps, same order:
+ * The city grown on the simulator's map, in this order:
  *   1. `count` road steps: a crossing road if a node has the power for one,
  *      else a main road from an open end; then maybe a connecting road;
  *   2. `mainBuilding.count` buildings next to the road nodes.
@@ -24,7 +23,7 @@ import {
   type TileAction,
 } from "./world.ts";
 
-// ---------- path drawing (pathFactory.ts) ----------
+// ---------- path drawing ----------
 
 type XY = { x: number; y: number };
 

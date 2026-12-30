@@ -272,7 +272,7 @@ export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number 
  */
 export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
-  // a growing building that stands keeps its research: it was placed before the research was asked for
+  // a growing building that stands keeps its research: it needs no research to stay
   const growing = [...new Set(s.placed.map((p) => p.build))].filter((id) => buildOf(rules, id)?.grows);
   const known = new Set(s.unlocks);
   for (const u of rules.unlocks) {
@@ -316,7 +316,7 @@ export function stepResearch(c: Ctx, dt: number) {
   startNext(c);
 }
 
-/** The researches known from the start (`UnlockDef.start`), in a new game and in a save of before: no event. */
+/** The researches known from the start (`UnlockDef.start`), in a new game and in a loaded one: no event. */
 export function knowStart(s: GameState, rules: Rules): void {
   for (const u of rules.unlocks) if (u.start && !s.unlocks.includes(u.id)) s.unlocks.push(u.id);
 }

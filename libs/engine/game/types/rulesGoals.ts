@@ -154,11 +154,11 @@ export interface IsoGameSettings {
 
 /** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
-  /** The rules of the quarters: places, branches, bonuses and lacks (quarterTypes.ts). Absent: none of them. */
+  /** The rules of the quarters: places, branches, bonuses and lacks (quarters/types.ts). Absent: none of them. */
   quarters?: QuarterSettings;
-  /** Trade with the villages (tradeTypes.ts). Absent: they send gifts. */
+  /** Trade with the villages (trade/types.ts). Absent: they send gifts. */
   trade?: TradeSettings;
-  /** Second towns, links between towns (off when absent: the state of old saves is kept frozen, see townTransport.ts). */
+  /** Second towns, links between towns (off when absent: what a save holds of them stays frozen, see towns/townTransport.ts). */
   townTransport?: boolean;
   /** The monorail (mono/MONORAIL.md). Absent: none. */
   mono?: MonoSettings;

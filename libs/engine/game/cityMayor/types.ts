@@ -28,7 +28,7 @@ export type Work = "place" | "widen" | "spur" | "street" | "quarter";
 export interface Section {
   what: Work;
   path: PathKind;
-  /** The roads to order, one after another (roadWorks.ts), two wide from their line or tile by tile (of a quarter: the lane to its door, often none). */
+  /** The roads to order, one after another (roads/works.ts), two wide from their line or tile by tile (of a quarter: the lane to its door, often none). */
   roads: Point[][];
   width: 1 | 2;
   /** The quarter that comes at the end: its start tile, and the corners of the ground its start takes. */
@@ -49,7 +49,7 @@ export interface Job extends Section {
 
 /**
  * idle: at the totem, nothing to do; think: waits for the plan; go: walks to the work; stake; road: the street is laid
- * (roadWorks.ts); build: the quarter goes up; start: its first houses come; home: walks back.
+ * (roads/works.ts); build: the quarter goes up; start: its first houses come; home: walks back.
  */
 export const PHASES = ["idle", "think", "go", "stake", "road", "build", "start", "home"] as const;
 export type Phase = typeof PHASES[number];

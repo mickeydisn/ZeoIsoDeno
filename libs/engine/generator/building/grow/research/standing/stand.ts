@@ -47,7 +47,7 @@ function indexIn(site: Site, k: string): number {
   const [x, y] = spot(k), { reach } = site.ask;
   return Math.max(Math.abs(x), Math.abs(y)) > reach + 1 ? -1 : landIndex(reach, x, y);
 }
-/** From where one comes to this; null: nobody has to. (A hall that is no unit of a house is a module of an old save: it stands, and nothing more.) */
+/** From where one comes to this; null: nobody has to. (A hall that is no unit of a house only stands.) */
 function needOf(site: Site, s: Stamp): number[] | null {
   const { KINDS, cellsOf, doorsOf } = site, { touch } = standOf(KINDS[s.kind]);
   if (!touch || s === site.side || KINDS[s.kind]?.onto) return null;

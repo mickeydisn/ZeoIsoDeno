@@ -1,7 +1,7 @@
 /**
  * What the great storage halls of ages 3 and 4 share (kits/stores/warehouse3.ts, kits/stores/warehouse4.ts): the roof of a hall three
  * or four tiles deep, laid tile by tile, and the goods that stand in it. A hall may turn, fork
- * and lean on another (building/grow/dense.ts): its outer tiles carry the walls and the first slope (hallRoof), those
+ * and lean on another (building/grow/blocks.ts): its outer tiles carry the walls and the first slope (hallRoof), those
  * inside the rest of the roof (topRoof), a line of ridge where the hall is three tiles deep.
  */
 import type { HullPrim, Primitive } from "../../../../asset/voxelEnv/types.ts";

@@ -106,7 +106,7 @@ export type BuildRole =
   | "school" // a master teaches: it eats the vials of the research in progress
   | "nursery" // its people plant `planter.item` seeds on the free tiles around it (trees, wheat)
   | "launchpad"
-  | "trade" // the trading post of a storage quarter (tradeRoutes.ts)
+  | "trade" // the trading post of a storage quarter (trade/routes.ts)
   | "other";
 
 /** A nursery: its people take one `item` from the reserves per plant and plant it on a free tile of its zone (planting.ts). */

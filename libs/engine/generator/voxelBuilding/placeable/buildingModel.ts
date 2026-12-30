@@ -1,6 +1,6 @@
 /**
  * Which placeable model a building of the rules shows (its age, its look by number) and the tiles it takes.
- * One answer for the 3D game, the iso game and the iso sheets. Pure.
+ * One answer for the 3D views, the iso game and the iso sheets. Pure.
  */
 import type { BuildDef, Point } from "../../../game/types.ts";
 import { BLOCKS, eraModel, HUTS } from "../../../game/sites/eraLook.ts";

@@ -1,7 +1,7 @@
 /**
  * The roads in hand: a road ordered by the player or the mayor is not laid at once. The ground settles and the path
  * arrives tile after tile, as time passes. The relief is the one the path rule would give (grade.ts, worked out when
- * the road is ordered) row by row with a short verge (roadProfile.ts), each tile is laid and paid by the path rule (paths.ts), so the price is the one of a path
+ * the road is ordered) row by row with a short verge (roads/profile.ts), each tile is laid and paid by the path rule (paths.ts), so the price is the one of a path
  * laid by hand. A tile that has become impossible is passed over, with its reason. Nothing in the state while no road
  * is ordered. Pure.
  */

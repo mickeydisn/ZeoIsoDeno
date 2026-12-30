@@ -1,5 +1,5 @@
 /**
- * What the breaks of the day share (dailyLife.ts, dayFood.ts, daySeats.ts): what a person remembers of its day, the ways
+ * What the breaks of the day share (dailyLife.ts, day/food.ts, day/seats.ts): what a person remembers of its day, the ways
  * it takes, how it leaves its task and how it goes back to it.
  */
 import type { Ctx } from "../ctx.ts";

@@ -17,7 +17,7 @@ export interface GrowRoom {
   tier?: GrowTier;
   /** `limit` 0: not at this size; `opens` is then the number of units in all from which it may be added. */
   kinds: { id: string; count: number; limit: number; locked: boolean; can: boolean; opens?: number; why?: GrowWhy; asks?: string[]; people?: { have: number; need: number } }[];
-  /** Of a quarter with levels (quarterRoom.ts). `branches.key`: a new branch waits for a key block. */
+  /** Of a quarter with levels (quarters/room.ts). `branches.key`: a new branch waits for a key block. */
   quarter?: {
     places: { used: number; max: number };
     branches?: { taken: string[]; open: string[]; max?: number; key?: boolean };
@@ -44,7 +44,7 @@ const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =
 };
 
 /**
- * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
+ * The tiers (growing/types.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
  * limit (an older save) is only blocked until a tier allows it. `max`: the size its level allows (levels.ts, `sizeOf`).
  */
 export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = [], max = g.max, quarter?: RoomContext): GrowRoom {

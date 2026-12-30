@@ -87,15 +87,15 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
-  /** The quarter plan it follows (quarterPlans.ts). */
+  /** The quarter plan it follows (quarters/plans.ts). */
   plan?: number;
-  /** The part of a piece the yield bonus of its quarter has not given yet (quarterBonus.ts). */
+  /** The part of a piece the yield bonus of its quarter has not given yet (quarters/bonus.ts). */
   bits?: number;
   /** A growing building: what it has grown, and its order (growing.ts). */
   grow?: GrowState;
   /** A working part of a growing building. */
   part?: GrowPart;
-  /** A trading post: its routes (tradeRoutes.ts). */
+  /** A trading post: its routes (trade/routes.ts). */
   trade?: TradeRoute[];
   /** The river tiles under a viaduct, with their level: nothing stands on them. */
   over?: Record<string, number>;
@@ -314,7 +314,7 @@ export interface GameState extends WorldState, LifeState {
   choices?: Record<string, string>;
   /** People a finished stage of a monument brought, who still wait for a bed (arrivals.ts). */
   families?: number;
-  /** The quarter plans kept by the player (quarterPlans.ts). */
+  /** The quarter plans kept by the player (quarters/plans.ts). */
   plans?: QuarterPlan[];
   /** A game without wolves (chosen at its start). */
   calm?: boolean;
@@ -429,7 +429,7 @@ export interface GameState extends WorldState, LifeState {
   robots?: Citizen[];
   /** The mayor who lays the streets (cityMayor/); absent: never called. */
   mayor?: MayorState;
-  /** The roads being laid tile after tile (roadWorks.ts); absent: none. */
+  /** The roads being laid tile after tile (roads/works.ts); absent: none. */
   roadWorks?: RoadWorks;
 }
 

@@ -1,7 +1,6 @@
 /**
  * What the camp of a new game changes on the land round tile (0, 0): flattened tiles and items taken
- * away, as a list by tile. The 3D game does it inside its city worker (iso-game/3d/city.ts); this is
- * the same camp for a land held in memory. No hut is grown here. Pure.
+ * away, as a list by tile, the same camp for a land held in memory. No hut is grown here. Pure.
  */
 import { fnv1a } from "../../core/hash.ts";
 import { MapStore } from "../../map/store.ts";

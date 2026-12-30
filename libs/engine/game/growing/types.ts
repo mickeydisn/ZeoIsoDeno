@@ -9,7 +9,7 @@
  *   order: a queue of units (kinds and counts, in the player's order). What the carriers bring pays its first unit first
  *   -> paid: the seconds of that unit run -> the page runs the generator off the page for it alone and dispatches `grown`
  *   -> shown, closed again, its beds and places given -> the next unit
- *   cut: units taken back, together (growRemove.ts) -> the generator takes the tiles out (grow/shrink.ts) -> `grown`
+ *   cut: units taken back, together (growing/remove.ts) -> the generator takes the tiles out (grow/shrink.ts) -> `grown`
  */
 import type { Seats } from "../types/life.ts";
 import type { KindRule, QuarterFamily, QuarterLevel } from "../quarters/types.ts";
@@ -116,7 +116,7 @@ export interface GrowsDef {
   tiers?: GrowTier[];
   /** Tiles from the start tile the building never passes, closed part included. */
   reach: number;
-  /** What sort of quarter it is, and the places at each of its `sizes`: courts make the room then, not `tiers` (quarterRoom.ts). */
+  /** What sort of quarter it is, and the places at each of its `sizes`: courts make the room then, not `tiers` (quarters/room.ts). */
   family?: QuarterFamily;
   levels?: QuarterLevel[];
 }
@@ -161,7 +161,7 @@ export interface GrowState {
   level: number;
   /**
    * How far each tile stands above or below `level`: those of `grown`, then those of `closed`, in their order. Absent:
-   * all on `level` (a building that does not follow the ground, or a save of before). See quarterHeights.ts.
+   * all on `level` (a building that does not follow the ground, or a save of before). See quarters/heights.ts.
    */
   relief?: number[];
   /** The flag of the player, a tile of the map: what grows next goes rather that way. */
@@ -176,7 +176,7 @@ export interface GrowState {
   grown: GrowCell[];
   /** Temporary: what closes `grown` now, drawn on top of it (it never changes nor removes a grown tile; over a part that grows as a block it gives the shape, grow/blocks.ts). Replaced by each growth; never grown from. */
   closed: GrowCell[];
-  /** Units to grow again in one go: the graph of the building changed since the save (growRedo.ts). */
+  /** Units to grow again in one go: the graph of the building changed since the save (growing/redo.ts). */
   redo?: string[];
   /** `growReady` was sent for `redo`. Not read back from a save. */
   asked?: true;
@@ -184,7 +184,7 @@ export interface GrowState {
   tries?: number;
   /** The tiles where people sit (a kind with `seats`): the kind, x and y from its start tile, one for each unit. Absent: grown before there were any. */
   seats?: [string, number, number][];
-  /** What it was before it was turned into this one, until its first unit stands: it comes back when there is no room (growFrom.ts). */
+  /** What it was before it was turned into this one, until its first unit stands: it comes back when there is no room (growing/from.ts). */
   was?: { build: string; cells: { x: number; y: number }[]; tries: number; paid: Stack[]; back: Stack[] };
   /** Units grown so far, in order. */
   done: { kind: string; n: number }[];
@@ -221,7 +221,7 @@ export interface GrowAsk {
   /** Village paths in reach, from its start tile: a building that starts with a court keeps its house walls off them. */
   roads?: string[];
   reach: number;
-  /** For a quarter that follows the ground: the land about its start tile, in levels from it (quarterHeights.ts, `quarterLand`). Absent: flat. */
+  /** For a quarter that follows the ground: the land about its start tile, in levels from it (quarters/heights.ts, `quarterLand`). Absent: flat. */
   land?: number[];
   /** Tiles of a deposit ("x,y" from the start tile, in `blocked` too): the block asked for stands on one at least. */
   on?: string[];
@@ -229,7 +229,7 @@ export interface GrowAsk {
   shore?: string[];
   /** The flag of the player, from the start tile. */
   flag?: [x: number, y: number];
-  /** Way tiles the quarter may lay at its size now, and at its full size (growLimits.ts, `waysOf`). Absent: no limit. */
+  /** Way tiles the quarter may lay at its size now, and at its full size (growing/limits.ts, `waysOf`). Absent: no limit. */
   ways?: { now: number; most: number };
   /**
    * Take the units at the places `out` out of `from` (then `units` is empty): `units` are those it has, one by one,

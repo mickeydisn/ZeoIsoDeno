@@ -1,8 +1,8 @@
 /**
- * The relief of road works (roadWorks.ts, the player's and the mayor's): the road is read row after row along its line,
+ * The relief of road works (roads/works.ts, the player's and the mayor's): the road is read row after row along its line,
  * a row one or two tiles. A row has one level, so a step crosses the whole width; it changes only on a straight run
  * along an axis, a flat row before and after, never in a bend nor a diagonal; flat stretches are levelled as one plate.
- * Beside the road, only a short verge is eased, and nothing held is ever moved (roadGuard.ts). `clean` (the player's
+ * Beside the road, only a short verge is eased, and nothing held is ever moved (roads/guard.ts). `clean` (the player's
  * road on dry land): the climbs are kept one level at a time, never in a bend nor a diagonal, two legs at two levels
  * never touch, or the road is refused. Pure.
  */

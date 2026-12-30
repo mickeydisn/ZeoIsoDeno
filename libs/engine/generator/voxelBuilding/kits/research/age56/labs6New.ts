@@ -1,6 +1,5 @@
 /**
- * The quarter of research restyled, seen by the owner on 2026-12-28 (documents/refonte-ages/kits-age6.html):
- * roofs of grey slate on the brick halls of age 5, the indigo kept for the domes; the pieces of age 6 on a foot of the same
+ * The research quarter of ages 5 and 6: roofs of grey slate on the brick halls of age 5, the indigo kept for the domes; the pieces of age 6 on a foot of the same
  * brick, ivory, glass and copper over it (dress6New.ts): the laboratory with its tall room of experiments and its portholes. Pure.
  */
 import { polyNormal } from "../../../../../asset/voxelEnv/primitives.ts";

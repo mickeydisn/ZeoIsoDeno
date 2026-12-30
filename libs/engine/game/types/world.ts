@@ -257,7 +257,7 @@ export interface WorldState {
 
 export type WorldAction =
   | { type: "findPart"; id: string }
-  | TradeAction // the routes of the trading posts (tradeTypes.ts)
+  | TradeAction // the routes of the trading posts (trade/types.ts)
   | { type: "trade"; id: string }
   /** A group without work leaves for the neighbour village `id` (settlers.ts). */
   | { type: "sendPeople"; id: string }

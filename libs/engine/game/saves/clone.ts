@@ -23,7 +23,7 @@ function placed(p: Placed): Placed {
   if (p.due) q.due = stack(p.due);
   if (p.rise) q.rise = { ...p.rise, due: stack(p.rise.due), got: stack(p.rise.got) };
   if (p.conf) q.conf = structuredClone(p.conf);
-  // a trip that comes back gives its load piece by piece (tradeRoutes.ts)
+  // a trip that comes back gives its load piece by piece (trade/routes.ts)
   if (p.trade) q.trade = p.trade.map((r) => r.trips ? { ...r, trips: r.trips.map((t) => ({ ...t, load: stack(t.load) })) } : { ...r });
   // its cells and tiles are replaced, never changed in place; the order is filled as time passes
   if (p.part) q.part = { ...p.part };

@@ -42,7 +42,7 @@ export function comfortUnit(s: GameState, rules: Rules, p: Placed, g: GrowsDef, 
   // one at a time: what is ordered is not yet counted in the lacks
   if (!comfortOf(s, rules) || !room.quarter || p.grow?.order) return null;
   const lacks = quarterLacks(s, rules, p), can = (test: (k: GrowKind) => boolean) => g.kinds.find((k) => test(k) && room.next.includes(k.id))?.id ?? null;
-  // the trading post takes no place either, but it is not a bonus (tradeAdvice.ts orders it)
+  // the trading post takes no place either, but it is not a bonus (trade/advice.ts orders it)
   const bonus = (k: GrowKind) => k.role === "bonus" && rules.builds.find((b) => b.id === k.gives?.work?.build)?.role !== "trade";
   const has = room.kinds.some((k) => k.count && bonus(g.kinds.find((x) => x.id === k.id)!));
   return (lacks.decor > 0 ? can((k) => k.role === "decor") : null)

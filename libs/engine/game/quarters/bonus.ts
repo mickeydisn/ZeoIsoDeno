@@ -1,6 +1,6 @@
 /**
  * What the blocks of a quarter give (bonuses) and what their absence takes (lacks), and the choices of the monuments
- * on the same figures (`settings.quarters`, quarterTypes.ts). Pure; without the settings everything is neutral.
+ * on the same figures (`settings.quarters`, quarters/types.ts). Pure; without the settings everything is neutral.
  *
  *   workshops, harvest, mine, farm, storage: speed, yield, carry, capacity for the parts of the same quarter
  *   homes: walk, work, food for those who live there; a centre of knowledge: the same and research, harvest and

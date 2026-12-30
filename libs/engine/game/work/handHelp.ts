@@ -1,5 +1,5 @@
 /**
- * The player's hands at a workshop, in a game that asks for it (`settings.handHelp`, off when absent: the 3D game). The
+ * The player's hands at a workshop, in a game that asks for it (`settings.handHelp`, off when absent). The
  * button held on a workshop makes its batch go `times` faster; one that nobody works at runs with the player alone, as
  * with one person. It brings nothing by itself: without its materials, a workshop waits as before.
  */

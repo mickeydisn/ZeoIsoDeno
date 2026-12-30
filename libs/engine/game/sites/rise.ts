@@ -58,7 +58,7 @@ function make(c: Ctx, p: Placed, rise: Rise): Why | null {
     const q = placedOf(draft.s, p.id)!;
     delete q.rise;
     changeApply(draft, q, into, rise.cells, plot, { pay: rise.got, back: rise.back ?? [] });
-    // one that grows says "upgraded" once it stands (growFrom.ts)
+    // one that grows says "upgraded" once it stands (growing/from.ts)
     if (rise.kind === "reconvert") draft.events.push({ type: "reconverted", id: p.id, build: into.id });
     else if (!into.grows) draft.events.push({ type: "upgraded", id: p.id, build: into.id });
     Object.assign(s, draft.s);

@@ -1,5 +1,5 @@
 /**
- * Growing buildings (growTypes.ts): the order, its delivery, the seconds of growth, what the generator is asked and
+ * Growing buildings (growing/types.ts): the order, its delivery, the seconds of growth, what the generator is asked and
  * what is kept of its answer. The tiles of `grown` and `closed` are part of `Placed.cells`, so every rule that keeps
  * off a building keeps off them. The flat ground under them is worked out from the state (`growGround`), never
  * written in `earth`. Pure.

@@ -1,6 +1,6 @@
 /**
  * The clock of the world: the hour, the month, the season and the hours of the sun,
- * worked out from `state.time` (pure; `state.clockStart` is only set on old saves).
+ * worked out from `state.time` (pure).
  * One day lasts `settings.dayMinutes` real minutes, one month `settings.monthDays` days.
  */
 import type { Settings } from "../types.ts";

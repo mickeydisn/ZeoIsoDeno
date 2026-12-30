@@ -78,7 +78,7 @@ export function curveLevel(c: ReliefCurve, byte: number, raw: number): number {
   if (pin === pin) return pin;
   const x0 = c.x0[b], x1 = c.x1[b], y0 = c.y0[b];
   if (x1 === x0) return y0;
-  // scaleLinear of factoryTileGenerator.ts, same operations.
+  // linear scale; the order of the operations fixes the map to the last bit
   return y0 + (c.y1[b] - y0) * ((raw - x0) / (x1 - x0));
 }
 

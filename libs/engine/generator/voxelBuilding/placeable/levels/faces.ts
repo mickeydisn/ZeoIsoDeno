@@ -1,6 +1,6 @@
 /**
  * A building of level 2 or 3 as flat faces for the iso sheets: the same roof redone in tiles then slate and the
- * pieces of its family round it, placed as the 3D game places them (levelPlace.ts). It does not grow: the sheet
+ * pieces of its family round it, placed by place.ts. It does not grow: the sheet
  * keeps only what differs from the level 1 picture. Pure.
  */
 import { modelFaces } from "../../../../asset/voxelEnv/stylize.ts";

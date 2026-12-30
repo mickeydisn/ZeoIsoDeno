@@ -1,5 +1,5 @@
 /**
- * The rules of the quarters (quarterTypes.ts): what may still be added to a growing building that has `levels`
+ * The rules of the quarters (quarters/types.ts): what may still be added to a growing building that has `levels`
  * (places, branches, trades, `asks`, `most`, what must be near), the price of a monument block, and the deposits or
  * the water such a block works on. Pure.
  */

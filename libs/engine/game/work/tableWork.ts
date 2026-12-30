@@ -1,5 +1,5 @@
 /**
- * A craft table that workers run, as a part of a growing building (`gives.work.worked`, growTypes.ts). The part is
+ * A craft table that workers run, as a part of a growing building (`gives.work.worked`, growing/types.ts). The part is
  * then an ordinary workshop: one build is made here for each recipe of the table (`BuildDef.tableOf`), so the
  * workers, the porters, the flows and the windows treat it as any other. They are never written in the rules file
  * nor offered to place.

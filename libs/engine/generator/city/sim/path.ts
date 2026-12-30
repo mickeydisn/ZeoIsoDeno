@@ -1,9 +1,6 @@
 /**
- * Port of PathFactory (iso-game/map/generator/city/pathFactory.ts) on the
- * simulator's map, with the same results: a best-first search that always
- * expands the lowest score, ties in the order tiles were found. The game sorts
- * its open list at each step; this uses a heap ordered by (score, order),
- * which picks the same tile, and sets instead of array lookups.
+ * Path search of the city generator: a best-first search that always expands the lowest score,
+ * ties in the order tiles were found (a heap ordered by score then order).
  */
 import { Heap } from "../../../core/heap.ts";
 import type { CityTile } from "./world.ts";

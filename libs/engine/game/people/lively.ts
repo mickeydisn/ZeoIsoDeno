@@ -1,5 +1,5 @@
 /**
- * The life of the town, in a game that asks for it (`settings.lively`, off when absent: the 3D game). A person without
+ * The life of the town, in a game that asks for it (`settings.lively`, off when absent). A person without
  * work helps by itself, unless the player said how many people a building gets or switched it off:
  *   1. a post that has nobody, as in every game (jobs.ts);
  *   2. what waits on a building site: up to `sites` people at one of them, from farther;
@@ -25,7 +25,7 @@ import { reachable, routeBetween, spanBetween } from "../roads/links.ts";
 /** People at one site, tiles they come from without a path, seconds between two walks of one person. */
 export const LIVELY = { sites: 4, reach: 40, walk: 9, day: DAY };
 
-/** The points of the feast asked before a great work opens (42 in the 3D game: 14 minutes with three shops, 84 with none). Here 1, 2 or 4: it is asked when all the rest is done, nothing else goes on meanwhile. */
+/** Points of the feast asked before a great work opens: few, since nothing else goes on meanwhile. */
 const FETE = 2;
 
 export const livelyRules = (rules: Rules): Rules => ({ ...rules, builds: rules.builds.map((b) => b.fete ? { ...b, fete: Math.min(FETE, b.fete) } : b), settings: { ...rules.settings, lively: LIVELY } });

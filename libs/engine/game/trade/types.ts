@@ -63,7 +63,7 @@ export interface TradeSettings {
   stay: number;
 }
 
-/** The actions and events of trade (part of those of the world, worldTypes.ts). */
+/** The actions and events of trade (part of those of the world, types/world.ts). */
 export type TradeAction =
   | { type: "traceRoad"; id: string }
   | { type: "tradeRoute"; id: number; village: string; workers: number; limits?: Record<string, number | null>; keep?: number; mayor?: true };

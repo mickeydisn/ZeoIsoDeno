@@ -3,7 +3,8 @@
  * Nothing is drawn here: a row names the drawing of a kit. `glow`: its roles that shine at night, `shine`: in which
  * colour (absent: that of a warm lamp); the light it throws is in the rules (BuildDef.light). Pure.
  */
-import type { KitConf, ParamTree } from "../../types.ts";
+/** The settings of a drawing, as a kit reads them. */
+type Params = Record<string, string | number>;
 
 export interface DecorSpec {
   id: string;
@@ -12,9 +13,9 @@ export interface DecorSpec {
   /** English name of the configs. */
   name: string;
   kit: string;
-  params: ParamTree;
-  palette?: KitConf["palette"];
-  materials?: KitConf["materials"];
+  params: Params;
+  palette?: Record<string, string>;
+  materials?: Record<string, "lit" | "fire">;
   shine?: [number, number, number];
 }
 
@@ -26,13 +27,13 @@ interface Glow {
 }
 const PALE: DecorSpec["shine"] = [1, 0.95, 0.8], WHITE: DecorSpec["shine"] = [0.88, 0.95, 1], BLUE: DecorSpec["shine"] = [0.5, 0.9, 1], VIOLET: DecorSpec["shine"] = [0.78, 0.6, 1];
 
-const row = (id: string, label: string, name: string, kit: string, params: ParamTree, { lit = [], fire = [], shine }: Glow = {}): DecorSpec => ({
+const row = (id: string, label: string, name: string, kit: string, params: Params, { lit = [], fire = [], shine }: Glow = {}): DecorSpec => ({
   id: `deco_${id}`, label, name, kit, params, ...(shine && { shine }),
   ...(lit.length + fire.length ? { materials: Object.fromEntries([...lit.map((r) => [r, "lit" as const]), ...fire.map((r) => [r, "fire" as const])]) } : {}),
 });
 /** Drawing `cell` of a model of the homes, the works, the research... */
-const tile = (kind: string, cell: number): ParamTree => ({ kind, cell, fixed: 1 });
-const of = (of: string, kind: string, cell: number): ParamTree => ({ of, kind, cell });
+const tile = (kind: string, cell: number): Params => ({ kind, cell, fixed: 1 });
+const of = (of: string, kind: string, cell: number): Params => ({ of, kind, cell });
 
 /** The small crystals, in the order of the rainbow: French (its id too) and English names, the colour of its faces and of their shade. */
 const CRYSTALS: [string, string, string, string][] = [

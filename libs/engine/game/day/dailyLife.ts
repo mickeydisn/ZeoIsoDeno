@@ -1,6 +1,5 @@
 /**
- * The day of the inhabitants, in a game that has it (`settings.lively.day`): the 3D game and the shared numbers do
- * without. Each keeps its work and its place meanwhile; a robot has no day.
+ * The day of the inhabitants, in a game that has it (`settings.lively.day`): the shared numbers do without. Each keeps its work and its place meanwhile; a robot has no day.
  *
  *   noon      one meal a day: each in its turn walks to the nearest building that holds food it may take, takes one
  *             piece out of it, and goes to eat at a decoration near (seats.ts); with no free seat, beside the food

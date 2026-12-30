@@ -98,9 +98,9 @@ export interface Grade {
 export interface GradeOptions {
   /** The line crosses the water on a high bridge: it climbs on its banks, and a line already there is raised. */
   high?: boolean;
-  /** Road works (roadWorks.ts): the middle of the road, to grade it row by row with a short verge (roadProfile.ts). */
+  /** Road works (roads/works.ts): the middle of the road, to grade it row by row with a short verge (roads/profile.ts). */
   road?: Point[];
-  /** The player's road: clean climbs only, or refused (roadProfile.ts). */
+  /** The player's road: clean climbs only, or refused (roads/profile.ts). */
   clean?: boolean;
 }
 

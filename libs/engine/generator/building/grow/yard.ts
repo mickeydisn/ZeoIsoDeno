@@ -1,7 +1,6 @@
 /**
  * A yard built up freely, like a hamlet (grow.ts), for a graph with a path tile and `blockGap`. Nothing here is drawn
- * by the solver and nothing is planned ahead: each order looks at what stands now (and at what became forbidden since:
- * roads, water, other buildings) and takes the best place there is.
+ * by the solver and nothing is planned ahead: each order looks at what stands now (and at what is forbidden: roads, water, other buildings) and takes the best place there is.
  *
  *   heart      an irregular little square round the well: always open ground
  *   workshops  blocks, 2x2 then 3x2 or 2x3; `blockGap` free cells between two when there is room, one at least; the

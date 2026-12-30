@@ -33,7 +33,7 @@ function square(rng: Rng): Primitive[] {
   for (const [x, y] of [[-0.72, -0.66], [-0.5, -0.72], [-0.7, -0.42], [-0.48, -0.5]]) out.push(rock("hedgeB", x, y, 0.13, 0.1, 0.1, 0.08, rng, 0.1, 0), rock(x < -0.6 ? "rose" : "ivory", x, y, 0.21, 0.055, 0.055, 0.045, rng, 0, 0));
   return out;
 }
-/** The terrace on setts, no longer on a red floor; behind the tables the counter of the cafe under its awning. */
+/** The terrace on setts; behind the tables the counter of the cafe under its awning. */
 function cafe(rng: Rng): Primitive[] {
   const out = without(HOMES5.cafe5.parts.Lone(rng), (s) => (/^wood5/.test(s.role) && s.high < 0.06) || Math.hypot(Math.abs(s.x) - 0.85, s.y - 0.76) < 0.34);
   out.push(box("pav5D", 1.96, 1.96, 0.03, 0, 0, 0));

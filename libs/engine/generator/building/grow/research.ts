@@ -2,8 +2,7 @@
  * The layout of a growing site: a court with a way round it, and buildings about them. The research buildings and the
  * homes share it, each with its own `Family` (quarters/<name>.json): its kinds, its courts, its manners.
  *
- *   start      a sign at the gate, the way in and the core of the building's age (one to four tiles), the walk round it. A
- *              quarter of an older save stands about its court of five by five, and goes on as it did
+ *   start      a sign at the gate, the way in and the core of the building's age (one to four tiles), the walk round it. A quarter with a court of five by five keeps it
  *   units      each one stands whole where it fits best: near the court, facing it, what is tall on the far side from
  *              the camera, one tile free about it. Towers and lofts lean on the houses; a gallery covers one side of the
  *              way round the court; things stand in the gaps
@@ -23,22 +22,7 @@
  * A run goes in that order: what stands, where the next unit stands (placement), what goes round it (ways). The ways are
  * laid anew each time and only read what stands. What was grown stays: everything is read back from the tiles. Pure.
  *
- * The files, in research/:
- *   types.ts      the shapes, and the settings (costs, limits, distances)
- *   site.ts       the state of one run (`Site`): what stands read back, the side of the gate, local places, the flag
- *   standing.ts   what stands: tiles, houses, doors, held levels
- *   stand.ts      the same kept until something more stands, and where one can walk
- *   start.ts      the start of a new quarter
- *   units.ts      the units asked for, one after the other
- *   place.ts      where one unit stands: the dispatcher, whole buildings and small things
- *   placeBody.ts  a unit of a house of halls
- *   placeSlim.ts  a unit of a house two tiles wide
- *   placeField.ts a piece of a field
- *   search.ts     what those searches share: open ground, costs of a way, the cheapest place
- *   pieces.ts     a free piece of way: a wide stretch, a little square
- *   ways.ts       the ways: streets, shortest or winding ways, gaps paved
- *   close.ts      the ground about, the plants, the paving, the answer
- *   levels.ts     the levels of the ground, ways narrowed or gone round where they cannot be level
+ * The files are in research/ (see its README).
  */
 import type { GrowAnswer } from "../../../game/growing/types.ts";
 import type { Family } from "./quarters/siteKinds.ts";

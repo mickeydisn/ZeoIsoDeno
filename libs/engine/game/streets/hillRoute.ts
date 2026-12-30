@@ -2,8 +2,8 @@
  * The line of a road two tiles wide that flattens the ground: long flat stretches that follow the curves of the hill,
  * straight or diagonal, linked by short climbs straight along an axis. The search goes over the places and their levels
  * at once, so the cheapest way is the one that moves the least earth; it turns only when flat, keeps two legs at two
- * levels apart, and never moves held ground (roadGuard.ts). A tile of the line is the lowest corner of its square.
- * The same rules are those of the relief that follows (roadProfile.ts, `clean`). Pure.
+ * levels apart, and never moves held ground (roads/guard.ts). A tile of the line is the lowest corner of its square.
+ * The same rules are those of the relief that follows (roads/profile.ts, `clean`). Pure.
  */
 import { MAX_CUT } from "../land/gradeTypes.ts";
 import type { Tile } from "./tiles.ts";

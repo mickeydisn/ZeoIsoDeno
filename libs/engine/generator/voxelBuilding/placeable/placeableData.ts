@@ -16,8 +16,8 @@
  */
 import type { BuildingConfig } from "../../building/types.ts";
 import type { KitConf, LookConf, ParamTree } from "../types.ts";
-import { DECOR } from "./placeables/decor.ts";
-import rows from "./buildings.json" with { type: "json" };
+import { DECOR } from "../../../core/placed/decor.ts";
+import rows from "../../../core/placed/buildings.json" with { type: "json" };
 
 /** Une construction posable : son emprise en cases (0 = petit objet de décor, sans emprise) et son nom. */
 export interface PlaceableDef {

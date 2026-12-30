@@ -1,19 +1,18 @@
 /**
  * The game's terrain generator, driven by a MapConf (the game runs on it
- * through @iso-engine/map/source.ts). It keeps the formulas, order
- * and float operations of the game's former generator (FactoryTileRawGenerator,
- * FactoryTileGenerator, FactoryBiomes, the old chunk class, removed in Phase 9):
+ * through @iso-engine/map/source.ts). The order of the
+ * formulas and float operations fixes the map: keep it. The layers:
  *
- *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
- *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
- *   biomes   FactoryTileGenerator.genRawBiome, genColor
- *   items    FactoryTileGenerator.genItems (conditions of FactoryBiomes)
- *   smooth   old chunk class: each chunk with its border, 8-neighbour average in place
+ *   noise    rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
+ *   relief   peak and level (its bands as one curve of points per type)
+ *   biomes   biome and colour of a tile
+ *   items    what stands on a tile, by conditions
+ *   smooth   each chunk with its border, 8-neighbour average in place
  *
  * The steps: compile.ts (config ready to generate), noise.ts, tiles.ts, and here
  * smoothing and regions.
  *
- * With the default config the result is the game's old tiles (iso-game/map/tests, golden_tiles.json).
+ * The default config is fixed (iso-game/map/tests, golden_tiles.json).
  * Pure: runs in the web worker, the server and the tests.
  */
 import { type FieldKey, type MapConf, type MapRegion, type MapRegionRequest } from "./types.ts";
@@ -22,7 +21,7 @@ import { type Grid, type NoiseGrid, noiseGrid } from "./terrain/noise.ts";
 import { tilesGrid } from "./terrain/tiles.ts";
 
 /**
- * Old chunk class: every chunk is generated with `border` extra tiles around it,
+ * Every chunk is generated with `border` extra tiles around it,
  * smoothed `passes` times in place (8 neighbours, in the game's order), and
  * only its own tiles are kept. `grid` must start `border` tiles before a
  * chunk and hold whole chunks. Returns the smoothed levels on the grid.

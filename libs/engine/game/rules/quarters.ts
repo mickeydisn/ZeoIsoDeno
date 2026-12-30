@@ -1,4 +1,4 @@
-/** The rules of the quarters read from a rules file: blocks, sizes, stages and choices of the monuments (quarterTypes.ts). */
+/** The rules of the quarters read from a rules file: blocks, sizes, stages and choices of the monuments (quarters/types.ts). */
 import { isObject } from "../../core/json.ts";
 import type { GrowsDef } from "../growing/types.ts";
 import type { Reader } from "./reader.ts";

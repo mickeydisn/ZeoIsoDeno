@@ -1,5 +1,5 @@
 /**
- * The small tools of the models Iso game 2 draws anew (isoWorks.ts, isoBlocks.ts): little volumes painted by
+ * The small tools of the models Iso game 2 draws anew (iso/works.ts, iso/blocks.ts): little volumes painted by
  * their names, and the door, the window and the pitched roof they share. A "glass" volume is lit at night. Pure.
  */
 import { hexColor, modelFaces } from "../../../../asset/voxelEnv/stylize.ts";
