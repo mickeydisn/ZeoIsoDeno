@@ -71,7 +71,7 @@ export function isStackList(v: unknown, examples: readonly unknown[] = [], key =
 
 // ---------- references ----------
 
-export type RefKind = "item" | "choice" | "build" | "unlock" | "recipe" | "objective" | "planet" | "biome" | "sheet" | "phase";
+export type RefKind = "item" | "choice" | "build" | "unlock" | "recipe" | "objective" | "anchor" | "planet" | "biome" | "sheet" | "phase";
 
 /** Fields that name one thing of another list (only when the value is a word: `skills[].build` is a number). */
 const REF_FIELDS: Record<string, RefKind> = {
@@ -79,7 +79,7 @@ const REF_FIELDS: Record<string, RefKind> = {
   build: "build", of: "build", countsAs: "build",
   unlock: "unlock", needs: "unlock", needsBuilds: "build", group: "unlock",
   recipe: "recipe",
-  next: "objective", past: "objective",
+  next: "objective", past: "objective", after: "anchor",
   planet: "planet",
   biome: "biome",
   sheet: "sheet",
@@ -119,6 +119,9 @@ export function refOptions(kind: RefKind, game: Obj, phases: string[] = []): [st
     case "unlock": return list("unlocks");
     case "recipe": return list("recipes");
     case "objective": return list("objectives", (r) => String(r.text ?? r.id).slice(0, 50));
+    // what a quest of the ISO game comes after: an objective, or an earlier quest
+    case "anchor": return [...refOptions("objective", game), ...examplesAt(game, ["settings", "isoGame", "quests", "[]"]).filter(isObj)
+      .map((r): [string, string] => [String(r.id), `${String(r.text ?? r.id).slice(0, 50)} (${r.id})`])];
     case "planet": return list("planets");
     case "biome": return list("biomes");
     case "phase": return phases.map((p) => [p, p]);
@@ -165,6 +168,7 @@ const WORD_FIELDS = new Set(["role", "line", "grid", "family", "shop", "dweller"
 const WORDS: Record<string, [string, string][]> = {
   "builds.[].role": ROLES,
   "objectives.[].line": LINES,
+  "settings.isoGame.quests.[].line": LINES,
   "builds.[].power.grid": [["steam", "Steam"], ["electric", "Electric"]],
   "items.[].use.family": [["axe", "Axe"], ["pickaxe", "Pickaxe"], ["knife", "Knife"], ["hammer", "Hammer"], ["shovel", "Shovel"]],
   "builds.[].shop": [["cafe", "Café"], ["news", "Newspaper"], ["theatre", "Theatre"]],
@@ -264,6 +268,8 @@ const LABELS: Record<string, string> = {
   beds: "Beds", relics: "Relics", parts: "Parts", neighbours: "Neighbours", links: "Links",
   townLevels: "Town levels", levelCosts: "Level costs", difficulties: "Difficulties", skills: "Skills", weather: "Weather",
   biomes: "Biomes", planets: "Planets", orders: "Orders", settings: "Settings", texts: "Texts", type: "Type",
+  isoGame: "ISO game only", highBridge: "High bridge", canal: "Canal", viaduct: "Great viaduct", quests: "Water and beacon quests",
+  after: "Comes after objective", transport: "Only with town transport", wideAge: "Wide canals from age", deck: "Deck height (levels)",
 };
 
 /** "flightCargo" -> "Flight cargo" when no label is written. */

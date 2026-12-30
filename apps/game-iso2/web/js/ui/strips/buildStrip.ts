@@ -3,6 +3,7 @@
 import { isViaduct, viaductGives } from "../../../../../../libs/web/gameUi/build/viaductText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
+import { buildResearch } from "@iso-engine/game/rulesLookup.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
@@ -27,14 +28,14 @@ export const openBuilds = (s: GameState, rules: Rules): BuildDef[] =>
 /** What opens a closed building, in the player's words; "": nothing to tell. */
 export function opener(s: GameState, rules: Rules, say: Say, b: BuildDef): string {
   if (!canPlace(b) || availableBuilds(s, rules).some((x) => x.id === b.id)) return "";
-  const u = rules.unlocks.find((x) => x.effects.builds?.includes(b.id) && !s.unlocks.includes(x.id));
+  const u = buildResearch(s, rules, b.id);
   if (u) return `Savoir : ${u.name}`;
   return b.age > s.age ? say("ui_opens_age", { n: b.age }) : "";
 }
 
 /** Where a closed building leads: the research that opens it, else the way to the next age. `id` "": the window as it is. Null: nowhere. */
 export function wayTo(s: GameState, rules: Rules, b: BuildDef): { id: string } | null {
-  const u = rules.unlocks.find((x) => x.effects.builds?.includes(b.id) && !s.unlocks.includes(x.id));
+  const u = buildResearch(s, rules, b.id);
   if (u) return { id: u.id };
   const goal = b.age > s.age ? ageGoal(s, rules) : null;
   return goal ? { id: goal.researches.find((r) => r.state !== "done")?.id ?? "" } : null;

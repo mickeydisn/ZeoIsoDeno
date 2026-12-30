@@ -44,9 +44,6 @@ export function lufs(channels: readonly Float32Array[], rate: number): number {
   return heard.length ? mean(heard.filter((v) => v > gate)) : -120;
 }
 
-/** The loudest 400 ms: what counts for a short sound (a shorter one is measured with the silence after it). */
-export const loudest = (channels: readonly Float32Array[], rate: number): number => Math.max(...loudnessCurve(channels, rate));
-
 export const dB = (v: number): number => 20 * Math.log10(Math.max(1e-9, v));
 export function peakOf(x: Float32Array): number {
   let p = 0;
@@ -109,14 +106,6 @@ export function bands(x: Float32Array, rate: number): Bands {
   return { low: part(0, 150) / all, mud: part(200, 400) / all, harsh: part(2000, 5000) / all, air: part(6000, rate) / all, centre: s.reduce((t, v, i) => t + v * i * hz, 0) / all };
 }
 
-/** The jump from the end of a loop to its start, against the usual step between two samples (1 = nothing special). */
-export function seam(x: Float32Array): number {
-  let s = 0;
-  const n = x.length;
-  for (let i = 1; i < n; i++) s += (x[i] - x[i - 1]) ** 2;
-  return Math.abs(x[0] - x[n - 1]) / (Math.sqrt(s / n) || 1);
-}
-
 /** How alike two draws are: 1 = the same sound, 0 = nothing in common (best match within 10 ms). */
 export function alike(a: Float32Array, b: Float32Array, rate: number): number {
   const n = Math.min(a.length, b.length), reach = Math.round(rate * 0.01);
@@ -128,11 +117,4 @@ export function alike(a: Float32Array, b: Float32Array, rate: number): number {
     best = Math.max(best, Math.abs(s));
   }
   return best / (Math.sqrt(aa * bb) || 1);
-}
-
-/** Peak over mean level, in dB: high = sharp knocks, low = a steady sound. */
-export function crest(x: Float32Array): number {
-  let s = 0;
-  for (let i = 0; i < x.length; i++) s += x[i] * x[i];
-  return dB(peakOf(x) / (Math.sqrt(s / x.length) || 1));
 }

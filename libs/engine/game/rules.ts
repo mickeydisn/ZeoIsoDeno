@@ -33,6 +33,7 @@ import { checkSettings, checkAges, checkItems, checkRecipes, checkHarvest } from
 import { checkBuilds } from "./rules/builds.ts";
 import { checkUnlocks, checkUnlockLinks } from "./rules/unlocks.ts";
 import { checkObjectives, checkOrders, checkTexts, checkStart, checkTextCodes } from "./rules/objectives.ts";
+import { checkIsoGame } from "./rules/isoGame.ts";
 export { REQUIRED_TEXTS } from "./rules/context.ts";
 
 export const RULES_VERSION = 1;
@@ -79,6 +80,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   checkUnlocks(ctx);
   checkUnlockLinks(ctx);
   checkObjectives(ctx);
+  checkIsoGame(ctx);
   checkOrders(ctx);
   checkTexts(ctx);
   checkStart(ctx);

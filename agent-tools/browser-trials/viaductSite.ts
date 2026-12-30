@@ -4,7 +4,8 @@ import { keepGrade } from "../../libs/engine/game/gradeEarth.ts";
 import type { GameState, Placed, Point } from "../../libs/engine/game/types.ts";
 import { spanned, standing, stepViaducts } from "../../libs/engine/game/viaduct.ts";
 import { findWaterway } from "../../libs/engine/game/waterway.ts";
-import { VIADUCT } from "../../apps/game-iso2/web/js/play/isoRules.ts";
+import { checkRules } from "../../libs/engine/game/rules.ts";
+import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { loadLand } from "./canalSite.ts";
 
 export interface ViaductSite {
@@ -15,6 +16,7 @@ export interface ViaductSite {
   ports: [Point, Point];
 }
 const REACH = 24;
+const VIADUCT = checkRules(JSON.parse(await readGameText())).rules.settings.isoGame!.viaduct;
 
 export function findViaductSite(): ViaductSite | null {
   const land = loadLand(), empty = { paths: {}, bridges: {}, placed: [], earth: {}, ramps: {}, towns: [] } as unknown as GameState;

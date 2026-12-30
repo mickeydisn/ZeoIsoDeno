@@ -2,6 +2,67 @@
   "version": 1,
   "description": "Après la fusée : deux autres mondes, le voyage et le fret.",
   "needs": ["age7_contemporain"],
+  "settings": {
+    "isoGame": {
+      "highBridge": { "needs": "pont_pierre", "cost": [{ "id": "stone", "n": 2 }] },
+      "canal": {
+        "age": 3,
+        "wideAge": 5,
+        "cost": [{ "id": "stone", "n": 2 }],
+        "deep": [{ "id": "stone", "n": 1 }]
+      },
+      "viaduct": { "build": "viaduct", "deck": 6 },
+      "quests": [
+        {
+          "after": "m_bakery",
+          "id": "m_canal",
+          "line": "minute",
+          "text": "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.",
+          "when": { "type": "canal", "n": 3 }
+        },
+        {
+          "after": "m_lighthouse",
+          "transport": true,
+          "id": "m_high_bridge",
+          "line": "minute",
+          "text": "Les bateaux doivent passer : trace un pont haut au-dessus de l'eau.",
+          "when": { "type": "highBridge", "n": 1 }
+        },
+        {
+          "after": "p_lune",
+          "id": "c_lune",
+          "line": "phase",
+          "planet": "lune",
+          "text": "Fais vivre 8 habitants sur la Lune rousse : il faut une hutte de plus.",
+          "when": { "type": "population", "n": 8 }
+        },
+        {
+          "after": "c_lune",
+          "id": "o_lune",
+          "line": "phase",
+          "planet": "lune",
+          "text": "Un monde attend encore : dresse aussi la balise d'Océane.",
+          "when": { "type": "flags", "n": 2 }
+        },
+        {
+          "after": "p_oceane",
+          "id": "c_oceane",
+          "line": "phase",
+          "planet": "oceane",
+          "text": "Fais vivre 8 habitants sur Océane : il faut une hutte de plus.",
+          "when": { "type": "population", "n": 8 }
+        },
+        {
+          "after": "c_oceane",
+          "id": "o_oceane",
+          "line": "phase",
+          "planet": "oceane",
+          "text": "Un monde attend encore : dresse aussi la balise de la Lune rousse.",
+          "when": { "type": "flags", "n": 2 }
+        }
+      ]
+    }
+  },
   "items": [
     { "id": "selenite", "name": "Sélénite", "stack": 20, "color": "#B8E0E8" },
     { "id": "moon_lens", "name": "Lentille de lune", "stack": 20, "color": "#D8F4FF" },

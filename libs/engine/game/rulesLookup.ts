@@ -147,3 +147,19 @@ export function tradeAge(rules: Rules, build: string): number | null {
 
 /** Pieces per minute of `item` with one person (only what a building is made for, not its by-products). */
 export const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out[0].id === item ? b.workshop.out[0].n * 60 / b.workshop.seconds : 0;
+
+/** The first research not yet known that `opens` what is asked: what a screen names to open a closed thing. */
+export const researchFor = (s: Pick<GameState, "unlocks">, rules: Rules, opens: (u: UnlockDef) => boolean): UnlockDef | undefined =>
+  rules.unlocks.find((u) => opens(u) && !s.unlocks.includes(u.id));
+
+/** The research that opens this building. */
+export const buildResearch = (s: Pick<GameState, "unlocks">, rules: Rules, build: string) => researchFor(s, rules, (u) => !!u.effects.builds?.includes(build));
+
+/** The research that gives a brush wider than `tiles`. */
+export const brushResearch = (s: Pick<GameState, "unlocks">, rules: Rules, tiles: number) => researchFor(s, rules, (u) => (u.effects.brush ?? 0) > tiles);
+
+/** The research that teaches the recipe of this item, or gives it as a tool. */
+export function toolResearch(s: Pick<GameState, "unlocks">, rules: Rules, item: string | undefined): UnlockDef | undefined {
+  const recipe = rules.recipes.find((r) => r.out.id === item);
+  return researchFor(s, rules, (u) => u.id === recipe?.needs || !!u.effects.tools?.includes(item ?? ""));
+}

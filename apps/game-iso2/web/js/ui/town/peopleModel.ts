@@ -11,12 +11,11 @@ import { dwellerOf, homeGift, homeSpeed, HOME_SPEED } from "@iso-engine/game/dwe
 import { betterCrew } from "@iso-engine/game/jobs.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { dayShare, meanTrip, moodOf, type Past, townMemory } from "@iso-engine/game/memory.ts";
-import { mealSize, needsFactor } from "@iso-engine/game/needs.ts";
+import { lackSlowdown, mealOutlook } from "@iso-engine/game/needs.ts";
 import { spotsOf } from "@iso-engine/game/seats.ts";
 import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/skills.ts";
 import { shownNames } from "@iso-engine/game/townNames.ts";
 import { type BuildDef, type Citizen, DWELLERS, type GameState, type Placed, type Rules } from "@iso-engine/game/types.ts";
-import { fedEffect } from "@iso-engine/game/effects.ts";
 import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";
@@ -59,19 +58,14 @@ function gaugesOf(s: GameState, rules: Rules): Gauge[] {
   if (!n) return [];
   const out: Gauge[] = [], foods = set.foods ?? [], names = new Map(rules.items.map((i) => [i.id, i.name]));
   const active = s.age >= (set.needsFrom ?? Infinity), counts = active || (!!d && s.age >= d.hungryFrom);
-  // the most a full lack of one need takes from the work of all
-  const worst = (needs: { food: number; sleep: number; warmth: number }) => 1 - needsFactor({ ...s, needs: { ...needs, at: 0 } }, rules);
   const cost = (k: "food" | "sleep" | "warmth", now: number) => {
-    const all = { food: 1, sleep: 1, warmth: 1 };
-    const most = worst({ ...all, [k]: 0 }), is = worst({ ...all, [k]: now });
+    const { most, is } = lackSlowdown(s, rules, k, now);
     return most < 0.005 ? "" : is >= 0.005 ? `Tout le monde travaille ${pc(is)} moins vite.` : `Un manque ralentit le travail (jusqu'à ${pc(most)}).`;
   };
   const leave = difficultyOf(s, rules).leave && active ? " Des habitants peuvent partir." : "";
 
   if (foods.length) {
-    const held = foods.map((id) => ({ id, n: s.placed.reduce((k, p) => k + (p.built ? p.store.find((x) => x.id === id)?.n ?? 0 : 0), 0) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
-    const stock = held.reduce((k, x) => k + x.n, 0), fed = fedEffect(s, rules);
-    const perDay = fed ? mealSize(s, rules) * set.dayMinutes * 60 / set.mealSeconds : d ? n : 0, days = perDay ? stock / perDay : Infinity;
+    const { held, stock, perDay, days } = mealOutlook(s, rules);
     const hungry = s.citizens.filter((z) => z.day?.hungry).length, now = d ? nowOf(s, rules) : null;
     const ate = now ? s.citizens.filter((z) => z.day?.ate === now.day).length : n;
     const need = s.needs && counts ? s.needs.food : d ? 1 - hungry / n : 1;

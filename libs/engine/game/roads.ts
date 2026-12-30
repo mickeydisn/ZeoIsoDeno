@@ -33,6 +33,9 @@ export function paceAt(s: GameState, rules: Rules, x: number, y: number): number
   return v ? rules.settings.pathKinds[kindOf(v)].speed : 1;
 }
 
+/** What one tile of a path costs, pile by pile (nothing for bare earth). */
+export const tileCost = (def: Rules["settings"]["pathKinds"][PathKind]): Stack[] => [...(def.item ? [{ id: def.item, n: def.n ?? 1 }] : []), ...(def.also ?? [])];
+
 /** Pieces of `item` in the bag and in the reserves. */
 export function stockOf(s: GameState, rules: Rules, item: string): number {
   let n = count(s.inventory, item);

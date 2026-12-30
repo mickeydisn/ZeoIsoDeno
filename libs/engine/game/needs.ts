@@ -121,3 +121,19 @@ function leave(c: Ctx, why: string) {
 export function eatenShare(s: GameState): number {
   return s.citizens.length ? 1 - s.citizens.filter((z) => z.day?.hungry).length / s.citizens.length : 1;
 }
+
+/** The meals in the built stores, and how many days they last (`perDay` 0: nothing is eaten, so for ever). */
+export function mealOutlook(s: GameState, rules: Rules) {
+  const set = rules.settings, d = set.lively?.day;
+  const held = (set.foods ?? []).map((id) => ({ id, n: s.placed.reduce((k, p) => k + (p.built ? p.store.find((x) => x.id === id)?.n ?? 0 : 0), 0) }))
+    .filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  const stock = held.reduce((k, x) => k + x.n, 0);
+  const perDay = fedEffect(s, rules) ? mealSize(s, rules) * set.dayMinutes * 60 / set.mealSeconds : d ? s.citizens.length : 0;
+  return { held, stock, perDay, days: perDay ? stock / perDay : Infinity };
+}
+
+/** What the lack of one need alone takes from the work of all, as a share: `is` at the level `now`, `most` when nothing is left of it. */
+export function lackSlowdown(s: GameState, rules: Rules, need: "food" | "sleep" | "warmth", now: number): { is: number; most: number } {
+  const lost = (share: number) => 1 - needsFactor({ ...s, needs: { food: 1, sleep: 1, warmth: 1, [need]: share, at: 0 } }, rules);
+  return { most: lost(0), is: lost(now) };
+}

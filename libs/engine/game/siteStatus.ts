@@ -3,11 +3,12 @@
  * say, asked to the rules of the builders (builders.ts, siteHelp.ts, building.ts) so the words never lie. Also the
  * action `siteBring`: the bag gives what it can. Pure.
  */
-import { buildOn, reservesNear, stageLack, waitingStage } from "./building.ts";
+import { buildOn, priceFactor, reservesNear, stageLack, waitingStage } from "./building.ts";
 import { coming, depotsOf, haulerReaches, payFromBag } from "./builders.ts";
 import { placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { scaleCost } from "./difficulty.ts";
+import { stockOf } from "./roads.ts";
 import { centerOf } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { buildOf, nameOf } from "./rulesLookup.ts";
@@ -162,4 +163,13 @@ export function firstSite(c: Ctx, id: number, on: boolean): void {
   if (!on) return void delete p.first;
   p.first = true;
   callFirst(c);
+}
+
+/**
+ * What the next stage of a monument asks, and how much of it is at hand: the site's own count once it stands (`st`),
+ * else (`st` null) the first stage's price against the bag and the reserves.
+ */
+export function stagePrice(s: GameState, rules: Rules, def: BuildDef, st: SiteStatus | null): (Stack & { have: number })[] {
+  return st ? st.materials.map((m) => ({ id: m.id, n: m.need, have: m.inBag + m.inReserves }))
+    : scaleCost(def.stages![0].cost, priceFactor(s, rules)).map((c) => ({ ...c, have: stockOf(s, rules, c.id) }));
 }

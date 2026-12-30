@@ -138,6 +138,20 @@ export interface AgeDef {
   reveal?: number;
 }
 
+/** A quest the ISO game adds to a line, just after the objective `after` (`transport`: only with `townTransport`). */
+export interface IsoQuest extends Omit<ObjectiveDef, "next"> {
+  after: string;
+  transport?: boolean;
+}
+
+/** What the ISO game adds to the rules (rules/isoGame.ts); the other games never read it. */
+export interface IsoGameSettings {
+  highBridge: NonNullable<Settings["highBridge"]>;
+  canal: NonNullable<Settings["canal"]>;
+  viaduct: NonNullable<Settings["viaduct"]>;
+  quests: IsoQuest[];
+}
+
 /** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
   /** The rules of the quarters: places, branches, bonuses and lacks (quarterTypes.ts). Absent: none of them. */
@@ -193,6 +207,8 @@ export interface Settings extends WorldSettings, LifeSettings {
     /** Asked besides for each level dug below the first. */
     deep: Stack[];
   };
+  /** What the ISO game alone puts in play (isoRules.ts). Absent: nothing. */
+  isoGame?: IsoGameSettings;
   /** Ama takes one vial from the bag every this many seconds, even with no school. */
   teachSeconds: number;
   /** A fed village eats once every this many seconds. */

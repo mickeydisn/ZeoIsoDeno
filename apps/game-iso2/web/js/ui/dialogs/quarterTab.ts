@@ -15,9 +15,8 @@ import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, bar, button, choices, cols, fold, grow, note, plural, row, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { CHECKING, type GrowView } from "./growView.ts";
+import { BONUS_WORDS } from "@iso-engine/game/quarterTexts.ts";
 import { branches, closedReason, FILTERS, filterOf, lotFits, meters, size, type Why, zones } from "./quarterModel.ts";
-
-const ON_TEXT: Record<string, string> = { speed: "de vitesse", yield: "de production", carry: "de charge", capacity: "de capacité", food: "de nourriture mangée", walk: "de marche", work: "de travail", research: "de recherche", harvest: "de récolte", workshops: "aux ateliers" };
 
 /** The places of a court and the bonuses of a block: what it brings, or (`gone`) what is lost when it is taken down. */
 export function bonusLines(k: GrowKind, gone = false): Line[] {
@@ -25,7 +24,7 @@ export function bonusLines(k: GrowKind, gone = false): Line[] {
   if (k.role === "court" && k.places) out.push({ text: `${gone ? "−" : "+"} ${k.places} places`, ...mark });
   for (const b of k.bonus ?? []) {
     const up = (b.on !== "food") !== gone;
-    out.push({ text: `${up ? "+" : "−"} ${b.n} % ${ON_TEXT[b.on]}`, ...(gone ? mark : {}) });
+    out.push({ text: `${up ? "+" : "−"} ${b.n} % ${BONUS_WORDS[b.on].of}`, ...(gone ? mark : {}) });
   }
   return out;
 }

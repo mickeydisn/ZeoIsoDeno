@@ -3,16 +3,13 @@
  * The monument of a quarter (blocks with the role "monument"): its picture and stages, what the next one asks, what
  * comes after it, and the one button: order it, pay the stage, or choose the bonus.
  */
-import { priceFactor, peopleShort, waitingStage } from "@iso-engine/game/building.ts";
+import { peopleShort, waitingStage } from "@iso-engine/game/building.ts";
 import { openChoices } from "@iso-engine/game/choices.ts";
-import { count } from "@iso-engine/game/inventory.ts";
 import { stagesDone } from "@iso-engine/game/monuments.ts";
-import { amountOf } from "@iso-engine/game/piles.ts";
 import { nameOf } from "@iso-engine/game/rulesLookup.ts";
-import { siteStatus } from "@iso-engine/game/siteStatus.ts";
-import { scaleCost } from "@iso-engine/game/difficulty.ts";
+import { siteStatus, stagePrice } from "@iso-engine/game/siteStatus.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
-import type { BuildDef, Stack } from "@iso-engine/game/types.ts";
+import type { BuildDef } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
@@ -61,10 +58,7 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
 
   const paying = !mon || waitingStage(def, mon);
   const st = mon ? siteStatus(s, rules, mon) : null;
-  const stocks = (id: string) => count(s.inventory, id) + s.placed.filter((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "depot").reduce((a, q) => a + amountOf(q.store, id), 0);
-  const asked: (Stack & { have: number })[] = !paying ? []
-    : st ? st.materials.map((m) => ({ id: m.id, n: m.need, have: m.inBag + m.inReserves }))
-    : scaleCost(stages[0].cost, priceFactor(s, rules)).map((c) => ({ ...c, have: stocks(c.id) }));
+  const asked = paying ? stagePrice(s, rules, def, st) : [];
   const people = stage.people ?? 0;
   if (!paying) out.push(note(`Tout est payé : les habitants bâtissent (${Math.round(mon!.progress * 100)} %).`));
   else if (ordered && !mon) out.push(note("Commandé : les porteurs apportent les matériaux."));

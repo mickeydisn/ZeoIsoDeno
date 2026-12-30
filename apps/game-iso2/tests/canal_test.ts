@@ -5,6 +5,8 @@ import { gradeLandOf } from "../../../libs/engine/game/grade.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "../../../libs/engine/game/types.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { R } from "../../../libs/engine/game/tests/hameau.ts";
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { History, type LaidLine } from "../../../libs/web/gameUi/undo.ts";
 import { WATER } from "../../../libs/engine/asset/isoLife/landKinds.ts";
 import { SceneLand } from "../../../iso-game/render/scene/land.ts";
@@ -15,6 +17,8 @@ import { pathThings } from "../web/js/play/network/paths.ts";
 import { withRoute } from "../web/js/play/paths.ts";
 import { WaysTool } from "../web/js/play/waysTool.ts";
 
+/** The canal and its price are those of the game (the fixture rules of these tests have none). */
+const GAME = checkRules(JSON.parse(await readGameText())).rules;
 const wetOf = (tiles: string[]) => (x: number, y: number) => tiles.includes(`${x},${y}`);
 const labels = (tiles: string[], at: string) => canalThings({ [at]: 0 }, wetOf(tiles)).map((t) => `${t.label!.slice(12)}${t.dir}`).sort();
 
@@ -54,7 +58,7 @@ Deno.test("water, boat, deck, train: a boat is sorted behind the deck until its 
 });
 
 Deno.test("the tool: digs what it showed, says why not, fills, and Ctrl Z gives the ground back", () => {
-  const rules: Rules = isoRules(R), river = { level: () => 0, water: (x: number) => x < 0 };
+  const rules: Rules = isoRules({ ...R, settings: { ...R.settings, isoGame: GAME.settings.isoGame } }), river = { level: () => 0, water: (x: number) => x < 0 };
   const landOf = (s: Pick<GameState, "paths" | "placed">) => ({ ...gradeLandOf(s, river), town: () => false, rock: () => false });
   const view: WorldView = { canal: (tiles, s, on) => on ? planCanal(tiles, s, landOf(s)) : planFill(tiles, s, landOf) };
   const state = newGame(R);

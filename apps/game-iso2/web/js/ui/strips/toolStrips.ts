@@ -6,6 +6,8 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import { COATS, groundItem } from "@iso-engine/game/terraform.ts";
 import { GROUND_SETS } from "@iso-engine/game/groundSets.ts";
+import { tileCost } from "@iso-engine/game/roads.ts";
+import { brushResearch, toolResearch } from "@iso-engine/game/rulesLookup.ts";
 import type { GameState, PathKind, Rules, Stack } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
@@ -33,7 +35,7 @@ export const pathStrip: StripDef = {
     const kind = (id: PathKind | "canal", name: string, picture: HTMLElement, cost: Stack[], about: string) =>
       tile({ name, picture, cost: price(rules, cost, { s }), data: { card: id }, on: now === id, title: `${name}, prix d'une case. ${missing(s, rules, cost) || about}`, press: () => (shell.pickPath?.(id), again()) });
     const kinds = openKinds(rules, s.age, s.unlocks).map((id) => {
-      const def = rules.settings.pathKinds[id], cost = [...(def.item ? [{ id: def.item, n: def.n ?? 1 }] : []), ...(def.also ?? [])];
+      const cost = tileCost(rules.settings.pathKinds[id]);
       return kind(id, KIND_NAME[id], swatch(GROUND[id]), cost, "Un meilleur chemin remplace celui qu'il recouvre");
     });
     if (canal && s.age >= canal.age) kinds.push(kind("canal", "Canal", icon("canal"), canal.cost, "Pars de l'eau et tire. Les chemins croisés passent sur un pont"));
@@ -55,7 +57,7 @@ const GROUND_CARDS: [GroundTool, string, IconName, string][] = [
 
 /** − n × n +, and what gives a wider brush when this one is the widest known. */
 function brush({ s, rules, shell }: StripView, now: { size: number; max: number }, again: () => void): HTMLElement {
-  const wider = rules.unlocks.find((u) => (u.effects.brush ?? 0) > now.max && !s.unlocks.includes(u.id));
+  const wider = brushResearch(s, rules, now.max);
   const side = (by: 1 | -1, id: string, label: string, off: string | false) =>
     button({ text: by > 0 ? "+" : "−", title: label, off, key: `${by > 0 ? "+" : "-"}, ou Maj + molette`, data: { hand: id }, attrs: { "aria-label": label }, press: () => (shell.resizeBrush?.(by), again()) });
   return group("size", "Taille", [row(
@@ -68,8 +70,7 @@ function brush({ s, rules, shell }: StripView, now: { size: number; max: number 
 export function groundLack(s: Pick<GameState, "tools" | "unlocks">, rules: Rules, tool: GroundTool): { why: string; research?: string } | null {
   if (groundItem(s, rules, tool)) return null;
   // the first tool that does it: the better ones come later
-  const item = rules.items.find((i) => i.ground?.includes(tool)), recipe = rules.recipes.find((r) => r.out.id === item?.id);
-  const way = rules.unlocks.find((u) => (u.id === recipe?.needs || u.effects.tools?.includes(item?.id ?? "")) && !s.unlocks.includes(u.id));
+  const item = rules.items.find((i) => i.ground?.includes(tool)), way = toolResearch(s, rules, item?.id);
   return way ? { why: `Savoir : ${way.name}`, research: way.id } : { why: `À fabriquer : ${item?.name ?? tool}` };
 }
 

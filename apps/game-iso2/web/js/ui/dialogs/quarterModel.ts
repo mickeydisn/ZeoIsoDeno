@@ -1,4 +1,5 @@
 /** A quarter in figures and words: its three gauges, its branches, why a block is closed. Pure (`GrowView`). */
+import { BONUS_WORDS } from "@iso-engine/game/quarterTexts.ts";
 import { counted } from "../../../../../../libs/engine/game/growFree.ts";
 import { partReach } from "@iso-engine/game/growParts.ts";
 import { roomContext } from "@iso-engine/game/quarterRoom.ts";
@@ -39,8 +40,6 @@ export interface Meter {
 
 const pips = (max: number, on: number, more = 0): Meter["pips"] => Array.from({ length: Math.min(30, Math.max(1, max)) }, (_, i) => i < on ? "on" : i < on + more ? "new" : "");
 
-const ON_WORD: Record<BonusOn, string> = { speed: "vitesse", yield: "production", carry: "charge", capacity: "capacité", food: "nourriture", walk: "marche", work: "travail", research: "recherche", harvest: "récolte", workshops: "ateliers" };
-
 export function meters(v: GrowView): Meter[] {
   const q = v.room.quarter!, set = settings(v), { done } = counts(v), family = v.g.family;
   const useful = [...done].reduce((n, [id, m]) => n + (kindOf(v, id) && !kindOf(v, id)!.role && !kindOf(v, id)!.way ? m : 0), 0);
@@ -57,7 +56,7 @@ export function meters(v: GrowView): Meter[] {
   }
   const best = [...sums].sort((a, b) => b[1] - a[1])[0], worth = best ? Math.min(cap, best[1]) : 0;
   const bonus: Meter = {
-    label: "Bonus", value: comfort && best ? `+ ${worth} % ${ON_WORD[best[0]]}` : "0 %", pips: pips(3, comfort ? Math.ceil(worth / cap * 3) : 0),
+    label: "Bonus", value: comfort && best ? `+ ${worth} % ${BONUS_WORDS[best[0]].word}` : "0 %", pips: pips(3, comfort ? Math.ceil(worth / cap * 3) : 0),
     note: !comfort ? `Les bonus comptent à partir de l’âge ${set.from.comfort}` : from.length ? `${from.join(", ")} · ${cap} % au plus` : `Aucun bloc bonus · ${cap} % au plus`,
   };
 

@@ -3,46 +3,21 @@ import { withHandHelp } from "../../../../../libs/engine/game/handHelp.ts";
 import { withLandings } from "../../../../../libs/engine/game/landings.ts";
 import { livelyRules } from "../../../../../libs/engine/game/lively.ts";
 import { shorterGame } from "../../../../../libs/engine/game/pace.ts";
-import type { ObjectiveDef, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { IsoQuest, ObjectiveDef, Rules } from "../../../../../libs/engine/game/types.ts";
 
-/** A high bridge: the wood of any bridge, and the stone of its piers for each tile. */
-export const HIGH_BRIDGE = { needs: "pont_pierre", cost: [{ id: "stone", n: 2 }] };
-
-/** A canal: the stone of its banks, more for each level dug below the first; 2 or 3 tiles wide from the age of the big boats. */
-export const CANAL = { age: 3, wideAge: 5, cost: [{ id: "stone", n: 2 }], deep: [{ id: "stone", n: 1 }] };
-
-/** The great viaduct: its deck is a rail bridge, 6 levels over its plot. */
-export const VIADUCT = { build: "viaduct", deck: 6 };
-
-/** People wanted on a world after its beacon: three huts (three people in each once "houses" is learned), one more than the first camp needs. */
-const SETTLED = 8;
-/** After the beacon of a world: people who live there, then the beacon of the other one. */
-const after = (id: string, there: string, other: string): [string, Omit<ObjectiveDef, "next">][] => [
-  [`p_${id}`, { id: `c_${id}`, line: "phase", planet: id, text: `Fais vivre ${SETTLED} habitants ${there} : il faut une hutte de plus.`, when: { type: "population", n: SETTLED } }],
-  [`c_${id}`, { id: `o_${id}`, line: "phase", planet: id, text: `Un monde attend encore : dresse aussi la balise ${other}.`, when: { type: "flags", n: 2 } }],
-];
-
-/** The quests of the water, each after one of the game (absent from other rules: nothing is added). */
-const QUESTS: [string, Omit<ObjectiveDef, "next">][] = [
-  ["m_bakery", { id: "m_canal", line: "minute", text: "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.", when: { type: "canal", n: 3 } }],
-  ["m_lighthouse", { id: "m_high_bridge", line: "minute", text: "Les bateaux doivent passer : trace un pont haut au-dessus de l'eau.", when: { type: "highBridge", n: 1 } }],
-  ...after("lune", "sur la Lune rousse", "d'Océane"),
-  ...after("oceane", "sur Océane", "de la Lune rousse"),
-];
-
-/** The quests that only the town transport needs: absent when `settings.townTransport` is off. */
-const TRANSPORT_QUESTS = ["m_high_bridge"];
-
-/** `quest` put in the chain just after `after`. */
-function insert(objectives: ObjectiveDef[], [after, quest]: (typeof QUESTS)[number]): ObjectiveDef[] {
+/** `quest` put in the chain just after `after`; nothing when the rules have no such objective. */
+function insert(objectives: ObjectiveDef[], { after, transport: _, ...quest }: IsoQuest): ObjectiveDef[] {
   return objectives.flatMap((o) => o.id !== after ? [o] : [{ ...o, next: quest.id }, { ...quest, ...(o.next ? { next: o.next } : {}) }]);
 }
 
 const land = (rules: Rules): Rules => {
   const transport = rules.settings.townTransport === true;
   const base = shorterGame(withHandHelp(livelyRules(rules)));
-  const quests = transport ? QUESTS : QUESTS.filter(([, q]) => !TRANSPORT_QUESTS.includes(q.id));
-  return { ...base, objectives: quests.reduce(insert, rules.objectives), unlocks: transport ? base.unlocks : base.unlocks.filter((u) => !u.effects.towns), planets: withLandings(rules).planets, settings: { ...withHandHelp(livelyRules(rules)).settings, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } };
+  // high bridges, canals, the viaduct and the water quests: iso-config/game-rules, `settings.isoGame`
+  const { isoGame, ...settings } = withHandHelp(livelyRules(rules)).settings;
+  const { quests = [], ...works } = isoGame ?? {};
+  const wanted = transport ? quests : quests.filter((q) => !q.transport);
+  return { ...base, objectives: wanted.reduce(insert, rules.objectives), unlocks: transport ? base.unlocks : base.unlocks.filter((u) => !u.effects.towns), planets: withLandings(rules).planets, settings: { ...settings, ...works } };
 };
 
 /** The words that differ on this screen: the path is chosen in its bar. */
