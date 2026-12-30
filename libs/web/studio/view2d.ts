@@ -12,6 +12,7 @@ import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { type AssetImages, drawSprites, type DrawView, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../asset/assetStack.ts";
 import { h } from "../dom.ts";
+import { dragZoom, sizeCanvas } from "../view/canvas.ts";
 
 export class BuildingView2d {
   readonly el: HTMLElement;
@@ -92,8 +93,7 @@ export class BuildingView2d {
   }
 
   private draw(): void {
-    const dpr = devicePixelRatio || 1, w = this.el.clientWidth, hgt = this.el.clientHeight;
-    this.canvas.width = Math.round(w * dpr), this.canvas.height = Math.round(hgt * dpr);
+    const w = this.el.clientWidth, hgt = this.el.clientHeight, dpr = sizeCanvas(this.canvas, w, hgt);
     const c = this.canvas.getContext("2d")!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (this.scene) return this.scene(c, this.view);
@@ -105,21 +105,8 @@ export class BuildingView2d {
   }
 
   private bind(onPick: (tile: string, at: { x: number; y: number }) => void): void {
-    let from: { x: number; y: number; moved: boolean } | null = null;
     const el = this.canvas;
-    el.addEventListener("pointerdown", (e) => (el.setPointerCapture(e.pointerId), from = { x: e.clientX, y: e.clientY, moved: false }));
-    el.addEventListener("pointermove", (e) => {
-      if (!from) return;
-      const dx = e.clientX - from.x, dy = e.clientY - from.y;
-      if (!from.moved && Math.hypot(dx, dy) < 4) return;
-      this.view.x += dx, this.view.y += dy;
-      from = { x: e.clientX, y: e.clientY, moved: true };
-      this.redraw();
-    });
-    el.addEventListener("pointerup", (e) => {
-      const click = from && !from.moved;
-      from = null;
-      if (!click) return;
+    const click = (e: PointerEvent) => {
       const x = e.offsetX, y = e.offsetY, hit = spriteAt(this.images(), this.sprites, this.view, x, y);
       const cell = hit ? this.cells[hit.stack] : this.cells.find((q) => {
         this.outline(el.getContext("2d")!, q);
@@ -127,12 +114,7 @@ export class BuildingView2d {
         return el.getContext("2d")!.isPointInPath(x * dpr, y * dpr);
       });
       if (cell) onPick(cell.tile, cell);
-    });
-    el.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const v = this.view, scale = Math.min(6, Math.max(0.15, v.scale * Math.exp(-e.deltaY * 0.0012))), k = scale / v.scale;
-      this.view = { x: e.offsetX - (e.offsetX - v.x) * k, y: e.offsetY - (e.offsetY - v.y) * k, scale };
-      this.redraw();
-    }, { passive: false });
+    };
+    dragZoom(el, () => this.view, { min: 0.15, max: 6, redraw: () => this.redraw(), click });
   }
 }

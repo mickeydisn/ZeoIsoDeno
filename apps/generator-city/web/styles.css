@@ -38,19 +38,6 @@
   font-size: 12px;
   margin: 6px 0 0;
 }
-code {
-  font-family: var(--mono);
-  font-size: 11px;
-  background: var(--surface-2);
-  padding: 0 4px;
-  border-radius: 4px;
-}
-.ico-btn {
-  min-height: 24px;
-  height: 24px;
-  padding: 0 7px;
-  font-size: 12px;
-}
 
 /* Section colour key: <i class="k k-mainRoad"></i> */
 .k {
@@ -225,10 +212,6 @@ code {
   padding-top: 10px;
   border-bottom: 1px solid var(--line);
 }
-.insp-head textarea {
-  width: 100%;
-  resize: vertical;
-}
 .changed-mark {
   display: inline-block;
   width: 3px;
@@ -264,29 +247,9 @@ code {
   gap: 3px 8px;
   align-items: center;
 }
-.frow {
-  display: contents;
-}
-.frow > label {
-  font-size: 12px;
-  color: var(--muted);
-  padding-left: 6px;
-  border-left: 3px solid transparent;
-  cursor: help;
-}
-.frow.is-changed > label {
-  border-left-color: var(--accent);
-  color: var(--text);
-}
 .frow.is-unused > label {
   opacity: .5;
   text-decoration: line-through dotted;
-}
-.fctl {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
 }
 .fctl input[type="number"] {
   width: 90px;
@@ -303,13 +266,6 @@ code {
 .fctl .check {
   min-height: 26px;
   font-size: 12px;
-}
-.frow .reset {
-  visibility: hidden;
-  margin-left: auto;
-}
-.frow.is-changed .reset {
-  visibility: visible;
 }
 .fields .help {
   grid-column: 1 / -1;
@@ -356,13 +312,6 @@ code {
   height: 26px;
 }
 
-.problems {
-  border: 1px solid var(--warn);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 12px;
-  color: var(--warn);
-}
 .problems ul {
   margin: 4px 0 0;
   padding-left: 18px;

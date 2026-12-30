@@ -15,6 +15,7 @@
  *  - in-memory sheets (debug API) are listed first.
  * Rows are not listed: the stage shows them.
  */
+import { folder as folderEl } from "../../../../libs/web/ui/folderList.ts";
 import { h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { animIcon } from "../../../../libs/web/icons.ts";
 import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
@@ -187,29 +188,16 @@ export class GroupMenuView {
   private folderNode(folder: MenuFolder): HTMLDetailsElement {
     const key = folder.config || "(in memory)";
     const exported = folder.groups.filter((g) => g.name !== NOT_USED).length;
-    const details = h(
-      "details",
-      {
-        class: "folder disclose" + (folder.live ? " is-current" : ""),
-        dataset: { folder: key },
-      },
-      h(
-        "summary",
-        { attrs: { title: folder.title } },
-        folder.label,
-        folder.live && this.ctx.isDirty() &&
-          h("span", { class: "dirty-dot", title: "Not saved" }),
-        h("span", { class: "count" }, exported),
-      ),
-      h(
-        "div",
-        { class: "folder-items" },
-        ...folder.groups.map((g) => this.itemNode(folder, g)),
-      ),
-    );
-    // Closed by default; only the current config's folder is open (or what the user chose).
-    details.open = (this.toggled.get(key) ?? false) || folder.live;
-    return details;
+    return folderEl({
+      key,
+      class: "folder disclose" + (folder.live ? " is-current" : ""),
+      tip: folder.title,
+      title: [folder.label, folder.live && this.ctx.isDirty() && h("span", { class: "dirty-dot", title: "Not saved" })],
+      count: exported,
+      items: folder.groups.map((g) => this.itemNode(folder, g)),
+      // Closed by default; only the current config's folder is open (or what the user chose).
+      open: (this.toggled.get(key) ?? false) || folder.live,
+    });
   }
 
   private itemNode(folder: MenuFolder, group: MenuGroup): HTMLButtonElement {

@@ -11,7 +11,7 @@ import { FAMILIES, familyOf, type QuarterName } from "@iso-engine/generator/buil
 import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
 import { type ConfigUse, exampleOrder } from "@iso-engine/registry/saveBuildings.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { badge, button, number } from "../../../../libs/web/studio/controls.ts";
+import { badge, button, number } from "../../../../libs/web/ui/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 import { BuildingView2d } from "../../../../libs/web/studio/view2d.ts";
 import { type Action, allPlaces, type PlaceRef, type PlanStep, presetActions, runPlace, wordsOf } from "./actions.ts";

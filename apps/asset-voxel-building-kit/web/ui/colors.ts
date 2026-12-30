@@ -4,7 +4,8 @@ import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archety
 import { MAX_SCHEMES } from "@iso-engine/generator/voxelBuilding/conf.ts";
 import type { KitConf, LookColor } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { askName, button, help, section, swatches } from "../../../../libs/web/studio/controls.ts";
+import { button, help, section, swatches } from "../../../../libs/web/ui/controls.ts";
+import { askName } from "../../../../libs/web/ui/dialogs.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 
 type S = Studio<KitConf>;

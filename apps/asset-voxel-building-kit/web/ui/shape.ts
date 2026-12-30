@@ -3,7 +3,7 @@
 import { type EnvField, getParam, kitFields, setParam } from "@iso-engine/generator/voxelBuilding/model/fields.ts";
 import type { KitConf, ParamValue } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { button, help, section, select } from "../../../../libs/web/studio/controls.ts";
+import { button, help, section, select } from "../../../../libs/web/ui/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 import { roles } from "./colors.ts";
 

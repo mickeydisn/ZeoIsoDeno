@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The Grow section of the right panel: the actions of the open building or place, one short line each. A try, not saved. */
 import { h } from "../../../../libs/web/dom.ts";
-import { button, section, select } from "../../../../libs/web/studio/controls.ts";
+import { button, section, select } from "../../../../libs/web/ui/controls.ts";
 import type { Builder } from "./builder.ts";
 
 /** A word of a place in plain words: "reedhall.head" is "Reedhall (head)", "way" is "Path". */

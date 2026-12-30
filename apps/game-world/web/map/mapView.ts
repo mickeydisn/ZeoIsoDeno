@@ -1,4 +1,5 @@
 /** The map on its canvas: drag, wheel, pinch, keys, and one drawing per frame when something changed. */
+import { sizeCanvas } from "../../../../libs/web/view/canvas.ts";
 import { type Camera, fit, type Size, toScreen, toWorld, zoomAt } from "./camera.ts";
 import { drawThings, drawWays, type Look, onPicture } from "./drawThings.ts";
 import { picturesStamp } from "../../../../libs/web/gameUi/buildPictures.ts";
@@ -31,11 +32,10 @@ export class MapView {
   }
 
   private resize(): void {
-    const { clientWidth: w, clientHeight: h } = this.canvas, ratio = Math.min(2, devicePixelRatio || 1);
+    const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
     this.size = { w, h };
-    this.canvas.width = Math.round(w * ratio);
-    this.canvas.height = Math.round(h * ratio);
+    sizeCanvas(this.canvas, w, h, 2);
     this.redraw();
   }
 

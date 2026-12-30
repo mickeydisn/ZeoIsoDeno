@@ -6,7 +6,7 @@ import { kitPreview } from "@iso-engine/generator/building/assemble/preview.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { drawStackThumb } from "../../../../libs/web/asset/assetStack.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { button, number } from "../../../../libs/web/studio/controls.ts";
+import { button, number } from "../../../../libs/web/ui/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 import { BuildingView2d } from "../../../../libs/web/studio/view2d.ts";
 

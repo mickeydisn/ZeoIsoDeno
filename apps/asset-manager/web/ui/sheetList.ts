@@ -4,6 +4,7 @@
  * with how the configs use it. An animation folder (the Row Composer's export
  * of an animation group) is one item, with the animation icon.
  */
+import { folder } from "../../../../libs/web/ui/folderList.ts";
 import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { gameBadges, GameFilter } from "../../../../libs/web/gameFilter.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
@@ -83,14 +84,14 @@ export class SheetListView {
     }
 
     const section = (key: string, title: string, list: SheetItem[], body: HTMLElement[], cls = "") => {
-      const details = h(
-        "details",
-        { class: `folder disclose${cls}`, dataset: { folder: key } },
-        h("summary", null, title, h("span", { class: "count" }, list.length)),
-        h("div", { class: "folder-items" }, ...body),
-      );
-      details.open = (this.toggled.get(key) ?? false) || list.some((i) => i.path === state.selected);
-      return details;
+      return folder({
+        key,
+        class: `folder disclose${cls}`,
+        title: [title],
+        count: list.length,
+        items: body,
+        open: (this.toggled.get(key) ?? false) || list.some((i) => i.path === state.selected),
+      });
     };
     const nodes = ASSET_KINDS.flatMap(({ id, label }) => {
       const subs = [...kinds.get(id) ?? []].sort(([a], [b]) => a.localeCompare(b));

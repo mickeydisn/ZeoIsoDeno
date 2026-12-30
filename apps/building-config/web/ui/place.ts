@@ -6,6 +6,7 @@
 import { h } from "../../../../libs/web/dom.ts";
 import type { PlanStep } from "./actions.ts";
 import { faceOf, type Frame, frameOf, renderFaces, tileAt } from "./placeDraw.ts";
+import { dragZoom, sizeCanvas } from "../../../../libs/web/view/canvas.ts";
 
 interface Picture {
   frame: Frame;
@@ -55,8 +56,7 @@ export class PlaceView {
   }
 
   private draw(): void {
-    const dpr = devicePixelRatio || 1, w = this.el.clientWidth, hgt = this.el.clientHeight;
-    this.canvas.width = Math.round(w * dpr), this.canvas.height = Math.round(hgt * dpr);
+    const w = this.el.clientWidth, hgt = this.el.clientHeight, dpr = sizeCanvas(this.canvas, w, hgt);
     const c = this.canvas.getContext("2d")!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = "#1d1f24";
@@ -75,31 +75,13 @@ export class PlaceView {
   }
 
   private bind(): void {
-    let from: { x: number; y: number; moved: boolean } | null = null;
-    const el = this.canvas;
-    el.addEventListener("pointerdown", (e) => (el.setPointerCapture(e.pointerId), from = { x: e.clientX, y: e.clientY, moved: false }));
-    el.addEventListener("pointermove", (e) => {
-      if (!from) return;
-      const dx = e.clientX - from.x, dy = e.clientY - from.y;
-      if (!from.moved && Math.hypot(dx, dy) < 4) return;
-      this.view.x += dx, this.view.y += dy;
-      from = { x: e.clientX, y: e.clientY, moved: true };
-      this.redraw();
-    });
-    el.addEventListener("pointerup", (e) => {
-      const click = from && !from.moved;
-      from = null;
+    const click = (e: PointerEvent) => {
       const step = this.steps[this.index];
-      if (!click || !step) return;
+      if (!step) return;
       const v = this.view;
       const [x, y] = tileAt(this.picture(step).frame, (e.offsetX - v.x) / v.scale, (e.offsetY - v.y) / v.scale);
       this.onPick(x, y);
-    });
-    el.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const v = this.view, scale = Math.min(8, Math.max(0.1, v.scale * Math.exp(-e.deltaY * 0.0012))), k = scale / v.scale;
-      this.view = { x: e.offsetX - (e.offsetX - v.x) * k, y: e.offsetY - (e.offsetY - v.y) * k, scale };
-      this.redraw();
-    }, { passive: false });
+    };
+    dragZoom(this.canvas, () => this.view, { min: 0.1, max: 8, redraw: () => this.redraw(), click });
   }
 }

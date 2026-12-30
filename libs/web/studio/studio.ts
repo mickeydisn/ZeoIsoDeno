@@ -6,6 +6,7 @@
  *
  * A tool gives a `Tool`: what its files are, and what to draw. The page is `<tool>/#<name>/<part>`.
  */
+import { folder } from "../ui/folderList.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
@@ -17,7 +18,8 @@ import { configClient } from "../configClient.ts";
 import { h, isTyping, readLocal, writeLocal } from "../dom.ts";
 import { JsonHistory } from "../history.ts";
 import { fetchJson, jsonBody } from "../http.ts";
-import { askName, askSure, badge, type BadgeKind, button, section, swatches } from "./controls.ts";
+import { badge, type BadgeKind, button, section, swatches } from "../ui/controls.ts";
+import { askName, askSure } from "../ui/dialogs.ts";
 import { buildingSteps, type StepId } from "./steps.ts";
 import { editorPage } from "../editorPage.ts";
 
@@ -359,16 +361,20 @@ export class Studio<T extends object> {
     const shut = (this.prefs.shut ?? {}) as Record<string, boolean>;
     const top = this.list.parentElement?.scrollTop ?? 0;
     this.list.replaceChildren(...[...groups].sort(([a], [b]) => order(a) - order(b) || (a < b ? -1 : 1)).map(([g, names]) => {
-      const el = h("details", { class: `folder disclose${g === mine ? " is-current" : ""}`, open: !!this.query || (shut[g] === undefined ? g === mine || groups.size < 8 : !shut[g]) },
-        h("summary", null, g, h("span", { class: "count" }, names.length)),
-        h("div", { class: "folder-items" }, ...names.map((n) => {
+      const el = folder({
+        class: `folder disclose${g === mine ? " is-current" : ""}`,
+        open: !!this.query || (shut[g] === undefined ? g === mine || groups.size < 8 : !shut[g]),
+        title: [g],
+        count: names.length,
+        items: names.map((n) => {
           const conf = this.docs.get(n)!.conf, b = tool.badge(n, conf), parts = tool.parts?.(n, conf) ?? [];
           const row = h("button", { type: "button", class: `menu-item${n === this.current || parts.some((p) => p.name === this.current) ? " is-active" : ""}`, title: n, dataset: { name: n } },
             h("span", { class: "name" }, tool.label?.(n, conf) ?? n), this.dirty(n) && h("span", { class: "dirty-dot", title: "Unsaved changes" }), badge(b.label, b.kind, b.title));
           if (parts.length < 2) return row;
           return h("div", { class: "st-kit" }, row, h("div", { class: "st-parts" }, ...parts.map((p) =>
             h("button", { type: "button", class: (p.name ?? n) === this.current && p.part === this.part ? "is-active" : "", title: `${n}, colours: ${p.label}`, dataset: { name: p.name ?? n, part: p.part } }, swatches(p.colors.slice(0, 4)), p.label))));
-        })));
+        }),
+      });
       el.querySelector("summary")!.addEventListener("click", () => this.setPrefs({ shut: { ...shut, [g]: el.open } }));
       return el;
     }));

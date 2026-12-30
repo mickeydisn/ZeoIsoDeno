@@ -9,7 +9,7 @@ import { pieceInfo, showTurn } from "@iso-engine/generator/building/assemble/pie
 import { kitPreview } from "@iso-engine/generator/building/assemble/preview.ts";
 import type { BuildingView3d } from "../../../../libs/3d/buildingView.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { button, number, segmented } from "../../../../libs/web/studio/controls.ts";
+import { button, number, segmented } from "../../../../libs/web/ui/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 import { openColors } from "./colors.ts";
 

@@ -12,7 +12,7 @@
  * the focus and the cursor stay.
  */
 import { h } from "../../../../libs/web/dom.ts";
-import { help, section } from "../../../../libs/web/studio/controls.ts";
+import { help, section } from "../../../../libs/web/ui/controls.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
 import { ENV_STYLES } from "@iso-engine/asset/voxelEnv/conf.ts";
 import {

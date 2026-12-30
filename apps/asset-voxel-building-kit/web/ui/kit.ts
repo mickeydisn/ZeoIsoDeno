@@ -4,7 +4,7 @@ import { BUILDING_ARCHETYPES, buildingArchetypeIds } from "@iso-engine/generator
 import type { KitConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { colorSets, kit2dName } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { field, help, link, note, section, select, text } from "../../../../libs/web/studio/controls.ts";
+import { field, help, link, note, section, select, text } from "../../../../libs/web/ui/controls.ts";
 import { stepHref } from "../../../../libs/web/studio/steps.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 

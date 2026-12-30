@@ -8,7 +8,7 @@ import type { TileAsset } from "@iso-engine/generator/building/types.ts";
 import { AssetPicker } from "../../../../libs/web/asset/assetPicker.ts";
 import { drawStackThumb } from "../../../../libs/web/asset/assetStack.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { button, check, field, help, link, note, number, row, section, segmented, select, slider, text } from "../../../../libs/web/studio/controls.ts";
+import { button, check, field, help, link, note, number, row, section, segmented, select, slider, text } from "../../../../libs/web/ui/controls.ts";
 import { stepHref } from "../../../../libs/web/studio/steps.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 import { openPiece } from "./stage.ts";

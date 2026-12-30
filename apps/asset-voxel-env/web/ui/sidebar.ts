@@ -4,6 +4,7 @@
  * archetypes inside, their models; the model shown opens its sheets under it,
  * each with a box: on or off in the game. A dirty dot marks unsaved changes.
  */
+import { folder } from "../../../../libs/web/ui/folderList.ts";
 import { exportLink } from "../../../../libs/web/exportPanel.ts";
 import { h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { gameBadges } from "../../../../libs/web/gameFilter.ts";
@@ -54,29 +55,17 @@ export class Sidebar {
         this.shownKind = kind;
         this.open.set(kind, true);
       }
-      const details = h(
-        "details",
-        {
-          class: `folder${current ? " is-current" : ""}`,
-          dataset: { folder: kind },
-        },
-        h(
-          "summary",
-          null,
-          h("span", { class: "name" }, kind),
-          h("span", { class: "count" }, String(models.length)),
-        ),
-        h(
-          "div",
-          { class: "folder-items" },
-          ...archetypes.flatMap((a) => [
-            h("div", { class: "venv-arch" }, a.name),
-            ...a.models.flatMap((m) => this.model(m, m === shown)),
-          ]),
-        ),
-      );
-      details.open = this.open.get(kind) ?? false;
-      return details;
+      return folder({
+        key: kind,
+        class: `folder${current ? " is-current" : ""}`,
+        title: [h("span", { class: "name" }, kind)],
+        count: models.length,
+        items: archetypes.flatMap((a) => [
+          h("div", { class: "venv-arch" }, a.name),
+          ...a.models.flatMap((m) => this.model(m, m === shown)),
+        ]),
+        open: this.open.get(kind) ?? false,
+      });
     });
     this.root.replaceChildren(...kinds, ...app.codeKinds().map((k) => this.codeFolder(k.kind, k.sheets)));
   }
@@ -86,19 +75,19 @@ export class Sidebar {
     const sel = this.hooks.app.sel, group = sel?.kind === "code" ? sel.group : "";
     const current = sheets.some((s) => s.group === group);
     if (current && this.shownKind !== kind) this.shownKind = kind, this.open.set(kind, true);
-    const details = h(
-      "details",
-      { class: `folder${current ? " is-current" : ""}`, dataset: { folder: kind } },
-      h("summary", null, h("span", { class: "name" }, kind), h("span", { class: "count" }, String(sheets.length))),
-      h("div", { class: "folder-items" }, ...sheets.map((s) => {
+    return folder({
+      key: kind,
+      class: `folder${current ? " is-current" : ""}`,
+      title: [h("span", { class: "name" }, kind)],
+      count: sheets.length,
+      items: sheets.map((s) => {
         const item = h("div", { class: `menu-item${s.group === group ? " is-active" : ""}`, attrs: { title: `${s.group}, drawn by ${s.source}` } }, h("span", { class: "name" }, s.label), gameBadges(["game-iso2"], true));
         item.addEventListener("click", () => this.hooks.select({ kind: "code", group: s.group }));
         if (s.group === group) this.reveal(item);
         return item;
-      })),
-    );
-    details.open = this.open.get(kind) ?? false;
-    return details;
+      }),
+      open: this.open.get(kind) ?? false,
+    });
   }
 
   /** A model, and its sheets when it is the one shown. */
