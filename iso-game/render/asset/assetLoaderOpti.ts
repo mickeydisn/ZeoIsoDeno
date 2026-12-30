@@ -1,6 +1,5 @@
 // Define a compatible canvas type for both Deno and browser
 type CanvasType = OffscreenCanvas; // | import("jsr:@gfx/canvas@0.5.6").Canvas;
-// type ImageType = ImageBitmap; // | import("jsr:@gfx/canvas@0.5.6").Image;
 
 import {
   assetCellName,
@@ -16,7 +15,7 @@ import { colorVariation } from "./assetUtils.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { log } from "@iso-engine/core/log.ts";
 
-export type TypeAsset = {
+type TypeAsset = {
   group: string;
   label: string;
   cimage: OffscreenCanvas;

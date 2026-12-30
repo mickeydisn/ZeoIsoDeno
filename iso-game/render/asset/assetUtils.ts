@@ -1,10 +1,6 @@
 import type { CanvaEffectConf } from "@iso-engine/asset/assetFilter.ts";
 import { applySufixFilter } from "@iso-engine/asset/sufix.ts";
 
-// ------------------------------------------------------------
-// COLOR FILTER FUNCTION
-// ------------------------------------------------------------
-
 /*
 import {
   Canvas,
@@ -20,9 +16,6 @@ type CanvasType = OffscreenCanvas;
 function createCanvas(width: number, height: number) {
   return new OffscreenCanvas(width, height);
 }
-// OffscreenCanvasRenderingContext2D;
-
-// ------------------------
 
 /** The colour variation of `source` (null: nothing to change). The pixel transform is the engine's. */
 export const colorVariation = (
@@ -48,7 +41,6 @@ function __applyInvertColors(imageData: ImageData) {
     pixels[i] = 255 - pixels[i]; // Red
     pixels[i + 1] = 255 - pixels[i + 1]; // Green
     pixels[i + 2] = 255 - pixels[i + 2]; // Blue
-    // Keep alpha channel unchanged
   }
 
   return imageData;
@@ -65,27 +57,22 @@ function __applyDropShadow(
   const shadowData = new Uint8ClampedArray(data);
 
   /*
-  // Function to blend two colors
   function blendColors(topColor: number, bottomColor: number) {
     const alpha = topColor / 255;
     return Math.round(topColor + (bottomColor - topColor) * alpha);
   }
   */
-  // Apply drop shadow
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const index = (y * width + x) * 4;
       const alpha = data[index + 3];
 
-      // Calculate shadow position
       const shadowX = x + shadowOffsetX;
       const shadowY = y + shadowOffsetY;
 
-      // Check if shadow pixel is within bounds
       if (shadowX >= 0 && shadowX < width && shadowY >= 0 && shadowY < height) {
         const shadowIndex = (shadowY * width + shadowX) * 4;
 
-        // Blend shadow color with existing pixel color
         for (let i = 0; i < 3; i++) {
           shadowData[shadowIndex + i] = shadowColor[i];
         }
@@ -94,14 +81,12 @@ function __applyDropShadow(
     }
   }
 
-  // Apply blur to the shadow
   const blurredImageData = __applyBlur(
     data,
     width,
     height,
     shadowBlur,
   );
-  // Merge blurred shadow with original image
   for (let i = 0; i < data.length; i += 4) {
     const shadowAlpha = blurredImageData.data[i + 3];
     const alpha = data[i + 3];
@@ -121,7 +106,6 @@ function __applyBlur(
   height: number,
   blurRadius: number,
 ) {
-  // Gaussian kernel generation function
   function generateGaussianKernel(sigma: number) {
     const size = Math.ceil(sigma * 3) * 2 + 1;
     const kernel = new Array(size);
@@ -138,7 +122,6 @@ function __applyBlur(
       sum += kernel[i];
     }
 
-    // Normalize the kernel
     for (let i = 0; i < size; i++) {
       kernel[i] /= sum;
     }
@@ -146,7 +129,6 @@ function __applyBlur(
     return kernel;
   }
 
-  // Convolution function to apply kernel
   function convolve(
     kernel: number[],
     src: Uint8ClampedArray,
@@ -180,19 +162,14 @@ function __applyBlur(
     }
   }
 
-  // Generate Gaussian kernel
   const kernel = generateGaussianKernel(blurRadius);
 
-  // Clone the original image data
   const blurredData = new Uint8ClampedArray(imageData);
 
-  // Apply horizontal blur
   convolve(kernel, imageData, blurredData, width, height);
 
-  // Apply vertical blur
   convolve(kernel, blurredData, imageData, height, width);
 
   return { data: imageData };
 }
 
-// -------------------------

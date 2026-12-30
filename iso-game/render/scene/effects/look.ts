@@ -4,6 +4,7 @@
  */
 import type { EffectsStrength } from "@iso-game/protocol/sceneMessages.ts";
 import type { SceneMood } from "@iso-game/protocol/scene.ts";
+import { lerp } from "@iso-engine/core/num.ts";
 
 export type Rgb = [number, number, number];
 
@@ -81,8 +82,7 @@ export const sunny = (mood: SceneMood): boolean => mood.hour !== undefined && su
 /** The mist of an hour: it rises before dawn and the sun drinks it. */
 export const mistAt = (hour: number): number => step(4.4, 6, hour) * (1 - step(7.6, 9.6, hour));
 
-const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export function toneAt(hour: number): Tone {
   const h = ((hour % 24) + 24) % 24, i = DAYS.findIndex(([at], k) => h >= at && h < DAYS[k + 1][0]);
@@ -92,8 +92,8 @@ export function toneAt(hour: number): Tone {
     light: mixed(a.light, b.light, t),
     sky: mixed(a.sky, b.sky, t),
     ray: mixed(a.ray, b.ray, t),
-    colour: mix(a.colour, b.colour, t),
-    gold: mix(a.gold, b.gold, t),
+    colour: lerp(a.colour, b.colour, t),
+    gold: lerp(a.gold, b.gold, t),
   };
 }
 
@@ -150,6 +150,6 @@ export function pixelNightLook(mood: SceneMood, strength: EffectsStrength): Look
   return Object.fromEntries((Object.keys(day) as (keyof Look)[]).map((k) => {
     const a = day[k], b = dark[k];
     if (k === "sunTo") return [k, a];
-    return [k, typeof a === "number" ? mix(a, b as number, late) : mixed(a as Rgb, b as Rgb, late)];
+    return [k, typeof a === "number" ? lerp(a, b as number, late) : mixed(a as Rgb, b as Rgb, late)];
   })) as unknown as Look;
 }

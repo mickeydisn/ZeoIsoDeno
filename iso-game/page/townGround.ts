@@ -5,6 +5,8 @@
  * in one earth, with the land's soft join. Pure.
  */
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+import { rgb } from "@iso-engine/asset/isoLife/ground.ts";
+import { key, spot } from "@iso-engine/game/tileKeys.ts";
 
 export type TownKind = "path" | "building" | "garden";
 export interface TownTile {
@@ -44,7 +46,6 @@ const MEADOW = 0x7dad49;
 const FLOOR = /^3d-([a-z0-9]+)_(?:[a-z]+_top_|link_)?(yard|ground|path|way)(?:_|#|$)/;
 const GREEN = /_(plants|trees?|garden|orchard|patch|garth|herbs|palm|thing|shade)(_|-|#|$)/;
 
-const rgb = (c: number): [number, number, number] => [c >> 16 & 255, c >> 8 & 255, c & 255];
 const mix = (a: number, b: number, k: number): [number, number, number] => {
   const to = rgb(b);
   return rgb(a).map((v, i) => Math.round(v + (to[i] - v) * k)) as [number, number, number];
@@ -61,15 +62,13 @@ function pavingOf(t: LayoutTile): string | null {
   return null;
 }
 
-const key = (x: number, y: number): string => `${x},${y}`;
-
 /**
  * The empty tiles the tiles of `town` close round (not reached from outside), by group; with `notches`, those closed on
  * three sides too. `taken`: a tile that is not to be filled.
  */
 export function townHoles(town: ReadonlyMap<string, TownKind>, notches: boolean, taken: (x: number, y: number) => boolean): TownHole[] {
   if (!town.size) return [];
-  const at = [...town.keys()].map((k) => k.split(",").map(Number));
+  const at = [...town.keys()].map(spot);
   const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]);
   const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
   const seen = new Set<string>(), holes: TownHole[] = [];
@@ -101,7 +100,7 @@ export function townHoles(town: ReadonlyMap<string, TownKind>, notches: boolean,
   }
   if (!notches) return holes;
   for (const k of outside) {
-    const [x, y] = k.split(",").map(Number), along = SIDES.flatMap(([a, b]) => town.get(key(x + a, y + b)) ?? []);
+    const [x, y] = spot(k), along = SIDES.flatMap(([a, b]) => town.get(key(x + a, y + b)) ?? []);
     if (along.length >= 3) add([{ x, y }], along);
   }
   return holes;

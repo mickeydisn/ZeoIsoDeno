@@ -2,7 +2,7 @@
 import type { SceneLight, SceneSprite } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, type Moving, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 
-export interface BeamLight extends SceneLight {
+interface BeamLight extends SceneLight {
   /** Its sprite is on its way. */
   moves: boolean;
 }

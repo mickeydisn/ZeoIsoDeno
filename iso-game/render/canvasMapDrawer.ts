@@ -32,7 +32,6 @@ import { SpriteAnimator } from "@iso-game/render/anim/spriteAnimator.ts";
 import { PLAYER_ANIM_CONF } from "@iso-game/render/anim/animConf.ts";
 import { log } from "@iso-engine/core/log.ts";
 
-// --- Main Drawer Class ---
 export class CanvasMapDrawers {
   _ctx: TGameHandlerContext;
   _drawCtx: DrawContext;
@@ -55,7 +54,6 @@ export class CanvasMapDrawers {
     this._ctx = _ctx;
     this.world = _ctx.services.world;
 
-    // Use mapGridSize instead of mapGridSize
     const drawConf: IsoConfig = {
       ...DEFAULT_ISO_CONFIG,
       ...conf,
@@ -93,8 +91,6 @@ export class CanvasMapDrawers {
     this.frameSubCount = 0;
     this.frameCount = 0;
 
-    // -------------------------
-
     this._drawCtx = {
       handler: _ctx.handler,
       isomer: isomer,
@@ -114,8 +110,6 @@ export class CanvasMapDrawers {
 
     log.debug("=== GameContext- Init");
   }
-
-  // --------------------------------------
 
   drawUpdate(
     centreX: number,
@@ -182,8 +176,6 @@ export class CanvasMapDrawers {
         sprites.flush(size - x - 1, size - y - 1);
       }
     }
-
-    // Draw grid overlay to show tile boundaries
 
     drawHoverOverlay(this._drawCtx);
   }

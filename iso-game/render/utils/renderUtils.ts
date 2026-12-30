@@ -1,9 +1,4 @@
-export type TypeDirection = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
-
-export type Point2D = {
-  x: number;
-  y: number;
-};
+type TypeDirection = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
 export class directionVector {
   x: number;
@@ -48,38 +43,4 @@ export class directionVector {
       y: x != 0 ? y * speed * .70 : y * speed,
     };
   };
-}
-
-export class isoFloatPoint {
-  fix: {
-    x: number;
-    y: number;
-  };
-  float: {
-    x: number;
-    y: number;
-  };
-  constructor(x: number, y: number) {
-    this.fix = { x: Math.round(x), y: Math.round(x) };
-    this.float = { x: x, y: y };
-  }
-
-  setFix(x: number, y: number) {
-    this.fix = { x: Math.round(x), y: Math.round(x) };
-    this.float = { x: x, y: y };
-  }
-
-  getOff() {
-    return {
-      x: this.fix.x - this.float.x,
-      y: this.fix.y - this.float.y,
-    };
-  }
-
-  getDirectionOff(direction: TypeDirection) {
-    return {
-      x: this.float.x - this.fix.x,
-      y: this.float.y - this.fix.y,
-    };
-  }
 }

@@ -1,0 +1,46 @@
+/** What shines, what is explored, and the town totem when it changes its look. */
+import type { SceneLight, SceneMood } from "../../../../../iso-game/protocol/scene.ts";
+import type { GameState, Rules } from "../../../../../libs/engine/game/types.ts";
+import { isTownTotem, totemLook } from "../../../../../libs/engine/game/totem.ts";
+import type { Effects } from "./effects.ts";
+import { boxOf } from "./marks.ts";
+
+/** The lit pool of a lamp, part of the reach of its light in the rules. */
+const POOL = 0.3;
+/** Tiles of a side of the areas asked to the fog, and how many on each side of the player's own. */
+export const AREA = 16, AREAS = 14;
+
+export function lampLights(s: GameState, rules: Rules): SceneLight[] {
+  return s.placed.flatMap((p) => {
+    const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
+    if (!light) return [];
+    const lit = { r: light.radius * POOL, ...(light.color ? { color: light.color } : {}) };
+    return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
+  });
+}
+
+/** The areas known round the player's own, at (cx, cy) the first of them; undefined: all are. */
+export function explored(cx: number, cy: number, seen: (x: number, y: number) => boolean): SceneMood["explored"] {
+  const n = 2 * AREAS + 1;
+  let areas = "";
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) areas += seen((cx + i + 0.5) * AREA, (cy + j + 0.5) * AREA) ? "1" : "0";
+  return areas.includes("0") ? { size: AREA, cx, cy, n, areas } : undefined;
+}
+
+export class TotemRise {
+  /** The town totem last seen and its look. */
+  private totemKey = "";
+
+  constructor(private effects: Effects) {}
+
+  /** The town totem changed its look in play: dust and stars, as for what rises. The first look seen is not a change. */
+  look(s: GameState, rules: Rules): void {
+    const totem = s.placed.find((p) => p.built && isTownTotem(rules.builds.find((d) => d.id === p.build)));
+    const look = totem && totemLook(s, rules), key = look ? `${totem!.id}:${look.stage}:${look.signs.map((x) => x.id)}` : "";
+    if (totem && this.totemKey && this.totemKey !== key && this.totemKey.startsWith(`${totem.id}:`)) {
+      const b = boxOf(totem.cells), x = b.x + Math.floor(b.w / 2), y = b.y + Math.floor(b.h / 2);
+      this.effects.puff("dust", x, y, 1), this.effects.puff("star", x, y, 4);
+    }
+    this.totemKey = key;
+  }
+}

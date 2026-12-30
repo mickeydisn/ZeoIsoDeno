@@ -63,9 +63,7 @@ export const drawAsset = (
         new Point(x + off.x, y + off.y, lvl),
       );
       const scale = _ctx.conf.mapGridTileScale;
-      // Use named constants for offsets
       _ctx.canvasCtx.save();
-      // this.canvasCtx.globalAlpha = 0.5;
       const whole = _ctx.assetLoader.placeOf(keySelect);
       if (whole) {
         // the middle of its footprint, at the same px per tile as the cells

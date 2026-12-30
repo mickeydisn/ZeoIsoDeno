@@ -6,11 +6,10 @@
 import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
 import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
-import { CANAL_WIDTHS, WaysTool } from "./waysTool.ts";
+import { WaysTool } from "./waysTool.ts";
 import { brushMax, groundItem } from "../../../../../libs/engine/game/terraform.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
-import { say } from "../../../../../libs/engine/game/rules.ts";
-import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { PathKind } from "../../../../../libs/engine/game/types.ts";
 import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
 import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
 import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
@@ -30,19 +29,14 @@ import { IsoHud } from "../ui/isoHud.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
 import { monoMarks } from "./monoMarks.ts";
-import { trainAt } from "./network/monoTrains.ts";
-import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
-import { stationPoint } from "./network/trainLines.ts";
-import type { MonoState } from "./network/mono.ts";
-import { monoGround } from "../../../../../libs/engine/game/mono/look.ts";
-import { stationCells } from "../../../../../libs/engine/game/mono/net.ts";
-import type { HandButton, ShellHost } from "../ui/types.ts";
+import type { ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
 import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
+import { listenBrush, listenChoice, listenFlag, listenMono, listenStation } from "./gameListeners.ts";
+import { editButtons, handButtons, highRefused, monoButtons, wayButtons } from "./handButtons.ts";
 import type { SceneIso } from "./sceneIso.ts";
 import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
-import { unlockOf } from "../../../../../libs/engine/game/rulesLookup.ts";
 import { GROUND_TOOLS, type GroundTool } from "../../../../../libs/engine/game/toolKinds.ts";
 
 /** Tiles from the player where a building that grows is still heard. */
@@ -57,14 +51,6 @@ export interface GameIsoParts {
   worldId: () => string;
   effects: NiceEffects;
 }
-
-/** Why no high bridge can be made yet, or nothing. */
-const highRefused = (s: GameState, rules: Rules): string => {
-  const needs = rules.settings.highBridge?.needs;
-  return needs && !s.unlocks.includes(needs) ? say(rules, "bridge_high_needs", { need: unlockOf(rules, needs)?.name ?? needs }) : "";
-};
-
-const BEND_NAMES = { hand: "À la main", one: "Coude", other: "Autre coude" };
 
 /** The streets of several tiles come with a later age: one tile until the iso page has their buttons. */
 const ONE_TILE = { width: 1, grow: { on: true, set: () => {} }, show: () => {} };
@@ -151,7 +137,7 @@ export class GameIso extends PlayController {
     this.view.ground = (tool, tiles, s, level, keep) => scene.gradedLand.view.ground!(tool, tiles, s, level, keep);
     route.ground.show = (b) => scene.brush(b);
     route.ground.onLaid = (line) => route.onLaid(line);
-    this.listenBrush(canvas);
+    listenBrush(this, route, canvas);
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     this.view.tradeAt = (id) => scene.gradedLand.view.tradeAt!(id);
@@ -185,10 +171,10 @@ export class GameIso extends PlayController {
       return Math.max(-0.85, Math.min(0.85, (there - here) / Math.max(300, canvas.clientWidth / 2)));
     };
     sound.high = () => Math.max(0, Math.min(0.8, (1 - client.camera.view.zoom) * 1.2));
-    this.listenFlag(canvas);
-    this.listenStation(canvas);
-    this.listenMono(canvas);
-    this.listenChoice(canvas);
+    listenFlag(scene, canvas);
+    listenStation(this, scene, canvas);
+    listenMono(this, scene, canvas);
+    listenChoice(scene, canvas);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
     // hands empty, the key that turns a building turns the view (with Shift, the other way)
@@ -234,117 +220,11 @@ export class GameIso extends PlayController {
     });
   }
 
-  /** While the player chooses what to take down, the building answers to the pointer by its pieces: nothing else hears it. */
-  private listenChoice(canvas: HTMLElement): void {
-    const { choice } = this.scene as SceneIso;
-    const unitAt = (e: PointerEvent): number | null => {
-      const at = choice.id === null ? null : (this.scene as SceneIso).pieceAt(choice.id, e.clientX, e.clientY);
-      return at && choice.unitAt(at.x, at.y);
-    };
-    canvas.addEventListener("pointermove", (e) => choice.picking && e.pointerType !== "touch" && choice.hover(unitAt(e)), { capture: true });
-    canvas.addEventListener("pointerleave", () => choice.hover(null));
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!choice.picking || e.button !== 0) return;
-      const unit = unitAt(e);
-      // beside the building: the game hears it as always
-      if (unit === null) return;
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      choice.hover(unit);
-      choice.toggle(unit);
-    }, { capture: true });
-  }
-
-  /** While a flag is in hand, the next click on the map puts it there, and Escape puts it back: nothing else hears them. */
-  private listenFlag(canvas: HTMLElement): void {
-    const scene = this.scene as SceneIso, { flag } = scene;
-    canvas.addEventListener("pointermove", (e) => {
-      if (flag.waiting !== null && e.pointerType !== "touch") flag.over = scene.tileAt(e.clientX, e.clientY);
-    }, { capture: true });
-    canvas.addEventListener("pointerdown", (e) => {
-      const at = flag.waiting !== null && e.button === 0 ? scene.tileAt(e.clientX, e.clientY) : null;
-      if (!at) return;
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      flag.put(at);
-    }, { capture: true });
-    addEventListener("keydown", (e) => {
-      if (flag.waiting === null || (e as KeyboardEvent).key !== "Escape") return;
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      flag.drop();
-    }, { capture: true });
-  }
-
-  /** While a station is in hand: the pointer carries it, R turns it, a click builds it, Escape or right click puts it away. */
-  private listenStation(canvas: HTMLElement): void {
-    const scene = this.scene as SceneIso, { station } = scene;
-    station.taken = () => this.hand.set(null);
-    station.told = (text) => this.screen.hud.message(text, "info");
-    station.send = (a) => {
-      const no = this.act(a).find((e) => e.type === "refused");
-      return no?.type === "refused" ? no.text : "";
-    };
-    const stop = (e: Event) => (e.stopImmediatePropagation(), e.preventDefault());
-    canvas.addEventListener("pointermove", (e) => {
-      if (station.waiting && e.pointerType !== "touch") station.over = scene.tileAt(e.clientX, e.clientY);
-    }, { capture: true });
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!station.waiting || e.button === 1) return;
-      stop(e);
-      const at = scene.tileAt(e.clientX, e.clientY), s = this.session?.state;
-      if (e.button !== 0) station.drop();
-      else if (at && s && this.rules) station.over = at, station.put(s, this.rules, scene.gradedLand.view, at);
-    }, { capture: true });
-    addEventListener("keydown", (event) => {
-      const e = event as KeyboardEvent;
-      if (!station.waiting || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement) return;
-      if (e.key === "Escape") stop(e), station.drop();
-      else if (actionOf(liveKeys(), e) === "tourner") stop(e), station.rotate();
-    }, { capture: true });
-  }
-
-  /**
-   * A click with empty hands on a train or a depot opens the trains; on a station, the window of its quarter, or the
-   * station in the window of the trains while that one is open.
-   */
-  private listenMono(canvas: HTMLElement): void {
-    (this.scene as SceneIso).trainsShown = () => this.isoHud?.trainsShown() ?? null;
-    let down: { x: number; y: number } | null = null;
-    // after listenStation: the click that builds a station never comes here
-    canvas.addEventListener("pointerdown", (e) => down = e.button === 0 && !this.hand.tool ? { x: e.clientX, y: e.clientY } : null);
-    canvas.addEventListener("pointerup", (e) => {
-      const from = down, s = this.session?.state as MonoState | undefined, hud = this.isoHud;
-      down = null;
-      if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8 || this.hand.tool || this.scene.mode !== "player" || !s?.mono || !hud) return;
-      const box = canvas.getBoundingClientRect(), level = monoGround(s, this.view);
-      const mx = e.clientX - box.left, my = e.clientY - box.top, shown = !!hud.trainsShown(), mono = s.mono;
-      const tile = this.aim.tile;
-      let st = tile && mono.stations.find((q) => stationCells(q.kind, q.x, q.y, q.turn).some((c) => c.x === tile.x && c.y === tile.y));
-      // its badge over the map, at the height of the rails: what one sees from far
-      if (shown) {
-        st = mono.stations.find((q) => {
-          if (q.kind === "depot" || q.with !== undefined) return false;
-          const p = stationPoint(mono, q.id)!, at = this.client.screenOf(p.x, p.y, (p.z - level(Math.floor(p.x), Math.floor(p.y))) * LEVEL_PX);
-          return Math.hypot(at.sx - mx, at.sy - my) <= 14;
-        }) ?? st;
-      }
-      const id = st && st.kind !== "depot" ? st.with ?? st.id : undefined;
-      if (id !== undefined && hud.pickStation(id)) return;
-      const train = trainAt(mono, level, (x, y, up) => this.client.screenOf(x, y, up), mx, my);
-      if (train !== null) return hud.openTrains({ train });
-      if (!st) return;
-      if (st.kind === "depot") hud.openTrains({ depot: st.id });
-      else if (shown) hud.openTrains({ station: id! });
-      else hud.openDepot(st.of);
-    });
-  }
-
   /** What the interface can ask besides the handlers of the hud. */
   private shell(effects: NiceEffects): ShellHost {
     const { camera } = this.client;
     return {
-      hand: () => this.handButtons(),
+      hand: () => handButtons(this.hand),
       pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
       pickGround: (tool) => this.pickGround(tool),
@@ -355,13 +235,13 @@ export class GameIso extends PlayController {
       pickPath: (kind) => this.pickPath(kind),
       take: (bar) => this.take(bar),
       drop: () => this.hand.set(null),
-      ways: () => this.wayButtons(),
+      ways: () => wayButtons(this.trail, this.hand, this.session?.state, this.rules, (on) => this.raiseBridges(on)),
       mono: () => ({ on: this.hand.tool?.kind === "path" && this.trail.monoOn, use: this.trail.mono.use, level: this.trail.mono.level }),
       pickMono: (pick) => this.pickMono(pick),
-      monoWays: () => this.monoButtons(),
+      monoWays: () => monoButtons(this.trail, this.hand, () => this.pickMono({ use: "track" })),
       pickDepot: () => (this.scene as SceneIso).station.takeDepot(),
       openTrains: () => this.isoHud?.openTrains(),
-      edits: () => this.editButtons(),
+      edits: () => editButtons(this.trail, this.hand),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
       menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
@@ -371,28 +251,7 @@ export class GameIso extends PlayController {
     };
   }
 
-  /** Shift and the wheel, or + and -, while a ground tool is in hand. */
-  private listenBrush(canvas: HTMLElement | OffscreenCanvas): void {
-    const held = () => this.hand.tool?.kind === "path" && !!this.trail.ground.tool;
-    let turned = 0;
-    addEventListener("wheel", (e: WheelEvent) => {
-      if (!e.shiftKey || e.target !== canvas || !held()) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      // a mouse sends one big step, a trackpad many small ones; with Shift, some systems turn it sideways
-      turned += e.deltaY || e.deltaX;
-      if (Math.abs(turned) < 40) return;
-      this.resizeBrush(turned < 0 ? 1 : -1);
-      turned = 0;
-    }, { capture: true, passive: false });
-    document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || !held()) return;
-      const step = e.key === "+" || e.key === "=" || e.code === "NumpadAdd" ? 1 : e.key === "-" || e.code === "NumpadSubtract" ? -1 : 0;
-      if (step) this.resizeBrush(step);
-    });
-  }
-
-  private resizeBrush(step: 1 | -1): void {
+  resizeBrush(step: 1 | -1): void {
     if (this.session && this.rules) this.trail.ground.resize(step, this.session.state, this.rules);
   }
 
@@ -455,59 +314,6 @@ export class GameIso extends PlayController {
     const no = on ? highRefused(this.session!.state, this.rules!) : "";
     if (no) this.screen.hud.message(no, "bad");
     else this.trail.high = on;
-  }
-
-  /** The floating settings: of a building only, the path and ground bars have theirs. */
-  private handButtons(): HandButton[] {
-    const { hand } = this;
-    if (hand.tool?.kind !== "build") return [];
-    return [
-      { id: "rotate", icon: "rotate", label: "Tourner", key: "R", press: () => hand.rotate(false) },
-      { id: "row", icon: "line", label: "En ligne", key: "Maj", on: hand.row, press: () => void (hand.row = !hand.row) },
-      { id: "copy", icon: "copy", label: "Copier", on: hand.copying, press: () => void (hand.copying = !hand.copying) },
-      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
-      { id: "drop", icon: "close", label: "Ranger", press: () => hand.set(null) },
-    ];
-  }
-
-  /** In the path bar: draw or erase, straight, the bend, and for water the bridges and the canal. */
-  private wayButtons(): HandButton[] {
-    const { trail, hand } = this, s = this.session?.state, rules = this.rules;
-    if (!s || !rules) return [];
-    const { canal, highBridge: tall } = rules.settings, no = highRefused(s, rules);
-    const next = CANAL_WIDTHS[(CANAL_WIDTHS.indexOf(trail.canalWidth) + 1) % CANAL_WIDTHS.length];
-    return [
-      { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing && !trail.upgrading, press: () => void (trail.erasing = trail.upgrading = false) },
-      ...(trail.canal ? [] : [{ id: "upgrade", icon: "raise" as const, label: "Améliorer", on: trail.upgrading, press: () => trail.upgrade(s, rules) }]),
-      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => (trail.upgrading = false, void (trail.erasing = true)) },
-      { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
-      ...(!trail.canal && trail.canFlatten(s) ? [{ id: "flatten", icon: "flat" as const, label: "Aplanir le terrain", on: trail.flatten, press: () => void (trail.flatten = !trail.flatten) }] : []),
-      // a canal follows the mouse or runs straight: no bend
-      ...(trail.canal ? [] : [{ id: "bend", icon: "rotate" as const, label: BEND_NAMES[trail.bend], key: keyName("tourner"), on: trail.bend !== "hand", press: () => trail.turn() }]),
-      ...(tall && (!tall.needs || s.unlocks.includes(tall.needs)) ? [{ id: "high", icon: "bridge" as const, label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) }] : []),
-      ...(trail.canal && canal ? [{ id: "width", icon: "canal" as const, label: `Largeur ${trail.canalWidth}`, on: trail.canalWidth > 1, ...(s.age < canal.wideAge ? { off: `à partir de l'âge ${canal.wideAge}` } : {}), press: () => void (trail.canalWidth = next) }] : []),
-    ];
-  }
-
-  /** In the monorail bar: draw, straight, erase, with the keys and words of the path bar. */
-  private monoButtons(): HandButton[] {
-    const { trail, hand } = this, { mono } = trail, drawing = trail.monoOn && mono.use === "track";
-    const draw = (erasing: boolean) => (this.pickMono({ use: "track" }), void (mono.erasing = erasing));
-    return [
-      { id: "draw", icon: "path", label: "Tracer", on: drawing && !mono.erasing, press: () => draw(false) },
-      { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
-      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: drawing && mono.erasing, press: () => draw(true) },
-    ];
-  }
-
-  /** In the path and ground bars: undo, redo, and for paths the pipette. */
-  private editButtons(): HandButton[] {
-    const { hand } = this;
-    return [
-      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
-      { id: "redo", icon: "redo", label: "Refaire", key: "Ctrl Y", ...(hand.history.redoable ? {} : { off: "rien à refaire" }), press: () => hand.undo(true) },
-      ...(this.trail.ground.tool ? [] : [{ id: "copy", icon: "copy" as const, label: "Copier un chemin", key: keyName("pipette"), on: hand.copying, press: () => void (hand.copying = !hand.copying) }]),
-    ];
   }
 
   /** Each frame, paused too: the take-off follows the rocket of the rules. */

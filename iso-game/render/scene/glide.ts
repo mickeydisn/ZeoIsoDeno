@@ -5,7 +5,7 @@
  */
 import type { IsoView } from "@iso-engine/iso/view.ts";
 
-export interface Glided {
+interface Glided {
   view: IsoView;
   /** The player; null: nobody. */
   who: { x: number; y: number } | null;

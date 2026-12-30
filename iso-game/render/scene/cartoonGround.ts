@@ -29,7 +29,7 @@ const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0], GREY].map(shad
  */
 export const COAT_KINDS = [0, 3, 3, 1, 1, 2, 0, 4];
 /** The colours of the sets (engine/game/groundSets.ts), by paint number: flat, with a few pebbles of their own tone. */
-export const SET_COLORS: ReadonlyMap<number, string> = new Map(COATS.filter((c) => c.set).map((c) => [c.id, c.color]));
+const SET_COLORS: ReadonlyMap<number, string> = new Map(COATS.filter((c) => c.set).map((c) => [c.id, c.color]));
 // stone, the lowest land: no soft join of theirs spills over another ground
 for (const id of SET_COLORS.keys()) COAT_KINDS[id] = 0;
 const FLOWERS = ["#fff4a8", "#ffffff", "#f29ac0", "#c9a6f5"];

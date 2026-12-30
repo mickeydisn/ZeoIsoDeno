@@ -47,7 +47,7 @@ export type SpriteAnimConf = {
   moveGraceMs: number;
 };
 
-export type SpriteAnimInput = {
+type SpriteAnimInput = {
   /** ms (performance.now()). */
   now: number;
   /** Float world position. */
@@ -167,7 +167,7 @@ export class SpriteAnimator {
 }
 
 /** Asset key of one frame: `<label>_<DIR>_<frame>`. */
-export const frameKey = (label: string, dir: string, frame: number): string =>
+const frameKey = (label: string, dir: string, frame: number): string =>
   `${label}_${dir}_${frame}`;
 
 /** Labels of the asset group `group`, from a loader's config list. */

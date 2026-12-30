@@ -30,12 +30,13 @@ import type { LightMasks } from "@iso-engine/asset/lightMask.ts";
 import type { Volumes } from "@iso-engine/asset/plantVolume.ts";
 import { SceneLand } from "./land.ts";
 import { Marks } from "./marks.ts";
+import { PictureCanvas } from "./pictureCanvas.ts";
 import { MoodPass } from "./mood.ts";
 import { Glide } from "./glide.ts";
 import { PlayerOver } from "./playerOver.ts";
 import { Slip } from "./slip.ts";
 import { SceneList } from "./sceneList.ts";
-import { type ArtWindow, fineWindow, SceneScreen } from "./screen.ts";
+import type { SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
 import { onWay, SpritePass } from "./spritePass.ts";
 import { StillGround } from "./stillGround.ts";
@@ -52,12 +53,6 @@ const SIGNS_BACK_MS = 120;
 const LOOK_AWAY = 100;
 /** Seconds a picture counts for after a rest: a fade goes on from where it was. */
 const LONG = 0.1, SHORT = 1 / 30;
-/**
- * Px of the canvas at most when the view is far, with the effects: more keeps the card full, and one picture in ten comes
- * late. The zoom it starts under, and the one it ends at.
- */
-const FAR_PIXELS = 5_000_000, FAR_ZOOM = [0.7, 0.8] as const;
-
 /** Milliseconds a picture without its ground counts for at most. */
 const LONGEST = 30;
 
@@ -66,12 +61,8 @@ const GRASS = LANDS.indexOf("grass");
 export class SceneDrawer {
   readonly land: SceneLand;
   readonly list: SceneList;
-  /** Where the picture is made: the page's canvas, in pixel art a small buffer enlarged over it at the end. */
-  private ctx: OffscreenCanvasRenderingContext2D;
-  private page: OffscreenCanvasRenderingContext2D;
+  private picture: PictureCanvas;
   private art: ArtZoom;
-  /** Size of the window, css px. */
-  private css = { w: 1, h: 1 };
   private ground: GroundPictures;
   private still: StillGround;
   private sprites: SpritePass;
@@ -79,14 +70,6 @@ export class SceneDrawer {
   private items: ItemPass;
   /** The pictures are drawn pixel by pixel (cells kept smaller). */
   private pixel: boolean;
-  /** The window wanted; in pixel art it is set at the start of the next picture, so the canvas is never shown empty. */
-  private wanted: [number, number, number] | null = null;
-  /** The last window asked for, and whether its canvas is kept to FAR_PIXELS. */
-  private asked: [number, number, number] | null = null;
-  private lean = false;
-  private finer = 1;
-  /** Where the window lies in the buffer of the last picture; null: it is drawn on the canvas itself. */
-  private window: ArtWindow | null = null;
   /** The pixel-art colours, last pass over each picture; null: the colours as they are. */
   private palette: PalettePass | null = null;
   /** The night of pixel art with its colours; null: the night is the mood's. */
@@ -123,8 +106,6 @@ export class SceneDrawer {
   }
   /** A picture shows the land elsewhere than the one before. */
   onDrawn: (at: PictureAt) => void = () => {};
-  private told = "";
-  private ratio = 1;
   /** When the next picture is wanted (ms): 0 as soon as may be, Infinity never while nothing changes. */
   private at = 0;
   private last = 0;
@@ -135,9 +116,8 @@ export class SceneDrawer {
   private pace = 0;
   private times = new DrawTimes();
 
-  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}, palette = false) {
-    this.page = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
-    this.ctx = sheets.art ? new OffscreenCanvas(1, 1).getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D : this.page;
+  constructor(canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}, palette = false) {
+    this.picture = new PictureCanvas(canvas, sheets);
     this.land = new SceneLand({
       ask: askLand,
       changed: (x, y, shape) => {
@@ -174,28 +154,14 @@ export class SceneDrawer {
     if (sheets.art && this.palette) this.nights = new NightPass(this.palette.table), this.mood.pixel = true;
   }
 
+  private get ctx(): OffscreenCanvasRenderingContext2D {
+    return this.picture.ctx;
+  }
   /** `finer`: px of the canvas for one drawn. */
   size(w: number, h: number, ratio: number, finer = 1): void {
-    this.wanted = this.asked = [w, h, ratio];
-    this.finer = finer;
-    // the picture is made apart, then enlarged
-    if (finer > 1 && this.ctx === this.page) this.ctx = new OffscreenCanvas(1, 1).getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
+    this.picture.want(w, h, ratio, finer);
     this.at = 0;
-    if (!this.sheets.art || !this.shown) this.resize();
-  }
-  /** The canvas is made smaller, or whole again, as the view goes far or near. */
-  private fit(): void {
-    const lean = !this.sheets.art && this.finer === 1 && !!this.effects?.on && this.view.zoom < (this.lean ? FAR_ZOOM[1] : FAR_ZOOM[0]);
-    if (lean !== this.lean) this.lean = lean, this.wanted = this.asked;
-  }
-  private resize(): void {
-    if (!this.wanted) return;
-    const [w, h, full] = this.wanted, ratio = this.lean ? Math.min(full, Math.max(1, Math.sqrt(FAR_PIXELS / (w * h)))) : full;
-    this.wanted = null;
-    this.canvas.width = Math.max(1, Math.round(w * ratio));
-    this.canvas.height = Math.max(1, Math.round(h * ratio));
-    this.ratio = ratio / this.finer;
-    this.css = { w, h };
+    if (!this.sheets.art || !this.shown) this.picture.resize();
   }
   /** `calm`: the player wants no moves on the screen. */
   look(view: SceneToWorker["view"]): void {
@@ -320,9 +286,9 @@ export class SceneDrawer {
 
   private draw(now: number): true {
     this.follow(now);
-    this.fit();
-    this.resize();
-    const screen = this.screenAt(now);
+    this.picture.fit(!!this.effects?.on, this.view.zoom);
+    this.picture.resize();
+    const screen = this.picture.screenAt(now, this.view, this.art);
     const { list, times } = this, out = this.ctx, fx = this.effects?.begin(screen.w, screen.h), ctx = fx ?? out, gap = (now - this.last) / 1000, dt = gap > LONG ? SHORT : gap;
     // slower than the loop asked for, when the two pictures followed each other: for the governor of the effects
     const wait = this.followed ? now - this.last - (this.pace ? Math.max(0, 1000 / this.pace - 1000 / 60) : 0) : undefined;
@@ -359,7 +325,8 @@ export class SceneDrawer {
     times.lap("marks");
     times.count();
     this.shown = true;
-    this.tellPlace(screen);
+    const at = this.bare ? null : this.picture.place(screen, this.view.zoom, this.turn);
+    if (at) this.onDrawn(at);
     if (this.turning.running && !this.bare) {
       this.drawTurn(out, screen, now);
       more = true;
@@ -377,7 +344,7 @@ export class SceneDrawer {
     const { list, times } = this;
     const marks = (): SceneMark[] => turning ? [...list.marks.values()].filter((m) => m.id !== "aim") : [...list.marks.values()];
     this.groundMarks.draw(ctx, screen, marks(), fx ? this.effects! : null);
-    if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, marks()));
+    if (fx) this.effects!.keep(screen, this.picture.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, marks()));
     times.lap("marks");
     this.items.draw(ctx, screen, list, now);
     times.lap("items");
@@ -388,9 +355,9 @@ export class SceneDrawer {
     const { list, sprites } = this;
     if (this.pixel) ctx.imageSmoothingEnabled = false;
     // as fine on the page whatever the px of its canvas
-    sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.ratio));
+    sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.picture.ratio));
     sprites.sun = fx && sunny(list.mood) && this.effects!.sunShadows;
-    sprites.slip = this.window && !this.bare ? this.slip ??= new Slip(!this.pixel) : null;
+    sprites.slip = this.picture.window && !this.bare ? this.slip ??= new Slip(!this.pixel) : null;
     sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
     // what shines on its way is where it is now
     const beams = list.mood.night > 0.01 ? beamLights(list.sprites.values(), now, (s, x, y) => sprites.groundLevel(x, y, s.w, s.h)) : [];
@@ -479,33 +446,9 @@ export class SceneDrawer {
     if (this.effects?.stepsStir && !this.calm) this.flutter.draw(this.ctx, screen, now, this.pixel);
   }
 
-  /** The screen of a picture; made in a buffer, that one takes its size. */
-  private screenAt(now: number): SceneScreen {
-    const { view, css, ratio, finer, canvas: page } = this, { canvas } = this.ctx;
-    this.window = this.sheets.art ? this.art.screen(now, view, css, ratio, this.sheets.scale * SHEET_SCALE, page.width) : finer > 1 ? fineWindow(view, css.w, css.h, ratio, finer) : null;
-    if (!this.window) return new SceneScreen(view, page.width, page.height, ratio);
-    const { screen } = this.window;
-    if (canvas.width !== screen.w || canvas.height !== screen.h) canvas.width = screen.w, canvas.height = screen.h;
-    return screen;
-  }
-
   /** The last pass: the colours of pixel art, and the enlargement of the buffer over the page's canvas. */
   private present(): void {
-    const { page, window } = this, night = !!this.mood.held;
-    if (!window) return this.palette?.apply(this.ctx, night);
-    const { from, span } = window, slip = this.turning.running ? null : this.sprites.slip;
-    if (this.palette) return this.palette.enlarge(this.ctx, page, from, span, night, slip?.body);
-    page.imageSmoothingEnabled = !this.pixel;
-    page.drawImage(this.ctx.canvas, from[0], from[1], span[0], span[1], 0, 0, page.canvas.width, page.canvas.height);
-    slip?.lay(this.ctx.canvas, page, from[0], from[1], page.canvas.width / span[0], page.canvas.height / span[1]);
-  }
-
-  private tellPlace(screen: SceneScreen): void {
-    if (this.bare) return;
-    // css px: from the buffer through its window
-    const { window } = this, per = window ? screen.zoom / this.view.zoom : this.ratio, [cx, cy] = window?.from ?? [0, 0];
-    const [x, y] = screen.at(0, 0, 0), at = { x: (x - cx) / per, y: (y - cy) / per, zoom: this.view.zoom, turn: this.turn }, key = `${at.x} ${at.y} ${at.zoom} ${at.turn}`;
-    if (key !== this.told) this.told = key, this.onDrawn(at);
+    this.picture.present(this.palette, !!this.mood.held, this.turning.running ? null : this.sprites.slip);
   }
 
   /** The signs, bars and texts over everything; after a turn they come back softly. */
@@ -542,17 +485,12 @@ export class SceneDrawer {
       sheets: this.sheets.count,
       sheetMB: Math.round((this.sheets.bytes + this.sheets.cellBytes + this.sprites.atlas.bytes + this.labels.bytes) / 1e6),
       effects: effects?.pictures ? Math.round(effects.spent / effects.pictures * 100) / 100 : 0,
-      screenMB: Math.round(this.screenBytes / 1e6),
+      // the page's canvas, the buffer of pixel art, what the last passes keep
+      screenMB: Math.round((this.picture.bytes + (this.palette?.bytes ?? 0) + (this.nights?.bytes ?? 0) + (this.effects?.bytes ?? 0)) / 1e6),
       groundMB: Math.round((this.ground.bytes + this.still.bytes) / 1e6),
     };
     if (effects) effects.spent = effects.pictures = 0;
     this.ground.baked = 0;
     return told;
-  }
-
-  /** What the picture itself takes: the page's canvas, the buffer of pixel art, what the last passes keep. */
-  private get screenBytes(): number {
-    const of = (c: { width: number; height: number }) => c.width * c.height * 4, { page, ctx } = this;
-    return of(page.canvas) + (ctx === page ? 0 : of(ctx.canvas)) + (this.palette?.bytes ?? 0) + (this.nights?.bytes ?? 0) + (this.effects?.bytes ?? 0);
   }
 }

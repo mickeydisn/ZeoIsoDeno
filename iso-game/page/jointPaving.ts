@@ -3,6 +3,7 @@
  * paving of the courts in the place of what was planted there, and the courts beside them open their edge to it. Pure.
  */
 import { tileKey } from "@iso-engine/game/graph.ts";
+import { spot } from "@iso-engine/game/tileKeys.ts";
 import { courtOf } from "@iso-engine/game/courts.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
@@ -23,7 +24,7 @@ export function withJoints(p: Placed, joint: ReadonlySet<string>, paths: GameSta
   };
   // a quarter paved over several ages: the joint takes the paving of the way it leads to
   const paving = [...joint].flatMap((k) => {
-    const [x, y] = k.split(",").map(Number);
+    const [x, y] = spot(k);
     return SIDES.map(([dx, dy]) => pavingAt(tileKey(x + dx, y + dy)));
   }).find(Boolean) ?? g.names.map((n) => n.match(GROUND)?.[1]).find(Boolean) ?? "1";
   const road = (k: string) => !!paths[k] && !isBelt(paths[k]);
@@ -34,7 +35,7 @@ export function withJoints(p: Placed, joint: ReadonlySet<string>, paths: GameSta
   };
   const beside = new Map<string, number[]>();
   for (const k of joint) {
-    const [x, y] = k.split(",").map(Number), open: number[] = [];
+    const [x, y] = spot(k), open: number[] = [];
     SIDES.forEach(([dx, dy], d) => {
       const n = tileKey(x + dx, y + dy);
       if (joint.has(n) || court.has(n) || (!cells.has(n) && road(n))) open.push(d);
@@ -45,7 +46,7 @@ export function withJoints(p: Placed, joint: ReadonlySet<string>, paths: GameSta
   for (const [k, more] of beside) {
     const c = cells.get(k)!, was = g.names[c[2]].match(GROUND);
     if (!was) continue;
-    const [x, y] = k.split(",").map(Number);
+    const [x, y] = spot(k);
     lay(x, y, [...new Set([...GROUND_SHAPES[was[2]].map((s) => (s + c[3]) % 4), ...more])], was[1]);
   }
   return { names, closed };

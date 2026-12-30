@@ -3,7 +3,7 @@
  * player): unflattened, turned, flattened again. The picture of before leaves as the new one comes from the other side,
  * their grounds lying on each other all the way. The player is not in them: he is put over, upright.
  */
-export const TURN_MS = 300;
+const TURN_MS = 300;
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 

@@ -15,7 +15,7 @@ const LIGHT = { top: 0.1844, se: 0.0615, sw: -0.1229 };
 
 const shades = new Map<number, [string, string, string]>();
 /** The three colours of a tile. */
-export function tileShades(rgb: number): [string, string, string] {
+function tileShades(rgb: number): [string, string, string] {
   let s = shades.get(rgb);
   if (!s) {
     const base = new Color(rgb >> 16, rgb >> 8 & 255, rgb & 255);

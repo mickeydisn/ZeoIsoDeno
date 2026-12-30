@@ -17,7 +17,7 @@ const TALL = 7;
 type Box = Pick<SceneSprite, "x" | "y" | "w" | "h">;
 
 /** The tiles in front of a footprint whose tree covers what stands on it. */
-export function tilesBefore({ x, y, w, h }: Box, add: (key: number) => void): void {
+function tilesBefore({ x, y, w, h }: Box, add: (key: number) => void): void {
   const x0 = Math.round(x), y0 = Math.round(y);
   for (let i = -TALL; i < w; i++) {
     for (let j = -TALL; j < h; j++) {

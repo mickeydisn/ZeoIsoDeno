@@ -14,7 +14,6 @@ export const _drawTileFloor = (
   diffLvlSW: number,
 ) => {
   const height = 1;
-  // 1. Display the Floor (Horizontal Floor tile)
   _ctx.isomer.add(
     Shape.SurfaceFlat(new Point(xx, yy, currentlvl - height), 1, 1, height),
     color,
@@ -54,7 +53,6 @@ export const _drawTileFront = (
   diffLvlSW: number,
 ) => {
   const height = 1;
-  // 1. Display the Floor (Horizontal Floor tile)
   _ctx.isomer.add(
     Shape.SurfaceFlat(
       new Point(p.x + p.xoff, p.y + p.yoff, currentlvl - height),
@@ -100,7 +98,6 @@ export const _drawTileBack = (
   diffLvlSW: number,
 ) => {
   const height = 1;
-  // 1. Display the Floor (Horizontal Floor tile)
   _ctx.isomer.add(
     Shape.SurfaceFlat(
       new Point(p.x, p.y, currentlvl - height),
@@ -136,10 +133,6 @@ export const _drawTileBack = (
     );
   }
 };
-
-// --------------------------------------------------
-// --------------------------------------------------
-// --------------------------------------------------
 
 /**
  * Draws a single item onto a tile using the correct drawing function.

@@ -4,6 +4,7 @@
  * and the tiles lit while the player chooses what to take down.
  */
 import { tileKey } from "@iso-engine/game/graph.ts";
+import { spot } from "@iso-engine/game/tileKeys.ts";
 import { jointTiles } from "@iso-engine/game/courts.ts";
 import type { PathLevel } from "@iso-engine/game/joints.ts";
 import { withJoints } from "./jointPaving.ts";
@@ -384,7 +385,7 @@ export class Growings {
     }
     for (const k of this.paved.keys()) {
       if (now.has(k)) continue;
-      const [x, y] = k.split(",").map(Number);
+      const [x, y] = spot(k);
       this.paved.delete(k), out.push({ x, y, color: null });
     }
     return out.length ? out : undefined;

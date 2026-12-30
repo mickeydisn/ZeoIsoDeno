@@ -21,7 +21,6 @@ export const drawShapePaths = (
       _ctx.isoProject.translatePoint(new Point(p.x, p.y, p.z))
     );
 
-    // Store points to calculate the center later
     allProjectedPoints.push(...translatedPoints);
 
     _ctx.canvasCtx.beginPath();
@@ -38,10 +37,8 @@ export const drawShapePaths = (
       _ctx.canvasCtx.fillStyle = fillColor;
       _ctx.canvasCtx.fill();
     }
-    // _ctx.canvasCtx.stroke();
   });
 
-  // --- Draw Centered Text ---
   if (text && allProjectedPoints.length > 0) {
     // 1. Calculate the average X and Y (Centroid)
     const centerX = allProjectedPoints.reduce((sum, p) => sum + p.x, 0) /
@@ -49,13 +46,11 @@ export const drawShapePaths = (
     const centerY = allProjectedPoints.reduce((sum, p) => sum + p.y, 0) /
       allProjectedPoints.length;
 
-    // 2. Set text styles
     _ctx.canvasCtx.fillStyle = "#ffffff"; // Set your desired text color
     _ctx.canvasCtx.font = "14px sans-serif";
     _ctx.canvasCtx.textAlign = "center"; // Horizontal centering
     _ctx.canvasCtx.textBaseline = "middle"; // Vertical centering
 
-    // 3. Render
     _ctx.canvasCtx.fillText(text, centerX, centerY);
   }
 };
