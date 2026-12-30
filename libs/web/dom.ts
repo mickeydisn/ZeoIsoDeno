@@ -93,12 +93,6 @@ export function data(el: Element, name: string): string {
 /** Reads a data attribute as a number. */
 export const dataNum = (el: Element, name: string): number => +data(el, name);
 
-/** Parses a `"i:j"` data attribute into two numbers. */
-export function dataPair(el: Element, name: string): [number, number] {
-  const [a, b] = data(el, name).split(":");
-  return [+a, +b];
-}
-
 /** Starts a browser download of `blob`. */
 export function downloadBlob(blob: Blob, filename: string): void {
   const a = document.createElement("a");
@@ -117,13 +111,6 @@ export function downloadText(filename: string, text: string, type: string): void
 export function isTyping(): boolean {
   const tag = document.activeElement?.tagName;
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-}
-
-/** True when focus is in a field that takes text: a clicked checkbox or slider does not count, for keys to work right after one. */
-export function isTypingText(): boolean {
-  const el = document.activeElement;
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
-  return el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "color"].includes(el.type);
 }
 
 /** Writes `value` into an input unless the user is typing in it. */

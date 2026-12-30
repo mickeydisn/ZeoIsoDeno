@@ -1,7 +1,6 @@
 /**
- * Les paramètres du joueur : ce qu'on règle, les valeurs par défaut, la réparation d'un réglage abîmé,
- * les touches (et les doublons). Rien ici ne touche à la page ni au moteur : on peut le tester sans navigateur.
- * Les paramètres sont gardés dans le navigateur (`localStorage`), sous la clé SETTINGS_KEY.
+ * Les paramètres du joueur : valeurs par défaut, réparation d'un réglage abîmé, touches et doublons. Rien ici ne
+ * touche à la page ni au moteur. Gardés dans le `localStorage`, sous la clé SETTINGS_KEY.
  */
 
 /** La partie de `localStorage` qu'on utilise (les tests donnent la leur). */

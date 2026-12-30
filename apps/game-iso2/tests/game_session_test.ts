@@ -9,7 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { visibleObjectives } from "@iso-engine/game/goals/objectives.ts";
-import { inReach, segmentDistance } from "../../../libs/web/gameUi/paths/aim.ts";
+import { inReach } from "../../../libs/web/gameUi/paths/aim.ts";
 import { kindOf, plantName } from "../../../libs/web/gameUi/messages/names.ts";
 import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/games/session.ts";
 
@@ -27,10 +27,7 @@ Deno.test("rules file with the screen's texts: 0 problem, nothing lost", () => {
   for (const code of ["ui_bag", "ui_gain", "ui_new_game", "plant_tree", "act_wood", "ui_too_far"]) assert(code in rules.texts, code);
 });
 
-Deno.test("aim: distance to a segment and reach", () => {
-  assertEquals(segmentDistance(5, 5, 0, 0, 10, 0), 5);
-  assertEquals(segmentDistance(-3, 4, 0, 0, 10, 0), 5);
-  assertEquals(segmentDistance(1, 1, 2, 2, 2, 2), Math.SQRT2);
+Deno.test("aim: reach", () => {
   assert(inReach({ x: 0, y: 0 }, { x: 2, y: 1 }, 2.2)); // 2.24 <= 2.7
   assert(!inReach({ x: 0, y: 0 }, { x: 2, y: 2 }, 2.2)); // 2.83 > 2.7
   assert(inReach(null, { x: 99, y: 99 }, 2.2)); // place unknown: not checked

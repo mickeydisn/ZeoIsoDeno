@@ -1,5 +1,5 @@
 /**
- * The trade on the map (engine: tradeRoutes.ts): the merchants on their path, loaded on the way back, and the paths
+ * The trade on the map (engine: trade/routes.ts): the merchants on their path, loaded on the way back, and the paths
  * of the routes of the trading post whose tab is open. A merchant is only a time: its place is read from the clock,
  * one way taken for each tick, as for the people (people.ts). Pure.
  */

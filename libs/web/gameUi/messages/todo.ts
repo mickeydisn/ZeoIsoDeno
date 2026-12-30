@@ -1,8 +1,7 @@
 /**
- * The one "to do" line, in data only (no page): one verb, one thing, a count, and what to point at.
- * The first steps are those of the tutorial; after them it works backwards from the next goal (the
- * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
- * A thing that stands still gives a second line: why, and how to repair.
+ * The one "to do" line, data only: one verb, one thing, a count, and what to point at. First the tutorial's steps,
+ * then backwards from the next goal (step-by-step quest, else the monument of the next age) to the first thing that
+ * can be done now. What stands still gives a second line: why, and how to repair.
  */
 import { inCapOf } from "@iso-engine/game/goods/workshopStock.ts";
 import { goalBuild } from "@iso-engine/game/goals/ageGoal.ts";

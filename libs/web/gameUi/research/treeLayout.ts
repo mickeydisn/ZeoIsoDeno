@@ -1,9 +1,8 @@
 /**
- * Where everything of the research window's tree goes: a card per age, all of one size,
- * one under another, each with the same panels at the same places (panels.ts). Three columns of panels, one on a phone;
- * a panel is as high as what it holds: its researches on three columns of tiles, what is needed before what needs it, and a composed building as one
- * tile as wide as the panel, under the tiles it needs and over the others; under it its pieces, researches or not
- * (pieces.ts). At rest an arrow stays inside its panel. A card too high for the view is moved up and down. Pure.
+ * Layout of the research window's tree. One card per age, all of one size, each with the same panels at the same places
+ * (panels.ts); three columns of panels, one on a phone. In a panel, what is needed stands above what needs it, and a
+ * composed building is one full-width tile under the tiles it needs and over its pieces (pieces.ts).
+ * An arrow at rest stays inside its panel. Pure.
  */
 import { ageOf } from "@iso-engine/game/research/research.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";

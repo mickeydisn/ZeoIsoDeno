@@ -1,6 +1,6 @@
 /**
  * The beasts of the iso world: the wild herds of the rules (the player hunts them), those of the pens, the wolves of an
- * evening and the horses of the relays, as the 3D flocks.ts. They graze and stroll round their place; where one is comes
+ * evening and the horses of the relays. They graze and stroll round their place; where one is comes
  * from the clock alone, so a sprite is sent only when it does something else. The rules say who is there. Pure.
  */
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";

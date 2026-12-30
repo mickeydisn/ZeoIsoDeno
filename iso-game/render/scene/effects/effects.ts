@@ -1,9 +1,8 @@
 /**
- * The beautiful effects of the scene, on or off while playing. The page's canvas keeps its 2D context for its whole
- * life. ON: the scene is drawn on a canvas of its own, the card makes the picture from it (pass.ts), and that picture is
- * copied on the page's canvas; the marks of the hand are drawn after, exact. No second canvas to lay over the page, so
- * nothing blinks. OFF: nothing of this exists and the scene is drawn straight on the page's canvas, as before.
- * No WebGL2, a card taken back, a drawing without a card, an error: OFF by itself, and the page is told.
+ * The effects of the scene, on or off while playing. The page's canvas keeps its 2D context for its whole life.
+ * ON: the scene is drawn on a canvas of its own, the card makes the picture (pass.ts), copied on the page's canvas,
+ * then the marks of the hand, exact. OFF: drawn straight on the page's canvas.
+ * No WebGL2, a card taken back or any error: OFF by itself, and the page is told.
  */
 import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";

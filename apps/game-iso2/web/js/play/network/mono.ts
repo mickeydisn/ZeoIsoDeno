@@ -1,8 +1,6 @@
 /**
- * The monorail of a state as things to draw (MONORAIL.md): track, pylons, galleries, level crossings, signals,
- * stations and depots; its trains are monoTrains.ts. Also the ghost of what is planned, and what one is pushed out of. Pure.
- *
- * A drawing of the kits is cut in slices of one height unit (3 levels): a slice is a sprite raised by 3 more levels.
+ * The monorail of a state as things to draw (MONORAIL.md), and the ghost of what is planned. Trains: monoTrains.ts. Pure.
+ * A drawing of the kits is cut in slices of one height unit, each raised by 3 more levels.
  * Its column r (`SIDES[r].dir`) is the drawing turned r quarters: (x, y) -> (-y, x).
  */
 import { type MonoKit, monoSlices } from "../../../../../../libs/engine/registry/monoLabels.ts";

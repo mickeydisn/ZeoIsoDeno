@@ -1,10 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The frame shared by the building tools that edit one folder of configs (3D kits, 2D kits, buildings): the header with
- * the path of the tools and one Save button, the list on the left, the picture in the middle, the settings on the right.
- * It holds the open files: unsaved changes, undo, new / duplicate / delete, and the files changed elsewhere.
- *
- * A tool gives a `Tool`: what its files are, and what to draw. The page is `<tool>/#<name>/<part>`.
+ * The frame shared by the building tools that edit one folder of configs: header with Save, list on the left, picture
+ * in the middle, settings on the right, plus unsaved changes, undo, new / duplicate / delete and outside changes.
+ * A tool gives a `Tool`. The page is `<tool>/#<name>/<part>`.
  */
 import { folder } from "../ui/folderList.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";

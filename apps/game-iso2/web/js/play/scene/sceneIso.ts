@@ -1,12 +1,7 @@
 /**
  * The iso world as the play controller sees it (`GameScene`): the page keeps what must answer at once (land, player,
  * camera) and sends the drawing to the worker as changes (`SceneClient`). No rule of the game here.
- *
- * Its parts: landIso.ts (the land), landSync.ts and landEdits.ts (what the game changes on it), walk.ts, playerBody.ts and
- * underfoot.ts (the player), stateThings.ts, people.ts and growDraw.ts (the state drawn), effects.ts and outing.ts (what
- * lives a moment), marks.ts (the marks of the hand), sceneCamera.ts, sceneAir.ts, drawList.ts (the changes).
- *
- * A place of the rules is drawn in the middle of its tile: point = place + 0.5 (`shift`), for the people as for the plants.
+ * A place of the rules is drawn in the middle of its tile (`shift` 0.5), for the people as for the plants.
  */
 import type { SceneItems, SceneMood as MoodShown } from "../../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";

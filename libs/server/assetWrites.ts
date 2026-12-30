@@ -4,7 +4,6 @@
  * here too. The config store checks and formats the value, and tells the apps.
  *
  *   await writeAssetConfig("asset-manager", name, config);            // made when missing
- *   await removeAssetConfig("asset-manager", name);
  */
 import { configStore } from "./config/index.ts";
 import type { ConfigStore } from "./config/store.ts";
@@ -22,8 +21,4 @@ export interface AssetWrite {
 export async function writeAssetConfig(domain: AssetConfigDomain, name: string, value: unknown, o: AssetWrite = {}, store: ConfigStore = configStore) {
   const create = o.create ?? !(await store.read(domain, name).then(() => true, () => false));
   return await store.write(domain, name, value, { ...o, create });
-}
-
-export async function removeAssetConfig(domain: AssetConfigDomain, name: string, o: { expect?: string; by?: string } = {}, store: ConfigStore = configStore) {
-  return await store.remove(domain, name, o);
 }

@@ -68,22 +68,6 @@ const LATE = 2;
 /** A pile looks like what it is made of. */
 const pileOf = (item: string): GrowMaterial => /brick|tile|clay/.test(item) ? "brick" : /stone|rock|flint|cement|glass|iron|ore/.test(item) ? "stone" : /plank|beam/.test(item) ? "timber" : "wood";
 
-/**
- * The whole names the scene may ask for a building of this config, known before it stands: its tiles, their plain
- * picture when tinted (lit for a demolition), the turning sails; `relief`: the paths that climb, too.
- */
-export function growingNames(cfg: BuildingConfig, relief: boolean): string[] {
-  const names = new Set<string>();
-  for (const key of layoutKeys(cfg)) {
-    names.add(key);
-    if (key.includes("#")) names.add(key.replace(/#.*$/, ""));
-    else if (relief && FLOOR.test(key)) names.add(key + CLIMBS);
-    const over = sailsOver(key);
-    for (const { labels } of over?.levels ?? []) for (const l of labels) if (l) names.add(`${l}_${over!.dir}`);
-  }
-  return [...names];
-}
-
 /** A plan where nothing changes. */
 const still = (tiles: LayoutTile[]): GrowPlan => ({ seconds: 0, removal: false, material: "wood", seed: 0, calm: true, still: tiles, turns: [] });
 

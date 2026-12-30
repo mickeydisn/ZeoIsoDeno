@@ -1,15 +1,10 @@
 /// <reference lib="dom" />
 /**
- * The patterns of the buildings' materials, computed in the shader from the
- * world position, the normal and the material of the face (no texture to load).
- * The material comes from the kit (@iso-engine/generator/voxelBuilding/model/materials.ts)
- * through the vertex attribute `aFx` (its number, a random number of the face,
- * where the face looks).
- * A face with no material (0), and the preview blocks, keep the first look:
- * bricks on the walls, rows of tiles on the sloped roofs, a grain on flat tops.
- * Sizes are in tiles (1 tile = 3 m). A pattern fades out where a pixel is bigger
- * than its details, so far buildings do not shimmer. Each one also gives a
- * height (`wH`), lit as relief.
+ * The patterns of the buildings' materials, computed in the shader from world position, normal and face material
+ * (no texture). The material comes from the kit (voxelBuilding/model/materials.ts) through the vertex attribute `aFx`
+ * (number, random number of the face, where it looks). Material 0 and preview blocks: bricks, tile rows, grain.
+ * Sizes in tiles (1 tile = 3 m). A pattern fades out when a pixel is bigger than its details, so far buildings do not
+ * shimmer. Each also gives a height (`wH`), lit as relief.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";

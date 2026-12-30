@@ -1,19 +1,9 @@
 /// <reference lib="dom" />
 /**
- * Draws stacks of assets `{ key, keyR, h, sufix, off }` (a building tile's
- * variant) in iso on a canvas, as the game does: the asset turned with the
- * tile's rotation (`rotated()` of the building engine, never a copy), coloured
- * by its sufix (`@iso-engine/asset/sufix.ts`), at height h, moved by off, the
- * cell placed over the tile as `@iso-engine/iso/placement.ts` says, and in
- * the game's order (far first, then by level).
- *
- *   const images = new AssetImages(labels, (src) => imageUrl(src), () => redraw());
- *   const sprites = stackSprites(variant.assets, rotation, { x: 0, y: 0 });
- *   drawSprites(ctx, images, sprites, { x: 200, y: 300, scale: 2 });
- *
- * The layout functions are pure (tested in libs/tests/assetStack_test.ts);
- * AssetImages and the draw functions need a canvas.
- * Used by the Building Asset Editor (tiles, building, thumbnails) and the Asset Manager.
+ * Draws stacks of assets `{ key, keyR, h, sufix, off }` (a building tile's variant) in iso on a canvas, as the game
+ * does: turned with the tile (`rotated()` of the building engine, never a copy), coloured by its sufix, placed by
+ * `@iso-engine/iso/placement.ts`, in the game's order (far first, then by level).
+ * The layout functions are pure; AssetImages and the draw functions need a canvas.
  */
 import { rotated } from "@iso-engine/generator/building/place.ts";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
@@ -56,19 +46,6 @@ export function isoPoint(x: number, y: number, z = 0): Pt {
 /** The floor diamond of map cell (x, y): bottom, right, top, left vertices (scale 1). */
 export const tileDiamond = (x: number, y: number): [Pt, Pt, Pt, Pt] =>
   [isoPoint(x, y), isoPoint(x + 1, y), isoPoint(x + 1, y + 1), isoPoint(x, y + 1)];
-
-/**
- * The middle of side `side` (0 N, 1 E, 2 S, 3 W: the building faces, N = y - 1)
- * of cell (x, y), and the direction pointing out of the tile (scale 1).
- */
-export function edgeMiddle(x: number, y: number, side: number): { at: Pt; out: Pt } {
-  const [b, r, t, l] = tileDiamond(x, y);
-  const [p, q] = [[b, r], [r, t], [t, l], [l, b]][((side % 4) + 4) % 4];
-  const at = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-  const c = { x: (b.x + t.x) / 2, y: (b.y + t.y) / 2 };
-  const len = Math.hypot(at.x - c.x, at.y - c.y) || 1;
-  return { at, out: { x: (at.x - c.x) / len, y: (at.y - c.y) / len } };
-}
 
 /** An asset of a stack, placed: what to draw where (scale 1, from the projection of (0, 0, 0)). */
 export interface Sprite {

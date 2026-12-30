@@ -1,9 +1,7 @@
 /**
- * The light of the lamps on the graphics card, for every definition of the game: each lamp in turn over a small picture
- * of the scene, by what its px face (lightFaces.ts). A wall turned to a fire is bright, one turned away stays dim, and
- * what stands before a lamp throws a shadow, looked for on the way to the lamp in the map of the tops.
- * In pixel art the picture says what stays dark, the lamps multiplied (nightPass.ts); else it is the light itself, their
- * colours over the dark of the night (`SoftLamps`, for mood.ts): orange round a fire, white under a cold lamp.
+ * The light of the lamps on the graphics card: each lamp in turn over a small picture of the scene, by what each px
+ * faces (lightFaces.ts); what stands before a lamp throws a shadow, searched in the map of the tops. In pixel art the
+ * result says what stays dark (nightPass.ts); else it is the coloured light itself (`SoftLamps`, for mood.ts).
  */
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";

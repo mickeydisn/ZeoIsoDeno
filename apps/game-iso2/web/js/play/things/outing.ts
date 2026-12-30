@@ -1,4 +1,4 @@
-/** The thing of the outing of the moment in the iso world, and the seconds worked on its spot (as the 3D outingScene.ts). Pure. */
+/** The thing of the outing of the moment in the iso world, and the seconds worked on its spot. Pure. */
 import { fxLabel, OUTING_RUN, outingLook } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Outing } from "../../../../../../libs/engine/game/towns/outings.ts";
 import type { Point } from "../../../../../../libs/engine/game/types.ts";

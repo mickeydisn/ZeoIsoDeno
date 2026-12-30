@@ -1,21 +1,10 @@
 /**
- * ConfigPipeline: the store's reactions. When a config or a source image
- * changes, everything that reads it (@iso-engine/registry/configGraph.ts) is
- * brought up to date, in pipeline order, by the server, whoever made the
- * change and whatever app is open:
- *
- *   sheet saved -> its _fixed.png rendered -> the composer configs reading
- *   the folder export their PNG again -> the Asset Manager configs of those
- *   PNG are checked -> the maps using those assets are told (impact).
- *
- * The apps only push changes (config writes) and pull state; they hear what
- * happened as events of the store's bus (build, impact, error, run).
- *
- * A config is looked at when something it reads changed in this run: a
- * composer save that only changed the view renders nothing, so nothing
- * downstream moves. Runs are queued: changes made during a run start the
- * next one. A full run at start (`check()`) catches up with what changed
- * while the server was off.
+ * ConfigPipeline: the store's reactions. When a config or a source image changes, the server brings everything that
+ * reads it (@iso-engine/registry/configGraph.ts) up to date, in pipeline order:
+ *   sheet -> its _fixed.png -> composer exports -> Asset Manager checks -> maps using those assets (impact).
+ * Apps only write configs and hear the events of the store's bus (build, impact, error, run).
+ * Nothing moves downstream unless what is read changed. Runs are queued; a full run at start (`check()`) catches up
+ * with what changed while the server was off.
  */
 import {
   ASSET_GEN_DIRECTORY_PATH,

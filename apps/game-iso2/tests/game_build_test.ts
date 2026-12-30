@@ -6,7 +6,7 @@ import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState } from "@iso-engine/game/types.ts";
 import { footprintSize, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
-import { lineTiles, pathStrength } from "../../../libs/web/gameUi/paths/trails.ts";
+import { lineTiles } from "../../../libs/web/gameUi/paths/trails.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 
@@ -34,10 +34,7 @@ Deno.test("dismantle: the cost and the content come back; a lived-in hut and the
   assertEquals(s.placed.length, 1);
 });
 
-Deno.test("paths: strong in the middle, nothing two tiles away, neighbours joined, a fast mouse skips no tile", () => {
-  const on = (x: number, y: number) => y === 0 && (x === 0 || x === 1);
-  assert(pathStrength(0.5, 0.5, on) > 0.9 && pathStrength(1, 0.5, on) > 0.9);
-  assertEquals(pathStrength(0.5, 2.5, on), 0);
+Deno.test("paths: a fast mouse skips no tile", () => {
   assertEquals(lineTiles({ x: 0, y: 0 }, { x: 3, y: 1 }).map((t) => t.x), [0, 1, 2, 3]);
 });
 

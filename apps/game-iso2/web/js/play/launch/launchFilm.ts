@@ -14,7 +14,7 @@ import { type RocketPicture, rocketPicture } from "./rocketPicture.ts";
 
 /** Set on the body while the film runs: the end screen waits (styles/screen.css). */
 export const FILM_CLASS = "liftoff";
-/** The stand of the rocket, in tiles from the middle of the pad (isoWorks.ts), and its height in px at zoom 1. */
+/** The stand of the rocket, in tiles from the middle of the pad, and its height in px at zoom 1. */
 const STAND = 0.4, STAND_UP = 14;
 
 /** What the film asks of the page. */

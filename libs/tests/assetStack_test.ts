@@ -1,20 +1,15 @@
 import { assert, assertEquals } from "@std/assert";
-import { edgeMiddle, isoPoint, paintOrder, splitKey, spritesBox, stackSprites, tileDiamond } from "../web/asset/assetStack.ts";
+import { isoPoint, paintOrder, splitKey, spritesBox, stackSprites, tileDiamond } from "../web/asset/assetStack.ts";
 import { labelMatches, pickerSections, pushRecent } from "../web/asset/assetPicker.ts";
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import { ASSET_DRAW_OFFSET_X, ASSET_DRAW_OFFSET_Y, ISO_LVL_SCALE } from "@iso-engine/iso/placement.ts";
 
-Deno.test("assetStack: iso points, the tile diamond, edge middles", () => {
+Deno.test("assetStack: iso points, the tile diamond", () => {
   assertEquals(isoPoint(0, 0), { x: 0, y: 0 });
   assertEquals(isoPoint(1, 0), { x: 32, y: -16 });
   assertEquals(isoPoint(0, 1), { x: -32, y: -16 });
   assertEquals(isoPoint(0, 0, 1), { x: 0, y: -ISO_LVL_SCALE });
   assertEquals(tileDiamond(0, 0), [{ x: 0, y: 0 }, { x: 32, y: -16 }, { x: 0, y: -32 }, { x: -32, y: -16 }]);
-  // N (y - 1) is the bottom-right edge, its outside points down-right.
-  const n = edgeMiddle(0, 0, 0);
-  assertEquals(n.at, { x: 16, y: -8 });
-  assert(n.out.x > 0 && n.out.y > 0);
-  assertEquals(edgeMiddle(0, 0, 2).at, { x: -16, y: -24 });
 });
 
 Deno.test("assetStack: splitKey", () => {

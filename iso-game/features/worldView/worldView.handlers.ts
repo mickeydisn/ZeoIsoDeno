@@ -1,10 +1,7 @@
 /**
- * The headless top-down view: messages from the world editor page
- * (apps/game-world). No canvas, no drawer: the same services, the same world
- * tick and the same tile actions as the iso game.
- *
- *   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile,
- *                   resetTiles, placeCity, saveNow
+ * The headless top-down view for the world editor (apps/game-world): no canvas, but the same services, world tick and
+ * tile actions as the iso game.
+ *   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile, resetTiles, placeCity, saveNow
  *   worker -> page: worldReady, regionTiles, cellDetail, entities
  */
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";

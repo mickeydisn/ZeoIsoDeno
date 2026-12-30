@@ -1,39 +1,14 @@
 /// <reference lib="dom" />
 /**
- * The nav map: the endless map of the game's world with its side panels, the
- * same in the Map Generator, the World and the City Config Editor.
+ * The nav map: the game's endless world with its side panels, shared by the map editing apps.
+ * - the map (blockMap.ts): blocks generated around the centre, drag to pan, wheel to zoom, click to pin, the app's
+ *   paint and overlays;
+ * - the Position panel (mapPosition.ts) and the Map filters panel (mapFilters.ts);
+ * - + and − zoom, unless an input has focus.
  *
- *  - the map (blockMap.ts): blocks generated around the centre, drag to pan,
- *    wheel to zoom, click to pin, the app's paint and overlays;
- *  - the Position panel (mapPosition.ts): x, y, pixel size, − 1:1 +,
- *    Centre 0, 0, and the app's own fields and buttons;
- *  - the Map filters panel (mapFilters.ts): the shared filters and the app's
- *    own toggles;
- *  - the + and − keys (zoom), unless an input has focus.
+ *   const map = new NavMap(navMapParts(), prefs.filters, hooks, { position, extras, onFilter });
  *
- *   const map = new NavMap(navMapParts(),   // #map, #mapPosition, #mapFilters
- *     prefs.filters, { layer, newData, onView, ... },              // BlockMap hooks
- *     { position: { buttons, onAction }, extras: [...], onFilter }); // the panels
- *
- * The page:
- *   <aside class="sidebar">
- *     …the app's sections (its map config)…
- *     <details class="insp-sec disclose" data-open="position" open>
- *       <summary><h2>Position</h2><span class="hint">…</span></summary>
- *       <div class="inspector-body" id="mapPosition"></div>
- *     </details>
- *     <details class="insp-sec disclose" data-open="filters" open>
- *       <summary><h2>Map filters</h2><span class="hint">drawn over the map</span></summary>
- *       <div class="inspector-body" id="mapFilters"></div>
- *     </details>
- *     …the app's other sections…
- *   </aside>
- *   <main class="main">
- *     <div class="map-wrap"><canvas id="map"></canvas></div>
- *     <div class="map-hover mono" id="hoverInfo">…</div>
- *   </main>
- * No zoom buttons over the map: they are in the Position panel.
- * Styles: css/mapView.css.
+ * The page gives #map, #mapPosition, #mapFilters and #hoverInfo. No zoom buttons over the map. Styles: css/mapView.css.
  */
 import { BlockMap, type BlockMapHooks } from "./blockMap.ts";
 import { byId, isTyping } from "../dom.ts";

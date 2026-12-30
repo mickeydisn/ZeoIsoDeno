@@ -1,14 +1,7 @@
 /**
- * The game played in a world, 2D or 3D: it joins the rules (session.ts), the drawing (scene.ts) and the screen
- * (screen.ts), and knows none of them closely, so a whole game is played in a test without any picture.
- *
- * - Walking in starts (or loads) the game of this world and puts the camera above the player.
- * - Each frame: the clock ticks, the player's place is sent, what is under the mouse is found and lit, the hand works.
- * - The rules' events draw the rest: a plant sways and goes, a message shows.
- *
- * Its parts: controls.ts and commands.ts (buttons and keys), asks.ts (what the screen asks), hand.ts (the tool in hand),
- * gather.ts (the held click), plants.ts (plants hidden), tips.ts (tooltips), guideSpot.ts (where the tutorial points),
- * messages.ts (events to words), soundScape.ts (what is heard).
+ * The game played in a world: it joins the rules (session.ts), the drawing (scene.ts) and the screen (screen.ts) and
+ * knows none of them closely, so a whole game is played in a test without any picture.
+ * Each frame: the clock ticks, the player's place is sent, what is under the mouse is found and lit, the hand works.
  */
 import { clockOf, lightHour } from "@iso-engine/game/day/clock.ts";
 import { revealed } from "@iso-engine/game/land/fog.ts";

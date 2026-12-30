@@ -1,32 +1,12 @@
 /**
- * ConfigStore: the one place that reads and writes the configs of iso-config/,
- * and tells everyone when one changes.
+ * ConfigStore: the one place that reads and writes the configs of iso-config/, and tells everyone when one changes
+ * (`list`, `read`, `write`, `remove`, `validate`, `bus.on`, `watch`).
  *
- *   store.list("asset-manager")                     -> ["Fences", "NatureTree", ...]
- *   store.read("asset-manager", "NatureTree")       -> { domain, name, rev, value } | null
- *   store.readAll("generator-map")                  -> { entries, errors }
- *   store.write("asset-manager", "NatureTree", value, { create?, expect?, by? })
- *   store.remove("asset-manager", "NatureTree", { expect?, by? })
- *   store.texts("game-rules")                       -> { name: text }   (the server readers)
- *   store.validate("generator-map")                 -> [{ name, error }]  (the files on disk; validateAll.ts)
- *   store.bus.on({ affecting: "generator-map" }, (change) => ...)
- *   store.watch()                                   -> also emit the changes made on disk
- *
- * Writes go through the domain's handler (../<domain>/configHandler.ts): checked, normalized
- * and formatted by the same code the tool uses, then written atomically
- * (temporary file, then rename). Nothing is written when the text does not
- * change, and no change is sent then.
- *
- * Optimistic concurrency: `expect` is the rev the writer read. When the
- * config changed since (another tab, a hand edit), the write fails with 409
- * and nothing is lost.
- *
- * A domain whose configs only make sense together (the game rules) also gives
- * `checkSet`: it runs on every write and delete, whoever asks.
- *
- * The watcher (watch.ts) sees every change in iso-config/, whoever made it (an old route
- * that writes its file itself, an editor, git checkout): the store compares
- * revs, so its own writes are sent once, as "store".
+ * Writes go through the domain's handler (../<domain>/configHandler.ts): checked, formatted, then written atomically.
+ * An unchanged text is neither written nor announced.
+ * Optimistic concurrency: `expect` is the rev the writer read; if the config changed since, the write fails with 409.
+ * A domain whose configs only make sense together also gives `checkSet`, run on every write and delete.
+ * The watcher (watch.ts) sees every change in iso-config/; revs are compared, so our own writes are announced once.
  */
 import { ConfigBus } from "@iso-engine/config/bus.ts";
 import {

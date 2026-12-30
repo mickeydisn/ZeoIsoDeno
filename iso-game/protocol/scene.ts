@@ -1,12 +1,10 @@
 /**
  * The draw list of game-iso2: what the page asks the worker to draw over the land. Plain data, no game rule.
- *
- * Places are in tiles, fractions allowed: +x goes up-right on the screen, +y up-left. (x, y) is the corner of a
- * footprint nearest to the player (its smallest x and y): a person alone on tile (5, 3) is x 5, y 3, w 1, h 1; halfway
- * to the next tile, x 5.5. `w` and `h` are the footprint AS IT LIES on the map (already turned), never the drawing's.
- *
- * Everything has an `id`, unique over all kinds. The list is sent as changes only (`SceneChange`): `put` adds a thing or
- * replaces the whole thing of the same id, `drop` removes. Nothing is sent for what did not change.
+ * Places are in tiles, fractions allowed: +x goes up-right on the screen, +y up-left. (x, y) is the footprint's corner
+ * nearest to the player (a person alone on tile (5, 3): x 5, y 3, w 1, h 1; halfway to the next tile: x 5.5).
+ * `w` and `h` are the footprint AS IT LIES on the map (already turned), never the drawing's.
+ * Ids are unique over all kinds. The list is sent as changes only (`SceneChange`): `put` adds or replaces the whole
+ * thing, `drop` removes.
  */
 
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
@@ -86,8 +84,8 @@ export interface SceneSprite {
   /** Frames per second: the worker turns the frames alone (then `frame` is the first one). */
   fps?: number;
   /**
-   * Pictures shown one after another in the place of `label`, `fps` a second ("": nothing). They stand on the front edge
-   * of their tile: over what is on it, or behind it when that edge is the far one.
+   * Pictures shown in turn in the place of `label`, `fps` a second ("": nothing), on the front edge of their tile:
+   * over what is on it, or behind it when that edge is the far one.
    */
   cycle?: string[];
   /** 0..1, 1 when absent. */
@@ -309,9 +307,8 @@ export interface Explored {
 export type SceneThing = SceneGround | SceneSprite | SceneMark;
 
 /**
- * The pieces lying on the belts, all in one array (thousands of them, sent again when their list changes).
- * `at` holds ITEM_STRIDE numbers per piece: x, y (the middle of the piece, in tiles), index in `labels`,
- * vx, vy (tiles per second). The worker moves them alone between two sends.
+ * All the pieces on the belts in one array (thousands, sent again when the list changes): ITEM_STRIDE numbers each in
+ * `at`: x, y (middle of the piece, tiles), index in `labels`, vx, vy (tiles per second). The worker moves them between sends.
  */
 export interface SceneItems {
   labels: string[];
@@ -334,8 +331,8 @@ export interface LandChange {
   /** `color`: [r, g, b] or null for the land's own. */
   paint?: { x: number; y: number; color: [number, number, number] | null }[];
   /**
-   * The ground of a town under its pictures (page/townGround.ts), over the land but under the player's paint; `color`
-   * null: the land again. `ground`: its grain and its edge.
+   * The ground of a town under its pictures (page/townGround.ts), over the land but under the player's paint.
+   * `color` null: the land again. `ground`: its grain and its edge.
    */
   town?: { x: number; y: number; color: [number, number, number] | null; ground?: "path" | "building" | "garden"; soft?: true }[];
   /** `level`: null for the land's own. */
@@ -345,9 +342,8 @@ export interface LandChange {
   /** Ground painted by the player: [x, y, coat], 0: the ground of the land again (cartoonGround.ts, COAT_KINDS). */
   coat?: [number, number, number][];
   /**
-   * Sheet pictures standing on tiles (a village's buildings), by owner: the list replaces the one before, empty: gone.
-   * `full`: a built wall, never see-through but where it hides the player.
-   * `floor`: a ground one walks on (a court, a path): it never covers who goes over it, only what stands on it may.
+   * Sheet pictures standing on tiles, by owner: the list replaces the one before, empty: gone. `full`: a built wall,
+   * see-through only where it hides the player. `floor`: a ground walked on, it covers only what stands on it.
    */
   things?: { owner: string; things: { key: string; x: number; y: number; up: number; full?: boolean; floor?: boolean }[] }[];
 }

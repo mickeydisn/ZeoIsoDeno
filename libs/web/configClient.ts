@@ -1,19 +1,13 @@
 /// <reference lib="dom" />
 /**
- * Browser side of the config store (lib/server/config): read, write, and
- * hear every change of iso-config/, wherever it came from (another app, another
- * tab, a hand edit).
+ * Browser side of the config store (libs/server/config): read, write, and hear every change of iso-config/, wherever
+ * it comes from (another app, another tab, a hand edit).
  *
- *   import { configClient } from "./configClient.ts";
+ *   // Hear this app's domain and everything upstream:
+ *   configClient.onSettled({ affecting: "generator-map" }, (changes) => reload(), { others: true });
+ *   await configClient.put("asset-manager", name, value, { expect: entry.rev });
  *
- *   // React to what feeds this app (its own domain and everything upstream):
- *   configClient.onSettled({ affecting: "generator-map" }, (changes) => reloadAssets(), { others: true });
- *
- *   const { entries } = await configClient.list("asset-manager");
- *   const { entry } = await configClient.put("asset-manager", name, value, { expect: entry.rev });
- *
- * One EventSource per page, opened by the first listener. When the server is
- * lost then found again, every listener gets a "resync" change: read again.
+ * One EventSource per page. When the server is lost then found again, every listener gets a "resync" change: read again.
  */
 import {
   ConfigBus,

@@ -1,13 +1,11 @@
 /**
- * The world as the play controller (controller.ts) sees it: what it asks to the drawing of a game, 2D or 3D.
- * `stage.ts` is the same idea for the menus (walk in, pause, quality); this one is for the game itself.
- * Nothing here is 3D: plain numbers, plain tiles, no element of the page.
- *
- * Coordinates, the same everywhere below:
- * - a TILE is a pair of whole numbers: tile (x, y) covers [x, x + 1] x [y, y + 1] of the ground;
- * - a POINT is a place on that ground, in tiles too, with a fraction: the middle of tile (3, 5) is (3.5, 5.5);
- * - a PLACE of the rules (`state.player`, a citizen) is a point too, `shift` before the ground: point = place + shift;
- * - the SCREEN is in pixels, from the top left corner of the picture of the world (`camera.box()`).
+ * The world as the play controller (controller.ts) sees it: what it asks of the drawing. Plain numbers and tiles, no
+ * element of the page. `stage.ts` is the same for the menus.
+ * Coordinates:
+ * - TILE (x, y), whole numbers, covers [x, x + 1] x [y, y + 1] of the ground;
+ * - POINT: a place on the ground, in tiles with a fraction: the middle of tile (3, 5) is (3.5, 5.5);
+ * - a PLACE of the rules (`state.player`, a citizen) is `shift` before the ground: point = place + shift;
+ * - SCREEN: pixels from the top left corner of the picture of the world (`camera.box()`).
  */
 import type { Wall } from "@iso-engine/game/land/plot.ts";
 import type { Outing } from "@iso-engine/game/towns/outings.ts";

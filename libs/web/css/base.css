@@ -1,8 +1,4 @@
-/* =====================================================================
-   apps base styles and components. Needs theme.css first.
-   1. base   2. controls   3. app shell (header)   4. panels
-   5. disclosure & card   6. helpers   7. workspace & side sections
-   ===================================================================== */
+/* Base styles and components of the apps. Needs theme.css first. */
 
 @import url("./appNav.css");
 
@@ -151,15 +147,12 @@ body:not(.show-help) .help { display: none; }
 /* ---------- 4. panels ---------- */
 .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 12px 0; }
 .panel-h h2 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-/* ---------------------------------------------------------------------
-   Side menu: folders of items, as in the Asset Manager sheet list and the
-   Row Composer group menu.
-     <div class="list-tools"><input type="search"> ...</div>
-     <details class="folder disclose [is-current]">
-       <summary>name <span class="dirty-dot"></span> <span class="count">3</span></summary>
-       <div class="folder-items">
-         <button class="menu-item [is-active]"><span class="name">..</span><span class="badge used">12</span></button>
-   --------------------------------------------------------------------- */
+/* Side menu: folders of items.
+   <div class="list-tools"><input type="search"> ...</div>
+   <details class="folder disclose [is-current]">
+     <summary>name <span class="dirty-dot"></span> <span class="count">3</span></summary>
+     <div class="folder-items">
+       <button class="menu-item [is-active]"><span class="name">..</span><span class="badge used">12</span></button> */
 .list-tools { display: flex; gap: 8px; padding: 10px 12px; }
 .list-tools input { flex: 1; min-width: 0; }
 
@@ -291,20 +284,14 @@ details > summary { cursor: pointer; }
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
-/* ---------- 7. workspace & side sections ----------
-   Three columns under the header (the Sheet Editor layout):
-     <div class="workspace">
-       <aside class="sidebar">…</aside>      left menu
-       <section class="main">…</section>     stage
-       <aside class="inspector">…</aside>    right menu
-     </div>
-   Apps set the column widths with --side-w / --insp-w.
-   Both menus hold the same sections:
+/* 7. workspace & side sections: three columns under the header.
+   <div class="workspace">
+     <aside class="sidebar">…</aside> <section class="main">…</section> <aside class="inspector">…</aside>
+   Apps set the column widths with --side-w / --insp-w. Both side menus hold the same sections:
      <details class="insp-sec disclose" open>
        <summary><h2>Title</h2><span class="hint">…</span></summary>
        <div class="inspector-body">…</div>
-     </details>
-   or, for a list (Sheet Editor sheets), a .panel-h, a .list-tools and .folder items. */
+     </details> */
 .workspace {
   --side-w: 280px;
   --insp-w: 300px;
@@ -324,18 +311,9 @@ details > summary { cursor: pointer; }
 .stage-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .stage-h h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; font-family: var(--mono); }
 
-/* The Config section, always first in the right menu (AGENT.md section 4): which
-   config is edited and its file actions. A side menu section like the others
-   (open by default, can be folded, scrolls with the menu), marked .config-sec.
-   <details class="insp-sec disclose config-sec" id="secConfig" open>
-     <summary><h2 id="configTitle">City config</h2><span class="hint">iso-config/generator-city/</span></summary>
-     <div class="inspector-body">
-       <div class="config-pick"><select id="configSelect" aria-label="Current config">…</select></div>
-         (or, when the left menu is the list: <div class="config-pick"><span class="config-name" id="configName">name</span></div>)
-       <div class="btn-row">New · Duplicate · Rename · Delete</div>
-       <div class="btn-row file-actions">Reload · Revert · Save all · Save · Force · Force all</div>
-     </div>
-   </details> */
+/* The Config section (.config-sec), always first in the right menu (AGENT.md section 4): which config is edited
+   (#configSelect, or #configName when the left menu is the list), then New · Duplicate · Rename · Delete
+   and Reload · Revert · Save · Force (.file-actions). */
 .config-sec > summary h2 { color: var(--text); }
 .config-pick { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .config-pick select { flex: 1; min-width: 0; }

@@ -1,23 +1,8 @@
 /**
- * Sprite animation state machine, for any moving sprite (player now,
- * entities later: each owns one SpriteAnimator with its own SpriteAnimConf).
- *
- * The frames come from "anim" asset groups (iso-config/asset-manager, imgType
- * "anim"): asset `<label>_<DIR>_<frame>`, DIR in ASSET_DIRS_ANIM, frame in
- * [0, ASSET_ANIM_FRAMES).
- *
- * States:
- *  - walk:  moving, `walk.label` at `walk.fps`;
- *  - climb: `climbing` (blocked on a step, rising), `climb.label` looping;
- *  - fall:  `falling` (dropping down a step), `fall.label` looping;
- *  - idle:  still, frame `idle.frame` of `idle.label`;
- *  - emo:   still for `emo.delayMs`: a random label of the group `emo.group`
- *           plays `emo.loops` times, then idle again (and so on). Each emo
- *           may also turn the sprite 45° toward `emo.rotateToward`
- *           (`emo.rotateChance`).
- *
- * The displayed direction turns through every axis in between when it
- * changes by more than 45° (DirectionTurner, `turnFramesPerAxis`).
+ * Sprite animation state machine, one SpriteAnimator per moving sprite, set by a SpriteAnimConf.
+ * Frames come from "anim" asset groups: `<label>_<DIR>_<frame>`, DIR in ASSET_DIRS_ANIM, frame < ASSET_ANIM_FRAMES.
+ * States: walk, climb (blocked on a step), fall, idle, and after `emo.delayMs` still a random "emo" of the group.
+ * A change of direction over 45° turns through every axis in between (DirectionTurner).
  */
 import { ASSET_ANIM_FRAMES } from "@iso-engine/config/paths.ts";
 import { DirectionTurner, dirStepToward } from "../../world/entity/directionTurner.ts";

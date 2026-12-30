@@ -1,9 +1,8 @@
 /**
- * Every message between the page of game-iso2 and its worker (`runtime/sceneWorker.ts`), with its types.
- * The creation mode has its own lists (toScreen.ts, toWorker.ts): nothing here is shared with them.
+ * Every message between the page of game-iso2 and its worker (`runtime/sceneWorker.ts`). The creation mode has its own
+ * lists (toScreen.ts, toWorker.ts), nothing is shared.
  *
- *   const send = sceneSender(worker);
- *   send("scene", { put: [forge], drop: ["tree-3"] });
+ *   const send = sceneSender(worker);  send("scene", { put: [forge], drop: ["tree-3"] });
  */
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { CellOutline } from "@iso-engine/iso/pick.ts";
