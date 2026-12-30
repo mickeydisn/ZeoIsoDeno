@@ -71,7 +71,7 @@ export function isStackList(v: unknown, examples: readonly unknown[] = [], key =
 
 // ---------- references ----------
 
-export type RefKind = "item" | "build" | "unlock" | "recipe" | "objective" | "planet" | "biome" | "sheet" | "phase";
+export type RefKind = "item" | "choice" | "build" | "unlock" | "recipe" | "objective" | "planet" | "biome" | "sheet" | "phase";
 
 /** Fields that name one thing of another list (only when the value is a word: `skills[].build` is a number). */
 const REF_FIELDS: Record<string, RefKind> = {
@@ -98,7 +98,8 @@ const REF_LISTS: Record<string, RefKind> = {
  */
 export function refOf(key: string, value: unknown, parent?: unknown): RefKind | null {
   if (typeof value === "string") {
-    if (key === "id" && isObj(parent) && typeof parent.n === "number") return "item";
+    // a choice of a building has a name and a text (and may have a count `n`): it is not a pile of items
+    if (key === "id" && isObj(parent) && typeof parent.n === "number") return "name" in parent ? "choice" : "item";
     return REF_FIELDS[key] ?? null;
   }
   if (Array.isArray(value) && value.every((x) => typeof x === "string")) return REF_LISTS[key] ?? null;
@@ -112,6 +113,8 @@ export function refOptions(kind: RefKind, game: Obj, phases: string[] = []): [st
       .map((r) => [String(r.id), `${label(r)} (${r.id})`]);
   switch (kind) {
     case "item": return list("items");
+    case "choice": return examplesAt(game, ["builds", "[]", "choice", "[]"]).filter(isObj)
+      .filter((r) => r.id !== undefined).map((r) => [String(r.id), `${String(r.name ?? r.id)} (${r.id})`]);
     case "build": return list("builds");
     case "unlock": return list("unlocks");
     case "recipe": return list("recipes");
