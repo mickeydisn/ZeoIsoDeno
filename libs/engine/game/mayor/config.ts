@@ -11,7 +11,7 @@ export const FULL = "builder";
 /** The wishes by name (wish/list.ts), each with the duty it serves. `orders` and `city` are only had when named. */
 export const WISH_DUTY: Record<string, Duty> = {
   orders: "layout", city: "layout", fire: "upkeep", quests: "monument", bridge: "upkeep", monuments: "monument", beds: "layout", room: "supply",
-  food: "supply", bonuses: "research", late: "posts", people: "posts", carriers: "supply", larders: "supply", power: "posts", comfort: "layout",
+  food: "supply", bonuses: "research", late: "posts", people: "posts", carriers: "supply", power: "posts", comfort: "layout",
   trains: "supply", transport: "supply", studies: "research", feast: "monument", light: "upkeep", nurseries: "posts", square: "layout",
 };
 

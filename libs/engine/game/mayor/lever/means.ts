@@ -44,11 +44,14 @@ export class Means {
   /** `helped`: lets go an act that did not help the need in hand (needs.ts). */
   constructor(private b: Knowledge, private helped: (act: Act | null) => Act | null) {}
 
-  /** What brings more of `item`, as an act; when nothing can be done, why is written down for the council. */
+  /** The cause of each thing looked at last. */
+  private causes = new Map<string, string>();
+
+  /** What brings more of `item`, as an act; when there is none, why is noted for the wish that asked. */
   act(item: string, gap?: number): Act | null {
-    const { unsure } = this.b.daily.note, a = this.bring(item, gap);
-    if (typeof a !== "string") return delete unsure[`manque ${item}`], a;
-    unsure[`manque ${item}`] = `je ne sais pas quoi faire : ${a}`;
+    const a = this.bring(item, gap);
+    if (a && typeof a !== "string") return a;
+    this.b.noted = { code: this.causes.get(item) ?? "loop", detail: a ?? "rien de plus à faire pour l'instant" };
     return null;
   }
 
@@ -56,6 +59,7 @@ export class Means {
   bring(item: string, gap = 1, seen: string[] = []): Answer {
     if (seen.includes(item) || seen.length > DEEP) return `la chaîne tourne en rond : ${[...seen, item].join(", ")}`;
     const { b } = this, { p } = b, why = causeOf(b, item), path = [...seen, item];
+    this.causes.set(item, why.cause);
     const makers = makersOf(b, item), def = makers[0] ? p.def((makers.find((q) => q.built) ?? makers[0]).build) : makerOf(p, item)?.def;
     if (!def) return p.recipe(item) || p.world.of(item).length ? null : "rien ne le fabrique à cet âge";
     // what is on its way has its chance; far too slow, several come at once

@@ -4,6 +4,7 @@
  *
  *   deno run -A --no-lock --no-check apps/game-mayor/tools/observe.ts <save file name> [--minutes=1] [--out=<file.json>]
  */
+import { said as why } from "../../../libs/engine/game/mayor/know/aside.ts";
 import { Brain } from "../../../libs/engine/game/mayor/brain.ts";
 import { SAYS } from "../../../libs/engine/game/mayor/lever/means.ts";
 import { Player } from "../../../libs/server/play/player.ts";
@@ -102,7 +103,7 @@ const out: Observation = {
   orders: orders.slice(-200),
   refusals: [...player.refusals].map(([text, n]) => ({ text, n })).sort((a, b) => b.n - a.n),
   thinking: [...spent].filter(([, s]) => s >= 0.5).sort((a, b) => b[1] - a[1]).map(([who, s]) => ({ who: WISH_WORDS[who]?.[0] ?? who, seconds: Math.round(s) })),
-  unsure: Object.entries(note.unsure).map(([k, why]) => `${words(k)} : ${why}`),
+  unsure: Object.values(note.unsure).map((a) => `${words(a.wish)} : ${why(a)}`),
   needs: note.needs.map((n) => `${KIND[n.kind]} ${n.item ? name(n.item) : ""} ${(100 * n.share).toFixed(1)} %`.replace("  ", " ")),
   outlook: look && {
     best: look.best, minutes: look.minutes, path: look.path.map(name),

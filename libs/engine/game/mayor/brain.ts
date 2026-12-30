@@ -16,7 +16,6 @@ import { Crews } from "./act/crews.ts";
 import type { Hands } from "./act/hands.ts";
 import type { MayorConfig } from "./config.ts";
 import { jobs } from "./act/jobs.ts";
-import { Larders } from "./act/larders.ts";
 import { Hamlets } from "./act/hamlets.ts";
 import { Outposts } from "./act/outposts.ts";
 import type { Steps } from "./act/steps.ts";
@@ -45,7 +44,6 @@ export class Brain {
   private crews: Crews;
   private upkeep: Upkeep;
   private studies: Studies;
-  private larders: Larders;
   private unstick: Unstick;
   private founded = false;
   private wishes?: ReadonlySet<string>;
@@ -67,7 +65,6 @@ export class Brain {
     this.crews = new Crews(know);
     this.upkeep = new Upkeep(know);
     this.studies = new Studies(know);
-    this.larders = new Larders(know);
     this.only = config?.jobs && new Set(config.jobs);
     this.wishes = config?.wishes && new Set(config.wishes);
     this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), this.wishes);
@@ -172,12 +169,11 @@ export class Brain {
     [know.lacking, know.homeless] = [lacking, homeless];
   }
 
-  /** The count of what is left, what holds it back, who works where, and what the larders fetch. */
+  /** The count of what is left, what holds it back, and who works where. */
   private look(): void {
     this.know.look();
     if (this.p.s.time - this.crews.staffed > HABITS.every.staff) this.crews.staff();
     this.needs.trains.retune();
-    this.larders.serve();
   }
 
   private *decide(): Steps<string> {

@@ -14,7 +14,7 @@ function mayorPart(o: Observation | null): string[] {
     `Observation du ${o.at} sur la copie (${o.result}). Il repart sans mémoire.`,
     `- Réflexion lente (secondes réelles par sujet) : ${o.thinking?.map((x) => `${x.who} ${x.seconds} s`).join(", ") || "non"}`,
     `- Ce qui lui manque : ${o.lack || "rien"}`,
-    `- Ne sait pas quoi faire : ${o.unsure.join(" ; ") || "rien noté"}`,
+    `- Souhaits écartés : ${o.unsure.join(" ; ") || "rien noté"}`,
     `- Besoins relevés : ${o.needs.join(" ; ") || "aucun (la revue se fait toutes les 20 minutes de jeu)"}`,
   ];
   if (o.outlook) {

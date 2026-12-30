@@ -54,7 +54,7 @@ export class Unstick {
     if (p.saves.length && !this.blocked.lacks(p.saves[0].id)) p.saves = [];
     if (!stuck || this.trial) return false;
     const { item, act } = stuck;
-    const { unsure } = b.daily.note, tried = b.memory.at(`blocked ${item}`);
+    const { asides } = b.daily, tried = b.memory.at(`blocked ${item}`);
     const list = byLuck(this.moves(item, act), b.memory.ways).filter((m) => !b.memory.rests(`way ${m.what}`, HABITS.act.wayAgain));
     for (const move of list) {
       b.memory.mark(`way ${move.what}`);
@@ -63,11 +63,11 @@ export class Unstick {
       b.memory.mark(`blocked ${item}`);
       this.trial = { item, move, at: p.s.time, before };
       this.tell({ at: p.s.time, why: `bloqué ${item}`, what: move.what, worth: 1, done: true });
-      delete unsure[`bloqué ${item}`];
+      asides.back(`bloqué ${item}`);
       return true;
     }
     const cause = p.rules.items.some((x) => x.id === item) ? ` (${causeOf(b, item).cause})` : "";
-    unsure[`bloqué ${item}`] = `je ne sais pas quoi faire : rien n'avance depuis ${Math.round(this.blocked.since(item) / 60)} min${cause}${tried > 0 ? ", tout ce qui est permis a été essayé" : ", rien n'est permis"}`;
+    asides.put(`bloqué ${item}`, "stuck", `rien n'avance depuis ${Math.round(this.blocked.since(item) / 60)} min${cause}${tried > 0 ? ", tout ce qui est permis a été essayé" : ", rien n'est permis"}`);
     this.blocked.moved(item);
     return false;
   }

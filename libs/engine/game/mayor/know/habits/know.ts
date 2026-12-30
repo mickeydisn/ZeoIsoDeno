@@ -5,10 +5,6 @@ const N = NaN;
 
 /** What it foresees and remembers. */
 export const KNOW = {
-  /** 1: what the sites, the orders and the savings of the city wait for counts as needed, like what the quests ask. */
-  sites: N,
-  /** Minutes in which that should be made. */
-  siteMinutes: N,
   /** Makers whose full pace is under this share of what is wanted are too few, whatever the carriers do. */
   outpaced: N,
   /** With more than this share of the carriers without a load, no more of them. */
@@ -50,11 +46,6 @@ export const KNOW = {
   judged: N,
   reviewsAside: N,
   needHelped: N,
-  /** A workshop is dry: under one batch while the reserves hold more than this; its share of the time lately (mean over so many seconds) from which it counts; days without work after which it is forgotten. */
-  dryHeld: N,
-  dryAt: N,
-  drySpan: N,
-  dryForget: N,
   /** With fewer pieces than this of a thing waited for, its makers are looked at too. */
   chainDry: N,
   /** Under this share of the time of all, a need is not one; how many are kept. */

@@ -8,7 +8,6 @@ import type { Link } from "../know/outlook.ts";
 import { reserve } from "../know/reserve.ts";
 import { outs } from "../../rules/lookup.ts";
 import { relay } from "../lever/carriers.ts";
-import { larder, unserved } from "../lever/larders.ts";
 import { Means } from "../lever/means.ts";
 import { camped, nursery } from "../lever/nurseries.ts";
 import { trade } from "../lever/posts.ts";
@@ -72,12 +71,6 @@ export const carriers: Wisher = function* ({ k, x, people }) {
     const act = relay(k, far.sort((q, r) => dist(q, p.land.camp) - dist(r, p.land.camp))[0]);
     return act?.do === "pay" ? { ...act, run: () => (k.memory.mark("carriers"), act.run()) } : act;
   } };
-};
-
-/** A pile beside the workshop that waits the most for what the reserves hold far away. */
-export const larders: Wisher = function* ({ k }) {
-  const want = k.age < 2 ? undefined : k.dry.list().find((w) => w.share >= HABITS.know.dryAt && unserved(k, w));
-  if (want) yield { topic: "larder", why: `larder for ${want.item}`, item: want.item, worth: WORTH.larder(want.share), act: () => larder(k, want) };
 };
 
 /** A machine without power makes nothing: before one more trade. */

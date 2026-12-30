@@ -18,6 +18,7 @@
  * when the mayor ordered nothing for a day (`suivi.jsonl` keeps each order with its reason), `ALERTE` when nothing was passed for a day, `ARRET` and `FIN`. A file named `stop` in the folder stops the game and saves it;
  * `--resume` goes on from the last save of the folder.
  */
+import { said } from "../../libs/engine/game/mayor/know/aside.ts";
 import { basename, dirname } from "jsr:@std/path";
 import { ageOf } from "../../libs/engine/game/research/research.ts";
 import { stageLack } from "../../libs/engine/game/sites/building.ts";
@@ -157,7 +158,7 @@ function look(p: Player, b: Brain): void {
     acted = did.at(-1)!.at, idle = false;
   }
   const work = s.placed.find((q) => !q.built && p.def(q.build).stages), o = b.know.outlook;
-  const refus = [...b.arbiter.refused].filter(([, x]) => x.at > lostAt).map(([pour, x]) => ({ pour, item: x.item, dit: x.said }));
+  const refus = Object.values(b.know.daily.note.unsure).filter((a) => a.at > lostAt).map((a) => ({ pour: a.wish, item: a.item, dit: said(a) }));
   write("suivi.jsonl", {
     refus, pense: Math.round(b.thought * 10) / 10,
     t: min(s.time), reel, age: s.age, hab: s.citizens.length, lits: b.know.beds(), libre: b.know.free(), quetes: s.done.length, rech: s.unlocks.length,

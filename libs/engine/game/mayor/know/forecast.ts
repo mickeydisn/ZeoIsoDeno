@@ -235,15 +235,8 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   for (const { source: { def }, people } of plan.items.values()) if (def && people) hands.set(tradeOf(def), (hands.get(tradeOf(def)) ?? 0) + people * share);
   // (the homes, the meals and the paths use some too, that no goal says: what was really used counts when it is more)
   const keep = new Map([...new Set([...plan.items.keys(), ...Object.keys(p.s.stats.consumed)])].map((item) => [item, Math.max(plan.items.get(item)?.keep ?? 0, HABITS.know.cover * (brain.gauge.rate(item, "used") ?? 0))]));
-  // what is ordered or saved for uses matter as well, that no quest says: steel lacked for days beside a hundred idle people
-  const sites = new Map<string, number>();
-  if (HABITS.know.sites) {
-    for (const [id, n] of p.quarters.owed()) if (bill.need.has(id)) sites.set(id, n);
-    for (const { cost } of brain.memory.savings.values()) for (const c of cost) if (bill.need.has(c.id)) sites.set(c.id, (sites.get(c.id) ?? 0) + c.n);
-    for (const [id, n] of sites) sites.set(id, Math.max(0, n - p.have(id)));
-  }
   const link = (item: string, seen: string[]): Link | null => {
-    const need = (bill.need.get(item) ?? 0) + (sites.get(item) ?? 0), was = known.get(item);
+    const need = bill.need.get(item) ?? 0, was = known.get(item);
     if (was || !need || seen.includes(item)) return was ?? null;
     const makers = makersOf(brain, item), stand = makers.filter((q) => q.built), def = stand[0] ? p.def(stand[0].build) : makerOf(p, item)?.def;
     // by hand: what it is made of counts for itself
@@ -257,7 +250,7 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
     const first = (def.workshop?.in ?? []).map((c) => link(c.id, [...seen, item])).filter((x) => x).sort((a, b) => b!.minutes - a!.minutes)[0];
     if (first && first.minutes > minutes) minutes = first.minutes;
     const ahead = plan.items.get(item), real = brain.gauge.rate(item), moved = brain.hauls.moved(item);
-    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best) + (sites.get(item) ?? 0) / HABITS.know.siteMinutes, keep: keep.get(item) ?? 0, real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : HABITS.know.setupMinutes + HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
+    const at = asked.get(item) ?? { goal: "", rank: goals.length }, out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: brain.hauls.lying(item), ...(moved === undefined ? {} : { moved: [moved, brain.hauls.moved(item, QUARTER) ?? moved] as [number, number] }), rate, minutes: Math.min(NEVER, minutes), want: (ahead?.perMin ?? need / best), keep: keep.get(item) ?? 0, real, ...(ahead?.dues.length ? { lead: ahead.lead, slack: Math.max(-NEVER, slackOf(ahead, real || rate || outs(def, item) * speed, stand.length ? 0 : HABITS.know.setupMinutes + HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0))) } : {}), ...why, ...at };
     known.set(item, out);
     return out;
   };

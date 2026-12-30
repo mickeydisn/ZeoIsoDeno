@@ -44,12 +44,12 @@ export class Crews {
 
   /** Did all its people only wait for a whole day? Said to the council with what they waited for. */
   private halted(q: Placed, here?: { all: number; idle: number }): boolean {
-    const now = this.b.p.s.time, x = this.halts.get(q.id), { unsure } = this.b.daily.note;
+    const now = this.b.p.s.time, x = this.halts.get(q.id);
     if (x && now < x.until) return true;
     if (!here?.all || here.idle < here.all || q.enough) return this.halts.delete(q.id), false;
     if (!x || x.until > 0) return this.halts.set(q.id, { since: now, until: 0 }), false;
     if (now - x.since < HABITS.act.halted) return false;
-    unsure[`arrêt ${q.id}`] = `${this.b.p.def(q.build).name} arrêté : rien fait depuis longtemps (${this.b.p.crew(q.id)[0]?.why?.code ?? "?"})`;
+    this.b.daily.asides.put(`arrêt ${q.id}`, "halted", `${this.b.p.def(q.build).name} arrêté : rien fait depuis longtemps (${this.b.p.crew(q.id)[0]?.why?.code ?? "?"})`);
     return x.until = now + HABITS.act.haltedFor, true;
   }
 

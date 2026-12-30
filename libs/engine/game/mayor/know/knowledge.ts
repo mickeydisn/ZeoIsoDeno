@@ -8,7 +8,6 @@ import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from
 import type { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
-import { Dry } from "./dry.ts";
 import { forecast, Gauge, goalsOf } from "./forecast.ts";
 import { HABITS, byAge } from "./habits.ts";
 import { Hauls } from "./hauls.ts";
@@ -47,8 +46,6 @@ export class Knowledge extends City {
   readonly gauge = new Gauge();
   readonly hauls: Hauls;
   readonly daily: Daily;
-  /** The workshops that wait while the reserves hold what they eat. */
-  readonly dry: Dry = new Dry(this);
   /** Called once the needs of a review are known. */
   reviewed?: () => void;
 
@@ -60,6 +57,8 @@ export class Knowledge extends City {
   /** What the wishes of the last round asked for, and the researches they wait for (`first`: those that feed a hungry city). */
   asked: Stack[] = [];
   studies: { list: UnlockDef[]; first: UnlockDef[] } = { list: [], first: [] };
+  /** Why the act looked for last gave nothing, when it says so (lever/means.ts, lever/needs.ts). */
+  noted?: { code: string; detail: string };
   /** What the first thing wanted lacked. */
   lacking: Lack | null = null;
   /** The price of the line of trains last planned, until it is built (know/reserve.ts). */
@@ -101,7 +100,6 @@ export class Knowledge extends City {
   /** What is left, and what holds it back. */
   look(): void {
     const { p } = this;
-    this.dry.look();
     if (p.s.time - this.billed <= HABITS.every.count) return;
     this.goals = goalsOf(this);
     this.bill = billOf(p, this.asked, this.studies.list, this.goals);

@@ -121,8 +121,6 @@ export const LEVER = {
   pileAgain: N,
   /** Reserves of their own, at most, beside those of the quarters. */
   piles: N,
-  /** With less than this share of the places of the city free, its reserves are full. */
-  nearlyFull: N,
   /** Ripe plants each picker finds about it before one more comes. */
   ripe: N,
   /** Blocks of a camp that has grown, and seconds between two new ones. */
@@ -131,17 +129,6 @@ export const LEVER = {
   /** A short cut is this share of the way by the paths at most, and saves this share of the time of all at least. */
   shorter: N,
   shortcutLeast: N,
-  /** Tiles from a workshop to its larder at most. */
-  larderReach: N,
-  /** Seconds between two looks at what the larders fetch. */
-  larderEvery: N,
-  /** People for each larder, and larders at most. 0 (off): on the trial saves they gave more quests but fewer researches and people (8 to try again). */
-  larderPeople: N,
-  larders: N,
-  /** Seconds before one more pile is put up for the same workshop. */
-  larderAgain: N,
-  /** Priority of a larder (0 to 2): at 1 it is filled once the workshops of priority 1 are served; at 2, before them. */
-  larderPriority: N,
   /** Tiles from a post to the reserves it brings to, and seconds before one more is founded for the same post. */
   storeNear: N,
   /** Tiles about a quarter of pickers, what makes a rich field of it (times what one post needs), a poorer one when all is bare, and how far from the camp each may be. */

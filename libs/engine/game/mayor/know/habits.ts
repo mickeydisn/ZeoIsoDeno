@@ -86,7 +86,6 @@ export const HABITS = {
     /** Seconds of game between two looks, and between two reviews. */
     needs: N,
     /** Seconds between two looks. */
-    dry: N,
     /** Seconds between two marks of what was made, and how long they are kept. */
     mark: N,
     /** Seconds between two counts of what is left to make. */
@@ -189,7 +188,6 @@ export const HABITS = {
     still: [] as number[],
     room: [] as number[],
     carriers: [] as number[],
-    larder: [] as number[],
     power: [] as number[],
     trade: [] as number[],
     /** [base, span, span added by the time of the quest in hand, full at] */

@@ -2,8 +2,9 @@
  * What the mayor knows of its city: it looks at everybody all day long, and at each review (every 20 minutes of the
  * game) counts what cost the people the most time since the last one (`Daily.note.needs`, the worst first). Its
  * decisions answer these needs (lever/needs.ts). An answer that did not help is left aside for a while, and a need it has
- * no answer to is written down (`unsure`), for the council.
+ * no answer to is put aside like any wish (aside.ts).
  */
+import { Asides } from "./aside.ts";
 import { type DailyNote, type Doing, type Larder, type Need, needKey, type TradeTime } from "./dailyNote.ts";
 export { type DailyNote, type Doing, type Larder, type Need, needKey, THINGS, type TradeTime } from "./dailyNote.ts";
 import { placesOf } from "../../conf.ts";
@@ -42,6 +43,7 @@ const nothing = (): Record<Doing, number> => ({ work: 0, walk: 0, wait: 0, rest:
 export class Daily {
   note: DailyNote = { at: 0, turn: 0, needs: [], doing: nothing(), survey: null, ground: null, steps: {}, trips: [], trades: {}, flow: {}, held: {}, worked: {}, moves: noMoves(), vacant: {}, shut: {}, given: {}, tried: {}, aside: {}, unsure: {} };
   private next = -1;
+  readonly asides: Asides;
   private costs = new Map<string, Need>();
   private doing = nothing();
   private trades: Record<string, TradeTime> = {};
@@ -53,7 +55,9 @@ export class Daily {
   private walked = new Map<string, { a: Placed; b: Placed; time: number }>();
 
   /** `raws`: the raw things the city needs; `reviewed`: called once the needs are known. */
-  constructor(private p: Hands, private raws: () => string[], private reviewed: () => void) {}
+  constructor(private p: Hands, private raws: () => string[], private reviewed: () => void) {
+    this.asides = new Asides(() => p.s.time, () => this.note.unsure);
+  }
 
   /** Will the food last? Looked ahead, before anybody is hungry: the reserves and what the posts will bring. */
   larder(): Larder {
@@ -125,12 +129,12 @@ export class Daily {
   }
 
   /** Nothing can be done, or nothing more: what was tried may be tried again later. */
-  unsure(n: Need, why: string): void {
+  unsure(n: Need, why: string): string {
     const k = needKey(n), tried = this.note.tried[k];
-    this.note.unsure[k] = tried ? `${why} ; déjà essayé : ${tried.join(", ")}` : why;
-    if (!tried) return;
+    if (!tried) return why;
     this.note.aside[k] = this.note.turn + HABITS.know.reviewsAside;
     delete this.note.tried[k];
+    return `${why} ; déjà essayé : ${tried.join(", ")}`;
   }
 
   private add(n: Need): void {
@@ -250,6 +254,7 @@ export class Daily {
     // a street just laid has its chance
     for (const k of Object.keys(s.paths)) steps[k] ??= turn;
     for (const k of Object.keys(steps)) if (!s.paths[k]) delete steps[k];
+    this.asides.before = this.note.unsure;
     this.note = {
       at: s.time, turn, needs: needs.filter((n) => n.share >= HABITS.know.needLeast).sort((a, b) => b.share - a.share).slice(0, HABITS.know.needsKept),
       doing: this.doing, survey: survey(p, this.raws(), span), ground: occupancy(p, (k) => steps[k] > turn - HABITS.know.idleStreet), steps, trips: walks.map(({ a, b, time }) => [a.id, b.id, time]), trades: this.trades, flow, held: this.held, worked: this.worked, moves: this.note.moves, vacant: this.note.vacant, shut: this.note.shut, given, tried, aside, unsure: {},

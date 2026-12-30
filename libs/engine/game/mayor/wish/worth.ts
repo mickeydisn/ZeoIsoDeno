@@ -44,8 +44,6 @@ export const WORTH = {
   /** Places for a thing; `lack`: what lacks of them, from 0 to 1. */
   room: (lack: number) => rising(W.room, lack),
   carriers: (x: Pressures) => rising(W.carriers, x.carriers),
-  /** `dry`: the share of the time a workshop waited for what the reserves hold. */
-  larder: (dry: number) => rising(W.larder, dry),
   /** `still`: people at machines that stand without power. */
   power: (still: number) => rising(W.power, still),
   trade: () => flat(W.trade),

@@ -20,7 +20,7 @@ function now(o: Observation): Node[] {
     ),
   ];
   if (o.thinking?.length) out.push(h("p", { class: "alerte" }, `Réflexion lente : ${o.thinking.map((x) => `« ${x.who} » ${x.seconds} s`).join(", ")}. Pendant ce temps le maire est figé.`));
-  if (o.unsure.length) out.push(h("p", { class: "erreur" }, `Ne sait pas quoi faire : ${o.unsure.join(" ; ")}`));
+  if (o.unsure.length) out.push(h("p", { class: "erreur" }, `Souhaits écartés : ${o.unsure.join(" ; ")}`));
   if (o.refusals.length) out.push(title("Erreurs : ordres refusés par le jeu"), table(["Refus", "Fois"], o.refusals.map((r) => [h("span", { class: "erreur" }, r.text), r.n])));
   out.push(title("Ce qu'il veut, du plus important au moins important"), h("p", { class: "quiet" }, "Chaque souhait vaut une part du temps de toute la ville. Le plus fort passe d'abord, moins ce qu'il coûte."),
     h("div", { class: "bars" }, ...o.wishes.slice(0, 18).map((w) => h("div", null, h("span", null, `${w.why}${w.item && !w.why.includes(w.item) ? ` (${w.item})` : ""}`), h("span", null, h("i", { style: { width: `${100 * w.worth / most}%` } })), h("span", null, pct(w.worth))))));

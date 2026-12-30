@@ -31,7 +31,7 @@ interface Line {
   cause?: string;
   fige?: number;
   chaine?: { item: string; cause: string; by?: string }[];
-  /** Why the quarters refused a block, by wish; seconds the mayor has thought since the start. */
+  /** Why wishes were put aside (know/aside.ts); seconds the mayor has thought since the start. */
   refus?: { pour: string; item?: string; dit: string }[];
   pense?: number;
 }
@@ -194,7 +194,7 @@ if (end && end.t - lastStep >= least) row(end.age, lastStep, end.t, `fin de part
 
 console.log(`Attentes de ${least} min ou plus, ${folder}${sheets.length && shops.length ? "" : " (dossier sans reserves.jsonl / ateliers.jsonl : moins de détail)"}`);
 for (const [age, list] of [...rows].sort((a, b) => a[0] - b[0])) {
-  console.log(`\n## Âge ${age}\n\n| Durée | Étape | Il manque | Ça vient de | Et avant | Refus des quartiers |\n|---|---|---|---|---|---|\n${list.join("\n")}`);
+  console.log(`\n## Âge ${age}\n\n| Durée | Étape | Il manque | Ça vient de | Et avant | Écarté parce que |\n|---|---|---|---|---|---|\n${list.join("\n")}`);
 }
 if (!rows.size) console.log("\nAucune attente aussi longue.");
 // seconds of thinking in each half day of the game (12 minutes), by age

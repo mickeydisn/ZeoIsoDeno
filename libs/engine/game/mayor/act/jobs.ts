@@ -90,10 +90,9 @@ function* build(c: Crew): Steps<boolean> {
   const { arbiter, know: { p, daily } } = c;
   if (yield* arbiter.round()) return true;
   if (arbiter.first && (yield* p.relieve(arbiter.first, left(c)))) return true;
-  const { unsure } = daily.note;
   for (const q of p.s.placed) {
-    if (q.built && q.grow && !q.grow.grown.length && q.grow.order?.asked) unsure[`quartier ${q.id}`] = "je ne sais pas quoi faire : son départ n'a pas de place, rien n'y pousse";
+    if (q.built && q.grow && !q.grow.grown.length && q.grow.order?.asked) daily.asides.put(`quartier ${q.id}`, "no start", "son départ n'a pas de place, rien n'y pousse");
   }
-  for (const [id, why] of p.land.stuck) unsure[`place ${id}`] = why;
+  for (const [id, why] of p.land.stuck) daily.asides.put(`place ${id}`, "no room", why);
   return false;
 }

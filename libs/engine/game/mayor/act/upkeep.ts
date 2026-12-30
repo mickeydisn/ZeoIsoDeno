@@ -91,7 +91,7 @@ export class Upkeep {
       if (p.land.linked(q)) continue;
       this.b.memory.mark(`link ${q.id}`);
       const why = yield* joinQuarter(p, q);
-      if (why) this.b.daily.note.unsure[`link ${q.id}`] = why;
+      if (why) this.b.daily.asides.put(`link ${q.id}`, "no link", why);
     }
   }
 }

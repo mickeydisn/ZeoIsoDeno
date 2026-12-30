@@ -11,7 +11,7 @@ import { growCost, kindOf } from "../../../growing/lookup.ts";
 import { homesNow, lodgedAt } from "../../../people/homes.ts";
 import { tableBuilds } from "../../../work/tableWork.ts";
 import type { BuildDef, Placed, Point } from "../../../types.ts";
-import type { Need } from "../../know/daily.ts";
+import { type Need, needKey } from "../../know/daily.ts";
 import { HABITS } from "../../know/habits.ts";
 import { outs } from "../../../rules/lookup.ts";
 import type { Act } from "../../act/option.ts";
@@ -132,7 +132,7 @@ export abstract class TidyQuarters extends TidyStreets {
     this.moves.left[move.id] = daily.note.turn + HABITS.lever.failedReviews;
     this.moves.move = null;
     p.quarters.leaving = undefined;
-    if (q) daily.unsure(this.need(move), why);
+    if (q) daily.asides.put(needKey(this.need(move)), "no move", daily.unsure(this.need(move), why));
     return null;
   }
 

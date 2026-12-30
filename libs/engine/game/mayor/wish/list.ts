@@ -5,11 +5,11 @@ import type { Needs } from "../lever/needs.ts";
 import { bonuses, people, square, studies, trains, transport } from "./better.ts";
 import { bridge, monuments, quests } from "./goals.ts";
 import { city, orders } from "./city.ts";
-import { carriers, larders, late, nurseries, power, room } from "./goods.ts";
+import { carriers, late, nurseries, power, room } from "./goods.ts";
 import { beds, comfort, feast, fire, food, light } from "./life.ts";
 import type { Round, Wish, Wisher } from "./wish.ts";
 
-export const WISHERS: Wisher[] = [quests, bridge, monuments, beds, room, food, bonuses, late, people, carriers, larders, power, comfort, trains, transport, studies, feast, light, nurseries, square];
+export const WISHERS: Wisher[] = [quests, bridge, monuments, beds, room, food, bonuses, late, people, carriers, power, comfort, trains, transport, studies, feast, light, nurseries, square];
 
 function roundOf(k: Knowledge, needs: Needs): Round {
   const { p } = k, people = k.people(), coming = p.s.families ?? 0, beds = k.beds() + p.quarters.coming((kind) => kind.gives?.beds ?? 0);

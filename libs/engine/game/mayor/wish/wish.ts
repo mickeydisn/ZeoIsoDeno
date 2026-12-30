@@ -10,7 +10,7 @@ import type { Needs } from "../lever/needs.ts";
 import type { Pressures } from "./worth.ts";
 
 /** What a wish is about: the decisions read this, never the words of `why`. */
-export type Topic = "quest" | "next" | "bridge" | "fire" | "monument" | "beds" | "room" | "food" | "better" | "late" | "trade" | "carriers" | "power" | "comfort" | "transport" | "studies" | "feast" | "light" | "nursery" | "square" | "larder" | "city" | Need["kind"];
+export type Topic = "quest" | "next" | "bridge" | "fire" | "monument" | "beds" | "room" | "food" | "better" | "late" | "trade" | "carriers" | "power" | "comfort" | "transport" | "studies" | "feast" | "light" | "nursery" | "square" | "city" | Need["kind"];
 
 export interface Wish {
   topic: Topic;

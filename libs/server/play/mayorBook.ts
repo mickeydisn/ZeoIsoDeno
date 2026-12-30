@@ -1,4 +1,5 @@
 /** The book of the mayor in words, for the council: its needs at each review, what it did, what it has no answer to, and the city in distances. */
+import { said } from "../../engine/game/mayor/know/aside.ts";
 import type { Mind } from "../../engine/game/mayor/brain.ts";
 import type { Need } from "../../engine/game/mayor/know/daily.ts";
 import type { Occupancy } from "../../engine/game/mayor/see/occupancy.ts";
@@ -25,7 +26,7 @@ export function mayorBook(minds: Mind[], s: GameState, rules: Rules): string[] {
     out.push(`- Besoins : ${d.needs.map(say).join(" ; ") || "rien d'important"}.`);
     if (done.length) out.push(`- A répondu : ${done.map(([k, g]) => `${words(k)} -> ${g.what}`).join(" ; ")}.`);
     if (left.length) out.push(`- Sans effet, autre réponse à trouver : ${left.map(([k, what]) => `${words(k)} -> ${what.join(", ")}`).join(" ; ")}.`);
-    if (unsure.length) out.push(`- NE SAIT PAS QUOI FAIRE : ${unsure.map(([k, why]) => `${words(k)} (${why})`).join(" ; ")}.`);
+    if (unsure.length) out.push(`- Souhaits écartés : ${unsure.map(([k, a]) => `${words(k)} (${said(a)})`).join(" ; ")}.`);
     out.push("");
   }
   const { survey, ground, moves } = minds.at(-1)?.daily ?? {};

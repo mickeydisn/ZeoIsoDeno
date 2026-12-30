@@ -1,4 +1,5 @@
 /** What the daily review counts and keeps: the needs, the larder, the note. */
+import type { Aside } from "./aside.ts";
 import type { Occupancy } from "../see/occupancy.ts";
 import type { Survey } from "../see/survey.ts";
 import type { Moves } from "../lever/tidy/moves.ts";
@@ -83,8 +84,8 @@ export interface DailyNote {
   tried: Record<string, string[]>;
   /** The needs for which all was tried, and the review they count again. */
   aside: Record<string, number>;
-  /** The needs it does not know what to do for, and why. */
-  unsure: Record<string, string>;
+  /** The wishes put aside since this review, and why (aside.ts). */
+  unsure: Record<string, Aside>;
 }
 
 /** The needs that are a thing that lacks. */

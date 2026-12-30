@@ -49,7 +49,7 @@ export class Needs {
           this.used = daily.note.tried[needKey(need)] ?? [];
           const act = this.to(need);
           this.used = [];
-          if (typeof act === "string") return daily.unsure(need, act), null;
+          if (typeof act === "string") return this.k.noted = { code: "no answer", detail: daily.unsure(need, act) }, null;
           return act?.do === "pay" && !thing(need) ? { ...act, run: () => (daily.given(need, act.what), act.run()) } : act;
         },
       };

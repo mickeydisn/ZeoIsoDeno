@@ -3,6 +3,7 @@
  * holds it back and where the real time went. suivi.md is made from these lines alone (`writeReport`), so a run that
  * is cut keeps both.
  */
+import { said } from "../../../../libs/engine/game/mayor/know/aside.ts";
 import { clockOf } from "../../../../libs/engine/game/day/clock.ts";
 import { stateOf } from "../../../../libs/engine/game/people/crewShown.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
@@ -149,7 +150,7 @@ export class Journal {
       outlook: told(b.outlook),
       lack: b.lack,
       choices: [...this.said.values()],
-      unsure: { ...b.daily?.note.unsure },
+      unsure: Object.fromEntries(Object.values(b.daily?.note.unsure ?? {}).map((a) => [a.wish, said(a)])),
       ms: { all: Math.round(now - this.real), engine: Math.round(p.ms.engine - this.spent.engine), watch: Math.round(p.ms.watch - this.spent.watch) },
     };
     Deno.writeTextFileSync(`${this.dir}/suivi.jsonl`, JSON.stringify(line) + "\n", { append: true });
@@ -279,7 +280,7 @@ export function writeReport(dir: string): void {
       unsure.set(k, { text: `${key} : ${text}`, minutes: had.minutes + l.dt });
     }
   }
-  section("Je ne sais pas quoi faire", ["Texte (dernière forme)", "Minutes"], [...unsure.values()].sort((a, b) => b.minutes - a.minutes).map((u) => [u.text, Math.round(u.minutes)]));
+  section("Souhaits écartés", ["Texte (dernière forme)", "Minutes"], [...unsure.values()].sort((a, b) => b.minutes - a.minutes).map((u) => [u.text, Math.round(u.minutes)]));
 
   const seconds = (ms: number) => round(ms / 1000);
   section("Calcul (secondes réelles)", ["Âge", "Total", "Moteur", "Maire et robot", "Observation", "Jours de jeu", "s par jour", "moteur par jour", "maire par jour"], ages.map((age) => {
