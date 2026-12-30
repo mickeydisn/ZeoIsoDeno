@@ -15,11 +15,11 @@ description: Use for the design of the seven ages - change the draft rules, rema
 | `modifier.ts` | `documents/refonte-ages/avant/` | `regles/` and `regles/changements.json` |
 | `generer.ts` | `regles/` | pages, icons and some JSON in `documents/refonte-ages/` |
 | `brancher.ts` | `regles/`, `avant/` | **`iso-config/game-rules/`** |
-| `equilibre.ts [folder]` | game rules | **`iso-config/game-rules/`**, or the folder given |
 
 `mecaniques.ts` is the source of what each block does; `simuler.ts`, `gisements.ts`, `regles.ts`, `modele.js`
-are used by `generer.ts`. To try a balance change safely: `equilibre.ts <folder>` with a copy of the rules,
-then `REGLES=<folder>` with the simulations.
+are used by `generer.ts`. To try a balance change safely: change a copy of the rules,
+then `REGLES=<folder>` with the simulations. `equilibre.ts` (values of 29/12, already written) is in
+`agent-tools/archive/scripts/`: do not rerun it.
 
 ## Memory
 `documents/refonte-ages/`: `index.html`, `contrat.md`, `commerce.md`, `regles/changements.json` (each change

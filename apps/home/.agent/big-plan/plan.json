@@ -4079,7 +4079,7 @@
       ],
       "nextStep": "Les monuments et la Capitale.",
       "where": [
-        "libs/engine/generator/voxelBuilding/placeable/placeables",
+        "libs/engine/generator/voxelBuilding/placeable",
         "libs/engine/generator/voxelBuilding/kits"
       ],
       "tasks": [

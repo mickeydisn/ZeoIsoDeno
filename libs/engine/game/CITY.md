@@ -69,7 +69,7 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 
 ## Seen by the robot
 `deno run -A --no-lock agent-tools/simulations/city.ts` plays 30 minutes from the start of each age 1 to 6 (`MINUTES=65` for longer). It does what the next rank asks:
-homes, bread chain, the goods (`robot/city.ts`). Measured (23/12): Bourg 43 min after the start of age 3; from the
+homes, bread chain, the goods. Measured (23/12): Bourg 43 min after the start of age 3; from the
 start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by several minutes.
 
 ## Not done yet

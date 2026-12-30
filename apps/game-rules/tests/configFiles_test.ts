@@ -16,6 +16,18 @@ import { lostFields, plainProblem } from "../../../libs/engine/game/rules/proble
 const fixture = new URL("../../../libs/engine/game/tests/fixtures/rules.json", import.meta.url);
 const rulesText = formatRules(checkRules(JSON.parse(Deno.readTextFileSync(fixture))).rules);
 
+/** A write still on its way can put a file back while the folder is being emptied: try again. */
+async function removeFolder(dir: string) {
+  for (let left = 5; ; left--) {
+    try {
+      return await Deno.remove(dir, { recursive: true });
+    } catch (e) {
+      if (!left) throw e;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+  }
+}
+
 async function sandbox() {
   const root = await Deno.makeTempDir({ prefix: "game-rules-" });
   const store = new ConfigStore(root, CONFIG_HANDLERS);
@@ -31,7 +43,7 @@ async function sandbox() {
   };
   const put = (name: string, value: unknown, rev?: string, query = "") =>
     call(`/configs/${name}${query}`, { method: "PUT", headers: { "Content-Type": "application/json", ...(rev ? { "If-Match": `"${rev}"` } : {}) }, body: JSON.stringify(value) });
-  return { store, call, put, root, [Symbol.asyncDispose]: async () => { store.close(); await Deno.remove(root, { recursive: true }); } };
+  return { store, call, put, root, [Symbol.asyncDispose]: async () => { store.close(); await removeFolder(root); } };
 }
 
 Deno.test("état : les règles en texte, les bâtiments et les looks", async () => {

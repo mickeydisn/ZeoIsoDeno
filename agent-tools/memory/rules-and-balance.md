@@ -2,8 +2,8 @@
 
 - Prices: the game reads only `iso-config/game-rules/age*.json` (`builds[].cost`; tiles of a growing building:
   `builds[].grows.kinds[].cost`). Change the JSON, then `deno task configs:check` and `deno task rules:analyze`,
-  and reload the game. `agent-tools/refonte-ages/equilibre.ts` is a script of 12-29 that wrote values there: if it
-  names your building, change its line too (rerunning it rewrites all its values).
+  and reload the game. `agent-tools/archive/scripts/equilibre.ts` wrote values there on 12-29:
+  never rerun it (it would overwrite later edits).
 - Truth: `iso-config/game-rules/`. Design study: `documents/refonte-ages/` (`contrat.md`, `commerce.md`,
   changes and reasons in `regles/changements.json`). Tools: `../skills/refonte-ages.md`, `check-balance.md`.
 - Drawing, wiring and interface jobs never touch rules or balance (costs, capacities, times, limits, rule

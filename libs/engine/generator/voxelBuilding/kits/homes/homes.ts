@@ -30,7 +30,7 @@ export const homes: BuildingArchetype = {
   label: "Growing homes, ages 1 to 5 (kind)",
   // `fixed`: `cell` is that drawing, whatever the look (core/placed/decor.ts)
   // `count`: the tiles its sheet holds, from `from` on (the tall houses of age 5: twelve)
-  defaults: { kind: "hut", from: 0, count: 24, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
+  defaults: { kind: "house3", from: 0, count: 24, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
   palette: HOMES5_PALETTE,
   materials: Object.fromEntries(Object.keys(HOMES5_PALETTE).filter((r) => WOOD.test(r) || STONE.test(r)).map((r) => [r, WOOD.test(r) ? "wood" : "rock"])),
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
