@@ -13,6 +13,7 @@ import { cityStamp } from "../plan/ground.ts";
 import { stepMayorDig } from "../chores/dig.ts";
 import { stepMayorGear } from "../chores/gear.ts";
 import { stepMayorTrade } from "../chores/trade.ts";
+import { handsOf } from "../orders.ts";
 import { doorOf, hallOf, quartersOf, unitsIn } from "../hall.ts";
 import { TUNE } from "../tune.ts";
 import type { MayorOrder, MayorState, Section } from "../types.ts";
@@ -90,7 +91,8 @@ function enlarge(c: Ctx, id: number): string | null {
 
 export function stepMayor(c: Ctx, dt: number): void {
   const m = c.s.mayor;
-  if (!m || m.mode === "off") return;
+  // a mayor with the player's hands acts by the player's actions alone (../../mayor/think.ts)
+  if (!m || m.mode === "off" || handsOf(m, c.rules) !== "own") return;
   loadHabits(c.rules);
   const { pave, look } = TUNE.playerDay, { city } = TUNE.playerOrders;
   const hall = hallOf(c.s, c.rules);

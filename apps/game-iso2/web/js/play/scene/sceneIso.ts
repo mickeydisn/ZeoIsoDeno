@@ -31,8 +31,7 @@ import { withRoute } from "../hand/paths.ts";
 import { aimAt, pieceUnder } from "../hand/pointing.ts";
 import { QuarterIndex } from "../growing/quarterUnder.ts";
 import { MayorIso } from "../people/mayorThings.ts";
-import { MayorPlans, planOffPage } from "../../../../../../iso-game/page/mayorPlans.ts";
-import type { Section } from "../../../../../../libs/engine/game/cityMayor/types.ts";
+import { MayorDrive } from "../../../../../../iso-game/page/mayorPlans.ts";
 import { People } from "../people/people.ts";
 import { Traders } from "../people/traders.ts";
 import { onTrip } from "../../../../../../libs/engine/game/trade/routes.ts";
@@ -98,8 +97,7 @@ export class SceneIso implements GameScene {
   private people = new People();
   private traders = new Traders();
   private mayor = new MayorIso();
-  private plans = new MayorPlans(planOffPage(() => new Worker(new URL("/game-iso2/js/play/people/mayorWorker.ts", import.meta.url), { type: "module" })));
-  planned: (n: number, sections: Section[]) => void = () => {};
+  readonly mayorDrive = new MayorDrive(() => new Worker(new URL("/game-iso2/js/play/people/mayorWorker.ts", import.meta.url), { type: "module" }));
   /** How fast the game goes (0: paused), and its own clock (ms): the trains and boats go by it. */
   speed: () => number = () => 1;
   private gameNow = 0;
@@ -281,7 +279,7 @@ export class SceneIso implements GameScene {
       this.effects.clear();
       this.people.clear();
       this.mayor.clear();
-      this.plans.clear();
+      this.mayorDrive.clear();
       this.towns.clear();
       this.townWait = 0;
       const gone = [...this.villages.clear() ?? [], ...this.growings.clear() ?? []];
@@ -353,7 +351,7 @@ export class SceneIso implements GameScene {
     this.list.set("traders", this.traders.things(s, rules, now, [me, this.middle], (x, y) => this.underfoot.deck(x, y), this.gradedLand.view));
     this.list.set("tradeways", this.traders.paths(s, rules, this.tradeOf(), this.gradedLand.view));
     this.list.set("mayor", this.mayor.things(s, rules, now, (x, y) => this.underfoot.deck(x, y)));
-    this.plans.step(s, rules, this.gradedLand.view, (n, sections) => this.state()?.seed === s.seed && this.planned(n, sections));
+    this.mayorDrive.step(dt, s, rules, this.gradedLand, this.speed());
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;

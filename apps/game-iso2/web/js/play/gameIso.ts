@@ -26,6 +26,7 @@ import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.t
 import { buildingAt } from "../../../../../libs/engine/game/growing/parts.ts";
 import { growOwner } from "../../../../../libs/web/gameUi/pictures/growZones.ts";
 import { IsoHud } from "../ui/isoHud.ts";
+import { mayorStatus } from "../../../../../iso-game/page/mayorPlans.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
 import { monoMarks } from "./hand/monoMarks.ts";
@@ -144,7 +145,17 @@ export class GameIso extends PlayController {
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
     scene.speed = () => this.screen.speed;
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
-    scene.planned = (n, sections) => void this.act({ type: "mayorPlan", n, sections });
+    // the player's character, lent to the mayor of the town when he is the one who plays
+    scene.mayorDrive.host = {
+      state: () => this.session?.state ?? null,
+      act: (a) => this.session?.dispatch(a) ?? [],
+      body: {
+        at: () => ({ x: scene.player.pos.x - scene.shift, y: scene.player.pos.y - scene.shift }),
+        put: (p) => scene.walk.place(p.x + scene.shift, p.y + scene.shift),
+        lead: (p) => scene.walk.lead(p.x + scene.shift, p.y + scene.shift),
+      },
+      busy: () => scene.walk.steered || this.gather.holding || this.gather.working !== null,
+    };
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
     scene.zoneOf = () => {
       const open = this.isoHud?.growFocus(), tile = this.aim.tile, s = this.session?.state;
@@ -211,6 +222,8 @@ export class GameIso extends PlayController {
       const tile = this.aim.tile;
       if (e.button === 0 && !this.hand.tool && tile && scene.towns.at(tile.x, tile.y) !== null) screen.windows.toggle("map");
     });
+    // for the browser trials
+    Object.assign(globalThis, { __mayor: mayorStatus });
     this.ready.then(() => {
       this.isoHud = hud;
       if (hud) hud.growChoice = scene.choice, hud.growStation = scene.station, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;

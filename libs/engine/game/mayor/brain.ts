@@ -48,8 +48,11 @@ export class Brain {
   private larders: Larders;
   private unstick: Unstick;
   private founded = false;
+  private wishes?: ReadonlySet<string>;
 
   private only?: ReadonlySet<string>;
+  /** On orders: the wish of the order alone, and no other job. */
+  private ordered = false;
 
   /** `config`: the wishes and jobs it has (config.ts); absent: all the usual ones. */
   constructor(readonly p: Hands, config?: Pick<MayorConfig, "wishes" | "jobs">) {
@@ -64,7 +67,8 @@ export class Brain {
     this.studies = new Studies(know);
     this.larders = new Larders(know);
     this.only = config?.jobs && new Set(config.jobs);
-    this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), config?.wishes && new Set(config.wishes));
+    this.wishes = config?.wishes && new Set(config.wishes);
+    this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), this.wishes);
     this.unstick = new Unstick(know, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
     know.reviewed = () => this.crews.review();
     p.quarters.pulls = (def) => pulls(know, def);
@@ -76,7 +80,13 @@ export class Brain {
   }
 
   /** Is this step or job one of its config? */
-  private does = (name: string): boolean => !this.only || this.only.has(name);
+  private does = (name: string): boolean => this.ordered ? false : !this.only || this.only.has(name);
+
+  /** Only what the player asks, or all that its config says. */
+  protected asked(only: boolean): void {
+    this.ordered = only;
+    this.arbiter.only = only ? new Set(["orders"]) : this.wishes;
+  }
 
   // ---------- for those who watch ----------
 

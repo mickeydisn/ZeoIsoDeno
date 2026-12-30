@@ -2,7 +2,11 @@
  * The mayor of the city: one character who lays the planned streets and places the quarters, on the orders of the player
  * or alone. The state holds only what he is doing; the plan is made again from the map (decide.ts) and never kept.
  */
+import type { Mind } from "../mayor/know/knowledge.ts";
 import type { PathKind, Point } from "../types/shared.ts";
+
+/** The mayor of a game that names none. */
+export const AIDE = "aide";
 
 /** off: the player is the mayor; orders: he only does what he is asked; auto: he makes the city grow alone, to `playerOrders.city` quarters. */
 export const MODES = ["off", "orders", "auto"] as const;
@@ -61,6 +65,12 @@ export interface Skipped extends Point {
 
 export interface MayorState {
   mode: MayorMode;
+  /** Which mayor (`settings.mayors`); absent: the town aide. */
+  config?: string;
+  /** What he knows, kept with the game (mayor/know/knowledge.ts). */
+  mind?: Mind;
+  /** The player moved or worked himself: the mayor who had his character stopped. */
+  taken?: true;
   seed: number;
   /** The big pylon: the city goes that way. */
   pull?: Point;
@@ -93,6 +103,6 @@ export const newMayor = (seed: number): MayorState => ({ mode: "off", seed, phas
 
 export type MayorAction =
   /** Chooses his mode, sets the big pylon (null: none), gives an order, takes back the order number `drop`. */
-  | { type: "mayor"; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number }
+  | { type: "mayor"; config?: string; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number; mind?: Mind; taken?: true }
   /** The answer to question `n` (`asked`): what he may do next, the best first; none: nothing. */
   | { type: "mayorPlan"; n: number; sections: Section[] };

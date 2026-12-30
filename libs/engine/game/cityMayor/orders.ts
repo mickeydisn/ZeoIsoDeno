@@ -8,7 +8,10 @@ import { buildOf } from "../rules/lookup.ts";
 import { answered } from "./day/act.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
 import { TUNE } from "./tune.ts";
-import { type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
+import { AIDE, type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
+
+/** Who the mayor of this game is: with "own", his own body and free works; with "player", the player's character. */
+export const handsOf = (m: MayorState | undefined, rules: Ctx["rules"]): "own" | "player" => rules.settings.mayors?.[m?.config ?? AIDE]?.hands ?? "own";
 
 /** What he was doing stops there: what is laid and built stays. */
 function leave(c: Ctx, m: MayorState): void {
@@ -36,15 +39,24 @@ function checked(c: Ctx, o: MayorOrder): MayorOrder {
 }
 
 export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): void {
-  const { s } = c;
+  const { s } = c, config = a.config ?? s.mayor?.config ?? AIDE, def = c.rules.settings.mayors?.[config];
   loadHabits(c.rules);
-  if (!hallOf(s, c.rules) || (a.mode !== undefined && !MODES.includes(a.mode)) || (a.pull && !finite(a.pull.x, a.pull.y))) throw new Refusal("unknown");
-  if (!s.mayor && (!a.mode || a.mode === "off")) throw new Refusal("unknown");
+  // who has the player's character needs no totem: he may found the city
+  if (!hallOf(s, c.rules) && def?.hands !== "player" || (a.config !== undefined && !def) || (a.mode !== undefined && !MODES.includes(a.mode)) || (a.pull && !finite(a.pull.x, a.pull.y))) throw new Refusal("unknown");
+  if (!s.mayor && !a.config && (!a.mode || a.mode === "off")) throw new Refusal("unknown");
   const m = s.mayor ??= newMayor(s.seed);
+  if (config !== (m.config ?? AIDE)) {
+    leave(c, m);
+    m.config = config, m.orders = [];
+    delete m.mind;
+  }
+  if (a.mind) m.mind = a.mind;
   if (a.mode !== undefined && a.mode !== m.mode) {
     m.mode = a.mode, m.orders = [];
     leave(c, m);
+    delete m.taken;
   }
+  if (a.taken) m.taken = true;
   if (a.order) {
     if (m.mode !== "orders" || m.orders.length >= TUNE.playerOrders.waiting) throw new Refusal("unknown");
     m.orders = [...m.orders, checked(c, a.order)];
@@ -54,7 +66,8 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
   if (a.drop !== undefined) {
     if (!m.orders[a.drop]) throw new Refusal("unknown");
     m.orders = m.orders.filter((_, i) => i !== a.drop);
-    if (a.drop === 0) leave(c, m);
+    // his roads stop with the order of his own hands; the player's are paid and stay
+    if (a.drop === 0 && handsOf(m, c.rules) === "own") leave(c, m);
   }
   if (a.pull !== undefined) {
     if (a.pull) m.pull = { x: Math.round(a.pull.x), y: Math.round(a.pull.y) };

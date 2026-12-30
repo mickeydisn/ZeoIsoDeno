@@ -4,9 +4,10 @@ import { loadHabits } from "../mayor/know/habits.ts";
 import { roadWorkOf } from "../roads/works.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Point, Rules } from "../types.ts";
+import { handsOf } from "./orders.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { TUNE } from "./tune.ts";
-import { type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";
+import { AIDE, type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
 const DOES: Partial<Record<Phase, string>> = { go: "Il part travailler", stake: "Il plante les piquets", road: "Il pose le chemin", build: "Il monte le chantier", start: "Les premières maisons arrivent" };
@@ -29,6 +30,11 @@ export interface MayorQuarter {
 
 export interface MayorView {
   mode: MayorMode;
+  /** The mayor chosen, "" with none; those one may choose. */
+  config: string;
+  configs: { id: string; name: string; about: string }[];
+  /** `own`: its own character and free works; `player`: the player's. */
+  hands: "own" | "player";
   /** What he does now, and under it: for which order, where he stops, or what to choose. */
   line: string;
   next: string;
@@ -60,10 +66,13 @@ function textOf(s: GameState, rules: Rules, o: MayorOrder): string {
 }
 
 export function mayorView(s: GameState, rules: Rules): MayorView | null {
-  if (!hallOf(s, rules)) return null;
+  const hands = handsOf(s.mayor, rules), configs = Object.entries(rules.settings.mayors ?? {}).map(([id, d]) => ({ id, name: d.name, about: d.about }));
+  // without a totem only a mayor with the player's character has something to do
+  if (!hallOf(s, rules) && !Object.values(rules.settings.mayors ?? {}).some((d) => d.hands === "player")) return null;
   loadHabits(rules);
   const m = s.mayor, mode = m?.mode ?? "off", stand = quartersOf(s, rules), job = m?.job;
-  const line = mode === "off" ? "Pas de maire : c'est toi qui traces et qui places."
+  const line = mode === "off" ? m?.taken ? "Tu as repris la main : le maire s'est arrêté." : "Pas de maire : c'est toi qui traces et qui places."
+    : hands === "player" ? mode === "orders" && !m!.orders.length ? "Il attend tes ordres." : "Il joue avec ton personnage. Bouge et il s'arrête."
     : job && DOES[m!.phase] ? `${DOES[m!.phase]} : ${what(rules, job)}.`
     : m!.phase === "think" ? "Il regarde où passer."
     : m!.rest === "size" ? "La ville a atteint sa taille."
@@ -73,7 +82,7 @@ export function mayorView(s: GameState, rules: Rules): MayorView | null {
     : mode === "orders" ? "Il attend tes ordres." : "Il se met au travail.";
   const orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
   return {
-    mode, line, next: nextOf(mode, m?.rest, orders[0]?.text), city: { n: stand.length, max: TUNE.playerOrders.city },
+    mode, hands, configs, config: mode === "off" ? "" : m!.config ?? AIDE, line, next: hands === "player" && mode === "auto" ? "Il bâtit, ravitaille et cherche tout seul." : nextOf(mode, m?.rest, orders[0]?.text), city: { n: stand.length, max: TUNE.playerOrders.city },
     orders,
     quarters: sortsOf(s, rules, stand),
     refused: (m?.skipped ?? []).slice(-3).map((k) => `${upper(what(rules, k))} : ${k.why}`),

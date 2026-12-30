@@ -47,7 +47,7 @@ export class Arbiter {
   listed: readonly Wish[] = [];
 
   /** `extra`: what is always asked for, beside the wishes. */
-  constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[], private only?: ReadonlySet<string>) {}
+  constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[], public only?: ReadonlySet<string>) {}
 
   /** Does what is wanted most, one thing; `orders`: only what is said and not done with the hands, several at once. */
   *round(orders = false): Steps<boolean> {

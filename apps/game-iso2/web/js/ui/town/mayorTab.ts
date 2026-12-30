@@ -7,6 +7,7 @@ import { type MayorQuarter, type MayorView, mayorView, type QuarterFamily } from
 import type { MayorAction, MayorMode, MayorOrder } from "@iso-engine/game/cityMayor/types.ts";
 import { buildOf } from "@iso-engine/game/rules/lookup.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
+import { mayorStatus } from "../../../../../../iso-game/page/mayorPlans.ts";
 import { picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
@@ -18,7 +19,6 @@ type Send = (a: MayorAction) => void;
 type Ask = (k: string, text: string, order: MayorOrder, name?: string, kind?: "go") => HTMLElement;
 
 const MODES: [mode: MayorMode, label: string, about: string][] = [
-  ["off", "Sans maire", "Tu traces et tu places toi-même"],
   ["orders", "Sur ordre", "Il fait ce que tu demandes"],
   ["auto", "Automatique", "Il fait grandir la ville seul"],
 ];
@@ -38,17 +38,25 @@ const action = (name: IconName, text: string, about: string, ...buttons: (HTMLEl
 function head(v: MayorView, portrait: string | null): HTMLElement {
   const { n, max } = v.city, auto = v.mode === "auto";
   const many = `${n} quartier${n > 1 ? "s" : ""}`;
+  // the limit of the city is the aide's
+  const limited = auto && v.hands === "own";
   return say([h("small", {}, "Le maire"), h("b", {}, v.line), v.next ? h("small", {}, v.next) : null], "", {
     picture: h("span", { class: "town-face" }, portrait ? picture(portrait) : null),
-    actions: [stack(h("b", {}, auto ? `${many} sur ${max}` : many),
-      auto ? h("span", { class: "town-dots", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: max }, (_, i) => h("i", { class: i < n ? "on" : "" }))) : null)],
+    actions: [stack(h("b", {}, limited ? `${many} sur ${max}` : many),
+      limited ? h("span", { class: "town-dots", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: max }, (_, i) => h("i", { class: i < n ? "on" : "" }))) : null)],
   });
 }
 
-function modes(v: MayorView, send: Send): HTMLElement {
-  return cols(3, ...MODES.map(([mode, label, about]) =>
-    h("button", { type: "button", class: `ui-pick${v.mode === mode ? " on" : ""}`, dataset: { k: `mayor:${mode}` }, attrs: { "aria-pressed": String(v.mode === mode) }, onclick: () => send({ type: "mayor", mode }) },
-      h("b", { class: v.mode === mode ? "gold" : "" }, label), h("small", {}, about))));
+const pick = (k: string, on: boolean, label: string, about: string, press: () => void) =>
+  h("button", { type: "button", class: `ui-pick${on ? " on" : ""}`, dataset: { k: `mayor:${k}` }, attrs: { "aria-pressed": String(on) }, onclick: press }, h("b", { class: on ? "gold" : "" }, label), h("small", {}, about));
+
+/** Who is the mayor, then how he works. */
+function modes(v: MayorView, send: Send): HTMLElement[] {
+  const off = v.mode === "off", all = [{ id: "", name: "Sans maire", about: "Tu traces et tu places toi-même" }, ...v.configs];
+  return [
+    cols(3, ...all.map((c) => pick(c.id || "off", v.config === c.id, c.name, c.about, () => send(c.id ? { type: "mayor", config: c.id, mode: off ? "orders" : v.mode } : { type: "mayor", mode: "off" })))),
+    ...(off ? [] : [cols(2, ...MODES.map(([mode, label, about]) => pick(mode, v.mode === mode, label, about, () => send({ type: "mayor", mode }))))]),
+  ];
 }
 
 /** The orders waiting, the first one is in hand. */
@@ -119,7 +127,8 @@ function body(host: WindowHost, again: () => void, pictures: MayorPictures, filt
   const send: Send = (a) => (host.act(a), again());
   return [stack(
     head(v, pictures.portrait()),
-    modes(v, send),
+    ...modes(v, send),
+    ...(v.hands === "player" && mayorStatus.thinking ? [note("Le maire réfléchit.")] : []),
     ...(v.mode === "orders" ? orders(host, v, send, pictures, filter) : []),
     ...(v.mode === "auto" ? [pictures.city(host.state, host.rules), ...pylon(host, v, send)] : []),
     ...(v.refused.length ? [title("Laissé de côté"), ...v.refused.map((r) => note(r))] : []))];
@@ -134,7 +143,7 @@ export function mayorTab(pictures: MayorPictures = GAME_PICTURES): TownTabDef {
     // the pictures come one after the other; alone, the city grows under the view
     stamp: ({ state, rules }) => {
       const v = mayorView(state, rules);
-      return v && [v, picturesStamp(), v.mode === "auto" ? [state.placed.length, Object.keys(state.paths).length] : 0];
+      return v && [v, mayorStatus.thinking, picturesStamp(), v.mode === "auto" ? [state.placed.length, Object.keys(state.paths).length] : 0];
     },
     body: (host, again) => body(host, again, pictures, { get family() { return family; }, pick: (f) => (family = f, again()) }),
   };

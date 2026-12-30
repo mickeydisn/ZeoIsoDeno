@@ -3,6 +3,7 @@
  * stakes of the street he lays and the big pylon that draws the city. Pictures of the game only.
  */
 import type { SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
+import { handsOf } from "../../../../../../libs/engine/game/cityMayor/orders.ts";
 import { doorOf, hallOf } from "../../../../../../libs/engine/game/cityMayor/hall.ts";
 import { stakesOf } from "../../../../../../libs/engine/game/cityMayor/say.ts";
 import type { Citizen, GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
@@ -30,6 +31,8 @@ export class MayorIso {
       out.push({ kind: "sprite", id: "mayor-pull", label: "banner_violet_totem_props", x, y, w: 1, h: 1, dir: "NE", clear: true });
       out.push({ kind: "mark", id: "mayor-pull-flag", shape: "flag", x, y, w: 1, h: 1, up: 0, color: PULL });
     }
+    // the mayor who has the player's character is the player on screen
+    if (handsOf(m, rules) !== "own") return out;
     const hall = m.at ? undefined : hallOf(s, rules), at = m.at ?? (hall && doorOf(hall));
     if (!at) return out;
     const body = { id: ID, name: "", x: at.x, y: at.y, job: null, home: null, carry: null, trip: null } as unknown as Citizen;

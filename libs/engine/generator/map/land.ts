@@ -109,7 +109,7 @@ export class GameLand {
   private terraced: Record<string, number> = {};
   private shownRev = 0;
 
-  constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
+  constructor(readonly conf: MapConf, readonly files: PlantFiles, readonly opts: LandOptions = {}) {
     this.cm = compileMap(conf);
     this.kinds = plantKinds(conf, files);
     this.patch = opts.town?.camp ? campPatch(conf, opts.town.camp) : new Map();
