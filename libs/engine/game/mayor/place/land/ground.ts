@@ -17,6 +17,7 @@ import { PLAZA } from "../square.ts";
 import { type Box, box, landAt, within } from "../../../streets/plots.ts";
 import { BOXES, BIG, HAMLET, CITY, digsOre, STREETS, SPREAD } from "../landConfig.ts";
 import { GROW_GAP, type GrowGround, startAsk } from "../../../growing/land.ts";
+import type { GrowAnswer } from "../../../growing/types.ts";
 import { dist } from "../../../common.ts";
 import { EWSN } from "../../../../core/sides.ts";
 
@@ -147,11 +148,21 @@ export class Ground {
     return !taken.has(key(t.x, t.y)) && !view.blocked!([t]) && revealed(s, rules, t.x, t.y) && !campRefusal(s, rules, view, def, [t]);
   }
 
+  /** The starts already asked in the search under way (search.ts): the ground does not move meanwhile. */
+  protected starts?: Map<string, GrowAnswer>;
+
+  /** What the generator answers for the start of a quarter at `t`. */
+  protected startAt(def: BuildDef, t: Point, land: GrowGround): GrowAnswer {
+    const { p } = this, k = `${def.id} ${t.x},${t.y}`;
+    const a = this.starts?.get(k) ?? p.answer!(def, startAsk(p.s, p.rules, land, def.id, 0, [t])!);
+    this.starts?.set(k, a);
+    return a;
+  }
+
   /** The tiles the start of a quarter takes at `t`, or null: no room. Nobody to ask the generator at once: its first tile. */
   protected startOf(def: BuildDef, t: Point, land: GrowGround): Point[] | null {
-    const { p } = this;
-    if (!p.answer) return [t];
-    const answer = p.answer(def, startAsk(p.s, p.rules, land, def.id, 0, [t])!);
+    if (!this.p.answer) return [t];
+    const answer = this.startAt(def, t, land);
     return answer.ok ? [...answer.grown, ...answer.closed].map((c) => ({ x: t.x + c[0], y: t.y + c[1] })) : null;
   }
 

@@ -22,14 +22,15 @@ export class Trial extends Far {
   /** Changes when a street or a building does. */
   protected ground = (): string => `${Object.keys(this.p.s.paths).length} ${this.stamp()}`;
 
+  protected spent = (): boolean => this.search.failed >= this.limit.trials || this.search.answers >= this.limit.answers;
+
   /** Grows the quarter for nothing at `t`, piece by piece: does it reach its medium size? Past the limit of one search: no. */
   protected reachesMedium(def: BuildDef, t: Point): boolean {
     const stamp = this.ground(), k = `${def.id} ${t.x},${t.y}${this.lit ? " lit" : ""}`;
     if (this.tried.stamp !== stamp) this.tried = { stamp, of: new Map() };
     let yes = this.tried.of.get(k);
     if (yes === undefined) {
-      const spent = this.search.failed >= this.limit.trials || this.search.answers >= this.limit.answers;
-      if (!spent) this.tried.of.set(k, yes = this.grownThere(def, t));
+      if (!this.spent()) this.tried.of.set(k, yes = this.grownThere(def, t));
       if (!yes) this.search.failed++;
     }
     if (!yes) this.search.best ??= { x: t.x, y: t.y };
@@ -40,14 +41,16 @@ export class Trial extends Far {
     const { p } = this, { s, rules, world: { view } } = p, target = def.grows!.sizes?.[1];
     if (!p.answer || !target) return true;
     this.search.answers++;
-    const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
+    const land = view.growLand!(s), start = this.startAt(def, t, land);
     if (!start.ok) return false;
     const { names, grown, closed, relief, gate } = start, id = s.nextId;
     const q = {
       id, build: def.id, x: t.x, y: t.y, r: 0, cells: [t], gift: { site: true, units: [] },
-      grow: { ...newGrow((s.seed + id * 7919) >>> 0, view.growLand!(s).level(t.x, t.y), 1), names, grown, closed, ...(relief?.some((n) => n) ? { relief } : {}), ...(gate !== undefined ? { gate } : {}) },
+      grow: { ...newGrow((s.seed + id * 7919) >>> 0, land.level(t.x, t.y), 1), names, grown, closed, ...(relief?.some((n) => n) ? { relief } : {}), ...(gate !== undefined ? { gate } : {}) },
     } as unknown as Placed;
     setCells(q);
+    // the land without the trial quarter: an ask reads the levels of the others and of the bare ground only, and working it out again at each step is dear
+    const still = Object.assign(Object.create(view), { growLand: () => land });
     const g = growsOf(rules, q)!, kept = [...this.reserved()].map((k) => k.split(",").map(Number)).filter(([x, y]) => Math.abs(x - t.x) <= g.reach && Math.abs(y - t.y) <= g.reach).map(([x, y]) => `${x - t.x},${y - t.y}`);
     // (those a research still has to open need their ground as well)
     const opened = [...new Set([...s.unlocks, ...g.kinds.flatMap((k) => this.lit?.kinds.includes(k.id) && k.unlock ? [k.unlock] : [])])];
@@ -66,7 +69,7 @@ export class Trial extends Far {
         // the limit of one search, not the ground: what has grown so far is trusted
         if (this.search.answers >= this.limit.answers) return true;
         q.grow!.order = { units: [{ kind: kind.id, n: 1 }], got: [] } as unknown as NonNullable<Placed["grow"]>["order"];
-        const ask = askOf({ s: state, rules, view } as unknown as Ctx, q);
+        const ask = askOf({ s: state, rules, view: still } as unknown as Ctx, q);
         this.search.answers++;
         const a = p.answer(def, { ...ask, blocked: [...ask.blocked, ...kept] });
         delete q.grow!.order;
@@ -88,8 +91,7 @@ export class Trial extends Far {
   lit?: { poles: Point[]; radius: number; kinds: string[] };
 
   /** Does its start find its room there, with a way to the city? The path comes once it stands (`connect`). */
-  protected stands(def: BuildDef, t: Point, outpost: boolean, held = this.held()): boolean {
-    const start = this.startOf(def, t, this.p.world.view.growLand!(this.p.s));
+  protected stands(def: BuildDef, t: Point, outpost: boolean, held = this.held(), start = this.startOf(def, t, this.p.world.view.growLand!(this.p.s))): boolean {
     if (!start) return false;
     const mine = new Set([...held.cells, ...start.map((c) => key(c.x, c.y))]);
     if (outpost || this.road(this.around(start, mine), mine, held.boxes, false)) return true;

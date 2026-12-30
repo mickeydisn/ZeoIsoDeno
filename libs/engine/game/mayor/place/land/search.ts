@@ -22,6 +22,7 @@ export abstract class Search extends Mines {
     if (this.waits.get(def.id) === stamp) return null;
     this.search = { failed: 0, answers: 0, best: undefined };
     this.limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
+    this.starts = new Map();
     let spot = this.seek(def, from, held, outpost, asked);
     // no luck near: every place in turn, the nearest first, and farther than usual
     if (!spot && this.search.best && !VITAL.includes(familyOf(def.id))) {
@@ -33,6 +34,7 @@ export abstract class Search extends Mines {
       this.wide++;
       spot = this.seek(def, from, held, outpost, asked);
     }
+    this.starts = undefined;
     const { failed, best } = this.search;
     if (spot || !best) {
       if (spot) this.stuck.delete(def.id);
@@ -56,8 +58,11 @@ export abstract class Search extends Mines {
     const list = poles.flatMap((at) => Array.from({ length: (2 * far + 1) ** 2 }, (_, i) => ({ x: Math.round(at.x) - far + i % (2 * far + 1), y: Math.round(at.y) - far + Math.floor(i / (2 * far + 1)), at })));
     this.search.failed = 0;
     for (const t of list.sort((a, b) => dist(a, a.at) - dist(b, b.at))) {
+      // the trials of this search are used up: no tile farther could be taken (the start is dear to ask)
+      if (this.spent()) break;
       if (this.bad.has(`${def.id} ${t.x},${t.y}`) || this.overOre(def, t) || !this.allowed(def, t, held.cells)) continue;
-      if (!this.startOf(def, t, land)?.some((c) => dist(c, t.at) < radius) || !this.stands(def, t, false, held) || !this.reachesMedium(def, t)) continue;
+      const start = this.startOf(def, t, land);
+      if (!start?.some((c) => dist(c, t.at) < radius) || !this.stands(def, t, false, held, start) || !this.reachesMedium(def, t)) continue;
       return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };
     }
     return null;
