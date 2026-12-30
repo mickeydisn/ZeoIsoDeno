@@ -244,6 +244,17 @@ Deno.test("the bonuses of a block are said lost only when its last block of the 
   assert(!bonus.some((l) => said(2).includes(l)), `${k.id}: ${said(2)}`);
 });
 
+Deno.test("a block of a kind whose bonus is already held says no bonus gain again", () => {
+  // a kind with a bonus whose card is shown to build, once one of its blocks stands
+  const pick = rules.builds.filter((b) => !b.hidden && b.grows).flatMap((b) => b.grows!.kinds.filter((x) => x.bonus).map((x) => ({ b, x })))
+    .find(({ b, x }) => cardsOf(b.id, [{ kind: x.id, n: 1 }], "build").has(x.id))!;
+  const def = pick.b, k = pick.x;
+  const bonus = bonusLines(k).map((l) => l.text);
+  const held = cardsOf(def.id, [{ kind: k.id, n: 1 }], "build").get(k.id)!;
+  assertEquals(held.why, undefined, `${k.id}: ${held.why}`);
+  assert(!bonus.some((l) => held.all.includes(l)), `${k.id}: ${held.all}`);
+});
+
 Deno.test("a storage, a home, a craft and a classic building in detail", () => {
   assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)", "Prend 1 place"]);
   assert(cardsOf("grow_home3", [], "build").get("house3")!.shown.includes("+ 4 lits d'artisans"));

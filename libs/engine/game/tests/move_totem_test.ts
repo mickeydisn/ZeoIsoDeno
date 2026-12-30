@@ -17,7 +17,7 @@ const rules = checkRules(JSON.parse(await readGameText())).rules!;
 
 /** The kept game of day 16 (read only). */
 async function village(): Promise<GameState> {
-  const file = JSON.parse(await Deno.readTextFile("iso-saves/iso2/partie3-valee-age-2-day-16.json"));
+  const file = JSON.parse(await Deno.readTextFile(new URL("./fixtures/partie3-valee-age-2-day-16.json", import.meta.url)));
   const content = typeof file.content === "string" ? JSON.parse(file.content) : file.content;
   const read = parse(typeof content.save === "string" ? content.save : JSON.stringify(content.save)).state!;
   return reduce(read, { type: "tick", dt: 0.1 }, rules).state; // what the game owes since the save is said once

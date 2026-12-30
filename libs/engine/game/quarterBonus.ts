@@ -132,6 +132,18 @@ export function bonusGone(s: GameState, rules: Rules, p: Placed, rest: readonly 
   return !s.placed.some((q) => q.id !== p.id && q.built && factsOf(rules, q)?.g.family === "research" && holds(factsOf(rules, q)));
 }
 
+/**
+ * Whether a new block of `kind` adds nothing on its bonuses, because they already count: the quarter of `p` holds them
+ * (a kind counts once in its quarter), or, for a centre of knowledge, another one of the town does.
+ */
+export function bonusHeld(s: GameState, rules: Rules, p: Placed, kind: string): boolean {
+  const holds = (f: Facts | null) => !!f?.bonus.some((b) => b.kind === kind);
+  const now = factsOf(rules, p);
+  if (holds(now)) return true;
+  if (now?.g.family !== "research") return false;
+  return s.placed.some((q) => q.id !== p.id && q.built && factsOf(rules, q)?.g.family === "research" && holds(factsOf(rules, q)));
+}
+
 /** The bonus of the centres of knowledge on `on`, in %. */
 const townN = (s: GameState, rules: Rules, on: BonusOn) => comfortOf(s, rules) ? townOf(s, rules).research.get(on) ?? 0 : 0;
 

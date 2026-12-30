@@ -1,11 +1,11 @@
 /**
- * The kept game of day 16 (iso-saves/) as a village for the tests: 22 people who have eaten, free beds, food in
+ * The kept game of day 16 (tests/fixtures/, a copy of the saved game) as a village for the tests: 22 people who have eaten, free beds, food in
  * every woodpile.
  */
 import { parse } from "../../../libs/engine/game/save.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 
-const FILE = new URL("../../../iso-saves/iso2/partie3-valee-age-2-day-16.json", import.meta.url);
+const FILE = new URL("./fixtures/partie3-valee-age-2-day-16.json", import.meta.url);
 const PEOPLE = 22;
 
 export function keptVillage(): GameState {

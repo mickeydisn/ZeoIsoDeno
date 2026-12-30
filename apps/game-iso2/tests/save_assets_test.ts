@@ -12,7 +12,7 @@ const rules = isoRules(checkRules(JSON.parse(await readGameText())).rules);
 
 for (const file of ["partie3-valee-age-2-day-16"]) {
   Deno.test(`save assets of ${file}: the buildings, ways and people the game draws`, () => {
-    const text = Deno.readTextFileSync(new URL(`../../../iso-saves/iso2/${file}.json`, import.meta.url));
+    const text = Deno.readTextFileSync(new URL(`./fixtures/${file}.json`, import.meta.url));
     const s = JSON.parse(text).content.save, { counts } = iso2AssetCounts(s, rules);
     for (const thing of buildingThings(s, rules)) {
       if (thing.kind !== "sprite") continue;

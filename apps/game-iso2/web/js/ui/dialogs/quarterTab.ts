@@ -3,6 +3,7 @@
  * The improvement of a quarter (rules with `levels`): three gauges, its trades, a filter, the blocks to build and
  * those closed for now with one reason each, then its plans.
  */
+import { bonusHeld } from "@iso-engine/game/quarterBonus.ts";
 import { growCost, merged, unitsOf } from "@iso-engine/game/growLookup.ts";
 import { lotOf, planLeft, plansOpen } from "@iso-engine/game/quarterPlans.ts";
 import type { GrowKind } from "@iso-engine/game/growTypes.ts";
@@ -31,8 +32,9 @@ export function bonusLines(k: GrowKind, gone = false): Line[] {
 
 /** What one block brings, in short lines. */
 function lines(v: GrowView, k: GrowKind): Line[] {
-  const out: Line[] = bonusLines(k);
-  if (k.bonus?.some((b) => b.for?.includes("main"))) out.push({ text: "Pour la branche la plus grande" });
+  // the bonuses count once for each kind: a block of a kind the town or the quarter already holds adds none
+  const held = bonusHeld(v.s, v.rules, v.p, k.id), out: Line[] = bonusLines(held ? { ...k, bonus: undefined } : k);
+  if (!held && k.bonus?.some((b) => b.for?.includes("main"))) out.push({ text: "Pour la branche la plus grande" });
   if (k.role === "decor") out.push({ text: "+ 1 décor" });
   if (k.opens === "branch") out.push({ text: "Ouvre une 2e branche" });
   if (!k.role && !k.way) {
