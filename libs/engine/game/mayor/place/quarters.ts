@@ -32,7 +32,7 @@ export class Quarters extends Next {
     if (idle) return { do: "wait", what: `${idle.grow.id} beasts` };
     const before = this.ahead(ways, near);
     if (before) return before;
-    let wait: Act | null = null, study: Study | null = null, dear: Act | null = null, rise: Act | null = null;
+    let wait: Act | null = null, study: Study | null = null, dear: Act | null = null, rise: Act | null = null, unsure: Act | null = null;
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0);
     // where there is something to take; when there are quarters enough, wherever the kind has room
     const all = live.flatMap((w) => this.of(w.grow.id).filter((q) => !p.land.beyond(q) && !this.dark(q, w.kind)).map((q) => ({ w, q }))), full = live.every((w) => this.of(w.grow.id).length >= most);
@@ -66,12 +66,13 @@ export class Quarters extends Next {
         if (this.noRoom(x.q, x.w.kind.id) || direct !== this.room(x.q).next.includes(x.w.kind.id)) continue;
         const act = this.next(x.q, x.w.kind.id);
         if (!act) continue;
+        // behind its order, its ground is not known: a quarter that holds it now, or a new one, before waiting there
+        if (act.do === "wait") unsure ??= act;
         // a research on the way: only when no quarter can grow without it
-        if (act.do === "study") {
+        else if (act.do === "study") {
           if (!study || (!this.ready(study.gates) && this.ready(act.gates))) study = act;
-          continue;
         }
-        if (act.do === "pay" && busy(x)) wait ??= { do: "wait", what: `${x.w.grow.id} grows` };
+        else if (act.do === "pay" && busy(x)) wait ??= { do: "wait", what: `${x.w.grow.id} grows` };
         else if (act.do === "pay" && p.lacks(act.cost)) dear ??= act;
         // a level only when no other quarter takes it as it is
         else if (act.do === "pay" && act.sort === "level") rise ??= act;
@@ -81,7 +82,7 @@ export class Quarters extends Next {
     }
     if (rise) return rise;
     // the first idea waits for its price or for a level that rises, and no other can be paid now
-    const later = wait ?? dear;
+    const later = wait ?? dear ?? (fresh ? unsure : null);
     // (a camp or a mine costs little: a new one rather than a level nobody can pay)
     const camps = (!wait || (wait.do === "wait" && wait.level)) && ways.every((w) => ["harvest", "mine"].includes(w.grow.grows!.family ?? ""));
     if (later && (camps ? false : !surge || fresh)) return later;
@@ -107,7 +108,7 @@ export class Quarters extends Next {
       const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow));
       return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
     }
-    if (later) return later;
+    if (later ?? unsure) return later ?? unsure;
     // a research opens another way: the shortest one
     const gated = ways.flatMap((w) => gatesOf(p, w) ?? []).length ? ways.map((w) => gatesOf(p, w)).filter((g): g is UnlockDef[] => !!g?.length) : [];
     const price = (g: UnlockDef[]) => g.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);

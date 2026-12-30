@@ -251,3 +251,6 @@ Retirés : `busy`, `halted`, `steady`, `held`, `lately`, les `holds`, les levier
 `shut`, les porteurs réglés par pas de 0,1, l'usage mesuré dans le chiffre à garder et la cadence mesurée dans le compte.
 - **La façon la moins chère** (`know/ways.ts`) : un bien se compare en matière de base (miner ne coûte rien) ; une façon chère n'a de gens que si la moins chère manque ou ne couvre pas l'attendu.
 - **Chiffre à garder** (`know/keep.ts`) : pour un bien fabriqué, jamais plus que ce que les buts connus prennent encore.
+- **Habitants voulus** (`know/demand.ts`) : les porteurs viennent du plan, tout autre poste tenu compte, charretiers compris ; les lits fermés rouvrent quand ce nombre dépasse les habitants.
+- **Train plein** (`lever/trains/lines.ts`, `keepRoom`) : si aucun arrêt ne prend le chargement, la réserve au bout de la ligne ne garde de places que pour lui, sauf si ses piles sont déjà choisies.
+- **Terrain inconnu** (`place/quarters.ts`) : attendre derrière une commande ne vaut qu'après les autres quartiers et la fondation d'un neuf.
