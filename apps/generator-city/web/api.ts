@@ -1,6 +1,5 @@
 /** fetch() wrappers of the API of configFiles.ts. */
-import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
+import { configApi } from "../../../libs/web/configClient.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 
 const API = "./api";
@@ -17,27 +16,15 @@ export interface ServerState {
   maps: Record<string, Partial<MapFiles>>;
 }
 
-export const fetchState = (): Promise<ServerState> =>
-  fetchJson(`${API}/state`, { cache: "no-store" });
+const api = configApi<ServerState>(API);
+
+export const fetchState = api.state;
 
 /** Saves `text`; `create` refuses to replace an existing file. Returns the text written. */
-export async function saveConfig(
-  name: string,
-  text: string,
-  create = false,
-): Promise<string> {
-  const url = `${API}/configs/${encodeURIComponent(name)}${
-    create ? "?new=1" : ""
-  }`;
-  return (await fetchJson<{ text: string }>(
-    url,
-    configClient.sign(jsonBody("PUT", text)),
-  )).text;
+export async function saveConfig(name: string, text: string, create = false): Promise<string> {
+  return (await api.save<{ text: string }>("configs", name, text, create)).text;
 }
 
 export async function deleteConfig(name: string): Promise<void> {
-  await fetchJson(
-    `${API}/configs/${encodeURIComponent(name)}`,
-    configClient.sign({ method: "DELETE" }),
-  );
+  await api.remove("configs", name);
 }

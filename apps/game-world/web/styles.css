@@ -9,7 +9,7 @@
 .fold { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-height: 0; padding: 0; background: none; border: 0; color: var(--muted); }
 .saves .sp-head { padding-left: 34px; min-height: 28px; }
 .side { border-left: 1px solid var(--line); }
-.hint, .legend-note, .empty-line { color: var(--muted); font-size: 12px; margin: 6px 0; }
+.hint, .legend-note { color: var(--muted); font-size: 12px; margin: 6px 0; }
 
 /* the map generator section, in the side column */
 .map-section { margin-bottom: 14px; }

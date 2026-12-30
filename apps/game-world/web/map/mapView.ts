@@ -2,6 +2,7 @@
 import { type Camera, fit, type Size, toScreen, toWorld, zoomAt } from "./camera.ts";
 import { drawThings, drawWays, type Look, onPicture } from "./drawThings.ts";
 import { picturesStamp } from "../../../../libs/web/gameUi/buildPictures.ts";
+import { wheelDelta } from "../../../../libs/web/isoPointer.ts";
 import { TerrainCache } from "./terrainCache.ts";
 import type { Bounds, World } from "../world/model.ts";
 
@@ -152,7 +153,7 @@ export class MapView {
     c.addEventListener("pointerleave", () => this.on.hover(null));
     c.addEventListener("wheel", (e) => {
       e.preventDefault();
-      const at = local(e), delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      const at = local(e), delta = wheelDelta(e);
       // a trackpad pinch comes as a wheel with ctrl, in small steps
       this.zoom(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0018)), at.x, at.y);
     }, { passive: false });

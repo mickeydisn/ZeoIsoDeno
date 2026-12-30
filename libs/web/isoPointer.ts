@@ -34,6 +34,9 @@ interface Press {
   mode: "still" | "pan" | "line";
 }
 
+/** A wheel event's vertical move in px (a browser may count in lines). */
+export const wheelDelta = (e: WheelEvent): number => e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+
 /** Starts listening on `el`; the returned function stops. */
 export function isoPointer(el: HTMLElement, on: IsoGestures): () => void {
   const presses = new Map<number, Press>();
@@ -53,7 +56,7 @@ export function isoPointer(el: HTMLElement, on: IsoGestures): () => void {
   el.style.touchAction = "none";
   el.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const px = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, notches = Math.max(-3, Math.min(3, -px / NOTCH));
+    const notches = Math.max(-3, Math.min(3, -wheelDelta(e) / NOTCH));
     on.zoom(STEP ** notches, ...at(e), true);
   }, { ...opts, passive: false });
   el.addEventListener("contextmenu", (e) => e.preventDefault(), opts);

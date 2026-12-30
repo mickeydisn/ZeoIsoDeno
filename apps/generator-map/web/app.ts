@@ -2,7 +2,7 @@
 /**
  * Map Generator: state, loading, saving, shortcuts, and the
  * edit -> generate -> draw cycle. The panels in ui/ render and call back here.
- * What it does, by job: prefs.ts, files.ts, inputs.ts and actions.ts (the
+ * What it does, by job: prefs.ts, bindings.ts, inputs.ts and actions.ts (the
  * inspector), summary.ts, relief.ts, tile.ts.
  *
  * The generator is the engine's (@iso-engine/generator/map), the only one:
@@ -17,12 +17,10 @@
  */
 import {
   byId,
-  isTyping,
-  setStatusLine,
   warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { formatMapFile } from "@iso-engine/generator/map/conf.ts";
+import { defaultMapConf, formatMapFile, formatMapFiles } from "@iso-engine/generator/map/conf.ts";
 import {
   layerOf,
   STEP_LAYER,
@@ -31,13 +29,14 @@ import {
 import {
   dirtyFiles,
   isDirty,
+  isValidName,
   type LoadedMap,
   loadMap,
   MAP_TEMPLATE,
+  uniqueName,
 } from "@iso-engine/generator/map/model.ts";
-import { fetchState } from "./api.ts";
+import { deleteConfig, saveConfig } from "./api.ts";
 import {
-  type ConfigChange,
   configClient,
 } from "../../../libs/web/configClient.ts";
 import { type MapBlock } from "../../../libs/web/map/blockMap.ts";
@@ -51,10 +50,10 @@ import {
 import { renderInspector } from "./ui/inspector.ts";
 import { filterAssetTree } from "./ui/itemsTab.ts";
 import { FileHistories } from "../../../libs/web/history.ts";
-import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { typingKey } from "../../../libs/web/undoButtons.ts";
 import { AssetThumbs } from "./ui/assetThumbs.ts";
-import { type AssetCell, assetIndex } from "@iso-engine/generator/map/items.ts";
-import { nextLayer, renderPipeline } from "./ui/pipeline.ts";
+import { type AssetCell } from "@iso-engine/generator/map/items.ts";
+import { renderPipeline } from "./ui/pipeline.ts";
 import { ReliefGraphEditor } from "./ui/reliefGraph.ts";
 import {
   PREVIEW_BUTTONS,
@@ -66,16 +65,6 @@ import {
 } from "./ui/sidebar.ts";
 import { loadPrefs, PREFS_KEY } from "./prefs.ts";
 import {
-  duplicate,
-  newConfig,
-  reload,
-  remove,
-  rename,
-  revert,
-  save,
-  saveAll,
-} from "./files.ts";
-import {
   itemCounts,
   refreshSummary,
   scheduleSummary,
@@ -83,8 +72,11 @@ import {
   updateStats,
 } from "./summary.ts";
 import { reliefView, updateReliefGraph } from "./relief.ts";
-import { onHover, renderTileInfo, unpin } from "./tile.ts";
+import { onHover, renderTileInfo } from "./tile.ts";
+import { loadConfigs, onConfigChanges } from "./files.ts";
 import { bindInputs } from "./inputs.ts";
+import { bindHeader, bindKeys, bindSidebar, bindStage, bindUndo } from "./bindings.ts";
+import { configFileActions, followHash, showInHash } from "../../../libs/web/configEditor.ts";
 import { bindActions } from "./actions.ts";
 import { bindGameLand } from "./gameLand.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
@@ -128,7 +120,7 @@ export class MapApp {
 
   assetQuery = "";
 
-  open = new Set(this.prefs.open);
+  openSections = new Set(this.prefs.open);
 
   /** The loaded blocks of the newest config put together (stats, legend, colour ranges), and that config. */
   summary: MapRegion | null = null;
@@ -207,14 +199,14 @@ export class MapApp {
   // ---------- start ----------
 
   start(): void {
-    this.bindHeader();
-    this.bindSidebar();
-    this.bindStage();
+    bindHeader(this);
+    bindSidebar(this);
+    bindStage(this);
     bindInputs(this);
     bindActions(this);
     bindGameLand(this);
-    this.bindKeys();
-    this.bindUndo();
+    bindKeys(this);
+    bindUndo(this);
     byId<HTMLInputElement>("followToggle").checked = this.prefs.follow;
     this.restoreOpen(document.body);
     const a = this.prefs.area;
@@ -223,111 +215,27 @@ export class MapApp {
     renderStats(this.statsRoot, null, null, "");
     this.renderLayerUi();
     warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
-    window.addEventListener("hashchange", () => {
-      const name = decodeURIComponent(location.hash.slice(1));
-      if (name && name !== this.prefs.current && this.configs.has(name)) {
-        this.openConfig(name);
-      }
-    });
+    followHash(this);
     // Config store: hear the changes of the assets (Asset Manager and upstream) and of the map configs.
     configClient.onSettled(
       { affecting: "generator-map" },
-      (changes) => void this.onConfigChanges(changes),
+      (changes) => void onConfigChanges(this, changes),
       { others: true },
     );
     void this.load();
   }
 
-  /**
-   * Changes made elsewhere (another app or tab, a hand edit): the assets are
-   * read again at once; the map configs too, unless one has unsaved changes.
-   */
-  async onConfigChanges(changes: ConfigChange[]): Promise<void> {
-    const maps = changes.filter((c) =>
-      c.domain === "generator-map" || c.kind === "resync"
-    );
-    if (maps.length) {
-      if ([...this.configs.values()].some(isDirty)) {
-        const names = [...new Set(maps.map((c) => c.name).filter(Boolean))]
-          .join(", ");
-        setStatusLine(
-          this.status,
-          `Map configs changed elsewhere${
-            names ? ` (${names})` : ""
-          }: Reload to see them (unsaved changes here)`,
-          "error",
-        );
-      } else await this.load();
-      return;
-    }
-    try {
-      this.assets = assetIndex((await fetchState()).assets ?? []);
-      this.thumbs.reset(this.assets);
-      this.renderInspector();
-      setStatusLine(
-        this.status,
-        `Assets updated (${
-          [...new Set(changes.map((c) => `${c.domain}/${c.name}`))].join(", ")
-        })`,
-      );
-    } catch (e) {
-      setStatusLine(
-        this.status,
-        `Could not read the assets again: ${(e as Error).message}`,
-        "error",
-      );
-    }
-  }
-
-  async load(): Promise<void> {
-    setStatusLine(this.status, "Loading iso-config/generator-map/…");
-    try {
-      const state = await fetchState();
-      this.histories.clear();
-      this.configs = new Map(
-        Object.entries(state.configs).map((
-          [name, files],
-        ) => [name, loadMap(files)]),
-      );
-      this.assets = assetIndex(state.assets ?? []);
-      this.thumbs.reset(this.assets);
-      const fromHash = decodeURIComponent(location.hash.slice(1));
-      const name = [fromHash, this.prefs.current, MAP_TEMPLATE].find((n) =>
-        n && this.configs.has(n)
-      ) ?? [...this.configs.keys()][0];
-      const fixed = [...this.configs.entries()].filter(([, c]) =>
-        c.problems.length
-      ).map(([n]) =>
-        n
-      );
-      setStatusLine(
-        this.status,
-        `${this.configs.size} config${
-          this.configs.size === 1 ? "" : "s"
-        } read` +
-          (fixed.length
-            ? ` · fixed when read (save to keep): ${fixed.join(", ")}`
-            : ""),
-      );
-      if (name) this.openConfig(name);
-    } catch (e) {
-      setStatusLine(
-        this.status,
-        `Could not read the configs: ${(e as Error).message}`,
-        "error",
-      );
-    }
+  load(): Promise<void> {
+    return loadConfigs(this);
   }
 
   // ---------- configs ----------
 
-  openConfig(name: string): void {
+  open(name: string): void {
     this.prefs.current = name;
     const opened = this.configs.get(name);
     if (opened) this.histories.of(name, opened.conf);
-    if (location.hash.slice(1) !== encodeURIComponent(name)) {
-      history.replaceState(null, "", `#${encodeURIComponent(name)}`);
-    }
+    showInHash(name);
     this.renderInspector();
     this.afterEdit(true);
     this.savePrefs();
@@ -349,7 +257,7 @@ export class MapApp {
       name: this.prefs.current,
       tab: this.prefs.tab,
       problems: c.problems,
-      open: this.open,
+      open: this.openSections,
       dirty: dirtyFiles(c),
       itemCounts: itemCounts(this),
       itemFilter: this.prefs.itemFilter,
@@ -495,117 +403,54 @@ export class MapApp {
     this.savePrefsSoon();
   }
 
-  // ---------- bindings ----------
-
-  bindUndo(): void {
-    const step = (way: "undo" | "redo") => {
-      const c = this.current;
-      if (!c || !this.histories.stepInto(this.prefs.current, c, way)) return;
-      this.reliefPoint = -1;
-      this.renderInspector();
-      this.afterEdit(true);
-    };
-    this.refreshUndo = mountUndo({
-      before: byId("btnSaveAll"),
-      undo: () => step("undo"),
-      redo: () => step("redo"),
-      canUndo: () => this.histories.can(this.prefs.current, "undo"),
-      canRedo: () => this.histories.can(this.prefs.current, "redo"),
-      seal: () => this.histories.seal(this.prefs.current),
-    });
-  }
-
-  bindHeader(): void {
-    byId("btnSave").addEventListener("click", () => void save(this));
-    byId("btnSaveAll").addEventListener("click", () => void saveAll(this));
-    byId("btnRevert").addEventListener("click", () => revert(this));
-    byId("btnReload").addEventListener("click", () => void reload(this));
-  }
-
-  bindSidebar(): void {
-    this.listRoot.addEventListener("change", () => {
-      if (this.listRoot.value) this.openConfig(this.listRoot.value);
-    });
-    byId("btnNew").addEventListener("click", () => void newConfig(this));
-    byId("btnDuplicate").addEventListener("click", () => void duplicate(this));
-    byId("btnRename").addEventListener("click", () => void rename(this));
-    byId("btnDelete").addEventListener("click", () => void remove(this));
-
-    this.tileRoot.addEventListener("click", (ev) => {
-      if ((ev.target as Element).closest("[data-act=unpin]")) unpin(this);
-    });
-
-    // <details> toggle does not bubble: listen in the capture phase.
-    document.body.addEventListener("toggle", (ev) => {
-      const d = ev.target as HTMLDetailsElement;
-      const key = d.dataset?.open;
-      if (!key) return;
-      if (d.open) {
-        this.open.add(key);
-        this.open.delete(`!${key}`);
-      } else {
-        this.open.delete(key);
-        this.open.add(`!${key}`);
-      }
-      this.savePrefs();
-    }, true);
-  }
-
   restoreOpen(root: HTMLElement): void {
     root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach(
       (d) => {
         const key = d.dataset.open!;
-        if (this.open.has(key)) d.open = true;
-        else if (this.open.has(`!${key}`)) d.open = false;
+        if (this.openSections.has(key)) d.open = true;
+        else if (this.openSections.has(`!${key}`)) d.open = false;
       },
     );
   }
 
-  bindStage(): void {
-    this.pipelineRoot.addEventListener("click", (ev) => {
-      const el = ev.target as Element;
-      const layer = el.closest<HTMLElement>("[data-layer]")?.dataset.layer;
-      if (layer) return this.setLayer(layer);
-      const tab = el.closest<HTMLElement>("[data-tab]")?.dataset.tab as
-        | InspectorTab
-        | undefined;
-      if (tab) this.setTab(tab);
-    });
+  // ---------- what the file actions need (libs/web/configEditor.ts) ----------
+
+  readonly dir = "iso-config/generator-map/";
+  readonly template = MAP_TEMPLATE;
+  readonly savedAs = "files";
+  readonly isDirty = isDirty;
+  readonly isValidName = isValidName;
+  readonly uniqueName = uniqueName;
+  readonly fresh = {
+    question: "Name of the new map config (from the game's values):",
+    suggestion: "map",
+    conf: (): MapConf => {
+      const conf = defaultMapConf();
+      conf.world.description = "";
+      return conf;
+    },
+  };
+  readonly file = (name: string) => `${name}/`;
+  readonly saveLabel = (name: string) => name;
+  readonly saved = (doc: LoadedMap) => loadMap(doc.saved);
+  readonly erase = deleteConfig;
+  get currentName(): string {
+    return this.prefs.current;
   }
 
-  bindKeys(): void {
-    document.addEventListener("keydown", (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
-        ev.preventDefault();
-        if (this.current && isDirty(this.current)) void save(this);
-        return;
-      }
-      if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      const names = [...this.configs.keys()];
-      const at = names.indexOf(this.prefs.current);
-      switch (ev.key) {
-        case "ArrowUp":
-        case "ArrowDown": {
-          const next = names[at + (ev.key === "ArrowUp" ? -1 : 1)];
-          if (next) this.openConfig(next);
-          break;
-        }
-        case "ArrowLeft":
-        case "ArrowRight":
-          this.setLayer(
-            nextLayer(this.prefs.layer, ev.key === "ArrowLeft" ? -1 : 1),
-          );
-          break;
-        case "Escape":
-          if (!this.prefs.pinned) return;
-          unpin(this);
-          break;
-        default:
-          return;
-      }
-      ev.preventDefault();
-    });
+  async write(name: string, c: LoadedMap): Promise<string> {
+    const out = await saveConfig(name, formatMapFiles(c.conf));
+    c.saved = out.files;
+    return out.written.length
+      ? `Saved ${this.dir}${this.file(name)}: ${out.written.map((k) => `${k}.json`).join(", ")}`
+      : `${name}: nothing changed`;
   }
+
+  async add(name: string, conf: MapConf): Promise<LoadedMap> {
+    return loadMap((await saveConfig(name, formatMapFiles(conf), true)).files);
+  }
+
+  readonly files = configFileActions<MapConf, LoadedMap>(this);
 
   /** While dragging: saved once the map stops. */
   savePrefsSoon(): void {
@@ -615,7 +460,7 @@ export class MapApp {
 
   savePrefs(): void {
     clearTimeout(this.prefsTimer);
-    this.prefs.open = [...this.open];
+    this.prefs.open = [...this.openSections];
     writeLocal(PREFS_KEY, this.prefs);
   }
 }

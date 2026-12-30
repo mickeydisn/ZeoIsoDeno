@@ -8,6 +8,7 @@ import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { readRules } from "../../../../libs/web/gameUi/play/loadPlay.ts";
 import type { Store } from "../../../../libs/web/gameUi/session.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
+import { wheelDelta } from "../../../../libs/web/isoPointer.ts";
 import { type Definition, definitionOf } from "@iso-game/page/definition.ts";
 import { usePictures } from "../../../../libs/web/gameUi/growPictures.ts";
 import { AGES, Demo, FAMILIES } from "./demo.ts";
@@ -152,7 +153,7 @@ async function start(): Promise<void> {
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    touch.wheel(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) / 100, e.clientX, e.clientY);
+    touch.wheel(-wheelDelta(e) / 100, e.clientX, e.clientY);
   }, { passive: false });
   // Safari zooms the page on its own gesture
   document.addEventListener("gesturestart", (e) => e.preventDefault());

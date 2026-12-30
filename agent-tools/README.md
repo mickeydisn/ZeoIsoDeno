@@ -156,6 +156,7 @@ Data or code nobody seems to use.
 | `writeConfigs.ts` | writes `batiments-posables/` from the code | nobody | 2026-12-26 | probably useless |
 | `removeoldgame.md` | plan for removing the old games (its paths are the old ones) | the owner | 2026-12-28 | keep |
 | `dist-parties/` | logs of games played by agents (46 MB, ignored by git) | nobody; `simulations/stages.ts` and `waits.ts` can read them | not in git | probably useless |
+| `kits/` | three 3D kit drawings no config uses (`campDessin.ts`, `storeWays.ts`, `warehouseTops.ts`) | nobody | 2026-12-30 | probably useless |
 | `img-fixers/` | old HTML tools to fix images and palettes (were in `img/save/`, ignored by git) | nobody | not in git | probably useless |
 
 ## Stays in place (not moved)

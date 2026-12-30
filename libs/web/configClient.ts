@@ -228,3 +228,19 @@ export function describeReports(reports: RunReport[]): string {
 
 /** The page's client. */
 export const configClient = new ConfigClient();
+
+/**
+ * The calls the editors' own APIs share (`<base>/state`, `<base>/<kind>/<name>`):
+ * read the state, save and delete one config, signed as this page's writes.
+ */
+export function configApi<State>(base: string, stateInit: RequestInit = { cache: "no-store" }) {
+  const url = (kind: string, name: string) => `${base}/${kind}/${encodeURIComponent(name)}`;
+  return {
+    state: (): Promise<State> => fetchJson<State>(`${base}/state`, stateInit),
+    /** `create`: fail if it exists. A string `body` is sent as is. */
+    save: <T = unknown>(kind: string, name: string, body: unknown, create = false): Promise<T> =>
+      fetchJson<T>(url(kind, name) + (create ? "?new=1" : ""), configClient.sign(jsonBody("PUT", body))),
+    remove: <T = unknown>(kind: string, name: string): Promise<T> =>
+      fetchJson<T>(url(kind, name), configClient.sign({ method: "DELETE" })),
+  };
+}

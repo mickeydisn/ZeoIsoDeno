@@ -3,7 +3,7 @@
  * configs it reads (rules, buildings, map, plants, asset configs), gzipped when large.
  * Only GET and HEAD are answered; every other method gets 405.
  *
- *   deno task demo      (from the root: listens on 0.0.0.0, port 8095)
+ *   deno task demo      (from the root: listens on 0.0.0.0, port 8095; PORT overrides it)
  */
 import { Application, type Context, Router, send } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
@@ -97,3 +97,5 @@ export async function servePhone(port: number, options: { hostname?: string; sig
   const stopped = new Promise<void>((done) => options.signal?.addEventListener("abort", () => done(), { once: true }));
   await Promise.race([app.listen({ hostname, port, signal: options.signal }), stopped]);
 }
+
+if (import.meta.main) await servePhone(Number(Deno.env.get("PORT") ?? 8095));
