@@ -38,7 +38,7 @@ const folder = (dir: string): Record<string, unknown> =>
     .map((e) => [e.name.slice(0, -5), JSON.parse(Deno.readTextFileSync(`${REPO_ROOT}/iso-config/${dir}/${e.name}`))]));
 
 /** The quarter grown unit by unit, as the game does it: the yard first, then its own pieces in turn. */
-function grown(g: GrowsDef, cfg: ReturnType<typeof normalizeConfig>, seed: number): { units: number; tiles: LayoutTile[] } | null {
+export function grown(g: GrowsDef, cfg: ReturnType<typeof normalizeConfig>, seed: number): { units: number; tiles: LayoutTile[] } | null {
   const own = g.kinds.filter((k) => !k.way && !k.group && k.target !== "worker");
   const yard = own.find((k) => k.id === "yard"), pieces = own.filter((k) => k !== yard).slice(0, SORTS);
   let at: Extract<GrowAnswer, { ok: true }>;
@@ -60,11 +60,11 @@ const sheets = new Map<string, Promise<Raster>>();
 const sheet = (src: string) => sheets.get(src) ?? sheets.set(src, Deno.readFile(`${REPO_ROOT}/${assetSrcPath(src)}`).then(decodePng)).get(src)!;
 
 /** The tiles drawn one over the other, the far ones first, as one picture cut to what is drawn. */
-async function compose(tiles: LayoutTile[]): Promise<Raster> {
+export async function compose(tiles: LayoutTile[], hidden: RegExp | null = TREES): Promise<Raster> {
   const parts = [...tiles].sort((a, b) => b.x + b.y - (a.x + a.y)).flatMap((t) => t.items.flatMap((item) => {
     const [key, filter = ""] = item.key.split("#"), m = /^(.*)_(NE|NW|SE|SW)$/.exec(key);
     const found = labels.get(key) ?? (m ? labels.get(m[1]) : undefined);
-    if (!found || TREES.test(key)) return [];
+    if (!found || hidden?.test(key)) return [];
     const { g, image, i } = found, { w, h } = assetCellSize(g), cells = assetImageCells(g.imgType, image, i);
     const cell = cells.find((c) => c.dir === (m?.[2] ?? "NE")) ?? cells[0];
     const [ax, ay] = cellAnchor(shapeOf(g, image), 1, 1), x = t.x + item.ox, y = t.y + item.oy;
@@ -149,25 +149,27 @@ function fewer(image: Raster, most: number): Raster {
   return out;
 }
 
-const { rules } = checkRules(JSON.parse(await readGameText()));
-const library = readLibrary({ graphs: folder("generator-building-graph"), kits: folder("asset-building-kit"), kits3d: folder("asset-voxel-building-kit"), buildings: folder("building-config") } as BuildingFiles);
-await Deno.mkdir(OUT, { recursive: true });
-const made: string[] = [];
-let weight = 0;
-for (const def of rules!.builds.filter((b) => b.grows)) {
-  try {
-    const cfg = normalizeConfig(structuredClone(library.configs[def.grows!.config]));
-    // the seed that takes the most pieces, then the fewest tiles: the most built, the closest
-    const best = SEEDS.flatMap((seed) => grown(def.grows!, cfg, seed) ?? []).sort((a, b) => b.units - a.units || a.tiles.length - b.tiles.length)[0];
-    const picture = fit(await compose(best.tiles));
-    let png = new Uint8Array();
-    for (let colours = 255; colours > 16 && (!png.length || png.length > MOST); colours = Math.floor(colours * 0.7)) png = await encodePalettePng(fewer(picture, colours)) as Uint8Array<ArrayBuffer>;
-    await Deno.writeFile(`${OUT}/${def.id}.png`, png);
-    made.push(def.id), weight += png.length;
-    console.log(`${def.id}: ${best.units} pieces, ${(png.length / 1000).toFixed(1)} Ko`);
-  } catch (e) {
-    console.log(`${def.id}: not made (${(e as Error).message})`);
+if (import.meta.main) {
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const library = readLibrary({ graphs: folder("generator-building-graph"), kits: folder("asset-building-kit"), kits3d: folder("asset-voxel-building-kit"), buildings: folder("building-config") } as BuildingFiles);
+  await Deno.mkdir(OUT, { recursive: true });
+  const made: string[] = [];
+  let weight = 0;
+  for (const def of rules!.builds.filter((b) => b.grows)) {
+    try {
+      const cfg = normalizeConfig(structuredClone(library.configs[def.grows!.config]));
+      // the seed that takes the most pieces, then the fewest tiles: the most built, the closest
+      const best = SEEDS.flatMap((seed) => grown(def.grows!, cfg, seed) ?? []).sort((a, b) => b.units - a.units || a.tiles.length - b.tiles.length)[0];
+      const picture = fit(await compose(best.tiles));
+      let png = new Uint8Array();
+      for (let colours = 255; colours > 16 && (!png.length || png.length > MOST); colours = Math.floor(colours * 0.7)) png = await encodePalettePng(fewer(picture, colours)) as Uint8Array<ArrayBuffer>;
+      await Deno.writeFile(`${OUT}/${def.id}.png`, png);
+      made.push(def.id), weight += png.length;
+      console.log(`${def.id}: ${best.units} pieces, ${(png.length / 1000).toFixed(1)} Ko`);
+    } catch (e) {
+      console.log(`${def.id}: not made (${(e as Error).message})`);
+    }
   }
+  await Deno.writeTextFile(LIST, `${JSON.stringify(made)}\n`);
+  console.log(`${made.length} pictures, ${(weight / 1000).toFixed(0)} Ko in all`);
 }
-await Deno.writeTextFile(LIST, `${JSON.stringify(made)}\n`);
-console.log(`${made.length} pictures, ${(weight / 1000).toFixed(0)} Ko in all`);

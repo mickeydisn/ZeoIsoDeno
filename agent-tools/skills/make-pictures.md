@@ -9,9 +9,10 @@ description: Use to draw a board or a picture from the code, without a browser, 
 - Not to verify code. Not for hundreds of variants.
 
 ## A building
-No script writes one chosen building to a file of your choice. To look at one: the app `apps/building-config`
-(on `deno task start`). Pictures of the quarters of the mayor's window: `deno run -A --no-lock
-apps/game-iso2/tools/quarterThumbs.ts` (**writes** all of them in `apps/game-iso2/web/img/quarters/`).
+`deno run -A --no-lock --no-check --config deno.json agent-tools/pictures/building.ts <building id> <out.png> [seed]`
+draws one building of `iso-config/building-config/` (an unknown id prints the closest ones). Also: the app
+`apps/building-config` (on `deno task start`); all the quarters of the mayor's window:
+`apps/game-iso2/tools/quarterThumbs.ts` (**writes** them in `apps/game-iso2/web/img/quarters/`).
 
 ## Commands (from the root)
 | Command (`deno run -A --no-check --config deno.json agent-tools/pictures/...`) | Does | State |

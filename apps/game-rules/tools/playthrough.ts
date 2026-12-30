@@ -82,7 +82,7 @@ export interface Options {
   onMinutes?: (at: Checkpoint) => void;
   /** Nobody is sent to the villages (to measure what sending changes). */
   alone?: boolean;
-  /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
+  /** Before each decision of the robot: something more it does (play outings, say). */
   onStep?: (p: Player, brain: Brain) => void;
   /** After each second of game: only to look (council.ts). */
   watch?: (s: GameState) => void;

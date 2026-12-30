@@ -4,6 +4,7 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 
 | Path | Purpose | Command | State |
 |---|---|---|---|
+| `building.ts` | one chosen building (an id of `iso-config/building-config/`) | `building.ts <building id> <out.png> [seed]` | works |
 | `grid.py` | same box of several pictures, side by side | `grid.py <out> <cols> <box> <png>...` | works |
 | `dungeons.ts` | dungeons one under the other | `dungeons.ts <out.png>` | works |
 | `dungeonCity.ts` | the seven dungeons as one city (give an out path) | `dungeonCity.ts <out.png>` | not tried |

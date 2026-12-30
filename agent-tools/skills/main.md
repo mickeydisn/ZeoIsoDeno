@@ -16,7 +16,7 @@ root of the repo.
 | judge the rules, find waits | [check-balance](check-balance.md) | `deno task rules:analyze` |
 | improve the automatic mayor | [town-council](town-council.md) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
-| picture of a building, place or board | [make-pictures](make-pictures.md) | no one-building script: see the skill |
+| picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `pictures/building.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/browser-trials/serveur.ts .` |
 | design of the seven ages | [refonte-ages](refonte-ages.md) | read the skill first: the scripts write |
 
