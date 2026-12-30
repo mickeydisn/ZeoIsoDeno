@@ -6,6 +6,7 @@
  * "empty": a page with a bare worker canvas, the noise of the computer. NOTRACE=1: gaps only, without the cost of the trace.
  */
 import { fromFileUrl } from "jsr:@std/path@1";
+import type { KeyInput } from "npm:puppeteer-core@23";
 import { launchBrowser, wait } from "../browser-trials/browser.ts";
 const ROOT = fromFileUrl(new URL("../..", import.meta.url));
 const [out, save, look, mode, tag = "1"] = Deno.args;
@@ -129,7 +130,7 @@ const track: any[] = [];
 const state = () => page.evaluate(() => { const g = globalThis as any; return g.__iso ? [performance.now(), g.__iso.scene.walk.pos.x, g.__iso.scene.walk.pos.y, g.__jeu.session.state.time] : null; });
 if (mode === "walk" && look !== "empty") {
   // up, down, left, right, round the middle of the city
-  const legs: [string, number][] = [["KeyW", 1], ["KeyS", 2], ["KeyW", 1], ["KeyA", 1], ["KeyD", 2], ["KeyA", 1]];
+  const legs: [KeyInput, number][] = [["KeyW", 1], ["KeyS", 2], ["KeyW", 1], ["KeyA", 1], ["KeyD", 2], ["KeyA", 1]];
   await page.keyboard.down("ShiftLeft");
   track.push(await state());
   for (const [key, n] of legs) {

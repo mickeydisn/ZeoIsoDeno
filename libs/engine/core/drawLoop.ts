@@ -26,7 +26,7 @@ export const screenClock: LoopClock = {
 /** A picture due later than this (ms) is waited for with a timer: the screen's own pictures are not listened to. */
 const SOON = 12;
 /** Led by another loop, a picture is waited for this many of its steps, then drawn all the same; ms at least. */
-const LED_STEPS = 1.5, LED_MS = 40;
+const LED_STEPS = 1.1, LED_MS = 18;
 
 export class DrawLoop {
   private on = true;
