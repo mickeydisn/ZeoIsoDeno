@@ -26,7 +26,7 @@ description: Use before you report any code change - types, module imports, test
 
 ## Memory
 `AGENT.md` (import rules and guard tests), `.agent/cleaner/SKILL-clean-structure.md`,
-catalogue of features `apps/home/web/docs/catalog.ts` (add new module folders, `catalog_test.ts` checks it).
+catalogue of features `apps/home/web/docs/catalog.ts` (add new module folders, `apps/home/tests/catalog_test.ts` checks it).
 
 ## Pitfalls
 - Some tests failed before your change. Run the same file on the untouched code, or ask the lead for the

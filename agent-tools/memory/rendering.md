@@ -3,11 +3,11 @@
 How to measure and its pitfalls: `../skills/measure-speed.md`.
 
 ## How the picture is built
-- In light, medium and pixel art the picture is made of large px then slid by screen px. Anything snapped
-  to large px beside it trembles; the player is laid apart (`slip.ts`).
+- In light, medium and pixel art the picture is made of large px then slid by screen px (snap: `onPx` in `iso-game/render/scene/camera/screen.ts`). Anything snapped
+  to large px beside it trembles; the player is laid apart (`iso-game/render/scene/camera/slip.ts`).
 - Camera and player are sent with their time and drawn about one picture later, between two known places
-  (`glide.ts`).
-- Long page work (rules tick, to-do line) goes after the picture is sent, one per frame (`turns.ts`).
+  (`iso-game/render/scene/camera/glide.ts`).
+- Long page work (rules tick, to-do line) goes after the picture is sent, one per frame (`libs/web/gameUi/play/screen/turns.ts`).
 - A cache keyed on an object remade each tick never hits: check that caches hit.
 - Spread heavy recomputes over several frames (12-29: a colour table froze 33 ms every 3 s at dusk).
 - Lights and shadows are fixed to the world, not the screen, or they shake at each step.

@@ -8,6 +8,23 @@ ZeoIsoDeno: an isometric tile game ("Iso game 2", `apps/game-iso2`, 2D) with sev
 Deno and TypeScript. Shared code `libs/`, configs `iso-config/`, saves `iso-saves/`. Run every command from the
 root of the repo.
 
+## Je veux… / I want to…
+| I want to… | Path or command |
+|---|---|
+| change a building price | `iso-config/game-rules/age*.json`, `builds[].cost` ([which file wins](../memory/rules-and-balance.md)) |
+| fix pixel snapping, trembling | `onPx` in `iso-game/render/scene/camera/screen.ts`; `slip.ts`, `glide.ts` beside it |
+| change the minimap | play: `libs/web/gameUi/map/followMap.ts`; creation mode (only if asked): `apps/game-iso2/web/js/hud/minimap.ts` |
+| draw one building | `deno run -A --no-lock --no-check --config deno.json agent-tools/pictures/building.ts <id> <out.png> [seed]` |
+| technologies: list, graph | list: `unlocks` in `iso-config/game-rules/age*.json`; graph: `/quarter-inventory/` (Savoirs), in game `libs/web/gameUi/research/` |
+| report on a saved game | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save> --observe` |
+| add a sound, or change when it plays | `iso-config/game-sounds/` and [sound](../memory/sound.md) |
+| check configs, types | `deno task configs:check`, `deno task check [app...]` |
+| server writing a save | `libs/server/saves/store.ts` (routes: `libs/server/saves/routes.ts`) |
+| add an app to the shared menu | `APP_LINKS` in `libs/web/appNav.ts` (new app: `apps/.agent/app-builder/AGENT.md`, `webServer.ts`) |
+| 2D creation mode against play | `apps/game-iso2/README.md` |
+| test the quarters engine | `libs/engine/game/tests/quarters5_test.ts`, `quarters6_test.ts`, `quarter_heights_test.ts`, `apps/game-rules/tests/quarters_balance_test.ts` |
+
+## Jobs
 | Job | Skill | First command |
 |---|---|---|
 | check code, types, tests | [check-code](check-code.md) | `deno test -A --no-check --reporter=dot <test files>` |
@@ -17,7 +34,7 @@ root of the repo.
 | read a game report, find the cause, propose fixes | [read-game-report](read-game-report.md) | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save file> --observe` |
 | improve the automatic mayor | [town-council](town-council.md) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
-| picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `pictures/building.ts` |
+| picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `agent-tools/pictures/building.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/browser-trials/serveur.ts .` |
 | design of the seven ages | [refonte-ages](refonte-ages.md) | read the skill first: the scripts write |
 

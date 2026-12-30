@@ -1,5 +1,9 @@
 # Rules, balance, seven ages
 
+- Prices: the game reads only `iso-config/game-rules/age*.json` (`builds[].cost`; tiles of a growing building:
+  `builds[].grows.kinds[].cost`). Change the JSON, then `deno task configs:check` and `deno task rules:analyze`,
+  and reload the game. `agent-tools/refonte-ages/equilibre.ts` is a script of 12-29 that wrote values there: if it
+  names your building, change its line too (rerunning it rewrites all its values).
 - Truth: `iso-config/game-rules/`. Design study: `documents/refonte-ages/` (`contrat.md`, `commerce.md`,
   changes and reasons in `regles/changements.json`). Tools: `../skills/refonte-ages.md`, `check-balance.md`.
 - Drawing, wiring and interface jobs never touch rules or balance (costs, capacities, times, limits, rule
@@ -7,8 +11,7 @@
   balancing at the same time (12-28).
 - If the rules editor or its save check disagrees, fix the editor;
   unknown fields must survive a save (12-30: 58 unknown fields blocked every save).
-- Never rerun `agent-tools/refonte-ages/brancher.ts`: it overwrites later changes. For prices and speeds
-  edit `equilibre.ts` (try into a folder first), see `../skills/refonte-ages.md`.
+- Never rerun `agent-tools/refonte-ages/brancher.ts`: it overwrites later changes. See `../skills/refonte-ages.md`.
 - Change the generators' scripts, never the generated pages of `documents/refonte-ages/`.
 - Put code, bonuses and buildings in place first, tune balance after (12-28). A game of about 5 h is fine if
   ages are balanced between them.

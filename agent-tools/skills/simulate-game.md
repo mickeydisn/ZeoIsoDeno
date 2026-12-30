@@ -32,7 +32,7 @@ age, `robot_saves`, and the browser trials that load a kept game.
 
 ## Reads and writes
 - Reads `iso-config/game-rules/`, the map configs.
-- Writes temp saves; with `keep`, files in `apps/game-rules/tests/checkpoints/` (committed data).
+- Writes temp saves; with `keep`, files in `checkpoints/` of `apps/game-rules/tests/` (made then, committed data).
 - `--saves` and `robot_saves.ts` change `iso-saves/iso2/`; `--saves` first **removes** saves named `Robot - ...`.
   Never touch the player's own saves.
 

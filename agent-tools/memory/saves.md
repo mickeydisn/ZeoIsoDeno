@@ -5,7 +5,7 @@
 - Never delete the player's own saves. Robot and test saves may be removed when their test is replaced.
 - Never copy the owner's saved game into scratch or the repo.
 - Saves live in the browser; Game World pushes them to `iso-saves/` (one folder per game, tracked in git, so
-  public if the repo is).
+  public if the repo is). Server: `libs/server/saves/routes.ts` (`/api/saves`), writes in `store.ts` beside it.
 - A save holding a removed building crashes the tick: a known side effect, accepted.
 - The kept reference games and their tests were deleted on request (12-30); new ones will come from
   `agent-tools/simulations/age_run.ts`. The older note "partie 3 feeds the tests" is out of date.

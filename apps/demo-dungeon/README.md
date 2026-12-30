@@ -179,7 +179,7 @@ loses half as much life again at each blow. It is won when the boss falls. An ar
 
 ## Decorations and boosts
 
-`libs/engine/generator/voxelBuilding/dungeonDressing.ts` lays small pieces of its age over a dungeon, for this demo only
+`libs/engine/generator/voxelBuilding/places/dungeonDressing.ts` lays small pieces of its age over a dungeon, for this demo only
 (`kits/dungeons/dungeonsProps.ts`), and little courts with a boost in the middle: speed, damage, armour, life,
 and two weapons. One court of each
 in a small dungeon, two in a medium one, three in a large one, far from each other. A boost is taken from beside its
