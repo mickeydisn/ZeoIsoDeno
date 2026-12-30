@@ -4,6 +4,7 @@ import type { Knowledge } from "../know/knowledge.ts";
 import type { Needs } from "../lever/needs.ts";
 import { bonuses, people, square, studies, trains, transport } from "./better.ts";
 import { bridge, monuments, quests } from "./goals.ts";
+import { city, orders } from "./city.ts";
 import { carriers, larders, late, nurseries, power, room } from "./goods.ts";
 import { beds, comfort, feast, fire, food, light } from "./life.ts";
 import type { Round, Wish, Wisher } from "./wish.ts";
@@ -18,9 +19,13 @@ function roundOf(k: Knowledge, needs: Needs): Round {
   return { k, needs, people, coming, beds, soon, x: { told: k.told(), beds: Math.max(0, wanted - beds) / wanted, aged: p.s.time - (p.s.ageAt?.[p.s.age] ?? 0), carriers: 0 } };
 }
 
-export function* wishes(k: Knowledge, needs: Needs): Generator<Wish> {
+/** The wishes of the city planner: only for a config that names them. */
+const PLANNED: Wisher[] = [orders, city];
+
+/** `only`: the names of those of a config; absent: all the usual ones. */
+export function* wishes(k: Knowledge, needs: Needs, only?: ReadonlySet<string>): Generator<Wish> {
   const round = roundOf(k, needs);
-  yield* fire(round);
+  if (!only || only.has("fire")) yield* fire(round);
   if (k.p.s.ended) return; // the rocket left: what is made now is for the hold (colony.ts)
-  for (const wisher of WISHERS) yield* wisher(round);
+  for (const wisher of only ? [...PLANNED, ...WISHERS].filter((w) => only.has(w.name)) : WISHERS) yield* wisher(round);
 }

@@ -47,7 +47,7 @@ export class Arbiter {
   listed: readonly Wish[] = [];
 
   /** `extra`: what is always asked for, beside the wishes. */
-  constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[]) {}
+  constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[], private only?: ReadonlySet<string>) {}
 
   /** Does what is wanted most, one thing; `orders`: only what is said and not done with the hands, several at once. */
   *round(orders = false): Steps<boolean> {
@@ -60,7 +60,7 @@ export class Arbiter {
     k.lacking = null;
     let hands = false, said = 0, lacked = 0, first: Stack[] | undefined;
     lessons.open();
-    const list: Turn[] = [...wishes(k, this.needs)].map((w) => ({ ...w, rank: w.worth * (memory.saves(w.why) ? HABITS.choose.kept : 1) }));
+    const list: Turn[] = [...wishes(k, this.needs, this.only)].map((w) => ({ ...w, rank: w.worth * (memory.saves(w.why) ? HABITS.choose.kept : 1) }));
     for (const w of list) {
       const key = weighed(w);
       if (key) lessons.weigh(key, w.worth);

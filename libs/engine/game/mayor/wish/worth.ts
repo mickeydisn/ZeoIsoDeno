@@ -66,6 +66,8 @@ export const WORTH = {
   square: () => flat(W.square),
   /** A street or a quarter that serves nothing: it frees ground and gives back its pieces. */
   tidy: () => flat(W.tidy),
+  /** The next quarter or street of the city planner (city.ts). */
+  city: () => flat(W.city),
   /** `lack`: how empty the reserves are of what the nursery makes grow. */
   trees: (lack: number) => rising(W.trees, lack),
 };

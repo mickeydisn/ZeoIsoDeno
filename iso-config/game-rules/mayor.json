@@ -280,7 +280,8 @@
         "pave": 90,
         "roundAgain": 600,
         "haulAgain": 90,
-        "shoreAgain": 1800
+        "shoreAgain": 1800,
+        "city": 30
       },
       "from": { "carters": 3, "young": 4, "youngReach": 60 },
       "trains": {
@@ -342,7 +343,8 @@
         "light": [0.01],
         "square": [0.009],
         "tidy": [0.012],
-        "trees": [0.005, 0.045]
+        "trees": [0.005, 0.045],
+        "city": [0.25]
       },
       "playerDay": {
         "stake": 0.7,
@@ -420,6 +422,22 @@
         "grow_farm2": [340, 16]
       },
       "playerChores": { "trade": 30, "gear": 60, "dig": 120 }
+    },
+    "mayors": {
+      "aide": {
+        "name": "Aide de ville",
+        "about": "Trace les rues et pose les quartiers, seul ou sur ordre.",
+        "hands": "own",
+        "wishes": ["orders", "city"],
+        "jobs": ["trade", "gear", "pave"],
+        "duties": ["layout", "trade", "upkeep"]
+      },
+      "builder": {
+        "name": "Maire complet",
+        "about": "Fait tout ce que fait un joueur : bâtir, ravitailler, chercher.",
+        "hands": "player",
+        "duties": ["layout", "research", "monument", "posts", "supply", "trade", "upkeep"]
+      }
     }
   }
 }

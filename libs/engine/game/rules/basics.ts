@@ -8,6 +8,7 @@ import { isObject } from "../../core/json.ts";
 import { checkMachineSettings } from "./machines.ts";
 import { type AgeDef, type HarvestRule, type ItemDef, type Recipe, type Stack } from "../types.ts";
 import { habitProblems, type MayorSettings } from "../mayor/know/habits.ts";
+import { configProblems, type MayorDef } from "../mayor/config.ts";
 import { lifeSettings } from "./life.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { quarterSettings } from "./quarters.ts";
@@ -73,6 +74,10 @@ export function checkSettings(ctx: RulesCtx): void {
     if (s.mayor !== undefined) {
       for (const p of habitProblems(s.mayor)) r.bad(`settings.mayor.${p.split(":")[0]}`, p.slice(p.indexOf(":") + 2));
       rules.settings.mayor = s.mayor as MayorSettings;
+    }
+    if (s.mayors !== undefined) {
+      for (const p of configProblems(s.mayors, rules.settings.mayor)) r.bad(`settings.mayors.${p.split(":")[0]}`, p.slice(p.indexOf(":") + 2));
+      rules.settings.mayors = s.mayors as Record<string, MayorDef>;
     }
     if (s.mono !== undefined) rules.settings.mono = monoSettings(r, s.mono, new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : "")));
   } else r.bad("settings", "missing");

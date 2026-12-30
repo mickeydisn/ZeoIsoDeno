@@ -14,6 +14,7 @@ import { openChoices } from "../goals/choices.ts";
 import { Chores } from "./act/chores.ts";
 import { Crews } from "./act/crews.ts";
 import type { Hands } from "./act/hands.ts";
+import type { MayorConfig } from "./config.ts";
 import { jobs } from "./act/jobs.ts";
 import { Larders } from "./act/larders.ts";
 import { Hamlets } from "./act/hamlets.ts";
@@ -48,7 +49,10 @@ export class Brain {
   private unstick: Unstick;
   private founded = false;
 
-  constructor(readonly p: Hands) {
+  private only?: ReadonlySet<string>;
+
+  /** `config`: the wishes and jobs it has (config.ts); absent: all the usual ones. */
+  constructor(readonly p: Hands, config?: Pick<MayorConfig, "wishes" | "jobs">) {
     loadHabits(p.rules);
     const know = this.know = new Knowledge(p);
     this.needs = new Needs(know);
@@ -59,7 +63,8 @@ export class Brain {
     this.upkeep = new Upkeep(know);
     this.studies = new Studies(know);
     this.larders = new Larders(know);
-    this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving());
+    this.only = config?.jobs && new Set(config.jobs);
+    this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), config?.wishes && new Set(config.wishes));
     this.unstick = new Unstick(know, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
     know.reviewed = () => this.crews.review();
     p.quarters.pulls = (def) => pulls(know, def);
@@ -69,6 +74,9 @@ export class Brain {
     p.quarters.afar = this.hamlets;
     p.land.plan.closed = () => know.daily.note.moves.closed;
   }
+
+  /** Is this step or job one of its config? */
+  private does = (name: string): boolean => !this.only || this.only.has(name);
 
   // ---------- for those who watch ----------
 
@@ -135,7 +143,7 @@ export class Brain {
     const { know, arbiter } = this, { lacking, homeless } = know;
     know.memory.mark("think");
     this.look();
-    this.studies.order();
+    if (this.does("research")) this.studies.order();
     arbiter.away = true;
     // (an order takes no time: the steps end at once)
     for (const _ of arbiter.round(true));
@@ -156,15 +164,15 @@ export class Brain {
     this.found();
     this.look();
     // a monument is done: the first bonus it offers
-    for (const c of openChoices(p.s, p.rules)) p.send({ type: "chooseBonus", build: c.build, option: c.options[0].id });
-    upkeep.welcome();
-    yield* this.studies.research();
-    yield* upkeep.connect();
-    if (yield* upkeep.restart()) return "";
-    upkeep.commerce();
-    const gear = carrierWish(p.s, p.rules);
+    if (this.does("research")) for (const c of openChoices(p.s, p.rules)) p.send({ type: "chooseBonus", build: c.build, option: c.options[0].id });
+    if (this.does("welcome")) upkeep.welcome();
+    if (this.does("research")) yield* this.studies.research();
+    if (this.does("connect")) yield* upkeep.connect();
+    if (this.does("restart") && (yield* upkeep.restart())) return "";
+    if (this.does("trade")) upkeep.commerce();
+    const gear = this.does("gear") && carrierWish(p.s, p.rules);
     if (gear) p.send({ type: "equip", id: gear.id });
-    upkeep.pave();
+    if (this.does("pave")) upkeep.pave();
     // the head before the hands: all that is only an order is said at once, the carriers begin while the mayor walks
     if (!memory.rests("think", HABITS.every.think)) {
       memory.mark("think");
@@ -172,11 +180,13 @@ export class Brain {
     }
     if (yield* this.unstick.tend()) return "";
     for (const job of jobs(this)) {
+      // (the choice of the wishes is every mayor's)
+      if (job.name !== "build" && job.name !== "overdue" && !this.does(job.name)) continue;
       if (!(yield* job.run())) continue;
       p.note?.(`hands: ${job.name}`);
       return "";
     }
-    yield* chores.hands();
+    if (this.does("hands")) yield* chores.hands();
     return this.lack;
   }
 

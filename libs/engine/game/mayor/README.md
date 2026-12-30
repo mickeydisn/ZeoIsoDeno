@@ -9,6 +9,13 @@ The floors; each folder reads only those before it, but `act` and `place`, which
 Large classes are cut in layers, the lowest first: `act/hands/`, `place/land/`, `place/quarters/`,
 `lever/tidy/`, `lever/trains/`. The file of the same name beside the folder is the top one.
 
+## Configs
+
+One mayor, named configs: `settings.mayors` of `mayor.json` (wishes, jobs, duties, habits over the others), checked by
+`config.ts`; `new Mayor(config, hands)` (`mayor.ts`). Headless runs play them on the terms of a match (`forMatch`: the
+player's hands, the duties a config lacks lent by `builder`): `--mayor=<id>` of `longGame.ts` and `moments.ts`.
+A new wish or job also gets its duty in `config.ts`. `orders` and `city` (`wish/city.ts`) are only had when named.
+
 ## Where to add
 
 - **A wish**: a `Wisher` in a file of `wish/`, and its name in `WISHERS` (`wish/list.ts`, the order breaks ties).

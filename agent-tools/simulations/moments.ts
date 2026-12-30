@@ -3,7 +3,7 @@
  * Every order it gives is written down; the same code gives the same orders, so a change that must not touch its play
  * is checked in about a minute. A change that must is measured the same way: what each city has at the end.
  *
- *   deno run -A --no-check agent-tools/simulations/moments.ts [--minutes=<of game>] [--only=<name>,...] [--jobs=<n>] [--out=<folder>] [--against=<folder>] [--set=<habit>=<n>,...] [--keep]
+ *   deno run -A --no-check agent-tools/simulations/moments.ts [--minutes=<of game>] [--mayor=<id>] [--only=<name>,...] [--jobs=<n>] [--out=<folder>] [--against=<folder>] [--set=<habit>=<n>,...] [--keep]
  *
  * It compares with tests/moments/empreintes.json, for as many minutes; `--keep` writes that file. `--out`: the orders
  * of each city, one a line, its numbers, and in `.appris` its choices (with those that came just behind) and what it learnt. `--against`: such a folder of another play: the first order that differs, and both numbers.
@@ -45,10 +45,10 @@ const numbers = (s: GameState): Numbers => ({
 });
 
 /** One city, played for so many minutes. */
-async function play(name: string, land: string, minutes: number, out?: string): Promise<Played> {
+async function play(name: string, land: string, minutes: number, out?: string, mayor?: string): Promise<Played> {
   const rules = await playRules(), world = realWorld(rules, undefined, undefined, land), log: Action[] = [];
   const from: Checkpoint | undefined = name === "a0-debut" ? undefined : JSON.parse(await new Response(Deno.openSync(`${DIR}${name}.json.gz`).readable.pipeThrough(new DecompressionStream("gzip"))).text());
-  const { player, brain } = playthrough(rules, world, { from, lastAge: 6, minutes, log });
+  const { player, brain } = playthrough(rules, world, { from, lastAge: 6, minutes, log, mayor });
   const lines: string[] = [];
   let at = 0;
   for (const a of log) {
@@ -70,7 +70,7 @@ const lands: Record<string, string> = JSON.parse(Deno.readTextFileSync(`${DIR}li
 if (o.out) Deno.mkdirSync(o.out, { recursive: true });
 tryHabits(o.set ?? "");
 if (o.one) {
-  console.log(JSON.stringify(await play(o.one, lands[o.one], minutes, o.out)));
+  console.log(JSON.stringify(await play(o.one, lands[o.one], minutes, o.out, o.mayor)));
   Deno.exit();
 }
 
@@ -85,7 +85,7 @@ const read = <T>(file: string): T | undefined => {
 // the biggest cities first: they take the longest
 await Promise.all(Array.from({ length: Number(o.jobs ?? JOBS) }, async () => {
   for (let name = left.shift(); name; name = left.shift()) {
-    const t = performance.now(), args = ["run", "-A", "--no-lock", "--no-check", new URL(import.meta.url).pathname, `--one=${name}`, `--minutes=${minutes}`, ...(o.out ? [`--out=${o.out}`] : []), ...(o.set ? [`--set=${o.set}`] : [])];
+    const t = performance.now(), args = ["run", "-A", "--no-lock", "--no-check", new URL(import.meta.url).pathname, `--one=${name}`, `--minutes=${minutes}`, ...(o.out ? [`--out=${o.out}`] : []), ...(o.set ? [`--set=${o.set}`] : []), ...(o.mayor ? [`--mayor=${o.mayor}`] : [])];
     const { success, stdout, stderr } = await new Deno.Command(Deno.execPath(), { args, stdout: "piped", stderr: "piped" }).output();
     if (!success) throw new Error(`${name}: ${new TextDecoder().decode(stderr)}`);
     done[name] = { ...JSON.parse(new TextDecoder().decode(stdout).trim().split("\n").at(-1)!), seconds: Math.round((performance.now() - t) / 100) / 10 };

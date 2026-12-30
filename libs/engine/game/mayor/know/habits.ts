@@ -125,6 +125,8 @@ export const HABITS = {
     roundAgain: N,
     haulAgain: N,
     shoreAgain: N,
+    /** Seconds before the city planner is asked again. */
+    city: N,
   },
   /** From which age, and what goes with it. */
   from: {
@@ -204,6 +206,7 @@ export const HABITS = {
     square: [] as number[],
     tidy: [] as number[],
     trees: [] as number[],
+    city: [] as number[],
   },
   /** The mayor of the player: the floors of `TUNE` themselves, so that one load fills them. */
   ...TUNE,

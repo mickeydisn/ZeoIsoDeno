@@ -86,6 +86,11 @@ export class CityPlan {
     return sections.filter((s) => s.quarter).map((s) => ({ s, d: walk(s.quarter!) })).sort((a, b) => a.d - b.d).map(({ s }) => s);
   }
 
+  /** What the planner offers, for an order or for the city it makes alone (wish/city.ts). */
+  next(want: MayorOrder | { do: "auto" }): Section[] {
+    return this.read(want);
+  }
+
   /** The old paths made two wide, and a street to what has none. */
   mend(): void {
     for (let n = 0; n < MENDS && this.street({ do: "mend" }); n++);
@@ -102,7 +107,7 @@ export class CityPlan {
   }
 
   /** What the plan offers for this order. `item`: only the patches of what is wanted count. */
-  private read(want: MayorOrder, item?: string): Section[] {
+  private read(want: PlanAsk["want"], item?: string): Section[] {
     const all = this.city(want);
     if (!all) return [];
     const needs = item && all.needs.some((n) => n.item === item) ? all.needs.filter((n) => n.item === item) : all.needs, ask = { ...all, want, needs };
@@ -110,26 +115,28 @@ export class CityPlan {
   }
 
   /** The city as it stands, read once for each state of the game. */
-  private city(want: MayorOrder): PlanAsk | null {
-    if (this.seen.s !== this.p.s || this.seen.pull !== this.pull) this.seen = { s: this.p.s, pull: this.pull, ask: this.look(want) };
+  private city(want: PlanAsk["want"]): PlanAsk | null {
+    const auto = want.do === "auto";
+    if (this.seen.s !== this.p.s || this.seen.pull !== this.pull || this.seen.auto !== auto) this.seen = { s: this.p.s, pull: this.pull, auto, ask: this.look(want) };
     return this.seen.ask;
   }
-  private seen: { s?: GameState; pull?: Point; ask: PlanAsk | null } = { ask: null };
+  private seen: { s?: GameState; pull?: Point; auto?: boolean; ask: PlanAsk | null } = { ask: null };
 
-  private look(want: MayorOrder): PlanAsk | null {
-    const { p } = this, { camp } = p.land, mayor = { ...newMayor(p.s.mayor?.seed ?? 1), mode: "orders" as const, orders: [want] };
+  private look(want: PlanAsk["want"]): PlanAsk | null {
+    const { p } = this, { camp } = p.land, mayor = { ...newMayor(p.s.mayor?.seed ?? 1), ...(want.do === "auto" ? { mode: "auto" as const } : { mode: "orders" as const, orders: [want] }) };
     // the square of the camp is the centre: it is there from the start and never moves
     const cells = Array.from({ length: SIDE * SIDE }, (_, i) => ({ x: camp.x + i % SIDE, y: camp.y + Math.floor(i / SIDE) }));
     const ask: PlanAsk | null = cityNow({ ...p.s, mayor }, p.rules, p.world.view, cells);
     if (!ask) return null;
     keepFree(ask.land, this.shut());
     // the streets nearest to the centre first: the city fills before it spreads
-    ask.pull = this.pull ?? camp;
-    ask.compact = true;
+    // (the planner's own city keeps its way of spreading)
+    ask.pull = this.pull ?? (want.do === "auto" ? p.s.mayor?.pull : camp);
+    ask.compact = want.do !== "auto";
     return ask;
   }
 
-  private lay(s: Section): boolean {
+  lay(s: Section): boolean {
     const closed = new Set(this.closed()), fresh = s.roads.flat().filter((t) => !this.p.s.paths[`${t.x},${t.y}`]);
     // taken away because nobody walked there: not laid again
     const vain = fresh.filter((t) => closed.has(`${t.x},${t.y}`)).length > fresh.length / 2, done = !vain && this.path(s.roads.flatMap((road) => s.width === 2 ? streetTiles(road) : road));
@@ -150,7 +157,7 @@ export class CityPlan {
     return p.s.paths !== before;
   }
 
-  private skip(s: Section): void {
+  skip(s: Section): void {
     this.skipped = [...this.skipped, { ...middle(s), what: s.what, ...(s.quarter ? { build: s.quarter.build } : {}), why: "refused" }].slice(-40);
   }
 }

@@ -4,7 +4,8 @@
  */
 import { parse, serialize } from "../../engine/game/saves/save.ts";
 import type { Action, GameState, Rules } from "../../engine/game/types.ts";
-import { Brain, type Mind } from "../../engine/game/mayor/brain.ts";
+import type { Brain, Mind } from "../../engine/game/mayor/brain.ts";
+import { forMatch, Mayor, mayorConfig } from "../../engine/game/mayor/mayor.ts";
 import { idlePeople } from "../../engine/game/mayor/act/idle.ts";
 import { Player } from "./player.ts";
 import { realWorld, type RobotWorld } from "./world.ts";
@@ -50,6 +51,8 @@ const progress = () => {
 };
 
 export interface Options {
+  /** Which mayor plays (`settings.mayors`), on the terms of a match. Default: the builder. */
+  mayor?: string;
   difficulty?: GameState["difficulty"];
   lastAge?: number;
   from?: Checkpoint;
@@ -89,7 +92,7 @@ function reached() {
 }
 
 export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): Run {
-  const p = new Player(rules, world, o.difficulty), brain = new Brain(p), rows: AgeRow[] = [];
+  const p = new Player(rules, world, o.difficulty), brain = new Mayor(forMatch(rules, mayorConfig(rules, o.mayor ?? "builder")), p), rows: AgeRow[] = [];
   [p.log, p.watch] = [o.log, o.watch];
   if (Deno.env.get("ROBOT_LOG")) p.note = (text) => console.log(`    ${text}`);
   if (o.from) {

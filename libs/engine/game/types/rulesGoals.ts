@@ -1,5 +1,6 @@
 /** Types of the rules file: conditions, objectives, unlocks, orders, settings, belts. */
 
+import type { MayorDef } from "../mayor/config.ts";
 import type { MonoSettings } from "../mono/types.ts";
 import type { QuarterSettings } from "../quarters/types.ts";
 import type { TradeSettings } from "../trade/types.ts";
@@ -146,6 +147,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   mono?: MonoSettings;
   /** The habits of the headless mayor, by floor (mayor/know/habits.ts). */
   mayor?: Record<string, Record<string, number | number[]>>;
+  /** The named configs of the one mayor (mayor/config.ts). */
+  mayors?: Record<string, MayorDef>;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
   lively?: { sites: number; reach: number; walk: number; day?: DayRules };
   /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */
