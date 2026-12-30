@@ -6,7 +6,7 @@
  * atelier/ (engine), render.ts, bank.ts + renderWorker.ts, samples.ts, scene.ts, catalog.ts (iso-config/game-sounds).
  */
 import { Sound } from "./player.ts";
-import { webSynth } from "./engine.ts";
+import { prepareAudio, webSynth } from "./engine.ts";
 
 export { MASTER_CEILING, MAX_SAME, MAX_SOUNDS, Sound } from "./player.ts";
 export { type Synth, webSynth } from "./engine.ts";
@@ -20,6 +20,7 @@ export const sound = new Sound(webSynth);
 
 /** Unlocks on the first gesture, and makes every button of the page click. */
 export function listenToPage(s: Sound = sound): void {
+  if (s === sound) prepareAudio();
   const unlock = () => s.unlock();
   addEventListener("pointerdown", unlock, true);
   addEventListener("keydown", unlock, true);

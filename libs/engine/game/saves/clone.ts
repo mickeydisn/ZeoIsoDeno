@@ -17,6 +17,13 @@ import type { Citizen, GameState, Placed } from "../types.ts";
 
 const stack = <T extends { id: string; n: number }>(l: T[]): T[] => l.map((x) => ({ ...x }));
 
+/** A record of thousands of entries, key by key: half the time of a spread. */
+export function byKey<T extends object>(from: T): T {
+  const to = {} as T;
+  for (const k in from) to[k] = from[k];
+  return to;
+}
+
 function placed(p: Placed): Placed {
   const q: Placed = { ...p, store: stack(p.store), input: stack(p.input) };
   if (p.by) q.by = stack(p.by);
@@ -73,7 +80,7 @@ export function cloneForTick(s: GameState): GameState {
   if (s.order) out.order = { ...s.order };
   if (s.offer) out.offer = [...s.offer];
   if (s.ordersDone) out.ordersDone = [...s.ordersDone];
-  if (s.traffic) out.traffic = { ...s.traffic };
+  if (s.traffic) out.traffic = byKey(s.traffic);
   // `planted` is shared: the nurseries replace the whole list, they never change it (its index is kept, see nourriture.ts)
   if (s.trips) out.trips = [...s.trips];
   // machines: the lines of belt are replaced, never changed

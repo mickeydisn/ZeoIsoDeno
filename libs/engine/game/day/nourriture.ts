@@ -9,7 +9,7 @@
 import { roomFor as storeRoom, accepts } from "../goods/stacks.ts";
 import { extractorOf } from "../sites/levels.ts";
 import { createRng } from "../../core/rng.ts";
-import { mine } from "../land/cutPlants.ts";
+import { mine, setCut } from "../land/cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
 import { builtTiles } from "../sites/built.ts";
 import { centerOf, tileKey } from "../roads/graph.ts";
@@ -169,10 +169,13 @@ export function seedsOf(c: Ctx, rule: HarvestRule) {
 
 /** Is a plant giving `item` put in the ground within `radius` tiles of `mid` (grown or not)? Its post is not dry. */
 export function seedComing(c: Ctx, mid: Point, radius: number, item: string): boolean {
-  return Object.entries(c.s.planted ?? {}).some(([k, e]) => {
-    const [x, y] = k.split(",").map(Number);
-    return Math.hypot(x - mid.x, y - mid.y) <= radius && givesItem(harvestRuleFor(c.rules, e.sheet, e.label), item);
-  });
+  const { squares } = squaresOf(c.s.planted ?? NONE);
+  for (let i = Math.floor((mid.x - radius) / SQUARE); i <= Math.floor((mid.x + radius) / SQUARE); i++) {
+    for (let j = Math.floor((mid.y - radius) / SQUARE); j <= Math.floor((mid.y + radius) / SQUARE); j++) {
+      if (squares.get(numberOf(i, j))?.some((e) => Math.hypot(e.x - mid.x, e.y - mid.y) <= radius && givesItem(harvestRuleFor(c.rules, e.sheet, e.label), item))) return true;
+    }
+  }
+  return false;
 }
 
 /** Pieces in the pocket that opens again in a worked-out seam. */
@@ -198,12 +201,12 @@ export function stepRegrowth(c: Ctx, dt: number) {
     // the nearest stump of the post (one pass, no sorted list: each step, for each post run out)
     let stump: { x: number; y: number; k: string; n: number; whole: number } | null = null, far = Infinity;
     for (const pl of c.view.near(mid.x, mid.y, ex.radius)) {
+      const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
+      if (stump && (d - far || pl.x - stump.x || pl.y - stump.y) >= 0) continue; // asked first: no key to make for the farther ones
       const k = tileKey(pl.x, pl.y);
-      if (s.harvested[k] !== null) continue; // asked first: few plants are stumps
+      if (s.harvested[k] !== null) continue;
       const rule = postRule(rules, ex, pl.sheet, pl.label);
       if (!rule?.gives) continue;
-      const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
-      if (stump && (d - far || pl.x - stump.x || pl.y - stump.y) >= 0) continue;
       if (!ex.restPerMin && (taken ??= builtTiles(s.placed)).has(k)) continue;
       stump = { x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n };
       far = d;
@@ -211,7 +214,7 @@ export function stepRegrowth(c: Ctx, dt: number) {
     if (!stump) continue;
     p.cycle = (p.cycle ?? 0) + dt;
     if (p.cycle < (stump.n * 60) / pace) continue;
-    delete mine(s, "harvested")[stump.k];
+    setCut(s, stump.k, undefined);
     if (stump.whole > stump.n) mine(s, "hits")[stump.k] = stump.whole - stump.n;
     delete p.cycle;
     delete p.empty;

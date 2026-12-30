@@ -9,7 +9,7 @@
 import { builtTiles } from "../sites/built.ts";
 import { isOff, placesOf } from "../conf.ts";
 import type { Ctx } from "../ctx.ts";
-import { mine } from "../land/cutPlants.ts";
+import { mine, setCut } from "../land/cutPlants.ts";
 import { fedFactor } from "../research/effects.ts";
 import { centerOf, tileKey } from "../roads/graph.ts";
 import { crossesWater } from "./harvestPlants.ts";
@@ -18,6 +18,7 @@ import { release } from "../people/leaving.ts";
 import { levelSpeed } from "../sites/levels.ts";
 import { GAME_SHEET, plantedPace } from "../day/nourriture.ts";
 import { amountOf } from "../goods/piles.ts";
+import { ofKind } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { villageKeep } from "../land/terraform.ts";
 import type { Citizen, Placed, PlanterDef, Point } from "../types.ts";
@@ -35,8 +36,8 @@ const LOOK_AGAIN = 20;
 /** Tiles kept bare round a growing building: it grows there. */
 const GROWTH_ROOM = 2;
 
-const depotsWith = (c: Ctx, item: string) => c.s.placed.filter((p) => p.built && amountOf(p.store, item) > 0 && buildOf(c.rules, p.build)?.role === "depot");
-export const hasSeed = (c: Ctx, item: string) => depotsWith(c, item).length > 0;
+const depotWith = (c: Ctx, item: string) => ofKind(c.s, c.rules, "depot").find((p) => p.built && amountOf(p.store, item) > 0);
+export const hasSeed = (c: Ctx, item: string) => !!depotWith(c, item);
 
 /**
  * The clocks of the nurseries: faster fed, and bigger (more people, a level), stopped in winter for some. A seed not
@@ -70,7 +71,7 @@ function setOut(c: Ctx, cit: Citizen, post: Placed, pl: PlanterDef) {
   if (cit.quit) return release(c, cit);
   const every = 60 / pl.perMin, held = cit.carry?.id === pl.item && cit.carry.n > 0;
   if ((post.cycle ?? 0) < every) return;
-  const depot = held ? undefined : depotsWith(c, pl.item)[0];
+  const depot = held ? undefined : depotWith(c, pl.item);
   if (!held && !depot) { // waits at its post, as at a workshop short of goods
     cit.why = why("no_seed", { item: c.rules.items.find((i) => i.id === pl.item)!.name });
     return;
@@ -100,7 +101,7 @@ function plant(c: Ctx, cit: Citizen, post: Placed, pl: PlanterDef) {
   if (at && k && !(k in s.paths) && !(s.planted && k in s.planted) && !builtTiles(s.placed).has(k) && !monoTaken(s).has(k)) {
     const t = s.time + pl.grow / plantedPace(s, c.rules);
     s.planted = { ...(s.planted ?? {}), [k]: { t, sheet: pl.sheet, label: pl.label } };
-    delete mine(s, "harvested")[k];
+    setCut(s, k, undefined);
     delete mine(s, "hits")[k];
     cit.carry = null;
     c.events.push({ type: "planted", x: at.x, y: at.y, sheet: pl.sheet, label: pl.label, t });

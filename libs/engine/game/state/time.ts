@@ -9,7 +9,7 @@ import { stepGrowth } from "../growing/growth.ts";
 import { stepCity } from "../towns/city.ts";
 import { stepWolves } from "../day/wolves.ts";
 import { stepRites } from "../sites/building.ts";
-import { mine, nextDue } from "../land/cutPlants.ts";
+import { nextDue, setCut } from "../land/cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
 import { stepRegrowth } from "../day/nourriture.ts";
 import { stepNurseries } from "../work/planting.ts";
@@ -49,7 +49,7 @@ export function tick(c: Ctx, dt: number) {
     if (nextDue(s.harvested) <= s.time) for (const k in s.harvested) {
       const until = s.harvested[k];
       if (until !== null && until <= s.time) {
-        delete mine(s, "harvested")[k];
+        setCut(s, k, undefined);
         const [x, y] = k.split(",").map(Number);
         regrown.push({ x, y });
       }

@@ -194,7 +194,9 @@ function nearestSource(c: Ctx, cit: Citizen, at: number, carry: number, p: Place
 function canGive(c: Ctx, cit: Citizen, carry: number, p: Placed, need: Stack, d: Placed): boolean {
   const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
   // a reserve gives only what is above its `keep` for this item
-  return (isDepot(c, d) && leftByTrain(c, d, p.id, need.id, amountOf(d.store, need.id) - keptOf(d, need.id)) > 0) || fromSchool ||
+  // (nothing above its `keep`: the trains are not asked)
+  const spare = amountOf(d.store, need.id) - keptOf(d, need.id);
+  return (spare > 0 && isDepot(c, d) && leftByTrain(c, d, p.id, need.id, spare) > 0) || fromSchool ||
     (isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= Math.min(carry, need.n * 2));
 }
 

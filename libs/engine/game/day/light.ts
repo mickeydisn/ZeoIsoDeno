@@ -4,15 +4,17 @@
  */
 import { phaseOf } from "./clock.ts";
 import type { Ctx } from "../ctx.ts";
+import { ofKind } from "../kinds.ts";
+import { buildOf } from "../rules/lookup.ts";
 import { centerOf } from "../roads/graph.ts";
 import type { GameState, Placed, Rules } from "../types.ts";
 
 /** Is this building inside the light of a built fire or lamp? */
 export function isLit(s: GameState, rules: Rules, p: Placed): boolean {
   const here = centerOf(p);
-  return s.placed.some((q) => {
+  return ofKind(s, rules, "light").some((q) => {
     if (!q.built) return false;
-    const light = rules.builds.find((b) => b.id === q.build)?.light;
+    const light = buildOf(rules, q.build)?.light;
     if (!light) return false;
     const there = centerOf(q);
     // the lamps a growing building keeps as one part shine each where it stands, one for each unit (a unit may have several tiles)

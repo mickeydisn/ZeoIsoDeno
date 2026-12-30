@@ -16,6 +16,7 @@ const KINDS = {
   carter: (b: BuildDef) => !!b.carry,
   haul: (b: BuildDef) => !!b.haul,
   arm: (b: BuildDef) => !!b.arm,
+  light: (b: BuildDef) => !!b.light,
   boost: (b: BuildDef) => !!b.boost,
   aura: (b: BuildDef) => !!b.aura,
   shop: (b: BuildDef) => !!b.workshop,

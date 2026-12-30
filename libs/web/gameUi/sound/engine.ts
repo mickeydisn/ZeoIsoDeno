@@ -259,10 +259,19 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
   };
 }
 
+let early: AudioContext | null = null;
+
+/** Opens the audio output while the page loads, silent until the first gesture: opening it takes about 100 ms. */
+export function prepareAudio(): void {
+  if (typeof AudioContext !== "undefined") early ??= new AudioContext();
+}
+
 /** The real synth; null when the browser has no WebAudio. */
 export function webSynth(): Synth | null {
   if (typeof AudioContext === "undefined") return null;
-  const ctx = new AudioContext();
+  const ctx = early ?? new AudioContext();
+  early = null;
+  if (ctx.state === "suspended" && !document.hidden) void ctx.resume();
   document.addEventListener("visibilitychange", () => void (document.hidden ? ctx.suspend() : ctx.resume()));
   const synth = makeSynth(ctx);
   const wake = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => {

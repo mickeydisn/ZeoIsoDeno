@@ -11,7 +11,7 @@ import { buildOf } from "../rules/lookup.ts";
 import { type Ctx } from "../ctx.ts";
 import { Refusal } from "../common.ts";
 import { ofKind, placedOf } from "../kinds.ts";
-import { mine } from "../land/cutPlants.ts";
+import { setCut } from "../land/cutPlants.ts";
 import type { BuildDef, GameState, HerdDef, Placed, Point, Rules } from "../types.ts";
 
 /** Beasts a pen needs to live: two, and they can multiply. */
@@ -62,7 +62,7 @@ export function stockPen(c: Ctx, id: number, how: "catch" | "buy"): void {
   } else {
     const found = catchable(s, herd, centerOf(p)).slice(0, PAIR);
     if (found.length < PAIR) throw new Refusal("no_wild_beast", { item: herd.name });
-    for (const b of found) mine(s, "harvested")[tileKey(b.x, b.y)] = s.time + CAUGHT_FOR;
+    for (const b of found) setCut(s, tileKey(b.x, b.y), s.time + CAUGHT_FOR);
   }
   p.heads = heads + PAIR;
   c.events.push({ type: "beastsIn", id: p.id, heads: p.heads });

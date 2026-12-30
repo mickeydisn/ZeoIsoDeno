@@ -5,7 +5,7 @@
 import { paceFactor, walkFactor, yieldExtra } from "../quarters/bonus.ts";
 import { wayFrom } from "../people/inside.ts";
 import { limitWhy } from "../goods/limits.ts";
-import { mine } from "../land/cutPlants.ts";
+import { mine, setCut } from "../land/cutPlants.ts";
 import type { Ctx } from "../ctx.ts";
 import { paceOf } from "../day/rules.ts";
 import { gearFactor } from "./tools.ts";
@@ -70,7 +70,7 @@ function takePiece(c: Ctx, post: Placed, ex: ExtractorDef, plant: Plant): boolea
   const taken = (s.hits[key] ?? 0) + 1;
   const done = taken >= plant.n;
   if (done) {
-    mine(s, "harvested")[key] = plant.regrow === null ? null : s.time + plant.regrow;
+    setCut(s, key, plant.regrow === null ? null : s.time + plant.regrow);
     delete mine(s, "hits")[key];
     seedsOf(c, plant.rule);
   } else mine(s, "hits")[key] = taken;
@@ -102,11 +102,12 @@ export function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "
   const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
   // (one pass for the nearest, no sorted list: called often, also by far.ts)
   for (const pl of near(mid.x, mid.y, ex.radius)) {
+    const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
+    // once one is found, the farther ones say nothing more
+    if (best && !(d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y))))) continue;
     const rule = ruleNow(c, ex, pl);
     if (rule === "coming") coming = true;
-    if (!rule || rule === "coming") continue;
-    const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
-    if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) best = plantOf(c, pl, rule, d);
+    else if (rule) best = plantOf(c, pl, rule, d);
   }
   if (!best) return coming || seedComing(c, mid, ex.radius, ex.item) ? "regrow" : "gone";
   takePiece(c, post, ex, best);

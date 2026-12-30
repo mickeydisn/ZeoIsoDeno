@@ -24,10 +24,12 @@ export const loadOf = (c: Ctx, cit: Citizen) => Math.floor(takesOf(c.s, c.rules,
 
 /** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
 export const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;
-const isGenerator = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.power?.fuel;
-const isGrowing = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.grows;
 /** A building the carriers feed: a workshop, a school, a generator, or one that grows. */
-export const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p) || isGrowing(c, p);
+export function isFeed(c: Ctx, p: Placed) {
+  if (!p.built || isOff(p)) return false;
+  const def = buildOf(c.rules, p.build);
+  return !!(def?.workshop || def?.school || def?.power?.fuel || def?.grows);
+}
 
 /**
  * What a building takes at its input: a workshop, its inputs; a school, one vial of each colour the
@@ -60,5 +62,7 @@ export function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number 
 
 /** How full of inputs a workshop is, in batches: 0 = nothing, 1 = one batch ready... */
 export function stockRatio(c: Ctx, w: { in: Stack[] }, p: Placed, self: Citizen): number {
-  return w.in.length ? Math.min(...w.in.map((need) => stocked(c, p, need.id, self) / need.n)) : Infinity;
+  let least = Infinity;
+  for (const need of w.in) least = Math.min(least, stocked(c, p, need.id, self) / need.n);
+  return least;
 }
