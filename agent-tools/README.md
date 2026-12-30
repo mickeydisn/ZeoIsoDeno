@@ -3,6 +3,8 @@
 Scripts, trial pages and tools that are not part of the game or its editors: mostly written by AI agents to test,
 simulate, take pictures or make reports. Gathered here on 2026-12-30 so that the owner can sort them.
 
+**How to use these tools: [skills/](skills/README.md)**, one file per job, with commands and memory.
+
 **Nothing in the game or the editors may import from `agent-tools/`** (checked by `.agent/cleaner/check-deps.ts`,
 run by `libs/tests/structure_test.ts`). The scripts here may read anything.
 

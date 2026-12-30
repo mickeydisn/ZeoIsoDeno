@@ -41,6 +41,7 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 Agents put them in `agent-tools/<subfolder>/` (`browser-trials`, `simulations`, `pictures`, `reports`, `checks`,
 `one-shot`), never in `apps/`, `libs/` or `iso-game/`, and add a line to `agent-tools/README.md`. Nothing in the game
 or the editors may import from `agent-tools/`.
+Before such a job, read the matching skill in `agent-tools/skills/` (index: `agent-tools/skills/README.md`).
 
 ## Guard rails (all run with `deno test -A`)
 
