@@ -6,6 +6,7 @@
 import { assert } from "@std/assert";
 import { limit } from "./calibrate.ts";
 import { newGame, reduce } from "../state.ts";
+import { extractorOf } from "../sites/levels.ts";
 import type { Citizen, GameState, Placed, Rules, WorldView } from "../types.ts";
 import { R } from "./hameau.ts";
 
@@ -49,6 +50,7 @@ function wood(rules: Rules, v: WorldView | undefined): number {
 }
 
 Deno.test("foules lointaines : la même production qu'en marchant, à 5 % près", () => {
+  const g = R.builds.find((b) => b.id === "gatherer")!; assert(extractorOf(g, { part: { radius: 2 } } as Placed)!.radius === g.extractor!.radius + 2); // one reading, near and far
   for (const [name, v] of [["sans monde", undefined], ["avec arbres", view]] as const) {
     const walked = wood(settings(1000), v), rate = wood(settings(0), v);
     console.log(`${name} : marché ${walked}, au débit ${rate}`);

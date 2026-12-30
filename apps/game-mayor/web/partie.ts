@@ -20,7 +20,7 @@ export function partiePage(saves: SaveRow[], file: string, game: GameView | null
   out.push(title(`${game.name} : l'état`), h("div", { class: "cards" },
     card(`Âge ${game.age}`, `jour ${game.day}`, `${game.minutes} min de jeu`),
     card(p.total, "habitants", `${p.working} au travail, ${p.jobless} sans métier`),
-    card(p.hungry, "affamés", `${p.homeless} sans lit, ${p.waiting} attendus`),
+    card(p.hungry, "affamés", `${p.homeless} sans lit`),
     card(pct(game.needs.food), "nourriture", `sommeil ${pct(game.needs.sleep)}, chaleur ${pct(game.needs.warmth)}`),
     card(game.buildings, "bâtiments", `${game.researches} recherches, ${game.goalsDone} quêtes`),
   ));

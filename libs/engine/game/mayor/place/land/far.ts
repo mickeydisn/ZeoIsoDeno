@@ -17,6 +17,14 @@ export class Far extends Links {
 
   protected turn = -1;
 
+  /** The things looked for however far, with no train (act/unstick.ts). */
+  private readonly sought = new Set<string>();
+
+  seekFar(item: string): void {
+    this.sought.add(item);
+    this.far.delete(`${item} seam`);
+  }
+
   /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). `seam`: a deposit only. */
   source(item: string, seam = false): Point | null {
     const { p } = this, name = seam ? `${item} seam` : item, turn = Math.floor(p.s.time / 600);
@@ -49,13 +57,15 @@ export class Far extends Links {
   /** The nearest deposit past the land of the streets, for a hamlet and its train (act/hamlets.ts). */
   protected vein(item: string): Point | null {
     const { p } = this, { trains, trainFrom } = HABITS.lever;
-    if (!trains || p.s.age < trainFrom || !p.rules.settings.mono) return null;
+    const sought = this.sought.has(item);
+    if (!sought && (!trains || p.s.age < trainFrom || !p.rules.settings.mono)) return null;
     const shut = this.shut.get(item) ?? [], left = (t: Point) => p.world.around(t.x, t.y, 6).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
     // (one tile of each deposit, the nearest first)
     const list: Point[] = [];
     for (const t of patches(p.s, item, this.camp)) {
-      if (t.amount && this.beyond(t) && ![...shut, ...list].some((q) => dist(q, t) < NEXT_SEAM) && !p.s.placed.some((q) => q.grow && !q.part && dist(q, t) < NEXT_SEAM)) list.push({ x: t.x, y: t.y });
+      if (t.amount && !t.study && this.beyond(t) && ![...shut, ...list].some((q) => dist(q, t) < NEXT_SEAM) && !p.s.placed.some((q) => q.grow && !q.part && dist(q, t) < NEXT_SEAM)) list.push({ x: t.x, y: t.y });
     }
+    if (sought) return list[0] ?? null;
     return list.slice(0, DEPOSITS).filter((t) => left(t) >= 4 && this.pass(t)).sort((a, b) => this.pass(a)!.length - this.pass(b)!.length)[0] ?? null;
   }
 

@@ -63,18 +63,23 @@ export function byNearness(list: Section[], at?: Point): Section[] {
 }
 
 /** What he may do now, the best first; nothing: the order cannot be done, or the city has all he can give it. */
-export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[] {
+export function choose(ask: PlanAsk, skipped: readonly Skipped[] = [], plans = new Map<string, StreetPlan>()): Section[] {
   useTune(ask.tune);
   const tune = TUNE.playerPlan, kinds = new Map(ask.paths), standing = new Set(kinds.keys()), raw = groundOf(ask.land), lands = landsOf(ask);
   const patches = patchesOf(ask, raw.water, REACH);
-  const planOn = (free: (x: number, y: number) => boolean) => planStreets({
-    seed: ask.seed, hall: ask.hall, ...(ask.pull ? { pull: ask.pull } : {}), paths: standing, buildings: ask.buildings, more: tune.ahead, patches, ground: { ...raw, free },
-  });
+  // a plan is long to draw: `plans` keeps those of this city, for who asks it several things at once
+  const planOn = (name: string, free: (x: number, y: number) => boolean) => {
+    const key = `${name} ${ask.needs.map((n) => n.key).join()}`, plan = plans.get(key) ?? planStreets({
+      seed: ask.seed, hall: ask.hall, ...(ask.pull ? { pull: ask.pull } : {}), paths: standing, buildings: ask.buildings, more: tune.ahead, patches, ground: { ...raw, free },
+    });
+    plans.set(key, plan);
+    return plan;
+  };
   // a street keeps a tile away from what is built: only the last tiles to a door touch it
   const edge = new Set(ask.buildings.flatMap((cells) => cells.flatMap((c) => AROUND.map(([dx, dy]) => keyOf(c.x + dx, c.y + dy)))));
   const apart = (x: number, y: number) => raw.free(x, y) && !edge.has(keyOf(x, y));
   // the land of a quarter is for its growth
-  const plan = planOn((x, y) => apart(x, y) && !lands.some((b) => within(b, x, y)));
+  const plan = planOn("kept", (x, y) => apart(x, y) && !lands.some((b) => within(b, x, y)));
   const joined = joinedTo(ask.hall, standing), city: City = { ask, plan, ground: raw, joined, worth: gravity(middleOf(ask.hall), ask.pull), ...(patches ? { patches } : {}) };
   const lacks = (tiles: readonly Tile[]) => tiles.filter((t) => !standing.has(keyOf(t.x, t.y)) && !raw.ore(t.x, t.y));
   const good = (list: Section[]) => list.filter((s) => (s.quarter || s.roads.length) && !refused(s, skipped)).slice(0, tune.choice);
@@ -86,9 +91,9 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
   const { pull } = ask, short = ({ line }: PlannedStreet) => pull ? Math.min(far(line[0], pull), far(line.at(-1)!, pull)) : 0;
   const from = (list: PlannedStreet[]) => good(list.filter(touches).sort((a, b) => short(a) - short(b)).map((s) => ({ what: "street", path: PAVING, roads: offOre(s.line, raw.ore), width: 2 })));
   // the quarters shut all the ends: over the land they have not grown on yet
-  const streets = () => orElse(from(plan.streets), () => lands.length ? from(planOn(apart).streets) : []);
+  const streets = () => orElse(from(plan.streets), () => lands.length ? from(planOn("apart", apart).streets) : []);
   // at last, against what is built: the city is shut in
-  const squeezed = () => ask.buildings.length ? from(planOn(raw.free).streets) : [];
+  const squeezed = () => ask.buildings.length ? from(planOn("raw", raw.free).streets) : [];
   const quarter = (build: string, tight = false): Section[] => {
     for (const shut = new Set<number>();;) {
       const { sections, road } = placesFor(build, city, tight, shut);
@@ -110,7 +115,7 @@ export function choose(ask: PlanAsk, skipped: readonly Skipped[] = []): Section[
   // the way to a door goes up to its building: planned without the tile kept, when one has no street
   const doors = () => {
     const alone = ask.buildings.some((cells) => !cells.some((c) => AROUND.some(([dx, dy]) => joined.has(keyOf(c.x + dx, c.y + dy)))));
-    return mends(alone ? { ...plan, spurs: planOn(raw.free).spurs } : plan, kinds, lacks, good, ask.at);
+    return mends(alone ? { ...plan, spurs: planOn("raw", raw.free).spurs } : plan, kinds, lacks, good, ask.at);
   };
   const { want } = ask;
   if (want.do === "extend") return orElse(streets(), squeezed);

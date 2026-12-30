@@ -15,10 +15,20 @@ export interface FarLand {
 /** Tiles between two looks; the most levels between two; what a level and a tile of water cost, in tiles; places looked at, at most. */
 export const STEP = 4;
 const STEEP = 3, CLIMB = 2.5, WET = 1, MOST = 160000;
+/** Places looked at before it lets the game go on: the land far off is drawn as it is read. */
+const GO = 4000;
 const WAYS = ESWN;
 
-/** The places one passes, `STEP` tiles apart, from `from` to `to`; null: no way. */
+/** `farSteps` in one go. */
 export function farWay(land: FarLand, from: Point, to: Point): Point[] | null {
+  const run = farSteps(land, from, to);
+  let step = run.next();
+  while (!step.done) step = run.next();
+  return step.value;
+}
+
+/** The places one passes, `STEP` tiles apart, from `from` to `to`; null: no way. A long search gives the hand back. */
+export function* farSteps(land: FarLand, from: Point, to: Point): Generator<void, Point[] | null> {
   const key = (i: number, j: number) => (i + 4096) * 8192 + j + 4096;
   const ti = Math.round((to.x - from.x) / STEP), tj = Math.round((to.y - from.y) / STEP);
   const ahead = (i: number, j: number) => (Math.abs(ti - i) + Math.abs(tj - j)) * STEP;
@@ -38,6 +48,7 @@ export function farWay(land: FarLand, from: Point, to: Point): Point[] | null {
     for (let k = rows[f]?.pop(); k !== undefined; k = rows[f].pop()) {
       if (done.has(k)) continue;
       done.add(k);
+      if (done.size % GO === 0) yield;
       if (k === goal) {
         const out: Point[] = [];
         for (let q: number | undefined = k; q !== undefined; q = back.get(q)) out.push(at(q));

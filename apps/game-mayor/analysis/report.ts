@@ -41,7 +41,7 @@ export function buildReport(game: GameView, mayor: Observation | null, runs: Run
     `Fait le ${now.toISOString().slice(0, 16).replace("T", " ")} depuis iso-saves/iso2/${game.file}.`, "",
     "## La partie", "",
     `- Âge ${game.age}, jour ${game.day} (${game.minutes} minutes de jeu), difficulté ${game.difficulty}, terrain ${game.land}.`,
-    `- Habitants ${p.total} : ${p.working} au travail, ${p.jobless} sans métier, ${p.hungry} affamés, ${p.homeless} sans lit, ${p.waiting} attendus.`,
+    `- Habitants ${p.total} : ${p.working} au travail, ${p.jobless} sans métier, ${p.hungry} affamés, ${p.homeless} sans lit.`,
     `- Besoins satisfaits : nourriture ${pct(game.needs.food)}, sommeil ${pct(game.needs.sleep)}, chaleur ${pct(game.needs.warmth)}.`,
     `- ${game.buildings} bâtiments, ${game.researches} recherches, ${game.goalsDone} quêtes faites.`,
     `- Réserves : ${game.stocks.slice(0, 25).map((x) => `${x.name} ${x.n}`).join(", ") || "vides"}.`,

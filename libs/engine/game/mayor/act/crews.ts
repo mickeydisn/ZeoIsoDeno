@@ -54,9 +54,8 @@ export class Crews {
 
   /** The carriers wanted until the next review, from the needs of the last one. */
   review(): void {
-    const { p } = this.b, needs = this.b.daily.note.needs;
     // workshops that wait for what the reserves hold want carriers; carriers that wait want none more
-    const unserved = needs.reduce((n, x) => n + (x.kind === "full" || (x.kind === "input" && p.stored(x.item!) > 20) ? x.share : 0), 0), idle = needs.find((x) => x.kind === "carriers")?.share ?? 0;
+    const { unserved, idle } = this.b.demand.waiting();
     if (Math.abs(unserved - idle) > 0.01) this.b.porters = Math.min(HABITS.act.portersMost, Math.max(HABITS.act.portersLeast, this.b.porters + (unserved > idle ? 0.1 : -0.1)));
   }
 
@@ -194,17 +193,17 @@ export class Crews {
     this.rest();
   }
 
-  /** Carriers that had nothing to carry at the last review leave some of their places, and take them back after. */
+  /** The carriers the flow asks for (know/demand.ts), shared between the relays by their places. */
   private rest(): void {
-    const { p } = this.b, waited = this.b.daily.note.needs.find((n) => n.kind === "carriers")?.share ?? 0;
-    const flow = this.b.hauls.needed(), all = p.role("relay").filter((q) => q.built && !p.def(q.build).carry && !p.land.isOutpost(q)).reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-    // while some wait for a load, no more of them than the flow and the distances ask for (hauls.ts)
-    const kept = flow !== undefined && this.b.unladen() ? Math.min(1, Math.max(HABITS.act.porterFloor, flow * HABITS.act.porterRoom / Math.max(1, all))) : waited > 0.12 ? 0.6 : waited > 0.06 ? 0.75 : 1;
-    for (const q of p.role("relay")) {
+    const { p } = this.b, relays = this.b.demand.relays(), all = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
+    const kept = this.b.demand.carriers() / Math.max(1, all);
+    let seen = 0, given = 0;
+    for (const q of relays) {
       const def = p.def(q.build);
-      if (!q.built || def.carry || p.land.isOutpost(q)) continue;
-      const places = placesOf(def, q), { all, idle } = this.here.get(q.id) ?? { all: 0, idle: 0 };
-      const crew = this.busy(q, this.steady(q.id, Math.ceil(places * kept)), { all, idle: Math.max(0, idle - HABITS.act.slack * all) });
+      seen += placesOf(def, q);
+      const share = Math.round(seen * kept) - given, { all: here, idle } = this.here.get(q.id) ?? { all: 0, idle: 0 };
+      given += share;
+      const crew = this.busy(q, this.steady(q.id, share), { all: here, idle: Math.max(0, idle - HABITS.act.slack * here) });
       if (wantedOf(def, q) !== crew) this.b.setting(q.id, { crew });
     }
   }

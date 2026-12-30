@@ -8,7 +8,7 @@ import type { BuildConfSet, ObjectiveDef, Placed, Point, Stack, UnlockDef } from
 import type { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
-import { forecast, Gauge, goalsOf } from "./forecast.ts";
+import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
 import { Demand } from "./demand.ts";
 import { capOf, keepOf } from "./keep.ts";
@@ -18,6 +18,7 @@ import { Memory, type MemoryNote, type Try } from "./memory.ts";
 import type { Outlook } from "./outlook.ts";
 import { type Bill, billOf } from "./plan.ts";
 import { dist } from "../../common.ts";
+import { patches } from "../see/atlas.ts";
 
 /** What the mayor lacked at its last decision, in words, and the thing itself. `hand`: for a piece made by hand. */
 export interface Lack {
@@ -42,7 +43,10 @@ export interface Mind {
 }
 
 export class Knowledge extends City {
-  readonly memory = new Memory(() => this.p.s.time);
+  readonly memory: Memory = new Memory(() => this.p.s.time, () => this.ground(), (item) => this.stock(item));
+  private grounded = { at: -1, is: "" };
+  /** The researches that open an ore which will lack (act/unstick.ts). */
+  prepared: UnlockDef[] = [];
   readonly lessons = new Lessons(() => this.p.s);
   /** What was made lately, what the carriers took, what cost the people the most time. */
   readonly gauge = new Gauge();
@@ -121,8 +125,27 @@ export class Knowledge extends City {
   /** The raw things still to take that the land has. */
   raws(): string[] {
     const { p } = this;
-    return [...this.bill.need.keys()].filter((i) => p.world.of(i).length > 0 && p.land.source(i) && !p.rules.unlocks.some((u) => u.effects.ores?.includes(i) && !p.s.unlocks.includes(u.id)));
+    return [...this.bill.need.keys()].filter((i) => this.wild(i) && p.land.source(i) && !p.rules.unlocks.some((u) => u.effects.ores?.includes(i) && !p.s.unlocks.includes(u.id)));
   }
+
+  /** What a place refused depends on: the age, the researches, how far the city may go, and how much has grown. */
+  private ground(): string {
+    const { s, land } = this.p;
+    if (this.grounded.at !== s.time) {
+      const blocks = s.placed.reduce((n, q) => n + 1 + (q.grow?.done.reduce((k, u) => k + u.n, 0) ?? 0), 0);
+      this.grounded = { at: s.time, is: `${s.age} ${s.unlocks.length} ${land.wide} ${Math.floor(blocks / HABITS.know.groundStep)}` };
+    }
+    return this.grounded.is;
+  }
+
+  /** What a thing waited for in vain depends on. */
+  private stock(item: string): string {
+    const { p } = this;
+    return `${p.s.unlocks.length} ${item && makersOf(this, item).filter((q) => q.built).length} ${item && Math.floor(p.have(item) / STORE_STACK)}`;
+  }
+
+  /** Is there some of it on the land: about the city, or a patch of the atlas? */
+  wild = (item: string): boolean => this.p.world.of(item).length > 0 || patches(this.p.s, item, this.p.land.camp).some((t) => !t.study);
 
   // ---------- its people ----------
 

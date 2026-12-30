@@ -270,8 +270,6 @@ export interface QuarterPlan {
 export interface GameState extends WorldState, LifeState {
   /** The bonus chosen at each monument: the build, the id of its option (choices.ts). */
   choices?: Record<string, string>;
-  /** People a finished stage of a monument brought, who still wait for a bed (arrivals.ts). */
-  families?: number;
   /** The quarter plans kept by the player (quarters/plans.ts). */
   plans?: QuarterPlan[];
   calm?: boolean;

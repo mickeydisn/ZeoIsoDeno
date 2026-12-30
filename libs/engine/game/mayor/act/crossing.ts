@@ -17,6 +17,7 @@ import { keyOf } from "../../streets/tiles.ts";
 import type { Placed, Point } from "../../types.ts";
 import type { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
+import { SHORT } from "../place/countryRoad.ts";
 
 type Way = { tiles: Point[]; wet: number };
 /** Tiles round the camp that are the heart of the city. */
@@ -121,7 +122,11 @@ function seconds(p: Hands, q: Placed, way: Way, plank: number): number {
  */
 export function* joinQuarter(p: Hands, q: Placed, least = 0): Steps<string | null> {
   const { s, rules } = p, round = p.land.linked(q) && bridgeCost(s, rules) !== undefined ? overRound(p, q) : null;
-  const dry = p.land.link(q), over = p.land.link(q, true);
+  // a long road is long to trace: the game goes on between the two ways and after them
+  const dry = p.land.link(q);
+  if (dry && dry.tiles.length >= SHORT) yield 1;
+  const over = p.land.link(q, true);
+  if (over && over.tiles.length >= SHORT) yield 1;
   const plank = bridgeCost(s, rules) ?? rules.unlocks.find((u) => u.effects.bridge !== undefined)?.effects.bridge ?? 0;
   let way = round ?? dry;
   if (over?.wet && over.wet <= bridgeLimit(s, rules) && (!dry || seconds(p, q, over, plank) < seconds(p, q, dry, plank))) way = over;

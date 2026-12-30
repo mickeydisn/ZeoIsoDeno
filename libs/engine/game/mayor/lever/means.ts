@@ -61,7 +61,7 @@ export class Means {
     const { b } = this, { p } = b, why = causeOf(b, item), path = [...seen, item];
     this.causes.set(item, why.cause);
     const makers = makersOf(b, item), def = makers[0] ? p.def((makers.find((q) => q.built) ?? makers[0]).build) : makerOf(p, item)?.def;
-    if (!def) return p.recipe(item) || p.world.of(item).length ? null : "rien ne le fabrique à cet âge";
+    if (!def) return p.recipe(item) || b.wild(item) ? null : "rien ne le fabrique à cet âge";
     // what is on its way has its chance; far too slow, several come at once
     if (["places", "spent"].includes(why.cause) && ordered(b, def) >= Math.min(HABITS.lever.atOnce, Math.max(1, Math.floor(gap)))) return null;
     let up: Answer | undefined;

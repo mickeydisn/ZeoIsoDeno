@@ -1,5 +1,4 @@
 /** Those who carry: relays in reach of the workshops, carters at the mines and the harvests. */
-import { wantedOf } from "../../conf.ts";
 import type { Placed, Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
@@ -29,7 +28,7 @@ export function relay(k: Knowledge, at?: Placed): Act | null {
  */
 export function serve(k: Knowledge, trade: string, fresh: (act: Act | null) => Act | null): Act | null {
   const { p } = k, relays = p.role("relay").filter((q) => q.built && !p.land.isOutpost(q));
-  if (relays.reduce((n, q) => n + Math.max(0, wantedOf(p.def(q.build), q) - k.crew(q)), 0) >= HABITS.lever.emptyPlaces) return { do: "wait", what: "people come" };
+  if (k.demand.carriers() - relays.reduce((n, q) => n + k.crew(q), 0) >= HABITS.lever.emptyPlaces) return { do: "wait", what: "people come" };
   const away = (q: Placed) => Math.min(Infinity, ...p.role("relay").map((r) => dist(r, q)));
   const shop = p.s.placed.filter((q) => q.build === trade && q.built && !p.land.isOutpost(q)).sort((a, b) => away(b) - away(a))[0];
   // carriers in reach that find nothing to carry: more of them would wait too

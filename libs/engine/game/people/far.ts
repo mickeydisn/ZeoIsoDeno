@@ -10,6 +10,7 @@ import { paceOf } from "../day/rules.ts";
 import { centerOf, tileKey } from "../roads/graph.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "../conf.ts";
+import { extractorOf } from "../sites/levels.ts";
 import { powerFactor } from "../machines/power.ts";
 import { paceAt } from "../roads/roads.ts";
 import { made } from "../goods/stats.ts";
@@ -53,7 +54,7 @@ function walkSeconds(c: Ctx, route: Point[]): number {
 /** True: this citizen was computed by rate, nothing else to do for it. */
 export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): boolean {
   const post = cit.job === null || !GATHERING.includes(cit.phase) || cit.quit ? undefined : placedOf(c.s, cit.job);
-  const ex = post && buildOf(c.rules, post.build)?.extractor;
+  const ex = post && extractorOf(buildOf(c.rules, post.build), post);
   // (stopped for enough in the reserves, or a machine without power: the walked step says so, as near)
   if (!post || !ex || isOff(post) || post.enough || powerFactor(c.s, c.rules, post) <= 0 || !isFar(c, centerOf(post)) || (post.supply !== null && post.supply < ex.need) || postRoom(c, cit, post, ex.item, true) !== null) {
     if (cit.far) {

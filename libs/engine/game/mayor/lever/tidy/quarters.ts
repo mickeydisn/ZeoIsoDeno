@@ -68,7 +68,7 @@ export abstract class TidyQuarters extends TidyStreets {
   }
 
   /** The plot the plan would give to one more of this build today; no street is laid to find one. */
-  protected plot(def: BuildDef, item?: string): Point | null {
+  protected plot(def: BuildDef, item?: string, plans?: Parameters<typeof choose>[2]): Point | null {
     const { p } = this.brain, { camp } = p.land, mayor = { ...newMayor(p.s.mayor?.seed ?? 1), mode: "orders" as const, orders: [{ do: "quarter" as const, build: def.id }] };
     const cells = Array.from({ length: 25 }, (_, i) => ({ x: camp.x + i % 5, y: camp.y + Math.floor(i / 5) }));
     const ask = cityNow({ ...p.s, mayor }, p.rules, p.world.view, cells);
@@ -78,15 +78,16 @@ export abstract class TidyQuarters extends TidyStreets {
     // what the plan would pave first (the square of the camp) is passed over: the plot is what is asked
     const skipped: Skipped[] = [];
     for (let n = 0; n < 3; n++) {
-      const sections = choose({ ...ask, want: mayor.orders[0], needs, pull: camp }, skipped), found = sections.find((s) => s.quarter)?.quarter;
+      const sections = choose({ ...ask, want: mayor.orders[0], needs, pull: camp }, skipped, plans), found = sections.find((s) => s.quarter)?.quarter;
       if (found) return p.land.isOutpost(found) ? null : { x: found.x, y: found.y };
       skipped.push(...sections.map((s) => ({ ...middle(s), what: s.what, why: "refused" as const })));
     }
     return null;
   }
 
-  /** The quarter whose walks would get the shortest on another plot, when that pays for it soon. */
-  protected tooFar(old: Placed[]): Move | null {
+  /** The quarter whose walks would get the shortest on another plot, when that pays for it soon. A plot is long to
+   *  find: one quarter is weighed at a time, the next at the next thought. */
+  protected *tooFar(old: Placed[]): Generator<void, Move | null> {
     const { p, daily } = this.brain, note = daily.note, all = Object.values(note.doing).reduce((a, b) => a + b, 0);
     const made = Object.values(note.flow).reduce((a, b) => a + b, 0);
     if (!all || !made) return null;
@@ -95,12 +96,15 @@ export abstract class TidyQuarters extends TidyStreets {
     const list = old.map((q) => ({ q, trips: walked(q) })).map((x) => ({ ...x, time: x.trips.reduce((n, t) => n + t[2], 0) }))
       .filter((x) => x.time / all >= HABITS.lever.moveGain).sort((a, b) => b.time - a.time).slice(0, 3);
     if (!list.length) return null;
-    const grid = this.gridOf(p.s.paths), at = (f: Field, i: number) => f.rank[i] < 0 ? Infinity : f.len[i];
-    for (const { q, trips } of list) {
+    const plans = new Map(), grid = this.gridOf(p.s.paths), at = (f: Field, i: number) => f.rank[i] < 0 ? Infinity : f.len[i];
+    for (const [n, { q, trips }] of list.entries()) {
+      if (n) yield;
+      // (it may have gone meanwhile)
+      if (!p.at(q.id)) continue;
       const def = p.def(q.build), dug = this.parts(q).flatMap((x) => p.def(x.build).extractor ?? []);
       // a mine stands on its deposit
       if (def.grows!.kinds.some((k) => k.near === "ore" && q.grow!.done.some((u) => u.kind === k.id))) continue;
-      const spot = this.plot(def, dug[0]?.item);
+      const spot = this.plot(def, dug[0]?.item, plans);
       if (!spot || dug.some((ex) => ex.item !== "meat" && ex.item !== "hide" && p.land.standing(spot, ex.radius + 4, ex.item) < ex.need)) continue;
       const near = [...grid.id.values()].filter((i) => Math.hypot(grid.x[i] - spot.x, grid.y[i] - spot.y) <= DOOR);
       let gain = 0;

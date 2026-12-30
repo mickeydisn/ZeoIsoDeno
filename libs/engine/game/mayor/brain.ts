@@ -70,11 +70,11 @@ export class Brain {
     this.only = config?.jobs && new Set(config.jobs);
     this.wishes = config?.wishes && new Set(config.wishes);
     this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), this.wishes);
-    this.unstick = new Unstick(know, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
+    this.unstick = new Unstick({ b: know, means: this.needs.means, out: this.out, free: () => !this.ordered }, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
     know.reviewed = () => this.crews.review();
     p.quarters.pulls = (def) => pulls(know, def);
     p.quarters.feeds = (kind) => feeds(know, kind);
-    p.quarters.missed = (act) => HABITS.lever.retry > 0 && know.memory.missedIn(act, HABITS.lever.retry);
+    p.quarters.missed = (act) => know.memory.missed(act);
     p.quarters.lights = (build) => current(p, build);
     p.quarters.afar = this.hamlets;
     p.land.plan.closed = () => know.daily.note.moves.closed;

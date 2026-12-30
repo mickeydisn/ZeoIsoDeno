@@ -12,7 +12,7 @@ import type { Mono, MonoOp, MonoOrder, MonoSettings, Side } from "../../mono/typ
 import { monoGround } from "../../mono/look.ts";
 import { reduce } from "../../state.ts";
 import type { GameState, Placed, Point, Rules, Stack, WorldView } from "../../types.ts";
-import { farWay } from "./farWay.ts";
+import { farSteps } from "./farWay.ts";
 import { dist } from "../../common.ts";
 import { HABITS } from "../know/habits.ts";
 import { ESWN } from "../../../core/sides.ts";
@@ -109,7 +109,7 @@ class Trial {
     if (short(at)) return yield* lay(to);
     for (let turns = 0; turns < TURNS && !this.over; turns++) {
       const shut = (x: number, y: number) => (pace.nodes += 2) < 0 || !!land.blocked(x, y) || !!land.track[`${x},${y}`] || bad.has(`${Math.floor(x / 8)},${Math.floor(y / 8)}`);
-      const way = farWay({ level: land.level, water: land.water, shut }, at, to);
+      const way = yield* farSteps({ level: land.level, water: land.water, shut }, at, to);
       yield* rest();
       if (!way) return this.why = "line: no way on", false;
       for (let k = 0;;) {

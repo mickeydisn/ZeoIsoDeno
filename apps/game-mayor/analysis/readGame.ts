@@ -75,7 +75,6 @@ export function readGame(s: GameState, rules: Rules, about: { file: string; name
       jobless: s.citizens.filter((z) => z.job === null).length,
       hungry,
       homeless: s.citizens.filter((z) => z.homeless !== undefined).length,
-      waiting: s.families ?? 0,
     },
     needs: { food: s.needs?.food ?? 1, sleep: s.needs?.sleep ?? 1, warmth: s.needs?.warmth ?? 1 },
     buildings: s.placed.filter((q) => q.built).length,

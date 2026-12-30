@@ -213,11 +213,12 @@ Les plus gros trajets entre deux quartiers portent 10 à 70 pièces par minute, 
 ### Le journal
 `reserves.jsonl` et `ateliers.jsonl` toutes les 5 minutes, `commandes.jsonl` à chaque étape d'un bloc commandé (`effacee` : donnée par le maire, jamais vue dans un quartier). `--blocked=1` arrête la partie quand une production nécessaire n'a rien donné depuis un jour de jeu (24 minutes). `waits.ts <dossier>` écrit le tableau des attentes par âge, avec la cause remontée le long de la chaîne.
 
-## Se débloquer seul (`know/blocked.ts`, `act/unstick.ts`)
+## Se débloquer seul (`act/unstick.ts`, `act/scarce.ts`)
 
-- **Bloqué** : ce que veut le premier souhait, ou le bout de la chaîne qui freine l'âge, manque depuis 4 minutes sans une pièce de plus.
-- **Essais** : il descend la chaîne et liste ce que le jeu permet : aller chercher, rappeler ceux qui portent, ramasser, fabriquer, nourrir ou aider un atelier, mettre du monde, arrêter ceux qui prennent la ressource, annuler ce qui la réserve, chercher encore une place, laisser de côté.
-- **Un à la fois** : il regarde si ça avance dans les 2 min 30. Sinon il annule ses réglages et passe au suivant.
-- **Mémoire** : ce qui a aidé est essayé en premier la fois d'après (`memory.ways`, sauvé avec la partie). Dans le journal : « bloqué … ».
-- Aucune ressource ni aucun bâtiment n'y a de règle à lui. Une nouvelle idée = une action de plus dans la liste, pour tout.
+- **Bloqué** : la quête, ce que veut le premier souhait, ou le bout de la chaîne qui freine l'âge n'avance plus depuis 4 minutes.
+- **Échelle** : la chaîne est descendue jusqu'à la ressource rare ; pour chacune (table de `scarce.ts`) : la libérer, en faire plus (`lever/ways.ts`), aller la chercher plus loin (atlas), puis changer de but.
+- **Mémoire** (`Failures`, `know/aside.ts`) : une marche ratée n'est refaite que si ce dont elle dépend a changé. Une place refusée de même (terrain).
+- **Bilan** : un geste contre le gaspillage, et les minerais qui vont manquer sont annoncés (`manque …`).
+- **Journal** : quand tout a échoué, « bloqué … : il manque …, et pourquoi chaque marche a raté ».
+- Aucune ressource ni aucun bâtiment n'y a de règle à lui.
 - **Gisement suivant** (`raise`) : si le premier gisement n'a pas de place, le maire va voir le suivant tout de suite, même dans le brouillard.

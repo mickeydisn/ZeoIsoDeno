@@ -34,3 +34,15 @@ export class Asides {
     delete this.before[wish];
   }
 }
+
+/**
+ * The one memory of what failed: each with what it depended on then, and tried again only once that has changed.
+ * Saved with the rest of the mayor's memory (memory.ts).
+ */
+export class Failures {
+  list: Record<string, string> = {};
+  put = (key: string, on: string): void => void (this.list[key] = on);
+  /** Did it fail, and has nothing it depended on changed since? */
+  holds = (key: string, on: string): boolean => this.list[key] === on;
+  drop = (key: string): void => void delete this.list[key];
+}

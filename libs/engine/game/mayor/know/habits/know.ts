@@ -23,17 +23,15 @@ export const KNOW = {
   unfedMost: N,
   /** Seconds an empty or ordered food post still counts, while somebody is free to take it. */
   foodFill: N,
-  /** Seconds an act that found no place rests, twice as long each time, up to a bound. */
-  rest: N,
-  longestRest: N,
+  /** Blocks and buildings more in the city with which the ground has changed: a refused place is looked for again. */
+  groundStep: N,
   /** Seconds before an act is judged by what it did for its wish (a quarter of a day); cases that count for a doubt; how little and how much it is believed (lessons.ts). */
   verdict: N,
   doubt: N,
   distrust: N,
   trust: N,
-  /** Seconds the city saves for a wish that has other answers, and those it then turns to these. */
+  /** Seconds the city saves for a wish that has other answers before it turns to these. */
   inVain: N,
-  givenUp: N,
   /** A wish not seen for so many seconds is a new one when it comes back. */
   lost: N,
   /** Seconds of game between two looks, and between two reviews. */

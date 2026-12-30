@@ -9,6 +9,9 @@ import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { HABITS } from "../know/habits.ts";
 
+/** Ways far round looked at in one decision: the others come with the next ones. */
+const ROUNDS = 8;
+
 export class Upkeep {
   constructor(private b: Knowledge) {}
 
@@ -80,9 +83,11 @@ export class Upkeep {
   /** What stands apart from the paths of the city is joined to them. */
   *connect(): Steps {
     const { p } = this.b;
+    let looked = 0;
     for (const q of p.s.placed) {
       // joined, but far round the water: a bridge is tried again from time to time
-      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && !this.b.memory.rests(`round ${q.id}`, HABITS.every.roundAgain)) {
+      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && looked < ROUNDS && !this.b.memory.rests(`round ${q.id}`, HABITS.every.roundAgain)) {
+        looked++;
         this.b.memory.mark(`round ${q.id}`);
         yield* joinQuarter(p, q);
       }

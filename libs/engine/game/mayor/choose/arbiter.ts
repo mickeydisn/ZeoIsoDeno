@@ -56,7 +56,7 @@ export class Arbiter {
     const up = new Set<string>(), poor = new Set<string>();
     if (this.away) purse.owe(this.inHand);
     k.asked = [];
-    k.studies.list = [];
+    k.studies.list = [...k.prepared];
     k.lacking = null;
     let hands = false, said = 0, lacked = 0, first: Stack[] | undefined;
     lessons.open();
@@ -72,7 +72,7 @@ export class Arbiter {
       // (left aside: it found no place lately, maybe for another wish of this round, or was saved for in vain)
       if (!act) continue;
       if (memory.barred(act, w.topic === "quest" || w.topic === "beds")) {
-        this.aside(w, "barred", `${act.what} : sans place il y a peu, ou économisé en vain`);
+        this.aside(w, "barred", `${act.what} : sans place sur ce terrain, ou économisé en vain`);
         continue;
       }
       const key = `${why}|${act.what}`, quest = w.topic === "quest";
@@ -139,7 +139,7 @@ export class Arbiter {
         list.push({ ...w, found: act }, { ...way, worth: Math.max(way.worth, worth), rank: Math.max(way.rank, w.rank + 1e-6) });
         continue;
       }
-      if (memory.waited(key, act, quest || w.topic === "late" || w.topic === "beds")) {
+      if (memory.waited(key, act, quest || w.topic === "late" || w.topic === "beds", no)) {
         this.aside(w, "waited", `${act.what} : ${no} attendu trop longtemps`);
         continue;
       }

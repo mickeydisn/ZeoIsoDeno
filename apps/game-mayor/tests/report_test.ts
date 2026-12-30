@@ -5,7 +5,7 @@ import { commandOf } from "../server/runs.ts";
 
 const game: GameView = {
   file: "a.json", name: "Essai", land: "V-X", age: 2, day: 3, minutes: 50, difficulty: "normal",
-  people: { total: 4, working: 3, jobless: 1, hungry: 2, homeless: 0, waiting: 0 }, needs: { food: 0.5, sleep: 1, warmth: 1 },
+  people: { total: 4, working: 3, jobless: 1, hungry: 2, homeless: 0 }, needs: { food: 0.5, sleep: 1, warmth: 1 },
   buildings: 5, researches: 1, goalsDone: 2, stocks: [], problems: [{ severity: "erreur", code: "hungry", text: "A faim", count: 2 }], journal: [], repairs: [],
 };
 

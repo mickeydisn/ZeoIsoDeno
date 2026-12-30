@@ -5,8 +5,6 @@ const N = NaN;
 
 /** What it does about it. */
 export const LEVER = {
-  /** Seconds before a new quarter that found no place is looked for again, when those that stand have another way (0: at once). */
-  retry: N,
   /** The age from which a new quarter of workshops stands near what its first block works with (0: near the centre), and how much a reserve holds to count as a place where that is found. */
   feeds: N,
   feedsHeld: N,
@@ -137,7 +135,6 @@ export const LEVER = {
   dryOut: N,
   /** Nearer than this the city has its own pickers; places tried every so many tiles; seconds before the same field is tried again. */
   fieldNearest: N,
-  fieldStep: N,
   /** Plants of a field for each picker; the shore looked for as far as this. */
   plantsEach: N,
   shore: N,

@@ -4,17 +4,21 @@
  * once the new one works), and the streets and short cuts nobody walks on. A street goes only when every building keeps
  * its way, no walk counted gets much longer, and the city stays open on its sides.
  */
-import type { Offer } from "./tidy/moves.ts";
+import type { Move, Offer } from "./tidy/moves.ts";
 import { TidyQuarters } from "./tidy/quarters.ts";
 import { HABITS } from "../know/habits.ts";
 import { WORTH } from "../wish/worth.ts";
 
 export class Rearrange extends TidyQuarters {
+  /** The quarter too far being looked for, over several thoughts. */
+  private hunt?: Generator<void, Move | null>;
+
   /** What there is to take away, or to do for a move begun. */
   next(): Offer[] {
     const { daily } = this.brain;
     if (!daily.note.turn) return [];
     if (daily.note.turn !== this.turn) this.look();
+    else this.pursue();
     const out: Offer[] = [], move = this.moves.move && this.step(this.moves.move);
     if (move) out.push(move);
     for (const tiles of this.stretches) {
@@ -28,6 +32,7 @@ export class Rearrange extends TidyQuarters {
   protected look(): void {
     const { p, daily } = this.brain, turn = daily.note.turn, m = this.moves, first = m.from < 0;
     this.turn = turn;
+    this.hunt = undefined;
     if (first) m.from = turn;
     const quarters = p.s.placed.filter((q) => q.grow && !q.part);
     // those that stood before the mayor looked are old
@@ -42,7 +47,16 @@ export class Rearrange extends TidyQuarters {
     const old = quarters.filter((q) => this.mayGo(q));
     const gone = old.find((q) => m.still[q.id] >= HABITS.lever.stillReviews && this.parts(q).some((x) => p.def(x.build).workshop || p.def(x.build).extractor));
     if (gone && !this.holds(gone, ["depot", "relay"])) m.move = { id: gone.id, since: turn, share: WORTH.tidy() };
-    else m.move = this.tooFar(old);
+    // (from the next thought on: this one has the review to make)
+    else this.hunt = this.tooFar(old);
     p.quarters.leaving = m.move?.id;
+  }
+
+  private pursue(): void {
+    const step = this.hunt?.next();
+    if (!step?.done) return;
+    this.hunt = undefined;
+    this.moves.move = step.value;
+    this.brain.p.quarters.leaving = step.value?.id;
   }
 }

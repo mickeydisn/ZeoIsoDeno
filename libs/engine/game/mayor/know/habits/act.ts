@@ -16,9 +16,8 @@ export const ACT = {
   portersLeast: N,
   portersMost: N,
   porterShare: N,
-  /** Carriers kept for each one the flow and the distances ask for; and the share of the places kept at least. */
+  /** Carriers kept for each one the flow and the distances ask for. */
   porterRoom: N,
-  porterFloor: N,
   /** With posts that bring this many times what is eaten, no more hands go to the food, however empty the reserves. */
   foodOver: N,
   /** Seconds a crew must have been too big before it is cut: with people free, and when every hand counts. */
@@ -38,10 +37,9 @@ export const ACT = {
   /** Seconds a workshop whose people only stood waiting is kept before it is closed, and closed before it tries again. */
   halted: N,
   haltedFor: N,
-  /** Seconds what is wanted first lacks without one more of it before it is a block; those a way out has to show that it helps, before one that did not is tried again, and those people are called back for. */
+  /** Seconds what is wanted first lacks without one more of it before it is a block; those a way out has to show that it helps, and those people are called back for. */
   blocked: N,
   wayProof: N,
-  wayAgain: N,
   wayCall: N,
   /** The share of a full load with which those who pick are called in. */
   called: N,

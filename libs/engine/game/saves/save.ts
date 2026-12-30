@@ -401,7 +401,6 @@ export function parse(text: string): { state: GameState | null; problems: string
     unlocks: strings(r.unlocks, "unlocks"),
     ...(isObject(r.choices) ? { choices: record(r.choices, "choices", (e): e is string => typeof e === "string", () => true) } : {}),
     ...(Array.isArray(r.plans) ? { plans: r.plans.flatMap((e) => isObject(e) && isNum(e.id) && typeof e.name === "string" && typeof e.family === "string" ? [{ id: e.id, name: e.name, family: e.family, blocks: strings(e.blocks, "plans.blocks") }] : []) } : {}),
-    ...(isNum(r.families) && r.families > 0 ? { families: Math.floor(r.families) } : {}),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
     ...savedLife(r), // difficulty, needs
     ...savedMayor(r.mayor),

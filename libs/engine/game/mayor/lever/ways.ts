@@ -74,7 +74,7 @@ const anyMaker: Way = function* (k, { def, item }) {
 const research: Way = function* (k, { def, up }) {
   const { p } = k, gates = wayTo(p, def!)?.gates ?? [], first = gates.find((u) => (u.needs ?? []).every((n) => p.s.unlocks.includes(n))) ?? gates[0];
   // when nothing here gives what it costs, that first
-  const no = first?.cost.find((c) => p.have(c.id) < c.n && !p.recipe(c.id) && !p.world.of(c.id).length && !makersOf(k, c.id).some((q) => q.built));
+  const no = first?.cost.find((c) => p.have(c.id) < c.n && !p.recipe(c.id) && !k.wild(c.id) && !makersOf(k, c.id).some((q) => q.built));
   yield no ? up!(no.id) : gates.length ? { do: "study", gates } : null;
 };
 

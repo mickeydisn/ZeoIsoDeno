@@ -23,7 +23,7 @@ export const STEPS: { mark: string; title: string; text: string }[] = [
   { mark: "carrierWish", title: "Équiper les porteurs", text: "Il achète aux porteurs ce qui les fait aller plus vite." },
   { mark: "upkeep.pave()", title: "Paver", text: "Il améliore les chemins." },
   { mark: "arbiter.round(true)", title: "Choisir et ordonner", text: "Il pèse tous ses souhaits et donne les ordres qui ne demandent pas de marcher (au plus un tour toutes les 20 secondes)." },
-  { mark: "unstick.tend()", title: "Se débloquer", text: "Si ce qu'il veut en premier n'avance plus depuis 4 minutes, il essaie une sortie." },
+  { mark: "unstick.tend()", title: "Se débloquer", text: "Si ce qu'il veut n'avance plus depuis 4 minutes : libérer, augmenter, chercher plus loin, puis changer de but." },
   { mark: "jobs(this)", title: "Travaux des mains", text: "Le premier travail possible dans la liste : ramasser, semer, aller au loin, miner, servir les chantiers, les ateliers, les quartiers." },
   { mark: "chores.hands()", title: "Sinon", text: "Il travaille de ses mains ou attend. Ce qui manque est écrit : c'est « ce qu'il lui manque »." },
 ];

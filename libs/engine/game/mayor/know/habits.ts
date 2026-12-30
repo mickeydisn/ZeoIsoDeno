@@ -87,8 +87,6 @@ export const HABITS = {
     storeByPost: N,
     /** Nearer than this the city has its own pickers; places tried every so many tiles; seconds before the same field is tried again. */
     fieldAgain: N,
-    /** Seconds a post that found no place beside what it picks sends the mayor farther out. */
-    elsewhere: N,
     /** Seconds between two looks at the bonuses. */
     bonuses: N,
     /** How far from its mine a hamlet goes; seconds a piece may take to grow; seconds between two trips to one hamlet; the least its piles hold. */

@@ -1,7 +1,7 @@
 /**
  * Who has work to do. A post counts only if it can work now: matter there, something to pick, a place for what it makes,
  * less of it than the city keeps (keep.ts). The people wanted are these posts, each trade sized so that what is lacking
- * comes in a fixed time, whatever the number of people there are.
+ * comes in a fixed time, whatever the number of people there are. The carriers are those the flow asks for, not the places.
  */
 import { placesOf, wantedOf } from "../../conf.ts";
 import { extractorOf } from "../../sites/levels.ts";
@@ -56,11 +56,39 @@ export class Demand {
     return n;
   }
 
+  /** The relays of the city where carriers take their places. */
+  relays(): Placed[] {
+    const { p } = this.k;
+    return p.role("relay").filter((q) => q.built && !q.conf?.off && !p.def(q.build).carry && !p.land.isOutpost(q));
+  }
+
+  /** What the last review said: workshops that wait for what the reserves hold, and carriers that wait for a load. */
+  waiting(): { unserved: number; idle: number } {
+    const { p, daily } = this.k, needs = daily.note.needs;
+    const unserved = needs.reduce((n, x) => n + (x.kind === "full" || (x.kind === "input" && p.stored(x.item!) > 20) ? x.share : 0), 0);
+    return { unserved, idle: needs.find((x) => x.kind === "carriers")?.share ?? 0 };
+  }
+
+  /** Carriers wanted: what the flow and the distances ask for (hauls.ts) and a margin; all the places until it was watched. */
+  carriers(): number {
+    const { k } = this, { p } = k, relays = this.relays(), places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
+    const flow = k.hauls.needed();
+    if (flow === undefined) return places;
+    let n = Math.max(2, flow * HABITS.act.porterRoom);
+    // all of them have a load and workshops still wait: the flow measured is what they could do, not what is asked
+    const crew = relays.flatMap((q) => p.crew(q.id)), free = crew.filter((z) => z.why?.code === "nothing_to_carry").length, { unserved, idle } = this.waiting();
+    if (unserved > idle && free <= HABITS.act.slack * crew.length) n = Math.max(n, crew.length * HABITS.act.porterRoom);
+    return Math.min(places, Math.ceil(n));
+  }
+
   /** The people the city wants: its posts and a margin, never fewer than a quest or the next stage of a great work asks. */
   wanted(): number {
     const { k } = this, { p } = k;
     let posts = p.s.citizens.filter((z) => z.job === null && z.at !== undefined).length, asked = 0;
+    const relays = new Set(this.relays());
+    posts += this.carriers();
     for (const q of p.s.placed) {
+      if (relays.has(q)) continue;
       const def = p.def(q.build), places = q.built ? placesOf(def, q) : 0;
       if (places) posts += def.workshop || def.extractor || def.planter || def.role === "relay" ? (q.conf?.off ? 0 : wantedOf(def, q)) : k.crew(q);
       if (def.stages && !q.built) asked = Math.max(asked, peopleShort(p.s, def, q)?.need ?? 0);

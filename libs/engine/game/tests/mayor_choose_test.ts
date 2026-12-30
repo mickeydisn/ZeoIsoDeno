@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { HABITS, loadHabits, tryHabits } from "../mayor/know/habits.ts";
-import { Blocked, byLuck } from "../mayor/know/blocked.ts";
+import { Failures } from "../mayor/know/aside.ts";
 import { Lessons } from "../mayor/know/lessons.ts";
 import { Memory } from "../mayor/know/memory.ts";
 import { Quarters } from "../mayor/place/quarters.ts";
@@ -38,16 +38,18 @@ Deno.test("mayor: an act done in another age teaches nothing", () => {
   assertEquals(lessons.list, {});
 });
 
-Deno.test("mayor: no place, it rests longer each time; waited for in vain, it is left for another answer", () => {
-  let now = 0;
-  const memory = new Memory(() => now), act = { what: "house" }, { rest, inVain } = HABITS.know;
+Deno.test("mayor: no place, it waits for the ground to change; waited for in vain, for the thing to change", () => {
+  let now = 0, ground = "1", stock = "0";
+  const memory = new Memory(() => now, () => ground, () => stock), act = { what: "house" }, { inVain } = HABITS.know;
   memory.noPlace(act);
   assert(memory.barred(act));
-  assert(!(now = rest + 1, memory.barred(act)));
-  memory.noPlace(act);
-  assert((now += rest + 1, memory.barred(act)));
-  for (let t = 0; t <= inVain; t += 60, now += 60) if (memory.waited("beds|farm", { what: "farm" }, false)) assertEquals(t, inVain);
+  assert((now += 100000, memory.barred(act)));
+  ground = "2";
+  assert(!memory.barred(act));
+  for (let t = 0; t <= inVain; t += 60, now += 60) if (memory.waited("beds|farm", { what: "farm" }, false, "plank")) assertEquals(t, inVain);
   assert(memory.barred({ what: "farm" }));
+  stock = "1";
+  assert(!memory.barred({ what: "farm" }));
 });
 
 Deno.test("mayor: a habit is tried by its name", () => {
@@ -75,19 +77,11 @@ Deno.test("mayor: two orders of one round to the same quarter are both kept", ()
   assertEquals(q.grow.order?.units.map((u) => u.kind), ["pulley", "bonus"]);
 });
 
-Deno.test("mayor: what lacks for minutes without one more is a block, and what helped before is tried first", () => {
-  let now = 0;
-  const blocked = new Blocked(() => now), wait = HABITS.act.blocked;
-  const watch = (seconds: number, have: (t: number) => number) => {
-    for (const end = now + seconds; now < end; now += 20) if (blocked.look("cutstone", 8, have(now))) return true;
-    return false;
-  };
-  // it comes slowly, then stops at 7 of 8
-  assert(!watch(2 * wait, (t) => t / 60));
-  assert(watch(2 * wait, () => 7));
-  blocked.moved("cutstone");
-  assert(!blocked.look("cutstone", 8, 7));
-  const list = ["fetch", "call", "staff"].map((way) => ({ way }));
-  assertEquals(byLuck(list, {}).map((m) => m.way), ["fetch", "call", "staff"]);
-  assertEquals(byLuck(list, { fetch: { n: 3, ok: 0 }, staff: { n: 3, ok: 3 } }).map((m) => m.way), ["staff", "call", "fetch"]);
+Deno.test("mayor: a failed step is retried only if what it depends on changed", () => {
+  const failed = new Failures();
+  failed.put("fetch plank", "12");
+  assert(failed.holds("fetch plank", "12"));
+  assert(!failed.holds("fetch plank", "12,31"));
+  failed.drop("fetch plank");
+  assert(!failed.holds("fetch plank", "12"));
 });

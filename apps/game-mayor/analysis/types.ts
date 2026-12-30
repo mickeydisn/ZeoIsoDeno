@@ -28,7 +28,7 @@ export interface GameView {
   day: number;
   minutes: number;
   difficulty: string;
-  people: { total: number; working: number; jobless: number; hungry: number; homeless: number; waiting: number };
+  people: { total: number; working: number; jobless: number; hungry: number; homeless: number };
   needs: { food: number; sleep: number; warmth: number };
   buildings: number;
   researches: number;
