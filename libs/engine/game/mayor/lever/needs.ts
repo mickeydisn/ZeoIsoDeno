@@ -6,10 +6,10 @@ import type { Act } from "../act/option.ts";
 import { type Better, better } from "./bonuses.ts";
 import { type Need, needKey, THINGS } from "../know/daily.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import { carter, serve } from "./carriers.ts";
 import { Food } from "./food.ts";
-import { type Answer, Means } from "./means.ts";
-import { sown } from "./nurseries.ts";
+import { FOR_NEED } from "./forNeed.ts";
+import type { Answer, Want } from "./lever.ts";
+import { Means } from "./means.ts";
 import { Rearrange } from "./rearrange.ts";
 import { Shortcuts } from "./shortcuts.ts";
 import { Trains } from "./trains.ts";
@@ -67,28 +67,9 @@ export class Needs {
     return this.best.list;
   }
 
+  /** What the lever of this need answers. */
   private to(n: Need): Answer {
-    const { k } = this, { p } = k;
-    switch (n.kind) {
-      case "site":
-      case "study":
-      case "input":
-      case "plants":
-        // game that comes back too slowly is not brought faster by more hunters: whatever feeds the city best
-        if (p.rules.settings.foods?.includes(n.item!)) return this.food.best().now ?? "la nourriture ne manque pas";
-        return this.means.bring(n.item!);
-      case "full":
-        return serve(k, n.trade!, this.fresh) ?? "ses porteurs ne suffisent pas";
-      case "comfort":
-        return p.quarters.comfort(n.id) ?? "aucun décor ni banc ne trouve de place dans ce quartier";
-      case "haul":
-        return carter(k, n.id!, this.fresh);
-      case "detour":
-        return this.cuts.next().length ? null : "aucun raccourci assez net";
-      case "place":
-        return (n.item ? this.fresh(sown(k, n.item)) : null) ?? "aucun terrain ne convient, et rien ne peut l'y faire pousser";
-      default:
-        return null; // settings of the crews (act/crews.ts) and of the next homes (wish/beds.ts)
-    }
+    const want: Want = { item: n.item, trade: n.trade, quarter: n.id, fresh: this.fresh, bring: (item) => this.means.bring(item), food: this.food, cuts: this.cuts };
+    return FOR_NEED[n.kind](this.k, want).next().value ?? null;
   }
 }

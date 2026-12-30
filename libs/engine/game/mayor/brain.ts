@@ -11,10 +11,10 @@
  */
 import { carrierWish } from "../carriers/carrierGear.ts";
 import { openChoices } from "../goals/choices.ts";
-import type { Placed } from "../types.ts";
 import { Chores } from "./act/chores.ts";
 import { Crews } from "./act/crews.ts";
 import type { Hands } from "./act/hands.ts";
+import { jobs } from "./act/jobs.ts";
 import { Larders } from "./act/larders.ts";
 import { Hamlets } from "./act/hamlets.ts";
 import { Outposts } from "./act/outposts.ts";
@@ -23,7 +23,6 @@ import { Studies } from "./act/studies.ts";
 import { Unstick } from "./act/unstick.ts";
 import { Upkeep } from "./act/upkeep.ts";
 import { Arbiter, NO_PLACE } from "./choose/arbiter.ts";
-import { EIGHTH } from "./know/hauls.ts";
 import { Knowledge, type Mind } from "./know/knowledge.ts";
 import type { Choice, Outlook } from "./know/outlook.ts";
 import type { Bill } from "./know/plan.ts";
@@ -38,10 +37,10 @@ export type { Mind } from "./know/knowledge.ts";
 export class Brain {
   readonly know: Knowledge;
   private needs: Needs;
-  private arbiter: Arbiter;
-  private out: Outposts;
-  private chores: Chores;
-  private hamlets: Hamlets;
+  readonly arbiter: Arbiter;
+  readonly out: Outposts;
+  readonly chores: Chores;
+  readonly hamlets: Hamlets;
   private crews: Crews;
   private upkeep: Upkeep;
   private studies: Studies;
@@ -172,41 +171,13 @@ export class Brain {
       yield* this.arbiter.round(true);
     }
     if (yield* this.unstick.tend()) return "";
-    for (const work of this.works()) if (yield* work()) return "";
+    for (const job of jobs(this)) {
+      if (!(yield* job.run())) continue;
+      p.note?.(`hands: ${job.name}`);
+      return "";
+    }
     yield* chores.hands();
     return this.lack;
-  }
-
-  /** The works of the hands, in their order: the first that does something is the decision. */
-  private works(): (() => Steps<boolean>)[] {
-    const { p, chores, out, know: { memory } } = this;
-    return [
-      () => chores.aside(),
-      // with no seed left nothing grows back: a few minutes of its hands save days
-      () => chores.seeds(),
-      // what holds the age back and lies far away comes before the pieces of the quarters
-      () => out.haul(true),
-      () => chores.dig(),
-      () => this.sites(),
-      // where no carrier comes the full workshops stop until the hands take what they hold: that comes before one more delivery
-      () => this.relieve(),
-      () => this.overdue(),
-      () => chores.grow(),
-      () => this.hamlets.tend(),
-      () => this.each((q) => !!q.rise?.due.length && !p.land.isOutpost(q), (q) => p.bringRise(q)),
-      () => this.each((q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HABITS.every.herdAgain), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))),
-      () => out.haul(),
-      () => chores.sow(),
-      () => chores.rope(),
-      () => this.build(),
-      () => chores.world(),
-    ];
-  }
-
-  /** The first building of this sort where the work does something. */
-  private *each(which: (q: Placed) => boolean, work: (q: Placed) => Steps<boolean>): Steps<boolean> {
-    for (const q of this.p.s.placed) if (which(q) && (yield* work(q))) return true;
-    return false;
   }
 
   /** Nothing stands yet: the city goes where the land is good. */
@@ -217,50 +188,5 @@ export class Brain {
     if (p.s.age > 1 || p.s.citizens.length || !p.s.placed.every((q) => p.def(q.build).salvage)) return;
     p.land.camp = siteOf(p, p.land.camp);
     p.note?.(`city at ${p.land.camp.x},${p.land.camp.y}`);
-  }
-
-  /** The buildings under work: what they wait for, then the work itself. */
-  private *sites(): Steps<boolean> {
-    const { p, know: { memory } } = this;
-    for (const site of p.s.placed.filter((q) => !q.built && !p.def(q.build).salvage)) {
-      const before = `${site.progress} ${JSON.stringify(site.due)}`, key = `site ${site.id}`, far = p.land.isOutpost(site);
-      yield* this.chores.monument(site);
-      // far away: only with all it waits for
-      if (far && ((site.due && p.lacks(site.due)) || memory.rests(key, HABITS.every.siteAgain))) continue;
-      memory.mark(key);
-      if (far) for (const c of site.due ?? []) yield* p.fetch(c.id, c.n);
-      yield* p.work(site.id);
-      const now = p.at(site.id);
-      if (!now || now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return true;
-    }
-    return false;
-  }
-
-  /** Does this thing stay in the workshops, with nobody to take it away? */
-  private left = (item: string): boolean => !this.p.role("relay").length || this.know.hauls.moved(item, EIGHTH, "out") === 0;
-
-  private *relieve(): Steps<boolean> {
-    const { arbiter: { first }, know: { memory } } = this;
-    if (!first || memory.rests("relieve", HABITS.every.relieve) || !(yield* this.p.relieve(first, this.left))) return false;
-    memory.mark("relieve");
-    return true;
-  }
-
-  /** The deliveries never end in a large city: what waits to be founded takes its turn. */
-  private *overdue(): Steps<boolean> {
-    return this.arbiter.overdue() && (yield* this.build());
-  }
-
-  /** What is wanted most; when nothing could be paid, what the first wish waits for may be held in a full workshop. */
-  private *build(): Steps<boolean> {
-    const { p, arbiter } = this;
-    if (yield* arbiter.round()) return true;
-    if (arbiter.first && (yield* p.relieve(arbiter.first, this.left))) return true;
-    const { unsure } = this.know.daily.note;
-    for (const q of p.s.placed) {
-      if (q.built && q.grow && !q.grow.grown.length && q.grow.order?.asked) unsure[`quartier ${q.id}`] = "je ne sais pas quoi faire : son départ n'a pas de place, rien n'y pousse";
-    }
-    for (const [id, why] of p.land.stuck) unsure[`place ${id}`] = why;
-    return false;
   }
 }

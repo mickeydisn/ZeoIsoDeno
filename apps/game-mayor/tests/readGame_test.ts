@@ -20,7 +20,7 @@ Deno.test("the guide of the mayor stays true to its code", async () => {
   const g = guide(), root = new URL("../../../libs/engine/game/mayor/", import.meta.url);
   assertEquals(g.wishes.map((w) => w.id).filter((id) => !WISH_WORDS[id]), []);
   assertEquals(g.rules.map((r) => r.id).filter((id) => !RULE_WORDS[id]), []);
-  const levers = [...Deno.readDirSync(new URL("lever/", root))].map((e) => e.name.replace(".ts", "")).sort();
+  const levers = [...Deno.readDirSync(new URL("lever/", root))].filter((e) => e.isFile).map((e) => e.name.replace(".ts", "")).sort();
   assertEquals(levers, Object.keys(LEVERS).sort());
   const code = await Deno.readTextFile(new URL("brain.ts", root)), decide = code.slice(code.indexOf("private *decide()"));
   const at = STEPS.map((s) => decide.indexOf(s.mark));

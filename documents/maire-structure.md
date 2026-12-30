@@ -17,8 +17,9 @@ mayor/
 ```
 
 - **Ajouter une idée** : un fichier (ou une fonction) dans `wish/`, une ligne dans `wish/list.ts`.
-- **Ajouter un moyen** : un fichier dans `lever/`, appelé par `means.ts` (un objet manque) ou `needs.ts` (un besoin des habitants).
-- **Changer un réglage** : `know/habits.ts`, rangé par étage. On l'essaie sans toucher au code avec `--set=wish.links=8`.
+- **Ajouter un moyen** : un `Lever` (`lever/lever.ts`) dans un fichier de `lever/`, et son nom dans une ligne de `lever/ways.ts` (un objet manque, par cause) ou de `lever/forNeed.ts` (un besoin des habitants).
+- **Ajouter un travail des mains** : une ligne dans `act/jobs.ts`.
+- **Changer un réglage** : `know/habits.ts`, rangé par étage (`know`, `lever` et `act` dans `know/habits/`). On l'essaie sans toucher au code avec `--set=wish.links=8`.
 - Aucune décision ne lit le texte d'un libellé : elle lit des champs (`topic`, `sort`, `build`, `item`).
 
 ## Comment il choisit
@@ -104,7 +105,7 @@ L'attente baisse de moitié, mais ce qui est gagné en quêtes est perdu en rech
 ### Gardées ensuite
 
 - **La quête n'est plus mise de côté 30 minutes** (`memory.barred(act, firm)`) : l'interdit « attendu en vain » ne touche plus la quête en cours.
-- **Le premier poste d'un camp compte aussi ce qui pousse autour de son départ** (`fed`, `quarters.ts`). Les deux ensemble, trois tirages : quêtes 984 → 999, recherches 909 → 914 ; `a2-terre-pauvre` 31 → 37.
+- **Le premier poste d'un camp compte aussi ce qui pousse autour de son départ** (`fed`, `place/quarters/fit.ts`). Les deux ensemble, trois tirages : quêtes 984 → 999, recherches 909 → 914 ; `a2-terre-pauvre` 31 → 37.
 - **Un quartier étouffé est démonté et reposé ailleurs** (`upkeep.restart`) : entre la pose et le premier bloc, ses voisins peuvent pousser tout autour. Il attendait alors sans fin, et la quête du marché avec lui (plus de 140 minutes). Reprise juste avant : 104 → 143 quêtes en 12 minutes de jeu.
 
 ## Plus aucun nombre d'habitants demandé (29 décembre 2026)
@@ -128,7 +129,7 @@ Ce qui l'a montré : avant, un quart à la moitié des habitants n'avaient pas d
 
 ## Ce qui bloquait l'H6 (29 décembre 2026, soir)
 
-- **Suites de métiers** (`place/quarters.ts`, `crowds`, réglage `lever.lines`). Un atelier peut en demander deux autres dans son quartier (traverses, ossatures, planches). Un quartier garde ses dernières places pour la plus longue suite attendue.
+- **Suites de métiers** (`place/quarters/fit.ts`, `crowds`, réglage `lever.lines`). Un atelier peut en demander deux autres dans son quartier (traverses, ossatures, planches). Un quartier garde ses dernières places pour la plus longue suite attendue.
 - **Courant du laboratoire** (`lever/power.ts`, `Land.byPole`). Un poteau ne porte qu'à 7 cases. Le nouveau laboratoire commence donc dans sa portée, ou nulle part. Avant, il était posé 27 à 235 cases plus loin.
 - **Près des fournisseurs** (`lever/stores.ts`, `feeds`, réglage `lever.feeds`). Un nouveau quartier d'ateliers se place là où le chemin vers tout ce qu'il utilise est le plus court. Gain pas encore prouvé.
 - **Blocs impossibles** (`never`, `hopeless`) : le maire ne vise plus une quête qu'aucun quartier ne peut remplir, et le dit.
@@ -136,7 +137,7 @@ Ce qui l'a montré : avant, un quart à la moitié des habitants n'avaient pas d
 - **Garde-manger des ateliers** (`lever.larders`) : écrit, éteint, pas de gain clair.
 - **Carte V-RK2Z2TQT :** 1 607 cuivres seulement, l'H6 y est impossible.
 - **Canal :** `longGame.ts` écrit l'état de chaque partie dans `dist-parties/canal.log`, alerte après un jour sans progrès et arrête après deux.
-- **Agrandir sans place** (`place/quarters.ts`, `next`) : quand la cour qui donnerait des places ne trouve pas de terrain, le quartier monte d'un niveau. Avant, le maire abandonnait et restait sans rien faire avec plus de 100 habitants libres.
+- **Agrandir sans place** (`place/quarters/next.ts`, `next`) : quand la cour qui donnerait des places ne trouve pas de terrain, le quartier monte d'un niveau. Avant, le maire abandonnait et restait sans rien faire avec plus de 100 habitants libres.
 - **Laboratoire qui tient** (`Land.grownThere`) : un quartier fondé pour une machine électrique n'est posé que là où elle a vraiment la place, vérifié avec le générateur.
 - **Résultat :** M-QNX97W5P (`h6-montagne`) finit l'H6 à 960,5 minutes, 349 minutes après son début. C'est la première. Elle a été reprise plusieurs fois avec un maire corrigé, ce n'est pas une partie d'une traite.
 - **Ordres du maire :** `suivi.jsonl` garde chaque commande et sa raison ; `INACTIF` dans le canal quand il ne commande rien pendant un jour.
@@ -145,7 +146,7 @@ Ce qui l'a montré : avant, un quart à la moitié des habitants n'avaient pas d
 
 - **Porteur le plus proche** (`tripChoice.ts`, `NEAR`) : dans chaque priorité, un porteur sert d'abord ce qui est à moins de 60 cases de lui. Les priorités restent les mêmes.
 - **Charretiers** (`lever/bonuses.ts`, `hauled`, réglage `lever.carters`) : leur bloc est un bloc bonus, il ne prend plus de place d'atelier. Le maire compte la marche qu'il épargne aux mineurs et aux cueilleurs. Avant, il en posait zéro ou un par ville.
-- **Commander ce qui est demandé** (`place/quarters.ts`, `leads`, réglages `lever.aim`, `lever.whole`, `lever.retry`) : le maire vise un bloc et laisse passer ce que ce bloc demande, monte le quartier d'un niveau s'il le faut, et n'essaie pas sans fin un endroit qui n'existe pas.
+- **Commander ce qui est demandé** (`place/quarters/`, `leads`, réglages `lever.aim`, `lever.whole`, `lever.retry`) : le maire vise un bloc et laisse passer ce que ce bloc demande, monte le quartier d'un niveau s'il le faut, et n'essaie pas sans fin un endroit qui n'existe pas.
 - **Essai** (4 villes, 50 minutes chacune) : production par habitant +14 % avec les nouvelles règles, les charretiers et le porteur proche ; quêtes 38 au lieu de 44, recherches 64 au lieu de 68. Quatre villes, c'est peu : ces écarts peuvent venir du hasard.
 - **Journal** (`longGame.ts`) : `suivi.jsonl` donne aussi `temps`, `arrets`, `porteurs`, `chantiers` ; `matieres.jsonl` donne, pour chaque matière, fait, utilisé, bâti et en réserve.
 
@@ -153,7 +154,7 @@ Ce qui l'a montré : avant, un quart à la moitié des habitants n'avaient pas d
 
 Joué ensuite dans les deux parties neuves : la vallée a terminé l'H6 avec ces changements, la montagne est encore en H6.
 
-- **Terrain vérifié à temps** (`place/quarters.ts`, `blind`) : le premier atelier d'un métier attendu n'est plus commandé derrière un autre bloc. Le maire attend que celui-ci ait poussé, puis demande au générateur si la place existe. Avant, le jeu annulait la commande sans rien dire (studio de bandes de M-QNX97W5P).
+- **Terrain vérifié à temps** (`place/quarters/fit.ts`, `blind`) : le premier atelier d'un métier attendu n'est plus commandé derrière un autre bloc. Le maire attend que celui-ci ait poussé, puis demande au générateur si la place existe. Avant, le jeu annulait la commande sans rien dire (studio de bandes de M-QNX97W5P).
 - **Blocs rendus** (`lost`) : le maire garde les commandes annulées faute de place, le journal les écrit dans `perdus`.
 - **Quartier gardé** (`aimed`, `foreign`, `keptFor`) : un quartier fondé pour un atelier ne reçoit ni bonus, ni décor, ni courant qui ne lui sert pas, tant que cet atelier n'y est pas (40 minutes au plus).
 - **Branches d'abord** (`next`, `suits`, `widens`) : pas de moteur ni de cour pour un atelier que les branches du quartier interdisent.
@@ -164,13 +165,13 @@ Joué ensuite dans les deux parties neuves : la vallée a terminé l'H6 avec ces
 
 ## Hameaux lointains et navettes (30 décembre 2026, suite)
 
-- **Quartier bloqué** (`place/quarters.ts`, `stalled`) : un quartier n'est plus gardé pour un atelier dont une pièce manque et que personne ne fabrique encore.
+- **Quartier bloqué** (`place/quarters/fit.ts`, `stalled`) : un quartier n'est plus gardé pour un atelier dont une pièce manque et que personne ne fabrique encore.
 - **Tables pleines** (`act/crews.ts`) : quand beaucoup de gens sont libres, toutes les places des tables qui manquent de monde sont ouvertes.
 - **Chacun son tour** (`choose/arbiter.ts`, `overdue`, réglage `act.turn`) : dans une grande ville les livraisons du maire ne finissent jamais, et ce qu'il devait fonder lui-même attendait toujours. Au bout de 2 minutes, la fondation passe devant.
 - **Hameau** (`act/hamlets.ts`, `lever/trains.ts` `afar`) : dès l'âge 4, quand une matière manque et qu'aucun gisement n'est à portée des rues, le maire en choisit un au loin, celui dont la voie est la plus courte. Il charge tout avant de partir, puis pose une mine, des logements, un chemin et des réserves. Il rentre par les cols pour découvrir le terrain de la ligne.
 - **Longue voie** (`place/farWay.ts`, `place/line.ts`) : le tracé cherche d'abord les cols et contourne les lacs, puis se pose morceau par morceau.
 - **Payée par morceaux** (`lengthen`, gardée dans la mémoire du maire) : une ligne qui coûte plus de 300 pièces d'une même matière se pose bout par bout. Si le terrain a changé entre-temps, tout est repris et remboursé.
-- **Navettes** (`lever/trains.ts` `shuttles`) : ce qui compte est le débit multiplié par la distance, pas le nombre de porteurs occupés. `know/hauls.ts` `hands` en fait un nombre de porteurs épargnés. Une ligne est posée dès qu'elle en épargne 2 (`shuttleSpares`), à plus de 40 cases. Une réserve et ses deux meilleurs partenaires partagent une ligne quand le tracé existe. Six navettes au plus.
+- **Navettes** (`lever/trains/shuttles.ts`) : ce qui compte est le débit multiplié par la distance, pas le nombre de porteurs occupés. `know/hauls.ts` `hands` en fait un nombre de porteurs épargnés. Une ligne est posée dès qu'elle en épargne 2 (`shuttleSpares`), à plus de 40 cases. Une réserve et ses deux meilleurs partenaires partagent une ligne quand le tracé existe. Six navettes au plus.
 - **Moins de porteurs** (`hauls.needed`, `wish/goods.ts`, `act/crews.ts`) : le maire garde 1,4 fois ce que demandent les débits et les distances, avec des charges au moins à moitié pleines. Les places en trop ferment quand des porteurs n'ont rien à porter.
 - **Moins d'habitants** (`wish/life.ts`) : au-delà de 30 personnes libres, les familles en route ne font plus construire de lits. Ceux qui sont déjà là sans lit en reçoivent un.
 - **Trains ×4** (règles `mono`) : 80 pièces par wagon, chargement ×4, 160 pièces aux ateliers d'un arrêt, un train plein (320) en attente à la mine.
@@ -178,7 +179,7 @@ Joué ensuite dans les deux parties neuves : la vallée a terminé l'H6 avec ces
 - **Terrain lointain** (`see/sight.ts` `veins`) : seul le monde du robot sait répondre. Dans la page du jeu, le maire ne cherche pas encore si loin.
 
 - **Laboratoire sans courant** (`lever/power.ts`) : un laboratoire doit pousser à 7 cases d'un poteau. Le maire serrait ses quartiers électriques les uns contre les autres, et aucun laboratoire n'y tenait. Il retient maintenant les poteaux déjà essayés, attend que le nouveau poteau soit debout, et pose le quartier électrique suivant là où le terrain est ouvert.
-- **Dernière place gardée** (`place/quarters.ts`, `full`) : un atelier déjà présent ne prend plus la dernière place d’atelier d'un quartier quand un autre atelier attendu ne peut aller que là (7 ateliers radio, et plus de place pour le studio). Le quartier monte alors de niveau.
+- **Dernière place gardée** (`place/quarters/fit.ts`, `full`) : un atelier déjà présent ne prend plus la dernière place d’atelier d'un quartier quand un autre atelier attendu ne peut aller que là (7 ateliers radio, et plus de place pour le studio). Le quartier monte alors de niveau.
 
 ### Transports mesurés (4 sauvegardes d'H6, 6 à 9 minutes de jeu chacune)
 
@@ -193,7 +194,7 @@ Les plus gros trajets entre deux quartiers portent 10 à 70 pièces par minute, 
 
 ## Commandes effacées, chaînes complètes et archives (30 décembre 2026, soir)
 
-- **Commandes effacées (bug corrigé)** : deux blocs commandés au même quartier dans la même seconde, le second effaçait le premier. Le maire croyait ensuite que son idée n'avait rien donné et la laissait de côté 75 minutes (poulies en vallée : 366 puis 441 min). La commande lit maintenant le quartier tel qu'il est au moment de l'ordre (`place/quarters.ts`), et une commande dont rien n'est sorti est redonnée après 3 minutes (`lever.lostAfter`).
+- **Commandes effacées (bug corrigé)** : deux blocs commandés au même quartier dans la même seconde, le second effaçait le premier. Le maire croyait ensuite que son idée n'avait rien donné et la laissait de côté 75 minutes (poulies en vallée : 366 puis 441 min). La commande lit maintenant le quartier tel qu'il est au moment de l'ordre (`place/quarters/next.ts`), et une commande dont rien n'est sorti est redonnée après 3 minutes (`lever.lostAfter`).
 - **Ce que tout attend** (`know/forecast.ts`, `holding`) : chaque chose compte combien d'autres ne peuvent pas commencer sans elle, par une recherche, le prix d'un atelier ou une matière. À partir de 3, elle passe presque aussi haut que la quête en cours (`WORTH.key`). En H5, les plans ouvrent tuyaux, chaudières, machines et rails.
 - **Ateliers debout qui ne donnent rien depuis 10 minutes** : leur manque passe devant (`WORTH.still`).
 - **Préparer l'âge suivant** (`nextAge`) : les 8 premières recherches de l'âge suivant et les ateliers qui font leur monnaie sont décomposés jusqu'à ce que la ville sait déjà faire (papier, engrenages, encre) : les réserves se remplissent avant le changement d'âge.

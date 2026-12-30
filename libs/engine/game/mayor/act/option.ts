@@ -23,10 +23,14 @@ export interface Pay {
   recipe?: string;
   /** What it is for (a new quarter of pickers). */
   item?: string;
+  /** A line of the monorail: from a mine, or between quarters of the city. */
+  line?: LineKind;
   /** Only said: the carriers bring its price. */
   order?: true;
   run: () => Steps<boolean>;
 }
+
+export type LineKind = "train" | "shuttle";
 
 /** Researches first. */
 export interface Study {

@@ -1,0 +1,112 @@
+/** Does a quarter founded there grow? Tried with the generator of the game. */
+import { Far } from "./far.ts";
+import { key } from "./ground.ts";
+import { setCells } from "../../../growing/parts.ts";
+import { roomContext } from "../../../quarters/room.ts";
+import type { Ctx } from "../../../ctx.ts";
+import { bridgeLimit } from "../../../research/effects.ts";
+import { bridgeCost } from "../../../roads/paths.ts";
+import type { BuildDef, Placed, Point } from "../../../types.ts";
+import { growsOf, merged, newGrow, unitsOf } from "../../../growing/lookup.ts";
+import { digsOre, TRIALS, ANSWERS } from "../landConfig.ts";
+import { growRoom } from "../../../growing/room.ts";
+import { askOf, firstAsk, startAsk } from "../../../growing/land.ts";
+
+export class Trial extends Far {
+  protected search: { failed: number; answers: number; best?: Point } = { failed: 0, answers: 0 };
+
+  protected limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
+
+  protected tried = { stamp: "", of: new Map<string, boolean>() };
+
+  /** Changes when a street or a building does. */
+  protected ground = (): string => `${Object.keys(this.p.s.paths).length} ${this.stamp()}`;
+
+  /** Grows the quarter for nothing at `t`, piece by piece: does it reach its medium size? Past the limit of one search: no. */
+  protected reachesMedium(def: BuildDef, t: Point): boolean {
+    const stamp = this.ground(), k = `${def.id} ${t.x},${t.y}${this.lit ? " lit" : ""}`;
+    if (this.tried.stamp !== stamp) this.tried = { stamp, of: new Map() };
+    let yes = this.tried.of.get(k);
+    if (yes === undefined) {
+      const spent = this.search.failed >= this.limit.trials || this.search.answers >= this.limit.answers;
+      if (!spent) this.tried.of.set(k, yes = this.grownThere(def, t));
+      if (!yes) this.search.failed++;
+    }
+    if (!yes) this.search.best ??= { x: t.x, y: t.y };
+    return !!yes;
+  }
+
+  protected grownThere(def: BuildDef, t: Point): boolean {
+    const { p } = this, { s, rules, world: { view } } = p, target = def.grows!.sizes?.[1];
+    if (!p.answer || !target) return true;
+    this.search.answers++;
+    const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
+    if (!start.ok) return false;
+    const { names, grown, closed, relief, gate } = start, id = s.nextId;
+    const q = {
+      id, build: def.id, x: t.x, y: t.y, r: 0, cells: [t], gift: { site: true, units: [] },
+      grow: { ...newGrow((s.seed + id * 7919) >>> 0, view.growLand!(s).level(t.x, t.y), 1), names, grown, closed, ...(relief?.some((n) => n) ? { relief } : {}), ...(gate !== undefined ? { gate } : {}) },
+    } as unknown as Placed;
+    setCells(q);
+    const g = growsOf(rules, q)!, kept = [...this.reserved()].map((k) => k.split(",").map(Number)).filter(([x, y]) => Math.abs(x - t.x) <= g.reach && Math.abs(y - t.y) <= g.reach).map(([x, y]) => `${x - t.x},${y - t.y}`);
+    // (those a research still has to open need their ground as well)
+    const opened = [...new Set([...s.unlocks, ...g.kinds.flatMap((k) => this.lit?.kinds.includes(k.id) && k.unlock ? [k.unlock] : [])])];
+    let state = { ...s, unlocks: opened, placed: [...s.placed, q] };
+    const units = () => q.grow!.done.reduce((n, u) => n + (g.kinds.find((k) => k.id === u.kind)?.way ? 0 : u.n), 0);
+    const count = (kind: string) => q.grow!.done.reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
+    // the machines it is founded for come first, and the place is worth nothing without them
+    const first = (k: { id: string }) => this.lit?.kinds.includes(k.id) && !count(k.id) ? 1 : 0;
+    while (units() < target) {
+      const ctx = roomContext(state, rules, q, view), room = growRoom(g, q.grow!.done, [], opened, target, ctx && { ...ctx, age: Math.max(ctx.age, 1), short: () => undefined });
+      const list = room.next.map((n) => g.kinds.find((k) => k.id === n)!).filter((k) => !k.way && k.role !== "monument").sort((a, b) => first(b) - first(a) || (a.role ? 1 : 0) - (b.role ? 1 : 0) || count(a.id) - count(b.id));
+      // nothing may be added for another reason than the ground
+      if (!list.length) return true;
+      let more = false;
+      for (const kind of list) {
+        // the limit of one search, not the ground: what has grown so far is trusted
+        if (this.search.answers >= this.limit.answers) return true;
+        q.grow!.order = { units: [{ kind: kind.id, n: 1 }], got: [] } as unknown as NonNullable<Placed["grow"]>["order"];
+        const ask = askOf({ s: state, rules, view } as unknown as Ctx, q);
+        this.search.answers++;
+        const a = p.answer(def, { ...ask, blocked: [...ask.blocked, ...kept] });
+        delete q.grow!.order;
+        if ((!a.ok || !a.steps.length) && first(kind)) return false;
+        if (!a.ok || !a.steps.length) continue;
+        Object.assign(q.grow!, { names: a.names, grown: a.grown, closed: a.closed, ...(a.relief ? { relief: a.relief } : {}) });
+        q.grow!.done = merged([...unitsOf(q.grow!.done), kind.id]);
+        setCells(q);
+        state = { ...state, placed: [...s.placed, q] };
+        more = true;
+        break;
+      }
+      if (!more) return false;
+    }
+    return true;
+  }
+
+  /** Poles one of which must reach the next quarter (lever/power.ts), how far each reaches, and the machines it is founded for. */
+  lit?: { poles: Point[]; radius: number; kinds: string[] };
+
+  /** Does its start find its room there, with a way to the city? The path comes once it stands (`connect`). */
+  protected stands(def: BuildDef, t: Point, outpost: boolean, held = this.held()): boolean {
+    const start = this.startOf(def, t, this.p.world.view.growLand!(this.p.s));
+    if (!start) return false;
+    const mine = new Set([...held.cells, ...start.map((c) => key(c.x, c.y))]);
+    if (outpost || this.road(this.around(start, mine), mine, held.boxes, false)) return true;
+    if (!digsOre(def)) return false;
+    // a deposit over the water: its bridge, when the rules allow one that long, else the research of it (`overWater`)
+    const over = this.road(this.around(start, mine), mine, held.boxes, false, 1), { s, rules, world } = this.p;
+    if (!over || over.filter((c) => world.water(c.x, c.y)).length > bridgeLimit(s, rules)) return false;
+    this.overWater = true;
+    return bridgeCost(s, rules) !== undefined;
+  }
+
+  /** Would a quarter of mines founded at `t` grow a mine of `item`? Tried with the generator: the way to a deposit may be shut. */
+  protected reaches(def: BuildDef, t: Point, item: string): boolean {
+    const { p } = this, { s, rules, world: { view } } = p;
+    const kind = def.grows!.kinds.find((k) => k.near === "ore" && p.def(k.gives!.work!.build).extractor?.item === item);
+    if (!p.answer || !kind) return true;
+    const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
+    return start.ok && p.answer(def, firstAsk(s, rules, view, def.id, t, start, kind.id)).ok;
+  }
+}

@@ -10,21 +10,13 @@ import { spent } from "../know/chain.ts";
 import { causeOf, makersOf, ordered } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Cause, Link } from "../know/outlook.ts";
-import { makerOf, wayTo } from "../know/plan.ts";
-import { power, warm } from "./power.ts";
+import { makerOf } from "../know/plan.ts";
 import type { Act, Pay } from "../act/option.ts";
-import { camp } from "./camps.ts";
-import { serve } from "./carriers.ts";
-import { homes } from "./homes.ts";
-import { nursery, paired, sown } from "./nurseries.ts";
-import { farPile, pit, trade } from "./posts.ts";
-import { halls, store, storeBy } from "./stores.ts";
 import { outs } from "../../rules/lookup.ts";
+import { type Answer, answers, type Want } from "./lever.ts";
+import { WAYS } from "./ways.ts";
 
-/** An act; a text: why nothing can be done; null: it is in hand already. */
-export type Answer = Act | string | null;
-
-/** Steps up a chain, and quarters of one sort for a machine that stands in the dark. */
+/** Steps up a chain. */
 const DEEP = 8;
 
 /** What the player reads of each cause. */
@@ -67,7 +59,18 @@ export class Means {
     // what is on its way has its chance; far too slow, several come at once
     if (["places", "spent"].includes(why.cause) && ordered(b, def) >= Math.min(HABITS.lever.atOnce, Math.max(1, Math.floor(gap)))) return null;
     let up: Answer | undefined;
-    for (const act of this.ways(why.cause, why.by, def, item, path, (x) => up = x)) {
+    const want: Want = {
+      item,
+      by: why.by,
+      def,
+      gap,
+      fresh: this.helped,
+      up: (to) => {
+        const act = up = this.bring(to, 1, path);
+        return typeof act === "string" ? null : act;
+      },
+    };
+    for (const act of answers(b, WAYS[why.cause], want)) {
       // a level may take days: the next answer is looked at, and it is only waited for when there is none
       if (act?.do === "wait" && act.level) {
         up ??= null;
@@ -78,95 +81,6 @@ export class Means {
     }
     if (up !== undefined) return typeof up === "string" ? up : null;
     return ["site", "enough", "input", "hands"].includes(why.cause) ? null : `${SAYS[why.cause]}${this.said(item)}`;
-  }
-
-  /** All that makes it at this age, what stands first, then what brings the most: a mine and a picker of the same thing. `closed`: those a research has still to open. */
-  private others(def: BuildDef, item: string, closed = false): BuildDef[] {
-    const { p } = this.b;
-    return p.rules.builds.filter((d) => d !== def && !d.tableOf && d.age <= p.s.age && outs(d, item) > 0 && !!wayTo(p, d) && wayTo(p, d)!.gates.length > 0 === closed).sort((a, b) => outs(b, item) - outs(a, item));
-  }
-
-  /** The answers to a cause, the best first. */
-  private *ways(cause: Cause, by: string | undefined, def: BuildDef, item: string, path: string[], say: (a: Answer) => void): Generator<Act | null> {
-    const { b } = this, { p } = b, wide = def.extractor ? 4 : 2;
-    const up = (to: string): Act | null => {
-      const act = this.bring(to, 1, path);
-      say(act);
-      return typeof act === "string" ? null : act;
-    };
-    switch (cause) {
-      case "site":
-      case "enough":
-        return; // its pieces are links of their own (plan.ts counts what each order waits for)
-      case "nobody_makes":
-        yield trade(b, def, wide);
-        if (def.extractor) yield* this.land(def, item);
-        // (the usual way finds no place, or came to nothing: any other that makes it, its research too)
-        for (const d of [...this.others(def, item), ...this.others(def, item, true)]) yield trade(b, d, d.extractor ? 4 : 2);
-        return;
-      case "research": {
-        const gates = wayTo(p, def)?.gates ?? [], first = gates.find((u) => (u.needs ?? []).every((n) => p.s.unlocks.includes(n))) ?? gates[0];
-        // when nothing here gives what it costs, that first
-        const no = first?.cost.find((c) => p.have(c.id) < c.n && !p.recipe(c.id) && !p.world.of(c.id).length && !makersOf(b, c.id).some((q) => q.built));
-        yield no ? up(no.id) : gates.length ? { do: "study", gates } : null;
-        return;
-      }
-      case "input":
-        yield up(by!);
-        return;
-      case "power":
-        yield* power(p);
-        yield* warm(p, def);
-        // no engine finds its place beside them: the machine again, in a quarter that has room for both
-        yield trade(b, def, HABITS.lever.sorts);
-        return;
-      case "carriers":
-        yield serve(b, by!, this.helped);
-        return;
-      case "room":
-        yield farPile(b, item);
-        yield storeBy(b, item);
-        yield store(b, item);
-        // the far piles are full of it and the city has none: more of it nearer
-        if (!def.extractor || !b.low(item)) return;
-        yield* this.land(def, item);
-        for (const d of this.others(def, item)) yield trade(b, d, 4);
-        return;
-      case "hands":
-        // the people who are free go first (crews.ts); nobody is: more of them
-        if (b.free() <= HABITS.act.free && b.beds() <= b.people()) yield homes(b, b.farthest());
-        return;
-      case "spent":
-        yield paired(b, item);
-        yield* this.land(def, item);
-        yield trade(b, def, wide);
-        for (const d of this.others(def, item)) yield trade(b, d, d.extractor ? 4 : 2);
-        return;
-      case "places":
-        yield farPile(b, item);
-        yield paired(b, item);
-        if (def.extractor && b.low(item) && p.s.age >= HABITS.lever.farFrom) yield* this.land(def, item);
-        yield trade(b, def, Math.max(wide, b.free() >= HABITS.lever.crowd ? HABITS.lever.crowdPlaces : 0));
-        if (def.extractor) yield* this.land(def, item);
-        for (const d of this.others(def, item)) yield trade(b, d, d.extractor ? 4 : 2);
-        // no quarter takes one more: more hands at those there are
-        yield halls(b);
-    }
-  }
-
-  /** What the land gives: where there is still some, however far; else what makes it grow again. */
-  private *land(def: BuildDef, item: string): Generator<Act | null> {
-    const { b } = this, far = b.p.s.age >= HABITS.lever.farFrom;
-    // (a camp that asks for the very thing nobody has any more opens nothing: it is sown first)
-    const farther = camp(b, item), closed = farther?.do === "pay" && b.p.lacks(farther.cost) === item;
-    if (far && !closed) yield farther;
-    yield nursery(b, item, true, HABITS.lever.replant);
-    // (nothing is left about any of those who pick it: a field of its own before one more of them)
-    if (!far && !closed && makersOf(b, item).every((q) => spent(b.p, q))) yield farther;
-    yield trade(b, def, 4);
-    yield pit(b, def);
-    if (!far && !closed) yield farther;
-    yield sown(b, item);
   }
 
   /** Not one that found no place a moment ago, nor one that brought nothing. */

@@ -1,0 +1,131 @@
+/** A line laid in the game, at once or bit by bit, and taken back when it does not fit. */
+import { kindOf, type Way } from "./common.ts";
+import { Shuttles } from "./shuttles.ts";
+import { bill } from "../../../mono/lay.ts";
+import { type MonoOp, type MonoOrder } from "../../../mono/types.ts";
+import type { Stack } from "../../../types.ts";
+import type { Pay } from "../../act/option.ts";
+import { done } from "../../act/steps.ts";
+import { HABITS } from "../../know/habits.ts";
+import { type LinePlan, planTrain, trainCost } from "../../place/line.ts";
+import { ESWN } from "../../../../core/sides.ts";
+
+export abstract class Lay extends Shuttles {
+  protected plans = new Map<string, { at: number; plan: LinePlan | string }>();
+
+  protected searched = -1;
+
+  /** The best line that finds a way. */
+  protected lay(ways: Way[]): Pay[] {
+    const { p } = this.k;
+    if (p.travels) return [];
+    for (const way of ways) {
+      const had = this.plans.get(way.name);
+      let plan = had && p.s.time - had.at < (typeof had.plan === "string" ? HABITS.trains.again : HABITS.trains.planned) ? had.plan : undefined;
+      if (!plan) {
+        // a search takes long: one at each look, the others later
+        if (this.searched === p.s.time) break;
+        this.searched = p.s.time;
+        // the store is a comfort: without a way there the line stops at the workshops
+        plan = planTrain(p.s, p.rules, p.world.view, way.quarters);
+        if (typeof plan === "string" && way.quarters.length > 2) plan = planTrain(p.s, p.rules, p.world.view, way.quarters.slice(0, 2));
+        this.plans.set(way.name, { at: p.s.time, plan });
+        if (typeof plan === "string") p.note?.(`${way.name}: ${plan}`);
+      }
+      if (typeof plan === "string") continue;
+      // dearer than what the reserves can hold at once: bit by bit
+      if (plan.cost.some((c) => c.n > HABITS.trains.bit)) {
+        const { ops, prices, stations, depot } = plan, before = p.s.mono?.stations.map((x) => x.id) ?? [];
+        this.plans.delete(way.name);
+        this.k.memory.line = { name: way.name, items: way.items, backs: way.backs, ops, prices, done: 0, planned: [...stations, depot], got: [], before };
+        return this.lengthen();
+      }
+      const wagons = Math.min(HABITS.lever.wagons, p.rules.settings.mono!.maxWagons);
+      return [{ do: "pay", sort: "street", line: way.kind, what: way.name, cost: bill([plan.cost, 1], [trainCost(p.rules, wagons), 1]), order: true, run: () => done(this.build(way, wagons)) }];
+    }
+    return [];
+  }
+
+  /** The next bit of the long line, as much as `BIT` pieces pay; with the last one its train. */
+  protected lengthen(): Pay[] {
+    const { memory } = this.k, { p } = this.k, line = memory.line!, wagons = Math.min(HABITS.lever.wagons, p.rules.settings.mono!.maxWagons);
+    let to = line.done, cost: Stack[] = [];
+    while (to < line.ops.length) {
+      const more = bill([cost, 1], [line.prices[to], 1]);
+      if (to > line.done && more.some((c) => c.n > HABITS.trains.bit)) break;
+      cost = more, to++;
+    }
+    const last = to >= line.ops.length;
+    if (last) cost = bill([cost, 1], [trainCost(p.rules, wagons), 1]);
+    const run = () => {
+      if (memory.line !== line) return false;
+      const send = (op: MonoOp) => {
+        const no = p.send({ type: "mono", ...op }).find((e) => e.type === "refused");
+        if (no?.type === "refused") p.note?.(`${line.name}: ${op.op} ${no.reason}`);
+        return !no;
+      };
+      // the numbers of the stations are not those of the plan: the city built other things meanwhile
+      const own = (id?: number) => id === undefined ? undefined : line.got[line.planned.indexOf(id)] ?? id;
+      let ok = true;
+      while (ok && line.done < to) {
+        const op = line.ops[line.done];
+        ok = send(op.op === "track" ? { ...op, steps: op.steps.map((x) => x.tile.station === undefined ? x : { ...x, tile: { ...x.tile, station: own(x.tile.station) } }) } : op);
+        if (ok && op.op !== "track") line.got.push(p.s.mono!.stations.at(-1)!.id);
+        if (ok) line.done++;
+      }
+      if (ok && last) {
+        const stops = line.got.slice(0, -1);
+        ok = send({ op: "newLine", name: line.name.slice(0, 24), orders: this.orders(stops, line) }) && send({ op: "train", depot: line.got.at(-1)!, wagons, line: p.s.mono!.lines.at(-1)!.id });
+      }
+      // the ground is no more as it was: all is taken back, and drawn anew later
+      if (!ok) this.undo(new Set(line.before)), this.plans.set(line.name, { at: p.s.time, plan: "taken back" });
+      if (!ok || last) memory.line = undefined;
+      return ok;
+    };
+    return [{ do: "pay", sort: "street", line: kindOf(line.name), what: `${line.name}, ${line.done}/${line.ops.length}`, cost, order: true, run: () => done(run()) }];
+  }
+
+  /** What the train does at each stop. */
+  protected orders = (stations: number[], way: { items: string[]; backs?: string[][] }): MonoOrder[] =>
+    stations.map((station, i): MonoOrder => i ? { station, take: way.backs?.[i - 1]?.length ? way.backs[i - 1] : "none", drop: true, until: "done" } : { station, take: way.items, drop: !!way.backs?.some((x) => x.length), until: "time", seconds: HABITS.trains.load });
+
+  /** Lays it, with the city as it stands now. */
+  protected build(way: Way, wagons: number): boolean {
+    const { p } = this.k, held = this.plans.get(way.name)?.plan;
+    if (!held || typeof held === "string") return false;
+    this.plans.delete(way.name);
+    let ok = true;
+    const send = (op: MonoOp) => {
+      const no = ok && p.send({ type: "mono", ...op }).find((e) => e.type === "refused");
+      if (no && no.type === "refused") ok = false, p.note?.(`${way.name}: ${op.op} ${no.reason}`);
+    };
+    const before = new Set(p.s.mono?.stations.map((x) => x.id));
+    // the ground may have changed since it was drawn: drawn again when it did
+    const plan = planTrain(p.s, p.rules, p.world.view, way.quarters.slice(0, held.stations.length));
+    if (typeof plan === "string") return false;
+    plan.ops.forEach(send);
+    const orders = this.orders(plan.stations, way);
+    send({ op: "newLine", name: way.name.slice(0, 24), orders });
+    if (ok) send({ op: "train", depot: plan.depot, wagons, line: p.s.mono!.lines.at(-1)!.id });
+    // half a line serves nothing: its price comes back
+    if (!ok) this.undo(before);
+    return ok;
+  }
+
+  protected undo(before: Set<number>): void {
+    const { p } = this.k, { mono } = p.s;
+    if (!mono) return;
+    const line = mono.lines.at(-1);
+    if (line && !mono.trains.some((t) => t.line === line.id)) p.send({ type: "mono", op: "removeLine", id: line.id });
+    const mine = mono.stations.filter((x) => !before.has(x.id)), joined = new Set<string>(), open = Object.keys(mono.track).filter((k) => mine.some((x) => x.id === mono.track[k].station));
+    for (const k of open) {
+      if (joined.has(k)) continue;
+      joined.add(k);
+      const [x, y] = k.split(",").map(Number);
+      ESWN.forEach(([dx, dy], side) => mono.track[k].links & (1 << side) && open.push(`${x + dx},${y + dy}`));
+    }
+    const tiles = [...joined].filter((k) => mono.track[k] && mono.track[k].station === undefined);
+    if (tiles.length) p.send({ type: "mono", op: "erase", tiles });
+    for (const x of mine) p.send({ type: "mono", op: "removeStation", id: x.id });
+  }
+}
